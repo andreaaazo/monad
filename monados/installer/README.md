@@ -469,7 +469,8 @@ the server goes back alone to the one before.
 You need your second key, and a computer with Linux or macOS that you trust: who holds it can read what
 you type, the password of the server too. With no key left, see
 [below](#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start). The words in `<>` are those of
-[Update a Server](../README.md#update-a-server).
+[Update a Server](../README.md#update-a-server); `<owner/name>` is the repository on GitHub that holds your
+hosts.
 
 1. If someone may have the PC, first close its sessions, its keys and its tokens in your settings of
    GitHub. Then take its key out of `sshKeys` in `monados/people/<you>/person.nix`, which the site of

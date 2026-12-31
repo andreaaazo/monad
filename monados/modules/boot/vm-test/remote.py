@@ -2,8 +2,9 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import re
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -20,7 +21,14 @@ from steps import (
     keep,
     starts,
 )
-from typed import REPOSITORY, at_the_pc, says_next, typed, written
+from typed import (
+    HELD,
+    at_the_pc,
+    holds_its_part,
+    says_next,
+    typed,
+    written,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -29,21 +37,48 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 ACTIVATION = "nixos-rebuild-switch-to-configuration.service"
+BEGINS = 3
+FOLDER = "/home/owner/machines"
+LOCK = f"{FOLDER}/flake.lock"
+RELEASES = "github:andreaaazo/monad"
+STABLE = "/srv/forge/repos/andreaaazo/monad/commits/stable"
 
 
 @dataclass(frozen=True)
 class Remote:
     readme: str
-    commit: str
+    folder: str
+    older: str
+    newest: str
     key: str
     tools: str
 
 
-def holds_no_repository(machine: QemuMachine) -> None:
-    found = machine.succeed(REPOSITORY).split()
-    if len(found) != 1 or not found[0].endswith("-trial.sops.json"):
-        message = f"the server holds more than the secret it declares: {found}"
-        raise AssertionError(message)
+def make_folder(client: QemuMachine, remote: Remote) -> None:
+    typed(
+        client,
+        TYPED,
+        "cp --recursive --dereference --no-preserve=mode"
+        f" {remote.folder} {FOLDER}",
+        f"cd {FOLDER}",
+        "git init --quiet",
+        "nix --extra-experimental-features nix-command flake lock"
+        f" --override-input monad '{RELEASES}/{remote.older}?dir=monados'"
+        " path:.",
+    )
+    client.succeed(f"grep --quiet {remote.older} {LOCK}")
+
+
+def read(readme: str, machine: QemuMachine, **kind: str) -> list[str]:
+    person, address = account(machine).split("@")
+    words = {
+        "<folder>": FOLDER,
+        "<host>": "monados",
+        "<person>": person,
+        "<address>": address,
+        "<version>": "VERSION",
+    }
+    return written(readme, "Update a Server", words, **kind)
 
 
 def set_up(
@@ -64,19 +99,51 @@ def set_up(
         f"nix-store --load-db <{server.closure}/registration",
         f"nix-store --load-db <{remote.tools}/registration",
     )
-    person, address = account(machine).split("@")
-    return written(
-        remote.readme,
-        "Update a Server",
-        {
-            "<owner/name>": "alice/monad",
-            "<commit>": remote.commit,
-            "<host>": "monados",
-            "<person>": person,
-            "<address>": address,
-            "<version>": server.second,
-        },
+    make_folder(client, remote)
+    return read(remote.readme, machine)
+
+
+def runs_the_newer(machine: QemuMachine) -> str:
+    machine.succeed("grep --quiet newer /etc/newer")
+    return machine.succeed("readlink /run/current-system").strip()
+
+
+def carries_the_lock(machine: QemuMachine, client: QemuMachine) -> None:
+    carried = machine.succeed("cat /etc/monad/flake.lock")
+    kept = client.succeed(f"cat {LOCK}")
+    if carried != kept:
+        message = f"the server carries {carried}, and the folder holds {kept}"
+        raise AssertionError(message)
+
+
+def tries_the_newest(
+    machine: QemuMachine,
+    client: QemuMachine,
+    server: Server,
+    remote: Remote,
+    commands: list[str],
+) -> Server:
+    identity = machine.succeed(
+        "tail --lines=1 /run/issue.d/identity.issue"
+    ).strip()
+    said = typed(
+        client,
+        TYPED,
+        *commands[:BEGINS],
+        f"sed --in-place 's|/stable?|/{remote.newest}?|' flake.nix",
+        *commands[BEGINS:],
     )
+    says_next(said, "nh os switch", "sudo systemctl reboot")
+    *_, second = re.findall(r"^>>> (/nix/store/\S+)$", said, re.MULTILINE)
+    for shown in (
+        f"→ '{RELEASES}/{remote.newest}?dir=monados&",
+        f"key fingerprint is: {identity}\n",
+        f"<<< {server.first}\n>>> {second}\n",
+    ):
+        if shown not in said:
+            message = f"the PC does not show {shown}: {said}"
+            raise AssertionError(message)
+    return replace(server, second=second)
 
 
 def by_the_steps(
@@ -86,36 +153,22 @@ def by_the_steps(
     server: Server,
     remote: Remote,
 ) -> None:
-    commands = set_up(installer, machine, client, server, remote)
-    identity = machine.succeed(
-        "tail --lines=1 /run/issue.d/identity.issue"
-    ).strip()
-    _, switch, restart, confirm = (
-        it.split(" '")[0] for it in commands if it.startswith(("nh ", "sudo "))
-    )
-    left = commands.index(restart) + 1
-    said = typed(client, TYPED, *commands[:left])
-    says_next(said, switch, restart)
-    for shown in (
-        f"Revision:      {remote.commit}\n",
-        f"key fingerprint is: {identity}\n",
-        f"<<< {server.first}\n>>> {server.second}\n",
-    ):
-        if shown not in said:
-            message = f"the PC does not show {shown}: {said}"
-            raise AssertionError(message)
+    *tries, enter, confirm = set_up(installer, machine, client, server, remote)
+    server = tries_the_newest(machine, client, server, remote, tries)
     back(machine, server, "second", "a trial")
     machine.succeed(
         f"test $(readlink --canonicalize {PROFILE}) = {server.second}"
     )
     account(machine)
-    said = typed(client, TYPED, *commands[left:])
+    confirm = confirm.replace("VERSION", server.second)
+    said = typed(client, TYPED, enter, confirm)
     says_next(said, confirm)
     if f"{server.second} is written for good" not in said:
         message = f"the update does not end: {said}"
         raise AssertionError(message)
-    says_next(typed(client, TYPED, commands[left]))
-    holds_no_repository(machine)
+    says_next(typed(client, TYPED, enter))
+    carries_the_lock(machine, client)
+    holds_its_part(machine.succeed(HELD), "monados", "trial.sops.json")
 
 
 def turned_on(machine: QemuMachine, client: QemuMachine) -> None:
@@ -154,9 +207,39 @@ def off_while_it_starts(
     )
     client.succeed(f"systemd-run --quiet {at_the_pc(TYPED, *lines)}")
     machine.wait_until_succeeds(f"{state}activating", timeout=300)
+    client.succeed("sync")
     off()
     machine.succeed(f"{state}activating", ": >/run/off")
     machine.wait_until_succeeds(f"{state}inactive", timeout=150)
+
+
+def lose_the_lock(
+    machine: QemuMachine, client: QemuMachine, remote: Remote, *begins: str
+) -> None:
+    client.succeed(f"grep --quiet {remote.newest} {LOCK}")
+    kept = client.succeed(f"cat {LOCK}")
+    client.succeed(f": >{LOCK}")
+    refused = client.fail(at_the_pc(TYPED, *begins))
+    if not re.search(r"Could not parse '\S+/flake\.lock'", refused):
+        message = f"the PC does not say that its lock is empty: {refused}"
+        raise AssertionError(message)
+    enters, *_ = begins
+    [mends] = read(remote.readme, machine, kind=r"`(scp [^`]*)`")
+    typed(client, TYPED, enters, mends, "test -w flake.lock")
+    if client.succeed(f"cat {LOCK}") != kept:
+        message = "the server does not give the lock of the folder back"
+        raise AssertionError(message)
+
+
+def stays_on_the_lock(
+    machine: QemuMachine, client: QemuMachine, remote: Remote, *lines: str
+) -> None:
+    runs, kept = runs_the_newer(machine), client.succeed(f"cat {LOCK}")
+    client.succeed(f"sed --in-place s/{remote.newest}/{remote.older}/ {STABLE}")
+    typed(client, TYPED, *lines)
+    if (runs_the_newer(machine), client.succeed(f"cat {LOCK}")) != (runs, kept):
+        message = "without --update the server got another release"
+        raise AssertionError(message)
 
 
 def pc_off(
@@ -166,17 +249,23 @@ def pc_off(
     server: Server,
     remote: Remote,
 ) -> None:
-    commands = set_up(installer, machine, client, server, remote)
-    flakes, nh, _, test, switch, enter, *_ = commands
-    runs = "test $(readlink /run/current-system) = {}"
-    off_while_it_builds(machine, client, flakes, nh, test)
-    machine.succeed("monad-boot stays", runs.format(server.first))
+    *begins, test, switch, enter, _, _, _ = set_up(
+        installer, machine, client, server, remote
+    )
+    off_while_it_builds(machine, client, *begins, test)
+    machine.succeed(
+        "monad-boot stays",
+        f"test $(readlink /run/current-system) = {server.first}",
+    )
     turned_on(machine, client)
-    off_while_it_starts(machine, client, client.shutdown, flakes, nh, test)
-    machine.succeed(runs.format(server.second))
-    goes_back(machine, server, UNWRITTEN.format(server.second), "first")
+    off_while_it_starts(machine, client, client.shutdown, *begins, test)
+    second = runs_the_newer(machine)
+    goes_back(machine, server, UNWRITTEN.format(second), "first")
     turned_on(machine, client)
-    says_next(typed(client, TYPED, flakes, nh, test), "nh os switch")
-    off_while_it_starts(machine, client, client.crash, flakes, nh, switch)
+    says_next(typed(client, TYPED, *begins, test), "nh os switch")
+    off_while_it_starts(machine, client, client.crash, *begins, switch)
     turned_on(machine, client)
+    lose_the_lock(machine, client, remote, *begins)
     says_next(typed(client, TYPED, enter), "sudo systemctl reboot")
+    again = test.replace(" --update", "")
+    stays_on_the_lock(machine, client, remote, *begins, again)
