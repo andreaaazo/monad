@@ -43,7 +43,6 @@ BUILDS = (
     "test-cloud-server",
     "test-installer-shapes",
     "test-disks-greeting",
-    "test-folder-terminal",
     "test-health-greeting",
     "test-installer-answers",
     "test-installer-letters",
@@ -59,6 +58,7 @@ BUILDS = (
     "test-scrub-cancel",
     "test-limited",
     "test-python",
+    "test-folder-terminal",
     "test-sizes",
     "test-users-password",
 )
