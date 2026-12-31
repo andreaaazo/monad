@@ -36,7 +36,7 @@ let
       data = "/data";
       installer = null;
       repository = "/repository";
-      schema = import ../program/schema.nix { inherit lib; };
+      inherit (iso._module.args) schema;
     };
 
   program = programOf null;
@@ -349,6 +349,17 @@ in
     ];
   };
 
+  testOffersNoRoleThatAStickCannotInstall = {
+    expr = {
+      inherit (written.schema.fields.role) notYet;
+      offered = lib.attrNames written.schema.fields.role.fields;
+    };
+    expected = {
+      notYet = [ "server" ];
+      offered = [ "workstation" ];
+    };
+  };
+
   testAsksForThePersonApartFromTheHost = {
     expr = map (lib.concatStringsSep ".") (pathsOf [ ] written.person);
     expected = [
@@ -547,6 +558,42 @@ in
           };
         }
       );
+    expected = { };
+  };
+
+  testTheStepsOfACloudServerSayWhatItsProgramsSay = {
+    expr =
+      let
+        steps = lib.head (
+          lib.splitString "\n## " (
+            lib.last (
+              lib.splitString "\n## Install a Server in the Cloud\n" (
+                lib.replaceStrings [ "\n   " ] [ " " ] (builtins.readFile ../README.md)
+              )
+            )
+          )
+        );
+      in
+      lib.filterAttrs
+        (
+          file: said:
+          !(
+            lib.all (words: lib.hasInfix words steps) said
+            && lib.hasInfix (lib.head said) (builtins.readFile (../.. + "/${file}"))
+          )
+        )
+        {
+          "installer/program/internal/remote/identity.go" = [
+            "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
+            "start the rescue system on the page of the provider, and log in on its console by"
+            "run `ssh-add <its file>`"
+            "type `eval \"$(ssh-agent)\"` before it"
+          ];
+          "modules/health/greeting.nix" = [
+            "services, clock, space: no fault"
+            "It is well when the first lines say `services, clock, space: no fault`"
+          ];
+        };
     expected = { };
   };
 

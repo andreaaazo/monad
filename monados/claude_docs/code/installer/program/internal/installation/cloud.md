@@ -14,8 +14,8 @@ disk of the server and installs the host. The owner's steps: `installer/README.m
 ## The files and the build, on the PC
 
 1. It refuses, before it writes there, a folder with no `flake.nix`, and the code of monadOS, which it knows by
-   `contracts/host/redact.nix`: files written there would be public (`CheckFolder`, for `reach` too). Then the role unless
-   the questions hold it: today, by `notYet`, always but in the slice.
+   `contracts/host/redact.nix`: files written there would be public (`CheckFolder`, for `reach` too). The ISO refuses
+   a cloud host, and sends to the PC (`checkHost`).
 2. It refuses an existing host that is not a cloud, or whose data are invented.
 3. The disks of the server, by their place (`machine.md`), then its hardware report, filtered by `redact.nix` in a
    pipe: never whole on the PC's disk.

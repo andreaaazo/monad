@@ -335,8 +335,10 @@ Open a terminal on the PC, and type one command at a time.
    ssh <person>@<address>
    ```
 
-7. Restart it, when it can stop for some minutes. First look at the start of the line: it names
-   the server, or the command restarts your PC:
+7. Restart it, when it can stop for some minutes. A server in the cloud then waits, as after each
+   start, for the passphrase of its disk, on its console on the page of the provider: the ten minutes of
+   step 8 count from there. First look at the start of the line: it names the server, or the command
+   restarts your PC:
 
    ```bash
    sudo systemctl reboot
@@ -355,9 +357,7 @@ Open a terminal on the PC, and type one command at a time.
 
    It answers that the version is written for good. The update is over.
 
-A server in the cloud goes back with no restart. After step 7, and after each start, it waits
-on the console of the provider for the passphrase of its disk: the ten minutes count from
-there. Its button is in the panel of the provider.
+A server in the cloud goes back with no restart. Its button is on the page of the provider.
 
 ### When Something Goes Wrong
 
@@ -374,6 +374,6 @@ there. Its button is in the panel of the provider.
 | A line of the greeting says `run` and a command                           | It is not of the update: a disk, a service or the clock has a fault, and the command shows or mends it.                                                                                                                                                                                                                                                       |
 | A command ends with an error                                              | Its last lines say why. Enter the server, and do what the greeting says: the server refuses a version that broke a part of it, names that part, and goes back alone.                                                                                                                                                                                          |
 | Step 5 ends in an error that says `nobody has tried it`                   | The folder changed after step 4, or the ten minutes passed and the server went back: type step 4 again, then step 5.                                                                                                                                                                                                                                          |
-| The server restarts by itself                                             | Ten minutes passed without your yes, and it goes back. Start again from the first step.                                                                                                                                                                                                                                                                       |
+| The server restarts by itself                                             | At home, ten minutes passed without your yes, and it goes back: start again from the first step. In the cloud it goes back with no restart: type nothing on its console, and read [this](installer/README.md#a-server-in-the-cloud-restarted-and-not-by-you).                                                                                                 |
 | The server does not answer after step 4                                   | The new version shuts you out. Wait: after ten minutes the server goes back by itself to the one before.                                                                                                                                                                                                                                                      |
 | The server does not answer after the restart                              | In the cloud, look at its console: it may wait for the passphrase. Else wait an hour: a version that does not work gives way to the one before. Still nothing: turn the server off and on by its button, and it starts the one before.                                                                                                                        |

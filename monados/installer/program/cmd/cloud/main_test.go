@@ -21,8 +21,7 @@ const (
 
 	flake  = "flake.nix"
 	broken = "broken"
-	later  = "later"
-	now    = "now"
+	whole  = "whole"
 )
 
 var errLoud = errors.New("a é\n\x1b[2J\r\x9b")
@@ -67,7 +66,6 @@ func TestRunSaysWhyItStops(t *testing.T) {
 	const (
 		install = "install trial " + server
 		mend    = "mend trial " + server
-		noCloud = "installs no cloud server yet"
 		prepare = "prepare trial " + server
 
 		rootAlone = "the ADDRESS of the server"
@@ -86,12 +84,9 @@ func TestRunSaysWhyItStops(t *testing.T) {
 		"an owner":     {good, "mend trial a@" + server, rootAlone},
 		"no questions": {good, prepare, "read what a host file may say: "},
 		"no schema":    {asking(broken), prepare, "unexpected end of JSON"},
-		"not yet":      {asking(later), prepare, noCloud},
-		"never yet":    {asking(later), install, noCloud},
-		"nor mended":   {asking(later), mend, noCloud},
-		"no reader":    {asking(now), prepare, "read hosts/trial/host.nix"},
-		"nothing yet":  {asking(now), install, "run again:\n  cloud install trial " + server},
-		"no server":    {asking(now), mend, "run again:\n  cloud mend trial " + server},
+		"no reader":    {asking(whole), prepare, "read hosts/trial/host.nix"},
+		"nothing yet":  {asking(whole), install, "run again:\n  cloud install trial " + server},
+		"no server":    {asking(whole), mend, "run again:\n  cloud mend trial " + server},
 	} {
 		var stdout, stderr strings.Builder
 		code := run(
@@ -176,8 +171,7 @@ func checkFolder(t *testing.T, here session, told string) {
 	}
 }
 
-// folderOfAnOwner enters a folder with a host, beside three files of questions: broken, one that
-// takes no cloud server yet (later), and one that does (now).
+// folderOfAnOwner enters a folder with a host, beside two files of questions: broken and whole.
 func folderOfAnOwner(t *testing.T) string {
 	t.Helper()
 
@@ -191,9 +185,7 @@ func folderOfAnOwner(t *testing.T) string {
 		flake:                  "",
 		"hosts/trial/host.nix": "{ }",
 
-		now: `{"schema": {"kind": "group", "fields": {"role": {"fields": {"cloud": {}}}}}}`,
-
-		later: `{"schema": {"kind": "group", "fields": {"role": {"notYet": ["cloud"]}}}}`,
+		whole: `{"schema": {"kind": "group", "fields": {"role": {"fields": {"cloud": {}}}}}}`,
 
 		broken: "",
 	} {

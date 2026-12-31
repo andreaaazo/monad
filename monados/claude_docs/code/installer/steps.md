@@ -6,15 +6,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The steps of a server
 
-Two sections of `installer/README.md`: "Install a Server", which the owner follows once, in front of the
-machine, and "Update a Server without Your PC". The update from a PC: `claude_docs/code/modules/boot/remote.md`.
+Three sections of `installer/README.md`: "Install a Server", which the owner follows once, in front of the
+machine, "Install a Server in the Cloud", and "Update a Server without Your PC". The update from a PC: `claude_docs/code/modules/boot/remote.md`.
 
 ## What each step says
 
-- What to do, what is seen when it went well, and, after **No way back**, what nobody can undo.
+- What to do, what is seen when it went well, and what nobody can undo.
 - The words of a screen are those of the program that prints them: a unit test holds each to its source and to its
   sentence in the page.
-- The role is still in `notYet`: step 6 of "Before the Day" waits for the first lines of the page to stop
+- The role `server` is still in `notYet`: step 6 of "Before the Day" waits for the first lines of the page to stop
   saying that a server is refused.
 
 ## Why in this order
@@ -27,6 +27,8 @@ machine, and "Update a Server without Your PC". The update from a PC: `claude_do
   others, as GitHub's (trial).
 - The two readings come before the disk is pulled, and all before any file: they may ask to install again, and
   a disk comes back alone once (ADR 0132).
+
+- In the cloud every way back starts from the rescue system of the provider: tried once, before any file.
 
 ## The readings
 
@@ -42,11 +44,11 @@ machine, and "Update a Server without Your PC". The update from a PC: `claude_do
     from zero at its end, 65 kJ on an AMD, 8 minutes at 130 W: a number below zero.
   - The 90% wants a state past C1 and C1E: with the deep ones off in the firmware, C1 alone reads 100%.
   - One command in brackets, with no `!` and no here-document: it is pasted with its indentation.
-  - Rejected: `turbostat`, a download that wants the registers of the processor.
+  - Rejected: `turbostat`, a download.
 
 ## The server alone
 
-The reserve of ADR 0087, typed on the server, from a computer the owner trusts: it sees the password of `sudo`.
+The reserve of ADR 0087, typed on the server, from a computer the owner trusts.
 
 - `nh` takes the host from the name of the machine (`get_hostname`, nh 4.5.2). No `--hostname`: a wrong one would
   put another machine there.

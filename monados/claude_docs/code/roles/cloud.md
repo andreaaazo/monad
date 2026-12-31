@@ -78,12 +78,9 @@ at home, less what only the home has.
 
 ## Open points
 
-- The installer refuses it (`notYet`) until the blockers of
-  `claude_docs/reports/reliability/2026-12-31-prr-the-first-cloud-server.md` are gone, and increment 9 of ADR 0194
-  is in.
 - No disk of Hyper-V or Xen.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.
 - No monthly scrub, as on every machine of one disk: no second copy would mend a rotten
   block.
-- Not tried: a provider.
+- Not tried: a provider. What its owner accepts: ADR 0231.

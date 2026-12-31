@@ -13,13 +13,6 @@
   ...
 }:
 let
-  opened = cloud.override {
-    schema = import ../program/schema.nix {
-      inherit lib;
-      notYet = [ "server" ];
-    };
-  };
-
   closure = import ../iso/closure.nix {
     inherit lib sources;
     inherit (reference) pkgs;
@@ -131,33 +124,34 @@ let
         genisoimage -joliet -rock -volid cidata -output "$out" *-*
       '';
 
-  alice = import ../../tests/person.nix // {
-    sshKeys.laptop = lib.removeSuffix " snakeoil" keys.snakeOilEd25519PublicKey;
-  };
+  public =
+    key:
+    lib.concatStringsSep " " (
+      lib.take 2 (lib.splitString " " (builtins.readFile (key + ".pub")))
+    );
 
   found = hostPkgs.path + "/nixos/tests/initrd-network-ssh/id_ed25519";
 
-  mended = alice // {
-    sshKeys.laptop = lib.concatStringsSep " " (
-      lib.take 2 (lib.splitString " " (builtins.readFile (found + ".pub")))
-    );
+  second = hostPkgs.path + "/nixos/tests/initrd-network-ssh/ssh_host_ed25519_key";
+
+  alice = import ../../tests/person.nix // {
+    sshKeys = {
+      laptop = lib.removeSuffix " snakeoil" keys.snakeOilEd25519PublicKey;
+      second = public second;
+    };
   };
+
+  mended = lib.recursiveUpdate alice { sshKeys.laptop = public found; };
 
   memoryOf =
     person:
     (inMemory "alice" { alice.monad.people.alice = person; })
     .config.system.build.memory;
 
-  repository = hostPkgs.runCommand "repository" { } ''
-    cp --recursive --no-preserve=mode ${
-      lib.fileset.toSource {
-        root = ../../.;
-        fileset = import ./cloud-copied.nix { inherit lib; };
-      }
-    } "$out"
-    substituteInPlace "$out/installer/program/schema.nix" \
-      --replace-fail ${lib.escapeShellArg "    \"cloud\"\n"} ""
-  '';
+  repository = lib.fileset.toSource {
+    root = ../../.;
+    fileset = import ./cloud-copied.nix { inherit lib; };
+  };
 
   person = hostPkgs.writeText "person.nix" (
     lib.generators.toPretty { } { inherit (alice) sshKeys; }
@@ -223,6 +217,7 @@ in
             mode = "0400";
             source = found;
           };
+          "found.pub".source = found + ".pub";
           owner = {
             mode = "0400";
             source = keys.snakeOilEd25519PrivateKey;
@@ -230,6 +225,10 @@ in
           panel = {
             mode = "0400";
             source = keys.snakeOilPrivateKey;
+          };
+          second = {
+            mode = "0400";
+            source = second;
           };
           typed.source = ../../tests/typed.exp;
         };
@@ -296,7 +295,7 @@ in
 
       virtualisation = {
         additionalPaths = [
-          opened
+          cloud
           person
           reference.pkgs.nh
           repository
@@ -324,7 +323,7 @@ in
           repository
           tools
           ;
-        cloud = lib.getExe opened;
+        cloud = lib.getExe cloud;
         disks = toString disks;
         emulator = "${hostPkgs.qemu_test}/bin/qemu-system-x86_64";
         images = "${hostPkgs.qemu_test}/bin/qemu-img";

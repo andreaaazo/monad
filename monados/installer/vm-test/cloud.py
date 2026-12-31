@@ -4,6 +4,7 @@
 
 import datetime as dt
 import re
+import shlex
 import shutil
 import subprocess  # ruff: ignore[S404]  # grep is a program.
 import time
@@ -36,6 +37,7 @@ if TYPE_CHECKING:
     from steps import Answers
     from test_driver.machine import QemuMachine
 
+AGENT = ('eval "$(ssh-agent)"', "ssh-add ~/.ssh/server")
 ASKS = dt.timedelta(seconds=10)
 ANSWERS = (
     (USER_TITLE, ("alice",)),
@@ -47,6 +49,7 @@ ON_VIRTIO = tuple(
     for asked, said in ANSWERS
 )
 COMES_UP = dt.timedelta(minutes=3)
+CONFIG = r"\n +((?:Host|IdentityFile) [^\n]*)"
 COPIED = 100
 DOOR = 2222
 ENDS = {
@@ -384,12 +387,17 @@ def give_tools(pc: QemuMachine, address: str, tools: str) -> None:
     )
 
 
-def change_folder(pc: QemuMachine, repository: str) -> None:
+def change_folder(
+    pc: QemuMachine, repository: str, readme: str, address: str
+) -> None:
+    title = "Install a Server in the Cloud"
+    config = written(readme, title, {"<address>": address}, CONFIG)
     code, folder = f"{OWNER}/monad", f"{OWNER}/machines"
     release = f"git+file://{code}?dir=monados"
     pc.succeed(
         f"install --directory --mode=0700 {OWNER}/.ssh",
-        f"install --mode=0600 /etc/owner {OWNER}/.ssh/id_ed25519",
+        f"install --mode=0600 /etc/owner {OWNER}/.ssh/server",
+        f"printf '%s\\n' {shlex.join(config)} >{OWNER}/.ssh/config",
         f"mkdir {code}",
         f"cp --recursive --no-preserve=mode {repository} {code}/monados",
         f"{GIT} -C {code} init --quiet && {GIT} -C {code} add monados",
@@ -492,7 +500,12 @@ def boot(
 
 
 def read_steps(readme: str, title: str, address: str) -> list[str]:
-    words = {"<address>": address, "<host>": "web", "<person>": "alice"}
+    words = {
+        "<address>": address,
+        "<host>": "web",
+        "<new key>": FOUND,
+        "<person>": "alice",
+    }
     return written(readme, title, words)
 
 
@@ -510,23 +523,37 @@ def rescue(
     )
 
 
+def give_the_new_key(
+    rescued: QemuMachine, pc: QemuMachine, address: str, gives: str
+) -> None:
+    known = f"/run/monados-cloud/{address}/rescue"
+    lost = ssh(address, "rescue", "true")
+    pc.wait_until_succeeds(
+        f"ssh-keyscan -t ed25519 {address} >{known} && {lost}", COMES_UP
+    )
+    tells(typed(pc, "panel", gives), rescued.succeed(SHOWN).split()[1])
+    pc.succeed(ssh(address, "rescue", "true", FOUND))
+    offered = "publickey,password,keyboard-interactive"
+    for key in ("/etc/owner", PANEL):
+        check_refusal(pc, ssh(address, "rescue", "true", key), offered)
+
+
 def lose_the_key(
     rescued: QemuMachine, pc: QemuMachine, by_hand: list[str], paper: str
 ) -> None:
-    found = " ".join(pc.succeed(f"ssh-keygen -y -f {FOUND}").split()[:2])
-    rescued.wait_for_unit("cloud-final.service")
     opens, mounts = by_hand
     rescued.succeed(
-        f"echo '{found}' >/root/.ssh/authorized_keys",
         f"echo -n {paper.replace(' ', '')} | {opens}",
         mounts,
         "test -s /mnt/@persist/installer.log && test -d /mnt/@home",
         "test -d /mnt/@fast && umount /mnt && cryptsetup close system",
     )
+    found = " ".join(pc.succeed(f"cat {FOUND}.pub").split()[:2])
     person = f"{FOLDER}/people/alice/person.nix"
     pc.succeed(
         f"install --mode=0400 {FOUND} /root/.ssh/id_ed25519",
-        f"sed --in-place 's|ssh-ed25519 [^\"]*|{found}|' {person}",
+        f"sed --in-place '/laptop/s|ssh-ed25519 [^\"]*|{found}|' {person}",
+        f"test $(grep --count '{found}' {person}) = 1",
     )
 
 
@@ -551,7 +578,9 @@ def mend(
         "Give a Server in the Cloud a New SSH Key, or Mend One That Does Not"
         " Start"
     )
-    reaches, mends, *by_hand = read_steps(readme, title, address)
+    gives, reaches, mends, *by_hand = read_steps(readme, title, address)
+    rescued.wait_for_unit("cloud-final.service")
+    give_the_new_key(rescued, pc, address, gives)
     lose_the_key(rescued, pc, by_hand, paper)
     start_memory(rescued, pc, reaches)
     check_refusal(pc, ssh(address, "memory", "true"), "publickey")
@@ -607,11 +636,15 @@ def from_the_pc(
     address: str,
     paths: dict[str, str],
 ) -> None:
-    *starts, reaches, installs, enters = read_steps(
+    *starts, reaches, installs, enters, tries = read_steps(
         paths["steps"], "Install a Server in the Cloud", address
     )
     from_memory(provider, pc, address, paths, starts[:MAKES])
-    open_folder(pc, *starts[MAKES:])
+    pc.succeed(
+        "mv /root/.ssh/id_ed25519 /root/.ssh/server",
+        "install --mode=0400 /etc/second /root/.ssh/server-second",
+    )
+    open_folder(pc, *starts[MAKES:], *AGENT)
     start_by_dhcp(provider, pc, reaches)
     papers = (
         cut(pc, address, installs),
@@ -622,9 +655,10 @@ def from_the_pc(
     with running(installed, allow_reboot=True):
         unlock(installed, pc, address, papers[-1].replace(" ", ""))
         enter(pc, enters)
+        pc.succeed(f"{tries} true </dev/null")
         check_server(pc, address, secrets)
         pc.succeed(holds_none("grep", secrets, "/nix/.rw-store", "/run"))
-        change_folder(pc, paths["repository"])
+        change_folder(pc, paths["repository"], paths["steps"], address)
         give_tools(pc, address, paths["tools"])
         update(installed, pc, address, paths["updates"], papers[-1])
         hear_the_router(pc, address)
@@ -824,7 +858,7 @@ def install_by_bios(
     provider.wait_for_unit("cloud-final.service")
     pc.wait_until_succeeds(f"nc -z -w 3 {address} 22", COMES_UP)
     pc.succeed("install -D --mode=0400 /etc/owner /root/.ssh/id_ed25519")
-    *starts, reaches, installs, _ = read_steps(
+    *starts, reaches, installs, _, _ = read_steps(
         paths["steps"], "Install a Server in the Cloud", address
     )
     make_folder(pc, paths, *starts[:MAKES])
@@ -854,7 +888,7 @@ def by_bios(
 ) -> None:
     paper = install_by_bios(provider, pc, address, paths)
     passphrase = paper.replace(" ", "")
-    *_, enters = read_steps(
+    *_, enters, _ = read_steps(
         paths["steps"], "Install a Server in the Cloud", address
     )
     installed = boot(create_machine, provider, paths, bios=True)
@@ -863,7 +897,7 @@ def by_bios(
         enter(pc, enters)
         check_server(pc, address, (HIDDEN, paper, passphrase))
         enter_by_both(pc, address, paths["address6"], "installed", "alice")
-        change_folder(pc, paths["repository"])
+        change_folder(pc, paths["repository"], paths["steps"], address)
         damage_the_start(pc, address)
         give_tools(pc, address, paths["tools"])
         update(installed, pc, address, paths["updates"], paper)

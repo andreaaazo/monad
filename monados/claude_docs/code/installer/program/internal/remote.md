@@ -17,7 +17,8 @@ writes a disk. `cloud prepare` and `cloud install` then: `installation/cloud.md`
 ## Who the machine is (`identity.go`)
 
 - The owner writes the identity that the provider's console shows **before** the command shows one:
-  whole, or its last 12 characters, 70 bits, where a console lets nothing be copied.
+  whole, or its last 12 characters, 70 bits, where a console lets nothing be copied. Gone from there, it is that of the
+  rescue system.
 - `ssh-keyscan` then asks the machine for its ed25519 key. Another key stops the command: nothing is
   sent, and it does not log in. No flag skips it. `cloud-uefi` tries the right one and an impostor.
 - The key goes alone into `provider`, in `$XDG_RUNTIME_DIR/monados-cloud/<address>/`, in RAM and for
