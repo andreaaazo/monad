@@ -40,6 +40,9 @@ this page holds its ISO, and its own steps in its notes.
    nix --extra-experimental-features 'nix-command flakes' flake update --flake path:.
    ```
 
+   If the PC goes off meanwhile, and Nix then says `Could not parse`,
+   [take `flake.lock` back](../README.md#when-something-goes-wrong).
+
    ```bash
    nix --extra-experimental-features 'nix-command flakes' build 'path:.#iso'
    ```
@@ -48,8 +51,9 @@ this page holds its ISO, and its own steps in its notes.
    `iso-<name of the host>` in place of `iso`: it holds the files of that one too.
 2. Write it on a USB stick larger than the ISO, which is erased:
    `sudo dd if=result/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync`.
-   When the PC to install is the one with your folder, copy the folder to another disk too: the stick lacks your
-   other machines and your secrets, and the installation erases them.
+   When the PC to install is the one with your folder, first [copy the folder](#copy-your-folder-to-a-stick) to
+   another stick: this one lacks your other machines and your secrets, and the installation erases them. Once
+   monadOS starts, step 3 of [Start Again on a New PC](#start-again-on-a-new-pc) brings them back.
    Keep the stick: the repairs below start from it. For them, turn Secure Boot off in the firmware,
    with its keys untouched, and on again once you are done: with it on, the firmware refuses the stick.
 3. To have Secure Boot on, before you start from the stick:
@@ -91,6 +95,26 @@ by itself each week, or when you start it in that tab.
 The machines of a fork update from its own `stable`, which it may lack and which nothing there moves. Turn on
 its workflows once, in the same tab; then run `git push origin main:stable`. With no PC, on the site of GitHub
 delete its branch `stable`, and make it again from `main`.
+
+## Copy Your Folder to a Stick
+
+The day the PC is lost, this copy gives the next one all your machines and people: with it alone you install a machine
+again, or mend a server in the cloud. Make it after each machine that you install or mend, and after each key that you
+change. Once there is a first one, each command on your machines says when `hosts/`, `people/` or `flake.nix` changed after
+the last.
+
+Take a USB stick that you keep away from the PC, as the one of your second key. In your folder, with where the stick is
+mounted in place of `<stick>`, as `/run/media/you/KEYS`, in quotes if it has a space:
+
+```bash
+nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- <stick>
+```
+
+It asks for a passphrase twice, then once more to open the copy and compare it with the folder. Take the one of your
+second key, or write a new one on paper: whoever guesses it reads what your machines are made of, and nobody can
+recover it. If it finds a private key in the folder it stops: move that out, since every user of the PC could read it. It
+ends with the name of the copy, `machines-` and the day, and with the older ones to delete: they still hold the keys that
+you took out since.
 
 ## Install a Server
 
@@ -279,7 +303,7 @@ you start. **No way back** marks what nobody can undo.
    on: you enter, and the first lines say `not whole` and which disk is missing. Turn it off again, put the
    same disk back, turn it on, and wait for `disks: whole`.
 10. Bring the files of the server into your folder, as the numbered steps of the photo say: every update is
-    made from them.
+    made from them. Then [copy the folder](#copy-your-folder-to-a-stick) to the stick of the second key.
 11. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and
     no line names a command. The server is ready for your files.
 
@@ -354,6 +378,9 @@ place of these:
    nix --extra-experimental-features 'nix-command flakes' flake update --flake path:.
    ```
 
+   If the PC goes off meanwhile, and Nix then says `Could not parse`,
+   [take `flake.lock` back](../README.md#when-something-goes-wrong).
+
    Then get the command. It holds until you close the terminal:
 
    ```bash
@@ -396,7 +423,8 @@ place of these:
    ssh <person>@<address>
    ```
 
-9. Leave the server. From then on, do [Update a Server](../README.md#update-a-server) the day a release
+9. Leave the server, and [copy your folder](#copy-your-folder-to-a-stick) to the stick of the second key: with the PC
+   lost, nothing else mends this server. From then on, do [Update a Server](../README.md#update-a-server) the day a release
    comes: here a hole is open to the whole Internet, not only to the devices of your home.
 10. If you like, and the provider has a firewall on its page, let port 22 in only from the networks you
     use, and let out all that the server starts, which its updates need. A scan of the Internet then
@@ -477,6 +505,9 @@ of "Install" again, start from the stick, run `installer enroll <name of the hos
 asks for the passphrase of the disk, on a server the recovery one, and erases nothing, and restart.
 
 ## Update a Server without Your PC
+
+Do [Start Again on a New PC](#start-again-on-a-new-pc) in place of these steps: they take the files of a server from
+GitHub, where yours are not, since they live in your folder.
 
 For the day the PC is lost or broken: the server works out the new version by itself. **Nobody has followed
 these steps from end to end yet**: be near the screen and the keyboard of the server. If the new version fails,
@@ -582,27 +613,119 @@ If something else happens, the table of [Update a Server](../README.md#when-some
 it means: where it sends you to step 5 on the PC, type step 5 of here. For your next PC make a new key, as
 step 4 of "Before the Day" says, and bring it into `stable`.
 
+## Start Again on a New PC
+
+For the day the PC with your folder is lost. The new one is a PC with an Intel or AMD processor, Linux and
+[Nix](https://nixos.org/download), and you need the stick with the [copy](#copy-your-folder-to-a-stick) of the folder
+and the second key. The words in `<>` are those of [Update a Server](../README.md#update-a-server), and `<stick>` is where
+the stick is mounted.
+
+1. If someone may have the PC, and the repository in `flake.nix` is yours, first close the sessions, the keys and the
+   tokens of that PC in your settings of GitHub: with them they can change what your servers install. Until step 7 ends
+   on a server, the lost key may still enter it.
+2. Make the folder. On a PC with monadOS it is there: enter `/persist/monad` in place of this:
+
+   ```bash
+   mkdir ~/machines && cd ~/machines
+   ```
+
+3. Take the copy back, by its passphrase. What the folder already holds stays as it is. After a wrong passphrase `tar` says
+   `This does not look like a tar archive`, and nothing is written: type it again:
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' run nixpkgs#age -- --decrypt <stick>/machines-<date>.age | tar --extract --skip-old-files
+   ```
+
+4. Lend the second key to this PC, since the servers know no other yet, and make one of its own. If the second command
+   finds no agent, type `eval "$(ssh-agent)"` before it. If the third asks whether to overwrite a file, answer `n`: the
+   key that is there serves:
+
+   ```bash
+   install -m 600 <stick>/server-second ~/server-second
+   ```
+
+   ```bash
+   ssh-add ~/server-second
+   ```
+
+   ```bash
+   ssh-keygen -t ed25519
+   ```
+
+5. The copy may be older than a server, and still let in a key that you took out since. So do this for each server that
+   answers, but never for one that someone got into, and last for the one that you updated last. See the day of its last
+   version. Answer `yes` only if its screen, or its console, shows the same identity:
+
+   ```bash
+   ssh <person>@<address> stat --format=%y /nix/var/nix/profiles/system
+   ```
+
+   If it is not before the day in the name of the copy, bring the files of the server over those of the copy. Each one
+   that they replace stays beside, with `.~1~` at the end of its name, then `.~2~`: the lowest is the one of the copy. If
+   the copy is newer, go on without this: its changes reach the server with the next update.
+
+   ```bash
+   ssh <person>@<address> tar --create --mode=u+w --directory=/etc/monad flake.lock hosts people | tar --extract --backup=numbered --exclude=person.nix flake.lock hosts people
+   ```
+
+   A server that updated itself without the PC has a new day and its old files: when you see in a `.~1~` a change that it
+   never got, put it back. Then delete them all.
+
+   Read which keys enter the server:
+
+   ```bash
+   ssh <person>@<address> cat /etc/monad/people/<person>/person.nix
+   ```
+
+   In your own `people/<person>/person.nix` write under `sshKeys` the one of this PC, the first two words of
+   `~/.ssh/id_ed25519.pub`, and of the others only those that you still have: one that is in the copy alone, or on the
+   server alone, may be one that you took out. Leave the rest of the file as it is, since the server knows only its keys.
+
+   Then enter the server, and write in `hosts/<host>/key.pub` the line that this prints. A server that was never
+   updated does not carry it:
+
+   ```bash
+   sudo nix shell nixpkgs#age --command age-keygen -y /persist/keys/age.txt
+   ```
+
+6. If someone may have the PC, and it ran monadOS, it still reads your secrets: do steps 1 and 2 of "If it was stolen", in
+   [A Server Is Stolen](#a-server-is-stolen-or-someone-got-into-it), with the name of the PC in place of the one of the
+   server. For the key of your secrets take its other copy, the one that was not on the PC.
+7. Do [Update a Server](../README.md#update-a-server) for each. If someone may have the PC, then take away the version
+   before, by the two commands that follow **No way back** in [the section above](#update-a-server-without-your-pc). For a
+   server that no key of yours enters, see below.
+8. Take the second key off this PC, [copy the folder](#copy-your-folder-to-a-stick) to the stick again, and delete the
+   older copy:
+
+   ```bash
+   ssh-add -d ~/server-second; rm ~/server-second
+   ```
+
 ## Give a Server a New SSH Key, or Mend One That Does Not Start
 
 For a lost PC, a lost password or a start that fails. No disk is erased, and the files stay. When another
-key still enters, a lost PC wants only [an update](#update-a-server-without-your-pc).
+key still enters, a lost PC wants only [a new start](#start-again-on-a-new-pc).
 
-1. On a PC, in your folder: in `people/<you>/person.nix`, take the lost key out of `sshKeys` and write
-   the new one, made by `ssh-keygen -t ed25519`.
-2. Do steps 1 and 2 of "Install", with `iso-<name of the host>` in place of `iso`. The stick of the key
-   stays in its place.
+1. On a PC, in your folder, [taken back from its copy](#start-again-on-a-new-pc) if the PC is lost: in
+   `people/<you>/person.nix`, take the lost key out of `sshKeys` and write the new one, made by
+   `ssh-keygen -t ed25519`. With no copy, make the folder by the first two commands of "Install", and write that file as
+   step 5 of [Before the Day](#before-the-day) says, under your name on the server.
+2. Do steps 1 and 2 of "Install", with `iso-<name of the host>` in place of `iso`. When the folder has no such host, as
+   with no copy, leave `iso`: the installer takes the files of the host from its disks. The stick of the key stays in its
+   place.
 3. Connect every disk of the server that still works, turn Secure Boot off as "Install" says for a
    repair, start from the stick of the ISO, and run
    `installer repair <name of the host>`, with the recovery passphrase at hand. Before it writes, it
-   lists which keys enter and which no more.
-4. Turn Secure Boot on again, and restart.
+   lists which keys enter and which no more. A folder taken back from an old copy may still hold a key that you
+   had taken out: if one of those that enter is not yours any more, stop, and begin again from step 1.
+4. Turn Secure Boot on again, and restart. Then [copy your folder](#copy-your-folder-to-a-stick) again.
 
 ## Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start
 
 For a lost PC, a forgotten password, a start that fails, or a static address that the provider changed,
 as when you make a server from a copy of its disk. No disk is erased, and the files stay. You
 need the passphrase of the disk: without it nobody opens it. When another key still enters, a lost PC
-wants only [an update](#update-a-server-without-your-pc). If someone may have been `root` on the server,
+wants only [a new start](#start-again-on-a-new-pc). If someone may have been `root` on the server,
 do not mend it, which keeps what they left there: delete it, and install another.
 
 When a start fails, first read [this](#a-server-in-the-cloud-restarted-and-not-by-you), and come back only
@@ -611,8 +734,10 @@ asks too. Then restart the server on the page of the provider, and choose the ol
 that its console shows. If it shows not even a menu, do
 [these steps](#a-server-in-the-cloud-shows-not-even-a-menu) in place of the ones below.
 
-1. On a PC that has the folder of your machines: in its `people/<person>/person.nix`, take the lost key
-   out of `sshKeys` and write the new one, made by `ssh-keygen -t ed25519`.
+1. On a PC, in the folder of your machines, [taken back from its copy](#start-again-on-a-new-pc) if the PC is lost: in
+   `people/<person>/person.nix`, take the lost key out of `sshKeys` and write the new one, made by
+   `ssh-keygen -t ed25519`. With no copy, nothing mends the server: take your files out by hand, as the
+   end of this section says, and install another.
 2. On the page of the provider take the lost key out, give the new one, and start the rescue system of
    the server. Open its console.
 3. Do step 4 of "Install a Server in the Cloud", then start the small monadOS in the memory of the
@@ -623,7 +748,8 @@ that its console shows. If it shows not even a menu, do
    ```
 
 4. Mend it. It asks for the passphrase of the disk and for a new password, and lists which keys enter
-   and which no more. When the server has other static addresses than those that `cloud reach` found, it
+   and which no more. If one of those that enter is not yours any more, as after an old copy of your folder, stop, and
+   begin again from step 1. When the server has other static addresses than those that `cloud reach` found, it
    asks which to leave. It writes only after you type `repair`:
 
    ```bash
@@ -741,8 +867,9 @@ First, in both cases:
 
 1. If you still have the server, pull its network cable out, hold its button until it is off, and type
    nothing on it.
-2. If they may have come by your PC, do all these steps on another one. In your settings of GitHub, close
-   the sessions, the keys and the tokens of that PC: with them they can change what the server installs.
+2. If they may have come by your PC, do all these steps on another one, [started again](#start-again-on-a-new-pc). If
+   the repository in `flake.nix` is yours, close the sessions, the keys and the tokens of that PC in your settings of
+   GitHub: with them they can change what the server installs.
    If it opened your key of the secrets, that one is lost too: in the folder of your machines, see
    `nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync --help`.
 3. Make what the server held worthless where it comes from: a token at its service, your password
