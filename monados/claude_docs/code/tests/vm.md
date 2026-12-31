@@ -51,7 +51,7 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
 - `test:host`, on `task run`'s machine:
   - no failed unit, or why; `sudo` asks the password, `/etc` read-only, the firewall, only
     SSH's port;
-  - what it leaves out; on a server, its services, sets whole, start partitions mounted;
+  - what it leaves out; on a server, its services, greeting, whole sets, mounted start partitions;
   - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire;
   - AMD's `abmlevel` at 0 (ADR 0016), no new CI job (the user decided);
   - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept.
