@@ -155,6 +155,7 @@ in
   desktop = import ../modules/desktop/tests.nix arguments;
   disks = import ../modules/disks/tests arguments;
   evaluated = import ./evaluated-test.nix arguments;
+  firmware = import ../modules/firmware/tests.nix arguments;
   graphics = import ../modules/graphics/tests.nix arguments;
   headless = import ../modules/headless/tests.nix arguments;
   home = import ../modules/home/tests.nix arguments;

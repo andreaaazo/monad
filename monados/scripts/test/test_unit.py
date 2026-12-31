@@ -52,6 +52,7 @@ BUILDS = (
     "test-secrets-key",
     "test-disks-arrays",
     "test-disks-cards",
+    "test-firmware-drivers",
     "test-scrub-cancel",
     "test-limited",
     "test-python",

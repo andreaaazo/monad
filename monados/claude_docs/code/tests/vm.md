@@ -74,9 +74,9 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
 
 ## Open points
 
-- The report of `vader` is of a virtual machine: the first real workstation brings 487 MiB of firmware, past the
+- The report of `vader` is of a virtual machine: the first real workstation brings 430 MiB of firmware, past the
   limit, and writes its size.
-- `server` and `workstation` were measured one nixpkgs before today's.
+- `workstation` was measured one nixpkgs before today's.
 - Listing the changed hosts holds 0.8 GB more, 4.7 (one run): `claude_docs/topics/ci/slices.md`.
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
 - Other slices keep `| grep -q`.

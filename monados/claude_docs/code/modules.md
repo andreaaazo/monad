@@ -23,7 +23,7 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 | `boot/` | GRUB and Plymouth |
 | `desktop/` | the window manager |
 | `disks/` | the disko layout, and the settings it needs outside disko |
-| `firmware/` | the firmware of PCs only |
+| `firmware/` | firmware for PCs or servers |
 | `graphics/` | the drivers of the graphics cards |
 | `headless/` | nobody at the screen |
 | `home/` | the settings and programs of the person |

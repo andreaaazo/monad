@@ -34,8 +34,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## The weight of a server
 
-`r2d2`, whose report has a monitor: 2497 MiB before, 1279 after
-(`nix path-info --closure-size`, 2026-12-30).
+`r2d2`, whose report has a monitor: 2497 MiB before, 1279 after, and 981 without
+the firmware, on a newer nixpkgs where it was 1207 (`nix path-info --closure-size`, 2026-12-31).
 
 | Left out | MiB | What no longer works on a server |
 | --- | --- | --- |
@@ -43,11 +43,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `nixos-rebuild`, `nixos-option`, `nixos-build-vms` (`modules/nix/tools.nix`) | 12, and Python | the three commands: `nh os switch`, `nh os rollback` |
 | The sources of nixpkgs (`modules/nix/sources.nix`, ADR 0171) | 209 | `nix run nixpkgs#…` with no network |
 | Python: those tools, and the end of a scrub (`modules/disks/cancel.nix`) | 138 | nothing: `python3` was never a command there |
+| Firmware (`claude_docs/code/modules/firmware.md`); 204 stay | 226 | most cards for Wi-Fi, Bluetooth, sound or TV that ask for one |
 
 - `man` came with `nixos-option`, never as a command: no page was installed.
 - `test:host` fails when one of them is back on a server, and names it (any path named `source`):
   only a build knows the whole system, so no unit test can. Its size: `claude_docs/code/tests/vm.md`.
-- Left in: the firmware, 460 MiB, for any hardware.
 
 ## Rejected
 

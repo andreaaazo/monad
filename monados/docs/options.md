@@ -1054,6 +1054,38 @@ true
 
 
 
+## monad\.firmware\.server\.enable
+
+
+
+Whether to enable the firmware that a server can use, without the rest, on a real machine: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/firmware/options\.nix](../modules/firmware/options.nix)
+
+
+
 ## monad\.graphics\.enable
 
 
@@ -1426,7 +1458,7 @@ name of a folder of people/, which holds their person\.nix, written as people/lu
 
 
 
-Server at home, whole with these settings alone, whatever its hardware\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
+Server at home, whole with these settings alone, whatever its hardware\. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
 
 What it costs beside a plain NixOS whose disks have the same encryption and copies, by ` docs/benchmarks/ `; each “up to” is the worst of the runs until December 2026, rounded:
 
@@ -2010,8 +2042,6 @@ NixOS release not newer than the pinned nixpkgs, 27\.05
 
 ## monad\.host\.timeZone
 
-
-
 Time zone of the host, as named in the tz database\.
 
 
@@ -2033,6 +2063,8 @@ string matching the pattern UTC|\[A-Z]\[A-Za-z_]+(/\[A-Z]\[A-Za-z_-]+)+
 
 
 ## monad\.journal\.enable
+
+
 
 Whether to enable a journal that survives a restart, of 1 GiB and 90 days at most\.
 

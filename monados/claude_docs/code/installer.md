@@ -55,8 +55,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `substitute = true` with no substituter: without it `nixos-install` builds everything
   again (`nixos-install.sh`).
 - No Wi-Fi (the user decided). `root` has an empty password; no service lets the network in.
-- `hardware.enableAllHardware` brings the drivers of every disk. The firmware is the
-  server's own package (460 MiB): a disk card that needs one shows its disks.
+- `hardware.enableAllHardware` brings the drivers of every disk. The firmware is all
+  of a PC's (403 MiB): a disk card that needs one shows its disks.
 - `boot.swraid` brings md's rules, without which a server's format stops at its first array;
   `AUTO -all` starts none it finds: an old one would hold its disks.
 - nixos-facter reports only cards whose driver starts; NixOS drops `nouveau`.

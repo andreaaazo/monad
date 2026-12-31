@@ -3,5 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 { lib, ... }: {
-  options.monad.firmware.enable = lib.mkEnableOption "the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches";
+  options.monad.firmware = {
+    enable = lib.mkEnableOption "the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches";
+    server.enable = lib.mkEnableOption "the firmware that a server can use, without the rest, on a real machine: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work";
+  };
 }

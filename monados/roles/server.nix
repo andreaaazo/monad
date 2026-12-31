@@ -18,7 +18,7 @@ in
         type = lib.types.attrTag {
           server = lib.mkOption {
             description = ''
-              Server at home, whole with these settings alone, whatever its hardware. A service is a slice of `modules/`, which this role turns on in `roles/server.nix`; its data go in `monad.disks.data`. The example to copy is `hosts/r2d2/host.nix`, without its `placeholder`.
+              Server at home, whole with these settings alone, whatever its hardware. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work. A service is a slice of `modules/`, which this role turns on in `roles/server.nix`; its data go in `monad.disks.data`. The example to copy is `hosts/r2d2/host.nix`, without its `placeholder`.
 
               What it costs beside a plain NixOS whose disks have the same encryption and copies, by `docs/benchmarks/`; each "up to" is the worst of the runs until December 2026, rounded:
 
@@ -54,7 +54,10 @@ in
       {
         boot.server.menu = 2;
         disks.server = cfg.disks;
-        firmware.enable = true;
+        firmware = {
+          enable = true;
+          server.enable = true;
+        };
         network.clients = "wired";
         power.server.enable = true;
       }

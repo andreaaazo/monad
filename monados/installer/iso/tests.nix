@@ -220,7 +220,7 @@ in
     };
     expected = {
       firmware = lib.filter (lib.hasInfix "linux-firmware") (
-        map (pack: pack.outPath) server.config.hardware.firmware.paths
+        map (pack: pack.outPath) reference.config.hardware.firmware.paths
       );
       without = false;
     };

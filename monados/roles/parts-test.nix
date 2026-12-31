@@ -140,6 +140,12 @@ in
         "usb_storage"
         "uas"
       ];
+      "./modules/firmware/server.nix" = [
+        "amd.updatemicrocode"
+        "intel.updatemicrocode"
+        "intel/"
+        "mediatek"
+      ];
       "./modules/firmware/unused.nix" = [ "mellanox" ];
       "./modules/memory/compression.nix" = [ "memorymax" ];
       "./modules/power/server.nix" = [ "amd_pstate" ];

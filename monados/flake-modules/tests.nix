@@ -48,6 +48,11 @@
       test-disks-greeting = import ../modules/disks/greeting-test.nix {
         inherit lib pkgs;
       };
+      test-firmware-drivers = import ../modules/firmware/drivers-test.nix {
+        inherit lib pkgs;
+        inherit (inputs.nixpkgs.lib) nixosSystem;
+        inherit (config.flake.nixosModules) slices;
+      };
       test-installer-shapes = import ../installer/program/shapes-test.nix {
         inherit lib pkgs;
         inherit (inputs.nixpkgs.lib) nixosSystem;

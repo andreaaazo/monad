@@ -5,6 +5,7 @@
 {
   imports = [
     ./options.nix
+    ./server.nix
     ./unused.nix
   ];
 }

@@ -23,8 +23,9 @@
     }
   },
   "server": {
-    "mebibytes": 1279,
+    "mebibytes": 981,
     "packages": {
+      "aws-lc": 10,
       "boost": 16,
       "coreutils-full": 13,
       "file": 11,
@@ -35,14 +36,12 @@
       "hwdb.bin": 13,
       "icu4c": 40,
       "initrd-linux": 40,
-      "linux": 160,
-      "linux-firmware": 460,
+      "linux": 161,
+      "linux-firmware": 204,
       "nh": 14,
       "sbctl": 10,
-      "sof-firmware": 12,
       "systemd": 49,
-      "systemd-minimal": 20,
-      "the packages under 10 MiB": 285,
+      "the packages under 10 MiB": 264,
       "util-linux": 24,
       "util-linux-minimal": 11
     }
