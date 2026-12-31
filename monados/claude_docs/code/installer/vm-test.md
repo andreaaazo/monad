@@ -24,26 +24,26 @@ The installer in virtual machines, and the fast test of its answers. ISO:
 | `answers.py`, `answers-test.nix` | the same answers to the real interview, and what the steps wait for, in `test:unit` |
 
 `launch` of `steps.py` waits until the shell prints that a run began. Each answer goes by `reply`, which drops the lines
-before it and fails once the installer ended; waits with none between read on. With a step left out, a wait can meet an
-earlier screen: `answers.py` lets no words of `answer`, `follow` or `hear` stand on two of `server.txt`; the titles
+before it and fails once the installer ended; waits with none between read on. A wait can meet an earlier screen: `answers.py` lets no words of `answer`, `follow` or `hear` stand on two of `server.txt`; the titles
 `user` and `repository` go with their description, as each word is elsewhere. It does not see words another step hands
-on, the group asked twice (`N` there), nor the format, copy, repair, cloud and workstation screens.
+on, the group asked twice (`N` there), nor the format, copy, repair, cloud and workstation screens. `expect` stops at
+once on another value. `readFile` keeps a store file's references, which `fromJSON` refuses (trial).
 
 ## installer-server
 
 - The least server: 2 threads with no AES, 4 GiB, a SATA SSD of 40 GB, a wired card
   with nothing behind it; an NVMe disk; one never chosen.
 - `installer prepare` runs twice, for one disk and both, up to a `host.nix` that evaluates,
-  equal to `pair.json`; no invented person offered.
+  equal to `pair.json`; nobody invented offered.
 - `installer install` then answers every screen, the passphrase read from it. md copies at 20 MB/s at most until the
   system is written, so the second disk has no start yet; then at full speed: both partitions end the same.
   The slower disk is `write_mostly`, the one not chosen keeps its first bytes, the passphrase opens both arrays and is
   in no file kept, and the server holds the folder of its own host alone.
-- A second machine then starts from those disks and that stick, and the owner enters: both arrays whole and the
-  fast data open within 15 minutes, then every service runs, or the log of each failed one shows. Its screen
+- A second machine then starts from those disks and stick, and the owner enters: both arrays whole and the
+  fast data open within 15 minutes, then every service runs, or its log shows. Its screen
   shows the given identity and MAC, and a login the state of the disks. The `scp` of the installer runs twice, and
   what it brings holds no MAC, address or serial.
-- A disk is a sparse file, by `detect-zeroes=unmap`: dm-integrity writes 66 GiB of zeros.
+- A disk is a sparse file (`detect-zeroes=unmap`): dm-integrity writes 66 GiB of zeros.
 
 ## The pieces
 
@@ -61,7 +61,7 @@ The same machine and steps (`passthru.pieces`, `PIECE`), each a job of CI: `glob
 - Then `installer enroll` three times, a wrong passphrase first: with both disks, with one gone, and with that one back
   and behind. The server starts again with both, and brings that one in line. The firmware of the test takes no key, so
   nothing is enrolled.
-- `machine.crash()` is a power cut with a disk that kept each acknowledged write.
+- `machine.crash()`: a power cut, each acknowledged write kept.
 - The second machine's card has no ROM (`romfile=`): with one, the firmware first tries the network.
 - A stick the test plugs (`plug`) can be pulled; a disk dies by `device/remove` of sysfs.
 - On 2026-12-27 an unnamed unit failed after the cuts, once in eight starts.
