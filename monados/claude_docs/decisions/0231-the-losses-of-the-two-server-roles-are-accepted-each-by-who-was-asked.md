@@ -43,7 +43,7 @@ Eighteen ADRs left a loss to confirm before the first server.
 | 0112 | off after some faults until you go there | – |
 | 0113, 0119, 0121, 0153 | slower than a plain NixOS | each number; RAID5 out |
 | 0095, 0089 | – | our start alone; by BIOS too |
-| 0108, 0152 | – | `keep` erases a half: it asks each time |
+| 0108, 0152 | – | `keep` erases a half: it asks each time; halves never join (0230) |
 | 0123, 0129, 0132, 0139 | – | rare writes lost when disks return |
 | 0109 | – | nothing left: no name is public (ADR 0194) |
 
@@ -75,7 +75,7 @@ The user put the backup off: until then, nothing in one copy. This erases nothin
 
 - The layout is asked: `TestCompleteWorksOutTheDisksOfAServer`; `erase` too:
   `TestInstallErasesTheDisksOnlyAfterTheWholeWord`, `TestKeepRefusesWhatItCannotJudge`.
-- No two halves start as one: ADR 0230, `disks-spares`.
+- No two halves join: `disks-spares`.
 
 ## Critique
 
