@@ -32,3 +32,8 @@ The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.n
 - Left to `cloud-uefi`: the impostor, the doors of the memory, the cut, the lost key.
 - Its red: "the console never said GNU GRUB" is a disk that BIOS does not start; "does not open its disk", a core that
   finds no menu.
+
+## Open points
+
+- Red by chance, 2 of 40 jobs: GRUB can split its title by a cursor code, `GNU GR`, `ESC[02;36H`, `UB`, and `hear`
+  (`steps.py`) strips only the lines of the kernel, so "the console never said GNU GRUB" though the menu is there.
