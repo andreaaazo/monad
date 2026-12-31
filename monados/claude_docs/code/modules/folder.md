@@ -38,7 +38,7 @@ alone, that nothing runs yet.
    commit on top of the last change given counts.
 9. Every machine must evaluate, this one among them. Then it leaves when this machine keeps what the folder makes of it, or when it changes
    nothing for this one.
-10. It signs what it judged: `Tips`, read once, is the old value of both names, so a commit typed meanwhile stops it, and the next look judges it.
+10. It signs what it judged: `Tips`, read before the files, is the old value of both names, so a commit typed meanwhile stops it.
 
 - A verdict is kept in `looked.json` by the name of the state, so a folder that waits costs no evaluation. Only an exit 1 of Nix is one: a
   fetch with no network, a stop or a Nix out of memory says nothing, and the next look asks again.
@@ -51,7 +51,7 @@ alone, that nothing runs yet.
   neither when the owner committed meanwhile.
 - A commit by hand is made again with its words, author, date and parents, and a signature. After `git reset` or `--amend` it comes after the
   last change given: a history is only added to.
-- The index moves before the names: when another Git holds it nothing is given, and `git status` never lies.
+- The index of the owner follows, held by its lock while the names move, or nothing moves: `git status` never lies.
 - `info/attributes` turns off what a `.gitattributes` of the folder would change in a file, or the state judged is not the one it holds.
 - Each call names its configuration, and reads none of the machine or of the person; `core.fsync=all`, for a power cut.
 - A cut leaves locks of Git, which would stop every later look: the first look after a start takes them away, by a mark in `/run`.

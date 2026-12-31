@@ -123,7 +123,7 @@ func once(ctx context.Context, given *settings) (err error) {
 	if err != nil {
 		return err
 	}
-	if failed := unlock(kept, given.Run); failed != nil {
+	if failed := unlock(ctx, kept, given.Run); failed != nil {
 		return failed
 	}
 	cache := filepath.Join(given.State, nix)
@@ -138,12 +138,12 @@ func once(ctx context.Context, given *settings) (err error) {
 }
 
 // unlock clears what a power cut left, at the first look after a start: run is empty then.
-func unlock(kept *history.History, run string) error {
+func unlock(ctx context.Context, kept *history.History, run string) error {
 	mark := filepath.Join(run, "unlocked")
 	if _, err := os.Stat(mark); err == nil {
 		return nil
 	}
-	if err := kept.Unlock(); err != nil {
+	if err := kept.Unlock(ctx); err != nil {
 		return err
 	}
 	if err := os.WriteFile(mark, nil, files); err != nil {

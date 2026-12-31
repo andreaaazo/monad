@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // As in history.go.
+//nolint:gosec,maintidx,wrapcheck // As in history.go.
 package history
 
 import (
@@ -10,6 +10,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -52,8 +54,8 @@ func (history *History) Holds(ctx context.Context, tips *Tips, pattern string) (
 
 // Sign gives the others a state of the folder: first each change that the owner wrote by
 // hand, with their words, then the rest under the subject. It moves both names in one
-// step, and neither when the owner moved theirs since. The index goes first: if it
-// cannot, nothing is given, and Git still tells the owner the truth.
+// step, and neither when the owner moved theirs since. The index of the owner follows,
+// or nothing moves.
 func (history *History) Sign(
 	ctx context.Context,
 	tips *Tips,
@@ -70,9 +72,11 @@ func (history *History) Sign(
 	none := strings.Repeat("0", len(last))
 	moves := fmt.Sprintf("update %s %s %s\nupdate %s %s %s\n",
 		Shared, last, cmp.Or(tips.Shared, none), owned, last, cmp.Or(tips.Own, none))
-	if _, err = history.git.Text(ctx, reads, last); err == nil {
-		_, err = history.git.Output(ctx, []byte(moves), "update-ref", "--stdin")
-	}
+	err = history.follow(ctx, last, func() error {
+		_, moveErr := history.git.Output(ctx, []byte(moves), "update-ref", "--stdin")
+
+		return moveErr
+	})
 	if err != nil {
 		return "", fmt.Errorf("a new change is not kept: %w", err)
 	}
@@ -139,6 +143,35 @@ func (history *History) byHand(ctx context.Context, tips *Tips) (string, error) 
 	}
 
 	return last, nil
+}
+
+// follow makes the index of the owner the one of the change, if the move succeeds. It
+// holds that index as Git does, by its lock, so that no commit of the owner reads it
+// halfway, and a move that is refused leaves it as it was.
+func (history *History) follow(ctx context.Context, change string, move func() error) error {
+	index := filepath.Join(history.place, indexed)
+
+	held, err := os.OpenFile(index+locked, os.O_CREATE|os.O_EXCL|os.O_WRONLY, ours)
+	if err != nil {
+		return fmt.Errorf("another Git works in the folder: %w", err)
+	}
+
+	err = errors.Join(held.Close(), history.apart(func(git *command.Command, own string) error {
+		_, readErr := git.Text(ctx, reads, change)
+		if readErr == nil {
+			readErr = os.Rename(own, index+locked)
+		}
+
+		return readErr
+	}))
+	if err == nil {
+		err = move()
+	}
+	if err != nil {
+		return errors.Join(err, os.Remove(index+locked))
+	}
+
+	return os.Rename(index+locked, index)
 }
 
 func (history *History) rest(ctx context.Context, last, tree, subject string) (string, error) {

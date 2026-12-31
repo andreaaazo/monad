@@ -35,7 +35,10 @@ const (
 	attributes = "* -text !eol !filter !ident !working-tree-encoding\n"
 	differ     = "diff-tree"
 	drafts     = "index-*"
+	indexed    = "index"
+	locked     = ".lock"
 	names      = "--name-only"
+	ours       = 0o600
 	owned      = "refs/heads/" + Branch
 	pointer    = ".git"
 	private    = 0o700
@@ -156,7 +159,7 @@ func (history *History) Content(ctx context.Context, state, file string) ([]byte
 
 // Export writes the files of a tree or change in an empty folder.
 func (history *History) Export(ctx context.Context, state, into string) error {
-	err := history.apart(func(git *command.Command) error {
+	err := history.apart(func(git *command.Command, _ string) error {
 		_, err := git.Text(ctx, reads, state)
 		if err == nil {
 			_, err = git.Text(ctx, "checkout-index", all, "--prefix="+into+"/")
@@ -191,7 +194,7 @@ func (history *History) Here(ctx context.Context) (string, error) {
 
 	var tree string
 
-	err = history.apart(func(git *command.Command) error {
+	err = history.apart(func(git *command.Command, _ string) error {
 		_, err = git.Text(ctx, "add", "--force", all, "--",
 			".", ":(exclude,top)copied", ":(exclude,glob)**/"+place.Draft+"*")
 		if err == nil {
@@ -231,8 +234,9 @@ func (history *History) On(ctx context.Context) (string, error) {
 }
 
 // Unlock takes away what a power cut left half made. No program may use the history
-// meanwhile: the first look after a start is alone.
-func (history *History) Unlock() error {
+// meanwhile: the first look after a start is alone. An index that was held may be of
+// before the last change: it is made again.
+func (history *History) Unlock(ctx context.Context) error {
 	left, err := filepath.Glob(filepath.Join(history.drafts, drafts))
 	if err != nil {
 		return fmt.Errorf("the drafts of the folder: %w", err)
@@ -241,7 +245,7 @@ func (history *History) Unlock() error {
 	err = fs.WalkDir(os.DirFS(history.drafts), ".", func(
 		file string, _ fs.DirEntry, walkErr error,
 	) error {
-		if strings.HasSuffix(file, ".lock") {
+		if strings.HasSuffix(file, locked) {
 			left = append(left, filepath.Join(history.drafts, file))
 		}
 
@@ -250,18 +254,26 @@ func (history *History) Unlock() error {
 	for _, file := range left {
 		err = errors.Join(err, os.RemoveAll(file))
 	}
+	if err != nil || !slices.Contains(left, filepath.Join(history.place, indexed+locked)) {
+		return err
+	}
+	own, err := history.tip(ctx, owned)
+	if err == nil && own != "" {
+		_, err = history.git.Text(ctx, reads, own)
+	}
 
 	return err
 }
 
 // apart uses Git with an index of its own, so that the one of the owner stays.
-func (history *History) apart(use func(git *command.Command) error) error {
+func (history *History) apart(use func(git *command.Command, index string) error) error {
 	folder, err := os.MkdirTemp(history.drafts, drafts)
 	if err != nil {
 		return fmt.Errorf("a draft of the folder: %w", err)
 	}
 
-	err = use(history.git.With("GIT_INDEX_FILE=" + filepath.Join(folder, "index")))
+	index := filepath.Join(folder, indexed)
+	err = use(history.git.With("GIT_INDEX_FILE="+index), index)
 
 	return errors.Join(err, os.RemoveAll(folder))
 }

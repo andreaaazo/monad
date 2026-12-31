@@ -227,6 +227,9 @@ func TestMovesNothingUnderTheOwner(t *testing.T) {
 	if subject := device.Git("log", "-1", "--format=%s", "folder"); subject != "meanwhile" {
 		t.Fatalf("the branch of the owner says %q", subject)
 	}
+	if staged := device.Git("diff", "--cached", "--name-only"); staged != "" {
+		t.Fatalf("the next commit of the owner would take %s along", staged)
+	}
 }
 
 // TestGivesNothingThatGitCannotTell is an index that another Git holds.
@@ -363,13 +366,39 @@ func TestGoesOnAfterAPowerCut(t *testing.T) {
 	if _, err := kept.Sign(t.Context(), tips(t, kept), here(t, kept), "two"); err == nil {
 		t.Fatal("the locks of Git hold nothing: this test proves nothing")
 	}
-	if err := kept.Unlock(); err != nil {
+	if err := kept.Unlock(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 	sign(t, kept, "two")
 	drafts, err := filepath.Glob(filepath.Join(device.State, "index-*"))
 	if err != nil || len(drafts) > 0 {
 		t.Fatalf("drafts are left: %v %v", drafts, err)
+	}
+}
+
+// TestTheIndexFollowsAfterAPowerCut is one between the change and the index of the owner.
+func TestTheIndexFollowsAfterAPowerCut(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	first := sign(t, kept, "one")
+	device.Write(host, "desk 2\n")
+	sign(t, kept, "two")
+	device.Git("read-tree", first)
+	for held, staged := range map[bool]string{false: host, true: ""} {
+		if held {
+			lock := filepath.Join(device.State, "history", "index.lock")
+			if err := os.WriteFile(lock, nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := kept.Unlock(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if now := device.Git("diff", "--cached", "--name-only"); now != staged {
+			t.Fatalf("held %v: the index differs in %q", held, now)
+		}
+		device.Git("read-tree", first)
 	}
 }
 

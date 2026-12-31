@@ -309,6 +309,35 @@ func TestACommitWhileItLooksWaitsForTheNext(t *testing.T) {
 	}
 }
 
+// TestACommitWhileTheFolderIsReadWaitsToo is one between the tree and its verdict.
+func TestACommitWhileTheFolderIsReadWaitsToo(t *testing.T) {
+	t.Parallel()
+
+	story := begin(t)
+	story.device.Write(bed, "bed 2\n")
+	story.look()
+	once := filepath.Join(t.TempDir(), "once")
+	git := `git "$@" || exit
+case "$*" in *write-tree*)
+  if ! [ -e ` + once + ` ]; then
+    : >` + once + `
+    echo 'alice 2' >` + filepath.Join(story.device.Folder, person) + `
+    git -c user.name=me -c user.email=me commit --quiet --all --message meanwhile
+  fi
+esac
+`
+	story.one.History = story.device.History(t, name,
+		trial.Stand(t, "git", "../trial/testdata/stand", git))
+	if err := story.one.Once(t.Context()); err == nil {
+		t.Fatal("it gave what it did not judge")
+	}
+	story.gives(person, started)
+	story.look()
+	if said := story.look(); len(said) != 1 || said[0].Kind != notice.Waits {
+		t.Fatalf("it says %v", said)
+	}
+}
+
 // TestAStoppedLookGivesNoVerdict is a machine that shuts down while Nix works.
 func TestAStoppedLookGivesNoVerdict(t *testing.T) {
 	t.Parallel()

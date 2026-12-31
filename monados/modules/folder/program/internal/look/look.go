@@ -73,13 +73,15 @@ func (look *Look) Once(ctx context.Context) error {
 	return notice.Write(filepath.Join(look.State, notices), said)
 }
 
-func (look *Look) compare(ctx context.Context, here string) (*change, error) {
-	tips, err := look.History.Tips(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	var files []string
+func (look *Look) compare(
+	ctx context.Context,
+	tips *history.Tips,
+	here string,
+) (*change, error) {
+	var (
+		files []string
+		err   error
+	)
 	if tips.Shared == "" {
 		files, err = look.History.Files(ctx, here)
 	} else {
@@ -101,7 +103,11 @@ func (look *Look) decide(ctx context.Context) ([]notice.Notice, error) {
 	if midway || branch != history.Branch {
 		return aside(branch, midway), nil
 	}
-	if failed := errors.Join(look.heal(ctx), look.present()); failed != nil {
+	tips, err := look.History.Tips(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if failed := errors.Join(look.heal(ctx, tips), look.present()); failed != nil {
 		return nil, failed
 	}
 	held, err := look.keys()
@@ -118,19 +124,18 @@ func (look *Look) decide(ctx context.Context) ([]notice.Notice, error) {
 		return nil, err
 	}
 
-	return look.weigh(ctx, here)
+	return look.weigh(ctx, tips, here)
 }
 
 // heal gives back the lock that a power cut left empty: Nix writes it in place.
-func (look *Look) heal(ctx context.Context) error {
+func (look *Look) heal(ctx context.Context, tips *history.Tips) error {
 	file := filepath.Join(look.Folder, lock)
 	state, err := os.Stat(file)
 	if err != nil || state.Size() > 0 {
 		return nil //nolint:nilerr // Without a lock, the evaluation says it.
 	}
-	tips, err := look.History.Tips(ctx)
-	if err != nil || tips.Shared == "" {
-		return err
+	if tips.Shared == "" {
+		return nil
 	}
 	content, err := look.History.Content(ctx, tips.Shared, lock)
 	if err != nil || len(content) == 0 {
@@ -180,8 +185,12 @@ func (look *Look) ready(ctx context.Context, change *change) ([]notice.Notice, e
 
 // weigh decides on the state of the folder: it leaves, or it waits for something. A
 // state that the last look did not see may still be on its way.
-func (look *Look) weigh(ctx context.Context, here string) ([]notice.Notice, error) {
-	change, err := look.compare(ctx, here)
+func (look *Look) weigh(
+	ctx context.Context,
+	tips *history.Tips,
+	here string,
+) ([]notice.Notice, error) {
+	change, err := look.compare(ctx, tips, here)
 	if err != nil {
 		return nil, err
 	}
