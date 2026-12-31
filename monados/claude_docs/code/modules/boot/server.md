@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 What `monad.boot.server` changes in `claude_docs/code/modules/boot.md` (ADR 0095). Its way back:
 `guard.md`; who writes: `confirm.md`; the first restart of a version: `trial.md`; an update from
-another machine: `remote.md`; by BIOS: `bios.md`; versions that must not start again: `retire.md`; on any hardware: `wide.md`.
+another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not start again: `retire.md`; on any hardware: `wide.md`.
 
 ## Files
 
@@ -27,7 +27,7 @@ another machine: `remote.md`; by BIOS: `bios.md`; versions that must not start a
 - `monad.boot.versions` is 2, the slots of a disk, read by the Nix slice.
 - The hook, at the installation and each switch, gives every disk one serial: the highest
   found, plus one, or the same when every newest slot holds this version.
-- Then it seals each partition: `image`, `entry`, then `slot`, which makes the version start.
+- Then it seals each partition: `image`, `bios`, `entry`, then `slot`, which makes the version start.
 - A disk not mounted, whose seal fails, or whose md member is neither `in_sync` nor a free
   spare of a whole array, is named, left out, and loses its firmware entry, or an old GRUB
   could start first. So one that is out keeps what it starts alone; at an install a partner, still copied, waits for the end of the copy, or for the first start. The switch fails (70) when no disk took it, or a root or an old entry cannot change.
@@ -44,7 +44,7 @@ another machine: `remote.md`; by BIOS: `bios.md`; versions that must not start a
   after its wait: on FAT an unread slot looks missing until `ls -l` asks each name (trial).
 - It waits for the md member as a switch wants it, unless the disk is alone.
 - Then it gives the disk its firmware entry and, for what is older, damaged or missing, the
-  files of a disk whose newest slot is the record; with none whole it fails. It never signs.
+  files of a disk whose newest slot is the record; with none whole it fails. It never signs. For BIOS: `bios.md`.
 
 ## A start that fails
 
@@ -66,7 +66,7 @@ another machine: `remote.md`; by BIOS: `bios.md`; versions that must not start a
 ## Tests
 
 - `test-seal`, on folders: each state above, a wrong byte, full firmware, cuts.
-- `boot-each-disk`: each disk alone, one of 4096-byte sectors; an update while md lacks one.
+- `boot-each-disk`: each disk alone, one of 4096-byte sectors; an update while md lacks one; then by BIOS.
   `boot-halves`: `turn.md`. `boot-server`: an update with one pulled; it back, then alone; a blank one, by
   `monad-disks replace`, alone with no restart between; damaged copies.
 - `boot-parts`: four wrong passphrases; a disk and a service that fail; the person logs in

@@ -36,6 +36,7 @@
   perSystem = { pkgs, self', ... }: {
     packages = {
       monad-disks = pkgs.callPackage ../modules/disks/program { };
+      monad-folder = pkgs.callPackage ../modules/folder/program { };
       monad-guard = pkgs.callPackage ../modules/boot/program { };
       test-disk-readable = import ../modules/disks/readable-test.nix {
         inherit lib pkgs;
@@ -66,6 +67,10 @@
       test-installer-steps = import ../installer/steps-test.nix { inherit lib pkgs; };
       test-limited = import ../tests/limited-test.nix { inherit lib pkgs; };
       test-monad-disks = self'.packages.monad-disks.overrideAttrs {
+        checkFlags = [ "-shuffle=on" ];
+        doCheck = true;
+      };
+      test-monad-folder = self'.packages.monad-folder.overrideAttrs {
         checkFlags = [ "-shuffle=on" ];
         doCheck = true;
       };

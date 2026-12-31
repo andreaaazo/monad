@@ -63,6 +63,9 @@ this page holds its ISO, and its own steps in its notes.
      "Setup Mode". Never clear all the keys: Windows and the cards need them.
 
    Otherwise turn Secure Boot off there: with it on, the firmware refuses the stick.
+
+   A PC with no UEFI in those settings starts by BIOS, and has no Secure Boot: leave this step out. It can
+   only be a server, as a workstation starts by UEFI alone.
 4. Start the machine from the stick, and run `installer install <name of the host>`.
    It adds the keys of the machine to those of the firmware. When the firmware takes
    none, it says so before it erases a disk, and asks whether to leave Secure Boot off.
@@ -136,8 +139,10 @@ you start. **No way back** marks what nobody can undo.
 2. Copy elsewhere every file of the disks that you give to the server. Unplug those disks, and open
    some files from the copy.
 3. Put together:
-   - the server: a PC with an Intel or AMD processor that starts by UEFI, with 2 threads, 4 GB of
+   - the server: a PC with an Intel or AMD processor that starts by UEFI or BIOS, with 2 threads, 4 GB of
      memory, a network card with its cable, and two disks or more, of 40 GB at least;
+   - for a PC with no UEFI, two of those disks that are SATA, and not "4Kn": BIOS starts from no NVMe, eMMC
+     or SD card. With one alone, once it dies the server does not start again in that PC;
    - a screen and a keyboard for the day, and a USB cable that carries a stick away from the server;
    - two USB sticks, both erased: one for the ISO, one that stays with the server for good;
    - paper, a pen, and your phone for a photo.
@@ -170,9 +175,9 @@ you start. **No way back** marks what nobody can undo.
 7. With the server unplugged, take out of it every disk that will not be its own, above all one that
    ever held monadOS: it could start in place of the server. Before you add one later, erase it on
    another machine.
-8. In the settings of its firmware choose the start by UEFI, the start by itself when the power comes
-   back, and the right date and time. Then do step 3 of "Install". It is well when you pull the power
-   cord, plug it in again, and the server turns on by itself.
+8. In the settings of its firmware choose the start by UEFI, when it is there, the start by itself when the
+   power comes back, and the right date and time. Then do step 3 of "Install". It is well when you pull the
+   power cord, plug it in again, and the server turns on by itself.
 9. In the settings of your router, no port leads to the server.
 
 ### The Day
@@ -200,9 +205,16 @@ you start. **No way back** marks what nobody can undo.
 5. Leave the server on until the screen says `Done`: it takes from minutes to hours, as the last screen
    said, and a line says how far it is. If it is cut short, do what step 4 of "Install" says; the stick
    to take out there is the one of the ISO. If it ends with other words, they say what to do.
+
+   By BIOS, before you start it without that stick, put its disks before any USB stick in the start order of
+   the PC. If nothing starts, first run `installer repair <name of the host>` from the stick of the ISO, which
+   erases nothing: only if that fails begin again.
 6. Take a photo of that screen, and read on the photo the identity, `SHA256:` and 43 characters. Take
    out the stick of the ISO, leave the other one, and run `reboot`. It is well when the server starts by
    itself, and its screen shows an address and the same identity.
+
+   By BIOS, open the settings of the PC as it starts again. In the start order put before any USB stick the
+   disks that the photo names, in its order: a PC that tries the stick of the key first starts nothing.
 
 ### After, before Any File of Yours
 
@@ -236,7 +248,7 @@ you start. **No way back** marks what nobody can undo.
    | -------------------- | --------------------------------------------------------------------------------------- |
    | `systemctl --failed` | `0 loaded units listed.`                                                                |
    | `chronyc tracking`   | `Leap status     : Normal`. If not, after some minutes too, your network blocks the time |
-   | `sudo sbctl status`  | `Secure Boot:` and `Enabled`. If not, see step 5 of "Install"                           |
+   | `sudo sbctl status`  | `Secure Boot:` and `Enabled`. If not, see step 5 of "Install". By BIOS, leave it out    |
 
 5. Read how fast the disks are. First type `lsblk --output PARTLABEL,ROTA | grep system-`: `0` is an SSD,
    `1` a hard disk. When `system-0` has a `1`, put in its place below one with a `0`; with none, go to
@@ -302,7 +314,8 @@ you start. **No way back** marks what nobody can undo.
    From then on a power cut may part the two: the server then copies one again by itself, or the first lines say
    how to choose the one to keep. Turn the server off with `sudo systemctl poweroff`, take the disk out, and
    turn it on: you enter, and the first lines say `not whole` and which disk is missing. Turn it off again, put
-   the same disk back, turn it on, and wait for `disks: whole`.
+   the same disk back, turn it on, and wait for `disks: whole`. By BIOS, leave a SATA disk in, and each time look
+   at the start order first: the stick of the key may have come before the disks.
 10. Bring the files of the server into your folder, as the numbered steps of the photo say: every update is
     made from them. Then [copy the folder](#copy-your-folder-to-a-stick) to the stick of the second key.
 11. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and
@@ -319,6 +332,8 @@ you start. **No way back** marks what nobody can undo.
   the time of now in it. Then, in any case, `sudo systemctl restart chronyd`, and enter again after a minute: if
   they still name it, your network blocks the time.
 - Once a month do step 4 of "After" again.
+- When BIOS starts the server, put a new disk in while it runs. If you cannot, first put another disk of
+  the server first in the start order: an empty one there stops the start.
 - If it hangs, and neither the network nor its keyboard wakes it, turn it off and on by its button, and
   write down the day: one hang is the reason to give it a timer that restarts it.
 

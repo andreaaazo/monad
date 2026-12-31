@@ -2,14 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{
-  config,
-  lib,
-  modulesPath,
-  pkgs,
-  ...
-}:
-{
+{ lib, modulesPath, ... }: {
   imports = [
     (modulesPath + "/installer/cd-dvd/iso-image.nix")
     (modulesPath + "/profiles/minimal.nix")
@@ -19,18 +12,11 @@
   isoImage = {
     edition = "monados";
     grubTheme = null;
-    makeBiosBootable = false;
+    makeBiosBootable = true;
     makeEfiBootable = true;
+    makeUsbBootable = true;
     squashfsCompression = "zstd -Xcompression-level 6";
   };
 
-  system = {
-    build.image = lib.mkForce (
-      config.system.build.isoImage.override {
-        usbBootable = true;
-        isohybridMbrImage = "${pkgs.syslinux}/share/syslinux/isohdpfx.bin";
-      }
-    );
-    stateVersion = lib.trivial.release;
-  };
+  system.stateVersion = lib.trivial.release;
 }

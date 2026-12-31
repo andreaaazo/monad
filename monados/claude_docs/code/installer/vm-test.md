@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # installer/vm-test
 
-The installer in virtual machines, and the fast test of its answers. ISO:
+The installer in virtual machines, and its answers. ISO:
 `claude_docs/code/installer.md`.
 
 ## Files
@@ -16,7 +16,7 @@ The installer in virtual machines, and the fast test of its answers. ISO:
 | `folder.nix` | a folder: the template, the least lock, given files |
 | `node.nix` | the machine of both slices: the ISO's modules, no image, the code |
 | `workstation.nix`, `workstation.py` | `installer-workstation` |
-| `server.nix`, `server.py`, `pair.json` | `installer-server`, its layout |
+| `server.nix`, `server.py`, `pair.json` | `installer-server`, its layout; `installer-bios`: `claude_docs/code/installer/vm-test/bios.md` |
 | `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso`: the workstation |
 | `least.nix`, `least.py` | its server: `claude_docs/code/installer/vm-test/least.md` |
 | `emulator.nix` | the QEMU of both |

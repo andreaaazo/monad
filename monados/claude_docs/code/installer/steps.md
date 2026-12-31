@@ -17,6 +17,10 @@ the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The
   sentence in the page.
 - The losses to accept come first (ADR 0231).
 
+- By BIOS the page says only what the screens say too late: the disks to choose, no step for Secure Boot, the start
+  order, a new disk put in while the server runs
+  (`claude_docs/code/installer/program/internal/installation/bios.md`).
+
 ## Why in this order
 
 - The keys before the ISO: one without them stops at who enters (`errNobody`).

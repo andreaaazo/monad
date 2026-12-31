@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
 
 from steps import (
+    ANSWERS,
     BOOT,
     BUILD,
     CHECKS,
@@ -23,6 +24,7 @@ from steps import (
     TYPED,
     UPDATES,
     answer,
+    differ,
     erase,
     expect,
     follow,
@@ -33,6 +35,7 @@ from steps import (
     log_in,
     read_value,
     reply,
+    stops,
 )
 
 if TYPE_CHECKING:
@@ -44,6 +47,11 @@ GIB = 1 << 30
 DISKS = ("main", "bulk")
 WWN = "0x5254000000000002"
 
+BY_BIOS = (
+    "BIOS started this PC",
+    "a workstation starts by UEFI alone",
+    "no disk was touched",
+)
 EFIVARS = "/sys/firmware/efi/efivars"
 KEYS = "/persist/keys/sbctl"
 MICROSOFT = "Microsoft Corporation KEK 2K CA 2023"
@@ -150,18 +158,23 @@ def files(folder: Path, paths: dict[str, str]) -> Path:
     return variables
 
 
-def command(folder: Path, paths: dict[str, str], *, stick: bool) -> str:
+def command(
+    folder: Path, paths: dict[str, str], *, stick: bool, bios: bool = False
+) -> str:
     firmware = paths["firmware"]
     variables = folder / "variables.fd"
     flash = "if=pflash,format=raw,unit"
     medium = "if=none,format=raw,readonly=on"
+    uefi = (
+        "-global driver=cfi.pflash01,property=secure,value=on",
+        f"-drive {flash}=0,readonly=on,file={firmware}/OVMF_CODE.fd",
+        f"-drive {flash}=1,file={variables}",
+    )
     return " ".join(
         (
             paths["emulator"],
             "-machine q35,smm=on,accel=kvm -cpu host -smp 4 -m 4096 -nic none",
-            "-global driver=cfi.pflash01,property=secure,value=on",
-            f"-drive {flash}=0,readonly=on,file={firmware}/OVMF_CODE.fd",
-            f"-drive {flash}=1,file={variables}",
+            *(() if bios else uefi),
             f"-drive if=none,id=main,format=raw,file={folder}/main",
             f"-drive if=none,id=bulk,format=raw,file={folder}/bulk",
             f"-drive {medium},id=iso,file={paths['iso']}",
@@ -188,6 +201,25 @@ def prepare(machine: QemuMachine) -> None:
 def work(machine: QemuMachine, run: str) -> None:
     launch(machine, f"(set -o errexit; cd /root/monad; {CODE}; {run})")
     follow(machine, ENDED, BUILD)
+
+
+def refuse_by_bios(machine: QemuMachine, folder: Path) -> None:
+    disks = [folder / name for name in DISKS]
+    before = [disk.stat().st_mtime_ns for disk in disks]
+    start(machine)
+    follow(machine, "Welcome to NixOS", BOOT)
+    launch(machine, f"installer install {HOST}")
+    interview(machine, ANSWERS[:1])
+    stops(machine, *BY_BIOS)
+    work(
+        machine,
+        "mount --mkdir --types erofs /dev/sr0 /run/hosts;"
+        f" cp /run/hosts/intel/host.nix hosts/{HOST}",
+    )
+    launch(machine, f"installer install {HOST}")
+    stops(machine, *BY_BIOS)
+    turn_off(machine)
+    differ([disk.stat().st_mtime_ns for disk in disks], before)
 
 
 def build_others(machine: QemuMachine) -> None:
@@ -422,11 +454,15 @@ def main(
         folder = Path(name)
         variables = files(folder, paths)
         shipped = names(paths, variables)
+        barred = create_machine(
+            command(folder, paths, stick=True, bios=True), name="barred"
+        )
         machine = create_machine(command(folder, paths, stick=False))
         rescue = create_machine(
             command(folder, paths, stick=True), name="rescue"
         )
         try:
+            refuse_by_bios(barred, folder)
             set_up(machine, revision)
             holds(paths, variables, enrolled(shipped))
             update(machine)
@@ -446,5 +482,6 @@ def main(
             leave_and_return(machine, rescue, paths, variables)
             holds(paths, variables, enrolled(shipped))
         finally:
+            barred.crash()
             rescue.crash()
             machine.crash()

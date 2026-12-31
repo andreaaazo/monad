@@ -93,8 +93,8 @@ type Part struct {
 
 // Facts is what the installer knows of the machine: the disks it can install on, those it
 // cannot because no name is theirs alone, the partitions with a label, the PCI ids of the
-// cards that Linux has no driver for, the bytes of memory it finds and the network cards for
-// a cable that it drives.
+// cards that Linux has no driver for, the bytes of memory it finds, the network cards for a
+// cable that it drives, and whether BIOS started it, and not UEFI.
 type Facts struct {
 	Processor  Processor
 	Disks      []Disk
@@ -105,6 +105,7 @@ type Facts struct {
 	Wired      []string
 	Memory     uint64
 	Battery    bool
+	BIOS       bool
 }
 
 // Reader runs a program and returns what it prints.

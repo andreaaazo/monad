@@ -28,7 +28,10 @@ in
 {
   imports = [ ../iso ];
 
-  disabledModules = [ ../iso/squashfs.nix ];
+  disabledModules = [
+    ../iso/squashfs.nix
+    ../iso/syslinux.nix
+  ];
 
   _module.args = {
     inherit
@@ -41,6 +44,8 @@ in
       ;
     revision = null;
   };
+
+  isoImage.makeBiosBootable = lib.mkForce false;
 
   systemd.services = {
     register-nix-paths.script = lib.mkForce ''

@@ -35,8 +35,8 @@ The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.n
   `claude_docs/code/modules/disks/growth.md`.
 - By BIOS that server starts from the half-written table, by the version before, picked in the menu (C9 of the spec). The command of "Give a Server in the Cloud a Larger Disk" of
   `installer/README.md`, word for word, mends it: typed again, it finds no fault.
-- Last, by BIOS again, its start files without their signatures: GRUB gives up in silence, and the BIOS tries its next
-  disk. With no `pgp` in the core the menu comes instead (trial).
+- Last, by BIOS again, its start files without their signatures: GRUB finds no second disk and gives up, and SeaBIOS goes
+  on to the CD, never to another disk (`boot.c`). With no `pgp` in the core the menu comes instead (trial).
 - Before that start, the last act of the running server: told to ask DHCP and the routers, it no longer answers by either
   family (`let_it_ask`). So the false network works, and ssh does not come back.
 - Left to `cloud-uefi`: the impostor, the doors of the memory, the cut, the lost key.

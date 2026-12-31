@@ -49,6 +49,7 @@ in plain words what that keeps and what it loses (ADR 0130, 0136, 0138).
 - The time of the format is what it writes over the pace of each kind, one disk after another:
   dm-integrity writes the system whole on each disk, and on `md` the fast data and their copy. The
   paces, 1000, 450 and 130 MiB/s, are inferred from what such disks keep up for long.
+- By BIOS `Starts` (`starts.go`) names the disks that may start the server: `installation/bios.md`.
 - The partner joins its mirrors once they are made, so md fills it after the format, at 195 MiB/s
   at most (`speed_limit_max`): the words say how long, and that until then one death can lose data.
 

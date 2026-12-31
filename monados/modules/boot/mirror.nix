@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
-  bios ? false,
   blocks ? "/sys/block",
   choice ? null,
   devices,
@@ -18,11 +17,7 @@
   uefi ? "/sys/firmware/efi",
 }:
 let
-  efibootmgr =
-    if bios then
-      import ./entries.nix { inherit lib pkgs uefi; }
-    else
-      pkgs.efibootmgr;
+  efibootmgr = import ./entries.nix { inherit lib pkgs uefi; };
 
   seal = import ./seal.nix {
     inherit
@@ -32,11 +27,18 @@ let
       pkgs
       timeout
       ;
-    bios = if bios then import ./bios.nix { inherit keys lib pkgs; } else null;
+    bios = import ./bios.nix {
+      inherit
+        keys
+        lib
+        pkgs
+        uefi
+        ;
+    };
     dispatcher = "server.cfg";
     esp = lib.head partitions;
     guarded = true;
-    steps = lib.filter (step: step != "bios" || bios) [
+    steps = [
       "image"
       "bios"
       "entry"
