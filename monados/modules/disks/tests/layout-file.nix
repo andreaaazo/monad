@@ -43,6 +43,20 @@ in
     ];
   };
 
+  testTellsEveryServerWithTwoDisksWhereAReplaceIsWrittenDown = {
+    expr = map (built: (layoutOf built).resume or null) [
+      partnered
+      (server { })
+      alone
+    ];
+    expected =
+      lib.replicate 2 {
+        unit = "monad-disks-replace.service";
+        result = "/var/lib/monad-disks/replace.json";
+      }
+      ++ [ null ];
+  };
+
   testWritesTheLayoutForItsProgram = {
     expr = layoutOf alone // {
       sets = namesOf (layoutOf alone).sets;
@@ -67,6 +81,10 @@ in
             "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/nvme-a-part2"
             "integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part2 integrity-system-0"
           ];
+          open = {
+            integrity-fast-0 = "integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part3 integrity-fast-0";
+            integrity-system-0 = "integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part2 integrity-system-0";
+          };
           recovery = null;
           start = "/boot/esp-0";
           writeMostly = false;
@@ -144,11 +162,17 @@ in
       inherit (lib.elemAt (layoutOf partnered).disks 1)
         table
         format
+        open
         recovery
         writeMostly
         ;
       spare = {
-        inherit (lib.elemAt (layoutOf partnered).disks 3) format recovery writeMostly;
+        inherit (lib.elemAt (layoutOf partnered).disks 3)
+          format
+          open
+          recovery
+          writeMostly
+          ;
       };
     };
     expected = {
@@ -163,6 +187,11 @@ in
         "cryptsetup luksFormat --batch-mode --sector-size 4096 --luks2-metadata-size 64k --key-file /persist/keys/large.key /dev/disk/by-id/ata-b-part3"
         "cryptsetup open --persistent --key-file /persist/keys/large.key /dev/disk/by-id/ata-b-part3 large-1"
       ];
+      open = {
+        integrity-fast-1 = "integritysetup open /dev/disk/by-id/ata-b-part4 integrity-fast-1";
+        integrity-system-1 = "integritysetup open /dev/disk/by-id/ata-b-part2 integrity-system-1";
+        large-1 = "cryptsetup open --persistent --key-file /persist/keys/large.key /dev/disk/by-id/ata-b-part3 large-1";
+      };
       recovery = "cryptsetup luksAddKey --batch-mode --key-file /persist/keys/large.key /dev/disk/by-id/ata-b-part3 -";
       writeMostly = true;
       spare = {
@@ -172,6 +201,7 @@ in
           "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/ata-d-part2"
           "integritysetup open /dev/disk/by-id/ata-d-part2 integrity-system-3"
         ];
+        open.integrity-system-3 = "integritysetup open /dev/disk/by-id/ata-d-part2 integrity-system-3";
         recovery = null;
         writeMostly = true;
       };
@@ -286,6 +316,7 @@ in
             "integrity-fast-1"
           ];
           return = "monad-disks-return.service";
+          roll = "/var/lib/monad-disks/md_fast-roll";
         };
         large = {
           scrub = {
@@ -321,6 +352,7 @@ in
             "integrity-system-3"
           ];
           return = "monad-disks-return.service";
+          roll = "/var/lib/monad-disks/md_system-roll";
         };
       };
       disks = [

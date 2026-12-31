@@ -25,8 +25,8 @@ increment: with two disks, nothing is written over.
   - A leg of another array, or from before a `--grow`, makes mdadm refuse them all: then each
     leg alone, until one runs.
   - `Before=initrd.target`, or the switch to stage 2 could cut the second array.
-- `md_fast` has no `--run`: with a declared disk missing it does not run. One that ran reduced
-  before does, and `systemd-cryptsetup@fast` keeps it closed. `replace` says when each open
+- `md_fast` has `--run` only with every declared disk here (`choice.md`): with one missing it does not run. One that
+  ran reduced before does, and `systemd-cryptsetup@fast` keeps it closed. `replace` says when each open
   leg with a place was last written, then starts it with them.
 - `monad-disks-return`, in stage 2, adds back by `--add-spare` each disk that is out and that
   the rule of `return.md` lets back: not a half, nor a spare that was out during a `--grow`. That
@@ -35,7 +35,8 @@ increment: with two disks, nothing is written over.
   - Logins and the fast data wait for it, 90 seconds at most, the mount 180 or more: nobody reads a fault about to
     end, and `systemd-cryptsetup@fast` finds the disk in its place. Services do not.
 - `--add-spare` writes over a leg with no check (`Manage.c:884`). So `join` and `replace` refuse a
-  disk whose leg is open, out, and has a superblock or does not read (`unread.md`).
+  disk whose leg is open, out, and has a superblock or does not read (`unread.md`). When it is of another array, by
+  `md/uuid`, they name the `wipefs`; else a restart.
 
 ## A disk that was out
 
@@ -68,13 +69,6 @@ To see the other half, choose its disk in the menu. To end it: `keep.md`.
 
 ## Open points
 
-- Two halves with one version and no turn: the highest counter wins, which has no order between
-  halves.
-- A `replace` cut before a spare that gave its place back is added again leaves it out:
-  `--add-spare` by hand, for that one only.
-- A `replace` cut as its copy begins, before md writes the new places (32 s in a slowed VM), leaves the new disk
-  out, and does not run again: `--add-spare` by hand, as the journal says, then `replace`.
-- Wipe a used disk before it is declared: the array of another server makes one leg start alone.
-- A power cut as a disk enters `md_fast` can keep it closed (trial): `sudo mdadm --assemble --run
-  --name=fast /dev/md/fast` with the leg that has a place, then restart `monad-disks-return`.
-- The ISO, once it installs servers, needs `AUTO -all`, and to name no spare.
+- A used disk of another server, declared and not wiped: `status` calls it newer when it was written later, until it joins
+  (read).
+- Closed: two halves with one version and no turn. The highest counter starts, neither is written over, and `keep` ends it.

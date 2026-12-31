@@ -64,6 +64,7 @@ const (
 	replaced     = " took the place of the disk it replaces.\n"
 	replaceName  = "replace"
 	replaceWords = 3
+	resumeName   = "resume-replace"
 	returnName   = "return-disks"
 	root         = "/"
 	scrubbing    = "scrub is in progress"
@@ -95,6 +96,7 @@ const (
        monad-disks check-array <array>
        monad-disks record-scrub <mount point> <exit status>
        monad-disks return-disks
+       monad-disks resume-replace
        monad-disks read-disks
        monad-disks open-disk <MiB> <disk>
        monad-disks write-disk <MiB> <disk>
@@ -155,10 +157,11 @@ replace gives a blank disk the place of a dead one, or of one set aside, taken o
 server before: declare <new> in the place of <old> and deploy, which waits for the ESP of <new>
 and fails on that alone, then run it. It needs root, and asks and formats as join does. The
 data stay in use, and those that a reboot left unmounted come back. The copy can take hours,
-and stops with the session: run it again, and it goes on. At its end it reads the sets as
-status does. A btrfs with no room for the copy stops it. One with no room for two copies of all
-it holds keeps the new disk and gives the data back, but ends in error. Both say how to make
-room.
+and stops with the session: run it again, and it goes on. So does the next start of the server,
+by itself, once <new> is formatted: status says so, and when it cannot. At its end it reads the
+sets as status does. A btrfs with no room for the copy stops it. One with no room for two copies
+of all it holds keeps the new disk and gives the data back, but ends in error. Both say how to
+make room.
 
 Both start from a deploy that fails, on the start partition of a disk still blank: type nh
 os test, then, over a new connection from another machine, nh os switch, then restart, and
@@ -205,21 +208,21 @@ join and replace end by mounting the start partition of the new disk. When it do
 they fail, and say how to finish. The server starts from that disk alone once its start is
 written there, which waits for md to copy the system.
 
-After both, a monadOS from before the disk was declared starts without it: the data of its sets
-may stay unmounted, and lose nothing. The start menu still offers it, and nh refuses to write it.
-Once the newer one starts again, the disk comes back by itself, but for two cases. When status
-says that it is a spare, not a copy, a spare took its place:
-sudo monad-disks replace /dev/disk/by-id/none <disk> gives it back. When it stays out, as it can
-when each disk in use had itself been put in later, or had come back, the journal of
-monad-disks-return says why: leave it as it is, take it out, and replace it with a new one.
+After both, a monadOS from before the disk was declared starts without it: the data of its sets may
+stay unmounted, and lose nothing. The start menu still offers it, and nh refuses to write it. Once
+the newer one starts again, the disk comes back by itself, and a spare that took its place gives it
+back once the disk is copied. When it stays out, as it can when another disk entered its set
+meanwhile, the journal of monad-disks-return says why: leave it as it is, take it out, and replace
+it with a new one.
 
-check-array, record-scrub, try-stick, return-disks and read-disks are for the units of the
-monthly check, scrub and try of the key stick, and of each start, which a person starts instead,
-by the name that status gives; open-disk, write-disk and close-disk are for the unit of look.
-return-disks adds again each disk that the start left out, once a disk in use shows that it
+check-array, record-scrub, try-stick, return-disks, resume-replace and read-disks are for the units
+of the monthly check, scrub and try of the key stick, and of each start, which a person starts
+instead, by the name that status gives; open-disk, write-disk and close-disk are for the unit of
+look. return-disks adds again each disk that the start left out, once a disk in use shows that it
 holds nothing of its own, unless it is a spare on which a copy may have been cut. Any other disk
-that is out stays as it is, and it says why. One that is not open waits for a start of the
-server: it says what to do first.
+that is out stays as it is, and it says why. One that is not open waits for a start of the server:
+it says what to do first. resume-replace goes on with a replace that was cut. It never formats nor
+asks, and while something refuses the replace it waits, and tries again each minute.
 
 A disk that had a place, whose return copies the disk in use over it, waits for read-disks when
 no two disks in use are whole: it reads each block that the system holds, then those of the fast
@@ -271,7 +274,7 @@ func main() {
 		Now: time.Now, Read: quiet(os.Stderr), Run: command(os.Stderr), Scrub: sets.ScrubPart,
 		Self: os.Executable, Say: log.New(os.Stderr, prefix, 0).Print,
 		Disks: func() (string, error) { return turn.Disks(root) },
-		Take:  func() (string, error) { return turn.Take(root) },
+		Take:  func() (func() error, string, error) { return turn.Take(root) },
 	}, os.Geteuid())
 	stop()
 	output := os.Stdout
@@ -317,6 +320,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 				return host.Replace(ctx, layout, words[1], device)
 			})
 		},
+		resumeName: func() error { return takesUp(ctx, host, layout) },
 		returnName: func() error { return host.ReturnDisks(ctx, layout) },
 		stickName: func() error {
 			return alone(host, func() error { return host.MakeStick(ctx, layout, device) })
@@ -331,7 +335,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	if slices.Contains([]string{joinName, replaceName}, words[0]) {
 		warned = inside(host, layout, device)
 	}
-	if changeErr != nil && !errors.Is(changeErr, sets.ErrOneCopy) {
+	if changeErr != nil && (words[0] != replaceName || !errors.Is(changeErr, sets.ErrOneCopy)) {
 		return prefix + changeErr.Error() + "\n" + warned, exitSoftware
 	}
 	if words[0] != replaceName {
@@ -397,7 +401,8 @@ func fits(words []string) bool {
 		checkName: joinWords, closeName: 1, joinName: joinWords, keepName: joinWords,
 		lookName: joinWords,
 		openName: replaceWords, readName: 1, recordName: replaceWords, replaceName: replaceWords,
-		returnName: 1, stickName: joinWords, tryName: 1, updateName: 1, writeName: replaceWords,
+		resumeName: 1, returnName: 1, stickName: joinWords, tryName: 1, updateName: 1,
+		writeName: replaceWords,
 	}
 	if len(words) == replaceWords && words[0] == lookName && words[1] == writing {
 		return true

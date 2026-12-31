@@ -81,6 +81,8 @@ const (
 // ErrIncomplete says that the layout holds no disk of the system.
 var ErrIncomplete = errors.New("the layout names no disk of the system")
 
+var errKernel = errors.New("read the kernel")
+
 // Layout is what the configuration of the server declares.
 type Layout struct {
 	Mounts    map[string]string   `json:"mounts"`
@@ -90,6 +92,7 @@ type Layout struct {
 	Look      string              `json:"look"`
 	Stick     string              `json:"stick"`
 	Try       job                 `json:"try"`
+	Resume    job                 `json:"resume"`
 	Disks     []disk              `json:"disks"`
 	StickSize int                 `json:"stickSize"`
 }
@@ -107,6 +110,7 @@ type declared struct {
 	Array    string   `json:"array"`
 	Metadata string   `json:"metadata"`
 	Return   string   `json:"return"`
+	Roll     string   `json:"roll"`
 	Check    job      `json:"check"`
 	Read     job      `json:"read"`
 	Scrub    job      `json:"scrub"`
@@ -116,6 +120,7 @@ type declared struct {
 
 type disk struct {
 	Partitions  map[string]string `json:"partitions"`
+	Open        map[string]string `json:"open"`
 	Device      string            `json:"device"`
 	Table       string            `json:"table"`
 	Recovery    string            `json:"recovery"`
@@ -138,17 +143,20 @@ type Namer func(mount, device string) (name string, size int)
 type judge func(entry, name string) string
 
 type server struct {
-	failure error
-	files   fs.FS
-	layout  *Layout
-	namer   Namer
-	aside   map[string]string
-	opened  map[string]string
-	silent  map[string]string
-	asked   *draft
-	reread  map[string]string
-	begun   beginning
-	judges  bool
+	failure  error
+	files    fs.FS
+	layout   *Layout
+	namer    Namer
+	aside    map[string]string
+	opened   map[string]string
+	silent   map[string]string
+	asked    *draft
+	reread   map[string]string
+	answered map[string]*witness
+	renewed  string
+	vouched  []string
+	begun    beginning
+	judges   bool
 }
 
 // Declared reads the layout that the configuration wrote.
@@ -220,7 +228,7 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 		}
 	}
 	machine.recall(layout, now)
-	machine.asked = machine.waiting(layout)
+	machine.asked, machine.renewed = machine.waiting(layout), machine.replacing(layout)
 	sets := make([]Set, 0, len(layout.Sets))
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
 		set, mount := layout.Sets[name], layout.mount(name)
@@ -232,7 +240,9 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 			)
 		}
 		if name == system {
-			found.Faults = append(found.Faults, machine.unstarted(layout.Disks)...)
+			found.Faults = slices.Concat(
+				machine.resumes(layout), found.Faults, machine.unstarted(layout.Disks),
+			)
 		}
 		machine.reads(&set, &found, now)
 		sets = append(sets, found)
@@ -276,7 +286,7 @@ func (machine *server) array(set *declared, mount string, now time.Time) []strin
 	if machine.value(folder, degraded) == "" {
 		copies, spares = nil, nil
 		if set.Return != "" && !slices.ContainsFunc(set.Members, machine.away) {
-			work[0] += ", and each of its disks is back: " + machine.restarts("")
+			work[0] += machine.rises(set)
 		}
 	}
 
@@ -527,6 +537,8 @@ func (machine *server) mend(unit, device string) string {
 	switch start := machine.silent[device]; {
 	case machine.asked != nil && start == "", machine.undecided():
 		return held
+	case device == machine.renewed:
+		return ofReplace
 	case start == "":
 		return step
 	case start == leftOut && machine.asked == nil:
@@ -610,7 +622,7 @@ func (machine *server) offers(layout *Layout, used []string) []string {
 
 func (machine *server) remember(readErr error) {
 	if machine.failure == nil && readErr != nil {
-		machine.failure = fmt.Errorf("read the kernel: %w", readErr)
+		machine.failure = fmt.Errorf("%w: %w", errKernel, readErr)
 	}
 }
 
@@ -820,12 +832,13 @@ func clean(stats string) bool {
 
 func look(files fs.FS, namer Namer) *server {
 	machine := &server{
-		files:  files,
-		namer:  namer,
-		aside:  make(map[string]string),
-		opened: make(map[string]string),
-		silent: make(map[string]string),
-		reread: make(map[string]string),
+		files:    files,
+		namer:    namer,
+		aside:    make(map[string]string),
+		opened:   make(map[string]string),
+		silent:   make(map[string]string),
+		reread:   make(map[string]string),
+		answered: make(map[string]*witness),
 	}
 	for line := range strings.Lines(machine.value("", asideFile)) {
 		name, last, _ := strings.Cut(strings.TrimSpace(line), " ")

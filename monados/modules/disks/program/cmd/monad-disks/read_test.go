@@ -592,6 +592,9 @@ func TestAScrubSaysHowMuchIsHeld(t *testing.T) {
 }
 
 func repeated(seen []string, line string, prints map[string]string) string {
+	if _, differs := prints[line+later+later]; differs && times(seen, line) > 2 {
+		return line + later + later
+	}
 	if _, differs := prints[line+later]; differs && times(seen, line) > 1 {
 		return line + later
 	}
@@ -601,7 +604,7 @@ func repeated(seen []string, line string, prints map[string]string) string {
 
 func keptBy(given string, words []string) map[string]string {
 	file, kept := strings.CutSuffix(words[len(words)-1], ".new")
-	for _, name := range []string{"-read.json", "/look.json", "/stick.json"} {
+	for _, name := range []string{"-read.json", "/look.json", "/replace.json", "/stick.json"} {
 		if kept && strings.HasSuffix(file, name) {
 			return map[string]string{file: given}
 		}
