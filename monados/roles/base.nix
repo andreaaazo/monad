@@ -13,6 +13,7 @@
   journal.enable = true;
   memory.compressed = 32;
   nix = {
+    leftovers = false;
     part.fields = [ "sshKeys" ];
     sources = false;
     tools = false;

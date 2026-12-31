@@ -5,6 +5,11 @@
 { config, lib, ... }: {
   options.monad.nix = {
     enable = lib.mkEnableOption "the upkeep of Nix: a weekly cleanup, which keeps the versions in the menu of GRUB and the recent ones, and the flake commands";
+    leftovers = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether what no version of the system uses stays in the store after a power cut. Without it, the first start after one, or after any other end with no shutdown, deletes all of it before Nix answers, what you built or downloaded by hand and never linked included: the cut may have left paths that Nix counts as good and that are gone or empty, and the next update would take them. With a data disk out nothing is deleted, and the service `nix-leftovers` fails. Nix answers all the same.";
+    };
     nixpkgs = {
       narHash = lib.mkOption {
         type = lib.types.strMatching "sha256-[A-Za-z0-9+/]{43}=";

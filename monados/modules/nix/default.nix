@@ -6,6 +6,7 @@
   imports = [
     ./cleanup.nix
     ./flakes.nix
+    ./leftovers.nix
     ./options.nix
     ./part.nix
     ./repository.nix

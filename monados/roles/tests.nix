@@ -458,6 +458,7 @@ in
         "monad-boot-align-.service"
         "monad-disks-read.service"
         "monad-disks-return.service"
+        "nix-leftovers.service"
         "systemd-cryptsetup@fast.service"
         "timers.target"
         "unlock-fast-.service"

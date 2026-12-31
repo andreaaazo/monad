@@ -51,6 +51,8 @@ Read in nh 4.5.2, `nh-remote` and `nh-nixos`, and seen in the test:
   the README turns it off.
 - In the last one the profile stays at the version before, until the next switch: a root of the
   store keeps the new one (`trial.md`).
+- One of the server leaves such paths there too: its next start deletes them (`monad.nix.leftovers`,
+  ADR 0208, `test:host`).
 - `nh os switch` alone, typed on the server, would evaluate `stable` there and leave the repo in its
   store: the README sends back to the PC.
 
@@ -84,6 +86,4 @@ Read in nh 4.5.2, `nh-remote` and `nh-nixos`, and seen in the test:
   after, both versions (ADR 0087): `claude_docs/code/installer/steps.md`.
 - A private repository also needs a token of GitHub on the PC (`access-tokens`): not in the README, not
   tried.
-- A power cut of the server before `switch` may leave empty paths there too, which the next `test`
-  takes as built (inferred): `fsync-store-paths` on servers, its cost not measured.
 - Not tried on real machines, nor from a PC without NixOS.

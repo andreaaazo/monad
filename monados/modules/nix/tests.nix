@@ -153,6 +153,109 @@ in
       };
   };
 
+  testThrowsAwayTheLeftoversOfACutBeforeNixAnswers = {
+    expr = onEachRole (
+      config:
+      let
+        inherit (config.systemd.services) nix-daemon;
+
+        unit = config.systemd.services.nix-leftovers or null;
+      in
+      if unit == null then
+        null
+      else
+        {
+          inherit (unit)
+            after
+            before
+            conflicts
+            preStop
+            requiredBy
+            restartIfChanged
+            script
+            wantedBy
+            ;
+          inherit (unit.environment) NIX_REMOTE;
+          inherit (unit.unitConfig) ConditionPathExists DefaultDependencies;
+          serviceConfig = removeAttrs unit.serviceConfig [
+            "ExecStart"
+            "ExecStop"
+          ];
+          needed = nix-daemon.requires ++ nix-daemon.requisite ++ nix-daemon.bindsTo;
+          ofTheServer = lib.elem config.nix.package unit.path;
+        }
+    );
+    expected =
+      let
+        server = {
+          ConditionPathExists = "!/run/nix-leftovers";
+          DefaultDependencies = false;
+          NIX_REMOTE = "local";
+          after = [
+            "sysinit.target"
+            "persist-fast.mount"
+          ];
+          before = [
+            "nix-daemon.service"
+            "shutdown.target"
+          ];
+          conflicts = [ "shutdown.target" ];
+          needed = [ ];
+          ofTheServer = true;
+          preStop = ''
+            recorded=$(stat --format='%s %.Y %.Z' /nix/var/nix/db/db.sqlite /nix/var/nix/db/db.sqlite-wal)
+            sync --file-system /nix/store
+            echo "$recorded" >/nix/var/nix/flushed
+          '';
+          requiredBy = [ ];
+          restartIfChanged = false;
+          script = ''
+            flushed=$(cat /nix/var/nix/flushed || true)
+            rm --force /nix/var/nix/flushed
+            sync /nix/var/nix
+            if [[ -n $flushed && $flushed == "$(stat --format='%s %.Y %.Z' /nix/var/nix/db/db.sqlite /nix/var/nix/db/db.sqlite-wal)" ]]; then
+              exit 0
+            fi
+            missing=0
+            for place in /persist/fast; do
+              mountpoint --quiet "$place" || {
+                echo "nothing is deleted: $place is not mounted, and may hold what keeps a path" >&2
+                missing=1
+              }
+            done
+            ((missing)) || nix-store --gc --quiet --option keep-derivations false
+            nix-store --verify
+            exit "$missing"
+          '';
+          serviceConfig = {
+            RemainAfterExit = true;
+            RuntimeDirectory = "nix-leftovers";
+            RuntimeDirectoryPreserve = true;
+            TimeoutStartSec = "10min";
+            Type = "oneshot";
+          };
+          wantedBy = [ "multi-user.target" ];
+        };
+      in
+      {
+        inherit server;
+        cloud = server;
+        workstation = null;
+      };
+  };
+
+  testLeavesTheLeftoversWithoutTheSlice = {
+    expr =
+      (machine {
+        settings.monad.nix = {
+          enable = lib.mkForce false;
+          leftovers = false;
+        };
+      }).config.systemd.services
+        ? nix-leftovers;
+    expected = false;
+  };
+
   testKeepsTheSourcesApartFromTheTools = {
     expr =
       map

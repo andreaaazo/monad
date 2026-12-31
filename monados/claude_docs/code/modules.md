@@ -99,10 +99,11 @@ One layout for all, decided by the user.
   | `network` | `ssh` |
   | `desktop`, `keyboard` | `home` |
   | `nix` | `disks` |
+  | `disks` | `nix` |
   | `boot` | `nix` |
 
 - A slice asserts only what it breaks without, or does nothing without; the message names the option to turn on (the user decided, ADR 0068).
-- The rest, but a path, it uses while the other slice is on; the description of its option
+- The rest, but a path, it uses while the other slice is on; its option's description
   says what is lost, as `audio` and `nix` for `users`.
 - Every machine uses persistence (the user decided): a slice that empties `/`, or breaks
   when a reboot loses its files, asserts `monad.persistence.enable`. One that only hands it
@@ -116,12 +117,12 @@ One layout for all, decided by the user.
 
 ## `modules/default.nix`
 
-- It lists the slices by hand (principle 6). A new one adds its folder and one
+- It lists the slices by hand. A new one adds its folder, a
   line here, its unit tests in `tests/default.nix`, its doc and its line in the table
-  above; removing it deletes the same.
+  above; removing it deletes them.
 - `flake-modules/nixos-modules.nix` exports it as `nixosModules.slices`, which VM
   tests and benchmarks take without the contract, `core/` or `roles/`
-  (`flake-modules.md`), but `server-wide` (`modules/boot/wide.md`).
+  (`flake-modules.md`); not `server-wide` (`boot/wide.md`).
 
 ## Open points
 

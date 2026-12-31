@@ -204,6 +204,17 @@ LOCK = {
         "1",
     ),
 }
+UNWRITTEN = {
+    "nothing-written-for-five-minutes": (
+        (
+            f"sync; {ROOT} mount --options remount,commit=300 /nix;"
+            " findmnt --noheadings --output OPTIONS /nix"
+            " | grep --count commit=300"
+        ),
+        "1",
+    ),
+}
+CUT = f"{ROOT} systemd-run --on-active=2 sh -c 'echo b >/proc/sysrq-trigger'"
 DRIVER = {
     "abm-level-of-amdgpu": (
         f"{ROOT} modprobe amdgpu; cat /sys/module/amdgpu/parameters/abmlevel",
@@ -376,22 +387,110 @@ def enter(machine: QemuMachine, host: Host) -> tuple[Read, Callable[[], None]]:
 
     port = forward_ssh(machine)
     read = over_ssh(port, host)
-    started = SILENT
+    started, locked = SILENT, host.asks
 
     def unlock() -> None:
         if host.asks:
             machine.send_chars(f"{PASSPHRASE}\n")
 
     def get_in() -> None:
-        nonlocal started
-        if host.asks and started != SILENT:
+        nonlocal locked, started
+        if locked and started != SILENT:
             stay_locked(machine, port)
+            locked = False
         started = wait_for_a_start(read, started, unlock)
         if not answers(port):
             message = "SSH is open, but the probe does not hear it"
             raise AssertionError(message)
 
     return read, get_in
+
+
+def builds(name: str) -> str:
+    return (
+        "nix build --print-out-paths --expr 'derivation {"
+        f' name = "{name}"; system = "x86_64-linux"; builder = "/bin/sh";'
+        f""" args = [ "-c" "echo {name} >$out" ]; }}'"""
+    )
+
+
+def cut_an_update(
+    read: Read, get_in: Callable[[], None], host: Host
+) -> list[str]:
+    if not host.key:
+        return []
+    listed, rooted = f"{host.kept}/listed", f"{host.kept}/rooted"
+    read("rooted", f"{ROOT} {builds('rooted')} --out-link {rooted}")
+    read(
+        "listed",
+        (
+            f"{ROOT} sh -c 'nix-store --query --requisites /run/booted-system"
+            " /run/current-system /nix/var/nix/profiles/system-*"
+            f" | sort --unique >{listed}'"
+        ),
+    )
+    wrong = compare(read, UNWRITTEN)
+    build = f"{builds('left')} --no-link"
+    left = read("left", build)
+    read("cut", CUT)
+    get_in()
+    after = {
+        "built-again": (f"cat $({build})", "left"),
+        "counted-and-not-there": (
+            (
+                f"{ROOT} journalctl --boot --unit=nix-leftovers.service"
+                f" --output=cat --grep='{left}. disappeared' | wc --lines"
+            ),
+            "1",
+        ),
+        "cleanup": ("systemctl is-active nix-leftovers.service", "active"),
+        "rooted-by-hand": (f"{ROOT} cat {rooted}", "rooted"),
+        "paths-of-the-versions": (
+            (
+                f"{ROOT} sh -c 'test -s {listed}"
+                f" && xargs nix-store --verify-path <{listed} && echo whole'"
+            ),
+            "whole",
+        ),
+    }
+    return wrong + [
+        f"after a power cut, {difference}"
+        for difference in compare(read, after | RUNNING)
+    ]
+
+
+def lose_the_data(read: Read, host: Host) -> list[str]:
+    if not host.key:
+        return []
+    read(
+        "no-data",
+        (
+            f"{ROOT} sh -c 'systemctl stop nix-leftovers.service;"
+            " rmdir /run/nix-leftovers; echo another >/nix/var/nix/flushed;"
+            f" umount {host.kept};"
+            " systemctl start nix-leftovers.service'"
+        ),
+    )
+    after = {
+        "cleanup": ("systemctl is-failed nix-leftovers.service", "failed"),
+        "nix-answers": ("nix store info >/dev/null 2>&1; echo $?", "0"),
+        "rooted-by-hand": (
+            f"{ROOT} sh -c 'mount {host.kept}; cat {host.kept}/rooted'",
+            "rooted",
+        ),
+        "tried-once": (
+            (
+                f"{ROOT} sh -c 'systemctl start nix-leftovers.service;"
+                " journalctl --boot --unit=nix-leftovers.service"
+                " --output=cat | grep --count nothing.is.deleted'"
+            ),
+            "1",
+        ),
+    }
+    return [
+        f"with no data disk, {difference}"
+        for difference in compare(read, after)
+    ]
 
 
 def main(
@@ -447,7 +546,10 @@ def main(
             ]
             wrong += compare(read, DRIVER)
         wrong += compare(read, marks)
-        identity = read("machine-id", "cat /etc/machine-id")
+        identity, spare = (
+            read("machine-id", "cat /etc/machine-id"),
+            read("spare", f"{builds('spare')} --no-link") if host.key else "",
+        )
 
         read("reboot", f"{ROOT} systemd-run --on-active=2 systemctl reboot")
         get_in()
@@ -458,11 +560,21 @@ def main(
                 "1",
             ),
             "machine-id": ("cat /etc/machine-id", identity),
-        } | (LOCK if host.key and host.asks else {})
+            **(
+                {
+                    "spare": (f"cat {spare}", "spare"),
+                    "flushed": ("test -e /nix/var/nix/flushed; echo $?", "1"),
+                }
+                if host.key
+                else {}
+            ),
+            **(LOCK if host.key and host.asks else {}),
+        }
         wrong += [
             f"after a reboot, {difference}"
             for difference in compare(read, always | after)
         ]
+        wrong += cut_an_update(read, get_in, host) + lose_the_data(read, host)
     finally:
         machine.crash()
 
