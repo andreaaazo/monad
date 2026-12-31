@@ -21,7 +21,7 @@ of its own page, so a canvas more is a row there:
   sets by the name of a token. What it sets of no token stands in the row, by name;
 - the styles of its texts, the weight of a value read from the page; the roles of its parts, as
   `docs/results.md` gives them; its one theme and context, that its page says too, and its one node;
-- the words, by `Check` of the reader; the runs, the levels, the lanes and the words for who does not
+- the words, one of the forms that the reader gives; the runs, the levels, the lanes and the words for who does not
   see it, from the entry of the network that the slide shows: a sheet has its upload and its search of a
   name, which is "Not clear";
 - the scale, the largest that leaves both whites of the page, to the claim from the highest word and from
@@ -41,7 +41,7 @@ of its own page, so a canvas more is a row there:
 address, the start of the one of the study; its title, by the reader; the two claims that the page gives,
 of 151 and of 90 against 298 Mbit/s, and one too wide for its column; the four places of a value, set by
 the words of the page, and the capital that it leaves over the words at zero; the number of runs one row
-over those words, from either end of their line, in a form that `Check` takes; "Not clear", made as the
+over those words, from either end of their line, in a form that the reader gives; "Not clear", made as the
 page says, in one row and with its tie under it.
 
 `docs/sheet_test.go` holds what a sheet alone has: its study, by the title of its page, with its day and

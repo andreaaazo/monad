@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Reads a result that follows its contract, refuses by name each part that leaves it (ADR 0118),
 judges its differences by the rule of its study (ADRs 0110 and 0111), and writes the title, the
 sentence and the foot of a page and the words of an image, a slide, a sheet and a cover (ADRs 0114
-and 0118). It says too whether a piece already written has the words of its result. The contract is
+and 0118). The contract is
 `results/result.schema.json`, and `.ai-docs/code/results.md` says what it holds. The tests of the
 reader are there too, in `results/`, since they read its cases; those of the verdict and of all that
 is written are here. No program calls it yet: who draws a piece comes after.
@@ -34,7 +34,7 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
 | `page.go` | `Sentence()`, what a page says after the claim or by itself, and `SentenceAlone()`, the same for a page that no foot follows; their two refusals |
 | `title.go` | `Title()`, which the data puts together: what a slide says, then each condition in short, or the measure; it refuses nothing |
 | `foot.go` | `Foot()`, what a page says under a drawing: the zero, which way is better, the runs and their order; `ErrFoot`, for a kind that has none |
-| `canvas.go` | `Pieces(medium)`, the words of an image, a page, a slide, a sheet and a cover, each a claim, a proof, the labels beside it and what stands at the zero, with `Runs`, the number of runs that a cover says over its zero; `Check(medium, piece)`, which refuses a piece of other words; `ErrImage`, where nothing is compared, `ErrMedium` and `ErrPiece` |
+| `canvas.go` | `Pieces(medium)`, the words of an image, a page, a slide, a sheet and a cover, each a claim, a proof, the labels beside it and what stands at the zero, with `Runs`, the number of runs that a cover says over its zero; `ErrImage`, where nothing is compared, and `ErrMedium` |
 | `spoken.go` | the words of a slide, a sheet and a cover, with those that the data chose; `ErrTwo`, for what is not two things, `ErrClaimless`, where nothing is judged, `ErrUnworded`, without `words`, and `ErrCover`, where a cover would not say how it was measured |
 | `number.go` | the arithmetic, in exact fractions, and how a number is written |
 | `testdata/verdicts.jsonl`, `testdata/sentences.jsonl`, `testdata/pieces.jsonl`, `testdata/canvases.jsonl`, `testdata/bases.json` | results in short, with the verdicts, the sentences, the titles, feet and images, and the slides, sheets and covers of each, and the whole results they are laid over |
@@ -151,17 +151,13 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
   the 16 is listed whole with its reason, and one that is not needed any more fails. The colon after a
   name on a cover, which no signed one had, is put there by a rule of the test and not listed; another
   one leaves out the forms with their runs over the zero, which none had either.
-- `TestPieceWithoutAWordIsRefused`: each form of each medium of an example, with each of its words left
-  out, one at a time: what is left is another form, or is refused (ADR 0114).
-  `TestPieceOfOtherWordsSaysWhatItLeavesOut` has a reason, a space and two values changed, and what the
-  refusal says of each, gone or added; `TestPieceIsReadAgainstItsClosestForm` wants it to name no word of
-  a longer form. `TestPieceWithOtherRunsOverItsZeroSaysWhatItAdds` puts a wrong number over the zero of
-  each cover, and wants it named before the words at the zero.
-- `TestPieceWithOneLetterChangedIsRefused`: each letter of the first and of the last form of each medium
-  changed or taken away, and its first two rows made one, for a claim with no comma and for one with it.
-  `TestPieceWithAnotherWordIsReadAgainstItsForm`: the fullest form with one word changed is read against
-  that form, though it leaves out no word of a shorter one: what it adds counts too.
-  `TestEachWordThatDeniesHasItsWayOut`: a refusal offers no way out that is false of its word, as "without"
+- **That a page to copy says the words of its result** is held in `docs/`, by `saysItsResult()`, which
+  compares what it reads there with each form that `Pieces()` gives, whole. No code refuses a piece typed by
+  hand: `Check()` did, for the tests alone, and went on 2026-12-31 (ADR 0171).
+- **A reading says the same when it is asked again:** `answersOf()` asks each listed one three times for
+  all that it says, and `steady()`, in the general test of `results/`, each random one three times for its
+  pieces. `Check()` asked again at each call, and with it gone nothing saw a page or a slide that changed.
+- `TestEachWordThatDeniesHasItsWayOut`: a refusal offers no way out that is false of its word, as "without"
   is of what hardly happens.
 - `TestExactlyTenPercentHoldsAtEveryScale`: a thousand levels, each with one a tenth under it.
 - Compared once with the signed reading, on 12,000 random results
@@ -195,9 +191,9 @@ Its parts: `.ai-docs/code/internal/result/verdict.md` has how a difference is ju
 - **A canvas is not measured either:** a cover has room for the first of its forms, or for a later one,
   only by the letters and the room that the design gives it. `Pieces()` gives them all, the fullest first,
   and who draws a cover takes the first that fits, and refuses a result of which none does. A form with
-  `Runs` comes before the same one with none: it asks for a row more in the drawing. `Check` takes the one
-  with none too, and cannot tell a number that had no room from one forgotten. The words of 91 covers of
+  `Runs` comes before the same one with none: it asks for a row more in the drawing. Both are forms: no test
+  can tell a number that had no room from one forgotten. The words of 91 covers of
   the 126 comparisons of monados, all that `docs/cover.md` can draw, were read back from the page on
-  2026-12-30, and `Check` took each; 23 have `Runs`.
+  2026-12-30, and each was one of its forms; 23 have `Runs`.
 - **A cover of two numbers of runs says its conditions alone,** and neither the median nor the runs: the
   page that it leads to says them. Without a condition and a `when` it is refused.

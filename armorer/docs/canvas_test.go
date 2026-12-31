@@ -269,9 +269,7 @@ func TestACanvasSaysWhatTheReaderOfItsResultSays(t *testing.T) {
 				piece.Proof, piece.Label = said.Label[:1], said.Label[1:5]
 			}
 
-			if err := measured(t, held.measures[index]).Check(held.medium, piece); err != nil {
-				t.Errorf("%s.html, %s: %v", name, said.Claim, err)
-			}
+			saysItsResult(t, name+".html", measured(t, held.measures[index]), held.medium, piece)
 		}
 	})
 }
@@ -619,6 +617,28 @@ func laidOn(t *testing.T, name string) *[]laid {
 					(word) => getComputedStyle(word).whiteSpace !== "nowrap").length,
 			};
 		});`)
+}
+
+// SaysItsResult wants a piece to be, word for word, one of the forms that its result has on a
+// medium.
+func saysItsResult(
+	t *testing.T, where string, reading *result.Reading, medium result.Medium, piece *result.Piece,
+) {
+	t.Helper()
+
+	forms, err := reading.Pieces(medium)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	said, known := fmt.Sprintf("%q", *piece), make([]string, 0, len(forms))
+	for index := range forms {
+		known = append(known, fmt.Sprintf("%q", forms[index]))
+	}
+
+	if !slices.Contains(known, said) {
+		t.Errorf("%s says\n%s\nits result says one of\n%s", where, said, strings.Join(known, "\n"))
+	}
 }
 
 func measured(t *testing.T, measure string) *result.Reading {

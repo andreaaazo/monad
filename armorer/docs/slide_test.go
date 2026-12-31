@@ -175,13 +175,10 @@ func TestTheSlideShowsTheResultOfItsPage(t *testing.T) {
 		t.Fatalf("%s has a label of %d parts, want 5: %q", slide, len(shown.Label), shown.Label)
 	}
 
-	err := reading.Check(result.Slide, &result.Piece{
+	saysItsResult(t, slide, reading, result.Slide, &result.Piece{
 		Claim: shown.Claim, Proof: shown.Label[:1], Label: shown.Label[1:3],
 		Zero: []string{shown.Zero},
 	})
-	if err != nil {
-		t.Error(err)
-	}
 
 	parts, alternative := drawn(reading)
 	if !slices.Equal(shown.Parts, parts) {

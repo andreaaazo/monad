@@ -7,16 +7,13 @@ package result
 
 import (
 	"errors"
-	"slices"
-	"strconv"
 	"strings"
 )
 
-// The refusals of a piece that a result cannot fill, or that says other words than its result.
+// The refusals of a piece that a result cannot fill.
 var (
 	ErrImage  = errors.New("result: nothing that an image compares")
 	ErrMedium = errors.New("result: no medium of a piece")
-	ErrPiece  = errors.New("result: a piece of other words")
 )
 
 // Medium is where a piece is met alone.
@@ -43,41 +40,6 @@ type Piece struct {
 	Label []string
 	Runs  string
 	Zero  []string
-}
-
-// Check wants a piece to be one of the forms that its result has on a medium, word for word, and
-// refuses it by the words that it leaves out of the form it is closest to, and by those it adds.
-func (reading *Reading) Check(medium Medium, piece *Piece) error {
-	forms, err := reading.Pieces(medium)
-	if err != nil {
-		return err
-	}
-
-	lost, added := forms[0].lost(piece), piece.lost(&forms[0])
-
-	for index := range forms {
-		if forms[index].equals(piece) {
-			return nil
-		}
-
-		out, over := forms[index].lost(piece), piece.lost(&forms[index])
-		if len(out)+len(over) < len(lost)+len(added) {
-			lost, added = out, over
-		}
-	}
-
-	instead := "write one of its forms to the letter, spaces too"
-	if len(lost) != 0 {
-		instead += "; it leaves out " + quoted(lost)
-	}
-
-	if len(added) != 0 {
-		instead += "; it adds " + quoted(added)
-	}
-
-	return reading.Result.named(&RefusalError{
-		Cause: ErrPiece, Field: "the " + string(medium), Found: piece.Claim, Instead: instead,
-	})
 }
 
 // Pieces gives the words of a piece, in each form that it may take, the fullest first. A page has
@@ -240,43 +202,6 @@ func (reading *Reading) pages() ([]Piece, error) {
 		{Claim: claim, Proof: []string{above}, Zero: []string{foot}},
 		{Claim: claim, Proof: []string{alone}},
 	}, nil
-}
-
-func (piece *Piece) equals(other *Piece) bool {
-	return piece.Claim == other.Claim && slices.Equal(piece.Proof, other.Proof) &&
-		slices.Equal(piece.Label, other.Label) && piece.Runs == other.Runs &&
-		slices.Equal(piece.Zero, other.Zero)
-}
-
-// Lost gives the words of a piece that another one leaves out, in their order.
-func (piece *Piece) lost(other *Piece) []string {
-	there := make(map[string]int)
-	for _, word := range other.words() {
-		there[word]++
-	}
-
-	return slices.DeleteFunc(piece.words(), func(word string) bool {
-		there[word]--
-
-		return there[word] >= 0
-	})
-}
-
-func (piece *Piece) words() []string {
-	rows := slices.Concat(
-		[]string{piece.Claim}, piece.Proof, piece.Label, []string{piece.Runs}, piece.Zero,
-	)
-
-	return strings.Fields(strings.Join(rows, " "))
-}
-
-func quoted(words []string) string {
-	list := make([]string, 0, len(words))
-	for _, word := range words {
-		list = append(list, strconv.Quote(word))
-	}
-
-	return strings.Join(list, comma)
 }
 
 // Headed gives the labels of a slide as a sheet has them, each under its heading.

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0075. A piece says the condition its result holds under
 
-- Status: Accepted
+- Status: Accepted, but for the refusal of a piece without its condition (ADR 0171)
 - Date: 2026-12-24
 - Area: `design`
 - Decided by: user
@@ -34,7 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Chosen: the condition is a member of the result, every piece says it, and the build refuses one that does not (the user decided). On a cover it comes before the name of the statistic, which the linked page gives.
 - The other thing has its own name, "NixOS" or "disko", and never "default" alone.
 - Why it wins: on drivers 1 and 2.
-- Details: `.ai-docs/topics/design/composition.md`, "The route".
+- Details: `.ai-docs/topics/design/composition.md`, "The route". The reading writes the condition in each piece, and no code refuses one typed by hand without it, which wins on that refusal: ADR 0171.
 
 ## Rejected
 

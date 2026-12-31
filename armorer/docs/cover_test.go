@@ -209,10 +209,7 @@ func TestTheRunsOverTheZeroOfACoverAreInTheWordsOfTheReader(t *testing.T) {
 
 	bare.Runs = said[1]
 
-	err = reading.Check(result.Cover, &bare)
-	if err != nil {
-		t.Errorf("cover.md puts %q over the words at zero: %v", said[1], err)
-	}
+	saysItsResult(t, "cover.md, over the words at zero,", reading, result.Cover, &bare)
 
 	least := numberIn(t, page, `(\d+) px clear of each run`)
 	if white := numberIn(t, page, `(\d+) px clear of what is drawn`); white != least {

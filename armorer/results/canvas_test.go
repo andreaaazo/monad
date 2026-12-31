@@ -7,6 +7,7 @@ package results
 
 import (
 	"errors"
+	"fmt"
 	"math/big"
 	"slices"
 	"strconv"
@@ -45,6 +46,7 @@ func (whole *given) image(reading *result.Reading, tally *counts) []*scan {
 	}
 
 	foot.ends()
+	foot.steady(reading, result.Image, pieces)
 
 	rows, values := whole.rows(facts, piece.Label)
 	tally.told(map[string]bool{
@@ -174,38 +176,19 @@ func (whole *given) pieces(reading *result.Reading) *scan {
 			"other words than its claim, its sentence and its foot")
 	}
 
-	text.checked(reading, result.Page, pieces)
+	text.steady(reading, result.Page, pieces)
 
 	return text
 }
 
-// Checked wants each form of a piece to be taken as it is, and refused with any of its texts left
-// out, unless what is left is another form.
-func (text *scan) checked(reading *result.Reading, medium result.Medium, pieces []result.Piece) {
-	isSame := func(one, other *result.Piece) bool {
-		return one.Claim == other.Claim && slices.Equal(one.Proof, other.Proof) &&
-			slices.Equal(one.Label, other.Label) && one.Runs == other.Runs &&
-			slices.Equal(one.Zero, other.Zero)
-	}
+// Steady wants a reading to give the same forms when it is asked twice more.
+func (text *scan) steady(reading *result.Reading, medium result.Medium, pieces []result.Piece) {
+	said := fmt.Sprintf("%q", pieces)
 
-	for index := range pieces {
-		piece := pieces[index]
-		err := reading.Check(medium, &piece)
-		text.says(err == nil, "its own words, refused: %v", err)
-
-		for _, less := range []result.Piece{
-			{Proof: piece.Proof, Label: piece.Label, Runs: piece.Runs, Zero: piece.Zero},
-			{Claim: piece.Claim, Label: piece.Label, Runs: piece.Runs, Zero: piece.Zero},
-			{Claim: piece.Claim, Proof: piece.Proof, Runs: piece.Runs, Zero: piece.Zero},
-			{Claim: piece.Claim, Proof: piece.Proof, Label: piece.Label, Zero: piece.Zero},
-			{Claim: piece.Claim, Proof: piece.Proof, Label: piece.Label, Runs: piece.Runs},
-		} {
-			isForm := slices.ContainsFunc(pieces, func(one result.Piece) bool {
-				return isSame(&one, &less)
-			})
-			text.says(errors.Is(reading.Check(medium, &less), result.ErrPiece) != isForm,
-				"taken with less than its words: %v", less)
-		}
+	for range 2 {
+		again, err := reading.Pieces(medium)
+		text.says(len(pieces) == 0 || err == nil && fmt.Sprintf("%q", again) == said,
+			"asked again, says %q", again)
 	}
 }
 

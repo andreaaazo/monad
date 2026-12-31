@@ -70,9 +70,8 @@ read, but no list sees what nobody thought of, as a percent over 100 before a re
   is another one. 1.41% and 1.55% with one decimal are "+0.2 points"; refused, "write 2", they read
   as "+0.14", and the refusal passes. One that is wrong for all of these is red, by the results where
   the two claims are the same.
-- **That the general test asks `Check()` of each piece** (`checked()`), and that a canvas has no form
-  twice: with either switched off, every test of `results/` is green, since no text is false. The
-  reader has both of its own: `check_test.go`, on an example, and a listed case with each form.
+- **That a canvas has no form twice:** with that switched off, every test of `results/` is green, since no
+  text is false. The reader has a listed case with each form.
 - **What a canvas has no words for in the general test:** the headings of a sheet, where its rows are
   cut, and a form that is missing or in another place. It reads what a piece says, and not how many
   there are: `internal/result/testdata/canvases.jsonl` lists each form, in its order.

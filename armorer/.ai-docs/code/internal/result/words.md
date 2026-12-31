@@ -148,8 +148,7 @@ a slide, a sheet and a cover. It is `page.go`, `title.go`, `foot.go`, `canvas.go
   and never where the phrase or a value beside it has said it (`leavesRate()`): "50% more reads, per
   second:" goes on with "Median of 2 runs". The name of a thing that holds the unit, "9 reads per
   second", says it of no value.
-- **The address of the data is no word of a cover:** `Pieces()` gives none, and `Check()` refuses one
-  among them. A cover that leaves the method out leaves its address
+- **The address of the data is no word of a cover:** `Pieces()` gives none. A cover that leaves the method out leaves its address
   (`.ai-docs/topics/design/composition.md`): who draws the piece puts it there, as the signed ones have
   it.
 - **The forms of a cover grow with the square of the conditions,** since each row is cut after each item:
@@ -163,7 +162,6 @@ a slide, a sheet and a cover. It is `page.go`, `title.go`, `foot.go`, `canvas.go
   where the zero has no room; a cover says the order of its runs, "0, lowest first".
 - **A share has its "%" on both values, and two shares are points apart.** A name is its short one, or as
   a row has it, in backquotes where a person types it. After a name a cover has a colon.
-- **A piece is one of its forms to the letter, or is refused** (`Check()`): it is compared whole, and the
-  refusal says which words are gone from the form that is closest, and which are added to it: the closest
-  is the one with the fewest of both. The signed reading looked for each part in the text instead, and
-  took a piece with a word more.
+- **A piece is one of its forms to the letter:** who wants to know compares it whole with those of
+  `Pieces()`, spaces too, as the tests of `docs/` do. The signed reading looked for each part in the text
+  instead, and took a piece with a word more. No code refuses one by name (ADR 0171).
