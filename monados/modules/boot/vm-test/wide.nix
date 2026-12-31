@@ -164,7 +164,6 @@ in
           name = "wide";
           facter = ./wide.json;
           recipient = secrets + "/key.pub";
-          repository = "alice/homelab";
           role.server.disks = {
             alone = false;
             disks = lib.attrValues disks;

@@ -30,7 +30,9 @@ const (
 	aliceNix = "people/alice/person.nix"
 	readNix  = "nix-instantiate --eval --strict --expr "
 
-	machineFolder = "/persist/monad/monados/"
+	machineFolder = "/persist/monad/"
+
+	theCode = "path:/code?dir=monados&rev=1234"
 
 	report = `{"hardware": {"camera": [{"vendor": {"hex": "0bda"},
 		"device": {"hex": "5689"}}], "usb": [{"vendor": {}}],
@@ -329,6 +331,8 @@ func prepared(t *testing.T, changes []func(tried *attempt)) *attempt {
 func installer(fake *programs, human *person, paths Paths) *Installation {
 	return New(&Image{
 		Arrays: "/monad-arrays",
+		Code:   theCode,
+		Data:   carried(paths),
 		Installed: &Installed{
 			Label: "system", Keys: "/persist/keys/sbctl", Name: "opened",
 			Repository: "/persist/monad",
@@ -341,7 +345,6 @@ func installer(fake *programs, human *person, paths Paths) *Installation {
 		MicrosoftKEK: paths.Target + ".der",
 		Release:      "27.05",
 		Redact:       "report: report",
-		Repository:   filepath.Dir(carried(paths)),
 		Revision:     "1234",
 		Schema: &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
 			"stateVersion": {Kind: schema.Text},
@@ -367,9 +370,27 @@ func workstations(fake *programs, human *person, paths Paths) *Installation {
 	return started
 }
 
-// carried is the folder of the ISO that holds hosts/ and people/.
-func carried(paths Paths) string {
-	return filepath.Dir(paths.Working) + ".iso/monados"
+// carried is the folder of the owner on the ISO.
+func carried(paths Paths) string { return paths.Working + ".iso" }
+
+func filesIn(t *testing.T, folder string) []string {
+	t.Helper()
+
+	var files []string
+	walkErr := fs.WalkDir(
+		os.DirFS(folder), ".", func(name string, entry fs.DirEntry, walkErr error) error {
+			if walkErr == nil && !entry.IsDir() {
+				files = append(files, name)
+			}
+
+			return walkErr
+		},
+	)
+	if walkErr != nil {
+		t.Fatal(walkErr)
+	}
+
+	return files
 }
 
 func modeOf(t *testing.T, name string) fs.FileMode {
@@ -407,7 +428,7 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		System:  mounted(target),
 		Log:     filepath.Join(folder, "installer.log"),
 		Target:  target,
-		Working: filepath.Join(folder, "monad", "monados"),
+		Working: filepath.Join(folder, "monad"),
 	}
 	write(t, filepath.Join(carried(paths), flakeFile), "the flake")
 	write(t, paths.Log, "the log")
@@ -426,7 +447,6 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		Log:         "/persist/installer.log",
 		MainDisk:    "/dev/disk/by-id/nvme-Fast_1",
 		Name:        "alice",
-		Origin:      "https://github.com/alice/monad.git",
 		Password:    "/persist/passwords/alice",
 		Persistence: "/persist",
 		Repository:  "/persist/monad",

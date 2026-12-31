@@ -87,7 +87,7 @@ ALIGNED = (
 def disks_of(machine: QemuMachine, host: str) -> dict:
     written = machine.succeed(
         "nix-instantiate --eval --strict --json"
-        f" /root/monad/monados/hosts/{host}/host.nix"
+        f" /root/monad/hosts/{host}/host.nix"
     )
     disks = json.loads(written)["role"]["server"]["disks"]
     del disks["stick"]
@@ -229,7 +229,8 @@ def follow_last_screen(
     key = installer.state_dir / "key"
     entered = enter_pair(paths["ssh"], key, "-tt", "exit\n")
     differ(greeted(entered), ["disks: whole"])
-    source = re.findall(r"scp -r alice@ADDRESS:(\S+) hosts/\s", said)[-1]
+    step = r"mkdir -p hosts\s+scp -r alice@ADDRESS:(\S+) hosts/\s"
+    source = re.findall(step, said)[-1]
     bring_files(paths["ssh"], key, source)
 
     facts = r"identity of pair: (SHA256:\S{43})\s+network card \S+: (MAC \S+)"
@@ -296,9 +297,9 @@ def install_servers(
     make_disks(machine, sizes)
     machine.start()
     answer(machine, "Welcome to NixOS", "installer prepare least", BOOT)
-    interview(machine, serve("rossi/hosts", (SLOW,)))
+    interview(machine, serve((SLOW,)))
     answer(machine, "least is ready in", "installer prepare pair", BUILD)
-    interview(machine, serve(("rossi/hosts",), (QUICK, SLOW)))
+    interview(machine, serve((QUICK, SLOW)))
     hear(machine, "pair is ready in", BUILD)
     differ("luke" in read_console(machine), wanted=False)
 
@@ -328,7 +329,7 @@ def begin_twins(
     time.sleep(1)
     see_slow(machine, "ata-QEMU_HARDDISK_slow")
     disks = (QUICK, QUICK.replace("quick", "other"))
-    reach_erase(machine, "twins", serve("rossi/hosts", disks))
+    reach_erase(machine, "twins", serve(disks))
     reply(machine, "erase")
 
 
@@ -455,7 +456,7 @@ def cut_starts(
     mark(machine, OTHER)
     slow_copies(machine)
     refuse_lock(machine)
-    pull_medium(machine, "pair", serve("rossi/hosts", (QUICK, SLOW)))
+    pull_medium(machine, "pair", serve((QUICK, SLOW)))
     pull_stick(machine, sizes)
 
     passphrase = reach_erase(machine, "pair")
@@ -519,9 +520,9 @@ def change_key(machine: QemuMachine, paths: dict[str, str]) -> str:
     public = newer.with_name("newer.pub").read_text().strip()
     iso = json.loads(machine.succeed("cat /etc/installer.json"))
     machine.succeed(
-        f"cp --recursive --no-preserve=mode {iso['repository']} /root/monad",
+        f"cp --recursive --no-preserve=mode {iso['data']} /root/monad",
         f"echo '{{ sshKeys.newer = \"{public}\"; }}'"
-        " >/root/monad/monados/people/alice/person.nix",
+        " >/root/monad/people/alice/person.nix",
     )
     return str(newer)
 
@@ -610,7 +611,7 @@ def repair_pair(
     machine.start()
     follow(machine, "Welcome to NixOS", BOOT)
     time.sleep(1)
-    answers = serve("rossi/hosts", (QUICK, SLOW))
+    answers = serve((QUICK, SLOW))
     passphrase = install_pair(machine, answers)
     machine.shutdown()
 

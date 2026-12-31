@@ -84,9 +84,7 @@ def refusal(said: str) -> str:
     pc = mock.Mock()
     pc.execute.return_value = (1, said)
     steps = ["test", "switch", "enter", "sudo systemctl reboot"]
-    with mock.patch.multiple(
-        cloud, commit=mock.Mock(), written=mock.Mock(return_value=steps)
-    ):
+    with mock.patch("cloud.written", return_value=steps):
         try:
             cloud.update(mock.Mock(), pc, "192.0.2.2", "README.md", "")
         except AssertionError as failure:
@@ -103,3 +101,7 @@ class Updating(unittest.TestCase):
 
     def test_another_failure_stays_as_it_is(self) -> None:
         self.assertEqual(refusal("denied"), "denied")
+
+
+if __name__ == "__main__":
+    unittest.main()

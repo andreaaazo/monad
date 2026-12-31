@@ -10,20 +10,24 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
-REPOSITORY = (
+BLOCK = r"```bash\n(.*?)```"
+HELD = (
     'nix path-info --all | tr "\\n" "\\0" | find -files0-from -'
-    ' -maxdepth 4 -path "*/monados/flake.nix" -o -name host.nix'
-    ' -o -name person.nix -o -name "*.sops.*"'
+    ' -maxdepth 4 -regextype posix-extended -path "*/monados/flake.nix"'
+    ' -o -name host.nix -o -name person.nix -o -name "*.sops.*"'
+    ' -o -regex "/nix/store/[^/]*-(host|person)[.]nix([.]drv)?"'
 )
 
 
-def written(readme: str, section: str, words: dict[str, str]) -> list[str]:
+def written(
+    readme: str, section: str, words: dict[str, str], kind: str = BLOCK
+) -> list[str]:
     text = Path(readme).read_text(encoding="utf-8")
     steps = text.split(f"\n## {section}\n")[1].split("\n## ")[0]
     known = "|".join(map(re.escape, words))
     commands = [
         re.sub(known, lambda it: words[it[0]], block.strip())
-        for block in re.findall(r"```bash\n(.*?)```", steps, re.DOTALL)
+        for block in re.findall(kind, steps, re.DOTALL)
     ]
     if left := [it for it in commands if "<" in it or "\n" in it]:
         message = f"the README has words the test does not know: {left}"
@@ -50,4 +54,16 @@ def says_next(said: str, *wanted: str) -> None:
     commands = re.findall(r"^  (sudo .*|nh .*)$", said, re.MULTILINE)
     if list(dict.fromkeys(commands)) != list(wanted):
         message = f"the server says {commands}, not {wanted}: {said}"
+        raise AssertionError(message)
+
+
+def holds_its_part(found: str, host: str, *more: str) -> None:
+    held = {re.sub(r"^/nix/store/\w{32}-", "", it) for it in found.split()}
+    own = (
+        f"etc-monad-hosts-{host}-host.nix",
+        "etc-monad-people-alice-person.nix",
+    )
+    part = {*own, *(f"{name}.drv" for name in own), *more}
+    if held != part:
+        message = f"the server holds {sorted(held)}, not {sorted(part)}"
         raise AssertionError(message)

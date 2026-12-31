@@ -48,8 +48,9 @@ own (ADR 0134). The code: `layout.nix`, `missing.nix`.
 - A USB case, or another controller, changes the name in `by-id`; the initrd has the drivers of
   USB storage for it. The steps are in `installer/README.md`, on the stick too, and a unit test
   holds them to the layout.
-- `nixos-install --flake`, from the copy of the repository on the disk. Rejected: `nh` inside
-  `nixos-enter`, since it refuses `root` and, with no login shell, knows no repository.
+- `nixos-install --flake`, from the owner's folder on the disk: its lock names the code, which comes by the network.
+  Rejected: `nh` inside `nixos-enter`, since it refuses `root` and, with no login shell, knows no folder.
+- The notice names the page on GitHub, on `stable`: no copy of it is on the machine.
 
 ## Open points
 

@@ -6,6 +6,7 @@
   config,
   inMemory,
   inputs,
+  isoOf,
   lib,
   offline,
   ...
@@ -21,6 +22,7 @@
       inherit
         inMemory
         inputs
+        isoOf
         lib
         offline
         ;

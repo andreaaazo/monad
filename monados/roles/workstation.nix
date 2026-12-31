@@ -89,6 +89,7 @@ in
         clients = "anywhere";
         inherit (cfg) wifi;
       };
+      nix.part.fields = null;
       persistence.users = lib.mkIf config.monad.users.enable {
         ${user}.private = [ ".ssh" ];
       };

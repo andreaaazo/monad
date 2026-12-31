@@ -23,7 +23,7 @@ invented; the real ones live in the folder of their owner, in the same form (ADR
 | Kind | Examples | Decided by | Lives in |
 | --- | --- | --- | --- |
 | facts of the hardware | the CPU has AES, the RAM, the drivers, the disks present | the machine | `facter.json` |
-| every choice | who uses it, its repository, the role and its settings (for a workstation: the disks, hibernation, battery, its layout), `stateVersion`, `timeZone` | the user, or the installer for them | `host.nix` |
+| every choice | who uses it, the role and its settings (for a workstation: the disks, hibernation, battery, its layout), `stateVersion`, `timeZone` | the user, or the installer for them | `host.nix` |
 
 - One file of choices per host, and no `install.json` (the user decided), which would split
   them.
@@ -64,19 +64,19 @@ invented; the real ones live in the folder of their owner, in the same form (ADR
 - A report without the graphics card leaves its driver out (`claude_docs/code/modules/graphics.md`).
 - Rejected: formatting it with biome, a second owner; sops, since Nix reads it before
   sops decrypts.
-- `../REUSE.toml` licenses it, and the next files.
+- `../REUSE.toml` licenses it.
 
 ## key.pub
 
-- The private half of `key.pub` stays in `/persist/keys/age.txt`. `secrets:check` refuses a
-  host without it; one evaluates before its install, when it has none.
+- Its private half stays in `/persist/keys/age.txt`. A host with no `key.pub`, before its install,
+  evaluates and opens no secret.
 - The secrets it opens are in `people/` (ADR 0076): one in `hosts/` is refused.
 
 ## vader
 
 - The workstation, invented for good (ADRs 0192, 0194).
 - Its `host.nix`: a main and a bulk disk that match no real one,
-  hibernation, no battery, the user `vader`; the repository is the owner's.
+  hibernation, no battery, the user `vader`.
 - Its `key.pub` is thrown away, its `facter.json` a real report (format `version` 1) of a throwaway QEMU VM with a
   `qemu64` CPU with AES, 16 GiB of RAM and no disk, filtered like any other.
 - None comes from the machine monados is developed on.
@@ -87,8 +87,7 @@ invented; the real ones live in the folder of their owner, in the same form (ADR
   to copy: two NVMe disks and a stick that match nothing, and the person `luke`.
 - Its `facter.json` is invented, a common PC: 4 threads, 8 GiB, two NVMe disks, two network
   cards, a graphics card, a screen. Its `key.pub` is thrown away.
-- `repository` may name one not there yet: only `nh os switch` asks for it. The one of `r2d2`,
-  `example--owner/homelab`, is refused elsewhere.
+- A copy of it takes no code from a stranger: no host names where the code comes from, `flake.nix` does (ADR 0229).
 
 ## lando
 
@@ -96,7 +95,6 @@ invented; the real ones live in the folder of their owner, in the same form (ADR
 
 ## Open points
 
-- The installer, `cloud` (by its own `git add`), `installer/README.md` and the description of `repository` still bring a
-  new host here, which Git refuses: until increments 4, 5 and 9 of ADR 0194's design a warning tops that page,
-  and `notYet` closes `cloud`.
+- The guide of a server whose PC is lost still takes its host from here, which Git refuses: until increment 7 of
+  ADR 0194's design.
 - nixos-facter has not run through the filter on a real machine, only in `test:iso`.

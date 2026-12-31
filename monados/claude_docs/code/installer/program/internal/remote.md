@@ -7,8 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # A cloud server, reached from the PC
 
 The command `cloud` (`cmd/cloud/`) works on a machine of a provider from the PC of its owner, by
-`internal/remote/` (ADR 0163). `packages.cloud` wraps it with our OpenSSH: `nix shell .#cloud`, in
-`monados/`. `cloud look [USER@]ADDRESS` only reads: what runs there, and whether the machine can become a
+`internal/remote/` (ADR 0163). `packages.cloud` wraps it with our OpenSSH: `nix shell path:.#cloud`, in the
+owner's folder. `cloud look [USER@]ADDRESS` only reads: what runs there, and whether the machine can become a
 server. `cloud reach PERSON [USER@]ADDRESS` does the same, then starts the system in memory of
 `installer/memory/` in place of its Linux: alone, a rescue system. None of these
 writes a disk. `cloud prepare` and `cloud install` then: `installation/cloud.md`. `cloud mend`:
@@ -45,8 +45,8 @@ writes a disk. `cloud prepare` and `cloud install` then: `installation/cloud.md`
 
 ## How it takes the place of a Linux (`reach.go`, `start.go`)
 
-1. It builds `lib.inMemory.<person>` of the flake in its folder, by the `nix` of the PC, before it asks
-   anything: a mistake in `people/` stops nothing.
+1. In the owner's folder alone (`CheckFolder`, `installation/cloud.md`), it builds `path:.#lib.inMemory.<person>`,
+   by the `nix` of the PC, before it asks anything: a mistake in `people/` stops nothing.
 2. The checks of `look`. Then it says that the Linux stops as when the power goes, since `kexec` shuts
    nothing down, and shows the keys that will enter. It has the name of the machine typed; its address,
    when the name is empty, `localhost` or odd. No flag skips it (decided on the user's delegation).

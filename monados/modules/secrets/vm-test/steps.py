@@ -12,7 +12,7 @@ VALUE = "/run/secrets/trial"
 TRIAL = "the value of the trial"
 UNIT = "sops-install-secrets.service"
 CONSUMER = "trial.service"
-WAITING = "is not the one this release declares"
+WAITING = "is not the one this version declares"
 LOST = "is missing or damaged"
 SWITCH = "/run/current-system/bin/switch-to-configuration test 2>&1"
 

@@ -6,16 +6,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Overview
 
-How the parts of monados connect, from its data to what runs: each step names the doc that
-holds its facts.
+How the parts of monados connect, from its data to what runs.
 
 ## From the data to what runs
 
 1. A host is data, in `hosts/<name>/`: `host.nix` holds its choices (`user`,
-   `repository`, the role and its settings, `stateVersion`, `timeZone`), `facter.json` its
+   the role and its settings, `stateVersion`, `timeZone`), `facter.json` its
    hardware, by nixos-facter and `contracts/host/redact.nix`. A person is data too, once for
    all their machines, in `people/<name>/`, which their hosts name. Here they are invented; the real
-   ones are in a folder of the owner's PC (ADR 0194). Details:
+   ones are in a folder of the owner's PC (ADR 0194), and each machine carries its own in `/etc/monad`. Details:
    `claude_docs/code/hosts.md`, `claude_docs/code/people.md`.
 2. `flake-modules/hosts.nix` builds `nixosConfigurations.<name>` for every host of either, by `lib.machines`,
    from `nixosModules.default` of `flake-modules/nixos-modules.nix` (the slices with disko, home-manager, impermanence and sops-nix, the contract, `core/` and `roles/`), with
@@ -32,9 +31,9 @@ holds its facts.
    default, with its options, one file per topic and its tests; it uses another slice only
    through its options. Details: `claude_docs/code/modules.md`, then
    `claude_docs/code/modules/<slice>.md`.
-7. The installer builds one offline ISO with the repo; `installer install <host>`
+7. `lib.machines` builds the offline ISO of a folder; `installer install <host>`
    writes `facter.json`, asks only what `host.nix` and `person.nix` lack, then formats with disko and
-   installs; `installer enroll <host>` adds the keys of its boot to the firmware later.
+   installs; `installer enroll <host>` adds the boot's keys to the firmware later.
    Details: `claude_docs/code/installer.md`. A cloud server is installed and mended from the
    PC instead, by a system in its memory: `claude_docs/code/installer/memory.md`.
 
@@ -54,9 +53,9 @@ holds its facts.
 
 - A release is an immutable GitHub release, with no file, of a commit tested by monadOS,
   tagged by the app `monad-release`, which then moves the branch `stable` to that commit
-  (`scripts/release/publish`). A person builds the ISO from `stable`
-  (`installer/README.md`). A machine updates with `nh os switch` from the branch `stable`
-  of the repository its host names (`modules/nix/updates.nix`), and rolls back
+  (`scripts/release/publish`). A person builds the ISO from a folder, whose lock follows
+  `stable` (`installer/README.md`). A workstation updates with `nh os switch --update` from the
+  folder, in its `/persist/monad` (`modules/nix/updates.nix`), and rolls back
   to one of the three versions in GRUB's menu
   (`modules/boot/loader.nix`, `modules/nix/cleanup.nix`); a server, from its owner's PC, keeps two, and goes back
   unless confirmed twice. Details:
