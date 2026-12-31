@@ -32,6 +32,8 @@ const (
 	Gone Kind = "gone"
 	// Refused says that the folder holds what no history may hold.
 	Refused Kind = "refused"
+	// Unjudged says that a change needs what only the network has.
+	Unjudged Kind = "unjudged"
 	// Waits says that a change waits until this machine keeps it.
 	Waits Kind = "waits"
 )

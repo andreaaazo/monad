@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
@@ -30,7 +31,7 @@ const (
 	exitFailure = 1
 	exitUsage   = 64
 	files       = 0o600
-	folders     = 0o700
+	longest     = 9 * time.Minute
 	nix         = "nix"
 )
 
@@ -41,6 +42,7 @@ var (
 
 type settings struct {
 	Agent  string `json:"agent"`
+	Cache  string `json:"cache"`
 	Folder string `json:"folder"`
 	Host   string `json:"host"`
 	Kept   string `json:"kept"`
@@ -52,9 +54,11 @@ func main() {
 	log.SetFlags(0)
 	log.SetPrefix("monad-folder: ")
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	stopped, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	ctx, end := context.WithTimeout(stopped, longest)
 	err := run(ctx, os.Args[1:])
 
+	end()
 	stop()
 
 	switch {
@@ -126,14 +130,10 @@ func once(ctx context.Context, given *settings) (err error) {
 	if failed := unlock(ctx, kept, given.Run); failed != nil {
 		return failed
 	}
-	cache := filepath.Join(given.State, nix)
-	if err = os.MkdirAll(cache, folders); err != nil {
-		return fmt.Errorf("the folder of Nix: %w", err)
-	}
 
 	return (&look.Look{
 		Folder: given.Folder, History: kept, Host: given.Host, Key: signs, State: given.State,
-		Judge: &judge.Judge{Home: cache, Kept: given.Kept, Nix: nix},
+		Judge: &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix},
 	}).Once(ctx)
 }
 

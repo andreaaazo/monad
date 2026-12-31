@@ -1062,6 +1062,86 @@ true
 
 
 
+## monad\.folder\.enable
+
+
+
+Whether to enable the history of ` monad.nix.repository `, the folder of the owner’s machines and people, for the person of ` monad.users `\. Each minute the machine signs what changed there, with a key of its own, and keeps it in Git, with who, when and what: ` git log ` in the folder shows it, and ` git restore --source=<change> . ` brings a state back\. An edit for this machine enters the history once ` nh os switch ` keeps it, one for another machine after a minute\. The folder gets a ` .git ` file, and ` devices/<machine>.json ` with the public half of that key\. A private key in the folder stops it\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/folder/options\.nix](../modules/folder/options.nix)
+
+
+
+## monad\.folder\.key
+
+
+
+Where the private key that signs the changes of this machine is, owned and readable by root alone\. The machine makes it when it is missing\.
+
+
+
+*Type:*
+absolute path not in the Nix store *(read only)*
+
+
+
+*Default:*
+
+```nix
+"${config.monad.persistence.root}/keys/folder_ed25519"
+```
+
+*Declared by:*
+ - [modules/folder/options\.nix](../modules/folder/options.nix)
+
+
+
+## monad\.folder\.state
+
+
+
+Where the history is, and what the folder has to say to its owner\. It belongs to the person of ` monad.users `\.
+
+
+
+*Type:*
+absolute path not in the Nix store *(read only)*
+
+
+
+*Default:*
+
+```nix
+"/var/lib/monad-folder"
+```
+
+*Declared by:*
+ - [modules/folder/options\.nix](../modules/folder/options.nix)
+
+
+
 ## monad\.graphics\.enable
 
 
@@ -2027,8 +2107,6 @@ true
 
 ## monad\.keyboard\.enable
 
-
-
 Whether to enable the layout of the keyboard, the same at the passphrase of the disk and at the login\.
 
 
@@ -2082,6 +2160,8 @@ string matching the pattern \[a-z]{2,}
 
 
 ## monad\.memory\.enable
+
+
 
 Whether to enable the compression of the memory left idle when the RAM fills up, before it goes to the swap file, or in the RAM on a machine without one\.
 

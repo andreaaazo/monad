@@ -70,6 +70,19 @@ func TestOneProgramAtATime(t *testing.T) {
 	}
 }
 
+// TestTheFolderReachesTheDisk is the call alone: what it is worth, only a power cut shows.
+func TestTheFolderReachesTheDisk(t *testing.T) {
+	t.Parallel()
+
+	folder := t.TempDir()
+	if err := place.Settle(folder); err != nil {
+		t.Fatal(err)
+	}
+	if err := place.Settle(filepath.Join(folder, "none")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("a folder that is not there: %v", err)
+	}
+}
+
 func try(t *testing.T, file string) error {
 	t.Helper()
 
