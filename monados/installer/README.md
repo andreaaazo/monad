@@ -115,8 +115,8 @@ you start. **No way back** marks what nobody can undo.
 3. Put together:
    - the server: a PC with an Intel or AMD processor that starts by UEFI or BIOS, with 2 threads, 4 GB of
      memory, a network card with its cable, and two disks or more, of 40 GB at least;
-   - for a PC with no UEFI, two of those disks that are SATA: BIOS starts from no NVMe, eMMC or SD card. With
-     one alone, once it dies the server does not start again in that PC;
+   - for a PC with no UEFI, two of those disks that are SATA, and not "4Kn": BIOS starts from no NVMe, eMMC
+     or SD card. With one alone, once it dies the server does not start again in that PC;
    - a screen and a keyboard for the day, and a USB cable that carries a stick away from the server;
    - two USB sticks, both erased: one for the ISO, one that stays with the server for good;
    - paper, a pen, and your phone for a photo.
@@ -180,6 +180,10 @@ you start. **No way back** marks what nobody can undo.
 5. Leave the server on until the screen says `Done`: it takes from minutes to hours, as the last screen
    said, and a line says how far it is. If it is cut short, do what step 4 of "Install" says; the stick
    to take out there is the one of the ISO. If it ends with other words, they say what to do.
+
+   By BIOS, before you start it without that stick, put its disks before any USB stick in the start order of
+   the PC. If nothing starts, first run `installer repair <name of the host>` from the stick of the ISO, which
+   erases nothing: only if that fails begin again.
 6. Take a photo of that screen, and read on the photo the identity, `SHA256:` and 43 characters. Take
    out the stick of the ISO, leave the other one, and run `reboot`. It is well when the server starts by
    itself, and its screen shows an address and the same identity.
@@ -285,7 +289,8 @@ you start. **No way back** marks what nobody can undo.
    **No way back**: a disk of the pair comes back by itself, and from then on the other one does not: you
    replace it by hand. Turn the server off with `sudo systemctl poweroff`, take the disk out, and turn it
    on: you enter, and the first lines say `not whole` and which disk is missing. Turn it off again, put the
-   same disk back, turn it on, and wait for `disks: whole`.
+   same disk back, turn it on, and wait for `disks: whole`. By BIOS, leave a SATA disk in, and each time look
+   at the start order first: the stick of the key may have come before the disks.
 10. Bring the files of the server into your folder, as the numbered steps of the photo say: every update is
     made from them.
 11. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and

@@ -65,7 +65,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   `AUTO -all` starts none it finds: an old one would hold its disks.
 - nixos-facter reports only cards whose driver starts; NixOS drops `nouveau`.
 - It starts by UEFI and BIOS (isolinux). Workaround: `iso-image.nix` puts `syslinux` in the
-  system, whose Perl the perlless profile refuses: `syslinux.nix` keeps its `share/`; `../README.md` says until when.
+  system, whose `bin/` needs Perl, refused: `syslinux.nix` keeps `share/`, linked nowhere
+  (`pathsToLink`); `../README.md` says until when.
 - Workaround: `mksquashfs` 4.7.5 fails by chance on equal files, 1 ISO
   in 5 in CI; `squashfs.nix`, for our two images, adds its author's two fixes
   (trial), as there. Rejected: `-no-duplicates`, larger; `-mem`

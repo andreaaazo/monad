@@ -130,7 +130,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > 1. Wait for the lock file maintenance pull request to bring that module to
 >    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`.
 > 2. Delete `monados/installer/iso/syslinux.nix`, its import in `default.nix`
->    next to it, `testStartsByBiosWithNoPerl` in `tests.nix`, and what
+>    next to it, `testKeepsOfSyslinuxOnlyWhatBiosLoads` in `tests.nix`, and what
 >    `monados/installer/vm-test/node.nix` says of both.
 > 3. Check that the ISO job of the monadOS workflow is green.
 > 4. Delete this note.

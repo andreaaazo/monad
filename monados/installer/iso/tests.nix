@@ -344,7 +344,7 @@ in
     };
   };
 
-  testStartsByBiosWithNoPerl = {
+  testKeepsOfSyslinuxOnlyWhatBiosLoads = {
     expr = iso.pkgs.syslinux.buildInputs;
     expected = [ ];
   };
