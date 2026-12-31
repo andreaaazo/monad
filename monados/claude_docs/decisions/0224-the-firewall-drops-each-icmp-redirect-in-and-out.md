@@ -13,15 +13,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Context
 
-- A redirect lets a neighbour on the network move the route of a machine through itself. No module
-  turned them off: `accept_redirects` and `send_redirects` were 1 on every card, and a forged one
-  moved the route of a server at home and of one in the cloud, IPv4 and IPv6 (trial).
+- A redirect lets a neighbour on the network move the route of a machine through itself. A forged one
+  did, at home and in the cloud, IPv4 and IPv6 (trial): `accept_redirects` was 1 on every card.
 - ADR 0100 says "redirects refused" of the server at home. That held for networkd alone
-  (`UseRedirect`); the kernel took them (trial). This one wins on that line.
-- The firewall of NixOS lets in a redirect that quotes an open connection: conntrack calls it
-  related, in IPv6 too (`nf_conntrack_proto_icmpv6.c`, 6.18.71).
-- IPv6 has two readers: the kernel (`net/ipv6/route.c`), and networkd, which reads them from a
-  socket of its own and by default writes the route itself (`networkd-ndisc.c`, 262.2).
+  (`UseRedirect`), not for the kernel (trial). This one wins on that line.
+- The firewall of NixOS lets in one that quotes an open connection (`ct state related`).
+- IPv6 has two readers: the kernel (`net/ipv6/route.c`), and networkd, which by default writes the
+  route itself (`networkd-ndisc.c`, 262.2; trial).
+- No machine sends one today: Linux does only when it forwards, and none does.
 
 ## Drivers
 
@@ -33,18 +32,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Option | Whole | One place | Least |
 | --- | --- | --- | --- |
-| Status quo | no: a redirect moves the route (trial) | no control | nothing |
-| The sysctls alone | no: networkd still takes those of IPv6 (`networkd-ndisc.c`, read); Linux has none for sending in IPv6 | yes | 3 lines |
-| The sysctls, and `UseRedirect` off | received, yes; sent, not in IPv6 | no: each network of networkd, also the file the installer writes, says it | 3 lines, and one per network |
+| Status quo | no: the route moves (trial) | no control | nothing |
+| The sysctls alone | no: networkd still takes those of IPv6 (read) | yes | 3 lines |
+| The sysctls, and `UseRedirect` off | not those sent in IPv6: Linux has no setting | no: each network of networkd says it, also the file the installer writes | 3 lines, and one per network |
 | **A table of nftables, in and out** | yes: a dropped packet reaches neither reader | yes | one table |
 
 ## Decision
 
-- Chosen: the table `redirects`, on every machine with `monad.network`. `UseRedirect` goes from the
-  server at home, since the table covers it.
-- It alone keeps driver 1. It gives up a second line of defence: with nftables down a redirect
-  passes, but so does everything else the firewall stops.
-- Details: `claude_docs/code/modules/network.md`.
+- Chosen: the table `redirects`, on every machine with `monad.network`. It alone keeps driver 1.
+- It gives up a guard for when nftables is down. The server at home keeps its `UseRedirect` off: a
+  route networkd wrote would outlive that, and make a far client near.
 
 ## Rejected
 
@@ -52,25 +49,28 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- | --- |
 | The sysctls alone | 1 | networkd left redirects to the kernel |
 | The sysctls, and `UseRedirect` off | 1 and 2 | networkd had one setting for every network, and Linux one for sending in IPv6 |
+| The sysctls beside the table | 3: two controls for one threat | a machine ran with nftables down |
+| The table in the two installers too | 3: the rule written twice | an installer fetched something that nothing verifies |
 
 ## Risks
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
-| A network that needs redirects to reach a second router | the first router forwards the packets itself | none |
+| A network with a second router | the first forwards the packets itself | none |
 | The table is missing on a role | it is of the slice, on for every role | `testLetsNoRedirectInOrOutOnAnyRole` |
 
 ## Confirmation
 
-- `testLetsNoRedirectInOrOutOnAnyRole`, and the VM test `ssh`: with the table no route moves and
-  none is sent; with the table deleted, both happen.
+- That test, and the VM test `ssh`: with the table no route moves and none is sent; with it deleted,
+  both happen.
 
 ## Critique
 
-- PENDING: no critic has run yet.
+- Two critics: without `UseRedirect` off, a redirect taken while nftables is down opens the server at
+  home to a far client. Accepted: it stays.
 
 ## Consequences
 
 - `/proc/sys` still shows `accept_redirects` at 1: the packet is dropped before Linux reads it.
-- The ISO and the system in memory have no `monad.network`, and still take redirects while they
-  install.
+- The installers take redirects: the ISO installs with no network, and the system in memory speaks
+  for minutes by a pinned key; a moved route stops it, and it is run again.

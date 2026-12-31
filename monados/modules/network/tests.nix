@@ -188,6 +188,7 @@ in
     expected = {
       announced = {
         UseGateway = false;
+        UseRedirect = false;
         UseRoutePrefix = false;
       };
       asked = {

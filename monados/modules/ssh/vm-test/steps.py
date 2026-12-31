@@ -519,18 +519,20 @@ def expect_in_with_no_network(server: QemuMachine, clients: Clients) -> None:
 def expect_only_the_firewall_stops_redirects(
     server: QemuMachine, clients: Clients
 ) -> None:
+    taken = "ip -6 route show table all proto redirect | grep ."
+    for far in clients.far:
+        expect_unmoved(server, clients, "eth1", far, far)
     server.succeed(FORWARD.format(1))
     sent = redirects_sent(server, clients)
     expect("sent, by family", sent, [False, False])
+    server.fail(taken)
     server.succeed("nft delete table inet redirects")
     sent = redirects_sent(server, clients)
     expect("sent with no rule, by family", sent, [True, True])
     server.succeed(FORWARD.format(0))
     for far in clients.far:
         expect_moved(server, clients, far)
-    server.wait_until_succeeds(
-        "ip -6 route show table all proto redirect | grep -q .", timeout=WAIT
-    )
+    server.wait_until_succeeds(taken, timeout=WAIT)
 
 
 def expect_a_journal_of_90_days(server: QemuMachine, person: str) -> None:
@@ -578,5 +580,7 @@ def main(server: QemuMachine, clients: Clients) -> None:
 
     server.succeed(SWITCH.format(""))
     expect_only_the_near(clients, addresses_of(server))
+
+    server.succeed(SWITCH.format("/specialisation/cloud"))
     expect_only_the_firewall_stops_redirects(server, clients)
     expect_a_journal_of_90_days(server, clients.person)

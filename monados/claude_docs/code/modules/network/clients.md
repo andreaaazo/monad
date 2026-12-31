@@ -29,7 +29,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   route for one address when "Packet Too Big" arrives (`net/ipv6/route.c`), and any host the
   machine spoke to can send one. The copy stays in the table of its route.
 - Refused, since each would write a far network in the main table: routes from DHCP and from
-  IPv6 announcements, those to DNS and NTP, and redirects (ADR 0224).
+  IPv6 announcements, redirects, the routes to DNS and NTP.
 - With the rule of networkd gone, the machine has no way out and near clients still enter.
 
 ## The owner near the machine
@@ -40,8 +40,8 @@ Never locked out; each line is a step of the VM test.
   one route of a network, and the other cable would be silent.
 - One cable in any card, also moved while it runs, and two cables in two networks.
 - After forged "Packet Too Big" messages about the PC of the owner itself, IPv4 and IPv6.
-- After a switch that changes the firewall, or from `anywhere` to `wired`.
-- With the cable out: the console asks name and password.
+- After a switch that changes the firewall, and one from `anywhere` to `wired`.
+- With the cable out: the console asks name and password as ever.
 - With no router, so no address given: from a PC on the same cable, `ping ff02::1%<card>` shows
   the server, and `ssh <person>@<fe80 address>%<card>` enters.
 
