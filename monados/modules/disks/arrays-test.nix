@@ -15,9 +15,9 @@ let
 
   mdadm = log "mdadm" "ran" ''
     if [[ $1 == --examine ]]; then
-      exec grep "Role\|Events\|State\|Time" "$2"
+      exec grep "Role\|Events\|State\|Time\|UUID" "$2"
     fi
-    [[ ! -e $TMPDIR/refuses || $2 != --run || $* == *" /dev/md/system $(<"$TMPDIR/refuses")" ]]
+    [[ ! -e $TMPDIR/refuses || $* != *" /dev/md/system "* || $* == *" /dev/md/system $(<"$TMPDIR/refuses")" ]]
   '';
 
   hangs = pkgs.writeShellScript "hangs" ''
@@ -121,6 +121,8 @@ let
 
   five = start 5 (lib.genList (leg "fast") 5);
 
+  trio = start 3 (lib.genList (leg "fast") 3);
+
   pair = start 2 (lib.genList (leg "fast") 2);
 
   bare = start 2 [ ];
@@ -142,7 +144,11 @@ pkgs.runCommand "test-disks-arrays" { } ''
     cat "$TMPDIR/said" >&2
   }
 
-  says() { printf '    Device Role : %s\n' "$2" >"$TMPDIR/$1"; }
+  says() {
+    local array=5
+    if [[ $1 == fast-* ]]; then array=fa; fi
+    printf '    Device Role : %s\n     Array UUID : %s:%s\n' "$2" "$array" "''${3:-0}" >"$TMPDIR/$1"
+  }
 
   begin() {
     tried=$1
@@ -185,9 +191,28 @@ pkgs.runCommand "test-disks-arrays" { } ''
     starts 0 ${pair}
     expect ran "a $late leg that opens after 70 of the 90 seconds is left out" <<END
   mdadm --assemble --run --name=system /dev/md/system system-0 system-1
-  mdadm --assemble --name=fast /dev/md/fast fast-0 fast-1
+  mdadm --assemble --run --name=fast /dev/md/fast fast-0 fast-1
   END
   done
+
+  insists="the start insists on fast disks that are not all here, or waits for one that is"
+  while IFS='|' read -r what file edit fast; do
+    begin "$what"
+    for each in system fast; do
+      for n in 0 1; do says "$each-$n" "Active device $n"; done
+    done
+    sed --in-place "$edit" "$TMPDIR/$file"
+    starts 0 ${pair}
+    expect ran "$what: $insists" < <(
+      echo "mdadm --assemble --run --name=system /dev/md/system system-0''${fast##*,}"
+      echo "mdadm --assemble ''${fast%,*}"
+    )
+  done <<'END'
+  a cut as a disk enters the fast data|fast-1|s/Active device 1/spare/|--run --name=fast /dev/md/fast fast-0, system-1
+  a fast disk with no word on its array|fast-1|/UUID/d|--name=fast /dev/md/fast fast-0 fast-1, system-1
+  a fast disk of another array|fast-1|s/fa:0/fa:1/|--name=fast /dev/md/fast fast-0 fast-1, system-1
+  a disk that is mute on its other part|system-1|$ a mute|--name=fast /dev/md/fast fast-0,
+  END
 
   why="the start gives mdadm a disk that says no place in its array: md takes a spare that was away as a whole disk, and its old blocks are read as data"
 
@@ -347,7 +372,7 @@ pkgs.runCommand "test-disks-arrays" { } ''
   END
 
   mkdir by-id ids
-  for n in 0 1; do
+  for n in 0 1 2; do
     touch "by-id/disk-$n-part1"
     ln "by-id/disk-$n-part1" "ids/$n"
   done
@@ -389,6 +414,39 @@ pkgs.runCommand "test-disks-arrays" { } ''
   the program names a disk that is only old|AA 7 AA 9|monad.disks=0|echo system-0.md|system-0.md -- system-1.md;system-0.md system-1.md --|mdadm|system-0 system-1
   the program names a disk that is only old, beside one that comes back|AR 7 AA 9|monad.disks=0|echo system-0.md|system-0.md -- system-1.md;system-0.md system-1.md --|mdadm|system-0 system-1
   md refuses it|A. 7 .A 9||echo system-1.md|system-0.md system-1.md --|mdadm|system-1;system-0 system-1
+  END
+
+  while IFS='|' read -r what older words program refuses judged chosen used; do
+    begin "$what"
+    for each in system fast; do
+      for n in 0 1; do says "$each-$n" "Active device $n"; done
+      says "$each-2" "Active device 0" 1
+    done
+    printf '    Array State : %s (\n         Events : 7\n' "$older" >>"$TMPDIR/system-0"
+    printf '    Array State : AA (\n         Events : 8\n' >>"$TMPDIR/system-1"
+    printf '    Array State : A. (\n         Events : 90\n' >>"$TMPDIR/system-2"
+    echo "quiet $words" >"$TMPDIR/words"
+    echo "$program" >"$TMPDIR/program"
+    if [[ -n $refuses ]]; then echo "$TMPDIR/$refuses" >"$TMPDIR/refuses"; fi
+    starts 0 ${trio}
+    expect judged "$what: the program is asked of other disks" < <(tr ';' '\n' <<<"$judged" | sed "s/^/monad-arrays /")
+    expect ran "$what: the server starts from the disk of another one, or mixes their arrays" < <(
+      tr ';' '\n' <<<"''${used%,*}" | sed "s|^|mdadm --assemble --run --name=system /dev/md/system |"
+      echo "mdadm --assemble --name=fast /dev/md/fast ''${used##*,}"
+    )
+    expect chosen "$what: the start says another reason" <<<"$chosen"
+    for n in 0 1 2; do
+      if [[ ''${used##*,} != *"fast-$n"* ]]; then
+        named "fast-$n is on a disk whose system is of another array: this start leaves it out"
+      fi
+    done
+  done <<'END'
+  the disk of another server, written more|AA|monad.disks=0,1|printf '%s\n' system-0.md system-1.md||system-0.md system-1.md -- system-2.md|version|system-0 system-1,fast-0 fast-1
+  the same, beside a disk of the version that is old|A.|monad.disks=0|[[ $2 != -- ]] && echo system-1.md||system-0.md -- system-1.md system-2.md;system-0.md system-1.md -- system-2.md|latest|system-1,fast-0 fast-1
+  the same, and the program breaks|AA|monad.disks=1|exit 1|system-1|system-1.md -- system-0.md system-2.md;system-0.md system-1.md -- system-2.md|mdadm|system-0 system-1;system-0;system-1,fast-0 fast-1
+  the same, with no word of the menu|AA||echo system-2.md||system-0.md system-1.md system-2.md --|latest|system-2,fast-2
+  the same, with no word, and the program breaks|AA||exit 1|system-2|system-0.md system-1.md system-2.md --|mdadm|system-0 system-1 system-2;system-0;system-1;system-2,fast-2
+  the disk of another server, chosen in the menu|AA|monad.disks=0,1 monad.disk=2|if [[ $2 == -- ]]; then echo system-2.md; else printf '%s\n' system-0.md system-1.md; fi||system-0.md system-1.md -- system-2.md;system-2.md -- system-0.md system-1.md|menu|system-2,fast-2
   END
 
   begin "when each disk was written"
