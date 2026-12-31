@@ -133,6 +133,43 @@ in
     };
   };
 
+  testLetsNoRedirectInOrOutOnAnyRole = {
+    expr = onEachRole (
+      config:
+      let
+        table = config.networking.nftables.tables.redirects;
+      in
+      {
+        inherit (table) enable family;
+        content = lib.splitString "\n" (lib.trim table.content);
+      }
+    );
+    expected =
+      let
+        refused = {
+          content = [
+            "chain input {"
+            "  type filter hook input priority filter; policy accept;"
+            "  icmp type redirect drop"
+            "  icmpv6 type nd-redirect drop"
+            "}"
+            "chain output {"
+            "  type filter hook output priority filter; policy accept;"
+            "  icmp type redirect drop"
+            "  icmpv6 type nd-redirect drop"
+            "}"
+          ];
+          enable = true;
+          family = "inet";
+        };
+      in
+      {
+        cloud = refused;
+        server = refused;
+        workstation = refused;
+      };
+  };
+
   testAnswersOnlyTheWire = {
     expr =
       let
@@ -148,7 +185,6 @@ in
     expected = {
       announced = {
         UseGateway = false;
-        UseRedirect = false;
         UseRoutePrefix = false;
       };
       asked = {

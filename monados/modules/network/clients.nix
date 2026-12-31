@@ -41,7 +41,6 @@ in
       };
       ipv6AcceptRAConfig = {
         UseGateway = false;
-        UseRedirect = false;
         UseRoutePrefix = false;
       };
       linkConfig.Group = wiredCards;
