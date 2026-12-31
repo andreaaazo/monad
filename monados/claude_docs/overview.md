@@ -6,8 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Overview
 
-How the parts of monados connect, from its data to what runs: each step names the doc that
-holds its facts.
+How the parts of monados connect, from its data to what runs.
 
 ## From the data to what runs
 
@@ -15,7 +14,7 @@ holds its facts.
    `repository`, the role and its settings, `stateVersion`, `timeZone`), `facter.json` its
    hardware, by nixos-facter and `contracts/host/redact.nix`. A person is data too, once for
    all their machines, in `people/<name>/`, which their hosts name. Here they are invented; the real
-   ones are in a folder of the owner's PC (ADR 0194). Details:
+   ones are in a folder of the owner's PC (ADR 0194), and each machine carries its own in `/etc/monad`. Details:
    `claude_docs/code/hosts.md`, `claude_docs/code/people.md`.
 2. `flake-modules/hosts.nix` builds `nixosConfigurations.<name>` for every host of either, by `lib.machines`,
    from `nixosModules.default` of `flake-modules/nixos-modules.nix` (the slices with disko, home-manager, impermanence and sops-nix, the contract, `core/` and `roles/`), with

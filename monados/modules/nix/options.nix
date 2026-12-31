@@ -22,6 +22,33 @@
       description = "Repository on GitHub, as `owner/name`, that holds the hosts of the person: a fork of this one, or this one. `nh os switch` updates the machine from its branch `stable`, and the installer ties to it the copy that stays on a machine at home.";
       example = "alice/monad";
     };
+    part = {
+      fields = lib.mkOption {
+        type = lib.types.nullOr (lib.types.listOf lib.types.str) // {
+          emptyValue = { };
+        };
+        description = "Fields of its people that this machine reads: their `person.nix` in `/etc/monad` holds no other. `null` for all.";
+        example = [ "sshKeys" ];
+      };
+      files = lib.mkOption {
+        type = lib.types.attrsOf lib.types.path;
+        default = { };
+        description = "Files that this machine is built from, by their place in the folder of its owner. `/etc/monad` holds them at the same place, as they are, to update the machine from there when that folder is lost. Every user of the machine reads them: name no secret, and nothing of another machine.";
+        example = lib.literalExpression ''{ "flake.nix" = ./flake.nix; }'';
+      };
+      hosts = lib.mkOption {
+        type = lib.types.attrsOf lib.types.path;
+        default = { };
+        description = "The `host.nix` of this machine, by the name of its folder in `hosts/`. `/etc/monad` holds its value alone: no comment, and what it imports written in it.";
+        example = lib.literalExpression "{ web = ./hosts/web/host.nix; }";
+      };
+      people = lib.mkOption {
+        type = lib.types.attrsOf lib.types.path;
+        default = { };
+        description = "The `person.nix` of each person that this machine is built from, by the name of their folder in `people/`. `/etc/monad` holds the value of its `monad.nix.part.fields` alone, as for `monad.nix.part.hosts`.";
+        example = lib.literalExpression "{ alice = ./people/alice/person.nix; }";
+      };
+    };
     repository = lib.mkOption {
       type = lib.types.pathWith {
         absolute = true;
