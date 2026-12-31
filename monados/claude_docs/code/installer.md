@@ -205,7 +205,7 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
 - It never asks `battery`, the `stateVersion` of a new host, the release of the ISO, or a `type`
   that Linux is sure of; one already there is kept.
 
-Under `claude_docs/code/installer/program/internal/`: `machine.md`, what it reads;
+Under `claude_docs/code/installer/program/internal/`: `machine.md`, its facts;
 `interview.md`, what it asks; `remote.md`, `installation/`.
 
 Without the installer, write `host.nix`, run nixos-facter through the filter
