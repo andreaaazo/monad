@@ -7,9 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The slice `cloud-mended`
 
 A server with no menu, brought back by `cloud mend` cut twice. A piece of `cloud-bios`: `mended_by_bios` in `cloud.py`, on
-the machines of `claude_docs/code/installer/vm-test/cloud-bios.md`. Under test: the way out of
-`claude_docs/code/modules/boot/bios.md`, and the table of
-`claude_docs/code/installer/program/internal/installation/mend.md`.
+the machines of `claude_docs/code/installer/vm-test/cloud-bios.md`. Under test: "A Server in the Cloud Shows Not Even a
+Menu" of `installer/README.md`, and the table of `claude_docs/code/installer/program/internal/installation/mend.md`.
 
 ## The GRUB that does not start
 
@@ -21,7 +20,8 @@ the machines of `claude_docs/code/installer/vm-test/cloud-bios.md`. Under test: 
 
 ## The way out
 
-- A second folder takes the other code by `nix flake lock --override-input monad`, and opens `cloud` from there.
+- A second folder takes the other code by the commands of the README, a path in place of GitHub and its tag, and opens
+  `cloud` from there. The command that names the GRUB of the first folder gives a version.
 - The provider's Linux starts again as its rescue system, the server's disk beside its own, and `cloud reach` enters.
 - `cloud mend`, cut in the copy: the cable of the PC goes out while the modules of the other GRUB are copied, at 2 Mbit/s,
   so that the cut falls within them. The command says that the repair may have begun; typed again, it closes the disk
@@ -39,6 +39,5 @@ the machines of `claude_docs/code/installer/vm-test/cloud-bios.md`. Under test: 
 
 ## Open points
 
-- The second folder is made by a command of the test. "A Server in the Cloud Shows Not Even a Menu" of
-  `installer/README.md` still says `git restore`, of a repository: once it says the folder, the test reads it there.
-- Not tried: a provider's machine whose BIOS refuses a GRUB that SeaBIOS runs, and two true versions of GRUB.
+- Not tried: a provider's machine whose BIOS refuses a GRUB that SeaBIOS runs, two true versions of GRUB, a true tag, and
+  steps 4 and 5 of that section.

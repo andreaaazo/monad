@@ -79,7 +79,6 @@ HEADER = "/persist/header"
 HIDDEN = "typed-by-its-owner"
 NEWER = "typed-after-the-loss"
 OWNER = "/home/owner"
-OLDER = "/root/older"
 RELEASE = "github:andreaaazo/monad/stable?dir=monados"
 SERVER = "52:54:00:12:01:02"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
@@ -574,16 +573,34 @@ def give_the_new_key(
         check_refusal(pc, ssh(address, "rescue", "true", key), offered)
 
 
+def take_the_files(pc: QemuMachine, takes: str) -> None:
+    entry = f"ssh -n -F none -i {FOUND} -o StrictHostKeyChecking=accept-new "
+    held = f"{FOLDER}/hosts/web"
+    pc.succeed(
+        f"rm --recursive {held}",
+        f"cd {FOLDER} && {takes.replace('ssh ', entry, 1)}",
+        f"grep --quiet Europe/Paris {held}/host.nix",
+        f"grep --quiet '^age1pq1' {held}/key.pub",
+        f"test -w {held}/host.nix && test -s {held}/facter.json",
+    )
+    differ(
+        pc.succeed(f"ls {held}").split(), ["facter.json", "host.nix", "key.pub"]
+    )
+
+
 def lose_the_key(
     rescued: QemuMachine, pc: QemuMachine, by_hand: list[str], paper: str
 ) -> None:
-    opens, mounts = by_hand
+    opens, mounts, shows, takes, closes = by_hand
     rescued.succeed(
         f"echo -n {paper.replace(' ', '')} | {opens}",
         mounts,
         "test -s /mnt/@persist/installer.log && test -d /mnt/@home",
-        "test -d /mnt/@fast && umount /mnt && cryptsetup close system",
+        "test -d /mnt/@fast",
+        shows,
     )
+    take_the_files(pc, takes)
+    rescued.succeed(closes)
     found = " ".join(pc.succeed(f"cat {FOUND}.pub").split()[:2])
     person = f"{FOLDER}/people/alice/person.nix"
     pc.succeed(
@@ -983,14 +1000,24 @@ def show_no_menu(
             raise AssertionError(message)
 
 
-def take_the_older(pc: QemuMachine, release: str, *opens: str) -> None:
-    nix = "nix --extra-experimental-features 'nix-command flakes'"
-    pc.succeed(
-        f"cp --recursive --no-target-directory {FOLDER} {OLDER}",
-        f"cd {OLDER} && {nix} flake lock --override-input monad"
-        f" 'path:{release}' path:.",
+def take_the_older(
+    pc: QemuMachine, readme: str, release: str, opens: str
+) -> None:
+    copies, locks, names = written(
+        readme,
+        "A Server in the Cloud Shows Not Even a Menu",
+        {
+            RELEASE.replace("stable", "<tag>"): f"path:{release}",
+            "<folder>": FOLDER,
+            "<host>": "web",
+        },
     )
-    for command in (f"cd {OLDER}", *opens):
+    pc.succeed(f"{copies} && {locks}")
+    version = pc.succeed(f"cd {FOLDER} && {names}")
+    if not re.fullmatch(r"\d+\.\d+\S*", version):
+        message = f"the version of GRUB reads {version!r}"
+        raise AssertionError(message)
+    for command in ("cd ~/older", opens):
         pc.send_console(f"{command}\n")
 
 
@@ -1044,7 +1071,7 @@ def mended_by_bios(
     *_, opens, _, _, enters, _ = read_steps(
         paths["steps"], "Install a Server in the Cloud", address
     )
-    take_the_older(pc, paths["repository"], opens)
+    take_the_older(pc, paths["steps"], paths["repository"], opens)
     _, _, reaches, mends, *_ = read_steps(paths["steps"], MENDS, address)
     rescued = rescue(create_machine, provider, paths, "virtio-blk-pci")
     with running(rescued):

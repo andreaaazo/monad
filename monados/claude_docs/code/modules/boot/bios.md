@@ -64,8 +64,8 @@ says which (ADR 0183). The menu, the slots and the keys are those of `claude_doc
 
 - The BIOS of a real provider: tried on SeaBIOS alone.
 - **A core that starts in SeaBIOS and not at the provider leaves no menu**, so no older version to choose. `cloud mend`
-  with the same GRUB finds its core there and writes nothing. The way out, in `installer/README.md`: mend with the
-  release of before the last two updates, since the version that started writes the core: `cloud-mended`, on a core
-  that hangs. The old core lies whole in the other half; nothing points back to it.
+  with the same GRUB finds its core there and writes nothing. The way out, in `installer/README.md`: mend from a folder
+  with a release of before the last two updates, since the version that started writes the core: `cloud-mended`, on a
+  core that hangs. The old core lies whole in the other half, unused.
 - An older `boot.cfg` under a newer core, the state after a way back: inferred to work, never tried.
 - Nothing checks the 440 bytes and the core before they run. By UEFI the cloud has no Secure Boot either.
