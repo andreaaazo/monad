@@ -62,6 +62,8 @@ The skills and the docs are written in the words of Claude Code. Under Codex, re
 - The effort of a critic holds only on a spawn with `fork_turns` set to `"none"`: a fork
   of the whole conversation inherits the model and the effort of its parent.
 - `disallowed-tools: WebFetch` has no counterpart: the rule holds by words.
+- `/manager-gestisci` runs under Claude Code alone: it lists, starts, writes to and closes
+  the sessions with the commands of Claude Code. Under Codex, stop and say so.
 - Three subagents at once is also what Codex allows with no setting: four slots, the
   primary agent included.
 

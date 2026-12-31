@@ -14,8 +14,8 @@ subagents. Part: `.ai-docs/skills/learning.md`, the measure and the lessons.
 - Each acts as a role of a large engineering company or of a leading design agency, the
   best in its field; a new one is
   named `<job>-<verb>`, as `/sre-indaga`.
-- Claude never starts one: the user does, in a session of its own, from the root of the
-  project (ADR 0001).
+- Claude never starts one: the user does, or `/manager-gestisci`, which the user starts,
+  in a session of its own, from the root of the project (ADRs 0001, 0173).
 
 | Skill | Role | What it does |
 | --- | --- | --- |
@@ -33,6 +33,7 @@ subagents. Part: `.ai-docs/skills/learning.md`, the measure and the lessons.
 | `/qa-analizza` | principal test engineer | audits the test suite: what it catches, its flakiness, its speed |
 | `/sre-indaga` | principal site reliability engineer on call | finds the cause of a failure, in a blameless postmortem |
 | `/spiega` | senior engineer | explains a part of the project to its owner |
+| `/manager-gestisci` | engineering manager, for the user | brings every session to its end: starts the skills, answers, ships, closes |
 | `/ricerca-analizza` | research director of a leading design agency | plans studies, synthesizes what the user brings, evaluates interfaces, maps the category |
 | `/strategia-definisci` | head of strategy | writes the creative brief the user signs off: insight, positioning, the platform and the architecture of the brand, idea, principles, accessibility target |
 | `/direzione-esplora` | executive creative director | explores three routes apart and presents them for the user to choose |
@@ -104,6 +105,7 @@ crit (ADR 0016).
 | `/perf-analizza`, `/qa-analizza` | `/implementa <path of the report> <numbers to approve>`; a job of CI, `/devops-implementa <path of the report> <numbers>` |
 | `/sre-indaga` | `/implementa` or, for the CI/CD, `/devops-implementa`, with the path of the postmortem and the numbers to approve; `/sre-analizza` when the cause shows a weakness beyond this failure; `/perf-analizza` for a regression of speed or size; `/qa-analizza` when the suite should have caught it |
 | `/spiega` | "none", or the skill the question leads to |
+| `/manager-gestisci` | "none", once the board is empty |
 | `/ricerca-analizza` | a plan: `/ricerca-analizza synthesis <path of the notes>` once the user ran the sessions; a synthesis or a landscape: `/strategia-definisci <path of the report>`; an evaluation: `/ux-progetta <path of the report> <numbers>`, or `/sistema-progetta <path of the report> <numbers>` |
 | `/strategia-definisci` | `/direzione-esplora <path of the brief>`; `/ricerca-analizza plan <question>` when a deciding insight is assumed |
 | `/direzione-esplora` | a route chosen: for a product already shipped, `/direzione-critica <path of the report>` at the full level; otherwise `/sistema-progetta <path of the report>`, and `/brand-disegna <path of the report>` when the brief asks for a mark; none chosen: `/direzione-esplora <path of the report>` |

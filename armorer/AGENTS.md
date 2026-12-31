@@ -58,7 +58,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   "Names": no body, no trailers, no Co-Authored-By.
 - Never push, open a pull request, or commit in the checkout of the user: `/consegna`
   brings the work there, squashed and not committed, and the user commits, pushes and
-  opens the pull request.
+  opens the pull request. Only the session where the user started `/manager-gestisci`
+  pushes the branch of a work, opens its pull request and has it merged (ADR 0173).
 - Nothing but `CLAUDE.md`, `AGENTS.md`, `.claude/` and `.ai-docs/` names or points to
   `.ai-docs/` or what it holds, directly or not (a path, an ADR, a report, a sentence that
   sends the reader there): not the code, a commit, a branch, a pull request, an issue or a
@@ -140,7 +141,8 @@ request reads the whole context again.
 ## The skills
 
 The skills of `.claude/` act as the roles of an engineering company and of a design
-agency; the user starts each, in a session of its own (ADR 0001). "The flow" and "The next
+agency; the user, or `/manager-gestisci` in their place, starts each, in a session of its
+own (ADRs 0001, 0173). "The flow" and "The next
 step" of `.ai-docs/skills.md` say which comes after which. Under Codex a skill written
 `/name` here is started as `$name`; read `.ai-docs/codex.md` before one runs there: it
 says what the words of Claude Code mean under Codex.
@@ -150,7 +152,8 @@ says what the words of Claude Code mean under Codex.
   CI/CD: `/devops-analizza`, then `/devops-implementa`. Security, reliability,
   performance and quality: `/security-analizza`, `/sre-analizza`, `/perf-analizza`,
   `/qa-analizza`. Before a launch: `/sre-analizza prr`. A failure: `/sre-indaga`. A
-  question on a part: `/spiega`.
+  question on a part: `/spiega`. Every session to its end, with the user away:
+  `/manager-gestisci`.
 - Design, as an agency works (`.ai-docs/agency.md`): research, `/ricerca-analizza`; the
   brief, `/strategia-definisci`; the routes, `/direzione-esplora`; the identity,
   `/brand-disegna`; the system, `/sistema-progetta`; an experience, `/ux-progetta`; the
