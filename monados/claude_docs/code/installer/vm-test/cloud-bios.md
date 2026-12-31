@@ -10,7 +10,11 @@ The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.n
 `cloud.py`. Under test: `claude_docs/code/modules/boot/bios.md`.
 
 - No DHCP server: cloud-init gives the provider static addresses, IPv4 with a gateway outside its network and IPv6 with one
-  of the link. The PC, that gateway, sees `cloud reach` list them, and enters the memory and the server by both families.
+  of the link. The PC, that gateway, sees `cloud reach` list them and say that it asks nobody, and enters the memory and
+  the server by both families.
+- From the system in memory on, a false network answers beside that gateway (`answer_falsely`, in a namespace of the PC): a
+  DHCP server with routes narrower than the default one, and a router of high preference. The memory and the server
+  hold their two addresses and no other, and its log never names the memory.
 - SeaBIOS starts the provider, whose one disk is on virtio, straight on the PCI bus and with no model: the other
   way providers attach one. Its panel's disk is an IDE CD.
 - The commands of `installer/README.md`, word for word: `cloud reach` says "starts by BIOS", then one installation with
@@ -18,6 +22,9 @@ The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.n
   mounted with `ssd`.
 - The server runs with `graphics=off`: only then SeaBIOS copies the text screen, GRUB's menu included, to the serial
   port, where the test listens.
+- SeaBIOS cuts a word there by chance. GRUB calls the BIOS three times for each letter: where the cursor is, the letter,
+  one place on. When the clock of the BIOS, 18 times a second, ticks before the last, two codes of the cursor come after
+  that letter (`sercon.c`, 1.17.0; trial). `CUTS` of `steps.py` drops them.
 - Before "Update a Server" a page of the half in use is zeroed: after the restart the server runs only if the switch wrote
   a whole core in the other half.
 - That server leaves the table as the format wrote it: the size of partition 2 is a literal. Then `qemu-img` takes the disk
@@ -27,13 +34,10 @@ The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.n
   `claude_docs/code/modules/disks/growth.md`.
 - By BIOS that server starts from the half-written table. The command of "Give a Server in the Cloud a Larger Disk" of
   `installer/README.md`, word for word, mends it: typed again, it finds no fault.
-- Last, by BIOS again, its start files without their signatures: GRUB gives up in silence, and the BIOS tries its next
-  disk. With no `pgp` in the core the menu comes instead (trial).
+- Last, by BIOS again, its start files without their signatures: GRUB finds no second disk and gives up, and SeaBIOS goes
+  on to the CD, never to another disk (`boot.c`). With no `pgp` in the core the menu comes instead (trial).
+- Before that start, the last act of the running server: told to ask DHCP and the routers, it no longer answers by either
+  family (`let_it_ask`). So the false network works, and ssh does not come back.
 - Left to `cloud-uefi`: the impostor, the doors of the memory, the cut, the lost key.
 - Its red: "the console never said GNU GRUB" is a disk that BIOS does not start; "does not open its disk", a core that
-  finds no menu.
-
-## Open points
-
-- Red by chance, 2 of 40 jobs: GRUB can split its title by a cursor code, `GNU GR`, `ESC[02;36H`, `UB`, and `hear`
-  (`steps.py`) strips only the lines of the kernel, so "the console never said GNU GRUB" though the menu is there.
+  finds no menu; "found", with an address of 198.51.100.1xx or `2001:db8:bad:`, a server that asks.

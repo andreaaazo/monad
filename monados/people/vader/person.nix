@@ -5,8 +5,8 @@
 {
   placeholder = true;
   git = {
-    author = "Andrea Zorzi";
-    email = "107885651+andreaaazo@users.noreply.github.com";
+    author = "Darth Vader";
+    email = "vader@example.org";
   };
   keyboards = { };
   sshKeys = {

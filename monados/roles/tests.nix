@@ -12,7 +12,6 @@
   machine,
   onEachRole,
   serverHost,
-  workstation,
   ...
 }:
 let
@@ -202,16 +201,6 @@ in
     };
   };
 
-  testRefusesAHostThatNamesNoRepository = {
-    expr = evaluate { host = removeAttrs example [ "repository" ]; };
-    expectedError.msg = "monad.host.repository' was accessed but has no value defined";
-  };
-
-  testRefusesInARoleTheRepositoryOfTheHost = {
-    expr = evaluate { host = workstation { repository = "rossi/hosts"; }; };
-    expectedError.msg = "The option `monad.host.role.workstation.repository' does not exist";
-  };
-
   testRefusesInARoleThePersonOfTheHost = {
     expr = evaluate { host = serverHost { user = "alice"; }; };
     expectedError.msg = "The option `monad.host.role.server.user' does not exist";
@@ -226,7 +215,6 @@ in
         wayBack
         ;
       inherit (server.monad.network) clients;
-      inherit (server.monad.nix) origin;
       inherit (server.monad.ssh) keys;
       inherit (server.monad.secrets) recipient;
       inherit (server.monad.users) name;
@@ -258,7 +246,6 @@ in
       keys = keyed.sshKeys;
       menu = 2;
       name = "alice";
-      origin = "rossi/hosts";
       recipient = key;
       rests = true;
       partitions = [
@@ -269,12 +256,39 @@ in
     };
   };
 
+  testLetsAStartWriteItsOwnDiskAloneAndNoneInTheCloud = {
+    expr =
+      map
+        (
+          { systemd, ... }:
+          map (name: systemd.services.${name}.serviceConfig.DeviceAllow) (
+            lib.filter (lib.hasPrefix "monad-boot-align-") (lib.attrNames systemd.services)
+          )
+        )
+        [
+          server
+          cloud
+        ];
+    expected = [
+      [
+        [
+          "block-* r"
+          "/dev/disk/by-id/nvme-a rw"
+        ]
+        [
+          "block-* r"
+          "/dev/disk/by-id/nvme-b rw"
+        ]
+      ]
+      [ [ "block-* r" ] ]
+    ];
+  };
+
   testMakesAWholeCloudServerOfItsSettings = {
     expr = {
-      inherit (cloud.monad.boot.server) bios menu partitions;
+      inherit (cloud.monad.boot.server) menu partitions;
       inherit (cloud.monad.disks) virtual;
       inherit (cloud.monad.network) clients;
-      inherit (cloud.monad.nix) origin;
       inherit (cloud.monad.ssh) keys;
       inherit (cloud.monad.users) name;
       inherit (cloud.system.build.toplevel) type;
@@ -289,7 +303,6 @@ in
         cloud.boot.initrd.network.enable || cloud.boot.initrd.systemd.network.enable;
     };
     expected = {
-      bios = true;
       entersTheSystem = true;
       clients = "anywhere";
       keys = keyed.sshKeys;
@@ -299,7 +312,6 @@ in
       name = "alice";
       networkBeforeTheDiskIsOpen = false;
       rests = false;
-      origin = "rossi/hosts";
       partitions = [ "/boot" ];
       type = "derivation";
       virtual = "/dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0";

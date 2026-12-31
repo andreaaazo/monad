@@ -7,44 +7,46 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # hosts
 
 The data of each machine, one folder `hosts/<name>/` each: its choices in `host.nix`, its
-hardware in `facter.json`, its public key in `key.pub`: no logic
-(principle 12).
+hardware in `facter.json`, its public key in `key.pub`: no logic (principle 12). Here they are
+invented; the real ones live in the folder of their owner, in the same form (ADR 0194).
+
+## Kept invented
+
+- `.gitignore` refuses each folder of `hosts/` and `people/` that it does not name, also by
+  `git add <file>`: an invented one enters with its line there (`scripts/test_ignored.py`).
+- `tests/invented.nix` holds each file by its hash, for what `--force` or a named folder lets in: the verify is
+  red, so run it before a push, or it is public. Write there the hash of one you invented.
+- `template/.gitignore` refuses all: a folder started inside a repository stays out of it.
 
 ## What is chosen and what is measured
 
 | Kind | Examples | Decided by | Lives in |
 | --- | --- | --- | --- |
 | facts of the hardware | the CPU has AES, the RAM, the drivers, the disks present | the machine | `facter.json` |
-| every choice | who uses it, its repository, the role and its settings (for a workstation: the disks, hibernation, battery, its layout), `stateVersion`, `timeZone` | the user, or the installer for them | `host.nix` |
+| every choice | who uses it, the role and its settings (for a workstation: the disks, hibernation, battery, its layout), `stateVersion`, `timeZone` | the user, or the installer for them | `host.nix` |
 
 - One file of choices per host, and no `install.json` (the user decided), which would split
-  them. How many disks to install on is a choice too.
+  them.
 - A setting read only at install, as `hibernation`, is there too: its role warns.
-- The type of a disk and the battery are facts the pinned nixos-facter does not report
-  (`smbios.go`; the first not verified), so they are settings of the role: the installer
-  reads them from `/sys` and `lsblk` (`claude_docs/code/installer.md`).
+- The pinned nixos-facter does not report the type of a disk and the battery
+  (`smbios.go`; the first not verified), so they are settings of the role, which the installer
+  reads from `/sys` and `lsblk` (`claude_docs/code/installer.md`).
 
 ## host.nix
 
-- It is plain data: the value of `monad.host`, not a NixOS module (the user decided), so
-  a host sets only its fields; as a module it could set any NixOS option.
-- The person is in `people/` (`claude_docs/code/people.md`): others fork the one repo and
-  add their folders (the user decided, ADRs 0069, 0075).
-- `name` and `facter` are not in it: they follow from the folder
-  (`claude_docs/code/flake-modules.md`).
+- It is plain data: the value of `monad.host`, not a NixOS module (the user decided), which could set any NixOS option.
+- The person is in `people/` (`claude_docs/code/people.md`; ADR 0075).
+- `name` and `facter` follow from the folder (`claude_docs/code/flake-modules.md`).
 - A program never patches its text (principle 12): the installer rewrites it whole from
-  its value, through `lib.generators.toPretty` and nixfmt, keeping its license header.
-- That is the canonical form, keys sorted and attribute sets nested: written by hand in
-  it, a reinstall does not change its look.
-- One host is one machine at a time. Reinstalling reuses its folder: the installer keeps
-  `host.nix`, completes it, rewrites `facter.json`, and makes a new `key.pub`.
+  its value, through `lib.generators.toPretty` and nixfmt, keeping its license header: keys sorted, sets nested.
+- Reinstalling reuses the folder: the installer keeps `host.nix`, completes it, rewrites
+  `facter.json`, and makes a new `key.pub`.
 
 ## facter.json
 
-- The report of nixos-facter, run as root on the machine itself and filtered by
-  `contracts/host/redact.nix` (`claude_docs/code/contracts.md`). Only the filtered one
-  exists: the full report goes through a pipe and never becomes a file.
-- By hand, from `monados/`, with the pinned nixos-facter and Nix:
+- The report of nixos-facter, run as root on the machine and filtered by
+  `contracts/host/redact.nix` (`claude_docs/code/contracts.md`): the full one goes through a pipe and never becomes a file.
+- By hand, with the pinned nixos-facter and Nix:
 
   ```bash
   sudo "${facter}/bin/nixos-facter" \
@@ -54,43 +56,38 @@ hardware in `facter.json`, its public key in `key.pub`: no logic
       >hosts/<name>/facter.json
   ```
 
-- A warning names each field the filter does not know, and left out.
+- A warning names each field the filter left out unknown.
 - It replaces `hardware-configuration.nix`: NixOS reads it through
-  `hardware.facter.reportPath`, the parsed report is `config.hardware.facter.report`,
-  and NixOS sets `nixpkgs.hostPlatform` from it with `mkDefault`. A host without it does
+  `hardware.facter.reportPath`, and sets `nixpkgs.hostPlatform` from it with `mkDefault`. A host without it does
   not evaluate: the contract reads the file.
-- It is committed, never edited, and rewritten whole at every install: CI evaluates every
-  host from it, and a flake in Git does not see an ignored file.
+- Never edited, it is rewritten whole at every install.
 - A report without the graphics card leaves its driver out (`claude_docs/code/modules/graphics.md`).
 - Rejected: formatting it with biome, a second owner; sops, since Nix reads it before
-  sops decrypts; git-crypt, since CI would need the key.
-- `../REUSE.toml` licenses it, and the next files.
+  sops decrypts.
+- `../REUSE.toml` licenses it.
 
 ## key.pub
 
-- The private half of `key.pub` stays in `/persist/keys/age.txt`. `secrets:check` refuses a
-  host without it: commit its files after the install, not after `prepare`.
+- Its private half stays in `/persist/keys/age.txt`. A host with no `key.pub`, before its install,
+  evaluates and opens no secret.
 - The secrets it opens are in `people/` (ADR 0076): one in `hosts/` is refused.
 
 ## vader
 
-- The workstation the user will install, a placeholder until then (the user decided, ADR 0192).
-- Its `host.nix` holds fictitious data: a main and a bulk disk that match no real one,
-  hibernation, no battery, the user `vader`; the repository is the owner's.
-- Its `key.pub` is a key thrown away.
-- Its `facter.json` is a real report (format `version` 1) of a throwaway QEMU VM with a
-  `qemu64` CPU with AES, 16 GiB of RAM and no disk, so it holds only virtual hardware,
-  filtered like any other.
-- Its data never come from the machine monados is developed on. The real ones replace them.
+- The workstation, invented for good (ADRs 0192, 0194).
+- Its `host.nix`: a main and a bulk disk that match no real one,
+  hibernation, no battery, the user `vader`.
+- Its `key.pub` is thrown away, its `facter.json` a real report (format `version` 1) of a throwaway QEMU VM with a
+  `qemu64` CPU with AES, 16 GiB of RAM and no disk, filtered like any other.
+- None comes from the machine monados is developed on.
 
 ## r2d2
 
-- The placeholder of the server, refused by the installer (ADRs 0079, 0117), and the example
+- The placeholder of the server (ADRs 0079, 0117), and the example
   to copy: two NVMe disks and a stick that match nothing, and the person `luke`.
 - Its `facter.json` is invented, a common PC: 4 threads, 8 GiB, two NVMe disks, two network
-  cards, a graphics card, a screen. Its `key.pub` is a key thrown away.
-- `repository` may name one not there yet: only `nh os switch` asks for it. The one of `r2d2`,
-  `example--owner/homelab`, is refused elsewhere.
+  cards, a graphics card, a screen. Its `key.pub` is thrown away.
+- A copy of it takes no code from a stranger: no host names where the code comes from, `flake.nix` does (ADR 0229).
 
 ## lando
 
@@ -98,4 +95,6 @@ hardware in `facter.json`, its public key in `key.pub`: no logic
 
 ## Open points
 
+- The guide of a server whose PC is lost still takes its host from here, which Git refuses: until increment 7 of
+  ADR 0194's design.
 - nixos-facter has not run through the filter on a real machine, only in `test:iso`.

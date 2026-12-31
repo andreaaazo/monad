@@ -4,6 +4,7 @@
 
 import re
 import shutil
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -24,10 +25,17 @@ from steps import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Generator
+
     from steps import Server
     from test_driver.machine import QemuMachine
 
 NAMES = ("/dev/disk/by-id/virtio-a", "/dev/disk/by-id/virtio-b")
+CORE_STAMP = "EFI/monados/bios"
+FIRST_DISK_FIRST = "-set device.a.bootindex=1"
+SMALL_SECTORS = " ".join(
+    f"-set device.b.{size}_block_size=512" for size in ("logical", "physical")
+)
 COUNTDOWN = re.compile(r"automatically in (\d+)s")
 
 
@@ -67,13 +75,17 @@ def aligned(
         )
 
 
-def in_line(machine: QemuMachine, server: Server, disk: int) -> None:
+def holds_both(machine: QemuMachine, server: Server, disk: int) -> None:
     aligned(machine, *range(len(server.partitions)))
     for version in (server.first, server.second):
         machine.succeed(
             f"slot={slot_of(server, disk, version)};"
             f" test $(readlink {ROOTS}/{disk}-${{slot: -1}}) = {version}"
         )
+
+
+def in_line(machine: QemuMachine, server: Server, disk: int) -> None:
+    holds_both(machine, server, disk)
     entries(machine, server, "0", "1")
 
 
@@ -85,9 +97,8 @@ def whole(machine: QemuMachine) -> None:
     )
 
 
-def update_with_a_dead_disk(machine: QemuMachine, server: Server) -> None:
+def update_past_a_dead_disk(machine: QemuMachine, server: Server) -> None:
     machine.succeed(
-        f"{server.first}/bin/switch-to-configuration boot",
         "echo 1 > /sys/block/$(basename $(realpath"
         " /dev/disk/by-id/virtio-a))/device/../remove",
     )
@@ -95,6 +106,11 @@ def update_with_a_dead_disk(machine: QemuMachine, server: Server) -> None:
     if "disk 0 is left out: /dev/" not in said or "disk 1 is left" in said:
         message = f"the update names no disk, or the wrong one: {said}"
         raise AssertionError(message)
+
+
+def update_with_a_dead_disk(machine: QemuMachine, server: Server) -> None:
+    machine.succeed(f"{server.first}/bin/switch-to-configuration boot")
+    update_past_a_dead_disk(machine, server)
     entries(machine, server, "1")
     machine.succeed(
         f"nix-store --load-db <{server.closure}/registration",
@@ -186,16 +202,20 @@ def old_disk_back(machine: QemuMachine, server: Server) -> None:
     expect(machine, server, ("second", True), "the disk that was old, alone")
 
 
-def blank_disk_back(
-    machine: QemuMachine, server: Server, recovery: str
-) -> None:
+def put_the_blank_disk_in(machine: QemuMachine, recovery: str) -> None:
     disk = "/dev/disk/by-id/virtio-"
-    old, blank = server.partitions
     machine.wait_until_succeeds("test -e /dev/mapper/fast-0", timeout=60)
     machine.succeed(
         f"echo {recovery} | script --quiet --return --command"
         f" 'monad-disks replace {disk}dead {disk}b' /dev/null || test $? -eq 3"
     )
+
+
+def blank_disk_back(
+    machine: QemuMachine, server: Server, recovery: str
+) -> None:
+    old, blank = server.partitions
+    put_the_blank_disk_in(machine, recovery)
     in_line(machine, server, 1)
     machine.succeed(f"rm --recursive {old}/EFI")
     damage(machine, server, 0, server.second)
@@ -449,10 +469,113 @@ def halves(
         beside.crash()
 
 
-def alone(installer: QemuMachine, machine: QemuMachine, server: Server) -> None:
-    kept, _ = installed(installer, machine, server)
+def by_bios(
+    create_machine: Callable[..., QemuMachine],
+    vm: str,
+    name: str,
+    disks: Path,
+    options: str,
+) -> QemuMachine:
+    made = create_machine(f"QEMU_OPTS='{options}' {vm}", name=name)
+    keep(disks, made.state_dir)
+    return made
+
+
+@contextmanager
+def running(machine: QemuMachine) -> Generator[None]:
+    machine.start()
+    try:
+        yield
+    finally:
+        machine.crash()
+
+
+def started_by_bios(
+    machine: QemuMachine, server: Server, version: str, disk: str, case: str
+) -> None:
+    machine.wait_for_unit("multi-user.target")
+    expect(machine, server, (version, True), f"by BIOS, {case}")
+    machine.succeed(
+        "test ! -e /sys/firmware/efi",
+        f"grep --fixed-strings 'BOOT_IMAGE=({disk},gpt1)/' /proc/cmdline",
+    )
+
+
+def move_from_uefi(machine: QemuMachine, server: Server) -> None:
+    with running(machine):
+        started_by_bios(machine, server, "first", "hd0", "moved from UEFI")
+        mounted(machine, *server.partitions)
+        aligned(machine, *range(len(server.partitions)))
+        update_past_a_dead_disk(machine, server)
+        machine.succeed("sync")
+    with running(machine):
+        case = "the disk of the newest hidden from GRUB"
+        started_by_bios(machine, server, "first", "hd0", case)
+        whole(machine)
+        holds_both(machine, server, 0)
+        machine.shutdown()
+
+
+def join_by_bios(machine: QemuMachine, server: Server, recovery: str) -> None:
+    old, new = server.partitions
+    (machine.state_dir / DISKS[1]).unlink()
+    with running(machine):
+        started_by_bios(machine, server, "second", "hd0", "back in line")
+        put_the_blank_disk_in(machine, recovery)
+        whole(machine)
+        holds_both(machine, server, 1)
+        machine.succeed(
+            f"cmp {old}/{CORE_STAMP} {new}/{CORE_STAMP}",
+            f"umount {old}",
+            f"dd if=/dev/zero of={NAMES[0]}-part1 bs=1M count=64 oflag=direct",
+        )
+        machine.shutdown()
+
+
+def start_by_bios(
+    create_machine: Callable[..., QemuMachine],
+    vm: str,
+    server: Server,
+    kept: Path,
+    recovery: str,
+) -> None:
+    moved = by_bios(create_machine, vm, "moved", kept, FIRST_DISK_FIRST)
+    move_from_uefi(moved, server)
+    joined = by_bios(
+        create_machine,
+        vm,
+        "joined",
+        moved.state_dir,
+        f"{FIRST_DISK_FIRST} {SMALL_SECTORS}",
+    )
+    join_by_bios(joined, server, recovery)
+    alone_now = by_bios(
+        create_machine,
+        vm,
+        "alone",
+        joined.state_dir,
+        f"-set device.b.bootindex=1 {SMALL_SECTORS}",
+    )
+    (alone_now.state_dir / DISKS[0]).unlink()
+    for machine, disk, case in (
+        (alone_now, "hd0", "the disk that joined, alone"),
+        (joined, "hd1", "the first disk with its core and no menu"),
+    ):
+        with running(machine):
+            started_by_bios(machine, server, "second", disk, case)
+
+
+def alone(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    server: Server,
+    create_machine: Callable[..., QemuMachine],
+    vm: str,
+) -> None:
+    kept, recovery = installed(installer, machine, server)
     start_from_each_disk(machine, server, kept)
     update_while_md_lacks_a_disk(machine, server, kept)
+    start_by_bios(create_machine, vm, server, kept, recovery)
 
 
 def servers(

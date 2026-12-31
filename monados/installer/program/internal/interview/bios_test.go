@@ -26,7 +26,7 @@ func TestCompleteRefusesAWorkstationByBIOSBeforeItsFirstQuestion(t *testing.T) {
 		" UEFI in its settings, choose it, and start from this USB stick again. With none there," +
 		" this PC can only be a server"
 	whole := map[string]any{
-		"repository": "alice/monad", "timeZone": "UTC", "user": "alice",
+		"timeZone": "UTC", "user": "alice",
 		"role": map[string]any{"workstation": map[string]any{"audio": true}},
 	}
 	for name, trial := range map[string]struct {
@@ -39,7 +39,7 @@ func TestCompleteRefusesAWorkstationByBIOSBeforeItsFirstQuestion(t *testing.T) {
 		human := &person{answers: map[string]any{"role": "workstation"}}
 		complete := func(facts *machine.Facts) error {
 			_, askErr := New(human, facts, "27.05", nil, known("alice")).
-				Complete(t.Context(), tied(), trial.current)
+				Complete(t.Context(), everyRole(), trial.current)
 
 			return askErr
 		}

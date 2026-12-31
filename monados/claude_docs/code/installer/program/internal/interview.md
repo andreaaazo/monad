@@ -12,7 +12,7 @@ server the disks are one question, `role.server.disks`, whose answer is worked o
 `notYet` of `schema.nix` leaves both out.
 
 The role is asked first, since what the machine must have and who may be offered depend on it; then `user`,
-`repository`, the settings of the role and `timeZone`. A question has the path of its field for title.
+the settings of the role and `timeZone`. A question has the path of its field for title.
 A `role` in the file that is not one known name with its settings is refused before any question: read as no server,
 it would let in who has no key.
 
@@ -45,7 +45,7 @@ it would let in who has no key.
 ## The disk of a cloud server (`cloud.go`)
 
 - `role.cloud.disk` is asked by the place of the disk, `/dev/disk/by-path/pci-…`, the longest name that the
-  contract takes: a serial number would name the machine in a public file. No kind is asked.
+  contract takes: a serial number would name the machine, and nothing needs it. No kind is asked.
 - One under 40 GB, or with no place of its own on the PCI bus, is named beside the list.
 - A place in `host.nix` stays while such a disk is there. Else the provider moved it: the screen says so, and asks.
 - Who enters is asked as for a server; with nobody, the last step is the same command again, not a new ISO.

@@ -175,6 +175,7 @@ func TestPrepareReadsTheQuestionsThatTheISOWrites(t *testing.T) {
 
 	image, decodeErr := Decode([]byte(`{
 		"person": {"kind": "group", "fields": {"keyboards": {"kind": "table"}}},
+		"redact": "{ report }: the filter",
 		"schema": {"kind": "group", "fields": {"timeZone": {"kind": "text", "pattern": "UTC"}}}
 	}`))
 	if decodeErr != nil {
@@ -184,6 +185,7 @@ func TestPrepareReadsTheQuestionsThatTheISOWrites(t *testing.T) {
 		Person: &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
 			"keyboards": {Kind: schema.Table},
 		}},
+		Redact: "{ report }: the filter",
 		Schema: &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
 			"timeZone": {Kind: schema.Text, Pattern: "UTC"},
 		}},

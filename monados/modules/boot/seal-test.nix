@@ -5,7 +5,6 @@
 { lib, pkgs }:
 let
   inherit (import ./seal-test/stand-ins.nix { inherit lib pkgs; })
-    biosPartition
     faultyDisk
     firmware
     flip
@@ -66,6 +65,7 @@ let
       state = "state";
       timeout = 2;
       turn = "turn";
+      uefi = "/";
     };
 
   partitions = [
@@ -82,7 +82,7 @@ let
   onBios = pkgs // {
     coreutils = faultyDisk;
     efibootmgr = firmware;
-    util-linux = biosPartition;
+    util-linux = twoPartitions;
   };
 
   bios =
@@ -92,6 +92,7 @@ let
         inherit lib;
         keys = "keys";
         pkgs = onBios // changes;
+        uefi = "firmware";
       }
     );
 
@@ -103,14 +104,12 @@ let
     where:
     import ./mirror.nix (
       {
-        inherit lib;
-        bios = true;
+        inherit lib partitions;
         blocks = "blocks";
         choice = "choice";
-        devices = [ "server/0/monados" ];
+        devices = map (partition: "${partition}/monados") partitions;
         notes = "notes";
         keys = "keys";
-        partitions = [ "server/0" ];
         pkgs = onBios;
         state = "state";
         timeout = 2;

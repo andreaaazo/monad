@@ -21,7 +21,7 @@ README = """# A page
 nh os test 'github:<owner>/stable?dir=monados' --hostname <host>
 ```
 
-A `word`, and a file:
+A `word`, a `cp <host> here`, and a file:
 
 ```nix
 { }
@@ -75,6 +75,14 @@ class Typed(unittest.TestCase):
             ],
         )
 
+    def test_a_command_inside_a_sentence_is_read_by_its_kind(self) -> None:
+        self.assertEqual(
+            typed.written(
+                str(self.readme), "One", {"<host>": "web"}, r"`(cp [^`]*)`"
+            ),
+            ["cp web here"],
+        )
+
     def test_a_word_or_a_block_it_does_not_know_is_refused(self) -> None:
         for section, words, left in (
             ("One", {"<host>": "web"}, "github:<owner>"),
@@ -91,6 +99,32 @@ class Typed(unittest.TestCase):
             with self.subTest(wanted=wanted):
                 told = refusal(typed.says_next, said, *wanted)
                 self.assertIn("['nh os switch', 'sudo a', 'sudo a'], not", told)
+
+    def test_a_server_holds_its_part_and_what_the_test_names(self) -> None:
+        store = f"/nix/store/{'a' * 32}-"
+        host = f"{store}etc-monad-hosts-web-host.nix"
+        person = f"{store}etc-monad-people-alice-person.nix"
+        secret = f"{store}trial.sops.json"
+        own = (host, f"{host}.drv", person, f"{person}.drv")
+        typed.holds_its_part("\n".join((*own, host)), "web")
+        typed.holds_its_part(
+            "\n".join((*own, secret)), "web", "trial.sops.json"
+        )
+        for held in (
+            (),
+            own[1:],
+            (host, person),
+            (*own, secret),
+            (*own, f"{store}host.nix"),
+            (*own, f"{store}etc-monad-hosts-attic-host.nix.drv"),
+            (*own, f"{store}source/people/bob/person.nix"),
+            (*own, f"{store}source/monados/flake.nix"),
+        ):
+            with self.subTest(held=held):
+                self.assertIn(
+                    "the server holds",
+                    refusal(typed.holds_its_part, "\n".join(held), "web"),
+                )
 
     def test_what_a_command_said_is_told_also_when_it_fails(self) -> None:
         client = mock.Mock()

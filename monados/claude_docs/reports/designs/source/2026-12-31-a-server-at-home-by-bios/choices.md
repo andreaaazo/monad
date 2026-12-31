@@ -73,10 +73,13 @@ them (`step_image`), and by UEFI that disk starts alone at once. The core is no 
   stamp goes away before the first write, and comes back last.
 - A source is taken only when it is whole. The copy then goes by the way of a switch: the other half, read back, then the
   first sector.
-- The seal has `--from` there: it gives the step that ESP. When the source is the disk itself, nothing is written.
+- The seal has `--from` there: it gives the step that ESP. When the source is the disk itself, nothing is written: a core
+  that is not whole is named, and fails the unit by BIOS; the next switch writes it.
 - The unit gets `DeviceAllow` `rw` on one device, the disk of its partition: `lib.removeSuffix "-part1"` of the device
-  of `fileSystems`, whose end `server.nix` already asserts. The rest stays `block-* r`.
-- A server of the cloud whose start was written before this has no stamp: its next start builds one core. None is real.
+  of `fileSystems`, whose end `server.nix` already asserts. The rest stays `block-* r`. Only where the server has more
+  than one disk: in the cloud the partition is `/dev/disk/by-partlabel/monad-part1`, which names no disk, and systemd 262.2
+  skips in silence a device that is not there (`src/core/bpf-devices.c`).
+- A server of the cloud whose start was written before this has no stamp: its next switch writes one core. None is real.
 
 ## 4. The BIOS that wants an active entry
 
@@ -105,7 +108,7 @@ its first sector and its core, and no ESP, stops the start, where UEFI would try
 | Option | Resilient | Essential |
 | --- | --- | --- |
 | Nothing | that disk stops the server until a person pulls it | nothing |
-| **After its own disk the core tries `hd1,gpt1`** | the server starts | two lines in an `early.cfg` of its own for the core |
+| **After its own disk the core tries `hd1,gpt1`** | the server starts | four lines in a file of its own for the core, `bios.cfg` |
 | A loop on every disk | the same, for three faults at once | `early.cfg` runs in the parser with no `for` (`kern/parser.c`) |
 
 - `set root=hd1,gpt1`, then the same `configfile` lines, before `exit`. Every menu lists the versions of every disk, so

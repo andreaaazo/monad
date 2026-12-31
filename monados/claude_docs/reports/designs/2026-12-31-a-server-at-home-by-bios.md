@@ -44,7 +44,7 @@ A workstation by BIOS (ADR 0086); disks of 4096-byte sectors, NVMe and eMMC by B
 | --- | --- | --- | --- |
 | 1 | Both starts on every disk; `monad.boot.server.bios` goes away (ADR 0210) | a disk moved to another PC starts | only where BIOS started the PC |
 | 2 | The core in the gap, no partition (ADR 0210) | no new format, no table written in use | partition 5, type EF02 |
-| 3 | A disk that joins gets the core of the disk its files come from; with none there, one is built | the core and its menu are of one write | always built |
+| 3 | A disk that joins gets the core of the disk its files come from; with none there, one is built; alone, it is only checked | the core and its menu are of one write | always built |
 | 4 | By BIOS alone, a second entry in the first sector, active, of no type | some BIOS start no disk without one | the flag on the entry of GPT |
 | 5 | With no menu on its disk, the core tries the second one | BIOS starts only the first | nothing |
 | 6 | nixpkgs' own start of the ISO by BIOS, its `syslinux` without Perl | native: a workaround goes | our GRUB |
@@ -57,7 +57,8 @@ No new datum. The rest is in `choices.md`, by number:
 - **`monad-boot-bios`** writes sectors 34 to 2047 of the disk. It refuses a gap where a partition but EF02 begins, and skips
   a disk of 4096-byte sectors. A stamp on the ESP says whether the core is whole.
 - **By UEFI, a step `bios` that fails is named, and the version is written.** By BIOS it stops the disk, as today.
-- **`monad-boot-align-<n>`** may write one block device: the whole disk of its partition.
+- **`monad-boot-align-<n>`** may write one block device, the whole disk of its partition, where there are two disks; in the
+  cloud, none.
 - **The installer**, by BIOS: refuses a workstation, and a server with no disk that may start it; asks a yes to no Secure
   Boot; before the erase names the disks that may, and what the death of the only one means; at the end, has them put
   before any USB stick in the settings.
@@ -100,7 +101,7 @@ No real BIOS was tried.
 never starts (`checkFirmware`).
 
 1. **The start**, 1 to 5, about 900 lines: `modules/boot/{bios.nix,bios.sh,seal.nix,mirror.nix,menu.nix,options.nix,tests.nix,
-   seal-test.nix}`, a core's own `grub/early`, `seal-test/{bios,stand-ins}.nix`, `vm-test/server.{nix,py}`;
+   seal-test.nix}`, a core's own `bios.cfg`, `seal-test/{bios,stand-ins}.nix`, `vm-test/server.{nix,py}`;
    `roles/{cloud,tests}.nix`; `docs/options.md`; `boot/{bios,server}.md`, `roles/cloud.md`. Past 1000, 5 goes apart.
 2. **The words**, 7, about 600: `machine/machine.go`, `interview/{needs,server,written}.go`,
    `installation/{enroll,server}.go`, `layout/words.go`, their tests and docs.

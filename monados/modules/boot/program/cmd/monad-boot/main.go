@@ -50,8 +50,8 @@ const (
 	forgives = prefix + "these units fail, and did before this version too, so they do not " +
 		"count against it: %s. From another machine nh ends in error for them, even once the " +
 		"version is written, unless you type --continue-on-activation-failure.\n"
-	untried = "%w: %s runs, not %s, so nobody has tried it. Try it, by nh os test for the " +
-		"same commit or by sudo %[3]s/bin/switch-to-configuration test, then type the same " +
+	untried = "%w: %s runs, not %s, so nobody has tried it. Try it, by nh os test in place " +
+		"of nh os switch or by sudo %[3]s/bin/switch-to-configuration test, then type the same " +
 		"command again, over a new connection from another machine"
 
 	usage = `Usage: monad-boot confirm <version>

@@ -16,7 +16,6 @@ What every machine needs, with no option.
 | `profiles.nix` | the `minimal` and `perlless` profiles of nixpkgs |
 | `hardware.nix` | the report of the host, `hardware.facter.reportPath` |
 | `identity.nix` | the name, `stateVersion` and time zone of the host, from the contract |
-| `placeholder.nix` | refuses a placeholder's repository elsewhere (ADR 0117) |
 | `vm.nix` | `system.build.vm`, the machine of `task run` and `task test:host` |
 | `vm-server.nix`, `vm-names.nix` | what it changes in a server; the names of its disks |
 | `true-keys.nix` | refuses a format that weakens a key (ADR 0143) |

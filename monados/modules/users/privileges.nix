@@ -15,9 +15,11 @@ in
         execWheelOnly = true;
       };
       wrappers = {
+        mount.enable = false;
         newgrp.enable = false;
         sg.enable = false;
         su.enable = false;
+        umount.enable = false;
       };
     };
   };
