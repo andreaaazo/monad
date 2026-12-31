@@ -213,6 +213,18 @@ func TestADeviceEntersOnAWordAlone(t *testing.T) {
 	story.expect(notice.Refused, "The device guest would write your folder, so nothing leaves it. "+
 		"If you mean it, type in it: git add --force "+guest+" && "+mean+". If not, delete "+guest,
 		guest)
+	story.device.Write(guest, `{ "opens": "age1pq1abc", "version": 1 }`+"\n")
+	story.look()
+	if said := story.look(); len(said) != 1 ||
+		!strings.HasPrefix(said[0].Text, "The device guest would open your folder, so") {
+		t.Fatalf("a key that opens each copy came in: %v", said)
+	}
+	story.device.Write(guest, `{ "opens": "age1pq1abc", "version": 2 }`+"\n")
+	story.look()
+	if said := story.look(); len(said) != 1 ||
+		!strings.HasPrefix(said[0].Text, "The device guest would write your folder, so") {
+		t.Fatalf("a file that nobody can judge is said to open alone: %v", said)
+	}
 	story.device.Delete(guest)
 	story.quiet()
 
