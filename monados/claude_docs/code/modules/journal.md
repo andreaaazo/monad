@@ -17,9 +17,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## How it works
 
 - `modules/journal/`: turned on by the server roles: who enters a server reads there what
-  happened before a restart. A slice, not part of `persistence/`: `README.md`, "Volatile Logs",
-  wants the journal of a workstation in memory, which no slice sets yet
-  (`claude_docs/code/modules/persistence.md`, "Open points").
+  happened before a restart. A slice, not part of `persistence/`: a workstation leaves it off.
+- A workstation keeps its journal on the disk too (the user decided, 2026-12-31): `Storage` is
+  `persistent` by default, up to 4 GiB and with no limit of days (`journald.conf.5`, systemd 262.2).
+  Its test is red on any setting of ours. Rejected: in memory, where a PC that hangs leaves no trace.
 - It asserts `monad.persistence`, which already keeps `/var/log`: without it a journal called
   persistent would go at each restart.
 - 1 GiB and 90 days, the first that is reached.

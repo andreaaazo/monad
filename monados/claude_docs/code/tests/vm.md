@@ -67,7 +67,7 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
   raise it. A nixpkgs update past it, security fixes included, waits for the new entry: paste the one of the red.
 - Not seen: less than 5%, 165 MiB on a workstation, and what only the ISO holds, as the NVIDIA drivers and gcc.
 - A lighter system is not red: its change writes the size, or the room freed goes again unseen.
-- The ISO has no limit (the user decided, ADR 0066).
+- The ISO: no limit (ADR 0066; the user decided, 2026-12-31).
 - Rejected: a round limit set by hand, 1700 MiB for a server of 1279; a history of the sizes, which stops nothing.
 
 ## Open points

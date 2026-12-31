@@ -23,6 +23,11 @@
     };
   };
 
+  testLeavesTheJournalOfAWorkstationOnTheDisk = {
+    expr = (machine { }).config.services.journald.settings.Journal;
+    expected.Audit = "keep";
+  };
+
   testNeedsPersistence = {
     expr = evaluate {
       settings.monad = {

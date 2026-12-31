@@ -123,8 +123,6 @@ cases, so that none comes in and then proves useless.
 - Mount Options (Extreme NVMe): Add `noatime`, `nodiratime`, and `discard=async`
   to `fileSystems."/"` to preserve SSD lifespan and minimize I/O overhead.
   In the cloud, no `discard`: a copy of the disk would tell which space is free.
-- Volatile Logs: on a workstation, configure journald with `Storage=volatile` to
-  keep logs exclusively in RAM.
 
 ###### Server disks
 

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0092. A slice has a second benchmark only when one would pass the limit of its job
 
-- Status: Accepted
+- Status: Accepted, user-confirmed
 - Date: 2026-12-25
 - Area: `benchmarks`, `ci`
 - Decided by: the session of Claude that stands in for the user, who has still to confirm it

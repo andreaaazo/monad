@@ -31,7 +31,7 @@ in `claude_docs/topics/release.md`.
   of that hardware (the user decided).
 - A slice has one benchmark, named after it: the Wi-Fi is a part of `network` (the user
   decided); and a second, `<slice>-<part>`, only when the two together would pass the limit
-  of their job: `disks-server` (ADR 0092, the user has still to confirm it).
+  of their job: `disks-server` (ADR 0092; the user decided, 2026-12-31).
 - A role has one only for what no slice shows alone: `server`, in `roles/benchmark/`, at
   rest (`claude_docs/code/roles/server.md`).
 - Each is apart: its NixOS test in `modules/<slice>/benchmark/`, script
