@@ -96,8 +96,25 @@ in
     { config, pkgs, ... }:
     let
       iso = isoOf (import ../installer/vm-test/folder.nix { inherit pkgs; } { });
+
+      fromIso =
+        test:
+        import ../tests/limited.nix { inherit lib pkgs; } (
+          pkgs.testers.runNixOSTest {
+            imports = [ test ];
+            _module.args = {
+              inherit revision;
+              inherit (config.packages) iso;
+            };
+          }
+        );
     in
     {
+      legacyPackages.test-iso = pkgs.linkFarm "test-iso" {
+        least = fromIso ../installer/vm-test/least.nix;
+        workstation = fromIso ../installer/vm-test/machines.nix;
+      };
+
       packages = {
         cloud = pkgs.callPackage ../installer/program/cloud.nix {
           inherit (config.packages) cloud-server installer;
@@ -140,16 +157,6 @@ in
         test-installer-repository =
           pkgs.callPackage ../installer/iso/repository-test.nix
             { };
-
-        test-iso = import ../tests/limited.nix { inherit lib pkgs; } (
-          pkgs.testers.runNixOSTest {
-            imports = [ ../installer/vm-test/machines.nix ];
-            _module.args = {
-              inherit revision;
-              inherit (config.packages) iso;
-            };
-          }
-        );
       };
     };
 }

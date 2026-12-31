@@ -29,8 +29,10 @@ in
 lib.mapAttrs checked (
   removeAttrs tests [
     "test-host"
+    "test-iso"
     "test-slice"
   ]
 )
 // within "test-host" (_: derivation)
+// within "test-iso" checked
 // within "test-slice" checked

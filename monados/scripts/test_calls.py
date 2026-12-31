@@ -56,7 +56,6 @@ case " $* " in
   *' flake '*) printf 'warning: updating lock file %s\\nUpdated\\n' "${file}" ;;
   *'#iso '*) echo "${WORK}/hash-monados.iso" ;;
   *'#docs '*) echo "${WORK}/options" ;;
-  *'#test-iso '*) echo "${WORK}/iso" ;;
   *.entries.*) echo "${WORK}/built/${asked##*.}" ;;
   *) echo "${WORK}/built" ;;
 esac
@@ -124,7 +123,7 @@ class AskingThePinnedNix(unittest.TestCase):
         (self.work / "nixpkgs#nix^out/bin/nix-instantiate").symlink_to(
             str(shutil.which("nix-instantiate"))
         )
-        for name in ("built/one", "built/two", "iso"):
+        for name in ("built/one", "built/two"):
             self.write(f"{name}/bin/nixos-test-driver", DRIVER)
         (self.work / "tmp").mkdir()
 
@@ -206,10 +205,13 @@ class AskingThePinnedNix(unittest.TestCase):
             self.assert_asked(f"flake {moved} --flake path:{self.module}")
 
     def test_each_machine_runs_and_a_red_one_is_told(self) -> None:
-        for name, red in product(("host", "slice"), ("", "one", "two")):
+        module = f"path:{self.module}"
+        archive = f"git+file://{self.work}/repo?dir=monados&exportIgnore=1"
+        flakes = {"host": module, "iso": archive, "slice": module}
+        for name, red in product(flakes, ("", "one", "two")):
             with self.subTest(name, red=red):
                 got, said = self.ends(int(bool(red)), f"test/{name}", RED=red)
-                self.assert_asked(f"path:{self.module}#test-{name}")
+                self.assert_asked(f"{flakes[name]}#test-{name}")
                 for machine in {"one", "two"} - {red}:
                     self.assertIn(f"{machine}: passed", got)
                     self.assertNotIn(machine, said)
@@ -231,14 +233,6 @@ class AskingThePinnedNix(unittest.TestCase):
                 self.ends(1, f"test/{name}", "one", RED="one")
                 said = self.ends(64, f"test/{name}", "three")[1]
                 self.assertIn("there are: one, two\n", said)
-
-    def test_a_red_iso_is_red(self) -> None:
-        got = self.ends(0, "test/iso")[0]
-        self.assertEqual(got, "The ISO installs a host.\n")
-        self.assert_asked(
-            f"git+file://{self.work}/repo?dir=monados&exportIgnore=1#test-iso"
-        )
-        self.assertIn("driver of iso\n", self.ends(1, "test/iso", RED="iso")[1])
 
     def test_a_machine_starts_only_where_it_can_run(self) -> None:
         said = self.ends(69, "test/host", OPEN_FILES="2147483647")[1]

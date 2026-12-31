@@ -84,6 +84,19 @@ def lent_to_all(file: Path) -> set[str]:
     }
 
 
+def called_by_its_own_test(file: Path) -> set[str]:
+    scripts = (
+        script.read_text(encoding="utf-8")
+        for script in file.parent.glob("*.nix")
+    )
+    return {
+        name
+        for script in scripts
+        if f"readFile ./{file.name}" in script
+        for name in CALL.findall(script)
+    }
+
+
 def steps(file: Path) -> dict[str, set[str]]:
     return {
         step.name: named(step)
@@ -123,7 +136,8 @@ def used_once(file: Path) -> set[str]:
         name for names in lent(file) for name in reached(given, names)
     )
     once = {name for name, times in used.items() if times == 1}
-    return once - reached(given, lent_to_all(file))
+    kept = lent_to_all(file) | called_by_its_own_test(file)
+    return once - reached(given, kept)
 
 
 def bound(statement: ast.stmt) -> set[str]:
