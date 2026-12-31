@@ -247,7 +247,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    `nodes-test.nix` next to it, and `nix.leftovers` out of
 >    `monados/modules/boot/vm-test/wide.nix`.
 > 5. In `monados/core/vm-test/steps.py`, remove `lose_the_data`,
->    `forget_a_version` and, from `cut_an_update`, the checks `cleanup` and
+>    `break_a_version` and, from `cut_an_update`, the checks `cleanup` and
 >    `counted-and-not-there`; do the same in `test_steps.py` next to it.
 >    `built-again` then shows that a cut leaves no path counted and gone.
 > 6. In `monados/README.md`, remove the row "The first command that uses Nix on

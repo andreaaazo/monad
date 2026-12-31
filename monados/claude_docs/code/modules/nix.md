@@ -49,15 +49,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A shutdown reads the size and the times of Nix's database, flushes the store, then writes them in
   `/nix/var/nix/flushed`. A start takes it away, and cleans if they changed.
 - It waits for the data disks: Nix deletes a root whose link leads nowhere (`gc.cc`). With one out
-  it deletes nothing, and fails until they mount. `root` skips the daemon, and the wait.
-- Nix deletes a version that its database does not know, the running one too: then it stops. So
-  no test on the store of its PC turns it on (`tests/nodes.nix`).
+  it fails until they mount.
+- It deletes only when the version that runs, the one that started and each root are whole, in
+  Nix's database and on the disk: Nix would delete one it does not know. So no test on the store
+  of its PC turns it on (`tests/nodes.nix`).
 - `allowed-users = [ "@wheel" ]`: by default every user and service may talk to the
   daemon. Nobody is in `trusted-users`, the same as root.
 - `tools = false`, on servers: no `nixos-rebuild`, `nixos-option`, `nixos-build-vms`,
   Python, `man`. nh calls none (its source). `dix` instead, by `boot/remote.md`.
-- Nix calls Git to write a `flake.lock` in a repo: Git is in the home slice
-  (`claude_docs/code/modules/home.md`).
+- Nix writes a `flake.lock` in a repo by Git, of the home slice (`claude_docs/code/modules/home.md`).
 - The owner's folder is in `/persist/monad` (ADR 0196), not in `/etc/nixos`, which is
   read-only. `monad.nix.repository` is read-only: this slice owns the path, and the disk
   layout mounts `@monad` there, a subvolume of its own from when scripts ran from it.
@@ -69,8 +69,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   changed in it, `--update` the newest release too: its lock follows `stable`, so releases alone, as the user wanted.
   `folder = false`, on servers, whose folder is their host alone: null, so `nh os switch` alone stops.
 - How `stable` moves is in `claude_docs/topics/release.md`.
-- Nix remembers for an hour where the branch was (`tarball-ttl`): `--refresh` asks
-  again.
+- Nix remembers a branch for an hour (`tarball-ttl`): `--refresh` asks again.
 
 ## Rejected
 

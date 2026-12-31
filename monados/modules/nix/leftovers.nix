@@ -47,6 +47,7 @@ in
       '';
       restartIfChanged = false;
       script = ''
+        set -o pipefail
         flushed=$(cat ${flushed} || true)
         rm --force ${flushed}
         sync ${state}
@@ -61,8 +62,13 @@ in
             exit 1
           }
         done
-        nix-store --check-validity /run/booted-system /run/current-system
-        find ${state}/gcroots ${state}/profiles -type l -lname '/nix/store/*' -exec nix-store --check-validity {} +
+        {
+          echo /run/booted-system /run/current-system
+          find ${state}/gcroots ${state}/profiles -type l -lname '/nix/store/*'
+        } | xargs nix-store --query --requisites | sort --unique | xargs ls --directory >/dev/null || {
+          echo "nothing is deleted: a version of the system is not whole, on the disk and in the database of Nix" >&2
+          exit 1
+        }
         nix-store --gc --quiet --option keep-derivations false
         nix-store --verify
       '';

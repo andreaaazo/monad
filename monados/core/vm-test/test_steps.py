@@ -180,18 +180,23 @@ class Cutting(unittest.TestCase):
             ],
         )
 
-    def test_a_server_that_forgets_a_version_is_read(self) -> None:
+    def test_a_server_with_a_broken_version_is_read(self) -> None:
         read = mock.Mock(return_value=steps.SILENT)
         self.assertEqual(
             [
                 difference.split(" is ")[0]
-                for difference in steps.forget_a_version(read)
+                for difference in steps.break_a_version(read)
             ],
             [
-                "with the version that runs not known, cleanup",
-                "with the version that runs not known, spare",
-                "with a version of the menu not known, cleanup",
-                "with a version of the menu not known, spare",
+                f"with {what} not whole, {check}"
+                for what in (
+                    "the version that runs",
+                    "the version that started",
+                    "a version of the menu",
+                    "a path of a version",
+                    "the database",
+                )
+                for check in ("cleanup", "spare", "nix-answers")
             ],
         )
 
@@ -205,7 +210,7 @@ class Cutting(unittest.TestCase):
         with mock.patch.multiple(
             steps,
             cut_an_update=mock.Mock(return_value=["a path"]),
-            forget_a_version=mock.Mock(return_value=["a version"]),
+            break_a_version=mock.Mock(return_value=["a version"]),
             lose_the_data=mock.Mock(return_value=["a root"]),
         ):
             told = steps.cut_a_server(mock.Mock(), mock.Mock(), self.host)

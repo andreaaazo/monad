@@ -41,9 +41,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `--verify`, which drops what is counted and gone, before the daemon answers.
 - A shutdown reads the size and the times of Nix's database, flushes the store, then writes them down. A
   start takes them away, and cleans if they differ.
-- When it fails or passes its 10 minutes (not tried) the daemon answers. Once a start: no switch waits.
-- It stops when Nix's database does not know a version: `gc` would delete it.
-- With a data disk out it fails, until it is back: `gc` would delete the roots there.
+- When it fails or passes its 10 minutes (not tried) Nix answers. Once a start: no switch waits.
+- It deletes only when each version is whole, on the disk and in Nix's database: `gc` would delete one
+  it does not know.
+- With a data disk out it fails until it is back: `gc` would delete roots there.
 - A cut between `test` and `switch`: the version tested has no root, and is fetched again.
 - Details: `claude_docs/code/modules/nix.md`.
 
@@ -51,8 +52,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Option | Loses on | Would win if |
 | --- | --- | --- |
-| `fsync-store-paths` | 1: not for builds (`local-store.cc`; NixOS/nix#7126), 2.36.1 too | Nix synced them |
-| `sync-before-registering` | 2 | the recipes went in one record |
+| `fsync-store-paths` | 1: not for builds (NixOS/nix#7126), 2.36.1 too | Nix synced them |
+| `sync-before-registering` | 2 | recipes went in one record |
 
 ## Risks
 
@@ -68,9 +69,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- It was silent with a data disk out, ran again in a switch, slowed updates, and trusted a file that others
-  could make false: accepted.
+- Silent with a data disk out, run again in a switch, slower updates, a file that others make false: accepted.
 
 ## Consequences
 
-- The next update sends its recipes.
+- The next update sends each recipe.

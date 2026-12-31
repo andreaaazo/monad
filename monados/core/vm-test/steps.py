@@ -508,39 +508,66 @@ def lose_the_data(read: Read, host: Host) -> list[str]:
     ]
 
 
-FORGOTTEN = {
+GONE = f"ln --symbolic --force --no-dereference /nix/store/{'0' * 32}-gone"
+BACK = "ln --symbolic --force --no-dereference"
+DATABASE = "/nix/var/nix/db"
+WRITABLE = "mount --options remount,bind"
+BROKEN = {
     "the version that runs": (
-        "mv /nix/var/nix/db /nix/var/nix/known",
-        "rm --recursive /nix/var/nix/db; mv /nix/var/nix/known /nix/var/nix/db",
+        f"{GONE} /run/current-system",
+        f"{BACK} $runs /run/current-system",
+    ),
+    "the version that started": (
+        f"{GONE} /run/booted-system",
+        f"{BACK} $started /run/booted-system",
     ),
     "a version of the menu": (
-        f"ln --symbolic /nix/store/{'0' * 32}-gone /nix/var/nix/gcroots/gone",
-        "rm /nix/var/nix/gcroots/gone",
+        f"{GONE} /nix/var/nix/profiles/system-0-link",
+        "rm /nix/var/nix/profiles/system-0-link",
+    ),
+    "a path of a version": (
+        (
+            f"{BACK} $lost /nix/var/nix/gcroots/lost;"
+            f" {WRITABLE},rw /nix/store; mv $lost /nix/lost"
+        ),
+        (
+            f"mv /nix/lost $lost; {WRITABLE},ro /nix/store;"
+            " rm /nix/var/nix/gcroots/lost"
+        ),
+    ),
+    "the database": (
+        f"mv {DATABASE} {DATABASE}-kept",
+        f"rm --recursive {DATABASE}; mv {DATABASE}-kept {DATABASE}",
     ),
 }
 
 
-def forget_a_version(read: Read) -> list[str]:
+def break_a_version(read: Read) -> list[str]:
     spare = read("spare", f"{builds('spare')} --no-link")
+    lost = read("lost", f"{builds('lost')} --no-link")
+    after = {
+        "cleanup": ("systemctl is-failed nix-leftovers.service", "failed"),
+        "spare": (f"cat {spare}", "spare"),
+        "nix-answers": ("nix store info >/dev/null 2>&1; echo $?", "0"),
+    }
     wrong = []
-    for version, (forgets, knows) in FORGOTTEN.items():
+    for what, (breaks, mends) in BROKEN.items():
         read(
-            "forgets",
+            "broken",
             (
-                f"{ROOT} sh -c 'systemctl stop nix-leftovers.service;"
-                f" rm --recursive --force /run/nix-leftovers; {forgets};"
-                " systemctl start nix-leftovers.service'"
+                f"{ROOT} sh -c 'lost={lost};"
+                " runs=$(readlink --canonicalize /run/current-system);"
+                " started=$(readlink --canonicalize /run/booted-system);"
+                " PATH=$runs/sw/bin; systemctl stop nix-leftovers.service;"
+                " rm --recursive --force /run/nix-leftovers"
+                f" /nix/var/nix/flushed; {breaks};"
+                f" systemctl start nix-leftovers.service; {mends}'"
             ),
         )
-        after = {
-            "cleanup": ("systemctl is-failed nix-leftovers.service", "failed"),
-            "spare": (f"cat {spare}", "spare"),
-        }
         wrong += [
-            f"with {version} not known, {difference}"
+            f"with {what} not whole, {difference}"
             for difference in compare(read, after)
         ]
-        read("knows", f"{ROOT} sh -c '{knows}'")
     return wrong
 
 
@@ -552,7 +579,7 @@ def cut_a_server(
     return [
         *cut_an_update(read, get_in, host),
         *lose_the_data(read, host),
-        *forget_a_version(read),
+        *break_a_version(read),
     ]
 
 

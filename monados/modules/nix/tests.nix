@@ -209,6 +209,7 @@ in
           requiredBy = [ ];
           restartIfChanged = false;
           script = ''
+            set -o pipefail
             flushed=$(cat /nix/var/nix/flushed || true)
             rm --force /nix/var/nix/flushed
             sync /nix/var/nix
@@ -223,8 +224,13 @@ in
                 exit 1
               }
             done
-            nix-store --check-validity /run/booted-system /run/current-system
-            find /nix/var/nix/gcroots /nix/var/nix/profiles -type l -lname '/nix/store/*' -exec nix-store --check-validity {} +
+            {
+              echo /run/booted-system /run/current-system
+              find /nix/var/nix/gcroots /nix/var/nix/profiles -type l -lname '/nix/store/*'
+            } | xargs nix-store --query --requisites | sort --unique | xargs ls --directory >/dev/null || {
+              echo "nothing is deleted: a version of the system is not whole, on the disk and in the database of Nix" >&2
+              exit 1
+            }
             nix-store --gc --quiet --option keep-derivations false
             nix-store --verify
           '';
