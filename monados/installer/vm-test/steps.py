@@ -34,7 +34,6 @@ REPOSITORY_TITLE = r"repository\n?Repository on GitHub"
 AGREED = "another way means to install again"
 ANSWERS: Answers = (
     ("Exactly one", ("workstation",)),
-    (USER_TITLE, ("someone new",)),
     (USER_TITLE, PERSON),
     (REPOSITORY_TITLE, "rossi/hosts"),
     (rf"{ROLE}\.audio", ("fast",)),
