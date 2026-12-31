@@ -23,6 +23,10 @@ import (
 
 const (
 	asideDisks = "run/monad-disks-return/aside"
+	apartNow   = "; this start found it one write apart from the disks in use, as a power cut " +
+		"can leave a good disk, so it is copied again"
+	behindB    = "integrity-system-1 /disk/b\n"
+	behindFile = "run/monad-disks-behind"
 	btrfs      = "sys/fs/btrfs/1b4e28ba/"
 	shut       = "\n  nothing changes on these files: they stay closed until each of their disks " +
 		"is back or replaced\n"
@@ -347,6 +351,8 @@ system: whole
 		"a disk set aside, which other sets use": {
 			files: map[string]string{
 				asideDisks:          "integrity-system-1" + wroteOn,
+				behindFile:          "integrity-system-1 /disk/b\n",
+				ranFile:             "integrity-system-1 /disk/b 1797672601 41\n",
 				system + "degraded": "1",
 			},
 			gone: []string{system + "dev-dm-1/"},
@@ -354,13 +360,17 @@ system: whole
 large: whole
 system: not whole` + kept + `  leave /disk/b in: it holds files of fast and large too
 ` + look + keepOne + `a
-  in use: /disk/a` + untold + `  set aside: /disk/b` + lastWrite +
+  in use: /disk/a` + untold + `  set aside: /disk/b` +
+				strings.TrimSuffix(lastWrite, "\n") + ", one write apart from the disks in use " +
+				"when this server started: a power cut can leave good disks so, and nothing on " +
+				"them tells it from disks that ran apart\n" +
 				`  md_system misses 1 of its 2 disks
 `,
 		},
 		"a disk set aside, whose parts in the other sets are not open": {
 			files: map[string]string{
 				asideDisks: "integrity-system-1" + wroteOn,
+				behindFile: behindB,
 			},
 			gone: []string{
 				system + "dev-dm-1/", fast + "dev-dm-5/", btrfs + "devices/dm-6",
@@ -515,6 +525,44 @@ system: not whole
   /disk/b: integrity-system-1 is being rebuilt
   /disk/d: integrity-system-3 is open on a disk that went away
 `,
+		},
+		"disks that this start found one write apart, copied again and still out": {
+			files: map[string]string{
+				behindFile:                behindB + "integrity-fast-0 /disk/a\nintegrity-system-2 /disk/c\n",
+				ranFile:                   "integrity-fast-0 /disk/a 1797672601 41\n",
+				system + "dev-dm-1/state": "spare",
+			},
+			gone: []string{fast + "dev-dm-4/"},
+			want: `fast: not whole
+  /disk/a: integrity-fast-0 is not in its array: run sudo ` +
+				`systemctl restart monad-disks-return.service; if it stays out, sudo journalctl ` +
+				`--unit=monad-disks-return.service says why` + apartNow + `
+large: whole
+system: not whole
+  /disk/b: integrity-system-1 is being rebuilt` + apartNow + `
+`,
+		},
+		"disks that this start found one write apart, since faulty, back and out, or another": {
+			files: map[string]string{
+				behindFile: "integrity-system-0 /disk/a\nintegrity-system-1 /disk/b\n" +
+					"integrity-fast-0 /disk/a\nintegrity-fast-1 /disk/x\n",
+				ranFile:                        "integrity-fast-1 /disk/b 1797672601 41\n",
+				system + "dev-dm-0/bad_blocks": "8 16",
+				system + "dev-dm-1/state":      "faulty",
+			},
+			gone: []string{fast + "dev-dm-4/", fast + "dev-dm-5/"},
+			want: `fast: not whole
+  /disk/a: integrity-fast-0 is not in its array: run sudo ` +
+				`systemctl restart monad-disks-return.service; if it stays out, sudo journalctl ` +
+				`--unit=monad-disks-return.service says why
+  /disk/b: integrity-fast-1 is not in its array: run sudo ` +
+				`systemctl restart monad-disks-return.service; if it stays out, sudo journalctl ` +
+				`--unit=monad-disks-return.service says why
+large: whole
+system: not whole
+  /disk/a: integrity-system-0 has unreadable blocks
+  /disk/b: integrity-system-1 is faulty
+` + unheld("btrfs-scrub@-.service"),
 		},
 		"two disks set aside, a spare in use": {
 			files: map[string]string{

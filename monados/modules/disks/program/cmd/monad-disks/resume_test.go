@@ -177,8 +177,8 @@ func TestAStartWaitsForWhatRefusesTheReplace(t *testing.T) {
 			changed: map[string]string{keptCut: folder},
 		},
 		strings.TrimSuffix(fmt.Sprintf(goesOn, "The disks left did not have the changes when look "+
-			"--write ended: unless one was copied whole since, they are only on a disk that is "+
-			"not here or not open"), "\n"): asks,
+			"--write ended: unless one was copied whole since, they are only on a disk that its "+
+			"array would not start from"), "\n"): asks,
 		copyWaits: inUse, notNow + "md_fast does not run": rests,
 	} {
 		waiting := restarted(cutA)

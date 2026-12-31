@@ -273,7 +273,7 @@ in
       type = types.path;
       readOnly = true;
       default = "/run/monad-disks-start";
-      description = "File where the start of a server says why it runs from these disks and not from the others: `menu`, a person chose them; `version`, they hold the version that started; `latest`, they wrote last; `mdadm`, mdadm chose; `kept`, `sudo monad-disks keep` erased the others since.";
+      description = "File where the start of a server says why it runs from these disks and not from the others: `menu`, a person chose them; `version`, they hold the version that started; `latest`, they wrote last; `mdadm`, it could not judge them, or start those it chose, and mdadm shows these written last; `alone`, the disks written after them did not start; `kept`, `sudo monad-disks keep` erased the others since.";
     };
     startNotes = lib.mkOption {
       type = types.nullOr types.path;

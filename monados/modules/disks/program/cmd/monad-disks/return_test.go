@@ -168,6 +168,27 @@ func TestReturnAddsADiskThatHadAPlace(t *testing.T) {
 	})
 }
 
+func TestADiskThatEntersKeepsWhyItWasOutUntilItEntersAgain(t *testing.T) {
+	t.Parallel()
+
+	for ran, struck := range map[string]string{
+		wroteA + wroteB: strikes(wroteA)[0],
+		wroteA:          "integrity-fast-0 /disk/a\n | tee /" + behindFile,
+	} {
+		test := away()
+		wasIn(test)
+		test.changed[ranFile], test.changed[apartFile] = ran, parted+partedO
+		test.changed[behindFile] = "integrity-fast-0 /disk/a\n" + behindB
+		_, _, seen := attempt(t, test)
+		wrote := slices.DeleteFunc(seen, func(line string) bool {
+			return !strings.Contains(line, "| tee /run/")
+		})
+		if !slices.Equal(wrote, []string{struck}) {
+			t.Errorf("with %q before: %q, want %q", ran, wrote, struck)
+		}
+	}
+}
+
 func TestReturnJudgesADiskWithUnreadableBlocks(t *testing.T) {
 	t.Parallel()
 

@@ -686,6 +686,80 @@ def leaves_the_disk_of_another_server(machine: QemuMachine) -> None:
     stop(machine, *CHECKS)
 
 
+def splits(machine: QemuMachine, array: str, n: int, *others: int) -> str:
+    assemble(machine, array, n)
+    for other in others:
+        machine.succeed(
+            f"mdadm /dev/md/{array} --add-spare {leg(array, other)}"
+        )
+        whole(machine, array)
+    data = fill(machine, array)
+    machine.wait_until_succeeds(
+        f"grep -qx clean /sys/block/md_{array}/md/array_state"
+    )
+    stop(machine, array)
+    return data
+
+
+def counted(machine: QemuMachine, array: str, n: int) -> int:
+    held = leg(array, n)
+    return int(
+        machine.succeed(f"mdadm --examine {held} | sed -n 's/^ *Events : //p'")
+    )
+
+
+def counts_alike(
+    machine: QemuMachine, array: str, *halves: tuple[int, ...]
+) -> None:
+    low, high = sorted(
+        halves, key=lambda half: counted(machine, array, half[0])
+    )
+    goal = counted(machine, array, high[0])
+    assemble(machine, array, *low)
+    state = f"{entry(machine, f'integrity-{array}-{low[0]}')}/state"
+    machine.succeed("sleep 1")
+    for _ in range(goal - counted(machine, array, low[0])):
+        machine.succeed(f"echo -writemostly > {state}")
+    stop(machine, array)
+    if {counted(machine, array, n) for half in halves for n in half} != {goal}:
+        message = f"the halves of {array} do not count alike"
+        raise AssertionError(message)
+
+
+def joins_no_halves_that_count_alike(machine: QemuMachine) -> None:
+    machine.succeed("ln --symbolic /run/current-system/sw /run/judge")
+    for array in CHECKS:
+        make(machine, array, 2)
+        stop(machine, array)
+    splits(machine, "system", 0, 1)
+    splits(machine, "system", 1, 0)
+    data = {
+        "system": splits(machine, "system", 0, 2),
+        "fast": splits(machine, "fast", 0),
+    }
+    splits(machine, "system", 1, 3)
+    splits(machine, "fast", 1, 2)
+    counts_alike(machine, "system", (0, 2), (1, 3))
+    counts_alike(machine, "fast", (0,), (1, 2))
+    left = {array: digest(machine, leg(array, 1)) for array in CHECKS}
+    reopen(machine, "system", 2, 3, reads=False)
+    reopen(machine, "fast", 2, reads=False)
+    starts(machine)
+    for array in CHECKS:
+        holds(machine, array, data[array], {0: "in_sync"})
+        if digest(machine, leg(array, 1)) != left[array]:
+            message = f"the start wrote on the half of {array} it left out"
+            raise AssertionError(message)
+    machine.succeed(
+        "journalctl --unit=monad-arrays"
+        " | grep 'fast-1: nothing shows that it ran to the end with the fast'"
+    )
+    stop(machine, *CHECKS)
+    reopen(machine, "system", 2, 3)
+    reopen(machine, "fast", 2)
+    machine.succeed("rm /run/judge")
+
+
 def returned(machine: QemuMachine) -> None:
     machine.start()
     machine.wait_for_unit("multi-user.target")
@@ -716,3 +790,4 @@ def returned(machine: QemuMachine) -> None:
     says_that_the_return_hangs(machine)
     ends_a_cut_add(machine)
     leaves_the_disk_of_another_server(machine)
+    joins_no_halves_that_count_alike(machine)
