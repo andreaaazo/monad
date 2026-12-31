@@ -624,7 +624,6 @@ func TestReturnLeavesTheNewDiskToItsReplace(t *testing.T) {
 
 	const blank = "integrity-system-0 is new to md_system: it enters with its replace, as system " +
 		"says"
-	backs8, raw8 := backs+"8", raw+"8"+block
 	for name, test := range map[string]struct {
 		change func(test *trial)
 		code   int
@@ -632,17 +631,19 @@ func TestReturnLeavesTheNewDiskToItsReplace(t *testing.T) {
 		"new":             {func(*trial) {}, 0},
 		"of no replace":   {func(test *trial) { test.changed[keptCut] = erased }, 70},
 		"that broke":      {func(test *trial) { test.changed["dev/dm-8"] = leg(mark) }, 70},
-		"that reads ill":  {func(test *trial) { test.fails = raw8 }, 70},
+		"that reads ill":  {func(test *trial) { test.changed["dev/dm-8"] = folder }, 70},
+		"that is mute":    {func(test *trial) { test.hangs, test.fails = backs+"8", "" }, 70},
 		"formatted since": {func(test *trial) { test.changed[identityE] = "PARTUUID=e0" }, 70},
 	} {
-		returned := restarted(cutA)
-		returned.asked = returnName
-		returned.prints[backs8], returned.prints[raw8] = "", strings.Repeat("\x00", 4096)
-		test.change(returned)
-		code, text, seen := attempt(t, returned)
-		if code != test.code || slices.Contains(seen, blank) != (code == 0) {
-			t.Errorf("run() with one %s = %d, %q after %q", name, code, text, seen)
-		}
+		synctest.Test(t, func(t *testing.T) {
+			returned := restarted(cutA)
+			returned.asked, returned.fails = returnName, backs+"8\n"+backs+"9"
+			test.change(returned)
+			code, text, seen := attempt(t, returned)
+			if code != test.code || slices.Contains(seen, blank) != (code == 0) {
+				t.Errorf("run() with one %s = %d, %q after %q", name, code, text, seen)
+			}
+		})
 	}
 }
 

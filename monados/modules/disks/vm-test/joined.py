@@ -11,6 +11,7 @@ from steps import (
     RENEWED,
     REPLACES,
     RESUME,
+    RETURN,
     SPARE,
     TIMER,
     WAIT,
@@ -126,9 +127,14 @@ def goes_on_with_a_closed_leg(machine: QemuMachine) -> None:
         f"mdadm /dev/md/fast --fail {leg}",
         f"mdadm /dev/md/fast --remove {leg}",
         f"mdadm --zero-superblock {leg}",
-        f"integritysetup close {name}",
         f"""echo '{{"new":"{disk}a","old":"{disk}z","start":"{start}"}}'"""
         f" > {REPLACES}",
+        f"systemctl mask --runtime {RESUME}",
+        f"systemctl restart {RETURN}",
+        f"journalctl --boot --unit={RETURN}"
+        f" | grep '{name} is new to md_fast' >/dev/null",
+        f"systemctl unmask --runtime {RESUME}",
+        f"integritysetup close {name}",
         f"systemctl start {RESUME}",
     )
     machine.wait_until_succeeds(f"test ! -e {REPLACES}", timeout=WAIT)
