@@ -651,7 +651,8 @@ key still enters, a lost PC wants only [an update](#update-a-server-without-your
    repair, start from the stick of the ISO, and run
    `installer repair <name of the host>`, with the recovery passphrase at hand. Before it writes, it
    lists which keys enter and which no more.
-4. Turn Secure Boot on again, and restart.
+4. Turn Secure Boot on again, and restart. If the new key has a name of its own, write it in `~/.ssh/config`,
+   in place of the lost one.
 
 ## Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start
 
@@ -669,18 +670,30 @@ that its console shows. If it shows not even a menu, do
 
 1. On a PC that has the folder of your machines: in its `people/<person>/person.nix`, take the lost key
    out of `sshKeys` and write the new one, made by `ssh-keygen -t ed25519`.
-2. On the page of the provider take the lost key out, give the new one, and start the rescue system of
-   the server. Open its console. With no key lost, go on to step 3.
+2. On the page of the provider take the lost key out, give the new one, and let port 22 in from your
+   network alone, where it has a firewall. Then start the rescue system of the server, and open its console.
+   With no key lost, go on to step 3.
 
    The rescue system may let in the keys with which the server was made, the lost one too, and not the new
-   one: whoever has the lost key could change what step 3 starts. If someone may have it, first let port 22
-   in from your network alone, where the provider has a firewall. Then at once write the new key there, in
-   place of every other. Answer `yes` only if you see the identity of that console, read as step 5 of
-   "Install a Server in the Cloud" says, and type the password that the page or the console shows:
+   one: whoever has the lost key could change there what step 3 starts, and read the passphrase. So at once
+   write the new key there, in place of every other. Answer `yes` only if you see the identity of that
+   console, read as step 5 of "Install a Server in the Cloud" says, and type the password that the page or
+   the console shows:
 
    ```bash
    cat <new key>.pub | ssh -o UserKnownHostsFile=/dev/null -o PubkeyAuthentication=no root@<address> 'install -D -m 600 /dev/stdin /root/.ssh/authorized_keys'
    ```
+
+   On that console see who entered. It is well when there is one line, your own of a moment ago. With another
+   one, start the rescue system anew, and begin this step again:
+
+   ```bash
+   journalctl --boot --grep=Accepted
+   ```
+
+   With no firewall, someone who has the key may still have been faster, and have hidden it. If you fear
+   that, do not mend the server: delete it, and install another.
+
 3. Do step 4 of "Install a Server in the Cloud", then start the small monadOS in the memory of the
    server. It asks for the identity that the console shows, now that of the rescue system:
 
@@ -696,7 +709,8 @@ that its console shows. If it shows not even a menu, do
    cloud mend <host> <address>
    ```
 
-5. Do what its last words say.
+5. Do what its last words say. If the new key has a name of its own, write it in `~/.ssh/config` before you
+   enter, in place of the lost one.
 6. On the page of the provider, delete every copy of the disk made before step 4: one put back lets
    the lost key in again. If you ever need one, mend the server again after it.
 
