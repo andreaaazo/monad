@@ -542,6 +542,9 @@ in
             "disks: whole" = "The first lines say `disks: whole`.";
             "not whole" = "If they say `not whole`,";
           };
+          "modules/health/greeting.nix" = {
+            "services, clock, space: no fault" = "and `services, clock, space: no fault`.";
+          };
         }
       );
     expected = { };

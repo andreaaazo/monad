@@ -175,7 +175,6 @@ in
             enable = true;
             folder = false;
             nixpkgs = packages;
-            origin = "alice/monad";
             part = {
               fields = [ "sshKeys" ];
               files = {

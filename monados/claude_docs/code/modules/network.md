@@ -54,8 +54,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - With 60, iwd finds a lost network in 59 seconds, not 290 (trial). Less gains little: it ignores an access point for 60 seconds after a failed connection, and each
   scan takes 4 seconds of a radio shared with Bluetooth.
 - No setting raises the width of the channel or the standard: the card, the kernel and
-  the access point negotiate them. The pinned iwd has no MLO; every other setting of
-  `iwd.config(5)` keeps its default.
+  the access point negotiate them. The pinned iwd has no MLO.
 - DNS: systemd-resolved sends every name to Quad9 over TLS, always (the user decided).
   `Domains = [ "~." ]` sends none to the DNS server of the network.
 - A network that blocks port 853 resolves no name. The way out, as root, until
@@ -76,9 +75,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   which refuses NixOS's `enableRTCTrimming`).
 - `/var/lib/chrony` (`roles/tests.nix`) keeps the drift of the clock and the NTS cookies: the
   next boot skips the key exchange.
-- With no network chrony retries after 28 seconds, then twice as long, up to an hour
-  (`ntp_sources.c`).
-- Firewall: nftables, no open port; `ping` gets an answer.
+- With no network chrony retries after 28 seconds, then twice as long, up to an hour.
+- Firewall: nftables, no open port; `ping` gets an answer; no ICMP redirect passes (ADR 0224).
 - TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem`, 4 by default; both act only on
   what the machine sends.
 
@@ -100,8 +98,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - By Wi-Fi: NixOS with iwd and networkd, `saving`, which shows the cost of the privacy, and
   `fast`, the gain of the speed.
 - Each has three simulated radios (`mac80211_hwsim`), two in a network namespace with
-  their access points, so the packets cross the radio; the network card of QEMU is off,
-  or the uploads leave the radio aside.
+  their access points; the network card of QEMU is off, so the packets cross the radio.
 
   | Measure by Wi-Fi | Setting |
   | --- | --- |
@@ -175,7 +172,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   with the card on, and the kernel does not compute the address again (trial);
   `IPv6LinkLocalAddressGenerationMode = "random"` only adds one.
 - A network that blocks port 4460 or UDP gives no time: the clock of the board holds, with
-  no fallback to plain NTP (trial), and nothing tells.
+  no fallback to plain NTP (trial). Nor is a lost one mended. Only a server says it (`health.md`).
 - The VPN slice is not started: the provider is not chosen, and its key needs a place
   outside the repo.
 - From 150 ms, a silence 100 ms longer opens an entry in 15 runs of 100 (simulated). After

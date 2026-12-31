@@ -4,7 +4,6 @@
 
 {
   evaluate,
-  example,
   lib,
   machine,
   onEachRole,
@@ -250,34 +249,6 @@ in
       mode = "0700";
       user = "alice";
     };
-  };
-
-  testNamesTheRepositoryThatTheHostGetsWrong = {
-    expr = evaluate {
-      host = example // {
-        repository = "monad";
-      };
-    };
-    expectedError.msg = "monad.host.repository' is not of type";
-  };
-
-  testTakesOnlyAnOwnerAndAName = {
-    expr = lib.filter (machine { }).options.monad.nix.origin.type.check [
-      ""
-      "/monad"
-      "Alice-1/mon_ad-2"
-      "al_ice/monad"
-      "alice/"
-      "alice/monad"
-      "alice/monad.git"
-      "alice/monad/main"
-      "alice/monad?dir=monados"
-      "https://github.com/alice/monad"
-    ];
-    expected = [
-      "Alice-1/mon_ad-2"
-      "alice/monad"
-    ];
   };
 
   testLeavesTheRepositoryToRootWithoutThePerson = {
