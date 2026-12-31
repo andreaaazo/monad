@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0152. A look writes in a copy of the closed fast data, and only the word keep makes it the data
 
-- Status: Accepted, to be confirmed by the user before the first server
+- Status: Accepted (0231)
 - Date: 2026-12-27
 - Area: `modules/disks`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated

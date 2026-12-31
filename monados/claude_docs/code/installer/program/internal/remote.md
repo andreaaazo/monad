@@ -10,20 +10,20 @@ The command `cloud` (`cmd/cloud/`) works on a machine of a provider from the PC 
 `internal/remote/` (ADR 0163). `packages.cloud` wraps it with our OpenSSH: `nix shell path:.#cloud`, in the
 owner's folder. `cloud look [USER@]ADDRESS` only reads: what runs there, and whether the machine can become a
 server. `cloud reach PERSON [USER@]ADDRESS` does the same, then starts the system in memory of
-`installer/memory/` in place of its Linux: alone, a rescue system. None of these
+`installer/memory/` in place of its Linux: alone, a rescue system. Neither
 writes a disk. `cloud prepare` and `cloud install` then: `installation/cloud.md`. `cloud mend`:
 `installation/mend.md`. Which programs run on the server: `remote/inside.md`.
 
 ## Who the machine is (`identity.go`)
 
 - The owner writes the identity that the provider's console shows **before** the command shows one:
-  whole, or its last 12 characters, 70 bits, where a console copies nothing.
+  whole, or its last 12 characters, 70 bits, where a console copies nothing. Gone from there, it is that of the
+  rescue system.
 - `ssh-keyscan` then asks the machine for its ed25519 key. Another key stops the command before it logs in or sends.
   No flag skips it. `cloud-uefi` tries the right one and an impostor.
 - The key goes alone into `provider`, in `$XDG_RUNTIME_DIR/monados-cloud/<address>/`, in RAM and for
   the owner only. `ssh` accepts that one alone and reads no configuration of the PC (`-F none`): a
-  key of the owner with another name, or a passphrase, must be in an agent. Never by `sudo`, which has
-  no such folder.
+  key with another name, or a passphrase, must be in an agent. Never by `sudo`: it has no such folder.
 
 ## What it finds (`facts.go`)
 
@@ -65,8 +65,8 @@ Run again while the system in memory runs, `look` and `reach` know its identity 
 - One `look` or `reach` of this PC at a time on a machine (`lock.go`), since they share files here and in `/dev/shm`: a
   second is refused at once. The lock ends with the program. Not two PCs or addresses.
 - A command that stands still where `sshd` answers is left after 2 minutes, a sending 2 minutes after ssh took its last
-  piece (`limit.go`; trial): the person restarts the machine. What the others read there has the limit too,
-  with their own words of what to do.
+  piece (`limit.go`; trial): the person restarts the machine. The others have the limit too,
+  with their own words.
 
 ## Open points
 

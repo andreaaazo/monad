@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0153. `disks-server` judges the speed of a processor from the third run of its generation
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Supersedes: 0141
 - Date: 2026-12-26
 - Area: `modules/disks`, `benchmarks`, `ci`

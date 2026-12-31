@@ -18,9 +18,16 @@ each step that opens knows what to close. `enter` and `mounts` of the plan are o
 host has arrays. Without them the start of a cloud disk is not mounted, or the screen looks for a disk that is out: a Go
 test sees each.
 
+## A lost key
+
+The rescue system of DigitalOcean knows only the keys the server was made with (its page "Recovery ISO"), the lost one too.
+So the steps have the PC write the new key there by a password, in place of every other, before `cloud reach`. Until then
+the lost key enters: the steps close port 22 to other networks first, where the provider can, then look who entered.
+With no firewall an intruder can hide it: then a new server.
+
 ## The order
 
-1. PC: `notYet` refuses the role, as for `install`; the host has its files here. It evaluates and builds the system alone:
+1. PC: the host has its files here, and the role cloud. It evaluates and builds the system alone:
    the script that erases is neither built nor sent.
 2. Server, `unlock`: it reads who enters the system in memory. One older than the change of `person.nix` lets the lost key in
    as root while the disk is open, so it stops. What an earlier run left open is closed. The disk is found by the labels of

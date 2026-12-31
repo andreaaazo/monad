@@ -31,7 +31,6 @@ as it was. Once the cause is gone, run again:
 var (
 	errCode = errors.New("this is the code of monadOS, which is public: run this in the folder of" +
 		" your own machines")
-	errNoCloud = errors.New("this version of monadOS installs no cloud server yet")
 	errNoFlake = errors.New("run this in the folder that holds hosts/, people/ and flake.nix")
 	errNoRole  = errors.New("this command prepares a server with the role cloud alone")
 )
@@ -143,13 +142,8 @@ func (todo *job) cloudFiles() []step {
 	}
 }
 
-// checkCloud stops until the role may be installed, before it reads anything of the server, and
-// on a host of another role.
+// checkCloud stops on a host of another role, before it reads anything of the server.
 func (todo *job) checkCloud(ctx context.Context) error {
-	if !todo.image.Schema.Installs(todo.role) {
-		return errNoCloud
-	}
-
 	name := path.Join(hostsFolder, todo.host, hostFile)
 	written, _, readErr := todo.readFile(ctx, name)
 	if errors.Is(readErr, fs.ErrNotExist) {

@@ -97,6 +97,7 @@
           disks-spares = slice ../modules/disks/vm-test/spares.nix;
           disks-stick = slice ../modules/disks/vm-test/stick.nix;
           disks-true-keys = slice ../modules/disks/vm-test/true-keys.nix;
+          health = slice ../modules/health/vm-test/machines.nix;
           home = slice ../modules/home/vm-test/machines.nix;
           inherit (pieces tests.installer-server)
             installer-cut

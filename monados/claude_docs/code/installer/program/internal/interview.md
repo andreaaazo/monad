@@ -8,8 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 `internal/interview/` asks what a file does not say (`claude_docs/code/installer.md`). For a
 server the disks are one question, `role.server.disks`, whose answer is worked out
-(`claude_docs/code/installer/program/internal/layout.md`). No installation reaches it yet, nor the role cloud:
-`notYet` of `schema.nix` leaves both out.
+(`claude_docs/code/installer/program/internal/layout.md`). No installation reaches it yet, by
+`notYet` of `schema.nix`. The ISO never offers the role cloud: `cloud` starts from it.
 
 The role is asked first, since what the machine must have and who may be offered depend on it; then `user`,
 the settings of the role and `timeZone`. A question has the path of its field for title.

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0132. A start brings back by itself a disk that had a place, and never says how to erase a half
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Date: 2026-12-26
 - Area: `modules/disks`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated
