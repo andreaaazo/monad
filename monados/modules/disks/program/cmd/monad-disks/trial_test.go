@@ -96,6 +96,7 @@ type trial struct {
 	layout  string
 	old     string
 	slots   map[int]string
+	letGo   map[int]string
 	gone    []string
 	late    time.Duration
 	takes   time.Duration
@@ -424,7 +425,7 @@ func times(seen []string, line string) int {
 }
 
 // turns gives the turn of the disks once: a program lets it go before it asks again, and at its
-// end.
+// end. It keeps which keys opened the system then.
 func turns(t *testing.T, test *trial) func() (func() error, string, error) {
 	t.Helper()
 
@@ -445,7 +446,7 @@ func turns(t *testing.T, test *trial) func() (func() error, string, error) {
 		held = true
 
 		return func() error {
-			held = false
+			held, test.letGo = false, maps.Clone(test.slots)
 
 			return nil
 		}, "", nil

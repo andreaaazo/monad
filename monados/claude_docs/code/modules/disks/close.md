@@ -26,6 +26,7 @@ the one of the stick and the recovery passphrase. **One-way**, so the owner type
      the stick, and any slot when it is given nothing (`verify_keyslot`, cryptsetup 2.8.9; trial). Hence 2, and a
      passphrase that opened the system first.
 - A slot that opens with either of the two stays, a second one too: another may be of a priority that a start skips.
+- It holds the turn (`turn.md`) until the last key is closed and counted: no other change of the disks runs beside it.
 - From the first slot it ends without its terminal. A step that fails says that the stick opens, and to run it again.
 - `Probe` hides what cryptsetup says of a wrong key, and nothing else.
 - `luksDump` takes no lock: the unit of the monthly try cannot write one, and LUKS checks the sum of the header it reads.
@@ -42,7 +43,7 @@ the one of the stick and the recovery passphrase. **One-way**, so the owner type
 ## Tests
 
 - `close_test.go`, on a fake header with the answers of cryptsetup, itself tested: what closes and what stays, each word
-  that is not `close`, each state that stops it, a fault and a closed session at each slot, then the next run.
+  that is not `close`, each state that stops it, a fault and a closed session at each slot, then the next run; the turn let go last.
 - `disks-stick`: with `erase` typed in place of `close` a key added by hand still opens; with `close`, on the next run, it does
   not, the passphrase does, and the server starts alone.
 

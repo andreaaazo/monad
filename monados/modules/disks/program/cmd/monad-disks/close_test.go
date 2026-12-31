@@ -250,6 +250,27 @@ func TestStickClosesAllOnceItBeganAlsoWhenItsSessionCloses(t *testing.T) {
 	}
 }
 
+func TestStickHoldsItsTurnUntilTheLastOlderKeyIsClosed(t *testing.T) {
+	t.Parallel()
+
+	for _, given := range []func() *trial{blankStick, olderStick} {
+		made := given()
+		made.slots[9] = "lost"
+		code, text, _ := attempt(t, made)
+		if code != 0 || text != stickOpens || len(made.letGo) != 2 ||
+			!maps.Equal(made.letGo, made.slots) {
+			t.Errorf("run() = %d, %q, lets its turn go with %v, and leaves %v",
+				code, text, made.letGo, made.slots)
+		}
+	}
+	failed := olderStick()
+	failed.slots[9], failed.fails = "lost", killsSlot("9")
+	if code, _, _ := attempt(t, failed); code != 70 || !maps.Equal(failed.letGo, failed.slots) {
+		t.Errorf("run() = %d, lets its turn go with %v, and leaves %v",
+			code, failed.letGo, failed.slots)
+	}
+}
+
 func TestTheFakeHeaderAnswersAsCryptsetup(t *testing.T) {
 	t.Parallel()
 
