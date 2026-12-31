@@ -29,6 +29,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (`iflag=direct`) through the PARTUUID, as at the start. An old stick has it too: two stop it (`blkid`).
 - The format gets the passphrase in `/tmp/recovery`; by `MONAD_RECOVERY_KEPT` the hook draws no other.
 - `/persist/monad/hosts/` holds this host's folder alone.
+- By the last screen, the other folder's secrets win over the ISO's, whatever their time.
 - gpg's agent ends at each exit: it would keep `/mnt` from a second format.
 - `ssh-keygen` writes the identity where `monad.ssh.hostKey` reads it, before the first start.
 
