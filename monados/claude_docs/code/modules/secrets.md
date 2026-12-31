@@ -43,8 +43,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## The command of the folder
 
 - `nix run path:.#secrets -- owner|sync`, in the owner's folder (ADR 0223), given by `lib.machines`:
-  `scripts/secrets/secrets` in the source of monad that its lock names. Nothing is built.
-- It refuses a place with no `flake.nix`, or with `contracts/host`, monad's own code. It starts even with no
+  `scripts/secrets/secrets` in the source of monad that its lock names. No build.
+- It refuses a place with no `flake.nix`, or with `contracts/host`, monad's own code. It starts with no
   `owner.pub`.
 - Nix copies the folder into the store, where every user of the PC reads. So both refuse a key in it, by
   its first bytes, once copied, as they say; `owner` makes none there.
@@ -57,8 +57,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   two, a key listed twice, and what the assertions refuse. A host with no `key.pub` is no reader yet, and is
   named; a key to take out that may be its own stops `sync`.
 - `sync --check` fails unless the plan is empty; `sync <copy>` gives the files of that owner alone a new
-  data key. Both show the end of each key to add; that of a host is
-  compared with its machine's before the passphrase (the user decided).
+  data key. Both show the end of each key to add, to compare
+  with its machine's before the passphrase (the user decided).
 - sops, which reads keys from the home too, starts with no variable but `SOPS_AGE_KEY`.
 - `owner` proves the passphrase, and never overwrites. It publishes with `mv --no-clobber`: `ln` fails
   on a USB stick's FAT (Linux 7.0, `fs/fat/namei_vfat.c`).
@@ -73,10 +73,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- No consumer yet. The first says how to make a value, adds its file to the machine's part (ADR 0195), and
-  starts its service as the description of `path` says. Its host chooses the file, by text and not
-  by a path, since the installer rewrites `host.nix` (trial).
-- No `sync` opens a file that no machine reads, moved to another person (trial).
+- No consumer yet. The first says how to make a value, and starts its service as `path` says. Its host chooses the file, by text and not by a path, since the installer rewrites `host.nix` (trial).
+  It settles too which one wins on a workstation installed again: the `cp` of the last screen keeps the ISO's.
+- No `sync` opens a file with no machine, given to another person (trial).
 - A VM of a host that reads a value needs the test key (`core/vm.nix`).
 - If GitGuardian flags `vm-test/key.txt`: a test credential (the user decided).
 - Not tried: a real stick.
