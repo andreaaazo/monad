@@ -147,9 +147,19 @@ request reads the whole context again.
 
 ## The skills
 
-The skills of `.claude/` act as the roles of an engineering company; the user, or
-`/manager-gestisci` in their place, starts each, in a session of its own (ADRs 0001, 0191). "The flow" and "The next step" of
-`claude_docs/skills.md` say which comes after which.
+The skills of `.claude/` act as the roles of an engineering company (ADR 0001). "The flow"
+and "The next step" of `claude_docs/skills.md` say which comes after which. The user alone
+starts `/manager-gestisci`, whose session starts the others in their place. You start one
+only (ADR 0218):
+
+- when the user asks for it: by its name, by its work ("fai la revisione"), or with a yes to
+  the one you named;
+- when the brief that started your session names that of `/manager-gestisci`, and that one
+  says so;
+- as the `Next step:` of a skill, in the same worktree, when that brief lets you go on.
+
+Even then, never start a review of a work in the session that made it, nor `/consegna`
+in one that the manager runs, since the manager delivers: name it, and stop.
 
 - A product idea: `/pm-definisci`. A change: `/implementa`, one increment at a time, with
   its critics and their fixes, then `/consegna`; before them `/progetta`, only for a
@@ -160,10 +170,11 @@ The skills of `.claude/` act as the roles of an engineering company; the user, o
   `/qa-analizza`. Before a launch: `/sre-analizza prr`. A failure: `/sre-indaga`. A
   question on a part: `/spiega`. Every session to its end, with the user away:
   `/manager-gestisci`.
-- Before you start a request, check which skills cover it, or would do it better with
-  their bar and critic (a change that reaches a deployment, the pipeline or a critical
+- Before you start any other request, check which skills cover it, or would do it better
+  with their bar and critic (a change that reaches a deployment, the pipeline or a critical
   part): name each, in the order of "The flow", the first with its argument ready to copy,
-  and why. Never start one, and never do their work without them unless the user asks.
+  and why, then wait. In doubt whether the user asked for a skill, name it and wait. Never
+  do their work without them unless the user asks.
 
 ## `claude_docs/` is Claude's
 
@@ -179,8 +190,9 @@ user asks (ADR 0001).
 - When the user shows a fault a skill let pass, write its row of "Escapes" of
   `claude_docs/skills.md` that turn; a fault of CI or of a deployment goes to
   `/sre-indaga`, which writes it once the cause is known.
-- A skill, or a rule of this file, improves only on the user's yes. When a fault passed a
-  skill, or its critic caught one that no line of its bar covers, propose the line that
-  would have caught it, word for word, and where it goes (the bar of the skill, or this
-  file when every session needs it), and let the user choose ("The proposal" of
+- A skill, or a rule of this file, improves only on the yes of the user, or of the session
+  of `/manager-gestisci` while they are away (ADR 0218). When a fault passed a skill, or
+  its critic caught one that no line of its bar covers, propose the line that would have
+  caught it, word for word, and where it goes (the bar of the skill, or this file when
+  every session needs it), and let them choose ("The proposal" of
   `claude_docs/skills/learning.md`).

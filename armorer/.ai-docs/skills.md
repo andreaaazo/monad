@@ -14,8 +14,8 @@ subagents. Part: `.ai-docs/skills/learning.md`, the measure and the lessons.
 - Each acts as a role of a large engineering company or of a leading design agency, the
   best in its field; a new one is
   named `<job>-<verb>`, as `/sre-indaga`.
-- Claude never starts one: the user does, or `/manager-gestisci`, which the user starts,
-  in a session of its own, from the root of the project (ADRs 0001, 0173).
+- When Claude starts one: "The skills" of `CLAUDE.md` and `AGENTS.md` (ADR 0174). It works
+  from the root of the project.
 
 | Skill | Role | What it does |
 | --- | --- | --- |
@@ -84,8 +84,7 @@ subagents. Part: `.ai-docs/skills/learning.md`, the measure and the lessons.
 Every reply of a skill ends with one line, `Next step:`, then the skill to start, in the
 worktree of the work, with the path of the report it acts on and the numbers, exact and
 ready to copy, or "none", with its reason in a few words. A path, never a subject alone:
-subjects collide between kinds of report. The skill names it and never starts it: the
-user does, in a new session (ADR 0001). When the run stops on "not ready", the next step
+subjects collide between kinds of report. When the run stops on "not ready", the next step
 is what unblocks it. A run that made the fixes of a review or a crit "ready with fixes",
 or that answers a second one, names the step that follows "ready", never a new review or
 crit (ADR 0016).
@@ -133,20 +132,20 @@ crit (ADR 0016).
 - No tool of the project in its text: it names what to find, and finds the tool from
   "Commands" of `CLAUDE.md` and `AGENTS.md`, the files of the project, or what the machine
   has.
-- What keeps it for the user to start, once for each of the two that read it:
-  `disable-model-invocation: true` in its front matter for Claude Code, and
-  `allow_implicit_invocation: false` in its `agents/openai.yaml` for Codex, which reads
-  the skill through its link in `.agents/skills/` (`.ai-docs/codex.md`).
+- A `description` of at most 250 characters, since every session reads it.
+- Only `/manager-gestisci` holds what keeps a skill for the user to start, once for each of
+  the two that read it: `disable-model-invocation: true` in its front matter for Claude
+  Code, with which the Skill tool refuses, and a subagent that preloads the skill gets
+  nothing, in silence (trial, Claude Code 2.1.358); and `allow_implicit_invocation: false`
+  in its `agents/openai.yaml` for Codex (`.ai-docs/codex.md`).
 
 ## How a skill changes
 
 - A skill is added, or its structure changed, only when the user asks (ADR 0001). A new
-  one comes with its `agents/openai.yaml` and its link in `.agents/skills/`.
+  one comes with its link in `.agents/skills/`.
 - A fault it let pass, found by the user, CI or a deployment, is recorded in "Escapes"; a
-  fault its critic caught gets a lesson. When no line of its bar covers the fault, Claude
-  proposes the line that would have caught it, in its bar or in `CLAUDE.md` and
-  `AGENTS.md` (for `/revisiona` and `/direzione-critica`, with a case of `.ai-docs/evals/`
-  when one can be seeded), and the user chooses: `.ai-docs/skills/learning.md`.
+  fault its critic caught gets a lesson. When no line of its bar covers it, the line that
+  would have caught it is proposed: `.ai-docs/skills/learning.md`.
 - Reports of 2026-12-24 call eight lines of the skills waiting for the yes of the user. They
   are in since that day, in the words of `.ai-docs/reports/reviews/2026-12-24-skill-lines.md`,
   but for the second: since 2026-12-25 `/implementa` asks a test for what a sentence takes from
@@ -170,6 +169,7 @@ crit (ADR 0016).
 | every skill | 3 | 0 | 0 | 2026-12-21, `/sistema-progetta`, below |
 | `/ricerca-analizza` | 2 | 0 | 0 | 2026-12-19: a plan asked about participants before saying a plan is a study with people; a landscape of the system's colour started from a deferred application. Phase 1 now says what the mode delivers; Phase 2 respects the recorded scope (`.ai-docs/reports/research/2026-12-19-landscape-chromatic-direction.md`) |
 | `/implementa` | 0 | 2 | 0 | 2026-12-30: a test left to a clock the order in which a context and its page end, and the browser package says two things of that end. CI was red by chance, on a commit of documents. The checklist of `/revisiona`, "Tests", now has the line that would have caught it (`.ai-docs/reports/incidents/2026-12-30-end-of-a-browser.md`). The one of the same day on the decimals of pairs stayed out, with one case alone (`.ai-docs/reports/incidents/2026-12-30-decimals-of-pairs.md`) |
+| `/consegna` | 1 | 0 | 0 | 2026-12-31: 90 of 284 pull requests of the repository spoke of an "owner", as if another than their author had asked for the work. "Rules of this repo" now says in whose voice they read |
 | `/sistema-progetta` | 1 | 0 | 0 | 2026-12-21: the report of the colour engine said the rejected solver passes every pair, and left out three constraints it fails, which its own `source/constraints.txt` records. "Role and bar" now asks that each check is reported whole (`.ai-docs/reports/systems/2026-12-21-colour-engine.md`) |
 
 ## Open points

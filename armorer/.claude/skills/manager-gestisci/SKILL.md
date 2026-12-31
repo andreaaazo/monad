@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: manager-gestisci
-description: Run every session of the repository as the engineering manager who stands in for the user would, until the board is empty: each open session, worktree and pull request read, each work given to the skill that covers it, its questions answered here, its pull request opened and merged once its own checks are green, and its session closed once nothing of it is left; it asks the user nothing, and ends with what it decided and what only the user can do.
+description: Run every open session of the repository in the place of the user, who is away, until the board is empty, giving each work its skill, answering, merging on green checks and closing, then report what it decided; only the user starts it.
 argument-hint: "[what to bring to the end; stato, to be told and nothing more; empty for the whole board]"
 disable-model-invocation: true
 disallowed-tools: WebFetch
@@ -56,17 +56,21 @@ on the user's delegation", never as the user's.
 
 By starting it the user lets this session alone, until its report:
 
-- start the skills, each in a session of its own, and answer them;
+- start the skills, each in a session of its own, or let one that you started go on with
+  its next ones, and answer them;
+- decide each line that a session proposes for a skill or for the rules of every session,
+  by "The proposal" of `.ai-docs/skills/learning.md`;
 - push the branch of a work, open its pull request in the name of the user, and have it
   merged once its checks are green;
 - close a session, its worktree and its branches, as "Close" says.
 
-This permission is not passed on by a message: the other sessions stop at their commit,
-and this one pushes. It never covers:
+Only the start of a skill is passed on, to a session whose brief names this one: the others
+stop at their commit, and this one pushes. This permission never covers:
 
 - a one-way door (`.claude/skills/revisiona/checklist.md`), a sign-off that the docs of the
-  project keep for the user, or a new line for a skill or for `CLAUDE.md`, without the
-  user's own yes on that point: the work ships without that part, or stops before its merge;
+  project keep for the user, or what `.ai-docs/skills/learning.md` leaves to the user
+  alone, as a new skill, a gate made weaker or a permission made wider, without the user's
+  own yes on that point: the work ships without that part, or stops before its merge;
 - a push to the default branch, a forced one, or a change to the settings of the forge;
 - a release, a published version, or a merge that starts one or a deployment, unless the
   user said so when they started this skill; money, a real disk, a higher privilege;
@@ -102,10 +106,13 @@ and this one pushes. It never covers:
   - whole checks and virtual machines run one at a time on the whole machine, each as
     `flock ~/.local/state/monad/heavy.lock <command>`, in the background: make that folder
     before the first session;
+  - whether it goes on by itself with its `Next step:`, and up to which skill: in the same
+    worktree, never with a review of its own work or with `/consegna`; the numbers that a
+    step leaves to approve are a question to this session;
   - it ends at its commit: no push. It then writes here the commit, what only CI will
     show, and what is lost if it is closed.
 - A session that was already open is told, by message, what the brief says from its
-  questions on.
+  questions on, but not to go on: a message alone starts no skill there.
 - Two works that change the same files go one after the other.
 
 ## While it runs
@@ -162,7 +169,8 @@ has none: a question answered, a work that another replaced, one that nobody own
   running; the settings of the forge as you found them.
 - At most 200 words, with no question:
   1. what is in the default branch, by pull request, and whether it is green;
-  2. what you decided that the user may not expect, and how to go back;
+  2. what you decided that the user may not expect, each line of a skill or of the rules of
+     every session among it, and how to go back;
   3. what was not verified;
   4. what only the user can do, each with its command and when it is needed; "nothing"
      when it is so.

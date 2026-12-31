@@ -3,9 +3,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: consegna
-description: Ship a work as a release engineer would, once every check passed and no review holds it back: its worktree brought up to date with the default branch, its conflicts resolved there, and the work brought into the checkout of the user squashed and not committed; one increment, one commit and a pull request that tells the reviewer what changed, why, how it was tested, what it risks and the way back, and what the owner checks after the deployment, from the reports on disk so that a new session ships too, without running the commands.
+description: Ship the finished work of a worktree, brought up to date with the default branch, verified, and squashed into the checkout of the user, not committed, with the commands for the commit and the pull request.
 argument-hint: "[context for the pull request]"
-disable-model-invocation: true
 disallowed-tools: Agent WebFetch
 ---
 
@@ -38,8 +37,8 @@ to this:
   is not committed, and each untracked file. Started outside the worktree of a work, ask
   which work ships, and enter its worktree.
 - The reports and docs that the runs of this change wrote in `.ai-docs/`, and each
-  line of a bar or of `CLAUDE.md` the user said yes to in those runs, belong to it. A
-  report of an analysis with no code change ships alone, as its own change.
+  line of a bar or of `CLAUDE.md` accepted in those runs, belong to it. A report of an
+  analysis with no code change ships alone, as its own change.
 - Read the contributing guide and the pull request template, where the forge reads them.
 - Read where the change comes from: the report of the implementation,
   `implementation-<subject>` in `.ai-docs/reports/reviews/`, with the proof of each
@@ -110,6 +109,9 @@ to this:
   named to the user, who adds it.
 - The body of the pull request fills that template, in a file outside the repo, since it
   lives on the forge: under its headings, or these when it has none, and nothing else:
+  - The title and the body read as written by their author, who designs and codes the
+    project: "I", or no subject (the user decided). Never "the owner" or "the user", but for
+    who owns a machine, nor that a session, a delegation or an approval settled a point.
   - Summary: what changes and why, in two lines; a one-way door is said in its first
     line. A change that fixes what an open issue reports, such as the alert of a red run,
     ends the Summary with `Closes #<number>`, found among the open issues of the forge, so
