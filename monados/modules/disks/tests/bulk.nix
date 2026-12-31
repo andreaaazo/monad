@@ -106,7 +106,7 @@ in
           "The data disk is not mounted: /dev/disk/by-id/ata-example" \
           "Until it is, nothing can be saved in its folders: /persist/bulk/data /persist/bulk/vms" \
           "Connect it the same way as before, and restart. If that does not help, read" \
-          "\"The PC Does Not Find Its Disk\" in /persist/monad/monados/installer/README.md." |
+          "\"The PC Does Not Find Its Disk\" in https://github.com/andreaaazo/monad/blob/stable/monados/installer/README.md" |
           tee /run/missing-data-disk >&2
         exit 1
       '';

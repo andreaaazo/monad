@@ -4,13 +4,28 @@
 
 { inputs, lib, ... }: {
   testGivesAnOwnerTheirMachinesAndWhatWorksOnThemAlone = {
-    expr = lib.attrNames (
+    expr = lib.mapAttrs (_: lib.attrNames) (
       (import ../template/flake.nix).outputs { monad = inputs.self; }
     );
+    expected = {
+      apps = [ "x86_64-linux" ];
+      lib = [
+        "inMemory"
+        "secrets"
+      ];
+      nixosConfigurations = [ ];
+      packages = [ "x86_64-linux" ];
+    };
+  };
+
+  testNamesAnIsoForEachHostOfTheFolder = {
+    expr = lib.attrNames (inputs.self.lib.machines ../.).packages.x86_64-linux;
     expected = [
-      "lib"
-      "nixosConfigurations"
-      "packages"
+      "cloud"
+      "iso"
+      "iso-lando"
+      "iso-r2d2"
+      "iso-vader"
     ];
   };
 }

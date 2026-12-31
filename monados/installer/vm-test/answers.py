@@ -37,7 +37,6 @@ WAITS = ("answer", "follow", "hear")
 WRITTEN = {
     "git": {"author": "Alice Rossi", "email": "alice@example.org"},
     "keyboards": {},
-    "repository": "rossi/hosts",
     "role": {
         "workstation": {
             "audio": "fast",
@@ -78,7 +77,6 @@ SYSTEMCTL = """systemctl() {
 FAST, NEAR, WIDE = ("QEMU NVMe Ctrl", "QEMU USB", "QEMU HARDDISK")
 
 SERVED = {
-    "repository": "rossi/hosts",
     "role": {
         "server": {
             "disks": {
@@ -213,7 +211,6 @@ def prepare_server(command: list[str]) -> None:
     kinds = ("Is this disk a hard disk or an SSD", ("SSD",))
     ways = "These disks can work in two ways"
     answers = steps.serve(
-        "rossi/hosts",
         disks,
         kinds,
         (ways, ("Fast",)),
@@ -241,19 +238,15 @@ def choose() -> None:
     expect(steps.choose(shown, QUESTION, ("fast, 64 GiB, nvme-one",)), "3")
 
 
-def find_titles() -> None:
-    for title, screen in {
-        steps.USER_TITLE: "user\nPerson who uses the machine, by",
-        steps.REPOSITORY_TITLE: "repository\nRepository on GitHub, as",
-    }.items():
-        name, _, described = screen.partition("\n")
-        offered = "  1) alice"
-        before = f"the {name} is public\n{offered}\n"
-        log = f"{before}{name}\n{KERNEL}{described}\n{offered}"
-        expect(steps.choose(prints(log), title, ("alice",)), "1")
-        console = prints(log)
-        steps.hear(console, title, PATIENCE)
-        expect(list(console.last_lines.queue), [offered])
+def find_title() -> None:
+    offered = "  1) alice"
+    before = f"the user is public\n{offered}\n"
+    described = "Person who uses the machine, by"
+    log = f"{before}user\n{KERNEL}{described}\n{offered}"
+    expect(steps.choose(prints(log), steps.USER_TITLE, ("alice",)), "1")
+    console = prints(log)
+    steps.hear(console, steps.USER_TITLE, PATIENCE)
+    expect(list(console.last_lines.queue), [offered])
 
 
 def refuse(name: str) -> None:
@@ -305,6 +298,23 @@ def hear() -> None:
     else:
         told = "nothing"
     expect(told, "the console never said never")
+
+
+def read_value() -> None:
+    typed = 'echo "key=[$(cat key)]"'
+    cut = f"{typed}\nkey=[root {KERNEL}400]"
+    for value, wanted in {
+        "root [0-9]+": "went on",
+        "root 40": "key is 'root 400', not 'root 40'",
+    }.items():
+        console = prints(cut)
+        expect(tell(steps.read_value, console, "key", value), wanted)
+    empty = prints(f"{typed}\nkey=[]")
+    expect(
+        tell(steps.read_value, empty, "key", "root"), "key is '', not 'root'"
+    )
+    mute = tell(steps.read_value, prints(typed), "key", "root", dt.timedelta())
+    expect(mute.startswith("the console never said key="), wanted=True)
 
 
 def hear_a_screen_of_the_bios() -> None:
@@ -495,8 +505,9 @@ if __name__ == "__main__":
         prepare_workstation([questions, workstation])
         prepare_server([questions, server, REAL])
         choose()
-        find_titles()
+        find_title()
         hear()
+        read_value()
         hear_a_screen_of_the_bios()
         reply()
         greet()

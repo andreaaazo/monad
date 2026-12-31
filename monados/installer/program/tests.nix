@@ -27,7 +27,7 @@ let
 
   inherit (host.role.fields.workstation.fields) disks hibernation;
 
-  inherit (host) repository user;
+  inherit (host) user;
 
   inherit (person.fields) git;
 
@@ -53,7 +53,6 @@ in
   testAsksOnlyWhatAHostFileMaySay = {
     expr = lib.attrNames host;
     expected = [
-      "repository"
       "role"
       "stateVersion"
       "timeZone"
@@ -92,10 +91,10 @@ in
     ];
   };
 
-  testAsksWhoThePersonIsAndWhereTheHostsAre = {
+  testAsksWhoThePersonIsAndWhoUsesTheHost = {
     expr = lib.mapAttrs (_: field: removeAttrs field [ "description" ]) {
       inherit (git.fields) author email;
-      inherit repository user;
+      inherit user;
     };
     expected = {
       author = {
@@ -105,10 +104,6 @@ in
       email = {
         kind = "text";
         pattern = "[^[:cntrl:][:space:]<>@]+@[^[:cntrl:][:space:]<>@]+";
-      };
-      repository = {
-        kind = "text";
-        pattern = "[A-Za-z0-9-]+/[A-Za-z0-9_-]+";
       };
       user = {
         kind = "text";
@@ -171,12 +166,11 @@ in
   testExplainsEverySetting = {
     expr = lib.mapAttrs (_: field: field.description) {
       inherit (git.fields) author email;
-      inherit hibernation repository;
+      inherit hibernation;
     };
     expected = lib.mapAttrs (_: option: option.description) {
       inherit (options.monad.disks) hibernation;
       inherit (options.monad.home.git) author email;
-      repository = options.monad.nix.origin;
     };
   };
 
@@ -227,11 +221,6 @@ in
       type = "ThrownError";
       msg = "The installer does not know how to ask for";
     };
-  };
-
-  testTiesTheCopyToTheRepositoryOfTheHost = {
-    expr = (plan config).origin;
-    expected = "https://github.com/rossi/hosts.git";
   };
 
   testPutsTheLogAtTheRootOfThePersistence = {

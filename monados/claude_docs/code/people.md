@@ -49,15 +49,10 @@ machines (the user decided, ADR 0075): no logic (principle 12). Here they are in
   complete is left as they are.
 - For a server only real people with a key, never someone new
   (`claude_docs/code/installer/program/internal/interview.md`).
-- The test of the ISO types `tester` at once, as nobody in its repository is real. `test:unit`
-  reads that from the ISO with Nix, as the installer does, and tries the list with `alice`.
+- The test of the ISO types `tester` at once, as its folder has nobody. `test:unit` reads that from
+  the ISO with Nix, as the installer does, and tries the list with `alice`.
 - It says when a file is new: a mistyped `user` in `host.nix` shows.
-- After `user` it asks `repository`, offering "another one" and those of the other hosts of
-  that person, each once, with its hosts. None is taken unasked: root's code comes from
-  there (ADR 0075).
-- Only a host that lacks its `repository` reads the others. One it cannot read, or with a
-  malformed one, stops it by name: left out unsaid, it could be the right one. So the two
-  questions come after the role, with no answer to lose.
+- It never reads another host.
 - `schema.nix` reads a pattern in the type: `user` replaces the description, where it was.
 
 ## Changing the name
@@ -85,5 +80,5 @@ machines (the user decided, ADR 0075): no logic (principle 12). Here they are in
 
 - A mistyped email of the right shape passes: no test knows the right one.
 - A folder whose name cannot be a login (`Rossi`) passes until a host names it.
-- The copy of the repository on a machine holds every person: open, for the first machine
+- The folder on a workstation, and the stick of its ISO, hold every person: open, for the first machine
   that strangers can reach.

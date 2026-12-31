@@ -81,6 +81,17 @@ let
     };
   };
 
+  keyless =
+    files:
+    lib.recursiveUpdate (host "age1pq1none" files) {
+      config.monad.host.recipient = ./absent/key.pub;
+    };
+
+  enrolled = sealed "enrolled" [
+    "age1pq1lost"
+    "age1pq1owner"
+  ];
+
   owner = stored "owner.pub" "age1pq1owner\n";
 
   neighbour = stored "owner.pub" "age1pq1neighbour\n";
@@ -305,7 +316,7 @@ in
 
   testRefusesAFileBesideNoOwner =
     refusal
-      "/beta/owner.pub is not in Git: run git add on it, or, when it does not exist, make the key of this person with task secrets:owner -- beta COPY COPY"
+      "/beta/owner.pub: take it back from your copy of this folder or, when this person never had a key, make one with nix run path:.#secrets -- owner beta COPY COPY"
       {
         people = {
           alpha = person owner [ ];
@@ -321,15 +332,51 @@ in
         people.alpha = person owner [ ];
       };
 
-  testRefusesAHostWithoutItsKey = refusal "no key.pub in the folder of alpha" {
-    hosts.alpha.config.monad = {
-      host.recipient = ./absent/key.pub;
-      secrets = {
-        enable = true;
-        values = { };
-      };
-    };
+  testPlansTheOthersWhileAHostWaitsForItsKey = {
+    expr =
+      let
+        shared = sealed "shared" [ "age1pq1owner" ];
+        left = sealed "left" [
+          "age1pq1gone"
+          "age1pq1owner"
+        ];
+        changes = plan {
+          people.alpha = person owner [
+            left
+            shared
+          ];
+          hosts = {
+            beta = host "age1pq1beta" [ shared ];
+            waiting = keyless [ shared ];
+          };
+        };
+      in
+      map (file: { inherit (changes.${baseNameOf file}) add remove; }) [
+        left
+        shared
+      ];
+    expected = [
+      {
+        add = { };
+        remove = [ "age1pq1gone" ];
+      }
+      {
+        add."host beta" = "age1pq1beta";
+        remove = [ ];
+      }
+    ];
   };
+
+  testNeverTakesOutAKeyThatMayBeOfAHostWithNone =
+    refusal
+      "lists a key of nobody here, which may be the one of lost, with no key.pub in its folder: bring that key.pub from the machine or, when it is not installed yet, take its value away until it is"
+      {
+        people.alpha = person owner [ enrolled ];
+        hosts = {
+          beta = host "age1pq1beta" [ ];
+          lost = keyless [ enrolled ];
+        };
+      };
 
   testRefusesOneKeyForTwoHosts =
     refusal "one key is given to host alpha and host beta"
@@ -396,18 +443,21 @@ in
     refusal "the key of person alpha is not a post-quantum age key"
       { people.alpha = person (stored "owner.pub" "age1pqowner\n") [ ]; };
 
-  testRefusesAFileOutsideTheRepo = refusal "is not a [*].sops.json file" {
+  testRefusesAFileOutsideTheFolder = refusal "is not a [*].sops.json file" {
     hosts.alpha = host "age1pq1alpha" [ (sealed "values" [ "age1pq1owner" ]) ];
   };
 
-  testRefusesAKeyListedTwice = refusal "lists a key twice" {
-    people.alpha = person owner [
-      (sealed "values" [
-        "age1pq1owner"
-        "age1pq1owner"
-      ])
-    ];
-  };
+  testRefusesAKeyListedTwice =
+    refusal
+      "lists a key twice, which sops cannot undo: take the file back from before that, from your copy of this folder or from /etc/monad of a machine that reads it"
+      {
+        people.alpha = person owner [
+          (sealed "values" [
+            "age1pq1owner"
+            "age1pq1owner"
+          ])
+        ];
+      };
 
   testRefusesTheKeyOfTheVmTestInAFileNoHostReads =
     refusal "lists the key of the VM test"
@@ -448,7 +498,7 @@ in
           {
             declared = lib.attrNames (sops settings).secrets;
             warned = lib.length (
-              lib.filter (lib.hasInfix "on the PC of the owner, run task secrets:sync -- COPY, with a copy of the key of the owner") (
+              lib.filter (lib.hasInfix "in your folder, on your PC, run nix run path:.#secrets -- sync COPY, with a copy of the key of the owner") (
                 warned settings
               )
             );

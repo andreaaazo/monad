@@ -30,12 +30,10 @@ QUESTION = dt.timedelta(minutes=2)
 ROLE = r"role\.workstation"
 SERVER = r"role\.server"
 USER_TITLE = r"user\n?Person who uses the machine"
-REPOSITORY_TITLE = r"repository\n?Repository on GitHub"
 AGREED = "another way means to install again"
 ANSWERS: Answers = (
     ("Exactly one", ("workstation",)),
     (USER_TITLE, PERSON),
-    (REPOSITORY_TITLE, "rossi/hosts"),
     (rf"{ROLE}\.audio", ("fast",)),
     (rf"{ROLE}\.bluetooth", ("fast",)),
     (rf"{ROLE}\.desktop", ("hyprland",)),
@@ -63,6 +61,19 @@ NOTHING = "No bootable option or device was found"
 RUN = 'echo "installer began: $?"; {}; echo "installer ended: $?"'
 WORDS = r"(?:[cbdefghijklnrtuv]{8}[- ]){7}[cbdefghijklnrtuv]{8}"
 
+FOLDER = " ".join(
+    (
+        "./.gitignore",
+        "./flake.lock",
+        "./flake.nix",
+        f"./hosts/{HOST}/facter.json",
+        f"./hosts/{HOST}/host.nix",
+        f"./hosts/{HOST}/key.pub",
+        f"./people/{PERSON}/person.nix",
+    )
+)
+UPDATES = "path:/persist/monad"
+
 CHECKS = {
     "state": "systemctl is-system-running --wait"
     " || systemctl status --lines=30 --no-pager"
@@ -71,10 +82,13 @@ CHECKS = {
     "failed": "systemctl --failed --quiet --plain | wc -l",
     "host": "hostname",
     "repository": "stat --format '%U %a' /persist/monad",
-    "revision": "git -C /persist/monad config get monad.revision",
-    "origin": "git -C /persist/monad remote get-url origin",
+    "folder": "(cd /persist/monad && find . -type f | LC_ALL=C sort)"
+    " | paste --serial --delimiters ' '",
+    "revision": "nixos-version --configuration-revision",
+    "updates": "echo $NH_FLAKE",
     "email": "git config get user.email",
-    "system": "grep --count workstation /persist/monad/monados/hosts/*/host.nix"
+    "system": "grep --count --with-filename workstation"
+    " /persist/monad/hosts/*/host.nix"
     " | grep trial",
     "log": "stat --format '%U %a' /persist/installer.log",
     "bound": "test /var/log -ef /persist/var/log && echo bound",
@@ -101,7 +115,7 @@ def read_run(machine: QemuMachine) -> str:
     return re.split(BEGAN, read_console(machine))[-1]
 
 
-def hear(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
+def hear(machine: QemuMachine, text: str, timeout: dt.timedelta) -> str:
     said, end = "", time.monotonic() + timeout.total_seconds()
     with machine.nested(f"waiting for {text} to appear on console"):
         while not re.search(text, said):
@@ -110,6 +124,7 @@ def hear(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
                 raise AssertionError(message)
             with suppress(Empty):
                 said += re.sub(CUTS, "", machine.last_lines.get(timeout=1))
+    return said
 
 
 def follow(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
@@ -188,13 +203,10 @@ def choose(machine: QemuMachine, question: str, names: tuple[str, ...]) -> str:
         time.sleep(0.1)
 
 
-def serve(
-    repository: str | tuple[str, ...], disks: tuple[str, ...], *others: Answer
-) -> Answers:
+def serve(disks: tuple[str, ...], *others: Answer) -> Answers:
     return (
         ("Exactly one", ("server",)),
         (USER_TITLE, ("alice",)),
-        (REPOSITORY_TITLE, repository),
         (rf"{SERVER}\.disks", disks),
         *others,
         (AGREED, "y"),
@@ -251,9 +263,25 @@ def unlock(machine: QemuMachine) -> None:
     raise AssertionError(message)
 
 
-def expect(machine: QemuMachine, name: str, run: str, value: str) -> None:
-    machine.send_console(f'echo "{name}=[$({run})]"\n')
-    hear(machine, rf"{name}=\[{value}\]", BOOT)
+def read_value(
+    machine: QemuMachine, name: str, value: str, timeout: dt.timedelta = BOOT
+) -> None:
+    shown = rf"{name}=\[(?!\$\()([^\]]*)\]"
+    found = re.findall(shown, hear(machine, shown, timeout))[-1]
+    if not re.fullmatch(value, found):
+        message = f"{name} is {found!r}, not {value!r}"
+        raise AssertionError(message)
+
+
+def expect(
+    machine: QemuMachine,
+    name: str,
+    run: str,
+    value: str,
+    timeout: dt.timedelta = BOOT,
+) -> None:
+    reply(machine, f'echo "{name}=[$({run})]"')
+    read_value(machine, name, value, timeout)
 
 
 def log_in(machine: QemuMachine) -> None:
