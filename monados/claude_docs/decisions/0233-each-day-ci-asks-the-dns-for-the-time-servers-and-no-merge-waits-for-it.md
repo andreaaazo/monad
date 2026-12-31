@@ -14,8 +14,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Context
 
 A machine that lost its clock finds three time servers by the addresses of `modules/network/clocks.json`. One that moved shows
-nowhere, and two leave it with no time. This wins on the risk "An address that moved" of ADR 0207, whose proof was "none". The
-design: `claude_docs/reports/designs/2026-12-31-the-clock-of-a-machine-that-lost-it.md`.
+nowhere, and two leave it with no time: a risk of ADR 0207 with no proof, on which this wins. Design:
+`claude_docs/reports/designs/2026-12-31-the-clock-of-a-machine-that-lost-it.md`.
 
 Constraints of the manager session, for the user: in CI and on no machine; no new channel, secret or permission; only a person
 writes the file.
@@ -30,17 +30,17 @@ writes the file.
 
 | Option | Loud | Stops nothing | Essential |
 | --- | --- | --- | --- |
-| Status quo | no: only `chronyc -N sources`, on each machine | yes | nothing |
-| A. A job of Settings | within a day, by its issue | yes | a script and a job |
-| B. A job of monadOS Release, by the design | within a week | to ask again by hand can publish a release | the same |
-| C. A check of each pull request | when somebody works | no: a network fault stops a merge | a script |
+| Status quo | no: only `chronyc`, on each machine | yes | nothing |
+| A. A job of Settings | within a day | yes | a script and a job |
+| B. A job of monadOS Release, by the design | within a week | asked again by hand, it can publish | the same |
+| C. A check of each pull request | when somebody works | no: the network stops a merge | a script |
 | D. A workflow of its own | as A | yes | one more workflow |
 
 ## Decision
 
 - Chosen: A. It wins on 1 and 2 over B, on 3 over D.
-- Each address of the file must be in the answer; the lists are never compared, since Cloudflare gives two in any order.
-- No answer is asked again, of a second operator too, and is red by its own words.
+- Each address of the file must be in the answer; the lists are never compared: Cloudflare gives two.
+- Two resolvers must say that it is gone. A silence is asked again, then red by its own words.
 - Details: `claude_docs/topics/ci.md`.
 
 ## Rejected
@@ -56,11 +56,11 @@ writes the file.
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
-| A failure of the network taken for an address that moved | only NOERROR and NXDOMAIN are answers | `scripts/clocks/test_check.py` |
-| The check passes on its own file | it asks two resolvers by address, never the machine's | the same test, word for word |
+| A silence, or a filter, taken for an address that moved | both must say it | `scripts/clocks/test_check.py` |
+| The runner reaches no resolver, each morning | HTTPS, the port of the checkout | the first run on GitHub |
+| The check passes on its own file | it asks resolvers by address | the same test |
 | The job, its schedule or its task goes, or a pull request waits for it | `tools/maps` compares them | `test_docs.py` |
-| A red that lasts hides one of Compare | each red names the jobs that failed | `test_alert.py`; that somebody reads it is a hope |
-| A forged answer | TLS, with the name checked | trial |
+| A red that lasts hides one of Compare | each red names its jobs | `test_alert.py`; its reader is a hope |
 
 ## Confirmation
 
@@ -68,7 +68,8 @@ writes the file.
 
 ## Critique
 
-- PENDING: no critic read it.
+- Quad9 filters names, and it alone was believed (important). Accepted: both must say it.
+- Port 853 closed, red each day (important). Accepted: HTTPS.
 
 ## Consequences
 

@@ -157,11 +157,14 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Time servers, a job of Settings, runs `clocks:check` each day at 06:23, and by hand: each address of
   `modules/network/clocks.json` must be in the answer of the DNS for its name (ADR 0233). An address
   that the DNS has and the file has not is no fault.
-- It asks Quad9 over TLS by its own address: the resolver of a monadOS machine answers with that very
-  file, always green (`claude_docs/code/modules/network/time.md`).
-- No answer, a SERVFAIL or a certificate refused, for which `dig` exits 0 (trial), goes to Cloudflare,
-  then to each once more, in two minutes. Then it is red too, by other words: "no answer", exit 69,
-  against "no longer an address", exit 1.
+- It asks Quad9 by its own address: the resolver of a monadOS machine answers with that very file,
+  always green (`claude_docs/code/modules/network/time.md`). By HTTPS, on the port of the checkout.
+- An address is gone, exit 1, only when Cloudflare says so too: Quad9 answers NXDOMAIN for a name it
+  filters (trial).
+- No answer, a SERVFAIL or a certificate refused, for which `dig` exits 0 (trial), is asked again, three
+  times each in at most five minutes. Then it is red by other words, "no answer", exit 69.
+- Of an answer the log gets the status and the addresses alone: `dig` prints other words of it as they
+  are, and a runner reads commands in its log.
 - It writes nothing. Its message has the command that a new address must pass: the certificate of the
   name on port 4460.
 - `tools/maps` lets no other task or workflow run it: a time server that moves stops no merge.
@@ -187,7 +190,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - In three runs Test (programs) took 316 to 404 s, Test (Nix) 311 to 366, under ADR 0175's model.
   None is red near its 15 minutes, as a slice is: a task knows no time of its job.
 - A `run` can still hide its failure by a flag, or in a script of ours.
-- Not yet seen on GitHub: Time servers, whose runner must reach port 853 of Quad9.
+- Not yet seen on GitHub: Time servers. If its runner reaches neither resolver, it is red each morning.
 - `tools/maps` accepts another key or step in the keyless Checks and Lockfiles, and
   another `read` at the top of a workflow, but `labels.yml`.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.

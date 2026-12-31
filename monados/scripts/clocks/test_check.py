@@ -31,32 +31,38 @@ case ${!#} in
 esac
 """
 DIG = """#!/usr/bin/env bash
+[[ ${SECONDS_LEFT:-} == 6 ]] || exit 3
 echo "$*" >>"${WORK}/asked"
 question=${*: -3:1}.${!#}
-nth=$(grep --count --fixed-strings -- "-t ${*: -3:1} -q ${!#}" "${WORK}/asked")
-said=${WORK}/said/${question}.${nth}
-[[ -e ${said} ]] || said=${WORK}/said/${question}
-cat -- "${said}"
-[[ $(<"${said}") != *'no servers could be reached' ]] || exit 9
+nth=$(grep --count --line-regexp --fixed-strings -- "$*" "${WORK}/asked")
+for said in "${question}${2}.${nth}" "${question}${2}" "${question}"; do
+  [[ ! -e ${WORK}/said/${said} ]] || break
+done
+cat -- "${WORK}/said/${said}"
+[[ $(<"${WORK}/said/${said}") != *'no servers could be reached' ]] || exit 9
+"""
+TIMEOUT = """#!/usr/bin/env bash
+SECONDS_LEFT=${1} exec "${@:2}"
 """
 SLEEP = """#!/usr/bin/env bash
 echo "sleep $*" >>"${WORK}/asked"
 """
 SILENT = """\
-;; Connection to 9.9.9.9#853(9.9.9.9) for one.example failed: timed out.
+;; Connection to 9.9.9.9#443(9.9.9.9) for one.example failed: timed out.
 ;; no servers could be reached
 """
 FORGED = """\
-;; TLS peer certificate verification for 9.9.9.9#853 failed: hostname mismatch
+;; TLS peer certificate verification for 9.9.9.9#443 failed: hostname mismatch
 """
 
 
-def answer(*records: str, status: str = "NOERROR") -> str:
+def answer(*records: str, status: str = "NOERROR", why: str = "") -> str:
     head = (
         ";; Got answer:\n"
         f";; ->>HEADER<<- opcode: QUERY, status: {status}, id: 47536\n"
         f";; flags: qr rd ra; QUERY: 1, ANSWER: {len(records)}, ADDITIONAL: 1\n"
         "\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n"
+        f"; EDE: 22 (No Reachable Authority): ({why})\n"
     )
     return "\n".join((f"{head};; ANSWER SECTION:", *records, ""))
 
@@ -64,13 +70,23 @@ def answer(*records: str, status: str = "NOERROR") -> str:
 def asked(resolver: str, name: str, kind: str) -> str:
     address, host = resolver.split()
     return (
-        f"-r @{address} +tls +tls-ca +tls-hostname={host} +tries=1 +time=5 "
+        f"-r @{address} +https +tls-ca +tls-hostname={host} +tries=1 +time=5 "
         f"+noall +comments +answer -t {kind} -q {name}"
     )
 
 
 QUAD9 = "9.9.9.9 dns.quad9.net"
 CLOUDFLARE = "1.1.1.1 cloudflare-dns.com"
+WORDS = "::error::a ##[error]b, status: NOERROR, $(touch c)"
+BROKEN = f";; Got bad packet: FORMERR\n12 bytes\n00 01  {WORDS}\n"
+SILENCES = (
+    BROKEN,
+    SILENT,
+    FORGED,
+    "",
+    answer(status="SERVFAIL", why=WORDS),
+    answer(status="REFUSED"),
+)
 ONE = answer("one.example.\t5\tIN\tA\t192.0.2.12")
 QUESTIONS = (
     ("one.example", "A"),
@@ -98,6 +114,7 @@ class CheckTest(unittest.TestCase):
         for name, text in (
             ("bin/nix", NIX),
             ("bin/sleep", SLEEP),
+            ("bin/timeout", TIMEOUT),
             ("pinned/bin/dig", DIG),
         ):
             (self.work / name).write_text(text)
@@ -149,23 +166,20 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(said, "")
         self.assertEqual(self.asked(), EACH_ONCE)
 
-    def test_an_address_that_is_gone_is_red_at_once(self) -> None:
+    def test_an_address_that_both_resolvers_lost_is_red_at_once(self) -> None:
         given = answer("one.example.\t5\tIN\tA\t192.0.2.123")
-        for question, gone, text, now in (
-            ("A.one.example", "192.0.2.12", given, "192.0.2.123"),
-            ("A.one.example", "192.0.2.12", answer(), "none"),
-            ("AAAA.one.example", "2001:db8::12", answer(), "none"),
-            (
-                "A.two.example",
-                "198.51.100.1",
-                answer(status="NXDOMAIN"),
-                "none",
-            ),
+        missing = answer(status="NXDOMAIN")
+        moved = answer("two.example.\t5\tIN\tCNAME\tcafe.de.")
+        for name, kind, gone, text, now in (
+            ("one.example", "A", "192.0.2.12", given, "192.0.2.123"),
+            ("one.example", "A", "192.0.2.12", answer(), "none"),
+            ("one.example", "AAAA", "2001:db8::12", answer(), "none"),
+            ("two.example", "A", "198.51.100.1", missing, "none"),
+            ("two.example", "A", "198.51.100.1", moved, "none"),
         ):
-            with self.subTest(question, now=now):
+            with self.subTest(name, kind=kind, text=text):
                 self.setUp()
-                self.says(question, text)
-                name = question.split(".", 1)[1]
+                self.says(f"{kind}.{name}", text)
                 got, said = self.ends(1)
                 self.assertEqual(got, "")
                 self.assertIn(
@@ -177,56 +191,86 @@ class CheckTest(unittest.TestCase):
                 self.assertIn(proof, said)
                 self.assertEqual(said.count("error:"), 1)
                 self.assertNotIn("no answer", said)
-                self.assertEqual(self.asked(), EACH_ONCE)
+                again = asked(CLOUDFLARE, name, kind)
+                self.assertEqual(self.asked(), [*EACH_ONCE, again])
+
+    def test_an_address_that_one_resolver_hides_is_not_gone(self) -> None:
+        for resolver in ("9.9.9.9", "1.1.1.1"):
+            for hidden in (answer(), answer(status="NXDOMAIN")):
+                with self.subTest(resolver, hidden=hidden):
+                    self.setUp()
+                    self.says(f"A.one.example@{resolver}", hidden)
+                    self.assertEqual(self.ends(0)[1], "")
 
     def test_no_answer_goes_to_the_other_resolver_alone(self) -> None:
-        for silence in (
-            SILENT,
-            FORGED,
-            answer(status="SERVFAIL"),
-            answer(status="REFUSED"),
-        ):
+        for silence in SILENCES:
             with self.subTest(silence):
                 self.setUp()
-                self.says("A.one.example.1", silence)
+                self.says("A.one.example@9.9.9.9", silence)
                 said = self.ends(0)[1]
                 self.assertIn("no answer from dns.quad9.net for one", said)
                 self.assertNotIn("error:", said)
                 again = asked(CLOUDFLARE, "one.example", "A")
-                self.assertEqual(self.asked(), [*EACH_ONCE, "sleep 30", again])
+                self.assertEqual(self.asked(), [*EACH_ONCE, again])
 
     def test_no_answer_at_all_is_not_an_address_gone(self) -> None:
-        for silence in (SILENT, FORGED, answer(status="SERVFAIL")):
+        for silence in SILENCES:
             with self.subTest(silence):
                 self.setUp()
                 self.says("A.one.example", silence)
                 got, said = self.ends(69)
                 self.assertEqual(got, "")
-                self.assertIn("error: no answer for one.example in 4", said)
+                self.assertIn("error: no answer for one.example in 3", said)
                 self.assertIn("whether 192.0.2.12 is still", said)
                 self.assertNotIn("no longer", said)
-                again = [
-                    line
-                    for resolver in (CLOUDFLARE, QUAD9, CLOUDFLARE)
-                    for line in (
-                        "sleep 30",
-                        asked(resolver, "one.example", "A"),
-                    )
+                both = [
+                    asked(resolver, "one.example", "A")
+                    for resolver in (QUAD9, CLOUDFLARE)
                 ]
-                self.assertEqual(self.asked(), [*EACH_ONCE, *again])
+                self.assertEqual(
+                    self.asked(),
+                    [*EACH_ONCE, both[1], *(["sleep 30", *both] * 2)],
+                )
+
+    def test_a_silence_that_ends_is_green(self) -> None:
+        self.says("A.one.example", SILENT)
+        self.says("A.one.example@9.9.9.9.2", ONE)
+        self.assertIn("try 1 of 3: no answer", self.ends(0)[1])
+
+    def test_one_resolver_alone_does_not_say_that_it_is_gone(self) -> None:
+        for silent, other in (
+            ("1.1.1.1", "dns.quad9.net"),
+            ("9.9.9.9", "cloudflare-dns.com"),
+        ):
+            with self.subTest(silent):
+                self.setUp()
+                self.says("A.one.example", answer())
+                self.says(f"A.one.example@{silent}", SILENT)
+                said = self.ends(69)[1]
+                self.assertIn(f"but from {other}, which does not", said)
+                self.assertNotIn("no longer", said)
 
     def test_an_address_gone_is_told_beside_a_silence(self) -> None:
         self.says("A.one.example", SILENT)
         self.says("A.two.example", answer())
         said = self.ends(1)[1]
         self.assertIn("198.51.100.1 is no longer an address of two", said)
-        self.assertIn("error: no answer for one.example in 4", said)
+        self.assertIn("error: no answer for one.example in 3", said)
 
-    def test_the_second_resolver_can_say_that_it_is_gone(self) -> None:
-        self.says("A.one.example.1", SILENT)
-        self.says("A.one.example", answer("one.example.\t5\tIN\tA\t192.0.2.1"))
-        said = self.ends(1)[1]
-        self.assertIn("the DNS gives 192.0.2.1.", said)
+    def test_no_word_of_an_answer_reaches_the_log(self) -> None:
+        for status, text in (
+            (69, BROKEN),
+            (69, answer(status="SERVFAIL", why=WORDS)),
+            (1, answer(why=WORDS)),
+            (1, answer(f"{WORDS}\t5\tIN\tA\t192.0.2.1", why=WORDS)),
+            (1, answer(f"one.example.\t5\tIN\tA\t{WORDS}")),
+        ):
+            with self.subTest(text):
+                self.setUp()
+                self.says("A.one.example", text)
+                said = self.ends(status)[1]
+                for word in ("::error", "##[", "touch"):
+                    self.assertNotIn(word, said)
 
     def test_a_file_with_nothing_to_check_is_red(self) -> None:
         for text, why in (
