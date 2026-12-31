@@ -74,7 +74,7 @@ hardware in `facter.json`, its public key in `key.pub`: no logic
 
 ## vader
 
-- The workstation the user will install (the user decided), evaluated before it exists.
+- The workstation the user will install, a placeholder until then (the user decided, ADR 0192).
 - Its `host.nix` holds fictitious data: a main and a bulk disk that match no real one,
   hibernation, no battery, the user `vader`; the repository is the owner's.
 - Its `key.pub` is a key thrown away.
