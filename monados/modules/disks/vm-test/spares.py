@@ -8,13 +8,13 @@ from typing import TYPE_CHECKING
 from steps import (
     APART,
     CHECKS,
-    CUT,
     FAST,
     KEPT,
     QUIET,
     RAN,
     READ,
     REFUSED,
+    REPLACES,
     RESUME,
     RETURN,
     SPARE,
@@ -553,7 +553,7 @@ def takes_up_a_cut_replace(machine: QemuMachine) -> None:
     record = f'"new":"{disk}b","old":"{disk}z","start":"{name}"}}'
     for known in ("", beside):
         machine.succeed(
-            f"""echo '{{"beside":{{{known}}},{record}' > {CUT}""",
+            f"""echo '{{"beside":{{{known}}},{record}' > {REPLACES}""",
             f"systemctl restart {RESUME}",
         )
         if not known:
@@ -562,7 +562,7 @@ def takes_up_a_cut_replace(machine: QemuMachine) -> None:
                 " | grep 'it waits.*no disk can be replaced now'",
                 timeout=WAIT,
             )
-    machine.wait_until_succeeds(f"test ! -e {CUT}", timeout=WAIT)
+    machine.wait_until_succeeds(f"test ! -e {REPLACES}", timeout=WAIT)
     for array in CHECKS:
         holds(machine, array, data[array], dict.fromkeys(range(2), "in_sync"))
     machine.succeed("mountpoint /boot/esp-1", "umount /boot/esp-1")

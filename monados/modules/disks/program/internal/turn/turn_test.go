@@ -14,6 +14,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"syscall"
 	"testing"
@@ -151,6 +152,31 @@ func TestATurnThatIsLetGoIsFreeInTheSameProgram(t *testing.T) {
 	}
 }
 
+func TestAnUpdateIsLookedForOnceTheTurnIsTaken(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	held := holds(t, root+changes)
+	holds(t, root+switches)
+	lists(t, root, held)
+	expects(t, takes, root, "process 812", nil)
+}
+
+func TestATurnThatIsLetGoIsFreeWhileACommandStillHoldsItsFile(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	letGo, holder, takeErr := turn.Take(root)
+	if holder != "" || takeErr != nil {
+		t.Fatalf("%q, %v, want the turn", holder, takeErr)
+	}
+	holdsStill(t, root+changes)
+	if failure := letGo(); failure != nil {
+		t.Fatal(failure)
+	}
+	expects(t, turn.Disks, root, "", nil)
+}
+
 func TestATurnThatDoesNotOpenIsAnError(t *testing.T) {
 	t.Parallel()
 
@@ -200,6 +226,31 @@ func holds(t *testing.T, name string) [2]string {
 		fmt.Sprintf("%02x:%02x", status.Dev>>8&0xfff, status.Dev&0xff|status.Dev>>12&0xfff00),
 		strconv.FormatUint(status.Ino, 10),
 	}
+}
+
+// holdsStill keeps a file of this program open as a command about to start does.
+func holdsStill(t *testing.T, name string) {
+	t.Helper()
+
+	links, listErr := filepath.Glob("/proc/self/fd/*")
+	place := slices.IndexFunc(links, func(link string) bool {
+		target, readErr := os.Readlink(link)
+
+		return readErr == nil && target == name
+	})
+	if listErr != nil || place < 0 {
+		t.Fatalf("no open %s, %v", name, listErr)
+	}
+	number, countErr := strconv.Atoi(filepath.Base(links[place]))
+	still, copyErr := syscall.Dup(number)
+	if failure := errors.Join(countErr, copyErr); failure != nil {
+		t.Fatal(failure)
+	}
+	t.Cleanup(func() {
+		if failure := syscall.Close(still); failure != nil {
+			t.Error(failure)
+		}
+	})
 }
 
 func lists(t *testing.T, root string, held [2]string) {

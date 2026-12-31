@@ -5,9 +5,9 @@
 from typing import TYPE_CHECKING
 
 from steps import (
-    CUT,
     FAST,
     RENEWED,
+    REPLACES,
     RESUME,
     STOPPED,
     WAIT,
@@ -54,14 +54,15 @@ def resume(machine: QemuMachine, recovery: str) -> None:
     unhealthy(machine, "the replace that gives", f"not mounted at {FAST}")
     healthy(machine)
     machine.succeed(
-        "dmesg | grep 'continuing dev_replace' >/dev/null", f"test ! -e {CUT}"
+        "dmesg | grep 'continuing dev_replace' >/dev/null",
+        f"test ! -e {REPLACES}",
     )
     order = machine.succeed(
         f"journalctl --boot --output=cat --unit={RESUME}"
         " --unit=persist-fast.mount | grep --only-matching --extended-regexp"
         f" 'umount /run/monad-disks/fast|Mounted {FAST}'"
     )
-    if order != f"umount /run/monad-disks/fast\nMounted {FAST}\n":
+    if order.index("Mounted") < order.rindex("umount"):
         message = f"the data opened before their copies ended: {order}"
         raise AssertionError(message)
 

@@ -139,32 +139,16 @@ func (host *Host) renewal(
 }
 
 func (run *renewal) all(ctx context.Context) error {
-	var copyErr error
-	if run.formatted {
-		copyErr = run.wakes(ctx)
-	} else {
-		copyErr = run.format(ctx, run.machine, run.layout, run.held, func() error {
-			return run.vacate(ctx)
-		})
-	}
-	if copyErr == nil {
-		copyErr = run.notes(ctx)
-	}
+	copyErr, last := run.readies(ctx), context.WithoutCancel(ctx)
 	if copyErr == nil {
 		copyErr = run.copy(ctx)
 	}
 	leaveErr := error(nil)
 	if run.unattended || !errors.Is(copyErr, errNoRoom) {
-		leaveErr = run.leave(context.WithoutCancel(ctx))
+		leaveErr = run.leave(last)
 	}
 	if copyErr == nil {
-		copyErr = run.finish(context.WithoutCancel(ctx))
-	}
-	if copyErr == nil {
-		copyErr = run.mount(context.WithoutCancel(ctx), run.held.Start)
-	}
-	if copyErr == nil && run.single == nil {
-		copyErr = run.strikes(context.WithoutCancel(ctx))
+		copyErr = run.ends(last)
 	}
 
 	return errors.Join(copyErr, leaveErr, run.single)
@@ -219,6 +203,22 @@ func (run *renewal) copy(ctx context.Context) error {
 
 func (run *renewal) empty(ctx context.Context, held *part) error {
 	return run.balance(ctx, held.reached, []string{"-dusage=0", "-musage=0"})
+}
+
+// ends gives the data back, and forgets the replace unless a part has one copy: only a person who
+// is
+// told of it gets those data.
+func (run *renewal) ends(ctx context.Context) error {
+	if run.single == nil || !run.unattended {
+		if finishErr := run.finish(ctx); finishErr != nil {
+			return finishErr
+		}
+	}
+	if mountErr := run.mount(ctx, run.held.Start); mountErr != nil || run.single != nil {
+		return mountErr
+	}
+
+	return run.strikes(ctx)
 }
 
 func (run *renewal) enters(ctx context.Context, held *part) error {
@@ -400,6 +400,24 @@ func (run *renewal) reach(ctx context.Context) error {
 	}
 
 	return run.each(ctx, commands)
+}
+
+// readies formats the disk, or starts what a start left stopped when it is formatted already, then
+// writes the replace down.
+func (run *renewal) readies(ctx context.Context) error {
+	var readyErr error
+	if run.formatted {
+		readyErr = run.wakes(ctx)
+	} else {
+		readyErr = run.format(ctx, run.machine, run.layout, run.held, func() error {
+			return run.vacate(ctx)
+		})
+	}
+	if readyErr != nil {
+		return readyErr
+	}
+
+	return run.notes(ctx)
 }
 
 func (run *renewal) renew(ctx context.Context, held *part) (fresh bool, mountErr error) {

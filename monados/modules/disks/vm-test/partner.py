@@ -5,7 +5,6 @@
 from typing import TYPE_CHECKING
 
 from steps import (
-    CUT,
     FAST,
     FIRST,
     LARGE,
@@ -13,6 +12,7 @@ from steps import (
     PULLED,
     QUIET,
     READ,
+    REPLACES,
     RETURN,
     SMALL,
     SPARE,
@@ -131,7 +131,7 @@ def give_back_the_place(machine: QemuMachine) -> None:
     machine.succeed(
         f"journalctl --boot --unit={RETURN} --unit={READ}"
         " | grep 'as a spare took its place' >/dev/null",
-        f"test ! -e {CUT}",
+        f"test ! -e {REPLACES}",
     )
 
 

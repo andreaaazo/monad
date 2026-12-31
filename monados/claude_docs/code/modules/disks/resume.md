@@ -31,9 +31,9 @@ the disk. It opens each leg that the start left closed.
 - It waits with no turn, which would hold back the update that ends the wait (`turn.md`).
 - A step that fails, no room and one copy left included, ends it: the record says so, no start takes it up, `status` gives the
   command. A stop writes nothing: the next start goes on.
-- **It starts no data that miss another disk too**, which may hold newer files: a person who types the command reads which
-  disks it starts from.
-- Its `degraded` mount is its own. The data start after the last copy (ADR 0035).
+- **It judges nothing for a person**: with the data at rest, it waits while another disk of theirs is not open, was mute at
+  the start or left the array stopped, as it may hold newer files; one copy left of a part leaves them closed.
+- Its `degraded` mount is its own. The data start last (ADR 0035).
 
 ## A disk with no place yet
 
@@ -57,8 +57,8 @@ As nobody typed anything, it waits until all the data of the disk are in use, an
 
 ## The unit
 
-- After the return, the read of `read.md`, which it would stop, each `unlock-*` and each mount of the data: one that still
-  waits for its device would open them in the middle of the copy. A set that stays closed makes it wait 90 seconds, 180 on md.
+- After the return, the read of `read.md`, which it would stop, each `unlock-*` and each mount of the data, which could open
+  them in the middle of the copy: 90 seconds with a set closed, 180 on md.
 - `monad-disks-return` wants it: `multi-user.target` would wait for all of these at every start, and for hours with no
   `Type=exec`.
 - `CAP_SYS_ADMIN`, md, the mapper and the partitions of the declared disks; the network namespace of the host, where alone
@@ -68,8 +68,8 @@ As nobody typed anything, it waits until all the data of the disk are in use, an
 
 - `resume_test.go`: a cut and a failure at each step, from each state; each refusal, record and doubt. `record_test.go`: the
   stories. nix-unit: the unit, whole.
-- `disks-grown`: a power cut in the btrfs copy, nothing typed, the data last. `disks-spares`: a disk with no place yet, in both
-  arrays. `disks-partner`: a place given back.
+- `disks-grown`: a power cut in the btrfs copy, the data last. `disks-joined`: a closed leg. `disks-spares`: a disk with no
+  place yet. `disks-partner`: a place given back.
 
 ## Open points
 

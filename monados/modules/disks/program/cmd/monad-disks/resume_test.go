@@ -150,7 +150,7 @@ func TestAStartWaitsForWhatRefusesTheReplace(t *testing.T) {
 	alone.changed["sys/class/block/dm-20/dm/name"] = "large-3"
 	alone.changed["sys/class/block/dm-20/slaves/sdd3"] = ""
 	alone.changed["disk/d-part3"] = "->../dev/sdd3"
-	half, asks := restarted(cutA), restarted(cutA)
+	half, asks, rests := restarted(cutA), atRest(cutA), atRest(cutA)
 	half.changed["dev/dm-8"] = leg(mark)
 	asks.layout, asks.changed[keptLook] = lookable(asks.layout), written12
 	inUse := resumable(mirror(nil), cutA)
@@ -179,7 +179,7 @@ func TestAStartWaitsForWhatRefusesTheReplace(t *testing.T) {
 		strings.TrimSuffix(fmt.Sprintf(goesOn, "The disks left did not have the changes when look "+
 			"--write ended: unless one was copied whole since, they are only on a disk that is "+
 			"not here or not open"), "\n"): asks,
-		copyWaits: inUse,
+		copyWaits: inUse, notNow + "md_fast does not run": rests,
 	} {
 		waiting := restarted(cutA)
 		if test.layout != "" {
@@ -526,9 +526,72 @@ func TestAStartThatFailsWithNoRoomLeavesNoMount(t *testing.T) {
 	}
 	full.fails = mirrored
 	code, text, seen = attempt(t, full)
-	if want := append([]string{startLarge, bootAgain, reload, mountE}, failed...); code != 70 ||
-		!strings.Contains(text, oneCopy) || !slices.Equal(seen[len(seen)-len(want):], want) {
+	if want := append([]string{leave, reload, mountE}, failed...); code != 70 ||
+		!strings.Contains(
+			text,
+			oneCopy,
+		) || slices.Contains(seen, startLarge) || !slices.Equal(seen[len(seen)-len(want):], want) {
 		t.Errorf("run() = %d, %q after %q, want one copy to be a failure", code, text, seen)
+	}
+}
+
+func TestAStartThatFailsKeepsWhoWasBesideTheDisk(t *testing.T) {
+	t.Parallel()
+
+	failed := restarted(cutA)
+	failed.fails = addSystem
+	code, _, seen := attempt(t, failed)
+	want := writes(besides(failedA, besideBoth), "/"+keptCut)
+	if code != 70 || !slices.Equal(seen[len(seen)-len(want):], want) {
+		t.Errorf("run() did %q, want %q at the end", seen, want)
+	}
+
+	gone := restarted(cutA)
+	gone.fails, gone.effects[unchecked("md_fast")[0]] = addFast, map[string]string{"disk/e": erased}
+	code, _, seen = attempt(t, gone)
+	if code != 70 || strings.Contains(strings.Join(seen, ""), saysFailed) {
+		t.Errorf("run() did %q, want no word on a disk that went away", seen)
+	}
+}
+
+func TestAStartWaitsForADiskThatMayHoldNewerFiles(t *testing.T) {
+	t.Parallel()
+
+	mirror, btrfs := withThird(restarted(cutA)), cutVolume()
+	mirror.changed[silentDisks], btrfs.changed[silentDisks] = "/disk/c out", "/disk/b out"
+	waitsAMinute(t, mirror, notNow+"/disk/c gave no answer at the last start")
+	waitsAMinute(t, btrfs, notNow+"/disk/b gave no answer at the last start")
+}
+
+func TestReplaceTypedAgainStartsWhatTheStartLeftStopped(t *testing.T) {
+	t.Parallel()
+
+	stopped := atRest(cutA)
+	stopped.asked = ""
+	begins, ends := goesOnWithMirror()
+	code, text, seen := attempt(t, stopped)
+	if want := slices.Concat(begins, wakesFast(), ends); code != 0 || !slices.Equal(seen, want) {
+		t.Errorf("run() = %d, %q after %q, want %q", code, text, seen, want)
+	}
+
+	waiting := atRest(cutA)
+	waiting.asked, waiting.changed[keptLook] = "", written12
+	waiting.layout = withRead(lookable(waiting.layout))
+	if code, text, seen = attempt(t, waiting); code == 0 || slices.Contains(seen, runFast) {
+		t.Errorf("run() = %d, %q after %q, want no array started", code, text, seen)
+	}
+}
+
+func TestReplaceTakesADiskForABlankOneBesideAnotherRecord(t *testing.T) {
+	t.Parallel()
+
+	other := resumable(mirror(nil), "")
+	maps.Copy(other.changed, map[string]string{
+		keptCut: `{"new":"/disk/b","old":"/disk/x","start":"b1"}`, "disk/b-part1": "->../dev/sdb1",
+		"sys/class/block/sdb1/uevent": "PARTUUID=b1",
+	})
+	if code, text, seen := attempt(t, other); code != 0 || !slices.Contains(seen, "make e") {
+		t.Errorf("run() = %d, %q after %q, want the disk formatted", code, text, seen)
 	}
 }
 
@@ -536,17 +599,22 @@ func TestStatusNamesAReplaceThatDidNotEnd(t *testing.T) {
 	t.Parallel()
 
 	const enters = ": it enters with its replace, as system says\n"
+	reduced := "  md_fast misses 1 of its 2 disks\n  /disk/e: integrity-fast-0 is not in its " +
+		"array" + enters
+	stopped := "  md_fast does not run, and starts once the replace that system names is typed\n"
 	for record, line := range map[string]string{cutA: eachStart, failedA: noStart} {
-		cut := restarted(record)
-		cut.asked = "status"
-		cut.changed["proc/self/mountinfo"] += starts
-		code, text, _ := attempt(t, cut)
-		want := "fast: not whole\n  not mounted at /persist/fast\n  md_fast does not run, and " +
-			"starts with the replace of a disk, as system says\nlarge: whole\nsystem: not " +
-			"whole\n  " + line + "\n  md_system misses 1 of its 2 disks\n  /disk/e: " +
-			"integrity-system-0 is not in its array" + enters
-		if code != 1 || text != want {
-			t.Errorf("status = %d, %q, want %q", code, text, want)
+		for fault, cut := range map[string]*trial{
+			reduced: restarted(record), stopped: atRest(record),
+		} {
+			cut.asked = "status"
+			cut.changed["proc/self/mountinfo"] += starts
+			code, text, _ := attempt(t, cut)
+			want := "fast: not whole\n  not mounted at /persist/fast\n" + fault +
+				"large: whole\nsystem: not whole\n  " + line + "\n  md_system misses 1 of its 2 " +
+				"disks\n  /disk/e: integrity-system-0 is not in its array" + enters
+			if code != 1 || text != want {
+				t.Errorf("status = %d, %q, want %q", code, text, want)
+			}
 		}
 	}
 }
@@ -630,9 +698,6 @@ func cutsAt(t *testing.T, test *gift, place int) {
 	stopped := test.trial
 	stopped.cut = test.want[place]
 	place = slices.Index(test.want, stopped.cut)
-	if strings.Contains(stopped.cut, "last written") {
-		return
-	}
 	code, text, seen := attempt(t, &stopped)
 	if code != 0 || text != "" || !slices.Equal(seen[:place+1], test.want[:place+1]) ||
 		strings.Contains(strings.Join(seen, ""), saysFailed) {
@@ -641,23 +706,21 @@ func cutsAt(t *testing.T, test *gift, place int) {
 	opensLast(t, test.want, seen)
 }
 
-// failsAt makes one of the lines fail, which is written down. A disk that does not read is tried
-// again, and a new one that says nothing of its array yet stops nothing.
+// failsAt makes one of the lines fail, which is written down, unless each copy is whole and only
+// its
+// mount stays. A disk that does not read is tried again.
 func failsAt(t *testing.T, test *gift, place int) {
 	t.Helper()
 
 	stopped := test.trial
 	stopped.fails, stopped.leaves = test.want[place], 30*time.Second
 	waits := strings.HasPrefix(stopped.fails, "monad-disk-readable")
-	place = slices.Index(test.want, stopped.fails)
-	if stopped.fails == askNew || strings.Contains(stopped.fails, "last written") {
-		return
-	}
+	place, ended := slices.Index(test.want, stopped.fails), stopped.fails == leave
 	synctest.Test(t, func(t *testing.T) {
 		code, text, seen := attempt(t, &stopped)
 		if code != map[bool]int{true: 0, false: 70}[waits] ||
 			!slices.Equal(seen[:place+1], test.want[:place+1]) ||
-			strings.Contains(strings.Join(seen, ""), saysFailed) == waits {
+			strings.Contains(strings.Join(seen, ""), saysFailed) == (waits || ended) {
 			t.Errorf("run() = %d, %q after %q, failed at %q", code, text, seen, stopped.fails)
 		}
 		opensLast(t, test.want, seen)
@@ -703,13 +766,15 @@ func cutVolume() *trial {
 func goesOnWithMirror() (begins, ends []string) {
 	inFast, inBoth := besideIn(cutA)
 
-	return []string{
-		readFast, readSystem, askNew, askFast,
-		strings.Replace(goesBack, "%s", "", 1), runFast,
-	}, slices.Concat(
+	return []string{readFast, readSystem}, slices.Concat(
 		inFast, unchecked("md_fast"), []string{addFast}, inBoth, unchecked("md_system"),
 		[]string{addSystem, startFast, bootAgain, reload, mountE, forgetsCut},
 	)
+}
+
+// wakesFast gives what starts the fast data that a start left stopped, once a person types it.
+func wakesFast() []string {
+	return []string{askNew, askFast, strings.Replace(goesBack, "%s", "", 1), runFast}
 }
 
 // ofLeg gives the superblock of a leg, whose identity is its device.
@@ -731,8 +796,22 @@ func restarted(record string) *trial {
 		"sys/class/block/dm-8/dm/name": "integrity-system-0",
 		"sys/class/block/dm-9/dm/name": "integrity-fast-0",
 	}))
-	test.gone = append(test.gone, system+"dev-dm-0/")
+	maps.Copy(test.changed, test.effects[runFast])
+	test.gone = []string{"disk/a", "sys/class/block/sda", system + "dev-dm-0/", fast + "dev-dm-4/"}
 	delete(test.changed, system+"dev-dm-0/state")
+	delete(test.changed, fast+"dev-dm-4/state")
+
+	return test
+}
+
+// atRest gives the same server, whose start left the fast data stopped.
+func atRest(record string) *trial {
+	test := restarted(record)
+	test.gone = append(test.gone, fast)
+	maps.DeleteFunc(
+		test.changed,
+		func(name, _ string) bool { return strings.HasPrefix(name, fast) },
+	)
 
 	return test
 }
@@ -819,8 +898,6 @@ func returnsAsASpare() *trial {
 // it had a place: beside the number 2 alone, which proves nothing.
 func unplaced() *trial {
 	test := restarted(besides(cutA, besideBoth))
-	test.gone = slices.DeleteFunc(test.gone, func(name string) bool { return name == fast })
-	maps.Copy(test.changed, test.effects[runFast])
 	test.changed["dev/dm-8"], test.changed["dev/dm-9"] = leg(mark), leg(mark)
 	test.prints[bits+"8"], test.prints[bits+"9"] = untouched, untouched
 	for device, number := range map[string]uint32{"1": 2, "5": 2, "8": 3, "9": 3} {
@@ -842,7 +919,13 @@ func waitsAMinute(t *testing.T, test *trial, want string) {
 				strings.HasPrefix(line, "monad-disk-readable")
 		})
 		if code != 0 || text != "" ||
-			!slices.Equal(said, []string{waitsAlone + want, cutShort}) {
+			!slices.Equal(
+				said,
+				[]string{
+					waitsAlone + want,
+					"stopped before its end: the next start goes on with it",
+				},
+			) {
 			t.Errorf("run() = %d, %q after %q, want it to wait: %q", code, text, seen, want)
 		}
 	})

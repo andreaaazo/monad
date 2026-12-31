@@ -34,7 +34,8 @@ const (
 		" goes on with it now"
 	noRoomAlone = "%w: %w: " + typing + " mounts it, and says how to make room"
 	ofReplace   = ": it enters with its replace, as system says"
-	wakesLater  = ", and starts with the replace of a disk, as system says"
+	silentPeer  = " gave no answer at the last start"
+	wakesTyped  = ", and starts once the replace that system names is typed"
 )
 
 var (
@@ -83,11 +84,23 @@ func (host *Host) Resume(ctx context.Context, layout *Layout) error {
 	if failure == nil {
 		failure = run.all(ctx)
 	}
+
+	return host.outlives(ctx, layout, failure)
+}
+
+// outlives says which failure of a replace that nobody watches can be tried again, and writes any
+// other
+// one down, beside what the replace wrote meanwhile.
+func (host *Host) outlives(ctx context.Context, layout *Layout, failure error) error {
 	if failure == nil {
 		return nil
 	}
 	if refusal := RefusalError(""); errors.As(failure, &refusal) || errors.Is(failure, errKernel) {
 		return refuse("%v", failure)
+	}
+	kept := look(host.Files, host.Namer).takeover(layout)
+	if !kept.goes() {
+		return failure
 	}
 	kept.Failed = host.Now().UTC()
 
@@ -189,20 +202,17 @@ func (run *renewal) strikes(ctx context.Context) error {
 	return strikeErr
 }
 
-// unwatched refuses what a person who types the command would read and judge: data that miss
-// another disk too, which may hold newer files. A disk that only wants its place back has nobody
-// who typed anything, so all of its data are to be in use.
+// unwatched refuses what a person who types the command would read and judge: data at rest that
+// miss
+// another disk too, which may hold newer files.
 func (run *renewal) unwatched(ctx context.Context) error {
 	if waitErr := run.yields(ctx, run.layout); waitErr != nil {
 		return refuse("%v", waitErr)
 	}
 	var faults []string
 	for _, held := range run.parts {
-		if run.dead == nobody && held.mount != "" && run.machine.mounted(held.mount) == nil {
-			faults = append(faults, unmounted+held.mount)
-		}
-		if !run.machine.runs(held.array) {
-			faults = append(faults, run.machine.members(held.peers, "", "", nil)...)
+		if held.mount != "" && run.machine.mounted(held.mount) == nil {
+			faults = append(faults, run.atRest(held)...)
 		}
 	}
 	if run.machine.failure == nil && len(faults) > 0 {
@@ -210,6 +220,26 @@ func (run *renewal) unwatched(ctx context.Context) error {
 	}
 
 	return run.machine.failure
+}
+
+// atRest says why nobody but a person starts data that are at rest. A disk that only wants its
+// place back has nobody who typed anything, so its data are to be in use. An array that the start
+// left stopped is one that it could not judge.
+func (run *renewal) atRest(held *part) []string {
+	if run.dead == nobody {
+		return []string{unmounted + held.mount}
+	}
+	faults := run.machine.members(held.peers, "", "", nil)
+	if held.array != "" && !run.machine.runs(held.array) {
+		faults = append(faults, held.array+" does not run")
+	}
+	for _, peer := range held.peers {
+		if run.machine.silent[peer.Disk] != "" {
+			faults = append(faults, peer.Disk+silentPeer)
+		}
+	}
+
+	return faults
 }
 
 // vouches gives each leg of the new disk that a stop cut after its array took it and before it had
@@ -314,7 +344,7 @@ func (machine *server) rises(set *declared) string {
 	if slices.ContainsFunc(set.Members, func(held member) bool {
 		return held.Disk == machine.renewed
 	}) {
-		return wakesLater
+		return wakesTyped
 	}
 
 	return ", and each of its disks is back: " + machine.restarts("")

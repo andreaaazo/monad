@@ -9,13 +9,17 @@ from steps import (
     FIRST,
     QUIET,
     RENEWED,
+    REPLACES,
+    RESUME,
     SPARE,
     TIMER,
+    WAIT,
     boot,
     expect,
     healthy,
     install,
     joining,
+    node,
     opens,
     refused,
     replacing,
@@ -112,6 +116,26 @@ def join(machine: QemuMachine, again: str) -> None:
     machine.succeed(f"grep -qx kept {FAST}/joined")
 
 
+def goes_on_with_a_closed_leg(machine: QemuMachine) -> None:
+    disk, name = "/dev/disk/by-id/virtio-", "integrity-fast-0"
+    leg = node(machine, name)
+    start = machine.succeed(
+        f"blkid --match-tag PARTUUID --output value {disk}a-part1"
+    ).strip()
+    machine.succeed(
+        f"mdadm /dev/md/fast --fail {leg}",
+        f"mdadm /dev/md/fast --remove {leg}",
+        f"mdadm --zero-superblock {leg}",
+        f"integritysetup close {name}",
+        f"""echo '{{"new":"{disk}a","old":"{disk}z","start":"{start}"}}'"""
+        f" > {REPLACES}",
+        f"systemctl start {RESUME}",
+    )
+    machine.wait_until_succeeds(f"test ! -e {REPLACES}", timeout=WAIT)
+    whole(machine, "fast")
+    expect(machine, "fast", {0: "in_sync", 1: "in_sync"})
+
+
 def joined(
     installer: QemuMachine,
     machine: QemuMachine,
@@ -156,4 +180,5 @@ def joined(
     machine.succeed(f"{replacing('z', 'a', 'none')} || test $? -eq 1")
     for array in ("system", "fast"):
         whole(machine, array)
+    goes_on_with_a_closed_leg(machine)
     machine.succeed(f"grep -qx kept {FAST}/joined")
