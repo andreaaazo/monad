@@ -178,6 +178,7 @@ in
         RuntimeDirectory = "monad-folder-key";
         RuntimeDirectoryMode = "0700";
         StandardOutput = "null";
+        SuccessExitStatus = "2 SIGKILL";
         Type = "forking";
       };
       environment = "/run/monad-folder-key/agent";

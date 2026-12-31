@@ -77,6 +77,7 @@ in
         RuntimeDirectory = run;
         RuntimeDirectoryMode = "0700";
         StandardOutput = "null";
+        SuccessExitStatus = "2 SIGKILL";
         SystemCallArchitectures = "native";
         SystemCallFilter = [ "@system-service" ];
         Type = "forking";

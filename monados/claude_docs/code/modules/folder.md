@@ -47,7 +47,8 @@ Part: `claude_docs/code/modules/folder/program.md`, what a look does.
 - `ssh-agent` of OpenSSH holds it, as the person, since an agent answers only its own user and root (`ssh-agent.c`). Root gives it the key,
   so no program of the person reads it: not the file, nor the memory of the agent, which cannot be traced (VM test).
 - It lives as long as a look (`StopWhenUnneeded`): a program of the person can ask for a signature only then, and one that empties the agent
-  spoils one look. `Type=forking`: it forks once its socket is there, so the key goes in with no wait.
+  spoils one look. `Type=forking`: it forks once its socket is there, so the key goes in with no wait. It ends with 2 at each stop (trial),
+  which `SuccessExitStatus` takes for well.
 - A machine that lost it, or was installed again, makes another: the look writes it in `devices/<host>.json`.
 
 ## Rejected
