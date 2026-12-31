@@ -168,7 +168,7 @@ def check_pair(machine: QemuMachine, passphrase: str) -> None:
         " /mnt/persist /mnt/boot /var/log"
     )
     kept = machine.succeed("cd /mnt/persist/monad && find -type f | sort")
-    folder = "./monados/hosts/pair"
+    folder = "./hosts/pair"
     differ(
         kept.split(),
         [f"{folder}/{name}" for name in ("facter.json", "host.nix", "key.pub")],

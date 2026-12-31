@@ -50,7 +50,7 @@ func TestInstallCloudGoesFromTheQuestionsToTheRestart(t *testing.T) {
 	checkRuns(t, fake.ran, []string{
 		"server check", "lsblk", "udevadm", "nixos-facter", "nixfmt", "git -C", "nix eval",
 		"nix build", "nix build", "server give /format", "server begin",
-		"cat /run/monados-cloud/monados/hosts/trial/key.pub",
+		"cat /run/monados-cloud/hosts/trial/key.pub",
 		"ssh-keygen -l -f /mnt/persist/keys/ssh_host_ed25519_key",
 		"server fill /system", "server finish", "server leave",
 	})
@@ -66,7 +66,7 @@ func TestInstallCloudGoesFromTheQuestionsToTheRestart(t *testing.T) {
 		"\n  identity of trial: " + identity + "\n", "Run: ssh alice@" + serverAddress + "\n",
 		"ssh-keygen -R " + serverAddress + ",",
 		"leave the menu that it shows\n   first. When it asks",
-		"\n     git -C .. add monados/hosts/trial monados/people/alice\n     task secrets:check\n",
+		"\n     git add hosts/trial people/alice\n     task secrets:check\n",
 	} {
 		if said := human.said[len(human.said)-1]; !strings.Contains(said, told) {
 			t.Errorf("InstallCloud() does not end with %q:\n%s", told, said)
@@ -119,7 +119,7 @@ func TestInstallCloudSaysWhatTheDiskHoldsWhenItStops(t *testing.T) {
 			len(others) != 0 ||
 			strings.Contains(told, unsure) != strings.Contains(told, "\n  "+identity+"\n") ||
 			strings.Contains(told, beginsAgain) != strings.Contains(told, reachAgain) ||
-			strings.HasSuffix(told, " monados/hosts/trial/key.pub") != slices.Contains(
+			strings.HasSuffix(told, " hosts/trial/key.pub") != slices.Contains(
 				[]string{"fill", "finish", "leave"}, strings.TrimSpace(step),
 			) {
 			t.Errorf("when %q fails, InstallCloud() = %v, want %q", step, installErr, want.state)
