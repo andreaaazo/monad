@@ -47,8 +47,8 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
   names a Git repository of the code: a path has no commit. `update-remote` takes a release from GitHub.
 - The new version changes the time zone and its commit, which `nixos-version` holds: 20 recipes, with the list of the
   programs, the units and D-Bus. What builds them, 220 MiB, a server takes from the public cache; here root takes it
-  from the PC, unsigned, here alone. `tools` of `cloud.nix` reads it from
-  these recipes; another is added by hand: the failure names it.
+  from the PC, unsigned. `tools` of `cloud.nix` reads it from these recipes; another is added by hand: the failure names
+  it.
 - The server names each next command, also to who enters, starts again from its disk with the passphrase, and runs the
   new version once confirmed, with the folder's lock and commit, its part alone. Back: `update-cloud`.
 - `su` leaves its command in the PC's journal, where the last search looks for secrets: `typed.py` writes the password
