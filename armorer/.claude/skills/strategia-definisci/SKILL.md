@@ -3,9 +3,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: strategia-definisci
-description: Define the strategy of a design as the head of strategy of a leading design agency would, the request challenged back to its problem, the audience and the insight the work turns on, the positioning against its category, the platform of the brand and its architecture, the organizing idea, the principles of the product as trade-offs, the accessibility target, the success criteria and the level references, written as the creative brief the user signs off, attacked by an independent critic, and keep it as a report, changing no code.
+description: Define the strategy of a design, its problem, audience, insight, positioning, principles and success criteria, as the creative brief the user signs off, changing no code.
 argument-hint: "[the request or the brief of the client, the path of a spec or of a research report, or the path of a brief to revise]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
@@ -14,9 +13,9 @@ every later skill (`.ai-docs/agency.md`, "The brief"). Write it as a report in
 `.ai-docs/reports/briefs/`, its references named by origin, and answer the user in the
 language of the user, as `CLAUDE.md` says. Change nothing else in the repo, except what
 `CLAUDE.md` asks of every session in `.ai-docs/` (a doc that the work proved wrong or
-incomplete, an ADR of a decision taken, the row of an escape) and each proposal the user
-said yes to in this run. Run any trial in a scratch copy, outside the working tree, and
-never a long test.
+incomplete, an ADR of a decision taken, the row of an escape) and each proposal accepted
+in this run. Run any trial in a scratch copy, outside the working tree, and never a long
+test.
 
 What to define: $ARGUMENTS
 

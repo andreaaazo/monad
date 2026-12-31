@@ -14,9 +14,9 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 ## The roles
 
 - Each acts as the best in a role of a large engineering company; a new one is named
-  `<job>-<verb>`, as `/sre-indaga`.
-- Claude never starts one: the user does, or `/manager-gestisci`, which the user starts,
-  in a session of its own, from the root of the project (ADRs 0001, 0191).
+  `<job>-<verb>`.
+- When Claude starts one: "The skills" of `CLAUDE.md` (ADR 0218). It works from the root of
+  the project.
 
 | Skill | Role | What it does |
 | --- | --- | --- |
@@ -90,22 +90,23 @@ When the run stops on "not ready", the next step is what unblocks it.
   fact of the code: it reads them from the docs.
 - No tool of the project in its text: it finds the tool from "Commands" of `CLAUDE.md`,
   the project, or the machine.
+- A `description` of at most 250 characters, since every session reads it.
+- `disable-model-invocation: true` on `/manager-gestisci` alone: the Skill tool refuses it,
+  and a subagent preloads nothing, in silence (trial, Claude Code 2.1.358).
 
 ## How a skill changes
 
 - A skill is added, or its structure changed, only when the user asks (ADR 0001).
 - A fault it let pass, found by the user, CI or a deployment, is recorded in "Escapes"; a
-  fault its critic caught gets a lesson. When no line of its bar covers the fault, Claude
-  proposes the line that would have caught it, in its bar or in `CLAUDE.md` (for
-  `/revisiona`, with a case of `claude_docs/evals/` when one can be seeded), and the user
-  chooses: `claude_docs/skills/learning.md`.
+  fault its critic caught gets a lesson. When no line of its bar covers it, the line that
+  would have caught it is proposed: `claude_docs/skills/learning.md`.
 - When the bar of `/revisiona` changes, name `/revisiona eval` to the user.
 
 ## Escapes
 
 | Skill | The user | CI | A deployment | The last one: its date, the bar it changed |
 | --- | --- | --- | --- | --- |
-| `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify failed on an untracked folder; now in a clean worktree |
+| `/consegna` | 6 | 1 | 0 | 2026-12-31: 90 of 284 pull requests spoke of an "owner"; a line |
 | all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
 | `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
 | `/implementa` | 1 | 36 | 0 | 2026-12-31: `cloud-uefi` read a typed line, which bash redraws; tested |

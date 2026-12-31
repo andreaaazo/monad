@@ -3,9 +3,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: sre-indaga
-description: Investigate a failure of the project as a principal site reliability engineer would, a red run, a red gate after the merge when the project has one, a build that broke or a system that misbehaves, the way back first, then its severity, the evidence, hypotheses tested, the root cause attacked by an independent critic as the severity asks, and a blameless postmortem whose output is the fix and the test that would have caught it, without changing the code.
+description: Investigate a failure, a red run, a broken build or a system that misbehaves, the way back first, then the root cause, in a blameless postmortem with the fix and the test that would have caught it, changing no code.
 argument-hint: "[what failed: a run, an issue, a commit, or what a system shows]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
@@ -13,12 +12,12 @@ Investigate this failure of the project down to its root cause, and propose the 
 the test that would have caught it. Write the postmortem as a report in
 `.ai-docs/reports/incidents/`, and answer the user in the language of the user, as
 `CLAUDE.md` says. Change no code, and nothing else in the repo, except what `CLAUDE.md`
-asks of every session in `.ai-docs/` (a doc that the code proved wrong or incomplete,
-an ADR of a decision taken, the row of an escape) and each proposal the user said yes to
-in this run. Run any trial in a scratch copy, outside the working tree, and never a long
-test. First read today's date and the commit the working tree is at. Find each tool
-yourself: from "Commands" of `CLAUDE.md`, the files of the project (its locks, its CI
-configuration) or the machine; "Sources" of the report names each one you used.
+asks of every session in `.ai-docs/` (a doc that the code proved wrong or incomplete, an
+ADR of a decision taken, the row of an escape) and each proposal accepted in this run.
+Run any trial in a scratch copy, outside the working tree, and never a long test. First
+read today's date and the commit the working tree is at. Find each tool yourself: from
+"Commands" of `CLAUDE.md`, the files of the project (its locks, its CI configuration) or
+the machine; "Sources" of the report names each one you used.
 
 What failed: $ARGUMENTS
 

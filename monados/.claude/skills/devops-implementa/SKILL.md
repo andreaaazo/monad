@@ -3,9 +3,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: devops-implementa
-description: Implement the CI/CD and DevOps proposals of /devops-analizza that the user approved, the proposals for CI of another audit, or the fix of the CI/CD of an incident, verified again on current sources, with checks proven to fail, a read-only proof for each setting left to the user, attacked by an independent critic at the level its risk asks, and their docs and ADRs, and leave its handover with the proofs so that it ships from a new session, then check them.
+description: Implement the approved CI/CD proposals of /devops-analizza or of another audit, or the CI/CD fix of an incident, with checks proven to fail, a critic, the docs and the ADRs.
 argument-hint: "[path of the report (an audit, an incident, or the CI proposals of another audit), the numbers approved, and changes to them]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 

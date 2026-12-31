@@ -3,19 +3,18 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: sistema-progetta
-description: Design a design system, or one part of it, as the design systems director of a leading design agency would, foundations grown from the chosen route, colour in OKLCH with ramps of even perceived steps and every pair proven by APCA in every theme, type, space, layout, shape, elevation, icons and motion, tokens in tiers with a grammar of names and a format the code is generated from, themes and modes complete, components with their anatomy, every state, behaviour and accessible name, patterns and guidelines, and the governance of a published interface, each choice argued and rendered at the size of use, attacked by independent critics, planned in increments, and keep it as a report, changing no code.
+description: Design a design system or one part of it, foundations, tokens, themes, components with every state, patterns and governance, each choice argued and rendered, in increments, changing no code.
 argument-hint: "[the path of the chosen route; a foundation or a component to design; or the path of a crit, an audit, a research report or a review to answer, with its numbers]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
 Design this part of the design system. Write it as a report in
 `.ai-docs/reports/systems/`, its renders beside it, and answer the user in the language
-of the user, as `CLAUDE.md` says. Change nothing else in the repo, except what `CLAUDE.md`
-asks of every session in `.ai-docs/` (a doc that the work proved wrong or incomplete,
-an ADR of a decision taken, the row of an escape) and each proposal the user said yes to
-in this run. Make every render and trial in a scratch copy, outside the working tree, and
-never a long test.
+of the user, as `CLAUDE.md` says. Change nothing else in the repo, except what
+`CLAUDE.md` asks of every session in `.ai-docs/` (a doc that the work proved wrong or
+incomplete, an ADR of a decision taken, the row of an escape) and each proposal accepted
+in this run. Make every render and trial in a scratch copy, outside the working tree,
+and never a long test.
 
 What to design: $ARGUMENTS
 

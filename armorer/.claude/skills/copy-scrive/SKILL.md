@@ -3,18 +3,17 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: copy-scrive
-description: Write the words of a product or of a design system as the content design director of a leading design agency would, the voice grown from the platform of the brand and its tone set for each moment, the names of the product and its parts explored wide and checked in every language, its messages in one hierarchy, one term for each concept, the words of every label, action, error, empty state and confirmation, the names of tokens and components people read, ready for every language the project ships, inclusive, rendered at their longest, attacked by an independent critic, and keep them as a report with the strings as data, changing no code.
+description: Write the words of a product or of a design system, voice and tone, names, messages, labels, errors and empty states, ready for every language, as a report with the strings as data, changing no code.
 argument-hint: "[the voice; a name to find; the messages; the words of a screen, a flow or a component; the names of the system; or the path of a report whose words to write]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
 Write these words. Write them as a report in `.ai-docs/reports/copy/`, the strings as
-data beside it and the renders that show them, and answer the user in the language of the
-user, as `CLAUDE.md` says. Change nothing else in the repo, except what `CLAUDE.md` asks
-of every session in `.ai-docs/` (a doc that the work proved wrong or incomplete, an ADR
-of a decision taken, the row of an escape) and each proposal the user said yes to in this
-run. Make every render and trial in a scratch copy, outside the working tree, and never a
+data beside it and the renders that show them, and answer the user in the language of
+the user, as `CLAUDE.md` says. Change nothing else in the repo, except what `CLAUDE.md`
+asks of every session in `.ai-docs/` (a doc that the work proved wrong or incomplete, an
+ADR of a decision taken, the row of an escape) and each proposal accepted in this run.
+Make every render and trial in a scratch copy, outside the working tree, and never a
 long test.
 
 What to write: $ARGUMENTS
