@@ -63,9 +63,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   dnsovertls <interface> no`.
 - LLMNR and mDNS are off (the user decided): with them resolved listens on every interface.
   Names in `.local`, such as printers, do not resolve.
-- Time: chrony with NTS, always. Plain NTP is not authenticated: whoever controls the
-  network moves the clock, and so which certificates have expired.
-- Four operators, none decides alone: TimeNL, Netnod, PTB (never through QEMU), Cloudflare.
+- Time: chrony with NTS, always. With plain NTP who controls the network moves the clock,
+  and so which certificates expired.
+- Four operators, one is enough: TimeNL, Netnod, PTB (never through QEMU), Cloudflare.
 - NixOS writes `pool`, not `server`, for a name that holds "pool" (`chrony.nix`), so TimeNL
   is `any.time.nl`.
 - `enableMemoryLocking = false`: chronyd holds 13 MiB, not 49 (measured). With memory short its
@@ -76,8 +76,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   which refuses NixOS's `enableRTCTrimming`).
 - `/var/lib/chrony` (`roles/tests.nix`) keeps the drift of the clock and the NTS cookies: the
   next boot skips the key exchange.
-- With no network chrony retries after 28 seconds, then twice as long, up to an hour
-  (`ntp_sources.c`).
+- With no network chrony asks for names after 28 seconds, then doubling, to an hour
+  (`ntp_sources.c`); NTS, to 6 days.
 - Firewall: nftables, no open port; `ping` gets an answer.
 - TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem`, 4 by default; both act only on
   what the machine sends.
