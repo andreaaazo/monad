@@ -21,7 +21,9 @@ SHARED = {
     f"{module}/scripts/pinned.bash" for module in ("monados", "tools/checks")
 }
 PRINTS = "monados/scripts/secrets/sync"
-PRINTED = re.compile(r"\(nix build .* --inputs-from \. nixpkgs#\w+\)")
+PRINTED = re.compile(
+    r"^  sudo .*nix shell nixpkgs#\w+ --command .+$", re.MULTILINE
+)
 NO_NETWORK = {
     f"{protocol}_{name}": "http://127.0.0.1:9"
     for protocol in ("http", "https")
