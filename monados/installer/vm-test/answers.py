@@ -501,9 +501,9 @@ def wait_for_one_screen(path: str) -> None:
 if __name__ == "__main__":
     clock = SimpleNamespace(monotonic=time.monotonic, sleep=lambda _: None)
     with mock.patch.object(steps, "time", clock):
-        shell, questions, workstation, server, screens = sys.argv[1:]
-        prepare_workstation([questions, workstation])
-        prepare_server([questions, server, REAL])
+        shell, questions, image, screens = sys.argv[1:]
+        prepare_workstation([questions, image])
+        prepare_server([questions, image, REAL])
         choose()
         find_title()
         hear()

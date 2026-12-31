@@ -74,7 +74,6 @@ in
 
   nodes.installer = {
     imports = [
-      ./with-server.nix
       (node {
         "people/alice/person.nix" = person { inherit sshKeys; };
         "people/luke/person.nix" = person {

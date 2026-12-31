@@ -65,10 +65,7 @@
           "kind": "group"
         }
       },
-      "kind": "variant",
-      "notYet": [
-        "server"
-      ]
+      "kind": "variant"
     },
     "worked": {
       "description": "The worked.",

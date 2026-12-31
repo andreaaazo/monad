@@ -39,7 +39,6 @@ var (
 	)
 
 	errElsewhere   = errors.New("no USB stick installs or mends a server in the cloud")
-	errNotYet      = errors.New("this USB stick cannot install this role yet")
 	errPlaceholder = errors.New("the data of this host are invented")
 	errStopped     = errors.New("stopped")
 )

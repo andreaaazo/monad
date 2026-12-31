@@ -7,11 +7,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Installer
 
 > [!WARNING]
-> Install no server at home for now: its steps below are not whole yet, and the installer refuses it. Your machines and people live in a folder of your own PC: never bring a real one into this public
+> Your machines and people live in a folder of your own PC: never bring a real one into this public
 > repository, not even by the `--force` that Git suggests.
 
-Installs any workstation of monados, new or not, without a network. It refuses, before it
-touches a disk, a server at home, which it cannot install yet, one in the cloud, which
+Installs any workstation or server at home of monados, new or not, without a network. It
+refuses, before it touches a disk, a server in the cloud, which
 [your PC installs](#install-a-server-in-the-cloud), and a host whose `host.nix`, or the
 `person.nix` of its person, says `placeholder`: its data are invented. These steps are for the
 ISO of the same version: read them on the branch
@@ -100,6 +100,8 @@ you start. **No way back** marks what nobody can undo.
 ### Before the Day
 
 1. Know what you accept, and stop here if one is too much:
+   - the disks that you give to the server, and the stick that stays with it, are erased whole. From then
+     on only that stick and a passphrase on your paper open the disks: lose both, and every file is gone;
    - whoever takes the server together with the stick of its key reads every file;
    - with two disks or more, one that dies loses nothing. A file deleted by mistake, a fire or a theft
      is lost, until you keep a copy elsewhere;
@@ -139,8 +141,7 @@ you start. **No way back** marks what nobody can undo.
    ```
 
    They let nobody in: the files without `.pub` do, and never leave your hands.
-6. Read this page again on `stable`. Once its first lines no longer say that the installer refuses a
-   server, do steps 1 and 2 of "Install". An ISO built before step 5 finds nobody who can enter, and
+6. Do steps 1 and 2 of "Install". An ISO built before step 5 finds nobody who can enter, and
    stops. The stick is ready when `dd` says how many bytes it wrote, and no error.
 7. With the server unplugged, take out of it every disk that will not be its own, above all one that
    ever held monadOS: it could start in place of the server. Before you add one later, erase it on

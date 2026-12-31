@@ -17,7 +17,6 @@ The installer in virtual machines, and the fast test of its answers. ISO:
 | `node.nix` | the machine of both slices: the ISO's modules, no image, the code |
 | `workstation.nix`, `workstation.py` | `installer-workstation` |
 | `server.nix`, `server.py`, `pair.json` | `installer-server`, and its layout |
-| `with-server.nix` | offers the role `server`, still in `notYet` |
 | `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso` |
 | `cloud.nix`, `cloud-host.nix`, `cloud.py` | `cloud-uefi`, `cloud-bios`: `claude_docs/code/installer/vm-test/cloud{,-bios}.md` |
 | `steps.py` | the steps that two share, and the answers |

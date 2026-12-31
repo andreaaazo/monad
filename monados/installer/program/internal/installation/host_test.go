@@ -22,10 +22,6 @@ func TestNothingStartsForAHostThatCannotBeInstalled(t *testing.T) {
 	t.Parallel()
 
 	invented := refusal{cause: errPlaceholder, said: hostNix + " says placeholder."}
-	later := refusal{
-		cause: errNotYet,
-		said:  hostNix + " has the role server, which is right, and needs a newer USB stick,",
-	}
 
 	elsewhere := refusal{
 		cause: errElsewhere,
@@ -33,15 +29,14 @@ func TestNothingStartsForAHostThatCannotBeInstalled(t *testing.T) {
 	}
 
 	for host, want := range map[string]refusal{
-		`{"role": {"cloud": {}}}`:                        elsewhere,
-		`{"role": {"cloud": null, "server": {}}}`:        elsewhere,
-		`{"placeholder": true, "role": {"cloud": {}}}`:   invented,
-		`{"placeholder": true}`:                          invented,
-		`{"placeholder": "yes"}`:                         invented,
-		`{"placeholder": null}`:                          invented,
-		`{"placeholder": true, "role": {"server": {}}}`:  invented,
-		`{"placeholder": false, "role": {"server": {}}}`: later,
-		`{"role": {"server": {}, "workstation": {}}}`:    later,
+		`{"role": {"cloud": {}}}`:                       elsewhere,
+		`{"role": {"cloud": null, "server": {}}}`:       elsewhere,
+		`{"placeholder": true, "role": {"cloud": {}}}`:  invented,
+		`{"placeholder": true}`:                         invented,
+		`{"placeholder": "yes"}`:                        invented,
+		`{"placeholder": null}`:                         invented,
+		`{"placeholder": true, "role": {"server": {}}}`: invented,
+		`{"placeholder": false, "role": {"cloud": {}}}`: elsewhere,
 	} {
 		eachAction(t, host, func(t *testing.T, act func(*Installation) error) {
 			t.Helper()
@@ -51,7 +46,6 @@ func TestNothingStartsForAHostThatCannotBeInstalled(t *testing.T) {
 			write(t, filepath.Join(paths.Working, hostKey), "the key")
 			fake.answers = map[string]string{readNix + "the host": host}
 			started := workstations(fake, human, paths)
-			started.image.Schema.Fields["role"].NotYet = []string{"phone", "server"}
 
 			failure := act(started)
 			if !errors.Is(failure, want.cause) || !strings.Contains(failure.Error(), want.said) {

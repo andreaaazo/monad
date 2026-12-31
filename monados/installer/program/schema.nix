@@ -5,7 +5,6 @@
 {
   lib,
   elsewhere ? [ ],
-  notYet ? [ "server" ],
 }:
 let
   group =
@@ -44,9 +43,8 @@ let
       {
         kind = "variant";
         fields = lib.mapAttrs (_: field) (
-          removeAttrs type.functor.payload.tags (elsewhere ++ notYet)
+          removeAttrs type.functor.payload.tags elsewhere
         );
-        notYet = lib.filter (tag: type.functor.payload.tags ? ${tag}) notYet;
       }
     else if type.name == "nullOr" then
       element // { optional = true; }

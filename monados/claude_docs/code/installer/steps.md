@@ -14,8 +14,7 @@ machine, "Install a Server in the Cloud", and "Update a Server without Your PC".
 - What to do, what is seen when it went well, and what nobody can undo.
 - The words of a screen are those of the program that prints them: a unit test holds each to its source and to its
   sentence in the page.
-- The role `server` is still in `notYet`: step 6 of "Before the Day" waits for the first lines of the page to stop
-  saying that a server is refused.
+- The losses to accept come first (ADR 0231).
 
 ## Why in this order
 

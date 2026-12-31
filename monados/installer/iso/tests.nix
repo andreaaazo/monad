@@ -350,14 +350,11 @@ in
   };
 
   testOffersNoRoleThatAStickCannotInstall = {
-    expr = {
-      inherit (written.schema.fields.role) notYet;
-      offered = lib.attrNames written.schema.fields.role.fields;
-    };
-    expected = {
-      notYet = [ "server" ];
-      offered = [ "workstation" ];
-    };
+    expr = lib.attrNames written.schema.fields.role.fields;
+    expected = [
+      "server"
+      "workstation"
+    ];
   };
 
   testAsksForThePersonApartFromTheHost = {
