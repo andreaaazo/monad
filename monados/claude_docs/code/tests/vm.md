@@ -19,26 +19,26 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
   what is pasted. No step is named as another; one that no test runs, or a shared one that one test
   alone uses, is refused (`scripts/test/test_slice.py`).
 - A command that fails in `steps.py` shows the line that called its step (pinned source, `test_driver/driver.py`): the
-  command is the last one above.
+  command is the last above.
 - Outside Nix builds, which may lack `/dev/kvm`; `claude_docs/code/tests/limits.md` keeps
   the log; past nine tenths `slice --room` fails: cut waits.
 
 ## The driver and the machines
 
 - The driver reads the console by line, so a prompt shows late: wait for
-  `Starting password query`, with Plymouth `QUESTION` of `disks`.
+  `QUERY`, with Plymouth `QUESTION`, of `disks`.
 - Steps read what a program prints, never a typed line: bash may space it at column 80 (readline 8.3,
   `display.c`).
 - Linux drops, for that start, a PS/2 keyboard that gives over 16 bytes as its driver loads (`i8042_flush`, 6.18.71;
   trial): type once it asks.
-- A command has the driver's terminal as its input: one that closes its output before it ends, as `ssh`,
+- A command reads the driver's terminal: one that closes its output before it ends, as `ssh`,
   may take the driver's next line, and both wait for ever (trial).
-- So `ssh -n`: `scripts/test/test_slice.py` refuses the other forms it lists. One from a printed line,
-  which it cannot read, gets `</dev/null`. `wait_until_*` and `execute` are safe by their `timeout` alone.
-- The kernel cuts sentences: `test:host` and `test:iso` drop its lines. A slice's
-  journald writes the same stamp (`test-instrumentation.nix`): only `hear` of `boot` and
-  `asks` of `disks` read past them. SeaBIOS cuts too:
-  `claude_docs/code/installer/vm-test/cloud-bios.md`.
+- So `ssh -n`: `scripts/test/test_slice.py` refuses the other forms it lists. One from a printed line gets
+  `</dev/null`. `wait_until_*` and `execute` are safe by their `timeout` alone.
+- Wait by `hear` of `steps.py`, `hears` in `core`: `scripts/test/test_slice.py` refuses the driver's method. The
+  kernel cuts sentences: `core` and `installer` drop its lines; `boot` and `disks`, whose journald stamps alike
+  (`test-instrumentation.nix`), read past. SeaBIOS too (`claude_docs/code/installer/vm-test/cloud-bios.md`): only
+  `installer` drops its codes. Untested: a BIOS in `boot`, a word in `get_console_log`.
 - On tty1, as `home` does (trial): `dmesg --console-off`, or the kernel writes after `login: `; settle udev and restart
   `systemd-vconsole-setup` before `loadkeys`, or a late card undoes it.
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure;
@@ -67,8 +67,8 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
   The heaviest of a role gives its size; one with none does not evaluate.
 - 5% (decided likewise): 10% let the 212 MiB that `vader` lost come back
   unseen. It comes from one update seen, `lando` 2% lighter: when two in a row pass it by no fault of ours,
-  raise it. A nixpkgs update past it, security fixes included, waits for the new entry: paste the one of the red.
-- Not seen: less than 5%, 165 MiB on a workstation, and what only the ISO holds, as the NVIDIA drivers and gcc.
+  raise it. A nixpkgs update past it, security fixes included, waits for the new entry.
+- Not seen: less than 5%, 165 MiB on a workstation, what only the ISO holds, as the NVIDIA drivers and gcc.
 - A lighter system is not red: its change writes the size, or the room goes unseen.
 - The ISO: no limit (ADR 0066; the user decided, 2026-12-31).
 - Rejected: a round limit set by hand, 1700 MiB for a server of 1279; a history of the sizes, which stops nothing.
