@@ -157,10 +157,11 @@ let
     } "$out"
     substituteInPlace "$out/installer/program/schema.nix" \
       --replace-fail ${lib.escapeShellArg "    \"cloud\"\n"} ""
-    install -D ${
-      hostPkgs.writeText "person.nix" (lib.generators.toPretty { } alice)
-    } "$out/people/alice/person.nix"
   '';
+
+  person = hostPkgs.writeText "person.nix" (
+    lib.generators.toPretty { } { inherit (alice) sshKeys; }
+  );
 in
 {
   name = if bios then "cloud-bios" else "cloud-uefi";
@@ -233,6 +234,7 @@ in
           typed.source = ../../tests/typed.exp;
         };
         systemPackages = [
+          pkgs.dnsmasq
           pkgs.expect
           pkgs.gitMinimal
           pkgs.netcat
@@ -295,6 +297,7 @@ in
       virtualisation = {
         additionalPaths = [
           opened
+          person
           reference.pkgs.nh
           repository
           tools
@@ -315,7 +318,12 @@ in
       inherit (nodes.provider.virtualisation) efi;
       paths = {
         inherit (efi) firmware variables;
-        inherit address6 repository tools;
+        inherit
+          address6
+          person
+          repository
+          tools
+          ;
         cloud = lib.getExe opened;
         disks = toString disks;
         emulator = "${hostPkgs.qemu_test}/bin/qemu-system-x86_64";

@@ -7,7 +7,7 @@ import shutil
 from contextlib import suppress
 from typing import TYPE_CHECKING
 
-from steps import CUT, asks
+from steps import hear
 
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
@@ -28,7 +28,7 @@ PREVIOUS = f"{TOP}/@previous"
 NAMED = dt.timedelta(minutes=2)
 ATTEMPT = dt.timedelta(seconds=5)
 ATTEMPTS = 24
-QUESTION = CUT.join([*"Started Forward Password Requests to Plymouth", r"\."])
+QUESTION = "Started Forward Password Requests to Plymouth."
 UNLOCKED = "Finished Cryptography Setup for system"
 
 BY_ID = "/dev/disk/by-id/virtio"
@@ -60,11 +60,11 @@ def install(
 
 def start(machine: QemuMachine) -> None:
     machine.start()
-    asks(machine, QUESTION)
+    hear(machine, QUESTION)
     for _ in range(ATTEMPTS):
         machine.send_chars(f"{TYPED}\n")
         with suppress(AssertionError):
-            machine.wait_for_console_text(UNLOCKED, timeout=ATTEMPT)
+            hear(machine, UNLOCKED, ATTEMPT)
             break
     else:
         message = "no passphrase opens the system"
@@ -117,7 +117,7 @@ def name_the_main_disk(machine: QemuMachine) -> None:
     machine.shutdown()
     (machine.state_dir / MAIN).unlink()
     machine.start()
-    machine.wait_for_console_text(NOT_FOUND, timeout=NAMED)
+    hear(machine, NOT_FOUND, NAMED)
     machine.crash()
 
 

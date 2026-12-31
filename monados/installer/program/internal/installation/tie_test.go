@@ -20,14 +20,14 @@ func TestTheStepsOfTheTieMakeTheCopyAWholeClone(t *testing.T) {
 	t.Parallel()
 
 	fake, human, paths := trial(t)
-	origin := paths.Working + ".origin"
+	origin := paths.Target + ".origin"
 	fake.watch = func(run string) {
 		if strings.HasPrefix(run, "git ") {
 			inBash(t, origin, "", run)
 		}
 	}
 	installation := installer(fake, human, paths)
-	installation.image.Revision = release(t, origin, paths.Working+".iso")
+	installation.image.Revision = release(t, origin, filepath.Dir(carried(paths)))
 	if installErr := installation.Install(t.Context(), "trial"); installErr != nil {
 		t.Fatal(installErr)
 	}
@@ -96,7 +96,7 @@ func release(t *testing.T, origin, iso string) string {
 	}
 	for name, content := range map[string]string{
 		"monados/hosts/trial/facter.json": "{}\n",
-		redactFile:                        "report: report",
+		"monados/flake.nix":               "the flake",
 	} {
 		write(t, filepath.Join(origin, name), content)
 		write(t, filepath.Join(iso, name), content)

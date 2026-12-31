@@ -15,6 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema: the switch, the repo on GitHub, and the read-only place of its copy |
 | `cleanup.nix` | what is deleted, when, and what stays; the assertion that GRUB is the boot loader |
 | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
+| `part.nix` | `/etc/monad`, what the machine is built from: `claude_docs/code/modules/nix/part.md` |
 | `repository.nix` | the owner of the repo, while the users slice is on |
 | `sources.nix` | where `nixpkgs#…` leads on a server |
 | `tools.nix` | the commands a server leaves out |
@@ -32,7 +33,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The number of versions is `monad.boot.versions`, 3, or 2 on a server, so the menu never
   lists a deleted one; what a disk of a server holds beside those is a root of the store.
   An assertion refuses another boot loader, whose versions it cannot know (null).
-- A test covers the number given to nh; the whole string ran in a VM (trial).
+- A test covers the number given to nh.
 - A collection missed with the machine off runs at the next boot: the timer is
   `Persistent`, and the persistence slice keeps its date.
 - `buildLogRetention = "14d"`: the collection never deletes the logs of the builds, so
@@ -95,6 +96,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- Not tested: an installed machine, with the real menu of GRUB.
+- Not tested: the real menu of GRUB.
 - The installer still needs the person: without the users slice its plan stops, before the
   erase, on a missing attribute (`installation/nix/plan.nix`).

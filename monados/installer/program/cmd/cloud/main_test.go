@@ -19,6 +19,7 @@ const (
 	path   = "PATH"
 	server = "192.0.2.2"
 
+	flake  = "flake.nix"
 	broken = "broken"
 	later  = "later"
 	now    = "now"
@@ -58,7 +59,7 @@ func TestRunExplainsHowToUseIt(t *testing.T) {
 func TestRunSaysWhyItStops(t *testing.T) {
 	t.Setenv(path, "")
 
-	folder := repository(t)
+	folder := folderOfAnOwner(t)
 	good := session{private: folder}
 	asking := func(questions string) session {
 		return session{private: folder, questions: filepath.Join(folder, questions)}
@@ -88,7 +89,7 @@ func TestRunSaysWhyItStops(t *testing.T) {
 		"not yet":      {asking(later), prepare, noCloud},
 		"never yet":    {asking(later), install, noCloud},
 		"nor mended":   {asking(later), mend, noCloud},
-		"no reader":    {asking(now), prepare, "read monados/hosts/trial/host.nix"},
+		"no reader":    {asking(now), prepare, "read hosts/trial/host.nix"},
 		"nothing yet":  {asking(now), install, "run again:\n  cloud install trial " + server},
 		"no server":    {asking(now), mend, "run again:\n  cloud mend trial " + server},
 	} {
@@ -101,6 +102,25 @@ func TestRunSaysWhyItStops(t *testing.T) {
 			t.Errorf("%s: run() = %d, %q", name, code, stderr.String())
 		}
 	}
+}
+
+func TestRunStartsNoSystemFromAFolderThatIsNotOfAnOwner(t *testing.T) {
+	t.Setenv(path, "")
+
+	here := session{private: folderOfAnOwner(t)}
+	code := filepath.Join("contracts", "host")
+	if makeErr := os.MkdirAll(code, 0o700); makeErr != nil {
+		t.Fatal(makeErr)
+	}
+	filter := filepath.Join(code, "redact.nix")
+	if writeErr := os.WriteFile(filter, nil, 0o600); writeErr != nil {
+		t.Fatal(writeErr)
+	}
+	checkFolder(t, here, "this is the code of monadOS, which is public")
+	if removeErr := os.Remove(flake); removeErr != nil {
+		t.Fatal(removeErr)
+	}
+	checkFolder(t, here, "run this in the folder that holds hosts/, people/ and flake.nix")
 }
 
 func TestAFailureWritesAsTextAlone(t *testing.T) {
@@ -138,20 +158,38 @@ func TestAMachineThatNeverStopsTalkingIsLeft(t *testing.T) {
 	}
 }
 
-// repository enters one with a host, beside three files of questions: broken, one that takes no
-// cloud server yet (later), and one that does (now).
-func repository(t *testing.T) string {
+// checkFolder sees that reach refuses the folder where it runs, and that look does not read it.
+func checkFolder(t *testing.T, here session, told string) {
+	t.Helper()
+
+	for arguments, want := range map[string]string{
+		"reach alice " + server: "\ncloud: " + told,
+		"look " + server:        "\ncloud: check the identity of the machine: ",
+	} {
+		var stdout, stderr strings.Builder
+		code := run(t.Context(), strings.Fields(arguments), here, &screen{
+			stdin: strings.NewReader(""), stdout: &stdout, stderr: &stderr,
+		})
+		if code != exitFailure || !strings.HasPrefix(stderr.String(), want) {
+			t.Errorf("%s: run() = %d, %q, want %q", arguments, code, stderr.String(), want)
+		}
+	}
+}
+
+// folderOfAnOwner enters a folder with a host, beside three files of questions: broken, one that
+// takes no cloud server yet (later), and one that does (now).
+func folderOfAnOwner(t *testing.T) string {
 	t.Helper()
 
 	folder := t.TempDir()
-	flake := filepath.Join(folder, "monados")
-	host := filepath.Join(flake, "hosts", "trial")
+	host := filepath.Join(folder, "hosts", "trial")
 	if makeErr := os.MkdirAll(host, 0o700); makeErr != nil {
 		t.Fatal(makeErr)
 	}
-	t.Chdir(flake)
+	t.Chdir(folder)
 	for file, content := range map[string]string{
-		"monados/hosts/trial/host.nix": "{ }",
+		flake:                  "",
+		"hosts/trial/host.nix": "{ }",
 
 		now: `{"schema": {"kind": "group", "fields": {"role": {"fields": {"cloud": {}}}}}}`,
 
