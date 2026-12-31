@@ -207,8 +207,8 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   measure. Generation from seeds and roles from targets are deferred, each with its trigger.
 - Grammar of names: `color.<category>.<role>[.<variant>][.<state>]`, with the categories surface,
   text, border, mark, focus, action, state and data. A variant may be the ordinal of a set; each
-  state is its own token; a role that exists in one state only is written with that state; the
-  rest value of a role with states sits in `$root`. Primitives are `primitive.brand.<Figma
+  state is its own token; a role that exists in one state only is written with that state (none
+  does since ADR 0169); the rest value of a role with states is `$root`. Primitives are `primitive.brand.<Figma
   label>`, `primitive.neutral.<L × 100>` and `primitive.chromatic.<H rounded>.<L × 100>`. A name
   never holds a hue word, a size in pixels or a product (the user decided, ADR 0009, ADR 0013).
   The measures of a canvas are `layout.<part>`, with a side when it has two, and `mark.<part>`

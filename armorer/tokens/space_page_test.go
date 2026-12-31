@@ -221,7 +221,7 @@ func TestThePageOfSpaceTakesEachNameByItsUse(t *testing.T) {
 			"^The one that is current",
 		},
 		"**Fill one button in": {
-			"^The fill of the primary action, the accent", "^The only destructive fill",
+			"^The fill of the primary action, the accent", "^Only inside a confirmation",
 			"^Where to look now",
 		},
 		"**The pointer changes the ink": {
@@ -334,7 +334,7 @@ func thicknesses(t *testing.T, shown view) map[string]float64 {
 	edges := make(map[string]float64)
 
 	for path, length := range lengthsOf(t, shown) {
-		if strings.HasPrefix(path, "edge.") && path != "edge.gap" {
+		if strings.HasPrefix(path, "edge.") && path != "edge.focus-gap" {
 			edges[path] = length.Value
 		}
 	}

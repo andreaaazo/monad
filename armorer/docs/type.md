@@ -26,7 +26,7 @@ Nothing checks these rules on your work.
 
 | Face | Who speaks | Its styles |
 | --- | --- | --- |
-| Barlow | the name of a whole or of a part, and a claim | `type.name`, `type.title`, `type.heading`, `type.claim.2`, `type.claim.3`, `type.claim.4`, and on a cover `type.claim.unclear` |
+| Barlow | the name of a whole or of a part, and a claim | `type.nameplate`, `type.title`, `type.heading`, `type.claim.2`, `type.claim.3`, `type.claim.4`, and on a cover `type.claim.unclear` |
 | Inter | what explains, a small name, and every other measured value | `type.proof`, `type.body`, `type.strong`, `type.label`, `type.data` |
 | Literata | a person | `type.voice` |
 | JetBrains Mono | a machine | `type.code` |
@@ -38,7 +38,7 @@ The same name changes its style with its place:
 | Where it stands | Its style |
 | --- | --- |
 | at the top of a page, in any medium | `type.title` |
-| there, for a person or an idea, in Brand and in a CV | `type.name` |
+| there, for a person or an idea, in Brand and in a CV | `type.nameplate` |
 | over a text of its own, in a row too | `type.heading` |
 | in a table or a list, or on a control | `type.label` |
 | there, once it is chosen | `type.strong` |

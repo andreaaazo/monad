@@ -80,9 +80,9 @@ user decided on 2026-12-24, ADR 0104).
   12, or ten runs are dots at 390 px (ADR 0106). A lane under 1.3 times the thickness is
   refused on a canvas; on a page the run thins to it, never under 2 px.
 - Tokens (the user decided, ADR 0105): `data.run`, `data.run-small`, `data.step`,
-  `data.scale`, `data.plot`, `data.row`, `data.group`, and `mark.node`, its ring included,
-  with `mark.ring`. Those of a page list their media, `wide`, `narrow` and `sheet`, and are
-  an error on a slide or a cover (ADR 0113). The colours are `color.data.series.$root`,
+  `data.scale`, `data.plot`, `data.plot-small` (`data.row` until ADR 0169), `data.group`, and
+  `mark.node`, its ring included, with `mark.ring`. Those of a page list their media, `wide`, `narrow`
+  and `sheet`, and are an error on a slide or a cover (ADR 0113). The colours are `color.data.series.$root`,
   `color.data.step`, `color.border.structure` and the node; on the page the step stays at
   least Lc 14 stronger than its runs. All are in `tokens/`, one file for each medium (ADR 0078), and
   the style sheet holds them for a window and for paper: `.ai-docs/code/tokens.md`, "The result".

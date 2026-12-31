@@ -98,7 +98,7 @@
         "color.action.primary.$root",
         "color.action.primary.hover",
         "color.action.primary.pressed",
-        "color.action.destructive.pressed"
+        "color.action.destructive"
       ],
       "size": 18,
       "token": "color.text.inverse",
@@ -111,7 +111,7 @@
         "color.action.primary.$root",
         "color.action.primary.hover",
         "color.action.primary.pressed",
-        "color.action.destructive.pressed"
+        "color.action.destructive"
       ],
       "token": "color.text.inverse",
       "use": "nontext",
@@ -418,7 +418,7 @@
         "color.surface.page",
         "color.surface.raised"
       ],
-      "token": "color.action.destructive.pressed",
+      "token": "color.action.destructive",
       "use": "nontext",
       "why": "A fill against the surface around it."
     },

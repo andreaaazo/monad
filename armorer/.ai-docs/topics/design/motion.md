@@ -108,7 +108,7 @@ context when the reader asks for less motion; *moving* is Product and Brand (ADR
 | `motion.line.start.1` to `.3` | 1, 4, 10 px | 8, 17, 28 px | where the lines start |
 | `motion.line.rest.1` to `.3` | 1, 4, 10 px | 1, 4, 10 px | where they end, when they stay |
 | `motion.line.clearance` | 4 px | 4 px | the space a line keeps from a letter, an icon, a focus ring, an edge not its own |
-| `motion.line.width` | 1 px | 1 px | each line |
+| `motion.line.thickness` | 1 px | 1 px | each line |
 | `motion.signature.gather`, `.light`, `.settle` | 0 ms | 1820 ms; 1560 after 260; 780 after 1820 | the signature, in Brand alone |
 
 - Curves, both primitives: `arrive` is `cubic-bezier(.2, .7, .2, 1)`, for all but the

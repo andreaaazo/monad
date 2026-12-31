@@ -67,7 +67,7 @@ func TestHeightsOfAResultAreCountedInLines(t *testing.T) {
 		line := lengths["space.next"]
 
 		for path, lines := range map[string]float64{
-			"data.group.gap": 1.5, "data.plot.height": 8, "data.row.height": 1.5,
+			"data.group.gap": 1.5, "data.plot.height": 8, "data.plot-small.height": 1.5,
 		} {
 			want := dtcg.Dimension{Value: lines * line.Value, Unit: line.Unit}
 			if shown.takes(path) && lengths[path] != want {
@@ -149,8 +149,9 @@ func keptToAPage(text string, paths []string) []string {
 
 func (shown view) marks() map[string]string {
 	lengths := map[string]string{
-		"data.group.gap": "2.625rem", "data.plot.height": "14rem", "data.row.height": "2.625rem",
-		"data.run-small.gap": "0.0625rem", "data.run-small.thickness": "0.25rem",
+		"data.group.gap": "2.625rem", "data.plot.height": "14rem",
+		"data.plot-small.height": "2.625rem",
+		"data.run-small.gap":     "0.0625rem", "data.run-small.thickness": "0.25rem",
 		"data.run.gap": "0.125rem", "data.run.thickness": "0.375rem",
 		"data.scale.thickness": "1px", "data.step.thickness": "0.125rem",
 		"mark.node": "1.125rem", "mark.ring": "2px",
@@ -162,8 +163,9 @@ func (shown view) marks() map[string]string {
 			"data.run.gap": "6px", "data.run.thickness": "18px", "data.scale.thickness": "3px",
 		},
 		"sheet": {
-			"data.group.gap": "37.5px", "data.plot.height": "200px", "data.row.height": "37.5px",
-			"data.run-small.gap": "1px", "data.run-small.thickness": "3.556px",
+			"data.group.gap": "37.5px", "data.plot.height": "200px",
+			"data.plot-small.height": "37.5px",
+			"data.run-small.gap":     "1px", "data.run-small.thickness": "3.556px",
 			"data.run.gap": "1.778px", "data.run.thickness": "5.333px",
 			"data.step.thickness": "1.778px",
 		},
@@ -208,6 +210,6 @@ func isNear(got, want dtcg.Dimension, by float64) bool {
 }
 
 func isOfAPage(path string) bool {
-	return regexp.MustCompile(`^((page|data\.(group|plot|row|step))\..+|mark\.choice)$`).
+	return regexp.MustCompile(`^((page|data\.(group|plot(-small)?|step))\..+|mark\.choice)$`).
 		MatchString(path)
 }

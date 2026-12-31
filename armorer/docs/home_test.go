@@ -36,7 +36,7 @@ func TestADescriptionSpeaksOfItsOwnToken(t *testing.T) {
 	slices.Sort(joins)
 
 	want := []string{
-		"color.action.destructive.pressed",
+		"color.action.destructive",
 		"color.action.primary.pressed",
 	}
 	if !slices.Equal(joins, want) {

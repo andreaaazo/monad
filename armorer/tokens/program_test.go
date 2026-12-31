@@ -244,7 +244,7 @@ func TestThePageOfAProgramGivesTheValuesOfEachMember(t *testing.T) {
 		"fontSize": {"dp", "opsz", "pt"}, "fontWeight": {"wght"}, "ink": {"tokens"},
 		"letterSpacing": {"type.claim.3"},
 		"ligatures":     {"liga", "liga", "calt", "calt", "letterSpacing"},
-		"lineHeight":    {"QTextDocument", "hhea", "type.name"}, "trim": nil, "wrap": nil,
+		"lineHeight":    {"QTextDocument", "hhea", "type.nameplate"}, "trim": nil, "wrap": nil,
 	} {
 		want := slices.Clone(features)
 		for _, value := range valuesOf(style[member]) {
@@ -341,7 +341,7 @@ func TestThePageOfAProgramPutsTheLettersInTheirLine(t *testing.T) {
 	)
 
 	styles := stylesOf(t, view{"light", "evidence", "wide", "full"})
-	body, name := styles["type.body"], styles["type.name"]
+	body, name := styles["type.body"], styles["type.nameplate"]
 	ascent := name.size * barlowAscent
 	stands := (name.line-name.size*(barlowAscent+barlowDescent))/2 + ascent
 
@@ -350,7 +350,8 @@ func TestThePageOfAProgramPutsTheLettersInTheirLine(t *testing.T) {
 			"descent together, ",
 		fmt.Sprintf(" a line of %.0f px becomes one of %.0f. ",
 			body.line, body.line*interHeight),
-		fmt.Sprintf(" at %.1f px of the %.0f of `type.name` in a wide window. ", stands, name.line),
+		fmt.Sprintf(" at %.1f px of the %.0f of `type.nameplate` in a wide window. ",
+			stands, name.line),
 		fmt.Sprintf(" QML at the ascent, %.0f px, and `QTextDocument` at four fifths of the "+
 			"height, %.0f.", ascent, name.line*4/5),
 	} {

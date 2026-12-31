@@ -69,7 +69,7 @@
         }
       }
     },
-    "name": {
+    "nameplate": {
       "$description": "The name that opens a page of Brand or a CV: of a person or of an idea.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {

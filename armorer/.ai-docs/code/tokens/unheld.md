@@ -48,7 +48,7 @@ before, and stay, since each is the only one to see a sentence of its own turned
 - **The measures:** what their words say, as those of the node and of the ring swapped on every canvas;
   and what `README.md` says of them: where the node and the line stand, and the two sums.
 - **The space:** what each token and its groups say it is for, which of two edges a description names, as
-  in `page.margin`, `page.names`, `page.claims` and `window.seam`, `mark.choice`, `edge.gap` and an
+  in `page.margin`, `page.names`, `page.claims` and `window.seam`, `mark.choice`, `edge.focus-gap` and an
   `edge.current` over 4 px, changed with their row, since no rule ties them to anything, the words of its
   set and of `media` in the schema, and in `docs/web.md` what each property is for, as the names and the
   claims swapped in its table, that a page never changes the text size of `html`, that a query on a width
@@ -193,9 +193,9 @@ before, and stay, since each is the only one to see a sentence of its own turned
   has.
 - **The pages of `docs/`:** `.ai-docs/code/docs.md`, and its part on each page.
 - **The other texts:**
-  - **two descriptions that cancel each other,** each true alone: `type.name` once gave `type.strong` to
-    every name in a list, where `type.strong` marks the one that is chosen, and a pressed row had two
-    grounds. Whoever writes what a token is for lists every `$description`, and every `why` of the
+  - **two descriptions that cancel each other,** each true alone: `type.nameplate`, when it was
+    `type.name`, gave `type.strong` to every name in a list, where `type.strong` marks the one that is
+    chosen, and a pressed row had two grounds. Whoever writes what a token is for lists every `$description`, and every `why` of the
     pairs, that has the same noun, as "name" or "row", and reads them one under the other;
   - in `CHANGELOG.md`, which old name became which new one; there, in `README.md` and in `docs/web.md`,
     which existing token or property a sentence speaks of;

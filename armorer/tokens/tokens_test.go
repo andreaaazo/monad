@@ -267,7 +267,7 @@ func TestMeasuresOfEachCanvasAddUp(t *testing.T) {
 			}
 		}
 
-		axis := measures["layout.margin"] + measures["layout.thing"] + 3*measures["mark.node"]
+		axis := measures["layout.margin"] + measures["layout.claim"] + 3*measures["mark.node"]
 		got := sums{
 			axis:  axis,
 			core:  measures["mark.node"] - 2*measures["mark.ring"],
@@ -329,7 +329,7 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"color.border.layer.front", "color.data.series.4",
 		"data.group.gap", "data.run-small.thickness", "data.run.gap",
 		"layout.canvas.width", "layout.margin", "mark.node",
-		"motion.arrive", "motion.line.rest.3", "motion.line.start.1", "motion.line.width",
+		"motion.arrive", "motion.line.rest.3", "motion.line.start.1", "motion.line.thickness",
 		"edge.disabled", "mark.choice", "page.margin", "space.read-row", "space.within",
 		"space.within-control", "target.least", "window.wide",
 		"type.body", "type.claim.4", "type.claim.unclear",
@@ -356,8 +356,9 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 		"mark.sheet", "mark.violet", "marks.node",
 		"motion", "motion.arrive.240", "motion.arrive.evidence", "motion.arrive2", "motion.brand",
 		"motion.full", "motion.line.rest", "motion.line.rest.0", "motion.line.rest.4",
-		"motion.line.rest.10", "motion.line.width.1", "motion.reduced", "motions.arrive",
-		"edge", "edge.active", "edge.hover", "edge.off", "edge.rest.2", "page.margin.2",
+		"motion.line.rest.10", "motion.line.thickness.1", "motion.line.width", "motion.reduced",
+		"motions.arrive",
+		"edge", "edge.active", "edge.gap", "edge.hover", "edge.off", "edge.rest.2", "page.margin.2",
 		"page.margin2", "page.product", "page.wide", "pages.margin", "space.14", "space.next-small",
 		"space.next.wide", "space.read", "space.small", "space.within-large", "space.within-small",
 		"spaces.next",
@@ -516,7 +517,7 @@ func TestNamesOfEachGroupAreReadInDescriptions(t *testing.T) {
 	t.Parallel()
 
 	want := []string{
-		"color.text.link", "data.run-small.gap", "edge.gap", "layout.margin", "mark.node",
+		"color.text.link", "data.run-small.gap", "edge.focus-gap", "layout.margin", "mark.node",
 		"motion.line.rest.1", "page.margin", "space.read-row", "target.least", "type.claim.3",
 		"window.wide",
 	}
@@ -787,8 +788,8 @@ func isRoleName(name string) bool {
 			`\.[a-z]+(\.[1-9])?(\.(disabled|front|hover|pressed))?|`+
 			`data\.[a-z]+(-small)?\.(gap|height|thickness)|`+
 			`layout\.[a-z]+(\.(height|width))?|mark\.[a-z]+|`+
-			`motion\.([a-z]+|line\.(clearance|width|(rest|start)\.[1-3]))|`+
-			`edge\.(attention|current|disabled|gap|pressed|rest)|page\.[a-z]+|`+
+			`motion\.([a-z]+|line\.(clearance|thickness|(rest|start)\.[1-3]))|`+
+			`edge\.(attention|current|disabled|focus-gap|pressed|rest)|page\.[a-z]+|`+
 			`space\.(group|next|part|read-row|within(-control)?)|target\.[a-z]+|`+
 			`type\.([a-z]+|claim\.([2-4]|[a-z]+))|window\.(seam|stack|wide))$`,
 	).MatchString(name) && !slices.ContainsFunc(strings.Split(name, "."), func(part string) bool {
@@ -959,17 +960,17 @@ func signedMeasures() map[string]map[string]float64 {
 	return map[string]map[string]float64{
 		"cover": {
 			"layout.canvas.height": 630, "layout.canvas.width": 1200,
-			"layout.margin": 56, "layout.thing": 366,
+			"layout.claim": 366, "layout.margin": 56,
 			"mark.node": 36, "mark.ring": 4, "mark.tie": 3,
 		},
 		"sheet": {
 			"layout.canvas.height": 1123, "layout.canvas.width": 794,
-			"layout.margin": 50, "layout.thing": 296,
+			"layout.claim": 296, "layout.margin": 50,
 			"mark.node": 12, "mark.ring": 2, "mark.tie": 1,
 		},
 		"slide": {
 			"layout.canvas.height": 1080, "layout.canvas.width": 1920,
-			"layout.margin": 84, "layout.thing": 1064,
+			"layout.claim": 1064, "layout.margin": 84,
 			"mark.node": 24, "mark.ring": 3, "mark.tie": 2,
 		},
 	}
@@ -981,40 +982,40 @@ func signedRolePaths() []string {
 
 func signedRoles() map[string]pins {
 	return map[string]pins{
-		"color.action.destructive.pressed": {light: "chromatic.27.42", dark: "chromatic.27.84"},
-		"color.action.primary.$root":       {light: "neutral.20", dark: "neutral.95"},
-		"color.action.primary.hover":       {light: "neutral.30", dark: "neutral.90"},
-		"color.action.primary.pressed":     {light: "neutral.38", dark: "neutral.86"},
-		"color.border.control.$root":       {light: "neutral.60", dark: "neutral.70"},
-		"color.border.control.disabled":    {light: "neutral.77", dark: "neutral.60"},
-		"color.border.control.hover":       {light: "neutral.20", dark: "neutral.95"},
-		"color.border.control.pressed":     {light: "neutral.20", dark: "neutral.95"},
-		"color.border.layer.front":         {light: "neutral.20", dark: "neutral.95"},
-		"color.border.structure":           {light: "brand.secondary", dark: "chromatic.274.72"},
-		"color.data.series.$root":          {light: "neutral.41", dark: "neutral.70"},
-		"color.data.series.1":              {light: "neutral.41", dark: "neutral.86"},
-		"color.data.series.2":              {light: "neutral.50", dark: "neutral.81"},
-		"color.data.series.3":              {light: "neutral.58", dark: "neutral.76"},
-		"color.data.series.4":              {light: "neutral.66", dark: "neutral.70"},
-		"color.data.step":                  {light: "neutral.20", dark: "neutral.95"},
-		"color.focus.ring":                 {light: "neutral.20", dark: "neutral.95"},
-		"color.mark.change":                {light: "neutral.20", dark: "neutral.95"},
-		"color.mark.node":                  {light: "brand.primary", dark: "brand.primary"},
-		"color.mark.ring":                  {light: "neutral.20", dark: "neutral.19"},
-		"color.state.error":                {light: "chromatic.27.47", dark: "chromatic.27.84"},
-		"color.state.info":                 {light: "neutral.20", dark: "neutral.95"},
-		"color.state.success":              {light: "chromatic.150.45", dark: "chromatic.150.84"},
-		"color.state.warning":              {light: "chromatic.80.45", dark: "chromatic.80.84"},
-		"color.surface.highlight":          {light: "neutral.20", dark: "neutral.95"},
-		"color.surface.page":               {light: "neutral.96", dark: "neutral.19"},
-		"color.surface.pressed":            {light: "neutral.93", dark: "neutral.16"},
-		"color.surface.raised":             {light: "neutral.99", dark: "neutral.24"},
-		"color.text.disabled":              {light: "neutral.52", dark: "neutral.77"},
-		"color.text.display":               {light: "neutral.38", dark: "neutral.90"},
-		"color.text.inverse":               {light: "neutral.99", dark: "neutral.19"},
-		"color.text.placeholder":           {light: "neutral.52", dark: "neutral.77"},
-		"color.text.primary":               {light: "neutral.20", dark: "neutral.95"},
-		"color.text.secondary":             {light: "neutral.38", dark: "neutral.86"},
+		"color.action.destructive":      {light: "chromatic.27.42", dark: "chromatic.27.84"},
+		"color.action.primary.$root":    {light: "neutral.20", dark: "neutral.95"},
+		"color.action.primary.hover":    {light: "neutral.30", dark: "neutral.90"},
+		"color.action.primary.pressed":  {light: "neutral.38", dark: "neutral.86"},
+		"color.border.control.$root":    {light: "neutral.60", dark: "neutral.70"},
+		"color.border.control.disabled": {light: "neutral.77", dark: "neutral.60"},
+		"color.border.control.hover":    {light: "neutral.20", dark: "neutral.95"},
+		"color.border.control.pressed":  {light: "neutral.20", dark: "neutral.95"},
+		"color.border.layer.front":      {light: "neutral.20", dark: "neutral.95"},
+		"color.border.structure":        {light: "brand.secondary", dark: "chromatic.274.72"},
+		"color.data.series.$root":       {light: "neutral.41", dark: "neutral.70"},
+		"color.data.series.1":           {light: "neutral.41", dark: "neutral.86"},
+		"color.data.series.2":           {light: "neutral.50", dark: "neutral.81"},
+		"color.data.series.3":           {light: "neutral.58", dark: "neutral.76"},
+		"color.data.series.4":           {light: "neutral.66", dark: "neutral.70"},
+		"color.data.step":               {light: "neutral.20", dark: "neutral.95"},
+		"color.focus.ring":              {light: "neutral.20", dark: "neutral.95"},
+		"color.mark.change":             {light: "neutral.20", dark: "neutral.95"},
+		"color.mark.node":               {light: "brand.primary", dark: "brand.primary"},
+		"color.mark.ring":               {light: "neutral.20", dark: "neutral.19"},
+		"color.state.error":             {light: "chromatic.27.47", dark: "chromatic.27.84"},
+		"color.state.info":              {light: "neutral.20", dark: "neutral.95"},
+		"color.state.success":           {light: "chromatic.150.45", dark: "chromatic.150.84"},
+		"color.state.warning":           {light: "chromatic.80.45", dark: "chromatic.80.84"},
+		"color.surface.highlight":       {light: "neutral.20", dark: "neutral.95"},
+		"color.surface.page":            {light: "neutral.96", dark: "neutral.19"},
+		"color.surface.pressed":         {light: "neutral.93", dark: "neutral.16"},
+		"color.surface.raised":          {light: "neutral.99", dark: "neutral.24"},
+		"color.text.disabled":           {light: "neutral.52", dark: "neutral.77"},
+		"color.text.display":            {light: "neutral.38", dark: "neutral.90"},
+		"color.text.inverse":            {light: "neutral.99", dark: "neutral.19"},
+		"color.text.placeholder":        {light: "neutral.52", dark: "neutral.77"},
+		"color.text.primary":            {light: "neutral.20", dark: "neutral.95"},
+		"color.text.secondary":          {light: "neutral.38", dark: "neutral.86"},
 	}
 }
 

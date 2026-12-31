@@ -303,7 +303,7 @@ func TestTheTieOfACanvasJoinsItsLevels(t *testing.T) {
 		t.Helper()
 
 		lengths := lengthsOn(t, held.medium)
-		column := lengths["layout.margin"] + lengths["layout.thing"]
+		column := lengths["layout.margin"] + lengths["layout.claim"]
 		node, thin := lengths["mark.node"], lengths["mark.tie"]
 
 		for index, tie := range *evaluateOn[[]map[string]float64](t, name+".html", findings+`
@@ -383,7 +383,7 @@ func TestACanvasKeepsItsTextInItsColumns(t *testing.T) {
 		edge := lengths["layout.canvas.width"] - lengths["layout.margin"]
 
 		for index, part := range *laidOn(t, name) {
-			if part.Past > edge || part.Wide > lengths["layout.thing"] {
+			if part.Past > edge || part.Wide > lengths["layout.claim"] {
 				t.Errorf("%s.html, result %d: its label ends at %.0f px, its claim is %.0f px wide",
 					name, index, part.Past, part.Wide)
 			}

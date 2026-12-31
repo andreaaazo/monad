@@ -59,7 +59,7 @@
         }
       }
     },
-    "row": {
+    "plot-small": {
       "height": {
         "$description": "From zero to the highest run in a row of a table: a line and a half of text.",
         "$extensions": {
@@ -155,18 +155,18 @@
         }
       }
     },
+    "claim": {
+      "$description": "The width of the column that holds the claim and the shape under it.",
+      "$value": {
+        "unit": "px",
+        "value": 296
+      }
+    },
     "margin": {
       "$description": "The distance of everything from the edge of the canvas, artwork left out.",
       "$value": {
         "unit": "px",
         "value": 50
-      }
-    },
-    "thing": {
-      "$description": "The width of the column of the thing: the claim and the shape under it.",
-      "$value": {
-        "unit": "px",
-        "value": 296
       }
     }
   },
@@ -487,7 +487,7 @@
         "lineHeight": 1.5625
       }
     },
-    "name": {
+    "nameplate": {
       "$description": "The name that opens a page of Brand or a CV: of a person or of an idea.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {

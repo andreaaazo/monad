@@ -51,7 +51,9 @@ the reader (that the label of a slide, a cover and a sheet breaks as `type.proof
 the bottom margin; a second result that holds, given the parts that the page names; the four lines over
 each result; one title, in the tab and on the page; a row that ends with its drawing.
 
-**What no test holds, and a review reads.** Of the cover: which of its two kinds a page takes, what leaves
+**What no test holds, and a review reads.** Of both, and of the slide: which measure a row of "Its measures"
+names in its first cell. The test works out the sum and the value of the row alone, so two first cells that
+change places pass. Of the cover: which of its two kinds a page takes, what leaves
 the label first, that a condition never does, the initials on a wallpaper, which side of its level a value
 takes, first the right and then the left for the number of runs, a white over a run larger than the page
 asks, that its runs are small from nine lanes on, and the words that an image needs beside it. Of the

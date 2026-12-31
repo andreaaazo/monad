@@ -269,7 +269,7 @@ func TestTheClaimIsOneLineOfItsColumn(t *testing.T) {
 		const words = document.createRange();
 		words.selectNodeContents(all("h1")[0]);
 		return { lines: [...words.getClientRects()].map((line) => line.width) };`)
-	if column := lengthsOf(t)["layout.thing"]; len(given.Lines) != 1 || given.Lines[0] > column {
+	if column := lengthsOf(t)["layout.claim"]; len(given.Lines) != 1 || given.Lines[0] > column {
 		t.Errorf("%s has a claim in lines of %v px, want one, in %v", slide, given.Lines, column)
 	}
 

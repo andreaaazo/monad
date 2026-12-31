@@ -10,7 +10,7 @@
 @layer armorer.theme {
   :root {
     color-scheme: only light dark;
-    --color-action-destructive-pressed: light-dark(oklch(0.42 0.09 27), oklch(0.84 0.05 27));
+    --color-action-destructive: light-dark(oklch(0.42 0.09 27), oklch(0.84 0.05 27));
     --color-action-primary: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
     --color-action-primary-hover: light-dark(oklch(0.3 0.0155 282.93), oklch(0.9 0.0068 310.52));
     --color-action-primary-pressed: light-dark(oklch(0.38 0.0183 286.61), oklch(0.86 0.0077 308.68));
@@ -69,7 +69,7 @@
 @layer armorer.context {
   [data-context="brand"] {
     print-color-adjust: exact;
-    --color-action-destructive-pressed: oklch(0.84 0.05 27);
+    --color-action-destructive: oklch(0.84 0.05 27);
     --color-action-primary: oklch(0.95 0.0055 312.81);
     --color-action-primary-hover: oklch(0.9 0.0068 310.52);
     --color-action-primary-pressed: oklch(0.86 0.0077 308.68);
@@ -125,7 +125,7 @@
   :root {
     --data-group-gap: 2.625rem;
     --data-plot-height: 14rem;
-    --data-row-height: 2.625rem;
+    --data-plot-small-height: 2.625rem;
     --data-run-gap: 0.125rem;
     --data-run-small-gap: 0.0625rem;
     --data-run-small-thickness: 0.25rem;
@@ -135,7 +135,7 @@
     --edge-attention: 2px;
     --edge-current: 4px;
     --edge-disabled: dashed;
-    --edge-gap: 2px;
+    --edge-focus-gap: 2px;
     --edge-pressed: 3px;
     --edge-rest: 1px;
     --mark-choice: 1.5rem;
@@ -291,7 +291,7 @@
     text-wrap-style: auto;
   }
 
-  .type-name {
+  .type-nameplate {
     color: var(--color-text-display);
     font-family: "Barlow", "Barlow fallback", sans-serif;
     font-size: 8.625rem;
@@ -384,14 +384,14 @@
     line-height: 1.1034;
   } }
 
-  :is(.type-body, .type-claim-2, .type-claim-3, .type-claim-4, .type-data, .type-heading, .type-label, .type-name, .type-proof, .type-strong, .type-title, .type-voice) .type-code {
+  :is(.type-body, .type-claim-2, .type-claim-3, .type-claim-4, .type-data, .type-heading, .type-label, .type-nameplate, .type-proof, .type-strong, .type-title, .type-voice) .type-code {
     font-size: inherit;
     font-weight: inherit;
     letter-spacing: inherit;
     line-height: inherit;
   }
 
-  :is(.type-body, .type-claim-2, .type-claim-3, .type-claim-4, .type-code, .type-data, .type-heading, .type-label, .type-name, .type-proof, .type-title, .type-voice) .type-strong {
+  :is(.type-body, .type-claim-2, .type-claim-3, .type-claim-4, .type-code, .type-data, .type-heading, .type-label, .type-nameplate, .type-proof, .type-title, .type-voice) .type-strong {
     font-size: inherit;
     font-variant-numeric: inherit;
     letter-spacing: inherit;
@@ -403,7 +403,7 @@
       --page-margin: max(1.125rem, 1.125rem + (100vw - 56rem) * (3.5 - 1.125) / (75 - 56));
     }
 
-    .type-name {
+    .type-nameplate {
       font-size: 3rem;
       letter-spacing: -0.01em;
       line-height: 1.0833;
@@ -456,7 +456,7 @@
     :root {
       --data-group-gap: 37.5px;
       --data-plot-height: 200px;
-      --data-row-height: 37.5px;
+      --data-plot-small-height: 37.5px;
       --data-run-gap: 1.778px;
       --data-run-small-gap: 1px;
       --data-run-small-thickness: 3.556px;
@@ -514,7 +514,7 @@
       line-height: 1.5625;
     }
 
-    .type-name {
+    .type-nameplate {
       font-size: 85px;
       line-height: 1.0353;
     }

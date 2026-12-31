@@ -75,7 +75,7 @@ repository is public: what a push publishes cannot be called back.
   pixels, Inter at 18 px is 95 to 96% of its substitute.
 - **Each substitute is as tall as its face:** `ascent-override`, `descent-override` and
   `line-gap-override` are the heights inside the file of the face, over the `size-adjust` of the rule.
-  Without them the letters jumped down when the face arrived, by 9 px in `type.name`. The box of a
+  Without them the letters jumped down when the face arrived, by 9 px in `type.nameplate`. The box of a
   claim still grows, by 2 to 5 px: `text-box` reads the height of the capitals, which no rule sets.
 - **It holds for a page, not for a slide or a cover:** the letters of Inter get narrower up to 32 px, by
   the axis `opsz` of its file, so at 36 and 56 px Inter is 92 to 94% of its substitute; Literata is 98%.

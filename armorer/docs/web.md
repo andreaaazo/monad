@@ -108,7 +108,7 @@ progress {
 
 .filled:focus-visible {
   outline: var(--edge-attention) solid var(--color-focus-ring);
-  outline-offset: var(--edge-gap);
+  outline-offset: var(--edge-focus-gap);
 }
 
 .button:disabled,
@@ -236,7 +236,7 @@ where an accent of yours may not be seen. Leave it to the browser:
   margins: without them, the text of the second sheet starts at the edge of the paper. The date
   and the address that a browser prints there are black, and cannot be seen on it.
 - Three texts miss on paper the contrast that their size asks for, in the Lc of APCA:
-  - the label of the filled button of a confirmation, on `--color-action-destructive-pressed`, in
+  - the label of the filled button of a confirmation, on `--color-action-destructive`, in
     Brand: 73.8 for 75 at 16 px. Close the confirmation before you print;
   - the hint of an empty field, in `--color-text-placeholder`: at 16 px, 69.8 for 70 in light and
     59.7 in Brand. No style takes it yet: say the same in words that are not a hint;
@@ -407,7 +407,7 @@ nothing tells you but the code of [Fonts](#fonts). This is a whole page, to save
   they break such a text as the title. In a `<textarea>`, and in any text that its reader is writing, the
   words already written stay on their line; a text that becomes editable in its place may change its lines
   as the writing starts and as it ends. `white-space: pre-wrap` breaks a command longer than its line.
-- The classes are `.type-name`, `.type-title`, `.type-heading`, `.type-claim-2`, `.type-claim-3`,
+- The classes are `.type-nameplate`, `.type-title`, `.type-heading`, `.type-claim-2`, `.type-claim-3`,
   `.type-claim-4`, `.type-voice`, `.type-proof`, `.type-body`, `.type-strong`, `.type-label`,
   `.type-data` and `.type-code`. What each is for is in the description of its style, in
   [`tokens/type.tokens.json`](../tokens/type.tokens.json).
@@ -528,7 +528,7 @@ The same file gives the distances, the edges and the place of the text. `space.n
 | `--space-read-row` | The space inside a row that is only read, over and under its words. One that is pressed takes `--target-least`. |
 | `--page-margin`, `--page-names`, `--page-claims`, `--page-measure`, `--page-widest` | The margin of the text, the column of names where no claim stands, the most that the column of claims takes, the longest line of a text, and the widest that the page grows with its margins. |
 | `--edge-rest`, `--edge-attention`, `--edge-pressed`, `--edge-current` | A line at rest, where to look now, held down, and on one side of what is current. |
-| `--edge-gap`, `--edge-disabled` | The gap before the ring of the focus, and the dashes of what does not answer. |
+| `--edge-focus-gap`, `--edge-disabled` | The gap before the ring of the focus, and the dashes of what does not answer. |
 | `--mark-choice` | The box or the circle of a choice. With its word it is one target, never under `--target-least`. |
 | `--target-least` | The least size, in height and in width, of what a reader clicks or touches, but for a link in a sentence. |
 
@@ -578,7 +578,7 @@ of each part, is in [A measured result](results.md).
 | `--data-run-small-thickness`, `--data-run-small-gap` | a small run |
 | `--data-scale-thickness` | zero, a grid |
 | `--data-step-thickness` | the step |
-| `--data-plot-height`, `--data-row-height` | a drawing, a row of a table |
+| `--data-plot-height`, `--data-plot-small-height` | a drawing, a drawing in a row of a table |
 | `--data-group-gap` | two groups of runs |
 | `--mark-node`, `--mark-ring` | the node, its ring |
 

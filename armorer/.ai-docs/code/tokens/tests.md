@@ -30,9 +30,9 @@ theme, context, medium and motion: there are 60.
   - a name follows the grammar, with its categories, variants and states as closed lists, and holds
     no colour word (ADRs 0009 and 0013). A new state is added to the list with its role. No name
     holds a theme, a context, a medium or a choice of `motion`, nor a face, a weight or a size of a
-    text, nor before `-small`, the one word that a dash adds, for the runs where they are many. The
-    parts of a measure are open, as the roles are, and its sides are a closed list; an event of the
-    motion is any word, and the parts of its lines are a closed list; so is a style any word, and the
+    text, nor before `-small`, the one word that a dash adds, for the runs where they are many and for
+    their drawing in a row of a table. The parts of a measure are open, as the roles are, and its sides
+    are a closed list; an event of the motion is any word, and the parts of its lines are a closed list; so is a style any word, and the
     number of a claim is 2, 3 or 4;
   - a chromatic name says the rounded hue and the exact lightness;
   - what a description promises of two tokens: the ring of the node is the page in dark and in
@@ -71,7 +71,7 @@ theme, context, medium and motion: there are 60.
     named there as an exception;
   - in the still dose what comes and what leaves are cuts, and the short fade stays (ADR 0060); what
     leaves is never slower than what comes;
-  - the nearest line rests as far as it is wide, the gaps narrow towards the edge, and a line travels
+  - the nearest line rests as far as it is thick, the gaps narrow towards the edge, and a line travels
     in the moving dose alone, from 28 px at most (ADR 0056);
   - each motion names its curve, and writes none;
   - each motion stands in one file, by a literal list: the table cannot tell which file gave a value;
@@ -93,8 +93,9 @@ theme, context, medium and motion: there are 60.
   - up to 36 px the ink is `color.text.primary`, and `color.text.display` above. **Each ink that a
     style may take is measured at the size and weight of the style, on every ground of its pairs.** One
     pair misses, and the test expects it with its number: the label of
-    `color.action.destructive.pressed` on a dark sheet, 73.8 for 75 (ADR 0126). Selected text is
-    asked for the least alone, since in dark and in light it goes over the most of Lc 90 (ADR 0124);
+    `color.action.destructive` on a dark sheet, 73.8 for 75 (ADR 0126), which `docs/web.md` names with its
+    numbers (`TestTheWebPageNamesTheFillWhoseLabelMissesOnPaper`). Selected text is asked for the least
+    alone, since in dark and in light it goes over the most of Lc 90 (ADR 0124);
   - the other inks of `type.label` and `type.strong` are a literal, held both ways to the table of
     `docs/type.md` by `TestThePageOfTypeNamesEachOtherInkOfAStyle` (in ADR 0124 it is the test of their
     two descriptions, which had them until 2026-12-30), and the pairs have the weights of the styles
@@ -211,7 +212,7 @@ theme, context, medium and motion: there are 60.
     rule of a context on a section alone, so `section[data-context]`, which leaves `<html>` out, is
     seen by the list only. It holds the four lines of the part to the ones of the sheet, and the
     words "After the link". It holds each border and outline of the rules as a literal, with the
-    names it takes: `edge.gap` and `edge.attention` are both 2 px, and the browser passed with one in
+    names it takes: `edge.focus-gap` and `edge.attention` are both 2 px, and the browser passed with one in
     the place of the other, and with `thin` or `0.0625rem` by hand (tried).
   - The veil is read on a dialog that `showModal()` opened, with its opacity, since half of it is half a
     veil; a second dialog, which stops nothing, must have none, and on paper neither has. The first

@@ -91,7 +91,7 @@ func TestThePageOfACoverGivesTheClaimsOfTheReader(t *testing.T) {
 			range.selectNodeContents(part);
 			return range.getBoundingClientRect().right - box(all(".zero")[0]).left;
 		});`, said[1], said[2], wide[1]))
-	if room := lengthsOn(t, result.Cover)["layout.thing"]; max(widths[0], widths[1]) > room ||
+	if room := lengthsOn(t, result.Cover)["layout.claim"]; max(widths[0], widths[1]) > room ||
 		widths[2] <= room {
 		t.Errorf(
 			"the claims of cover.md are %.0f px wide, want the last alone past %v",

@@ -1,7 +1,7 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
   "edge": {
-    "$description": "The thickness of a line, which says what happens. Its colour is a role of the colours.",
+    "$description": "How a line at an edge is drawn: its thickness, which says what happens, its dashes, and its distance from the ring of the focus. Its colour is a role of the colours.",
     "attention": {
       "$description": "Where to look now: in front, in focus, open or in error. Also the line of a round mark, which a thinner one would lose between the pixels.",
       "$type": "dimension",
@@ -23,7 +23,7 @@
       "$type": "strokeStyle",
       "$value": "dashed"
     },
-    "gap": {
+    "focus-gap": {
       "$description": "The ground left between an edge and the ring of the focus.",
       "$type": "dimension",
       "$value": {

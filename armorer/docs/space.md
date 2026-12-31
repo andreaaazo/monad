@@ -54,15 +54,15 @@ In a window, that of a program too:
   `edge.rest`, and a filled button gets it inside, in the ink of its words, `color.text.inverse`.
 - **What passes never takes the line of what lasts:** it adds its own inside. Where several meet, the
   order is focus, error, chosen or read only, pressed, pointer.
-- **The ring of the focus stands outside a control,** `color.focus.ring` after `edge.gap`, and inside a
-  row, a tab or an entry of a menu.
+- **The ring of the focus stands outside a control,** `color.focus.ring` after `edge.focus-gap`, and
+  inside a row, a tab or an entry of a menu.
 - **Nothing beside it moves.** Keep from the start the room of the thicker line and of the heavier name.
 - **What is chosen has the ground `color.surface.raised`, its name in `type.strong`,** and its tick or its
   dot. Only the one that is current, or whose details are open, has the bar, `edge.current`. A number in
   its row gets no heavier.
 - **A ground alone never tells a state:** a line, a mark or a word is there too.
 - **Fill one button in each part that stands alone,** a page, a pane or a layer: with
-  `color.action.primary`, or with `color.action.destructive.pressed` where it confirms a removal. While
+  `color.action.primary`, or with `color.action.destructive` where it confirms a removal. While
   what it opened is open it has no fill, and its line is `edge.attention`.
 - **An error is a line, a sign and a sentence** that says what to do.
 - **What does not answer is dashed, `edge.disabled`, with no ground,** its edge in

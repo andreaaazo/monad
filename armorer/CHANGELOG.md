@@ -26,7 +26,7 @@ released yet.
   - marks: `color.mark.change`, `color.mark.node`, `color.mark.ring`;
   - focus: `color.focus.ring`;
   - actions: `color.action.primary`, `color.action.primary.hover`,
-    `color.action.primary.pressed`, `color.action.destructive.pressed`;
+    `color.action.primary.pressed`, `color.action.destructive`;
   - states: `color.state.error`, `color.state.warning`, `color.state.success`,
     `color.state.info`;
   - data: `color.data.series`, `color.data.series.1`, `color.data.series.2`,
@@ -45,7 +45,7 @@ released yet.
 - The measures of a canvas, in pixels, with one value on a slide, one on a cover and one on a
   sheet. In a window there are `mark.node` and `mark.ring` alone. The views hold none of them yet,
   and the style sheet the node and its ring alone:
-  - the canvas: `layout.canvas.width`, `layout.canvas.height`, `layout.margin`, `layout.thing`;
+  - the canvas: `layout.canvas.width`, `layout.canvas.height`, `layout.margin`, `layout.claim`;
   - what is drawn on it: `mark.node`, `mark.ring`, `mark.tie`.
 - The space and the shape:
   - the distances between two things, in every medium: `space.within-control`, `space.within`,
@@ -55,18 +55,18 @@ released yet.
     alone: `page.margin`, `page.names`, `page.claims`, `page.measure`, `page.widest`, `mark.choice`;
   - `page.margin` grows evenly from `window.seam`, where it has the value of a narrow window, to
     `window.wide`: the style sheet does it by itself;
-  - the edges: `edge.rest`, `edge.attention`, `edge.pressed`, `edge.current`, `edge.gap`,
+  - the edges: `edge.rest`, `edge.attention`, `edge.pressed`, `edge.current`, `edge.focus-gap`,
     `edge.disabled`;
   - the least size of what answers a click or a touch: `target.least`;
   - the widths at which a page changes its form: `window.wide`, `window.seam`.
     The style sheet has no property for them, and the views hold none of the space and the shape.
 - The styles of the text, one for each thing a text is, with its face, weight, size, line and
-  spacing: `type.name`, `type.title`, `type.heading`, `type.claim.2`, `type.claim.3`,
+  spacing: `type.nameplate`, `type.title`, `type.heading`, `type.claim.2`, `type.claim.3`,
   `type.claim.4`, `type.voice`, `type.proof`, `type.body`, `type.strong`, `type.label`,
   `type.data` and `type.code`, each with a value for each `medium`, and `type.claim.unclear`, on
   a cover alone. The number of a claim is the lines of its proof. Product and Brand have a larger
   title in a wide window.
-- A class of the style sheet for each style of a page: `.type-name`, `.type-title`, `.type-heading`,
+- A class of the style sheet for each style of a page: `.type-nameplate`, `.type-title`, `.type-heading`,
   `.type-claim-2`, `.type-claim-3`, `.type-claim-4`, `.type-voice`, `.type-proof`, `.type-body`,
   `.type-strong`, `.type-label`, `.type-data` and `.type-code`. Each holds the whole style, and changes
   by itself in a narrow window, on paper and in each context; a claim, from `window.seam`, has the
@@ -83,7 +83,7 @@ released yet.
     `data.run.gap`; the same where runs are many: `data.run-small.thickness`,
     `data.run-small.gap`; and the line of zero and of a grid: `data.scale.thickness`;
   - for `wide`, `narrow` and `sheet` alone: `data.step.thickness`, `data.plot.height`,
-    `data.row.height`, `data.group.gap`.
+    `data.plot-small.height`, `data.group.gap`.
 - The faces of the text in a web page, `fonts/fonts.css`, for a page that links it: the upright faces
   of the four families, and for each a substitute from the fonts of the machine, as tall and, at the
   sizes of a window and of a sheet, about as wide, until the face arrives: `Barlow fallback`,
@@ -99,8 +99,8 @@ released yet.
     `motion.arrive`, `motion.leave`, `motion.fade`;
   - the three lines that mark it, in pixels, the first the nearest: where they start,
     `motion.line.start.1`, `motion.line.start.2`, `motion.line.start.3`; where they end,
-    `motion.line.rest.1`, `motion.line.rest.2`, `motion.line.rest.3`; their width,
-    `motion.line.width`; and the space they keep, `motion.line.clearance`.
+    `motion.line.rest.1`, `motion.line.rest.2`, `motion.line.rest.3`; their thickness,
+    `motion.line.thickness`; and the space they keep, `motion.line.clearance`.
 - The style sheet, `tokens/generated/armorer.css`: a custom property for each colour role, each
   distance, each edge, the least target, the place of the text, the measures of a drawn result, the
   box of a choice and the node with its ring, the attributes `data-theme` and `data-context`, and
@@ -176,9 +176,21 @@ released yet.
 
 ### Changed
 
-- `type.label` and `type.strong` no longer say which other ink they may take, nor `type.name` which style
-  any other name takes: `docs/type.md` says both. Their values are the same.
-- `color.action.destructive.pressed` says how its states are told. Inside a confirmation the fill
+- `type.label` and `type.strong` no longer say which other ink they may take, nor
+  `type.nameplate` which style any other name takes: `docs/type.md` says both. Their values are the same.
+- Six names now say what they are for. Their values are the same, and no old name is left:
+  - `color.action.destructive.pressed` is now `color.action.destructive`: inside a confirmation it is
+    the fill at rest too. It is for no other fill at rest, and its description now starts with that;
+  - `data.row.height` is now `data.plot-small.height`: it is the height of the drawing in a row of a
+    table, and never that of the row;
+  - `edge.gap` is now `edge.focus-gap`: it is for the ring of the focus alone;
+  - `layout.thing` is now `layout.claim`, in the slide, the cover and the sheet to copy too: it is
+    the column of the claim;
+  - `motion.line.width` is now `motion.line.thickness`, the word of every other line;
+  - `type.name` is now `type.nameplate`, and its class, `type-name` before, is `.type-nameplate`: it
+    is for the name that opens a page, and for no other name;
+  - each property of the style sheet follows its token: `--edge-gap` is now `--edge-focus-gap`.
+- `color.action.destructive` says how its states are told. Inside a confirmation the fill
   is the same at rest, under the pointer and pressed; a line inside its edge, in the ink of its
   words, tells the state: of `edge.rest` under the pointer, of `edge.pressed` while pressed, there
   and elsewhere. A destructive action at rest no longer takes the icon of the error. Its values are
@@ -205,7 +217,7 @@ released yet.
   lower value, then that of a higher one.
 - There, in one of the `marks` of a trend, the member `full` is now `long`, as in a condition.
 - Beside it, the member `mark` is now `short`, as in a condition too.
-- `edge.gap` is the ground between an edge and the ring of the focus alone. What is held down has one
+- `edge.focus-gap` is the ground between an edge and the ring of the focus alone. What is held down has one
   line, of `edge.pressed`, and no longer two with this gap between them. Its value is the same.
 - `type.strong` is also for the name of what is chosen. Its values are the same.
 - `color.mark.node` marks no choice any more: it closes a claim with its proof, once in a view. What
@@ -214,8 +226,8 @@ released yet.
   dialog. `color.surface.pressed` is no longer for a row: pressed, it keeps the ground that says
   whether it is chosen. Their values are the same.
 - The rules of `docs/web.md` for `.field`, `.button` and `.filled` take the thickness and the style of
-  their lines from `--edge-rest`, `--edge-attention`, `--edge-gap` and `--edge-disabled`, where they
-  had numbers. They draw the same, but for the edge of what is disabled, below.
+  their lines from `--edge-rest`, `--edge-attention`, `--edge-focus-gap` and `--edge-disabled`, where
+  they had numbers. They draw the same, but for the edge of what is disabled, below.
 - The rule of `docs/web.md` for a disabled button and field takes `--color-border-control-disabled`: its
   edge is dimmer than the one of a control that answers, where it was the same.
 - In `tokens/contrast.json` a pair may have one use more, `dim`, for the edge of what does not answer. It
@@ -262,6 +274,8 @@ released yet.
 
 ### Removed
 
-- `edge.active`, `edge.off` and `space.within-small`: "Changed" gives their new names.
+- `color.action.destructive.pressed`, `data.row.height`, `edge.active`, `edge.gap`, `edge.off`,
+  `layout.thing`, `motion.line.width`, `space.within-small` and `type.name`: "Changed" gives their new
+  names.
 - `window.stack`: a table folds where its own words no longer fit. Write that width in its query, as
   the page to copy of `docs/web.md` does.

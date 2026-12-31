@@ -96,8 +96,8 @@ func TestEachMotionStandsInItsOwnFile(t *testing.T) {
 	}
 	want := map[string][]string{
 		"motion/constant.tokens.json": {
-			"motion.fade", "motion.line.clearance",
-			"motion.line.rest.1", "motion.line.rest.2", "motion.line.rest.3", "motion.line.width",
+			"motion.fade", "motion.line.clearance", "motion.line.rest.1", "motion.line.rest.2",
+			"motion.line.rest.3", "motion.line.thickness",
 		},
 		"motion/moving.tokens.json": dose,
 		"motion/still.tokens.json":  dose,
@@ -154,9 +154,9 @@ func TestLinesCloseOnTheEdge(t *testing.T) {
 	for _, shown := range views() {
 		motions := motionsOf(t, shown)
 
-		near, width := linesOf(t, motions, "rest")[0], pixelsOf(t, motions, "width")
-		if !isOnTheEdge(near, width) {
-			t.Errorf("the nearest line in %+v rests at %v, and is %v wide", shown, near, width)
+		near, thick := linesOf(t, motions, "rest")[0], pixelsOf(t, motions, "thickness")
+		if !isOnTheEdge(near, thick) {
+			t.Errorf("the nearest line in %+v rests at %v, and is %v thick", shown, near, thick)
 		}
 
 		for _, place := range []string{"rest", "start"} {
@@ -338,8 +338,8 @@ func isNoSlower(leave, arrive dtcg.Duration) bool {
 	return leave <= arrive
 }
 
-func isOnTheEdge(near, width float64) bool {
-	return near == width
+func isOnTheEdge(near, thick float64) bool {
+	return near == thick
 }
 
 func isTravel(start, rest float64, isStill bool) bool {
@@ -427,6 +427,6 @@ func signedDoses() map[string]dose {
 		"motion.line.start.1":   {still: pixels(1), moving: pixels(8)},
 		"motion.line.start.2":   {still: pixels(4), moving: pixels(17)},
 		"motion.line.start.3":   {still: pixels(10), moving: pixels(28)},
-		"motion.line.width":     {still: pixels(1), moving: pixels(1)},
+		"motion.line.thickness": {still: pixels(1), moving: pixels(1)},
 	}
 }

@@ -17,7 +17,7 @@
         --layout-canvas-width: 794px;
         --layout-canvas-height: 1123px;
         --layout-margin: 50px;
-        --layout-thing: 296px;
+        --layout-claim: 296px;
         --mark-node: 12px;
         --mark-ring: 2px;
         --mark-tie: 1px;
@@ -27,7 +27,7 @@
         --space-part: 100px;
         --above-a-line: 6px;
         --finding: 402px;
-        --axis: calc(var(--layout-thing) + 1.5 * var(--mark-node));
+        --axis: calc(var(--layout-claim) + 1.5 * var(--mark-node));
         --thin: var(--mark-tie) solid var(--color-border-structure);
       }
 
@@ -49,7 +49,7 @@
       }
 
       section {
-        --lane: calc((var(--layout-thing) + var(--data-run-gap)) / var(--lanes));
+        --lane: calc((var(--layout-claim) + var(--data-run-gap)) / var(--lanes));
 
         position: relative;
         height: var(--finding);
@@ -100,7 +100,7 @@
       .label {
         position: absolute;
         inset: 0;
-        left: calc(var(--layout-thing) + 3 * var(--mark-node));
+        left: calc(var(--layout-claim) + 3 * var(--mark-node));
         display: flex;
         flex-direction: column;
         gap: var(--space-next);
@@ -131,7 +131,7 @@
       .drawing {
         position: absolute;
         bottom: 0;
-        width: var(--layout-thing);
+        width: var(--layout-claim);
         font-variant-numeric: tabular-nums;
       }
 
@@ -146,12 +146,12 @@
       }
 
       .zero {
-        width: var(--layout-thing);
+        width: var(--layout-claim);
         border-top: var(--thin);
       }
 
       .level {
-        right: calc(var(--layout-thing) - var(--axis));
+        right: calc(var(--layout-claim) - var(--axis));
         border-top: var(--thin);
       }
 

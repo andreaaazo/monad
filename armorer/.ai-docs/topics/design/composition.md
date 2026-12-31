@@ -114,7 +114,7 @@ are in the report's `source/B/`; its foundations correct them:
 
 - A slide of 1920 × 1080 px, a cover of 1200 × 630 and an A4 page of 794 × 1123 px
   have seven tokens each: `layout.canvas.width` and `.height`, `layout.margin` (84, 56,
-  50), `layout.thing` (1064, 366, 296), `mark.node` (24, 36, 12), `mark.ring` (3, 4, 2)
+  50), `layout.claim` (1064, 366, 296), `mark.node` (24, 36, 12), `mark.ring` (3, 4, 2)
   and `mark.tie` (2, 3, 1).
 - They exist in the contexts slide, cover and sheet of `medium` and in no other, but for
   `mark.node` and `mark.ring`: the data language gives them a value in a window
@@ -123,8 +123,8 @@ are in the report's `source/B/`; its foundations correct them:
   the format marks a token `$deprecated`, never a choice (the user decided, ADR 0078).
 - `layout.*` serves a page composed on a canvas; a page whose text flows, printed or not,
   takes the `page.*` of the space.
-- Computed and never written: the gutter is three nodes, the axis is margin, thing and
-  gutter, the thick part is four ties (the user decided, ADR 0065).
+- Computed and never written: the gutter is three nodes, the axis is margin, column of the
+  claim and gutter, the thick part is four ties (the user decided, ADR 0065).
 - The gap between two groups of the label is `space.next`, 56 px on a slide and 25 on A4; a cover
   takes `space.within`, 35 px, as a stated exception (ADR 0077). Two groups of runs part by one empty
   lane, which is computed (ADR 0072).

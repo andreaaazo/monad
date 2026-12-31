@@ -31,9 +31,9 @@ func TestRolesTakeTheListedStepsOfTheFamilies(t *testing.T) {
 	}
 
 	want := map[string][]string{
-		"27.42":  {"color.action.destructive.pressed"},
+		"27.42":  {"color.action.destructive"},
 		"27.47":  {"color.state.error"},
-		"27.84":  {"color.action.destructive.pressed", "color.state.error"},
+		"27.84":  {"color.action.destructive", "color.state.error"},
 		"80.45":  {"color.state.warning"},
 		"80.84":  {"color.state.warning"},
 		"150.45": {"color.state.success"},

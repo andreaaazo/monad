@@ -446,7 +446,7 @@ func TestNoContextChangesALength(t *testing.T) {
 func (shown view) lengths() map[string]string {
 	lengths := map[string]string{
 		"edge.attention": "2px", "edge.current": "4px", "edge.disabled": "dashed",
-		"edge.gap": "2px", "edge.pressed": "3px", "edge.rest": "1px",
+		"edge.focus-gap": "2px", "edge.pressed": "3px", "edge.rest": "1px",
 		"mark.choice": "1.5rem",
 		"page.claims": "33rem", "page.margin": "3.5rem", "page.measure": "32rem",
 		"page.names": "20rem", "page.widest": "90rem",

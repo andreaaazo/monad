@@ -104,7 +104,7 @@ When both do, this table goes.
 | `motion.arrive`, `motion.leave`, `motion.fade` | 0 ms, 0 ms, 100 ms | 240 ms, 160 ms, 100 ms |
 | `motion.line.start.1`, `motion.line.start.2`, `motion.line.start.3` | 1 px, 4 px, 10 px | 8 px, 17 px, 28 px |
 | `motion.line.rest.1`, `motion.line.rest.2`, `motion.line.rest.3` | 1 px, 4 px, 10 px | 1 px, 4 px, 10 px |
-| `motion.line.width`, `motion.line.clearance` | 1 px, 4 px | 1 px, 4 px |
+| `motion.line.thickness`, `motion.line.clearance` | 1 px, 4 px | 1 px, 4 px |
 
 Each time has the curve cubic-bezier(0.2, 0.7, 0.2, 1), as CSS writes it, and no wait. A program takes a
 `px` as in [The styles of the text](program.md#the-styles-of-the-text).

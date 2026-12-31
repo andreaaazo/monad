@@ -62,18 +62,18 @@
         }
       }
     },
+    "claim": {
+      "$description": "The width of the column that holds the claim and the shape under it.",
+      "$value": {
+        "unit": "px",
+        "value": 366
+      }
+    },
     "margin": {
       "$description": "The distance of everything from the edge of the canvas, artwork left out.",
       "$value": {
         "unit": "px",
         "value": 56
-      }
-    },
-    "thing": {
-      "$description": "The width of the column of the thing: the claim and the shape under it.",
-      "$value": {
-        "unit": "px",
-        "value": 366
       }
     }
   },
@@ -350,7 +350,7 @@
         "lineHeight": 1.25
       }
     },
-    "name": {
+    "nameplate": {
       "$description": "The name that opens a page of Brand or a CV: of a person or of an idea.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {

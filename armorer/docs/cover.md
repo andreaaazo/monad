@@ -60,9 +60,9 @@ its highest word, and 64 px between its claim and its highest run.
 | --- | --- | --- |
 | width and height | `layout.canvas.width`, `layout.canvas.height` | 1200 px, 630 px |
 | the margin | `layout.margin` | 56 px |
-| the column of the claim | `layout.thing` | 366 px |
-| where the label starts | `layout.margin` + `layout.thing` + 3 × `mark.node` | 530 px |
-| the middle of the tie | `layout.margin` + `layout.thing` + 1.5 × `mark.node` | 476 px |
+| the column of the claim | `layout.claim` | 366 px |
+| where the label starts | `layout.margin` + `layout.claim` + 3 × `mark.node` | 530 px |
+| the middle of the tie | `layout.margin` + `layout.claim` + 1.5 × `mark.node` | 476 px |
 | the node, its ring | `mark.node`, `mark.ring` | 36 px, 4 px |
 | the tie, the step | `mark.tie`, 4 × `mark.tie` | 3 px, 12 px |
 | a run, its gap | `data.run.thickness`, `data.run.gap` | 18 px, 6 px |

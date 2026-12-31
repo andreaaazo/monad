@@ -9,7 +9,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -489,7 +489,7 @@
           },
           "lineHeight": 1.25
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -586,7 +586,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -1047,7 +1047,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -1144,7 +1144,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -1605,7 +1605,7 @@
           },
           "lineHeight": 1.5625
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -1702,7 +1702,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -2163,7 +2163,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -2260,7 +2260,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -2721,7 +2721,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -2818,7 +2818,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -3298,7 +3298,7 @@
           },
           "lineHeight": 1.25
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -3395,7 +3395,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -3856,7 +3856,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -3953,7 +3953,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -4414,7 +4414,7 @@
           },
           "lineHeight": 1.5625
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -4511,7 +4511,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -4972,7 +4972,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -5069,7 +5069,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -5530,7 +5530,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -5627,7 +5627,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -6107,7 +6107,7 @@
           },
           "lineHeight": 1.25
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -6204,7 +6204,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -6665,7 +6665,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -6762,7 +6762,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -7223,7 +7223,7 @@
           },
           "lineHeight": 1.5625
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -7320,7 +7320,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -7781,7 +7781,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -7878,7 +7878,7 @@
         "theme": "dark"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -8339,7 +8339,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -8436,7 +8436,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -8916,7 +8916,7 @@
           },
           "lineHeight": 1.25
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -9013,7 +9013,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -9474,7 +9474,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -9571,7 +9571,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -10032,7 +10032,7 @@
           },
           "lineHeight": 1.5625
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -10129,7 +10129,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -10590,7 +10590,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -10687,7 +10687,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.84,
@@ -11148,7 +11148,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -11245,7 +11245,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.42,
@@ -11725,7 +11725,7 @@
           },
           "lineHeight": 1.25
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -11822,7 +11822,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.42,
@@ -12283,7 +12283,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -12380,7 +12380,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.42,
@@ -12841,7 +12841,7 @@
           },
           "lineHeight": 1.5625
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -12938,7 +12938,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.42,
@@ -13399,7 +13399,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -13496,7 +13496,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.42,
@@ -13957,7 +13957,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -14054,7 +14054,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.42,
@@ -14534,7 +14534,7 @@
           },
           "lineHeight": 1.25
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -14631,7 +14631,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.42,
@@ -15092,7 +15092,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -15189,7 +15189,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.42,
@@ -15650,7 +15650,7 @@
           },
           "lineHeight": 1.5625
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -15747,7 +15747,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.42,
@@ -16208,7 +16208,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"
@@ -16305,7 +16305,7 @@
         "theme": "light"
       },
       "tokens": {
-        "color.action.destructive.pressed": {
+        "color.action.destructive": {
           "colorSpace": "oklch",
           "components": [
             0.42,
@@ -16766,7 +16766,7 @@
           },
           "lineHeight": 1.5556
         },
-        "type.name": {
+        "type.nameplate": {
           "fontFamily": [
             "Barlow",
             "sans-serif"

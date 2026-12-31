@@ -55,7 +55,7 @@ func TestThePageOfTypeGivesANameTheStyleOfItsPlace(t *testing.T) {
 
 	want := [][]string{
 		{"page", "type.title", "page"},
-		{"idea", "type.name", "idea"},
+		{"idea", "type.nameplate", "idea"},
 		{"row", "type.heading", "row"},
 		{"control", "type.label", "control"},
 		{"chosen", "type.strong", "chosen"},

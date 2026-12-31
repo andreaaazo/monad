@@ -13,7 +13,7 @@ What joins several roles is in [Colour](../../docs/colour.md), and what paper ch
 
 | Role | What it is for | Light | Dark | Brand |
 | --- | --- | --- | --- | --- |
-| `color.action.destructive.pressed` | The only destructive fill: while pressed, or inside its confirmation, where it is the same at rest, under the pointer and pressed. A line inside its edge, in the ink of its words, tells the state: of edge.rest under the pointer, of edge.pressed while pressed. Elsewhere a destructive action at rest is ink with an error edge. | `#773731` | `#EABFB9` | `#EABFB9` |
+| `color.action.destructive` | Only inside a confirmation, or while pressed: the one destructive fill. Inside a confirmation it is the same at rest, under the pointer and pressed. A line inside its edge, in the ink of its words, tells the state: of edge.rest under the pointer, of edge.pressed while pressed. Elsewhere a destructive action at rest is ink with an error edge. | `#773731` | `#EABFB9` | `#EABFB9` |
 | `color.action.primary` | The fill of the primary action, the accent of a native control and the part that is done of a progress bar: ink. | `#15161C` | `#F0EDF1` | `#F0EDF1` |
 | `color.action.primary.hover` | The fill of the primary action while hovered: one step toward the page. A line of edge.rest stands inside it, in the ink of its words. | `#2C2D36` | `#DFDDE1` | `#DFDDE1` |
 | `color.action.primary.pressed` | The fill of the primary action while pressed: one step further toward the page than hover. A line stands inside it, in the ink of its words: of edge.rest under the pointer, of edge.pressed while pressed. | `#41414C` | `#D2D0D5` | `#D2D0D5` |

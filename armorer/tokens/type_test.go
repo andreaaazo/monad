@@ -32,7 +32,7 @@ const (
 	leastSeen     = 18
 	looseUpTo     = 24
 	missOnPaper   = 73.8
-	missedOnPaper = "color.action.destructive.pressed"
+	missedOnPaper = "color.action.destructive"
 	phone         = 390
 	rootSize      = 16
 	slideWindow   = 1280
@@ -293,7 +293,7 @@ func TestReadersOfTheStylesAreToldTheirNumbers(t *testing.T) {
 
 	for words, want := range map[string][]float64{
 		itemOf(t, page, "Three texts"): {
-			brand("text.inverse", "action.destructive.pressed"), askedOnPaper, leastOnPaper,
+			brand("text.inverse", "action.destructive"), askedOnPaper, leastOnPaper,
 			leastOnPaper, light("text.placeholder", "surface.page"), 70,
 			brand("text.placeholder", "surface.raised"),
 			largeOver, light("text.display", "white"), 90,
@@ -454,6 +454,18 @@ func TestFacesAreTheOnesOfTheProject(t *testing.T) {
 
 	if !slices.Equal(got, want) {
 		t.Errorf("the tokens name %q, the folder of the fonts holds %q", got, want)
+	}
+}
+
+func TestTheWebPageNamesTheFillWhoseLabelMissesOnPaper(t *testing.T) {
+	t.Parallel()
+
+	label := stylesOf(t, view{"light", "brand", "sheet", "full"})["type.label"]
+	want := fmt.Sprintf("on %#q, in Brand: %v for %d at %.0f px.",
+		propertyName(missedOnPaper), missOnPaper, askedOnPaper, label.size)
+
+	if !strings.Contains(strings.Join(strings.Fields(readWebPage(t)), " "), want) {
+		t.Errorf("docs/web.md does not say %q", want)
 	}
 }
 
@@ -649,7 +661,7 @@ func signedFaces() []signedFace {
 			roles: "claim.2 claim.3 claim.4 claim.unclear", family: barlow, weight: 500,
 			before: `"figures":"proportional",`, after: `,"trim":"cap alphabetic"`,
 		},
-		{roles: "heading name", family: barlow, weight: 500},
+		{roles: "heading nameplate", family: barlow, weight: 500},
 		{roles: "title", family: barlow, weight: 500, after: `,"wrap":"balance"`},
 		{roles: "body proof", family: inter, weight: 400, after: `,"wrap":"pretty"`},
 		{roles: "data", family: inter, weight: 400, before: `"figures":"tabular",`},
@@ -704,14 +716,14 @@ func signedSizes() map[string][]signedSize {
 			{"heading", "primary", 1.5, 1.1667, 0},
 			{"voice", "primary", 1.5, 1.5, 0},
 			{"title", "primary", 1.875, 1.2, 0},
-			{"name", "display", 8.625, 1.0145, -0.1725},
+			{"nameplate", "display", 8.625, 1.0145, -0.1725},
 			{"claim.2", "display", 3.625, 1, -0.03625},
 			{"claim.3", "display", 6.125, 1, -0.1225},
 			{"claim.4", "display", 8.625, 1, -0.1725},
 		},
 		"narrow": {
 			{"title", "primary", 1.875, 1.2, 0},
-			{"name", "display", 3, 1.0833, -0.03},
+			{"nameplate", "display", 3, 1.0833, -0.03},
 			{"claim.3 claim.4", "display", 3.625, 1, -0.03625},
 		},
 		"sheet": {
@@ -719,7 +731,7 @@ func signedSizes() map[string][]signedSize {
 			{"heading", "primary", 21, 1.1905, 0},
 			{"voice", "primary", 21, 1.5238, 0},
 			{"title", "primary", 27, 1.1852, 0},
-			{"name", "display", 85, 1.0353, -1.7},
+			{"nameplate", "display", 85, 1.0353, -1.7},
 			{"claim.2 claim.3 claim.4", "display", 52, 1, -0.52},
 		},
 		"slide": {
@@ -727,7 +739,7 @@ func signedSizes() map[string][]signedSize {
 			{"heading", "primary", 48, 1.1667, 0},
 			{"voice", "primary", 48, 1.5, 0},
 			{"title", "display", 60, 1.2, 0},
-			{"name", "display", 276, 1.0145, -5.52},
+			{"nameplate", "display", 276, 1.0145, -5.52},
 			{"claim.2", "display", 117, 1, -1.17},
 			{"claim.3", "display", 197, 1, -3.94},
 			{"claim.4", "display", 277, 1, -5.54},
@@ -735,7 +747,7 @@ func signedSizes() map[string][]signedSize {
 		"cover": {
 			{read + " voice", "primary", 56, 1.25, 0},
 			{"heading", "primary", 56, 1.1429, 0},
-			{"name title", "primary", 92, 1.087, 0},
+			{"nameplate title", "primary", 92, 1.087, 0},
 			{"claim.2 claim.3 claim.4", "display", 158, 1, -1.58},
 			{"claim.unclear", "display", 112, 1, -1.12},
 		},

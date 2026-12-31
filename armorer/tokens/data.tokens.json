@@ -38,7 +38,7 @@
         }
       }
     },
-    "row": {
+    "plot-small": {
       "height": {
         "$description": "From zero to the highest run in a row of a table: a line and a half of text.",
         "$extensions": {

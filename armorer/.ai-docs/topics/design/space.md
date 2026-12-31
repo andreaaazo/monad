@@ -203,7 +203,7 @@ in `tokens/mark.tokens.json`.
   centred over 90. A table folds where its own words no longer fit, so that width is of each table and no
   token: 23 rem for the one of the page to copy, whose test finds the least that holds it.
 - **Edges** are square: `edge.rest` 1 px, `edge.attention` 2, `edge.pressed` 3 and `edge.current` 4, by
-  "One line of ink"; `edge.gap` 2 px, between an edge and the ring of the focus; `edge.disabled` dashed.
+  "One line of ink"; `edge.focus-gap` 2 px, from an edge to the ring of the focus; `edge.disabled` dashed.
   Round is only the mark of a choice of one, a switch and the node. A state is never told by a ground
   alone. The box of a choice is `mark.choice`, 24 px.
 - No token for a radius or a shadow, and none yet for a density.

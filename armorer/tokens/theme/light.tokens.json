@@ -4,10 +4,8 @@
     "$type": "color",
     "action": {
       "destructive": {
-        "pressed": {
-          "$description": "The only destructive fill: while pressed, or inside its confirmation, where it is the same at rest, under the pointer and pressed. A line inside its edge, in the ink of its words, tells the state: of edge.rest under the pointer, of edge.pressed while pressed. Elsewhere a destructive action at rest is ink with an error edge.",
-          "$value": "{primitive.chromatic.27.42}"
-        }
+        "$description": "Only inside a confirmation, or while pressed: the one destructive fill. Inside a confirmation it is the same at rest, under the pointer and pressed. A line inside its edge, in the ink of its words, tells the state: of edge.rest under the pointer, of edge.pressed while pressed. Elsewhere a destructive action at rest is ink with an error edge.",
+        "$value": "{primitive.chromatic.27.42}"
       },
       "primary": {
         "$root": {

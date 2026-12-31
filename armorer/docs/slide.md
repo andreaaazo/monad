@@ -78,9 +78,9 @@ of a page whose text flows, as `page.margin` or `data.plot.height`.
 | --- | --- | --- |
 | the canvas, its width and its height | `layout.canvas.width`, `layout.canvas.height` | 1920 px, 1080 px |
 | the margin, on the four sides | `layout.margin` | 84 px |
-| the column of the claim and of the drawing | `layout.thing` | 1064 px |
+| the column of the claim and of the drawing | `layout.claim` | 1064 px |
 | from that column to the label | 3 × `mark.node` | 72 px |
-| from the left edge to the middle of the node and of the tie | `layout.margin` + `layout.thing` + 1.5 × `mark.node` | 1184 px |
+| from the left edge to the middle of the node and of the tie | `layout.margin` + `layout.claim` + 1.5 × `mark.node` | 1184 px |
 | the node with its ring, and the ring | `mark.node`, `mark.ring` | 24 px, 3 px |
 | the tie, and the step | `mark.tie`, 4 × `mark.tie` | 2 px, 8 px |
 | a run, and the space to the next | `data.run.thickness`, `data.run.gap` | 12 px, 4 px |

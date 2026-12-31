@@ -30,7 +30,7 @@
       "rest": {
         "$description": "Where the three lines end: from the edge of what changed to the far side of each line, the first the nearest. On a list they go on to the edge and are gone.",
         "1": {
-          "$description": "The nearest line, at rest: as far as it is wide, so it touches the edge. Round a dialog it is the dialog's own line.",
+          "$description": "The nearest line, at rest: as far as it is thick, so it touches the edge. Round a dialog it is the dialog's own line.",
           "$value": {
             "unit": "px",
             "value": 1
@@ -51,8 +51,8 @@
           }
         }
       },
-      "width": {
-        "$description": "The width of each of the three lines that mark a change.",
+      "thickness": {
+        "$description": "The thickness of each of the three lines that mark a change.",
         "$value": {
           "unit": "px",
           "value": 1

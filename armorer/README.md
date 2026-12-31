@@ -90,7 +90,7 @@ What one role is for is in that list. What one distance, style or measure is for
 - The measures of a drawn result are data there too, in
   [`tokens/data.tokens.json`](tokens/data.tokens.json). Each medium has `data.run.*`,
   `data.run-small.*` and `data.scale.thickness`. The rest is for `wide`, `narrow` and `sheet` alone:
-  `data.step.thickness`, `data.plot.height`, `data.row.height` and `data.group.gap`. A slide, a
+  `data.step.thickness`, `data.plot.height`, `data.plot-small.height` and `data.group.gap`. A slide, a
   cover and a page of A4 composed whole take these from their composition.
 - The space and the shape are data there too, in
   [`tokens/space.tokens.json`](tokens/space.tokens.json). `space.*` holds the distances, `page.*`

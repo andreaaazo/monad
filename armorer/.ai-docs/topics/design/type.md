@@ -109,7 +109,7 @@ decided, ADR 0093). Eleven roles; size and line in px, from the tokens:
   `label` also takes the secondary ink, the disabled one, a state or the inverse, `strong` a state.
 - **Contrast:** a test measures each style at its own size and weight, in every ink it may take, on
   each ground of that ink, in every view. One pair misses: `label` on
-  `color.action.destructive.pressed`, on a dark sheet, 73.8 for 75 (ADR 0126). On white paper, which
+  `color.action.destructive`, on a dark sheet, 73.8 for 75 (ADR 0126). On white paper, which
   is no ground of a view, a text over 36 px has 93.4 for a most of 90 ("Open points"). A4 stays under
   the 18 px of ARC Gold, by the user's decision (ADR 0031).
 - **The Font Weight Test** of ARC asks no offset for the four faces: none is smaller or lighter
@@ -168,8 +168,9 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 ## Open points
 
 - **All the names together had their one review at the full level, 2026-12-30:**
-  `.ai-docs/reports/reviews/2026-12-30-published-names.md`. Not ready for 1.0.0, by its finding 1, the
-  way back below. The names that wait for the user, each with an advice, are in its two tables.
+  `.ai-docs/reports/reviews/2026-12-30-published-names.md`. Its finding 1, the way back, is built (ADR
+  0162). Of the names that the user had signed, they changed six on 2026-12-31, and kept the three
+  classes of a claim, `color.data.series` and `window.seam` (ADR 0169). Those of ADR 0161 still wait.
 - **A paragraph leaves no short word alone on its last line,** by `pretty` of the member `wrap` in `type.body`,
   `type.proof` and `type.voice` (ADR 0163, built on 2026-12-30). The user signs the word with 1.0.0. Safari
   and Firefox were not seen; in the pinned Chrome no proof gains a line. If the signed pages are made again
