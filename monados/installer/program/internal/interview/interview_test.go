@@ -481,8 +481,8 @@ func TestCompleteSaysWhatTheNameOfADiskTells(t *testing.T) {
 	menu := `
 role.workstation.disks.main.device
 
-The host file gets the name of the disk, which holds its serial number,` +
-		` and the repository is public.
+The host file gets the name of the disk, which holds its serial number:` +
+		` never make that file public.
 Left out, as no name in /dev/disk/by-id is theirs alone:
   Twin, 0 MB, SSD, /dev/sda
 `

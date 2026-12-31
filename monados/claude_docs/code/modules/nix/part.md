@@ -20,6 +20,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `flake-modules/hosts.nix` names each file, never a folder: a note, a secret or a file that the owner leaves there stays on the
   PC.
+- `owner.pub` stays there too: the warning of the secrets judges only a person whose `owner.pub` is there, and in a part, as on an
+  ISO, the keys of the other machines are missing.
 - A value, by `lib.generators.toPretty`, holds no comment, which may name another machine, and what the file imports, which
   would be missing. `flake.nix` goes as it is, comments too.
 - `monad.nix.part.fields` says which fields of the person a role reads: a new one stays off a server until its role names it. It

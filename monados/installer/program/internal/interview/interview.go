@@ -49,14 +49,14 @@ type Interview struct {
 	others  Others
 }
 
-// Others is who and what the copy of the repository already holds: the names that are taken,
+// Others is who and what the folder already holds: the names that are taken,
 // and who of them is a real person, to be offered.
 type Others struct {
 	Real   func(ctx context.Context) ([]Person, error)
 	People []string
 }
 
-// Person is a person of the repository, with the SSH keys that let them in.
+// Person is a person of the folder, with the SSH keys that let them in.
 type Person struct {
 	Keys map[string]string
 	Name string

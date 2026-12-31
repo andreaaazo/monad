@@ -31,9 +31,9 @@ How the parts of monados connect, from its data to what runs.
    default, with its options, one file per topic and its tests; it uses another slice only
    through its options. Details: `claude_docs/code/modules.md`, then
    `claude_docs/code/modules/<slice>.md`.
-7. The installer builds one offline ISO with the repo; `installer install <host>`
+7. `lib.machines` builds the offline ISO of a folder; `installer install <host>`
    writes `facter.json`, asks only what `host.nix` and `person.nix` lack, then formats with disko and
-   installs; `installer enroll <host>` adds the keys of its boot to the firmware later.
+   installs; `installer enroll <host>` adds the boot's keys to the firmware later.
    Details: `claude_docs/code/installer.md`. A cloud server is installed and mended from the
    PC instead, by a system in its memory: `claude_docs/code/installer/memory.md`.
 
@@ -53,9 +53,9 @@ How the parts of monados connect, from its data to what runs.
 
 - A release is an immutable GitHub release, with no file, of a commit tested by monadOS,
   tagged by the app `monad-release`, which then moves the branch `stable` to that commit
-  (`scripts/release/publish`). A person builds the ISO from `stable`
-  (`installer/README.md`). A machine updates with `nh os switch` from the branch `stable`
-  of the repository its host names (`modules/nix/updates.nix`), and rolls back
+  (`scripts/release/publish`). A person builds the ISO from a folder, whose lock follows
+  `stable` (`installer/README.md`). A workstation updates with `nh os switch --update` from the
+  folder, in its `/persist/monad` (`modules/nix/updates.nix`), and rolls back
   to one of the three versions in GRUB's menu
   (`modules/boot/loader.nix`, `modules/nix/cleanup.nix`); a server, from its owner's PC, keeps two, and goes back
   unless confirmed twice. Details:

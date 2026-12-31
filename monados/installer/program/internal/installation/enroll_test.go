@@ -284,7 +284,7 @@ func TestInstallSaysThatTheSystemIsThereWhenAKeyIsNotEnrolled(t *testing.T) {
 			}
 			tried.checkBackup(t, "1")
 			if read(t, tried.paths.Target+machineFolder+hostKey) == "" {
-				t.Error("the repository was not copied first")
+				t.Error("the folder was not copied first")
 			}
 		})
 	}

@@ -18,10 +18,11 @@ let
     fileset = import ./copied.nix { inherit lib; };
   };
 
+  data = import ./folder.nix { pkgs = hostPkgs; } files;
+
   repository = hostPkgs.runCommand "repository" { } ''
-    mkdir --parents "$out/monados/hosts"
-    cp --recursive ${source}/. "$out/monados"
-    cp --dereference --recursive ${hostPkgs.linkFarm "files" files}/. "$out/monados"
+    mkdir "$out"
+    cp --recursive ${source} "$out/monados"
   '';
 in
 {
@@ -31,13 +32,14 @@ in
 
   _module.args = {
     inherit
+      data
       installer
       reference
       server
       repository
       sources
       ;
-    revision = "trial";
+    revision = null;
   };
 
   systemd.services = {

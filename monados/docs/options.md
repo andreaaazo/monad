@@ -2898,7 +2898,7 @@ true
 
 
 
-Whether to enable the secrets of the repo, encrypted with sops, which this machine decrypts with its own age key\.
+Whether to enable the secrets of the people in the folder of the owner, encrypted with sops, which this machine decrypts with its own age key\.
 
 
 
@@ -2994,7 +2994,7 @@ attribute set of (submodule)
 
 
 
-The file of the repo, encrypted with sops as JSON, that holds the value under its name\. It lies in the folder of a person in ` people/ `, whose ` owner.pub ` says who owns it\.
+The file, encrypted with sops as JSON, that holds the value under its name\. It lies in the folder of a person in ` people/ `, whose ` owner.pub ` says who owns it\.
 
 
 
