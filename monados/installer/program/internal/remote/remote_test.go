@@ -77,7 +77,8 @@ func TestLookSaysWhatRunsThereAndThatItIsEnough(t *testing.T) {
   starts   by UEFI
   mounted  /dev/vda1 on /
   mounted  /dev/vdb on /\x1b[2Jsrv
-  static   none: DHCP gives its addresses`, enough}
+  static   none
+  asks     DHCP for IPv4: its address is a lease`, enough}
 	if !slices.Equal(trial.said, said) {
 		t.Errorf("it says %q, want %q", trial.said, said)
 	}

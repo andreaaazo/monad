@@ -26,9 +26,10 @@ test sees each.
    as root while the disk is open, so it stops. What an earlier run left open is closed. The disk is found by the labels of
    its two partitions, one of each and on one disk, or it stops: a rescue system may show it at another place (trial).
 3. The passphrase, asked again when it opens nothing; whose disk it is; the keys of each version on it; the new password,
-   of 15 characters as at the installation. Then the static addresses, when those of the disk are not those that
-   `cloud reach` found: it shows both and asks, `keep` or `change`, since a rescue system that shows none, or one family,
-   looks like a server that has changed. `keep` is refused when no card here has the MAC of the file, as after a copy.
+   of 15 characters as at the installation. Then the network, when the file of the disk is not the one that `cloud reach`
+   made: it shows both, with what each asks of DHCP and the routers, and asks, `keep` or `change`, since a rescue system
+   that hides an address looks like a server that has changed. `keep` is refused when no card here has the MAC of the
+   file, as after a copy. A disk with no file takes the one found, and it says so.
 4. The screen says which keys enter and which no more, and takes the word `repair`. Then the password is written, beside the
    old one first.
 5. PC: the system is copied into the store of the disk, which stays open.
