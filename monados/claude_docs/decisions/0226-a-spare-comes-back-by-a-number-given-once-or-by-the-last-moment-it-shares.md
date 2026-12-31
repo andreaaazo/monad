@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Andrea Zorzi
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# 0206. A spare comes back by a number given once, or by the last moment it shares with a disk in use
+# 0226. A spare comes back by a number given once, or by the last moment it shares with a disk in use
 
 - Status: Accepted
 - Date: 2026-12-31

@@ -67,7 +67,7 @@ In a VM, mdadm 4.6, Linux 6.18.68. `--add` tries `--re-add` first (`Manage.c`).
 
 ## Open points
 
-- By increments 1 and 4 of `claude_docs/reports/designs/2026-12-31-an-old-disk-and-a-cut-replace.md` (ADRs 0204, 0206): a
+- By increments 1 and 4 of `claude_docs/reports/designs/2026-12-31-an-old-disk-and-a-cut-replace.md` (ADRs 0204, 0226): a
   disk back beside numbers above 1; one that came back as a spare, until a `replace` (`--help`, VM).
 - Closed: a half, or a disk that nothing proves old, waits for `keep`, as both may hold writes of their own.
 - The rule wants a start that names no spare to mdadm (ADR 0124): an old one whose number was given again would

@@ -93,7 +93,7 @@ A spare that lists an empty place stays out, as a copy on it may have been cut (
   the end (VM, beside number 2 too). `/run/monad-disks-ran` holds it. Not when the start says that a clock was lost.
 
 Neither lets back a spare with a write of its own in 280000 stories; of those left out for nothing, 90694 become 25961.
-Left by hand: a spare that misses the first start after the cut, beside numbers above 1. ADR 0206.
+Left by hand: a spare that misses the first start after the cut, beside numbers above 1. ADR 0226.
 
 ### 3. Who takes up a cut replace
 
