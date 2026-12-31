@@ -43,15 +43,17 @@ let
 in
 {
   testRefusesAServerThatNamesNobody = {
-    expr = evaluate {
-      host.role.server = removeAttrs (serverHost { }).role.server [ "user" ];
-    };
-    expectedError.msg = "monad.host.role.server.user' was accessed but has no value defined";
+    expr = evaluate { host = removeAttrs (serverHost { }) [ "user" ]; };
+    expectedError.msg = "monad.host.user' was accessed but has no value defined";
   };
 
   testRefusesAServerWhosePersonHasNoFolder = {
-    expr = evaluate { host = serverHost { user = "alic"; }; };
-    expectedError.msg = "monad.host.role.server.user' is not of type .name of a folder of people/, which holds their person.nix, written as people/luke/person.nix";
+    expr = evaluate {
+      host = serverHost { } // {
+        user = "alic";
+      };
+    };
+    expectedError.msg = "monad.host.user' is not of type .name of a folder of people/, which holds their person.nix, written as people/luke/person.nix";
   };
 
   testRefusesAPersonWithNoKey = {

@@ -19,8 +19,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## The key of a machine
 
-- sops-nix with the age key of the machine, from `monad.secrets.enable`, turned on by the
-  workstation (ADR 0028). A slice, not `core/`: a server may keep no secret.
+- sops-nix with the age key of the machine, from `monad.secrets.enable`, turned on for
+  every role (ADRs 0028, 0193). A slice, not `core/`, as every capability.
 - The key is `monad.secrets.keyFile`, read-only, `/persist/keys/age.txt`, read in place:
   the unit of sops-nix waits for it (`RequiresMountsFor`). Not under `/persist/var`,
   whose modes impermanence copies onto the root (ADR 0011).
@@ -37,7 +37,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## The values
 
 - `monad.secrets.values.<name>` declares a secret, JSON, 0o400, only when its
-  file lists the key at `recipient`, which the role passes from `monad.host.recipient`.
+  file lists the key at `recipient`, which `roles/host.nix` passes from `monad.host.recipient`.
 - `null` and a missing `key.pub` declare nothing; another key warns, which `flake:check`
   refuses.
 - The assertions read each file at evaluation: its names, each value `ENC[AES256_GCM,`,

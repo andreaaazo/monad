@@ -4,6 +4,7 @@
 
 {
   placeholder = true;
+  repository = "example--owner/homelab";
   role = {
     server = {
       disks = {
@@ -26,10 +27,9 @@
         stick = "00000000-0000-4000-8000-000000000000";
         systemSize = 65536;
       };
-      repository = "example--owner/homelab";
-      user = "luke";
     };
   };
   stateVersion = "27.05";
   timeZone = "UTC";
+  user = "luke";
 }

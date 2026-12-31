@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
+	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
 const cloudRole = "cloud"
@@ -140,7 +141,7 @@ func (todo *job) checkCloud(ctx context.Context) error {
 	if readErr != nil {
 		return readErr
 	}
-	if role := settingsOf(written).role; role != todo.role {
+	if role := schema.Role(written); role != todo.role {
 		return fmt.Errorf("%w: %s has the role %q", errNoRole, name, role)
 	}
 

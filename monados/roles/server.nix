@@ -18,7 +18,7 @@ in
         type = lib.types.attrTag {
           server = lib.mkOption {
             description = ''
-              Server at home, whole with these settings alone, whatever its hardware. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work. A service is a slice of `modules/`, which this role turns on in `roles/server.nix`; its data go in `monad.disks.data`. The example to copy is `hosts/r2d2/host.nix`, without its `placeholder`.
+              Server at home, whole with `disks`, `monad.host.user` and `monad.host.repository` alone, whatever its hardware. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work. A service is a slice of `modules/`, which this role turns on in `roles/server.nix`; its data go in `monad.disks.data`. The example to copy is `hosts/r2d2/host.nix`, without its `placeholder`.
 
               What it costs beside a plain NixOS whose disks have the same encryption and copies, by `docs/benchmarks/`; each "up to" is the worst of the runs until December 2026, rounded:
 
@@ -33,10 +33,6 @@ in
             type = lib.types.submodule {
               options = {
                 disks = lib.mkOption { inherit (options.monad.disks.server) type description; };
-                repository = lib.mkOption {
-                  inherit (options.monad.nix.origin) type description;
-                };
-                user = import ./user.nix { inherit config lib options; };
               };
             };
           };
@@ -47,10 +43,7 @@ in
 
   config = lib.mkIf (cfg != null) {
     monad = lib.mkMerge [
-      (import ./base.nix {
-        inherit config;
-        role = cfg;
-      })
+      (import ./base.nix { inherit config; })
       {
         boot.server.menu = 2;
         disks.server = cfg.disks;

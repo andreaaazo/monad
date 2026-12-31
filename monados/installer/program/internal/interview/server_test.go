@@ -45,7 +45,9 @@ func TestCompleteWorksOutTheDisksOfAServer(t *testing.T) {
 	human := &person{answers: map[string]any{
 		serverDisks: []any{[]int{1}, []int{0, 1}}, "Disk": []any{false, true},
 	}}
-	written, encodeErr := json.Marshal(askServer(t, human, serverDisksHere(), nil))
+	here := serverDisksHere()
+	smallFirst := append(slices.Clone(here[3:]), here[:3]...)
+	written, encodeErr := json.Marshal(askServer(t, human, smallFirst, nil))
 	if encodeErr != nil {
 		t.Fatal(encodeErr)
 	}
@@ -237,6 +239,27 @@ Disks not seen: this USB stick has no driver for PCI card 1000:0097, 8086:9a0b
 			if !errors.Is(askErr, errLacks) || askErr.Error() != stopped+want {
 				t.Errorf("Complete() = %v, want %s%s", askErr, stopped, want)
 			}
+		}
+	}
+}
+
+func TestCompleteStopsAtWhatAServerLacksBeforeItAsksWhoEnters(t *testing.T) {
+	t.Parallel()
+
+	for name, trial := range map[string]struct {
+		current map[string]any
+		asked   []string
+	}{
+		"a new host":                 {asked: []string{"role"}},
+		"a host that names its role": {current: named(serverRole)},
+	} {
+		human := &person{answers: map[string]any{"role": serverRole}}
+		facts := ready(serverDisksHere())
+		facts.Wired = nil
+		_, askErr := New(human, facts, "27.05", nil, known("bob")).
+			Complete(t.Context(), tied(), trial.current)
+		if !errors.Is(askErr, errLacks) || !slices.Equal(human.asked, trial.asked) {
+			t.Errorf("%s: Complete() = %v after %q, want %v", name, askErr, human.asked, errLacks)
 		}
 	}
 }

@@ -13,6 +13,8 @@ from steps import (
     BOOT,
     BUILD,
     QUESTION,
+    REPOSITORY_TITLE,
+    USER_TITLE,
     answer,
     differ,
     follow,
@@ -37,8 +39,8 @@ if TYPE_CHECKING:
 
 ASKS = dt.timedelta(seconds=10)
 ANSWERS = (
-    (r"role\.cloud\.user", ("alice",)),
-    (r"role\.cloud\.repository", "alice/monad"),
+    (USER_TITLE, ("alice",)),
+    (REPOSITORY_TITLE, "alice/monad"),
     (r"role\.cloud\.disk", ("QEMU HARDDISK",)),
     ("timeZone", "Europe/Rome"),
 )

@@ -25,7 +25,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- `monad.network.enable`, turned on by every role.
+- `monad.network.enable`, turned on for every role.
 - Addresses: systemd-networkd owns the addresses and the routes of the cable and the
   Wi-Fi; NetworkManager is about 80 MiB more. Its state is in `/var/lib/systemd`, which
   persistence keeps; `networking.useDHCP` stays on.

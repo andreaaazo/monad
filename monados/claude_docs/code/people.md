@@ -15,8 +15,8 @@ machines (the user decided, ADR 0075): no logic (principle 12).
   of the machine, in `hosts/` (`claude_docs/code/hosts.md`).
 - Of the person too: `owner.pub`, which owns each `*.sops.json` of the folder (ADR 0076;
   `claude_docs/code/modules/secrets.md`). Their hosts say which of them they read.
-- The folder is the login name, and the setting `user` of the role names it. A login
-  apart, in each host, would be written each time.
+- The folder is the login name, and `user` of the host names it. A login apart, in each
+  host, would be written each time.
 - `sshKeys` names the devices they enter a server from, each with its public key, Ed25519
   only (ADR 0099): a lost one goes out by its name.
 - `keyboards` lists keyboards that go from machine to machine, never the built-in one of a
@@ -54,7 +54,7 @@ machines (the user decided, ADR 0075): no logic (principle 12).
   there (ADR 0075).
 - Only a host that lacks its `repository` reads the others. One it cannot read, or with a
   malformed one, stops it by name: left out unsaid, it could be the right one. So the two
-  questions come first, with no answer to lose.
+  questions come after the role, with no answer to lose.
 - `schema.nix` reads a pattern in the type: `user` replaces the description, where it was.
 
 ## Changing the name

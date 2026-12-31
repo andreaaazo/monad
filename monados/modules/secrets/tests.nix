@@ -67,7 +67,7 @@ let
     config.monad = {
       host = {
         recipient = stored "key.pub" "${key}\n";
-        role.workstation.user = "alice";
+        user = "alice";
       };
       secrets = {
         enable = true;

@@ -29,12 +29,14 @@ QUESTION = dt.timedelta(minutes=2)
 
 ROLE = r"role\.workstation"
 SERVER = r"role\.server"
+USER_TITLE = r"user\n?Person who uses the machine"
+REPOSITORY_TITLE = r"repository\n?Repository on GitHub"
 AGREED = "another way means to install again"
 ANSWERS: Answers = (
     ("Exactly one", ("workstation",)),
-    (rf"{ROLE}\.user", ("someone new",)),
-    (rf"{ROLE}\.user", PERSON),
-    (rf"{ROLE}\.repository", "rossi/hosts"),
+    (USER_TITLE, ("someone new",)),
+    (USER_TITLE, PERSON),
+    (REPOSITORY_TITLE, "rossi/hosts"),
     (rf"{ROLE}\.audio", ("fast",)),
     (rf"{ROLE}\.bluetooth", ("fast",)),
     (rf"{ROLE}\.desktop", ("hyprland",)),
@@ -192,8 +194,8 @@ def serve(
 ) -> Answers:
     return (
         ("Exactly one", ("server",)),
-        (rf"{SERVER}\.user", ("alice",)),
-        (rf"{SERVER}\.repository", repository),
+        (USER_TITLE, ("alice",)),
+        (REPOSITORY_TITLE, repository),
         (rf"{SERVER}\.disks", disks),
         *others,
         (AGREED, "y"),

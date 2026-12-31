@@ -36,6 +36,7 @@ WAITS = ("answer", "follow", "hear")
 WRITTEN = {
     "git": {"author": "Alice Rossi", "email": "alice@example.org"},
     "keyboards": {},
+    "repository": "rossi/hosts",
     "role": {
         "workstation": {
             "audio": "fast",
@@ -56,13 +57,12 @@ WRITTEN = {
             },
             "hibernation": True,
             "keyboard": {"layout": "ch"},
-            "repository": "rossi/hosts",
-            "user": "tester",
             "wifi": "saving",
         }
     },
     "sshKeys": {},
     "timeZone": "Europe/Zurich",
+    "user": "tester",
 }
 
 SYSTEMCTL = """systemctl() {
@@ -77,6 +77,7 @@ SYSTEMCTL = """systemctl() {
 FAST, NEAR, WIDE = ("QEMU NVMe Ctrl", "QEMU USB", "QEMU HARDDISK")
 
 SERVED = {
+    "repository": "rossi/hosts",
     "role": {
         "server": {
             "disks": {
@@ -103,11 +104,10 @@ SERVED = {
                 "partnerSize": 884172,
                 "systemSize": 65536,
             },
-            "repository": "rossi/hosts",
-            "user": "alice",
         }
     },
     "timeZone": "Europe/Zurich",
+    "user": "alice",
 }
 
 LISTS = """role.disk
@@ -235,6 +235,21 @@ def choose() -> None:
     cut = LISTS.replace("nvme-one", f"nvme{KERNEL}-one")
     shown = SimpleNamespace(get_console_log=lambda: cut)
     expect(steps.choose(shown, QUESTION, ("fast, 64 GiB, nvme-one",)), "3")
+
+
+def find_titles() -> None:
+    for title, screen in {
+        steps.USER_TITLE: "user\nPerson who uses the machine, by",
+        steps.REPOSITORY_TITLE: "repository\nRepository on GitHub, as",
+    }.items():
+        name, _, described = screen.partition("\n")
+        offered = "  1) alice"
+        before = f"the {name} is public\n{offered}\n"
+        log = f"{before}{name}\n{KERNEL}{described}\n{offered}"
+        expect(steps.choose(prints(log), title, ("alice",)), "1")
+        console = prints(log)
+        steps.hear(console, title, PATIENCE)
+        expect(list(console.last_lines.queue), [offered])
 
 
 def refuse(name: str) -> None:
@@ -467,6 +482,7 @@ if __name__ == "__main__":
         prepare_workstation([questions, workstation])
         prepare_server([questions, server])
         choose()
+        find_titles()
         hear()
         reply()
         greet()

@@ -13,14 +13,18 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
+const roleField = "role"
+
 var (
 	errNoDisk  = errors.New("there is no other disk to install on")
 	errPattern = errors.New("it must match")
+	errRole    = errors.New("name one alone, with its settings in braces")
 	errTaken   = errors.New("there is already a person with this name")
 	errUnknown = errors.New("there is nothing with this name")
 	errWorked  = errors.New("the installer works it out, with all that is beside it")
@@ -99,7 +103,16 @@ func (interview *Interview) Complete(
 	asked *schema.Field,
 	current map[string]any,
 ) (map[string]any, error) {
-	return interview.group(ctx, "", asked, current)
+	answers := make(map[string]any, len(asked.Fields))
+	maps.Copy(answers, current)
+
+	if role, hasRole := asked.Fields[roleField]; hasRole {
+		if roleErr := interview.settleRole(ctx, role, answers); roleErr != nil {
+			return nil, fmt.Errorf(roleField+": %w", roleErr)
+		}
+	}
+
+	return interview.group(ctx, "", asked, answers)
 }
 
 func (interview *Interview) answer(ctx context.Context, asked *question) (any, error) {
@@ -174,12 +187,6 @@ func (interview *Interview) group(
 	field *schema.Field,
 	current map[string]any,
 ) (map[string]any, error) {
-	if path == serverRole {
-		if lacksErr := interview.lacks(); lacksErr != nil {
-			return nil, lacksErr
-		}
-	}
-
 	answers := make(map[string]any, len(field.Fields))
 	maps.Copy(answers, current)
 
@@ -226,6 +233,42 @@ func (interview *Interview) optional(ctx context.Context, asked *question) (any,
 	return interview.group(ctx, asked.path, asked.field, nil)
 }
 
+func (interview *Interview) pick(ctx context.Context, asked *question) (map[string]any, error) {
+	names := asked.field.Names()
+
+	chosen, askErr := interview.person.Choose(ctx, asked.String(), names)
+	if askErr != nil {
+		return nil, askErr
+	}
+
+	return map[string]any{names[chosen]: make(map[string]any)}, nil
+}
+
+func (interview *Interview) settleRole(
+	ctx context.Context,
+	field *schema.Field,
+	answers map[string]any,
+) error {
+	if _, known := answers[roleField]; !known {
+		role, askErr := interview.pick(ctx, &question{field: field, path: roleField})
+		if askErr != nil {
+			return askErr
+		}
+		answers[roleField] = role
+	}
+
+	roles, isGroup := answers[roleField].(map[string]any)
+	role := schema.Role(answers)
+	if !isGroup || len(roles) != 1 || field.Fields[role] == nil {
+		return fmt.Errorf("%w: %s", errRole, strings.Join(field.Names(), ", "))
+	}
+	if role == serverRole {
+		return interview.lacks()
+	}
+
+	return nil
+}
+
 func (interview *Interview) some(ctx context.Context, asked *question) (any, error) {
 	least := 0
 	if asked.field.Required {
@@ -246,17 +289,12 @@ func (interview *Interview) some(ctx context.Context, asked *question) (any, err
 }
 
 func (interview *Interview) variant(ctx context.Context, asked *question) (any, error) {
-	names := asked.field.Names()
-
-	chosen, askErr := interview.person.Choose(ctx, asked.String(), names)
+	picked, askErr := interview.pick(ctx, asked)
 	if askErr != nil {
 		return nil, askErr
 	}
 
-	current := make(map[string]any, 1)
-	current[names[chosen]] = make(map[string]any)
-
-	return interview.variants(ctx, asked, current)
+	return interview.variants(ctx, asked, picked)
 }
 
 func (interview *Interview) variants(

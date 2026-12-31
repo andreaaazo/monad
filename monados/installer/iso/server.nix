@@ -17,29 +17,27 @@ in
     name = "reference";
     facter = ./reference.json;
     recipient = null;
-    role.server = {
-      disks = {
-        alone = false;
-        disks = [
-          {
-            device = "/dev/disk/by-id/nvme-fast";
-            set = "fast";
-            type = "nvme";
-          }
-          partner
-          (disk "large")
-        ];
-        fastStack = "md";
-        partner = partner.device;
-        partnerSize = 65536;
-        stick = "00000000-0000-4000-8000-000000000000";
-        systemSize = 65536;
-      };
-      repository = "reference/monad";
-      user = "reference";
+    repository = "reference/monad";
+    role.server.disks = {
+      alone = false;
+      disks = [
+        {
+          device = "/dev/disk/by-id/nvme-fast";
+          set = "fast";
+          type = "nvme";
+        }
+        partner
+        (disk "large")
+      ];
+      fastStack = "md";
+      partner = partner.device;
+      partnerSize = 65536;
+      stick = "00000000-0000-4000-8000-000000000000";
+      systemSize = 65536;
     };
     stateVersion = lib.trivial.release;
     timeZone = "UTC";
+    user = "reference";
   };
 
   monad.people.reference = {

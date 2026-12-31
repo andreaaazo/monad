@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -34,6 +35,8 @@ has nothing that moves.
 	bulkLink  = "/dev/disk/by-id/scsi-2"
 	mainLink  = "/dev/disk/by-id/nvme-Fast_SERIAL_1"
 	otherLink = "/dev/disk/by-id/nvme-Fast_SERIAL"
+
+	audioField = "role.workstation.audio"
 )
 
 var (
@@ -160,6 +163,81 @@ func TestCompleteAsksForEverythingOfANewHost(t *testing.T) {
 	}
 	if want := answers(); !reflect.DeepEqual(complete, want) {
 		t.Fatalf("Complete() = %v, want %v", complete, want)
+	}
+}
+
+func TestCompleteAsksForTheRoleThenForThePersonThenForTheSettings(t *testing.T) {
+	t.Parallel()
+
+	for role, trial := range map[string]struct {
+		facts    *machine.Facts
+		settings map[string]any
+		people   []string
+		asked    []string
+	}{
+		cloudRole: {
+			facts: places(), settings: map[string]any{cloudDisk: "First"},
+			people: []string{"alice"},
+			asked:  []string{"role", "user", "repository", cloudDisk, "timeZone"},
+		},
+		serverRole: {
+			facts:    ready(serverDisksHere()),
+			settings: map[string]any{serverDisks: []int{0}, "Disk": true},
+			people:   []string{"alice"},
+			asked:    []string{"role", "user", "repository", serverDisks, "Disk", "timeZone"},
+		},
+		"workstation": {
+			facts: &machine.Facts{}, settings: map[string]any{audioField: true},
+			people: []string{someoneNew, "alice"},
+			asked:  []string{"role", "user", "user", "repository", audioField, "timeZone"},
+		},
+	} {
+		t.Run(role, func(t *testing.T) {
+			t.Parallel()
+
+			human := &person{answers: map[string]any{
+				"repository": "alice/monad", "role": role, "timeZone": "UTC", "user": trial.people,
+			}}
+			maps.Copy(human.answers, trial.settings)
+			others := aliceWith(nil)
+			others.Real = func(context.Context) ([]Person, error) {
+				return []Person{{Name: "alice", Keys: map[string]string{"laptop": aliceKey}}}, nil
+			}
+
+			complete, askErr := New(human, trial.facts, "27.05", nil, others).
+				Complete(t.Context(), tied(), nil)
+			if askErr != nil || !slices.Equal(human.asked, trial.asked) {
+				t.Errorf("Complete() = %v after %q, want %q", askErr, human.asked, trial.asked)
+			}
+			if complete["user"] != "alice" || complete["repository"] != "alice/monad" {
+				t.Errorf("Complete() = %v, want alice and alice/monad at its top", complete)
+			}
+		})
+	}
+}
+
+func TestCompleteLeavesTheAnswersItWasGivenAsTheyWere(t *testing.T) {
+	t.Parallel()
+
+	current := map[string]any{"timeZone": "UTC"}
+	human := &person{answers: map[string]any{
+		"repository": "alice/monad", "role": "workstation", audioField: true, "user": "alice",
+	}}
+	_, askErr := New(human, &machine.Facts{}, "27.05", nil, aliceWith(nil)).
+		Complete(t.Context(), tied(), current)
+	if askErr != nil || !reflect.DeepEqual(current, map[string]any{"timeZone": "UTC"}) {
+		t.Errorf("Complete() = %v, and changed what it was given: %v", askErr, current)
+	}
+
+	settings := make(map[string]any)
+	current = map[string]any{
+		"repository": "alice/monad", "role": map[string]any{"workstation": settings},
+		"timeZone": "UTC", "user": "alice",
+	}
+	_, askErr = New(human, &machine.Facts{}, "27.05", nil, aliceWith(nil)).
+		Complete(t.Context(), tied(), current)
+	if askErr != nil || len(settings) != 0 {
+		t.Errorf("Complete() = %v, and changed the settings it was given: %v", askErr, settings)
 	}
 }
 
@@ -532,10 +610,10 @@ func TestCompleteOffersTheRepositoriesOfTheOtherHosts(t *testing.T) {
 			t.Parallel()
 
 			human := &person{answers: map[string]any{
-				"audio": true, "repository": trial.answers, "user": "alice", "wifi": true,
+				audioField: true, "repository": trial.answers, "timeZone": "UTC", "user": "alice",
 			}}
 			asking := New(human, &machine.Facts{}, "27.05", nil, aliceWith(trial.hosts))
-			complete, askErr := asking.Complete(t.Context(), tied(), nil)
+			complete, askErr := asking.Complete(t.Context(), tied(), named("workstation"))
 			if askErr != nil || complete["repository"] != trial.want {
 				t.Errorf("Complete() = %v, %v, want %q", complete, askErr, trial.want)
 			}
@@ -550,13 +628,13 @@ func TestCompleteAsksForTheUserThenForTheRepository(t *testing.T) {
 	t.Parallel()
 
 	human := &person{answers: map[string]any{
-		"audio": true, "repository": "alice/monad", "user": "alice", "wifi": true,
+		audioField: true, "repository": "alice/monad", "timeZone": "UTC", "user": "alice",
 	}}
 	others := aliceWith([]Host{{Name: "desktop", Repository: "alice/monad"}})
 
 	_, askErr := New(human, &machine.Facts{}, "27.05", nil, others).
-		Complete(t.Context(), tied(), nil)
-	want := []string{"user", "repository", "audio", "wifi"}
+		Complete(t.Context(), tied(), named("workstation"))
+	want := []string{"user", "repository", audioField, "timeZone"}
 	if askErr != nil || !slices.Equal(human.asked, want) {
 		t.Errorf("Complete() = %v after asking %q, want %q", askErr, human.asked, want)
 	}
@@ -569,7 +647,9 @@ func TestCompleteKeepsTheRepositoryOfAHost(t *testing.T) {
 	t.Parallel()
 
 	current := map[string]any{
-		"audio": true, "repository": "carol/monad", "user": "alice", "wifi": true,
+		"repository": "carol/monad",
+		"role":       map[string]any{"workstation": map[string]any{"audio": true}},
+		"timeZone":   "UTC", "user": "alice",
 	}
 	human := &person{}
 	others := aliceWith([]Host{{Name: "desktop", Repository: "alice/monad"}})
@@ -590,21 +670,52 @@ func TestCompleteRefusesARepositoryThatCannotBe(t *testing.T) {
 	others := aliceWith([]Host{{Name: "desktop", Repository: "alice/monad"}})
 
 	_, askErr := New(human, &machine.Facts{}, "27.05", nil, others).
-		Complete(t.Context(), tied(), nil)
+		Complete(t.Context(), tied(), named("workstation"))
 	if !errors.Is(askErr, errPattern) {
 		t.Errorf("Complete() = %v, want %v", askErr, errPattern)
+	}
+}
+
+func TestCompleteRefusesARoleThatIsNotOneWithItsSettings(t *testing.T) {
+	t.Parallel()
+
+	settings := make(map[string]any)
+	for name, role := range map[string]any{
+		"a name alone":          serverRole,
+		"an unknown one":        map[string]any{"laptop": settings},
+		"no settings":           map[string]any{serverRole: nil},
+		"none":                  settings,
+		"nothing":               nil,
+		"settings in a list":    map[string]any{serverRole: make([]any, 0)},
+		"two":                   map[string]any{serverRole: settings, "workstation": settings},
+		"two, one is unknown":   map[string]any{"laptop": settings, serverRole: settings},
+		"two, one has no value": map[string]any{cloudRole: nil, "workstation": settings},
+	} {
+		human := &person{answers: map[string]any{userField: "alice"}}
+		_, askErr := New(human, ready(serverDisksHere()), "27.05", nil, aliceWith(nil)).
+			Complete(t.Context(), tied(), map[string]any{"role": role})
+		told := "role: name one alone, with its settings in braces: cloud, server, workstation"
+		if !errors.Is(askErr, errRole) || askErr.Error() != told || human.asked != nil {
+			t.Errorf("%s: Complete() = %v after %q, want %q", name, askErr, human.asked, told)
+		}
 	}
 }
 
 func TestCompleteStopsWhenNothingIsChosen(t *testing.T) {
 	t.Parallel()
 
-	human := &person{}
-	asking := New(human, &machine.Facts{}, "27.05", nil, known("alice"))
+	variant := &schema.Field{Kind: schema.Variant, Fields: map[string]*schema.Field{"one": {}}}
+	for name, asked := range map[string]*schema.Field{
+		"role": tied(), "user": user(),
+		"variant": {Kind: schema.Group, Fields: map[string]*schema.Field{"variant": variant}},
+	} {
+		human := &person{}
+		asking := New(human, &machine.Facts{}, "27.05", nil, known("alice"))
 
-	_, askErr := asking.Complete(t.Context(), user(), nil)
-	if !errors.Is(askErr, errAsked) || len(human.asked) != 1 {
-		t.Errorf("Complete() = %v after asking %q, want one question", askErr, human.asked)
+		_, askErr := asking.Complete(t.Context(), asked, nil)
+		if !errors.Is(askErr, errAsked) || !slices.Equal(human.asked, []string{name}) {
+			t.Errorf("Complete() = %v after asking %q, want %s alone", askErr, human.asked, name)
+		}
 	}
 }
 
@@ -618,7 +729,7 @@ func TestCompleteRefusesARepositoryOfAnotherHostThatCannotBe(t *testing.T) {
 	})
 
 	_, askErr := New(human, &machine.Facts{}, "27.05", nil, others).
-		Complete(t.Context(), tied(), nil)
+		Complete(t.Context(), tied(), named("workstation"))
 	if !errors.Is(askErr, errPattern) || !strings.Contains(askErr.Error(), "laptop") {
 		t.Errorf("Complete() = %v, want it to refuse the one of laptop", askErr)
 	}
@@ -633,7 +744,7 @@ func TestCompleteStopsWhenItCannotReadTheOtherHosts(t *testing.T) {
 	human := &person{answers: map[string]any{"repository": "alice/monad", "user": "bob"}}
 
 	_, askErr := New(human, &machine.Facts{}, "27.05", nil, aliceWith(nil)).
-		Complete(t.Context(), tied(), nil)
+		Complete(t.Context(), tied(), named("workstation"))
 	if want := []string{"user"}; !errors.Is(askErr, errHosts) || !slices.Equal(human.asked, want) {
 		t.Errorf("Complete() = %v after asking %q, want %v", askErr, human.asked, errHosts)
 	}
@@ -645,11 +756,11 @@ func TestCompleteAsksForTheRepositoryOfAHostWithoutAPerson(t *testing.T) {
 	asked := tied()
 	delete(asked.Fields, "user")
 	human := &person{answers: map[string]any{
-		"audio": true, "repository": "alice/monad", "wifi": true,
+		audioField: true, "repository": "alice/monad", "timeZone": "UTC",
 	}}
 
 	complete, askErr := New(human, &machine.Facts{}, "27.05", nil, aliceWith(nil)).
-		Complete(t.Context(), asked, nil)
+		Complete(t.Context(), asked, named("workstation"))
 	if askErr != nil || complete["repository"] != "alice/monad" {
 		t.Errorf("Complete() = %v, %v, want alice/monad", complete, askErr)
 	}
@@ -778,13 +889,24 @@ func interviewer(t *testing.T, human *person) *Interview {
 	}}, "27.05", map[string]string{"timeZone": zones}, Others{})
 }
 
+func named(role string) map[string]any {
+	return map[string]any{"role": map[string]any{role: make(map[string]any)}}
+}
+
 func tied() *schema.Field {
+	group := func(name string, field *schema.Field) *schema.Field {
+		return &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{name: field}}
+	}
 	asked := user()
-	asked.Fields["audio"] = &schema.Field{Kind: schema.Switch}
 	asked.Fields["repository"] = &schema.Field{
 		Description: "Where it updates from.", Kind: schema.Text, Pattern: "[a-z]+/[a-z]+",
 	}
-	asked.Fields["wifi"] = &schema.Field{Kind: schema.Switch}
+	asked.Fields["role"] = &schema.Field{Kind: schema.Variant, Fields: map[string]*schema.Field{
+		cloudRole:     group("disk", &schema.Field{Kind: schema.Text, Pattern: "/dev/disk/.*"}),
+		serverRole:    group("disks", &schema.Field{Kind: schema.Group}),
+		"workstation": group("audio", &schema.Field{Kind: schema.Switch}),
+	}}
+	asked.Fields["timeZone"] = &schema.Field{Kind: schema.Text}
 
 	return asked
 }

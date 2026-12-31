@@ -4,11 +4,11 @@
 
 {
   evaluate,
+  example,
   lib,
   machine,
   onEachRole,
   withoutThePerson,
-  workstation,
   ...
 }:
 {
@@ -225,8 +225,12 @@
   };
 
   testNamesTheRepositoryThatTheHostGetsWrong = {
-    expr = evaluate { host = workstation { repository = "monad"; }; };
-    expectedError.msg = "monad.host.role.workstation.repository' is not of type";
+    expr = evaluate {
+      host = example // {
+        repository = "monad";
+      };
+    };
+    expectedError.msg = "monad.host.repository' is not of type";
   };
 
   testTakesOnlyAnOwnerAndAName = {

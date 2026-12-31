@@ -17,9 +17,8 @@ import (
 )
 
 const (
-	cloudRole = "role.cloud"
-	cloudDisk = cloudRole + ".disk"
-	cloudUser = cloudRole + ".user"
+	cloudRole = "cloud"
+	cloudDisk = roleField + "." + cloudRole + ".disk"
 
 	cloudNotice = "The installation erases it whole. The others are not touched."
 	movedFormat = "\nThe host file says %v, and this machine has no disk of 40 GB or more there." +

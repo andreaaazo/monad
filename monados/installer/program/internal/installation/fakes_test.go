@@ -349,10 +349,9 @@ func workstations(fake *programs, human *person, paths Paths) *Installation {
 	started := installer(fake, human, paths)
 	started.image.Schema = &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
 		"role": {Kind: schema.Variant, Fields: map[string]*schema.Field{
-			"workstation": {Kind: schema.Group, Fields: map[string]*schema.Field{
-				"user": {Kind: schema.Text},
-			}},
+			"workstation": {Kind: schema.Group},
 		}},
+		"user": {Kind: schema.Text},
 	}}
 	started.image.Person = &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
 		"git": {Kind: schema.Group, Fields: map[string]*schema.Field{
@@ -453,8 +452,8 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 func mounted(target string) fstest.MapFS {
 	system := make(fstest.MapFS)
 	for name, content := range map[string]string{
-		"proc/cpuinfo": "processor : 0\n",
-		"proc/meminfo": "MemTotal: 1 kB\n",
+		"proc/cpuinfo": "processor : 0\nvendor_id : GenuineIntel\nprocessor : 1\n",
+		"proc/meminfo": "MemTotal: 4000000 kB\n",
 		"proc/self/mountinfo": "22 1 0:21 / " + target + " rw - btrfs /dev/mapper/main rw\n" +
 			"23 22 0:21 /@persist " + filepath.Join(target, "persist") +
 			" rw - btrfs /dev/mapper/main rw\n",

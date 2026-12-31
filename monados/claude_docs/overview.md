@@ -7,14 +7,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Overview
 
 How the parts of monados connect, from its data to what runs. The first doc to read
-after `CLAUDE.md`: it says only how the parts meet, and each step names the doc that holds
-its facts.
+after `CLAUDE.md`: each step names the doc that holds its facts.
 
 ## From the data to what runs
 
-1. A host is data, in `hosts/<name>/`: `host.nix` holds its choices (the role and its
-   settings, `stateVersion`, `timeZone`), `facter.json` its hardware, written by
-   nixos-facter and filtered by `contracts/host/redact.nix`. A person is data too, once for
+1. A host is data, in `hosts/<name>/`: `host.nix` holds its choices (`user`,
+   `repository`, the role and its settings, `stateVersion`, `timeZone`), `facter.json` its
+   hardware, written by nixos-facter and filtered by `contracts/host/redact.nix`. A person is data too, once for
    all their machines, in `people/<name>/`, which their hosts name. Details:
    `claude_docs/code/hosts.md`, `claude_docs/code/people.md`.
 2. `flake-modules/hosts.nix` builds `nixosConfigurations.<name>` for every folder of
@@ -24,8 +23,9 @@ its facts.
 3. The contract, `contracts/host/`, types `monad.host` as a submodule and reads it whole
    with `deepSeq`, so a wrong value fails at evaluation. Details:
    `claude_docs/code/contracts.md`.
-4. The role, exactly one, an `attrTag`, turns the slices on and passes its settings to
-   their options, with the types of those options. Details: `claude_docs/code/roles.md`.
+4. `roles/host.nix` turns on the slices of every machine; the role, exactly one, an
+   `attrTag`, its own. Both pass what the host chose to the options of the slices. Details:
+   `claude_docs/code/roles.md`.
 5. `core/` is on for every machine: the profiles, the hardware report, the identity of the
    machine, and the virtual machine of `task run`. Details: `claude_docs/code/core.md`.
 6. A slice, `modules/<slice>/`, is one capability behind `monad.<slice>.enable`, off by
@@ -46,7 +46,7 @@ its facts.
 | `modules/` | the contract, its own options, NixOS, `pkgs` | roles, hosts, the internals of other slices |
 | `roles/` | the contract, the options of the modules, to set them and reuse their types | NixOS options directly, hosts |
 | `core/` | the contract, NixOS, `pkgs` | roles, the internals of slices |
-| `hosts/`, `people/` | the fields of the contract, as data | anything else |
+| `hosts/`, `people/` | their schema, as data | anything else |
 | `flake-modules/` | every layer, to wire them | logic |
 | `installer/`, `docs/` | the schema, NixOS, and for the ISO a reference machine | the behaviour of a machine |
 

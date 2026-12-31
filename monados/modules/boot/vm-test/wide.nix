@@ -164,21 +164,19 @@ in
           name = "wide";
           facter = ./wide.json;
           recipient = secrets + "/key.pub";
-          role.server = {
-            disks = {
-              alone = false;
-              disks = lib.attrValues disks;
-              fastStack = "btrfs";
-              partner = null;
-              partnerSize = null;
-              inherit (servers) stick;
-              systemSize = 512;
-            };
-            repository = "alice/homelab";
-            user = "alice";
+          repository = "alice/homelab";
+          role.server.disks = {
+            alone = false;
+            disks = lib.attrValues disks;
+            fastStack = "btrfs";
+            partner = null;
+            partnerSize = null;
+            inherit (servers) stick;
+            systemSize = 512;
           };
           stateVersion = lib.trivial.release;
           timeZone = "UTC";
+          user = "alice";
         };
         people.alice = import ../../../tests/person.nix // {
           sshKeys = reached.keys pkgs;

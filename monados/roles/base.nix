@@ -2,43 +2,22 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ config, role }: {
+{ config }: {
   awake.enable = true;
-  boot = {
-    enable = true;
-    server = {
-      choice = config.monad.disks.startChoice;
-      partitions = config.monad.disks.startPartitions;
-    };
+  boot.server = {
+    choice = config.monad.disks.startChoice;
+    partitions = config.monad.disks.startPartitions;
   };
-  disks = {
-    enable = true;
-    startNotes = config.monad.boot.startNotes;
-  };
+  disks = { inherit (config.monad.boot) startNotes; };
   headless.enable = true;
   journal.enable = true;
-  memory = {
-    enable = true;
-    compressed = 32;
-  };
-  network.enable = true;
+  memory.compressed = 32;
   nix = {
-    enable = true;
-    origin = role.repository;
     sources = false;
     tools = false;
   };
-  persistence.enable = true;
-  secrets = {
-    enable = true;
-    inherit (config.monad.host) recipient;
-  };
   ssh = {
     enable = true;
-    keys = config.monad.people.${role.user}.sshKeys;
-  };
-  users = {
-    enable = true;
-    name = role.user;
+    keys = config.monad.people.${config.monad.host.user}.sshKeys;
   };
 }

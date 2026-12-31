@@ -8,6 +8,7 @@ package interview
 import (
 	"context"
 	"errors"
+	"maps"
 	"slices"
 	"strings"
 	"testing"
@@ -21,14 +22,14 @@ const (
 	aliceNumber = "SHA256:RRqJb4/6LI0xpmZMqGo40MngrHZ8iQQ24FK3VilP45U"
 
 	entrantMenu = `
-role.server.user
+user
 Who enters.
 They enter from their own computer, with an SSH key and no password.
 Compare the number of the key with the one that this command gives there:
   ssh-keygen -l -f ~/.ssh/id_ed25519.pub
 `
 
-	nobodyWords = "role: user: nobody here can enter a server:" +
+	nobodyWords = "user: nobody here can enter a server:" +
 		` no real person has an SSH key.
 On your PC:
 1. If you have no key, make one: ssh-keygen -t ed25519
@@ -40,14 +41,14 @@ On your PC:
 func TestCompleteOffersToAServerWhoHasAKeyWithItsNumber(t *testing.T) {
 	t.Parallel()
 
-	human := &person{answers: map[string]any{serverUser: "alice"}}
+	human := &person{answers: map[string]any{userField: "alice"}}
 	complete, askErr := entering(t, human,
 		Person{Name: "bob"},
 		Person{Name: "alice", Keys: map[string]string{
 			"phone": aliceKey + " alice@phone", "laptop": aliceKey,
 		}},
 	)
-	if askErr != nil || serverOf(t, complete)[userField] != "alice" {
+	if askErr != nil || complete[userField] != "alice" {
 		t.Errorf("Complete() = %v, %v, want alice", complete, askErr)
 	}
 	want := []string{"alice, laptop " + aliceNumber + ", phone " + aliceNumber}
@@ -65,9 +66,9 @@ func TestCompleteLetsInWhoTheOwnerChose(t *testing.T) {
 	keys := map[string]string{"laptop": aliceKey}
 	people := []Person{{Name: "alice", Keys: keys}, {Name: "bob"}, {Name: "carol", Keys: keys}}
 	for _, name := range []string{"alice", "carol"} {
-		human := &person{answers: map[string]any{serverUser: name}}
+		human := &person{answers: map[string]any{userField: name}}
 		complete, askErr := entering(t, human, people...)
-		if askErr != nil || serverOf(t, complete)[userField] != name {
+		if askErr != nil || complete[userField] != name {
 			t.Errorf("Complete() = %v, %v, want %s", complete, askErr, name)
 		}
 	}
@@ -78,19 +79,20 @@ func TestCompleteShowsTheKeyOfWhoIsInTheHostFile(t *testing.T) {
 
 	keys := map[string]string{"laptop": aliceKey}
 	human := &person{}
-	complete, askErr := into(t, human, map[string]any{userField: "carol"},
+	complete, askErr := into(t, human, serverRole, map[string]any{userField: "carol"},
 		Person{Name: "alice", Keys: keys}, Person{Name: "carol", Keys: keys})
-	if askErr != nil || serverOf(t, complete)[userField] != "carol" || human.asked != nil {
+	if askErr != nil || complete[userField] != "carol" || human.asked != nil {
 		t.Errorf("Complete() = %v, %v after %q, want carol", complete, askErr, human.asked)
 	}
-	want := []string{"\nrole.server.user: carol, laptop " + aliceNumber + entrantMenu[29:]}
+	want := []string{"\nuser: carol, laptop " + aliceNumber + entrantMenu[17:]}
 	if !slices.Equal(human.said, want) {
 		t.Errorf("Complete() said %q, want %q", human.said, want)
 	}
 
-	_, askErr = into(t, human, map[string]any{userField: "bob"},
+	_, askErr = into(t, human, serverRole, map[string]any{userField: "bob"},
 		Person{Name: "alice", Keys: keys}, Person{Name: "bob"})
-	if !errors.Is(askErr, errClosed) || human.asked != nil {
+	if !errors.Is(askErr, errClosed) || human.asked != nil ||
+		!strings.HasSuffix(askErr.Error(), "\n3. "+isoStep) {
 		t.Errorf("Complete() = %v after %q, want %v", askErr, human.asked, errClosed)
 	}
 }
@@ -106,11 +108,11 @@ func TestCompleteStopsWhenNobodyCanEnterAServer(t *testing.T) {
 		"nobody has a key": {cause: errNobody, told: nobodyWords},
 		"a key has no content": {
 			cause: errKey, keys: map[string]string{"laptop": "ssh-ed25519"},
-			told: "role: user: sshKeys.laptop of alice is not an SSH key",
+			told: "user: sshKeys.laptop of alice is not an SSH key",
 		},
 		"a key is cut short": {
 			cause: errKey, keys: map[string]string{"laptop": aliceKey[:50]},
-			told: "role: user: sshKeys.laptop of alice is not an SSH key: illegal base64",
+			told: "user: sshKeys.laptop of alice is not an SSH key: illegal base64",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -125,6 +127,22 @@ func TestCompleteStopsWhenNobodyCanEnterAServer(t *testing.T) {
 				t.Errorf("Complete() = %v, want %s", askErr, trial.told)
 			}
 		})
+	}
+}
+
+func TestCompleteStopsBeforeTheDisksOfAServerThatNobodyCanEnter(t *testing.T) {
+	t.Parallel()
+
+	for role, step := range map[string]string{cloudRole: pcStep, serverRole: isoStep} {
+		human := &person{answers: map[string]any{"role": role}}
+		_, askErr := New(human, ready(threeKinds()), "27.05", nil, known("bob")).
+			Complete(t.Context(), tied(), nil)
+		if !errors.Is(askErr, errNobody) || !strings.HasSuffix(askErr.Error(), "\n3. "+step) {
+			t.Errorf("%s: Complete() = %v, want %v, up to %q", role, askErr, errNobody, step)
+		}
+		if !slices.Equal(human.asked, []string{"role"}) {
+			t.Errorf("%s: Complete() went on, and asked %q", role, human.asked)
+		}
 	}
 }
 
@@ -179,31 +197,23 @@ func TestCompleteNeverAsksForWhatTheInstallerWorksOut(t *testing.T) {
 func entering(t *testing.T, human *person, people ...Person) (map[string]any, error) {
 	t.Helper()
 
-	return into(t, human, make(map[string]any), people...)
+	return into(t, human, serverRole, nil, people...)
 }
 
 func into(
-	t *testing.T, human *person, written map[string]any, people ...Person,
+	t *testing.T, human *person, role string, written map[string]any, people ...Person,
 ) (map[string]any, error) {
 	t.Helper()
 
 	others := known()
 	others.Real = func(context.Context) ([]Person, error) { return people, nil }
 	asked := &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
-		"role": {Kind: schema.Variant, Fields: map[string]*schema.Field{
-			"server": {Kind: schema.Group, Fields: map[string]*schema.Field{
-				userField: {Kind: schema.Text, Description: "Who enters."},
-			}},
-		}},
+		"role":    {Kind: schema.Variant, Fields: map[string]*schema.Field{role: {}}},
+		userField: {Kind: schema.Text, Description: "Who enters."},
 	}}
-	current := map[string]any{"role": map[string]any{"server": written}}
+	current := named(role)
+	maps.Copy(current, written)
 
 	return New(human, ready(threeKinds()), "27.05", nil, others).
 		Complete(t.Context(), asked, current)
-}
-
-func serverOf(t *testing.T, complete map[string]any) map[string]any {
-	t.Helper()
-
-	return inside(t, inside(t, complete, "role"), "server")
 }

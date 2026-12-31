@@ -8,6 +8,7 @@ package installation
 import (
 	"errors"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -125,7 +126,7 @@ func TestPrepareAsksForThePersonOfANewHost(t *testing.T) {
 		return !strings.Contains(run, "--raw") && !strings.HasPrefix(run, nixProgram+" eval")
 	})
 	if len(wrote) != 3 || !strings.HasPrefix(wrote[2], nixProgram) ||
-		!strings.Contains(wrote[0], `--argstr host {"role":{"workstation":{"user":"alice"}}} `) ||
+		!strings.Contains(wrote[0], `--argstr host {"role":{"workstation":{}},"user":"alice"} `) ||
 		!strings.Contains(wrote[1], `--argstr host {"git":{"author":"alice"},"keyboards":{}} `) {
 		t.Errorf("Prepare() wrote and checked %q", wrote)
 	}
@@ -187,11 +188,11 @@ func TestPrepareOffersTheRepositoriesOfTheOtherHostsOfThePerson(t *testing.T) {
 
 	fake, human, paths := trial(t)
 	for name, answered := range map[string]string{
-		"attic":  `{"role": {"workstation": {"repository": "bob/monad", "user": "bob"}}}`,
-		"closet": `{"role": {"server": {"repository": "alice/server", "user": "alice"}}}`,
-		"desk":   `{"role": {"workstation": {"repository": "alice/monad", "user": "alice"}}}`,
-		"lab":    `{"role": {"workstation": {"repository": "alice/older", "user": "alice"}}}`,
-		"trial":  `{"role": {"workstation": {"user": "alice"}}}`,
+		"attic":  `{"repository": "bob/monad", "role": {"workstation": {}}, "user": "bob"}`,
+		"closet": `{"repository": "alice/server", "role": {"server": {}}, "user": "alice"}`,
+		"desk":   `{"repository": "alice/monad", "role": {"workstation": {}}, "user": "alice"}`,
+		"lab":    `{"repository": "alice/older", "role": {"workstation": {}}, "user": "alice"}`,
+		"trial":  `{"role": {"workstation": {}}, "user": "alice"}`,
 	} {
 		write(t, filepath.Join(paths.Working+".iso", hostsFolder, name, hostFile), "of "+name)
 		fake.answers[readNix+"of "+name] = answered
@@ -215,7 +216,7 @@ func TestPrepareOffersTheRepositoriesOfTheOtherHostsOfThePerson(t *testing.T) {
 	}
 	if !slices.ContainsFunc(fake.ran, func(run string) bool {
 		return strings.Contains(run, `--argstr host `+
-			`{"role":{"workstation":{"repository":"alice/older","user":"alice"}}} `)
+			`{"repository":"alice/older","role":{"workstation":{}},"user":"alice"} `)
 	}) {
 		t.Errorf("Prepare() did not write the repository that was chosen: %q", fake.ran)
 	}
@@ -235,7 +236,7 @@ func TestPrepareStopsAtAnotherHostItCannotRead(t *testing.T) {
 			fake, human, paths := trial(t)
 			write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
 			write(t, filepath.Join(paths.Working+".iso", unreadable), "broken")
-			fake.answers[readNix+"the host"] = `{"role": {"workstation": {"user": "alice"}}}`
+			fake.answers[readNix+"the host"] = `{"role": {"workstation": {}}, "user": "alice"}`
 			prepareErr := tied(fake, human, paths).Prepare(t.Context(), "trial")
 			if prepareErr == nil || !strings.Contains(prepareErr.Error(), other) {
 				t.Errorf("Prepare() = %v, want it to name %s", prepareErr, other)
@@ -265,8 +266,8 @@ func TestPrepareReadsNoOtherHostWhenNothingIsMissing(t *testing.T) {
 	write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
 	write(t, filepath.Join(paths.Working+".iso", hostsFolder, "desk", hostFile), "broken")
 	write(t, filepath.Join(paths.Working+".iso", aliceNix), "the person")
-	fake.answers[readNix+"the host"] = `{"role": {"workstation": ` +
-		`{"repository": "alice/monad", "user": "alice"}}}`
+	fake.answers[readNix+"the host"] = `{"repository": "alice/monad", ` +
+		`"role": {"workstation": {}}, "user": "alice"}`
 	fake.answers[readNix+"the person"] = `{"git": {"author": "Alice Rossi"}, "keyboards": {}}`
 	prepareErr := tied(fake, human, paths).Prepare(t.Context(), "trial")
 	if prepareErr != nil {
@@ -293,7 +294,7 @@ func TestPrepareAsksOnlyForThePersonThatAStoppedRunLeftOut(t *testing.T) {
 
 	fake, human, paths := trial(t)
 	write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
-	fake.answers[readNix+"the host"] = `{"role": {"workstation": {"user": "alice"}}}`
+	fake.answers[readNix+"the host"] = `{"role": {"workstation": {}}, "user": "alice"}`
 	human.word = "Alice Rossi"
 	prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
 	if prepareErr != nil {
@@ -317,11 +318,12 @@ func TestPrepareKeepsAPersonWhoIsThere(t *testing.T) {
 
 	for name, answered := range map[string]struct{ host, person string }{
 		"on a workstation, who is complete": {
-			host:   `{"role": {"workstation": {"user": "alice"}}}`,
+			host:   `{"role": {"workstation": {}}, "user": "alice"}`,
 			person: `{"git": {"author": "Alice Rossi"}, "keyboards": {"k3": "de"}}`,
 		},
-		"on a server, who states nothing": {
-			host: `{"role": {"server": {"user": "alice"}}}`, person: `{}`,
+		"on a server, who states only a key": {
+			host:   `{"role": {"server": {}}, "user": "alice"}`,
+			person: `{"sshKeys": {"laptop": "ssh-ed25519 AAAA"}}`,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -332,7 +334,10 @@ func TestPrepareKeepsAPersonWhoIsThere(t *testing.T) {
 			write(t, filepath.Join(paths.Working+".iso", aliceNix), "the person")
 			fake.answers[readNix+"the host"] = answered.host
 			fake.answers[readNix+"the person"] = answered.person
-			prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
+			maps.Copy((&attempt{paths: paths}).system(t), wiredCards())
+			started := workstations(fake, human, paths)
+			started.image.Schema.Fields["role"].Fields["server"] = &schema.Field{Kind: schema.Group}
+			prepareErr := started.Prepare(t.Context(), "trial")
 			if prepareErr != nil {
 				t.Fatal(prepareErr)
 			}
@@ -353,7 +358,7 @@ func TestPrepareCompletesAPersonWhoLacksSomething(t *testing.T) {
 	fake, human, paths := trial(t)
 	write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
 	write(t, filepath.Join(paths.Working+".iso", aliceNix), "# kept\n\nthe person")
-	fake.answers[readNix+"the host"] = `{"role": {"workstation": {"user": "alice"}}}`
+	fake.answers[readNix+"the host"] = `{"role": {"workstation": {}}, "user": "alice"}`
 	fake.answers[readNix+"# kept"] = `{"keyboards": {"k3": "de"}}`
 	human.word = "Alice Rossi"
 	prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
@@ -380,7 +385,7 @@ func TestPrepareStopsAtAPersonItCannotRead(t *testing.T) {
 	fake, human, paths := trial(t)
 	write(t, filepath.Join(paths.Working+".iso", hostNix), "the host")
 	write(t, filepath.Join(paths.Working+".iso", aliceNix), "broken")
-	fake.answers[readNix+"the host"] = `{"role": {"workstation": {"user": "alice"}}}`
+	fake.answers[readNix+"the host"] = `{"role": {"workstation": {}}, "user": "alice"}`
 	human.word = "Alice Rossi"
 	prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
 	if !errors.Is(prepareErr, errProgram) || !strings.Contains(prepareErr.Error(), aliceNix) {
@@ -396,7 +401,7 @@ func TestPrepareStopsWhenItCannotReadTheFolderOrTheFileOfAPerson(t *testing.T) {
 
 	for unreadable, host := range map[string]string{
 		peopleFolder:         `{"role": {"server": {}}}`,
-		aliceNix + "/folder": `{"role": {"workstation": {"user": "alice"}}}`,
+		aliceNix + "/folder": `{"role": {"workstation": {}}, "user": "alice"}`,
 	} {
 		t.Run(unreadable, func(t *testing.T) {
 			t.Parallel()
@@ -472,8 +477,7 @@ func openRoot(t *testing.T, folder string) *os.Root {
 
 func tied(fake *programs, human *person, paths Paths) *Installation {
 	started := workstations(fake, human, paths)
-	asked := started.image.Schema.Fields["role"].Fields["workstation"]
-	asked.Fields["repository"] = &schema.Field{Kind: schema.Text}
+	started.image.Schema.Fields["repository"] = &schema.Field{Kind: schema.Text}
 
 	return started
 }

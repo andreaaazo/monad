@@ -18,8 +18,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- One person per machine, named by the setting `user` of the role (`monad.users.name`), a
-  folder of `people/` (`claude_docs/code/people.md`).
+- One person per machine, named by `user` of the host (`monad.users.name`), a folder of
+  `people/` (`claude_docs/code/people.md`).
 - The name matches `[a-z_][a-z0-9_-]{0,30}`, stricter than NixOS, which aborts on a
   longer name without naming our option; the type names it.
 - Accounts are immutable (`users.mutableUsers = false`); administration is through

@@ -4,13 +4,13 @@
 
 {
   placeholder = true;
+  repository = "example--owner/homelab";
   role = {
     cloud = {
       disk = "/dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0";
-      repository = "example--owner/homelab";
-      user = "luke";
     };
   };
   stateVersion = "27.05";
   timeZone = "UTC";
+  user = "luke";
 }

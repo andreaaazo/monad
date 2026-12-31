@@ -5,17 +5,19 @@
 {
   alice,
   evaluate,
+  example,
   lib,
   machine,
   onEachRole,
-  workstation,
   ...
 }:
 let
   named =
     user:
     evaluate {
-      host = workstation { inherit user; };
+      host = example // {
+        inherit user;
+      };
       settings.monad.people.${user} = alice;
     };
 in
@@ -27,18 +29,20 @@ in
 
   testRefusesANameOf32Characters = {
     expr = named (lib.strings.replicate 32 "a");
-    expectedError.msg = "monad.host.role.workstation.user' is not of type";
+    expectedError.msg = "monad.host.user' is not of type";
   };
 
   testRefusesACapitalLetter = {
     expr = named "Alice";
-    expectedError.msg = "monad.host.role.workstation.user' is not of type";
+    expectedError.msg = "monad.host.user' is not of type";
   };
 
   testChecksThePasswordOfThePersonBeforeASwitch = {
     expr =
       (machine {
-        host = workstation { user = "bob"; };
+        host = example // {
+          user = "bob";
+        };
         settings.monad.people.bob = alice;
       }).config.system.preSwitchChecks.users;
     expected = import ./password.nix {
