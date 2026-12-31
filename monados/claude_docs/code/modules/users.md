@@ -43,9 +43,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - One layer lost shows nowhere: `tests.nix` holds each, whole, on every role.
 - `su`, `sg` and `newgrp` have no setuid wrapper: every account could start them as root,
   and nobody needs them.
-- No directory of the home is kept until the user lists it, on every machine,
-  through `monad.persistence.users.<name>.directories` (the user decided).
-- Until then a reboot empties it, but for the `~/.local/state` of the audio and home slices.
+- A reboot empties the home, but for what the user lists in `monad.persistence.users.<name>`
+  (the user decided): `~/.ssh`, on a workstation alone (ADR 0185). The audio and home slices
+  add their `~/.local/state`.
 
 ## Rejected
 
@@ -64,7 +64,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `hashedPassword` in the repo | a hash in git can be cracked offline |
 | A uid chosen by userborn | the owner on the disk would depend on `/var/lib/nixos` |
 | systemd-homed | user records outside Nix, changed at runtime |
-| The whole home kept, or a starting list of its directories | the home is lost at reboot, and the list starts empty (the user decided) |
+| The whole home kept, or directories the user did not name | the home is lost at reboot (the user decided) |
 
 ## Open points
 

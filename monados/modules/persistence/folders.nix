@@ -16,11 +16,12 @@ let
     name: user:
     let
       inherit (config.users.users.${name}) home;
+      subpaths = user.directories ++ user.private;
     in
-    ''
+    lib.optionalString (subpaths != [ ]) ''
       if ! getent passwd ${lib.escapeShellArg name} >/dev/null; then
         ${create "--mode=0700 " [ home ]}
-        ${create "" (map (subpath: "${home}/${subpath}") user.directories)}
+        ${create "" (map (subpath: "${home}/${subpath}") subpaths)}
       fi
     '';
 in
@@ -30,9 +31,7 @@ in
       createPersistentStorageDirs.deps = [ "monad-persistence" ];
       monad-persistence = lib.concatLines (
         [ (create "" (cfg.directories ++ map dirOf cfg.files)) ]
-        ++ lib.mapAttrsToList createHome (
-          lib.filterAttrs (_: user: user.directories != [ ]) cfg.users
-        )
+        ++ lib.mapAttrsToList createHome cfg.users
       );
     };
   };

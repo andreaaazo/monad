@@ -78,25 +78,28 @@ def expect_an_installation(machine: QemuMachine, person: str) -> None:
     )
 
 
-def expect_after_a_reboot(machine: QemuMachine, directory: str) -> None:
-    kept = f"{directory}/kept"
-    machine.succeed(f"touch {kept}")
+def expect_after_a_reboot(machine: QemuMachine, *directories: str) -> None:
+    files = [f"{directory}/kept" for directory in directories]
+    machine.succeed(f"touch {' '.join(files)}")
     before = machine.succeed(IDENTITY)
 
     machine.wait_for_unit("systemd-machine-id-commit.service")
     machine.shutdown()
     start(machine)
 
-    status, _ = machine.execute(f"test -e {kept}")
-    if status != 0:
-        message = f"{kept} is lost at the reboot"
-        raise AssertionError(message)
+    for kept in files:
+        status, _ = machine.execute(f"test -e {kept}")
+        if status != 0:
+            message = f"{kept} is lost at the reboot"
+            raise AssertionError(message)
     if machine.succeed(IDENTITY) != before:
         message = "/etc/machine-id changes at the reboot"
         raise AssertionError(message)
 
 
-def main(machine: QemuMachine, directory: str, person: str) -> None:
+def main(
+    machine: QemuMachine, directory: str, person: str, private: str
+) -> None:
     start(machine)
     expect_home_of(machine, person, "at the first boot")
     said = machine.succeed(ACTIVATED)
@@ -120,9 +123,14 @@ def main(machine: QemuMachine, directory: str, person: str) -> None:
         },
     )
 
-    machine.succeed(f"chmod 750 {home}")
-    expect_after_a_reboot(machine, directory)
-    expect_folders(machine, {home: f"{own} 750"})
+    closed = dict.fromkeys(
+        (f"{home}/{private}", f"/home/{person}/{private}"), f"{own} 700"
+    )
+    expect_folders(machine, closed)
+
+    machine.succeed(f"chmod 750 {home}", f"chmod 755 /home/{person}/{private}")
+    expect_after_a_reboot(machine, directory, f"/home/{person}/{private}")
+    expect_folders(machine, {home: f"{own} 750", **closed})
     expect_home_of(machine, person, "after a reboot")
 
     for switch in range(SWITCHES):

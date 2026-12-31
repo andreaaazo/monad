@@ -39,8 +39,8 @@ in
   testKeepsTheVolumesOfThePerson = {
     expr =
       (machine { settings.monad.home.enable = lib.mkForce false; })
-      .config.monad.persistence.users;
-    expected.alice.directories = [ ".local/state/wireplumber" ];
+      .config.monad.persistence.users.alice.directories;
+    expected = [ ".local/state/wireplumber" ];
   };
 
   testPlaysWithoutThePerson = {

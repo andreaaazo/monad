@@ -10,6 +10,10 @@ let
     absolute = true;
     inStore = false;
   };
+
+  subpaths = types.listOf (
+    types.addCheck (types.pathWith { absolute = false; }) lib.path.subpath.isValid
+  );
 in
 {
   options.monad.persistence = {
@@ -34,13 +38,19 @@ in
     users = lib.mkOption {
       type = types.attrsOf (
         types.submodule {
-          options.directories = lib.mkOption {
-            type = types.listOf (
-              types.addCheck (types.pathWith { absolute = false; }) lib.path.subpath.isValid
-            );
-            default = [ ];
-            description = "Directories of the home that survive a reboot, relative to it.";
-            example = [ "Documents" ];
+          options = {
+            directories = lib.mkOption {
+              type = subpaths;
+              default = [ ];
+              description = "Directories of the home that survive a reboot, relative to it.";
+              example = [ "Documents" ];
+            };
+            private = lib.mkOption {
+              type = subpaths;
+              default = [ ];
+              description = "Directories of the home that survive a reboot as `directories` do, and that only the user opens: their mode is `0700`, set again at every boot.";
+              example = [ ".ssh" ];
+            };
           };
         }
       );

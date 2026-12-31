@@ -41,7 +41,10 @@ in
 
     environment.persistence.${cfg.root} = {
       hideMounts = true;
-      inherit (cfg) directories files users;
+      inherit (cfg) directories files;
+      users = lib.mapAttrs (_: user: {
+        directories = user.directories ++ user.private;
+      }) cfg.users;
     };
   };
 }

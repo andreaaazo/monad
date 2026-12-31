@@ -7,6 +7,7 @@ let
   directory = "/var/lib/trial";
   file = "/var/lib/seed/kept";
   person = "alice";
+  private = ".ssh";
 in
 {
   name = "persistence";
@@ -22,7 +23,10 @@ in
       enable = true;
       directories = [ directory ];
       files = [ file ];
-      users.${person}.directories = [ ".local/state" ];
+      users.${person} = {
+        directories = [ ".local/state" ];
+        private = [ private ];
+      };
     };
 
     networking.resolvconf.enable = false;
@@ -54,6 +58,6 @@ in
 
   testScript = ''
     ${builtins.readFile ./steps.py}
-    main(monados, "${directory}", "${person}")
+    main(monados, "${directory}", "${person}", "${private}")
   '';
 }

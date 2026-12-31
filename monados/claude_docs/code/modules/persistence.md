@@ -32,7 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `passwd`, `group` and `shadow` in `/var/lib/nixos`.
 - Always kept: `/var/lib/nixos`, `/var/lib/systemd`, `/var/log` and `/etc/machine-id`. A
   slice adds its own. The stamps of the timers are in `/var/lib/systemd`, so one missed
-  while the machine was off starts at the next boot.
+  while off starts at the next boot.
 - `Coredump.Storage = "none"`: the memory of a crashed program holds passwords, and by
   default survives a reboot. The journal still gets the stack trace (trial); `gdb` needs
   `external` and another crash.
@@ -54,7 +54,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Two workarounds, by principle 8: impermanence gives a new directory its owner with
   `chown` by name, in an activation script; `userborn.service` creates the accounts
   later. In the chroot of an installation and in the initrd of a first boot each `chown`
-  failed, `root:root` too, and a home stayed of `root` for good.
+  failed, `root:root` too, and a home stayed of `root`.
 - `folders.nix` makes the missing folders before that script, as `root`, whose they are,
   at the modes impermanence gives; those of a home only until its account exists. It leaves
   a folder that exists as it is, and with no `/persist` it fails.
@@ -65,15 +65,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The fixes upstream (nix-community/impermanence#223, #333, #334) are open: unreviewed
   code.
 - `home.nix` adds a `systemd-tmpfiles` `d` line (`persistence-users`) for each directory
-  of a home and its parents, with the owner and no mode, so a mode of the user is kept;
-  it runs after `userborn.service`.
+  of a home and its parents, with the owner, after `userborn.service`. Without a mode, the
+  user's is kept; one of `private`, as `~/.ssh`, takes `0700` at each boot (ADR 0185).
 - They cover both sides, the home and `/persist/home/<user>`: at every switch
   impermanence copies the owner of the second to the first, and with the first alone the
   second switch gave the home to `root`: the VM test needs two.
 - Both go when impermanence merges the fix, by the note at the top of `../README.md`, with
   the assertion below: the evaluation then stops (trial).
-- An assertion refuses `home.persistence`, which impermanence adds to home-manager by
-  itself: home-manager then failed (trial).
+- An assertion refuses `home.persistence`, which impermanence adds to home-manager:
+  home-manager then failed (trial).
 
 ## Rejected
 

@@ -1682,7 +1682,7 @@ name of a folder of people/, which holds their person\.nix, written as people/lu
 
 
 
-Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` keyboard `, ` repository `, ` user ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\.
+Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` keyboard `, ` repository `, ` user ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\. Of the files its person keeps in the home, only those in ` ~/.ssh ` survive a reboot\.
 
 
 
@@ -2697,6 +2697,40 @@ list of relative path
 ```nix
 [
   "Documents"
+]
+```
+
+*Declared by:*
+ - [modules/persistence/options\.nix](../modules/persistence/options.nix)
+
+
+
+## monad\.persistence\.users\.\<name>\.private
+
+
+
+Directories of the home that survive a reboot as ` directories ` do, and that only the user opens: their mode is ` 0700 `, set again at every boot\.
+
+
+
+*Type:*
+list of relative path
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+
+
+*Example:*
+
+```nix
+[
+  ".ssh"
 ]
 ```
 

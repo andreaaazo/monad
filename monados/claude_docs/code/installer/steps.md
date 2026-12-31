@@ -27,7 +27,6 @@ machine, and "Update a Server without Your PC". The update from a PC: `claude_do
   others, as GitHub's (trial).
 - The two readings come before the disk is pulled, and all before any file: they may ask to install again, and
   a disk comes back alone once (ADR 0132).
-- A PC with monadOS empties the home, `~/.ssh` too: the keys go in `/persist/home/<person>`, and a link leads there.
 
 ## The readings
 
@@ -76,4 +75,3 @@ The reserve of ADR 0087, typed on the server, from a computer the owner trusts: 
   proposed.
 - No test runs `nix run nixpkgs#fio`: it downloads.
 - No test follows "Install a Server" whole: `installer-server` answers the same screens.
-- The workstation could keep `~/.ssh`: a choice of the user.

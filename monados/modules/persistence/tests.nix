@@ -14,7 +14,10 @@ let
     path: evaluate { settings.monad.persistence.directories = [ path ]; };
 
   home = path: {
-    settings.monad.persistence.users.alice.directories = lib.mkForce [ path ];
+    settings.monad.persistence.users.alice = {
+      directories = lib.mkForce [ path ];
+      private = lib.mkForce [ ];
+    };
   };
 
   inherit (machine (home ".local/share/nvim")) config;
@@ -95,6 +98,13 @@ in
     expectedError.msg = "monad.persistence.users.alice.directories.* is not of type";
   };
 
+  testRefusesAPrivateDirectoryOutsideTheHome = {
+    expr = evaluate {
+      settings.monad.persistence.users.alice.private = [ "../bob" ];
+    };
+    expectedError.msg = "monad.persistence.users.alice.private.* is not of type";
+  };
+
   testGivesTheUserBothSidesOfEveryParentOfADirectory = {
     expr = lib.mapAttrs (
       _: line: line.d.user
@@ -110,6 +120,64 @@ in
     };
   };
 
+  testKeepsAPrivateDirectoryThatTheUserAloneOpens = {
+    expr =
+      let
+        inherit
+          (machine {
+            settings.monad.persistence.users = {
+              alice = {
+                directories = lib.mkForce [ "Documents" ];
+                private = lib.mkForce [ ".local/share/keyrings" ];
+              };
+              root.private = [ ".gnupg" ];
+            };
+          })
+          config
+          ;
+      in
+      {
+        bound = lib.mapAttrs (
+          _: user: map (directory: directory.dirPath) user.directories
+        ) config.environment.persistence."/persist".users;
+        lines = lib.mapAttrs (
+          _: line: "${line.d.mode} ${line.d.user} ${line.d.group}"
+        ) config.systemd.tmpfiles.settings.persistence-users;
+        steps = lib.filter (lib.hasPrefix "  env") (
+          lib.splitString "\n" config.system.activationScripts.monad-persistence
+        );
+      };
+    expected = {
+      bound = {
+        alice = [
+          "/home/alice/Documents"
+          "/home/alice/.local/share/keyrings"
+        ];
+        root = [ "/root/.gnupg" ];
+      };
+      lines = {
+        "/home/alice/.local" = "- alice users";
+        "/home/alice/.local/share" = "- alice users";
+        "/home/alice/.local/share/keyrings" = "0700 alice users";
+        "/home/alice/Documents" = "- alice users";
+        "/persist/home/alice" = "- alice users";
+        "/persist/home/alice/.local" = "- alice users";
+        "/persist/home/alice/.local/share" = "- alice users";
+        "/persist/home/alice/.local/share/keyrings" = "0700 alice users";
+        "/persist/home/alice/Documents" = "- alice users";
+        "/persist/root" = "- root root";
+        "/persist/root/.gnupg" = "0700 root root";
+        "/root/.gnupg" = "0700 root root";
+      };
+      steps = [
+        "  env --chdir=/persist mkdir --parents --mode=0700 ./home/alice"
+        "  env --chdir=/persist mkdir --parents ./home/alice/Documents ./home/alice/.local/share/keyrings"
+        "  env --chdir=/persist mkdir --parents --mode=0700 ./root"
+        "  env --chdir=/persist mkdir --parents ./root/.gnupg"
+      ];
+    };
+  };
+
   testMakesTheFoldersBeforeImpermanenceNamesTheirOwner =
     let
       inherit
@@ -122,7 +190,10 @@ in
                 "/srv/seed/kept"
               ];
               users = {
-                alice.directories = lib.mkForce [ ".local/share/nvim" ];
+                alice = {
+                  directories = lib.mkForce [ ".local/share/nvim" ];
+                  private = lib.mkForce [ ".keys" ];
+                };
                 root.directories = [ ];
               };
             };
@@ -150,7 +221,7 @@ in
           "env --chdir=/persist mkdir --parents './var/lib/a trial' ./ ./srv/seed"
           "if ! getent passwd alice >/dev/null; then"
           "  env --chdir=/persist mkdir --parents --mode=0700 ./srv/alice"
-          "  env --chdir=/persist mkdir --parents ./srv/alice/.local/share/nvim"
+          "  env --chdir=/persist mkdir --parents ./srv/alice/.local/share/nvim ./srv/alice/.keys"
           "fi"
         ];
       };

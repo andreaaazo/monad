@@ -102,17 +102,6 @@ you start. **No way back** marks what nobody can undo.
    ```
 
    Each shows the number of its key, `SHA256:` and 43 characters: write both on the paper.
-
-   A PC with monadOS empties the home at each restart, the keys too. There keep their folder elsewhere, and
-   type the second command again after each restart, before you use `ssh`:
-
-   ```bash
-   mv ~/.ssh /persist/home/<you>/ssh
-   ```
-
-   ```bash
-   ln -s /persist/home/<you>/ssh ~/.ssh
-   ```
 5. In a copy of your repository, on a new branch, write the first two words of `server.pub` and of
    `server-second.pub` in `monados/people/<you>/person.nix`, and bring it into `stable`, as the end of
    "Install" says:

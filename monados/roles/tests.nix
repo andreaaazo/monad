@@ -10,6 +10,7 @@
   laptop,
   lib,
   machine,
+  onEachRole,
   serverHost,
   ...
 }:
@@ -147,6 +148,21 @@ in
   testLetsAWorkstationAnswerAnywhere = {
     expr = (machine { }).config.monad.network.clients;
     expected = "anywhere";
+  };
+
+  testKeepsTheSshFolderOnAWorkstationAlone = {
+    expr = onEachRole (config: config.monad.persistence.users);
+    expected = {
+      cloud = { };
+      server = { };
+      workstation.alice = {
+        directories = [
+          ".local/state/wireplumber"
+          ".local/state/home-manager"
+        ];
+        private = [ ".ssh" ];
+      };
+    };
   };
 
   testRefusesAServerThatNamesNoRepository = {

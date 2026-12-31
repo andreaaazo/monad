@@ -30,18 +30,25 @@ in
       name: user:
       let
         account = config.users.users.${name};
-        directories = map (subpath: "${account.home}/${subpath}") (
-          lib.concatMap prefixes user.directories
+        line = {
+          user = name;
+          inherit (account) group;
+        };
+        inHome = map (subpath: "${account.home}/${subpath}");
+        directories = inHome (
+          lib.concatMap prefixes (user.directories ++ user.private)
         );
+        private = inHome user.private;
+        kept = map (path: cfg.root + path);
       in
-      lib.genAttrs
-        (directories ++ map (path: cfg.root + path) ([ account.home ] ++ directories))
-        (_: {
-          d = {
-            user = name;
-            inherit (account) group;
-          };
-        })
+      lib.genAttrs (directories ++ kept ([ account.home ] ++ directories)) (_: {
+        d = line;
+      })
+      // lib.genAttrs (private ++ kept private) (_: {
+        d = line // {
+          mode = "0700";
+        };
+      })
     ) cfg.users;
   };
 }

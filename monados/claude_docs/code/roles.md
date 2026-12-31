@@ -38,19 +38,19 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 ## A role passes its settings to the slices
 
 - A role maps its settings to `monad.<slice>.*`, and a module never reads a role. The
-  settings are plain data: a bool, an enum, a string, or a submodule of them. The
+  settings are plain data: a bool, an enum, a string, a submodule of them. The
   `deepSeq` of the contract reads them, so a wrong one fails before its use.
 - Each setting of the workstation goes to one option of one slice, as it is, so the role
   takes the type and the description of that option, `inherit (options.monad.disks.main)
   type description;`: the type is written once, in the slice that uses it, as nixpkgs does
   in `openntpd.nix`. Rejected: the disks slice reading the role.
-- The workstation turns on audio, bluetooth, boot, desktop, disks, firmware, graphics,
+- The workstation keeps `~/.ssh` (ADR 0185), turns on audio, bluetooth, boot, desktop, disks, firmware, graphics,
   home, keyboard, memory, network, nix, persistence, power, secrets and users, passes
   `battery` to the disks, the graphics and the power, `git` and `keyboards` of the person
   `user` to the home, `repository` to Nix, and the `recipient` of the host to the secrets.
   Which slices use the options of others is in `claude_docs/code/modules.md`.
 - A group in the role is of options, not a submodule: a missing disk then fails with its
-  full path (a test checks it for `battery`).
+  full path (tested for `battery`).
 - A setting that shapes the disks, as `hibernation` or `holds`, is read when disko
   formats; changing it later does not change the disk. The description of the workstation
   says which ones (every setting but `audio`, `bluetooth`, `desktop`, `keyboard`, `repository`,

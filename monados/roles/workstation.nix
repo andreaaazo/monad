@@ -19,7 +19,7 @@ in
       options.role = lib.mkOption {
         type = lib.types.attrTag {
           workstation = lib.mkOption {
-            description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `keyboard`, `repository`, `user` and `wifi` shapes the disks at install: changing one later needs a reinstall.";
+            description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `keyboard`, `repository`, `user` and `wifi` shapes the disks at install: changing one later needs a reinstall. Of the files its person keeps in the home, only those in `~/.ssh` survive a reboot.";
             type = lib.types.submodule {
               options = {
                 audio = lib.mkOption { inherit (options.monad.audio.mode) type description; };
@@ -99,7 +99,12 @@ in
         enable = true;
         origin = cfg.repository;
       };
-      persistence.enable = true;
+      persistence = {
+        enable = true;
+        users = lib.mkIf config.monad.users.enable {
+          ${cfg.user}.private = [ ".ssh" ];
+        };
+      };
       power = {
         enable = true;
         inherit (cfg) battery;
