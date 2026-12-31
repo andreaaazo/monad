@@ -71,33 +71,32 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 
 ## The test of the ISO
 
-- `task test:iso`: the real ISO, from a virtual USB stick, in a machine with 4 GiB of RAM,
+- `task test:iso`: the real ISO, from a virtual USB stick, with 4 GiB of RAM,
   no network card, an NVMe and a rotating disk.
 - It refuses wrong answers, stops before the erase on `no`, builds `hosts.nix`, with cards its
   machine lacks, is interrupted while copying the system, installs again, checks the result.
-- Its firmware is as shipped, without PK and KEK 2023. It checks, Secure Boot on, the
+- Its firmware, as shipped, lacks PK and KEK 2023. It checks, Secure Boot on, the
   keys, their backup, an update and an older version; the repair with it off; the way
   back, after which the firmware refuses monadOS; `installer enroll`, which undoes it.
 - Workaround (principle 8): `enosys` refuses `io_uring` to its QEMU, which can sleep past
   a finished read of any disk but virtio (QEMU #4581). Each start checks it;
   `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
-- Its steps pause at a prompt with no newline (`claude_docs/code/tests/vm.md`), never typing
-  ahead: sudo-rs and cryptsetup drop it (trial).
-- `installer-workstation`, in `test:slice`, before the merge: the ISO's modules with no
+- Its steps never type ahead: sudo-rs and cryptsetup drop it (trial;
+  `claude_docs/code/tests/vm.md`).
+- `installer-workstation`, in `test:slice`: the ISO's modules with no
   image, the real program, a host with nothing to ask. Cut before GRUB, nothing starts;
-  right after, the system does, repository and store whole. It fails sooner. `copied.nix` leaves
+  right after, the system does, repository and store whole. `copied.nix` leaves
   out the slices' tests but Go's.
-- They answer a list by its names; `answers.py`, in `test:unit`, gives the same to the
-  real interview, with the ISO's questions and invented disks.
+- They answer lists by name; `answers.py`, in `test:unit`, gives the same to the real
+  interview, with the ISO's questions and real people.
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.
 
 ## The program
 
 - One program in Go, the standard library alone, built in the ISO (the user decided).
-- Rejected: `disko-install`, filling the RAM first; `nixos-anywhere`, needing a second PC
-  (ADR 0163); a library of menus; `nixos-install --flake`, which builds after the format;
-  Bash; Python (the user decided).
+- Rejected: `disko-install`, filling the RAM first; `nixos-anywhere` (ADR 0163); a library of
+  menus; `nixos-install --flake`, which builds after the format; Bash; Python (the user decided).
 
 | Path | What it holds |
 | --- | --- |
@@ -114,7 +113,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `internal/terminal/` | how it talks to people |
 | `default.nix` | the package of one `command`, `CGO_ENABLED=0`; `test-installer` tests the whole module |
 | `cloud.nix`, `cloud-server.nix` | their packages |
-| `questions.nix` | what ISO and `cloud` ask, by `schema.nix`, from the types of `monad.host` and `monad.people` |
+| `questions.nix` | what ISO and `cloud` ask, by `schema.nix`, from the types of `monad.host` and `monad.people`; the report's filter |
 | `tests.nix` | the unit tests of `schema.nix` and the plan |
 
 - `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
@@ -129,14 +128,14 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 What it does (`internal/installation/installation.go`); for a server, also
 `claude_docs/code/installer/program/internal/installation.md`.
 
-1. It copies the ISO's repo to `/root/monad`, once. It
-   refuses a `host.nix` unreadable, with `placeholder` or a person with it (ADR 0079), or a role
-   of `notYet`.
-   `install` drops the host's `key.pub`, never `owner.pub`.
-2. It runs nixos-facter, filters the report with `redact.nix`, rewrites `facter.json`,
-   names each field dropped, and shows the changes.
+1. It copies the ISO's repo to `/root/monad`, once, and works where `hosts/` and `people/` are: its
+   `monados/`; for `cloud`, the current folder. It refuses a `host.nix` unreadable, with
+   `placeholder` or a person with it (ADR 0079), or a role of `notYet`. `install` drops the host's
+   `key.pub`, never `owner.pub`.
+2. It runs nixos-facter, filters the report with the `redact.nix` in `installer.json` (a folder of
+   data has none), rewrites `facter.json`, names each field dropped and each change.
 3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and
-   rewrites each only when something is missing or wrong here.
+   rewrites each only when something is missing or wrong.
 4. It evaluates the host. `prepare` stops here: no key, `key.pub` kept. `install` reads
    the keys of the firmware (below).
 5. It builds the system and disko's script in RAM, then checks the room on the

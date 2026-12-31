@@ -14,11 +14,16 @@ from tempfile import TemporaryDirectory
 SLICE = Path(__file__).resolve().parent / "slice"
 MODULE = Path(__file__).resolve().parents[2]
 CALL = re.compile(r"\b(\w+)\(")
+HEARS = re.compile(r"\.(last_lines|wait_for_console_text)\b")
 RUN = re.compile(r"\b(testScript|passthru\.pieces)\b")
 READS_THE_DRIVER = re.compile(
     r"""(?:(?<!SSH = \(\n {4})["']|&&|;) ?(?:\w+=\S+ )*"""
     r"(?:ssh|\{SSH\}) (?!-n |').*"
 )
+READERS = {
+    f"{area}/vm-test/steps.py"
+    for area in ("core", "installer", "modules/boot", "modules/disks")
+}
 JOBS = {
     ("ci.yml", "VM (hosts)"): "host",
     ("ci.yml", "VM (slices)"): "slice",
@@ -244,6 +249,21 @@ class EachStepRuns(unittest.TestCase):
         text = "\n".join((*passes, 'ENTER = (\n    "ssh {host}")', *reads))
         self.assertEqual(
             READS_THE_DRIVER.findall(text), ['"ssh {host}")', *reads]
+        )
+
+    def test_a_console_is_heard_by_the_steps_that_know_who_cuts_it(
+        self,
+    ) -> None:
+        found = {
+            str(file.relative_to(MODULE)): set(
+                HEARS.findall(file.read_text(encoding="utf-8"))
+            )
+            for file in (*FILES, *MODULE.glob("**/*.nix"))
+            if not file.name.startswith("test_") and file.name != "answers.py"
+        }
+        self.assertEqual(
+            {name: calls for name, calls in found.items() if calls},
+            {name: {"last_lines"} for name in READERS},
         )
 
     def test_the_minutes_of_a_job_are_those_that_ci_gives_it(self) -> None:
