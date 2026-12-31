@@ -716,7 +716,8 @@ First, in both cases:
    nothing on it.
 2. If they may have come by your PC, do all these steps on another one. In your settings of GitHub, close
    the sessions, the keys and the tokens of that PC: with them they can change what the server installs.
-   If it opened your key of the secrets, that one is lost too: see `task secrets:sync -- --help`.
+   If it opened your key of the secrets, that one is lost too: in the folder of your machines, see
+   `nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync --help`.
 3. Make what the server held worthless where it comes from: a token at its service, your password
    wherever else you use it.
 4. On each PC that entered the server, forget its identity, which they can now show as theirs:
@@ -724,10 +725,11 @@ First, in both cases:
 
 If it was stolen:
 
-1. In a copy of your fork, in `monados/`, run `git rm -r hosts/<name of the host>`, then
-   `task secrets:sync -- <copy>`, with a copy of your key of the secrets: the server reads them no more.
-2. Only then write the new value of each secret in its file, and bring all of it into `stable`. Git keeps
-   the old values, which the server still opens.
+1. Move `hosts/<name of the host>` out of the folder of your machines, and there run
+   `nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync <copy>`, with a copy
+   of your key of the secrets: the server is no longer one of their readers.
+2. Only then write the new value of each secret in its file, and update each machine that reads it. The
+   server still opens the old values, in the files it holds.
 3. Install another server, with a new password. If the old one comes back, do not start it: go on below.
 
 If someone got into it, never run `installer repair` or `cloud mend`, which keep what they may have left there. Until

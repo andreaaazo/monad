@@ -6,6 +6,7 @@
   config,
   inputs,
   lib,
+  secretsOf,
   ...
 }:
 let
@@ -55,11 +56,24 @@ let
       ++ lib.attrValues (peopleOf folder);
     };
 
-  machines = folder: {
-    nixosConfigurations = lib.genAttrs (namesIn (folder + "/hosts")) (
-      mkHost folder
-    );
-  };
+  machines =
+    folder:
+    let
+      nixosConfigurations = lib.genAttrs (namesIn (folder + "/hosts")) (
+        mkHost folder
+      );
+
+      secrets = secretsOf {
+        inherit folder;
+        hosts = nixosConfigurations;
+        people = namesIn (folder + "/people");
+      };
+    in
+    {
+      nixosConfigurations = secrets.warnOfStrangers nixosConfigurations;
+      apps.x86_64-linux.secrets = secrets.command;
+      lib.secrets = { inherit (secrets) plan; };
+    };
 in
 {
   _module.args.people = peopleOf ../.;

@@ -15,13 +15,13 @@ of the flake, and hold no logic.
 | --- | --- |
 | `default.nix` | the list of the files below, by hand |
 | `nixos-modules.nix` | `nixosModules.slices` and `nixosModules.default`: what monados is made of |
-| `hosts.nix` | `lib.machines`, the machines of a folder; those of this one, with their `checks.<system>.<name>`; `templates.default` |
+| `hosts.nix` | `lib.machines`, the machines and secrets of a folder; those of this one, with their `checks.<system>.<name>`; `templates.default` |
 | `installer.nix` | `packages.<system>.{installer,cloud}`, `iso`, `test-iso`, `test-installer{,-answers,-memory,-repository}`; `inMemory`, `lib.inMemory` |
 | `docs.nix` | `packages.<system>.docs` |
 | `benchmarks.nix` | `legacyPackages.<system>.benchmark-<name>`, one for each benchmark |
 | `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0158) |
 | `lib.nix` | the option `flake.lib`: flake-parts merges no output it does not declare |
-| `secrets.nix` | `lib.secrets.plan`, who owns, enters and leaves each secret |
+| `secrets.nix` | `secretsOf`: `apps.<system>.secrets`, and `lib.secrets.plan`, who owns, enters and leaves each |
 | `tests.nix` | `lib.tests`, `lib.evaluated`, `test-disk-readable`, `test-disks-{arrays,cards,greeting}`, `test-monad-{disks,guard}`, `test-installer-{shapes,steps}`, `test-limited`, `test-python`, `test-scrub-cancel`, `test-seal`, `test-secrets-key`, `test-sizes`, `test-ssh-key`, `test-users-password`, `monad-disks`, `monad-guard`, the unit tests |
 
 ## One list of modules
@@ -40,14 +40,14 @@ of the flake, and hold no logic.
 
 ## The hosts
 
-- `lib.machines <folder>` gives the `nixosConfigurations` of the folder of an owner, whose
+- `lib.machines <folder>` gives `nixosConfigurations`, `apps` and `lib.secrets` of the folder of an owner, whose
   `flake.nix` is `template/flake.nix` (ADR 0194), and of this repo: one function. One-way:
   others write that line and those paths.
 - `scripts/test_folder.py` starts a folder by `nix flake init` and reads its machines. The
   template has no `flake.lock`: a folder starts from the newest release, and Renovate skips it (`lib/modules/manager/nix/extract.ts` at 44.257.9).
 - Every directory of `hosts/` and `people/` is a host or a person, with no line here: a discovery by
   folder is its point (principle 6). One of the two missing counts as empty, as in a new
-  folder: Git keeps no empty one. The other discovery is `secrets.nix`, every `*.sops.json` of monados,
+  folder: Git keeps no empty one. The other discovery is `secrets.nix`: every `*.sops.json`,
   read by a host or not.
 - `mkHost` builds each from `nixosModules.default`, every person
   (`claude_docs/code/people.md`) and two data modules. The first is

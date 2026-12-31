@@ -87,23 +87,37 @@ class FolderTest(unittest.TestCase):
         person = (MODULE / "tests/person.nix").read_text("utf-8")
         self.write(f"people/{name}/person.nix", person, *more)
 
-    def ask(
-        self, apply: str, name: str = "", *, status: int = 0
+    def nix(
+        self, *command: str, output: str, more: tuple[str, ...], status: int = 0
     ) -> subprocess.CompletedProcess[str]:
         return self.run_in(
             self.folder,
             "nix",
             *FLAGS,
-            "eval",
-            "--json",
+            *command,
             "--no-write-lock-file",
             "--override-input",
             "monad",
             MONAD,
-            f"path:.#nixosConfigurations{name}",
-            "--apply",
-            apply,
+            f"path:.#{output}",
+            *more,
             status=status,
+        )
+
+    def ask(
+        self, apply: str, name: str = "", *, status: int = 0
+    ) -> subprocess.CompletedProcess[str]:
+        return self.nix(
+            "eval",
+            "--json",
+            output=f"nixosConfigurations{name}",
+            more=("--apply", apply),
+            status=status,
+        )
+
+    def plan(self, *, status: int = 0) -> subprocess.CompletedProcess[str]:
+        return self.nix(
+            "eval", "--json", output="lib.secrets.plan", more=(), status=status
         )
 
     def reads(self, apply: str, name: str = "") -> object:
@@ -178,6 +192,63 @@ class FolderTest(unittest.TestCase):
         self.add_host("attic", '{ user = "bob"; }')
         self.add_person("bob")
         self.assertEqual(before, self.reads(BUILDS, ".web"))
+
+    def test_the_folder_says_who_reads_its_secrets(self) -> None:
+        self.assertEqual({}, json.loads(self.plan().stdout))
+        self.add_host("web")
+        self.add_person("alice")
+        self.assertEqual({}, json.loads(self.plan().stdout))
+        self.write("hosts/web/key.pub", "age1pq1web")
+
+        reader = {"recipient": "age1pq1web", "enc": "trial"}
+        self.write(
+            "people/alice/mail.sops.json",
+            json.dumps({"sops": {"age": [reader]}}),
+        )
+        self.assertIn(
+            "there is no people/alice/owner.pub", self.plan(status=1).stderr
+        )
+        self.write("people/alice/owner.pub", "age1pq1alice")
+        self.assertEqual(
+            {
+                "people/alice/mail.sops.json": {
+                    "add": {"the owner": "age1pq1alice"},
+                    "owner": {
+                        "file": "people/alice/owner.pub",
+                        "key": "age1pq1alice",
+                    },
+                    "remove": ["age1pq1web"],
+                }
+            },
+            json.loads(self.plan().stdout),
+        )
+
+    def test_a_reader_that_left_warns_and_changes_no_machine(self) -> None:
+        self.add_host("web")
+        self.add_person("alice")
+        self.write("hosts/web/key.pub", "age1pq1web")
+        self.write("people/alice/owner.pub", "age1pq1alice")
+        before = self.ask(BUILDS, ".web")
+        self.assertNotIn("monad.secrets", before.stderr)
+        readers = [
+            {"recipient": key, "enc": "trial"}
+            for key in ("age1pq1alice", "age1pq1stolen")
+        ]
+        self.write(
+            "people/alice/mail.sops.json",
+            json.dumps({"sops": {"age": readers}}),
+        )
+        after = self.ask(BUILDS, ".web")
+        self.assertEqual(before.stdout, after.stdout)
+        self.assertEqual(1, after.stderr.count("monad.secrets: whoever"))
+        self.assertIn(
+            "alice/mail.sops.json, by the key that ends in ge1pq1stolen.",
+            after.stderr,
+        )
+
+    def test_the_folder_starts_the_command_of_its_secrets(self) -> None:
+        said = self.nix("run", output="secrets", more=("--", "--help")).stdout
+        self.assertTrue(said.startswith("Usage: nix run path:.#secrets"), said)
 
     def test_a_host_takes_its_name_from_its_folder_alone(self) -> None:
         self.add_host("web", '{ name = "attic"; }')
