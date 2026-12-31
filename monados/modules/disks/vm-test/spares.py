@@ -13,12 +13,14 @@ from steps import (
     QUIET,
     RAN,
     READ,
+    REFUSED,
     RETURN,
     SPARE,
     WAIT,
     WAITING,
     entry,
     expect,
+    joining,
     members,
     partition,
     unhealthy,
@@ -520,6 +522,98 @@ def says_that_the_return_hangs(machine: QemuMachine) -> None:
     stop(machine, *CHECKS)
 
 
+def ends_a_cut_add(machine: QemuMachine) -> None:
+    state, fresh = "/sys/block/md_fast/md", leg("fast", 1)
+    make(machine, "system", 2)
+    make(machine, "fast", 2)
+    stop(machine, *CHECKS)
+    assemble(machine, "fast", 0)
+    data = fill(machine, "fast")
+    machine.succeed(
+        f"echo frozen > {state}/sync_action",
+        f"mdadm /dev/md/fast --add-spare {fresh}",
+        f"dd if={fresh} of=/run/fresh bs=4096 skip=1 count=1 iflag=direct"
+        f" {QUIET}",
+        f"echo idle > {state}/sync_action",
+    )
+    whole(machine, "fast")
+    machine.succeed(f"mdadm /dev/md/fast --add-spare {leg('fast', 2)}")
+    stop(machine, "fast")
+    machine.succeed(
+        f"dd if=/run/fresh of={fresh} bs=4096 seek=1 count=1 oflag=direct"
+        f" conv=notrunc {QUIET}",
+        f"mdadm --examine {leg('fast', 0)} | grep 'Array State : AA '",
+        f"mdadm --examine {fresh} | grep 'Device Role : spare'",
+    )
+    starts(machine)
+    whole(machine, "fast")
+    holds(machine, "fast", data, {0: "in_sync", 1: "in_sync", 2: "spare"})
+    stop(machine, *CHECKS)
+
+
+def ran_elsewhere(machine: QemuMachine, array: str, n: int) -> str:
+    machine.succeed(
+        f"mdadm --create /dev/md/{array} --run --force --name={array}"
+        " --homehost=any --level=1 --raid-devices=2 --assume-clean"
+        f" --bitmap=internal --bitmap-chunk=1M {leg(array, n)} missing"
+    )
+    for _ in range(10):
+        stop(machine, array)
+        assemble(machine, array, n)
+        machine.succeed(
+            f"dd if=/dev/urandom of=/dev/md/{array} bs=4K count=1"
+            f" oflag=direct {QUIET}"
+        )
+    stop(machine, array)
+    newer, older = (
+        f"$(mdadm --examine {leg(array, each)} | sed -n 's/^ *Events : //p')"
+        for each in (n, 0)
+    )
+    machine.succeed(f"test {newer} -gt {older}")
+    return digest(machine, leg(array, n))
+
+
+def leaves_the_disk_of_another_server(machine: QemuMachine) -> None:
+    data, left = {}, {}
+    for array in CHECKS:
+        make(machine, array, 2)
+        data[array] = fill(machine, array)
+        stop(machine, array)
+        left[array] = ran_elsewhere(machine, array, 2)
+    version = ",".join(
+        machine.succeed(
+            f"blkid --match-tag PARTUUID --output value {partition(serial, 1)}"
+        ).strip()
+        for serial in "ab"
+    )
+    machine.succeed(
+        f"echo 'quiet monad.disks={version}' >/run/words",
+        "mount --bind /run/words /proc/cmdline",
+    )
+    starts(machine)
+    for array in CHECKS:
+        holds(machine, array, data[array], dict.fromkeys(range(2), "in_sync"))
+        if digest(machine, leg(array, 2)) != left[array]:
+            message = f"the start wrote on the {array} of another server"
+            raise AssertionError(message)
+    machine.succeed(
+        "umount /proc/cmdline",
+        "journalctl --unit=monad-arrays"
+        " | grep 'fast-2 is on a disk whose system is of another array'",
+    )
+    code, said = machine.execute(joining("c", "none"))
+    counts = "it ran in another array than md_system: if nothing on it counts"
+    _, found, step = said.partition(f"{counts}, run ")
+    if code != REFUSED or not found:
+        message = f"join takes the disk of another server: {code}, {said}"
+        raise AssertionError(message)
+    machine.succeed(
+        step.partition(", then try again")[0].replace("sudo ", ""),
+        'test -z "$(wipefs --noheadings /dev/disk/by-id/virtio-c)"',
+    )
+    stop(machine, *CHECKS)
+
+
 def returned(machine: QemuMachine) -> None:
     machine.start()
     machine.wait_for_unit("multi-user.target")
@@ -547,3 +641,5 @@ def returned(machine: QemuMachine) -> None:
     goes_on_from_a_cut_before_a_place(machine)
     waits_for_a_place(machine)
     says_that_the_return_hangs(machine)
+    ends_a_cut_add(machine)
+    leaves_the_disk_of_another_server(machine)
