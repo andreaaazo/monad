@@ -15,7 +15,7 @@ of the flake, and hold no logic.
 | --- | --- |
 | `default.nix` | the list of the files below, by hand |
 | `nixos-modules.nix` | `nixosModules.slices` and `nixosModules.default`: what monados is made of |
-| `hosts.nix` | `nixosConfigurations.<name>` for every folder of `hosts/`, and `checks.<system>.<name>` |
+| `hosts.nix` | `lib.machines`, the machines of a folder; those of this one, with their `checks.<system>.<name>`; `templates.default` |
 | `installer.nix` | `packages.<system>.{installer,cloud}`, `iso`, `test-iso`, `test-installer{,-answers,-memory,-repository}`; `inMemory`, `lib.inMemory` |
 | `docs.nix` | `packages.<system>.docs` |
 | `benchmarks.nix` | `legacyPackages.<system>.benchmark-<name>`, one for each benchmark |
@@ -26,52 +26,51 @@ of the flake, and hold no logic.
 
 ## One list of modules
 
-- `nixos-modules.nix` says once what monados is made of, for the hosts, the ISO, the
-  docs, the tests and the benchmarks (the user decided):
+- `nixos-modules.nix` says once what monados is made of, for all that evaluates it (the user decided):
   - `nixosModules.slices`: the NixOS modules of disko, home-manager, impermanence and
     sops-nix, and `../modules`. It is what a slice needs to be built without a host, as the
-    benchmarks and `test:slice` do;
+    benchmarks do;
   - `nixosModules.default`: `slices`, `../contracts/host`, `../contracts/person`, `../core`,
     `../roles`, and nixpkgs' commit and hash. Every machine is made of it.
 - disko, home-manager, impermanence and sops-nix are frameworks, so the composition root wires
   them, and `inputs` never reaches a module: passed through `specialArgs`, it would let
   any slice reach any input (the user decided).
-- The composition root has no logic: no conversion, no condition. The user rejected a
-  shorthand conversion of the role in `mkHost` for this reason (the user decided).
+- The composition root has no logic: the user rejected a shorthand conversion of the role in
+  `mkHost` for this reason (the user decided).
 
 ## The hosts
 
-- `hosts.nix` finds the hosts and the people by folder: every directory of `hosts/` and
-  `people/` is one, with no line here. It is a discovery by folder, and its point (principle
-  6); the other is `secrets.nix`, every `*.sops.json` of monados, so a file no host reads
-  is checked too, and those of each person's folder, beside its `owner.pub`.
+- `lib.machines <folder>` gives the `nixosConfigurations` of the folder of an owner, whose
+  `flake.nix` is `template/flake.nix` (ADR 0194), and of this repo: one function. One-way:
+  others write that line and those paths.
+- `scripts/test_folder.py` starts a folder by `nix flake init` and reads its machines. The
+  template has no `flake.lock`: a folder starts from the newest release, and Renovate skips it (`lib/modules/manager/nix/extract.ts` at 44.257.9).
+- Every directory of `hosts/` and `people/` is a host or a person, with no line here: a discovery by
+  folder is its point (principle 6). One of the two missing counts as empty, as in a new
+  folder: Git keeps no empty one. The other discovery is `secrets.nix`, every `*.sops.json` of monados,
+  read by a host or not.
 - `mkHost` builds each from `nixosModules.default`, every person
   (`claude_docs/code/people.md`) and two data modules. The first is
-  the value of `hosts/<name>/host.nix` as `monad.host`, with `_file` set to that path,
-  so an error points at the host file. The second, with `_file = hosts.nix`, sets
-  `monad.host.name` (the folder), `monad.host.facter` (the path of `facter.json`) and
-  `monad.host.recipient` (the path of `key.pub`, which may not exist yet):
-  they follow from the folder, so no host file holds them, and the contract refuses one
-  that tries (`claude_docs/code/contracts.md`). `facter` is only the path: NixOS reads the
-  report itself.
-- The second also sets `system.configurationRevision` to `self.rev`, or `self.dirtyRev`,
-  or `null`, so `nixos-version --json` says which commit a machine runs, `-dirty` for
-  changes not committed. Every commit of the monorepo makes another version of every
-  machine, even when nothing else changed. Through `path:` there is no commit, and it is
-  `null` (`<commit>-dirty` through `git+file:`), so `task run` does not reinstall each time.
-- `checks.<system>.<name>` lists every host as its toplevel. `nix flake check` alone asks
+  `hosts/<name>/host.nix` as `monad.host`, with that path as `_file`, so an error names it. The second sets
+  its `name`, `facter` (a path) and
+  `recipient` (the path of `key.pub`, which may not exist yet):
+  they follow from the folder, and the contract refuses a host file that sets them
+  (`claude_docs/code/contracts.md`). NixOS reads the report itself.
+- The second also sets `system.configurationRevision` to the commit of monad, never of the folder:
+  `nixos-version --json` says it, `-dirty` for changes not committed. So every commit makes another
+  version of every machine, and an edit to one host only of that one. Through `path:` monad has no commit, and it
+  is `null`, so `task run` does not reinstall each time.
+- `checks.<system>.<name>` lists every host here as its toplevel. `nix flake check` alone asks
   each `nixosConfigurations` only for the `type` of its toplevel, which checks the
-  assertions and not the warnings (`checkAssertWarn config.assertions [ ]`, `top-level.nix` of the pinned nixpkgs); a check output
-  evaluates the derivation, whose `buildCommand` checks the warnings too, and
-  an error deeper in the configuration.
+  assertions and not the warnings (`checkAssertWarn config.assertions [ ]`, `top-level.nix` of the pinned nixpkgs); a check
+  evaluates the derivation, warnings and deeper errors too.
 
 ## The other outputs
 
 - `installer.nix` evaluates the two reference machines, `nixosModules.default` with
   `reference.nix` or `server.nix` of `installer/iso/`, and hands the ISO their systems, the program, the
   repository (`installer/iso/repository.nix`), the store paths of every input but `self`, and
-  the commit without `-dirty`. `installer` is the Go program, `test-iso` the driver of
-  its test (`claude_docs/code/installer.md`).
+  the commit without `-dirty` (`claude_docs/code/installer.md`).
 - `docs.nix` evaluates `nixosModules.default` with `_module.check = false` and hands its
   `options` to `docs/` (`claude_docs/code/docs.md`).
 - `benchmarks.nix` builds the driver of each benchmark, a line each, with
@@ -79,13 +78,11 @@ of the flake, and hold no logic.
   Python package of the driver (`claude_docs/code/benchmarks.md`).
 - `vm-tests.nix`: `test-slice` is a folder with the drivers of the tests of the slices, a
   line each, `pieces` for the rest of a cut one (ADR 0140), `module` for the whole role;
-  `test-host` a folder with one for
-  every host, so a new host needs no change (`claude_docs/code/tests/vm.md`).
+  `test-host` one for every host here (`claude_docs/code/tests/vm.md`).
 - `vm-tests.nix` and `benchmarks.nix` turn off the documentation of the packages, not
   `man-db`: one that does not build would stop the test (`tests/nodes.nix`).
 - `tests.nix` sets `lib.tests` from `tests/`, with `nixosModules.default` and the
-  packages of the flake, which `benchmarks/tests.nix` compares with the files of each
-  benchmark and `tests/nodes-test.nix` reads. They are under `lib` because `nix flake check`
+  packages of the flake, which `benchmarks/tests.nix` and `tests/nodes-test.nix` read. They are under `lib` because `nix flake check`
   knows that output, and warns about an output `tests` (trial).
 
 ## Open points

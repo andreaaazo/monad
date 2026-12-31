@@ -1258,7 +1258,7 @@ string matching the pattern \[^\[:cntrl:]\[:space:]\<>]+( \[^\[:cntrl:]\[:space:
 
 
 
-Email of the person in their commits\. It is public, in this repository and in each commit: GitHub gives one that hides the real one, ` <id>+<user>@users.noreply.github.com `\.
+Email of the person in their commits\. It is public in each commit: GitHub gives one that hides the real one, ` <id>+<user>@users.noreply.github.com `\.
 
 
 
@@ -2452,7 +2452,7 @@ string matching the pattern \[^\[:cntrl:]\[:space:]\<>]+( \[^\[:cntrl:]\[:space:
 
 
 
-Email of the person in their commits\. It is public, in this repository and in each commit: GitHub gives one that hides the real one, ` <id>+<user>@users.noreply.github.com `\.
+Email of the person in their commits\. It is public in each commit: GitHub gives one that hides the real one, ` <id>+<user>@users.noreply.github.com `\.
 
 
 
@@ -2508,7 +2508,7 @@ false
 
 
 
-Public SSH keys of the person who enters, Ed25519 only, each under the name of the device that holds its private half\. No comment after the key: ssh-keygen writes the name of a computer there, and the repository is public\.
+Public SSH keys of the person who enters, Ed25519 only, each under the name of the device that holds its private half\. No comment after the key: the name here already says which device it is, and ssh-keygen writes the one of a computer there\.
 
 
 
@@ -3032,7 +3032,7 @@ absolute path not in the Nix store *(read only)*
 
 
 
-Public SSH keys of the person who enters, Ed25519 only, each under the name of the device that holds its private half\. No comment after the key: ssh-keygen writes the name of a computer there, and the repository is public\.
+Public SSH keys of the person who enters, Ed25519 only, each under the name of the device that holds its private half\. No comment after the key: the name here already says which device it is, and ssh-keygen writes the one of a computer there\.
 
 
 

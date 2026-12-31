@@ -45,8 +45,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   too, moves nothing for a minute, is not called a right time, and no name resolves; with the others by IPv4 the clock and the
   names are back.
 - Then the time is lost twice more, with no cookies: at 2001 with that mute IPv6, at 2105 with IPv6 alone; a minute to mend. The
-  first needs chronyd started once IPv6 is up: at the start of the machine a name may take its IPv4 address before, and a `server`
-  passes (trial).
+  first starts chronyd with IPv6 up: before, a name may take its IPv4 address, and a `server` passes (trial).
 - Not tried: two operators that disagree, since one chronyd answers for all four. What only the real ones show: `clocks.json` in
   line with their DNS.
 
