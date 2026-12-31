@@ -670,9 +670,9 @@ that its console shows. If it shows not even a menu, do
 
 1. On a PC that has the folder of your machines: in its `people/<person>/person.nix`, take the lost key
    out of `sshKeys` and write the new one, made by `ssh-keygen -t ed25519`.
-2. On the page of the provider take the lost key out, give the new one, and let port 22 in from your
-   network alone, where it has a firewall. Then start the rescue system of the server, and open its console.
-   With no key lost, go on to step 3.
+2. When a key is lost, first take it out on the page of the provider, give the new one, and let port 22 in
+   from your network alone, where that page has a firewall. Then, in any case, start the rescue system of the
+   server there, and open its console. With no key lost, go on to step 3.
 
    The rescue system may let in the keys with which the server was made, the lost one too, and not the new
    one: whoever has the lost key could change there what step 3 starts, and read the passphrase. So at once
