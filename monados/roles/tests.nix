@@ -12,7 +12,6 @@
   machine,
   onEachRole,
   serverHost,
-  workstation,
   ...
 }:
 let

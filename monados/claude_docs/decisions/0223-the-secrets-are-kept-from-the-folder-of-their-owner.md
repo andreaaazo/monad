@@ -41,8 +41,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `sync` replaces a file by a rename, with no Git behind it.
 - `lib.machines` warns at each evaluation of a key that left and still opens a file. It never refuses: a machine
   keeps its updates when another leaves.
-- An ISO, as the part of a machine, takes no `owner.pub` and no secret: it lacks the other machines, so `sync` there would shut
-  them out.
+- An ISO and the part of a machine take the secrets that its values name, and no `owner.pub`, without which `sync` refuses: it
+  would shut the other machines out.
 - Here `task secrets:check` refuses any secret and any `owner.pub`.
 - Why it wins: driver 1 over the status quo, 2 over `--inputs-from`, 3 over the package.
 - Details: `claude_docs/code/modules/secrets.md`.

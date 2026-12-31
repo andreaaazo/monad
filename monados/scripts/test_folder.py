@@ -50,6 +50,26 @@ MAKES = """machine: let inherit (machine.config.environment) etc; in {
 KEY = f"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI{'A' * 43}"
 KEYED = f'{{ sshKeys.laptop = "{KEY}"; }}'
 OTHERS = "of-the-others"
+READS_MAIL = """{ config, lib, ... }: {
+  monad.secrets.values =
+    lib.mkIf ((config.monad.host or { }).name or "" == "web") {
+      mail = {
+        file = config.monad.host.recipient
+          + "/../../../people/alice/deep/mail.sops.json";
+        user = "alice";
+      };
+    };
+}
+"""
+MAIL = {
+    "mail": "ENC[AES256_GCM,data:trial,type:str]",
+    "sops": {
+        "age": [
+            {"recipient": key, "enc": "trial"}
+            for key in ("age1pq1owner", "age1pq1web", "age1pq1attic")
+        ]
+    },
+}
 PRIVATE = ("alice@example.org", OTHERS)
 SSH_KEYS = f"""  sshKeys = {{
     laptop = "{KEY}";
@@ -98,6 +118,7 @@ class Folder(unittest.TestCase):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = Path(folder.name).resolve()
+        self.monad = MONAD
         self.run_in(
             self.folder, "nix", *FLAGS, "flake", "init", "--template", MONAD
         )
@@ -155,7 +176,7 @@ class Folder(unittest.TestCase):
             "--no-write-lock-file",
             "--override-input",
             "monad",
-            MONAD,
+            self.monad,
             f"path:.#{of}{name}",
             "--apply",
             apply,
@@ -208,6 +229,41 @@ class Folder(unittest.TestCase):
             if words := [word for word in PRIVATE if word.encode() in held]:
                 found[str(file)] = words
         return found
+
+    def data_in(self, iso: str) -> dict[str, str]:
+        asked = ("path-info", "--recursive", iso)
+        listed = self.run_in(self.folder, "nix", *FLAGS, *asked).stdout
+        found = [
+            path
+            for path in map(Path, listed.splitlines())
+            if (path / "hosts/web/host.nix").is_file()
+        ]
+        self.assertEqual(1, len(found), found)
+        return {
+            str(file.relative_to(found[0])): file.read_text("utf-8")
+            for file in found[0].rglob("*")
+            if file.is_file()
+        }
+
+    def name_a_secret(self) -> None:
+        copy = TemporaryDirectory()
+        self.addCleanup(copy.cleanup)
+        monad = Path(copy.name).resolve()
+        for name in self.run_in(MODULE, "git", "ls-files").stdout.splitlines():
+            (monad / name).parent.mkdir(exist_ok=True, parents=True)
+            shutil.copy(MODULE / name, monad / name)
+        modules = monad / "modules"
+        (modules / "default.nix").rename(modules / "all.nix")
+        (modules / "mail.nix").write_text(READS_MAIL, encoding="utf-8")
+        (modules / "default.nix").write_text(
+            "{ imports = [ ./all.nix ./mail.nix ]; }", encoding="utf-8"
+        )
+        self.monad = f"path:{monad}"
+
+    def move_to(self, files: dict[str, str]) -> None:
+        shutil.rmtree(self.folder)
+        for place, text in files.items():
+            self.write(place, text)
 
     def refuses(self, *said: str) -> None:
         refusal = self.ask(BUILDS, ".web", status=1).stderr
@@ -365,6 +421,44 @@ class FolderTest(Folder):
         self.assertEqual(3, len(set(after.values())))
         self.give("self")
         self.assertEqual(set(after), set(isos()))
+
+    def test_a_host_that_reads_a_secret_is_made_from_its_iso_or_part(
+        self,
+    ) -> None:
+        mail = "people/alice/deep/mail.sops.json"
+        for host in ("attic", "web"):
+            self.add_host(host)
+            self.write(f"hosts/{host}/key.pub", f"age1pq1{host}")
+        self.add_person("alice")
+        self.write("people/alice/owner.pub", "age1pq1owner")
+        self.write("people/alice/wifi.sops.json", OTHERS)
+        self.write(mail, json.dumps(MAIL))
+        self.name_a_secret()
+        made = self.reads(MAKES, ".web")
+        self.assertIsInstance(made, dict)
+        part = {place: text for place, (_, text) in made["carries"].items()}
+        isos = self.ask(ISOS, of="packages.x86_64-linux").stdout
+        held = self.data_in(json.loads(isos)["iso-web"])
+        for name, files in (("iso", held), ("part", part)):
+            with self.subTest(name):
+                self.assertEqual(
+                    {
+                        *("flake.lock", "flake.nix", mail),
+                        "hosts/web/facter.json",
+                        "hosts/web/host.nix",
+                        "hosts/web/key.pub",
+                        "people/alice/person.nix",
+                    },
+                    set(files) - {".gitignore"},
+                )
+                self.move_to(files)
+                asked = self.ask(MAKES, ".web")
+                self.assertEqual(made, json.loads(STORE.sub("", asked.stdout)))
+                self.assertNotIn("monad.secrets", asked.stderr)
+                self.assertIn(
+                    "there is no people/alice/owner.pub",
+                    self.ask(PLAN, of="lib.secrets.plan", status=1).stderr,
+                )
 
     def test_the_folder_gives_the_command_of_the_cloud(self) -> None:
         output = "packages.x86_64-linux"

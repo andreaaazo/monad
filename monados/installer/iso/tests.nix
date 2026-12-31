@@ -53,7 +53,12 @@ let
   carriedOf =
     folder: hosts:
     let
-      data = toString (import ./data.nix { inherit folder hosts lib; });
+      data = toString (
+        import ./data.nix {
+          inherit folder hosts lib;
+          secrets = [ ];
+        }
+      );
     in
     map (file: lib.removePrefix "${data}/" (toString file)) (
       lib.filesystem.listFilesRecursive data

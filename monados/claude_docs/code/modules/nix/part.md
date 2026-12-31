@@ -16,9 +16,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `flake.nix`, `flake.lock`, `hosts/<name>/facter.json` | the file |
 | `hosts/<name>/key.pub` | the file, once it exists: the first version is built before it |
 | `hosts/<name>/host.nix` | its value |
+| each `*.sops.json` that a value of the machine names | the file, encrypted as it is; on its ISO too |
 | `people/<user>/person.nix` | its value: on a workstation whole, on a server `sshKeys` alone |
 
-- `flake-modules/hosts.nix` names each file, never a folder: a note, a secret or a file that the owner leaves there stays on the
+- `flake-modules/hosts.nix` names each file, never a folder: a note, another secret or a file that the owner leaves there stays on the
   PC.
 - `owner.pub` stays there too: the warning of the secrets judges only a person whose `owner.pub` is there, and in a part, as on an
   ISO, the keys of the other machines are missing.
@@ -61,5 +62,3 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `cp --recursive --no-preserve=mode`.
 - The `person.nix` of a server, put over the whole one of the stick, takes `git` and `keyboards` away: those steps bring in
   `sshKeys` alone.
-- A value that names a `*.sops.json` of the folder brings that file in the part, with the increment that lets a host name one: as
-  text, since a path in `host.nix` would become one of the store of the PC.
