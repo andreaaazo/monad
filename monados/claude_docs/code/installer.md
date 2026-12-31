@@ -87,8 +87,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   image, the real program, a host with nothing to ask. Cut before GRUB, nothing starts;
   right after, the system does, repository and store whole. It fails sooner. `copied.nix` leaves
   out the slices' tests but Go's.
-- They answer a list by its names; `answers.py`, in `test:unit`, gives the same to the
-  real interview, with the ISO's questions and invented disks.
+- They answer lists by name; `answers.py`, in `test:unit`, gives the same to the real
+  interview, with the ISO's questions, its real people, and invented disks.
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.
 

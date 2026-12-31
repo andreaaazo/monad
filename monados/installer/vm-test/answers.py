@@ -31,6 +31,7 @@ KERNEL = "[   11.605633] iTCO_wdt: Found a ICH9 TCO device (Version=2)\n"
 PATIENCE = dt.timedelta(seconds=20)
 QUESTIONS = ("Answer:", "Press Enter", "Type erase")
 QUESTION = r"role\.disk"
+REAL = "alice"
 WAITS = ("answer", "follow", "hear")
 
 WRITTEN = {
@@ -199,9 +200,12 @@ def answer(command: list[str], answers: steps.Answers) -> tuple[dict, str]:
 
 
 def prepare_workstation(command: list[str]) -> None:
-    written, log = answer(command, steps.ANSWERS)
-    expect(written, WRITTEN)
-    expect(log.count("there is nothing with this name"), wanted=2)
+    role, *others = steps.ANSWERS
+    listed = (role, (steps.USER_TITLE, ("someone new",)), *others)
+    for more, answers in (([], steps.ANSWERS), ([REAL], listed)):
+        written, log = answer([*command, *more], answers)
+        expect(written, WRITTEN)
+        expect(log.count("there is nothing with this name"), wanted=2)
 
 
 def prepare_server(command: list[str]) -> None:
@@ -480,7 +484,7 @@ if __name__ == "__main__":
     with mock.patch.object(steps, "time", clock):
         shell, questions, workstation, server, screens = sys.argv[1:]
         prepare_workstation([questions, workstation])
-        prepare_server([questions, server])
+        prepare_server([questions, server, REAL])
         choose()
         find_titles()
         hear()
