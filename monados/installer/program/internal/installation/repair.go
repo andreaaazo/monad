@@ -22,6 +22,7 @@ import (
 
 const (
 	oldRoots   = "nix/var/nix/gcroots/monad-boot"
+	partFolder = "monad"
 	systemLink = "/nix/var/nix/profiles/system"
 
 	keysScript = `for file in "$1"/etc/ssh/authorized_keys.d/*; do case $file in` +
@@ -135,18 +136,79 @@ func (todo *job) takeHost(context.Context) error {
 		return statErr
 	}
 
-	kept := filepath.Join(todo.paths.Target, todo.image.Installed.Repository, host)
-	copyErr := os.CopyFS(filepath.Join(todo.paths.Working, host), os.DirFS(kept))
-	if errors.Is(copyErr, fs.ErrNotExist) {
-		return errNoFiles
+	if carryErr := todo.takeCarried(); carryErr != nil {
+		return errors.Join(errNoFiles, carryErr)
 	}
-	if copyErr != nil {
-		return copyErr
+	if _, missErr := todo.repository.Stat(path.Join(host, hostFile)); missErr != nil {
+		return errors.Join(errNoFiles, missErr)
+	}
+	if keyErr := todo.takeKey(path.Join(host, keyFile)); keyErr != nil {
+		return keyErr
 	}
 
 	return todo.person.Say(
-		"\nThis ISO has no files of " + todo.host + ": those on its disks are used.",
+		"\nThis ISO has no files of " + todo.host + ": those of its last version are used.",
 	)
+}
+
+// takeCarried takes the files of the host and its secrets, which the last version on the disks was
+// made of. NixOS links each one, beside plain notes of its mode and owner. The person stays the one
+// of the ISO: the version may still let in the key that was lost.
+func (todo *job) takeCarried() error {
+	version, versionErr := todo.lastVersion()
+	if versionErr != nil {
+		return versionErr
+	}
+	etc, etcErr := os.Readlink(filepath.Join(todo.paths.Target, version, "etc"))
+	if etcErr != nil {
+		return etcErr
+	}
+	carried := os.DirFS(filepath.Join(todo.paths.Target, etc, partFolder))
+
+	return errors.Join(
+		fs.WalkDir(carried, hostsFolder, todo.takeLinked(carried)),
+		fs.WalkDir(carried, peopleFolder, todo.takeLinked(carried)),
+	)
+}
+
+func (todo *job) takeLinked(carried fs.FS) fs.WalkDirFunc {
+	return func(name string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil || entry.Type() != fs.ModeSymlink || entry.Name() == personFile {
+			return walkErr
+		}
+		stored, linkErr := fs.ReadLink(carried, name)
+		if linkErr != nil {
+			return linkErr
+		}
+
+		return todo.copyFrom(stored, name)
+	}
+}
+
+// takeKey takes the public key that the installation left: the first version was built before it.
+func (todo *job) takeKey(name string) error {
+	if _, statErr := todo.repository.Stat(name); !errors.Is(statErr, fs.ErrNotExist) {
+		return statErr
+	}
+	takeErr := todo.copyFrom(path.Join(todo.image.Installed.Repository, name), name)
+	if errors.Is(takeErr, fs.ErrNotExist) {
+		return nil
+	}
+
+	return takeErr
+}
+
+func (todo *job) copyFrom(place, name string) error {
+	//nolint:gosec // The place is one that the last version, or the ISO, gives.
+	content, readErr := os.ReadFile(filepath.Join(todo.paths.Target, place))
+	if readErr != nil {
+		return readErr
+	}
+	if folderErr := todo.repository.MkdirAll(path.Dir(name), publicFolder); folderErr != nil {
+		return folderErr
+	}
+
+	return todo.repository.WriteFile(name, content, publicFile)
 }
 
 func (todo *job) listVersions() ([]string, error) {

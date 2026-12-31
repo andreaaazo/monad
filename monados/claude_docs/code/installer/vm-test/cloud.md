@@ -24,8 +24,8 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 - The provider is a NixOS with cloud-init, UEFI, 2 GiB and one virtio SCSI disk. Its panel gave it the owner's key, one of
   its own, a password and a script. The PC gives one address by DHCP, tied to the MAC.
 - The real `cloud` runs on the PC, in the folder that the guide's first commands make: the test adds the person, and
-  puts the path of the code in place of GitHub. The PC has no other network, and builds by `installer/iso/closure.nix`.
-  An impostor first: the provider answers with another identity, `reach` stops, and nobody logged in. Then another
+  puts the path of the code in place of GitHub. The PC has no other network. It builds by `installer/iso/closure.nix`.
+  An impostor first: it answers with another identity, `reach` stops, nobody logged in. Then another
   name typed, and nothing is sent. The command it prints enters.
 - The system in memory runs whole, sees the disk and does not mount it, and has 1 GiB left. ssh accepts its new identity
   alone; it refuses the panel's key and offers no password; a port that listens, but for SSH's, does not answer.
@@ -54,13 +54,12 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 
 ## The lost key
 
-- The provider's Linux starts again as its rescue system, the server's disk beside its own: not at the place that
-  `host.nix` names. It lets the lost key in, until the command of the steps, by a password, writes the new one in place of
-  every other.
-- It opens that disk by the two commands of the README. The server was cut off: Btrfs replays its
-  log, which a disk opened `--readonly` refuses.
+- The provider's Linux starts again as its rescue system, the server's disk beside its own: not at the place
+  that `host.nix` names. It lets the lost key in, until the steps, by a password, write the new one in place of all.
+- It opens that disk by the commands of the README. The server was cut off: Btrfs replays its
+  log, which a disk opened `--readonly` refuses. The PC takes the host's files there.
 - The memory refuses the lost key. After `cloud mend` the same passphrase opens the server. The new key and password
-  serve; the lost key is refused, also after `nh os rollback`, which finds no version from before.
+  serve; the lost one is refused, even after `nh os rollback`, which finds no version from before.
 - The PC cannot build an image in memory: `cloud.nix` builds one for each key.
 
 ## Open points

@@ -10,6 +10,7 @@
     expected = {
       apps = [ "x86_64-linux" ];
       lib = [
+        "copy"
         "inMemory"
         "secrets"
       ];

@@ -13,6 +13,10 @@ expect {
     send "yes\r"
     exp_continue
   }
+  -re {(save the key|passphrase)[^\n]*: $} {
+    send "\r"
+    exp_continue
+  }
   -re {[Pp]assword[^\n]*:[^\n]*$} {
     if {!$asked} { send "$password\r" }
     set asked 1

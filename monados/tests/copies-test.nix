@@ -77,8 +77,8 @@ in
     expr =
       let
         inherit (updated.lib.machines ../.) nixosConfigurations;
-        inherit (nixosConfigurations.r2d2.config.monad.nix) part;
-        inherit (next "update-remote" part) config;
+        inherit (nixosConfigurations.r2d2.config) monad;
+        inherit (next "update-remote" monad) config;
       in
       {
         carried = lib.filter (lib.hasPrefix "monad/") (

@@ -619,17 +619,20 @@ in
       [
         "install -m 600 <file of the second key> ~/server-second"
         enter
-        "nix flake metadata --refresh 'github:<owner/name>/stable?dir=monados'"
-        "nh os test 'github:<owner/name>/<commit>?dir=monados'"
+        "cp --recursive --no-preserve=mode --no-target-directory /etc/monad ~/monad"
+        "cd ~/monad"
+        "cat people/<person>/person.nix"
+        "sed --in-place '/ <lost> = /d' people/<person>/person.nix"
+        "nh os test --update path:."
         "exit"
         enter
-        "nh os switch 'github:<owner/name>/<commit>?dir=monados'"
+        "cd ~/monad"
+        "nh os switch path:."
         "sudo systemctl reboot"
         enter
         "sudo monad-boot confirm <version>"
         "sudo monad-boot retire"
         "sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old"
-        "sudo nix-collect-garbage"
         "exit"
         "rm ~/server-second"
       ];

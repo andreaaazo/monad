@@ -554,16 +554,34 @@ def give_the_new_key(
         check_refusal(pc, ssh(address, "rescue", "true", key), offered)
 
 
+def take_the_files(pc: QemuMachine, takes: str) -> None:
+    entry = f"ssh -F none -i {FOUND} -o StrictHostKeyChecking=accept-new "
+    held = f"{FOLDER}/hosts/web"
+    pc.succeed(
+        f"rm --recursive {held}",
+        f"cd {FOLDER} && {takes.replace('ssh ', entry, 1)}",
+        f"grep --quiet Europe/Paris {held}/host.nix",
+        f"grep --quiet '^age1pq1' {held}/key.pub",
+        f"test -w {held}/host.nix && test -s {held}/facter.json",
+    )
+    differ(
+        pc.succeed(f"ls {held}").split(), ["facter.json", "host.nix", "key.pub"]
+    )
+
+
 def lose_the_key(
     rescued: QemuMachine, pc: QemuMachine, by_hand: list[str], paper: str
 ) -> None:
-    opens, mounts = by_hand
+    opens, mounts, shows, takes, closes = by_hand
     rescued.succeed(
         f"echo -n {paper.replace(' ', '')} | {opens}",
         mounts,
         "test -s /mnt/@persist/installer.log && test -d /mnt/@home",
-        "test -d /mnt/@fast && umount /mnt && cryptsetup close system",
+        "test -d /mnt/@fast",
+        shows,
     )
+    take_the_files(pc, takes)
+    rescued.succeed(closes)
     found = " ".join(pc.succeed(f"cat {FOUND}.pub").split()[:2])
     person = f"{FOLDER}/people/alice/person.nix"
     pc.succeed(

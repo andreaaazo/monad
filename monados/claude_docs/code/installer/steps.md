@@ -6,8 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The steps of a server
 
-Three sections of `installer/README.md`: "Install a Server", which the owner follows once, in front of the
-machine, "Install a Server in the Cloud", and "Update a Server without Your PC". The update from a PC: `claude_docs/code/modules/boot/remote.md`.
+"Install a Server" of `installer/README.md`, which the owner follows once, in front of the machine, and "Install a Server in
+the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The day the PC is lost:
+`claude_docs/code/installer/steps/lost-pc.md`.
 
 ## What each step says
 
@@ -46,21 +47,6 @@ machine, "Install a Server in the Cloud", and "Update a Server without Your PC".
   - One command in brackets, with no `!` and no here-document: it is pasted with its indentation.
   - Rejected: `turbostat`, a download.
 
-## The server alone
-
-The reserve of ADR 0087, typed on the server, from a computer the owner trusts.
-
-- `nh` takes the host from the name of the machine (`get_hostname`, nh 4.5.2). No `--hostname`: a wrong one would
-  put another machine there.
-- The owner enters again between the test and the yes: `monad-boot confirm` takes only a connection opened after
-  the version ran (`claude_docs/code/modules/boot/confirm.md`).
-- The version before still lets the lost key in, and comes back by itself: `monad-boot retire`, then the generations,
-  as `installer repair` does (`claude_docs/code/modules/boot/retire.md`). Only when someone may have the PC: it leaves
-  nothing to go back to.
-- It fetches the repository, and the inputs by the hash of `flake.lock` from the binary cache (`fetchers.cc`, Nix
-  2.35.6). `~/.cache/nix` goes with the restart, the rest with `nix-collect-garbage`, whose roots are the versions that
-  can start.
-
 ## Tests
 
 - `test-installer-steps`, in `test:unit`: the block of the processor as it is in the page, on an invented `/sys`: two
@@ -70,9 +56,6 @@ The reserve of ADR 0087, typed on the server, from a computer the owner trusts.
 
 ## Open points
 
-- The steps without the PC were never followed, and the page says so. Seen only: evaluated from a copy of the
-  repository, the system is the same (trial). Missing: a machine that types them, with no source of nixpkgs before, and
-  neither repository nor sources after.
 - Nothing here ran on a real machine: the two readings, whose watts want `root`, and the pull of a disk. The 90% is
   proposed.
 - No test runs `nix run nixpkgs#fio`: it downloads.
