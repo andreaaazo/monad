@@ -34,6 +34,10 @@ let
       "203.0.113.5"
       "2001:db8:2::5"
     ];
+    beyond = [
+      "203.0.113.9"
+      "2001:db8:2::9"
+    ];
     crowd = map (network: "2001:db8:3:${toString network}::5") (lib.range 1 8);
   };
 
