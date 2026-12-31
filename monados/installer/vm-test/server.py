@@ -52,13 +52,12 @@ UNREACHED = 255
 ASKS_ALONE = dt.timedelta(minutes=3)
 
 BIOS_SAYS = (
-    "BIOS started this PC",
+    "Many PCs that do so have UEFI too",
     "By BIOS this PC may start the server from disk 1 alone",
     r"put before any USB stick:\s+QEMU HARDDISK, 40 GB",
 )
 COPIED = 900
 CUTS = (("GNU GRUB", 0), ("GNU GRUB", 12), ("Welcome to NixOS", 0))
-LEAVES_OFF = "Start from this USB stick again|read all that the server opens"
 LINKS = "/dev/disk/by-id"
 OTHER = "nvme-QEMU_NVMe_Ctrl_other_1"
 PORT = 2222
@@ -71,7 +70,9 @@ TRUSTING = (
     *("-o", "StrictHostKeyChecking=no"),
     *("-o", "UserKnownHostsFile=/dev/null"),
 )
+UNLOCKED = "Start from this USB stick again"
 UNPLUGGED = "This one stopped answering"
+UNPROTECTED = "read all that the server opens"
 USB = "QEMU_QEMU_HARDDISK"
 
 STARTED_BY = "test -d /sys/firmware/efi && echo UEFI || echo BIOS"
@@ -122,10 +123,15 @@ def check_mark(machine: QemuMachine, disk: str) -> None:
     differ(line, "kept\n")
 
 
-def reach_erase(machine: QemuMachine, host: str, answers: Answers = ()) -> str:
+def reach_erase(
+    machine: QemuMachine,
+    host: str,
+    answers: Answers = (),
+    warned: str = UNLOCKED,
+) -> str:
     launch(machine, f"installer install {host}")
     interview(machine, answers)
-    answer(machine, LEAVES_OFF, "y", BUILD)
+    answer(machine, warned, "y", BUILD)
     follow(machine, STICK, QUESTION)
     reply(machine, choose(machine, STICK, ("QEMU HARDDISK",)))
     answer(machine, "it would be another password", "us", BUILD)
@@ -144,10 +150,12 @@ def slow_copies(machine: QemuMachine) -> None:
     )
 
 
-def install_pair(machine: QemuMachine, answers: Answers = ()) -> str:
+def install_pair(
+    machine: QemuMachine, answers: Answers = (), warned: str = UNLOCKED
+) -> str:
     mark(machine, OTHER)
     slow_copies(machine)
-    passphrase = reach_erase(machine, "pair", answers)
+    passphrase = reach_erase(machine, "pair", answers, warned)
     reply(machine, "erase")
     follow(machine, "disk 1 is left out", BUILD)
     follow(machine, "still copying one disk to the other", BUILD)
@@ -341,7 +349,7 @@ def install_by_bios(
     machine.start()
     follow(machine, "Welcome to NixOS", BOOT)
     time.sleep(1)
-    install_pair(machine, serve((QUICK, SLOW)))
+    install_pair(machine, serve((QUICK, SLOW)), UNPROTECTED)
     said = read_run(machine)
     differ([words for words in BIOS_SAYS if not re.search(words, said)], [])
     machine.shutdown()
@@ -352,7 +360,8 @@ def install_by_bios(
     quick = " -device nvme,drive=quick,serial=quick"
     here = paths | {"disks": paths["disks"].replace(quick, "")}
     alone = make_server(machine, create_machine, here, bios=True, keep=False)
-    enter_server(machine, alone, paths, {CHECKS["host"]: "pair"})
+    gone = f"test -e {LINKS}/nvme-QEMU_NVMe_Ctrl_quick_1 || echo gone"
+    enter_server(machine, alone, paths, {CHECKS["host"]: "pair", gone: "gone"})
 
     moved = make_server(machine, create_machine, paths)
     enter_server(machine, moved, paths, SERVED | {STARTED_BY: "UEFI"})

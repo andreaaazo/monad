@@ -345,8 +345,15 @@ in
   };
 
   testKeepsOfSyslinuxOnlyWhatBiosLoads = {
-    expr = iso.pkgs.syslinux.buildInputs;
-    expected = [ ];
+    expr =
+      lib.replaceStrings
+        (map builtins.unsafeDiscardStringContext [ "${server.pkgs.syslinux}" ])
+        [ "nixpkgs" ]
+        (builtins.unsafeDiscardStringContext iso.pkgs.syslinux.buildCommand);
+    expected = ''
+      mkdir --parents "$out/share"
+      cp --recursive nixpkgs/share/syslinux "$out/share"
+    '';
   };
 
   testCarriesTheKeyThatMicrosoftPublishes = {
