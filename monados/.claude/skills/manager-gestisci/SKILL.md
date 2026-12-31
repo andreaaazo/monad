@@ -71,14 +71,15 @@ and this one pushes. It never covers:
 - an action denied to you or to another session, by another way or through another
   session, and the permission prompt of another session: the action waits for the user;
 - the commits of the user, and what they changed and did not commit;
-- the deletion of what no session made.
+- a session of another repository, and the deletion of what no session made.
 
 ## The board
 
-- Read the sessions, the ended ones too (`claude agents --json --all`), the worktrees, the
-  branches here and on the forge, the open pull requests and issues, and the last runs of
-  the default branch. Another session that runs this skill is on the board: stop, and
-  name it.
+- Read the sessions started under the main worktree, the ended ones too
+  (`claude agents --json --all --cwd <its path>`: without the path it lists those of every
+  repository of the machine), the worktrees, the branches here and on the forge, the open
+  pull requests and issues, and the last runs of the default branch. Another session that
+  runs this skill is on the board: stop, and name it.
 - Read the log of the last run, `~/.local/state/monad/board.md`, and keep it: for each
   work its session, worktree, commit, pull request, what it waits for, and your choices.
   It holds no secret, and lets a run that was cut go on with no second session for a work.
@@ -100,6 +101,8 @@ and this one pushes. It never covers:
     before the first session;
   - it ends at its commit: no push. It then writes here the commit, what only CI will
     show, and what is lost if it is closed.
+- A session that was already open is told, by message, what the brief says from its
+  questions on.
 - Two works that change the same files go one after the other.
 
 ## While it runs
