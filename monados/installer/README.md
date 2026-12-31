@@ -320,8 +320,8 @@ you accept, and stop here if one is too much:
 - You update it, the day a release comes. An update that goes back takes back the programs, not your data.
 - Nobody has tried a real provider yet: only virtual machines made like theirs.
 
-You need no ISO and no stick, but a PC with an Intel or AMD processor, Linux and
-[Nix](https://nixos.org/download), and your SSH key on it. The server is a virtual one of any provider,
+You need no ISO, but a PC with an Intel or AMD processor, Linux and [Nix](https://nixos.org/download), your
+SSH key on it, and a USB stick that you keep away from it. The server is a virtual one of any provider,
 on x86_64, with 40 GB of disk, a start by UEFI or BIOS, one network card, and its addresses by DHCP or
 static. Take 4 GB of memory: 2 GB are the least, and nobody has tried the update to a whole new NixOS on
 them. The page of the provider must have a console and a rescue system: a cut installation, a lost key and
