@@ -12,7 +12,7 @@ file has the contrast its use needs, and whether tokens keep the gaps another fi
 | File | What it gives |
 | --- | --- |
 | `contrast.go` | `Lc(shape, ground)`, the formula: above 0 for dark on light, below 0 for light on dark |
-| `least.go` | the least and the most contrast of a use, by size and weight |
+| `least.go` | the least and the most contrast of a use, by size and weight, or by the limits of the file |
 | `pairs.go` | `ReadPairs(content)`, `Pairs.Measure(input, tokens)` and `Pair.Holds()` |
 | `orders.go` | `ReadConstraints(content)`, `Constraints.Measure(tokens)` and `Gap.Holds()` |
 
@@ -39,6 +39,11 @@ it. It names no token, theme or context: the files of Armorer are `tokens/contra
   ADR 0034). `.ai-docs/sources.md` pins the day it was read. It is in Go, not in the data,
   because it is a standard's and no file of ours chooses it. What is no text is the
   opposite: 45 is a choice of the user, so it is `nontext` in the file.
+- **`dim` is a shape under those 45 on purpose,** and only the edge of a control that does not answer
+  is one (the user decided, ADR 0154). It has a least and a most, once for all, in the member `dim`: 30
+  and 40. The 40 is of the approved drawings; the 30 is ARC's, for a disabled text.
+  The most is under `nontext`, or the file is refused (`ErrDim`): so no contrast is right for both
+  uses, and a rule with the wrong one fails.
 - Only the rows from 16 px are here, the size of a text on a page of A4. A smaller size is
   refused until it brings its row, its use and its test: ARC gives the 14 px row too, and ADR 0031
   allows it.
@@ -64,8 +69,9 @@ it. It names no token, theme or context: the files of Armorer are `tokens/contra
   resolver document, and the rule is for those that match one of them whole; with none, for
   every input. So a value that changes one day in a single context is measured with no edit.
 - **What would let a pair pass in silence is refused by name.** `ReadPairs` refuses a missing
-  or null `nontext`, `rules`, `on` or `use`, an unknown use, and a size or a weight on what is
-  no text. The schema of `tokens/` refuses them too, but only its tests run it.
+  or null `nontext`, `dim`, `rules`, `on` or `use`, an unknown use, and a size or a weight on what is no
+  text. The schema of `tokens/` refuses them too, but only its tests run it. It refuses limits of `dim`
+  that are not in order as well, which the schema cannot compare.
 - **`Measure` refuses an input that leaves out a choice a rule names.** The resolver fills it
   with its default and `Measure` cannot: with no context, the pairs of a rule for one context
   would vanish with no error.

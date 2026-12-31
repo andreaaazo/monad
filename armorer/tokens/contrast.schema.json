@@ -7,6 +7,29 @@
       "const": "./contrast.schema.json",
       "description": "This schema, which editors read."
     },
+    "dim": {
+      "additionalProperties": false,
+      "description": "The lightness contrast (Lc) of what is no text and does not answer, against each color beside it: enough to be seen, and under nontext, so that it stays behind every shape that answers.",
+      "properties": {
+        "least": {
+          "description": "The least: under it the shape is lost.",
+          "exclusiveMinimum": 0,
+          "maximum": 100,
+          "type": "number"
+        },
+        "most": {
+          "description": "The most: over it the shape looks live. It is under nontext.",
+          "exclusiveMinimum": 0,
+          "maximum": 100,
+          "type": "number"
+        }
+      },
+      "required": [
+        "least",
+        "most"
+      ],
+      "type": "object"
+    },
     "nontext": {
       "description": "The least lightness contrast (Lc) of what is no text, against each color beside it.",
       "exclusiveMinimum": 0,
@@ -27,7 +50,10 @@
         "if": {
           "properties": {
             "use": {
-              "const": "nontext"
+              "enum": [
+                "dim",
+                "nontext"
+              ]
             }
           }
         },
@@ -55,9 +81,10 @@
             "type": "string"
           },
           "use": {
-            "description": "What the token draws. body: a block of more than two lines. text: any other text that is content. spot: text that is no content, as a placeholder or a disabled label. nontext: an icon, an edge, a fill, a mark or a series.",
+            "description": "What the token draws. body: a block of more than two lines. text: any other text that is content. spot: text that is no content, as a placeholder or a disabled label. nontext: an icon, an edge, a fill, a mark or a series. dim: the edge of what does not answer.",
             "enum": [
               "body",
+              "dim",
               "nontext",
               "spot",
               "text"
@@ -136,6 +163,7 @@
   },
   "required": [
     "$schema",
+    "dim",
     "nontext",
     "rules"
   ],

@@ -39,7 +39,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - what can only be read is plain text beside its name, on the line of the fields around it, with no edge and no line. When a person would expect to change it, a sentence says why they cannot;
   - a button that waits keeps its place and its look, and its word changes.
 - Why it wins: it alone meets the first two drivers. No system of the 14 that the manager session read draws it so, and in eight the dash is the place to drop a file; accepted, since the word is there.
-- Details: `.ai-docs/topics/design/space.md`, "What does not answer, and what is only read".
+- Details: `.ai-docs/topics/design/space.md`, "What does not answer, and what is only read". Built on 2026-12-31 with `neutral.60` in dark and Brand, Lc 34.1 in dark where this text says 31.3 and `neutral.58`: ADR 0154, which makes the exception to ADR 0006 that this text did not name.
 
 ## Rejected
 

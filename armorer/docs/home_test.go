@@ -203,7 +203,7 @@ func tokensIn(text string, paths map[string]bool) []string {
 // Waits is what each page still says in the words of another place, once for each part of the page.
 func waits() map[string][]string {
 	return map[string][]string{
-		colorPage: {"color.action.primary.$root", structure},
+		colorPage: {structure},
 		"web.md": {
 			"program.md",
 			"program.md",

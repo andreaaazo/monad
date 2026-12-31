@@ -16,11 +16,10 @@ the user. They start from the foundations of the type, `.ai-docs/topics/design/t
 delegation). The design in force is the third,
 `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md`: it makes the 22 fixes of the second crit,
 `.ai-docs/reports/crits/2026-12-26-design-systems-space-and-shape-rules-2.md`, "ready with fixes". **Of its
-plan these are built:** piece 1, the lines and the small distances; of piece 2 the words of the colours of
-a line, with `color.border.layer.front`; pieces 3 and 6, the grid of a page and its margin, as
+plan these are built:** pieces 1 and 2, the lines, the small distances and the colours of a line, with
+`color.border.layer.front` and `color.border.control.disabled`; pieces 3 and 6, the grid of a page and its margin, as
 `.ai-docs/reports/designs/2026-12-30-page-grid-and-margin.md` designs them (ADR 0160); and piece 4, the
-strength of a colour. Not built: the edge of what does not answer and the veil, both in "Open points", and
-every component.
+strength of a colour. Not built: the veil, in "Open points", and every component.
 
 **How to use it is in `docs/space.md`** since 2026-12-30, for who has only the package: how far apart, when
 a line or a frame comes, what a control shows, what is in front, the three compositions, the rows. Here are
@@ -135,8 +134,9 @@ of a page, `window.seam` (ADR 0160).
 ### What does not answer, and what is only read
 
 Dashed and dim, with no ground, and in forced colours all in the grey of the system; its mark of a choice
-stays. That it is dim waits for the user: "Open points". Dashes say nothing else. What is only read is
-plain text beside its name, with the reason when one would expect to change it (ADR 0146).
+stays. Its edge has Lc 30 to 40, under the 45 of every other shape (the user decided, ADR 0154). Dashes
+say nothing else. What is only read is plain text beside its name, with the reason when one would expect
+to change it (ADR 0146).
 
 ### Tables
 
@@ -149,8 +149,7 @@ the whole width (ADRs 0145 and 0160).
 
 ## The tokens
 
-As built today. The plan of the third design still adds `color.border.control.disabled` and
-`color.surface.veil`, and changes the words of others: its table "The words" holds each one.
+As built today. The plan of the third design still adds `color.surface.veil`.
 
 21 tokens (the user decided 16 of them, ADRs 0083 to 0092; the others are of ADRs 0142, 0144, 0150 and
 0160): 20 in `tokens/space.tokens.json`, and in the file of each medium that changes one, and `mark.choice`
@@ -230,20 +229,11 @@ decided); no form is copied.
 
 ## Open points
 
-- **To build,** one increment at a time (the user decided the order). The next are the components; what is
-  left of piece 2, and piece 5, the veil, wait for the first two questions to the user below. A slide and a
+- **To build,** one increment at a time (the user decided the order). The next are the components; piece
+  5, the veil, waits for the question to the user below. A slide and a
   cover wait for the increment that draws them (decided by the manager session on the user's delegation);
   their values are in the tokens. The trial of the third round gives way where what is built differs (ADR
   0121).
-- **For the user: may the edge of what does not answer be under Lc 45?** ADR 0146 draws it dim, at 32.6 in
-  light and 31.3 in dark; ADR 0006, decided by the user, asks 45 of every shape and has no exception. The
-  two contradict each other, and neither changes before the answer: until then that edge is the one of a
-  live control, dashed. The advice is an exception for that edge alone, from 30 to 40, with `neutral.60` in
-  dark and Brand: 30 is the least that ARC Gold gives a disabled text, and one approved step changes. The
-  other road is from 25 to 40, as drawn, where 25 is a judgement:
-  `.ai-docs/reports/reviews/2026-12-30-design-line-colours.md`, finding 5. With none, the dimmest edge has
-  45.6 in light, 47.6 in dark and 48.2 in Brand, for 58.9, 49.1 and 49.8 of a live one:
-  `.ai-docs/reports/designs/2026-12-30-line-colours.md`.
 - **For the user: may the words of the page fade behind a dialog, while it is open? Yes or no.** ADR 0143,
   decided on the user's delegation, veils the page there until its strongest word has Lc 30 at the most;
   ADR 0006, decided by the user, asks of every text what the level Gold of ARC asks, never under 30, and
@@ -260,13 +250,6 @@ decided); no form is copied.
     0006 pins counts what is behind such a dialog out of the view: "Content that constitutes a new view
     includes modal dialogs, because the other content in the viewport is no longer actively available"
     (Editor's Draft of 9 December 2026, "view"). ARC has no such line.
-- **For the user: may a line have its Lc 45 on one side alone?** ADR 0006, decided by the user, asks it
-  against each adjacent colour. Three lines miss it on one side, and `docs/colour.md` says so: the edge of
-  a layer in front where it crosses ink, 0 outside and 96 inside; the line of a progress bar under the part
-  that is done, 38.3 in light and 42.9 in dark and Brand; and, since the charts, the line of zero under a
-  single series, 24.2 in light and 0 in dark. The advice is yes: a line is seen when one side tells it. A
-  no costs a thread of the colour of the page round each layer, and one between a line and what stands on
-  it.
 - **A product's own value** goes on its context, inside `@media screen and (width >= 75rem)`: outside it, a
   rule with no layer also beats the narrow window and paper. **`page.claims` alone takes no query** (the
   manager session, on the user's delegation, 2026-12-30): inside one, the 25 rem of the example make the
@@ -275,6 +258,8 @@ decided); no form is copied.
   (measured at each pixel from 320 to 1920). The browser test draws it on both sides of each width. The
   others step at 1200 px, and `docs/web.md` says so: a margin of 2 rem goes there from 55.9 px to 32, and a
   measure of 40 rem takes the column from 528 px to 434 (measured, 2026-12-30).
+- **For the user: may a line have its Lc 45 on one side alone?** The lines that miss it are in
+  `.ai-docs/code/docs/colour.md`, "Open points" (ADR 0164, proposed).
 - **For the user, before 1.0.0:** the words of `docs/web.md` on paper, which nobody signed: the margin goes
   on the sheet, `@page { margin: 48px; }`, and the page has none. The signed drawing does so, and the text
   is 395 px wide; with the margin of the browser and `--page-margin` together, 343 (tried).

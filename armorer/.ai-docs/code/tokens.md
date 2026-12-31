@@ -81,7 +81,7 @@ changes from 1.0.0. The tests of the changelog are here, in "The changelog".
 
 ## The pairs
 
-- `contrast.json` holds the 44 signed rules: a role, its grounds, its use and, for a text, its
+- `contrast.json` holds the 45 signed rules: a role, its grounds, its use and, for a text, its
   smallest size and lightest weight. `internal/contrast` measures them, and says how much contrast
   each use needs (`.ai-docs/code/internal/contrast.md`).
 - **The inverse and the states have the weights of the styles that take them** (ADR 0124): the

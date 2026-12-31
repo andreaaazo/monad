@@ -92,7 +92,7 @@ func TestTextTakesTheRulesOfTheLevel(t *testing.T) {
 	} {
 		rule := &Rule{Use: testCase.use, Size: testCase.size, Weight: testCase.weight}
 
-		least, most, err := rule.limits(1)
+		least, most, err := rule.limits(new(Pairs))
 		if err != nil || least != testCase.least || most != testCase.most {
 			t.Errorf("%+v gives %v, %v and %v", testCase, least, most, err)
 		}
@@ -102,9 +102,16 @@ func TestTextTakesTheRulesOfTheLevel(t *testing.T) {
 func TestWhatIsNoTextTakesTheContrastOfTheFile(t *testing.T) {
 	t.Parallel()
 
-	least, most, err := (&Rule{Use: Nontext}).limits(51)
+	pairs := &Pairs{Nontext: 51, Dim: Limits{Least: 23, Most: 37}}
+
+	least, most, err := (&Rule{Use: Nontext}).limits(pairs)
 	if err != nil || least != 51 || !math.IsInf(most, 1) {
 		t.Errorf("got %v, %v and %v, want 51, no most and no error", least, most, err)
+	}
+
+	least, most, err = (&Rule{Use: Dim}).limits(pairs)
+	if err != nil || least != 23 || most != 37 {
+		t.Errorf("what is dim has %v, %v and %v, want 23, 37 and no error", least, most, err)
 	}
 }
 
@@ -128,7 +135,8 @@ func TestTextThatNoContrastMakesFitIsRefused(t *testing.T) {
 		{47, 100}:  `"ink", 47 px at weight 100`,
 	} {
 		for _, use := range []Use{Body, Spot, Text} {
-			_, _, err := (&Rule{Token: "ink", Use: use, Size: text[0], Weight: text[1]}).limits(1)
+			_, _, err := (&Rule{Token: "ink", Use: use, Size: text[0], Weight: text[1]}).
+				limits(new(Pairs))
 			if !errors.Is(err, ErrText) || err.Error() != reason+want {
 				t.Errorf("%s of %v gives %v, want %s%s", use, text, err, reason, want)
 			}

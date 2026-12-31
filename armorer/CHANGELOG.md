@@ -21,7 +21,7 @@ released yet.
     `color.surface.highlight`;
   - text: `color.text.primary`, `color.text.secondary`, `color.text.display`,
     `color.text.inverse`, `color.text.disabled`, `color.text.placeholder`;
-  - borders: `color.border.structure`, `color.border.control`,
+  - borders: `color.border.structure`, `color.border.control`, `color.border.control.disabled`,
     `color.border.control.hover`, `color.border.control.pressed`, `color.border.layer.front`;
   - marks: `color.mark.change`, `color.mark.node`, `color.mark.ring`;
   - focus: `color.focus.ring`;
@@ -213,15 +213,19 @@ released yet.
   whether it is chosen. Their values are the same.
 - The rules of `docs/web.md` for `.field`, `.button` and `.filled` take the thickness and the style of
   their lines from `--edge-rest`, `--edge-attention`, `--edge-gap` and `--edge-disabled`, where they
-  had numbers. They draw the same.
+  had numbers. They draw the same, but for the edge of what is disabled, below.
+- The rule of `docs/web.md` for a disabled button and field takes `--color-border-control-disabled`: its
+  edge is dimmer than the one of a control that answers, where it was the same.
+- In `tokens/contrast.json` a pair may have one use more, `dim`, for the edge of what does not answer. It
+  has a least and a most contrast, in the member of the same name.
 - `color.border.structure` is no longer for Evidence alone: it draws every line that parts, as between
   two rows or under the head of a table, the scale of a progress bar, which `README.md` gave the edge
   of a control, and the lines that stay beside an open answer or, outside its own edge, round a dialog.
   `color.border.control` no longer draws one of those, but the edge of what can be pressed or typed in,
   and of a window that is behind. Their values are the same.
 - `color.border.control.hover` is also for a control that has something open. Its values are the same.
-- `color.text.disabled` is also for the tick or the dot of a choice that does not answer. Its values are
-  the same.
+- `color.text.disabled` is also for the tick or the dot of a choice that does not answer, and the dashed
+  edge beside it takes `color.border.control.disabled`. Its values are the same.
 - `color.action.primary.pressed` says how the states of the first button are told: a line inside its
   edge, in the ink of its words, of `edge.rest` under the pointer and of `edge.pressed` while pressed.
   `color.action.primary.hover` says its own. Their values are the same.

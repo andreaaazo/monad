@@ -1,5 +1,9 @@
 {
   "$schema": "./contrast.schema.json",
+  "dim": {
+    "least": 30,
+    "most": 40
+  },
   "nontext": 45,
   "rules": [
     {
@@ -308,6 +312,15 @@
       "token": "color.border.layer.front",
       "use": "nontext",
       "why": "The edge of the layer in front, against its own ground and the surfaces it covers."
+    },
+    {
+      "on": [
+        "color.surface.page",
+        "color.surface.raised"
+      ],
+      "token": "color.border.control.disabled",
+      "use": "dim",
+      "why": "The edge of a control that does not answer: seen, and behind every edge that does."
     },
     {
       "on": [

@@ -20,6 +20,7 @@ import (
 
 const (
 	body       = contrast.Body
+	dim        = contrast.Dim
 	shape      = contrast.Nontext
 	spot       = contrast.Spot
 	text       = contrast.Text
@@ -140,6 +141,37 @@ func TestSeededFaultsAreRefused(t *testing.T) {
 			role:  "color.border.layer.front",
 			color: dtcg.Color{Lightness: 0.271, Chroma: 0.0121, Hue: 278.34},
 			want:  nil,
+		},
+		{
+			name:  "the edge of a disabled control as loud as a live one",
+			theme: "light",
+			role:  "color.border.control.disabled",
+			color: signed["primitive.neutral.60"],
+			want: []string{
+				"color.border.control.disabled on color.surface.page",
+				"color.border.control.disabled on color.surface.raised",
+			},
+		},
+		{
+			name:  "the edge of a disabled control just over its most",
+			theme: "light",
+			role:  "color.border.control.disabled",
+			color: dtcg.Color{Lightness: 0.7608, Chroma: 0.0099, Hue: 304.54},
+			want:  []string{"color.border.control.disabled on color.surface.raised"},
+		},
+		{
+			name:  "the edge of a disabled control at its most",
+			theme: "light",
+			role:  "color.border.control.disabled",
+			color: dtcg.Color{Lightness: 0.7631, Chroma: 0.0099, Hue: 304.54},
+			want:  nil,
+		},
+		{
+			name:  "the edge of a disabled control just under its least",
+			theme: "dark",
+			role:  "color.border.control.disabled",
+			color: dtcg.Color{Lightness: 0.58, Chroma: 0.0146, Hue: 295.81},
+			want:  []string{"color.border.control.disabled on color.surface.raised"},
 		},
 		{
 			name:  "the first series as the faintest",
@@ -267,6 +299,7 @@ func TestContrastSchemaTakesItsEdges(t *testing.T) {
 		}},
 		{name: "the heaviest text", edit: func(_, text, _ members) { text["weight"] = 900 }},
 		{name: "a spot text", edit: func(_, text, _ members) { text["use"] = "spot" }},
+		{name: "a dim edge", edit: func(_, _, shape members) { shape["use"] = "dim" }},
 		{name: "one rule, of the shortest reason", edit: func(file, text, _ members) {
 			file["rules"], text["why"] = []any{text}, "?"
 		}},
@@ -301,6 +334,17 @@ func TestContrastSchemaRefusesEachFault(t *testing.T) {
 		{name: "nontext as text", edit: set("nontext", "45")},
 		{name: "nontext 0", edit: set("nontext", 0)},
 		{name: "nontext past 100", edit: set("nontext", 100.1)},
+		{name: "no dim", edit: func(file, _, _ members) { delete(file, "dim") }},
+		{name: "dim as a number", edit: set("dim", 40)},
+		{name: "dim with no least", edit: set("dim", members{"most": 40})},
+		{name: "dim with no most", edit: set("dim", members{"least": 30})},
+		{name: "dim of 0", edit: set("dim", members{"least": 0, "most": 40})},
+		{name: "dim to 0", edit: set("dim", members{"least": 30, "most": 0})},
+		{name: "dim from past 100", edit: set("dim", members{"least": 100.1, "most": 40})},
+		{name: "dim past 100", edit: set("dim", members{"least": 30, "most": 100.1})},
+		{name: "unknown member of dim", edit: set("dim", members{
+			"least": 30, "most": 40, "why": "The edge.",
+		})},
 		{name: "rules as members", edit: set("rules", members{})},
 		{name: "no rule in the list", edit: set("rules", make([]any, 0))},
 		{name: "a rule that is a path", edit: set("rules", []any{page})},
@@ -339,6 +383,9 @@ func TestContrastSchemaRefusesEachFault(t *testing.T) {
 		{name: "why is a number", edit: setText("why", 1)},
 		{name: "why is empty", edit: setText("why", "")},
 		{name: "size of what is no text", edit: setShape("size", 18)},
+		{name: "size of what is dim", edit: func(_, _, shape members) {
+			shape["use"], shape["size"], shape["weight"] = "dim", 18, 400
+		}},
 		{name: "weight of what is no text", edit: setShape("weight", 400)},
 		{name: "when is one choice", edit: setShape("when", members{"theme": "dark"})},
 		{name: "when is empty", edit: setShape("when", make([]any, 0))},
@@ -368,11 +415,22 @@ func TestContrastSchemaDescribesEveryMember(t *testing.T) {
 	t.Parallel()
 
 	contrastRules().describes(t, []string{
-		"", "/$schema", "/nontext", "/rules", "/rules/*", "/rules/*/on", "/rules/*/on/*",
-		"/rules/*/size", "/rules/*/token", "/rules/*/use", "/rules/*/weight", "/rules/*/when",
-		"/rules/*/when/*", "/rules/*/when/*/context", "/rules/*/when/*/medium",
-		"/rules/*/when/*/theme", "/rules/*/why",
+		"", "/$schema", "/dim", "/dim/least", "/dim/most", "/nontext", "/rules", "/rules/*",
+		"/rules/*/on", "/rules/*/on/*", "/rules/*/size", "/rules/*/token", "/rules/*/use",
+		"/rules/*/weight", "/rules/*/when", "/rules/*/when/*", "/rules/*/when/*/context",
+		"/rules/*/when/*/medium", "/rules/*/when/*/theme", "/rules/*/why",
 	})
+}
+
+func TestContrastSchemaSaysWhatEachUseIs(t *testing.T) {
+	t.Parallel()
+
+	use := contrastRules().readSchema(t).Properties["rules"].Items.Properties["use"]
+	for _, value := range use.Enum {
+		if !strings.Contains(use.Description, fmt.Sprintf(" %v: ", value)) {
+			t.Errorf("the schema does not say what %v is", value)
+		}
+	}
 }
 
 func TestContrastSchemaNamesTheChoicesOfTheDocument(t *testing.T) {
@@ -418,21 +476,27 @@ func (shown view) signedPairs(t *testing.T) []contrast.Pair {
 		default:
 		}
 
-		most := math.Inf(1)
-		if signed.size > 36 {
-			most = 90
-		}
-
 		if measured != unmeasured {
 			pairs = append(pairs, contrast.Pair{
 				Token: "color." + signed.token, Ground: "color." + signed.ground, Use: signed.use,
 				Size: signed.size, Weight: signed.weight,
-				Lc: measured, Least: signed.least, Most: most,
+				Lc: measured, Least: signed.least, Most: signed.most(),
 			})
 		}
 	}
 
 	return pairs
+}
+
+func (signed *signedPair) most() float64 {
+	switch {
+	case signed.use == dim:
+		return 40
+	case signed.size > 36:
+		return 90
+	default:
+		return math.Inf(1)
+	}
 }
 
 func contrastRules() decision {
@@ -624,6 +688,8 @@ func signedPairs() []signedPair {
 		{"border.layer.front", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
 		{"border.layer.front", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
 		{"border.layer.front", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},
+		{"border.control.disabled", "surface.page", dim, 0, 0, 30, 32.6, -34.1, -34.8},
+		{"border.control.disabled", "surface.raised", dim, 0, 0, 30, 38.6, -32.8, -32.8},
 		{"focus.ring", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
 		{"focus.ring", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
 		{"focus.ring", "surface.pressed", shape, 0, 0, 45, 91, -96.4, -96.4},

@@ -113,7 +113,7 @@ progress {
 
 .button:disabled,
 .field:disabled {
-  border: var(--edge-rest) var(--edge-disabled) var(--color-border-control);
+  border: var(--edge-rest) var(--edge-disabled) var(--color-border-control-disabled);
   background-color: transparent;
   color: var(--color-text-disabled);
   opacity: 1;
@@ -228,6 +228,8 @@ where an accent of yours may not be seen. Leave it to the browser:
     59.7 in Brand. No style takes it yet: say the same in words that are not a hint;
   - text over 36 px, in `--color-text-display`, on the white of a sheet whose ground the browser
     leaves out: 93.4, where a large text may have 90 at the most.
+- The dashed edge of a disabled control has Lc 40.6 on the white of such a sheet, where 40 is its most.
+  The edge of one that answers has 66.8 there, so the two stay apart.
 - Print a proof of a Brand page before a print run. A large black field does not come out the
   same on every paper.
 

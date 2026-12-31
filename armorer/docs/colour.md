@@ -48,10 +48,11 @@ crests, and each halo close to its line. Logos, text, icons, controls, states an
 ## Lines and edges
 
 - **A line that parts takes `color.border.structure`, and an edge `color.border.control`** when the
-  thing can be pressed or typed in. A menu, a dialog
-  or a window in front has `color.border.layer.front`, and so has the window under its menu; a window
-  behind has the grey of a control. The inner side of that ink always meets the ground of the page; the
-  outer one can cross a filled button or a highlight, of the same ink, and is not seen there.
+  thing can be pressed or typed in. Once it does not answer, its edge is dashed, `edge.disabled`, and
+  takes `color.border.control.disabled`, dimmer than any edge that answers. A menu, a dialog or a window
+  in front has `color.border.layer.front`, and so has the window under its menu; a window behind has the
+  grey of a control. The inner side of that ink always meets the ground of the page; the outer one can
+  cross a filled button or a highlight, of the same ink, and is not seen there.
 - **The colour of a line never says alone that a thing can be pressed.** Close its edge on its four
   sides, or give it a mark, an underline or a sign beside its word. A line that parts stays open, but
   for the frame of a cover and the outer lines of a dialog.
@@ -60,10 +61,13 @@ crests, and each halo close to its line. Logos, text, icons, controls, states an
 
 Contrast is measured in Lc, by APCA. A text has what the level Gold of ARC asks for its size and
 its weight. The ring of focus, an icon, a line, an edge and each part of a drawing have Lc 45 or
-more against what is next to them. Today a line can have less on one side: the edge of a layer in
-front, down to 0 where it crosses a filled button or a highlight; and the line that something stands
-on, as a run of a chart, or the part that is done of a progress bar, 38.3 in light and 42.9 in dark
-and in Brand.
+more against what is next to them. **Only `color.border.control.disabled` may have less,** from Lc 30 to
+Lc 40: it is seen, and stays behind `color.border.control`.
+
+Today some lines fall short of it on one side, and that is no rule to draw others by: the edge of a layer
+in front, down to 0 where it crosses a filled button or a highlight; the line that a run of a chart stands
+on, 24 in light and 0 in dark and in Brand; and the line of a progress bar, under the part that is done,
+38.3 in light and 42.9 in dark and in Brand.
 
 Each pair in [`tokens/contrast.json`](../tokens/contrast.json) holds, at the size and the weight
 that it gives. What misses at another size, or on white paper, is in

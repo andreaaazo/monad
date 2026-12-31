@@ -15,6 +15,7 @@
     --color-action-primary-hover: light-dark(oklch(0.3 0.0155 282.93), oklch(0.9 0.0068 310.52));
     --color-action-primary-pressed: light-dark(oklch(0.38 0.0183 286.61), oklch(0.86 0.0077 308.68));
     --color-border-control: light-dark(oklch(0.6 0.0141 296.73), oklch(0.7 0.0117 301.32));
+    --color-border-control-disabled: light-dark(oklch(0.77 0.0099 304.54), oklch(0.6 0.0141 296.73));
     --color-border-control-hover: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
     --color-border-control-pressed: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
     --color-border-layer-front: light-dark(oklch(0.2 0.0121 278.34), oklch(0.95 0.0055 312.81));
@@ -72,6 +73,7 @@
     --color-action-primary-hover: oklch(0.9 0.0068 310.52);
     --color-action-primary-pressed: oklch(0.86 0.0077 308.68);
     --color-border-control: oklch(0.7 0.0117 301.32);
+    --color-border-control-disabled: oklch(0.6 0.0141 296.73);
     --color-border-control-hover: oklch(0.95 0.0055 312.81);
     --color-border-control-pressed: oklch(0.95 0.0055 312.81);
     --color-border-layer-front: oklch(0.95 0.0055 312.81);

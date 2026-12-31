@@ -242,7 +242,7 @@ func TestTheRulesOfTheWebPageDrawTheseLinesAlone(t *testing.T) {
 		"border-color: var(--color-border-control-pressed)",
 		"outline: var(--edge-attention) solid var(--color-focus-ring)",
 		"outline-offset: var(--edge-gap)",
-		"border: var(--edge-rest) var(--edge-disabled) var(--color-border-control)",
+		"border: var(--edge-rest) var(--edge-disabled) var(--color-border-control-disabled)",
 		"border-color: GrayText",
 		"border: var(--mark-ring) solid CanvasText",
 	}

@@ -65,8 +65,9 @@ In a window, that of a program too:
   `color.action.primary`, or with `color.action.destructive.pressed` where it confirms a removal. While
   what it opened is open it has no fill, and its line is `edge.attention`.
 - **An error is a line, a sign and a sentence** that says what to do.
-- **What does not answer is dashed, `edge.disabled`, with no ground,** and its words are in
-  `color.text.disabled`. Dashes say nothing else: the place to drop a file has a whole line.
+- **What does not answer is dashed, `edge.disabled`, with no ground,** its edge in
+  `color.border.control.disabled` and its words in `color.text.disabled`. Dashes say nothing else: the
+  place to drop a file has a whole line.
 - **What can only be read is plain text beside its name,** with no edge. Where a reader would expect to
   change it, a sentence says why they cannot.
 

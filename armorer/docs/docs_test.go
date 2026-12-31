@@ -6,7 +6,6 @@
 package docs
 
 import (
-	"encoding/json/v2"
 	"maps"
 	"math"
 	"os"
@@ -133,23 +132,30 @@ func TestThePageOfColorPutsEachColorOfTheBrandWhereTheRolesDo(t *testing.T) {
 	}
 }
 
-func TestThePageOfColorGivesTheLeastContrast(t *testing.T) {
+func TestThePageOfColorGivesItsLimits(t *testing.T) {
 	t.Parallel()
 
-	pairs := new(struct {
-		Nontext float64 `json:"nontext"`
-	})
-
-	err := json.Unmarshal([]byte(read(t, pairsFile)), pairs)
+	pairs, err := contrast.ReadPairs([]byte(read(t, pairsFile)))
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	said := regexp.MustCompile(`Lc ([0-9.]+)`).FindAllStringSubmatch(pages(t)[colorPage], -1)
-	want := strconv.FormatFloat(pairs.Nontext, 'f', -1, 64)
+	said := regexp.MustCompile(`Lc [0-9.]+`).FindAllString(pages(t)[colorPage], -1)
 
-	if len(said) != 1 || said[0][1] != want {
-		t.Errorf("%s gives the least contrasts %q, want %s", colorPage, said, want)
+	want := make([]string, 0, len(said))
+	for _, limit := range []float64{pairs.Nontext, pairs.Dim.Least, pairs.Dim.Most} {
+		want = append(want, "Lc "+strconv.FormatFloat(limit, 'f', -1, 64))
+	}
+
+	if !slices.Equal(said, want) {
+		t.Errorf("%s gives the limits %q, want %q", colorPage, said, want)
+	}
+
+	for _, rule := range pairs.Rules {
+		isDim := strings.Contains(pages(t)[colorPage], "**Only `"+rule.Token+"` may have less,**")
+		if isDim != (rule.Use == contrast.Dim) {
+			t.Errorf("%s says that %s is dim: %t", colorPage, rule.Token, isDim)
+		}
 	}
 }
 
@@ -159,22 +165,28 @@ func TestThePageOfColorGivesWhatMissesTheLeastContrast(t *testing.T) {
 	page := strings.Join(strings.Fields(pages(t)[colorPage]), " ")
 
 	said := regexp.MustCompile(`down to ([0-9.]+) where it crosses a filled button or a ` +
-		`highlight; .* the part that is done of a progress bar, ` +
+		`highlight; the line that a run of a chart stands on, ` +
+		`([0-9.]+) in light and ([0-9.]+) in dark and in Brand; and the line of a ` +
+		`progress bar, under the part that is done, ` +
 		`([0-9.]+) in light and ([0-9.]+) in dark and in Brand`).FindStringSubmatch(page)
 	if said == nil {
 		t.Fatalf("%s does not say which lines miss the least contrast", colorPage)
 	}
 
-	bars := [4]string{1: said[2], 2: said[3], 3: said[3]}
+	runs := [4]string{1: said[2], 2: said[3], 3: said[3]}
+	bars := [4]string{1: said[4], 2: said[5], 3: said[5]}
 
-	const front, fill = "color.border.layer.front", "color.action.primary.$root"
+	const front, fill, run = "color.border.layer.front", "color.action.primary.$root",
+		"color.data.series.$root"
 
 	for _, permutation := range permutations(t) {
 		seen := shownIn(permutation)
-		got := [3]string{said[1], said[1], bars[columnOf(permutation.Input)]}
-		want := [3]string{
+		column := columnOf(permutation.Input)
+		got := [4]string{said[1], said[1], runs[column], bars[column]}
+		want := [4]string{
 			lc(t, seen, front, fill),
 			lc(t, seen, front, "color.surface.highlight"),
+			lc(t, seen, structure, run),
 			lc(t, seen, fill, structure),
 		}
 

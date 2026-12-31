@@ -134,9 +134,9 @@ theme, context, medium and motion: there are 60.
     a default that is no context, and a text in place of a color: they do not carry down the type of
     a group, so a text passes as a font family. The reader refuses each, and says where: a schema
     that refuses names only the file.
-- **`contrast_test.go` holds the 112 signed rows,** each with its use, size, weight, least contrast
-  and Lc in light, in dark and in Brand, and compares them whole with every view: 6600
-  measures, 110 in each, since two rows are of light alone and two of dark and Brand. On a sheet a
+- **`contrast_test.go` holds the 114 signed rows,** each with its use, size, weight, least contrast
+  and Lc in light, in dark and in Brand, and compares them whole with every view: 6720
+  measures, 112 in each, since two rows are of light alone and two of dark and Brand. On a sheet a
   state has the Lc of the ink of the text on the same ground, and a ground with no row of that ink
   is said by its name. The Lc are those the user signed; the least ones were worked out apart, from
   ARC's page. A row and its value changed together pass, as in the table of the colours.
@@ -150,7 +150,7 @@ theme, context, medium and motion: there are 60.
     words by itself, to 53.4; one that did not would leave them at 7.6.
   - Every colour role of every view has a pair, as a token or as a ground: a new role fails until
     it has one, a colour with an `alpha` too, which no pair may name: it takes an exception by name.
-  - Fifteen seeded faults change one token in memory, and the test expects exactly the pairs and the
+  - Nineteen seeded faults change one token in memory, and the test expects exactly the pairs and the
     gaps they break: one that breaks nothing shows that the checks do not refuse too much. Three hold
     the weights: an error at 69.99 for 70, refused as a label alone, one at 59.77 for 60, refused as
     a strong word too, and a destructive fill that leaves its label 69.87 for 70. A fault on a token
@@ -175,7 +175,7 @@ theme, context, medium and motion: there are 60.
   the file passes, each edge passes, each fault is refused, and the schema describes each member. One
   test asks for the file and then for its edges, which start from it: it stops on the error of the
   file. Every fault changes one member of the real file, and stops the test when it changes nothing.
-- `sheet_test.go` reads the style sheet as text: its properties are the 33 roles and the 29 lengths and
+- `sheet_test.go` reads the style sheet as text: its properties are the 34 roles and the 29 lengths and
   no other, never a `--window-*`, the order of its layers, and `light` before `dark`. No browser shows
   that last one, since a browser always has a preference. It holds each `--color-` name in `README.md`
   and `docs/web.md` to a property of the sheet, and the one that the second says Brand leaves out to
@@ -197,7 +197,7 @@ theme, context, medium and motion: there are 60.
     them, and 6 beside the line of a product that sets `color-scheme: light dark` on `:root`. That
     line takes `only` away, so the page of a light system turns dark there: it is what shows that
     the browser does impose dark, and that the test is not asking for nothing;
-  - in each one, the 33 roles, the ground and the ink that are drawn, and a native field, dark where
+  - in each one, the 34 roles, the ground and the ink that are drawn, and a native field, dark where
     it must be. A role that is no alias is not read here, and an alias whose colour has an
     `alpha` is red until `computed` can write one. The field is left out of a theme inside Brand, which
     is not supported: it follows its own section;
@@ -264,7 +264,7 @@ theme, context, medium and motion: there are 60.
     track and the box of a native control in the palette of the system there, and an accent of ours
     was black on black, or white on white in Brand. Chromium drops the forced colours as it prints
     (`Document::InForcedColorsMode`), yet the media query still says that they are active. So the
-    rule says `screen`: without it a bar of Brand prints black on Void Black. The 33 roles are read
+    rule says `screen`: without it a bar of Brand prints black on Void Black. The 34 roles are read
     on paper there too, in the same 117 combinations: the states print in the ink of the text also
     for a reader with forced colours. The native field is not: it stays in the palette of the
     system.

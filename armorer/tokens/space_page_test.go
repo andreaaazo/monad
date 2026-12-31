@@ -214,7 +214,7 @@ func TestThePageOfSpaceNamesTheEdgesFromTheThinnest(t *testing.T) {
 func TestThePageOfSpaceTakesEachNameByItsUse(t *testing.T) {
 	t.Parallel()
 
-	for start, uses := range map[string][]string{
+	wantNamesByUse(t, spacePage, map[string][]string{
 		"**Space parts two groups,": {"^A control or a row at rest", "^A line that parts"},
 		"**What is chosen has the ground": {
 			"what is chosen, and the plate", "the name of what is chosen",
@@ -227,21 +227,23 @@ func TestThePageOfSpaceTakesEachNameByItsUse(t *testing.T) {
 		"**The pointer changes the ink": {
 			"^A control or a row at rest", "^Labels on an ink fill",
 		},
-		"**The ring of the focus stands":    {"^The focus indicator", "^The ground left between"},
-		"**What does not answer is dashed,": {"^What does not answer", "^Disabled labels"},
-		"**One layer is in front,":          {"^Where to look now", "^A control or a row at rest"},
-	} {
-		want := make([]string, 0, len(uses))
-		for _, use := range uses {
-			for _, path := range tokensThatSay(t, use) {
-				want = append(want, roleName(path))
-			}
-		}
+		"**The ring of the focus stands": {"^The focus indicator", "^The ground left between"},
+		"**What does not answer is dashed,": {
+			"^What does not answer", "^The edge of what does not answer", "^Disabled labels",
+		},
+		"**One layer is in front,": {"^Where to look now", "^A control or a row at rest"},
+	})
+}
 
-		if got := namesInOrder(itemOf(t, readPage(t, spacePage), start)); !slices.Equal(got, want) {
-			t.Errorf("%s names %q in the item %q, want %q", spacePage, got, start, want)
-		}
-	}
+func TestThePageOfColorTakesEachEdgeByItsUse(t *testing.T) {
+	t.Parallel()
+
+	wantNamesByUse(t, "docs/colour.md", map[string][]string{
+		"**A line that parts takes": {
+			"^A line that parts", "^The edge of what can be pressed", "^What does not answer",
+			"^The edge of what does not answer", "^The edge of the layer that answers",
+		},
+	})
 }
 
 func TestThePageOfSpaceGivesEachTaskItsColumns(t *testing.T) {
@@ -292,6 +294,23 @@ func TestThePageOfSpaceGivesTheHeightOfARow(t *testing.T) {
 				data.line+2*pixels(lengths["space.read-row"]),
 			),
 		)
+	}
+}
+
+func wantNamesByUse(t *testing.T, page string, items map[string][]string) {
+	t.Helper()
+
+	for start, uses := range items {
+		want := make([]string, 0, len(uses))
+		for _, use := range uses {
+			for _, path := range tokensThatSay(t, use) {
+				want = append(want, roleName(path))
+			}
+		}
+
+		if got := namesInOrder(itemOf(t, readPage(t, page), start)); !slices.Equal(got, want) {
+			t.Errorf("%s names %q in the item %q, want %q", page, got, start, want)
+		}
 	}
 }
 

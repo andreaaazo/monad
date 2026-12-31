@@ -19,6 +19,7 @@ import (
 
 // The refusals of a file of pairs, and of the input and the tokens it is measured on.
 var (
+	ErrDim      = errors.New("contrast: no limits of what is dim, above 0 and under nontext")
 	ErrGamut    = errors.New("contrast: color outside sRGB")
 	ErrGround   = errors.New("contrast: rule without a ground")
 	ErrInput    = errors.New("contrast: input without a choice that a rule names")
@@ -44,11 +45,20 @@ type Pair struct {
 	Most   float64
 }
 
+// Limits are the least and the most contrast of a use that has both in the file.
+type Limits struct {
+	Least float64 `json:"least"`
+	Most  float64 `json:"most"`
+}
+
 // Pairs is the content of a file of pairs. Nontext is the least contrast of what is no text.
+// Dim holds the limits of what is no text and does not answer: its most is under Nontext, so
+// it stays behind every shape that does.
 type Pairs struct {
 	Schema  string  `json:"$schema"`
 	Rules   []Rule  `json:"rules"`
 	Nontext float64 `json:"nontext"`
+	Dim     Limits  `json:"dim"`
 }
 
 // Rule names the grounds, On, that a token may sit on for one use. A text has the smallest
@@ -65,7 +75,8 @@ type Rule struct {
 }
 
 // ReadPairs decodes a file of pairs. It refuses an unknown or repeated member, and each absence
-// that would let a pair pass: of the least contrast, of the rules, of a ground, of a known use.
+// that would let a pair pass: of a limit of what is no text, of the rules, of a ground, of a
+// known use.
 func ReadPairs(content []byte) (*Pairs, error) {
 	pairs := new(Pairs)
 
@@ -76,6 +87,11 @@ func ReadPairs(content []byte) (*Pairs, error) {
 
 	if pairs.Nontext <= 0 {
 		return nil, ErrNontext
+	}
+
+	if dim := pairs.Dim; dim.Least <= 0 || dim.Least >= dim.Most ||
+		dim.Most >= pairs.Nontext {
+		return nil, ErrDim
 	}
 
 	if len(pairs.Rules) == 0 {
@@ -107,7 +123,7 @@ func (pairs *Pairs) Measure(input dtcg.Input, tokens []dtcg.Token) ([]Pair, erro
 	measured := make([]Pair, 0)
 
 	for index := range pairs.Rules {
-		ofRule, err := pairs.Rules[index].measure(pairs.Nontext, input, colors)
+		ofRule, err := pairs.Rules[index].measure(pairs, input, colors)
 		if err != nil {
 			return nil, err
 		}
@@ -149,9 +165,9 @@ func (rule *Rule) check() error {
 	switch {
 	case len(rule.On) == 0:
 		return refuse(ErrGround, rule.Token)
-	case !slices.Contains([]Use{Body, Nontext, Spot, Text}, rule.Use):
+	case !slices.Contains([]Use{Body, Dim, Nontext, Spot, Text}, rule.Use):
 		return refuse(ErrUse, rule.Token)
-	case rule.Use == Nontext && (rule.Size != 0 || rule.Weight != 0):
+	case !rule.Use.isText() && (rule.Size != 0 || rule.Weight != 0):
 		return refuse(ErrSized, rule.Token)
 	default:
 		return nil
@@ -159,7 +175,7 @@ func (rule *Rule) check() error {
 }
 
 func (rule *Rule) measure(
-	nontext float64,
+	pairs *Pairs,
 	input dtcg.Input,
 	colors map[string]dtcg.Color,
 ) ([]Pair, error) {
@@ -168,7 +184,7 @@ func (rule *Rule) measure(
 		return nil, err
 	}
 
-	least, most, err := rule.limits(nontext)
+	least, most, err := rule.limits(pairs)
 	if err != nil {
 		return nil, err
 	}

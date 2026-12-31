@@ -246,7 +246,7 @@ func TestEachInkOfATextHasAStyle(t *testing.T) {
 	taken, left := takenInks(t), make([]string, 0)
 
 	for _, rule := range rules.Rules {
-		if rule.Use != contrast.Nontext && !slices.Contains(taken, rule.Token) {
+		if rule.Size > 0 && !slices.Contains(taken, rule.Token) {
 			left = append(left, rule.Token)
 		}
 	}
@@ -299,6 +299,9 @@ func TestReadersOfTheStylesAreToldTheirNumbers(t *testing.T) {
 			largeOver, light("text.display", "white"), 90,
 		},
 		itemOf(t, page, "The class of a text"): {largeOver},
+		itemOf(t, page, "The dashed edge"): {
+			light("border.control.disabled", "white"), 40, light("border.control.$root", "white"),
+		},
 		itemOf(t, page, "Selected text"): {
 			largeOver, 90, light("text.inverse", "surface.highlight"),
 			dark("text.inverse", "surface.highlight"),

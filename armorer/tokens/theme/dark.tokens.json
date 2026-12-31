@@ -30,6 +30,10 @@
           "$description": "The edge of what can be pressed or typed in, at rest; a window that is behind too, since pressing it brings it in front. Never a line that parts.",
           "$value": "{primitive.neutral.70}"
         },
+        "disabled": {
+          "$description": "The edge of what does not answer: dashed, and dimmer than any that does.",
+          "$value": "{primitive.neutral.60}"
+        },
         "hover": {
           "$description": "The edge of a control under the pointer, or of one that has something open.",
           "$value": "{primitive.neutral.95}"
@@ -136,7 +140,7 @@
     },
     "text": {
       "disabled": {
-        "$description": "Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control loses its fill and keeps its edge, dashed, and its tick or its dot takes this ink.",
+        "$description": "Disabled labels, at weight 500 or heavier: non-fluent text by ARC Gold (its lookup less Lc 20, never under 30); a disabled control loses its fill, its tick or its dot takes this ink, and its dashed edge color.border.control.disabled.",
         "$value": "{primitive.neutral.77}"
       },
       "display": {

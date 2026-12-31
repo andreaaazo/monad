@@ -24,9 +24,11 @@ const (
 type Use string
 
 // The uses. Body is a block of more than two lines, Text any other text that is content, Spot
-// text that is no content, as a placeholder or a disabled label, and Nontext all the rest.
+// text that is no content, as a placeholder or a disabled label. Dim is no text and does not
+// answer, as the edge of a disabled control, and Nontext is all the rest.
 const (
 	Body    Use = "body"
+	Dim     Use = "dim"
 	Nontext Use = "nontext"
 	Spot    Use = "spot"
 	Text    Use = "text"
@@ -37,14 +39,22 @@ type tableRow struct {
 	least [9]float64
 }
 
+func (use Use) isText() bool {
+	return use != Nontext && use != Dim
+}
+
 // limits gives the least and the most contrast of a rule: of the file for what is no text, and
 // by the level Gold of ARC for a text. Between two sizes of the table it takes the smaller one,
 // which asks more.
-func (rule *Rule) limits(nontext float64) (least, most float64, err error) {
+func (rule *Rule) limits(pairs *Pairs) (least, most float64, err error) {
 	most = math.Inf(1)
 
 	if rule.Use == Nontext {
-		return nontext, most, nil
+		return pairs.Nontext, most, nil
+	}
+
+	if rule.Use == Dim {
+		return pairs.Dim.Least, pairs.Dim.Most, nil
 	}
 
 	least = inTable(rule.Size, rule.Weight)

@@ -23,6 +23,7 @@ func TestReadPairsGivesEveryMember(t *testing.T) {
 	got, err := ReadPairs([]byte(`{
 		"$schema": "./any.schema.json",
 		"nontext": 45.5,
+		"dim": {"least": 24.5, "most": 40.5},
 		"rules": [
 			{
 				"on": ["a.ground", "a.other"],
@@ -33,7 +34,8 @@ func TestReadPairsGivesEveryMember(t *testing.T) {
 				"when": [{"mode": "night"}, {"mode": "day", "place": "home"}],
 				"why": "A hint."
 			},
-			{"on": ["a.ground"], "token": "a.edge", "use": "nontext"}
+			{"on": ["a.ground"], "token": "a.edge", "use": "nontext"},
+			{"on": ["a.ground"], "token": "a.dash", "use": "dim"}
 		]
 	}`))
 	if err != nil {
@@ -43,6 +45,7 @@ func TestReadPairsGivesEveryMember(t *testing.T) {
 	want := &Pairs{
 		Schema:  "./any.schema.json",
 		Nontext: 45.5,
+		Dim:     Limits{Least: 24.5, Most: 40.5},
 		Rules: []Rule{
 			{
 				On: []string{
@@ -57,6 +60,7 @@ func TestReadPairsGivesEveryMember(t *testing.T) {
 				Why:    "A hint.",
 			},
 			{On: []string{"a.ground"}, Token: "a.edge", Use: Nontext},
+			{On: []string{"a.ground"}, Token: "a.dash", Use: Dim},
 		},
 	}
 	if !reflect.DeepEqual(got, want) {
@@ -70,11 +74,14 @@ func TestReadPairsRefusesWhatWouldLetPairsPass(t *testing.T) {
 	const (
 		rule  = `{"on":["b"],"token":"a","use":"nontext"}`
 		sized = `{"on":["b"],"token":"a","use":"nontext",`
+		dash  = `{"on":["b"],"token":"a","use":"dim",`
+		dim   = `"dim":{"least":25,"most":40},`
 	)
 
 	texts := map[error]string{
 		ErrGround:  `contrast: rule without a ground: "a"`,
 		ErrNontext: "contrast: no least contrast above 0 for what is no text",
+		ErrDim:     "contrast: no limits of what is dim, above 0 and under nontext",
 		ErrRules:   "contrast: no rule",
 		ErrSized:   `contrast: size or weight of what is no text: "a"`,
 		ErrUse:     `contrast: unknown use: "a"`,
@@ -89,9 +96,26 @@ func TestReadPairsRefusesWhatWouldLetPairsPass(t *testing.T) {
 		{want: ErrNontext, name: "null", content: `{"nontext":null,"rules":[` + rule + `]}`},
 		{want: ErrNontext, name: "nontext 0", content: `{"nontext":0,"rules":[` + rule + `]}`},
 		{want: ErrNontext, name: "below 0", content: `{"nontext":-1,"rules":[` + rule + `]}`},
-		{want: ErrRules, name: "no rules", content: `{"nontext":45}`},
-		{want: ErrRules, name: "rules null", content: `{"nontext":45,"rules":null}`},
-		{want: ErrRules, name: "rules empty", content: `{"nontext":45,"rules":[]}`},
+		{want: ErrDim, name: "no dim", content: `{"nontext":45,"rules":[` + rule + `]}`},
+		{want: ErrDim, name: "dim null", content: `{"nontext":45,"dim":null}`},
+		{want: ErrDim, name: "no least", content: `{"nontext":45,"dim":{"most":40}}`},
+		{want: ErrDim, name: "no most", content: `{"nontext":45,"dim":{"least":25}}`},
+		{want: ErrDim, name: "least 0", content: `{"nontext":45,"dim":{"least":0,"most":40}}`},
+		{
+			want: ErrDim, name: "one contrast alone",
+			content: `{"nontext":45,"dim":{"least":40,"most":40}}`,
+		},
+		{
+			want: ErrDim, name: "as loud as what answers",
+			content: `{"nontext":45,"dim":{"least":25,"most":45}}`,
+		},
+		{
+			want: ErrDim, name: "louder than what answers",
+			content: `{"nontext":45,"dim":{"least":25,"most":60}}`,
+		},
+		{want: ErrRules, name: "no rules", content: `{` + dim + `"nontext":45}`},
+		{want: ErrRules, name: "rules null", content: `{` + dim + `"nontext":45,"rules":null}`},
+		{want: ErrRules, name: "rules empty", content: `{` + dim + `"nontext":45,"rules":[]}`},
 		{want: ErrGround, name: "no on", content: `{"token":"a","use":"nontext"}`},
 		{want: ErrGround, name: "on null", content: `{"on":null,"token":"a","use":"nontext"}`},
 		{want: ErrGround, name: "on empty", content: `{"on":[],"token":"a","use":"nontext"}`},
@@ -103,13 +127,15 @@ func TestReadPairsRefusesWhatWouldLetPairsPass(t *testing.T) {
 		{want: ErrUse, name: "another case", content: `{"on":["b"],"token":"a","use":"Text"}`},
 		{want: ErrSized, name: "size", content: sized + `"size":18}`},
 		{want: ErrSized, name: "weight", content: sized + `"weight":400}`},
+		{want: ErrSized, name: "size of what is dim", content: dash + `"size":18}`},
+		{want: ErrSized, name: "weight of what is dim", content: dash + `"weight":400}`},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
 
 			content := testCase.content
-			if !slices.Contains([]error{ErrNontext, ErrRules}, testCase.want) {
-				content = `{"nontext":45,"rules":[` + content + `]}`
+			if !slices.Contains([]error{ErrNontext, ErrDim, ErrRules}, testCase.want) {
+				content = `{` + dim + `"nontext":45,"rules":[` + content + `]}`
 			}
 
 			_, err := ReadPairs([]byte(content))
@@ -184,6 +210,30 @@ func TestMeasureGivesEachPairOnEachGround(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("got %+v, want %+v", got, want)
+	}
+}
+
+func TestMeasureKeepsWhatIsDimBetweenItsLimits(t *testing.T) {
+	t.Parallel()
+
+	pairs := &Pairs{Nontext: 45, Dim: Limits{Least: 25, Most: 40}, Rules: []Rule{
+		{Token: "dash", On: []string{"white"}, Use: Dim},
+	}}
+
+	for lightness, want := range map[float64]bool{
+		0.7684: false, 0.7716: true, 0.8561: true, 0.8592: false,
+	} {
+		got, err := pairs.Measure(nil, []dtcg.Token{
+			{Path: "dash", Value: dtcg.Color{Lightness: lightness}},
+			{Path: "white", Value: dtcg.Color{Lightness: 1}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if len(got) != 1 || got[0].Least != 25 || got[0].Most != 40 || got[0].Holds() != want {
+			t.Errorf("a dash at %v is %+v, want one pair that holds: %t", lightness, got, want)
+		}
 	}
 }
 

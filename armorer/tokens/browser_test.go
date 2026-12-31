@@ -765,7 +765,7 @@ func webPageParts() map[string]string {
 
 	for _, control := range disabledControls() {
 		parts[control+":disabled background-color"] = "rgba(0, 0, 0, 0)"
-		parts[control+":disabled border-color"] = "--color-border-control"
+		parts[control+":disabled border-color"] = "--color-border-control-disabled"
 		parts[control+":disabled border-style"] = "dashed"
 		parts[control+":disabled border-width"] = "1px"
 		parts[control+":disabled color"] = "--color-text-disabled"
