@@ -14,6 +14,7 @@ from steps import (
     BUILD,
     CHECKS,
     DONE,
+    ENDED,
     FOLDER,
     HOST,
     PERSON,
@@ -24,10 +25,14 @@ from steps import (
     answer,
     erase,
     expect,
+    follow,
     give_password,
     hear,
     interview,
+    launch,
     log_in,
+    read_value,
+    reply,
 )
 
 if TYPE_CHECKING:
@@ -48,8 +53,9 @@ STATUS = "sudo sbctl status | grep --count 'Secure Boot:.*Enabled'"
 SWITCH = "SecureBootEnable"
 SYSTEM = f"path:.#nixosConfigurations.{HOST}.config.system.build.toplevel"
 CODE = (
-    "code=$(nix eval --impure --raw --expr"
-    " '(builtins.fromJSON (builtins.readFile /etc/installer.json)).code')"
+    "code=$(nix eval --impure --raw --expr '(builtins.fromJSON"
+    " (builtins.unsafeDiscardStringContext"
+    " (builtins.readFile /etc/installer.json))).code')"
 )
 MONAD = '--override-input monad "$code"'
 
@@ -179,18 +185,22 @@ def prepare(machine: QemuMachine) -> None:
     hear(machine, "no disk was touched", QUESTION)
 
 
+def work(machine: QemuMachine, run: str) -> None:
+    launch(machine, f"(set -o errexit; cd /root/monad; {CODE}; {run})")
+    follow(machine, ENDED, BUILD)
+
+
 def build_others(machine: QemuMachine) -> None:
-    machine.send_console(
-        f"(set -o errexit; cd /root/monad; {CODE};"
-        " mount --mkdir --types erofs /dev/sr0 /run/hosts;"
+    work(
+        machine,
+        "mount --mkdir --types erofs /dev/sr0 /run/hosts;"
         " cp --recursive /run/hosts/. hosts;"
         " for host in $(ls /run/hosts); do"
         f" nix build --no-link {MONAD}"
         " path:.#nixosConfigurations.$host.config.system.build."
         "{toplevel,diskoScript};"
-        ' rm --recursive hosts/$host; done; echo others: "built")\n'
+        " rm --recursive hosts/$host; done",
     )
-    hear(machine, "others: built", BUILD)
 
 
 def format_disks(machine: QemuMachine) -> None:
@@ -211,19 +221,19 @@ def interrupt(machine: QemuMachine) -> None:
 
 def install(machine: QemuMachine) -> None:
     format_disks(machine)
-    answer(machine, DONE, f'echo "key=[$({KEY})]"', BUILD)
-    hear(machine, r"key=\[root 400 root 700\]", BUILD)
+    follow(machine, DONE, BUILD)
+    expect(machine, "key", KEY, "root 400 root 700", BUILD)
 
 
 def build_second(machine: QemuMachine) -> None:
-    machine.send_console(
-        f"(set -o errexit; cd /root/monad; {CODE};"
-        f" sed --in-place 's/Zurich/Rome/' hosts/{HOST}/host.nix;"
+    work(
+        machine,
+        f"sed --in-place 's/Zurich/Rome/' hosts/{HOST}/host.nix;"
         f" system=$(nix build --no-link --print-out-paths {MONAD} {SYSTEM});"
         " nix copy --no-check-sigs --to /mnt $system;"
-        f' echo $system >/mnt{SECOND}; echo second: "built")\n'
+        f" echo $system >/mnt{SECOND}",
     )
-    answer(machine, "second: built", "reboot", BUILD)
+    reply(machine, "reboot")
 
 
 def enter(machine: QemuMachine) -> None:
@@ -235,7 +245,7 @@ def enter(machine: QemuMachine) -> None:
 def ask_status(machine: QemuMachine) -> None:
     machine.send_console(f'echo "status=[$({STATUS})]"\n')
     enter(machine)
-    hear(machine, r"status=\[1\]", BOOT)
+    read_value(machine, "status", "1")
 
 
 def become_root(machine: QemuMachine) -> None:

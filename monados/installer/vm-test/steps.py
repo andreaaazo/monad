@@ -117,7 +117,7 @@ def read_run(machine: QemuMachine) -> str:
     return re.split(BEGAN, read_console(machine))[-1]
 
 
-def hear(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
+def hear(machine: QemuMachine, text: str, timeout: dt.timedelta) -> str:
     said, end = "", time.monotonic() + timeout.total_seconds()
     with machine.nested(f"waiting for {text} to appear on console"):
         while not re.search(text, said):
@@ -126,6 +126,7 @@ def hear(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
                 raise AssertionError(message)
             with suppress(Empty):
                 said += re.sub(KERNEL, "", machine.last_lines.get(timeout=1))
+    return said
 
 
 def follow(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
@@ -267,9 +268,25 @@ def unlock(machine: QemuMachine) -> None:
     raise AssertionError(message)
 
 
-def expect(machine: QemuMachine, name: str, run: str, value: str) -> None:
-    machine.send_console(f'echo "{name}=[$({run})]"\n')
-    hear(machine, rf"{name}=\[{value}\]", BOOT)
+def read_value(
+    machine: QemuMachine, name: str, value: str, timeout: dt.timedelta = BOOT
+) -> None:
+    shown = rf"{name}=\[(?!\$\()([^\]]*)\]"
+    found = re.findall(shown, hear(machine, shown, timeout))[-1]
+    if not re.fullmatch(value, found):
+        message = f"{name} is {found!r}, not {value!r}"
+        raise AssertionError(message)
+
+
+def expect(
+    machine: QemuMachine,
+    name: str,
+    run: str,
+    value: str,
+    timeout: dt.timedelta = BOOT,
+) -> None:
+    reply(machine, f'echo "{name}=[$({run})]"')
+    read_value(machine, name, value, timeout)
 
 
 def log_in(machine: QemuMachine) -> None:
