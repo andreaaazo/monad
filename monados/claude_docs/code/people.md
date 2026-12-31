@@ -29,7 +29,8 @@ machines (the user decided, ADR 0075): no logic (principle 12). Here they are in
   the fields, with the types and descriptions of the home slice: declarations merge.
 - `flake-modules/hosts.nix` gives every host every person, with `_file` set to their
   `person.nix`, so an error names it. A role reads only the person that `user` names: the
-  system holds nothing of another one (a test).
+  system holds nothing of another one (a test), and a server carries `sshKeys` alone
+  (`claude_docs/code/modules/nix/part.md`).
 - `user` refuses a name with no folder, and its type keeps the pattern of a login in its
   description, for who reads the error.
 - A missing field fails when a machine that reads it is built, not before: a person who only
