@@ -933,12 +933,13 @@ func studied(t *testing.T, measure string) (whole map[string]any, date string) {
 			} `json:"results"`
 		}
 		register struct {
-			Conditions map[string]map[string]any `json:"conditions"`
-			Words      map[string]any            `json:"words"`
-			Each       any                       `json:"each"`
-			Rule       any                       `json:"rule"`
-			Statistic  any                       `json:"statistic"`
-			Things     []map[string]any          `json:"things"`
+			Conditions map[string]map[string][]any `json:"conditions"`
+			Limits     map[string][]any            `json:"limits"`
+			Words      map[string]any              `json:"words"`
+			Each       any                         `json:"each"`
+			Rule       any                         `json:"rule"`
+			Statistic  any                         `json:"statistic"`
+			Things     []map[string]any            `json:"things"`
 		}
 	)
 
@@ -962,8 +963,8 @@ func studied(t *testing.T, measure string) (whole map[string]any, date string) {
 	return map[string]any{
 		"kind": "things", "measure": measure, "unit": study.Unit, "better": study.Better,
 		"statistic": register.Statistic, "rule": register.Rule, "each": register.Each,
-		"conditions": register.Conditions[name][table], "words": register.Words[measure],
-		"things": things,
+		"conditions": slices.Concat(register.Limits[measure], register.Conditions[name][table]),
+		"words":      register.Words[measure], "things": things,
 	}, dayOf(t, name)
 }
 

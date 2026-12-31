@@ -260,8 +260,6 @@ decided); no form is copied.
   (measured at each pixel from 320 to 1920). The browser test draws it on both sides of each width. The
   others step at 1200 px, and `docs/web.md` says so: a margin of 2 rem goes there from 55.9 px to 32, and a
   measure of 40 rem takes the column from 528 px to 434 (measured, 2026-12-30).
-- **For the user: may a line have its Lc 45 on one side alone?** The lines that miss it are in
-  `.ai-docs/code/docs/colour.md`, "Open points" (ADR 0164, proposed).
 - **For the user, before 1.0.0:** the words of `docs/web.md` on paper, which nobody signed: the margin goes
   on the sheet, `@page { margin: 48px; }`, and the page has none. The signed drawing does so, and the text
   is 395 px wide; with the margin of the browser and `--page-margin` together, 343 (tried).

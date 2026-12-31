@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0161. The gap inside a control is `space.within-control`, and no member of a result repeats its parent
 
-- Status: Accepted
+- Status: Accepted. Its names are confirmed, 2026-12-31, by the manager session on the user's delegation (ADR 0172)
 - Date: 2026-12-30
 - Area: `design`
 - Decided by: the manager session, on the user's delegation of 2026-12-30; the user confirms the names before 1.0.0

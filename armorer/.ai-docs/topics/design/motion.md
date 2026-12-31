@@ -190,7 +190,7 @@ The one that is missing was looked for before the routes were drawn, and not fou
 - For who designs the dialog: `color.surface.veil` leaves the ground of the page as it is, so its
   lines keep there the contrast of their pairs. Where they cross a filled button or a highlight under
   the veil they have Lc 30.2 in light, 27.2 in dark and 26.2 in Brand, under the 45 on that side: one of the
-  lines of ADR 0164, which waits for the user. Between the lines is the page. A black veil of 10%, as the browser's, took
+  lines of ADR 0164. Between the lines is the page. A black veil of 10%, as the browser's, took
   `color.border.structure` in light from Lc 56.5 to 42.6.
 - For the increment that draws the lines: a line that is seen does not prove that the style sheet
   has the role. With a missing `--color-mark-change`, `border-left-color` alone falls back to the

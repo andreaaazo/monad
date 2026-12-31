@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0123. What the format lacks has one closed schema, and the faces and their weights are primitives
 
-- Status: Accepted
+- Status: Accepted. Its members are confirmed, 2026-12-31, by the manager session on the user's delegation, and what a version promises holds their names and the address of their schema (ADR 0172)
 - Date: 2026-12-24
 - Area: `tokens`
 - Decided by: Claude, approved by the manager session on the user's delegation

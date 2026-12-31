@@ -61,13 +61,14 @@ crests, and each halo close to its line. Logos, text, icons, controls, states an
 
 Contrast is measured in Lc, by APCA. A text has what the level Gold of ARC asks for its size and
 its weight. The ring of focus, an icon, a line, an edge and each part of a drawing have Lc 45 or
-more against what is next to them. **Only `color.border.control.disabled` may have less,** from Lc 30 to
-Lc 40: it is seen, and stays behind `color.border.control`.
+more against what is next to them. **Only `color.border.control.disabled` may have less on both its
+sides,** from Lc 30 to Lc 40: it is seen, and stays behind `color.border.control`.
 
-Today some lines fall short of it on one side, and that is no rule to draw others by: the edge of a layer
-in front, down to 0 where it crosses a filled button or a highlight; the line that a run of a chart stands
-on, 24 in light and 0 in dark and in Brand; and the line of a progress bar, under the part that is done,
-38.3 in light and 42.9 in dark and in Brand.
+**Another line or edge may have less on one side alone,** where something that stands on it, or that it
+crosses, touches it. It has the whole 45 against the ground it is drawn on, and the ring of focus has it on
+each side. Three that have less: the edge of a layer in front, down to 0 where it crosses a filled button
+or a highlight; the line that a run of a chart stands on, 24 in light and 0 in dark and in Brand; and the
+line of a progress bar, under the part that is done, 38.3 in light and 42.9 in dark and in Brand.
 
 Behind a dialog the words have Lc 30 at the most, on purpose, those in `color.text.primary` too: nothing
 there can be used until the dialog closes. `color.surface.veil` does it, with no pair: its contrast is

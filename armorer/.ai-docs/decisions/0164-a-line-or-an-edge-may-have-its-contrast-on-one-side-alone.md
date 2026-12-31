@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0164. A line or an edge may have its contrast on one side alone
 
-- Status: Proposed: it waits for the yes of the user
+- Status: Accepted, 2026-12-31, by the manager session on the user's delegation (ADR 0172)
 - Date: 2026-12-31
 - Area: `design`
 - Decided by: nobody yet. ADR 0006 is of the user, so the user decides
@@ -37,7 +37,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **The pairs do not change:** `tokens/contrast.json` still measures each line at 45 on every ground it may be drawn on. What the exception lets go was in no pair.
 - **Until the answer nothing drawn changes.** The lines stay as they are; `docs/colour.md`, "Contrast", says that they fall short, and that it is no rule to draw others by.
 - With a yes, ADR 0006 names this exception, and that page gives it as a rule. With a no, each of those lines gets its thread, or another colour, in a design of its own.
-- Details: `.ai-docs/code/docs/colour.md`, "Open points".
+- Details: `.ai-docs/code/docs/colour.md`, "A line with its contrast on one side".
 
 ## Rejected
 

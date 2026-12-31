@@ -58,7 +58,7 @@ read, but no list sees what nobody thought of, as a percent over 100 before a re
   `found.jsonl` and two in `internal/result/testdata/sentences.jsonl`.
 - **The words of a refusal,** but for the digits that it asks for: the way out that it gives is
   always tried.
-- **That the words of the register are true:** the 54 that a title can end in stand together to be read,
+- **That the words of the register are true,** as the delay of a simulated line: the 56 that a title can end in stand together to be read,
   in `generated/texts.md`, and `says.json` holds a piece of each table and of each measure, and each was
   read against the documents of monados. Of the words of a measure a cover has `percent` or `difference`,
   by its claim, so the other of the two is held by no test, and neither are the conditions of a table

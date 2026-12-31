@@ -80,18 +80,28 @@ What one role is for is in that list. What one distance, style or measure is for
 From 1.0.0, a name in this list changes only with a major version, and the old one works until the
 major version after it. The changelog says, under "Deprecated", what to take in its place.
 
-- The names of the tokens, except `primitive.*`.
+A name is taken away, or given another meaning, only with a major version too. A new token or class, or
+another value in a style of the text, comes with a minor version; any other value of a token may change
+with a patch.
+
+- The names of the tokens, except `primitive.*`, and of the members in their `$extensions`.
 - In the style sheet: the properties, the classes, `data-theme` and `data-context`, and the layers
   `armorer` and `armorer.paper`.
+- What a claim asks of the box around it: a `container-type`, and `.type-proof`.
 - The shape of the views and of a result, as their schemas give it.
 - The families that `fonts/fonts.css` defines.
 - The choices `theme`, `context`, `medium` and `motion`, and their values.
 - The addresses `tokens/generated/armorer.css`, `tokens/generated/armorer.views.json`,
-  `tokens/armorer.views.schema.json`, `tokens/armorer.resolver.json`, `results/result.schema.json`
-  and `fonts/fonts.css`.
+  `tokens/armorer.views.schema.json`, `tokens/armorer.resolver.json`, `tokens/extensions.schema.json`,
+  `results/result.schema.json` and `fonts/fonts.css`.
 
 A layer cannot have two names, and `color.surface.page`, `color.text.primary` and
 `color.text.display` cannot either: these change only with a break that the changelog explains.
+So do `ink`, `figures`, `ligatures`, `trim` and `wrap` in the views, if the Design Tokens format gives
+one of these names another meaning.
+
+In the files of the tokens an old name gives the value alone. What a token has in `$extensions`, as the
+ink of a style, is at the new name.
 
 Everything else may change in any version: `primitive.*`; the sets of the resolver, and how the token
 files are cut; the layers `armorer.theme` and `armorer.context`; `tokens/contrast.json`,

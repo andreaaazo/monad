@@ -35,7 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - 1.0.0 with the first product built on it: a new token is a minor version; a changed value with the same meaning is a patch, with its pairs measured again and its renders compared;
   - a rename, a removal or a change of meaning is a major version. The old name stays as an alias marked `$deprecated`, for one major version, with its migration and a test that the alias resolves.
 - Why it wins: the protection starts when there is something to protect. It loses nothing for products, which do not exist before 1.0.0.
-- Details: `.ai-docs/topics/design.md`, "System".
+- Details: `.ai-docs/topics/design.md`, "System". An exception, for five members of a style in the views whose name the Design Tokens format may take: ADRs 0135 and 0172.
 
 ## Rejected
 

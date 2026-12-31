@@ -15,15 +15,17 @@ import (
 	"testing"
 )
 
-func TestAVersionNamesOnEachSideWhatTheUserSigned(t *testing.T) {
+func TestAVersionNamesOnEachSideWhatIsDecided(t *testing.T) {
 	t.Parallel()
 
 	kept := []string{
-		"armorer", paperLayer, "color.surface.page", "color.text.display",
-		"color.text.primary", "context", "data-context", "data-theme", "fonts/fonts.css",
-		"fonts/fonts.css", "medium", "motion", "primitive.*", "results/result.schema.json",
-		"theme", "tokens/armorer.resolver.json", "tokens/armorer.views.schema.json",
-		"tokens/generated/armorer.css", "tokens/generated/armorer.views.json",
+		"$extensions", "$extensions", ".type-proof", "armorer", paperLayer,
+		"color.surface.page", "color.text.display", "color.text.primary", "container-type",
+		"context", "data-context", "data-theme", "figures", "fonts/fonts.css",
+		"fonts/fonts.css", "ink", "ligatures", "medium", "motion", "primitive.*",
+		"results/result.schema.json", "theme", "tokens/armorer.resolver.json",
+		"tokens/armorer.views.schema.json", "tokens/extensions.schema.json",
+		"tokens/generated/armorer.css", "tokens/generated/armorer.views.json", "trim", "wrap",
 	}
 	if got := quoted(promised(t), "[^`]+"); !slices.Equal(got, kept) {
 		t.Errorf("README.md promises %q, want %q", got, kept)
@@ -102,6 +104,57 @@ func TestAVersionPromisesEachChoiceOfTheTokens(t *testing.T) {
 
 	if got := quoted(item, `[a-z]+`); !slices.Equal(got, want) {
 		t.Errorf("README.md promises the choices %q, the tokens have %q", got, want)
+	}
+}
+
+func TestAVersionNamesEachMemberThatTheFormatMayTake(t *testing.T) {
+	t.Parallel()
+
+	type object struct {
+		Properties map[string]any `json:"properties"`
+	}
+
+	var (
+		views struct {
+			Definitions map[string]object `json:"definitions"`
+		}
+		ours struct {
+			Properties map[string]object `json:"properties"`
+		}
+	)
+
+	parse(t, read(t, "../tokens/armorer.views.schema.json"), &views)
+	parse(t, read(t, "../tokens/extensions.schema.json"), &ours)
+
+	want := make([]string, 0)
+
+	for name := range ours.Properties["io.github.andreaaazo.armorer"].Properties {
+		if views.Definitions["style"].Properties[name] != nil {
+			want = append(want, name)
+		}
+	}
+
+	slices.Sort(want)
+
+	said := regexp.MustCompile(`that the changelog explains\.\s+So do [^.]+ in the views`).
+		FindString(promised(t))
+	if got := quoted(said, `[a-z]+`); len(want) == 0 || !slices.Equal(got, want) {
+		t.Errorf("README.md says that the format may take %q, a style of ours holds %q", got, want)
+	}
+}
+
+func TestAVersionNamesAClassThatIsThere(t *testing.T) {
+	t.Parallel()
+
+	sheet, names := read(t, sheetName), quoted(promised(t), `\.[a-z-]+`)
+	if len(names) == 0 {
+		t.Error("README.md promises no class by its name")
+	}
+
+	for _, name := range names {
+		if !strings.Contains(sheet, "\n  "+name+" {") {
+			t.Errorf("README.md promises %s, which the sheet does not have", name)
+		}
 	}
 }
 

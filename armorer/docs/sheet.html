@@ -194,7 +194,7 @@
   </head>
   <body>
     <h1>The network of monados, measured against NixOS</h1>
-    <section style="--lanes: 7; --height-of-one: 1.01px; --white-before: 2.4px">
+    <section style="--finding: 392px; --lanes: 7; --height-of-one: 0.976px; --white-before: 2.4px">
       <div class="claim">
         <h2>97% faster</h2>
         <i class="lead"></i>
@@ -204,7 +204,7 @@
       <div class="label">
         <p>to upload with monados than with NixOS: 298&nbsp;Mbit/s, not 151. No run of NixOS is as fast.</p>
         <div><h3>How it was measured</h3><p>Each line is a run, from the lowest; each value is the median of the 3.</p></div>
-        <div><h3>The conditions</h3><p>To a far server on a simulated line, in a virtual machine.</p></div>
+        <div><h3>The conditions</h3><p>To a far server on a simulated line of 100 ms, in a virtual machine.</p></div>
       </div>
       <div class="drawing" role="img" aria-label="On one zero, in Mbit/s. NixOS default, from the lowest: 90.43, 151, 154.4; median 151. monados, from the lowest: 297.3, 298.2, 301.1; median 298.">
         <i class="zero" style="--at: 0; --value: 0"></i>
@@ -224,7 +224,7 @@
         <i class="step" style="--value: 151; --to: 298.2"></i>
       </div>
     </section>
-    <section style="--lanes: 21; --height-of-one: 9.09px; --white-before: 4px">
+    <section style="--finding: 412px; --lanes: 21; --height-of-one: 9.37px; --white-before: 4px">
       <div class="claim">
         <h2>Not clear</h2>
         <i class="fall" style="--value: 22.27"></i>
@@ -232,7 +232,7 @@
       <div class="label">
         <p>if there is more time to find a name with monados than with NixOS: 22.55&nbsp;ms, not 22.27. The runs of the two mix.</p>
         <div><h3>How it was measured</h3><p>Each line is a run, from the lowest; each value is the median of the 10.</p></div>
-        <div><h3>The conditions</h3><p>Right after another name, in a virtual machine.</p></div>
+        <div><h3>The conditions</h3><p>Right after another name, on a simulated line of 20 ms, in a virtual machine.</p></div>
         <p>Network benchmark, 25&nbsp;December&nbsp;2026 <a href="https://github.com/andreaaazo/monad/blob/0603ee219f29795d05afddc10c097feb8c58a598/monados/docs/benchmarks/network.md">github.com/andreaaazo/monad</a></p>
         <p class="whose"><strong>Monad</strong>Andrea Zorzi</p>
       </div>

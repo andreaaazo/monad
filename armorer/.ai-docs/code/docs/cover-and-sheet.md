@@ -69,16 +69,10 @@ and without, with its PDF of one page of A4, tried by hand on 2026-12-30.
   the words at zero, on 18 at the right and on 5 at the left. On 6 a value came less than a capital over
   those words: 4 take the other side of the level, and 2 cannot, "38%" with 36 px and "37%" with 29.
 - **The sheet was filled with each of the 126,** once as its first result and once as its last: 124 are
-  whole. The same two of the slide have no place. In 99 the last result takes height from the first. In
+  whole. The same two of the slide have no place. In 101 the last result takes height from the first. In
   seven the two results are of two studies, and each says its own. "Disks of a server benchmark" takes two
   lines with its day, which never breaks.
-- **What the crit of the cover and of the sheet leaves to the user**
-  (`.ai-docs/reports/crits/2026-12-30-docs-cover-and-sheet.md`, finding 5). The slide and the sheet say the
-  simulated line of the upload since 2026-12-31. Two gaps stay:
-  - **a cover and a title do not say it:** their short form is still "far server", since the yes of the user
-    names the long one alone (the manager session, on the user's delegation, 2026-12-31). "100 ms line"
-    has room on a cover, 565 px of 614; "simulated line" has not, 623;
-  - **the search of a name crosses a simulated line too,** of 20 ms, most of the 22 ms compared, and no
-    word says it.
-
-  Its proposal D is no longer needed: `.ai-docs/topics/design/composition.md`, "Open points".
+- **The crit of the cover and of the sheet** (`.ai-docs/reports/crits/2026-12-30-docs-cover-and-sheet.md`)
+  has nothing open. A slide, a sheet and a page say the simulated line of their result; a cover and a title
+  give its delay alone, "100 ms line", since "simulated line" does not fit (ADR 0172). Its proposal D is no
+  longer needed: `.ai-docs/topics/design/composition.md`, "Open points".

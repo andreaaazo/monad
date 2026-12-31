@@ -59,8 +59,10 @@ data:
   those promised are `armorer` and the one of the rules of `docs/web.md`;
 - the attributes are those of the style sheet, and the choices those of the resolver document, no more
   and no fewer;
-- each name between backticks, on both sides, is one that the user signed, as many times as they wrote it,
-  and each file and folder among them is there;
+- each name between backticks, on both sides, is one that was decided, as many times as it was written, and
+  each file, folder and class among them is there;
+- the members that the Design Tokens format may take are those that a style of the views and
+  `tokens/extensions.schema.json` both have (ADR 0172);
 - `docs/web.md` and `docs/program.md` send there. The three names that are final are held in
   `cmd/generate/`, which refuses an old name for each.
 
