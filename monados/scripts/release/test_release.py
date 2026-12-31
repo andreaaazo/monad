@@ -463,7 +463,14 @@ class ChooseTest(ReleaseTest):
         }
 
     def test_the_last_push_to_main_green_in_both_is_chosen(self) -> None:
-        self.assertEqual(self.ends("choose", 0), f"commit={GREEN}\n")
+        for passed, last in (
+            (GREEN, GREEN),
+            (NEWEST, GREEN),
+            (UNCHECKED, UNCHECKED),
+        ):
+            with self.subTest(passed=passed):
+                self.github.runs["ci.yml"].insert(0, finished(passed))
+                self.assertEqual(self.ends("choose", 0), f"commit={last}\n")
 
     def test_nothing_is_chosen_when_stable_is_there(self) -> None:
         self.github.refs["heads/stable"] = GREEN

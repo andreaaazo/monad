@@ -233,9 +233,10 @@ A change reaches the machines through three workflows:
 1. **CI**: every pull request, about 9 minutes, or about 15 when it changes a slice with
    tests in virtual machines, or nixpkgs: it then runs those tests. Only its `Gate` can
    block a merge.
-2. **monadOS**: after a merge, about 45 minutes, up to 85 when `disks-server` measures a
-   loss again. In virtual machines it tests the slices, the hosts and an installation from
-   the ISO, and runs the benchmarks. Nothing is published unless `monadOS Gate` is green.
+2. **monadOS**: after a merge that changes more than `armorer/`, about 45 minutes, up to 85
+   when `disks-server` measures a loss again. In virtual machines it tests the slices, the
+   hosts and an installation from the ISO, and runs the benchmarks. Nothing is published
+   unless `monadOS Gate` is green.
 3. **monadOS Release**: a few minutes, no test. It publishes the last commit of `main`
    green in CI and monadOS, with no file, and moves `stable` there. It runs again on
    Monday, for a skipped Sunday or a commit green since.
@@ -343,7 +344,7 @@ flowchart TD
     monados_release_publish --> monados_release_alert
     monados_release_choose --> monados_release_publish
 
-    subgraph monados ["monadOS: after a merge of more than monados/benchmarks/results/ and monados/docs/benchmarks/"]
+    subgraph monados ["monadOS: after a merge of more than armorer/ and monados/benchmarks/results/ and monados/docs/benchmarks/"]
         monados_alert["Alert"]
         monados_benchmark["Benchmark"]
         monados_gate["monadOS Gate"]

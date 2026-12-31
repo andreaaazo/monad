@@ -38,10 +38,12 @@ Three speeds, so each new test has its place (the user decided):
 ## monadOS
 
 - `../.github/workflows/monados.yml` runs after a merge, whatever changed (the user
-  decided): no list of what can break a machine to keep right.
-- The one exception is a merge that changes only `docs/benchmarks/` and
-  `benchmarks/results/` (the user decided): CI writes those files, and the merge of a
-  result would otherwise measure again and propose another, without end.
+  decided): no list of what can break a machine to keep right. `tools/maps` compares its
+  trigger, with two exceptions (the user decided):
+  - a push of `../armorer/` alone, which only the ISO holds, as a copy (ADR 0186): its
+    commit is never released, and the next run tests it with the rest;
+  - one of `docs/benchmarks/` and `benchmarks/results/` alone: CI writes them, and a
+    result would measure again without end.
 - It is never started by hand (the user decided): "Re-run failed jobs" repeats a red one.
 - One job for each kind of test, all at once, so the name of the red one says what is
   broken (the user decided): VM (slices) runs `test:slice`, VM (hosts) `test:host`, ISO
@@ -212,7 +214,6 @@ Three speeds, so each new test has its place (the user decided):
 
 - 25 minutes suffice while CI takes 8.5 at most (replayed); "still open" in Propose reopens
   this.
-- `release:publish` with no file made no release yet: GitHub refused two.
 - `monad-release` may still hold Attestations read, which nothing asks any more: the owner
   sets it to "No access".
 - A key of `monad-release` renewed, or a permission taken away from its installation,
@@ -225,7 +226,6 @@ Three speeds, so each new test has its place (the user decided):
   user decided). Its candidates, not weighed: a rule "Require deployments to succeed" on
   `stable`; a GitHub App that only writes checks, as the source of `monadOS Gate`; a check on
   each machine, before `nh os switch`, that `stable` is a signed release.
-- The link of `installer/README.md` to `stable` is dead until a release holds that page.
 - `monad-release`, its environment and the rulesets of `stable` were made by hand on
   GitHub; `../.github/settings.json` records them. Settings checks them every day, but
   for the bypass lists, which only the owner's `task settings:check` sees.

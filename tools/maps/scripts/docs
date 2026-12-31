@@ -106,7 +106,8 @@ lists, each with its reason;
 an alert in each workflow that runs on main or on a schedule, which needs its gate, or
 else every other job, and is, but for its name, image and versions, the one that
 workflows.tmpl holds whole, with a concurrency at the top of its workflow that never cancels
-a push; the job slices of
+a push; the start of monados.yml: after each push to main, but one that changes only
+armorer/ or the results of the benchmarks; the job slices of
 monados.yml, one for each test that task test:slice -- --list prints in the job list,
 with none left out; in ci.yml the job list, which says with task test:changed what
 changed since the last tested commit, or is not green there, the job slices, with the

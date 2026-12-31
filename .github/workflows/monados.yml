@@ -214,6 +214,7 @@ name: monadOS
     branches:
       - main
     paths-ignore:
+      - armorer/**
       - monados/benchmarks/results/**
       - monados/docs/benchmarks/**
 permissions:

@@ -349,6 +349,15 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             },
             "monados.yml has no job: gate",
         ),
+        *(
+            (edits, "monados.yml does not run after each push to main but")
+            for edits in (
+                {"on.push.paths-ignore.0": GONE},
+                {"on.push.paths-ignore.+": "monados/docs/**"},
+                {"on.push.branches.+": "side"},
+                {"on.workflow_dispatch": {}},
+            )
+        ),
         ({"cache-mode": GONE}, "monados.yml can read the cache"),
         ({"jobs.hosts.cache-mode": "none"}, "sets a cache-mode of its own"),
         (

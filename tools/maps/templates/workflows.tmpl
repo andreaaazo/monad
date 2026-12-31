@@ -347,6 +347,7 @@ steps:
 {{-   $does = $does | coll.Append $step }}
 {{- end }}
 {{- test.Assert "nobody is asked for the limits of a processor that disks-server does not judge, and its runs hold stable: make the job limits of monados.yml the one of $limits in tools/maps/templates/workflows.tmpl" (eq (coll.Merge (dict "steps" $does) (coll.Omit "runs-on" "timeout-minutes" $asks) | data.ToJSON) (data.ToJSON $limits)) }}
+{{- test.Assert "monados.yml does not run after each push to main but those of armorer/ or of the results of the benchmarks alone, and only then: make its on one push, with main alone in branches, and in paths-ignore armorer/**, monados/benchmarks/results/** and monados/docs/benchmarks/**, or a change that no run tested waits for the next one, or a result measures itself without end" (eq (index $monados "on" | data.ToJSON) `{"push":{"branches":["main"],"paths-ignore":["armorer/**","monados/benchmarks/results/**","monados/docs/benchmarks/**"]}}`) }}
 {{- $release := ds "workflows" "monados-release.yml" }}
 {{- test.Assert "monados-release.yml starts on more than its schedule and a start by hand: drop the rest, since each run can publish a release that nobody can take back" (eq (coll.Sort (coll.Keys (index $release "on")) | data.ToJSON) `["schedule","workflow_dispatch"]`) }}
 {{- test.Assert "no workflow monados-release-token.yml takes the token of the release after a merge: add it back, or a permission that GitHub refuses shows only at the next release" (has (ds "workflows") "monados-release-token.yml") }}
