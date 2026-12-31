@@ -32,10 +32,10 @@ missed: this says what each reader missed (principle 18).
 
 ## A run
 
-The user starts it when the bar of `/revisiona` changes (its skill, its checklist, the
-critic, `claude_docs/critique.md`) or when a case is added: `/revisiona eval` runs at the
-full level, with both critics, and `/revisiona eval normal` at the normal one, with one
-critic and the whole checklist. The findings the reviewer writes before any reply of a
+It runs when the bar of `/revisiona` changes (its skill, its checklist, the critic,
+`claude_docs/critique.md`) or when a case is added: `/revisiona eval` runs at the full
+level, with both critics, and `/revisiona eval normal` at the normal one, with one critic
+and the whole checklist. The findings the reviewer writes before any reply of a
 critic give the light level. A baseline is one run of each, on the same bar.
 
 1. In a scratch copy outside the working tree, check out the commit above, then apply the
@@ -60,7 +60,7 @@ the levels of `claude_docs/critique.md`.
   project, each with its row in `expected.md`; at least one the checks do not find.
 - A fault that `/revisiona` or its critics missed, and the user or CI found, becomes a
   case when it can be seeded on the commit above: a hunk added to the patch, and its row
-  in `expected.md`, proposed with the line of the bar and added on the user's yes.
+  in `expected.md`, proposed with the line of the bar and added on the yes of that line.
 - A fault that needs code the commit does not have moves the corpus to a newer commit:
   every hunk is applied again there, checked to apply cleanly, and the checks run again to
   say which of them they find, in `expected.md`.
