@@ -552,7 +552,7 @@ in
           "installer/program/internal/installation/bios.go" = {
             "A new disk goes in while the server runs" = "put a new disk in while it runs.";
             "in the start order, put before any USB stick:" =
-              "In the start order put before any USB stick the disks that the photo names,";
+              "In the start order put before any USB stick the disks that the photo names, in its order:";
           };
           "installer/program/internal/installation/install.go" = {
             "= \"erase\"" = "4. Type `erase`,";
