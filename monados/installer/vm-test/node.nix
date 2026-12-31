@@ -31,6 +31,7 @@ in
   disabledModules = [ ../iso/squashfs.nix ];
 
   _module.args = {
+    choices = { };
     inherit
       data
       installer
