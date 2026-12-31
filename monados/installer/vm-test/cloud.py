@@ -56,6 +56,13 @@ ENDS = {
     "size=    81784832": "size=    92270592",
 }
 ENTERED = "journalctl --boot --grep='Accepted publickey'"
+FALSE_LEASES = (
+    "--dhcp-range=198.51.100.100,198.51.100.200,1h"
+    " --dhcp-option=option:classless-static-route,"
+    "0.0.0.0/1,198.51.100.66,128.0.0.0/1,198.51.100.66"
+)
+FALSE_LOG = "/run/false.log"
+FALSE_PID = "/run/false.pid"
 LEFT = 1024 << 10
 LOCK = "/run/monados-cloud/lock"
 PANEL = "/etc/panel"
@@ -64,6 +71,7 @@ GIT = "git -c user.name=alice -c user.email=alice@example.org -C /root/monad"
 HEADER = "/persist/header"
 HIDDEN = "typed-by-its-owner"
 NEWER = "typed-after-the-loss"
+SERVER = "52:54:00:12:01:02"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
 UNLOCKS = 12
 WAITS = dt.timedelta(seconds=20)
@@ -458,7 +466,7 @@ def boot(
         " -cpu host -smp 2 -m 2048"
         f" -drive if=none,id=main,format=qcow2,file={disk} {paths['disks']}"
         ' -netdev vde,id=net,sock="$QEMU_VDE_SOCKET_1"'
-        " -device virtio-net-pci,netdev=net,mac=52:54:00:12:01:02",
+        f" -device virtio-net-pci,netdev=net,mac={SERVER}",
         name=name,
     )
 
@@ -580,7 +588,7 @@ def from_the_pc(
     )
     open_copy(pc, paths["repository"])
     pc.send_console(f"{shell}\n")
-    start_memory(provider, pc, reaches)
+    start_by_dhcp(provider, pc, reaches)
     papers = (
         cut(pc, address, installs),
         install(provider, pc, address, installs),
@@ -598,6 +606,7 @@ def from_the_pc(
         )
         give_tools(pc, address, paths["tools"])
         update(installed, pc, address, paths["updates"], papers[-1])
+        hear_the_router(pc, address)
     secrets = (NEWER, *secrets)
     rescued = rescue(create_machine, provider, paths)
     with running(rescued):
@@ -698,13 +707,82 @@ def enter_by_both(
     pc.succeed(
         f"install -D {known} {other}",
         f"sed --in-place s/{address}/{address6}/ {other}",
-        ssh(address, system, "true", person=person),
         ssh(address6, system, "true", person=person),
     )
+    holds = [f"{address}/32", f"{address6}/128"]
+    check_addresses(pc, address, system, person, holds)
+
+
+def check_addresses(
+    pc: QemuMachine, address: str, system: str, person: str, holds: list[str]
+) -> None:
+    shown = "ip -brief address show scope global"
+    found = pc.succeed(ssh(address, system, shown, person=person))
+    differ(sorted(re.findall(r"\S+/\d+", found)), holds)
+
+
+def answer_falsely(pc: QemuMachine, leases: str = "") -> None:
+    pc.succeed(
+        "ip netns add false",
+        "ip link add link eth1 name false netns false type macvlan mode bridge",
+        "ip -n false address add 198.51.100.66/24 dev false",
+        "ip -n false address add 2001:db8:bad::1/64 dev false",
+        "ip -n false link set false up",
+        "ip netns exec false sysctl --write net.ipv6.conf.all.forwarding=1",
+        "ip netns exec false dnsmasq --conf-file=/dev/null --user=root --port=0"
+        f" --log-facility={FALSE_LOG} --pid-file={FALSE_PID}"
+        " --interface=false --bind-dynamic --leasefile-ro --enable-ra"
+        " --ra-param=false,high,4,1800"
+        f" --dhcp-range=2001:db8:bad::,ra-only {leases}",
+    )
+
+
+def start_by_dhcp(provider: QemuMachine, pc: QemuMachine, reaches: str) -> None:
+    start_memory(provider, pc, reaches)
+    tells(
+        re.sub(r"\r", "", read_console(pc)),
+        "static   none\n  asks     DHCP for IPv4: its address is a lease\n",
+    )
+    answer_falsely(pc)
+
+
+def ask(pc: QemuMachine, address: str, asks: str) -> None:
+    folder = "/run/systemd/network/50-provider.network.d"
+    said = rf"[Network]\n{asks}\n"
+    as_root(
+        pc,
+        address,
+        rf'sh -c "mkdir -p {folder} && printf \"{said}\" >{folder}/asks.conf'
+        ' && systemd-run --on-active=1 networkctl reload"',
+    )
+
+
+def hear_the_router(pc: QemuMachine, address: str) -> None:
+    check_addresses(pc, address, "installed", "alice", [f"{address}/24"])
+    ask(pc, address, "IPv6AcceptRA=yes")
+    heard = "ip address show scope global | grep 2001:db8:bad:"
+    pc.wait_until_succeeds(
+        ssh(address, "installed", heard, person="alice"), COMES_UP
+    )
+    pc.succeed(f"kill $(cat {FALSE_PID})")
+
+
+def let_it_ask(pc: QemuMachine, address: str, address6: str) -> None:
+    answers = [f"nc -z -w 3 {one} 22" for one in (address, address6)]
+    pc.succeed(*answers)
+    ask(pc, address, r"DHCP=yes\nIPv6AcceptRA=yes")
+    pc.wait_until_succeeds(f"grep 'DHCPACK.*{SERVER}' {FALSE_LOG}", COMES_UP)
+    for one in answers:
+        pc.wait_until_fails(one, COMES_UP)
 
 
 def unsign(pc: QemuMachine, address: str) -> None:
     as_root(pc, address, 'find /boot -name "*.sig" -delete && sync')
+
+
+def spoil(pc: QemuMachine, address: str, address6: str) -> None:
+    unsign(pc, address)
+    let_it_ask(pc, address, address6)
 
 
 def refuse_unsigned(
@@ -735,11 +813,14 @@ def install_by_bios(
         re.sub(r"\r", "", read_console(pc)),
         "starts   by BIOS\n",
         f"static   {address}/32\n  static   {paths['address6']}/128\n"
-        "  gateway  172.31.1.1\n  gateway  fe80::1\n",
+        "  gateway  172.31.1.1\n  gateway  fe80::1\n"
+        "  asks     nobody: what is above stays as it is\n",
     )
+    answer_falsely(pc, FALSE_LEASES)
     enter_by_both(pc, address, paths["address6"], "memory", "root")
     passphrase = begin(pc, installs, ON_VIRTIO)
     finish(provider, pc, address)
+    pc.fail(f"grep '{SERVER}' {FALSE_LOG}")
     return passphrase
 
 
@@ -780,5 +861,5 @@ def by_bios(
         check_cut(pc, address)
         mend_the_table(pc, enters, paths["steps"])
         check_growth(pc, address, kept, bios=True)
-        unsign(pc, address)
+        spoil(pc, address, paths["address6"])
     refuse_unsigned(create_machine, provider, paths)

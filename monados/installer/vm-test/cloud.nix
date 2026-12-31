@@ -233,6 +233,7 @@ in
           typed.source = ../../tests/typed.exp;
         };
         systemPackages = [
+          pkgs.dnsmasq
           pkgs.expect
           pkgs.gitMinimal
           pkgs.netcat
