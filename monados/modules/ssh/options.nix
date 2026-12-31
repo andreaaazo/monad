@@ -27,7 +27,7 @@ in
         // {
           emptyValue = { };
         };
-      description = "Public SSH keys of the person who enters, Ed25519 only, each under the name of the device that holds its private half. No comment after the key: ssh-keygen writes the name of a computer there, and the repository is public.";
+      description = "Public SSH keys of the person who enters, Ed25519 only, each under the name of the device that holds its private half. No comment after the key: the name here already says which device it is, and ssh-keygen writes the one of a computer there.";
       example = {
         laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIME1tQ6XE3Yi7Ai/MDlpOeq4XtNRpQL5tcLXCZ5eJ0MW";
       };
