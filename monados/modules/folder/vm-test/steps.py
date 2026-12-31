@@ -78,6 +78,8 @@ def begin(owner: Owner) -> None:
     owner.machine.succeed(
         f"systemctl stop {STARTERS}",
         f"nix-env --profile {PROFILE} --set $(readlink /run/current-system)",
+        "umask 077 && mkdir --parents /persist/passwords"
+        f" && echo '$y$trial' >/persist/passwords/{owner.person}",
     )
     system = owner.machine.succeed("readlink /run/current-system").strip()
     owner.write("flake.nix", FLAKE)
