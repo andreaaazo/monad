@@ -56,6 +56,22 @@ let
         fi
         exec ${pkgs.coreutils}/bin/dd "$@"
       '')
+    ]
+    ++
+      map
+        (
+          program:
+          pkgs.writeShellScriptBin program ''
+            if ${pkgs.coreutils}/bin/rm "$TMPDIR/${program}.fails" 2>/dev/null; then exit 1; fi
+            exec ${pkgs.coreutils}/bin/${program} "$@"
+          ''
+        )
+        [
+          "od"
+          "sha256sum"
+          "stat"
+        ]
+    ++ [
       (pkgs.writeShellScriptBin "ls" ''
         if [[ $* == "-l --recursive -- server/"? && -e ''${!#}.read ]]; then
           ${pkgs.coreutils}/bin/mv "''${!#}.read" "''${!#}/monados/a/grub.cfg.sig"
