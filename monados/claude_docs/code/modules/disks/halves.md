@@ -68,10 +68,8 @@ To see the other half, choose its disk in the menu. To end it: `keep.md`.
 
 ## Open points
 
-The first three are the increments of `claude_docs/reports/designs/2026-12-31-an-old-disk-and-a-cut-replace.md`.
+The first two are the increments of `claude_docs/reports/designs/2026-12-31-an-old-disk-and-a-cut-replace.md`.
 
-- A `replace` cut before its disk has a place, or before a spare that gave its place back is added again, leaves that one
-  out: `--add-spare` by hand, as the journal says, then `replace` (1, 2).
 - Wipe a used disk before it is declared: when the array of another server has the higher counter, the start takes it (3).
 - A power cut as a disk enters `md_fast` can keep it closed (trial): `sudo mdadm --assemble --run
   --name=fast /dev/md/fast` with the leg that has a place, then restart `monad-disks-return` (3).

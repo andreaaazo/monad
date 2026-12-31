@@ -5,15 +5,16 @@
 from typing import TYPE_CHECKING
 
 from steps import (
+    CUT,
     FAST,
     RENEWED,
+    RESUME,
     STOPPED,
     WAIT,
     aside,
     boot,
     crowd,
     degrade,
-    ends_whole,
     expect,
     filling,
     healthy,
@@ -50,12 +51,19 @@ def resume(machine: QemuMachine, recovery: str) -> None:
     )
     machine.crash()
     boot(machine, fast=False)
-    for leg in ("fast-0", "fast-1", "fast-2"):
-        machine.wait_until_succeeds(f"test -e /dev/mapper/{leg}", timeout=WAIT)
-    machine.succeed(
-        ends_whole(command), "dmesg | grep 'continuing dev_replace' >/dev/null"
-    )
+    unhealthy(machine, "the replace that gives", f"not mounted at {FAST}")
     healthy(machine)
+    machine.succeed(
+        "dmesg | grep 'continuing dev_replace' >/dev/null", f"test ! -e {CUT}"
+    )
+    order = machine.succeed(
+        f"journalctl --boot --output=cat --unit={RESUME}"
+        " --unit=persist-fast.mount | grep --only-matching --extended-regexp"
+        f" 'umount /run/monad-disks/fast|Mounted {FAST}'"
+    )
+    if order != f"umount /run/monad-disks/fast\nMounted {FAST}\n":
+        message = f"the data opened before their copies ended: {order}"
+        raise AssertionError(message)
 
 
 def header(machine: QemuMachine, serial: str) -> str:

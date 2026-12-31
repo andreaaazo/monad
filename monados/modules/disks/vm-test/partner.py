@@ -5,12 +5,15 @@
 from typing import TYPE_CHECKING
 
 from steps import (
+    CUT,
     FAST,
     FIRST,
     LARGE,
     LOGS,
     PULLED,
     QUIET,
+    READ,
+    RETURN,
     SMALL,
     SPARE,
     TIMER,
@@ -110,6 +113,28 @@ def refill(machine: QemuMachine) -> None:
     healthy(machine)
 
 
+def give_back_the_place(machine: QemuMachine) -> None:
+    old = entry(machine, "integrity-system-0")
+    pull(machine, "a")
+    machine.succeed(
+        f"for path in /persist {FAST}; do echo away > $path/away;"
+        " sync $path/away; done"
+    )
+    machine.wait_until_succeeds(f"grep -q faulty {old}/state", timeout=WAIT)
+    whole(machine, "system")
+    machine.shutdown()
+
+    boot(machine)
+    healthy(machine)
+    expect(machine, "system", {**MIRRORED, 2: SPARE, 3: SPARE})
+    expect(machine, "fast", MIRRORED)
+    machine.succeed(
+        f"journalctl --boot --unit={RETURN} --unit={READ}"
+        " | grep 'as a spare took its place' >/dev/null",
+        f"test ! -e {CUT}",
+    )
+
+
 def lose_fast(machine: QemuMachine) -> None:
     pull_under_writes(machine, "a", LOGS)
     whole(machine, "system")
@@ -175,6 +200,7 @@ def partnered(
     )
     for leg, (other, _), at in zip(legs, reversed(legs), places, strict=True):
         md_leg(machine, leg, other, f"{FAST}/r3", at)
+    give_back_the_place(machine)
     lose_fast(machine)
 
 

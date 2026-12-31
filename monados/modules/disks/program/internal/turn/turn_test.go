@@ -39,13 +39,13 @@ func TestTheSecondStopsAndNamesTheFirst(t *testing.T) {
 		},
 		switches: {
 			"/bin/switch-to-configuration\x00\x1btest\x00",
-			"process 812 (/bin/switch-to-configuration  test)", unnamed,
+			"process 812 (/bin/switch-to-configuration  test)", "",
 		},
 	} {
 		root := t.TempDir()
 		lists(t, root, holds(t, root+held))
 		writes(t, root+"/proc/812/cmdline", test[0])
-		expects(t, turn.Take, root, test[1], nil)
+		expects(t, takes, root, test[1], nil)
 		expects(t, turn.Disks, root, test[2], nil)
 	}
 }
@@ -76,7 +76,7 @@ func TestAnotherAccountHoldsNothing(t *testing.T) {
 	if failure := syscall.Flock(int(owned.Fd()), syscall.LOCK_EX); failure != nil {
 		t.Fatal(failure)
 	}
-	expects(t, turn.Take, root, "", nil)
+	expects(t, takes, root, "", nil)
 	if failure := owned.Close(); failure != nil {
 		t.Error(failure)
 	}
@@ -86,7 +86,7 @@ func TestADeadProgramHoldsNothing(t *testing.T) {
 	t.Parallel()
 
 	if root := os.Getenv(place); root != "" {
-		expects(t, turn.Take, root, "", nil)
+		expects(t, takes, root, "", nil)
 
 		_, readErr := io.Copy(os.Stdout, os.Stdin)
 		startErr := exec.CommandContext(context.WithoutCancel(t.Context()), "sleep", "2").Start()
@@ -113,22 +113,41 @@ func TestADeadProgramHoldsNothing(t *testing.T) {
 
 	writes(t, root+"/proc/locks", "")
 	expects(t, turn.Disks, root, unnamed, nil)
-	expects(t, turn.Take, root, unnamed, nil)
+	expects(t, takes, root, unnamed, nil)
 	if failure := errors.Join(typed.Close(), first.Wait()); failure != nil {
 		t.Fatal(failure)
 	}
 	expects(t, turn.Disks, root, "", nil)
-	expects(t, turn.Take, root, "", nil)
+	expects(t, takes, root, "", nil)
 }
 
 func TestOnlyRootOpensTheTurn(t *testing.T) {
 	t.Parallel()
 
 	root := t.TempDir()
-	expects(t, turn.Take, root, "", nil)
+	expects(t, takes, root, "", nil)
 	held, statErr := os.Stat(root + changes)
 	if statErr != nil || held.Mode() != 0o600 {
 		t.Errorf("the turn is %v, %v", held, statErr)
+	}
+}
+
+func TestATurnThatIsLetGoIsFreeInTheSameProgram(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	writes(t, root+"/proc/locks", "")
+	for range 2 {
+		letGo, holder, takeErr := turn.Take(root)
+		if holder != "" || takeErr != nil {
+			t.Fatalf("%q, %v, want the turn", holder, takeErr)
+		}
+		expects(t, turn.Disks, root, unnamed, nil)
+		expects(t, takes, root, unnamed, nil)
+		if failure := letGo(); failure != nil {
+			t.Fatal(failure)
+		}
+		expects(t, turn.Disks, root, "", nil)
 	}
 }
 
@@ -138,11 +157,11 @@ func TestATurnThatDoesNotOpenIsAnError(t *testing.T) {
 	for _, blocked := range []string{filepath.Dir(changes), filepath.Dir(switches)} {
 		root := t.TempDir()
 		writes(t, root+blocked, "")
-		expects(t, turn.Take, root, "", syscall.ENOTDIR)
+		expects(t, takes, root, "", syscall.ENOTDIR)
 	}
 	root := t.TempDir()
 	writes(t, root+changes+"/full", "")
-	expects(t, turn.Take, root, "", syscall.EISDIR)
+	expects(t, takes, root, "", syscall.EISDIR)
 	root = t.TempDir()
 	writes(t, root+filepath.Dir(changes), "")
 	expects(t, turn.Disks, root, "", syscall.ENOTDIR)
@@ -189,6 +208,12 @@ func lists(t *testing.T, root string, held [2]string) {
 	writes(t, root+"/proc/locks", "1: FLOCK  ADVISORY  WRITE 7 fe:fe:"+held[1]+" 0 EOF\n"+
 		"1: -> FLOCK  ADVISORY  WRITE 8 "+held[0]+":"+held[1]+" 0 EOF\n"+
 		"2: FLOCK  ADVISORY  WRITE 812 "+held[0]+":"+held[1]+" 0 EOF\n")
+}
+
+func takes(root string) (holder string, failure error) {
+	_, holder, failure = turn.Take(root)
+
+	return holder, failure //nolint:wrapcheck // The test looks at the error of the kernel.
 }
 
 func writes(t *testing.T, name, text string) {

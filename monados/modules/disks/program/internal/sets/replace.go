@@ -47,57 +47,34 @@ var (
 type renewal struct {
 	*Host
 
-	layout  *Layout
-	machine *server
-	held    *disk
-	single  error
-	parts   []*part
+	layout     *Layout
+	machine    *server
+	held       *disk
+	single     error
+	dead       string
+	parts      []*part
+	formatted  bool
+	unattended bool
 }
 
 // Replace gives a blank disk that the layout declares the place of a dead one in each
 // of its sets, and ends once it holds their copies. When one of them holds the disk
-// already, it goes on with the others. A btrfs with no room for two copies of all it
-// holds is an error at the end, once its data are back in use.
+// already, or a replace that was cut had formatted it, it goes on. A btrfs with no room for
+// two copies of all it holds is an error at the end, once its data are back in use.
 // Last, it mounts the start partition of the disk.
 func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device string) error {
-	machine := look(host.Files, host.Namer)
-	held, parts, unfit := machine.owner(layout, device)
-	if unfit != nil {
-		return unfit
+	asked := &takeover{
+		Failed: time.Time{}, void: nil, Beside: nil, New: device, Old: dead, Start: "",
 	}
-	if stayed := machine.stays(layout, dead, device); stayed != nil {
-		return stayed
+	if kept := look(host.Files, host.Namer).takeover(layout); kept.goes() && kept.New == device {
+		asked.Start, asked.Beside = kept.Start, kept.Beside
 	}
-	if unread := host.strays(ctx, machine, parts); unread != nil {
-		return unread
-	}
-	taken, refusal := machine.admits(parts, "no disk can be replaced now", machine.unfilled)
+	run, refusal := host.renewal(ctx, layout, asked)
 	if refusal != nil {
 		return refusal
 	}
 
-	run := &renewal{Host: host, layout: layout, machine: machine, held: held, parts: parts}
-	var copyErr error
-	if taken {
-		copyErr = host.stopReading(ctx, layout, parts)
-	} else {
-		copyErr = host.format(ctx, machine, layout, held, func() error { return run.vacate(ctx) })
-	}
-	if copyErr == nil {
-		copyErr = run.copy(ctx)
-	}
-	leaveErr := error(nil)
-	if !errors.Is(copyErr, errNoRoom) {
-		leaveErr = run.leave(context.WithoutCancel(ctx))
-	}
-	if copyErr == nil {
-		copyErr = run.finish(context.WithoutCancel(ctx))
-	}
-	if copyErr == nil {
-		copyErr = run.mount(context.WithoutCancel(ctx), held.Start)
-	}
-
-	return errors.Join(copyErr, leaveErr, run.single)
+	return run.all(ctx)
 }
 
 // placed gives the open legs that an array starts from, as each has a place in it, and when each
@@ -126,6 +103,73 @@ func (host *Host) placed(
 	return names, dates, failure
 }
 
+// renewal gives the replace of a disk once nothing refuses it. A disk that a replace had formatted
+// before it was cut, which has a start partition, is opened first, as what refuses it may be on it.
+func (host *Host) renewal(
+	ctx context.Context, layout *Layout, asked *takeover,
+) (*renewal, error) {
+	machine, formatted := look(host.Files, host.Namer), asked.Start != ""
+	held, parts, unfit := machine.owner(layout, asked.New)
+	if unfit != nil {
+		return nil, unfit
+	}
+	if stayed := machine.stays(layout, asked.Old, asked.New); stayed != nil {
+		return nil, stayed
+	}
+	if formatted {
+		if openErr := host.reopens(ctx, machine, held.Open); openErr != nil {
+			return nil, openErr
+		}
+		machine = look(host.Files, host.Namer)
+	}
+	if unread := host.strays(ctx, machine, parts); unread != nil {
+		return nil, unread
+	}
+	machine.vouched = host.vouches(ctx, layout, asked, parts)
+	taken, refusal := machine.admits(parts, "no disk can be replaced now", machine.unfilled)
+	if refusal != nil {
+		return nil, refusal
+	}
+	machine.layout = layout
+
+	return &renewal{
+		Host: host, layout: layout, machine: machine, held: held, single: nil, dead: asked.Old,
+		parts: parts, formatted: formatted || taken, unattended: false,
+	}, nil
+}
+
+func (run *renewal) all(ctx context.Context) error {
+	var copyErr error
+	if run.formatted {
+		copyErr = run.wakes(ctx)
+	} else {
+		copyErr = run.format(ctx, run.machine, run.layout, run.held, func() error {
+			return run.vacate(ctx)
+		})
+	}
+	if copyErr == nil {
+		copyErr = run.notes(ctx)
+	}
+	if copyErr == nil {
+		copyErr = run.copy(ctx)
+	}
+	leaveErr := error(nil)
+	if run.unattended || !errors.Is(copyErr, errNoRoom) {
+		leaveErr = run.leave(context.WithoutCancel(ctx))
+	}
+	if copyErr == nil {
+		copyErr = run.finish(context.WithoutCancel(ctx))
+	}
+	if copyErr == nil {
+		copyErr = run.mount(context.WithoutCancel(ctx), run.held.Start)
+	}
+	if copyErr == nil && run.single == nil {
+		copyErr = run.strikes(context.WithoutCancel(ctx))
+	}
+
+	return errors.Join(copyErr, leaveErr, run.single)
+}
+
 func (run *renewal) begin(ctx context.Context, held *part) error {
 	dead, _, goneErr := run.machine.gone(held)
 	if goneErr != nil {
@@ -141,6 +185,9 @@ func (run *renewal) begin(ctx context.Context, held *part) error {
 	if startErr == nil {
 		_, startErr = run.Run(ctx, "", btrfs, "replace", start, "-B", "-r", dead,
 			mapped+held.Name, held.reached)
+	}
+	if errors.Is(startErr, syscall.ENOSPC) && run.unattended {
+		return fmt.Errorf(noRoomAlone, startErr, errNoRoom, run.dead, run.held.Device)
 	}
 	if errors.Is(startErr, syscall.ENOSPC) {
 		return fmt.Errorf("%w: %w: %s stays mounted until a restart, after which the replace "+
@@ -371,11 +418,27 @@ func (run *renewal) rest(ctx context.Context) error {
 	return nil
 }
 
+// rouse starts an array that a start left stopped, from the disks that have a place in it.
+func (run *renewal) rouse(ctx context.Context, each *part) error {
+	if each.array == "" || run.machine.runs(each.array) {
+		return run.machine.failure
+	}
+	placed, dates, failure := run.placed(ctx, run.machine, each.array, each.peers)
+	if len(placed) == 0 {
+		return failure
+	}
+	run.Say(fmt.Sprintf(goesBack, each.array, strings.Join(dates, joint)))
+	name := each.name()
+	command := []string{mdadm, "--assemble", "--run", "--name=" + name, "/dev/md/" + name}
+
+	return run.touch(ctx, run.machine, placed, command...)
+}
+
 func (run *renewal) seat(ctx context.Context, held *part) error {
 	if held.array == "" {
 		return nil
 	}
-	if addErr := run.add(ctx, run.machine, held); addErr != nil || held.spare {
+	if addErr := run.enters(ctx, held); addErr != nil || held.spare {
 		return addErr
 	}
 	placed := func() bool {
@@ -448,21 +511,22 @@ func (run *renewal) vacate(ctx context.Context) error {
 }
 
 func (run *renewal) wake(ctx context.Context, each *part) error {
-	if run.machine.value(path.Join(arrays, each.array, "md"), degraded) != "" {
+	if run.machine.runs(each.array) {
 		return run.machine.failure
 	}
-	placed, dates, failure := run.placed(ctx, run.machine, each.array, each.peers)
-	if len(placed) == 0 {
-		return failure
-	}
-	run.Say(fmt.Sprintf(goesBack, each.array, strings.Join(dates, joint)))
-	name := each.name()
-	command := []string{mdadm, "--assemble", "--run", "--name=" + name, "/dev/md/" + name}
-	if runErr := run.touch(ctx, run.machine, placed, command...); runErr != nil {
-		return runErr
+	if startErr := run.rouse(ctx, each); startErr != nil {
+		return startErr
 	}
 
 	return run.room(ctx, run.machine, run.held, each)
+}
+
+func (run *renewal) wakes(ctx context.Context) error {
+	if stopErr := run.stopReading(ctx, run.layout, run.parts); stopErr != nil {
+		return stopErr
+	}
+
+	return run.every(ctx, run.rouse)
 }
 
 func (layout *Layout) spares() []*part {
