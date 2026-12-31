@@ -57,8 +57,9 @@ func TestTextsAreThoseThatACanvasSays(t *testing.T) {
 	}
 
 	got, want := slices.Sorted(maps.Keys(unsaid)), []string{
-		"`fast`", "`saving`", "with a simulated sound card", "with a swap disk",
-		"with simulated radios", "with the memory still free", "without a swap disk",
+		"`fast`", "`saving`", "on a simulated line", "with a simulated sound card",
+		"with a swap disk", "with simulated radios", "with the memory still free",
+		"without a swap disk",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("no canvas says %q, want %q", got, want)

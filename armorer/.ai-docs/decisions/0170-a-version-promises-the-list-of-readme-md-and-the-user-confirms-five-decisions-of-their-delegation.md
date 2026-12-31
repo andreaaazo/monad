@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0170. A version promises the list of `README.md`, and the user confirms five decisions taken on their delegation
 
-- Status: Accepted
+- Status: Accepted. ADR 0172 adds to its list, and closes the exception and the three sentences that it left open
 - Date: 2026-12-31
 - Area: `design`
 - Decided by: user, 2026-12-31

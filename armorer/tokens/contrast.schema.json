@@ -31,7 +31,7 @@
       "type": "object"
     },
     "nontext": {
-      "description": "The least lightness contrast (Lc) of what is no text, against each color beside it.",
+      "description": "The least lightness contrast (Lc) of what is no text, against each color beside it. A line or an edge has it against the one it is drawn on.",
       "exclusiveMinimum": 0,
       "maximum": 100,
       "type": "number"

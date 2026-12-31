@@ -34,7 +34,7 @@ Each phrase with the word of a lower value and with that of a higher one, and as
 | Passphrase asked after, median | less wait for the passphrase at boot | more wait for the passphrase at boot | not clear if there is less wait for the passphrase at boot |
 | Programs, first read | slower to read the programs | faster to read the programs | not clear if it is slower to read the programs |
 | Programs, written | slower to write the programs | faster to write the programs | not clear if it is slower to write the programs |
-| Space of the programs | less space for the programs | more space for the programs | not clear if there is less space for the programs |
+| Space of the programs | less space used by the programs | more space used by the programs | not clear if there is less space used by the programs |
 | Upload to a far server, median | slower to upload | faster to upload | not clear if it is slower to upload |
 | VM image after random writes | fewer fragments in the image of a virtual machine | more fragments in the image of a virtual machine | not clear if there are fewer fragments in the image of a virtual machine |
 | VM image, read after that | slower to read the image of a virtual machine | faster to read the image of a virtual machine | not clear if it is slower to read the image of a virtual machine |
@@ -47,14 +47,14 @@ Each beside its long form, with what it is said of: the tables, each after its s
 | In short | Whole | Said of |
 | --- | --- | --- |
 | 1 hour ahead | with a clock one hour ahead | Clock one hour ahead, right after, median |
-| NVMe and HDD | on a server with a simulated NVMe and a hard disk | disks-server: One NVMe and its partner, an HDD |
+| 100 ms line | to a far server on a simulated line of 100 ms | Upload to a far server, median |
+| 20 ms line | on a simulated line of 20 ms | Name looked up after 20 s of silence, median; Name looked up right after another, median |
+| NVMe and HDD | on a server with a simulated NVMe and hard disk | disks-server: One NVMe and its partner, an HDD |
 | NVMe server | on a server with one simulated NVMe | disks-server: One NVMe |
 | SATA | on a simulated SATA SSD | disks: SATA SSD |
 | VM | in a virtual machine | audio: Sound; boot: Boot; disks-server: One NVMe; disks-server: One NVMe and its partner, an HDD; disks-server: Three HDDs, the large data; disks-server: Two NVMe, the fast data; disks-server: Two NVMe, the system; disks: CPU without AES, NVMe; disks: Desktop, NVMe; disks: HDD as the second disk; disks: Laptop, NVMe; disks: SATA SSD; memory: With a swap disk, as with hibernation; memory: Without a swap disk; network: Cable; network: Losing the network; network: Privacy; network: Speed |
 | after 20 s idle | after 20 s idle | Name looked up after 20 s of silence, median |
-| after another name | right after another name | Name looked up right after another, median |
 | desktop | on the simulated NVMe of a desktop | disks: Desktop, NVMe |
-| far server | to a far server on a simulated line | Upload to a far server, median |
 | fast data | for the fast data of a server with two simulated NVMe | disks-server: Two NVMe, the fast data |
 | first read | on a first read | Game, first read; Programs, first read |
 | flush at no cost | where emptying the cache of a disk takes no time | 4 KiB writes, each synced |
@@ -64,9 +64,11 @@ Each beside its long form, with what it is said of: the tables, each after its s
 | large data | for the large data of a server with three simulated hard disks | disks-server: Three HDDs, the large data |
 | memory free | with the memory still free | RAM of the kernel tables |
 | no AES | with a simulated NVMe and no AES | disks: CPU without AES, NVMe |
+| no idle | right after another name | Name looked up right after another, median |
 | no swap | without a swap disk | memory: Without a swap disk |
 | random writes | after random writes | Game save after random writes; Game save, read after that; VM image after random writes; VM image, read after that |
 | simulated card | with a simulated sound card | audio: Sound |
+| simulated line | on a simulated line | Upload on the lossy line; Wait of a packet during an upload on the slow line, median |
 | simulated radio | with simulated radios | network: Losing the network; network: Privacy; network: Speed |
 | swap | with a swap disk | memory: With a swap disk, as with hibernation |
 | two NVMe | for the system of a server with two simulated NVMe | disks-server: Two NVMe, the system |

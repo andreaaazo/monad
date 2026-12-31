@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 A part of `.ai-docs/code/tokens.md`, for a name that a version has published: from 1.0.0 it changes with a
 major version, and the old one works until the next (ADRs 0011 and 0162). Which names a version promises is
-in `README.md`, "What a version promises" (the user decided, ADR 0170). No name is old today. Before 1.0.0
+in `README.md`, "What a version promises" (the user decided, ADR 0170, and ADR 0172 added to it). No name is old today. Before 1.0.0
 a name is replaced, with its lines in `CHANGELOG.md`.
 
 ## A token
@@ -57,7 +57,11 @@ No code waits for these. The ways of the design, choice 7 of
 - A value of `context` or of `motion`: two values over the same files (tried). Of `medium` too, and
   `isUndrawn` of `cmd/generate` names the old one, or the style sheet stops (tried).
 - An attribute, a member of a result or of the views, a font family, an address: two of each (not tried). For
-  a member of a style whose name the format takes, ADR 0135 asks the user for an exception.
+  a member of a style whose name the format takes, no old one is
+  kept: a break that the changelog explains (ADRs 0135 and 0172).
+- A member of `$extensions` in the files of the tokens: its schema is closed and `$deprecated` marks a token
+  alone, so the schema takes both members for one major version, and its words say which one to read (not
+  tried; ADR 0172).
 - A layer has no second name: it changes only with a break.
 
 ## Open points

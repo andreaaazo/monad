@@ -170,7 +170,8 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
 - **All the names together had their one review at the full level, 2026-12-30:**
   `.ai-docs/reports/reviews/2026-12-30-published-names.md`. Its finding 1, the way back, is built (ADR
   0162). Of the names that the user had signed, they changed six on 2026-12-31, and kept the three
-  classes of a claim, `color.data.series` and `window.seam` (ADR 0169). Those of ADR 0161 still wait.
+  classes of a claim, `color.data.series` and `window.seam` (ADR 0169). The manager session, on
+  their delegation, confirmed those of ADR 0161 (ADR 0172).
 - **A paragraph leaves no short word alone on its last line,** by `pretty` of the member `wrap` in `type.body`,
   `type.proof` and `type.voice` (ADR 0163, built on 2026-12-30). The user signs the word with 1.0.0. Safari
   and Firefox were not seen; in the pinned Chrome no proof gains a line. If the signed pages are made again
@@ -185,13 +186,12 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   the pages of `docs/` say so: a check for them would be a command that opens a browser, which waits for
   the first component (ADR 0155; the manager session, on the user's delegation, 2026-12-30). Which rules
   it could read is in `.ai-docs/reports/reviews/2026-12-30-implementation-check-of-the-pages.md`.
-- **The yes of the user is due before 1.0.0** on what the manager session answered on their delegation: the
-  five members of `$extensions` (`ink`, `figures`, `ligatures`, `trim`, `wrap`; ADR 0123), `narrow`, and
-  that `type.label` may take `color.text.disabled`, one ink more than their ADR 0102 lists (ADR 0124). The
-  user confirmed the thirteen classes and the form of a style in the views on 2026-12-31 (ADR 0170), but
-  for the exception to ADR 0011 that ADR 0135 proposes: "Open points" of `.ai-docs/topics/design.md`.
-  Before 1.0.0 the schema of those members needs a version of its own, and so does the file of the views,
-  which says none yet. Each holds 1.0.0 back.
+- **The yes of the user is due before 1.0.0** on what the manager session answered on their delegation:
+  `narrow`, and that `type.label` may take `color.text.disabled`, one ink more than their ADR 0102 lists
+  (ADR 0124). The user confirmed the thirteen classes and the form of a style in the views on 2026-12-31
+  (ADR 0170), and the manager session the five members of `$extensions` and the exception for them (ADRs
+  0123, 0135 and 0172). Before 1.0.0 the schema of those members needs a version of its own, and so does
+  the file of the views, which says none yet. Each holds 1.0.0 back.
 - **The names of the faces were not tried on macOS and Windows.** With fontconfig, Pango and Qt, on
   Linux, `Inter Variable`, `Barlow`, `Literata` and `JetBrains Mono` find their files. Pango skips a
   WOFF2 file, so there the three in that format were unpacked first.

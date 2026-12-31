@@ -188,16 +188,22 @@ what it proves is that edit alone.
   four tables spoke of the disk and not of monados, and the conditions of the server were said of it. In
   the table "One NVMe" it is what monados is compared with, and stays.
 - **A measure can have a condition of its own, by `limits`,** where its document names one that the table
-  does not have: "with the memory still free", and that the cache of a disk is emptied in no time there,
-  which makes the synced writes look better than on a real one.
+  does not have: "with the memory still free", that the cache of a disk is emptied in no time there,
+  which makes the synced writes look better than on a real one, and the simulated line of four measures of the
+  network. The clock of the cable crosses the line of 20 ms too, and does not say it: it is nothing beside
+  its seconds.
 - **A phrase names what its measure names:** the page of the wait on data that shrinks said it of any
   data, 102 µs against 289, where that of data that does not shrink is 264 against 297. "A third" it
   cannot say (ADR 0152).
 - **The upload is of no file, and its line is simulated:** the study pushes traffic with `iperf3` for 8 s to
   another machine of the same test, behind a line of 500 Mbit/s and 100 ms. So its words are "faster to
-  upload" and "to a far server on a simulated line" (the user decided, 2026-12-31). They said "to upload a
+  upload" and "to a far server on a simulated line" (the user decided, 2026-12-31), then "of 100 ms", in short
+  "100 ms line", since the search of a name crosses another, of 20 ms (ADR 0172). They said "to upload a
   file" and "to a far server", as signed: `internal/result/testdata/signed.jsonl` keeps those as the proof of
-  what was signed. The short form is an open point of `.ai-docs/code/docs/cover-and-sheet.md`.
+  what was signed, with "space for the programs" and "after another name", which ADR 0172 changed too.
+- **"Used by the programs", and never "for the programs":** less space for them reads as less room left. A
+  cover says "taken by programs", since "less space used by programs" is 719 px of 614, and still "apps" of
+  the two speeds.
 - **Words stand for two systems with runs enough:** no canvas says three, and none says one run of each.
   A measure with words that no result asks for, and a result that lacks them, are both red
   (`TestRegisterHasTheWordsOfEachResultAndNoMore`).
@@ -206,9 +212,9 @@ what it proves is that edit alone.
 - **Each table and each measure has a piece in `says.json`** on each of the media that write it, slide,
   cover and page, and as a title, whole, read against the documents of monados: a word that changes in
   the register is red until its piece is read again (`TestEachTableAndEachMeasureHasAListedPiece`).
-- **Its words are read all together, in `generated/texts.md`:** 23 phrases with both their words, 24
-  conditions in short and 7 names, which no check knows to be true (ADR 0156). Of these, 7 are on no
-  canvas yet: 5 conditions, which stand in a title, and 2 names, of what is measured once or of three
+- **Its words are read all together, in `generated/texts.md`:** 23 phrases with both their words, 26
+  conditions in short and 7 names, which no check knows to be true (ADR 0156). Of these, 8 are on no
+  canvas yet: 6 conditions, which stand in a title, and 2 names, of what is measured once or of three
   systems. After a change of the register, `task generate`; the row that changes is in the diff, and is
   read against the document of its study.
 - **The entries are copies with a date, and not the files of monados:** a robot adds an entry there with

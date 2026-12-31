@@ -28,10 +28,12 @@ before, and stay, since each is the only one to see a sentence of its own turned
   the section on the views, which a test read whole: a sentence more failed there, and passes now. The
   rows of the table are held both ways.
 - **"What a version promises" of `README.md`:** which version a name asks for and how long an old one
-  works; that a layer has no second name; the words beside a name, as "and their values"; and the items with
-  no name between backticks: the tokens, the properties, the classes, the shapes, the families, the sets of
-  the resolver, how the files are cut, the list of the roles, the font files. The names are held by
-  `docs/promise_test.go` (`.ai-docs/code/docs.md`) and by `cmd/generate/` (ADR 0170).
+  works; that a layer has no second name; when a member of a style has none; what an old name gives in the
+  files of the tokens; that a claim asks for a `container-type`, which `docs/web.md` gives; the words
+  beside a name, as "and their values"; and the items with no name between backticks: the tokens, the
+  properties, the classes, the shapes, the families, the sets of the resolver, how the files are cut, the
+  list of the roles, the font files. The names are held by `docs/promise_test.go`
+  (`.ai-docs/code/docs.md`) and by `cmd/generate/` (ADR 0170).
 - **The colours:**
   - why a name ends in `$root` in the files of `tokens/`, in `docs/colour.md` and `docs/program.md`. Which
     names do, a test holds;
@@ -41,7 +43,7 @@ before, and stay, since each is the only one to see a sentence of its own turned
     placeholder, or `color.border.layer.front` and the edge of a control under the pointer: the test
     compares colours;
   - which role `docs/web.md` advises for the edge of a range and of a checkbox, and for the scale of a
-    progress bar; and in `docs/colour.md`, that the lines which fall short on one side are no rule;
+    progress bar; and in `docs/colour.md`, which line may fall short, and on which side;
   - a colour word missing from the list of the test of the names;
   - the word of a family: `.ai-docs/code/tokens/rules.md`, "The tests of the families";
   - what `alpha` means, in the schema of the views and in `CHANGELOG.md`, and that a program which reads

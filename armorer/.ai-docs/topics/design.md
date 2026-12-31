@@ -118,7 +118,7 @@ WCAG 3 Editor's Draft of 9 December 2026; contrast by APCA, version 0.1.9 of its
 Gold, Public Beta Draft of 12 March 2023, with the two colour exchange rules; focus indicators and
 graphical objects at Lc 45 against each adjacent colour (ADR 0006), but Lc 30 to 40 for the edge of what
 does not answer (ADR 0154); the words behind a dialog that stops the work, Lc 30 at the most (ADR 0158):
-all, the user decided. Some lines miss the 45 on one side, a question for the user (ADR 0164, proposed). The formula is Armorer's own Go, written from its published document and no port of `apca-w3`, which nobody opens; the contrast a text needs comes from ARC's table by font size (the user decided, ADR 0034).
+all, the user decided. A line or an edge may have less on one side alone, where something touches it (ADRs 0164 and 0172; the manager session, on the user's delegation). The formula is Armorer's own Go, written from its published document and no port of `apca-w3`, which nobody opens; the contrast a text needs comes from ARC's table by font size (the user decided, ADR 0034).
 
 Text (the user decided, ADR 0031), at the size at which a person meets it: 18 px for all that is
 read; 16 px at weight 500 or more for the short text of controls in Product; 12 pt in a page of
@@ -235,7 +235,8 @@ folder named as the report; so do those with icons not yet licensed, a system's 
   a change of meaning of what "What a version promises" of `README.md` holds is a major version, through an
   alias marked `$deprecated` for one more (the user decided, ADRs 0011 and 0170). The sync to Figma keeps
   each variable's identity across updates and renames (the user decided, ADR 0011, ADR 0012). A changed value of a type token is then a minor version, a
-  changed colour a patch (the user decided, ADR 0099).
+  changed colour a patch (the user decided, ADR 0099). `README.md` says which version each change asks for
+  (ADR 0172).
 - Contribution: a need names its view, the missing role and why the existing roles fail.
   `/sistema-progetta` judges it and the owner signs; `/progetta` and `/implementa` build it;
   `/consegna` ships it with its changelog. A need never becomes a local value.
@@ -287,8 +288,6 @@ The file returned no local variables. Its local styles and libraries remain unve
   lines, the times of the motion, and with them the choice `motion` in `input` (ADRs 0117 and 0120;
   decided by the manager session on the user's delegation, and the user confirms it before 1.0.0).
   The styles have entered, and the user confirmed their form (ADRs 0135 and 0170).
-- **For the user, before 1.0.0** (ADR 0170, "Consequences"): the exception of ADR 0135 to ADR 0011, and three
-  sentences for "What a version promises".
 - In dark, native controls stay under the target until the components (ADR 0038): the edge of
   an empty field, a box, a radio button and a track at Lc 36 (34 in light), a disabled button
   at 20. The components also give `.filled` a form in forced colours.

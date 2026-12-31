@@ -114,7 +114,7 @@ the picture draws. On a page its claim is "+97%":
     "whole": "{word} to upload",
     "percent": "{word} to upload",
     "difference": "{word} {unit} to upload",
-    "when": { "long": "to a far server on a simulated line", "short": "far server" }
+    "when": { "long": "to a far server on a simulated line of 100 ms", "short": "100 ms line" }
   },
   "things": [
     { "name": "NixOS default", "said": "the NixOS default", "short": "NixOS", "runs": [151, 154.4, 90.43] },

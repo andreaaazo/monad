@@ -53,7 +53,8 @@ high-contrast mode.
 - Details: `.ai-docs/topics/design.md`, "Accessibility target"; `.ai-docs/craft.md`,
   "Contrast". Exceptions (the user decided, 2026-12-31): the edge of what does not answer
   has Lc 30 to 40 (ADR 0154); the words behind a dialog that stops the work, while it is
-  open, have Lc 30 at the most (ADR 0158).
+  open, have Lc 30 at the most (ADR 0158). And one that the user left to the manager session:
+  a line or an edge may have less on one side alone (ADRs 0164 and 0172).
 
 ## Rejected
 

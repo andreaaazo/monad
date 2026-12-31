@@ -470,8 +470,8 @@ func canvases() map[string]canvas {
 			medium: result.Sheet, measures: []string{upload, lookup}, values: 18, parts: 10,
 			root: `data-theme="light"`,
 			own: []string{
-				"above-a-line", "finding", "height-of-one", "height-of-one",
-				"white-before", "white-before",
+				"above-a-line", "finding", "finding", "finding", "height-of-one",
+				"height-of-one", "white-before", "white-before",
 			},
 			grounds: map[string]string{"html": "economy", "node": "exact"},
 			styles: map[string]string{

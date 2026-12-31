@@ -159,7 +159,8 @@ func TestThePageOfColorGivesItsLimits(t *testing.T) {
 	}
 
 	for _, rule := range pairs.Rules {
-		isDim := strings.Contains(pages(t)[colorPage], "**Only `"+rule.Token+"` may have less,**")
+		isDim := strings.Contains(inOneLine(t, colorPage),
+			"**Only `"+rule.Token+"` may have less on both its sides,**")
 		if isDim != (rule.Use == contrast.Dim) {
 			t.Errorf("%s says that %s is dim: %t", colorPage, rule.Token, isDim)
 		}
