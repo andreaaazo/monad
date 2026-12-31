@@ -48,11 +48,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   has no root, and the paths counted and gone, before Nix answers.
 - A shutdown reads the size and the times of Nix's database, flushes the store, then writes them in
   `/nix/var/nix/flushed`. A start takes it away, and cleans if they changed.
-- It waits for the data disks: Nix deletes a root whose link leads nowhere (`gc.cc`). With one out
-  it fails until they mount.
+- It waits for the data disks: Nix deletes a root whose link leads nowhere (`gc.cc`). It
+  fails until they mount.
 - It deletes only when the version that runs, the one that started and each root are whole, in
-  Nix's database and on the disk: Nix would delete one it does not know. So no test on the store
-  of its PC turns it on (`tests/nodes.nix`).
+  Nix's database and on the disk: Nix would delete one it does not know. Else it names what
+  mends it. No test on the store of its PC turns it on (`tests/nodes.nix`).
 - `allowed-users = [ "@wheel" ]`: by default every user and service may talk to the
   daemon. Nobody is in `trusted-users`, the same as root.
 - `tools = false`, on servers: no `nixos-rebuild`, `nixos-option`, `nixos-build-vms`,
@@ -69,7 +69,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   changed in it, `--update` the newest release too: its lock follows `stable`, so releases alone, as the user wanted.
   `folder = false`, on servers, whose folder is their host alone: null, so `nh os switch` alone stops.
 - How `stable` moves is in `claude_docs/topics/release.md`.
-- Nix remembers a branch for an hour (`tarball-ttl`): `--refresh` asks again.
+- Nix remembers a branch for an hour: `--refresh` asks again.
 
 ## Rejected
 

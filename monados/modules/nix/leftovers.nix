@@ -54,21 +54,22 @@ in
         if [[ -n $flushed && $flushed == "$(${recorded})" ]]; then
           exit 0
         fi
+        stop() {
+          nix-store --verify || true
+          echo "nothing is deleted: $1" >&2
+          exit 1
+        }
         for place in ${lib.escapeShellArgs data}; do
           mountpoint --quiet "$place" || {
-            echo "nothing is deleted: $place is not mounted, and may hold what keeps a path" >&2
             rmdir /run/${once}
-            nix-store --verify
-            exit 1
+            stop "$place is not mounted, and may hold what keeps a path"
           }
         done
         {
           echo /run/booted-system /run/current-system
           find ${state}/gcroots ${state}/profiles -type l -lname '/nix/store/*'
-        } | xargs nix-store --query --requisites | sort --unique | xargs ls --directory >/dev/null || {
-          echo "nothing is deleted: a version of the system is not whole, on the disk and in the database of Nix" >&2
-          exit 1
-        }
+        } | xargs nix-store --query --requisites | sort --unique | xargs ls --directory >/dev/null \
+          || stop "a version of the system is not whole on the disk, or Nix does not know it. To mend it, run sudo nix-store --verify --check-contents --repair"
         nix-store --gc --quiet --option keep-derivations false
         nix-store --verify
       '';

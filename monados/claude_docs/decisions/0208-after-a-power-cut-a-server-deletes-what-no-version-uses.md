@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Drivers
 
 1. Resilient (design characteristics): no update takes a damaged path.
-2. Fast: at most a quarter more time on an update (the manager session).
+2. Fast: a quarter more time on an update at most.
 3. Best practice first (principle 8): what Nix has.
 
 ## Options
@@ -41,10 +41,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `--verify`, which drops what is counted and gone, before the daemon answers.
 - A shutdown reads the size and the times of Nix's database, flushes the store, then writes them down. A
   start takes them away, and cleans if they differ.
-- When it fails or passes its 10 minutes (not tried) Nix answers. Once a start: no switch waits.
-- It deletes only when each version is whole, on the disk and in Nix's database: `gc` would delete one
-  it does not know.
-- With a data disk out it fails until it is back: `gc` would delete roots there.
+- When it fails or passes its 10 minutes (not tried) Nix answers. No switch waits.
+- It deletes only when each version is whole, on the disk and in Nix's database. Else it runs `--verify`
+  alone, which still counts a gone path that another uses (trial), and names `--repair`, which needs the
+  network.
+- With a data disk out it fails until it is back.
 - A cut between `test` and `switch`: the version tested has no root, and is fetched again.
 - Details: `claude_docs/code/modules/nix.md`.
 

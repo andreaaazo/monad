@@ -196,7 +196,7 @@ class Cutting(unittest.TestCase):
                     "a path of a version",
                     "the database",
                 )
-                for check in ("cleanup", "spare", "nix-answers")
+                for check in ("cleanup", "spare", "the-next-update")
             ],
         )
 

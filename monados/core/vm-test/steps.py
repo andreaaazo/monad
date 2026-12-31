@@ -527,13 +527,10 @@ BROKEN = {
     ),
     "a path of a version": (
         (
-            f"{BACK} $lost /nix/var/nix/gcroots/lost;"
-            f" {WRITABLE},rw /nix/store; mv $lost /nix/lost"
+            f"{BACK} $lost /nix/var/nix/gcroots/lost; {WRITABLE},rw /nix/store;"
+            f" rm $lost; {WRITABLE},ro /nix/store"
         ),
-        (
-            f"mv /nix/lost $lost; {WRITABLE},ro /nix/store;"
-            " rm /nix/var/nix/gcroots/lost"
-        ),
+        "rm /nix/var/nix/gcroots/lost",
     ),
     "the database": (
         f"mv {DATABASE} {DATABASE}-kept",
@@ -548,7 +545,7 @@ def break_a_version(read: Read) -> list[str]:
     after = {
         "cleanup": ("systemctl is-failed nix-leftovers.service", "failed"),
         "spare": (f"cat {spare}", "spare"),
-        "nix-answers": ("nix store info >/dev/null 2>&1; echo $?", "0"),
+        "the-next-update": (f"cat $({builds('lost')} --no-link)", "lost"),
     }
     wrong = []
     for what, (breaks, mends) in BROKEN.items():
