@@ -35,33 +35,48 @@
         server = services (
           service:
           let
-            inherit (session alone service) monad-disks motd;
+            inherit (session alone service) monad-disks monad-disks-silent motd;
           in
-          {
-            inherit (monad-disks) control;
-            after = monad-disks.order - motd.order;
-            module = baseNameOf monad-disks.modulePath;
-            program = baseNameOf (lib.last monad-disks.args);
-            words = lib.init monad-disks.args;
-          }
+          map
+            (rule: {
+              inherit (rule) control;
+              after = rule.order - motd.order;
+              words = map baseNameOf ([ rule.modulePath ] ++ rule.args);
+            })
+            [
+              monad-disks
+              monad-disks-silent
+            ]
         );
         workstation = session (machine { }) "login" ? monad-disks;
         asks = lib.hasInfix "hear /run/current-system/sw/bin/monad-boot stays" greeting;
         inherits = lib.hasInfix ":$PATH" greeting;
       };
       expected = {
-        server = services (_: {
-          control = "optional";
-          after = 20;
-          module = "pam_exec.so";
-          program = "monad-disks-greeting";
-          words = [
-            "quiet"
-            "quiet_log"
-            "stdout"
-            "type=open_session"
-          ];
-        });
+        server = services (_: [
+          {
+            control = "[success=1 default=ignore]";
+            after = 20;
+            words = [
+              "pam_exec.so"
+              "quiet"
+              "stdout"
+              "type=open_session"
+              "timeout"
+              "--kill-after=1"
+              "8"
+              "monad-disks-greeting"
+            ];
+          }
+          {
+            control = "optional";
+            after = 21;
+            words = [
+              "pam_echo.so"
+              "disks: not known, for their greeting failed. To look, run monad-disks status"
+            ];
+          }
+        ]);
         workstation = false;
         asks = true;
         inherits = false;
