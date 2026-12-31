@@ -70,6 +70,8 @@ Before you turn it off, take a photo of this. Your own computer needs it, once t
      mkdir -p hosts
      scp -r alice@ADDRESS:/persist/monad/hosts/trial hosts/
    Every update of trial is made from these files: never update it before.
+4. Then do "Copy Your Folder to a Stick" of installer/README.md: once your computer is lost, the
+   next one starts from that copy.
 
 `
 

@@ -150,6 +150,7 @@ def make_monad(module: Path) -> None:
         "flake-modules/lib.nix",
         "flake-modules/secrets.nix",
         "modules/secrets",
+        "scripts/folder.bash",
         "scripts/frame.bash",
         "scripts/pinned.bash",
         "scripts/secrets",
@@ -736,6 +737,11 @@ class SyncTest(SecretsTest):
             ("hosts/alpha/armored", armored.encode()),
             ("id", b"-----BEGIN OPENSSH PRIVATE KEY-----\n"),
             ("id.pem", b"-----BEGIN PRIVATE KEY-----\n"),
+            ("id.asc", b"-----BEGIN PGP PRIVATE KEY BLOCK-----\n"),
+            ("id.ppk", b"PuTTY-User-Key-File-3: ssh-ed25519\n"),
+            ("id.nix", b'{ a = "-----BEGIN RSA PRIVATE KEY-----"; }\n'),
+            ("age.nix", b'  "AGE-SECRET-KEY-1"\n'),
+            ("pq.nix", b'  "AGE-SECRET-KEY-PQ-1"\n'),
         ):
             inside = self.folder.path / name
             inside.parent.mkdir(exist_ok=True, parents=True)

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0121. A loss of `disks-server` past its limit is measured twice more, and the median counts
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Date: 2026-12-25
 - Area: `modules/disks`, `benchmarks`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated; the user

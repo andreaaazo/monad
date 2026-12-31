@@ -18,9 +18,17 @@ each step that opens knows what to close. `enter` and `mounts` of the plan are o
 host has arrays. Without them the start of a cloud disk is not mounted, or the screen looks for a disk that is out: a Go
 test sees each.
 
+## A lost key
+
+The rescue system of DigitalOcean knows only the keys the server was made with (its page "Recovery ISO"), the lost one too.
+So the steps have the PC write the new key there by a password, in place of every other, before `cloud reach`. Until then
+the lost key enters: the steps close port 22 to other networks first, where the provider can, then look who entered.
+With no firewall an intruder can hide it: then a new server.
+
 ## The order
 
-1. PC: `notYet` refuses the role, as for `install`; the host has its files here. It evaluates and builds the system alone:
+1. PC: the host has its files here, or the guide takes them from the disk (`claude_docs/code/installer/steps/lost-pc.md`),
+   and the role cloud. It evaluates and builds the system alone:
    the script that erases is neither built nor sent.
 2. Server, `unlock`: it reads who enters the system in memory. One older than the change of `person.nix` lets the lost key in
    as root while the disk is open, so it stops. What an earlier run left open is closed. The disk is found by the labels of
@@ -47,7 +55,7 @@ test sees each.
 | after it | installed: restart it |
 
 What fails closes the disk (`obey`), and so does a lost connection. Lost while the PC copies, when nothing of ours runs on
-the server, it stays open for the next run, which closes it first (trials).
+the server, it stays open for the next run, which closes it first (`cloud-mended`).
 
 ## Never after an intruder
 
@@ -57,7 +65,8 @@ It keeps what `root` left there, as `installer repair`: delete that server, and 
 
 - Go: `mend_test.go`, a fault at each step and what is closed after it; `cloud_mend_test.go`, the order and each state said.
 - nix-unit: how the disk of a cloud is opened, by the plan.
-- `cloud-uefi`: `claude_docs/code/installer/vm-test/cloud.md`.
+- `cloud-uefi`: `claude_docs/code/installer/vm-test/cloud.md`. `cloud-mended`, cut in the copy and in the last step:
+  `cloud-mended.md` beside it.
 
 ## Open points
 

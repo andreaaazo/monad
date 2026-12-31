@@ -36,7 +36,7 @@ let
       data = "/data";
       installer = null;
       repository = "/repository";
-      schema = import ../program/schema.nix { inherit lib; };
+      inherit (iso._module.args) schema;
     };
 
   program = programOf null;
@@ -62,6 +62,14 @@ let
     in
     map (file: lib.removePrefix "${data}/" (toString file)) (
       lib.filesystem.listFilesRecursive data
+    );
+
+  sectionOf =
+    title:
+    lib.head (
+      lib.splitString "\n## " (
+        lib.last (lib.splitString "\n## ${title}\n" (builtins.readFile ../README.md))
+      )
     );
 
   pathsOf =
@@ -349,6 +357,17 @@ in
     ];
   };
 
+  testOffersNoRoleThatAStickCannotInstall = {
+    expr = {
+      inherit (written.schema.fields.role) notYet;
+      offered = lib.attrNames written.schema.fields.role.fields;
+    };
+    expected = {
+      notYet = [ "server" ];
+      offered = [ "workstation" ];
+    };
+  };
+
   testAsksForThePersonApartFromTheHost = {
     expr = map (lib.concatStringsSep ".") (pathsOf [ ] written.person);
     expected = [
@@ -542,6 +561,17 @@ in
             "disks: whole" = "The first lines say `disks: whole`.";
             "not whole" = "If they say `not whole`,";
           };
+          "installer/program/internal/remote/identity.go" = {
+            "start\nthe rescue system on that page, log in on its console, by the password" =
+              "start the rescue system on the page of the provider, and log in on its console by the password";
+            "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub" =
+              "There run `ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub`, which prints the line";
+          };
+          "modules/health/greeting.nix" = {
+            "clock, space: no fault" =
+              "It is well when the first lines say `services, clock, space: no fault`,";
+            "services, clock, space: no fault" = "and `services, clock, space: no fault`.";
+          };
         }
       );
     expected = { };
@@ -552,7 +582,7 @@ in
       let
         inherit (server.config.disko) devices;
         inherit (devices.disk.disk-0.content.partitions) system;
-        steps = builtins.readFile ../README.md;
+        steps = sectionOf "Install a Server";
       in
       lib.filter (words: !lib.hasInfix words steps) [
         "`installer prepare <name of the host>`"
@@ -577,15 +607,7 @@ in
   testTheStepsWithoutThePcAreTypedOnTheServer = {
     expr =
       let
-        section = lib.head (
-          lib.splitString "\n## " (
-            lib.last (
-              lib.splitString "\n## Update a Server without Your PC\n" (
-                builtins.readFile ../README.md
-              )
-            )
-          )
-        );
+        section = sectionOf "Update a Server without Your PC";
       in
       map (block: lib.trim (lib.head (lib.splitString "```" block))) (
         lib.tail (lib.splitString "```bash\n" section)
@@ -597,17 +619,20 @@ in
       [
         "install -m 600 <file of the second key> ~/server-second"
         enter
-        "nix flake metadata --refresh 'github:<owner/name>/stable?dir=monados'"
-        "nh os test 'github:<owner/name>/<commit>?dir=monados'"
+        "cp --recursive --no-preserve=mode --no-target-directory /etc/monad ~/monad"
+        "cd ~/monad"
+        "cat people/<person>/person.nix"
+        "sed --in-place '/ <lost> = /d' people/<person>/person.nix"
+        "nh os test --update path:."
         "exit"
         enter
-        "nh os switch 'github:<owner/name>/<commit>?dir=monados'"
+        "cd ~/monad"
+        "nh os switch path:."
         "sudo systemctl reboot"
         enter
         "sudo monad-boot confirm <version>"
         "sudo monad-boot retire"
         "sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old"
-        "sudo nix-collect-garbage"
         "exit"
         "rm ~/server-second"
       ];

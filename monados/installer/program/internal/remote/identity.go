@@ -25,8 +25,9 @@ const (
 )
 
 const askIdentity = `Open the console of the machine on the page of the provider, and find its SSH
-identity: a line with SHA256: and (ED25519), printed at its first start. If it is gone,
-log in there and run:
+identity: a line with SHA256: and (ED25519), printed at its first start. If it is gone, start
+the rescue system on that page, log in on its console, by the password that the page or the
+console shows, or choose the shell of its menu, and run there:
   ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub
 Never read it from anywhere else: who sits between you and the machine would show you their
 own. Paste it, or type its last 12 characters: `

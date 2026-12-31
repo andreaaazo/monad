@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 WITHOUT = {"bootstrap", "lock"}
 TYPED = {
+    "copy": "nix run path:.#copy -- [",
     "secrets/owner": "nix run path:.#secrets -- owner [",
     "secrets/secrets": "nix run path:.#secrets -- [",
     "secrets/sync": "nix run path:.#secrets -- sync [",

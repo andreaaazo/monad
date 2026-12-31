@@ -123,7 +123,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   files are checked; `enroll` adds the keys of an installed one to the firmware; `open` reads a server,
   `repair` writes a new version on it.
   A bad name, or wrong arguments, exit 64; other failures 1.
-- `notYet` of `schema.nix` lists the roles it never offers: a server waits for the owner's yes.
+- `schema.nix` leaves out of the ISO `server`, by `notYet`, and `cloud`, by `elsewhere`.
 - A new option needs its answer in `steps.py` and `answers.py`; an unknown type stops the ISO's
   evaluation; a new kind goes into `testdata/questions.json`, red until it is asked. `folders` of `questions.nix`
   goes by last name.
@@ -132,7 +132,7 @@ What it does (`internal/installation/installation.go`); for a server, also
 `claude_docs/code/installer/program/internal/installation.md`.
 
 1. It copies the ISO's folder to `/root/monad`, once, and works there; `cloud`, in the current one. It refuses a `host.nix` unreadable, with
-   `placeholder` or a person with it (ADR 0079), or a role of `notYet`. `install` drops the host's
+   `placeholder` or a person with it (ADR 0079), or a role that `schema.nix` leaves out. `install` drops the host's
    `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with the `redact.nix` in `installer.json`, rewrites `facter.json`, names each field dropped and each change.
 3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and

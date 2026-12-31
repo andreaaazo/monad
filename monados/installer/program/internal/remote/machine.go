@@ -69,10 +69,13 @@ func (reached *machine) options() []string {
 	}
 }
 
+// read runs a script on the machine, no longer than one may stand still.
 func (reached *machine) read(ctx context.Context, input, script string) (string, error) {
-	printed, readErr := reached.programs.Read(ctx, input, secureShell, reached.ssh(script)...)
+	limited, stop := context.WithTimeoutCause(ctx, stands, errStill)
+	defer stop()
+	printed, readErr := reached.programs.Read(limited, input, secureShell, reached.ssh(script)...)
 
-	return string(printed), readErr
+	return string(printed), blame(limited, readErr)
 }
 
 // ssh gives the arguments that run a script on the machine.
