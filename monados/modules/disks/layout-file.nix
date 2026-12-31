@@ -212,6 +212,7 @@ let
     array:
     lib.optionalAttrs (lib.elem array mirrors) {
       return = "${returning}.service";
+      roll = "/var/lib/${results}/${array}-roll";
       check = {
         unit = "${check}${array}.service";
         result = "/var/lib/${results}/${array}.json";

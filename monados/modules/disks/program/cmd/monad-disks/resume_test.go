@@ -18,9 +18,10 @@ import (
 )
 
 const (
-	askRoot    = "read | mdadm --examine /dev/dm-1"
-	besideBoth = besideFast + `,"md_system":["u1"]`
-	besideFast = `"md_fast":["u5"]`
+	besideBoth = besideFast + `,"md_system":["` + identity1 + `"]`
+	besideFast = `"md_fast":["35353535353535353535353535353535"]`
+	identity1  = "31313131313131313131313131313131"
+	identity2  = "32323232323232323232323232323232"
 	askNew     = "read | mdadm --examine /dev/dm-9"
 	cutA       = `{"new":"/disk/e","old":"/disk/a","start":"e1"}`
 	cutC       = `{"new":"/disk/e","old":"/disk/c","start":"e1"}`
@@ -239,8 +240,8 @@ func TestAStartTakesInTheNewDiskThatAStopLeftWithNoPlace(t *testing.T) {
 	_, ends := goesOnWithMirror()
 	want := slices.Concat([]string{
 		readFast, readSystem,
-		raw + "9" + block, askFast, raw + "5" + block, bits + "9",
-		raw + "8" + block, askRoot, raw + "1" + block, bits + "8",
+		raw + "9" + block, raw + "5" + block, bits + "9",
+		raw + "8" + block, raw + "1" + block, bits + "8",
 	}, slices.DeleteFunc(ends, func(line string) bool { return strings.Contains(line, keptCut) }),
 		[]string{forgetsCut})
 	for _, asked := range []string{resumeName, ""} {
@@ -249,6 +250,22 @@ func TestAStartTakesInTheNewDiskThatAStopLeftWithNoPlace(t *testing.T) {
 		if code, text, seen := attempt(t, left); code != 0 || !slices.Equal(seen, want) {
 			t.Errorf("run() = %d, %q after %q, want %q", code, text, seen, want)
 		}
+	}
+}
+
+func TestReturnWritesDownWhoIsBesideTheNewDiskItAdds(t *testing.T) {
+	t.Parallel()
+
+	back := unplaced()
+	back.asked, back.prints[backs+"8"], back.prints[backs+"9"] = returnName, superblock, superblock
+	back.prints[raw+"1"+block] = ofLeg(1, "2", idle, 1, idle, idle)
+	back.prints[raw+"8"+block] = ofLeg(3, "8", idle, 1, idle, idle)
+	want := append(writes(besides(cutA, strings.Replace(besideBoth, identity1, identity2, 1)),
+		"/"+keptCut), unchecked("md_system")...)
+	_, text, seen := attempt(t, back)
+	at := slices.Index(seen, want[0])
+	if at < 0 || !slices.Equal(seen[at:at+len(want)+1], append(want, addSystem)) {
+		t.Errorf("run() = %q after %q, want %q before the add", text, seen, want)
 	}
 }
 
@@ -261,15 +278,15 @@ func TestAStartLeavesOutANewDiskThatMayHoldWrites(t *testing.T) {
 	fast9, fast5 := raw+"9"+block, raw+"5"+block
 	for name, change := range map[string]func(test *trial){
 		"is beside one that it did not meet": func(test *trial) {
-			test.changed[keptCut] = besides(cutA, strings.Replace(besideBoth, "u5", "u0", 1))
+			test.changed[keptCut] = besides(cutA, strings.Replace(besideBoth, "35", "30", 1))
 		},
 		"entered beside nobody known": func(test *trial) {
-			test.changed[keptCut] = besides(cutA, `"md_system":["u1"]`)
+			test.changed[keptCut] = besides(cutA, `"md_system":["`+identity1+`"]`)
 		},
 		"is beside nobody": func(test *trial) { test.changed[fast+"dev-dm-5/state"] = "spare" },
 		"had a place, by its superblock": func(test *trial) {
-			test.prints[fast9] = written(ourArray, 3, 1, idle, idle, 0)
-			test.prints[fast5] = written(ourArray, 0, 1, idle, idle, 0)
+			test.prints[fast9] = ofLeg(3, "9", 1, idle, idle, 0)
+			test.prints[fast5] = ofLeg(0, "5", 1, idle, idle, 0)
 		},
 		"had a place, by its bitmap": func(test *trial) {
 			test.prints[bits+"9"] = strings.Replace(untouched, fullBits, copiedBits, 1)
@@ -277,7 +294,7 @@ func TestAStartLeavesOutANewDiskThatMayHoldWrites(t *testing.T) {
 		"has a bitmap that does not read": func(test *trial) { test.fails = bits + "9" },
 		"does not read":                   func(test *trial) { test.prints[fast9] = "" },
 		"lists no disk of its array": func(test *trial) {
-			test.prints[fast9] = written(ourArray, 3, idle, idle, idle, idle)
+			test.prints[fast9] = ofLeg(3, "9", idle, idle, idle, idle)
 		},
 		"is beside one of another array": func(test *trial) {
 			test.prints[fast5] = written("another", 2, idle, idle, 1, idle)
@@ -286,7 +303,6 @@ func TestAStartLeavesOutANewDiskThatMayHoldWrites(t *testing.T) {
 		"is beside one with blocks that it lacks": func(test *trial) {
 			test.changed[fast+"dev-dm-5/bad_blocks"] = "8 16"
 		},
-		"is beside one that mdadm does not read": func(test *trial) { test.fails = askFast },
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -299,9 +315,8 @@ func TestAStartLeavesOutANewDiskThatMayHoldWrites(t *testing.T) {
 
 	spare := cutVolume()
 	spare.changed["dev/dm-8"], spare.prints = leg(mark), unplaced().prints
-	spare.changed[keptCut] = besides(cutC, `"md_system":["u0","u1"]`)
+	spare.changed[keptCut] = besides(cutC, `"md_system":["`+identity1+`"]`)
 	spare.prints[raw+"0"+block] = spare.prints[raw+"1"+block]
-	spare.prints[strings.Replace(askRoot, "dm-1", "dm-0", 1)] = identified("u0")
 	waitsAMinute(t, spare, notNow+strings.Replace(
 		strings.TrimSuffix(leftOutSystem(), "\n"), "system-0", "system-2", 1,
 	))
@@ -345,8 +360,8 @@ func TestAStartGivesADiskItsPlaceOnlyWithItsDataInUse(t *testing.T) {
 	}))
 	code, text, seen := attempt(t, back)
 	want := slices.Concat(
-		[]string{askRoot, strings.Replace(askRoot, "dm-1", "dm-2", 1)},
-		writes(besides(ofNobody, `"md_system":["u1","u2"]`), "/"+keptCut),
+		[]string{raw + "1" + block, raw + "2" + block},
+		writes(besides(ofNobody, `"md_system":["`+identity1+`","`+identity2+`"]`), "/"+keptCut),
 		unchecked("md_system"), []string{
 			strings.Replace(takeRest, "dm-2", "dm-8", 1), addSystem, swapSpare, takeRest,
 			enterRest, markRest, reload, mountE, forgetsCut,
@@ -635,7 +650,7 @@ func opensLast(t *testing.T, whole, seen []string) {
 // and the first after it.
 func writesDown() map[string]*gift {
 	return map[string]*gift{
-		cutA: {[]string{"make e", askFast}, *resumable(mirror(nil), "")},
+		cutA: {[]string{"make e", raw + "5" + block}, *resumable(mirror(nil), "")},
 		cutC: {[]string{addKey, addSystem}, *resumable(volume(nil), "")},
 	}
 }
@@ -664,8 +679,11 @@ func goesOnWithMirror() (begins, ends []string) {
 	)
 }
 
-func identified(name string) string {
-	return strings.Replace(superblock, "spare", active, 1) + "    Device UUID : " + name + "\n"
+// ofLeg gives the superblock of a leg, whose identity is its device.
+func ofLeg(number uint32, device string, places ...uint16) string {
+	return side{
+		places: places, counter: 41, moment: 40, number: number, identity: device[0],
+	}.bytes()
 }
 
 func leftOutSystem() string {
@@ -689,8 +707,8 @@ func restarted(record string) *trial {
 // besideIn gives what writes down who is in the fast data, then in the system too, as a disk
 // enters.
 func besideIn(record string) (inFast, inBoth []string) {
-	return append([]string{askFast}, writes(besides(record, besideFast), "/"+keptCut)...),
-		append([]string{askRoot}, writes(besides(record, besideBoth), "/"+keptCut)...)
+	return append([]string{raw + "5" + block}, writes(besides(record, besideFast), "/"+keptCut)...),
+		append([]string{raw + "1" + block}, writes(besides(record, besideBoth), "/"+keptCut)...)
 }
 
 func besides(record, names string) string {
@@ -726,7 +744,9 @@ func resumable(test *trial, record string) *trial {
 		test.prints = make(map[string]string)
 	}
 	for _, device := range []string{"1", "2", "5"} {
-		test.prints["read | mdadm --examine /dev/dm-"+device] = identified("u" + device)
+		if test.prints[raw+device+block] == "" {
+			test.prints[raw+device+block] = ofLeg(2, device, idle, idle, 1, idle)
+		}
 	}
 
 	return test
@@ -760,7 +780,7 @@ func unplaced() *trial {
 	test.changed["dev/dm-8"], test.changed["dev/dm-9"] = leg(mark), leg(mark)
 	test.prints[bits+"8"], test.prints[bits+"9"] = untouched, untouched
 	for device, number := range map[string]uint32{"1": 2, "5": 2, "8": 3, "9": 3} {
-		test.prints[raw+device+block] = written(ourArray, number, idle, idle, 1, idle)
+		test.prints[raw+device+block] = ofLeg(number, device, idle, idle, 1, idle)
 	}
 
 	return test

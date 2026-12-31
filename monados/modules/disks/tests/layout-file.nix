@@ -316,6 +316,7 @@ in
             "integrity-fast-1"
           ];
           return = "monad-disks-return.service";
+          roll = "/var/lib/monad-disks/md_fast-roll";
         };
         large = {
           scrub = {
@@ -351,6 +352,7 @@ in
             "integrity-system-3"
           ];
           return = "monad-disks-return.service";
+          roll = "/var/lib/monad-disks/md_system-roll";
         };
       };
       disks = [

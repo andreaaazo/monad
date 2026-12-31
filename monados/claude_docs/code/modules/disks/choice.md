@@ -16,13 +16,18 @@ and *leg*: `halves.md`. What the status says of it: `start.md`.
   2. `monad.disks=`: of the disks that hold the version GRUB loaded, so that it finds its files;
   3. of all.
 - Never from a leg merely old: another went on from it.
+- Nor from a leg of another array, by its `Array UUID`, once GRUB names a disk: the second and the last rule, and mdadm,
+  take only the array of that disk. With no word of GRUB the highest counter starts, whatever its array.
 - A disk chosen in the menu that did not start alone is said on the screen, after the choice.
 - The unit has the last word. When the program fails, takes 5 seconds, or names a stranger, not
-  the leg that wrote last of those asked, or an old one (its array is whole, and a newer leg is
+  the leg that wrote last of those asked, or an old one (its array is whole, and a newer leg of it is
   out), the next rule holds; after the third, mdadm chooses as before.
 - `/run/monad-disks-start` says which held: `menu`, only when the server would have started
   from others, `version`, `latest` or `mdadm`. `monad.boot.server.choice` reads it: `claude_docs/code/modules/boot/turn.md`.
 - `md_fast` is left to mdadm: with one half it stays closed.
+  - It gets no leg of a disk whose system is of another array than the one started: mdadm would refuse them all.
+  - It gets `--run` when every declared leg is here, answers, and is of one array, a spare too: a cut between the
+    superblocks of an add leaves one that says a place which the other lacks, and mdadm waits for it (trial).
 
 ## For the installer
 
@@ -45,11 +50,16 @@ and *leg*: `halves.md`. What the status says of it: `start.md`.
 
 ## Tests
 
-- `test-disks-arrays`: each rule, a disk that is not here, and the program broken, hung, silent or lying.
+- `test-disks-arrays`: each rule, a disk that is not here, one of another server, and the program broken, hung, silent
+  or lying; when the fast data get `--run`.
 - `internal/halves/choose_test.go`, `stories_test.go`: random starts, pulls and spares, against what was written.
-- `disks-halves`: `latest`, six starts. `boot-halves`: `version` and `menu`.
+- `disks-halves`: `latest`, six starts. `boot-halves`: `version` and `menu`. `disks-spares`, where mdadm chooses, as its
+  unit lacks the program: a disk of another server, written more; the cut of an add.
 
 ## Open points
 
+- **Two halves can start as one mirror**, whose data differ: when both numbers were given again on both halves, and the
+  counters are at most 1 apart, each leg lists the other. Stories only: 16 of 2100000, 14 with four disks, none with two.
+  It wants a work of its own.
 - A leg whose superblock does not copy makes mdadm choose, as before.
 - Closed: two halves with one version and no turn: `halves.md`.

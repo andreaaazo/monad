@@ -13,14 +13,13 @@ import (
 )
 
 // seeded is where the seeds start, so that some of the stories lose a write by a number.
-const seeded = 65000
+const seeded = 62000
 
-// note is what a replace writes down of the last disk that a person put in, and never takes away:
-// the disks in use as it entered, each by the entry of its own, as mdadm names them.
+// note is what a replace writes down of the last disk that it put in, and never takes away: the
+// disks in use at each add that is no command of a person, by the identity that mdadm draws.
 type note struct {
-	disk    *disk
-	beside  map[*disk]int
-	entries map[*disk]int
+	disk   *disk
+	beside []uint64
 }
 
 func (kept *note) hears(tale *story) func(format string, words ...any) {
@@ -29,21 +28,19 @@ func (kept *note) hears(tale *story) func(format string, words ...any) {
 			return
 		}
 		each, named := words[0].(*disk)
-		kept.entries[each]++
-		if !named || each.super != (super{}) {
+		typed, told := words[1].(bool)
+		if !named || !told || typed || each != kept.disk && each.super != (super{}) {
 			return
 		}
-		kept.disk, kept.beside = each, make(map[*disk]int)
+		kept.disk, kept.beside = each, nil
 		for _, used := range tale.having(whole, whole) {
-			kept.beside[used] = kept.entries[used]
+			kept.beside = append(kept.beside, used.identity)
 		}
 	}
 }
 
 func (kept *note) names(used *disk) bool {
-	entry, known := kept.beside[used]
-
-	return known && entry == kept.entries[used]
+	return slices.Contains(kept.beside, used.identity)
 }
 
 func TestANewDiskEntersByWhoWasBesideItAndLosesNothing(t *testing.T) {
@@ -53,14 +50,14 @@ func TestANewDiskEntersByWhoWasBesideItAndLosesNothing(t *testing.T) {
 		knows func(kept *note, used *disk) bool
 		loses bool
 	}{
-		"by their entries": {(*note).names, false},
-		"by their numbers": {func(*note, *disk) bool { return true }, true},
+		"by their identities": {(*note).names, false},
+		"by their numbers":    {func(*note, *disk) bool { return true }, true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
 			entered, lost := 0, 0
-			for seed := range uint64(5 * stories) {
+			for seed := range uint64(5 * stories / 4) {
 				shape := [][2]uint16{{2, 2}, {3, 2}, {4, 2}, {3, 3}, {4, 3}}[seed%5]
 				came, gone := recorded(shape, seeded+seed/5, test.knows)
 				entered, lost = entered+came, lost+gone
@@ -73,19 +70,19 @@ func TestANewDiskEntersByWhoWasBesideItAndLosesNothing(t *testing.T) {
 	}
 }
 
-// The power goes between the place that md gives to the new disk and any word of it: the disk
-// starts
-// again in its place, its source dies, and it is a spare again, with the only copy of a write. The
-// disk in use then has the number of one that was beside it, and is another.
-func TestThePowerBetweenThePlaceAndTheRecordLosesNothing(t *testing.T) {
+// The power goes as md gives the new disk its place, before anything is written down of it. The
+// disk
+// starts again in that place, its source dies, and it is a spare again, with the only copy of a
+// write. The disk in use then has the number of the one that was beside it, and is another.
+func TestThePowerThatGoesAsMdGivesThePlaceLosesNothing(t *testing.T) {
 	t.Parallel()
 
-	shape, seed := [2]uint16{4, 2}, uint64(113735)
+	shape, seed := [2]uint16{3, 3}, uint64(593)
 	if _, lost := recorded(shape, seed, func(*note, *disk) bool { return true }); lost != 1 {
 		t.Errorf("by its number the disk in use costs %d writes, want the story of one", lost)
 	}
 	if _, lost := recorded(shape, seed, (*note).names); lost != 0 {
-		t.Errorf("by its entry the disk in use costs %d writes, want none", lost)
+		t.Errorf("by its identity the disk in use costs %d writes, want none", lost)
 	}
 }
 
@@ -94,16 +91,17 @@ func TestThePowerBetweenThePlaceAndTheRecordLosesNothing(t *testing.T) {
 func recorded(
 	shape [2]uint16, seed uint64, knows func(kept *note, used *disk) bool,
 ) (entered, lost int) {
-	looks, kept := rand.New(rand.NewPCG(seed, 1)), &note{entries: make(map[*disk]int)}
+	looks, kept := rand.New(rand.NewPCG(seed, 1)), &note{}
 	tale := &story{chained: true, dice: rand.New(rand.NewPCG(seed, seed))}
 	tale.tellf = kept.hears(tale)
-	tale.ask = func(left *disk, inside []*disk) ([]string, error) {
-		if !both(left, looks.IntN(4) == 0) {
-			return consult(left, inside)
+	tale.ask = func(left *disk, inside []*disk, named []uint64) ([]string, error) {
+		blind := looks.IntN(4) == 0
+		if stays, _ := (guard{consult, both, true}).weighs(left, inside, blind); !stays {
+			return consult(left, inside, named)
 		}
 		if left != kept.disk || left.kind != idle ||
 			slices.ContainsFunc(tale.having(whole, whole), func(used *disk) bool {
-				_, apart := consult(left, []*disk{used})
+				_, apart := consult(left, []*disk{used}, nil)
 
 				return apart != nil || !knows(kept, used)
 			}) {

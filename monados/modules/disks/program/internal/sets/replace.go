@@ -122,7 +122,7 @@ func (host *Host) renewal(
 		}
 		machine = look(host.Files, host.Namer)
 	}
-	if unread := host.strays(ctx, machine, parts); unread != nil {
+	if unread := host.strays(ctx, machine, held, parts); unread != nil {
 		return nil, unread
 	}
 	machine.vouched = host.vouches(ctx, layout, asked, parts)
@@ -219,6 +219,14 @@ func (run *renewal) copy(ctx context.Context) error {
 
 func (run *renewal) empty(ctx context.Context, held *part) error {
 	return run.balance(ctx, held.reached, []string{"-dusage=0", "-musage=0"})
+}
+
+func (run *renewal) enters(ctx context.Context, held *part) error {
+	if noteErr := run.meets(ctx, run.layout, held); noteErr != nil {
+		return noteErr
+	}
+
+	return run.add(ctx, run.machine, held)
 }
 
 func (run *renewal) every(ctx context.Context, steps ...func(context.Context, *part) error) error {

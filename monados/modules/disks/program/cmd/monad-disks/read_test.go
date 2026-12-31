@@ -592,6 +592,9 @@ func TestAScrubSaysHowMuchIsHeld(t *testing.T) {
 }
 
 func repeated(seen []string, line string, prints map[string]string) string {
+	if _, differs := prints[line+later+later]; differs && times(seen, line) > 2 {
+		return line + later + later
+	}
 	if _, differs := prints[line+later]; differs && times(seen, line) > 1 {
 		return line + later
 	}

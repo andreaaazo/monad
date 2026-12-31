@@ -30,11 +30,18 @@ const (
 	atArray    = 16
 	atLevel    = 72
 	atSize     = 92
+	atBitmap   = 96
 	atNumber   = 160
+	atIdentity = 168
 	atCounter  = 200
 	atChecksum = 216
 	atCount    = 220
 	atRoles    = 256
+
+	atOwner   = 8
+	atCleared = 32
+	bitmap    = 0x6d746962
+	beside    = 8
 
 	block  = 4096
 	wide   = 4
@@ -70,21 +77,30 @@ var (
 )
 
 // Leg is what the superblock of a leg says: the number md gave it, and the place that each
-// number held in the array at its last write.
+// number held in the array at its last write. With the bitmap that follows, it also says the last
+// moment when the leg was written in a whole array.
 type Leg struct {
 	places   []uint32
 	counter  uint64
+	moment   uint64
 	array    [16]byte
+	identity Identity
 	features uint32
 	number   uint32
 	size     uint32
+	mapped   bool
 }
 
-// Read decodes a superblock, the 4096 bytes that md keeps 4096 bytes after the start of a leg.
+// Identity is what mdadm draws for a leg each time that it adds it to an array.
+type Identity [16]byte
+
+// Read decodes a superblock, the 4096 bytes that md keeps 4096 bytes after the start of a leg, and
+// the first 4096 bytes of the bitmap when they follow.
 func Read(content []byte) (*Leg, error) {
-	if len(content) != block {
+	if len(content) != block && len(content) != block+block {
 		return nil, ErrUnread
 	}
+	content, log := content[:block], content[block:]
 	field := func(at int) uint32 { return binary.LittleEndian.Uint32(content[at:]) }
 	if field(atCount) > most {
 		return nil, ErrUnread
@@ -92,7 +108,8 @@ func Read(content []byte) (*Leg, error) {
 	leg := &Leg{
 		places: make([]uint32, field(atCount)), array: [16]byte(content[atArray:]),
 		features: field(atFeatures), number: field(atNumber), size: field(atSize),
-		counter: binary.LittleEndian.Uint64(content[atCounter:]),
+		counter:  binary.LittleEndian.Uint64(content[atCounter:]),
+		identity: Identity(content[atIdentity:]),
 	}
 	for number := range leg.places {
 		at := atRoles + narrow*number
@@ -109,6 +126,7 @@ func Read(content []byte) (*Leg, error) {
 	if leg.features&^known != 0 || int(leg.number) >= len(leg.places) {
 		return nil, ErrUnread
 	}
+	leg.maps(log, field(atBitmap))
 
 	return leg, nil
 }
@@ -144,7 +162,7 @@ func Newest(found []*Leg) ([]*Leg, error) {
 		if slices.Contains(together, leg) {
 			continue
 		}
-		if _, err = Return(leg, together); err != nil {
+		if _, err = Return(leg, together, nil); err != nil {
 			return nil, err
 		}
 	}
@@ -153,9 +171,10 @@ func Newest(found []*Leg) ([]*Leg, error) {
 }
 
 // Return judges a leg that is out of its array by those that are in it, the ones being copied
-// too. It gives the option of mdadm that brings it back, or why it must stay as it is: then
-// nothing may be written on it.
-func Return(left *Leg, inside []*Leg) (option string, reason error) {
+// too, and by the legs that the array had once it last changed them, as those in it wrote down. It
+// gives the option of mdadm that brings it back, or why it must stay as it is: then nothing may be
+// written on it.
+func Return(left *Leg, inside []*Leg, named []Identity) (option string, reason error) {
 	whole := slices.DeleteFunc(slices.Clone(inside), func(held *Leg) bool {
 		return held.array != left.array || !held.whole() || held.features&unwritable != 0
 	})
@@ -163,7 +182,8 @@ func Return(left *Leg, inside []*Leg) (option string, reason error) {
 	case len(whole) == 0:
 		return "", ErrStranger
 	case (left.Spare() || left.cut() || left.whole()) &&
-		slices.ContainsFunc(whole, left.precedes):
+		slices.ContainsFunc(whole, left.precedes),
+		left.recorded(named) && slices.ContainsFunc(whole, left.parted):
 		return Anew, nil
 	default:
 		return "", ErrApart
@@ -179,9 +199,27 @@ func (leg *Leg) Forgiven() *Leg {
 	return &forgiven
 }
 
+// Identity gives what tells this leg from every other one, and from itself added again.
+func (leg *Leg) Identity() Identity {
+	return leg.identity
+}
+
+// Moment gives the counter of the leg at the last write of its array when it was whole, as its
+// bitmap has it: none without a bitmap.
+func (leg *Leg) Moment() uint64 {
+	return leg.moment
+}
+
 // Spare says that the leg was a spare: it had no place in its array, and was not faulty.
 func (leg *Leg) Spare() bool {
 	return leg.place() == idle
+}
+
+// Vouches says that the leg, in use, held all that a spare ever did, so that no copy on the spare
+// was cut: the spare lists it by a number that md gives once.
+func (leg *Leg) Vouches(spare *Leg) bool {
+	return spare.array == leg.array && leg.whole() && leg.features&unwritable == 0 &&
+		leg.number < first && spare.Spare() && spare.precedes(leg)
 }
 
 func (leg *Leg) apart(other *Leg) bool {
@@ -199,9 +237,25 @@ func (leg *Leg) lists(other *Leg) bool {
 		leg.places[other.number] == other.place()
 }
 
+// maps takes the last whole moment from a bitmap, when it is that of the array of the leg.
+func (leg *Leg) maps(log []byte, offset uint32) {
+	if len(log) > 0 && leg.features&mapped != 0 && offset == beside &&
+		binary.LittleEndian.Uint32(log) == bitmap && [16]byte(log[atOwner:]) == leg.array {
+		leg.mapped, leg.moment = true, binary.LittleEndian.Uint64(log[atCleared:])
+	}
+}
+
 func (leg *Leg) outlived(by *Leg) bool {
 	return by.array == leg.array && by.whole() && by.counter >= leg.counter &&
 		by.apart(leg) && leg.precedes(by)
+}
+
+// parted says that the leg went no further than the last moment that it shares with one in use: any
+// number that it had given again since would have moved its counter more.
+func (leg *Leg) parted(held *Leg) bool {
+	return leg.mapped && held.mapped && held.size == leg.size && held.number != leg.number &&
+		leg.lists(held) && leg.counter-leg.moment <= margin &&
+		leg.moment <= held.moment && held.moment <= leg.counter
 }
 
 func (leg *Leg) place() uint32 {
@@ -212,6 +266,10 @@ func (leg *Leg) precedes(held *Leg) bool {
 	return held.size == leg.size && held.number != leg.number &&
 		(held.number < first || leg.place() == idle) &&
 		int(held.number) < len(leg.places) && leg.places[held.number] < leg.size
+}
+
+func (leg *Leg) recorded(named []Identity) bool {
+	return leg.whole() && slices.Contains(named, leg.identity)
 }
 
 func (leg *Leg) whole() bool {

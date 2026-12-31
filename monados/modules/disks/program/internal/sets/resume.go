@@ -7,6 +7,7 @@ package sets
 
 import (
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -20,10 +21,9 @@ import (
 )
 
 const (
-	identified = "Device UUID"
-	nobody     = "/dev/disk/by-id/none"
-	uevent     = "uevent"
-	typing     = "sudo monad-disks replace %s %s"
+	nobody = "/dev/disk/by-id/none"
+	uevent = "uevent"
+	typing = "sudo monad-disks replace %s %s"
 
 	forgotten = "a replace was cut, and no start goes on with it: %v. Once nobody needs it, sudo " +
 		"rm %s forgets it"
@@ -38,9 +38,8 @@ const (
 )
 
 var (
-	errGarbled    = errors.New("what was written down of it does not read")
-	errNoIdentity = errors.New("mdadm says no UUID of a disk in use")
-	errUnnamed    = errors.New("the kernel does not name the start partition of the new disk")
+	errGarbled = errors.New("what was written down of it does not read")
+	errUnnamed = errors.New("the kernel does not name the start partition of the new disk")
 )
 
 // takeover is what a replace writes down of itself, from before a set takes the new disk until it
@@ -117,7 +116,7 @@ func (run *renewal) notes(ctx context.Context) error {
 		return nil
 	}
 	machine := look(run.Files, run.Namer)
-	kept, start := machine.takeover(run.layout), machine.identity(run.held)
+	kept, start := machine.takeover(run.layout), machine.startOf(run.held)
 	if machine.failure != nil {
 		return machine.failure
 	}
@@ -138,29 +137,28 @@ func (run *renewal) notes(ctx context.Context) error {
 	return run.keep(ctx, run.layout.Resume, want)
 }
 
-// enters adds the new disk to an array, once it wrote down which disks the array uses.
-func (run *renewal) enters(ctx context.Context, held *part) error {
-	machine := look(run.Files, run.Namer)
-	kept := machine.takeover(run.layout)
-	if kept.goes() && !held.spare && !machine.placed(machine.entry(held.array, held.Name)) {
-		used, readErr := run.identities(ctx, machine, held)
-		if readErr != nil {
-			return readErr
-		}
-		if !slices.Equal(kept.Beside[held.array], used) {
-			kept.Beside[held.array] = used
-			if keepErr := run.keep(ctx, run.layout.Resume, kept); keepErr != nil {
-				return keepErr
-			}
-		}
+// meets writes down which disks an array uses, just before the new disk of a replace is added to
+// it,
+// whoever adds it: what an earlier add wrote down would vouch for one that left since.
+func (host *Host) meets(ctx context.Context, layout *Layout, held *part) error {
+	machine := look(host.Files, host.Namer)
+	kept := machine.takeover(layout)
+	if !kept.goes() || kept.New != held.Disk || held.spare ||
+		machine.placed(machine.entry(held.array, held.Name)) {
+		return machine.failure
 	}
+	now, readErr := host.beside(ctx, machine, held)
+	if readErr != nil || slices.Equal(kept.Beside[held.array], now) {
+		return readErr
+	}
+	kept.Beside[held.array] = now
 
-	return run.add(ctx, run.machine, held)
+	return host.keep(ctx, layout.Resume, kept)
 }
 
-// identities gives the UUID of each disk in use of an array: a new one at each add, unlike its
+// beside gives the identity of each disk that an array uses: another one at each add, unlike its
 // number.
-func (host *Host) identities(
+func (host *Host) beside(
 	ctx context.Context, machine *server, held *part,
 ) ([]string, error) {
 	var found []string
@@ -168,14 +166,15 @@ func (host *Host) identities(
 		if !machine.serves(held.array, peer.Name) {
 			continue
 		}
-		said, readErr := host.examine(ctx, machine, peer.Name, mdadm, examines)
+		node, readErr := machine.node(peer.Name)
 		if readErr != nil {
 			return nil, readErr
 		}
-		if said[identified] == "" {
-			return nil, fmt.Errorf("%w, %s", errNoIdentity, peer.Name)
+		leg, readErr := host.superblock(ctx, node)
+		if readErr != nil {
+			return nil, used(peer.Name, readErr)
 		}
-		found = append(found, said[identified])
+		found = append(found, identity(leg))
 	}
 
 	return found, nil
@@ -240,18 +239,13 @@ func (run *returning) alongside(ctx context.Context, held *part, beside []string
 	if readErr != nil || !left.Spare() {
 		return false
 	}
-	used, readErr := run.identities(ctx, run.machine, held)
-	if readErr != nil || len(used) == 0 || slices.ContainsFunc(used, func(name string) bool {
-		return !slices.Contains(beside, name)
-	}) {
-		return false
-	}
 	inside, doubt, readErr := run.witnesses(ctx, held, false)
-	if readErr != nil || doubt != nil || slices.ContainsFunc(inside, func(leg *halves.Leg) bool {
-		_, apart := halves.Return(left, []*halves.Leg{leg})
+	if readErr != nil || doubt != nil || len(inside) == 0 ||
+		slices.ContainsFunc(inside, func(leg *halves.Leg) bool {
+			_, apart := halves.Return(left, []*halves.Leg{leg}, nil)
 
-		return apart != nil
-	}) {
+			return apart != nil || !slices.Contains(beside, identity(leg))
+		}) {
 		return false
 	}
 	doubt, readErr = run.marked(ctx, held)
@@ -259,10 +253,10 @@ func (run *returning) alongside(ctx context.Context, held *part, beside []string
 	return doubt == nil && readErr == nil
 }
 
-// claims asks for the place that a spare took from a disk while it was away: md copies the disk
+// asksBack asks for the place that a spare took from a disk while it was away: md copies the disk
 // before it lets the spare go. A replace that was cut comes first, and one that failed waits for
 // its owner.
-func (run *returning) claims(ctx context.Context, held *part) error {
+func (run *returning) asksBack(ctx context.Context, held *part) error {
 	layout := run.machine.layout
 	if layout.Resume.Result == "" || len(run.machine.used(held)) == 0 ||
 		run.machine.placed(run.machine.entry(held.array, held.Name)) {
@@ -294,8 +288,8 @@ func (kept *takeover) goes() bool {
 	return kept != nil && kept.void == nil
 }
 
-// identity gives the PARTUUID of the start partition of a disk.
-func (machine *server) identity(held *disk) string {
+// startOf gives the PARTUUID of the start partition of a disk.
+func (machine *server) startOf(held *disk) string {
 	partition, _ := machine.target(held.Partitions["esp"])
 	for line := range strings.Lines(machine.called(partition, uevent)) {
 		if name, found := strings.CutPrefix(strings.TrimSpace(line), "PARTUUID="); found {
@@ -364,9 +358,15 @@ func (machine *server) takeover(layout *Layout) *takeover {
 	held, _, unfit := machine.owner(layout, kept.New)
 	if unfit != nil {
 		kept.void = unfit
-	} else if kept.Start == "" || machine.identity(held) != kept.Start {
+	} else if kept.Start == "" || machine.startOf(held) != kept.Start {
 		kept.void = refuse("%s was formatted since", kept.New)
 	}
 
 	return kept
+}
+
+func identity(leg *halves.Leg) string {
+	drawn := leg.Identity()
+
+	return hex.EncodeToString(drawn[:])
 }
