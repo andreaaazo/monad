@@ -525,9 +525,9 @@ func TestTheRuleKeepsWhatAWrongOneLoses(t *testing.T) {
 		seed  uint64
 		shape [2]uint16
 	}{
-		"--re-add, of one disk, then two, then three": {again, 2600, [2]uint16{3, 1}},
-		"--re-add, its place taken by a spare":        {again, 1326, [2]uint16{3, 2}},
-		"--re-add, its place taken, of four disks":    {again, 5, [2]uint16{4, 3}},
+		"--re-add, of one disk, then two, then three": {again, 2132, [2]uint16{3, 1}},
+		"--re-add, its place taken by a spare":        {again, 134, [2]uint16{3, 2}},
+		"--re-add, its place taken, of four disks":    {again, 51, [2]uint16{4, 3}},
 	} {
 		lost := play(story.shape, story.seed, story.ask, quiet).fault
 		kept := play(story.shape, story.seed, consult, quiet)

@@ -30,6 +30,7 @@ from steps import (
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
+BEFORE = "/run/before-the-return"
 ROLL = "/var/lib/monad-disks/md_system-roll"
 SLOW = dt.timedelta(seconds=45)
 TOLD = 2
@@ -111,9 +112,20 @@ def make(machine: QemuMachine, array: str, places: int, *spares: int) -> None:
 
 def starts(machine: QemuMachine, verb: str = "restart") -> int:
     machine.execute(f"rm --force {RAN}; systemctl {verb} monad-arrays")
+    machine.succeed(
+        "journalctl --lines=1 --show-cursor"
+        f" | sed -n 's/^-- cursor: //p' >{BEFORE}"
+    )
     code, _ = machine.execute(f"systemctl restart {RETURN}")
     machine.succeed("udevadm settle")
     return code
+
+
+def says(machine: QemuMachine, words: str) -> None:
+    machine.succeed(
+        f'journalctl --unit={RETURN} --after-cursor="$(<{BEFORE})"'
+        f" | grep '{words}'"
+    )
 
 
 def holds(
@@ -383,10 +395,7 @@ def comes_back_beside_any_number(machine: QemuMachine) -> None:
     machine.succeed(f"rm {ROLL}")
     data = takes_out(machine, 0)
     holds(machine, "system", data, {1: "in_sync", 2: "in_sync"})
-    machine.succeed(
-        f"journalctl --unit={RETURN}"
-        " | grep 'integrity-system-0 .* it had a place, and may hold'"
-    )
+    says(machine, "integrity-system-0 .* it had a place, and may hold")
     stop(machine, *CHECKS)
 
 
@@ -448,6 +457,7 @@ def gives_the_number_of_another_away(machine: QemuMachine) -> None:
     reopen(machine, "system", 0, 2)
     starts(machine)
     holds(machine, "system", data, {1: "in_sync"})
+    says(machine, "integrity-system-0 .* it had a place, and may hold")
     if digest(machine, held) != left:
         message = "the start wrote over a disk that went on alone"
         raise AssertionError(message)
@@ -475,10 +485,7 @@ def goes_on_from_a_cut_before_a_place(machine: QemuMachine) -> None:
         holds(machine, "system", data, {n: "in_sync", **back})
         stop(machine, *CHECKS)
         reopen(machine, "system", 1 - n)
-    machine.succeed(
-        f"journalctl --unit={RETURN}"
-        " | grep 'integrity-system-2 .* lists an array not whole.*--add-spare'"
-    )
+    says(machine, "integrity-system-2 .* lists an array not whole.*--add-spare")
 
 
 def waits_for_a_place(machine: QemuMachine) -> None:
@@ -532,7 +539,7 @@ def ends_a_cut_add(machine: QemuMachine) -> None:
     machine.succeed(
         f"echo frozen > {state}/sync_action",
         f"mdadm /dev/md/fast --add-spare {fresh}",
-        f"dd if={fresh} of=/run/fresh bs=4096 skip=1 count=1 iflag=direct"
+        f"dd if={fresh} of=/run/fresh bs=4096 skip=1 count=2 iflag=direct"
         f" {QUIET}",
         f"echo idle > {state}/sync_action",
     )
@@ -540,7 +547,7 @@ def ends_a_cut_add(machine: QemuMachine) -> None:
     machine.succeed(f"mdadm /dev/md/fast --add-spare {leg('fast', 2)}")
     stop(machine, "fast")
     machine.succeed(
-        f"dd if=/run/fresh of={fresh} bs=4096 seek=1 count=1 oflag=direct"
+        f"dd if=/run/fresh of={fresh} bs=4096 seek=1 count=2 oflag=direct"
         f" conv=notrunc {QUIET}",
         f"mdadm --examine {leg('fast', 0)} | grep 'Array State : AA '",
         f"mdadm --examine {fresh} | grep 'Device Role : spare'",

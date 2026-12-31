@@ -16,12 +16,11 @@ What lets a disk back beside one with a number above 1, which md may have given 
 - **the roll names it**;
 - it lists the leg in use as active, by the number that this one has;
 - **it went no further than its last whole moment**: `Events` of its superblock at most 1 past `Events Cleared` of its
-  bitmap, which md moves at a write of a whole array only. To give a number away takes three updates (a disk leaves, one
+  bitmap, which md moves at a write of a whole array. To give a number away takes three updates (a disk leaves, one
   is added, it takes a place), and md merges two at most (`md_update_sb`): 2 is refused.
 - `Events Cleared` of the leg in use lies between the two: past them, that one was whole with another.
 
-One lost within seconds of a start, or of the end of a copy, is further than 1, as md had not yet written the moment: it
-stays out.
+One lost within seconds of a start, or of the end of a copy, is further than 1, as md had not yet written the moment.
 
 ## The roll
 
@@ -32,26 +31,27 @@ again with other disks, may stand at one count: only the roll tells them apart.
 - `add` writes it before `--add-spare`, without the other legs that are out, and after it, with the new identity: so
   `join`, `replace`, `keep` and the return all do. When the first write fails, nothing is added. It still names the leg
   that enters when it did before, or an add that fails would take its proof away.
-- `return-disks` writes it again when the array is whole, or has a leg that the roll lacks, as after a cut between the
-  two. A server from before it starts with none, and gets it at its first whole start.
-- **`since`**: at a reduced start it also keeps `Events Cleared` of the legs in use. Moved at the next one, the array was
-  whole meanwhile with a leg that no roll has, by an `mdadm` by hand or an older version: the roll starts again from the
-  legs in use. A stale bitmap moves it too (`md-bitmap.c`), which only shortens the roll.
+- `return-disks` writes it again when the array is whole, or has a leg that it lacks, as after a cut between the two.
+- **`since`**: at a reduced start it also keeps `Events Cleared` of the legs in use, 0 too. Moved at the next one, the
+  array was whole meanwhile with a leg that no roll has, by an `mdadm` by hand or an older version: the roll starts again
+  from the legs in use.
+- After a cut that left the bitmap behind the superblock, md raises `Events Cleared` to `Events` (`md-bitmap.c`), on a disk
+  that ran alone too: then the roll and the moment of the leg in use alone hold it out (stories).
 - A leg of the array that does not read voids it for that run: the journal says so, and an old disk may stay out.
 - The legs are those of sysfs, asked at once: an undeclared one counts too, a faulty one does not.
 
 ## A spare
 
 It stays out when a copy on it may have been cut (ADR 0129): it lists a free place (`R`: held twice), or its bitmap is not
-all marked, as `mdadm` writes it (`write_bitmap1`) until md writes its own (`md_start_sync`). A new disk that a power cut
-stops before its place lists one too.
+all marked, as `mdadm` writes it (`write_bitmap1`) until md writes its own (`md_start_sync`). So does a new disk
+cut before its place.
 
 - The free place does not count when a whole leg in use vouches (`Vouches`): its number is 0 or 1, never given again, and
-  the spare lists it, so it has no write of its own.
+  the spare lists it.
 - The bitmap always counts: part of a copy may be the last good one of a block that the disk in use no longer reads
-  (`read.md`), and no read goes before a spare.
-- Beside later numbers alone both signs hold, and the journal gives the command. That one update of md wrote both, by its
-  second and count, does not prove it: two halves whose clocks restart may share both (a story loses a write, ADR 0226).
+  (`read.md`).
+- Beside later numbers alone both signs hold, and the journal gives the command. That one update wrote both, by its second and
+  count, proves nothing: two halves whose clocks restart may share both (ADR 0226).
 
 ## Tests
 
@@ -64,8 +64,8 @@ stops before its place lists one too.
 ## Open points
 
 - `since` guards from the first reduced start on: a disk added by hand, whole and gone in the very run in which the old
-  disk left, is not seen. No story of 2800000 lost a write by it: accepted.
+  disk left, is not seen: accepted, as no story lost a write by it.
 - The roll of `md_fast` is in the system, maybe of another half. To lose a write, that system must have missed the adds on
   both halves of the fast data, and these stand at one count: accepted (ADR 0204).
-- Of two old disks at once, the first that enters voids the second, which waits for `keep`.
-- A real disk, and dm-integrity under these cuts: not tried.
+- Of two old disks, the first that enters voids the second, which waits for `keep`.
+- Not tried: a real disk, dm-integrity under these cuts.

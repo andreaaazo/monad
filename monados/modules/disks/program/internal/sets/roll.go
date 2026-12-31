@@ -24,7 +24,7 @@ import (
 
 const (
 	entry     = "dev-"
-	reduced   = "since "
+	lastWhole = "since "
 	twoBlocks = "count=2"
 	unproven  = ": a disk that is only old may stay out of "
 )
@@ -32,8 +32,9 @@ const (
 var errNameless = errors.New("the kernel gives it no name")
 
 type roll struct {
-	names []halves.Identity
-	since uint64
+	names   []halves.Identity
+	since   uint64
+	reduced bool
 }
 
 type inmate struct {
@@ -43,11 +44,10 @@ type inmate struct {
 }
 
 // enrolls writes the roll of an array, the identities of the legs that it has, around the add of
-// one: first without the others that are out, whose number md may give to another from then on,
-// then
-// with the new one. Until then it names the one that enters as it did before, or an add that fails
-// would leave it with no proof: the add draws another identity. A cut between the two leaves a leg
-// in use that the roll lacks.
+// one: first without the others that are out, whose number md may then give to another, last with
+// the new one. Until then it names the one that enters as it did before, or an add that fails would
+// leave it with no proof: the add draws another identity. A cut between the two leaves a leg in use
+// that the roll lacks.
 func (host *Host) enrolls(
 	ctx context.Context, machine *server, held *part, add func() error,
 ) error {
@@ -62,7 +62,7 @@ func (host *Host) enrolls(
 		return readErr
 	}
 	before, first := parsed(machine.value("", held.roll[1:])), drawn(inside)
-	first.since = before.since
+	first.since, first.reduced = before.since, before.reduced
 	old, blank := host.superblock(ctx, node)
 	if blank == nil && slices.Contains(before.names, old.Identity()) {
 		first.names = append(first.names, old.Identity())
@@ -77,27 +77,31 @@ func (host *Host) enrolls(
 	if readErr != nil {
 		return readErr
 	}
-	inside = append(inside, inmate{witness: &witness{leg: fresh, failure: nil}})
+	entered := &witness{leg: fresh, failure: nil}
+	inside, machine.answered[path.Base(node)] = append(inside, inmate{witness: entered}), entered
 
 	return host.save(ctx, held.roll, drawn(inside).spelled())
 }
 
-// inmates asks all at once each leg that the arrays have now. The names are read before, as the
-// machine is not to be read by two at a time.
+// inmates asks all at once, and once in a run, each leg that the arrays have now. The names are
+// read before, as the machine is not to be read by two at a time.
 func (host *Host) inmates(ctx context.Context, machine *server, names ...string) []inmate {
 	var found []inmate
 	asked := sync.WaitGroup{}
 	for _, array := range names {
 		for _, node := range machine.seated(array) {
 			said := inmate{
-				array: array, name: machine.called(node, named),
-				witness: &witness{leg: nil, failure: errNameless},
+				array: array, name: machine.called(node, named), witness: machine.answered[node],
 			}
-			if said.name == "" {
-				said.name = node
-			} else {
+			switch {
+			case said.witness != nil:
+			case said.name == "":
+				said.name, said.witness = node, &witness{leg: nil, failure: errNameless}
+			default:
+				said.witness = &witness{leg: nil, failure: nil}
 				asked.Go(func() { said.leg, said.failure = host.superblock(ctx, "/dev/"+node) })
 			}
+			machine.answered[node] = said.witness
 			found = append(found, said)
 		}
 	}
@@ -177,12 +181,12 @@ func (machine *server) renews(array string, before roll, found []inmate) roll {
 	})
 	now := drawn(inside)
 	if len(now.names) < len(inside) {
-		return roll{names: nil, since: 0}
+		return roll{names: nil, since: 0, reduced: false}
 	}
 	if machine.value(path.Join(arrays, array, "md"), degraded) == "0" {
 		return now
 	}
-	now.since = moment(inside)
+	now.since, now.reduced = moment(inside), true
 	if before.holds(now) {
 		now.names = before.names
 	}
@@ -210,7 +214,7 @@ func (kept roll) holds(now roll) bool {
 		return !slices.Contains(kept.names, each)
 	})
 
-	return !lacks && (kept.since == 0 || kept.since == now.since)
+	return !lacks && (!kept.reduced || kept.since == now.since)
 }
 
 func (kept roll) spelled() string {
@@ -219,8 +223,8 @@ func (kept roll) spelled() string {
 		lines = append(lines, hex.EncodeToString(each[:])+"\n")
 	}
 	slices.Sort(lines)
-	if kept.since != 0 {
-		lines = append(lines, fmt.Sprintln(reduced+strconv.FormatUint(kept.since, 10)))
+	if kept.reduced {
+		lines = append(lines, fmt.Sprintln(lastWhole+strconv.FormatUint(kept.since, 10)))
 	}
 
 	return strings.Join(lines, "")
@@ -249,10 +253,11 @@ func moment(inside []inmate) uint64 {
 func parsed(text string) roll {
 	var kept roll
 	for line := range strings.Lines(text) {
-		word, says := strings.CutPrefix(strings.TrimSpace(line), reduced)
+		word, says := strings.CutPrefix(strings.TrimSpace(line), lastWhole)
 		each, unclear := hex.DecodeString(word)
 		switch {
 		case says:
+			kept.reduced = true
 			kept.since, unclear = strconv.ParseUint(word, 10, 64)
 			if unclear != nil {
 				kept.since = math.MaxUint64
