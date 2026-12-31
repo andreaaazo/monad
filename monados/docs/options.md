@@ -2083,6 +2083,8 @@ true
 
 ## monad\.keyboard\.layout
 
+
+
 Layout printed on the keyboard of the machine, as named by XKB: ` us `, or ` ch ` for the Swiss German one\. It is a layout, not a keyboard: two machines can have the same one\. A keyboard that ` monad.home.keyboards ` lists has its own in the desktop\.
 
 
@@ -2137,8 +2139,6 @@ true
 
 ## monad\.memory\.compressed
 
-
-
 How many GiB of idle memory the RAM holds compressed at most, on a machine without a swap file; ` null ` for as many as the RAM\. The table that finds them again takes 4 MiB of RAM for each of these GiB from the start, used or not\.
 
 
@@ -2163,7 +2163,7 @@ null
 
 
 
-Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall with no open port\.
+Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall with no open port, which lets no ICMP redirect in or out\.
 
 
 
