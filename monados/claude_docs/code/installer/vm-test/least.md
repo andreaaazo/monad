@@ -21,3 +21,7 @@ those of `installer-server` that it takes from `server.py`.
 - It alone sees what the image adds to `installer-server`: the store read from the squashfs beside 4 GiB, the two sticks
   told apart, and a start that waits for a card of the report.
 - Not here, since `installer-cut-start` has them: a program that cannot stay in memory, the cuts, a disk or a stick that dies.
+
+## Open points
+
+- Memory that runs out, the other fault of H19, is seen by the Go tests alone (`order_test.go`, `starts_test.go`).
