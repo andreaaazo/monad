@@ -132,6 +132,9 @@ func TestReturnAddsAnOldDiskBesideAnyNumberByTheRoll(t *testing.T) {
 		"not when the array was whole since, with a disk that it never had": {func(test *trial) {
 			test.changed[systemRoll] = rolled("abcd", "since 40\n")
 		}, append(inscribes(systemRoll, "acd", since41), lacks, aside)},
+		"not when it was first written as a whole array since": {func(test *trial) {
+			test.changed[systemRoll] = rolled("abcd", "since 0\n")
+		}, append(inscribes(systemRoll, "acd", since41), lacks, aside)},
 		"not when it does not say when the array was whole": {func(test *trial) {
 			test.changed[systemRoll] = rolled("abcd", "since then\n")
 		}, append(inscribes(systemRoll, "acd", since41), lacks, aside)},
@@ -207,6 +210,13 @@ func TestTheRollIsWrittenAroundEachAdd(t *testing.T) {
 				[]string{"a step failed"}))
 		})
 	}
+	never := enlisted()
+	never.changed[systemRoll], never.fails = rolled("abcd", "since 0\n"), enterOld
+	never.prints[raw+"0"+block] = side{identity: 'a', number: 0, places: later45()[4:]}.bytes()
+	never.prints[raw+"1"+block] = side{identity: 'b', number: 1, places: later45()[4:]}.bytes()
+	never.prints[raw+"3"+block] = side{identity: 'd', number: 3, places: later45()}.bytes()
+	does(t, never, 70, slices.Concat(unchecked("md_system"),
+		inscribes(systemRoll, "abcd", "since 0\n"), []string{enterOld, "a step failed"}))
 	unread := enlisted()
 	unread.prints[raw+"1"+block+later+later] = "no superblock"
 	does(t, unread, 70, slices.Concat(unchecked("md_system"), first, []string{enterOld, foreign}))
@@ -217,10 +227,14 @@ func TestADiskInUseThatIsMuteIsAskedOnce(t *testing.T) {
 
 	synctest.Test(t, func(t *testing.T) {
 		mute, began := enlisted(), time.Now()
-		mute.hangs = raw + "0" + block
+		mute.hangs = raw + "3" + block
+		mute.prints[raw+"0"+block] = side{identity: 'a', number: 0, places: []uint16{0}}.bytes()
+		mute.prints[raw+"1"+block] = side{
+			identity: 'b', number: 2, places: []uint16{0, idle, 1},
+		}.bytes()
 		_, _, seen := attempt(t, mute)
-		if took := time.Since(began); took != 15*time.Second || slices.Contains(seen, enterOld) {
-			t.Errorf("it took %v, and ran %q, want 15 s, and no disk added", took, seen)
+		if took := time.Since(began); took != 15*time.Second || !slices.Contains(seen, enterOld) {
+			t.Errorf("it took %v, and ran %q, want 15 s, and the old disk added", took, seen)
 		}
 	})
 }
@@ -242,6 +256,9 @@ func TestAJoinWritesWhoIsInEachArray(t *testing.T) {
 		"without the disk that a cut join left with no place": {opened(map[string]string{
 			newFast + "state": "spare,write_mostly", newFast + "slot": "none",
 		}), [2]string{left, left}, []string{takeFast, addFast}},
+		"never of one that holds the disk": {opened(map[string]string{
+			newFast + "state": "write_mostly", newFast + "slot": "2", fast + "degraded": "1",
+		}), [2]string{left, left}, nil},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -257,8 +274,11 @@ func TestAJoinWritesWhoIsInEachArray(t *testing.T) {
 			})
 			joining.prints[raw+"9"+block+later+later] = fresh
 			_, _, seen := attempt(t, joining)
-			want := slices.Concat(inscribes(fastRoll, "ef"), test.enters,
-				inscribes(fastRoll, "efi"), system)
+			want := system
+			if test.enters != nil {
+				want = slices.Concat(inscribes(fastRoll, "ef"), test.enters,
+					inscribes(fastRoll, "efi"), system)
+			}
 			rolls := slices.DeleteFunc(seen, func(line string) bool {
 				return !strings.Contains(line, "-roll") && !slices.Contains(want, line)
 			})
@@ -267,6 +287,28 @@ func TestAJoinWritesWhoIsInEachArray(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestTheRollNamesTheDiskThatEnteredJustBefore(t *testing.T) {
+	t.Parallel()
+
+	both := enlisted()
+	both.gone = []string{system + "dev-dm-2/", system + "dev-dm-3/"}
+	delete(both.changed, system+"degraded")
+	both.changed[systemRoll] = rolled("ab")
+	both.effects = away().effects
+	for node, identity := range map[string]byte{"2": 'h', "3": 'i'} {
+		both.prints[raw+node+block+later] = both.prints[raw+node+block]
+		both.prints[raw+node+block+later+later] = side{identity: identity, number: 6}.bytes()
+	}
+	if _, _, seen := attempt(t, both); times(seen, raw+"2"+block) != 3 {
+		t.Errorf("run() = %q, want the disk that entered not asked again", seen)
+	}
+	does(t, both, 0, slices.Concat(
+		inscribes(systemRoll, "ab"), []string{enterRest},
+		inscribes(systemRoll, "abh"), []string{markRest},
+		inscribes(systemRoll, "abh"), []string{returnLast}, inscribes(systemRoll, "abhi"),
+	))
 }
 
 func TestReturnAddsASpareCutBeforeItsPlace(t *testing.T) {
@@ -281,6 +323,10 @@ func TestReturnAddsASpareCutBeforeItsPlace(t *testing.T) {
 		"beside a disk whose number is given once": {
 			func(*trial) {}, []string{enterRest, markRest},
 		},
+		"not by a disk that does not read": {func(test *trial) {
+			besideTwo(test)
+			test.fails = raw + "0" + block
+		}, []string{"integrity-system-0, in use: a step failed", stays}},
 		"not one that holds part of a copy": {func(test *trial) {
 			test.prints[bits+"2"] = strings.Replace(untouched, fullBits, copiedBits, 1)
 		}, []string{strings.Replace(stays, "it lists an array not whole", "it had a place", 1)}},
@@ -367,10 +413,10 @@ func enlisted() *trial {
 	test.layout = enrolled(test.layout)
 	test.changed[fastRoll], test.changed[systemRoll] = rolled("ef"), rolled("abcd", since41)
 	for node, each := range map[string]side{
-		"0": {identity: 'a', number: 4, counter: 60, moment: 41, places: later45()},
+		"0": {identity: 'a', number: 4, counter: 60, moment: 40, places: later45()},
 		"1": {identity: 'b', number: 5, counter: 41, moment: 40, places: later45()},
 		"2": {identity: 'c', number: 2, places: later45()},
-		"3": {identity: 'd', number: 3, places: later45()},
+		"3": {identity: 'd', number: 3, moment: 41, places: later45()},
 		"4": {identity: 'e', number: 0, places: []uint16{0, 1}},
 		"5": {identity: 'f', number: 1, places: []uint16{0, 1}},
 	} {

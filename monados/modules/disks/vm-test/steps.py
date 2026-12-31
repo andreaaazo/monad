@@ -39,7 +39,7 @@ TIMER = dt.timedelta(seconds=45)
 WAIT = dt.timedelta(minutes=5)
 PROMPT = dt.timedelta(minutes=2)
 CUT = r"(?:\[ *\d+\.\d{6}\] .*?)?"
-QUERY = CUT.join("Starting password query on /dev/ttyS0")
+QUERY = "Starting password query on /dev/ttyS0"
 RECENT = 4000
 STATUS = "runuser --user nobody -- monad-disks status"
 ENTER = "echo exit | script --quiet --command 'login -f root' /dev/null"
@@ -124,12 +124,15 @@ def opens(machine: QemuMachine, recovery: str, *devices: str) -> None:
     )
 
 
-def asks(machine: QemuMachine, query: str = QUERY) -> None:
-    said, end = "", time.monotonic() + PROMPT.total_seconds()
-    with machine.nested("waiting for the machine to ask for its passphrase"):
-        while not re.search(query, said):
+def hear(
+    machine: QemuMachine, sentence: str, timeout: dt.timedelta = PROMPT
+) -> None:
+    wanted = CUT.join(map(re.escape, sentence))
+    said, end = "", time.monotonic() + timeout.total_seconds()
+    with machine.nested(f"waiting for {sentence} on the console"):
+        while not re.search(wanted, said):
             if time.monotonic() > end:
-                message = "the machine never asked for its passphrase"
+                message = f"the console never said {sentence}"
                 raise AssertionError(message)
             with suppress(Empty):
                 said = (said + machine.last_lines.get(timeout=1))[-RECENT:]
@@ -140,7 +143,7 @@ def boot(
 ) -> None:
     machine.start()
     if typed is not None:
-        asks(machine)
+        hear(machine, QUERY)
         machine.send_console(f"{typed}\n")
     machine.wait_for_unit("multi-user.target")
     if fast:

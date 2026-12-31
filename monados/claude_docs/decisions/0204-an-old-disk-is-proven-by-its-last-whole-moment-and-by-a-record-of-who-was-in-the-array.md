@@ -15,8 +15,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Once each disk of a mirror was put in later, or came back once, none comes back alone (ADR 0132).
 - ADR 0132 found that two histories read the same. It never compared the two counters **of the old disk**, whose distance
-  tells them apart. This ADR wins on that line, and on "Once one disk of a mirror has come back, the other no longer does".
-- Design: `claude_docs/reports/designs/2026-12-31-an-old-disk-and-a-cut-replace.md`, choice 1.
+  tells them apart. This ADR wins on that line.
+- Design: `claude_docs/reports/designs/2026-12-31-an-old-disk-and-a-cut-replace.md`.
 
 ## Drivers
 
@@ -63,7 +63,7 @@ A disk that had a place comes back when:
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | A kernel counts otherwise | the false history on real md | `disks-spares` |
-| An add by hand, or by an older version | the record starts again when the array was whole since a reduced start | 0 of 2800000 stories, 5 of 7000000 without |
+| An add by hand, or by an older version | the record starts again when the array was whole since a reduced start | 0 of 2800000 stories |
 | The record of `md_fast` is in the system, maybe of another half | the counters | `roll_test.go` |
 
 ## Confirmation
@@ -72,5 +72,5 @@ A disk that had a place comes back when:
 
 ## Critique
 
-- "Two updates can merge": accepted, the limit is 1.
-- "An add that fails takes the proof away": accepted, the record keeps the name until the add is done.
+- "Two updates can merge": accepted, the limit is 1. "An add that fails takes the proof away": accepted, the name stays
+  until then.

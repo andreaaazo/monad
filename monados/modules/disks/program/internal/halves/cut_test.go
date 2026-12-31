@@ -33,10 +33,8 @@ func (s *story) giveUp() {
 	}
 	for _, each := range copying {
 		s.tellf("the source of %v fails, and md turns it back into a spare", each)
-		each.seat, each.next, each.cut = seat{
-			number:   each.number,
-			identity: each.identity,
-		}, copied, true
+		each.seat = seat{number: each.number, identity: each.identity}
+		each.next, each.cut = copied, true
 	}
 	s.update()
 	if len(s.legs) > 0 && s.toss(2) {
@@ -107,10 +105,10 @@ func TestEachFactOfALegWithAPlaceKeepsAWrite(t *testing.T) {
 		seed  uint64
 		shape [2]uint16
 	}{
-		"the record":                {6086, [2]uint16{3, 2}},
-		"the limit":                 {478, [2]uint16{3, 2}},
-		"the place that it lists":   {325, [2]uint16{3, 3}},
-		"the moment that it shares": {709, [2]uint16{2, 2}},
+		"the record":                {6247, [2]uint16{4, 2}},
+		"the limit":                 {16, [2]uint16{3, 2}},
+		"the place that it lists":   {388, [2]uint16{2, 2}},
+		"the moment that it shares": {446, [2]uint16{2, 2}},
 	} {
 		lost, kept := &toll{}, &toll{}
 		chain(story.shape, story.seed, guard{without(dropped), both, true}, lost)

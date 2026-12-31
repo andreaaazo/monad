@@ -77,7 +77,7 @@ func TestANewDiskEntersByWhoWasBesideItAndLosesNothing(t *testing.T) {
 func TestThePowerThatGoesAsMdGivesThePlaceLosesNothing(t *testing.T) {
 	t.Parallel()
 
-	shape, seed := [2]uint16{3, 3}, uint64(593)
+	shape, seed := [2]uint16{4, 3}, uint64(6136)
 	if _, lost := recorded(shape, seed, func(*note, *disk) bool { return true }); lost != 1 {
 		t.Errorf("by its number the disk in use costs %d writes, want the story of one", lost)
 	}
