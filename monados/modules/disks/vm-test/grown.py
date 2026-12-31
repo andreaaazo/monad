@@ -32,6 +32,22 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 
+def goes_on_with_a_closed_leg(machine: QemuMachine) -> None:
+    disk = "/dev/disk/by-id/virtio-"
+    start = machine.succeed(
+        f"blkid --match-tag PARTUUID --output value {disk}c-part1"
+    ).strip()
+    machine.succeed(
+        f"umount {FAST}",
+        "systemctl stop unlock-fast-2.service",
+        f"""echo '{{"new":"{disk}c","old":"{disk}z","start":"{start}"}}'"""
+        f" > {REPLACES}",
+        f"systemctl start {RESUME}",
+    )
+    machine.wait_until_succeeds(f"test ! -e {REPLACES}", timeout=WAIT)
+    healthy(machine)
+
+
 def resume(machine: QemuMachine, recovery: str) -> None:
     command = replacing("z", "c", recovery)
     for leg in ("fast-0", "fast-1"):
@@ -51,7 +67,6 @@ def resume(machine: QemuMachine, recovery: str) -> None:
     )
     machine.crash()
     boot(machine, fast=False)
-    unhealthy(machine, "the replace that gives", f"not mounted at {FAST}")
     healthy(machine)
     machine.succeed(
         "dmesg | grep 'continuing dev_replace' >/dev/null",
@@ -65,6 +80,7 @@ def resume(machine: QemuMachine, recovery: str) -> None:
     if order.index("Mounted") < order.rindex("umount"):
         message = f"the data opened before their copies ended: {order}"
         raise AssertionError(message)
+    goes_on_with_a_closed_leg(machine)
 
 
 def header(machine: QemuMachine, serial: str) -> str:

@@ -2311,6 +2311,128 @@ string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
 
 
 
+## monad\.nix\.part\.fields
+
+
+
+Fields of its people that this machine reads: their ` person.nix ` in ` /etc/monad ` holds no other\. ` null ` for all\.
+
+
+
+*Type:*
+null or (list of string)
+
+
+
+*Example:*
+
+```nix
+[
+  "sshKeys"
+]
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.nix\.part\.files
+
+
+
+Files that this machine is built from, by their place in the folder of its owner\. ` /etc/monad ` holds them at the same place, as they are, to update the machine from there when that folder is lost\. Every user of the machine reads them: name no secret, and nothing of another machine\.
+
+
+
+*Type:*
+attribute set of absolute path
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ "flake.nix" = ./flake.nix; }
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.nix\.part\.hosts
+
+
+
+The ` host.nix ` of this machine, by the name of its folder in ` hosts/ `\. ` /etc/monad ` holds its value alone: no comment, and what it imports written in it\.
+
+
+
+*Type:*
+attribute set of absolute path
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ web = ./hosts/web/host.nix; }
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.nix\.part\.people
+
+
+
+The ` person.nix ` of each person that this machine is built from, by the name of their folder in ` people/ `\. ` /etc/monad ` holds the value of its ` monad.nix.part.fields ` alone, as for ` monad.nix.part.hosts `\.
+
+
+
+*Type:*
+attribute set of absolute path
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ alice = ./people/alice/person.nix; }
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
 ## monad\.nix\.repository
 
 
