@@ -125,6 +125,7 @@ func (host *Host) returning(layout *Layout, read map[string][]string) *returning
 	machine := look(host.Files, host.Namer)
 	machine.asked = look(host.Files, host.Namer).waiting(layout)
 	machine.judges, machine.layout = true, layout
+	machine.recall(layout, host.Now())
 
 	return &returning{
 		Host: host, machine: machine, aside: make(map[string]string),
@@ -316,12 +317,12 @@ func (run *returning) judge(
 ) (doubt, failure error) {
 	run.calls(ctx)
 	inside, doubt, failure := run.witnesses(ctx, held, false)
-	_, reason := halves.Return(left, inside, run.rolls[held.array].names)
+	_, reason := halves.Return(left, inside, run.rolls[held.array].proves(left))
 	if held.read.Unit == "" || left.Spare() || len(inside) >= twice {
 		return run.verdict(left, reason, doubt, failure)
 	}
 	inside, doubt, failure = run.witnesses(ctx, held, true)
-	_, reason = halves.Return(left, inside, run.rolls[held.array].names)
+	_, reason = halves.Return(left, inside, run.rolls[held.array].proves(left))
 	if reason == nil && !slices.Equal(run.read[held.array], run.machine.inUse(held.array)) {
 		return errPending, nil
 	}
@@ -363,7 +364,6 @@ func (run *returning) list(ctx context.Context) error {
 
 func (run *returning) mark(ctx context.Context, layout *Layout) error {
 	machine, set := run.machine, layout.Sets[system]
-	machine.recall(layout, run.Now())
 	apart := maps.Clone(machine.begun.apart)
 	whole := machine.value(path.Join(arrays, set.Array, "md"), degraded) == "0"
 	for _, held := range slices.Concat(set.Members, set.Spares) {

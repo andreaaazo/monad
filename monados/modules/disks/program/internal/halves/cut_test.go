@@ -16,9 +16,9 @@ import (
 
 type (
 	guard struct {
-		ask   rule
-		tells sign
-		hears bool
+		ask           rule
+		tells         sign
+		hears, trusts bool
 	}
 	sign func(left *disk, blind bool) bool
 	toll struct{ back, lost, placed, gone, heard, wronged int }
@@ -89,7 +89,7 @@ func TestEachSignOfACutCopyLosesLess(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			sum := chains(stories/4, guard{consult, test.sign, false})
+			sum := chains(stories/4, guard{ask: consult, tells: test.sign})
 			t.Logf("%+v", sum)
 			if sum.lost < test.least || sum.lost > test.most || sum.placed != 0 {
 				t.Errorf("%+v, want %d to %d lost, by spares", sum, test.least, test.most)
@@ -101,18 +101,26 @@ func TestEachSignOfACutCopyLosesLess(t *testing.T) {
 func TestEachFactOfALegWithAPlaceKeepsAWrite(t *testing.T) {
 	t.Parallel()
 
+	const shares = "the last write of a mirror whose moment md raised"
+
 	for dropped, story := range map[string]struct {
 		seed  uint64
 		shape [2]uint16
 	}{
 		"the record":                {6247, [2]uint16{4, 2}},
 		"the limit":                 {16, [2]uint16{3, 2}},
-		"the place that it lists":   {388, [2]uint16{2, 2}},
-		"the moment that it shares": {446, [2]uint16{2, 2}},
+		"the place that it lists":   {173, [2]uint16{5, 2}},
+		"the moment that it shares": {624, [2]uint16{3, 2}},
+		shares:                      {70040, [2]uint16{5, 2}},
 	} {
 		lost, kept := &toll{}, &toll{}
-		chain(story.shape, story.seed, guard{without(dropped), both, true}, lost)
-		tale := chain(story.shape, story.seed, guard{consult, both, true}, kept)
+		chain(
+			story.shape,
+			story.seed,
+			guard{ask: without(dropped), tells: both, hears: true, trusts: dropped == shares},
+			lost,
+		)
+		tale := chain(story.shape, story.seed, guard{ask: consult, tells: both, hears: true}, kept)
 		if lost.placed != 1 || tale.fault != "" || tale.back == 0 {
 			t.Errorf("%s: %+v without it, %q with it", dropped, lost, tale.fault)
 		}
@@ -122,7 +130,7 @@ func TestEachFactOfALegWithAPlaceKeepsAWrite(t *testing.T) {
 func TestNoWordOfADiskInUseBringsBackASpareWithAWriteOfItsOwn(t *testing.T) {
 	t.Parallel()
 
-	sum := chains(stories/8, guard{consult, both, true})
+	sum := chains(stories/8, guard{ask: consult, tells: both, hears: true})
 	t.Logf("%+v", sum)
 	if sum.heard < stories/8 || sum.wronged+sum.placed != 0 || sum.lost > 3 {
 		t.Errorf("%+v, want spares that a cut copy keeps out let back, none with its own", sum)
@@ -131,10 +139,10 @@ func TestNoWordOfADiskInUseBringsBackASpareWithAWriteOfItsOwn(t *testing.T) {
 
 func TestADiskThatHadAPlaceSavesMoreThanItsReturnCosts(t *testing.T) {
 	t.Parallel()
-	back := chains(stories/4, guard{consult, both, false})
-	out := chains(stories/4, guard{consult, func(left *disk, blind bool) bool {
+	back := chains(stories/4, guard{ask: consult, tells: both})
+	out := chains(stories/4, guard{ask: consult, tells: func(left *disk, blind bool) bool {
 		return left.kind != idle || both(left, blind)
-	}, false})
+	}})
 	t.Logf("back: %+v, out: %+v", back, out)
 	if back.gone >= out.gone {
 		t.Errorf("%d stories end without a write, and %d with it out", back.gone, out.gone)
@@ -194,6 +202,9 @@ func chain(shape [2]uint16, seed uint64, by guard, sum *toll) *story {
 		stays, heard := by.weighs(left, inside, looks.IntN(4) == 0)
 		if stays {
 			return nil, errCut
+		}
+		if by.trusts {
+			named = tale.named()
 		}
 		options, reason := by.ask(left, inside, named)
 		if slices.Contains(options, "--add-spare") {

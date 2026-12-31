@@ -15,16 +15,16 @@ import (
 	"math"
 	"path"
 	"slices"
-	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/halves"
 )
 
 const (
 	entry     = "dev-"
-	lastWhole = "since "
+	lastWhole = "since"
 	twoBlocks = "count=2"
 	unproven  = ": a disk that is only old may stay out of "
 )
@@ -32,6 +32,7 @@ const (
 var errNameless = errors.New("the kernel gives it no name")
 
 type roll struct {
+	shared  writes
 	names   []halves.Identity
 	since   uint64
 	reduced bool
@@ -62,7 +63,7 @@ func (host *Host) enrolls(
 		return readErr
 	}
 	before, first := parsed(machine.value("", held.roll[1:])), drawn(inside)
-	first.since, first.reduced = before.since, before.reduced
+	first.since, first.shared, first.reduced = before.since, before.shared, before.reduced
 	old, blank := host.superblock(ctx, node)
 	if blank == nil && slices.Contains(before.names, old.Identity()) {
 		first.names = append(first.names, old.Identity())
@@ -181,17 +182,45 @@ func (machine *server) renews(array string, before roll, found []inmate) roll {
 	})
 	now := drawn(inside)
 	if len(now.names) < len(inside) {
-		return roll{names: nil, since: 0, reduced: false}
+		return roll{names: nil, since: 0, shared: writes{}, reduced: false}
 	}
 	if machine.value(path.Join(arrays, array, "md"), degraded) == "0" {
 		return now
 	}
 	now.since, now.reduced = moment(inside), true
-	if before.holds(now) {
-		now.names = before.names
+	shared, sure := before.shared, true
+	if !before.reduced {
+		shared, sure = machine.parting(inside, now.since)
+	}
+	if sure && before.holds(now) {
+		now.names, now.shared = before.names, shared
 	}
 
 	return now
+}
+
+// parting gives the last write that the legs in use may share with one that left, by what they said
+// before this start: none when their array went on past its last whole moment, which is then as it
+// was. When it did not, either all was stopped whole, or a cut left the bitmap behind, and md gave
+// that moment to the count of this start: only a leg that was in that very write is merely old.
+func (machine *server) parting(
+	inside []inmate, last uint64,
+) (shared writes, sure bool) {
+	for _, each := range inside {
+		if !machine.serves(each.array, each.name) {
+			continue
+		}
+		ran := machine.begun.ran[each.name].writes
+		switch {
+		case last < ran.count:
+		case ran.last.IsZero(), !shared.last.IsZero() && shared != ran:
+			return writes{}, false
+		default:
+			shared = ran
+		}
+	}
+
+	return shared, true
 }
 
 // seated gives the device of each leg that an array has, but a faulty one.
@@ -217,6 +246,16 @@ func (kept roll) holds(now roll) bool {
 	return !lacks && (!kept.reduced || kept.since == now.since)
 }
 
+// proves gives the legs that the roll names, for one that is out: none when that one was not in the
+// last write that those in use may share with it.
+func (kept roll) proves(left *halves.Leg) []halves.Identity {
+	if !kept.shared.last.IsZero() && !left.Alongside(kept.shared.last.Unix(), kept.shared.count) {
+		return nil
+	}
+
+	return kept.names
+}
+
 func (kept roll) spelled() string {
 	lines := make([]string, 0, len(kept.names))
 	for _, each := range kept.names {
@@ -224,7 +263,11 @@ func (kept roll) spelled() string {
 	}
 	slices.Sort(lines)
 	if kept.reduced {
-		lines = append(lines, fmt.Sprintln(lastWhole+strconv.FormatUint(kept.since, 10)))
+		line := []any{lastWhole, kept.since}
+		if !kept.shared.last.IsZero() {
+			line = append(line, kept.shared.last.Unix(), kept.shared.count)
+		}
+		lines = append(lines, fmt.Sprintln(line...))
 	}
 
 	return strings.Join(lines, "")
@@ -253,15 +296,12 @@ func moment(inside []inmate) uint64 {
 func parsed(text string) roll {
 	var kept roll
 	for line := range strings.Lines(text) {
-		word, says := strings.CutPrefix(strings.TrimSpace(line), lastWhole)
-		each, unclear := hex.DecodeString(word)
+		words := strings.Fields(line)
+		each, unclear := hex.DecodeString(strings.Join(words, " "))
 		switch {
-		case says:
+		case len(words) > 1 && words[0] == lastWhole:
+			kept.since, kept.shared = lastOf(words[1:])
 			kept.reduced = true
-			kept.since, unclear = strconv.ParseUint(word, 10, 64)
-			if unclear != nil {
-				kept.since = math.MaxUint64
-			}
 		case unclear == nil && len(each) == len(halves.Identity{}):
 			kept.names = append(kept.names, halves.Identity(each))
 		default:
@@ -269,4 +309,20 @@ func parsed(text string) roll {
 	}
 
 	return kept
+}
+
+// lastOf reads the line of a reduced start. One that is not clear agrees with no other.
+func lastOf(words []string) (since uint64, shared writes) {
+	var second int64
+	_, unclear := fmt.Sscan(strings.Join(words, " "), &since, &second, &shared.count)
+	if unclear == nil {
+		shared.last = time.Unix(second, 0)
+
+		return since, shared
+	}
+	if _, unclear = fmt.Sscan(words[0], &since); unclear != nil || len(words) > 1 {
+		since = math.MaxUint64
+	}
+
+	return since, writes{}
 }

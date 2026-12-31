@@ -464,6 +464,33 @@ func TestReadsTheIdentityThatMdadmDrew(t *testing.T) {
 	}
 }
 
+func TestTwoLegsShareAWriteByItsSecondAndItsCount(t *testing.T) {
+	t.Parallel()
+
+	const second, count = 1798608800, 22
+	written := inflate(t, tookItsPlace)
+	for name, test := range map[string]struct {
+		content []byte
+		second  int64
+		count   uint64
+		want    bool
+	}{
+		"the same":               {written, second, count, true},
+		"with parts of a second": {changed(written, 196, 0xffffff00), second, count, true},
+		"far in the future":      {changed(written, 196, 1), 1<<32 + second, count, true},
+		"a second before":        {written, second - 1, count, false},
+		"a second after":         {written, second + 1, count, false},
+		"once less":              {written, second, count - 1, false},
+		"once more":              {written, second, count + 1, false},
+		"no second known":        {changed(written, 192, 0), 0, count, false},
+	} {
+		if alongside := read(t, test.content).Alongside(test.second, test.count); alongside !=
+			test.want {
+			t.Errorf("%s: Alongside() = %t, want %t", name, alongside, test.want)
+		}
+	}
+}
+
 func TestReadsNoSuperblockThatItCannotJudge(t *testing.T) {
 	t.Parallel()
 

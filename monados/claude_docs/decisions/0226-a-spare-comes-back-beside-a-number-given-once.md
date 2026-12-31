@@ -30,8 +30,8 @@ stories, which held less: 90694 for the status quo.
 
 | Option | 1 | 2 | 3 |
 | --- | --- | --- | --- |
-| Status quo | as ADR 0129 | 97714 | nothing |
-| **The number, against the free place alone** | none lost by it in 2800000 | 36371 | 10 lines |
+| Status quo | as ADR 0129 | 96237 | nothing |
+| **The number, against the free place alone** | none lost by it in 3500000 | 35212 | 10 lines |
 | The number, against the bitmap too | a copy cut, with the last good block | 29940 (design) | 8 lines |
 | The same, or one update that wrote both | 1 write in 1050000 | 25961 (design) | 60 lines, and the notes of `modules/boot` |
 | No LUKS header where its data start | 16 more of 200000: new writes land before the copy | fewer | a read |
@@ -65,8 +65,8 @@ The free place that a spare lists, a sign of ADR 0129, does not hold it out when
 
 ## Critique
 
-- "A spare with part of a copy is written over with no read first": accepted, the bitmap counts.
-- "The stories give each update its own time": accepted; with clocks that restart they lost a write.
+- "Part of a copy is written over unread": accepted, the bitmap counts.
+- "The stories give each update its own time": accepted; with clocks that restart, one lost.
 
 ## Consequences
 

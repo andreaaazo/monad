@@ -38,15 +38,17 @@ type (
 		name                      string
 		next                      int
 		roll                      roll
-		super                     super
+		before, super             super
 	}
 	roll struct {
 		names   []uint64
 		reduced bool
+		shared  moment
 		since   uint64
 	}
-	rule func(left *disk, inside []*disk, named []uint64) ([]string, error)
-	seat struct {
+	moment struct{ events, turn uint64 }
+	rule   func(left *disk, inside []*disk, named []uint64) ([]string, error)
+	seat   struct {
 		kind             int
 		number, place    uint16
 		identity, offset uint64
@@ -95,7 +97,7 @@ func (s *story) add(blank *disk) {
 		blank.number++
 	}
 	s.tellf("%v is wiped and joins as a spare, typed by a person: %t", blank, typed)
-	blank.stale, blank.super = blank.data, s.source().super
+	blank.before, blank.stale, blank.super = super{}, blank.data, s.source().super
 	blank.super.marks, blank.super.seat = false, blank.seat
 	blank.intact, blank.super.roles[blank.number] = false, 0
 	if s.toss(32) {
@@ -113,7 +115,8 @@ func (s *story) add(blank *disk) {
 
 func (s *story) announce(blank *disk) bool {
 	before := s.source().roll
-	now := roll{names: s.names(), reduced: before.reduced, since: before.since}
+	now := before
+	now.names = s.names()
 	if slices.Contains(before.names, blank.identity) {
 		now.names = append(now.names, blank.identity)
 	}
@@ -178,9 +181,13 @@ func (s *story) enroll() {
 	}
 	now, before := roll{names: s.names()}, s.source().roll
 	if s.short() > 0 {
+		shared, sure := before.shared, true
+		if !before.reduced {
+			shared, sure = s.parting()
+		}
 		now.reduced, now.since = true, s.log.cleared
-		if s.named() != nil && (!before.reduced || before.since == now.since) {
-			now.names = before.names
+		if sure && s.named() != nil && (!before.reduced || before.since == now.since) {
+			now.names, now.shared = before.names, shared
 		}
 	}
 	s.writeDown(now)
@@ -292,7 +299,7 @@ func (s *story) names() []uint64 {
 func (s *story) offer(left *disk) {
 	known := left.place > 0 && left.super.events >= s.log.cleared && !s.taken(left.number)
 	owner := left.intact && left.data&^s.source().data != 0
-	options, reason := s.ask(left, s.read(), s.named())
+	options, reason := s.ask(left, s.read(), s.proves(left))
 	pick := slices.IndexFunc(options, func(each string) bool { return known || each != "--re-add" })
 	s.tellf("%v, known: %t, with its own writes: %t: %v %v", left, known, owner, options, reason)
 	s.back += min(1, pick+1)
@@ -305,6 +312,30 @@ func (s *story) offer(left *disk) {
 	default:
 		s.add(left)
 	}
+}
+
+func (s *story) parting() (shared moment, sure bool) {
+	for _, each := range s.having(whole, whole) {
+		ran := moment{events: each.before.events, turn: each.before.turn}
+		switch {
+		case s.log.cleared < ran.events:
+		case ran.turn == 0, shared.turn > 0 && shared != ran:
+			return moment{}, false
+		default:
+			shared = ran
+		}
+	}
+
+	return shared, true
+}
+
+func (s *story) proves(left *disk) []uint64 {
+	shared := s.source().roll.shared
+	if shared.turn > 0 && !left.super.leg().Alongside(int64(shared.turn), shared.events) {
+		return nil
+	}
+
+	return s.named()
 }
 
 func (s *story) read() []*disk {
@@ -337,6 +368,7 @@ func (s *story) start() {
 	s.dice.Shuffle(len(s.disks), reflect.Swapper(s.disks))
 	for _, each := range s.disks {
 		each.here, each.seat = !s.toss(3) && !each.broken, each.super.seat
+		each.before = each.super
 		each.next = []int{copied, guided, copied, guided}[each.kind]
 	}
 	first := slices.IndexFunc(s.disks, func(d *disk) bool { return d.here && d.kind == whole })
@@ -456,6 +488,7 @@ func (b *super) bytes() []byte {
 		{152, b.seat.offset},
 		{160, uint64(b.seat.number)},
 		{168, b.seat.identity},
+		{192, b.turn},
 		{200, b.events},
 		{216, listed << 32},
 		{4096, 4<<32 | 0x6d746962},

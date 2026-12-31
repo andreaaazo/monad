@@ -20,7 +20,7 @@ What lets a disk back beside one with a number above 1, which md may have given 
   is added, it takes a place), and md merges two at most (`md_update_sb`): 2 is refused.
 - `Events Cleared` of the leg in use lies between the two: past them, that one was whole with another.
 
-One lost within seconds of a start, or of the end of a copy, is further than 1, as md had not yet written the moment.
+One lost within seconds of a start, or of the end of a copy, is further than 1: the moment was not written yet.
 
 ## The roll
 
@@ -33,12 +33,13 @@ again with other disks, may stand at one count: only the roll tells them apart.
   that enters when it did before, or an add that fails would take its proof away.
 - `return-disks` writes it again when the array is whole, or has a leg that it lacks, as after a cut between the two.
 - **`since`**: at a reduced start it also keeps `Events Cleared` of the legs in use, 0 too. Moved at the next one, the
-  array was whole meanwhile with a leg that no roll has, by an `mdadm` by hand or an older version: the roll starts again
-  from the legs in use.
-- After a cut that left the bitmap behind the superblock, md raises `Events Cleared` to `Events` (`md-bitmap.c`), on a disk
-  that ran alone too: then the roll and the moment of the leg in use alone hold it out (stories).
+  array was whole meanwhile with a leg that no roll has, by hand or an older version: the roll starts again.
+- **A raised moment** (`parting`): after a cut that left the bitmap behind the superblock, md gives `Events Cleared` the
+  count of the start (`md-bitmap.c`). So when that of the legs in use is not below their count before the start
+  (`monad-disks-ran`), the names count only for a disk last written at that very second and count, as in a clean stop.
+  The roll keeps both beside `since`; with no line there, it starts again.
 - A leg of the array that does not read voids it for that run: the journal says so, and an old disk may stay out.
-- The legs are those of sysfs, asked at once: an undeclared one counts too, a faulty one does not.
+- An undeclared leg counts too, a faulty one does not.
 
 ## A spare
 
@@ -58,14 +59,14 @@ cut before its place.
 - `halves_test.go`: each fact at its edge, 2 past refused, which no story tells from 1; one second and count.
   `stories_test.go`, `cut_test.go`: a rule without one fact loses a write.
 - `roll_test.go`: when it is written, what voids it, a cut around an add; a spare cut before its place.
-- `disks-spares`: a second return, beside numbers 3 and 4; a number given to another, three times, each 2 past or more;
-  a cut before the place, beside 0, where it comes back, and beside 2.
+- `disks-spares`: a second return, beside numbers 3 and 4; a number given to another, three times; a cut before the
+  place, beside 0 and 2.
 
 ## Open points
 
 - `since` guards from the first reduced start on: a disk added by hand, whole and gone in the very run in which the old
   disk left, is not seen: accepted, as no story lost a write by it.
-- The roll of `md_fast` is in the system, maybe of another half. To lose a write, that system must have missed the adds on
-  both halves of the fast data, and these stand at one count: accepted (ADR 0204).
+- The roll of `md_fast` is in the system, maybe of another half: a loss wants the adds on both halves of the fast data
+  missed there, at one count (accepted, ADR 0204).
 - Of two old disks, the first that enters voids the second, which waits for `keep`.
 - Not tried: a real disk, dm-integrity under these cuts.
