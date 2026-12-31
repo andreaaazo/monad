@@ -158,6 +158,7 @@ in
   firmware = import ../modules/firmware/tests.nix arguments;
   graphics = import ../modules/graphics/tests.nix arguments;
   headless = import ../modules/headless/tests.nix arguments;
+  health = import ../modules/health/tests.nix arguments;
   home = import ../modules/home/tests.nix arguments;
   inMemory = import ../installer/memory/tests.nix arguments;
   installer = import ../installer/program/tests.nix arguments;

@@ -127,6 +127,18 @@ DISKS = {
         "active",
     ),
 }
+HEALTH = {
+    "greeting": (
+        (
+            f'{ROOT} sh -c "echo exit | script --quiet'
+            " --command 'login -f $USER' /dev/null\" 2>/dev/null"
+            " | tr --delete '\\r' | grep --extended-regexp"
+            " '^(services|clock|space)[:,]' | sed 's/^clock: .* which no time"
+            " server confirms[.].*/services, clock, space: no fault/'"
+        ),
+        "services, clock, space: no fault",
+    ),
+}
 KEYMAP = {
     "keyboard-layout": (
         (
@@ -420,7 +432,7 @@ def main(
     }
     always = PROTECTED | RUNNING | home | open_ports(host.ports)
     if host.key:
-        always |= SERVICES | LIGHT
+        always |= SERVICES | LIGHT | HEALTH
     if host.starts:
         always |= DISKS | {
             "start-partitions-not-mounted": (

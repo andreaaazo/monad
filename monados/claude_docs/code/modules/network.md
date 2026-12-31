@@ -54,8 +54,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - With 60, iwd finds a lost network in 59 seconds, not 290 (trial). Less gains little: it ignores an access point for 60 seconds after a failed connection, and each
   scan takes 4 seconds of a radio shared with Bluetooth.
 - No setting raises the width of the channel or the standard: the card, the kernel and
-  the access point negotiate them. The pinned iwd has no MLO; every other setting of
-  `iwd.config(5)` keeps its default.
+  the access point negotiate them. The pinned iwd has no MLO.
 - DNS: systemd-resolved sends every name to Quad9 over TLS, always (the user decided).
   `Domains = [ "~." ]` sends none to the DNS server of the network.
 - A network that blocks port 853 resolves no name. The way out, as root, until
@@ -175,7 +174,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   with the card on, and the kernel does not compute the address again (trial);
   `IPv6LinkLocalAddressGenerationMode = "random"` only adds one.
 - A network that blocks port 4460 or UDP gives no time: the clock of the board holds, with
-  no fallback to plain NTP (trial), and nothing tells.
+  no fallback to plain NTP (trial). Nor is a lost one mended. Only a server says it (`health.md`).
 - The VPN slice is not started: the provider is not chosen, and its key needs a place
   outside the repo.
 - From 150 ms, a silence 100 ms longer opens an entry in 15 runs of 100 (simulated). After

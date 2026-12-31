@@ -13,6 +13,7 @@
     ./firmware
     ./graphics
     ./headless
+    ./health
     ./home
     ./journal
     ./keyboard

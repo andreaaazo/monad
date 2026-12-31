@@ -53,6 +53,9 @@
         inherit (inputs.nixpkgs.lib) nixosSystem;
         inherit (config.flake.nixosModules) slices;
       };
+      test-health-greeting = import ../modules/health/greeting-test.nix {
+        inherit lib pkgs;
+      };
       test-installer-shapes = import ../installer/program/shapes-test.nix {
         inherit lib pkgs;
         inherit (inputs.nixpkgs.lib) nixosSystem;

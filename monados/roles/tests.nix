@@ -246,6 +246,7 @@ in
         "disks"
         "firmware"
         "headless"
+        "health"
         "journal"
         "memory"
         "network"
