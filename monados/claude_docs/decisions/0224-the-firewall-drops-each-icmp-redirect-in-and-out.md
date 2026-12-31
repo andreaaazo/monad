@@ -13,14 +13,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Context
 
-- A redirect lets a neighbour on the network move the route of a machine through itself. A forged one
+- A redirect lets a neighbour move the route of a machine through itself. A forged one
   did, at home and in the cloud, IPv4 and IPv6 (trial): `accept_redirects` was 1 on every card.
 - ADR 0100 says "redirects refused" of the server at home. That held for networkd alone
   (`UseRedirect`), not for the kernel (trial). This one wins on that line.
 - The firewall of NixOS lets in one that quotes an open connection (`ct state related`).
 - IPv6 has two readers: the kernel (`net/ipv6/route.c`), and networkd, which by default writes the
   route itself (`networkd-ndisc.c`, 262.2; trial).
-- No machine sends one today: Linux does only when it forwards, and none does.
+- No machine sends one today: Linux does only when it forwards; none does.
 
 ## Drivers
 
@@ -71,6 +71,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Consequences
 
-- `/proc/sys` still shows `accept_redirects` at 1: the packet is dropped before Linux reads it.
+- `/proc/sys` still shows `accept_redirects` at 1.
 - The installers take redirects: the ISO installs with no network, and the system in memory speaks
   for minutes by a pinned key; a moved route stops it, and it is run again.
