@@ -72,6 +72,7 @@ in
         inherit (cfg) hibernation battery;
       };
       firmware.enable = true;
+      folder.enable = true;
       graphics = {
         enable = true;
         inherit (cfg) battery;

@@ -11,6 +11,7 @@
     ./desktop
     ./disks
     ./firmware
+    ./folder
     ./graphics
     ./headless
     ./home
