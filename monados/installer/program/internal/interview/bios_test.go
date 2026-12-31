@@ -103,40 +103,31 @@ func TestCompleteAsksAgainForADiskThatMayStartTheServerByBIOS(t *testing.T) {
 	})
 }
 
-func TestCompleteNamesNoDiskWhenBIOSMayStartEach(t *testing.T) {
-	t.Parallel()
-
-	here := serverDisksHere()[1:3]
-	here[0].Sector, here[1].Sector = 512, 512
-	human := &person{answers: map[string]any{serverDisks: []int{0, 1}, "Disk": true}}
-	_, askErr := New(human, byBIOS(here), "27.05", nil, Others{}).
-		Complete(t.Context(), server(), hosted(nil))
-	if askErr != nil || human.said != nil || strings.Contains(human.menu, "BIOS") {
-		t.Errorf("Complete() = %v, after %q and %q", askErr, human.menu, human.said)
-	}
-}
-
 func TestCompleteJudgesByBIOSTheDisksOfAHost(t *testing.T) {
 	t.Parallel()
 
 	here := serverDisksHere()[:3]
 	here[1].Sector = 512
 	human := &person{}
-	complete := func(current any) error {
-		_, askErr := New(human, byBIOS(here), "27.05", nil, Others{}).
+	complete := func(disks []machine.Disk, current any) error {
+		_, askErr := New(human, byBIOS(disks), "27.05", nil, Others{}).
 			Complete(t.Context(), server(), hosted(current))
 
 		return askErr
 	}
-	if askErr := complete(written(24576, "hdd", bulkLink)); askErr != nil || human.said != nil {
+	askErr := complete(here, written(24576, "hdd", bulkLink))
+	if askErr != nil || human.said != nil {
 		t.Errorf("Complete() = %v after %q, and BIOS may start its disks", askErr, human.said)
 	}
-
-	human.answers = map[string]any{serverDisks: []int{1}, "Disk": true}
+	human.answers = map[string]any{serverDisks: []any{[]int{0}, []int{1}}, "Disk": true}
+	askErr = complete(here[1:2], nil)
+	if askErr != nil || human.said != nil || strings.Contains(human.menu, "BIOS") {
+		t.Errorf("Complete() = %v, after %q and %q", askErr, human.menu, human.said)
+	}
 	told := []string{"\nBIOS cannot start this PC from the disks of the host file:" + quickBarred +
 		"\nIf the settings of this PC have UEFI, press Ctrl+C and choose it there: UEFI starts" +
 		" them.\nChoose the disks again: what the host file says of them is replaced."}
-	askErr := complete(written(24576, "nvme", mainLink))
+	askErr = complete(here, written(24576, "nvme", mainLink))
 	if askErr != nil || !slices.Equal(human.said, told) || human.asked == nil {
 		t.Errorf("Complete() = %v, and said %q, want %q", askErr, human.said, told)
 	}

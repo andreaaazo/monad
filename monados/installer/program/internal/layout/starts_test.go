@@ -16,6 +16,9 @@ const (
 its settings lists. To look there first, press Ctrl+C and restart the PC: no disk has changed
 yet, and the installation begins again.`
 
+	noneEnd = `none of these disks: do not go on. Choose others, or
+look for UEFI in the settings of this PC, which starts them.`
+
 	onlySecond = `
 If disk 2 dies, the server goes on until it is turned off: replace that disk while the server
 runs. Once off, it starts again only in a PC with UEFI. If disk 2 was away during an update,
@@ -31,6 +34,7 @@ func TestStartsSaysWhichDisksStartAServerByBIOS(t *testing.T) {
 		slow  = "hdd 1000204886016"
 	)
 	for want, disks := range map[string][]string{
+		noneEnd:                                 {quick, quick},
 		"each of its disks" + startsEnd:         {slow},
 		"disk 2 alone" + startsEnd + onlySecond: {quick, slow},
 		"disks 1 and 3 alone" + startsEnd:       {slow, quick, slow},

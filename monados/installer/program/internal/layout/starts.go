@@ -19,6 +19,11 @@ By BIOS this PC may start the server from %s, and only from a disk that the star
 its settings lists. To look there first, press Ctrl+C and restart the PC: no disk has changed
 yet, and the installation begins again.`
 
+const noneText = `
+
+By BIOS this PC may start the server from none of these disks: do not go on. Choose others, or
+look for UEFI in the settings of this PC, which starts them.`
+
 const onlyFormat = `
 If disk %[1]s dies, the server goes on until it is turned off: replace that disk while the server
 runs. Once off, it starts again only in a PC with UEFI. If disk %[1]s was away during an update,
@@ -39,6 +44,8 @@ func Starts(facts *machine.Facts, disks []machine.Disk) string {
 	}
 	last := len(able) - 1
 	switch {
+	case len(able) == 0:
+		return noneText
 	case len(able) == len(disks):
 		return fmt.Sprintf(startsFormat, "each of its disks")
 	case last == 0:
