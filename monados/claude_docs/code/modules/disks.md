@@ -15,12 +15,14 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/program.md`: `monad-disks`, which reads, checks and replaces its disks;
 - `claude_docs/code/modules/disks/halves.md`: its disks when they did not all run together;
 - `claude_docs/code/modules/disks/choice.md`: which of them a start uses then;
+- `claude_docs/code/modules/disks/together.md`: what proves that two of them ran together to the end;
 - `claude_docs/code/modules/disks/start.md`: what `monad-disks status` says of that start;
 - `claude_docs/code/modules/disks/keep.md`: the command that erases what is set aside;
 - `claude_docs/code/modules/disks/mute.md`: a disk that opens and gives no answer;
 - `claude_docs/code/modules/disks/status.md`: what `monad-disks status` says of a set, in which order;
 - `claude_docs/code/modules/disks/names.md`: how the program reaches a leg, and one that is not open;
 - `claude_docs/code/modules/disks/return.md`: which disk that was out may come back;
+- `claude_docs/code/modules/disks/roll.md`: what proves it beside a number that md gives again;
 - `claude_docs/code/modules/disks/read.md`: the read of the disks in use before an old one is written;
 - `claude_docs/code/modules/disks/opening.md`: the same of the fast data, while they stay closed;
 - `claude_docs/code/modules/disks/progress.md`: how far that read is, and what a lost block asks;
@@ -29,6 +31,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/unread.md`: a disk that does not read;
 - `claude_docs/code/modules/disks/turn.md`: a disk that enters and an update, one at a time;
 - `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs;
+- `claude_docs/code/modules/disks/resume.md`: a replace that a stop cut, and a place that a spare took;
 - `claude_docs/code/modules/disks/growth.md`: the disk of the cloud, enlarged;
 - `claude_docs/code/modules/disks/stick.md`, `try.md`: a new key stick; its monthly try.
 
@@ -48,7 +51,7 @@ What the layouts share, and the one of a workstation. Its parts:
 | `cancel.nix`, `cancel-test.nix` | the end of a scrub, in Bash: that of nixpkgs brings Python, 138 MiB |
 | `server.nix` | `disks/server.md`: the layout of `monad.disks.server` |
 | `layout-file.nix` | `layout.json`, what `monad-disks` reads of that layout, and the program itself |
-| `upkeep.nix` | the monthly scrubs, checks and tries, disks added again at a start, the read of those in use, the check before an update |
+| `upkeep.nix` | the monthly scrubs, checks and tries, disks added again at a start, the read of those in use, a cut replace, the check before an update |
 | `start.nix`, `arrays.nix` | `disks/server.md`: how it opens: its initrd, `mdadm.conf`, crypttab, the units that unlock |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |

@@ -70,7 +70,7 @@ const (
 	waits      = "replace waits for the %s of /persist/large, which can take hours"
 	goesBack   = "md_fast starts from the disks left: integrity-fast-1 was last written " +
 		"Sun Dec 20 08:02:11 2026%s. What was written after, if anything, is only on a disk that " +
-		"is not here or not open, and lost if it is dead"
+		"it does not start from, and lost if that one is dead"
 )
 
 func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
@@ -611,6 +611,76 @@ func TestReplaceRefusesADisk(t *testing.T) {
 		"the kernel does not name each device of the btrfs: /persist/large, device 4\n")
 }
 
+func TestReplaceStartsTheFastDataOnlyFromDisksThatRanTogether(t *testing.T) {
+	t.Parallel()
+
+	const out = " stays out: nothing shows that it ran to the end with the disks used, and it " +
+		"may hold files that they lack"
+	runThird, runBoth := strings.Replace(runFast, "5", "10", 1), runFast+" /dev/dm-10"
+	newer := side{places: []uint16{idle, idle, 1}, counter: 43, moment: 42, number: 2, identity: 57}
+	for name, test := range map[string]struct {
+		first, second, says string
+		want                []string
+	}{
+		"both, that one update wrote": {
+			first: ofLeg(1, "7", idle, 0, 1), second: ofLeg(2, "9", idle, 0, 1),
+			want: []string{runBoth},
+		},
+		"the first of two halves that count alike": {
+			first: ofLeg(1, "7", idle, 0, 1), second: ofLeg(2, "9", idle, idle, 1),
+			want: []string{"integrity-fast-2" + out, runFast},
+		},
+		"the second, written more": {
+			first: ofLeg(1, "7", idle, 0, 1), second: newer.bytes(),
+			want: []string{"integrity-fast-1" + out, runThird},
+		},
+		"none, when none is a whole copy": {
+			first: ofLeg(1, "7", 0, 1), second: ofLeg(0, "9", 1, 0),
+			says: "which of integrity-fast-1 and integrity-fast-2 ran together: no disk named " +
+				"holds a whole copy that no other disk went on from",
+		},
+		"none, when one does not read": {
+			first: ofLeg(1, "7", idle, 0, 1), second: "torn",
+			says: "integrity-fast-2 does not read: it stays out: its superblock is not that of a " +
+				"mirror, or is broken",
+		},
+	} {
+		three := withThird(closed("1024001"))
+		three.prints[askThird] = strings.Replace(three.prints[askFast], "device 0", "device 1", 1)
+		three.prints[raw+"5"+block], three.prints[raw+"10"+block] = test.first, test.second
+		three.effects[runThird] = three.effects[runFast]
+		three.effects[runBoth] = three.effects[runFast]
+		_, text, seen := attempt(t, three)
+		seen = slices.DeleteFunc(seen, func(line string) bool {
+			return !strings.Contains(line, "--assemble") && !strings.HasSuffix(line, out)
+		})
+		if !slices.Equal(seen, test.want) || !strings.Contains(text, test.says) {
+			t.Errorf("%s: run() = %q, %q, want %q, %q", name, text, seen, test.says, test.want)
+		}
+	}
+}
+
+func TestReplaceNamesADiskThatDoesNotReadBesideTwoThatRanTogether(t *testing.T) {
+	t.Parallel()
+
+	four, runBoth := withThird(closed("1024001")), runFast+" /dev/dm-10"
+	four.layout = strings.Replace(four.layout, `"/disk/c-part4"}`, `"/disk/c-part4"},
+		{"name": "integrity-fast-3", "disk": "/disk/d", "partition": "/disk/d-part4"}`, 1)
+	maps.Copy(four.changed, map[string]string{
+		"sys/class/block/dm-11/dm/name": "integrity-fast-3", "disk/d-part4": "->../dev/sdd4",
+		"sys/class/block/dm-11/slaves/sdd4": "", "sys/class/block/sdd4/size": "4096000",
+	})
+	four.prints[askThird] = four.prints[askFast]
+	four.prints[raw+"5"+block] = ofLeg(1, "7", idle, 0, 1)
+	four.prints[raw+"10"+block] = ofLeg(2, "9", idle, 0, 1)
+	four.effects[runBoth] = four.effects[runFast]
+	four.fails = strings.Replace(askThird, "10", "11", 1)
+	code, _, seen := attempt(t, four)
+	if !slices.Contains(seen, "integrity-fast-3 does not read: a step failed") {
+		t.Errorf("run() = %d, and does not name it: %q", code, seen)
+	}
+}
+
 func TestReplaceMeasuresAnArrayOnceItRuns(t *testing.T) {
 	t.Parallel()
 
@@ -629,11 +699,17 @@ func TestReplaceMeasuresAnArrayOnceItRuns(t *testing.T) {
 	three.effects[runBoth] = three.effects[runFast]
 	three.prints[askThird] = "   Device Role : Replacement device 1\n" +
 		"   Update Time : Sat Dec 19 07:00:00 2026\n"
+	three.prints[raw+"5"+block] = ofLeg(1, "7", idle, 0, 1)
+	three.prints[raw+"10"+block] = ofLeg(2, "9", idle, 0, 1)
 	asks := []string{readable, signatures, tryFast, trySystem, askFast, askThird}
-	joins(t, three, 65, short, slices.Concat(asks, []string{fmt.Sprintf(goesBack,
+	reads := slices.Concat(asks, []string{raw + "5" + block, raw + "10" + block})
+	joins(t, three, 65, short, slices.Concat(reads, []string{fmt.Sprintf(goesBack,
 		" and integrity-fast-2 was last written Sat Dec 19 07:00:00 2026"), runBoth, tryFast}))
 	three.fails = askThird
-	joins(t, three, 65, short, slices.Concat(asks, alone))
+	joins(t, three, 65, short, slices.Concat(asks, []string{
+		fmt.Sprintf(goesBack, ""),
+		"integrity-fast-2 does not read: a step failed", runFast, tryFast,
+	}))
 	three.prints[askThird], three.fails = superblock, ""
 	joins(t, three, 65, short, slices.Concat(asks, alone))
 	three.prints[askFast] = superblock
@@ -710,6 +786,15 @@ func TestReplaceRefusesALegLeftOut(t *testing.T) {
 	refuses(t, copied, 65, unreadLeg)
 	copied.old = "/disk/b"
 	refuses(t, copied, 65, "/disk/b is still declared: declare /disk/e in its place, and deploy\n")
+
+	foreign := mirror(opened(map[string]string{
+		"sys/class/block/dm-0/dm/name": "", "sys/class/block/dm-8/dm/name": "integrity-system-0",
+		"sys/class/block/dm-4/dm/name": "", "sys/class/block/dm-9/dm/name": "integrity-fast-0",
+		"dev/dm-8": leg(mark), system + "uuid": "of another server",
+	}))
+	refuses(t, foreign, 65, "/disk/e is not blank, it ran in another array than md_system: if "+
+		"nothing on it counts, run sudo dmsetup remove --retry integrity-fast-0 "+
+		"integrity-system-0 && sudo wipefs --all /disk/e, then try again\n")
 }
 
 func TestReplaceRefusesABtrfsThatMissesTwoDisks(t *testing.T) {

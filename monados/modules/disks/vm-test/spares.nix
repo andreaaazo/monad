@@ -68,6 +68,11 @@ in
           wantedBy = [ "local-fs.target" ];
           unitConfig.ConditionPathExists = "/run/opens";
         }
+        {
+          where = "/boot/esp-1";
+          what = "tmpfs";
+          type = "tmpfs";
+        }
       ];
 
       systemd.services = {
@@ -77,11 +82,18 @@ in
           path = [
             pkgs.mdadm
             (pkgs.callPackage ../answers.nix { })
+            "/run/judge"
           ];
         };
       }
       //
-        lib.genAttrs [ "monad-disks-md-check@" "monad-disks-read" "monad-disks-return" ]
+        lib.genAttrs
+          [
+            "monad-disks-md-check@"
+            "monad-disks-read"
+            "monad-disks-replace"
+            "monad-disks-return"
+          ]
           (name: {
             inherit (systemd.services.${name}) serviceConfig;
           });

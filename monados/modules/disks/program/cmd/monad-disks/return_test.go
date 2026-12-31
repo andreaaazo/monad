@@ -21,7 +21,7 @@ const (
 	byHand = leaveIt + opens + ". Last, as it erases this one for good: " +
 		"sudo mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-"
 	bits     = "read | mdadm --examine-bitmap /dev/dm-"
-	block    = " bs=4096 skip=1 count=1 iflag=direct status=none"
+	block    = " bs=4096 skip=1 count=2 iflag=direct status=none"
 	enterOld = "mdadm /dev/md_system --add-spare /dev/dm-1"
 	failed   = "monad-disks: a disk stays out for a failure, which is named above\n"
 	foreign  = "it stays out: its superblock is not that of a mirror, or is broken"
@@ -166,6 +166,27 @@ func TestReturnAddsADiskThatHadAPlace(t *testing.T) {
 			test.prints[reads[2]] = written("hers", 1, 0, 1, idle, idle)
 		}, append(reads[:4:4], stays+"no disk in use is a whole copy of its array")},
 	})
+}
+
+func TestADiskThatEntersKeepsWhyItWasOutUntilItEntersAgain(t *testing.T) {
+	t.Parallel()
+
+	for ran, struck := range map[string]string{
+		wroteA + wroteB: strikes(wroteA)[0],
+		wroteA:          "integrity-fast-0 /disk/a\n | tee /" + behindFile,
+	} {
+		test := away()
+		wasIn(test)
+		test.changed[ranFile], test.changed[apartFile] = ran, parted+partedO
+		test.changed[behindFile] = "integrity-fast-0 /disk/a\n" + behindB
+		_, _, seen := attempt(t, test)
+		wrote := slices.DeleteFunc(seen, func(line string) bool {
+			return !strings.Contains(line, "| tee /run/")
+		})
+		if !slices.Equal(wrote, []string{struck}) {
+			t.Errorf("with %q before: %q, want %q", ran, wrote, struck)
+		}
+	}
 }
 
 func TestReturnJudgesADiskWithUnreadableBlocks(t *testing.T) {
@@ -449,7 +470,7 @@ func TestReturnLeavesOutASpareWhoseCopyMayHaveBeenCut(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			returned, steps := away(), slices.Concat(first, whole)
+			returned, steps := besideLaterNumbers(), slices.Concat(first, whole)
 			said := returned.prints[test.at]
 			returned.prints[test.at] = strings.Replace(said, test.old, test.now, 1)
 			if test.at == asks {

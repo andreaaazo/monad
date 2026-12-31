@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:godoclint,gosec,maintidx,varnamelen,wrapcheck // A seed must replay its story.
+//nolint:goconst,godoclint,gosec,maintidx,varnamelen,wrapcheck // A seed must replay its story.
 package halves_test
 
 import (
@@ -15,8 +15,13 @@ import (
 )
 
 type (
+	guard struct {
+		ask           rule
+		tells         sign
+		hears, trusts bool
+	}
 	sign func(left *disk, blind bool) bool
-	toll struct{ back, lost, placed, gone int }
+	toll struct{ back, lost, placed, gone, heard, wronged int }
 )
 
 var errCut = errors.New("its copy was cut")
@@ -28,7 +33,8 @@ func (s *story) giveUp() {
 	}
 	for _, each := range copying {
 		s.tellf("the source of %v fails, and md turns it back into a spare", each)
-		each.seat, each.next, each.cut = seat{number: each.number}, copied, true
+		each.seat = seat{number: each.number, identity: each.identity}
+		each.next, each.cut = copied, true
 	}
 	s.update()
 	if len(s.legs) > 0 && s.toss(2) {
@@ -56,7 +62,7 @@ func (s *story) wear() {
 }
 
 func (s *story) alone(left *disk) uint64 {
-	return left.data & s.confirmed &^ s.sound(left)
+	return left.data & s.confirmed &^ left.stale &^ s.sound(left)
 }
 
 func (s *story) sound(but *disk) uint64 {
@@ -83,7 +89,7 @@ func TestEachSignOfACutCopyLosesLess(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			sum := chains(stories/4, test.sign)
+			sum := chains(stories/4, guard{ask: consult, tells: test.sign})
 			t.Logf("%+v", sum)
 			if sum.lost < test.least || sum.lost > test.most || sum.placed != 0 {
 				t.Errorf("%+v, want %d to %d lost, by spares", sum, test.least, test.most)
@@ -92,24 +98,75 @@ func TestEachSignOfACutCopyLosesLess(t *testing.T) {
 	}
 }
 
+func TestEachFactOfALegWithAPlaceKeepsAWrite(t *testing.T) {
+	t.Parallel()
+
+	const shares = "the last write of a mirror whose moment md raised"
+
+	for dropped, story := range map[string]struct {
+		seed  uint64
+		shape [2]uint16
+	}{
+		"the record":                {6247, [2]uint16{4, 2}},
+		"the limit":                 {16, [2]uint16{3, 2}},
+		"the place that it lists":   {173, [2]uint16{5, 2}},
+		"the moment that it shares": {624, [2]uint16{3, 2}},
+		shares:                      {70040, [2]uint16{5, 2}},
+	} {
+		lost, kept := &toll{}, &toll{}
+		chain(
+			story.shape,
+			story.seed,
+			guard{ask: without(dropped), tells: both, hears: true, trusts: dropped == shares},
+			lost,
+		)
+		tale := chain(story.shape, story.seed, guard{ask: consult, tells: both, hears: true}, kept)
+		if lost.placed != 1 || tale.fault != "" || tale.back == 0 {
+			t.Errorf("%s: %+v without it, %q with it", dropped, lost, tale.fault)
+		}
+	}
+}
+
+func TestNoWordOfADiskInUseBringsBackASpareWithAWriteOfItsOwn(t *testing.T) {
+	t.Parallel()
+
+	sum := chains(stories/8, guard{ask: consult, tells: both, hears: true})
+	t.Logf("%+v", sum)
+	if sum.heard < stories/8 || sum.wronged+sum.placed != 0 || sum.lost > 3 {
+		t.Errorf("%+v, want spares that a cut copy keeps out let back, none with its own", sum)
+	}
+}
+
 func TestADiskThatHadAPlaceSavesMoreThanItsReturnCosts(t *testing.T) {
 	t.Parallel()
-	back, out := chains(stories/4, both), chains(stories/4, func(left *disk, blind bool) bool {
+	back := chains(stories/4, guard{ask: consult, tells: both})
+	out := chains(stories/4, guard{ask: consult, tells: func(left *disk, blind bool) bool {
 		return left.kind != idle || both(left, blind)
-	})
+	}})
 	t.Logf("back: %+v, out: %+v", back, out)
 	if back.gone >= out.gone {
 		t.Errorf("%d stories end without a write, and %d with it out", back.gone, out.gone)
 	}
 }
 
+func (by guard) weighs(left *disk, inside []*disk, blind bool) (stays bool, heard int) {
+	switch {
+	case !by.tells(left, blind):
+		return false, 0
+	case by.hears && !marked(left, blind) && vouches(left, inside):
+		return false, 1
+	default:
+		return true, 0
+	}
+}
+
 func both(left *disk, blind bool) bool { return marked(left, blind) || short(left, blind) }
 
-func chains(seeds uint64, tells sign) *toll {
+func chains(seeds uint64, by guard) *toll {
 	sum := &toll{}
 	for _, shape := range [][2]uint16{{3, 2}, {4, 2}, {5, 2}, {4, 3}, {5, 3}} {
 		for seed := range seeds {
-			tale := chain(shape, seed, tells, sum)
+			tale := chain(shape, seed, by, sum)
 			sum.back += tale.back
 			sum.lost += min(1, len(tale.fault))
 			sum.gone += min(1, bits.OnesCount64(tale.confirmed&^tale.sound(nil)))
@@ -130,26 +187,35 @@ func short(left *disk, _ bool) bool {
 	return left.kind == idle && held < int(left.super.places)
 }
 
-func chain(shape [2]uint16, seed uint64, tells sign, sum *toll) *story {
-	looks, given := rand.New(rand.NewPCG(seed, 1)), make(map[*disk]uint64)
-	tale := &story{
-		chained: true, dice: rand.New(rand.NewPCG(seed, seed)), tellf: func(string, ...any) {},
-	}
-	tale.ask = func(left *disk, inside []*disk) ([]string, error) {
-		if tells(left, looks.IntN(4) == 0) {
+func vouches(left *disk, inside []*disk) bool {
+	return left.kind == idle && slices.ContainsFunc(inside, func(each *disk) bool {
+		return each.super.leg().Vouches(left.super.leg())
+	})
+}
+
+func chain(shape [2]uint16, seed uint64, by guard, sum *toll) *story {
+	looks := rand.New(rand.NewPCG(seed, 1))
+	tale := &story{chained: true, tellf: func(string, ...any) {}}
+	tale.ask = func(left *disk, inside []*disk, named []uint64) ([]string, error) {
+		stays, heard := by.weighs(left, inside, looks.IntN(4) == 0)
+		if stays {
 			return nil, errCut
 		}
-		options, reason := consult(left, inside)
+		if by.trusts {
+			named = tale.named()
+		}
+		options, reason := by.ask(left, inside, named)
 		if slices.Contains(options, "--add-spare") {
-			if own := tale.alone(left) &^ given[left]; own != 0 {
+			if own := tale.alone(left); own != 0 {
 				tale.fault = fmt.Sprintf("%v held the only copy of the writes %b", left, own)
 				sum.placed += min(1, left.kind)
+				sum.wronged += heard
 			}
-			given[left] = left.data
+			sum.heard += heard
 		}
 
 		return options, reason
 	}
 
-	return playOn(tale, shape)
+	return playOn(tale, shape, seed)
 }

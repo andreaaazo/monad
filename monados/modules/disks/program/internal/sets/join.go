@@ -18,6 +18,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/halves"
 )
 
 const (
@@ -52,6 +54,8 @@ const (
 
 	signature  = "\xfc\x4e\x2b\xa9"
 	superblock = 4 * kibibyte
+	arrayAt    = superblock + 16
+	arrayEnd   = arrayAt + 16
 )
 
 var (
@@ -74,7 +78,7 @@ type Hander func(ctx context.Context, command ...string) error
 // command that changes nothing, Scrub reads a part of a btrfs, Hide makes a file with no name,
 // Compare names what differs between two folders, Empty forgets what was typed at the terminal and
 // not read, and Self gives the path of this program. Disks names the program that changes the disks
-// now, and Take what keeps this one from it.
+// now, and Take what keeps this one from it, or gives the turn until it is let go.
 type Host struct {
 	Files   fs.FS
 	Namer   Namer
@@ -91,7 +95,7 @@ type Host struct {
 	Scrub   Scrubber
 	Self    func() (string, error)
 	Say     func(message ...any)
-	Take    func() (holder string, failure error)
+	Take    func() (letGo func() error, holder string, failure error)
 }
 
 // RefusalError says why a disk cannot enter, before anything is written on it.
@@ -105,6 +109,7 @@ type part struct {
 	metadata string
 	mount    string
 	reached  string
+	roll     string
 	check    job
 	read     job
 	scrub    job
@@ -136,7 +141,7 @@ func (host *Host) Join(ctx context.Context, layout *Layout, device string) error
 	if unfit != nil {
 		return unfit
 	}
-	if unread := host.strays(ctx, machine, parts); unread != nil {
+	if unread := host.strays(ctx, machine, held, parts); unread != nil {
 		return unread
 	}
 	taken, refusal := machine.admits(parts, "no disk can join now", machine.unready)
@@ -169,7 +174,7 @@ func (host *Host) Join(ctx context.Context, layout *Layout, device string) error
 
 func (host *Host) add(ctx context.Context, machine *server, held *part) error {
 	entry := machine.entry(held.array, held.Name)
-	steps := []string{detach, "--add-spare"}
+	steps := []string{detach, halves.Anew}
 	if !machine.exists(entry) {
 		steps = steps[1:]
 	} else if (held.spare || machine.placed(entry)) && broken(machine.value(entry, role)) == "" {
@@ -188,6 +193,31 @@ func (host *Host) add(ctx context.Context, machine *server, held *part) error {
 	}
 
 	return host.strike(ctx, held)
+}
+
+// apart says that a leg is of another array than the one that this server has, by the kernel, or,
+// while that does not run, by what its other legs say. Not when none of them does.
+func (host *Host) apart(
+	ctx context.Context, machine *server, held *part, claimed string,
+) bool {
+	used := machine.value(path.Join(arrays, held.array, "md"), "uuid")
+	if used != "" {
+		return used != claimed
+	}
+	other := false
+	for _, peer := range slices.Concat(held.peers, held.spares) {
+		if peer.Name == held.Name {
+			continue
+		}
+		said, unread := host.examine(ctx, machine, peer.Name, mdadm, examines)
+		name := strings.ReplaceAll(said["Array UUID"], ":", "")
+		if name == strings.ReplaceAll(claimed, "-", "") {
+			return false
+		}
+		other = other || unread == nil && name != ""
+	}
+
+	return other
 }
 
 func (host *Host) ask(ctx context.Context, layout *Layout, held *disk) (string, error) {
@@ -297,6 +327,25 @@ func (host *Host) extend(ctx context.Context, machine *server, held *part) error
 	return addErr
 }
 
+// foreign refuses a disk that ran in another array than the one in use, as that of another server:
+// no restart brings it back.
+func (host *Host) foreign(
+	ctx context.Context, machine *server, owner *disk, parts []*part,
+) error {
+	array, open := host.strange(ctx, machine, parts)
+	if array == "" || machine.failure != nil {
+		return machine.failure
+	}
+	steps := []string{"sudo " + strings.Join(unmap(strings.Join(open, " ")), " ")}
+	if machine.startsFrom(owner) {
+		steps = append(steps, "sudo umount "+owner.Start)
+	}
+
+	return refuse("%s is not blank, it ran in another array than %s: if nothing on it counts, run "+
+		"%s, then try again", owner.Device, array,
+		strings.Join(append(steps, machine.wipe(owner.Device)), " && "))
+}
+
 func (host *Host) format(
 	ctx context.Context, machine *server, layout *Layout, held *disk, vacate func() error,
 ) error {
@@ -397,14 +446,20 @@ func (host *Host) mount(ctx context.Context, partition string) error {
 }
 
 func (host *Host) move(ctx context.Context, machine *server, held *part, steps []string) error {
-	names, array := []string{held.Name}, "/dev/"+held.array
-	for _, step := range steps {
-		if stepErr := host.touch(ctx, machine, names, mdadm, array, step); stepErr != nil {
-			return stepErr
-		}
+	if len(steps) == 0 {
+		return nil
 	}
+	names, array := []string{held.Name}, "/dev/"+held.array
 
-	return nil
+	return host.enrolls(ctx, machine, held, func() error {
+		for _, step := range steps {
+			if stepErr := host.touch(ctx, machine, names, mdadm, array, step); stepErr != nil {
+				return stepErr
+			}
+		}
+
+		return nil
+	})
 }
 
 func (host *Host) proves(ctx context.Context, layout *Layout) (string, error) {
@@ -477,7 +532,31 @@ func (host *Host) spread(ctx context.Context, machine *server, parts []*part) er
 	return machine.failure
 }
 
-func (host *Host) strays(ctx context.Context, machine *server, parts []*part) error {
+// strange gives the array that a disk was never in, and the parts of the disk that are open. One
+// with a part that a set holds, or of an array of this server, or of one that nothing here tells
+// from it, may hold data of this server: it gives none.
+func (host *Host) strange(
+	ctx context.Context, machine *server, parts []*part,
+) (array string, open []string) {
+	for _, held := range parts {
+		claimed := machine.claims(held)
+		if machine.holds(held) || claimed != "" && !host.apart(ctx, machine, held, claimed) {
+			return "", nil
+		}
+		if claimed != "" {
+			array = held.array
+		}
+		if machine.rests(machine.opened[held.Name], held.Partition) {
+			open = append(open, held.Name)
+		}
+	}
+
+	return array, open
+}
+
+func (host *Host) strays(
+	ctx context.Context, machine *server, owner *disk, parts []*part,
+) error {
 	for _, held := range parts {
 		if !machine.stray(held) {
 			continue
@@ -488,7 +567,7 @@ func (host *Host) strays(ctx context.Context, machine *server, parts []*part) er
 		}
 	}
 
-	return nil
+	return host.foreign(ctx, machine, owner, parts)
 }
 
 // strike takes out what was written down of a disk before it entered an array, as md copies all of
@@ -509,6 +588,10 @@ func (host *Host) strike(ctx context.Context, held *part) error {
 	}
 	if content, struck := without(ranFile, held.Name); struck {
 		if _, writeErr := host.Run(ctx, content, tee, "/"+ranFile); writeErr != nil {
+			return writeErr
+		}
+	} else if content, struck = without(behindFile, held.Name); struck {
+		if _, writeErr := host.Run(ctx, content, tee, "/"+behindFile); writeErr != nil {
 			return writeErr
 		}
 	}
@@ -558,7 +641,7 @@ func (layout *Layout) parts(owner *disk) []*part {
 				parts = append(parts, &part{
 					member: held, apart: map[bool]string{true: layout.Apart}[name == system],
 					array: set.Array, metadata: set.Metadata,
-					mount: layout.Mounts[name], reached: private + name,
+					mount: layout.Mounts[name], reached: private + name, roll: set.Roll,
 					check: set.Check, read: set.Read, scrub: set.Scrub, peers: set.Members,
 					spares: set.Spares, slower: owner.WriteMostly, spare: place >= len(set.Members),
 				})
@@ -598,23 +681,7 @@ func (machine *server) admits(
 }
 
 func (machine *server) apart(held *part) []string {
-	if !machine.stray(held) {
-		return nil
-	}
-	node, openErr := machine.node(held.Name)
-	machine.remember(openErr)
-	if openErr != nil {
-		return nil
-	}
-	leg, openErr := machine.files.Open(strings.TrimPrefix(node, "/"))
-	machine.remember(openErr)
-	if openErr != nil {
-		return nil
-	}
-	head := make([]byte, superblock+len(signature))
-	_, readErr := io.ReadFull(leg, head)
-	machine.remember(errors.Join(readErr, leg.Close()))
-	if string(head[superblock:]) != signature {
+	if machine.claims(held) == "" || slices.Contains(machine.vouched, held.Name) {
 		return nil
 	}
 
@@ -637,6 +704,33 @@ func (machine *server) awaits(ctx context.Context, array string, done func() boo
 	}
 
 	return fmt.Errorf("%w: /dev/%s", errNoPlace, array)
+}
+
+// claims gives the array that a leg says it is of, in the words of the kernel, when it is out of
+// the one declared.
+func (machine *server) claims(held *part) string {
+	if !machine.stray(held) {
+		return ""
+	}
+	node, openErr := machine.node(held.Name)
+	machine.remember(openErr)
+	if openErr != nil {
+		return ""
+	}
+	leg, openErr := machine.files.Open(strings.TrimPrefix(node, "/"))
+	machine.remember(openErr)
+	if openErr != nil {
+		return ""
+	}
+	head := make([]byte, arrayEnd)
+	_, readErr := io.ReadFull(leg, head)
+	machine.remember(errors.Join(readErr, leg.Close()))
+	if !strings.HasPrefix(string(head[superblock:]), signature) {
+		return ""
+	}
+	name := head[arrayAt:]
+
+	return fmt.Sprintf("%x-%x-%x-%x-%x", name[:4], name[4:6], name[6:8], name[8:10], name[10:])
 }
 
 func (machine *server) count(text string) int {
