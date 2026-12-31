@@ -121,12 +121,20 @@ in
   }
 
   note_behind() {
-    local first=''${1%% *} gap leg
+    local each gap leg near used
+    read -r -a used <<<"$1"
     for leg in "''${@:2}"; do
-      gap=$((''${counter[$leg]:-0} - ''${counter[$first]:-0}))
-      if [[ " $1 " != *" $leg "* && ''${state[$leg]} == "''${state[$first]}" && ''${gap#-} == 1 ]]; then
-        echo "''${leg##*/} ''${disks[$leg]}" >>${behind} || true
-      fi
+      near=""
+      for each in "''${used[@]}"; do
+        gap=$((''${counter[$leg]:-0} - ''${counter[$each]:-0}))
+        if [[ $leg == "$each" || ''${state[$leg]} != "''${state[$each]}" ]] || ((''${gap#-} > 1)); then
+          near=""
+          break
+        elif ((gap != 0)); then
+          near=yes
+        fi
+      done
+      if [[ -n $near ]]; then echo "''${leg##*/} ''${disks[$leg]}" >>${behind} || true; fi
     done
   }
 
@@ -135,12 +143,13 @@ in
   }
 
   start_alone() {
-    local leg left=() rest=("$@")
+    local last="" leg left=() rest=("$@")
     while ((''${#rest[@]} > 0)); do
       find_alike "''${rest[@]}"
+      last=''${last:-''${counter[''${alike[0]}]:-0}}
       if start_system "''${alike[0]}"; then
         half=("''${alike[0]}")
-        if ((''${#rest[@]} < $#)); then why=alone; fi
+        if ((''${counter[''${alike[0]}]:-0} < last)); then why=alone; fi
         return
       fi
       left=()

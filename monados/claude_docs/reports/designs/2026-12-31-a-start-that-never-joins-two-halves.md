@@ -93,7 +93,7 @@ leave it so, and that this is no sign of a broken disk.
 
 ## Conflicts
 
-No data lost against no good disk out: the first wins, for a cut of milliseconds.
+No data lost against no good disk out: the first wins, for a cut between two superblocks.
 
 ## Pre-mortem
 

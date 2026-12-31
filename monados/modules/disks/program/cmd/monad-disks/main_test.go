@@ -24,7 +24,7 @@ import (
 const (
 	asideDisks = "run/monad-disks-return/aside"
 	apartNow   = "; this start found it one write apart from the disks in use, as a power cut " +
-		"can leave a good disk, so it is copied again"
+		"can leave a good disk, so it has to be copied again"
 	behindB    = "integrity-system-1 /disk/b\n"
 	behindFile = "run/monad-disks-behind"
 	btrfs      = "sys/fs/btrfs/1b4e28ba/"
@@ -362,8 +362,8 @@ system: not whole` + kept + `  leave /disk/b in: it holds files of fast and larg
 ` + look + keepOne + `a
   in use: /disk/a` + untold + `  set aside: /disk/b` +
 				strings.TrimSuffix(lastWrite, "\n") + ", one write apart from the disks in use " +
-				"when this server started: a power cut can leave good disks so, and nothing on " +
-				"them tells it from disks that ran apart\n" +
+				"when this server started: a power cut can leave a good disk so, and two disks " +
+				"that ran apart can be so too\n" +
 				`  md_system misses 1 of its 2 disks
 `,
 		},

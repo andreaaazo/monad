@@ -43,7 +43,7 @@ const (
 	deviceInfo = 0xd000941e
 	deviceOf   = 2
 	maybeGood  = ", one write apart from the disks in use when this server started: a power cut " +
-		"can leave good disks so, and nothing on them tells it from disks that ran apart"
+		"can leave a good disk so, and two disks that ran apart can be so too"
 	exclusive  = "exclusive_operation"
 	faulty     = "faulty"
 	idle       = "idle"
@@ -64,7 +64,7 @@ const (
 	partly     = "used"
 	oneCopy    = " has one copy of what a missing disk did not get"
 	oneApart   = "; this start found it one write apart from the disks in use, as a power cut " +
-		"can leave a good disk, so it is copied again"
+		"can leave a good disk, so it has to be copied again"
 	processes  = "proc"
 	raidDisks  = "raid_disks"
 	role       = "state"
@@ -437,8 +437,9 @@ func (machine *server) divides(legs []member) bool {
 	})
 }
 
-// eitherWay says that a disk set aside may be a good one: a cut leaves two such disks as it would
-// leave two that ran apart.
+// eitherWay says that a disk set aside may be a good one, that a cut left behind. It may be a half
+// as
+// well: mdadm, whose words the start wrote down, prints no number of a leg.
 func (machine *server) eitherWay(held *member) string {
 	if _, never := machine.begun.knew(held); never && machine.trails(held) {
 		return maybeGood

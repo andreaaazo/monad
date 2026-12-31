@@ -36,9 +36,10 @@ proves it, or waits for `keep`. The fast data stay closed until the copy begins,
 
 - How often: two updates for each burst of writes, times the lag between the two disks. Beside a hard disk, about one cut in a
   hundred (reckoned: 30 ms, a burst each 5 seconds); beside equal NVMe, none of 120 on real md.
-- The start notes each leg 1 apart from those in use, with one `Array State`, and its disk, in `/run/monad-disks-behind`.
-  `status` says it while that disk is copied, out or set aside (`trailed`, `eitherWay`, `health.go`). When it enters a second
-  time the note goes (`strike`, `join.go`).
+- The start notes, in `/run/monad-disks-behind`, each leg at most 1 apart from all those in use, and 1 from one of them, with
+  their `Array State`: so not a disk that md threw out, nor a good one cut as a place changed (stories: 86 of 1152).
+  `status` says it while that disk is copied, out or set aside (`trailed`, `eitherWay`, `health.go`), and that two halves can be
+  so too. When it enters a second time the note goes (`strike`, `join.go`).
 
 ## Who follows it
 

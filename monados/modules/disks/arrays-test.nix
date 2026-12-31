@@ -497,17 +497,40 @@ pkgs.runCommand "test-disks-arrays" { } ''
     expect behind "$tried: it is said one write apart from ours" </dev/null
   done
 
-  begin "a third disk that a cut left behind, and the program breaks"
-  for n in 0 1 2; do
+  while IFS='|' read -r what counts used late; do
+    begin "$what"
+    read -r -a counts <<<"$counts"
+    for n in 0 1 2; do
+      says "system-$n" "Active device $n"
+      printf '         Events : %s\n    Array State : AAA (\n' "''${counts[n]}" >>"$TMPDIR/system-$n"
+    done
+    if [[ $what == *breaks ]]; then
+      echo "exit 1" >"$TMPDIR/program"
+    else
+      echo "printf '%s\n' system-0.md system-1.md" >"$TMPDIR/program"
+    fi
+    starts 0 ${start 3 [ ]}
+    expect ran "$what: it starts with the others, or one of these is left out" <<<"mdadm --assemble --run --name=system /dev/md/system $used"
+    expect behind "$what: the status does not know it, or knows one that is no such disk" < <(
+      if [[ -n $late ]]; then echo "system-2 by-id/disk-2"; fi
+    )
+  done <<'END'
+  a third disk that a cut left behind, and the program breaks|10 10 9|system-0 system-1|yes
+  a third disk behind the second of two that a cut parted|10 11 10|system-0 system-1|yes
+  a third disk ahead of the second of two that a cut parted|11 10 11|system-0 system-1|yes
+  a third disk two counts behind the second|10 11 9|system-0 system-1|
+  a third disk that counts as the two in use|10 10 10|system-0 system-1|
+  END
+
+  begin "md refuses the first of two that one update wrote"
+  for n in 0 1; do
     says "system-$n" "Active device $n"
-    printf '         Events : %s\n    Array State : AAA (\n' "$((n < 2 ? 10 : 9))" >>"$TMPDIR/system-$n"
+    printf '         Events : 10\n    Array State : AA (\n' >>"$TMPDIR/system-$n"
   done
   echo "exit 1" >"$TMPDIR/program"
-  starts 0 ${start 3 [ ]}
-  expect ran "$tried: it starts with the others, or one of these is left out" <<END
-  mdadm --assemble --run --name=system /dev/md/system system-0 system-1
-  END
-  expect behind "$tried: the status does not know it" <<<"system-2 by-id/disk-2"
+  echo "$TMPDIR/system-1" >"$TMPDIR/refuses"
+  starts 0 ${bare}
+  expect chosen "$tried: the start calls the other one older" <<<mdadm
 
   begin "md refuses the disk one count ahead"
   for n in 0 1; do
