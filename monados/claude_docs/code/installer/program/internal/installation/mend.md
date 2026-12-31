@@ -22,7 +22,8 @@ test sees each.
 
 The rescue system of DigitalOcean knows only the keys the server was made with (its page "Recovery ISO"), the lost one too.
 So the steps have the PC write the new key there by a password, in place of every other, before `cloud reach`. Until then
-the lost key enters: the steps close port 22 to other networks first, where the provider can.
+the lost key enters: the steps close port 22 to other networks first, where the provider can, then look who entered.
+With no firewall an intruder can hide it: then a new server.
 
 ## The order
 
