@@ -7,6 +7,7 @@
     ./cleanup.nix
     ./flakes.nix
     ./options.nix
+    ./part.nix
     ./repository.nix
     ./sources.nix
     ./tools.nix

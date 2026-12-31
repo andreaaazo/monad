@@ -4,6 +4,7 @@
 
 {
   config,
+  inMemory,
   inputs,
   isoOf,
   lib,
@@ -31,6 +32,19 @@ let
       }
     );
 
+  filesOf =
+    folder: name:
+    let
+      key = "hosts/${name}/key.pub";
+      places = [
+        "flake.lock"
+        "flake.nix"
+        "hosts/${name}/facter.json"
+      ]
+      ++ lib.optional (builtins.pathExists (folder + "/${key}")) key;
+    in
+    lib.genAttrs places (place: folder + "/${place}");
+
   mkHost =
     folder: name:
     let
@@ -43,15 +57,28 @@ let
           _file = toString (dir + "/host.nix");
           monad.host = import (dir + "/host.nix");
         }
-        {
-          _file = toString ./hosts.nix;
-          monad.host = {
-            inherit name;
-            facter = dir + "/facter.json";
-            recipient = dir + "/key.pub";
-          };
-          system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
-        }
+        (
+          { config, ... }:
+          let
+            inherit (config.monad.host) user;
+          in
+          {
+            _file = toString ./hosts.nix;
+            monad = {
+              host = {
+                inherit name;
+                facter = dir + "/facter.json";
+                recipient = dir + "/key.pub";
+              };
+              nix.part = {
+                files = filesOf folder name;
+                hosts.${name} = dir + "/host.nix";
+                people.${user} = folder + "/people/${user}/person.nix";
+              };
+            };
+            system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
+          }
+        )
       ]
       ++ lib.attrValues (peopleOf folder);
     };
@@ -60,14 +87,19 @@ let
     folder:
     let
       hosts = namesIn (folder + "/hosts");
+      people = peopleOf folder;
       imageOf =
         hosts:
         (isoOf (import ../installer/iso/data.nix { inherit folder hosts lib; }))
         .config.system.build.image;
     in
     {
+      lib.inMemory = lib.mapAttrs (
+        person: _: (inMemory person people).config.system.build.memory
+      ) people;
       nixosConfigurations = lib.genAttrs hosts (mkHost folder);
       packages.x86_64-linux = {
+        inherit (config.flake.packages.x86_64-linux) cloud;
         iso = imageOf [ ];
       }
       // lib.listToAttrs (
@@ -76,8 +108,6 @@ let
     };
 in
 {
-  _module.args.people = peopleOf ../.;
-
   flake = {
     lib = { inherit machines; };
     inherit (machines ../.) nixosConfigurations;

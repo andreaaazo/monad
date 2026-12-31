@@ -64,7 +64,7 @@ func TestReachStartsTheSystemInMemory(t *testing.T) {
 
 	root := "root@" + address + " "
 	want := []string{
-		"nix .#lib.inMemory.alice",
+		"nix path:.#lib.inMemory.alice",
 		"ssh-keygen keys",
 		"ssh-keyscan -T 10 -t ed25519 " + address,
 		root + "sh -c 'id -u'",

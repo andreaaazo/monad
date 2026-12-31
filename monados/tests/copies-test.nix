@@ -62,7 +62,6 @@ let
         inMemory = null;
         isoOf = null;
         offline = null;
-        people = null;
       };
     in
     (installer._module.args.inMemory "alice" { alice.monad.people.alice = keyed; })
@@ -88,8 +87,16 @@ in
     expr =
       let
         source = withHosts ../installer/vm-test/cloud-copied.nix;
+        flake = flakeOf source;
       in
-      lib.unique (systemsOf source ++ [ (evaluates (memoryOf source)) ]);
+      lib.unique (
+        systemsOf source
+        ++ [
+          (evaluates (memoryOf source))
+          (evaluates (flake.lib.machines source).packages.x86_64-linux.cloud)
+          (builtins.pathExists (flake.templates.default.path + "/flake.nix"))
+        ]
+      );
     expected = [ true ];
   };
 }

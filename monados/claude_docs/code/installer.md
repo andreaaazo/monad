@@ -75,11 +75,11 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 
 ## The test of the ISO
 
-- `task test:iso`: the real ISO, from a virtual USB stick, in a machine with 4 GiB of RAM,
+- `task test:iso`: the real ISO, from a virtual USB stick, with 4 GiB of RAM,
   no network card, an NVMe and a rotating disk.
 - It refuses wrong answers, stops before the erase on `no`, builds `hosts.nix`, with cards its
   machine lacks, is interrupted while copying the system, installs again, checks the result.
-- Its firmware is as shipped, without PK and KEK 2023. It checks, Secure Boot on, the
+- Its firmware, as shipped, lacks PK and KEK 2023. It checks, Secure Boot on, the
   keys, their backup, an update and an older version; the repair with it off; the way
   back, after which the firmware refuses monadOS; `installer enroll`, which undoes it.
 - Workaround (principle 8): `enosys` refuses `io_uring` to its QEMU, which can sleep past

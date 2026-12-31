@@ -53,10 +53,10 @@ ANSWERS: Answers = (
 )
 
 BEGAN = r"installer began: \d+"
+CUTS = r"\x1b\[\d+;\d+H|\[ *\d+\.\d{6}\] .*\n?"
 DONE = r"Done\. (The log of this installation|Remove the USB stick)"
 ENDED = r"installer ended: (\d+)"
 GROUP = r"From your paper, group (\d) of the passphrase"
-KERNEL = r"\[ *\d+\.\d{6}\] .*\n?"
 LAST = "BECOMES THE KEY"
 LAST_LINES = 40
 NOTHING = "No bootable option or device was found"
@@ -110,7 +110,7 @@ def running(
 
 
 def read_console(machine: QemuMachine) -> str:
-    return re.sub(KERNEL, "", machine.get_console_log())
+    return re.sub(CUTS, "", machine.get_console_log())
 
 
 def read_run(machine: QemuMachine) -> str:
@@ -125,7 +125,7 @@ def hear(machine: QemuMachine, text: str, timeout: dt.timedelta) -> str:
                 message = f"the console never said {text}"
                 raise AssertionError(message)
             with suppress(Empty):
-                said += re.sub(KERNEL, "", machine.last_lines.get(timeout=1))
+                said += re.sub(CUTS, "", machine.last_lines.get(timeout=1))
     return said
 
 
@@ -162,7 +162,7 @@ def reply(machine: QemuMachine, text: str) -> None:
     dropped = ""
     with suppress(Empty):
         while True:
-            dropped += re.sub(KERNEL, "", machine.last_lines.get_nowait())
+            dropped += re.sub(CUTS, "", machine.last_lines.get_nowait())
     if re.search(ENDED, dropped):
         log = read_run(machine)
         message = f"no {text!r} typed: the installer ended, after\n{log}"

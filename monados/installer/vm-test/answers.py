@@ -324,6 +324,15 @@ def read_value() -> None:
     expect(mute.startswith("the console never said key="), wanted=True)
 
 
+def hear_a_screen_of_the_bios() -> None:
+    title = "GNU GRUB  version 2.14"
+    for edge in range(1, len(title)):
+        moves = f"\x1b[02;{29 + edge}H\x1b[02;{30 + edge}H"
+        console = prints(f"{title[:edge]}{moves}{title[edge:]}\nBooting")
+        steps.hear(console, re.escape(title), PATIENCE)
+        expect(console.last_lines.get(timeout=1), "Booting")
+
+
 def reply() -> None:
     console = prints("Go on?\nDone, as the screen before says\nDone")
     console.send_console = console.last_lines.put
@@ -335,7 +344,7 @@ def reply() -> None:
         steps.answer(console, "Go on", "yes", PATIENCE)
     expect(list(console.last_lines.queue), ["yes\n"])
 
-    ended = f"It failed\ninstaller {KERNEL}ended: 1"
+    ended = f"It failed\ninstaller {KERNEL}en\x1b[02;36Hded: 1"
     try:
         steps.reply(prints(ended), "yes")
     except AssertionError as refusal:
@@ -506,6 +515,7 @@ if __name__ == "__main__":
         find_titles()
         hear()
         read_value()
+        hear_a_screen_of_the_bios()
         reply()
         greet()
         fail(shell)

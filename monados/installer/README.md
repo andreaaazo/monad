@@ -304,41 +304,60 @@ of this repository has said yes to what follows. Say yes to it yourself before y
   change what it starts.
 - Whoever learns the passphrase opens every copy ever made of the disk. A new passphrase does not
   help the old copies.
-- Your repository is public, and holds the public half of your SSH key: whoever scans the Internet for
-  it finds your server.
 - The server has one disk. If the provider loses it, or you lose the passphrase, every file on it is
   gone: keep nothing there that is nowhere else.
 - The provider takes its price until you delete the server.
 
 You need no ISO and no stick, but a PC with an Intel or AMD processor, Linux and
-[Nix](https://nixos.org/download), your SSH key on it, and a copy of your repository. The server is a
-virtual one of any provider, on x86_64, with 2 GB of memory, 40 GB of disk, a start by UEFI or BIOS,
-its addresses by DHCP or static on one network card, and a console on the page of the provider. In
-each command, put your own words in place of these:
+[Nix](https://nixos.org/download), and your SSH key on it. The server is a virtual one of any provider,
+on x86_64, with 2 GB of memory, 40 GB of disk, a start by UEFI or BIOS, its addresses by DHCP or static
+on one network card, and a console on the page of the provider. In each command, put your own words in
+place of these:
 
-| Word        | What it is                                                                     |
-| ----------- | ------------------------------------------------------------------------------ |
-| `<person>`  | your name on the server: a folder of `monados/people/`                         |
-| `<host>`    | the name of the server. A new one gets its folder in `monados/hosts/` by itself |
-| `<address>` | the IP address of the server, on the page of the provider                      |
+| Word        | What it is                                                              |
+| ----------- | ----------------------------------------------------------------------- |
+| `<person>`  | your name on the server: a folder of `people/`                          |
+| `<host>`    | the name of the server. A new one gets its folder in `hosts/` by itself |
+| `<address>` | the IP address of the server, on the page of the provider               |
 
 1. Ask a second factor for your account at the provider, as an app that shows codes. Find where its page
    lists who entered the account, and what they did.
-2. In `monados/people/<person>/person.nix`, write the public half of your SSH key, as
-   `sshKeys.laptop = "ssh-ed25519 AAAA...";`. When the file is new, copy the one of another person,
-   and take its line `placeholder = true;` out.
-   Bring nothing into `stable` yet. **No way back** once you do: in a public repository the key stays
-   public. It lets nobody in: its other half, on your PC, does. Write a second one too, as
+2. Make the folder of your machines, one for all of them. It stays on your PC, and goes into no public
+   repository: it names your keys, and what each machine is made of. Keep no private key in it: every
+   user of the PC can read what Nix takes from there. If you have it already, enter it, and go on from
+   the file below:
+
+   ```bash
+   mkdir ~/machines && cd ~/machines
+   ```
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' flake init --template 'github:andreaaazo/monad/stable?dir=monados'
+   ```
+
+   In it, make the file `people/<person>/person.nix`, with the public half of your SSH key:
+
+   ```nix
+   { sshKeys.laptop = "ssh-ed25519 AAAA..."; }
+   ```
+
+   If the file is there already, add only that key to it. Write a second one too, as
    `sshKeys.second`, made as step 4 of [Before the Day](#before-the-day) says, and move its two files to
    a USB stick away from the PC: with it you still enter the day the PC is lost.
 3. Create the server only now, with your SSH key alone and no password, and open its console. Until
    step 5 ends, whoever has another key or a password of its Linux can change what starts there. If you
    doubt a server, delete it and create another: never mend it.
-4. On the PC, open a terminal in the folder `monados/` of your copy, and get the command. It holds
-   until you close the terminal:
+4. On the PC, open a terminal in the folder of your machines. Take the newest release of monadOS, which
+   your other machines get at their next update:
 
    ```bash
-   nix --extra-experimental-features 'nix-command flakes' shell .#cloud
+   nix --extra-experimental-features 'nix-command flakes' flake update --flake path:.
+   ```
+
+   Then get the command. It holds until you close the terminal:
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' shell path:.#cloud
    ```
 
    When your key has a passphrase, or a name of its own as `~/.ssh/server`, run `ssh-add <its file>`
@@ -354,7 +373,8 @@ each command, put your own words in place of these:
    cloud reach <person> <address>
    ```
 
-6. Install. It asks what is missing, and builds the system on the PC. Then it shows the passphrase:
+6. Install. It asks what is missing, and builds the system on the PC: if it asks for the repository,
+   give `andreaaazo/monad`. Then it shows the passphrase:
    write it on paper, and use it for nothing else. **No way back**: it is never shown again, and
    nothing else opens the disk. Read the last screen, then type the name of the server, you and nobody
    else. **No way back**: what the disk under `ERASED` held is gone. A long step says each minute that
@@ -376,16 +396,8 @@ each command, put your own words in place of these:
    ssh <person>@<address>
    ```
 
-9. Leave the server. On the PC, on a new branch of your copy, take the files of the server:
-
-   ```bash
-   git -C .. add monados/hosts/<host> monados/people/<person>
-   ```
-
-   Run `task secrets:check`, which says what to run next when the server reads a secret, then commit,
-   and bring it into `stable`, as the end of "Install" says: until then no update of the server works.
-   From then on, do [Update a Server](../README.md#update-a-server) the day a release comes: here a hole
-   is open to the whole Internet, not only to the devices of your home.
+9. Leave the server. From then on, do [Update a Server](../README.md#update-a-server) the day a release
+   comes: here a hole is open to the whole Internet, not only to the devices of your home.
 10. If you like, and the provider has a firewall on its page, let port 22 in only from the networks you
     use, and let out all that the server starts, which its updates need. A scan of the Internet then
     finds nothing. From another network, or once your own gets a new address, `ssh` does not enter until
@@ -598,8 +610,8 @@ asks too. Then restart the server on the page of the provider, and choose the ol
 that its console shows. If it shows not even a menu, do
 [these steps](#a-server-in-the-cloud-shows-not-even-a-menu) in place of the ones below.
 
-1. On a PC, in a copy of your repository, on a new branch: in `monados/people/<person>/person.nix`, take
-   the lost key out of `sshKeys` and write the new one, made by `ssh-keygen -t ed25519`.
+1. On a PC that has the folder of your machines: in its `people/<person>/person.nix`, take the lost key
+   out of `sshKeys` and write the new one, made by `ssh-keygen -t ed25519`.
 2. On the page of the provider take the lost key out, give the new one, and start the rescue system of
    the server. Open its console.
 3. Do step 4 of "Install a Server in the Cloud", then start the small monadOS in the memory of the
@@ -617,8 +629,7 @@ that its console shows. If it shows not even a menu, do
    cloud mend <host> <address>
    ```
 
-5. Do what its last words say. Once you enter the server, bring the branch into `stable`: until then,
-   its next update lets the lost key in again.
+5. Do what its last words say.
 6. On the page of the provider, delete every copy of the disk made before step 4: one put back lets
    the lost key in again. If you ever need one, mend the server again after it.
 

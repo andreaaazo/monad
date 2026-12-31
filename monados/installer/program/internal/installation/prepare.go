@@ -208,10 +208,6 @@ func (todo *job) evaluate(ctx context.Context) error {
 		return sayErr
 	}
 
-	flake := todo.paths.Working
-	if todo.role == "" {
-		flake = "path:" + flake
-	}
 	monad := []string{"--no-update-lock-file"}
 	if todo.image.Code != "" {
 		monad = []string{"--override-input", "monad", todo.image.Code}
@@ -219,7 +215,8 @@ func (todo *job) evaluate(ctx context.Context) error {
 	printed, evaluateErr := todo.programs.Read(ctx, "", nixProgram, slices.Concat(
 		[]string{"eval", jsonFlag}, monad,
 		[]string{
-			flake + "#nixosConfigurations." + todo.host + ".config", "--apply", planExpression,
+			"path:" + todo.paths.Working + "#nixosConfigurations." + todo.host + ".config",
+			"--apply", planExpression,
 		},
 	)...)
 	if evaluateErr != nil {
@@ -369,8 +366,9 @@ func (todo *job) writeReport(ctx context.Context) error {
 	}
 
 	return todo.person.Say(
-		"Left out of facter.json, because " + redactFile + " does not know them: " +
-			strings.Join(filtered.Unknown, ", ") + ". Judge each there.",
+		"Left out of facter.json, because monadOS does not know whether they name the machine: " +
+			strings.Join(filtered.Unknown, ", ") + ". Judge each in " + redactFile +
+			" of its code.",
 	)
 }
 

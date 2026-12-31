@@ -11,6 +11,25 @@
   withoutThePerson,
   ...
 }:
+let
+  carried =
+    nix:
+    lib.mapAttrs
+      (_: file: {
+        inherit (file) mode;
+        text = if file.text == null then builtins.readFile file.source else file.text;
+      })
+      (
+        lib.filterAttrs (name: _: lib.hasPrefix "monad/" name)
+          (machine { settings.monad = { inherit nix; }; }).config.environment.etc
+      );
+
+  part = {
+    files."hosts/web/facter.json" = ../../hosts/lando/facter.json;
+    hosts.web = builtins.toFile "host.nix" "{ user = \"bob\"; } # not of eve";
+    people.bob = ../../tests/person.nix;
+  };
+in
 {
   testKeepsEveryVersionInTheMenu = {
     expr =
@@ -280,5 +299,81 @@
       system = "derivation";
       updatesFrom = "path:/persist/monad";
     };
+  };
+
+  testCarriesItsFilesAndTheFieldsOfAPersonThatItReads = {
+    expr =
+      map
+        (
+          fields:
+          carried {
+            part = part // {
+              fields = lib.mkForce fields;
+            };
+          }
+        )
+        [
+          null
+          [
+            "keyboards"
+            "sshKeys"
+          ]
+        ];
+    expected =
+      let
+        files =
+          person:
+          lib.mapAttrs
+            (_: text: {
+              mode = "0444";
+              inherit text;
+            })
+            {
+              "monad/hosts/web/facter.json" = builtins.readFile ../../hosts/lando/facter.json;
+              "monad/hosts/web/host.nix" = "{\n  user = \"bob\";\n}\n";
+              "monad/people/bob/person.nix" = person;
+            };
+      in
+      [
+        (files ''
+          {
+            git = {
+              author = "Alice Rossi";
+              email = "alice@example.org";
+            };
+            keyboards = { };
+            sshKeys = { };
+          }
+        '')
+        (files "{\n  keyboards = { };\n  sshKeys = { };\n}\n")
+      ];
+  };
+
+  testCarriesNothingWithoutTheSlice = {
+    expr = carried {
+      enable = lib.mkForce false;
+      inherit part;
+    };
+    expected = { };
+  };
+
+  testRefusesAFolderWithoutItsLock = {
+    expr = carried { part.files."flake.lock" = ./absent/flake.lock; };
+    expectedError.msg = "the folder of this machine has no flake.lock, .*: nix flake lock path:[.]";
+  };
+
+  testRefusesAFieldThatThePersonLacks = {
+    expr = carried {
+      part = part // {
+        fields = lib.mkForce [ "shoes" ];
+      };
+    };
+    expectedError.msg = "attribute 'shoes' missing";
+  };
+
+  testNeedsEveryRoleToSayWhichFieldsItReads = {
+    expr =
+      (lib.evalModules { modules = [ ./options.nix ]; }).config.monad.nix.part.fields;
+    expectedError.msg = "monad.nix.part.fields' was accessed but has no value defined";
   };
 }

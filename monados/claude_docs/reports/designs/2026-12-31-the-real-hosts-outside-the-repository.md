@@ -119,7 +119,7 @@ One part of the request does not hold, the encrypted whole on each server: to up
 
 ## Rollout
 
-- No machine is installed. `notYet` holds server and cloud until 1 to 8 are in `stable`, and a warning on top of the guide, true
+- No machine is installed. `notYet` holds server and cloud until 1 to 9 are in `stable`, so that no question has a false answer, and a warning on top of the guide, true
   in any release, every machine until 5: no guide is followed half new.
 - The owner reads monad's commit by `nix flake metadata path:.` and `nixos-version --json`.
 - Back: `nix flake lock --override-input monad 'github:andreaaazo/monad/<tag>?dir=monados' path:.`, until the next update (trial). A
@@ -150,7 +150,7 @@ As recommended, brought by the session `manager-monados`.
 | # | Verdict | Fix |
 | --- | --- | --- |
 | A1 | accepted | the lost key leaves the folder first, and the parts win over the stick: `update-alone`, increment 7. `bar:` proposed: "A copy that a restore takes back undoes each revocation made after it: the steps say which one wins, and a test shows that what was revoked stays out" |
-| A2, B11 | accepted | `notYet` holds both roles until 1 to 8 are in `stable` |
+| A2, B11 | accepted | `notYet` holds both roles until 1 to 9 are in `stable` |
 | A3 | accepted | 4 and 5 drop the command, 8 gives it to the folder, 7 follows 8 |
 | A4 | accepted | increment 7: a copy of the folder for one server, and which tag |
 | A5 | accepted | `update-alone` starts from a server just installed; the server prints its `key.pub` (trial: it evaluates without) |
