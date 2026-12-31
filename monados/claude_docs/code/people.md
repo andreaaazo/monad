@@ -43,11 +43,13 @@ machines (the user decided, ADR 0075): no logic (principle 12). Here they are in
 
 - It asks for the host first, then for the person of a workstation: a run stopped between
   the two asks only the rest. Of the person of another role it asks nothing.
-- For `user` it offers "someone new", then each real person; it refuses a new name that is
-  taken, by an invented one too. A person who is complete is left as they are.
+- For `user` it offers "someone new", then each real person, or with nobody real asks the
+  name at once; it refuses a new name that is taken, by an invented one too. A person who is
+  complete is left as they are.
 - For a server only real people with a key, never someone new
   (`claude_docs/code/installer/program/internal/interview.md`).
-- "someone new" is the first: the test of the ISO answers by number. Its person is `tester`.
+- The test of the ISO types `tester` at once, as its folder has nobody. `test:unit` reads that from
+  the ISO with Nix, as the installer does, and tries the list with `alice`.
 - It says when a file is new: a mistyped `user` in `host.nix` shows.
 - After `user` it asks `repository`, offering "another one" and those of the other hosts of
   that person, each once, with its hosts. None is taken unasked: root's code comes from

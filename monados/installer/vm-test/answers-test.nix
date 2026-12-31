@@ -24,8 +24,10 @@ let
 in
 pkgs.runCommand "test-installer-answers"
   {
+    NIX_REMOTE = "dummy://";
     nativeBuildInputs = [
       installer
+      pkgs.nix
       pkgs.python3
       questions
     ];

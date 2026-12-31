@@ -90,8 +90,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   image, the real program, a host with nothing to ask. Cut before GRUB, nothing starts;
   right after, the system does, folder and store whole. `copied.nix` leaves
   out the slices' tests but Go's.
-- They answer a list by names; `answers.py`, in `test:unit`, gives the real interview the
-  same.
+- `answers.py`, in `test:unit`, gives the real interview the same answers, with the ISO's
+  questions and people.
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.
 
@@ -160,7 +160,7 @@ What it does (`internal/installation/installation.go`); for a server, also
   overwriting, then 0o400; `age-keygen -y` into the copy's `hosts/<host>/key.pub`.
 - It sets `keys/` to 0o700: the format makes it 0o755.
 - The folder is `/persist/monad`, on its own subvolume, `@monad` (the user decided).
-- An error stops it: only the log and the last words follow a key not enrolled.
+- An error stops it: only log and last words follow a key not enrolled.
 - It says what the disks hold and what to run (`stateError`). Disko's script first closes what
   was left open.
 - The log is `/var/log/installer.log` on the ISO, for `root` only, without the password and
