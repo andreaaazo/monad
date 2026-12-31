@@ -37,7 +37,7 @@ if TYPE_CHECKING:
     from steps import Answers
     from test_driver.machine import QemuMachine
 
-AGENT = ('eval "$(ssh-agent)"', "ssh-add ~/.ssh/server")
+AGENT = r"`((?:eval|ssh-add) [^`]*)`"
 ASKS = dt.timedelta(seconds=10)
 ANSWERS = (
     (USER_TITLE, ("alice",)),
@@ -198,6 +198,18 @@ def open_folder(pc: QemuMachine, *opens: str) -> None:
     pc.send_console(f"cd {FOLDER}; export XDG_RUNTIME_DIR=/run\n")
     for command in opens:
         pc.send_console(f"{command}\n")
+
+
+def name_the_keys(pc: QemuMachine, readme: str) -> tuple[str, str]:
+    pc.succeed(
+        "mv /root/.ssh/id_ed25519 /root/.ssh/server",
+        "install --mode=0400 /etc/second /root/.ssh/server-second",
+    )
+    words = {"<its file>": "~/.ssh/server"}
+    adds, begins = written(
+        readme, "Install a Server in the Cloud", words, AGENT
+    )
+    return begins, adds
 
 
 def come_back(provider: QemuMachine, pc: QemuMachine, address: str) -> None:
@@ -524,7 +536,7 @@ def rescue(
 
 
 def give_the_new_key(
-    rescued: QemuMachine, pc: QemuMachine, address: str, gives: str
+    rescued: QemuMachine, pc: QemuMachine, address: str, gives: str, looks: str
 ) -> None:
     known = f"/run/monados-cloud/{address}/rescue"
     lost = ssh(address, "rescue", "true")
@@ -532,6 +544,10 @@ def give_the_new_key(
         f"ssh-keyscan -t ed25519 {address} >{known} && {lost}", COMES_UP
     )
     tells(typed(pc, "panel", gives), rescued.succeed(SHOWN).split()[1])
+    entered = r"Accepted (\w+)\S* for root from \S+"
+    differ(
+        re.findall(entered, rescued.succeed(looks)), ["publickey", "keyboard"]
+    )
     pc.succeed(ssh(address, "rescue", "true", FOUND))
     offered = "publickey,password,keyboard-interactive"
     for key in ("/etc/owner", PANEL):
@@ -578,9 +594,9 @@ def mend(
         "Give a Server in the Cloud a New SSH Key, or Mend One That Does Not"
         " Start"
     )
-    gives, reaches, mends, *by_hand = read_steps(readme, title, address)
+    gives, looks, reaches, mends, *by_hand = read_steps(readme, title, address)
     rescued.wait_for_unit("cloud-final.service")
-    give_the_new_key(rescued, pc, address, gives)
+    give_the_new_key(rescued, pc, address, gives, looks)
     lose_the_key(rescued, pc, by_hand, paper)
     start_memory(rescued, pc, reaches)
     check_refusal(pc, ssh(address, "memory", "true"), "publickey")
@@ -640,11 +656,7 @@ def from_the_pc(
         paths["steps"], "Install a Server in the Cloud", address
     )
     from_memory(provider, pc, address, paths, starts[:MAKES])
-    pc.succeed(
-        "mv /root/.ssh/id_ed25519 /root/.ssh/server",
-        "install --mode=0400 /etc/second /root/.ssh/server-second",
-    )
-    open_folder(pc, *starts[MAKES:], *AGENT)
+    open_folder(pc, *starts[MAKES:], *name_the_keys(pc, paths["steps"]))
     start_by_dhcp(provider, pc, reaches)
     papers = (
         cut(pc, address, installs),
