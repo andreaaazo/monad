@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Four operators: TimeNL, Netnod, PTB (never through QEMU), Cloudflare. Two must agree, `minsources 2`: one alone moves nothing,
   and the clock is not followed.
 - `maxntsretry 10`: a server that was silent is asked again within 17 minutes, not 6 days (`nts_ntp_client.c`). NixOS has no option
-  for it, so the `server` lines are in `extraConfig`.
+  for it, nor for `maxsources`: the lines are in `extraConfig`.
 - `enableMemoryLocking = false`: chronyd holds 13 MiB, not 49 (measured). With memory short its pages go to the swap, zram or disk,
   and it wakes late: a correction overshoots, by 83 ms a second at most, until the next (`sys_generic.c`). What it measures stays
   right: the kernel stamps the packets (`ntp_io_linux.c`).
@@ -32,17 +32,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     maybe as long as it runs (`nts_ke_session.c`, `deinit_tls`); its manual says until the first one;
   - `networking.hosts`, the addresses of three servers: resolved reads them with no network, and asks no DNS for the rest of a
     name it finds there. Netnod changes its ten, so it is found by name.
-- **TimeNL and PTB by IPv4 alone.** chrony takes an address that has a route, IPv6 first, and leaves a dead one, of all its servers,
-  once in up to an hour (`ntp_sources.c`, `next_replacement`): where IPv6 has a route and no answer, two servers took about
-  40 minutes, and now seconds (trial). With IPv6 alone, Netnod and Cloudflare are the two, but a lost clock does not mend.
-- An address that moved holds chrony as long: the owner of a server waits an hour before the time by hand.
+- **Each operator is a `pool` of one source** (`maxsources 1`), which asks two of its addresses at once and keeps the first that
+  answers (`ntp_sources.c`, `NSR_ProcessRx`): hence one IPv4 and one IPv6 address each. So the clock mends in 8 seconds with IPv4
+  alone, with IPv6 alone, and where IPv6 has a route and no answer; and one operator is never two (trial). A `server` starts on
+  IPv6 and leaves a dead address, of all the servers, once in up to an hour (`next_replacement`): two took about 40 minutes.
+- Both addresses of an operator moved: chrony may take that hour. So the owner of a server waits as long before the time by hand.
 - It mends from no date past 2112, where chrony 4.9 believes no time (`NTP_ERA_SPLIT`, 50 years before its release).
 
 ## Tests
 
-- `clock`, against the false Internet, whose IPv6 has a route and no answer: one server alone, heard for a minute, moves nothing,
-  is not called a right time, and no name resolves; with all four the clock and the names are back; then again from 2105, with no cookies.
-- Not tried: two servers that disagree, since one chronyd answers for all four. What only the real ones show: `clocks.json` in line with their DNS.
+- `clock`, against the false Internet, whose IPv6 has a route and no answer at first: one operator alone, by IPv4 and then by IPv6
+  too, moves nothing for a minute, is not called a right time, and no name resolves; with the others by IPv4 the clock and the
+  names are back; then again from 2105, with no cookies and IPv6 alone.
+- Not tried: two operators that disagree, since one chronyd answers for all four. What only the real ones show: `clocks.json` in
+  line with their DNS.
 
 ## Rejected
 
@@ -51,6 +54,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | ntpd-rs | memory-safe, but 117 seconds to the right time against 5, and 18 MiB against less than one; look again when it is faster |
 | The NTP pool of NixOS | volunteers, without NTS |
 | networkd-dispatcher, to wake chrony when the network comes up | one more daemon, in Python, to shorten a wait |
+| Two operators by IPv4 alone | on a network with IPv6 alone a lost clock would have one operator |
 | The clock of the board in local time, for Windows | it breaks with daylight saving time; Windows can be told to use UTC |
 
 ## Open points

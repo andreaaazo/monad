@@ -22,7 +22,9 @@ in
       enableNTS = true;
       enableRTCTrimming = false;
       extraConfig = lib.concatLines (
-        map (name: "server ${name} iburst nts maxntsretry 10") (lib.attrNames clocks)
+        map (name: "pool ${name} iburst maxntsretry 10 maxsources 1 nts") (
+          lib.attrNames clocks
+        )
         ++ [
           "minsources 2"
           "nocerttimecheck 1"

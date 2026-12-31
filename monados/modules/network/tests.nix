@@ -60,10 +60,10 @@ in
       enableNTS = true;
       extraFlags = [ ];
       lines = [
-        "server any.time.nl iburst nts maxntsretry 10"
-        "server nts.netnod.se iburst nts maxntsretry 10"
-        "server ptbtime1.ptb.de iburst nts maxntsretry 10"
-        "server time.cloudflare.com iburst nts maxntsretry 10"
+        "pool any.time.nl iburst maxntsretry 10 maxsources 1 nts"
+        "pool nts.netnod.se iburst maxntsretry 10 maxsources 1 nts"
+        "pool ptbtime1.ptb.de iburst maxntsretry 10 maxsources 1 nts"
+        "pool time.cloudflare.com iburst maxntsretry 10 maxsources 1 nts"
         "minsources 2"
         "nocerttimecheck 1"
         "rtcsync"
@@ -74,18 +74,18 @@ in
     };
   };
 
-  testFindsThreeTimeServersWithNoDnsTwoOfThemByIPv4Alone = {
+  testFindsThreeTimeServersWithNoDnsByIPv4AndByIPv6 = {
     expr = onEachRole (config: config.networking.hosts);
     expected =
       let
         found = {
           "127.0.0.2" = [ "example" ];
           "162.159.200.1" = [ "time.cloudflare.com" ];
-          "162.159.200.123" = [ "time.cloudflare.com" ];
           "192.53.103.108" = [ "ptbtime1.ptb.de" ];
           "194.0.5.123" = [ "any.time.nl" ];
+          "2001:638:610:be01::108" = [ "ptbtime1.ptb.de" ];
+          "2001:678:8::123" = [ "any.time.nl" ];
           "2606:4700:f1::1" = [ "time.cloudflare.com" ];
-          "2606:4700:f1::123" = [ "time.cloudflare.com" ];
         };
       in
       {

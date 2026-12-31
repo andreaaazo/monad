@@ -24,10 +24,23 @@ def year(machine: QemuMachine) -> int:
     return int(machine.succeed("date --utc +%Y"))
 
 
-def believes_nobody_alone(server: QemuMachine, name: str) -> None:
+def is_ipv6(address: str) -> bool:
+    return ":" in address
+
+
+def place(internet: QemuMachine, verb: str, addresses: list[str]) -> None:
+    for address in addresses:
+        length = 128 if is_ipv6(address) else 32
+        internet.succeed(f"ip address {verb} {address}/{length} dev eth1")
+
+
+def is_heard(server: QemuMachine, name: str) -> None:
     server.wait_until_succeeds(
         f"{STATES} | grep --extended-regexp '^[W*],{name},Y,'", timeout=HEARD
     )
+
+
+def moves_nothing_alone(server: QemuMachine, name: str) -> None:
     time.sleep(ALONE.total_seconds())
     if (found := year(server)) != (lost := 2001):
         message = f"{name} alone moved the clock from {lost} to {found}"
@@ -52,10 +65,11 @@ def mends(server: QemuMachine, internet: QemuMachine) -> None:
     server.wait_until_succeeds(NAME, timeout=NAMED)
 
 
-def goes_far_ahead(server: QemuMachine) -> None:
+def goes_far_ahead_with_ipv6_alone(server: QemuMachine) -> None:
     server.succeed(
         "systemctl stop chronyd.service",
         "rm /var/lib/chrony/*.nts",
+        "ip -4 address flush dev eth1",
         "date --utc --set 2105-01-01",
         "systemctl restart systemd-resolved.service",
     )
@@ -64,19 +78,28 @@ def goes_far_ahead(server: QemuMachine) -> None:
 
 
 def main(
-    server: QemuMachine, internet: QemuMachine, clocks: dict[str, list[str]]
+    server: QemuMachine,
+    internet: QemuMachine,
+    clocks: dict[str, list[str]],
+    resolvers: list[str],
 ) -> None:
     alone, *others = clocks
-    away = [f"{address}/32" for name in others for address in clocks[name]]
+    others_at = [it for name in others for it in clocks[name]]
+    second = [it for it in clocks[alone] if is_ipv6(it)]
+    mute = [it for it in (*resolvers, *others_at) if is_ipv6(it)]
+    away = [it for it in others_at if not is_ipv6(it)]
     internet.start()
     internet.wait_for_unit("multi-user.target", timeout=START)
-    internet.succeed(*(f"ip address delete {it} dev eth1" for it in away))
+    place(internet, "delete", [*second, *mute, *away])
     server.start()
     server.wait_for_unit("chronyd.service", timeout=START)
-    believes_nobody_alone(server, alone)
+    is_heard(server, alone)
+    place(internet, "add", second)
+    moves_nothing_alone(server, alone)
 
-    internet.succeed(*(f"ip address add {it} dev eth1" for it in away))
+    place(internet, "add", away)
     mends(server, internet)
 
-    goes_far_ahead(server)
+    place(internet, "add", mute)
+    goes_far_ahead_with_ipv6_alone(server)
     mends(server, internet)

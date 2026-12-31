@@ -12,10 +12,12 @@ let
 
   trustedClocks = lib.importJSON ../clocks.json;
 
-  resolvers =
+  asked =
     nodes:
     map (lib.splitString "#")
       nodes.${server}.services.resolved.settings.Resolve.DNS;
+
+  at = prefixLength: address: { inherit address prefixLength; };
 in
 rec {
   clock = ''
@@ -30,7 +32,7 @@ rec {
         lib.filterAttrs (_: addresses: addresses == [ ]) trustedClocks
       );
     in
-    lib.mapAttrs (_: lib.filter isIPv4) trustedClocks
+    trustedClocks
     // lib.listToAttrs (
       lib.imap1 (number: name: {
         inherit name;
@@ -38,11 +40,13 @@ rec {
       }) (unlisted ++ plainClocks nodes)
     );
 
+  resolvers = nodes: map lib.head (asked nodes);
+
   certificates =
     { nodes, pkgs }:
     let
       names = map (name: "DNS:${name}") (
-        lib.unique (map lib.last (resolvers nodes)) ++ lib.attrNames trustedClocks
+        lib.unique (map lib.last (asked nodes)) ++ lib.attrNames trustedClocks
       );
       dates = "-not_before 20200101000000Z -not_after 21000101000000Z";
     in
@@ -64,28 +68,17 @@ rec {
     { nodes, pkgs, ... }:
     let
       keys = certificates { inherit nodes pkgs; };
+      far = lib.partition isIPv4 (
+        resolvers nodes ++ lib.concatLists (lib.attrValues (clocks nodes))
+      );
     in
     {
       networking = {
         firewall.enable = false;
-        interfaces.eth1.ipv4.addresses = lib.mkForce (
-          [
-            {
-              address = "10.9.0.1";
-              prefixLength = 24;
-            }
-          ]
-          ++
-            map
-              (address: {
-                inherit address;
-                prefixLength = 32;
-              })
-              (
-                lib.filter isIPv4 (map lib.head (resolvers nodes))
-                ++ lib.concatLists (lib.attrValues (clocks nodes))
-              )
-        );
+        interfaces.eth1 = {
+          ipv4.addresses = lib.mkForce ([ (at 24 "10.9.0.1") ] ++ map (at 32) far.right);
+          ipv6.addresses = map (at 128) far.wrong;
+        };
         useDHCP = false;
       };
 
@@ -107,18 +100,26 @@ rec {
           enable = true;
           resolveLocalQueries = false;
           settings.server = {
-            access-control = "0.0.0.0/0 allow";
+            access-control = [
+              "0.0.0.0/0 allow"
+              "::/0 allow"
+            ];
             interface = [
               "0.0.0.0@53"
               "0.0.0.0@853"
+              "::@53"
+              "::@853"
             ];
             local-data = [
               ''"example. 5 A 10.9.0.1"''
             ]
             ++ lib.concatLists (
-              lib.mapAttrsToList (name: map (address: ''"${name}. 300 A ${address}"'')) (
-                clocks nodes
-              )
+              lib.mapAttrsToList (
+                name:
+                map (
+                  address: ''"${name}. 300 ${if isIPv4 address then "A" else "AAAA"} ${address}"''
+                )
+              ) (clocks nodes)
             );
             local-zone = [ "example. redirect" ];
             module-config = "iterator";

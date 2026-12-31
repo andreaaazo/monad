@@ -9,7 +9,7 @@ let
     server = "server";
   };
 
-  mute = "2001:db8::1";
+  router = "2001:db8::1";
 in
 {
   name = "clock";
@@ -24,7 +24,7 @@ in
 
       networking.interfaces.eth1.ipv6.addresses = [
         {
-          address = mute;
+          address = router;
           prefixLength = 64;
         }
       ];
@@ -62,7 +62,7 @@ in
           ];
           gateway = [
             "10.9.0.1"
-            mute
+            router
           ];
           matchConfig.Name = "eth1";
         };
@@ -79,6 +79,11 @@ in
 
   testScript = { nodes, ... }: ''
     ${builtins.readFile ./clock.py}
-    main(server, internet, ${builtins.toJSON (far.clocks nodes)})
+    main(
+        server,
+        internet,
+        ${builtins.toJSON (far.clocks nodes)},
+        ${builtins.toJSON (far.resolvers nodes)},
+    )
   '';
 }
