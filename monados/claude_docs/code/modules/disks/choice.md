@@ -52,4 +52,4 @@ and *leg*: `halves.md`. What the status says of it: `start.md`.
 ## Open points
 
 - A leg whose superblock does not copy makes mdadm choose, as before.
-- Two halves with one version and no turn: the highest counter wins, and counters have no order between halves.
+- Closed: two halves with one version and no turn: `halves.md`.
