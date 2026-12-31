@@ -4,6 +4,8 @@
 
 // Package notice holds what the folder has to say to its owner: one line for
 // each thing that waits for them. A look writes them all again.
+//
+//nolint:gosec,maintidx,wrapcheck // The names are of this program, and each error says them.
 package notice
 
 import (
@@ -20,8 +22,12 @@ import (
 const (
 	// Aside says that the folder is on another branch of Git, or on none.
 	Aside Kind = "aside"
+	// Behind says that the folder makes more of this machine than it keeps.
+	Behind Kind = "behind"
 	// Broken says that a machine does not evaluate with the change.
 	Broken Kind = "broken"
+	// Failed says that the look itself failed.
+	Failed Kind = "failed"
 	// Gone says that a machine, a person or a device is no longer there.
 	Gone Kind = "gone"
 	// Refused says that the folder holds what no history may hold.
@@ -30,7 +36,10 @@ const (
 	Waits Kind = "waits"
 )
 
-const readable = 0o644
+const (
+	readable = 0o644
+	what     = "what the folder has to say: %w"
+)
 
 // Kind says what a notice is about.
 type Kind string
@@ -47,12 +56,12 @@ type Notice struct {
 
 // Read is what the last look had to say.
 func Read(file string) ([]Notice, error) {
-	content, err := os.ReadFile(file) //nolint:gosec // The file is of this program.
+	content, err := os.ReadFile(file)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("what the folder has to say: %w", err)
+		return nil, fmt.Errorf(what, err)
 	}
 
 	var notices []Notice
@@ -67,8 +76,8 @@ func Read(file string) ([]Notice, error) {
 func Write(file string, notices []Notice) error {
 	content, err := json.MarshalIndent(notices, "", "  ")
 	if err != nil {
-		return fmt.Errorf("what the folder has to say: %w", err)
+		return fmt.Errorf(what, err)
 	}
 
-	return place.Write(file, append(content, '\n'), readable) //nolint:wrapcheck // It names the file.
+	return place.Write(file, append(content, '\n'), readable)
 }

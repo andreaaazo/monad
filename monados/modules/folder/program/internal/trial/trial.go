@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package trial gives the tests a device: a folder, and an agent that holds its key.
+//
+//nolint:gosec,maintidx // The tests give the names.
 package trial
 
 import (
@@ -12,9 +14,12 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 )
 
 const (
+	keygen  = "ssh-keygen"
 	folders = 0o700
 	files   = 0o600
 )
@@ -32,11 +37,15 @@ type Device struct {
 func New(tb testing.TB) *Device {
 	tb.Helper()
 
-	root, err := os.MkdirTemp("", "monad") //nolint:usetesting // A socket has a short name.
+	root, err := os.MkdirTemp("", "monad") //nolint:usetesting // A socket needs a short name.
 	if err != nil {
 		tb.Fatal(err)
 	}
-	tb.Cleanup(func() { os.RemoveAll(root) }) //nolint:errcheck // The next run needs none of it.
+	tb.Cleanup(func() {
+		if removeErr := os.RemoveAll(root); removeErr != nil {
+			tb.Error(removeErr)
+		}
+	})
 
 	device := &Device{
 		Agent: filepath.Join(root, "agent"), Folder: filepath.Join(root, "folder"),
@@ -65,18 +74,24 @@ func (device *Device) Delete(place string) {
 func (device *Device) Git(words ...string) string {
 	device.tb.Helper()
 
-	//nolint:gosec // The tests give the words.
-	git := exec.CommandContext(device.tb.Context(), "git", append([]string{
-		"-C", device.Folder, "-c", "user.name=owner", "-c", "user.email=owner@example.org",
-	}, words...)...)
-	git.Env = []string{"GIT_CONFIG_NOSYSTEM=1", "HOME=/var/empty", "PATH=" + os.Getenv("PATH")}
-
-	printed, err := git.CombinedOutput()
+	printed, err := device.typed(words...).CombinedOutput()
 	if err != nil {
 		device.tb.Fatalf("git %v: %v\n%s", words, err, printed)
 	}
 
 	return strings.TrimSpace(string(printed))
+}
+
+// History is the one of the folder, kept by the given Git for a device of that name.
+func (device *Device) History(tb testing.TB, name, git string) *history.History {
+	tb.Helper()
+
+	kept, err := history.Open(tb.Context(), device.Settings(name, git))
+	if err != nil {
+		tb.Fatal(err)
+	}
+
+	return kept
 }
 
 // Read is a file of the folder.
@@ -89,6 +104,28 @@ func (device *Device) Read(place string) string {
 	}
 
 	return string(content)
+}
+
+// Settings are the ones of its history.
+func (device *Device) Settings(name, git string) *history.Settings {
+	return &history.Settings{
+		Agent: device.Agent, Folder: device.Folder, Git: git, Key: device.Key,
+		Keygen: keygen, Name: name, Place: filepath.Join(device.State, "history"),
+	}
+}
+
+// Signed says whether the key signed the change.
+func (device *Device) Signed(change, key string) bool {
+	device.tb.Helper()
+
+	known := filepath.Join(device.tb.TempDir(), "known")
+	if err := os.WriteFile(known, []byte(`device namespaces="git" `+key+"\n"), files); err != nil {
+		device.tb.Fatal(err)
+	}
+
+	return device.typed("-c", "gpg.ssh.allowedSignersFile="+known, "verify-commit", change).
+		Run() ==
+		nil
 }
 
 // Write puts a file in the folder, as an editor does.
@@ -107,24 +144,26 @@ func (device *Device) Write(place, content string) {
 func (device *Device) hold(key string) {
 	device.tb.Helper()
 
-	//nolint:gosec // The names are of this test.
-	made := exec.CommandContext(device.tb.Context(), "ssh-keygen", "-q", "-t", "ed25519", "-N", "",
+	made := exec.CommandContext(device.tb.Context(), keygen, "-q", "-t", "ed25519", "-N", "",
 		"-C", "", "-f", key)
 	if printed, err := made.CombinedOutput(); err != nil {
 		device.tb.Fatalf("no key: %v\n%s", err, printed)
 	}
-	public, err := os.ReadFile(key + ".pub") //nolint:gosec // As above.
+	public, err := os.ReadFile(key + ".pub")
 	if err != nil {
 		device.tb.Fatal(err)
 	}
 	device.Key = strings.TrimSpace(string(public))
 
-	//nolint:gosec // As above.
 	agent := exec.CommandContext(device.tb.Context(), "ssh-agent", "-D", "-a", device.Agent)
 	if err = agent.Start(); err != nil {
 		device.tb.Fatal(err)
 	}
-	device.tb.Cleanup(func() { agent.Wait() }) //nolint:errcheck // The end of the test stops it.
+	device.tb.Cleanup(func() {
+		if waitErr := agent.Wait(); waitErr == nil {
+			device.tb.Error("the agent ended before the test")
+		}
+	})
 
 	const tries, pause = 100, 10 * time.Millisecond
 
@@ -134,10 +173,19 @@ func (device *Device) hold(key string) {
 		}
 		time.Sleep(pause)
 	}
-	//nolint:gosec // As above.
+
 	adds := exec.CommandContext(device.tb.Context(), "ssh-add", "-q", key)
 	adds.Env = []string{"SSH_AUTH_SOCK=" + device.Agent}
 	if printed, addErr := adds.CombinedOutput(); addErr != nil {
 		device.tb.Fatalf("the agent takes no key: %v\n%s", addErr, printed)
 	}
+}
+
+func (device *Device) typed(words ...string) *exec.Cmd {
+	git := exec.CommandContext(device.tb.Context(), "git", append([]string{
+		"-C", device.Folder, "-c", "user.name=owner", "-c", "user.email=owner@example.org",
+	}, words...)...)
+	git.Env = []string{"GIT_CONFIG_NOSYSTEM=1", "HOME=/var/empty", "PATH=" + os.Getenv("PATH")}
+
+	return git
 }

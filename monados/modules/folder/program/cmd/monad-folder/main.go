@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package main keeps the history of the folder of an owner's machines and people.
+//
+//nolint:gosec,maintidx,wrapcheck // The names are of this program, and each error says them.
 package main
 
 import (
@@ -21,12 +23,15 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
 
 const (
 	exitFailure = 1
 	exitUsage   = 64
+	files       = 0o600
 	folders     = 0o700
+	nix         = "nix"
 )
 
 var (
@@ -39,6 +44,7 @@ type settings struct {
 	Folder string `json:"folder"`
 	Host   string `json:"host"`
 	Kept   string `json:"kept"`
+	Run    string `json:"run"`
 	State  string `json:"state"`
 }
 
@@ -68,7 +74,7 @@ func run(ctx context.Context, words []string) error {
 	if len(words) != count || words[1] != "look" {
 		return errUsage
 	}
-	content, err := os.ReadFile(words[0]) //nolint:gosec // The unit gives its settings.
+	content, err := os.ReadFile(words[0])
 	if err != nil {
 		return fmt.Errorf("the settings: %w", err)
 	}
@@ -78,14 +84,18 @@ func run(ctx context.Context, words []string) error {
 		return fmt.Errorf("the settings do not read: %w", err)
 	}
 
-	return once(ctx, &given)
+	if err = once(ctx, &given); err != nil {
+		return look.Fail(given.State, err)
+	}
+
+	return nil
 }
 
 func key(ctx context.Context, agent string) (string, error) {
 	adds := command.Command{Environment: []string{"SSH_AUTH_SOCK=" + agent}, Name: "ssh-add"}
 	held, err := adds.Text(ctx, "-L")
 	if err != nil {
-		return "", err //nolint:wrapcheck // It names the program.
+		return "", err
 	}
 	words := strings.Fields(held)
 	if strings.Contains(held, "\n") || len(words) < 2 {
@@ -95,35 +105,50 @@ func key(ctx context.Context, agent string) (string, error) {
 	return words[0] + " " + words[1], nil
 }
 
-func once(ctx context.Context, given *settings) error {
+func once(ctx context.Context, given *settings) (err error) {
+	release, err := place.Hold(filepath.Join(given.State, "held"))
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, release()) }()
+
 	signs, err := key(ctx, given.Agent)
 	if err != nil {
 		return err
 	}
-	cache := filepath.Join(given.State, "nix")
+	kept, err := history.Open(ctx, &history.Settings{
+		Agent: given.Agent, Folder: given.Folder, Git: "git", Key: signs, Keygen: "ssh-keygen",
+		Name: given.Host, Place: filepath.Join(given.State, "history"),
+	})
+	if err != nil {
+		return err
+	}
+	if failed := unlock(kept, given.Run); failed != nil {
+		return failed
+	}
+	cache := filepath.Join(given.State, nix)
 	if err = os.MkdirAll(cache, folders); err != nil {
 		return fmt.Errorf("the folder of Nix: %w", err)
 	}
-	kept, err := history.Open(ctx, &history.Settings{
-		Agent:  given.Agent,
-		Folder: given.Folder,
-		Git:    "git",
-		Key:    signs,
-		Keygen: "ssh-keygen",
-		Name:   given.Host,
-		Place:  filepath.Join(given.State, "history"),
-	})
-	if err != nil {
-		return err //nolint:wrapcheck // It says what it did.
+
+	return (&look.Look{
+		Folder: given.Folder, History: kept, Host: given.Host, Key: signs, State: given.State,
+		Judge: &judge.Judge{Home: cache, Kept: given.Kept, Nix: nix},
+	}).Once(ctx)
+}
+
+// unlock clears what a power cut left, at the first look after a start: run is empty then.
+func unlock(kept *history.History, run string) error {
+	mark := filepath.Join(run, "unlocked")
+	if _, err := os.Stat(mark); err == nil {
+		return nil
 	}
-	one := look.Look{
-		Folder:  given.Folder,
-		History: kept,
-		Host:    given.Host,
-		Judge:   &judge.Judge{Home: cache, Kept: given.Kept, Nix: "nix"},
-		Key:     signs,
-		State:   given.State,
+	if err := kept.Unlock(); err != nil {
+		return err
+	}
+	if err := os.WriteFile(mark, nil, files); err != nil {
+		return fmt.Errorf("the mark of the first look: %w", err)
 	}
 
-	return one.Once(ctx) //nolint:wrapcheck // As above.
+	return nil
 }

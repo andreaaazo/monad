@@ -22,7 +22,7 @@ of the flake, and hold no logic.
 | `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0158) |
 | `lib.nix` | the option `flake.lib`: flake-parts merges no output it does not declare |
 | `secrets.nix` | `secretsOf`: the app `secrets`, and `lib.secrets.plan`, who reads each |
-| `tests.nix` | `lib.tests`, `lib.evaluated`, `test-disk-readable`, `test-disks-{arrays,cards,greeting}`, `test-monad-{disks,guard}`, `test-installer-{shapes,steps}`, `test-limited`, `test-python`, `test-scrub-cancel`, `test-seal`, `test-secrets-key`, `test-sizes`, `test-ssh-key`, `test-users-password`, `monad-disks`, `monad-guard`, the unit tests |
+| `tests.nix` | `lib.tests`, `lib.evaluated`, `test-disk-readable`, `test-disks-{arrays,cards,greeting}`, `test-monad-{disks,folder,guard}`, `test-installer-{shapes,steps}`, `test-limited`, `test-python`, `test-scrub-cancel`, `test-seal`, `test-secrets-key`, `test-sizes`, `test-ssh-key`, `test-users-password`, `monad-disks`, `monad-folder`, `monad-guard`, the unit tests |
 
 ## One list of modules
 

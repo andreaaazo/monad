@@ -4,6 +4,8 @@
 
 // Package judge says which machines a folder makes, by the same evaluation that an
 // update does, and which one this machine keeps.
+//
+//nolint:maintidx,wrapcheck // Nix is the pinned one, and names what fails.
 package judge
 
 import (
@@ -28,8 +30,6 @@ var (
 	ErrFetch = errors.New("cannot be judged without a network")
 	// ErrMachine says that a machine does not evaluate.
 	ErrMachine = errors.New("does not evaluate")
-
-	unreachable = []string{"unable to download", "Could not resolve host", "Couldn't connect"}
 )
 
 // Judge evaluates folders.
@@ -67,7 +67,7 @@ func (judge *Judge) Makes(ctx context.Context, folder string) (map[string]string
 
 	listed, err := nix.Output(ctx, nil, "--json", flake, "--apply", "builtins.attrNames")
 	if err != nil {
-		return nil, wrong("the folder", err)
+		return nil, explain("the folder", err)
 	}
 
 	var names []string
@@ -79,7 +79,7 @@ func (judge *Judge) Makes(ctx context.Context, folder string) (map[string]string
 	for _, name := range names {
 		made, evalErr := nix.Text(ctx, "--raw", flake+"."+name+system)
 		if evalErr != nil {
-			return nil, wrong(name, evalErr)
+			return nil, explain(name, evalErr)
 		}
 		systems[name] = made
 	}
@@ -87,18 +87,26 @@ func (judge *Judge) Makes(ctx context.Context, folder string) (map[string]string
 	return systems, nil
 }
 
-// wrong keeps the last line that Nix said, which is the error itself.
-func wrong(what string, err error) error {
-	failure, failed := errors.AsType[*command.Failure](err)
+// Wrong is a machine, or the folder, that does not evaluate, and why.
+func Wrong(what, why string) error {
+	return fmt.Errorf("%s %w: %s", what, ErrMachine, why)
+}
+
+// explain tells what Nix could not fetch from what is wrong. The error itself is the last
+// line that it says.
+func explain(what string, err error) error {
+	ended, failed := errors.AsType[*command.EndError](err)
 	if !failed {
 		return fmt.Errorf("%s: %w", what, err)
 	}
-	for _, words := range unreachable {
-		if strings.Contains(failure.Said, words) {
+	for _, words := range []string{
+		"unable to download", "Could not resolve host", "Couldn't connect",
+	} {
+		if strings.Contains(ended.Said, words) {
 			return fmt.Errorf("%s %w", what, ErrFetch)
 		}
 	}
-	lines := strings.Split(failure.Said, "\n")
+	lines := strings.Split(ended.Said, "\n")
 
-	return fmt.Errorf("%s %w: %s", what, ErrMachine, strings.TrimSpace(lines[len(lines)-1]))
+	return Wrong(what, strings.TrimSpace(lines[len(lines)-1]))
 }

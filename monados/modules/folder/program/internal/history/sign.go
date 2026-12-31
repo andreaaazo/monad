@@ -2,53 +2,68 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+//nolint:maintidx,wrapcheck // As in history.go.
 package history
 
 import (
+	"cmp"
 	"context"
+	"errors"
 	"fmt"
+	"slices"
 	"strings"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
 )
+
+const hand = "the changes by hand: %w"
+
+// Holds is each file that the pattern finds in a change by hand, also one that a later
+// change took away: a history keeps what it once held.
+func (history *History) Holds(ctx context.Context, pattern string) ([]string, error) {
+	shared, err := history.Last(ctx)
+	if err != nil {
+		return nil, err
+	}
+	own, err := history.Own(ctx)
+	if err != nil {
+		return nil, err
+	}
+	changes, err := history.after(ctx, shared, own)
+	if err != nil {
+		return nil, err
+	}
+
+	var found []string
+
+	for _, change := range changes {
+		files, searchErr := history.search(ctx, pattern, change)
+		if searchErr != nil {
+			return nil, searchErr
+		}
+		found = append(found, files...)
+	}
+	slices.Sort(found)
+
+	return slices.Compact(found), nil
+}
 
 // Last is the last change that the others are given, or none.
 func (history *History) Last(ctx context.Context) (string, error) {
-	return history.at(ctx, Shared)
+	return history.tip(ctx, Shared)
 }
 
 // Own is the last change on the branch of the owner, or none.
 func (history *History) Own(ctx context.Context) (string, error) {
-	return history.at(ctx, owned)
-}
-
-// Sign gives the others the state of the folder: first each change that the owner
-// wrote by hand, with their words, then the rest under the subject. The branch of
-// the owner follows, unless they moved it meanwhile.
-func (history *History) Sign(ctx context.Context, tree, subject string) (string, error) {
-	shared, err := history.Last(ctx)
-	if err != nil {
-		return "", err
-	}
-	tip, err := history.Own(ctx)
-	if err != nil {
-		return "", err
-	}
-	last, err := history.byHand(ctx, shared, tip)
-	if err != nil {
-		return "", err
-	}
-	if last, err = history.rest(ctx, last, tree, subject); err != nil {
-		return "", err
-	}
-
-	return last, history.give(ctx, last, shared, tip)
+	return history.tip(ctx, owned)
 }
 
 // Settle makes the index of the owner the one of their branch, so that git restore
 // and git status tell the truth.
 func (history *History) Settle(ctx context.Context) error {
-	same, err := history.git.Answers(ctx, "diff-index", "--cached", "--quiet", owned)
+	same, err := history.git.Answers(ctx, "diff-index", "--cached", quiet, owned)
 	if err == nil && !same {
-		_, err = history.git.Text(ctx, "read-tree", owned)
+		_, err = history.git.Text(ctx, reads, owned)
 	}
 	if err != nil {
 		return fmt.Errorf("the index of the folder: %w", err)
@@ -57,68 +72,84 @@ func (history *History) Settle(ctx context.Context) error {
 	return nil
 }
 
-func (history *History) at(ctx context.Context, name string) (string, error) {
-	there, err := history.git.Answers(ctx, "show-ref", "--verify", "--quiet", name)
-	if err != nil || !there {
-		return "", err //nolint:wrapcheck // Git names itself.
+// Sign gives the others the state of the folder: first each change that the owner
+// wrote by hand, with their words, then the rest under the subject. It moves both
+// names in one step, and neither when the owner moved theirs meanwhile.
+func (history *History) Sign(ctx context.Context, tree, subject string) (string, error) {
+	shared, err := history.Last(ctx)
+	if err != nil {
+		return "", err
+	}
+	own, err := history.Own(ctx)
+	if err != nil {
+		return "", err
+	}
+	last, err := history.byHand(ctx, shared, own)
+	if err != nil {
+		return "", err
+	}
+	if last, err = history.rest(ctx, last, tree, subject); err != nil {
+		return "", err
 	}
 
-	return history.git.Text(ctx, "rev-parse", "--verify", name) //nolint:wrapcheck // As above.
+	none := strings.Repeat("0", len(last))
+	moves := fmt.Sprintf("update %s %s %s\nupdate %s %s %s\n",
+		Shared, last, cmp.Or(shared, none), owned, last, cmp.Or(own, none))
+	if _, err = history.git.Output(ctx, []byte(moves), "update-ref", "--stdin"); err != nil {
+		return "", fmt.Errorf("a new change is not kept: %w", err)
+	}
+
+	return last, history.Settle(ctx)
 }
 
-// byHand signs again what the owner wrote after the last change that was given. When
+// after is each change of the owner after the last one that was given, oldest first. When
 // they took that one away, as by git reset, their work counts by its content alone.
-func (history *History) byHand(ctx context.Context, shared, tip string) (string, error) {
-	if tip == "" || tip == shared {
-		return shared, nil
+func (history *History) after(ctx context.Context, shared, own string) ([]string, error) {
+	if own == "" || own == shared {
+		return nil, nil
 	}
 
-	words := []string{"rev-list", "--reverse", "--topo-order", tip}
+	words := []string{"rev-list", "--reverse", "--topo-order", own}
 	if shared != "" {
-		follows, err := history.git.Answers(ctx, "merge-base", "--is-ancestor", shared, tip)
+		follows, err := history.git.Answers(ctx, "merge-base", "--is-ancestor", shared, own)
 		if err != nil || !follows {
-			return shared, err //nolint:wrapcheck // Git names itself.
+			return nil, err
 		}
 		words = append(words, "^"+shared)
 	}
 	listed, err := history.git.Text(ctx, words...)
 	if err != nil {
-		return "", fmt.Errorf("the changes by hand: %w", err)
+		return nil, fmt.Errorf(hand, err)
 	}
 
-	signed := make(map[string]string)
-	for change := range strings.FieldsSeq(listed) {
-		if signed[change], err = history.signAgain(ctx, change, signed); err != nil {
-			return "", err
-		}
-	}
-
-	return signed[tip], nil
+	return strings.Fields(listed), nil
 }
 
-// give moves both names in one step.
-func (history *History) give(ctx context.Context, last, shared, tip string) error {
-	var moves strings.Builder
+// byHand signs again what the owner wrote after the last change that was given.
+func (history *History) byHand(ctx context.Context, shared, own string) (string, error) {
+	changes, err := history.after(ctx, shared, own)
+	if err != nil {
+		return "", err
+	}
 
-	for name, before := range map[string]string{Shared: shared, owned: tip} {
-		if before == "" {
-			before = strings.Repeat("0", len(last))
+	last := shared
+	signed := make(map[string]string, len(changes))
+	for _, change := range changes {
+		if last, err = history.signAgain(ctx, change, signed); err != nil {
+			return "", err
 		}
-		fmt.Fprintf(&moves, "update %s %s %s\n", name, last, before)
-	}
-	if _, err := history.git.Output(ctx, []byte(moves.String()), "update-ref", "--stdin"); err != nil {
-		return fmt.Errorf("a new change is not kept: %w", err)
+		signed[change] = last
 	}
 
-	return history.Settle(ctx)
+	return last, nil
 }
 
 func (history *History) rest(ctx context.Context, last, tree, subject string) (string, error) {
-	words := []string{"commit-tree", "-S", "-m", subject, tree}
+	words := []string{record, "-S", "-m", subject, tree}
 	if last != "" {
-		same, err := history.git.Answers(ctx, "diff-tree", "--quiet", last, tree)
+		same, err := history.git.Answers(ctx, differ, quiet, last, tree)
 		if err != nil || same {
-			return last, err //nolint:wrapcheck // Git names itself.
+			return last, err
 		}
 		words = append(words, "-p", last)
 	}
@@ -130,33 +161,57 @@ func (history *History) rest(ctx context.Context, last, tree, subject string) (s
 	return change, nil
 }
 
+func (history *History) search(ctx context.Context, pattern, change string) ([]string, error) {
+	listed, err := history.git.Output(ctx, nil,
+		"grep", "-z", names, "--extended-regexp", "-e", pattern, change)
+	if ended, failed := errors.AsType[*command.EndError](err); failed && ended.Code == 1 {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf(hand, err)
+	}
+
+	files := split(listed)
+	for position, file := range files {
+		files[position] = strings.TrimPrefix(file, change+":")
+	}
+
+	return files, nil
+}
+
 func (history *History) signAgain(
 	ctx context.Context,
 	change string,
 	signed map[string]string,
 ) (string, error) {
+	const parts = 5
+
 	said, err := history.git.Output(ctx, nil,
 		"show", "--no-patch", "--format=%an%n%ae%n%aI%n%T %P%n%B", change)
 	if err != nil {
 		return "", fmt.Errorf("a change by hand: %w", err)
 	}
 
-	const parts = 5
-
 	told := strings.SplitN(string(said), "\n", parts)
 	from := strings.Fields(told[3])
-	words := []string{"commit-tree", "-S", "-F", "-", from[0]}
+	words := []string{record, "-S", "-F", "-", from[0]}
 	for _, parent := range from[1:] {
-		if again := signed[parent]; again != "" {
-			parent = again
-		}
-		words = append(words, "-p", parent)
+		words = append(words, "-p", cmp.Or(signed[parent], parent))
 	}
-	again, err := history.git.With("GIT_AUTHOR_NAME="+told[0], "GIT_AUTHOR_EMAIL="+told[1],
-		"GIT_AUTHOR_DATE="+told[2]).Output(ctx, []byte(told[4]), words...)
+	again, err := history.git.With("GIT_AUTHOR_DATE="+told[2], "GIT_AUTHOR_EMAIL="+told[1],
+		"GIT_AUTHOR_NAME="+told[0]).Output(ctx, []byte(told[4]), words...)
 	if err != nil {
 		return "", fmt.Errorf("a change by hand is not signed: %w", err)
 	}
 
 	return strings.TrimSpace(string(again)), nil
+}
+
+func (history *History) tip(ctx context.Context, name string) (string, error) {
+	there, err := history.git.Answers(ctx, "show-ref", verify, quiet, name)
+	if err != nil || !there {
+		return "", err
+	}
+
+	return history.git.Text(ctx, "rev-parse", verify, name)
 }

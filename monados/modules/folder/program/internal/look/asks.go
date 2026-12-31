@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+//nolint:gosec,maintidx,wrapcheck // As in look.go.
 package look
 
 import (
@@ -16,50 +17,64 @@ import (
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 )
 
-const mean = "git commit --all --message '<why>'"
+const (
+	mean = "git commit --all --message '<why>'"
 
-// private is how the file of a private key looks: of age, of SSH, of PuTTY, of TLS.
-var private = regexp.MustCompile(`(?m)^(age-encryption\.org/v1|-----BEGIN AGE ENCRYPTED FILE-----|` +
-	`PuTTY-User-Key-File-)|AGE-SECRET-KEY-(PQ-)?1|-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----`)
+	// It is how the file of a private key looks: of age, of SSH, of PuTTY, of TLS.
+	private = `^(age-encryption\.org/v1|-----BEGIN AGE ENCRYPTED FILE-----|` +
+		`PuTTY-User-Key-File-)|AGE-SECRET-KEY-(PQ-)?1|-----BEGIN [A-Z ]*PRIVATE KEY( BLOCK)?-----`
+)
 
 // asks is what no machine can know: whether the owner means to take away a machine, a
 // person or a device, or to let one in. A commit by hand says yes.
-func (look *Look) asks(
-	ctx context.Context,
-	last, own, here string,
-) ([]notice.Notice, error) {
-	if last == "" {
+func (look *Look) asks(ctx context.Context, change *change) ([]notice.Notice, error) {
+	if change.last == "" {
 		return nil, nil
 	}
-	before, err := look.History.Files(ctx, last)
+	before, err := look.History.Files(ctx, change.last)
 	if err != nil {
-		return nil, err //nolint:wrapcheck // It says what it did.
+		return nil, err
 	}
-	after, err := look.History.Files(ctx, here)
+	after, err := look.History.Files(ctx, change.here)
 	if err != nil {
-		return nil, err //nolint:wrapcheck // As above.
+		return nil, err
 	}
-	unsaid, err := look.History.Changed(ctx, own, here)
+	unsaid, err := look.History.Changed(ctx, change.own, change.here)
 	if err != nil {
-		return nil, err //nolint:wrapcheck // As above.
+		return nil, err
 	}
 
+	held, err := look.History.Holds(ctx, private)
+	if err != nil {
+		return nil, err
+	}
+	asked := append(gone(before, after, unsaid), look.comers(after, unsaid)...)
+	if len(held) > 0 {
+		asked = append(asked, notice.Notice{
+			Files: held, Kind: notice.Refused,
+			Text: "A commit by hand holds a private key, so nothing leaves the folder: " +
+				strings.Join(
+					held,
+					", ",
+				) + ". To take the commit back and keep your files, type in it: " +
+				"git reset " + history.Shared,
+		})
+	}
+
+	return asked, nil
+}
+
+// comers is each device that a file written by hand would let in.
+func (look *Look) comers(after, unsaid []string) []notice.Notice {
 	var asked []notice.Notice
 
-	for _, gone := range without(folders(before), folders(after)) {
-		if slices.ContainsFunc(unsaid, func(file string) bool { return within(gone, file) }) {
-			asked = append(asked, notice.Notice{
-				Files: []string{gone}, Kind: notice.Gone,
-				Text: gone + " is gone, so nothing leaves the folder. To put it back, type in it: " +
-					"git restore " + gone + ". If you mean it: " + mean,
-			})
-		}
-	}
 	for _, file := range unsaid {
-		if name := device.Name(file); name != "" && name != look.Host && slices.Contains(after, file) {
+		name := device.Name(file)
+		if name != "" && name != look.Host && slices.Contains(after, file) {
 			asked = append(asked, notice.Notice{
 				Files: []string{file}, Kind: notice.Refused,
 				Text: "The device " + name + " would write your folder, so nothing leaves it. " +
@@ -69,26 +84,26 @@ func (look *Look) asks(
 		}
 	}
 
-	return asked, nil
+	return asked
 }
 
 // keys names the private keys in the folder: a history keeps what it once held.
 func (look *Look) keys() ([]notice.Notice, error) {
 	var found []string
 
+	pattern := regexp.MustCompile(`(?m)` + private)
 	err := fs.WalkDir(os.DirFS(look.Folder), ".", func(
-		file string, entry fs.DirEntry, walkErr error,
+		file string, entry fs.DirEntry, err error,
 	) error {
-		if walkErr != nil || !entry.Type().IsRegular() {
-			return walkErr
+		if err != nil || !entry.Type().IsRegular() {
+			return err
 		}
-		//nolint:gosec // The folder is the one of the settings.
-		content, readErr := os.ReadFile(filepath.Join(look.Folder, file))
-		if readErr == nil && private.Match(content) {
+		content, err := os.ReadFile(filepath.Join(look.Folder, file))
+		if pattern.Match(content) {
 			found = append(found, file)
 		}
 
-		return readErr
+		return err
 	})
 	if err != nil {
 		return nil, fmt.Errorf("the folder does not read whole: %w", err)
@@ -104,17 +119,18 @@ func (look *Look) keys() ([]notice.Notice, error) {
 	}}, nil
 }
 
-// folders is what the files belong to: a machine, a person or a device.
-func folders(files []string) []string {
+// owners is what the files belong to: a machine, a person or a device.
+func owners(files []string) []string {
 	var found []string
 
 	for _, file := range files {
-		what := file
-		if strings.HasPrefix(file, "hosts/") || strings.HasPrefix(file, "people/") {
-			for path.Dir(path.Dir(what)) != "." {
-				what = path.Dir(what)
-			}
-		} else if device.Name(file) == "" {
+		what := path.Dir(file)
+		for strings.Count(what, "/") > 1 {
+			what = path.Dir(what)
+		}
+		if device.Name(file) != "" {
+			what = file
+		} else if !strings.HasPrefix(what, "hosts/") && !strings.HasPrefix(what, "people/") {
 			continue
 		}
 		if !slices.Contains(found, what) {
@@ -125,12 +141,23 @@ func folders(files []string) []string {
 	return found
 }
 
-func within(folder, file string) bool {
-	return file == folder || strings.HasPrefix(file, folder+"/")
-}
+// gone is each machine, person or device that is no longer there, and nobody said so.
+func gone(before, after, unsaid []string) []notice.Notice {
+	var asked []notice.Notice
 
-func without(names, others []string) []string {
-	return slices.DeleteFunc(slices.Clone(names), func(name string) bool {
-		return slices.Contains(others, name)
-	})
+	there := owners(after)
+	for _, what := range owners(before) {
+		if slices.Contains(there, what) || !slices.ContainsFunc(unsaid, func(file string) bool {
+			return file == what || strings.HasPrefix(file, what+"/")
+		}) {
+			continue
+		}
+		asked = append(asked, notice.Notice{
+			Files: []string{what}, Kind: notice.Gone,
+			Text: what + " is gone, so nothing leaves the folder. To put it back, type in it: " +
+				"git restore " + what + ". If you mean it: " + mean,
+		})
+	}
+
+	return asked
 }
