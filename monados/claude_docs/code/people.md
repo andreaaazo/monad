@@ -70,8 +70,8 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 
 ## vader
 
-- The placeholder of the owner, for its host: their real Git author and email, no keyboard
-  or SSH key.
+- The person of `vader`, a `placeholder` until the owner writes their own (the user decided,
+  ADR 0192): a real Git author and email, no keyboard, the key of `luke`.
 
 ## luke
 
