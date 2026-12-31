@@ -710,6 +710,15 @@ func TestReplaceRefusesALegLeftOut(t *testing.T) {
 	refuses(t, copied, 65, unreadLeg)
 	copied.old = "/disk/b"
 	refuses(t, copied, 65, "/disk/b is still declared: declare /disk/e in its place, and deploy\n")
+
+	foreign := mirror(opened(map[string]string{
+		"sys/class/block/dm-0/dm/name": "", "sys/class/block/dm-8/dm/name": "integrity-system-0",
+		"sys/class/block/dm-4/dm/name": "", "sys/class/block/dm-9/dm/name": "integrity-fast-0",
+		"dev/dm-8": leg(mark), system + "uuid": "of another server",
+	}))
+	refuses(t, foreign, 65, "/disk/e is not blank, it ran in another array than md_system: if "+
+		"nothing on it counts, run sudo dmsetup remove --retry integrity-fast-0 "+
+		"integrity-system-0 && sudo wipefs --all /disk/e, then try again\n")
 }
 
 func TestReplaceRefusesABtrfsThatMissesTwoDisks(t *testing.T) {
