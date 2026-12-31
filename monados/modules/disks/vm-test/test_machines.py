@@ -2,20 +2,15 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import re
 import unittest
 from contextlib import nullcontext
 from itertools import count
 from queue import Empty
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
 from unittest import mock
 
 import machines
 import steps
-
-if TYPE_CHECKING:
-    import datetime as dt
 
 WATCH = "Started Forward Password Requests to Plymouth Directory Watch."
 QUESTION = "Started Forward Password Requests to Plymouth."
@@ -44,13 +39,6 @@ class Machine:
 
     def send_chars(self, chars: str) -> None:
         self.done.append(chars)
-
-    def wait_for_console_text(self, regex: str, timeout: dt.timedelta) -> None:
-        while self.said:
-            if re.search(regex, self.get(timeout=timeout.seconds)):
-                return
-        message = f"{regex} not said in {timeout}"
-        raise AssertionError(message)
 
     def wait_for_unit(self, unit: str) -> None:
         self.done.append(unit)
@@ -85,7 +73,7 @@ class Starting(unittest.TestCase):
             told = str(refusal)
         else:
             told = "nothing"
-        self.assertEqual(told, "the machine never asked for its passphrase")
+        self.assertEqual(told, f"the console never said {QUESTION}")
         self.assertEqual(machine.done, ["start", WATCH])
 
 
