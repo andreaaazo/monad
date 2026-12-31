@@ -59,7 +59,8 @@ Options:
   -h, --help  Show this help and exit.
 
 Exit status: 0 when both pass, 1 when either finds issues, 2 or higher
-when a file cannot be parsed or one cannot run.
+when a file cannot be parsed or one cannot run. A YAML file that cannot be
+parsed gives 1.
 EOF
 }
 

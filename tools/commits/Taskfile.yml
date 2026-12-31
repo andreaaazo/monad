@@ -26,8 +26,8 @@ tasks:
   lint:title:
     cmds:
       - >-
-          {{.SCRIPTS}}/lint . --title "${PR_TITLE:?set PR_TITLE to the title of
-          the pull request}" --number "${PR_NUMBER:-}"
+        {{.SCRIPTS}}/lint . --title "${PR_TITLE:?set PR_TITLE to the title of
+        the pull request}" --number "${PR_NUMBER:-}"
     desc: >-
       Lint the title of a pull request, PR_TITLE, with commitlint, and with
       PR_NUMBER its squash commit too: PR_TITLE='<title>' task lint:title
@@ -43,4 +43,3 @@ tasks:
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"
-...

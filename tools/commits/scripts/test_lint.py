@@ -15,6 +15,7 @@ ROOT = SCRIPTS.parents[2]
 GUIDE = "https://github.com/andreaaazo/monad/blob/main/CONTRIBUTING.md#"
 GIT = str(shutil.which("git"))
 LONG = f"fix(repo): {'a' * 81}"
+OLD = "fix(monad-yamlfmt): accept a file that ends with a block scalar (#300)"
 SIGNED = "gpgsig -----BEGIN SSH SIGNATURE-----\n -----END SSH SIGNATURE-----\n"
 WHO = "A <a@example.com> 1700000000 +0000"
 TAKEN = (("fix(repo): a", ""), ("feat(armorer)!: a b", "7"), (LONG, "1234"))
@@ -22,6 +23,7 @@ REFUSED = (
     ("Fix(repo): a", "", "type-case"),
     ("Merge branch 'a'", "", "type-empty"),
     ("fix(another): a", "", "scope-enum"),
+    (OLD, "", "scope-enum"),
     ("fix(repo): A", "", "subject-case"),
     ("fix(repo): a.", "", "subject-no-ending-punctuation"),
     ("fix: a", "", "scope-empty"),

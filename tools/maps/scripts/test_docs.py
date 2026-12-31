@@ -560,8 +560,8 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             "tools/commits/scripts/bootstrap is not tools/maps/scripts/boot",
         ),
     ),
-    "tools/monad-yamlfmt/scripts/lock": (
-        (GONE, "tools/monad-yamlfmt/scripts/lock is not tools/maps/scripts/"),
+    "tools/commits/scripts/lock": (
+        (GONE, "tools/commits/scripts/lock is not tools/maps/scripts/lock"),
     ),
     "monados/Taskfile.yml": (
         ({"tasks.bench:new": {}}, "the benchmarks of the tasks bench:<name>"),

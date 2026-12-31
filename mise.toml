@@ -22,7 +22,6 @@ config_roots = [
   "armorer",
   "monados",
   "tools/checks",
-  "tools/monad-yamlfmt",
   "tools/commits",
   "tools/maps",
 ]

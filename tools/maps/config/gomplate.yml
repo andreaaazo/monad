@@ -46,4 +46,3 @@ templates:
     url: tools/maps/templates/types.tmpl
   workflows:
     url: tools/maps/templates/workflows.tmpl
-...

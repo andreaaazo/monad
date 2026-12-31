@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0090. The YAML formatter keeps a block as its author wrote it
 
-- Status: Accepted
+- Status: Superseded by 0189
 - Date: 2026-12-25
 - Area: `ci`
 - Decided by: user (the manager session, on delegation of the user)

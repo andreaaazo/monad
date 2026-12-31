@@ -69,4 +69,3 @@ tasks:
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"
-...

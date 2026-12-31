@@ -42,4 +42,3 @@ vars:
   COMMITLINT: "{{.TASKFILE_DIR}}/../commits/scripts/lint"
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"
-...

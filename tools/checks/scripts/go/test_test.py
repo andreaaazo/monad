@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 SCRIPT = Path(__file__).resolve().parent / "test"
-PINS = Path(__file__).resolve().parents[3] / "monad-yamlfmt"
+PINS = Path(__file__).resolve().parents[4] / "monados"
 GO = """package {name}
 
 import "testing"

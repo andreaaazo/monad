@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 from typing import NamedTuple
 
 SCRIPTS = Path(__file__).resolve().parent
-YAMLFMT = SCRIPTS.parents[1] / "monad-yamlfmt"
+MONADOS = SCRIPTS.parents[2] / "monados"
 NO_NETWORK = {"HTTPS_PROXY": "http://127.0.0.1:9", "NO_PROXY": ""}
 HEADER = "# SPDX-FileCopyrightText: 2026 A\n# SPDX-License-Identifier: MIT\n"
 GO = "// Package trial is a trial.\npackage trial\n"
@@ -43,7 +43,7 @@ runs:
       shell: bash
 """
 FLOW = ".github/workflows/a.yml"
-GO_MISE = (YAMLFMT / "mise.toml").read_text()
+GO_MISE = (MONADOS / "mise.toml").read_text()
 GO_LAX = GO_MISE.replace("aggressive = true", "aggressive = false")
 GO_MOD = "module trial\n\ngo 1.27\n"
 GO_PATH = """package trial
@@ -70,6 +70,15 @@ GO_PATHS = """package trial
 func Paths() []string { return []string{"/a/path", "/a/path"} }
 """
 SOUND = WORKFLOW.format(run="echo a")
+YAML = """---
+a: 1  # A
+b: "2"
+c:
+  - >-
+    d
+      e
+    f
+"""
 STEPS = ".github/actions/b/action.yml"
 ENDS = {
     "": 0,
@@ -194,11 +203,16 @@ ROWS = (
     ),
     Row(
         "check yaml",
-        every("a.yml b.yaml", "---\na: 1\n...\n")
+        every("a.yml b.yaml", YAML)
         | every(".mise/locks/a.yml b/.mise/locks/a.yml", "a:  1\n"),
         {
-            "not formatted": every("a.yml b.yaml", "---\n? a\n: 1\n...\n"),
-            "truthy": every("a.yml b.yaml", "---\na: yes\n...\n"),
+            "- 1": every("a.yml b.yaml", "---\na: [1]\n"),
+            'a: "2"': every("a.yml b.yaml", "---\na: '2'\n"),
+            "did not find expected node content": {"a.yml": "a: [\n"},
+            "formatting differences": every("a.yml b.yaml", "---\na:  1\n"),
+            "key-ordering": every("a.yml b.yaml", "---\nb: 1\na: 1\n"),
+            "quoted-strings": every("a.yml b.yaml", '---\na: "b"\n'),
+            "truthy": every("a.yml b.yaml", "---\na: yes\n"),
         },
     ),
     Row(
@@ -234,7 +248,7 @@ ROWS = (
             "b.go": GO_PATH,
             "b_test.go": GO_PATH_TEST,
             "go.mod": GO_MOD,
-            "mise.lock": (YAMLFMT / "mise.lock").read_text(),
+            "mise.lock": (MONADOS / "mise.lock").read_text(),
             "mise.toml": GO_MISE,
         },
         {

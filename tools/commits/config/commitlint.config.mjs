@@ -6,15 +6,21 @@ import process from "node:process";
 
 const endingPunctuation = /[.,;:!?](?: \(#[0-9]+\))?$/u;
 const headerLimit = 92;
+const isTitle = process.env.MONAD_LINT_PR_TITLE === "1";
+const oldScope =
+  "fix(monad-yamlfmt): accept a file that ends with a block scalar (#300)";
 const pullRequestNumber = / \(#[0-9]+\)$/u;
 
 export default {
-  defaultIgnores: process.env.MONAD_LINT_PR_TITLE !== "1",
+  defaultIgnores: !isTitle,
   extends: [
     "@commitlint/config-conventional",
   ],
   helpUrl:
     "https://github.com/andreaaazo/monad/blob/main/CONTRIBUTING.md#names",
+  ignores: [
+    (message) => !isTitle && message.split("\n", 1)[0] === oldScope,
+  ],
   plugins: [
     {
       rules: {
@@ -68,7 +74,6 @@ export default {
         "deps",
         "maps",
         "mise",
-        "monad-yamlfmt",
         "monados",
         "readme",
         "repo",

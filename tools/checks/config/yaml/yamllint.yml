@@ -39,9 +39,7 @@ rules:
     require-starting-space: true
   comments-indentation:
     level: error
-  document-end:
-    level: error
-    present: true
+  document-end: disable
   document-start:
     level: error
     present: true
@@ -65,7 +63,7 @@ rules:
     level: error
     max-spaces-after: 1
   indentation:
-    check-multi-line-strings: true
+    check-multi-line-strings: false
     indent-sequences: true
     level: error
     spaces: 2
@@ -107,4 +105,3 @@ rules:
       - "false"
     check-keys: true
     level: error
-...

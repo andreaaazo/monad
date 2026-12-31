@@ -30,7 +30,7 @@ and the browser that mise pins here (`mise.toml`, `mise.lock`).
 - `bootstrap` and `lock` are those of `../tools/maps/scripts/`, byte for byte,
   or the root `task check` fails: each module keeps its own, so that it can be read and
   moved alone.
-- `test:unit` runs `../tools/checks/scripts/go/test`, shared with monad-yamlfmt: its own test
+- `test:unit` runs `../tools/checks/scripts/go/test`, shared with monados: its own test
   makes a nested package red, since a script that skips a test says nothing (2026-12-25).
 - `scripts/generate` has the shape of `../monados/scripts/docs`. It derives each file into a temporary
   folder first, so when that fails the file stays as it is. Its check prints the difference and the task

@@ -75,4 +75,3 @@ name: Labels
     - cron: 11 * * * *
 permissions:
   contents: read
-...

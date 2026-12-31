@@ -2,10 +2,6 @@
 # SPDX-FileCopyrightText: 2026 Andrea Zorzi
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
-includes:
-  monad-yamlfmt:
-    internal: true
-    taskfile: ../monad-yamlfmt/Taskfile.yml
 tasks:
   bash:check:
     cmds:
@@ -193,18 +189,17 @@ tasks:
     dir: "{{.ROOT_DIR}}"
   refusals:check:
     cmds:
-      - task: yaml:formatter
       - >-
-          "$(mise -C "{{.SCRIPTS}}" which python3)" -I -B -m unittest discover
-          --start-directory "{{.SCRIPTS}}"
+        "$(mise -C "{{.SCRIPTS}}" which python3)" -I -B -m unittest discover
+        --start-directory "{{.SCRIPTS}}"
     desc: Check that every check takes a good file and refuses a wrong one
     dir: "{{.ROOT_DIR}}"
   toml:check:
     cmds:
       - "{{.SCRIPTS}}/check toml ."
       - >-
-          "$(mise -C "{{.SCRIPTS}}" which python3)" -I -B -m unittest discover
-          --start-directory "{{.SCRIPTS}}/toml"
+        "$(mise -C "{{.SCRIPTS}}" which python3)" -I -B -m unittest discover
+        --start-directory "{{.SCRIPTS}}/toml"
     desc: Check TOML formatting and lint, and that a wrong file is refused
     dir: "{{.ROOT_DIR}}"
   toml:fmt:
@@ -224,27 +219,19 @@ tasks:
     dir: "{{.ROOT_DIR}}"
   yaml:check:
     cmds:
-      - task: yaml:formatter
       - "{{.SCRIPTS}}/check yaml ."
     desc: Check YAML formatting and lint
     dir: "{{.ROOT_DIR}}"
   yaml:fmt:
     cmds:
-      - task: yaml:formatter
       - "{{.SCRIPTS}}/yaml/fmt ."
-    desc: Format YAML files with monad-yamlfmt
+    desc: Format YAML files with yamlfmt
     dir: "{{.ROOT_DIR}}"
   yaml:fmt:check:
     cmds:
-      - task: yaml:formatter
       - "{{.SCRIPTS}}/yaml/fmt --check ."
-    desc: Check YAML formatting without changing files with monad-yamlfmt
+    desc: Check YAML formatting without changing files with yamlfmt
     dir: "{{.ROOT_DIR}}"
-  yaml:formatter:
-    cmds:
-      - task: monad-yamlfmt:build
-    internal: true
-    run: once
   yaml:lint:
     cmds:
       - "{{.SCRIPTS}}/yaml/lint ."
@@ -253,4 +240,3 @@ tasks:
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"
-...

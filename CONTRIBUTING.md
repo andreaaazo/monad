@@ -167,7 +167,7 @@ The title of a pull request follows
 | Part | Rule |
 | --- | --- |
 | `type` | `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `style`, `chore` or `revert` |
-| `scope` | required: `monados`, `armorer`, `checks`, `commits`, `maps`, `monad-yamlfmt`, `mise`, `deps`, `readme`, or `repo` for anything else |
+| `scope` | required: `monados`, `armorer`, `checks`, `commits`, `maps`, `mise`, `deps`, `readme`, or `repo` for anything else |
 | `subject` | lowercase, no final punctuation |
 | Whole line | 92 characters at most: GitHub appends ` (#123)`, and the limit is 100 |
 
@@ -510,7 +510,6 @@ commit does not hide it.
 | `monados/` | the NixOS configuration of every machine | read [`monados/README.md`](monados/README.md): its design characteristics judge every change |
 | `armorer/` | the design system for Monad, in Go | read [`armorer/README.md`](armorer/README.md): its design characteristics judge every change |
 | `tools/checks/` | formatters and linters of the whole repository | a stricter rule must pass on every existing file; a new language comes with a good file and a wrong one, in `scripts/test_refusals.py` |
-| `tools/monad-yamlfmt/` | the YAML formatter, in Go | every change comes with its test |
 | `tools/commits/` | the rules of commit messages | a new module adds its scope here |
 | `tools/maps/` | the maps of this page, and the checks of the benchmark lists, of the modules, of Renovate's relock and of the rules of CI | run `task docs`, and look at the maps on GitHub; a new rule comes with a fault it refuses, in `scripts/test_docs.py` |
 

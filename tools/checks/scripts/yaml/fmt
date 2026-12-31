@@ -10,15 +10,14 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--check] DIRECTORY
 
-Format the YAML files in DIRECTORY with tools/monad-yamlfmt, once built, and
-list the files it changes.
+Format the YAML files in DIRECTORY with yamlfmt.
 
 Options:
-  --check     List every unformatted file, change nothing.
+  --check     Show what is not formatted, change nothing.
   -h, --help  Show this help and exit.
 
-Exit status: 0 on success, 1 when --check finds an unformatted file, 2
-when the formatter fails.
+Exit status: 0 on success, 1 when --check finds an unformatted file or a file
+cannot be parsed.
 EOF
 }
 
@@ -32,19 +31,15 @@ selects() {
 
 main() {
   parse_arguments "$@"
-  use_config yaml/monad-yamlfmt.yml
-
-  local -r formatter=${CHECKS_DIR%/*}/monad-yamlfmt/bin/monad-yamlfmt
-  [[ -f ${formatter} && -x ${formatter} ]] \
-    || die "${EX_UNAVAILABLE}" "executable formatter not found: ${formatter}"
-
+  use_config yaml/yamlfmt.yml
+  use_tool yamlfmt
   find_files 'YAML files'
 
   local -a mode_flags=()
-  [[ ${check_only} == false ]] || mode_flags=(--check)
+  [[ ${check_only} == false ]] || mode_flags=(-lint)
   readonly mode_flags
 
-  exec "${formatter}" --config "${config}" "${mode_flags[@]}" -- "${files[@]}"
+  exec "${tool}" -conf "${config}" "${mode_flags[@]}" -- "${files[@]}"
 }
 
 main "$@"

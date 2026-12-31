@@ -14,8 +14,7 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 ## What runs
 
 - The root `task check` runs the checks of `../tools/checks/` (every language), of
-  `../armorer/` and `../tools/monad-yamlfmt/` (their Go code), of `../tools/maps/`
-  (below) and of monados (`claude_docs/code/scripts.md`).
+  `../armorer/` (its Go code), of `../tools/maps/` (below) and of monados (`claude_docs/code/scripts.md`).
 - `refusals:check` gives each check a good file, and each of its tools a wrong one it must
   refuse; a language with no row in `scripts/test_refusals.py` fails. Not in Test, the
   slower job.
@@ -24,9 +23,10 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 - A script runs the tool that `mise -C <module> which` names, never one found on the
   machine (principle 6).
 - `scripts/check` runs `fmt --check`, then `lint`, of one language, unless the first cannot
-  judge a file; GitHub's is `lint` alone. Bash's are shfmt and ShellCheck.
+  judge a file, which yamlfmt never says; GitHub's is `lint` alone. Bash's are shfmt and
+  ShellCheck.
 - Each `fmt` and `lint` calls the steps of `scripts/frame.bash` (ADR 0167).
-- Go is checked by module: monados, armorer and monad-yamlfmt include `Taskfile.go.yml`:
+- Go is checked by module: monados and armorer include `Taskfile.go.yml`:
   golangci-lint and `go mod tidy -diff`.
 
 ## Go
@@ -95,8 +95,10 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   `../armorer/tokens/generated/`. It skips every `*.sops.json` too: sorted keys would break
   the MAC of sops. And the suite and schemas of the design tokens, in each
   `testdata/dtcg-2025.10/` of `../armorer/`: a test compares their digests.
-- monad-yamlfmt formats YAML (`claude_docs/topics/ci/monad-yamlfmt.md`) and yamllint
-  checks it.
+- google/yamlfmt formats YAML (ADR 0189). yamllint refuses keys out of order (so jobs are
+  alphabetical) and quotes.
+- Never set its `trim_trailing_whitespace`: it changes valid blocks. A block that opens
+  with a blank line loses it (trials, 0.21.0): the repo has none.
 - Tombi formats and lints TOML, and validates each `mise.toml` and `ruff.toml` by the
   schema of its tool, which mise installs at the same version (ADR 0122): with one missing,
   `lint` and `fmt` exit 69. The others, but `tombi.toml`, are checked for syntax alone.
@@ -135,13 +137,13 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
 
 ## Open points
 
+- yamlfmt's config excludes `monados-release.yml` and `monados-release-token.yml`, as they
+  are until the release of 2027-01-03. After it: drop the `exclude`, run `task fmt`.
 - The C++ checks of `../tools/checks/` serve no module yet and stay (the user decided,
   2026-12-30).
 - zizmor's audit `self-repository` is off, unexplained.
-- Each run still downloads Go modules, Nix and the attestations of npm: no red by
-  2026-12-25.
+- Each run downloads Go modules, Nix and npm's attestations: no red by 2026-12-25.
 - `CGO_ENABLED` reaches Go; no file uses cgo.
 - `_.path`, in `mise.local.toml` or, outside the lint, mise's global file, gives another
   `go`.
-- `../tools/` holds comments that explain (`commitlint.config.mjs`, monad-yamlfmt): whether
-  principle 7 binds it is unsaid.
+- `commitlint.config.mjs` has comments: does principle 7 bind it?

@@ -108,4 +108,3 @@ name: Renovate
   workflow_dispatch: null
 permissions:
   contents: read
-...

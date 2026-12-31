@@ -219,4 +219,3 @@ name: monadOS
       - monados/docs/benchmarks/**
 permissions:
   contents: read
-...

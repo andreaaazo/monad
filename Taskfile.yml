@@ -15,9 +15,6 @@ includes:
   maps:
     internal: true
     taskfile: ./tools/maps/Taskfile.yml
-  monad-yamlfmt:
-    internal: true
-    taskfile: ./tools/monad-yamlfmt/Taskfile.yml
   monados:
     internal: true
     taskfile: ./monados/Taskfile.yml
@@ -31,7 +28,6 @@ tasks:
       - "{{.SCRIPTS}}/bootstrap"
       - task: checks:bootstrap
       - task: armorer:bootstrap
-      - task: monad-yamlfmt:bootstrap
       - task: commits:bootstrap
       - task: maps:bootstrap
       - task: monados:bootstrap
@@ -40,7 +36,6 @@ tasks:
     cmds:
       - task: checks:check
       - task: armorer:check
-      - task: monad-yamlfmt:check
       - task: maps:check
       - task: monados:check
     desc: Run all checks on the whole repo
@@ -61,21 +56,18 @@ tasks:
     cmds:
       - task: checks:fmt
       - task: armorer:fmt
-      - task: monad-yamlfmt:fmt
       - task: monados:fmt
     desc: Format the whole repo
   fmt:check:
     cmds:
       - task: checks:fmt:check
       - task: armorer:fmt:check
-      - task: monad-yamlfmt:fmt:check
       - task: monados:fmt:check
     desc: Check the whole repo is formatted
   lint:
     cmds:
       - task: checks:lint
       - task: armorer:lint
-      - task: monad-yamlfmt:lint
       - task: monados:lint
     desc: Lint the whole repo
   lint:commits:
@@ -95,7 +87,6 @@ tasks:
       - "{{.SCRIPTS}}/lock"
       - task: checks:lock
       - task: armorer:lock
-      - task: monad-yamlfmt:lock
       - task: commits:lock
       - task: maps:lock
       - task: monados:lock
@@ -105,7 +96,6 @@ tasks:
       - "{{.SCRIPTS}}/lock --check"
       - task: checks:lock:check
       - task: armorer:lock:check
-      - task: monad-yamlfmt:lock:check
       - task: commits:lock:check
       - task: maps:lock:check
       - task: monados:lock:check
@@ -130,21 +120,18 @@ tasks:
   test:
     cmds:
       - task: armorer:test
-      - task: monad-yamlfmt:test
       - task: maps:test
       - task: monados:test
     desc: Run every test of the whole repo. Long, so CI runs it before a release
   test:unit:
     cmds:
       - task: armorer:test:unit
-      - task: monad-yamlfmt:test
       - task: maps:test
       - task: monados:test:unit
     desc: Run the unit tests of the whole repo, without a virtual machine
   test:unit:nix:
     cmds:
       - task: armorer:test:unit
-      - task: monad-yamlfmt:test
       - task: maps:test
       - task: monados:test:unit:nix
     desc: Run the half of test:unit with the tests in Nix, as CI does
@@ -167,4 +154,3 @@ tasks:
 vars:
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"
-...

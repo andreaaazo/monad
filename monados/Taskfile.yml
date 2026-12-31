@@ -225,4 +225,3 @@ vars:
   INSTALLER: "{{.TASKFILE_DIR}}/installer/program"
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"
-...

@@ -75,4 +75,3 @@ runs:
         enable_kvm: ${{ inputs.kvm }}
         set_as_trusted_user: false
   using: composite
-...

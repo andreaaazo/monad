@@ -1,0 +1,13 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+exclude:
+  - .github/workflows/monados-release-token.yml  # as is for 2027-01-03
+  - .github/workflows/monados-release.yml  # as is for 2027-01-03
+formatter:
+  force_array_style: block
+  force_quote_style: double
+  include_document_start: true
+  pad_line_comments: 2
+  scan_folded_as_literal: true

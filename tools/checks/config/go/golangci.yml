@@ -159,15 +159,6 @@ linters:
       package-average: 5.0
     depguard:
       rules:
-        adapters:
-          deny:
-            - desc: only the composition root wires the adapters
-              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/adapters
-          files:
-            - $all
-            - "!**/internal/adapters/**"
-            - "!**/internal/composition/**"
-          list-mode: lax
         armorer:
           allow:
             - $gostd
@@ -185,54 +176,6 @@ linters:
             - "**/armorer/internal/browser/**"
             - "!$test"
           list-mode: strict
-        composition:
-          deny:
-            - desc: only the entry point builds the composition root
-              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/composition
-          files:
-            - $all
-            - "!**/cmd/**"
-            - "!**/internal/composition/**"
-          list-mode: lax
-        core:
-          deny:
-            - desc: the core does not know the command line
-              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/cli
-            - desc: the core runs the fixers through the pipeline only
-              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/fixer
-            - desc: the core does not know the YAML engine
-              pkg: github.com/google/yamlfmt
-          files:
-            - "**/internal/application/**"
-            - "**/internal/pipeline/**"
-          list-mode: lax
-        engine:
-          allow:
-            - github.com/google/yamlfmt/pkg/yaml
-          deny:
-            - desc: only the yamlfmt adapter uses the formatter engine
-              pkg: github.com/google/yamlfmt
-          files:
-            - $all
-            - "!**/internal/adapters/yamlfmtadapter/**"
-          list-mode: lax
-        fixers:
-          deny:
-            - desc: a fixer does not depend on the application
-              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/application
-            - desc: a fixer does not depend on the command line
-              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/cli
-            - desc: a fixer does not depend on the configuration
-              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/config
-            - desc: a fixer does not depend on another fixer
-              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/fixer
-            - desc: a fixer does not depend on the pipeline
-              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/pipeline
-            - desc: a fixer does not depend on the verification
-              pkg: github.com/andreaaazo/monad/tools/monad-yamlfmt/internal/verification
-          files:
-            - "**/internal/fixer/**"
-          list-mode: lax
     dogsled:
       max-blank-identifiers: 1
     dupl:
@@ -458,4 +401,3 @@ run:
   tests: true
   timeout: 10m
 version: "2"
-...

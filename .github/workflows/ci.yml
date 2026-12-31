@@ -260,4 +260,3 @@ name: CI
       - main
 permissions:
   contents: read
-...

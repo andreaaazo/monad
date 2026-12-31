@@ -87,4 +87,3 @@ name: Settings
   workflow_dispatch: null
 permissions:
   contents: read
-...

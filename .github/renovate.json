@@ -180,8 +180,7 @@
           "env MISE_SAFE=1 mise -C tools/checks install --locked uv",
           "env MISE_SAFE=1 mise -C tools/checks lock --bump",
           "env MISE_SAFE=1 mise -C tools/commits lock --bump",
-          "env MISE_SAFE=1 mise -C tools/maps lock --bump",
-          "env MISE_SAFE=1 mise -C tools/monad-yamlfmt lock --bump"
+          "env MISE_SAFE=1 mise -C tools/maps lock --bump"
         ],
         "executionMode": "branch",
         "fileFilters": [

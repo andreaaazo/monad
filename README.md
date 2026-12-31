@@ -249,7 +249,6 @@ Every module inside the repo:
 - monados
 - armorer
 - tools/checks
-- tools/monad-yamlfmt
 - tools/commits
 - tools/maps
 

@@ -13,10 +13,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `README.md` holds, under "Design characteristics", what every change is judged against,
   and the specs of what the project must do: the skills judge and plan by them.
 - Beside it, in the monorepo: `../tools/` (`checks`, the linters and formatters of the
-  whole repo; `commits`, commitlint and czg; `monad-yamlfmt`, the YAML formatter in Go;
-  `maps`, the maps of `../CONTRIBUTING.md`), the root `../Taskfile.yml`, `../scripts/`,
-  and `../.github/` (CI, Renovate, the settings). Each pins its tools in its own
-  `mise.toml` and `mise.lock`.
+  whole repo; `commits`, commitlint and czg; `maps`, the maps of `../CONTRIBUTING.md`),
+  the root `../Taskfile.yml`, `../scripts/`, and `../.github/` (CI, Renovate, the
+  settings). Each pins its tools in its own `mise.toml` and `mise.lock`.
 
 ## How to work here
 
