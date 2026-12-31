@@ -23,7 +23,13 @@ pkgs.runCommand "test-greetings"
     ];
   }
   ''
-    died=$'monad-boot: not known whether a command is left to type, for its greeting failed. To look, type:\n  sudo monad-boot status\ndisks: not known, for their greeting failed. To look, run monad-disks status\nservices, clock, space: not known, for their greeting failed. To look, run systemctl --failed; timedatectl; df --human-readable\n'
+    died() {
+      printf "$1%s\n" \
+        $'monad-boot: not known whether a command is left to type, for its greeting failed. To look, type:\n  sudo monad-boot status' \
+        "disks: not known, for their greeting failed. To look, run monad-disks status" \
+        "services, clock, space: not known, for their greeting failed. To look, run systemctl --failed; timedatectl; df --human-readable"
+      printf ended
+    }
 
     enters() {
       local -r service=$1 state=$2 expected=$3
@@ -35,8 +41,8 @@ pkgs.runCommand "test-greetings"
       echo 'session required ${pam.package}/lib/security/pam_permit.so' >"$folder/$service"
       grep '^session .* # monad-' "''${!rules}" |
         sed --regexp-extended "s|/nix/store/[^ ]*/bin/monad-[a-z]+-greeting|$folder/greeting|" >>"$folder/$service"
-      said=$(python3 ${./greetings.py} ${pam.package}/lib/libpam.so.0 "$folder" "$service" 2>&1 | grep --invert-match '^timeout: ' && echo ended) || said+=" and it fails"
-      if [[ $said != "$expected"ended ]]; then
+      said=$(python3 ${./greetings.py} ${pam.package}/lib/libpam.so.0 "$folder" "$service" 2>&1 && echo ended) || said+=" and it fails"
+      if [[ $said != "$expected" ]]; then
         printf 'who enters by %s, with each greeting %s, reads:\n%s\nnot:\n%s\n' "$service" "$state" "$said" "$expected" >&2
         return 1
       fi
@@ -50,10 +56,11 @@ pkgs.runCommand "test-greetings"
 
     running=()
     for service in login sshd; do
-      enters "$service" sound $'it speaks: \nit speaks: \nit speaks: btrfs,vfat\n' & running+=($!)
-      for state in killed unreadable endless; do
-        enters "$service" "$state" "$died" & running+=($!)
-      done
+      enters "$service" sound $'it speaks: \nit speaks: \nit speaks: btrfs,vfat\nended' & running+=($!)
+      enters "$service" killed "$(died "")" & running+=($!)
+      enters "$service" endless "$(died "")" & running+=($!)
+      enters "$service" unreadable \
+        "$(died "timeout: failed to run command '$PWD/$service-unreadable/greeting': Permission denied\n")" & running+=($!)
     done
     for each in "''${running[@]}"; do
       wait "$each"

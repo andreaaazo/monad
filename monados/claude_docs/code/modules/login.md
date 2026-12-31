@@ -34,24 +34,25 @@ Why, and what was rejected: ADRs 0150, 0206.
 | `modules/disks/login.nix` | 3: the same, 20 after it |
 | `modules/disks/greeting.nix`, `greeting-test.nix` | what the rule runs; each of its answers, with programs that lie or hang |
 | `modules/health/` | 4: the same, 30 after it |
-| `tests/greetings-test.nix` | each killed, unreadable or past its time, on the real PAM with no root |
+| `tests/greetings-test.nix` | each killed, unreadable or endless, on the real PAM |
 
 ## A greeting that dies
 
 - After each rule of `pam_exec` comes one of `pam_echo`, which it skips only when the greeting ends well
-  (`[success=1 default=ignore]`, as in nixpkgs' `pam.nix`): it says `not known` and the command; the journal, why.
+  (`[success=1 default=ignore]`, as in nixpkgs' `pam.nix`): it says `not known` and the command. The
+  journal, and the screen for an unreadable one, name `timeout`.
 - The line of `monad-boot` ends with `type:`: silent, it would say that an update is over.
 - `timeout` ends one past what it takes at worst: 8 seconds, 3 for `monad-boot`.
-- None counts for the login: a greeting shuts nobody out.
+- None shuts anybody out.
 
 ## The screen
 
 - agetty prints `*.issue` of both folders at every login prompt, the serial one too; `\a` is every address that others
-  can use, printed again when one changes (`agetty.c`). For the number of a card, a udev rule writes a file for each
+  can use, printed again when one changes. For the number of a card, a udev rule writes a file for each
   wired one, once it has its last name (`99-local.rules`), then `agetty --reload`.
 - The identity comes from `ssh-keygen -l`, after sshd starts: with no key, none. The `-` of `ExecStartPost` keeps a
   screen that fails from stopping SSH.
-- No Wi-Fi card, bridge or tunnel: a router keeps the address of a wired one.
+- Wired cards alone: a router keeps their address.
 
 ## The disks at the login
 
@@ -69,7 +70,8 @@ Why, and what was rejected: ADRs 0150, 0206.
 
 - `Last login`, of sshd, is the last one with a terminal (`mm_answer_pty`, 10.6p2; read, not tried): one that asked for
   none stays unseen.
-- A disk that hangs for real is not tried. In state `D` `monad-boot` holds the login: no `timeout` stops it.
-- While a set is not whole, a whole one read too long ago is not named.
+- A disk that hangs for real is not tried. In state `D` `monad-boot` holds the login.
+- On its own screen `~/.hushlogin` hides that line, not the greeting (`PAM_SILENT`, `login.c`).
+- While a set is not whole, one read too long ago is not named.
 - A USB network card that is out stays on the screen until a restart.
 - `sudo --login` shows nothing again.

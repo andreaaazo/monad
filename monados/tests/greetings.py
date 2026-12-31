@@ -35,12 +35,13 @@ C.calloc.restype = ctypes.c_void_p
 
 def tell(
     count: int,
-    messages: "ctypes._Pointer[ctypes._Pointer[Message]]",
-    responses: "ctypes._Pointer[ctypes._Pointer[Response]]",
+    messages: ctypes._Pointer[ctypes._Pointer[Message]],
+    responses: ctypes._Pointer[ctypes._Pointer[Response]],
     _data: int | None,
 ) -> int:
     for each in range(count):
-        print(messages[each][0].text.decode(), flush=True)
+        sys.stdout.write(f"{messages[each][0].text.decode()}\n")
+        sys.stdout.flush()
     size = ctypes.sizeof(Response)
     responses[0] = ctypes.cast(C.calloc(count, size), ctypes.POINTER(Response))
     return PAM_SUCCESS

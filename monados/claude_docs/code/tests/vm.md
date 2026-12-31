@@ -27,8 +27,8 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
 - The driver reads the console by line, so a prompt shows late: wait for
   `QUERY`, with Plymouth `QUESTION`, of `disks`.
 - Steps read what a program prints, never a typed line: bash spaces it at column 80 (readline 8.3, `display.c`).
-- Enter a server by `at_login` of `tests/typed.py`, which types once it prompts: earlier letters are echoed inside the
-  greeting (trial). `test_slice.py` refuses `-tt`.
+- Enter by `at_login` of `tests/typed.py`, which types at its prompt: earlier letters are echoed inside the
+  greeting (trial). `test_slice.py` holds it.
 - Linux drops, for that start, a PS/2 keyboard that gives over 16 bytes as its driver loads (`i8042_flush`, 6.18.71;
   trial): type once it asks.
 - A command reads the driver's terminal: one that closes its output before it ends, as `ssh`, may take the driver's
@@ -68,7 +68,7 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
   unseen. It comes from one update seen, `lando` 2% lighter: when two in a row pass it by no fault of ours,
   raise it. A nixpkgs update past it, security fixes included, waits for the new entry.
 - Not seen: less than 5%, 165 MiB on a workstation, what only the ISO holds, as the NVIDIA drivers and gcc.
-- A lighter system, not red, writes its size.
+- A lighter system writes its size.
 - The ISO: no limit (ADR 0066; the user decided, 2026-12-31).
 - Rejected: a round limit set by hand, 1700 MiB for a server of 1279; a history of the sizes, which stops nothing.
 

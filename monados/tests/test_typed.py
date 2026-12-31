@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-import subprocess
+import subprocess  # ruff: ignore[S404]  # bash is a program.
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -106,18 +106,33 @@ class Typed(unittest.TestCase):
         folder = self.readme.parent
         server = folder / "server"
         server.write_text(SERVER, encoding="utf-8")
+        heard = folder / "heard"
+        late = 'tee() { sleep 0.3; command tee "$@"; }; '
         for words in ("disks: whole\n", ""):
             with self.subTest(words=words):
-                run = typed.at_login(
-                    f"bash {server} '{words}'", "web", str(folder / "heard")
+                heard.write_text("[alice@web:~]$ ", encoding="utf-8")
+                enters = typed.at_login(
+                    f"bash {server} '{words}'", "web", str(heard)
                 )
-                said = subprocess.run(
-                    ("bash", "-o", "pipefail", "-c", run),
-                    check=True,
-                    stdout=subprocess.PIPE,
-                    text=True,
-                ).stdout
+                run = ("bash", "-o", "pipefail", "-c", late + enters)
+                said = subprocess.check_output(  # ruff: ignore[S603]  # The test writes it.
+                    run, text=True
+                )
                 self.assertEqual(said, f"{words}[alice@web:~]$ exit\n")
+
+    def test_a_server_that_never_asks_is_red_with_what_it_said(self) -> None:
+        with mock.patch.object(typed, "PROMPTED", 0.5):
+            enters = typed.at_login(
+                "sh -c 'echo disks: whole; read -r typed; echo $typed'",
+                "web",
+                str(self.readme.with_name("heard")),
+            )
+        run = ("bash", "-o", "pipefail", "-c", enters)
+        entered = subprocess.run(  # ruff: ignore[S603]  # The test writes it.
+            run, check=False, stdout=subprocess.PIPE, text=True
+        )
+        self.assertEqual(entered.returncode, 124)
+        self.assertEqual(entered.stdout, "disks: whole\nexit\n")
 
     def test_a_server_names_the_commands_that_are_wanted(self) -> None:
         said = "it runs\n  nh os switch\nthen\n  sudo a\n  sudo a\n sudo b\n"

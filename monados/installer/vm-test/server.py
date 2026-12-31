@@ -229,12 +229,7 @@ def follow_last_screen(
 ) -> None:
     said = read_console(installer)
     key = installer.state_dir / "key"
-    ssh = shlex.join((paths["ssh"], "-i", str(key), "-p", str(PORT), *TRUSTING))
-    enters = at_login(ssh, "alice@127.0.0.1", str(key.with_name("heard")))
-    entered = subprocess.check_output(  # ruff: ignore[S603]  # The test writes it.
-        ("bash", "-o", "pipefail", "-c", enters), text=True
-    )
-    greets(entered, "disks: whole")
+    read_greeting(paths["ssh"], key)
     step = r"mkdir -p hosts\s+scp -r alice@ADDRESS:(\S+) hosts/\s"
     source = re.findall(step, said)[-1]
     bring_files(paths["ssh"], key, source)
@@ -243,6 +238,20 @@ def follow_last_screen(
     shown = read_console(installed)
     told = (*re.findall(facts, said)[-1], ": 10.0.2.15")
     differ([fact for fact in told if fact not in shown], [])
+
+
+def read_greeting(ssh: str, key: Path) -> None:
+    trusting = shlex.join((ssh, "-i", str(key), "-p", str(PORT), *TRUSTING))
+    heard = str(key.with_name("heard"))
+    enters = at_login(trusting, "alice@127.0.0.1", heard)
+    run = ("bash", "-o", "pipefail", "-c", enters)
+    entered = subprocess.run(  # ruff: ignore[S603]  # The test writes it.
+        run, check=False, stdout=subprocess.PIPE, text=True
+    )
+    greets(entered.stdout, "disks: whole")
+    if ended := entered.returncode:
+        message = f"the login ended with {ended}, after {entered.stdout!r}"
+        raise AssertionError(message)
 
 
 def bring_files(ssh: str, key: Path, source: str) -> None:

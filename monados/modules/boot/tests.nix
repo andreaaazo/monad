@@ -99,11 +99,15 @@ in
       {
         login = rule "login" == told;
         sshd = rule "sshd" == told;
+        asks =
+          lib.hasInfix "/run/current-system/sw/bin/monad-boot stays"
+            ((machine (server { })).pkgs.callPackage ./greeting.nix { }).text;
         test = lib.trim system.activationScripts.monad-boot;
       };
     expected = {
       login = true;
       sshd = true;
+      asks = true;
       test = ''
         if [[ ''${NIXOS_ACTION-} == test && ! /run/current-system -ef $systemConfig ]]; then
           "$systemConfig/sw/bin/monad-boot" status "$systemConfig" || true

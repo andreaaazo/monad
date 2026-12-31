@@ -24,8 +24,10 @@ def at_login(ssh: str, host: str, heard: str) -> str:
     kept = shlex.quote(heard)
     prompt = f"until grep --quiet '[$] $' {kept}; do sleep 0.1; done"
     return (
-        f": >{kept}; {{ timeout {PROMPTED} sh -c {shlex.quote(prompt)} || true;"
-        f" echo exit; }} | TERM=dumb {ssh} -tt {host} | tee {kept}"
+        f": >{kept}; {{ asked=0;"
+        f" timeout {PROMPTED} sh -c {shlex.quote(prompt)} || asked=$?;"
+        " echo exit; exit $asked; }"
+        f" | TERM=dumb {ssh} -tt {host} | tee {kept}"
     )
 
 
