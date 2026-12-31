@@ -15,6 +15,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
@@ -92,11 +94,11 @@ func Wrong(what, why string) error {
 	return fmt.Errorf("%s %w: %s", what, ErrMachine, why)
 }
 
-// explain tells what Nix could not fetch from what is wrong. The error itself is the last
-// line that it says.
+// explain tells a fault of the folder from what says nothing of it: a fetch with no
+// network, or a Nix that was stopped, or that ran out of memory.
 func explain(what string, err error) error {
 	ended, failed := errors.AsType[*command.EndError](err)
-	if !failed {
+	if !failed || ended.Code != 1 {
 		return fmt.Errorf("%s: %w", what, err)
 	}
 	for _, words := range []string{
@@ -106,7 +108,30 @@ func explain(what string, err error) error {
 			return fmt.Errorf("%s %w", what, ErrFetch)
 		}
 	}
-	lines := strings.Split(ended.Said, "\n")
 
-	return Wrong(what, strings.TrimSpace(lines[len(lines)-1]))
+	return Wrong(what, reason(ended.Said))
+}
+
+// reason is the error that Nix says last, on one line, without the lines of source below it.
+func reason(said string) string {
+	const longest = 400
+
+	lines := strings.Split(said, "\n")
+	from := 0
+	for number, line := range lines {
+		lines[number] = strings.TrimSpace(line)
+		if strings.HasPrefix(lines[number], "error:") {
+			from = number
+		}
+	}
+	source := regexp.MustCompile(`^\d*\|`)
+	lines = slices.DeleteFunc(lines[from:], func(line string) bool {
+		return line == "" || source.MatchString(line)
+	})
+	text := regexp.MustCompile(`/nix/store/[^/]+/`).ReplaceAllString(strings.Join(lines, " "), "")
+	if letters := []rune(text); len(letters) > longest {
+		return string(letters[:longest])
+	}
+
+	return text
 }

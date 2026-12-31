@@ -27,6 +27,7 @@ const (
 // Device is one of an owner.
 type Device struct {
 	tb     testing.TB
+	secret string
 	Agent  string
 	Folder string
 	Key    string
@@ -56,9 +57,30 @@ func New(tb testing.TB) *Device {
 			tb.Fatal(err)
 		}
 	}
-	device.hold(filepath.Join(root, "key"))
+	device.secret = filepath.Join(root, "key")
+	device.hold()
 
 	return device
+}
+
+// Stand is a program of that name that does what the story, in sh, says. The file that
+// runs is one of this package: one that a test writes may still be open in another one.
+func Stand(tb testing.TB, name, stand, story string) string {
+	tb.Helper()
+
+	folder := tb.TempDir()
+	stand, err := filepath.Abs(stand)
+	if err == nil {
+		err = os.Symlink(stand, filepath.Join(folder, name))
+	}
+	if err == nil {
+		err = os.WriteFile(filepath.Join(folder, "story"), []byte(story), files)
+	}
+	if err != nil {
+		tb.Fatal(err)
+	}
+
+	return filepath.Join(folder, name)
 }
 
 // Delete takes a file or a folder away.
@@ -92,6 +114,17 @@ func (device *Device) History(tb testing.TB, name, git string) *history.History 
 	}
 
 	return kept
+}
+
+// Holds gives the agent of this device the key of another.
+func (device *Device) Holds(other *Device) {
+	device.tb.Helper()
+
+	adds := exec.CommandContext(device.tb.Context(), "ssh-add", "-q", other.secret)
+	adds.Env = []string{"SSH_AUTH_SOCK=" + device.Agent}
+	if printed, err := adds.CombinedOutput(); err != nil {
+		device.tb.Fatalf("the agent takes no key: %v\n%s", err, printed)
+	}
 }
 
 // Read is a file of the folder.
@@ -141,15 +174,15 @@ func (device *Device) Write(place, content string) {
 	}
 }
 
-func (device *Device) hold(key string) {
+func (device *Device) hold() {
 	device.tb.Helper()
 
 	made := exec.CommandContext(device.tb.Context(), keygen, "-q", "-t", "ed25519", "-N", "",
-		"-C", "", "-f", key)
+		"-C", "", "-f", device.secret)
 	if printed, err := made.CombinedOutput(); err != nil {
 		device.tb.Fatalf("no key: %v\n%s", err, printed)
 	}
-	public, err := os.ReadFile(key + ".pub")
+	public, err := os.ReadFile(device.secret + ".pub")
 	if err != nil {
 		device.tb.Fatal(err)
 	}
@@ -174,11 +207,7 @@ func (device *Device) hold(key string) {
 		time.Sleep(pause)
 	}
 
-	adds := exec.CommandContext(device.tb.Context(), "ssh-add", "-q", key)
-	adds.Env = []string{"SSH_AUTH_SOCK=" + device.Agent}
-	if printed, addErr := adds.CombinedOutput(); addErr != nil {
-		device.tb.Fatalf("the agent takes no key: %v\n%s", addErr, printed)
-	}
+	device.Holds(device)
 }
 
 func (device *Device) typed(words ...string) *exec.Cmd {

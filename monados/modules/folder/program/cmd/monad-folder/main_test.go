@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:cyclop,goconst,gosec,maintidx // Names and fixtures are the specification.
+//nolint:cyclop,gocognit,goconst,maintidx // Names and fixtures are the specification.
 package main
 
 import (
@@ -22,18 +22,14 @@ func TestTheWholeProgram(t *testing.T) {
 	device := trial.New(t)
 	device.Write("flake.nix", "{ }\n")
 	system := filepath.Join(device.State, "system")
-	stand := "#!/bin/sh\ncase \"$*\" in *attrNames*) echo '[\"desk\"]' ;; *) echo " +
-		system + " ;; esac\n"
-	err := errors.Join(
-		os.WriteFile(system, nil, files),
-		os.Mkdir(filepath.Join(device.State, "bin"), folders),
-		os.WriteFile(filepath.Join(device.State, "bin", "nix"), []byte(stand), folders),
-		os.Mkdir(filepath.Join(device.State, "index-1"), folders),
-	)
+	err := errors.Join(os.WriteFile(system, nil, files),
+		os.Mkdir(filepath.Join(device.State, "index-1"), folders))
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("PATH", filepath.Join(device.State, "bin")+":"+os.Getenv("PATH"))
+	stand := trial.Stand(t, nix, "../../internal/trial/testdata/stand",
+		"case \"$*\" in *attrNames*) echo '[\"desk\"]' ;; *) echo "+system+" ;; esac\n")
+	t.Setenv("PATH", filepath.Dir(stand)+":"+os.Getenv("PATH"))
 
 	given := settings{
 		Agent: device.Agent, Folder: device.Folder, Host: "desk", Kept: system, Run: t.TempDir(),
@@ -51,6 +47,16 @@ func TestTheWholeProgram(t *testing.T) {
 	if _, statErr := os.Stat(filepath.Join(device.State, "index-1")); statErr == nil {
 		t.Fatal("what a power cut left is still there")
 	}
+	held := filepath.Join(device.State, "history", "index.lock")
+	if err = os.WriteFile(held, nil, files); err != nil {
+		t.Fatal(err)
+	}
+	if err = run(t.Context(), []string{write(t, &given), "look"}); err != nil {
+		t.Fatal(err)
+	}
+	if err = os.Remove(held); err != nil {
+		t.Fatalf("a later look took the lock of the owner's Git away: %v", err)
+	}
 
 	given.Agent = filepath.Join(device.State, "none")
 	if err = run(t.Context(), []string{write(t, &given), "look"}); err == nil {
@@ -60,6 +66,20 @@ func TestTheWholeProgram(t *testing.T) {
 	if err != nil || len(said) != 1 || !strings.HasPrefix(said[0].Text,
 		"The folder could not be looked at: ssh-add") {
 		t.Fatalf("the owner reads %v: %v", said, err)
+	}
+}
+
+// TestSignsWithTheOneKeyItHolds is an agent that holds none, or more than its own.
+func TestSignsWithTheOneKeyItHolds(t *testing.T) {
+	t.Parallel()
+
+	device := trial.New(t)
+	if held, err := key(t.Context(), device.Agent); err != nil || held != device.Key {
+		t.Fatalf("it signs with %q: %v", held, err)
+	}
+	device.Holds(trial.New(t))
+	if held, err := key(t.Context(), device.Agent); !errors.Is(err, errKey) {
+		t.Fatalf("of two keys it takes %q: %v", held, err)
 	}
 }
 

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,gosec,maintidx,wrapcheck // Names and fixtures are the specification.
+//nolint:cyclop,gocognit,goconst,gosec,maintidx,wrapcheck // Fixtures are the specification.
 package look_test
 
 import (
@@ -21,10 +21,12 @@ import (
 )
 
 const (
-	bed     = "hosts/bed/host.nix"
-	desk    = "hosts/desk/host.nix"
-	guest   = "devices/guest.json"
-	lock    = "flake.lock"
+	bed   = "hosts/bed/host.nix"
+	desk  = "hosts/desk/host.nix"
+	guest = "devices/guest.json"
+	lock  = "flake.lock"
+	held  = "A commit by hand holds a private key, so nothing leaves the folder: " + bed +
+		". To take your commits back and keep your files, type in it: "
 	mean    = "git commit --all --message '<why>'"
 	name    = "desk"
 	own     = "devices/desk.json"
@@ -59,6 +61,11 @@ func TestAChangeForAnotherMachineLeavesAfterTwoLooks(t *testing.T) {
 	t.Parallel()
 
 	story := begin(t)
+	story.device.Write(bed, "bed 2\n")
+	story.quiet()
+	story.gives(bed, "bed 1\n")
+	story.device.Write(bed, "bed 1\n")
+	story.quiet()
 	story.device.Write(bed, "bed 2\n")
 	story.quiet()
 	story.gives(bed, "bed 1\n")
@@ -139,8 +146,10 @@ func TestWhatDisappearsIsAsked(t *testing.T) {
 		story.device.Delete(what)
 		story.look()
 		story.expect(notice.Gone, what+" is gone, so nothing leaves the folder. To put it back, "+
-			"type in it: git restore "+what+". If you mean it: "+mean, what)
-		story.device.Git("restore", what)
+			"type in it: git restore --source=refs/monad/folder --staged --worktree "+what+
+			". If you mean it: "+mean, what)
+		story.device.Git("rm", "-r", "--quiet", "--cached", what)
+		story.device.Git("restore", "--source=refs/monad/folder", "--staged", "--worktree", what)
 		story.quiet()
 		story.gives(file, story.device.Read(file))
 
@@ -227,16 +236,179 @@ func TestAKeyInACommitNeverLeaves(t *testing.T) {
 	story.device.Write(bed, "bed 2\n")
 	story.device.Git("commit", "--quiet", "--all", "--message", "its cure")
 	story.look()
-	story.expect(
-		notice.Refused,
-		"A commit by hand holds a private key, so nothing leaves the folder: "+
-			bed+". To take the commit back and keep your files, type in it: git reset "+
-			"refs/monad/folder",
-		bed,
-	)
+	story.expect(notice.Refused, held+"git reset refs/monad/folder", bed)
 	story.device.Git("reset", "--quiet", "refs/monad/folder")
 	story.quiet()
 	story.gives(bed, "bed 2\n")
+}
+
+// TestAKeyBeforeTheFirstChangeNeverLeaves is the same mistake on the first day.
+func TestAKeyBeforeTheFirstChangeNeverLeaves(t *testing.T) {
+	t.Parallel()
+
+	story := unseen(t)
+	story.stand.kept = "an older system"
+	story.look()
+	story.device.Write(bed, "AGE-SECRET-KEY-1ABC\n")
+	story.device.Git("add", "--force", ".")
+	story.device.Git("commit", "--quiet", "--message", "a mistake")
+	story.device.Write(bed, "bed 2\n")
+	story.device.Git("commit", "--quiet", "--all", "--message", "its cure")
+	story.stand.switches()
+	story.look()
+	story.expect(notice.Refused, held+"git update-ref -d HEAD", bed)
+	story.device.Git("update-ref", "-d", "HEAD")
+	story.look()
+	story.quiet()
+	story.gives(bed, "bed 2\n")
+	if changes := story.device.Git("rev-list", "--count", "refs/monad/folder"); changes != "1" {
+		t.Fatalf("the others are given %s changes", changes)
+	}
+}
+
+// TestTheFirstStateWaitsToo is a folder that this machine never kept.
+func TestTheFirstStateWaitsToo(t *testing.T) {
+	t.Parallel()
+
+	story := unseen(t)
+	story.stand.kept = "an older system"
+	story.look()
+	for range 2 {
+		if said := story.look(); len(said) != 1 || said[0].Kind != notice.Waits {
+			t.Fatalf("it says %v", said)
+		}
+	}
+	if given := story.device.Git("for-each-ref"); given != "" {
+		t.Fatalf("the others are given %s", given)
+	}
+}
+
+// TestACommitWhileItLooksWaitsForTheNext is one that nobody judged.
+func TestACommitWhileItLooksWaitsForTheNext(t *testing.T) {
+	t.Parallel()
+
+	story := begin(t)
+	story.device.Write(bed, "bed 2\n")
+	story.look()
+	story.stand.meanwhile = func() {
+		story.stand.meanwhile = nil
+		story.device.Write(person, changed)
+		story.device.Git("commit", "--quiet", "--all", "--message", "meanwhile")
+	}
+	if err := story.one.Once(t.Context()); err == nil {
+		t.Fatal("it gave what it did not judge")
+	}
+	story.gives(bed, "bed 1\n")
+	story.gives(person, started)
+	story.look()
+	if said := story.look(); len(said) != 1 || said[0].Kind != notice.Waits {
+		t.Fatalf("it says %v", said)
+	}
+	if subject := story.device.Git("log", "-1", "--format=%s", "folder"); subject != "meanwhile" {
+		t.Fatalf("the commit of the owner is gone: %s", subject)
+	}
+}
+
+// TestAStoppedLookGivesNoVerdict is a machine that shuts down while Nix works.
+func TestAStoppedLookGivesNoVerdict(t *testing.T) {
+	t.Parallel()
+
+	story := begin(t)
+	story.device.Write(bed, "bed 2\n")
+	story.look()
+	stopped, stop := context.WithCancel(t.Context())
+	story.stand.meanwhile = stop
+	if err := story.one.Once(stopped); err == nil {
+		t.Fatal("a stopped look ends well")
+	}
+	story.stand.meanwhile = nil
+	story.quiet()
+	story.gives(bed, "bed 2\n")
+	left, err := filepath.Glob(filepath.Join(story.device.State, "*-*"))
+	if err != nil || len(left) > 0 {
+		t.Fatalf("copies of the folder are left: %v %v", left, err)
+	}
+}
+
+// TestAnOlderStateLetsNobodyBackIn is git reset over the change that put a device out.
+func TestAnOlderStateLetsNobodyBackIn(t *testing.T) {
+	t.Parallel()
+
+	story := begin(t)
+	story.lets(guest)
+	story.device.Delete(guest)
+	story.device.Git("commit", "--quiet", "--all", "--message", "it was stolen")
+	story.look()
+	story.quiet()
+	story.device.Git("reset", "--quiet", "--hard", "folder~1")
+	story.look()
+	const back = "git reset refs/monad/folder && "
+	story.expect(notice.Refused, "The device guest would write your folder, so nothing leaves it. "+
+		"If you mean it, type in it: git add --force "+guest+" && "+back+mean+
+		". If not, delete "+guest, guest)
+	if left := story.holds(guest); left != "" {
+		t.Fatalf("the device is back: %s", left)
+	}
+}
+
+// TestAMergeIsNoState is what the folder holds until the owner ends it.
+func TestAMergeIsNoState(t *testing.T) {
+	t.Parallel()
+
+	story := begin(t)
+	story.device.Git("switch", "--quiet", "--create", "try")
+	story.device.Write(bed, "bed 2\n")
+	story.device.Git("commit", "--quiet", "--all", "--message", "two")
+	story.device.Git("switch", "--quiet", "folder")
+	story.device.Write(bed, "bed 3\n")
+	story.device.Git("commit", "--quiet", "--all", "--message", "three")
+	story.device.Git("-c", "alias.join=!git merge --quiet try || true", "join")
+	before := story.device.Git("status", "--porcelain")
+	for range 3 {
+		story.expect(notice.Aside, "The folder is in the middle of a merge, or of the like: "+
+			"nothing leaves it. To see how to end it, type in it: git status")
+	}
+	if after := story.device.Git("status", "--porcelain"); after != before {
+		t.Fatalf("Git said %s, and says %s", before, after)
+	}
+	story.device.Write(bed, "bed 4\n")
+	story.device.Git("commit", "--quiet", "--all", "--message", "both")
+	story.look()
+	story.quiet()
+	story.gives(bed, "bed 4\n")
+}
+
+// TestAStateThatWentWrongHoldsBackNoCure is one that evaluated when it was given.
+func TestAStateThatWentWrongHoldsBackNoCure(t *testing.T) {
+	t.Parallel()
+
+	story := begin(t)
+	story.stand.worse = true
+	story.device.Write(bed, "bed 2\n")
+	story.look()
+	story.expect(
+		notice.Broken,
+		"A change of the folder stays here: bed does not evaluate: why",
+		bed,
+	)
+	story.stand.kept = "of before"
+	story.device.Write(bed, "GOOD\n")
+	story.look()
+	if said := story.look(); len(said) != 1 || said[0].Kind != notice.Waits {
+		t.Fatalf("it says %v", said)
+	}
+}
+
+// TestAFolderWithoutThisMachineStaysHere is a machine that its own folder does not name.
+func TestAFolderWithoutThisMachineStaysHere(t *testing.T) {
+	t.Parallel()
+
+	story := unseen(t)
+	story.device.Delete("hosts/desk")
+	story.look()
+	files := []string{".gitignore", own, lock, "flake.nix", bed, person, "people/bob/person.nix"}
+	story.expect(notice.Broken, "A change of the folder stays here: it has no hosts/desk, "+
+		"which is this machine", files...)
 }
 
 // TestALinkNeverLeaves is a file that another device could not have.
@@ -355,17 +527,27 @@ func TestAFailureIsSaid(t *testing.T) {
 // machines stands for Nix: the system of a machine is what its files, its people and the
 // lock hold, and one of BROKEN does not evaluate.
 type machines struct {
-	tb      testing.TB
-	folder  string
-	kept    string
-	asked   int
-	offline bool
+	tb testing.TB
+	// Meanwhile is what happens while Nix works.
+	meanwhile func()
+	folder    string
+	kept      string
+	asked     int
+	offline   bool
+	// Worse is a Nix for which only a file that says GOOD still evaluates.
+	worse bool
 }
 
 func (stand *machines) Keeps() (string, error) { return stand.kept, nil }
 
-func (stand *machines) Makes(_ context.Context, folder string) (map[string]string, error) {
+func (stand *machines) Makes(ctx context.Context, folder string) (map[string]string, error) {
 	stand.asked++
+	if stand.meanwhile != nil {
+		stand.meanwhile()
+	}
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
 	if stand.offline {
 		return nil, judge.ErrFetch
 	}
@@ -385,7 +567,8 @@ func (stand *machines) Makes(_ context.Context, folder string) (map[string]strin
 			parts = append(parts, string(content))
 		}
 		system := strings.Join(parts, "")
-		if strings.Contains(system, "BROKEN") {
+		wrong := stand.worse && host.Name() == "bed" && !strings.Contains(system, "GOOD")
+		if wrong || strings.Contains(system, "BROKEN") {
 			return nil, judge.Wrong(host.Name(), "why")
 		}
 		made[host.Name()] = system
@@ -416,22 +599,10 @@ type story struct {
 func begin(t *testing.T) *story {
 	t.Helper()
 
-	owner := trial.New(t)
-	for file, content := range map[string]string{
-		".gitignore": "*\n", bed: "bed 1\n", desk: "desk 1\n", lock: "lock 1\n", person: started,
-		"flake.nix": "{ }\n", "people/bob/person.nix": "bob 1\n",
-	} {
-		owner.Write(file, content)
-	}
-	stand := &machines{folder: owner.Folder, tb: t}
-	stand.switches()
-	begun := &story{device: owner, stand: stand, tb: t, one: &look.Look{
-		Folder: owner.Folder, History: owner.History(t, name, "git"), Host: name, Judge: stand,
-		Key: owner.Key, State: owner.State,
-	}}
+	begun := unseen(t)
 	begun.look()
 	begun.quiet()
-	begun.objects = owner.Git("count-objects")
+	begun.objects = begun.device.Git("count-objects")
 
 	return begun
 }
@@ -494,4 +665,24 @@ func (story *story) quiet() {
 	if said := story.look(); len(said) > 0 {
 		story.tb.Fatalf("it says %+v", said)
 	}
+}
+
+// unseen is a folder that no look saw yet, and a machine that keeps what it makes.
+func unseen(t *testing.T) *story {
+	t.Helper()
+
+	owner := trial.New(t)
+	for file, content := range map[string]string{
+		".gitignore": "*\n", bed: "bed 1\n", desk: "desk 1\n", lock: "lock 1\n", person: started,
+		"flake.nix": "{ }\n", "people/bob/person.nix": "bob 1\n",
+	} {
+		owner.Write(file, content)
+	}
+	stand := &machines{folder: owner.Folder, tb: t}
+	stand.switches()
+
+	return &story{device: owner, stand: stand, tb: t, one: &look.Look{
+		Folder: owner.Folder, History: owner.History(t, name, "git"), Host: name, Judge: stand,
+		Key: owner.Key, State: owner.State,
+	}}
 }

@@ -5,7 +5,7 @@
 // Package look is what the unit of the folder does each minute: it gives the others
 // what changed here, once it is ready, or says what it waits for.
 //
-//nolint:gosec,maintidx,wrapcheck // Each part says what it did.
+//nolint:cyclop,gosec,maintidx,wrapcheck // Each part says what it did.
 package look
 
 import (
@@ -33,8 +33,7 @@ const (
 
 // change is what the folder holds beyond the last state that the others are given.
 type change struct {
-	last  string
-	own   string
+	tips  *history.Tips
 	here  string
 	files []string
 }
@@ -75,23 +74,19 @@ func (look *Look) Once(ctx context.Context) error {
 }
 
 func (look *Look) compare(ctx context.Context, here string) (*change, error) {
-	last, err := look.History.Last(ctx)
-	if err != nil {
-		return nil, err
-	}
-	own, err := look.History.Own(ctx)
+	tips, err := look.History.Tips(ctx)
 	if err != nil {
 		return nil, err
 	}
 
 	var files []string
-	if last == "" {
+	if tips.Shared == "" {
 		files, err = look.History.Files(ctx, here)
 	} else {
-		files, err = look.History.Changed(ctx, last, here)
+		files, err = look.History.Changed(ctx, tips.Shared, here)
 	}
 
-	return &change{files: files, here: here, last: last, own: own}, err
+	return &change{files: files, here: here, tips: tips}, err
 }
 
 func (look *Look) decide(ctx context.Context) ([]notice.Notice, error) {
@@ -99,8 +94,12 @@ func (look *Look) decide(ctx context.Context) ([]notice.Notice, error) {
 	if err != nil {
 		return nil, err
 	}
-	if branch != history.Branch {
-		return aside(branch), nil
+	midway, err := look.History.Midway()
+	if err != nil {
+		return nil, err
+	}
+	if midway || branch != history.Branch {
+		return aside(branch, midway), nil
 	}
 	if failed := errors.Join(look.heal(ctx), look.present()); failed != nil {
 		return nil, failed
@@ -129,11 +128,11 @@ func (look *Look) heal(ctx context.Context) error {
 	if err != nil || state.Size() > 0 {
 		return nil //nolint:nilerr // Without a lock, the evaluation says it.
 	}
-	last, err := look.History.Last(ctx)
-	if err != nil || last == "" {
+	tips, err := look.History.Tips(ctx)
+	if err != nil || tips.Shared == "" {
 		return err
 	}
-	content, err := look.History.Content(ctx, last, lock)
+	content, err := look.History.Content(ctx, tips.Shared, lock)
 	if err != nil || len(content) == 0 {
 		return err
 	}
@@ -186,22 +185,21 @@ func (look *Look) weigh(ctx context.Context, here string) ([]notice.Notice, erro
 	if err != nil {
 		return nil, err
 	}
-	if len(change.files) == 0 && change.own == change.last {
-		if failed := look.History.Settle(ctx); failed != nil {
-			return nil, failed
-		}
-
+	still, err := look.still(change)
+	if err != nil {
+		return nil, err
+	}
+	if len(change.files) == 0 && change.tips.Own == change.tips.Shared {
 		return look.behind(ctx, change)
 	}
-	still, err := look.still(change)
-	if err != nil || !still {
-		return nil, err
+	if !still {
+		return nil, nil
 	}
 	waits, err := look.ready(ctx, change)
 	if err != nil || len(waits) > 0 {
 		return waits, err
 	}
-	_, err = look.History.Sign(ctx, here, change.subject())
+	_, err = look.History.Sign(ctx, change.tips, here, change.subject())
 
 	return nil, err
 }
@@ -213,15 +211,19 @@ func Fail(state string, why error) error {
 	}}))
 }
 
-func aside(branch string) []notice.Notice {
-	where := "an older state"
-	if branch != "" {
-		where = "the branch " + branch
+func aside(branch string, midway bool) []notice.Notice {
+	text := "The folder is on an older state: nothing leaves it. To go back, type in it: "
+	back := "git switch " + history.Branch
+	switch {
+	case midway:
+		text = "The folder is in the middle of a merge, or of the like: nothing leaves it. " +
+			"To see how to end it, type in it: "
+		back = "git status"
+	case branch != "":
+		text = "The folder is on the branch " + branch +
+			": nothing leaves it. To go back, type in it: "
+	default:
 	}
 
-	return []notice.Notice{{
-		Kind: notice.Aside,
-		Text: "The folder is on " + where + ": nothing leaves it. To go back, type in it: " +
-			"git switch " + history.Branch,
-	}}
+	return []notice.Notice{{Kind: notice.Aside, Text: text + back}}
 }

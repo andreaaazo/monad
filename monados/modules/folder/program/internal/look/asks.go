@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	mean = "git commit --all --message '<why>'"
+	commits = "git commit --all --message '<why>'"
 
 	// It is how the file of a private key looks: of age, of SSH, of PuTTY, of TLS.
 	private = `^(age-encryption\.org/v1|-----BEGIN AGE ENCRYPTED FILE-----|` +
@@ -30,12 +30,30 @@ const (
 )
 
 // asks is what no machine can know: whether the owner means to take away a machine, a
-// person or a device, or to let one in. A commit by hand says yes.
+// person or a device, or to let one in. A commit by hand after the last change that was
+// given says yes. A key in such a commit stops everything, the first time too.
 func (look *Look) asks(ctx context.Context, change *change) ([]notice.Notice, error) {
-	if change.last == "" {
+	held, err := look.History.Holds(ctx, change.tips, private)
+	if err != nil {
+		return nil, err
+	}
+	if len(held) > 0 {
+		return []notice.Notice{{
+			Files: held, Kind: notice.Refused,
+			Text: "A commit by hand holds a private key, so nothing leaves the folder: " +
+				strings.Join(held, ", ") + ". To take your commits back and keep your files, " +
+				"type in it: " + takesBack(change.tips),
+		}}, nil
+	}
+	if change.tips.Shared == "" {
 		return nil, nil
 	}
-	before, err := look.History.Files(ctx, change.last)
+
+	said, mean := change.tips.Own, commits
+	if !change.tips.Follows {
+		said, mean = change.tips.Shared, takesBack(change.tips)+" && "+commits
+	}
+	before, err := look.History.Files(ctx, change.tips.Shared)
 	if err != nil {
 		return nil, err
 	}
@@ -43,33 +61,16 @@ func (look *Look) asks(ctx context.Context, change *change) ([]notice.Notice, er
 	if err != nil {
 		return nil, err
 	}
-	unsaid, err := look.History.Changed(ctx, change.own, change.here)
+	unsaid, err := look.History.Changed(ctx, said, change.here)
 	if err != nil {
 		return nil, err
 	}
 
-	held, err := look.History.Holds(ctx, private)
-	if err != nil {
-		return nil, err
-	}
-	asked := append(gone(before, after, unsaid), look.comers(after, unsaid)...)
-	if len(held) > 0 {
-		asked = append(asked, notice.Notice{
-			Files: held, Kind: notice.Refused,
-			Text: "A commit by hand holds a private key, so nothing leaves the folder: " +
-				strings.Join(
-					held,
-					", ",
-				) + ". To take the commit back and keep your files, type in it: " +
-				"git reset " + history.Shared,
-		})
-	}
-
-	return asked, nil
+	return append(gone(before, after, unsaid, mean), look.comers(after, unsaid, mean)...), nil
 }
 
 // comers is each device that a file written by hand would let in.
-func (look *Look) comers(after, unsaid []string) []notice.Notice {
+func (look *Look) comers(after, unsaid []string, mean string) []notice.Notice {
 	var asked []notice.Notice
 
 	for _, file := range unsaid {
@@ -142,7 +143,7 @@ func owners(files []string) []string {
 }
 
 // gone is each machine, person or device that is no longer there, and nobody said so.
-func gone(before, after, unsaid []string) []notice.Notice {
+func gone(before, after, unsaid []string, mean string) []notice.Notice {
 	var asked []notice.Notice
 
 	there := owners(after)
@@ -155,9 +156,19 @@ func gone(before, after, unsaid []string) []notice.Notice {
 		asked = append(asked, notice.Notice{
 			Files: []string{what}, Kind: notice.Gone,
 			Text: what + " is gone, so nothing leaves the folder. To put it back, type in it: " +
-				"git restore " + what + ". If you mean it: " + mean,
+				"git restore --source=" + history.Shared + " --staged --worktree " + what +
+				". If you mean it: " + mean,
 		})
 	}
 
 	return asked
+}
+
+// takesBack is what the owner types to take their commits back, and keep their files.
+func takesBack(tips *history.Tips) string {
+	if tips.Shared == "" {
+		return "git update-ref -d HEAD"
+	}
+
+	return "git reset " + history.Shared
 }

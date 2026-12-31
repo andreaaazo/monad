@@ -46,7 +46,7 @@ func (look *Look) behind(ctx context.Context, change *change) ([]notice.Notice, 
 	if err != nil {
 		return nil, err
 	}
-	now, err := look.judged(ctx, seen, change.last)
+	now, err := look.judged(ctx, seen, change.tips.Shared)
 	if err != nil {
 		return nil, err
 	}
@@ -105,15 +105,15 @@ func (look *Look) leaves(
 	made string,
 ) (bool, error) {
 	keeps, err := look.Judge.Keeps()
-	if err != nil || made == keeps || change.last == "" {
+	if err != nil || made == keeps || change.tips.Shared == "" {
 		return made == keeps, err
 	}
-	before, err := look.judged(ctx, seen, change.last)
+	before, err := look.judged(ctx, seen, change.tips.Shared)
 	if err != nil {
 		return false, err
 	}
 
-	return before.Wrong == "" && before.Makes[look.Host] == made, nil
+	return before.Makes[look.Host] == made, nil
 }
 
 // remember is what the last look saw. One that does not read counts as none: it only
@@ -138,9 +138,10 @@ func (look *Look) still(change *change) (bool, error) {
 	if err != nil || seen.Seen == change.here {
 		return err == nil, err
 	}
+	shared := change.tips.Shared
 
 	return false, look.keep(&looked{
-		Judged: map[string]*verdict{change.last: seen.Judged[change.last]}, Seen: change.here,
+		Judged: map[string]*verdict{shared: seen.Judged[shared]}, Seen: change.here,
 	})
 }
 
@@ -153,13 +154,17 @@ func (look *Look) waits(
 	if err != nil {
 		return nil, err
 	}
-	if now.Wrong != "" {
+	made, wrong := now.Makes[look.Host], now.Wrong
+	if made == "" && wrong == "" {
+		wrong = "it has no hosts/" + look.Host + ", which is this machine"
+	}
+	if wrong != "" {
 		return []notice.Notice{{
 			Files: change.files, Kind: notice.Broken,
-			Text: "A change of the folder stays here: " + now.Wrong,
+			Text: "A change of the folder stays here: " + wrong,
 		}}, nil
 	}
-	leaves, err := look.leaves(ctx, seen, change, now.Makes[look.Host])
+	leaves, err := look.leaves(ctx, seen, change, made)
 	if err != nil || leaves {
 		return nil, err
 	}

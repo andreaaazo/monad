@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
 // TestAsksNixForEachMachine is each word that Nix gets, as a literal.
@@ -38,29 +39,57 @@ func TestAsksNixForEachMachine(t *testing.T) {
 	}
 }
 
-// TestTellsAFaultFromTheNetwork is why there is no verdict, or a bad one.
-func TestTellsAFaultFromTheNetwork(t *testing.T) {
+// TestSaysWhatIsWrong is what Nix 2.35 prints for each fault, and the line that the owner reads.
+func TestSaysWhatIsWrong(t *testing.T) {
 	t.Parallel()
 
-	for script, want := range map[string]struct {
-		kind error
-		text string
-	}{
-		`echo "error: a trace
-       error: attribute 'x' missing" >&2; exit 1`: {
-			judge.ErrMachine, "the folder does not evaluate: error: attribute 'x' missing",
-		},
-		`case "$*" in *attrNames*) echo '["bed"]' ;; *) echo "error: no disk" >&2; exit 1; esac`: {
-			judge.ErrMachine, "bed does not evaluate: error: no disk",
-		},
-		`echo "error: unable to download 'https://x': Could not resolve host: x (6)" >&2; exit 1`: {
-			judge.ErrFetch, "the folder cannot be judged without a network",
-		},
+	for said, want := range map[string]string{
+		`error: syntax error, unexpected ';'
+       at /nix/store/crjcjq5k6v05cm63h55hjqdg7ixvzmrl-source/flake.nix:1:48:
+            1| { outputs = _: { nixosConfigurations.a = { b = ; }; }; }
+             |                                                ^
+            2|`: "error: syntax error, unexpected ';' at flake.nix:1:48:",
+		`error:
+       … while calling the 'throw' builtin
+         at /nix/store/f3zh1ip1yl17xs6najxrf46fpnqgnp5h-source/flake.nix:1:103:
+            1| { outputs = _: { t = throw "Failed assertions:\n- one\n- two"; }; }
+             |                      ^
+            2|
+
+       error: Failed assertions:
+       - one
+       - two`: "error: Failed assertions: - one - two",
+		"error: " + strings.Repeat("x", 500): "error: " + strings.Repeat("x", 393),
 	} {
-		nix, _ := stand(t, script)
+		nix, _ := stand(t, `case "$*" in *attrNames*) echo '["bed"]' ;; *) cat >&2 <<'END'
+`+said+`
+END
+exit 1 ;; esac`)
 		_, err := nix.Makes(t.Context(), "/x")
-		if !errors.Is(err, want.kind) || err.Error() != want.text {
-			t.Errorf("%s: %v", script, err)
+		if !errors.Is(err, judge.ErrMachine) || err.Error() != "bed does not evaluate: "+want {
+			t.Errorf("it says %v", err)
+		}
+	}
+}
+
+// TestGivesNoVerdictWithoutAnAnswer is a Nix with no network, stopped, or not there.
+func TestGivesNoVerdictWithoutAnAnswer(t *testing.T) {
+	t.Parallel()
+
+	for _, said := range []string{
+		"unable to download 'https://x': HTTP error 503", "Could not resolve host: github.com",
+		"cannot open connection: Couldn't connect to server",
+	} {
+		nix, _ := stand(t, `echo "error: `+said+`" >&2; exit 1`)
+		_, err := nix.Makes(t.Context(), "/x")
+		if !errors.Is(err, judge.ErrFetch) || errors.Is(err, judge.ErrMachine) {
+			t.Errorf("%s: %v", said, err)
+		}
+	}
+	for _, end := range []string{"kill -TERM $$", "kill -KILL $$", "exit 2"} {
+		nix, _ := stand(t, end)
+		if _, err := nix.Makes(t.Context(), "/x"); err == nil || errors.Is(err, judge.ErrMachine) {
+			t.Errorf("%s: %v", end, err)
 		}
 	}
 	missing := &judge.Judge{Nix: filepath.Join(t.TempDir(), "nix")}
@@ -93,23 +122,19 @@ func TestKeepsTheSystemOfTheProfile(t *testing.T) {
 	}
 }
 
-// stand is a judge whose Nix is a script, and the words that it got.
-func stand(t *testing.T, script string) (nix *judge.Judge, said func() string) {
+// stand is a judge whose Nix is a story, and the words that it got.
+func stand(t *testing.T, story string) (nix *judge.Judge, said func() string) {
 	t.Helper()
 
-	folder := t.TempDir()
-	file, log := filepath.Join(folder, "nix"), filepath.Join(folder, "log")
-	script = "#!/bin/sh\necho \"$*\" >>" + log + "\n" + script + "\n"
-	if err := os.WriteFile(file, []byte(script), 0o700); err != nil {
-		t.Fatal(err)
-	}
+	log := filepath.Join(t.TempDir(), "log")
+	file := trial.Stand(t, "nix", "../trial/testdata/stand", "echo \"$*\" >>"+log+"\n"+story+"\n")
 
-	return &judge.Judge{Home: folder, Nix: file}, func() string {
-		said, err := os.ReadFile(log)
+	return &judge.Judge{Home: filepath.Dir(file), Nix: file}, func() string {
+		words, err := os.ReadFile(log)
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		return strings.TrimLeft(string(said), "\n")
+		return string(words)
 	}
 }

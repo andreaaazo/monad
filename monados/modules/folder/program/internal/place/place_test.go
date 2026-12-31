@@ -2,14 +2,15 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:cyclop,gocognit,gosec,maintidx // Names and fixtures are the specification.
+//nolint:cyclop,gocognit,gosec,maintidx,wrapcheck // Names and fixtures are the specification.
 package place_test
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
+	"syscall"
 	"testing"
-	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
@@ -49,7 +50,7 @@ func TestAFileIsWholeOrNotThere(t *testing.T) {
 	}
 }
 
-// TestOneProgramAtATime is a second one, which waits for the first.
+// TestOneProgramAtATime is a second one, which does not get what the first holds.
 func TestOneProgramAtATime(t *testing.T) {
 	t.Parallel()
 
@@ -58,26 +59,29 @@ func TestOneProgramAtATime(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-
-	second := make(chan error)
-	go func() {
-		again, holdErr := place.Hold(file)
-		if holdErr != nil {
-			second <- holdErr
-
-			return
-		}
-		second <- again()
-	}()
-	select {
-	case early := <-second:
-		t.Fatalf("two hold it at once: %v", early)
-	case <-time.After(100 * time.Millisecond):
+	if err = try(t, file); !errors.Is(err, syscall.EWOULDBLOCK) {
+		t.Fatalf("two hold it at once: %v", err)
 	}
 	if err = release(); err != nil {
 		t.Fatal(err)
 	}
-	if err = <-second; err != nil {
+	if err = try(t, file); err != nil {
+		t.Fatalf("once released, nobody gets it: %v", err)
+	}
+}
+
+func try(t *testing.T, file string) error {
+	t.Helper()
+
+	other, err := os.Open(file)
+	if err != nil {
 		t.Fatal(err)
 	}
+	defer func() {
+		if closeErr := other.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	}()
+
+	return syscall.Flock(int(other.Fd()), syscall.LOCK_SH|syscall.LOCK_NB)
 }

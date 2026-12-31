@@ -30,18 +30,20 @@ const (
 	// Shared is what the others are given.
 	Shared = "refs/monad/folder"
 
-	about    = "%s: %w"
-	all      = "--all"
-	differ   = "diff-tree"
-	drafts   = "index-*"
-	names    = "--name-only"
-	owned    = "refs/heads/" + Branch
-	pointer  = ".git"
-	quiet    = "--quiet"
-	readable = 0o644
-	reads    = "read-tree"
-	record   = "commit-tree"
-	verify   = "--verify"
+	about      = "%s: %w"
+	all        = "--all"
+	attributes = "* -text !eol !filter !ident !working-tree-encoding\n"
+	differ     = "diff-tree"
+	drafts     = "index-*"
+	names      = "--name-only"
+	owned      = "refs/heads/" + Branch
+	pointer    = ".git"
+	private    = 0o700
+	quiet      = "--quiet"
+	readable   = 0o644
+	reads      = "read-tree"
+	record     = "commit-tree"
+	verify     = "--verify"
 )
 
 var (
@@ -71,9 +73,10 @@ type Settings struct {
 
 // History is the one of a folder.
 type History struct {
+	git    *command.Command
 	folder string
+	place  string
 	drafts string
-	git    command.Command
 }
 
 // Open is the history of a folder: the first time, it begins.
@@ -81,13 +84,15 @@ func Open(ctx context.Context, settings *Settings) (*History, error) {
 	history := &History{
 		drafts: filepath.Dir(settings.Place),
 		folder: settings.Folder,
-		git: command.Command{
+		place:  settings.Place,
+		git: &command.Command{
 			Environment: []string{
 				"GIT_ATTR_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_SYSTEM=/dev/null",
 				"GIT_DIR=" + settings.Place, "GIT_WORK_TREE=" + settings.Folder, "HOME=/var/empty",
 				"LC_ALL=C", "PATH=" + os.Getenv("PATH"), "SSH_AUTH_SOCK=" + settings.Agent,
 			},
-			Name: settings.Git,
+			Folder: settings.Folder,
+			Name:   settings.Git,
 			Words: []string{
 				"-c",
 				"core.autocrlf=false",
@@ -117,8 +122,8 @@ func Open(ctx context.Context, settings *Settings) (*History, error) {
 	if err != nil {
 		return nil, fmt.Errorf("the history of the folder does not begin: %w", err)
 	}
-	if pointErr := history.point(settings.Place); pointErr != nil {
-		return nil, pointErr
+	if failed := errors.Join(history.point(settings.Place), asItIs(settings.Place)); failed != nil {
+		return nil, failed
 	}
 
 	return history, nil
@@ -151,7 +156,7 @@ func (history *History) Content(ctx context.Context, state, file string) ([]byte
 
 // Export writes the files of a tree or change in an empty folder.
 func (history *History) Export(ctx context.Context, state, into string) error {
-	err := history.apart(func(git command.Command) error {
+	err := history.apart(func(git *command.Command) error {
 		_, err := git.Text(ctx, reads, state)
 		if err == nil {
 			_, err = git.Text(ctx, "checkout-index", all, "--prefix="+into+"/")
@@ -186,7 +191,7 @@ func (history *History) Here(ctx context.Context) (string, error) {
 
 	var tree string
 
-	err = history.apart(func(git command.Command) error {
+	err = history.apart(func(git *command.Command) error {
 		_, err = git.Text(ctx, "add", "--force", all, "--",
 			".", ":(exclude,top)copied", ":(exclude,glob)**/"+place.Draft+"*")
 		if err == nil {
@@ -200,6 +205,19 @@ func (history *History) Here(ctx context.Context) (string, error) {
 	}
 
 	return tree, nil
+}
+
+// Midway says whether the owner is in the middle of a merge, or of the like: what the
+// folder holds then is no state of theirs, and Git counts on its index.
+func (history *History) Midway() (bool, error) {
+	for _, mark := range []string{"MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge"} {
+		_, err := os.Stat(filepath.Join(history.place, mark))
+		if err == nil || !errors.Is(err, fs.ErrNotExist) {
+			return err == nil, err
+		}
+	}
+
+	return false, nil
 }
 
 // On is the branch of Git that the folder is on, or no name.
@@ -237,7 +255,7 @@ func (history *History) Unlock() error {
 }
 
 // apart uses Git with an index of its own, so that the one of the owner stays.
-func (history *History) apart(use func(git command.Command) error) error {
+func (history *History) apart(use func(git *command.Command) error) error {
 	folder, err := os.MkdirTemp(history.drafts, drafts)
 	if err != nil {
 		return fmt.Errorf("a draft of the folder: %w", err)
@@ -277,6 +295,22 @@ func (history *History) point(target string) error {
 	default:
 		return fmt.Errorf(about, file, ErrOther)
 	}
+}
+
+// asItIs tells Git to change no file on its way in or out, whatever the folder says in a
+// file of its own: the state that is judged is the one that the folder holds.
+func asItIs(history string) error {
+	file := filepath.Join(history, "info", "attributes")
+
+	have, err := os.ReadFile(file)
+	if err == nil && string(have) == attributes {
+		return nil
+	}
+	if err = os.MkdirAll(filepath.Dir(file), private); err != nil {
+		return fmt.Errorf("the attributes of the history: %w", err)
+	}
+
+	return place.Write(file, []byte(attributes), readable)
 }
 
 func split(printed []byte) []string {
