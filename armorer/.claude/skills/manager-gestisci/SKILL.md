@@ -48,8 +48,9 @@ When two rules conflict, the first wins:
 2. The principles and the design characteristics of the project.
 3. The best practice, at its source, of the subject; then the choice easier to undo.
 
-A choice you make is written where its session writes it, as "the manager session, on the
-user's delegation", never as the user's.
+Never choose an option that an ADR rejected, unless its context changed; then say what
+changed. A choice you make is written where its session writes it, as "the manager session,
+on the user's delegation", never as the user's.
 
 ## What starting this skill allows
 
@@ -67,7 +68,8 @@ and this one pushes. It never covers:
   project keep for the user, or a new line for a skill or for `CLAUDE.md`, without the
   user's own yes on that point: the work ships without that part, or stops before its merge;
 - a push to the default branch, a forced one, or a change to the settings of the forge;
-- a release, a published version, money, a real disk, a higher privilege;
+- a release, a published version, or a merge that starts one or a deployment, unless the
+  user said so when they started this skill; money, a real disk, a higher privilege;
 - an action denied to you or to another session, by another way or through another
   session, and the permission prompt of another session: the action waits for the user;
 - the commits of the user, and what they changed and did not commit;
@@ -79,7 +81,7 @@ and this one pushes. It never covers:
   (`claude agents --json --all --cwd <its path>`: without the path it lists those of every
   repository of the machine), the worktrees, the branches here and on the forge, the open
   pull requests and issues, and the last runs of the default branch. Another session that
-  runs this skill is on the board: stop, and name it.
+  runs this skill is on the board: name it, and, but for `stato`, stop.
 - Read the log of the last run, `~/.local/state/monad/board.md`, and keep it: for each
   work its session, worktree, commit, pull request, what it waits for, and your choices.
   It holds no secret, and lets a run that was cut go on with no second session for a work.
@@ -94,8 +96,9 @@ and this one pushes. It never covers:
   from the root of its project. The brief says, and nothing more:
   - what is asked and why; what is decided already, and by whom; what stays out;
   - the sessions that touch near files, and the number of the ADR it may take;
-  - questions come here with `SendMessage`, all together, each with its options and the
-    one it recommends, instead of `AskUserQuestion`;
+  - questions come to this session, which the brief calls by its name and its id, with
+    `SendMessage`, all together, each with its options and the one it recommends, instead of
+    `AskUserQuestion`;
   - whole checks and virtual machines run one at a time on the whole machine, each as
     `flock ~/.local/state/monad/heavy.lock <command>`, in the background: make that folder
     before the first session;
@@ -109,8 +112,8 @@ and this one pushes. It never covers:
 
 - Sessions write to you: ask with `notify_when_idle`, and never poll one. Wait in the
   background only for what cannot write, as a pull request.
-- Answer every question of a message at once. An answer that changes what the user had
-  approved says so, and goes in the report.
+- Answer every question of a message at once. An answer never changes what the user
+  approved: that point waits for them, and goes in the report.
 - A red of the default branch: read its log first. A chance of the network needs nothing
   when the next run is green; any other gets `/sre-indaga` at once, in a session of its
   own. No delivery waits for it.
@@ -129,6 +132,10 @@ and this one pushes. It never covers:
   method that the forge allows. Read the whole answer of a push that fails before a second.
 - Wait only for its own checks, never for those of the default branch. When the forge wants
   the branch up to date, the works enter one at a time.
+- Wait for every required check, also one that starts only after other jobs, never only for
+  those that exist. With no check at all, the work stops at its pull request, and the report
+  names it. For a one-way door that the user approved, the backup and the test that its plan
+  names come before the merge.
 - Red: a chance of the network is run again once; a fault goes back to its session, with
   the log.
 
@@ -155,8 +162,7 @@ has none: a question answered, a work that another replaced, one that nobody own
   running; the settings of the forge as you found them.
 - At most 200 words, with no question:
   1. what is in the default branch, by pull request, and whether it is green;
-  2. what you decided that the user may not expect, first what changes a thing they had
-     approved, and how to go back;
+  2. what you decided that the user may not expect, and how to go back;
   3. what was not verified;
   4. what only the user can do, each with its command and when it is needed; "nothing"
      when it is so.

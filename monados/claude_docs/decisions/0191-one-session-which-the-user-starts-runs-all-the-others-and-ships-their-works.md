@@ -49,7 +49,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
-| It decides what the user would not | their choices win; the report says what changes one | a hope |
+| It decides what the user would not | their choices win; the report says what it decided | a hope |
 | A work is lost with its session | "Close": the default branch compared with the work, then the notes saved | #501 to #503, closed so, none lost |
 | Two managers at once | "The board" stops the second | a hope |
 | It acts on a false fact | each fact that carries a choice is read that day | a hope |
@@ -60,7 +60,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- One critic, normal level, 9 findings, all accepted. The strongest, both blocking: a one-way door could merge on the word of the manager, and its delivery dropped the gates of `/consegna`. Now the first waits for the user, and those gates hold.
+- Two critics, normal level, 15 findings, all accepted. The strongest, both blocking: a one-way door could merge on the word of the manager, and its delivery dropped the gates of `/consegna`. Now the first waits for the user, and those gates hold.
 
 ## Consequences
 
