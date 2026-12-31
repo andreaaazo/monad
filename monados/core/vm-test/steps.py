@@ -487,11 +487,9 @@ def lose_the_data(read: Read, host: Host) -> list[str]:
             "rooted",
         ),
         "cleanup-once-it-is-back": (
-            (
-                f"{ROOT} systemctl start default.target;"
-                " systemctl is-active nix-leftovers.service"
-            ),
-            "active",
+            f"{ROOT} systemctl start default.target; "
+            + within(60, "systemctl is-active --quiet nix-leftovers.service"),
+            "0",
         ),
         "rooted-once-it-is-back": (f"{ROOT} cat {host.kept}/rooted", "rooted"),
         "cleanup-in-the-same-start": (
@@ -557,7 +555,8 @@ def break_a_version(read: Read) -> list[str]:
                 " started=$(readlink --canonicalize /run/booted-system);"
                 " PATH=$runs/sw/bin; systemctl stop nix-leftovers.service;"
                 " rm --recursive --force /run/nix-leftovers"
-                f" /nix/var/nix/flushed; {breaks};"
+                " /nix/var/nix/flushed;"
+                f" systemctl reset-failed nix-leftovers.service; {breaks};"
                 f" systemctl start nix-leftovers.service; {mends}'"
             ),
         )

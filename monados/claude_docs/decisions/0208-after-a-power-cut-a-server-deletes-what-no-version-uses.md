@@ -43,7 +43,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   start takes them away, and cleans if they differ.
 - When it fails or passes its 10 minutes (not tried) Nix answers. No switch waits.
 - It deletes only when each version is whole, on the disk and in Nix's database. Else it runs `--verify`
-  alone, which still counts a gone path that another uses (trial), and names `--repair`, which needs the
+  alone, which still counts a gone path that another uses (trial), and names `--repair`, which needs a
   network.
 - With a data disk out it fails until it is back.
 - A cut between `test` and `switch`: the version tested has no root, and is fetched again.
@@ -61,7 +61,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | It deletes what a root keeps | the two above | `test:host` |
-| A path built with a root, cut at once, stays empty | no step of ours makes one | – |
+| A path built with a root, cut at once, stays empty | no step makes one | – |
 | A cut instead of the restart of a trial, and a cleanup that fails: `confirm` refuses a good version | it goes back, and is tried again; a silent failure would leave empty paths | – |
 
 ## Confirmation
@@ -70,7 +70,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- Silent with a data disk out, run again in a switch, slower updates, a file that others make false: accepted.
+- Silent with a disk out, run in a switch, slower updates, a file that others make false: accepted.
 
 ## Consequences
 

@@ -69,7 +69,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   changed in it, `--update` the newest release too: its lock follows `stable`, so releases alone, as the user wanted.
   `folder = false`, on servers, whose folder is their host alone: null, so `nh os switch` alone stops.
 - How `stable` moves is in `claude_docs/topics/release.md`.
-- Nix remembers a branch for an hour: `--refresh` asks again.
+- Nix remembers a branch an hour: `--refresh` asks again.
 
 ## Rejected
 
