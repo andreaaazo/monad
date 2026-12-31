@@ -281,15 +281,19 @@ you start. **No way back** marks what nobody can undo.
 10. Bring the files of the server into your folder, as the numbered steps of the photo say: every update is
     made from them.
 11. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and
-    no line names a command. The server is ready for your files.
+    no line ends with `type:`. The server is ready for your files.
 
 ### From Then On
 
 - Until a copy of your files is elsewhere, and gave you one back, keep nothing on the server that is
   nowhere else.
 - Once a week, and after each power cut, enter and read the first lines: nothing else tells you that a
-  disk died.
-- Once a month do step 4 of "After" again, and type `df -h`: no disk is near 100%.
+  disk died or is nearly full, that a service failed, or that the clock is wrong. It is well when they
+  say `disks: whole` and `services, clock, space: no fault`.
+- When they name the clock, and the time they show is wrong, type `sudo date --set 'YYYY-MM-DD HH:MM'` with
+  the time of now in it. Then, in any case, `sudo systemctl restart chronyd`, and enter again after a minute: if
+  they still name it, your network blocks the time.
+- Once a month do step 4 of "After" again.
 - If it hangs, and neither the network nor its keyboard wakes it, turn it off and on by its button, and
   write down the day: one hang is the reason to give it a timer that restarts it.
 

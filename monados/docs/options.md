@@ -1166,6 +1166,38 @@ true
 
 
 
+## monad\.health\.enable
+
+
+
+Whether to enable the state of a machine that nobody watches, told to who enters by SSH or on its screen: each failed service, a clock that no time server has confirmed since the start or for nine hours, each file system with less than a tenth of its room left, and the command that says more\. With no fault it says so in one line\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/health/options\.nix](../modules/health/options.nix)
+
+
+
 ## monad\.home\.enable
 
 
@@ -2050,8 +2082,6 @@ true
 
 
 ## monad\.keyboard\.layout
-
-
 
 Layout printed on the keyboard of the machine, as named by XKB: ` us `, or ` ch ` for the Swiss German one\. It is a layout, not a keyboard: two machines can have the same one\. A keyboard that ` monad.home.keyboards ` lists has its own in the desktop\.
 
