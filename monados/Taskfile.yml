@@ -98,7 +98,8 @@ tasks:
       - task: go:fmt
         vars:
           MODULE: "{{.FOLDER}}"
-    desc: Format the Go code of the installer, the disks, the guard and the folder
+    desc: >-
+      Format the Go code of the installer, the disks, the guard and the folder
   fmt:check:
     cmds:
       - task: go:fmt:check
