@@ -43,7 +43,8 @@ constant, and not verified on a source. Every other fact names its source.
 - Compare side by side, on the same content and at the same size: a choice is made
   looking at the comparison, never at one image remembered against another.
 - Render the worst case too: the longest text and the shortest, the longest language, the
-  most data, the smallest window, the largest text, each theme and density.
+  most data, each theme and density, and the smallest window with the largest text, the two
+  together, once with a layer open.
 
 ## Colour
 

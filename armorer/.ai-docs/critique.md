@@ -81,7 +81,8 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
 ### Rebuttal
 ```
 
-- Brief, reply and rebuttal are word for word: anyone can rerun them against a verdict.
+- Brief, reply and rebuttal are word for word, but for the paths of the machine, written
+  `<repo>` and `<scratch>`: anyone can rerun them against a verdict.
 - With no subagent, the first line alone, then "No subagent ran."
 - `Plan` adds the line `- Plan:`, the options it found that the author did not and the
   choices it changed; a trial, `- Trials:`, each hypothesis with its result rerun.
@@ -110,7 +111,10 @@ The skill reruns the evidence of each finding, then writes one verdict with its 
 - A mutation trial, general-purpose and in its own scratch copy, makes four to six small
   faults (a value changed, a condition inverted, an element left out), runs the unit tests
   of "Commands" of `CLAUDE.md` and `AGENTS.md` on each, and returns the test that failed
-  or "survived". A survivor is accepted with the test that kills it, or rejected with the
+  or "survived". Where a script has already changed each value alone, its faults take two
+  places together (a rule loosened the same way wherever it is written, two checks made one, a
+  condition moved to its neighbour), and a new kind of a record is tried with each rule that
+  the old ones keep. A survivor is accepted with the test that kills it, or rejected with the
   job that sees it; one that changes words alone is accepted once the doc of its path names
   those words among what no test holds.
 - Never in an isolated worktree of its own: it reads the worktree of the work, with what

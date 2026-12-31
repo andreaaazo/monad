@@ -169,7 +169,8 @@ from one release to the next.
   (principle 4).
 - A test that only CI runs, among the long tests, is named as such, with its job.
 - A refusal or a check of a value is tested with a value just past its edge, not only
-  with one far from it.
+  with one far from it, and on both sides: what does not reach a limit is never written as
+  if it did, and what reaches it never as if it fell short.
 - A function that returns a list, a map or bytes it keeps returns a copy: a test changes
   what it got, then asks again.
 - An assertion compares with the value its spec or decision states, written as a
@@ -185,9 +186,15 @@ from one release to the next.
   place of another keeps the count.
 - A test that compares a text with the data goes both ways, from the data to the text and
   back, and reads where each name stands: the entry that speaks of it, its heading, as
-  "Removed", and the newest one when there are two.
+  "Removed", and the newest one when there are two. Two texts that show one value are
+  compared with each other too: each can be true alone, and differ in its decimals.
 - A test that looks an entry up, by its name, its place or a value it holds, says which one
   is missing: a panic stops the program, and hides the tests that had not ended.
+- A random test proves only what its generator can type: each case found by hand is typed by
+  the generator too, and the test fails when a part leaves it.
+- A test that ends something while it works, as a context or a process, also sets by hand the
+  moment before the part that waits knows it: an order that only a busy machine gives is
+  never left to a clock.
 - A check that reads the output of another command fails when that command fails: what a
   failed download gives has a SHA-256 too.
 - A check that is moved or removed keeps what it proved before, or the change says what
@@ -204,8 +211,16 @@ from one release to the next.
   value in each theme and mode, and a description (principle 3). A literal visual value in
   a component (a colour, a size, a duration, an easing) where a token exists, or should,
   is a fault.
+- A published name is read by who has the package alone: it says its use, never its size or
+  its value unless a decision names the exception, means one thing in the whole package, and
+  is true in every state and medium that its description lists.
 - The description of a token is true in every medium that draws with it, or names those
-  where it holds: it is read against the signed drawing of each.
+  where it holds: it is read against the signed drawing of each. So is a rule that a page
+  gives for every medium, against the values of its tokens in each and the examples of the
+  other pages: where one breaks it, the rule names that case.
+- Two published sentences never claim opposite things of one thing: each one written or
+  changed, a description, a `why`, a line of `README.md` or of `docs/`, is read beside every
+  other that has its noun.
 - A component reads semantic or component tokens, never a primitive; a primitive that
   changes moves every token that aliases it, and the change names them.
 - The tokens are data in the format and version the project pins; the code reads what is
@@ -223,9 +238,16 @@ from one release to the next.
   system, in the same change.
 - A limit that a design accepts, and that whoever uses the system can meet, is written in
   the doc they read, in the same change.
-- A rule that a doc gives to copy is tried as its reader copies it: after a value of their
-  own, beside the other rules that the doc gives, and on the medium as it comes by default,
-  as a page printed without its grounds.
+- A rule that a doc gives to copy is tried as its reader copies it: each value taken from
+  its words and none added by hand, after a value of their own, beside the other rules that
+  the doc gives, on a page with no attribute and in a section with one, in another place than
+  ours, as another folder or another origin, and on the medium as it comes by default, as a
+  page printed without its grounds. What then fails without a word is in that
+  doc, and a number it gives as an example is worked out from the rule by a test.
+- What a doc says that a class does is tried on each element that a page would put it on,
+  alone and beside a common reset, with the longest word in the smallest window.
+- A schema that others read is compiled by a validator of another language, as its readers
+  have it by default, each time the schema changes.
 - A component is complete: its anatomy, variants, sizes and every state, each rendered in
   each theme and covered by a reference image. Its states are declared once, as data with
   real content, and its renders, its reference images, its tests and the showcase read
@@ -263,8 +285,12 @@ requires.
   each platform, read in a test.
 - Text scales to the largest size the platform offers without loss; the layout holds at
   the smallest window, with the longest content.
+- A part that takes its size from what is around it is drawn too in a parent that stretches
+  it, in one narrower than it needs, in one as wide as its content (a flex row,
+  `fit-content`), and with a margin of the product on its elements.
 - What opens over a page is seen after it opened too: after a scroll, a resize and at the
-  largest text, with every entry reached by the keyboard.
+  largest text in the narrowest and in the lowest window, with every entry reached, and all
+  of its text read, by the keyboard.
 - Motion: durations and easings from the tokens, a purpose for each, and a reduced
   variant; nothing flashes.
 - A default of `.ai-docs/crit.md` has its reason from the brief (principle 20).

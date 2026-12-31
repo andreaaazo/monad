@@ -45,6 +45,9 @@ builds on. Hold yourself to this:
   count; what it means comes after "Reading".
 - What a cited source says against a reading stands beside it; a count, or "none has it",
   is checked on each option, seen; a threshold of your own is called yours.
+- What the project has, lacks, refused or put off, and the rule under test, are quoted from
+  the doc of their area, its Open points included: each rule of that doc that the evidence
+  touches has its row.
 - Limits said: the size of the sample and who is missing from it, the bias of the
   recruiting, of a leading question, of what people say about themselves.
 - An insight is not obvious and changes what the work should do ("they do X because Y,
@@ -153,8 +156,9 @@ order:
 5. **Findings**: for a plan, the guide; otherwise each observation, pattern or finding
    with its evidence and its count. In a landscape or an evaluation, each finding is two
    lines, `Observed:` with its evidence and its count, and `Read:` with what it means for
-   the work. In a landscape, the criterion a runner-up loses on is checked on the winner
-   too, its result written beside it.
+   the work. In a landscape, one stated test settles every row that rests on the same kind
+   of evidence, and the criterion a runner-up loses on is checked on the winner too, its
+   result written beside it.
 6. **Insights**, for a synthesis: each with its evidence and how sure it is.
 7. **Opportunities**: each from an insight or a finding.
 8. **Open questions**: what this research could not answer, and the study that would.

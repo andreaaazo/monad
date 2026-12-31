@@ -79,5 +79,3 @@ each increment is read rule by rule against `homes.psv`, and its report says wha
 
 - **Two descriptions name two other tokens:** the pressed primary and destructive actions, which name
   `edge.rest` and `edge.pressed`. No increment has them yet.
-- Two lines on where a rule goes, for `CLAUDE.md` and `/implementa`, wait for the yes of the user:
-  "To decide" of the design.

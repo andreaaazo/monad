@@ -121,7 +121,7 @@ Each decision, of an ADR or of a report:
 | --- | --- |
 | The code changed, or moved without its doc | the doc of its path, replacing the old text; `overview.md` when a connection changed |
 | A decision with real alternatives, which the user took or which is costly to undo | an ADR from `templates/adr.md`, attacked by a critic, and its line in the register; any other choice goes into the doc of its path, with its reason |
-| A decision changed | a new ADR with "Supersedes: NNNN", and the status of the old one; when only a line of it changed, a new ADR whose Context names that line, and which wins on it; first search `.ai-docs/decisions/` for the words of what goes, and name each ADR in force that asks for it |
+| A decision changed | a new ADR with "Supersedes: NNNN", and the status of the old one; when only a line of it changed, a new ADR whose Context quotes each line it wins on, and answers its reason; first search `.ai-docs/decisions/` for the words of what goes, and name each ADR in force that asks for it |
 | A module was added, or removed | its doc from `templates/module.md`, and its line in `.ai-docs/overview.md`; or both deleted, and its ADRs "Deprecated" |
 | A choice of design the user signed off: the brief, a route, the mark, a name, a grammar of names, a theme, the accessibility target | its ADR, area `design` or the path of the system, "Decided by: user"; its fact of today in `.ai-docs/topics/design.md`, from `templates/design.md`, and its row of "Engagement" there |
 | An open point | the "Open points" of its doc, deleted once resolved |

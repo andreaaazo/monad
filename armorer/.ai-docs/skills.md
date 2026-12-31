@@ -151,6 +151,11 @@ crit (ADR 0016).
   the data or the code, and none for its words, and a mutation trial takes a survivor made of
   words alone once a doc names it (the session `manager-sessioni-claude` decided each,
   delegated by the user).
+- Reports from 2026-12-24 to 2026-12-30 propose some seventy lines and call them waiting. On
+  2026-12-31 the user decided: in are those whose fault came back at least twice, joined where
+  they said one thing, and out are the others. Which went where, with the two cases of each,
+  and why each of the rest fell: `.ai-docs/reports/reviews/2026-12-31-implementation-skill-lines.md`.
+  A fault of a line left out that comes back is its second case: propose it again, with both.
 - When the bar of `/revisiona` changes, name `/revisiona eval` to the user; when the bar
   of the crit changes, `/direzione-critica eval`.
 
@@ -160,7 +165,7 @@ crit (ADR 0016).
 | --- | --- | --- | --- | --- |
 | every skill | 3 | 0 | 0 | 2026-12-21, `/sistema-progetta`, below |
 | `/ricerca-analizza` | 2 | 0 | 0 | 2026-12-19: a plan asked about participants before saying a plan is a study with people; a landscape of the system's colour started from a deferred application. Phase 1 now says what the mode delivers; Phase 2 respects the recorded scope (`.ai-docs/reports/research/2026-12-19-landscape-chromatic-direction.md`) |
-| `/implementa` | 0 | 2 | 0 | 2026-12-30: a test left to a clock the order in which a context and its page end, and the browser package says two things of that end. CI was red by chance, on a commit of documents. The line that would have caught it waits for the yes of the user (`.ai-docs/reports/incidents/2026-12-30-end-of-a-browser.md`), as does the one of the same day on the decimals of pairs (`.ai-docs/reports/incidents/2026-12-30-decimals-of-pairs.md`) |
+| `/implementa` | 0 | 2 | 0 | 2026-12-30: a test left to a clock the order in which a context and its page end, and the browser package says two things of that end. CI was red by chance, on a commit of documents. The checklist of `/revisiona`, "Tests", now has the line that would have caught it (`.ai-docs/reports/incidents/2026-12-30-end-of-a-browser.md`). The one of the same day on the decimals of pairs stayed out, with one case alone (`.ai-docs/reports/incidents/2026-12-30-decimals-of-pairs.md`) |
 | `/sistema-progetta` | 1 | 0 | 0 | 2026-12-21: the report of the colour engine said the rejected solver passes every pair, and left out three constraints it fails, which its own `source/constraints.txt` records. "Role and bar" now asks that each check is reported whole (`.ai-docs/reports/systems/2026-12-21-colour-engine.md`) |
 
 ## Open points
@@ -171,6 +176,7 @@ crit (ADR 0016).
   findings 1 to 6 of `.ai-docs/reports/reviews/2026-12-24-style-sheet.md`, and a filled button
   whose ring of focus has the colour of its fill, since the line of the checklist on every
   link and control was missed three times.
-- Two lines of the checklist have no case either: on a text compared with the data, and on an
-  entry looked up. The faults to seed are in `source/faults.py` of the reviews of 2026-12-24
+- The lines of 2026-12-31 have no case yet; the faults to seed are the cases that their report
+  names. Nor have two older lines of the checklist: on a text compared with the data, and on an
+  entry looked up. Their faults are in `source/faults.py` of the reviews of 2026-12-24
   `canvas-tokens` and `implementation-data-step-role`.

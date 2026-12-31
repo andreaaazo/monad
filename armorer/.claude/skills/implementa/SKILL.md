@@ -54,6 +54,11 @@ Hold yourself to this:
   (its locks, its CI configuration), or from what the machine has; the report names it.
 - Verify each agreed option again on its pinned source, by `.ai-docs/sources.md`. Stop
   on one that no longer holds or breaks a principle, say why, and go on with the others.
+- Compare what was agreed, and each list of rules or cases that it drew from the docs,
+  with those docs and with each ADR "Decided by: user" of its area and of the areas above
+  it: stop on a point that leaves what one asks, even when another ADR chose it, unless the
+  user decided that one and it quotes the line it wins on; what they sign and the list
+  leaves out, or says in less, is asked or named in the report.
 - Name the door of each point, by the checklist. A one-way point is written only with its
   migration plan, its backup and its test before the release: otherwise stop on it.
 - Set the level of the run, by "The level of a run" of `.ai-docs/critique.md`. List
@@ -71,23 +76,46 @@ Hold yourself to this:
   the code written, in a scratch copy, and see a test fail; one that no test holds goes
   into the report. A script lists them from the diff, each on its own even where one line
   holds several: a list by hand leaves out what its author does not think of. Replace each
-  with a near one too, narrower and wider, and give each check one input of the size, place
-  and kind it meets in real use. A check that reads a list gets the faulty item first and
-  not only last, two items that differ in one field alone, and items in an order that no
-  sort gives. Its fixtures differ in every field of their type, the ones the code must not
-  read included, and stand on both sides of each limit and sign it compares.
+  with a near one too, narrower and wider, a pattern without each of its ends, a loop cut to
+  its first item and to its last, a name compared in any case, and what a test picks by name
+  with nothing to pick; and give each check one input of the size, place and kind it meets
+  in real use. A check that reads a list gets the faulty item first and not only last, two
+  items that differ in one field alone, and items in an order that no sort gives. Its
+  fixtures differ in every field of their type, the ones the code must not read included,
+  and stand on both sides of each limit and sign it compares.
+- A trial of a fault, and any program that may never end, runs under a cap of memory and
+  time, command by command: a stop by the cap is a fault seen.
 - A check whose code changes: run the old and the new on the same faults, with each state
   its input can hold. What only the old one refuses is refused again, or the doc of its path
-  names it.
-- A sentence that tells a reader what to do, in `README.md` or in a schema: a test holds
-  what it takes from the data or from the code (a name, a value, a list, a link, a
-  selector), both ways. Its words have no test of their own, since a copy of a text fails at
-  each rewording: name them among what no test holds in the doc of its path, and
-  `/revisiona` reads them. A rule written in two places is whole in both.
+  names it. Where the new one cleans what it reads, as a path made shorter, each thing that
+  it takes away is a fault of the list.
+- A test that works out what is true apart from the code never takes a refusal of the code
+  as true: it works that out too.
+- A text that the code writes for a person is printed for each listed case, and read beside
+  its data as its reader does: a test that works it out by the rule of the code passes the
+  same mistake. What a refusal tells to write is obeyed on the text that was refused, never
+  on a clean one, until a text is taken; then that text is read.
+- A sentence that tells a reader what to do, in `README.md`, in `docs/`, in a description or
+  in a schema: a test holds what it takes from the data or from the code (a name, a value, a
+  list, a link, a selector), both ways. Its words have no test of their own, since a copy of
+  a text fails at each rewording: name them among what no test holds in the doc of its path,
+  and `/revisiona` reads them. A rule is written in one place, and the others link to it.
+- A rule that moves to another file, or leaves `.ai-docs/` for a page: the report has a row
+  for each clause of the old text and of the "Decision" of its ADR, old words beside new, or
+  why it stays inside; it names each word that changes who or what the rule binds.
+- An example that the project keeps as right, and what a page tells its reader to write, are
+  given, whole, to the reading or the check of the project that judges them, when there is
+  one, and are taken.
+- A file made to be copied is filled, by its own instructions alone, with two more real
+  results, one that goes the other way and one with the longest words: each copy is looked
+  at, and read for what is false of its result, as its date, its source or its conditions.
 - At the full level, then launch the mutation trial of "Subagents" of
   `.ai-docs/critique.md`, and rerun each survivor.
-- Rewrite the doc of each path, and write the ADR of each decision that passes the bar, by
-  `.ai-docs/README.md`. What is not verified or not done, or what else you find, goes
+- Rewrite the doc of each path, and each comment that a tool prints as documentation,
+  and write the ADR of each decision that passes the bar, by `.ai-docs/README.md`. List each
+  limit that the work accepts, from its ADRs, its open points and the misses its tests
+  expect, with the line of `README.md` or of `docs/` that tells it: one with no line is
+  written there. What is not verified or not done, or what else you find, goes
   into "Open points" and your report.
 - Read the whole diff against the checklist, and fix what you find. For a change that
   reaches a deployment, compare the surface of each system it reaches, before and after,

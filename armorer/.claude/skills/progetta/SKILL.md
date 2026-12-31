@@ -46,8 +46,9 @@ own systems for years. Hold yourself to this:
 - Each check it ran, those of the `Plan` subagent included, is reported whole: every
   result that goes against a choice or a claim of the design is named in it.
 - Each command the report gives was run as it is written there; each claim of what a
-  check sees, or that something is the only one, was tried with one case outside it; each
-  claim that nobody measured or saw something, by a search of the reports of its subject.
+  check sees, or that something is the only one, was tried with one case of each kind
+  outside it; each claim that nobody measured or saw something, by a search of the reports
+  of its subject.
 - A design that replaces an earlier one keeps each check and each doc change of it, and
   each consequence of its ADRs, or names what it drops; for a dropped check, it seeds the
   fault that check caught and names the test that now fails.
@@ -125,7 +126,7 @@ Read everything before you design anything:
   of every path the change touches.
 - Each word the design makes true (a name added, a choice now accepted, a refusal taken
   away) is searched in the docs and the ADRs of the base it builds on: each line it makes
-  false is in the plan.
+  false is in the plan, by file and line, and so is each it leaves as it is, with the reason.
 - The earlier designs of the same subject in `.ai-docs/reports/designs/`. A report is
   a photo of its date: verify each of its facts again before you use it.
 - The design review the arguments name by path, or else the latest of the same subject,
@@ -189,16 +190,21 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
   found that you did not joins your list and is weighed; each choice where it differs is
   argued in the report.
 - Cut the plan into increments: each one a pull request that is green and reverted
-  alone, in the order they ship, so that `/implementa` takes one at a time.
+  alone, in the order they ship, so that `/implementa` takes one at a time. Each
+  group of files of an increment that could stand without the rest is tried alone: one that
+  stays green is an increment of its own.
 - Argue each choice as "An argued choice" of `.ai-docs/README.md` says.
 - Give its tests: the level of each, and what runs on the machine of the user (the fast
   checks and the unit tests of "Commands" of `CLAUDE.md`) and what only in CI. For each
   value and condition the design writes, name the test that fails when it is changed or
-  deleted. Try it in a scratch copy; one that no test holds is said in the report. Each
+  deleted. Try it in a scratch copy, with faults that a script lists from the draft, as
+  `/implementa` says, in its words and in the limits its own tests compare too; one that no
+  test holds is said in the report. Each
   goal is broken too, in the code that keeps it, even where the change does not touch that
   code. Each example a test refuses differs from an accepted one in one part alone. A
   function that reads a file or takes an input is also tried with each member left out, and
-  with an empty and a partial input: each is refused by name, or the design says why not.
+  with an empty and a partial input: each is refused by name, or the design says why not. A
+  value given in a unit that its reader may not have says what one of it is worth there.
 - What the design says of another work, what it can leave as it is and what it must do, is
   tried: the signed data of that work laid over the draft, alone and with the other works,
   what comes out compared with what that work signed, and each test that fails named, with

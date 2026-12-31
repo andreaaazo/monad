@@ -171,6 +171,9 @@ an agent only when the user asks (ADR 0001).
 - Read `.ai-docs/README.md` before you write there.
 - A change to the code rewrites the doc of its path, in the same change; a decision that
   passes the bar of an ADR gets its own, in the same turn.
+- A rule on how to use Armorer has one home, outside: the description of the one thing it
+  is about, or the page of `docs/` that joins several. The increment that ships it writes it
+  there, and leaves in `.ai-docs/` its reason, the rejected options and a pointer.
 - Learn once: what you had to read in the code because its doc did not say it goes into
   that doc, the idea and its reason, never a copy.
 - When the user shows a fault a skill let pass, write its row of "Escapes" of

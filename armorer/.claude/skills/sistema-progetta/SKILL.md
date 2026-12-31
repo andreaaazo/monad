@@ -45,7 +45,13 @@ this:
 - Each check it ran is reported whole: every failure its output records is named in the
   report and in the reply, those of a rejected option included.
 - The runner-up the user is shown is drawn at its best layout, with every part the chosen
-  one has: a part it cannot hold is shown failing, never left out.
+  one has: a part it cannot hold is shown failing, never left out. Where it has values to
+  choose, they are the best by the very measure that judges it, found by a search the report
+  keeps. The side called today is checked rule by rule against its signed text before anyone
+  judges it, at every width shown, so that a rule loses for what it says and never for how it
+  was drawn.
+- A plate says by itself what each part of it is, in its key and its titles, and holds the
+  comparison its sentence claims: it is read once with the report closed.
 - Each sentence of a sample is checked on its data, a cause and a comparison as much as a
   figure, and the report says how.
 - A form for data is tried on every real result the project keeps, in whole pieces with
@@ -66,14 +72,17 @@ this:
   report with its reason.
 - A check that never failed proves nothing: each claim the report draws from a check has a
   fault planted against that very claim, seen to be caught; a state no check reaches is
-  named, never counted as passed.
+  named, never counted as passed. A rule is proved by its effect, not by a page that obeys
+  it: beside each check, the report shows a page that passes and fails its reader, and one
+  that fails and serves them, or says that neither was looked for.
 - The question of a sign-off names each cost the report writes of what is signed, and each
   thing that disappears from a screen, with its render.
 - A check proves a criterion only once a seeded fault made it fail: one fault for each
   way the criterion can break (a thing added, changed or removed), named in the report
   with what the check said.
 - A goal is met only on the renders, states and sizes where it was checked: the report
-  names them, and those left unchecked.
+  names them, and those left unchecked. A distance, a contrast or a limit is given for every
+  kind of sight, theme and state the request names, or the sentence says for which it holds.
 - A kept render has the colours of its source: one pixel of each surface it shows is read
   in the kept file and compared with its token.
 - Every page and image the report keeps goes through the checks of words and of colours,
