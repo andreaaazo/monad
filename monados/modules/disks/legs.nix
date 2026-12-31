@@ -31,6 +31,8 @@ let
 
   reading = "monad-disks-read";
 
+  renewing = "monad-disks-replace";
+
   md = server.fastStack == "md";
 
   mirrors = lib.optionals (!server.alone) (
@@ -129,6 +131,7 @@ in
     partition
     partners
     reading
+    renewing
     results
     returning
     setsOf
