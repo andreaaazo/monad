@@ -739,8 +739,7 @@ func (machine *server) torn(set *declared, mount, entries string) []string {
 }
 
 // trailed says why a good disk is copied again: the start found it one update of md apart. A leg
-// that
-// entered its array since, and left it, is out for another reason.
+// that entered its array since, and left it, is out for another reason.
 func (machine *server) trailed(entry string, held *member) string {
 	if !machine.trails(held) {
 		return ""

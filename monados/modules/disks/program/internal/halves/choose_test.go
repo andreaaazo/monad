@@ -154,8 +154,7 @@ func (d *disk) alike(other *disk) bool {
 }
 
 // endedWith says that one update was the last of both, or was cut between two whose numbers md
-// gives
-// once.
+// gives once.
 func (d *disk) endedWith(other *disk) bool {
 	one, two := &d.super, &other.super
 	apart := max(one.turn, two.turn) - min(one.turn, two.turn)
