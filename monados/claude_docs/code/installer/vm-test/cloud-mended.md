@@ -39,5 +39,5 @@ Menu" of `installer/README.md`, and the table of `claude_docs/code/installer/pro
 
 ## Open points
 
-- Not tried: a provider's machine whose BIOS refuses a GRUB that SeaBIOS runs, two true versions of GRUB, a true tag, and
-  steps 4 and 5 of that section.
+- Not tried: a provider's machine whose BIOS refuses a GRUB that SeaBIOS runs, two true versions of GRUB, and steps 4 and
+  5 of that section.

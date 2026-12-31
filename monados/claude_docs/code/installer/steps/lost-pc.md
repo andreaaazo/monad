@@ -18,14 +18,14 @@ The reserve of ADR 0195, typed on the server, from a computer that the owner tru
   `--no-target-directory`, so that a second copy goes over the first, not inside it: to begin again, also after a lock
   left empty by a power cut (ADR 0225), is the same command. The restart takes it away: a server keeps no home.
 - `nh` takes the host from the name of the machine (`get_hostname`, nh 4.5.2).
-- The names of the keys are at hand there: the `person.nix` of a server is written by a program, a key a line, so `sed` takes one
-  out. In the folder of the owner it may have any form: there the owner edits it.
+- The `person.nix` of a server is written by a program, a key a line, so `sed` takes one out. The owner's may have any form: they
+  edit it.
 - The owner enters again between the test and the yes: `monad-boot confirm` takes only a connection opened after the version ran
   (`claude_docs/code/modules/boot/confirm.md`).
 - The version before still lets the lost key in, and comes back by itself: `monad-boot retire`, then the generations, as
   `installer repair` does (`claude_docs/code/modules/boot/retire.md`). Only when someone may have the PC: it leaves nothing to
   go back to.
-- It fetches the code of monad, public, and nothing of another machine. The weekly cleanup takes it away.
+- It fetches the public code of monad, which the weekly cleanup takes away.
 
 ## The new PC
 
@@ -38,7 +38,7 @@ The reserve of ADR 0195, typed on the server, from a computer that the owner tru
 - Never the files of a server that someone got into: who was `root` there wrote them. The extraction names what it takes.
 - A lost PC with monadOS stays a reader of the secrets: the steps of a stolen server take it out.
 - A first version has no `key.pub`, built before the key: one of the copy may be of an installation before. So each server
-  prints its own.
+  prints its own, by an `age` for which it fetches nixpkgs whole (trial).
 - The servers know the second key alone until the first update from this PC: `ssh-add` lends it to `ssh` and `nh`.
 
 ## The files on the disk of a cloud server
@@ -53,12 +53,13 @@ NixOS puts beside each file (`etc.nix`). The rescue system has another identity 
 
 - An older GRUB is in an older release: the owner names it by its tag, which holds its day, with
   `nix flake lock --override-input`, in a second folder, for that server alone. `flake update` would undo it.
-- Rejected: the lock of an older copy of the folder, of any day; the two versions on the disk, since the lock wanted is of before
-  both (`claude_docs/code/modules/boot/bios.md`).
+- Rejected: the lock of an older copy, of any day; the two versions on the disk, both too new
+  (`claude_docs/code/modules/boot/bios.md`).
 
 ## Tests
 
-- `update-alone` types the first two sections: `claude_docs/code/modules/boot/remote.md`.
+- `update-alone` types the first two sections, on a server just installed: `claude_docs/code/modules/boot/remote.md`. It opens no copy,
+  and starts the agent and writes the person itself.
 - `scripts/test_copy.py` types the command that opens the copy; `scripts/test_lost_pc.py` the two `tar`, on files like those of a
   server and of a disk, a secret too.
 - `cloud-uefi` types the third, then mends with those files: `claude_docs/code/installer/vm-test/cloud.md`.
@@ -67,5 +68,5 @@ NixOS puts beside each file (`etc.nix`). The rescue system has another identity 
 ## Open points
 
 - Nothing here ran on a real machine, nor from macOS.
-- The section with no menu was never followed; `nix flake lock` with a tag was (trial).
+- With no menu, steps 2 and 3 ran in a virtual machine (`cloud-mended`), and `nix flake lock` with a tag on a PC (trial).
 - The person is edited by hand: a lost key left there enters again. The steps show the keys of the server first.
