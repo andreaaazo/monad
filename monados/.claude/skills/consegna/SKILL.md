@@ -26,8 +26,8 @@ to this:
   written, and what only CI can show is said, with the job to watch.
 - One increment, one commit, one pull request, and what does not belong to it stays out.
 - Nothing ships with a blocking finding standing, or a "To decide" unanswered.
-- Nothing is merged on a default branch whose long tests are red, but the work that repairs
-  them, or past a red that `CLAUDE.md` excepts, read in the log of its job.
+- The merge waits only for the checks of the pull request, never for those of the default
+  branch or for its green, and the work adds no red of its own.
 - Nothing is lost: no command you write discards work that is not in a commit.
 - A reviewer can judge the pull request without asking: what changed, why, how it was
   tested, what it risks, and the way back.
@@ -61,9 +61,9 @@ to this:
   `claude_docs/critique.md`. When yours is higher than every level the handover names,
   that of its critique or of its review, too few critics read the work: stop, and name
   `/revisiona`.
-- Read the last run of the long tests on the default branch that ended green or red, on the
-  forge, the cancelled ones left out. Red, not repaired by this work, and not a red that
-  `CLAUDE.md` excepts: the pull request may open, and the merge waits, as "Report" says.
+- Read the last run of the checks, and of the long tests, on the default branch that ended
+  green or red, on the forge, the cancelled ones left out. Red, with no work that repairs
+  it: the reply names `/sre-indaga`, and the delivery goes on.
 
 ## Up to date
 
@@ -135,9 +135,6 @@ to this:
   4. push, and open the pull request against the default branch, with its title and body.
   For a fix of an open pull request: the squash, the commit and the push alone.
   The second, the close block, runs once the checks pass and stops at the first failure.
-  When the long tests of the default branch are red, this work does not repair them, and
-  `CLAUDE.md` does not except that red, it starts with a command that fails until a later
-  run is green, and the reply says so first.
   It waits for every required check, also one that starts only after other jobs, never
   only for the checks that exist. For a one-way door it starts, before the merge, with
   the backup and the test before the release that its migration plan names, from the

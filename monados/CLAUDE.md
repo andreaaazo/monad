@@ -44,8 +44,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Never push, open a pull request, or commit in the checkout of the user: `/consegna`
   brings the work there, squashed and not committed, and the user commits, pushes and
   opens the pull request.
-- While the long tests are red on the default branch, the work that repairs them comes
-  first, and the skills merge nothing else (ADR 0051).
+- A delivery waits only for the checks of its pull request, never for those of the default
+  branch or for its green, and adds no red of its own. On a red there, name `/sre-indaga`
+  to the user at once: the repair goes in parallel (ADR 0190).
 - Nothing but this file, `.claude/` and `claude_docs/` names or points to `claude_docs/`,
   `.claude/` or what they hold, directly or not (a path, an ADR, a report, a skill by its
   command, a sentence that sends the reader there): not the code, what a script writes, a

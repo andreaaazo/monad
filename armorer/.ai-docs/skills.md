@@ -156,6 +156,8 @@ crit (ADR 0016).
   they said one thing, and out are the others. Which went where, with the two cases of each,
   and why each of the rest fell: `.ai-docs/reports/reviews/2026-12-31-implementation-skill-lines.md`.
   A fault of a line left out that comes back is its second case: propose it again, with both.
+  Eight of those in (2, 10, 15, 23, 30 to 33) had failed as words before: each gets a script
+  when its class comes back (the session `manager-sessioni-claude`, delegated by the user).
 - When the bar of `/revisiona` changes, name `/revisiona eval` to the user; when the bar
   of the crit changes, `/direzione-critica eval`.
 

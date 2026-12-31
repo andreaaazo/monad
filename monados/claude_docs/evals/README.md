@@ -56,9 +56,8 @@ the levels of `claude_docs/critique.md`.
 
 ## A new case
 
-- The first case: a handful of faults of the kinds the checklist names, seeded in one
-  patch on a commit of the project, each with its row in `expected.md`; at least one the
-  checks do not find.
+- The first case: a handful of faults that happened, seeded in one patch on a commit of the
+  project, each with its row in `expected.md`; at least one the checks do not find.
 - A fault that `/revisiona` or its critics missed, and the user or CI found, becomes a
   case when it can be seeded on the commit above: a hunk added to the patch, and its row
   in `expected.md`, proposed with the line of the bar and added on the user's yes.
@@ -70,8 +69,8 @@ the levels of `claude_docs/critique.md`.
 
 ## Open points
 
-- No case yet: until the first one, the recall of `/revisiona` is not measured. It is
-  written after increment B of the server's disks, on its commit in `main` (the user
-  decided, 2026-12-22).
+- No case yet: until the first one, the recall of `/revisiona` is not measured. The next
+  fault that escapes brings it, with those of "Open points" of `claude_docs/skills.md`;
+  none is made up (the manager session, for the user, 2026-12-31).
 - The reviewer, and a critic that searches the repo, could read `expected.md` before
   their findings: only words prevent it, and the report says when the reviewer opened it.
