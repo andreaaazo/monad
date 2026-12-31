@@ -59,6 +59,9 @@ this page holds its ISO, and its own steps in its notes.
      "Setup Mode". Never clear all the keys: Windows and the cards need them.
 
    Otherwise turn Secure Boot off there: with it on, the firmware refuses the stick.
+
+   A PC with no UEFI in those settings starts by BIOS, and has no Secure Boot: leave this step out. It can
+   only be a server, as a workstation starts by UEFI alone.
 4. Start the machine from the stick, and run `installer install <name of the host>`.
    It adds the keys of the machine to those of the firmware. When the firmware takes
    none, it says so before it erases a disk, and asks whether to leave Secure Boot off.
@@ -110,8 +113,10 @@ you start. **No way back** marks what nobody can undo.
 2. Copy elsewhere every file of the disks that you give to the server. Unplug those disks, and open
    some files from the copy.
 3. Put together:
-   - the server: a PC with an Intel or AMD processor that starts by UEFI, with 2 threads, 4 GB of
+   - the server: a PC with an Intel or AMD processor that starts by UEFI or BIOS, with 2 threads, 4 GB of
      memory, a network card with its cable, and two disks or more, of 40 GB at least;
+   - for a PC with no UEFI, two of those disks that are SATA: BIOS starts from no NVMe, eMMC or SD card. With
+     one alone, once it dies the server does not start again in that PC;
    - a screen and a keyboard for the day, and a USB cable that carries a stick away from the server;
    - two USB sticks, both erased: one for the ISO, one that stays with the server for good;
    - paper, a pen, and your phone for a photo.
@@ -145,8 +150,8 @@ you start. **No way back** marks what nobody can undo.
 7. With the server unplugged, take out of it every disk that will not be its own, above all one that
    ever held monadOS: it could start in place of the server. Before you add one later, erase it on
    another machine.
-8. In the settings of its firmware choose the start by UEFI, the start by itself when the power comes
-   back, and the right date and time. Then do step 3 of "Install". It is well when you pull the power
+8. In the settings of its firmware choose the start by UEFI, when it is there, the start by itself when the
+   power comes back, and the right date and time. Then do step 3 of "Install". It is well when you pull the power
    cord, plug it in again, and the server turns on by itself.
 9. In the settings of your router, no port leads to the server.
 
@@ -178,6 +183,9 @@ you start. **No way back** marks what nobody can undo.
 6. Take a photo of that screen, and read on the photo the identity, `SHA256:` and 43 characters. Take
    out the stick of the ISO, leave the other one, and run `reboot`. It is well when the server starts by
    itself, and its screen shows an address and the same identity.
+
+   By BIOS, open the settings of the PC as it starts again. In the start order put before any USB stick the
+   disks that the photo names, in its order: a PC that tries the stick of the key first starts nothing.
 
 ### After, before Any File of Yours
 
@@ -211,7 +219,7 @@ you start. **No way back** marks what nobody can undo.
    | -------------------- | --------------------------------------------------------------------------------------- |
    | `systemctl --failed` | `0 loaded units listed.`                                                                |
    | `chronyc tracking`   | `Leap status     : Normal`. If not, after some minutes too, your network blocks the time |
-   | `sudo sbctl status`  | `Secure Boot:` and `Enabled`. If not, see step 5 of "Install"                           |
+   | `sudo sbctl status`  | `Secure Boot:` and `Enabled`. If not, see step 5 of "Install". By BIOS, leave it out    |
 
 5. Read how fast the disks are. First type `lsblk --output PARTLABEL,ROTA | grep system-`: `0` is an SSD,
    `1` a hard disk. When `system-0` has a `1`, put in its place below one with a `0`; with none, go to
@@ -290,6 +298,8 @@ you start. **No way back** marks what nobody can undo.
 - Once a week, and after each power cut, enter and read the first lines: nothing else tells you that a
   disk died.
 - Once a month do step 4 of "After" again, and type `df -h`: no disk is near 100%.
+- When BIOS starts the server, put a new disk in while it runs. If you cannot, first put another disk of
+  the server first in the start order: an empty one there stops the start.
 - If it hangs, and neither the network nor its keyboard wakes it, turn it off and on by its button, and
   write down the day: one hang is the reason to give it a timer that restarts it.
 

@@ -106,7 +106,7 @@ never starts (`checkFirmware`).
 2. **The words**, 7, about 600: `machine/machine.go`, `interview/{needs,server,written}.go`,
    `installation/{enroll,server}.go`, `layout/words.go`, their tests and docs.
 3. **The ISO**, 6, about 450: `installer/iso/{image,syslinux,default,tests}.nix`; `installer/vm-test/{server.nix,server.py,
-   machines.py}`, `flake-modules/vm-tests.nix`; `installer/README.md`, `README.md` ("by UEFI or BIOS"), their docs.
+   machines.py}`, `flake-modules/vm-tests.nix`; `installer/README.md`, which alone says what a start by BIOS allows; their docs.
 
 ## Rollout
 

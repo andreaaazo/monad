@@ -42,5 +42,5 @@ What changes then, in `bios.go` here and in `internal/interview/`, `internal/lay
 
 ## Open points
 
-- No ISO starts by BIOS yet (`image.nix`): only unit tests run this, and no real BIOS was tried. With that ISO,
-  `installer/README.md` says the start order, and that a new disk goes in while the server runs.
+- No real BIOS was tried. In a machine (`claude_docs/code/installer/vm-test/bios.md`) the disk that BIOS may start is
+  never the one md fills: only unit tests see that state, and `repair` and `enroll` by BIOS.

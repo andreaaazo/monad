@@ -16,7 +16,7 @@ The installer in virtual machines, and the fast test of its answers. ISO:
 | `folder.nix` | a folder: the template, the least lock, given files |
 | `node.nix` | the machine of both slices: the ISO's modules, no image, the code |
 | `workstation.nix`, `workstation.py` | `installer-workstation` |
-| `server.nix`, `server.py`, `pair.json` | `installer-server`, and its layout |
+| `server.nix`, `server.py`, `pair.json` | `installer-server`, its layout; `installer-bios`: `claude_docs/code/installer/vm-test/bios.md` |
 | `with-server.nix` | offers the role `server`, which `notYet` still hides |
 | `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso` |
 | `cloud.nix`, `cloud-host.nix`, `cloud.py` | `cloud-uefi`, `cloud-bios`: `claude_docs/code/installer/vm-test/cloud{,-bios}.md` |

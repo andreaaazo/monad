@@ -35,7 +35,7 @@ The menu, the slots and the keys: `claude_docs/code/modules/boot/server.md`.
 ## The step `bios`
 
 - After `image`, before `slot`, at the installation and each switch. It builds the core, and stops when the
-  disk is whole with that one, as at most switches. `grub-install` writes in place, with no second half.
+  disk is whole with that one. `grub-install` writes in place, with no second half.
 - Else the stamp goes, the other half is written and read back past the cache, then the 440 bytes, and the
   stamp comes back. A cut leaves the old core whole.
 - **The half in use is told by bytes 92-99 alone**: the rest changes with GRUB, and a new one would match neither half.
@@ -58,8 +58,8 @@ of `hd1,gpt1`, which lists the versions of every disk.
 ## Tests
 
 - `test-seal`, part `bios`, on plain files. In its other parts each disk has 4096-byte sectors.
-- `boot-each-disk`, last: installed by UEFI, started by BIOS; the newest version on a disk hidden from BIOS; a blank
-  disk joined, then alone; the first disk with no ESP.
+- `boot-each-disk`, last: installed by UEFI, started by BIOS, and in `installer-bios` the other way; the newest
+  version on a disk hidden from BIOS; a blank disk joined, then alone; the first disk with no ESP.
 - `cloud-bios` (`claude_docs/code/installer/vm-test/cloud-bios.md`) alone sees `pgp` missing from the core.
 - nix-unit: the devices of the unit, in each role.
 - `install_server` of `vm-test/steps.py`: nothing before sector 2048 at home, partition 3 at 34 in the cloud.

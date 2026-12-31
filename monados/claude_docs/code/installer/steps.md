@@ -17,6 +17,10 @@ machine, and "Update a Server without Your PC". The update from a PC: `claude_do
 - The role is still in `notYet`: step 6 of "Before the Day" waits for the first lines of the page to stop
   saying that a server is refused.
 
+- By BIOS the page says only what the screens say too late: the disks to choose, no step for Secure Boot, the start
+  order, a new disk put in while the server runs
+  (`claude_docs/code/installer/program/internal/installation/bios.md`).
+
 ## Why in this order
 
 - The keys before the ISO: one without them stops at who enters (`errNobody`).

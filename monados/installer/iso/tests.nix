@@ -325,9 +325,28 @@ in
     expected = iso.config.isoImage.volumeID;
   };
 
-  testStartsFromAUsbStick = {
-    expr = iso.config.system.build.image.usbBootable;
-    expected = true;
+  testStartsFromAUsbStickByBiosAndByUefi = {
+    expr = {
+      inherit (iso.config.system.build.image)
+        bootable
+        bootImage
+        efiBootable
+        efiBootImage
+        usbBootable
+        ;
+    };
+    expected = {
+      bootable = true;
+      bootImage = "/isolinux/isolinux.bin";
+      efiBootable = true;
+      efiBootImage = "boot/efi.img";
+      usbBootable = true;
+    };
+  };
+
+  testStartsByBiosWithNoPerl = {
+    expr = iso.pkgs.syslinux.buildInputs;
+    expected = [ ];
   };
 
   testCarriesTheKeyThatMicrosoftPublishes = {
@@ -523,6 +542,11 @@ in
       in
       lib.filterAttrs (_: found: found != { }) (
         lib.mapAttrs unlike {
+          "installer/program/internal/installation/bios.go" = {
+            "A new disk goes in while the server runs" = "put a new disk in while it runs.";
+            "in the start order, put before any USB stick:" =
+              "In the start order put before any USB stick the disks that the photo names,";
+          };
           "installer/program/internal/installation/install.go" = {
             "= \"erase\"" = "4. Type `erase`,";
           };
