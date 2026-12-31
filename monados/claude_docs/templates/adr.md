@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # NNNN. <The decision, in one sentence>
 
-- Status: Accepted | Superseded by NNNN | Deprecated
+- Status: Accepted | Accepted (NNNN) | Superseded by NNNN | Deprecated
 - Supersedes: NNNN (only when it replaces an ADR)
 - Date: YYYY-MM-DD
 - Area: `<path or topic>`

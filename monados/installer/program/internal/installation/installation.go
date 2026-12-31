@@ -25,7 +25,7 @@ import (
 const (
 	errorKey   = "error"
 	nameKey    = "name"
-	rootFormat = "open the repository: %w"
+	rootFormat = "open the folder: %w"
 	readFormat = "read %s: %w"
 	stepFormat = "%s: %w"
 )
@@ -38,6 +38,7 @@ var (
 		"the name of a host has small letters, digits and dashes, and starts with a letter",
 	)
 
+	errElsewhere   = errors.New("no USB stick installs or mends a server in the cloud")
 	errNotYet      = errors.New("this USB stick cannot install this role yet")
 	errPlaceholder = errors.New("the data of this host are invented")
 	errStopped     = errors.New("stopped")
@@ -51,6 +52,7 @@ const (
 	repairAction  = "repair"
 
 	lookStep          = "look at the disks"
+	biosStep          = "say that BIOS started it"
 	checkFirmwareStep = "check the keys of the firmware"
 	checkHostStep     = "check that the host is a real one"
 	checkDiskStep     = "check whose disk it is"
@@ -79,8 +81,8 @@ const (
 	sayNextStep       = "say what comes next"
 	writeIdentityStep = "write the identity of the server"
 	writeKeyStep      = "write the machine key"
-	readNetworkStep   = "read the static addresses"
-	writeNetworkStep  = "write the static addresses"
+	readNetworkStep   = "read the network of the server"
+	writeNetworkStep  = "write the network of the server"
 	writePasswordStep = "write the password"
 	writeReportStep   = "write the hardware report"
 )
@@ -103,7 +105,7 @@ const (
 
 const wholeFormat = `%s is installed, and starts from its disks.
 Remove the USB stick and run: reboot
-` + tieFormat
+%s`
 
 // Installation installs the hosts of one ISO.
 type Installation struct {
@@ -178,6 +180,7 @@ type job struct {
 	shown      []string
 	shut       []error
 	killed     uint64
+	hasSecrets bool
 	isErasing  bool
 	isPartial  bool
 	isReadBack bool
@@ -226,6 +229,7 @@ func (installation *Installation) Enroll(ctx context.Context, host string) (err 
 
 	return todo.follow(ctx, []step{
 		{name: lookStep, run: todo.lookAtDisks},
+		{name: biosStep, run: todo.sayBIOS},
 		{name: "find the disk", run: todo.findSystem},
 		{name: openDiskStep, run: todo.openDisk},
 		{name: checkDiskStep, run: todo.checkDisk},
@@ -241,6 +245,7 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			append([]step{
 				{name: checkHostStep, run: todo.checkHost},
 				{name: "forget the old key of the host", run: todo.forgetKey},
+				{name: "look for secrets in the folder", run: todo.findSecrets},
 			}, todo.preparation()...),
 			step{name: checkFirmwareStep, run: todo.checkFirmware},
 			step{name: "choose the USB stick of the key", run: todo.onServer(todo.chooseStick)},
@@ -261,7 +266,7 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			step{name: writeKeyStep, run: todo.writeKey},
 			step{name: writeIdentityStep, run: todo.onServer(todo.writeIdentity)},
 			step{name: makeBootKeysStep, run: todo.makeBootKeys},
-			step{name: "copy the repository", run: todo.copyRepository},
+			step{name: "copy the folder", run: todo.copyFolder},
 			step{name: "see which disks the copy still fills", run: todo.onServer(todo.findFilled)},
 			step{name: installStep, run: todo.installSystem},
 			step{name: readStartsStep, run: todo.readStarts},
@@ -302,7 +307,7 @@ func (installation *Installation) work(
 	}
 
 	state := stateError(fmt.Sprintf(untouchedFormat, action, host))
-	repository, openErr := installation.openRepository()
+	repository, openErr := installation.openFolder()
 	if openErr != nil {
 		return errors.Join(fmt.Errorf(rootFormat, openErr), state)
 	}
@@ -351,6 +356,7 @@ func checkName(host string) error {
 func (todo *job) preparation() []step {
 	return []step{
 		{name: "read the machine", run: todo.readMachine},
+		{name: biosStep, run: todo.sayBIOS},
 		{name: writeReportStep, run: todo.writeReport},
 		{name: completeHostStep, run: todo.completeHost},
 		{name: "complete the file of the person", run: todo.completePerson},

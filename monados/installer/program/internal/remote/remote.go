@@ -79,11 +79,14 @@ func (remote *Remote) Look(ctx context.Context, target string) error {
 	if parseErr != nil {
 		return parseErr
 	}
-	if _, _, lookErr := remote.examine(ctx, user, address); lookErr != nil {
-		return lookErr
-	}
 
-	return remote.person.Say(enough)
+	return remote.alone(address, func() error {
+		if _, _, lookErr := remote.examine(ctx, user, address); lookErr != nil {
+			return lookErr
+		}
+
+		return remote.person.Say(enough)
+	})
 }
 
 func (remote *Remote) examine(ctx context.Context, user, address string) (*machine, facts, error) {

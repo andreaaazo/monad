@@ -5,6 +5,7 @@
 {
   imports = [
     ./benchmarks.nix
+    ./copy.nix
     ./docs.nix
     ./hosts.nix
     ./installer.nix

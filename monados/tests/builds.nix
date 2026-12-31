@@ -22,6 +22,7 @@ let
   programs = [
     "installer"
     "monad-disks"
+    "monad-folder"
     "monad-guard"
   ];
 

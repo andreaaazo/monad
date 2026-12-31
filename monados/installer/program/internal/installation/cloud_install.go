@@ -49,11 +49,11 @@ Done. %[1]s is installed, and restarts now. The log of this installation is kept
 2. Run: ssh %[3]s@%[2]s
    Answer yes only if it shows the identity above. If it warns that the identification has
    changed, run ssh-keygen -R %[2]s, then ssh again: it asks, and you compare.
-3. On a new branch, run in monados/:
-     git add %[6]s
-     task secrets:check
-   When %[1]s reads a secret, the last one says what to run next. Then commit, and open a pull
-   request. Until it is in the branch stable, no update of %[1]s works.
+3. Keep the folder where you ran this: you update %[1]s from it. It names your keys and what each
+   machine is made of: put it in no public repository.
+4. Copy that folder again to the stick that you keep away from this PC. If this PC is lost, nothing
+   else mends %[1]s. In the folder, with where the stick is mounted for STICK, run:
+     nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- STICK
 `
 
 // ErrLost says that the PC does not know whether the erase began.
@@ -110,7 +110,6 @@ func (todo *job) giveTo(server Server) func(ctx context.Context) error {
 func (todo *job) sayInstalled(context.Context) error {
 	return todo.person.Say(fmt.Sprintf(
 		nextCloudFormat, todo.host, todo.address, todo.plan.Name, todo.identity, todo.plan.Log,
-		path.Join(hostsFolder, todo.host)+" "+path.Join(peopleFolder, todo.user),
 	))
 }
 
@@ -121,7 +120,7 @@ func (todo *job) settleCloud(format string) {
 }
 
 // takeKeys keeps on the PC the two public halves that the server made: the one that reads its
-// secrets, in the repository, and the one that tells it from another machine.
+// secrets, in the folder of its owner, and the one that tells it from another machine.
 func (todo *job) takeKeys(ctx context.Context) error {
 	name := path.Join(hostsFolder, todo.host, keyFile)
 	public, readErr := todo.programs.Read(ctx, "", "cat", path.Join(Handover, name))
@@ -131,8 +130,6 @@ func (todo *job) takeKeys(ctx context.Context) error {
 	if identityErr := todo.readIdentity(ctx); identityErr != nil {
 		return identityErr
 	}
-
-	todo.kept = stateError(fmt.Sprint(todo.kept, " ", name))
 
 	return todo.repository.WriteFile(name, public, publicFile)
 }

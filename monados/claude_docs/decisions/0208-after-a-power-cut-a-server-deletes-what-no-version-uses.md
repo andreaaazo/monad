@@ -37,14 +37,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Decision
 
-- Chosen: `monad.nix.leftovers = false` on both servers: `nix-store --gc` without `keep-derivations`, then
+- `monad.nix.leftovers = false` on both servers: `nix-store --gc` without `keep-derivations`, then
   `--verify`, which drops what is counted and gone, before the daemon answers.
-- It loses on 3.
 - A shutdown reads the size and the times of Nix's database, flushes the store, then writes them down. A
   start takes them away, and cleans if they differ.
 - When it fails or passes its 10 minutes (not tried) the daemon answers. Once a start: no switch waits.
-- With a data disk out it only verifies, and fails: `gc` would delete the roots there.
-- A cut between `test` and `switch`: the version tested has no root, so it goes and is fetched again.
+- It stops when Nix's database does not know a version: `gc` would delete it.
+- With a data disk out it fails, until it is back: `gc` would delete the roots there.
+- A cut between `test` and `switch`: the version tested has no root, and is fetched again.
 - Details: `claude_docs/code/modules/nix.md`.
 
 ## Rejected
@@ -58,8 +58,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
-| It deletes what a root keeps | the wait for the data disks | `test:host` |
-| A path a person built with a root, cut at once, stays empty | no step of ours makes one | – |
+| It deletes what a root keeps | the two above | `test:host` |
+| A path built with a root, cut at once, stays empty | no step of ours makes one | – |
 | A cut instead of the restart of a trial, and a cleanup that fails: `confirm` refuses a good version | it goes back, and is tried again; a silent failure would leave empty paths | – |
 
 ## Confirmation
@@ -68,8 +68,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- It was silent with a data disk out, ran again in a switch once failed, slowed updates, and trusted a file
-  that others could make false: accepted.
+- It was silent with a data disk out, ran again in a switch, slowed updates, and trusted a file that others
+  could make false: accepted.
 
 ## Consequences
 

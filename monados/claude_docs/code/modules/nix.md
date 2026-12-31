@@ -12,12 +12,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
-| `options.nix` | the schema: the switch, the repo on GitHub, and the read-only place of its copy |
+| `options.nix` | the schema: the switch, the read-only place of the owner's folder |
 | `cleanup.nix` | what is deleted, when, and what stays |
 | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
 | `leftovers.nix` | what a server deletes after a power cut |
 | `part.nix` | `/etc/monad`, what the machine is built from: `claude_docs/code/modules/nix/part.md` |
-| `repository.nix` | the owner of the repo, while the users slice is on |
+| `repository.nix` | whose the folder is, while the users slice is on |
 | `sources.nix` | where `nixpkgs#…` leads on a server |
 | `tools.nix` | the commands a server leaves out |
 | `updates.nix` | where nh takes a new version of the system from |
@@ -49,27 +49,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A shutdown reads the size and the times of Nix's database, flushes the store, then writes them in
   `/nix/var/nix/flushed`. A start takes it away, and cleans if they changed.
 - It waits for the data disks: Nix deletes a root whose link leads nowhere (`gc.cc`). With one out
-  it deletes nothing, and fails. `root` skips the daemon, and the wait.
+  it deletes nothing, and fails until they mount. `root` skips the daemon, and the wait.
+- Nix deletes a version that its database does not know, the running one too: then it stops. So
+  no test on the store of its PC turns it on (`tests/nodes.nix`).
 - `allowed-users = [ "@wheel" ]`: by default every user and service may talk to the
   daemon. Nobody is in `trusted-users`, the same as root.
 - `tools = false`, on servers: no `nixos-rebuild`, `nixos-option`, `nixos-build-vms`,
   Python, `man`. nh calls none (its source). `dix` instead, by `boot/remote.md`.
 - Nix calls Git to write a `flake.lock` in a repo: Git is in the home slice
   (`claude_docs/code/modules/home.md`).
-- The repo is in `/persist/monad` (the user decided), not in `/etc/nixos`, which is
-  read-only. This slice owns the path, `monad.nix.repository`; the disk layout mounts
-  `@monad` there.
-- A subvolume of its own because `@persist` is `noexec`, and its scripts run; a unit test.
+- The owner's folder is in `/persist/monad` (ADR 0196), not in `/etc/nixos`, which is
+  read-only. `monad.nix.repository` is read-only: this slice owns the path, and the disk
+  layout mounts `@monad` there, a subvolume of its own from when scripts ran from it.
 - It belongs to the person, with mode `0700`: `systemd-tmpfiles` sets both at every boot,
-  because disko creates the subvolume as `root`, whose it stays without the users slice. The
-  installer gives the files inside to the person (`claude_docs/code/installer.md`).
-- `programs.nh.flake` is the branch `stable` of `monad.nix.origin`, which each host states
-  (ADR 0069), and not that folder (the user decided). Its type refuses a dot, as in a pasted
-  `alice/monad.git`. The other version must be named: `nh os test /persist/monad/monados` tries
-  it until the next reboot.
-- How `stable` moves is in `claude_docs/topics/release.md`. A new machine is in it from
-  the first release that has its two files; until then `nh os switch` fails, and changes
-  nothing.
+  because disko creates the subvolume as `root`, whose it stays without the users slice:
+  the cleanup and the updates do not read it. The installer gives the files inside to the
+  person (`claude_docs/code/installer.md`).
+- `programs.nh.flake` is that folder, by `path:`: in a Git one Nix hides what is not added. `nh os switch` takes what
+  changed in it, `--update` the newest release too: its lock follows `stable`, so releases alone, as the user wanted.
+  `folder = false`, on servers, whose folder is their host alone: null, so `nh os switch` alone stops.
+- How `stable` moves is in `claude_docs/topics/release.md`.
 - Nix remembers for an hour where the branch was (`tarball-ttl`): `--refresh` asks
   again.
 
@@ -85,7 +84,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `keep-outputs` | it keeps build tools too; for offline work |
 | `harmonia-gc` | faster, but it does not choose which versions stay; for a very large store |
 | `beesd` | it deduplicates btrfs all the time, with 1 GiB of memory by default |
-| `nh os switch` from the folder of the repo | it installs whatever branch is checked out there (the user decided) |
 | The machines on `main` | Renovate changes it twice a day, and nothing was installed from it yet (the user decided) |
 | Following the last tag | its name changes each time: it needs a script (the user decided) |
 | Packages one month late, as in Omarchy | fixes are late too; the tests do that work (the user decided) |

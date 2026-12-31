@@ -14,8 +14,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
 const (
@@ -23,6 +21,8 @@ const (
 		"\nIt waits for what still runs there, then begins from the first question, and shows" +
 		" another\npassphrase. Keep every paper until it says Done: what opens the disk is the" +
 		" last passphrase that\nwas shown before you typed trial."
+	toTheStick = "run:\n     nix --extra-experimental-features 'nix-command flakes'" +
+		" run path:.#copy -- STICK\n"
 	erasedThere = "What the disk of the server held is lost, and nothing starts from it\nyet." +
 		beginsAgain
 	publicKey  = "age1pq1there\n"
@@ -48,7 +48,7 @@ func TestInstallCloudGoesFromTheQuestionsToTheRestart(t *testing.T) {
 	}
 
 	checkRuns(t, fake.ran, []string{
-		"server check", "lsblk", "udevadm", "nixos-facter", "nixfmt", "git -C", "nix eval",
+		"server check", "lsblk", "udevadm", "nixos-facter", "nixfmt", "nix eval",
 		"nix build", "nix build", "server give /format", "server begin",
 		"cat /run/monados-cloud/hosts/trial/key.pub",
 		"ssh-keygen -l -f /mnt/persist/keys/ssh_host_ed25519_key",
@@ -59,14 +59,16 @@ func TestInstallCloudGoesFromTheQuestionsToTheRestart(t *testing.T) {
 		t.Errorf("the server gets the order %+v", server.order)
 	}
 	if public := read(t, filepath.Join(paths.Working, hostKey)); public != publicKey {
-		t.Errorf("the repository gets the public key %q", public)
+		t.Errorf("the folder gets the public key %q", public)
 	}
 	for _, told := range []string{
 		"\nDone. trial is installed, and restarts now.", "kept there, in /persist/installer.log.",
 		"\n  identity of trial: " + identity + "\n", "Run: ssh alice@" + serverAddress + "\n",
 		"ssh-keygen -R " + serverAddress + ",",
 		"leave the menu that it shows\n   first. When it asks",
-		"\n     git add hosts/trial people/alice\n     task secrets:check\n",
+		"3. Keep the folder where you ran this: you update trial from it.",
+		"in no public repository.",
+		"4. Copy that folder again to the stick", "else mends trial. In", toTheStick,
 	} {
 		if said := human.said[len(human.said)-1]; !strings.Contains(said, told) {
 			t.Errorf("InstallCloud() does not end with %q:\n%s", told, said)
@@ -118,10 +120,7 @@ func TestInstallCloudSaysWhatTheDiskHoldsWhenItStops(t *testing.T) {
 		if !errors.Is(installErr, want.failure) || !strings.Contains(told, "\n"+want.state) ||
 			len(others) != 0 ||
 			strings.Contains(told, unsure) != strings.Contains(told, "\n  "+identity+"\n") ||
-			strings.Contains(told, beginsAgain) != strings.Contains(told, reachAgain) ||
-			strings.HasSuffix(told, " hosts/trial/key.pub") != slices.Contains(
-				[]string{"fill", "finish", "leave"}, strings.TrimSpace(step),
-			) {
+			strings.Contains(told, beginsAgain) != strings.Contains(told, reachAgain) {
 			t.Errorf("when %q fails, InstallCloud() = %v, want %q", step, installErr, want.state)
 		}
 	}
@@ -140,18 +139,6 @@ func TestInstallCloudGoesNoFurtherThanAnError(t *testing.T) {
 
 		return installErr
 	})
-}
-
-func TestInstallCloudRefusesTheRoleUntilItIsInstalled(t *testing.T) {
-	t.Parallel()
-
-	fake, human, paths := onPC(t)
-	started := clouds(fake, human, paths)
-	started.image.Schema.Fields["role"] = &schema.Field{NotYet: []string{cloudRole}}
-	installErr := started.InstallCloud(t.Context(), "trial", serverAddress, &there{fake: fake})
-	if !errors.Is(installErr, errNoCloud) || fake.ran != nil || human.said != nil {
-		t.Errorf("InstallCloud() = %v, after %q", installErr, fake.ran)
-	}
 }
 
 func TestInstallCloudChangesThePublicKeyOnlyAfterTheErase(t *testing.T) {

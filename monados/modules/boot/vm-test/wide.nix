@@ -160,11 +160,11 @@ in
       hardware.facter.report = lib.mkForce (lib.importJSON ./wide.json);
 
       monad = {
+        nix.leftovers = lib.mkForce true;
         host = {
           name = "wide";
           facter = ./wide.json;
           recipient = secrets + "/key.pub";
-          repository = "alice/homelab";
           role.server.disks = {
             alone = false;
             disks = lib.attrValues disks;

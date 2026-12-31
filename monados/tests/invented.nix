@@ -26,19 +26,19 @@ in
       "hosts/lando/facter.json" =
         "68c5e9834e3e435fd0f7db9c5543e6e53d132a97cdc6bc1fb9cebaad8c433e14";
       "hosts/lando/host.nix" =
-        "1972ecf595490738b52298b854cd2c813538e33cde75aa2b98a1344e5b8c7bc3";
+        "fc469de4e712d4c3afbdffeb94e72eee9b53405f6e7f8f512023b45100aee778";
       "hosts/lando/key.pub" =
         "0189ae2d18061365254088b8ed9bf02ccf8bd7bf98cba63992ab492e9e205b5c";
       "hosts/r2d2/facter.json" =
         "070a2036d535ab0aaf6a8446c1d463e4d3d1def8b4d81f06bfce4dbd547467fe";
       "hosts/r2d2/host.nix" =
-        "29e5af1739a3bb27e1a1b7a4f9a2ac1b4154cc3394c3b3894387d440176851b5";
+        "98b68d6cc383ff8cfe04ed0ec4493701224aee87bd07068d0613ac538574f996";
       "hosts/r2d2/key.pub" =
         "89389a74745bf90d702f7edb040a979e459c5bca8ee2611c00a939c7bda65e70";
       "hosts/vader/facter.json" =
         "63cff4e0b42f3eb42e58931b8173e17c5ce26f922dd37713c331878e43701733";
       "hosts/vader/host.nix" =
-        "319e4e703df1edb4b780aa0cf853b70e5b3c9b9ec3eab7a40930ac9a070d097a";
+        "ff5badf3bfdb2acfd4019abede3c3a286910d91b4d96ffdcda6d69fda80262d8";
       "hosts/vader/key.pub" =
         "973f1d1443ec7e32049531820c19ae84fd51d9b590f46bba443ff8592152fadd";
       "people/luke/person.nix" =

@@ -1,0 +1,140 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,gosec,maintidx // Names and fixtures are the specification.
+package judge_test
+
+import (
+	"errors"
+	"maps"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
+)
+
+// TestAsksNixForEachMachine is each word that Nix gets, as a literal.
+func TestAsksNixForEachMachine(t *testing.T) {
+	t.Parallel()
+
+	nix, said := stand(t, `case "$*" in *attrNames*) echo '["bed","desk"]' ;; `+
+		`*.bed.*) echo /nix/store/1-bed ;; *) echo /nix/store/2-desk ;; esac`)
+	made, err := nix.Makes(t.Context(), "/some/copy")
+	want := map[string]string{"bed": "/nix/store/1-bed", "desk": "/nix/store/2-desk"}
+	if err != nil || !maps.Equal(made, want) {
+		t.Fatalf("the machines are %v, not %v: %v", made, want, err)
+	}
+	const always = "--extra-experimental-features nix-command flakes eval --read-only " +
+		"--no-write-lock-file --no-eval-cache "
+	system := ".config.system.build.toplevel.outPath\n"
+	words := always + "--json path:/some/copy#nixosConfigurations --apply builtins.attrNames\n" +
+		always + "--raw path:/some/copy#nixosConfigurations.bed" + system +
+		always + "--raw path:/some/copy#nixosConfigurations.desk" + system
+	if typed := said(); typed != words {
+		t.Fatalf("Nix was asked\n%s\nnot\n%s", typed, words)
+	}
+}
+
+// TestSaysWhatIsWrong is what Nix 2.35 prints for each fault, and the line that the owner reads.
+func TestSaysWhatIsWrong(t *testing.T) {
+	t.Parallel()
+
+	for said, want := range map[string]string{
+		`error: syntax error, unexpected ';'
+       at /nix/store/crjcjq5k6v05cm63h55hjqdg7ixvzmrl-source/flake.nix:1:48:
+            1| { outputs = _: { nixosConfigurations.a = { b = ; }; }; }
+             |                                                ^
+            2|`: "error: syntax error, unexpected ';' at flake.nix:1:48:",
+		`error:
+       … while calling the 'throw' builtin
+         at /nix/store/f3zh1ip1yl17xs6najxrf46fpnqgnp5h-source/flake.nix:1:103:
+            1| { outputs = _: { t = throw "Failed assertions:\n- one\n- two"; }; }
+             |                      ^
+            2|
+
+       error: Failed assertions:
+       - one
+       - two`: "error: Failed assertions: - one - two",
+		"error: " + strings.Repeat("x", 500): "error: " + strings.Repeat("x", 393),
+	} {
+		nix, _ := stand(t, `case "$*" in *attrNames*) echo '["bed"]' ;; *) cat >&2 <<'END'
+`+said+`
+END
+exit 1 ;; esac`)
+		_, err := nix.Makes(t.Context(), "/x")
+		if !errors.Is(err, judge.ErrMachine) || err.Error() != "bed does not evaluate: "+want {
+			t.Errorf("it says %v", err)
+		}
+	}
+}
+
+// TestGivesNoVerdictWithoutAnAnswer is a Nix with no network, stopped, or not there.
+func TestGivesNoVerdictWithoutAnAnswer(t *testing.T) {
+	t.Parallel()
+
+	for _, said := range []string{
+		"unable to download 'https://x': HTTP error 503", "Could not resolve host: github.com",
+		"cannot open connection: Couldn't connect to server",
+	} {
+		nix, _ := stand(t, `echo "error: `+said+`" >&2; exit 1`)
+		_, err := nix.Makes(t.Context(), "/x")
+		if !errors.Is(err, judge.ErrFetch) || errors.Is(err, judge.ErrMachine) {
+			t.Errorf("%s: %v", said, err)
+		}
+	}
+	for _, end := range []string{"kill -TERM $$", "kill -KILL $$", "exit 2"} {
+		nix, _ := stand(t, end)
+		if _, err := nix.Makes(t.Context(), "/x"); err == nil || errors.Is(err, judge.ErrMachine) {
+			t.Errorf("%s: %v", end, err)
+		}
+	}
+	missing := &judge.Judge{Nix: filepath.Join(t.TempDir(), "nix")}
+	if _, err := missing.Makes(t.Context(), "/x"); err == nil || errors.Is(err, judge.ErrMachine) {
+		t.Errorf("without Nix: %v", err)
+	}
+}
+
+// TestKeepsTheSystemOfTheProfile is the end of the links of a switch.
+func TestKeepsTheSystemOfTheProfile(t *testing.T) {
+	t.Parallel()
+
+	folder := t.TempDir()
+	system := filepath.Join(folder, "1-system")
+	profile := filepath.Join(folder, "system")
+	err := errors.Join(os.Mkdir(system, 0o700), os.Symlink("1-system", profile+"-7-link"),
+		os.Symlink("system-7-link", profile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	end, err := filepath.EvalSymlinks(system)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if kept, keptErr := (&judge.Judge{Kept: profile}).Keeps(); keptErr != nil || kept != end {
+		t.Fatalf("it keeps %s, not %s: %v", kept, end, keptErr)
+	}
+	if _, err = (&judge.Judge{Kept: folder + "/none"}).Keeps(); err == nil {
+		t.Fatal("a machine that keeps no system says nothing")
+	}
+}
+
+// stand is a judge whose Nix is a story, and the words that it got.
+func stand(t *testing.T, story string) (nix *judge.Judge, said func() string) {
+	t.Helper()
+
+	log := filepath.Join(t.TempDir(), "log")
+	file := trial.Stand(t, "nix", "../trial/testdata/stand", "echo \"$*\" >>"+log+"\n"+story+"\n")
+
+	return &judge.Judge{Home: filepath.Dir(file), Nix: file}, func() string {
+		words, err := os.ReadFile(log)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		return string(words)
+	}
+}

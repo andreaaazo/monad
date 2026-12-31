@@ -117,6 +117,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > 4. Delete this note.
 
 > [!IMPORTANT]
+> **Priority: move the ISO of monados back to the syslinux of nixpkgs, then
+> delete this note.**
+>
+> syslinux starts the ISO on a PC with BIOS. nixpkgs also puts its programs in
+> the system of the ISO, and they need Perl, which monados refuses. So
+> `monados/installer/iso/syslinux.nix` keeps only the files that BIOS loads.
+> Check
+> [the module of the ISO](https://github.com/NixOS/nixpkgs/blob/nixos-unstable/nixos/modules/installer/cd-dvd/iso-image.nix)
+> until its `environment.systemPackages` no longer holds `pkgs.syslinux`, then:
+>
+> 1. Wait for the lock file maintenance pull request to bring that module to
+>    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`.
+> 2. Delete `monados/installer/iso/syslinux.nix`, its import in `default.nix`
+>    next to it, `testKeepsOfSyslinuxOnlyWhatBiosLoads` in `tests.nix`, and what
+>    `monados/installer/vm-test/node.nix` says of both.
+> 3. Check that the ISO job of the monadOS workflow is green.
+> 4. Delete this note.
+
+> [!IMPORTANT]
 > **Priority: move the memory benchmark of monados to a timeout of the NixOS
 > test driver, then delete this note.**
 >
@@ -224,11 +243,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    `default.nix`, and its two tests in `tests.nix`. In `options.nix`, put an
 >    option that turns on `fsync-store-paths` in place of `leftovers`, and set
 >    it in `monados/roles/base.nix`. Take `nix-leftovers.service` out of
->    `monados/roles/tests.nix`.
-> 5. In `monados/core/vm-test/steps.py`, remove `lose_the_data` and, from
->    `cut_an_update`, the checks `cleanup` and `counted-and-not-there`; do the
->    same in `test_steps.py` next to it. `built-again` then shows that a cut
->    leaves no path counted and gone.
+>    `monados/roles/tests.nix`, its rule out of `monados/tests/nodes.nix` and
+>    `nodes-test.nix` next to it, and `nix.leftovers` out of
+>    `monados/modules/boot/vm-test/wide.nix`.
+> 5. In `monados/core/vm-test/steps.py`, remove `lose_the_data`,
+>    `forget_a_version` and, from `cut_an_update`, the checks `cleanup` and
+>    `counted-and-not-there`; do the same in `test_steps.py` next to it.
+>    `built-again` then shows that a cut leaves no path counted and gone.
 > 6. In `monados/README.md`, remove the row "The first command that uses Nix on
 >    the server says nothing for a while", and run `task docs` in `monados/`.
 > 7. Check that the VM (hosts) jobs of the CI workflow are green.

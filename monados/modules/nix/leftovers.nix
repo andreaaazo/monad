@@ -53,16 +53,18 @@ in
         if [[ -n $flushed && $flushed == "$(${recorded})" ]]; then
           exit 0
         fi
-        missing=0
         for place in ${lib.escapeShellArgs data}; do
           mountpoint --quiet "$place" || {
             echo "nothing is deleted: $place is not mounted, and may hold what keeps a path" >&2
-            missing=1
+            rmdir /run/${once}
+            nix-store --verify
+            exit 1
           }
         done
-        ((missing)) || nix-store --gc --quiet --option keep-derivations false
+        nix-store --check-validity /run/booted-system /run/current-system
+        find ${state}/gcroots ${state}/profiles -type l -lname '/nix/store/*' -exec nix-store --check-validity {} +
+        nix-store --gc --quiet --option keep-derivations false
         nix-store --verify
-        exit "$missing"
       '';
       serviceConfig = {
         RemainAfterExit = true;

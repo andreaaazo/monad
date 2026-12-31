@@ -1,0 +1,220 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package trial gives the tests a device: a folder, and an agent that holds its key.
+//
+//nolint:gosec,maintidx // The tests give the names.
+package trial
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
+)
+
+const (
+	keygen  = "ssh-keygen"
+	folders = 0o700
+	files   = 0o600
+)
+
+// Device is one of an owner.
+type Device struct {
+	tb     testing.TB
+	secret string
+	Agent  string
+	Folder string
+	Key    string
+	State  string
+}
+
+// New is a device with an empty folder and a key of its own.
+func New(tb testing.TB) *Device {
+	tb.Helper()
+
+	root, err := os.MkdirTemp("", "monad") //nolint:usetesting // A socket needs a short name.
+	if err != nil {
+		tb.Fatal(err)
+	}
+	tb.Cleanup(func() {
+		if removeErr := os.RemoveAll(root); removeErr != nil {
+			tb.Error(removeErr)
+		}
+	})
+
+	device := &Device{
+		Agent: filepath.Join(root, "agent"), Folder: filepath.Join(root, "folder"),
+		State: filepath.Join(root, "state"), tb: tb,
+	}
+	for _, folder := range []string{device.Folder, device.State} {
+		if err = os.Mkdir(folder, folders); err != nil {
+			tb.Fatal(err)
+		}
+	}
+	device.secret = filepath.Join(root, "key")
+	device.hold()
+
+	return device
+}
+
+// Stand is a program of that name that does what the story, in sh, says. The file that
+// runs is one of this package: one that a test writes may still be open in another one.
+func Stand(tb testing.TB, name, stand, story string) string {
+	tb.Helper()
+
+	folder := tb.TempDir()
+	stand, err := filepath.Abs(stand)
+	if err == nil {
+		err = os.Symlink(stand, filepath.Join(folder, name))
+	}
+	if err == nil {
+		err = os.WriteFile(filepath.Join(folder, "story"), []byte(story), files)
+	}
+	if err != nil {
+		tb.Fatal(err)
+	}
+
+	return filepath.Join(folder, name)
+}
+
+// Delete takes a file or a folder away.
+func (device *Device) Delete(place string) {
+	device.tb.Helper()
+
+	if err := os.RemoveAll(filepath.Join(device.Folder, place)); err != nil {
+		device.tb.Fatal(err)
+	}
+}
+
+// Git is what Git answers the owner, who types in their folder.
+func (device *Device) Git(words ...string) string {
+	device.tb.Helper()
+
+	printed, err := device.typed(words...).CombinedOutput()
+	if err != nil {
+		device.tb.Fatalf("git %v: %v\n%s", words, err, printed)
+	}
+
+	return strings.TrimSpace(string(printed))
+}
+
+// History is the one of the folder, kept by the given Git for a device of that name.
+func (device *Device) History(tb testing.TB, name, git string) *history.History {
+	tb.Helper()
+
+	kept, err := history.Open(tb.Context(), device.Settings(name, git))
+	if err != nil {
+		tb.Fatal(err)
+	}
+
+	return kept
+}
+
+// Holds gives the agent of this device the key of another.
+func (device *Device) Holds(other *Device) {
+	device.tb.Helper()
+
+	adds := exec.CommandContext(device.tb.Context(), "ssh-add", "-q", other.secret)
+	adds.Env = []string{"SSH_AUTH_SOCK=" + device.Agent}
+	if printed, err := adds.CombinedOutput(); err != nil {
+		device.tb.Fatalf("the agent takes no key: %v\n%s", err, printed)
+	}
+}
+
+// Read is a file of the folder.
+func (device *Device) Read(place string) string {
+	device.tb.Helper()
+
+	content, err := os.ReadFile(filepath.Join(device.Folder, place))
+	if err != nil {
+		device.tb.Fatal(err)
+	}
+
+	return string(content)
+}
+
+// Settings are the ones of its history.
+func (device *Device) Settings(name, git string) *history.Settings {
+	return &history.Settings{
+		Agent: device.Agent, Folder: device.Folder, Git: git, Key: device.Key,
+		Keygen: keygen, Name: name, Place: filepath.Join(device.State, "history"),
+	}
+}
+
+// Signed says whether the key signed the change.
+func (device *Device) Signed(change, key string) bool {
+	device.tb.Helper()
+
+	known := filepath.Join(device.tb.TempDir(), "known")
+	if err := os.WriteFile(known, []byte(`device namespaces="git" `+key+"\n"), files); err != nil {
+		device.tb.Fatal(err)
+	}
+
+	return device.typed("-c", "gpg.ssh.allowedSignersFile="+known, "verify-commit", change).
+		Run() ==
+		nil
+}
+
+// Write puts a file in the folder, as an editor does.
+func (device *Device) Write(place, content string) {
+	device.tb.Helper()
+
+	file := filepath.Join(device.Folder, place)
+	if err := os.MkdirAll(filepath.Dir(file), folders); err != nil {
+		device.tb.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte(content), files); err != nil {
+		device.tb.Fatal(err)
+	}
+}
+
+func (device *Device) hold() {
+	device.tb.Helper()
+
+	made := exec.CommandContext(device.tb.Context(), keygen, "-q", "-t", "ed25519", "-N", "",
+		"-C", "", "-f", device.secret)
+	if printed, err := made.CombinedOutput(); err != nil {
+		device.tb.Fatalf("no key: %v\n%s", err, printed)
+	}
+	public, err := os.ReadFile(device.secret + ".pub")
+	if err != nil {
+		device.tb.Fatal(err)
+	}
+	device.Key = strings.TrimSpace(string(public))
+
+	agent := exec.CommandContext(device.tb.Context(), "ssh-agent", "-D", "-a", device.Agent)
+	if err = agent.Start(); err != nil {
+		device.tb.Fatal(err)
+	}
+	device.tb.Cleanup(func() {
+		if waitErr := agent.Wait(); waitErr == nil {
+			device.tb.Error("the agent ended before the test")
+		}
+	})
+
+	const tries, pause = 100, 10 * time.Millisecond
+
+	for range tries {
+		if _, err = os.Stat(device.Agent); err == nil {
+			break
+		}
+		time.Sleep(pause)
+	}
+
+	device.Holds(device)
+}
+
+func (device *Device) typed(words ...string) *exec.Cmd {
+	git := exec.CommandContext(device.tb.Context(), "git", append([]string{
+		"-C", device.Folder, "-c", "user.name=owner", "-c", "user.email=owner@example.org",
+	}, words...)...)
+	git.Env = []string{"GIT_CONFIG_NOSYSTEM=1", "HOME=/var/empty", "PATH=" + os.Getenv("PATH")}
+
+	return git
+}

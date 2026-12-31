@@ -28,13 +28,19 @@ let
     lib.unique (lib.concatMap named (lib.attrValues hosts))
   );
 
-  absent = lib.attrNames (
-    lib.filterAttrs (
-      _: host: !builtins.pathExists host.config.monad.host.recipient
-    ) hosts
-  );
+  absent = lib.filterAttrs (
+    _: host: !builtins.pathExists host.config.monad.host.recipient
+  ) hosts;
 
-  installed = removeAttrs hosts absent;
+  installed = removeAttrs hosts (lib.attrNames absent);
+
+  waiting = lib.filterAttrs (_: host: named host != [ ]) absent;
+
+  waitingFor =
+    file:
+    lib.attrNames (
+      lib.filterAttrs (_: host: lib.elem (toString file) (named host)) waiting
+    );
 
   keysOf = lib.mapAttrs' (
     name: host:
@@ -82,10 +88,6 @@ let
 
   assertions = [
     {
-      assertion = absent == [ ];
-      message = "monad.secrets: no key.pub in the folder of ${lib.concatStringsSep ", " absent}: the installer writes it; commit it with the other files of the host.";
-    }
-    {
       assertion = outside == [ ];
       message = "monad.secrets: ${
         lib.concatMapStringsSep ", " relative outside
@@ -103,12 +105,12 @@ let
     }
     {
       assertion = unknown == [ ];
-      message = "monad.secrets: ${lib.concatStringsSep ", " unknown} is named by a value and is not a *.sops.json file of monados.";
+      message = "monad.secrets: ${lib.concatStringsSep ", " unknown} is named by a value and is not a *.sops.json file of this folder.";
     }
   ]
   ++ map (name: {
     assertion = false;
-    message = "monad.secrets: ${relative people.${name}.owner} is not in Git: run git add on it, or, when it does not exist, make the key of this person with task secrets:owner -- ${name} COPY COPY.";
+    message = "monad.secrets: there is no ${relative people.${name}.owner}: take it back from your copy of this folder or, when this person never had a key, make one with nix run path:.#secrets -- owner ${name} COPY COPY.";
   }) unowned
   ++ lib.concatMap (
     file:
@@ -116,7 +118,7 @@ let
     ++ [
       {
         assertion = !twice file;
-        message = "monad.secrets: ${relative file} lists a key twice, which sops cannot undo: take the file back from Git, from before that.";
+        message = "monad.secrets: ${relative file} lists a key twice, which sops cannot undo: take the file back from before that, from your copy of this folder or from /etc/monad of a machine that reads it.";
       }
     ]
   ) real;
@@ -144,13 +146,28 @@ let
       };
       remove = lib.subtractLists (lib.attrValues wanted) listed;
     };
+
+  unsure = lib.filter (
+    file: waitingFor file != [ ] && (changes file).remove != [ ]
+  ) real;
 in
 lib.throwIf (failed != [ ])
   (lib.concatMapStringsSep "\n" (check: check.message) failed)
   (
-    lib.filterAttrs (_: change: change.add != { } || change.remove != [ ]) (
-      lib.listToAttrs (
-        map (file: lib.nameValuePair (relative file) (changes file)) real
+    lib.throwIf (unsure != [ ])
+      (lib.concatMapStringsSep "\n" (
+        file:
+        "monad.secrets: ${relative file} lists a key of nobody here, which may be the one of ${lib.concatStringsSep ", " (waitingFor file)}, with no key.pub in its folder: bring that key.pub from the machine or, when it is not installed yet, take its value away until it is."
+      ) unsure)
+      (
+        lib.warnIf (waiting != { })
+          "monad.secrets: ${lib.concatStringsSep ", " (lib.attrNames waiting)} opens no secret yet, with no key.pub in its folder: the installer writes it on the machine; bring it here with the other files of the host, and run this again."
+          (
+            lib.filterAttrs (_: change: change.add != { } || change.remove != [ ]) (
+              lib.listToAttrs (
+                map (file: lib.nameValuePair (relative file) (changes file)) real
+              )
+            )
+          )
       )
-    )
   )

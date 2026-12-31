@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How the installer installs a server
 
-`internal/installation/`, for a `server`: what differs from the steps of
-`claude_docs/code/installer.md`.
+`internal/installation/`, for a `server`: what differs from
+`claude_docs/code/installer.md`. By BIOS: `installation/bios.md`.
 
 ## Before the erase
 
@@ -29,14 +29,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (`iflag=direct`) through the PARTUUID, as at the start. An old stick has it too: two stop it (`blkid`).
 - The format gets the passphrase in `/tmp/recovery`; by `MONAD_RECOVERY_KEPT` the hook draws no other.
 - `/persist/monad/hosts/` holds this host's folder alone.
+- By the last screen, the other folder's secrets win over the ISO's, whatever their time.
 - gpg's agent ends at each exit: it would keep `/mnt` from a second format.
 - `ssh-keygen` writes the identity where `monad.ssh.hostKey` reads it, before the first start.
 
 ## The last words (`reach`)
 
 - Each ending with a server that starts gives its identity, the MAC of each wired
-  card, and the `scp` that brings the host's folder to the PC: no key of the forge on the server.
-  `secrets:check` reads what Git tracks, so `git add` comes first.
+  card, and the `scp` that brings the host's files to the owner's folder.
 - No address: the installed server gets another.
 
 ## The copy between two disks (`copies.go`)
@@ -56,7 +56,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 First the cause (`causes.go`): each chosen disk or stick whose `/dev` node is gone (udev removes its
 link later), or that md calls faulty; the ISO's stick gone; memory that ran out (`oom_kill`, or no
 room before the erase); the last two order a new start only when nothing is installed. Then what is left.
-Once a start was read, a server's is judged anew (`countStarts`): the start of each living disk is read
+Once a start was read, a server's is judged anew (`findStarts`): the start of each living disk is read
 past the cache (what Ctrl+C kills had not started: it runs again), or, with the stick out, as before:
 
 | When | What it says |

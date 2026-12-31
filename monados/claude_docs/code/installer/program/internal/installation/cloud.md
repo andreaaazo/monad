@@ -6,25 +6,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How a cloud server is installed from the PC
 
-`cloud prepare HOST ADDRESS`, run in `monados/` of the owner's repository after `cloud reach`: `PrepareCloud`
+`cloud prepare HOST ADDRESS`, run in the owner's folder (ADR 0194) after `cloud reach`: `PrepareCloud`
 (`internal/installation/cloud.go`) runs the steps of the ISO that write the files of a host, their programs
 divided between two machines, and writes nothing on the server. `cloud install` (`InstallCloud`) then erases the
 disk of the server and installs the host. The owner's steps: `installer/README.md`.
 
 ## The files and the build, on the PC
 
-1. It refuses a folder with no `flake.nix`, before it writes there; then the role unless the questions hold it: today, by
-   `notYet`, always but in the slice.
+1. It refuses, before it writes there, a folder with no `flake.nix`, and the code of monadOS, which it knows by
+   `contracts/host/redact.nix`: files written there would be public (`CheckFolder`, for `reach` too). The ISO refuses
+   a cloud host, and sends to the PC (`checkHost`).
 2. It refuses an existing host that is not a cloud, or whose data are invented.
 3. The disks of the server, by their place (`machine.md`), then its hardware report, filtered by `redact.nix` in a
    pipe: never whole on the PC's disk.
 4. `host.nix`: a new one starts from the role `cloud`, so the role is not asked (`interview.md`).
-5. `git add --intent-to-add` of `host.nix`, `facter.json` and the `person.nix` of who enters: Nix reads no untracked
-   file of a repository, and reads these with no content staged (trial). No other file: what Git knows goes into the Nix
-   store, that everyone reads. From then on `git commit` leaves them out and `git stash` refuses (trial), so each ending
-   gives the `git add` to run.
-6. The evaluation, by the path of the repository and not by `path:` as on the ISO, which would copy each untracked file
-   into that store. Then the system and the format script are built on the PC.
+5. The evaluation, by `path:.`, as on the ISO: in a Git folder Nix hides what is not added (trial). It copies the whole
+   folder into the Nix store, which every user of the PC reads: no key goes in it. It changes no `flake.lock`: the
+   guide's `nix flake update` wrote it, so a new server never starts from an old release. Then the system and the format script are built on the PC.
 
 `install` first asks what `look` does. Each failure up to here says that no disk was touched, and what to run
 again. The files of a stopped run stay, and the next asks only what is missing.

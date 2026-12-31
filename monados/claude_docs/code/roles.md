@@ -39,9 +39,8 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 
 - What every role has, with the same type and meaning, is in `roles/host.nix`; what only
   looks alike, as the disks, stays in its role (the user decided, ADR 0193).
-- That file adds `user` and `repository` to `monad.host`, both required, and turns on boot,
-  disks, memory, network, nix, persistence, secrets and users: `repository` goes to Nix,
-  `user` to the users, the `recipient` of the host to the secrets.
+- That file adds `user` to `monad.host`, required, and turns on boot, disks, memory, network, nix,
+  persistence, secrets and users: `user` goes to the users, the `recipient` of the host to the secrets.
 
 ## A role passes its settings to the slices
 
@@ -86,5 +85,5 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 
 ## Open points
 
-- No real server before the installer installs one: `notYet` of
-  `installer/program/schema.nix` holds both roles out.
+- No real server at home before the installer installs one: `notYet` of
+  `installer/program/schema.nix` holds its role out.

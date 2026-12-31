@@ -36,7 +36,7 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 | `history:add`, `history:check` | add a run to the history of a benchmark, or check that no entry is lost (`claude_docs/code/benchmarks.md`) |
 | `verify` | `check`, `history:check`, `lock:check` and `test:unit` |
 | `test:unit` and its halves, `test:slice -- [<test>]`, `test:host -- [<host>]`, `test:iso` | the unit tests, those in virtual machines (`claude_docs/code/tests.md`); `test` runs the four; `test:changed` and `--list`, none (`claude_docs/topics/ci/slices.md`) |
-| `secrets:owner`, `secrets:sync`, `secrets:check` | the key of the owner, and who reads each secret (`claude_docs/code/modules/secrets.md`) |
+| `secrets:check` | refuses a secret that strays in (`claude_docs/code/modules/secrets.md`) |
 | `run -- <host>` | installs a host in a virtual machine and starts it (`claude_docs/code/core.md`) |
 | `iso:build` | builds the ISO and prints its path (`claude_docs/code/installer.md`) |
 | `release:publish` | the release of a commit (`claude_docs/topics/release.md`) |
@@ -59,16 +59,17 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 ## From a task to a script
 
 - The path of a script follows its task: `test:host` is `scripts/test/host`, and `x:check`
-  is `scripts/x --check` when one script does both, as `docs`, `lock` and `secrets/sync`.
+  is `scripts/x --check` when one script does both, as `docs` and `lock`. `scripts/secrets/`
+  and `scripts/copy` run in an owner's folder (ADRs 0223, 0227).
 - A script has a test beside it, in Python, when it asks on a terminal, writes what no
   revert brings back (ADR 0050), can refuse a merge (ADR 0073) or can fail with every job
   green (ADR 0106). `scripts/test_calls.py` runs nine whole.
 
 ## The template of a script
 
-- A script sources `scripts/frame.bash` (ADR 0174): the start, the exit codes, `die`,
-  `usage_error`, and steps to call. Sourced, it closes the shell. Copy `scripts/docs`. Without it:
+- A script sources `scripts/frame.bash` (ADR 0174): the start, `die`, steps to call. Sourced, it closes the shell. Copy `scripts/docs`. Without it:
   `bootstrap`, `lock`, `bench/`.
+- `scripts/folder.bash` checks an owner's folder (`claude_docs/code/scripts/copy.md`).
 - Nix is the pinned one, by `scripts/pinned.bash` (`claude_docs/code/flake.md`); mise runs with
   `MISE_IGNORED_CONFIG_PATHS`, against the global configuration.
 - A `--check` mode changes nothing, prints a unified diff and exits 1 on a difference.

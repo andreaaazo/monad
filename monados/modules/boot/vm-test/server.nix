@@ -17,6 +17,8 @@ let
 
   beside = ''create_machine("${lib.getExe config.nodes.monados.system.build.vm}", name="beside")'';
 
+  byBios = lib.getExe config.nodes.monados.specialisation.bios.configuration.system.build.vm;
+
   machine.virtualisation = {
     cores = 4;
     qemu.options = map (size: "-set device.b.${size}_block_size=4096") [
@@ -29,12 +31,12 @@ in
 {
   name = "boot-server";
   passthru.pieces = {
-    boot-each-disk = "alone(installer, monados, server)";
+    boot-each-disk = ''alone(installer, monados, server, create_machine, "${byBios}")'';
     boot-halves = "halves(installer, monados, ${beside}, server)";
     boot-server = "servers(installer, monados, server)";
   };
 
-  globalTimeout = 15 * 60;
+  globalTimeout = 25 * 60;
 
   qemu.forceAccel = true;
 
@@ -93,9 +95,12 @@ in
 
       boot.kernelParams = [ "no-kvmclock" ];
 
-      specialisation.second.configuration = {
-        boot.initrd.kernelModules = [ "loop" ];
-        monad.boot.server.menu = lib.mkForce 3;
+      specialisation = {
+        bios.configuration.virtualisation.useEFIBoot = lib.mkForce false;
+        second.configuration = {
+          boot.initrd.kernelModules = [ "loop" ];
+          monad.boot.server.menu = lib.mkForce 3;
+        };
       };
 
       virtualisation = {

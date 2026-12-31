@@ -84,9 +84,7 @@ def refusal(said: str) -> str:
     pc = mock.Mock()
     pc.execute.return_value = (1, said)
     steps = ["test", "switch", "enter", "sudo systemctl reboot"]
-    with mock.patch.multiple(
-        cloud, commit=mock.Mock(), written=mock.Mock(return_value=steps)
-    ):
+    with mock.patch("cloud.written", return_value=steps):
         try:
             cloud.update(mock.Mock(), pc, "192.0.2.2", "README.md", "")
         except AssertionError as failure:
@@ -103,3 +101,40 @@ class Updating(unittest.TestCase):
 
     def test_another_failure_stays_as_it_is(self) -> None:
         self.assertEqual(refusal("denied"), "denied")
+
+
+def told_of(seconds: float) -> str:
+    try:
+        cloud.check_length(mock.Mock(), seconds)
+    except AssertionError as failure:
+        return str(failure)
+    return ""
+
+
+class Lasting(unittest.TestCase):
+    def test_an_installation_takes_thirty_minutes_at_most(self) -> None:
+        self.assertEqual(told_of(1800), "")
+        self.assertIn("takes 1801 s, over 0:30:00", told_of(1801))
+
+
+class Unlocking(unittest.TestCase):
+    def test_an_older_version_is_picked_before_it_starts(self) -> None:
+        installed, pc = mock.Mock(), mock.Mock()
+        pc.execute.return_value = (0, "")
+        with (
+            mock.patch("cloud.hear"),
+            mock.patch("cloud.time", SimpleNamespace(sleep=lambda _: None)),
+        ):
+            cloud.unlock(installed, pc, "192.0.2.2", "letters", "down")
+        self.assertEqual(
+            installed.mock_calls,
+            [
+                mock.call.send_key("down"),
+                mock.call.send_key("ret"),
+                mock.call.send_chars("letters\n"),
+            ],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

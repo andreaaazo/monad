@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0123. A disk comes back to its array only by a whole copy, with --add-spare
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Date: 2026-12-25
 - Area: `modules/disks`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated

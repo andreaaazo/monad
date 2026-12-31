@@ -65,7 +65,7 @@ in
         boot = {
           enable = true;
           server = {
-            menu = 1;
+            menu = 30;
             minutes = 1;
             partitions = config.monad.disks.startPartitions;
             wayBack = "switch";
@@ -75,7 +75,6 @@ in
         memory.enable = true;
         nix = {
           enable = true;
-          origin = "alice/monad";
           tools = false;
         };
       };

@@ -5,6 +5,11 @@
 { config, lib, ... }: {
   options.monad.nix = {
     enable = lib.mkEnableOption "the upkeep of Nix: a weekly cleanup, which keeps the versions in the menu of GRUB and the recent ones, and the flake commands";
+    folder = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether `monad.nix.repository` holds the whole folder of the owner, with its `flake.nix`: `nh os switch --update` then brings this machine to the newest release. Without it the machine keeps there the files of its own host alone, `nh os switch` has no folder to read, and another PC updates it.";
+    };
     leftovers = lib.mkOption {
       type = lib.types.bool;
       default = true;
@@ -22,11 +27,6 @@
         example = "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
       };
     };
-    origin = lib.mkOption {
-      type = lib.types.strMatching "[A-Za-z0-9-]+/[A-Za-z0-9_-]+";
-      description = "Repository on GitHub, as `owner/name`, that holds the hosts of the person: a fork of this one, or this one. `nh os switch` updates the machine from its branch `stable`, and the installer ties to it the copy that stays on a machine at home.";
-      example = "alice/monad";
-    };
     part = {
       fields = lib.mkOption {
         type = lib.types.nullOr (lib.types.listOf lib.types.str) // {
@@ -38,7 +38,7 @@
       files = lib.mkOption {
         type = lib.types.attrsOf lib.types.path;
         default = { };
-        description = "Files that this machine is built from, by their place in the folder of its owner. `/etc/monad` holds them at the same place, as they are, to update the machine from there when that folder is lost. Every user of the machine reads them: name no secret, and nothing of another machine.";
+        description = "Files that this machine is built from, by their place in the folder of its owner. `/etc/monad` holds them at the same place, as they are, to update the machine from there when that folder is lost. Every user of the machine reads them: name no secret in clear, and nothing of another machine.";
         example = lib.literalExpression ''{ "flake.nix" = ./flake.nix; }'';
       };
       hosts = lib.mkOption {
@@ -62,7 +62,7 @@
       readOnly = true;
       default = "${config.monad.persistence.root}/monad";
       defaultText = lib.literalExpression ''"''${config.monad.persistence.root}/monad"'';
-      description = "Where the repository of this flake is kept, owned by the person who uses the machine, or by `root` without `monad.users`. The disk layout mounts a file system of its own here, where its scripts can run.";
+      description = "Where the machine keeps the folder of its owner, with `flake.nix`, `hosts/` and `people/`, or its own host alone without `monad.nix.folder`. It belongs to the person who uses the machine, or to `root` without `monad.users`. The disk layout mounts a file system of its own here.";
     };
     sources = lib.mkOption {
       type = lib.types.bool;

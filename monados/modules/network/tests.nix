@@ -133,6 +133,46 @@ in
     };
   };
 
+  testLetsNoRedirectInOrOutOnAnyRole = {
+    expr = onEachRole (
+      config:
+      let
+        inherit (config.networking) nftables;
+        table = nftables.tables.redirects;
+      in
+      {
+        inherit (table) enable family;
+        content = lib.splitString "\n" (lib.trim table.content);
+        loaded = nftables.enable;
+      }
+    );
+    expected =
+      let
+        refused = {
+          content = [
+            "chain input {"
+            "  type filter hook input priority filter; policy accept;"
+            "  icmp type redirect drop"
+            "  icmpv6 type nd-redirect drop"
+            "}"
+            "chain output {"
+            "  type filter hook output priority filter; policy accept;"
+            "  icmp type redirect drop"
+            "  icmpv6 type nd-redirect drop"
+            "}"
+          ];
+          enable = true;
+          family = "inet";
+          loaded = true;
+        };
+      in
+      {
+        cloud = refused;
+        server = refused;
+        workstation = refused;
+      };
+  };
+
   testAnswersOnlyTheWire = {
     expr =
       let

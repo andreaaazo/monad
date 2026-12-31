@@ -33,6 +33,7 @@ const (
 
 	mostRead      = 1 << 20
 	privateFolder = "monados-cloud"
+	workingFolder = "."
 
 	installAction = "install"
 	lookAction    = "look"
@@ -48,7 +49,8 @@ const (
        cloud install HOST ADDRESS
        cloud mend HOST ADDRESS
 
-Works on a cloud server from the PC of its owner. Run it in the folder monados/ of the repository.
+Works on a cloud server from the PC of its owner. Run it in the folder of your machines, the one
+with hosts/, people/ and flake.nix; look runs anywhere.
 
   look     say what runs on the server now, and whether it can become a server of monadOS; nothing
            is written on it
@@ -70,7 +72,8 @@ Works on a cloud server from the PC of its owner. Run it in the folder monados/ 
   ADDRESS  the IP address of the server
 
 It asks for the SSH identity that the console of the provider shows, and enters no other machine.
-Before it stops a Linux, it asks for the name of its machine.
+Before it stops a Linux, it asks for the name of its machine. On one server only one look or reach
+works at a time, and what stands still there for 2 minutes is left.
 `
 )
 
@@ -144,6 +147,10 @@ func work(ctx context.Context, arguments []string, here session, person *screen)
 
 		return enter(ctx, arguments, here.questions, owner, inside)
 	case reachAction:
+		if folderErr := installation.CheckFolder(workingFolder); folderErr != nil {
+			return folderErr
+		}
+
 		return cloud.Reach(ctx, arguments[1], arguments[2])
 	default:
 		return cloud.Look(ctx, arguments[1])
@@ -166,7 +173,7 @@ func enter(
 	}
 
 	cloud := installation.New(
-		image, installation.Paths{Working: "."},
+		image, installation.Paths{Working: workingFolder},
 		owner, inside, slog.New(slog.DiscardHandler),
 	)
 	switch arguments[0] {

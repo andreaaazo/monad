@@ -51,9 +51,13 @@ func (interview *Interview) draw(ctx context.Context) (*layout.Layout, error) {
 
 func (interview *Interview) propose(ctx context.Context) (*layout.Layout, bool, error) {
 	disks, leftOut := interview.wide()
-	chosen, askErr := interview.chooseSome(ctx, serverQuestion+leftOut+"\n", disks)
+	question := serverQuestion + leftOut + interview.warnBarred(disks) + "\n"
+	chosen, askErr := interview.chooseSome(ctx, question, disks)
 	if askErr != nil {
 		return nil, false, askErr
+	}
+	if interview.startsNone(chosen) {
+		return nil, false, interview.person.Say(barredChoice + tellBarred(chosen) + otherChoice)
 	}
 	if settleErr := interview.settle(ctx, serverDisks, chosen); settleErr != nil {
 		return nil, false, settleErr
@@ -64,7 +68,7 @@ func (interview *Interview) propose(ctx context.Context) (*layout.Layout, bool, 
 		return nil, false, wayErr
 	}
 	agreed, confirmErr := interview.person.Confirm(
-		ctx, "\n"+plan.Words(chosen)+serverAgreement,
+		ctx, "\n"+plan.Words(chosen)+layout.Starts(interview.facts, chosen)+serverAgreement,
 	)
 
 	return plan, agreed, confirmErr

@@ -184,36 +184,12 @@ absolute path not in the Nix store *(read only)*
 
 
 
-The start of a server, from any of its disks\. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing, fails, or whose copy of the system has stopped or goes on is named, left out, and loses its firmware entry\. Back, it takes that version from another disk at the next start of the machine, and a blank one in its place as soon as ` monad-disks ` mounts it, once its copy of the system is whole; so does what is damaged at the next start\. A version this system never wrote, and a start partition that cannot be read, are named by the failed unit ` monad-boot-align-<n> `, and left alone until a switch writes over them, once the copy of the system on that disk is whole\. GRUB lists each version once, starts the newest of the disks that started last, and goes on to the next copy when one does not load\. With more than one disk, its last entry starts from the files of one, for that start alone: the next one goes back to the others, and ` monad-disks status ` says so\. Before the disks open, a start that fails and a panic restart the machine; a wrong passphrase is asked again, with no limit\. Once they are open, a start that fails stops it, with what to do on the screen, off the network, and so does a panic; a version on trial instead goes back to the one before\. After it no failure waits at a console: what failed is left out, and a panic restarts the machine again, but not after three starts in a row that ended with no shutdown, a power cut too, each within an hour: then a panic stops it, until it has worked for an hour or is shut down\. Not set, the machine starts from one partition, with the menu of NixOS\.
+The start of a server, from any of its disks\. Each switch writes the new version, signed, on every disk, beside the one before; a disk that is missing, fails, or whose copy of the system has stopped or goes on is named, left out, and loses its firmware entry\. Back, it takes that version from another disk at the next start of the machine, and a blank one in its place as soon as ` monad-disks ` mounts it, once its copy of the system is whole; so does what is damaged at the next start\. A version this system never wrote, and a start partition that cannot be read, are named by the failed unit ` monad-boot-align-<n> `, and left alone until a switch writes over them, once the copy of the system on that disk is whole\. GRUB lists each version once, starts the newest of the disks that started last, and goes on to the next copy when one does not load\. With more than one disk, its last entry starts from the files of one, for that start alone: the next one goes back to the others, and ` monad-disks status ` says so\. Before the disks open, a start that fails and a panic restart the machine; a wrong passphrase is asked again, with no limit\. Once they are open, a start that fails stops it, with what to do on the screen, off the network, and so does a panic; a version on trial instead goes back to the one before\. After it no failure waits at a console: what failed is left out, and a panic restarts the machine again, but not after three starts in a row that ended with no shutdown, a power cut too, each within an hour: then a panic stops it, until it has worked for an hour or is shut down\. Each disk starts the machine by UEFI and by BIOS, the older of the two ways, so that it starts in another PC too; one with sectors of 4096 bytes starts by UEFI alone\. BIOS loads GRUB from the room between the table of the disk and its first partition: a switch refuses a disk that has a partition there, unless its type is EF02\. When UEFI started the server, what fails there is named, and the disk takes the version\. Started by BIOS, the machine has no firmware entry and no Secure Boot: nothing checks what is on the disk before it runs\. Not set, the machine starts from one partition, with the menu of NixOS\.
 
 
 
 *Type:*
 submodule
-
-*Declared by:*
- - [modules/boot/options\.nix](../modules/boot/options.nix)
-
-
-
-## monad\.boot\.server\.bios
-
-
-
-Whether the disk starts by BIOS too, the older of the two ways a machine starts, and not by UEFI alone\. For a server whose firmware its provider chooses, and may change\. The first partition serves both; the part of GRUB that BIOS loads goes in a partition of its own on that disk, of type EF02 and 1007 KiB, and a switch fails without it\. Started by BIOS, the machine has no firmware entry, and no Secure Boot: nothing checks what is on the disk before it runs\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-false
-```
 
 *Declared by:*
  - [modules/boot/options\.nix](../modules/boot/options.nix)
@@ -1002,7 +978,7 @@ non-empty (list of absolute path) *(read only)*
 
 
 
-Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine, since the host is public\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
+Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
 
 
 
@@ -1163,6 +1139,38 @@ true
 
 *Declared by:*
  - [modules/headless/options\.nix](../modules/headless/options.nix)
+
+
+
+## monad\.health\.enable
+
+
+
+Whether to enable the state of a machine that nobody watches, told to who enters by SSH or on its screen: each failed service, a clock that no time server has confirmed since the start or for nine hours, each file system with less than a tenth of its room left, and the command that says more\. With no fault it says so in one line\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/health/options\.nix](../modules/health/options.nix)
 
 
 
@@ -1364,22 +1372,6 @@ null or absolute path
 
 
 
-## monad\.host\.repository
-
-
-
-Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties to it the copy that stays on a machine at home\.
-
-
-
-*Type:*
-string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
-
-*Declared by:*
- - [roles/host\.nix](../roles/host.nix)
-
-
-
 ## monad\.host\.role
 
 
@@ -1403,7 +1395,7 @@ attribute-tagged union with choices: cloud, server, workstation
 
 
 
-Server on a virtual machine of a provider, whole with ` disk `, ` monad.host.user ` and ` monad.host.repository ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. The Internet reaches one port, 22, for the keys of ` monad.host.user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
+Server on a virtual machine of a provider, whole with ` disk ` and ` monad.host.user ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. The Internet reaches one port, 22, for the keys of ` monad.host.user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
 
 
 
@@ -1419,7 +1411,7 @@ submodule
 
 
 
-Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine, since the host is public\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
+Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
 
 
 
@@ -1443,7 +1435,7 @@ path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which ho
 
 
 
-Server at home, whole with ` disks `, ` monad.host.user ` and ` monad.host.repository ` alone, whatever its hardware\. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
+Server at home, whole with ` disks ` and ` monad.host.user ` alone, whatever its hardware\. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
 
 What it costs beside a plain NixOS whose disks have the same encryption and copies, by ` docs/benchmarks/ `; each “up to” is the worst of the runs until December 2026, rounded:
 
@@ -2091,8 +2083,6 @@ string matching the pattern \[a-z]{2,}
 
 ## monad\.memory\.enable
 
-
-
 Whether to enable the compression of the memory left idle when the RAM fills up, before it goes to the swap file, or in the RAM on a machine without one\.
 
 
@@ -2123,6 +2113,8 @@ true
 
 ## monad\.memory\.compressed
 
+
+
 How many GiB of idle memory the RAM holds compressed at most, on a machine without a swap file; ` null ` for as many as the RAM\. The table that finds them again takes 4 MiB of RAM for each of these GiB from the start, used or not\.
 
 
@@ -2147,7 +2139,7 @@ null
 
 
 
-Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, authenticated time, and a firewall with no open port\.
+Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, authenticated time, and a firewall with no open port, which lets no ICMP redirect in or out\.
 
 
 
@@ -2239,6 +2231,30 @@ true
 
 
 
+## monad\.nix\.folder
+
+
+
+Whether ` monad.nix.repository ` holds the whole folder of the owner, with its ` flake.nix `: ` nh os switch --update ` then brings this machine to the newest release\. Without it the machine keeps there the files of its own host alone, ` nh os switch ` has no folder to read, and another PC updates it\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
 ## monad\.nix\.leftovers
 
 
@@ -2311,30 +2327,6 @@ string matching the pattern \[0-9a-f]{40}
 
 
 
-## monad\.nix\.origin
-
-
-
-Repository on GitHub, as ` owner/name `, that holds the hosts of the person: a fork of this one, or this one\. ` nh os switch ` updates the machine from its branch ` stable `, and the installer ties to it the copy that stays on a machine at home\.
-
-
-
-*Type:*
-string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
-
-
-
-*Example:*
-
-```nix
-"alice/monad"
-```
-
-*Declared by:*
- - [modules/nix/options\.nix](../modules/nix/options.nix)
-
-
-
 ## monad\.nix\.part\.fields
 
 
@@ -2365,7 +2357,7 @@ null or (list of string)
 
 
 
-Files that this machine is built from, by their place in the folder of its owner\. ` /etc/monad ` holds them at the same place, as they are, to update the machine from there when that folder is lost\. Every user of the machine reads them: name no secret, and nothing of another machine\.
+Files that this machine is built from, by their place in the folder of its owner\. ` /etc/monad ` holds them at the same place, as they are, to update the machine from there when that folder is lost\. Every user of the machine reads them: name no secret in clear, and nothing of another machine\.
 
 
 
@@ -2461,7 +2453,7 @@ attribute set of absolute path
 
 
 
-Where the repository of this flake is kept, owned by the person who uses the machine, or by ` root ` without ` monad.users `\. The disk layout mounts a file system of its own here, where its scripts can run\.
+Where the machine keeps the folder of its owner, with ` flake.nix `, ` hosts/ ` and ` people/ `, or its own host alone without ` monad.nix.folder `\. It belongs to the person who uses the machine, or to ` root ` without ` monad.users `\. The disk layout mounts a file system of its own here\.
 
 
 
@@ -2938,7 +2930,7 @@ true
 
 
 
-Whether to enable the secrets of the repo, encrypted with sops, which this machine decrypts with its own age key\.
+Whether to enable the secrets of the people in the folder of the owner, encrypted with sops, which this machine decrypts with its own age key\.
 
 
 
@@ -3034,7 +3026,7 @@ attribute set of (submodule)
 
 
 
-The file of the repo, encrypted with sops as JSON, that holds the value under its name\. It lies in the folder of a person in ` people/ `, whose ` owner.pub ` says who owns it\.
+The file, encrypted with sops as JSON, that holds the value under its name\. It lies in the folder of a person in ` people/ `, whose ` owner.pub ` says who owns it\.
 
 
 

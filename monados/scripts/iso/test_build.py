@@ -15,8 +15,6 @@ AS_AN_ARCHIVE = r"[?&]exportIgnore=1(?:[&#]|$)"
 READERS = {
     "flake/check",
     "iso/build",
-    "secrets/owner",
-    "secrets/sync",
     "test/iso",
     "test/unit",
 }

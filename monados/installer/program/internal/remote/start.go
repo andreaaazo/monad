@@ -76,12 +76,16 @@ func (reached *machine) sendFile(ctx context.Context, path, before string) (err 
 	}
 	defer func() { err = errors.Join(err, file.Close()) }()
 
+	limited, stop := context.WithCancelCause(ctx)
+	defer stop(nil)
+	limit := time.AfterFunc(stands, func() { stop(errStill) })
+
 	target := inRAM + "/" + filepath.Base(path)
 
-	return reached.programs.Send(
-		ctx, io.MultiReader(strings.NewReader(before), file),
+	return blame(limited, reached.programs.Send(
+		limited, &moving{input: io.MultiReader(strings.NewReader(before), file), limit: limit},
 		secureShell, reached.ssh("cat >"+target+" && chmod 700 "+target)...,
-	)
+	))
 }
 
 // start leaves the Linux of the provider for the system in memory, and waits for it. When it
@@ -94,6 +98,9 @@ func (reached *machine) start(ctx context.Context, memory *machine) error {
 		return errors.Join(
 			fmt.Errorf("%w: %q", errStayed, strings.TrimSpace(told)), reached.clean(ctx),
 		)
+	}
+	if errors.Is(lostErr, errStill) {
+		return errors.Join(lostErr, reached.clean(ctx))
 	}
 
 	waiting, stop := context.WithTimeout(ctx, comesUp)

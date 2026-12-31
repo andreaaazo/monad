@@ -4,6 +4,7 @@
 
 {
   config,
+  data,
   installer,
   lib,
   pkgs,
@@ -24,6 +25,10 @@ let
     nixpkgs = toString pkgs.path;
   };
 
+  code =
+    "path:${repository}?dir=monados"
+    + lib.optionalString (revision != null) "&rev=${revision}";
+
   mount = path: {
     inherit (fileSystems.${path}) device;
     inherit path;
@@ -32,7 +37,10 @@ let
 in
 {
   _module.args.schema = lib.mkDefault (
-    import ../program/schema.nix { inherit lib; }
+    import ../program/schema.nix {
+      inherit lib;
+      elsewhere = [ "cloud" ];
+    }
   );
 
   environment = {
@@ -42,7 +50,8 @@ in
       // {
         inherit (config.console) keyMap;
         inherit (monad.disks) arrays;
-        inherit repository revision;
+        inherit code data;
+        revision = lib.defaultTo "" revision;
         installed = {
           inherit (monad.boot) keys;
           inherit (monad.nix) repository;
@@ -61,7 +70,6 @@ in
     systemPackages = [
       installer
       pkgs.age
-      pkgs.gitMinimal
       pkgs.gnupg
       pkgs.mkpasswd
       pkgs.nixfmt
@@ -83,5 +91,8 @@ in
     were not erased yet: an old server then asks for its old recovery passphrase. If nothing
     starts, what the disks held is lost. To install, start from this USB stick again and run the
     same command: it begins from the first question.
+
+    On a PC that starts by BIOS, first put its disks before any USB stick in its start order. If
+    nothing starts then, run first: installer repair <its name>, which erases nothing.
   '';
 }

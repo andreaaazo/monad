@@ -44,7 +44,7 @@ func (todo *job) readStarts(ctx context.Context) error {
 
 		return nil
 	}
-	todo.settle(fmt.Sprintf(wholeFormat, todo.host, todo.plan.Repository, revisionSetting))
+	todo.settle(fmt.Sprintf(wholeFormat, todo.host, todo.sayFolder()))
 
 	return nil
 }
@@ -115,19 +115,19 @@ func (todo *job) isLate(position int, folder string) bool {
 		})
 }
 
-func (todo *job) countStarts(ctx context.Context) int {
+func (todo *job) findStarts(ctx context.Context) []int {
 	canRead := !todo.lacksMedium(ctx) && todo.forgetReads(ctx) == nil
-	count := 0
+	var whole []int
 	for position, start := range todo.plan.Starts {
 		folder := filepath.Join(todo.paths.Target, start)
 		isWhole := canRead && todo.checkStart(ctx, folder) == nil ||
 			!canRead && slices.Contains(todo.starting, position)
 		if isWhole && !todo.isStopped(ctx, position) {
-			count++
+			whole = append(whole, position)
 		}
 	}
 
-	return count
+	return whole
 }
 
 func (todo *job) isStopped(ctx context.Context, position int) bool {

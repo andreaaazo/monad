@@ -127,6 +127,18 @@ DISKS = {
         "active",
     ),
 }
+HEALTH = {
+    "greeting": (
+        (
+            f'{ROOT} sh -c "echo exit | script --quiet'
+            " --command 'login -f $USER' /dev/null\" 2>/dev/null"
+            " | tr --delete '\\r' | grep --extended-regexp"
+            " '^(services|clock|space)[:,]' | sed 's/^clock: .* which no time"
+            " server confirms[.].*/services, clock, space: no fault/'"
+        ),
+        "services, clock, space: no fault",
+    ),
+}
 KEYMAP = {
     "keyboard-layout": (
         (
@@ -417,8 +429,6 @@ def builds(name: str) -> str:
 def cut_an_update(
     read: Read, get_in: Callable[[], None], host: Host
 ) -> list[str]:
-    if not host.key:
-        return []
     listed, rooted = f"{host.kept}/listed", f"{host.kept}/rooted"
     read("rooted", f"{ROOT} {builds('rooted')} --out-link {rooted}")
     read(
@@ -460,8 +470,6 @@ def cut_an_update(
 
 
 def lose_the_data(read: Read, host: Host) -> list[str]:
-    if not host.key:
-        return []
     read(
         "no-data",
         (
@@ -478,18 +486,73 @@ def lose_the_data(read: Read, host: Host) -> list[str]:
             f"{ROOT} sh -c 'mount {host.kept}; cat {host.kept}/rooted'",
             "rooted",
         ),
-        "tried-once": (
+        "cleanup-once-it-is-back": (
             (
-                f"{ROOT} sh -c 'systemctl start nix-leftovers.service;"
-                " journalctl --boot --unit=nix-leftovers.service"
-                " --output=cat | grep --count nothing.is.deleted'"
+                f"{ROOT} systemctl start default.target;"
+                " systemctl is-active nix-leftovers.service"
             ),
-            "1",
+            "active",
+        ),
+        "rooted-once-it-is-back": (f"{ROOT} cat {host.kept}/rooted", "rooted"),
+        "cleanup-in-the-same-start": (
+            (
+                f"{ROOT} systemctl restart nix-leftovers.service;"
+                " systemctl is-active nix-leftovers.service"
+            ),
+            "inactive",
         ),
     }
     return [
         f"with no data disk, {difference}"
         for difference in compare(read, after)
+    ]
+
+
+FORGOTTEN = {
+    "the version that runs": (
+        "mv /nix/var/nix/db /nix/var/nix/known",
+        "rm --recursive /nix/var/nix/db; mv /nix/var/nix/known /nix/var/nix/db",
+    ),
+    "a version of the menu": (
+        f"ln --symbolic /nix/store/{'0' * 32}-gone /nix/var/nix/gcroots/gone",
+        "rm /nix/var/nix/gcroots/gone",
+    ),
+}
+
+
+def forget_a_version(read: Read) -> list[str]:
+    spare = read("spare", f"{builds('spare')} --no-link")
+    wrong = []
+    for version, (forgets, knows) in FORGOTTEN.items():
+        read(
+            "forgets",
+            (
+                f"{ROOT} sh -c 'systemctl stop nix-leftovers.service;"
+                f" rm --recursive --force /run/nix-leftovers; {forgets};"
+                " systemctl start nix-leftovers.service'"
+            ),
+        )
+        after = {
+            "cleanup": ("systemctl is-failed nix-leftovers.service", "failed"),
+            "spare": (f"cat {spare}", "spare"),
+        }
+        wrong += [
+            f"with {version} not known, {difference}"
+            for difference in compare(read, after)
+        ]
+        read("knows", f"{ROOT} sh -c '{knows}'")
+    return wrong
+
+
+def cut_a_server(
+    read: Read, get_in: Callable[[], None], host: Host
+) -> list[str]:
+    if not host.key:
+        return []
+    return [
+        *cut_an_update(read, get_in, host),
+        *lose_the_data(read, host),
+        *forget_a_version(read),
     ]
 
 
@@ -519,7 +582,7 @@ def main(
     }
     always = PROTECTED | RUNNING | home | open_ports(host.ports)
     if host.key:
-        always |= SERVICES | LIGHT
+        always |= SERVICES | LIGHT | HEALTH
     if host.starts:
         always |= DISKS | {
             "start-partitions-not-mounted": (
@@ -574,7 +637,7 @@ def main(
             f"after a reboot, {difference}"
             for difference in compare(read, always | after)
         ]
-        wrong += cut_an_update(read, get_in, host) + lose_the_data(read, host)
+        wrong += cut_a_server(read, get_in, host)
     finally:
         machine.crash()
 

@@ -4,7 +4,6 @@
 
 {
   evaluate,
-  example,
   lib,
   machine,
   onEachRole,
@@ -216,16 +215,18 @@ in
             if [[ -n $flushed && $flushed == "$(stat --format='%s %.Y %.Z' /nix/var/nix/db/db.sqlite /nix/var/nix/db/db.sqlite-wal)" ]]; then
               exit 0
             fi
-            missing=0
             for place in /persist/fast; do
               mountpoint --quiet "$place" || {
                 echo "nothing is deleted: $place is not mounted, and may hold what keeps a path" >&2
-                missing=1
+                rmdir /run/nix-leftovers
+                nix-store --verify
+                exit 1
               }
             done
-            ((missing)) || nix-store --gc --quiet --option keep-derivations false
+            nix-store --check-validity /run/booted-system /run/current-system
+            find /nix/var/nix/gcroots /nix/var/nix/profiles -type l -lname '/nix/store/*' -exec nix-store --check-validity {} +
+            nix-store --gc --quiet --option keep-derivations false
             nix-store --verify
-            exit "$missing"
           '';
           serviceConfig = {
             RemainAfterExit = true;
@@ -328,6 +329,15 @@ in
     expected = true;
   };
 
+  testUpdatesFromTheFolderWhereItIsWhole = {
+    expr = onEachRole (config: config.programs.nh.flake);
+    expected = {
+      cloud = null;
+      server = null;
+      workstation = "path:/persist/monad";
+    };
+  };
+
   testGivesTheRepositoryToThePerson = {
     expr = {
       inherit
@@ -344,34 +354,6 @@ in
       mode = "0700";
       user = "alice";
     };
-  };
-
-  testNamesTheRepositoryThatTheHostGetsWrong = {
-    expr = evaluate {
-      host = example // {
-        repository = "monad";
-      };
-    };
-    expectedError.msg = "monad.host.repository' is not of type";
-  };
-
-  testTakesOnlyAnOwnerAndAName = {
-    expr = lib.filter (machine { }).options.monad.nix.origin.type.check [
-      ""
-      "/monad"
-      "Alice-1/mon_ad-2"
-      "al_ice/monad"
-      "alice/"
-      "alice/monad"
-      "alice/monad.git"
-      "alice/monad/main"
-      "alice/monad?dir=monados"
-      "https://github.com/alice/monad"
-    ];
-    expected = [
-      "Alice-1/mon_ad-2"
-      "alice/monad"
-    ];
   };
 
   testLeavesTheRepositoryToRootWithoutThePerson = {
@@ -391,7 +373,7 @@ in
       mayUseNix = [ "@wheel" ];
       repository = { };
       system = "derivation";
-      updatesFrom = "github:rossi/hosts/stable?dir=monados";
+      updatesFrom = "path:/persist/monad";
     };
   };
 

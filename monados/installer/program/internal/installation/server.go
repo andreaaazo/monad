@@ -66,12 +66,12 @@ Before you turn it off, take a photo of this. Your own computer needs it, once t
 2. Run: ssh %[4]s@ADDRESS
    Answer yes only if it shows the identity above. If it warns that the identification has
    changed, run ssh-keygen -R ADDRESS, then ssh again: it asks, and you compare.
-3. In your copy of %[5]s, on a new branch, run in monados/:
-     scp -r %[4]s@ADDRESS:%[6]s hosts/
-     git add hosts/%[1]s
-     task secrets:check
-   When %[1]s reads a secret, the last one says what to run next. Then commit, and open a pull
-   request. Until it is in the branch stable, no update of %[1]s works.
+3. In your folder, the one with flake.nix, run:
+     mkdir -p hosts
+     scp -r %[4]s@ADDRESS:%[5]s hosts/
+   Every update of %[1]s is made from these files: never update it before.
+4. Then do "Copy Your Folder to a Stick" of installer/README.md: once your computer is lost, the
+   next one starts from that copy.
 
 `
 
@@ -209,7 +209,7 @@ func (todo *job) confirmServer(ctx context.Context) error {
 		tell(nameStick(todo.stick), todo.stick),
 		strings.Join(left, ""),
 		locked,
-		plan.Ends(todo.erased),
+		plan.Ends(todo.erased)+layout.Starts(todo.facts, todo.erased),
 	))
 }
 
@@ -223,7 +223,7 @@ func (todo *job) copyHost(context.Context) error {
 		return copyErr
 	}
 
-	return todo.giveRepository(target)
+	return todo.giveFolder(target)
 }
 
 func (todo *job) reach() string {
@@ -234,9 +234,8 @@ func (todo *job) reach() string {
 
 	return fmt.Sprintf(
 		reachFormat, todo.host, todo.identity, strings.Join(cards, ""), todo.plan.Name,
-		strings.TrimSuffix(todo.plan.Origin, ".git"),
 		path.Join(todo.plan.Repository, hostsFolder, todo.host),
-	)
+	) + todo.order(todo.written())
 }
 
 func (todo *job) readEnds(ctx context.Context) error {

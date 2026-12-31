@@ -174,16 +174,42 @@ class Cutting(unittest.TestCase):
                 "with no data disk, cleanup",
                 "with no data disk, nix-answers",
                 "with no data disk, rooted-by-hand",
-                "with no data disk, tried-once",
+                "with no data disk, cleanup-once-it-is-back",
+                "with no data disk, rooted-once-it-is-back",
+                "with no data disk, cleanup-in-the-same-start",
+            ],
+        )
+
+    def test_a_server_that_forgets_a_version_is_read(self) -> None:
+        read = mock.Mock(return_value=steps.SILENT)
+        self.assertEqual(
+            [
+                difference.split(" is ")[0]
+                for difference in steps.forget_a_version(read)
+            ],
+            [
+                "with the version that runs not known, cleanup",
+                "with the version that runs not known, spare",
+                "with a version of the menu not known, cleanup",
+                "with a version of the menu not known, spare",
             ],
         )
 
     def test_a_host_with_no_way_in_is_not_cut(self) -> None:
         read = mock.Mock()
         host = SimpleNamespace(key="")
-        self.assertEqual(steps.cut_an_update(read, mock.Mock(), host), [])
-        self.assertEqual(steps.lose_the_data(read, host), [])
+        self.assertEqual(steps.cut_a_server(read, mock.Mock(), host), [])
         read.assert_not_called()
+
+    def test_each_step_of_a_cut_tells_what_it_broke(self) -> None:
+        with mock.patch.multiple(
+            steps,
+            cut_an_update=mock.Mock(return_value=["a path"]),
+            forget_a_version=mock.Mock(return_value=["a version"]),
+            lose_the_data=mock.Mock(return_value=["a root"]),
+        ):
+            told = steps.cut_a_server(mock.Mock(), mock.Mock(), self.host)
+        self.assertEqual(told, ["a path", "a root", "a version"])
 
     def test_what_the_cut_broke_ends_the_test(self) -> None:
         host = steps.Host(
@@ -197,8 +223,7 @@ class Cutting(unittest.TestCase):
         with mock.patch.multiple(
             steps,
             compare=mock.Mock(return_value=[]),
-            cut_an_update=mock.Mock(return_value=["a path is gone"]),
-            lose_the_data=mock.Mock(return_value=["a root is gone"]),
+            cut_a_server=mock.Mock(return_value=["a path is gone"]),
             enter=mock.Mock(return_value=(mock.Mock(), mock.Mock())),
         ):
             try:
@@ -207,7 +232,7 @@ class Cutting(unittest.TestCase):
                 told = str(refusal)
             else:
                 told = "nothing"
-        self.assertEqual(told, "a path is gone; a root is gone")
+        self.assertEqual(told, "a path is gone")
 
 
 if __name__ == "__main__":
