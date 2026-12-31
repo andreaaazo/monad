@@ -14,8 +14,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
 const (
@@ -23,6 +21,8 @@ const (
 		"\nIt waits for what still runs there, then begins from the first question, and shows" +
 		" another\npassphrase. Keep every paper until it says Done: what opens the disk is the" +
 		" last passphrase that\nwas shown before you typed trial."
+	toTheStick = "run:\n     nix --extra-experimental-features 'nix-command flakes'" +
+		" run path:.#copy -- STICK\n"
 	erasedThere = "What the disk of the server held is lost, and nothing starts from it\nyet." +
 		beginsAgain
 	publicKey  = "age1pq1there\n"
@@ -68,6 +68,7 @@ func TestInstallCloudGoesFromTheQuestionsToTheRestart(t *testing.T) {
 		"leave the menu that it shows\n   first. When it asks",
 		"3. Keep the folder where you ran this: you update trial from it.",
 		"in no public repository.",
+		"4. Copy that folder again to the stick", "else mends trial. In", toTheStick,
 	} {
 		if said := human.said[len(human.said)-1]; !strings.Contains(said, told) {
 			t.Errorf("InstallCloud() does not end with %q:\n%s", told, said)
@@ -138,18 +139,6 @@ func TestInstallCloudGoesNoFurtherThanAnError(t *testing.T) {
 
 		return installErr
 	})
-}
-
-func TestInstallCloudRefusesTheRoleUntilItIsInstalled(t *testing.T) {
-	t.Parallel()
-
-	fake, human, paths := onPC(t)
-	started := clouds(fake, human, paths)
-	started.image.Schema.Fields["role"] = &schema.Field{NotYet: []string{cloudRole}}
-	installErr := started.InstallCloud(t.Context(), "trial", serverAddress, &there{fake: fake})
-	if !errors.Is(installErr, errNoCloud) || fake.ran != nil || human.said != nil {
-		t.Errorf("InstallCloud() = %v, after %q", installErr, fake.ran)
-	}
 }
 
 func TestInstallCloudChangesThePublicKeyOnlyAfterTheErase(t *testing.T) {

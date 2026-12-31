@@ -77,7 +77,7 @@ func (todo *job) checkFirmware(ctx context.Context) error {
 	}
 
 	switch {
-	case found.State == firmware.Absent:
+	case found.State == firmware.Absent && !todo.facts.BIOS:
 		return nil
 	case found.State == firmware.Ready && !found.Former:
 		return todo.planKeys(found)
@@ -120,6 +120,8 @@ func (todo *job) planKeys(found *firmware.Keys) error {
 
 func (todo *job) stepsFor(found *firmware.Keys) string {
 	switch {
+	case found.State == firmware.Absent:
+		return unprotectedText
 	case found.State == firmware.Foreign:
 		return foreignText
 	case found.Former:

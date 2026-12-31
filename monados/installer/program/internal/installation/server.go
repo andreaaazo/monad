@@ -70,6 +70,8 @@ Before you turn it off, take a photo of this. Your own computer needs it, once t
      mkdir -p hosts
      scp -r %[4]s@ADDRESS:%[5]s hosts/
    Every update of %[1]s is made from these files: never update it before.
+4. Then do "Copy Your Folder to a Stick" of installer/README.md: once your computer is lost, the
+   next one starts from that copy.
 
 `
 
@@ -207,7 +209,7 @@ func (todo *job) confirmServer(ctx context.Context) error {
 		tell(nameStick(todo.stick), todo.stick),
 		strings.Join(left, ""),
 		locked,
-		plan.Ends(todo.erased),
+		plan.Ends(todo.erased)+layout.Starts(todo.facts, todo.erased),
 	))
 }
 
@@ -233,7 +235,7 @@ func (todo *job) reach() string {
 	return fmt.Sprintf(
 		reachFormat, todo.host, todo.identity, strings.Join(cards, ""), todo.plan.Name,
 		path.Join(todo.plan.Repository, hostsFolder, todo.host),
-	)
+	) + todo.order(todo.written())
 }
 
 func (todo *job) readEnds(ctx context.Context) error {

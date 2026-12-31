@@ -4,10 +4,8 @@
 
 {
   lib,
-  notYet ? [
-    "cloud"
-    "server"
-  ],
+  elsewhere ? [ ],
+  notYet ? [ "server" ],
 }:
 let
   group =
@@ -45,7 +43,9 @@ let
     else if type.name == "attrTag" then
       {
         kind = "variant";
-        fields = lib.mapAttrs (_: field) (removeAttrs type.functor.payload.tags notYet);
+        fields = lib.mapAttrs (_: field) (
+          removeAttrs type.functor.payload.tags (elsewhere ++ notYet)
+        );
         notYet = lib.filter (tag: type.functor.payload.tags ? ${tag}) notYet;
       }
     else if type.name == "nullOr" then

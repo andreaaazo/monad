@@ -56,6 +56,13 @@ func (remote *Remote) Reach(ctx context.Context, person, target string) error {
 	if parseErr != nil {
 		return parseErr
 	}
+
+	return remote.alone(address, func() error {
+		return remote.takeThePlace(ctx, person, user, address)
+	})
+}
+
+func (remote *Remote) takeThePlace(ctx context.Context, person, user, address string) error {
 	if sayErr := remote.person.Say("Building the system in memory."); sayErr != nil {
 		return sayErr
 	}
@@ -112,7 +119,7 @@ func (remote *Remote) agree(ctx context.Context, address, name, keys string) err
 }
 
 // makeIdentity makes the key of the system in memory, one a run, and the archive that hands it
-// over as a credential of systemd, with the static addresses. They stay in no file of the PC.
+// over as a credential of systemd, with the file of its network. They stay in no file of the PC.
 func (remote *Remote) makeIdentity(
 	ctx context.Context, address string, kept *network,
 ) (memory *machine, archive string, err error) {
@@ -144,18 +151,16 @@ func (remote *Remote) makeIdentity(
 	if keepErr != nil {
 		return nil, "", keepErr
 	}
-	listed := extra + "\n" + filepath.Dir(credential) + "\n" + credential + "\n"
-	if kept != nil {
-		listed += networkCredential + "\n"
-		writeErr := os.WriteFile(
-			filepath.Join(folder, networkCredential), []byte(kept.file()), knownMode,
-		)
-		if writeErr != nil {
-			return nil, "", writeErr
-		}
+	writeErr := os.WriteFile(
+		filepath.Join(folder, networkCredential), []byte(kept.file()), knownMode,
+	)
+	if writeErr != nil {
+		return nil, "", writeErr
 	}
 	packed, packErr := remote.programs.Read(
-		ctx, listed,
+		ctx, strings.Join(
+			[]string{extra, filepath.Dir(credential), credential, networkCredential, ""}, "\n",
+		),
 		"cpio", "--create", "--quiet", "--format=newc", "--owner=+0:+0", "--directory="+folder,
 	)
 
@@ -185,13 +190,11 @@ func (remote *Remote) replace(
 	if startErr := provider.start(ctx, memory); startErr != nil {
 		return fmt.Errorf(stepFormat, "start the system in memory", startErr)
 	}
-	if kept != nil {
-		if settleErr := kept.settle(ctx, memory); settleErr != nil {
-			_, restartErr := memory.read(context.WithoutCancel(ctx), "", restart)
-			failure := errors.Join(settleErr, restartErr)
+	if settleErr := kept.settle(ctx, memory); settleErr != nil {
+		_, restartErr := memory.read(context.WithoutCancel(ctx), "", restart)
+		failure := errors.Join(settleErr, restartErr)
 
-			return fmt.Errorf(stepFormat, "read its addresses again", failure)
-		}
+		return fmt.Errorf(stepFormat, "read its addresses again", failure)
 	}
 
 	return remote.person.Say(fmt.Sprintf(wholeFormat, memory.known, memory.address))

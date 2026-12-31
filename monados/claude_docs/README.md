@@ -104,6 +104,6 @@ Each decision, of an ADR or of a report:
 
 ## The register
 
-- `claude_docs/decisions/README.md` is a table ordered by number: a line is added at the
-  end, never changed on the default branch. The status is in the ADR only. The area is the
-  path the decision is about, or the topic (`ci`, `release`).
+- `claude_docs/decisions/README.md` is a table ordered by number: a line is added, never
+  changed on the default branch. The status is in the ADR only: "Accepted (NNNN)" when NNNN
+  confirms it. The area is its path, or its topic (`ci`, `release`).

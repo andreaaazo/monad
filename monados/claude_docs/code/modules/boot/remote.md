@@ -21,7 +21,7 @@ what it compiles: `compile.md`.
 
 ## Where it ends
 
-- The lost PC, a lost key, a theft: `installer/README.md`.
+- The lost PC, a theft: `installer/README.md`.
 - GitHub tells of a release who watches the repository (`claude_docs/topics/ci/alerts.md`).
 
 ## The folder
@@ -74,6 +74,7 @@ release:
 - `next.nix` puts the machine of the test, with the part, in place of the one that the real `lib.machines` makes, whose
   role wants real disks. `cloud-uefi` updates a real one.
 - A drop-in of the unit, waiting on a pipe, holds it.
+- `update-alone`, the PC lost: `claude_docs/code/installer/steps/lost-pc.md`.
 
 ## Learned from the tools
 
@@ -85,7 +86,6 @@ release:
 
 ## Open points
 
-- The PC lost: its steps were never typed (`claude_docs/code/installer/steps.md`).
 - A power cut of the server before `switch` may leave empty paths there too, which the next `test`
   takes as built (inferred).
 - Never tried on real machines, nor on a PC without NixOS.

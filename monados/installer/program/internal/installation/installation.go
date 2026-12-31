@@ -38,6 +38,7 @@ var (
 		"the name of a host has small letters, digits and dashes, and starts with a letter",
 	)
 
+	errElsewhere   = errors.New("no USB stick installs or mends a server in the cloud")
 	errNotYet      = errors.New("this USB stick cannot install this role yet")
 	errPlaceholder = errors.New("the data of this host are invented")
 	errStopped     = errors.New("stopped")
@@ -51,6 +52,7 @@ const (
 	repairAction  = "repair"
 
 	lookStep          = "look at the disks"
+	biosStep          = "say that BIOS started it"
 	checkFirmwareStep = "check the keys of the firmware"
 	checkHostStep     = "check that the host is a real one"
 	checkDiskStep     = "check whose disk it is"
@@ -79,8 +81,8 @@ const (
 	sayNextStep       = "say what comes next"
 	writeIdentityStep = "write the identity of the server"
 	writeKeyStep      = "write the machine key"
-	readNetworkStep   = "read the static addresses"
-	writeNetworkStep  = "write the static addresses"
+	readNetworkStep   = "read the network of the server"
+	writeNetworkStep  = "write the network of the server"
 	writePasswordStep = "write the password"
 	writeReportStep   = "write the hardware report"
 )
@@ -227,6 +229,7 @@ func (installation *Installation) Enroll(ctx context.Context, host string) (err 
 
 	return todo.follow(ctx, []step{
 		{name: lookStep, run: todo.lookAtDisks},
+		{name: biosStep, run: todo.sayBIOS},
 		{name: "find the disk", run: todo.findSystem},
 		{name: openDiskStep, run: todo.openDisk},
 		{name: checkDiskStep, run: todo.checkDisk},
@@ -353,6 +356,7 @@ func checkName(host string) error {
 func (todo *job) preparation() []step {
 	return []step{
 		{name: "read the machine", run: todo.readMachine},
+		{name: biosStep, run: todo.sayBIOS},
 		{name: writeReportStep, run: todo.writeReport},
 		{name: completeHostStep, run: todo.completeHost},
 		{name: "complete the file of the person", run: todo.completePerson},

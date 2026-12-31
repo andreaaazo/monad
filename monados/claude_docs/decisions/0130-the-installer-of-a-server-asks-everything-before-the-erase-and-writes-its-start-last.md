@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0130. The installer of a server asks everything before the erase, and writes its start last
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Date: 2026-12-26
 - Area: `installer/program`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated; **the first erase of a real

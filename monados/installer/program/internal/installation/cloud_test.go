@@ -26,29 +26,6 @@ const (
 	runAgain = touchedNone + "  cloud prepare trial " + serverAddress
 )
 
-func TestPrepareCloudRefusesTheRoleUntilItIsInstalled(t *testing.T) {
-	t.Parallel()
-
-	fake, human, paths := onPC(t)
-	started := clouds(fake, human, paths)
-	roles := started.image.Schema.Fields["role"]
-	delete(roles.Fields, cloudRole)
-	for name, asked := range map[string]*schema.Field{
-		"not yet": started.image.Schema, "no role": {}, "a role of nothing": {
-			Fields: map[string]*schema.Field{"role": nil},
-		}, "no questions": nil,
-	} {
-		started.image.Schema = asked
-		prepareErr := started.PrepareCloud(t.Context(), "trial", serverAddress)
-		if !errors.Is(prepareErr, errNoCloud) || fake.ran != nil || human.said != nil {
-			t.Errorf("%s: PrepareCloud() = %v, after %q", name, prepareErr, fake.ran)
-		}
-	}
-	if _, statErr := os.Stat(filepath.Join(paths.Working, hostsFolder)); statErr == nil {
-		t.Errorf("PrepareCloud() wrote in %s", hostsFolder)
-	}
-}
-
 func TestPrepareCloudWritesTheFilesOfTheServerAndBuildsItsSystem(t *testing.T) {
 	t.Parallel()
 

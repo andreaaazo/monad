@@ -117,6 +117,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > 4. Delete this note.
 
 > [!IMPORTANT]
+> **Priority: move the ISO of monados back to the syslinux of nixpkgs, then
+> delete this note.**
+>
+> syslinux starts the ISO on a PC with BIOS. nixpkgs also puts its programs in
+> the system of the ISO, and they need Perl, which monados refuses. So
+> `monados/installer/iso/syslinux.nix` keeps only the files that BIOS loads.
+> Check
+> [the module of the ISO](https://github.com/NixOS/nixpkgs/blob/nixos-unstable/nixos/modules/installer/cd-dvd/iso-image.nix)
+> until its `environment.systemPackages` no longer holds `pkgs.syslinux`, then:
+>
+> 1. Wait for the lock file maintenance pull request to bring that module to
+>    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`.
+> 2. Delete `monados/installer/iso/syslinux.nix`, its import in `default.nix`
+>    next to it, `testKeepsOfSyslinuxOnlyWhatBiosLoads` in `tests.nix`, and what
+>    `monados/installer/vm-test/node.nix` says of both.
+> 3. Check that the ISO job of the monadOS workflow is green.
+> 4. Delete this note.
+
+> [!IMPORTANT]
 > **Priority: move the memory benchmark of monados to a timeout of the NixOS
 > test driver, then delete this note.**
 >
