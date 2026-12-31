@@ -555,7 +555,7 @@ def give_the_new_key(
 
 
 def take_the_files(pc: QemuMachine, takes: str) -> None:
-    entry = f"ssh -F none -i {FOUND} -o StrictHostKeyChecking=accept-new "
+    entry = f"ssh -n -F none -i {FOUND} -o StrictHostKeyChecking=accept-new "
     held = f"{FOLDER}/hosts/web"
     pc.succeed(
         f"rm --recursive {held}",
