@@ -34,6 +34,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `reference.json` | their hardware, read as the `facter.json` of a host |
 | `session.nix` | `root`, logged in |
 | `squashfs.nix` | the workaround for `mksquashfs` |
+| `syslinux.nix` | the start by BIOS, without Perl |
 | `tests.nix` | unit tests |
 
 ## The ISO
@@ -48,8 +49,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - No untracked file of the code is in it, nor `../armorer/.ai-docs` (`claude_docs/code/flake.md`). Past
   64 MiB of repo no ISO builds and `test:unit` is red, naming the largest folders (ADR 0159).
 - `zstd` 6: 2.4 GiB. A sample of 621 MiB (measured, no benchmark): 11% more to read than `xz`, 0.8 s
-  of CPU to open, not 7, 1/63 to write. `xz` was for a 2 GiB release (ADR 0066); nixpkgs' 19 saves
-  5%, for 23 times the CPU.
+  of CPU to open, not 7, 1/63 to write. nixpkgs' 19 saves 5%, for 23 times the CPU.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - The ISO holds the system and the format script of each reference, the source of every flake
   input, what makes its home, built again for each person, and the other build tools, by hand:
@@ -65,25 +65,25 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `boot.swraid` brings md's rules, without which a server's format stops at its first array;
   `AUTO -all` starts none it finds: an old one would hold its disks.
 - nixos-facter reports only cards whose driver starts; NixOS drops `nouveau`.
-- Workaround (principle 8): `system.build.image` is the ISO of NixOS rebuilt with
-  `usbBootable`, under a `mkForce`: `makeUsbBootable` needs `makeBiosBootable`, whose
-  Perl the perlless profile refuses (`iso-image.nix`), until that works.
-- Workaround (principle 8): `mksquashfs` 4.7.5 fails by chance on equal files, 1 ISO
+- It starts by UEFI and BIOS (isolinux). Workaround: `iso-image.nix` puts `syslinux` in the
+  system, whose `bin/` needs Perl, refused: `syslinux.nix` keeps `share/`, linked nowhere
+  (`pathsToLink`); `../README.md` says until when.
+- Workaround: `mksquashfs` 4.7.5 fails by chance on equal files, 1 ISO
   in 5 in CI; `squashfs.nix`, for our two images, adds its author's two fixes
-  (trial); `../README.md` says until when. Rejected: `-no-duplicates`, larger; `-mem`
+  (trial), as there. Rejected: `-no-duplicates`, larger; `-mem`
   and `-processors`, only rarer.
 - `services.lvm` stays: without its rules `cryptsetup` waits forever (trial).
 
 ## The test of the ISO
 
 - `task test:iso`: the real ISO, from a virtual USB stick, with 4 GiB of RAM,
-  no network card, an NVMe and a rotating disk.
+  no network card, an NVMe and a rotating disk. By BIOS first: `claude_docs/code/installer/vm-test/bios.md`.
 - It refuses wrong answers, stops before the erase on `no`, builds `hosts.nix`, with cards its
   machine lacks, is interrupted while copying the system, installs again, checks the result.
 - Its firmware, as shipped, lacks PK and KEK 2023. It checks, Secure Boot on, the
   keys, their backup, an update and an older version; the repair with it off; the way
   back, after which the firmware refuses monadOS; `installer enroll`, which undoes it.
-- Workaround (principle 8): `enosys` refuses `io_uring` to its QEMU, which can sleep past
+- Workaround: `enosys` refuses `io_uring` to its QEMU, which can sleep past
   a finished read of any disk but virtio (QEMU #4581). Each start checks it;
   `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
 - It never types ahead: sudo-rs and cryptsetup drop it (`claude_docs/code/tests/vm.md`).
@@ -122,7 +122,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   files are checked; `enroll` adds the keys of an installed one to the firmware; `open` reads a server,
   `repair` writes a new version on it.
   A bad name, or wrong arguments, exit 64; other failures 1.
-- `notYet` of `schema.nix` lists the roles it never offers: a server waits for the owner's yes.
+- `schema.nix` leaves out of the ISO `server`, by `notYet`, and `cloud`, by `elsewhere`.
 - A new option needs its answer in `steps.py` and `answers.py`; an unknown type stops the ISO's
   evaluation; a new kind goes into `testdata/questions.json`, red until it is asked. `folders` of `questions.nix`
   goes by last name.
@@ -131,7 +131,7 @@ What it does (`internal/installation/installation.go`); for a server, also
 `claude_docs/code/installer/program/internal/installation.md`.
 
 1. It copies the ISO's folder to `/root/monad`, once, and works there; `cloud`, in the current one. It refuses a `host.nix` unreadable, with
-   `placeholder` or a person with it (ADR 0079), or a role of `notYet`. `install` drops the host's
+   `placeholder` or a person with it (ADR 0079), or a role that `schema.nix` leaves out. `install` drops the host's
    `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with the `redact.nix` in `installer.json`, rewrites `facter.json`, names each field dropped and each change.
 3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and
@@ -170,7 +170,7 @@ How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052
 
 | Before the build | What it does |
 | --- | --- |
-| no `SetupMode` | nothing |
+| no `SetupMode` | nothing; by BIOS, `installation/bios.md` |
 | not in Setup Mode, an empty db or dbx, or a list sbctl loses | gives the steps, if any; goes on, Secure Boot off, only on a yes |
 | in Setup Mode, with "Database Key" or "Key Exchange Key" | gives the steps, and stops |
 | otherwise | enrolls at the end |
@@ -205,8 +205,8 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
 - It never asks `battery`, the `stateVersion` of a new host, the release of the ISO, or a `type`
   that Linux is sure of; one already there is kept.
 
-Under `claude_docs/code/installer/program/internal/`: `machine.md`, how it reads the machine;
-`interview.md`, what it asks; `remote.md`, `installation/cloud.md`.
+Under `claude_docs/code/installer/program/internal/`: `machine.md`, its facts;
+`interview.md`, what it asks; `remote.md`, `installation/`.
 
 Without the installer, write `host.nix`, run nixos-facter through the filter
 (`claude_docs/code/hosts.md`), load the layout, write the hash of the password, the key

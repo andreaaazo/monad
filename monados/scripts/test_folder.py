@@ -35,6 +35,11 @@ ISOS = """packages: builtins.mapAttrs (_: iso: iso.drvPath)
   (removeAttrs packages [ "cloud" ])"""
 BUILDS = "machine: machine.config.system.build.toplevel.drvPath"
 RECIPE = "package: package.drvPath"
+STATE = "copy: copy.state"
+COPIES = (
+    "nix --extra-experimental-features 'nix-command flakes'"
+    " run path:.#copy -- STICK"
+)
 MAKES = """machine: let inherit (machine.config.environment) etc; in {
   built = machine.config.system.build.toplevel.drvPath;
   carries = builtins.listToAttrs (builtins.concatMap (name:
@@ -600,6 +605,59 @@ class FolderTest(Folder):
         self.refuses(
             "`monad.people.bob.shoes' does not exist", "/people/bob/person.nix"
         )
+
+
+class CopyTest(Folder):
+    def state(self) -> object:
+        return self.reads(STATE, of="lib.copy")
+
+    def test_the_folder_starts_the_command_of_its_copy(self) -> None:
+        asked = ("--no-write-lock-file", "--override-input", "monad", MONAD)
+        starts = ("run", *asked, "path:.#copy", "--", "--help")
+        said = self.run_in(self.folder, "nix", *FLAGS, *starts).stdout
+        self.assertTrue(said.startswith("Usage: nix run path:.#copy"), said)
+
+    def test_the_state_of_a_folder_is_of_what_its_owner_writes(self) -> None:
+        empty = self.state()
+        self.assertRegex(str(empty), r"^[0-9a-f]{64}$")
+        self.add_host("web")
+        host = self.state()
+        self.add_person("alice")
+        whole = self.state()
+        self.write("flake.lock", LOCK.replace("7", " 7"))
+        self.write("copied", "in another day")
+        self.write("notes.txt", "a note is no machine")
+        self.assertEqual(whole, self.state())
+        flake = (self.folder / "flake.nix").read_text("utf-8")
+        self.write("flake.nix", f"{flake}# a note")
+        self.assertEqual(4, len({empty, host, whole, self.state()}))
+
+    def test_a_folder_given_by_its_path_or_by_itself_has_one_state(
+        self,
+    ) -> None:
+        self.add_host("web")
+        self.write(
+            "flake.nix",
+            "{ outputs = { monad, self }: { lib.copy.state ="
+            " map (folder: (monad.lib.machines folder).lib.copy.state)"
+            " [ ./. self ]; }; }",
+        )
+        by_path, by_itself = self.state()
+        self.assertEqual(by_path, by_itself)
+
+    def test_a_folder_that_changed_after_its_copy_says_so(self) -> None:
+        self.add_host("web")
+        self.add_person("alice")
+        never = self.ask(BUILDS, ".web")
+        self.write("copied", f"{self.state()}\n")
+        just = self.ask(BUILDS, ".web")
+        for asked in (never, just):
+            self.assertNotIn("last copy", asked.stderr)
+        self.add_person("bob")
+        after = self.ask(BUILDS, ".web")
+        self.assertEqual(1, after.stderr.count("after the last copy"))
+        self.assertIn(COPIES, after.stderr)
+        self.assertEqual({never.stdout}, {just.stdout, after.stdout})
 
 
 class GuideTest(Folder):

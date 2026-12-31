@@ -84,6 +84,7 @@ let
     (import ../../flake-modules/hosts.nix {
       inherit inputs lib;
       config.flake = inputs.self;
+      copyOf = _: null;
       inMemory = null;
       isoOf = given: { config.system.build.image = (isoOf given).config; };
       secretsOf = _: {
@@ -122,6 +123,7 @@ let
   ];
 
   notOffered = [
+    "role.cloud.disk"
     "role.workstation.battery"
     "role.workstation.disks.bulk.device"
     "role.workstation.disks.bulk.holds"

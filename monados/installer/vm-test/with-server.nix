@@ -5,6 +5,7 @@
 { lib, ... }: {
   _module.args.schema = import ../program/schema.nix {
     inherit lib;
-    notYet = [ "cloud" ];
+    elsewhere = [ "cloud" ];
+    notYet = [ ];
   };
 }

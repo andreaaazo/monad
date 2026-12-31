@@ -252,6 +252,7 @@
   exits 64 --base "$store/v1.json" trial
   exits 64 --serial 0
 
+  grub-script-check ${../bios.cfg}
   grub-script-check ${../grub}/early.cfg
   grub-script-check ${../grub}/boot.cfg
   grub-script-check ${../grub}/slot.cfg

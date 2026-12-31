@@ -1,0 +1,483 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,gosec,maintidx,wrapcheck // Names and fixtures are the specification.
+package history_test
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
+)
+
+const (
+	host   = "hosts/desk/host.nix"
+	person = "people/alice/person.nix"
+)
+
+// TestBeginsBesideTheFolder is the first time: Git works in the folder, and the folder
+// holds one line of it.
+func TestBeginsBesideTheFolder(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	place := filepath.Join(device.State, "history")
+	if pointer := device.Read(".git"); pointer != "gitdir: "+place+"\n" {
+		t.Fatalf(".git holds %q", pointer)
+	}
+	if change := sign(t, kept, "one"); len(change) != 64 {
+		t.Fatalf("a change is not named by SHA-256: %s", change)
+	}
+	if _, err := open(t, device); err != nil {
+		t.Fatalf("the second time: %v", err)
+	}
+	if branch := device.Git("branch", "--show-current"); branch != "folder" {
+		t.Fatalf("the owner is on %q", branch)
+	}
+}
+
+// TestLeavesAnotherHistoryAlone is a folder that its owner already keeps in Git.
+func TestLeavesAnotherHistoryAlone(t *testing.T) {
+	t.Parallel()
+
+	device := trial.New(t)
+	device.Git("init", "--quiet")
+	if _, err := open(t, device); !errors.Is(err, history.ErrOther) {
+		t.Fatalf("a history of the owner: %v", err)
+	}
+
+	device = trial.New(t)
+	device.Write(".git", "gitdir: /elsewhere\n")
+	if _, err := open(t, device); !errors.Is(err, history.ErrOther) {
+		t.Fatalf("a pointer to another history: %v", err)
+	}
+}
+
+// TestSignsWithTheKeyOfTheDevice asks ssh-keygen, through Git, who made the change.
+func TestSignsWithTheKeyOfTheDevice(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	change := sign(t, kept, "one")
+	other := trial.New(t)
+	for key, trusted := range map[string]bool{device.Key: true, other.Key: false} {
+		if signed := device.Signed(change, key); signed != trusted {
+			t.Fatalf("signed by %s: %v", key, signed)
+		}
+	}
+}
+
+// TestTakesEachFileOfTheFolder is what the .gitignore of the template would hide, and
+// what is not of the folder.
+func TestTakesEachFileOfTheFolder(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	device.Write("copied", "the state of a stick\n")
+	device.Write("people/.monad-folder-123", "half a file\n")
+	device.Write("notes/copied", "of the owner\n")
+	files, err := kept.Files(t.Context(), here(t, kept))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{".gitignore", host, "notes/copied", person}; !slices.Equal(files, want) {
+		t.Fatalf("the files are %v, not %v", files, want)
+	}
+}
+
+// TestRefusesWhatIsNoPlainFile is a link and a clone, which another device could not have.
+func TestRefusesWhatIsNoPlainFile(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	link := filepath.Join(device.Folder, filepath.Dir(host), "facter.json")
+	if err := os.Symlink("/etc/passwd", link); err != nil {
+		t.Fatal(err)
+	}
+	_, err := kept.Here(t.Context())
+	if !errors.Is(err, history.ErrFile) || !strings.Contains(err.Error(), "facter.json") {
+		t.Fatalf("a link: %v", err)
+	}
+	device.Delete("hosts/desk/facter.json")
+
+	device.Write("clone/file", "of another\n")
+	device.Git("init", "--quiet", "clone")
+	device.Git("-C", "clone", "add", "file")
+	device.Git("-C", "clone", "commit", "--quiet", "--message", "one")
+	if _, err = kept.Here(t.Context()); !errors.Is(err, history.ErrFile) {
+		t.Fatalf("a clone: %v", err)
+	}
+	device.Delete("clone")
+	here(t, kept)
+}
+
+// TestKeepsTheWordsOfTheOwner is what they wrote by hand, on a branch too.
+func TestKeepsTheWordsOfTheOwner(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	device.Git("switch", "--quiet", "--create", "try")
+	device.Write(person, "alice 2\n")
+	device.Git("commit", "--quiet", "--all", "--date", "2020-02-03T04:05:06+01:00",
+		"--message", "a second alice\n\nfor a reason")
+	device.Git("switch", "--quiet", "folder")
+	device.Write(host, "desk 2\n")
+	device.Git("commit", "--quiet", "--all", "--message", "a second desk")
+	device.Git("merge", "--quiet", "--message", "both", "try")
+	device.Write(host, "desk 3\n")
+
+	last := sign(t, kept, "the rest")
+	log := strings.Split(device.Git("log", "--format=%an: %s", history.Shared), "\n")
+	slices.Sort(log)
+	want := []string{
+		"desk: one",
+		"desk: the rest",
+		"owner: a second alice",
+		"owner: a second desk",
+		"owner: both",
+	}
+	if !slices.Equal(log, want) {
+		t.Fatalf("the history says %v", log)
+	}
+	if parents := device.Git("rev-list", "--merges", "--count", last); parents != "1" {
+		t.Fatalf("it has %s changes of two parents", parents)
+	}
+	told := device.Git("log", "--format=%aI %ae %b", "--grep=a second alice", last)
+	if told != "2020-02-03T04:05:06+01:00 owner@example.org for a reason" {
+		t.Fatalf("the owner's change says %q", told)
+	}
+	for change := range strings.FieldsSeq(device.Git("rev-list", last)) {
+		if !device.Signed(change, device.Key) {
+			t.Fatalf("%s is not signed", change)
+		}
+	}
+	if own := device.Git("rev-parse", "folder"); own != last {
+		t.Fatal("the branch of the owner did not follow")
+	}
+}
+
+// TestAHistoryIsOnlyAddedTo is an owner who takes back a change that the others may have.
+func TestAHistoryIsOnlyAddedTo(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	device.Write(host, "desk 2\n")
+	given := sign(t, kept, "two")
+	device.Git("reset", "--quiet", "--hard", "folder~1")
+	if content := device.Read(host); content != "desk 1\n" {
+		t.Fatalf("Git gave back %q", content)
+	}
+
+	last := sign(t, kept, "back")
+	if parent := device.Git("rev-parse", last+"^"); parent != given {
+		t.Fatalf("the change that was given is no longer in the history: %s", parent)
+	}
+	content, err := kept.Content(t.Context(), last, host)
+	if err != nil || string(content) != "desk 1\n" {
+		t.Fatalf("the others are given %q: %v", content, err)
+	}
+}
+
+// TestAnAmendedChangeKeepsItsWords is git commit --amend on a change that was given.
+func TestAnAmendedChangeKeepsItsWords(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	device.Write(host, "desk 2\n")
+	given := sign(t, kept, "two")
+	device.Write(host, "desk 3\n")
+	device.Git("commit", "--quiet", "--all", "--amend", "--message", "why I did it")
+
+	last := sign(t, kept, "three")
+	log := device.Git("log", "--format=%s", history.Shared)
+	if log != "why I did it\ntwo\none" {
+		t.Fatalf("the history says\n%s", log)
+	}
+	if parent := device.Git("rev-parse", last+"^"); parent != given {
+		t.Fatalf("the change that was given is no longer in the history: %s", parent)
+	}
+}
+
+// TestMovesNothingUnderTheOwner is a commit by hand after the look began: it was not
+// judged, so nothing is given.
+func TestMovesNothingUnderTheOwner(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	given := sign(t, kept, "one")
+	device.Write(host, "desk 2\n")
+	tree, before := here(t, kept), tips(t, kept)
+	device.Git("commit", "--quiet", "--allow-empty", "--message", "meanwhile")
+	if _, err := kept.Sign(t.Context(), before, tree, "two"); err == nil {
+		t.Fatal("it was signed over the commit of the owner")
+	}
+	if now := tips(t, kept); now.Shared != given {
+		t.Fatalf("the others are given %s", now.Shared)
+	}
+	if subject := device.Git("log", "-1", "--format=%s", "folder"); subject != "meanwhile" {
+		t.Fatalf("the branch of the owner says %q", subject)
+	}
+	if staged := device.Git("diff", "--cached", "--name-only"); staged != "" {
+		t.Fatalf("the next commit of the owner would take %s along", staged)
+	}
+}
+
+// TestGivesNothingThatGitCannotTell is an index that another Git holds.
+func TestGivesNothingThatGitCannotTell(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	given := sign(t, kept, "one")
+	device.Write(host, "desk 2\n")
+	held := filepath.Join(device.State, "history", "index.lock")
+	if err := os.WriteFile(held, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := kept.Sign(t.Context(), tips(t, kept), here(t, kept), "two"); err == nil {
+		t.Fatal("it went on with the index held")
+	}
+	if now := tips(t, kept); now.Shared != given || now.Own != given {
+		t.Fatalf("the history moved to %+v", now)
+	}
+}
+
+// TestGitObeysNobodyElse is each word and variable that each call gets.
+func TestGitObeysNobodyElse(t *testing.T) {
+	t.Parallel()
+
+	device := trial.New(t)
+	log := filepath.Join(t.TempDir(), "log")
+	const story = "{ echo \"$*\"; pwd; env | LC_ALL=C sort | " +
+		"grep -v '^PWD=\\|^SHLVL=\\|^_=\\|^OLDPWD='; } >"
+
+	git := trial.Stand(t, "git", "../trial/testdata/stand", story+log+"\n")
+	if _, err := device.History(t, "desk", git).On(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	said, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	place := filepath.Join(device.State, "history")
+	want := "-c core.autocrlf=false -c core.fsync=all -c core.hooksPath=/dev/null " +
+		"-c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c user.email=desk -c user.name=desk " +
+		"-c user.signingKey=key::" + device.Key + " branch --show-current\n" +
+		device.Folder + "\n" +
+		"GIT_ATTR_NOSYSTEM=1\nGIT_CONFIG_GLOBAL=/dev/null\nGIT_CONFIG_SYSTEM=/dev/null\n" +
+		"GIT_DIR=" + place + "\nGIT_WORK_TREE=" + device.Folder + "\nHOME=/var/empty\nLC_ALL=C\n" +
+		"PATH=" + os.Getenv(
+		"PATH",
+	) + "\nSSH_AUTH_SOCK=" + device.Agent + "\n"
+	if string(said) != want {
+		t.Fatalf("Git gets\n%s\nnot\n%s", said, want)
+	}
+}
+
+// TestChangesNoFileOnItsWay is what a .gitattributes of the folder would do to a file.
+func TestChangesNoFileOnItsWay(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	device.Write(
+		".gitattributes",
+		"* text=auto eol=lf ident filter=x working-tree-encoding=UTF-16\n",
+	)
+	const content, file = "one\r\ntwo $Id$\r\n", "dos"
+	device.Write(file, content)
+	change := sign(t, kept, "one")
+	copied := t.TempDir()
+	if err := kept.Export(t.Context(), change, copied); err != nil {
+		t.Fatal(err)
+	}
+	have, err := os.ReadFile(filepath.Join(copied, file))
+	if err != nil || string(have) != content {
+		t.Fatalf("the copy holds %q: %v", have, err)
+	}
+	have, err = kept.Content(t.Context(), change, file)
+	if err != nil || string(have) != content {
+		t.Fatalf("the history holds %q: %v", have, err)
+	}
+}
+
+// TestASearchThatFailsIsNoAnswer is a key that nobody looked for.
+func TestASearchThatFailsIsNoAnswer(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	device.Write(host, "a key\n")
+	device.Git("commit", "--quiet", "--all", "--message", "by hand")
+	found, err := kept.Holds(t.Context(), tips(t, kept), "^a (key|lock)")
+	if err != nil || !slices.Equal(found, []string{host}) {
+		t.Fatalf("it finds %v: %v", found, err)
+	}
+	if _, err = kept.Holds(t.Context(), tips(t, kept), "("); err == nil {
+		t.Fatal("a search that fails finds nothing, and says nothing")
+	}
+}
+
+// TestGitTellsTheOwnerTheTruth is what git status and git restore read after a change.
+func TestGitTellsTheOwnerTheTruth(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	first := sign(t, kept, "one")
+	device.Write(host, "desk 2\n")
+	sign(t, kept, "two")
+	if status := device.Git("status", "--porcelain"); status != "" {
+		t.Fatalf("something is left: %s", status)
+	}
+	device.Write(host, "a mistake\n")
+	device.Git("restore", host)
+	if content := device.Read(host); content != "desk 2\n" {
+		t.Fatalf("git restore gave %q", content)
+	}
+	device.Git("restore", "--source="+first, ".")
+	if content := device.Read(host); content != "desk 1\n" {
+		t.Fatalf("git restore from the first change gave %q", content)
+	}
+}
+
+// TestGoesOnAfterAPowerCut is what Git leaves when it ends in the middle.
+func TestGoesOnAfterAPowerCut(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	left := []string{"history/index.lock", "history/refs/heads/folder.lock", "index-123/index"}
+	for _, file := range left {
+		file = filepath.Join(device.State, file)
+		err := errors.Join(os.MkdirAll(filepath.Dir(file), 0o700), os.WriteFile(file, nil, 0o600))
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	device.Write(host, "desk 2\n")
+	if _, err := kept.Sign(t.Context(), tips(t, kept), here(t, kept), "two"); err == nil {
+		t.Fatal("the locks of Git hold nothing: this test proves nothing")
+	}
+	if err := kept.Unlock(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	sign(t, kept, "two")
+	drafts, err := filepath.Glob(filepath.Join(device.State, "index-*"))
+	if err != nil || len(drafts) > 0 {
+		t.Fatalf("drafts are left: %v %v", drafts, err)
+	}
+}
+
+// TestTheIndexFollowsAfterAPowerCut is one between the change and the index of the owner.
+func TestTheIndexFollowsAfterAPowerCut(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	first := sign(t, kept, "one")
+	device.Write(host, "desk 2\n")
+	sign(t, kept, "two")
+	device.Git("read-tree", first)
+	for held, staged := range map[bool]string{false: host, true: ""} {
+		if held {
+			lock := filepath.Join(device.State, "history", "index.lock")
+			if err := os.WriteFile(lock, nil, 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := kept.Unlock(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if now := device.Git("diff", "--cached", "--name-only"); now != staged {
+			t.Fatalf("held %v: the index differs in %q", held, now)
+		}
+		device.Git("read-tree", first)
+	}
+}
+
+// TestGivesAStateAgain is a copy of a state, and one file of it.
+func TestGivesAStateAgain(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	first := sign(t, kept, "one")
+	device.Write(host, "desk 2\n")
+	device.Delete(person)
+	second := sign(t, kept, "two")
+
+	copied := t.TempDir()
+	if err := kept.Export(t.Context(), first, copied); err != nil {
+		t.Fatal(err)
+	}
+	content, err := os.ReadFile(filepath.Join(copied, person))
+	if err != nil || string(content) != "alice 1\n" {
+		t.Fatalf("the copy holds %q: %v", content, err)
+	}
+	content, err = kept.Content(t.Context(), second, person)
+	if err != nil || len(content) > 0 {
+		t.Fatalf("a file that is not there holds %q: %v", content, err)
+	}
+	changed, err := kept.Changed(t.Context(), first, second)
+	if want := []string{host, person}; err != nil || !slices.Equal(changed, want) {
+		t.Fatalf("%v changed, not %v: %v", changed, want, err)
+	}
+}
+
+func begin(t *testing.T) (*trial.Device, *history.History) {
+	t.Helper()
+
+	device := trial.New(t)
+	device.Write(".gitignore", "*\n")
+	device.Write(host, "desk 1\n")
+	device.Write(person, "alice 1\n")
+
+	kept := device.History(t, "desk", "git")
+
+	return device, kept
+}
+
+func here(t *testing.T, kept *history.History) string {
+	t.Helper()
+
+	tree, err := kept.Here(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return tree
+}
+
+func open(t *testing.T, device *trial.Device) (*history.History, error) {
+	t.Helper()
+
+	return history.Open(t.Context(), device.Settings("desk", "git"))
+}
+
+func sign(t *testing.T, kept *history.History, subject string) string {
+	t.Helper()
+
+	change, err := kept.Sign(t.Context(), tips(t, kept), here(t, kept), subject)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return change
+}
+
+func tips(t *testing.T, kept *history.History) *history.Tips {
+	t.Helper()
+
+	now, err := kept.Tips(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return now
+}

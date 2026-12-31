@@ -10,8 +10,10 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"slices"
 	"strings"
 	"syscall"
@@ -27,6 +29,8 @@ const (
 	otherOne  = "/nix/store/9z8y-nixos-system-trial-27.05.1"
 	thirdOne  = "/nix/store/5c6d-nixos-system-trial-27.05.1"
 	triedOne  = "/nix/store/7e8f-nixos-system-trial-27.05.1"
+
+	partOfTrial = "/nix/store/3c-etc/etc/monad/"
 
 	unrepaired = "No file of the server was changed. Once the cause is gone, run again:" +
 		" installer repair trial"
@@ -76,7 +80,10 @@ func TestRepairWritesANewVersionAndErasesNothing(t *testing.T) {
 			shownOf("P") + ", phone\n" + shownOf("T") + ", tablet\n" + shownOf("W") + ", work\n" +
 			"Keys that enter no more:\n  none\nType repair to go on;",
 		"\nDone. trial starts with the new version. The log of this repair is kept at" +
-			" /persist/installer.log.", "ssh alice@ADDRESS", identity,
+			" /persist/installer.log.\n" + takeOut + "reboot\nIf you turned Secure Boot off for" +
+			" this stick, turn it on again in the settings of the firmware.\nThen, from your own" +
+			" computer: ssh alice@ADDRESS", identity + "\nIf the disks moved to another PC, its" +
+			" firmware lacks their keys. Before the reboot, run:\ninstaller enroll trial",
 	})
 	if server.ranOne(enterMenu) {
 		t.Errorf("no key leaves, and Repair() retired in %q", server.fake.ran)
@@ -204,13 +211,12 @@ func TestRepairStopsBeforeItWrites(t *testing.T) {
 			server.holds(t, "pair-27.05.1")
 		},
 		"neither this ISO nor the disks have the files of this host: build the one of this" +
-			" host, iso-NAME, in the folder that has them": func(
-			t *testing.T, server *owned,
-		) {
-			t.Helper()
-			drop(t, carried(server.paths)+"/hosts/trial")
-			drop(t, server.paths.Target+"/persist/monad/hosts/trial")
-		},
+			" host, iso-NAME, in the folder that has them": lacking(
+			partOfTrial + "hosts/trial/host.nix",
+		),
+		"in the folder that has them\nstat people: no such file or directory": lacking(
+			partOfTrial + "people",
+		),
 		"this host is not a server": func(t *testing.T, server *owned) {
 			t.Helper()
 			server.decide(t, func(decided *plan) { decided.Server = nil })
@@ -250,19 +256,47 @@ func TestRepairStopsBeforeItWrites(t *testing.T) {
 	}
 }
 
-func TestRepairTakesTheFilesThatTheISOLacksFromTheDisks(t *testing.T) {
+func TestRepairTakesTheFilesThatTheISOLacksFromTheLastVersion(t *testing.T) {
 	t.Parallel()
 
-	server := mending(t, func(server *owned) {
-		drop(t, carried(server.paths)+"/hosts/trial")
-	})
-	kept := read(t, server.paths.Working+"/hosts/trial/host.nix")
-	if server.failure != nil || kept != "from the disks" {
-		t.Errorf("Repair() = %v, and works on %q", server.failure, kept)
+	const ofTheVersion, ofTheInstallation = partOfTrial + "hosts/trial/key.pub",
+		"/persist/monad/hosts/trial/key.pub"
+	for key, change := range map[string]func(t *testing.T, server *owned){
+		"from the last version": lacking(),
+		"from the installation": lacking(ofTheVersion),
+		"":                      lacking(ofTheVersion, ofTheInstallation),
+	} {
+		server := mending(t, func(server *owned) {
+			write(t, carried(server.paths)+"/people/alice/person.nix", "from the ISO")
+			change(t, server)
+		})
+		if server.failure != nil {
+			t.Fatal(server.failure)
+		}
+		want := map[string]string{
+			"hosts/trial/facter.json": "from the last version",
+			"hosts/trial/host.nix":    "from the last version",
+			"people/alice/person.nix": "from the ISO",
+			"people/alice/wifi.sops":  "from the last version",
+		}
+		if key != "" {
+			want["hosts/trial/key.pub"] = key
+		}
+		got := make(map[string]string)
+		for name := range want {
+			got[name] = read(t, server.paths.Working+"/"+name)
+		}
+		names := append(
+			under("hosts/trial/", filesIn(t, server.paths.Working+"/hosts/trial")),
+			under("people/alice/", filesIn(t, server.paths.Working+"/people/alice"))...,
+		)
+		if !maps.Equal(got, want) || !slices.Equal(names, slices.Sorted(maps.Keys(want))) {
+			t.Errorf("Repair() works on %q, of %q, want %q", got, names, want)
+		}
+		server.checkSaid(
+			t, []string{"\nThis ISO has no files of trial: those of its last version are used."},
+		)
 	}
-	server.checkSaid(
-		t, []string{"\nThis ISO has no files of trial: those on its disks are used."},
-	)
 }
 
 func TestRepairReadsBackTheSlotOfTheVersionItWrote(t *testing.T) {
@@ -502,6 +536,46 @@ func linkVersions(t *testing.T, roots string) {
 	}
 }
 
+func lacking(places ...string) func(t *testing.T, server *owned) {
+	return func(t *testing.T, server *owned) {
+		t.Helper()
+		drop(t, carried(server.paths)+"/hosts/trial")
+		for _, place := range places {
+			drop(t, server.paths.Target+place)
+		}
+	}
+}
+
+func under(folder string, names []string) []string {
+	for place, name := range names {
+		names[place] = folder + name
+	}
+
+	return names
+}
+
+func linkPart(t *testing.T, target string) {
+	t.Helper()
+
+	linkErr := errors.Join(
+		os.MkdirAll(target+oldOne, privateFolder),
+		os.Symlink("/nix/store/3c-etc/etc", target+oldOne+"/etc"),
+	)
+	for _, name := range []string{
+		"hosts/trial/facter.json", "hosts/trial/host.nix", "hosts/trial/key.pub",
+		"people/alice/person.nix", "people/alice/wifi.sops",
+	} {
+		stored := "/nix/store/3c-" + filepath.Base(name)
+		write(t, target+"/persist/monad/"+name, "from the installation")
+		write(t, target+stored, "from the last version")
+		write(t, target+partOfTrial+name+".mode", "0444")
+		linkErr = errors.Join(linkErr, os.Symlink(stored, target+partOfTrial+name))
+	}
+	if linkErr != nil {
+		t.Fatal(linkErr)
+	}
+}
+
 func mending(t *testing.T, change func(server *owned)) *owned {
 	t.Helper()
 
@@ -515,7 +589,7 @@ func mending(t *testing.T, change func(server *owned)) *owned {
 			write(t, target+start+"/monados/b/kernel", "cut short")
 		}
 		write(t, carried(server.paths)+"/hosts/trial/host.nix", "from the ISO")
-		write(t, target+"/persist/monad/hosts/trial/host.nix", "from the disks")
+		linkPart(t, target)
 		server.fake.answers["chroot"] = keyOf("K") + "\n"
 		server.fake.answers["loadkeys"], server.fake.answers[writeKeyRun] = "", ""
 		server.fake.answers["nix-instantiate"] = `{"role": {"server": {}}}`

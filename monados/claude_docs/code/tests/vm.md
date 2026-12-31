@@ -38,7 +38,7 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
 - Wait by `hear` of `steps.py`, `hears` in `core`: `scripts/test/test_slice.py` refuses the driver's method. The
   kernel cuts sentences: `core` and `installer` drop its lines; `boot` and `disks`, whose journald stamps alike
   (`test-instrumentation.nix`), read past. SeaBIOS too (`claude_docs/code/installer/vm-test/cloud-bios.md`): only
-  `installer` drops its codes. Untested: a BIOS in `boot`, a word in `get_console_log`.
+  `installer` drops its codes. `boot` hears nothing by BIOS. Untested: `get_console_log`.
 - On tty1, as `home` does (trial): `dmesg --console-off`, or the kernel writes after `login: `; settle udev and restart
   `systemd-vconsole-setup` before `loadkeys`, or a late card undoes it.
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure;
@@ -52,7 +52,7 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
 - `test:host`, on `task run`'s machine:
   - no failed unit, or why; `sudo` asks the password, `/etc` read-only, the firewall, only
     SSH's port;
-  - what it leaves out; on a server, its services, sets whole, start partitions mounted;
+  - what it leaves out; on a server, its services, greeting, whole sets, mounted start partitions;
   - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire;
   - AMD's `abmlevel` at 0 (ADR 0016), no new CI job (the user decided);
   - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept.

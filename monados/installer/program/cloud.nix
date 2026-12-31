@@ -12,7 +12,6 @@
   openssh,
   options,
   pkgs,
-  schema ? import ./schema.nix { inherit lib; },
   writeShellApplication,
   writeText,
 }:
@@ -23,8 +22,8 @@ let
       nixpkgs
       options
       pkgs
-      schema
       ;
+    schema = import ./schema.nix { inherit lib; };
   };
 
   program = (installer.override { command = "cloud"; }).overrideAttrs {

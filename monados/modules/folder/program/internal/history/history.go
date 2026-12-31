@@ -1,0 +1,330 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package history keeps the folder of an owner in Git, beside that folder. The
+// owner has their own branch, to read and to write by hand; the others are given
+// Shared alone, where each change is signed by the device that made it.
+//
+//nolint:gosec,maintidx,wrapcheck // Git and the settings name what they are about.
+package history
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
+)
+
+const (
+	// Branch is the one of the owner.
+	Branch = "folder"
+	// Shared is what the others are given.
+	Shared = "refs/monad/folder"
+
+	about      = "%s: %w"
+	all        = "--all"
+	attributes = "* -text !eol !filter !ident !working-tree-encoding\n"
+	differ     = "diff-tree"
+	drafts     = "index-*"
+	indexed    = "index"
+	locked     = ".lock"
+	names      = "--name-only"
+	ours       = 0o600
+	owned      = "refs/heads/" + Branch
+	pointer    = ".git"
+	private    = 0o700
+	quiet      = "--quiet"
+	readable   = 0o644
+	reads      = "read-tree"
+	record     = "commit-tree"
+	verify     = "--verify"
+)
+
+var (
+	// ErrFile says that the folder holds what is no plain file.
+	ErrFile = errors.New("it is a link, or a folder with a Git history of its own")
+	// ErrOther says that the folder has a history that is not this one.
+	ErrOther = errors.New("this folder already has a Git history of its own: move it away")
+)
+
+// Settings is what a history needs to know.
+type Settings struct {
+	// Git is the program.
+	Git string
+	// Keygen is the ssh-keygen that signs.
+	Keygen string
+	// Folder is the one of the owner.
+	Folder string
+	// Place is where the history is.
+	Place string
+	// Name is the device that signs.
+	Name string
+	// Key is the public half of its key.
+	Key string
+	// Agent is the socket of the agent that holds the key.
+	Agent string
+}
+
+// History is the one of a folder.
+type History struct {
+	git    *command.Command
+	folder string
+	place  string
+	drafts string
+}
+
+// Open is the history of a folder: the first time, it begins.
+func Open(ctx context.Context, settings *Settings) (*History, error) {
+	history := &History{
+		drafts: filepath.Dir(settings.Place),
+		folder: settings.Folder,
+		place:  settings.Place,
+		git: &command.Command{
+			Environment: []string{
+				"GIT_ATTR_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_SYSTEM=/dev/null",
+				"GIT_DIR=" + settings.Place, "GIT_WORK_TREE=" + settings.Folder, "HOME=/var/empty",
+				"LC_ALL=C", "PATH=" + os.Getenv("PATH"), "SSH_AUTH_SOCK=" + settings.Agent,
+			},
+			Folder: settings.Folder,
+			Name:   settings.Git,
+			Words: []string{
+				"-c",
+				"core.autocrlf=false",
+				"-c",
+				"core.fsync=all",
+				"-c",
+				"core.hooksPath=/dev/null",
+				"-c",
+				"gpg.format=ssh",
+				"-c",
+				"gpg.ssh.program=" + settings.Keygen,
+				"-c",
+				"user.email=" + settings.Name,
+				"-c",
+				"user.name=" + settings.Name,
+				"-c",
+				"user.signingKey=key::" + settings.Key,
+			},
+		},
+	}
+
+	_, err := os.Stat(filepath.Join(settings.Place, "HEAD"))
+	if errors.Is(err, fs.ErrNotExist) {
+		_, err = history.git.Text(ctx,
+			"init", quiet, "--object-format=sha256", "--initial-branch="+Branch)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("the history of the folder does not begin: %w", err)
+	}
+	if failed := errors.Join(history.point(settings.Place), asItIs(settings.Place)); failed != nil {
+		return nil, failed
+	}
+
+	return history, nil
+}
+
+// Changed is the files that differ between two trees or changes.
+func (history *History) Changed(ctx context.Context, from, until string) ([]string, error) {
+	printed, err := history.git.Output(ctx, nil,
+		differ, "-r", "-z", names, "--no-renames", from, until)
+	if err != nil {
+		return nil, fmt.Errorf("the changed files: %w", err)
+	}
+
+	return split(printed), nil
+}
+
+// Content is a file of a tree or change, empty when it is not there.
+func (history *History) Content(ctx context.Context, state, file string) ([]byte, error) {
+	files, err := history.Files(ctx, state)
+	if err != nil || !slices.Contains(files, file) {
+		return nil, err
+	}
+	content, err := history.git.Output(ctx, nil, "cat-file", "blob", state+":"+file)
+	if err != nil {
+		return nil, fmt.Errorf(about, file, err)
+	}
+
+	return content, nil
+}
+
+// Export writes the files of a tree or change in an empty folder.
+func (history *History) Export(ctx context.Context, state, into string) error {
+	err := history.apart(func(git *command.Command, _ string) error {
+		_, err := git.Text(ctx, reads, state)
+		if err == nil {
+			_, err = git.Text(ctx, "checkout-index", all, "--prefix="+into+"/")
+		}
+
+		return err
+	})
+	if err != nil {
+		return fmt.Errorf("a copy of the folder: %w", err)
+	}
+
+	return nil
+}
+
+// Files is each file of a tree or change.
+func (history *History) Files(ctx context.Context, state string) ([]string, error) {
+	printed, err := history.git.Output(ctx, nil, "ls-tree", "-r", "-z", names, state)
+	if err != nil {
+		return nil, fmt.Errorf("the files of the folder: %w", err)
+	}
+
+	return split(printed), nil
+}
+
+// Here is the tree of what the folder holds now. A folder with what is no plain
+// file has none.
+func (history *History) Here(ctx context.Context) (string, error) {
+	err := history.plain()
+	if err != nil {
+		return "", err
+	}
+
+	var tree string
+
+	err = history.apart(func(git *command.Command, _ string) error {
+		_, err = git.Text(ctx, "add", "--force", all, "--",
+			".", ":(exclude,top)copied", ":(exclude,glob)**/"+place.Draft+"*")
+		if err == nil {
+			tree, err = git.Text(ctx, "write-tree")
+		}
+
+		return err
+	})
+	if err != nil {
+		return "", fmt.Errorf("the folder does not read whole: %w", err)
+	}
+
+	return tree, nil
+}
+
+// Midway says whether the owner is in the middle of a merge, or of the like: what the
+// folder holds then is no state of theirs, and Git counts on its index.
+func (history *History) Midway() (bool, error) {
+	for _, mark := range []string{"MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge"} {
+		_, err := os.Stat(filepath.Join(history.place, mark))
+		if err == nil || !errors.Is(err, fs.ErrNotExist) {
+			return err == nil, err
+		}
+	}
+
+	return false, nil
+}
+
+// On is the branch of Git that the folder is on, or no name.
+func (history *History) On(ctx context.Context) (string, error) {
+	name, err := history.git.Text(ctx, "branch", "--show-current")
+	if err != nil {
+		return "", fmt.Errorf("the branch of the folder: %w", err)
+	}
+
+	return name, nil
+}
+
+// Unlock takes away what a power cut left half made. No program may use the history
+// meanwhile: the first look after a start is alone. An index that was held may be of
+// before the last change: it is made again.
+func (history *History) Unlock(ctx context.Context) error {
+	left, err := filepath.Glob(filepath.Join(history.drafts, drafts))
+	if err != nil {
+		return fmt.Errorf("the drafts of the folder: %w", err)
+	}
+
+	err = fs.WalkDir(os.DirFS(history.drafts), ".", func(
+		file string, _ fs.DirEntry, walkErr error,
+	) error {
+		if strings.HasSuffix(file, locked) {
+			left = append(left, filepath.Join(history.drafts, file))
+		}
+
+		return walkErr
+	})
+	for _, file := range left {
+		err = errors.Join(err, os.RemoveAll(file))
+	}
+	if err != nil || !slices.Contains(left, filepath.Join(history.place, indexed+locked)) {
+		return err
+	}
+	own, err := history.tip(ctx, owned)
+	if err == nil && own != "" {
+		_, err = history.git.Text(ctx, reads, own)
+	}
+
+	return err
+}
+
+// apart uses Git with an index of its own, so that the one of the owner stays.
+func (history *History) apart(use func(git *command.Command, index string) error) error {
+	folder, err := os.MkdirTemp(history.drafts, drafts)
+	if err != nil {
+		return fmt.Errorf("a draft of the folder: %w", err)
+	}
+
+	index := filepath.Join(folder, indexed)
+	err = use(history.git.With("GIT_INDEX_FILE="+index), index)
+
+	return errors.Join(err, os.RemoveAll(folder))
+}
+
+// plain refuses the first thing of the folder that is no plain file.
+func (history *History) plain() error {
+	return fs.WalkDir(os.DirFS(history.folder), ".", func(
+		file string, entry fs.DirEntry, err error,
+	) error {
+		plain := entry != nil && (entry.IsDir() || entry.Type().IsRegular())
+		if err == nil && (!plain || path.Base(file) == pointer && file != pointer) {
+			err = fmt.Errorf(about, file, ErrFile)
+		}
+
+		return err
+	})
+}
+
+// point writes in the folder where its history is, as Git reads it: in the folder
+// itself, each command of Nix would copy the history where every user reads.
+func (history *History) point(target string) error {
+	file := filepath.Join(history.folder, pointer)
+	want := "gitdir: " + target + "\n"
+
+	have, err := os.ReadFile(file)
+	switch {
+	case err == nil && string(have) == want:
+		return nil
+	case errors.Is(err, fs.ErrNotExist):
+		return place.Write(file, []byte(want), readable)
+	default:
+		return fmt.Errorf(about, file, ErrOther)
+	}
+}
+
+// asItIs tells Git to change no file on its way in or out, whatever the folder says in a
+// file of its own: the state that is judged is the one that the folder holds.
+func asItIs(history string) error {
+	file := filepath.Join(history, "info", "attributes")
+
+	have, err := os.ReadFile(file)
+	if err == nil && string(have) == attributes {
+		return nil
+	}
+	if err = os.MkdirAll(filepath.Dir(file), private); err != nil {
+		return fmt.Errorf("the attributes of the history: %w", err)
+	}
+
+	return place.Write(file, []byte(attributes), readable)
+}
+
+func split(printed []byte) []string {
+	return strings.FieldsFunc(string(printed), func(letter rune) bool { return letter == 0 })
+}

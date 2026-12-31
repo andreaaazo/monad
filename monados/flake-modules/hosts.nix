@@ -4,6 +4,7 @@
 
 {
   config,
+  copyOf,
   inMemory,
   inputs,
   isoOf,
@@ -95,6 +96,7 @@ let
   machines =
     folder:
     let
+      copy = copyOf path;
       hosts = namesIn (folder + "/hosts");
       choices = import ../installer/iso/choices.nix {
         inherit lib;
@@ -128,14 +130,20 @@ let
       };
     in
     {
-      apps.x86_64-linux.secrets = secrets.command;
+      apps.x86_64-linux = {
+        copy = copy.command;
+        secrets = secrets.command;
+      };
       lib = {
+        copy = { inherit (copy) state; };
         inMemory = lib.mapAttrs (
           person: _: (inMemory person people).config.system.build.memory
         ) people;
         secrets = { inherit (secrets) plan; };
       };
-      nixosConfigurations = secrets.warnOfStrangers nixosConfigurations;
+      nixosConfigurations = copy.warnOfChanges (
+        secrets.warnOfStrangers nixosConfigurations
+      );
       packages.x86_64-linux = {
         inherit (config.flake.packages.x86_64-linux) cloud;
         iso = imageOf [ ];

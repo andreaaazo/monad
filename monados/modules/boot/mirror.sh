@@ -50,7 +50,8 @@ Options:
                      this system wrote, once md holds the store whole on that disk,
                      or at once when it is the only one and on no md: give it its
                      entry and, for what is older, damaged or missing, the files of
-                     another partition with their signatures. Nothing is signed. A
+                     another partition with their signatures, and outside its
+                     partitions what BIOS loads from that disk. Nothing is signed. A
                      version this system does not know is named, and left alone; so
                      is a partition that cannot be read, when it shows fewer than two
                      versions. monados/turn on it, a number, says whose turn a start is:
