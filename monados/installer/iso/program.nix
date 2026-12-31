@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  choices,
   config,
   data,
   installer,
@@ -48,7 +49,7 @@ in
       // {
         inherit (config.console) keyMap;
         inherit (monad.disks) arrays;
-        inherit code data;
+        inherit choices code data;
         revision = lib.defaultTo "" revision;
         installed = {
           inherit (monad.boot) keys;

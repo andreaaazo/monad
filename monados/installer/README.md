@@ -47,7 +47,8 @@ this page holds its ISO, and its own steps in its notes.
    nix --extra-experimental-features 'nix-command flakes' build 'path:.#iso'
    ```
 
-   It holds your people, and no machine. To install again a machine of the folder, or to repair a server, build
+   It holds your people, and of your machines only what each one chose of sound, Bluetooth, desktop, keyboard,
+   Wi-Fi and time zone, and whether it has a battery. To install again a machine of the folder, or to repair a server, build
    `iso-<name of the host>` in place of `iso`: it holds the files of that one too.
 2. Write it on a USB stick larger than the ISO, which is erased:
    `sudo dd if=result/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync`.
@@ -84,7 +85,8 @@ A workstation keeps your folder in `/persist/monad`, and is made from it: `nh os
 changed there, `nh os switch --update` the newest release too.
 
 A person lives once in `people/<name>/`, for all their machines, and `<name>` is their login
-name. For their next machine build a new ISO: an older one asks who they are again. To
+name. For their next machine build a new ISO: it offers what their other machines chose, as the
+sound, the keyboard and the time zone, to take at once; an older one asks who they are again. To
 change the name before the first install, rename `people/<old>` in your folder, and
 write the new one as `user` in each of their `hosts/<host>/host.nix`. An
 installed machine refuses to switch to a new name, with which nobody could log in: put the

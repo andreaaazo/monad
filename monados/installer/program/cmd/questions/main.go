@@ -66,6 +66,8 @@ func ask(ctx context.Context, path string, more []string) error {
 		return fmt.Errorf("list the people: %w", listErr)
 	}
 
+	others.Chosen = image.Choices
+
 	person := terminal.New(os.Stdin, os.Stdout, nil)
 	asked := interview.New(person, facts(), image.Release, image.Folders, others)
 	answers := make(map[string]any)

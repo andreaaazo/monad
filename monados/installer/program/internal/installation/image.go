@@ -9,11 +9,13 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/andreaaazo/monad/monados/installer/program/internal/interview"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
 // Image is what the ISO says of itself.
 type Image struct {
+	Choices      interview.Choices `json:"choices"`
 	Folders      map[string]string `json:"folders"`
 	Installed    *Installed        `json:"installed"`
 	Person       *schema.Field     `json:"person"`

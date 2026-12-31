@@ -48,6 +48,7 @@ type person struct {
 	mute    error
 	answers map[string]any
 	menu    string
+	text    string
 	agreed  []string
 	asked   []string
 	offered []string
@@ -107,6 +108,7 @@ func (human *person) Say(message string) error {
 func (human *person) Text(
 	_ context.Context, question string, check func(answer string) error,
 ) (string, error) {
+	human.text = question
 	answer, askErr := human.answer(question)
 	if askErr != nil {
 		return "", askErr
@@ -518,7 +520,7 @@ func TestCompleteRefusesATextThatCannotBe(t *testing.T) {
 func TestCompleteAsksForThePersonOfTheHost(t *testing.T) {
 	t.Parallel()
 
-	offered := []string{"someone new", "alice", "bob"}
+	offered := []string{"alice", "bob", "someone new"}
 	for name, trial := range map[string]struct {
 		current map[string]any
 		user    string
@@ -527,14 +529,14 @@ func TestCompleteAsksForThePersonOfTheHost(t *testing.T) {
 		offered []string
 	}{
 		"the host names them": {
-			current: map[string]any{"user": "carol"}, people: offered[1:], user: "carol",
+			current: map[string]any{"user": "carol"}, people: offered[:2], user: "carol",
 		},
 		"nobody is there": {answers: []string{"alice"}, user: "alice"},
 		"they are there": {
-			answers: []string{"alice"}, people: offered[1:], offered: offered, user: "alice",
+			answers: []string{"alice"}, people: offered[:2], offered: offered, user: "alice",
 		},
 		"they are new": {
-			answers: []string{"someone new", "carol"}, people: offered[1:], offered: offered,
+			answers: []string{"someone new", "carol"}, people: offered[:2], offered: offered,
 			user: "carol",
 		},
 	} {

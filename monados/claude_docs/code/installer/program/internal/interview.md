@@ -4,17 +4,28 @@ SPDX-FileCopyrightText: 2026 Andrea Zorzi
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# What the installer asks of a server
+# What the installer asks
 
 `internal/interview/` asks what a file does not say (`claude_docs/code/installer.md`). For a
 server the disks are one question, `role.server.disks`, whose answer is worked out
-(`claude_docs/code/installer/program/internal/layout.md`). The ISO never offers the role cloud, by `elsewhere` of
-`schema.nix`: `cloud` starts from it. A role that nobody wrote is refused by name (`settleRole`).
+(`claude_docs/code/installer/program/internal/layout.md`). The ISO leaves out the role cloud, by `elsewhere` of
+`schema.nix`.
 
 The role is asked first, since what the machine must have and who may be offered depend on it; then `user`,
-the settings of the role and `timeZone`. A question has the path of its field for title.
-A `role` in the file that is not one known name with its settings is refused before any question: read as no server,
-it would let in who has no key.
+another machine of theirs, the settings of the role and `timeZone`. A question has the path of its field for title.
+A `role` in the file that is not one known name with its settings is refused before any question (`settleRole`): read as
+no server, it would let in who has no key.
+
+## What another machine of the person has (`choices.go`)
+
+- One question in place of six (ADR 0237): a line for each set, all that it writes, then "ask me each".
+- A set gives only what `host.nix` does not say and the role has. One with an unknown value, as a gone time zone,
+  is left out; so is one that answers less than another, as a server's.
+- Those of a machine with a battery like this one come first.
+- When one answer is all they give, no list comes: a text, as the time zone, says what Enter alone takes; a choice is
+  asked as before.
+- Only an ISO holds them. A host with a value missing or wrong is left out with a warning; a file that is no Nix stops
+  the ISO, by its name.
 
 ## What a server needs (`needs.go`)
 

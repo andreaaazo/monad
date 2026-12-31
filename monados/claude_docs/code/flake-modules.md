@@ -71,10 +71,10 @@ of the flake, and hold no logic.
 
 - `installer.nix` evaluates the two reference machines, `nixosModules.default` with
   `reference.nix` or `server.nix` of `installer/iso/`. `isoOf` hands the ISO their systems, the program, the
-  folder (`data.nix`), the code (`repository.nix`), the store paths of every input but `self`, and
+  folder (`data.nix`), the choices (`choices.nix`), the code (`repository.nix`), the store paths of each input but `self`,
   the commit, if clean (`claude_docs/code/installer.md`). This repo's `iso` is that of `installer/vm-test/folder.nix`.
 - `docs.nix` evaluates `nixosModules.default` with `_module.check = false`, for `docs/` (`claude_docs/code/docs.md`).
-- `benchmarks.nix` builds each benchmark's driver, a line each, with
+- `benchmarks.nix` builds each benchmark's driver, with
   `nixosModules.slices` as `slices`, the whole role as `module`, `benchmarks/` as its
   Python package (`claude_docs/code/benchmarks.md`).
 - `vm-tests.nix`: `test-slice` is a folder with the drivers of the tests of the slices, a
