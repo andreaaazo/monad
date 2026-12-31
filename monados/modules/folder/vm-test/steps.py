@@ -123,9 +123,8 @@ def expect_the_key_closed(owner: Owner) -> str:
     return public
 
 
-def steal_the_key(owner: Owner) -> None:
-    owner.machine.succeed("[ $(cat /proc/sys/kernel/yama/ptrace_scope) -ge 1 ]")
-    steal = f"while :; do ln --force {THIEF} {AGENT}; done 2>/dev/null"
+def steal_the_key(owner: Owner, moment: str) -> None:
+    steal = f"while :; do {moment} ln --force {THIEF} {AGENT}; done 2>/dev/null"
     owner.machine.succeed(
         f"systemd-run --unit=thief --uid={owner.person} --property=Type=exec"
         f" --setenv=PATH={PROGRAMS} {PROGRAMS}/bash"
@@ -240,7 +239,9 @@ def main(machine: QemuMachine, person: str, system: str) -> None:
     owner = Owner(machine, person)
     begin(owner)
     key = expect_the_key_closed(owner)
-    steal_the_key(owner)
+    machine.succeed("[ $(cat /proc/sys/kernel/yama/ptrace_scope) -ge 1 ]")
+    steal_the_key(owner, f"[[ -S {AGENT} && ! {AGENT} -ef {THIEF} ]] &&")
+    steal_the_key(owner, "")
     keep_another_system(owner, system)
     look_by_itself(owner)
     fail_beside_a_switch(owner)
