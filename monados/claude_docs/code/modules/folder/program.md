@@ -42,11 +42,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## The history
 
 - `/var/lib/monad-folder/history`, SHA-256. A `.git` file in the folder names it: inside, `path:` copies it whole into the store (trial).
-- `refs/heads/folder` is the owner's, `refs/monad/folder` what the others are given: signed changes alone. Both move in one step, and
-  neither when the owner committed meanwhile.
+- `refs/heads/folder` is the owner's, `refs/monad/folder` what the others are given: signed changes alone. Both move in one step, or neither.
 - A commit by hand is made again with its words, author, date and parents, and a signature. After `git reset` or `--amend` it comes after the
   last change given: a history is only added to.
 - The index of the owner follows, held by its lock while the names move, or nothing moves: `git status` never lies.
+- `syncfs` on the folder comes before the names: else a power cut takes back the files, not the history, and a look then undoes the change
+  (VM test).
 - `info/attributes` turns off what a `.gitattributes` of the folder would change in a file, or the state judged is not the one it holds.
 - Each call names its configuration, and reads none of the machine or of the person; `core.fsync=all`, for a power cut.
 - A cut leaves locks of Git, which would stop every later look: the first look after a start takes them away, by a mark in `/run`. A stop waits
@@ -61,4 +62,3 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - The pattern of a private key is written twice, here and in `scripts/secrets/secrets`.
 - No test holds `--topo-order`: only a clock that went back shows it. What is synced, `test:slice` cuts right after.
-- A key in a form that the pattern lacks passes.

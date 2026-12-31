@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
 
 const hand = "the changes by hand: %w"
@@ -55,7 +56,7 @@ func (history *History) Holds(ctx context.Context, tips *Tips, pattern string) (
 // Sign gives the others a state of the folder: first each change that the owner wrote by
 // hand, with their words, then the rest under the subject. It moves both names in one
 // step, and neither when the owner moved theirs since. The index of the owner follows,
-// or nothing moves.
+// or nothing moves, and the folder is on the disk before its history says so.
 func (history *History) Sign(
 	ctx context.Context,
 	tips *Tips,
@@ -67,6 +68,10 @@ func (history *History) Sign(
 	}
 	if last, err = history.rest(ctx, last, tree, subject); err != nil {
 		return "", err
+	}
+
+	if failed := place.Settle(history.folder); failed != nil {
+		return "", failed
 	}
 
 	none := strings.Repeat("0", len(last))

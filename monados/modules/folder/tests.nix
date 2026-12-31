@@ -161,25 +161,35 @@ in
             name: withoutStore service.serviceConfig.${name}
           );
         environment = service.environment.SSH_AUTH_SOCK;
-        inherit (service) restartIfChanged startLimitIntervalSec;
+        inherit (service)
+          after
+          requires
+          restartIfChanged
+          startLimitIntervalSec
+          ;
         unitConfig = removeAttrs service.unitConfig [
+          "After"
           "Description"
+          "Requires"
           "StartLimitIntervalSec"
         ];
+        socket = {
+          inherit (systemd.sockets.monad-folder-key) socketConfig wantedBy;
+          unneeded = systemd.sockets.monad-folder-key.unitConfig.StopWhenUnneeded;
+        };
       };
     expected = {
+      after = [ "monad-folder-key.socket" ];
+      requires = [ "monad-folder-key.socket" ];
       config = confined // {
-        ExecStart = "ssh-agent -a /run/monad-folder-key/agent";
+        ExecStart = "ssh-agent -D";
         ExecStartPost = "-+ssh-add -q /persist/keys/folder_ed25519";
         ExecStartPre = "-+monad-folder-key /persist/keys/folder_ed25519";
         MemoryDenyWriteExecute = true;
         PrivateNetwork = true;
         RestrictAddressFamilies = "AF_UNIX";
-        RuntimeDirectory = "monad-folder-key";
-        RuntimeDirectoryMode = "0700";
         StandardOutput = "null";
         SuccessExitStatus = "2 SIGKILL";
-        Type = "forking";
       };
       environment = "/run/monad-folder-key/agent";
       restartIfChanged = false;
@@ -187,6 +197,17 @@ in
       unitConfig = {
         RequiresMountsFor = [ "/persist/keys/folder_ed25519" ];
         StopWhenUnneeded = true;
+      };
+      socket = {
+        socketConfig = {
+          DirectoryMode = "0755";
+          ListenStream = "/run/monad-folder-key/agent";
+          RemoveOnStop = true;
+          SocketMode = "0600";
+          SocketUser = "alice";
+        };
+        unneeded = true;
+        wantedBy = [ ];
       };
     };
   };

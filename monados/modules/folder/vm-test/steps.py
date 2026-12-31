@@ -24,9 +24,12 @@ KEY = "/persist/keys/folder_ed25519"
 OTHER = "hosts/other/host.nix"
 OWN = "hosts/monados/host.nix"
 PROFILE = "/nix/var/nix/profiles/system"
+PROGRAMS = "/run/current-system/sw/bin"
 SHARED = "refs/monad/folder"
+STARTS = 30
 STARTERS = "monad-folder.timer monad-folder.path"
 STATE = "/var/lib/monad-folder"
+THIEF = "/run/monad-folder/thief"
 UNIT = "monad-folder.service"
 WAITS = (
     "A change of the folder waits here until this machine keeps it. "
@@ -120,6 +123,28 @@ def expect_the_key_closed(owner: Owner) -> str:
     return public
 
 
+def steal_the_key(owner: Owner) -> None:
+    owner.machine.succeed("[ $(cat /proc/sys/kernel/yama/ptrace_scope) -ge 1 ]")
+    steal = f"while :; do ln --force {THIEF} {AGENT}; done 2>/dev/null"
+    owner.machine.succeed(
+        f"systemd-run --unit=thief --uid={owner.person} --property=Type=exec"
+        f" --setenv=PATH={PROGRAMS} {PROGRAMS}/bash"
+        f" -c {shlex.quote(f'ssh-agent -a {THIEF} && {steal}')}"
+    )
+    owner.machine.wait_until_succeeds(f"test -S {THIEF}", timeout=30)
+    for _ in range(STARTS):
+        owner.look()
+    owner.machine.succeed("systemctl is-active thief.service")
+    held = owner.run(f"SSH_AUTH_SOCK={THIEF} ssh-add -L || true")
+    if "ssh-ed25519" in held:
+        message = f"a program of the person holds the key: {held}"
+        raise AssertionError(message)
+    owner.machine.succeed("systemctl stop thief.service", f"rm --force {THIEF}")
+    if owner.notices():
+        message = f"beside a thief it says {owner.notices()}"
+        raise AssertionError(message)
+
+
 def keep_another_system(owner: Owner, system: str) -> None:
     owner.write(OWN, f'"{system}"')
     owner.look()
@@ -183,7 +208,13 @@ def cut_after_a_change(owner: Owner, system: str) -> None:
     owner.look()
     owner.expect_given(OTHER, '"three"')
     cut_the_power(owner, system)
-    owner.expect_given(OTHER, '"three"')
+    for _ in range(3):
+        held = owner.run(f"cat {FOLDER}/{OTHER}")
+        if held != '"three"' or owner.git("status --porcelain"):
+            message = f"the power cut took the folder back to {held}"
+            raise AssertionError(message)
+        owner.expect_given(OTHER, '"three"')
+        owner.look()
     owner.git("fsck --strict")
     owner.notices()
 
@@ -203,6 +234,7 @@ def main(machine: QemuMachine, person: str, system: str) -> None:
     owner = Owner(machine, person)
     begin(owner)
     key = expect_the_key_closed(owner)
+    steal_the_key(owner)
     keep_another_system(owner, system)
     look_by_itself(owner)
     fail_beside_a_switch(owner)
