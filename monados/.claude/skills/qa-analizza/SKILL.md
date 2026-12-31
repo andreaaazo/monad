@@ -3,18 +3,17 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: qa-analizza
-description: Audit the test suite of the project as a whole and the strategy behind it as a principal test engineer would, measured first and judged by what the tests catch rather than what they cover, a sample of seeded faults on the critical paths, the flaky rate read from the history of CI, each acceptance criterion traced to the test that fails without it and each fix to the test that reproduces it, its dimensions assessed by independent auditors and its proposals attacked by a critic at the level its risk asks, and propose the best option for each finding worth the most, changing no code.
+description: Audit the test suite and its strategy, what the tests catch by seeded faults, the flaky rate, the speed, and the test of each requirement and fix, and propose the best option for each finding, changing no code.
 argument-hint: "[path, part or level of tests to focus on, empty for everything]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
-Audit the test suite of the project as a whole and the strategy behind it, and propose the
-best option there is today for each thing worth changing. Write the audit as a report in
-`claude_docs/reports/quality/`, and answer the user in the language of the user, as
-`CLAUDE.md` says. Change nothing else in the repo, except what `CLAUDE.md` asks of every
-session in `claude_docs/` (a doc that the code proved wrong or incomplete, an ADR of a
-decision taken, the row of an escape) and each proposal the user said yes to in this run.
+Audit the test suite of the project as a whole and the strategy behind it, and propose
+the best option there is today for each thing worth changing. Write the audit as a
+report in `claude_docs/reports/quality/`, and answer the user in the language of the
+user, as `CLAUDE.md` says. Change nothing else in the repo, except what `CLAUDE.md` asks
+of every session in `claude_docs/` (a doc that the code proved wrong or incomplete, an
+ADR of a decision taken, the row of an escape) and each proposal accepted in this run.
 Run any trial in a scratch copy, outside the working tree, and never a long test. First
 read today's date and the commit the working tree is at. Find each tool yourself: from
 "Commands" of `CLAUDE.md`, the files of the project (its locks, its CI configuration) or

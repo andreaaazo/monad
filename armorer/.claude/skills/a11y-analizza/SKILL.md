@@ -3,9 +3,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: a11y-analizza
-description: Audit the accessibility of a design system, or of what is built with it, as the accessibility director of a leading design agency would, against WCAG 3 at the dated version the project pins and contrast by APCA at its chosen level, both by the choice of the user, every pair of colours computed from the tokens in every theme, focus, keyboard, names, roles and states read from the accessibility interface of each platform, targets, text that scales, motion that can be reduced, meaning never by colour alone, each requirement traced to its proof and to the test that keeps it, the checks only a person can make written for the user to run, attacked by an independent critic, and propose the fix for each finding, changing no code.
+description: Audit the accessibility of a design system or of what is built with it, by WCAG 3 and APCA, contrast, focus, keyboard, names, states and motion, each requirement traced to its test, and propose the fix for each finding, changing no code.
 argument-hint: "[area, component or flow to focus on; release for the audit before a release; empty for everything]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
@@ -14,8 +13,8 @@ audit as a report in `.ai-docs/reports/accessibility/`, its renders and measures
 it, and answer the user in the language of the user, as `CLAUDE.md` says. Change nothing
 else in the repo, except what `CLAUDE.md` asks of every session in `.ai-docs/` (a doc
 that the work proved wrong or incomplete, an ADR of a decision taken, the row of an
-escape) and each proposal the user said yes to in this run. Make every render and trial in
-a scratch copy, outside the working tree, and never a long test.
+escape) and each proposal accepted in this run. Make every render and trial in a scratch
+copy, outside the working tree, and never a long test.
 
 What to audit: $ARGUMENTS
 

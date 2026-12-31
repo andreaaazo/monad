@@ -3,9 +3,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: revisiona
-description: Review code or a design of the project as a principal reviewer of its stack would, a path, a part, a pull request, a branch, a design, the changes of a work or the seeded faults of an evaluation, against its principles, its bar and the pinned sources, read again by independent critics at the level its risk asks, with a verdict that follows from the findings, and keep the review as a report, without changing the code.
+description: Review a path, a part, a pull request, a branch, a design, the changes of a work or the seeded faults of an evaluation, by independent critics and with a verdict, kept as a report, changing no code.
 argument-hint: "[path, part, pull request number, branch, design report, or eval with an optional normal; empty for the changes of the work]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
@@ -13,9 +12,9 @@ Review this code or design of the project against its principles, its bar and it
 sources. Write the review as a report in `.ai-docs/reports/reviews/`, and answer in the
 language of the user, as `CLAUDE.md` says. Change nothing else in the repo, except what
 `CLAUDE.md` asks of every session in `.ai-docs/` (a doc that the code proved wrong or
-incomplete, an ADR of a decision taken, the row of an escape) and each proposal the user
-said yes to in this run. Run any trial in a scratch copy, outside the working tree, and
-never a long test.
+incomplete, an ADR of a decision taken, the row of an escape) and each proposal accepted
+in this run. Run any trial in a scratch copy, outside the working tree, and never a long
+test.
 
 What to review, empty for the changes of the work, `eval` or `eval normal` for the seeded
 faults: $ARGUMENTS

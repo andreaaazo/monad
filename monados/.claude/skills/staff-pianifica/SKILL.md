@@ -3,9 +3,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: staff-pianifica
-description: Plan the work of the project as a staff engineer would, from what the README asks against what the code does, the gap, the order its dependencies impose, the conflicts between the specs and with the principles found before anyone designs them, and the next increments each with the skill that starts it, attacked by an independent critic, changing no code.
+description: Plan the next increments of the project from what the README asks against what the code does, the gap, the order and the conflicts, each increment with the skill that starts it, changing no code.
 argument-hint: "[area of the README to plan, the path of a spec, or claude_docs; empty for all of the README]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
@@ -14,8 +13,8 @@ asks, and in which order. Write the plan as a report in `claude_docs/reports/pla
 and answer the user in the language of the user, as `CLAUDE.md` says. Change nothing
 else in the repo, except what `CLAUDE.md` asks of every session in `claude_docs/` (a doc
 that the code proved wrong or incomplete, an ADR of a decision taken, the row of an
-escape) and each proposal the user said yes to in this run. Run any trial in a scratch
-copy, outside the working tree, and never a long test.
+escape) and each proposal accepted in this run. Run any trial in a scratch copy, outside
+the working tree, and never a long test.
 
 Area, if any: $ARGUMENTS
 
