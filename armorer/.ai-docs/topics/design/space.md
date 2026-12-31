@@ -164,9 +164,9 @@ in `tokens/mark.tokens.json`.
 - **A row that is only read** has `space.read-row` above and under its words, 4 px in a window and a
   seventh of a line elsewhere (ADR 0144).
 - **Which one:** a claim stands `space.within` from its proof, the node at the end of the proof; two
-  results, and two items of a list, `space.next`; a title over its results, and two paragraphs in Literata,
-  `space.group`, which asks `space.part` between a title and two of them (ADR 0081). The table of 26 rows
-  is `source/src/steps.json` of that report.
+  results, and two items of a list, `space.next`; a title over its results, and two paragraphs of a quote in
+  Literata, `space.group`, which asks `space.part` between a title and that quote (ADRs 0081 and 0166). The
+  table of 26 rows is `source/src/steps.json` of that report.
 - **The page:** `page.*` places the text in a window or on A4, and says so in its `$extensions`. Names take
   `page.names`, 20 rem, and what is read `page.measure`, 32, in every context and in every window. The
   claims, and the names on a page that has claims, take what the half line and the measure leave, from the

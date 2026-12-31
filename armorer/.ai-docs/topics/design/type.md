@@ -91,7 +91,7 @@ decided, ADR 0093). Eleven roles; size and line in px, from the tokens:
 | `title` | a whole: a page, a task, a work | Barlow 500 | 30/36; 58/64 in Product and Brand | 30/36 | 27/32 | 60/72 | 92/100 |
 | `heading` | a part, a group, a row | Barlow 500 | 24/28 | 24/28 | 21/25 | 48/56 | 56/64 |
 | `claim` | a result, by the lines of its proof: `.2`, `.3`, `.4` | Barlow 500 | 58, 98, 138, from 56 rem | 58, under 56 rem | 52 | 117, 197, 277 | 158 |
-| `voice` | the author in person, in one paragraph | Literata 400 | 24/36 | 24/36 | 21/32 | 48/72 | 56/70 |
+| `voice` | the author in person, in one paragraph; a quote alone may have more (the user decided, ADR 0166) | Literata 400 | 24/36 | 24/36 | 21/32 | 48/72 | 56/70 |
 | `proof`, `body` | what a claim rests on; running text | Inter 400 | 18/28 | 18/28 | 16/25 | 36/56 | 56/70 |
 | `strong` | words to be found inside text; the name of what is chosen | Inter 600 | 18/28 | 18/28 | 16/25 | 36/56 | 56/70 |
 | `label` | a small thing: a control, a column, a state | Inter 500 | 18/28 | 18/28 | 16/25 | 36/56 | 56/70 |
@@ -232,9 +232,6 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   user's delegation, as the selected text is; the user confirms it before 1.0.0. What closes it: the user
   looks at the claim on a sheet printed without its ground, the same print that `composition.md` waits
   for. If it glares, a lighter ink for a sheet is a new colour, for `/sistema-progetta`.
-- **May a quotation in `type.voice` have more than one paragraph?** For the user. The signed rule says
-  one, and `space.group` and `space.part` speak of paragraphs in Literata, by ADR 0081. If it may, the
-  description of `type.voice` says so; if not, the words of those two distances change.
 - **A proof of more than four lines takes `type.claim.4`,** the largest there is (the manager session, on
   the user's delegation, 2026-12-30). So beside six or seven lines a claim keeps the size of four. If it
   ever looks small there, the question for the user is whether that text is still a proof.

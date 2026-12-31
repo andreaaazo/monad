@@ -17,8 +17,9 @@ joins two styles; T35, what a face says is in the markup too, holds in a program
 `docs/web.md` keeps the elements of HTML. A page for every medium loses the exception that stood beside
 the example: so read each of its rules against `docs/slide.md`, `docs/slide.html`, the page to copy of
 `docs/web.md` and the values of a sheet and of a cover, and name there the media where it does not hold.
-Two critics found eleven rules that had lost one. Why, with the options rejected:
-`.ai-docs/reports/designs/2026-12-30-usage-rules-type.md`.
+Two critics found eleven rules that had lost one. T6, one paragraph in the voice and more for a quote
+alone, is on one style, so its home is the description of `type.voice` (ADR 0166). Why, with the options
+rejected: `.ai-docs/reports/designs/2026-12-30-usage-rules-type.md`.
 
 ## The tests
 
@@ -40,7 +41,6 @@ What no test holds of it: `.ai-docs/code/tokens/unheld.md`, "The styles of the t
 
 ## Open points
 
-- **Two rules of the text are not in the guide:** T24, 12 px for a byline, since no style has it and the
+- **One rule of the text is not in the guide:** T24, 12 px for a byline, since no style has it and the
   page would send its reader to break "no product has a size of its own" (the manager session, on the
-  user's delegation); and T6, a quotation in one paragraph, which waits for the user
-  (`.ai-docs/topics/design/type.md`, "Open points").
+  user's delegation).

@@ -268,7 +268,7 @@
       }
     },
     "voice": {
-      "$description": "The author in person: a quote, a thesis, an opening, a judgement.",
+      "$description": "The author in person, in one paragraph: a quote, a thesis, an opening, a judgement. A quote alone may have more than one.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
           "ink": "color.text.primary",

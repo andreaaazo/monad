@@ -197,6 +197,8 @@ released yet.
 - In `docs/slide.html` and `docs/cover.html` the property `--white-before-9` is now `--white-before`, as in
   `docs/sheet.html`.
 - `type.claim.4` says that it is for a proof of four lines or more. Its values are the same.
+- `type.voice` is for one paragraph, and for a quote of more than one. `space.group` and `space.part` say
+  that the paragraphs in Literata which they part are those of a quote. Their values are the same.
 - In `results/result.schema.json` the member `words` inside `words` is now `direction`: the word of a
   lower value, then that of a higher one.
 - There, in one of the `marks` of a trend, the member `full` is now `long`, as in a condition.

@@ -136,7 +136,7 @@
     "$description": "A distance between two things, in blank lines of the text of the medium. It runs from the line of one text to the line of the next, or to an edge, and is never the height of a thing.",
     "$type": "dimension",
     "group": {
-      "$description": "Two lines: another group. Results and the table that follows, two groups of choices, a heading inside a part. Also two paragraphs in Literata, whose letters ask more.",
+      "$description": "Two lines: another group. Results and the table that follows, two groups of choices, a heading inside a part. Also two paragraphs of a quote in Literata, whose letters ask more.",
       "$value": {
         "unit": "rem",
         "value": 3.5
@@ -150,7 +150,7 @@
       }
     },
     "part": {
-      "$description": "Four lines: another part of the page, with a heading of its own. Also a title over paragraphs in Literata, which stand two lines apart.",
+      "$description": "Four lines: another part of the page, with a heading of its own. Also a title over a quote of several paragraphs in Literata, which stand two lines apart.",
       "$value": {
         "unit": "rem",
         "value": 7

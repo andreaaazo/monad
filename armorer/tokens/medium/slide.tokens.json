@@ -104,7 +104,7 @@
   "space": {
     "$type": "dimension",
     "group": {
-      "$description": "Two lines: another group. Results and the table that follows, two groups of choices, a heading inside a part. Also two paragraphs in Literata, whose letters ask more.",
+      "$description": "Two lines: another group. Results and the table that follows, two groups of choices, a heading inside a part. Also two paragraphs of a quote in Literata, whose letters ask more.",
       "$value": {
         "unit": "px",
         "value": 112
@@ -118,7 +118,7 @@
       }
     },
     "part": {
-      "$description": "Four lines: another part of the page, with a heading of its own. Also a title over paragraphs in Literata, which stand two lines apart.",
+      "$description": "Four lines: another part of the page, with a heading of its own. Also a title over a quote of several paragraphs in Literata, which stand two lines apart.",
       "$value": {
         "unit": "px",
         "value": 224
@@ -414,7 +414,7 @@
       }
     },
     "voice": {
-      "$description": "The author in person: a quote, a thesis, an opening, a judgement.",
+      "$description": "The author in person, in one paragraph: a quote, a thesis, an opening, a judgement. A quote alone may have more than one.",
       "$extensions": {
         "io.github.andreaaazo.armorer": {
           "ink": "color.text.primary",

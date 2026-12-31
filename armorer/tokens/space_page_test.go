@@ -106,8 +106,8 @@ func TestThePageOfSpacePartsTwoTextsAsTheirFacesAsk(t *testing.T) {
 
 	item := itemOf(t, readPage(t, spacePage), "**Two texts of one kind,")
 	wantWords(t, item, "one line apart in Inter, ")
-	wantWords(t, item, "two lines in Literata, ")
 	wantWords(t, item, " On a cover it is two lines in Inter too.")
+	wantWords(t, item, "The paragraphs of a quote, in Literata, stand two lines apart, ")
 
 	for _, shown := range views() {
 		inter := 1.0
@@ -121,6 +121,35 @@ func TestThePageOfSpacePartsTwoTextsAsTheirFacesAsk(t *testing.T) {
 			if got := linesBetween(t, shown, path); got != want {
 				t.Errorf("two texts in %s ask %v lines in %+v, want %v", path, got, shown, want)
 			}
+		}
+	}
+}
+
+func TestOnlyAQuoteInLiterataHasMoreThanOneParagraph(t *testing.T) {
+	t.Parallel()
+
+	want := map[string]string{
+		"space.group": " Also two paragraphs of a quote in Literata, whose letters ask more.",
+		"space.part": " Also a title over a quote of several paragraphs in Literata, which stand " +
+			"two lines apart.",
+		"type.voice": "The author in person, in one paragraph: a quote, a thesis, an opening, a " +
+			"judgement. A quote alone may have more than one.",
+	}
+
+	for _, shown := range views() {
+		got := make(map[string]string)
+
+		for _, token := range resolve(t, shown.input()) {
+			said := token.Description
+			isVoice := token.Path == "type.voice" || strings.Contains(said, "Literata")
+
+			if isVoice && strings.Contains(said, "paragraph") {
+				got[token.Path] = said
+			}
+		}
+
+		if !maps.EqualFunc(got, want, strings.HasSuffix) {
+			t.Errorf("%+v says of its paragraphs\n%q\nwant at the end\n%q", shown, got, want)
 		}
 	}
 }
@@ -155,7 +184,7 @@ func TestThePageOfSpaceGivesEachResultOfASheetTheSpaceOfItsCopy(t *testing.T) {
 	t.Parallel()
 
 	item := itemOf(t, readPage(t, spacePage), "**A title stands two lines over its results,")
-	wantWords(t, item, " and four lines over paragraphs in Literata, ")
+	wantWords(t, item, " and four lines over a quote of several paragraphs, ")
 	wantWords(t, item, " On a sheet each result has four lines over it.")
 
 	const rule = "margin-top: var(--space-part);"

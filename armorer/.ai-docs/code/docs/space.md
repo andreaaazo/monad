@@ -40,6 +40,8 @@ The run, with where each clause of those ADRs is:
 - that two texts of one kind stand one line apart in Inter and two in Literata, and on a cover two in Inter
   too: worked out from 250% of the single line of the face (ADR 0079), the size and the line of
   `type.body`, `type.proof` and `type.voice` in each view. The single lines, 1.21 and 1.485, are literals;
+- that `type.voice`, `space.group` and `space.part` give several paragraphs in Literata to a quote alone (ADR
+  0166), and that no other description speaks of them: `TestOnlyAQuoteInLiterataHasMoreThanOneParagraph`;
 - the space between the groups of a label, and over a result of a sheet, by the rules of `docs/slide.html`,
   `docs/cover.html` and `docs/sheet.html`;
 - the four edges in their order, each a pixel more, and no edge left out; the 44 and the 36 px of a row, in

@@ -22,13 +22,13 @@ In every medium, a distance is counted in blank lines of its text.
   each other, from `space.within-control` to `space.part`, and never by how airy the page should look.
 - **The space goes around what is tied, never inside it.** Around a group leave at least twice the widest
   gap inside it, or draw a line there. So for a group inside another too, three levels at most.
-- **Two texts of one kind, one of them longer than a line, stand one line apart in Inter, `space.next`,
-  and two lines in Literata, `space.group`:** paragraphs, items of a list, proofs. On a cover it is two
-  lines in Inter too.
+- **Two texts of one kind, one of them longer than a line, stand one line apart in Inter, `space.next`:**
+  paragraphs, items of a list, proofs. On a cover it is two lines in Inter too. The paragraphs of a quote,
+  in Literata, stand two lines apart, `space.group`.
 - **The groups of a label beside a claim stand one line apart on a slide and a sheet, `space.next`, and
   half a line on a cover, `space.within`:** only there do two such texts stand nearer.
-- **A title stands two lines over its results, `space.group`, and four lines over paragraphs in Literata,
-  `space.part`.** On a sheet each result has four lines over it.
+- **A title stands two lines over its results, `space.group`, and four lines over a quote of several
+  paragraphs, `space.part`.** On a sheet each result has four lines over it.
 - **Where room is missing, take something away,** and never tighten a distance.
 
 ## A line, a frame, a corner
