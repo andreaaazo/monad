@@ -5,6 +5,7 @@
 {
   alice,
   inMemory,
+  inputs,
   keyed,
   lib,
   packages,
@@ -23,6 +24,14 @@ let
   };
 in
 {
+  testHoldsASystemForEachPersonHere = {
+    expr = lib.attrNames inputs.self.lib.inMemory;
+    expected = [
+      "luke"
+      "vader"
+    ];
+  };
+
   testLetsInTheOwnerAloneByKeyAlone = {
     expr = {
       inherit (config.services.openssh)
