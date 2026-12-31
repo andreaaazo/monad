@@ -46,6 +46,12 @@ let
     in
     lib.genAttrs places (place: folder + "/${place}");
 
+  secretsReadBy =
+    folder: machine:
+    map (value: lib.removePrefix "${toString folder}/" (toString value.file)) (
+      lib.attrValues machine.monad.secrets.values
+    );
+
   mkHost =
     folder: name:
     let
@@ -72,7 +78,9 @@ let
                 recipient = dir + "/key.pub";
               };
               nix.part = {
-                files = filesOf folder name;
+                files =
+                  filesOf folder name
+                  // lib.genAttrs (secretsReadBy folder config) (place: folder + "/${place}");
                 hosts.${name} = dir + "/host.nix";
                 people.${user} = folder + "/people/${user}/person.nix";
               };
@@ -94,6 +102,9 @@ let
           import ../installer/iso/data.nix {
             folder = path;
             inherit hosts lib;
+            secrets = lib.concatMap (
+              host: secretsReadBy folder nixosConfigurations.${host}.config
+            ) hosts;
           }
         )).config.system.build.image;
       nixosConfigurations = lib.genAttrs hosts (mkHost folder);
