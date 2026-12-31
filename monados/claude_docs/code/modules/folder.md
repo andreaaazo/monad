@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The history of `monad.nix.repository`, the owner's folder, so that their devices can keep it alike (ADR 0234). The design:
 `claude_docs/reports/designs/2026-12-31-the-folder-kept-alike.md`. Today one workstation keeps its own; no other device takes it yet.
 
-Part: `claude_docs/code/modules/folder/program.md`, what a look does.
+Parts: `claude_docs/code/modules/folder/program.md`, what a look does; `claude_docs/code/modules/folder/terminal.md`.
 
 ## Files
 
@@ -18,9 +18,10 @@ Part: `claude_docs/code/modules/folder/program.md`, what a look does.
 | `options.nix` | the switch; the read-only places of the key and of the state |
 | `key.nix` | the key of the device, and the agent that signs with it |
 | `look.nix` | the look: its unit, when it starts, its settings, the assertions |
+| `terminal.nix`, `terminal-test.nix` | what each new terminal says |
 | `program/` | the program |
 | `tests.nix` | the unit tests: each unit whole |
-| `vm-test/` | `test:slice`: the key closed to the person, a switch, the timer, a power cut |
+| `vm-test/` | `test:slice`: the key closed to the person, a switch, a terminal, a look killed, a power cut |
 
 ## How it works
 
@@ -29,8 +30,8 @@ Part: `claude_docs/code/modules/folder/program.md`, what a look does.
   clock), and when `/nix/var/nix/profiles` changes, so that a change leaves at once after `nh os switch`.
 - **It never fails for systemd.** A unit in state `failed` makes the switch exit 4 (`switch-to-configuration-ng`), and nh then does not
   keep the new system (4.5.2, `nixos.rs`): a look that says "update this machine first" would forbid the update. So `ExecStart=-`, no
-  limit of starts on them nor on the socket (five in ten seconds, by default, hit twice in a VM), `OOMPolicy=continue`, and nine minutes in the program inside the ten of the
-  unit. What went wrong is in `notices.json` and the journal.
+  limit of starts on them nor on the socket (five in ten seconds, by default, hit twice in a VM), `OOMPolicy=continue`, and nine minutes
+  in the program inside the ten of the unit. What went wrong is in `notices.json` and the journal.
 - A switch stops no look (`restartIfChanged`), and a stop kills Nix but lets Git end (`KillMode=mixed`): its locks would stay.
 - It writes in the folder and in `/var/lib/monad-folder`, `0700`, kept through a reboot. It sees no home: what Nix fetches is in
   `/var/cache/monad-folder`, emptied at each start as the home is. The network is open to it, for the sources of a new lock.
@@ -63,6 +64,5 @@ Part: `claude_docs/code/modules/folder/program.md`, what a look does.
 
 ## Open points
 
-- Nothing reads `notices.json` to the owner yet: increment 7.
 - No test fetches the sources of a lock inside the sandbox: the flake of the VM has no input. A trial with the same settings did.
 - What a minute costs a battery is not measured.

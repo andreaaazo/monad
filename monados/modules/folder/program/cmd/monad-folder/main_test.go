@@ -6,6 +6,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"os"
@@ -69,6 +70,46 @@ func TestTheWholeProgram(t *testing.T) {
 	}
 }
 
+// TestSaysThatALookWasStopped is the last word of the unit, whatever ended the look.
+//
+//nolint:paralleltest // Each case has an environment of its own.
+func TestSaysThatALookWasStopped(t *testing.T) {
+	const before = "It waits"
+
+	given := settings{Agent: "none", Folder: t.TempDir(), State: t.TempDir()}
+	file := filepath.Join(given.State, "notices.json")
+	for _, ended := range []struct {
+		word, code, status, said string
+		fails                    bool
+	}{
+		{stops, "exited", "0", before, false},
+		{stops, "exited", "1", before, false},
+		{stops, "exited", "2", "The folder could not be looked at: " +
+			"it was stopped before its end: exited, 2", true},
+		{stops, "killed", "KILL", "The folder could not be looked at: " +
+			"it was stopped before its end: killed, KILL", true},
+		{looks, "", "", before, true},
+	} {
+		t.Setenv("EXIT_STATUS", ended.status)
+		t.Setenv("EXIT_CODE", ended.code)
+		if err := notice.Write(file, []notice.Notice{{Text: before}}); err != nil {
+			t.Fatal(err)
+		}
+		ctx, stop := context.WithCancel(t.Context())
+		if ended.word == looks {
+			stop()
+		}
+		err := run(ctx, []string{write(t, &given), ended.word})
+		stop()
+
+		said, readErr := notice.Read(file)
+		if readErr != nil || len(said) != 1 || said[0].Text != ended.said ||
+			(err != nil) != ended.fails {
+			t.Errorf("after %s %s the owner reads %v: %v", ended.word, ended.code, said, err)
+		}
+	}
+}
+
 // TestSignsWithTheOneKeyItHolds is an agent that holds none, or more than its own.
 func TestSignsWithTheOneKeyItHolds(t *testing.T) {
 	t.Parallel()
@@ -80,6 +121,10 @@ func TestSignsWithTheOneKeyItHolds(t *testing.T) {
 	device.Holds(trial.New(t))
 	if held, err := key(t.Context(), device.Agent); !errors.Is(err, errKey) {
 		t.Fatalf("of two keys it takes %q: %v", held, err)
+	}
+	device.Forgets()
+	if held, err := key(t.Context(), device.Agent); !errors.Is(err, errKey) {
+		t.Fatalf("with no key it takes %q: %v", held, err)
 	}
 }
 

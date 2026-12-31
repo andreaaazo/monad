@@ -29,11 +29,19 @@ SHARED = "refs/monad/folder"
 STARTS = 30
 STARTERS = "monad-folder.timer monad-folder.path"
 STATE = "/var/lib/monad-folder"
+STOPPED = (
+    "The folder could not be looked at: it was stopped before its end: "
+    "killed, KILL"
+)
 THIEF = "/run/monad-folder/thief"
 UNIT = "monad-folder.service"
 WAITS = (
-    "A change of the folder waits here until this machine keeps it. "
+    f"The change of {OWN} waits here until this machine keeps it. "
     "Type: nh os switch"
+)
+WITHOUT_KEY = (
+    "The folder could not be looked at: the agent holds no key of this device,"
+    " or more than one. To see why, type: journalctl --unit monad-folder-key"
 )
 
 
@@ -61,6 +69,9 @@ class Owner:
     def notices(self) -> list[str]:
         said = json.loads(self.machine.succeed(f"cat {STATE}/notices.json"))
         return [notice["text"] for notice in said or []]
+
+    def reads(self) -> list[str]:
+        return self.run("bash -i -c exit 2>&1").splitlines()
 
     def run(self, command: str) -> str:
         typed = shlex.quote(command)
@@ -154,8 +165,8 @@ def keep_another_system(owner: Owner, system: str) -> None:
     owner.write(OWN, f'"{system}"')
     owner.look()
     owner.look()
-    if owner.notices() != [WAITS]:
-        message = f"it says {owner.notices()}"
+    if owner.notices() != [WAITS] or owner.reads().count(WAITS) != 1:
+        message = f"it says {owner.notices()}, a terminal {owner.reads()}"
         raise AssertionError(message)
     owner.machine.succeed(
         "systemctl start monad-folder.path",
@@ -166,6 +177,47 @@ def keep_another_system(owner: Owner, system: str) -> None:
         timeout=60,
     )
     owner.machine.succeed("systemctl stop monad-folder.path")
+    owner.look()
+    if WAITS in owner.reads():
+        message = "a terminal says what waits no more"
+        raise AssertionError(message)
+
+
+def kill_a_look(owner: Owner) -> None:
+    owner.machine.succeed(
+        f"systemd-run --unit=holds flock {STATE}/held sleep infinity",
+        f"systemctl start --no-block {UNIT}",
+    )
+    owner.machine.wait_until_succeeds(
+        f"systemctl show --property=SubState {UNIT} | grep --word-regexp start",
+        timeout=30,
+    )
+    owner.machine.succeed(f"systemctl kill --signal=KILL {UNIT}")
+    owner.machine.wait_until_fails(
+        f"systemctl show --property=ActiveState {UNIT} | grep activating",
+        timeout=30,
+    )
+    if owner.reads().count(STOPPED) != 1:
+        message = f"after a look that was killed a terminal {owner.reads()}"
+        raise AssertionError(message)
+    owner.machine.succeed("systemctl stop holds.service")
+    owner.look()
+    if STOPPED in owner.reads():
+        message = "a terminal says a failure of before"
+        raise AssertionError(message)
+
+
+def look_without_the_key(owner: Owner) -> None:
+    owner.machine.succeed(f"mv {KEY} {KEY}.away && echo no key >{KEY}")
+    owner.look()
+    if owner.reads().count(WITHOUT_KEY) != 1:
+        message = f"without its key a terminal says {owner.reads()}"
+        raise AssertionError(message)
+    owner.machine.succeed(f"mv {KEY}.away {KEY}")
+    owner.look()
+    if WITHOUT_KEY in owner.reads():
+        message = "a terminal says a failure of before"
+        raise AssertionError(message)
 
 
 def look_by_itself(owner: Owner) -> None:
@@ -243,6 +295,8 @@ def main(machine: QemuMachine, person: str, system: str) -> None:
     steal_the_key(owner, f"[[ -S {AGENT} && ! {AGENT} -ef {THIEF} ]] &&")
     steal_the_key(owner, "")
     keep_another_system(owner, system)
+    kill_a_look(owner)
+    look_without_the_key(owner)
     look_by_itself(owner)
     fail_beside_a_switch(owner)
     cut_after_a_change(owner, system)
