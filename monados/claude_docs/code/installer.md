@@ -71,11 +71,11 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 
 ## The test of the ISO
 
-- `task test:iso`: the real ISO, from a virtual USB stick, in a machine with 4 GiB of RAM,
+- `task test:iso`: the real ISO, from a virtual USB stick, with 4 GiB of RAM,
   no network card, an NVMe and a rotating disk.
 - It refuses wrong answers, stops before the erase on `no`, builds `hosts.nix`, with cards its
   machine lacks, is interrupted while copying the system, installs again, checks the result.
-- Its firmware is as shipped, without PK and KEK 2023. It checks, Secure Boot on, the
+- Its firmware, as shipped, lacks PK and KEK 2023. It checks, Secure Boot on, the
   keys, their backup, an update and an older version; the repair with it off; the way
   back, after which the firmware refuses monadOS; `installer enroll`, which undoes it.
 - Workaround (principle 8): `enosys` refuses `io_uring` to its QEMU, which can sleep past
@@ -83,12 +83,12 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
 - Its steps never type ahead: sudo-rs and cryptsetup drop it (trial;
   `claude_docs/code/tests/vm.md`).
-- `installer-workstation`, in `test:slice`, before the merge: the ISO's modules with no
+- `installer-workstation`, in `test:slice`: the ISO's modules with no
   image, the real program, a host with nothing to ask. Cut before GRUB, nothing starts;
   right after, the system does, repository and store whole. `copied.nix` leaves
   out the slices' tests but Go's.
-- They answer a list by names; `answers.py`, in `test:unit`, gives the real interview the
-  same.
+- They answer lists by name; `answers.py`, in `test:unit`, gives the same to the real
+  interview, with the ISO's questions and real people.
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.
 
