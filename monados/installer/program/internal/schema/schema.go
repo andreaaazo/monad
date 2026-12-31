@@ -70,6 +70,19 @@ func (field *Field) Names() []string {
 	})
 }
 
+// Role gives the name of the role that a host file has, or no name.
+func Role(host map[string]any) string {
+	if roles, hasRoles := host["role"].(map[string]any); hasRoles {
+		for _, role := range slices.Sorted(maps.Keys(roles)) {
+			if _, isGroup := roles[role].(map[string]any); isGroup {
+				return role
+			}
+		}
+	}
+
+	return ""
+}
+
 func rank(field *Field) int {
 	if field.Optional {
 		return 1

@@ -24,9 +24,9 @@ The installer in virtual machines, and the fast test of its answers. ISO:
 
 `launch` of `steps.py` waits until the shell prints that a run began. Each answer goes by `reply`, which drops the lines
 before it and fails once the installer ended; waits with none between read on. With a step left out, a wait can meet an
-earlier screen: `answers.py` lets no words of `answer`, `follow` or `hear` stand on two of `server.txt`. It does not see
-words another step hands on, the group asked twice (`N` there), nor the format, copy, repair, cloud and workstation
-screens.
+earlier screen: `answers.py` lets no words of `answer`, `follow` or `hear` stand on two of `server.txt`; the titles
+`user` and `repository` go with their description, as each word is elsewhere. It does not see words another step hands
+on, the group asked twice (`N` there), nor the format, copy, repair, cloud and workstation screens.
 
 ## installer-server
 
@@ -42,7 +42,6 @@ screens.
   fast data open within 15 minutes, then every service runs, or the log of each failed one shows. Its screen
   shows the given identity and MAC, and a login the state of the disks. The `scp` of the installer runs twice, and
   what it brings holds no MAC, address or serial.
-- Without md's rules in the ISO the format stops at the first array.
 - A disk is a sparse file, by `detect-zeroes=unmap`: dm-integrity writes 66 GiB of zeros.
 
 ## The pieces

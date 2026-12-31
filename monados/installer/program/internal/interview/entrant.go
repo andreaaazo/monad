@@ -14,11 +14,11 @@ import (
 	"maps"
 	"slices"
 	"strings"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
 const (
-	serverUser = serverRole + ".user"
-
 	keyWords = 2
 
 	entrantNotice = `They enter from their own computer, with an SSH key and no password.
@@ -54,7 +54,7 @@ func (interview *Interview) entrant(
 	if asked.known {
 		position := slices.Index(names, fmt.Sprint(asked.current))
 		if position < 0 {
-			return nil, shutOut(errClosed, asked.path)
+			return nil, shutOut(errClosed, asked.siblings)
 		}
 
 		return asked.current, interview.person.Say(
@@ -62,7 +62,7 @@ func (interview *Interview) entrant(
 		)
 	}
 	if len(names) == 0 {
-		return nil, shutOut(errNobody, asked.path)
+		return nil, shutOut(errNobody, asked.siblings)
 	}
 
 	chosen, askErr := interview.person.Choose(ctx, asked.String()+entrantNotice, options)
@@ -85,9 +85,9 @@ func fingerprint(key string) (string, error) {
 }
 
 // shutOut adds how a person gets a key in, up to the step that brings it here.
-func shutOut(cause error, path string) error {
+func shutOut(cause error, host map[string]any) error {
 	last := isoStep
-	if path == cloudUser {
+	if schema.Role(host) == cloudRole {
 		last = pcStep
 	}
 

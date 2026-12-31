@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- `monad.memory.enable`, turned on by every role. The slice reads `swapDevices`, so
+- `monad.memory.enable`, turned on for every role. The slice reads `swapDevices`, so
   the host chooses nothing and the disks slice is not named; a swap file exists only with
   `hibernation = true` (`claude_docs/code/modules/disks.md`).
 - With a swap file, zswap compresses cold pages in at most 25% of the RAM (the default

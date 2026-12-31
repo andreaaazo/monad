@@ -6,7 +6,6 @@
 package interview
 
 import (
-	"context"
 	"errors"
 	"slices"
 	"strings"
@@ -18,7 +17,6 @@ import (
 )
 
 const (
-	diskField   = "disk"
 	firstPlace  = machine.Places + "/pci-0000:00:05.0-scsi-0:0:0:0"
 	secondPlace = machine.Places + "/pci-0000:00:06.0"
 	leftOut     = `
@@ -32,12 +30,6 @@ role.cloud.disk
 Where it is.
 The installation erases it whole. The others are not touched.` + leftOut + "\n"
 )
-
-// asking is a field of the role, and what the host file says of it.
-type asking struct {
-	current any
-	name    string
-}
 
 func TestCompleteAsksForTheDiskOfACloudServerByItsPlace(t *testing.T) {
 	t.Parallel()
@@ -60,7 +52,7 @@ func TestCompleteKeepsThePlaceOfTheHostFileWhileADiskIsThere(t *testing.T) {
 	t.Parallel()
 
 	human := &person{}
-	placed, askErr := placing(t, human, places(), map[string]any{diskField: secondPlace})
+	placed, askErr := placing(t, human, places(), map[string]any{"disk": secondPlace})
 	if askErr != nil || placed != secondPlace || human.asked != nil || human.said != nil {
 		t.Errorf("Complete() = %v, %v, after %q", placed, askErr, human.said)
 	}
@@ -70,7 +62,7 @@ func TestCompleteKeepsThePlaceOfTheHostFileWhileADiskIsThere(t *testing.T) {
 		"a small one is it": machine.Places + "/pci-0000:00:08.0",
 	} {
 		human = &person{answers: map[string]any{cloudDisk: "First"}}
-		placed, askErr = placing(t, human, places(), map[string]any{diskField: gone})
+		placed, askErr = placing(t, human, places(), map[string]any{"disk": gone})
 		if askErr != nil || placed != firstPlace {
 			t.Errorf("%s: Complete() = %v, %v, want %s", name, placed, askErr, firstPlace)
 		}
@@ -103,7 +95,7 @@ func TestCompleteStopsAtAPersonWhoDoesNotAnswerAboutTheDisk(t *testing.T) {
 		t.Errorf("Complete() = %v, want %v", askErr, errAsked)
 	}
 	human := &person{answers: map[string]any{cloudDisk: "First"}, mute: errAsked}
-	_, askErr = placing(t, human, places(), map[string]any{diskField: "gone"})
+	_, askErr = placing(t, human, places(), map[string]any{"disk": "gone"})
 	if !errors.Is(askErr, errAsked) || human.asked != nil {
 		t.Errorf("Complete() = %v after %q, want %v", askErr, human.asked, errAsked)
 	}
@@ -113,24 +105,19 @@ func TestCompleteLetsIntoACloudServerWhoHasAKey(t *testing.T) {
 	t.Parallel()
 
 	keys := map[string]string{"laptop": aliceKey}
-	human := &person{answers: map[string]any{cloudUser: "alice"}}
-	complete, askErr := inCloud(t, human, &machine.Facts{}, asking{name: userField},
+	human := &person{answers: map[string]any{userField: "alice"}}
+	complete, askErr := into(t, human, cloudRole, nil,
 		Person{Name: "alice", Keys: keys}, Person{Name: "bob"})
-	if askErr != nil || complete != "alice" ||
+	if askErr != nil || complete[userField] != "alice" ||
 		!slices.Equal(human.offered, []string{"alice, laptop " + aliceNumber}) {
 		t.Errorf("Complete() = %v, %v of %q, want alice", complete, askErr, human.offered)
 	}
 
 	human = &person{}
-	complete, askErr = inCloud(
-		t,
-		human,
-		&machine.Facts{},
-		asking{name: userField, current: "alice"},
-		Person{Name: "alice", Keys: keys},
-	)
-	if askErr != nil || complete != "alice" || len(human.said) != 1 ||
-		!strings.HasPrefix(human.said[0], "\nrole.cloud.user: alice, laptop "+aliceNumber) {
+	complete, askErr = into(t, human, cloudRole, map[string]any{userField: "alice"},
+		Person{Name: "alice", Keys: keys})
+	if askErr != nil || complete[userField] != "alice" || len(human.said) != 1 ||
+		!strings.HasPrefix(human.said[0], "\nuser: alice, laptop "+aliceNumber) {
 		t.Errorf("Complete() = %v, %v, said %q", complete, askErr, human.said)
 	}
 }
@@ -138,44 +125,14 @@ func TestCompleteLetsIntoACloudServerWhoHasAKey(t *testing.T) {
 func TestCompleteSendsBackToTheCommandWhoCannotEnterACloudServer(t *testing.T) {
 	t.Parallel()
 
-	for current, want := range map[any]error{nil: errNobody, "bob": errClosed} {
-		asked := asking{name: userField, current: current}
-		_, askErr := inCloud(t, &person{}, &machine.Facts{}, asked, Person{Name: "bob"})
+	for want, written := range map[error]map[string]any{
+		errNobody: nil, errClosed: {userField: "bob"},
+	} {
+		_, askErr := into(t, &person{}, cloudRole, written, Person{Name: "bob"})
 		if !errors.Is(askErr, want) || !strings.HasSuffix(askErr.Error(), "\n3. "+pcStep) {
-			t.Errorf("of %v, Complete() = %v, want %v", current, askErr, want)
+			t.Errorf("of %v, Complete() = %v, want %v", written, askErr, want)
 		}
 	}
-}
-
-func inCloud(
-	t *testing.T, human *person, facts *machine.Facts, asked asking, people ...Person,
-) (any, error) {
-	t.Helper()
-
-	others := known()
-	others.Real = func(context.Context) ([]Person, error) { return people, nil }
-	field := &schema.Field{Kind: schema.Text, Description: "Where it is."}
-	if asked.name == diskField {
-		field.Pattern = machine.Places + `/pci-0000:00:[0-9]{2}\.0(-scsi-0:0:0:0)?`
-	}
-	written := make(map[string]any)
-	if asked.current != nil {
-		written[asked.name] = asked.current
-	}
-	complete, askErr := New(human, facts, "27.05", nil, others).Complete(
-		t.Context(),
-		&schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
-			"role": {Kind: schema.Variant, Fields: map[string]*schema.Field{
-				"cloud": {Kind: schema.Group, Fields: map[string]*schema.Field{asked.name: field}},
-			}},
-		}},
-		map[string]any{"role": map[string]any{"cloud": written}},
-	)
-	if askErr != nil {
-		return nil, askErr
-	}
-
-	return inside(t, inside(t, complete, "role"), "cloud")[asked.name], nil
 }
 
 func places() *machine.Facts {
@@ -200,5 +157,22 @@ func placing(
 ) (any, error) {
 	t.Helper()
 
-	return inCloud(t, human, facts, asking{name: diskField, current: written[diskField]})
+	disk := &schema.Field{
+		Kind: schema.Text, Description: "Where it is.",
+		Pattern: machine.Places + `/pci-0000:00:[0-9]{2}\.0(-scsi-0:0:0:0)?`,
+	}
+	complete, askErr := New(human, facts, "27.05", nil, Others{}).Complete(
+		t.Context(),
+		&schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
+			"role": {Kind: schema.Variant, Fields: map[string]*schema.Field{
+				"cloud": {Kind: schema.Group, Fields: map[string]*schema.Field{"disk": disk}},
+			}},
+		}},
+		map[string]any{"role": map[string]any{"cloud": written}},
+	)
+	if askErr != nil {
+		return nil, askErr
+	}
+
+	return inside(t, inside(t, complete, "role"), "cloud")["disk"], nil
 }

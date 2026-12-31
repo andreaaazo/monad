@@ -24,13 +24,11 @@ let
   };
 
   host = lib.recursiveUpdate (import ../../tests/host.nix) {
-    role.workstation = {
-      disks.main = {
-        device = "/dev/disk/by-id/virtio-main";
-        type = "ssd";
-      };
-      user = "tester";
+    role.workstation.disks.main = {
+      device = "/dev/disk/by-id/virtio-main";
+      type = "ssd";
     };
+    user = "tester";
   };
 in
 {

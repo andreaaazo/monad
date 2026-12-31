@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  repository = "rossi/hosts";
   role = {
     server = {
       disks = {
@@ -25,10 +26,9 @@
         stick = "5d4b1808-be76-774d-88af-03c4c3a41761";
         systemSize = 1536;
       };
-      repository = "rossi/hosts";
-      user = "alice";
     };
   };
   stateVersion = "26.11";
   timeZone = "Europe/Zurich";
+  user = "alice";
 }

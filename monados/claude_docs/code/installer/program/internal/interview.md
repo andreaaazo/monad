@@ -11,6 +11,11 @@ server the disks are one question, `role.server.disks`, whose answer is worked o
 (`claude_docs/code/installer/program/internal/layout.md`). No installation reaches it yet, nor the role cloud:
 `notYet` of `schema.nix` leaves both out.
 
+The role is asked first, since what the machine must have and who may be offered depend on it; then `user`,
+`repository`, the settings of the role and `timeZone`. A question has the path of its field for title.
+A `role` in the file that is not one known name with its settings is refused before any question: read as no server,
+it would let in who has no key.
+
 ## What a server needs (`needs.go`)
 
 - Once the role is a server, before its first question, all that the machine lacks is said at

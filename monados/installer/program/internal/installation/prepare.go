@@ -13,11 +13,9 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"maps"
 	"path"
 	"path/filepath"
 	"reflect"
-	"slices"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/interview"
@@ -109,7 +107,7 @@ func (todo *job) checkHost(ctx context.Context) error {
 		}
 	}
 
-	return todo.checkPerson(ctx, name, settingsOf(host).text(userSetting))
+	return todo.checkPerson(ctx, name, textOf(host, userSetting))
 }
 
 func (todo *job) checkPerson(ctx context.Context, host, user string) error {
@@ -186,9 +184,8 @@ func (todo *job) completeHost(ctx context.Context) error {
 	host, completeErr := todo.complete(
 		ctx, path.Join(hostsFolder, todo.host, hostFile), todo.image.Schema,
 	)
-	settings := settingsOf(host)
-	if settings.role == workstationRole || settings.role == cloudRole {
-		todo.user = settings.text(userSetting)
+	if role := schema.Role(host); role == workstationRole || role == cloudRole {
+		todo.user = textOf(host, userSetting)
 	}
 
 	return completeErr
@@ -273,9 +270,8 @@ func (todo *job) hostsOf(ctx context.Context, user string) ([]interview.Host, er
 			return nil, readErr
 		}
 
-		settings := settingsOf(host)
-		repository := settings.text("repository")
-		if repository != "" && settings.text(userSetting) == user {
+		repository := textOf(host, "repository")
+		if repository != "" && textOf(host, userSetting) == user {
 			hosts = append(hosts, interview.Host{Name: name, Repository: repository})
 		}
 	}
@@ -431,19 +427,6 @@ func (todo *job) saveReport(report []byte) error {
 	)
 }
 
-type settings struct {
-	written map[string]any
-	role    string
-}
-
-func (found settings) text(name string) string {
-	if text, isText := found.written[name].(string); isText {
-		return text
-	}
-
-	return ""
-}
-
 func isInvented(file map[string]any) bool {
 	mark, marked := file["placeholder"]
 	invented, isBool := mark.(bool)
@@ -462,14 +445,10 @@ func keysOf(person map[string]any) map[string]string {
 	return keys
 }
 
-func settingsOf(host map[string]any) settings {
-	if roles, hasRoles := host["role"].(map[string]any); hasRoles {
-		for _, role := range slices.Sorted(maps.Keys(roles)) {
-			if written, isGroup := roles[role].(map[string]any); isGroup {
-				return settings{role: role, written: written}
-			}
-		}
+func textOf(host map[string]any, name string) string {
+	if text, isText := host[name].(string); isText {
+		return text
 	}
 
-	return settings{}
+	return ""
 }

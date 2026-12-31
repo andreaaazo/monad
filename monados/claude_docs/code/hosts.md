@@ -15,7 +15,7 @@ hardware in `facter.json`, its public key in `key.pub`: no logic
 | Kind | Examples | Decided by | Lives in |
 | --- | --- | --- | --- |
 | facts of the hardware | the CPU has AES, the RAM, the drivers, the disks present | the machine | `facter.json` |
-| every choice | the role and its settings (for a workstation: the disks, hibernation, battery, its layout, who uses it, the repository), `stateVersion`, `timeZone` | the user, or the installer for them | `host.nix` |
+| every choice | who uses it, its repository, the role and its settings (for a workstation: the disks, hibernation, battery, its layout), `stateVersion`, `timeZone` | the user, or the installer for them | `host.nix` |
 
 - One file of choices per host, and no `install.json` (the user decided), which would split
   them. How many disks to install on is a choice too.
@@ -27,7 +27,7 @@ hardware in `facter.json`, its public key in `key.pub`: no logic
 ## host.nix
 
 - It is plain data: the value of `monad.host`, not a NixOS module (the user decided), so
-  a host sets only the fields of the contract; as a module it could set any NixOS option.
+  a host sets only its fields; as a module it could set any NixOS option.
 - The person is in `people/` (`claude_docs/code/people.md`): others fork the one repo and
   add their folders (the user decided, ADRs 0069, 0075).
 - `name` and `facter` are not in it: they follow from the folder

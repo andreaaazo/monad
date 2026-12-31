@@ -19,7 +19,7 @@ import (
 const (
 	serverAddress = "192.0.2.2"
 	serverPlace   = "/dev/disk/by-path/pci-0000:00:05.0"
-	cloudHost     = `{"role": {"cloud": {"disk": "` + serverPlace + `", "user": "alice"}}}`
+	cloudHost     = `{"role": {"cloud": {"disk": "` + serverPlace + `"}}, "user": "alice"}`
 	trackedFiles  = hostNix + " monados/hosts/trial/facter.json " + aliceNix
 	addThem       = "Git sees the files of the host now. Until you add them, git commit leaves" +
 		"\nthem out and git stash refuses:\n  git -C .. add " + trackedFiles
@@ -130,14 +130,14 @@ func TestPrepareCloudStopsAtAHostItCannotPrepare(t *testing.T) {
 	t.Parallel()
 
 	for host, want := range map[string]refusal{
-		`{"role": {"workstation": {"user": "alice"}}}`: {
+		`{"role": {"workstation": {}}, "user": "alice"}`: {
 			cause: errNoRole, said: hostNix + ` has the role "workstation"`,
 		},
 		`{"stateVersion": "27.05"}`: {cause: errNoRole, said: hostNix + ` has the role ""`},
 		`{"placeholder": true, "role": {"cloud": {}}}`: {
 			cause: errPlaceholder, said: hostNix + " says placeholder.",
 		},
-		`{"role": {"cloud": {"user": "luke"}}}`: {
+		`{"role": {"cloud": {}}, "user": "luke"}`: {
 			cause: errPlaceholder, said: "people/luke/person.nix says placeholder",
 		},
 		"broken": {cause: errProgram, said: hostNix},
@@ -207,10 +207,10 @@ func clouds(fake *programs, human *person, paths Paths) *Installation {
 		"role": {Kind: schema.Variant, NotYet: []string{"server"}, Fields: map[string]*schema.Field{
 			"cloud": {Kind: schema.Group, Fields: map[string]*schema.Field{
 				"disk": {Kind: schema.Text, Pattern: "/dev/disk/by-path/pci-[0-9a-f:.]+"},
-				"user": {Kind: schema.Text},
 			}},
 			"workstation": {Kind: schema.Group},
 		}},
+		"user": {Kind: schema.Text},
 	}}
 
 	return started

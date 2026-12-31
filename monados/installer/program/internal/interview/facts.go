@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
+	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
 // Fields whose answer is a fact of the machine, of the ISO or of the repository.
@@ -227,7 +228,8 @@ func (interview *Interview) settle(
 }
 
 func (interview *Interview) user(ctx context.Context, asked *question) (any, error) {
-	enters := asked.path == serverUser || asked.path == cloudUser
+	role := schema.Role(asked.siblings)
+	enters := role == serverRole || role == cloudRole
 	if asked.known && !enters {
 		return asked.current, nil
 	}

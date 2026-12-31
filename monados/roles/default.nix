@@ -5,6 +5,7 @@
 {
   imports = [
     ./cloud.nix
+    ./host.nix
     ./people.nix
     ./server.nix
     ./workstation.nix

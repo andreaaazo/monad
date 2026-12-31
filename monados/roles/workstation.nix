@@ -11,7 +11,9 @@
 let
   cfg = config.monad.host.role.workstation or null;
 
-  person = config.monad.people.${cfg.user};
+  inherit (config.monad.host) user;
+
+  person = config.monad.people.${user};
 in
 {
   options.monad.host = lib.mkOption {
@@ -19,7 +21,7 @@ in
       options.role = lib.mkOption {
         type = lib.types.attrTag {
           workstation = lib.mkOption {
-            description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `keyboard`, `repository`, `user` and `wifi` shapes the disks at install: changing one later needs a reinstall. Of the files its person keeps in the home, only those in `~/.ssh` survive a reboot.";
+            description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `keyboard` and `wifi` shapes the disks at install: changing one later needs a reinstall. Of the files its person keeps in the home, only those in `~/.ssh` survive a reboot.";
             type = lib.types.submodule {
               options = {
                 audio = lib.mkOption { inherit (options.monad.audio.mode) type description; };
@@ -42,10 +44,6 @@ in
                 keyboard.layout = lib.mkOption {
                   inherit (options.monad.keyboard.layout) type description;
                 };
-                repository = lib.mkOption {
-                  inherit (options.monad.nix.origin) type description;
-                };
-                user = import ./user.nix { inherit config lib options; };
                 wifi = lib.mkOption { inherit (options.monad.network.wifi) type description; };
               };
             };
@@ -65,13 +63,11 @@ in
         enable = true;
         mode = cfg.bluetooth;
       };
-      boot.enable = true;
       desktop = {
         enable = true;
         compositor = cfg.desktop;
       };
       disks = {
-        enable = true;
         inherit (cfg.disks) main bulk;
         inherit (cfg) hibernation battery;
       };
@@ -89,33 +85,16 @@ in
         enable = true;
         inherit (cfg.keyboard) layout;
       };
-      memory.enable = true;
       network = {
-        enable = true;
         clients = "anywhere";
         inherit (cfg) wifi;
       };
-      nix = {
-        enable = true;
-        origin = cfg.repository;
-      };
-      persistence = {
-        enable = true;
-        users = lib.mkIf config.monad.users.enable {
-          ${cfg.user}.private = [ ".ssh" ];
-        };
+      persistence.users = lib.mkIf config.monad.users.enable {
+        ${user}.private = [ ".ssh" ];
       };
       power = {
         enable = true;
         inherit (cfg) battery;
-      };
-      secrets = {
-        enable = true;
-        inherit (config.monad.host) recipient;
-      };
-      users = {
-        enable = true;
-        name = cfg.user;
       };
     };
   };

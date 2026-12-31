@@ -51,9 +51,8 @@ let
         };
       };
       host = lib.recursiveUpdate example {
-        role.workstation = settings // {
-          user = "tester";
-        };
+        role.workstation = settings;
+        user = "tester";
       };
     };
 in
