@@ -111,10 +111,10 @@ the picture draws. On a page its claim is "+97%":
     "direction": ["slower", "faster"],
     "ways": ["slow", "fast"],
     "verb": "it is",
-    "whole": "{word} to upload a file",
+    "whole": "{word} to upload",
     "percent": "{word} to upload",
     "difference": "{word} {unit} to upload",
-    "when": { "long": "to a far server", "short": "far server" }
+    "when": { "long": "to a far server on a simulated line", "short": "far server" }
   },
   "things": [
     { "name": "NixOS default", "said": "the NixOS default", "short": "NixOS", "runs": [151, 154.4, 90.43] },

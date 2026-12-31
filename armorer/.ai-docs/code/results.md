@@ -193,6 +193,11 @@ what it proves is that edit alone.
 - **A phrase names what its measure names:** the page of the wait on data that shrinks said it of any
   data, 102 µs against 289, where that of data that does not shrink is 264 against 297. "A third" it
   cannot say (ADR 0152).
+- **The upload is of no file, and its line is simulated:** the study pushes traffic with `iperf3` for 8 s to
+  another machine of the same test, behind a line of 500 Mbit/s and 100 ms. So its words are "faster to
+  upload" and "to a far server on a simulated line" (the user decided, 2026-12-31). They said "to upload a
+  file" and "to a far server", as signed: `internal/result/testdata/signed.jsonl` keeps those as the proof of
+  what was signed. The short form is an open point of `.ai-docs/code/docs/cover-and-sheet.md`.
 - **Words stand for two systems with runs enough:** no canvas says three, and none says one run of each.
   A measure with words that no result asks for, and a result that lacks them, are both red
   (`TestRegisterHasTheWordsOfEachResultAndNoMore`).

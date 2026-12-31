@@ -100,9 +100,8 @@ PDF has no margin, keeps its ground and opens the address, tried by hand on 2026
   lengths, the styles, the words, the values, the lanes, the roles and the scale. What nothing would
   hold then: the place of each part, and that the picture is of the page as it is.
 - **What the crit of the slide leaves to the user** (`.ai-docs/reports/crits/2026-12-30-docs-slide.md`):
-  the words of the upload, which say a file that the study does not send (1), and "Each line is a run",
-  beside lines that are no runs (5). The short condition proposed there does not fit a cover: the crit
-  of the cover has the new one (`.ai-docs/code/docs/cover-and-sheet.md`).
+  "Each line is a run", beside lines that are no runs (5). The words of the upload (1) are answered:
+  `.ai-docs/code/results.md`, "The register of monados".
 - **The slide was filled by its own rules with the 71 differences of `results/testdata/monados/` that
   hold,** by a script on 2026-12-30: `.ai-docs/reports/reviews/2026-12-30-implementation-docs-slide-fixes.md`.
   No test does it. What does not fit whole:

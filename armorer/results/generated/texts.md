@@ -35,7 +35,7 @@ Each phrase with the word of a lower value and with that of a higher one, and as
 | Programs, first read | slower to read the programs | faster to read the programs | not clear if it is slower to read the programs |
 | Programs, written | slower to write the programs | faster to write the programs | not clear if it is slower to write the programs |
 | Space of the programs | less space for the programs | more space for the programs | not clear if there is less space for the programs |
-| Upload to a far server, median | slower to upload a file | faster to upload a file | not clear if it is slower to upload a file |
+| Upload to a far server, median | slower to upload | faster to upload | not clear if it is slower to upload |
 | VM image after random writes | fewer fragments in the image of a virtual machine | more fragments in the image of a virtual machine | not clear if there are fewer fragments in the image of a virtual machine |
 | VM image, read after that | slower to read the image of a virtual machine | faster to read the image of a virtual machine | not clear if it is slower to read the image of a virtual machine |
 | Written by reading the game again | less written to the disk by reading a game | more written to the disk by reading a game | not clear if there is less written to the disk by reading a game |
@@ -54,7 +54,7 @@ Each beside its long form, with what it is said of: the tables, each after its s
 | after 20 s idle | after 20 s idle | Name looked up after 20 s of silence, median |
 | after another name | right after another name | Name looked up right after another, median |
 | desktop | on the simulated NVMe of a desktop | disks: Desktop, NVMe |
-| far server | to a far server | Upload to a far server, median |
+| far server | to a far server on a simulated line | Upload to a far server, median |
 | fast data | for the fast data of a server with two simulated NVMe | disks-server: Two NVMe, the fast data |
 | first read | on a first read | Game, first read; Programs, first read |
 | flush at no cost | where emptying the cache of a disk takes no time | 4 KiB writes, each synced |

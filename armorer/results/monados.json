@@ -593,10 +593,10 @@
         "fast"
       ],
       "when": {
-        "long": "to a far server",
+        "long": "to a far server on a simulated line",
         "short": "far server"
       },
-      "whole": "{word} to upload a file"
+      "whole": "{word} to upload"
     },
     "VM image after random writes": {
       "difference": "{word} fragments of a VM",

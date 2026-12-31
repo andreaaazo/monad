@@ -71,5 +71,12 @@ and without, with its PDF of one page of A4, tried by hand on 2026-12-30.
   seven the two results are of two studies, and each says its own. "Disks of a server benchmark" takes two
   lines with its day, which never breaks.
 - **What the crit of the cover and of the sheet leaves to the user**
-  (`.ai-docs/reports/crits/2026-12-30-docs-cover-and-sheet.md`): the simulated line in the words of the
-  network (5). Its proposal D is no longer needed: `.ai-docs/topics/design/composition.md`, "Open points".
+  (`.ai-docs/reports/crits/2026-12-30-docs-cover-and-sheet.md`, finding 5). The slide and the sheet say the
+  simulated line of the upload since 2026-12-31. Two gaps stay:
+  - **a cover and a title do not say it:** their short form is still "far server", since the yes of the user
+    names the long one alone (the manager session, on the user's delegation, 2026-12-31). "100 ms line"
+    has room on a cover, 565 px of 614; "simulated line" has not, 623;
+  - **the search of a name crosses a simulated line too,** of 20 ms, most of the 22 ms compared, and no
+    word says it.
+
+  Its proposal D is no longer needed: `.ai-docs/topics/design/composition.md`, "Open points".
