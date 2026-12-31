@@ -50,7 +50,13 @@ pkgs.writeShellApplication {
   text =
     lib.optionalString (bios != null) ''
       step_bios() {
-        [[ -n ''${from} ]] || ${lib.getExe bios} --esp "''${esp}" --keys "''${keys}" || exit
+        local status=0
+        ${lib.getExe bios} --esp "''${esp}" --keys "''${keys}" ''${from:+--from "''${from}"} || status=$?
+        ((status != 0)) || return 0
+        [[ -d ${bios.uefi} ]] || exit "''${status}"
+        rm --force -- "''${esp}/${bios.stamp}"
+        printf '%s: warning: the disk of %s may not start by BIOS, for the error above. There is nothing to do while UEFI starts this server.\n' \
+          "''${PROGRAM_NAME}" "''${esp}" >&2
       }
     ''
     + builtins.readFile ./seal.sh;

@@ -27,8 +27,8 @@ The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.n
   `claude_docs/code/modules/disks/growth.md`.
 - By BIOS that server starts from the half-written table. The command of "Give a Server in the Cloud a Larger Disk" of
   `installer/README.md`, word for word, mends it: typed again, it finds no fault.
-- Last, by BIOS again, its start files without their signatures: GRUB gives up in silence, and the BIOS tries its next
-  disk. With no `pgp` in the core the menu comes instead (trial).
+- Last, by BIOS again, its start files without their signatures: GRUB finds no second disk and gives up, and SeaBIOS goes
+  on to the CD, never to another disk (`boot.c`). With no `pgp` in the core the menu comes instead (trial).
 - Left to `cloud-uefi`: the impostor, the doors of the memory, the cut, the lost key.
 - Its red: "the console never said GNU GRUB" is a disk that BIOS does not start; "does not open its disk", a core that
   finds no menu.
