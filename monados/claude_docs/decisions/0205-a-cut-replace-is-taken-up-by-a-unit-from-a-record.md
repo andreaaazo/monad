@@ -53,7 +53,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Status quo | 1 | `replace.go` | power never went |
 | btrfs alone | 1 | ADR 0035 | data opened with a disk missing |
 | The new disk enters while its record names no place given | a write | 1 of 800000 stories: the power goes before the word, then the source dies | md told before it gave a place |
-| It enters by the numbers it lists | a write | 44 of 600000 stories; by UUID none of 2000000, where 120765 enter | no number came twice |
+| It enters by the numbers it lists | a write | 55 of 500000 stories; by UUID none of 2000000, where 119899 enter | no number came twice |
 
 ## Risks
 
