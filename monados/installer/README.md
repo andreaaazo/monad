@@ -338,9 +338,9 @@ of this repository has said yes to what follows. Say yes to it yourself before y
 
 You need no ISO and no stick, but a PC with an Intel or AMD processor, Linux and
 [Nix](https://nixos.org/download), and your SSH key on it. The server is a virtual one of any provider,
-on x86_64, with 2 GB of memory, 40 GB of disk, a start by UEFI or BIOS, its addresses by DHCP or static
-on one network card, and a console on the page of the provider. In each command, put your own words in
-place of these:
+on x86_64, with 2 GB of memory, 40 GB of disk, a start by UEFI or BIOS, one network card, its addresses
+by DHCP or static, and a console on the page of the provider. One with a second card that leads to the
+Internet is refused. In each command, put your own words in place of these:
 
 | Word        | What it is                                                              |
 | ----------- | ----------------------------------------------------------------------- |
@@ -396,9 +396,12 @@ place of these:
 
 5. Start a small monadOS in the memory of the server. It first says whether the server is enough, and
    asks for the identity that its console shows. No disk is touched. After `static` and `gateway` it
-   shows the addresses that the server will keep, or `none` with DHCP: compare them with the page of the
-   provider, and stop by Ctrl+C if they differ. If the Linux of the provider does not let it start,
-   start the rescue system on the page of the provider, and type it again:
+   shows the addresses that the server will keep, or `none` with DHCP; after `leaves`, what the network
+   gives and the server will not use; after `asks`, what it will still take from DHCP or the routers.
+   Compare them with the page of the provider, and stop by Ctrl+C if they differ, or if DHCP gives there
+   an address that `asks` does not name: the server would never renew it. Then, or if the Linux of the
+   provider does not let it start, start the rescue system on the page of the provider, and type it
+   again:
 
    ```bash
    cloud reach <person> <address>
@@ -764,8 +767,8 @@ that its console shows. If it shows not even a menu, do
 
 4. Mend it. It asks for the passphrase of the disk and for a new password, and lists which keys enter
    and which no more. If one of those that enter is not yours any more, as after an old copy of your folder, stop, and
-   begin again from step 1. When the server has other static addresses than those that `cloud reach` found, it
-   asks which to leave. It writes only after you type `repair`:
+   begin again from step 1. When the static addresses of the server, or what it asks DHCP and the routers for,
+   are not what `cloud reach` found, it asks which to leave. It writes only after you type `repair`:
 
    ```bash
    cloud mend <host> <address>

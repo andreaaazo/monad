@@ -28,7 +28,8 @@ writes a disk. `cloud prepare` and `cloud install` then: `installation/cloud.md`
 ## What it finds (`facts.go`)
 
 - One script, by `sh` as root or by `sudo` with no password, prints a fact a line; Go judges.
-- It shows the name, for how long it runs, BIOS or UEFI, its static addresses, and the mounted disks but snap's loops.
+- It shows the name, for how long it runs, BIOS or UEFI, its static addresses, what it still asks the network, and the mounted
+  disks but snap's loops.
   The machine writes on the owner's terminal as text alone: the facts are quoted, and `Plain` cleans a failure.
 - What a program prints is read up to 1 MiB, then it is killed: a hostile machine cannot fill the PC's memory
   (`AtMost` of `internal/command`).
@@ -39,7 +40,7 @@ writes a disk. `cloud prepare` and `cloud install` then: `installation/cloud.md`
 - The least: x86_64, 1800 MiB seen by Linux, a disk of 40 GB that is not removable, BIOS, or UEFI with Secure
   Boot off, a Linux that lets `kexec` start another (`kexec_load_disabled`, lockdown). It names all that
   is missing at once.
-- Its static addresses, read by `ip -json`: `network.go`, in `claude_docs/code/installer/memory.md`.
+- Its network, read by `ip -json`: `network.go`, in `claude_docs/code/installer/memory.md`.
 - A fact the machine does not say is refused, never guessed. Not mounted is not "off": BIOS, Secure Boot and
   lockdown count as absent only where their folder is there and holds none.
 
