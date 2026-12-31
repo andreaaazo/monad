@@ -1,0 +1,267 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx,wrapcheck // Each step has one function, and each error names its command.
+package sets
+
+import (
+	"context"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io/fs"
+	"maps"
+	"math"
+	"path"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+
+	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/halves"
+)
+
+const (
+	entry     = "dev-"
+	reduced   = "since "
+	twoBlocks = "count=2"
+	unproven  = ": a disk that is only old may stay out of "
+)
+
+var errNameless = errors.New("the kernel gives it no name")
+
+type roll struct {
+	names []halves.Identity
+	since uint64
+}
+
+type inmate struct {
+	*witness
+
+	array, name string
+}
+
+// enrolls writes the roll of an array, the identities of the legs that it has, around the add of
+// one: first without the others that are out, whose number md may give to another from then on,
+// then
+// with the new one. Until then it names the one that enters as it did before, or an add that fails
+// would leave it with no proof: the add draws another identity. A cut between the two leaves a leg
+// in use that the roll lacks.
+func (host *Host) enrolls(
+	ctx context.Context, machine *server, held *part, add func() error,
+) error {
+	if held.roll == "" {
+		return add()
+	}
+	inside := slices.DeleteFunc(host.inmates(ctx, machine, held.array), func(each inmate) bool {
+		return each.name == held.Name
+	})
+	node, readErr := machine.node(held.Name)
+	if readErr != nil {
+		return readErr
+	}
+	before, first := parsed(machine.value("", held.roll[1:])), drawn(inside)
+	first.since = before.since
+	old, blank := host.superblock(ctx, node)
+	if blank == nil && slices.Contains(before.names, old.Identity()) {
+		first.names = append(first.names, old.Identity())
+	}
+	if listErr := host.save(ctx, held.roll, first.spelled()); listErr != nil {
+		return listErr
+	}
+	if addErr := add(); addErr != nil {
+		return addErr
+	}
+	fresh, readErr := host.superblock(ctx, node)
+	if readErr != nil {
+		return readErr
+	}
+	inside = append(inside, inmate{witness: &witness{leg: fresh, failure: nil}})
+
+	return host.save(ctx, held.roll, drawn(inside).spelled())
+}
+
+// inmates asks all at once each leg that the arrays have now. The names are read before, as the
+// machine is not to be read by two at a time.
+func (host *Host) inmates(ctx context.Context, machine *server, names ...string) []inmate {
+	var found []inmate
+	asked := sync.WaitGroup{}
+	for _, array := range names {
+		for _, node := range machine.seated(array) {
+			said := inmate{
+				array: array, name: machine.called(node, named),
+				witness: &witness{leg: nil, failure: errNameless},
+			}
+			if said.name == "" {
+				said.name = node
+			} else {
+				asked.Go(func() { said.leg, said.failure = host.superblock(ctx, "/dev/"+node) })
+			}
+			found = append(found, said)
+		}
+	}
+	asked.Wait()
+
+	return found
+}
+
+func (host *Host) superblock(ctx context.Context, node string) (*halves.Leg, error) {
+	content, readErr := host.answer(ctx, copying, "if="+node, "bs=4096", "skip=1", twoBlocks,
+		direct, quietly)
+	if readErr != nil {
+		return nil, readErr
+	}
+
+	return halves.Read([]byte(content))
+}
+
+// calls reads once each leg that the arrays have now, and gives the roll of each array: none when a
+// leg does not read, as it may have the number of a disk that is out. The roll of a whole array
+// starts again from the legs that it has. So does one that lacks a leg, or whose array was whole
+// since a start that found it reduced: a person, or an older version, added a leg that it never
+// had.
+func (run *returning) calls(ctx context.Context) {
+	if run.rolls != nil {
+		return
+	}
+	run.rolls = make(map[string]roll)
+	found := run.inmates(ctx, run.machine, slices.Sorted(maps.Keys(run.kept()))...)
+	for array, text := range run.kept() {
+		if now := run.machine.renews(array, parsed(text), found); now.names != nil {
+			run.rolls[array] = now
+		}
+	}
+	for _, each := range found {
+		run.heard[each.name] = each.witness
+		if each.failure != nil {
+			run.Say(used(each.name, each.failure), unproven, each.array)
+		}
+	}
+}
+
+// enrolled writes each roll that starts again.
+func (run *returning) enrolled(ctx context.Context) error {
+	run.calls(ctx)
+	failure := error(nil)
+	for _, name := range slices.Sorted(maps.Keys(run.machine.layout.Sets)) {
+		set := run.machine.layout.Sets[name]
+		now, known := run.rolls[set.Array]
+		if text := now.spelled(); known && text != run.kept()[set.Array] {
+			failure = errors.Join(failure, run.save(ctx, set.Roll, text))
+		}
+	}
+
+	return failure
+}
+
+// kept gives what the roll of each array that runs says.
+func (run *returning) kept() map[string]string {
+	kept := make(map[string]string)
+	for name := range run.machine.layout.Sets {
+		set := run.machine.layout.Sets[name]
+		if set.Roll != "" && run.machine.runs(set.Array) {
+			content, unread := fs.ReadFile(run.machine.files, strings.TrimPrefix(set.Roll, "/"))
+			run.machine.found(unread)
+			kept[set.Array] = string(content)
+		}
+	}
+
+	return kept
+}
+
+// renews gives the roll of an array by the legs that it has now, and none when one does not read.
+func (machine *server) renews(array string, before roll, found []inmate) roll {
+	inside := slices.DeleteFunc(slices.Clone(found), func(each inmate) bool {
+		return each.array != array
+	})
+	now := drawn(inside)
+	if len(now.names) < len(inside) {
+		return roll{names: nil, since: 0}
+	}
+	if machine.value(path.Join(arrays, array, "md"), degraded) == "0" {
+		return now
+	}
+	now.since = moment(inside)
+	if before.holds(now) {
+		now.names = before.names
+	}
+
+	return now
+}
+
+// seated gives the device of each leg that an array has, but a faulty one.
+func (machine *server) seated(array string) []string {
+	var nodes []string
+	folder := path.Join(arrays, array, "md")
+	for _, each := range machine.children(folder) {
+		node, leg := strings.CutPrefix(each.Name(), entry)
+		if leg && broken(machine.value(path.Join(folder, each.Name()), role)) == "" {
+			nodes = append(nodes, node)
+		}
+	}
+
+	return nodes
+}
+
+// holds says that a roll of before still names whoever was with the legs that the array has now.
+func (kept roll) holds(now roll) bool {
+	lacks := slices.ContainsFunc(now.names, func(each halves.Identity) bool {
+		return !slices.Contains(kept.names, each)
+	})
+
+	return !lacks && (kept.since == 0 || kept.since == now.since)
+}
+
+func (kept roll) spelled() string {
+	lines := make([]string, 0, len(kept.names))
+	for _, each := range kept.names {
+		lines = append(lines, hex.EncodeToString(each[:])+"\n")
+	}
+	slices.Sort(lines)
+	if kept.since != 0 {
+		lines = append(lines, fmt.Sprintln(reduced+strconv.FormatUint(kept.since, 10)))
+	}
+
+	return strings.Join(lines, "")
+}
+
+func drawn(inside []inmate) roll {
+	var now roll
+	for _, each := range inside {
+		if each.failure == nil {
+			now.names = append(now.names, each.leg.Identity())
+		}
+	}
+
+	return now
+}
+
+func moment(inside []inmate) uint64 {
+	last := uint64(0)
+	for _, each := range inside {
+		last = max(last, each.leg.Moment())
+	}
+
+	return last
+}
+
+func parsed(text string) roll {
+	var kept roll
+	for line := range strings.Lines(text) {
+		word, says := strings.CutPrefix(strings.TrimSpace(line), reduced)
+		each, unclear := hex.DecodeString(word)
+		switch {
+		case says:
+			kept.since, unclear = strconv.ParseUint(word, 10, 64)
+			if unclear != nil {
+				kept.since = math.MaxUint64
+			}
+		case unclear == nil && len(each) == len(halves.Identity{}):
+			kept.names = append(kept.names, halves.Identity(each))
+		default:
+		}
+	}
+
+	return kept
+}

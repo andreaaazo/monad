@@ -107,6 +107,7 @@ type declared struct {
 	Array    string   `json:"array"`
 	Metadata string   `json:"metadata"`
 	Return   string   `json:"return"`
+	Roll     string   `json:"roll"`
 	Check    job      `json:"check"`
 	Read     job      `json:"read"`
 	Scrub    job      `json:"scrub"`

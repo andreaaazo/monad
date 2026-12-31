@@ -41,13 +41,14 @@ Last: disks out for nothing in 40000 stories, 2 disks, then 3.
 A disk that had a place comes back when:
 
 1. the record names it: `/var/lib/monad-disks` keeps, for each array, the `Device UUID` of each leg, written by a start
-   that finds the array whole, and around each add. Missing, or with a leg in use that it does not name, it names nobody;
+   that finds the array whole, or with a leg that it lacks, and around each add. Missing, or with a leg that does not
+   read, it names nobody;
 2. it lists a disk in use as active, by its number;
 3. `Events` is at most 1 past its `Events Cleared`, and the `Events Cleared` of that disk lies between the two.
 
 - Why it wins: driver 1, with no format on the disks, so no one-way door. It loses to the list on driver 3: it brings back
   89% of what that would with two disks, 37% with three.
-- Details: `claude_docs/code/modules/disks/return.md`.
+- Details: `claude_docs/code/modules/disks/roll.md`.
 
 ## Rejected
 
@@ -62,8 +63,8 @@ A disk that had a place comes back when:
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | A kernel counts otherwise | the false history on real md | `disks-spares` |
-| An add by hand, or by an older version | the leg that the record does not name voids it | 0 of 300000 stories |
-| The record of `md_fast` is in the system, maybe of another half | the same | `return_test.go` |
+| An add by hand, or by an older version | the record starts again when the array was whole since a reduced start | 0 of 2800000 stories, 5 of 7000000 without |
+| The record of `md_fast` is in the system, maybe of another half | the counters | `roll_test.go` |
 
 ## Confirmation
 
@@ -72,3 +73,4 @@ A disk that had a place comes back when:
 ## Critique
 
 - "Two updates can merge": accepted, the limit is 1.
+- "An add that fails takes the proof away": accepted, the record keeps the name until the add is done.

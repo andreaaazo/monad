@@ -28,7 +28,9 @@ from steps import (
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
+ROLL = "/var/lib/monad-disks/md_system-roll"
 SLOW = dt.timedelta(seconds=45)
+TOLD = 2
 STRAYED = f" is not in its array: run sudo systemctl restart {RETURN}"
 
 BARRED = "  they stay closed while one of their disks is set aside\n"
@@ -352,6 +354,131 @@ def leaves_the_other_half(machine: QemuMachine) -> None:
     stop(machine, *CHECKS)
 
 
+def takes_out(machine: QemuMachine, n: int) -> str:
+    reopen(machine, "system", n, reads=False)
+    starts(machine)
+    data = fill(machine, "system")
+    stop(machine, *CHECKS)
+    reopen(machine, "system", n)
+    starts(machine)
+    return data
+
+
+def comes_back_beside_any_number(machine: QemuMachine) -> None:
+    every = dict.fromkeys(range(3), "in_sync")
+    make(machine, "system", 3)
+    make(machine, "fast", 2, 2)
+    fill(machine, "system")
+    stop(machine, *CHECKS)
+    starts(machine)
+    stop(machine, *CHECKS)
+    for n in every:
+        data = takes_out(machine, n)
+        whole(machine, "system")
+        holds(machine, "system", data, every)
+        fill(machine, "system")
+        stop(machine, *CHECKS)
+    machine.succeed(f"rm {ROLL}")
+    data = takes_out(machine, 0)
+    holds(machine, "system", data, {1: "in_sync", 2: "in_sync"})
+    machine.succeed(
+        f"journalctl --unit={RETURN}"
+        " | grep 'integrity-system-0 .* it had a place, and may hold'"
+    )
+    stop(machine, *CHECKS)
+
+
+def loses_power(machine: QemuMachine, *numbers: int) -> None:
+    machine.succeed(
+        *(f"dmsetup wipe_table --noflush integrity-system-{n}" for n in numbers)
+    )
+    stop(machine, "system")
+    reopen(machine, "system", *numbers)
+
+
+def has_a_later_number(machine: QemuMachine) -> None:
+    make(machine, "fast", 2, 2)
+    make(machine, "system", 2)
+    stop(machine, *CHECKS)
+    assemble(machine, "system", 0)
+    machine.succeed(f"mdadm /dev/md/system --add-spare {leg('system', 1)}")
+    whole(machine, "system")
+    fill(machine, "system")
+    stop(machine, "system")
+
+
+def went_past(machine: QemuMachine, held: str) -> int:
+    counted, cleared = (
+        int(
+            machine.succeed(f"mdadm {what} {held} | sed -n 's/^ *{name} : //p'")
+        )
+        for what, name in (
+            ("--examine", "Events"),
+            ("--examine-bitmap", "Events Cleared"),
+        )
+    )
+    return counted - cleared
+
+
+def gives_the_number_of_another_away(machine: QemuMachine) -> None:
+    state, held = "/sys/block/md_system/md", leg("system", 0)
+    for _ in range(3):
+        has_a_later_number(machine)
+        starts(machine)
+        stop(machine, *CHECKS)
+        assemble(machine, "system", 0)
+        machine.succeed(
+            f"echo 1 | tee {state}/sync_speed_min {state}/sync_speed_max",
+            f"mdadm /dev/md/system --add-spare {leg('system', 2)}",
+        )
+        machine.wait_until_succeeds(f"grep -qx recover {state}/sync_action")
+        loses_power(machine, 0, 2)
+        if (past := went_past(machine, held)) < TOLD:
+            message = f"a number was given again in {past} updates of md"
+            raise AssertionError(message)
+    left = digest(machine, held)
+    for n in (0, 2):
+        reopen(machine, "system", n, reads=False)
+    for _ in range(3):
+        starts(machine)
+        data = fill(machine, "system")
+        stop(machine, *CHECKS)
+    reopen(machine, "system", 0, 2)
+    starts(machine)
+    holds(machine, "system", data, {1: "in_sync"})
+    if digest(machine, held) != left:
+        message = "the start wrote over a disk that went on alone"
+        raise AssertionError(message)
+    stop(machine, *CHECKS)
+
+
+def goes_on_from_a_cut_before_a_place(machine: QemuMachine) -> None:
+    state, fresh = "/sys/block/md_system/md", leg("system", 2)
+    for n, back in ((0, {2: "in_sync"}), (1, {})):
+        has_a_later_number(machine)
+        assemble(machine, "system", n)
+        data = fill(machine, "system")
+        machine.wait_until_succeeds(f"grep -qx clean {state}/array_state")
+        machine.succeed(
+            f"echo frozen > {state}/sync_action",
+            f"mdadm /dev/md/system --add-spare {fresh}",
+        )
+        loses_power(machine, n, 2)
+        machine.succeed(
+            f"mdadm --examine {fresh} | grep 'Device Role : spare'",
+            f"mdadm --examine {fresh} | grep 'Array State : [.]*A[.]* '",
+        )
+        reopen(machine, "system", 1 - n, reads=False)
+        starts(machine)
+        holds(machine, "system", data, {n: "in_sync", **back})
+        stop(machine, *CHECKS)
+        reopen(machine, "system", 1 - n)
+    machine.succeed(
+        f"journalctl --unit={RETURN}"
+        " | grep 'integrity-system-2 .* lists an array not whole.*--add-spare'"
+    )
+
+
 def waits_for_a_place(machine: QemuMachine) -> None:
     state = "/sys/block/md_fast/md"
     make(machine, "fast", 3)
@@ -415,5 +542,8 @@ def returned(machine: QemuMachine) -> None:
     grows_from_one_disk(machine)
     keeps_a_cut_copy(machine)
     leaves_the_other_half(machine)
+    comes_back_beside_any_number(machine)
+    gives_the_number_of_another_away(machine)
+    goes_on_from_a_cut_before_a_place(machine)
     waits_for_a_place(machine)
     says_that_the_return_hangs(machine)

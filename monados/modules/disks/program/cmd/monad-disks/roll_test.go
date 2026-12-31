@@ -1,0 +1,441 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:funlen,goconst,godoclint,maintidx // Names and fixtures are the specification.
+package main
+
+import (
+	"encoding/binary"
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+	"testing"
+	"testing/synctest"
+	"time"
+)
+
+const (
+	fastRoll   = results + "md_fast-roll"
+	since41    = "since 41\n"
+	systemRoll = results + "md_system-roll"
+	lacks      = "integrity-system-1 stays out of md_system, as it is: it had a place, and may " +
+		"hold writes that the disks in use lack" + leaveIt + "; then do what it says"
+	unproven = ": a disk that is only old may stay out of md_system"
+)
+
+type side struct {
+	places   []uint16
+	counter  uint64
+	moment   uint64
+	number   uint32
+	identity byte
+}
+
+func TestAStartThatFindsAnArrayWholeWritesWhoIsInIt(t *testing.T) {
+	t.Parallel()
+
+	all := map[string]string{fastRoll: rolled("ef"), systemRoll: rolled("abcd")}
+	for name, test := range map[string]struct {
+		change func(test *trial)
+		want   []string
+		code   int
+	}{
+		"for the first time": {func(*trial) {}, slices.Concat(
+			inscribes(fastRoll, "ef"), inscribes(systemRoll, "abcd"),
+		), 0},
+		"over one of before": {func(test *trial) {
+			test.changed[fastRoll], test.changed[systemRoll] = rolled("ef"), rolled("abcdg")
+		}, inscribes(systemRoll, "abcd"), 0},
+		"over one that says nothing clear": {func(test *trial) {
+			test.changed[fastRoll], test.changed[systemRoll] = rolled("ef"), "a\nzz\n0a0b\n"
+		}, inscribes(systemRoll, "abcd"), 0},
+		"but not again": {func(test *trial) { maps.Copy(test.changed, all) }, nil, 0},
+		"without a disk that is faulty in it": {func(test *trial) {
+			maps.Copy(test.changed, all)
+			test.changed[system+"dev-dm-2/state"] = "faulty"
+		}, inscribes(systemRoll, "abd"), 0},
+		"but not of one with a disk that does not read": {func(test *trial) {
+			test.changed[systemRoll], test.fails = rolled("abg"), raw+"3"+block
+		}, append([]string{"integrity-system-3, in use: a step failed" + unproven},
+			inscribes(fastRoll, "ef")...), 0},
+		"but not of one with a disk that has no name": {func(test *trial) {
+			test.changed[fastRoll] = rolled("ef")
+			test.gone = []string{"sys/class/block/dm-3/dm/name"}
+		}, []string{"dm-3, in use: the kernel gives it no name" + unproven}, 0},
+		"but not again, whatever the order of the disks": {func(test *trial) {
+			maps.Copy(test.changed, all)
+			test.prints[raw+"0"+block], test.prints[raw+"3"+block] =
+				test.prints[raw+"3"+block], test.prints[raw+"0"+block]
+		}, nil, 0},
+		"and names one that does not read": {func(test *trial) {
+			maps.Copy(test.changed, all)
+			test.changed[systemRoll] = folder
+		}, inscribes(systemRoll, "abcd"), 70},
+		"not of one that does not run": {func(test *trial) {
+			maps.Copy(test.changed, all)
+			test.gone = []string{fast}
+		}, nil, 0},
+		"not while it misses a disk": {func(test *trial) {
+			maps.Copy(test.changed, all)
+			test.changed[system+"degraded"] = "1"
+			test.changed[systemRoll] = rolled("abcdg", since41)
+		}, nil, 0},
+		"while it misses a disk too, once a person added one": {func(test *trial) {
+			maps.Copy(test.changed, all)
+			test.changed[system+"degraded"] = "1"
+			test.changed[systemRoll] = rolled("abcg", since41)
+		}, inscribes(systemRoll, "abcd", since41), 0},
+		"and says that it cannot": {func(test *trial) {
+			maps.Copy(test.changed, all)
+			delete(test.changed, systemRoll)
+			test.fails = inscribes(systemRoll, "abcd")[0]
+		}, inscribes(systemRoll, "abcd")[:1], 70},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			returned := enlisted()
+			returned.gone = nil
+			delete(returned.changed, system+"degraded")
+			delete(returned.changed, fastRoll)
+			delete(returned.changed, systemRoll)
+			test.change(returned)
+			does(t, returned, test.code, test.want)
+		})
+	}
+}
+
+func TestReturnAddsAnOldDiskBesideAnyNumberByTheRoll(t *testing.T) {
+	t.Parallel()
+
+	joined := slices.Concat(unchecked("md_system"), inscribes(systemRoll, "abcd", since41),
+		[]string{enterOld}, inscribes(systemRoll, "acdh"),
+		[]string{"writemostly | tee /sys/block/md_system/md/dev-dm-1/state"})
+	aside := "integrity-system-1" + noted
+	for name, test := range map[string]struct {
+		change func(test *trial)
+		want   []string
+	}{
+		"that the array had to the end": {func(*trial) {}, joined},
+		"not one that it does not name": {func(test *trial) {
+			test.changed[systemRoll] = rolled("acdg", since41)
+		}, []string{lacks, aside}},
+		"not without one": {func(test *trial) {
+			delete(test.changed, systemRoll)
+		}, append(inscribes(systemRoll, "acd", since41), lacks, aside)},
+		"that it saw whole at the start before": {func(test *trial) {
+			test.changed[systemRoll] = rolled("abcd")
+			test.effects[joined[4]] = map[string]string{systemRoll: rolled("abcd", since41)}
+		}, append(inscribes(systemRoll, "abcd", since41), joined...)},
+		"not when the array was whole since, with a disk that it never had": {func(test *trial) {
+			test.changed[systemRoll] = rolled("abcd", "since 40\n")
+		}, append(inscribes(systemRoll, "acd", since41), lacks, aside)},
+		"not when it does not say when the array was whole": {func(test *trial) {
+			test.changed[systemRoll] = rolled("abcd", "since then\n")
+		}, append(inscribes(systemRoll, "acd", since41), lacks, aside)},
+		"not when it lacks a disk in use": {func(test *trial) {
+			test.changed[systemRoll] = rolled("abc", since41)
+		}, append(inscribes(systemRoll, "acd", since41), lacks, aside)},
+		"not when a disk in use does not read": {func(test *trial) {
+			test.fails = raw + "3" + block
+		}, []string{"integrity-system-3, in use: a step failed" + unproven, lacks, aside}},
+		"not one that went on alone": {func(test *trial) {
+			test.prints[raw+"1"+block] = side{
+				identity: 'b', number: 5, counter: 42, moment: 40, places: later45(),
+			}.bytes()
+		}, []string{lacks, aside}},
+		"not a second one, once the first may have its number": {func(test *trial) {
+			test.gone = append(test.gone, system+"dev-dm-2/")
+			test.prints[raw+"2"+block] = side{
+				identity: 'c', number: 6, counter: 41, moment: 40,
+				places: []uint16{idle, idle, idle, idle, 0, idle, 1},
+			}.bytes()
+		}, slices.Concat(unchecked("md_system"), inscribes(systemRoll, "abd", since41),
+			[]string{enterOld}, inscribes(systemRoll, "adh"),
+			[]string{"writemostly | tee /sys/block/md_system/md/dev-dm-1/state"},
+			[]string{
+				strings.Replace(strings.Replace(lacks, "-1", "-2", 1), "missing, ",
+					"missing, "+meanwhile, 1),
+				"integrity-system-2" + noted,
+			})},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			returned := enlisted()
+			test.change(returned)
+			does(t, returned, 0, test.want)
+		})
+	}
+}
+
+func TestAnOldDiskBesideALaterNumberWaitsForTheRead(t *testing.T) {
+	t.Parallel()
+
+	waiting := enlisted()
+	waiting.layout = withRead(waiting.layout)
+	code, text, seen := attempt(t, waiting)
+	if code != 0 || !slices.Contains(seen, startRead) || slices.Contains(seen, enterOld) ||
+		slices.Contains(seen, lacks) {
+		t.Errorf("run() = %d, %q, %q, want the disk to wait for the read", code, text, seen)
+	}
+}
+
+func TestTheRollIsWrittenAroundEachAdd(t *testing.T) {
+	t.Parallel()
+
+	first, last := inscribes(systemRoll, "abcd", since41), inscribes(systemRoll, "acdh")
+	for name, test := range map[string]struct {
+		fails string
+		want  []string
+	}{
+		"which waits for it": {first[0], first[:1]},
+		"on its disk":        {first[2], first},
+		"which fails":        {enterOld, append(first[:3:3], enterOld)},
+		"and says when it cannot after": {
+			last[0], slices.Concat(first, []string{enterOld}, last[:1]),
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			cut := enlisted()
+			cut.fails = test.fails
+			does(t, cut, 70, slices.Concat(unchecked("md_system"), test.want,
+				[]string{"a step failed"}))
+		})
+	}
+	unread := enlisted()
+	unread.prints[raw+"1"+block+later+later] = "no superblock"
+	does(t, unread, 70, slices.Concat(unchecked("md_system"), first, []string{enterOld, foreign}))
+}
+
+func TestADiskInUseThatIsMuteIsAskedOnce(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		mute, began := enlisted(), time.Now()
+		mute.hangs = raw + "0" + block
+		_, _, seen := attempt(t, mute)
+		if took := time.Since(began); took != 15*time.Second || slices.Contains(seen, enterOld) {
+			t.Errorf("it took %v, and ran %q, want 15 s, and no disk added", took, seen)
+		}
+	})
+}
+
+func TestAJoinWritesWhoIsInEachArray(t *testing.T) {
+	t.Parallel()
+
+	system := slices.Concat(
+		inscribes(systemRoll, "abcd"), []string{addSystem}, inscribes(systemRoll, "abcdh"),
+	)
+	left := side{identity: 'g', number: 6}.bytes()
+	fresh := side{identity: 'i', number: 6}.bytes()
+	for name, test := range map[string]struct {
+		changed map[string]string
+		held    [2]string
+		enters  []string
+	}{
+		"before and after": {nil, [2]string{"blank", fresh}, []string{addFast}},
+		"without the disk that a cut join left with no place": {opened(map[string]string{
+			newFast + "state": "spare,write_mostly", newFast + "slot": "none",
+		}), [2]string{left, left}, []string{takeFast, addFast}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			joining := &trial{
+				layout: enrolled(copied()), prints: enlisted().prints, changed: test.changed,
+			}
+			maps.Copy(joining.prints, map[string]string{
+				raw + "8" + block:         "blank",
+				raw + "8" + block + later: side{identity: 'h', number: 6}.bytes(),
+				raw + "9" + block:         test.held[0],
+				raw + "9" + block + later: test.held[1],
+			})
+			joining.prints[raw+"9"+block+later+later] = fresh
+			_, _, seen := attempt(t, joining)
+			want := slices.Concat(inscribes(fastRoll, "ef"), test.enters,
+				inscribes(fastRoll, "efi"), system)
+			rolls := slices.DeleteFunc(seen, func(line string) bool {
+				return !strings.Contains(line, "-roll") && !slices.Contains(want, line)
+			})
+			if !slices.Equal(rolls, want) {
+				t.Errorf("a join runs %q, want %q", rolls, want)
+			}
+		})
+	}
+}
+
+func TestReturnAddsASpareCutBeforeItsPlace(t *testing.T) {
+	t.Parallel()
+
+	stays := "integrity-system-2 stays out of md_system, as it is: it lists an array not " +
+		"whole, so it may hold part of a cut copy" + byHand + slower
+	for name, test := range map[string]struct {
+		change func(test *trial)
+		want   []string
+	}{
+		"beside a disk whose number is given once": {
+			func(*trial) {}, []string{enterRest, markRest},
+		},
+		"not one that holds part of a copy": {func(test *trial) {
+			test.prints[bits+"2"] = strings.Replace(untouched, fullBits, copiedBits, 1)
+		}, []string{strings.Replace(stays, "it lists an array not whole", "it had a place", 1)}},
+		"not beside a later number alone": {func(test *trial) {
+			test.prints[raw+"0"+block] = side{number: 4, places: later45()[:5]}.bytes()
+			test.prints[raw+"2"+block] = side{number: 3, places: later45()[:5]}.bytes()
+		}, []string{stays}},
+		"not by a disk in use that has blocks not written": {func(test *trial) {
+			besideTwo(test)
+			test.changed[system+"dev-dm-0/bad_blocks"] = "8 16"
+		}, []string{strings.Replace(stays, "missing, ", "missing, "+meanwhile, 1)}},
+		"not by a disk that fails as it is read": {func(test *trial) {
+			besideTwo(test)
+			test.effects[raw+"0"+block] = map[string]string{system + "dev-dm-0/state": "faulty"}
+		}, []string{strings.Replace(stays, "missing, ", "missing, "+meanwhile, 1)}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			cut := away()
+			cut.gone = []string{system + "dev-dm-1/", "sys/class/block/dm-1/", system + "dev-dm-2/"}
+			cut.changed[system+"degraded"] = "1"
+			cut.prints[backs+"2"] = strings.Replace(superblock, fullState, shortState, 1)
+			cut.prints[raw+"0"+block] = side{number: 0, places: []uint16{0}}.bytes()
+			cut.prints[raw+"2"+block] = side{number: 2, places: []uint16{0}}.bytes()
+			test.change(cut)
+			does(t, cut, 0, test.want)
+		})
+	}
+}
+
+func TestKeepErasesNoDiskThatTheRollProvesOld(t *testing.T) {
+	t.Parallel()
+
+	kept := enlisted()
+	kept.asked = "keep /disk/a"
+	kept.changed[asideDisks] = "integrity-system-1" + wroteOn
+	kept.changed[ranFile] = wroteA
+	code, text, seen := attempt(t, kept)
+	want := "monad-disks: /disk/b holds nothing of its own, and comes back by itself: run sudo " +
+		"systemctl restart monad-disks-return.service\n"
+	if code != 65 || text != want || slices.ContainsFunc(seen, func(line string) bool {
+		return !strings.HasPrefix(line, "read ") && line != onTerminal
+	}) {
+		t.Errorf("run() = %d, %q, %q, want %q, and nothing written", code, text, seen, want)
+	}
+}
+
+// besideLaterNumbers gives the disks in use numbers that prove nothing of a spare.
+func besideLaterNumbers() *trial {
+	test := away()
+	for node, number := range []uint32{4, 5, 2, 3} {
+		test.prints[fmt.Sprint(raw, node, block)] = side{number: number, places: later45()}.bytes()
+	}
+
+	return test
+}
+
+func besideTwo(test *trial) {
+	places := []uint16{0, idle, idle, idle, idle, 1}
+	test.gone = test.gone[2:]
+	test.prints[raw+"1"+block] = side{number: 5, places: places}.bytes()
+	test.prints[raw+"2"+block] = side{number: 3, places: places}.bytes()
+}
+
+func does(t *testing.T, test *trial, want int, lines []string) {
+	t.Helper()
+
+	code, text, seen := attempt(t, test)
+	seen = slices.DeleteFunc(seen, func(line string) bool {
+		return strings.HasPrefix(line, "read ") || strings.Contains(line, "/"+apartFile) ||
+			strings.Contains(line, " is not open: ")
+	})
+	if code != want || !slices.Equal(seen, lines) {
+		t.Errorf("run() = %d, %q, %q, want %d, %q", code, text, seen, want, lines)
+	}
+}
+
+// enlisted leaves out the disk b, with the number 5 beside a disk with the number 4, whose array
+// had it to the end.
+func enlisted() *trial {
+	test := away()
+	wasIn(test)
+	test.layout = enrolled(test.layout)
+	test.changed[fastRoll], test.changed[systemRoll] = rolled("ef"), rolled("abcd", since41)
+	for node, each := range map[string]side{
+		"0": {identity: 'a', number: 4, counter: 60, moment: 41, places: later45()},
+		"1": {identity: 'b', number: 5, counter: 41, moment: 40, places: later45()},
+		"2": {identity: 'c', number: 2, places: later45()},
+		"3": {identity: 'd', number: 3, places: later45()},
+		"4": {identity: 'e', number: 0, places: []uint16{0, 1}},
+		"5": {identity: 'f', number: 1, places: []uint16{0, 1}},
+	} {
+		test.prints[raw+node+block] = each.bytes()
+	}
+	test.prints[raw+"1"+block+later] = test.prints[raw+"1"+block]
+	test.prints[raw+"1"+block+later+later] = side{
+		identity: 'h', number: 6, places: later45(),
+	}.bytes()
+
+	return test
+}
+
+func enrolled(layout string) string {
+	for _, array := range []string{"md_fast", "md_system"} {
+		layout = strings.Replace(layout, `"array": "`+array+`"`,
+			`"array": "`+array+`", "roll": "/`+results+array+`-roll"`, 1)
+	}
+
+	return layout
+}
+
+func later45() []uint16 {
+	return []uint16{idle, idle, idle, idle, 0, 1}
+}
+
+func rolled(identities string, more ...string) string {
+	lines := make([]string, 0, len(identities))
+	for _, each := range []byte(identities) {
+		lines = append(lines, strings.Repeat(string("0123456789abcdef"[each>>4])+
+			string("0123456789abcdef"[each&15]), 16)+"\n")
+	}
+
+	return strings.Join(append(lines, more...), "")
+}
+
+func inscribes(roll, identities string, more ...string) []string {
+	return []string{
+		rolled(identities, more...) + " | tee /" + roll + ".new",
+		"mv /" + roll + ".new /" + roll, "sync --file-system /" + roll,
+	}
+}
+
+// bytes gives the superblock that md writes on a leg, and its bitmap.
+func (one side) bytes() string {
+	content := []byte(written(ourArray, one.number, one.places...))
+	places := max(len(one.places), int(one.number)+1)
+	binary.LittleEndian.PutUint32(content[96:], 8)
+	copy(content[168:184], strings.Repeat(string(one.identity), 16))
+	binary.LittleEndian.PutUint64(content[200:], one.counter)
+	binary.LittleEndian.PutUint32(content[216:], 0)
+	//nolint:gosec // It has few places.
+	binary.LittleEndian.PutUint32(content[220:], uint32(places))
+	for number := len(one.places); number < places; number++ {
+		binary.LittleEndian.PutUint16(content[256+2*number:], idle)
+	}
+	sum := uint64(0)
+	for at := 0; at < 256+2*places; at += 2 {
+		sum += uint64(binary.LittleEndian.Uint16(content[at:])) << (8 * (at % 4))
+	}
+	binary.LittleEndian.PutUint32(content[216:], uint32(sum)+uint32(sum>>32))
+	log := make([]byte, 4096)
+	binary.LittleEndian.PutUint32(log, 0x6d746962)
+	copy(log[8:24], content[16:32])
+	binary.LittleEndian.PutUint64(log[32:], one.moment)
+
+	return string(append(content, log...))
+}

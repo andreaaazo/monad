@@ -57,8 +57,8 @@ The matrices and the risks are in the ADRs.
 It comes back when all of these hold:
 
 1. **the record names it.** `/var/lib/monad-disks` keeps, for each array, the `Device UUID` of each leg it has: written
-   by a start that finds the array whole, and around each add, the legs that are out gone before it, the new one named
-   after it. Missing, or with a leg in use that it does not name, it names nobody;
+   by a start that finds the array whole, or with a leg that it lacks, and around each add, the legs that are out gone
+   before it, the new one named after it. Missing, or with a leg in use that it does not name, it names nobody;
 2. it lists a disk in use as active, by the number that this one has;
 3. its counter is at most 1 past its last whole moment, and the last whole moment of that disk lies between the two.
 
@@ -93,7 +93,8 @@ A spare that lists an empty place stays out, as a copy on it may have been cut (
   the end (VM, beside number 2 too). `/run/monad-disks-ran` holds it. Not when the start says that a clock was lost.
 
 Neither lets back a spare with a write of its own in 280000 stories; of those left out for nothing, 90694 become 25961.
-Left by hand: a spare that misses the first start after the cut, beside numbers above 1. ADR 0226.
+Left by hand: a spare that misses the first start after the cut, beside numbers above 1. ADR 0226, by which the second
+fact went: once the stories had clocks that restart, it lost a write.
 
 ### 3. Who takes up a cut replace
 
@@ -169,7 +170,7 @@ None.
 | Test | Level | Confirms |
 | --- | --- | --- |
 | `halves_test.go`: each fact at its edge, 2 past refused, which no story tells from 1; `stories_test.go`, `cut_test.go`: updates that merge, replaced disks that return, a seed that loses without each fact | unit | 1, 2 |
-| `return_test.go`, `join_test.go`: the record at a start and around each add, a cut between, missing, old; the two facts, a lost clock | unit | 1, 2 |
+| `roll_test.go`: the record at a start and around each add, a cut between, missing, old; the two facts, a lost clock | unit | 1, 2 |
 | `replace_test.go`: a cut after each command, then the record; each refusal, fault and record that does nothing; no unit of the data before each copy | unit | 3 |
 | `test-disks-arrays`: a higher counter of another array; the fast disks all here, and one missing | build | 4 |
 | nix-unit: the unit, whole, with no `Restart=` | unit | 3 |

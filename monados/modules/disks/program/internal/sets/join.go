@@ -18,6 +18,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/halves"
 )
 
 const (
@@ -105,6 +107,7 @@ type part struct {
 	metadata string
 	mount    string
 	reached  string
+	roll     string
 	check    job
 	read     job
 	scrub    job
@@ -169,7 +172,7 @@ func (host *Host) Join(ctx context.Context, layout *Layout, device string) error
 
 func (host *Host) add(ctx context.Context, machine *server, held *part) error {
 	entry := machine.entry(held.array, held.Name)
-	steps := []string{detach, "--add-spare"}
+	steps := []string{detach, halves.Anew}
 	if !machine.exists(entry) {
 		steps = steps[1:]
 	} else if (held.spare || machine.placed(entry)) && broken(machine.value(entry, role)) == "" {
@@ -397,14 +400,20 @@ func (host *Host) mount(ctx context.Context, partition string) error {
 }
 
 func (host *Host) move(ctx context.Context, machine *server, held *part, steps []string) error {
-	names, array := []string{held.Name}, "/dev/"+held.array
-	for _, step := range steps {
-		if stepErr := host.touch(ctx, machine, names, mdadm, array, step); stepErr != nil {
-			return stepErr
-		}
+	if len(steps) == 0 {
+		return nil
 	}
+	names, array := []string{held.Name}, "/dev/"+held.array
 
-	return nil
+	return host.enrolls(ctx, machine, held, func() error {
+		for _, step := range steps {
+			if stepErr := host.touch(ctx, machine, names, mdadm, array, step); stepErr != nil {
+				return stepErr
+			}
+		}
+
+		return nil
+	})
 }
 
 func (host *Host) proves(ctx context.Context, layout *Layout) (string, error) {
@@ -558,7 +567,7 @@ func (layout *Layout) parts(owner *disk) []*part {
 				parts = append(parts, &part{
 					member: held, apart: map[bool]string{true: layout.Apart}[name == system],
 					array: set.Array, metadata: set.Metadata,
-					mount: layout.Mounts[name], reached: private + name,
+					mount: layout.Mounts[name], reached: private + name, roll: set.Roll,
 					check: set.Check, read: set.Read, scrub: set.Scrub, peers: set.Members,
 					spares: set.Spares, slower: owner.WriteMostly, spare: place >= len(set.Members),
 				})
