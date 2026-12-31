@@ -225,6 +225,15 @@ in
     expected = true;
   };
 
+  testUpdatesFromTheFolderWhereItIsWhole = {
+    expr = onEachRole (config: config.programs.nh.flake);
+    expected = {
+      cloud = null;
+      server = null;
+      workstation = "path:/persist/monad";
+    };
+  };
+
   testGivesTheRepositoryToThePerson = {
     expr = {
       inherit
@@ -288,7 +297,7 @@ in
       mayUseNix = [ "@wheel" ];
       repository = { };
       system = "derivation";
-      updatesFrom = "github:rossi/hosts/stable?dir=monados";
+      updatesFrom = "path:/persist/monad";
     };
   };
 

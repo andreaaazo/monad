@@ -5,6 +5,7 @@
 {
   inMemory,
   inputs,
+  isoOf,
   lib,
   module,
   nixosSystem,
@@ -83,6 +84,7 @@ let
       example
       inMemory
       inputs
+      isoOf
       lib
       machine
       nixosSystem
