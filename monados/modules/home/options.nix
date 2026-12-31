@@ -13,7 +13,7 @@
       };
       email = lib.mkOption {
         type = lib.types.strMatching "[^[:cntrl:][:space:]<>@]+@[^[:cntrl:][:space:]<>@]+";
-        description = "Email of the person in their commits. It is public, in this repository and in each commit: GitHub gives one that hides the real one, `<id>+<user>@users.noreply.github.com`.";
+        description = "Email of the person in their commits. It is public in each commit: GitHub gives one that hides the real one, `<id>+<user>@users.noreply.github.com`.";
         example = "1234567+alice@users.noreply.github.com";
       };
     };

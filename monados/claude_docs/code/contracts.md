@@ -56,8 +56,7 @@ which depends on `lib` only.
 
 ## The filter of the report
 
-- The repository is public, so a `facter.json` says what a machine is made of, never
-  which machine it is (ADR 0107). `redact.nix` lists each field nixos-facter writes:
+- A `facter.json` says what a machine is made of, never which machine it is (ADR 0107). `redact.nix` lists each field nixos-facter writes:
   `public` passes, `private` is dropped, one in neither is dropped and named, in `unknown`
   and in a warning.
 - From what passes it drops:
