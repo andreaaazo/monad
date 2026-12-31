@@ -13,9 +13,9 @@ shares the blind spots of the model: nothing a subagent returns is taken on trus
 
 | Level | When | Subagents |
 | --- | --- | --- |
-| light | nothing a deployment or the pipeline runs: docs that change no rule, tests added with no assertion weakened, names; a spec clarified with no requirement changed; an incident of SEV 3 whose fix touches no critical part of `claude_docs/overview.md` | none |
-| normal | every other run: a two-way door that reaches a deployment or the pipeline; a skill or the critic, whose failure is silent; an incident of SEV 2 whose fix touches no critical part of `claude_docs/overview.md`; an audit with a focus | one critic |
-| full | a one-way door; a change in a critical part that `claude_docs/overview.md` names, or of users and privileges, what listens, keys and secrets; a job of CI that writes or holds a key; the release; an incident of SEV 1; an audit of every dimension, where the project has a subject for it; the readiness of a first launch to users | up to three, as the skill says |
+| light | nothing a deployment or the pipeline runs: docs that change no rule, tests alone, none weaker, a critical part's too, names; a spec clarified with no requirement changed; an incident of SEV 3 whose fix touches no critical part | none |
+| normal | every other run: a two-way door that reaches a deployment or the pipeline; a skill or the critic, whose failure is silent; an incident of SEV 2 whose fix touches no critical part; an audit with a focus | one critic |
+| full | a one-way door; a change, light tests aside, in a critical part that `claude_docs/overview.md` names, or of users and privileges, what listens, keys and secrets; a job of CI that writes or holds a key; the release; an incident of SEV 1; an audit of every dimension, where the project has a subject for it; the readiness of a first launch to users | up to three, as the skill says |
 
 - The skill sets it at its start, by the paths and the doors of the change, with its rule:
   full is only what its row lists, never what a change might reach. A door in doubt is
@@ -93,7 +93,7 @@ decide" has its answer:
   `.claude/agents/critic.md`; an `effort` at launch, or `CLAUDE_CODE_EFFORT_LEVEL`,
   overrides it
   (`https://code.claude.com/docs/en/sub-agents.md`, read on 2026-12-18).
-- The reply of a critic holds 400 words (the user decided, 2026-12-19), dropping the minor
+- The reply of a critic holds 400 words (the user decided, 2026-12-19), dropping minor
   findings first, never a blocking or important one.
 - Launch them in the background; wait for the whole reply.
 - The `tools` of the critic are an allowlist; the permission mode of the session holds

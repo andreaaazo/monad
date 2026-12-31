@@ -40,8 +40,7 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 - A change: `/implementa`, then `/consegna`, two steps for each pull request (ADR 0051).
   `/progetta` comes first only for a one-way door, or in a critical part with more than one
   real solution. Each runs the critics of its level and makes their fixes in the same run.
-- While the long tests are red on `main`, the skills merge only their repair. Renovate goes
-  on (the user decided, 2026-12-23): a chance red would stop it.
+- A delivery waits only for the checks of its pull request (the user decided, ADR 0190).
 - A product idea: `/pm-definisci`, then `/progetta` or `/staff-pianifica`. The direction:
   `/staff-pianifica`, then the skill of its first increment. The CI/CD:
   `/devops-analizza`, then `/devops-implementa`, then `/consegna`: a change of the
@@ -49,7 +48,8 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
   Security, reliability, performance and quality: `/security-analizza`, `/sre-analizza`,
   `/perf-analizza` or `/qa-analizza`, then `/implementa`. Before a launch:
   `/sre-analizza prr`.
-  A failure: `/sre-indaga`, then the skill that fixes.
+  A failure: `/sre-indaga`, for a red `main` at once and in parallel, then the skill that
+  fixes.
 
 ## The next step
 
