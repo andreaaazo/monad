@@ -132,14 +132,14 @@ url = "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux
 url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/817762022"
 
 [[tools.tombi]]
-version = "1.12.3"
+version = "1.12.4"
 backend = "aqua:tombi-toml/tombi"
-specifiers = ["1.12.3"]
+specifiers = ["1.12.4"]
 
 [tools.tombi."platforms.linux-x64"]
-checksum = "sha256:19a25116c0fd414c612a323c6dfe86dd74c2e860e1a9bd8d161466cb12a21dcd"
-url = "https://github.com/tombi-toml/tombi/releases/download/v1.12.3/tombi-cli-1.12.3-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/928094320"
+checksum = "sha256:29fd93753c61cef4cbf001b3fceab524087985ed320631dc486797063f142b53"
+url = "https://github.com/tombi-toml/tombi/releases/download/v1.12.4/tombi-cli-1.12.4-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/tombi-toml/tombi/releases/assets/931802946"
 provenance = "github-attestations"
 
 [[tools.uv]]
