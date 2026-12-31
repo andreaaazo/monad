@@ -14,6 +14,7 @@ from steps import (
     copied_whole,
     expect,
     healthy,
+    hear,
     install,
     limit,
     node,
@@ -36,7 +37,7 @@ SILENT = (
 def goes_mute(machine: QemuMachine) -> None:
     machine.start()
     limit(machine, **MUTE)
-    machine.wait_for_console_text(WAITING)
+    hear(machine, WAITING)
 
 
 def goes_on(machine: QemuMachine, fault: str) -> None:

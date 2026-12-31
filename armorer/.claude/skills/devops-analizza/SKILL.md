@@ -3,9 +3,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: devops-analizza
-description: Audit the CI/CD and the DevOps of the whole project as a principal DevOps engineer would, measured first and with the threats of the pipeline modelled, its dimensions assessed by two independent auditors and its proposals attacked by a critic, against the best practice of today, and propose the best option for each finding worth the most, with why and why not every other one, changing no code.
+description: Audit the CI/CD and the release of the whole project, measured first and with the threats of the pipeline, and propose the best option for each finding, changing no code.
 argument-hint: "[area to focus on, empty for everything]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
@@ -14,8 +13,8 @@ is today for each thing worth changing. Write the audit as a report in
 `.ai-docs/reports/devops/`, and answer the user in the language of the user, as
 `CLAUDE.md` says. Change nothing else in the repo, except what `CLAUDE.md` asks of every
 session in `.ai-docs/` (a doc that the code proved wrong or incomplete, an ADR of a
-decision taken, the row of an escape) and each proposal the user said yes to in this run.
-Run any trial in a scratch copy, outside the working tree.
+decision taken, the row of an escape) and each proposal accepted in this run. Run any
+trial in a scratch copy, outside the working tree.
 
 Focus, if any: $ARGUMENTS
 

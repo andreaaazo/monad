@@ -566,6 +566,6 @@ func thisServer() *sets.Host {
 		Self:    os.Executable,
 		Say:     log.New(os.Stderr, prefix, 0).Print,
 		Disks:   func() (string, error) { return turn.Disks(root) },
-		Take:    func() (string, error) { return turn.Take(root) },
+		Take:    func() (func() error, string, error) { return turn.Take(root) },
 	}
 }

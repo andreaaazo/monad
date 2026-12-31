@@ -3,20 +3,19 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: direzione-esplora
-description: Explore the creative direction of a design as the executive creative director of a leading design agency would, the conventions of the category named first, three territories each from a different lever and each excluding the ground of the others, explored apart, wide and small, then grown into stylescapes and key applications at the size of use, every pair of colours proven, compared side by side, judged by an independent visual critic, and presented for the user to choose one route, kept as a report with its renders, changing no code.
+description: Explore the creative direction of a design, three territories apart, grown into stylescapes and key applications and compared, for the user to choose one route, changing no code.
 argument-hint: "[the path of the signed brief, or the path of a crit of the routes to revise]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
 Explore the creative direction this brief asks for, and bring the user routes to choose
 from, by "Routes" and "The presentation" of `.ai-docs/agency.md`. Write the routes as a
 report in `.ai-docs/reports/directions/`, their renders beside it, and answer the user
-in the language of the user, as `CLAUDE.md` says. Change nothing else in the repo, except
-what `CLAUDE.md` asks of every session in `.ai-docs/` (a doc that the work proved wrong
-or incomplete, an ADR of a decision taken, the row of an escape) and each proposal the
-user said yes to in this run. Make every render and trial in a scratch copy, outside the
-working tree, and never a long test.
+in the language of the user, as `CLAUDE.md` says. Change nothing else in the repo,
+except what `CLAUDE.md` asks of every session in `.ai-docs/` (a doc that the work proved
+wrong or incomplete, an ADR of a decision taken, the row of an escape) and each proposal
+accepted in this run. Make every render and trial in a scratch copy, outside the working
+tree, and never a long test.
 
 The brief, or the crit to answer: $ARGUMENTS
 

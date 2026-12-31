@@ -55,8 +55,9 @@ or missed corrects them, and what Claude changes alone (ADR 0001).
 
 ## The proposal
 
-Claude proposes every change that improves a skill or the rules of every session, and the
-user chooses (ADR 0001). Nothing in a bar or in `CLAUDE.md` changes without that yes.
+Claude proposes every change that improves a skill or the rules of every session. The user
+chooses, or the session of `/manager-gestisci` while they are away, by the table of "What
+Claude applies alone" (ADRs 0001, 0218). Nothing changes without that yes.
 
 - Before the report of the run is written, or in the turn that heard of an escape, each
   proposal gives:
@@ -64,21 +65,20 @@ user chooses (ADR 0001). Nothing in a bar or in `CLAUDE.md` changes without that
     caught it or that let it pass (its `SKILL.md`, or the checklist of `/revisiona`);
     `CLAUDE.md` when every session must follow it; for `/revisiona`, a case of
     `claude_docs/evals/` beside its line, or why none can be seeded;
-  - the text, word for word, as it would be written there, the shortest that would have
-    caught the fault;
-  - the fault it would have caught, with its row in the report or its escape.
-- It is asked with `AskUserQuestion`, beside the "To decide" of the run and before the
-  report is written ("To decide" of `claude_docs/skills.md`): add it, add it changed, or
+  - the text, word for word, the shortest that would have caught the fault;
+  - the fault it would have caught, with its row or its escape.
+- It is asked as "To decide" of `claude_docs/skills.md` says: add it, add it changed, or
   leave it out.
-- On a yes, Claude writes it in that run, and the report names it in its "To decide"; on
-  a no, the report keeps the proposal and the answer there, and the same class is
-  proposed again only when it comes back, naming the earlier one.
+- On a yes, Claude writes it in that run, and the report names it in its "To decide", with
+  "the manager session, on the user's delegation" when it decided; on a no, the report
+  keeps the proposal and the answer there, and the same class is proposed again only when
+  it comes back, naming the earlier one.
 
 ## The escapes
 
 - When the user shows a fault a skill let pass, the session that hears of it writes its
   row of "Escapes" of `claude_docs/skills.md`, with the date, in the column of its
-  detector, and proposes the line that would have caught it, by "The proposal".
+  detector, and proposes, by "The proposal".
 - A fault of CI or of a deployment goes to `/sre-indaga`: once its root cause is known,
   its postmortem names the skill that let it pass, writes the row, and proposes.
 
@@ -88,9 +88,9 @@ A rule, not a judgment: every text change is reversible in version control, so
 reversibility separates nothing, and an author cannot judge its own change safe. What
 separates changes is whether their failure is silent and how far it reaches.
 
-| Alone | Proposed, on the user's yes |
-| --- | --- |
-| a fact of `claude_docs/`: the doc of a path, a topic, a report, the row of an escape | every change that improves a skill or the rules of every session: a line of a bar, a line of `CLAUDE.md`, a case of an evaluation, a rung of the ladder; removing or weakening any gate; a new skill; a structure; the levels; anything that raises the cost of each run; a choice of the user |
+| Alone | On the yes of the user, or of the manager | On the yes of the user alone |
+| --- | --- | --- |
+| a fact of `claude_docs/`: the doc of a path, a topic, a report, the row of an escape | a line of a bar, a line of `CLAUDE.md`, a case of an evaluation, a rung of the ladder; anything that raises the cost of each run | removing or weakening any gate; a wider permission; a new skill; a structure; the levels; a choice of the user |
 
 The review of the change holds it, by "the fidelity of its docs" (`claude_docs/critique.md`,
 "The brief"), and a line of a bar or of `CLAUDE.md` shows in the diff.

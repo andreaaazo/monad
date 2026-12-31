@@ -5,7 +5,6 @@
 name: spiega
 description: Explain a file, an option or a concept of the project in plain words, from its doc and its pinned source, with an example from this repo.
 argument-hint: "[what to explain]"
-disable-model-invocation: true
 disallowed-tools: Agent WebFetch
 ---
 

@@ -6,6 +6,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Installer
 
+> [!WARNING]
+> Install no machine for now, with this version or an older one. The steps below bring its files into this public
+> repository, which refuses them, and without them it gets no update: they are moving to a folder of your
+> own PC. Never bring a real machine or person in here, not even by the `--force` that Git suggests.
+
 Installs any workstation of monados, new or not, without a network. It refuses, before it
 touches a disk, a server, which it cannot install yet, and a host whose `host.nix`, or the
 `person.nix` of its person, says `placeholder`: its data are invented. These steps are for the

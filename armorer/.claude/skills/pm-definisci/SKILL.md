@@ -3,19 +3,18 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: pm-definisci
-description: Define a feature or a change of the project as a principal product manager would, working backwards from its users, the problem and its evidence before any solution, a press release and its FAQ, goals and non-goals said out loud, success metrics each with its counter-metric, numbered requirements with acceptance criteria a test can prove, the smallest scope that tests the riskiest assumption and the criteria to stop, its conflicts and product one-way doors found now, attacked by an independent critic at the level its risk asks, and keep the spec as a report, saying what and why and never how, changing no code.
+description: Define a feature or a product idea before its design, the problem and its evidence, goals and non-goals, metrics, requirements with acceptance criteria and the smallest scope, as a spec that says what and why, never how.
 argument-hint: "[the idea, the problem or the request to define]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
 Define what the project must do, for whom and why, before anyone designs how. Write the
 spec as a report in `.ai-docs/reports/specs/`, and answer the user in the language of
 the user, as `CLAUDE.md` says. Change nothing else in the repo, except what `CLAUDE.md`
-asks of every session in `.ai-docs/` (a doc that the code proved wrong or incomplete,
-an ADR of a decision taken, the row of an escape) and each proposal the user said yes to
-in this run, the spec proposed for `README.md` among them. Run any trial in a scratch
-copy, outside the working tree, and never a long test.
+asks of every session in `.ai-docs/` (a doc that the code proved wrong or incomplete, an
+ADR of a decision taken, the row of an escape) and each proposal accepted in this run,
+the spec proposed for `README.md` among them. Run any trial in a scratch copy, outside
+the working tree, and never a long test.
 
 What to define: $ARGUMENTS
 

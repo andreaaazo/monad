@@ -74,8 +74,8 @@ type Hander func(ctx context.Context, command ...string) error
 // command that changes nothing, Scrub reads a part of a btrfs, Hide makes a file with no name,
 // Compare names what differs between two folders, Empty forgets what was typed at the terminal and
 // not read, and Self gives the path of this program. Disks names the program that changes the disks
-// now, and Take what keeps this one from it. Probe runs a command whose status is
-// the answer, and hides what it says of a wrong key.
+// now, and Take what keeps this one from it, or gives the turn until it is let go. Probe runs a
+// command whose status is the answer, and hides what it says of a wrong key.
 type Host struct {
 	Files   fs.FS
 	Namer   Namer
@@ -93,7 +93,7 @@ type Host struct {
 	Scrub   Scrubber
 	Self    func() (string, error)
 	Say     func(message ...any)
-	Take    func() (holder string, failure error)
+	Take    func() (letGo func() error, holder string, failure error)
 }
 
 // RefusalError says why a disk cannot enter, before anything is written on it.
