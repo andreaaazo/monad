@@ -35,9 +35,10 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
   may take the driver's next line, and both wait for ever (trial).
 - So `ssh -n`: `scripts/test/test_slice.py` refuses the other forms it lists. One from a printed line,
   which it cannot read, gets `</dev/null`. `wait_until_*` and `execute` are safe by their `timeout` alone.
-- The kernel cuts a sentence in two: `test:host` and `test:iso` drop its lines. A slice's
+- The kernel cuts sentences: `test:host` and `test:iso` drop its lines. A slice's
   journald writes the same stamp (`test-instrumentation.nix`): only `hear` of `boot` and
-  `asks` of `disks` read past them.
+  `asks` of `disks` read past them. SeaBIOS cuts too:
+  `claude_docs/code/installer/vm-test/cloud-bios.md`.
 - On tty1, as `home` does (trial): `dmesg --console-off`, or the kernel writes after `login: `; settle udev and restart
   `systemd-vconsole-setup` before `loadkeys`, or a late card undoes it.
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure;
@@ -68,7 +69,7 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
   unseen. It comes from one update seen, `lando` 2% lighter: when two in a row pass it by no fault of ours,
   raise it. A nixpkgs update past it, security fixes included, waits for the new entry: paste the one of the red.
 - Not seen: less than 5%, 165 MiB on a workstation, and what only the ISO holds, as the NVIDIA drivers and gcc.
-- A lighter system is not red: its change writes the size, or the room freed goes again unseen.
+- A lighter system is not red: its change writes the size, or the room goes unseen.
 - The ISO: no limit (ADR 0066; the user decided, 2026-12-31).
 - Rejected: a round limit set by hand, 1700 MiB for a server of 1279; a history of the sizes, which stops nothing.
 
