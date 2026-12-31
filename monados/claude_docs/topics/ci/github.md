@@ -36,7 +36,7 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
 - `--read-only` is for a token that only reads (the user decided). It leaves out of both
   sides what GitHub shows only to a token that writes: the Actions policies, the bypass
   lists of the rulesets and six merge settings (`github/docs`). The two of the squash, on
-  which ADR 0184 rests, GraphQL shows to any reader (trial on cli/cli).
+  which ADR 0184 rests, GraphQL shows to this token too (run 52840632010).
 - It exits 65 when GitHub shows the token one of the three, "the token sees", and when
   GitHub leaves out a setting the token should read, "GitHub did not return": the App
   lacks a permission that reads.
