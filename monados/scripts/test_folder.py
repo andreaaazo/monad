@@ -422,6 +422,36 @@ class FolderTest(Folder):
         self.give("self")
         self.assertEqual(set(after), set(isos()))
 
+    def test_a_host_that_does_not_read_warns_and_stops_no_iso(self) -> None:
+        self.add_host("web")
+        self.add_person("alice")
+        before = self.ask(RECIPE, ".iso", of="packages.x86_64-linux")
+        web = "import ../web/host.nix"
+        for name, host in {
+            "gone": f'{web} // {{ timeZone = "zurich"; }}',
+            "half": f'removeAttrs ({web}) [ "timeZone" ]',
+            "nobody": f'{web} // {{ user = "nobody"; }}',
+        }.items():
+            self.add_host(name)
+            self.write(f"hosts/{name}/host.nix", host)
+        self.write("hosts/empty/key.pub", "age1pq1empty")
+        made = "(builtins.mapAttrs (_: iso: iso.drvPath) isos)"
+        names = "iso iso-gone iso-half iso-nobody iso-web"
+        after = self.ask(
+            f"isos: {{ inherit {made} {names}; }}", of="packages.x86_64-linux"
+        )
+        same = json.loads(after.stdout)["iso"]
+        self.assertEqual(json.loads(before.stdout), same)
+        warned = (
+            r"The ISO offers a new machine nothing of hosts/(\S+):"
+            r" its host\.nix lacks a value, or has a wrong one\."
+        )
+        found = re.findall(warned, after.stderr)
+        self.assertEqual(["gone", "half", "nobody"], found)
+        self.write("hosts/half/host.nix", "{ user = ")
+        broken = self.ask(RECIPE, ".iso", of="packages.x86_64-linux", status=1)
+        self.assertIn("/hosts/half/host.nix:1:", broken.stderr)
+
     def test_a_host_that_reads_a_secret_is_made_from_its_iso_or_part(
         self,
     ) -> None:

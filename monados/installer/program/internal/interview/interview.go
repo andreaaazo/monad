@@ -43,6 +43,8 @@ type Questioner interface {
 type Interview struct {
 	person  Questioner
 	folders map[string]string
+	given   map[string]string
+	likely  map[string]string
 	taken   map[string]bool
 	facts   *machine.Facts
 	release string
@@ -50,9 +52,10 @@ type Interview struct {
 }
 
 // Others is who and what the folder already holds: the names that are taken,
-// and who of them is a real person, to be offered.
+// who of them is a real person, to be offered, and what their machines chose.
 type Others struct {
 	Real   func(ctx context.Context) ([]Person, error)
+	Chosen Choices
 	People []string
 }
 
@@ -157,6 +160,10 @@ func (interview *Interview) ask(ctx context.Context, asked *question) (any, erro
 
 func (interview *Interview) choice(ctx context.Context, asked *question) (any, error) {
 	if !asked.known {
+		if given, isGiven := interview.given[asked.path]; isGiven {
+			return given, nil
+		}
+
 		return interview.ask(ctx, asked)
 	}
 
@@ -197,6 +204,11 @@ func (interview *Interview) group(
 			return nil, fmt.Errorf("%s: %w", name, askErr)
 		}
 		answers[name] = answer
+		if name == userField {
+			if offerErr := interview.offer(ctx, field, answers); offerErr != nil {
+				return nil, fmt.Errorf("the other machines of %v: %w", answer, offerErr)
+			}
+		}
 	}
 
 	return answers, nil

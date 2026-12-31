@@ -24,6 +24,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `network.nix` | the cable, DHCP by networkd, nftables |
 | `nix.nix` | Nix with flakes and no registry |
 | `offline.nix` | the references, by `closure.nix` |
+| `choices{,-test}.nix` | what the machines of each person chose |
 | `data.nix` | what of the owner's folder is in it; one with no lock is refused |
 | `program.nix` | the installer, `/etc/installer.json`, what it must know, `/etc/installer.md`, the steps |
 | `recovery.nix` | what opens the disks of a machine that does not start |
@@ -41,7 +42,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   a host can have, installs all (the user decided).
 - Rejected by the user: an ISO that downloads the system; a second, small one. Also
   rejected: a copy per host; `image.repart`, not built on Ubuntu.
-- It holds the people of its owner's folder, `iso-<host>` that host too, with the secrets it names (ADR 0196), and the code apart, read by
+- It holds the people of its owner's folder, what their machines chose (ADR 0237), `iso-<host>` that host too, with the secrets it names (ADR 0196), and the code apart, read by
   `--override-input monad`, at its commit. The references have that commit too: the ISO cannot build another
   `nixos-version`, for lack of `installShellFiles` (trial).
 - No untracked file of the code is in it, nor `../armorer/.ai-docs` (`claude_docs/code/flake.md`). Past
@@ -90,8 +91,6 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   image, the real program, a host with nothing to ask. Cut before GRUB, nothing starts;
   right after, the system does, folder and store whole. `copied.nix` leaves
   out the slices' tests but Go's.
-- `answers.py`, in `test:unit`, gives the real interview the same answers, with the ISO's
-  questions and people.
 - Before the reboot, `root` checks the key: 0o400 in 0o700, its public half the `key.pub`
   of `monad.host.recipient`.
 

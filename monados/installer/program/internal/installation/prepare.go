@@ -151,6 +151,7 @@ func (todo *job) complete(
 	asking := interview.New(
 		todo.person, todo.facts, todo.image.Release, todo.image.Folders,
 		interview.Others{
+			Chosen: todo.image.Choices,
 			People: people,
 			Real: func(ctx context.Context) ([]interview.Person, error) {
 				return todo.realPeople(ctx, people)

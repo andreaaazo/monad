@@ -21,7 +21,7 @@ The installer in virtual machines, and the fast test of its answers. ISO:
 | `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso` |
 | `cloud.nix`, `cloud-host.nix`, `cloud.py` | `cloud-uefi`, `cloud-bios`: `claude_docs/code/installer/vm-test/cloud{,-bios}.md` |
 | `steps.py` | the steps that two share, and the answers |
-| `answers.py`, `answers-test.nix` | the same answers to the real interview, and what the steps wait for, in `test:unit` |
+| `answers.py`, `answers-test.nix` | the real interview, with and without another machine, and what the steps wait for, in `test:unit` |
 
 `launch` of `steps.py` waits until the shell prints that a run began. Each answer goes by `reply`, which drops the lines
 before it and fails once the installer ended; waits with none between read on. A wait can meet an earlier screen: `answers.py` lets no words of `answer`, `follow` or `hear` stand on two of `server.txt`; the title

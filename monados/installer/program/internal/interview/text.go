@@ -20,12 +20,26 @@ func (interview *Interview) text(ctx context.Context, asked *question) (any, err
 		return nil, patternErr
 	}
 
+	question := asked.String()
+	likely, isLikely := interview.likely[asked.path]
+	if isLikely {
+		question += fmt.Sprintf(likelyFormat, likely)
+	}
 	answer, askErr := interview.person.Text(
-		ctx, asked.String()+"Answer: ",
-		func(typed string) error { return interview.refuse(asked, pattern, typed) },
+		ctx, question+"Answer: ",
+		func(typed string) error {
+			if isLikely && typed == "" {
+				return nil
+			}
+
+			return interview.refuse(asked, pattern, typed)
+		},
 	)
 	if askErr != nil {
 		return nil, askErr
+	}
+	if isLikely && answer == "" {
+		return likely, nil
 	}
 
 	return answer, nil

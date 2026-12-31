@@ -33,6 +33,7 @@ let
     import ./program.nix {
       inherit lib reference revision;
       inherit (iso) config pkgs;
+      choices = { };
       data = "/data";
       installer = null;
       repository = "/repository";
@@ -311,7 +312,11 @@ in
   testCarriesTheReferencesAtTheCommitOfTheHostsItMakes = {
     expr =
       let
-        inherit ((isoOf "/data")._module) args;
+        iso = isoOf {
+          choices = { };
+          data = "/data";
+        };
+        inherit (iso._module) args;
       in
       map (machine: machine.config.system.configurationRevision) [
         args.reference
