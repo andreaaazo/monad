@@ -12,7 +12,8 @@ if TYPE_CHECKING:
 START = dt.timedelta(minutes=2)
 HEARD = dt.timedelta(minutes=2)
 ALONE = dt.timedelta(minutes=1)
-MENDED = dt.timedelta(minutes=5)
+RETRIED = dt.timedelta(minutes=5)
+MENDED = dt.timedelta(minutes=1)
 NAMED = dt.timedelta(minutes=1)
 RIGHT_SECONDS = 5
 NAME = "timeout 20 resolvectl query --legend=no any.example"
@@ -52,9 +53,11 @@ def moves_nothing_alone(server: QemuMachine, name: str) -> None:
     server.fail(NAME)
 
 
-def mends(server: QemuMachine, internet: QemuMachine) -> None:
+def mends(
+    server: QemuMachine, internet: QemuMachine, within: dt.timedelta
+) -> None:
     server.wait_until_succeeds(
-        f"{CONFIRMED} | grep --line-regexp yes", timeout=MENDED
+        f"{CONFIRMED} | grep --line-regexp yes", timeout=within
     )
     found, right = (
         int(machine.succeed("date +%s")) for machine in (server, internet)
@@ -65,12 +68,11 @@ def mends(server: QemuMachine, internet: QemuMachine) -> None:
     server.wait_until_succeeds(NAME, timeout=NAMED)
 
 
-def goes_far_ahead_with_ipv6_alone(server: QemuMachine) -> None:
+def loses_the_time(server: QemuMachine, date: str) -> None:
     server.succeed(
         "systemctl stop chronyd.service",
         "rm /var/lib/chrony/*.nts",
-        "ip -4 address flush dev eth1",
-        "date --utc --set 2105-01-01",
+        f"date --utc --set {date}",
         "systemctl restart systemd-resolved.service",
     )
     server.fail(NAME)
@@ -90,6 +92,7 @@ def main(
     away = [it for it in others_at if not is_ipv6(it)]
     internet.start()
     internet.wait_for_unit("multi-user.target", timeout=START)
+    internet.succeed("ip -6 route add blackhole default")
     place(internet, "delete", [*second, *mute, *away])
     server.start()
     server.wait_for_unit("chronyd.service", timeout=START)
@@ -98,8 +101,13 @@ def main(
     moves_nothing_alone(server, alone)
 
     place(internet, "add", away)
-    mends(server, internet)
+    mends(server, internet, RETRIED)
 
-    place(internet, "add", mute)
-    goes_far_ahead_with_ipv6_alone(server)
-    mends(server, internet)
+    place(internet, "delete", second)
+    loses_the_time(server, "2001-01-01")
+    mends(server, internet, MENDED)
+
+    place(internet, "add", [*second, *mute])
+    server.succeed("ip -4 address flush dev eth1")
+    loses_the_time(server, "2105-01-01")
+    mends(server, internet, MENDED)
