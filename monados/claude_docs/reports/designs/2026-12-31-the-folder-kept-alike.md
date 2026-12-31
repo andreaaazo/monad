@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Design of the folder kept alike, 2026-12-31
 
-- Budget: 2600 words (the session `manager-monados`, by delegation, 2026-12-31)
+- Budget: 3800 words (the session `manager-monados`, by delegation, 2026-12-31)
 - Skill: /progetta
 - Commit read: `6e295d2f`, and `f6d3eb8a` for what came before ADR 0194
 
@@ -53,8 +53,7 @@ The user: "due pc fissi che non si allineano da soli e un grosso problema", then
 | A lost device goes out of every PC at once, with what it wrote after (trial) | Go |
 | Quantum-safe where others keep it (trial: `mlkem768x25519`) | VM |
 
-Questions asked, with their answers by `manager-monados`: may a workstation listen? Yes, within four limits, each with its test. Is nh
-wrapped? Not unless the units miss a case.
+Asked of `manager-monados`: may a workstation listen? Yes, within four limits, each tested. Is nh wrapped? Only if the units miss a case.
 
 ## Non-goals
 
@@ -158,7 +157,7 @@ WireGuard outside, SSH inside, each PC takes and nobody writes on another.
 | Extra | |
 | --- | --- |
 | Sealed on a server; signed; in and out; one question | in: 5, 3, 6, 3 |
-| A warning | in: a line in each new terminal, only when there is something to do |
+| A warning | in: a line in each new terminal, only when there is something to do; what waits here for `nh os switch`, and why, is one |
 | The stick written by itself | in: when it is plugged in, for its own key: the passphrase is typed once, not at each copy |
 | What another PC has built | in, last: harmonia inside the tunnel, trusted by the keys of the workstations, which already change what each runs. A PC that is off costs 1 s with `connect-timeout = 1`, over 40 s without (measured). A server signs nothing |
 
@@ -171,7 +170,6 @@ until its clock is right, but can be called. The order of changes, the two looks
 
 - Private wins over a change from any browser.
 - Resilient wins over Minimal: a slice, a program, an interface.
-- Secure wins over fewer keys: three, each for one use.
 
 ## The 27 characteristics
 
@@ -237,7 +235,7 @@ until its clock is right, but can be called. The order of changes, the two looks
 Not held: a program that runs as the owner can ask the agent to sign, so let in a device, from that PC while it runs. Before, it changed
 that PC alone. Every terminal says it, and `put-out` takes it back. `/security-analizza` after increment 3.
 
-A switch typed in the instant of an arrival may read some files old and some new: the terminal then says that the folder has more.
+A switch in the instant of an arrival may read files old and new: the terminal then says that the folder has more.
 
 ## Data and code
 
@@ -283,7 +281,7 @@ Asked of `manager-monados`; all as recommended:
 3. The stick opens the newest copy on a server: yes, and is put out as any device.
 4. A server's address in the folder, and the keys that enter on each server: yes.
 5. `put-out` asks each server's password: yes.
-6. Three lines for `checklist.md`, waiting: "A write over a file that a person may be editing is tried with an edit at each of its steps";
+6. Three lines for `checklist.md`, yes, written by that session: "A write over a file that a person may be editing is tried with an edit at each of its steps";
    "A revocation is tried with a member that has not heard of it, and with the revoked one acting first"; "A gain over what was there is
    walked as its user, act by act, counting what is typed, awaited and lost".
 
