@@ -19,6 +19,10 @@ them, as in `docs/slide.md`. What is not in the page, and where it will go: "Ope
 agreement, with its eight answers:
 `.ai-docs/reports/reviews/2026-12-30-implementation-usage-rules-motion.md`.
 
+**What may fade, M6, has its home in the description of `motion.fade`,** which says "holds no words" and
+"nothing else fades": the user confirmed it on 2026-12-31 (ADR 0168). The page says beside it that no word
+travels and that what arrives is whole from the first instant.
+
 ## The tests
 
 `docs/motion.md` is read by `tokens/motion_page_test.go`, by the values as they are resolved:
@@ -42,8 +46,7 @@ What no test holds of it: `.ai-docs/code/tokens/unheld.md`, "The motion".
 
 ## Open points
 
-- **Three rules of the motion are not in the guide.** What may fade, M6, and the veil behind a dialog
-  wait for the user (the open points of `motion.md` and of `space.md` in `.ai-docs/topics/design/`): the
-  first goes in "What moves" of `docs/motion.md`, beside "no word does", the second there, in "What is in
-  front" of `docs/space.md` and, for its CSS, in `docs/web.md`. The signature of Brand, M23, and the 5 s of
-  M8 wait for a calmer picture (ADR 0057): "How they close" then names it as the one that lasts longer.
+- **Two rules of the motion are not in the guide.** The veil behind a dialog waits for the user (the open
+  points of `.ai-docs/topics/design/space.md`): it goes there, in "What is in front" of `docs/space.md` and,
+  for its CSS, in `docs/web.md`. The signature of Brand, M23, and the 5 s of M8 wait for a calmer picture
+  (ADR 0057): "How they close" then names it as the one that lasts longer.

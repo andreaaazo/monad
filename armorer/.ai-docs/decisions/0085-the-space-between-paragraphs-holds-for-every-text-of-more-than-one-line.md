@@ -34,7 +34,7 @@ ADR 0079 gives a value to the space "between paragraphs". The pages of the space
 - Chosen (the user decided): two texts that follow each other, one of them of more than one line, are parted by the value of ADR 0079, be they paragraphs, items of a list or proofs.
 - Why it wins: on drivers 1 and 2, wholly. It loses on length; accepted.
 - What Claude found after the answer, and the question did not say: with a true line between two results, the title over them needs `space.part` in place of `space.group`, by ADR 0081. The 71 px are 15 from the line and 56 from the title.
-- Details: `.ai-docs/topics/design/space.md`, "Accessibility".
+- Details: `.ai-docs/topics/design/space.md`, "Accessibility"; that two items of one line stand one line apart too, which wins on that line of "Risks": ADR 0168.
 
 ## Rejected
 

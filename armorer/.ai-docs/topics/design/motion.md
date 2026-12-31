@@ -17,7 +17,7 @@ colours call ADR 0047, `.ai-docs/reports/designs/2026-12-24-change-mark-role.md`
 
 **How to use it is in `docs/motion.md`** since 2026-12-30, for who has only the package: what moves,
 when the lines come, who sees them move, the words, the values. Here are the reasons, what is not built,
-and what waits: the signature, the fade of M6 and the veil.
+and what waits: the signature and the veil.
 
 To *move* is any change spread over more than one frame: of place, size, shape, colour or
 opacity. A *cut* is made in one frame, and is no motion.
@@ -43,7 +43,8 @@ opacity. A *cut* is made in one frame, and is no motion.
 - Nothing moves while nothing changes over a sign of life: no spinner, no shimmer, no
   pulse. A wait is said in words, with its measure or the time passed.
 - Every frame reads over a soft entrance: what carries words arrives whole and opaque.
-  Only a veil, a border, a mark, a fill, or words over empty ground may fade.
+  Only a veil, a border, a mark or a fill may fade, and a line that stays where it cannot travel.
+  No word ever does (the user decided, ADR 0168).
 - The reader's hand over the animation: an act is answered in the next frame and never
   waits; what leaves is never slower than what came; what a key moves, the focus and the
   text typed are cuts.
@@ -209,10 +210,6 @@ The one that is missing was looked for before the routes were drawn, and not fou
 - `motion` goes last in the resolver document, after `medium` (ADR 0125): less motion holds even
   on a medium with a motion of its own. The user has yet to confirm it before 1.0.0, with the
   names `motion.*` and the choice `motion`, `full` or `reduced`, which close then.
-- **For the user: may words over empty ground fade,** as ADR 0056 says, or nothing that holds words, as
-  the description of `motion.fade` does? `docs/motion.md` says neither: it says that what arrives is
-  whole from its first instant and that no word moves, which both keep. The advice of the plan is that
-  no word fades ("To decide" 4 of `.ai-docs/reports/plans/2026-12-25-usage-rules.md`).
 - For who draws a slide, a cover or an A4 page: it never moves, but no token says so. The data give
   Product and Brand the values that move on every medium, a slide too. So a piece takes no start
   and no time from them.

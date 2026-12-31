@@ -133,7 +133,7 @@ Each takes a result, and nothing else.
   neither (the user decided). A legend only when a name has no room; four series at most.
 - True distance over a closer look: a comparison always starts at zero (the user decided).
   A closer look is a second drawing, each run as its distance in per cent from the median
-  of the first group. A trend may leave zero, and says so in words.
+  of the first group. A trend starts from zero too, always (the user decided, ADR 0168).
 - "Not clear" over a win on every line: a win, a loss and "not clear" have the same size,
   weight and place (the user decided), but for the size on a cover (ADR 0109).
 - One form in the text over a chart and its table side by side: a chart to judge, a table
@@ -257,8 +257,7 @@ it carries the citation in its foot; some trials of the reports do not.
 - On a run the step has only Lc 12.4 in light. It is accepted because weight, place and
   direction tell the two apart, and no doc that a product reads says so: the increment of the
   comparison writes it, with the first rule that draws the step.
-- No screen reader and no paper was tried, only the PDF; no trend that leaves zero was
-  drawn.
+- No screen reader and no paper was tried, only the PDF.
 - The insight is assumed for technical readers: its studies asked the public. Its test
   waits for the user, as every study with people.
 - The bars of the signed specimen, `data-*.png` of the colour foundations, have written

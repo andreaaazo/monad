@@ -57,7 +57,7 @@ Constraints of the user: a signature in Brand and motion that goes unnoticed els
 - The signature is the one exception to the proposition: on the opening page, once in a visit, the lines gather into the monogram within 5 s, then rest. Its moving artwork stays outside the repository, as the rest of the artwork (ADR 0004); the repository holds its duration, its curve and its rule.
 - This says what the short fade of ADR 0055 is for: a veil, a border, a mark, a fill, or words over empty ground.
 - Why it wins: it alone answers driver 1 and driver 4 together. It loses to "Stop it anywhere" on driver 5, which is why that line is kept as its test.
-- Details: `.ai-docs/topics/design/motion.md`.
+- Details: `.ai-docs/topics/design/motion.md`; that no word fades, over empty ground too, which wins on that line of this ADR: ADR 0168.
 
 ## Rejected
 

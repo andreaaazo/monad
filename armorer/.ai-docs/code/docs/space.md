@@ -23,6 +23,8 @@ S28 say something else now. The agreement (the manager session, on the user's de
 - **A line that parts two groups starts from ADR 0080,** which the user decided: space parts them. The page
   then gives the two cases in which a line is added, one of them of ADR 0145.
 - **One density, X18, is there with its two heights.** X19, that Evidence wins, is for who changes Armorer.
+- **Two items of one line stand one line apart too** (the user decided, ADR 0168). The page speaks of texts
+  longer than a line, for which a cover asks two lines, and the description of `space.next` of the others.
 
 The run, with where each clause of those ADRs is:
 `.ai-docs/reports/reviews/2026-12-30-implementation-usage-rules-space.md`.
@@ -53,9 +55,6 @@ What no test holds of it: `.ai-docs/code/tokens/unheld.md`.
 
 ## Open points
 
-- **Two items of one line: a line apart, or half?** The description of `space.next` gives two items of a
-  list in Inter one line; ADR 0085, "Risks", says that items of one line keep half. `docs/space.md` speaks
-  of texts longer than a line, and for the others the description stands, as built.
 - **What the user has not signed is public:** the rules of ADRs 0142 to 0151 and 0160 were decided by the
   manager session on the user's delegation, and `docs/space.md` gives them to who uses Armorer.
 - **How strong the edge of what does not answer is** waits for the user (the open points of

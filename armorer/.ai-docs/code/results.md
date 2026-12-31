@@ -234,9 +234,6 @@ written.
 ## Open points
 
 - That the marks of a trend stand in order no check can say, since they are words: a person reads them.
-- **No member says that a trend leaves zero,** which `.ai-docs/topics/design/data.md` lets it do in
-  words: the schema says "from zero", as the signed drawings do. The drawing of a trend adds one or
-  drops the exception.
 - **A title is the measure where two things differ and the result has no `words`,** and nothing says why
   but a slide that is asked for. Of three things, of an outcome and of a trend it is always so: words for
   them can come after 1.0.0, as a member that a kind may have (ADR 0156). `most`, that one series of a

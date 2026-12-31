@@ -198,7 +198,8 @@ in `tokens/mark.tokens.json`.
   × single line − line height, with the single line at 1.21 of the size in Inter, 1.2 in Barlow, 1.485 in
   Literata, 1.32 in JetBrains Mono. For 18 on 28 it is 26.5 px in Inter and 38.8 in Literata: one whole
   line is enough for the first only. It holds for every text of more than one line, an item of a list and a
-  proof included (the user decided, ADR 0085).
+  proof included (the user decided, ADR 0085). Two items of one line stand one line apart too (the user
+  decided, ADR 0168).
 - **Targets:** what answers a click or a touch is at least 44 by 44 CSS px, drawn or not; a link inside a
   sentence or a block of text is exempt (the user decided, ADR 0079). 44 is no multiple of a line of 28.
 - **Groups:** from a group to the nearest thing outside it, in any direction, at least twice the widest gap
