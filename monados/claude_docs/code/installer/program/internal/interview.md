@@ -12,7 +12,7 @@ server the disks are one question, `role.server.disks`, whose answer is worked o
 `notYet` of `schema.nix` leaves both out.
 
 The role is asked first, since what the machine must have and who may be offered depend on it; then `user`,
-`repository`, the settings of the role and `timeZone`. A question has the path of its field for title.
+the settings of the role and `timeZone`. A question has the path of its field for title.
 A `role` in the file that is not one known name with its settings is refused before any question: read as no server,
 it would let in who has no key.
 

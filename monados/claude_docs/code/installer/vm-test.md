@@ -24,8 +24,8 @@ The installer in virtual machines, and the fast test of its answers. ISO:
 | `answers.py`, `answers-test.nix` | the same answers to the real interview, and what the steps wait for, in `test:unit` |
 
 `launch` of `steps.py` waits until the shell prints that a run began. Each answer goes by `reply`, which drops the lines
-before it and fails once the installer ended; waits with none between read on. A wait can meet an earlier screen: `answers.py` lets no words of `answer`, `follow` or `hear` stand on two of `server.txt`; the titles
-`user` and `repository` go with their description, as each word is elsewhere. It does not see words another step hands
+before it and fails once the installer ended; waits with none between read on. A wait can meet an earlier screen: `answers.py` lets no words of `answer`, `follow` or `hear` stand on two of `server.txt`; the title
+`user` goes with its description, as the word is elsewhere. It does not see words another step hands
 on, the group asked twice (`N` there), nor the format, copy, repair, cloud and workstation screens. `expect` stops at
 once on another value. `readFile` keeps a store file's references, which `fromJSON` refuses (trial).
 

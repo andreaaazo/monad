@@ -94,8 +94,7 @@ func inFolder(
 ) (interview.Others, error) {
 	offered := make([]interview.Person, 0, len(more))
 	others := interview.Others{
-		Hosts: func(context.Context, string) ([]interview.Host, error) { return nil, nil },
-		Real:  func(context.Context) ([]interview.Person, error) { return offered, nil },
+		Real: func(context.Context) ([]interview.Person, error) { return offered, nil },
 	}
 	//nolint:gosec // The image names the folder.
 	reading := exec.CommandContext(

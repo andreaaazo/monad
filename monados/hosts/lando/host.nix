@@ -4,7 +4,6 @@
 
 {
   placeholder = true;
-  repository = "example--owner/homelab";
   role = {
     cloud = {
       disk = "/dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0";

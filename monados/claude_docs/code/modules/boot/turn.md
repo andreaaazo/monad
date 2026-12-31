@@ -62,7 +62,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   chosen.
 - A half that ran alone with a lost clock, then both with it right: the later one may lose. The status warns.
 - Signatures ignore dates, as in GRUB: else GnuPG refuses a key of the future, and a switch deletes a slot, then
-  fails to sign. Not tried: whether NTS mends the clock alone.
+  fails to sign. NTS mends no lost clock: `health.md`.
 - A clock once far ahead leaves a number no time passes: the order holds, but each start with a disk away warns.
 - A disk of another monadOS, its turn higher (trial): with Secure Boot off it starts; on, the menu waits, empty.
 - An ESP with an older GRUB has the old menu, until a switch or `--align`.
