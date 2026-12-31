@@ -41,6 +41,8 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 - Its firmware starts the provider's kernel directly. It mounts the Nix store of the PC, so a `kexec` that is not static
   would start here: `size-test.nix` sees that.
 
+- From `cloud reach` to "Done", that cut included, 30 minutes at most (spec): no slow network.
+
 ## The first update
 
 - The commands of `README.md`, "Update a Server", typed by a user of the PC in a copy of the folder, whose `flake.nix` now
@@ -67,5 +69,4 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 
 ## Open points
 
-- `cloud mend` cut within the copy, or in its last step: tried by hand alone.
 - The update and the lost key, in a row: only in CI.

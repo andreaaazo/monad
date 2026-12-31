@@ -22,6 +22,7 @@ The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.n
   mounted with `ssd`.
 - The server runs with `graphics=off`: only then SeaBIOS copies the text screen, GRUB's menu included, to the serial
   port, where the test listens.
+- After GRUB that port is silent, so nothing here times the question of the passphrase: `update-cloud` does, by UEFI.
 - SeaBIOS cuts a word there by chance. GRUB calls the BIOS three times for each letter: where the cursor is, the letter,
   one place on. When the clock of the BIOS, 18 times a second, ticks before the last, two codes of the cursor come after
   that letter (`sercon.c`, 1.17.0; trial). `CUTS` of `steps.py` drops them.
@@ -32,7 +33,7 @@ The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.n
 - Then the same disk on a machine with a UEFI and blank variables: it starts, runs whole, shows the same version, and has
   the space, with nothing else of the table changed. Its first header is put back as before: the cut of
   `claude_docs/code/modules/disks/growth.md`.
-- By BIOS that server starts from the half-written table. The command of "Give a Server in the Cloud a Larger Disk" of
+- By BIOS that server starts from the half-written table, by the version before, picked in the menu (C9 of the spec). The command of "Give a Server in the Cloud a Larger Disk" of
   `installer/README.md`, word for word, mends it: typed again, it finds no fault.
 - Last, by BIOS again, its start files without their signatures: GRUB gives up in silence, and the BIOS tries its next
   disk. With no `pgp` in the core the menu comes instead (trial).

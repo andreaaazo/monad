@@ -167,7 +167,8 @@ func TestReachCleansALinuxThatStays(t *testing.T) {
 		"it was not reached": {func(trial *site) { trial.memory = []error{errKey} }, errStayed},
 		"the sending breaks": {func(trial *site) { trial.fails[empty] = errLost }, errLost},
 		"the person stops": {
-			func(trial *site) { trial.slow = 2 * trial.leaves }, context.DeadlineExceeded,
+			func(trial *site) { trial.leaves, trial.slow = time.Second, time.Minute },
+			context.DeadlineExceeded,
 		},
 	} {
 		for _, dirty := range []error{nil, errAway} {

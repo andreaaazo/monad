@@ -46,9 +46,13 @@ class Build:
 
 
 def unlocks(
-    machine: QemuMachine, server: Server, version: str, moment: str
+    machine: QemuMachine,
+    server: Server,
+    version: str,
+    moment: str,
+    seconds: int = 90,
 ) -> None:
-    hear(machine, QUERY, 90)
+    hear(machine, QUERY, seconds)
     machine.send_console(f"{UNLOCKS}\n")
     machine.connected = False
     machine.wait_for_unit("multi-user.target")
@@ -192,5 +196,5 @@ def ends_by_hand(
     hear(machine, QUERY, 90)
     machine.crash()
     machine.start(allow_reboot=True)
-    unlocks(machine, server, "second", "a trial that nobody unlocked")
+    unlocks(machine, server, "second", "a trial that nobody unlocked", 60)
     greets(machine, client, "sudo journalctl --identifier=monad-guard")

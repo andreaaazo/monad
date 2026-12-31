@@ -47,7 +47,7 @@ test sees each.
 | after it | installed: restart it |
 
 What fails closes the disk (`obey`), and so does a lost connection. Lost while the PC copies, when nothing of ours runs on
-the server, it stays open for the next run, which closes it first (trials).
+the server, it stays open for the next run, which closes it first (`cloud-mended`).
 
 ## Never after an intruder
 
@@ -57,7 +57,8 @@ It keeps what `root` left there, as `installer repair`: delete that server, and 
 
 - Go: `mend_test.go`, a fault at each step and what is closed after it; `cloud_mend_test.go`, the order and each state said.
 - nix-unit: how the disk of a cloud is opened, by the plan.
-- `cloud-uefi`: `claude_docs/code/installer/vm-test/cloud.md`.
+- `cloud-uefi`: `claude_docs/code/installer/vm-test/cloud.md`. `cloud-mended`, cut in the copy and in the last step:
+  `cloud-mended.md` beside it.
 
 ## Open points
 

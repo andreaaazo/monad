@@ -19,7 +19,7 @@ The installer in virtual machines, and the fast test of its answers. ISO:
 | `server.nix`, `server.py`, `pair.json` | `installer-server`, and its layout |
 | `with-server.nix` | offers the role `server`, which `notYet` still hides |
 | `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso` |
-| `cloud.nix`, `cloud-host.nix`, `cloud.py` | `cloud-uefi`, `cloud-bios`: `claude_docs/code/installer/vm-test/cloud{,-bios}.md` |
+| `cloud.nix`, `cloud-host.nix`, `cloud.py` | `cloud-uefi`, `cloud-bios`, `cloud-mended`: `claude_docs/code/installer/vm-test/cloud{,-bios,-mended}.md` |
 | `steps.py` | the steps that two share, and the answers |
 | `answers.py`, `answers-test.nix` | the same answers to the real interview, and what the steps wait for, in `test:unit` |
 
