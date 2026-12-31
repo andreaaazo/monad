@@ -43,8 +43,13 @@ new section takes its row here.
   back with a revert.
 - Blast radius: the deployments it reaches, what stops if it is wrong (start, access,
   login, network, the service itself, data), and what would tell the owner.
-- A message that tells the owner what to do names only steps that exist, the one that
-  loses the least first.
+- A message is tried in each state that shows it: what it says was done or will happen is
+  true there, and each step it asks for exists, works and loses nothing it warns of, the
+  one that loses the least first.
+- A value that a person must replace, in a command, a host or a person, is one that the
+  program refuses, never one that works.
+- A "Revisit when" of an ADR in force that the work, or what it measured, makes true is put
+  to the user, with what the decision costs now.
 - One change, one increment: a diff that holds two steps that could ship apart, each
   green and reverted alone, is split into one pull request each, so a revert takes back
   one step and a reviewer holds one idea; so is one past 1000 changed lines, tests
@@ -87,6 +92,9 @@ new section takes its row here.
 - An option, new or changed, that tunes the machine by a person's answer names where the PC
   was searched for that fact, in vain, and a number before and after on its most common
   case, never one for each answer: without either it breaks principle 19.
+- What a change adds, moves, renames, leaves out or writes later, as an option, a field, a
+  file or a program, names every reader of it, found by a search of the code, the tests, the
+  docs and the steps a person follows; a design puts each in the files of its increment.
 - A deprecated or renamed option, interface or dependency: the warnings of the build and
   of the tools stay empty (principle 15).
 - A file, unit or path that upstream ships is verified in the output of the pinned
@@ -106,6 +114,8 @@ new section takes its row here.
   records, and what is kept, logs included, has its retention.
 - A step that tells a person their data is saved says it only once the data has reached
   its disk, and a failed write stops it.
+- A record that a later run or a message trusts, as a place, a count or a note: read at its
+  source what it holds when it is written, and void it once what it describes changes.
 - A command that calls a state whole reads each way in which it is not, or its help names
   those it cannot see.
 - The identifiers that kept data or other systems depend on (record keys, user IDs,
@@ -124,14 +134,19 @@ new section takes its row here.
 - What the code derives from where it runs (the platform, its version, its features)
   must hold everywhere it may run, where the feature is missing too.
 - A change to the way back itself (what deploys, the migrations, the release channel) is
-  not undone by a rollback: test the way back before the release.
+  not undone by a rollback: test the way back before the release, through two updates with
+  no restart between, and through the start after it acted.
 - A step that formats, wipes or enrolls, run again on what is already there, changes
-  nothing or stops: name what guards it.
+  nothing or stops: name what guards it, and what only the disk or the copy it writes over
+  still holds.
 - A guard for a device that goes missing is tried with the device dead while the system
   ran, not only absent at its start: what survives records the death, and may start
   without it.
-- A program that changes disks in steps is cut between them and run again, after a restart
-  too: what the first run left may still be open, or come back in another order.
+- A program that changes a system in steps is cut between them and run again, after a restart
+  too: what the first run left may still be open, half written, counted as done, or come
+  back in another order.
+- A limit or a wait inside another ends first, its stops included, with its own message: say
+  what happens between the two, and stop a trial there.
 
 ## Deployment and update
 
@@ -161,7 +176,8 @@ from one release to the next.
   documentation of that platform at its pinned version.
 - Its order: what it waits for and what it starts; it waits only for what it needs.
 - What stops it: when a device, a mount or a unit it depends on disappears, name each unit
-  that stops with it, generated ones too.
+  that stops with it, generated ones too. Try each way it ends: a stop while it works, an
+  exit 0, and what it depends on killed, closed or mute.
 - A job that a timer starts is judged against each command that works on the same resource,
   started while it runs: which one waits, stops or is refused, and the test that shows it.
 - A port is opened only on purpose.
@@ -176,8 +192,9 @@ from one release to the next.
 - Input from outside (a request, a file, a message) is validated where it enters and
   encoded where it is used; every action checks who may do it, where the user cannot
   bypass the check.
-- A step where a person lets in a key, an account or a reader shows the identity it lets
-  in, so that they can compare it with its source.
+- A step where a person lets in a key, an account or a reader, or erases a disk or a stick,
+  shows which one before it asks, so that they can compare it with its source; it is tried
+  with two that share a name.
 - A new privilege, role, permission or capability: each widens what the code that holds
   it can do.
 - A new source of code or binaries (a registry, a base image, a step of CI), or a key
@@ -207,8 +224,11 @@ from one release to the next.
 - Which test fails when the change is reverted? None means the change is not tested
   (principle 4).
 - A test that only CI runs, among the long tests, is named as such, with its job.
-- A refusal or a check of a value is tested with a value just past its edge, not only
-  with one far from it.
+- A refusal or a check of a value is tested with a value just past its edge, not only with
+  one far from it, and with a right one at the edge, taken to its end: refusals alone pass a
+  rule made too strict.
+- A rule with exceptions is tried with a wrong one: each names exactly what it excepts, and
+  fails once the facts no longer need it.
 - An assertion compares with the value its spec or decision states, written as a
   literal, never with the constant or the expression the code under test reads.
 - A test of what the code writes (a setting, a hook, a unit) compares it whole, as a
@@ -226,6 +246,8 @@ from one release to the next.
   not the rule.
 - A fixture never gives the value that the fault would give: a test that compares results
   cannot tell them apart, so it asks who set the value, or uses another one.
+- A fixture, a stand-in or a random story holds every state the real one can bring, each
+  kind of line included, and those that the code drops: no test sees what it leaves out.
 - A guard that keeps something closed is tested opening again too, by the step its message
   names.
 - A check that is moved or removed keeps what it proved before, or the change says what
@@ -233,8 +255,9 @@ from one release to the next.
 - A test that replaces a step of what it tests (a key, an enrollment, a mount) proves
   nothing of that step: the report names each step it replaces.
 - A test in a virtual machine fixes what the timing of its machine would decide, as the
-  size of the extents a cached write leaves, and checks the room left on a disk it fills:
-  one green run proves neither.
+  size of the extents a cached write leaves, checks the room left on a disk it fills, and
+  waits, with a limit, for what comes on its own, by words that nothing said before: one
+  green run proves none of them.
 - A unit test fixes what the scheduler would decide: goroutines that wake at one instant of
   a fake clock run in no order, so the one that changes what the program reads waits for it
   first, as with `synctest.Wait`; one green run does not show it.

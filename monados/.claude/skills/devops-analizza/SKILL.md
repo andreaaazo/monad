@@ -183,7 +183,7 @@ operations of a library with no deployment, for example.
 3. Local parity and developer experience: the same task on the machine of a developer
    and in CI, the setup, how a developer finds things (principle 14).
 4. Reproducibility: pinned tools, steps of CI, runner images and inputs; what still
-   floats.
+   floats, and what a pinned tool takes from the machine, seen on a bare system.
 5. Security of the pipeline, against the model of phase 3: the permissions of the token
    of each job, steps of CI pinned by their commit, a trigger that runs untrusted code
    with secrets, untrusted input injected into the commands of a job, the secrets and

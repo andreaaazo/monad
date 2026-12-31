@@ -214,7 +214,8 @@ each other gets one line in "Next", with its evidence. For each of the five:
 - Its door, by `checklist.md`: a format of kept data, or a cache that changes what users
   see, is a one-way door, with its migration plan; the run rises to full: launch now the
   two auditors of phase 4, then the critic, three subagents at most.
-- Its effort (S, M, L), its risk, how to undo it, and the files and docs it changes.
+- Its effort (S, M, L), its risk, how to undo it, the files and docs it changes, and each
+  use of what it takes away, by a search, with what replaces it.
 - Argue it as "An argued choice" of `claude_docs/README.md` says.
 
 Then, at the normal and full run levels, launch one `critic` subagent with the draft of

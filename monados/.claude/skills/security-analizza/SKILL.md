@@ -45,7 +45,8 @@ the project for its owner as if it held your own data. Hold yourself to this:
   is refused, or an input that must be rejected.
 - Evidence before opinion. Every finding names its proof: `file:line` in the repo, the
   value as it ships or runs, or a source with its version, and how sure it is: verified,
-  reproduced or inferred.
+  reproduced or inferred. That published data identify nobody is checked on their values, by
+  their shape, in every field that stays, never on the names of the fields alone.
 - Current, never from memory (principle 15). Read the sources of today in this run, as
   "Sources" says, and name what you could not verify.
 - No change for its own sake. When what exists is already the best option, say so, with

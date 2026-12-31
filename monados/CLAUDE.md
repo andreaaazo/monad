@@ -22,6 +22,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **Never run a long test on the machine of the user: long tests run in CI** (ADR 0001):
   the long tests of "Commands", and any trial longer than a couple of minutes. On it only
   the fast checks and the unit tests, unless the user asks; say what is left to CI.
+  A trial of a fault, or of what may never end, runs under a cap of memory and time: a
+  stop by the cap is a fault seen.
 - Answer the user in Italian. Everything written in the repo is in English.
 - The user writes the code. By default give snippets, verified first in a scratch copy
   outside the working tree. Edit the project only when the user explicitly asks ("fallo
@@ -44,9 +46,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   opens the pull request.
 - While the long tests are red on the default branch, the work that repairs them comes
   first, and the skills merge nothing else (ADR 0051).
-- Nothing but this file, `.claude/` and `claude_docs/` names or points to `claude_docs/` or
-  what it holds, directly or not (a path, an ADR, a report, a sentence that sends the
-  reader there): not the code, a commit, a branch, a pull request, an issue or a README.
+- Nothing but this file, `.claude/` and `claude_docs/` names or points to `claude_docs/`,
+  `.claude/` or what they hold, directly or not (a path, an ADR, a report, a skill by its
+  command, a sentence that sends the reader there): not the code, what a script writes, a
+  commit, a branch, a pull request, an issue or a README.
   A change inside it is described by what changes (ADR 0002).
 - Others may write here: read the changes not yet committed, and each new file, before
   editing; never overwrite changes that are not yours, and ask when a file differs from
@@ -64,6 +67,8 @@ project.
 - The point first, then only what the reader acts on.
 - A fact is said once, in one sentence: nothing the diff, the code, a generated file or
   another section already says.
+- Steps for a person are walked in order, on the program each names, from the state each
+  reader starts in: what each needs first, what it uses up, and that it ends.
 - No story of how it was found and no option not taken: they stay in the report or the
   ADR of the change. A claim names its source in a few words, never the trial behind it.
 - Budgets: a commit header, 72 characters; a pull request body, 200 words, 300 for a

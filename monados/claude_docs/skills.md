@@ -108,16 +108,16 @@ is what unblocks it.
 | `/consegna` | 5 | 1 | 0 | 2026-12-19: its verify failed on an untracked folder; now in a clean worktree |
 | all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
 | `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
-| `/implementa` | 1 | 35 | 0 | 2026-12-31: `update-cloud` wanted no partition before the first; tested, a line proposed |
+| `/implementa` | 1 | 35 | 0 | 2026-12-31: `update-cloud` wanted no partition before the first; tested, a line |
 | `/sre-indaga` | 0 | 1 | 0 | 2026-12-30: its cure broke three tests; tested |
-| `/progetta` | 0 | 2 | 0 | 2026-12-29: #428, a limit of 60 s inside one of 90 (#460); a line proposed |
+| `/progetta` | 0 | 2 | 0 | 2026-12-29: #428, a limit of 60 s inside one of 90 (#460); a checklist line |
 | `/devops-analizza` | 1 | 1 | 0 | 2026-12-26: Checks measured in minutes, not memory; a limit, no line |
-| `/devops-implementa` | 2 | 1 | 0 | 2026-12-30: the issues of #409 named a skill; a line proposed |
+| `/devops-implementa` | 2 | 1 | 0 | 2026-12-30: the issues of #409 named a skill; a `CLAUDE.md` line |
 
 ## Open points
 
 - `/revisiona eval` has no case yet (`claude_docs/evals/README.md`). Its cases, by the
-  user's yes (2026-12-19 to 2026-12-24), seed:
+  user's yes (2026-12-19 to 2026-12-31), seed:
   - a mark "(the user decided)" the user never gave;
   - a check that compares part of what it guards, as `.github/release.yml`'s labels;
   - a new field of every host with no rule for later VM fixtures;
@@ -136,6 +136,7 @@ is what unblocks it.
   - a design whose question waives an unnamed ADR;
   - a home file made by a program the ISO lacks;
   - a fake kernel that writes files as the program reads them;
-  - a replace refused under a scrub.
+  - a replace refused under a scrub;
+  - those of `claude_docs/reports/studies/2026-12-31-lines-whose-fault-came-back.md`.
 - #79 (2026-12-18) skipped `/revisiona` and `/consegna`; the user refused a
   sharper line of `CLAUDE.md`: propose it on recurrence.

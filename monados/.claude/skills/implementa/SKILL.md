@@ -45,14 +45,12 @@ Hold yourself to this:
 - A test of a fallback checks which one it falls back to, not only that one starts.
 - Each check that stands before a step with no way back, as an erase or an enrollment,
   has a test for each state that must stop it, one it cannot read included.
-- A test that only CI runs has each of its new steps run once before it is handed over, in
-  a machine that starts in under two minutes.
 - A step written for the owner that does by hand what the code does behind checks keeps
   each of those checks, or runs that code.
-- Steps written for a person are walked in order, from the state each reader starts in: no
-  step uses what a later one makes.
 - A step the owner runs around the code, as a deploy, runs for real in its test: a file
   edited in its place hides what that step waits for or fails on.
+- A command checks all it may refuse before it changes anything: a refusal leaves the
+  machine as it found it.
 - A command that runs part of another keeps each step the other runs around that part, or
   its doc says why not.
 - A step that a stamp or a cache key skips holds in that key every input of what it
@@ -100,12 +98,19 @@ Hold yourself to this:
   fails for each, or the handover names the line.
 - A value taken out of a fixture: each test that uses the fixture is seen to fail again on
   the fault it guards, tied to what replaces that value.
-- A new test in a virtual machine is tried here once before it is handed over, in pieces
-  of under two minutes from saved images: CI is not where its own mistakes are found.
+- The pieces of a new or changed test in a virtual machine, each under two minutes, are its
+  own functions, in its order, each from the images and the console the one before left; the
+  handover names each function that no piece ran, and each stand-in: CI is not where its own
+  mistakes are found.
+- Each test that only CI runs, and that runs code the change edits or reads what it moves,
+  lists or prints, is found by a search and named in the handover; that part of it runs
+  here first, in such pieces.
 - What an ADR says a kernel does, as a refusal that changes nothing, is tried in each
   state a machine can bring it.
-- What a trial shows of a tool the tests share is searched in every other test that uses
-  it, and written in the doc they share.
+- What a trial shows of a tool is searched in every script and test that uses it, for each
+  kind of device, and written in the doc they share.
+- Limits set by past runs are computed for every case, each one left out named with its
+  reason, and tried on each group left out in turn before they judge one that set none.
 - An increment of a design: in a scratch copy with it in place, revert each earlier
   increment alone; the code has no conflict and the unit tests pass.
 - At the full level, then launch the mutation trial of "Subagents" of

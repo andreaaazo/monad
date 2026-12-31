@@ -20,6 +20,10 @@ pins, and only the lines it needs (principle 15; ADR 0001).
 - No `WebFetch`, which returns a summary of a page, not the page; and no subagent that reads
   the web for you. `WebSearch` finds where a source lives, and never stands for it.
 - Every claim names its source: path and line, version, tag or commit, and date.
+- A control or a cure is tried with one thing changed: each other difference is named, or
+  what it shows is inferred.
+- An estimate names what it leaves out, and is held against one real run before a limit or a
+  choice rests on it.
 
 ## The tools
 

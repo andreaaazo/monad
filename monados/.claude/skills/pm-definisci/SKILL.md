@@ -56,12 +56,14 @@ yourself to this:
     rewritten as the need it serves;
   - a requirement on a part made of several kinds (keys, stores, versions) names each
     kind it covers, since a design keeps one and changes another;
+  - read together, none makes another impossible;
   - the qualities users feel are requirements too, where they matter: the latency at a
     percentile, the availability, the size, the start time, the accessibility. Each has
     its target and its source, or is marked "proposed"; `/perf-analizza` reads them as
     its budgets, and `/sre-analizza` as the ground of its objectives.
 - The smallest version first: the one that tests the riskiest assumption, and the kill
-  criteria, the result that would make us stop, set before the first result is read.
+  criteria, the result that would make us stop, set before the first result is read. A
+  criterion that needs a first use counts its date from that use, or it cannot fire.
 - Conflicts found now: a requirement that breaks a design characteristic of `README.md`,
   a principle, an ADR in force or another spec is said, with its evidence, in "To decide".
 - Product one-way doors named, with their blast radius, by the checklist of `/revisiona`
