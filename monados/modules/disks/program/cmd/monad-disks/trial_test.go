@@ -94,6 +94,7 @@ type trial struct {
 	later   map[string]string
 	layout  string
 	old     string
+	slots   map[int]string
 	gone    []string
 	late    time.Duration
 	takes   time.Duration
@@ -163,7 +164,7 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		becomes(t, root, effects[line], late)
 		becomes(t, root, keptBy(given, words), 0)
 
-		return prints[line], nil
+		return test.says(given, words, prints, line)
 	}
 	text, code = run(ctx, test.words(), &sets.Host{
 		Files: os.DirFS(root), Now: test.clock(lock, &seen),
@@ -182,10 +183,11 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		Read: func(ctx context.Context, _ string, words ...string) (string, error) {
 			return step(ctx, "read", words...)
 		},
-		Run:  runner(step),
-		Say:  sayer(lock, &seen),
-		Self: func() (string, error) { return "/self", test.lost },
-		Take: func() (string, error) { return test.holder, test.unheld },
+		Probe: runner(step),
+		Run:   runner(step),
+		Say:   sayer(lock, &seen),
+		Self:  func() (string, error) { return "/self", test.lost },
+		Take:  func() (string, error) { return test.holder, test.unheld },
 	}, 0)
 	test.goesOn(t)
 

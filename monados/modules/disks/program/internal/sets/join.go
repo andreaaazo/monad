@@ -74,7 +74,8 @@ type Hander func(ctx context.Context, command ...string) error
 // command that changes nothing, Scrub reads a part of a btrfs, Hide makes a file with no name,
 // Compare names what differs between two folders, Empty forgets what was typed at the terminal and
 // not read, and Self gives the path of this program. Disks names the program that changes the disks
-// now, and Take what keeps this one from it.
+// now, and Take what keeps this one from it. Probe runs a command whose status is
+// the answer, and hides what it says of a wrong key.
 type Host struct {
 	Files   fs.FS
 	Namer   Namer
@@ -86,6 +87,7 @@ type Host struct {
 	Hand    Hander
 	Hide    Hider
 	Now     func() time.Time
+	Probe   Runner
 	Read    Runner
 	Run     Runner
 	Scrub   Scrubber
@@ -536,8 +538,7 @@ func (host *Host) touch(
 
 func (host *Host) tries(ctx context.Context, layout *Layout, given string, key ...string) error {
 	_, openErr := host.Run(ctx, given, slices.Concat(
-		[]string{cryptsetup, unlock, "--test-passphrase"}, key,
-		[]string{"/dev/" + layout.Sets[system].Array},
+		[]string{cryptsetup, unlock, testOnly}, key, []string{layout.locked()},
 	)...)
 
 	return openErr

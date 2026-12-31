@@ -52,7 +52,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The ESP of the disk erased may hold versions of the half that is gone: its unit fails and names them, and it takes no
   turn. `nh os switch --continue-on-activation-failure`, once the copy ends, writes over them.
 - `status` names the sets it would erase, and offers it only when none misses a disk and no copy waits.
-- It says to run `stick` again: the disk kept may not know a newer one (`stick.md`).
+- It says to run `stick` again: the disk kept may have the older keys (`close.md`).
 
 ## Tests
 

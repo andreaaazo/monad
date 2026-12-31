@@ -40,8 +40,8 @@ const (
 var errOther = errors.New("the stick does not give back the key written on it")
 
 // MakeStick writes a new key on a USB stick, once the person proved the recovery passphrase and
-// read what the stick holds, and lets it open the system beside every key that opens it already.
-// A stick that opens it is left as it is.
+// read what the stick holds, and lets it open the system. A stick that opens it is left as it is.
+// Then it closes the older keys, once the person typed that too.
 func (host *Host) MakeStick(ctx context.Context, layout *Layout, device string) error {
 	if unseen := host.faces(ctx, "stick asks before it erases"); unseen != nil {
 		return unseen
@@ -51,38 +51,26 @@ func (host *Host) MakeStick(ctx context.Context, layout *Layout, device string) 
 	if unfit != nil {
 		return unfit
 	}
-	for _, out := range machine.outside(layout) {
+	outside := machine.lagging(layout, func(state string) bool { return broken(state) != "" })
+	for _, out := range outside {
 		host.Say(
 			out,
 			" is out of the system in use, and does not learn a new key: started from it, the "+
 				"server then asks for the recovery passphrase, also when this stick opens it now",
 		)
 	}
+	opens, typed, failure := false, "", error(nil)
 	if isKey {
-		if opens, unkept := host.attempts(ctx, layout); opens {
-			host.Say("nothing was written: this stick opens the system already")
-
-			return unkept
-		}
-		host.Say("the key on this stick does not open the system")
+		opens, failure = host.opensAlready(ctx, layout)
 	}
-	typed, unproved := host.proves(ctx, layout)
-	if unproved != nil {
-		return unproved
+	if !opens {
+		typed, failure = host.renews(ctx, layout, device)
 	}
-	if refusal := host.discloses(ctx, device); refusal != nil {
-		return refusal
-	}
-	ctx = context.WithoutCancel(ctx)
-	cutErr := host.cut(ctx, &server{files: host.Files}, layout.Try, nil)
-	if cutErr != nil {
-		return fmt.Errorf("nothing was erased: %w", cutErr)
-	}
-	if failure := host.writes(ctx, layout, device, typed); failure != nil {
-		return fmt.Errorf(unmade, failure, device)
+	if failure != nil {
+		return failure
 	}
 
-	return host.marks(ctx, layout, nil)
+	return host.closes(ctx, layout, typed)
 }
 
 // TryStick opens the system with the stick in the server, as a start does, and keeps whether it
@@ -92,7 +80,7 @@ func (host *Host) TryStick(ctx context.Context, layout *Layout) error {
 	if machine.keys(layout.Stick) == nil {
 		return cmp.Or(machine.failure, refuse("the key stick is not plugged in"))
 	}
-	_, failure := host.attempts(ctx, layout, "--disable-locks")
+	_, failure := host.attempts(ctx, layout, noLocks)
 
 	return failure
 }
@@ -167,13 +155,53 @@ func (host *Host) discloses(ctx context.Context, device string) error {
 	return host.consents(ctx)
 }
 
+func (host *Host) opensAlready(ctx context.Context, layout *Layout) (opens bool, failure error) {
+	opens, unkept := host.attempts(ctx, layout)
+	if opens {
+		host.Say("nothing was written: this stick opens the system already")
+
+		return true, unkept
+	}
+	host.Say("the key on this stick does not open the system")
+
+	return false, nil
+}
+
+// renews makes the stick, and gives the passphrase that it proved first.
+func (host *Host) renews(
+	ctx context.Context, layout *Layout, device string,
+) (typed string, failure error) {
+	typed, unproved := host.proves(ctx, layout)
+	if unproved != nil {
+		return "", unproved
+	}
+	if refusal := host.discloses(ctx, device); refusal != nil {
+		return "", refusal
+	}
+	ctx = context.WithoutCancel(ctx)
+	if cutErr := host.cut(ctx, &server{files: host.Files}, layout.Try, nil); cutErr != nil {
+		return "", fmt.Errorf("nothing was erased: %w", cutErr)
+	}
+	if unwritten := host.writes(ctx, layout, device, typed); unwritten != nil {
+		return "", fmt.Errorf(unmade, unwritten, device)
+	}
+
+	return typed, host.marks(ctx, layout, nil)
+}
+
 // marks keeps that the stick opened the system or, after a failure, that it did not.
 func (host *Host) marks(ctx context.Context, layout *Layout, failure error) error {
 	if failure != nil {
 		return host.cut(ctx, &server{files: host.Files}, layout.Try, failure)
 	}
-	opened := &result{Full: host.Now().UTC(), Cut: time.Time{}, Mismatches: 0, Lost: false}
-	if unkept := host.keep(ctx, layout.Try, opened); unkept != nil {
+	slots, unkept := host.slots(ctx, layout)
+	if unkept == nil {
+		unkept = host.keep(ctx, layout.Try, &result{
+			Full: host.Now().UTC(), Cut: time.Time{}, Mismatches: 0, Lost: false,
+			Keys: len(slots),
+		})
+	}
+	if unkept != nil {
 		return fmt.Errorf("the stick opens the system, but monad-disks status does not know it: %w",
 			unkept)
 	}
@@ -215,9 +243,9 @@ func (host *Host) writes(ctx context.Context, layout *Layout, device, typed stri
 	if kept != key {
 		return errOther
 	}
-	_, addErr := host.Run(ctx, typed, cryptsetup, "luksAddKey", "--batch-mode", piped,
+	_, addErr := host.Run(ctx, typed, cryptsetup, "luksAddKey", batch, piped,
 		"--new-keyfile="+partuuid+layout.Stick, "--new-keyfile-size="+size,
-		"/dev/"+layout.Sets[system].Array)
+		layout.locked())
 	if addErr != nil {
 		return addErr
 	}
@@ -246,13 +274,13 @@ func (machine *server) keys(stick string) []string {
 	return found
 }
 
-// outside gives each disk whose copy of the system md does not write.
-func (machine *server) outside(layout *Layout) []string {
+// lagging gives each disk whose copy of the system is in a state that lacks what is asked.
+func (machine *server) lagging(layout *Layout, lacks func(state string) bool) []string {
 	var out []string
 	for place := range layout.Disks {
 		for _, held := range layout.parts(&layout.Disks[place]) {
 			entry := machine.entry(held.array, held.Name)
-			if held.array == layout.Sets[system].Array && broken(machine.value(entry, role)) != "" {
+			if held.array == layout.Sets[system].Array && lacks(machine.value(entry, role)) {
 				out = append(out, held.Disk)
 			}
 		}
@@ -279,6 +307,9 @@ func readStick(files fs.FS, layout *Layout, now time.Time) (Set, error) {
 		found.Reads, found.Fresh = []string{opened + late + again}, false
 	default:
 		found.Reads = []string{opened + ", and " + unit + " tries it each month"}
+	}
+	if found.Faults == nil && kept.Keys > ways {
+		found.Reads = append(found.Reads, fmt.Sprintf(several, kept.Keys))
 	}
 
 	return found, machine.failure

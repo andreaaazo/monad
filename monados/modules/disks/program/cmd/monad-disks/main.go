@@ -47,8 +47,8 @@ const (
 	keeping   = " is kept: md copies it onto what was set aside, and monad-disks status says how " +
 		"far it is.\nIf that was the system, run nh os switch --continue-on-activation-failure " +
 		"once it says whole: until then an erased disk may not start this server.\nIf you made a " +
-		"new key stick after the disks parted, run monad-disks stick again: the disk kept may " +
-		"not know it.\n"
+		"new key stick, or closed the older ones, after the disks parted, run monad-disks stick " +
+		"again: the disk kept may not know it, and the older ones may open it.\n"
 	lookName    = "look"
 	missingName = "missing-from"
 	openName    = "open-disk"
@@ -71,8 +71,7 @@ const (
 	tryName      = "try-stick"
 	sticking     = " opens the system of this server: leave it in the server.\nRestart once near " +
 		"its screen: if it asks for the recovery passphrase, type it, then run this again with " +
-		"another stick.\nIts older key sticks still open it too, for whoever has one and a disk " +
-		"of this server: destroy those you have, once it restarted by itself.\n"
+		"another stick.\n"
 	writeName = "write-disk"
 	writing   = "--write"
 	unshare   = "unshare"
@@ -168,10 +167,15 @@ replace and keep refuse, and name the command that is missing.
 stick makes a new key stick, when the one that lets the server start alone is broken or lost.
 Name it as /dev/disk/by-id/usb-*. It asks the recovery passphrase, shows what the stick holds,
 and erases it once erase is typed. It writes a new key there, reads it back, then lets it open
-the system. Whatever opened the system before still does: an older stick, until its disks are
-formatted, and the passphrase, also when the power goes halfway: then run it again. A stick that
-opens the system already is left as it is. The server stays in use, and nothing is declared or
-deployed. It needs root and a terminal, and any other key stick of this server pulled out.
+the system. A stick that opens the system already is left as it is. The server stays in use, and
+nothing is declared or deployed. It needs root and a terminal, and any other key stick of this
+server pulled out.
+
+Then it says how many older keys still open the system, and closes them once close is typed: no
+older stick, nor a copy of one, opens a disk in use after it, and nothing brings one back. The
+recovery passphrase always stays. With any other answer, or when the terminal closes, the older
+keys stay: run it again with the new stick, which closes them. Do so also when the power goes
+halfway. A disk that is out keeps the keys that it had.
 
 An update, a join, a replace, a keep and a stick run one at a time: the second stops at once,
 and names the first. One that ended, however it ended, holds back nothing. Only a monadOS from
@@ -264,15 +268,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(
 		context.Background(), os.Interrupt, syscall.SIGHUP, syscall.SIGTERM,
 	)
-	text, code := run(ctx, os.Args[1:], &sets.Host{
-		Files: os.DirFS(root), Namer: sets.NameDevice, Claim: claim, Compare: sets.Compare,
-		Empty: func() error { return sets.Empty(os.Stdin) }, Hide: sets.Hide,
-		Ask: ask(os.Stdin, os.Stderr), Hand: hand(os.Stdin, os.Stdout, os.Stderr),
-		Now: time.Now, Read: quiet(os.Stderr), Run: command(os.Stderr), Scrub: sets.ScrubPart,
-		Self: os.Executable, Say: log.New(os.Stderr, prefix, 0).Print,
-		Disks: func() (string, error) { return turn.Disks(root) },
-		Take:  func() (string, error) { return turn.Take(root) },
-	}, os.Geteuid())
+	text, code := run(ctx, os.Args[1:], thisServer(), os.Geteuid())
 	stop()
 	output := os.Stdout
 	if code > exitStale {
@@ -450,11 +446,14 @@ func missing(host *sets.Host, version string, known []string) (text string, code
 	return strings.Join(append(disks, ""), "\n"), exitWhole
 }
 
-func quiet(output io.Writer) sets.Runner {
+// quiet says what a command said once it failed, unless its status is one of the answers.
+func quiet(output io.Writer, answers ...int) sets.Runner {
 	return func(ctx context.Context, given string, words ...string) (string, error) {
 		said := &strings.Builder{}
 		printed, runErr := command(said)(ctx, given, words...)
-		if runErr != nil {
+		ended := &exec.ExitError{}
+		isAnswer := errors.As(runErr, &ended) && slices.Contains(answers, ended.ExitCode())
+		if runErr != nil && !isAnswer {
 			_, sayErr := io.WriteString(output, said.String())
 			runErr = errors.Join(runErr, sayErr)
 		}
@@ -547,4 +546,26 @@ func status(
 	}
 
 	return strings.Join(lines, ""), code
+}
+
+func thisServer() *sets.Host {
+	return &sets.Host{
+		Files:   os.DirFS(root),
+		Namer:   sets.NameDevice,
+		Claim:   claim,
+		Compare: sets.Compare,
+		Empty:   func() error { return sets.Empty(os.Stdin) },
+		Hide:    sets.Hide,
+		Ask:     ask(os.Stdin, os.Stderr),
+		Hand:    hand(os.Stdin, os.Stdout, os.Stderr),
+		Now:     time.Now,
+		Probe:   quiet(os.Stderr, sets.WrongKey),
+		Read:    quiet(os.Stderr),
+		Run:     command(os.Stderr),
+		Scrub:   sets.ScrubPart,
+		Self:    os.Executable,
+		Say:     log.New(os.Stderr, prefix, 0).Print,
+		Disks:   func() (string, error) { return turn.Disks(root) },
+		Take:    func() (string, error) { return turn.Take(root) },
+	}
 }
