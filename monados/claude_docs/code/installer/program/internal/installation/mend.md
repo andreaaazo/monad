@@ -20,7 +20,8 @@ test sees each.
 
 ## The order
 
-1. PC: `notYet` refuses the role, as for `install`; the host has its files here. It evaluates and builds the system alone:
+1. PC: `notYet` refuses the role, as for `install`; the host has its files here, or the guide takes them from the disk
+   (`claude_docs/code/installer/steps/lost-pc.md`). It evaluates and builds the system alone:
    the script that erases is neither built nor sent.
 2. Server, `unlock`: it reads who enters the system in memory. One older than the change of `person.nix` lets the lost key in
    as root while the disk is open, so it stops. What an earlier run left open is closed. The disk is found by the labels of

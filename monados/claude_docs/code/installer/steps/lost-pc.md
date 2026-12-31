@@ -6,8 +6,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The day the PC is lost
 
-"Start Again on a New PC" of `installer/README.md`. The copy that it starts from:
-`claude_docs/code/scripts/copy.md`. What each machine carries: `claude_docs/code/modules/nix/part.md`.
+Four sections of `installer/README.md`: the server alone, the new PC, the files taken from the disk of a cloud server, the
+server with no menu. The copy that they start from: `claude_docs/code/scripts/copy.md`. What each machine carries:
+`claude_docs/code/modules/nix/part.md`.
+
+## The server alone
+
+The reserve of ADR 0195, typed on the server, from a computer that the owner trusts: it sees the password of `sudo`.
+
+- The folder is a copy of `/etc/monad`, whose files are read-only: `--no-preserve=mode`, or Nix cannot write the lock.
+  `--no-target-directory`, so that a second copy goes over the first, not inside it: to begin again, also after a lock
+  left empty by a power cut (ADR 0225), is the same command. The restart takes it away: a server keeps no home.
+- `nh` takes the host from the name of the machine (`get_hostname`, nh 4.5.2).
+- The names of the keys are at hand there: the `person.nix` of a server is written by a program, a key a line, so `sed` takes one
+  out. In the folder of the owner it may have any form: there the owner edits it.
+- The owner enters again between the test and the yes: `monad-boot confirm` takes only a connection opened after the version ran
+  (`claude_docs/code/modules/boot/confirm.md`).
+- The version before still lets the lost key in, and comes back by itself: `monad-boot retire`, then the generations, as
+  `installer repair` does (`claude_docs/code/modules/boot/retire.md`). Only when someone may have the PC: it leaves nothing to
+  go back to.
+- It fetches the code of monad, public, and nothing of another machine. The weekly cleanup takes it away.
 
 ## The new PC
 
@@ -23,13 +41,31 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   prints its own.
 - The servers know the second key alone until the first update from this PC: `ssh-add` lends it to `ssh` and `nh`.
 
+## The files on the disk of a cloud server
+
+For a server that does not start, with the copy lost or older than it: the last version holds them in `etc/monad`. Its links
+are absolute, so the `tar` of that same version reads them in a `chroot`, less the person and the notes of mode and owner that
+NixOS puts beside each file (`etc.nix`). The rescue system has another identity at the address of the server: kept in
+`known_hosts`, it would shut the server out after the mend. `installer repair` does the same at home by itself:
+`claude_docs/code/installer/program/internal/installation/repair.md`.
+
+## No menu
+
+- An older GRUB is in an older release: the owner names it by its tag, which holds its day, with
+  `nix flake lock --override-input`, in a second folder, for that server alone. `flake update` would undo it.
+- Rejected: the lock of an older copy of the folder, of any day; the two versions on the disk, since the lock wanted is of before
+  both (`claude_docs/code/modules/boot/bios.md`).
+
 ## Tests
 
-- `scripts/test_copy.py` types the command that opens the copy; `scripts/test_lost_pc.py` runs the `tar`, on files like those of a
-  server, a secret too.
+- `update-alone` types the first two sections: `claude_docs/code/modules/boot/remote.md`.
+- `scripts/test_copy.py` types the command that opens the copy; `scripts/test_lost_pc.py` the two `tar`, on files like those of a
+  server and of a disk, a secret too.
+- `cloud-uefi` types the third, then mends with those files: `claude_docs/code/installer/vm-test/cloud.md`.
+- `iso` of nix-unit: the commands of the server alone, word for word and in order.
 
 ## Open points
 
-- The other steps were never typed, nor on a real machine: a virtual machine that types them, and the update of a server
-  without the PC from its own files, come next. Until then that section sends here.
+- Nothing here ran on a real machine, nor from macOS.
+- The section with no menu was never followed; `nix flake lock` with a tag was (trial).
 - The person is edited by hand: a lost key left there enters again. The steps show the keys of the server first.
