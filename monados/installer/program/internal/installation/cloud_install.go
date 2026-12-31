@@ -50,7 +50,7 @@ Done. %[1]s is installed, and restarts now. The log of this installation is kept
    Answer yes only if it shows the identity above. If it warns that the identification has
    changed, run ssh-keygen -R %[2]s, then ssh again: it asks, and you compare.
 3. On a new branch, run in monados/:
-     git -C .. add %[6]s
+     git add %[6]s
      task secrets:check
    When %[1]s reads a secret, the last one says what to run next. Then commit, and open a pull
    request. Until it is in the branch stable, no update of %[1]s works.

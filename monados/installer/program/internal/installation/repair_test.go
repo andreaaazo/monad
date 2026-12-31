@@ -207,8 +207,8 @@ func TestRepairStopsBeforeItWrites(t *testing.T) {
 			t *testing.T, server *owned,
 		) {
 			t.Helper()
-			drop(t, server.paths.Working+".iso/monados/hosts/trial")
-			drop(t, server.paths.Target+"/persist/monad/monados/hosts/trial")
+			drop(t, carried(server.paths)+"/hosts/trial")
+			drop(t, server.paths.Target+"/persist/monad/hosts/trial")
 		},
 		"this host is not a server": func(t *testing.T, server *owned) {
 			t.Helper()
@@ -253,9 +253,9 @@ func TestRepairTakesTheFilesThatTheISOLacksFromTheDisks(t *testing.T) {
 	t.Parallel()
 
 	server := mending(t, func(server *owned) {
-		drop(t, server.paths.Working+".iso/monados/hosts/trial")
+		drop(t, carried(server.paths)+"/hosts/trial")
 	})
-	kept := read(t, server.paths.Working+"/monados/hosts/trial/host.nix")
+	kept := read(t, server.paths.Working+"/hosts/trial/host.nix")
 	if server.failure != nil || kept != "from the disks" {
 		t.Errorf("Repair() = %v, and works on %q", server.failure, kept)
 	}
@@ -513,8 +513,8 @@ func mending(t *testing.T, change func(server *owned)) *owned {
 			write(t, target+start+"/monados/turn", "turn=1798568420")
 			write(t, target+start+"/monados/b/kernel", "cut short")
 		}
-		write(t, server.paths.Working+".iso/monados/hosts/trial/host.nix", "from the ISO")
-		write(t, target+"/persist/monad/monados/hosts/trial/host.nix", "from the disks")
+		write(t, carried(server.paths)+"/hosts/trial/host.nix", "from the ISO")
+		write(t, target+"/persist/monad/hosts/trial/host.nix", "from the disks")
 		server.fake.answers["chroot"] = keyOf("K") + "\n"
 		server.fake.answers["loadkeys"], server.fake.answers[writeKeyRun] = "", ""
 		server.fake.answers["nix-instantiate"] = `{"role": {"server": {}}}`

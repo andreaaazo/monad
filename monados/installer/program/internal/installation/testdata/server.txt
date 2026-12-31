@@ -1,8 +1,8 @@
-Wrote monados/hosts/trial/facter.json.
+Wrote hosts/trial/facter.json.
 
-monados/hosts/trial/host.nix is new.
+hosts/trial/host.nix is new.
 
-Wrote monados/hosts/trial/host.nix:
+Wrote hosts/trial/host.nix:
 
 { written = true; }
 
@@ -90,7 +90,7 @@ Before you turn it off, take a photo of this. Your own computer needs it, once t
    Answer yes only if it shows the identity above. If it warns that the identification has
    changed, run ssh-keygen -R ADDRESS, then ssh again: it asks, and you compare.
 3. In your copy of https://github.com/alice/digit, on a new branch, run in monados/:
-     scp -r alice@ADDRESS:/persist/monad/monados/hosts/trial hosts/
+     scp -r alice@ADDRESS:/persist/monad/hosts/trial hosts/
      git add hosts/trial
      task secrets:check
    When trial reads a secret, the last one says what to run next. Then commit, and open a pull
