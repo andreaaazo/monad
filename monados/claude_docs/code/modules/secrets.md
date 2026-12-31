@@ -74,7 +74,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - No consumer yet. The first says how to make a value, and starts its service as `path` says. Its host chooses the file, by text and not by a path, since the installer rewrites `host.nix` (trial).
-  It settles too which one wins on a workstation installed again: the `cp` of the last screen keeps the ISO's.
 - No `sync` opens a file with no machine, given to another person (trial).
 - A VM of a host that reads a value needs the test key (`core/vm.nix`).
 - If GitGuardian flags `vm-test/key.txt`: a test credential (the user decided).
