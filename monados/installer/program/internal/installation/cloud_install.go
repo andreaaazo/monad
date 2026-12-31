@@ -51,6 +51,9 @@ Done. %[1]s is installed, and restarts now. The log of this installation is kept
    changed, run ssh-keygen -R %[2]s, then ssh again: it asks, and you compare.
 3. Keep the folder where you ran this: you update %[1]s from it. It names your keys and what each
    machine is made of: put it in no public repository.
+4. Copy that folder again to the stick that you keep away from this PC. If this PC is lost, nothing
+   else mends %[1]s. In the folder, with where the stick is mounted for STICK, run:
+     nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- STICK
 `
 
 // ErrLost says that the PC does not know whether the erase began.

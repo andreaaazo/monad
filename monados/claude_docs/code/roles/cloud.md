@@ -25,8 +25,7 @@ at home, less what only the home has.
 - A service is a slice, turned on in `cloud.nix`, or in `base.nix` for both servers. It opens
   its own port; its data go in `monad.disks.data.fast`, `/persist/fast` as at home, here a
   subvolume.
-- It differs from the server at home in seven things: the disk, the start by BIOS too
-  (`claude_docs/code/modules/boot/bios.md`), the menu of 30 seconds, for a web
+- It differs from the server at home in six things: the disk, the menu of 30 seconds, for a web
   console, the way back by a switch, the answers to the whole Internet, no `firmware`, since NixOS puts no
   `linux-firmware` on a virtual machine, and no `power.server`, since the host rules the processor.
 
@@ -78,12 +77,9 @@ at home, less what only the home has.
 
 ## Open points
 
-- The installer refuses it (`notYet`) until the blockers of
-  `claude_docs/reports/reliability/2026-12-31-prr-the-first-cloud-server.md` are gone, and increment 9 of ADR 0194
-  is in.
 - No disk of Hyper-V or Xen.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.
 - No monthly scrub, as on every machine of one disk: no second copy would mend a rotten
   block.
-- Not tried: a provider.
+- Not tried: a provider. What its owner accepts: ADR 0231.

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0164. A cloud server is built on the PC the first time, and makes its own secrets
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Date: 2026-12-30
 - Area: `installer`, `modules/disks`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated

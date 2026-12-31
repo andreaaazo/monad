@@ -27,7 +27,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- GRUB by UEFI, the cloud's by BIOS too (`boot/bios.md`); Plymouth after the choice
+- GRUB by UEFI, a server's by BIOS too (`boot/bios.md`); Plymouth after the choice
   (the user decided), the prompt included (trial).
 - `configurationLimit = 3` (the user decided), `monad.boot.versions` for the Nix slice
   (`claude_docs/code/modules/nix.md`).

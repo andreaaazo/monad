@@ -6,6 +6,7 @@
   keys,
   lib,
   pkgs,
+  uefi,
 }:
 let
   platform = pkgs.runCommand "grub-i386-pc" { } ''
@@ -17,9 +18,12 @@ let
   modules = lib.filter (name: !(lib.hasPrefix "efi" name)) (
     import ./image-modules.nix
   );
+
+  stamp = "EFI/monados/bios";
 in
 pkgs.writeShellApplication {
   name = "monad-boot-bios";
+  passthru = { inherit stamp uefi; };
   inheritPath = false;
   runtimeInputs = [
     pkgs.coreutils
@@ -28,10 +32,12 @@ pkgs.writeShellApplication {
     pkgs.util-linux
   ];
   runtimeEnv = {
-    MONAD_EARLY = "${./grub/early.cfg}";
+    MONAD_EARLY = "${./bios.cfg}";
     MONAD_KEYS = keys;
     MONAD_MODULES = modules ++ [ "biosdisk" ];
     MONAD_PLATFORM = "${platform}";
+    MONAD_STAMP = stamp;
+    MONAD_UEFI = uefi;
   };
   text = builtins.readFile ./bios.sh;
 }

@@ -38,7 +38,8 @@ const (
 		"device": {"hex": "5689"}}], "usb": [{"vendor": {}}],
 		"cpu": [{"model": 1, "model_name": "New"}],
 		"disk": [{"model": "Fast", "serial": "` + serial + `"}], "system": {"model": "PC"}}}`
-	serial = "S7KHNJ0X000000X"
+	serial   = "S7KHNJ0X000000X"
+	uefiFile = "sys/firmware/efi/fw_platform_size"
 )
 
 var (
@@ -487,6 +488,7 @@ func mounted(target string) fstest.MapFS {
 			"23 22 0:21 /@persist " + filepath.Join(target, "persist") +
 			" rw - btrfs /dev/mapper/main rw\n",
 		"proc/vmstat": "oom_kill 3\n",
+		uefiFile:      "64\n",
 	} {
 		system[name] = &fstest.MapFile{Data: []byte(content)}
 	}

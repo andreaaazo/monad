@@ -14,6 +14,7 @@
     ./folder
     ./graphics
     ./headless
+    ./health
     ./home
     ./journal
     ./keyboard

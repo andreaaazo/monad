@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  bios,
   choose,
   config,
   hostPkgs,
@@ -47,7 +48,7 @@ let
   ) (lib.attrNames sizes)
   ++ [
     "-device ich9-ahci,id=sata"
-    "-device ide-hd,drive=slow,bus=sata.0,serial=slow,rotation_rate=1"
+    "-device ide-hd,drive=slow,bus=sata.0,serial=slow,rotation_rate=1${lib.optionalString bios ",bootindex=1"}"
     "-device nvme,drive=quick,serial=quick"
     "-device nvme,drive=other,serial=other"
     "-device qemu-xhci"
@@ -55,9 +56,10 @@ let
   ];
 in
 {
-  name = "installer-server";
+  name = if bios then "installer-bios" else "installer-server";
 
   passthru.pieces = {
+    installer-bios = "install_by_bios(installer, create_machine, sizes, paths)";
     installer-cut = "cut_format(installer, create_machine, sizes, paths)";
     installer-cut-start = "cut_starts(installer, create_machine, sizes, paths)";
     installer-repair = "repair_pair(installer, create_machine, sizes, paths)";
@@ -91,7 +93,7 @@ in
         networkingOptions = lib.mkForce [ "-nic none -device e1000e,romfile=" ];
         options = disks;
       };
-      useEFIBoot = true;
+      useEFIBoot = !bios;
     };
   };
 

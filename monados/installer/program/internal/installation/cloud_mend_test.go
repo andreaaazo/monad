@@ -12,8 +12,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
 const (
@@ -57,6 +55,7 @@ func TestMendCloudAsksNoQuestionOfTheHostAndErasesNothing(t *testing.T) {
 		"\n  identity of trial: " + identity + "\n", "Run: ssh alice@" + serverAddress + "\n",
 		"leave the menu that it shows\n   first. When it asks",
 		"3. Keep this folder, with what you changed", "from an older copy of it lets a lost key in",
+		"4. Copy it again to the stick", "delete the older copies there", toTheStick,
 	} {
 		if said := human.said[len(human.said)-1]; !strings.Contains(said, told) {
 			t.Errorf("MendCloud() does not end with %q:\n%s", told, said)
@@ -131,11 +130,11 @@ func TestMendCloudTakesAnInstalledCloudServerAlone(t *testing.T) {
 	t.Parallel()
 
 	for told, change := range map[string]func(started *Installation, fake *programs){
-		errNoCloud.Error(): func(started *Installation, _ *programs) {
-			started.image.Schema.Fields["role"] = &schema.Field{NotYet: []string{cloudRole}}
-		},
-		"this folder has no such host: run this in the one that has it, " +
-			hostNix: func(started *Installation, _ *programs) {
+		"this folder has no such host: run this in the one that has it, or first take its files" +
+			" from the disk of the server, by the last steps of the section of" +
+			" installer/README.md that sent you here. It has no " + hostNix: func(
+			started *Installation, _ *programs,
+		) {
 			remove(t, filepath.Join(started.paths.Working, hostNix))
 		},
 		errNoRole.Error(): func(_ *Installation, fake *programs) {

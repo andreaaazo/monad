@@ -27,7 +27,15 @@ func TestNothingStartsForAHostThatCannotBeInstalled(t *testing.T) {
 		said:  hostNix + " has the role server, which is right, and needs a newer USB stick,",
 	}
 
+	elsewhere := refusal{
+		cause: errElsewhere,
+		said:  hostNix + " has the role cloud. Do it from your PC, by the steps on the cloud",
+	}
+
 	for host, want := range map[string]refusal{
+		`{"role": {"cloud": {}}}`:                        elsewhere,
+		`{"role": {"cloud": null, "server": {}}}`:        elsewhere,
+		`{"placeholder": true, "role": {"cloud": {}}}`:   invented,
 		`{"placeholder": true}`:                          invented,
 		`{"placeholder": "yes"}`:                         invented,
 		`{"placeholder": null}`:                          invented,

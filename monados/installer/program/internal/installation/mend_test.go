@@ -209,24 +209,39 @@ func TestUnlockAsksBeforeItChangesTheAddresses(t *testing.T) {
 
 	const (
 		card  = "02:00:00:00:00:01"
-		none  = "  none: DHCP gives them\n"
 		other = "  MACAddress " + card + "\n  Address 198.51.100.7/32\n"
 	)
+	asked := func(dhcp, routers string) string {
+		return "[Match]\nMACAddress=" + card + "\n\n[Network]\nDHCP=" + dhcp +
+			"\nIPv6AcceptRA=" + routers + "\nAddress=192.0.2.7/24\n" +
+			"\n[Route]\nGateway=192.0.2.1\nGatewayOnLink=yes\n"
+	}
 	for name, test := range map[string]struct{ held, found, card, answers, want, asks string }{
-		"DHCP then and now": {},
-		"the same":          {held: oldNetwork, found: oldNetwork, want: oldNetwork},
+		"the same": {held: oldNetwork, found: oldNetwork, want: oldNetwork},
+		"none on the disk": {
+			found: oldNetwork, want: oldNetwork,
+			asks: "It takes the one that cloud reach found:\n" + toldNetwork,
+		},
 		"another": {
 			held: oldNetwork, found: newNetwork, answers: "yes change", want: newNetwork,
-			asks: toldNetwork + "Those that cloud reach found:\n" + other,
+			asks: toldNetwork + "The one that cloud reach found:\n" + other,
 		},
-		"a first one": {
-			found: oldNetwork, answers: "change", want: oldNetwork,
-			asks: none + "Those that cloud reach found:\n" + toldNetwork,
+		"asked of the network now": {
+			held: asked("no", "no"), found: asked("ipv6", "yes"), answers: "keep",
+			card: card, want: asked("no", "no"),
+			asks: "  DHCP no\n  IPv6AcceptRA no\n  Address 192.0.2.7/24\n  Gateway 192.0.2.1\n" +
+				"The one that cloud reach found:\n" +
+				"  MACAddress " + card + "\n  DHCP ipv6\n  IPv6AcceptRA yes\n" +
+				"  Address 192.0.2.7/24\n  Gateway 192.0.2.1\n" +
+				"DHCP and IPv6AcceptRA say what the server still asks",
 		},
-		"not wanted": {found: oldNetwork, answers: "keep", asks: none},
-		"hidden":     {held: oldNetwork, card: card, answers: "keep", want: oldNetwork, asks: none},
+		"hidden": {
+			held: oldNetwork, found: newNetwork, card: card, answers: "keep", want: oldNetwork,
+			asks: other,
+		},
 		"of another card": {
-			held: oldNetwork, card: "02:00:00:00:00:02", answers: "keep change", asks: none,
+			held: oldNetwork, found: newNetwork, card: "02:00:00:00:00:02",
+			answers: "keep change", want: newNetwork, asks: other,
 		},
 	} {
 		answers := strings.Fields(test.answers)
@@ -241,12 +256,13 @@ func TestUnlockAsksBeforeItChangesTheAddresses(t *testing.T) {
 func TestUnlockStopsOnAddressesItCannotReadOrAskAbout(t *testing.T) {
 	t.Parallel()
 
-	for _, held := range []string{networkFile + "/is", networkFile} {
+	for held, asks := range map[string]bool{networkFile + "/is": false, networkFile: true} {
 		server := onOwn(t, (*Installation).Unlock, func(server *owned) {
 			write(t, server.paths.Target+held, oldNetwork)
 			server.human.stop = &fault{at: "type keep"}
 		})
-		if server.failure == nil || errors.Is(server.failure, ErrBegun) || server.hasPassword() {
+		if server.failure == nil || errors.Is(server.failure, ErrBegun) || server.hasPassword() ||
+			server.says("type keep") != asks {
 			t.Errorf("%s: Unlock() = %v", held, server.failure)
 		}
 	}

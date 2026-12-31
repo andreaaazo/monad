@@ -46,11 +46,22 @@
       cloud =
         bios:
         driver {
-          inherit bios inMemory;
+          inherit bios choose inMemory;
           inherit (offline) sources;
           inherit (self'.packages) cloud;
           reference = offline.cloud;
         } ../installer/vm-test/cloud.nix;
+
+      server =
+        bios:
+        driver (
+          offline
+          // {
+            inherit bios choose;
+            inherit (self'.packages) installer;
+            inherit (config.flake.nixosModules) slices;
+          }
+        ) ../installer/vm-test/server.nix;
 
       tests = self'.legacyPackages.test-slice.entries;
 
@@ -80,6 +91,7 @@
           boot-parts = slice ../modules/boot/vm-test/parts.nix;
           boot-server = slice ../modules/boot/vm-test/server.nix;
           cloud-bios = cloud true;
+          inherit (pieces tests.cloud-bios) cloud-mended;
           cloud-uefi = cloud false;
           disks = slice ../modules/disks/vm-test/machines.nix;
           inherit (pieces tests.disks-read) disks-closed;
@@ -97,20 +109,15 @@
           disks-stick = slice ../modules/disks/vm-test/stick.nix;
           disks-true-keys = slice ../modules/disks/vm-test/true-keys.nix;
           folder = slice ../modules/folder/vm-test/machines.nix;
+          health = slice ../modules/health/vm-test/machines.nix;
           home = slice ../modules/home/vm-test/machines.nix;
+          installer-bios = server true;
           inherit (pieces tests.installer-server)
             installer-cut
             installer-cut-start
             installer-repair
             ;
-          installer-server = driver (
-            offline
-            // {
-              inherit choose;
-              inherit (self'.packages) installer;
-              inherit (config.flake.nixosModules) slices;
-            }
-          ) ../installer/vm-test/server.nix;
+          installer-server = server false;
           installer-workstation = driver (
             offline // { inherit (self'.packages) installer; }
           ) ../installer/vm-test/workstation.nix;
@@ -121,7 +128,7 @@
           server-wide = slice ../modules/boot/vm-test/wide.nix;
           ssh = slice ../modules/ssh/vm-test/machines.nix;
           update-cloud = slice ../modules/boot/vm-test/cloud.nix;
-          inherit (pieces tests.update-remote) update-cut;
+          inherit (pieces tests.update-remote) update-alone update-cut;
           inherit (pieces tests.update-running) update-hung;
           inherit (pieces tests.update-shut-out) update-restarted;
           update-remote = slice ../modules/boot/vm-test/remote.nix;

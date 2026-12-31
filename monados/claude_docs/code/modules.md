@@ -27,6 +27,7 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 | `folder/` | the folder's history |
 | `graphics/` | the drivers of the graphics cards |
 | `headless/` | nobody at the screen |
+| `health/` | what is wrong, told at the login |
 | `home/` | the settings and programs of the person |
 | `journal/` | a journal on the disk, with its limits |
 | `keyboard/` | the keyboard layout |
@@ -85,7 +86,6 @@ One layout for all, decided by the user.
   the topic would be on for every machine.
 - `tests/slices.nix` evaluates `modules/` alone, every slice off, and fails if anything
   outside `monad` is set.
-- A setting with no obviously right value has no default, so the role must state it.
 
 ## How the slices use each other
 
@@ -112,7 +112,7 @@ One layout for all, decided by the user.
   (`/persist/monad`).
 - A slice asserts the fact of NixOS it needs, not the slice that gives it:
   `persistence` that resolvconf is off, a time zone set and accounts immutable; `boot`
-  that the ESP is mounted; `nix` that GRUB is the boot loader.
+  that the ESP is mounted; `nix` that GRUB is the boot loader; `health` that chrony runs.
 
 ## `modules/default.nix`
 

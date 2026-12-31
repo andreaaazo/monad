@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0112. A start that fails restarts a server only until its disks are open
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Date: 2026-12-25
 - Area: `modules/boot`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated; **to be confirmed by

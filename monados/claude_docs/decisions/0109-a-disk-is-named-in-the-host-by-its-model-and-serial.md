@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0109. A disk is named in the host by its model and serial
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Date: 2026-12-25
 - Area: `modules/disks`, `installer`, `hosts`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated. The user confirms it

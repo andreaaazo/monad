@@ -36,7 +36,6 @@ in
       (import ./base.nix { inherit config; })
       {
         boot.server = {
-          bios = true;
           menu = 30;
           wayBack = "switch";
         };

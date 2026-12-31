@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0108. A server whose disks ran apart starts the half that holds its version, and writes over neither
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Date: 2026-12-25
 - Area: `modules/disks`, `modules/boot`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated; **the command that
