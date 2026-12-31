@@ -22,6 +22,7 @@ FLAGS = (
     "--flake-registry",
     "",
 )
+PLAN = "plan: plan"
 NAMES = "machines: builtins.attrNames machines"
 SAYS = """machines: builtins.mapAttrs (_: machine: {
   inherit (machine.config.monad.host) facter name recipient timeZone;
@@ -30,12 +31,10 @@ SAYS = """machines: builtins.mapAttrs (_: machine: {
   person = machine.config.monad.nix.part.people;
   revision = machine.config.system.configurationRevision;
 }) machines"""
+ISOS = """packages: builtins.mapAttrs (_: iso: iso.drvPath)
+  (removeAttrs packages [ "cloud" ])"""
 BUILDS = "machine: machine.config.system.build.toplevel.drvPath"
 RECIPE = "package: package.drvPath"
-KEY = (
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI"
-    "HBsYWNlaG9sZGVyOiBub2JvZHkgaGFzIHRoaXMga2V5"
-)
 MAKES = """machine: let inherit (machine.config.environment) etc; in {
   built = machine.config.system.build.toplevel.drvPath;
   carries = builtins.listToAttrs (builtins.concatMap (name:
@@ -48,6 +47,7 @@ MAKES = """machine: let inherit (machine.config.environment) etc; in {
       ];
     } ]) (builtins.attrNames etc));
 }"""
+KEY = f"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI{'A' * 43}"
 KEYED = f'{{ sshKeys.laptop = "{KEY}"; }}'
 OTHERS = "of-the-others"
 PRIVATE = ("alice@example.org", OTHERS)
@@ -167,6 +167,15 @@ class Folder(unittest.TestCase):
     ) -> object:
         return json.loads(STORE.sub("", self.ask(apply, name, of=of).stdout))
 
+    def give(self, folder: str) -> None:
+        self.write(
+            "flake.nix",
+            f"{{ outputs = {{ monad, self }}: monad.lib.machines {folder}; }}",
+        )
+
+    def plan(self) -> object:
+        return json.loads(self.ask(PLAN, of="lib.secrets.plan").stdout)
+
     def version(self) -> str:
         asked = ("eval", "--json", "path:.#version")
         return self.run_in(self.folder, "nix", *FLAGS, *asked).stdout.strip()
@@ -274,9 +283,92 @@ class FolderTest(Folder):
         self.add_person("bob")
         self.assertEqual(before, self.reads(BUILDS, ".web"))
 
+    def test_the_folder_says_who_reads_its_secrets(self) -> None:
+        self.assertEqual({}, self.plan())
+        self.add_host("web")
+        self.add_person("alice")
+        self.assertEqual({}, self.plan())
+        self.write("hosts/web/key.pub", "age1pq1web")
+
+        reader = {"recipient": "age1pq1web", "enc": "trial"}
+        self.write(
+            "people/alice/mail.sops.json",
+            json.dumps({"sops": {"age": [reader]}}),
+        )
+        self.assertIn(
+            "there is no people/alice/owner.pub",
+            self.ask(PLAN, of="lib.secrets.plan", status=1).stderr,
+        )
+        self.write("people/alice/owner.pub", "age1pq1alice")
+        plan = {
+            "people/alice/mail.sops.json": {
+                "add": {"the owner": "age1pq1alice"},
+                "owner": {
+                    "file": "people/alice/owner.pub",
+                    "key": "age1pq1alice",
+                },
+                "remove": ["age1pq1web"],
+            }
+        }
+        for given in ("./.", "self"):
+            with self.subTest(given):
+                self.give(given)
+                self.assertEqual(plan, self.plan())
+
+    def test_a_reader_that_left_warns_and_changes_no_machine(self) -> None:
+        self.add_host("web")
+        self.add_person("alice")
+        self.write("hosts/web/key.pub", "age1pq1web")
+        self.write("people/alice/owner.pub", "age1pq1alice")
+        before = self.ask(BUILDS, ".web")
+        self.assertNotIn("monad.secrets", before.stderr)
+        readers = [
+            {"recipient": key, "enc": "trial"}
+            for key in ("age1pq1alice", "age1pq1stolen")
+        ]
+        self.write(
+            "people/alice/mail.sops.json",
+            json.dumps({"sops": {"age": readers}}),
+        )
+        after = self.ask(BUILDS, ".web")
+        self.assertEqual(before.stdout, after.stdout)
+        self.assertEqual(1, after.stderr.count("monad.secrets: whoever"))
+        self.assertIn(
+            "alice/mail.sops.json, by the key that ends in ge1pq1stolen.",
+            after.stderr,
+        )
+
+    def test_the_folder_starts_the_command_of_its_secrets(self) -> None:
+        asked = ("--no-write-lock-file", "--override-input", "monad", MONAD)
+        said = self.run_in(
+            self.folder,
+            *("nix", *FLAGS, "run", *asked, "path:.#secrets", "--", "--help"),
+        ).stdout
+        self.assertTrue(said.startswith("Usage: nix run path:.#secrets"), said)
+
+    def test_an_iso_holds_the_people_and_its_own_host_alone(self) -> None:
+        def isos() -> dict[str, str]:
+            asked = self.ask(ISOS, of="packages.x86_64-linux")
+            return dict(json.loads(asked.stdout))
+
+        self.add_host("web")
+        self.add_person("alice")
+        before = isos()
+        self.assertEqual({"iso", "iso-web"}, set(before))
+        self.write("people/alice/owner.pub", "age1pq1alice")
+        self.write("people/alice/deep/wifi.sops.json", "{ }")
+        self.assertEqual(before, isos())
+        self.add_host("attic")
+        after = isos()
+        self.assertEqual(before, {name: after[name] for name in before})
+        self.assertEqual({"iso", "iso-attic", "iso-web"}, set(after))
+        self.assertEqual(3, len(set(after.values())))
+        self.give("self")
+        self.assertEqual(set(after), set(isos()))
+
     def test_the_folder_gives_the_command_of_the_cloud(self) -> None:
         output = "packages.x86_64-linux"
-        self.assertEqual(["cloud"], self.reads(NAMES, of=output))
+        self.assertEqual(["cloud", "iso"], self.reads(NAMES, of=output))
         self.assertEqual(
             self.run_in(
                 MODULE,
@@ -290,7 +382,7 @@ class FolderTest(Folder):
         )
 
     def test_the_folder_gives_each_person_a_system_in_memory(self) -> None:
-        self.add_person("alice", f'{{ sshKeys.laptop = "{KEY}"; }}')
+        self.add_person("alice", KEYED)
         self.add_person("bob")
         self.assertEqual(["alice", "bob"], self.reads(NAMES, of="lib.inMemory"))
         self.assertRegex(
@@ -363,11 +455,7 @@ class FolderTest(Folder):
         self.fill("server")
         for given in ("./.", "self"):
             with self.subTest(given):
-                self.write(
-                    "flake.nix",
-                    f"{{ outputs = {{ monad, self }}:"
-                    f" monad.lib.machines {given}; }}",
-                )
+                self.give(given)
                 built = str(self.reads(BUILDS, ".web"))
                 self.assertEqual({}, self.holding(built))
 
@@ -432,9 +520,12 @@ class GuideTest(Folder):
                 release.write_text(
                     f"{{ outputs = _: {{ version = {version}; }}; }}"
                 )
+                if told:
+                    told.append(self.version())
+                self.run_in(self.folder, *moves)
+                self.assertTrue((self.folder / "flake.lock").exists())
                 told.append(self.version())
-            self.run_in(self.folder, *moves)
-            self.assertEqual(["1", "1", "2"], [*told, self.version()])
+            self.assertEqual(["1", "1", "2"], told)
 
     def test_a_person_written_as_the_guide_says_enters_a_cloud_server(
         self,

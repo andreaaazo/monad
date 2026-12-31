@@ -21,43 +21,37 @@ import (
 )
 
 const (
-	ageKeygen       = "age-keygen"
-	eraseWord       = "erase"
-	gigabyte        = 1_000_000_000
-	logFile         = 0o600
-	mebibyte        = 1 << 20
-	outputFlag      = "--output"
-	privateFile     = 0o400
-	privateFolder   = 0o700
-	quietFlag       = "--quiet"
-	revisionSetting = "monad.revision"
-	gnupgBatch      = "--batch"
-	gnupgHome       = "--homedir"
-	gnupgProgram    = "gpg"
-	grubKey         = "grub.pub"
-	keyLoader       = "loadkeys"
-	keyMaker        = "ssh-keygen"
-	leastPassword   = 15
-	rootFlag        = "--root"
-	wholeHash       = `^\$y\$[./A-Za-z0-9]+\$[./A-Za-z0-9]{0,86}\$[./A-Za-z0-9]{43}\n$`
+	ageKeygen     = "age-keygen"
+	eraseWord     = "erase"
+	gigabyte      = 1_000_000_000
+	logFile       = 0o600
+	mebibyte      = 1 << 20
+	outputFlag    = "--output"
+	privateFile   = 0o400
+	privateFolder = 0o700
+	quietFlag     = "--quiet"
+	gnupgBatch    = "--batch"
+	gnupgHome     = "--homedir"
+	gnupgProgram  = "gpg"
+	grubKey       = "grub.pub"
+	keyLoader     = "loadkeys"
+	keyMaker      = "ssh-keygen"
+	leastPassword = 15
+	rootFlag      = "--root"
+	wholeHash     = `^\$y\$[./A-Za-z0-9]+\$[./A-Za-z0-9]{0,86}\$[./A-Za-z0-9]{43}\n$`
 )
 
 const nextFormat = `
 Done. Remove the USB stick and run: reboot
-The log of this installation is kept at %s.
-` + tieFormat
+The log of this installation is kept at %[3]s.
+` + folderFormat
 
-const tieFormat = `
-After the first login, tie the repository to the one on GitHub:
-  cd %s
-  git fetch origin
-  git reset --quiet "$(git config get %s)" &&
-    git ls-files --deleted -z ':(attr:export-ignore)' | git checkout-index -z --stdin
-  git branch --set-upstream-to=origin/main
-Then git status shows what the installer wrote, with the public key of the machine in
-key.pub: send it with a pull request, and on its branch, on your PC, in monados/, run
-task secrets:check: when this machine reads a secret, it says what to run next.
-Once the branch stable there has it, nh os switch updates this machine.`
+const folderFormat = `
+After the first login your folder is %[2]s, with the files of %[1]s. Whenever you want
+the newest release, run: nh os switch --update
+If another PC or disk has your folder too, bring what this one lacks, as your other
+hosts and your secrets, and from then on change this folder alone:
+  cp --recursive --update=none <the other folder>/. %[2]s`
 
 const longPasswordFormat = "\nPassword of %s, for sudo and for the console of the provider," +
 	" %d characters or more"
@@ -282,29 +276,17 @@ func (todo *job) askErase(ctx context.Context, question string) error {
 	return nil
 }
 
-func (todo *job) copyRepository(ctx context.Context) error {
+func (todo *job) copyFolder(ctx context.Context) error {
 	if todo.plan.Server != nil {
 		return todo.copyHost(ctx)
 	}
 
 	target := filepath.Join(todo.paths.Target, todo.plan.Repository)
-	if copyErr := os.CopyFS(target, os.DirFS(todo.copied())); copyErr != nil {
+	if copyErr := os.CopyFS(target, os.DirFS(todo.paths.Working)); copyErr != nil {
 		return copyErr
 	}
 
-	for _, arguments := range [][]string{
-		{"init", quietFlag, "--initial-branch=main"},
-		{"remote", addWord, "origin", todo.plan.Origin},
-		{"config", "set", revisionSetting, todo.image.Revision},
-	} {
-		words := append([]string{"-C", target}, arguments...)
-		gitErr := todo.programs.Run(ctx, gitProgram, words...)
-		if gitErr != nil {
-			return fmt.Errorf("prepare Git: %w", gitErr)
-		}
-	}
-
-	return todo.giveRepository(target)
+	return todo.giveFolder(target)
 }
 
 func (todo *job) eraseDisks(ctx context.Context) error {
@@ -343,7 +325,7 @@ func (todo *job) forgetKey(context.Context) error {
 	return nil
 }
 
-func (todo *job) giveRepository(target string) (err error) {
+func (todo *job) giveFolder(target string) (err error) {
 	copied, openErr := os.OpenRoot(target)
 	if openErr != nil {
 		return fmt.Errorf("open the copy: %w", openErr)
@@ -399,29 +381,23 @@ func (todo *job) loadKeys(ctx context.Context) error {
 	return todo.programs.Run(ctx, keyLoader, todo.plan.KeyMap)
 }
 
-// copied is where the ISO copies its repository, which holds the working folder.
-func (installation *Installation) copied() string {
-	return filepath.Dir(installation.paths.Working)
-}
+func (installation *Installation) openFolder() (*os.Root, error) {
+	working := installation.paths.Working
 
-func (installation *Installation) openRepository() (*os.Root, error) {
-	copied := installation.copied()
-
-	if _, statErr := os.Stat(copied); errors.Is(statErr, fs.ErrNotExist) {
-		partial := copied + ".partial"
+	if _, statErr := os.Stat(working); errors.Is(statErr, fs.ErrNotExist) {
+		partial := working + ".partial"
 		if removeErr := os.RemoveAll(partial); removeErr != nil {
 			return nil, fmt.Errorf("remove an unfinished copy: %w", removeErr)
 		}
-		copyErr := os.CopyFS(partial, os.DirFS(installation.image.Repository))
+		copyErr := os.CopyFS(partial, os.DirFS(installation.image.Data))
 		if copyErr != nil {
 			return nil, fmt.Errorf("copy the one of the ISO: %w", copyErr)
 		}
-		if renameErr := os.Rename(partial, copied); renameErr != nil {
+		if renameErr := os.Rename(partial, working); renameErr != nil {
 			return nil, fmt.Errorf("finish the copy: %w", renameErr)
 		}
 	}
 
-	working := installation.paths.Working
 	repository, openErr := os.OpenRoot(working)
 	if openErr != nil {
 		return nil, fmt.Errorf("open %s: %w", working, openErr)
@@ -438,7 +414,7 @@ func (todo *job) sayNext(context.Context) error {
 	}
 
 	return todo.person.Say(
-		fmt.Sprintf(nextFormat, todo.plan.Log, todo.plan.Repository, revisionSetting),
+		fmt.Sprintf(nextFormat, todo.host, todo.plan.Repository, todo.plan.Log),
 	)
 }
 

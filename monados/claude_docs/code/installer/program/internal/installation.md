@@ -35,8 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## The last words (`reach`)
 
 - Each ending with a server that starts gives its identity, the MAC of each wired
-  card, and the `scp` that brings the host's folder to the PC: no key of the forge on the server.
-  `secrets:check` reads what Git tracks, so `git add` comes first.
+  card, and the `scp` that brings the host's files to the owner's folder.
 - No address: the installed server gets another.
 
 ## The copy between two disks (`copies.go`)

@@ -33,16 +33,11 @@ Of the recovery keys, only those that the last run shows open its disks.`
 trial is installed, and starts from its disks.
 Remove the USB stick and run: reboot
 
-After the first login, tie the repository to the one on GitHub:
-  cd /persist/monad
-  git fetch origin
-  git reset --quiet "$(git config get monad.revision)" &&
-    git ls-files --deleted -z ':(attr:export-ignore)' | git checkout-index -z --stdin
-  git branch --set-upstream-to=origin/main
-Then git status shows what the installer wrote, with the public key of the machine in
-key.pub: send it with a pull request, and on its branch, on your PC, in monados/, run
-task secrets:check: when this machine reads a secret, it says what to run next.
-Once the branch stable there has it, nh os switch updates this machine.`
+After the first login your folder is /persist/monad, with the files of trial. Whenever you want
+the newest release, run: nh os switch --update
+If another PC or disk has your folder too, bring what this one lacks, as your other
+hosts and your secrets, and from then on change this folder alone:
+  cp --recursive --update=none <the other folder>/. /persist/monad`
 )
 
 const typedTwice = "same\n" + "same\n"
@@ -351,7 +346,7 @@ func TestInstallTakesEachHashThatOpensALogin(t *testing.T) {
 	}
 }
 
-func TestInstallStopsWhenItCannotCopyTheWholeRepository(t *testing.T) {
+func TestInstallStopsWhenItCannotCopyTheWholeFolder(t *testing.T) {
 	t.Parallel()
 
 	tried := install(t, func(tried *attempt) {
@@ -364,34 +359,34 @@ func TestInstallStopsWhenItCannotCopyTheWholeRepository(t *testing.T) {
 		!strings.HasSuffix(tried.failure.Error(), leftUntouched) {
 		t.Errorf("Install() = %q, want %q", tried.failure, leftUntouched)
 	}
-	_, statErr := os.Stat(filepath.Dir(tried.paths.Working))
+	_, statErr := os.Stat(tried.paths.Working)
 	if !errors.Is(statErr, fs.ErrNotExist) {
-		t.Errorf("a part of the repository stands for the whole: %v", statErr)
+		t.Errorf("a part of the folder stands for the whole: %v", statErr)
 	}
 }
 
-func TestInstallCopiesTheRepositoryAgainAfterACut(t *testing.T) {
+func TestInstallCopiesTheFolderAgainAfterACut(t *testing.T) {
 	t.Parallel()
 
 	tried := install(t, func(tried *attempt) {
-		write(t, filepath.Dir(tried.paths.Working)+".partial/monados/"+flakeFile, "cut")
+		write(t, tried.paths.Working+".partial/"+flakeFile, "cut")
 	})
 	if tried.failure != nil {
 		t.Fatal(tried.failure)
 	}
 	if copied := read(t, tried.paths.Working+"/"+flakeFile); copied != "the flake" {
-		t.Errorf("the repository holds %q, from the copy that was cut", copied)
+		t.Errorf("the folder holds %q, from the copy that was cut", copied)
 	}
 }
 
-func TestInstallWritesNoStartWithoutTheWholeRepository(t *testing.T) {
+func TestInstallWritesNoStartWithoutTheWholeFolder(t *testing.T) {
 	t.Parallel()
 
 	for told, change := range map[string]func(tried *attempt){
-		"copy the repository: open ": func(tried *attempt) {
+		"copy the folder: open ": func(tried *attempt) {
 			write(t, tried.paths.Target+machineFolder+flakeFile, "a file")
 		},
-		"copy the repository: give it to alice: ": func(tried *attempt) {
+		"copy the folder: give it to alice: ": func(tried *attempt) {
 			person := fmt.Sprintf(`"user":%d`, os.Getuid())
 			tried.fake.answers["nix eval"] = strings.Replace(
 				tried.fake.answers["nix eval"], person, `"user":0`, 1,

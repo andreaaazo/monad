@@ -56,8 +56,8 @@ In nh 4.5.2, `nh-remote` and `nh-nixos`:
 - A power cut leaves on the PC an empty cache, and empty recipes that count as valid (`fsync-store-paths`). The README
   turns off `keep-derivations`, which would spare some.
 - In the last one the profile stays before; a root of the store keeps the new one (`trial.md`).
-- `nh os switch` alone, typed on the server, would evaluate `stable` there and leave the repo in its
-  store: the README sends back to the PC.
+- `nh os switch` alone, typed on the server, names no flake (`monad.nix.folder`) and stops: the README
+  sends back to the PC.
 
 ## Tests
 

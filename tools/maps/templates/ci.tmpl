@@ -67,7 +67,7 @@ flowchart TD
     {{ template "job" (coll.Slice "ci" "gate") }} -->|"all passed"| main[("main")]
     {{ template "job" (coll.Slice "monados-release" "publish") }} --> release[("Release")]
     {{ template "job" (coll.Slice "monados-release" "publish") }} -->|"moves it forward"| stable[("stable")]
-    stable --> machines["Your machines<br/>nh os switch --ask"]
+    stable --> machines["Your machines<br/>nh os switch --update --ask"]
     {{ template "job" (coll.Slice "monados" "gate") }} -->|"the last green commit"| {{ template "job" (coll.Slice "monados-release" "choose") }}
     {{ template "job" (coll.Slice "monados-benchmarks" "propose") }} -->|"new result"| pr
 {{- $red := "[(\"Issue with the label red\")]" }}

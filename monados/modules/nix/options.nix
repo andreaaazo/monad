@@ -5,6 +5,11 @@
 { config, lib, ... }: {
   options.monad.nix = {
     enable = lib.mkEnableOption "the upkeep of Nix: a weekly cleanup, which keeps the versions in the menu of GRUB and the recent ones, and the flake commands";
+    folder = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether `monad.nix.repository` holds the whole folder of the owner, with its `flake.nix`: `nh os switch --update` then brings this machine to the newest release. Without it the machine keeps there the files of its own host alone, `nh os switch` has no folder to read, and another PC updates it.";
+    };
     nixpkgs = {
       narHash = lib.mkOption {
         type = lib.types.strMatching "sha256-[A-Za-z0-9+/]{43}=";
@@ -19,7 +24,7 @@
     };
     origin = lib.mkOption {
       type = lib.types.strMatching "[A-Za-z0-9-]+/[A-Za-z0-9_-]+";
-      description = "Repository on GitHub, as `owner/name`, that holds the hosts of the person: a fork of this one, or this one. `nh os switch` updates the machine from its branch `stable`, and the installer ties to it the copy that stays on a machine at home.";
+      description = "Repository on GitHub, as `owner/name`, of the monadOS that this machine runs: `andreaaazo/monad`, or a fork of it. An update never reads it: `flake.nix` of the folder of the owner says where the next version comes from.";
       example = "alice/monad";
     };
     part = {
@@ -57,7 +62,7 @@
       readOnly = true;
       default = "${config.monad.persistence.root}/monad";
       defaultText = lib.literalExpression ''"''${config.monad.persistence.root}/monad"'';
-      description = "Where the repository of this flake is kept, owned by the person who uses the machine, or by `root` without `monad.users`. The disk layout mounts a file system of its own here, where its scripts can run.";
+      description = "Where the machine keeps the folder of its owner, with `flake.nix`, `hosts/` and `people/`, or its own host alone without `monad.nix.folder`. It belongs to the person who uses the machine, or to `root` without `monad.users`. The disk layout mounts a file system of its own here.";
     };
     sources = lib.mkOption {
       type = lib.types.bool;
