@@ -44,6 +44,7 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
   `ssh.identity`, the file `/.extra/system_credentials/ssh.identity.cred` of a small cpio archive. Without it `sshd` does
   not start.
 - That archive goes **before** the initrd: after it, the kernel drops it for its alignment (trial).
+- It takes ICMP redirects: with a pinned key a moved route can only stop it (ADR 0224).
 
 ## Its static addresses
 
