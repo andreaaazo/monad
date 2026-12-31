@@ -15,8 +15,8 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 
 - Each acts as the best in a role of a large engineering company; a new one is named
   `<job>-<verb>`, as `/sre-indaga`.
-- Claude never starts one: the user does, in a session of its own, from the root of the
-  project (ADR 0001).
+- Claude never starts one: the user does, or `/manager-gestisci`, which the user starts,
+  in a session of its own, from the root of the project (ADRs 0001, 0191).
 
 | Skill | Role | What it does |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
 | `/qa-analizza` | principal test engineer | audits the test suite: what it catches, its flakiness, its speed |
 | `/sre-indaga` | principal site reliability engineer on call | finds the cause of a failure, in a blameless postmortem |
 | `/spiega` | senior engineer | explains a part of the project to its owner |
+| `/manager-gestisci` | engineering manager, for the user | brings every session to its end: starts the skills, answers, ships, closes |
 
 ## The flow
 
@@ -46,18 +47,16 @@ subagents. Part: `claude_docs/skills/learning.md`, the measure and the lessons.
   `/devops-analizza`, then `/devops-implementa`, then `/consegna`: a change of the
   pipeline gets its full critique in `/devops-implementa`, by its bar (ADR 0001).
   Security, reliability, performance and quality: `/security-analizza`, `/sre-analizza`,
-  `/perf-analizza` or `/qa-analizza`, then `/implementa`. Before a launch:
-  `/sre-analizza prr`.
+  `/perf-analizza` or `/qa-analizza`, then `/implementa`.
   A failure: `/sre-indaga`, for a red `main` at once and in parallel, then the skill that
   fixes.
 
 ## The next step
 
 Every reply of a skill ends with one line, `Next step:`, then the skill to start, in the
-worktree of the work, with the path of the report it acts on and the numbers, exact and
-ready to copy, or "none", with its reason in a few words. A path, never a subject alone:
-subjects collide between kinds of report. When the run stops on "not ready", the next step
-is what unblocks it.
+worktree of the work, with the path of the report it acts on and the numbers, ready to
+copy, or "none", with its reason. A path, never a subject alone.
+When the run stops on "not ready", the next step is what unblocks it.
 
 | After | Next step |
 | --- | --- |
@@ -74,6 +73,7 @@ is what unblocks it.
 | `/perf-analizza`, `/qa-analizza` | `/implementa <path of the report> <numbers to approve>`; a job of CI, `/devops-implementa <path of the report> <numbers>` |
 | `/sre-indaga` | `/implementa` or, for the CI/CD, `/devops-implementa`, with the path of the postmortem and the numbers to approve; `/sre-analizza` when the cause shows a weakness beyond this failure; `/perf-analizza` for a regression of speed or size; `/qa-analizza` when the suite should have caught it |
 | `/spiega` | "none", or the skill the question leads to |
+| `/manager-gestisci` | "none", once the board is empty |
 
 ## To decide
 
@@ -87,9 +87,9 @@ is what unblocks it.
 ## What every skill holds
 
 - The same "Precedence" where it judges a choice, `disallowed-tools: WebFetch`, and no
-  fact of the code: it reads them from the docs, so a skill never drifts from the code.
-- No tool of the project in its text: it names what to find, and finds the tool from
-  "Commands" of `CLAUDE.md`, the files of the project, or what the machine has.
+  fact of the code: it reads them from the docs.
+- No tool of the project in its text: it finds the tool from "Commands" of `CLAUDE.md`,
+  the project, or the machine.
 
 ## How a skill changes
 
@@ -116,7 +116,7 @@ is what unblocks it.
 
 ## Open points
 
-- `/revisiona eval` has no case yet (`claude_docs/evals/README.md`). Its cases, by the
+- `/revisiona eval` has no case (`claude_docs/evals/README.md`). Its cases, by the
   user's yes (2026-12-19 to 2026-12-31), seed:
   - a mark "(the user decided)" the user never gave;
   - a check that compares part of what it guards, as `.github/release.yml`'s labels;

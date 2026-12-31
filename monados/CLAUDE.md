@@ -43,7 +43,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `type(scope): subject`: no body, no trailers, no Co-Authored-By.
 - Never push, open a pull request, or commit in the checkout of the user: `/consegna`
   brings the work there, squashed and not committed, and the user commits, pushes and
-  opens the pull request.
+  opens the pull request. Only the session where the user started `/manager-gestisci`
+  pushes the branch of a work, opens its pull request and has it merged (ADR 0191).
 - A delivery waits only for the checks of its pull request, never for those of the default
   branch or for its green, and adds no red of its own. On a red there, name `/sre-indaga`
   to the user at once: the repair goes in parallel (ADR 0190).
@@ -146,8 +147,8 @@ request reads the whole context again.
 
 ## The skills
 
-The skills of `.claude/` act as the roles of an engineering company; the user starts each,
-in a session of its own (ADR 0001). "The flow" and "The next step" of
+The skills of `.claude/` act as the roles of an engineering company; the user, or
+`/manager-gestisci` in their place, starts each, in a session of its own (ADRs 0001, 0191). "The flow" and "The next step" of
 `claude_docs/skills.md` say which comes after which.
 
 - A product idea: `/pm-definisci`. A change: `/implementa`, one increment at a time, with
@@ -157,7 +158,8 @@ in a session of its own (ADR 0001). "The flow" and "The next step" of
   CI/CD: `/devops-analizza`, then `/devops-implementa`. Security, reliability,
   performance and quality: `/security-analizza`, `/sre-analizza`, `/perf-analizza`,
   `/qa-analizza`. Before a launch: `/sre-analizza prr`. A failure: `/sre-indaga`. A
-  question on a part: `/spiega`.
+  question on a part: `/spiega`. Every session to its end, with the user away:
+  `/manager-gestisci`.
 - Before you start a request, check which skills cover it, or would do it better with
   their bar and critic (a change that reaches a deployment, the pipeline or a critical
   part): name each, in the order of "The flow", the first with its argument ready to copy,
