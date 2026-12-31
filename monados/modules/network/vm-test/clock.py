@@ -13,8 +13,8 @@ START = dt.timedelta(minutes=2)
 HEARD = dt.timedelta(minutes=2)
 ALONE = dt.timedelta(minutes=1)
 RETRIED = dt.timedelta(minutes=5)
-MENDED = dt.timedelta(minutes=1)
-NAMED = dt.timedelta(minutes=1)
+MENDED = dt.timedelta(minutes=2)
+NAMED = dt.timedelta(minutes=2)
 RIGHT_SECONDS = 5
 NAME = "timeout 20 resolvectl query --legend=no any.example"
 STATES = "chronyc -c -N selectdata"

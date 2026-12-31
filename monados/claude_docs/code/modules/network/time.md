@@ -19,8 +19,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   and it wakes late: a correction overshoots, by 83 ms a second at most, until the next (`sys_generic.c`). What it measures stays
   right: the kernel stamps the packets (`ntp_io_linux.c`).
 - The clock of the board stays in UTC, set by the kernel every 11 minutes (`rtcsync`, which refuses NixOS's `enableRTCTrimming`).
-- `/var/lib/chrony` (`roles/tests.nix`) keeps the drift of the clock and the NTS cookies: the next boot skips the key exchange.
-- With no way to a server chrony tries again after 28 seconds, then doubling, to an hour (`ntp_sources.c`).
+- `/var/lib/chrony` (`roles/tests.nix`) keeps the drift and the NTS cookies: the next boot skips the key exchange.
+- With no way to a server chrony tries again after 28 seconds, then doubling, to an hour.
 
 ## A board that lost the time
 
@@ -33,9 +33,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - `networking.hosts`, the addresses of three servers: resolved reads them with no network, and asks no DNS for the rest of a
     name it finds there. Netnod changes its ten, so it is found by name.
 - **Each operator is a `pool` of one source** (`maxsources 1`), which asks two of its addresses at once and keeps the first that
-  answers (`ntp_sources.c`, `NSR_ProcessRx`): hence one IPv4 and one IPv6 address each. So the clock mends in 8 seconds with IPv4
-  alone, with IPv6 alone, and where IPv6 has a route and no answer; and one operator is never two (trial). A `server` starts on
-  IPv6 and leaves a dead address, of all the servers, once in up to an hour (`next_replacement`): two took about 40 minutes.
+  answers (`ntp_sources.c`, `NSR_ProcessRx`): hence one IPv4 and one IPv6 address each. So the clock mends in 9 seconds with
+  one family alone, in 24 beside an IPv6 with a route and no answer, where Netnod's name holds the next ones (inferred); and one
+  operator is never two (`clock`). A `server` starts on IPv6 and leaves a dead address, of all the servers, once in up to an hour
+  (`next_replacement`): two took about 40 minutes.
 - Both addresses of an operator moved: chrony may take that hour. So the owner of a server waits as long before the time by hand.
 - It mends from no date past 2112, where chrony 4.9 believes no time (`NTP_ERA_SPLIT`, 50 years before its release).
 
@@ -44,7 +45,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `clock`, against the false Internet, whose IPv6 has a route and no answer at first: one operator alone, by IPv4 and then by IPv6
   too, moves nothing for a minute, is not called a right time, and no name resolves; with the others by IPv4 the clock and the
   names are back.
-- Then the time is lost twice more, with no cookies: at 2001 with that mute IPv6, at 2105 with IPv6 alone; a minute to mend. The
+- Then the time is lost twice more, with no cookies: at 2001 with that mute IPv6, at 2105 with IPv6 alone; two minutes to mend. The
   first starts chronyd with IPv6 up: before, a name may take its IPv4 address, and a `server` passes (trial).
 - Not tried: two operators that disagree, since one chronyd answers for all four. What only the real ones show: `clocks.json` in
   line with their DNS.
@@ -53,11 +54,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Option | Why not |
 | --- | --- |
-| ntpd-rs | memory-safe, but 117 seconds to the right time against 5, and 18 MiB against less than one; look again when it is faster |
+| ntpd-rs | memory-safe, but 117 seconds to the right time against 5, and 18 MiB against less than one; look again once it is faster |
 | The NTP pool of NixOS | volunteers, without NTS |
-| networkd-dispatcher, to wake chrony when the network comes up | one more daemon, in Python, to shorten a wait |
+| networkd-dispatcher, to wake chrony when the network comes up | one more daemon, to shorten a wait |
 | Two operators by IPv4 alone | on a network with IPv6 alone a lost clock would have one operator |
-| The clock of the board in local time, for Windows | it breaks with daylight saving time; Windows can be told to use UTC |
+| The clock of the board in local time, for Windows | it breaks with daylight saving time; Windows can use UTC |
 
 ## Open points
 

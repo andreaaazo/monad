@@ -67,7 +67,7 @@ A constraint: every name goes to Quad9 over TLS, always (the user decided).
 
 ## Critique
 
-- With a mute IPv6 two servers took about 40 minutes. Accepted: a `pool` each, 8 seconds.
+- With a mute IPv6 two servers took about 40 minutes. Accepted: a `pool` each, 24 seconds.
 
 ## Consequences
 
