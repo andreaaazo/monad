@@ -214,8 +214,8 @@ may stay unmounted, and lose nothing. The start menu still offers it, and nh ref
 Once the newer one starts again, the disk comes back by itself, but for two cases. When status
 says that it is a spare, not a copy, a spare took its place:
 sudo monad-disks replace /dev/disk/by-id/none <disk> gives it back. When it stays out, as it can
-when each disk in use had itself been put in later, or had come back, the journal of
-monad-disks-return says why: leave it as it is, take it out, and replace it with a new one.
+when another disk entered its set meanwhile, the journal of monad-disks-return says why: leave it
+as it is, take it out, and replace it with a new one.
 
 check-array, record-scrub, try-stick, return-disks and read-disks are for the units of the
 monthly check, scrub and try of the key stick, and of each start, which a person starts instead,

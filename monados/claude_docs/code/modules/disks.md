@@ -21,6 +21,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/status.md`: what `monad-disks status` says of a set, in which order;
 - `claude_docs/code/modules/disks/names.md`: how the program reaches a leg, and one that is not open;
 - `claude_docs/code/modules/disks/return.md`: which disk that was out may come back;
+- `claude_docs/code/modules/disks/roll.md`: what proves it beside a number that md gives again;
 - `claude_docs/code/modules/disks/read.md`: the read of the disks in use before an old one is written;
 - `claude_docs/code/modules/disks/opening.md`: the same of the fast data, while they stay closed;
 - `claude_docs/code/modules/disks/progress.md`: how far that read is, and what a lost block asks;

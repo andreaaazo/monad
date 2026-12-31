@@ -46,7 +46,8 @@ const (
 	mountE     = "systemctl start /boot/esp-4"
 	reload     = "systemctl daemon-reload"
 	partitions = "sgdisk --new=2 /disk/e"
-	mark       = "\xfc\x4e\x2b\xa9"
+	mark       = "\xfc\x4e\x2b\xa9\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00ours, all of it."
+	ours       = "6f757273-2c20-616c-6c20-6f662069742e"
 	leftOut    = "integrity-system-4 was left out of md_system, and may hold writes that it " +
 		"lacks: restart, and if it stays out monad-disks status says what to do\n"
 	readable   = "monad-disk-readable /disk/e"
@@ -364,7 +365,7 @@ func opened(more map[string]string) map[string]string {
 }
 
 func leg(head string) string {
-	return strings.Repeat("\x00", 4096) + head
+	return strings.Repeat("\x00", 4096) + head + strings.Repeat("\x00", 32*min(1, len(head)))
 }
 
 func outcomes(test *trial) map[string]map[string]string {
@@ -396,7 +397,7 @@ func refuses(t *testing.T, test *trial, want int, text string) {
 		if !slices.Contains([]string{
 			readable, readFast, readSystem, signatures, trySystem, tryFast, closeFast,
 			askKey, keyOpens, reach, leave,
-		}, line) {
+		}, line) && !strings.HasPrefix(line, "read | mdadm --examine ") {
 			t.Errorf("run() ran %q before it refused with %q", line, text)
 		}
 	}
