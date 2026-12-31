@@ -7,7 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # people
 
 The data of each person, one folder `people/<name>/` each, written once for all their
-machines (the user decided, ADR 0075): no logic (principle 12).
+machines (the user decided, ADR 0075): no logic (principle 12). Here they are invented
+("Kept invented" of `claude_docs/code/hosts.md`).
 
 ## What is here and what is in the host
 
@@ -70,8 +71,7 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 
 ## vader
 
-- The person of `vader`, a `placeholder` until the owner writes their own (the user decided,
-  ADR 0192): a real Git author and email, no keyboard, the key of `luke`.
+- The person of `vader`, invented as `luke`, whose key they have.
 
 ## luke
 
@@ -82,7 +82,6 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 ## Open points
 
 - A mistyped email of the right shape passes: no test knows the right one.
-- No test holds `_file`: without it an error on a person names `flake.nix`.
 - A folder whose name cannot be a login (`Rossi`) passes until a host names it.
 - The copy of the repository on a machine holds every person: open, for the first machine
   that strangers can reach.

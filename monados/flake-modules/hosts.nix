@@ -11,25 +11,29 @@
 let
   namesIn =
     folder:
-    lib.attrNames (
-      lib.filterAttrs (_: type: type == "directory") (builtins.readDir folder)
+    lib.optionals (builtins.pathExists folder) (
+      lib.attrNames (
+        lib.filterAttrs (_: type: type == "directory") (builtins.readDir folder)
+      )
     );
 
-  people = lib.genAttrs (namesIn ../people) (
-    name:
-    let
-      file = ../people + "/${name}/person.nix";
-    in
-    {
-      _file = toString file;
-      monad.people.${name} = import file;
-    }
-  );
+  peopleOf =
+    folder:
+    lib.genAttrs (namesIn (folder + "/people")) (
+      name:
+      let
+        file = folder + "/people/${name}/person.nix";
+      in
+      {
+        _file = toString file;
+        monad.people.${name} = import file;
+      }
+    );
 
   mkHost =
-    name:
+    folder: name:
     let
-      dir = ../hosts + "/${name}";
+      dir = folder + "/hosts/${name}";
     in
     inputs.nixpkgs.lib.nixosSystem {
       modules = [
@@ -48,13 +52,26 @@ let
           system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
         }
       ]
-      ++ lib.attrValues people;
+      ++ lib.attrValues (peopleOf folder);
     };
+
+  machines = folder: {
+    nixosConfigurations = lib.genAttrs (namesIn (folder + "/hosts")) (
+      mkHost folder
+    );
+  };
 in
 {
-  _module.args = { inherit people; };
+  _module.args.people = peopleOf ../.;
 
-  flake.nixosConfigurations = lib.genAttrs (namesIn ../hosts) mkHost;
+  flake = {
+    lib = { inherit machines; };
+    inherit (machines ../.) nixosConfigurations;
+    templates.default = {
+      description = "The folder of your machines and of the people who use them";
+      path = ../template;
+    };
+  };
 
   perSystem.checks = lib.mapAttrs (
     _: host: host.config.system.build.toplevel
