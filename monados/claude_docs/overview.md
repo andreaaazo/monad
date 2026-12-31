@@ -64,7 +64,7 @@ How the parts of monados connect, from its data to what runs.
   `modules/persistence/` (what survives the root emptied at boot), `modules/boot/`,
   `modules/users/` (the accounts and their privileges), `modules/network/` (the firewall,
   who gets an answer, DNS), `modules/nix/` (where a machine updates from), `modules/secrets/` (the key of each
-  machine), `modules/ssh/` (who enters from another machine), `contracts/host/`, `core/` (on every machine),
+  machine), `modules/ssh/` (who enters from another machine), `modules/folder/` (its history), `contracts/host/`, `core/` (on every machine),
   the inputs of `flake.nix` (Renovate moves their lock),
   `installer/` (it erases a disk), `scripts/release/`, `../.github/`. They set the
   full level of `claude_docs/critique.md`.

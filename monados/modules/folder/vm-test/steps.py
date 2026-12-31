@@ -128,20 +128,36 @@ def look_by_itself(owner: Owner) -> None:
 
 
 def cut_the_power(owner: Owner, system: str) -> None:
-    owner.machine.succeed(
-        f"touch {STATE}/history/index.lock {STATE}/history/{SHARED}.lock",
-        "sync",
-    )
     owner.machine.crash()
     owner.machine.start()
     owner.machine.wait_for_unit("multi-user.target")
-    owner.machine.succeed(f"nix-env --profile {PROFILE} --set {system}")
-    owner.write(OTHER, '"three"')
-    owner.machine.wait_until_succeeds(
-        f"git --git-dir={STATE}/history show {SHARED}:{OTHER} | grep three",
-        timeout=200,
+    owner.machine.succeed(
+        "systemctl stop monad-folder.timer",
+        f"nix-env --profile {PROFILE} --set {system}",
     )
+
+
+def cut_after_a_change(owner: Owner, system: str) -> None:
+    owner.machine.succeed("systemctl stop monad-folder.timer")
+    owner.write(OTHER, '"three"')
+    owner.look()
+    owner.look()
+    owner.expect_given(OTHER, '"three"')
+    cut_the_power(owner, system)
+    owner.expect_given(OTHER, '"three"')
     owner.git("fsck --strict")
+    owner.notices()
+
+
+def cut_with_git_at_work(owner: Owner, system: str) -> None:
+    locks = f"{STATE}/history/index.lock {STATE}/history/{SHARED}.lock"
+    owner.run(f"touch {locks}")
+    owner.machine.succeed("sync")
+    cut_the_power(owner, system)
+    owner.write(OTHER, '"four"')
+    owner.look()
+    owner.look()
+    owner.expect_given(OTHER, '"four"')
     expect_the_key_closed(owner)
 
 
@@ -151,4 +167,5 @@ def main(machine: QemuMachine, person: str, system: str) -> None:
     expect_the_key_closed(owner)
     keep_another_system(owner, system)
     look_by_itself(owner)
-    cut_the_power(owner, system)
+    cut_after_a_change(owner, system)
+    cut_with_git_at_work(owner, system)

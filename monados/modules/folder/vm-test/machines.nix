@@ -41,11 +41,11 @@ in
     virtualisation = {
       additionalPaths = [ pkgs.hello ];
       diskImage = null;
-      emptyDiskImages = [ 128 ];
+      emptyDiskImages = [ 256 ];
       fileSystems."/persist" = {
         autoFormat = true;
         device = "/dev/vda";
-        fsType = "ext4";
+        fsType = "btrfs";
         neededForBoot = true;
       };
       graphics = false;

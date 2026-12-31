@@ -24,6 +24,7 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 | `desktop/` | the window manager |
 | `disks/` | the disko layout, and the settings it needs outside disko |
 | `firmware/` | firmware for PCs or servers |
+| `folder/` | the folder's history |
 | `graphics/` | the drivers of the graphics cards |
 | `headless/` | nobody at the screen |
 | `home/` | the settings and programs of the person |
@@ -43,8 +44,7 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 - Code goes to `core/` only when every machine needs it; every other capability is a
   slice, turned on in `roles/` (the user decided): a server is silent, with no
   Bluetooth.
-- The Nix slice is a slice too, even if the store of every machine grows: a server will
-  have a structure of its own (the user decided).
+- The Nix slice is a slice too, even if every store grows (the user decided).
 - What facter turns on by itself reaches a role without the slice: `headless/` turns it
   off on a server.
 
@@ -94,11 +94,11 @@ One layout for all, decided by the user.
 
   | Slice | Used by |
   | --- | --- |
-  | `persistence` | `audio`, `bluetooth`, `boot`, `disks`, `home`, `journal`, `network`, `nix`, `secrets`, `ssh`, `users` |
-  | `users` | `audio`, `home`, `nix`, `ssh` |
+  | `persistence` | `audio`, `bluetooth`, `boot`, `disks`, `folder`, `home`, `journal`, `network`, `nix`, `secrets`, `ssh`, `users` |
+  | `users` | `audio`, `folder`, `home`, `nix`, `ssh` |
   | `network` | `ssh` |
   | `desktop`, `keyboard` | `home` |
-  | `nix` | `disks` |
+  | `nix` | `disks`, `folder` |
   | `boot` | `nix` |
 
 - A slice asserts only what it breaks without, or does nothing without; the message names the option to turn on (the user decided, ADR 0068).

@@ -50,7 +50,7 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
   takes the type and the description of that option, `inherit (options.monad.disks.main)
   type description;`: the type is written once, in the slice that uses it, as nixpkgs does
   in `openntpd.nix`. Rejected: the disks slice reading the role.
-- The workstation keeps `~/.ssh` (ADR 0185), turns on audio, bluetooth, desktop, firmware,
+- The workstation keeps `~/.ssh` (ADR 0185), turns on audio, bluetooth, desktop, firmware, folder,
   graphics, home, keyboard and power, passes `battery` to the disks, the graphics and the
   power, `git` and `keyboards` of the person to the home.
 - Each role says in `nix.part.fields` what it reads of the person
