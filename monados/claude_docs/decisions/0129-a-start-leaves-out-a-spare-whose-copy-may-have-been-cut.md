@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0129. A start leaves out a spare whose copy may have been cut
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Date: 2026-12-26
 - Area: `modules/disks`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated

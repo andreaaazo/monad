@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0139. An old disk comes back only once a scrub has read what the disk in use holds
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Date: 2026-12-26
 - Area: `modules/disks`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated

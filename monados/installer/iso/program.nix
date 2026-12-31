@@ -37,7 +37,10 @@ let
 in
 {
   _module.args.schema = lib.mkDefault (
-    import ../program/schema.nix { inherit lib; }
+    import ../program/schema.nix {
+      inherit lib;
+      elsewhere = [ "cloud" ];
+    }
   );
 
   environment = {

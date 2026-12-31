@@ -56,6 +56,13 @@ func (remote *Remote) Reach(ctx context.Context, person, target string) error {
 	if parseErr != nil {
 		return parseErr
 	}
+
+	return remote.alone(address, func() error {
+		return remote.takeThePlace(ctx, person, user, address)
+	})
+}
+
+func (remote *Remote) takeThePlace(ctx context.Context, person, user, address string) error {
 	if sayErr := remote.person.Say("Building the system in memory."); sayErr != nil {
 		return sayErr
 	}

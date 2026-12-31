@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0183. Every cloud disk starts by BIOS and by UEFI, and nobody says which
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Date: 2026-12-30
 - Area: `modules/disks`, `modules/boot`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated; to be confirmed by the user in

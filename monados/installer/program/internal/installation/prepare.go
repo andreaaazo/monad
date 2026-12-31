@@ -99,6 +99,12 @@ func (todo *job) checkHost(ctx context.Context) error {
 	}
 
 	role, isGroup := host["role"].(map[string]any)
+	if _, named := role[cloudRole]; named && !todo.image.Schema.Installs(cloudRole) {
+		return fmt.Errorf(
+			"%w: %s has the role cloud. Do it from your PC, by the steps on the cloud of"+
+				" /etc/installer.md", errElsewhere, name,
+		)
+	}
 	for _, later := range todo.image.Schema.Later() {
 		if _, named := role[later]; isGroup && named {
 			return fmt.Errorf(

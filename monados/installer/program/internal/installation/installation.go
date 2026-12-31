@@ -38,6 +38,7 @@ var (
 		"the name of a host has small letters, digits and dashes, and starts with a letter",
 	)
 
+	errElsewhere   = errors.New("no USB stick installs or mends a server in the cloud")
 	errNotYet      = errors.New("this USB stick cannot install this role yet")
 	errPlaceholder = errors.New("the data of this host are invented")
 	errStopped     = errors.New("stopped")

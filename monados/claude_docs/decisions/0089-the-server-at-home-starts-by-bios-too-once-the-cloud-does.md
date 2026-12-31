@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0089. The server at home starts by BIOS too, once the cloud does
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Date: 2026-12-25
 - Area: `modules/boot`, `installer/iso`
 - Decided by: the manager session, which the user had delegated in full; to be confirmed by the
