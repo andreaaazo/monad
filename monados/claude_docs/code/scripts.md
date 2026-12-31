@@ -18,8 +18,8 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 - A kind is named after what it tests, not after how long it takes (the user decided).
   Rejected: `test:fast` and `test:long`; `iso:test` for every test in a virtual machine.
 - `x:check` checks `x` and changes nothing; `check` runs each `<thing>:check` of the
-  module, but `lock:check` and `history:check`, which `verify` runs. `iso:…`, `history:…`
-  and `release:…` have no short name.
+  module, but `lock:check` and `history:check`, of `verify`, and `clocks:check`, of Settings.
+  `iso:…`, `history:…` and `release:…` have no short name.
 - A task enters a Taskfile with its script, never before; one of a module stays in it, so
   the root has no benchmark, test in virtual machines or release (the user decided).
 
@@ -29,6 +29,7 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 | --- | --- |
 | `bootstrap` | installs the tools of `mise.toml` and of the root one, from their locks |
 | `check`, `fmt`, `fmt:check`, `lint` | the Go checks of the programs |
+| `clocks:check` | asks the DNS for the time servers (`claude_docs/topics/ci.md`) |
 | `docs`, `docs:check` | write or check `docs/options.md` (`claude_docs/code/docs.md`) |
 | `flake:check` | evaluates every host, package and test (`claude_docs/code/flake.md`) |
 | `lock`, `lock:check` | bring `mise.lock` and `flake.lock` in line, moving no pin, or check it |
@@ -38,20 +39,19 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 | `test:unit` and its halves, `test:slice -- [<test>]`, `test:host -- [<host>]`, `test:iso` | the unit tests, those in virtual machines (`claude_docs/code/tests.md`); `test` runs the four; `test:changed` and `--list`, none (`claude_docs/topics/ci/slices.md`) |
 | `secrets:check` | refuses a secret that strays in (`claude_docs/code/modules/secrets.md`) |
 | `run -- <host>` | installs a host in a virtual machine and starts it (`claude_docs/code/core.md`) |
-| `iso:build` | builds the ISO and prints its path (`claude_docs/code/installer.md`) |
+| `iso:build` | builds the ISO (`claude_docs/code/installer.md`) |
 | `release:publish` | the release of a commit (`claude_docs/topics/release.md`) |
 | `bench`, `bench:<name>` | every benchmark, or one (`claude_docs/code/benchmarks.md`) |
 
-- CI only: the tests in virtual machines, `test`, `release:publish` and the
-  benchmarks. `iso:build` runs on the PC when the user asks.
+- CI only: the tests in virtual machines, `test`, `release:publish`, the benchmarks. `iso:build`: on
+  the PC, when the user asks.
 - `fmt` and `lint` are about the Go code only, through
   `../tools/checks/Taskfile.go.yml`; the rest is checked by the root `task check`
   (`claude_docs/topics/ci/checks.md`).
 - The root `verify` adds `lint:commits` to that of each module: what CI runs on a pull
-  request, but `task lint:title`, which alone judges its text, and the changed slices and
-  hosts.
+  request, but `task lint:title` and the changed slices and hosts.
 - Only in the root: `claude_docs/topics/ci.md`, `claude_docs/topics/ci/github.md`.
-- `update` checks each input it is given against the root inputs of `flake.lock`: the
+- `update` checks each input against the root inputs of `flake.lock`: the
   pinned Nix only warns about an unknown input and exits 0 (trial).
 - It reads the lock with `nix-instantiate`: `nix eval` applies no `--argstr` to an
   expression.

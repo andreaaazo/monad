@@ -19,6 +19,7 @@ jobs:
     name: Alert
     needs:
       - check
+      - clocks
     permissions:
       actions: read  # zizmor: ignore[undocumented-permissions] # Reads which jobs of the run failed.
       contents: read
@@ -73,6 +74,26 @@ jobs:
           Compare the settings on GitHub that a token that only reads can see
           with .github/settings.json
         run: task settings:check:read-only
+    timeout-minutes: 10
+  clocks:
+    if: >-
+      github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main'
+    name: Time servers
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools of the root and nix
+        uses: ./.github/actions/setup
+        with:
+          modules: false
+      - name: Ask the DNS for each address of the time servers
+        run: task clocks:check
+        working-directory: monados
     timeout-minutes: 10
 name: Settings
 "on":

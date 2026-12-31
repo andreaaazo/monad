@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
+source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
+
+readonly CLOCKS=modules/network/clocks.json
+readonly -a RESOLVERS=(
+  '9.9.9.9 dns.quad9.net'
+  '1.1.1.1 cloudflare-dns.com'
+)
+
+readonly ROUNDS=4
+readonly PAUSE=30
+readonly PATIENCE=5
+
+# shellcheck disable=SC2016 # A program of jq, whose $ names are its own.
+readonly LISTED='to_entries[] | .key as $name | .value | arrays // error("\($name) has no list")
+  | .[] | "\($name) \(if contains(":") then "AAAA" else "A" end) \(.)"'
+
+usage() {
+  cat <<EOT
+Usage: ${PROGRAM_NAME} [-h | --help]
+
+Check that each address of ${CLOCKS}, by which a machine
+that lost its clock finds the time servers, is still one that the DNS gives for
+its name. An address that the DNS gives and the file does not have is no fault, nor is
+a name with no address there.
+
+It asks ${RESOLVERS[0]#* } over TLS, never the resolver of this machine: that of
+monadOS answers with the addresses of this very file. A question with no answer goes
+to ${RESOLVERS[1]#* }, then to each once more, ${PAUSE} seconds apart. It changes nothing:
+a person reads a new address before it enters the file.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 1 when the DNS no longer gives an address, 69 when an answer did
+not come, which says nothing of its address, and 78 when the file holds none.
+EOT
+}
+
+ask() {
+  local -r resolver=${1}
+  local -r name=${2}
+  local -r kind=${3}
+
+  said=$("${dig}" -r "@${resolver% *}" +tls +tls-ca "+tls-hostname=${resolver#* }" \
+    +tries=1 "+time=${PATIENCE}" +noall +comments +answer -t "${kind}" -q "${name}" 2>&1) || true
+  given=''
+  answered=false
+  [[ ${said} =~ ,\ status:\ (NOERROR|NXDOMAIN), ]] || return 0
+  answered=true
+
+  local found address
+  while read -r _ _ _ found address; do
+    [[ ${found} != "${kind}" ]] || given+=" ${address}"
+  done <<<"${said}"
+}
+
+main() {
+  take_no_argument "$@"
+
+  use_pinned 'jq^bin' "path:${MODULE_DIR}"
+  local -r jq=${pinned}/bin/jq
+  use_pinned 'bind^dnsutils' "path:${MODULE_DIR}"
+  local -r dig=${pinned}/bin/dig
+
+  local listed
+  listed=$("${jq}" --raw-output "${LISTED}" -- "${MODULE_DIR}/${CLOCKS}") \
+    || die "${EX_CONFIG}" "cannot read the addresses of: ${CLOCKS}"
+  readonly listed
+  [[ -n ${listed} ]] || die "${EX_CONFIG}" "no address to check in: ${CLOCKS}"
+
+  local -a waiting silent
+  mapfile -t waiting <<<"${listed}"
+
+  local round resolver line name kind address said given answered gone=false
+  for ((round = 1; round <= ROUNDS && ${#waiting[@]} > 0; round++)); do
+    ((round == 1)) || sleep "${PAUSE}"
+    resolver=${RESOLVERS[(round - 1) % ${#RESOLVERS[@]}]}
+    silent=()
+    for line in "${waiting[@]}"; do
+      read -r name kind address <<<"${line}"
+      ask "${resolver}" "${name}" "${kind}"
+      if [[ ${answered} == false ]]; then
+        silent+=("${line}")
+        printf '%s: try %d of %d: no answer from %s for %s %s:\n%s\n' \
+          "${PROGRAM_NAME}" "${round}" "${ROUNDS}" "${resolver#* }" "${name}" "${kind}" "${said}" >&2
+      elif [[ "${given} " != *" ${address} "* ]]; then
+        gone=true
+        printf '%s: error: %s is no longer an address of %s: the DNS gives%s. Write in %s one that passes: openssl s_client -connect ADDRESS:4460 -servername %s -verify_hostname %s -verify_return_error -alpn ntske/1 -brief </dev/null\n' \
+          "${PROGRAM_NAME}" "${address}" "${name}" "${given:- none}" "${CLOCKS}" "${name}" "${name}" >&2
+      fi
+    done
+    waiting=("${silent[@]}")
+  done
+
+  for line in "${waiting[@]}"; do
+    read -r name kind address <<<"${line}"
+    printf '%s: error: no answer for %s in %d tries, so whether %s is still its address is not known: leave the file as it is, and ask again later\n' \
+      "${PROGRAM_NAME}" "${name}" "${ROUNDS}" "${address}" >&2
+  done
+
+  [[ ${gone} == false ]] || exit 1
+  ((${#waiting[@]} == 0)) || exit "${EX_UNAVAILABLE}"
+  printf 'The DNS still gives each address of %s for its name.\n' "${CLOCKS}"
+}
+
+main "$@"
