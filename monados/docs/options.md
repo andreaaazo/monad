@@ -2083,6 +2083,8 @@ true
 
 ## monad\.keyboard\.layout
 
+
+
 Layout printed on the keyboard of the machine, as named by XKB: ` us `, or ` ch ` for the Swiss German one\. It is a layout, not a keyboard: two machines can have the same one\. A keyboard that ` monad.home.keyboards ` lists has its own in the desktop\.
 
 
@@ -2104,6 +2106,8 @@ string matching the pattern \[a-z]{2,}
 
 
 ## monad\.memory\.enable
+
+
 
 Whether to enable the compression of the memory left idle when the RAM fills up, before it goes to the swap file, or in the RAM on a machine without one\.
 
@@ -2134,8 +2138,6 @@ true
 
 
 ## monad\.memory\.compressed
-
-
 
 How many GiB of idle memory the RAM holds compressed at most, on a machine without a swap file; ` null ` for as many as the RAM\. The table that finds them again takes 4 MiB of RAM for each of these GiB from the start, used or not\.
 
