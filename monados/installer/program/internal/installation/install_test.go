@@ -27,7 +27,7 @@ func TestInstallErasesTheDisksOnlyAfterEverythingIsBuilt(t *testing.T) {
 	}
 
 	order := []string{
-		"nix eval --json --no-update-lock-file path:" + paths.Working + "/monados#",
+		"nix eval --json --no-update-lock-file path:" + paths.Working + "#",
 		"nix build --no-link --print-out-paths /system.drv^out",
 		"nix build --no-link --print-out-paths /format.drv^out",
 		"nix path-info --closure-size --json --json-format 2 /system",
@@ -204,7 +204,7 @@ func TestInstallLeavesThePasswordAndTheRepository(t *testing.T) {
 		t.Errorf("the log has mode %v", mode)
 	}
 
-	copied := paths.Target + "/persist/monad/" + hostNix
+	copied := paths.Target + machineFolder + hostNix
 	if read(t, copied) != read(t, filepath.Join(paths.Working, hostNix)) {
 		t.Error("the repository of the machine does not have the host file")
 	}
@@ -228,9 +228,9 @@ func TestInstallWritesEveryFileBeforeTheStart(t *testing.T) {
 		t.Errorf("after the system failed, Install() ran %q", last)
 	}
 	for name, want := range map[string]string{
-		"/persist/passwords/alice":     aHash(43),
-		"/persist/monad/" + hostKey:    "age1pq1trial\n",
-		"/persist/monad/" + redactFile: "report: report",
+		"/persist/passwords/alice": aHash(43),
+		machineFolder + hostKey:    "age1pq1trial\n",
+		machineFolder + flakeFile:  "the flake",
 	} {
 		if content := read(t, tried.paths.Target+name); content != want {
 			t.Errorf("before the start, %s is %q, want %q", name, content, want)
@@ -313,7 +313,7 @@ func TestInstallWritesTheKeyOfTheMachine(t *testing.T) {
 	if mode := modeOf(t, filepath.Dir(key)); mode != 0o700 {
 		t.Errorf("the folder of the key has mode %v", mode)
 	}
-	public := paths.Target + "/persist/monad/" + hostKey
+	public := paths.Target + machineFolder + hostKey
 	if content := read(t, public); content != "age1pq1trial\n" {
 		t.Errorf("key.pub is %q", content)
 	}
@@ -323,7 +323,7 @@ func TestInstallForgetsTheOldKeyBeforeItEvaluates(t *testing.T) {
 	t.Parallel()
 
 	fake, human, paths := trial(t)
-	write(t, filepath.Join(paths.Working+".iso", hostKey), "age1pq1old\n")
+	write(t, filepath.Join(carried(paths), hostKey), "age1pq1old\n")
 	fake.failing = "nix eval"
 	if installer(fake, human, paths).Install(t.Context(), "trial") == nil {
 		t.Fatal("Install() did not fail")
@@ -338,20 +338,20 @@ func TestInstallKeepsTheSecretsAndTheirOwner(t *testing.T) {
 	t.Parallel()
 
 	kept := map[string]string{
-		"monados/people/alice/owner.pub":      "age1pq1owner\n",
-		"monados/people/alice/wifi.sops.json": "{}\n",
+		"people/alice/owner.pub":      "age1pq1owner\n",
+		"people/alice/wifi.sops.json": "{}\n",
 	}
 	fake, human, paths := trial(t)
-	write(t, filepath.Join(paths.Working+".iso", hostKey), "age1pq1old\n")
+	write(t, filepath.Join(carried(paths), hostKey), "age1pq1old\n")
 	for name, content := range kept {
-		write(t, filepath.Join(paths.Working+".iso", name), content)
+		write(t, filepath.Join(carried(paths), name), content)
 	}
 	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
 	if installErr != nil {
 		t.Fatal(installErr)
 	}
 	for name, want := range kept {
-		if content := read(t, paths.Target+"/persist/monad/"+name); content != want {
+		if content := read(t, paths.Target+machineFolder+name); content != want {
 			t.Errorf("%s is now %q", name, content)
 		}
 	}

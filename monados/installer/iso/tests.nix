@@ -9,6 +9,7 @@
   machine,
   nixosSystem,
   offline,
+  packages,
   ...
 }:
 let
@@ -316,6 +317,39 @@ in
         "sbctl reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
       ];
     expected = [ ];
+  };
+
+  testFiltersTheReportsWithNoFileOfTheRepository = {
+    expr =
+      lib.mapAttrs
+        (
+          _: image:
+          import (builtins.toFile "redact.nix" image.redact) {
+            report = builtins.toJSON {
+              hardware.disk = [
+                {
+                  model = "Fast";
+                  serial = "S7KHNJ0X000000X";
+                }
+              ];
+            };
+          }
+        )
+        {
+          iso = written;
+          pc = packages.cloud.questions;
+        };
+    expected =
+      let
+        filtered = {
+          public.hardware.disk = [ { model = "Fast"; } ];
+          unknown = [ ];
+        };
+      in
+      {
+        iso = filtered;
+        pc = filtered;
+      };
   };
 
   testAMachineWithoutItsDiskNamesStepsThatTheStickHolds = {

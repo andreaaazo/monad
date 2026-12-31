@@ -288,7 +288,7 @@ func (todo *job) copyRepository(ctx context.Context) error {
 	}
 
 	target := filepath.Join(todo.paths.Target, todo.plan.Repository)
-	if copyErr := os.CopyFS(target, todo.repository.FS()); copyErr != nil {
+	if copyErr := os.CopyFS(target, os.DirFS(todo.copied())); copyErr != nil {
 		return copyErr
 	}
 
@@ -399,11 +399,16 @@ func (todo *job) loadKeys(ctx context.Context) error {
 	return todo.programs.Run(ctx, keyLoader, todo.plan.KeyMap)
 }
 
-func (installation *Installation) openRepository() (*os.Root, error) {
-	working := installation.paths.Working
+// copied is where the ISO copies its repository, which holds the working folder.
+func (installation *Installation) copied() string {
+	return filepath.Dir(installation.paths.Working)
+}
 
-	if _, statErr := os.Stat(working); errors.Is(statErr, fs.ErrNotExist) {
-		partial := working + ".partial"
+func (installation *Installation) openRepository() (*os.Root, error) {
+	copied := installation.copied()
+
+	if _, statErr := os.Stat(copied); errors.Is(statErr, fs.ErrNotExist) {
+		partial := copied + ".partial"
 		if removeErr := os.RemoveAll(partial); removeErr != nil {
 			return nil, fmt.Errorf("remove an unfinished copy: %w", removeErr)
 		}
@@ -411,11 +416,12 @@ func (installation *Installation) openRepository() (*os.Root, error) {
 		if copyErr != nil {
 			return nil, fmt.Errorf("copy the one of the ISO: %w", copyErr)
 		}
-		if renameErr := os.Rename(partial, working); renameErr != nil {
+		if renameErr := os.Rename(partial, copied); renameErr != nil {
 			return nil, fmt.Errorf("finish the copy: %w", renameErr)
 		}
 	}
 
+	working := installation.paths.Working
 	repository, openErr := os.OpenRoot(working)
 	if openErr != nil {
 		return nil, fmt.Errorf("open %s: %w", working, openErr)

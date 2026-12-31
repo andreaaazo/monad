@@ -28,7 +28,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   PARTUUID of the layout, 4096 random bytes go to it, and are read back past the cache
   (`iflag=direct`) through the PARTUUID, as at the start. An old stick has it too: two stop it (`blkid`).
 - The format gets the passphrase in `/tmp/recovery`; by `MONAD_RECOVERY_KEPT` the hook draws no other.
-- `/persist/monad` holds this host's folder alone.
+- `/persist/monad/hosts/` holds this host's folder alone.
 - gpg's agent ends at each exit: it would keep `/mnt` from a second format.
 - `ssh-keygen` writes the identity where `monad.ssh.hostKey` reads it, before the first start.
 
