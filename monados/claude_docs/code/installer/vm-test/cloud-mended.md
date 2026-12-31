@@ -1,0 +1,43 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# The slice `cloud-mended`
+
+A server with no menu, brought back by `cloud mend` cut twice. A piece of `cloud-bios`: `mended_by_bios` in `cloud.py`, on
+the machines of `claude_docs/code/installer/vm-test/cloud-bios.md`. Under test: "A Server in the Cloud Shows Not Even a
+Menu" of `installer/README.md`, and the table of `claude_docs/code/installer/program/internal/installation/mend.md`.
+
+## The GRUB that does not start
+
+- `hanging` of `cloud.nix` is the code with one line changed: the first instruction of what unpacks the core of GRUB jumps
+  to itself. So the core has another content, and the BIOS loads one that stands still, as a GRUB that a
+  provider's machine cannot run.
+- The server is installed with it, in place of an update, which costs 4 minutes more: by BIOS its console says
+  "GRUB loading", then nothing for 45 seconds.
+
+## The way out
+
+- A second folder takes the other code by the commands of the README, a path in place of GitHub and its tag, and opens
+  `cloud` from there. The command that names the GRUB of the first folder gives a version.
+- The provider's Linux starts again as its rescue system, the server's disk beside its own, and `cloud reach` enters.
+- `cloud mend`, cut in the copy: the cable of the PC goes out while the modules of the other GRUB are copied, at 2 Mbit/s,
+  so that the cut falls within them. The command says that the repair may have begun; typed again, it closes the disk
+  that the first left open.
+- Cut in its last step: the power goes with the core of GRUB written and the version half in its slot, not signed yet. The
+  command says to start the rescue system, to reach it, then to mend again. A cable that goes out there is left to the Go
+  tests: the disk is closed.
+- Whole, it ends. The menu comes, the same passphrase opens the disk, `ssh` shows the identity that the PC had said, and
+  every service runs.
+
+## Its red
+
+- "never said GNU GRUB": the mend left the core that hangs in use.
+- "a GRUB that hangs shows its menu": `hanging` no longer changes what starts.
+
+## Open points
+
+- Not tried: a provider's machine whose BIOS refuses a GRUB that SeaBIOS runs, two true versions of GRUB, and steps 4 and
+  5 of that section.

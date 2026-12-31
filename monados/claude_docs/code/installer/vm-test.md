@@ -16,11 +16,11 @@ The installer in virtual machines, and the fast test of its answers. ISO:
 | `folder.nix` | a folder: the template, the least lock, given files |
 | `node.nix` | the machine of both slices: the ISO's modules, no image, the code |
 | `workstation.nix`, `workstation.py` | `installer-workstation` |
-| `server.nix`, `server.py`, `pair.json` | `installer-server`, and its layout |
+| `server.nix`, `server.py`, `pair.json` | `installer-server`, its layout |
 | `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso`: the workstation |
 | `least.nix`, `least.py` | its server: `claude_docs/code/installer/vm-test/least.md` |
 | `emulator.nix` | the QEMU of both |
-| `cloud.nix`, `cloud-host.nix`, `cloud.py` | `cloud-uefi`, `cloud-bios`: `claude_docs/code/installer/vm-test/cloud{,-bios}.md` |
+| `cloud.nix`, `cloud-host.nix`, `cloud.py` | `cloud-uefi`, `cloud-bios`, `cloud-mended`: `claude_docs/code/installer/vm-test/cloud{,-bios,-mended}.md` |
 | `steps.py` | the steps that two share, and the answers |
 | `answers.py`, `answers-test.nix` | the same answers to the real interview, and what the steps wait for, in `test:unit` |
 

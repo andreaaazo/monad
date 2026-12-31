@@ -46,7 +46,7 @@
       cloud =
         bios:
         driver {
-          inherit bios inMemory;
+          inherit bios choose inMemory;
           inherit (offline) sources;
           inherit (self'.packages) cloud;
           reference = offline.cloud;
@@ -80,6 +80,7 @@
           boot-parts = slice ../modules/boot/vm-test/parts.nix;
           boot-server = slice ../modules/boot/vm-test/server.nix;
           cloud-bios = cloud true;
+          inherit (pieces tests.cloud-bios) cloud-mended;
           cloud-uefi = cloud false;
           disks = slice ../modules/disks/vm-test/machines.nix;
           inherit (pieces tests.disks-read) disks-closed;

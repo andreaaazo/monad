@@ -4,7 +4,9 @@
 
 {
   bios,
+  choose,
   cloud,
+  config,
   hostPkgs,
   inMemory,
   lib,
@@ -153,12 +155,29 @@ let
     fileset = import ./cloud-copied.nix { inherit lib; };
   };
 
+  hanging = hostPkgs.runCommand "hanging" { } ''
+    cp --recursive --no-preserve=mode ${repository} "$out"
+    substituteInPlace "$out/modules/boot/bios.nix" \
+      --replace-fail 'moddep.lst "$out"' 'moddep.lst "$out"
+        chmod u+w "$out/lzma_decompress.img"
+        printf "\353\376" | dd of="$out/lzma_decompress.img" conv=notrunc'
+  '';
+
   person = hostPkgs.writeText "person.nix" (
     lib.generators.toPretty { } { inherit (alice) sshKeys; }
   );
 in
 {
   name = if bios then "cloud-bios" else "cloud-uefi";
+
+  passthru.pieces =
+    if bios then
+      {
+        cloud-bios = "by_bios(*given)";
+        cloud-mended = "mended_by_bios(*given)";
+      }
+    else
+      { cloud-uefi = "from_the_pc(*given)"; };
 
   extraPythonPackages = python: [
     (python.callPackage ../../tests/python.nix { } [
@@ -294,16 +313,18 @@ in
       users.users.owner.isNormalUser = true;
 
       virtualisation = {
-        additionalPaths = [
-          cloud
-          person
-          reference.pkgs.nh
-          repository
-          tools
-          (memoryOf alice)
-          (memoryOf mended)
-        ]
-        ++ closure [ reference ];
+        additionalPaths =
+          lib.optional bios hanging
+          ++ [
+            cloud
+            person
+            reference.pkgs.nh
+            repository
+            tools
+            (memoryOf alice)
+            (memoryOf mended)
+          ]
+          ++ closure [ reference ];
         cores = 2;
         diskSize = 4096;
         memorySize = 3072;
@@ -319,6 +340,7 @@ in
         inherit (efi) firmware variables;
         inherit
           address6
+          hanging
           person
           repository
           tools
@@ -334,10 +356,11 @@ in
           name = "README.md";
         }}";
       };
-      given = ''create_machine, provider, pc, "${address}", ${builtins.toJSON paths}'';
     in
     ''
       ${builtins.readFile ./cloud.py}
-      ${if bios then "by_bios(${given})" else "from_the_pc(${given})"}
+      paths = ${builtins.toJSON paths}
+      given = (create_machine, provider, pc, "${address}", paths)
+      ${choose config}
     '';
 }

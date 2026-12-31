@@ -68,5 +68,5 @@ NixOS puts beside each file (`etc.nix`). The rescue system has another identity 
 ## Open points
 
 - Nothing here ran on a real machine, nor from macOS.
-- The section with no menu was never followed; `nix flake lock` with a tag was (trial).
+- With no menu, steps 2 and 3 ran in a virtual machine (`cloud-mended`), and `nix flake lock` with a tag on a PC (trial).
 - The person is edited by hand: a lost key left there enters again. The steps show the keys of the server first.

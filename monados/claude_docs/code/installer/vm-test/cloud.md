@@ -38,6 +38,7 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
   opens it. `ssh` shows the identity that the PC had said. The second key enters alone. The disk has one passphrase; the
   panel's key and script do nothing; no secret is on the two disks, in the log, or in the store of the PC.
 - It mounts the Nix store of the PC, so a `kexec` that is not static would start here: `size-test.nix` sees that.
+- From `cloud reach` to "Done", cut included, 30 minutes at most (spec): no slow network.
 
 ## The first update
 
@@ -64,5 +65,4 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 
 ## Open points
 
-- `cloud mend` cut within the copy, or in its last step: tried by hand alone.
 - The update and the lost key, in a row: only in CI.

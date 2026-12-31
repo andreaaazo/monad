@@ -64,9 +64,13 @@ FALSE_LEASES = (
 )
 FALSE_LOG = "/run/false.log"
 FALSE_PID = "/run/false.pid"
+INSTALLED = dt.timedelta(minutes=30)
 LEFT = 1024 << 10
 LOCK = "/run/monados-cloud/lock"
 MAKES = 2
+MENDS = (
+    "Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start"
+)
 PANEL = "/etc/panel"
 FOUND = "/etc/found"
 FOLDER = "/root/machines"
@@ -78,6 +82,8 @@ OWNER = "/home/owner"
 RELEASE = "github:andreaaazo/monad/stable?dir=monados"
 SERVER = "52:54:00:12:01:02"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
+SILENT = dt.timedelta(seconds=45)
+SLOW = "tc qdisc add dev eth1 root tbf rate 2mbit burst 32k latency 1s"
 UNLOCKS = 12
 WAITS = dt.timedelta(seconds=20)
 
@@ -294,6 +300,13 @@ def install(
     return passphrase
 
 
+def check_length(pc: QemuMachine, seconds: float) -> None:
+    pc.log(f"installed in {seconds:.0f} s, one cut included")
+    if seconds > INSTALLED.total_seconds():
+        message = f"the installation takes {seconds:.0f} s, over {INSTALLED}"
+        raise AssertionError(message)
+
+
 def finish(provider: QemuMachine, pc: QemuMachine, address: str) -> None:
     reply(pc, "web")
     follow(pc, r"Done\. web is installed, and restarts now", BUILD)
@@ -304,11 +317,16 @@ def finish(provider: QemuMachine, pc: QemuMachine, address: str) -> None:
 
 
 def unlock(
-    installed: QemuMachine, pc: QemuMachine, address: str, passphrase: str
+    installed: QemuMachine,
+    pc: QemuMachine,
+    address: str,
+    passphrase: str,
+    *keys: str,
 ) -> None:
     hear(installed, "GNU GRUB", BOOT)
     time.sleep(2)
-    installed.send_key("ret")
+    for key in (*keys, "ret"):
+        installed.send_key(key)
     for _ in range(UNLOCKS):
         time.sleep(ASKS.seconds)
         installed.send_chars(f"{passphrase}\n")
@@ -525,10 +543,11 @@ def rescue(
     create_machine: Callable[..., QemuMachine],
     provider: QemuMachine,
     paths: dict[str, str],
+    device: str = "scsi-hd",
 ) -> QemuMachine:
     disk = provider.state_dir / "provider.qcow2"
     return create_machine(
-        "QEMU_OPTS='-device scsi-hd,drive=server"
+        f"QEMU_OPTS='-device {device},drive=server"
         f" -drive if=none,id=server,format=qcow2,file={disk}'"
         f" {paths['provider']}",
         name="rescue",
@@ -591,14 +610,15 @@ def lose_the_key(
     )
 
 
-def repair(
-    rescued: QemuMachine, pc: QemuMachine, command: str, paper: str
-) -> None:
+def ask_to_repair(pc: QemuMachine, command: str, paper: str, keys: str) -> None:
     launch(pc, command)
     answer(pc, "from your paper", paper, BUILD)
     answer(pc, "Password of alice", NEWER, BUILD)
     reply(pc, NEWER)
-    follow(pc, "leave the disk now", QUESTION)
+    follow(pc, keys, QUESTION)
+
+
+def end_repair(rescued: QemuMachine, pc: QemuMachine) -> None:
     reply(pc, "repair")
     follow(pc, r"Done\. web has the new version, and restarts now", BUILD)
     follow(pc, "installer ended: 0", QUESTION)
@@ -608,17 +628,14 @@ def repair(
 def mend(
     rescued: QemuMachine, pc: QemuMachine, address: str, readme: str, paper: str
 ) -> None:
-    title = (
-        "Give a Server in the Cloud a New SSH Key, or Mend One That Does Not"
-        " Start"
-    )
-    gives, looks, reaches, mends, *by_hand = read_steps(readme, title, address)
+    gives, looks, reaches, mends, *by_hand = read_steps(readme, MENDS, address)
     rescued.wait_for_unit("cloud-final.service")
     give_the_new_key(rescued, pc, address, gives, looks)
     lose_the_key(rescued, pc, by_hand, paper)
     start_memory(rescued, pc, reaches)
     check_refusal(pc, ssh(address, "memory", "true"), "publickey")
-    repair(rescued, pc, mends, paper)
+    ask_to_repair(pc, mends, paper, "leave the disk now")
+    end_repair(rescued, pc)
 
 
 def check_mended(
@@ -663,6 +680,23 @@ def from_memory(
     come_back(provider, pc, address)
 
 
+def install_in_time(
+    provider: QemuMachine,
+    pc: QemuMachine,
+    address: str,
+    reaches: str,
+    installs: str,
+) -> tuple[str, str]:
+    began = time.monotonic()
+    start_by_dhcp(provider, pc, reaches)
+    papers = (
+        cut(pc, address, installs),
+        install(provider, pc, address, installs),
+    )
+    check_length(pc, time.monotonic() - began)
+    return papers
+
+
 def from_the_pc(
     create_machine: Callable[..., QemuMachine],
     provider: QemuMachine,
@@ -675,11 +709,7 @@ def from_the_pc(
     )
     from_memory(provider, pc, address, paths, starts[:MAKES])
     open_folder(pc, *starts[MAKES:], *name_the_keys(pc, paths["steps"]))
-    start_by_dhcp(provider, pc, reaches)
-    papers = (
-        cut(pc, address, installs),
-        install(provider, pc, address, installs),
-    )
+    papers = install_in_time(provider, pc, address, reaches, installs)
     secrets = (HIDDEN, *papers, *(it.replace(" ", "") for it in papers))
     installed = boot(create_machine, provider, paths)
     with running(installed, allow_reboot=True):
@@ -738,6 +768,11 @@ def enlarge(provider: QemuMachine, images: str) -> None:
     subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
         [images, "resize", "-f", "qcow2", str(disk), "45G"], check=True
     )
+
+
+def give_blank_variables(provider: QemuMachine, variables: str) -> None:
+    shutil.copyfile(variables, provider.efi_vars_path)
+    provider.efi_vars_path.chmod(0o600)
 
 
 def check_growth(
@@ -927,14 +962,14 @@ def by_bios(
         enter(pc, enters)
         check_server(pc, address, (HIDDEN, paper, passphrase))
         enter_by_both(pc, address, paths["address6"], "installed", "alice")
+        older = check_start(pc, address, bios=True)
         change_folder(pc, paths["repository"], paths["steps"], address)
         damage_the_start(pc, address)
         give_tools(pc, address, paths["tools"])
         update(installed, pc, address, paths["updates"], paper)
         kept = (check_start(pc, address, bios=True), keep_table(pc, address))
     enlarge(provider, paths["images"])
-    shutil.copyfile(paths["variables"], provider.efi_vars_path)
-    provider.efi_vars_path.chmod(0o600)
+    give_blank_variables(provider, paths["variables"])
     moved = boot(create_machine, provider, paths, "moved")
     with running(moved):
         unlock(moved, pc, address, passphrase)
@@ -942,9 +977,119 @@ def by_bios(
         cut_the_table(pc, address)
     halfway = boot(create_machine, provider, paths, "halfway", bios=True)
     with running(halfway):
-        unlock(halfway, pc, address, passphrase)
+        unlock(halfway, pc, address, passphrase, "down")
         check_cut(pc, address)
         mend_the_table(pc, enters, paths["steps"])
-        check_growth(pc, address, kept, bios=True)
+        check_growth(pc, address, (older, kept[1]), bios=True)
         spoil(pc, address, paths["address6"])
     refuse_unsigned(create_machine, provider, paths)
+
+
+def show_no_menu(
+    create_machine: Callable[..., QemuMachine],
+    provider: QemuMachine,
+    paths: dict[str, str],
+) -> None:
+    hanging = boot(create_machine, provider, paths, "hanging", bios=True)
+    with running(hanging):
+        hear(hanging, "GRUB loading", BOOT)
+        time.sleep(SILENT.seconds)
+        said = read_console(hanging)
+        if "Welcome to GRUB" in said or "GNU GRUB" in said:
+            message = f"a GRUB that hangs shows its menu: {said}"
+            raise AssertionError(message)
+
+
+def take_the_older(
+    pc: QemuMachine, readme: str, release: str, opens: str
+) -> None:
+    copies, locks, names = written(
+        readme,
+        "A Server in the Cloud Shows Not Even a Menu",
+        {
+            RELEASE.replace("stable", "<tag>"): f"path:{release}",
+            "<folder>": FOLDER,
+            "<host>": "web",
+        },
+    )
+    pc.succeed(f"{copies} && {locks}")
+    version = pc.succeed(f"cd {FOLDER} && {names}")
+    if not re.fullmatch(r"\d+\.\d+\S*", version):
+        message = f"the version of GRUB reads {version!r}"
+        raise AssertionError(message)
+    for command in ("cd ~/older", opens):
+        pc.send_console(f"{command}\n")
+
+
+def cut_the_copy(
+    pc: QemuMachine, address: str, command: str, paper: str
+) -> None:
+    ask_to_repair(pc, command, paper, "Keys that enter no more:\\s+none")
+    pc.succeed(SLOW)
+    reply(pc, "repair")
+    copied = "ls --directory /mnt/nix/store/*-grub-i386-pc | grep --count grub"
+    pc.wait_until_succeeds(
+        ssh(address, "memory", f"test $({copied}) = 2"), BUILD
+    )
+    pc.block()
+    stops(pc, "The repair of web may have begun", command)
+    pc.unblock()
+    pc.succeed("tc qdisc delete dev eth1 root")
+
+
+def cut_the_last_step(
+    rescued: QemuMachine,
+    pc: QemuMachine,
+    address: str,
+    commands: list[str],
+    paper: str,
+) -> None:
+    reaches, mends = commands
+    ask_to_repair(pc, mends, paper, "Keys that enter no more:\\s+none")
+    reply(pc, "repair")
+    follow(pc, "installing the boot loader", BUILD)
+    slot = "/mnt/boot/monados/b"
+    halfway = (
+        f"until test -e {slot}/kernel; do sleep 0.05; done;"
+        f" test ! -e {slot}/grub.cfg.sig"
+    )
+    pc.succeed(ssh(address, "memory", halfway))
+    rescued.crash()
+    stops(pc, "The repair of web may have begun", mends, reaches)
+
+
+def mended_by_bios(
+    create_machine: Callable[..., QemuMachine],
+    provider: QemuMachine,
+    pc: QemuMachine,
+    address: str,
+    paths: dict[str, str],
+) -> None:
+    newer = paths | {"repository": paths["hanging"]}
+    paper = install_by_bios(provider, pc, address, newer)
+    show_no_menu(create_machine, provider, paths)
+    *_, opens, _, _, enters, _ = read_steps(
+        paths["steps"], "Install a Server in the Cloud", address
+    )
+    take_the_older(pc, paths["steps"], paths["repository"], opens)
+    _, _, reaches, mends, *_ = read_steps(paths["steps"], MENDS, address)
+    rescued = rescue(create_machine, provider, paths, "virtio-blk-pci")
+    with running(rescued):
+        rescued.wait_for_unit("cloud-final.service")
+        start_memory(rescued, pc, reaches)
+        cut_the_copy(pc, address, mends, paper)
+        cut_the_last_step(rescued, pc, address, [reaches, mends], paper)
+    with running(rescued):
+        rescued.wait_for_unit("cloud-final.service")
+        start_memory(rescued, pc, reaches)
+        ask_to_repair(pc, mends, paper, "Keys that enter no more:\\s+none")
+        end_repair(rescued, pc)
+    mended = boot(create_machine, provider, paths, "mended", bios=True)
+    with running(mended):
+        unlock(mended, pc, address, paper.replace(" ", ""))
+        enter(pc, enters)
+        pc.succeed(
+            f"install -D /root/.ssh/known_hosts"
+            f" /run/monados-cloud/{address}/installed"
+        )
+        check_start(pc, address, bios=True)

@@ -888,7 +888,7 @@ umount /mnt /old/nix; cryptsetup close system
 
 ## A Server in the Cloud Shows Not Even a Menu
 
-**Nobody has followed these steps yet.** When no file is on the server alone, delete it and install
+**Only steps 2 and 3 were tried, and on a virtual machine alone.** When no file is on the server alone, delete it and install
 another: it is quicker.
 
 The menu is of GRUB, the program that starts first. An update can bring one that does not start on the

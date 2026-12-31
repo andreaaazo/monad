@@ -70,7 +70,7 @@ a version that nobody confirms with no restart, by ADR 0151: a restart would wai
 - `update-cloud`, the disk of the cloud (`cloud` of `server-nodes.nix`), 2 GiB, 1 minute: a version that takes its cable down, then a
   switch that hangs, go back with no restart; a trial waits more than a minute for its passphrase, then
   goes back the same way; tried again, it is confirmed; a trial that nobody unlocks, then a power cut:
-  the one before. Before them all, `compile.md`.
+  the one before, which asks within 60 seconds of the power, the 30 of the menu included. First, `compile.md`.
 
 ## Open points
 
