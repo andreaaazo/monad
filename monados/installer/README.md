@@ -299,10 +299,10 @@ you start. **No way back** marks what nobody can undo.
 8. Pull the power cord, and plug it in again. It is well when, some minutes later, you enter, and the
    first lines say `disks: whole`.
 9. With two disks or more, try the loss of one: a single disk, once, and never with your files there.
-   **No way back**: a disk of the pair comes back by itself, and from then on the other one does not: you
-   replace it by hand. Turn the server off with `sudo systemctl poweroff`, take the disk out, and turn it
-   on: you enter, and the first lines say `not whole` and which disk is missing. Turn it off again, put the
-   same disk back, turn it on, and wait for `disks: whole`.
+   From then on a power cut may part the two: the server then copies one again by itself, or the first lines say
+   how to choose the one to keep. Turn the server off with `sudo systemctl poweroff`, take the disk out, and
+   turn it on: you enter, and the first lines say `not whole` and which disk is missing. Turn it off again, put
+   the same disk back, turn it on, and wait for `disks: whole`.
 10. Bring the files of the server into your folder, as the numbered steps of the photo say: every update is
     made from them. Then [copy the folder](#copy-your-folder-to-a-stick) to the stick of the second key.
 11. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and

@@ -44,7 +44,7 @@ Eighteen ADRs left a loss to confirm before the first server.
 | 0113, 0119, 0121, 0153 | slower than a plain NixOS | each number; RAID5 out |
 | 0095, 0089 | – | our start alone; by BIOS too |
 | 0108, 0152 | – | `keep` erases a half: it asks each time |
-| 0123, 0129, 0132, 0139 | – | rare writes lost as a disk comes back |
+| 0123, 0129, 0132, 0139 | – | rare writes lost when disks return |
 | 0109 | – | nothing left: no name is public (ADR 0194) |
 
 With no ADR:
@@ -52,8 +52,7 @@ With no ADR:
 - User, at home: who takes server and stick reads all; no backup; it never calls you; updates by hand.
 - Session, in the cloud: it never calls you; everyone reaches port 22; updates the day a release comes.
 
-The user put the backup off: until then, nothing in one copy. This erases nothing: installer and
-`keep` ask first, and the first erase is its owner's act.
+The user put the backup off: until then, nothing in one copy. This erases nothing: installer and `keep` ask first.
 
 - Their status is "Accepted (0231)", a word past some budgets (the session agreed).
 - It wins on 1, 2.
@@ -76,6 +75,7 @@ The user put the backup off: until then, nothing in one copy. This erases nothin
 
 - The layout is asked: `TestCompleteWorksOutTheDisksOfAServer`; `erase` too:
   `TestInstallErasesTheDisksOnlyAfterTheWholeWord`, `TestKeepRefusesWhatItCannotJudge`.
+- No two halves start as one: ADR 0230, `disks-spares`.
 
 ## Critique
 

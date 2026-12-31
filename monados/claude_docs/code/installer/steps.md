@@ -26,7 +26,7 @@ the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The
   second. The first is in `Host <address>`: an `IdentityFile` for every host drops the default keys of the
   others, as GitHub's (trial).
 - The two readings come before the disk is pulled, and all before any file: they may ask to install again, and
-  a disk comes back alone once (ADR 0132).
+  a disk that came back has a later number, with which a cut parts a good pair (`modules/disks/together.md`).
 
 - In the cloud every way back starts from the rescue system of the provider: tried once, before any file.
 
