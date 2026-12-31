@@ -151,8 +151,8 @@ you start. **No way back** marks what nobody can undo.
    ever held monadOS: it could start in place of the server. Before you add one later, erase it on
    another machine.
 8. In the settings of its firmware choose the start by UEFI, when it is there, the start by itself when the
-   power comes back, and the right date and time. Then do step 3 of "Install". It is well when you pull the power
-   cord, plug it in again, and the server turns on by itself.
+   power comes back, and the right date and time. Then do step 3 of "Install". It is well when you pull the
+   power cord, plug it in again, and the server turns on by itself.
 9. In the settings of your router, no port leads to the server.
 
 ### The Day

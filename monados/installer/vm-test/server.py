@@ -52,8 +52,8 @@ UNREACHED = 255
 ASKS_ALONE = dt.timedelta(minutes=3)
 
 BIOS_SAYS = (
-    r"BIOS started this PC",
-    r"By BIOS this PC may start the server from disk 1 alone",
+    "BIOS started this PC",
+    "By BIOS this PC may start the server from disk 1 alone",
     r"put before any USB stick:\s+QEMU HARDDISK, 40 GB",
 )
 COPIED = 900
