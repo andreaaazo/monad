@@ -3,19 +3,18 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: direzione-critica
-description: Hold the crit of a design, of what is built from it, or of the seeded faults of an evaluation, as the executive creative director of a leading design agency would, with its design QA, every render looked at first at the size of use and the first look written before any rationale is read, the work judged against the brief, the route, the system and the level references by a creative and a system rubric, its character protected through the fixes, what is built compared with its design token by token and state by state, read again by independent critics at the level its risk asks, with a verdict ready, ready with fixes or revise that follows from the findings, and keep the crit as a report, changing nothing.
+description: Hold the crit of a design, of what is built from it or of the seeded faults of an evaluation, the renders looked at first, then judged against the brief and the system, with design QA and a verdict, changing nothing.
 argument-hint: "[the path of a design report (routes, identity, system, experience, words); a path or part of what is built; eval with an optional normal; or empty for the changes of the work that change what is seen]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
 Hold the crit of this work, by `.ai-docs/crit.md`. Write it as a report in
-`.ai-docs/reports/crits/`, its renders beside it, and answer the user in the language
-of the user, as `CLAUDE.md` says. Change nothing else in the repo, except what `CLAUDE.md`
-asks of every session in `.ai-docs/` (a doc that the work proved wrong or incomplete,
-an ADR of a decision taken, the row of an escape) and each proposal the user said yes to
-in this run. Make every render and trial in a scratch copy, outside the working tree, and
-never a long test.
+`.ai-docs/reports/crits/`, its renders beside it, and answer the user in the language of
+the user, as `CLAUDE.md` says. Change nothing else in the repo, except what `CLAUDE.md`
+asks of every session in `.ai-docs/` (a doc that the work proved wrong or incomplete, an
+ADR of a decision taken, the row of an escape) and each proposal accepted in this run.
+Make every render and trial in a scratch copy, outside the working tree, and never a
+long test.
 
 What to judge, empty for the changes of the work, `eval` or `eval normal` for the seeded
 faults: $ARGUMENTS

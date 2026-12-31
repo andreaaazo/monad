@@ -56,7 +56,7 @@ decide" has its answer:
 - An accepted finding blocking or important owes a Lesson: `bar:` a line of a bar with the
   case that proves it, `held:` the file in backticks that already said it, or `work:` a
   fact of this work alone. A `bar:`, and a `held:` that asks the next rung, end in a
-  proposal to the user ("The proposal" of `claude_docs/skills/learning.md`).
+  proposal ("The proposal" of `claude_docs/skills/learning.md`).
 
 ## The report
 

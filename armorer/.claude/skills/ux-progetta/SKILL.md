@@ -3,18 +3,17 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: ux-progetta
-description: Design the experience of a product, or of the showcase and documentation of a design system, as the product design director of a leading design agency would, the people and their tasks first, the structure of its content, the flows with every branch, signed off as wireframes before the screens grow to full fidelity, built only from the components of the system, every state, the keyboard and the focus, the motion that explains, the content at its worst, a prototype a person can walk through, judged by the usability heuristics and a walkthrough of each key task, attacked by an independent visual critic, planned in increments, and keep it as a report, changing no code.
+description: Design the experience of a product or of the showcase of a design system, tasks, structure and flows signed off as wireframes, then the screens with every state and a prototype, changing no code.
 argument-hint: "[what to design and for whom, the path of a brief, a spec or a research report, the path of its own report whose structure to sign off, or the path of a crit or an evaluation to answer, with its numbers]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
 Design this experience. Write it as a report in `.ai-docs/reports/ux/`, its renders
 beside it, and answer the user in the language of the user, as `CLAUDE.md` says. Change
 nothing else in the repo, except what `CLAUDE.md` asks of every session in `.ai-docs/`
-(a doc that the work proved wrong or incomplete, an ADR of a decision taken, the row of an
-escape) and each proposal the user said yes to in this run. Make every render and trial in
-a scratch copy, outside the working tree, and never a long test.
+(a doc that the work proved wrong or incomplete, an ADR of a decision taken, the row of
+an escape) and each proposal accepted in this run. Make every render and trial in a
+scratch copy, outside the working tree, and never a long test.
 
 What to design: $ARGUMENTS
 
