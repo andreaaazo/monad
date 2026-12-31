@@ -38,7 +38,7 @@ func TestMendCloudAsksNoQuestionOfTheHostAndErasesNothing(t *testing.T) {
 
 	checkRuns(t, fake.ran, []string{
 		"server check",
-		"nix eval --json --no-update-lock-file " + paths.Working + "/monados#", "nix build",
+		"nix eval --json --no-update-lock-file " + paths.Working + "#", "nix build",
 		"server give", "server unlock", "ssh-keygen -l -f /mnt/persist/keys/ssh_host_ed25519_key",
 		"server fill /system", "server mend", "server leave",
 	})

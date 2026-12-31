@@ -88,7 +88,7 @@ func TestRunSaysWhyItStops(t *testing.T) {
 		"not yet":      {asking(later), prepare, noCloud},
 		"never yet":    {asking(later), install, noCloud},
 		"nor mended":   {asking(later), mend, noCloud},
-		"no reader":    {asking(now), prepare, "read monados/hosts/trial/host.nix"},
+		"no reader":    {asking(now), prepare, "read hosts/trial/host.nix"},
 		"nothing yet":  {asking(now), install, "run again:\n  cloud install trial " + server},
 		"no server":    {asking(now), mend, "run again:\n  cloud mend trial " + server},
 	} {
@@ -138,20 +138,20 @@ func TestAMachineThatNeverStopsTalkingIsLeft(t *testing.T) {
 	}
 }
 
-// repository enters one with a host, beside three files of questions: broken, one that takes no
-// cloud server yet (later), and one that does (now).
+// repository enters a folder with a host, beside three files of questions: broken, one that takes
+// no cloud server yet (later), and one that does (now).
 func repository(t *testing.T) string {
 	t.Helper()
 
 	folder := t.TempDir()
-	flake := filepath.Join(folder, "monados")
-	host := filepath.Join(flake, "hosts", "trial")
+	host := filepath.Join(folder, "hosts", "trial")
 	if makeErr := os.MkdirAll(host, 0o700); makeErr != nil {
 		t.Fatal(makeErr)
 	}
-	t.Chdir(flake)
+	t.Chdir(folder)
 	for file, content := range map[string]string{
-		"monados/hosts/trial/host.nix": "{ }",
+		"flake.nix":            "",
+		"hosts/trial/host.nix": "{ }",
 
 		now: `{"schema": {"kind": "group", "fields": {"role": {"fields": {"cloud": {}}}}}}`,
 

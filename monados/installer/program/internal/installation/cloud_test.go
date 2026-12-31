@@ -20,9 +20,9 @@ const (
 	serverAddress = "192.0.2.2"
 	serverPlace   = "/dev/disk/by-path/pci-0000:00:05.0"
 	cloudHost     = `{"role": {"cloud": {"disk": "` + serverPlace + `"}}, "user": "alice"}`
-	trackedFiles  = hostNix + " monados/hosts/trial/facter.json " + aliceNix
+	trackedFiles  = hostNix + " hosts/trial/facter.json " + aliceNix
 	addThem       = "Git sees the files of the host now. Until you add them, git commit leaves" +
-		"\nthem out and git stash refuses:\n  git -C .. add " + trackedFiles
+		"\nthem out and git stash refuses:\n  git add " + trackedFiles
 	touchedNone = "This run touched no disk of the server: what an earlier one left there is" +
 		"\nas it was. Once the cause is gone, run again:\n"
 	runAgain = touchedNone + "  cloud prepare trial " + serverAddress
@@ -61,11 +61,15 @@ func TestPrepareCloudWritesTheFilesOfTheServerAndBuildsItsSystem(t *testing.T) {
 	}
 
 	order := []string{
-		"lsblk", "udevadm", "nixos-facter", readNix + "report: report",
-		"nix-instantiate", "nixfmt",
+		"lsblk",
+		"udevadm",
+		"nixos-facter",
+		readNix + "report: report",
+		"nix-instantiate",
+		"nixfmt",
 		"git -C " + paths.Working + " add --intent-to-add -- " + trackedFiles,
 		"nix eval --json --no-update-lock-file " + paths.Working +
-			"/monados#nixosConfigurations.trial.config",
+			"#nixosConfigurations.trial.config",
 		"nix build --no-link --print-out-paths /system.drv^out",
 		"nix build --no-link --print-out-paths /format.drv^out",
 	}
@@ -87,7 +91,7 @@ func TestPrepareCloudWritesTheFilesOfTheServerAndBuildsItsSystem(t *testing.T) {
 	if strings.Contains(written, serial) || !strings.Contains(written, "New") {
 		t.Errorf("the report is %s", written)
 	}
-	if last := human.said[len(human.said)-1]; last != "trial is ready in monados/hosts/trial,"+
+	if last := human.said[len(human.said)-1]; last != "trial is ready in hosts/trial,"+
 		" and its system is built on this PC.\nNo disk of the server was touched.\n"+addThem {
 		t.Errorf("PrepareCloud() ends with %q", last)
 	}
@@ -201,6 +205,33 @@ func TestPrepareCloudTakesAGoodNameInARepository(t *testing.T) {
 	}
 }
 
+func TestCloudWritesNothingInAFolderWithNoFlake(t *testing.T) {
+	t.Parallel()
+
+	for action, act := range map[string]func(started *Installation, server Server) error{
+		installAction: func(started *Installation, server Server) error {
+			return started.InstallCloud(t.Context(), "trial", serverAddress, server)
+		},
+		MendAction: func(started *Installation, server Server) error {
+			return started.MendCloud(t.Context(), "trial", serverAddress, server)
+		},
+		prepareAction: func(started *Installation, _ Server) error {
+			return started.PrepareCloud(t.Context(), "trial", serverAddress)
+		},
+	} {
+		fake, human, paths := onPC(t)
+		remove(t, filepath.Join(paths.Working, flakeFile))
+		failure := act(clouds(fake, human, paths), &there{fake: fake})
+		if !errors.Is(failure, errNoFlake) || !errors.Is(failure, os.ErrNotExist) ||
+			fake.ran != nil || human.said != nil {
+			t.Errorf("%s = %v, after %q", action, failure, fake.ran)
+		}
+		if _, statErr := os.Stat(filepath.Join(paths.Working, hostsFolder)); statErr == nil {
+			t.Errorf("%s wrote in %s", action, hostsFolder)
+		}
+	}
+}
+
 func clouds(fake *programs, human *person, paths Paths) *Installation {
 	started := installer(fake, human, paths)
 	started.image.Schema = &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
@@ -222,7 +253,7 @@ func onPC(t *testing.T) (*programs, *person, Paths) {
 
 	fake, human, paths := trial(t)
 	paths.System, paths.Target = nil, ""
-	write(t, filepath.Join(paths.Working, redactFile), "report: report")
+	write(t, filepath.Join(paths.Working, flakeFile), "the flake")
 	write(t, filepath.Join(paths.Working, aliceNix), "the person")
 	fake.answers[readNix+"the person"] = `{"sshKeys": {"laptop": "ssh-ed25519 AAAA"}}`
 	fake.answers["git"] = ""
