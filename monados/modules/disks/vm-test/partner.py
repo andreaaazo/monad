@@ -33,6 +33,7 @@ from steps import (
     md_leg,
     member,
     members,
+    node,
     opens,
     partition,
     partitions,
@@ -114,20 +115,19 @@ def refill(machine: QemuMachine) -> None:
 
 
 def give_back_the_place(machine: QemuMachine) -> None:
-    old = entry(machine, "integrity-system-0")
-    pull(machine, "a")
-    machine.succeed(
-        f"for path in /persist {FAST}; do echo away > $path/away;"
-        " sync $path/away; done"
-    )
-    machine.wait_until_succeeds(f"grep -q faulty {old}/state", timeout=WAIT)
+    leg = node(machine, "integrity-system-0")
+    machine.succeed(f"mdadm /dev/md/system --fail {leg}")
     whole(machine, "system")
+    machine.succeed(
+        f"mdadm /dev/md/system --remove {leg}",
+        "echo away > /persist/away",
+        "sync /persist/away",
+    )
     machine.shutdown()
 
     boot(machine)
     healthy(machine)
     expect(machine, "system", {**MIRRORED, 2: SPARE, 3: SPARE})
-    expect(machine, "fast", MIRRORED)
     machine.succeed(
         f"journalctl --boot --unit={RETURN} --unit={READ}"
         " | grep 'as a spare took its place' >/dev/null",
