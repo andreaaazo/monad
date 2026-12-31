@@ -82,7 +82,9 @@ In a window too:
   window. What removes something stands last in it, under a line.
 - **A dialog is a question that stops the work.** It stands near the top of the window, 36 rem wide at
   most, and never nearer to its sides than the text of the page. A long text scrolls in it, and the
-  answers stay in sight. A task that needs its list opens beside that list, as below.
+  answers stay in sight. Behind it the page recedes into its own ground, `color.surface.veil` over
+  `color.surface.page`; a menu, a pane or a popover has no veil. A task that needs its list opens beside
+  that list, as below.
 - **The keyboard goes in and comes back:** Enter opens a layer and takes the focus inside, and Escape
   closes it and brings the focus back to what opened it, at the same place of the page.
 

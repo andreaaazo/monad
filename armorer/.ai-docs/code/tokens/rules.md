@@ -51,8 +51,12 @@ step is computed, and what is refused, is in `.ai-docs/code/internal/ramp.md`.
 
 - the 8 steps that a role takes, each with its roles, by a literal list: a role that takes another
   enters it in the same change, and the 125 others are seen to have none;
-- no colour is written by hand but the five of the brand: a grey, a red or a role with a value of
-  its own is refused, with its signed row or without;
+- no colour is written by hand but the five of the brand and, by its name, the veil behind a dialog,
+  which repeats the three numbers of the page, since an alias carries no alpha: a grey, a red or
+  another role with a value of its own is refused, with its signed row or without. Two forms would
+  write the page once. A token for the strength alone, mixed by the rule of a web page, leaves a program
+  that reads the views to mix it by itself, against ADR 0151; a rule that makes the veil from the page
+  is an extension of the format for one colour. The table refuses a page that moves without its veil;
 - no colour has over 75% of the chroma of Signal Violet, but itself;
 - each step of copper, slate and violet has the hue of the brand colour that their words name, and
   each of the three has its thirteen steps: under another name they would be read by nothing, and

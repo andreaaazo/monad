@@ -3,7 +3,8 @@
 # The roles of colour
 
 What each role of colour is for, and its colour on a screen: in the light theme, in the dark one
-and in Brand. Nothing checks them on your work.
+and in Brand. Nothing checks them on your work. A colour with an alpha lets what is behind it
+through: the alpha is how much of that it covers, over 0 and under 1.
 
 What joins several roles is in [Colour](../../docs/colour.md), and what paper changes in
 [On paper](../../docs/web.md#on-paper).
@@ -70,6 +71,7 @@ What joins several roles is in [Colour](../../docs/colour.md), and what paper ch
 | `color.surface.page` | The reading surface: under all body text, data and charts. In the Brand context the page is Void Black, the ground of the artwork. | `#F3F1F4` | `#121319` | `#030306` |
 | `color.surface.pressed` | A control while it is pressed. A row keeps its ground, which says whether it is chosen. | `#E9E7EB` | `#0C0D12` | `#0C0D12` |
 | `color.surface.raised` | The faces of controls, what is chosen, and the plate of a figure: lighter than the page in light, higher in dark; never under a menu, a dialog or body text. | `#FDFBFE` | `#1E1F26` | `#1E1F26` |
+| `color.surface.veil` | Over the page behind a dialog, in the colour of the page. The one colour that lets something through. | `#F3F1F4`, alpha 0.79 | `#121319`, alpha 0.6 | `#030306`, alpha 0.55 |
 
 ## `color.text`
 

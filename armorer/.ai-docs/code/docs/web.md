@@ -15,10 +15,11 @@ too (the manager session, on the user's delegation). `README.md` sends who draws
 or a sheet in a browser to "On paper" and to "Fonts" of this page. So what the space still builds writes its
 properties here (`.ai-docs/topics/design/space.md`), and its rules in `docs/space.md`.
 
-**The ground between the lines of a dialog is the page** (ADR 0143), so `docs/web.md` takes away the
-black that a browser puts behind a `<dialog>`: with it `color.border.structure` goes in light from Lc
-56.5 to 42.6, under the 45 it needs. The rule says nothing of a veil on the page behind, which waits for
-the user: if one comes, its rule takes the place of this one.
+**The ground between the lines of a dialog is the page** (ADR 0143), so `docs/web.md` puts the veil of
+the page, `color.surface.veil`, where a browser puts its black: with that one `color.border.structure`
+goes in light from Lc 56.5 to 42.6, under the 45 it needs. The veil is for a dialog that stops the work
+alone, by `:modal`, and on paper it goes (ADR 0158). No version of a browser stands beside it: one with no
+`:modal` has no `light-dark()` either, and none of our colours.
 
 **A class to copy has a name that no tool gives to something else, and one place in all the pages**
 (2026-12-30). `.highlighted`, and not `.highlight`: Pygments gives that one to each block of code, and in

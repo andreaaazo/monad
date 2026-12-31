@@ -209,7 +209,7 @@ func (shown *look) checkRoles(t *testing.T, medium string, want view) {
 
 	signed := want.signed()
 
-	for path := range signedRoles() {
+	for _, path := range signedRolePaths() {
 		got, signedColor := shown.Colors[propertyName(path)], computed(signed[path].Value)
 		if got != signedColor {
 			t.Errorf("%s: %s is %s, want %s", shown.place(medium), path, got, signedColor)
@@ -626,12 +626,17 @@ func openPage(
 }
 
 func computed(value dtcg.Value) string {
-	color, isColor := value.(dtcg.Color)
+	color, isColor := dtcg.WithAlpha(value)
 	if !isColor {
 		return fmt.Sprintf("%+v, which is no color", value)
 	}
 
-	return fmt.Sprintf("oklch(%.6g %.6g %.6g)", color.Lightness, color.Chroma, color.Hue)
+	whole := fmt.Sprintf("oklch(%.6g %.6g %.6g", color.Lightness, color.Chroma, color.Hue)
+	if color.Alpha == 1 {
+		return whole + ")"
+	}
+
+	return fmt.Sprintf("%s / %.6g)", whole, color.Alpha)
 }
 
 func pageAddress(t *testing.T) string {
@@ -706,6 +711,7 @@ func paperParts() map[string]string {
 	parts := webPageParts()
 	parts[".part border-color"] = "rgb(7, 8, 9)"
 	parts[".part print-color-adjust"] = "exact"
+	parts["dialog:modal::backdrop background-color"] = "rgba(0, 0, 0, 0)"
 
 	for _, state := range []string{"error", "info", "success", "warning"} {
 		parts[".part>."+state+" color"] = "rgb(7, 8, 9)"
@@ -748,7 +754,9 @@ func webPageParts() map[string]string {
 		"a::selection color":                       "--color-text-inverse",
 		"button.pressed background-color":          "--color-surface-pressed",
 		"button.pressed border-color":              "--color-border-control-pressed",
-		"dialog::backdrop background-color":        "rgba(0, 0, 0, 0)",
+		"dialog:modal::backdrop background-color":  "--color-surface-veil",
+		"dialog:modal::backdrop opacity":           "1",
+		"dialog+dialog::backdrop background-color": "rgba(0, 0, 0, 0)",
 		"input accent-color":                       "--color-action-primary",
 		"input.field::placeholder color":           "--color-text-placeholder",
 		"input.field::placeholder opacity":         "1",

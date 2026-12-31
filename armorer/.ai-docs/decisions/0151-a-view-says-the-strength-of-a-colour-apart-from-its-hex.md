@@ -36,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Chosen: `alpha`, a number over 0 and under 1, both ends out, which the schema of the views says; it is there **only** where the colour is not whole. The style sheet writes it inside the colour, `oklch(0.96 0.0053 313.27 / 0.75)`.
 - **Why not eight figures:** the web reads `#RRGGBBAA` and Qt `#AARRGGBB`. Tried on 2026-12-26: `Qt.color("#F3F1F4BF")`, the veil of light, is red 241, green 244, blue 191 at 0.95, a pale yellow, in `qml6` and in PyQt6 6.10.2. The same text gives another colour, with no error.
 - Three conditions of the manager session: a test refuses a colour that is not whole with no `alpha`, and a whole one that has it; the two ends stand in the schema; the changelog says in one line what who reads `hex` alone sees.
-- Details: `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md`, "Plan", 4.
+- Details: `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md`, "Plan", 4. The veil was built on 2026-12-30 at 0.79 in light and 0.6 in dark, where this text says 0.75 and 0.55: `.ai-docs/topics/design/space.md`, "What covers".
 
 ## Rejected
 

@@ -18,7 +18,7 @@ released yet.
 
 - The colour roles, in `tokens/`, each with a value in light and in dark:
   - surfaces: `color.surface.page`, `color.surface.raised`, `color.surface.pressed`,
-    `color.surface.highlight`;
+    `color.surface.highlight`, `color.surface.veil`;
   - text: `color.text.primary`, `color.text.secondary`, `color.text.display`,
     `color.text.inverse`, `color.text.disabled`, `color.text.placeholder`;
   - borders: `color.border.structure`, `color.border.control`, `color.border.control.disabled`,
@@ -135,16 +135,18 @@ released yet.
   of it is there now.
 - A page in `docs/` on the space and the shape, `docs/space.md`: how far apart two things stand, when a line
   or a frame comes, what a control and a layer show, what stands where in a page, and how high a row is.
-- A rule in `docs/web.md`, `dialog::backdrop`: it takes away the black that a browser puts behind a dialog.
+- Two rules in `docs/web.md`, `dialog:modal::backdrop`: the veil behind a dialog takes the colour of the
+  page, in place of the black that a browser puts there, and on paper there is none.
 - Two pages more in `docs/`: how to say and to draw a measured result, and a slide that holds one, with
   the slide to copy, `docs/slide.html`, and its picture.
 - A page on a cover, in `docs/`, with the cover to copy, `docs/cover.html`, and its picture.
 - A page on a sheet of A4 with two results, in `docs/`, with the sheet to copy, `docs/sheet.html`, and its
   picture.
 - The rules of `docs/web.md` for what the sheet does not draw: a link, the selection, the native
-  controls, the classes `.field`, `.button` and `.filled`; in forced colours, a highlight, a bar
-  and a node; and, on paper, the ground and the states of a part with an ink of its own, in the
-  layer `armorer.paper`. One more shows a product how to set a `--page-claims` of its own.
+  controls, the veil behind a dialog, the classes `.field`, `.button` and `.filled`; in forced
+  colours, a highlight, a bar and a node; and, on paper, the ground and the states of a part with an
+  ink of its own, in the layer `armorer.paper`. One more shows a product how to set a `--page-claims`
+  of its own.
 - The shape of a measured result, `results/result.schema.json`, for who writes one. It has one
   `kind` of five, `things`, `outcomes`, `pairs`, `trend` or `answers`: one to three things with
   their runs and the rule of the study, one thing whose runs fall in two groups, two things measured
@@ -218,6 +220,8 @@ released yet.
   edge is dimmer than the one of a control that answers, where it was the same.
 - In `tokens/contrast.json` a pair may have one use more, `dim`, for the edge of what does not answer. It
   has a least and a most contrast, in the member of the same name.
+- `docs/colour.md` gives the words behind a dialog Lc 30 at the most: under what the level Gold asks of any
+  other text.
 - `color.border.structure` is no longer for Evidence alone: it draws every line that parts, as between
   two rows or under the head of a table, the scale of a progress bar, which `README.md` gave the edge
   of a control, and the lines that stay beside an open answer or, outside its own edge, round a dialog.

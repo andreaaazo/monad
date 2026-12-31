@@ -24,8 +24,8 @@ changes from 1.0.0. The tests of the changelog are here, in "The changelog".
 | `armorer.resolver.json` | which files make the tokens, and the choices: `theme`, then `context`, then `medium`, then `motion` | by hand |
 | `primitive.tokens.json` | the brand colours, the curve of a motion, the four faces and their three weights | by hand |
 | `type.tokens.json` | the styles of the text, for a wide window | by hand |
-| `theme/light.tokens.json`, `theme/dark.tokens.json` | the roles, each an alias of a primitive | by hand |
-| `context/brand.tokens.json` | the two roles that Brand changes, over dark, and its larger title in a wide window | by hand |
+| `theme/light.tokens.json`, `theme/dark.tokens.json` | the roles, each an alias of a primitive but the veil behind a dialog, a colour with an alpha | by hand |
+| `context/brand.tokens.json` | the three roles that Brand changes, over dark, and its larger title in a wide window | by hand |
 | `context/product.tokens.json` | the same larger title | by hand |
 | `space.tokens.json` | the distances, the place of the text, the edges, the least target and the widths of a window | by hand |
 | `data.tokens.json`, `mark.tokens.json` | the lines and the heights of a drawn result in a window, the node with its ring there, and the box of a choice | by hand |

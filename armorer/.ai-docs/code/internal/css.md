@@ -70,7 +70,7 @@ colour: a length or a line, as the ones of the space. A *style* is one of the te
   one tag of SPDX for a comment, `SPDX-FileComment` (SPDX 2.3, Annex H): it says that the file
   is generated (ADR 0024).
 - A number is written in its shortest exact form, never with an exponent.
-- A color with an `alpha` has it after a slash, `oklch(0.96 0.0053 313.27 / 0.75)`; a whole one has none.
+- A color with an `alpha` has it after a slash, `oklch(0.96 0.0053 313.27 / 0.79)`; a whole one has none.
   Two that differ in it alone are two colors, so the role is one `light-dark(…, …)`.
 
 ## A value that is no colour

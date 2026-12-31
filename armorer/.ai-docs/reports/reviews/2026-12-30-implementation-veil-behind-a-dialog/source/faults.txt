@@ -1,0 +1,83 @@
+the rule: no rule | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone
+the rule: the page in its place | held by TestBrowserGivesTheSignedColorsInEveryCombination
+the rule: every backdrop | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheWebPageInForcedColors, TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone
+the rule: every dialog | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheWebPageInForcedColors, TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone
+the rule: an open dialog | held by TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone
+the rule: the dialog itself | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone
+the rule: another property | held by TestBrowserGivesTheSignedColorsInEveryCombination
+the rule: an opacity more | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheWebPageInForcedColors
+the rule: on the screen alone | held by TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone
+the rule: a role that is not there | held by TestBrowserGivesTheSignedColorsInEveryCombination
+the rule: black by hand | held by TestBrowserGivesTheSignedColorsInEveryCombination
+the rule: important | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheWebPageInForcedColors
+the rule on paper: no rule | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheWebPageInForcedColors, TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone
+the rule on paper: on the screen too | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone
+the rule on paper: in forced colours alone | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone
+the rule on paper: another colour | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheWebPageInForcedColors
+the rule on paper: every dialog | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheWebPageInForcedColors, TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone
+the rule on paper: in a layer | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheWebPageInForcedColors, TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone
+the two rules in the other order | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheWebPageInForcedColors
+computed with no alpha | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheWebPageInForcedColors
+the page of the test with no question | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheWebPageInForcedColors
+the question never opened | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheWebPageInForcedColors
+the question left open | held by TestBrowserGivesTheSignedColorsInEveryCombination, TestBrowserKeepsTheRulesOfTheWebPageInForcedColors
+the part of the dialog left out of the list | PASSES
+the exception in the test of the pairs | held by TestEveryRoleHasPair
+the exception in the test of the colours by hand | held by TestOnlyTheColorsOfTheBrandAreWrittenByHand
+no selector of the dialog in the closed list | held by TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone
+the names of the properties without the veil | held by TestBrandWritesEveryRoleButTheOneTheWebPageNames, TestSheetHoldsTheRolesAndTheLengthsAlone
+the views without the veil | held by TestViewsHoldTheSignedColorsAndStylesAlone
+the views with no alpha | held by TestViewsHoldTheSignedColorsAndStylesAlone
+the list read with no alpha | held by TestTheListOfTheRolesHoldsEachLookOfAScreen
+a plain rounding | held by TestAWeakerVeilIsRefused
+the first rounding alone | held by TestAWeakerVeilIsRefused
+the second rounding alone | held by TestAWeakerVeilIsRefused
+the least for the most in the measure | held by TestAWeakerVeilIsRefused
+a page holds itself alone | held by TestAWeakerVeilIsRefused
+a page of Brand holds sections | held by TestEveryWordBehindADialogRecedes
+a page holds no section of another theme | held by TestAWeakerVeilIsRefused
+a page holds no section of another context | held by TestAWeakerVeilIsRefused
+the weaker veil, light: the signed one | held by TestAWeakerVeilIsRefused
+the weaker veil, dark: the signed one | held by TestAWeakerVeilIsRefused
+a limit of 29 | held by TestEveryWordBehindADialogRecedes
+a limit of 31 | held by TestAWeakerVeilIsRefused
+a limit that leaves 30 out | held by TestAWeakerVeilIsRefused
+light: the alpha a hundredth weaker | held by TestEveryWordBehindADialogRecedes, TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+light: no alpha | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+light: component 0 by its last digit | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+light: component 2 by its last digit | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+dark: the alpha a hundredth stronger | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+dark: no veil | held by task generate: generate: error: cannot derive: <scratch>/armorer/tokens/generated/armorer.css
+dark: component 1 by its last digit | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+Brand: the alpha a hundredth weaker | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+Brand: no alpha | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+Brand: component 0 by its last digit | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+Brand: component 2 by its last digit | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+light: the page alone | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+light: 0.78 and its signed row | held by TestEveryWordBehindADialogRecedes
+the page on the limit: another number | held by TestEveryWordBehindADialogRecedes
+Brand: 0.52 and its signed row | held by TestEveryWordBehindADialogRecedes
+another role with an alpha | held by task generate: generate: error: cannot derive: <scratch>/armorer/tokens/generated/armorer.css
+a pair of the veil | held by TestEveryRoleHasPair, TestEveryWordBehindADialogRecedes
+changelog: another name | held by TestChangelogNamesTheRoles
+the page of colour: the veil is another role | held by TestEveryWordBehindADialogRecedes
+Brand: another description | held by TestRolesMeanTheSameInBothThemes
+light: the alpha a hundredth stronger | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+light: no veil | held by task generate: generate: error: cannot derive: <scratch>/armorer/tokens/generated/armorer.css
+light: component 1 by its last digit | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+dark: the alpha a hundredth weaker | held by TestEveryWordBehindADialogRecedes, TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+dark: no alpha | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+dark: component 0 by its last digit | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+dark: component 2 by its last digit | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+Brand: the alpha a hundredth stronger | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+Brand: no veil | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+Brand: component 1 by its last digit | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+light: another description than dark | held by TestRolesMeanTheSameInBothThemes
+light: the page and its signed row | held by TestTokensAreTheSignedOnes, TestViewsHoldTheSignedColorsAndStylesAlone
+dark: 0.59 and its signed row | held by TestEveryWordBehindADialogRecedes
+the page on the limit: no sentence | held by TestEveryWordBehindADialogRecedes
+another role by hand | held by TestOnlyTheColorsOfTheBrandAreWrittenByHand, TestTokensAreTheSignedOnes
+a pair on the veil | held by TestEveryRoleHasPair, TestEveryWordBehindADialogRecedes
+changelog: no veil | held by TestChangelogNamesTheRoles
+list: no clause on alpha | held by TestRunListsTheRolesInTheirThreeLooks
+the page: show() for showModal() | held by TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone

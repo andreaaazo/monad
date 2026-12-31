@@ -17,9 +17,10 @@ delegation). The design in force is the third,
 `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md`: it makes the 22 fixes of the second crit,
 `.ai-docs/reports/crits/2026-12-26-design-systems-space-and-shape-rules-2.md`, "ready with fixes". **Of its
 plan these are built:** pieces 1 and 2, the lines, the small distances and the colours of a line, with
-`color.border.layer.front` and `color.border.control.disabled`; pieces 3 and 6, the grid of a page and its margin, as
-`.ai-docs/reports/designs/2026-12-30-page-grid-and-margin.md` designs them (ADR 0160); and piece 4, the
-strength of a colour. Not built: the veil, in "Open points", and every component.
+`color.border.layer.front` and `color.border.control.disabled`; pieces 3 and 6, the grid of a page and its
+margin, as `.ai-docs/reports/designs/2026-12-30-page-grid-and-margin.md` designs them (ADR 0160); and pieces
+4 and 5, the strength of a colour and the veil behind a dialog, `color.surface.veil`. Not built: every
+component.
 
 **How to use it is in `docs/space.md`** since 2026-12-30, for who has only the package: how far apart, when
 a line or a frame comes, what a control shows, what is in front, the three compositions, the rows. Here are
@@ -96,12 +97,32 @@ page between them. A layer covers its own rectangle, and nothing goes blank.
 A menu hangs 7 px from the whole row it is about, edge on edge, on the side with more room; its head says
 whose it is, and what removes stands last, under a line. It is never wider than the window, and a long one
 is cut through the letters of a line, or its head says how many entries there are. A dialog, near the top,
-is a question that stops the work, on a veil of the colour of the page, which waits for the user ("Open
-points"): its text scrolls and its answers stay in sight; text that is cut is the first stop of Tab. It is
-36 rem wide at the most, and stands on `page.margin`. Nothing that is cut looks whole, in any layer. **Each
-layer is reached and left by the keyboard:** Enter goes in, Escape comes back to what opened it, at the
-same place; Tab closes a menu and goes on. Once a removal is confirmed the focus goes to the row after, or
-to the title when none is left. What was typed in a form stays there until "Cancel".
+is a question that stops the work, on a veil of the colour of the page: its text scrolls and its answers
+stay in sight; text that is cut is the first stop of Tab. It is 36 rem wide at the most, and stands on
+`page.margin`. Nothing that is cut looks whole, in any layer. **Each layer is reached and left by the
+keyboard:** Enter goes in, Escape comes back to what opened it, at the same place; Tab closes a menu and
+goes on. Once a removal is confirmed the focus goes to the row after, or to the title when none is left.
+What was typed in a form stays there until "Cancel".
+
+**The veil** is the colour of the page, at 0.79 in light, 0.6 in dark and 0.55 in Brand, and keeps every
+word behind it at Lc 30 or less, those of a section of another theme too (the user decided, ADR 0158). The
+design signed 0.75 and 0.55, measured on the ground of the page alone: the label of a filled button and
+highlighted words, the strongest, had 34.5 in light and 31.5 in dark (the manager session changed the two
+values on 2026-12-30, on the user's delegation). The Lc of the words, on 2026-12-30:
+
+| Words | Light | Dark | Brand | Forced colours, light | Forced colours, dark |
+| --- | --- | --- | --- | --- | --- |
+| on the page | 24.6 | 24.4 | 26.3 | 29.0 | 23.0 |
+| the strongest of the page | 29.1 | 26.5 | 28.4 | 29.0 | 23.0 |
+| the strongest of a section of another theme | 29.6 | 28.7 | none goes there | the same | the same |
+| the weakest, disabled | 13.2 | 14.4 | 14.7 | not measured | not measured |
+| the strongest, under the veil of the browser | 88.2 | 80.8 | 81.1 | not measured | not measured |
+
+They are read from the pixels of the pinned browser, and the weakest is computed. **No least is held:**
+"Open points". In forced colours the limit is not ours. A veil takes the theme
+of its dialog: from a dark section it turns a light page grey, so `docs/web.md` keeps the dialog in the
+theme of the page. Only a dialog that stops the work has one, by `:modal`, and on paper it goes, or the
+browser prints the page blank.
 
 ### One density
 
@@ -148,8 +169,6 @@ proves a table starts after the seam; one that does not fit beside the claims st
 the whole width (ADRs 0145 and 0160).
 
 ## The tokens
-
-As built today. The plan of the third design still adds `color.surface.veil`.
 
 21 tokens (the user decided 16 of them, ADRs 0083 to 0092; the others are of ADRs 0142, 0144, 0150 and
 0160): 20 in `tokens/space.tokens.json`, and in the file of each medium that changes one, and `mark.choice`
@@ -229,27 +248,10 @@ decided); no form is copied.
 
 ## Open points
 
-- **To build,** one increment at a time (the user decided the order). The next are the components; piece
-  5, the veil, waits for the question to the user below. A slide and a
-  cover wait for the increment that draws them (decided by the manager session on the user's delegation);
-  their values are in the tokens. The trial of the third round gives way where what is built differs (ADR
-  0121).
-- **For the user: may the words of the page fade behind a dialog, while it is open? Yes or no.** ADR 0143,
-  decided on the user's delegation, veils the page there until its strongest word has Lc 30 at the most;
-  ADR 0006, decided by the user, asks of every text what the level Gold of ARC asks, never under 30, and
-  has no exception. The two contradict each other on those words, and neither changes before the answer:
-  until then no veil is in the tokens.
-  - **Yes** brings the veil: the page steps back, and the question stands out alone. In the trial of
-    2026-12-30 the words of the page went from 96.8 to 24.6 in light and from 96.0 to 24.4 in dark: one
-    still sees which page it is, and its words are pale. It is an exception for what is behind a dialog
-    that stops the work, and for nothing else.
-  - **No** brings no veil at all, and the line of ADR 0143 on it goes: the dialog is told by its edge of 2
-    px of ink. A lighter veil is no third road: under the faint black of the browser, which `docs/web.md`
-    would take away, 7 of the 42 pairs of a text already miss Gold in light, and 16 in dark.
-  - The advice is yes: nothing there can be used before the dialog closes. The draft of WCAG 3 that ADR
-    0006 pins counts what is behind such a dialog out of the view: "Content that constitutes a new view
-    includes modal dialogs, because the other content in the viewport is no longer actively available"
-    (Editor's Draft of 9 December 2026, "view"). ARC has no such line.
+- **To build,** one increment at a time (the user decided the order). The next are the components.
+  A slide and a cover wait for the increment that draws them (decided by the manager session on the user's
+  delegation); their values are in the tokens. The trial of the third round gives way where what is built
+  differs (ADR 0121).
 - **A product's own value** goes on its context, inside `@media screen and (width >= 75rem)`: outside it, a
   rule with no layer also beats the narrow window and paper. **`page.claims` alone takes no query** (the
   manager session, on the user's delegation, 2026-12-30): inside one, the 25 rem of the example make the
@@ -274,16 +276,20 @@ decided); no form is copied.
   stays in px while the text doubles; and the margin of 18 px on a tablet held upright. If it is tight, the
   way back is drawn: a margin that grows from 20 rem to 43 px, and falls to 18 at 56 rem
   (`.ai-docs/reports/reviews/2026-12-30-design-page-grid-and-margin.md`, finding 4).
+- **With people, too: is the page behind a dialog too pale in light?** At the same Lc it looks fainter
+  there than in dark, and the edge of what does not answer is lost (the crit of 2026-12-31, V1). A veil of
+  0.75 brings the words of the page to about 29 and the label of a filled button to 34.5, over the 30 of ADR
+  0143: that limit would become 35 on a fill. It moves if people do not know the page again.
 - **Not decided:** the first view of a page of Brand, how many panes a tool may show, what parts two
   charts, an error on a row that is chosen, and the form of a switch. The first is a matter of
   `.ai-docs/topics/design/composition.md`.
 - The insight of the brief is assumed: nobody was asked whether air pulls a claim from its proof. Its study
   waits for the user.
-- For the components: what a field does with a value longer than itself, and a table with fields in a
-  narrow window, which the design only refuses; a table whose names stand under the claims, end on the
-  seam, and leave the figures to start on it, drawn in that same review, finding 1; and what the edge of a
-  window behind does under the pointer, since the ink a control takes there (ADR 0142) is that of the layer
-  in front (ADR 0143).
+- For the components: what a field does with a value longer than itself; a field that does not answer,
+  where a value and a hint have one ink; a table with fields in a narrow window, which the design only
+  refuses; a table whose names stand under the claims, end on the seam, and leave the figures to start on
+  it, drawn in that same review, finding 1; and what the edge of a window behind does under the pointer,
+  since the ink a control takes there (ADR 0142) is that of the layer in front (ADR 0143).
 - Motion was drawn on a phone with a margin of 16 px and a dialog 21 px from the window; `page.margin` is
   18 there (ADR 0160), and the dialog stands on it. Its lines shrink to the room they find, so the rule
   holds and its numbers for a phone are measured again.

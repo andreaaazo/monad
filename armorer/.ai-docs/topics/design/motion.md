@@ -17,7 +17,7 @@ colours call ADR 0047, `.ai-docs/reports/designs/2026-12-24-change-mark-role.md`
 
 **How to use it is in `docs/motion.md`** since 2026-12-30, for who has only the package: what moves,
 when the lines come, who sees them move, the words, the values. Here are the reasons, what is not built,
-and what waits: the signature and the veil.
+and what waits: the signature.
 
 To *move* is any change spread over more than one frame: of place, size, shape, colour or
 opacity. A *cut* is made in one frame, and is no motion.
@@ -44,7 +44,8 @@ opacity. A *cut* is made in one frame, and is no motion.
   pulse. A wait is said in words, with its measure or the time passed.
 - Every frame reads over a soft entrance: what carries words arrives whole and opaque.
   Only a veil, a border, a mark or a fill may fade, and a line that stays where it cannot travel.
-  No word ever does (the user decided, ADR 0168).
+  No word ever does (the user decided, ADR 0168). The veil behind a dialog has no words of its own: it
+  covers those of the page, which keep their ink and recede, and `docs/web.md` draws it at once (ADR 0158).
 - The reader's hand over the animation: an act is answered in the next frame and never
   waits; what leaves is never slower than what came; what a key moves, the focus and the
   text typed are cuts.
@@ -186,11 +187,11 @@ The one that is missing was looked for before the routes were drawn, and not fou
 - For who designs the dialog: its lines need the content to scroll in a box of its own, and with
   text at twice its size on a phone it opened at the button, with the question out of sight. ADR 0143
   answers it: the text scrolls, the answers stay in sight, and the focus is on the title.
-- For who designs the dialog: no rule measures its lines on the page under a veil. In light a
-  black veil of 5% takes `color.border.structure` on the page from Lc 56.5 to 49.5, and one of
-  10% to 42.6, under the 45 it needs. In dark it does not, nor does a veil of the colour of the
-  page, as in the trial. So its lines are measured on the ground that the veil gives.
-  Since 2026-12-30 a rule of `docs/web.md` takes away the faint black of the browser, 10%.
+- For who designs the dialog: `color.surface.veil` leaves the ground of the page as it is, so its
+  lines keep there the contrast of their pairs. Where they cross a filled button or a highlight under
+  the veil they have Lc 30.2 in light, 27.2 in dark and 26.2 in Brand, under the 45 on that side: one of the
+  lines of ADR 0164, which waits for the user. Between the lines is the page. A black veil of 10%, as the browser's, took
+  `color.border.structure` in light from Lc 56.5 to 42.6.
 - For the increment that draws the lines: a line that is seen does not prove that the style sheet
   has the role. With a missing `--color-mark-change`, `border-left-color` alone falls back to the
   ink of the text, the same colour in every view. So its test asks who set the value.

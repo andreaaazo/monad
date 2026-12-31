@@ -57,7 +57,8 @@ func TestOnlyTheColorsOfTheBrandAreWrittenByHand(t *testing.T) {
 
 	for _, token := range declared {
 		_, isColor := dtcg.WithAlpha(token.Value)
-		if isColor && !strings.HasPrefix(token.Path, "primitive.brand.") {
+		isVeil := token.Path == "color.surface.veil"
+		if isColor && !strings.HasPrefix(token.Path, "primitive.brand.") && !isVeil {
 			t.Errorf("%s is a color written by hand: a rule makes it", token.Path)
 		}
 	}

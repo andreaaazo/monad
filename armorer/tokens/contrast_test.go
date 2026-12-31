@@ -16,6 +16,7 @@ import (
 
 	"github.com/andreaaazo/monad/armorer/internal/contrast"
 	"github.com/andreaaazo/monad/armorer/internal/dtcg"
+	"github.com/andreaaazo/monad/armorer/internal/oklch"
 )
 
 const (
@@ -81,9 +82,73 @@ func TestEveryRoleHasPair(t *testing.T) {
 	for _, shown := range views() {
 		for _, token := range resolve(t, shown.input()) {
 			_, isColor := dtcg.WithAlpha(token.Value)
-			if isColor && isRole(token.Path) && !paired[token.Path] {
+			isVeil := token.Path == "color.surface.veil"
+			if isColor && isRole(token.Path) && !paired[token.Path] && !isVeil {
 				t.Errorf("%s in %+v has no pair", token.Path, shown)
 			}
+		}
+	}
+}
+
+func TestEveryWordBehindADialogRecedes(t *testing.T) {
+	t.Parallel()
+
+	resolved := make(map[view][]dtcg.Token)
+	for _, shown := range views() {
+		resolved[shown] = resolve(t, shown.input())
+	}
+
+	for page, tokens := range resolved {
+		for _, part := range page.parts() {
+			most := mostLcBehindADialog(t, veilOf(tokens), part, resolved[part])
+			if !recedes(most) {
+				t.Errorf("a word of a part %+v of a page %+v has Lc %.1f", part, page, most)
+			}
+		}
+	}
+
+	for _, said := range []string{
+		"Behind a dialog the words have Lc 30 at the most, on purpose, " +
+			"those in `color.text.primary` too",
+		"`color.surface.veil` does it",
+	} {
+		page := strings.Join(strings.Fields(readPage(t, "docs/colour.md")), " ")
+		if !strings.Contains(page, said) {
+			t.Errorf("docs/colour.md does not say: %s", said)
+		}
+	}
+}
+
+func TestAWeakerVeilIsRefused(t *testing.T) {
+	t.Parallel()
+
+	if !recedes(30) || recedes(30.1) {
+		t.Error("the most a word may have behind a dialog is not Lc 30")
+	}
+
+	for _, weaker := range []struct {
+		theme string
+		alpha float64
+		want  int
+	}{
+		{"light", 0.78, 6},
+		{"dark", 0.59, 2},
+	} {
+		page := view{weaker.theme, "evidence", "wide", "full"}
+		veil := veilOf(resolve(t, page.input()))
+		veil.Alpha = weaker.alpha
+
+		refused := 0
+
+		for _, part := range page.parts() {
+			if !recedes(mostLcBehindADialog(t, veil, part, resolve(t, part.input()))) {
+				refused++
+			}
+		}
+
+		if refused != weaker.want {
+			t.Errorf("a veil of %v in %s is refused over %d parts, want %d",
+				weaker.alpha, weaker.theme, refused, weaker.want)
 		}
 	}
 }
@@ -551,6 +616,55 @@ func (shown view) takesTheInk(role string) bool {
 	return shown.medium == "sheet" && strings.HasPrefix(role, "color.state.")
 }
 
+func (shown view) parts() []view {
+	if shown.context == "brand" {
+		return []view{shown}
+	}
+
+	return slices.DeleteFunc(views(), func(part view) bool {
+		return part.medium != shown.medium || part.motion != shown.motion
+	})
+}
+
+func mostLcBehindADialog(
+	t *testing.T, veil dtcg.Translucent, part view, tokens []dtcg.Token,
+) float64 {
+	t.Helper()
+
+	behind := undescribed(tokens)
+	over, isOver := oklch.ToRGB(veil.Color)
+
+	seen := func(path string, round func(float64) float64) oklch.RGB {
+		shown, isShown := oklch.ToRGB(colorOf(t, behind[path].Value))
+		if !isOver || !isShown || veil.Alpha == 0 {
+			t.Fatalf("no veil, or no color of sRGB, over %s", path)
+		}
+
+		for index, channel := range over {
+			mixed := veil.Alpha*float64(channel) + (1-veil.Alpha)*float64(shown[index])
+			shown[index] = uint8(round(mixed))
+		}
+
+		return shown
+	}
+
+	var most float64
+
+	for _, pair := range measure(t, part.input(), tokens) {
+		if pair.Size == 0 {
+			continue
+		}
+
+		most = max(
+			most,
+			math.Abs(contrast.Lc(seen(pair.Token, math.Floor), seen(pair.Ground, math.Ceil))),
+			math.Abs(contrast.Lc(seen(pair.Token, math.Ceil), seen(pair.Ground, math.Floor))),
+		)
+	}
+
+	return most
+}
+
 func measure(t *testing.T, input dtcg.Input, tokens []dtcg.Token) []contrast.Pair {
 	t.Helper()
 
@@ -571,6 +685,10 @@ func onlyIn(some, others []contrast.Pair) []contrast.Pair {
 	return slices.DeleteFunc(slices.Clone(some), func(pair contrast.Pair) bool {
 		return slices.Contains(others, pair)
 	})
+}
+
+func recedes(lc float64) bool {
+	return lc <= 30
 }
 
 func refusedPairs(t *testing.T, input dtcg.Input, tokens []dtcg.Token) []contrast.Pair {
@@ -724,4 +842,10 @@ func signedPairs() []signedPair {
 		{"data.step", "surface.page", shape, 0, 0, 45, 96.8, -96, -96.7},
 		{"data.step", "surface.raised", shape, 0, 0, 45, 102.8, -94.7, -94.7},
 	}
+}
+
+func veilOf(tokens []dtcg.Token) dtcg.Translucent {
+	veil, _ := dtcg.WithAlpha(undescribed(tokens)["color.surface.veil"].Value)
+
+	return veil
 }

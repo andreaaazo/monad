@@ -57,4 +57,3 @@ What no test holds of it: `.ai-docs/code/tokens/unheld.md`.
 
 - **What the user has not signed is public:** the rules of ADRs 0142 to 0151 and 0160 were decided by the
   manager session on the user's delegation, and `docs/space.md` gives them to who uses Armorer.
-- **The veil behind a dialog,** which would go in this page too: `.ai-docs/code/docs/motion.md`, "Open points".

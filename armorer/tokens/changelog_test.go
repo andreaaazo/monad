@@ -105,6 +105,23 @@ func TestChangelogSpeaksOfNamesThatStand(t *testing.T) {
 	}
 }
 
+func TestChangelogNamesSelectorsOfTheWebPage(t *testing.T) {
+	t.Parallel()
+
+	rules := webPageRules(t)
+	named := regexp.MustCompile("`([^` ]+::[a-z]+)`").FindAllStringSubmatch(changelog(t), -1)
+
+	if len(named) == 0 {
+		t.Fatal("CHANGELOG.md names no selector of docs/web.md")
+	}
+
+	for _, name := range named {
+		if !strings.Contains(rules, "\n"+name[1]+" {") {
+			t.Errorf("CHANGELOG.md names %s, which no rule of docs/web.md has", name[1])
+		}
+	}
+}
+
 func TestChangelogSaysWhereANarrowWindowStarts(t *testing.T) {
 	t.Parallel()
 

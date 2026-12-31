@@ -25,8 +25,8 @@ which is in `docs/space.md`. The plan gave C14 to the user, by ADR 0080: that AD
   here for which ones.
 - The edges of "Lines and edges" are named by their use, as the edges of `docs/space.md` are.
 - Lc 45 is the `nontext` of `contrast.json`, Lc 30 and 40 are its `dim`, for the one role that has it
-  there, and the five numbers of the lines that miss the 45 on one side are measured again in every
-  view. That they are no rule for
+  there, and the Lc 30 behind a dialog is the literal of the test of the veil. The five numbers of the
+  lines that miss the 45 on one side are measured again in every view. That they are no rule for
   other lines, no test reads.
 
 ## Open points
@@ -37,7 +37,9 @@ which is in `docs/space.md`. The plan gave C14 to the user, by ADR 0080: that AD
   - the edge of a layer in front where it crosses ink, 0 outside and 96 inside;
   - the line of zero under a single series, 24.0 in light and 0 in dark and Brand;
   - the line of a progress bar under the part that is done, 38.3 in light and 42.9 in dark and Brand;
-  - the grey edge of a filled button against its own ink, 33.9 in light and 41.9 in dark and Brand.
+  - the grey edge of a filled button against its own ink, 33.9 in light and 41.9 in dark and Brand;
+  - the outer lines of a dialog over a filled button under the veil, 30.2 in light, 27.2 in dark and 26.2 in
+    Brand.
 
   The advice is yes: a line is seen when one side tells it. A no costs a thread of the colour of the page
   round each layer, and one between a line and what stands on it.

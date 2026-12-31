@@ -232,6 +232,7 @@ func TestThePageOfSpaceTakesEachNameByItsUse(t *testing.T) {
 			"^What does not answer", "^The edge of what does not answer", "^Disabled labels",
 		},
 		"**One layer is in front,": {"^Where to look now", "^A control or a row at rest"},
+		"**A dialog is a question": {"^Over the page behind a dialog", "^The reading surface"},
 	})
 }
 

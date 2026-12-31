@@ -101,7 +101,7 @@ it. It names no token, theme or context: the files of Armorer are `tokens/contra
   `least` in OKLCH lightness.
 - **`distinct` says how far, never which way.** Any two are compared, not only neighbours: a
   third state equal to the first would pass. Two states swapped do pass, so an order that is
-  no order of contrast needs a test of its own (`.ai-docs/code/tokens/tests.md`).
+  no order of contrast needs a test of its own (`.ai-docs/code/tokens/contrast.md`).
 - **One ground is enough for an order.** While its tokens are all darker than the ground, or
   all lighter, and none is so near that its contrast is 0, the term of the ground cancels out
   of the difference: the gap is the same on every such ground. So Brand, on Void Black, has

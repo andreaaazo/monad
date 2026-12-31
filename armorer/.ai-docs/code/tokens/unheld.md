@@ -40,9 +40,11 @@ before, and stay, since each is the only one to see a sentence of its own turned
   - a colour word missing from the list of the test of the names;
   - the word of a family: `.ai-docs/code/tokens/rules.md`, "The tests of the families";
   - what `alpha` means, in the schema of the views and in `CHANGELOG.md`, and that a program which reads
-    `hex` alone hides what is behind; and there, that the list of the roles gives an `alpha`;
+    `hex` alone hides what is behind; and there, that the list of the roles gives an `alpha`. The first
+    lines of that list are a literal of the test of `cmd/generate`;
   - what an old name is and how long it stays, in the schema of the views and in `CHANGELOG.md`;
-  - the words of the two roles of Brand, of the four of a sheet, of the sets and of the primitives.
+  - the words of the three roles of Brand but the veil, which has the ones of light, of the four of a
+    sheet, of the sets and of the primitives.
 - **The measures:** what their words say, as those of the node and of the ring swapped on every canvas;
   and what `README.md` says of them: where the node and the line stand, and the two sums.
 - **The space:** what each token and its groups say it is for, which of two edges a description names, as
@@ -139,6 +141,9 @@ before, and stay, since each is the only one to see a sentence of its own turned
   bolder Barlow. In `CHANGELOG.md`, that the substitute comes after the face, which the signed table of
   the primitives holds in the data.
 - **What `docs/web.md` tells a product:**
+  - of the veil: that the one of the browser is black, that ours stays in forced colours, that it takes the
+    theme and the context of its dialog, where the dialog goes, and that a page printed under one is
+    blank. In forced colours no test reads it: the browser gives it the ground of the system;
   - of its rules, the ones that only pixels show: the ground of `@page`, and a visited link, whose colour
     a browser hides from a page. A render of the report of a change draws them. The `opacity` of the
     placeholder is for other browsers: Chromium has it at 1 already, as it already gives a disabled

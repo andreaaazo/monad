@@ -696,6 +696,10 @@ func (shown view) resolved(t *testing.T) map[string]members {
 		}
 	}
 
+	veil := maps.Clone(resolved["color.surface.page"])
+	veil["alpha"] = shown.signedVeil().Alpha
+	resolved["color.surface.veil"] = veil
+
 	for role, token := range shown.signedStyles() {
 		resolved[role] = resolvedStyle(t, &token)
 	}

@@ -258,8 +258,10 @@ func TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone(t *testing.T) {
 	t.Parallel()
 
 	checkWebPageSays(t, "After the link, this rule keeps the ground of the part on paper")
+	checkWebPageSays(t, "the page behind a `<dialog>` that `showModal()` opens")
+	checkWebPageSays(t, "A dialog opened in another way gets no veil")
 
-	const want = "@media screen and (forced-colors: active), " +
+	const want = "@media print, @media screen and (forced-colors: active), " +
 		"@media print and (forced-colors: active), @layer armorer.paper, @media print, " +
 		"@media screen and (width < 56rem)"
 
@@ -271,7 +273,7 @@ func TestTheRulesOfTheWebPageHoldUnderTheseConditionsAlone(t *testing.T) {
 	const selectors = ".button:active, .button:disabled, .button:disabled, .field::placeholder, " +
 		".field:disabled, .field:disabled, .filled:active, .filled:focus-visible, " +
 		".filled:hover, .wide-table::before, .wide-table::before, :root ::selection, " +
-		"[data-context=\"product\"], dialog::backdrop"
+		"[data-context=\"product\"], dialog:modal::backdrop, dialog:modal::backdrop"
 
 	var found []string
 
@@ -346,10 +348,10 @@ func propertyName(path string) string {
 }
 
 func propertyNames() []string {
-	roles := signedRoles()
-	names := make([]string, 0, len(roles))
+	paths := signedRolePaths()
+	names := make([]string, 0, len(paths))
 
-	for path := range roles {
+	for _, path := range paths {
 		names = append(names, propertyName(path))
 	}
 

@@ -6,6 +6,7 @@
 package docs
 
 import (
+	"fmt"
 	"maps"
 	"math"
 	"os"
@@ -140,10 +141,14 @@ func TestThePageOfColorGivesItsLimits(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	const behindADialog = 30
+
 	said := regexp.MustCompile(`Lc [0-9.]+`).FindAllString(pages(t)[colorPage], -1)
 
 	want := make([]string, 0, len(said))
-	for _, limit := range []float64{pairs.Nontext, pairs.Dim.Least, pairs.Dim.Most} {
+	for _, limit := range []float64{
+		pairs.Nontext, pairs.Dim.Least, pairs.Dim.Most, behindADialog,
+	} {
 		want = append(want, "Lc "+strconv.FormatFloat(limit, 'f', -1, 64))
 	}
 
@@ -356,12 +361,19 @@ func looksIn(permutation dtcg.Permutation) map[string][2]string {
 	}
 
 	for _, token := range permutation.Tokens {
-		color, isColor := token.Value.(dtcg.Color)
-		if isColor && strings.HasPrefix(token.Path, "color.") {
-			shown, _ := oklch.ToRGB(color)
-			name := strings.TrimSuffix(token.Path, rootOf)
-			looks[name] = [2]string{token.Description, "`" + shown.Hex() + "`"}
+		color, isColor := dtcg.WithAlpha(token.Value)
+		if !isColor || !strings.HasPrefix(token.Path, "color.") {
+			continue
 		}
+
+		shown, _ := oklch.ToRGB(color.Color)
+
+		look := "`" + shown.Hex() + "`"
+		if color.Alpha != 1 {
+			look += fmt.Sprintf(", alpha %v", color.Alpha)
+		}
+
+		looks[strings.TrimSuffix(token.Path, rootOf)] = [2]string{token.Description, look}
 	}
 
 	return looks

@@ -136,6 +136,18 @@
       "raised": {
         "$description": "The faces of controls, what is chosen, and the plate of a figure: lighter than the page in light, higher in dark; never under a menu, a dialog or body text.",
         "$value": "{primitive.neutral.24}"
+      },
+      "veil": {
+        "$description": "Over the page behind a dialog, in the colour of the page. The one colour that lets something through.",
+        "$value": {
+          "alpha": 0.6,
+          "colorSpace": "oklch",
+          "components": [
+            0.19,
+            0.0118,
+            277.88
+          ]
+        }
       }
     },
     "text": {

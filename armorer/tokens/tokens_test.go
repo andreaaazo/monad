@@ -375,16 +375,16 @@ func TestRoleNamesFollowTheGrammar(t *testing.T) {
 func TestRolesMeanTheSameInBothThemes(t *testing.T) {
 	t.Parallel()
 
-	words := func(theme string) map[string]string {
+	words := func(input dtcg.Input) map[string]string {
 		described := make(map[string]string)
-		for _, token := range resolve(t, dtcg.Input{"theme": theme}) {
+		for _, token := range resolve(t, input) {
 			described[token.Path] = token.Description
 		}
 
 		return described
 	}
 
-	light, dark := words("light"), words("dark")
+	light, dark := words(dtcg.Input{"theme": "light"}), words(dtcg.Input{"theme": "dark"})
 	for path := range light {
 		if _, known := dark[path]; !known {
 			t.Errorf("%s is in light alone", path)
@@ -395,6 +395,11 @@ func TestRolesMeanTheSameInBothThemes(t *testing.T) {
 		if got, known := light[path]; !known || got != description {
 			t.Errorf("%s is %q in light, %q in dark", path, got, description)
 		}
+	}
+
+	const veil = "color.surface.veil"
+	if got := words(dtcg.Input{"context": "brand"})[veil]; got != light[veil] {
+		t.Errorf("%s is %q in light, %q in Brand", veil, light[veil], got)
 	}
 }
 
@@ -649,6 +654,10 @@ func (shown view) signed() map[string]dtcg.Token {
 		tokens[path] = dtcg.Token{Path: path, Value: color}
 	}
 
+	tokens["color.surface.veil"] = dtcg.Token{
+		Path: "color.surface.veil", Value: shown.signedVeil(),
+	}
+
 	for path, signed := range signedRoles() {
 		alias := shown.pin(path, signed)
 		tokens[path] = dtcg.Token{Path: path, Alias: alias, Value: colors[alias]}
@@ -681,6 +690,22 @@ func (shown view) signed() map[string]dtcg.Token {
 	maps.Copy(tokens, shown.signedStyles())
 
 	return tokens
+}
+
+func (shown view) signedVeil() dtcg.Translucent {
+	page := shown.pin("color.surface.page", signedRoles()["color.surface.page"])
+
+	alpha := 0.79
+
+	switch {
+	case shown.context == "brand":
+		alpha = 0.55
+	case shown.theme == "dark":
+		alpha = 0.6
+	default:
+	}
+
+	return dtcg.Translucent{Color: signedColors()[page], Alpha: alpha}
 }
 
 func allRoleNames(t *testing.T) []string {
@@ -948,6 +973,10 @@ func signedMeasures() map[string]map[string]float64 {
 			"mark.node": 24, "mark.ring": 3, "mark.tie": 2,
 		},
 	}
+}
+
+func signedRolePaths() []string {
+	return append(slices.Collect(maps.Keys(signedRoles())), "color.surface.veil")
 }
 
 func signedRoles() map[string]pins {

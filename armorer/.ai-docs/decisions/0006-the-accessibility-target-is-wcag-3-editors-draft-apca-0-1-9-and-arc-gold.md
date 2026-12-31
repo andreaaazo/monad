@@ -51,8 +51,9 @@ high-contrast mode.
 - Why it wins: the strictest level at the latest drafts, as the user asked, met inside
   the colour language. It loses on cost: two appearances for Evidence and Product.
 - Details: `.ai-docs/topics/design.md`, "Accessibility target"; `.ai-docs/craft.md`,
-  "Contrast". Exception (the user decided, 2026-12-31): the edge of what does not answer
-  has Lc 30 to 40 (ADR 0154).
+  "Contrast". Exceptions (the user decided, 2026-12-31): the edge of what does not answer
+  has Lc 30 to 40 (ADR 0154); the words behind a dialog that stops the work, while it is
+  open, have Lc 30 at the most (ADR 0158).
 
 ## Rejected
 

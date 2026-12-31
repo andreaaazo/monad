@@ -46,7 +46,5 @@ What no test holds of it: `.ai-docs/code/tokens/unheld.md`, "The motion".
 
 ## Open points
 
-- **Two rules of the motion are not in the guide.** The veil behind a dialog waits for the user (the open
-  points of `.ai-docs/topics/design/space.md`): it goes there, in "What is in front" of `docs/space.md` and,
-  for its CSS, in `docs/web.md`. The signature of Brand, M23, and the 5 s of M8 wait for a calmer picture
-  (ADR 0057): "How they close" then names it as the one that lasts longer.
+- **One rule of the motion is not in the guide.** The signature of Brand, M23, and the 5 s of M8 wait for a
+  calmer picture (ADR 0057): "How they close" then names it as the one that lasts longer.

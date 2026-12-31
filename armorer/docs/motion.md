@@ -58,8 +58,8 @@ In Product and in Brand. What Evidence shows is in [Who sees them move](#who-see
 - **The first line round a dialog is its own edge,** in `color.border.layer.front` and as thick as
   `edge.attention`. It is there from the first instant, and neither travels nor fades. The other two close
   outside it, to `motion.line.rest.2` and `motion.line.rest.3`. Between the lines is `color.surface.page`,
-  and nothing darkens it: [a rule for a web page](web.md#links-and-native-controls) takes away the black
-  that a browser puts behind a `<dialog>`.
+  and nothing darkens it: [a rule for a web page](web.md#links-and-native-controls) draws the veil behind a
+  `<dialog>` in that colour, in place of the black of a browser.
 - **Draw the lines as borders, never as grounds:** a ground is lost under forced colours.
 - **With little room they start nearer, or are not drawn.** `motion.line.start` and `motion.line.rest.3`
   say when, and `motion.line.clearance` what they keep away from.

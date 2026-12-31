@@ -14,10 +14,11 @@ theme, context, medium and motion: there are 60.
 ## The tests
 
 - `tokens_test.go` holds the one table of the signed values, as literals: each primitive with its
-  colour, each role with its primitive in light and in dark, and what Brand changes. It is compared
-  whole with every view; on a sheet the four states take the ink of the text (ADR 0048), and each
-  canvas has its seven measures. The motion has two columns, *still* and
-  *moving*, and not one for each context: Evidence and less motion are one dose by construction (ADR
+  colour, each role with its primitive in light and in dark, and what Brand changes. The veil behind a
+  dialog alone has no primitive: its row is the colour of the row of the page, with an alpha for each
+  look, so a page changed with its row and not with the veil is refused. The table is compared whole
+  with every view; on a sheet the four states take the ink of the text (ADR 0048), and each canvas has
+  its seven measures. The motion has two columns, *still* and *moving*, and not one for each context: Evidence and less motion are one dose by construction (ADR
   0060). The table is signed too: whoever edits a value and its row together changes the form, and
   no test can tell.
 - **Two witnesses for the steps, neutral and chromatic:** the check of the generated files, and the
@@ -134,48 +135,14 @@ theme, context, medium and motion: there are 60.
     a default that is no context, and a text in place of a color: they do not carry down the type of
     a group, so a text passes as a font family. The reader refuses each, and says where: a schema
     that refuses names only the file.
-- **`contrast_test.go` holds the 114 signed rows,** each with its use, size, weight, least contrast
-  and Lc in light, in dark and in Brand, and compares them whole with every view: 6720
-  measures, 112 in each, since two rows are of light alone and two of dark and Brand. On a sheet a
-  state has the Lc of the ink of the text on the same ground, and a ground with no row of that ink
-  is said by its name. The Lc are those the user signed; the least ones were worked out apart, from
-  ARC's page. A row and its value changed together pass, as in the table of the colours.
-  - A sheet is measured at the size of a window, 18 px, which no style has there: at its 16 px a test
-    measures each style, above (ADR 0124).
-  - No row stands on white paper, where all but Brand stands once a browser leaves the grounds out:
-    the text over 36 px is measured there, above. Tried by hand: a state has Lc 104.8 there, and the
-    ink of a filled button or of highlighted words 0, so both keep their ground (`docs/web.md`, "On
-    paper"). Brand asks the browser to keep its ground (ADR 0040): printed by the pinned Chrome with the
-    grounds off, it does, and its text has 96.7 (2026-12-25). Without that request Chrome darkens the
-    words by itself, to 53.4; one that did not would leave them at 7.6.
-  - Every colour role of every view has a pair, as a token or as a ground: a new role fails until
-    it has one, a colour with an `alpha` too, which no pair may name: it takes an exception by name.
-  - Nineteen seeded faults change one token in memory, and the test expects exactly the pairs and the
-    gaps they break: one that breaks nothing shows that the checks do not refuse too much. Three hold
-    the weights: an error at 69.99 for 70, refused as a label alone, one at 59.77 for 60, refused as
-    a strong word too, and a destructive fill that leaves its label 69.87 for 70. A fault on a token
-    that is missing says its name and fails alone: a panic there stops the program, and hides the
-    tests that had not ended, other ones at each run (tried).
-  - The words of a role give the lightest weight of its uses `text` and `spot` at 18 px when it is over
-    400, and no other "weight" with a number. On a sheet the words of a state give none: it has the ink
-    of the text there.
-  - So a rule taken away together with its rows is still seen, by those words or by the weights of the
-    styles, for each ink that a style may take beside its own. For `color.text.primary` and
-    `color.text.placeholder`, for the weight of `color.text.display`, and for one ground taken out of
-    a rule, only the signed rows say so (tried).
-  - The choices the schema allows in `when` are those of the resolver document, both ways, but for
-    `motion`, which no pair depends on: a new theme, context or medium is added to both.
-- **`constraints_test.go` holds the ten signed gaps** in every view. One is between the ink
-  round the layer in front and the grey of a control, which a window behind keeps: without it the first
-  could take the second, and every pair would pass (tried). Brand takes those of dark, and each other
-  medium those of a window, since no state is in a gap. A row and its value changed together pass here
-  too.
+- **`contrast_test.go` and `constraints_test.go`,** the signed rows, the veil behind a dialog, the seeded
+  faults and the gaps: `.ai-docs/code/tokens/contrast.md`.
 - **`schema_test.go` checks a file of ours against the schema we wrote for it, the same way for the
   rule of the neutrals, the one of the families, the pairs, the constraints and the resolved views:**
   the file passes, each edge passes, each fault is refused, and the schema describes each member. One
   test asks for the file and then for its edges, which start from it: it stops on the error of the
   file. Every fault changes one member of the real file, and stops the test when it changes nothing.
-- `sheet_test.go` reads the style sheet as text: its properties are the 34 roles and the 29 lengths and
+- `sheet_test.go` reads the style sheet as text: its properties are the 35 roles and the 29 lengths and
   no other, never a `--window-*`, the order of its layers, and `light` before `dark`. No browser shows
   that last one, since a browser always has a preference. It holds each `--color-` name in `README.md`
   and `docs/web.md` to a property of the sheet, and the one that the second says Brand leaves out to
@@ -191,16 +158,17 @@ theme, context, medium and motion: there are 60.
   `.ai-docs/code/internal/browser.md`), against the same table of signed values. A page that throws,
   or that lacks a file, fails it with the name of the fault. It escapes the path of its page, and a
   test of its own holds that: without it, a checkout in a folder `a%41b` read the page of the one in
-  `aAb` beside it, and a broken style sheet passed (tried):
+  `aAb` beside it, and a broken style sheet passed (tried). Go does not see the files that the browser
+  opens: after a change to `testdata/browser/` alone, `go test` by hand gives the last result from its
+  cache, so it takes `-count=1`, as `task test:unit` does (tried on 2026-12-30):
   - in each preference of the system, and in each again where the browser imposes a dark theme, 123
     combinations: 12 choices on the page, 105 of a page with a section, a theme inside Brand among
     them, and 6 beside the line of a product that sets `color-scheme: light dark` on `:root`. That
     line takes `only` away, so the page of a light system turns dark there: it is what shows that
     the browser does impose dark, and that the test is not asking for nothing;
-  - in each one, the 34 roles, the ground and the ink that are drawn, and a native field, dark where
-    it must be. A role that is no alias is not read here, and an alias whose colour has an
-    `alpha` is red until `computed` can write one. The field is left out of a theme inside Brand, which
-    is not supported: it follows its own section;
+  - in each one, the 35 roles, the ground and the ink that are drawn, and a native field, dark where
+    it must be. The field is left out of a theme inside Brand, which is not supported: it follows its
+    own section;
   - in each one, every custom property that is no colour, by name and value, against the signed
     lengths: a property more is refused, as a `--window-seam` that leaked. The window is 1200 px wide
     in two of the four systems, 1199 in the third, the two sides of 75 rem, and 895 in the last, under
@@ -245,6 +213,11 @@ theme, context, medium and motion: there are 60.
     words "After the link". It holds each border and outline of the rules as a literal, with the
     names it takes: `edge.gap` and `edge.attention` are both 2 px, and the browser passed with one in
     the place of the other, and with `thin` or `0.0625rem` by hand (tried).
+  - The veil is read on a dialog that `showModal()` opened, with its opacity, since half of it is half a
+    veil; a second dialog, which stops nothing, must have none, and on paper neither has. The first
+    closes before the focus is read, since an open one takes the focus from all that is outside it. A
+    popover open beside it saw nothing that a closed dialog does not (tried). What a veil covers, no
+    test draws.
   - Chromium draws a disabled `<select>` at an opacity of 0.7: its words had the right computed
     colour and were paler on the screen. A render showed it, and the test now reads `opacity`.
   - No page can press or hover a button: `:active` and `:hover` are read as classes. Chromium matches
@@ -264,7 +237,7 @@ theme, context, medium and motion: there are 60.
     track and the box of a native control in the palette of the system there, and an accent of ours
     was black on black, or white on white in Brand. Chromium drops the forced colours as it prints
     (`Document::InForcedColorsMode`), yet the media query still says that they are active. So the
-    rule says `screen`: without it a bar of Brand prints black on Void Black. The 34 roles are read
+    rule says `screen`: without it a bar of Brand prints black on Void Black. The 35 roles are read
     on paper there too, in the same 117 combinations: the states print in the ink of the text also
     for a reader with forced colours. The native field is not: it stays in the palette of the
     system.

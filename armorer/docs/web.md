@@ -124,8 +124,14 @@ progress {
   opacity: 1;
 }
 
-dialog::backdrop {
-  background-color: transparent;
+dialog:modal::backdrop {
+  background-color: var(--color-surface-veil);
+}
+
+@media print {
+  dialog:modal::backdrop {
+    background-color: transparent;
+  }
 }
 ```
 
@@ -138,8 +144,13 @@ dialog::backdrop {
   `--edge-current` are in no rule yet, since Armorer has no component that draws them.
 - Keep `:root` before `::selection`. Alone, `::selection` paints a section with the colours
   of the page, and in a section of the other theme the selection cannot be seen.
-- A browser puts a faint black of its own behind a `<dialog>` that `showModal()` opens, and in light the
-  [lines round it](motion.md#how-they-close) are too faint there. The rule takes it away.
+- The browser puts a veil of its own over the page behind a `<dialog>` that `showModal()` opens: a
+  faint black, under which the words stay almost as strong as before. The rule draws it in the
+  colour of the page, and they recede. A dialog opened in another way gets no veil, since the page
+  behind it still answers.
+- The veil takes the theme and the context of its dialog, so keep the dialog in the theme of the
+  page, and out of a Brand section. From inside a dark or a Brand section it turns a light page grey,
+  and from inside a light section it does so to a dark page.
 - A selection cannot be seen over words already in `--color-surface-highlight`, nor on a
   filled button: they have its two colours.
 - Selected text over 36 px has more contrast than the 90 a large text may have, in the Lc of
@@ -154,10 +165,11 @@ dialog::backdrop {
 
 ### In forced colours
 
-Where the reader forces the colours of the system, the browser takes away every ground of
-yours. `.highlighted`, `.bar` and `.node` are classes of your own, and the style sheet holds
-none of them. After the rules that draw them, give highlighted words the selection of the
-system, a bar its ink, a node its edge, and a disabled control the grey of the system:
+Where the reader forces the colours of the system, the browser takes away every ground of yours, but for
+the veil behind a dialog: it stays, in the ground of the system. `.highlighted`, `.bar` and `.node` are
+classes of your own, and the style sheet holds none of them. After the rules that draw them, give
+highlighted words the selection of the system, a bar its ink, a node its edge, and a disabled control
+the grey of the system:
 
 ```css
 @media screen and (forced-colors: active) {
@@ -217,6 +229,8 @@ where an accent of yours may not be seen. Leave it to the browser:
   again in the document of the slides alone: after the link, inside `@layer armorer.paper` and
   `@media print`, on `:root` and `[data-context="brand"]`, with the lines of the four states that
   hold `light-dark()` in `armorer.css`. Copy them again when the changelog changes one.
+- The rule of a dialog takes its veil away on paper: under one, its own too, the browser prints the
+  page blank. The dialog still covers the words behind it: close it before you print.
 - The margins of a Brand page print in the dark of the browser. When `<html>` itself is Brand,
   `@page { background-color: var(--color-surface-page); }` gives them its ground. Keep the
   margins: without them, the text of the second sheet starts at the edge of the paper. The date

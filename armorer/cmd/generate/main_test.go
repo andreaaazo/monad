@@ -564,7 +564,8 @@ func TestRunListsTheRolesInTheirThreeLooks(t *testing.T) {
 # The roles of colour
 
 What each role of colour is for, and its colour on a screen: in the light theme, in the dark one
-and in Brand. Nothing checks them on your work.
+and in Brand. Nothing checks them on your work. A colour with an alpha lets what is behind it
+through: the alpha is how much of that it covers, over 0 and under 1.
 
 What joins several roles is in [Colour](../../docs/colour.md), and what paper changes in
 [On paper](../../docs/web.md#on-paper).

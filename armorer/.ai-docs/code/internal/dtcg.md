@@ -109,7 +109,7 @@ text, how a line is drawn, and the three of a motion.
   tokens, sets and modifiers written inside the document; a set named as a source; members
   beside a `$ref`; an address, a fragment, a pointer to anything but a set or a modifier, or one
   with `~`.
-- **An `alpha` is over 0 and under 1** (ADR 0151), though no file of `tokens/` has one yet. At 1 the
+- **An `alpha` is over 0 and under 1** (ADR 0151): the veil behind a dialog has one. At 1 the
   color is whole, and says so by having none; at 0 there is no color.
 - **The eight names of a line enter together,** though no file of `tokens/` has a line yet, the
   signed ones use `dashed` alone, and ADR 0023 refuses each unused feature. They are one closed

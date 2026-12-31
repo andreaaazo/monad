@@ -38,6 +38,7 @@
     --color-surface-page: light-dark(oklch(0.96 0.0053 313.27), oklch(0.19 0.0118 277.88));
     --color-surface-pressed: light-dark(oklch(0.93 0.006 311.9), oklch(0.16 0.0107 276.5));
     --color-surface-raised: light-dark(oklch(0.99 0.0046 314.65), oklch(0.24 0.0135 280.18));
+    --color-surface-veil: light-dark(oklch(0.96 0.0053 313.27 / 0.79), oklch(0.19 0.0118 277.88 / 0.6));
     --color-text-disabled: light-dark(oklch(0.52 0.0161 293.05), oklch(0.77 0.0099 304.54));
     --color-text-display: light-dark(oklch(0.38 0.0183 286.61), oklch(0.9 0.0068 310.52));
     --color-text-inverse: light-dark(oklch(0.99 0.0046 314.65), oklch(0.19 0.0118 277.88));
@@ -95,6 +96,7 @@
     --color-surface-page: oklch(0.1015 0.0087 273.81);
     --color-surface-pressed: oklch(0.16 0.0107 276.5);
     --color-surface-raised: oklch(0.24 0.0135 280.18);
+    --color-surface-veil: oklch(0.1015 0.0087 273.81 / 0.55);
     --color-text-disabled: oklch(0.77 0.0099 304.54);
     --color-text-display: oklch(0.9 0.0068 310.52);
     --color-text-inverse: oklch(0.19 0.0118 277.88);

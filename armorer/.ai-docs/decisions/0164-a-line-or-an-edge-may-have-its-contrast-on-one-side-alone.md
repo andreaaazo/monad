@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - ADR 0006, decided by the user, asks of every graphical object Lc 45 "against each adjacent colour", with no exception for a line. **This ADR would win on those words, for a line and an edge alone.** The ring of focus, an icon and each other part of a drawing keep them.
 - **What is missing: the user's yes.** On 2026-12-31 the user said yes to two exceptions, ADRs 0154 and 0158, and this one was not in the list they answered. Until then ADR 0006 holds whole.
-- Lines miss it on one side, each against something that stands on it or under it, and never against its ground: the edge of a layer in front where it crosses ink, 0 outside and 96 inside; the line of a progress bar under the part that is done, 38.3 in light and 42.9 in dark and Brand; the line of zero under a single series, 24.0 in light and 0 in dark; and the grey edge of a filled button against its own ink, 33.9 in light and 41.9 in dark and Brand.
+- Lines miss it on one side, each against something that stands on it or under it, and never against its ground: the edge of a layer in front where it crosses ink, 0 outside and 96 inside; the line of a progress bar under the part that is done, 38.3 in light and 42.9 in dark and Brand; the line of zero under a single series, 24.0 in light and 0 in dark; and the grey edge of a filled button against its own ink, 33.9 in light and 41.9 in dark and Brand. Behind a dialog, its outer lines have 30.2 in light, 27.2 in dark and 26.2 in Brand where they cross a filled button under the veil.
 - The analysis: findings A1 and B1 of `.ai-docs/reports/reviews/2026-12-30-implementation-line-colours.md`, which gave the question to the user, still open.
 
 ## Drivers

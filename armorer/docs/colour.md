@@ -69,6 +69,10 @@ in front, down to 0 where it crosses a filled button or a highlight; the line th
 on, 24 in light and 0 in dark and in Brand; and the line of a progress bar, under the part that is done,
 38.3 in light and 42.9 in dark and in Brand.
 
+Behind a dialog the words have Lc 30 at the most, on purpose, those in `color.text.primary` too: nothing
+there can be used until the dialog closes. `color.surface.veil` does it, with no pair: its contrast is
+that of what it covers.
+
 Each pair in [`tokens/contrast.json`](../tokens/contrast.json) holds, at the size and the weight
 that it gives. What misses at another size, or on white paper, is in
 [On paper](web.md#on-paper), and a large text while it is selected in
