@@ -176,6 +176,11 @@ in
     };
   };
 
+  testReadsTheBackupOfAHalfWrittenTable = {
+    expr = lib.elem "gpt" config.boot.kernelParams;
+    expected = true;
+  };
+
   testSpeaksOnTheScreenAndOnTheSerialLine = {
     expr = builtins.filter (
       parameter: builtins.match "console=.*" parameter != null

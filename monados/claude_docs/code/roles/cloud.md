@@ -47,8 +47,8 @@ at home, less what only the home has.
   has erased its signatures by then (`claude_docs/code/modules/disks/unread.md`).
 - Only the format reads the place. The start finds the partitions by the labels `monad-part1`
   and `monad-part2` (ADR 0085): the end `-part1` is what the boot slice asks.
-- A start partition of 1 GiB holds the two versions; the rest is LUKS and btrfs, with
-  the usual subvolumes. Nothing follows it. Partition 3, for BIOS, is before both.
+- A start partition of 1 GiB holds the two versions; the rest is LUKS and btrfs, with the usual
+  subvolumes. It grows: `claude_docs/code/modules/disks/growth.md`. Partition 3, for BIOS, is before both.
 - One passphrase opens it, read in `/tmp/recovery` (ADR 0164): the format stops before it
   writes the table when that is not 64 of its letters.
 - LUKS lets no discard through, so btrfs sends none, and the weekly `fstrim` skips it: only
@@ -80,7 +80,7 @@ at home, less what only the home has.
 
 - The installer refuses it (`notYet`) until "Next" and "To decide" of
   `claude_docs/reports/security/2026-12-30-the-cloud-role.md` are met.
-- Growth: designed (ADR 0183). No disk of Hyper-V or Xen.
+- No disk of Hyper-V or Xen.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.
 - No monthly scrub, as on every machine of one disk: no second copy would mend a rotten

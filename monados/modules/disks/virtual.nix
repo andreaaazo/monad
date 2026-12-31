@@ -59,6 +59,19 @@ let
 in
 {
   config = lib.mkIf (cfg.enable && options.monad.disks.virtual.isDefined) {
+    boot = {
+      initrd.systemd = {
+        repart = {
+          enable = true;
+          inherit (config.boot.initrd.luks.devices.system) device;
+          discard = false;
+          extraArgs = [ "--grain-size=1M" ];
+        };
+        services.systemd-repart.before = [ "systemd-cryptsetup@system.service" ];
+      };
+      kernelParams = [ "gpt" ];
+    };
+
     disko.devices.disk = lib.mkIf alone {
       main = {
         type = "disk";
@@ -101,5 +114,10 @@ in
         };
       };
     };
+
+    fileSystems."/".autoResize = true;
+
+    systemd.repart.partitions."10-system".Type =
+      "ca7d7ccb-63ed-4c53-861c-1742536059cc";
   };
 }

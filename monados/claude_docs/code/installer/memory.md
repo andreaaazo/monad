@@ -30,7 +30,8 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
   installation of a server of 2 GB had 480 MiB free at the least (trial), and each MiB more is taken from there.
 - Of the tools of the installation it has those that read the hardware, and `nixos-install`; `cloud install` sends the
   others, 231 MiB. No firmware: virtual cards need none.
-- It speaks on the screen and on `ttyS0`: a provider's console shows one or the other.
+- It speaks on the screen and on `ttyS0`: a provider's console shows one or the other. Its word `gpt` lets `cloud mend`
+  see a disk whose table was cut halfway: `claude_docs/code/modules/disks/growth.md`.
 
 ## Who enters
 

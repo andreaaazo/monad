@@ -19,6 +19,7 @@
   boot.kernelParams = [
     "console=ttyS0"
     "console=tty0"
+    "gpt"
   ];
 
   fonts.fontconfig.enable = false;

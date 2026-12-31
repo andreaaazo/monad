@@ -388,6 +388,24 @@ Otherwise start the rescue system there, and begin again from step 4.
 If one day the console asks for the passphrase after a restart that is not yours, type nothing, and
 read [this](#a-server-in-the-cloud-restarted-and-not-by-you) first.
 
+## Give a Server in the Cloud a Larger Disk
+
+1. Enter the server. `lsblk` names its disk, as `sda` or `vda`. Its table of partitions is written
+   twice. A restart cut while the disk grew the last time can have left one of the two broken, and the
+   server would then find nothing on a larger disk. Write both again, with nothing changed in them:
+
+   ```bash
+   sudo sfdisk --no-reread --relocate gpt-bak-std /dev/<disk>
+   ```
+
+   It ends by saying that the kernel still uses the old table: go on.
+
+2. Turn the server off with `sudo systemctl poweroff`. On the page of the provider take a copy of the
+   disk, as a snapshot. Then make the disk larger. **No way back**: it never gets smaller again.
+3. Start the server there, and type its passphrase. It uses all the space at once:
+   `df --human-readable /` shows the new size.
+4. Delete the copy: whoever learns the passphrase opens it.
+
 ## A Machine with Secure Boot On Does Not Start
 
 Turn Secure Boot off in the settings of the firmware, with no change to its keys. If

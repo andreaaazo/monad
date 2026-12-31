@@ -1002,7 +1002,7 @@ non-empty (list of absolute path) *(read only)*
 
 
 
-Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine, since the host is public\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\.
+Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine, since the host is public\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
 
 
 
@@ -1370,7 +1370,7 @@ submodule
 
 
 
-Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine, since the host is public\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\.
+Path of the one disk of a virtual machine at a provider, in ` /dev/disk/by-path `, by its place and not by a name that holds the number of the machine, since the host is public\. The format alone reads it: an installed machine finds its partitions by their labels, wherever the provider moves the disk\. Not with ` main ` or ` server `\. Everything but the start is encrypted, and at each start the passphrase is asked on the screen of the machine, with no limit of time or of wrong ones\. The format reads it from ` /tmp/recovery `, 64 letters of ` cbdefghijklnrtuv ` and nothing after them, and stops before it writes when they are not that\. Nothing else opens the disk: lost, all it holds is gone\. The disk is never told which of the encrypted space is free, so a copy of it does not show it either\. Made larger at the provider, its new space is there after the next restart, for good: it never gets smaller again\.
 
 
 

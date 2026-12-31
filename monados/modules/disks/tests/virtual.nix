@@ -134,6 +134,65 @@
     };
   };
 
+  testGivesAnEnlargedDiskToTheSystemOfTheCloudAlone = {
+    expr =
+      lib.mapAttrs
+        (
+          _: settings:
+          let
+            inherit ((machine settings).config) boot fileSystems systemd;
+            inherit (boot.initrd.systemd) repart services;
+          in
+          lib.optionalAttrs repart.enable {
+            inherit repart;
+            inherit (services.systemd-repart) before requiredBy wantedBy;
+            inherit (systemd.repart) partitions;
+          }
+          // {
+            afterTheStart = systemd.repart.enable;
+            readsTheBackupTable = lib.elem "gpt" boot.kernelParams;
+            grows = lib.attrNames (
+              lib.filterAttrs (
+                _: fileSystem: lib.elem "x-systemd.growfs" fileSystem.options
+              ) fileSystems
+            );
+          }
+        )
+        {
+          cloud.host = cloudHost { };
+          server.host = serverHost { };
+          workstation = { };
+        };
+    expected = {
+      cloud = {
+        afterTheStart = false;
+        before = [ "systemd-cryptsetup@system.service" ];
+        grows = [ "/" ];
+        readsTheBackupTable = true;
+        partitions."10-system".Type = "ca7d7ccb-63ed-4c53-861c-1742536059cc";
+        repart = {
+          device = "/dev/disk/by-partlabel/monad-part2";
+          discard = false;
+          empty = "refuse";
+          enable = true;
+          extraArgs = [ "--grain-size=1M" ];
+        };
+        requiredBy = [ ];
+        wantedBy = [ ];
+      };
+      server = {
+        afterTheStart = false;
+        grows = [ ];
+        readsTheBackupTable = false;
+      };
+      workstation = {
+        afterTheStart = false;
+        grows = [ ];
+        readsTheBackupTable = false;
+      };
+    };
+  };
+
   testOpensTheDiskOfTheCloudByThePassphraseOfTheInstallerAlone = {
     expr = {
       inherit

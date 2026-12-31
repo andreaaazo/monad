@@ -319,6 +319,7 @@ in
         cloud = lib.getExe opened;
         disks = toString disks;
         emulator = "${hostPkgs.qemu_test}/bin/qemu-system-x86_64";
+        images = "${hostPkgs.qemu_test}/bin/qemu-img";
         provider = "${nodes.provider.system.build.vm}/bin/run-provider-vm";
         steps = "${../README.md}";
         updates = "${builtins.path {

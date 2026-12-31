@@ -419,7 +419,7 @@ in
             safe = ",nosuid,nodev";
           in
           [
-            (onSystem "/" "root" early safe)
+            (onSystem "/" "root" "x-systemd.growfs,${early}" safe)
             (onSystem "/.snapshots" "snapshots" "" "${safe},noexec")
             "/dev/disk/by-partlabel/monad-part1 /boot fmask=0177,dmask=0077,noexec,nosuid,nodev,nosymfollow"
             (onSystem "/nix" "nix" early safe)

@@ -48,12 +48,17 @@ ON_VIRTIO = tuple(
 COMES_UP = dt.timedelta(minutes=3)
 COPIED = 100
 DOOR = 2222
+ENDS = {
+    "last-lba: 83886046": "last-lba: 94371806",
+    "size=    81784832": "size=    92270592",
+}
 ENTERED = "journalctl --boot --grep='Accepted publickey'"
 LEFT = 1024 << 10
 LOCK = "/run/monados-cloud/lock"
 PANEL = "/etc/panel"
 FOUND = "/etc/found"
 GIT = "git -c user.name=alice -c user.email=alice@example.org -C /root/monad"
+HEADER = "/persist/header"
 HIDDEN = "typed-by-its-owner"
 NEWER = "typed-after-the-loss"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
@@ -606,17 +611,70 @@ def from_the_pc(
     )
 
 
+def as_root(pc: QemuMachine, address: str, command: str) -> str:
+    sudo = f"echo {HIDDEN} | sudo --stdin --prompt= "
+    return pc.succeed(
+        ssh(address, "installed", f"{sudo}{command}", person="alice")
+    )
+
+
 def damage_the_start(pc: QemuMachine, address: str) -> None:
     disk = "/dev/disk/by-partlabel/monad-part3"
-    pc.succeed(
-        ssh(
-            address,
-            "installed",
-            f"echo {HIDDEN} | sudo --stdin --prompt= dd if=/dev/zero of={disk}"
-            " bs=4096 seek=8 count=1 conv=fsync",
-            person="alice",
-        )
+    as_root(
+        pc,
+        address,
+        f"dd if=/dev/zero of={disk} bs=4096 seek=8 count=1 conv=fsync",
     )
+
+
+def keep_table(pc: QemuMachine, address: str) -> str:
+    as_root(
+        pc,
+        address,
+        f"dd if=/dev/vda of={HEADER} bs=512 skip=1 count=1 conv=fsync",
+    )
+    return as_root(pc, address, "sfdisk --dump /dev/vda")
+
+
+def enlarge(provider: QemuMachine, images: str) -> None:
+    disk = provider.state_dir / "provider.qcow2"
+    subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
+        [images, "resize", "-f", "qcow2", str(disk), "45G"], check=True
+    )
+
+
+def check_growth(
+    pc: QemuMachine, address: str, kept: tuple[str, str], *, bios: bool
+) -> None:
+    version, table = kept
+    differ(check_start(pc, address, bios=bios), version)
+    for before, after in ENDS.items():
+        differ(table.count(before), 1)
+        table = table.replace(before, after)
+    differ(as_root(pc, address, "sfdisk --dump /dev/vda"), table)
+    size = as_root(pc, address, "df --block-size=1G --output=size /")
+    differ(size.split()[-1], "44")
+
+
+def cut_the_table(pc: QemuMachine, address: str) -> None:
+    as_root(pc, address, f"dd if={HEADER} of=/dev/vda bs=512 seek=1 conv=fsync")
+
+
+def check_cut(pc: QemuMachine, address: str) -> None:
+    as_root(
+        pc,
+        address,
+        f"cmp --bytes=512 --ignore-initial=512:0 /dev/vda {HEADER}",
+    )
+
+
+def mend_the_table(pc: QemuMachine, enters: str, readme: str) -> None:
+    [mends] = written(
+        readme, "Give a Server in the Cloud a Larger Disk", {"<disk>": "vda"}
+    )
+    corrupt = "The primary GPT table is corrupt"
+    tells(typed(pc, HIDDEN, enters, mends), corrupt)
+    differ(typed(pc, HIDDEN, enters, mends).count(corrupt), 0)
 
 
 def check_start(pc: QemuMachine, address: str, *, bios: bool) -> str:
@@ -643,11 +701,7 @@ def enter_by_both(
 
 
 def unsign(pc: QemuMachine, address: str) -> None:
-    signatures = 'find /boot -name "*.sig" -delete'
-    sudo = f"echo {HIDDEN} | sudo --stdin --prompt= "
-    pc.succeed(
-        ssh(address, "installed", f"{sudo}{signatures} && sync", person="alice")
-    )
+    as_root(pc, address, 'find /boot -name "*.sig" -delete && sync')
 
 
 def refuse_unsigned(
@@ -708,12 +762,20 @@ def by_bios(
         damage_the_start(pc, address)
         give_tools(pc, address, paths["tools"])
         update(installed, pc, address, paths["updates"], paper)
-        version = check_start(pc, address, bios=True)
+        kept = (check_start(pc, address, bios=True), keep_table(pc, address))
+    enlarge(provider, paths["images"])
     shutil.copyfile(paths["variables"], provider.efi_vars_path)
     provider.efi_vars_path.chmod(0o600)
     moved = boot(create_machine, provider, paths, "moved")
     with running(moved):
         unlock(moved, pc, address, passphrase)
-        differ(check_start(pc, address, bios=False), version)
+        check_growth(pc, address, kept, bios=False)
+        cut_the_table(pc, address)
+    halfway = boot(create_machine, provider, paths, "halfway", bios=True)
+    with running(halfway):
+        unlock(halfway, pc, address, passphrase)
+        check_cut(pc, address)
+        mend_the_table(pc, enters, paths["steps"])
+        check_growth(pc, address, kept, bios=True)
         unsign(pc, address)
     refuse_unsigned(create_machine, provider, paths)

@@ -20,7 +20,13 @@ The machines of `claude_docs/code/installer/vm-test/cloud.md`, by BIOS: `cloud.n
   port, where the test listens.
 - Before "Update a Server" a page of the half in use is zeroed: after the restart the server runs only if the switch wrote
   a whole core in the other half.
-- Then the same disk on a machine with a UEFI and blank variables: it starts, runs whole, and shows the same version.
+- That server leaves the table as the format wrote it: the size of partition 2 is a literal. Then `qemu-img` takes the disk
+  from 40 to 45 GiB.
+- Then the same disk on a machine with a UEFI and blank variables: it starts, runs whole, shows the same version, and has
+  the space, with nothing else of the table changed. Its first header is put back as before: the cut of
+  `claude_docs/code/modules/disks/growth.md`.
+- By BIOS that server starts from the half-written table. The command of "Give a Server in the Cloud a Larger Disk" of
+  `installer/README.md`, word for word, mends it: typed again, it finds no fault.
 - Last, by BIOS again, its start files without their signatures: GRUB gives up in silence, and the BIOS tries its next
   disk. With no `pgp` in the core the menu comes instead (trial).
 - Left to `cloud-uefi`: the impostor, the doors of the memory, the cut, the lost key.
