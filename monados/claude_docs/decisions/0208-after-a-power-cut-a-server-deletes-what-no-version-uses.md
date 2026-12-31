@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Context
 
 - Nix counts a path as there before its files are on the disk. After a power cut the next update takes it
-  as it is: of 4361 paths of an update, 1555 gone and 49 altered (trial, Nix 2.35.6).
+  as it is: of 4361 recipes and builds, 1555 gone, 139 and 49 altered (two trials, Nix 2.35.6).
 - A switch flushes the store before it starts a version (`main.rs`): what a cut of an update damages has
   no root.
 
@@ -28,8 +28,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Option | Damaged | Time | Of Nix |
 | --- | --- | --- | --- |
-| Status quo | 1604 (trial) | – | – |
-| `fsync-store-paths` | 150, each build (trial) | not measured | yes |
+| Status quo | 1694, 1604 (trials) | – | – |
+| `fsync-store-paths` | 150, each build (first trial) | not measured | yes |
 | `sync-before-registering` | none (source) | 39 ms a path, 160 s for 4061 recipes (trial) | yes, "FIXME: remove" |
 | One `sync` of ours after the build | the recipes (source) | one `sync` | no |
 | Delete at each start what has no root | none (trial) | each update sends its 3500 recipes and build inputs again | in our unit |
@@ -39,7 +39,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Chosen: `monad.nix.leftovers = false` on both servers: `nix-store --gc` without `keep-derivations`, then
   `--verify`, which drops what is counted and gone, before the daemon answers.
-- It loses on 3 alone.
+- It loses on 3.
 - A shutdown reads the size and the times of Nix's database, flushes the store, then writes them down. A
   start takes them away, and cleans if they differ.
 - When it fails or passes its 10 minutes (not tried) the daemon answers. Once a start: no switch waits.
