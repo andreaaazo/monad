@@ -32,7 +32,7 @@ in
       lib.concatMap (disk: map (leg: "[${leg}]=${disk.device}") disk.legs) disks
     )
   })
-  declare -A asked=() mute=() said=() used=()
+  declare -A array=() asked=() mute=() said=() used=()
 
   say() {
     echo "<3>monad-disks: $1." >>${screen} || true
@@ -73,6 +73,9 @@ in
     fi
   done
   kill "$reminder" 2>/dev/null || true
+  for leg in "''${legs[@]}"; do
+    if [[ ''${said[$leg]:-} =~ Array\ UUID\ :\ ([0-9a-f:]+) ]]; then array[$leg]=''${BASH_REMATCH[1]}; fi
+  done
 
   find_placed() {
     placed=()
@@ -103,7 +106,10 @@ in
   start_alone() {
     local leg
     for leg in "$@"; do
-      if start_system "$leg"; then return; fi
+      if start_system "$leg"; then
+        half=("$leg")
+        return
+      fi
     done
     return 1
   }
@@ -117,13 +123,25 @@ in
     return 1
   }
 
+  may_match() {
+    [[ -z $1 || -z $2 || $1 == "$2" ]]
+  }
+
+  may_start() {
+    if [[ -n $2 ]]; then
+      is_named "''${disks[$1]}" "$2"
+    else
+      may_match "$ours" "''${array[$1]:-}"
+    fi
+  }
+
   choose() {
     local -A counter=() named=()
     local answer="" first=0 last=0 leg led="" others=() out=0 picks=() taken=() whole=""
     for leg in "''${system[@]}"; do
       [[ ''${said[$leg]} =~ Events\ :\ ([0-9]+) ]] || return 1
       counter[$leg]=''${BASH_REMATCH[1]}
-      if [[ -z $1 ]] || is_named "''${disks[$leg]}" "$1"; then
+      if may_start "$leg" "$1"; then
         named[$leg]=yes
         picks+=("''${leg##*/}.md")
         if ((counter[$leg] > first)); then first=''${counter[$leg]}; fi
@@ -137,11 +155,15 @@ in
     ) || return 1
     while read -r leg; do answer+=" $leg "; done <"$RUNTIME_DIRECTORY/answer"
     for leg in "''${system[@]}"; do
+      if [[ $answer == *" ''${leg##*/}.md "* ]]; then taken+=("$leg"); fi
+    done
+    [[ -n ''${taken[*]} ]] || return 1
+    for leg in "''${system[@]}"; do
+      if ! may_match "''${array[$leg]:-}" "''${array[''${taken[0]}]:-}"; then continue; fi
       if [[ $answer != *" ''${leg##*/}.md "* ]]; then
         if ((counter[$leg] > out)); then out=''${counter[$leg]}; fi
         continue
       fi
-      taken+=("$leg")
       if [[ -n ''${named[$leg]:-} ]] && ((counter[$leg] == first)); then led=yes; fi
       if ((counter[$leg] > last)); then
         last=''${counter[$leg]} whole=""
@@ -152,10 +174,12 @@ in
     half=("''${taken[@]}")
   }
 
-  find_placed ${toString system}
+  all_system=(${toString system})
+  find_placed "''${all_system[@]}"
   system=("''${placed[@]}")
   ${lib.optionalString (fast != [ ]) ''
-    find_placed ${toString fast}
+    all_fast=(${toString fast})
+    find_placed "''${all_fast[@]}"
     fast=("''${placed[@]}")
   ''}
 
@@ -193,6 +217,10 @@ in
       monad.disk=*) picked=''${word#*=} ;;
     esac
   done
+  ours=""
+  for leg in "''${system[@]}"; do
+    if [[ -n $usual ]] && is_named "''${disks[$leg]}" "$usual"; then ours=''${array[$leg]:-}; fi
+  done
   half=("''${system[@]}") why=mdadm
   if [[ -n $usual ]] && choose "$usual"; then
     why=version
@@ -208,14 +236,31 @@ in
   if [[ $why == mdadm ]] || ! start_system "''${half[@]}"; then
     why=mdadm unheard=$picked
     echo "the disks that ran together could not be judged, or did not start: mdadm chooses them" >&2
-    start_system "''${system[@]}" || start_alone "''${system[@]}"
+    half=()
+    for leg in "''${system[@]}"; do
+      if may_start "$leg" ""; then half+=("$leg"); fi
+    done
+    start_system "''${half[@]}" || start_alone "''${half[@]}"
   fi
   if [[ -n $unheard ]]; then
     say "the disk chosen in the menu did not start alone: it gives no answer, another disk went on from it, or its data could not be judged. This start chose its disks by itself: if it stops, restart the server"
   fi
   echo "$why" >${chosen} || true
   ${lib.optionalString (fast != [ ]) ''
-    ((''${#fast[@]} > 0))
-    mdadm --assemble --name=fast /dev/md/fast "''${fast[@]}"
+    declare -A beside=()
+    for leg in "''${all_system[@]}"; do beside[''${disks[$leg]}]=''${array[$leg]:-}; done
+    mates=() run=(--run)
+    for leg in "''${fast[@]}"; do
+      if may_match "''${beside[''${disks[$leg]}]}" "''${array[''${half[0]}]:-}"; then
+        mates+=("$leg")
+      else
+        echo "$leg is on a disk whose system is of another array: this start leaves it out" >&2
+      fi
+    done
+    ((''${#mates[@]} > 0))
+    for leg in "''${all_fast[@]}"; do
+      if [[ -n ''${mute[''${disks[$leg]}]:-} || ''${array[$leg]:-none} != "''${array[''${mates[0]}]:-}" ]]; then run=(); fi
+    done
+    mdadm --assemble "''${run[@]}" --name=fast /dev/md/fast "''${mates[@]}"
   ''}
 ''
