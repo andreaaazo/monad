@@ -199,10 +199,11 @@ func (run *returning) back(
 	return nil
 }
 
-// blank says that a leg is of the new disk of a replace, which did not add it to its array yet.
+// blank says that a leg that shows no superblock is of the new disk of a replace, which did not add
+// it to its array yet: it gives an answer, and its head reads.
 func (run *returning) blank(held *part, readErr error) bool {
-	return errors.Is(readErr, halves.ErrUnread) && held.Disk == run.machine.renewed &&
-		len(run.machine.apart(held)) == 0
+	return !errors.Is(readErr, errSilent) && held.Disk == run.machine.renewed &&
+		run.machine.claims(held) == "" && run.machine.failure == nil
 }
 
 func (held *part) byHand() string {
