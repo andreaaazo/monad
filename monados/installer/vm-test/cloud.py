@@ -12,7 +12,6 @@ from typing import TYPE_CHECKING
 from steps import (
     BOOT,
     BUILD,
-    ECHO,
     QUESTION,
     answer,
     differ,
@@ -20,7 +19,9 @@ from steps import (
     hear,
     interview,
     keep_passphrase,
+    launch,
     read_console,
+    read_run,
     reply,
     running,
     stops,
@@ -191,7 +192,7 @@ def come_back(provider: QemuMachine, pc: QemuMachine, address: str) -> None:
 
 def start_memory(provider: QemuMachine, pc: QemuMachine, command: str) -> None:
     shown = provider.succeed(SHOWN).split()[1]
-    pc.send_console(f"{command}; {ECHO}\n")
+    launch(pc, command)
     answer(pc, "Never read it from anywhere else", shown[-12:], BUILD)
     answer(pc, "leaves the machine as it is", "provider")
     follow(pc, r"installer ended: 0", BUILD)
@@ -200,7 +201,7 @@ def start_memory(provider: QemuMachine, pc: QemuMachine, command: str) -> None:
 
 
 def begin(pc: QemuMachine, command: str, answers: Answers = ANSWERS) -> str:
-    pc.send_console(f"{command}; {ECHO}\n")
+    launch(pc, command)
     interview(pc, answers)
     return answer_all(pc)
 
@@ -242,9 +243,9 @@ def wait_for_the_first(pc: QemuMachine, address: str, command: str) -> None:
         ssh(address, "memory", f"{unit} flock {LOCK} sleep infinity"), COMES_UP
     )
     pc.wait_until_succeeds(held, COMES_UP)
-    pc.send_console(f"{command}; {ECHO}\n")
+    launch(pc, command)
     follow(pc, "What an earlier run started on the server still works", BUILD)
-    if "Password of" in read_console(pc).rpartition(ECHO)[2]:
+    if "Password of" in read_run(pc):
         message = "a second run goes on while the first one still writes"
         raise AssertionError(message)
     pc.succeed(ssh(address, "memory", "systemctl stop first"))
@@ -502,7 +503,7 @@ def lose_the_key(
 def repair(
     rescued: QemuMachine, pc: QemuMachine, command: str, paper: str
 ) -> None:
-    pc.send_console(f"{command}; {ECHO}\n")
+    launch(pc, command)
     answer(pc, "from your paper", paper, BUILD)
     answer(pc, "Password of alice", NEWER, BUILD)
     reply(pc, NEWER)

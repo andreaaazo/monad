@@ -17,10 +17,7 @@ from steps import (
     BUILD,
     CHECKS,
     DONE,
-    ECHO,
     ENDED,
-    HOST,
-    INSTALL,
     LAST,
     NOTHING,
     QUESTION,
@@ -34,6 +31,7 @@ from steps import (
     hear,
     interview,
     keep_passphrase,
+    launch,
     read_console,
     reply,
     running,
@@ -116,7 +114,7 @@ def check_mark(machine: QemuMachine, disk: str) -> None:
 
 
 def reach_erase(machine: QemuMachine, host: str, answers: Answers = ()) -> str:
-    machine.send_console(f"{INSTALL.replace(HOST, host)}\n")
+    launch(machine, f"installer install {host}")
     interview(machine, answers)
     answer(machine, "Start from this USB stick again", "y", BUILD)
     follow(machine, STICK, QUESTION)
@@ -499,7 +497,7 @@ def enroll_pair(machine: QemuMachine, passphrase: str) -> None:
         time.sleep(1)
         if lost:
             remove_quick(machine)
-        machine.send_console(f"installer enroll pair; {ECHO}\n")
+        launch(machine, "installer enroll pair")
         if lost:
             answer(machine, "connect it, and start again", "y")
         answer(machine, 'it" does, and start again', passphrase[::-1])
@@ -529,7 +527,7 @@ def change_key(machine: QemuMachine, paths: dict[str, str]) -> str:
 
 
 def repair_alone(machine: QemuMachine, passphrase: str) -> None:
-    machine.send_console(f"installer repair pair; {ECHO}\n")
+    launch(machine, "installer repair pair")
     answer(machine, "connect it, and start again", "y")
     answer(machine, "The recovery passphrase of this server", passphrase)
     follow(machine, "those on its disks are used", BUILD)
@@ -671,7 +669,7 @@ def open_pair(machine: QemuMachine, passphrase: str) -> None:
     follow(machine, "Welcome to NixOS", BOOT)
     count = "awk '{ print $5, $12 }' /sys/block/{sd,nvme}*/stat"
     writes = machine.succeed(count)
-    reply(machine, f"installer open; {ECHO}")
+    launch(machine, "installer open")
     answer(machine, "until it is right", passphrase[::-1])
     answer(machine, "opens nothing here", passphrase.upper())
     follow(machine, "When you have all you need", QUESTION)

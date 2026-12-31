@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tests in virtual machines
 
-All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
+All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
 
 ## The jobs
 
@@ -14,8 +14,8 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
   `core/vm-test/`; `test:iso`, in `installer/vm-test/`.
 - Each has `machines.nix` and `steps.py` (`claude_docs/code/modules.md`); one cut has `pieces`
   (ADR 0140).
-- Many in one folder: the steps of one test are in `<test>.py`, which its script pastes; those that
-  two use are in `steps.py`, a module that each imports, its types checked by `tests/python.nix`: the driver checks only
+- Many in one folder: the steps of one test are in `<test>.py`, which its script pastes; those
+  two use are in `steps.py`, a module each imports, its types checked by `tests/python.nix`: the driver checks only
   what is pasted. No step is named as another; one that no test runs, or a shared one that one test
   alone uses, is refused (`scripts/test/test_slice.py`).
 - A command that fails in `steps.py` shows the line that called its step (pinned source, `test_driver/driver.py`): the
@@ -27,11 +27,13 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
 
 - The driver reads the console by line, so a prompt shows late: wait for
   `Starting password query`, with Plymouth `QUESTION` of `disks`.
+- Steps read what a program prints, never a typed line: bash may space it at column 80 (readline 8.3,
+  `display.c`).
 - Linux drops, for that start, a PS/2 keyboard that gives over 16 bytes as its driver loads (`i8042_flush`, 6.18.71;
   trial): type once it asks.
-- A command has the terminal of the driver as its input: one that closes its output before it ends, as `ssh` does,
+- A command has the driver's terminal as its input: one that closes its output before it ends, as `ssh`,
   may take the driver's next line, and both wait for ever (trial).
-- So an ssh starts with `ssh -n`: `scripts/test/test_slice.py` refuses the other forms it lists. One from a printed line,
+- So `ssh -n`: `scripts/test/test_slice.py` refuses the other forms it lists. One from a printed line,
   which it cannot read, gets `</dev/null`. `wait_until_*` and `execute` are safe by their `timeout` alone.
 - The kernel cuts a sentence in two: `test:host` and `test:iso` drop its lines. A slice's
   journald writes the same stamp (`test-instrumentation.nix`): only `hear` of `boot` and
@@ -61,8 +63,8 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
 - `test:host` ends with the weight of each host, its whole closure: red past 5% more than its role in
   `tests/sizes.json`; it says what grew and gives the entry to write.
 - By role, not by host (the manager session decided, for the user, 2026-12-30): a new host has its limit at once.
-  The heaviest of a role gives its size; a role with none does not evaluate.
-- 5% (the manager session decided, for the user, 2026-12-30): 10% let the 212 MiB that `vader` lost come back
+  The heaviest of a role gives its size; one with none does not evaluate.
+- 5% (decided likewise): 10% let the 212 MiB that `vader` lost come back
   unseen. It comes from one update seen, `lando` 2% lighter: when two in a row pass it by no fault of ours,
   raise it. A nixpkgs update past it, security fixes included, waits for the new entry: paste the one of the red.
 - Not seen: less than 5%, 165 MiB on a workstation, and what only the ISO holds, as the NVIDIA drivers and gcc.
@@ -78,7 +80,7 @@ All in CI alone (ADR 0001). The other levels: `claude_docs/code/tests.md`.
 - Listing the changed hosts holds 0.8 GB more, 4.7 (one run): `claude_docs/topics/ci/slices.md`.
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
 - Other slices keep `| grep -q`.
-- A red could name the line of a module: a patch of the driver, or a change asked of NixOS.
+- A red could name a module's line: by patching the driver or NixOS.
 - `installer-workstation`, `cloud-uefi`, `test:host` type before the question, until the user's yes. A start stays closed:
   look for `i8042: No controller found`.
 - `QUESTION` also takes a cut `Directory Watch`, 2 places of 63.

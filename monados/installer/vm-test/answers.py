@@ -23,8 +23,10 @@ from unittest import mock
 import steps
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from types import ModuleType
 
+BEGAN = "installer began: 0"
 KERNEL = "[   11.605633] iTCO_wdt: Found a ICH9 TCO device (Version=2)\n"
 PATIENCE = dt.timedelta(seconds=20)
 QUESTIONS = ("Answer:", "Press Enter", "Type erase")
@@ -256,12 +258,20 @@ def prints(log: str) -> SimpleNamespace:
     )
 
 
-def follow(log: str) -> str:
+def tell(step: Callable[..., None], *given: object) -> str:
     try:
-        steps.follow(prints(log), "Done", PATIENCE)
+        step(*given)
     except AssertionError as refusal:
         return str(refusal)
     return "went on"
+
+
+def follow(log: str) -> str:
+    return tell(steps.follow, prints(log), "Done", PATIENCE)
+
+
+def stop(log: str) -> str:
+    return tell(steps.stops, prints(log), "It failed")
 
 
 def hear() -> None:
@@ -329,14 +339,14 @@ def fail(shell: str) -> None:
         expect(asked.stdout, told)
 
 
-def end(shell: str) -> None:
+def end() -> None:
     ended = "no Done: the installer ended, after\n"
     lines = "\n".join(str(line) for line in range(50))
     expect(follow(f"{lines}\nDone"), "went on")
     expect(follow(f"{lines}\nDo{KERNEL}ne"), "went on")
     expect(follow(f"Do{KERNEL}ne\ninstaller ended: 0"), "went on")
     expect(follow("Done\ninstaller ended: 0"), "went on")
-    expect(follow(f"installer ended: 1\n{steps.INSTALL}\nDone"), "went on")
+    expect(follow(f"installer ended: 1\n{BEGAN}\nDone"), "went on")
     expect(follow("installer ended: 0\nlogin"), f"{ended}installer ended: 0")
     failure = "Activation script snippet 'var' failed (1)"
     for after in ("Done", "Done\ninstaller ended: 0", "installer ended: 1"):
@@ -344,7 +354,7 @@ def end(shell: str) -> None:
             follow(f"{failure}\n{after}"),
             f"the installation shows a failure:\n{failure}",
         )
-    expect(follow(f"{failure}\n{steps.INSTALL}\nDone"), "went on")
+    expect(follow(f"{failure}\n{BEGAN}\nDone"), "went on")
     expect(
         follow("Done\ninstaller ended: 12"),
         f"{ended}Done\ninstaller ended: 12",
@@ -354,15 +364,43 @@ def end(shell: str) -> None:
         f"{ended}{lines.partition('10\n')[2]}\ninstaller ended: 1",
     )
 
-    console = Console([shell, "-c", steps.INSTALL])
+
+def launch(shell: str) -> None:
+    refusal = "installer: this program runs from the ISO"
+    console = Console([shell, "-c", f"echo ready; exec {shell}"])
     try:
-        steps.follow(console, "Password of", PATIENCE)
-    except AssertionError as refusal:
-        told = str(refusal)
-    else:
-        told = "nothing"
-    expect("installer: this program runs from the ISO" in told, wanted=True)
+        steps.hear(console, "ready", PATIENCE)
+        steps.launch(console, "true")
+        steps.follow(console, "installer ended: 0", PATIENCE)
+        steps.launch(console, "installer install trial")
+        steps.stops(console, refusal)
+        steps.launch(console, "installer install trial")
+        told = tell(steps.follow, console, "Password of", PATIENCE)
+    finally:
+        console.program.kill()
+    expect(refusal in told, wanted=True)
     expect(told.endswith("installer ended: 1"), wanted=True)
+
+    silent = prints("a prompt")
+    silent.send_console = lambda _: None
+    with mock.patch.object(steps, "BUILD", dt.timedelta()):
+        told = tell(steps.launch, silent, "true")
+    expect(told, rf"the console never said {steps.BEGAN}")
+
+
+def tell_runs_apart() -> None:
+    typed = steps.RUN.format("cloud install web 192.0.2.2")
+    ended = "no Done: the installer ended, after\n\n"
+    for edge in range(1, len(typed)):
+        echoed = f"$ {typed[:edge]} {typed[edge:]}"
+        before = f"{BEGAN}\nDone\ninstaller ended: 0\n{echoed}\n{BEGAN}\n"
+        failed = "It failed\ninstaller ended: 1"
+        expect(stop(f"{before}{failed}"), "went on")
+        expect(follow(f"{before}{failed}"), f"{ended}{failed}")
+        twice = f"{before}installer ended: 0\n{failed}"
+        expect(stop(twice), "found ['0', '1'], not ['1']")
+        well = f"{before}It failed\ninstaller ended: 0"
+        expect(stop(well), "found ['0'], not ['1']")
 
 
 def repeated(script: str, screens: str, names: ModuleType) -> list[str]:
@@ -433,7 +471,9 @@ if __name__ == "__main__":
         reply()
         greet()
         fail(shell)
-        end(shell)
+        end()
+        launch(shell)
+        tell_runs_apart()
         wait_for_one_screen(screens)
         with mock.patch.object(steps, "LIST", dt.timedelta()):
             refuse("low")

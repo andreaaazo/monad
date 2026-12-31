@@ -22,16 +22,17 @@ The installer in virtual machines, and the fast test of its answers. ISO:
 | `steps.py` | the steps that two share, and the answers to the questions |
 | `answers.py`, `answers-test.nix` | gives the same answers to the real interview, and reads what the steps wait for, in `test:unit` |
 
-Each answer goes by `reply` of `steps.py`, which drops the lines printed before it and fails once the installer has
-ended; waits with none between read on. With a step left out, a wait can meet an earlier screen:
-`answers.py` lets no words given to `answer`, `follow` or `hear` stand on two of `server.txt`. It does not see words that
-another step hands on, the group asked twice (`N` there), nor the format, copy, repair, cloud and workstation screens.
+`launch` of `steps.py` waits until the shell prints that a run began. Each answer goes by `reply`, which drops the lines
+before it and fails once the installer ended; waits with none between read on. With a step left out, a wait can meet an
+earlier screen: `answers.py` lets no words of `answer`, `follow` or `hear` stand on two of `server.txt`. It does not see
+words another step hands on, the group asked twice (`N` there), nor the format, copy, repair, cloud and workstation
+screens.
 
 ## installer-server
 
-- The least machine of a server: 2 threads with no AES, 4 GiB, a SATA SSD of 40 GB, a wired card
+- The least server: 2 threads with no AES, 4 GiB, a SATA SSD of 40 GB, a wired card
   with nothing behind it; an NVMe disk; one never chosen.
-- `installer prepare` runs twice, for the one disk and for both, up to a `host.nix` that evaluates,
+- `installer prepare` runs twice, for one disk and both, up to a `host.nix` that evaluates,
   equal to `pair.json`; no invented person offered.
 - `installer install` then answers every screen, the passphrase read from it. md copies at 20 MB/s at most until the
   system is written, so the second disk has no start yet; then at full speed: both partitions end the same.

@@ -51,15 +51,15 @@ ANSWERS: Answers = (
     (r"git\.email", "alice@example.org"),
 )
 
+BEGAN = r"installer began: \d+"
 DONE = r"Done\. (The log of this installation|Remove the USB stick)"
-ECHO = 'echo "installer ended: $?"'
 ENDED = r"installer ended: (\d+)"
-INSTALL = f"installer install {HOST}; {ECHO}"
 GROUP = r"From your paper, group (\d) of the passphrase"
 KERNEL = r"\[ *\d+\.\d{6}\] .*\n?"
 LAST = "BECOMES THE KEY"
 LAST_LINES = 40
 NOTHING = "No bootable option or device was found"
+RUN = 'echo "installer began: $?"; {}; echo "installer ended: $?"'
 WORDS = r"(?:[cbdefghijklnrtuv]{8}[- ]){7}[cbdefghijklnrtuv]{8}"
 
 CHECKS = {
@@ -96,6 +96,10 @@ def read_console(machine: QemuMachine) -> str:
     return re.sub(KERNEL, "", machine.get_console_log())
 
 
+def read_run(machine: QemuMachine) -> str:
+    return re.split(BEGAN, read_console(machine))[-1]
+
+
 def hear(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
     said, end = "", time.monotonic() + timeout.total_seconds()
     with machine.nested(f"waiting for {text} to appear on console"):
@@ -109,7 +113,7 @@ def hear(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
 
 def follow(machine: QemuMachine, text: str, timeout: dt.timedelta) -> None:
     hear(machine, f"{text}|{ENDED}", timeout)
-    log = read_console(machine).rpartition(ECHO)[2]
+    log = read_run(machine)
     if failed := re.findall(r"Activation script snippet .*", log):
         message = "\n".join(("the installation shows a failure:", *failed))
         raise AssertionError(message)
@@ -128,7 +132,7 @@ def differ(found: object, wanted: object) -> None:
 
 def stops(machine: QemuMachine, *told: str) -> None:
     hear(machine, ENDED, BUILD)
-    log = read_console(machine).rpartition(ECHO)[2]
+    log = read_run(machine)
     differ(re.findall(ENDED, log), ["1"])
     for text in told:
         _, found, log = log.partition(text)
@@ -142,10 +146,15 @@ def reply(machine: QemuMachine, text: str) -> None:
         while True:
             dropped += re.sub(KERNEL, "", machine.last_lines.get_nowait())
     if re.search(ENDED, dropped):
-        log = read_console(machine).rpartition(ECHO)[2]
+        log = read_run(machine)
         message = f"no {text!r} typed: the installer ended, after\n{log}"
         raise AssertionError(message)
     machine.send_console(f"{text}\n")
+
+
+def launch(machine: QemuMachine, command: str) -> None:
+    reply(machine, RUN.format(command))
+    hear(machine, BEGAN, BUILD)
 
 
 def answer(

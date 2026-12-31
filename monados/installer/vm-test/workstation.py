@@ -9,7 +9,7 @@ from steps import (
     BUILD,
     CHECKS,
     DONE,
-    INSTALL,
+    HOST,
     NOTHING,
     SERIAL_LOGIN,
     answer,
@@ -17,6 +17,7 @@ from steps import (
     expect,
     follow,
     hear,
+    launch,
     log_in,
     running,
     switch,
@@ -73,7 +74,8 @@ def cut_and_install(
         name="installed",
     )
     installer.start()
-    answer(installer, "Welcome to NixOS", INSTALL, BOOT)
+    follow(installer, "Welcome to NixOS", BOOT)
+    launch(installer, f"installer install {HOST}")
     answer(installer, "Start from this USB stick again", "y", BUILD)
     erase(installer, 1)
     check_cuts(installer, installed)
