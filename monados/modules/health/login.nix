@@ -37,8 +37,6 @@ in
         control = "optional";
         modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
         args = [
-          "quiet"
-          "quiet_log"
           "stdout"
           "type=open_session"
           (lib.getExe greeting)

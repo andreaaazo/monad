@@ -41,8 +41,6 @@ in
         after = 30;
         words = [
           "pam_exec.so"
-          "quiet"
-          "quiet_log"
           "stdout"
           "type=open_session"
           "monad-health-greeting"

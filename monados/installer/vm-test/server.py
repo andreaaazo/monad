@@ -6,6 +6,7 @@ import datetime as dt
 import json
 import math
 import re
+import shlex
 import subprocess  # ruff: ignore[S404]  # ssh and tar are programs.
 import time
 from contextlib import suppress
@@ -27,7 +28,7 @@ from steps import (
     differ,
     follow,
     give_password,
-    greeted,
+    greets,
     hear,
     interview,
     keep_passphrase,
@@ -39,6 +40,7 @@ from steps import (
     stops,
     switch,
 )
+from typed import at_login
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -227,8 +229,14 @@ def follow_last_screen(
 ) -> None:
     said = read_console(installer)
     key = installer.state_dir / "key"
-    entered = enter_pair(paths["ssh"], key, "-tt", "exit\n")
-    differ(greeted(entered), ["disks: whole"])
+    ssh = shlex.join(
+        (paths["ssh"], "-i", str(key), "-p", str(PORT), *TRUSTING)
+    )
+    enters = at_login(ssh, "alice@127.0.0.1", str(key.with_name("heard")))
+    entered = subprocess.check_output(  # ruff: ignore[S603]  # The test writes it.
+        ("bash", "-o", "pipefail", "-c", enters), text=True
+    )
+    greets(entered, "disks: whole")
     step = r"mkdir -p hosts\s+scp -r alice@ADDRESS:(\S+) hosts/\s"
     source = re.findall(step, said)[-1]
     bring_files(paths["ssh"], key, source)
@@ -262,7 +270,7 @@ def bring_files(ssh: str, key: Path, source: str) -> None:
     differ(told, [])
 
 
-def enter_pair(ssh: str, key: Path, run: str, typed: str = "") -> str:
+def enter_pair(ssh: str, key: Path, run: str) -> str:
     end = time.monotonic() + QUESTION.total_seconds()
     while True:
         done = subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
@@ -271,7 +279,7 @@ def enter_pair(ssh: str, key: Path, run: str, typed: str = "") -> str:
                 *(*TRUSTING, "alice@127.0.0.1", run),
             ),
             check=False,
-            input=typed,
+            input="",
             stdout=subprocess.PIPE,
             text=True,
         )

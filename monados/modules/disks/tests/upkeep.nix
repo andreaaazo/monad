@@ -56,8 +56,6 @@
           module = "pam_exec.so";
           program = "monad-disks-greeting";
           words = [
-            "quiet"
-            "quiet_log"
             "stdout"
             "type=open_session"
           ];

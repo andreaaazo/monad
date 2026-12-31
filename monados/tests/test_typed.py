@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -41,6 +42,15 @@ rm <file>
 one
 two
 ```
+"""
+
+
+SERVER = """#!/usr/bin/env bash
+read -r -t 0.5 early
+printf '%s' "$early$1"
+printf '%s' '[alice@web:~]$ '
+read -r typed
+echo "$typed"
 """
 
 
@@ -91,6 +101,23 @@ class Typed(unittest.TestCase):
             with self.subTest(section=section):
                 said = refusal(self.written, section, words)
                 self.assertIn(left, said)
+
+    def test_who_enters_types_only_once_the_server_has_spoken(self) -> None:
+        folder = self.readme.parent
+        server = folder / "server"
+        server.write_text(SERVER, encoding="utf-8")
+        for words in ("disks: whole\n", ""):
+            with self.subTest(words=words):
+                run = typed.at_login(
+                    f"bash {server} '{words}'", "web", str(folder / "heard")
+                )
+                said = subprocess.run(
+                    ("bash", "-o", "pipefail", "-c", run),
+                    check=True,
+                    stdout=subprocess.PIPE,
+                    text=True,
+                ).stdout
+                self.assertEqual(said, f"{words}[alice@web:~]$ exit\n")
 
     def test_a_server_names_the_commands_that_are_wanted(self) -> None:
         said = "it runs\n  nh os switch\nthen\n  sudo a\n  sudo a\n sudo b\n"
