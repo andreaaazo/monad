@@ -21,6 +21,7 @@ import (
 )
 
 const (
+	nobody = "/dev/disk/by-id/none"
 	uevent = "uevent"
 	typing = "sudo monad-disks replace %s %s"
 
@@ -221,9 +222,13 @@ func (run *renewal) unwatched(ctx context.Context) error {
 	return run.machine.failure
 }
 
-// atRest says why nobody but a person starts data that are at rest. An array that the
-// start left stopped is one that it could not judge.
+// atRest says why nobody but a person starts data that are at rest. A disk that only wants its
+// place back has nobody who typed anything, so its data are to be in use. An array that the start
+// left stopped is one that it could not judge.
 func (run *renewal) atRest(held *part) []string {
+	if run.dead == nobody {
+		return []string{unmounted + held.mount}
+	}
 	faults := run.machine.members(held.peers, "", "", nil)
 	if held.array != "" && !run.machine.runs(held.array) {
 		faults = append(faults, held.array+" does not run")
@@ -245,6 +250,9 @@ func (run *renewal) atRest(held *part) []string {
 func (host *Host) vouches(
 	ctx context.Context, layout *Layout, asked *takeover, parts []*part,
 ) []string {
+	if asked.Old == nobody {
+		return nil
+	}
 	run, vouched := host.returning(layout, nil), []string(nil)
 	for _, held := range parts {
 		if !held.spare && len(run.machine.apart(held)) > 0 &&
@@ -273,6 +281,36 @@ func (run *returning) alongside(ctx context.Context, held *part, beside []string
 	doubt, readErr = run.marked(ctx, held)
 
 	return doubt == nil && readErr == nil
+}
+
+// asksBack asks for the place that a spare took from a disk while it was away: md copies the disk
+// before it lets the spare go. A replace that was cut comes first, and one that failed waits for
+// its owner.
+func (run *returning) asksBack(ctx context.Context, held *part) error {
+	layout := run.machine.layout
+	if layout.Resume.Result == "" || len(run.machine.used(held)) == 0 ||
+		run.machine.placed(run.machine.entry(held.array, held.Name)) {
+		return run.machine.failure
+	}
+	if run.machine.takeover(layout) != nil {
+		return run.machine.failure
+	}
+	owner, _, unfit := run.machine.owner(layout, held.Disk)
+	if unfit != nil {
+		return unfit
+	}
+	claim := &renewal{
+		Host: run.Host, layout: layout, machine: run.machine, held: owner, single: nil,
+		dead: nobody, parts: nil, formatted: true, unattended: true,
+	}
+	if noteErr := claim.notes(ctx); noteErr != nil {
+		return noteErr
+	}
+	run.Say(held.Name, " is a spare of ", held.array, ", as a spare took its place: ",
+		layout.Resume.Unit, " gives it back")
+	_, startErr := run.Run(ctx, "", systemctl, start, behind, layout.Resume.Unit)
+
+	return startErr
 }
 
 // goes says that a replace did not end, and that its disk is here as it had left it.
