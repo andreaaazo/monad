@@ -25,11 +25,14 @@ import (
 )
 
 const (
-	hostKey  = "monados/hosts/trial/key.pub"
-	hostNix  = "monados/hosts/trial/host.nix"
-	aliceNix = "monados/people/alice/person.nix"
+	hostKey  = "hosts/trial/key.pub"
+	hostNix  = "hosts/trial/host.nix"
+	aliceNix = "people/alice/person.nix"
 	readNix  = "nix-instantiate --eval --strict --expr "
-	report   = `{"hardware": {"camera": [{"vendor": {"hex": "0bda"},
+
+	machineFolder = "/persist/monad/monados/"
+
+	report = `{"hardware": {"camera": [{"vendor": {"hex": "0bda"},
 		"device": {"hex": "5689"}}], "usb": [{"vendor": {}}],
 		"cpu": [{"model": 1, "model_name": "New"}],
 		"disk": [{"model": "Fast", "serial": "` + serial + `"}], "system": {"model": "PC"}}}`
@@ -309,7 +312,7 @@ func prepared(t *testing.T, changes []func(tried *attempt)) *attempt {
 	t.Helper()
 
 	fake, human, paths := trial(t)
-	write(t, paths.Working+".der", microsoft)
+	write(t, paths.Target+".der", microsoft)
 
 	tried := &attempt{
 		fake: fake, human: human, keys: paths.Target + "/persist/keys/sbctl", paths: paths,
@@ -335,9 +338,10 @@ func installer(fake *programs, human *person, paths Paths) *Installation {
 			},
 		},
 		KeyMap:       "layout of the stick",
-		MicrosoftKEK: paths.Working + ".der",
+		MicrosoftKEK: paths.Target + ".der",
 		Release:      "27.05",
-		Repository:   paths.Working + ".iso",
+		Redact:       "report: report",
+		Repository:   filepath.Dir(carried(paths)),
 		Revision:     "1234",
 		Schema: &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
 			"stateVersion": {Kind: schema.Text},
@@ -361,6 +365,11 @@ func workstations(fake *programs, human *person, paths Paths) *Installation {
 	}}
 
 	return started
+}
+
+// carried is the folder of the ISO that holds hosts/ and people/.
+func carried(paths Paths) string {
+	return filepath.Dir(paths.Working) + ".iso/monados"
 }
 
 func modeOf(t *testing.T, name string) fs.FileMode {
@@ -398,9 +407,9 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		System:  mounted(target),
 		Log:     filepath.Join(folder, "installer.log"),
 		Target:  target,
-		Working: filepath.Join(folder, "monad"),
+		Working: filepath.Join(folder, "monad", "monados"),
 	}
-	write(t, filepath.Join(paths.Working+".iso", redactFile), "report: report")
+	write(t, filepath.Join(carried(paths), flakeFile), "the flake")
 	write(t, paths.Log, "the log")
 	writeStart(t, target+"/boot")
 

@@ -68,7 +68,7 @@ Before you turn it off, take a photo of this. Your own computer needs it, once t
    Answer yes only if it shows the identity above. If it warns that the identification has
    changed, run ssh-keygen -R ADDRESS, then ssh again: it asks, and you compare.
 3. In your copy of https://github.com/alice/digit, on a new branch, run in monados/:
-     scp -r alice@ADDRESS:/persist/monad/monados/hosts/trial hosts/
+     scp -r alice@ADDRESS:/persist/monad/hosts/trial hosts/
      git add hosts/trial
      task secrets:check
    When trial reads a secret, the last one says what to run next. Then commit, and open a pull
@@ -336,8 +336,8 @@ func TestInstallLeavesOnAServerTheFilesOfItsHostAlone(t *testing.T) {
 	t.Parallel()
 
 	tried := serve(t, func(tried *attempt) {
-		for _, name := range []string{aliceNix, "monados/hosts/other/host.nix", "README.md"} {
-			write(t, filepath.Join(tried.paths.Working+".iso", name), "private")
+		for _, name := range []string{aliceNix, "hosts/other/host.nix", "README.md"} {
+			write(t, filepath.Join(carried(tried.paths), name), "private")
 		}
 	})
 	if tried.failure != nil {
@@ -355,7 +355,7 @@ func TestInstallLeavesOnAServerTheFilesOfItsHostAlone(t *testing.T) {
 			return walkErr
 		},
 	)
-	want := []string{"monados/hosts/trial/facter.json", hostNix, hostKey}
+	want := []string{"hosts/trial/facter.json", hostNix, hostKey}
 	if walkErr != nil || !slices.Equal(kept, want) {
 		t.Errorf("the server holds %q, %v, want %q", kept, walkErr, want)
 	}
@@ -366,7 +366,7 @@ func TestInstallStopsWhenAServerDoesNotGetTheFilesOfItsHost(t *testing.T) {
 
 	for told, change := range map[string]func(tried *attempt){
 		"not a directory": func(tried *attempt) {
-			write(t, tried.paths.Target+"/persist/monad/monados", "a file")
+			write(t, tried.paths.Target+"/persist/monad/hosts", "a file")
 		},
 		"give it to alice: ": func(tried *attempt) {
 			tried.replace("nix eval", `"user":`+strconv.Itoa(os.Getuid()), `"user":0`)
