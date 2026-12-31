@@ -14,6 +14,7 @@ is set up, which job holds which key, and the architecture every workflow keeps.
 - `claude_docs/topics/ci/checks.md`: what the root `task check` runs on the whole repo;
 - `claude_docs/topics/ci/monad-yamlfmt.md`: the YAML formatter;
 - `claude_docs/topics/ci/slices.md`: the slices and hosts CI tests;
+- `claude_docs/topics/ci/thirty-runs.md`: how to count the runs of ADR 0188;
 - `claude_docs/topics/ci/alerts.md`: how a red workflow reaches the owner;
 - `claude_docs/topics/ci/contributors.md`: what a contributor from a fork meets;
 - `claude_docs/topics/ci/labels.md`: how a pull request gets its type and product;

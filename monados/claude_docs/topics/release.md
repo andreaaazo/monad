@@ -226,8 +226,8 @@ Three speeds, so each new test has its place (the user decided):
   user decided). Its candidates, not weighed: a rule "Require deployments to succeed" on
   `stable`; a GitHub App that only writes checks, as the source of `monadOS Gate`; a check on
   each machine, before `nh os switch`, that `stable` is a signed release.
-- `monad-release`, its environment and the rulesets of `stable` were made by hand on
-  GitHub; `../.github/settings.json` records them. Settings checks them every day, but
-  for the bypass lists, which only the owner's `task settings:check` sees.
+- After 30 runs in a row with no slice red in monadOS alone, monadOS leaves the slices to
+  the CI of the same commit (the user decided, ADR 0188): 8 by 2026-12-31.
+  `/devops-analizza` counts them, first by 2027-01-15.
 - GitHub promises a runner 14 GB of disk; the build and the test take about 20 (not
   verified).
