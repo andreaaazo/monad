@@ -12,7 +12,7 @@ let
     monad-boot = "./monad-boot";
   };
 in
-pkgs.runCommand "test-greetings"
+pkgs.runCommand "test-login-greetings"
   {
     nativeBuildInputs = [ pkgs.python3 ];
     login = pam.services.login.text;

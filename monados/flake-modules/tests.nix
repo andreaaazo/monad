@@ -55,10 +55,6 @@
         inherit (inputs.nixpkgs.lib) nixosSystem;
         inherit (config.flake.nixosModules) slices;
       };
-      test-greetings = import ../tests/greetings-test.nix {
-        inherit lib pkgs;
-        inherit (config.flake.nixosConfigurations.r2d2.config.security) pam;
-      };
       test-health-greeting = import ../modules/health/greeting-test.nix {
         inherit lib pkgs;
       };
@@ -69,6 +65,10 @@
       };
       test-installer-steps = import ../installer/steps-test.nix { inherit lib pkgs; };
       test-limited = import ../tests/limited-test.nix { inherit lib pkgs; };
+      test-login-greetings = import ../tests/greetings-test.nix {
+        inherit lib pkgs;
+        inherit (config.flake.nixosConfigurations.r2d2.config.security) pam;
+      };
       test-monad-disks = self'.packages.monad-disks.overrideAttrs {
         checkFlags = [ "-shuffle=on" ];
         doCheck = true;
