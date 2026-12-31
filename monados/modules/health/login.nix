@@ -31,18 +31,36 @@ in
     ];
 
     security.pam.services = lib.genAttrs [ "login" "sshd" ] (service: {
-      rules.session.monad-health = {
-        order =
-          config.security.pam.services.${service}.rules.session.motd.order + after;
-        control = "optional";
-        modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
-        args = [
-          "stdout"
-          "type=open_session"
-          (lib.getExe greeting)
-          (lib.concatStringsSep "," types)
-        ];
-      };
+      rules.session =
+        let
+          order =
+            config.security.pam.services.${service}.rules.session.motd.order + after;
+        in
+        {
+          monad-health = {
+            inherit order;
+            control = "[success=1 default=ignore]";
+            modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
+            args = [
+              "quiet"
+              "stdout"
+              "type=open_session"
+              (lib.getExe' pkgs.coreutils "timeout")
+              "--kill-after=1"
+              "8"
+              (lib.getExe greeting)
+              (lib.concatStringsSep "," types)
+            ];
+          };
+          monad-health-silent = {
+            order = order + 1;
+            control = "optional";
+            modulePath = "${config.security.pam.package}/lib/security/pam_echo.so";
+            args = [
+              "services, clock, space: not known, for their greeting failed. To look, run systemctl --failed; timedatectl; df --human-readable"
+            ];
+          };
+        };
     });
   };
 }

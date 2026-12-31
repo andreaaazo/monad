@@ -229,9 +229,7 @@ def follow_last_screen(
 ) -> None:
     said = read_console(installer)
     key = installer.state_dir / "key"
-    ssh = shlex.join(
-        (paths["ssh"], "-i", str(key), "-p", str(PORT), *TRUSTING)
-    )
+    ssh = shlex.join((paths["ssh"], "-i", str(key), "-p", str(PORT), *TRUSTING))
     enters = at_login(ssh, "alice@127.0.0.1", str(key.with_name("heard")))
     entered = subprocess.check_output(  # ruff: ignore[S603]  # The test writes it.
         ("bash", "-o", "pipefail", "-c", enters), text=True
