@@ -296,9 +296,9 @@ def install_servers(
     make_disks(machine, sizes)
     machine.start()
     answer(machine, "Welcome to NixOS", "installer prepare least", BOOT)
-    interview(machine, serve("rossi/hosts", (SLOW,)))
+    interview(machine, serve((SLOW,)))
     answer(machine, "least is ready in", "installer prepare pair", BUILD)
-    interview(machine, serve(("rossi/hosts",), (QUICK, SLOW)))
+    interview(machine, serve((QUICK, SLOW)))
     hear(machine, "pair is ready in", BUILD)
     differ("luke" in read_console(machine), wanted=False)
 
@@ -328,7 +328,7 @@ def begin_twins(
     time.sleep(1)
     see_slow(machine, "ata-QEMU_HARDDISK_slow")
     disks = (QUICK, QUICK.replace("quick", "other"))
-    reach_erase(machine, "twins", serve("rossi/hosts", disks))
+    reach_erase(machine, "twins", serve(disks))
     reply(machine, "erase")
 
 
@@ -455,7 +455,7 @@ def cut_starts(
     mark(machine, OTHER)
     slow_copies(machine)
     refuse_lock(machine)
-    pull_medium(machine, "pair", serve("rossi/hosts", (QUICK, SLOW)))
+    pull_medium(machine, "pair", serve((QUICK, SLOW)))
     pull_stick(machine, sizes)
 
     passphrase = reach_erase(machine, "pair")
@@ -610,7 +610,7 @@ def repair_pair(
     machine.start()
     follow(machine, "Welcome to NixOS", BOOT)
     time.sleep(1)
-    answers = serve("rossi/hosts", (QUICK, SLOW))
+    answers = serve((QUICK, SLOW))
     passphrase = install_pair(machine, answers)
     machine.shutdown()
 

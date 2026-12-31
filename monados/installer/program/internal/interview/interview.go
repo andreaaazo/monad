@@ -52,7 +52,6 @@ type Interview struct {
 // Others is who and what the copy of the repository already holds: the names that are taken,
 // and who of them is a real person, to be offered.
 type Others struct {
-	Hosts  func(ctx context.Context, user string) ([]Host, error)
 	Real   func(ctx context.Context) ([]Person, error)
 	People []string
 }
@@ -61,12 +60,6 @@ type Others struct {
 type Person struct {
 	Keys map[string]string
 	Name string
-}
-
-// Host is a host of a person, and the repository it updates from.
-type Host struct {
-	Name       string
-	Repository string
 }
 
 type question struct {
@@ -130,8 +123,6 @@ func (interview *Interview) answer(ctx context.Context, asked *question) (any, e
 		return interview.device(ctx, asked)
 	case releaseField:
 		return interview.version(asked), nil
-	case repositoryField:
-		return interview.repository(ctx, asked)
 	case typeField:
 		return interview.diskType(ctx, asked)
 	case userField:

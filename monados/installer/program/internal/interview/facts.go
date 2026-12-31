@@ -6,7 +6,6 @@
 package interview
 
 import (
-	"cmp"
 	"context"
 	"fmt"
 	"path"
@@ -19,14 +18,12 @@ import (
 
 // Fields whose answer is a fact of the machine, of the ISO or of the repository.
 const (
-	batteryField    = "battery"
-	deviceField     = "device"
-	releaseField    = "stateVersion"
-	repositoryField = "repository"
-	typeField       = "type"
-	userField       = "user"
+	batteryField = "battery"
+	deviceField  = "device"
+	releaseField = "stateVersion"
+	typeField    = "type"
+	userField    = "user"
 
-	anotherOne = "another one"
 	someoneNew = "someone new"
 
 	kindFormat = `
@@ -154,53 +151,6 @@ func (interview *Interview) leftOut() string {
 	return leftOut
 }
 
-func (interview *Interview) offer(
-	ctx context.Context,
-	asked *question,
-	typed string,
-	values, shown []string,
-) (any, error) {
-	if len(values) == 0 {
-		return interview.text(ctx, asked)
-	}
-
-	options := append([]string{typed}, shown...)
-	chosen, askErr := interview.person.Choose(ctx, asked.String(), options)
-	if askErr != nil {
-		return nil, askErr
-	}
-	if chosen > 0 {
-		return values[chosen-1], nil
-	}
-
-	return interview.text(ctx, asked)
-}
-
-func (interview *Interview) repository(ctx context.Context, asked *question) (any, error) {
-	user, isText := asked.siblings[userField].(string)
-	if asked.known || !isText {
-		return interview.choice(ctx, asked)
-	}
-
-	hosts, readErr := interview.others.Hosts(ctx, user)
-	if readErr != nil {
-		return nil, readErr
-	}
-	pattern, patternErr := patternOf(asked)
-	if patternErr != nil {
-		return nil, patternErr
-	}
-	for _, host := range hosts {
-		if refusal := interview.refuse(asked, pattern, host.Repository); refusal != nil {
-			return nil, fmt.Errorf("%q, of the host %s: %w", host.Repository, host.Name, refusal)
-		}
-	}
-
-	repositories, shown := repositoriesOf(hosts)
-
-	return interview.offer(ctx, asked, anotherOne, repositories, shown)
-}
-
 func (interview *Interview) settle(
 	ctx context.Context, where string, disks []machine.Disk,
 ) error {
@@ -242,12 +192,23 @@ func (interview *Interview) user(ctx context.Context, asked *question) (any, err
 		return interview.entrant(ctx, asked, people)
 	}
 
-	names := make([]string, 0, len(people))
-	for _, person := range people {
-		names = append(names, person.Name)
+	if len(people) == 0 {
+		return interview.text(ctx, asked)
 	}
 
-	return interview.offer(ctx, asked, someoneNew, names, names)
+	options := []string{someoneNew}
+	for _, person := range people {
+		options = append(options, person.Name)
+	}
+	chosen, askErr := interview.person.Choose(ctx, asked.String(), options)
+	if askErr != nil {
+		return nil, askErr
+	}
+	if chosen > 0 {
+		return options[chosen], nil
+	}
+
+	return interview.text(ctx, asked)
 }
 
 func describe(disk *machine.Disk) string {
@@ -261,9 +222,15 @@ func describe(disk *machine.Disk) string {
 }
 
 func inOrder(names []string) []string {
-	first := []string{repositoryField, userField}
 	slices.SortStableFunc(names, func(left, right string) int {
-		return cmp.Compare(slices.Index(first, right), slices.Index(first, left))
+		switch userField {
+		case left:
+			return -1
+		case right:
+			return 1
+		default:
+			return 0
+		}
 	})
 
 	return names
@@ -271,21 +238,6 @@ func inOrder(names []string) []string {
 
 func noDisk(leftOut string) error {
 	return fmt.Errorf("%w%s", errNoDisk, leftOut)
-}
-
-func repositoriesOf(hosts []Host) (repositories, shown []string) {
-	names := make(map[string][]string, len(hosts))
-	for _, host := range hosts {
-		if len(names[host.Repository]) == 0 {
-			repositories = append(repositories, host.Repository)
-		}
-		names[host.Repository] = append(names[host.Repository], host.Name)
-	}
-	for _, repository := range repositories {
-		shown = append(shown, repository+", used by "+strings.Join(names[repository], ", "))
-	}
-
-	return repositories, shown
 }
 
 func without(why string, disks []machine.Disk) string {

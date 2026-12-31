@@ -136,7 +136,7 @@ func TestCompleteStopsBeforeTheDisksOfAServerThatNobodyCanEnter(t *testing.T) {
 	for role, step := range map[string]string{cloudRole: pcStep, serverRole: isoStep} {
 		human := &person{answers: map[string]any{"role": role}}
 		_, askErr := New(human, ready(threeKinds()), "27.05", nil, known("bob")).
-			Complete(t.Context(), tied(), nil)
+			Complete(t.Context(), everyRole(), nil)
 		if !errors.Is(askErr, errNobody) || !strings.HasSuffix(askErr.Error(), "\n3. "+step) {
 			t.Errorf("%s: Complete() = %v, want %v, up to %q", role, askErr, errNobody, step)
 		}
@@ -150,12 +150,12 @@ func TestCompleteStopsWhenItCannotReadThePeople(t *testing.T) {
 	t.Parallel()
 
 	others := known("alice")
-	others.Real = func(context.Context) ([]Person, error) { return nil, errHosts }
+	others.Real = func(context.Context) ([]Person, error) { return nil, errMute }
 	human := &person{}
 	_, askErr := New(human, &machine.Facts{}, "27.05", nil, others).
 		Complete(t.Context(), user(), nil)
-	if !errors.Is(askErr, errHosts) || human.asked != nil {
-		t.Errorf("Complete() = %v after %q, want %v", askErr, human.asked, errHosts)
+	if !errors.Is(askErr, errMute) || human.asked != nil {
+		t.Errorf("Complete() = %v after %q, want %v", askErr, human.asked, errMute)
 	}
 }
 
@@ -169,6 +169,9 @@ func TestCompleteKeepsTheNameOfSomeoneInventedFromSomeoneNew(t *testing.T) {
 		Complete(t.Context(), user(), nil)
 	if want := []string{someoneNew, "alice"}; !slices.Equal(human.offered, want) {
 		t.Errorf("Complete() offered %q, want %q", human.offered, want)
+	}
+	if want := "\nuser\nWho uses it.\n"; human.menu != want {
+		t.Errorf("Complete() offered them under %q, want %q", human.menu, want)
 	}
 	if !errors.Is(askErr, errTaken) {
 		t.Errorf("Complete() = %v, want %v", askErr, errTaken)

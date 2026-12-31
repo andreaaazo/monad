@@ -355,8 +355,7 @@ place of these:
    cloud reach <person> <address>
    ```
 
-6. Install. It asks what is missing, and builds the system on the PC: if it asks for the repository,
-   give `andreaaazo/monad`. Then it shows the passphrase:
+6. Install. It asks what is missing, and builds the system on the PC. Then it shows the passphrase:
    write it on paper, and use it for nothing else. **No way back**: it is never shown again, and
    nothing else opens the disk. Read the last screen, then type the name of the server, you and nobody
    else. **No way back**: what the disk under `ERASED` held is gone. A long step says each minute that

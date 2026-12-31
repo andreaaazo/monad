@@ -85,8 +85,7 @@ func ask(ctx context.Context, path string) error {
 
 func inRepository(repository string) (interview.Others, error) {
 	others := interview.Others{
-		Hosts: func(context.Context, string) ([]interview.Host, error) { return nil, nil },
-		Real:  func(context.Context) ([]interview.Person, error) { return entrants(), nil },
+		Real: func(context.Context) ([]interview.Person, error) { return entrants(), nil },
 	}
 	people, listErr := os.ReadDir(filepath.Join(repository, "monados", "people"))
 	if listErr != nil {

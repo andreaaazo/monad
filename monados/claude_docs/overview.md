@@ -11,7 +11,7 @@ How the parts of monados connect, from its data to what runs.
 ## From the data to what runs
 
 1. A host is data, in `hosts/<name>/`: `host.nix` holds its choices (`user`,
-   `repository`, the role and its settings, `stateVersion`, `timeZone`), `facter.json` its
+   the role and its settings, `stateVersion`, `timeZone`), `facter.json` its
    hardware, by nixos-facter and `contracts/host/redact.nix`. A person is data too, once for
    all their machines, in `people/<name>/`, which their hosts name. Here they are invented; the real
    ones are in a folder of the owner's PC (ADR 0194), and each machine carries its own in `/etc/monad`. Details:

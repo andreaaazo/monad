@@ -24,8 +24,8 @@ The installer in virtual machines, and the fast test of its answers. ISO:
 
 `launch` of `steps.py` waits until the shell prints that a run began. Each answer goes by `reply`, which drops the lines
 before it and fails once the installer ended; waits with none between read on. With a step left out, a wait can meet an
-earlier screen: `answers.py` lets no words of `answer`, `follow` or `hear` stand on two of `server.txt`; the titles
-`user` and `repository` go with their description, as each word is elsewhere. It does not see words another step hands
+earlier screen: `answers.py` lets no words of `answer`, `follow` or `hear` stand on two of `server.txt`; the title
+`user` goes with its description, as the word is elsewhere. It does not see words another step hands
 on, the group asked twice (`N` there), nor the format, copy, repair, cloud and workstation screens.
 
 ## installer-server

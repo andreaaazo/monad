@@ -30,13 +30,11 @@ QUESTION = dt.timedelta(minutes=2)
 ROLE = r"role\.workstation"
 SERVER = r"role\.server"
 USER_TITLE = r"user\n?Person who uses the machine"
-REPOSITORY_TITLE = r"repository\n?Repository on GitHub"
 AGREED = "another way means to install again"
 ANSWERS: Answers = (
     ("Exactly one", ("workstation",)),
     (USER_TITLE, ("someone new",)),
     (USER_TITLE, PERSON),
-    (REPOSITORY_TITLE, "rossi/hosts"),
     (rf"{ROLE}\.audio", ("fast",)),
     (rf"{ROLE}\.bluetooth", ("fast",)),
     (rf"{ROLE}\.desktop", ("hyprland",)),
@@ -189,13 +187,10 @@ def choose(machine: QemuMachine, question: str, names: tuple[str, ...]) -> str:
         time.sleep(0.1)
 
 
-def serve(
-    repository: str | tuple[str, ...], disks: tuple[str, ...], *others: Answer
-) -> Answers:
+def serve(disks: tuple[str, ...], *others: Answer) -> Answers:
     return (
         ("Exactly one", ("server",)),
         (USER_TITLE, ("alice",)),
-        (REPOSITORY_TITLE, repository),
         (rf"{SERVER}\.disks", disks),
         *others,
         (AGREED, "y"),

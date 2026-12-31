@@ -4,7 +4,6 @@
 
 {
   placeholder = true;
-  repository = "example--owner/homelab";
   role = {
     server = {
       disks = {
