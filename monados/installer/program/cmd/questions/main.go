@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Package main asks on a terminal what the installer of an ISO asks of a new host
-// and of its new person, then prints the answers. Only a test runs it: it is not
-// in the ISO.
+// and of its new person, then prints the answers. It offers the real people that the
+// ISO carries, and those it is given. Only a test runs it: it is not in the ISO.
 //
 //nolint:maintidx // Each step stays explicit.
 package main
@@ -16,7 +16,9 @@ import (
 	"log"
 	"maps"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"slices"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/installation"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/interview"
@@ -28,6 +30,10 @@ import (
 const (
 	aliceKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBsYWNlaG9sZGVyOiBub2JvZHkgaGFzIHRoaXMga2V5"
 
+	marks = `{ folder }: builtins.mapAttrs
+  (name: _: (import "${folder}/${name}/person.nix").placeholder or false)
+  (builtins.readDir folder)`
+
 	hdd = "hdd"
 
 	fastSize = 1_000_204_886_016
@@ -38,15 +44,15 @@ const (
 )
 
 func main() {
-	if len(os.Args) != 2 {
-		log.Fatal("usage: questions IMAGE, the installer.json of an ISO")
+	if len(os.Args) < 2 {
+		log.Fatal("usage: questions IMAGE [PERSON...], the installer.json of an ISO")
 	}
-	if askErr := ask(context.Background(), os.Args[1]); askErr != nil {
+	if askErr := ask(context.Background(), os.Args[1], os.Args[2:]); askErr != nil {
 		log.Fatal(askErr)
 	}
 }
 
-func ask(ctx context.Context, path string) error {
+func ask(ctx context.Context, path string, more []string) error {
 	content, readErr := os.ReadFile(path) //nolint:gosec // The path is the one the test gives.
 	if readErr != nil {
 		return fmt.Errorf("read the image: %w", readErr)
@@ -55,7 +61,7 @@ func ask(ctx context.Context, path string) error {
 	if decodeErr != nil {
 		return fmt.Errorf("decode the image: %w", decodeErr)
 	}
-	others, listErr := inRepository(image.Repository)
+	others, listErr := inFolder(ctx, filepath.Join(image.Repository, "monados", "people"), more)
 	if listErr != nil {
 		return fmt.Errorf("list the people: %w", listErr)
 	}
@@ -83,24 +89,42 @@ func ask(ctx context.Context, path string) error {
 	return nil
 }
 
-func inRepository(repository string) (interview.Others, error) {
+func inFolder(
+	ctx context.Context, folder string, more []string,
+) (interview.Others, error) {
+	offered := make([]interview.Person, 0, len(more))
 	others := interview.Others{
 		Hosts: func(context.Context, string) ([]interview.Host, error) { return nil, nil },
-		Real:  func(context.Context) ([]interview.Person, error) { return entrants(), nil },
+		Real:  func(context.Context) ([]interview.Person, error) { return offered, nil },
 	}
-	people, listErr := os.ReadDir(filepath.Join(repository, "monados", "people"))
-	if listErr != nil {
-		return others, fmt.Errorf("read the repository: %w", listErr)
+	//nolint:gosec // The image names the folder.
+	reading := exec.CommandContext(
+		ctx, "nix-instantiate", "--eval", "--strict", "--json", "--expr", marks,
+		"--argstr", "folder", folder,
+	)
+	reading.Stderr = os.Stderr
+	printed, readErr := reading.Output()
+	if readErr != nil {
+		return others, fmt.Errorf("read the folder: %w", readErr)
 	}
-	for _, person := range people {
-		others.People = append(others.People, person.Name())
+	var invented map[string]bool
+	if decodeErr := json.Unmarshal(printed, &invented); decodeErr != nil {
+		return others, fmt.Errorf("decode the marks: %w", decodeErr)
+	}
+	for _, name := range slices.Sorted(maps.Keys(invented)) {
+		others.People = append(others.People, name)
+		if !invented[name] {
+			offered = append(offered, interview.Person{Name: name})
+		}
+	}
+	for _, name := range more {
+		offered = append(offered, interview.Person{
+			Keys: map[string]string{"laptop": aliceKey},
+			Name: name,
+		})
 	}
 
 	return others, nil
-}
-
-func entrants() []interview.Person {
-	return []interview.Person{{Name: "alice", Keys: map[string]string{"laptop": aliceKey}}}
 }
 
 func facts() *machine.Facts {
