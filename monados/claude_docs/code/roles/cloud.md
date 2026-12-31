@@ -41,7 +41,7 @@ at home, less what only the home has.
 ## The disk
 
 - Named by its place, `/dev/disk/by-path/pci-…`: a number would tell the machine from the
-  others in a public repo. The names of systemd 262.2 (`udev-builtin-path_id.c`) for a disk
+  others, and nothing needs it. The names of systemd 262.2 (`udev-builtin-path_id.c`) for a disk
   on the PCI bus itself, SCSI, SATA and NVMe pass; an iSCSI one holds an address: refused.
 - The format reads both ends of the disk first, and stops when one does not read; an install
   has erased its signatures by then (`claude_docs/code/modules/disks/unread.md`).

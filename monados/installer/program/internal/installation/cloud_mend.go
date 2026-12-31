@@ -34,12 +34,11 @@ Done. %[1]s has the new version, and restarts now. The log of this repair is kep
    the rescue system, turn that off on the page first, and restart.
 2. Run: ssh %[3]s@%[2]s
    Answer yes only if it shows the identity above.
-3. Bring what you changed for this repair into the branch stable: until then, the next update of
-   %[1]s brings it back as it was, and lets a lost key in again. But never an older flake.lock:
-   every machine of yours would go back to older programs. Keep it on a branch of its own.
+3. Keep this folder, with what you changed for the repair: the next update of %[1]s takes it from
+   here. An update from an older copy of it lets a lost key in again.
 `
 
-var errNoHostHere = errors.New("this repository has no such host: take the branch that has it")
+var errNoHostHere = errors.New("this folder has no such host: run this in the one that has it")
 
 // MendCloud writes a new version of a cloud server on its disk, and erases nothing.
 func (installation *Installation) MendCloud(

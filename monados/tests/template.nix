@@ -3,10 +3,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 { inputs, lib, ... }: {
-  testGivesAnOwnerTheirMachinesAlone = {
+  testGivesAnOwnerTheirMachinesAndWhatWorksOnThemAlone = {
     expr = lib.attrNames (
       (import ../template/flake.nix).outputs { monad = inputs.self; }
     );
-    expected = [ "nixosConfigurations" ];
+    expected = [
+      "lib"
+      "nixosConfigurations"
+      "packages"
+    ];
   };
 }

@@ -7,6 +7,7 @@
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import unittest
@@ -29,6 +30,11 @@ SAYS = """machines: builtins.mapAttrs (_: machine: {
   revision = machine.config.system.configurationRevision;
 }) machines"""
 BUILDS = "machine: machine.config.system.build.toplevel.drvPath"
+RECIPE = "package: package.drvPath"
+KEY = (
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI"
+    "HBsYWNlaG9sZGVyOiBub2JvZHkgaGFzIHRoaXMga2V5"
+)
 REPORT = {
     "hardware": {
         "cpu": [{"features": ["aes"]}],
@@ -43,7 +49,18 @@ REPORT = {
 STORE = re.compile(r"/nix/store/[a-z0-9]{32}-source/")
 
 
-class FolderTest(unittest.TestCase):
+def guide() -> str:
+    text = (MODULE / "installer/README.md").read_text("utf-8")
+    steps = text.split("\n## Install a Server in the Cloud\n")[1]
+    return steps.split("\n## ")[0]
+
+
+def commands() -> list[list[str]]:
+    lines = re.findall(r"^ *(nix .*)$", guide(), re.MULTILINE)
+    return [shlex.split(line) for line in lines]
+
+
+class Folder(unittest.TestCase):
     def setUp(self) -> None:
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -88,7 +105,12 @@ class FolderTest(unittest.TestCase):
         self.write(f"people/{name}/person.nix", person, *more)
 
     def ask(
-        self, apply: str, name: str = "", *, status: int = 0
+        self,
+        apply: str,
+        name: str = "",
+        *,
+        of: str = "nixosConfigurations",
+        status: int = 0,
     ) -> subprocess.CompletedProcess[str]:
         return self.run_in(
             self.folder,
@@ -100,20 +122,28 @@ class FolderTest(unittest.TestCase):
             "--override-input",
             "monad",
             MONAD,
-            f"path:.#nixosConfigurations{name}",
+            f"path:.#{of}{name}",
             "--apply",
             apply,
             status=status,
         )
 
-    def reads(self, apply: str, name: str = "") -> object:
-        return json.loads(STORE.sub("", self.ask(apply, name).stdout))
+    def reads(
+        self, apply: str, name: str = "", *, of: str = "nixosConfigurations"
+    ) -> object:
+        return json.loads(STORE.sub("", self.ask(apply, name, of=of).stdout))
+
+    def version(self) -> str:
+        asked = ("eval", "--json", "path:.#version")
+        return self.run_in(self.folder, "nix", *FLAGS, *asked).stdout.strip()
 
     def refuses(self, *said: str) -> None:
         refusal = self.ask(BUILDS, ".web", status=1).stderr
         for words in said:
             self.assertIn(words, refusal)
 
+
+class FolderTest(Folder):
     def test_a_new_folder_is_the_template_alone_and_has_no_machine(
         self,
     ) -> None:
@@ -179,6 +209,33 @@ class FolderTest(unittest.TestCase):
         self.add_person("bob")
         self.assertEqual(before, self.reads(BUILDS, ".web"))
 
+    def test_the_folder_gives_the_command_of_the_cloud(self) -> None:
+        output = "packages.x86_64-linux"
+        self.assertEqual(["cloud"], self.reads(NAMES, of=output))
+        self.assertEqual(
+            self.run_in(
+                MODULE,
+                "nix",
+                *FLAGS,
+                "eval",
+                "--raw",
+                f"{MONAD}#{output}.cloud.drvPath",
+            ).stdout,
+            self.reads(RECIPE, ".cloud", of=output),
+        )
+
+    def test_the_folder_gives_each_person_a_system_in_memory(self) -> None:
+        self.add_person("alice", f'{{ sshKeys.laptop = "{KEY}"; }}')
+        self.add_person("bob")
+        self.assertEqual(["alice", "bob"], self.reads(NAMES, of="lib.inMemory"))
+        self.assertRegex(
+            str(self.reads(RECIPE, ".alice", of="lib.inMemory")), r"\.drv$"
+        )
+        self.assertIn(
+            "Nobody could enter the system in memory: bob has no key",
+            self.ask(RECIPE, ".bob", of="lib.inMemory", status=1).stderr,
+        )
+
     def test_a_host_takes_its_name_from_its_folder_alone(self) -> None:
         self.add_host("web", '{ name = "attic"; }')
         self.add_person("alice")
@@ -196,6 +253,68 @@ class FolderTest(unittest.TestCase):
         self.refuses(
             "`monad.people.bob.shoes' does not exist", "/people/bob/person.nix"
         )
+
+
+class GuideTest(Folder):
+    def test_the_guide_starts_the_folder_and_opens_its_command(self) -> None:
+        starts, _, opens = commands()
+        self.assertEqual(
+            [
+                "flake",
+                "init",
+                "--template",
+                "github:andreaaazo/monad/stable?dir=monados",
+            ],
+            starts[3:],
+        )
+        self.run_in(self.folder, "git", "init", "--quiet")
+        *command, output = ["eval" if it == "shell" else it for it in opens]
+        self.assertRegex(
+            self.run_in(
+                self.folder,
+                *command,
+                "--raw",
+                "--no-write-lock-file",
+                "--override-input",
+                "monad",
+                MONAD,
+                f"{output}.drvPath",
+            ).stdout,
+            r"-cloud\.drv$",
+        )
+
+    def test_the_guide_starts_a_server_from_the_newest_release(self) -> None:
+        _, moves, _ = commands()
+        with TemporaryDirectory() as monad:
+            release = Path(monad).resolve() / "flake.nix"
+            self.write(
+                "flake.nix",
+                f'{{ inputs.monad.url = "path:{release.parent}";'
+                " outputs = { monad, ... }: { inherit (monad) version; }; }",
+            )
+            told = []
+            for version in (1, 2):
+                release.write_text(
+                    f"{{ outputs = _: {{ version = {version}; }}; }}"
+                )
+                told.append(self.version())
+            self.run_in(self.folder, *moves)
+            self.assertEqual(["1", "1", "2"], [*told, self.version()])
+
+    def test_a_person_written_as_the_guide_says_enters_a_cloud_server(
+        self,
+    ) -> None:
+        [person] = re.findall(r"```nix\n(.*?)```", guide(), re.DOTALL)
+        self.write(
+            "people/alice/person.nix",
+            person.replace("ssh-ed25519 AAAA...", KEY),
+        )
+        self.add_host("web")
+        self.write(
+            "hosts/web/host.nix",
+            (MODULE / "tests/cloud.nix").read_text("utf-8"),
+        )
+        self.assertRegex(str(self.reads(BUILDS, ".web")), r"\.drv$")
 
 
 if __name__ == "__main__":
