@@ -18,8 +18,8 @@ stick, by isolinux.
   asks nothing before the erase.
 - No disk was written: the time of the last write of each image is the one of before. Any write of QEMU moves it (trial).
 - That a server installs by BIOS from the image itself is not tried: `installer-bios` runs its modules.
-- Its red: "the console never said Welcome to NixOS" is an ISO that BIOS does not start; "found []" or "['0']", a workstation
-  let through.
+- Its red: "the console never said Welcome to NixOS" is an ISO that BIOS does not start; "installer ended", a workstation
+  let through, which asks the next question.
 
 ## installer-bios
 
