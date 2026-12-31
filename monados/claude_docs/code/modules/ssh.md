@@ -31,7 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `sudo` still asks the password: a stolen key opens the account alone.
 - The keys come from `sshKeys` of the person (`claude_docs/code/people.md`): the name of a
   device, then an Ed25519 key with no option and no comment (ADR 0099). Its type refuses a
-  private key, which would enter a public repository.
+  private key, which never leaves its device.
 - That type has no empty value (`emptyValue = { }`), or a person who leaves `sshKeys` out
   would have none, unsaid.
 - systemd opens sockets of its own for SSH, one on vsock in a virtual machine:

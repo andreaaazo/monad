@@ -95,14 +95,14 @@ One part of the request does not hold, the encrypted whole on each server: to up
 ## Plan
 
 1. **`lib.machines`, the template, invented data alone.** `flake-modules/hosts.nix`, `template/`, `people/vader/`, `.gitignore`,
-   `contracts/*/tests.nix`, `tests/`, `modules/{ssh,home}/options.nix`, `.github/renovate.json`. Unit.
+   `contracts/*/tests.nix`, `tests/`, `modules/{ssh,home}/options.nix`, the warning on top of `installer/README.md`. Unit, Python.
 2. **The installer works where `hosts/` and `people/` are**, its filter from the image. `internal/installation/`, `cmd/`,
    `questions.nix`, `iso/program.nix`. Go.
 3. **The part.** `modules/nix/`, `flake-modules/hosts.nix`. Unit.
 4. **`cloud` in the folder.** `cmd/cloud`, `cloud*.go`, `internal/remote/`, `modules/disks/options.nix`, `vm-test/cloud*`; guide:
    install and mend in the cloud. Go, `cloud-*`.
 5. **The ISO, `/persist/monad`.** `install.go`, `server.go`, `repair.go`, `facts.go`, `nix/plan.nix`, `installer/iso/`,
-   `modules/nix/updates.nix`, `modules/disks/missing.nix`; guide: "Install", "Install a Server", "The PC Does Not Find Its Disk",
+   `modules/nix/updates.nix`, `modules/disks/missing.nix`; guide: its warning on top goes, "Install", "Install a Server", "The PC Does Not Find Its Disk",
    "Give a Server a New SSH Key". Go, `iso`, `installer-*`.
 6. **Update from the folder.** `README.md`, `modules/boot/vm-test/remote.*`, `installer/vm-test/cloud.*`, which types it too, `tests/typed.py`.
    `update-*`, `cloud-uefi`.
@@ -119,7 +119,8 @@ One part of the request does not hold, the encrypted whole on each server: to up
 
 ## Rollout
 
-- No machine is installed. `notYet` holds both roles until 1 to 8 are in `stable`: no guide is followed half new.
+- No machine is installed. `notYet` holds server and cloud until 1 to 8 are in `stable`, and a warning on top of the guide, true
+  in any release, every machine until 5: no guide is followed half new.
 - The owner reads monad's commit by `nix flake metadata path:.` and `nixos-version --json`.
 - Back: `nix flake lock --override-input monad 'github:andreaaazo/monad/<tag>?dir=monados' path:.`, until the next update (trial). A
   `flake.lock` left empty by a power cut: delete it.
