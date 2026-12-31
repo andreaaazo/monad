@@ -22,6 +22,8 @@ A restart during a copy cuts it, and an update may restart the server: so `join`
   the server in the middle of a copy of hours. It never reads the turn (`boot/guard.md`).
 - `flock`, tried and never waited for: the kernel frees it when the program ends, however it
   ends. No command that the program starts inherits it (`O_CLOEXEC`).
+- A program refused by an update holds nothing, and one that took the turn lets it go at the end of its change. It unlocks,
+  then closes: a command about to start still holds the file open.
 - Only root opens the turn, or any account could stop every update. NixOS's lock is root's alone only
   with `monad.boot.server` (`boot/guard.md`): a process of another account than the file's does not
   count.

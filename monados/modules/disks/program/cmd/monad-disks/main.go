@@ -271,7 +271,7 @@ func main() {
 		Now: time.Now, Read: quiet(os.Stderr), Run: command(os.Stderr), Scrub: sets.ScrubPart,
 		Self: os.Executable, Say: log.New(os.Stderr, prefix, 0).Print,
 		Disks: func() (string, error) { return turn.Disks(root) },
-		Take:  func() (string, error) { return turn.Take(root) },
+		Take:  func() (func() error, string, error) { return turn.Take(root) },
 	}, os.Geteuid())
 	stop()
 	output := os.Stdout

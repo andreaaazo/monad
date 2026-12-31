@@ -185,7 +185,7 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		Run:  runner(step),
 		Say:  sayer(lock, &seen),
 		Self: func() (string, error) { return "/self", test.lost },
-		Take: func() (string, error) { return test.holder, test.unheld },
+		Take: turns(t, test),
 	}, 0)
 	test.goesOn(t)
 
@@ -418,6 +418,35 @@ func spread() string {
 
 func times(seen []string, line string) int {
 	return len(slices.DeleteFunc(slices.Clone(seen), func(one string) bool { return one != line }))
+}
+
+// turns gives the turn of the disks once: a program lets it go before it asks again, and at its
+// end.
+func turns(t *testing.T, test *trial) func() (func() error, string, error) {
+	t.Helper()
+
+	held := false
+	t.Cleanup(func() {
+		if held {
+			t.Error("run() keeps the turn that it took")
+		}
+	})
+
+	return func() (func() error, string, error) {
+		if test.holder != "" || test.unheld != nil {
+			return nil, test.holder, test.unheld
+		}
+		if held {
+			t.Error("run() asks for a turn that it holds")
+		}
+		held = true
+
+		return func() error {
+			held = false
+
+			return nil
+		}, "", nil
+	}
 }
 
 func unlocked(more map[string]string) map[string]string {
