@@ -3,9 +3,8 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: security-analizza
-description: Audit the security and the privacy of the project as a principal security engineer would, of what it ships and of the systems it runs if any, a threat model first, then the attack surface read from the code and from what runs, every control traced to a threat, its dimensions held to the standard of its stack and assessed by two independent auditors and its proposals attacked by a critic, and propose the best option for each finding worth the most, changing no code.
+description: Audit the security and the privacy of the project, by a threat model, the attack surface and each control traced to a threat, and propose the best option for each finding, changing no code.
 argument-hint: "[area, component or system to focus on, empty for everything]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
@@ -15,9 +14,9 @@ today for each thing worth changing. Write the audit as a report in
 `claude_docs/reports/security/`, and answer the user in the language of the user, as
 `CLAUDE.md` says. Change nothing else in the repo, except what `CLAUDE.md` asks of every
 session in `claude_docs/` (a doc that the code proved wrong or incomplete, an ADR of a
-decision taken, the row of an escape) and each proposal the user said yes to in this run.
-Run any trial in a scratch copy, outside the working tree, and never a long test. First
-read today's date and the commit the working tree is at. Find each tool yourself: from
+decision taken, the row of an escape) and each proposal accepted in this run. Run any
+trial in a scratch copy, outside the working tree, and never a long test. First read
+today's date and the commit the working tree is at. Find each tool yourself: from
 "Commands" of `CLAUDE.md`, the files of the project (its locks, its CI configuration) or
 the machine; "Sources" of the report names each one you used.
 

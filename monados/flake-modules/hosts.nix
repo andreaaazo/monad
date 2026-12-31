@@ -4,32 +4,58 @@
 
 {
   config,
+  inMemory,
   inputs,
+  isoOf,
   lib,
+  secretsOf,
   ...
 }:
 let
   namesIn =
     folder:
-    lib.attrNames (
-      lib.filterAttrs (_: type: type == "directory") (builtins.readDir folder)
+    lib.optionals (builtins.pathExists folder) (
+      lib.attrNames (
+        lib.filterAttrs (_: type: type == "directory") (builtins.readDir folder)
+      )
     );
 
-  people = lib.genAttrs (namesIn ../people) (
-    name:
+  peopleOf =
+    folder:
+    lib.genAttrs (namesIn (folder + "/people")) (
+      name:
+      let
+        file = folder + "/people/${name}/person.nix";
+      in
+      {
+        _file = toString file;
+        monad.people.${name} = import file;
+      }
+    );
+
+  filesOf =
+    folder: name:
     let
-      file = ../people + "/${name}/person.nix";
+      key = "hosts/${name}/key.pub";
+      places = [
+        "flake.lock"
+        "flake.nix"
+        "hosts/${name}/facter.json"
+      ]
+      ++ lib.optional (builtins.pathExists (folder + "/${key}")) key;
     in
-    {
-      _file = toString file;
-      monad.people.${name} = import file;
-    }
-  );
+    lib.genAttrs places (place: folder + "/${place}");
+
+  secretsReadBy =
+    folder: machine:
+    map (value: lib.removePrefix "${toString folder}/" (toString value.file)) (
+      lib.attrValues machine.monad.secrets.values
+    );
 
   mkHost =
-    name:
+    folder: name:
     let
-      dir = ../hosts + "/${name}";
+      dir = folder + "/hosts/${name}";
     in
     inputs.nixpkgs.lib.nixosSystem {
       modules = [
@@ -38,23 +64,87 @@ let
           _file = toString (dir + "/host.nix");
           monad.host = import (dir + "/host.nix");
         }
-        {
-          _file = toString ./hosts.nix;
-          monad.host = {
-            inherit name;
-            facter = dir + "/facter.json";
-            recipient = dir + "/key.pub";
-          };
-          system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
-        }
+        (
+          { config, ... }:
+          let
+            inherit (config.monad.host) user;
+          in
+          {
+            _file = toString ./hosts.nix;
+            monad = {
+              host = {
+                inherit name;
+                facter = dir + "/facter.json";
+                recipient = dir + "/key.pub";
+              };
+              nix.part = {
+                files =
+                  filesOf folder name
+                  // lib.genAttrs (secretsReadBy folder config) (place: folder + "/${place}");
+                hosts.${name} = dir + "/host.nix";
+                people.${user} = folder + "/people/${user}/person.nix";
+              };
+            };
+            system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
+          }
+        )
       ]
-      ++ lib.attrValues people;
+      ++ lib.attrValues (peopleOf folder);
+    };
+
+  machines =
+    folder:
+    let
+      hosts = namesIn (folder + "/hosts");
+      imageOf =
+        hosts:
+        (isoOf (
+          import ../installer/iso/data.nix {
+            folder = path;
+            inherit hosts lib;
+            secrets = lib.concatMap (
+              host: secretsReadBy folder nixosConfigurations.${host}.config
+            ) hosts;
+          }
+        )).config.system.build.image;
+      nixosConfigurations = lib.genAttrs hosts (mkHost folder);
+      path =
+        (lib.path.splitRoot ./.).root
+        + builtins.unsafeDiscardStringContext (toString folder);
+      people = peopleOf folder;
+      secrets = secretsOf {
+        folder = path;
+        hosts = nixosConfigurations;
+        people = lib.attrNames people;
+      };
+    in
+    {
+      apps.x86_64-linux.secrets = secrets.command;
+      lib = {
+        inMemory = lib.mapAttrs (
+          person: _: (inMemory person people).config.system.build.memory
+        ) people;
+        secrets = { inherit (secrets) plan; };
+      };
+      nixosConfigurations = secrets.warnOfStrangers nixosConfigurations;
+      packages.x86_64-linux = {
+        inherit (config.flake.packages.x86_64-linux) cloud;
+        iso = imageOf [ ];
+      }
+      // lib.listToAttrs (
+        map (host: lib.nameValuePair "iso-${host}" (imageOf [ host ])) hosts
+      );
     };
 in
 {
-  _module.args = { inherit people; };
-
-  flake.nixosConfigurations = lib.genAttrs (namesIn ../hosts) mkHost;
+  flake = {
+    lib = { inherit machines; };
+    inherit (machines ../.) nixosConfigurations;
+    templates.default = {
+      description = "The folder of your machines and of the people who use them";
+      path = ../template;
+    };
+  };
 
   perSystem.checks = lib.mapAttrs (
     _: host: host.config.system.build.toplevel

@@ -9,9 +9,11 @@ from steps import (
     BUILD,
     CHECKS,
     DONE,
+    FOLDER,
     HOST,
     NOTHING,
     SERIAL_LOGIN,
+    UPDATES,
     answer,
     erase,
     expect,
@@ -29,7 +31,7 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 FIRST = (
-    'test "$(stat --format %W /persist/monad/monados)" -lt'
+    'test "$(stat --format %W /persist/monad/flake.nix)" -lt'
     ' "$(stat --format %W /nix/var/nix/profiles/system)" && echo first'
 )
 
@@ -51,6 +53,8 @@ def check_cuts(installer: QemuMachine, installed: QemuMachine) -> None:
         log_in(installed)
         expect(installed, "state", CHECKS["state"], "running")
         expect(installed, "repository", FIRST, "first")
+        expect(installed, "folder", CHECKS["folder"], FOLDER)
+        expect(installed, "updates", CHECKS["updates"], UPDATES)
         expect(installed, "store", WHOLE, "whole")
     switch(installer, "cont", "running")
 

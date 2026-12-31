@@ -3,19 +3,18 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: brand-disegna
-description: Design the identity of a product as the identity director of a leading design agency would, the kind of mark chosen for its name and its uses, explored wide from meaning, form and behaviour, built on one unit with each optical correction written, proven at its smallest and largest sizes, in one colour, in negative, as a silhouette, on every surface of every theme and beside its competitors, its lockups, clear space and minimum sizes, the icon of the application and the brand elements the route asks for, judged by independent visual critics, and keep it as a report with its vector masters, changing no code.
+description: Design the identity of a product, its mark, lockups, clear space and icon, proven at every size, on every theme and beside its competitors, as a report with its vector masters, changing no code.
 argument-hint: "[the path of the chosen route, or the path of a crit of the identity to revise]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
 Design the identity the chosen route asks for. Write it as a report in
 `.ai-docs/reports/brand/`, its renders and its vector masters beside it, and answer the
 user in the language of the user, as `CLAUDE.md` says. Change nothing else in the repo,
-except what `CLAUDE.md` asks of every session in `.ai-docs/` (a doc that the work
-proved wrong or incomplete, an ADR of a decision taken, the row of an escape) and each
-proposal the user said yes to in this run. Make every render and trial in a scratch copy,
-outside the working tree, and never a long test.
+except what `CLAUDE.md` asks of every session in `.ai-docs/` (a doc that the work proved
+wrong or incomplete, an ADR of a decision taken, the row of an escape) and each proposal
+accepted in this run. Make every render and trial in a scratch copy, outside the working
+tree, and never a long test.
 
 The route, or the crit to answer: $ARGUMENTS
 

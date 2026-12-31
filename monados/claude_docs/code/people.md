@@ -7,7 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # people
 
 The data of each person, one folder `people/<name>/` each, written once for all their
-machines (the user decided, ADR 0075): no logic (principle 12).
+machines (the user decided, ADR 0075): no logic (principle 12). Here they are invented
+("Kept invented" of `claude_docs/code/hosts.md`).
 
 ## What is here and what is in the host
 
@@ -28,7 +29,8 @@ machines (the user decided, ADR 0075): no logic (principle 12).
   the fields, with the types and descriptions of the home slice: declarations merge.
 - `flake-modules/hosts.nix` gives every host every person, with `_file` set to their
   `person.nix`, so an error names it. A role reads only the person that `user` names: the
-  system holds nothing of another one (a test).
+  system holds nothing of another one (a test), and a server carries `sshKeys` alone
+  (`claude_docs/code/modules/nix/part.md`).
 - `user` refuses a name with no folder, and its type keeps the pattern of a login in its
   description, for who reads the error.
 - A missing field fails when a machine that reads it is built, not before: a person who only
@@ -42,19 +44,15 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 
 - It asks for the host first, then for the person of a workstation: a run stopped between
   the two asks only the rest. Of the person of another role it asks nothing.
-- For `user` it offers "someone new", then each real person; it refuses a new name that is
-  taken, by an invented one too. A person who is complete is left as they are.
+- For `user` it offers "someone new", then each real person, or with nobody real asks the
+  name at once; it refuses a new name that is taken, by an invented one too. A person who is
+  complete is left as they are.
 - For a server only real people with a key, never someone new
   (`claude_docs/code/installer/program/internal/interview.md`).
-- "someone new" is the first: the test of the ISO answers by number, in a fork too. Its person
-  is `tester`: a fork may have an `alice`.
+- The test of the ISO types `tester` at once, as its folder has nobody. `test:unit` reads that from
+  the ISO with Nix, as the installer does, and tries the list with `alice`.
 - It says when a file is new: a mistyped `user` in `host.nix` shows.
-- After `user` it asks `repository`, offering "another one" and those of the other hosts of
-  that person, each once, with its hosts. None is taken unasked: root's code comes from
-  there (ADR 0075).
-- Only a host that lacks its `repository` reads the others. One it cannot read, or with a
-  malformed one, stops it by name: left out unsaid, it could be the right one. So the two
-  questions come after the role, with no answer to lose.
+- It never reads another host.
 - `schema.nix` reads a pattern in the type: `user` replaces the description, where it was.
 
 ## Changing the name
@@ -70,8 +68,7 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 
 ## vader
 
-- The person of `vader`, a `placeholder` until the owner writes their own (the user decided,
-  ADR 0192): a real Git author and email, no keyboard, the key of `luke`.
+- The person of `vader`, invented as `luke`, whose key they have.
 
 ## luke
 
@@ -82,7 +79,6 @@ machines (the user decided, ADR 0075): no logic (principle 12).
 ## Open points
 
 - A mistyped email of the right shape passes: no test knows the right one.
-- No test holds `_file`: without it an error on a person names `flake.nix`.
 - A folder whose name cannot be a login (`Rossi`) passes until a host names it.
-- The copy of the repository on a machine holds every person: open, for the first machine
+- The folder on a workstation, and the stick of its ISO, hold every person: open, for the first machine
   that strangers can reach.

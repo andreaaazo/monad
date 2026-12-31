@@ -5,7 +5,6 @@
 name: implementa
 description: Implement what was agreed, one increment at a time and nothing else, with tests proven to fail without it, its docs and ADRs, its critique and its report.
 argument-hint: "[path of the report, or its subject; the numbers of its increments or findings; changes to what was agreed]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 

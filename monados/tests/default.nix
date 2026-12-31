@@ -5,6 +5,7 @@
 {
   inMemory,
   inputs,
+  isoOf,
   lib,
   module,
   nixosSystem,
@@ -83,6 +84,7 @@ let
       example
       inMemory
       inputs
+      isoOf
       lib
       machine
       nixosSystem
@@ -162,6 +164,7 @@ in
   home = import ../modules/home/tests.nix arguments;
   inMemory = import ../installer/memory/tests.nix arguments;
   installer = import ../installer/program/tests.nix arguments;
+  invented = import ./invented.nix arguments;
   iso = import ../installer/iso/tests.nix arguments;
   journal = import ../modules/journal/tests.nix arguments;
   keyboard = import ../modules/keyboard/tests.nix arguments;
@@ -181,5 +184,6 @@ in
   secrets = import ../modules/secrets/tests.nix arguments;
   slices = import ./slices.nix arguments;
   ssh = import ../modules/ssh/tests.nix arguments;
+  template = import ./template.nix arguments;
   users = import ../modules/users/tests.nix arguments;
 }

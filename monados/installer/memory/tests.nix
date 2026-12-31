@@ -5,6 +5,7 @@
 {
   alice,
   inMemory,
+  inputs,
   keyed,
   lib,
   packages,
@@ -23,6 +24,14 @@ let
   };
 in
 {
+  testHoldsASystemForEachPersonHere = {
+    expr = lib.attrNames (inputs.self.lib.machines ../../.).lib.inMemory;
+    expected = [
+      "luke"
+      "vader"
+    ];
+  };
+
   testLetsInTheOwnerAloneByKeyAlone = {
     expr = {
       inherit (config.services.openssh)
@@ -114,13 +123,26 @@ in
   };
 
   testTheCommandBringsItsPrograms = {
-    expr = lib.all (program: lib.hasInfix "-${program}-" packages.cloud.text) [
+    expr = lib.filter (program: lib.hasInfix "-${program}-" packages.cloud.text) [
       "cpio"
       "git-minimal"
       "nixfmt"
       "openssh"
     ];
-    expected = true;
+    expected = [
+      "cpio"
+      "nixfmt"
+      "openssh"
+    ];
+  };
+
+  testTheCommandKnowsTheCodeByAFileOfIt = {
+    expr = map (file: builtins.pathExists (../../. + "/${file}")) (
+      builtins.match ".*redactFile *= \"([^\"]*)\".*" (
+        builtins.readFile ../program/internal/installation/prepare.go
+      )
+    );
+    expected = [ true ];
   };
 
   testTheCommandKnowsItsQuestions = {

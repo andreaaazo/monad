@@ -12,8 +12,8 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"path/filepath"
 	"slices"
-	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
@@ -22,19 +22,17 @@ import (
 const cloudRole = "cloud"
 
 const readyFormat = `%[1]s is ready in %[2]s, and its system is built on this PC.
-No disk of the server was touched.
-%[3]s`
+No disk of the server was touched.`
 
 const cloudAgainFormat = `This run touched no disk of the server: what an earlier one left there is
 as it was. Once the cause is gone, run again:
   cloud %s %s %s`
 
-const trackedFormat = `Git sees the files of the host now. Until you add them, git commit leaves
-them out and git stash refuses:
-  git -C .. add %s`
-
 var (
+	errCode = errors.New("this is the code of monadOS, which is public: run this in the folder of" +
+		" your own machines")
 	errNoCloud = errors.New("this version of monadOS installs no cloud server yet")
+	errNoFlake = errors.New("run this in the folder that holds hosts/, people/ and flake.nix")
 	errNoRole  = errors.New("this command prepares a server with the role cloud alone")
 )
 
@@ -51,6 +49,23 @@ type Server interface {
 	Fill(ctx context.Context, system string) error
 	// Leave restarts the server, from its disk.
 	Leave(ctx context.Context) error
+}
+
+// CheckFolder refuses a folder that is not the one of an owner: with no flake.nix, or with the code
+// of monadOS, where the files of a real machine would be public.
+func CheckFolder(folder string) error {
+	if _, flakeErr := os.Stat(filepath.Join(folder, flakeFile)); flakeErr != nil {
+		return errors.Join(errNoFlake, flakeErr)
+	}
+	_, codeErr := os.Stat(filepath.Join(folder, redactFile))
+	if codeErr == nil {
+		return errCode
+	}
+	if !errors.Is(codeErr, fs.ErrNotExist) {
+		return codeErr
+	}
+
+	return nil
 }
 
 // InstallCloud does what PrepareCloud does, then erases the disk of the server and installs the
@@ -74,7 +89,7 @@ func (installation *Installation) InstallCloud(
 	})
 }
 
-// PrepareCloud writes the files of a cloud server in the repository of the PC, from what the
+// PrepareCloud writes the files of a cloud server in the folder of its owner, from what the
 // programs read there and what the person answers, and builds its system.
 func (installation *Installation) PrepareCloud(ctx context.Context, host, address string) error {
 	return installation.forCloud(prepareAction, host, address, func(todo *job) error {
@@ -83,7 +98,7 @@ func (installation *Installation) PrepareCloud(ctx context.Context, host, addres
 		}
 
 		return todo.person.Say(
-			fmt.Sprintf(readyFormat, host, path.Join(hostsFolder, host), todo.kept),
+			fmt.Sprintf(readyFormat, host, path.Join(hostsFolder, host)),
 		)
 	})
 }
@@ -93,6 +108,9 @@ func (installation *Installation) forCloud(
 ) (err error) {
 	if nameErr := checkName(host); nameErr != nil {
 		return nameErr
+	}
+	if folderErr := CheckFolder(installation.paths.Working); folderErr != nil {
+		return folderErr
 	}
 	repository, openErr := os.OpenRoot(installation.paths.Working)
 	if openErr != nil {
@@ -108,7 +126,7 @@ func (installation *Installation) forCloud(
 		state: stateError(fmt.Sprintf(cloudAgainFormat, action, host, address)),
 	}
 	if runErr := run(todo); runErr != nil {
-		return errors.Join(runErr, todo.state, todo.kept)
+		return errors.Join(runErr, todo.state)
 	}
 
 	return nil
@@ -120,7 +138,6 @@ func (todo *job) cloudFiles() []step {
 		{name: lookStep, run: todo.readPlaces},
 		{name: writeReportStep, run: todo.writeReport},
 		{name: completeHostStep, run: todo.completeHost},
-		{name: "show the files of the host to Git", run: todo.track},
 		{name: evaluateStep, run: todo.evaluate},
 		todo.still(step{name: buildStep, run: todo.build}),
 	}
@@ -153,22 +170,4 @@ func (todo *job) readPlaces(ctx context.Context) error {
 	todo.facts = facts
 
 	return readErr
-}
-
-// track names to Git the files that the host is read from, since Nix sees no other file of the
-// repository, and no more: Nix copies what Git knows where every user of the PC reads it.
-func (todo *job) track(ctx context.Context) error {
-	host := path.Join(hostsFolder, todo.host)
-	files := []string{
-		path.Join(host, hostFile), path.Join(host, reportFile),
-		path.Join(peopleFolder, todo.user, personFile),
-	}
-	_, addErr := todo.programs.Read(ctx, "", gitProgram, append(
-		[]string{"-C", todo.paths.Working, addWord, "--intent-to-add", "--"}, files...,
-	)...)
-	if addErr == nil {
-		todo.kept = stateError(fmt.Sprintf(trackedFormat, strings.Join(files, " ")))
-	}
-
-	return addErr
 }

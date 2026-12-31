@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0161. The steps after the first login write back only what the archives leave out
 
-- Status: Accepted
+- Status: Superseded by 0196
 - Date: 2026-12-27
 - Area: `installer/program`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated

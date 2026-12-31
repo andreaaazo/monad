@@ -16,7 +16,7 @@ each critic, read by both (the user decided, ADR 0001). Read on 2026-12-19, with
 | --- | --- | --- |
 | The rules of every session | `CLAUDE.md` | `AGENTS.md`, its copy, byte for byte |
 | A skill | `.claude/skills/<name>/` | `.agents/skills/<name>`, a link to that folder |
-| A skill only the user starts | `disable-model-invocation: true` in its front matter | `allow_implicit_invocation: false` in its `agents/openai.yaml` |
+| A skill only the user starts, `/manager-gestisci` | `disable-model-invocation: true` in its front matter | `allow_implicit_invocation: false` in its `agents/openai.yaml`; true is the default, so no other skill has that file |
 | A critic | `.claude/agents/<name>.md` | `.codex/agents/<name>.toml`, which sends it to that file |
 | The effort of a critic | `effort: medium` | `model_reasoning_effort = "medium"` |
 
@@ -69,8 +69,8 @@ The skills and the docs are written in the words of Claude Code. Under Codex, re
 
 ## Keeping it in line
 
-- A new skill: its folder in `.claude/skills/`, its `agents/openai.yaml`, and its link in
-  `.agents/skills/`, relative, as `../../.claude/skills/<name>`.
+- A new skill: its folder in `.claude/skills/`, and its link in `.agents/skills/`, relative,
+  as `../../.claude/skills/<name>`.
 - A new critic: its file in `.claude/agents/` and its file in `.codex/agents/`, with the
   same name and the same description; its text lives in the first only.
 - A copy of the project keeps the links, as `cp -a` does. A copy that drops them leaves
@@ -92,9 +92,9 @@ The skills and the docs are written in the words of Claude Code. Under Codex, re
   `skills/src/assets/samples/skill-creator/references/openai_yaml.md` (the policy).
 - `https://code.claude.com/docs/en/skills.md`, "Where skills live".
 - Trials in a scratch copy, with a home of Codex of its own that trusts it:
-  - `codex debug prompt-input` shows `AGENTS.md`, no skill of the project in the list of
-    skills, and a skill there once its `agents/openai.yaml` is taken away. The text it
-    renders for the agents names `fork_turns` and the four slots.
+  - `codex debug prompt-input` shows `AGENTS.md` and, in the list of skills, each of the
+    project but `/manager-gestisci` (again on 2026-12-31, with 0.160.0). The text it renders
+    for the agents names `fork_turns` and the four slots.
   - `codex app-server`, on the start of a thread, warns of no agent; with an unknown key
     in `.codex/agents/critic.toml` it warns "Ignoring malformed agent role definition".
 

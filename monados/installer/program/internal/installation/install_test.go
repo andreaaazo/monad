@@ -27,14 +27,15 @@ func TestInstallErasesTheDisksOnlyAfterEverythingIsBuilt(t *testing.T) {
 	}
 
 	order := []string{
-		"nix eval --json --no-update-lock-file path:" + paths.Working + "/monados#",
+		"nix eval --json --override-input monad " + theCode + " path:" + paths.Working +
+			"#nixosConfigurations.trial.config --apply ",
 		"nix build --no-link --print-out-paths /system.drv^out",
 		"nix build --no-link --print-out-paths /format.drv^out",
 		"nix path-info --closure-size --json --json-format 2 /system",
 		"nix store verify --quiet --recursive --no-trust /system /format", "loadkeys /keymap",
 		"mkpasswd", "/format",
 		"age-keygen -pq --output " + paths.Target + "/persist/keys/age.txt",
-		"age-keygen -y " + paths.Target + "/persist/keys/age.txt", "sbctl ", "git",
+		"age-keygen -y " + paths.Target + "/persist/keys/age.txt", "sbctl ",
 		"nixos-install --root " + paths.Target +
 			" --system /system --no-root-password --no-channel-copy", "sysctl", "gpgv",
 	}
@@ -170,7 +171,7 @@ func TestInstallTouchesNoDiskWhenSomethingIsWrong(t *testing.T) {
 	}
 }
 
-func TestInstallLeavesThePasswordAndTheRepository(t *testing.T) {
+func TestInstallLeavesThePasswordAndTheFolder(t *testing.T) {
 	t.Parallel()
 
 	fake, human, paths := trial(t)
@@ -204,15 +205,9 @@ func TestInstallLeavesThePasswordAndTheRepository(t *testing.T) {
 		t.Errorf("the log has mode %v", mode)
 	}
 
-	copied := paths.Target + "/persist/monad/" + hostNix
+	copied := paths.Target + machineFolder + hostNix
 	if read(t, copied) != read(t, filepath.Join(paths.Working, hostNix)) {
-		t.Error("the repository of the machine does not have the host file")
-	}
-	if !slices.Contains(
-		fake.ran, "git -C "+paths.Target+"/persist/monad"+
-			" config set monad.revision 1234",
-	) {
-		t.Errorf("the repository does not know its commit: %q", fake.ran)
+		t.Error("the folder of the machine does not have the host file")
 	}
 }
 
@@ -228,9 +223,9 @@ func TestInstallWritesEveryFileBeforeTheStart(t *testing.T) {
 		t.Errorf("after the system failed, Install() ran %q", last)
 	}
 	for name, want := range map[string]string{
-		"/persist/passwords/alice":     aHash(43),
-		"/persist/monad/" + hostKey:    "age1pq1trial\n",
-		"/persist/monad/" + redactFile: "report: report",
+		"/persist/passwords/alice": aHash(43),
+		machineFolder + hostKey:    "age1pq1trial\n",
+		machineFolder + flakeFile:  "the flake",
 	} {
 		if content := read(t, tried.paths.Target+name); content != want {
 			t.Errorf("before the start, %s is %q, want %q", name, content, want)
@@ -253,19 +248,21 @@ func TestInstallAsksEverythingBeforeTheErase(t *testing.T) {
 	}
 }
 
-func TestInstallTiesTheCopyToTheRepositoryOfTheHost(t *testing.T) {
+func TestInstallLeavesTheFolderOfItsOwnerAndNothingElse(t *testing.T) {
 	t.Parallel()
 
 	fake, human, paths := trial(t)
+	write(t, filepath.Join(carried(paths), aliceNix), "{ }\n")
 	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
 	if installErr != nil {
 		t.Fatal(installErr)
 	}
 
-	tied := "git -C " + paths.Target +
-		"/persist/monad remote add origin https://github.com/alice/monad.git"
-	if !slices.Contains(fake.ran, tied) {
-		t.Errorf("%q is not in %q", tied, fake.ran)
+	want := []string{
+		"flake.nix", "hosts/trial/facter.json", hostNix, hostKey, aliceNix,
+	}
+	if found := filesIn(t, paths.Target+"/persist/monad"); !slices.Equal(found, want) {
+		t.Errorf("the machine has %q, want %q", found, want)
 	}
 }
 
@@ -282,16 +279,11 @@ func TestInstallSaysWhatComesNext(t *testing.T) {
 Done. Remove the USB stick and run: reboot
 The log of this installation is kept at /persist/installer.log.
 
-After the first login, tie the repository to the one on GitHub:
-  cd /persist/monad
-  git fetch origin
-  git reset --quiet "$(git config get monad.revision)" &&
-    git ls-files --deleted -z ':(attr:export-ignore)' | git checkout-index -z --stdin
-  git branch --set-upstream-to=origin/main
-Then git status shows what the installer wrote, with the public key of the machine in
-key.pub: send it with a pull request, and on its branch, on your PC, in monados/, run
-task secrets:check: when this machine reads a secret, it says what to run next.
-Once the branch stable there has it, nh os switch updates this machine.`
+After the first login your folder is /persist/monad, with the files of trial. Whenever you want
+the newest release, run: nh os switch --update
+If another PC or disk has your folder too, bring what this one lacks, as your other
+hosts and your secrets, and from then on change this folder alone:
+  cp --recursive --update=none <the other folder>/. /persist/monad`
 	if said := human.said[len(human.said)-1]; said != told {
 		t.Errorf("the last message is %q, want %q", said, told)
 	}
@@ -313,7 +305,7 @@ func TestInstallWritesTheKeyOfTheMachine(t *testing.T) {
 	if mode := modeOf(t, filepath.Dir(key)); mode != 0o700 {
 		t.Errorf("the folder of the key has mode %v", mode)
 	}
-	public := paths.Target + "/persist/monad/" + hostKey
+	public := paths.Target + machineFolder + hostKey
 	if content := read(t, public); content != "age1pq1trial\n" {
 		t.Errorf("key.pub is %q", content)
 	}
@@ -323,7 +315,7 @@ func TestInstallForgetsTheOldKeyBeforeItEvaluates(t *testing.T) {
 	t.Parallel()
 
 	fake, human, paths := trial(t)
-	write(t, filepath.Join(paths.Working+".iso", hostKey), "age1pq1old\n")
+	write(t, filepath.Join(carried(paths), hostKey), "age1pq1old\n")
 	fake.failing = "nix eval"
 	if installer(fake, human, paths).Install(t.Context(), "trial") == nil {
 		t.Fatal("Install() did not fail")
@@ -338,20 +330,20 @@ func TestInstallKeepsTheSecretsAndTheirOwner(t *testing.T) {
 	t.Parallel()
 
 	kept := map[string]string{
-		"monados/people/alice/owner.pub":      "age1pq1owner\n",
-		"monados/people/alice/wifi.sops.json": "{}\n",
+		"people/alice/owner.pub":      "age1pq1owner\n",
+		"people/alice/wifi.sops.json": "{}\n",
 	}
 	fake, human, paths := trial(t)
-	write(t, filepath.Join(paths.Working+".iso", hostKey), "age1pq1old\n")
+	write(t, filepath.Join(carried(paths), hostKey), "age1pq1old\n")
 	for name, content := range kept {
-		write(t, filepath.Join(paths.Working+".iso", name), content)
+		write(t, filepath.Join(carried(paths), name), content)
 	}
 	installErr := installer(fake, human, paths).Install(t.Context(), "trial")
 	if installErr != nil {
 		t.Fatal(installErr)
 	}
 	for name, want := range kept {
-		if content := read(t, paths.Target+"/persist/monad/"+name); content != want {
+		if content := read(t, paths.Target+machineFolder+name); content != want {
 			t.Errorf("%s is now %q", name, content)
 		}
 	}

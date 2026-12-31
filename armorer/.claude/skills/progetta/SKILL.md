@@ -3,19 +3,18 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: progetta
-description: Design a part or a change of the project as a principal engineer of its stack would, from the problem and its goals, with every option of the pinned stack weighed, each choice argued, put through a pre-mortem and attacked by an independent critic at the level its risk asks, its doors, blast radius, surface and rollout named, planned in increments, and keep the design as a report, before any code is written.
+description: Design a part or a change before any code, every option weighed, its risks, rollout and increments named, attacked by a critic and kept as a report.
 argument-hint: "[what to design, the path of a spec, the path of a plan and the number of its increment, the path of a design of /sistema-progetta or /ux-progetta and the number of its increment, or the path of a design review not ready]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
 Design this change of the project, with every option weighed before any code is written.
-Write the design as a report in `.ai-docs/reports/designs/`, and answer the user in
-the language of the user, as `CLAUDE.md` says. Change nothing else in the repo, except
-what `CLAUDE.md` asks of every session in `.ai-docs/` (a doc that the code proved
-wrong or incomplete, an ADR of a decision taken, the row of an escape) and each proposal
-the user said yes to in this run. Run any trial in a scratch copy, outside the working
-tree, and never a long test.
+Write the design as a report in `.ai-docs/reports/designs/`, and answer the user in the
+language of the user, as `CLAUDE.md` says. Change nothing else in the repo, except what
+`CLAUDE.md` asks of every session in `.ai-docs/` (a doc that the code proved wrong or
+incomplete, an ADR of a decision taken, the row of an escape) and each proposal accepted
+in this run. Run any trial in a scratch copy, outside the working tree, and never a long
+test.
 
 What to design: $ARGUMENTS
 

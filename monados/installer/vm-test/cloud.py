@@ -13,7 +13,6 @@ from steps import (
     BOOT,
     BUILD,
     QUESTION,
-    REPOSITORY_TITLE,
     USER_TITLE,
     answer,
     differ,
@@ -28,7 +27,7 @@ from steps import (
     running,
     stops,
 )
-from typed import REPOSITORY, says_next, typed, written
+from typed import HELD, holds_its_part, says_next, typed, written
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -40,7 +39,6 @@ if TYPE_CHECKING:
 ASKS = dt.timedelta(seconds=10)
 ANSWERS = (
     (USER_TITLE, ("alice",)),
-    (REPOSITORY_TITLE, "alice/monad"),
     (r"role\.cloud\.disk", ("QEMU HARDDISK",)),
     ("timeZone", "Europe/Rome"),
 )
@@ -58,16 +56,19 @@ ENDS = {
 ENTERED = "journalctl --boot --grep='Accepted publickey'"
 LEFT = 1024 << 10
 LOCK = "/run/monados-cloud/lock"
+MAKES = 2
 PANEL = "/etc/panel"
 FOUND = "/etc/found"
-GIT = "git -c user.name=alice -c user.email=alice@example.org -C /root/monad"
+FOLDER = "/root/machines"
+GIT = "git -c user.name=alice -c user.email=alice@example.org"
 HEADER = "/persist/header"
 HIDDEN = "typed-by-its-owner"
 NEWER = "typed-after-the-loss"
+OWNER = "/home/owner"
+RELEASE = "github:andreaaazo/monad/stable?dir=monados"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
 UNLOCKS = 12
 WAITS = dt.timedelta(seconds=20)
-WORK = "/root/monad/monados"
 
 
 def ssh(
@@ -89,7 +90,7 @@ def ssh(
 
 def cloud(address: str, paths: dict[str, str], action: str, said: str) -> str:
     return (
-        f"cd {paths['repository']} && printf '{said}\\n'"
+        f"cd {FOLDER} && printf '{said}\\n'"
         f" | XDG_RUNTIME_DIR=/run {paths['cloud']} {action} {address} 2>&1"
     )
 
@@ -170,14 +171,22 @@ def check_doors(pc: QemuMachine, address: str) -> None:
     pc.succeed(answers)
 
 
-def open_copy(pc: QemuMachine, repository: str) -> None:
+def make_folder(pc: QemuMachine, paths: dict[str, str], *makes: str) -> None:
+    release = f"path:{paths['repository']}"
     pc.succeed(
-        "mkdir /root/monad",
-        f"cp --recursive --no-preserve=mode {repository} {WORK}",
-        f"{GIT} init --quiet && {GIT} add monados && {GIT} commit --quiet -m .",
+        " && ".join(makes).replace(RELEASE, release),
+        f"grep --fixed-strings '\"{RELEASE}\"' {FOLDER}/flake.nix",
+        f"sed --in-place 's|{RELEASE}|{release}|' {FOLDER}/flake.nix",
+        f"install -D --mode=0600 {paths['person']}"
+        f" {FOLDER}/people/alice/person.nix",
     )
+
+
+def open_folder(pc: QemuMachine, *opens: str) -> None:
     pc.wait_until_succeeds("pgrep --uid root --full 'login -- root|-bash'")
-    pc.send_console(f"cd {WORK}; export XDG_RUNTIME_DIR=/run\n")
+    pc.send_console(f"cd {FOLDER}; export XDG_RUNTIME_DIR=/run\n")
+    for command in opens:
+        pc.send_console(f"{command}\n")
 
 
 def come_back(provider: QemuMachine, pc: QemuMachine, address: str) -> None:
@@ -217,9 +226,9 @@ def answer_all(pc: QemuMachine) -> str:
 
 
 def check_files(pc: QemuMachine) -> None:
-    host = pc.succeed(f"cat {WORK}/hosts/web/host.nix")
+    host = pc.succeed(f"cat {FOLDER}/hosts/web/host.nix")
     tells(host, 'disk = "/dev/disk/by-path/pci-0000:00:', 'user = "alice";')
-    report = pc.succeed(f"cat {WORK}/hosts/web/facter.json")
+    report = pc.succeed(f"cat {FOLDER}/hosts/web/facter.json")
     tells(report, '"virtualisation": "kvm"')
     if "/dev/disk/by-id/" in report:
         raise AssertionError(report)
@@ -228,7 +237,7 @@ def check_files(pc: QemuMachine) -> None:
 def cut(pc: QemuMachine, address: str, command: str) -> str:
     passphrase = begin(pc, command)
     check_files(pc)
-    pc.fail(f"test -e {WORK}/hosts/web/key.pub")
+    pc.fail(f"test -e {FOLDER}/hosts/web/key.pub")
     reply(pc, "web")
     copied = f"test $(ls /mnt/nix/store | wc --lines) -gt {COPIED}"
     pc.wait_until_succeeds(ssh(address, "memory", copied), BUILD)
@@ -267,7 +276,7 @@ def finish(provider: QemuMachine, pc: QemuMachine, address: str) -> None:
     follow(pc, r"Done\. web is installed, and restarts now", BUILD)
     follow(pc, "installer ended: 0", QUESTION)
     provider.wait_for_shutdown(COMES_UP)
-    pc.succeed(f"grep '^age1pq1' {WORK}/hosts/web/key.pub")
+    pc.succeed(f"grep '^age1pq1' {FOLDER}/hosts/web/key.pub")
     pc.fail(f"test -e /run/monados-cloud/{address}")
 
 
@@ -367,18 +376,21 @@ def give_tools(pc: QemuMachine, address: str, tools: str) -> None:
     )
 
 
-def commit(pc: QemuMachine) -> str:
+def change_folder(pc: QemuMachine, repository: str) -> None:
+    code, folder = f"{OWNER}/monad", f"{OWNER}/machines"
+    release = f"git+file://{code}?dir=monados"
     pc.succeed(
-        f"{GIT} commit --quiet -m .",
-        f"sed --in-place s:Rome:Paris: {WORK}/hosts/web/host.nix",
-        f"{GIT} commit --quiet --all -m . && {GIT} branch stable",
-        "install --directory --owner=owner --mode=0700 /home/owner/.ssh",
-        "install --owner=owner --mode=0600 /etc/owner"
-        " /home/owner/.ssh/id_ed25519",
-        "git clone --quiet --branch stable /root/monad /home/owner/monad",
-        "chown --recursive owner /home/owner/monad",
+        f"install --directory --mode=0700 {OWNER}/.ssh",
+        f"install --mode=0600 /etc/owner {OWNER}/.ssh/id_ed25519",
+        f"mkdir {code}",
+        f"cp --recursive --no-preserve=mode {repository} {code}/monados",
+        f"{GIT} -C {code} init --quiet && {GIT} -C {code} add monados",
+        f"{GIT} -C {code} commit --quiet -m .",
+        f"cp --recursive {FOLDER} {folder}",
+        f"sed --in-place s:Rome:Paris: {folder}/hosts/web/host.nix",
+        f"sed --in-place 's|path:{repository}|{release}|' {folder}/flake.nix",
+        f"chown --recursive owner {OWNER}",
     )
-    return pc.succeed(f"{GIT} rev-parse stable").strip()
 
 
 def name_what_lacks(said: str) -> None:
@@ -393,10 +405,20 @@ def name_what_lacks(said: str) -> None:
 
 
 def check_version(pc: QemuMachine, address: str, version: str) -> None:
-    runs = f"test $(readlink /run/current-system) = {version}"
-    zone = "readlink /etc/localtime | grep --quiet Europe/Paris"
-    holds = f"{runs} && {zone} && {REPOSITORY}"
-    differ(pc.succeed(ssh(address, "installed", holds, person="alice")), "")
+    def run(command: str) -> str:
+        return pc.succeed(ssh(address, "installed", command, person="alice"))
+
+    differ(run("readlink /run/current-system").strip(), version)
+    run("readlink /etc/localtime | grep --quiet Europe/Paris")
+    differ(
+        run("nixos-version --configuration-revision"),
+        pc.succeed(f"cat {OWNER}/monad/.git/refs/heads/*"),
+    )
+    differ(
+        run("cat /etc/monad/flake.lock"),
+        pc.succeed(f"cat {OWNER}/machines/flake.lock"),
+    )
+    holds_its_part(run(HELD), "web")
 
 
 def update(
@@ -406,11 +428,9 @@ def update(
     readme: str,
     passphrase: str,
 ) -> None:
-    here = "git+file:///home/owner/monad?dir=monados"
     words = {
-        "github:<owner/name>/stable?dir=monados": f"{here}&ref=stable",
-        "github:<owner/name>/<commit>?dir=monados": f"{here}&rev={commit(pc)}",
         "<address>": address,
+        "<folder>": f"{OWNER}/machines",
         "<host>": "web",
         "<person>": "alice",
         "<version>": "VERSION",
@@ -495,7 +515,7 @@ def lose_the_key(
         "test -s /mnt/@persist/installer.log && test -d /mnt/@home",
         "test -d /mnt/@fast && umount /mnt && cryptsetup close system",
     )
-    person = f"{WORK}/people/alice/person.nix"
+    person = f"{FOLDER}/people/alice/person.nix"
     pc.succeed(
         f"install --mode=0400 {FOUND} /root/.ssh/id_ed25519",
         f"sed --in-place 's|ssh-ed25519 [^\"]*|{found}|' {person}",
@@ -554,13 +574,18 @@ def check_mended(
 
 
 def from_memory(
-    provider: QemuMachine, pc: QemuMachine, address: str, paths: dict[str, str]
+    provider: QemuMachine,
+    pc: QemuMachine,
+    address: str,
+    paths: dict[str, str],
+    makes: list[str],
 ) -> None:
     pc.start()
     provider.start()
     provider.wait_for_unit("cloud-final.service")
     provider.succeed("test -e /root/ran-by-the-panel && echo kept >/root/kept")
     pc.wait_until_succeeds(f"nc -z -w 3 {address} 22", COMES_UP)
+    make_folder(pc, paths, *makes)
     reach(provider, pc, address, paths)
     check_memory(pc, address)
     check_doors(pc, address)
@@ -574,12 +599,11 @@ def from_the_pc(
     address: str,
     paths: dict[str, str],
 ) -> None:
-    from_memory(provider, pc, address, paths)
-    shell, reaches, installs, enters, adds = read_steps(
+    *starts, reaches, installs, enters = read_steps(
         paths["steps"], "Install a Server in the Cloud", address
     )
-    open_copy(pc, paths["repository"])
-    pc.send_console(f"{shell}\n")
+    from_memory(provider, pc, address, paths, starts[:MAKES])
+    open_folder(pc, *starts[MAKES:])
     start_memory(provider, pc, reaches)
     papers = (
         cut(pc, address, installs),
@@ -591,11 +615,8 @@ def from_the_pc(
         unlock(installed, pc, address, papers[-1].replace(" ", ""))
         enter(pc, enters)
         check_server(pc, address, secrets)
-        pc.succeed(
-            f"cd {WORK} && {adds}",
-            f"git -C {WORK} diff --cached --name-only | grep --quiet key.pub",
-            holds_none("grep", secrets, "/nix/.rw-store", "/run"),
-        )
+        pc.succeed(holds_none("grep", secrets, "/nix/.rw-store", "/run"))
+        change_folder(pc, paths["repository"])
         give_tools(pc, address, paths["tools"])
         update(installed, pc, address, paths["updates"], papers[-1])
     secrets = (NEWER, *secrets)
@@ -725,11 +746,11 @@ def install_by_bios(
     provider.wait_for_unit("cloud-final.service")
     pc.wait_until_succeeds(f"nc -z -w 3 {address} 22", COMES_UP)
     pc.succeed("install -D --mode=0400 /etc/owner /root/.ssh/id_ed25519")
-    shell, reaches, installs, *_ = read_steps(
+    *starts, reaches, installs, _ = read_steps(
         paths["steps"], "Install a Server in the Cloud", address
     )
-    open_copy(pc, paths["repository"])
-    pc.send_console(f"{shell}\n")
+    make_folder(pc, paths, *starts[:MAKES])
+    open_folder(pc, *starts[MAKES:])
     start_memory(provider, pc, reaches)
     tells(
         re.sub(r"\r", "", read_console(pc)),
@@ -752,7 +773,7 @@ def by_bios(
 ) -> None:
     paper = install_by_bios(provider, pc, address, paths)
     passphrase = paper.replace(" ", "")
-    *_, enters, adds = read_steps(
+    *_, enters = read_steps(
         paths["steps"], "Install a Server in the Cloud", address
     )
     installed = boot(create_machine, provider, paths, bios=True)
@@ -761,7 +782,7 @@ def by_bios(
         enter(pc, enters)
         check_server(pc, address, (HIDDEN, paper, passphrase))
         enter_by_both(pc, address, paths["address6"], "installed", "alice")
-        pc.succeed(f"cd {WORK} && {adds}")
+        change_folder(pc, paths["repository"])
         damage_the_start(pc, address)
         give_tools(pc, address, paths["tools"])
         update(installed, pc, address, paths["updates"], paper)

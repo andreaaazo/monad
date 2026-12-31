@@ -37,7 +37,7 @@ is right, never what it missed: this says what each reader missed (principle 18)
 
 ## A run
 
-The user starts it when the bar of `/revisiona` changes (its skill, its checklist, the
+It runs when the bar of `/revisiona` changes (its skill, its checklist, the
 critic, `.ai-docs/critique.md`) or when a case is added: `/revisiona eval` runs at the
 full level, with both critics, and `/revisiona eval normal` at the normal one, with one
 critic and the whole checklist. The findings the reviewer writes before any reply of a
@@ -61,7 +61,7 @@ the levels of `.ai-docs/critique.md`.
 
 ## A run of the crit
 
-The user starts it when the bar of the crit changes (`/direzione-critica`,
+It runs when the bar of the crit changes (`/direzione-critica`,
 `.ai-docs/crit.md`, `.ai-docs/craft.md`, the visual critic, the sections "Design
 system" and "What is seen" of the checklist) or when a case is added:
 `/direzione-critica eval` runs at the full level, with both critics, and
@@ -99,7 +99,7 @@ be made again on a seeded change.
 - A fault that `/revisiona`, `/direzione-critica` or their critics missed, and the user or
   CI found, becomes a case when it can be seeded on the commit above: a hunk added to the
   patch, and its row in `expected.md`, proposed with the line of the bar and added on the
-  user's yes.
+  yes of that line.
 - A fault that needs code the commit does not have moves the corpus to a newer commit:
   every hunk is applied again there, checked to apply cleanly, and the checks run again to
   say which of them they find, in `expected.md`.

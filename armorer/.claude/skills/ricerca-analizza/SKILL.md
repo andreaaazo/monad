@@ -3,19 +3,18 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: ricerca-analizza
-description: Research the people and the context of a design as the research director of a leading design agency would, the question before the method and evidence kept apart from its reading, in one of four modes, a study planned for the user to run, the notes the user brings synthesized into insights each traced to its evidence, an interface evaluated on its renders by the ten usability heuristics and a walkthrough of its key tasks, or the landscape of its category mapped from what ships today, attacked by an independent critic, and keep it as a report, changing no code.
+description: Research the people and the context of a design, by a study planned for the user to run, notes synthesized into insights, an interface evaluated, or the landscape of its category, changing no code.
 argument-hint: "[plan and the question; synthesis and the path of the notes; evaluate and the part or screens; landscape and the category]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
-Research this question, in the mode the arguments name. Write the research as a report in
-`.ai-docs/reports/research/`, its renders beside it, and answer the user in the
+Research this question, in the mode the arguments name. Write the research as a report
+in `.ai-docs/reports/research/`, its renders beside it, and answer the user in the
 language of the user, as `CLAUDE.md` says. Change nothing else in the repo, except what
 `CLAUDE.md` asks of every session in `.ai-docs/` (a doc that the work proved wrong or
-incomplete, an ADR of a decision taken, the row of an escape) and each proposal the user
-said yes to in this run. Make every render and trial in a scratch copy, outside the
-working tree, and never a long test.
+incomplete, an ADR of a decision taken, the row of an escape) and each proposal accepted
+in this run. Make every render and trial in a scratch copy, outside the working tree,
+and never a long test.
 
 What to research: $ARGUMENTS
 

@@ -3,25 +3,24 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: sre-analizza
-description: Audit the reliability of the systems the project runs, or of what its users depend on when it runs none, as a principal site reliability engineer would, before anything fails, a model of how each system fails first, then the deployment from one release to the next, the way back, the data and its backups, the rebuild from zero, the load and its headroom, what tells the owner that users are hurt, how each part degrades and what it needs from outside, its dimensions assessed by independent auditors and its proposals attacked by a critic at the level its risk asks, and propose the best option for each finding worth the most, or, before a launch, hold its production readiness review to a verdict ready or not ready, changing no code.
+description: Audit the reliability of what the project runs before it fails, updates and the way back, data and backups, load, alerts, and propose the best option for each finding; with prr, judge whether a launch is ready; changing no code.
 argument-hint: "[area or system to focus on; prr and what launches, for a production readiness review; empty for everything]"
-disable-model-invocation: true
 disallowed-tools: WebFetch
 ---
 
-Audit how the systems the project runs survive their deployments, their load, the failure
-of what they depend on and the loss of their data, before anything fails, and propose the
-best option there is today for each thing worth changing. A system is what the project
-runs for others to rely on: a service, a worker, a database, a scheduled job, the machines
-of a fleet. Write the audit as a report in `claude_docs/reports/reliability/`, and answer
-the user in the language of the user, as `CLAUDE.md` says. Change nothing else in the
-repo, except what `CLAUDE.md` asks of every session in `claude_docs/` (a doc that the code
-proved wrong or incomplete, an ADR of a decision taken, the row of an escape) and each
-proposal the user said yes to in this run. Run any trial in a scratch copy, outside the
-working tree, and never a long test. First read today's date and the commit the working
-tree is at. Find each tool yourself: from "Commands" of `CLAUDE.md`, the files of the
-project (its locks, its CI configuration) or the machine; "Sources" of the report names
-each one you used.
+Audit how the systems the project runs survive their deployments, their load, the
+failure of what they depend on and the loss of their data, before anything fails, and
+propose the best option there is today for each thing worth changing. A system is what
+the project runs for others to rely on: a service, a worker, a database, a scheduled
+job, the machines of a fleet. Write the audit as a report in
+`claude_docs/reports/reliability/`, and answer the user in the language of the user, as
+`CLAUDE.md` says. Change nothing else in the repo, except what `CLAUDE.md` asks of every
+session in `claude_docs/` (a doc that the code proved wrong or incomplete, an ADR of a
+decision taken, the row of an escape) and each proposal accepted in this run. Run any
+trial in a scratch copy, outside the working tree, and never a long test. First read
+today's date and the commit the working tree is at. Find each tool yourself: from
+"Commands" of `CLAUDE.md`, the files of the project (its locks, its CI configuration) or
+the machine; "Sources" of the report names each one you used.
 
 Focus, if any: $ARGUMENTS
 

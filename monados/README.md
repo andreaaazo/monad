@@ -277,23 +277,28 @@ home could use. Let GitHub tell you: on the page of
 [andreaaazo/monad](https://github.com/andreaaazo/monad), open "Watch". "All Activity" is enough.
 With "Custom", tick "Releases", and leave the rest as it is. A mail comes only if your
 [settings](https://github.com/settings/notifications) send one for what you watch: update soon
-after it. When your hosts are in a fork, first bring the release into its `stable`, as the end of
-[Install](installer/README.md#install) says.
+after it.
 
 You need a server that is on, a PC with an Intel or AMD processor, Linux and
-[Nix](https://nixos.org/download), and on the PC a key that enters the server. In each command,
-put your own words in place of these:
+[Nix](https://nixos.org/download), and on the PC the folder of your machines and a key that
+enters the server. In each command, put your own words in place of these:
 
-| Word           | What it is                                                             |
-| -------------- | ---------------------------------------------------------------------- |
-| `<owner/name>` | the repository on GitHub that holds your hosts                         |
-| `<host>`       | the name of the server: its folder in `hosts/`, on the branch `stable` |
-| `<person>`     | your name on the server                                                |
-| `<address>`    | the address of the server in your network, as your router lists it     |
+| Word        | What it is                                                                                                                 |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `<folder>`  | the folder of your machines, the one with `flake.nix`: `/persist/monad` on a PC with monadOS, or as `~/machines` elsewhere |
+| `<host>`    | the name of the server: its folder in `hosts/`                                                                             |
+| `<person>`  | your name on the server                                                                                                    |
+| `<address>` | the address of the server in your network, as your router lists it                                                         |
 
 Open a terminal on the PC, and type one command at a time.
 
-1. On a PC without monadOS, get `nh`, the program that updates. This holds until you close the
+1. Enter the folder. The next commands work only from there:
+
+   ```bash
+   cd <folder>
+   ```
+
+2. On a PC without monadOS, get `nh`, the program that updates. This holds until you close the
    terminal:
 
    ```bash
@@ -301,32 +306,27 @@ Open a terminal on the PC, and type one command at a time.
    ```
 
    ```bash
-   nix shell 'github:<owner/name>/stable?dir=monados#nixosConfigurations.<host>.pkgs.nh'
-   ```
-
-2. Find the newest version. It is the line `Revision`, 40 letters and digits: write it down, the
-   next commands call it `<commit>`:
-
-   ```bash
-   nix flake metadata --refresh 'github:<owner/name>/stable?dir=monados'
+   nix shell 'path:.#nixosConfigurations.<host>.pkgs.nh'
    ```
 
 3. Only for a PC that never entered this server: the next command shows an identity, `SHA256:` and
    43 characters, and asks whether to go on. Answer `yes` only if the screen of the server shows
    the same one.
 
-4. Try the version. You see what changes, then you type your password of the server. Near the
-   end the server says that the version runs, and that `nh os switch` comes next:
+4. Try the newest version. The command writes in `flake.lock` which one it is, for all your
+   machines, and takes what you changed in the folder too. You see what changes, then you type your
+   password of the server. Near the end the server says that the version runs, and that
+   `nh os switch` comes next:
 
    ```bash
-   nh os test 'github:<owner/name>/<commit>?dir=monados' --hostname <host> --build-host <person>@<address> --target-host <person>@<address>
+   nh os test --update path:. --hostname <host> --build-host <person>@<address> --target-host <person>@<address>
    ```
 
-5. Say yes, within ten minutes: the same command, with `switch` in place of `test`. It ends with
-   the command that restarts the server, which is not for the PC:
+5. Say yes, within ten minutes, with nothing changed in the folder: the server refuses a version
+   that it did not try. The command ends with the one that restarts the server, which is not for the PC:
 
    ```bash
-   nh os switch 'github:<owner/name>/<commit>?dir=monados' --hostname <host> --build-host <person>@<address> --target-host <person>@<address>
+   nh os switch path:. --hostname <host> --build-host <person>@<address> --target-host <person>@<address>
    ```
 
 6. Enter the server. It greets you with the next command, now and each time that one is left:
@@ -361,17 +361,19 @@ there. Its button is in the panel of the provider.
 
 ### When Something Goes Wrong
 
-| What you see                                                              | What it means, and what to do                                                                                                                                                                                                                  |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The PC goes off, or the network falls                                     | The server needs no PC to go back. Enter it, and read the greeting, as below.                                                                                                                                                                  |
-| Your PC is lost, or broken                                                | Enter with your second key from another computer: [the server updates itself](installer/README.md#update-a-server-without-your-pc).                                                                                                            |
-| After a power cut the PC says `file is not a database` or `file is empty` | Nix lost what it had just written. On the PC type `rm -rf ~/.cache/nix`, then `sudo -i nix-collect-garbage --option keep-derivations false`, and start again from the first step.                                                              |
-| The greeting names `nh os switch`                                         | The new version runs, and waits for your first yes: leave the server, and type step 5 on the PC, whole, with the same `<commit>`; in a new terminal, step 1 first. Never those three words alone: they take another version, or update the PC. |
-| The greeting says that a version did not stay                             | A part of it failed, or your yes came late: the server runs the one before. The command of the greeting shows why. To try again, start from the first step.                                                                                    |
-| After `type:` the greeting names another command with `sudo`              | It is the next step: type it on the server.                                                                                                                                                                                                    |
-| No line of the greeting ends with `type:`                                 | Nothing is left to do. If the update was not over, start again from the first step.                                                                                                                                                            |
-| A line of the greeting says `run` and a command                           | It is not of the update: a disk, a service or the clock has a fault, and the command shows or mends it.                                                                                                                                        |
-| A command ends with an error                                              | Its last lines say why. Enter the server, and do what the greeting says: the server refuses a version that broke a part of it, names that part, and goes back alone.                                                                           |
-| The server restarts by itself                                             | Ten minutes passed without your yes, and it goes back. Start again from the first step.                                                                                                                                                        |
-| The server does not answer after step 4                                   | The new version shuts you out. Wait: after ten minutes the server goes back by itself to the one before.                                                                                                                                       |
-| The server does not answer after the restart                              | In the cloud, look at its console: it may wait for the passphrase. Else wait an hour: a version that does not work gives way to the one before. Still nothing: turn the server off and on by its button, and it starts the one before.         |
+| What you see                                                              | What it means, and what to do                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The PC goes off, or the network falls                                     | The server needs no PC to go back. Enter it, and read the greeting, as below.                                                                                                                                                                                                                                                                                 |
+| Your PC is lost, or broken                                                | Enter with your second key from another computer: [the server updates itself](installer/README.md#update-a-server-without-your-pc).                                                                                                                                                                                                                           |
+| After a power cut the PC says `file is not a database` or `file is empty` | Nix lost what it had just written. On the PC type `rm -rf ~/.cache/nix`, then `sudo -i nix-collect-garbage --option keep-derivations false`, and start again from the first step.                                                                                                                                                                             |
+| After a power cut the PC says `Could not parse` and names `flake.lock`    | The file is empty. Do not delete it: take back the one of the version that the server runs. In the folder type `scp <person>@<address>:/etc/monad/flake.lock flake.lock`, then, when a line of the greeting of the server ends with `type:`, do what it says; else start again from the first step.                                                           |
+| The greeting names `nh os switch`                                         | The new version runs, and waits for your first yes: leave the server, and type step 5 on the PC, whole; in a new terminal, steps 1 and 2 first. Never those three words alone: on a PC with monadOS they update the PC.                                                                                                                                       |
+| The greeting says that a version did not stay                             | A part of it failed, or your yes came late: the server runs the one before. The command of the greeting shows why. To try again, start from the first step, which takes the newest version. To send only what you changed in the folder, on the version that works, first take back its `flake.lock` by the `scp` above, then leave `--update` out of step 4. |
+| After `type:` the greeting names another command with `sudo`              | It is the next step: type it on the server.                                                                                                                                                                                                                                                                                                                   |
+| No line of the greeting ends with `type:`                                 | Nothing is left to do. If the update was not over, start again from the first step.                                                                                                                                                                                                                                                                           |
+| A line of the greeting says `run` and a command                           | It is not of the update: a disk, a service or the clock has a fault, and the command shows or mends it.                                                                                                                                                                                                                                                       |
+| A command ends with an error                                              | Its last lines say why. Enter the server, and do what the greeting says: the server refuses a version that broke a part of it, names that part, and goes back alone.                                                                                                                                                                                          |
+| Step 5 ends in an error that says `nobody has tried it`                   | The folder changed after step 4, or the ten minutes passed and the server went back: type step 4 again, then step 5.                                                                                                                                                                                                                                          |
+| The server restarts by itself                                             | Ten minutes passed without your yes, and it goes back. Start again from the first step.                                                                                                                                                                                                                                                                       |
+| The server does not answer after step 4                                   | The new version shuts you out. Wait: after ten minutes the server goes back by itself to the one before.                                                                                                                                                                                                                                                      |
+| The server does not answer after the restart                              | In the cloud, look at its console: it may wait for the passphrase. Else wait an hour: a version that does not work gives way to the one before. Still nothing: turn the server off and on by its button, and it starts the one before.                                                                                                                        |
