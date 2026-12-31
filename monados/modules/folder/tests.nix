@@ -14,6 +14,7 @@ let
     environment
     monad
     programs
+    services
     systemd
     ;
 
@@ -159,6 +160,79 @@ in
         };
         wantedBy = [ "timers.target" ];
       };
+    };
+  };
+
+  testCopiesTheFolderOnAKnownStickWhenItIsPluggedIn = {
+    expr =
+      let
+        service = systemd.services."monad-folder-stick@";
+        steps = service.serviceConfig;
+      in
+      {
+        inherit (service)
+          after
+          bindsTo
+          restartIfChanged
+          startLimitIntervalSec
+          ;
+        config = steps // {
+          ExecCondition = withoutStore steps.ExecCondition;
+          ExecStart = withoutStore steps.ExecStart;
+          ExecStartPost = map withoutStore steps.ExecStartPost;
+          ExecStartPre = withoutStore steps.ExecStartPre;
+          ExecStopPost = withoutStore steps.ExecStopPost;
+        };
+        home = service.environment.HOME;
+        mounts = service.unitConfig.RequiresMountsFor;
+        rule = lib.filter (lib.hasInfix "monad-folder") (
+          lib.splitString "\n" services.udev.extraRules
+        );
+      };
+    expected = {
+      after = [ "dev-%i.device" ];
+      bindsTo = [ "dev-%i.device" ];
+      restartIfChanged = false;
+      startLimitIntervalSec = 0;
+      config = removeAttrs confined [ "PrivateDevices" ] // {
+        CacheDirectory = "monad-folder";
+        CacheDirectoryMode = "0700";
+        DeviceAllow = [ "/dev/%I rw" ];
+        DevicePolicy = "closed";
+        ExecCondition = "monad-folder-stick known /dev/%I";
+        ExecStart = "-monad-folder-stick copies /run/media/monad-folder-stick-%i %n";
+        ExecStartPost = [
+          "-+systemd-umount /run/media/monad-folder-stick-%i"
+          "-monad-folder-stick ends /dev/%I"
+        ];
+        ExecStartPre = "-+systemd-mount --quiet --collect --fsck=no --owner=alice --options=nosuid,nodev,noexec,umask=0077 /dev/%I /run/media/monad-folder-stick-%i";
+        ExecStopPost = "-+systemd-umount /run/media/monad-folder-stick-%i";
+        MemoryMax = "2G";
+        OOMPolicy = "continue";
+        ReadWritePaths = [
+          "/persist/monad"
+          "-/run/media/monad-folder-stick-%i"
+        ];
+        RemainAfterExit = true;
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_INET6"
+          "AF_NETLINK"
+          "AF_UNIX"
+        ];
+        RuntimeDirectory = "monad-folder-stick/%i";
+        RuntimeDirectoryMode = "0700";
+        Type = "oneshot";
+        WorkingDirectory = "/persist/monad";
+      };
+      home = "/var/cache/monad-folder";
+      mounts = [
+        "/var/lib/monad-folder"
+        "/persist/monad"
+      ];
+      rule = [
+        ''ACTION=="add", SUBSYSTEM=="block", ENV{ID_BUS}=="usb", ENV{ID_FS_TYPE}=="vfat|exfat", TAG+="systemd", ENV{SYSTEMD_WANTS}+="monad-folder-stick@%k.service"''
+      ];
     };
   };
 

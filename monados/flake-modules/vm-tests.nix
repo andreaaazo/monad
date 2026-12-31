@@ -109,6 +109,7 @@
           disks-stick = slice ../modules/disks/vm-test/stick.nix;
           disks-true-keys = slice ../modules/disks/vm-test/true-keys.nix;
           folder = slice ../modules/folder/vm-test/machines.nix;
+          folder-stick = slice ../modules/folder/vm-test/stick.nix;
           health = slice ../modules/health/vm-test/machines.nix;
           home = slice ../modules/home/vm-test/machines.nix;
           installer-bios = server true;

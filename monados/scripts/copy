@@ -13,6 +13,7 @@ device=''
 draft=''
 edit=''
 exported=''
+filesystem=''
 given=.
 git=''
 key=''
@@ -138,11 +139,13 @@ find_stick() {
 }
 
 name_stick() {
-  local uuid
-  uuid=$(lsblk --noheadings --nodeps --output UUID "${partition}") \
+  local found
+  found=$(lsblk --noheadings --nodeps --output UUID,FSTYPE "${partition}") \
     || die "${EX_UNAVAILABLE}" "lsblk, of util-linux, does not tell the name of: ${partition}"
 
-  [[ ${uuid} =~ ^[0-9A-Za-z-]+$ ]] \
+  local uuid
+  read -r uuid filesystem <<<"${found}"
+  [[ ${uuid} =~ ^[0-9A-Za-z-]+$ && -n ${filesystem} ]] \
     || die "${EX_UNAVAILABLE}" "lsblk, of util-linux, finds no UUID on: ${partition}"
 
   device=devices/stick-${uuid,,}.json
@@ -334,7 +337,7 @@ main() {
   fi
   find_stick
   name_stick
-  readonly device key partition stick
+  readonly device filesystem key partition stick
 
   unset TAR_OPTIONS "${!GIT_@}"
   export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
@@ -419,6 +422,9 @@ main() {
   } || die "${EX_CANTCREAT}" "the copy is whole, in ${copy}, but this folder cannot keep what it held"
 
   printf 'The copy is whole, in:\n  %s\nUnmount the stick before you pull it out.\n' "${copy}"
+  if [[ -n ${change} && ${filesystem} != @(vfat|exfat) ]]; then
+    printf 'This stick has %s, so plugged in it is not copied by itself: only FAT and exFAT are.\n' "${filesystem}"
+  fi
   find_edit
   if [[ -n ${edit} ]]; then
     printf 'This folder holds an edit that is not in the copy: %s. Do what a new terminal says of it, or wait two minutes if it says nothing, and copy again.\n' "${edit}"
