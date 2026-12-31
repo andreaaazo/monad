@@ -43,8 +43,8 @@ These pass every test:
 - **The advice for the name of a member:** one with a space at its end is told to write words on
   one line, as a text is, where "leave it out" is meant.
 - **What cannot happen:** a number of JSON that `big.Rat` does not read; an outcome of no thing, or
-  of two, since `thing` is asked for and is one; a page whose sentence or foot is refused, of a result
-  that `Judge()` took.
+  of two, since `thing` is asked for and is one; a page whose sentence is taken and whose foot is
+  refused.
 - **That `kind` is asked for:** without it there is no kind to ask for anything.
 - **The order of the checks,** but for a member absent before one unknown: no other case has two
   faults.
@@ -67,5 +67,7 @@ These pass every test:
   of a list, and not there.
 - **"Per cent" in a phrase of shares,** which `checkShares()` looks for: the list of the words that deny
   has it, and is read first.
-- **Which form a refused piece is told against** where two are as close, and how the last word of a
-  row parts from the first of the next in what `Check()` says is left out.
+- **That a page passes on each of its three refusals,** in `pages()`: a result with no sentence has none
+  alone either, so with the refusal of `Sentence()`, of `SentenceAlone()` or of `Foot()` ignored every test
+  is green, one at a time.
+- **A reading that changes at a fourth question,** which `Check()` would have seen: no code counts them.

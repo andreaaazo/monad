@@ -238,8 +238,7 @@ func counted(t *testing.T, what string, got, want map[string]int) {
 	}
 }
 
-// FirstForms gives the first form of a result on each medium, and its title, and wants the check of
-// a piece to take every form.
+// FirstForms gives the first form of a result on each medium, and its title.
 func firstForms(t *testing.T, reading *result.Reading) map[string]string {
 	t.Helper()
 
@@ -251,13 +250,6 @@ func firstForms(t *testing.T, reading *result.Reading) map[string]string {
 		pieces, err := reading.Pieces(medium)
 		if err != nil {
 			continue
-		}
-
-		for index := range pieces {
-			err = reading.Check(medium, &pieces[index])
-			if err != nil {
-				t.Errorf("%s: %v", medium, err)
-			}
 		}
 
 		words := slices.Concat([]string{pieces[0].Claim}, pieces[0].Proof, pieces[0].Label)

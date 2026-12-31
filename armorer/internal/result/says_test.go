@@ -68,6 +68,27 @@ func (one *row) content(t *testing.T, bases map[string]members) []byte {
 	return encoded(t, whole)
 }
 
+func TestEachWordThatDeniesHasItsWayOut(t *testing.T) {
+	t.Parallel()
+
+	for way, words := range map[string]string{
+		"": "hardly, nearly, almost, half, thrice, a third, per cent, pct, instead of, " +
+			"rather than",
+		"singular": "times, ten-times",
+		"scaffold": "twofold, Scaffold",
+		"builds":   "fail to, fails to, FAILED to, stop being, stops being, stopped being",
+		"a cache": "no, Not, never, nor, none, neither, nobody, nothing, nowhere, cannot, isn't, " +
+			"don\u2019t",
+	} {
+		for word := range strings.SplitSeq(words, ", ") {
+			said := reworded(word, "a cache")
+			if !strings.Contains(said, way) || way == "" && said != "" {
+				t.Errorf("%s: %q, want %q", word, said, way)
+			}
+		}
+	}
+}
+
 func TestExactlyTenPercentHoldsAtEveryScale(t *testing.T) {
 	t.Parallel()
 
@@ -153,10 +174,9 @@ func thingsOf(groups []string) []members {
 	return things
 }
 
+// AnswersOf gives all that a reading says, and wants the same each time that it is asked.
 func answersOf(t *testing.T, content []byte) answers {
 	t.Helper()
-
-	said := make(map[string]any)
 
 	read, err := Read(content)
 	if err != nil {
@@ -168,13 +188,23 @@ func answersOf(t *testing.T, content []byte) answers {
 		return answers{"line": encoded(t, err.Error()), "refused": encoded(t, saidOr(nil, err))}
 	}
 
-	sayVerdicts(reading, said)
-	saySentences(reading, said)
-	sayPieces(reading, said)
-
 	got := make(answers)
-	for field, answer := range said {
-		got[field] = encoded(t, answer)
+
+	for range 3 {
+		said := make(map[string]any)
+
+		sayVerdicts(reading, said)
+		saySentences(reading, said)
+		sayPieces(reading, said)
+
+		for field, answer := range said {
+			before, now := got[field], encoded(t, answer)
+			if before != nil && !bytes.Equal(before, now) {
+				t.Errorf("%s: %s, and asked again: %s", field, before, now)
+			}
+
+			got[field] = now
+		}
 	}
 
 	return got

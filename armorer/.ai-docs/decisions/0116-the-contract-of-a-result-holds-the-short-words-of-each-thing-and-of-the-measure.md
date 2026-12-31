@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0116. The contract of a result holds the words of the measure and the short name of each thing
 
-- Status: Accepted
+- Status: Accepted, but for the one gate that refuses a piece without one of its words (ADR 0171)
 - Date: 2026-12-24
 - Area: `design`
 - Decided by: user
@@ -43,7 +43,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - a rule asks at least one thing, and a trend that claims has a phrase, a rule and a statistic.
 - The reading refuses a comparison word typed by hand, and one gate refuses every piece, a page and the image of a README too, that leaves out one of its words.
 - Why it wins: on drivers 1 and 2. It loses on driver 3, accepted: the parts are written once for a measure, and those of 22 measures serve the 77 results of two things.
-- Details: `.ai-docs/topics/design/data/contract.md`; the test of the words of a canvas: `.ai-docs/code/internal/result.md`, "How the verdict is held".
+- Details: `.ai-docs/topics/design/data/contract.md`; the test of the words of a canvas: `.ai-docs/code/internal/result.md`, "How the verdict is held". The one gate that refuses a piece without one of its words is gone, which wins on that sentence: ADR 0171.
 
 ## Rejected
 

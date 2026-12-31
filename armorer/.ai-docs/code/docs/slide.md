@@ -59,7 +59,7 @@ and the sheet: `.ai-docs/code/docs/cover-and-sheet.md`. Which rules of the inven
   `results/testdata/monados/`, with the words, the rule and the conditions that `results/monados.json`
   gives it. The slide says its date. A newer entry there asks for a new page and a new picture.
 - **Its words are those of the reader:** the title, the claim, the first three parts of the label
-  and the words at zero are given to `Check` of `internal/result`, with the result that
+  and the words at zero are one of the forms that `internal/result` gives to the result that
   `docs/results.md` shows. So a change of the contract that would leave the slide behind is red. The
   lanes, the values and the names of the drawing, and its words for who does not see it, are worked
   out from the same result, the lowest and the highest beside each name too.

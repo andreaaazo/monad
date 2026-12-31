@@ -47,7 +47,7 @@ func (whole *given) canvases(
 
 	tally.add("a " + string(medium))
 	all.says(err == nil && len(pieces) != 0, "refused: %v", err)
-	all.checked(reading, medium, pieces)
+	all.steady(reading, medium, pieces)
 	all.says(!deniedByHand.MatchString(strings.Join(whole.phrases(), ";")),
 		"a phrase that denies the word of the data, or multiplies it")
 

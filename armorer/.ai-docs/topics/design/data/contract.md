@@ -70,11 +70,11 @@ the words that wait for the user. The code: `.ai-docs/code/results.md` and
 - A slide and a sheet say all: why the difference holds or not, what a line and a value are, what a run
   is made of where it is not one alone, every condition. A cover has four rows, and says the median and
   the runs while there is room, the conditions always; it is refused where it would say none of them (the
-  user decided that a piece without what was measured is refused, ADR 0114). Where its rows have no room
+  user decided it, ADR 0114). Where its rows have no room
   for the number of runs, it says it over the words at its zero, "3 runs", so that no hand types it (the
   manager session, on the user's delegation, 2026-12-30). Where the drawing has no room either, the cover
-  says it nowhere, and the check takes that too, since it cannot see the room: to refuse it would go
-  against ADR 0110. A slide, a sheet and a cover
+  says it nowhere: that is one of its forms too, since the reader cannot see the room, and ADR 0110 lets
+  the number of runs give way. A slide, a sheet and a cover
   have two things, with two runs each at least; three things, one run or a missing result have a page.
 - Where a name and its value stand on one row, on an image and on a cover, a colon parts them:
   "Fedora 42: 38". The signed covers had none.
