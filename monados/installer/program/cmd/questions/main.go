@@ -16,7 +16,6 @@ import (
 	"log"
 	"maps"
 	"os"
-	"path/filepath"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/installation"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/interview"
@@ -55,9 +54,9 @@ func ask(ctx context.Context, path string) error {
 	if decodeErr != nil {
 		return fmt.Errorf("decode the image: %w", decodeErr)
 	}
-	others, listErr := inRepository(image.Repository)
-	if listErr != nil {
-		return fmt.Errorf("list the people: %w", listErr)
+	others := interview.Others{
+		Hosts: func(context.Context, string) ([]interview.Host, error) { return nil, nil },
+		Real:  func(context.Context) ([]interview.Person, error) { return entrants(), nil },
 	}
 
 	person := terminal.New(os.Stdin, os.Stdout, nil)
@@ -81,22 +80,6 @@ func ask(ctx context.Context, path string) error {
 	log.Print("answers: ", string(printed))
 
 	return nil
-}
-
-func inRepository(repository string) (interview.Others, error) {
-	others := interview.Others{
-		Hosts: func(context.Context, string) ([]interview.Host, error) { return nil, nil },
-		Real:  func(context.Context) ([]interview.Person, error) { return entrants(), nil },
-	}
-	people, listErr := os.ReadDir(filepath.Join(repository, "monados", "people"))
-	if listErr != nil {
-		return others, fmt.Errorf("read the repository: %w", listErr)
-	}
-	for _, person := range people {
-		others.People = append(others.People, person.Name())
-	}
-
-	return others, nil
 }
 
 func entrants() []interview.Person {

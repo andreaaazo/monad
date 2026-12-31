@@ -13,6 +13,7 @@
   journal.enable = true;
   memory.compressed = 32;
   nix = {
+    folder = false;
     sources = false;
     tools = false;
   };

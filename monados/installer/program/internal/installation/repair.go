@@ -64,7 +64,7 @@ installer enroll %[1]s`
 
 var (
 	errNoFiles = errors.New("neither this ISO nor the disks have the files of this host: build" +
-		" the ISO from a repository that has them")
+		" the one of this host, iso-NAME, in the folder that has them")
 	errNoServer = errors.New("this host is not a server")
 	errOldKeys  = errors.New("ssh-keygen does not read each key")
 	errPlace    = errors.New("the host file and the disks do not agree")

@@ -51,8 +51,8 @@ Read in nh 4.5.2, `nh-remote` and `nh-nixos`, and seen in the test:
   the README turns it off.
 - In the last one the profile stays at the version before, until the next switch: a root of the
   store keeps the new one (`trial.md`).
-- `nh os switch` alone, typed on the server, would evaluate `stable` there and leave the repo in its
-  store: the README sends back to the PC.
+- `nh os switch` alone, typed on the server, names no flake (`monad.nix.folder`) and stops: the README
+  sends back to the PC.
 
 ## Tests
 

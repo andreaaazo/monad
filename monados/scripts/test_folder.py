@@ -28,6 +28,8 @@ SAYS = """machines: builtins.mapAttrs (_: machine: {
     machine.config.monad.people;
   revision = machine.config.system.configurationRevision;
 }) machines"""
+ISOS = "isos: builtins.mapAttrs (_: iso: iso.drvPath) isos.x86_64-linux"
+LOCK = {"nodes": {"root": {}}, "root": "root", "version": 7}
 BUILDS = "machine: machine.config.system.build.toplevel.drvPath"
 REPORT = {
     "hardware": {
@@ -88,7 +90,12 @@ class FolderTest(unittest.TestCase):
         self.write(f"people/{name}/person.nix", person, *more)
 
     def ask(
-        self, apply: str, name: str = "", *, status: int = 0
+        self,
+        apply: str,
+        name: str = "",
+        *,
+        output: str = "nixosConfigurations",
+        status: int = 0,
     ) -> subprocess.CompletedProcess[str]:
         return self.run_in(
             self.folder,
@@ -100,7 +107,7 @@ class FolderTest(unittest.TestCase):
             "--override-input",
             "monad",
             MONAD,
-            f"path:.#nixosConfigurations{name}",
+            f"path:.#{output}{name}",
             "--apply",
             apply,
             status=status,
@@ -178,6 +185,22 @@ class FolderTest(unittest.TestCase):
         self.add_host("attic", '{ user = "bob"; }')
         self.add_person("bob")
         self.assertEqual(before, self.reads(BUILDS, ".web"))
+
+    def test_an_iso_holds_the_people_and_its_own_host_alone(self) -> None:
+        def isos() -> dict[str, str]:
+            asked = self.ask(ISOS, output="packages")
+            return dict(json.loads(asked.stdout))
+
+        self.write("flake.lock", json.dumps(LOCK))
+        self.add_host("web")
+        self.add_person("alice")
+        before = isos()
+        self.assertEqual({"iso", "iso-web"}, set(before))
+        self.add_host("attic")
+        after = isos()
+        self.assertEqual(before, {name: after[name] for name in before})
+        self.assertEqual({"iso", "iso-attic", "iso-web"}, set(after))
+        self.assertEqual(3, len(set(after.values())))
 
     def test_a_host_takes_its_name_from_its_folder_alone(self) -> None:
         self.add_host("web", '{ name = "attic"; }')

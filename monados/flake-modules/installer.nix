@@ -6,6 +6,7 @@
   config,
   inMemory,
   inputs,
+  isoOf,
   lib,
   offline,
   people,
@@ -23,9 +24,30 @@ let
       ];
     };
 
-  revision = lib.removeSuffix "-dirty" (
-    inputs.self.rev or inputs.self.dirtyRev or ""
-  );
+  revision = inputs.self.rev or null;
+
+  stamped =
+    machine:
+    machine.extendModules {
+      modules = [
+        {
+          _file = toString ./installer.nix;
+          system.configurationRevision = revision;
+        }
+      ];
+    };
+
+  carried = {
+    inherit revision;
+    inherit (config.flake.packages.x86_64-linux) installer;
+    inherit (offline) sources;
+    reference = stamped offline.reference;
+    repository =
+      inputs.nixpkgs.legacyPackages.x86_64-linux.callPackage
+        ../installer/iso/repository.nix
+        { source = inputs.self.sourceInfo.outPath; };
+    server = stamped offline.server;
+  };
 in
 {
   _module.args = {
@@ -46,6 +68,21 @@ in
         ++ lib.attrValues people;
       };
 
+    isoOf =
+      data:
+      nixosSystem {
+        modules = [
+          ../installer/iso
+          {
+            _file = toString ./installer.nix;
+            _module.args = carried // {
+              inherit data;
+            };
+            nixpkgs.hostPlatform = "x86_64-linux";
+          }
+        ];
+      };
+
     offline = {
       cloud = machine ../installer/vm-test/cloud-host.nix;
       reference = machine ../installer/iso/reference.nix;
@@ -61,30 +98,9 @@ in
   ) people;
 
   perSystem =
-    {
-      config,
-      pkgs,
-      system,
-      ...
-    }:
+    { config, pkgs, ... }:
     let
-      iso = nixosSystem {
-        modules = [
-          ../installer/iso
-          {
-            _file = toString ./installer.nix;
-            _module.args = {
-              inherit revision;
-              inherit (config.packages) installer;
-              inherit (offline) reference server sources;
-              repository = pkgs.callPackage ../installer/iso/repository.nix {
-                source = inputs.self.sourceInfo.outPath;
-              };
-            };
-            nixpkgs.hostPlatform = system;
-          }
-        ];
-      };
+      iso = isoOf (import ../installer/vm-test/folder.nix { inherit pkgs; } { });
 
       withServer = iso.extendModules {
         modules = [ ../installer/vm-test/with-server.nix ];

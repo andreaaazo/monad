@@ -15,8 +15,8 @@ of the flake, and hold no logic.
 | --- | --- |
 | `default.nix` | the list of the files below, by hand |
 | `nixos-modules.nix` | `nixosModules.slices` and `nixosModules.default`: what monados is made of |
-| `hosts.nix` | `lib.machines`, the machines of a folder; those of this one, with their `checks.<system>.<name>`; `templates.default` |
-| `installer.nix` | `packages.<system>.{installer,cloud}`, `iso`, `test-iso`, `test-installer{,-answers,-memory,-repository}`; `inMemory`, `lib.inMemory` |
+| `hosts.nix` | `lib.machines`, the machines and the ISOs of a folder; the machines of this one, with their `checks.<system>.<name>`; `templates.default` |
+| `installer.nix` | `packages.<system>.{installer,cloud}`, `iso`, `test-iso`, `test-installer{,-answers,-memory,-repository}`; `inMemory`, `isoOf`, `lib.inMemory` |
 | `docs.nix` | `packages.<system>.docs` |
 | `benchmarks.nix` | `legacyPackages.<system>.benchmark-<name>`, one for each benchmark |
 | `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0158) |
@@ -41,8 +41,8 @@ of the flake, and hold no logic.
 ## The hosts
 
 - `lib.machines <folder>` gives the `nixosConfigurations` of the folder of an owner, whose
-  `flake.nix` is `template/flake.nix` (ADR 0194), and of this repo: one function. One-way:
-  others write that line and those paths.
+  `flake.nix` is `template/flake.nix` (ADR 0194), and of this repo: one function; and its `iso` and
+  `iso-<host>`. One-way: others write that line.
 - `scripts/test_folder.py` starts a folder by `nix flake init` and reads its machines. The
   template has no `flake.lock`: a folder starts from the newest release, and Renovate skips it (`lib/modules/manager/nix/extract.ts` at 44.257.9).
 - Every directory of `hosts/` and `people/` is a host or a person, with no line here: a discovery by
@@ -58,24 +58,23 @@ of the flake, and hold no logic.
   (`claude_docs/code/contracts.md`). NixOS reads the report itself.
 - The second also sets `system.configurationRevision` to the commit of monad, never of the folder:
   `nixos-version --json` says it, `-dirty` for changes not committed. So every commit makes another
-  version of every machine, and an edit to one host only of that one. Through `path:` monad has no commit, and it
+  version of every machine, and an edit to one host only of that one. Through a `path:` with no `rev`, it
   is `null`, so `task run` does not reinstall each time.
 - `checks.<system>.<name>` lists every host here as its toplevel. `nix flake check` alone asks
   each `nixosConfigurations` only for the `type` of its toplevel, which checks the
-  assertions and not the warnings (`checkAssertWarn config.assertions [ ]`, `top-level.nix` of the pinned nixpkgs); a check
+  assertions and not the warnings (`checkAssertWarn config.assertions [ ]`, `top-level.nix`); a check
   evaluates the derivation, warnings and deeper errors too.
 
 ## The other outputs
 
 - `installer.nix` evaluates the two reference machines, `nixosModules.default` with
-  `reference.nix` or `server.nix` of `installer/iso/`, and hands the ISO their systems, the program, the
-  repository (`installer/iso/repository.nix`), the store paths of every input but `self`, and
-  the commit without `-dirty` (`claude_docs/code/installer.md`).
-- `docs.nix` evaluates `nixosModules.default` with `_module.check = false` and hands its
-  `options` to `docs/` (`claude_docs/code/docs.md`).
-- `benchmarks.nix` builds the driver of each benchmark, a line each, with
-  `nixosModules.slices` as `slices`, the whole role as `module`, and `benchmarks/` as a
-  Python package of the driver (`claude_docs/code/benchmarks.md`).
+  `reference.nix` or `server.nix` of `installer/iso/`. `isoOf` hands the ISO their systems, the program, the
+  folder (`data.nix`), the code (`repository.nix`), the store paths of every input but `self`, and
+  the commit, if clean (`claude_docs/code/installer.md`). This repo's `iso` is that of `installer/vm-test/folder.nix`.
+- `docs.nix` evaluates `nixosModules.default` with `_module.check = false`, for `docs/` (`claude_docs/code/docs.md`).
+- `benchmarks.nix` builds each benchmark's driver, a line each, with
+  `nixosModules.slices` as `slices`, the whole role as `module`, `benchmarks/` as its
+  Python package (`claude_docs/code/benchmarks.md`).
 - `vm-tests.nix`: `test-slice` is a folder with the drivers of the tests of the slices, a
   line each, `pieces` for the rest of a cut one (ADR 0140), `module` for the whole role;
   `test-host` one for every host here (`claude_docs/code/tests/vm.md`).

@@ -7,9 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Installer
 
 > [!WARNING]
-> Install no machine for now, with this version or an older one. The steps below bring its files into this public
-> repository, which refuses them, and without them it gets no update: they are moving to a folder of your
-> own PC. Never bring a real machine or person in here, not even by the `--force` that Git suggests.
+> Install no server for now, at home or in the cloud: their steps below are not whole yet, and the installer refuses
+> both. Your machines and people live in a folder of your own PC: never bring a real one into this public
+> repository, not even by the `--force` that Git suggests.
 
 Installs any workstation of monados, new or not, without a network. It refuses, before it
 touches a disk, a server, which it cannot install yet, and a host whose `host.nix`, or the
@@ -21,18 +21,35 @@ this page holds its ISO, and its own steps in its notes.
 
 ## Install
 
-1. Build the ISO, on a PC with Linux on x86_64 and [Nix](https://nixos.org/download). It
-   takes long, and leaves the ISO in `result/iso/`. For a release, put its tag in place of
-   `stable`; for a host or a person already in a fork, the `owner/name` of the fork in
-   place of `andreaaazo/monad`:
+1. On a PC with Linux on x86_64 and [Nix](https://nixos.org/download), open a terminal in your folder, the one
+   with `flake.nix`: it holds your machines and your people, and on a workstation of monadOS it is
+   `/persist/monad`. The first time, make it:
 
    ```bash
-   nix --extra-experimental-features 'nix-command flakes' build \
-     'github:andreaaazo/monad/stable?dir=monados#iso'
+   mkdir ~/machines && cd ~/machines
    ```
 
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' flake init --template 'github:andreaaazo/monad/stable?dir=monados'
+   ```
+
+   Then take the newest release, then build its ISO, which takes long and ends in `result/iso/`. For
+   another release, or a fork, first change the address in `flake.nix`:
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' flake update --flake path:.
+   ```
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' build 'path:.#iso'
+   ```
+
+   It holds your people, and no machine. To install again a machine of the folder, or to repair a server, build
+   `iso-<name of the host>` in place of `iso`: it holds the files of that one too.
 2. Write it on a USB stick larger than the ISO, which is erased:
    `sudo dd if=result/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync`.
+   When the PC to install is the one with your folder, copy the folder to another disk too: the stick lacks your
+   other machines, and the installation erases them.
    Keep the stick: the repairs below start from it. For them, turn Secure Boot off in the firmware,
    with its keys untouched, and on again once you are done: with it on, the firmware refuses the stick.
 3. To have Secure Boot on, before you start from the stick:
@@ -56,10 +73,13 @@ this page holds its ISO, and its own steps in its notes.
    someone takes the server: whoever has both reads every file. Then restart once near its screen: it
    asks nothing.
 
+A workstation keeps your folder in `/persist/monad`, and is made from it: `nh os switch` takes what you
+changed there, `nh os switch --update` the newest release too.
+
 A person lives once in `people/<name>/`, for all their machines, and `<name>` is their login
 name. For their next machine build a new ISO: an older one asks who they are again. To
-change the name before the first install, run `git mv people/<old> people/<new>` in
-`monados/`, and write the new one as `user` in each of their `hosts/<host>/host.nix`. An
+change the name before the first install, rename `people/<old>` in your folder, and
+write the new one as `user` in each of their `hosts/<host>/host.nix`. An
 installed machine refuses to switch to a new name, with which nobody could log in: put the
 old one back in both places. A version that `nh os boot` made still gets into the boot menu:
 if it starts, restart into an older one. Only a new install takes the new name.
@@ -107,9 +127,9 @@ you start. **No way back** marks what nobody can undo.
    ```
 
    Each shows the number of its key, `SHA256:` and 43 characters: write both on the paper.
-5. In a copy of your repository, on a new branch, write the first two words of `server.pub` and of
-   `server-second.pub` in `monados/people/<you>/person.nix`, and bring it into `stable`, as the end of
-   "Install" says:
+5. In your folder, which the first two commands of "Install" make, write the first two words of `server.pub`
+   and of `server-second.pub` in `people/<you>/person.nix`. When the file is new, put a `{` before these
+   lines, and a `}` after:
 
    ```nix
    sshKeys = {
@@ -118,8 +138,7 @@ you start. **No way back** marks what nobody can undo.
    };
    ```
 
-   It is done when GitHub shows both on the branch `stable`. **No way back**: in a public repository
-   they stay public. They let nobody in: the files without `.pub` do, and never leave your hands.
+   They let nobody in: the files without `.pub` do, and never leave your hands.
 6. Read this page again on `stable`. Once its first lines no longer say that the installer refuses a
    server, do steps 1 and 2 of "Install". An ISO built before step 5 finds nobody who can enter, and
    stops. The stick is ready when `dd` says how many bytes it wrote, and no error.
@@ -259,9 +278,8 @@ you start. **No way back** marks what nobody can undo.
    replace it by hand. Turn the server off with `sudo systemctl poweroff`, take the disk out, and turn it
    on: you enter, and the first lines say `not whole` and which disk is missing. Turn it off again, put the
    same disk back, turn it on, and wait for `disks: whole`.
-10. Bring the files of the server into your repository, as the numbered steps of the photo say, and into
-    `stable`: until then no update works. **No way back**: in a public repository the model and the serial
-    number of each disk stay public.
+10. Bring the files of the server into your folder, as the numbered steps of the photo say: every update is
+    made from them.
 11. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and
     no line names a command. The server is ready for your files.
 
@@ -418,9 +436,8 @@ before, and restart. If you cannot, give monadOS the new name, the one of
 `ls /dev/disk/by-id` with the model and the serial number:
 
 - of the data disk: on monadOS, write it as `device` in
-  `/persist/monad/monados/hosts/<name of the host>/host.nix`, run
-  `nh os boot /persist/monad/monados`, and restart. If the name is right, the disk is damaged:
-  `journalctl --boot --priority err` says how;
+  `/persist/monad/hosts/<name of the host>/host.nix`, run `nh os boot`, and restart. If the name is
+  right, the disk is damaged: `journalctl --boot --priority err` says how;
 - of the main disk: turn Secure Boot off in the settings of the firmware, with no change to
   its keys, plug in a network cable, start from the stick, which types as a US keyboard
   (`loadkeys it`, for example, changes it), and run what follows, which erases nothing.
@@ -433,14 +450,13 @@ mount --mkdir --options subvol=@nix /dev/mapper/system /mnt/nix
 mount --mkdir --options subvol=@persist /dev/mapper/system /mnt/persist
 mount --mkdir --options subvol=@monad /dev/mapper/system /mnt/persist/monad
 mount --mkdir $disk-part1 /mnt/boot
-nano /mnt/persist/monad/monados/hosts/<name of the host>/host.nix
+nano /mnt/persist/monad/hosts/<name of the host>/host.nix
 nixos-install --no-root-password --no-channel-copy \
   --option substituters https://cache.nixos.org \
-  --flake 'path:/mnt/persist/monad/monados#<name of the host>'
+  --flake 'path:/mnt/persist/monad#<name of the host>'
 ```
 
-Once monadOS starts, turn Secure Boot on again, and bring the change to `stable` of your
-repository: the next update takes the name from there.
+Once monadOS starts, turn Secure Boot on again. The next update takes the name from there.
 
 ## The Firmware Lacks the Keys of the Machine
 
@@ -558,16 +574,15 @@ step 4 of "Before the Day" says, and bring it into `stable`.
 For a lost PC, a lost password or a start that fails. No disk is erased, and the files stay. When another
 key still enters, a lost PC wants only [an update](#update-a-server-without-your-pc).
 
-1. On a PC, in a copy of your fork, on a new branch: in `monados/people/<you>/person.nix`, take the
-   lost key out of `sshKeys` and write the new one, made by `ssh-keygen -t ed25519`. Push it.
-2. Build the ISO as in "Install", with the name of your branch in place of `stable`, and write it on a
-   stick. The stick of the key stays in its place.
+1. On a PC, in your folder: in `people/<you>/person.nix`, take the lost key out of `sshKeys` and write
+   the new one, made by `ssh-keygen -t ed25519`.
+2. Do steps 1 and 2 of "Install", with `iso-<name of the host>` in place of `iso`. The stick of the key
+   stays in its place.
 3. Connect every disk of the server that still works, turn Secure Boot off as "Install" says for a
    repair, start from the stick of the ISO, and run
    `installer repair <name of the host>`, with the recovery passphrase at hand. Before it writes, it
    lists which keys enter and which no more.
-4. Turn Secure Boot on again, and restart. Once you enter the server, bring the branch into
-   `stable`: until then, its next update lets the lost key in again.
+4. Turn Secure Boot on again, and restart.
 
 ## Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start
 

@@ -26,8 +26,8 @@ Left out, as a server takes disks of 40 GB or more:
 	serverMenu = `
 role.server.disks
 The disks of the server. Each one is erased whole; the others are not touched.
-The host file gets the name of the disk, which holds its serial number,` +
-		` and the repository is public.` + leftOutWords + `
+The host file gets the name of the disk, which holds its serial number:` +
+		` never make that file public.` + leftOutWords + `
 Left out, as no name in /dev/disk/by-id is theirs alone:
   Twin, 0 MB, SSD, /dev/sda
 `

@@ -47,8 +47,7 @@ machines (the user decided, ADR 0075): no logic (principle 12). Here they are in
   taken, by an invented one too. A person who is complete is left as they are.
 - For a server only real people with a key, never someone new
   (`claude_docs/code/installer/program/internal/interview.md`).
-- "someone new" is the first: the test of the ISO answers by number, in a fork too. Its person
-  is `tester`: a fork may have an `alice`.
+- "someone new" is the first: the test of the ISO answers by number. Its person is `tester`.
 - It says when a file is new: a mistyped `user` in `host.nix` shows.
 - After `user` it asks `repository`, offering "another one" and those of the other hosts of
   that person, each once, with its hosts. None is taken unasked: root's code comes from
@@ -83,5 +82,5 @@ machines (the user decided, ADR 0075): no logic (principle 12). Here they are in
 
 - A mistyped email of the right shape passes: no test knows the right one.
 - A folder whose name cannot be a login (`Rossi`) passes until a host names it.
-- The copy of the repository on a machine holds every person: open, for the first machine
+- The folder on a workstation, and the stick of its ISO, hold every person: open, for the first machine
   that strangers can reach.

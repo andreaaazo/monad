@@ -64,6 +64,19 @@ NOTHING = "No bootable option or device was found"
 RUN = 'echo "installer began: $?"; {}; echo "installer ended: $?"'
 WORDS = r"(?:[cbdefghijklnrtuv]{8}[- ]){7}[cbdefghijklnrtuv]{8}"
 
+FOLDER = " ".join(
+    (
+        "./.gitignore",
+        "./flake.lock",
+        "./flake.nix",
+        f"./hosts/{HOST}/facter.json",
+        f"./hosts/{HOST}/host.nix",
+        f"./hosts/{HOST}/key.pub",
+        f"./people/{PERSON}/person.nix",
+    )
+)
+UPDATES = "path:/persist/monad"
+
 CHECKS = {
     "state": "systemctl is-system-running --wait"
     " || systemctl status --lines=30 --no-pager"
@@ -72,10 +85,13 @@ CHECKS = {
     "failed": "systemctl --failed --quiet --plain | wc -l",
     "host": "hostname",
     "repository": "stat --format '%U %a' /persist/monad",
-    "revision": "git -C /persist/monad config get monad.revision",
-    "origin": "git -C /persist/monad remote get-url origin",
+    "folder": "(cd /persist/monad && find . -type f | LC_ALL=C sort)"
+    " | paste --serial --delimiters ' '",
+    "revision": "nixos-version --configuration-revision",
+    "updates": "echo $NH_FLAKE",
     "email": "git config get user.email",
-    "system": "grep --count workstation /persist/monad/monados/hosts/*/host.nix"
+    "system": "grep --count --with-filename workstation"
+    " /persist/monad/hosts/*/host.nix"
     " | grep trial",
     "log": "stat --format '%U %a' /persist/installer.log",
     "bound": "test /var/log -ef /persist/var/log && echo bound",

@@ -5,6 +5,7 @@
 {
   config,
   inputs,
+  isoOf,
   lib,
   ...
 }:
@@ -55,11 +56,24 @@ let
       ++ lib.attrValues (peopleOf folder);
     };
 
-  machines = folder: {
-    nixosConfigurations = lib.genAttrs (namesIn (folder + "/hosts")) (
-      mkHost folder
-    );
-  };
+  machines =
+    folder:
+    let
+      hosts = namesIn (folder + "/hosts");
+      imageOf =
+        hosts:
+        (isoOf (import ../installer/iso/data.nix { inherit folder hosts lib; }))
+        .config.system.build.image;
+    in
+    {
+      nixosConfigurations = lib.genAttrs hosts (mkHost folder);
+      packages.x86_64-linux = {
+        iso = imageOf [ ];
+      }
+      // lib.listToAttrs (
+        map (host: lib.nameValuePair "iso-${host}" (imageOf [ host ])) hosts
+      );
+    };
 in
 {
   _module.args.people = peopleOf ../.;

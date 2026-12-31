@@ -60,6 +60,7 @@ let
         inherit inputs lib;
         config.flake = flakeOf source;
         inMemory = null;
+        isoOf = null;
         offline = null;
         people = null;
       };

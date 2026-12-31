@@ -13,14 +13,15 @@ The installer in virtual machines, and the fast test of its answers. ISO:
 
 | File | What it holds |
 | --- | --- |
-| `node.nix` | the machine of both slices: the modules of the ISO, no image, a test repository |
+| `folder.nix` | a folder: the template, the least lock, given files |
+| `node.nix` | the machine of both slices: the ISO's modules, no image, the code |
 | `workstation.nix`, `workstation.py` | `installer-workstation` |
-| `server.nix`, `server.py`, `pair.json` | `installer-server`, and the layout it must write |
-| `with-server.nix` | offers the role `server`, which `notYet` of `schema.nix` still hides |
+| `server.nix`, `server.py`, `pair.json` | `installer-server`, and its layout |
+| `with-server.nix` | offers the role `server`, which `notYet` still hides |
 | `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso` |
 | `cloud.nix`, `cloud-host.nix`, `cloud.py` | `cloud-uefi`, `cloud-bios`: `claude_docs/code/installer/vm-test/cloud{,-bios}.md` |
-| `steps.py` | the steps that two share, and the answers to the questions |
-| `answers.py`, `answers-test.nix` | gives the same answers to the real interview, and reads what the steps wait for, in `test:unit` |
+| `steps.py` | the steps that two share, and the answers |
+| `answers.py`, `answers-test.nix` | the same answers to the real interview, and what the steps wait for, in `test:unit` |
 
 `launch` of `steps.py` waits until the shell prints that a run began. Each answer goes by `reply`, which drops the lines
 before it and fails once the installer ended; waits with none between read on. With a step left out, a wait can meet an

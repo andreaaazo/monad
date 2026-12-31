@@ -14,11 +14,13 @@ from steps import (
     BUILD,
     CHECKS,
     DONE,
+    FOLDER,
     HOST,
     PERSON,
     QUESTION,
     SERIAL_LOGIN,
     TYPED,
+    UPDATES,
     answer,
     erase,
     expect,
@@ -45,10 +47,16 @@ SECOND = "/persist/second"
 STATUS = "sudo sbctl status | grep --count 'Secure Boot:.*Enabled'"
 SWITCH = "SecureBootEnable"
 SYSTEM = f"path:.#nixosConfigurations.{HOST}.config.system.build.toplevel"
+CODE = (
+    "code=$(nix eval --impure --raw --expr"
+    " '(builtins.fromJSON (builtins.readFile /etc/installer.json)).code')"
+)
+MONAD = '--override-input monad "$code"'
 
 KEY = (
+    f"{CODE}; "
     'test "$(age-keygen -y /mnt/persist/keys/age.txt)" = "$(cat "$(nix eval'
-    f" --raw path:/mnt/persist/monad/monados#nixosConfigurations.{HOST}"
+    f" --raw {MONAD} path:/mnt/persist/monad#nixosConfigurations.{HOST}"
     '.config.monad.host.recipient)")"'
     " && stat --format '%U %a' /mnt/persist/keys/age.txt /mnt/persist/keys"
     " | paste --serial --delimiters ' '"
@@ -173,11 +181,11 @@ def prepare(machine: QemuMachine) -> None:
 
 def build_others(machine: QemuMachine) -> None:
     machine.send_console(
-        "(set -o errexit; cd /root/monad/monados;"
+        f"(set -o errexit; cd /root/monad; {CODE};"
         " mount --mkdir --types erofs /dev/sr0 /run/hosts;"
         " cp --recursive /run/hosts/. hosts;"
         " for host in $(ls /run/hosts); do"
-        " nix build --no-link"
+        f" nix build --no-link {MONAD}"
         " path:.#nixosConfigurations.$host.config.system.build."
         "{toplevel,diskoScript};"
         ' rm --recursive hosts/$host; done; echo others: "built")\n'
@@ -209,9 +217,9 @@ def install(machine: QemuMachine) -> None:
 
 def build_second(machine: QemuMachine) -> None:
     machine.send_console(
-        "(set -o errexit; cd /root/monad/monados;"
+        f"(set -o errexit; cd /root/monad; {CODE};"
         f" sed --in-place 's/Zurich/Rome/' hosts/{HOST}/host.nix;"
-        f" system=$(nix build --no-link --print-out-paths {SYSTEM});"
+        f" system=$(nix build --no-link --print-out-paths {MONAD} {SYSTEM});"
         " nix copy --no-check-sigs --to /mnt $system;"
         f' echo $system >/mnt{SECOND}; echo second: "built")\n'
     )
@@ -243,9 +251,10 @@ def check(machine: QemuMachine, revision: str) -> None:
         "host": HOST,
         "repository": f"{PERSON} 700",
         "revision": revision,
-        "origin": "https://github.com/rossi/hosts.git",
+        "folder": FOLDER,
+        "updates": UPDATES,
         "email": "alice@example.org",
-        "system": f"/persist/monad/monados/hosts/{HOST}/host.nix:1",
+        "system": f"/persist/monad/hosts/{HOST}/host.nix:1",
         "log": "root 600",
         "bound": "bound",
         "bulk": "btrfs",
