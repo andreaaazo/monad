@@ -163,6 +163,8 @@ released yet.
   decimals as it takes for two of them, side by side, to give the difference that was measured to
   within a tenth of it, whether it holds or not, up to one more than the runs have, and `digits`
   that do worse are refused. Nothing in Armorer draws a result yet.
+- What a version promises from 1.0.0, in `README.md`: which names, shapes and addresses change only with
+  a major version, how long an old name works, and what may change in any version.
 - The primitives under the roles, which no product reads: the brand colours, the four faces
   and their three weights, and the neutral and chromatic steps, derived from Void Black and Paper
   White by a rule each. A neutral step is named by its lightness, a chromatic one by its hue and

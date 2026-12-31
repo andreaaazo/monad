@@ -185,19 +185,13 @@ in `.ai-docs/reports/research/2026-12-23-landscape-type-foundations.md`.
   the pages of `docs/` say so: a check for them would be a command that opens a browser, which waits for
   the first component (ADR 0155; the manager session, on the user's delegation, 2026-12-30). Which rules
   it could read is in `.ai-docs/reports/reviews/2026-12-30-implementation-check-of-the-pages.md`.
-- **The yes of the user is due before 1.0.0** on four one-way doors, answered so far by the manager
-  session on the user's delegation: the names `type.*`, the five members of `$extensions` (`ink`,
-  `figures`, `ligatures`, `trim`, `wrap`), `narrow`, and the thirteen classes `.type-*` of the style
-  sheet (ADR 0133), with two choices that only the user can make: another word for `name`, and
-  three classes for a claim or one: until they say otherwise, the ones they signed stay. With them go the
-  address `fonts/fonts.css` and the names of its fonts, and not the names of the files (ADR 0133). The
-  user also confirms that `type.label` may take `color.text.disabled`, one ink more than their ADR 0102
-  lists (ADR 0124). Before 1.0.0 the schema of those members also needs a version of its own. The form
-  of a style in the resolved views waits for the same yes: one flat
-  object, its ink by name, each length with its unit, a `rem` of 16 px, enlarged as the system of the
-  reader enlarges a text, its face by the name inside its file (ADR 0135). With it goes an exception to
-  ADR 0011 that is only proposed, and the version of that file, which nothing says yet. Each holds
-  1.0.0 back.
+- **The yes of the user is due before 1.0.0** on what the manager session answered on their delegation: the
+  five members of `$extensions` (`ink`, `figures`, `ligatures`, `trim`, `wrap`; ADR 0123), `narrow`, and
+  that `type.label` may take `color.text.disabled`, one ink more than their ADR 0102 lists (ADR 0124). The
+  user confirmed the thirteen classes and the form of a style in the views on 2026-12-31 (ADR 0170), but
+  for the exception to ADR 0011 that ADR 0135 proposes: "Open points" of `.ai-docs/topics/design.md`.
+  Before 1.0.0 the schema of those members needs a version of its own, and so does the file of the views,
+  which says none yet. Each holds 1.0.0 back.
 - **The names of the faces were not tried on macOS and Windows.** With fontconfig, Pango and Qt, on
   Linux, `Inter Variable`, `Barlow`, `Literata` and `JetBrains Mono` find their files. Pango skips a
   WOFF2 file, so there the three in that format were unpacked first.

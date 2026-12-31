@@ -85,6 +85,8 @@ The commands of the module. Today one, `cmd/generate/`, which derives the genera
   `primitive.*` and the three roles that the sheet reads by itself: without their lines the sheet and the
   list are the ones of today, and in the views each old name holds what the new one holds. A role that can
   no longer change fails there, before the day it must.
+- `TestTheReadmeNamesTheRolesThatCannotChangeTheirName` holds the three to "What a version promises" of
+  `README.md`, and gives each an old name: the style sheet stops (ADR 0170).
 - Dropping all that is no colour was shorter, and refused: a new kind of token would vanish.
 - It reads the default context and the default medium, the screen, from the document, never
   from a copy here: evidence and product have the same colours today, so a wrong copy would give

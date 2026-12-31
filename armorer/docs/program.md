@@ -40,8 +40,8 @@ Nothing checks what your program does with them.
   version, and holds the same.
   `deprecated`, beside `views`, says what to take in its place: without it, they hold no old name.
 - The shape of the file is in
-  [`tokens/armorer.views.schema.json`](../tokens/armorer.views.schema.json). It may still
-  change, with its line in the [changelog](../CHANGELOG.md).
+  [`tokens/armorer.views.schema.json`](../tokens/armorer.views.schema.json). When it may change is in
+  [What a version promises](../README.md#what-a-version-promises).
 
 ## The styles of the text
 
@@ -52,7 +52,7 @@ whole: take every member of it, and nothing from another view.
 | Member | What a program does |
 | --- | --- |
 | `ink` | Looks it up in the `tokens` of the same view: it is the name of a colour there. |
-| `fontFamily` | Loads the first, the family inside a file of [`fonts/`](../fonts/), from the upright file of its weight: Barlow has one for each weight, and the styles take [`fonts/barlow/Barlow-Medium.woff2`](../fonts/barlow/Barlow-Medium.woff2). Looks at the font that is drawn, not at the one it asked for: Qt puts another in the place of a missing face, and with another file of Barlow it reports 500 all the same. `Inter Variable` is for a program that loads the files: a page takes `Inter`, the name in [`fonts/fonts.css`](../fonts/fonts.css). The second is the kind of the face, not a font. |
+| `fontFamily` | Loads the first, the family inside a file of [`fonts/`](../fonts/), from the upright file of its weight: Barlow has one for each weight, and the styles take [`fonts/barlow/Barlow-Medium.woff2`](../fonts/barlow/Barlow-Medium.woff2), a file whose name may change. Looks at the font that is drawn, not at the one it asked for: Qt puts another in the place of a missing face, and with another file of Barlow it reports 500 all the same. `Inter Variable` is for a program that loads the files: a page takes `Inter`, the name in [`fonts/fonts.css`](../fonts/fonts.css). The second is the kind of the face, not a font. |
 | `fontSize` | Takes a `px` as CSS counts it, the `dp` of Android and the `pt` of iOS, never as one of the display: on a display of scale 2, 16 px take 32 of its pixels. On a slide and on a cover it is one of the canvas, on a sheet 1/96 of an inch. Takes a `rem` as 16 px, enlarged as the system of the reader enlarges a text of that size, by the cases under this table: never as the size of the font of the system, often 12 or 15 px, which draws all of it too small. A face with an axis `opsz` takes there the size in px, as a browser does. |
 | `fontWeight` | Sets it on the axis `wght` too, where the face has one: Qt 6.10 draws the regular weight of a file it has loaded, and says nothing. |
 | `lineHeight` | Multiplies it by the size of the letters, and sets that height as fixed: a proportional one, as in Qt, counts from the line of the font, and a line of 28 px becomes one of 34. Then puts the letters in it. The line they stand on is, from the top of that height, at the ascent of the font plus half of what the height has over the ascent and the descent together, below 0 where it has less, both from the table `hhea` of the font: at 125.2 px of the 140 of `type.nameplate` in a wide window. A toolkit puts it elsewhere, so look where: QML at the ascent, 138 px, and `QTextDocument` at four fifths of the height, 112. |

@@ -453,7 +453,8 @@ func TestThePageOfAProgramTellsWhatTheFileCannot(t *testing.T) {
 			"no old name. ",
 		"- The shape of the file is in " +
 			"[`tokens/armorer.views.schema.json`](../tokens/armorer.views.schema.json). ",
-		"It may still change, with its line in the [changelog](../CHANGELOG.md).",
+		"When it may change is in " +
+			"[What a version promises](../README.md#what-a-version-promises).",
 	}
 
 	got := strings.SplitAfter(pageOfTheViews(t), ". ")

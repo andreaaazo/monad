@@ -191,10 +191,10 @@ it carries the citation in its foot; some trials of the reports do not.
   signed two texts for each; now one stands on every medium (the session
   `manager-sessioni-claude` decided on 2026-12-25, delegated by the user). Old and new, side by side:
   `.ai-docs/reports/reviews/2026-12-25-implementation-data-tokens.md`.
-- The user confirms the contract of a result before 1.0.0: its names, kinds, closed values and limits,
-  decided so far by a session on the user's delegation (ADR 0118), and the decimal of a share, "+12.5%",
-  where one more decimal does not give the whole one, nor do fewer that still show two figures of each
-  level; and that a difference holds as it is written where its share reads as the percent of the rule in
+- The user confirmed the contract of a result on 2026-12-31: its names, kinds, closed values and limits
+  (ADRs 0118 and 0170). Before 1.0.0 they confirm the names that ADR 0161 gave it later, and what a
+  session decided on their delegation: the decimal of a share, "+12.5%", where one more decimal does not
+  give the whole one, nor do fewer that still show two figures of each level; and that a difference holds as it is written where its share reads as the percent of the rule in
   the decimals of that percent, one at least, as 12.46% for 12.5; and that a result is refused, "write
   2", where only decimals that make another difference would say that it holds, as 1 and 2% for 1.45 and
   1.60%; and that two values side by side give the difference that was measured to within a tenth of it,

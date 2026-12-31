@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0131. Equal series take a hue only beside their marker and their name
 
-- Status: Accepted
+- Status: Accepted. The user confirmed it, 2026-12-31 (ADR 0170)
 - Date: 2026-12-25
 - Area: `design`
 - Decided by: the manager session on the user's delegation, to be confirmed by the user

@@ -75,6 +75,30 @@ Where a browser draws or prints a slide, a cover or a sheet, read [On paper](doc
 What one role is for is in that list. What one distance, style or measure is for is in its
 `$description`, in [`tokens/`](tokens/). Nothing checks these rules on your work.
 
+## What a version promises
+
+From 1.0.0, a name in this list changes only with a major version, and the old one works until the
+major version after it. The changelog says, under "Deprecated", what to take in its place.
+
+- The names of the tokens, except `primitive.*`.
+- In the style sheet: the properties, the classes, `data-theme` and `data-context`, and the layers
+  `armorer` and `armorer.paper`.
+- The shape of the views and of a result, as their schemas give it.
+- The families that `fonts/fonts.css` defines.
+- The choices `theme`, `context`, `medium` and `motion`, and their values.
+- The addresses `tokens/generated/armorer.css`, `tokens/generated/armorer.views.json`,
+  `tokens/armorer.views.schema.json`, `tokens/armorer.resolver.json`, `results/result.schema.json`
+  and `fonts/fonts.css`.
+
+A layer cannot have two names, and `color.surface.page`, `color.text.primary` and
+`color.text.display` cannot either: these change only with a break that the changelog explains.
+
+Everything else may change in any version: `primitive.*`; the sets of the resolver, and how the token
+files are cut; the layers `armorer.theme` and `armorer.context`; `tokens/contrast.json`,
+`tokens/constraints.json` and `tokens/rules/`; `results/monados.json` with its schema, and
+`results/generated/`; the list of the roles; the names of the font files; `cmd/` and `internal/`; the
+pages of `docs/`, their headings, and the classes of the code to copy.
+
 ## Foundations
 
 - The colours are data in the Design Tokens format, 2025.10, in [`tokens/`](tokens/):
@@ -153,5 +177,4 @@ result.
 3. Check the state coverage of the colour tokens in a test.
 4. Build the first control from the approved roles. Test keyboard interaction,
    accessible names and states, then compare the renders with the examples.
-5. Before sharing a library, document who reviews changes, how consumers update
-   and how a renamed or retired token is replaced.
+5. Before sharing a library, document who reviews changes and how consumers update.

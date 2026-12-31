@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0162. An old name is a second name of its token until the next major version, and a version promises a short list
 
-- Status: Accepted, but for the list of what a version promises: proposed, it waits for the user
+- Status: Accepted. The user confirmed the list of what a version promises, 2026-12-31 (ADR 0170)
 - Date: 2026-12-30
 - Area: `design`
 - Decided by: the manager session, on the user's delegation of 2026-12-30

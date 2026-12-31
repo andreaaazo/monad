@@ -27,6 +27,11 @@ before, and stay, since each is the only one to see a sentence of its own turned
   still a slide and takes its own distances, but for the one on Brand. Until 2026-12-25 they stood in
   the section on the views, which a test read whole: a sentence more failed there, and passes now. The
   rows of the table are held both ways.
+- **"What a version promises" of `README.md`:** which version a name asks for and how long an old one
+  works; that a layer has no second name; the words beside a name, as "and their values"; and the items with
+  no name between backticks: the tokens, the properties, the classes, the shapes, the families, the sets of
+  the resolver, how the files are cut, the list of the roles, the font files. The names are held by
+  `docs/promise_test.go` (`.ai-docs/code/docs.md`) and by `cmd/generate/` (ADR 0170).
 - **The colours:**
   - why a name ends in `$root` in the files of `tokens/`, in `docs/colour.md` and `docs/program.md`. Which
     names do, a test holds;

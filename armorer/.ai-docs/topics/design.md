@@ -70,11 +70,11 @@ From the mandatories of the briefs of colour (ADRs 0005, 0006), type (0030, 0031
 | The identity | `/brand-disegna` | not in the brief | | |
 | The name | `/copy-scrive` | not in the brief | | |
 | The foundations of the system | `/sistema-progetta` | 2026-12-20, colour, third round; its fixes 2026-12-21 | 0008, 0009, 0011, 0012, 0013, 0018, 0028 | `.ai-docs/reports/systems/2026-12-21-colour-foundations.md` |
-| The full palette and the hues of equal series | `/sistema-progetta` | the user asked for the richer palette and left the choice on 2026-12-25; the manager session chose the ten families that day, on their delegation; the hues of equal series wait for the user; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-25-design-systems-full-palette.md` | 0130, 0131 | `.ai-docs/reports/systems/2026-12-25-full-palette.md`; the fixes and the plan, `2026-12-25-full-palette-2.md`. They replace `2026-12-24-chromatic-steps.md` and the design `2026-12-25-chromatic-step-role.md`, not to be built |
+| The full palette and the hues of equal series | `/sistema-progetta` | the user asked for the richer palette and left the choice on 2026-12-25; the manager session chose the ten families that day, on their delegation; the user confirmed the rule for the hues of equal series on 2026-12-31 (ADR 0170), and its costs wait for a signed chart; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-25-design-systems-full-palette.md` | 0130, 0131 | `.ai-docs/reports/systems/2026-12-25-full-palette.md`; the fixes and the plan, `2026-12-25-full-palette-2.md`. They replace `2026-12-24-chromatic-steps.md` and the design `2026-12-25-chromatic-step-role.md`, not to be built |
 | The foundations of the type | `/sistema-progetta` | 2026-12-23; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-24-design-systems-type-foundations.md`; fixes signed on 2026-12-24 | 0093, 0096 to 0102 | `.ai-docs/reports/systems/2026-12-23-type-foundations.md`; the fixes, `.ai-docs/reports/systems/2026-12-24-type-foundations.md` |
 | The foundations of the icons | `/sistema-progetta` | 2026-12-24 | 0046 to 0052 | `.ai-docs/reports/systems/2026-12-24-icon-foundations.md`, corrected in `-2.md` |
 | The foundations of the motion | `/sistema-progetta` | 2026-12-24; crit: ready with fixes, `.ai-docs/reports/crits/2026-12-24-design-systems-motion-foundations.md`; fixes signed on 2026-12-24 | 0059, 0060, 0061 | `.ai-docs/reports/systems/2026-12-24-motion-foundations.md`; the fixes, `.ai-docs/reports/systems/2026-12-24-motion-foundations-2.md` |
-| The foundations of space and shape | `/sistema-progetta` | 2026-12-24, third round, which fixes its second crit; its rules changed by the manager session on the user's explicit delegation, 2026-12-26; its first crit says "revise", the second design makes its 30 fixes, its second crit, blind, says "ready with fixes", and the third design makes its 22; the sign-off of these foundations is open | 0083 to 0092, 0142 to 0151 | `.ai-docs/reports/systems/2026-12-24-space-and-shape-foundations-3.md`, `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules.md`, `.ai-docs/reports/crits/2026-12-26-design-systems-space-and-shape-rules.md`, `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-2.md`, `.ai-docs/reports/crits/2026-12-26-design-systems-space-and-shape-rules-2.md`, `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md` |
+| The foundations of space and shape | `/sistema-progetta` | 2026-12-24, third round, which fixes its second crit; its rules changed by the manager session on the user's explicit delegation, 2026-12-26; the distance of a label confirmed by the user on 2026-12-31 (ADR 0170); its first crit says "revise", the second design makes its 30 fixes, its second crit, blind, says "ready with fixes", and the third design makes its 22; the sign-off of these foundations is open | 0083 to 0092, 0142 to 0151 | `.ai-docs/reports/systems/2026-12-24-space-and-shape-foundations-3.md`, `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules.md`, `.ai-docs/reports/crits/2026-12-26-design-systems-space-and-shape-rules.md`, `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-2.md`, `.ai-docs/reports/crits/2026-12-26-design-systems-space-and-shape-rules-2.md`, `.ai-docs/reports/systems/2026-12-26-space-and-shape-rules-3.md` |
 | The foundations of the composition | `/sistema-progetta` | 2026-12-24, third round, with the fixes of the second crit | 0064 to 0067, 0070, 0072 to 0077 | `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md` |
 | The foundations of the data | `/sistema-progetta` | 2026-12-24, third round, which fixes its second crit | 0105, 0106, 0109 to 0111, 0113 to 0116 | `.ai-docs/reports/systems/2026-12-24-data-foundations-3.md` |
 | Each component, until it is built | `/sistema-progetta` | 2026-12-24: the result, the decision, the A4 page and the opening, third round; the slide of words, second round; the brand work, first round | 0064, 0066 to 0070, 0073 to 0077 | `.ai-docs/reports/systems/2026-12-24-composition-of-media-3.md` |
@@ -232,9 +232,9 @@ folder named as the report; so do those with icons not yet licensed, a system's 
 - Version: none released yet, and no consumer: each change has its line in `CHANGELOG.md`, under
   "Unreleased". 0.x until the first persistent consumer: code, or Figma once its variables are
   used in persistent production designs or published libraries. From 1.0.0 a rename, a removal or
-  a change of meaning is a major version, through an alias marked `$deprecated` for one major
-  version. The sync to Figma keeps each variable's identity across updates and renames (the user
-  decided, ADR 0011, ADR 0012). A changed value of a type token is then a minor version, a
+  a change of meaning of what "What a version promises" of `README.md` holds is a major version, through an
+  alias marked `$deprecated` for one more (the user decided, ADRs 0011 and 0170). The sync to Figma keeps
+  each variable's identity across updates and renames (the user decided, ADR 0011, ADR 0012). A changed value of a type token is then a minor version, a
   changed colour a patch (the user decided, ADR 0099).
 - Contribution: a need names its view, the missing role and why the existing roles fail.
   `/sistema-progetta` judges it and the owner signs; `/progetta` and `/implementa` build it;
@@ -279,8 +279,6 @@ The file returned no local variables. Its local styles and libraries remain unve
 - Establish how the direction transfers from artwork to information and controls. No new mark is requested.
 - Distinguish who builds with Armorer from who uses each product, when that work begins.
 - Choose how the generated Figma Variables reach the file, and what catches drift (ADR 0008).
-- **Before 1.0.0 the user confirms ADR 0162:** the list of what a version promises, and the three names
-  that are final from then on. The rest of it is built: `.ai-docs/code/tokens/old-names.md`.
 - Before 1.0.0, what the resolved views make one-way: the yes of the user on `input`, `tokens` and
   the theme of a sheet and of a file, and the choices and types that must enter first (ADR 0117,
   "Consequences").
@@ -288,7 +286,9 @@ The file returned no local variables. Its local styles and libraries remain unve
   accepts that it comes with a major version, since its schema is closed: the measures and the
   lines, the times of the motion, and with them the choice `motion` in `input` (ADRs 0117 and 0120;
   decided by the manager session on the user's delegation, and the user confirms it before 1.0.0).
-  The styles have entered: ADR 0135, "Due before 1.0.0".
+  The styles have entered, and the user confirmed their form (ADRs 0135 and 0170).
+- **For the user, before 1.0.0** (ADR 0170, "Consequences"): the exception of ADR 0135 to ADR 0011, and three
+  sentences for "What a version promises".
 - In dark, native controls stay under the target until the components (ADR 0038): the edge of
   an empty field, a box, a radio button and a track at Lc 36 (34 in light), a disabled button
   at 20. The components also give `.filled` a form in forced colours.

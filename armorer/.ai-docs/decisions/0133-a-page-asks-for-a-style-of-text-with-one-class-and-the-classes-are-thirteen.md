@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0133. A page asks for a style of text with one class, and the classes are thirteen
 
-- Status: Accepted
+- Status: Accepted. The user confirmed it, 2026-12-31 (ADR 0170)
 - Date: 2026-12-25
 - Area: `design`
 - Decided by: Claude, approved by the manager session on the user's delegation. The user confirms it before 1.0.0

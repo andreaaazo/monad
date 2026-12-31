@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0118. The contract of a result takes its words from closed lists
 
-- Status: Accepted
+- Status: Accepted. The user confirmed it, 2026-12-31 (ADR 0170)
 - Date: 2026-12-24
 - Area: `design`
 - Decided by: the session `manager-sessioni-claude`, to which the user delegated the answer that day; the user confirms it before 1.0.0

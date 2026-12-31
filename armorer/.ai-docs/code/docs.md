@@ -29,7 +29,7 @@ what holds for every page.
   `.ai-docs/reports/designs/2026-12-25-usage-rules-structure/source/homes.psv`.
 - **No page says** `.ai-docs/`, an ADR, a report or a session: who reads it does not have them.
 - Each page says that nothing checks its rules on the work of its reader.
-- The names of the pages and their headings may change until 1.0.0. The tests see a link of ours
+- The names of the pages and their headings may change in any version (ADR 0170). The tests see a link of ours
   that breaks, and none from outside.
 
 ## The tests
@@ -52,6 +52,17 @@ data:
 - A name that starts with a dot is a class, and stands in the style sheet or in a rule of the same page.
   A value with its minus, as `−7.66 s`, is no name.
 - The list of the roles: `.ai-docs/code/internal/roles.md`.
+
+**`docs/promise_test.go` holds "What a version promises" of `README.md`** to the files (ADR 0170):
+
+- the layers, on both sides: those outside are the ones that the style sheet names inside `armorer`, and
+  those promised are `armorer` and the one of the rules of `docs/web.md`;
+- the attributes are those of the style sheet, and the choices those of the resolver document, no more
+  and no fewer;
+- each name between backticks, on both sides, is one that the user signed, as many times as they wrote it,
+  and each file and folder among them is there;
+- `docs/web.md` and `docs/program.md` send there. The three names that are final are held in
+  `cmd/generate/`, which refuses an old name for each.
 
 **`docs/home_test.go` holds the one home** (ADR 0141):
 

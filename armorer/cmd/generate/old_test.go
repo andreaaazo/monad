@@ -8,6 +8,7 @@ package main
 import (
 	"bytes"
 	"encoding/json/v2"
+	"errors"
 	"io/fs"
 	"maps"
 	"os"
@@ -17,6 +18,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/andreaaazo/monad/armorer/internal/css"
 )
 
 const (
@@ -66,6 +69,36 @@ func TestEachNameOfTodayCanBecomeOld(t *testing.T) {
 
 	if want := generate(t, signed, rolesFile); !bytes.Equal(generate(t, dir, rolesFile), want) {
 		t.Error("the list of the roles names an old one")
+	}
+}
+
+func TestTheReadmeNamesTheRolesThatCannotChangeTheirName(t *testing.T) {
+	t.Parallel()
+
+	content, err := os.ReadFile("../../README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	said := regexp.MustCompile(
+		`two names, and [^:]* cannot either: these change only with a break`,
+	).Find(content)
+	named := regexp.MustCompile("`([a-z.]+)`").FindAllSubmatch(said, -1)
+
+	names := make([]string, 0, len(named))
+	for _, name := range named {
+		names = append(names, string(name[1]))
+	}
+
+	slices.Sort(names)
+
+	want := slices.DeleteFunc(ageless(), func(name string) bool { return name == "primitive" })
+	if !slices.Equal(names, want) {
+		t.Errorf("README.md says that %q cannot change, want %q", names, want)
+	}
+
+	for _, name := range want {
+		checkRefusedName(t, name)
 	}
 }
 
@@ -185,6 +218,50 @@ func checkAgedViews(t *testing.T, dir string, names []string) {
 
 	if len(words) == len(today.Deprecated) || !maps.Equal(got.Deprecated, words) {
 		t.Errorf("got the old names %v, want %v", got.Deprecated, words)
+	}
+}
+
+func checkRefusedName(t *testing.T, name string) {
+	t.Helper()
+
+	dir := t.TempDir()
+
+	err := os.CopyFS(dir, os.DirFS(signed))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	parts := strings.Split(name, ".")
+	giveOldName(t, dir, `{"color":{"`+parts[1]+`":{"`+parts[2]+
+		aged+`":{"$deprecated":"Use {`+name+`}.","$type":"color","$value":"{`+name+`}"}}},`)
+
+	err = run([]string{dir, sheetFile}, new(bytes.Buffer))
+	if !errors.Is(err, css.ErrOld) {
+		t.Errorf("an old name for %s gives %v, want %v", name, err, css.ErrOld)
+	}
+}
+
+func giveOldName(t *testing.T, dir, group string) {
+	t.Helper()
+
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	content, err := root.ReadFile("mark.tokens.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = root.WriteFile("mark.tokens.json", append([]byte(group), content[1:]...), 0o600)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = root.Close()
+	if err != nil {
+		t.Fatal(err)
 	}
 }
 

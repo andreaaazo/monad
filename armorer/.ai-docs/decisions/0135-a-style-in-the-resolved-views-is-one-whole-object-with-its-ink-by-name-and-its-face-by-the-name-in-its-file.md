@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0135. A style in the resolved views is one whole object, with its ink by name and its face by the name in its file
 
-- Status: Accepted
+- Status: Accepted. The user confirmed it, 2026-12-31, but for its exception to ADR 0011, still open (ADR 0170)
 - Date: 2026-12-25
 - Area: `tokens`
 - Decided by: the manager session on the user's delegation, for the shape, the ink, the lengths, the size of a `rem` and the name of the face. The user confirms all of it before 1.0.0

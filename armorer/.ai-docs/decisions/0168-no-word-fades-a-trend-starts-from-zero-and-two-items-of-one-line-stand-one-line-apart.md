@@ -41,7 +41,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - **Two items of one line stand one line apart,** `space.next`, as longer ones do in Inter. Longer ones on a cover, and the paragraphs of a quote in Literata, keep the two lines of ADRs 0079 and 0085.
 - Why it wins: it meets the three drivers, and changes no value, no token and no page.
 - It says nothing of the words of a page behind an open dialog, dimmed and still: that is a question of contrast, between ADRs 0006 and 0143, and stays open in `.ai-docs/topics/design/space.md`.
-- Details: `.ai-docs/topics/design/motion.md`, `.ai-docs/topics/design/data.md`, `.ai-docs/topics/design/space.md`.
+- Details: `.ai-docs/topics/design/motion.md`, `.ai-docs/topics/design/data.md`, `.ai-docs/topics/design/space.md`; for the words behind an open dialog, ADR 0158, by which the user closed that question.
 
 ## Rejected
 

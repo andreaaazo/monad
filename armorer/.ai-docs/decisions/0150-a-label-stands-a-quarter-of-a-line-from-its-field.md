@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0150. A label stands a quarter of a line from its field
 
-- Status: Accepted
+- Status: Accepted. The user confirmed it, 2026-12-31 (ADR 0170)
 - Date: 2026-12-26
 - Area: `design`
 - Decided by: the manager session, on the user's explicit delegation of 2026-12-26

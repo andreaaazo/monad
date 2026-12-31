@@ -31,7 +31,9 @@ const (
 	listName   = "../tokens/generated/roles.md"
 	motionPage = "motion.md"
 	pairsFile  = "../tokens/contrast.json"
+	paperLayer = "armorer.paper"
 	rootOf     = ".$root"
+	sheetName  = "../tokens/generated/armorer.css"
 	spacePage  = "space.md"
 	structure  = "color.border.structure"
 	typePage   = "type.md"
@@ -78,7 +80,7 @@ func TestPagesNameTokensThatAreThere(t *testing.T) {
 	t.Parallel()
 
 	others := []string{
-		"armorer.css", "armorer.paper", "org.freedesktop.appearance", "org.gnome.desktop.interface",
+		"armorer.css", paperLayer, "org.freedesktop.appearance", "org.gnome.desktop.interface",
 	}
 	paths := pathsOf(t)
 
@@ -99,7 +101,7 @@ func TestPagesNameTokensThatAreThere(t *testing.T) {
 func TestPagesNameClassesThatAreThere(t *testing.T) {
 	t.Parallel()
 
-	sheet := read(t, "../tokens/generated/armorer.css")
+	sheet := read(t, sheetName)
 
 	for name, page := range pages(t) {
 		held := classesIn(strings.Join(block().FindAllString(page, -1), "") + sheet)
