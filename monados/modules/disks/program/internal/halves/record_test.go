@@ -92,11 +92,12 @@ func recorded(
 	shape [2]uint16, seed uint64, knows func(kept *note, used *disk) bool,
 ) (entered, lost int) {
 	looks, kept := rand.New(rand.NewPCG(seed, 1)), &note{}
+	by := guard{ask: consult, tells: both, hears: true}
 	tale := &story{chained: true, dice: rand.New(rand.NewPCG(seed, seed))}
 	tale.tellf = kept.hears(tale)
 	tale.ask = func(left *disk, inside []*disk, named []uint64) ([]string, error) {
 		blind := looks.IntN(4) == 0
-		if stays, _ := (guard{consult, both, true}).weighs(left, inside, blind); !stays {
+		if stays, _ := by.weighs(left, inside, blind); !stays {
 			return consult(left, inside, named)
 		}
 		if left != kept.disk || left.kind != idle ||

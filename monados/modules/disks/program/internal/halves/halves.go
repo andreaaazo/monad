@@ -33,6 +33,7 @@ const (
 	atBitmap   = 96
 	atNumber   = 160
 	atIdentity = 168
+	atSecond   = 192
 	atCounter  = 200
 	atChecksum = 216
 	atCount    = 220
@@ -61,6 +62,8 @@ const (
 
 	margin = 1
 
+	seconds = 1<<40 - 1
+
 	byteBits = 8
 	wordBits = 32
 )
@@ -83,6 +86,7 @@ type Leg struct {
 	places   []uint32
 	counter  uint64
 	moment   uint64
+	second   uint64
 	array    [16]byte
 	identity Identity
 	features uint32
@@ -110,6 +114,7 @@ func Read(content []byte) (*Leg, error) {
 		features: field(atFeatures), number: field(atNumber), size: field(atSize),
 		counter:  binary.LittleEndian.Uint64(content[atCounter:]),
 		identity: Identity(content[atIdentity:]),
+		second:   binary.LittleEndian.Uint64(content[atSecond:]) & seconds,
 	}
 	for number := range leg.places {
 		at := atRoles + narrow*number
@@ -188,6 +193,12 @@ func Return(left *Leg, inside []*Leg, named []Identity) (option string, reason e
 	default:
 		return "", ErrApart
 	}
+}
+
+// Alongside says that the leg was last written at that second, for that many times: with a leg that
+// was too, by one update of their array.
+func (leg *Leg) Alongside(second int64, count uint64) bool {
+	return second > 0 && leg.second == uint64(second) && leg.counter == count
 }
 
 // Forgiven gives the leg once all that its array holds was read: the blocks that it could not

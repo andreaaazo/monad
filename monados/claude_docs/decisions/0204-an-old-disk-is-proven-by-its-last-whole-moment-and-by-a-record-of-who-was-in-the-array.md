@@ -41,13 +41,13 @@ Last: disks out for nothing in 40000 stories, 2 disks, then 3.
 A disk that had a place comes back when:
 
 1. the record names it: `/var/lib/monad-disks` keeps, for each array, the `Device UUID` of each leg, written by a start
-   that finds the array whole, or with a leg that it lacks, and around each add. Missing, or with a leg that does not
-   read, it names nobody;
+   that finds the array whole, or with a leg that it lacks, and around each add. Missing, or with a leg unread, it names
+   nobody;
 2. it lists a disk in use as active, by its number;
 3. `Events` is at most 1 past its `Events Cleared`, and the `Events Cleared` of that disk lies between the two.
 
-- Why it wins: driver 1, with no format on the disks, so no one-way door. It loses to the list on driver 3: it brings back
-  89% of what that would with two disks, 37% with three.
+- Why it wins: driver 1, with no format on the disks, so no one-way door. It loses to the list on driver 3: 89% of what
+  that brings back with two disks, 37% with three (design).
 - Details: `claude_docs/code/modules/disks/roll.md`.
 
 ## Rejected
@@ -56,21 +56,20 @@ A disk that had a place comes back when:
 | --- | --- | --- | --- |
 | The counters without the record | 1 | two halves, each whole again by other disks, at one count | two counts could not meet |
 | The list | 2 | our data in the gap that md leaves | servers of three disks waited too often |
-| The number kept, by `new_dev` in sysfs | 3 | md gives the number of a replaced disk again | none was |
 
 ## Risks
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | A kernel counts otherwise | the false history on real md | `disks-spares` |
-| An add by hand, or by an older version | the record starts again when the array was whole since a reduced start | 0 of 2800000 stories |
+| An add by hand, or by an older version | the record starts again once the array was whole since a reduced start | 0 of 1050000 stories |
+| A cut leaves the bitmap behind: md raises the last whole moment | then only a disk of the very last write comes back | 0 of 2100000; 1 without |
 | The record of `md_fast` is in the system, maybe of another half | the counters | `roll_test.go` |
 
 ## Confirmation
 
-- `stories_test.go`, red without each fact; `halves_test.go`; `disks-spares`.
+- `stories_test.go`, `cut_test.go`, `halves_test.go`, `roll_test.go`; `disks-spares`.
 
 ## Critique
 
-- "Two updates can merge": accepted, the limit is 1. "An add that fails takes the proof away": accepted, the name stays
-  until then.
+- "Two updates merge": accepted, the limit is 1. "A failed add takes the proof away": accepted, the name stays.

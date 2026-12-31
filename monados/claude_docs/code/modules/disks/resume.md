@@ -47,7 +47,7 @@ numbers above 1 no rule lets it back. The unit, or who types the command again, 
 - it lists each of them as active, and its bitmap is all marked.
 
 md ends a write only once each disk that it lists knows of one that left: so the new one holds nothing that they lack. In
-2000000 stories 119899 enter with no look at the bitmap, none with the only copy of a write; by numbers, 55 in 500000.
+2000000 stories 119899 enter with no look at the bitmap, none with the only copy of a write; by numbers, 56 in 500000.
 
 ## A place that a spare took
 

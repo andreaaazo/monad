@@ -19,7 +19,10 @@ import (
 const (
 	fastRoll   = results + "md_fast-roll"
 	since41    = "since 41\n"
+	sharedD    = "since 41 1797672600 41\n"
 	systemRoll = results + "md_system-roll"
+	wentOnA    = "integrity-system-0 /disk/a 1797672600 55\n"
+	wroteD     = 1797672600
 	lacks      = "integrity-system-1 stays out of md_system, as it is: it had a place, and may " +
 		"hold writes that the disks in use lack" + leaveIt + "; then do what it says"
 	unproven = ": a disk that is only old may stay out of md_system"
@@ -29,6 +32,7 @@ type side struct {
 	places   []uint16
 	counter  uint64
 	moment   uint64
+	second   uint64
 	number   uint32
 	identity byte
 }
@@ -127,8 +131,44 @@ func TestReturnAddsAnOldDiskBesideAnyNumberByTheRoll(t *testing.T) {
 		}, append(inscribes(systemRoll, "acd", since41), lacks, aside)},
 		"that it saw whole at the start before": {func(test *trial) {
 			test.changed[systemRoll] = rolled("abcd")
+			test.changed[ranFile] = wentOnA
 			test.effects[joined[4]] = map[string]string{systemRoll: rolled("abcd", since41)}
 		}, append(inscribes(systemRoll, "abcd", since41), joined...)},
+		"that was stopped whole with it": {func(test *trial) {
+			stoppedWhole(test, wroteD)
+			test.changed[systemRoll] = rolled("abcd")
+			test.effects[inscribes(systemRoll, "abcd", sharedD)[0]] = map[string]string{
+				systemRoll: rolled("abcd", sharedD),
+			}
+		}, slices.Concat(inscribes(systemRoll, "abcd", sharedD), joined[:4],
+			inscribes(systemRoll, "abcd", sharedD), joined[7:])},
+		"that was stopped whole with it, some starts ago": {func(test *trial) {
+			stoppedWhole(test, wroteD)
+			test.changed[systemRoll] = rolled("abcd", sharedD)
+		}, slices.Concat(joined[:4], inscribes(systemRoll, "abcd", sharedD), joined[7:])},
+		"not when md may have raised the last whole moment": {func(test *trial) {
+			stoppedWhole(test, wroteD+1)
+			test.changed[systemRoll] = rolled("abcd")
+		}, append(inscribes(systemRoll, "abcd", sharedD), lacks, aside)},
+		"not when it was written once more, in that very second": {func(test *trial) {
+			stoppedWhole(test, wroteD)
+			test.changed[systemRoll] = rolled("abcd")
+			test.changed[ranFile] = strings.Replace(wentOnA, "55", "40", 1)
+		}, append(inscribes(systemRoll, "abcd", strings.Replace(sharedD, "600 41", "600 40", 1)),
+			lacks, aside)},
+		"not when two disks in use do not agree on their last write": {func(test *trial) {
+			stoppedWhole(test, wroteD)
+			test.changed[systemRoll] = rolled("abcd")
+			test.changed[system+"dev-dm-3/state"] = "in_sync"
+			test.changed[ranFile] += "integrity-system-3 /disk/d 1797672601 41\n"
+		}, append(inscribes(systemRoll, "acd", since41), lacks, aside)},
+		"not when md may have raised it some starts ago": {func(test *trial) {
+			stoppedWhole(test, wroteD+1)
+			test.changed[systemRoll] = rolled("abcd", sharedD)
+		}, []string{lacks, aside}},
+		"not when the last write before the start is not known": {func(test *trial) {
+			test.changed[systemRoll] = rolled("abcd")
+		}, append(inscribes(systemRoll, "acd", since41), lacks, aside)},
 		"not when the array was whole since, with a disk that it never had": {func(test *trial) {
 			test.changed[systemRoll] = rolled("abcd", "since 40\n")
 		}, append(inscribes(systemRoll, "acd", since41), lacks, aside)},
@@ -136,7 +176,7 @@ func TestReturnAddsAnOldDiskBesideAnyNumberByTheRoll(t *testing.T) {
 			test.changed[systemRoll] = rolled("abcd", "since 0\n")
 		}, append(inscribes(systemRoll, "acd", since41), lacks, aside)},
 		"not when it does not say when the array was whole": {func(test *trial) {
-			test.changed[systemRoll] = rolled("abcd", "since then\n")
+			test.changed[systemRoll] = rolled("abcd", "since 41 then\n")
 		}, append(inscribes(systemRoll, "acd", since41), lacks, aside)},
 		"not when it lacks a disk in use": {func(test *trial) {
 			test.changed[systemRoll] = rolled("abc", since41)
@@ -430,6 +470,16 @@ func enlisted() *trial {
 	return test
 }
 
+// stoppedWhole makes the disk in use say that nothing came after its last whole moment, and the
+// disk that is out that it was last written at that second.
+func stoppedWhole(test *trial, second uint64) {
+	test.changed[ranFile] = strings.Replace(wentOnA, "55", "41", 1)
+	test.prints[raw+"1"+block] = side{
+		identity: 'b', number: 5, counter: 41, moment: 40, second: second, places: later45(),
+	}.bytes()
+	test.prints[raw+"1"+block+later] = test.prints[raw+"1"+block]
+}
+
 func enrolled(layout string) string {
 	for _, array := range []string{"md_fast", "md_system"} {
 		layout = strings.Replace(layout, `"array": "`+array+`"`,
@@ -466,6 +516,7 @@ func (one side) bytes() string {
 	places := max(len(one.places), int(one.number)+1)
 	binary.LittleEndian.PutUint32(content[96:], 8)
 	copy(content[168:184], strings.Repeat(string(one.identity), 16))
+	binary.LittleEndian.PutUint64(content[192:], one.second)
 	binary.LittleEndian.PutUint64(content[200:], one.counter)
 	binary.LittleEndian.PutUint32(content[216:], 0)
 	//nolint:gosec // It has few places.
