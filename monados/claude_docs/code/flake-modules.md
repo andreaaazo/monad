@@ -15,8 +15,8 @@ of the flake, and hold no logic.
 | --- | --- |
 | `default.nix` | the list of the files below, by hand |
 | `nixos-modules.nix` | `nixosModules.slices` and `nixosModules.default`: what monados is made of |
-| `hosts.nix` | `lib.machines`, the machines of a folder; those of this one, with their `checks.<system>.<name>`; `templates.default` |
-| `installer.nix` | `packages.<system>.{installer,cloud}`, `iso`, `test-iso`, `test-installer{,-answers,-memory,-repository}`; `inMemory`, `lib.inMemory` |
+| `hosts.nix` | `lib.machines`, what a folder of machines gives; the machines of this one, with their `checks.<system>.<name>`; `templates.default` |
+| `installer.nix` | `packages.<system>.{installer,cloud}`, `iso`, `test-iso`, `test-installer{,-answers,-memory,-repository}`; `inMemory` |
 | `docs.nix` | `packages.<system>.docs` |
 | `benchmarks.nix` | `legacyPackages.<system>.benchmark-<name>`, one for each benchmark |
 | `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0158) |
@@ -28,27 +28,28 @@ of the flake, and hold no logic.
 
 - `nixos-modules.nix` says once what monados is made of, for all that evaluates it (the user decided):
   - `nixosModules.slices`: the NixOS modules of disko, home-manager, impermanence and
-    sops-nix, and `../modules`. It is what a slice needs to be built without a host, as the
+    sops-nix, and `../modules`. A slice needs it to be built without a host, as the
     benchmarks do;
   - `nixosModules.default`: `slices`, `../contracts/host`, `../contracts/person`, `../core`,
     `../roles`, and nixpkgs' commit and hash. Every machine is made of it.
 - disko, home-manager, impermanence and sops-nix are frameworks, so the composition root wires
   them, and `inputs` never reaches a module: passed through `specialArgs`, it would let
   any slice reach any input (the user decided).
-- The composition root has no logic: the user rejected a shorthand conversion of the role in
-  `mkHost` for this reason (the user decided).
+- No logic: no shorthand of the role in `mkHost` (the user decided).
 
 ## The hosts
 
 - `lib.machines <folder>` gives the `nixosConfigurations` of the folder of an owner, whose
   `flake.nix` is `template/flake.nix` (ADR 0194), and of this repo: one function. One-way:
-  others write that line and those paths.
-- `scripts/test_folder.py` starts a folder by `nix flake init` and reads its machines. The
-  template has no `flake.lock`: a folder starts from the newest release, and Renovate skips it (`lib/modules/manager/nix/extract.ts` at 44.257.9).
+  others write that line and paths.
+- It gives `lib.inMemory.<person>` too (`claude_docs/code/installer/memory.md`), and `packages.x86_64-linux.cloud`: the
+  folder's `flake.lock` pins the command and what it builds. Rejected: `--inputs-from path:. monad#cloud`, with no
+  lock (trial).
+- `scripts/test_folder.py` starts a folder by `nix flake init` and reads it. The
+  template has no `flake.lock`: a folder starts from the newest release, and Renovate skips it (its `nix/extract.ts`, 44.257.9).
 - Every directory of `hosts/` and `people/` is a host or a person, with no line here: a discovery by
   folder is its point (principle 6). One of the two missing counts as empty, as in a new
-  folder: Git keeps no empty one. The other discovery is `secrets.nix`, every `*.sops.json` of monados,
-  read by a host or not.
+  folder. The other discovery: `secrets.nix`, every `*.sops.json` of monados.
 - `mkHost` builds each from `nixosModules.default`, every person
   (`claude_docs/code/people.md`) and two data modules. The first is
   `hosts/<name>/host.nix` as `monad.host`, with that path as `_file`, so an error names it. The second sets
@@ -68,9 +69,8 @@ of the flake, and hold no logic.
 
 ## The other outputs
 
-- `installer.nix` evaluates the two reference machines, `nixosModules.default` with
-  `reference.nix` or `server.nix` of `installer/iso/`, and hands the ISO their systems, the program, the
-  repository (`installer/iso/repository.nix`), the store paths of every input but `self`, and
+- `installer.nix` evaluates the two reference machines, `reference.nix` and `server.nix` of `installer/iso/`, and
+  hands the ISO their systems, the program, the repository, the store paths of every input but `self`, and
   the commit without `-dirty` (`claude_docs/code/installer.md`).
 - `docs.nix` evaluates `nixosModules.default` with `_module.check = false` and hands its
   `options` to `docs/` (`claude_docs/code/docs.md`).
