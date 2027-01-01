@@ -19,19 +19,17 @@ The disks of the server are whole. Once the cause is gone, run again: installer 
 func TestInstallErasesNoDiskWithoutOneKeyThatCanBeRead(t *testing.T) {
 	t.Parallel()
 
+	const differs = "the USB stick does not give back the key written on it: use another stick"
 	for told, change := range map[string]func(tried *attempt){
-		"the USB stick does not give back the key written on it: use another stick": func(
-			tried *attempt,
-		) {
-			tried.fake.loses = true
-		},
+		differs:          func(tried *attempt) { tried.fake.loses = true },
+		differs + "\x00": func(tried *attempt) { tried.fake.wears = true },
 		"an older key of this server is plugged in, and it could start with that one:" +
 			" unplug it": func(tried *attempt) {
 			tried.fake.answers["blkid"] = "/dev/sdb1\n/dev/sdd1\n"
 		},
 	} {
 		tried := serve(t, change)
-		told = "write the key on the USB stick: " + told + leftKeyOnStick
+		told = "write the key on the USB stick: " + strings.TrimRight(told, "\x00") + leftKeyOnStick
 		if fmt.Sprint(tried.failure) != told || tried.ranOne("env ") {
 			t.Errorf("Install() = %q, want %q", tried.failure, told)
 		}

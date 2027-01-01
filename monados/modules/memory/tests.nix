@@ -84,4 +84,9 @@ in
         ];
       };
   };
+
+  testCompressesByTheAlgorithmThatItsBenchmarkMeasured = {
+    expr = onEachRole (config: config.zramSwap.algorithm);
+    expected = lib.genAttrs [ "cloud" "server" "workstation" ] (_: "zstd");
+  };
 }

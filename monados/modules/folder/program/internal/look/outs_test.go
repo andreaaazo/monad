@@ -22,6 +22,8 @@ const (
 	thief  = "devices/thief.json"
 	friend = "devices/friend.json"
 
+	choosing = ". Put out the one that is not yours. Type: sudo monad-folder put-out, " +
+		"and its name"
 	unsignedSays = "A change of thief is not taken yet: it holds a change that nobody signed"
 )
 
@@ -569,7 +571,7 @@ func TestAQuestionIsAskedOfWhoeverBringsIt(t *testing.T) {
 	sofa.keeps()
 	said := others(bed.hears(sofa))
 	if bed.holds(person, "k3 = sofa") || len(said) != 1 || said[0].Kind != notice.Clash ||
-		said[0].Text != "thief and desk put each other out" {
+		said[0].Text != "thief and desk put each other out"+choosing {
 		t.Fatalf("it says %+v", said)
 	}
 }
@@ -953,7 +955,8 @@ func TestThreeInACircleAreAllNamed(t *testing.T) {
 	sofa.puts(desk)
 	said := lamp.hears(desk, bed, sofa)
 	if len(said) == 0 || said[0].Kind != notice.Clash ||
-		said[0].Text != "bed, desk, sofa put each other out, in a circle" {
+		said[0].Text != "bed, desk, sofa put each other out, in a circle"+choosing ||
+		lamp.asked() != nil {
 		t.Fatalf("it says %+v", said)
 	}
 }
@@ -970,7 +973,7 @@ func TestTwoThatPutEachOtherOutAreAsked(t *testing.T) {
 	bed.keeps()
 	said := others(bed.hears(desk))
 	if len(said) != 1 || said[0].Kind != notice.Clash ||
-		said[0].Text != "thief and desk put each other out" {
+		said[0].Text != "thief and desk put each other out"+choosing {
 		t.Fatalf("it says %+v", said)
 	}
 	for _, pair := range [][2]*home{{desk, stolen}, {stolen, desk}} {
