@@ -10,15 +10,15 @@
   ...
 }:
 let
-  compression =
+  compression = config: {
+    beforeTheDisk = config.boot.zswap.enable;
+    inTheRam = config.zramSwap.enable;
+    onADisk = config.swapDevices != [ ] || config.zramSwap.writebackDevice != null;
+  };
+
+  ofAWorkstation =
     hibernation:
-    let
-      inherit (machine { host = workstation { inherit hibernation; }; }) config;
-    in
-    {
-      beforeTheDisk = config.boot.zswap.enable;
-      inTheRam = config.zramSwap.enable;
-    };
+    compression (machine { host = workstation { inherit hibernation; }; }).config;
 
   mebibyte = 1024 * 1024;
 
@@ -28,19 +28,37 @@ let
 in
 {
   testCompressesBeforeTheSwapFile = {
-    expr = compression true;
+    expr = ofAWorkstation true;
     expected = {
       beforeTheDisk = true;
       inTheRam = false;
+      onADisk = true;
     };
   };
 
   testCompressesInTheRamWithoutASwapFile = {
-    expr = compression false;
+    expr = ofAWorkstation false;
     expected = {
       beforeTheDisk = false;
       inTheRam = true;
+      onADisk = false;
     };
+  };
+
+  testCompressesInTheRamOfEveryServer = {
+    expr = removeAttrs (onEachRole compression) [ "workstation" ];
+    expected =
+      let
+        server = {
+          beforeTheDisk = false;
+          inTheRam = true;
+          onADisk = false;
+        };
+      in
+      {
+        inherit server;
+        cloud = server;
+      };
   };
 
   testKeepsTheTableOfTheCompressionSmallOnAnyServer = {

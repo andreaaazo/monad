@@ -211,6 +211,7 @@ in
       inherit (server.monad.boot.server)
         choice
         menu
+        minutes
         partitions
         wayBack
         ;
@@ -220,6 +221,7 @@ in
       inherit (server.monad.users) name;
       disks = server.monad.disks.server;
       notes = server.monad.disks.startNotes;
+      readsOfAPerson = server.monad.nix.part.fields;
       rests = server.monad.power.server.enable;
       enabled = slicesOf server;
     };
@@ -246,7 +248,9 @@ in
       ];
       keys = keyed.sshKeys;
       menu = 2;
+      minutes = 10;
       name = "alice";
+      readsOfAPerson = [ "sshKeys" ];
       recipient = key;
       rests = true;
       partitions = [
@@ -287,7 +291,12 @@ in
 
   testMakesAWholeCloudServerOfItsSettings = {
     expr = {
-      inherit (cloud.monad.boot.server) menu partitions;
+      inherit (cloud.monad.boot.server)
+        choice
+        menu
+        minutes
+        partitions
+        ;
       inherit (cloud.monad.disks) virtual;
       inherit (cloud.monad.network) clients;
       inherit (cloud.monad.ssh) keys;
@@ -299,25 +308,50 @@ in
       ) cloud.environment.systemPackages;
       lacks = lib.subtractLists (slicesOf cloud) (slicesOf server);
       more = lib.subtractLists (slicesOf server) (slicesOf cloud);
+      notes = cloud.monad.disks.startNotes;
+      readsOfAPerson = cloud.monad.nix.part.fields;
       rests = cloud.monad.power.server.enable;
       networkBeforeTheDiskIsOpen =
         cloud.boot.initrd.network.enable || cloud.boot.initrd.systemd.network.enable;
     };
     expected = {
+      choice = "/run/monad-disks-start";
       entersTheSystem = true;
       clients = "anywhere";
       keys = keyed.sshKeys;
       lacks = [ "firmware" ];
       menu = 30;
+      minutes = 10;
       more = [ ];
       name = "alice";
       networkBeforeTheDiskIsOpen = false;
+      notes = "/run/monad-boot-start/notes";
+      readsOfAPerson = [ "sshKeys" ];
       rests = false;
       partitions = [ "/boot" ];
       type = "derivation";
       virtual = "/dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0";
       waysBack = [ "monad.back=switch" ];
     };
+  };
+
+  testLetsNoWatchdogRestartAServer = {
+    expr =
+      map
+        (
+          config:
+          lib.filterAttrs (
+            name: value: lib.hasInfix "Watchdog" name && value != null
+          ) config.systemd.settings.Manager
+        )
+        [
+          server
+          cloud
+        ];
+    expected = [
+      { }
+      { }
+    ];
   };
 
   testRefusesInTheCloudWhatOnlyTheHomeHas = {
