@@ -6,6 +6,7 @@
   image,
   installer,
   lib,
+  machineImage,
   pkgs,
   serverImage,
 }:
@@ -38,6 +39,6 @@ pkgs.runCommand "test-installer-answers"
       echo 'the ISO carries a repository whose size has no limit' >&2
       exit 1
     fi
-    PYTHONPATH=${shared} python3 -B ${test}/answers.py "$SHELL" ${lib.getExe questions} ${image} ${serverImage} \
+    PYTHONPATH=${shared} python3 -B ${test}/answers.py "$SHELL" ${lib.getExe questions} ${image} ${serverImage} ${machineImage} \
       ${../program/internal/installation/testdata/server.txt}
   ''

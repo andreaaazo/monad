@@ -111,14 +111,13 @@ func TestPrepareAsksForThePersonOfANewHost(t *testing.T) {
 	write(t, filepath.Join(people, "nobody"), "")
 	fake.answers[readNix+"the person"] = `{}`
 	fake.answers[readNix+"invented"] = `{"placeholder": true}`
-	first := 0
-	human.picks, human.word = &first, "alice"
+	human.chooses, human.word = theLast, "alice"
 	prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
 	if prepareErr != nil {
 		t.Fatal(prepareErr)
 	}
 
-	if want := []string{"someone new", "vader"}; !slices.Equal(human.offered, want) {
+	if want := []string{"vader", "someone new"}; !slices.Equal(human.offered, want) {
 		t.Errorf("Prepare() offered %q, want %q", human.offered, want)
 	}
 	wrote := slices.DeleteFunc(slices.Clone(fake.ran), func(run string) bool {
@@ -150,14 +149,34 @@ func TestPrepareRefusesANewPersonWithTheNameOfAFolder(t *testing.T) {
 			write(t, filepath.Join(carried(paths), peopleFolder, "luke", content), name)
 			fake.answers[readNix+"they are invented"] = `{"placeholder": true}`
 			fake.answers[readNix+"they are real"] = `{}`
-			first := 0
-			human.picks, human.word = &first, "luke"
+			human.chooses, human.word = theLast, "luke"
 			prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
 			told := "there is already a person with this name"
 			if prepareErr == nil || !strings.Contains(prepareErr.Error(), told) {
 				t.Errorf("Prepare() = %v, want it to refuse luke", prepareErr)
 			}
 		})
+	}
+}
+
+func TestPrepareWritesWhatAnotherMachineOfThePersonHas(t *testing.T) {
+	t.Parallel()
+
+	fake, human, paths := trial(t)
+	write(t, filepath.Join(carried(paths), hostNix), "begun")
+	write(t, filepath.Join(carried(paths), peopleFolder, "vader", personFile), "the person")
+	fake.answers[readNix+"begun"] = `{"role": {"workstation": {}}, "user": "vader"}`
+	fake.answers[readNix+"the person"] = `{"git": {"author": "Vader"}, "keyboards": {}}`
+	human.word = ""
+	started := workstations(fake, human, paths)
+	started.image.Schema.Fields["timeZone"] = &schema.Field{Kind: schema.Text}
+	started.image.Choices = interview.Choices{
+		"vader": {{Answers: map[string]string{"timeZone": "UTC"}}},
+	}
+	prepareErr := started.Prepare(t.Context(), "trial")
+	want := `{"role":{"workstation":{}},"timeZone":"UTC","user":"vader"} `
+	if ran := strings.Join(fake.ran, "\n"); prepareErr != nil || !strings.Contains(ran, want) {
+		t.Errorf("Prepare() = %v after %q, want one with %s", prepareErr, ran, want)
 	}
 }
 
@@ -421,4 +440,8 @@ func openRoot(t *testing.T, folder string) *os.Root {
 	})
 
 	return root
+}
+
+func theLast(_ string, options []string) int {
+	return len(options) - 1
 }

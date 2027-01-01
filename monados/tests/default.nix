@@ -151,6 +151,7 @@ in
   boot = import ../modules/boot/tests.nix arguments;
   builds = import ./builds.nix arguments;
   changed = import ./changed-test.nix arguments;
+  choices = import ../installer/iso/choices-test.nix arguments;
   contract = import ../contracts/host/tests.nix arguments;
   copied = import ../installer/vm-test/copied-test.nix arguments;
   copies = import ./copies-test.nix arguments;

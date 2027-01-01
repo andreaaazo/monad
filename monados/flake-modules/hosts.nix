@@ -98,17 +98,26 @@ let
     let
       copy = copyOf path;
       hosts = namesIn (folder + "/hosts");
+      choices = import ../installer/iso/choices.nix {
+        inherit lib;
+        hosts = lib.mapAttrs (_: host: host.config.monad.host) (
+          lib.filterAttrs (
+            name: _: builtins.pathExists (folder + "/hosts/${name}/host.nix")
+          ) nixosConfigurations
+        );
+      };
       imageOf =
         hosts:
-        (isoOf (
-          import ../installer/iso/data.nix {
+        (isoOf {
+          inherit choices;
+          data = import ../installer/iso/data.nix {
             folder = path;
             inherit hosts lib;
             secrets = lib.concatMap (
               host: secretsReadBy folder nixosConfigurations.${host}.config
             ) hosts;
-          }
-        )).config.system.build.image;
+          };
+        }).config.system.build.image;
       nixosConfigurations = lib.genAttrs hosts (mkHost folder);
       path =
         (lib.path.splitRoot ./.).root

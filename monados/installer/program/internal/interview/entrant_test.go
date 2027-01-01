@@ -167,7 +167,7 @@ func TestCompleteKeepsTheNameOfSomeoneInventedFromSomeoneNew(t *testing.T) {
 	human := &person{answers: map[string]any{userField: []string{someoneNew, "luke"}}}
 	_, askErr := New(human, &machine.Facts{}, "27.05", nil, others).
 		Complete(t.Context(), user(), nil)
-	if want := []string{someoneNew, "alice"}; !slices.Equal(human.offered, want) {
+	if want := []string{"alice", someoneNew}; !slices.Equal(human.offered, want) {
 		t.Errorf("Complete() offered %q, want %q", human.offered, want)
 	}
 	if want := "\nuser\nWho uses it.\n"; human.menu != want {

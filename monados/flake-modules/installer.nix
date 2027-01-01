@@ -68,14 +68,14 @@ in
       };
 
     isoOf =
-      data:
+      { choices, data }:
       nixosSystem {
         modules = [
           ../installer/iso
           {
             _file = toString ./installer.nix;
             _module.args = carried // {
-              inherit data;
+              inherit choices data;
             };
             nixpkgs.hostPlatform = "x86_64-linux";
           }
@@ -95,7 +95,20 @@ in
   perSystem =
     { config, pkgs, ... }:
     let
-      iso = isoOf (import ../installer/vm-test/folder.nix { inherit pkgs; } { });
+      data = import ../installer/vm-test/folder.nix { inherit pkgs; } { };
+
+      iso = isoOf {
+        inherit data;
+        choices = { };
+      };
+
+      withMachine = isoOf {
+        inherit data;
+        choices = import ../installer/iso/choices.nix {
+          inherit lib;
+          hosts.other = offline.reference.config.monad.host;
+        };
+      };
 
       withServer = iso.extendModules {
         modules = [ ../installer/vm-test/with-server.nix ];
@@ -131,6 +144,7 @@ in
           inherit lib pkgs;
           inherit (config.packages) installer;
           image = iso.config.environment.etc."installer.json".source;
+          machineImage = withMachine.config.environment.etc."installer.json".source;
           serverImage = withServer.config.environment.etc."installer.json".source;
         };
 

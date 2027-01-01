@@ -34,6 +34,7 @@ in
   ];
 
   _module.args = {
+    choices = { };
     inherit
       data
       installer
