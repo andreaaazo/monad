@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 CAUGHT = "/root/caught.pcap"
 AWAITS = (
     "The folder waits for the first visit of desk, and gives nothing before. "
-    "If one is gone for good, delete its file in devices/"
+    "If one is gone for good, type: sudo monad-folder put-out <name>"
 )
 CALLED = "/run/monad-folder-call/called.json"
 CHOICES = "hosts/other/host.nix"
@@ -29,10 +29,8 @@ MAKES = """{
 }
 """
 NEVER = (
-    "This machine has never heard lap. If lap does not have devices/desk.json "
-    "in its folder yet, bring it there. Otherwise turn it on, on the same "
-    "network: a Wi-Fi may keep its machines apart, so if they still do not "
-    "hear each other, join them with a cable."
+    "This machine has never heard lap. Turn it on, on the same network, and "
+    "type here: sudo monad-folder let-in"
 )
 SYSTEM = "/nix/var/nix/profiles/system"
 VISITS = "/var/lib/monad-folder"
@@ -119,6 +117,7 @@ def let_in(pc: Pc, other: Pc) -> None:
         f"-c user.name={pc.person} -c user.email={pc.person}@example.org"
         " commit --quiet --message 'a device of mine'"
     )
+    other.runs("touch /run/monad-folder/let-in")
 
 
 def caught(stranger: QemuMachine, what: str) -> list[str]:
@@ -156,7 +155,7 @@ def call_where_nobody_answers(desk: Pc, stranger: QemuMachine) -> None:
     desk.machine.wait_until_succeeds(
         f"grep 'never heard' {VISITS}/notices.json", timeout=WAIT
     )
-    expect("desk says", desk.says(), [NEVER])
+    expect("desk says", desk.says()[1:], [NEVER])
     desk.writes(CHOICES, '"two"')
     desk.looks()
     desk.machine.wait_until_succeeds(

@@ -18,6 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `hosts/<name>/host.nix` | its value |
 | each `*.sops.json` that a value of the machine names | the file, encrypted as it is; on its ISO too |
 | `people/<user>/person.nix` | its value: on a workstation whole, on a server `sshKeys` alone |
+| `devices/<number>.json` | on a server, the key by which each device enters, with no name (`claude_docs/code/modules/folder/carry.md`) |
 
 - `flake-modules/hosts.nix` names each file, never a folder: a note, another secret or a file that the owner leaves there stays on the
   PC.
@@ -40,6 +41,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `modules/nix/part.nix` gives each file a `mode`, 0444, so that `/etc` holds a real file: behind a link Nix refuses to read
   the flake (trial). From the files in the image of `/etc` of a server comes the recipe of the folder (trial).
+- `monad.nix.part.contents` is what the machine may read of a file, as a text: one written by `builtins.toFile` is missing in an evaluation
+  that writes nothing, as that of a look.
 - `builtins.path` takes the file alone: `lib.machines self`, unlike `./.`, gives texts that would bring the whole folder to each
   server (test).
 - The part goes back with its version: after a rollback it is the older one.

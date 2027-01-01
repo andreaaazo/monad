@@ -9,6 +9,7 @@
   lib,
   makeBinaryWrapper,
   openssh,
+  util-linux,
 }:
 buildGoModule {
   pname = "restore";
@@ -21,13 +22,16 @@ buildGoModule {
   ldflags = [ "-s" ];
   nativeBuildInputs = [ makeBinaryWrapper ];
   postInstall = ''
-    wrapProgram $out/bin/restore --set PATH ${
-      lib.makeBinPath [
-        age
-        gitMinimal
-        openssh
-      ]
-    }
+    wrapProgram $out/bin/restore \
+      --set MONAD_FOLDER_DOOR ${lib.escapeShellArg (builtins.toJSON (import ../door.nix))} \
+      --set PATH ${
+        lib.makeBinPath [
+          age
+          gitMinimal
+          openssh
+          util-linux
+        ]
+      }
   '';
   meta.mainProgram = "restore";
 }

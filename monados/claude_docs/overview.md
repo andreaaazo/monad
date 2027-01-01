@@ -44,10 +44,12 @@ How the parts of monados connect, from its data to what runs.
 | `contracts/` | `lib` | any other layer |
 | `modules/` | the contract, its own options, NixOS, `pkgs` | roles, hosts, the internals of other slices |
 | `roles/` | the contract, the options of the modules, to set them and reuse their types | NixOS options directly, hosts |
-| `core/` | the contract, NixOS, `pkgs` | roles, the internals of slices |
+| `core/` | the contract, NixOS, `pkgs`; for `task run`, the options of the slices | roles, the internals of slices |
 | `hosts/`, `people/` | their schema, as data | anything else |
 | `flake-modules/` | every layer, to wire them | logic |
 | `installer/`, `docs/` | the schema, NixOS, and for the ISO a reference machine | the behaviour of a machine |
+| `scripts/` | what it checks, builds or ships to an owner (`copy`, `secrets/`), by its path | – |
+| a test, wherever it lives | every layer; of another slice, its `vm-test/` | – |
 
 ## What ships, and where
 
@@ -79,10 +81,6 @@ How the parts of monados connect, from its data to what runs.
   (`../.github/workflows/monados.yml`) runs `test:slice`, `test:host`, `test:iso` and the
   seven benchmarks; `../armorer/` alone, or the results of the benchmarks, start no run.
 - On Sunday at 20:17 and Monday at 08:17, time of Europe/Zurich, or by hand, monadOS
-  Release (`../.github/workflows/monados-release.yml`) publishes the last commit green in
-  both. A merge that changes that workflow starts monadOS Release Token,
-  which takes the token of the release and publishes nothing. After each merge and
-  each hour, Labels (`../.github/workflows/labels.yml`) sets on the pull requests the labels
-  of their type and product, by which the notes of the release group them.
+  Release (`../.github/workflows/monados-release.yml`) publishes the last commit green in both.
 - Details: `claude_docs/topics/ci.md`, `claude_docs/topics/release.md`; the levels of the
   tests, `claude_docs/code/tests.md`.

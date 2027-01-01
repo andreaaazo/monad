@@ -6,7 +6,9 @@
 package look
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
@@ -22,6 +24,9 @@ import (
 )
 
 const (
+	// Each person has a folder here.
+	people = "people/"
+
 	commits = "git commit --all --message '<why>'"
 	writes  = "write"
 
@@ -67,30 +72,37 @@ func (look *Look) asks(ctx context.Context, change *change) ([]notice.Notice, er
 		return nil, err
 	}
 
-	return append(gone(before, after, unsaid, mean), look.comers(after, unsaid, mean)...), nil
+	comers, err := look.comers(ctx, change, after, unsaid)
+	if err != nil {
+		return nil, err
+	}
+
+	return append(gone(before, after, unsaid, mean), look.strangers(comers, mean)...), nil
 }
 
-// comers is each device that a file written by hand would let in.
-func (look *Look) comers(after, unsaid []string, mean string) []notice.Notice {
-	var asked []notice.Notice
+// comers is each file, written by hand, of a device that would come in.
+func (look *Look) comers(
+	ctx context.Context,
+	change *change,
+	after, unsaid []string,
+) ([]string, error) {
+	var files []string
 
 	for _, file := range unsaid {
 		name := device.Name(file)
-		if name != "" && name != look.Host && slices.Contains(after, file) {
-			asked = append(asked, notice.Notice{
-				Files: []string{file},
-				Kind:  notice.Refused,
-				Text: "The device " + name + " would " + look.does(
-					file,
-				) + " your folder, so nothing leaves it. " +
-					"If you mean it, type in it: git add --force " +
-					notice.Typed(file) + " && " + mean +
-					". If not, delete " + file,
-			})
+		if name == "" || name == look.Host || !slices.Contains(after, file) {
+			continue
+		}
+		carries, err := look.onlyCarries(ctx, change, file)
+		if err != nil {
+			return nil, err
+		}
+		if !carries {
+			files = append(files, file)
 		}
 	}
 
-	return asked
+	return files, nil
 }
 
 // does is what the device of a file may do with the folder.
@@ -99,11 +111,15 @@ func (look *Look) does(file string) string {
 	if err != nil {
 		return writes
 	}
-	if comes, readErr := device.Read(file, content); readErr == nil && comes.Signs == "" {
+	comes, err := device.Read(file, content)
+	switch {
+	case err != nil || comes.Signs != "":
+		return writes
+	case comes.Address != "":
+		return "carry"
+	default:
 		return "open"
 	}
-
-	return writes
 }
 
 // keys names the private keys in the folder: a history keeps what it once held.
@@ -138,6 +154,35 @@ func (look *Look) keys() ([]notice.Notice, error) {
 	}}, nil
 }
 
+// onlyCarries says whether a file is of a server, which reads and writes nothing of the
+// folder, and was of no device before: nobody is let in by it, or put out.
+func (look *Look) onlyCarries(ctx context.Context, change *change, file string) (bool, error) {
+	before, err := look.History.Content(ctx, change.tips.Shared, file)
+	if err != nil {
+		return false, err
+	}
+	now, err := look.History.Content(ctx, change.here, file)
+	if err != nil {
+		return false, err
+	}
+
+	return isServer(file, now) && (len(before) == 0 || isServer(file, before)), nil
+}
+
+// isServer says whether the content of a file is of a server, and holds nothing else: the
+// evaluation of a machine may read there what this program does not. The question names one
+// that does not read.
+func isServer(file string, content []byte) bool {
+	one, err := device.Read(file, content)
+	if err != nil || one.Address == "" {
+		return false
+	}
+	whole, err := json.Marshal(one)
+	var held bytes.Buffer
+
+	return err == nil && json.Compact(&held, content) == nil && bytes.Equal(held.Bytes(), whole)
+}
+
 // owners is what the files belong to: a machine, a person or a device.
 func owners(files []string) []string {
 	var found []string
@@ -149,7 +194,7 @@ func owners(files []string) []string {
 		}
 		if device.Name(file) != "" {
 			what = file
-		} else if !strings.HasPrefix(what, "hosts/") && !strings.HasPrefix(what, "people/") {
+		} else if !strings.HasPrefix(what, "hosts/") && !strings.HasPrefix(what, people) {
 			continue
 		}
 		if !slices.Contains(found, what) {
@@ -190,4 +235,20 @@ func takesBack(tips *history.Tips) string {
 	}
 
 	return "git reset " + history.Shared
+}
+
+// strangers asks of each device that comes in.
+func (look *Look) strangers(files []string, mean string) []notice.Notice {
+	asked := make([]notice.Notice, 0, len(files))
+	for _, file := range files {
+		asked = append(asked, notice.Notice{
+			Files: []string{file},
+			Kind:  notice.Refused,
+			Text: "The device " + device.Name(file) + " would " + look.does(file) +
+				" your folder, so nothing leaves it. If you mean it, type in it: git add --force " +
+				notice.Typed(file) + " && " + mean + ". If not, delete " + file,
+		})
+	}
+
+	return asked
 }

@@ -692,7 +692,7 @@ func TestALetInThatWasKnownIsNoNews(t *testing.T) {
 		home.edits(person, "k4 = 4", "k4 = "+home.name)
 		home.goes()
 	}
-	said := lamp.hears(bed)
+	said := others(lamp.hears(bed))
 	if len(said) != 1 || said[0].Kind != notice.Clash || lamp.is(lateIs) {
 		t.Fatalf("the late one is in %v: %+v", lamp.is(lateIs), said)
 	}
