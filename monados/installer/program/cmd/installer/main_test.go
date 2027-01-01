@@ -82,7 +82,9 @@ func TestEachActionStartsWithItsOwnStep(t *testing.T) {
 			t.Parallel()
 
 			started := installation.New(image, installation.Paths{
-				System: fstest.MapFS{}, Target: t.TempDir(), Working: t.TempDir() + "/monad",
+				System:  fstest.MapFS{},
+				Target:  t.TempDir(),
+				Working: t.TempDir() + "/monad/monados",
 			}, mute{}, mute{}, slog.New(slog.DiscardHandler))
 			told := fmt.Sprint(choose(started, action)(t.Context(), host))
 			isOpen := strings.Contains(told, "again: installer open")

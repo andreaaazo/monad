@@ -166,7 +166,7 @@ func enter(
 	}
 
 	cloud := installation.New(
-		image, installation.Paths{Working: ".."},
+		image, installation.Paths{Working: "."},
 		owner, inside, slog.New(slog.DiscardHandler),
 	)
 	switch arguments[0] {

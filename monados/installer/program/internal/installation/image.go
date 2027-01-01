@@ -22,6 +22,7 @@ type Image struct {
 	KeyMap       string            `json:"keyMap"`
 	MicrosoftKEK string            `json:"microsoftKek"`
 	Nixpkgs      string            `json:"nixpkgs"`
+	Redact       string            `json:"redact"`
 	Release      string            `json:"release"`
 	Repository   string            `json:"repository"`
 	Revision     string            `json:"revision"`

@@ -13,8 +13,8 @@ disk of the server and installs the host. The owner's steps: `installer/README.m
 
 ## The files and the build, on the PC
 
-1. It refuses the role unless the questions hold it, before it reads or asks anything: today, by `notYet`, always but in
-   the slice: the owner opens it.
+1. It refuses a folder with no `flake.nix`, before it writes there; then the role unless the questions hold it: today, by
+   `notYet`, always but in the slice.
 2. It refuses an existing host that is not a cloud, or whose data are invented.
 3. The disks of the server, by their place (`machine.md`), then its hardware report, filtered by `redact.nix` in a
    pipe: never whole on the PC's disk.
@@ -26,8 +26,8 @@ disk of the server and installs the host. The owner's steps: `installer/README.m
 6. The evaluation, by the path of the repository and not by `path:` as on the ISO, which would copy each untracked file
    into that store. Then the system and the format script are built on the PC.
 
-`install` first asks for what `look` does. Each failure up to here says that no disk was touched, and the command to
-run again. The files of a stopped run stay, and the next asks only what is missing.
+`install` first asks what `look` does. Each failure up to here says that no disk was touched, and what to run
+again. The files of a stopped run stay, and the next asks only what is missing.
 
 ## The installation, on the server (`cloud_install.go`, `order.go`)
 
@@ -63,7 +63,7 @@ script of the format into the store in memory, reads its order in `/run/monados-
 A long step says each minute that it goes on (`still.go`). Every row but the last gives the command that begins again.
 The last passphrase shown before the name was typed opens the disk, also if a later run stopped sooner.
 
-What runs there, and its words: `remote/inside.md`. The questions come from
+What runs there, and its words: `remote/inside.md`. Questions and filter come from
 `installer/program/questions.nix`, as the ISO's.
 
 ## Its test
