@@ -22,8 +22,8 @@ How disko makes the layout of `claude_docs/code/modules/disks/server.md`.
   was cut halfway: a member with integrity's signature and no md superblock. An array whose
   members hold one is assembled, since disko would create it over them.
 - `--assume-clean`: the format wipes each member.
-- The journal of each leg is 8 MiB, but the kernel's own, 64 on a real disk, on a hard disk of the fast set or the partner
-  (`rotates`, ADR 0287). Programs are written on the system: its leg there counts as much as that of the fast data.
+- The journal of a leg is 8 MiB on an NVMe, on a spare and with two fast disks (`light`, ADR 0287); else the kernel's own, 64
+  on a real disk. Programs are written on the system: its leg on a partner counts as much as that of the fast data.
 - Each array is 64 MiB smaller than its smallest leg, before LUKS and never after: a leg with a larger journal is smaller,
   and an array with no room refuses it (ADR 0278).
 - To give the partner's leg of `md_fast` 64 MiB, with the server on: `mdadm --fail` and `--remove`, `integritysetup close`,
@@ -32,7 +32,7 @@ How disko makes the layout of `claude_docs/code/modules/disks/server.md`.
   - Until the copy ends the data have one disk. A restart before the add leaves them closed, and says so.
   - A disk that replaces this one takes the size of its kind again.
   - Not for `md_system`: a spare takes the place of a leg that leaves.
-- LUKS over md decrypts a read with no queue of its own (`--perf-no_read_workqueue`), but on an `ssd`, which has none already:
+- With an NVMe in use LUKS over md decrypts a read with no queue of its own (`--perf-no_read_workqueue`); an `ssd` has none already:
   dm-integrity answers from a worker, and a second queue only makes a small read wait (benchmark). With AES alone: nothing
   else was measured. disko writes the flag in the header; `cryptsetup refresh --persistent --allow-discards` takes it away (read, not tried).
 - disko's script brings two things that do nothing here, so a workaround, `script.nix`: disko's own `_scripts`, for
