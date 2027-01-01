@@ -116,8 +116,10 @@ hosts of monados.yml, which installs every host; the job iso of monados.yml, whi
 installs a host from the ISO and does no more; a release that starts only on its
 schedule or by hand, and the workflow that takes its token, and does no more, after a
 merge that changes monados-release.yml, with the very step and environment of the
-release; the jobs, whole, that choose and publish the release, run Renovate, and compare
-the settings; the jobs nix and programs of ci.yml, whole, and the tasks test:unit:nix and
+release; the jobs, whole, that choose and publish the release, run Renovate, compare
+the settings, and ask the DNS for the time servers, with a task that nothing else runs;
+the start of settings.yml: each day, by hand and after a merge that changes the settings;
+the jobs nix and programs of ci.yml, whole, and the tasks test:unit:nix and
 test:unit:programs that they run, which are, between them, the task test:unit of a PC; the
 jobs, whole, that keep each entry of the histories of the
 benchmarks: the one that measures, keeps its run for 90 days, a red one too, and adds it
