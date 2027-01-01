@@ -36,6 +36,19 @@ What no public cache holds, the server compiles (`remote.md`): with the least me
   7 at the most, on a busy PC. The compiler took 35 seconds.
 - It evaluates the repo, so a change to any module runs `update-cloud` again, as `update-remote`.
 
+## What an update downloads only to build
+
+- Nothing of ours is in a public cache, so a server takes the tools that build it, once the weekly cleanup took the last
+  ones: 73 MiB at each update, 220 when nixpkgs moves whole, where the system takes from 0 to 267 (narinfo of three moves
+  of the lock; Nix's own dry run agrees).
+- `monad-guard` is built with no C compiler (`stdenvNoCC`), since cgo is off: 79 MiB less, 332 less to write. The program
+  is the same but for the headers that `strip` rewrote (compared by section). Go stays, 48 MiB.
+- So are the programs of `installer/program/`, which a PC builds. Those of the disks and the folder keep gcc: their wrapper,
+  `makeBinaryWrapper`, is C.
+- Python whole, 54 MiB each time, is for one script of NixOS (`etc-dump`, `etc.nix`), where the minimal one writes the same
+  file: the cure is upstream (NixOS/nixpkgs#529425).
+- The PC does not send what it built: it would need a key worth `root` (ADR 0087).
+
 ## Learned from the tools
 
 - `closureInfo` takes with a recipe all that it builds: the whole world. So the PC copies the

@@ -6,6 +6,7 @@
   evaluate,
   lib,
   machine,
+  packages,
   ...
 }:
 let
@@ -624,5 +625,16 @@ in
       package: lib.getName package == "sbctl"
     ) environment.systemPackages;
     expected = true;
+  };
+
+  testBuildsTheProgramsOfAServerWithGoAlone = {
+    expr = {
+      inherit (packages.monad-guard.stdenv) hasCC;
+      tools = map lib.getName packages.monad-guard.nativeBuildInputs;
+    };
+    expected = {
+      hasCC = false;
+      tools = [ "go" ];
+    };
   };
 }

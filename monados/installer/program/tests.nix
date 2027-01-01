@@ -461,4 +461,15 @@ in
       };
     };
   };
+
+  testBuildsTheProgramsOfAnInstallationWithGoAlone = {
+    expr = {
+      inherit (packages.installer.stdenv) hasCC;
+      tools = map lib.getName packages.installer.nativeBuildInputs;
+    };
+    expected = {
+      hasCC = false;
+      tools = [ "go" ];
+    };
+  };
 }
