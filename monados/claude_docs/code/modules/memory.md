@@ -40,12 +40,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Benchmark
 
-- `task bench:memory`, about 4 minutes: four machines of 2 GiB, with a swap disk and without, each by default and with the slice.
+- `task bench:memory`, about 6 minutes: machines of 2 GiB, with a swap disk and without, by default and with the slice.
 - The program is fio on a tmpfs of 2560 MiB, which the kernel swaps like the memory of a
-  program; the wait is the 99th percentile of the reads. It runs in `program.service`, in
-  `system.slice`.
-- 2560 MiB kill the program with zram at 50% and still fit in zswap; 2800 fill zswap
-  (trial).
+  program; the wait is the 99th percentile of the reads, kept where the default is killed too.
+- 2560 MiB kill the program with zram at 50% (trial), and do not always fit in zswap: 16 of 87 runs wrote 111 to 494 MiB.
 - The machines without a swap disk run only data that shrink to a third (ADR 0019): a
   tmpfs is freed when its unit exits, not at the kill, so the kernel goes on to kill
   other processes (pinned source, `mm/oom_kill.c`).
@@ -54,28 +52,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `/system.slice/program.service`, and when systemd reports a kill that no line names.
 - `SHELL_TIMEOUT`, 300 seconds on the shell of the driver: a command whose shell is gone
   fails then, not at the 20 minutes of the test, which names no command (ADR 0020).
-- It is a workaround, noted in the root `README.md` with NixOS/nixpkgs#604564, until the
-  driver has a timeout of its own. Only `QemuMachine` has `shell`, which ty checks only
-  in CI.
+- It is a workaround until the driver has a timeout of its own (root `README.md`, NixOS/nixpkgs#604564).
 - The swap is a disk of its own, held to the speed of a SATA SSD. A NixOS test turns
   every swap off with `mkOverride 10`, so the benchmark sets it with `mkOverride 5`.
 - `vm.panic_on_oom = 0`, where a NixOS test sets 2 and stops at the first kill: here a
-  kill is a result, and the check of the kernel log or the shell timeout fails any other
-  one.
+  kill is a result, and the kernel log or the shell timeout fails any other.
 - The limits, seen to fail with zswap off and zram at 50%: with data that shrink to a
   third, the swap disk gets at most half of the writes of the default, and the program
   runs without a swap disk.
 - The program must run with a swap disk too, since a killed one writes little.
-- Data that do not shrink have no limit: their writes move too much between runs.
-- An entry of the history opens when the writes with data that shrink move by 500 MiB or
-  more, or a program is killed or no longer is (`claude_docs/code/benchmarks.md`).
 
 ## Open points
 
+- No limit on the wait without a swap disk: set it from its first ten runs, twice the worst. Nor on data that do not
+  shrink, whose writes move too much.
+- The p99 falls to 0.46 where the whole work takes 0.91: the sum of the waits, with a true clock, once a choice leans on it.
 - `systemd-oomd` watches nothing (evaluated): only the kernel stops a runaway.
 - Real hardware is not tested.
 - The shell timeout never fires in CI: a green run shows only that 300 seconds are
-  enough. The pinned driver raised `TimeoutError` on a socket that does not answer
-  (trial).
-- Why the program sometimes takes about 50 seconds to exit after its kill is not proven.
+  enough. The pinned driver raised `TimeoutError` on a silent socket (trial).
+- Why the program at times takes 50 seconds to exit once killed is not proven.
 - Hibernation with more data than 1.3 times the RAM is not tried.

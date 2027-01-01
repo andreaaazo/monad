@@ -52,6 +52,7 @@ const (
 	restart    = "restart the server and run the replace again"
 	saveDate   = "mv /" + results + "large.json.new /" + results + "large.json"
 	shutFast   = "dmsetup remove --retry integrity-fast-0"
+	shutLarge  = "dmsetup remove --retry large-2"
 	shutRest   = "dmsetup remove --retry integrity-system-2"
 	shutRoot   = "dmsetup remove --retry integrity-system-0"
 	single     = btrfs + "allocation/system/single/total"
@@ -81,11 +82,11 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 	)
 	mirrors := append([]string{
 		readable, signatures, tryFast, trySystem, dropFast, shutFast, dropSystem, shutRoot,
-		nameE, stopE, partitions, "make e",
+		nameE, stopE, partitions, settled, "make e",
 	}, newCopies...)
 	checks := []string{readable, signatures, trySystem, askKey, keyOpens, reach, tryFast}
 	formats := append([]string{
-		nameE, stopE, partitions, "make e", addKey, addSystem,
+		nameE, stopE, partitions, settled, "make e", addKey, addSystem,
 	}, begins()[1:]...)
 	copies := []string{copyLarge, emptied, mirrored, leave, reread}
 	running := slices.Concat(checks, []string{moveLarge, dropRest, shutRest}, formats, copies)
@@ -107,7 +108,7 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 		"the fast data that a reboot left closed": {
 			slices.Concat([]string{
 				readable, signatures, tryFast, trySystem, askFast, fmt.Sprintf(goesBack, ""),
-				runFast, tryFast, nameE, stopE, partitions, "make e",
+				runFast, tryFast, nameE, stopE, partitions, settled, "make e",
 			}, newCopies, []string{startFast, bootAgain}), *closed("1024000"),
 		},
 		"a disk of a btrfs, and a spare": {append(running, dropOld), *volume(nil)},

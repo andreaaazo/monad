@@ -126,8 +126,11 @@ Versions: Linux 6.18.71, NixOS 27.05.20261228.c4761e9, btrfs-progs 7.3, cryptset
 
 ## History
 
-An entry is added when a setting or the list of the measures changes, or when a
-result that does not depend on the speed of the machine moves by at least 10%.
+An entry is added when a setting, the list of the measures or the ruler changes,
+or when a result that does not depend on the speed of the machine moves by at
+least 10%. The ruler is the code that measures, the machines it runs on with the
+NixOS beside monados, and the programs it writes: when it changes, no result is
+called better or worse.
 The other results are compared only with those of the same processor, through
 their difference from the default of the same run, shown in brackets.
 
@@ -135,17 +138,17 @@ their difference from the default of the same run, shown in brackets.
 
 Measured on `Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz` and not on `Intel(R) Xeon(R) 6975P-C`: the speeds are not compared.
 
+Ruler:
+
+- Firefox written from `162.0.1` to `162.0.2`
+
 Versions:
 
 - Linux from `6.18.68` to `6.18.71`
 - NixOS from `27.05.20261216.23bf328` to `27.05.20261228.c4761e9`
 - cryptsetup from `2.8.8` to `2.8.9`
 
-| Measure | Where | Before | After | |
-| --- | --- | --- | --- | --- |
-| One NVMe: Space of the programs | monados | 209 MiB | 277 MiB | worse |
-| Two NVMe, the system: Space of the programs | monados | 209 MiB | 277 MiB | worse |
-| One NVMe and its partner, an HDD: Space of the programs | monados | 209 MiB | 277 MiB | worse |
+The ruler changed: nothing here is called better or worse.
 
 ### 2026-12-27, `31ac12d637fd`
 
@@ -215,6 +218,10 @@ No result moved clearly.
 
 ### 2026-12-25, `0aa6684370ca`
 
+Ruler:
+
+- measures from `5163b24fadef` to `0aa6684370ca`
+
 Measures removed:
 
 - Three HDDs, the large data on RAID5: Large file, written
@@ -226,19 +233,7 @@ Measures removed:
 - Three HDDs, the large data on RAID5: 4 KiB read, median wait
 - Three HDDs, the large data on RAID5: 4 KiB writes, each synced
 
-| Measure | Where | Before | After | |
-| --- | --- | --- | --- | --- |
-| Two NVMe, the system: Large file, written | monados | 366 MiB/s (−10%) | 370 MiB/s (−32%) | worse |
-| Two NVMe, the system: CPU to write 1 GiB | monados | 6.21 s (+47%) | 6.08 s (+72%) | worse |
-| Two NVMe, the system: 4 KiB random writes | monados | 3688 per second (+3%) | 2974 per second (−19%) | worse |
-| Two NVMe, the fast data: Large file, written | Plain NixOS | 450 MiB/s (+10%) | 462 MiB/s (−15%) | worse |
-| Two NVMe, the fast data: Large file, written | monados | 505 MiB/s (+23%) | 510 MiB/s (−6%) | worse |
-| Two NVMe, the fast data: CPU to write 1 GiB | Plain NixOS | 5.45 s (+29%) | 5.40 s (+53%) | worse |
-| Two NVMe, the fast data: CPU to write 1 GiB | monados | 3.92 s (−7%) | 3.86 s (+9%) | worse |
-| One NVMe and its partner, an HDD: Programs, written | Plain NixOS | 108 MiB/s (+4%) | 110 MiB/s (+15%) | better |
-| One NVMe and its partner, an HDD: CPU to write 1 GiB | Plain NixOS | 4.68 s (+34%) | 4.12 s (+20%) | better |
-| Three HDDs, the large data: CPU to write 1 GiB | Plain NixOS | 6.33 s (+81%) | 5.13 s (+49%) | better |
-| Three HDDs, the large data: CPU to read 1 GiB | monados | 2.27 s (−11%) | 1.65 s (−35%) | better |
+The ruler changed: nothing here is called better or worse.
 
 ### 2026-12-25, `5163b24fadef`
 
