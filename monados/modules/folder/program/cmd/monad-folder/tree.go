@@ -172,6 +172,9 @@ func offers(ctx context.Context, given *settings) error {
 
 	return given.hearing(ctx, word, func(state *state, _ bool) error {
 		found, err := state.offers(ctx, given, word)
+		if err == nil {
+			err = state.History.Offer(ctx, found.Here, found.Base, found.Tree)
+		}
 		if err != nil {
 			return err
 		}
@@ -293,6 +296,9 @@ func (state *state) becomes(
 	}
 	if err == nil {
 		err = state.Copy(ctx, word.Tree, given.tree())
+	}
+	if err == nil {
+		err = state.History.Offer(ctx)
 	}
 
 	return err
