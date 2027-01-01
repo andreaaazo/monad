@@ -47,7 +47,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   network.
 - With a data disk out it fails until it is back.
 - A cut between `test` and `switch`: the version tested has no root, and is fetched again.
-- Details: `claude_docs/code/modules/nix.md`.
+- Details: `claude_docs/code/modules/nix/leftovers.md`.
 
 ## Rejected
 

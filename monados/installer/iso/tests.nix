@@ -818,6 +818,16 @@ in
     };
   };
 
+  testHoldsNoDiskOfAnOldCache = {
+    expr = lib.elem "bcache-tools" (
+      map lib.getName (
+        iso.config.services.udev.packages
+        ++ iso.config.boot.initrd.services.udev.packages
+      )
+    );
+    expected = false;
+  };
+
   testCarriesNoFormatter = {
     expr = lib.elem "nixfmt" (
       map lib.getName (program null).environment.systemPackages

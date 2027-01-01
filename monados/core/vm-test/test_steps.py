@@ -270,6 +270,34 @@ class Cutting(unittest.TestCase):
             ],
         )
 
+    def test_a_server_mended_by_what_it_says_is_read(self) -> None:
+        read = mock.Mock(return_value=steps.SILENT)
+        self.assertEqual(
+            [
+                difference.split(" is ")[0]
+                for difference in steps.mend_a_version(read)
+            ],
+            [
+                "rooted",
+                "with-no-part",
+                "names-the-part",
+                "repaired",
+                "with-the-part-back",
+                "with-no-whole",
+                "names-the-whole",
+                "with-the-whole-back",
+                "with-a-root-of-nothing",
+                "with-an-older-version-lost",
+                "names-the-older",
+                "wider-than-a-terminal",
+                "with-the-older-given-up",
+                "weekly-cleanup",
+                "with-no-database",
+                "names-the-database",
+                "with-the-database-back",
+            ],
+        )
+
     def test_a_host_with_no_way_in_is_not_cut(self) -> None:
         read = mock.Mock()
         host = SimpleNamespace(key="")
@@ -282,9 +310,10 @@ class Cutting(unittest.TestCase):
             cut_an_update=mock.Mock(return_value=["a path"]),
             break_a_version=mock.Mock(return_value=["a version"]),
             lose_the_data=mock.Mock(return_value=["a root"]),
+            mend_a_version=mock.Mock(return_value=["a repair"]),
         ):
             told = steps.cut_a_server(mock.Mock(), mock.Mock(), self.host)
-        self.assertEqual(told, ["a path", "a root", "a version"])
+        self.assertEqual(told, ["a path", "a root", "a version", "a repair"])
 
     def test_what_the_cut_broke_ends_the_test(self) -> None:
         host = steps.Host(
