@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # How the installer spares the files of the disks that stay
 
 `internal/installation/shared.go`: one rule for every role, since a disk joined to others takes
-their files with it when it is erased. What a disk shares is read by `machine.md` (`Members`, `Built`, `Locks`).
+their files with it when it is erased. What a disk shares: `machine/holds.md`.
 
 | What the disk to erase holds | What the installer does |
 | --- | --- |
@@ -34,8 +34,8 @@ nothing.
 | --- | --- | --- |
 | btrfs | `num_devices`, by `btrfs inspect-internal dump-super` (btrfs-progs 7.3, `print-tree.c`) | `dev_item.uuid`: a whole copy counts once |
 | RAID of Linux | `Raid Devices`, by `mdadm --examine` (mdadm 4.6, `super1.c`, `super0.c`) | `Device Role`, or the line `this` of metadata 0.90: `--export` tells neither. A spare or a replacement is no part, and alone it loses nothing; a journal is no part |
-| LVM | `pv_count`, by `pvs` of the whole group (LVM 2.03.41, `columns.h`) | `pv_uuid` |
-| ZFS, bcachefs, bcache, Stratis, the RAID of a firmware, a volume in use with no group written on it (`pv_in_use`) | nobody here | the question says that the set does not say it |
+| LVM | `pv_count`, by `pvs` of the whole group (LVM 2.03.41, `columns.h`), 0 on one of two copies | `pv_uuid` |
+| ZFS, bcachefs, bcache, Stratis, VMFS, the disks of Windows, the RAID of a firmware, a volume in use with no group written on it (`pv_in_use`) | nobody here | the question says that the set does not say it |
 
 - It names the missing disks when the set does: LVM alone, by `pv_device_id`, written when the group was made with a file
   of devices. Its `/dev/sdX` is not told, since another disk may have it now; btrfs and md keep no name.
@@ -51,5 +51,5 @@ nothing.
 ## Open points
 
 - Locked files hide a set whose other disks are all unplugged too.
-- Not known: the pools and the dynamic disks of Windows, and VMFS over more disks.
+- Not tried: a true disk of Storage Spaces, and of VMFS, whose UUID its parts share (vmfs-tools, `vmfs_lvm.c`).
 - A disk under 1 GiB that is not USB is not listed (`machine.go`): of a set that says its parts, it counts as missing.
