@@ -6,6 +6,7 @@ import importlib
 import sys
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 sys.path.append(str(Path(__file__).resolve().parents[3] / "benchmarks"))
 limits = importlib.import_module("limits")
@@ -20,10 +21,32 @@ LAYOUTS = {
 }
 RUN: dict[str, float] = dict.fromkeys(limits.ALL_MEASURES, 100.0)
 OURS: dict[str, float] = {**RUN, "programs space": 50.0}
-XEON = limits.GRANITE_RAPIDS
-EMERALD = limits.EMERALD_RAPIDS
+EPYC, GENOA, TURIN = "25-1", "25-17", "26-2"
+XEON, EMERALD, ICE_LAKE = "6-173", "6-207", "6-106"
 UNSEEN = "19-1"
-EPYC = limits.MILAN
+OWN_LIMITS_OF_2026: dict[str, dict[tuple[str, str], float]] = {
+    EPYC: {},
+    GENOA: {},
+    TURIN: {},
+    XEON: {
+        ("One NVMe", "read cpu"): 0.6,
+        ("Two NVMe, the system", "programs written"): 0.5,
+        ("Two NVMe, the system", "read cpu"): 0.5,
+        ("Two NVMe, the system", limits.SYNCED): 0.35,
+    },
+    EMERALD: {
+        ("One NVMe", limits.SYNCED): 0.6,
+        ("Two NVMe, the system", limits.SYNCED): 0.25,
+    },
+    ICE_LAKE: {
+        ("One NVMe", limits.SYNCED): 0.65,
+        ("Two NVMe, the system", "programs written"): 0.5,
+        ("Two NVMe, the system", "read cpu"): 0.65,
+        ("Two NVMe, the system", "random read"): 0.65,
+        ("Two NVMe, the system", limits.SYNCED): 0.25,
+    },
+}
+judged_as_in_2026 = mock.patch.object(losses, "OWN_LIMITS", OWN_LIMITS_OF_2026)
 
 
 def table(*columns: str) -> dict[str, Any]:

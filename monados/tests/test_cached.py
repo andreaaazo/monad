@@ -65,7 +65,7 @@ OURS = {
         "mesa",
         "monad-folder",
         "persistence-create-directories",
-        "plymouth-initrd-fonts",
+        "plymouth",
         "security-wrapper-fusermount3-x86_64-unknown-linux-musl",
         "xdg-desktop-portal",
         "xdg-desktop-portal-gtk",

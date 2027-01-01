@@ -17,6 +17,7 @@ package. What each measures: its slice's doc
 
 | File | What it holds |
 | --- | --- |
+| `clock.py` | the clock of the processor |
 | `history.py` | when a run opens an entry, and its page |
 | `ruler.nix` | the hashes of the ruler |
 | `compare.py` | two commits side by side (`claude_docs/topics/ci/compare.md`) |
@@ -59,7 +60,7 @@ package. What each measures: its slice's doc
 - Two files (the user decided): `machines.nix` has the machines, `measures.py` what is
   measured and the table; a long one keeps the table and imports a file a topic, as
   `network`; a second benchmark names its own after its part, as `server.nix`, and may
-  import `measures.py`. Nix only adds the line that calls it.
+  import `measures.py`.
 - What the Python needs is in `/etc/benchmark.json` of each machine, from the evaluated
   configuration.
 - What needs no machine, the step that turns a run red too, has unit tests beside it, in

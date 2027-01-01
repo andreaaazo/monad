@@ -116,6 +116,7 @@ func (from *pair) makes(files map[string]string, parents ...string) string {
 	if err != nil {
 		from.tb.Fatal(err)
 	}
+	from.desk.Delete("hosts")
 	for file := range files {
 		from.desk.Delete(file)
 	}
