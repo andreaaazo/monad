@@ -46,8 +46,6 @@ What else differs from a real server:
 - To empty the cache of a disk costs nothing here, and time on a real one: a
   layout that does it more often looks better than it is, most of all in the
   synced writes.
-- Each journal of dm-integrity has about 20 MiB, as its partition is small, and
-  64 MiB on a real server.
 - An NVMe says that its blocks are of 512 bytes, as many real ones do, and an
   HDD of 4096: plain NixOS encrypts by that size, the larger in a mirror of
   both.
