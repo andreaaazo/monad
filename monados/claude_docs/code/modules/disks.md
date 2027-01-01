@@ -43,7 +43,7 @@ What the layouts share, and the one of a workstation. Its parts:
 | File | What it holds |
 | --- | --- |
 | `options.nix` | the schema: the disks, `hibernation`, `battery`, the type of a disk, and `reservedSize`, which the layout computes and the installer reads |
-| `workstation.nix`, `places.nix` | the layout of a workstation; where any layout mounts its data and ESPs |
+| `workstation.nix`, `places.nix` | the layout of a workstation; where any layout mounts its data and ESPs, and that persistence is on |
 | `report.nix` | `aes` and `memoryBytes`, from the facter report |
 | `keys.nix` | where the keys of the data are |
 | `legs.nix` | a server's disks, their partitions and legs, and the names of its units |
