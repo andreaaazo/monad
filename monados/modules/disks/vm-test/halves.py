@@ -23,6 +23,7 @@ from steps import (
     member,
     partitions,
     pull_under_writes,
+    roomy,
     run_apart,
     unhealthy,
     whole,
@@ -52,8 +53,26 @@ def runs(machine: QemuMachine, serial: str) -> None:
     )
 
 
+def light(machine: QemuMachine) -> None:
+    legs = machine.succeed("dmsetup table --target integrity").splitlines()
+    heavy = [leg for leg in legs if "journal_sectors:16072" not in leg]
+    if not legs or heavy:
+        message = f"each leg has a journal of 8 MiB, but {heavy} of {legs}"
+        raise AssertionError(message)
+    queued = [
+        line
+        for line in machine.succeed("dmsetup table --target crypt").splitlines()
+        if "no_read_workqueue" not in line
+    ]
+    if queued:
+        message = f"what lies on two fast disks reads with no queue: {queued}"
+        raise AssertionError(message)
+
+
 def brings_an_old_disk_back(machine: QemuMachine) -> None:
     boot(machine)
+    roomy(machine)
+    light(machine)
     pull_under_writes(machine, "a")
     machine.shutdown()
     boot(machine, fast=False)
