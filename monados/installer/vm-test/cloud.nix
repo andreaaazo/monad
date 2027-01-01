@@ -157,12 +157,13 @@ let
 
   hanging = hostPkgs.runCommand "hanging" { } ''
     cp --recursive --no-preserve=mode ${repository} "$out"
-    substituteInPlace "$out/modules/boot/grub.nix" \
-      --replace-fail 'declare -A needs' 'if [[ -e $out/lzma_decompress.img ]]; then
-        chmod u+w "$out/lzma_decompress.img"
-        printf "\353\376" | dd of="$out/lzma_decompress.img" conv=notrunc
-      fi
-      declare -A needs'
+    substituteInPlace "$out/modules/boot/bios.nix" \
+      --replace-fail 'MONAD_PLATFORM = platform;' 'MONAD_PLATFORM = platform.overrideAttrs (old: {
+        buildCommand = old.buildCommand + "
+          chmod u+w $out/lzma_decompress.img
+          printf \"\\353\\376\" | dd of=$out/lzma_decompress.img conv=notrunc
+        ";
+      });'
   '';
 
   device = hostPkgs.writeText "desk.json" (builtins.toJSON (import ./device.nix));
