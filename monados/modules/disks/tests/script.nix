@@ -11,18 +11,29 @@
   ...
 }:
 let
-  lacks = {
+  another = {
     compiler = _: prev: {
       writers = prev.writers // {
         makeScriptWriter = prev.writers.makeScriptWriter.override {
-          makeBinaryWrapper = throw "The format asks for the compiler.";
+          makeBinaryWrapper = prev.hello;
         };
       };
     };
-    zfs = _: _: { zfs = throw "The format asks for ZFS."; };
+    zfs = _: prev: { zfs = prev.hello; };
   };
 
-  made = script: (builtins.tryEval script.drvPath).success;
+  holding =
+    overlays: host:
+    machine {
+      inherit host;
+      settings.nixpkgs = { inherit overlays; };
+    };
+
+  format = { config, ... }: config.system.build.diskoScript.drvPath;
+
+  formatOfDisko =
+    { config, pkgs, ... }:
+    (config.disko.devices._scripts { inherit pkgs; }).diskoScript.drvPath;
 in
 {
   testMakesTheFormatOfEachRoleWithNoCompilerAndNoZfs = {
@@ -30,37 +41,29 @@ in
       lib.mapAttrs
         (
           _: host:
-          lib.mapAttrs (
-            _: lack:
-            made
-              (machine {
-                inherit host;
-                settings.nixpkgs.overlays = [ lack ];
-              }).config.system.build.diskoScript
-          ) lacks
+          format (holding [ ] host) == format (holding (lib.attrValues another) host)
         )
         {
           cloud = cloudHost { };
           server = serverHost { };
           workstation = example;
         };
-    expected = lib.genAttrs [ "cloud" "server" "workstation" ] (_: {
-      compiler = true;
-      zfs = true;
-    });
+    expected = {
+      cloud = true;
+      server = true;
+      workstation = true;
+    };
   };
 
   testTheScriptOfDiskoStillAsksForBoth = {
     expr = lib.mapAttrs (
-      _: lack:
-      let
-        inherit (machine { settings.nixpkgs.overlays = [ lack ]; }) config pkgs;
-      in
-      made (config.disko.devices._scripts { inherit pkgs; }).diskoScript
-    ) lacks;
+      _: overlay:
+      formatOfDisko (holding [ ] example)
+      != formatOfDisko (holding [ overlay ] example)
+    ) another;
     expected = {
-      compiler = false;
-      zfs = false;
+      compiler = true;
+      zfs = true;
     };
   };
 }

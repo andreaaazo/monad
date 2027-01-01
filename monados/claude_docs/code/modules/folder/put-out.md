@@ -29,7 +29,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   comment is lost, and the question says so.
 - It refuses this very machine, a person of a server left with no key, and what `Look.Tells` refuses.
 - Out wins (`claude_docs/code/modules/folder/joining.md`). `Look.Went` names the change that put it out, never a join that carries it.
-- Terminals say for a day who went out, by whose word (`internal/look/came.go`).
+- Terminals say for a day who went out, by whose word (`came.md`).
 
 ## What the rest works on
 
