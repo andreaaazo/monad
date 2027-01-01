@@ -51,6 +51,15 @@ func (home *home) gives() {
 	}
 }
 
+// forces signs a file by hand, whatever a look would say of it.
+func (home *home) forces(file string) {
+	home.Git("add", "--force", file)
+	home.Git("commit", "--quiet", "--no-gpg-sign", "--message", "a file by hand")
+	home.Git("-c", "gpg.format=ssh", "-c", "user.signingKey="+home.Secret(), "commit",
+		"--quiet", "--amend", "--gpg-sign", "--no-edit")
+	home.Git("update-ref", shared, "HEAD")
+}
+
 // signedOn signs the last change again, as on another day.
 func (home *home) signedOn(day string) {
 	home.Shell("GIT_COMMITTER_DATE=" + day + "T12:00:00 git -c gpg.format=ssh " +
