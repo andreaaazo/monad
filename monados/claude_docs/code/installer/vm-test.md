@@ -22,12 +22,12 @@ The installer in virtual machines, and its answers. ISO:
 | `emulator.nix` | the QEMU of both |
 | `cloud.nix`, `cloud-host.nix`, `cloud.py` | `cloud-uefi`, `cloud-bios`, `cloud-mended`: `claude_docs/code/installer/vm-test/cloud{,-bios,-mended}.md` |
 | `steps.py` | the steps that two share, and the answers |
-| `answers.py`, `answers-test.nix` | the real interview, with and without another machine, and what the steps wait for, in `test:unit` |
+| `answers.py`, `answers-test.nix` | `test:unit`: the real interview, with and without another machine, and what the steps wait for |
 
 `launch` of `steps.py` waits until the shell prints that a run began. Each answer goes by `reply`, which drops the lines
 before it and fails once the installer ended; waits with none between read on. A wait can meet an earlier screen: `answers.py` lets no words of `answer`, `follow` or `hear` stand on two of `server.txt`; the title
 `user` goes with its description, as the word is elsewhere. It does not see words another step hands
-on, the group asked twice (`N` there), nor the format, copy, repair, cloud and workstation screens. `expect` stops at
+on, the group asked twice (`N` there), nor the other screens: the repair's Go must hold its words. `expect` stops at
 once on another value. `readFile` keeps a store file's references, which `fromJSON` refuses (trial).
 
 ## installer-server

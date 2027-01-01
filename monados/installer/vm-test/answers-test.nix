@@ -17,6 +17,13 @@ let
     fileset = lib.fileset.fileFilter (file: file.hasExt "py") ./.;
   };
 
+  said = lib.fileset.toSource {
+    root = ../program/internal/installation;
+    fileset = lib.fileset.fileFilter (
+      file: file.hasExt "go" && !lib.hasSuffix "_test.go" file.name
+    ) ../program/internal/installation;
+  };
+
   shared = lib.fileset.toSource {
     root = ../../tests;
     fileset = ../../tests/typed.py;
@@ -39,5 +46,5 @@ pkgs.runCommand "test-installer-answers"
       exit 1
     fi
     PYTHONPATH=${shared} python3 -B ${test}/answers.py "$SHELL" ${lib.getExe questions} ${image} ${machineImage} \
-      ${../program/internal/installation/testdata/server.txt}
+      ${../program/internal/installation/testdata/server.txt} ${said}
   ''
