@@ -38,6 +38,13 @@ type tally struct {
 	unmatched int
 }
 
+// found is what a check met: the legs on which dm-integrity refused a block, and how many reads
+// each one failed.
+type found struct {
+	fails map[string]int
+	met   []string
+}
+
 // CheckArray reads every block of a mirrored array on each of its disks, and keeps when it
 // did, or that it was cut. It waits for what the array is doing.
 func (host *Host) CheckArray(ctx context.Context, layout *Layout, array string) error {
@@ -50,8 +57,10 @@ func (host *Host) CheckArray(ctx context.Context, layout *Layout, array string) 
 	if checkErr == nil {
 		before, checkErr = host.tallies(ctx, machine, set)
 	}
+	var failed map[string]int
+	var deaf error
 	if checkErr == nil {
-		checkErr = host.sweep(ctx, machine, folder)
+		failed, deaf, checkErr = host.listened(ctx, machine, set, folder)
 	}
 	after, countErr := before, error(nil)
 	if before != nil {
@@ -60,14 +69,17 @@ func (host *Host) CheckArray(ctx context.Context, layout *Layout, array string) 
 	met := grown(before, after)
 	differ := machine.count(machine.value(folder, "mismatch_cnt"))
 	if cutErr := cmp.Or(checkErr, countErr, machine.failure); cutErr != nil {
-		return host.cut(context.WithoutCancel(ctx), machine, set.Check, cutErr, met...)
+		return host.cut(context.WithoutCancel(ctx), machine, set.Check, cutErr,
+			found{met: met, fails: failed})
 	}
 	done := result{
 		Full:       host.Now().UTC(),
 		Cut:        time.Time{},
 		Met:        met,
+		Fails:      failed,
 		Mismatches: differ,
 		Lost:       false,
+		Deaf:       deaf != nil,
 		Keys:       0,
 	}
 	if keepErr := host.keep(ctx, set.Check, &done); keepErr != nil {

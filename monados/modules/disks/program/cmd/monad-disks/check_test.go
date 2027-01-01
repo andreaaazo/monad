@@ -22,7 +22,14 @@ const (
 	beingRead = " is being checked: wait, or run sudo mdadm --action=idle /dev/md_"
 	fromTop   = "0 | tee /sys/block/md_fast/md/sync_min"
 	halt      = "idle | tee /sys/block/md_fast/md/sync_action"
+	ear       = "sys/kernel/tracing/instances/monad-disks-md_fast/"
+	earOpens  = "mkdir /sys/kernel/tracing/instances/monad-disks-md_fast"
+	earCloses = "rmdir /sys/kernel/tracing/instances/monad-disks-md_fast"
+	earRoom   = "64 | tee /" + ear + "buffer_size_kb"
+	earHears  = "1 | tee /" + ear + "events/block/block_rq_error/enable"
 	toEnd     = "4611686018427387904 | tee /sys/block/md_fast/md/sync_max"
+
+	aFailure = "  kworker/0:0-10  [000] .....  13.252428: block_rq_error: "
 
 	checkedCut  = `{"full":"2026-12-01T12:00:00Z","cut":"2026-12-24T12:00:00Z"}`
 	fastCheck   = "monad-disks-md-check@md_fast.service"
@@ -88,6 +95,31 @@ func TestStatusNamesADiskWhoseBlocksMdWroteAgain(t *testing.T) {
 		"which a check met": {
 			files: map[string]string{file: met},
 			want:  "fast: whole, but /disk/b" + step + rest,
+		},
+		"which a disk did not read for a check": {
+			files: map[string]string{file: `{"full": "2026-12-01T12:00:00Z",` +
+				`"fails": {"integrity-fast-1 /disk/b": 3, "integrity-fast-1 /disk/old": 9}}`},
+			want: "fast: whole, but /disk/b (failed reads: 3)" + step + rest,
+		},
+		"with a kernel that said nothing of the disks": {
+			files: map[string]string{file: `{"full": "2026-12-01T12:00:00Z", "deaf": true}`},
+			want: "fast: whole, but the kernel did not say which disk fails to read: sudo " +
+				"journalctl --unit " + fastCheck + " says why\n" + rest,
+		},
+		"with a kernel that said nothing of the disks, and one that md says": {
+			files: map[string]string{
+				file:                     `{"full": "2026-12-01T12:00:00Z", "deaf": true}`,
+				fast + "dev-dm-4/errors": "16",
+			},
+			want: "fast: whole, but /disk/a" + step + rest,
+		},
+		"with such a kernel, of a set that is not whole": {
+			files: map[string]string{file: `{"full": "2026-12-01T12:00:00Z", "deaf": true}`},
+			gone:  []string{"disk/a", "disk/a-part2"},
+			want: "fast: not whole\n  /disk/a: the disk is missing\n  the kernel did not say " +
+				"which disk fails to read\nlarge: whole\nsystem: not whole\n  /disk/a: the disk " +
+				"is missing\n",
+			code: 1,
 		},
 		"of both disks, one met by a check that is late now": {
 			files: map[string]string{
@@ -165,7 +197,7 @@ func TestCheckReadsBothCopiesOfAnArray(t *testing.T) {
 	} {
 		synctest.Test(t, func(t *testing.T) {
 			joins(t, reading(map[string]string{fast + "mismatch_cnt": met}), 0, "",
-				append([]string{askA, askB, fromTop, toEnd, begin, askA, askB},
+				append(checked(),
 					writes(result, file)...))
 		})
 	}
@@ -178,7 +210,7 @@ func TestCheckReadsBothCopiesOfAnArray(t *testing.T) {
 		}
 		rotten.prints[askA], rotten.prints[askB] = integrity("7"), integrity("2")
 		rotten.prints[askA+later], rotten.prints[askB+later] = integrity("7"), integrity("3")
-		joins(t, rotten, 0, "", append([]string{askA, askB, fromTop, toEnd, begin, askA, askB},
+		joins(t, rotten, 0, "", append(checked(),
 			append(writes(`{"full":"2026-12-24T12:00:00Z","met":["integrity-fast-1 /disk/b"],`+
 				`"mismatches":128}`, file), "8 | tee /"+fast+"dev-dm-4/errors")...))
 	})
@@ -197,11 +229,15 @@ func TestCheckReadsBothCopiesOfAnArray(t *testing.T) {
 		used.effects[ofSystem.Replace(begin)] = map[string]string{system + "sync_action": "check"}
 		one := ofSystem.Replace(strings.Replace(askB, "fast", "system", 1))
 		used.prints = map[string]string{one: none, spare: none, spare + later: "0 4096 integrity 1"}
-		joins(t, used, 0, "", slices.Concat([]string{
-			one, spare, ofSystem.Replace(fromTop), ofSystem.Replace(toEnd), ofSystem.Replace(begin),
-			one, spare,
-		}, writes(`{"full":"2026-12-24T12:00:00Z","met":["integrity-system-2 /disk/c"]}`,
-			"/"+results+"md_system.json"), []string{"0 | tee /" + system + "dev-dm-2/errors"}))
+		steps := strings.Split(ofSystem.Replace(strings.Join(checked(), "\n")), "\n")
+		steps = slices.Concat([]string{one, spare}, steps[2:len(steps)-2])
+		used.effects[ofSystem.Replace(earOpens)] = map[string]string{
+			ofSystem.Replace(ear) + "trace": "",
+		}
+		kept := writes(`{"full":"2026-12-24T12:00:00Z","met":["integrity-system-2 /disk/c"]}`,
+			"/"+results+"md_system.json")
+		joins(t, used, 0, "", slices.Concat(steps, []string{one, spare}, kept,
+			[]string{"0 | tee /" + system + "dev-dm-2/errors"}))
 	})
 	synctest.Test(t, func(t *testing.T) {
 		waits := reading(nil)
@@ -213,7 +249,7 @@ func TestCheckReadsBothCopiesOfAnArray(t *testing.T) {
 		begun := time.Now()
 		code, text, seen := attempt(t, waits)
 		if took := time.Since(begun); code != 0 || took < time.Minute ||
-			!slices.Equal(seen[:3], []string{askA, askB, fromTop}) {
+			!slices.Equal(seen[:3], []string{askA, askB, earOpens}) {
 			t.Errorf("run() = %d, %q in %v, want it after the recovery", code, text, took)
 		}
 	})
@@ -231,8 +267,8 @@ func TestCheckSaysThatItWasCut(t *testing.T) {
 			"them again, then check it again\n"
 	)
 	keeps := writes(checkedCut, "/"+results+"md_fast.json")
-	counted := []string{askA, askB, fromTop, toEnd, begin, askA, askB}
-	halted := []string{askA, askB, fromTop, toEnd, begin, halt, askA, askB}
+	counted := checked()
+	halted := slices.Insert(checked(), slices.Index(checked(), earCloses), halt)
 	for name, test := range map[string]struct {
 		end, changed map[string]string
 		prints       map[string]string
@@ -276,7 +312,7 @@ func TestCheckSaysThatItWasCut(t *testing.T) {
 		},
 		"md refuses it": {
 			fails: toEnd, want: "a step failed\n",
-			steps: []string{askA, askB, fromTop, toEnd, askA, askB},
+			steps: slices.DeleteFunc(checked(), func(step string) bool { return step == begin }),
 		},
 		"a count that dm-integrity does not give": {
 			fails: askB, want: "a step failed\n", steps: []string{askA, askB},
@@ -329,16 +365,97 @@ func TestACutCheckKeepsWhatItMet(t *testing.T) {
 		cut.changed = map[string]string{
 			fast + "dev-dm-4/errors": "8",
 			results + "md_fast.json": `{"full":"2026-12-01T12:00:00Z",` +
-				`"met":["integrity-fast-0 /disk/a"]}`,
+				`"met":["integrity-fast-0 /disk/a"],"fails":{"integrity-fast-1 /disk/b":2}}`,
 		}
 		cut.prints[askB+later] = integrity("900")
+		cut.effects[begin][ear+"trace"] = aFailure + "8,16 R () 4000128 + 8\n"
 		code, text, seen := attempt(t, cut)
 		want := writes(`{"full":"2026-12-01T12:00:00Z","cut":"2026-12-24T12:00:00Z",`+
-			`"met":["integrity-fast-0 /disk/a",`+
+			`"fails":{"integrity-fast-1 /disk/b":3},"met":["integrity-fast-0 /disk/a",`+
 			`"integrity-fast-1 /disk/b"]}`, "/"+results+"md_fast.json")
 		if code != 70 || !slices.Equal(seen[max(0, len(seen)-len(want)):], want) {
 			t.Errorf("run() = %d, %q after %q, want it to end with %q", code, text, seen, want)
 		}
+	})
+}
+
+// TestACheckCountsTheReadsThatADiskFails is a sector that only the check reads: md mends it, and
+// none of its counts nor of dm-integrity says so. The kernel names the disk and the sector.
+func TestACheckCountsTheReadsThatADiskFails(t *testing.T) {
+	t.Parallel()
+
+	const (
+		fromB  = aFailure + "8,16 R () 4000000 + 128 none,0,0 [-61]\n"
+		lastB  = aFailure + "8,16 RA () 6047999 + 1 none,0,0 [-5]\n"
+		others = aFailure + "8,16 R () 3999999 + 1 none,0,0 [-61]\n" +
+			aFailure + "8,16 R () 6048000 + 8 none,0,0 [-61]\n" +
+			aFailure + "8,32 R () 4000128 + 8 none,0,0 [-61]\n" +
+			aFailure + "8,16 W () 4000128 + 8 none,0,0 [-5]\n"
+	)
+	full := `{"full":"2026-12-24T12:00:00Z"`
+	for name, test := range map[string]struct{ said, kept string }{
+		"of a leg, and not beside it": {
+			"# tracer: nop\n" + fromB + others + lastB,
+			full + `,"fails":{"integrity-fast-1 /disk/b":2}}`,
+		},
+		"of none":                      {"# tracer: nop\n" + others, full + "}"},
+		"in words that it cannot read": {aFailure + "8,16 R\n", full + `,"deaf":true}`},
+		"with a sector that is none":   {aFailure + "8,16 R () many + 8\n", full + `,"deaf":true}`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			synctest.Test(t, func(t *testing.T) {
+				hears := reading(nil)
+				hears.effects[begin][ear+"trace"] = test.said
+				_, _, seen := attempt(t, hears)
+				if kept := writes(test.kept, "/"+results+"md_fast.json"); !slices.Equal(
+					seen[max(0, len(seen)-len(kept)):], kept,
+				) {
+					t.Errorf("run() does %q, want it to end with %q", seen, kept)
+				}
+			})
+		})
+	}
+}
+
+// TestACheckGoesOnWithAKernelThatSaysNothing is each step of the listening that fails: both copies
+// are read all the same, and the result says that no disk could be named.
+func TestACheckGoesOnWithAKernelThatSaysNothing(t *testing.T) {
+	t.Parallel()
+
+	for _, step := range []string{earOpens, earRoom, earHears, earCloses} {
+		t.Run(step, func(t *testing.T) {
+			t.Parallel()
+
+			synctest.Test(t, func(t *testing.T) {
+				deaf := reading(nil)
+				deaf.fails = step
+				code, text, seen := attempt(t, deaf)
+				kept := writes(`{"full":"2026-12-24T12:00:00Z","deaf":true}`,
+					"/"+results+"md_fast.json")
+				if code != 0 || !slices.Contains(seen, begin) ||
+					!slices.Equal(seen[max(0, len(seen)-len(kept)):], kept) {
+					t.Errorf("run() = %d, %q after %q, want %q", code, text, seen, kept)
+				}
+				said := strings.Join(seen, "\n")
+				if !strings.Contains(said, "the kernel does not say which reads fail, since ") {
+					t.Errorf("run() says %q, and not why", said)
+				}
+			})
+		})
+	}
+}
+
+// TestACheckEndsWhatAKilledOneLeft is the folder of a check that had no time to close it.
+func TestACheckEndsWhatAKilledOneLeft(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		left := reading(nil)
+		left.changed = map[string]string{ear + "trace": aFailure + "8,16 R () 4000128 + 8\n"}
+		joins(t, left, 0, "", append(slices.Insert(checked(), 2, earCloses),
+			writes(`{"full":"2026-12-24T12:00:00Z"}`, "/"+results+"md_fast.json")...))
 	})
 }
 
@@ -354,6 +471,13 @@ func TestCheckRefusesWhatIsNotAMirror(t *testing.T) {
 	answers(t, "check-array md_fast", nil, 77,
 		"monad-disks: check-array needs root: run it through sudo\n")
 	answers(t, "check-array", nil, 64, usage)
+}
+
+// checked is what a check of the fast data does, until it writes its result.
+func checked() []string {
+	return []string{
+		askA, askB, earOpens, earRoom, earHears, fromTop, toEnd, begin, earCloses, askA, askB,
+	}
 }
 
 func integrity(unmatched string) string {
@@ -372,6 +496,7 @@ func reading(end map[string]string) *trial {
 		prints: map[string]string{askA: integrity("0"), askB: integrity("0")},
 		effects: map[string]map[string]string{
 			begin: {fast + "sync_action": "check"}, halt: {fast + "sync_action": "idle"},
+			earOpens: {ear + "trace": "# tracer: nop\n"},
 		},
 	}
 }

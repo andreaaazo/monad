@@ -715,7 +715,7 @@ func (machine *server) shut(held *part) []string {
 }
 
 func (machine *server) size(device string) int {
-	return machine.count(machine.value(path.Join(blocks, device), "size"))
+	return machine.count(machine.value(path.Join(blocks, device), sectorsOf))
 }
 
 func (machine *server) stays(layout *Layout, dead, device string) error {

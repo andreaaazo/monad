@@ -260,6 +260,7 @@
       "Description=Have %i asked for again at the next start, unless it begins before"
       "CapabilityBoundingSet="
       "ExecStart=touch --date=@1 /var/lib/systemd/timers/stamp-%i.timer"
+      "InaccessiblePaths=-/sys/kernel/tracing"
     ];
   };
 
@@ -298,6 +299,8 @@
           DeviceAllow=/dev/disk/by-partuuid/${stick} r
           DevicePolicy=closed
           ExecStart=monad-disks try-stick
+          InaccessiblePaths=-/sys/kernel/debug
+          InaccessiblePaths=-/sys/kernel/tracing
           KillMode=mixed
           LockPersonality=true
           MemoryDenyWriteExecute=true
@@ -362,6 +365,8 @@
         ExecStart=monad-disks check-array %i
         ExecStartPre=touch /var/lib/systemd/timers/stamp-%N.timer
         ExecStartPre=sync /var/lib/systemd/timers/stamp-%N.timer
+        ExecStopPost=bash -c '[[ ! -d /sys/kernel/tracing/instances/monad-disks-%i ]] || rmdir /sys/kernel/tracing/instances/monad-disks-%i'
+        InaccessiblePaths=-/sys/kernel/debug
         KillMode=mixed
         LockPersonality=true
         MemoryDenyWriteExecute=true
@@ -436,6 +441,8 @@
       DeviceAllow=block-md rw
       DevicePolicy=closed
       ExecStart=monad-disks return-disks
+      InaccessiblePaths=-/sys/kernel/debug
+      InaccessiblePaths=-/sys/kernel/tracing
       KillMode=process
       LockPersonality=true
       MemoryDenyWriteExecute=true
@@ -557,6 +564,8 @@
             ) partitions}
             DevicePolicy=closed
             ExecStart=monad-disks resume-replace
+            InaccessiblePaths=-/sys/kernel/debug
+            InaccessiblePaths=-/sys/kernel/tracing
             KillMode=process
             LockPersonality=true
             MemoryDenyWriteExecute=true

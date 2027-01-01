@@ -48,6 +48,8 @@ let
 
   stamps = "/var/lib/systemd/timers";
 
+  heard = "/sys/kernel/tracing/instances/monad-disks-%i";
+
   inTurn = {
     ExecStartPre =
       map (program: "${lib.getExe' pkgs.coreutils program} ${stamps}/stamp-%N.timer")
@@ -62,6 +64,10 @@ let
     Type = "oneshot";
     StateDirectory = results;
     CapabilityBoundingSet = [ "CAP_SYS_ADMIN" ];
+    InaccessiblePaths = [
+      "-/sys/kernel/debug"
+      "-/sys/kernel/tracing"
+    ];
     LockPersonality = true;
     MemoryDenyWriteExecute = true;
     NoNewPrivileges = true;
@@ -180,8 +186,10 @@ in
                 // inTurn
                 // {
                   ExecStart = "${lib.getExe' program "monad-disks"} check-array %i";
+                  ExecStopPost = "${pkgs.runtimeShell} -c '[[ ! -d ${heard} ]] || ${lib.getExe' pkgs.coreutils "rmdir"} ${heard}'";
                   BindPaths = [ "/dev/mapper/control" ];
                   DeviceAllow = [ "/dev/mapper/control rw" ];
+                  InaccessiblePaths = [ "-/sys/kernel/debug" ];
                   KillMode = "mixed";
                   PrivateDevices = true;
                   ReadWritePaths = stamps;
