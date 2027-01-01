@@ -13,13 +13,13 @@ The installer in virtual machines, and its answers. ISO:
 
 | File | What it holds |
 | --- | --- |
-| `folder.nix` | a folder: the template, the least lock, given files |
+| `folder.nix`, `device.nix` | a folder: template, least lock, given files; its PC |
 | `node.nix` | the machine of both slices: the ISO's modules, no image, the code |
 | `workstation.nix`, `workstation.py` | `installer-workstation` |
 | `server.nix`, `server.py`, `pair.json` | `installer-server`, its layout; `installer-bios`: `claude_docs/code/installer/vm-test/bios.md` |
 | `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso`: the workstation |
 | `least.nix`, `least.py` | its server: `claude_docs/code/installer/vm-test/least.md` |
-| `emulator.nix` | the QEMU of both |
+| `emulator.nix` | their QEMU |
 | `cloud.nix`, `cloud-host.nix`, `cloud.py` | `cloud-uefi`, `cloud-bios`, `cloud-mended`: `claude_docs/code/installer/vm-test/cloud{,-bios,-mended}.md` |
 | `steps.py` | the steps that two share, and the answers |
 | `answers.py`, `answers-test.nix` | `test:unit`: the real interview, with and without another machine, and what the steps wait for |
