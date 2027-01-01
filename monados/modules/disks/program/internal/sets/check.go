@@ -62,9 +62,15 @@ func (host *Host) CheckArray(ctx context.Context, layout *Layout, array string) 
 	if cutErr := cmp.Or(checkErr, countErr, machine.failure); cutErr != nil {
 		return host.cut(context.WithoutCancel(ctx), machine, set.Check, cutErr, met...)
 	}
-	if keepErr := host.keep(ctx, set.Check, &result{
-		Full: host.Now().UTC(), Cut: time.Time{}, Met: met, Mismatches: differ, Lost: false, Keys: 0,
-	}); keepErr != nil {
+	done := result{
+		Full:       host.Now().UTC(),
+		Cut:        time.Time{},
+		Met:        met,
+		Mismatches: differ,
+		Lost:       false,
+		Keys:       0,
+	}
+	if keepErr := host.keep(ctx, set.Check, &done); keepErr != nil {
 		return keepErr
 	}
 
@@ -132,13 +138,13 @@ func (host *Host) tallies(
 		if !machine.serves(set.Array, held.Name) {
 			continue
 		}
-		said, askErr := host.Read(ctx, "", mapper, "status", held.Name)
+		said, askErr := host.Read(ctx, "", mapper, reports, held.Name)
 		if askErr != nil {
 			return nil, askErr
 		}
 		words := strings.Fields(said)
 		if len(words) <= unmatched {
-			return nil, fmt.Errorf("%w: %s", errUncounted, held.Name)
+			return nil, fmt.Errorf("%w in %s", errUncounted, held.Name)
 		}
 		entry := path.Join(path.Base(machine.entry(set.Array, held.Name)), errorsFile)
 		legs[held.on()] = tally{

@@ -263,7 +263,11 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
 		set, mount := layout.Sets[name], layout.mount(name)
 		found := Set{
-			Name: name, Faults: machine.volume(&set, mount, now), Reads: nil, Fresh: true, Remark: "",
+			Name:   name,
+			Faults: machine.volume(&set, mount, now),
+			Reads:  nil,
+			Fresh:  true,
+			Remark: "",
 		}
 		if set.Array != "" {
 			found.Faults = slices.Concat(
@@ -702,12 +706,6 @@ func (machine *server) offers(layout *Layout, used []string) []string {
 	return []string{fmt.Sprintf(keeps, strings.Join(names, joint), used[0])}
 }
 
-func (machine *server) remember(readErr error) {
-	if machine.failure == nil && readErr != nil {
-		machine.failure = fmt.Errorf("%w: %w", errKernel, readErr)
-	}
-}
-
 func (machine *server) remarks(set *declared, found *Set) {
 	disks := strings.Join(machine.spoiled(set), joint)
 	switch {
@@ -716,6 +714,12 @@ func (machine *server) remarks(set *declared, found *Set) {
 		found.Remark = ", but " + disks + gaveBad + fmt.Sprintf(checkAgain, set.Check.Unit)
 	default:
 		found.Faults = append(found.Faults, disks+gaveBad)
+	}
+}
+
+func (machine *server) remember(readErr error) {
+	if machine.failure == nil && readErr != nil {
+		machine.failure = fmt.Errorf("%w: %w", errKernel, readErr)
 	}
 }
 

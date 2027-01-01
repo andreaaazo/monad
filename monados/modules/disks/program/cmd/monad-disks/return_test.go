@@ -788,6 +788,28 @@ func TestReturnKeepsHowTheDisksPartedUntilTheyJoin(t *testing.T) {
 	})
 }
 
+// TestAReturnedDiskHasNoErrorsOfAnother is a leg that comes in with the count of the one that
+// mdadm copies the superblock from.
+func TestAReturnedDiskHasNoErrorsOfAnother(t *testing.T) {
+	t.Parallel()
+
+	const zero = "0 | tee /" + system + "dev-dm-2/errors"
+	for count, wanted := range map[string]bool{"128": true, "0": false} {
+		test := away()
+		test.effects[enterRest][system+"dev-dm-2/errors"] = count
+		if _, _, seen := attempt(t, test); slices.Contains(seen, zero) != wanted ||
+			!slices.Contains(seen, enterRest) {
+			t.Errorf("with %s errors copied, run() does %q", count, seen)
+		}
+	}
+	stays := away()
+	stays.changed[system+"dev-dm-2/errors"], stays.fails = "8", enterRest
+	if code, _, seen := attempt(t, stays); code != 70 ||
+		!slices.Contains(seen, "a step failed") || slices.Contains(seen, zero) {
+		t.Errorf("run() = %d after %q, want the step that failed", code, seen)
+	}
+}
+
 func apart(test *trial, ran string) {
 	wasIn(test)
 	test.changed[ranFile] = wroteA + "integrity-system-1 /disk/b " + ran
@@ -861,22 +883,6 @@ func asked() (first, whole, last []string) {
 	return []string{backs + "2", raw + "2" + block},
 		[]string{raw + "0" + block, raw + "1" + block},
 		[]string{backs + "3", raw + "3" + block, bits + "3", returnLast}
-}
-
-// TestAReturnedDiskHasNoErrorsOfAnother is a leg that comes in with the count of the one that
-// mdadm copies the superblock from.
-func TestAReturnedDiskHasNoErrorsOfAnother(t *testing.T) {
-	t.Parallel()
-
-	const zero = "0 | tee /" + system + "dev-dm-2/errors"
-	for count, wanted := range map[string]bool{"128": true, "0": false} {
-		test := away()
-		test.effects[enterRest][system+"dev-dm-2/errors"] = count
-		if _, _, seen := attempt(t, test); slices.Contains(seen, zero) != wanted ||
-			!slices.Contains(seen, enterRest) {
-			t.Errorf("with %s errors copied, run() does %q", count, seen)
-		}
-	}
 }
 
 func away() *trial {

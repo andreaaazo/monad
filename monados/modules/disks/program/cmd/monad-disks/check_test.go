@@ -66,9 +66,9 @@ func TestStatusNamesADiskWhoseBlocksMdWroteAgain(t *testing.T) {
 		gave = " gave blocks that did not read, and md wrote them again from the other copy"
 		file = results + "md_fast.json"
 		rest = "large: whole\nsystem: whole\n"
-		step = gave + ": run sudo systemctl start --no-block " + fastCheck + ", and this line goes " +
-			"once it meets no more; if it comes back, have a new disk ready, as that one may be " +
-			"about to die\n"
+		step = gave + ": run sudo systemctl start --no-block " + fastCheck + ", and this line " +
+			"goes once it meets no more; if it comes back, have a new disk ready, as that one " +
+			"may be about to die\n"
 		met = `{"full": "2026-12-01T12:00:00Z", "met": ["integrity-fast-1 /disk/b"]}`
 	)
 	for name, test := range map[string]struct {
@@ -283,12 +283,12 @@ func TestCheckSaysThatItWasCut(t *testing.T) {
 		},
 		"an answer of dm-integrity with no count": {
 			prints: map[string]string{askA: "0 4096 integrity"}, steps: []string{askA},
-			want: "dm-integrity does not say how many blocks did not match: integrity-fast-0\n",
+			want: "dm-integrity does not say how many blocks did not match in integrity-fast-0\n",
 		},
 		"a count that dm-integrity does not give at the end": {
 			prints: map[string]string{askB + later: "0 4096 integrity"},
 			steps:  counted,
-			want:   "dm-integrity does not say how many blocks did not match: integrity-fast-1\n",
+			want:   "dm-integrity does not say how many blocks did not match in integrity-fast-1\n",
 		},
 		"an array that does not run": {
 			gone: []string{fast}, want: "the array does not run\n",
@@ -326,8 +326,11 @@ func TestACutCheckKeepsWhatItMet(t *testing.T) {
 
 	synctest.Test(t, func(t *testing.T) {
 		cut := reading(map[string]string{fast + "sync_max": "4611686018427387904"})
-		cut.changed = map[string]string{results + "md_fast.json": `{"full":"2026-12-01T12:00:00Z",` +
-			`"met":["integrity-fast-0 /disk/a"]}`, fast + "dev-dm-4/errors": "8"}
+		cut.changed = map[string]string{
+			fast + "dev-dm-4/errors": "8",
+			results + "md_fast.json": `{"full":"2026-12-01T12:00:00Z",` +
+				`"met":["integrity-fast-0 /disk/a"]}`,
+		}
 		cut.prints[askB+later] = integrity("900")
 		code, text, seen := attempt(t, cut)
 		want := writes(`{"full":"2026-12-01T12:00:00Z","cut":"2026-12-24T12:00:00Z",`+
