@@ -296,6 +296,22 @@ func Fill(tb testing.TB, folder string, contents map[string]string) {
 	}
 }
 
+// Nix is the one of this machine, with a store in its memory and nothing of its settings.
+func Nix(tb testing.TB) string {
+	tb.Helper()
+
+	const name = "nix"
+
+	nix, err := exec.LookPath(name)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	apart := tb.TempDir()
+
+	return Stand(tb, name, "../trial/testdata/stand", "NIX_CONF_DIR="+apart+" NIX_STATE_DIR="+
+		apart+" NIX_REMOTE='dummy://?read-only=false' exec "+nix+" \"$@\"\n")
+}
+
 // Stand is a program of that name that does what the story, in sh, says. The file that
 // runs is one of this package: one that a test writes may still be open in another one.
 func Stand(tb testing.TB, name, stand, story string) string {
