@@ -6,13 +6,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How the folder takes from another device
 
-What a look does with `refs/devices/<name>`, the last change of each device (ADR 0234). Who fetches it:
-`claude_docs/code/modules/folder/meet.md`. How its files get into the folder:
-`claude_docs/code/modules/folder/arriving.md`. The rest of a look: `claude_docs/code/modules/folder/program.md`.
+What a look does with `refs/devices/<name>`, the last change of each device (ADR 0234). In `claude_docs/code/modules/folder/`:
+who fetches it, `meet.md`; how its files get into the folder, `arriving.md`; the rest of a look, `program.md`.
 
 | Package | What it holds |
 | --- | --- |
-| `internal/look/take.go`, `words.go`, `meet.go`, `guard.go` | what to take; who is in, alone; the first meeting; the bounds |
+| `internal/look/take.go`, `words.go`, `shut.go`, `meet.go`, `guard.go` | what to take; who is in, alone; who gets nothing; the first meeting; the bounds |
 | `internal/rights/` | who may write |
 | `internal/history/join.go`, `graph.go` | a join, a history made again, the note of an arrival |
 
@@ -34,6 +33,12 @@ What a look does with `refs/devices/<name>`, the last change of each device (ADR
   Git gives those words in one line (`unfold`): what goes on over more is of that change alone.
   What counts no more by the change that does not come goes too.
 - A change whose maker has not heard yet waits, as one that clashes. Who is out elsewhere says so, with the line.
+- **While a commit by hand waits nothing comes**, but who a change puts out gets nothing from here at once: the door and the seal leave it
+  out. It is still heard, every ten minutes, as the word may be of a thief: one that was heard alone would win. So each word is believed in
+  this alone, until it comes in, and a line says it. When nobody is left to open it, a server keeps the file that it has. When `shut.json`,
+  which holds them, does not read, nobody gets anything until a look writes it again, and a line says so.
+- **A name with another key is another device**: the old key gets nothing from the word on, as who is put out, also while the two files of
+  `devices/` clash and the owner has not chosen, or while nothing can be judged here.
 
 ## Bounds
 

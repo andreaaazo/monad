@@ -40,8 +40,8 @@ func TestCompleteAsksForTheDiskOfACloudServerByItsPlace(t *testing.T) {
 		t.Errorf("Complete() = %v, %v, want %s", placed, askErr, secondPlace)
 	}
 	offered := []string{
-		"First, 40 GB, pci-0000:00:05.0-scsi-0:0:0:0",
-		"Second, 80 GB, pci-0000:00:06.0, holds partitions",
+		"First, 40 GB, pci-0000:00:05.0-scsi-0:0:0:0\n     holds now: nothing recognized",
+		"Second, 80 GB, pci-0000:00:06.0\n     holds now: partitions of an unknown kind",
 	}
 	if !slices.Equal(human.offered, offered) || human.menu != placeMenu {
 		t.Errorf("Complete() asked %q of %q", human.menu, human.offered)

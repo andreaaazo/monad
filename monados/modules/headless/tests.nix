@@ -89,11 +89,7 @@
         inherit
           ((machine {
             host = serverHost { };
-            settings =
-              { pkgs, ... }:
-              {
-                environment.corePackages = [ pkgs.hello ];
-              };
+            settings = { pkgs, ... }: { environment.corePackages = [ pkgs.hello ]; };
           }).config.environment
           )
           systemPackages

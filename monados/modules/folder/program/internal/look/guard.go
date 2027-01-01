@@ -47,6 +47,9 @@ type Limits struct {
 	// Hold is how many changes of the devices that are in the folder may have, some 1.5 kB of
 	// memory each.
 	Hold int
+	// Wait is how long a state may take to be judged at a command that its owner waits for, or none
+	// for as long as it takes.
+	Wait time.Duration
 }
 
 // back is what the owner types to have a device again as a state held it, with its machine. The
@@ -183,6 +186,9 @@ func (look *Look) guarded(
 	news, err := look.isNew(ctx, tips, taking)
 	if err != nil {
 		return nil, false, err
+	}
+	if !news {
+		look.forgets(taking.says)
 	}
 	if news {
 		note, noteErr := look.ended(visit(tips, taking))

@@ -46,6 +46,10 @@ type Look struct {
 	asked  *question.Question
 	// Outcome is what came of the answer.
 	outcome *question.Outcome
+	// Shut is who another device put out, while a commit by hand waits.
+	shut place.Shut
+	// Unread is why the list of those did not read, and so nobody got anything until this look.
+	unread error
 	// Step is told before each step of an arrival. Only a test sets it.
 	Step func() error
 	// History is the one of the folder.
@@ -79,6 +83,7 @@ func (look *Look) Once(ctx context.Context) error {
 		return err
 	}
 	look.answer, look.asked, look.outcome, look.isThrough = answer, nil, nil, false
+	look.shut, look.unread = shutsOf(look.State)
 	if _, unheard := os.Stat(filepath.Join(look.State, heard)); errors.Is(unheard, fs.ErrNotExist) {
 		err = look.hears(ctx)
 		if err != nil {
@@ -90,6 +95,10 @@ func (look *Look) Once(ctx context.Context) error {
 		return err
 	}
 	open, err := look.concludes()
+	if err != nil {
+		return err
+	}
+	shuts, err := look.closes(ctx)
 	if err != nil {
 		return err
 	}
@@ -107,7 +116,7 @@ func (look *Look) Once(ctx context.Context) error {
 	}
 
 	return notice.Write(filepath.Join(look.State, notices),
-		slices.Concat(said, open, kept(aside, files), late, look.Others))
+		slices.Concat(said, open, shuts, kept(aside, files), late, look.Others))
 }
 
 func (look *Look) compare(

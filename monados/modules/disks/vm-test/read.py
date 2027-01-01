@@ -39,8 +39,8 @@ from steps import (
     run_apart,
     start,
     unhealthy,
-    until,
     whole,
+    wiping,
     written,
     written_at,
 )
@@ -279,13 +279,12 @@ def enters_through_a_cut(machine: QemuMachine) -> None:
 def cuts_the_format(machine: QemuMachine, command: str) -> None:
     first = "$(realpath /dev/disk/by-id/virtio-c)1"
     holds = f"until exec 9<{first}; do sleep 0.01; done; sleep 3"
-    drawn = f"grep --quiet --no-messages drawn {REPLACES}"
+    begun = "test -e /dev/mapper/integrity-fast-0"
     machine.succeed(
         f"({holds}) 2>/dev/null >&2 &",
-        until(command, f"{drawn} && test -e /dev/mapper/integrity-fast-0")
-        + "; pkill monad-disks; wait $! || true",
+        wiping(command, begun) + "; pkill monad-disks; wait $! || true",
         "while pgrep 'monad-disks|integritysetup'; do sleep 0.1; done",
-        f"{drawn} && test -e /dev/mapper/integrity-fast-0",
+        f"grep --quiet drawn {REPLACES} && {begun}",
     )
     unhealthy(machine, "its place stopped before the disk was formatted")
 

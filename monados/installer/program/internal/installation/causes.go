@@ -42,10 +42,10 @@ const (
 func (todo *job) causes(ctx context.Context, failure error) error {
 	var found []error
 	for _, disk := range todo.stoppedDisks(ctx) {
-		found = append(found, stateError(goneText+number(disk.String(), &disk)))
+		found = append(found, stateError(goneText+disk.Numbered(disk.String())))
 	}
 	if todo.stick != nil && todo.lacks(todo.stick) {
-		found = append(found, stateError(goneText+number(nameStick(todo.stick), todo.stick)))
+		found = append(found, stateError(goneText+todo.stick.Numbered(nameStick(todo.stick))))
 	}
 	if todo.lacksMedium(ctx) {
 		found = append(found, todo.cause(mediumText, leftOutText))
