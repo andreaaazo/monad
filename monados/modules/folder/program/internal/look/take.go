@@ -295,7 +295,12 @@ func (look *Look) passes(ctx context.Context, seen *looked, from string, gift *g
 		return nil
 	}
 	next := gift.state
-	if err := look.History.Weigh(ctx, next); err != nil {
+	err := look.History.Weigh(ctx, next)
+	if errors.Is(err, history.ErrMany) {
+		return stays(from, err.Error()+". Both of you may have added to it: move a large file out "+
+			"of the folder, on the machine that has it")
+	}
+	if err != nil {
 		return err
 	}
 	stays, err := look.History.Left(ctx)
@@ -306,6 +311,15 @@ func (look *Look) passes(ctx context.Context, seen *looked, from string, gift *g
 	if err != nil {
 		return err
 	}
+	if stay := onWhatStays(from, files, stays); stay != nil {
+		return stay
+	}
+
+	return look.fits(ctx, seen, from, next)
+}
+
+// onWhatStays refuses files of which one has the place of what stays here.
+func onWhatStays(from string, files []string, stays *history.Left) error {
 	for _, one := range stays.Large {
 		if stands(files, one) {
 			return staysHere(from, one, "is too large for it. Move that one out of the folder")
@@ -321,7 +335,7 @@ func (look *Look) passes(ctx context.Context, seen *looked, from string, gift *g
 		}
 	}
 
-	return look.fits(ctx, seen, from, next)
+	return nil
 }
 
 // stands says whether one of some files has the place of another, or is in it, or around it.
