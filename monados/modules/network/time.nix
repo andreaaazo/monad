@@ -5,23 +5,33 @@
 { config, lib, ... }:
 let
   cfg = config.monad.network;
+
+  clocks = lib.importJSON ./clocks.json;
 in
 {
   config = lib.mkIf cfg.enable {
     monad.persistence.directories = [ "/var/lib/chrony" ];
+
+    networking.hosts = lib.zipAttrs (
+      lib.mapAttrsToList (name: addresses: lib.genAttrs addresses (_: name)) clocks
+    );
 
     services.chrony = {
       enable = true;
       enableMemoryLocking = false;
       enableNTS = true;
       enableRTCTrimming = false;
-      extraConfig = "rtcsync";
-      servers = [
-        "any.time.nl"
-        "nts.netnod.se"
-        "ptbtime1.ptb.de"
-        "time.cloudflare.com"
-      ];
+      extraConfig = lib.concatLines (
+        map (name: "pool ${name} iburst maxntsretry 10 maxsources 1 nts") (
+          lib.attrNames clocks
+        )
+        ++ [
+          "minsources 2"
+          "nocerttimecheck 1"
+          "rtcsync"
+        ]
+      );
+      servers = [ ];
     };
   };
 }

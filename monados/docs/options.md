@@ -1170,7 +1170,7 @@ true
 
 
 
-Whether to enable the state of a machine that nobody watches, told to who enters by SSH or on its screen: each failed service, a clock that no time server has confirmed since the start or for nine hours, each file system with less than a tenth of its room left, and the command that says more\. With no fault it says so in one line\.
+Whether to enable the state of a machine that nobody watches, told to who enters by SSH or on its screen: each failed service, a clock that too few time servers have confirmed since the start or for nine hours, each file system with less than a tenth of its room left, and the command that says more\. With no fault it says so in one line\.
 
 
 
@@ -2163,7 +2163,7 @@ null
 
 
 
-Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, authenticated time, and a firewall with no open port, which lets no ICMP redirect in or out\.
+Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall with no open port, which lets no ICMP redirect in or out\.
 
 
 

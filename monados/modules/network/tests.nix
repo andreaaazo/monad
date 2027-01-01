@@ -39,7 +39,7 @@ let
     };
 in
 {
-  testTakesTheTimeOnlyFromServersThatProveWhoTheyAre = {
+  testFollowsTwoServersThatProveWhoTheyAreWhateverTheDate = {
     expr =
       let
         inherit ((machine { }).config) services;
@@ -48,27 +48,51 @@ in
         inherit (services.chrony)
           enable
           enableNTS
-          extraConfig
           extraFlags
           servers
           ;
+        lines = lib.splitString "\n" (lib.trim services.chrony.extraConfig);
         steps = services.chrony.initstepslew.enabled;
         timesyncd = services.timesyncd.enable;
       };
     expected = {
       enable = true;
       enableNTS = true;
-      extraConfig = "rtcsync";
       extraFlags = [ ];
-      servers = [
-        "any.time.nl"
-        "nts.netnod.se"
-        "ptbtime1.ptb.de"
-        "time.cloudflare.com"
+      lines = [
+        "pool any.time.nl iburst maxntsretry 10 maxsources 1 nts"
+        "pool nts.netnod.se iburst maxntsretry 10 maxsources 1 nts"
+        "pool ptbtime1.ptb.de iburst maxntsretry 10 maxsources 1 nts"
+        "pool time.cloudflare.com iburst maxntsretry 10 maxsources 1 nts"
+        "minsources 2"
+        "nocerttimecheck 1"
+        "rtcsync"
       ];
+      servers = [ ];
       steps = false;
       timesyncd = false;
     };
+  };
+
+  testFindsThreeTimeServersWithNoDnsByIPv4AndByIPv6 = {
+    expr = onEachRole (config: config.networking.hosts);
+    expected =
+      let
+        found = {
+          "127.0.0.2" = [ "example" ];
+          "162.159.200.1" = [ "time.cloudflare.com" ];
+          "192.53.103.108" = [ "ptbtime1.ptb.de" ];
+          "194.0.5.123" = [ "any.time.nl" ];
+          "2001:638:610:be01::108" = [ "ptbtime1.ptb.de" ];
+          "2001:678:8::123" = [ "any.time.nl" ];
+          "2606:4700:f1::1" = [ "time.cloudflare.com" ];
+        };
+      in
+      {
+        cloud = found;
+        server = found;
+        workstation = found;
+      };
   };
 
   testSendsEveryNameToQuad9OverTls = {
