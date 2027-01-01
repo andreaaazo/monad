@@ -118,11 +118,11 @@ mounted in place of `<stick>`, as `/run/media/you/KEYS`, in quotes if it has a s
 nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- <stick>
 ```
 
-It asks for a passphrase twice, then once more to open the copy and compare it with the folder. Take the one of your
-second key, or write a new one on paper: whoever guesses it reads what your machines are made of, and nobody can
-recover it. If it finds a private key in the folder it stops: move that out, since every user of the PC could read it. It
-ends with the name of the copy, `machines-` and the day, and with the older ones to delete: they still hold the keys that
-you took out since.
+The first time it gives the stick a key of its own, and asks for the passphrase that guards it: twice, then once more to
+open it. Take the one of your second key, or write a new one on paper: whoever has the stick and guesses it reads what
+your machines are made of, and nobody can recover it. Later copies ask nothing. If it finds a private key in the folder it
+stops: move that out, since every user of the PC could read it. It ends with the name of the copy, which starts with
+`machines-` and the day, and with the older ones to delete: they still hold the keys that you took out since.
 
 ## Install a Server
 
@@ -718,11 +718,13 @@ the stick is mounted.
    mkdir ~/machines && cd ~/machines
    ```
 
-3. Take the copy back, by its passphrase. What the folder already holds stays as it is. After a wrong passphrase `tar` says
-   `This does not look like a tar archive`, and nothing is written: type it again:
+3. Take the copy back, by its passphrase. `<date>` is all that follows `machines-` in the name of the newest. What the
+   folder already holds stays as it is. Never take a second copy over it: that brings back each machine and key that you
+   took out. After a wrong passphrase `tar` says `This does not look like a tar archive`, and nothing is written: type it
+   again:
 
    ```bash
-   nix --extra-experimental-features 'nix-command flakes' run nixpkgs#age -- --decrypt <stick>/machines-<date>.age | tar --extract --skip-old-files
+   nix --extra-experimental-features 'nix-command flakes' run nixpkgs#age -- --decrypt --identity <stick>/machines.key.age <stick>/machines-<date>.age | tar --extract --skip-old-files
    ```
 
 4. Lend the second key to this PC, since the servers know no other yet, and make one of its own. If the second command
