@@ -141,6 +141,17 @@ func (one *exit) again() error {
 		" in. Once it answers, type again: sudo monad-folder put-out ", notice.Typed(one.name))
 }
 
+// already is a device that is out: what it gave last is let go, as another may have put it out
+// while it put that one out.
+func (one *exit) already(ctx context.Context) error {
+	err := one.tells(ctx, putsWord, &going{Name: one.name}, &left{})
+	if err != nil {
+		return err
+	}
+
+	return one.prints(one.name, " is out already.\n")
+}
+
 // asks says something to the owner, and is the line that they type. A question that nobody reads is
 // a stop, and its last line is kept for the end.
 func (one *exit) asks(ctx context.Context, words ...string) (string, error) {
@@ -391,7 +402,7 @@ func (one *exit) out(ctx context.Context) error {
 		one.holds = one.makesNone("Mend it in "+one.given.Folder, one.Wrong)
 	}
 	if isOut && len(keys) == 0 {
-		return one.prints(one.name, " is out already.\n")
+		return one.already(ctx)
 	}
 	word, err := one.asks(ctx, one.shows(keys), "Put it out? Type yes: ")
 	if err != nil {
