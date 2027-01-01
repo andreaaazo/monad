@@ -17,9 +17,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `etc.nix` | the read-only `/etc`, the assertions on what it needs, and the machine id |
 | `folders.nix` | the workaround for the folders of the system |
 | `home.nix` | the folders of a home: owners, binds, what is refused |
-| `crashes.nix` | the memory of a crashed program, which is not kept |
+| `crashes.nix` | what a crash leaves |
 | `tests.nix` | the unit tests of each refusal, the assertions of `/etc`, crashes, the owners of a home |
-| `vm-test/` | the folders and the machine id across the first boot, a reboot and the switches; `nixos-enter` as an installation runs it |
+| `vm-test/` | folders, machine id and two crashes across the first boot, a reboot and the switches; `nixos-enter` as an installation runs it |
 
 ## How it works
 
@@ -34,9 +34,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Always kept: `/var/lib/nixos`, `/var/lib/systemd`, `/var/log`, `/etc/machine-id`. A
   slice adds its own. The stamps of the timers are in `/var/lib/systemd`, so one missed
   while off starts at the next boot.
-- `Coredump.Storage = "none"`: the memory of a crashed program holds passwords, and by
-  default survives a reboot. The journal gets the stack trace (trial); `gdb` needs
-  `external` and another crash.
+- The entry of a crash holds the program's name, user and signal; the kernel's line and its unit's stay
+  (trial). What would write the rest sees no journal. Why, and how the trace returns:
+  ADR 0250.
 - `/etc/machine-id` is bound by a mount in the initrd, from a file that is `uninitialized`
   until `systemd-machine-id-commit.service` ends: a reboot before it changes the id
   (trial).
