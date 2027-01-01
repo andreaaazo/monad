@@ -61,8 +61,8 @@ in `claude_docs/topics/release.md`.
   import `measures.py`. Nix only adds the line that calls it.
 - What the Python needs is in `/etc/benchmark.json` of each machine, from the evaluated
   configuration.
-- A rule that needs no machine, and the step that turns a run red, have unit tests beside them, in
-  `test_<file>.py`, which `test:unit` finds; each adds `benchmarks/` to its path, since
+- What needs no machine, the step that turns a run red too, has unit tests beside it, in
+  `test_<file>.py`, which `test:unit` finds; each adds `benchmarks/` to its path:
   `python -I` reads no `PYTHONPATH`.
 - The driver checks the script with ty and Ruff, and `tests/python.nix` the types of what it
   imports, with no package but the driver, only when it is built, after the merge
