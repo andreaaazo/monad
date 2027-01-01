@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -754,8 +755,12 @@ type machines struct {
 	meanwhile func()
 	folder    string
 	kept      string
-	asked     int
-	offline   bool
+	// Newest is the lock with the newest release, or none when no input takes it.
+	newest string
+	// On is the lock that it was asked to make newer.
+	on      string
+	asked   int
+	offline bool
 	// Ill is a Nix that cannot work for now.
 	ill bool
 	// Worse is a Nix for which only a file that says GOOD still evaluates.
@@ -822,6 +827,26 @@ func (stand *machines) Makes(ctx context.Context, folder string) (map[string]str
 	}
 
 	return made, nil
+}
+
+// Renews stands for nix flake update: the lock that it finds stays below the newest release.
+func (stand *machines) Renews(_ context.Context, folder, input string) error {
+	if stand.offline {
+		return judge.ErrFetch
+	}
+	if input != "monad" {
+		return judge.Wrong("the folder", input)
+	}
+	old, err := os.ReadFile(filepath.Join(folder, lock))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	stand.on = string(old)
+	if stand.newest == "" {
+		return nil
+	}
+
+	return os.WriteFile(filepath.Join(folder, lock), []byte(stand.newest), 0o600)
 }
 
 // fails is why this Nix does not work, or nothing.

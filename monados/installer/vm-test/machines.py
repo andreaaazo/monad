@@ -18,7 +18,7 @@ from steps import (
     ENDED,
     FOLDER,
     HOST,
-    PASSPHRASE,
+    OPENS_THE_DISK,
     PERSON,
     QUESTION,
     SERIAL_LOGIN,
@@ -80,7 +80,7 @@ KEY = (
 
 LEFT = (
     "ls /tmp/recovery 2>/dev/null;"
-    f" grep --count '{PASSPHRASE}' /var/log/installer.log"
+    f" grep --count '{OPENS_THE_DISK}' /var/log/installer.log"
 )
 
 STARTED = {
@@ -373,7 +373,7 @@ def repair(machine: QemuMachine) -> None:
         "cryptsetup open /dev/disk/by-partlabel/disk-main-system system",
         BOOT,
     )
-    enter(machine, PASSPHRASE)
+    enter(machine, OPENS_THE_DISK)
     expect(
         machine,
         "opened",
@@ -386,7 +386,7 @@ def repair(machine: QemuMachine) -> None:
 def enroll(machine: QemuMachine) -> None:
     answer(machine, "Welcome to NixOS", f"installer enroll {HOST}", BOOT)
     hear(machine, "now asks for its passphrase", QUESTION)
-    enter(machine, PASSPHRASE)
+    enter(machine, OPENS_THE_DISK)
     hear(machine, "The firmware now holds the keys of this machine", QUESTION)
     expect(machine, "disk", "ls /dev/mapper", "control")
 
