@@ -219,34 +219,38 @@ func TestAServerKeepsTheFileOfALostHistory(t *testing.T) {
 	}
 }
 
-// TestSaysWhichServerLosesTheFile is one that takes each file, and has it no more at the next
-// round: once may be a server installed again. A file that this device replaces is not lost.
+// TestSaysWhichServerLosesTheFile is one that takes each file and has it no more at a later round:
+// once may be a server installed again. A file that this device replaces is not lost.
 func TestSaysWhichServerLosesTheFile(t *testing.T) {
 	t.Parallel()
 
-	pcs, server := served(t, desk, lap)
-	one := pcs[desk]
-	one.rounds()
-	one.device.Write("machine", "desk, changed\n")
-	one.signs("a change")
-	for range 2 {
-		one.rounds()
+	for how, holds := range map[string]int{"at each round": 1, "at every other round": 2} {
+		t.Run(how, func(t *testing.T) {
+			t.Parallel()
+
+			pcs, server := served(t, desk, lap)
+			one := pcs[desk]
+			one.rounds()
+			one.device.Write("machine", "desk, changed\n")
+			one.signs("a change")
+			one.rounds()
+			one.rounds()
+			one.saysOnly("of a file that it replaced")
+			one.losesEach(holds)
+			one.saysOnly("of one file lost")
+			one.losesEach(holds)
+			one.losesEach(holds)
+			one.saysOnly("of each file lost", "silent, devices/r2d2.json: r2d2 takes the file of "+
+				"this machine, and has it no more a little later, since "+
+				time.Now().Add(-60*time.Hour).Format(time.DateOnly)+"."+broken)
+			one.later(5 * time.Hour)
+			one.rounds()
+			one.saysOnly("once it kept one for a day")
+			server.empties()
+			one.rounds()
+			one.saysOnly("of one file lost later")
+		})
 	}
-	one.saysOnly("of a file that it replaced")
-	server.empties()
-	one.rounds()
-	one.saysOnly("of one file lost")
-	one.later(25 * time.Hour)
-	since := time.Now().Add(-25 * time.Hour).Format(time.DateOnly)
-	server.empties()
-	one.rounds()
-	one.saysOnly("of each file lost", "silent, devices/r2d2.json: r2d2 takes the file of this "+
-		"machine, and has it no more the next time, since "+since+"."+broken)
-	one.rounds()
-	one.saysOnly("once it keeps one")
-	server.empties()
-	one.rounds()
-	one.saysOnly("of one file lost later")
 }
 
 // TestALossIsToldWhileTheServerAnswers is one that lost each file, then is off for weeks, then
@@ -292,6 +296,25 @@ func TestWhatAServerDidNotTakeIsNotLost(t *testing.T) {
 		one.rounds()
 		one.saysOnly("once it writes")
 	}
+}
+
+// TestAServerThatIsFullIsSaidFirst is one that lost each file, then writes none: of two steps, the
+// one for what it does now.
+func TestAServerThatIsFullIsSaidFirst(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	for range 2 {
+		server.empties()
+		one.rounds()
+	}
+	server.empties()
+	server.lets(".", 0o500)
+	one.rounds()
+	one.saysOnly("of a server that is full now", keepsNone)
+	server.lets(".", 0o700)
 }
 
 // TestLeavesOnlyAWholeFile is a sealed file that this device lost or that a disk spoiled: it
@@ -633,6 +656,19 @@ func TestAServerThatGoesIsNoFullDisk(t *testing.T) {
 	server.opens(one.device.Key)
 	one.rounds()
 	one.saysOnly("of a file that is cut")
+}
+
+// TestAServerThatGoesBeforeItTakesIsNotFull is one that lists its files and is off before the one
+// of this device comes.
+func TestAServerThatGoesBeforeItTakesIsNotFull(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	server.closes()
+	server.most = 1
+	server.opens(pcs[desk].device.Key)
+	pcs[desk].rounds()
+	pcs[desk].saysOnly("of a server that went", neverLeft)
 }
 
 // TestAServerThatGoesHasTheFile is one that takes the file of this device, then is off before it

@@ -27,13 +27,13 @@ what it saw.
 | --- | --- |
 | it does not let this PC in | the first time |
 | it does not write its file (`refused`) | the first time; what the others left is taken all the same |
-| it takes the file and has it no more (`losses`) | twice in a row, while it answers: once is a server installed again |
+| it takes the file and has it no more (`losses`) | twice within a day, while it answers, until it kept one for a day: once is a server installed again |
 | the file of a device does not come whole (`spoiled`) | the third time, whatever the days between; one line for each device |
 | it was never reached, or not for a week | the first time, or after the week |
 
 - **Each is of what the last visit saw**: a server that is off is told as off, whatever it did before.
 - A loss is of a file that the server took: while it refuses, it loses nothing. A PC that does not know this one yet takes its file away too, but
-  once a day, and the next round puts it back.
+  a day after it saw it, so never twice within one.
 - A file that came from another server is asked for again where it was not whole, three times a day, until it is: the disk of that server
   matters before the day of a restore.
 - Once this PC has left its file, a server that goes before it gives the others is not missed.
@@ -48,7 +48,8 @@ what it saw.
 
 ## Open points
 
-- A PC used once a day, beside one that does not know it for days, would read `losses` with no fault of the server. Not seen.
+- A file that lost its content on the server, with its name there, is seen by who takes it alone: with one PC and a stick, at the restore.
+- Who is in may put garbage there by its own hash: nothing is said of it but, after a week, that the device is not heard.
 - A server with a full disk keeps the files of who is out too: they go in the same batch, after the one that it refuses.
 - A clock that was behind, then right, ends the day of a strange file at once.
 - A program killed for memory uses a try, for a day at most.

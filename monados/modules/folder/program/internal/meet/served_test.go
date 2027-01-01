@@ -155,6 +155,17 @@ func (one *carries) leavesAhead(ahead time.Duration) {
 	one.server.Write(mark+"-"+digest(content), content)
 }
 
+// losesEach is a server that loses each file, seen after some rounds, and most of a day after it.
+func (one *carries) losesEach(rounds int) {
+	one.tb.Helper()
+
+	one.server.empties()
+	for range rounds {
+		one.rounds()
+	}
+	one.later(20 * time.Hour)
+}
+
 // opens is the file of the key that opens what the others seal.
 func (one *carries) opens() string { return filepath.Join(one.device.State, opening) }
 

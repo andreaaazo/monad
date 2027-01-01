@@ -109,6 +109,7 @@ type answer struct {
 	Reached time.Time `json:"reached"`
 	Counted time.Time `json:"counted"`
 	Lost    time.Time `json:"lost"`
+	Again   time.Time `json:"again"`
 	// Strange is since when a file is there of a device that this one does not know. It may be
 	// one that came in while this machine was off.
 	Strange map[string]time.Time `json:"strange"`
@@ -117,8 +118,8 @@ type answer struct {
 	// Tries is how often each file did not open since Counted, for a day: what looks like its
 	// fault may be one of this machine, so none is left for ever.
 	Tries map[string]int `json:"tries"`
-	// Kept is the file that it took from this device, and Losses how often in a row it had such a
-	// one no more at the next round, since Lost.
+	// Kept is the file that it took from this device, and Losses how often it had such a one no
+	// more at a later round, since Lost: each less than a day after the one before, Again the last.
 	Kept   string `json:"kept"`
 	Losses int    `json:"losses"`
 	// Closed says that it knows no key of this device.
@@ -390,9 +391,9 @@ func (answer *answer) counts() {
 	}
 }
 
-// lists drops what is known of the files that a server no longer has, and counts how often in a
-// row it lost one that it took from this device. Another device that does not know this one yet
-// takes it away too, but once a day.
+// lists drops what is known of the files that a server no longer has, and counts how often it
+// lost one that it took from this device. Another device that does not know this one yet takes it
+// away too, but a day after it saw it.
 func (answer *answer) lists(names []string) {
 	maps.DeleteFunc(answer.Strange, func(name string, _ time.Time) bool {
 		return !slices.Contains(names, name)
@@ -403,17 +404,17 @@ func (answer *answer) lists(names []string) {
 	maps.DeleteFunc(answer.Tries, func(name string, _ int) bool {
 		return !slices.Contains(names, name)
 	})
-	switch {
-	case answer.Kept == "":
-	case slices.Contains(names, answer.Kept):
+	if !within(answer.Again, day) {
 		answer.Losses = 0
-	default:
-		if answer.Losses == 0 {
-			answer.Lost = time.Now()
-		}
-		answer.Kept = ""
-		answer.Losses++
 	}
+	if answer.Kept == "" || slices.Contains(names, answer.Kept) {
+		return
+	}
+	if answer.Losses == 0 {
+		answer.Lost = time.Now()
+	}
+	answer.Again, answer.Kept = time.Now(), ""
+	answer.Losses++
 }
 
 // settle notes how a round found a server.
@@ -463,7 +464,7 @@ func (answer *answer) text(name string) string {
 		return name + " lets this machine in and does not write its file, so it has an older one " +
 			"or none. Its disk may be full: enter it, and type: df --human-readable /persist"
 	case answer.Losses > 1 && !answer.Missed:
-		return name + " takes the file of this machine, and has it no more the next time, since " +
+		return name + " takes the file of this machine, and has it no more a little later, since " +
 			answer.Lost.Format(time.DateOnly) + "." + broken
 	case !answer.Missed:
 		return ""
