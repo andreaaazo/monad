@@ -57,6 +57,13 @@ const (
 	undone = " runs, but in minutes the server goes back by itself to the version before. For it " +
 		"to stay, over a new connection from another machine, type:\n  nh os switch\n"
 
+	reboots = ". When the server can restart, type:\n  sudo systemctl reboot\n"
+
+	behind = started + " runs, but it is not the last version written: the next restart starts " +
+		tried + ", if a disk took it. When " + tried + " works, restart the server once it can, " +
+		"by sudo systemctl reboot. When it does not, sudo monad-boot confirm " + started +
+		" keeps this one.\n"
+
 	client = "192.0.2.1"
 	own    = "192.0.2.77"
 	disks  = "kept"
@@ -75,11 +82,16 @@ const (
 	noJSON    = "echo no"
 	stay      = "stays"
 	shows     = "status"
+	removes   = "retire"
 	triedLink = "nix/var/nix/gcroots/monad-boot/1-trial"
+	newestAt  = "nix/var/nix/gcroots/monad-boot/newest-"
 	unlike    = "%s: %v, %d: %s"
 	fails     = "exit 1"
 	person    = `{"data":[{"ProcessID":{"data":71},"UnixUserID":{"data":1000}}]}`
 	proc      = "proc"
+	unrun     = "read which version runs: readlink "
+	unwaited  = "read which version waits for a restart: read "
+	wroteSaid = "%s: %v, %d, it wrote %q, and said %q"
 	refs      = `echo ":1.42"`
 	unset     = "4294967295"
 	unit      = "0::/system.slice/nixos-rebuild-switch-to-configuration.service\n"
@@ -253,8 +265,8 @@ func TestATrialSaysWhatToTypeNext(t *testing.T) {
 		},
 		"the version before it, before the restart": {
 			started, "", tried, started + " runs, but the next restart starts " + tried +
-				", once, on trial. For " + started + " to stay instead, type:\n  sudo " +
-				"monad-boot confirm " + started + "\n", "", false, 65,
+				", once, on trial. Only for " + started + " to stay instead, sudo " +
+				"monad-boot confirm " + started + reboots, "", false, 65,
 		},
 	} {
 		host, _ := serves(t, test.runs, test.kept, test.seen)
@@ -262,7 +274,7 @@ func TestATrialSaysWhatToTypeNext(t *testing.T) {
 			restarted(t, host)
 		}
 
-		err := errors.Join(keeps(host, tried),
+		err := errors.Join(links(host, triedLink, tried),
 			os.WriteFile(filepath.Join(host.root, state, paused), []byte(test.waits), 0o600))
 		if err != nil {
 			t.Fatal(err)
@@ -283,6 +295,153 @@ func TestATrialSaysWhatToTypeNext(t *testing.T) {
 	}
 }
 
+func TestAnOlderVersionThatStartedNamesTheLastOneWritten(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct {
+		written map[string]string
+		want    string
+	}{
+		{map[string]string{newestAt + "12": tried, newestAt + "9": started}, prefix + behind},
+		{map[string]string{newestAt + "12": tried, triedLink: other}, prefix + behind},
+		{map[string]string{newestAt + "12": started, newestAt + "9": tried}, ""},
+	} {
+		host, _ := serves(t, started, "", started)
+
+		for link, version := range test.written {
+			err := links(host, link, version)
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+
+		replies(t, host, 0, test.want, stay)
+		replies(t, host, 0, cmp.Or(test.want, prefix+started+" stays: nothing is left to type.\n"),
+			shows)
+	}
+}
+
+func TestAVersionWrittenThatDoesNotReadSaysSo(t *testing.T) {
+	t.Parallel()
+
+	host, _ := serves(t, started, "", started)
+	err := links(host, newestAt+"x", tried)
+
+	said, code := run([]string{stay}, host)
+	if err != nil || code != exitSoftware ||
+		!strings.HasPrefix(said, prefix+"read which version was written last: ") {
+		t.Errorf(unlike, newestAt, err, code, said)
+	}
+}
+
+func TestNoVersionRetiresWhileAnUpdateIsOpen(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		runs, waits, gone, newest, want string
+		trial                           bool
+	}{
+		"an older one running": {runs: started, newest: tried, want: behind},
+		"only tested":          {runs: tried, want: tried + undone},
+		"its restart to come": {
+			runs: tried, waits: tried, want: tried + " runs, and starts once at the next restart",
+		},
+		"its restart to come, the one before it back": {
+			runs: started, waits: tried,
+			want: started + " runs, but the next restart starts " + tried + ", once, on trial. ",
+		},
+		"its second yes to come": {
+			runs: tried, trial: true, want: tried + " runs on trial, but in minutes the server ",
+		},
+		"gone after its restart": {
+			runs: started, gone: tried, want: tried + " did not stay after its restart, so the " +
+				"last version written is from before it. Update again first, to one that stays. " +
+				"Only to give " + tried + " up, and keep " + started + " alone, sudo monad-boot " +
+				"confirm " + started + ", then this command again.\n",
+		},
+	} {
+		host, _ := serves(t, test.runs, "", test.runs)
+		if test.trial {
+			restarted(t, host)
+		}
+
+		err := os.WriteFile(filepath.Join(host.root, state, paused), []byte(test.waits), 0o600)
+		if test.gone != "" {
+			err = errors.Join(err, links(host, triedLink, test.gone))
+		}
+
+		if test.newest != "" {
+			err = errors.Join(err, links(host, newestAt+"12", test.newest))
+		}
+
+		wrote := recording(&host)
+
+		said, code := run([]string{removes}, host)
+		if err != nil || code != exitRefused || *wrote != "" ||
+			!strings.HasPrefix(said, prefix+"nothing was retired: "+test.want) {
+			t.Errorf(wroteSaid, name, err, code, *wrote, said)
+		}
+	}
+}
+
+func TestVersionsRetireOnceNoUpdateIsOpen(t *testing.T) {
+	t.Parallel()
+
+	const stays = ", which runs, starts from now on.\n"
+
+	for name, test := range map[string]struct {
+		prepares func(t *testing.T, host *server) error
+		told     string
+	}{
+		"the last one written": {func(_ *testing.T, host *server) error {
+			return errors.Join(links(*host, newestAt+"12", started),
+				links(*host, newestAt+"9", tried))
+		}, prefix + "only " + started + stays},
+		"the last one confirmed twice": {func(t *testing.T, host *server) error {
+			t.Helper()
+			restarted(t, *host)
+
+			return errors.Join(os.Remove(filepath.Join(host.root, currentPath)),
+				os.Symlink(tried, filepath.Join(host.root, currentPath)),
+				os.WriteFile(filepath.Join(host.root, state, disks), []byte(tried), 0o600))
+		}, prefix + "only " + tried + stays},
+		"no start, as where the installer writes": {func(_ *testing.T, host *server) error {
+			return errors.Join(loses(bootedPath)(host), folds(paused)(host))
+		}, ""},
+	} {
+		host, _ := serves(t, started, "", started)
+		err := test.prepares(t, &host)
+		wrote, told := recording(&host), &strings.Builder{}
+		host.talk = told
+
+		said, code := run([]string{removes}, host)
+		if err != nil || said != "" || code != 0 || *wrote != "--retire"+forGood ||
+			told.String() != test.told {
+			t.Errorf(wroteSaid, name, err, code, *wrote, said+told.String())
+		}
+	}
+}
+
+func TestNoVersionRetiresOnAFactThatDoesNotRead(t *testing.T) {
+	t.Parallel()
+
+	for said, breaks := range map[string]func(host *server) error{
+		unrun:    loses(currentPath),
+		unwaited: folds(paused),
+		blind:    folds(guards),
+	} {
+		host, _ := serves(t, tried, "", tried)
+		err := breaks(&host)
+		wrote := recording(&host)
+
+		got, code := run([]string{removes}, host)
+		if err != nil || code != exitSoftware || *wrote != "" ||
+			!strings.HasPrefix(got, prefix+said) {
+			t.Errorf(wroteSaid, said, err, code, *wrote, got)
+		}
+	}
+}
+
 func TestAVersionBroughtBackCountsAsTheOneThatStarted(t *testing.T) {
 	t.Parallel()
 
@@ -299,7 +458,7 @@ func TestAVersionBroughtBackCountsAsTheOneThatStarted(t *testing.T) {
 
 		restarted(t, host)
 
-		err := errors.Join(keeps(host, tried), running.Return(host.root, started))
+		err := errors.Join(links(host, triedLink, tried), running.Return(host.root, started))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -325,7 +484,7 @@ func TestATrialThatDoesNotReadSaysSo(t *testing.T) {
 	t.Parallel()
 
 	for file, want := range map[string]string{
-		paused: "read which version waits for a restart: read ",
+		paused: unwaited,
 		guards: blind,
 	} {
 		host, _ := serves(t, tried, "", "")
@@ -633,7 +792,7 @@ func sees(found ...session) func() ([]session, error) {
 func unread() map[string]func(host *server) error {
 	return map[string]func(host *server) error{
 		"read which version started: readlink ": loses(bootedPath),
-		"read which version runs: readlink ":    loses(currentPath),
+		unrun:                                   loses(currentPath),
 		"read which versions the disks took: ":  folds(disks),
 		"read whether this start is a trial: ":  loses(line),
 		"read which version started: read ":     folds("returned"),
@@ -730,8 +889,8 @@ func serves(t *testing.T, runs, kept, seen string) (server, time.Duration) {
 	return host, since
 }
 
-func keeps(host server, version string) error {
-	link := filepath.Join(host.root, triedLink)
+func links(host server, name, version string) error {
+	link := filepath.Join(host.root, name)
 
 	return errors.Join(os.MkdirAll(filepath.Dir(link), 0o700), os.Symlink(version, link))
 }
