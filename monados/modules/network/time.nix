@@ -7,6 +7,10 @@ let
   cfg = config.monad.network;
 
   clocks = lib.importJSON ./clocks.json;
+
+  authorities = "/etc/${
+    config.environment.etc."ssl/certs/ca-certificates.crt".target
+  }";
 in
 {
   config = lib.mkIf cfg.enable {
@@ -28,6 +32,8 @@ in
         ++ [
           "minsources 2"
           "nocerttimecheck 1"
+          "nosystemcert"
+          "ntstrustedcerts ${authorities}"
           "rtcsync"
         ]
       );

@@ -524,6 +524,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
 
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
+
 
 
 *Type:*
@@ -640,6 +642,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` data `: media, archives and backups, in ` data `\.
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
+
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
 
 
 
@@ -1980,6 +1984,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
 
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
+
 
 
 *Type:*
@@ -2056,6 +2062,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` data `: media, archives and backups, in ` data `\.
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
+
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
 
 
 
