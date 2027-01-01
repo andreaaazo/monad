@@ -14,8 +14,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Context
 
 `disks-server` measures otherwise: the clock of the processor, the whole wait of a read, an HDD with blocks of 4096
-bytes, disks warmed first. Each limit of speed came from runs by a slow clock, which hid part of what a layer costs. ADRs
-0113, 0119, 0121, 0153 and 0160 stand; this says which runs their rules read.
+bytes, disks warmed first. Its limits came from runs by a slow clock. ADRs 0113, 0119, 0121, 0153 and 0160 stand; this
+says which runs their rules read.
 
 ## Drivers
 
@@ -35,13 +35,15 @@ bytes, disks warmed first. Each limit of speed came from runs by a slow clock, w
 
 - Chosen: B. `runs.csv` starts again with twelve runs of one commit (run 53183973736, its base side; the number after the
   commit is the pair): nine EPYC of three generations, three Xeon. Most limits are tighter.
-- **Three are lower than in 2026: the loss was hidden, and is now seen.** The same stacks on one runner give 0.84 to 0.93
-  of plain NixOS by the old clock, 0.73 to 0.83 by the true one (run 53143651975): another ruler.
+- **Three are lower than in 2026: the loss was hidden, and is now seen.** Our layers add as much to a small read as then:
+  8.1 µs and now 10.5 on an EPYC 7763, 6.7 and 6.6 on a 9V74. Plain NixOS went from 99 and 71 to 20 and 15: each look at
+  `acpi_pm` leaves the machine, on both sides. Since the last run of 2026 (`4557a01f`) neither those layers
+  nor the kernel changed.
   - Small reads, 32 at once: 0.55, from 0.75 on one NVMe and 0.80 on two. The EPYC give 0.62 to 0.77.
   - Small synced writes on one NVMe: 0.65, from 0.75. One Xeon gives 0.65, the others 0.76 to 0.82.
 - Where the rule would give less than in 2026 and no run is past, the number of 2026 stays. Two rows with none get one,
   for noise alone.
-- The large write of an NVMe and its CPU are read by rounds 2 and 3: in three runs of 24 the first was still slow.
+- The large write of an NVMe and its CPU are read by rounds 2 and 3: the first is slow at times.
 - The CPU saved to write the fast data must stay 1.05: 1.08 at worst.
 - It loses on 3 for a generation with fewer than three runs: neutral until then, and `runs-2026.csv` stays its ceiling.
 - Details: `claude_docs/code/modules/disks.md`.
@@ -51,7 +53,7 @@ bytes, disks warmed first. Each limit of speed came from runs by a slow clock, w
 | Option | Loses on | Evidence | Would win if |
 | --- | --- | --- | --- |
 | Status quo | 2 | nine EPYC of nine | the clock moved no share |
-| A | 1 | rows widened by noise | none were noisy |
+| A | 1 | rows widened by noise | – |
 
 ## Risks
 
@@ -65,11 +67,11 @@ bytes, disks warmed first. Each limit of speed came from runs by a slow clock, w
 
 ## Critique
 
-- The way out was shut: limits waited for a judged run, and none could be. Accepted: the first come from Compare.
+- "Lower limits let a slowdown through": the microseconds above answer it.
 
 ## Consequences
 
-- What stays: small reads at 32 on NVMe, 0.62 to 0.77 of plain on an EPYC.
+- What stays: small reads at 32 are 0.62 to 0.77 of plain.
 
 ## Revisit when
 
