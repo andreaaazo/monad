@@ -43,6 +43,38 @@ the version from before or with the new one. Once the cause is gone, run again:
 installer repair trial`
 )
 
+func TestRepairReadsTheLastVersionWhileItIsMounted(t *testing.T) {
+	t.Parallel()
+
+	server := mending(t, func(server *owned) {
+		lacking()(t, server)
+		nix := server.paths.Target + "/nix"
+		server.fake.watch = func(run string) {
+			if run != "umount "+nix {
+				return
+			}
+			if hideErr := os.Rename(nix, nix+".unmounted"); hideErr != nil {
+				t.Error(hideErr)
+			}
+		}
+	})
+	if server.failure != nil {
+		t.Errorf("Repair() = %v", server.failure)
+	}
+}
+
+func TestRepairKnowsADiskOfTheHostByEachOfItsNames(t *testing.T) {
+	t.Parallel()
+
+	const slow = "/dev/disk/by-id/ata-Slow_1"
+	server := mending(t, func(server *owned) {
+		server.replace(udevadm+"/dev/sda", slow, slow+"_longer "+slow)
+	})
+	if server.failure != nil {
+		t.Errorf("Repair() = %v", server.failure)
+	}
+}
+
 func TestRepairWritesANewVersionAndErasesNothing(t *testing.T) {
 	t.Parallel()
 
@@ -814,6 +846,7 @@ func mendingUntil(ctx context.Context, t *testing.T, change func(server *owned))
 		server.fake.answers["chroot"] = keyOf("K") + "\n"
 		server.fake.answers["loadkeys"], server.fake.answers[writeKeyRun] = "", ""
 		server.fake.answers["nix-instantiate"] = `{"role": {"server": {}}}`
+		server.fake.answers["blkid"] = "/dev/sdd1\n"
 		server.fake.answers["ssh-keygen -l"] = "256 " + identity + " no comment (ED25519)\n"
 		partner := "/dev/disk/by-id/nvme-Quick_2"
 		server.decide(t, func(decided *plan) {
@@ -836,10 +869,13 @@ func mendingUntil(ctx context.Context, t *testing.T, change func(server *owned))
 				},
 			}
 			decided.Server = &serverPlan{
-				Layout: &layout.Layout{Partner: &partner, Disks: []layout.Disk{
-					{Device: "/dev/disk/by-id/ata-Slow_1", Set: "fast"},
-					{Device: partner, Set: "none"},
-				}},
+				Layout: &layout.Layout{
+					Partner: &layout.Partner{Device: partner},
+					Disks: []layout.Disk{
+						{Device: "/dev/disk/by-id/ata-Slow_1", Set: "fast"},
+						{Device: partner, Set: "none"},
+					},
+				},
 			}
 		})
 		server.human.types = answering(recovery, "it", "repair")

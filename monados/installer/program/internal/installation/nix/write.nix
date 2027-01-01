@@ -4,3 +4,4 @@
 
 { host, nixpkgs }:
 (import (nixpkgs + "/lib")).generators.toPretty { } (builtins.fromJSON host)
++ "\n"

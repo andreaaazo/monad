@@ -123,7 +123,7 @@ func main() {
 		log.Print(err)
 		os.Exit(exitUsage)
 	case err != nil:
-		log.Print(err)
+		log.Print(plain(err.Error()))
 		os.Exit(exitFailure)
 	default:
 	}

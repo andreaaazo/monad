@@ -23,6 +23,10 @@ let
 
   results = "monad-disks";
 
+  behind = "/run/monad-disks-behind";
+
+  ran = "/run/monad-disks-ran";
+
   check = "monad-disks-md-check@";
 
   trying = "monad-disks-try-stick";
@@ -35,9 +39,9 @@ let
 
   md = server.fastStack == "md";
 
-  mirrors = lib.optionals (!server.alone) (
-    [ "md_system" ] ++ lib.optional md "md_fast"
-  );
+  alone = lib.length server.disks == 1;
+
+  mirrors = lib.optionals (!alone) ([ "md_system" ] ++ lib.optional md "md_fast");
 
   disks = lib.imap0 (index: disk: disk // { n = toString index; }) server.disks;
 
@@ -47,7 +51,8 @@ let
 
   large = inSet "large";
 
-  isPartner = disk: disk.device == server.partner;
+  isPartner =
+    disk: server.partner != null && disk.device == server.partner.device;
 
   partners = lib.filter isPartner disks;
 
@@ -106,6 +111,8 @@ in
 {
   inherit
     active
+    alone
+    behind
     check
     discards
     diskName
@@ -130,6 +137,7 @@ in
     part
     partition
     partners
+    ran
     reading
     renewing
     results

@@ -5,9 +5,20 @@
 { config, lib, ... }:
 let
   cfg = config.monad.persistence;
+
+  withoutTheJournal.serviceConfig.TemporaryFileSystem = "/run/systemd/journal:ro";
 in
 {
   config = lib.mkIf cfg.enable {
-    systemd.coredump.settings.Coredump.Storage = "none";
+    systemd = {
+      coredump.settings.Coredump = {
+        ProcessSizeMax = 0;
+        Storage = "none";
+      };
+      services = {
+        "systemd-coredump@" = withoutTheJournal;
+        systemd-coredumpd = withoutTheJournal;
+      };
+    };
   };
 }

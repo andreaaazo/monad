@@ -1145,7 +1145,7 @@ func place(t *testing.T, name, content string) {
 	case placeErr != nil || content == folder:
 		placeErr = errors.Join(os.RemoveAll(name), os.MkdirAll(name, 0o700))
 	case link:
-		placeErr = os.Symlink(target, name)
+		placeErr = errors.Join(os.RemoveAll(name), os.Symlink(target, name))
 	case content == erased:
 		placeErr = os.RemoveAll(name)
 	default:
@@ -1220,6 +1220,7 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		files[array+"sync_action"], files[array+"sync_completed"] = "idle", "none"
 		files[member+"state"], files[member+"slot"] = held[0], held[1]
 		files[member+"bad_blocks"], files[member+"offset"] = "", "2048"
+		files[member+"errors"] = "0"
 	}
 	for device, name := range map[string]string{"1/": "dm-6", "2/": "dm-7"} {
 		files[btrfs+"devices/"+name], files[btrfs+"devinfo/"+device+"missing"] = "", "0"

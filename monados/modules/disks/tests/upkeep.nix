@@ -266,7 +266,9 @@
         Description=Read both copies of each block of %i
         [Service]
         X-RestartIfChanged=false
+        BindPaths=/dev/mapper/control
         CapabilityBoundingSet=CAP_SYS_ADMIN
+        DeviceAllow=/dev/mapper/control rw
         ExecStart=monad-disks check-array %i
         KillMode=mixed
         LockPersonality=true
@@ -354,6 +356,7 @@
       ProtectKernelModules=true
       ProtectSystem=strict
       ReadWritePaths=-/run/mdadm
+      ReadWritePaths=-/run/monad-disks-behind
       ReadWritePaths=-/run/monad-disks-ran
       RemainAfterExit=true
       RestrictAddressFamilies=AF_UNIX
@@ -474,6 +477,7 @@
             ProtectKernelModules=true
             ProtectSystem=strict
             ReadWritePaths=-/run/mdadm
+            ReadWritePaths=-/run/monad-disks-behind
             ReadWritePaths=-/run/monad-disks-ran
             ReadWritePaths=-/run/cryptsetup
             RestrictAddressFamilies=AF_NETLINK AF_UNIX
@@ -533,7 +537,6 @@
             host = serverWith {
               disks = [ (nvme "a") ] ++ lib.optional (!alone) (nvme "b");
               fastStack = "md";
-              inherit alone;
             };
             person = keyed;
             settings.swapDevices = [ { inherit device; } ];

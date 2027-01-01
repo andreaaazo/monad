@@ -26,18 +26,14 @@ EOF
 main() {
   take_no_argument "$@"
 
-  use_pinned 'nix^out' "path:${MODULE_DIR}"
-  local -r nix_bin=${pinned}/bin/nix
-
   use_pinned 'python3^out' "path:${MODULE_DIR}"
   local -r python=${pinned}/bin/python3
 
   use_pinned 'ty^out' "path:${MODULE_DIR}"
   local -r ty=${pinned}/bin/ty
 
-  local nixpkgs
-  nixpkgs=$("${nix_bin}" "${NIX_FLAGS[@]}" eval --raw --inputs-from "path:${MODULE_DIR}" 'nixpkgs#path')
-  readonly nixpkgs
+  use_pinned path "path:${MODULE_DIR}"
+  local -r nixpkgs=${pinned}
 
   "${python}" -I -B "${MODULE_DIR}/scripts/steps/drivers.py" \
     "${ty}" "${nixpkgs}/nixos/lib/test-driver/src" "${MODULE_DIR}" || exit 1

@@ -267,10 +267,9 @@ def follow_last_screen(
     said = read_console(installer)
     key = installer.state_dir / "key"
     read_greeting(paths["ssh"], key)
-    step = r"\s+ssh alice@ADDRESS (.+) \| tar -x (\S+) (\S+)\s"
-    gives, *names = re.findall(step, said)[-1]
-    differ(names, ["devices/pair.json", "hosts/pair"])
-    bring_files(paths["ssh"], key, gives)
+    sent = re.findall(r'by "(Bring [^"]+)" of\s', said)
+    differ(sent[-1:], ["Bring the Files of a Server into Your Folder"])
+    bring_files(paths["ssh"], key)
 
     facts = r"identity of pair: (SHA256:\S{43})\s+network card \S+: (MAC \S+)"
     shown = read_console(installed)
@@ -292,14 +291,14 @@ def read_greeting(ssh: str, key: Path) -> None:
         raise AssertionError(message)
 
 
-def bring_files(ssh: str, key: Path, gives: str) -> None:
+def bring_files(ssh: str, key: Path) -> None:
     folder = key.with_name("folder")
     folder.mkdir()
     for _ in range(2):
         given = subprocess.run(  # ruff: ignore[S603]  # The test writes it.
             (
                 *(ssh, "-i", str(key), "-p", str(PORT)),
-                *(*TRUSTING, "alice@127.0.0.1", gives),
+                *(*TRUSTING, "alice@127.0.0.1", "monad-files"),
             ),
             check=True,
             stdout=subprocess.PIPE,
@@ -364,12 +363,7 @@ def install_servers(
     hear(machine, "pair is ready in", BUILD)
     differ("luke" in read_console(machine), wanted=False)
 
-    alone = {
-        "alone": True,
-        "disks": pair["disks"][:1],
-        "partner": None,
-        "partnerSize": None,
-    }
+    alone = {"disks": pair["disks"][:1], "partner": None}
     differ(disks_of(machine, "least"), pair | alone)
     differ(disks_of(machine, "pair"), pair)
     check_pair(machine, install_pair(machine))

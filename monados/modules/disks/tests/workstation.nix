@@ -421,7 +421,10 @@ in
         luks = system {
           host = workstation {
             battery = true;
-            disks.main = { inherit type; };
+            disks.main = {
+              device = "/dev/disk/by-id/${type}-example";
+              inherit type;
+            };
           };
         };
       in
@@ -456,6 +459,7 @@ in
         (
           type:
           lib.hasInfix "/@models\" compression none" (hook {
+            device = "/dev/disk/by-id/${type}-example";
             inherit type;
             holds = [ "ai" ];
           })
@@ -496,6 +500,26 @@ in
   testRefusesASwapWithoutMemory = {
     expr = swap 0;
     expectedError.msg = "The facter report lists no physical memory";
+  };
+
+  testLetsTheKernelHibernate = {
+    expr =
+      lib.elem "nohibernate"
+        (machine { host = workstation { hibernation = true; }; })
+        .config.boot.kernelParams;
+    expected = false;
+  };
+
+  testChecksTheStartPartitionOfEachRole = {
+    expr = onEachRole (
+      config:
+      lib.any (package: lib.getName package == "dosfstools") config.system.fsPackages
+    );
+    expected = {
+      cloud = true;
+      server = true;
+      workstation = true;
+    };
   };
 
   testRefusesHibernationWithoutMemory = {
