@@ -24,6 +24,7 @@ let
       server
       sources
       ;
+    machines = [ server ];
   };
 
   keys = import (hostPkgs.path + "/nixos/tests/ssh-keys.nix") hostPkgs;

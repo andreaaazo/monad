@@ -18,8 +18,8 @@ import (
 const sharedFormat = `%w:
 TO ERASE:
 %sNOT ERASED, but can lose every file:
-%sRAID, LVM, btrfs or ZFS joined them, or one is a whole copy of another. Copy elsewhere first
-what you need of those that stay, then %s`
+%sRAID, LVM, btrfs, ZFS or the like joined them, or one is a whole copy of another. Copy
+elsewhere first what you need of those that stay, then %s`
 
 const (
 	unplugText      = "unplug them, or choose them too. "

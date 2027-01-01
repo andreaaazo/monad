@@ -266,7 +266,9 @@
         Description=Read both copies of each block of %i
         [Service]
         X-RestartIfChanged=false
+        BindPaths=/dev/mapper/control
         CapabilityBoundingSet=CAP_SYS_ADMIN
+        DeviceAllow=/dev/mapper/control rw
         ExecStart=monad-disks check-array %i
         KillMode=mixed
         LockPersonality=true
@@ -535,7 +537,6 @@
             host = serverWith {
               disks = [ (nvme "a") ] ++ lib.optional (!alone) (nvme "b");
               fastStack = "md";
-              inherit alone;
             };
             person = keyed;
             settings.swapDevices = [ { inherit device; } ];

@@ -111,8 +111,7 @@ func TestAloneWaitsForNobody(t *testing.T) {
 }
 
 // TestFitsIsWhatTheDiskTakes is a file in a folder as deep as the disk takes, and a little more:
-// what
-// fits is written, with what waits beside it.
+// what fits is written, with what waits beside it.
 func TestFitsIsWhatTheDiskTakes(t *testing.T) {
 	t.Parallel()
 

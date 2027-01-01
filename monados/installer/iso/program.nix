@@ -53,13 +53,12 @@ in
         revision = lib.defaultTo "" revision;
         installed = {
           inherit (monad.boot) keys;
-          inherit (monad.nix) repository;
+          key = monad.secrets.keyFile;
           inherit (system) label;
           inherit (system.content) name;
           mounts = map mount [
             "/nix"
             monad.persistence.root
-            monad.nix.repository
           ];
         };
         microsoftKek = import ./microsoft-kek.nix { inherit pkgs; };
@@ -68,10 +67,9 @@ in
     );
     systemPackages = [
       installer
-      pkgs.age
+      installer.age
       pkgs.gnupg
       pkgs.mkpasswd
-      pkgs.nixfmt
       pkgs.nixos-facter
       pkgs.sbctl
     ];

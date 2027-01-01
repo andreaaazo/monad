@@ -13,7 +13,7 @@ let
       "/nix"
       cfg.root
     ]
-  ) (cfg.directories ++ cfg.files);
+  ) cfg.directories;
 in
 {
   config = lib.mkIf cfg.enable {
@@ -41,7 +41,7 @@ in
 
     environment.persistence.${cfg.root} = {
       hideMounts = true;
-      inherit (cfg) directories files;
+      inherit (cfg) directories;
     };
   };
 }
