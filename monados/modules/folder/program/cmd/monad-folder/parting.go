@@ -42,6 +42,11 @@ type parting struct {
 	Devices map[string]string `json:"devices"`
 	// Servers is each server that stays, by its name.
 	Servers map[string]*server `json:"servers"`
+	// Came are the servers that this machine did not know before the day that was asked. The others
+	// are as they were then.
+	Came []string `json:"came"`
+	// Lost are the ones of then that are no more servers in the folder.
+	Lost []string `json:"lost"`
 	// Host is this machine.
 	Host string `json:"host"`
 	// Change is the one by which the device went out already, or none.
@@ -257,6 +262,33 @@ func (state *state) servers(ctx context.Context, but string) (map[string]*server
 	return servers, err
 }
 
+// then takes the servers as they were before the day that was asked.
+func (state *state) then(ctx context.Context, but string, found *parting) error {
+	then, before := make(map[string]*server), *state
+	if before.of = found.Before; before.of != "" {
+		var err error
+		if then, err = before.servers(ctx, but); err != nil {
+			return err
+		}
+	}
+	for name := range found.Servers {
+		if then[name] == nil {
+			found.Came = append(found.Came, name)
+		}
+	}
+	for name := range then {
+		if found.Servers[name] == nil {
+			found.Lost = append(found.Lost, name)
+			delete(then, name)
+		}
+	}
+	slices.Sort(found.Came)
+	slices.Sort(found.Lost)
+	found.Servers = then
+
+	return nil
+}
+
 // hearing reads what root says, and does it in the state that a device goes out of.
 func (given *settings) hearing(
 	ctx context.Context,
@@ -289,6 +321,9 @@ func leaves(ctx context.Context, given *settings) error {
 		found.Begun = begun
 		if begun && word.Since != 0 {
 			found.Before, found.Changed, err = state.Since(ctx, time.Unix(word.Since, 0), word.Name)
+			if err == nil {
+				err = state.then(ctx, word.Name, found)
+			}
 		}
 		if err != nil {
 			return err
