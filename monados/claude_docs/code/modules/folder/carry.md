@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How a server carries the folder
 
-Each workstation leaves its history on each server, sealed for the others, and takes theirs (ADR 0236).
+Each workstation leaves its history on each server, sealed for the others (ADR 0236).
 
 | Part | What it holds |
 | --- | --- |
@@ -18,7 +18,7 @@ Each workstation leaves its history on each server, sealed for the others, and t
 
 ## On a server
 
-- `monad.folder.carry`, on by `roles/base.nix`. The account is there with no device too: a restore enters it by the second key.
+- `monad.folder.carry`, on by `roles/base.nix`. With no device the account stays: a restore enters it by the second key.
 - The account `monad-folder` has SFTP alone, by the `sshd` that is there, in a chroot: no link, no shell, no forward. It enters by the Ed25519
   half of each device and the keys of the person, after `restrict`, which a repair reads.
 - `monad.folder.signers`: those halves alone, which `lib.machines` reads in `devices/`. The part of the server
@@ -79,4 +79,4 @@ The key of the stick opens what the servers hold: `Gather` takes each file as ab
 ## Open points
 
 - A device that went out fills the disk of a server, or deletes, until its update.
-- One killed for memory uses a try.
+- A program killed for memory uses a try: a day at most.
