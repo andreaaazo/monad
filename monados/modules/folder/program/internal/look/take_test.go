@@ -44,6 +44,38 @@ func TestAChangeReachesTheOther(t *testing.T) {
 	}
 }
 
+// TestTwoPCsOfTheGuideBecomeAlike is the ISO of the newer built in the folder of the older, which
+// then lets it in, by a commit that took the link too.
+func TestTwoPCsOfTheGuideBecomeAlike(t *testing.T) {
+	t.Parallel()
+
+	desk := house(t, "desk")[0]
+	desk.Link("/nix/store/0-monados.iso", "result")
+	desk.Write("hosts/sofa/host.nix", "sofa\n")
+	sofa := enter(t, trial.New(t), "sofa")
+	sofa.madeFrom(desk)
+	desk.lets(sofa)
+	desk.goes()
+	sofa.hears(desk)
+	sofa.goes()
+	desk.hears(sofa)
+	desk.edits(person, "k1 = 1", "k1 = 9")
+	desk.goes()
+	sofa.hears(desk)
+	if !alike(desk, sofa) || !sofa.holds(person, "k1 = 9") {
+		t.Fatalf("they are not alike: %+v, %+v", desk.looks(), sofa.looks())
+	}
+	sofa.edits(person, "k2 = 2", "k2 = 8")
+	sofa.keeps()
+	desk.hears(sofa)
+	if !alike(desk, sofa) || !desk.holds(person, "k2 = 8") || sofa.is("result") {
+		t.Fatalf("they are not alike: %+v, %+v", desk.looks(), sofa.looks())
+	}
+	if _, err := os.Lstat(filepath.Join(desk.Folder, "result")); err != nil {
+		t.Fatalf("what the owner built is gone: %v", err)
+	}
+}
+
 // TestSticksAreNoDevicesToHear is two of them, which open copies and sign nothing, in a
 // folder where a device comes, one goes, and one begins again.
 func TestSticksAreNoDevicesToHear(t *testing.T) {

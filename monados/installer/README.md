@@ -33,7 +33,7 @@ this page holds its ISO, and its own steps in its notes.
    nix --extra-experimental-features 'nix-command flakes' flake init --template 'github:andreaaazo/monad/stable?dir=monados'
    ```
 
-   Then take the newest release, then build its ISO, which takes long and ends in `result/iso/`. For
+   Then take the newest release, then build its ISO, which takes long and ends in `~/monados-iso/iso/`. For
    another release, or a fork, first change the address in `flake.nix`:
 
    ```bash
@@ -44,14 +44,14 @@ this page holds its ISO, and its own steps in its notes.
    [take `flake.lock` back](../README.md#when-something-goes-wrong).
 
    ```bash
-   nix --extra-experimental-features 'nix-command flakes' build 'path:.#iso'
+   nix --extra-experimental-features 'nix-command flakes' build --out-link ~/monados-iso 'path:.#iso'
    ```
 
    It holds your people, and of your machines only what each one chose of sound, Bluetooth, desktop, keyboard,
    Wi-Fi and time zone, and whether it has a battery. To install again a machine of the folder, or to repair a server, build
    `iso-<name of the host>` in place of `iso`: it holds the files of that one too.
 2. Write it on a USB stick larger than the ISO, which is erased:
-   `sudo dd if=result/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync`.
+   `sudo dd if=$HOME/monados-iso/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync`.
    When the PC to install is the one with your folder, first [copy the folder](#copy-your-folder-to-a-stick) to
    another stick: this one lacks your other machines and your secrets, and the installation erases them. Once
    monadOS starts, step 3 of [Start Again on a New PC](#start-again-on-a-new-pc) brings them back.
@@ -775,8 +775,9 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
    device that you took out.
 
    A stick last copied on a PC without monadOS says nothing of who made its copies. The command then stops, and you open the
-   newest one as it is, where `<date>` is all that follows `machines-` in its name. After a wrong passphrase `tar` says
-   `This does not look like a tar archive`, and nothing is written: type it again:
+   newest one as it is, where `<date>` is all that follows `machines-` in its name: of those of one day, the newest has the
+   day alone. After a wrong passphrase `tar` says `This does not look like a tar archive`, and nothing is written: type it
+   again:
 
    ```bash
    nix --extra-experimental-features 'nix-command flakes' run nixpkgs#age -- --decrypt --identity <stick>/machines.key.age <stick>/machines-<date>.age | tar --extract --skip-old-files --exclude='.monad-folder-*'
