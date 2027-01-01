@@ -6,6 +6,8 @@
 let
   person = "alice";
 
+  greeted = "/run/greeted";
+
   addresses = {
     desk = "192.0.2.1";
     lap = "192.0.2.2";
@@ -73,7 +75,11 @@ let
         clients = "anywhere";
         wifi = "saving";
       };
-      nix.enable = true;
+      nix = {
+        enable = true;
+        folder = true;
+        leftovers = true;
+      };
     };
 
     environment = {
@@ -101,7 +107,7 @@ in
     desk = pc;
     lap = pc;
 
-    r2d2 = { pkgs, ... }: {
+    r2d2 = { config, pkgs, ... }: {
       imports = [ common ];
 
       monad = {
@@ -113,12 +119,23 @@ in
         nix = {
           enable = true;
           folder = false;
+          leftovers = true;
           part.fields = [ "sshKeys" ];
         };
         ssh = {
           enable = true;
           keys.trial = public pkgs;
         };
+      };
+
+      security.pam.services.sshd.rules.session.greets = {
+        args = [
+          "type=open_session"
+          "${pkgs.writeShellScript "greets" ''echo "$PAM_USER" >>${greeted}''}"
+        ];
+        control = "required";
+        modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
+        order = config.security.pam.services.sshd.rules.session.motd.order + 10;
       };
     };
   };
@@ -129,6 +146,7 @@ in
       builtins.toJSON (
         addresses
         // {
+          inherit greeted;
           restore = lib.getExe (
             nodes.desk.nixpkgs.pkgs.callPackage ../program/restore.nix { }
           );

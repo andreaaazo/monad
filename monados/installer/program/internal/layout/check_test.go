@@ -41,7 +41,7 @@ func TestCheckRefusesADiskWithoutTheRoom(t *testing.T) {
 		short int
 	}{
 		"a lone disk keeps 1 GiB of data, and 64 MiB free": {
-			plan:  Layout{FastStack: mdStack, Alone: true, Disks: []Disk{{Set: fast}}},
+			plan:  Layout{FastStack: mdStack, Disks: []Disk{{Set: fast}}},
 			rooms: []uint64{1<<10 + 64},
 		},
 		"a disk of two fast ones keeps 1 GiB": {
@@ -85,12 +85,12 @@ func TestCheckRefusesACopySmallerThanTheData(t *testing.T) {
 
 	disks := chosen(t, "nvme 1000204886016", "hdd 4000787030016")
 	plan := Ways(disks)[0]
-	*plan.PartnerSize++
+	plan.Partner.Size++
 	if fault := plan.Check(disks); fault != "" {
 		t.Errorf("Check() = %q, want nothing", fault)
 	}
 
-	*plan.PartnerSize -= 2
+	plan.Partner.Size -= 2
 	want := "The copy of the fast data of " + disks[0].String() +
 		" is too small in the host file, by 1 MB."
 	if fault := plan.Check(disks); fault != want {
@@ -132,10 +132,8 @@ func filled(time string) string {
 }
 
 func paired(first, second string) Layout {
-	size, partner := uint64(2000), "/dev/disk/by-id/disk-1"
-
 	return Layout{
-		FastStack: mdStack, Partner: &partner, PartnerSize: &size,
+		FastStack: mdStack, Partner: &Partner{Device: "/dev/disk/by-id/disk-1", Size: 2000},
 		Disks: []Disk{{Set: first}, {Set: second}},
 	}
 }

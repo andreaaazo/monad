@@ -16,8 +16,8 @@ import (
 const (
 	askBtrfsOf = "btrfs inspect-internal dump-super /dev/"
 	askRAIDOf  = "mdadm --examine /dev/"
-	askLVMOf   = "pvs --reportformat json --options pv_name,pv_uuid,pv_count,pv_missing," +
-		"pv_device_id --select vg_uuid="
+	askLVMOf   = "pvs --config devices/scan_lvs=1 --reportformat json" +
+		" --options pv_uuid,pv_count,pv_missing,pv_device_id --select vg_uuid="
 )
 
 type sets map[string]string
@@ -27,6 +27,10 @@ func (said sets) Read(
 ) ([]byte, error) {
 	told, isKnown := said[name+" "+strings.Join(arguments, " ")]
 	if !isKnown {
+		return nil, errProgram
+	}
+
+	if !keepsWords(arguments) {
 		return nil, errProgram
 	}
 
@@ -51,39 +55,39 @@ func TestMissingCountsEachPartOnce(t *testing.T) {
 		askRAIDOf + "idle":   oldest("    2      spare"),
 		askRAIDOf + "failed": oldest("    1      faulty"),
 		askLVMOf + "S": `{"report": [{"pv": [
-			{"pv_name":"/dev/left", "pv_uuid":"V1", "pv_count":"2", "pv_missing":""},
-			{"pv_name":"/dev/right", "pv_uuid":"V2", "pv_count":"2", "pv_missing":""}]}]}`,
+			{"pv_uuid":"left", "pv_count":"2", "pv_missing":""},
+			{"pv_uuid":"right", "pv_count":"2", "pv_missing":""}]}]}`,
 	}
 	for parts, test := range map[string]struct {
 		format string
 		want   []Lack
 	}{
-		"one":          {partOfBtrfs, lack("btrfs", 3, 2)},
-		"one two":      {partOfBtrfs, lack("btrfs", 3, 1)},
-		"one copy":     {partOfBtrfs, lack("btrfs", 3, 2)},
-		"first second": {partOfRAID, nil},
-		"first spare":  {partOfRAID, lack("RAID", 2, 1)},
-		"first next":   {partOfRAID, lack("RAID", 2, 1)},
-		"first twin":   {partOfRAID, lack("RAID", 2, 1)},
-		"first log":    {partOfRAID, lack("RAID", 2, 1)},
-		"log":          {partOfRAID, lack("RAID", 2, 2)},
-		"spare":        {partOfRAID, nil},
-		"spare next":   {partOfRAID, nil},
-		"old older":    {partOfRAID, nil},
-		"old copied":   {partOfRAID, lack("RAID", 2, 1)},
-		"old idle":     {partOfRAID, lack("RAID", 2, 1)},
-		"old failed":   {partOfRAID, lack("RAID", 2, 1)},
-		"idle":         {partOfRAID, nil},
-		"left":         {volumeOfLVM, lack("LVM", 2, 1)},
-		"left right":   {volumeOfLVM, nil},
-		"tank":         {partOfPool, lack("ZFS", 0, 0)},
-		"board":        {"isw_raid_member", lack("RAID", 0, 0)},
+		"one":              {partOfBtrfs, lack("btrfs", 3, 2)},
+		"one two":          {partOfBtrfs, lack("btrfs", 3, 1)},
+		"one copy":         {partOfBtrfs, lack("btrfs", 3, 2)},
+		"first second":     {partOfRAID, nil},
+		"first spare":      {partOfRAID, lack("RAID", 2, 1)},
+		"first next":       {partOfRAID, lack("RAID", 2, 1)},
+		"first twin":       {partOfRAID, lack("RAID", 2, 1)},
+		"first log":        {partOfRAID, lack("RAID", 2, 1)},
+		"log":              {partOfRAID, lack("RAID", 2, 2)},
+		"spare":            {partOfRAID, nil},
+		"spare next":       {partOfRAID, nil},
+		"old older":        {partOfRAID, nil},
+		"old copied":       {partOfRAID, lack("RAID", 2, 1)},
+		"old idle":         {partOfRAID, lack("RAID", 2, 1)},
+		"old failed":       {partOfRAID, lack("RAID", 2, 1)},
+		"idle":             {partOfRAID, nil},
+		"left":             {volumeOfLVM, lack("LVM", 2, 1)},
+		"left right":       {volumeOfLVM, nil},
+		"copied-left":      {volumeOfLVM, lack("LVM", 2, 1)},
+		"left copied-left": {volumeOfLVM, lack("LVM", 2, 1)},
+		"tank":             {partOfPool, lack("ZFS", 0, 0)},
+		"board":            {"isw_raid_member", lack("RAID", 0, 0)},
 	} {
 		var disks []Disk
 		for part := range strings.FieldsSeq(parts) {
-			member := Member{
-				Device: "/dev/" + part, Format: test.format, Set: test.format + " S", Title: "T",
-			}
+			member := partNamed(part, test.format)
 			disks = append(disks, Disk{Details: &Details{Members: []Member{member, member}}})
 		}
 		found, missErr := Missing(t.Context(), said, disks)
@@ -96,9 +100,13 @@ func TestMissingCountsEachPartOnce(t *testing.T) {
 func TestMissingTellsOneSetFromAnother(t *testing.T) {
 	t.Parallel()
 
-	said := sets{askBtrfsOf + "sda1": superOf("P1", 2), askBtrfsOf + "sda2": superOf("P2", 3)}
+	said := sets{
+		askBtrfsOf + "sda1": superOf("P1", 2), askBtrfsOf + "sda2": superOf("P2", 3),
+		askBtrfsOf + "sda4": superOf("P4", 1),
+	}
 	disk := Disk{Details: &Details{Members: []Member{
 		{Device: "/dev/sda1", Format: partOfBtrfs, Set: "btrfs B1", Title: "ONE"},
+		{Device: "/dev/sda4", Format: partOfBtrfs, Set: "btrfs B4"},
 		{Device: "/dev/sda2", Format: partOfBtrfs, Set: "btrfs B2"},
 		{Device: "/dev/sda3", Format: volumeOfLVM, Set: volumeOfLVM + " "},
 	}}}
@@ -120,14 +128,14 @@ func TestMissingFailsOnASetThatCannotBeRead(t *testing.T) {
 		partOfBtrfs: askBtrfsOf + "sda", partOfRAID: askRAIDOf + "sda", volumeOfLVM: askLVMOf + "S",
 	} {
 		disks := []Disk{{Details: &Details{Members: []Member{
-			{Device: "/dev/sda", Format: format, Set: format + " S"},
+			{Device: "/dev/sda", Format: format, Part: "V1", Set: format + " S"},
 		}}}}
 		for _, said := range []sets{
 			{},
 			{ask: ""},
 			{ask: `{"report": []}`},
-			{ask: `{"report": [{"pv": [{"pv_name": "/dev/sdb", "pv_count": "2"}]}]}`},
-			{ask: `{"report": [{"pv": [{"pv_name": "/dev/sda", "pv_uuid": "V1"}]}]}`},
+			{ask: `{"report": [{"pv": [{"pv_uuid": "V2", "pv_count": "2"}]}]}`},
+			{ask: `{"report": [{"pv": [{"pv_uuid": "V1"}]}]}`},
 			{ask: "num_devices\t\tmany\n   Raid Devices : many\n"},
 		} {
 			found, missErr := Missing(t.Context(), said, disks)
@@ -136,6 +144,14 @@ func TestMissingFailsOnASetThatCannotBeRead(t *testing.T) {
 				t.Errorf("of %s that says %q, Missing() = %v, %v", format, said, found, missErr)
 			}
 		}
+	}
+}
+
+// partNamed is a part of the set S. A whole copy of one has its number.
+func partNamed(name, format string) Member {
+	return Member{
+		Device: "/dev/" + name, Format: format, Part: strings.TrimPrefix(name, "copied-"),
+		Set: format + " S", Title: "T",
 	}
 }
 

@@ -87,6 +87,7 @@ in
 
         monad = {
           awake.enable = true;
+          headless.enable = true;
           journal.enable = true;
           network = {
             enable = true;
@@ -219,7 +220,7 @@ in
         Clients(other, "${person}", **${builtins.toJSON addresses}),
         "${
           builtins.path {
-            path = ../../../README.md;
+            path = ../../../installer/README.md;
             name = "README.md";
           }
         }",

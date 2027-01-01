@@ -29,7 +29,7 @@ Decision: ADR 0118.
   the other, stops before the first when one does not read.
 - Then each hook before a choice of disko, on the place it writes: `isLuks` before `luksFormat`,
   `blkid` before `mkfs.vfat` and `mkfs.btrfs`, with `-f` for the system. A unit test walks every
-  layout, and names the place without it; `test-disk-readable` runs the format of `lando`.
+  layout, and names the place without it; `test-disk-readable` runs the format of a cloud server.
 - The hooks of the server: before the signature of integrity, before `--add-spare`, and before the
   assembly of an array that does not run, which disko creates when none is there.
 - A btrfs set reads each of its legs: `mkfs.btrfs` writes them all.

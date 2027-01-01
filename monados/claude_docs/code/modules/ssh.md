@@ -16,8 +16,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `screen.nix` | what its own screen shows: `claude_docs/code/modules/login.md` |
 | `limits.nix` | how many connections still logging in one source may hold, and what a source is |
 | `key.nix`, `key-test.nix` | the check and what it says; its test |
-| `tests.nix` | unit tests: what the types and the assertions refuse, and every value |
-| `vm-test/` | a server and a machine that plays every client; also what only a whole server shows of `network`, `awake`, `journal`, `users` |
+| `tests.nix` | unit tests: each refusal, and every value |
+| `vm-test/` | a server, and a machine as every client; also what only a whole server shows of `network`, `awake`, `journal`, `users`; `test_steps.py`: each `installer/README.md` command on a seen secret has a test |
 
 ## How it works
 
@@ -62,8 +62,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - With `clients = "anywhere"` a source is a whole `/48` of IPv6, the largest RIPE-690 advises for one
   client. Its cost: who shares the `/48` of the owner shares their four logins and their penalties
   (`srclimit.c`). On a wire it stays one address: a house shares one `/64`.
-- Wrong keys are slowed by `PerSourcePenalties`, on by default: a source that insists is
-  refused whole, and the owner enters from another, with either rule (VM test).
+- Wrong keys are slowed by `PerSourcePenalties`, on by default: who insists is refused, the
+  owner enters from another, by either rule (VM test).
 
 ## Rejected
 
@@ -82,4 +82,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Many sources hold every login that waits: a limit at home (`claude_docs/code/roles/server.md`) and
   in the cloud: the console stays.
 - `NIXOS_NO_CHECK=1` skips the check, as every one of `system.preSwitchChecks`.
-- Not tested: real hardware, the mask on vsock, a client other than OpenSSH.
+- Not tested: real hardware, the mask on vsock, another client than OpenSSH.

@@ -6,6 +6,8 @@
   evaluate,
   lib,
   machine,
+  onEachRole,
+  packages,
   ...
 }:
 let
@@ -45,6 +47,30 @@ in
       plymouth = false;
       timeout = 30;
     };
+  };
+
+  testStartsNoKernelAroundTheGuardOfAServer = {
+    expr = onEachRole (config: {
+      command = lib.elem "kexec-tools" (
+        map lib.getName config.environment.systemPackages
+      );
+      loads = config.systemd.services ? prepare-kexec;
+    });
+    expected =
+      let
+        none = {
+          command = false;
+          loads = false;
+        };
+      in
+      {
+        cloud = none;
+        server = none;
+        workstation = {
+          command = true;
+          loads = true;
+        };
+      };
   };
 
   testTellsWhoEntersWhatIsLeftToType = {
@@ -692,5 +718,23 @@ in
       package: lib.getName package == "sbctl"
     ) environment.systemPackages;
     expected = true;
+  };
+
+  testBuildsTheGuardWithGoAloneAndWithoutItsTests = {
+    expr = {
+      asks = import ../../tests/recipe.nix { inherit lib; } packages.monad-guard;
+      inherit (packages.monad-guard) doCheck;
+    };
+    expected = {
+      asks = [
+        "bash"
+        "default-builder.sh"
+        "go"
+        "program"
+        "source-stdenv.sh"
+        "stdenv-linux-no-cc"
+      ];
+      doCheck = false;
+    };
   };
 }

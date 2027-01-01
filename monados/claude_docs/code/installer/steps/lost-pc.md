@@ -6,8 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The day the PC is lost
 
-Five sections of `installer/README.md`: the server alone, the new PC, the files of a server, those on the disk of a cloud
-server, the server with no menu. The copy that they start from: `claude_docs/code/scripts/copy.md`. What each machine carries:
+Five sections of `installer/README.md`. The copy that they start from: `claude_docs/code/scripts/copy.md`. What each machine carries:
 `claude_docs/code/modules/nix/part.md`.
 
 ## The server alone
@@ -15,11 +14,11 @@ server, the server with no menu. The copy that they start from: `claude_docs/cod
 The reserve of ADR 0195, typed on the server, from a computer that the owner trusts: it sees the password of `sudo`.
 
 - The folder is a copy of `/etc/monad`, whose files are read-only: `--no-preserve=mode`, or Nix cannot write the lock.
-  `--no-target-directory`, so that a second copy goes over the first: to begin again, also after a lock
-  left empty by a power cut, is the same command. The restart takes it away: a server keeps no home.
+  `--no-target-directory`, so that to begin again is the same command. The restart takes it away.
+- First the account of the sealed copies is shut, and nothing deleted (`claude_docs/code/modules/folder/servers.md`).
 - `nh` takes the host from the name of the machine (`get_hostname`, nh 4.5.2).
-- The `person.nix` of a server is written by a program, a key a line, so `sed` takes one out. The owner's may have any form: they
-  edit it.
+- The `person.nix` of a server is written by a program, a key a line, so `sed` takes one out. The owner edits theirs.
+- `devices/` goes whole, as it names nobody. The next update brings back who is in.
 - The owner enters again between the test and the yes: `monad-boot confirm` takes only a connection opened after the version ran
   (`claude_docs/code/modules/boot/confirm.md`).
 - The version before still lets the lost key in, and comes back by itself: `monad-boot retire`, then the generations, as
@@ -28,8 +27,8 @@ The reserve of ADR 0195, typed on the server, from a computer that the owner tru
 
 ## The new PC
 
-- The newer wins. `--skip-old-files` keeps what an installation just wrote in `/persist/monad`. Then the day of the last version
-  of each server against that of the copy: one not older gives its files.
+- The newer wins. `--skip-old-files` keeps what an installation wrote in `/persist/monad`. Then the day of the version
+  that each server runs against that of the copy: one not older gives its files.
 - What came back is an edit until a commit by hand: before, no copy holds it.
 - The `person.nix` of a server has the keys alone: the owner writes in their own those that it shows, less the lost one, plus the
   one of the new PC.
@@ -45,12 +44,12 @@ For an installation, a lost PC, a repair from a plain `iso`.
 
 - **Its host alone**, by `--to-command`, which makes no link (ADR 0257). `--backup=numbered` keeps what it replaces, as a change
   never sent there, or a machine of the same name.
-- First `monad-files`, which stays as installed: where the server is, its `key.pub`. Then `/etc/monad`, its last version, so
-  that the newest ends on top.
+- First `monad-files`: where the server is, and its `key.pub`, which the first version lacks. All else from `/etc/monad`, which root owns:
+  `/persist/monad` is the person's. By name, whatever version the server runs.
 
 ## The files on the disk of a cloud server
 
-For a server that does not start, with the copy lost or older than it: the last version holds them in `etc/monad`. Its links
+For a server that does not start, with the copy lost or older than it: the last written for good holds them in `etc/monad`. Its links
 are absolute, so the `tar` of that same version reads those of the host in a `chroot`, less the notes of mode and owner that
 NixOS puts beside each file (`etc.nix`). The rescue system has another identity at the address of the server: kept in
 `known_hosts`, it would shut the server out after the mend. `installer repair` does the same at home:

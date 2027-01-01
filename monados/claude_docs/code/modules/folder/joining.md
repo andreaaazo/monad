@@ -6,13 +6,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How the folder takes from another device
 
-What a look does with `refs/devices/<name>`, the last change of each device (ADR 0234). Who fetches it:
-`claude_docs/code/modules/folder/meet.md`. How its files get into the folder:
-`claude_docs/code/modules/folder/arriving.md`. The rest of a look: `claude_docs/code/modules/folder/program.md`.
+What a look does with `refs/devices/<name>`, the last change of each device (ADR 0234). In `claude_docs/code/modules/folder/`:
+who fetches it, `meet.md`; how its files get into the folder, `arriving.md`; the rest of a look, `program.md`.
 
 | Package | What it holds |
 | --- | --- |
-| `internal/look/take.go`, `words.go`, `meet.go`, `guard.go` | what to take; who is in, alone; the first meeting; the bounds |
+| `internal/look/take.go`, `words.go`, `shut.go`, `meet.go`, `guard.go` | what to take; who is in, alone; who gets nothing; the first meeting; the bounds |
 | `internal/rights/` | who may write |
 | `internal/history/join.go`, `graph.go` | a join, a history made again, the note of an arrival |
 
@@ -29,11 +28,17 @@ What a look does with `refs/devices/<name>`, the last change of each device (ADR
   itself that it is out is out, whatever else that change is worth. No device believes that of itself.
 - A join is no word on who is in. What it took out by a lie comes back, on either side: each change is made again once,
   at 24 ms, and kept in `history/remade`.
-- **Who is in comes at once**, also when the rest clashes or is not read yet, as a **quote**: a change of `devices/` alone, signed here, with
+- **Who is in comes at once**, also when the rest clashes, cannot come or is not read yet, as a **quote**: a change of `devices/` alone, signed here, with
   the change and the key it comes from. It counts as a change of both, until that one is here, and says no lie that its maker still believes.
   Git gives those words in one line (`unfold`): what goes on over more is of that change alone.
   What counts no more by the change that does not come goes too.
 - A change whose maker has not heard yet waits, as one that clashes. Who is out elsewhere says so, with the line.
+- **While a commit by hand waits nothing comes**, but who a change puts out gets nothing from here at once: the door and the seal leave it
+  out. It is still heard, every ten minutes, as the word may be of a thief: one that was heard alone would win. So each word is believed in
+  this alone, until it comes in, and a line says it. When nobody is left to open it, a server keeps the file that it has. When `shut.json`,
+  which holds them, does not read, nobody gets anything until a look writes it again, and a line says so.
+- **A name with another key is another device**: the old key gets nothing from the word on, as who is put out, also while the two files of
+  `devices/` clash and the owner has not chosen, or while nothing can be judged here.
 
 ## Bounds
 
@@ -65,4 +70,5 @@ they had no file. What gives way goes aside.
 
 - Only the last state of a device is weighed, not each before it. Guests that a thief lets in and out may in hours end each look, by name: put it out on each PC.
 - A device let in again under a question goes out with the answer: it says so.
-- The suite plays a few random stories. Hundreds, by hand: `MONAD_STORIES=1001-1600 go test ./internal/look -run 'NoStory|NoThief' -timeout 1h`.
+- The suite plays five random stories, and those that once failed. Who changes what counts, a join or an arrival plays a thousand by hand, in
+  parts at once: `MONAD_STORIES=1001-1600 go test ./internal/look -run 'NoStory|NoThief' -timeout 1h`. No story has a time of its own.

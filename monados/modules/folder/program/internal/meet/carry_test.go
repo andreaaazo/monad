@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
@@ -176,6 +177,119 @@ func TestAFileOfNobodyGoesAfterADay(t *testing.T) {
 	}
 }
 
+// TestAClockThatWentBackDeletesNothing is a file of nobody that a clock ahead had seen first: it
+// has its day all the same.
+func TestAClockThatWentBackDeletesNothing(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	strange := strings.Repeat("0", 32) + "-" + strings.Repeat("0", 64)
+	server.Write(strange, "")
+	for _, passed := range []struct {
+		time  time.Duration
+		stays bool
+	}{{-2 * time.Hour, true}, {23 * time.Hour, true}, {2 * time.Hour, false}} {
+		pcs[desk].rounds()
+		pcs[desk].later(passed.time)
+		pcs[desk].rounds()
+		if slices.Contains(server.names(), strange) != passed.stays {
+			t.Fatalf("after %s more the server holds %v", passed.time, server.names())
+		}
+	}
+}
+
+// TestAServerKeepsTheFileOfALostHistory is a device that has nothing to put in its place, and
+// one whose folder names no other either.
+func TestAServerKeepsTheFileOfALostHistory(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	before := server.names()
+	one.device.Git("update-ref", "-d", shared)
+	for _, when := range []string{"with no history", "with nobody else"} {
+		for range 3 {
+			one.rounds()
+		}
+		if after := server.names(); !slices.Equal(before, after) {
+			t.Errorf("%s the server had %v, and has %v", when, before, after)
+		}
+		one.saysOnly(when)
+		one.device.Delete(device.Place(lap))
+	}
+}
+
+// TestADeviceThatDoesNotReadMayOpen is the only other one, written by a newer version: what it
+// may open stays.
+func TestADeviceThatDoesNotReadMayOpen(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	before := server.names()
+	one.device.Write(device.Place(lap), `{"version": 99}`)
+	one.signs("lap is newer")
+	for range 2 {
+		one.rounds()
+	}
+	if after := server.names(); !slices.Equal(before, after) {
+		t.Errorf("the server had %v, and has %v", before, after)
+	}
+}
+
+// TestAFileOfAnotherStaysWithALostHistory is a device whose folder no longer names the one that
+// left it: without the history it cannot tell who is out.
+func TestAFileOfAnotherStaysWithALostHistory(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	pcs[lap].rounds()
+	left, one := server.names()[0], pcs[desk]
+	one.device.Git("update-ref", "-d", shared)
+	one.device.Delete(device.Place(lap))
+	for range 3 {
+		one.rounds()
+		one.later(25 * time.Hour)
+	}
+	if !slices.Contains(server.names(), left) {
+		t.Errorf("the server has %v, without the file of lap", server.names())
+	}
+}
+
+// TestAFileOfADeviceThatDoesNotReadStays is what another left, whose own file in the folder is of
+// a newer version: it may hold what that one alone had. The owner reads which file it is, and once
+// that one is out, what it left goes as any other of nobody.
+func TestAFileOfADeviceThatDoesNotReadStays(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap, bed)
+	pcs[lap].rounds()
+	left, one := server.names()[0], pcs[desk]
+	one.device.Write(device.Place(lap), `{"version": 99}`)
+	one.signs("lap is newer")
+	for range 3 {
+		one.rounds()
+		one.later(25 * time.Hour)
+	}
+	if !slices.Contains(server.names(), left) {
+		t.Errorf("the server has %v, without the file of lap", server.names())
+	}
+	said, err := one.by.Meet.Notices(t.Context())
+	if err != nil || !slices.ContainsFunc(said, func(each notice.Notice) bool {
+		return slices.Equal(each.Files, []string{device.Place(lap)})
+	}) {
+		t.Errorf("of the file that does not read it says %v: %v", said, err)
+	}
+	one.device.Delete(device.Place(lap))
+	one.signs("lap is out")
+	one.rounds()
+	if slices.Contains(server.names(), left) {
+		t.Errorf("the server has %v, with the file of a device that is out", server.names())
+	}
+}
+
 // TestAFileThatDoesNotOpenIsTriedAgain is a wrong file under a right name, then the right one:
 // three times, and three more a day later.
 func TestAFileThatDoesNotOpenIsTriedAgain(t *testing.T) {
@@ -280,6 +394,65 @@ func TestAFaultOfThisMachineUsesNoTry(t *testing.T) {
 	}
 }
 
+// TestALowDiskHidesNoServer is a machine with no room left: what a server does is told of it,
+// what the disk stops of the disk alone, and the file that waits there keeps its tries.
+func TestALowDiskHidesNoServer(t *testing.T) {
+	t.Parallel()
+
+	for name, fault := range faults() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			pcs, server := served(t, desk, lap)
+			pcs[lap].rounds()
+			one, left, gives := pcs[desk], server.names()[0], server.does
+			one.keeps("carried.json", map[string]any{"servers": map[string]any{
+				r2d2: map[string]any{"counted": time.Now(), "tries": map[string]int{left: 2}},
+			}})
+			one.leaves(0)
+			fault.round(one, server, left)
+			one.saysOnly("of "+name, fault.says)
+			server.does = gives
+			server.closes()
+			server.opens(one.device.Key)
+			server.lets(".", 0o700)
+			server.lets(left, 0o600)
+			one.rounds()
+			one.took(pcs[lap], "once it is mended")
+			one.leaves(8 * mebi)
+			one.rounds()
+			one.saysOnly("once the disk has room")
+		})
+	}
+}
+
+// TestAServerThatGoesIsNoFullDisk is one that lists its files, then is off: as it was there a
+// moment ago, nothing is told yet.
+func TestAServerThatGoesIsNoFullDisk(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	pcs[lap].rounds()
+	one.leaves(0)
+	server.closes()
+	server.once = true
+	server.opens(one.device.Key)
+	one.rounds()
+	one.saysOnly("of a file that is cut")
+}
+
+// TestADiskWithNoRoomForAFolderIsSaid is one so full that no server is even asked.
+func TestADiskWithNoRoomForAFolderIsSaid(t *testing.T) {
+	pcs, _ := served(t, desk, lap)
+	pcs[desk].rounds()
+	pcs[desk].leaves(0)
+	t.Setenv("TMPDIR", filepath.Join(t.TempDir(), "none"))
+	pcs[desk].rounds()
+	pcs[desk].saysOnly("with no folder", nearlyFull)
+}
+
 // TestAFullHistoryHearsTheOthers is a device that leaves the same change each day, for more
 // than a week: it needs no room, and is not silent.
 func TestAFullHistoryHearsTheOthers(t *testing.T) {
@@ -357,12 +530,15 @@ func TestAServerThatStandsStillStopsNoOther(t *testing.T) {
 
 	pcs, server := served(t, desk, lap)
 	other := pcs[desk].beside(server)
-	other.does = "sleep 60"
+	reached := other.stands()
 	ctx, stop := context.WithTimeout(t.Context(), 8*time.Second)
 	defer stop()
 
 	if err := pcs[desk].by.Round(ctx); err != nil {
 		t.Fatal(err)
+	}
+	if _, err := os.Stat(reached); err != nil {
+		t.Errorf("no server stood still: %v", err)
 	}
 	if found := server.names(); len(found) != 1 {
 		t.Fatalf("after one that stands still the other holds %v", found)
@@ -474,6 +650,68 @@ func TestSealsForWhoIsInTheFolder(t *testing.T) {
 	pcs[desk].rounds()
 	if found := server.names(); len(found) > 0 {
 		t.Fatalf("for nobody it leaves %v", found)
+	}
+}
+
+// TestSealsNothingForWhoIsOutElsewhere is a device that the folder still has here, until it is in
+// again.
+func TestSealsNothingForWhoIsOutElsewhere(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap, bed)
+	for _, names := range [][]string{{bed}, nil} {
+		pcs[desk].shuts(names...)
+		pcs[desk].rounds()
+		isOpen := server.openedBy(pcs[bed].opens())
+		if !server.openedBy(pcs[lap].opens()) || isOpen != (names == nil) {
+			t.Errorf("with %v out the file is not for the others alone", names)
+		}
+	}
+}
+
+// TestAServerKeepsWhatNobodyElseMayOpen is all of them put out elsewhere, maybe by a stolen
+// machine: the server keeps the file that it has.
+func TestAServerKeepsWhatNobodyElseMayOpen(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap, bed)
+	one := pcs[desk]
+	one.rounds()
+	before := server.names()
+	one.shuts(bed, lap)
+	one.device.Write("machine", "desk, changed\n")
+	one.signs("a change")
+	one.later(25 * time.Hour)
+	one.rounds()
+	one.saysOnly("with all of them out")
+	if after := server.names(); !slices.Equal(before, after) {
+		t.Errorf("the server had %v, and has %v", before, after)
+	}
+	if err := os.Remove(filepath.Join(one.device.State, "carried.json")); err != nil {
+		t.Fatal(err)
+	}
+	one.rounds()
+	if after := server.names(); !slices.Equal(before, after) {
+		t.Errorf("once it forgot its file, the server had %v, and has %v", before, after)
+	}
+}
+
+// TestNoRoundWithAListThatDoesNotRead is a list of who gets nothing that a disk tore: no round is
+// asked for, or each look would, and none gives anything.
+func TestNoRoundWithAListThatDoesNotRead(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	if err := os.WriteFile(filepath.Join(one.State, "shut.json"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	err := one.by.Ask(t.Context())
+	if _, missing := os.Stat(filepath.Join(one.Run, "carry.json")); err != nil || missing == nil {
+		t.Errorf("it asks for a round: %v", err)
+	}
+	if err = one.by.Round(t.Context()); err == nil || len(server.names()) > 0 {
+		t.Errorf("it leaves %v: %v", server.names(), err)
 	}
 }
 

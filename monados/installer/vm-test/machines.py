@@ -18,6 +18,7 @@ from steps import (
     ENDED,
     FOLDER,
     HOST,
+    OPENS_THE_DISK,
     PERSON,
     QUESTION,
     SERIAL_LOGIN,
@@ -28,6 +29,7 @@ from steps import (
     erase,
     expect,
     follow,
+    give_passphrase,
     give_password,
     hear,
     interview,
@@ -74,6 +76,11 @@ KEY = (
     '.config.monad.host.recipient)")"'
     " && stat --format '%U %a' /mnt/persist/keys/age.txt /mnt/persist/keys"
     " | paste --serial --delimiters ' '"
+)
+
+LEFT = (
+    "ls /tmp/recovery 2>/dev/null;"
+    f" grep --count '{OPENS_THE_DISK}' /var/log/installer.log"
 )
 
 STARTED = {
@@ -194,6 +201,7 @@ def prepare(machine: QemuMachine) -> None:
     answer(machine, "Welcome to NixOS", f"installer install {HOST}", BOOT)
     interview(machine)
     give_password(machine)
+    give_passphrase(machine)
     answer(machine, "will be lost", "no")
     hear(machine, "no disk was touched", QUESTION)
 
@@ -222,16 +230,22 @@ def refuse_by_bios(machine: QemuMachine, folder: Path) -> None:
     differ([disk.stat().st_mtime_ns for disk in disks], before)
 
 
+def check_contents(machine: QemuMachine) -> None:
+    compilers = "ls /nix/store | grep --count -- '-gcc-[0-9.]*$'"
+    expect(machine, "compilers", compilers, "0")
+
+
 def build_others(machine: QemuMachine) -> None:
     work(
         machine,
         "mount --mkdir --types erofs /dev/sr0 /run/hosts;"
-        " cp --recursive /run/hosts/. hosts;"
+        " cp --recursive /run/hosts/. hosts; mkdir devices;"
+        """ echo '{ "meets": "key", "version": 1 }' >devices/other.json;"""
         " for host in $(ls /run/hosts); do"
         f" nix build --no-link {MONAD}"
         " path:.#nixosConfigurations.$host.config.system.build."
         "{toplevel,diskoScript};"
-        " rm --recursive hosts/$host; done",
+        " rm --recursive hosts/$host; done; rm --recursive devices",
     )
 
 
@@ -255,6 +269,7 @@ def install(machine: QemuMachine) -> None:
     format_disks(machine)
     follow(machine, DONE, BUILD)
     expect(machine, "key", KEY, "root 400 root 700", BUILD)
+    expect(machine, "left", LEFT, "0")
 
 
 def build_second(machine: QemuMachine) -> None:
@@ -268,9 +283,9 @@ def build_second(machine: QemuMachine) -> None:
     reply(machine, "reboot")
 
 
-def enter(machine: QemuMachine) -> None:
+def enter(machine: QemuMachine, typed: str = TYPED) -> None:
     time.sleep(3)
-    machine.send_console(f"{TYPED}\n")
+    machine.send_console(f"{typed}\n")
     time.sleep(3)
 
 
@@ -364,7 +379,7 @@ def repair(machine: QemuMachine) -> None:
         "cryptsetup open /dev/disk/by-partlabel/disk-main-system system",
         BOOT,
     )
-    enter(machine)
+    enter(machine, OPENS_THE_DISK)
     expect(
         machine,
         "opened",
@@ -377,7 +392,7 @@ def repair(machine: QemuMachine) -> None:
 def enroll(machine: QemuMachine) -> None:
     answer(machine, "Welcome to NixOS", f"installer enroll {HOST}", BOOT)
     hear(machine, "now asks for its passphrase", QUESTION)
-    enter(machine)
+    enter(machine, OPENS_THE_DISK)
     hear(machine, "The firmware now holds the keys of this machine", QUESTION)
     expect(machine, "disk", "ls /dev/mapper", "control")
 
@@ -414,6 +429,7 @@ def start(machine: QemuMachine, *, allow_reboot: bool = False) -> None:
 def set_up(machine: QemuMachine, revision: str) -> None:
     start(machine, allow_reboot=True)
     prepare(machine)
+    check_contents(machine)
     build_others(machine)
     interrupt(machine)
     install(machine)

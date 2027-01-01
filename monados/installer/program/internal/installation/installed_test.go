@@ -153,7 +153,8 @@ func TestEnrollReadsWhatTheISOWrites(t *testing.T) {
 		"keyMap": "us",
 		"microsoftKek": "/kek.der",
 		"installed": {
-			"label": "system", "keys": "/persist/keys/sbctl", "name": "opened",
+			"label": "system", "key": "/persist/keys/age.txt", "keys": "/persist/keys/sbctl",
+			"name": "opened",
 			"mounts": [{"device": "/dev/opened", "options": "subvol=@nix", "path": "/nix"}]
 		}
 	}`))
@@ -162,7 +163,8 @@ func TestEnrollReadsWhatTheISOWrites(t *testing.T) {
 	}
 	want := &Image{
 		Installed: &Installed{
-			Label: "system", Keys: "/persist/keys/sbctl", Name: "opened",
+			Key: "/persist/keys/age.txt", Keys: "/persist/keys/sbctl", Label: "system",
+			Name:   "opened",
 			Mounts: []Mount{{Device: "/dev/opened", Options: "subvol=@nix", Path: "/nix"}},
 		},
 		Arrays: "/monad-arrays", KeyMap: "us", MicrosoftKEK: "/kek.der",
@@ -533,7 +535,7 @@ func opens(paths Paths) []string {
 
 	return []string{
 		"lsblk --json --bytes --tree --output NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL," +
-			"MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID",
+			"MOUNTPOINTS,PTTYPE,PARTTYPE,PARTLABEL,FSTYPE,LABEL,UUID",
 		"udevadm info --query=property --property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT" +
 			" --name=/dev/nvme0n1",
 		"cryptsetup open /dev/nvme0n1p1 opened",

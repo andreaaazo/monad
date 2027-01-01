@@ -28,7 +28,7 @@ let
 in
 {
   options.monad.persistence = {
-    enable = lib.mkEnableOption "the state that survives a reboot, with `/` empty at every boot and `/etc` read-only";
+    enable = lib.mkEnableOption "the state that survives a reboot, with `/` empty at every boot and `/etc` read-only; the entry of a crash in the journal holds the name of the program, with no stack trace";
     root = lib.mkOption {
       type = path;
       readOnly = true;
@@ -40,11 +40,6 @@ in
       default = [ ];
       description = "Directories that survive a reboot, outside the homes, bound from the same path under `monad.persistence.root`, which is `noexec`, `nosuid` and `nodev`: a directory that holds programs needs a file system of its own.";
       example = [ "/var/lib/iwd" ];
-    };
-    files = lib.mkOption {
-      type = types.listOf path;
-      default = [ ];
-      description = "Files that survive a reboot, outside the homes, bound from the same path under `monad.persistence.root`.";
     };
     users = lib.mkOption {
       type = types.attrsOf (

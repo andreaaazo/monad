@@ -31,6 +31,10 @@ proc types {line words} {
   set said ""
   expect {
     -re {^(.*)ready> $} { append said $expect_out(1,string) }
+    -re {^(.*\n)?[^\n]*Please enter [^\n]*: $} {
+      append said $expect_out(buffer)
+      exp_continue
+    }
     -re {^.*(: |echo\) )$} {
       append said $expect_out(buffer)
       if {![llength $words]} { fails "it asks once more: $line" }

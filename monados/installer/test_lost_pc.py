@@ -20,10 +20,11 @@ ON_A_DISK = (
     "Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start"
 )
 ON_A_SERVER = "Bring the Files of a Server into Your Folder"
-SCREEN = GUIDE.with_name("program").joinpath(
-    "internal/installation/testdata/server.txt"
-)
+PROGRAM = GUIDE.with_name("program") / "internal/installation"
+SCREEN = PROGRAM / "testdata/server.txt"
 AGAIN = "Start Again on a New PC"
+ALONE = "Update a Server without Your PC"
+STICK = "If That Stick Is Lost"
 HOST = {
     "hosts/web/facter.json": "the report of the server",
     "hosts/web/host.nix": "the host of the server",
@@ -50,7 +51,9 @@ INSTALLED = {
     "hosts/web/host.nix": "the host as it was installed",
     "hosts/web/key.pub": "the key of the server",
 }
-SYSTEM = "/nix/var/nix/profiles/system"
+KNOWN = {name: text for name, text in INSTALLED.items() if name not in HOST}
+PROFILE = "/nix/var/nix/profiles/system"
+ROOTS = "/nix/var/nix/gcroots/monad-boot"
 HELD = "/etc/monad"
 ENTERED = [
     f"cp --recursive --no-preserve=mode --no-target-directory {HELD} ~/monad",
@@ -59,9 +62,9 @@ ENTERED = [
     " ".join(
         (
             "ssh -o UserKnownHostsFile=/dev/null root@<address> 'chroot /old",
-            f"{SYSTEM}/sw/bin/tar --create --dereference",
+            "<version>/sw/bin/tar --create --dereference",
             '--exclude="*.?id" --exclude="*.mode"',
-            f"--directory={SYSTEM}{HELD} hosts/<host>'",
+            f"--directory=<version>{HELD} hosts/<host>'",
         )
     ),
 ]
@@ -69,6 +72,7 @@ FALSE = (
     *COPIED,
     "devices/attic.json",
     "devices/web.json",
+    "hosts/web/key.pub",
     "hosts/web/up/flake.lock",
     "hosts/web/up/hosts/attic/host.nix",
 )
@@ -94,6 +98,14 @@ def written(title: str) -> list[tuple[str, str]]:
         [server] = [place for place, word in enumerate(words) if "@" in word]
         commands.append((" ".join(words[server + 1 :]), takes))
     return commands
+
+
+def inside(title: str, begins: str) -> str:
+    section = GUIDE.read_text("utf-8").split(f"\n## {title}\n")[1]
+    [command] = re.findall(
+        rf"^ *({re.escape(begins)}.*)$", section.split("\n## ")[0], re.MULTILINE
+    )
+    return command
 
 
 def write(folder: Path, files: dict[str, str]) -> None:
@@ -170,16 +182,16 @@ class BringTest(unittest.TestCase):
             f"tar --create --directory={self.server} devices hosts/web", takes
         )
 
-    def test_a_server_just_installed_keeps_what_had_its_name(self) -> None:
-        for had in (COPIED, COPIED | dict.fromkeys(INSTALLED, "another")):
+    def test_a_server_gives_by_its_command_what_it_alone_knows(self) -> None:
+        for had in (COPIED, COPIED | dict.fromkeys(KNOWN, "another")):
             with self.subTest(had=had):
                 shutil.rmtree(self.folder)
                 write(self.folder, had)
                 self.install()
-                kept = {f"{it}.~1~": had[it] for it in INSTALLED if it in had}
-                self.assertEqual(had | INSTALLED | kept, read(self.folder))
+                kept = {f"{it}.~1~": had[it] for it in KNOWN if it in had}
+                self.assertEqual(had | KNOWN | kept, read(self.folder))
 
-                for name in INSTALLED:
+                for name in KNOWN:
                     (self.folder / name).unlink()
                 for file in self.folder.rglob("*.~1~"):
                     file.rename(file.with_name(file.name.removesuffix(".~1~")))
@@ -193,11 +205,10 @@ class BringTest(unittest.TestCase):
         _, (sends, takes) = written(ON_A_SERVER)
         self.bring(sends.replace(HELD, str(self.server)), takes)
         found = read(self.folder)
+        self.assertEqual(KNOWN | HOST, {it: found[it] for it in KNOWN | HOST})
         self.assertEqual(
-            INSTALLED | HOST, {it: found[it] for it in INSTALLED | HOST}
-        )
-        self.assertEqual(
-            COPIED["hosts/web/host.nix"], found["hosts/web/host.nix.~1~"]
+            {"hosts/web/host.nix.~1~": COPIED["hosts/web/host.nix"]},
+            {it: text for it, text in found.items() if "host.nix." in it},
         )
 
     def test_the_photo_sends_to_parts_of_the_guide(self) -> None:
@@ -206,29 +217,78 @@ class BringTest(unittest.TestCase):
             r'"([^"]+)" of\s+installer/README\.md', SCREEN.read_text("utf-8")
         )
         self.assertEqual([ON_A_SERVER, "Copy Your Folder to a Stick"], named)
+        self.assertIn(
+            f'do "{ON_A_SERVER}" of\ninstaller/README.md',
+            (PROGRAM / "key.go").read_text("utf-8"),
+        )
         for name in named:
             self.assertIn(f"\n## {name}\n", guide)
 
-    def test_a_disk_gives_the_files_that_nixos_links(self) -> None:
-        store = self.server / "store"
-        for name, text in CARRIED.items():
+    def link(self, version: str, files: dict[str, str]) -> None:
+        store = self.server / f"{version}-store"
+        for name, text in files.items():
             stored = store / name.replace("/", "-")
-            place = self.server / "system/etc/monad" / name
+            place = self.server / version / "etc/monad" / name
             write(store, {stored.name: text})
             place.parent.mkdir(exist_ok=True, parents=True)
             place.symlink_to(stored)
             stored.chmod(0o444)
             for note in ("gid", "mode", "uid"):
                 place.with_name(f"{place.name}.{note}").write_text("+0")
+
+    def last(self, roots: dict[str, str]) -> str:
+        folder = self.server / ROOTS.lstrip("/")
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir(parents=True)
+        for name, version in roots.items():
+            (folder / name).symlink_to(version)
+        tells = inside(ON_A_DISK, "(cd /old/")
+        self.assertEqual(1, tells.count(f"/old{ROOTS}"))
+        command = ("bash", "-c", tells.replace("/old/", f"{self.server}/"))
+        return subprocess.run(
+            command, check=False, capture_output=True, text=True
+        ).stdout
+
+    def test_a_disk_gives_the_files_that_nixos_links(self) -> None:
+        self.link("worked", CARRIED)
+        self.link("tried", dict.fromkeys(CARRIED, "given up"))
+        profile = self.server / PROFILE.lstrip("/")
+        profile.parent.mkdir(parents=True)
+        profile.symlink_to("tried")
+        version = self.last(
+            {"newest-2": "worked", "0-a": "worked", "0-trial": "tried"}
+        )
+        self.assertEqual("worked\n", version)
         [(sends, takes)] = written(ON_A_DISK)
-        self.assertTrue(sends.startswith(f"chroot /old {SYSTEM}/sw/bin/tar "))
+        self.assertTrue(sends.startswith("chroot /old <version>/sw/bin/tar "))
         self.bring(
-            sends.replace(f"chroot /old {SYSTEM}/sw/bin/tar", "tar").replace(
-                f"{SYSTEM}/etc", f"{self.server}/system/etc"
+            sends.replace("chroot /old <version>/sw/bin/tar", "tar").replace(
+                "<version>", f"{self.server}/{version.strip()}"
             ),
             takes,
         )
         self.holds_the_host()
+
+    def test_the_last_version_written_for_good_is_told(self) -> None:
+        for roots, told in (
+            (
+                {"newest-9": "old", "newest-10": "new", "0-a": "old"}
+                | {"0-b": "new"},
+                "new\n",
+            ),
+            ({"newest-5": "cut", "newest-4": "good", "1-b": "good"}, "good\n"),
+            (
+                {"newest-3": "tried", "0-trial": "tried", "newest-2": "good"}
+                | {"0-a": "good"},
+                "good\n",
+            ),
+            ({"newest-1": "cut"}, ""),
+            ({"newest-1": "cut", "0-a": "older"}, ""),
+            ({"0-a": "older"}, ""),
+            ({}, ""),
+        ):
+            with self.subTest(roots=roots):
+                self.assertEqual(told, self.last(roots))
 
     def test_a_server_writes_the_files_of_no_other(self) -> None:
         archive = self.server.with_name("archive")
@@ -246,7 +306,9 @@ class BringTest(unittest.TestCase):
                 for _ in range(2):
                     self.bring(f"cat {archive}", takes)
                 own = self.folder / "hosts/web"
-                self.assertEqual("false", (own / "host.nix").read_text())
+                named = re.findall(r"hosts/web/(\S+?)'?$", takes)
+                for name in {"*": ("host.nix", "key.pub")}.get(*named, named):
+                    self.assertEqual("false", (own / name).read_text())
                 found = [own, *own.rglob("*")]
                 self.assertFalse(any(it.is_symlink() for it in found))
                 self.assertEqual(
@@ -291,9 +353,17 @@ class BringTest(unittest.TestCase):
         self,
     ) -> None:
         guide = GUIDE.read_text("utf-8")
-        steps = guide.split(f"\n## {AGAIN}\n")[1]
-        before, _ = steps.split("ssh <person>@<address>", 1)
-        self.assertIn("what the lost key left there goes with the", before)
+        for title, restarts in (
+            (AGAIN, "what the lost key left in the home there goes"),
+            (ALONE, "restart the server as step 5"),
+            (STICK, "restart each server as step 5"),
+        ):
+            with self.subTest(title):
+                _, steps = re.split(f"\n##+ {title}\n", guide)
+                before, _ = re.split(
+                    r"ssh .*<person>@<address>", steps, maxsplit=1
+                )
+                self.assertIn(restarts, " ".join(before.split()))
 
 
 if __name__ == "__main__":

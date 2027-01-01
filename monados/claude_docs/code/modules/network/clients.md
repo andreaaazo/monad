@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Network: who gets an answer
 
 `clients.nix`, the part of `claude_docs/code/modules/network.md` on who the machine answers
-(ADR 0100). Its VM tests are those of this slice and of SSH (`claude_docs/code/modules/ssh.md`).
+(ADR 0100). Its VM tests: this slice's and SSH's (`claude_docs/code/modules/ssh.md`).
 
 ## How it works
 
@@ -39,10 +39,11 @@ Never locked out; each line is a step of the VM test.
 - Two cables in one network: in by each. So the question does not name the card: Linux looks at
   one route of a network, and the other cable would be silent.
 - One cable in any card, also moved while it runs, and two cables in two networks.
-- After forged "Packet Too Big" messages about the PC of the owner, IPv4 and IPv6.
-- After a switch that changes the firewall, and one from `anywhere` to `wired`.
+- After forged "Packet Too Big" messages about the owner's PC, IPv4 and IPv6.
+- After a switch that changes the firewall, and one from `anywhere` to `wired`; by IPv6
+  within a second, when its routes come back (trial).
 - With the cable out: the console asks name and password.
-- With no router, so no address given, even at a start, within 60 seconds: from a PC on the same
+- With no router, even at a start, within 60 seconds: from a PC on the same
   cable, `ping ff02::1%<card>` shows the server, and `ssh <person>@<fe80 address>%<card>` enters.
 
 ## Who feigns an address of the house
@@ -57,7 +58,7 @@ Never locked out; each line is a step of the VM test.
 - So a service that acts on one UDP packet, with no answer, is not protected there. None does
   today: with chrony, resolved and DHCPv6 on, `ss` shows off the loopback only TCP 22 and
   UDP 546, the DHCPv6 client. It opens when the router asks for DHCPv6, one for each card, and
-  drops what does not hold the number of its own request (`sd-dhcp6-client.c`).
+  drops what lacks the number of its own request (`sd-dhcp6-client.c`).
 
 ## Open points
 

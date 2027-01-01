@@ -13,7 +13,14 @@ if TYPE_CHECKING:
 
     from test_driver.machine import QemuMachine
 
-CAME = "lap came into your folder, let in by desk. "
+CAME = [
+    f"{who} came into your folder, let in by desk. "
+    for who in (
+        "lap",
+        "r2d2, a server,",
+        "stick-0, a stick that opens its copies,",
+    )
+]
 CARRIED = "/var/lib/monad-folder/sealed"
 CHOICES = "hosts/other/host.nix"
 CLEAR = ("the-first-clear-word", "the-second-clear-word")
@@ -29,13 +36,16 @@ LET_IN = "/run/let-in"
 MAKES = """{
   outputs = _: {
     nixosConfigurations = builtins.mapAttrs (name: _: {
-      config.system.build.toplevel.outPath =
-        import (./hosts + "/${name}/host.nix");
+      config.system.build.toplevel = let
+        made = import (./hosts + "/${name}/host.nix");
+      in if builtins.match "/nix/store/.*" made == null then made
+        else builtins.appendContext made { ${made}.path = true; };
     }) (builtins.readDir ./hosts);
   };
 }
 """
 MEBIBYTE = 1 << 20
+PROGRAMS = "/run/current-system/sw/bin"
 SEALED = "age-encryption.org/v1"
 SHUT = (
     "r2d2 does not let this machine in yet, so it carries the folder for the "
@@ -55,6 +65,7 @@ WAIT = 150
 
 class Places(TypedDict):
     desk: str
+    greeted: str
     lap: str
     r2d2: str
     restore: str
@@ -138,7 +149,8 @@ def give_the_server_its_key(server: QemuMachine, person: str) -> None:
         "systemctl reset-failed sshd.service",
         "systemctl restart sshd.service",
         f"install --directory --owner={person} {FOLDER}/hosts/r2d2",
-        f"echo '\"r2d2\"' >{FOLDER}/hosts/r2d2/host.nix",
+        f"echo of-a-stranger >{FOLDER}/hosts/r2d2/host.nix",
+        f"echo age1pq1 >{FOLDER}/hosts/r2d2/key.pub",
         f"echo another >{FOLDER}/hosts/notes",
         f"cp {ENTER} {LET_IN}",
         f"mount --bind {LET_IN} {ENTER}",
@@ -154,7 +166,7 @@ def let_in(server: QemuMachine, pc: Pc) -> None:
 def bring_its_files(desk: Pc, server: QemuMachine, address: str) -> None:
     desk.runs(
         f"cd {FOLDER} && ssh -n {TRUSTING} -i /etc/key {desk.person}@{address}"
-        " monad-files | tar -x devices/r2d2.json hosts/r2d2"
+        " monad-files | tar -x"
     )
     identity = server.succeed(f"cut -d ' ' -f 1,2 {HOST_KEY}.pub")
     expect(
@@ -168,9 +180,10 @@ def bring_its_files(desk: Pc, server: QemuMachine, address: str) -> None:
         [
             *("devices:", "desk.json", "r2d2.json"),
             *("hosts:", "desk", "r2d2"),
-            *("hosts/r2d2:", "host.nix"),
+            *("hosts/r2d2:", "key.pub"),
         ],
     )
+    desk.writes("hosts/r2d2/host.nix", '"r2d2"')
 
 
 def typed(pc: Pc, command: str, *asked: tuple[str, str]) -> str:
@@ -270,6 +283,37 @@ def leave_files_and_nothing_else(desk: Pc, address: str) -> None:
             raise AssertionError(message)
 
 
+def visit_apart_with_no_login(
+    desk: Pc, server: QemuMachine, places: Places
+) -> None:
+    desk.machine.succeed(
+        f"systemd-run --unit=visit --uid={desk.person} {PROGRAMS}/sh -c"
+        f" '{PROGRAMS}/sleep infinity | {PROGRAMS}/sftp -b - {TRUSTING}"
+        f" -i /etc/key monad-folder@{places['r2d2']}'"
+    )
+    groups = server.wait_until_succeeds(
+        "ps --user monad-folder --format cgroup=", timeout=WAIT
+    ).split()
+    desk.machine.succeed("systemctl stop visit.service")
+    account, owner = (
+        server.succeed(f"id --user {name}").strip()
+        for name in ("monad-folder", desk.person)
+    )
+    managers = server.succeed("journalctl --field=UNIT | grep '^user@'")
+    greeted = server.succeed(f"cat {places['greeted']}")
+    opened = {
+        "groups": {group.rpartition("/")[0] for group in groups},
+        "greeted": set(greeted.split()),
+        "managers": set(managers.split()),
+    }
+    wanted = {
+        "groups": {f"0::/user.slice/user-{account}.slice"},
+        "greeted": {desk.person},
+        "managers": {f"user@{owner}.service"},
+    }
+    expect("a visit opens", opened, wanted)
+
+
 def packed(bundle: bytes, word: str) -> bytes:
     content = f'"{word}"'.encode()
     for start, byte in enumerate(bundle):
@@ -357,9 +401,10 @@ def main(
         f"! grep '\"kind\"' {STATE}/notices.json"
         " | grep --invert-match '\"came\"' >&2"
     )
-    said = desk.says()
-    expect("desk says", [line[: len(CAME)] for line in said], [CAME])
+    said = [line.partition("If you")[0] for line in desk.says()]
+    expect("desk says", said, CAME)
     leave_files_and_nothing_else(desk, places["r2d2"])
+    visit_apart_with_no_login(desk, server, places)
     lose_the_pcs(desk, places["restore"])
     read_nothing(desk, server)
     for machine in (desk.machine, server):

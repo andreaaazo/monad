@@ -9,9 +9,13 @@
   workstation,
 }:
 let
-  steps = lib.last (
-    lib.splitString "\n### Somebody Saw the Passphrase of the Disks\n" (
-      builtins.readFile ../../README.md
+  steps = lib.head (
+    lib.splitString "\n## " (
+      lib.last (
+        lib.splitString "\n### Somebody Saw the Passphrase of the Disks\n" (
+          builtins.readFile ../../installer/README.md
+        )
+      )
     )
   );
 
@@ -42,9 +46,14 @@ let
       exec ${cryptsetup} "$@"
     '')
     (pkgs.writeShellScriptBin "sudo" ''exec "$@"'')
+    (pkgs.writeShellScriptBin "systemd-cryptenroll" ''
+      mkdir --parents "$NIX_BUILD_TOP/run"
+      export LD_PRELOAD=${pkgs.libredirect}/lib/libredirect.so
+      export NIX_REDIRECTS=/run/systemd=$NIX_BUILD_TOP/run
+      exec ${lib.getExe' pkgs.systemd "systemd-cryptenroll"} "$@"
+    '')
     pkgs.bashInteractive
     pkgs.expect
-    pkgs.systemd
   ];
 
   locked =

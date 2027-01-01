@@ -29,6 +29,7 @@ func TestMendCloudAsksNoQuestionOfTheHostAndErasesNothing(t *testing.T) {
 	t.Parallel()
 
 	fake, human, paths := onPC(t)
+	write(t, filepath.Join(paths.Working, hostKey), publicKey)
 	write(t, filepath.Join(paths.Working, device), `{"address": "192.0.2.3"}`)
 	server, mendErr := mendingFrom(t, fake, human, paths, nil)
 	if mendErr != nil {
@@ -38,7 +39,8 @@ func TestMendCloudAsksNoQuestionOfTheHostAndErasesNothing(t *testing.T) {
 	checkRuns(t, fake.ran, []string{
 		"server check",
 		"nix eval --json --no-update-lock-file path:" + paths.Working + "#", "nix build",
-		"server give", "server unlock", "ssh-keygen -l -f /mnt/persist/keys/ssh_host_ed25519_key",
+		"server give", "server unlock", "cat /run/monados-cloud/hosts/trial/key.pub",
+		"ssh-keygen -l -f /mnt/persist/keys/ssh_host_ed25519_key",
 		"ssh-keygen -y -f /mnt/persist/keys/ssh_host_ed25519_key",
 		"server fill /system", "server mend", "server leave",
 	})
@@ -89,6 +91,7 @@ func TestMendCloudSaysHowTheServerStartsWhenItStops(t *testing.T) {
 		"unlock":    {errServer, noFileChanged},
 		"unlock ":   {ErrBegun, repairBegun},
 		"unlock  ":  {ErrLost, repairBegun},
+		"cat":       {errProgram, repairBegun},
 		"ssh":       {errProgram, repairBegun},
 		"fill":      {errServer, repairBegun},
 		"mend":      {errServer, repairBegun},
@@ -178,6 +181,7 @@ func mendingFrom(
 ) (*there, error) {
 	t.Helper()
 
+	fake.answers["cat"] = publicKey
 	fake.answers["ssh-keygen -l"] = "256 " + identity + " no comment (ED25519)\n"
 	fake.answers["ssh-keygen -y"] = "ssh-ed25519 AAAA\n"
 	server := &there{fake: fake, fails: fails}

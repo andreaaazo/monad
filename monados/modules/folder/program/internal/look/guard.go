@@ -30,6 +30,9 @@ const (
 	dying = "taking"
 	words = " words"
 
+	restores = "git restore --source="
+	inBoth   = " --staged --worktree"
+
 	// It is when a look tries again what one ended over: a slow line may have been all.
 	again = time.Hour
 )
@@ -39,6 +42,8 @@ const (
 type Limits struct {
 	// Read is how many signatures one look reads, some 5 ms each: the next goes on from there.
 	Read int
+	// Told is how many changes since a state it reads to say who changed a device.
+	Told int
 	// Hold is how many changes of the devices that are in the folder may have, some 1.5 kB of
 	// memory each.
 	Hold int
@@ -47,16 +52,27 @@ type Limits struct {
 // back is what the owner types to have a device again as a state held it, with its machine. The
 // change that put it out may hold more than that, or be a join: it is not taken back.
 func (look *Look) back(ctx context.Context, state, name string) (string, error) {
+	return look.backWith(ctx, state, state, name)
+}
+
+// backWith is back, with the file of the device as another state held it.
+func (look *Look) backWith(ctx context.Context, state, keys, name string) (string, error) {
 	files, err := look.History.Files(ctx, state)
-	places := notice.Typed(device.Place(name))
+	its, machine := notice.Typed(device.Place(name)), notice.Typed("hosts/"+name)
+	takes, places := restores+keys+inBoth+" "+its, its
 	if slices.ContainsFunc(files, func(file string) bool {
 		return strings.HasPrefix(file, "hosts/"+name+"/")
 	}) {
-		places += " " + notice.Typed("hosts/"+name)
+		places += " " + machine
+		if takes = restores + state + inBoth + " " + places; keys != state {
+			takes = restores + keys + inBoth + " " + its + " && " + restores + state + inBoth +
+				" " + machine
+		}
 	}
 
-	return "git restore --source=" + state + " --staged --worktree " + places +
-		" && git commit --message " + notice.Typed(name+" is mine"), err
+	return takes + " && git commit --message " + notice.Typed(
+		name+" is mine",
+	) + " -- " + places, err
 }
 
 // ended is the note of a look that ended while it took this very change, less than an hour
@@ -168,6 +184,9 @@ func (look *Look) guarded(
 	if err != nil {
 		return nil, false, err
 	}
+	if !news {
+		look.forgets(taking.says)
+	}
 	if news {
 		note, noteErr := look.ended(visit(tips, taking))
 		if noteErr != nil {
@@ -186,8 +205,7 @@ func (look *Look) guarded(
 }
 
 // inOrder is the names of who gave something. One over which the last look ended goes after the
-// others:
-// what they say may be that it is out.
+// others: what they say may be that it is out.
 func (look *Look) inOrder(tips map[string]string) []string {
 	note, err := os.ReadFile(filepath.Join(look.Run, dying))
 	isLast := func(name string) int {
@@ -287,7 +305,7 @@ func (look *Look) partly(
 	if err != nil || full != nil {
 		return append(stay, full...), came, err
 	}
-	more, took, err := look.take(ctx, taking, look.next)
+	more, took, err := look.taken(ctx, taking)
 
 	return append(stay, more...), came || took, err
 }
@@ -311,7 +329,7 @@ func (look *Look) piece(
 		return nil, false, err
 	}
 	if left == 0 && count <= look.Limits.Hold {
-		return look.take(ctx, taking, look.next)
+		return look.taken(ctx, taking)
 	}
 
 	return look.partly(ctx, taking, left)

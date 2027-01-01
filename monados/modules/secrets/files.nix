@@ -16,9 +16,30 @@ let
 
   read = file: builtins.fromJSON (builtins.readFile file);
 
-  readKey = file: lib.trim (builtins.readFile file);
-
   isKey = key: builtins.match "age1pq1[0-9a-z]+" key != null;
+
+  mostOfKey = 4096;
+
+  heldIn =
+    file:
+    let
+      text = builtins.readFile file;
+    in
+    if lib.stringLength text > mostOfKey then "" else lib.trim text;
+
+  holdsKey = file: builtins.pathExists file && isKey (heldIn file);
+
+  checkKey = file: {
+    assertion = isKey (heldIn file);
+    message = "monad.secrets: ${toString file} is not one line with one public post-quantum age key, age1pq1: write there what age-keygen -y prints of the key it stands for.";
+  };
+
+  readKey =
+    file:
+    let
+      check = checkKey file;
+    in
+    lib.throwIfNot check.assertion check.message (heldIn file);
 
   trialKey = readKey ./vm-test/key.pub;
 
@@ -26,7 +47,8 @@ let
 in
 {
   inherit
-    isKey
+    checkKey
+    holdsKey
     read
     readKey
     recipients

@@ -50,12 +50,13 @@ var (
 	errSmallDisk   = errors.New("the disk is too small for monadOS")
 )
 
-// Order is what the PC has a cloud server do on itself: the host, its plan, and what the PC built
-// of it.
+// Order is what the PC has a cloud server do on itself: the host, its plan, what the PC built of
+// it, and the public key that the host has in the folder of its owner.
 type Order struct {
 	Plan   *plan  `json:"plan"`
 	Format string `json:"format"`
 	Host   string `json:"host"`
+	Named  string `json:"named"`
 	System string `json:"system"`
 }
 
@@ -66,10 +67,11 @@ func (installation *Installation) Begin(ctx context.Context, order *Order) error
 	return installation.obey(ctx, order, func(todo *job) []step {
 		return []step{
 			{name: lookStep, run: todo.findPlace},
-			{name: "read both ends of the disk", run: todo.readEnds},
 			{name: readNetworkStep, run: todo.readNetwork},
 			{name: askPasswordStep, run: todo.askLongPassword},
 			{name: "give the passphrase", run: todo.givePassphrase},
+			{name: findAgainStep, run: todo.findPlace},
+			{name: "read both ends of the disk", run: todo.readEnds},
 			{name: confirmStep, run: todo.confirmCloud},
 			todo.still(step{name: "format the disk", run: todo.formatCloud}),
 			{name: checkMountedStep, run: todo.checkMounted},
@@ -110,7 +112,7 @@ func (installation *Installation) obey(
 
 	todo := &job{
 		Installation: installation, format: order.Format, host: order.Host, plan: order.Plan,
-		repository: repository, system: order.System,
+		named: order.Named, repository: repository, system: order.System,
 	}
 	todo.killed = todo.countKilled(ctx)
 	walkErr := todo.walk(ctx, steps(todo))

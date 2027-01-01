@@ -24,18 +24,19 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 
 1. It refuses before it writes: another folder, monad's own code, a private key in the folder, and a stick that is none:
    its source, by `findmnt`, starts with `/dev/`, and no disk below it, by `lsblk --inverse`, is below the folder or `/`, so a partition of the
-   PC's is none. A disk not told, as below an image file, stops it; zram is memory. A place not mounted would
+   PC's is none. Only a disk, ZFS and a server count: another, as an image file, stops it. One not mounted would
    silence the warning.
 2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so half
-   an edit, or a machine deleted by mistake, replaces no good copy; and the file of the stick, which joins the history after. An edit
+   an edit replaces no good copy; and the file of the stick, which joins the history after. An edit
    left out is said, but for the links of a build. With none: as it is; one lost, or
-   that does not read, stops it, or the stick's key would lose its devices.
-3. Nix gives its state, before the archive: `tar --compare` sees no later file.
+   that does not read, stops it.
+3. Past the 256 MiB that `restore` takes, for the copy or an object, it stops. Nix gives its state, before the archive: `tar --compare` sees
+   no later file. The history joins after: what Nix reads, each user reads in the store.
 4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file; the stick, in
    `machines.key.sum`, the hash of that half, since any device writes the folder. All equal: nothing is asked, unless a device has another
-   key since. No key: one is made, closed and opened by the passphrase. Else both are written from the key that it opens. With a history the
-   key lists the devices that are in and the change that says so, and each copy holds that history:
-   `claude_docs/code/modules/folder/restore.md`. That file is a commit by hand, under `held`.
+   key since, or the history never met it. No key: one is made, closed and opened by the passphrase (left empty: ten words of age). Else
+   both are written from the key that it opens. With a history the key lists the devices that are in and the change that says so, and each
+   copy holds that history: `claude_docs/code/modules/folder/restore.md`. That file is a commit by hand, under `held`.
 5. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`.
 6. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial): the comparison, by the key of a single
    use, reads the stick.
@@ -46,7 +47,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    holds what they do. Any other may be newer, of a PC not heard yet: named, kept.
 9. The state goes in `copied`.
 
-- A stop, or the next copy, takes the draft away: older copies stay.
+- A stop, or the next copy, takes the draft away.
 - Left out: `copied`, the `.git` file, and what a copy taken back left.
 - The programs are pinned, but `findmnt`, `lsblk` and `flock`. `TAR_OPTIONS`, each `GIT_*` and the configuration of Git are not
   read.
@@ -56,19 +57,17 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 
 - A hash of `hosts/`, `people/` and `flake.nix`, by `builtins.path`: the names of the three in the store.
 - Not of `flake.lock`, which each update moves: a warning always there is not read.
-- The warning is on `nixosConfigurations` alone, and changes no `.drv`. With no `copied`, as in the part of a server or a
-  folder just taken back, it is silent.
+- The warning is on `nixosConfigurations` alone, and changes no `.drv`. With no `copied`, silent.
 
 ## Tests
 
 - `test_copy.py`: both commands of the guide, and each way they stop.
 - `tests/test_template.py`: the state, the warning, the app that starts.
-- Tests reset HUP and INT in the child, for `nohup`.
 
 ## Open points
 
 - No real or corrupt stick tried.
-- By hand a second disk passes, as of a btrfs or a ZFS pool.
+- A second disk of btrfs or ZFS, or a server's second name, passes.
 - A link of a build inside `hosts/` or `people/` keeps the warning.
 - The guide takes the newest copy by its day, which may be of a PC that was behind. A stop between the two renames leaves numbered ones
   alone, and their numbers give no order.
