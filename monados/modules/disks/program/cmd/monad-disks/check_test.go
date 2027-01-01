@@ -438,7 +438,8 @@ func TestACheckCountsTheReadsThatADiskFails(t *testing.T) {
 
 // TestACheckGoesOnWithAKernelThatSaysNothing is each step of the listening that fails: both copies
 // are read all the same, and the result says that no disk could be named, and keeps the one named
-// before. Only its end changes nothing.
+// before. Only its end changes nothing. Its folder goes: the end of the unit takes one for the mark
+// of a check that was killed.
 func TestACheckGoesOnWithAKernelThatSaysNothing(t *testing.T) {
 	t.Parallel()
 
@@ -460,10 +461,7 @@ func TestACheckGoesOnWithAKernelThatSaysNothing(t *testing.T) {
 				deaf := reading(map[string]string{fast + "sync_max": end})
 				deaf.fails = step
 				deaf.changed = map[string]string{results + "md_fast.json": last + named + "}"}
-				seen := strings.Join(keepsOf(t, deaf, test.code, test.kept), "\n")
-				if !strings.Contains(seen, "the kernel does not say which reads fail, since ") {
-					t.Errorf("run() does %q, and says not why", seen)
-				}
+				tellsWhy(t, step, keepsOf(t, deaf, test.code, test.kept))
 			})
 		}
 	}
@@ -502,7 +500,9 @@ func TestAStoppedCheckIsNotDeaf(t *testing.T) {
 
 	stopped := reading(nil)
 	stopped.cut, stopped.fails = earRoom, earRoom
-	keepsOf(t, stopped, 70, checkedCut)
+	if seen := keepsOf(t, stopped, 70, checkedCut); !slices.Contains(seen, earCloses) {
+		t.Errorf("run() does %q, and leaves the folder that it made", seen)
+	}
 }
 
 // TestAKilledCheckKeepsWhatItHeard is the end of a unit whose check had no time for its own: md
@@ -609,4 +609,17 @@ func reading(end map[string]string) *trial {
 func unchecked(array string) []string {
 	return append([]string{"systemctl stop monad-disks-md-check@" + array + ".service"},
 		writes("{}", "/"+results+array+".json")...)
+}
+
+// tellsWhy wants the reason said, and no folder left by a check that made one.
+func tellsWhy(t *testing.T, step string, did []string) {
+	t.Helper()
+
+	seen := strings.Join(did, "\n")
+	if !strings.Contains(seen, "the kernel does not say which reads fail, since ") {
+		t.Errorf("run() does %q, and says not why", seen)
+	}
+	if slices.Contains(did, earCloses) != (step != earOpens) {
+		t.Errorf("run() does %q, and leaves the folder that it made", seen)
+	}
 }
