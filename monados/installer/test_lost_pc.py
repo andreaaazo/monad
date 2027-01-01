@@ -20,9 +20,8 @@ ON_A_DISK = (
     "Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start"
 )
 ON_A_SERVER = "Bring the Files of a Server into Your Folder"
-SCREEN = GUIDE.with_name("program").joinpath(
-    "internal/installation/testdata/server.txt"
-)
+PROGRAM = GUIDE.with_name("program") / "internal/installation"
+SCREEN = PROGRAM / "testdata/server.txt"
 AGAIN = "Start Again on a New PC"
 ALONE = "Update a Server without Your PC"
 STICK = "If That Stick Is Lost"
@@ -208,6 +207,10 @@ class BringTest(unittest.TestCase):
             r'"([^"]+)" of\s+installer/README\.md', SCREEN.read_text("utf-8")
         )
         self.assertEqual([ON_A_SERVER, "Copy Your Folder to a Stick"], named)
+        self.assertIn(
+            f'do "{ON_A_SERVER}" of\ninstaller/README.md',
+            (PROGRAM / "key.go").read_text("utf-8"),
+        )
         for name in named:
             self.assertIn(f"\n## {name}\n", guide)
 

@@ -13,6 +13,25 @@
   ...
 }:
 {
+  testHandsNoScreenToWhoChangesUserOnAServer = {
+    expr = onEachRole (
+      config:
+      lib.attrNames (
+        lib.filterAttrs (
+          _: service: lib.hasInfix "pam_xauth" service.text
+        ) config.security.pam.services
+      )
+    );
+    expected = {
+      cloud = [ ];
+      server = [ ];
+      workstation = [
+        "su"
+        "su-l"
+      ];
+    };
+  };
+
   testKnowsTheTerminalOfTheWorkstationAndBringsNoneOfIt = {
     expr = onEachRole (
       config:
@@ -27,6 +46,90 @@
       server = [ "terminfo" ];
       workstation = [ ];
     };
+  };
+
+  testLeavesOutOfAServerTheseCommandsOfNixosAlone = {
+    expr =
+      let
+        commands = onEachRole (config: map lib.getName config.environment.corePackages);
+      in
+      {
+        cloud = lib.subtractLists commands.cloud commands.workstation;
+        server = lib.subtractLists commands.server commands.workstation;
+      };
+    expected = rec {
+      cloud = [
+        "bind"
+        "coreutils-full"
+        "cpio"
+        "patch"
+        "libressl"
+      ];
+      server = cloud;
+    };
+  };
+
+  testGivesAServerTheCoreutilsOfItsPrograms = {
+    expr = onEachRole (
+      { environment, ... }:
+      lib.filter (lib.hasPrefix "coreutils") (
+        map lib.getName environment.systemPackages
+      )
+    );
+    expected = {
+      cloud = [ "coreutils" ];
+      server = [ "coreutils" ];
+      workstation = [ "coreutils-full" ];
+    };
+  };
+
+  testKeepsTheCommandsThatAServerAloneAdds = {
+    expr =
+      let
+        inherit
+          ((machine {
+            host = serverHost { };
+            settings = { pkgs, ... }: { environment.corePackages = [ pkgs.hello ]; };
+          }).config.environment
+          )
+          systemPackages
+          ;
+      in
+      lib.intersectLists (map lib.getName systemPackages) [
+        "bind"
+        "hello"
+      ];
+    expected = [ "hello" ];
+  };
+
+  testLeavesDriversOutOfTheServersAlone = {
+    expr = onEachRole (
+      config:
+      lib.hasSuffix "-modules-headless" (lib.head config.system.modulesTree.paths)
+      .name
+    );
+    expected = {
+      cloud = true;
+      server = true;
+      workstation = false;
+    };
+  };
+
+  testKeepsTheDriversThatAServiceOfAServerAdds = {
+    expr =
+      let
+        inherit
+          (machine {
+            host = serverHost { };
+            settings = { config, ... }: {
+              boot.extraModulePackages = [ config.boot.kernelPackages.r8125 ];
+            };
+          })
+          config
+          ;
+      in
+      map lib.getName (lib.tail config.system.modulesTree.paths);
+    expected = [ "r8125" ];
   };
 
   testReadsNoFontsOnAServer = {

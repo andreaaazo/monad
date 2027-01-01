@@ -246,6 +246,12 @@ let
 
   gibibytes = lib.mul 1073741824;
 
+  guestOf = virtualisation: {
+    inherit virtualisation;
+    cpus = processors "AuthenticAMD" 4 [ "aes" ];
+    hardware = { inherit (laptop) monitor; };
+  };
+
   withoutNumber = lib.replaceStrings (map toString (lib.range 0 9)) (
     lib.replicate 10 ""
   );
@@ -875,6 +881,7 @@ in
         memoryBytes = gibibytes 1024;
         virtualisation = "none";
       };
+      hyperV = guestOf "microsoft";
       laptop = {
         hardware = laptop;
         virtualisation = "none";
@@ -885,11 +892,10 @@ in
         memoryBytes = gibibytes 4;
         virtualisation = "none";
       };
-      virtual = {
-        cpus = processors "AuthenticAMD" 4 [ "aes" ];
-        hardware = { inherit (laptop) monitor; };
-        virtualisation = "kvm";
-      };
+      parallels = guestOf "parallels";
+      virtual = guestOf "kvm";
+      virtualBox = guestOf "oracle";
+      vmware = guestOf "vmware";
     };
     expected =
       let
@@ -914,6 +920,18 @@ in
             "monad-disks/layout.json"
           ];
         };
+        hyperV = same // {
+          startModules = [
+            "hv_netvsc"
+            "hv_storvsc"
+            "hv_utils"
+            "hv_vmbus"
+            "hyperv_keyboard"
+          ];
+        };
+        parallels = same;
+        virtualBox = same;
+        vmware = same;
         virtual = same // {
           startModules = [
             "9p"

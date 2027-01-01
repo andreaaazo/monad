@@ -37,6 +37,10 @@ let
       description = "path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui., nvme-uuid., wwn-), which equal disks can share";
     };
 
+  systemRoom = types.addCheck types.ints.positive (size: size >= 512) // {
+    description = "integer of 512 or more";
+  };
+
   place =
     types.strMatching "/dev/disk/by-path/pci-[0-9a-f]{4}(:[0-9a-f]{2}){2}[.][0-7](-scsi-[0-9]+(:[0-9]+){3}|-ata-[0-9]+([.][0-9]+)?|-nvme-[0-9]+)?"
     // {
@@ -254,8 +258,8 @@ in
                 description = "The disks, in their order at format: disk `<n>` holds the partitions `esp-<n>`, `system-<n>` and `data-<n>`, and the partner `partner-<n>`. A new disk is added at the end. With one disk alone, its death loses everything.";
               };
               systemSize = lib.mkOption {
-                type = types.ints.positive;
-                description = "Size of the member of the system on each disk, in MiB. The rest of the disk, after its ESP, holds its data. With `fastStack = \"md\"`, an old disk of the fast data comes back by itself only while 1 GiB of the system is free.";
+                type = systemRoom;
+                description = "Size of the member of the system on each disk, in MiB: 512 is the least tried, and the installer gives 24 GiB or more. The rest of the disk, after its ESP, holds its data. With `fastStack = \"md\"`, an old disk of the fast data comes back by itself only while 1 GiB of the system is free.";
               };
               partner = lib.mkOption {
                 type = declared (types.nullOr partner);
