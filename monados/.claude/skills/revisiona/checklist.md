@@ -114,6 +114,8 @@ new section takes its row here.
   records, and what is kept, logs included, has its retention.
 - A step that tells a person their data is saved says it only once the data has reached
   its disk, and a failed write stops it.
+- A step that puts one copy over another is tried with each of the two as the newer, and
+  keeps what it replaces.
 - A record that a later run or a message trusts, as a place, a count or a note: read at its
   source what it holds when it is written, and void it once what it describes changes.
 - A command that calls a state whole reads each way in which it is not, or its help names
