@@ -228,6 +228,22 @@ in
     ];
   };
 
+  testCarriesByNameTheProgramThatPacksAStartAndNoServerHolds = {
+    expr =
+      lib.intersectLists
+        (map lib.getName server.config.system.build.initialRamdisk.nativeBuildInputs)
+        (
+          map lib.getName (
+            import ./closure.nix {
+              inherit lib;
+              inherit (server) pkgs;
+              sources = [ ];
+            } [ ]
+          )
+        );
+    expected = [ "cpio" ];
+  };
+
   testCarriesTheWholeSystemOfEachRoleAndItsFormat = {
     expr =
       let

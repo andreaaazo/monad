@@ -21,6 +21,7 @@ By `modules/headless/`, on both servers. What each weighs is measured on the bui
 ## Four commands
 
 - `host` with the library of bind, LibreSSL's `nc`, `cpio` and `patch`, 10.5 MiB (computed): no step, unit or program of ours calls them (search).
+  The start of each server is packed with `cpio`, so the ISO names it in `installer/iso/closure.nix`: it had it by the workstation alone.
   A name is asked with `resolvectl query` or `getent`; a port with `curl telnet://<address>:<port>`.
 - `commands.nix` declares `environment.corePackages` again, with an `apply` alone that filters by name, as `core/true-keys.nix` does for
   disko. Rejected: `mkForce` with a list, which drops in silence what three modules of NixOS put there, OpenSSH among them.

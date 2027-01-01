@@ -31,6 +31,7 @@ lib.concatMap systemOf machines
 ++ [
   pkgs.ckbcomp
   pkgs.composefs.dev
+  pkgs.cpio
   pkgs.erofs-utils
   pkgs.jq.dev
   pkgs.kmod.dev
