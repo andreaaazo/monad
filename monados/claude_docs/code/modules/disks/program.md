@@ -20,6 +20,11 @@ Go, in `program/`; `read-disks`: `read.md`; `look`: `look.md`;
   - A scrub is full when it exits 0 or 3 (a block with no good copy) with every disk in the
     btrfs: it exits 0 without one, 3 with one pulled (trial).
   - A cut one keeps the last date; a power cut, or one by hand, records nothing.
+  - At most 200 MB/s of each disk, as md holds its checks by itself (`md.c:133`). With no `--limit` it takes all a disk
+    gives: a service beside it kept 0.17 of its operations, and lost none with the scrub held at half of a disk of
+    200 MiB/s (CI, one pair); at 200 a faster disk was not tried. `btrfs scrub start` undoes a speed written in sysfs, and
+    puts the old one back at its end, so a replace is not held. A hard disk gives no more: 12 TB take 17 hours, with it
+    or without (computed).
 - A scrub reads one copy of md: each month `monad-disks-md-check@` reads both.
   `KillMode=mixed`, or a stop kills its `tee` to md (`unit.c`, 262.2).
   - A check is full when `sync_max` is `max` again, reset at the
