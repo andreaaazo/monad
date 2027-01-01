@@ -496,42 +496,6 @@ func larger(sizes map[string]int, sum int, given map[string]int) []string {
 	return large
 }
 
-// ofBuild refuses a link that no build left, and one in the place of what was given.
-func (history *History) ofBuild(link string, given []string) error {
-	target, err := os.Readlink(filepath.Join(history.folder, link))
-	if err != nil {
-		return err
-	}
-	stands := slices.ContainsFunc(given, func(file string) bool {
-		return file == link || strings.HasPrefix(file, link+"/")
-	})
-	if stands || !strings.HasPrefix(target, store) {
-		return &LinkError{File: link, Given: stands}
-	}
-
-	return nil
-}
-
-// total is how many bytes some files hold together.
-func total(sizes map[string]int) int {
-	sum := 0
-	for _, size := range sizes {
-		sum += size
-	}
-
-	return sum
-}
-
-// weight is how many bytes a file gives to a state: none, when a look leaves it out.
-func weight(file string, entry fs.DirEntry) int {
-	state, err := entry.Info()
-	if err != nil || entry.IsDir() || IsLeft(file) || strings.HasPrefix(file+"/", pointer+"/") {
-		return 0
-	}
-
-	return int(state.Size())
-}
-
 // isAsGiven says whether a file holds what the others have of it.
 func (history *History) isAsGiven(ctx context.Context, file string) (bool, error) {
 	has, err := history.git.Text(ctx, hashObject, "--", filepath.Join(history.folder, file))
@@ -567,6 +531,42 @@ func (history *History) news(
 	}
 
 	return news, nil
+}
+
+// ofBuild refuses a link that no build left, and one in the place of what was given.
+func (history *History) ofBuild(link string, given []string) error {
+	target, err := os.Readlink(filepath.Join(history.folder, link))
+	if err != nil {
+		return err
+	}
+	stands := slices.ContainsFunc(given, func(file string) bool {
+		return file == link || strings.HasPrefix(file, link+"/")
+	})
+	if stands || !strings.HasPrefix(target, store) {
+		return &LinkError{File: link, Given: stands}
+	}
+
+	return nil
+}
+
+// total is how many bytes some files hold together.
+func total(sizes map[string]int) int {
+	sum := 0
+	for _, size := range sizes {
+		sum += size
+	}
+
+	return sum
+}
+
+// weight is how many bytes a file gives to a state: none, when a look leaves it out.
+func weight(file string, entry fs.DirEntry) int {
+	state, err := entry.Info()
+	if err != nil || entry.IsDir() || IsLeft(file) || strings.HasPrefix(file+"/", pointer+"/") {
+		return 0
+	}
+
+	return int(state.Size())
 }
 
 // ofBuilds are these links, once a build left each of them.
