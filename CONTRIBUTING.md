@@ -527,9 +527,11 @@ GitHub picks the processor of each run. On one whose generation has fewer than t
 neither `stable` nor the issue of a red. At the third, an issue lists the runs:
 
 1. Wait until a later commit of `main` is green with Speed judged green, and no monadOS
-   issue is open: a slowdown merged while these ran would set their limits.
-2. Take the `run.json` of the first three:
-   `gh run download <run> --name <artifact of the issue>`.
+   issue is open: a slowdown merged while these ran would set their limits. While `runs.csv`
+   holds no run, none is judged: start monadOS Compare instead, with one commit as both, take each
+   `base.json` and `head.json`, and write in `LIMITS` too what they give, as the tests of step 4 ask.
+2. Take the `run.json` of the first three that have, in `versions`, the `measures` of the last one, as
+   another measured otherwise: `gh run download <run> --name <artifact of the issue>`.
 3. Give each two columns in `runs.csv`, `<8 digits of the commit> <CPU family>-<model>
    <processor> plain` and `… monados`, with the medians of the samples of Plain NixOS and of
    monados.

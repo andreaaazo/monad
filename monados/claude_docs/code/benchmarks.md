@@ -17,6 +17,7 @@ package. What each measures: its slice's doc
 
 | File | What it holds |
 | --- | --- |
+| `clock.py` | the clock of the processor |
 | `history.py` | when a run opens an entry, and its page |
 | `ruler.nix` | the hashes of the ruler |
 | `compare.py` | two commits side by side (`claude_docs/topics/ci/compare.md`) |
@@ -59,12 +60,11 @@ package. What each measures: its slice's doc
 - Two files (the user decided): `machines.nix` has the machines, `measures.py` what is
   measured and the table; a long one keeps the table and imports a file a topic, as
   `network`; a second benchmark names its own after its part, as `server.nix`, and may
-  import `measures.py`. Nix only adds the line that calls it.
+  import `measures.py`.
 - What the Python needs is in `/etc/benchmark.json` of each machine, from the evaluated
   configuration.
 - A rule that needs no machine has its unit tests beside it, in `test_<file>.py`, which
-  `test:unit` finds; the test adds `benchmarks/` to its path, since
-  `python -I` reads no `PYTHONPATH`.
+  adds `benchmarks/` to its path, since `python -I` reads no `PYTHONPATH`.
 - The driver checks the script with ty and Ruff, and `tests/python.nix` the types of what it
   imports, with no package but the driver, only when it is built, after the merge
   (pinned source, `driver.nix`): `task check` misses a method that does not exist.

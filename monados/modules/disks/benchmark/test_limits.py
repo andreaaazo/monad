@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from unittest import mock
 
-from fake_runs import judged
+from fake_runs import OWN_LIMITS_OF_2026, XEON, judged, judged_as_in_2026
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -57,12 +57,22 @@ class Limits(unittest.TestCase):
 
 REPLAYED = 37
 RUNS = Path(server.__file__).with_name("runs.csv")
+RUNS_OF_2026 = Path(server.__file__).with_name("runs-2026.csv")
+LABELS_OF_2026 = {
+    "random write": "4 KiB random writes",
+    "latency": "4 KiB read, median wait",
+}
 HISTORY = Path(history.__file__).parent / "results/disks-server.jsonl"
 DECIDED = {
     ("Two NVMe, the fast data", "read cpu"): 0.61,
     ("Three HDDs, the large data", "write cpu"): 0.61,
     ("Three HDDs, the large data", "read cpu"): 0.61,
 }
+WITH_NO_RUN = {"none: no run yet", "the runs of 2026"}
+STALE = (
+    "runs.csv has runs now: say in 'limit from' which of them set this limit, "
+    "and write in LIMITS what they give, never under its value of 2026"
+)
 FORGOTTEN = (
     "a measure has no line in runs.csv: add it with its runs, "
     "or with none and 'none: no run yet'"
@@ -74,7 +84,7 @@ def fio(
 ) -> tuple[dict[str, Any], float]:
     iops = 2 if "--rw=randwrite" in " ".join(options) else 1
     waits = {"percentile": {"50.000000": 1}}
-    return {"bw": 1, "iops": iops, "clat_ns": waits}, 1.0
+    return {"bw": 1, "iops": iops, "lat_ns": waits}, 1.0
 
 
 def measured_in(area: str, *, programs: bool) -> dict[str, float]:
@@ -139,10 +149,17 @@ def limit_of(runs: Sequence[float]) -> float:
 
 
 def limit_from(
-    origin: str, cell: tuple[str, str], runs: Mapping[str, float]
+    origin: str,
+    cell: tuple[str, str],
+    runs: Mapping[str, float],
+    of_2026: float | None = None,
 ) -> float | None:
     if not runs:
-        return {"none: no run yet": None}[origin]
+        return {
+            "none: no run yet": None,
+            "its smallest gain": None,
+            "the runs of 2026": of_2026,
+        }[origin]
     each = list(runs.values())
     epyc = [share for run, share in runs.items() if "EPYC" in run]
     return {
@@ -155,14 +172,61 @@ def limit_from(
     }[origin]
 
 
+def rows_of(runs: Path) -> dict[tuple[str, str], dict[str, str]]:
+    with runs.open(encoding="utf-8", newline="") as file:
+        return {
+            (row["table"], row["measure"]): row for row in csv.DictReader(file)
+        }
+
+
+def own_limits(
+    rows: Mapping[tuple[str, str], dict[str, str]],
+    common_limits: Mapping[tuple[str, str], float | None],
+    widest: Mapping[str, Mapping[tuple[str, str], float]],
+) -> dict[str, dict[tuple[str, str], float]]:
+    own: dict[str, dict[tuple[str, str], float]] = {}
+    for cell, row in rows.items():
+        generations = collections.defaultdict(list)
+        for run, share in shares(row).items():
+            generations[generation_of(run)].append((run, share))
+        for generation, runs in generations.items():
+            if len(runs) < limits.NEEDED_RUNS:
+                continue
+            its_own = own.setdefault(generation, {})
+            first = [share for _, share in runs[: limits.NEEDED_RUNS]]
+            common = common_limits.get(cell) or 0
+            near = min(first) < 1.1 * common and "EPYC" not in runs[0][0]
+            least = widest.get(generation, {cell: 0}).get(cell, common)
+            limit = max(limit_of(first), least)
+            if near and limit < common:
+                its_own[cell] = limit
+    return own
+
+
 class WhereEachLimitComesFrom(unittest.TestCase):
     def setUp(self) -> None:
-        with RUNS.open(encoding="utf-8", newline="") as file:
-            self.rows = {
-                (row["table"], row["measure"]): row
-                for row in csv.DictReader(file)
-            }
+        self.rows = rows_of(RUNS)
         self.limits = {(t, key): limit for t, key, limit, _ in limits.LIMITS}
+        self.rows_of_2026 = rows_of(RUNS_OF_2026)
+        self.limits_of_2026 = {
+            cell: limit_from(row["limit from"], cell, shares(row))
+            for cell, row in self.rows_of_2026.items()
+        }
+
+    def assert_no_run_is_past(
+        self,
+        rows: Mapping[tuple[str, str], dict[str, str]],
+        common_limits: Mapping[tuple[str, str], float | None],
+    ) -> None:
+        for cell, row in rows.items():
+            runs = shares(row)
+            with self.subTest(cell=cell):
+                self.assertIn(len(runs), {0, sum(" plain" in n for n in row)})
+                for run, share in runs.items():
+                    used, _ = losses.limit_used(
+                        cell, common_limits.get(cell) or 0, generation_of(run)
+                    )
+                    self.assertGreaterEqual(share, used)
 
     def test_each_measure_of_each_table_has_its_line(self) -> None:
         cells = measured()
@@ -181,45 +245,79 @@ class WhereEachLimitComesFrom(unittest.TestCase):
         found = measured_in("fast", programs=False)
         self.assertEqual((found["random read"], found["random write"]), (1, 2))
 
+    def test_a_measure_named_again_leaves_its_name_of_2026(self) -> None:
+        for key, before in LABELS_OF_2026.items():
+            with self.subTest(key=key):
+                self.assertNotEqual(limits.ALL_MEASURES[key][0], before)
+
+    def test_random_reads_on_the_large_data_are_a_draw_and_not_measured(
+        self,
+    ) -> None:
+        found = measured_in("large", programs=False)
+        self.assertNotIn("random read", found)
+        self.assertEqual(found["random write"], 2)
+
     def test_each_limit_is_the_one_its_origin_gives(self) -> None:
         for cell, row in self.rows.items():
             with self.subTest(cell=cell):
-                runs = shares(row)
-                limit = self.limits.get(cell)
-                self.assertIn(len(runs), {0, sum(" plain" in n for n in row)})
-                self.assertEqual(
-                    limit, limit_from(row["limit from"], cell, runs)
+                self.assertFalse(
+                    shares(row) and row["limit from"] in WITH_NO_RUN, STALE
                 )
-                for run, share in runs.items():
-                    used, _ = losses.limit_used(
-                        cell, limit or 0, generation_of(run)
-                    )
-                    self.assertGreaterEqual(share, used)
+                self.assertEqual(
+                    self.limits.get(cell),
+                    limit_from(
+                        row["limit from"],
+                        cell,
+                        shares(row),
+                        self.limits_of_2026.get(cell),
+                    ),
+                )
+
+    def test_no_limit_is_wider_than_in_2026_but_by_a_decision(self) -> None:
+        for cell, row in self.rows.items():
+            if row["limit from"] == "a decision":
+                continue
+            with self.subTest(cell=cell):
+                self.assertGreaterEqual(
+                    self.limits.get(cell, 1), self.limits_of_2026.get(cell) or 1
+                )
+
+    def test_no_run_is_past_its_limit(self) -> None:
+        self.assert_no_run_is_past(self.rows, self.limits)
+        with judged_as_in_2026:
+            self.assert_no_run_is_past(self.rows_of_2026, self.limits_of_2026)
 
     def test_the_first_three_runs_of_a_generation_set_its_limits(self) -> None:
-        own: dict[str, dict[tuple[str, str], float]] = {}
-        for cell, row in self.rows.items():
-            generations = collections.defaultdict(list)
-            for run, share in shares(row).items():
-                generations[generation_of(run)].append((run, share))
-            for generation, runs in generations.items():
-                if len(runs) < limits.NEEDED_RUNS:
-                    continue
-                its_own = own.setdefault(generation, {})
-                first = [share for _, share in runs[: limits.NEEDED_RUNS]]
-                common = self.limits.get(cell, 0)
-                near = min(first) < 1.1 * common and "EPYC" not in runs[0][0]
-                if near and limit_of(first) < common:
-                    its_own[cell] = limit_of(first)
-        self.assertEqual(limits.OWN_LIMITS, own)
+        self.assertEqual(
+            limits.OWN_LIMITS,
+            own_limits(self.rows, self.limits, OWN_LIMITS_OF_2026),
+        )
+        self.assertEqual(
+            OWN_LIMITS_OF_2026,
+            own_limits(self.rows_of_2026, self.limits_of_2026, {}),
+        )
+
+    def test_a_generation_seen_in_2026_gets_no_wider_limit(self) -> None:
+        cell = ("Two NVMe, the system", limits.SYNCED)
+        for generation, limit in ((XEON, 0.35), ("6-200", 0.25)):
+            row = {"measure": limits.SYNCED}
+            for run, ours in enumerate(("70", "55", "45")):
+                row[f"{run} {generation} Xeon plain"] = "100"
+                row[f"{run} {generation} Xeon monados"] = ours
+            with self.subTest(generation=generation):
+                self.assertEqual(
+                    own_limits({cell: row}, self.limits, OWN_LIMITS_OF_2026),
+                    {generation: {cell: limit}},
+                )
 
     def test_a_processor_is_always_of_one_generation(self) -> None:
-        for row in self.rows.values():
+        for row in (*self.rows.values(), *self.rows_of_2026.values()):
             names = {}
             for run in shares(row):
                 _, generation, name = run.split(" ", 2)
                 self.assertEqual(names.setdefault(name, generation), generation)
 
+    @judged_as_in_2026
     def test_a_run_that_costs_more_is_past_most_of_all_on_an_epyc(
         self,
     ) -> None:
@@ -236,7 +334,7 @@ class WhereEachLimitComesFrom(unittest.TestCase):
         ):
             less = limits.ALL_MEASURES[key][2] == "less"
             for more, red in costs.items():
-                runs = list(shares(self.rows[title, key]).items())
+                runs = list(shares(self.rows_of_2026[title, key]).items())
                 past = [
                     run
                     for run, share in runs[:REPLAYED]
@@ -261,14 +359,15 @@ class WhereEachLimitComesFrom(unittest.TestCase):
     def test_the_first_runs_of_the_history_keep_the_same_shares(self) -> None:
         for line in HISTORY.read_text(encoding="utf-8").splitlines()[:4]:
             run = history.read(line)
-            for (title, key), row in self.rows.items():
+            for (title, key), row in self.rows_of_2026.items():
+                label = LABELS_OF_2026.get(key, limits.ALL_MEASURES[key][0])
                 (share,) = (
                     share
                     for name, share in shares(row).items()
                     if name.startswith(run.commit[:8])
                     and name.endswith(run.processor)
                 )
-                measure = run.results[title][limits.ALL_MEASURES[key][0]]
+                measure = run.results[title][label]
                 *_, plain, ours = map(measure.median, measure.samples)
                 kept = (
                     ours / plain if measure.better == "more" else plain / ours
@@ -286,20 +385,33 @@ class WhereEachLimitComesFrom(unittest.TestCase):
             ("the EPYC runs", {"8 Xeon": 0.1, **runs}, 0.6),
             ("a decision", runs, None),
             ("none: no run yet", {}, None),
+            ("the runs of 2026", {}, 0.4),
         ):
             with self.subTest(origin=origin):
-                self.assertEqual(limit_from(origin, cell, given), limit)
+                self.assertEqual(limit_from(origin, cell, given, 0.4), limit)
 
     def test_a_measure_with_no_limit_does_not_lose(self) -> None:
-        for cell in set(self.rows) - set(self.limits):
-            row = self.rows[cell]
+        for rows in (self.rows, self.rows_of_2026):
+            for cell in set(rows) - set(self.limits):
+                with self.subTest(cell=cell):
+                    runs = shares(rows[cell])
+                    self.assertFalse(runs and loses(runs))
+
+    def test_each_gain_that_must_last_has_its_line(self) -> None:
+        for cell, row in self.rows.items():
             with self.subTest(cell=cell):
-                runs = shares(row)
-                self.assertFalse(runs and loses(runs))
                 self.assertEqual(
                     row["limit from"] == "its smallest gain",
-                    cell[1] in limits.SMALLEST_GAINS,
+                    cell[1] in limits.SMALLEST_GAINS
+                    or cell in limits.SPEED_GAINS,
                 )
+
+    def test_each_gain_of_speed_lasted_in_every_run(self) -> None:
+        for cell, (least, _) in limits.SPEED_GAINS.items():
+            kept = shares(self.rows[cell]) | shares(self.rows_of_2026[cell])
+            for run, share in kept.items():
+                with self.subTest(cell=cell, run=run):
+                    self.assertGreaterEqual(share, least)
 
     def test_a_loss_on_one_processor_alone_is_a_loss(self) -> None:
         for last, lost in ((0.9, True), (0.92, False)):

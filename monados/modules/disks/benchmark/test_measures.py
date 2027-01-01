@@ -6,6 +6,7 @@ import importlib
 import sys
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 sys.path.append(str(Path(__file__).resolve().parents[3] / "benchmarks"))
@@ -23,12 +24,53 @@ class LargeFile(unittest.TestCase):
                 speed, cpu = next(speeds)
                 return {"bw": speed * 1024}, cpu
             latency = {"percentile": {"50.000000": 1000}}
-            return {"bw": 1024, "iops": 1, "clat_ns": latency}, 9.0
+            return {"bw": 1024, "iops": 1, "lat_ns": latency}, 9.0
 
         with mock.patch.object(measures, "fio", side_effect=fio):
             found = measures.measure_large_file(mock.Mock(), "/games")
         self.assertEqual((found["large read"], found["read cpu"]), (1900, 2))
         self.assertEqual(list(speeds), [])
+
+    def test_the_wait_of_one_read_holds_its_submission(self) -> None:
+        asked: list[str] = []
+
+        def fio(
+            _machine: object, _file: str, *options: str
+        ) -> tuple[dict[str, Any], float]:
+            words = " ".join(options)
+            asked.append(words)
+            after = {"percentile": {"50.000000": 40_000}}
+            whole = {"percentile": {"50.000000": 54_000}}
+            return {
+                "bw": 1,
+                "iops": 1,
+                "clat_ns": after,
+                "lat_ns": whole if "--lat_percentiles=1" in words else {},
+            }, 1.0
+
+        with mock.patch.object(measures, "fio", side_effect=fio):
+            found = measures.measure_large_file(mock.Mock(), "/games")
+        self.assertEqual(found["latency"], 54)
+        self.assertIn("--rw=randread --iodepth=1 ", asked[-1])
+
+    def test_random_reads_are_left_out_when_not_asked(self) -> None:
+        asked: list[str] = []
+
+        def fio(
+            _machine: object, _file: str, *options: str
+        ) -> tuple[dict[str, Any], float]:
+            asked.append(" ".join(options))
+            waits = {"percentile": {"50.000000": 1}}
+            return {"bw": 1, "iops": 1, "lat_ns": waits}, 1.0
+
+        with mock.patch.object(measures, "fio", side_effect=fio):
+            found = measures.measure_large_file(
+                mock.Mock(), "/large", random_reads=False
+            )
+        self.assertNotIn("random read", found)
+        self.assertFalse(
+            [said for said in asked if "--rw=randread --iodepth=32" in said]
+        )
 
 
 class LostEffects(unittest.TestCase):

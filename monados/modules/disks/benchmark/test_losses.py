@@ -18,6 +18,7 @@ from fake_runs import (
     UNSEEN,
     XEON,
     judged,
+    judged_as_in_2026,
     judged_losses,
     table,
 )
@@ -26,6 +27,8 @@ sys.path.append(str(Path(__file__).resolve().parents[3] / "benchmarks"))
 limits = importlib.import_module("limits")
 losses = importlib.import_module("losses")
 server = importlib.import_module("server")
+
+WAIT = limits.ALL_MEASURES["latency"][0]
 
 
 def lost(
@@ -46,6 +49,7 @@ def lost(
     return listed
 
 
+@judged_as_in_2026
 @mock.patch.object(
     losses,
     "LIMITS",
@@ -65,7 +69,7 @@ class Losses(unittest.TestCase):
             lost(ours={"latency": 110.0}),
             [
                 (
-                    "Two NVMe: 4 KiB read, median wait, +10%: it buys repairs",
+                    f"Two NVMe: {WAIT}, +10%: it buys repairs",
                     False,
                 )
             ],
@@ -82,7 +86,7 @@ class Losses(unittest.TestCase):
                     False,
                 ),
                 (
-                    "Two NVMe: 4 KiB read, median wait, +100%: it buys repairs",
+                    f"Two NVMe: {WAIT}, +100%: it buys repairs",
                     False,
                 ),
             ],
@@ -100,7 +104,7 @@ class Losses(unittest.TestCase):
                 ),
                 (
                     (
-                        "Two NVMe: 4 KiB read, median wait, +101%: "
+                        f"Two NVMe: {WAIT}, +101%: "
                         "past its limit, 50% of the speed of plain NixOS: "
                         "it buys repairs"
                     ),
@@ -171,6 +175,7 @@ def past_common(title: str, key: str, *shares: float) -> bool:
     return found
 
 
+@judged_as_in_2026
 class Judged(unittest.TestCase):
     def test_a_loss_past_a_common_limit_is_told_on_any_processor(self) -> None:
         for title, key, limit, _ in limits.LIMITS:
@@ -309,10 +314,11 @@ class Judged(unittest.TestCase):
             (UNSEEN, "not judged: ", False),
         ):
             loss = f"{MINUS}90%: {said}nobody accepted it"
+            writes = limits.ALL_MEASURES["random write"][0]
             with self.subTest(processor=processor):
                 self.assertEqual(
                     judged_losses("random write", 100, 10, title, processor),
-                    [(f"{title}: 4 KiB random writes, {loss}", past)],
+                    [(f"{title}: {writes}, {loss}", past)],
                 )
 
     def test_the_space_of_the_programs_is_judged_on_any_processor(self) -> None:
@@ -324,6 +330,25 @@ class Judged(unittest.TestCase):
                         judged("programs space", 100, ours, title, processor),
                         past,
                     )
+
+    def test_the_cpu_saved_on_the_fast_data_must_last(self) -> None:
+        title = "Two NVMe, the fast data"
+        lost = "the fast data no longer take less CPU to write"
+        unclear = f"{title}: CPU to write 1 GiB, not clear"
+        for processor, said, past in (
+            (EPYC, lost, True),
+            (XEON, lost, True),
+            (UNSEEN, f"not judged: {lost}", False),
+        ):
+            with self.subTest(processor=processor):
+                self.assertEqual(
+                    judged("write cpu", 100, 90, title, processor), []
+                )
+                self.assertEqual(
+                    judged_losses("write cpu", 100, 91, title, processor),
+                    [(f"{unclear}: {said}", past)],
+                )
+        self.assertEqual(judged("write cpu", 100, 91), [])
 
     def test_the_loss_of_the_xeon_of_run_51855001133_is_accepted(self) -> None:
         for processor, past in ((XEON, False), (EMERALD, True), (EPYC, True)):

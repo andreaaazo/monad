@@ -5,6 +5,7 @@
 { lib }:
 let
   judges = [
+    "history.py"
     "limits.py"
     "losses.py"
   ];
@@ -56,7 +57,10 @@ let
   isMeasure =
     file:
     isPython file
-    && folder file == "benchmark"
+    && lib.elem (folder file) [
+      "benchmark"
+      "benchmarks"
+    ]
     && !lib.elem (baseNameOf file) judges;
 in
 rec {

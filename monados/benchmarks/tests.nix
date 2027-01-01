@@ -32,10 +32,16 @@ in
         "python.nix"
       ];
       measures = [
+        "clock.py"
         "measures.py"
         "server.py"
       ];
     };
+  };
+
+  testTheClockIsInTheRulerOfTheServerAtRestToo = {
+    expr = lib.elem "clock.py" (read ../roles/benchmark/machines.nix).measures;
+    expected = true;
   };
 
   testTheRulerFollowsATestToAnotherAndHoldsNothingThatMonadosShips = {

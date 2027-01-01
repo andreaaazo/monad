@@ -33,6 +33,10 @@ in
 
   name = lib.mkForce "server";
 
+  extraPythonPackages = python: [
+    (python.callPackage ../../tests/python.nix { } [ ../../benchmarks/clock.py ])
+  ];
+
   nodes = {
     monados = {
       imports = [ measured ];
