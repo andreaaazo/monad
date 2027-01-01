@@ -58,6 +58,7 @@ func (installation *Installation) MendCloud(
 			todo.still(step{name: sendStep, run: todo.giveTo(server)}),
 			{name: openDiskStep, run: todo.unlockOn(server)},
 			{name: "read the identity of the server", run: todo.readIdentity},
+			{name: "write where the server is", run: todo.writeCarrier},
 			todo.still(step{name: fillStep, run: todo.fillOf(server)}),
 			{name: "mend the server", run: todo.mendOn(server)},
 			{name: sayNextStep, run: todo.sayMended},

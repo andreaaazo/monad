@@ -53,16 +53,34 @@ let
       lib.attrValues machine.monad.secrets.values
     );
 
-  meetsAnother =
-    folder: name:
+  devicesOf =
+    folder:
     let
       devices = folder + "/devices";
-      names = content: builtins.match ".*\"meets\": \"[^\"].*" content != null;
     in
-    builtins.pathExists devices
-    && lib.any (file: names (lib.readFile (devices + "/${file}"))) (
-      lib.remove "${name}.json" (
-        lib.filter (lib.hasSuffix ".json") (lib.attrNames (builtins.readDir devices))
+    lib.optionalAttrs (builtins.pathExists devices) (
+      lib.mapAttrs (file: _: lib.readFile (devices + "/${file}")) (
+        lib.filterAttrs (file: _: lib.hasSuffix ".json" file) (builtins.readDir devices)
+      )
+    );
+
+  meetsAnother =
+    folder: name:
+    lib.any (device: builtins.match ".*\"meets\": \"[^\"].*" device != null) (
+      lib.attrValues (removeAttrs (devicesOf folder) [ "${name}.json" ])
+    );
+
+  signersOf =
+    folder:
+    let
+      isServer = lib.hasInfix "\"address\"";
+      signs = builtins.match ".*\"signs\": ?\"(ssh-ed25519 [A-Za-z0-9+/]+)\".*";
+    in
+    lib.sort lib.lessThan (
+      lib.unique (
+        lib.concatMap (device: lib.defaultTo [ ] (signs device)) (
+          lib.filter (device: !isServer device) (lib.attrValues (devicesOf folder))
+        )
       )
     );
 
@@ -86,7 +104,10 @@ let
           {
             _file = toString ./hosts.nix;
             monad = {
-              folder.others = meetsAnother folder name;
+              folder = {
+                others = meetsAnother folder name;
+                signers = signersOf folder;
+              };
               host = {
                 inherit name;
                 facter = dir + "/facter.json";

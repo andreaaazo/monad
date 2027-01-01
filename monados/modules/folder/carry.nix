@@ -11,7 +11,13 @@
 let
   cfg = config.monad.folder;
 
+  inherit (config.monad) nix users;
+
+  asked = "/run/monad-folder/carry.json";
+
   key = "${dirOf cfg.key}/folder_age";
+
+  program = pkgs.callPackage ./program { nix = config.nix.package; };
 
   make = pkgs.writeShellApplication {
     name = "monad-folder-opens";
@@ -39,7 +45,45 @@ in
 {
   config = lib.mkIf cfg.enable {
     systemd = {
+      paths.monad-folder-carry = {
+        description = "Visit the servers that carry the folder once a look asks for it";
+        wantedBy = [ "paths.target" ];
+        pathConfig.PathExists = asked;
+      };
+
       services = {
+        monad-folder-carry = {
+          description = "Leave the owner's folder on their servers, sealed, and take what the other devices left";
+          requires = [ "monad-folder-key.service" ];
+          after = [ "monad-folder-key.service" ];
+          restartIfChanged = false;
+          startLimitIntervalSec = 0;
+          unitConfig.RequiresMountsFor = [
+            cfg.state
+            nix.repository
+          ];
+          serviceConfig = import ./confined.nix // {
+            CapabilityBoundingSet = [ "" ];
+            ExecStart = "-${lib.getExe' program "monad-folder"} /etc/monad-folder.json carry";
+            KillMode = "mixed";
+            MemoryMax = "2G";
+            OOMPolicy = "continue";
+            OpenFile = "${key}:opens:read-only,graceful";
+            ReadWritePaths = [ (dirOf asked) ];
+            RestrictAddressFamilies = [
+              "AF_INET"
+              "AF_INET6"
+              "AF_NETLINK"
+              "AF_UNIX"
+            ];
+            StateDirectory = baseNameOf cfg.state;
+            StateDirectoryMode = "0700";
+            TimeoutStartSec = "10min";
+            Type = "oneshot";
+            User = users.name;
+          };
+        };
+
         monad-folder = {
           wants = [ "monad-folder-opens.service" ];
           after = [ "monad-folder-opens.service" ];

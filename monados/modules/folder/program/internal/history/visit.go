@@ -39,6 +39,11 @@ func (history *History) Give() error {
 	return syscall.Exec(git, words, history.git.Environment)
 }
 
+// Given is the last change that is under a name, or none.
+func (history *History) Given(ctx context.Context, name string) (string, error) {
+	return history.tip(ctx, name)
+}
+
 // Has says whether the history holds a change, joined or not.
 func (history *History) Has(ctx context.Context, change string) (bool, error) {
 	return history.git.Answers(ctx, show, "-e", change)
