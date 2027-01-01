@@ -8,6 +8,7 @@ package history_test
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -409,7 +410,8 @@ func TestASearchThatFailsIsNoAnswer(t *testing.T) {
 	}
 }
 
-// TestANameThatDoesNotReadIsNotMissing is a disk that cut a file short, or took its rights away.
+// TestANameThatDoesNotReadIsNotMissing is a disk that cut a file short, took its rights away, or
+// lost it.
 // Git lists such a name as if it were not there, and who asks would begin again over it: whom
 // this device trusts, what it keeps aside for its owner, what the others gave.
 func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
@@ -433,12 +435,15 @@ func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
 		history.Beginning: func(ctx context.Context) error {
 			return failure(kept.First(ctx, change))
 		},
-		history.Met + "bed": func(ctx context.Context) error { return failure(kept.Others(ctx)) },
-		history.Shared:      asksTips,
+		history.Met + "bed": func(ctx context.Context) error {
+			return failure(kept.Given(ctx, history.Met+"bed"))
+		},
+		history.Shared: asksTips,
 	} {
 		file := filepath.Join(device.State, "history", name)
 		asksHarmed(t, file, asks, func() error { return os.Truncate(file, 0) })
 		asksHarmed(t, file, asks, func() error { return os.Chmod(file, 0) })
+		asksHarmed(t, file, asks, func() error { return os.Remove(file) })
 	}
 }
 
@@ -578,7 +583,10 @@ func asksHarmed(
 	if asks(t.Context()) == nil {
 		t.Errorf("%s does not read, and is taken for a name that is not there", file)
 	}
-	if err = errors.Join(os.Chmod(file, 0o600), os.WriteFile(file, held, 0o600)); err != nil {
+	if err = os.Chmod(file, 0o600); errors.Is(err, fs.ErrNotExist) {
+		err = nil
+	}
+	if err = errors.Join(err, os.WriteFile(file, held, 0o600)); err != nil {
 		t.Fatal(err)
 	}
 	if err = asks(t.Context()); err != nil {

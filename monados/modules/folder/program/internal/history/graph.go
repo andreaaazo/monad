@@ -437,13 +437,8 @@ func (history *History) Moves(ctx context.Context, from, until string) ([]Move, 
 	return slices.Concat(gone, come), nil
 }
 
-// Others is the last change that each other device gave, by its name. Git lists no name that it
-// cannot read, so it checks them first.
+// Others is the last change that each other device gave, by its name.
 func (history *History) Others(ctx context.Context) (map[string]string, error) {
-	_, err := history.git.Text(ctx, "refs", "verify")
-	if err != nil {
-		return nil, fmt.Errorf("a name of the history: %w", err)
-	}
 	told, err := history.git.Text(ctx,
 		eachRef, "--format=%(refname:lstrip=2) %(objectname)", Met)
 	if err != nil {

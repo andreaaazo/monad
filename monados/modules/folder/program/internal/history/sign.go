@@ -290,14 +290,17 @@ func (history *History) named(ctx context.Context, names ...string) (map[string]
 	return named, nil
 }
 
-// lacks fails unless a full name is not there: Git lists none that it cannot read, as after a
-// power cut, and that one would begin again.
+// lacks fails unless a full name was never there, or Git took it away: Git lists none that it
+// cannot read, and one that the disk lost leaves its log. Either would begin again.
 func (history *History) lacks(ctx context.Context, name string) error {
 	const missing = 2
 
 	_, err := history.git.Output(ctx, nil, "show-ref", "--exists", name)
 	if ended, failed := errors.AsType[*command.EndError](err); failed && ended.Code == missing {
-		return nil
+		var had bool
+		if had, err = history.git.Answers(ctx, "reflog", "exists", name); err == nil && !had {
+			return nil
+		}
 	}
 	if err == nil {
 		err = errTold

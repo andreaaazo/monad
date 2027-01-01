@@ -42,6 +42,7 @@ LIMIT = 120
 UUID = "1A2B-3C4D"
 RENEWED = "another key since this stick got the list of them"
 WITHOUT = "this folder does not know the key of this stick"
+UNREAD = "the history of this folder does not read: "
 STICK = "devices/stick-1a2b-3c4d.json"
 LARGE = "x" * (1 << 20)
 DESK = "ssh-ed25519 AAAAdesk"
@@ -680,6 +681,8 @@ class Keeping(Copying):
         named = ("--initial-branch=folder", history)
         self.git("init", *begins, *named)
         self.git("--git-dir", history, "config", "core.bare", "false")
+        logs = ("config", "core.logAllRefUpdates", "always")
+        self.git("--git-dir", history, *logs)
         (history / "info/attributes").write_text(ATTRIBUTES)
         self.write(".git", f"gitdir: {history}\n")
         self.write("devices/desk.json", f'{{ "signs": "{signs}" }}')
@@ -771,25 +774,31 @@ class HistoryTest(Keeping):
         name = history / "refs/monad/folder"
         held, away = name.read_bytes(), history.with_name("away")
         lost = history / "objects" / change[:2] / change[2:]
-        why = "the history of this folder does not read"
+        unread = f"{UNREAD}failed to look up reference: "
         for harm, harms, mends, told in (
             (
                 "a name cut short",
                 lambda: name.write_bytes(b""),
                 lambda: name.write_bytes(held),
-                f"{why}, so the stick stays as it was: failed to look up",
+                unread,
             ),
             (
                 "a name that is closed",
                 lambda: name.chmod(0),
                 lambda: name.chmod(0o600),
-                f"{why}, so the stick stays as it was: failed to look up",
+                unread,
+            ),
+            (
+                "a name that is lost",
+                lambda: name.rename(away),
+                lambda: away.rename(name),
+                f"{UNREAD}the name of its last change is lost. The stick stays",
             ),
             (
                 "no history where the folder says",
                 lambda: history.rename(away),
                 lambda: away.rename(history),
-                f"{why}, so the stick stays as it was: gitfile does not",
+                f"{UNREAD}gitfile does not point to a valid repository: ",
             ),
             (
                 "no change where the name says",
@@ -806,11 +815,24 @@ class HistoryTest(Keeping):
                 mends()
         self.unasked()
 
+    def test_every_name_of_a_history_lost_leaves_the_stick_alone(self) -> None:
+        self.introduce_with_history(self.begin_history())
+        self.git("pack-refs", "--all")
+        (self.work / "state/history/packed-refs").write_bytes(b"")
+        self.stays(66, f"{UNREAD}the name of its last change is lost. The")
+
     def test_a_history_with_no_change_yet_is_none(self) -> None:
         self.begin_history()
         self.git("update-ref", "-d", "refs/monad/folder")
         said = self.ends(0, f"The copy is whole, in:\r\n  {self.today}\r\n")
         self.assertNotIn("error:", said)
+
+    def test_a_history_with_no_change_yet_leaves_the_key_of_one(self) -> None:
+        self.introduce_with_history(self.begin_history())
+        self.git("update-ref", "-d", "refs/monad/folder")
+        self.stays(66, WITHOUT)
+        told = "this folder has no change in its history yet, and this stick"
+        self.refuses(66, told, answers=(TYPED,))
 
     def test_a_copy_of_the_same_change_takes_its_place(self) -> None:
         change = self.begin_history()
@@ -998,7 +1020,10 @@ class DevicesTest(Keeping):
         self.introduce_with_history(self.begin_history())
         (self.folder / ".git").unlink()
         self.assertIn(WITHOUT, self.unasked(status=66))
-        self.ends(0, "is not the one of this folder", answers=(TYPED,) * 4)
+        told = "nobody can tell any more who made its copies, those of before"
+        self.refuses(130, told, answers=(TYPED, signal.SIGINT))
+        said = self.ends(0, told, answers=(TYPED,) * 4)
+        self.assertLess(said.index(told), said.index("Choose the passphrase"))
         self.assertNotIn("# ", self.unlocked().partition("AGE-SECRET-KEY")[2])
         self.mark.write_text(STALE, encoding="utf-8")
         self.unasked()

@@ -22,13 +22,13 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 
 ## The order
 
-1. It refuses all it can before it writes: another folder, monad's own code, a private key in the folder, and a stick that is none:
+1. It refuses before it writes: another folder, monad's own code, a private key in the folder, and a stick that is none:
    its source, by `findmnt`, starts with `/dev/`, and is neither that of the folder nor that of `/`: by device, two subvolumes of
    one btrfs have two. A place not mounted would take the copy, and silence the warning.
 2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so half
    an edit, or a machine deleted by mistake, replaces no good copy; and the file of the stick, which joins the history after. An edit
-   left out is said, but for the links of a build. With none: as it is; one that does not
-   read stops it, or the stick's key would lose its devices.
+   left out is said, but for the links of a build. With none: as it is; one that is
+   lost, or does not read, stops it, or the stick's key would lose its devices; with no `.git`, that is said.
 3. Nix gives its state, before the archive: `tar --compare` sees no later file.
 4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file. Both equal: nothing
    is asked, with no terminal, unless a device has another key since. No key: one is made, closed by the passphrase, and opened by it. A key
@@ -45,7 +45,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    holds what they do. Any other may be newer, of a PC not heard yet or lost: named, to be kept.
 9. The state goes in `copied`.
 
-- A stop takes the draft away, and the copies of before stay. One that a pull left goes at the next.
+- A stop, or the next copy, takes the draft away: the copies of before stay.
 - Left out: `copied`, the `.git` file, and what a copy taken back left.
 - The programs are pinned, but `findmnt`, `lsblk` and `flock`. `TAR_OPTIONS`, each `GIT_*` and the configuration of Git are not
   read.
