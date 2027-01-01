@@ -23,6 +23,7 @@ const (
 	cloudHost     = `{"role": {"cloud": {"disk": "` + serverPlace + `"}}, "user": "alice"}`
 	touchedNone   = "This run touched no disk of the server: what an earlier one left there is" +
 		"\nas it was. Once the cause is gone, run again:\n"
+	device   = "devices/trial.json"
 	runAgain = touchedNone + "  cloud prepare trial " + serverAddress
 )
 
@@ -134,6 +135,21 @@ func TestPrepareCloudStopsAtAHostItCannotPrepare(t *testing.T) {
 		}) {
 			t.Errorf("of %s, PrepareCloud() went on: %q", host, fake.ran)
 		}
+	}
+}
+
+func TestACloudServerTakesTheNameOfNoOtherMachine(t *testing.T) {
+	t.Parallel()
+
+	refused := "another machine has this name, and is not the server at " + serverAddress +
+		". Choose another name.\nOnly if that machine is gone, or is this one and its address" +
+		" changed, run first:\n  rm --force devices/trial.json hosts/trial/key.pub\n" + touchedNone
+	for _, action := range []string{installAction, prepareAction} {
+		takeName(t, action, device, `{"address": "192.0.2.3", "version": 1}`, refused)
+		takeName(t, action, device, `{"signs": "ssh-ed25519 AAAA", "version": 1}`, refused)
+		takeName(t, action, device, "", refused)
+		takeName(t, action, hostKey, publicKey, refused)
+		takeName(t, action, device, `{"address": "`+serverAddress+`", "version": 1}`, "")
 	}
 }
 
@@ -295,4 +311,34 @@ func onPC(t *testing.T) (*programs, *person, Paths) {
 	human.picks = &first
 
 	return fake, human, paths
+}
+
+// takeName runs a command of the cloud in a folder where a file of that name holds some words.
+// One that is refused ran nothing, asked nothing and left that file as it was.
+func takeName(t *testing.T, action, name, held, refused string) {
+	t.Helper()
+
+	fake, human, paths := onPC(t)
+	file := filepath.Join(paths.Working, name)
+	write(t, file, held)
+	var failure error
+	if action == installAction {
+		_, failure = installing(t, fake, human, paths, nil)
+	} else {
+		failure = clouds(fake, human, paths).PrepareCloud(t.Context(), "trial", serverAddress)
+	}
+
+	if refused == "" {
+		if failure != nil {
+			t.Errorf("%s of the same server = %v", action, failure)
+		}
+
+		return
+	}
+	if failure == nil || !strings.Contains(failure.Error(), refused) {
+		t.Errorf("%s, of %q = %v, want %q", action, held, failure, refused)
+	}
+	if kept := read(t, file); kept != held || fake.ran != nil || human.said != nil {
+		t.Errorf("%s, of %q, went on: %q after %q", action, held, kept, fake.ran)
+	}
 }

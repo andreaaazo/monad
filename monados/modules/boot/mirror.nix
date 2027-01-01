@@ -40,6 +40,7 @@ let
     esp = lib.head partitions;
     guarded = true;
     steps = [
+      "clear"
       "image"
       "bios"
       "entry"

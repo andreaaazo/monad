@@ -42,6 +42,12 @@ in
       }
     ];
 
+    system.preSwitchChecks.monad-boot-clear = ''
+      if [[ $2 == switch || $2 == boot ]]; then
+        ${lib.getExe seal} clear
+      fi
+    '';
+
     boot.loader = {
       timeout = 2;
       grub = {
