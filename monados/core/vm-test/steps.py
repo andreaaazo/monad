@@ -98,11 +98,18 @@ PATHS = (
     "all=$(nix-store --query --requisites /run/current-system)"
     r""" && printf '%s\n' "$all" |"""
 )
+TERMINAL = {
+    "colours-of-the-terminal-of-a-workstation": (
+        "TERM=xterm-kitty tput colors",
+        "256",
+    ),
+}
 LIGHT = {
     "left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-((llvm|man-db|mesa|python3)-[0-9]|source$)' || echo none; }"
+            " -- '-((llvm|man-db|mesa|python3)-[0-9]|kitty-[0-9.]+$|source$)'"
+            " || echo none; }"
         ),
         "none",
     ),
@@ -611,7 +618,7 @@ def main(
     }
     always = PROTECTED | RUNNING | home | open_ports(host.ports)
     if host.key:
-        always |= SERVICES | LIGHT | HEALTH
+        always |= SERVICES | TERMINAL | LIGHT | HEALTH
     if host.starts:
         always |= DISKS | {
             "start-partitions-not-mounted": (
