@@ -228,7 +228,9 @@ tasks:
   update:
     cmds:
       - "{{.SCRIPTS}}/update {{.CLI_ARGS}}"
-    desc: Update the flake inputs, e.g. task update -- nixpkgs
+    desc: >-
+      Move nixpkgs, and each other flake input once its release age ended, or
+      take the newest commit of one, e.g. task update -- nixpkgs
   verify:
     cmds:
       - task: check
