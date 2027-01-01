@@ -32,6 +32,8 @@ Two devices changed the same lines apart: each keeps its own, both go on, and th
 - Two answers at once, each the other way, are a clash again: the next answer ends it.
 - The answer is taken away before the look does it. A cut in between asks again.
 - It asks as the person, with no root: whoever types as them may write in the folder too.
+- **A name that is a file on one side and a folder on the other is one question**, by that name: Git makes up another for the file, `x~<change>`, and
+  `join.go` takes it back. The side that stays has the whole place.
 - What another device wrote is shown with no letter that moves the cursor, and a file that it named is quoted in a line to type.
 - The same lines, written while a version comes in, are no question yet: the version goes back, and a line says so.
 
