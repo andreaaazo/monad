@@ -247,6 +247,7 @@ class Locked(unittest.TestCase):
 
 PROTECTED = (
     "firewall",
+    "registry-of-machines",
     "sudo-without-password",
     "write-in-etc",
 )
@@ -335,6 +336,7 @@ RIGHT = {
     "owner-of-the-home": "alice 700",
     "portal": "",
     "reboot": "",
+    "registry-of-machines": "1",
     "scrub-of-the-disks": "active",
     "services": "active",
     "sound-card": "0",

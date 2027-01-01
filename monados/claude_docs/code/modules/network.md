@@ -16,11 +16,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `addresses.nix` | systemd-networkd and DHCP |
 | `dns.nix` | systemd-resolved and Quad9 |
 | `firewall.nix` | nftables |
+| `machines.nix` | no registry of containers and virtual machines |
 | `clients.nix` | who gets an answer: `claude_docs/code/modules/network/clients.md` |
 | `tcp.nix` | `bbr` and the send buffer |
 | `time.nix`, `clocks.json` | chrony, its state, and its servers: `claude_docs/code/modules/network/time.md`, and `paused.md` beside it |
 | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
-| `tests.nix` | unit tests: every opening of the firewall, the DHCP of the cable, the DNS, the time |
+| `tests.nix` | unit tests: every opening of the firewall, the DHCP of the cable, the DNS, the registry, the time |
 | `vm-test/` | `test:slice`: `network`, a server whose one cable moves between its cards; `clock`, one that lost the time, and two that lose an hour; `internet.nix`, the false Internet, the benchmark's too |
 
 ## How it works
@@ -62,6 +63,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   dnsovertls <interface> no`.
 - LLMNR and mDNS are off (the user decided): with them resolved listens on every interface.
   Names in `.local`, such as printers, do not resolve.
+- No registry of containers and virtual machines (`machines.nix`): no role has either, and `systemd-machined` is a daemon
+  of root with a socket open to every account. Its service, its socket and its alias are not in the system; the file by
+  which D-Bus starts it stays, and starts nothing (`org.freedesktop.machine1.service`).
+- A slice with containers edits `machines.nix`: `suppressedSystemUnits` only merges, and wins over every other definition,
+  so a unit of that name that the slice defines would go with no word (`systemd.nix`).
+- `nh os switch` stops it at once (`switch-to-configuration-ng`, `X-StopOnRemoval`; read); its socket file stays until the
+  next start, and nobody answers there (trial). The person's own manager keeps its own: NixOS has no option for it.
 - Time: chrony, by two operators of four that prove who they are: `claude_docs/code/modules/network/time.md`.
 - Firewall: nftables, no port but those of `ssh` and `folder`; `ping` gets an answer; no ICMP redirect passes (ADR 0224).
 - TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem`, 4 by default; both act only on
@@ -144,6 +152,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `tcp_rmem` at 16 MiB | it lowers the maximum: the kernel already set about 30 MiB in a VM |
 | `rmem_max` and `wmem_max` at 16 MiB | they bound only the programs that set their own buffer, and none here does |
 | `checkReversePath = "strict"` | it can drop valid traffic with the cable and the Wi-Fi both up |
+| systemd built without `systemd-machined` (`withMachined`) | each machine compiles systemd at each update |
+| `enable = false` on its service | it masks that unit, and leaves the socket and the alias |
+| A rule of polkit for `systemd-machined` | it keeps a daemon that nobody uses |
 | Refusing `ping` | it hides little and makes a fault harder to find |
 
 ## Open points

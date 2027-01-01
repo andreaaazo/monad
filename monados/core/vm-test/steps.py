@@ -82,6 +82,13 @@ PROTECTED = {
         ),
         "1",
     ),
+    "registry-of-machines": (
+        (
+            "busctl call org.freedesktop.machine1 /org/freedesktop/machine1"
+            " org.freedesktop.DBus.Peer Ping >/dev/null 2>&1; echo $?"
+        ),
+        "1",
+    ),
 }
 SHIPPED = {
     "system": {
@@ -106,7 +113,6 @@ SHIPPED = {
         "systemd-journald.socket",
         "systemd-logind.service",
         "systemd-machine-id-commit.service",
-        "systemd-machined.socket",
         "systemd-mute-console.socket",
         "systemd-pcrlock.socket",
         "systemd-random-seed.service",

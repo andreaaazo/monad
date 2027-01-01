@@ -160,6 +160,36 @@ in
       };
   };
 
+  testLeavesOutTheRegistryOfMachines = {
+    expr = onEachRole (
+      config:
+      lib.unique (
+        lib.filter
+          (
+            name:
+            lib.elem name [
+              "dbus-org.freedesktop.machine1.service"
+              "systemd-journald.socket"
+              "systemd-machined.service"
+              "systemd-machined.socket"
+            ]
+          )
+          (
+            lib.splitString " " config.environment.etc."systemd/system".source.buildCommand
+          )
+      )
+    );
+    expected =
+      let
+        withoutIt = [ "systemd-journald.socket" ];
+      in
+      {
+        cloud = withoutIt;
+        server = withoutIt;
+        workstation = withoutIt;
+      };
+  };
+
   testLeavesTheMemoryOfTheClockToTheKernel = {
     expr = onEachRole (
       config:
