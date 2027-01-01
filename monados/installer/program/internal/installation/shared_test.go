@@ -23,7 +23,8 @@ const (
 	ofTheSet   = `"fstype": "btrfs", "label": "FAMILY", "uuid": "B1"`
 	ofAnother  = `"fstype": "btrfs", "label": "FAMILY", "uuid": "B12"`
 	behindLUKS = `"fstype": "crypto_LUKS", "uuid": "L1"`
-	behindHash = `"children": [{"fstype": "DM_integrity"}]`
+	behindHash = `"children": [{"path": "/dev/dm-0", "fstype": "DM_integrity"}]`
+	onCache    = `"children": [{"name": "bcache0", "path": "/dev/bcache0", "fstype": "ext4"}]`
 	twinLink   = "/dev/disk/by-id/ata-SDY"
 
 	groupAsked = "pvs --reportformat json --options pv_name,pv_uuid,pv_count,pv_missing," +
@@ -47,9 +48,9 @@ func TestNoRoleErasesADiskOfASetThatOthersHoldToo(t *testing.T) {
 	t.Parallel()
 
 	for kind, held := range map[string][2]string{
-		"btrfs": {ofTheSet, `"children": [{"name": "sdy1", ` + ofTheSet + `}]`},
+		"btrfs": {ofTheSet, `"children": [{"path": "/dev/sdy1", ` + ofTheSet + `}]`},
 		"RAID": {
-			`"children": [{"name": "nvme0n1p1", "fstype": "linux_raid_member", "uuid": "M1"}]`,
+			`"children": [{"path": "/dev/nvme0n1p1", "fstype": "linux_raid_member", "uuid": "M1"}]`,
 			`"fstype": "linux_raid_member", "uuid": "M1"`,
 		},
 		"the RAID of a firmware": {
@@ -57,11 +58,31 @@ func TestNoRoleErasesADiskOfASetThatOthersHoldToo(t *testing.T) {
 		},
 		"LVM": {
 			`"fstype": "LVM2_member", "uuid": "V1"`,
-			`"children": [{"name": "sdy1", "fstype": "LVM2_member", "uuid": "V2"}]`,
+			`"children": [
+				{"name": "sdy1", "path": "/dev/sdy1", "fstype": "LVM2_member", "uuid": "V2"}]`,
 		},
 		"ZFS": {
-			`"children": [{"name": "nvme0n1p1", "fstype": "zfs_member", "uuid": "7"}]`,
+			`"children": [{"path": "/dev/nvme0n1p1", "fstype": "zfs_member", "uuid": "7"}]`,
 			`"fstype": "zfs_member", "uuid": "7"`,
+		},
+		"bcachefs": {
+			`"fstype": "bcachefs", "uuid": "C1"`,
+			`"children": [{"path": "/dev/sdy1", "fstype": "bcachefs", "uuid": "C1"}]`,
+		},
+		"bcache, put together": {
+			`"fstype": "bcache", "uuid": "K1", ` + onCache,
+			`"children": [{"path": "/dev/sdy1", "fstype": "bcache", "uuid": "K2", ` +
+				onCache + `}]`,
+		},
+		"bcache, not put together": {
+			`"fstype": "bcache", "uuid": "K1"`, `"fstype": "bcache", "uuid": "K2"`,
+		},
+		"Stratis": {
+			`"fstype": "stratis", "uuid": "S1"`, `"fstype": "stratis", "uuid": "S2"`,
+		},
+		"a kind that nobody knows": {
+			`"fstype": "new_member", "uuid": "N1", ` + onCache,
+			`"fstype": "new_member", "uuid": "N2", ` + onCache,
 		},
 	} {
 		for role, run := range everyRole() {
@@ -97,9 +118,9 @@ func TestNoRoleErasesADiskWhoseSetItCannotTell(t *testing.T) {
 func TestInstallOfAWorkstationSaysWhichDisksLoseTheirFiles(t *testing.T) {
 	t.Parallel()
 
-	const way = "RAID, LVM, btrfs or ZFS joined them, or one is a whole copy of another. Copy" +
-		" elsewhere first\nwhat you need of those that stay, then unplug them, or choose them" +
-		" too, up to two disks. To choose other disks, remove this file:\n  "
+	const way = "RAID, LVM, btrfs, ZFS or the like joined them, or one is a whole copy of" +
+		" another. Copy\nelsewhere first what you need of those that stay, then unplug them, or" +
+		" choose them too, up to two disks. To choose other disks, remove this file:\n  "
 	for told, change := range map[string]func(tried *attempt){
 		firstSet + loseAll + nextTwin + lastTwin: func(*attempt) {},
 		firstSet + nextTwin + loseAll + lastTwin: chooseBoth,
@@ -139,12 +160,15 @@ func TestEveryRoleCountsThePartsOfASetThatAreNotHere(t *testing.T) {
 		`LVM "things"`:         `"fstype": "LVM2_member", "uuid": "V1"`,
 		`ZFS "tank"`:           `"fstype": "zfs_member", "label": "tank", "uuid": "7"`,
 		`RAID "of a firmware"`: `"fstype": "isw_raid_member", "label": "of a firmware"`,
+		`bcachefs "pool"`:      `"fstype": "bcachefs", "label": "pool", "uuid": "C1"`,
+		`bcache "slow"`:        `"fstype": "bcache", "label": "slow", "uuid": "K1"`,
+		"stratis":              `"fstype": "stratis", "uuid": "S1"`,
 	} {
 		for parts, told := range map[int]string{
 			1: "", 2: "1 of its 2 parts is missing", 4: "3 of its 4 parts are missing",
 		} {
 			switch {
-			case strings.HasPrefix(set, "ZFS") || strings.Contains(set, "firmware"):
+			case regexp.MustCompile("^ZFS|firmware|^bcache|^stratis").MatchString(set):
 				told = notHere + "  " + set + ": it does not say how many parts it has\n" + stopHere
 			case told != "":
 				told = notHere + "  " + set + ": " + told + "\n" + stopHere
@@ -215,23 +239,36 @@ func TestNoRoleErasesADiskThatDoesNotSayHowManyPartsItsSetHas(t *testing.T) {
 func TestInstallLooksAgainAtWhatTheDisksShareBeforeTheErase(t *testing.T) {
 	t.Parallel()
 
-	for role, run := range map[string]func(
-		t *testing.T, changes ...func(tried *attempt),
-	) *attempt{"workstation": install, "server": serve} {
-		tried := run(t, holds(ofTheSet), func(tried *attempt) {
-			tried.fake.watch = func(run string) {
-				if strings.HasPrefix(run, "nix store verify") {
-					beside(t, ofTheSet, "")(tried)
-				}
-			}
-		})
-		if failure := fmt.Sprint(tried.failure); !strings.HasPrefix(
+	roles := everyRole()
+	for name, looks := range map[string]struct {
+		run  func(t *testing.T, changes ...func(tried *attempt)) *attempt
+		when func(change func(tried *attempt)) func(tried *attempt)
+	}{
+		"workstation, at the password": {roles["workstation"], atThePassword},
+		"server, at the password":      {roles["server"], atThePassword},
+		"server, at the passphrase":    {roles["server"], atThePassphrase},
+		"cloud, at the password":       {roles["cloud"], atThePassword},
+		"cloud, at the passphrase":     {roles["cloud"], atThePassphrase},
+	} {
+		tried := looks.run(t, holds(ofTheSet), looks.when(beside(t, ofTheSet, "")))
+		if failure := withoutPlaces(fmt.Sprint(tried.failure)); !strings.HasPrefix(
 			failure, "find the disks again: "+broken+"  Fast, ",
 		) || !strings.Contains(failure, loseAll+nextTwin) {
-			t.Errorf("for a %s, Install() = %q", role, failure)
+			t.Errorf("for a %s, it says %q", name, failure)
 		}
 		tried.checkWhole(t)
 	}
+}
+
+func TestInstallOfAServerSaysWhatItsStickIsMissing(t *testing.T) {
+	t.Parallel()
+
+	serve(t, func(tried *attempt) {
+		tried.replace("lsblk", `"fstype": "vfat", "label": "PHOTOS"`,
+			`"fstype": "zfs_member", "label": "tank", "uuid": "7"`)
+	}).checkMissing(
+		t, "server", notHere+"  ZFS \"tank\": it does not say how many parts it has\n"+stopHere,
+	)
 }
 
 func TestEveryRoleNamesTheLockedFilesThatMayGoWithTheErased(t *testing.T) {
@@ -352,6 +389,35 @@ func TestInstallOfAWorkstationAsksForTheWordInTheseWords(t *testing.T) {
 	}
 }
 
+// atThePassword changes the machine once the password is typed.
+func atThePassword(change func(tried *attempt)) func(tried *attempt) {
+	return func(tried *attempt) {
+		tried.fake.watch = func(run string) {
+			if strings.HasPrefix(run, "mkpasswd") {
+				change(tried)
+			}
+		}
+	}
+}
+
+// atThePassphrase changes the machine while a server asks the last group of the passphrase.
+func atThePassphrase(change func(tried *attempt)) func(tried *attempt) {
+	return func(tried *attempt) {
+		types, asked := tried.human.types, 0
+		tried.human.types = func(question string) string {
+			var group int
+			if _, scanErr := fmt.Sscanf(question, groupFormat, &group); scanErr == nil {
+				asked++
+				if asked == 2 {
+					change(tried)
+				}
+			}
+
+			return types(question)
+		}
+	}
+}
+
 func everyRole() map[string]func(t *testing.T, changes ...func(tried *attempt)) *attempt {
 	return map[string]func(t *testing.T, changes ...func(tried *attempt)) *attempt{
 		"workstation": install,
@@ -454,7 +520,6 @@ func (tried *attempt) relist(change func(listed []map[string]any) []map[string]a
 	tried.fake.answers["lsblk"] = string(encoded)
 }
 
-// lastQuestion leaves out the place of a disk, which a cloud server alone tells.
 func (tried *attempt) lastQuestion() string {
 	asked := slices.DeleteFunc(slices.Clone(tried.human.said), func(said string) bool {
 		return !strings.Contains(said, "\nType ") && !strings.HasPrefix(said, "\nEverything on")
@@ -463,7 +528,12 @@ func (tried *attempt) lastQuestion() string {
 		return ""
 	}
 
-	return regexp.MustCompile(` {5}place: .*\n`).ReplaceAllString(asked[len(asked)-1], "")
+	return withoutPlaces(asked[len(asked)-1])
+}
+
+// withoutPlaces leaves out the place of a disk, which a cloud server alone tells.
+func withoutPlaces(said string) string {
+	return regexp.MustCompile(` {5}place: .*\n`).ReplaceAllString(said, "")
 }
 
 func (tried *attempt) checkMissing(t *testing.T, where, told string) {

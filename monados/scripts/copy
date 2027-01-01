@@ -90,9 +90,9 @@ key, does not evaluate, is larger than a new PC takes back, or is not what the c
 gives back, or the passphrase does not open the key of the stick, 66 when the
 current folder is not yours, or it or its history cannot be read, or it does not
 know the stick, or the stick does not confirm the key that it names, and no
-terminal can ask, 69 when findmnt or lsblk does not tell what STICK is, 73 when
-STICK is not on a stick, or STICK or the folder cannot be written. A copy that is
-not whole is taken away, and the ones from before stay.
+terminal can ask, 69 when nothing tells which disk holds STICK or the folder, 73
+when STICK is not on a stick, or STICK or the folder cannot be written. A copy that
+is not whole is taken away, and the ones from before stay.
 EOF
 }
 
@@ -143,18 +143,15 @@ find_stick() {
     die "${EX_CANTCREAT}" "a copy stays out of the folder of your machines: ${named}"
   fi
 
-  local place found
-  local -a disks=()
-  for place in "${stick}/" "${here}" /; do
-    found=$(findmnt --noheadings --nofsroot --output SOURCE --target "${place}") \
-      || die "${EX_UNAVAILABLE}" "findmnt, of util-linux, does not tell the disk of: ${place}"
-    disks+=("${found##*$'\n'}")
+  find_disks "${stick}/"
+  partition=${source}
+  local -ra of_stick=("${disks[@]}")
+  local place
+  for place in "${here}" /; do
+    find_shared "${place}" "${of_stick[@]}"
+    [[ ${partition} == /dev/* && ${#of_stick[@]} -gt 0 && -z ${shared} ]] \
+      || die "${EX_CANTCREAT}" "this place is on a disk of this PC, or in its memory: mount the stick, and name the folder where it is, not ${named}"
   done
-
-  if [[ ${disks[0]} != /dev/* || ${disks[0]} == "${disks[1]}" || ${disks[0]} == "${disks[2]}" ]]; then
-    die "${EX_CANTCREAT}" "this place is on a disk of this PC, or in its memory: mount the stick, and name the folder where it is, not ${named}"
-  fi
-  partition=${disks[0]}
 }
 
 name_stick() {

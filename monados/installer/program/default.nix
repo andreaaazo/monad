@@ -3,11 +3,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  age,
   buildGoModule,
   command ? "installer",
   lib,
+  stdenvNoCC,
 }:
-buildGoModule {
+buildGoModule.override { stdenv = stdenvNoCC; } {
   pname = command;
   version = "1";
   src = lib.fileset.toSource {
@@ -25,5 +27,6 @@ buildGoModule {
     "-s"
     "-w"
   ];
+  passthru = { inherit age; };
   meta.mainProgram = command;
 }

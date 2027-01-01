@@ -36,14 +36,14 @@ func TestTheInstallationGoesToTheSystemInMemoryAlone(t *testing.T) {
 	t.Parallel()
 
 	enters := "ssh " + strictly + " root@" + address + " sh -c '"
-	copies := "env NIX_SSHOPTS=" + strictly + copying + address
+	copies := "env NIX_SSHOPTS=" + strictly + copying + address + "?compress=true"
 	for want, act := range map[string]func(inside *Inside) error{
 		enters + "umask 077 && mkdir -p /run/monados-cloud" +
 			" && cat >/run/monados-cloud/order.json'\n" +
 			copies + " /format /tools": func(inside *Inside) error {
 			return inside.Give(t.Context(), []byte("the order"), "/format")
 		},
-		copies + "?remote-program=/tools/bin/cloud-server%20store" +
+		copies + "&remote-program=/tools/bin/cloud-server%20store" +
 			"&remote-store=local%3Froot%3D/mnt /system": func(inside *Inside) error {
 			return inside.Fill(t.Context(), "/system")
 		},
@@ -73,7 +73,7 @@ func TestTheSystemGoesToAnAddressOfIPv6(t *testing.T) {
 
 	here := &pc{}
 	copyErr := within(t, here, "2001:db8::7").Fill(t.Context(), "/system")
-	if copyErr != nil || !strings.Contains(here.ran[0], " ssh-ng://root@[2001:db8::7]?remote") {
+	if copyErr != nil || !strings.Contains(here.ran[0], " ssh-ng://root@[2001:db8::7]?compress") {
 		t.Errorf("Fill() = %v, after %q", copyErr, here.ran)
 	}
 }

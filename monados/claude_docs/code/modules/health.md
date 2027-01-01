@@ -30,6 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | `space` | `findmnt` | a file system on a disk with less than a tenth of its room left |
 
 - With none it says one line, `services, clock, space: no fault`; when it dies, `not known` (`login.md`).
+- Under `services`, what each unit is for, its `Description`: that of `nix-leftovers` says that no cleanup runs.
 - Each line ends with the command that says more, quoted as Bash wants it: the name of a unit holds `\x2d`, and the one
   of `/` starts with a dash.
 - A program that fails, or gives no answer in two seconds, is `not known`, with the command to look. One that does not
@@ -63,6 +64,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
+- After its host stopped a machine, `clock` says no fault while the clock is behind, until chrony believes the new answers: 6 to
+  30 minutes, an estimate (`network/paused.md`).
 - A unit that starts again within milliseconds is seen only while it waits.
 - After a dead disk it also names the units that failed with it, which `disks` has said.
 - A disk that hangs for real is not tried: the test hangs the program.

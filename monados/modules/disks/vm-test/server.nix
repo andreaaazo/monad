@@ -29,9 +29,7 @@ let
       ];
       systemSize = 1536;
       partner = null;
-      partnerSize = null;
       fastStack = "btrfs";
-      alone = false;
     };
 in
 {

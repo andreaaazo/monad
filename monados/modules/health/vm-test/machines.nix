@@ -79,6 +79,7 @@ in
           script = "exit 7";
         };
         web = {
+          description = "The web";
           serviceConfig.Type = "oneshot";
           script = ''
             echo "port 80 is taken"

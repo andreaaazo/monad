@@ -13,9 +13,9 @@ closed meanwhile: `opening.md`; what `status` says of it: `progress.md`. Design,
 
 ## How it works
 
-- `monad-disks-return` adds the spares, as they hold nothing. With two whole disks in use it adds any disk: md takes a
+- `monad-disks-return` adds the spares that hold nothing. With two whole disks in use it adds any disk: md takes a
   block that does not read from the other (`fix_sync_read_error`).
-- For a disk that had a place, with one whole disk in use, it starts `monad-disks-read`, which no target wants and
+- For a disk that had a place, or was caught as it took one, with one whole disk in use, it starts `monad-disks-read`, which no target wants and
   nothing waits for.
 - The unit judges each old disk by the rule of `return.md`, reads, judges again from a fresh superblock, adds it. It
   drops its record just before `--add-spare`.
@@ -48,7 +48,7 @@ closed meanwhile: `opening.md`; what `status` says of it: `progress.md`. Design,
 
 ## Tests
 
-- `read_test.go`: each part, the record and what voids it, a disk that dies in the read or after it, each end of the
+- `roll_test.go`: a spare that had a place. `read_test.go`: each part, the record and what voids it, a disk that dies in the read or after it, each end of the
   call, a stop, a new disk. nix-unit: the unit, against that of the return; the swap file.
 - `disks-read`: a bad block in a file. The old disk stays out, its checksum the same after a power cut, and the journal
   names the file.

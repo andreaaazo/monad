@@ -34,13 +34,13 @@ The secrets are made where they stay (ADR 0164), so the steps of the ISO run the
 format's script, reads its order in `/run/monados-cloud/order.json`.
 
 1. `cloud-server begin`, on the PC's terminal (`ssh -t`): it finds the disk by its place, stops on sectors not of
-   512 bytes, or one that stays and shares its data (`shared.md`), reads both ends, asks a password of 15 characters, as a
-   web console stops no guess (not at home: the user decided, 2026-12-31), shows the 64 letters and asks two groups. The
-   last screen names what is erased, and takes the host's name.
+   512 bytes, or one that stays and shares its data (`shared.md`), asks a password of 15 characters, as a
+   web console stops no guess (not at home: the user decided, 2026-12-31), shows the 64 letters and asks two. It
+   finds the disk again and reads both ends. The last screen names what goes, and takes the host's name.
 2. It formats, writes the password, the key of the machine, the identity and the boot's keys. The PC reads back
    two public things: `key.pub`, which replaces that of the host only now, and the identity, which it writes with the address in
    `devices/<host>.json`: `cloud mend` too.
-3. The PC copies the system into the new disk's store: what the public cache holds, the server takes from there.
+3. The PC copies the system into the new disk's store: what its memory or the public cache holds, the server takes.
 4. `cloud-server finish`: `nixos-install`, which writes the start last (ADR 0130), the start read back, the log kept.
 5. The PC says what comes next, restarts the server in two seconds, and once it answers forgets the identity of the
    system in memory.
@@ -63,13 +63,12 @@ format's script, reads its order in `/run/monados-cloud/order.json`.
 A long step says each minute that it goes on (`still.go`). Each but the last gives the command that begins again.
 The last passphrase shown before the name was typed opens the disk, also if a later run stopped sooner.
 
-What runs there, and its words: `remote/inside.md`. Questions and filter come from
-`installer/program/questions.nix`, as the ISO's.
+What runs there: `remote/inside.md`. Questions and filter: `installer/program/questions.nix`, as the ISO's.
 
 ## Its test
 
 - Go: refusals, order, words of failures; the command, which a signal ends with the disk closed. nix-unit: the roles refused.
-  `test-cloud-server`: the lock.
+  `test-cloud-server`: lock, disk.
 - `test-installer-letters`: seven layouts have the letters on the same keys.
 - `cloud-uefi`: `claude_docs/code/installer/vm-test/cloud.md`.
 
