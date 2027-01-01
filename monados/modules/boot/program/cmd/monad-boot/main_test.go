@@ -39,9 +39,9 @@ const (
 		"nothing would take the server back from " + tried + ". Restart the server: it starts " +
 		"the last version written, with a guard. Then update it again.\n"
 	untested = "monad-boot: nothing was written: " + other + " runs, not " + tried + ", so " +
-		"nobody has tried it. Try it, by nh os test for the same commit or by sudo " + tried +
-		"/bin/switch-to-configuration test, then type the same command again, over a new " +
-		"connection from another machine.\n"
+		"nobody has tried it. Try it, by nh os test in place of nh os switch or by sudo " +
+		tried + "/bin/switch-to-configuration test, then type the same command again, over a " +
+		"new connection from another machine.\n"
 	nobody = "monad-boot: nothing was written: no sudo of a connection opened from another " +
 		"machine since " + tried + " runs asks for this, so nothing says that you can still " +
 		"repair the server. From there, type the same command again over a new connection: nh " +

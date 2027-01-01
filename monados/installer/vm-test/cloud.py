@@ -28,7 +28,7 @@ from steps import (
     running,
     stops,
 )
-from typed import REPOSITORY, says_next, typed, written
+from typed import HELD, holds_its_part, says_next, typed, written
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -62,10 +62,11 @@ MAKES = 2
 PANEL = "/etc/panel"
 FOUND = "/etc/found"
 FOLDER = "/root/machines"
-GIT = "git -c user.name=alice -c user.email=alice@example.org -C /root/monad"
+GIT = "git -c user.name=alice -c user.email=alice@example.org"
 HEADER = "/persist/header"
 HIDDEN = "typed-by-its-owner"
 NEWER = "typed-after-the-loss"
+OWNER = "/home/owner"
 RELEASE = "github:andreaaazo/monad/stable?dir=monados"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
 UNLOCKS = 12
@@ -188,17 +189,6 @@ def open_folder(pc: QemuMachine, *opens: str) -> None:
     pc.send_console(f"cd {FOLDER}; export XDG_RUNTIME_DIR=/run\n")
     for command in opens:
         pc.send_console(f"{command}\n")
-
-
-def fill_repository(pc: QemuMachine, repository: str) -> None:
-    copy = "/root/monad/monados"
-    pc.succeed(
-        f"sed --in-place s:Rome:Paris: {FOLDER}/hosts/web/host.nix",
-        "mkdir /root/monad",
-        f"cp --recursive --no-preserve=mode {repository} {copy}",
-        f"cp --recursive {FOLDER}/hosts {FOLDER}/people {copy}",
-        f"{GIT} init --quiet && {GIT} add monados",
-    )
 
 
 def come_back(provider: QemuMachine, pc: QemuMachine, address: str) -> None:
@@ -388,16 +378,21 @@ def give_tools(pc: QemuMachine, address: str, tools: str) -> None:
     )
 
 
-def commit(pc: QemuMachine) -> str:
+def change_folder(pc: QemuMachine, repository: str) -> None:
+    code, folder = f"{OWNER}/monad", f"{OWNER}/machines"
+    release = f"git+file://{code}?dir=monados"
     pc.succeed(
-        f"{GIT} commit --quiet -m . && {GIT} branch stable",
-        "install --directory --owner=owner --mode=0700 /home/owner/.ssh",
-        "install --owner=owner --mode=0600 /etc/owner"
-        " /home/owner/.ssh/id_ed25519",
-        "git clone --quiet --branch stable /root/monad /home/owner/monad",
-        "chown --recursive owner /home/owner/monad",
+        f"install --directory --mode=0700 {OWNER}/.ssh",
+        f"install --mode=0600 /etc/owner {OWNER}/.ssh/id_ed25519",
+        f"mkdir {code}",
+        f"cp --recursive --no-preserve=mode {repository} {code}/monados",
+        f"{GIT} -C {code} init --quiet && {GIT} -C {code} add monados",
+        f"{GIT} -C {code} commit --quiet -m .",
+        f"cp --recursive {FOLDER} {folder}",
+        f"sed --in-place s:Rome:Paris: {folder}/hosts/web/host.nix",
+        f"sed --in-place 's|path:{repository}|{release}|' {folder}/flake.nix",
+        f"chown --recursive owner {OWNER}",
     )
-    return pc.succeed(f"{GIT} rev-parse stable").strip()
 
 
 def name_what_lacks(said: str) -> None:
@@ -412,10 +407,20 @@ def name_what_lacks(said: str) -> None:
 
 
 def check_version(pc: QemuMachine, address: str, version: str) -> None:
-    runs = f"test $(readlink /run/current-system) = {version}"
-    zone = "readlink /etc/localtime | grep --quiet Europe/Paris"
-    holds = f"{runs} && {zone} && {REPOSITORY}"
-    differ(pc.succeed(ssh(address, "installed", holds, person="alice")), "")
+    def run(command: str) -> str:
+        return pc.succeed(ssh(address, "installed", command, person="alice"))
+
+    differ(run("readlink /run/current-system").strip(), version)
+    run("readlink /etc/localtime | grep --quiet Europe/Paris")
+    differ(
+        run("nixos-version --configuration-revision"),
+        pc.succeed(f"cat {OWNER}/monad/.git/refs/heads/*"),
+    )
+    differ(
+        run("cat /etc/monad/flake.lock"),
+        pc.succeed(f"cat {OWNER}/machines/flake.lock"),
+    )
+    holds_its_part(run(HELD), "web")
 
 
 def update(
@@ -425,11 +430,9 @@ def update(
     readme: str,
     passphrase: str,
 ) -> None:
-    here = "git+file:///home/owner/monad?dir=monados"
     words = {
-        "github:<owner/name>/stable?dir=monados": f"{here}&ref=stable",
-        "github:<owner/name>/<commit>?dir=monados": f"{here}&rev={commit(pc)}",
         "<address>": address,
+        "<folder>": f"{OWNER}/machines",
         "<host>": "web",
         "<person>": "alice",
         "<version>": "VERSION",
@@ -615,7 +618,7 @@ def from_the_pc(
         enter(pc, enters)
         check_server(pc, address, secrets)
         pc.succeed(holds_none("grep", secrets, "/nix/.rw-store", "/run"))
-        fill_repository(pc, paths["repository"])
+        change_folder(pc, paths["repository"])
         give_tools(pc, address, paths["tools"])
         update(installed, pc, address, paths["updates"], papers[-1])
     secrets = (NEWER, *secrets)
@@ -781,7 +784,7 @@ def by_bios(
         enter(pc, enters)
         check_server(pc, address, (HIDDEN, paper, passphrase))
         enter_by_both(pc, address, paths["address6"], "installed", "alice")
-        fill_repository(pc, paths["repository"])
+        change_folder(pc, paths["repository"])
         damage_the_start(pc, address)
         give_tools(pc, address, paths["tools"])
         update(installed, pc, address, paths["updates"], paper)

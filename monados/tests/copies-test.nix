@@ -35,9 +35,9 @@ let
       ];
     };
 
-  updates =
-    (flakeOf (import ../modules/boot/vm-test/source.nix { inherit lib; }))
-    .legacyPackages.x86_64-linux.test-slice.entries;
+  updated = flakeOf (import ../modules/boot/vm-test/source.nix { inherit lib; });
+
+  updates = updated.legacyPackages.x86_64-linux.test-slice.entries;
 
   next = test: updates.${test}.nodes.monados.system.build.next;
 
@@ -74,8 +74,29 @@ in
   };
 
   testTheCopyOfUpdateRemoteHoldsWhatItEvaluates = {
-    expr = evaluates (next "update-remote").config.system.build.toplevel;
-    expected = true;
+    expr =
+      let
+        inherit (updated.lib.machines ../.) nixosConfigurations;
+        inherit (nixosConfigurations.r2d2.config.monad.nix) part;
+        inherit (next "update-remote" part) config;
+      in
+      {
+        carried = lib.filter (lib.hasPrefix "monad/") (
+          lib.attrNames config.environment.etc
+        );
+        made = evaluates config.system.build.toplevel;
+      };
+    expected = {
+      carried = [
+        "monad/flake.lock"
+        "monad/flake.nix"
+        "monad/hosts/r2d2/facter.json"
+        "monad/hosts/r2d2/host.nix"
+        "monad/hosts/r2d2/key.pub"
+        "monad/people/luke/person.nix"
+      ];
+      made = true;
+    };
   };
 
   testTheCopyOfTheInstallerHoldsWhatItEvaluates = {
