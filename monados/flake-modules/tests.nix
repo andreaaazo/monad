@@ -11,11 +11,25 @@
   offline,
   ...
 }:
+let
+  inherit (inputs.nixpkgs.lib) nixosSystem;
+
+  machine = import ../tests/machine.nix {
+    inherit lib nixosSystem;
+    module = config.flake.nixosModules.default;
+  };
+
+  cloud = (machine { host = import ../tests/cloud.nix; }).config;
+
+  server = (machine { host = import ../tests/server.nix; }).config;
+
+  system = lib.head config.systems;
+in
 {
   flake.lib = {
     evaluated = import ../tests/evaluated.nix {
       inherit lib;
-      tests = config.flake.legacyPackages.x86_64-linux;
+      tests = config.flake.legacyPackages.${system};
     };
 
     tests = import ../tests {
@@ -24,13 +38,13 @@
         inputs
         isoOf
         lib
+        machine
+        nixosSystem
         offline
         ;
       inherit (config.flake.lib) builds;
-      inherit (inputs.nixpkgs.lib) nixosSystem;
-      module = config.flake.nixosModules.default;
       packages =
-        config.flake.packages.x86_64-linux // config.flake.legacyPackages.x86_64-linux;
+        config.flake.packages.${system} // config.flake.legacyPackages.${system};
     };
   };
 
@@ -45,9 +59,7 @@
         fault = "a disk that does not read passes for a blank one";
         file = ../modules/disks/readable-test.nix;
         arguments = {
-          inherit (config.flake.nixosConfigurations.lando.config.system.build)
-            formatScript
-            ;
+          inherit (cloud.system.build) formatScript;
         };
       };
 
@@ -70,7 +82,7 @@
         fault = "a driver of a cable, a disk or a screen asks for a firmware that a server leaves out";
         file = ../modules/firmware/drivers-test.nix;
         arguments = {
-          inherit (inputs.nixpkgs.lib) nixosSystem;
+          inherit nixosSystem;
           inherit (config.flake.nixosModules) slices;
         };
       };
@@ -79,8 +91,8 @@
         fault = "the key that opens the folder is read by others or changes, or a server gives its files by an address that no other machine reaches";
         file = ../modules/folder/scripts-test.nix;
         arguments = {
-          server = config.flake.nixosConfigurations.r2d2.config;
-          workstation = config.flake.nixosConfigurations.vader.config;
+          inherit server;
+          workstation = (machine { }).config;
         };
       };
 
@@ -121,7 +133,7 @@
         fault = "a layout that the installer works out is refused, or its disks are cut otherwise";
         file = ../installer/program/shapes-test.nix;
         arguments = {
-          inherit (inputs.nixpkgs.lib) nixosSystem;
+          inherit nixosSystem;
           inherit (config.flake.nixosModules) slices;
         };
       };
@@ -139,9 +151,7 @@
       test-login-greetings = {
         fault = "who enters a server reads nothing when a greeting dies, or waits for one that does not end";
         file = ../tests/greetings-test.nix;
-        arguments = {
-          inherit (config.flake.nixosConfigurations.r2d2.config.security) pam;
-        };
+        arguments = { inherit (server.security) pam; };
       };
 
       test-monad-disks = {
@@ -149,6 +159,24 @@
         build = self'.packages.monad-disks.overrideAttrs {
           checkFlags = [ "-shuffle=on" ];
           doCheck = true;
+          preCheck = "export LAYOUTS=${
+            pkgs.linkFarm "layouts" (
+              lib.mapAttrs'
+                (
+                  name: server:
+                  lib.nameValuePair "${name}/etc/monad-disks/layout.json" (
+                    pkgs.writeText "${name}.json" (
+                      builtins.unsafeDiscardStringContext
+                        server.config.environment.etc."monad-disks/layout.json".text
+                    )
+                  )
+                )
+                {
+                  btrfs = config.flake.nixosConfigurations.r2d2;
+                  md = offline.server;
+                }
+            )
+          }";
         };
       };
 
@@ -185,13 +213,12 @@
         arguments = {
           inherit inMemory;
           inherit (self'.packages) cloud-server monad-disks monad-folder;
-          cloud = config.flake.nixosConfigurations.lando.config;
+          inherit cloud server;
           iso =
             (isoOf {
               choices = { };
               data = "/data";
             }).config;
-          server = config.flake.nixosConfigurations.r2d2.config;
         };
       };
 
@@ -223,6 +250,11 @@
       test-ssh-key = {
         fault = "a switch is let through with no key of the machine, or refused with one";
         file = ../modules/ssh/key-test.nix;
+      };
+
+      test-time-zone = {
+        fault = "a host in a time zone that does not exist is built, or one in a time zone that does is refused";
+        file = ../core/identity-test.nix;
       };
 
       test-users-password = {

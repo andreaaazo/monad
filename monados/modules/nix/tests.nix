@@ -25,7 +25,7 @@ let
       );
 
   part = {
-    files."hosts/web/facter.json" = ../../hosts/lando/facter.json;
+    files."hosts/web/facter.json" = builtins.toFile "facter.json" "{ }";
     hosts.web = builtins.toFile "host.nix" "{ user = \"bob\"; } # not of eve";
     people.bob = ../../tests/person.nix;
   };
@@ -501,7 +501,7 @@ in
               inherit text;
             })
             {
-              "monad/hosts/web/facter.json" = builtins.readFile ../../hosts/lando/facter.json;
+              "monad/hosts/web/facter.json" = "{ }";
               "monad/hosts/web/host.nix" = "{\n  user = \"bob\";\n}\n";
               "monad/people/bob/person.nix" = person;
             };

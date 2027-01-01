@@ -84,7 +84,10 @@ let
   inherit
     (import ../../flake-modules/hosts.nix {
       inherit inputs lib offline;
-      config.flake = inputs.self;
+      config = {
+        flake = inputs.self;
+        systems = [ "x86_64-linux" ];
+      };
       copyOf = _: null;
       inMemory = null;
       isoOf = given: { config.system.build.image = (isoOf given).config; };
