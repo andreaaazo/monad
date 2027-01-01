@@ -259,11 +259,10 @@ func TestRepairStopsBeforeItWrites(t *testing.T) {
 func TestRepairTakesTheFilesThatTheISOLacksFromTheLastVersion(t *testing.T) {
 	t.Parallel()
 
-	const ofTheVersion, ofTheInstallation = partOfTrial + "hosts/trial/key.pub",
-		"/persist/monad/hosts/trial/key.pub"
+	const ofTheVersion, ofTheInstallation = partOfTrial + hostKey, "/persist/monad/" + hostKey
 	for key, change := range map[string]func(t *testing.T, server *owned){
-		"from the last version": lacking(),
-		"from the installation": lacking(ofTheVersion),
+		"from the installation": lacking(),
+		"from the last version": lacking(ofTheInstallation),
 		"":                      lacking(ofTheVersion, ofTheInstallation),
 	} {
 		server := mending(t, func(server *owned) {
@@ -296,6 +295,38 @@ func TestRepairTakesTheFilesThatTheISOLacksFromTheLastVersion(t *testing.T) {
 		server.checkSaid(
 			t, []string{"\nThis ISO has no files of trial: those of its last version are used."},
 		)
+		server.checkKey(t, "the ISO has no host", key)
+	}
+}
+
+func TestRepairTakesTheKeyOfTheInstallationBeforeTheOneOfTheISO(t *testing.T) {
+	t.Parallel()
+
+	const installed, ofTheVersion = "/persist/monad/" + hostKey, "from the last version"
+	for name, trial := range map[string]struct {
+		change func(t *testing.T, server *owned)
+		want   string
+	}{
+		"the ISO has another":  {iso(hostKey), "from the installation"},
+		"the ISO lacks it":     {func(*testing.T, *owned) {}, "from the installation"},
+		"no version reads":     {lackingHere(oldOne), "from the installation"},
+		"an install forgot it": {forgetting, "from the installation"},
+		"neither has it":       {lackingHere(installed), ""},
+		"only the ISO has it": {func(t *testing.T, server *owned) {
+			t.Helper()
+			iso(hostKey)(t, server)
+			lackingHere(installed)(t, server)
+		}, "from the ISO"},
+	} {
+		server := mending(t, func(server *owned) { trial.change(t, server) })
+		if server.failure != nil {
+			t.Fatalf("%s, and Repair() = %v", name, server.failure)
+		}
+		if host := read(t, server.paths.Working+"/hosts/trial/host.nix"); host == ofTheVersion {
+			t.Errorf("%s, and Repair() takes the host of the disks", name)
+		}
+		server.checkSaid(t, []string{"\nThe files of trial are those of this ISO."})
+		server.checkKey(t, name, trial.want)
 	}
 }
 
@@ -534,6 +565,50 @@ func linkVersions(t *testing.T, roots string) {
 	if linkErr != nil {
 		t.Fatal(linkErr)
 	}
+}
+
+func (machine *owned) checkKey(t *testing.T, name, want string) {
+	t.Helper()
+
+	got := ""
+	if slices.Contains(filesIn(t, machine.paths.Working+"/hosts/trial"), keyFile) {
+		got = read(t, machine.paths.Working+"/"+hostKey)
+	}
+	isTold := slices.Contains(machine.human.said, `
+Neither this ISO nor /persist/monad of the server has hosts/trial/key.pub: the new version opens no
+secret, until your folder has that file and you update the server.`)
+	if got != want || isTold != (want == "") {
+		t.Errorf("%s: Repair() has the key %q, want %q, and said %q", name, got, want,
+			machine.human.said)
+	}
+}
+
+func iso(name string) func(t *testing.T, server *owned) {
+	return func(t *testing.T, server *owned) {
+		t.Helper()
+		write(t, carried(server.paths)+"/"+name, "from the ISO")
+	}
+}
+
+func lackingHere(place string) func(t *testing.T, server *owned) {
+	return func(t *testing.T, server *owned) {
+		t.Helper()
+		drop(t, server.paths.Target+place)
+	}
+}
+
+// forgetting is an installation that stops at its first question, before the erase.
+func forgetting(t *testing.T, server *owned) {
+	t.Helper()
+
+	iso(hostKey)(t, server)
+	human := &person{word: "no"}
+	stopped := installer(server.fake, human, server.paths).Install(t.Context(), "trial")
+	_, statErr := os.Stat(server.paths.Working + "/" + hostKey)
+	if stopped == nil || !errors.Is(statErr, fs.ErrNotExist) || server.ranOne("/format") {
+		t.Fatalf("Install() = %v, and the key of the ISO: %v", stopped, statErr)
+	}
+	server.fake.ran = nil
 }
 
 func lacking(places ...string) func(t *testing.T, server *owned) {

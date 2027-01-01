@@ -34,22 +34,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - First, it refuses a trial (`boot/confirm.md`), an update (`disks/turn.md`), a set not whole, at work or with
     undeclared disks; a disk in use, unread, signed or too small for md; a member open
     elsewhere; a wrong passphrase.
+  - `sgdisk` runs in `udevadm lock`, or udev adds the partitions first, with no PARTUUID in `uevent`, for good when one
+    is open as `sgdisk` reads the table (trial).
   - On btrfs: LUKS, the passphrase, `device add`, then two balances, data first: with
-    no room it stops, the metadata untouched (trial).
+    no room it stops there (trial).
   - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. A mount resumes a cut one.
   - For 90 s from the start, systemd waits to check and mount the new ESP, and unlock a btrfs disk. `join` and
-    `replace` stop each just before the table, or `fsck` writes beside `mkfs` (CI), never on a refusal: a switch skips an
-    unmounted ESP.
-  - Cut, it leaves devices open, and the ESP mounted at the next start. The next closes them, asks
-    `umount` and `wipefs`, partitions first: under a new table an old superblock returns.
-  - A member not grown is added again: a reboot changes the last spare.
+    `replace` stop each just before the table, or `fsck` writes beside `mkfs` (CI).
+  - Cut, it leaves devices open, and the ESP mounted at the next start. The next one closes them, then asks
+    `umount` and `wipefs`, partitions first: an old superblock returns.
+  - A member not grown is added again.
   - Last, both mount the new ESP, and say that an older version starts without it, its data
     unmounted (VM).
 - `monad-disks missing-from <version> <known>...`, for `boot/confirm.md`: the disks in use of the known
   versions, spares too, that `<version>` lacks.
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in place of a dead one
-  and deployed, takes its copies, the data in use. Cut, it goes on, by itself at a start
-  (`disks/resume.md`).
+  and deployed, takes its copies, the data in use. Cut: `disks/resume.md`.
   - The deploy waits 90 s for the new ESP (trial).
   - It refuses as `join` does; also `<old>` there or declared, a btrfs that misses a second
     disk, whose place it could take, and, unmounted, one not open.

@@ -54,7 +54,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Tests
 
-- `scripts/test_folder.py`, for each role: the files of the part, whole, and from them alone the same recipe. For a server, no
+- `tests/test_template.py`, for each role: the files of the part, whole, and from them alone the same recipe. For a server, no
   word of another machine or person in all that its recipe brings.
 - Its fixture writes a word of the others in each place that must not travel: a comment, an imported file, a note, a secret.
 - `modules/nix/tests.nix`: values and fields, a field that the person lacks, a missing lock.

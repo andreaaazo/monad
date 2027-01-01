@@ -155,6 +155,72 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 			at:  day + 10*time.Minute,
 			why: third + unwritten,
 		},
+		"confirmed by a write that ends past its last minute, then a third one tested": {
+			events: []event{
+				{runs(second), time.Minute},
+				{confirms(second, 5*time.Minute), 10*time.Minute + 50*time.Second},
+				{runs(third), day},
+			},
+			at:  day + 10*time.Minute,
+			why: third + unwritten,
+		},
+		"undone by hand while another is written, then tested again": {
+			events: []event{
+				{runs(second), time.Minute},
+				{confirms(third, 5*time.Minute), 10*time.Minute + 50*time.Second},
+				{runs(before), 15 * time.Minute},
+				{runs(second), day},
+			},
+			at:  day + 10*time.Minute,
+			why: second + unwritten,
+		},
+		"confirmed by a write that ends past its last minute, while a switch begins": {
+			events: []event{
+				{runs(second), time.Minute},
+				{confirms(second, 5*time.Minute), 10*time.Minute + 50*time.Second},
+				{switches, 15*time.Minute + 45*time.Second},
+				{ends, 17 * time.Minute},
+				{runs(third), day},
+			},
+			at:  day + 10*time.Minute,
+			why: third + unwritten,
+		},
+		"written past its last minute, with a third one tested over it": {
+			events: []event{
+				{runs(second), time.Minute},
+				{confirms(second, 5*time.Minute), 10*time.Minute + 50*time.Second},
+				{runs(third), 15 * time.Minute},
+			},
+			at:  25 * time.Minute,
+			why: third + unwritten,
+		},
+		"left while a write never ends": {
+			events: []event{
+				{runs(second), time.Minute},
+				{confirms(second, 30*time.Minute), 2 * time.Minute},
+			},
+			at:  21 * time.Minute,
+			why: second + unwritten,
+		},
+		"a switch that dies while its write goes on, then a third one tested": {
+			events: []event{
+				{switches, time.Minute},
+				{confirms(second, 3*time.Minute), 10*time.Minute + 50*time.Second},
+				{ends, 13 * time.Minute},
+				{runs(second), 13 * time.Minute},
+				{runs(third), day},
+			},
+			at:  day + 10*time.Minute,
+			why: third + unwritten,
+		},
+		"a switch still at work, once its write ends past its last minute": {
+			events: []event{
+				{switches, time.Minute},
+				{confirms(second, 3*time.Minute), 10*time.Minute + 50*time.Second},
+			},
+			at:  13*time.Minute + 50*time.Second,
+			why: hung,
+		},
 		"its link lost while it runs": {
 			events: []event{{runs(second), time.Minute}, {loses(runningPath), 2 * time.Minute}},
 			at:     11 * time.Minute,
@@ -186,7 +252,7 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 				events := append([]event{{runs(before), 0}}, test.events...)
 
 				said, asked := watched(t, "", events, nil)
-				if (asked - test.at).Abs() > 2*interval {
+				if (asked - test.at).Abs() > 2*time.Second {
 					t.Errorf("restarted after %s, not %s", asked, test.at)
 				}
 
@@ -231,7 +297,7 @@ func TestATrialGoesBackUnlessItIsConfirmed(t *testing.T) {
 			t.Parallel()
 			synctest.Test(t, func(t *testing.T) {
 				said, asked := watched(t, before, test.events, nil)
-				if (asked-test.at).Abs() > 2*interval ||
+				if (asked-test.at).Abs() > 2*time.Second ||
 					!slices.Equal(said, append(test.said, forced)) {
 					t.Errorf("restarted after %s, not %s: %q", asked, test.at, said)
 				}
@@ -240,19 +306,45 @@ func TestATrialGoesBackUnlessItIsConfirmed(t *testing.T) {
 	}
 }
 
+func TestNoWriteBeginsOnceTheServerRestarts(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		server, _, asked := trial(t, "")
+		write(t, server.proc, filepath.Dir(writePath)+"/turn", "")
+		happen(t, server, asked.begun, []event{{runs(before), 0}, {runs(second), time.Minute}})
+		time.Sleep(20 * time.Minute)
+		runtime.GC()
+
+		lock, err := os.OpenInRoot(server.proc, writePath)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		file, err := lock.Stat()
+		taken := syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
+
+		err = errors.Join(err, lock.Close())
+		if err != nil || file.Mode() != 0o600 || !errors.Is(taken, syscall.EWOULDBLOCK) {
+			t.Errorf("a write may begin after %s: %v, %v, %v", asked.after, err, file.Mode(), taken)
+		}
+
+		time.Sleep(time.Hour)
+	})
+}
+
 func TestAVersionRunsSinceItsSwitchEnds(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
 		watched(t, "", []event{
 			{runs(before), 0},
-			{sees(before), 2 * interval},
+			{sees(before), 2 * time.Second},
 			{switches, time.Minute},
 			{runs(second), 2 * time.Minute},
 			{sees(before), 3 * time.Minute},
 			{ends, 4 * time.Minute},
 			{sees(second), 4*time.Minute + 200*time.Millisecond},
 			{runs(before), 5 * time.Minute},
-			{sees(before), 5*time.Minute + interval},
+			{sees(before), 5*time.Minute + time.Second},
 			{runs(second), 6 * time.Minute},
 			{func(t *testing.T, proc string) {
 				t.Helper()
@@ -306,7 +398,7 @@ func TestALongStartTakesNothingFromTheMinutes(t *testing.T) {
 		events := []event{{runs(before), 12 * time.Minute}, {runs(second), 13 * time.Minute}}
 
 		said, asked := watched(t, "", events, syscall.EPERM)
-		if (asked - 23*time.Minute).Abs() > 2*interval {
+		if (asked - 23*time.Minute).Abs() > 2*time.Second {
 			t.Errorf("restarted after %s, not 10 minutes after the test", asked)
 		}
 
@@ -388,6 +480,17 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 			ways:   []way{{to: before, at: 11 * time.Minute}},
 			said:   []string{started, hung + back + before + stops, again},
 		},
+		"a switch still at work, once its late write ends": {
+			events: []event{
+				{runs(before), 0},
+				{switches, time.Minute},
+				{confirms(second, 3*time.Minute), 10*time.Minute + 50*time.Second},
+			},
+			ways: []way{{to: second, at: 13*time.Minute + 50*time.Second}},
+			said: []string{
+				started, hung + back + second + stops, second + " runs again.",
+			},
+		},
 		"a switch that nobody can end": {
 			events: []event{{runs(before), 0}, {switches, time.Minute}, {ends, 15 * time.Minute}},
 			ways: []way{
@@ -434,7 +537,7 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 			events: []event{
 				{runs(before), 0},
 				{runs(second), time.Minute},
-				{confirms(before, later), 2 * time.Minute},
+				{confirms(before, 30*time.Minute), 2 * time.Minute},
 			},
 			ways: []way{{to: before, at: 21 * time.Minute}},
 			said: []string{started, left(second, before), again},
@@ -501,7 +604,7 @@ func TestATrialInPlaceThatRunsNothingRestarts(t *testing.T) {
 		time.Sleep(time.Hour)
 		synctest.Wait()
 
-		if (asked.after - later - 10*time.Minute).Abs() > 2*interval {
+		if (asked.after - later - 10*time.Minute).Abs() > 2*time.Second {
 			t.Errorf("it restarted after %s, not 10 minutes after the disk opened", asked.after)
 		}
 
@@ -659,7 +762,7 @@ func returned(
 		}
 
 		one, after := ways[done-1], time.Since(asked.begun)
-		if (after-one.at).Abs() > 2*interval || limit != server.limit {
+		if (after-one.at).Abs() > 2*time.Second || limit != server.limit {
 			t.Errorf("it goes back after %s, not %s, within %s", after, one.at, limit)
 		}
 
@@ -724,7 +827,7 @@ func happen(t *testing.T, server *machine, begun time.Time, events []event) {
 	go server.watch()
 
 	for _, one := range events {
-		time.Sleep(one.at + (interval+brisk)/2 - time.Since(begun))
+		time.Sleep(one.at + 550*time.Millisecond - time.Since(begun))
 		one.change(t, server.proc)
 	}
 }
@@ -777,13 +880,18 @@ func confirms(version string, lasts time.Duration) func(*testing.T, string) {
 		}
 
 		err = syscall.Flock(int(lock.Fd()), syscall.LOCK_EX)
-		time.Sleep(lasts)
-		write(t, proc, keptPath, version+"\n")
-
-		err = errors.Join(err, lock.Close())
 		if err != nil {
 			t.Fatal(err)
 		}
+
+		time.AfterFunc(lasts, func() {
+			writes(version+"\n")(t, proc)
+
+			closed := lock.Close()
+			if closed != nil {
+				t.Error(closed)
+			}
+		})
 	}
 }
 

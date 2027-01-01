@@ -153,16 +153,16 @@ session. Each run spreads them from the start, and status does not see data that
 spread. A btrfs with no room stops it after the disk is in: free some space there, then
 run it again.
 
-replace gives a blank disk the place of a dead one, or of one set aside, taken out of the
-server before: declare <new> in the place of <old> and deploy, which waits for the ESP of <new>
-and fails on that alone, then run it. It needs root, and asks and formats as join does. The
-data stay in use, and those that a reboot left unmounted come back. The copy can take hours,
-and stops with the session: run it again, and it goes on. So does the next start of the server,
-by itself, once <new> is formatted: status says so, and when it cannot. At its end it reads the
-sets as status does. A btrfs with no room for the copy stops it. One with no room for two copies
-of all it holds keeps the new disk and gives the data back, but ends in error. Both say how to
-make room. Change a dead battery of the board before a disk: from then on, a start tells by the
-time of their last write which disks ran together.
+replace gives a blank disk the place of a dead one, or of one set aside, taken out of the server
+before: declare <new> in the place of <old> and deploy, which waits for the ESP of <new> and fails
+on that alone, then run it. It needs root, and asks and formats as join does. The data stay in
+use, and those that a reboot left unmounted come back. The copy can take hours, and stops with the
+session: run it again, and it goes on. So does the next start of the server, by itself, once <new>
+is formatted: status says so, and when it cannot. Cut before, it formats <new> again once you run
+it. At its end it reads the sets as status does. A btrfs with no room for the copy stops it. One
+with no room for two copies of all it holds keeps the new disk and gives the data back, but ends
+in error. Both say how to make room. Change a dead battery of the board before a disk: from then
+on, a start tells by the time of their last write which disks ran together.
 
 Both start from a deploy that fails, on the start partition of a disk still blank: type nh
 os test, then, over a new connection from another machine, nh os switch, then restart, and
