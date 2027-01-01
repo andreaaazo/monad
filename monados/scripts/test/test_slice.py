@@ -34,6 +34,7 @@ JOBS = {
     ("monados.yml", "VM (hosts)"): "host",
     ("monados.yml", "VM (slices)"): "slice",
     ("monados-benchmarks.yml", "Measure"): "benchmark",
+    ("monados-compare.yml", "Measure"): "pair",
 }
 FILES = sorted(MODULE.glob("**/vm-test/*.py"))
 OURS = {file.stem for file in MODULE.glob("**/*.py")}

@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `cmd/monad-folder/putout.go` | the command, as root: its order and its questions |
 | `cmd/monad-folder/parting.go` | the words as the person: `leaves` says what goes, `puts` does it, `readers` which secrets are open |
 | `cmd/monad-folder/servers.go` | the update of each server |
-| `internal/look/out.go` | the change, with a history or none; by which one a device went; what it changed |
+| `internal/look/out.go` | the change, with a history or none; by which one a device went; what changed since a day |
 | `internal/data/` | the files of data, read and written by Nix, and the plan of the secrets |
 | `internal/device/kind.go` | what a device is, also when its file does not read |
 | `vm-test/put-out.{nix,py,exp}` | `folder-put-out`: a PC, one that is lost, a server |
@@ -21,12 +21,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## What goes
 
 1. `devices/<name>.json`, and `hosts/<name>/`: the screen gives the `git restore` that brings that back.
-2. Its key in `sshKeys`: the one with its name, else the owner is asked, as no machine knows it. After an empty answer the next run asks again.
+2. Its key in `sshKeys`: the one with its name, else the owner is asked, again after an empty answer.
 3. All in one signed change, by `Look.Tells` (`claude_docs/code/modules/folder/let-in.md`), after one yes. A stop after it waits for the change.
 
-- The screen also names each file that the device ever changed and that stays.
-- `person.nix` is read as JSON by `nix-instantiate`, with `pure-eval`, and written whole by `toPretty` of nixpkgs: a comment is lost, and the
-  question says so. Its `lib`, 2.3 MiB, ships for it.
+- A thief may have written a `key.pub`, which says who reads the secrets. So before a key or a server it asks since which day someone else may
+  have had the device, and wants a yes on each file that changed since, by the log of `refs/monad/folder` on this PC. Never by who wrote it: a
+  thief changes key, or lets in another.
+- `person.nix` is read by `nix-instantiate`, with `pure-eval`, and written whole by `toPretty` of nixpkgs, whose `lib`, 2.3 MiB, ships: a
+  comment is lost, and the question says so.
 - It refuses this very machine, a person of a server left with no key, and what `Look.Tells` refuses.
 
 ## What keeps it out
@@ -38,9 +40,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## A folder with no history yet
 
-- The only PC is lost, and a new one has its folder from the stick: the look waits for a first visit, and names this command.
-- It takes the files out of the folder, the one of the device last: after a cut the same word finds it. Then the history begins.
-- The folder still waits for another PC, not for a server or a stick.
+- The only PC is lost, and a new one has its folder from the stick: the look waits for a first visit, and names this command, which takes the
+  files out, the one of the device last: after a cut the same word finds it. Then the history begins.
 
 ## The secrets
 
@@ -50,14 +51,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## The servers
 
-- Each one that a key which went enters and, for a device that wrote, every one, by the door of its `signs`. Typed again, the history says which.
+- Each one that a key which went enters and, for a device that wrote, every one, by the door of its `signs`.
 - Root gives them to `updates` as one word of JSON: that unit has the terminal of the person and a PATH, and no agent, history or git.
 - `nh os test`, then `nh os switch`, by the `address` and `identity` of `devices/<server>.json`. nh gives `NH_SSHOPTS` to Nix as it is, so no
   option holds a space, and wants an IPv6 address in brackets, which ssh does not (`remote.rs`).
 - Left alone is one that both runs and keeps what the folder makes. The links do not say that it stays, only its greeting does: the words send
-  there.
-- One that fails, or that a Ctrl-C leaves, is named at the end, with the word to type again.
-- The owner then restarts it, confirms, and deletes the older versions: each of them lets the lost key in.
+  there. One that fails, or that a Ctrl-C leaves, is named at the end.
+- The owner then restarts it, confirms, and deletes the older versions, which let the lost key in.
 - With no history yet nothing is updated: a new PC may have no key that enters (`installer/README.md`).
 
 ## Open points
