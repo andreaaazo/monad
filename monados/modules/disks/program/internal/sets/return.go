@@ -73,6 +73,7 @@ type returning struct {
 	heard    map[string]*witness
 	read     map[string][]string
 	listed   map[string]string
+	rolls    map[string]roll
 	late     []string
 	left     []leaving
 	mute     []string
@@ -100,6 +101,7 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 	run := host.returning(layout, nil)
 	run.waits = host.waits(layout) != nil
 	markErr := run.mark(ctx, layout)
+	rollErr := run.enrolled(ctx)
 	stayed := run.every(ctx, layout, markErr == nil)
 	for _, held := range run.old {
 		host.Say(held.Name, " comes back to ", held.array, " once ", held.read.Unit, " has read "+
@@ -116,18 +118,19 @@ func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 		run.shut(layout.parts(&layout.Disks[place]))
 	}
 
-	return errors.Join(markErr, stayed, run.machine.failure, leftErr, listErr)
+	return errors.Join(markErr, rollErr, stayed, run.machine.failure, leftErr, listErr)
 }
 
 func (host *Host) returning(layout *Layout, read map[string][]string) *returning {
 	machine := look(host.Files, host.Namer)
 	machine.asked = look(host.Files, host.Namer).waiting(layout)
 	machine.judges, machine.layout = true, layout
+	machine.recall(layout, host.Now())
 
 	return &returning{
 		Host: host, machine: machine, aside: make(map[string]string),
 		heard: make(map[string]*witness), held: nil, listed: nil, late: nil, left: nil,
-		mute: nil, old: nil, unplaced: nil, read: read, waits: false,
+		mute: nil, old: nil, rolls: nil, unplaced: nil, read: read, waits: false,
 	}
 }
 
@@ -217,7 +220,7 @@ func (run *returning) doubt(
 		return doubt, failure
 	}
 
-	return run.signs(ctx, held, said)
+	return run.signs(ctx, held, left, said)
 }
 
 // doubted gives the legs of each disk to ask: one with a leg out of its array, or one that gave no
@@ -240,7 +243,9 @@ func (run *returning) enter(ctx context.Context, held *part) error {
 			return dropErr
 		}
 	}
-	if addErr := run.add(ctx, run.machine, held); addErr != nil || held.spare {
+	addErr := run.add(ctx, run.machine, held)
+	delete(run.rolls, held.array)
+	if addErr != nil || held.spare {
 		return addErr
 	}
 	short, stop := context.WithTimeout(ctx, seating)
@@ -310,13 +315,14 @@ func (run *returning) hush(device string, failure error) bool {
 func (run *returning) judge(
 	ctx context.Context, held *part, left *halves.Leg,
 ) (doubt, failure error) {
+	run.calls(ctx)
 	inside, doubt, failure := run.witnesses(ctx, held, false)
-	_, reason := halves.Return(left, inside)
+	_, reason := halves.Return(left, inside, run.rolls[held.array].proves(left))
 	if held.read.Unit == "" || left.Spare() || len(inside) >= twice {
 		return run.verdict(left, reason, doubt, failure)
 	}
 	inside, doubt, failure = run.witnesses(ctx, held, true)
-	_, reason = halves.Return(left, inside)
+	_, reason = halves.Return(left, inside, run.rolls[held.array].proves(left))
 	if reason == nil && !slices.Equal(run.read[held.array], run.machine.inUse(held.array)) {
 		return errPending, nil
 	}
@@ -339,13 +345,8 @@ func (run *returning) leg(ctx context.Context, name string) (*halves.Leg, error)
 	if readErr != nil {
 		return nil, readErr
 	}
-	content, readErr := run.answer(ctx, copying, "if="+node, "bs=4096", "skip=1", once,
-		direct, quietly)
-	if readErr != nil {
-		return nil, readErr
-	}
 
-	return halves.Read([]byte(content))
+	return run.superblock(ctx, node)
 }
 
 func (run *returning) list(ctx context.Context) error {
@@ -363,7 +364,6 @@ func (run *returning) list(ctx context.Context) error {
 
 func (run *returning) mark(ctx context.Context, layout *Layout) error {
 	machine, set := run.machine, layout.Sets[system]
-	machine.recall(layout, run.Now())
 	apart := maps.Clone(machine.begun.apart)
 	whole := machine.value(path.Join(arrays, set.Array, "md"), degraded) == "0"
 	for _, held := range slices.Concat(set.Members, set.Spares) {
@@ -410,10 +410,12 @@ func (run *returning) rescue(after string) string {
 }
 
 func (run *returning) signs(
-	ctx context.Context, held *part, said map[string]string,
+	ctx context.Context, held *part, left *halves.Leg, said map[string]string,
 ) (doubt, failure error) {
 	places := strings.Fields(said["Array State"] + " .")[0]
-	if strings.Trim(places, present) != "" || strconv.Itoa(len(places)) != said["Raid Devices"] {
+	short := strings.Trim(places, present) != "" ||
+		strconv.Itoa(len(places)) != said["Raid Devices"]
+	if short && !run.vouched(held, left) {
 		return errShort, nil
 	}
 	if said["Internal Bitmap"] == "" {
@@ -500,6 +502,17 @@ func (run *returning) verdict(
 	default:
 		return errNoWhole, nil
 	}
+}
+
+// vouched says that a disk in use proves that a spare has no write of its own, whatever places it
+// lists. Its bitmap still tells a copy that was cut: that may hold a block that no longer reads.
+func (run *returning) vouched(held *part, left *halves.Leg) bool {
+	return slices.ContainsFunc(slices.Concat(held.peers, held.spares), func(peer member) bool {
+		said, entry := run.heard[peer.Name], run.machine.entry(held.array, peer.Name)
+
+		return said != nil && said.failure == nil && run.machine.serves(held.array, peer.Name) &&
+			run.machine.value(entry, badBlocks) == "" && said.leg.Vouches(left)
+	})
 }
 
 // wakes notes each disk that gave no answer at the start, and gives one now.
