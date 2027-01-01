@@ -47,7 +47,7 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
       local -r name=$1 expected=$2
       local said
       rm --force asked
-      said=$(timeout 9 ${lib.getExe greeting} 2>&1 && echo ended) || said+=" and it exits $?"
+      said=$(timeout 8 ${lib.getExe greeting} 2>&1 && echo ended) || said+=" and it exits $?"
       if [[ $said != "$expected"ended ]]; then
         printf 'with %s it says:\n%s\nnot:\n%s\n' "$name" "$said" "$expected" >&2
         exit 1
