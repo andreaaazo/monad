@@ -27,7 +27,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    one btrfs have two. A place not mounted would take the copy, and silence the warning.
 2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so half
    an edit, or a machine deleted by mistake, never replaces a good copy; and the file of the stick, which joins the history after. An edit
-   left out is said. With none: as it is.
+   left out is said, but not a link that a build left. With none: as it is.
 3. Nix gives its state, before the archive: `tar --compare` sees no later file.
 4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file. Both equal: nothing
    is asked, with no terminal, unless a device has another key since. No key: one is made, closed by the passphrase, and opened by it. A key

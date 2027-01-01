@@ -67,6 +67,7 @@ const (
 	reads       = "read-tree"
 	record      = "commit-tree"
 	signer      = "who signed a change: %w"
+	store       = "/nix/store/"
 	show        = "cat-file"
 	strange     = "%w: %s"
 	unkept      = "a new change is not kept: %w"
@@ -83,6 +84,12 @@ var (
 	// ErrOther says that the folder has a history that is not this one.
 	ErrOther = errors.New("this folder already has a Git history of its own: move it away")
 )
+
+// LinkError names a link of the folder, which would lead nowhere on another device.
+type LinkError struct {
+	// File is its place in the folder.
+	File string
+}
 
 // Settings is what a history needs to know.
 type Settings struct {
@@ -212,19 +219,25 @@ func (history *History) Files(ctx context.Context, state string) ([]string, erro
 	return split(printed), nil
 }
 
-// Here is the tree of what the folder holds now. A folder with what is no plain
-// file has none.
+// Here is the tree of what the folder holds now, without what Left names. A folder with
+// what is no plain file has none.
 func (history *History) Here(ctx context.Context) (string, error) {
-	err := history.plain()
+	left, err := history.Left()
 	if err != nil {
 		return "", err
+	}
+	words := []string{
+		"add", "--force", all, "--",
+		".", ":(exclude,top)copied", ":(exclude,glob)**/" + place.Draft + "*",
+	}
+	for _, link := range left {
+		words = append(words, ":(exclude,top,literal)"+link)
 	}
 
 	var tree string
 
 	err = history.apart(func(git *command.Command, _ string) error {
-		_, err = git.Text(ctx, "add", "--force", all, "--",
-			".", ":(exclude,top)copied", ":(exclude,glob)**/"+place.Draft+"*")
+		_, err = git.Text(ctx, words...)
 		if err == nil {
 			tree, err = git.Text(ctx, writes)
 		}
@@ -236,6 +249,36 @@ func (history *History) Here(ctx context.Context) (string, error) {
 	}
 
 	return tree, nil
+}
+
+// Left is each link into the store of Nix, as a build leaves one where it is typed: it holds
+// nothing of the owner. The first other thing that is no plain file is refused.
+func (history *History) Left() ([]string, error) {
+	var left []string
+
+	err := fs.WalkDir(os.DirFS(history.folder), ".", func(
+		file string, entry fs.DirEntry, err error,
+	) error {
+		switch {
+		case err != nil:
+			return err
+		case entry.Type() == fs.ModeSymlink:
+			target, readErr := os.Readlink(filepath.Join(history.folder, file))
+			if readErr == nil && !strings.HasPrefix(target, store) {
+				readErr = &LinkError{File: file}
+			}
+			left = append(left, file)
+
+			return readErr
+		case path.Base(file) == pointer && file != pointer,
+			!entry.IsDir() && !entry.Type().IsRegular():
+			return fmt.Errorf(about, file, ErrFile)
+		default:
+			return nil
+		}
+	})
+
+	return left, err
 }
 
 // Midway says whether the owner is in the middle of a merge, or of the like: what the
@@ -306,19 +349,11 @@ func (history *History) apart(use func(git *command.Command, index string) error
 	return errors.Join(err, os.RemoveAll(folder))
 }
 
-// plain refuses the first thing of the folder that is no plain file.
-func (history *History) plain() error {
-	return fs.WalkDir(os.DirFS(history.folder), ".", func(
-		file string, entry fs.DirEntry, err error,
-	) error {
-		plain := entry != nil && (entry.IsDir() || entry.Type().IsRegular())
-		if err == nil && (!plain || path.Base(file) == pointer && file != pointer) {
-			err = fmt.Errorf(about, file, ErrFile)
-		}
+// Error says what is there.
+func (err *LinkError) Error() string { return err.File + ": it is a link" }
 
-		return err
-	})
-}
+// Unwrap is that a link is no plain file.
+func (*LinkError) Unwrap() error { return ErrFile }
 
 // point writes in the folder where its history is, as Git reads it: in the folder
 // itself, each command of Nix would copy the history where every user reads.

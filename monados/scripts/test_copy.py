@@ -797,9 +797,10 @@ class HistoryTest(Keeping):
 
     def test_each_edit_that_waits_is_told(self) -> None:
         self.introduce_with_history(self.begin_history())
+        (self.folder / "hosts/web/result-man").symlink_to("/nix/store/gone")
         self.assertNotIn(WAITS, self.unasked())
         for change, told in (
-            (lambda: self.write("flake.lock", "{ }"), "flake.lock. "),
+            (lambda: self.replace_by_link("flake.lock"), "flake.lock. "),
             (lambda: self.write("notes.txt"), "notes.txt and 1 more. "),
             (lambda: self.write(".monad-folder-half"), "txt and 1 more. "),
             (lambda: (self.folder / "flake.nix").chmod(0o755), "2 more. "),
@@ -807,6 +808,10 @@ class HistoryTest(Keeping):
             change()
             self.mark.write_text(STALE, encoding="utf-8")
             self.assertRegex(self.unasked(), f"{WAITS}.*{re.escape(told)}")
+
+    def replace_by_link(self, name: str) -> None:
+        (self.folder / name).unlink()
+        (self.folder / name).symlink_to("/nix/store/gone")
 
     def test_a_copy_has_the_day_of_its_change(self) -> None:
         self.begin_history()

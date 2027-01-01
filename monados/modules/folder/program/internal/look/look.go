@@ -131,15 +131,18 @@ func (look *Look) decide(ctx context.Context) ([]notice.Notice, error) {
 	}
 	here, err := look.History.Here(ctx)
 	if errors.Is(err, history.ErrFile) {
-		return []notice.Notice{{
-			Kind: notice.Refused, Text: "Nothing leaves the folder. In it, " + err.Error(),
-		}}, nil
+		return []notice.Notice{strange(err)}, nil
 	}
 	if err != nil {
 		return nil, err
 	}
+	links, err := look.History.Left()
+	if err != nil {
+		return nil, err
+	}
+	said, err := look.weigh(ctx, tips, here)
 
-	return look.weigh(ctx, tips, here)
+	return append(said, left(links)...), err
 }
 
 // end gives the folder back whole after a cut: a lock, and an arrival. An edit on the lines
@@ -336,4 +339,36 @@ func kept(aside string, files []string) []notice.Notice {
 		Files: files, Kind: notice.Kept,
 		Text: text + "git update-ref -d " + history.Aside + " " + aside,
 	}}
+}
+
+// left names the links that a build left in the folder, which stay here.
+func left(links []string) []notice.Notice {
+	if len(links) == 0 {
+		return nil
+	}
+	typed := make([]string, len(links))
+	for at, link := range links {
+		typed[at] = notice.Typed(link)
+	}
+
+	return []notice.Notice{{
+		Files: links, Kind: notice.Left,
+		Text: "A build of Nix left " + strings.Join(links, ", ") + " in the folder: no other " +
+			"device gets that. Once you need it no more, type in the folder: rm " +
+			strings.Join(typed, " "),
+	}}
+}
+
+// strange says what in the folder is no plain file, and what to do with a link.
+func strange(err error) notice.Notice {
+	said := notice.Notice{
+		Kind: notice.Refused, Text: "Nothing leaves the folder. In it, " + err.Error(),
+	}
+	if link, isLink := errors.AsType[*history.LinkError](err); isLink {
+		said.Files = []string{link.File}
+		said.Text += ". Put the file that it names in its place, or delete it: type in the " +
+			"folder: rm " + notice.Typed(link.File)
+	}
+
+	return said
 }

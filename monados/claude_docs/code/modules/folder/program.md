@@ -28,6 +28,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 1. On another branch than `folder`, on an older state or in the middle of a merge, it does nothing and says so.
 2. It gives back a `flake.lock` that a power cut left empty, and writes `devices/<host>.json` with its own key.
 3. A private key, a link or a clone inside: nothing leaves. The key comes first, or an object of Git would keep it.
+   A link into `/nix/store/` alone is left out and named: a build leaves it where it is typed, and it holds nothing of the owner. By where
+   it leads, as Nix knows its own (2.35.6, `indirect-root-store.cc`), not by its name: `result-man`, or one that leads nowhere any more.
 4. The state of the folder is a tree of Git, by an index of its own: that of the owner stays theirs. `copied` is left out, and a half file.
 5. The same as the last change given: nothing, but a word when this machine keeps another system.
 6. Not the state that the look before saw: it may still be on its way.

@@ -39,6 +39,8 @@ const (
 	Gone Kind = "gone"
 	// Kept says that a version which gave way to another is held for the owner.
 	Kept Kind = "kept"
+	// Left says that a build left links in the folder, which no other device gets.
+	Left Kind = "left"
 	// Reading says that another device gave more than one look reads.
 	Reading Kind = "reading"
 	// Refused says that the folder holds what no history may hold.
