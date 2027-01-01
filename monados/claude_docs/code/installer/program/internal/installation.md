@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Step | What it does |
 | --- | --- |
-| the stick of the key (`stick.go`) | lists the USB disks, read again at each look; never the ISO's, by `/iso` or its volume label, nor a disk of the layout |
+| the stick of the key | asks for it: `installation/stick.md` |
 | what the disks share | as every role: `installation/shared.md` |
 | the room | the system fits `systemSize` |
 | the keyboard | asks the layout for this session, by the names of kbd, tried by `loadkeys`; a host says none |
@@ -24,9 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## The writes
 
-- The stick first: one that fails costs itself alone. `sfdisk` writes its table with the
-  PARTUUID of the layout, 4096 random bytes go to it, and are read back past the cache
-  (`iflag=direct`) through the PARTUUID, as at the start. An old stick has it too: two stop it (`blkid`).
+- The stick first: one that fails costs itself alone (`installation/stick.md`).
 - The format gets the passphrase in `/tmp/recovery`; by `MONAD_RECOVERY_KEPT` the hook draws no other.
 - `/persist/monad/hosts/` holds this host's folder alone.
 - By the last screen, the other folder's secrets win over the ISO's, whatever their time.
