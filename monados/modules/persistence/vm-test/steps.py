@@ -8,9 +8,15 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
+A_SECOND = 0.9
 ACTIVATED = (
     "journalctl --boot --unit=initrd-nixos-activation.service --output=cat"
 )
+BEGUN = (
+    "journalctl --boot --output=short-monotonic"
+    " --grep='Mounting /(sysroot|run/nixos-etc-metadata)'"
+)
+BURST = 5
 CLOSED = "root:root 700"
 COLLECTING = "systemctl list-units --no-legend 'systemd-coredump@*' | grep ."
 CRASH = "({}) of user {} terminated abnormally with signal 11/SEGV"
@@ -20,7 +26,14 @@ CRASHES = (
     r" 'token-in-the-[a-z]+|\(\S+\) of user [0-9]+ terminated.*/[A-Z]+'"
 )
 FAILED = 4
+HELD = 0.3
 IDENTITY = "cat /etc/machine-id"
+IN_A_ROW = (
+    "for each in {1..8}; do"
+    " mount --mkdir --types tmpfs trial /run/trial/$each; sleep 0.02; done;"
+    " begun=$EPOCHREALTIME; systemd-mount --quiet --tmpfs /run/trial/held;"
+    " echo $begun $EPOCHREALTIME; umount /run/trial/*"
+)
 INSTALLED = "nixos-enter --root {} --system {} --command true 2>&1"
 MEMORIES = "find / /var/lib/systemd/coredump -maxdepth 1 -type f -name '*core*'"
 SWITCH = "/run/current-system/bin/switch-to-configuration test"
@@ -39,6 +52,26 @@ def expect_home_of(machine: QemuMachine, person: str, when: str) -> None:
         if owner != person:
             message = f"{path} belongs to {owner} {when}, not to {person}"
             raise AssertionError(message)
+
+
+def expect_mounts_held_back_after_the_initrd_alone(
+    machine: QemuMachine,
+) -> None:
+    said = machine.succeed(BEGUN)
+    begun = [float(at) for at in re.findall(r"(?m)^\[ *([\d.]+)\]", said)]
+    most = max(
+        sum(0 <= other - one < A_SECOND for other in begun) for one in begun
+    )
+    if most <= BURST:
+        message = f"the initrd waits between its mounts:\n{said}"
+        raise AssertionError(message)
+    before, after = map(float, machine.succeed(IN_A_ROW).split())
+    if after - before < HELD:
+        message = (
+            "the running system holds no mount back: what the initrd sets"
+            f" reached it, {after - before:.3f} s after eight in a row"
+        )
+        raise AssertionError(message)
 
 
 def expect_folders(machine: QemuMachine, owners: dict[str, str]) -> None:
@@ -137,6 +170,7 @@ def main(
     machine: QemuMachine, directory: str, person: str, private: str
 ) -> None:
     start(machine)
+    expect_mounts_held_back_after_the_initrd_alone(machine)
     expect_home_of(machine, person, "at the first boot")
     said = machine.succeed(ACTIVATED)
     if "running activation script" not in said:

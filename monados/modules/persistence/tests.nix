@@ -92,7 +92,7 @@ in
     );
     expected = lib.genAttrs [ "cloud" "server" "workstation" ] (_: [
       { SYSTEMD_DEFAULT_MOUNT_RATE_LIMIT_INTERVAL_SEC = "0"; }
-      { }
+      { SYSTEMD_DEFAULT_MOUNT_RATE_LIMIT_INTERVAL_SEC = "1"; }
     ]);
   };
 

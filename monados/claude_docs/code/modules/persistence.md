@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema |
 | `state.nix` | what always survives, the bind mounts, the refused paths, the root where nothing is mounted |
-| `etc.nix`, `mounts-test.nix` | the read-only `/etc`, the assertions on what it needs, the machine id, no wait between mounts: `persistence/mounts.md` |
+| `etc.nix` | the read-only `/etc`, the assertions on what it needs, the machine id, no wait between mounts: `persistence/mounts.md` |
 | `folders.nix` | the workaround for the folders of the system |
 | `home.nix` | the folders of a home: owners, binds, what is refused |
 | `crashes.nix` | what a crash leaves |

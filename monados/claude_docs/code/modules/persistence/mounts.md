@@ -7,13 +7,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The mounts of a start
 
 - systemd reads the list of mounts at most five times in a second. Past that it starts no mount until the second ends, with no
-  word in the journal (`mount.c`, `unit.c` of 262.2). The initrd of a server mounts nine within 0.3 s: `/sysroot`, `nix`, `persist`,
-  `run`, the image of `/etc`, `/var/lib/nixos`, `/var/log`, `/etc`, `machine-id`. So each start stood still two or three times,
-  2.2 s of 18 (CI, by its journal).
+  word in the journal (`mount.c`, `unit.c` of 262.2). The initrd makes more at once, and stood still two or three times in each
+  start: 1.3 to 2.4 s of 13 to 19 on a server at home (CI, the journals of 24 starts). In the cloud and on a PC: not measured.
 - `etc.nix` turns the limit off in the initrd: zero is off (`ratelimit.h`), so there is no number to keep above our mounts.
-- The running system keeps it: systemd starts again after the initrd with the environment of before its settings (`saved_env`
-  in `main.c`). There it spares the processor in a storm of mounts.
-- A name that systemd no longer reads is ignored in silence: `test-persistence-mounts` looks for it in the library of the initrd.
-  The time itself: `bench:server`, its first command after a restart.
-- Rejected: fewer mounts. The empty root mounts and unmounts a place of its own, two events of eleven; without them one
-  wait goes and the others stay.
+- It says 1, systemd's own value, for the running system, which would else have the zero: systemd goes on after the initrd with the
+  environment that it has, since NixOS names no init (`execv` in `main.c`). There the limit spares the processor in a storm of mounts.
+- The test of the slice sees both: more than five mounts begin in one second of the initrd, and in the running system one waits
+  after eight in a row. A name that systemd no longer reads, which it ignores in silence, is red there.
+- The seconds: `bench:server`, its first command after a restart.
+- Rejected: fewer mounts. What the initrd needs, `/sysroot`, `nix`, `persist`, `run`, the image of `/etc`, `/var/lib/nixos`,
+  `/var/log`, `/etc`, `machine-id`, is past five by itself.

@@ -45,5 +45,7 @@ in
         }
       ];
     };
+
+    systemd.managerEnvironment.SYSTEMD_DEFAULT_MOUNT_RATE_LIMIT_INTERVAL_SEC = "1";
   };
 }
