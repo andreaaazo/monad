@@ -36,6 +36,11 @@
 
   perSystem = { pkgs, self', ... }: {
     builds = {
+      test-boot-greeting = {
+        fault = "who enters a server reads that the greeting failed when monad-boot answered it, or not when it failed";
+        file = ../modules/boot/greeting-test.nix;
+      };
+
       test-disk-readable = {
         fault = "a disk that does not read passes for a blank one";
         file = ../modules/disks/readable-test.nix;
@@ -162,6 +167,22 @@
         build = self'.packages.monad-guard.overrideAttrs {
           checkFlags = [ "-shuffle=on" ];
           doCheck = true;
+        };
+      };
+
+      test-programs = {
+        fault = "a program of ours, or a step of the README of the installer, names a program that its wrapper, the ISO, a server or the system in memory lacks";
+        file = ../tests/programs-test.nix;
+        arguments = {
+          inherit inMemory;
+          inherit (self'.packages) cloud-server monad-disks monad-folder;
+          cloud = config.flake.nixosConfigurations.lando.config;
+          iso =
+            (isoOf {
+              choices = { };
+              data = "/data";
+            }).config;
+          server = config.flake.nixosConfigurations.r2d2.config;
         };
       };
 
