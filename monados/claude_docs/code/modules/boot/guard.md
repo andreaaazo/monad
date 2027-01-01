@@ -37,35 +37,35 @@ cloud: `way-back.md`.
 ## The rule
 
 - The version that started always stays, whatever fails in it, and so does each version in
-  `kept` or `waits`: `switch` and `boot` write one there once a disk took it, `test` never does.
+  `kept` or `waits`: `switch` and `boot` write one there once a disk took it, not `test`.
 - The server restarts after `minutes` of another version that runs, or of one switch that holds
-  its lock. While a switch works the first count waits for its end.
-- The minutes count since another version runs, however long the start took.
-- The hook waits 5 minutes for `monad-boot-align`, then fails by itself, before the 10 of the
-  guard.
-- The guard says why, never into which version: GRUB starts the newest on the disks. A line left open
-  shows only with the next one (trial). Systemd
-  stops the services (`SIGRTMIN+5`); after 31 minutes, one more than `reboot.target` takes to
-  force itself, the guard forces it, with 10 seconds to flush.
-- At most one restart for each start: whatever starts next stays, broken too.
-- With no `/run/current-system` or no lock to read it never restarts; with no `kept`, or one that
-  does not read, no version was written.
-- The guard reads `/proc/locks` and never tries the lock, which would fail a switch: each second,
+  its lock. The first waits for the end of a switch.
+- However long the start took, they count since it runs.
+- Past them it waits for a write of the disks that goes on, as many at most: what it wrote stays, or starts when its
+  switch still works. It keeps that lock (`server.md`) until the restart: none begins.
+- A write waits 5 minutes for `monad-boot-align`, then fails, before the 10 of the guard.
+- The guard says why, never into which version: GRUB starts the newest on the disks. Systemd
+  stops the services (`SIGRTMIN+5`); it forces it after 31 minutes, one more than `reboot.target`
+  takes, with 10 seconds to flush.
+- At most one restart for each start: whatever starts next stays.
+- With no `/run/current-system` or no lock to read it never restarts; with no `kept` that reads, no
+  version was written.
+- The guard reads `/proc/locks` and never tries NixOS's, which would fail a switch: each second,
   and each 100 ms during one, so that `nh os test && nh os switch` finds the version seen.
-- It never reads the turn of a disk that enters (`disks/turn.md`).
-- Only root opens NixOS's lock, 0600 by a tmpfiles line: a switch makes it 0644, and any account that
-  held it stopped each switch and had the guard restart the server (by hand).
+- It ignores the turn of a disk that enters (`disks/turn.md`).
+- Only root opens NixOS's lock, 0600 by a tmpfiles line: a switch makes it 0644, and any account could
+  stop each switch and have the guard restart the server (by hand).
 
 ## Tests
 
-- `go test`, on a fake clock: each version and each switch that stays or does not, the 31
+- `go test`, on a fake clock: each version, switch and write that stays or does not, the 31
   minutes, the numbers of a lock.
 - `test-seal`: the archive, after the initrd; `kept` after a switch, with a disk out, with none.
 - `update-running`, with 1 minute: both locks are root's; a version written stays; one with no
   `monad.boot`, only tested, goes back to the last written, once a slow service stopped; that one,
   with a failed service, stays; a power cut in a test. `update-hung`: a test that hangs; a version
   before that does not start: one restart, then it stays stopped.
-- By hand: no console; a PID 1 that ignores the request: forced.
+- By hand: no console; a PID 1 that ignores the request.
 
 ## Open points
 
@@ -76,5 +76,5 @@ cloud: `way-back.md`.
 - A start from the NixOS menu, or a `kexec`, has no guard.
 - A `switch` to a version with no `monad.boot.server`, or from before the guard, writes no `kept`:
   the server restarts once, `minutes` later.
-- A new guard takes effect one restart after its version, and so does the lock for an account that
-  had opened it before.
+- A new guard takes effect one restart after its version, and so does a lock for who
+  opened it before.

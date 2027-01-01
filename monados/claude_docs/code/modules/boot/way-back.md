@@ -25,10 +25,9 @@ a version that nobody confirms with no restart, by ADR 0151: a restart would wai
 
 - It goes to the last version in `kept`, else to the one that started, or `monad.base` in a trial. A
   version that waits for its restart is not one of them: it goes with the one tested over it.
-- A `confirm` that writes the disks at that moment is waited for, by the lock of `monad-boot-mirror`, for
-  as many minutes: when the version that runs is written by then, nothing goes back.
-- First it kills the process that holds NixOS's lock (`/proc/locks`), and waits 10 seconds for it to
-  let go. What a switch typed in a shell started may go on, and a version that it then runs goes back too.
+- Once no write goes on (`guard.md`), it kills the process that holds NixOS's lock (`/proc/locks`), and waits
+  10 seconds for it to let go. What a switch typed in a shell started may go on, and a version that it then
+  runs goes back too.
 - Then it runs `switch-to-configuration test` of that version. It lives in the mounts of the initrd, so
   it enters those of the system by the `nsenter` of that version, from `1/root` of its own `/proc`: a path
   from `/` may be gone, since the change of root empties the initrd.

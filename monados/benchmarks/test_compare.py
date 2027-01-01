@@ -214,12 +214,25 @@ class Comparing(unittest.TestCase):
         for said in (
             "## Base `5127031`, head `427d62c`",
             "- `mount` without `a`, with `b`",
-            "- `Linux` from `6.18.71` to `6.18.72`",
+            "Versions:\n\n- Linux from `6.18.71` to `6.18.72`\n",
             "- Disk: new, monados\n- Disk: old, monados\n",
             "| 2 | head | EPYC | 7.1.0-azure | head |",
         ):
             with self.subTest(said):
                 self.assertIn(said, page)
+
+    def test_two_commits_that_measure_otherwise_are_told(self) -> None:
+        base = run(copy=speed(1))
+        self.pair(1, base=base, head=base)
+        self.assertNotIn("do not measure alike", self.page())
+        for tool in ("measures", "machines", "Firefox written"):
+            with self.subTest(tool):
+                head = replace(base, versions={**base.versions, tool: "b"})
+                self.pair(1, base=base, head=head)
+                page = self.page()
+                self.assertIn("The two commits do not measure alike", page)
+                self.assertIn(f"Ruler:\n\n- {tool} set to `b`\n", page)
+                self.assertNotIn("Versions:", page)
 
     def test_a_pair_without_both_runs_is_named_and_left_out(self) -> None:
         both = {"base": run(copy=speed(1)), "head": run(copy=speed(1))}
