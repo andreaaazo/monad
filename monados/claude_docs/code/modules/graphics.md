@@ -42,7 +42,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   NVIDIA card (the user decided); in a VM it stops cleanly.
 - `battery` turns off an idle NVIDIA card from `1f80` to below `2200` (TU117, TU116) beside
   one Intel or AMD card: below, an RTX 20 or Quadro RTX may not wake; from `2200` on the
-  driver does it (the user decided, ADR 0004, 0055).
+  driver does (the user decided, ADR 0004, 0055).
 - It is `finegrained` of nixpkgs: a module parameter and four udev rules.
 - `prime` is under `lib.mkIf`: Nix reads a condition after `//` even with the slice off, and
   a server has no `battery`.
@@ -50,7 +50,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `battery` turns on S0ix from `2200` on: a card awake in suspend to idle can keep the
   machine from its deepest sleep (the user decided, ADR 0060). The driver checks RTD3,
   self-refresh, which Turing lacks, and S0 idle in the firmware, where Linux picks s2idle
-  but on few machines. Over 200 MB in use the card stays on, over 256 its memory.
+  but on few machines. Over 200 MB in use it stays on, over 256 its memory.
 - `initrd.nix` turns off `hardware.facter.detected.graphics`, which put the driver there only
   with a monitor.
 - `amd.nix` starts the kernel with `amdgpu.abmlevel=0`: ABM, which dims an AMD panel at the
@@ -68,7 +68,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Option | Why not |
 | --- | --- |
-| A driver in the initrd | it can double it, and the passphrase needs none (the user decided) |
+| A driver in the initrd | the passphrase needs none (the user decided) |
 | `AQ_DRM_DEVICES` | it cuts the outputs of the other card |
 | `NVreg_DynamicPowerManagement=0x00` | the card would never turn off (the user decided, ADR 0004) |
 | `mem_sleep_default=s2idle` | Linux picks it where S0ix works (ADR 0060) |
@@ -77,14 +77,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - No real card is tested (ADR 0008), nor hibernation with NVIDIA, which can hang with a browser playing
-  (issue 1329).
-- On the first notebook with a TU117 or TU116: `runtime_status` of the idle card is
-  `suspended`; after an undock and a suspend, the kernel's journal has no `gpu_suspend.c`,
+  (issue 1329). On the first AMD or Intel: `vulkaninfo --summary` names it, a video decodes on it.
+- On the first TU117 or TU116: `runtime_status` of the idle card is `suspended`; after an undock and a suspend, the journal has no `gpu_suspend.c`,
   `Xid` or `status=0x11` (issue 1372).
 - On the first from GA102 on: S0ix is `Enabled` in `/proc/driver/nvidia/gpus/*/power`;
-  `/sys/power/mem_sleep` has `[s2idle]`; after a suspend, `/sys/power/suspend_stats/last_hw_sleep`
+  `/sys/power/mem_sleep` has `[s2idle]`; then `/sys/power/suspend_stats/last_hw_sleep`
   is over 0 and the screen is back (issue 1637).
-- On the first AMD panel: no `panel_power_savings` under eDP.
+- On the first AMD panel: no `panel_power_savings`.
 - Dynamic Boost on the first NVIDIA laptop: whether it qualifies (chapter 22 of its
   README), works with the CPU's registers closed (the user decided, ADR 0006), lets the
   card reach `D3cold`, stutters games, or fights `power-saver`'s turbo off.

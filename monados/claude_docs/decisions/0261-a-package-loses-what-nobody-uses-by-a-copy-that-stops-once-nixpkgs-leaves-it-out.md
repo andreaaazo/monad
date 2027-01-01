@@ -39,11 +39,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Chosen: `modules/lighter.nix` copies a package, puts an empty folder or a smaller one in place of what it names, and removes files.
   The composition root gives it to the slices.
-- Why it wins: on 1 over waiting, on 3 over the others. Between the nixpkgs of 2026-12-28 and 29 only Nix changed: nixpkgs' function,
-  which takes Nix, would copy all again under new names, one for each version kept. On kitty both write the same bytes (trial).
-- It loses on 2.
-- Nothing else is copied for less: uwsm and the headers of hyprtoolkit, 35, need a copy of Hyprland, 67.
-- Details: `claude_docs/code/modules.md`, then the docs of `graphics`, `home` and `desktop`.
+- Why it wins: on 1 over waiting, on 3 over the others. Between the nixpkgs of 2026-12-28 and 29 only Nix changed: nixpkgs' function
+  takes it, and would copy all again under new names. On kitty both write the same bytes (trial).
+- It loses on 2, and on the letter of principle 1, shared code only when all need it: no slice reads another by it. A build of ours
+  drops a reference by `removeReferencesTo`, with no copy.
+- Details: `claude_docs/code/modules.md`.
 
 ## Rejected
 
@@ -52,6 +52,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Status quo | 1 | nixpkgs took them out |
 | `override` | 3 | a cache built it |
 | The two of nixpkgs | 3 | they built nothing, or took no Nix |
+| The same lines in each slice | one source (principle 9) | one slice used it |
 
 ## Risks
 
@@ -59,17 +60,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- | --- |
 | A package needs what we cut | each cut has who could use it | the slice test `desktop`: LLVM draws, a file is chosen, the screen shared; `terminal` of `test:host` |
 | A real card needs more of Mesa | its drivers stay whole | a hope |
-| nixpkgs drops what we cut | the build stops, and names it | trial |
+| nixpkgs drops it | the build stops, and names it | trial |
 | Mesa brings a new driver | a unit test holds the list | `testLeavesOutOfMesaTheVulkanDriversOfNoPc` |
 
 ## Confirmation
 
-- `desktop-left-out` of `test:host`, the unit tests of the three slices, `tests/sizes.json`.
+- `desktop-left-out` of `test:host`, the unit tests, `tests/sizes.json`.
 
 ## Critique
 
-- "Leave kitty whole: one workaround less, for 74 of 685". Rejected: more for a week, less as long as a version stays.
+- "Leave kitty whole". Rejected: 9 more for a week, 74 less after.
 
 ## Consequences
 
-- An update holds 455 MiB more until the weekly cleanup, and downloads as before; kitty holds 9 more than it saves.
+- An update holds 455 MiB more until the weekly cleanup, and downloads as before.
