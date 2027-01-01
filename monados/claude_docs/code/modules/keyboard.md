@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema |
 | `layout.nix` | the layout, for the passphrase of the disk and for the login |
-| `tests.nix` | the unit test of a name the type refuses |
+| `tests.nix` | the unit tests: the console in the layout of the host, a name the type refuses |
 
 ## How it works
 
@@ -41,8 +41,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   same keys in `us` and `ch` (compared with `ckbcomp`).
 - Verified in a VM with UEFI: a passphrase with y, z, `-`, `?` and `ö` typed in Plymouth
   on the keys of a Swiss keyboard, then y and z at the login. The VM test of a host
-  compares the console with `/etc/vconsole.conf`, not with the host: a layout lost before that file passes
-  (`claude_docs/code/tests/vm.md`).
+  compares the console with `/etc/vconsole.conf`, not with the host: a unit test, on a host in `ch`, holds the
+  keymap that this file names.
 
 ## Rejected
 

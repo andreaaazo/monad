@@ -38,18 +38,20 @@ session:
 A restart from the page of the provider brings its Linux back.`
 
 var (
-	errOther   = errors.New("it is not that: nothing was sent yet")
-	errPerson  = errors.New("give the name of a folder of people/")
+	errOther  = errors.New("it is not that: nothing was sent yet")
+	errPerson = errors.New("give the name of a folder of people/, which has small letters, " +
+		"digits, - and _ alone, 31 at most, and a letter or _ first")
 	errRunning = errors.New("the system in memory runs there already. To begin again, " +
 		"restart the machine from the page of the provider. To enter it")
 
-	ownName = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+	loginName = regexp.MustCompile(`^[a-z_][a-z0-9_-]{0,30}$`)
+	ownName   = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 )
 
 // Reach starts the system in memory, which only the keys of the person enter, on the machine
 // at this address. Nothing is sent before Look is content and the person names what stops.
 func (remote *Remote) Reach(ctx context.Context, person, target string) error {
-	if !userName.MatchString(person) {
+	if !loginName.MatchString(person) {
 		return errPerson
 	}
 	user, address, parseErr := parse(target)

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{ slices, ... }:
 let
   person = "alice";
 in
@@ -14,7 +14,10 @@ in
   qemu.forceAccel = true;
 
   nodes.monados = { config, pkgs, ... }: {
-    imports = [ slices ];
+    imports = [
+      slices
+      ../../../tests/without-a-role.nix
+    ];
 
     monad = {
       persistence.enable = true;
@@ -29,8 +32,6 @@ in
     };
 
     environment.systemPackages = [ pkgs.age ];
-    networking.resolvconf.enable = false;
-    services.userborn.enable = true;
     system.switch.enable = true;
     systemd.services.trial = {
       after = [ "sops-install-secrets.service" ];
@@ -42,14 +43,7 @@ in
         Type = "oneshot";
       };
     };
-    time.timeZone = "UTC";
-    users = {
-      mutableUsers = false;
-      users = {
-        root.hashedPassword = lib.mkForce null;
-        ${person}.isNormalUser = true;
-      };
-    };
+    users.users.${person}.isNormalUser = true;
 
     virtualisation = {
       diskImage = null;

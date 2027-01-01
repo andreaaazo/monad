@@ -58,7 +58,10 @@ let
     let
       installer = import "${source}/flake-modules/installer.nix" {
         inherit inputs lib;
-        config.flake = flakeOf source;
+        config = {
+          flake = flakeOf source;
+          systems = [ "x86_64-linux" ];
+        };
         inMemory = null;
         isoOf = null;
         offline = null;

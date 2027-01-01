@@ -4,6 +4,8 @@
 
 { lib }:
 let
+  root = ../.;
+
   judges = [
     "history.py"
     "limits.py"
@@ -11,7 +13,10 @@ let
   ];
 
   isFile =
-    path: builtins.pathExists path && builtins.readFileType path == "regular";
+    path:
+    lib.path.hasPrefix root path
+    && builtins.pathExists path
+    && builtins.readFileType path == "regular";
 
   named =
     file:
@@ -41,33 +46,37 @@ let
       }
     );
 
-  isPython = file: lib.hasSuffix ".py" (toString file);
-
-  folder = file: baseNameOf (dirOf file);
-
-  isMachine =
-    file:
-    !isPython file
-    && lib.elem (folder file) [
-      "benchmark"
-      "tests"
-      "vm-test"
-    ];
-
-  isMeasure =
-    file:
-    isPython file
-    && lib.elem (folder file) [
-      "benchmark"
-      "benchmarks"
-    ]
-    && !lib.elem (baseNameOf file) judges;
+  isBelow =
+    folders: file:
+    lib.any (lib.flip lib.elem folders) (
+      lib.init (lib.splitString "/" (lib.path.removePrefix root file))
+    );
 in
 rec {
-  files = test: {
-    machines = lib.filter isMachine (reads test);
-    measures = lib.filter isMeasure (reads test);
-  };
+  kind =
+    file:
+    if !lib.hasSuffix ".py" (toString file) then
+      if isBelow [ "benchmark" "tests" "vm-test" ] file then "machines" else null
+    else if
+      isBelow [ "benchmark" "benchmarks" ] file && !lib.elem (baseNameOf file) judges
+    then
+      "measures"
+    else
+      null;
+
+  files =
+    test:
+    let
+      found = lib.genAttrs [ "machines" "measures" ] (
+        wanted: lib.filter (file: kind file == wanted) (reads test)
+      );
+    in
+    lib.mapAttrs (
+      wanted: read:
+      lib.throwIf (read == [ ])
+        "the benchmark ${lib.path.removePrefix root test} names no file of its ${wanted}: those that measure are below a folder benchmark/, its machines there or below vm-test/ or tests/. No change of them would be told"
+        read
+    ) found;
 
   hashes =
     test:

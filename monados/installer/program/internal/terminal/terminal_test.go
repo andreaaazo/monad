@@ -6,6 +6,7 @@
 package terminal
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"io"
@@ -21,6 +22,12 @@ type failing struct {
 	turn int
 }
 
+type interrupted struct {
+	cut       func()
+	hidden    error
+	isVisible bool
+}
+
 func (broken *failing) Write(content []byte) (int, error) {
 	return len(content), broken.next()
 }
@@ -32,6 +39,18 @@ func (broken *failing) next() error {
 	}
 
 	return nil
+}
+
+func (shown *interrupted) echo(ctx context.Context, visible bool) error {
+	if ctx.Err() != nil {
+		return errBroken
+	}
+	shown.isVisible = visible
+	first := shown.hidden
+	shown.hidden = nil
+	shown.cut()
+
+	return first
 }
 
 func TestChooseAsksAgainUntilTheNumberExists(t *testing.T) {
@@ -63,11 +82,16 @@ func TestChooseSomeAsksForAtLeastOne(t *testing.T) {
 func TestConfirmTakesOnlyYesOrNo(t *testing.T) {
 	t.Parallel()
 
-	person := New(strings.NewReader("maybe\nY\n"), io.Discard, silent)
-
-	confirmed, askErr := person.Confirm(t.Context(), "Sure")
-	if askErr != nil || !confirmed {
-		t.Fatalf("Confirm() = %t, %v; want true", confirmed, askErr)
+	var screen strings.Builder
+	person := New(strings.NewReader("maybe\n\nn\nY\n"), &screen, silent)
+	for _, want := range []bool{false, true} {
+		confirmed, askErr := person.Confirm(t.Context(), "Sure")
+		if askErr != nil || confirmed != want {
+			t.Fatalf("Confirm() = %t, %v; want %t", confirmed, askErr, want)
+		}
+	}
+	if refused := strings.Count(screen.String(), errNotYesOrNo.Error()); refused != 2 {
+		t.Errorf("Confirm() refused %d answers, want 2", refused)
 	}
 }
 
@@ -146,6 +170,33 @@ func TestSecretIsTypedTwiceAndHidden(t *testing.T) {
 	}
 }
 
+func TestCtrlCWhileASecretIsTypedGivesTheEchoBack(t *testing.T) {
+	t.Parallel()
+
+	never, writer := io.Pipe()
+	t.Cleanup(func() {
+		if closeErr := writer.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	isShown := true
+	echo := func(ctx context.Context, visible bool) error {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		isShown = visible
+		cancel()
+
+		return nil
+	}
+	_, askErr := New(never, io.Discard, echo).Secret(ctx, "Password")
+	if !errors.Is(askErr, context.Canceled) || !isShown {
+		t.Errorf("Secret() = %v, and the terminal shows what is typed: %t", askErr, isShown)
+	}
+}
+
 func TestASecretThatIsNotTypedWholeIsNone(t *testing.T) {
 	t.Parallel()
 
@@ -178,6 +229,22 @@ func TestASecretIsNoneWhenTheTerminalFails(t *testing.T) {
 		}
 		if !errors.Is(askErr, errBroken) || secret != "" {
 			t.Errorf("with the failure %d, Secret() = %q, %v; want none", turn, secret, askErr)
+		}
+	}
+}
+
+func TestASecretThatIsInterruptedLeavesTheTerminalShown(t *testing.T) {
+	t.Parallel()
+
+	for name, hidden := range map[string]error{"as it waits": nil, "as it hides": errBroken} {
+		ctx, cut := context.WithCancel(t.Context())
+		input, typing := io.Pipe()
+		shown := &interrupted{cut: cut, hidden: hidden}
+		secret, askErr := New(input, io.Discard, shown.echo).Secret(ctx, "Password")
+		closeErr := typing.Close()
+		if !shown.isVisible || secret != "" || closeErr != nil ||
+			!errors.Is(askErr, cmp.Or(hidden, context.Canceled)) {
+			t.Errorf("%s: Secret() = %q, %v; shown: %t", name, secret, askErr, shown.isVisible)
 		}
 	}
 }

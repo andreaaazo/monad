@@ -18,8 +18,8 @@ import (
 const sharedFormat = `%w:
 TO ERASE:
 %sNOT ERASED, but can lose every file:
-%sRAID, LVM, btrfs or ZFS joined them, or one is a whole copy of another. Copy elsewhere first
-what you need of those that stay, then %s`
+%sRAID, LVM, btrfs, ZFS or the like joined them, or one is a whole copy of another. Copy
+elsewhere first what you need of those that stay, then %s`
 
 const (
 	unplugText      = "unplug them, or choose them too. "
@@ -85,7 +85,8 @@ func (todo *job) spare(
 		erased = append([]machine.Disk{*todo.stick}, erased...)
 	}
 	todo.untouched = slices.DeleteFunc(
-		slices.Concat(todo.facts.Disks, todo.facts.Unnamed), func(disk machine.Disk) bool {
+		slices.Concat(todo.facts.Disks, todo.facts.Unnamed, todo.facts.Small),
+		func(disk machine.Disk) bool {
 			return slices.ContainsFunc(erased, func(gone machine.Disk) bool {
 				return gone.Link() == disk.Link()
 			})

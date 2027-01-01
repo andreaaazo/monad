@@ -21,6 +21,7 @@ import (
 )
 
 const (
+	onceAdded  = ", once added"
 	alonePlace = "integrity-system-1 stays out of md_system, as it is: it had a place, and may " +
 		"hold writes that the disks in use lack" + leaveIt + "; then do what it says"
 	comesBack = "integrity-system-1 comes back to md_system once monad-disks-read.service has " +
@@ -592,6 +593,12 @@ func TestAScrubSaysHowMuchIsHeld(t *testing.T) {
 }
 
 func repeated(seen []string, line string, prints map[string]string) string {
+	_, leg, _ := strings.Cut(strings.TrimSuffix(line, block), "if=")
+	if _, differs := prints[line+onceAdded]; differs && slices.ContainsFunc(
+		seen, func(done string) bool { return strings.HasSuffix(done, " --add-spare "+leg) },
+	) {
+		return line + onceAdded
+	}
 	if _, differs := prints[line+later+later]; differs && times(seen, line) > 2 {
 		return line + later + later
 	}
@@ -698,7 +705,7 @@ func scrubber(step sets.Runner, met sets.Met) sets.Scrubber {
 func (test *trial) names(others sets.Namer) sets.Namer {
 	return func(mount, device string) (name string, size int) {
 		name, size = others(mount, device)
-		if name != "device 1" {
+		if device != "1" || size != 0 {
 			return name, size
 		}
 

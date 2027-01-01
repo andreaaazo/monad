@@ -9,6 +9,23 @@
   machine,
   ...
 }:
+let
+  inherit (lib.trivial) release;
+
+  nextRelease =
+    let
+      year = lib.versions.major release;
+    in
+    if lib.versions.minor release == "05" then
+      "${year}.11"
+    else
+      "${toString (lib.toInt year + 1)}.05";
+
+  refused = field: value: {
+    expr = evaluate { settings.monad.host.${field} = lib.mkForce value; };
+    expectedError.msg = "monad.host.${field}' is not of type";
+  };
+in
 {
   testExampleEvaluates = {
     expr = evaluate { };
@@ -44,6 +61,51 @@
     expectedError.msg = "monad.host.name' is defined multiple times";
   };
 
+  testRefusesAnEmptyName = refused "name" "";
+
+  testRefusesANameThatIsAPath = refused "name" "../x";
+
+  testRefusesANameWithASpace = refused "name" "a b";
+
+  testRefusesANameThatStartsWithAHyphen = refused "name" "-a";
+
+  testRefusesANameThatEndsWithAHyphen = refused "name" "a-";
+
+  testRefusesANameWithADot = refused "name" "a.b";
+
+  testRefusesANameWithACapital = refused "name" "Vader";
+
+  testRefusesANameOfSixtyFourLetters = refused "name" (
+    lib.strings.replicate 64 "a"
+  );
+
+  testTakesTheShortestNameAndTheLongest =
+    let
+      names = [
+        "a"
+        "r2-${lib.strings.replicate 60 "a"}"
+      ];
+    in
+    {
+      expr = map (
+        name:
+        (machine { settings.monad.host.name = lib.mkForce name; })
+        .config.networking.hostName
+      ) names;
+      expected = names;
+    };
+
+  testTakesTheNamesThatTheInstallerTakes = {
+    expr =
+      let
+        inherit ((machine { }).options.monad.host.type.getSubOptions [ ]) name;
+      in
+      lib.hasInfix "`^${name.type.nestedTypes.elemType.functor.payload.pattern}$`" (
+        lib.readFile ../../installer/program/internal/installation/installation.go
+      );
+    expected = true;
+  };
+
   testNeedsEveryHostToSayItsKey = {
     expr =
       (lib.evalModules {
@@ -70,11 +132,26 @@
   testRefusesAStateVersionNewerThanNixpkgs = {
     expr = evaluate {
       host = example // {
-        stateVersion = "99.11";
+        stateVersion = nextRelease;
       };
     };
     expectedError.msg = "monad.host.stateVersion' is not of type `NixOS release not newer than the pinned nixpkgs";
   };
+
+  testTakesTheStateVersionOfNixpkgs = {
+    expr = evaluate {
+      host = example // {
+        stateVersion = release;
+      };
+    };
+    expected = "derivation";
+  };
+
+  testRefusesAnEmptyStateVersion = refused "stateVersion" "";
+
+  testRefusesAStateVersionThatIsNoRelease = refused "stateVersion" "foo";
+
+  testRefusesAStateVersionOfAMonthWithNoRelease = refused "stateVersion" "26.04";
 
   testRefusesATimeZoneWithoutItsArea = {
     expr = evaluate {

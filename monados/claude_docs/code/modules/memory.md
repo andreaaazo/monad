@@ -29,10 +29,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `hibernate-util.c`).
 - `memoryPercent = 100`, not the default 50: zram accepts that much data before the
   compression, and at 50 the program of the benchmark was killed (trial).
-- `compressed`, 32 GiB on the servers, none on a workstation: the table is made whole at the start,
-  16 bytes for each 4 KiB, so 1 TiB of RAM would lose 4 GiB, where the server's spec gives the whole
-  role 256 MiB: 32 takes half. The loss, past 32 GiB of RAM: a program that fills RAM and zram is
-  killed sooner (not measured).
+- `compressed`, 16 GiB on the servers, none on a workstation: zram and `swapon` take 19.2 bytes for each 4 KiB from the
+  start (`zram_drv.h`, `swapfile.c`, `swap_cgroup.c`), 4.7 MiB a GiB (CI, a cap of 4 to 12 GiB), of the 256
+  that the spec gives the role. Given up at 32 GiB: about 10 GiB of room for data that shrink to a third (computed).
 - The gain is in `docs/benchmarks/memory.md`; data that do not shrink, as films or
   encrypted files, gain little from zswap and are not saved by zram.
 - zram, zswap with a swap file on btrfs in LUKS, and a hibernation with pages in zswap

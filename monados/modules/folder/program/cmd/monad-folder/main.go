@@ -39,6 +39,7 @@ const (
 	exitFailure = 1
 	exitUsage   = 64
 	files       = 0o600
+	heldFile    = "held"
 	holds       = 300_000
 	letsIn      = "let-in"
 	longest     = 9 * time.Minute
@@ -122,7 +123,7 @@ func main() {
 		log.Print(err)
 		os.Exit(exitUsage)
 	case err != nil:
-		log.Print(err)
+		log.Print(plain(err.Error()))
 		os.Exit(exitFailure)
 	default:
 	}
@@ -140,11 +141,11 @@ func run(ctx context.Context, words []string) error {
 		return errUsage
 	}
 	does, known := map[string]func(context.Context, *settings) error{
-		admitWord: admit, "call": call, "carry": carry, "give": give, "hear": hear,
-		leavesWord: leaves,
-		letsIn:     letIn, lookWord: looks, putsOut: putOut, putsWord: puts, readersWord: readers,
-		seekWord: seek, standsWord: stands, stoppedWord: stops,
-		updatesWord: updates, "visit": visit,
+		admitWord: admit, approvesWord: approves, "call": call, "carry": carry,
+		chooseWord: choose, "give": give, "hear": hear, leavesWord: leaves, letsIn: letIn,
+		lookWord: looks, offersWord: offers, putsOut: putOut, putsWord: puts,
+		readersWord: readers, resealsWord: reseals, seekWord: seek, standsWord: stands,
+		stoppedWord: stops, updatesWord: updates, "visit": visit,
 	}[words[1]]
 	if !known {
 		return errUsage
@@ -159,7 +160,7 @@ func run(ctx context.Context, words []string) error {
 	}
 
 	given.apart, given.file, given.root = tunnel.Private(), words[0], root
-	if !slices.Contains([]string{letsIn, putsOut, updatesWord}, words[1]) {
+	if !slices.Contains([]string{chooseWord, letsIn, putsOut, updatesWord}, words[1]) {
 		limited, end := context.WithTimeout(ctx, longest)
 		defer end()
 
@@ -252,7 +253,7 @@ func (given *settings) holding(
 	ctx context.Context,
 	does func(one *look.Look) error,
 ) (err error) {
-	release, err := place.Hold(filepath.Join(given.State, "held"))
+	release, err := place.Hold(filepath.Join(given.State, heldFile))
 	if err != nil {
 		return err
 	}

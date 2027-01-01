@@ -63,9 +63,8 @@ const longPasswordFormat = "\nPassword of %s, for sudo and for the console of th
 	" %d characters or more"
 
 const eachDisk = `
-Each disk now asks twice for the passphrase that will open it.
-Then it shows a recovery key: write it down, away from this machine.
-`
+Formatting the disks. Each of them shows a recovery key, which opens it when the passphrase is
+lost: write it down, away from this machine, then press Enter.`
 
 const notMountedFormat = `%w %s: the password and the key would stay on the root,
 which the first boot erases`
@@ -107,16 +106,34 @@ func (todo *job) askPassword(ctx context.Context) error {
 // a page of the Internet, stops who guesses.
 func (todo *job) askLongPassword(ctx context.Context) error {
 	question := fmt.Sprintf(longPasswordFormat, todo.plan.Name, leastPassword)
+	password, askErr := todo.askUntil(ctx, question, func(password string) error {
+		if utf8.RuneCountInString(password) < leastPassword {
+			return errShortPassword
+		}
+
+		return nil
+	})
+	if askErr != nil {
+		return askErr
+	}
+
+	return todo.hashPassword(ctx, password)
+}
+
+func (todo *job) askUntil(
+	ctx context.Context, question string, check func(secret string) error,
+) (string, error) {
 	for {
-		password, askErr := todo.person.Secret(ctx, question)
+		secret, askErr := todo.person.Secret(ctx, question)
 		if askErr != nil {
-			return askErr
+			return "", askErr
 		}
-		if utf8.RuneCountInString(password) >= leastPassword {
-			return todo.hashPassword(ctx, password)
+		refusal := check(secret)
+		if refusal == nil {
+			return secret, nil
 		}
-		if sayErr := todo.person.Say(errShortPassword.Error()); sayErr != nil {
-			return sayErr
+		if sayErr := todo.person.Say(refusal.Error()); sayErr != nil {
+			return "", sayErr
 		}
 	}
 }
@@ -289,13 +306,20 @@ func (todo *job) copyFolder(ctx context.Context) error {
 	return todo.giveFolder(target)
 }
 
-func (todo *job) eraseDisks(ctx context.Context) error {
+func (todo *job) eraseDisks(ctx context.Context) (err error) {
 	told, last := eachDisk, lastKeys
 	if todo.plan.Server != nil {
 		told, last = formatText, lastRecovery
 	}
 	if sayErr := todo.person.Say(told); sayErr != nil {
 		return sayErr
+	}
+	if todo.plan.Server == nil {
+		defer func() { err = errors.Join(err, os.RemoveAll(todo.plan.Recovery)) }()
+		writeErr := os.WriteFile(todo.plan.Recovery, []byte(todo.passphrase), logFile)
+		if writeErr != nil {
+			return writeErr
+		}
 	}
 
 	todo.isErasing = true
@@ -452,9 +476,10 @@ func (todo *job) makeBootKeys(ctx context.Context) (err error) {
 	}
 
 	defer func() {
-		err = errors.Join(err, todo.programs.Run(
-			context.WithoutCancel(ctx), "gpgconf", gnupgHome, gnupg, "--kill", "gpg-agent",
-		))
+		_, endErr := todo.programs.Read(
+			context.WithoutCancel(ctx), "", "gpgconf", gnupgHome, gnupg, "--kill", "gpg-agent",
+		)
+		err = errors.Join(err, endErr)
 	}()
 	keyErr := todo.programs.Run(ctx, gnupgProgram, gnupgHome, gnupg, gnupgBatch,
 		"--passphrase", "", "--quick-gen-key", "monadOS boot", "rsa4096", "sign", "never")
@@ -485,25 +510,6 @@ func (todo *job) writePassword(context.Context) error {
 	return replace(file, todo.password, privateFile)
 }
 
-// replace writes a file beside the old one first, so that a cut leaves one of them whole.
-func replace(file string, content []byte, mode fs.FileMode) error {
-	beside := file + ".new"
-	if removeErr := os.RemoveAll(beside); removeErr != nil {
-		return removeErr
-	}
-	//nolint:gosec // The path is the one the configuration of the host gives.
-	written, createErr := os.OpenFile(beside, os.O_CREATE|os.O_EXCL|os.O_WRONLY, mode)
-	if createErr != nil {
-		return createErr
-	}
-	_, writeErr := written.Write(content)
-	if keepErr := errors.Join(writeErr, written.Sync(), written.Close()); keepErr != nil {
-		return keepErr
-	}
-
-	return os.Rename(beside, file)
-}
-
 func (todo *job) writeKey(ctx context.Context) error {
 	key := filepath.Join(todo.paths.Target, todo.plan.Key)
 	if _, statErr := os.Lstat(key); statErr == nil {
@@ -531,5 +537,5 @@ func (todo *job) writeKey(ctx context.Context) error {
 		return fmt.Errorf("read its public half: %w", readErr)
 	}
 
-	return todo.repository.WriteFile(path.Join(hostsFolder, todo.host, keyFile), public, publicFile)
+	return todo.save(path.Join(hostsFolder, todo.host, keyFile), public)
 }

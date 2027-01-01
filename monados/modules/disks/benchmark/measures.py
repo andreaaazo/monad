@@ -30,9 +30,15 @@ Written by `task bench:disks`. Each disk is formatted by the disko script of
 `modules/disks/layout.nix`, and by disko with LUKS and btrfs without options.
 The disks are simulated in a virtual machine: the NVMe is in memory, the SATA
 SSD is held at 550 MiB/s and the HDD at 200 MiB/s and 120 operations per
-second. Only the difference has a meaning. Each value is the median of 3 runs,
-and a difference is shown only when it is at least 10% and the 3 runs of a
-layout are all better or all worse than those of the other.
+second. Only the difference has a meaning, and that of a speed changes with the
+processor. Each value is the median of 3 runs, and a difference is shown only
+when it is at least 10% and the 3 runs of a layout are all better or all worse
+than those of the other.
+
+The simulated HDD has no head to move: a speed below its 200 MiB/s tells how
+many requests a layout makes, not how far apart they are. The VM image of
+monadOS has no checksums to verify, and that of the default has. The 4 KiB
+random writes pass through the cache, one at a time.
 
 """
 
@@ -42,6 +48,7 @@ MEASURES: dict[str, tuple[str, str, Literal["less", "more"]]] = {
     "programs space": ("Space of the programs", "MiB", "less"),
     "programs written": ("Programs, written", "MiB/s", "more"),
     "programs read": ("Programs, first read", "MiB/s", "more"),
+    "game whole": ("Game left uncompressed", "%", "more"),
     "game written": ("Game, written", "MiB/s", "more"),
     "game read": ("Game, first read", "MiB/s", "more"),
     "written by reading": ("Written by reading the game again", "MiB", "less"),
@@ -68,6 +75,7 @@ MEASURES: dict[str, tuple[str, str, Literal["less", "more"]]] = {
 
 SMALLEST_CHANGE = {
     "programs space": 5,
+    "game whole": 1,
     "written by reading": 1,
     "image extents": 100,
     "save extents": 500,
@@ -86,7 +94,13 @@ LIMITS = [
     ("noAes", "read cpu", 0.6, "the cipher is no longer light without AES"),
 ]
 
-SMALLEST_GAINS = [
+COMPRESSED = ("lzo", "zlib", "zstd")
+
+AT_LEAST = [
+    *(
+        (name, "game whole", 1, f"the games of {name} are compressed")
+        for name in ("desktop", "laptop", "ssd", "hdd", "noAes")
+    ),
     (
         "laptop",
         "random write",
@@ -125,6 +139,14 @@ def copy(
         f"compsize --bytes {directory}/files | awk '/^TOTAL/{{print $3}}'"
     )
     return size, size / write, int(space) / MEBIBYTE
+
+
+def uncompressed(machine: BaseMachine, directory: str) -> float:
+    told = machine.succeed(f"compsize --bytes {directory}/files")
+    rows = [line.split() for line in told.splitlines()]
+    sizes = {row[0]: int(row[2]) for row in rows if row[1].endswith("%")}
+    packed = sum(sizes.get(kind, 0) for kind in COMPRESSED)
+    return 100 * (1 - packed / sizes["TOTAL"])
 
 
 def read(machine: BaseMachine, directory: str, size: float) -> float:
@@ -167,6 +189,7 @@ def measure_game(
     machine: BaseMachine, mapping: str, games: str
 ) -> dict[str, float]:
     size, write, _ = copy(machine, "/run/data/game", games)
+    whole = uncompressed(machine, games)
     machine.succeed(
         f"find {games}/files -exec "
         "touch --no-dereference -a --date='2 days ago' {} +; sync"
@@ -176,6 +199,7 @@ def measure_game(
     machine.succeed("sync")
     return {
         "game written": write,
+        "game whole": whole,
         "game read": speed,
         "written by reading": written(machine, mapping) - before,
     }
@@ -257,9 +281,11 @@ def measure(machine: BaseMachine, mapping: str) -> dict[str, float]:
 
 
 def format_and_measure(
-    machine: BaseMachine, script: str, mapping: str
+    machine: BaseMachine, script: str, mapping: str, device: str
 ) -> dict[str, float]:
-    machine.succeed(f"{script} < /dev/null 2>&1")
+    machine.succeed(
+        f"blkdiscard --force {device}", f"{script} < /dev/null 2>&1"
+    )
     result = measure(machine, mapping)
     machine.succeed(
         "findmnt --raw --noheadings --output TARGET | grep ^/mnt | "
@@ -290,15 +316,15 @@ def prepare(machine: BaseMachine) -> dict[str, Any]:
 
 def run_layouts(machine: BaseMachine, scenarios: Sequence[Scenario]) -> Runs:
     layouts = {
-        scenario[layout]: scenario["mapping"]
+        scenario[layout]: (scenario["mapping"], scenario["device"])
         for scenario in scenarios
         for layout in ("before", "after")
     }
     runs: Runs = {(machine.name, script): [] for script in layouts}
     for _ in range(ROUNDS):
-        for script, mapping in layouts.items():
+        for script, (mapping, device) in layouts.items():
             runs[machine.name, script].append(
-                format_and_measure(machine, script, mapping)
+                format_and_measure(machine, script, mapping, device)
             )
     return runs
 
@@ -374,7 +400,7 @@ def lost_effects(runs: Runs, scenarios: Mapping[str, Scenario]) -> list[str]:
     ]
     short = [
         f"{message}: {measured:.2f} of the default, at least {least}"
-        for name, key, least, message in SMALLEST_GAINS
+        for name, key, least, message in AT_LEAST
         if (measured := ratio(runs, scenarios[name], key)) < least
     ]
     return past + short

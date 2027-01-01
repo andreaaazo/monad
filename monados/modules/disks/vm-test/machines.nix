@@ -5,6 +5,7 @@
 { lib, slices, ... }:
 let
   passphrase = "/tmp/passphrase";
+  written = lib.mkForce passphrase;
 
   disk = serial: size: {
     inherit size;
@@ -69,6 +70,7 @@ in
         imports = [
           machine
           slices
+          ../../../tests/without-a-role.nix
         ];
 
         boot = {
@@ -90,11 +92,11 @@ in
               "--cipher"
               "xchacha12,aes-adiantum-plain64"
             ];
-            passwordFile = passphrase;
+            passwordFile = written;
           };
           bulk.content.partitions.bulk.content = {
             enrollRecovery = lib.mkForce false;
-            passwordFile = passphrase;
+            passwordFile = written;
           };
         };
 
@@ -130,17 +132,8 @@ in
           };
         };
 
-        networking.resolvconf.enable = false;
-        services = {
-          udev.extraRules = labels;
-          userborn.enable = true;
-        };
+        services.udev.extraRules = labels;
         systemd.settings.Manager.DefaultDeviceTimeoutSec = wait;
-        time.timeZone = "UTC";
-        users = {
-          mutableUsers = false;
-          users.root.hashedPassword = lib.mkForce null;
-        };
 
         virtualisation = {
           diskImage = null;

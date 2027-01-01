@@ -31,7 +31,7 @@ in
               Beside a plain NixOS (`network.md`):
 
               - A name looked up after a silence takes longer: nobody on the network reads it.
-              - A clock that is an hour off takes longer to be right: nobody on the network can move it.
+              - A clock that is an hour off takes longer to be right, hours when it went wrong while the server ran: no time server alone can move it, and whoever passes for two moves it slowly once the server runs.
 
               At rest, a server of eight disks keeps more memory in use than a NixOS with SSH alone on one disk, with no encryption and no copy (`server.md`): it holds the layers of the disks, the clock and what guards the start.
             '';

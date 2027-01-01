@@ -9,6 +9,7 @@ from steps import (
     FIRST,
     FULL,
     PULLED,
+    QUIET,
     READ,
     REPLACES,
     RETURN,
@@ -30,11 +31,13 @@ from steps import (
     healthy,
     install,
     limit,
+    mends,
     partition,
     pull,
     pull_under_writes,
     replacing,
     run_apart,
+    start,
     unhealthy,
     until,
     whole,
@@ -233,6 +236,46 @@ def reads_the_closed_data(machine: QemuMachine) -> None:
     copied_whole(machine, "integrity-fast-0")
 
 
+def enters_through_a_cut(machine: QemuMachine) -> None:
+    held, action = (
+        "/dev/mapper/integrity-fast-0",
+        "/sys/block/md_fast/md/sync_action",
+    )
+    out = f"mdadm /dev/md/fast --fail {held} --remove {held}"
+    machine.succeed(
+        out,
+        f"echo frozen > {action}",
+        f"mdadm /dev/md/fast --add-spare {held}",
+        f"dd if={held} of=/persist/spare bs=4096 skip=1 count=1 iflag=direct"
+        f" {QUIET}",
+        f"echo idle > {action}",
+    )
+    whole(machine, "fast")
+    machine.wait_until_succeeds(
+        f"mdadm --examine-bitmap {held} | grep ' dirty ' | grep -v '(100.0%)'",
+        timeout=WAIT,
+    )
+    machine.succeed(
+        out,
+        f"dd if=/persist/spare of={held} bs=4096 seek=1 count=1 oflag=direct"
+        f" conv=notrunc,fsync {QUIET}",
+        "rm /persist/spare && sync",
+    )
+    machine.crash()
+
+    boot(machine, fast=False)
+    machine.wait_for_unit("uses-the-fast-data.service")
+    machine.succeed(
+        "journalctl --boot --unit=monad-arrays"
+        " | grep 'integrity-fast-0 says no place in its array'",
+        f"journalctl --boot --unit={RETURN}"
+        " | grep 'integrity-fast-0 comes back to md_fast once'",
+        f"sha256sum < {FAST}/kept | cmp - /persist/kept.sum",
+    )
+    written(machine)
+    copied_whole(machine, "integrity-fast-0")
+
+
 def cuts_the_format(machine: QemuMachine, command: str) -> None:
     first = "$(realpath /dev/disk/by-id/virtio-c)1"
     holds = f"until exec 9<{first}; do sleep 0.01; done; sleep 3"
@@ -298,6 +341,8 @@ def read_first(
         message = "a start wrote on the disk that it left out"
         raise AssertionError(message)
 
+    machine.fail(start(SCRUBS["/"]))
+    unhealthy(machine, "a full scrub met blocks that no copy repairs")
     machine.succeed(
         asked(LOOK, "'cp old/system/@persist/kept /persist/kept; exit'"), "sync"
     )
@@ -308,6 +353,11 @@ def read_first(
     machine.succeed(f"systemctl start {READ}")
     whole(machine, "system")
     expect(machine, "system", dict.fromkeys(range(2), "in_sync"))
+    machine.succeed(mends(machine, "/"))
+    _, said = machine.execute(STATUS)
+    if "had errors" in said or "a full scrub met" in said:
+        message = f"the step that mends the system leaves its errors: {said}"
+        raise AssertionError(message)
     machine.shutdown()
 
     aside(machine, PULLED)
@@ -326,4 +376,5 @@ def read_closed(
 
     boot(machine)
     reads_the_closed_data(machine)
+    enters_through_a_cut(machine)
     replaces_during_a_read(machine, recovery)

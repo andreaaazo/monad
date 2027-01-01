@@ -27,11 +27,11 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 | `folder/` | the folder's history |
 | `graphics/` | the drivers of the graphics cards |
 | `headless/` | nobody at the screen |
-| `health/` | what is wrong, told at the login |
+| `health/` | what is wrong, told at login |
 | `home/` | the settings and programs of the person |
 | `journal/` | a journal on the disk, with its limits |
 | `keyboard/` | the keyboard layout |
-| `memory/` | the compression of the memory |
+| `memory/` | the compression of memory |
 | `network/` | wired and Wi-Fi, DNS, time, firewall, TCP |
 | `nix/` | the cleanup of the store, flakes, the repo, the updates |
 | `persistence/` | what survives a reboot, the read-only `/etc` |
@@ -51,24 +51,23 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 
 ## The layout of a slice
 
-One layout for all, decided by the user.
+One for all (the user decided).
 
 - `default.nix` is the index: its imports and nothing else, as in `core/`, `modules/`
   and `roles/` (the user decided).
 - `options.nix` is the schema: the options and their types, nothing else (the user
   decided), not `default.nix` as in nixpkgs, which would not say where the schema is.
-- Everything the slice sets lives in one file per topic, named after the topic and not
-  the program (`wifi.nix`, not `iwd.nix`), also when it holds one setting (the user
-  decided): removing a topic deletes one file and one import.
+- What it sets is in one file per topic, named after it and not the program
+  (`wifi.nix`, not `iwd.nix`), also for one setting (the user decided): a topic removed
+  is one file and one import.
 - One exception, in the home slice: a topic with a file that is not a module is a folder
-  (the user decided, ADR 0012; `claude_docs/code/modules/home.md`).
-- The slices sit side by side, with no folder that groups them (the
-  user decided).
+  (the user decided, ADR 0012).
+- The slices sit side by side, in no group (the user decided).
 - An assertion lives in the file of the topic that needs it: what a read-only `/etc`
   needs is in `persistence/etc.nix`.
 - A file of functions or values is not a module: the files that use it import it, and
-  `default.nix` does not list it (`report.nix` of `disks/`, `graphics/` and `power/`,
-  `keys.nix` of `disks/`).
+  `default.nix` does not list it (`report.nix` of `disks/`, `graphics/` and `power/`).
+- `lighter.nix`, of no slice, copies packages without what nobody uses (ADR 0261).
 - `tests.nix`, or `tests/` by topic, holds the unit tests of the slice, not a module:
   `tests/default.nix` lists it (`claude_docs/code/tests.md`).
 - `vm-test/` tests what only a whole machine shows: `machines.nix` is a NixOS test,
@@ -99,12 +98,12 @@ One layout for all, decided by the user.
   | `network` | `ssh` |
   | `desktop`, `keyboard` | `home` |
   | `nix` | `disks`, `folder` |
-  | `disks` | `nix` |
+  | `disks` | `health`, `nix` |
   | `boot` | `nix` |
 
 - A slice asserts only what it breaks without, or does nothing without; the message names the option to turn on (the user decided, ADR 0068).
 - The rest, but a path, it uses while the other slice is on; its option's description
-  says what is lost, as `audio` and `nix` for `users`.
+  says what is lost, as `audio` for `users`.
 - Every machine uses persistence (the user decided): a slice that empties `/`, or breaks
   when a reboot loses its files, asserts `monad.persistence.enable`. One that only hands it
   folders, as `network`, does not.
@@ -113,7 +112,8 @@ One layout for all, decided by the user.
   (`/persist/monad`).
 - A slice asserts the fact of NixOS it needs, not the slice that gives it:
   `persistence` that resolvconf is off, a time zone set and accounts immutable; `boot`
-  that the ESP is mounted; `nix` that GRUB is the boot loader; `health` that chrony runs.
+  that the ESP is mounted; `nix` that GRUB is the boot loader; `health` that
+  chrony runs with `rtcsync`.
 
 ## `modules/default.nix`
 

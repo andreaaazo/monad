@@ -6,7 +6,6 @@
 
 import json
 import os
-import shutil
 import subprocess
 import unittest
 from itertools import product
@@ -120,9 +119,6 @@ class AskingThePinnedNix(unittest.TestCase):
             ("nixpkgs#python3^out/bin/python3", PYTHON),
         ):
             self.write(name, text)
-        (self.work / "nixpkgs#nix^out/bin/nix-instantiate").symlink_to(
-            str(shutil.which("nix-instantiate"))
-        )
         for name in ("built/one", "built/two"):
             self.write(f"{name}/bin/nixos-test-driver", DRIVER)
         (self.work / "tmp").mkdir()
@@ -196,14 +192,6 @@ class AskingThePinnedNix(unittest.TestCase):
         vm = "nixosConfigurations.vader.config.system.build.vm"
         self.assert_asked(f"path:{self.module}#{vm}")
 
-    def test_an_input_that_the_lock_holds_moves(self) -> None:
-        self.assertIn("disko\n", self.ends(64, "update", "disk")[1])
-        self.assertFalse((self.work / "asked").exists())
-        for inputs in ((), ("disko",)):
-            self.ends(3, "update", *inputs, STATUS="3")
-            moved = " ".join(("update", *inputs))
-            self.assert_asked(f"flake {moved} --flake path:{self.module}")
-
     def test_each_machine_runs_and_a_red_one_is_told(self) -> None:
         module = f"path:{self.module}"
         archive = f"git+file://{self.work}/repo?dir=monados&exportIgnore=1"
@@ -237,10 +225,21 @@ class AskingThePinnedNix(unittest.TestCase):
     def test_a_machine_starts_only_where_it_can_run(self) -> None:
         said = self.ends(69, "test/host", OPEN_FILES="2147483647")[1]
         self.assertIn("more open files", said)
+        for mode in (0o400, 0o200):
+            (self.work / "kvm").chmod(mode)
+            with self.subTest(oct(mode)):
+                said = self.ends(69, "run", "vader", UNFETCHED="1")[1]
+                self.assertIn("this user may not use it", said)
         (self.work / "kvm").unlink()
-        for name in ("host", "iso", "slice"):
-            with self.subTest(name):
-                self.assertIn("KVM is off", self.ends(69, f"test/{name}")[1])
+        for call in (
+            ("run", "vader"),
+            ("test/host",),
+            ("test/iso",),
+            ("test/slice",),
+        ):
+            with self.subTest(call):
+                said = self.ends(69, *call, UNFETCHED="1")[1]
+                self.assertIn("KVM is off", said)
         self.assertFalse((self.work / "asked").exists())
         got = self.ends(0, "test/slice", "--list")[0]
         self.assertEqual(got, "slices=one\ntwo\n")

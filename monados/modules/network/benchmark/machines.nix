@@ -46,8 +46,6 @@ let
       "sch_netem"
     ];
 
-    environment.systemPackages = [ pkgs.iperf3 ];
-
     services.iperf3.enable = true;
 
     systemd.services.impostor = {
@@ -117,6 +115,12 @@ let
               inherit (config.systemd.network.networks."99-wireless-client-dhcp")
                 dhcpV4Config
                 dhcpV6Config
+                ;
+            };
+            ipv6 = {
+              inherit (config.systemd.network.networks."99-wireless-client-dhcp")
+                ipv6AcceptRAConfig
+                networkConfig
                 ;
             };
             iwd = config.networking.wireless.iwd.settings;

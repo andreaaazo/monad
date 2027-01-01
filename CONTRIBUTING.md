@@ -205,6 +205,7 @@ flowchart LR
         monados_bench --> monados_bench_network["bench:network"]
         monados_bench --> monados_bench_server["bench:server"]
         monados_check["check"]
+        monados_check --> monados_steps_check["steps:check"]
         monados_check --> monados_docs_check["docs:check"]
         monados_check --> monados_flake_check["flake:check"]
         monados_check --> monados_secrets_check["secrets:check"]
@@ -216,6 +217,7 @@ flowchart LR
         monados_verify["verify"]
         monados_verify --> monados_check["check"]
         monados_verify --> monados_history_check["history:check"]
+        monados_verify --> monados_steps_words["steps:words"]
         monados_verify --> monados_lock_check["lock:check"]
         monados_verify --> monados_test_unit["test:unit"]
     end
@@ -305,7 +307,7 @@ flowchart TD
         ci_alert["Alert"]
         ci_builds["Test (builds)<br/>task test:unit:builds"]
         ci_check["Checks<br/>task check"]
-        ci_commits["Commits<br/>task lint:commits<br/>task lint:title<br/>task history:check"]
+        ci_commits["Commits<br/>task lint:commits<br/>task lint:title<br/>task history:check<br/>task steps:words"]
         ci_gate["Gate"]
         ci_hosts["VM (hosts)<br/>task test:host"]
         ci_list["List the hosts and the slices<br/>task test:changed"]
@@ -446,6 +448,10 @@ of a clone until the next reboot: `nh os test --override-input monad 'git+file:/
 the clone>?dir=monados'`; a new file counts only after `git add`. A fix that cannot wait for Sunday: merge it, wait
 for monadOS to be green, then start monadOS Release from the Actions tab.
 
+The machines of a fork update from its own `stable`, which nothing there moves. Turn on its workflows once, in the
+Actions tab. Once CI and monadOS are green on `main`, run `git push origin main:stable`, or on GitHub delete `stable`,
+and make it again from `main`.
+
 ## When a Check Fails
 
 A job fails where its task fails: run that task locally. A job that holds a key only CI
@@ -459,7 +465,7 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | CI job | Run | Usual fix |
 | --- | --- | --- |
 | Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task generate` in `armorer/` for its generated files, `task annotate` for a license, `git add` for an untracked file. `out of memory`: a limit in `monados/scripts/flake/check` |
-| Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | the title is edited on GitHub, and the checks run again. No signature: [Sign Your Commits](#sign-your-commits). "Lost, changed or moved": "A Result That Cannot Merge", below |
+| Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | the title is edited on GitHub, and the checks run again. No signature: [Sign Your Commits](#sign-your-commits). "Lost, changed or moved": "A Result That Cannot Merge", below. "Nothing says ... any more": `task steps:words` in `monados/` |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
 | Test (builds), in the CI workflow | `task test:unit:builds` | fix the program or the test that the log names last, by what its red means |
 | Test (Nix), in the CI workflow | `task test:unit:nix` | fix the code, or the test when the behaviour changed on purpose. `chrome-headless-shell` not found: `task bootstrap`; "shared libraries": install the one it names. `std::bad_alloc`: the piece of the Nix tests that the log names passed its limit of memory; build fewer machines at once in its tests |
@@ -552,7 +558,9 @@ commit does not hide it.
 | `tools/maps/` | the maps of this page, and the checks of the benchmark lists, of the modules, of Renovate's relock and of the rules of CI | run `task docs`, and look at the maps on GitHub; a new rule comes with a fault it refuses, in `scripts/test_docs.py` |
 
 - **Versions** are pinned, and Renovate updates them. One changed by hand: run
-  `task lock` and commit the lockfiles with it.
+  `task lock` and commit the lockfiles with it. For a security fix in an input of
+  `monados/flake.nix` that cannot wait for its release age, run `task update -- <input>` in
+  `monados/`, and name the input and the fix in the title.
 - **Licenses**: every file has an SPDX header. `task annotate` adds the missing ones,
   in a `.license` file beside a file that cannot hold a comment. A new generated file
   goes in [`REUSE.toml`](REUSE.toml) first: a header inside it would be lost.
