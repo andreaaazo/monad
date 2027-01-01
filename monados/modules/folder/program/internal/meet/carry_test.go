@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/netip"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -20,6 +21,7 @@ import (
 	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
@@ -103,6 +105,229 @@ func TestARoundIsAskedOnlyForANeed(t *testing.T) {
 	one.device.Delete(device.Place(r2d2))
 	one.signs("no server")
 	asks("with no server", false)
+}
+
+// TestAServerAwayIsAskedForAReason is one that a strange network would know this machine by: what
+// starts a round for it. A card that comes and goes starts one each ten minutes at most.
+func TestAServerAwayIsAskedForAReason(t *testing.T) {
+	t.Parallel()
+
+	one := away(t)
+	one.asks("at first", true)
+	one.asks("after a round", false)
+	one.later(5 * time.Hour)
+	one.asks("after five hours", false)
+	one.later(2 * time.Hour)
+	one.asks("after seven", true)
+	for _, ups := range []string{"2", "3"} {
+		trial.Fill(t, one.Root, map[string]string{
+			"sys/class/net/eth0/carrier_up_count": ups + "\n",
+		})
+		one.asks("on another network, just after a visit", false)
+		one.later(11 * time.Minute)
+		one.asks("on another network", true)
+	}
+	one.later(11 * time.Minute)
+	one.asks("still there", false)
+	one.device.Write("machine", "desk, changed\n")
+	one.signs("a change")
+	one.asks("after a change", true)
+	if err := os.Remove(filepath.Join(one.Run, "carried")); err != nil {
+		t.Fatal(err)
+	}
+	one.asks("after a start", true)
+	if err := os.RemoveAll(filepath.Join(one.Root, "proc")); err != nil {
+		t.Fatal(err)
+	}
+	one.device.Write("machine", "desk, changed again\n")
+	one.signs("another change")
+	one.asks("after a change, with no IPv6", true)
+}
+
+// TestWhatDidNotReachAServerAwayIsNotLeft is each way for a visit to end before the server has all:
+// it is asked again after ten minutes, and not at each look. No part of it runs beside another, as
+// a stand-in takes the place of age.
+func TestWhatDidNotReachAServerAwayIsNotLeft(t *testing.T) {
+	programs := os.Getenv("PATH")
+	t.Setenv("PATH", programs)
+	for why, fails := range map[string]func(one *carries, stops func()){
+		"it does not answer": func(one *carries, _ func()) { one.by.Door.Port = 1 },
+		"the disk is nearly full": func(one *carries, _ func()) {
+			one.by.Door.Port = 1
+			one.leaves(0)
+		},
+		"the round is stopped": func(one *carries, stops func()) {
+			one.by.Way = func(context.Context, string) bool {
+				stops()
+
+				return true
+			}
+		},
+		"the folder is not sealed": func(*carries, func()) {
+			broken := trial.Stand(t, "age", "../trial/testdata/stand", "exit 1\n")
+			t.Setenv("PATH", filepath.Dir(broken)+":"+programs)
+		},
+	} {
+		one := away(t)
+		one.asks("at first", true)
+		one.device.Write("machine", "desk, changed\n")
+		one.signs("a change")
+		port, way := one.by.Door.Port, one.by.Way
+		ctx, stops := context.WithCancel(t.Context())
+		fails(one, stops)
+		err := one.by.Round(ctx)
+		isOurs := why == "the round is stopped" || why == "the folder is not sealed"
+		if isOurs != (err != nil) {
+			t.Errorf("when %s the round ends with %v", why, err)
+		}
+		stops()
+		t.Setenv("PATH", programs)
+		one.by.Door.Port, one.by.Way = port, way
+		one.leaves(1 << 30)
+		one.asks("when "+why+", at the next look", false)
+		one.later(11 * time.Minute)
+		one.asks("when "+why+", after ten minutes", true)
+		one.later(5 * time.Hour)
+		one.asks("when "+why+", once it is mended", false)
+	}
+}
+
+// TestARoundThatIsStoppedIsMadeAgain is one with nothing new to leave: what the others left waits.
+func TestARoundThatIsStoppedIsMadeAgain(t *testing.T) {
+	t.Parallel()
+
+	one := away(t)
+	one.asks("at first", true)
+	one.later(7 * time.Hour)
+	ctx, stops := context.WithCancel(t.Context())
+	way := one.by.Way
+	one.by.Way = func(context.Context, string) bool {
+		stops()
+
+		return true
+	}
+	if err := one.by.Round(ctx); !errors.Is(err, context.Canceled) {
+		t.Fatalf("the round ends with %v: the test tries nothing", err)
+	}
+	one.by.Way = way
+	one.later(11 * time.Minute)
+	one.asks("after ten minutes", true)
+}
+
+// TestARoundForOneLeavesTheOthersAlone is a server at home that is due, beside one away that is
+// not, and then a machine with no way to any.
+func TestARoundForOneLeavesTheOthersAlone(t *testing.T) {
+	t.Parallel()
+
+	pcs, home := served(t, desk, lap)
+	one := pcs[desk]
+	there := one.beside(home)
+	one.by.Far = func(address string) bool { return strings.HasPrefix(there.at, address+":") }
+	one.rounds()
+	for _, want := range []struct {
+		way         bool
+		home, there int
+	}{{true, 1, 0}, {false, 0, 0}} {
+		home.empties()
+		there.empties()
+		one.later(11 * time.Minute)
+		one.by.Way = func(context.Context, string) bool { return want.way }
+		one.rounds()
+		if len(home.names()) != want.home || len(there.names()) != want.there {
+			t.Errorf("with a way %v, home has %v and the other %v", want.way, home.names(),
+				there.names())
+		}
+	}
+}
+
+// TestWhatDidNotComeFromAServerAwayIsAskedSoon is a server that goes before it gives what another
+// device left, beside one that gives all: after ten minutes the first alone is visited again.
+func TestWhatDidNotComeFromAServerAwayIsAskedSoon(t *testing.T) {
+	t.Parallel()
+
+	pcs, whole := served(t, desk, lap)
+	one := pcs[desk]
+	pcs[lap].rounds()
+	goes := one.beside(whole)
+	for name, content := range whole.files() {
+		goes.Write(name, content)
+	}
+	one.by.Far = func(string) bool { return true }
+	goes.closes()
+	goes.most = 2
+	goes.opens(one.device.Key)
+	one.asks("at first", true)
+	whole.empties()
+	goes.closes()
+	goes.most = 0
+	goes.opens(one.device.Key)
+	one.later(11 * time.Minute)
+	one.asks("after ten minutes", true)
+	if len(whole.names()) > 0 || one.has(lap) == "" {
+		t.Errorf("the one that gave all has %v, and desk %q of lap", whole.names(), one.has(lap))
+	}
+	one.later(11 * time.Minute)
+	one.asks("once all of it came", false)
+}
+
+// TestADiskThatKeepsNothingStartsNoRoundAtEachLook is what a round found, which is not written.
+func TestADiskThatKeepsNothingStartsNoRoundAtEachLook(t *testing.T) {
+	t.Parallel()
+
+	one := away(t)
+	if err := os.Mkdir(filepath.Join(one.device.State, "carried.json"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := one.by.Round(t.Context()); err == nil {
+		t.Fatal("the round ends well: the test tries nothing")
+	}
+	one.asks("at the next look", false)
+}
+
+// TestAServerOutOfReachKeepsItsTurn is one away that has no way yet when the machine starts, and
+// when it has something new: the one at home gets its visit, and that one its own once there is a
+// way.
+func TestAServerOutOfReachKeepsItsTurn(t *testing.T) {
+	t.Parallel()
+
+	const there = "127.9.9.9"
+
+	one := away(t)
+	one.by.Far = func(address string) bool { return address == there }
+	way, isThere := one.by.Way, false
+	one.by.Way = func(ctx context.Context, address string) bool {
+		return way(ctx, address) || isThere && address == there
+	}
+	content, err := (&device.Device{Address: there, Identity: one.device.Key}).Content()
+	if err != nil {
+		t.Fatal(err)
+	}
+	one.device.Write(device.Place("vader"), string(content))
+	one.signs("a server away")
+	for _, when := range []string{"at the start", "after a change"} {
+		isThere = false
+		one.asks(when+", of the one at home", true)
+		one.asks(when+", with no way to the other", false)
+		isThere = true
+		one.asks(when+", once there is a way", true)
+		one.asks(when+", after it", false)
+		one.device.Write("machine", when+"\n")
+		one.signs("a change")
+	}
+}
+
+// TestKnowsWhatIsAway is an address of each kind.
+func TestKnowsWhatIsAway(t *testing.T) {
+	t.Parallel()
+
+	for address, want := range map[string]bool{
+		"10.0.0.1": false, "127.0.0.1": false, "192.168.1.2": false, "203.0.113.9": true,
+		"2001:db8::1": true, "fd00::1": false, "fe80::1": false,
+	} {
+		if meet.IsFar(address) != want {
+			t.Errorf("of %s it says %t", address, !want)
+		}
+	}
 }
 
 // TestAStartAsksForARound is a machine that was off for a minute, whose folder in /run is
@@ -1133,6 +1358,53 @@ func TestSaysWhichServerCarriesNothing(t *testing.T) {
 		last.Format(time.DateOnly) + "." + cure)
 }
 
+// TestSaysThatNoWayLeadsToAServer is a laptop on a journey, and a network with no way to a server
+// away: nothing is said of one that it left not long ago.
+func TestSaysThatNoWayLeadsToAServer(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	way := one.by.Way
+	address := netip.MustParseAddrPort(server.at).Addr().String()
+	last := time.Now().Add(-8 * 24 * time.Hour).Format(time.DateOnly)
+	for isFar, why := range map[bool]string{
+		false: " It looks for it from the network of that server alone, which is not here.",
+		true:  " The network it is on does not lead to " + address + ".",
+	} {
+		one.by.Far = func(string) bool { return isFar }
+		one.by.Way = func(context.Context, string) bool { return false }
+		one.saysOnly("before the first visit",
+			"silent, devices/r2d2.json: This machine never left the folder on r2d2."+why)
+		one.by.Way = way
+		one.rounds()
+		one.by.Way = func(context.Context, string) bool { return false }
+		one.saysOnly("just after one")
+		one.later(8 * 24 * time.Hour)
+		one.saysOnly("after a week", "silent, devices/r2d2.json: This machine last left the "+
+			"folder on r2d2 on "+last+"."+why)
+		if err := os.Remove(filepath.Join(one.device.State, "carried.json")); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// TestAServerThatRefusesIsNoFullDisk is a fault of each at once.
+func TestAServerThatRefusesIsNoFullDisk(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	server.closes()
+	server.opens(pcs[lap].device.Key)
+	one.leaves(0)
+	one.rounds()
+	said := one.says()
+	if len(said) != 1 || !strings.Contains(said[0], "does not let this machine in") {
+		t.Errorf("it says %q", said)
+	}
+}
+
 // TestSaysThatTheFolderIsTooLarge is a file past the limit: the one before it stays there.
 func TestSaysThatTheFolderIsTooLarge(t *testing.T) {
 	t.Parallel()
@@ -1186,5 +1458,32 @@ func TestADeviceIsHeardByAServer(t *testing.T) {
 	one.later(8 * 24 * time.Hour)
 	if silent() != 1 {
 		t.Fatal("a device that is silent for a week is not named")
+	}
+}
+
+// away is a device on a wireless network, whose server is away from home.
+func away(t *testing.T) *carries {
+	t.Helper()
+
+	pcs, _ := served(t, desk, lap)
+	one := pcs[desk]
+	one.by.Far = func(string) bool { return true }
+	one.links(wired)
+	trial.Fill(t, one.Root, map[string]string{"sys/class/net/eth0/phy80211/name": "phy0\n"})
+
+	return one
+}
+
+// asks is a look: whether it has to ask for a round, and the round.
+func (one *carries) asks(when string, want bool) { //nolint:revive // It is what the test expects.
+	one.tb.Helper()
+
+	err := one.by.Ask(one.tb.Context())
+	_, missing := os.Stat(filepath.Join(one.Run, "carry.json"))
+	if err != nil || (missing == nil) != want {
+		one.tb.Errorf("%s, that it asks for a round is not %v: %v", when, want, err)
+	}
+	if missing == nil {
+		one.rounds()
 	}
 }
