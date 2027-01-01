@@ -74,7 +74,7 @@ writeShellApplication {
         step="after the command above, $restart"
         [[ $typed != *"sudo systemctl reboot"* ]] || step="the restart above is enough"
         ;;
-      *) step="once monad-boot status says that this version stays, $restart" ;;
+      *) step="once sudo monad-boot status says that this version stays, $restart" ;;
     esac
     faults=''${faults//"$restart"/"$step"}
     printf '%s' "''${faults:-disks: whole$'\n'}"
