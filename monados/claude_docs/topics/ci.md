@@ -29,9 +29,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Nine files in `../.github/workflows/`: CI, on every pull request into `main` and after
   each merge; monadOS, monadOS Benchmarks, monadOS Release and monadOS Release Token
   (`claude_docs/topics/release.md`); monadOS Compare, Labels, Renovate and Settings, in their parts.
-- Their map: "How CI Works" of `../CONTRIBUTING.md`, by `../tools/maps/`.
-- CI runs the tasks of the root `task verify` in five jobs: Checks, Commits, Lockfiles
-  and both Test. Commits has the whole history, so it also runs `history:check` against the commit
+- Their map is in "How CI Works" of `../CONTRIBUTING.md`, drawn by `../tools/maps/`.
+- CI runs the tasks of the root `task verify` in six jobs: Checks, Commits, Lockfiles
+  and each Test. Commits has the whole history, so it also runs `history:check` against the commit
   before (ADR 0073); and `task lint:title` (ADR 0184).
 - An edit of a pull request runs CI again and lints its title; a `Gate` skipped there
   would cover a red
@@ -91,7 +91,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Its key is the sha256 that `cache-key` prints, of `install-mise` and of every
   `mise.toml`, `mise.lock` and dependency lock that Git tracks; it holds `~/.ci` and the
   data of mise.
-- Only Checks, Commits, Lockfiles and both Test restore it; only `main` saves it, on a miss: the
+- Only Checks, Commits, Lockfiles and each Test restore it; only `main` saves it, on a miss: the
   entries of pull requests passed the 10 GB of GitHub.
 - A pull request that changes a file of mise installs its tools cold: 75 seconds, 62 for Rust,
   now gone (job 163210722271), against 20 to restore. Rejected: a larger, paid cache.
@@ -109,7 +109,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 | Job, workflow | Credential |
 | --- | --- |
-| Checks, Commits, Lockfiles, both Test (CI); VM (slices), VM (hosts) (both); List, ISO, each Measure (monadOS); all of monadOS Compare; Time servers (Settings) | the `GITHUB_TOKEN`, read only |
+| Checks, Commits, Lockfiles, each Test (CI); VM (slices), VM (hosts) (both); List, ISO, each Measure (monadOS); all of monadOS Compare; Time servers (Settings) | the `GITHUB_TOKEN`, read only |
 | List (CI), Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the runs |
 | each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs, their logs, and `issues: write` |
 | Label the pull requests (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write` |
@@ -179,7 +179,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   and wants its rule's message. A rule nothing breaks fails (ADR 0106).
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
-- Each job of monadOS keeps the same rules; both Test, ISO, Measure, Propose, Commits, Choose, Publish,
+- Each job of monadOS keeps the same rules; each Test, ISO, Measure, Propose, Commits, Choose, Publish,
   Renovate, Compare, Time servers, the three of monadOS Compare, each `alert` and those of slices and hosts are compared whole.
 - In the setup, each step that runs `task` and each save of the cache must be guarded by
   `inputs.modules == 'true'`.
@@ -188,8 +188,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 ## Open points
 
-- In three runs Test (programs) took 316 to 404 s, Test (Nix) 311 to 366, under ADR 0175's model.
-  None is red near its 15 minutes, as a slice is: a task knows no time of its job.
+- Test (builds) has no run yet: `test-monad-folder`, started first, took 452 to 699 s. Past 600 s `scripts/test/unit` warns
+  on the page of the run (ADR 0249), without what Test (Nix) runs before it.
 - A `run` can still hide its failure by a flag, or in a script of ours.
 - Not yet seen on GitHub: `Speed judged` beside another benchmark's red (`reuse-workflows.md` of
   `github/docs`).

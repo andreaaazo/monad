@@ -218,14 +218,18 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/test/unit"
     desc: Run the unit tests, without a virtual machine
+  test:unit:builds:
+    cmds:
+      - "{{.SCRIPTS}}/test/unit builds"
+    desc: Run the unit tests that are built alone, the programs in Go among them
   test:unit:nix:
     cmds:
       - "{{.SCRIPTS}}/test/unit nix"
     desc: Run the unit tests written in Nix alone
-  test:unit:programs:
+  test:unit:python:
     cmds:
-      - "{{.SCRIPTS}}/test/unit programs"
-    desc: Run the unit tests of the programs and the scripts alone
+      - "{{.SCRIPTS}}/test/unit python"
+    desc: Run the unit tests written in Python alone
   update:
     cmds:
       - "{{.SCRIPTS}}/update {{.CLI_ARGS}}"
