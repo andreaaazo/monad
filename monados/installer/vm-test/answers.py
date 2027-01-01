@@ -388,7 +388,14 @@ def greet() -> None:
         "exit\r\nfast: not whole\r\n": [],
         "exit\r\nlogout\r\n": [],
     }.items():
-        expect(steps.greeted(said), wanted)
+        steps.greets(said, *wanted)
+        try:
+            steps.greets(said, "disks: not known")
+        except AssertionError as refusal:
+            told = str(refusal)
+        else:
+            told = "nothing"
+        expect(repr(said) in told, wanted=True)
 
 
 def fail(shell: str) -> None:
