@@ -9,6 +9,7 @@
   inputs,
   isoOf,
   lib,
+  offline,
   secretsOf,
   ...
 }:
@@ -143,21 +144,27 @@ let
       };
       imageOf =
         hosts:
-        (isoOf {
-          inherit choices;
-          data = import ../installer/iso/data.nix {
-            folder = path;
-            inherit hosts lib;
-            secrets = lib.concatMap (
-              host: secretsReadBy folder nixosConfigurations.${host}.config
-            ) hosts;
-          };
-        }).config.system.build.image;
+        refuseWrongPeople
+          (isoOf {
+            inherit choices;
+            data = import ../installer/iso/data.nix {
+              folder = path;
+              inherit hosts lib;
+              secrets = lib.concatMap (
+                host: secretsReadBy folder nixosConfigurations.${host}.config
+              ) hosts;
+            };
+          }).config.system.build.image;
       nixosConfigurations = lib.genAttrs hosts (mkHost folder);
       path =
         (lib.path.splitRoot ./.).root
         + builtins.unsafeDiscardStringContext (toString folder);
       people = peopleOf folder;
+      refuseWrongPeople = import ../installer/iso/people.nix {
+        inherit lib people;
+        inherit (offline.reference) options;
+        readWhole = import ../contracts/person/whole.nix;
+      };
       secrets = secretsOf {
         folder = path;
         hosts = nixosConfigurations;
