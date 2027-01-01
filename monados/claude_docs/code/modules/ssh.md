@@ -60,9 +60,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Memory
 
-- `memory.min` (ADR 0286): 96 MiB for sshd, logind, D-Bus and the journal in `entry.slice`, 32 for systemd, 96 for the sessions, the
-  visits of `monad-folder` among them. Others have what they do not use.
-- Ending every session leaves sshd (VM test). A switch moves logind and D-Bus only at the next start.
+- `keepsMemory`, at home (ADR 0286), is `memory.min`: 32 MiB each for sshd, the journal and systemd, 16 each for logind and D-Bus, 96 for the
+  sessions, the visits of `monad-folder` among them. `system.slice` holds the sum of its four, or theirs count for nothing.
+- No slice of its own: a switch back would stop it, and D-Bus and sshd in it.
 
 ## Rejected
 
@@ -79,5 +79,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Nothing copies the key of the machine off it.
 - Many sources hold every login that waits: a limit at home (`claude_docs/code/roles/server.md`) and
   in the cloud: the console stays.
-- `NIXOS_NO_CHECK=1` skips the check, as every one of `system.preSwitchChecks`.
+- `NIXOS_NO_CHECK=1` skips the check.
 - Not tested: real hardware, the mask on vsock, another client than OpenSSH.

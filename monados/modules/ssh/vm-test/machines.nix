@@ -100,6 +100,7 @@ in
           persistence.enable = true;
           ssh = {
             enable = true;
+            keepsMemory = true;
             keys.trial = key;
           };
           users = {
@@ -117,17 +118,7 @@ in
           userborn.enable = true;
         };
         specialisation = {
-          before.configuration.systemd = {
-            services =
-              lib.genAttrs [ "dbus-broker" "sshd" "systemd-journald" "systemd-logind" ]
-                (_: {
-                  serviceConfig = {
-                    MemoryMin = lib.mkForce 0;
-                    Slice = lib.mkForce "system.slice";
-                  };
-                });
-            slices.user.sliceConfig.MemoryMin = lib.mkForce 0;
-          };
+          before.configuration.monad.ssh.keepsMemory = lib.mkForce false;
           cloud.configuration.monad.network.clients = "anywhere";
           port.configuration.networking.firewall.allowedTCPPorts = [ 80 ];
         };

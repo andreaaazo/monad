@@ -162,22 +162,6 @@ SERVICES = {
         "active",
     ),
     "thrashing-ends": ("cat /sys/kernel/mm/lru_gen/min_ttl_ms", "1000"),
-    "memory-of-who-enters": (
-        (
-            "cd /sys/fs/cgroup && grep . init.scope/memory.min"
-            " user.slice/memory.min entry.slice/memory.min"
-            " entry.slice/*.service/memory.min | tr --delete '\\n'"
-        ),
-        (
-            "init.scope/memory.min:33554432"
-            "user.slice/memory.min:100663296"
-            "entry.slice/memory.min:100663296"
-            "entry.slice/dbus-broker.service/memory.min:16777216"
-            "entry.slice/sshd.service/memory.min:33554432"
-            "entry.slice/systemd-journald.service/memory.min:33554432"
-            "entry.slice/systemd-logind.service/memory.min:16777216"
-        ),
-    ),
 }
 PATHS = (
     "all=$(nix-store --query --requisites /run/current-system)"
@@ -237,6 +221,19 @@ DISKS = {
     "scrub-of-the-disks": (
         "systemctl is-active btrfs-scrub@-.timer",
         "active",
+    ),
+}
+ENTRY = {
+    "memory-of-who-enters": (
+        (
+            "cd /sys/fs/cgroup && for each in init.scope user.slice system.slice"
+            " system.slice/dbus-broker.service system.slice/sshd.service"
+            " system.slice/systemd-journald.service"
+            " system.slice/systemd-logind.service;"
+            " do echo $(($(cat $each/memory.min) / 1048576)); done"
+            " | paste --serial --delimiters=' '"
+        ),
+        "32 96 96 16 32 32 16",
     ),
 }
 HEALTH = {
@@ -850,6 +847,7 @@ def main(
     if host.key:
         always |= SERVICES | TERMINAL | STILL | LIGHT | HEALTH
     if host.starts:
+        always |= ENTRY
         always |= DISKS | {
             "start-partitions-not-mounted": (
                 (

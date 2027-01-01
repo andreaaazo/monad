@@ -291,57 +291,49 @@ in
       };
     };
 
-  testReservesMemoryForWhoEntersAServer = {
+  testReservesMemoryForWhoEntersAServerAtHome = {
     expr = onEachRole (
-      { monad, systemd, ... }:
-      let
-        ofTheEntry = lib.filterAttrs (
-          _: service: service.serviceConfig.Slice or null == "entry.slice"
-        ) systemd.services;
-
-        slice = systemd.slices.entry or null;
-      in
-      {
-        inherit (monad.ssh) enable;
-        services = lib.mapAttrs (
-          _: service: service.serviceConfig.MemoryMin or null
-        ) ofTheEntry;
-        entry = slice.sliceConfig or null;
-        endsAsAStopBegins = slice.unitConfig.DefaultDependencies or null;
+      { monad, systemd, ... }: {
+        inherit (monad.ssh) keepsMemory;
+        services = lib.mapAttrs (_: service: service.serviceConfig.MemoryMin) (
+          lib.filterAttrs (_: service: service.serviceConfig ? MemoryMin) systemd.services
+        );
+        aboveThem = systemd.slices.system.sliceConfig or null;
+        leftByASwitchBack = systemd.slices.system.overrideStrategy or null;
         sessions = systemd.slices.user.sliceConfig or null;
         systemd = systemd.units."init.scope".text or null;
       }
     );
     expected =
       let
+        none = {
+          keepsMemory = false;
+          services = { };
+          aboveThem = null;
+          leftByASwitchBack = null;
+          sessions = null;
+          systemd = null;
+        };
+      in
+      {
+        cloud = none;
         server = {
-          enable = true;
+          keepsMemory = true;
           services = {
             dbus-broker = "16M";
             sshd = "32M";
             systemd-journald = "32M";
             systemd-logind = "16M";
           };
-          entry.MemoryMin = "96M";
-          endsAsAStopBegins = false;
+          aboveThem.MemoryMin = "96M";
+          leftByASwitchBack = "asDropin";
           sessions.MemoryMin = "96M";
           systemd = ''
             [Scope]
             MemoryMin=32M
           '';
         };
-      in
-      {
-        inherit server;
-        cloud = server;
-        workstation = {
-          enable = false;
-          services = { };
-          entry = null;
-          endsAsAStopBegins = null;
-          sessions = null;
-          systemd = null;
-        };
+        workstation = none;
       };
   };
 }

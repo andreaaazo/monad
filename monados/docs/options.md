@@ -3309,6 +3309,38 @@ absolute path not in the Nix store *(read only)*
 
 
 
+## monad\.ssh\.keepsMemory
+
+
+
+Whether to enable 224 MiB of memory that no other program takes for what lets a person in: 32 each for SSH and the journal, 16 each for the logins and D-Bus, 96 for the sessions, 32 for systemd\. What they do not use, the others have\. Without it a program that takes memory without end makes the kernel throw away what these had read, and on one hard disk nobody got in for 39 to 43 seconds, where with it they waited for 18 to 40\. The role of the server at home turns it on; in the cloud and on two fast disks nobody waited less with it\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/ssh/options\.nix](../modules/ssh/options.nix)
+
+
+
 ## monad\.ssh\.keys
 
 
