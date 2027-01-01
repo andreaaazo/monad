@@ -41,14 +41,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   unknown name it is asked for to `btmp`.
 - With no file nobody writes them: not sshd (`loginrec.c`, 10.6p2), nor systemd, which takes a missing
   `wtmp` as turned off (`utmp-wtmp.c`, 262.2). Lost: what `last` and `lastb` say. Nothing else reads them.
-- `r` removes those of an older version, at a start and at a switch. It does not keep the path, so `L?`
-  does: of two files that name one path the first by name wins (`tmpfiles.d(5)`). It would link to
-  `/usr/share/factory`, which NixOS does not have, so it makes nothing. Price: two notices of a
-  `Duplicate line` at each start (trial, 262.2).
+- `r` removes those of an older version, at the switch that brings it and at each start. It does not keep
+  the path. `L?` does, a workaround (principle 8): of two files that name one path the first by name wins
+  (`tmpfiles.d(5)`), and it would link to `/usr/share/factory`, which NixOS does not have, so it makes
+  nothing. Price: two notices of a `Duplicate line` at each run of tmpfiles, a start, a switch that changes
+  its lines and the clean of each day (trial, 262.2).
 - `/var/log/lastlog` stays: one line for each account, for sshd's `Last login` (`login/last.md`).
-- A workstation keeps both: no sshd writes there, and NixOS's logrotate turns them.
+- A workstation keeps both: no sshd writes there, so they grow by its starts and its logins alone, 384 bytes
+  each, with no end: nothing turns them (`minimal.nix` of nixpkgs has no logrotate).
 - Tests: nix-unit, the two lines on each server. `ssh`, `test:slice`: a restart takes away those made by
-  hand, and a refused name makes none.
+  hand, and a refused name makes none. The switch is a trial of tmpfiles alone: no machine there changes its lines.
 
 | Rejected | Why not |
 | --- | --- |

@@ -31,22 +31,25 @@
 
   testKeepsNoOtherRecordOfWhoEnters = {
     expr = onEachRole (
-      config:
-      lib.mapAttrs (_: lib.attrNames) (
-        config.systemd.tmpfiles.settings.monad-journal or { }
-      )
+      config: config.systemd.tmpfiles.settings.monad-journal or { }
     );
     expected =
       let
+        line = type: {
+          inherit type;
+          age = "-";
+          argument = "";
+          group = "-";
+          mode = "-";
+          user = "-";
+        };
+        gone = {
+          "L?" = line "L?";
+          r = line "r";
+        };
         none = {
-          "/var/log/btmp" = [
-            "L?"
-            "r"
-          ];
-          "/var/log/wtmp" = [
-            "L?"
-            "r"
-          ];
+          "/var/log/btmp" = gone;
+          "/var/log/wtmp" = gone;
         };
       in
       {
