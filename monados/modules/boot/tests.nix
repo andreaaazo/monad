@@ -673,6 +673,29 @@ in
       };
   };
 
+  testWritesTheWordsThatAnotherVersionReadsAtItsStart = {
+    expr =
+      let
+        menu = lib.readFile ./grub/server.cfg;
+        given =
+          name:
+          map lib.head (
+            lib.filter lib.isList (lib.split "set ${name}=\"([^\"]+)\"" menu)
+          );
+      in
+      {
+        disks = given "disks";
+        word = given "word";
+      };
+    expected = {
+      disks = [ "$disks,$disk" ];
+      word = [
+        "monad.disks=$usual monad.disk=$2"
+        "monad.disks=$disks"
+      ];
+    };
+  };
+
   testRefusesAServerWhoseStartPartitionIsNotMounted = {
     expr = evaluate (server {
       monad.boot.server.partitions = [

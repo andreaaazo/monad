@@ -15,8 +15,19 @@ KEPT: sizes.Size = {
 }
 
 
+START: sizes.Start = {
+    "beside": 300,
+    "bytes": 50 << 20,
+    "host": "r2d2",
+    "microcode": True,
+    "room": 4096,
+    "versions": 7,
+}
+
+
 def weighed(contents: list[tuple[str, float]]) -> sizes.Weighed:
     return {
+        "start": START,
         "name": "server",
         "kept": KEPT,
         "contents": [(name, int(held * 1048576)) for name, held in contents],
@@ -155,15 +166,65 @@ class Sizes(unittest.TestCase):
             '    "python3": 138,\n    "the packages under 10 MiB": 24\n  }\n}',
         )
 
+    def test_a_start_takes_half_of_its_partition_and_no_byte_past_it(
+        self,
+    ) -> None:
+        for (beside, room, versions), held in {
+            (7, 1024, 4): 132382720,
+            (300, 4096, 4): 458227712,
+            (300, 4096, 7): 261844406,
+        }.items():
+            start = START.copy()
+            start["beside"] = beside
+            start["bytes"] = held
+            start["room"] = room
+            start["versions"] = versions
+            read = weighed([]) | {"start": start}
+            with self.subTest(room=room, versions=versions):
+                self.assertEqual(sizes.too_large(read), "")
+                start["bytes"] += 1
+                self.assertTrue(sizes.too_large(read))
+
+    def test_a_red_says_what_the_partition_holds_and_why_half(
+        self,
+    ) -> None:
+        for microcode, start in {
+            True: "the start of r2d2, with Intel's microcode added,",
+            False: "the start of r2d2",
+        }.items():
+            with self.subTest(microcode=microcode):
+                self.assertEqual(
+                    sizes.too_large(
+                        weighed([])
+                        | {
+                            "start": START
+                            | {"bytes": 314572800, "microcode": microcode}
+                        }
+                    ),
+                    f"{start} takes 300.0 MiB. Its start partition holds 7 at"
+                    " once, beside 300 MiB of other files: 2400 of 4096 MiB,"
+                    " more than half. Once it is full no update enters, and no"
+                    " formatted disk gets a larger one: the other half is"
+                    " there to leave years to act. Take out of the start what"
+                    " it does not need",
+                )
+
     def test_a_file_too_heavy_stops_the_test(self) -> None:
         with TemporaryDirectory() as folder:
             file = Path(folder, "weighed.json")
-            for held, message in {
-                210: "",
-                230: "server weighs 230 MiB, 15%",
+            for (held, started), message in {
+                (210, 50): "",
+                (230, 50): "server weighs 230 MiB, 15%",
+                (
+                    210,
+                    300,
+                ): "the start of r2d2, with Intel's microcode added, takes",
             }.items():
                 file.write_text(
-                    json.dumps(weighed([("linux-6.18", held)])),
+                    json.dumps(
+                        weighed([("linux-6.18", held)])
+                        | {"start": START | {"bytes": started << 20}}
+                    ),
                     encoding="utf-8",
                 )
                 said = ""
@@ -171,5 +232,5 @@ class Sizes(unittest.TestCase):
                     sizes.weigh(str(file))
                 except AssertionError as error:
                     said = str(error)
-                with self.subTest(held=held):
+                with self.subTest(held=held, started=started):
                     self.assertEqual(said[: len(message) or None], message)

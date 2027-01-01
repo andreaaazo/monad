@@ -247,7 +247,7 @@ func (meet *Meet) heard() *visits {
 }
 
 // read adds each other device of a state of the folder.
-func (meet *Meet) read(ctx context.Context, state string, shuts place.Shut, found *among) error {
+func (meet *Meet) read(ctx context.Context, state string, shuts *place.Shut, found *among) error {
 	files, err := meet.History.Files(ctx, state)
 	if err != nil {
 		return err

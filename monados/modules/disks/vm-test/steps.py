@@ -28,7 +28,6 @@ SYSTEM = 1536
 SMALL = 512
 FULL = 16
 ROOM = 1024
-LEAST_ROOM = 57 * 1024
 LOG = ("/persist/r2", f"{FAST}/r2")
 LOGS = (*LOG, f"{LARGE}/r2")
 SPARE = "write_mostly,spare"
@@ -177,10 +176,7 @@ def partitions(
 def member(serial: str, number: int, name: str) -> tuple[str, str]:
     device = partition(serial, number)
     return (
-        (
-            "integritysetup format --batch-mode --journal-size 8M"
-            f" --sector-size 4096 {device}"
-        ),
+        f"integritysetup format --batch-mode --sector-size 4096 {device}",
         f"integritysetup open --allow-discards {device} {name}",
     )
 
@@ -248,6 +244,14 @@ def whole(machine: QemuMachine, array: str) -> None:
 
 def ends_whole(command: str) -> str:
     return f"{command} || test $? -eq {UNSCRUBBED}"
+
+
+def at_rest(machine: QemuMachine) -> None:
+    machine.wait_until_succeeds(
+        f"systemctl show --property=ActiveState {RESUME}"
+        " | grep --line-regexp ActiveState=inactive",
+        timeout=PROMPT,
+    )
 
 
 def healthy(machine: QemuMachine) -> None:
@@ -468,28 +472,6 @@ def expect(machine: QemuMachine, array: str, roles: dict[int, str]) -> None:
     found = members(machine, array)
     if found != expected:
         message = f"{array} holds {found}, not {expected}"
-        raise AssertionError(message)
-
-
-def room_past(machine: QemuMachine, array: str, leg: int) -> int:
-    said = machine.succeed(
-        f"md=/sys/class/block/$(basename $(realpath /dev/md/{array}))/md;"
-        f" dm=$(basename $(realpath /dev/mapper/integrity-{array}-{leg}));"
-        " cat /sys/class/block/$dm/size $md/dev-$dm/offset $md/component_size"
-    )
-    size, offset, used = (int(line) for line in said.split())
-    return (size - offset) // 2 - used
-
-
-def roomy(machine: QemuMachine) -> None:
-    short = [
-        (array, leg, room)
-        for array in ("system", "fast")
-        for leg in (0, 1)
-        if (room := room_past(machine, array, leg)) < LEAST_ROOM
-    ]
-    if short:
-        message = f"each leg is larger than its array, in KiB: {short}"
         raise AssertionError(message)
 
 

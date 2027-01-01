@@ -12,6 +12,7 @@ What the layouts share, and the one of a workstation. Its parts:
 
 - `claude_docs/code/modules/disks/server.md`: the layout of a server, and how it opens;
 - `claude_docs/code/modules/disks/format.md`: how disko makes it;
+- `claude_docs/code/modules/disks/clear.md`: what it closes and wipes first;
 - `claude_docs/code/modules/disks/program.md`: `monad-disks`, which reads, checks and replaces its disks;
 - `claude_docs/code/modules/disks/halves.md`: its disks when they did not all run together;
 - `claude_docs/code/modules/disks/choice.md`: which of them a start uses then;
@@ -35,6 +36,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/resume.md`, `records.md`: a replace that a stop cut, and a place that a spare took; the version of each record;
 - `claude_docs/code/modules/disks/growth.md`: the cloud disk, enlarged;
 - `claude_docs/code/modules/disks/benchmark.md`: what each column of `bench:disks-server` guarantees;
+- `claude_docs/code/modules/disks/subvolumes.md`: one more or less;
 - `claude_docs/code/modules/disks/stick.md`, `close.md`, `try.md`, `pipe.md`: a new key stick; the older keys; its monthly try; an unread output;
 - `claude_docs/code/modules/disks/passphrase.md`: a passphrase that somebody saw.
 
@@ -51,13 +53,14 @@ What the layouts share, and the one of a workstation. Its parts:
 | `virtual.nix` | the layout of the cloud: `claude_docs/code/roles/cloud.md` |
 | `readable.nix`, `readable-test.nix` | `disks/unread.md` |
 | `answers.nix` | `disks/mute.md` |
-| `script.nix` | `disks/format.md` |
+| `clear.nix`, `clear-test.nix` | `disks/clear.md` |
+| `script.nix` | `disks/format.md`, `disks/clear.md` |
 | `cancel.nix`, `cancel-test.nix` | a scrub's end, in Bash: nixpkgs' brings Python, 138 MiB |
 | `server.nix` | `disks/server.md`: the layout of `monad.disks.server` |
 | `layout-file.nix` | `layout.json`, what `monad-disks` reads of that layout, each key held to it by `layout_test.go`, and the program itself |
 | `upkeep.nix` | the monthly scrubs and checks (`disks/upkeep.md`), tries, disks added at a start, the read of those in use, a cut replace, the check before an update |
 | `start.nix`, `arrays.nix` | `disks/server.md`: how it opens: its initrd, `mdadm.conf`, crypttab, the units that unlock |
-| `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
+| `system.nix` | the system's subvolumes: mount points and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
 | `login.nix`, `greeting.nix`, `greeting-test.nix` | a server's disks, to who enters: `claude_docs/code/modules/login.md` |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
@@ -75,7 +78,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - One layout, built from the settings of the host, not a base plus deltas, every value
   chosen by benchmark (the user decided): `docs/benchmarks/disks.md`.
 - The layout mounts `@persist` at `monad.persistence.root`,
-  `@home` and `@cache` below it, and `@monad` at `monad.nix.repository`, of the Nix slice.
+  `@home` below it, and `@monad` at `monad.nix.repository`, of the Nix slice.
 - `root.nix` and `home.nix` find the mount points of `system.nix` in
   `config.fileSystems`, not in `disko.devices`.
 - `home.nix` sets `neededForBoot` on `@home`: nothing in the initrd reads it since ADR 0258.
@@ -102,8 +105,7 @@ What the layouts share, and the one of a workstation. Its parts:
   xchacha12,aes-adiantum-plain64`).
 - The dm-crypt queues: an `ssd` with AES bypasses both (`bypassWorkqueues`),
   being slower than the CPU; an `nvme` with AES on a battery only the write queue
-  (`--perf-no_write_workqueue`), to save CPU; an `nvme` without a battery none. Over a server's mirror:
-  `disks/format.md`.
+  (`--perf-no_write_workqueue`), to save CPU; an `nvme` without a battery none.
 - disko formats with `--persistent` (`lib/types/luks.nix`): the header keeps these flags.
 - Adiantum is in every initrd: a disk keeps its cipher, and the report of a new processor,
   with AES, left it closed (trial).

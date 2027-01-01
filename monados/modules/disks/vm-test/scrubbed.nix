@@ -7,7 +7,7 @@ let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
   sizes = {
-    a = 5184;
+    a = 5120;
     b = 7336;
     c = 6656;
     d = 6656;

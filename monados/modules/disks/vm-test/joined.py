@@ -14,6 +14,7 @@ from steps import (
     SPARE,
     TIMER,
     WAIT,
+    at_rest,
     boot,
     expect,
     healthy,
@@ -117,6 +118,7 @@ def join(machine: QemuMachine, again: str) -> None:
 
 
 def goes_on_with_a_closed_leg(machine: QemuMachine) -> None:
+    at_rest(machine)
     disk, name = "/dev/disk/by-id/virtio-", "integrity-fast-0"
     leg = node(machine, name)
     start = machine.succeed(

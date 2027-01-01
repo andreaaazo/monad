@@ -4,6 +4,7 @@
 
 {
   imports = [
+    ./camera.nix
     ./options.nix
     ./server.nix
     ./unused.nix

@@ -32,8 +32,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (the user decided), prompt included.
 - `configurationLimit = 3` (the user decided), `monad.boot.versions` for the Nix slice
   (`claude_docs/code/modules/nix.md`).
-- The kernels go to the ESP, since GRUB cannot read the encrypted disk: 43 MiB
-  per generation (measured).
+- The kernels go to the ESP, since GRUB cannot read the encrypted disk: its room is in
+  `claude_docs/code/modules/boot/room.md`.
 - `timeout = 2`: the menu was the longest wait.
 - `Windows`, with Secure Boot off only (`pgp.c` wants a `.sig` beside
   `bootmgfw.efi`).
