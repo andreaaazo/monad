@@ -85,7 +85,8 @@ func (todo *job) spare(
 		erased = append([]machine.Disk{*todo.stick}, erased...)
 	}
 	todo.untouched = slices.DeleteFunc(
-		slices.Concat(todo.facts.Disks, todo.facts.Unnamed), func(disk machine.Disk) bool {
+		slices.Concat(todo.facts.Disks, todo.facts.Unnamed, todo.facts.Small),
+		func(disk machine.Disk) bool {
 			return slices.ContainsFunc(erased, func(gone machine.Disk) bool {
 				return gone.Link() == disk.Link()
 			})

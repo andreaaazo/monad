@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -134,6 +135,35 @@ func TestALookThatEndedNamesWhatItRead(t *testing.T) {
 		desk.hears(bed)
 		if _, err := os.Stat(mark); err == nil || !alike(desk, bed) {
 			t.Fatalf("%q: an hour later it is not taken", also)
+		}
+	}
+}
+
+// TestWhoEndedALookGoesLast is a device that gives something new again after a look ended over it:
+// what
+// another says is taken first.
+func TestWhoEndedALookGoesLast(t *testing.T) {
+	t.Parallel()
+
+	for _, isNoted := range []bool{false, true} {
+		homes := house(t, "desk", "bed", "a-thief")
+		desk, bed, stolen := homes[0], homes[1], homes[2]
+		for _, home := range []*home{desk, stolen} {
+			home.edits(person, "k1 = 1", "k1 = "+home.name)
+			home.keeps()
+			home.tells(bed, shared)
+		}
+		if isNoted {
+			note := []byte(
+				"a-thief " + strings.Repeat("0", 64) + " " + bed.Git("rev-parse", shared),
+			)
+			if err := os.WriteFile(filepath.Join(bed.one.Run, "taking"), note, 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		bed.looks()
+		if bed.holds(person, "k1 = desk") != isNoted {
+			t.Errorf("noted %v: bed holds\n%s", isNoted, bed.Read(person))
 		}
 	}
 }

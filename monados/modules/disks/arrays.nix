@@ -3,13 +3,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
-  behind ? "/run/monad-disks-behind",
+  behind,
   chosen,
   disks,
   fast,
   ids ? "/dev/disk/by-partuuid",
   lib,
-  ran ? "/run/monad-disks-ran",
+  ran,
   screen ? "/dev/kmsg",
   silent ? "/run/monad-disks-silent",
   system,

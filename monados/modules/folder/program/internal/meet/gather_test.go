@@ -58,6 +58,28 @@ func TestASlowServerIsSaid(t *testing.T) {
 	}
 }
 
+// TestAStickSaysWhatThisMachineLacks is a file that no machine opens, then the same on one with
+// a full disk, which the file may be good for.
+func TestAStickSaysWhatThisMachineLacks(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap, bed)
+	pcs[lap].rounds()
+	server.Write(server.names()[0], "noise")
+	for left, want := range map[int64]string{
+		1 << 30: "what lap left there does not open",
+		1<<30 - 1: "what lap left there does not open, since the disk of this machine is " +
+			"nearly full",
+	} {
+		carrier, state := lost(t, pcs[bed])
+		carrier.Free = func(string) (int64, error) { return left, nil }
+		_, missed, err := carrier.Gather(t.Context(), state)
+		if err != nil || missed[r2d2] != want {
+			t.Errorf("with %d bytes left it says %q: %v", left, missed[r2d2], err)
+		}
+	}
+}
+
 // lost is a PC that is no device, with the keys of one, and the state of a folder that names a
 // server more, which is off.
 func lost(t *testing.T, one *carries) (carrier *meet.Carrier, state string) {

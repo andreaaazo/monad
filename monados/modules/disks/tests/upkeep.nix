@@ -356,6 +356,7 @@
       ProtectKernelModules=true
       ProtectSystem=strict
       ReadWritePaths=-/run/mdadm
+      ReadWritePaths=-/run/monad-disks-behind
       ReadWritePaths=-/run/monad-disks-ran
       RemainAfterExit=true
       RestrictAddressFamilies=AF_UNIX
@@ -476,6 +477,7 @@
             ProtectKernelModules=true
             ProtectSystem=strict
             ReadWritePaths=-/run/mdadm
+            ReadWritePaths=-/run/monad-disks-behind
             ReadWritePaths=-/run/monad-disks-ran
             ReadWritePaths=-/run/cryptsetup
             RestrictAddressFamilies=AF_NETLINK AF_UNIX
