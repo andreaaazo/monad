@@ -9,7 +9,6 @@ import (
 	"cmp"
 	"context"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -43,10 +42,7 @@ const (
 	wakesTyped  = ", and starts once the replace that system names is typed"
 )
 
-var (
-	errGarbled = errors.New("what was written down of it does not read")
-	errUnnamed = errors.New("the kernel does not name the start partition of the new disk")
-)
+var errUnnamed = errors.New("the kernel does not name the start partition of the new disk")
 
 // takeover is what a replace writes down of itself, from before a set takes the new disk until it
 // ends well: the disk that it replaces, the new one, and the PARTUUID of its start partition, which
@@ -421,7 +417,8 @@ func (machine *server) startOf(held *disk) string {
 
 // replacing gives the disk that a replace which did not end brings in.
 func (machine *server) replacing(layout *Layout) string {
-	if kept := machine.takeover(layout); kept != nil && kept.void == nil {
+	if kept := machine.takeover(layout); kept != nil &&
+		(kept.void == nil || errors.Is(kept.void, errNewer)) {
 		return kept.New
 	}
 
@@ -471,9 +468,7 @@ func (machine *server) takeover(layout *Layout) *takeover {
 	kept := &takeover{
 		Failed: time.Time{}, void: nil, Beside: nil, Drawn: "", New: "", Old: "", Start: "",
 	}
-	if json.Unmarshal(said, kept) != nil {
-		kept.void = errGarbled
-
+	if kept.void = decode(said, kept); kept.void != nil {
 		return kept
 	}
 	if kept.Beside == nil {

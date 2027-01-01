@@ -369,8 +369,8 @@ func installer(fake *programs, human *person, paths Paths) *Installation {
 		Code:   theCode,
 		Data:   carried(paths),
 		Installed: &Installed{
-			Label: "system", Keys: "/persist/keys/sbctl", Name: "opened",
-			Repository: "/persist/monad",
+			Key: "/persist/keys/age.txt", Keys: "/persist/keys/sbctl", Label: "system",
+			Name: "opened",
 			Mounts: []Mount{
 				{Device: "/dev/opened", Options: "subvol=@nix", Path: "/nix"},
 				{Device: "/dev/opened", Options: "subvol=@persist", Path: "/persist"},

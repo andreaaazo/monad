@@ -9,6 +9,7 @@
 package halves
 
 import (
+	"bytes"
 	"cmp"
 	"encoding/binary"
 	"errors"
@@ -45,6 +46,7 @@ const (
 	beside    = 8
 
 	block  = 4096
+	erased = 512
 	wide   = 4
 	narrow = 2
 	most   = (block - atRoles) / narrow
@@ -75,6 +77,9 @@ var (
 	ErrStranger = errors.New("it stays out: no disk in use is a whole copy of its array")
 	// ErrUnsure says that no named leg is one to start from.
 	ErrUnsure = errors.New("no disk named holds a whole copy that no other disk went on from")
+	// ErrErased says that mdadm erased the superblock: it does so just before it writes the one of
+	// a leg that enters, and when it is told to.
+	ErrErased = errors.New("it stays out: its superblock was erased")
 	// ErrUnread says that a superblock is not one that this package can judge.
 	ErrUnread = errors.New("it stays out: its superblock is not that of a mirror, or is broken")
 )
@@ -103,6 +108,9 @@ type Identity [16]byte
 func Read(content []byte) (*Leg, error) {
 	if len(content) != block && len(content) != block+block {
 		return nil, ErrUnread
+	}
+	if bytes.Equal(content[:erased], make([]byte, erased)) {
+		return nil, ErrErased
 	}
 	content, log := content[:block], content[block:]
 	field := func(at int) uint32 { return binary.LittleEndian.Uint32(content[at:]) }

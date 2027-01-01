@@ -62,7 +62,7 @@ func (look *Look) behind(ctx context.Context, names []string) ([]notice.Notice, 
 	if err != nil {
 		return nil, err
 	}
-	now, err := look.stands(ctx, seen)
+	now, err := look.built(ctx, seen)
 	if judge.IsLater(err) {
 		return look.unsure(ctx, seen, err, tips.Shared)
 	}
