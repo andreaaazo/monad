@@ -19,6 +19,7 @@ const (
 	hosts   = "proc/net/if_inet6"
 	kind    = "type"
 	onLink  = "20"
+	radio   = "phy80211"
 	unready = 0x40 | 0x08
 )
 
@@ -58,12 +59,23 @@ func Links(root string) ([]Link, error) {
 		}
 		links = append(links, Link{
 			Name: words[5], Index: told(card, "ifindex"),
-			Ups: words[1] + "." + told(card, "carrier_up_count"), air: there(card, "phy80211"),
+			Ups: words[1] + "." + told(card, "carrier_up_count"), air: there(card, radio),
 		})
 	}
 	slices.SortStableFunc(links, cablesFirst)
 
 	return links, nil
+}
+
+// OnAir says whether a radio is on a network, also on a machine with no IPv6, which Links needs.
+func OnAir(root string) bool {
+	found, err := os.ReadDir(filepath.Join(root, cards))
+
+	return err == nil && slices.ContainsFunc(found, func(one os.DirEntry) bool {
+		card := filepath.Join(root, cards, one.Name())
+
+		return heard(card) && there(card, radio)
+	})
 }
 
 func cablesFirst(one, other Link) int {
