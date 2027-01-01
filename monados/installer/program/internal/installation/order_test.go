@@ -371,7 +371,7 @@ func onCloud(t *testing.T, follow act, changes ...func(tried *attempt)) *attempt
 	fake.answers["ssh-keygen -l"] = "256 " + identity + " no comment (ED25519)\n"
 	fake.answers[udevadm+"/dev/nvme0n1"] = "DEVLINKS=" + serverPlace + "\n"
 	write(t, paths.Target+"/persist/passwords/luke", "")
-	tried := &attempt{fake: fake, human: human, paths: paths}
+	tried := &attempt{fake: fake, human: human, paths: paths, plan: &decided}
 	human.types = tried.answersOnCloud
 	human.secrets = []string{longPassword}
 	tried.reached(t, newNetwork)

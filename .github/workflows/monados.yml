@@ -16,7 +16,8 @@ jobs:
   alert:
     continue-on-error: true
     if: >-
-      ${{ !cancelled() && (success() || failure()) }}
+      ${{ !cancelled() && (success() || failure() || contains(needs.*.result,
+      'cancelled')) }}
     name: Alert
     needs:
       - gate

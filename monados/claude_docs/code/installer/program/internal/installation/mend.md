@@ -38,8 +38,8 @@ With no firewall an intruder can hide it: then a new server.
    made: it shows both, with what each asks of DHCP and the routers, and asks, `keep` or `change`, since a rescue system
    that hides an address looks like a server that has changed. `keep` is refused when no card here has the MAC of the
    file, as after a copy. A disk with no file takes the one found, and it says so.
-4. The screen says which keys enter and which no more, and takes the word `repair`. Then the password is written, beside the
-   old one first.
+4. The screen says which keys enter, a device of the folder too, and which no more, and takes the word `repair`. Then the
+   password is written, beside the old one first.
 5. PC: the system is copied into the store of the disk, which stays open.
 6. Server, `mend`: `nixos-install`, the start read back, and only then, when a key leaves, `monad-boot retire` and the old
    generations deleted. The keys are read again: it is another process.
