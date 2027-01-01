@@ -176,6 +176,50 @@ func TestAFileOfNobodyGoesAfterADay(t *testing.T) {
 	}
 }
 
+// TestAServerKeepsTheFileOfALostHistory is a device that has nothing to put in its place, and
+// one whose folder names no other either.
+func TestAServerKeepsTheFileOfALostHistory(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	before := server.names()
+	one.device.Git("update-ref", "-d", shared)
+	for _, when := range []string{"with no history", "with nobody else"} {
+		for range 3 {
+			one.rounds()
+		}
+		if after := server.names(); !slices.Equal(before, after) {
+			t.Errorf("%s the server had %v, and has %v", when, before, after)
+		}
+		one.saysOnly(when)
+		one.device.Delete(device.Place(lap))
+	}
+}
+
+// TestADeviceThatDoesNotReadMayOpen is the only other one, written by a newer version: what it
+// may open stays.
+func TestADeviceThatDoesNotReadMayOpen(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	before := server.names()
+	one.device.Write(device.Place(lap), `{"version": 99}`)
+	one.signs("lap is newer")
+	for range 2 {
+		one.rounds()
+	}
+	if after := server.names(); !slices.Equal(before, after) {
+		t.Errorf("the server had %v, and has %v", before, after)
+	}
+	if said := strings.Join(one.says(), ""); strings.Contains(said, "nobody else could open it") {
+		t.Errorf("it says %q", said)
+	}
+}
+
 // TestAFileThatDoesNotOpenIsTriedAgain is a wrong file under a right name, then the right one:
 // three times, and three more a day later.
 func TestAFileThatDoesNotOpenIsTriedAgain(t *testing.T) {

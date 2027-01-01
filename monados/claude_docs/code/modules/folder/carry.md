@@ -39,8 +39,8 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 2. The file: a `git bundle` under a note, a change that this device signs over the last one. age seals it for the `opens` of every other
    device and stick. A new one each day says that it is there.
 3. Its name is a hash of the key, then of the file: one listing says what is new, with no name.
-4. It goes up under another name, synced, then renamed; then older ones go. One of a device not in the folder goes after a day: it
-   may be new.
+4. It goes up under another name, synced, then renamed; then older ones go. Its last one goes only when its history says that no
+   other opens it, and each device file reads. One of a device not in the folder goes after a day: it may be new.
 5. Each new file is taken. One that does not open has three tries a day from each server. When this PC lacks something, the owner reads it, and
    each file has its tries again once mended. Facts say it, never a program's words, which who left the file may choose: a
    key, room in the history, 1 GiB on the disk.
