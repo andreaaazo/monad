@@ -525,21 +525,21 @@ steps:
 {{- end }}
 {{- test.Assert "no step of the job measure of monados-benchmarks.yml says that a benchmark with no entry failed, or it can miss it: give one step the if steps.run.outcome == 'failure', since the conclusion of that run is success, and make it run scripts/ci/missed-measure with ${BENCHMARK} and ${RUNNER_TEMP}/run.log" (eq (data.ToJSON $told) (coll.Slice "steps.run.outcome == 'failure'" `scripts/ci/missed-measure "${BENCHMARK}" "${RUNNER_TEMP}/run.log"` | data.ToJSON)) }}
 {{- test.Assert "the step run of the job measure of monados-benchmarks.yml does not keep its whole log for scripts/ci/missed-measure: end it with 2>&1 | tee and ${RUNNER_TEMP}/run.log" (strings.HasSuffix ` 2>&1 | tee "${RUNNER_TEMP}/run.log"` $kept) }}
-{{- range $half := coll.Slice "nix" "programs" }}
-{{-   template "held" (coll.Slice "ci.yml" $half "runs its half of the unit tests" (printf `
+{{- range $part := coll.Slice "builds" "nix" "python" }}
+{{-   template "held" (coll.Slice "ci.yml" $part "runs its part of the unit tests" (printf `
 steps:
   - uses: actions/checkout
     with:
       persist-credentials: false
   - uses: ./.github/actions/setup
   - run: task test:unit:%s
-` $half)) }}
-{{-   $own := tmpl.Exec "task" (coll.Slice "monados" "test:unit") | strings.ReplaceAll `/test/unit"` (printf `/test/unit %s"` $half) }}
-{{-   test.Assert (printf "test:unit:%s of monados/Taskfile.yml is not test:unit with the argument %s: a test of the PC can miss CI" $half $half) (eq (tmpl.Exec "task" (coll.Slice "monados" (printf "test:unit:%s" $half))) $own) }}
+` $part)) }}
+{{-   $own := tmpl.Exec "task" (coll.Slice "monados" "test:unit") | strings.ReplaceAll `/test/unit"` (printf `/test/unit %s"` $part) }}
+{{-   test.Assert (printf "test:unit:%s of monados/Taskfile.yml is not test:unit with the argument %s: a test of the PC can miss CI" $part $part) (eq (tmpl.Exec "task" (coll.Slice "monados" (printf "test:unit:%s" $part))) $own) }}
 {{- end }}
 {{- $unit := tmpl.Exec "task" (coll.Slice "root" "test:unit") }}
 {{- $others := strings.ReplaceAll `"monados:test:unit"` `"monados:test:unit:nix"` $unit }}
-{{- test.Assert "test:unit:nix and test:unit:programs of Taskfile.yml do not run, between them, what test:unit does, so a test of the PC can miss CI: give the first the commands of test:unit, with monados:test:unit:nix for monados:test:unit, and the second monados:test:unit:programs alone" (and (ne $others $unit) (eq (tmpl.Exec "task" (coll.Slice "root" "test:unit:nix")) $others) (eq (tmpl.Exec "task" (coll.Slice "root" "test:unit:programs")) `{"cmds":[{"task":"monados:test:unit:programs"}]}`)) }}
+{{- test.Assert "test:unit:nix, test:unit:builds and test:unit:python of Taskfile.yml do not run, between them, what test:unit does, so a test of the PC can miss CI: give the first the commands of test:unit, with monados:test:unit:nix for monados:test:unit, and each other monados:test:unit:builds or monados:test:unit:python alone" (and (ne $others $unit) (eq (tmpl.Exec "task" (coll.Slice "root" "test:unit:nix")) $others) (eq (tmpl.Exec "task" (coll.Slice "root" "test:unit:builds")) `{"cmds":[{"task":"monados:test:unit:builds"}]}`) (eq (tmpl.Exec "task" (coll.Slice "root" "test:unit:python")) `{"cmds":[{"task":"monados:test:unit:python"}]}`)) }}
 {{- $keeps := "keeps each entry of the histories of the benchmarks" }}
 {{- template "held" (coll.Slice "ci.yml" "commits" $keeps `
 steps:

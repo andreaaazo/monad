@@ -23,6 +23,8 @@ let
 
   inherit (config.monad.nix) repository;
 
+  inherit (config.monad) users;
+
   inherit (import ./report.nix { inherit config lib; }) aes memoryBytes;
 
   noMemory = "The facter report lists no physical memory, so the swap file has no size.";
@@ -123,6 +125,16 @@ let
       )
     '';
 
+  owner = lib.optionals users.enable (
+    let
+      person = config.users.users.${users.name};
+    in
+    [
+      "X-mount.owner=${toString person.uid}"
+      "X-mount.group=${toString config.users.groups.${person.group}.gid}"
+    ]
+  );
+
   dataSubvolumes =
     disk: root: compress: extra:
     lib.listToAttrs (
@@ -130,7 +142,7 @@ let
         kind:
         lib.nameValuePair kind.name {
           mountpoint = "${root}/${kind.dir}";
-          mountOptions = btrfs disk compress ++ hardened ++ extra;
+          mountOptions = btrfs disk compress ++ hardened ++ owner ++ extra;
         }
       ) (held disk)
     );
