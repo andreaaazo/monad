@@ -226,9 +226,17 @@ func TestTheOthersTakeAPutOutWithTheFolderThatItsOwnerChose(t *testing.T) {
 	if _, err := desk.one.PutsOut(t.Context(), parts(loss(), true)); err != nil {
 		t.Fatal(err)
 	}
-	bed.hears(desk)
+	said := says(bed.hears(desk))
 	if !bed.is(lost) || !bed.holds("flake.nix", "NEEDS") {
 		t.Fatal("bed takes a folder of which nothing can be made")
+	}
+	bed.shuts("lost")
+	want := "desk put lost out of your folder, so this machine gives it nothing more. It leaves " +
+		"the folder here once that change comes in. Until then what it writes may still come in: " +
+		"type no nh os switch before. If lost is yours, put out the one that is not: type sudo " +
+		"monad-folder put-out, and its name."
+	if !slices.Contains(said, want) {
+		t.Errorf("bed says %q", said)
 	}
 	ground, err := desk.one.Ground(t.Context())
 	if err != nil {
@@ -244,10 +252,11 @@ func TestTheOthersTakeAPutOutWithTheFolderThatItsOwnerChose(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	said := bed.hears(desk)
+	said = says(bed.hears(desk))
 	if bed.is(lost) || bed.is(lostHost) || bed.holds("flake.nix", "NEEDS") {
-		t.Fatalf("bed holds %s and says %+v", bed.Git("ls-tree", "-r", "--name-only", shared), said)
+		t.Fatalf("bed holds %s and says %q", bed.Git("ls-tree", "-r", "--name-only", shared), said)
 	}
+	bed.shuts()
 }
 
 // TestACutLeavesTheRestToTheSameWord pulls the plug before each step of a put-out in a folder
