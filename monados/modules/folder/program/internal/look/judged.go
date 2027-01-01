@@ -108,7 +108,7 @@ func (look *Look) judged(ctx context.Context, seen *looked, state string) (*verd
 
 // makes is what a copy of the folder makes. One with a private key makes nothing.
 func (look *Look) makes(ctx context.Context, copied string) (map[string]string, error) {
-	held, err := privates(copied)
+	held, err := privates(copied, nil)
 	if err != nil {
 		return nil, err
 	}

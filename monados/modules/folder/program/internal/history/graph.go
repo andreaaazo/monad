@@ -447,13 +447,13 @@ func (history *History) Weigh(ctx context.Context, state string) error {
 	if err != nil {
 		return fmt.Errorf(unread, err)
 	}
-	entries, sum, most, largest := split(listed), 0, 0, ""
+	entries, sum, most, heaviest := split(listed), 0, 0, ""
 	for _, entry := range entries {
 		meta, file, _ := strings.Cut(entry, "\t")
 		if has, readErr := strconv.Atoi(strings.Fields(meta)[size]); readErr == nil {
 			sum += has
 			if has > most {
-				most, largest = has, file
+				most, heaviest = has, file
 			}
 		}
 	}
@@ -461,7 +461,7 @@ func (history *History) Weigh(ctx context.Context, state string) error {
 	case len(entries) > mostFiles:
 		return ErrMany
 	case sum > mostBytes:
-		return fmt.Errorf("%w, the largest in %s", ErrMany, largest)
+		return fmt.Errorf(largest, ErrMany, heaviest)
 	default:
 		return nil
 	}

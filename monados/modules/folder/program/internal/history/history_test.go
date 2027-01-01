@@ -230,6 +230,36 @@ func TestLeavesOutWhatABuildLeft(t *testing.T) {
 	}
 }
 
+// TestLeavesOutWhatIsLargeAndNew is a folder that holds too much: what stays here is the largest
+// that
+// the others do not have, and no more than it takes.
+func TestLeavesOutWhatIsLargeAndNew(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	for file, size := range map[string]int64{
+		"a film": 100 << 20, "a longer film": 150 << 20, "copied": 1 << 40, "notes": 10 << 20,
+		host: 120 << 20,
+	} {
+		device.Write(file, "")
+		if err := os.Truncate(filepath.Join(device.Folder, file), size); err != nil {
+			t.Fatal(err)
+		}
+	}
+	left, err := kept.Left(t.Context())
+	if err != nil || !slices.Equal(left.Large, []string{"a longer film"}) {
+		t.Fatalf("it leaves out %+v: %v", left, err)
+	}
+	if err = os.Truncate(filepath.Join(device.Folder, host), 240<<20); err != nil {
+		t.Fatal(err)
+	}
+	left, err = kept.Left(t.Context())
+	if err != nil || !slices.Equal(left.Large, []string{"a longer film", "a film"}) {
+		t.Fatalf("beside a large one of the others it leaves out %+v: %v", left, err)
+	}
+}
+
 // TestRefusesALinkBesideTheStore is one that no build of Nix leaves.
 func TestRefusesALinkBesideTheStore(t *testing.T) {
 	t.Parallel()

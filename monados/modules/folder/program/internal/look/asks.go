@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -125,8 +126,13 @@ func (look *Look) does(file string) string {
 }
 
 // keys names the private keys in the folder: a history keeps what it once held.
-func (look *Look) keys() ([]notice.Notice, error) {
-	found, err := privates(look.Folder)
+func (look *Look) keys(ctx context.Context) ([]notice.Notice, error) {
+	stays, leftErr := look.History.Left(ctx)
+	if leftErr != nil && !errors.Is(leftErr, history.ErrFile) &&
+		!errors.Is(leftErr, history.ErrMany) {
+		return nil, leftErr
+	}
+	found, err := privates(look.Folder, stays.Large)
 	if err != nil || len(found) == 0 {
 		return nil, err
 	}
@@ -139,15 +145,16 @@ func (look *Look) keys() ([]notice.Notice, error) {
 }
 
 // privates is each file of a folder with a private key. What another device gives is asked the
-// same as what is here, or one file that only this folder finds would stop each later look.
-func privates(folder string) ([]string, error) {
+// same as what is here, or one file that only this folder finds would stop each later look. Some
+// files are not read: those that no device gets, which may be larger than the memory.
+func privates(folder string, unread []string) ([]string, error) {
 	var found []string
 
 	pattern := regexp.MustCompile(`(?m)` + private)
 	err := fs.WalkDir(os.DirFS(folder), ".", func(
 		file string, entry fs.DirEntry, err error,
 	) error {
-		if err != nil || !entry.Type().IsRegular() {
+		if err != nil || !entry.Type().IsRegular() || slices.Contains(unread, file) {
 			return err
 		}
 		content, err := os.ReadFile(filepath.Join(folder, file))

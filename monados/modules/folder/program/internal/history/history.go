@@ -53,6 +53,7 @@ const (
 	indexed     = "index"
 	input       = "--stdin"
 	lists       = "rev-list"
+	largest     = "%w, the largest in %s"
 	listTree    = "ls-tree"
 	locked      = ".lock"
 	logged      = "logs"
@@ -326,32 +327,37 @@ func (history *History) Here(ctx context.Context) (string, error) {
 	return tree, nil
 }
 
-// Left is what Here leaves out. Any thing that is no plain file is refused, but a link into the store
-// of Nix, and so is one in the place of what the others have: left out, it would take that from
-// them. For the same reason a file that they have is never too large.
+// Left is what Here leaves out. Any thing that is no plain file is refused, but a link into the
+// store of Nix, and so is one in the place of what the others have: left out, it would take that
+// from them. For the same reason a file that they have is refused once it is too large, and named
+// all the same.
 func (history *History) Left(ctx context.Context) (*Left, error) {
+	left := &Left{}
 	links, sizes, err := history.walked()
-	if err != nil {
-		return nil, err
-	}
 	sum := 0
 	for _, size := range sizes {
 		sum += size
 	}
-	if len(links) == 0 && sum <= mostBytes {
-		return &Left{}, nil
+	if err != nil || len(links) == 0 && sum <= mostBytes {
+		return left, err
 	}
 	given, err := history.held(ctx)
 	if err != nil {
-		return nil, err
+		return left, err
 	}
+	isGiven := func(file string) bool { return slices.Contains(given, file) }
+	left.Large = larger(sizes, sum, isGiven)
 	for _, link := range links {
 		if failed := history.ofBuild(link, given); failed != nil {
-			return nil, failed
+			return left, failed
 		}
 	}
+	left.Links = links
+	if at := slices.IndexFunc(left.Large, isGiven); at >= 0 {
+		return left, fmt.Errorf(largest, ErrMany, left.Large[at])
+	}
 
-	return &Left{Large: larger(sizes, sum, given), Links: links}, nil
+	return left, nil
 }
 
 // Midway says whether the owner is in the middle of a merge, or of the like: what the
@@ -441,51 +447,21 @@ func (history *History) held(ctx context.Context) ([]string, error) {
 	return history.Files(ctx, shared)
 }
 
-// walked is each link of the folder, and how many bytes each file holds. A thing that is neither, nor a
-// folder, is refused.
-func (history *History) walked() (links []string, sizes map[string]int, err error) {
-	sizes = make(map[string]int)
-
-	err = fs.WalkDir(os.DirFS(history.folder), ".", func(
-		file string, entry fs.DirEntry, err error,
-	) error {
-		switch {
-		case err != nil:
-			return err
-		case entry.Type() == fs.ModeSymlink:
-			links = append(links, file)
-		case path.Base(file) == pointer && file != pointer,
-			!entry.IsDir() && !entry.Type().IsRegular():
-			return fmt.Errorf(about, file, ErrFile)
-		case !entry.IsDir() && !IsLeft(file) && !strings.HasPrefix(file+"/", pointer+"/"):
-			state, stateErr := entry.Info()
-			if stateErr == nil {
-				sizes[file] = int(state.Size())
-			}
-		default:
-		}
-
-		return nil
-	})
-
-	return links, sizes, err
-}
-
-// larger is the files to leave out, the largest first, until the rest is no more than the others take:
-// none of those that they have.
-func larger(sizes map[string]int, sum int, given []string) []string {
+// larger is the files to leave out, the largest first, until the rest is no more than the others
+// take. Those that they have come last.
+func larger(sizes map[string]int, sum int, isGiven func(file string) bool) []string {
 	var large []string
-	for _, file := range slices.SortedFunc(maps.Keys(sizes), func(one, other string) int {
+	files := slices.SortedFunc(maps.Keys(sizes), func(one, other string) int {
 		return cmp.Or(cmp.Compare(sizes[other], sizes[one]), cmp.Compare(one, other))
-	}) {
-		if sum <= mostBytes {
-			break
-		}
-		if !slices.Contains(given, file) {
+	})
+	slices.SortStableFunc(files, func(one, other string) int {
+		return strings.Compare(strconv.FormatBool(isGiven(one)), strconv.FormatBool(isGiven(other)))
+	})
+	for _, file := range files {
+		if sum > mostBytes {
 			large, sum = append(large, file), sum-sizes[file]
 		}
 	}
-	slices.Sort(large)
 
 	return large
 }
@@ -504,6 +480,16 @@ func (history *History) ofBuild(link string, given []string) error {
 	}
 
 	return nil
+}
+
+// weight is how many bytes a file gives to a state: none, when a look leaves it out.
+func weight(file string, entry fs.DirEntry) int {
+	state, err := entry.Info()
+	if err != nil || entry.IsDir() || IsLeft(file) || strings.HasPrefix(file+"/", pointer+"/") {
+		return 0
+	}
+
+	return int(state.Size())
 }
 
 // point writes in the folder where its history is, as Git reads it: in the folder
@@ -571,6 +557,33 @@ func (history *History) unbegun(ctx context.Context, locks []string) error {
 	}
 
 	return failed
+}
+
+// walked is each link of the folder, and how many bytes each file holds. A thing that is neither,
+// nor a
+// folder, is refused.
+func (history *History) walked() (links []string, sizes map[string]int, err error) {
+	sizes = make(map[string]int)
+
+	err = fs.WalkDir(os.DirFS(history.folder), ".", func(
+		file string, entry fs.DirEntry, err error,
+	) error {
+		switch {
+		case err != nil:
+			return err
+		case entry.Type() == fs.ModeSymlink:
+			links = append(links, file)
+		case path.Base(file) == pointer && file != pointer,
+			!entry.IsDir() && !entry.Type().IsRegular():
+			return fmt.Errorf(about, file, ErrFile)
+		default:
+			sizes[file] = weight(file, entry)
+		}
+
+		return nil
+	})
+
+	return links, sizes, err
 }
 
 // begun takes away a log that tells of no more than one change. A longer one is of a name that
