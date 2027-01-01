@@ -70,7 +70,6 @@ func (look *Look) parted(ctx context.Context, taking *taking, gift *gift, why er
 		return err
 	}
 	look.lists(taking.from, outs)
-	delete(look.shut.Heard, taking.from)
 
 	return why
 }
@@ -169,8 +168,10 @@ func keyOf(file string, content []byte) string {
 // machine, only the owner knows: each is believed in this alone, as it ends with the commit, and
 // this machine goes on hearing them all. A look that did not come to the others knows nothing new.
 func (look *Look) closes(ctx context.Context) ([]notice.Notice, error) {
+	until := ""
 	if len(look.shut.Outs) > 0 {
-		if err := look.outlive(ctx); err != nil {
+		var err error
+		if until, err = look.outlive(ctx); err != nil {
 			return nil, err
 		}
 	}
@@ -184,7 +185,7 @@ func (look *Look) closes(ctx context.Context) ([]notice.Notice, error) {
 		})
 	}
 	for _, name := range slices.Sorted(maps.Keys(look.shut.Outs)) {
-		said = append(said, shutting(name, look.shut.Outs[name], look.shut.Heard))
+		said = append(said, shutting(name, until, look.shut.Outs[name]))
 	}
 	if !look.isThrough {
 		return said, nil
@@ -193,31 +194,31 @@ func (look *Look) closes(ctx context.Context) ([]notice.Notice, error) {
 	return said, look.shut.Keep(look.State)
 }
 
-// outlive drops what those say who went out of the folder since.
-func (look *Look) outlive(ctx context.Context) error {
+// outlive drops what those say who went out of the folder since, and is what the owner has to know
+// of who gets nothing until they are out. While a commit by hand waits nothing comes of anybody;
+// with none, what such a device writes does.
+func (look *Look) outlive(ctx context.Context) (until string, err error) {
 	tips, err := look.History.Tips(ctx)
 	if err != nil {
-		return err
+		return "", err
 	}
 	files, err := look.History.Files(ctx, tips.Shared)
 	if err != nil {
-		return err
+		return "", err
 	}
 	look.shut.Forgets(func(by string) bool {
 		return !slices.Contains(files, device.Place(by))
 	})
-
-	return nil
-}
-
-// shutting is the line of a device that gets nothing. While a commit by hand waits nothing comes of
-// anybody; while a word alone cannot come, which is not one that was heard over a commit, what the
-// device writes does.
-func shutting(name string, out *place.Out, heard map[string]string) notice.Notice {
-	who, until := strings.Join(out.By, ", "), ""
-	if slices.ContainsFunc(out.By, func(by string) bool { return heard[by] == "" }) {
+	if tips.Own == tips.Shared {
 		until = "Until then what it writes may still come in: type no nh os switch before. "
 	}
+
+	return until, nil
+}
+
+// shutting is the line of a device that gets nothing.
+func shutting(name, until string, out *place.Out) notice.Notice {
+	who := strings.Join(out.By, ", ")
 	text := who + " put " + name + " out of your folder, so this machine gives it nothing more. " +
 		"It leaves the folder here once that change comes in. " + until + "If " + name +
 		" is yours, put out the one that is not"

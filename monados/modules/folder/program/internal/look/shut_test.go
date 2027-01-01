@@ -256,6 +256,40 @@ func TestTheOldKeyGetsNothingUnderAnotherQuestion(t *testing.T) {
 	bed.shuts()
 }
 
+// TestWarnsOfASwitchWhileNoCommitWaits is who is out elsewhere and still in here: what it writes
+// comes in when no commit by hand waits, however its put-out was heard, and a switch would build
+// it. The next change of the one that said so is refused, so that nothing of it is heard again.
+func TestWarnsOfASwitchWhileNoCommitWaits(t *testing.T) {
+	t.Parallel()
+
+	for _, waits := range []bool{true, false} {
+		homes := house(t, "desk", "bed", "sofa")
+		desk, bed, sofa := homes[0], homes[1], homes[2]
+		if !waits {
+			bed.waits()
+		}
+		desk.puts(sofa)
+		bed.stand.ill = waits
+		bed.hears(desk)
+		if waits {
+			bed.waits()
+		} else {
+			bed.Git("reset", "--quiet", "--hard", shared)
+		}
+		desk.tells(bed, desk.Git("-c", "commit.gpgsign=false", "commit-tree", "-p", shared,
+			"-m", "nobody signed it", shared+"^{tree}"))
+		bed.stand.ill = false
+		bed.looks()
+		said := says(bed.looks())
+		bed.shuts("sofa")
+		if slices.ContainsFunc(said, func(text string) bool {
+			return strings.Contains(text, "type no nh os switch before")
+		}) == waits {
+			t.Errorf("a commit waits, %v: it says %q", waits, said)
+		}
+	}
+}
+
 // TestWhoIsOutGetsNothingWhileNothingIsJudged is a put-out and another key with no commit that
 // waits, which cannot come yet; a commit by hand that waits from then on changes nothing of it.
 func TestWhoIsOutGetsNothingWhileNothingIsJudged(t *testing.T) {
@@ -501,11 +535,7 @@ func TestAPutOutThatCannotComeStillShuts(t *testing.T) {
 	bed.Git("reset", "--quiet", "--hard", shared)
 	bed.stand.ill = true
 	bed.looks()
-	if said := says(bed.looks()); !slices.ContainsFunc(said, func(text string) bool {
-		return strings.Contains(text, "type no nh os switch before")
-	}) {
-		t.Errorf("once no commit waits it says %q", said)
-	}
+	bed.looks()
 	bed.shuts("sofa")
 	bed.stand.ill = false
 	bed.looks()
