@@ -47,14 +47,14 @@ the firmware, on a newer nixpkgs where it was 1207 (`nix path-info --closure-siz
 
 - `man` came with `nixos-option`, never as a command: no page was installed.
 - `test:host` fails when one of them is back on a server, and names it (any path named `source`):
-  only a build knows the whole system, so no unit test can. Its size: `claude_docs/code/tests/vm.md`.
+  only a build knows the whole system, so no unit test can. Its size: `claude_docs/code/tests/size.md`.
 
 ## Rejected
 
 | Option | Why not |
 | --- | --- |
 | The four lines in `core/`, undone by the slices of a workstation | nothing there turns the fingerprint reader on again: the workstation would lose it |
-| `system.forbiddenDependenciesRegexes`, which refuses Python in the build | a service written in Python would stop the updates of its server |
+| `system.forbiddenDependenciesRegexes`, which refuses Python in the build | a service written in Python would stop the updates of its server; Perl alone is refused so, in `core/` (ADR 0095) |
 | `hardware.facter.enable = false` | with it go the modules of the disks and of the network card |
 
 ## Open points

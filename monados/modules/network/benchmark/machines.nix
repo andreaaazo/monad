@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{
+  lib,
+  ruler,
+  slices,
+  ...
+}:
 let
   accessPoint =
     {
@@ -122,7 +127,8 @@ let
             NixOS = lib.version;
             Linux = config.boot.kernelPackages.kernel.version;
             iwd = config.networking.wireless.iwd.package.version;
-          };
+          }
+          // ruler ./machines.nix;
         };
         systemPackages = [
           pkgs.iperf3

@@ -45,7 +45,6 @@ Read it before you lean on a number; who changes a benchmark rewrites its row. A
 
 - A loss of speed: only a `fixed` result opens an entry, so three times slower within the limits leaves no trace (trial).
 - A red run: it is refused, and the page keeps the numbers of the last green entry.
-- A change of the code that measures, or of the Firefox written: each showed as a gain.
 - A page is one run on one processor; some differences change with it, as the large write of a laptop.
 
 ## Green with no measure

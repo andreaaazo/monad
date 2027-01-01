@@ -37,7 +37,7 @@ let
       erofs-utils
       inputs
       installShellFiles
-      (lib.getBin jq)
+      jq.dev
       libcap-text-verifier
       makeShellWrapper
       python3

@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The disks of a workstation at the start
 
-Which disks a workstation opens beside another monadOS, and what it does without one of its
-own (ADR 0134). The code: `layout.nix`, `missing.nix`.
+Which disks a workstation opens beside another monadOS, what it does without one of its
+own (ADR 0134), and whose its data folders are. The code: `layout.nix`, `missing.nix`.
 
 ## Which disk opens
 
@@ -43,6 +43,19 @@ own (ADR 0134). The code: `layout.nix`, `missing.nix`.
   (trial). With the disk back, a restart mounts it, writable.
 - A disk that dies while the system runs is not this case: its mount stays, and fails.
 
+## Whose the data folders are
+
+- disko makes each subvolume as `root`. `X-mount.owner` and `X-mount.group`, options of `mount`, give its top
+  folder to the person at the format, at each start and at the switch that adds them, a remount (`hook_owner.c`,
+  util-linux 2.42.4): never what is in it, nor its mode (trial).
+- By number: at the format and before userborn the name does not exist, and `mount` then refuses the disk (trial).
+- A chown that fails, on a file system gone read-only, leaves it mounted and the start goes on (trial).
+- The person for all four: no slice installs a program of its own account. libvirt's QEMU runs as `root`, and
+  it keeps the owner of a pool that is there (`libvirtd.nix`; `virfile.c`, 12.8.0). Ollama's service
+  has an account of its own (`ollama.nix`): its slice gives it a folder inside.
+- Rejected: `systemd-tmpfiles`, as for `/persist/monad`. Nothing orders it after a `nofail` mount, so it
+  would meet the locked folder below.
+
 ## A disk that changed name
 
 - A USB case, or another controller, changes the name in `by-id`; the initrd has the drivers of
@@ -54,6 +67,9 @@ own (ADR 0134). The code: `layout.nix`, `missing.nix`.
 
 ## Open points
 
+- systemd-tmpfiles refuses a path that goes from a folder of the person into one of another account
+  (`chase.c`, systemd 262.2): a slice whose service keeps its data deeper than one level there must
+  make it another way.
 - Not tried: a real firmware, a real USB case, the download of `nixos-install --flake`.
 - The notice stays until the restart, also when the disk is mounted by hand.
 - Two disks with one name in `by-id`: ADR 0109.
