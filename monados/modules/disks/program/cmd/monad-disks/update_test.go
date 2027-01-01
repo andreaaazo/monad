@@ -6,6 +6,7 @@
 package main
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -34,6 +35,31 @@ func TestNoUpdateStartsWhileADiskEnters(t *testing.T) {
 		if said != test.want || code != test.code {
 			t.Errorf("run() = %d, %q, want %d, %q", code, said, test.code, test.want)
 		}
+	}
+}
+
+func TestAChangeRunsWithItsTurn(t *testing.T) {
+	t.Parallel()
+
+	held := false
+	host := &sets.Host{Take: func() (func() error, string, error) {
+		held = true
+
+		return func() error {
+			held = false
+
+			return errStep
+		}, "", nil
+	}}
+	failure := alone(host, func() error {
+		if !held {
+			t.Error("the change runs without its turn")
+		}
+
+		return nil
+	})
+	if held || !errors.Is(failure, errStep) {
+		t.Errorf("alone() = %v, holds the turn: %t", failure, held)
 	}
 }
 
