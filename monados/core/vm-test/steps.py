@@ -582,6 +582,7 @@ def break_a_version(read: Read) -> list[str]:
 AUTO = "/nix/var/nix/gcroots/auto/asked"
 KEEPS = "/nix/var/nix/gcroots/whole"
 OLDER = "/nix/var/nix/profiles/system-0-link"
+WIDE = r"'.\{80\}'"
 REPAIR = "nix-store --verify --check-contents --repair"
 FORGET = "nix-env --profile /nix/var/nix/profiles/system --delete-generations 0"
 STARTS = "systemctl start nix-leftovers.service 2>/dev/null"
@@ -632,8 +633,7 @@ def mend_a_version(read: Read) -> list[str]:
             "with-an-older-version-lost": (after(f"{GONE} {OLDER}"), "failed"),
             "names-the-older": (says(OLDER), "1"),
             "wider-than-a-terminal": (
-                f"{told} | grep --invert-match https | awk 'length > 79'"
-                " | wc --lines",
+                f"{told} | grep --invert-match https | grep --count {WIDE}",
                 "0",
             ),
             "with-the-older-given-up": (
