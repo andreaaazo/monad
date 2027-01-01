@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -29,7 +30,7 @@ import (
 )
 
 const (
-	each        = "f"
+	letter      = "f"
 	hosts       = "hosts/"
 	evaluates   = "--eval"
 	expression  = "--expr"
@@ -86,7 +87,7 @@ func (nix *Nix) Read(ctx context.Context, folder string) (said *Said, err error)
 	}
 	places := make(map[string]string, len(held))
 	for place, file := range held {
-		places[each+strconv.Itoa(place)] = file
+		places[letter+strconv.Itoa(place)] = file
 	}
 	beside, err := os.MkdirTemp(folder, "reads-")
 	if err != nil {
@@ -134,19 +135,35 @@ func (nix *Nix) Write(ctx context.Context, value any) ([]byte, error) {
 	return written, nil
 }
 
-// one asks what a single file says.
-func (nix *Nix) one(
+// each asks these files one by one, and is why some of them do not read. Each has a short time
+// first, and the ones that did not end twice as long then: some that never end take no time from
+// the others, whatever their names.
+func (nix *Nix) each(
 	ctx context.Context,
-	output, name string,
+	output string,
+	names []string,
 	all map[string]json.RawMessage,
-) error {
-	const some = 4
+) map[string]error {
+	const first = 32
 
-	var says json.RawMessage
-	err := nix.soon(ctx, nix.Wait/some, output+"."+name, &says)
-	all[name] = says
+	failed := make(map[string]error)
+	apart, end := nix.within(ctx, nix.Wait)
+	defer end()
 
-	return err
+	for wait := nix.Wait / first; len(names) > 0; wait *= 2 {
+		names = slices.DeleteFunc(names, func(name string) bool {
+			var says json.RawMessage
+			failed[name] = nix.soon(apart, wait, output+"."+name, &says)
+			all[name] = says
+
+			return !errors.Is(failed[name], ErrSlow)
+		})
+		if apart.Err() != nil {
+			break
+		}
+	}
+
+	return failed
 }
 
 // reads is what each of these files says by its name in an output. Only when one of them does
@@ -161,15 +178,12 @@ func (nix *Nix) reads(
 		Unread: make(map[string]error),
 	}
 	all := make(map[string]json.RawMessage)
-	asks := func(string) error { return nil }
+	failed := make(map[string]error)
 	if nix.soon(ctx, nix.Wait, output, &all) != nil {
-		apart, end := nix.within(ctx, nix.Wait)
-		defer end()
-
-		asks = func(name string) error { return nix.one(apart, output, name, all) }
+		failed = nix.each(ctx, output, slices.Sorted(maps.Keys(places)), all)
 	}
 	for name, file := range places {
-		err := asks(name)
+		err := failed[name]
 		if err == nil {
 			err = said.takes(file, all[name])
 		}

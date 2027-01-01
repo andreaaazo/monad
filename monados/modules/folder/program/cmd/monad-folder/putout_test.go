@@ -68,7 +68,10 @@ const (
 
 // asNix stands for Nix: the lock that a network gives, a folder that does not evaluate but with
 // the lock of a thief, and a server that lets in each key of its files.
-const asNix = `case "$*" in
+const asNix = `greedy() {
+	! grep -q -s GREEDY "$@" || [ -e "$folder/devices/lap.json" ] || kill -9 $$
+}
+case "$*" in
 *'?dir='*)
 	for last; do :; done
 	folder=${last#path:}
@@ -83,6 +86,9 @@ const asNix = `case "$*" in
 		[ -z "$one" ] || [ ".${name#?}" = "$one\"" ] || continue
 		! grep -q UNREAD "$file" || [ ! -e PLAN.strict ] ||
 			{ echo "error: ${file#"$folder"/} is no data" >&2; exit 1; }
+		[ "$file" != "$folder/people/ghost/person.nix" ] || greedy "$file"
+		! grep -q TRAPPED "$file" || [ ! -e "$folder/trap" ] || [ -e "$folder/devices/lap.json" ] ||
+			{ echo 'error: it does not read' >&2; exit 1; }
 		! grep -q SAYS "$file" || [ ! -e PLAN.says ] ||
 			{ printf 'error: old\n\nlap is out.\nNow type: nh os switch\n' >&2; exit 1; }
 		[ ! -e PLAN.strict ] || says=$(sed 's/.*TURNS //' "$file")
@@ -112,6 +118,7 @@ run*) mv PLAN.next PLAN; [ ! -e PLAN.sealed ] || cp PLAN.sealed TREE/SECRET ;;
 	folder=${folder%%#*}
 	! grep -q -r BROKEN "$folder" || grep -q eeee "$folder/flake.lock" ||
 		{ echo 'error: why' >&2; exit 1; }
+	greedy "$folder/flake.nix"
 	! grep -q -s WITHLAP "$folder/flake.nix" || [ -e "$folder/devices/lap.json" ] ||
 		{ echo 'error: lap is needed' >&2; exit 1; }
 	echo KEPT ;;

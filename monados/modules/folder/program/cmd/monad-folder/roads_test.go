@@ -42,6 +42,7 @@ const (
 	makesNone = "without lap nothing can be made of your folder"
 	cannotGo  = "\nIt cannot just go: " + makesNone + ". Who has lap may have done that.\n"
 	neededBy  = "Nix says of it: \"desk does not evaluate: error: lap is needed\""
+	notMade   = "Nix says of it: \"desk does not evaluate: error: why\""
 	ghost     = "people/ghost/person.nix"
 )
 
@@ -145,12 +146,12 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 		"nothing can be made of it": {
 			files: map[string]string{"hosts/vader/BROKEN": "BROKEN\n"},
 			types: "yes\n" + ages + "yes\n",
-			ends: "nothing can be made of it: desk does not evaluate: error: why. Your key stays " +
+			ends: "nothing can be made of it: " + notMade + ". Your key stays " +
 				"closed, and no server is updated. Mend it in FOLDER, then type again: sudo " +
 				"monad-folder put-out lap",
 			says: []string{
-				lockOld + "desk does not evaluate: error: why" + goesBack,
-				"\nNothing can be made of it so: desk does not evaluate: error: why\nTo see how, ",
+				lockOld + notMade + goesBack,
+				"\nNothing can be made of it so: " + notMade + "\nTo see how, ",
 			},
 		},
 		"what breaks it goes back": {
@@ -277,7 +278,7 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 				yesNow + cannotGo +
 					neededBy + "\n" + day + "\nlap is out.\n",
 				"   1  flake.nix: whose code your machines run\n",
-				"\nNothing can be made of it so: desk does not evaluate: error: lap is needed\n",
+				"\nNothing can be made of it so: " + neededBy + "\n",
 			},
 		},
 		"a flake.nix that needs it, never": {
@@ -344,7 +345,7 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 			says: []string{
 				cannotGo + "Nix says of it: \"" + alice + " does not evaluate: error: " + alice +
 					" is no data\"\n",
-				"\nNothing can be made of it so: " + alice + " does not evaluate: ",
+				"\nNothing can be made of it so: Nix says of it: \"" + alice + " does not ",
 			},
 		},
 		"its key under another name": {
@@ -818,6 +819,44 @@ func TestTheWordsOfAThiefAreAQuote(t *testing.T) {
 	if err == nil || !strings.HasSuffix(err.Error(), "\n"+words) ||
 		!strings.Contains(printed, "\n"+words+"\n"+day) {
 		t.Fatalf("it says %s: %v", printed, err)
+	}
+}
+
+// TestANixThatTheKernelEndsIsAReason is what takes all the memory once the PC is out, in
+// flake.nix and in a person: the owner reads the list all the same, also when they type it
+// again.
+//
+//nolint:paralleltest // It sets PATH.
+func TestANixThatTheKernelEndsIsAReason(t *testing.T) {
+	for file, number := range map[string]string{"flake.nix": "1", ghost: "3"} {
+		one := theft(t, nil, map[string]string{file: `{"a":"GREEDY"}`})
+		_, err := one.puts("lap", "yes\n2026-12-30\nno\n")
+		if err == nil || err.Error() != stays || one.gives()[came] != "" {
+			t.Errorf("%s: at the list it ends with %v", file, err)
+		}
+		printed, err := one.puts("lap", "2026-12-30\n"+number+"\nyes\nyes\n")
+		if err != nil || !strings.Contains(printed, "be made of it so: Nix says of it: ") ||
+			strings.Contains(one.gives()[file], "GREEDY") ||
+			len(one.installed()) == 0 {
+			t.Errorf("%s: typed again it says %s: %v", file, printed, err)
+		}
+	}
+}
+
+// TestAKeyThatShowsOnlyInTheTreeGoesToo is a person whose file holds the key of the PC and does
+// not read while another file is there: once that one goes, it reads, and the key goes with the
+// rest.
+//
+//nolint:paralleltest // It sets PATH.
+func TestAKeyThatShowsOnlyInTheTreeGoesToo(t *testing.T) {
+	one := theft(t, nil, map[string]string{
+		bob: `{"sshKeys":{"mine":"ssh lapA","TRAPPED":"ssh bobB"}}`, "trap": "1\n",
+	})
+	printed, err := one.puts("lap", "yes\n2026-12-30\n4\nyes\nyes\n")
+	gives := one.gives()
+	if err != nil || gives["trap"] != "" || strings.Contains(gives[bob], "lapA") ||
+		!strings.Contains(gives[bob], "bobB") || !strings.Contains(printed, "bob/mine") {
+		t.Errorf("the others get bob as %s, and it says %s: %v", gives[bob], printed, err)
 	}
 }
 

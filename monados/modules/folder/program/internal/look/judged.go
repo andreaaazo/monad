@@ -118,7 +118,8 @@ func (look *Look) judged(ctx context.Context, seen *looked, state string) (*verd
 }
 
 // soon is the verdict on a state, in time for the owner who waits for it at a command of this
-// machine: someone else may have written what never ends.
+// machine. Someone else may have written what never ends, or what takes all the memory until the
+// kernel ends Nix: that is a reason which the owner reads, as each other one.
 func (look *Look) soon(
 	ctx context.Context,
 	seen *looked,
@@ -132,6 +133,9 @@ func (look *Look) soon(
 
 		return failed
 	})
+	if err != nil && ctx.Err() == nil && !judge.IsLater(err) {
+		err = fmt.Errorf("the folder %w: %w", judge.ErrLater, err)
+	}
 
 	return made, err
 }

@@ -41,11 +41,11 @@ func TestALockThatSomeoneElseMayHaveWrittenCountsForNothing(t *testing.T) {
 		},
 		"no end": {
 			trusted: before, newest: newest, endless: true, lock: before, revision: "aaaa",
-			late: "the folder cannot be judged now: Nix did not end in 1s",
+			late: `Nix says of it: "the folder cannot be judged now: Nix did not end in 1s"`,
 		},
 		"no machine": {
 			trusted: before, newest: broken, on: before, lock: before,
-			revision: "aaaa", late: "bed does not evaluate: why",
+			revision: "aaaa", late: `Nix says of it: "bed does not evaluate: why"`,
 		},
 		"no input": {
 			trusted: before, newest: `{"nodes":{"root":{}},"root":"root"}`, on: before,
@@ -111,8 +111,8 @@ func TestAStopGivesNoLock(t *testing.T) {
 	}
 }
 
-// TestTheGroundHoldsWhatALookLeavesOut is a file that the others have by a name of ours, one that
-// the owner is writing, and one that they took away.
+// TestTheGroundHoldsWhatALookLeavesOut is a file that the others have by a name of ours, one
+// that the owner is writing, and one that they took away.
 func TestTheGroundHoldsWhatALookLeavesOut(t *testing.T) {
 	t.Parallel()
 
@@ -130,8 +130,8 @@ func TestTheGroundHoldsWhatALookLeavesOut(t *testing.T) {
 	}
 }
 
-// TestTheFolderBecomesWhatItsOwnerApproved is a tree that takes back a word of the owner, an edit
-// of another device and what a look leaves out, and one that leaves what the owner writes.
+// TestTheFolderBecomesWhatItsOwnerApproved is a tree that takes back a word of the owner, an
+// edit of another device and what a look leaves out, and one that leaves what the owner writes.
 func TestTheFolderBecomesWhatItsOwnerApproved(t *testing.T) {
 	t.Parallel()
 
@@ -221,8 +221,8 @@ func TestAFolderWithNoHistoryBecomesItToo(t *testing.T) {
 	}
 }
 
-// TestTellsWhatADeviceWrote is each file that its changes wrote, by each key that it ever had, and
-// that is still there.
+// TestTellsWhatADeviceWrote is each file that its changes wrote, by each key that it ever had,
+// and that is still there.
 func TestTellsWhatADeviceWrote(t *testing.T) {
 	t.Parallel()
 

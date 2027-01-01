@@ -15,6 +15,7 @@ import (
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
 
@@ -82,17 +83,17 @@ func (look *Look) Ground(ctx context.Context) (*Ground, error) {
 }
 
 // Refuses is why the folder cannot become a state, or nothing.
-func (look *Look) Refuses(ctx context.Context, state string) (string, error) {
+func (look *Look) Refuses(ctx context.Context, state string) (*StayError, error) {
 	seen, err := look.remember()
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	err = look.fits(ctx, seen, look.Host, state)
-	if stays, isStay := errors.AsType[*stayError](err); isStay {
-		return stays.why, nil
+	err = explained(look.fits(ctx, seen, look.Host, state))
+	if stays, isStay := errors.AsType[*StayError](err); isStay {
+		return stays, nil
 	}
 
-	return "", err
+	return nil, err
 }
 
 // Renews gives a state the newest monadOS, on a lock that the owner had before someone else
@@ -112,7 +113,10 @@ func (look *Look) Renews(ctx context.Context, state string, trusted []byte) (*Re
 		return &Renewed{Late: late}, nil
 	}
 	if old != nil && late == "" {
-		late, err = look.Refuses(ctx, newest.State)
+		stays, failed := look.Refuses(ctx, newest.State)
+		if err = failed; stays != nil {
+			late = notice.Quoted(stays.Why)
+		}
 	}
 	if late == "" {
 		return newest, err
@@ -234,11 +238,14 @@ func (look *Look) Copy(ctx context.Context, state, into string) error {
 	return err
 }
 
-// reason is what an error says, or nothing for none.
+// reason is what an error says, or nothing for none. What is no word of ours is a quote.
 func reason(err error) string {
-	if err == nil {
+	switch {
+	case err == nil:
 		return ""
+	case errors.Is(err, errInput), errors.Is(err, errLine):
+		return err.Error()
+	default:
+		return notice.Quoted(err.Error())
 	}
-
-	return err.Error()
 }

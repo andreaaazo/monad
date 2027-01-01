@@ -22,6 +22,7 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
 
@@ -322,8 +323,36 @@ func (state *state) back(ctx context.Context, word *request, found *offer) (err 
 	isBack := func(file string) bool { return slices.Contains(word.Back, file) }
 	found.Tree, err = state.History.Over(ctx, found.Tree, found.Base, isBack,
 		func(file, _ string) bool { return isBack(file) })
+	if err != nil {
+		return err
+	}
 
-	return err
+	return state.cleans(ctx, word, found)
+}
+
+// cleans takes the keys that went out of the tree once more: what a file says may hang on another
+// one, so one may say only here that it holds one. A file that is written again hangs on none.
+func (state *state) cleans(ctx context.Context, word *request, found *offer) error {
+	const most = 20
+
+	for range most {
+		tree := state.at(found.Tree)
+		files, err := tree.loses(ctx, nil, word.went.publics)
+		if err != nil || len(files) == 0 {
+			return err
+		}
+		names, err := tree.holds(ctx, word.went.publics)
+		if err != nil {
+			return err
+		}
+		found.Goes = alone(append(found.Goes, names...))
+		found.Tree, err = state.History.With(ctx, found.Tree, files)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 // before finds the folder before the day that was asked, and what of the device is in it. When
@@ -450,24 +479,42 @@ func (state *state) differs(ctx context.Context, found *offer) error {
 	return errors.Join(err, state.misses(ctx, found))
 }
 
-// lets is why a tree still lets in who holds a key that went, or nothing: another device has it,
-// or a server lets it in, or nobody of its own person. Each server is asked what it makes of all
-// its files, whichever of them says it.
+// lets is why a tree still lets in who holds a key that went, or nothing: another device or a
+// person has it, or a server lets it in, or nobody of its own person. Each server is asked what it
+// makes of all its files, whichever of them says it.
 func (state *state) lets(ctx context.Context, given *settings, went *gone) (string, error) {
 	now, err := state.devices(ctx)
 	if err != nil {
 		return "", err
 	}
-	for _, key := range went.others {
-		if len(now[key]) > 0 {
-			return now[key][0] + " holds a key of " + went.name, nil
-		}
+	names, err := state.holds(ctx, went.publics)
+	if err != nil {
+		return "", err
 	}
+	holders := make([]string, 0, len(names))
+	for _, name := range names {
+		holders = append(holders, people+owner(name)+person)
+	}
+	for _, key := range went.others {
+		holders = append(holders, now[key]...)
+	}
+	if len(holders) > 0 {
+		return holders[0] + " holds a key of " + went.name, nil
+	}
+
+	return state.admit(ctx, given, went)
+}
+
+// admit is why a server of the tree lets in a key that went, or nobody of its own person.
+func (state *state) admit(
+	ctx context.Context,
+	given *settings,
+	went *gone,
+) (why string, err error) {
 	servers, err := state.servers(ctx, went.name)
 	if err != nil || len(servers) == 0 {
 		return "", err
 	}
-	why := ""
 	err = state.Copy(ctx, state.of, given.tree())
 	for _, name := range slices.Sorted(maps.Keys(servers)) {
 		if err == nil && why == "" {
@@ -495,7 +542,7 @@ func (state *state) enters(
 		return "", ctx.Err()
 	}
 	if err != nil {
-		return err.Error(), nil //nolint:nilerr // Its owner reads why, and chooses again.
+		return notice.Quoted(err.Error()), nil
 	}
 	all := slices.Concat(slices.Collect(maps.Values(enter))...)
 	if slices.ContainsFunc(slices.Concat(went.publics, went.signers), func(key string) bool {
@@ -516,14 +563,20 @@ func (state *state) makes(ctx context.Context, word *request, found *offer) erro
 	if err != nil {
 		return err
 	}
-	if word.Since == 0 {
-		if found.Tree, err = state.without(ctx, word.went); err == nil {
-			found.Changed, err = state.Touched(ctx, found.Tree, word.went.signers)
-		}
-
+	from := state
+	if word.Since != 0 {
+		from = state.at(found.Here)
+	}
+	found.Tree, err = from.without(ctx, word.went)
+	if err == nil {
+		err = state.cleans(ctx, word, found)
+	}
+	if err != nil {
 		return err
 	}
-	if found.Tree, err = state.at(found.Here).without(ctx, word.went); err != nil {
+	if word.Since == 0 {
+		found.Changed, err = state.Touched(ctx, found.Tree, word.went.signers)
+
 		return err
 	}
 
@@ -641,6 +694,16 @@ func (word *request) takes(
 		found.Stays = append(found.Stays, others(seen)...)
 	default:
 	}
+}
+
+// holds is the names by which people have one of these keys.
+func (state *state) holds(ctx context.Context, publics []string) ([]string, error) {
+	keys, err := state.keys(ctx)
+	maps.DeleteFunc(keys, func(_, public string) bool {
+		return !slices.Contains(publics, bare(public))
+	})
+
+	return slices.Sorted(maps.Keys(keys)), err
 }
 
 // knownFirst is each file that differs, first the ones that were there before the day: a person
@@ -770,8 +833,12 @@ func (state *state) refuses(
 	if len(news) == 0 {
 		judged = state.of
 	}
-	if why, failed := state.Refuses(ctx, judged); failed != nil || why != "" {
-		return why, failed
+	stays, err := state.Refuses(ctx, judged)
+	if err != nil {
+		return "", err
+	}
+	if stays != nil {
+		return notice.Quoted(stays.Why), nil //nolint:nilerr // Its owner reads why, and chooses.
 	}
 	if len(news)+len(went.publics)+len(went.signers) == 0 {
 		return "", nil

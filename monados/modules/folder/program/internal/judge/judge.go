@@ -224,8 +224,11 @@ func Wrong(what, why string) error {
 // says before it may be a word of the folder.
 func explain(what string, err error) error {
 	ended, failed := errors.AsType[*command.EndError](err)
-	if !failed || ended.Code != 1 {
+	if !failed {
 		return fmt.Errorf("%s: %w", what, err)
+	}
+	if ended.Code != 1 {
+		return fmt.Errorf(because, what, ErrLater, "Nix was stopped, as when the memory is full")
 	}
 	why := reason(ended.Said)
 	for _, words := range []string{

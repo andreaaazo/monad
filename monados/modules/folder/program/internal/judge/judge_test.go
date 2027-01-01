@@ -344,7 +344,8 @@ func TestGivesNoVerdictOfANixThatEnds(t *testing.T) {
 
 	for _, end := range []string{"kill -TERM $$", "kill -KILL $$", "exit 2"} {
 		nix, _ := stand(t, end)
-		if _, err := nix.Makes(t.Context(), "/x"); err == nil || errors.Is(err, judge.ErrMachine) {
+		_, err := nix.Makes(t.Context(), "/x")
+		if !judge.IsLater(err) || !strings.Contains(err.Error(), "Nix was stopped") {
 			t.Errorf("%s: %v", end, err)
 		}
 	}

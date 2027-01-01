@@ -678,16 +678,13 @@ func (given *settings) starts(ctx context.Context) error {
 	return err
 }
 
-// said is the words of Nix, on one line and as a quote, or nothing.
+// said is the words of Nix, or nothing.
 func (hold *hold) said() string {
-	const most = 160
-
 	if hold.says == "" {
 		return ""
 	}
-	words := []rune(strings.Join(strings.Fields(hold.says), " "))
 
-	return "Nix says of it: \"" + string(words[:min(most, len(words))]) + "\"\n"
+	return notice.Quoted(hold.says) + "\n"
 }
 
 // ownersOf is the public half of each key that takes a reader off some files. They come in

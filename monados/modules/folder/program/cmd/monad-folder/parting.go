@@ -285,8 +285,8 @@ func (state *state) past(ctx context.Context, name string, found *parting) error
 	found.Went = slices.DeleteFunc(slices.Sorted(maps.Keys(keys)), func(key string) bool {
 		return slices.Contains(found.Keys, key)
 	})
-	why, err := state.Refuses(ctx, state.of)
-	found.Alone = why != ""
+	stays, err := state.Refuses(ctx, state.of)
+	found.Alone = stays != nil && stays.IsWrong
 
 	return err
 }
