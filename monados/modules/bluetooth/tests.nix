@@ -5,6 +5,7 @@
 {
   lib,
   machine,
+  onEachRole,
   workstation,
   ...
 }:
@@ -15,6 +16,17 @@ let
     .config.hardware.bluetooth.settings.General.FastConnectable;
 in
 {
+  testKeepsThePairingsOfAWorkstation = {
+    expr = onEachRole (
+      config: lib.elem "/var/lib/bluetooth" config.monad.persistence.directories
+    );
+    expected = {
+      cloud = false;
+      server = false;
+      workstation = true;
+    };
+  };
+
   testListensOftenWhenFast = {
     expr = fastConnectable "fast";
     expected = true;

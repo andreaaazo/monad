@@ -252,7 +252,7 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 				events := append([]event{{runs(before), 0}}, test.events...)
 
 				said, asked := watched(t, "", events, nil)
-				if (asked - test.at).Abs() > 2*interval {
+				if (asked - test.at).Abs() > 2*time.Second {
 					t.Errorf("restarted after %s, not %s", asked, test.at)
 				}
 
@@ -297,7 +297,7 @@ func TestATrialGoesBackUnlessItIsConfirmed(t *testing.T) {
 			t.Parallel()
 			synctest.Test(t, func(t *testing.T) {
 				said, asked := watched(t, before, test.events, nil)
-				if (asked-test.at).Abs() > 2*interval ||
+				if (asked-test.at).Abs() > 2*time.Second ||
 					!slices.Equal(said, append(test.said, forced)) {
 					t.Errorf("restarted after %s, not %s: %q", asked, test.at, said)
 				}
@@ -337,14 +337,14 @@ func TestAVersionRunsSinceItsSwitchEnds(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		watched(t, "", []event{
 			{runs(before), 0},
-			{sees(before), 2 * interval},
+			{sees(before), 2 * time.Second},
 			{switches, time.Minute},
 			{runs(second), 2 * time.Minute},
 			{sees(before), 3 * time.Minute},
 			{ends, 4 * time.Minute},
 			{sees(second), 4*time.Minute + 200*time.Millisecond},
 			{runs(before), 5 * time.Minute},
-			{sees(before), 5*time.Minute + interval},
+			{sees(before), 5*time.Minute + time.Second},
 			{runs(second), 6 * time.Minute},
 			{func(t *testing.T, proc string) {
 				t.Helper()
@@ -398,7 +398,7 @@ func TestALongStartTakesNothingFromTheMinutes(t *testing.T) {
 		events := []event{{runs(before), 12 * time.Minute}, {runs(second), 13 * time.Minute}}
 
 		said, asked := watched(t, "", events, syscall.EPERM)
-		if (asked - 23*time.Minute).Abs() > 2*interval {
+		if (asked - 23*time.Minute).Abs() > 2*time.Second {
 			t.Errorf("restarted after %s, not 10 minutes after the test", asked)
 		}
 
@@ -604,7 +604,7 @@ func TestATrialInPlaceThatRunsNothingRestarts(t *testing.T) {
 		time.Sleep(time.Hour)
 		synctest.Wait()
 
-		if (asked.after - later - 10*time.Minute).Abs() > 2*interval {
+		if (asked.after - later - 10*time.Minute).Abs() > 2*time.Second {
 			t.Errorf("it restarted after %s, not 10 minutes after the disk opened", asked.after)
 		}
 
@@ -762,7 +762,7 @@ func returned(
 		}
 
 		one, after := ways[done-1], time.Since(asked.begun)
-		if (after-one.at).Abs() > 2*interval || limit != server.limit {
+		if (after-one.at).Abs() > 2*time.Second || limit != server.limit {
 			t.Errorf("it goes back after %s, not %s, within %s", after, one.at, limit)
 		}
 
@@ -827,7 +827,7 @@ func happen(t *testing.T, server *machine, begun time.Time, events []event) {
 	go server.watch()
 
 	for _, one := range events {
-		time.Sleep(one.at + (interval+brisk)/2 - time.Since(begun))
+		time.Sleep(one.at + 550*time.Millisecond - time.Since(begun))
 		one.change(t, server.proc)
 	}
 }

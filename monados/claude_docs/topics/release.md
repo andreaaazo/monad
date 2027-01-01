@@ -59,7 +59,7 @@ Three speeds, so each new test has its place (the user decided):
   result. Rejected: one matrix for all the long tests.
 - Once it has measured, Measure checks out the latest `main` beside its commit, adds the run
   to the history there and hands on that file, since `main` can have got an entry during the
-  run (ADR 0073). A fault of these steps holds `stable` back, as one of the measure does.
+  run (ADR 0073); a red run too, marked (ADR 0264). A fault of these steps holds `stable` back.
 - Propose has a branch for each commit, `benchmarks/<name>-<commit>`: on one for each
   benchmark, the next result would replace one still open. One that cannot merge waits for
   the owner (`../CONTRIBUTING.md`).
