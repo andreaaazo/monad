@@ -14,9 +14,7 @@
               rm --recursive -- "$out"/lib/firmware/{mellanox,mrvl/prestera,qcom}
               find "$out" -xtype l -delete
             '';
-        microcode-amd = prev.microcode-amd.override {
-          inherit (prev) linux-firmware;
-        };
+        microcode-amd = prev.microcode-amd.override { inherit (prev) linux-firmware; };
       })
     ];
   };
