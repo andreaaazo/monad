@@ -99,7 +99,7 @@ func TestAPCGoesOutOnAYes(t *testing.T) {
 		"nix-instantiate --eval --strict --json --option pure-eval true --expr " + workers + "\n",
 		" --argstr lib /the/lib --argstr value {\"sshKeys\":{}}\n",
 		"nix --extra-experimental-features nix-command flakes eval --read-only " +
-			"--no-write-lock-file --no-eval-cache --json path:" + one.desk.Folder +
+			"--no-update-lock-file --no-eval-cache --json path:" + one.desk.Folder +
 			"#lib.secrets.plan\n",
 	} {
 		if !strings.Contains(one.told(""), asked) {
