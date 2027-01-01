@@ -782,7 +782,7 @@ func begin(t *testing.T) *story {
 func (story *story) expect(kind notice.Kind, text string, files ...string) {
 	story.tb.Helper()
 
-	said := story.look()
+	said := others(story.look())
 	if len(said) != 1 || said[0].Kind != kind || said[0].Text != text ||
 		strings.Join(said[0].Files, " ") != strings.Join(files, " ") {
 		story.tb.Fatalf("it says %+v, not %s of %v:\n%s", said, kind, files, text)
@@ -832,11 +832,11 @@ func (story *story) look() []notice.Notice {
 	return said
 }
 
-// quiet looks, and wants nothing to say.
+// quiet looks, and wants nothing to say beyond who came in and who went.
 func (story *story) quiet() {
 	story.tb.Helper()
 
-	if said := story.look(); len(said) > 0 {
+	if said := others(story.look()); len(said) > 0 {
 		story.tb.Fatalf("it says %+v", said)
 	}
 }

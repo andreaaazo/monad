@@ -29,7 +29,7 @@ const (
 	Behind Kind = "behind"
 	// Broken says that a machine does not evaluate with the change.
 	Broken Kind = "broken"
-	// Came says that a device came in lately, and who let it in.
+	// Came says that a device came in or went out lately, and by whose word.
 	Came Kind = "came"
 	// Clash says that two devices wrote the same lines apart.
 	Clash Kind = "conflict"

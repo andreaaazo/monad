@@ -26,7 +26,6 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
-	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
@@ -55,8 +54,8 @@ var (
 		"To see why, type: journalctl --unit monad-folder-key")
 	errEnded = errors.New("it was stopped before its end")
 	errUsage = errors.New(
-		"usage: sudo monad-folder let-in, on a machine of your folder: it lets in " +
-			"the new one that is near it",
+		"usage, on a machine of your folder: sudo monad-folder let-in lets in the new one " +
+			"that is near it, sudo monad-folder put-out <name> takes a device out",
 	)
 )
 
@@ -66,6 +65,8 @@ type settings struct {
 	Folder string `json:"folder"`
 	Host   string `json:"host"`
 	Kept   string `json:"kept"`
+	// Lib is the library of nixpkgs, which writes a file of data.
+	Lib string `json:"lib"`
 	// Meet is how this device meets the others, or nothing when it is alone.
 	Meet *meeting `json:"meet"`
 	// Meets holds the public half of the key by which the others meet it.
@@ -79,6 +80,7 @@ type settings struct {
 	apart *syscall.SysProcAttr
 	file  string
 	root  string
+	names []string
 
 	// Carry is how this device enters the servers that carry the folder.
 	Carry meet.Door `json:"carry"`
@@ -129,13 +131,20 @@ func main() {
 func run(ctx context.Context, words []string) error {
 	const count = 2
 
+	given := settings{}
+	if len(words) > count && (words[1] == updatesWord ||
+		words[1] == putsOut && len(words) == count+1) {
+		words, given.names = words[:count], words[count:]
+	}
 	if len(words) != count {
 		return errUsage
 	}
 	does, known := map[string]func(context.Context, *settings) error{
 		admitWord: admit, "call": call, "carry": carry, "give": give, "hear": hear,
-		letsIn: letIn, lookWord: looks,
-		seekWord: seek, standsWord: stands, stoppedWord: stops, "visit": visit,
+		leavesWord: leaves,
+		letsIn:     letIn, lookWord: looks, putsOut: putOut, putsWord: puts, readersWord: readers,
+		seekWord: seek, standsWord: stands, stoppedWord: stops,
+		updatesWord: updates, "visit": visit,
 	}[words[1]]
 	if !known {
 		return errUsage
@@ -145,13 +154,12 @@ func run(ctx context.Context, words []string) error {
 		return fmt.Errorf("the settings: %w", err)
 	}
 
-	var given settings
 	if err = json.Unmarshal(content, &given); err != nil {
 		return fmt.Errorf("the settings do not read: %w", err)
 	}
 
 	given.apart, given.file, given.root = tunnel.Private(), words[0], root
-	if words[1] != letsIn {
+	if !slices.Contains([]string{letsIn, putsOut, updatesWord}, words[1]) {
 		limited, end := context.WithTimeout(ctx, longest)
 		defer end()
 
@@ -240,7 +248,10 @@ func once(ctx context.Context, given *settings) error {
 }
 
 // holding does something with the folder while no other program of it works.
-func (given *settings) holding(ctx context.Context, does func(one *look.Look) error) (err error) {
+func (given *settings) holding(
+	ctx context.Context,
+	does func(one *look.Look) error,
+) (err error) {
 	release, err := place.Hold(filepath.Join(given.State, "held"))
 	if err != nil {
 		return err
@@ -265,7 +276,7 @@ func (given *settings) holding(ctx context.Context, does func(one *look.Look) er
 
 	return does(&look.Look{
 		Folder: given.Folder, History: kept, Host: given.Host, Own: own, State: given.State,
-		Judge:  &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix},
+		Judge:  given.judge(),
 		Limits: look.Limits{Hold: holds, Read: reads}, Run: given.Run,
 	})
 }

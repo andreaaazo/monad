@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `internal/history/` | Git: `history.go` reads and copies states, `sign.go` signs, `visit.go` gives and takes, `sealed.go` packs |
 | `internal/{rights,arrival}/` | `claude_docs/code/modules/folder/joining.md` |
 | `internal/judge/` | which system each machine of a folder gets, by `nix eval`, and which one this machine keeps |
-| `internal/device/` | `devices/<name>.json` |
+| `internal/{device,data}/` | `devices/<name>.json`, `*.nix` |
 | `internal/{tunnel,meet}/` | `claude_docs/code/modules/folder/meet.md`; `carry.md` |
 | `internal/notice/` | `notices.json`, for the owner, and `notices.txt` for a terminal: `?` for a letter that one obeys |
 | `internal/{command,place}/` | how a program runs, with no variable of the shell; a file put in place whole, and the hold |
@@ -42,7 +42,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - A verdict is kept in `looked.json` by the name of the state, so a folder that waits costs no evaluation. Only an exit 1 of Nix is one: else
   the next look asks again.
-- `--read-only`: 2.4 s for a machine, not 3.3, and 630 MiB (measured), so one process for each.
+- `--read-only`: 2.4 s for a machine, not 3.3, and 630 MiB (measured): one process each.
 
 ## The history
 
@@ -59,7 +59,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## What others may rely on
 
-- `notices.json`: a list of `kind`, `text`, one line, and `files`, written whole at each look.
+- `notices.json`: a list of `kind`, `text`, one line, and `files`, written whole at each look. A name in what to type goes
+  through `notice.Typed`: another device chose it.
 - `devices/<name>.json`, version 1: `signs`, `meets`, `person`, `opens` of a workstation, `opens` of a stick, `address`, `identity` of a
   server. A new field joins it; an unknown version is refused by name, and the file stays.
 

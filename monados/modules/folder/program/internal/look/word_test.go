@@ -6,6 +6,7 @@
 package look_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"maps"
@@ -94,7 +95,7 @@ func TestTheSameDeviceTwiceIsNothingNew(t *testing.T) {
 }
 
 // TestEachTerminalSaysWhoCameIn is what a program that lets a device in cannot hide: on each
-// device, by whom, for a day of looks, or until it is out.
+// device, by whom, for a day of looks, or until it is out. Then they say that it went.
 func TestEachTerminalSaysWhoCameIn(t *testing.T) {
 	t.Parallel()
 
@@ -109,12 +110,21 @@ func TestEachTerminalSaysWhoCameIn(t *testing.T) {
 			texts = append(texts, one.Text)
 		}
 		for place, name := range want {
-			who, by, _ := strings.Cut(name, " ")
-			want[place] = who + " came into your folder, let in by " + by +
-				". If you do not mean it, type in the folder: git rm --quiet devices/" + who +
-				".json && git commit --message '" + who + " is not mine'"
+			who, teller, _ := strings.Cut(name, " ")
+			if out, isOut := strings.CutPrefix(teller, "-"); isOut {
+				want[place] = who + " went out of your folder, put out by " + out +
+					". If you do not mean it, do \"If It Was Not Lost\" of installer/README.md, " +
+					"which begins with this, in the folder: git restore --source="
+
+				continue
+			}
+			want[place] = who + " came into your folder, let in by " + teller +
+				". If you do not mean it, type: sudo monad-folder put-out " + who
 		}
-		if !slices.Equal(texts, want) {
+		if !slices.EqualFunc(texts, want, func(text, begins string) bool {
+			return text == begins ||
+				strings.HasSuffix(begins, "=") && strings.HasPrefix(text, begins)
+		}) {
 			t.Fatalf("%s says %q, not %q", home.name, texts, want)
 		}
 	}
@@ -132,10 +142,11 @@ func TestEachTerminalSaysWhoCameIn(t *testing.T) {
 	says(lap, "lamp bed", "sofa bed")
 	late := filepath.Join(desk.State, "came.json")
 	content, err := os.ReadFile(late)
-	if err != nil || string(content) != `{"sofa":{"by":"desk","looks":1439}}` {
+	if err != nil || string(content) != `{"sofa":{"by":"desk","in":true,"looks":1439}}` {
 		t.Fatalf("desk goes on to say %s: %v", content, err)
 	}
-	if err = os.WriteFile(late, []byte(`{"sofa":{"by":"desk","looks":1}}`), 0o600); err != nil {
+	content = bytes.Replace(content, []byte("1439"), []byte("1"), 1)
+	if err = os.WriteFile(late, content, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	says(desk, "sofa desk")
@@ -147,7 +158,71 @@ func TestEachTerminalSaysWhoCameIn(t *testing.T) {
 	lap.Git("commit", "--quiet", "--message", "sofa is not mine")
 	lap.looks()
 	lap.looks()
-	says(lap, "lamp bed")
+	says(lap, "lamp bed", "sofa -lap")
+	lap.puts(bed)
+	if err = lap.one.Lets(t.Context(), arriving("sofa", trial.New(t).Key)); err != nil {
+		t.Fatal(err)
+	}
+	says(lap, "bed -lap", "lamp bed", "sofa lap")
+}
+
+// TestAThiefThatPutsAnotherOutIsNamed is one that does it before it is put out itself, by a
+// change of its own, beside honest edits, or in a join: the others take its word, and say whose
+// it was. The line that they print brings that one back, and nothing else.
+func TestAThiefThatPutsAnotherOutIsNamed(t *testing.T) {
+	t.Parallel()
+
+	const file, machine = "devices/bed.json", "hosts/bed/host.nix"
+
+	for what, puts := range map[string]func(desk, stolen *home) string{
+		"alone": func(_, _ *home) string { return "" },
+		"beside an honest edit": func(_, stolen *home) string {
+			stolen.edits(person, "k2 = 2", "k2 = honest")
+
+			return ""
+		},
+		"in a join": func(desk, stolen *home) string {
+			stolen.edits(person, "k2 = 2", "k2 = honest")
+			stolen.keeps()
+			desk.edits("flake.nix", "{ }", "{ desk }")
+			desk.keeps()
+			stolen.hears(desk)
+			stolen.keeps()
+
+			return stolen.without("bed", shared+"^1", shared+"^2")
+		},
+	} {
+		homes := house(t, "desk", "lap", "bed", "thief")
+		desk, lap, bed, stolen := homes[0], homes[1], homes[2], homes[3]
+		if join := puts(desk, stolen); join != "" {
+			stolen.tells(lap, join)
+		} else {
+			stolen.Delete("hosts/bed")
+			stolen.puts(bed)
+			lap.hears(stolen)
+		}
+		lap.looks()
+		lap.switches()
+		said := lap.looks()
+		if len(said) != 1 || lap.is(file) || lap.is(machine) ||
+			!strings.HasPrefix(said[0].Text, "bed went out of your folder, put out by thief. ") {
+			t.Fatalf("%s: lap says %+v", what, said)
+		}
+		lap.shell(said[0].Text, "in the folder: ")
+		lap.keeps()
+		lap.keeps()
+		bed.edits(person, "k3 = 3", "k3 = bed")
+		bed.keeps()
+		for range 2 {
+			bed.hears(lap)
+			lap.hears(bed)
+		}
+		if !alike(lap, bed) || !lap.is(file) || !lap.is(machine) ||
+			!lap.holds(person, "k3 = bed") ||
+			lap.holds(person, "k2 = honest") != (what != "alone") {
+			t.Fatalf("%s: bed is not back: lap says %+v, bed %+v", what, lap.looks(), bed.looks())
+		}
+	}
 }
 
 // TestSaysWhoLetItInThoughOutSince is a device that let another in, and that the same news
@@ -163,8 +238,8 @@ func TestSaysWhoLetItInThoughOutSince(t *testing.T) {
 	desk.hears(bed)
 	desk.puts(bed)
 	said := lap.hears(desk)
-	if lap.is("devices/bed.json") || len(said) != 1 ||
-		!strings.HasPrefix(said[0].Text, "lamp came into your folder, let in by bed. ") {
+	if lap.is("devices/bed.json") || len(said) != 2 ||
+		!strings.HasPrefix(said[1].Text, "lamp came into your folder, let in by bed. ") {
 		t.Fatalf("lap says %+v", said)
 	}
 }
@@ -173,20 +248,34 @@ func TestSaysWhoLetItInThoughOutSince(t *testing.T) {
 func TestANameHidesNoCommand(t *testing.T) {
 	t.Parallel()
 
-	const file = "devices/a';id'.json"
+	const name = "a';id'"
 
 	homes := house(t, "desk", "thief")
 	desk, stolen := homes[0], homes[1]
-	if err := stolen.one.Lets(t.Context(), arriving("a';id'", trial.New(t).Key)); err != nil {
+	if err := stolen.one.Lets(t.Context(), arriving(name, trial.New(t).Key)); err != nil {
 		t.Fatal(err)
 	}
 	said := desk.hears(stolen)
-	if len(said) != 1 || !desk.is(file) {
+	if len(said) != 1 {
 		t.Fatalf("desk says %+v", said)
 	}
-	line := strings.Split(said[0].Text, "type in the folder: ")[1]
-	if printed := desk.Shell(line); strings.Contains(printed, "uid=") || desk.is(file) {
-		t.Fatalf("%s does %s", line, printed)
+	typed := desk.shell(
+		"sudo() { printf %s \"$*\"; }; "+strings.Split(said[0].Text, "type: ")[1],
+		"",
+	)
+	if typed != "monad-folder put-out "+name {
+		t.Fatalf("%s types %s", said[0].Text, typed)
+	}
+	desk.Delete("devices/" + name + ".json")
+	desk.means("it is not mine")
+	desk.looks()
+	said = desk.looks()
+	if len(said) != 1 {
+		t.Fatalf("desk says %+v", said)
+	}
+	desk.shell(said[0].Text, "in the folder: ")
+	if !desk.is("devices/" + name + ".json") {
+		t.Fatalf("%s brings nothing back", said[0].Text)
 	}
 }
 
@@ -222,12 +311,34 @@ func TestEachLineToTypeKeepsANameWhole(t *testing.T) {
 	says("type in the folder: git show 'refs/monad/aside:notes/a;id'. ")
 }
 
-// TestSaysWhoseWordAQuoteIs is a device that bed let in, while lap and bed changed one line
-// apart: lap takes the device alone, by the word of bed, and desk has that from lap.
+// TestTheWayBackOutlivesOtherNews is a device that went, and another that came after it: the
+// line that brings the first back is still of the state that held it.
+func TestTheWayBackOutlivesOtherNews(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	desk.puts(bed)
+	if err := desk.one.Lets(t.Context(), arriving("sofa", trial.New(t).Key)); err != nil {
+		t.Fatal(err)
+	}
+	said := desk.looks()
+	if len(said) != 2 || !strings.HasPrefix(said[0].Text, "bed went out of your folder") {
+		t.Fatalf("desk says %+v", said)
+	}
+	desk.shell(said[0].Text, "in the folder: ")
+	if !desk.is("devices/bed.json") || !desk.is("devices/sofa.json") {
+		t.Fatalf("%s brings nothing back, or takes the new one away", said[0].Text)
+	}
+}
+
+// TestSaysWhoseWordAQuoteIs is a device that bed let in and one that it put out, while lap and
+// bed changed one line apart: lap takes the two alone, by the word of bed, and desk has them from
+// lap.
 func TestSaysWhoseWordAQuoteIs(t *testing.T) {
 	t.Parallel()
 
-	homes := house(t, "desk", "lap", "bed")
+	homes := house(t, "desk", "lap", "bed", "old")
 	desk, lap, bed := homes[0], homes[1], homes[2]
 	for _, home := range []*home{lap, bed} {
 		home.edits(person, "k1 = 1", "k1 = "+home.name)
@@ -236,6 +347,7 @@ func TestSaysWhoseWordAQuoteIs(t *testing.T) {
 	if err := bed.one.Lets(t.Context(), arriving("lamp", trial.New(t).Key)); err != nil {
 		t.Fatal(err)
 	}
+	bed.puts(homes[3])
 	lap.hears(bed)
 	for _, story := range []struct {
 		who  *home
@@ -243,17 +355,22 @@ func TestSaysWhoseWordAQuoteIs(t *testing.T) {
 		by   string
 	}{{lap, bed, "bed"}, {desk, lap, "bed (as lap says)"}} {
 		said := story.who.hears(story.from)
-		if !slices.ContainsFunc(said, func(one notice.Notice) bool {
-			return strings.HasPrefix(
-				one.Text,
-				"lamp came into your folder, let in by "+story.by+". ",
-			)
-		}) {
-			t.Errorf("%s does not say that it was %s, but %+v", story.who.name, story.by, said)
+		for _, want := range []string{
+			"lamp came into your folder, let in by ", "old went out of your folder, put out by ",
+		} {
+			if !slices.ContainsFunc(said, func(one notice.Notice) bool {
+				return strings.HasPrefix(one.Text, want+story.by+". ")
+			}) {
+				t.Errorf("%s does not say %s%s, but %+v", story.who.name, want, story.by, said)
+			}
 		}
 	}
 	if !lap.holds(person, "k1 = lap") {
 		t.Fatal("nothing clashes: the test tries no quote")
+	}
+	wrote, err := lap.one.Wrote(t.Context(), "bed")
+	if err != nil || !slices.Contains(wrote, "devices/lamp.json") {
+		t.Fatalf("lap says that bed wrote %q: %v", wrote, err)
 	}
 }
 

@@ -5,6 +5,7 @@
 {
   lib,
   pkgs,
+  server,
   workstation,
 }:
 let
@@ -14,6 +15,12 @@ let
     )
   );
 
+  files = lib.getExe (
+    lib.findSingle (package: lib.getName package == "monad-files")
+      (throw "a server has no monad-files")
+      (throw "a server has more than one monad-files")
+      server.environment.systemPackages
+  );
 in
 pkgs.runCommand "test-folder-scripts" { nativeBuildInputs = [ pkgs.age ]; } ''
   fail() {
@@ -33,5 +40,13 @@ pkgs.runCommand "test-folder-scripts" { nativeBuildInputs = [ pkgs.age ]; } ''
   ${opens} "$PWD/persist/keys/folder_age"
   cmp first persist/keys/folder_age || fail 'the key does not stay'
 
+  refuses() {
+    ! said=$(${files} 2>&1) || fail "it gives the files $1"
+    [[ $said == "monad-files: error: "*"$2"* ]] || fail "$1 it says $said"
+  }
+  unset SSH_CONNECTION
+  refuses 'on the server itself' 'type it from the PC'
+  export SSH_CONNECTION='192.0.2.1 50000 FE80::1%eth0 22'
+  refuses 'at an address of one cable' 'enter by another address'
   touch "$out"
 ''

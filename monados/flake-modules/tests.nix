@@ -58,6 +58,7 @@
       };
       test-folder-scripts = import ../modules/folder/scripts-test.nix {
         inherit lib pkgs;
+        server = config.flake.nixosConfigurations.r2d2.config;
         workstation = config.flake.nixosConfigurations.vader.config;
       };
       test-folder-stick = import ../modules/folder/stick-test.nix {

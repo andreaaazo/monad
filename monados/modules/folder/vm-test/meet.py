@@ -12,7 +12,7 @@ if TYPE_CHECKING:
 CAUGHT = "/root/caught.pcap"
 AWAITS = (
     "The folder waits for the first visit of desk, and gives nothing before. "
-    "If one is gone for good, delete its file in devices/"
+    "If one is gone for good, type: sudo monad-folder put-out <name>"
 )
 CALLED = "/run/monad-folder-call/called.json"
 CHOICES = "hosts/other/host.nix"

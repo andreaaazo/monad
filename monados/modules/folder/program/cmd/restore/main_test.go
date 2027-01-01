@@ -12,11 +12,10 @@ import (
 
 // TestTellsHowItIsTyped is each way to type it that takes no folder back.
 func TestTellsHowItIsTyped(t *testing.T) {
-	t.Parallel()
-
+	t.Setenv("MONAD_FOLDER_DOOR", `{ "account": "nobody", "port": 1 }`)
 	for typed, want := range map[string]int{
-		"--help": 0, "-h": 0, "": exitUsage, "--other": exitUsage, "a b": exitUsage,
-		"/var/empty/none": exitData,
+		"--help": 0, "-h": 0, "": exitUsage, "--other": exitUsage, "a b c": exitUsage,
+		"/var/empty/none": exitData, "/var/empty/none desk": exitData,
 	} {
 		var out strings.Builder
 		if code := run(t.Context(), strings.Fields(typed), &out); code != want {
