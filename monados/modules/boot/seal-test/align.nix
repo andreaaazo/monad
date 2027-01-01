@@ -27,7 +27,7 @@
   waits() {
     timeout 60 ${lib.getExe mirror} --roots roots --align server/1 >"$TMPDIR/mirror.log" 2>&1 &
     polls
-    flock roots true
+    flock run/lock true
     equal "$1: what the disk holds" "$(slots 1) $(<"$TMPDIR/mirror.log")" \
       "2:2 1:1  monad-boot-mirror: disk 1 waits until md holds the store whole on it: /proc/mdstat says how far it is"
   }
@@ -276,7 +276,7 @@
   equal "the highest of three records" "$(slots 1)" "10:4 3:3 "
 
   behind
-  flock roots bash -c 'touch held; sleep 2; touch released' &
+  flock run/lock bash -c 'touch held; sleep 2; touch released' &
   until [[ -e held ]]; do sleep 0.1; done
   align 1
   equal "another run at work" "$(ls released)" "released"

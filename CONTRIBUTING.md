@@ -283,12 +283,24 @@ The table of a benchmark is in the summary of its run, or in the log when it is 
 samples stay 90 days in the artifact `<name>-run-<attempt>` of that run: `run.json`, or
 `run.json.red` when it is red; one that stops before its last measure leaves none.
 
+**monadOS Compare**, started by hand, measures a change before its merge: a benchmark of two
+pushed commits, one after the other on one runner, a runner a pair, the first turned at each
+pair. The same commit twice measures the noise; under six pairs nothing is clear.
+
+```bash
+gh workflow run monados-compare.yml -f benchmark=boot -f base=<hash> -f head=<hash> -f pairs=6
+```
+
+Its table is in the summary and in the log of its job `Compare`; each run, with its log, stays 90
+days in the artifact `<benchmark>-pair-<pair>-<attempt>`. It changes no history.
+
 <!-- map: ci -->
 
 ```mermaid
 flowchart TD
     subgraph ci ["CI: every pull request, after a merge"]
         ci_alert["Alert"]
+        ci_builds["Test (builds)<br/>task test:unit:builds"]
         ci_check["Checks<br/>task check"]
         ci_commits["Commits<br/>task lint:commits<br/>task lint:title<br/>task history:check"]
         ci_gate["Gate"]
@@ -296,25 +308,27 @@ flowchart TD
         ci_list["List the hosts and the slices<br/>task test:changed"]
         ci_lock["Lockfiles<br/>task lock:check"]
         ci_nix["Test (Nix)<br/>task test:unit:nix"]
-        ci_programs["Test (programs)<br/>task test:unit:programs"]
+        ci_python["Test (Python)<br/>task test:unit:python"]
         ci_slices["VM (slices)<br/>task test:slice"]
     end
     ci_gate --> ci_alert
+    pr --> ci_builds
     pr --> ci_check
     pr --> ci_commits
+    ci_builds --> ci_gate
     ci_check --> ci_gate
     ci_commits --> ci_gate
     ci_hosts --> ci_gate
     ci_list --> ci_gate
     ci_lock --> ci_gate
     ci_nix --> ci_gate
-    ci_programs --> ci_gate
+    ci_python --> ci_gate
     ci_slices --> ci_gate
     ci_list --> ci_hosts
     pr --> ci_list
     pr --> ci_lock
     pr --> ci_nix
-    pr --> ci_programs
+    pr --> ci_python
     ci_list --> ci_slices
 
     subgraph labels ["Labels: after a merge, every hour at minute 11"]
@@ -329,6 +343,15 @@ flowchart TD
         monados_benchmarks_propose["Propose the result"]
     end
     monados_benchmarks_measure --> monados_benchmarks_propose
+
+    subgraph monados_compare ["monadOS Compare: by hand"]
+        monados_compare_list["List the pairs<br/>task compare:run"]
+        monados_compare_measure["Measure<br/>task compare:run"]
+        monados_compare_table["Compare<br/>task compare:table"]
+    end
+    monados_compare_list --> monados_compare_measure
+    monados_compare_list --> monados_compare_table
+    monados_compare_measure --> monados_compare_table
 
     subgraph monados_release_token ["monadOS Release Token: after a merge that changes .github/workflows/monados-release-token.yml or .github/workflows/monados-release.yml"]
         monados_release_token_alert["Alert"]
@@ -435,8 +458,9 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task generate` in `armorer/` for its generated files, `task annotate` for a license, `git add` for an untracked file. `out of memory`: a limit in `monados/scripts/flake/check` |
 | Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | the title is edited on GitHub, and the checks run again. No signature: [Sign Your Commits](#sign-your-commits). "Lost, changed or moved": "A Result That Cannot Merge", below |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
+| Test (builds), in the CI workflow | `task test:unit:builds` | fix the program or the test that the log names last, by what its red means |
 | Test (Nix), in the CI workflow | `task test:unit:nix` | fix the code, or the test when the behaviour changed on purpose. `chrome-headless-shell` not found: `task bootstrap`; "shared libraries": install the one it names. `std::bad_alloc`: the piece of the Nix tests that the log names passed its limit of memory; build fewer machines at once in its tests |
-| Test (programs), in the CI workflow | `task test:unit:programs` | fix the program or the script that the log names last, or its test when the behaviour changed on purpose |
+| Test (Python), in the CI workflow | `task test:unit:python` | fix the script, or its test when the behaviour changed on purpose |
 | List the hosts and the slices, in the CI workflow | `task test:changed -- upstream/main` in `monados/` | the flake does not evaluate: `task check` says where. nix killed: the memory of the runner ran out, so lower `GROUP_SIZE` in `monados/scripts/test/changed` |
 | VM (hosts), in the CI workflow | `task test:host -- <host>` in `monados/`, with the host in the name of the job | the message names each failed check; an install that stopped prints its log |
 | VM (slices), in the CI workflow | `task test:slice -- <slice>` in `monados/`, with the slice in the name of the job | the message names what the slice lost |
@@ -444,12 +468,12 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | VM (slices), in the monadOS workflow | `task test:slice -- <slice>` in `monados/`, with the slice in the name of the job | the message names what the slice lost |
 | VM (hosts), in the monadOS workflow | `task test:host` in `monados/` | the message names the host and each failed check |
 | ISO, in the monadOS workflow | `task test:iso` in `monados/` | the last step in the log says where the installation stopped |
-| Benchmark (audio) / Measure, in the monadOS workflow | `task bench:audio` in `monados/` | the message names the setting of `monados/modules/audio/` that lost its effect |
+| Benchmark (audio) / Measure, in the monadOS workflow | `task bench:audio` in `monados/` | the message names the setting of `monados/modules/audio/` that lost its effect, or says that NixOS loses nothing: look in `monados/modules/audio/benchmark/`, then in what nixpkgs changed |
 | Benchmark (boot) / Measure, in the monadOS workflow | `task bench:boot` in `monados/` | `monados/modules/boot/splash.nix` no longer brings the passphrase forward |
 | Benchmark (disks) / Measure, in the monadOS workflow | `task bench:disks` in `monados/` | the message names what `monados/modules/disks/layout.nix` lost |
 | Benchmark (disks-server) / Measure, in the monadOS workflow | `task bench:disks-server` in `monados/` | a step failed; its page only lists a slow disk. With no entry yet it stays green: a warning, its log's end in the summary |
-| Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost, or a process killed beside the program: that run does not belong on that machine. "Does not say so": find the kill in the kernel log. `TimeoutError`: the kernel log above names who killed the shell of the driver |
-| Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message gives each measure past its limit, with its value: look in `monados/modules/network/`, or in the packages updated, for what moved it |
+| Benchmark (memory) / Measure, in the monadOS workflow | `task bench:memory` in `monados/` | the message names what `monados/modules/memory/` lost, or what NixOS no longer does: look in `monados/modules/memory/benchmark/`, then in what nixpkgs changed, or a process killed beside the program: that run does not belong on that machine. "Does not say so": find the kill in the kernel log. `TimeoutError`: the kernel log above names who killed the shell of the driver |
+| Benchmark (network) / Measure, in the monadOS workflow | `task bench:network` in `monados/` | the message gives each measure past its limit, with its value, or what NixOS passes too: look in `monados/modules/network/`, its `benchmark/` for NixOS, or in the packages updated, for what moved it |
 | Benchmark (server) / Measure, in the monadOS workflow | `task bench:server` in `monados/` | a step of the installation or of the start failed, or the message gives the measure of the server at rest past its limit: a slice of `monados/roles/base.nix` or `server.nix`, or a package updated, that now works or keeps memory at rest. With no entry yet it stays green |
 | Speed judged, in the monadOS workflow | nothing: it only tells that `disks-server` judged its speed | red, the runner failed: "Re-run failed jobs". Skipped after a green benchmark, it is no fault: the open issue waits for the next run, and `stable` too when that kind of processor has too few runs |
 | Speed past the common limits, in the monadOS workflow | nothing: it only tells that `disks-server` lost more than the common limits, within those of its processor | it turns nothing red. The run closes no issue, and moves `stable` only with no red of `disks-server` since the last Speed judged |
@@ -458,6 +482,9 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS with its speed judged: re-run or fix the red one, then start monadOS Release by hand. "`stable` stays behind": every green commit after it waits for a run that judges its speed, or that takes away a red of `disks-server`: cure that red first. Then, on the run it names, re-run only Benchmark (disks-server) / Measure |
 | Publish the release and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. "`main` no longer holds these": wait for a newer green commit. Once fixed, start monadOS Release by hand |
 | Take the token of monad-release, in the monadOS Release Token workflow | its log | permission not granted: accept it where `monad-release` is installed, after adding it to the App if none waits. Refused key: renew it in its environment |
+| List the pairs, in the monadOS Compare workflow | `task compare:run -- --list <benchmark> <base> <head> <pairs>` in `monados/` | the message names the input to correct. "No commit of this clone": push the branch that holds it, and start it again |
+| Measure, in the monadOS Compare workflow | `task compare:run -- <benchmark> <base> <head> 1 <new folder>` in `monados/` | "measured nothing": the log of that commit, above or in the artifact of the pair, says where its benchmark stopped. "Re-run failed jobs" adds the pair to the others |
+| Compare, in the monadOS Compare workflow | `task compare:table -- <folder of the artifacts> <pairs>` in `monados/` | no pair has both runs: read the red Measure first |
 | Compare, in the Settings workflow | `task settings:check`, as the owner | "GitHub did not return": give the App read access to it, never write; if only write shows it, make `--read-only` of `scripts/settings` skip it |
 | Time servers, in the Settings workflow | `task clocks:check` in `monados/` | "no longer an address": in `monados/modules/network/clocks.json` write the new one, of the same family, that passes the command of the message. "no answer": change nothing, the next run asks again; for days, put another resolver in `monados/scripts/clocks/check` |
 | Renovate, in the Renovate workflow | its log | token of `monad-deps` refused: its key or its installation changed; renew them. While red, its issue gets a comment at each run |

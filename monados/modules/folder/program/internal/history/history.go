@@ -18,7 +18,9 @@ import (
 	"path"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
@@ -171,6 +173,28 @@ func Open(ctx context.Context, settings *Settings) (*History, error) {
 	}
 
 	return history, nil
+}
+
+// At is the last state that this machine shared before a time, by its own clock and not by what the
+// changes say of theirs, or none when it does not know.
+func (history *History) At(ctx context.Context, then time.Time) (string, error) {
+	told, err := history.git.Text(ctx, logs, "-g", "--date=unix", "--format=%H %gd", Shared)
+	if err != nil {
+		return "", fmt.Errorf("the log of the history: %w", err)
+	}
+	for line := range strings.Lines(told) {
+		change, selector, _ := strings.Cut(strings.TrimSpace(line), " ")
+		_, when, _ := strings.Cut(selector, "@{")
+		second, unread := strconv.ParseInt(strings.TrimSuffix(when, "}"), 10, 64)
+		if unread != nil {
+			return "", fmt.Errorf(strange, errTold, line)
+		}
+		if second < then.Unix() {
+			return change, nil
+		}
+	}
+
+	return "", nil
 }
 
 // Changed is the files that differ between two trees or changes.
@@ -439,6 +463,13 @@ func asItIs(history string) error {
 
 func begin(ctx context.Context, git *command.Command) error {
 	_, err := git.Text(ctx, "init", quiet, "--object-format=sha256", "--initial-branch="+Branch)
+	for _, one := range []string{
+		"core.logAllRefUpdates always", "gc.reflogExpire never", "gc.reflogExpireUnreachable never",
+	} {
+		if err == nil {
+			_, err = git.Text(ctx, append([]string{"config"}, strings.Fields(one)...)...)
+		}
+	}
 
 	return err
 }

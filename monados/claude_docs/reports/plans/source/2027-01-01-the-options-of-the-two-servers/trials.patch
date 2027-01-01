@@ -1,0 +1,779 @@
+diff --git a/write-queue/trial.nix b/write-queue/trial.nix
+new file mode 100644
+--- /dev/null
++++ b/write-queue/trial.nix
+@@ -0,0 +1,14 @@
++{ ... }:
++{
++  name = "queue";
++  qemu.forceAccel = true;
++  globalTimeout = 900;
++  nodes.pc = { pkgs, ... }: {
++    boot.supportedFilesystems = [ "btrfs" ];
++    boot.extraModprobeConfig = "options null_blk nr_devices=1 gb=6 bs=512 memory_backed=1 discard=1 queue_mode=2 irqmode=0 submit_queues=8 hw_queue_depth=128";
++    boot.kernelModules = [ "null_blk" ];
++    environment.systemPackages = [ pkgs.cryptsetup pkgs.fio pkgs.btrfs-progs ];
++    virtualisation = { cores = 8; memorySize = 6144; graphics = false; vlans = [ ]; };
++  };
++  testScript = builtins.readFile ./trial.py;
++}
+diff --git a/write-queue/trial.py b/write-queue/trial.py
+new file mode 100644
+--- /dev/null
++++ b/write-queue/trial.py
+@@ -0,0 +1,46 @@
++import json, statistics
++from collections import defaultdict
++
++ROUNDS = 5
++MODES = {"today": "", "no write queue": "--perf-no_write_workqueue"}
++F = "fio --name=b --directory=/mnt --ioengine=io_uring --output-format=json --output=/tmp/o.json --group_reporting "
++JOBS = {
++    "one large file, MiB/s": ("bw", F + "--filename=large --size=1G --rw=write --bs=1M --end_fsync=1"),
++    "four large files at once, MiB/s": ("bw", F + "--size=256M --numjobs=4 --rw=write --bs=1M --end_fsync=1"),
++    "4 KiB random writes, 32 at once, a second": ("iops", F + "--filename=large --size=1G --rw=randwrite --bs=4k --direct=1 --iodepth=32 --runtime=2 --time_based"),
++    "4 KiB write then fsync, median us": ("sync", F + "--filename=small --size=64M --rw=randwrite --bs=4k --fsync=1 --runtime=2 --time_based"),
++}
++pc.start()
++pc.wait_for_unit("multi-user.target")
++pc.succeed("echo -n pass > /tmp/p; cryptsetup luksFormat -q --type luks2 --sector-size 4096 --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/nullb0 /tmp/p")
++pc.succeed("cryptsetup open --allow-discards --key-file /tmp/p /dev/nullb0 system")
++pc.succeed("mkfs.btrfs -q --csum xxhash /dev/mapper/system && mkdir -p /mnt && mount -o noatime,compress=zstd:1,discard=async /dev/mapper/system /mnt")
++pc.succeed("btrfs property set /mnt compression none")
++print("RESULT", pc.succeed("grep -m1 'model name' /proc/cpuinfo; uname -r; grep -m1 -A1 'name.*xts(aes)' /proc/crypto").split("\n"))
++results = defaultdict(list)
++def busy():
++    f = [int(x) for x in pc.succeed("head -1 /proc/stat").split()[1:]]
++    return (f[0] + f[1] + f[2] + f[5] + f[6]) / 100
++for cores in (8, 4, 2):
++    for n in range(1, 8):
++        pc.succeed(f"echo {int(n < cores)} > /sys/devices/system/cpu/cpu{n}/online")
++    for turn in range(ROUNDS):
++        modes = list(MODES.items())
++        for mode, flag in modes if turn % 2 == 0 else modes[::-1]:
++            pc.succeed(f"cryptsetup refresh --allow-discards {flag} --key-file /tmp/p system")
++            for job, (kind, command) in JOBS.items():
++                pc.succeed("sync; echo 3 > /proc/sys/vm/drop_caches")
++                before = busy()
++                pc.succeed(command)
++                spent = busy() - before
++                o = json.loads(pc.succeed("sed -n '/^{/,$p' /tmp/o.json"))["jobs"][0]
++                w = o["write"]
++                value = {"bw": w["bw_bytes"] / 2**20, "iops": w["iops"],
++                         "sync": o["sync"]["lat_ns"]["percentile"]["50.000000"] / 1000 if kind == "sync" else 0}[kind]
++                results[cores, job, mode].append((value, spent / (w["io_bytes"] / 2**30)))
++for cores in (8, 4, 2):
++    for job in JOBS:
++        for mode in MODES:
++            v = [x[0] for x in results[cores, job, mode]]
++            c = [x[1] for x in results[cores, job, mode]]
++            print(f"RESULT {cores} cores | {job} | {mode} | {statistics.median(v):.0f} ({min(v):.0f}-{max(v):.0f}) | CPU s a GiB {statistics.median(c):.2f}")
+diff --git a/builds/daemon.nix b/builds/daemon.nix
+new file mode 100644
+--- /dev/null
++++ b/builds/daemon.nix
+@@ -0,0 +1,128 @@
++{ f }:
++{ pkgs, lib, ... }:
++let
++  probe = pkgs.runCommandCC "probe" { } ''
++    mkdir -p $out/bin; $CC -O2 -pthread ${./probe.c} -o $out/bin/probe
++  '';
++  tools = lib.makeBinPath [ pkgs.coreutils pkgs.findutils pkgs.gzip pkgs.bash ];
++  system = [ pkgs.hyprland pkgs.kitty pkgs.python3 ];
++  cache = pkgs.mkBinaryCache { rootPaths = system; };
++  build = pkgs.writeText "build.nix" ''
++    { tag, copies, each }:
++    map (i: derivation {
++      name = "load-''${tag}-''${toString i}";
++      system = "x86_64-linux";
++      builder = builtins.storePath "${pkgs.bash}" + "/bin/bash";
++      PATH = "${tools}";
++      inputs = map builtins.storePath [ "${pkgs.gzip}" "${pkgs.coreutils}" "${pkgs.findutils}" ];
++      args = [ "-c" "set -e; cd $TMPDIR; seq 1 850000 > in; seq ''${each} | xargs -P $NIX_BUILD_CORES -I K bash -c 'gzip -9 -c in > /dev/null'; echo done > $out" ];
++    }) (builtins.genList (i: i) (builtins.fromJSON copies))
++  '';
++in
++{
++  name = "sched";
++  nodes.machine = { config, ... }: {
++    virtualisation = {
++      cores = 4;
++      memorySize = 3072;
++      diskSize = 8192;
++      writableStore = true;
++      writableStoreUseTmpfs = false;
++      additionalPaths = [ pkgs.coreutils pkgs.findutils pkgs.gzip pkgs.bash build probe cache ];
++    };
++    nix.settings = {
++      experimental-features = [ "nix-command" "flakes" ];
++      substituters = lib.mkForce [ "file://${cache}?trusted=1" ];
++      require-sigs = false;
++      substitute = true;
++      sandbox = true;
++    };
++    users.users.alice = { isNormalUser = true; linger = true; uid = 1000; };
++    environment.systemPackages = [ probe ];
++  };
++  testScript = ''
++    import json, os, random
++    BUILD = "${build}"
++    ROOTS = "${builtins.concatStringsSep " " (map (p: builtins.unsafeDiscardStringContext p.outPath) system)}"
++    LOADS = os.environ.get("LOADS", "build").split(",")
++    COPIES, EACH = "4", os.environ.get("EACH", "40")
++    ROUNDS = int(os.environ.get("ROUNDS", "3"))
++    KINDS = os.environ.get("KINDS", "wake").split(",")
++    POLICIES = {
++        "other": "",
++        "batch": "CPUSchedulingPolicy=batch",
++        "idle": "CPUSchedulingPolicy=idle",
++        "slice": "Slice=nix.slice",
++    }
++    VARIANTS = os.environ.get("VARIANTS", "other,batch,idle,slice").split(",")
++    out = open(os.path.join(os.environ["TRIAL_OUT"], "rows.jsonl"), "a")
++
++    WORK = {
++        "build": "nix-build --no-out-link " + BUILD + " --argstr tag r{n} --argstr copies " + COPIES + " --argstr each " + EACH,
++        "download": "nix-store -r " + ROOTS,
++    }
++
++    def policy(name):
++        machine.succeed("mkdir -p /run/systemd/system/nix-daemon.service.d")
++        machine.succeed(f"printf '[Service]\\n{POLICIES[name]}\\n' > /run/systemd/system/nix-daemon.service.d/trial.conf")
++        if name == "slice":
++            machine.succeed("printf '[Slice]\\nCPUWeight=idle\\n' > /run/systemd/system/nix.slice")
++        machine.succeed("systemctl daemon-reload; systemctl stop nix-daemon.service; systemctl restart nix-daemon.socket")
++
++    def steal():
++        v = machine.succeed("head -1 /proc/stat").split()[1:9]
++        v = [int(x) for x in v]
++        return v[7], sum(v)
++
++    def emit(row):
++        out.write(json.dumps(row) + "\n"); out.flush(); print("ROW", json.dumps(row))
++
++    PROBES = {
++        "wake": "${probe}/bin/probe wake {s} 10000 1000",
++        "hog1": "${probe}/bin/probe hog {s} 1",
++        "hog4": "${probe}/bin/probe hog {s} 4",
++        "none": "true",
++    }
++    USER = "systemd-run --quiet --machine=alice@ --user --wait --pipe --collect --property=Type=exec "
++
++    machine.wait_for_unit("multi-user.target")
++    machine.wait_for_unit("user@1000.service")
++    print(machine.succeed("cat /sys/fs/cgroup/cgroup.subtree_control /sys/fs/cgroup/system.slice/cgroup.subtree_control; grep . /sys/fs/cgroup/*.slice/cpu.weight /sys/fs/cgroup/*.slice/cpu.idle; uname -r; cat /proc/sys/kernel/sched_autogroup_enabled"))
++    machine.succeed("systemd-run --unit=warm --wait nix-build --no-out-link " + BUILD + " --argstr tag warm --argstr copies 4 --argstr each 2")
++    n = 0
++    SECONDS = os.environ.get("SECONDS_PROBE", "8")
++    machine.succeed("nix-store -qR $(nix-store -r " + ROOTS + " 2>/dev/null) > /dev/null; nix path-info --all | sort > /tmp/all; nix-store -qR " + ROOTS + " | sort > /tmp/closure")
++    print(machine.succeed("wc -l /tmp/closure; nix path-info -Sh " + ROOTS))
++
++    def empty():
++        machine.succeed("nix-store --delete --ignore-liveness $(cat /tmp/fetched) >/dev/null 2>&1; sync; echo 3 > /proc/sys/vm/drop_caches")
++
++    machine.succeed("nix-store --delete $(cat /tmp/closure) > /tmp/del 2>&1 || true; for p in $(cat /tmp/closure); do nix-store --check-validity $p 2>/dev/null || echo $p; done > /tmp/fetched; wc -l /tmp/fetched")
++    print(machine.succeed("wc -l < /tmp/fetched; tail -2 /tmp/del"))
++    for r, kind, load in [(r, kind, load) for r in range(ROUNDS) for kind in KINDS for load in LOADS]:
++        if True:
++            if kind != "none":
++                a = steal(); got = machine.succeed(USER + PROBES[kind].format(s=5)); b = steal()
++                emit(dict(round=r, kind=kind, variant="no-build", steal=(b[0]-a[0])/(b[1]-a[1]), **json.loads(got)))
++            vs = VARIANTS[:]; random.shuffle(vs)
++            for v in vs:
++                policy(v); n += 1
++                if load == "download":
++                    empty()
++                a = steal()
++                machine.succeed(f"rm -f /tmp/took; systemd-run --quiet --unit=b{n} --property=User=alice --slice=user-1000.slice --setenv=NIX_REMOTE=daemon --setenv=PATH=$PATH sh -c 'date +%s.%N > /tmp/start-{n}; {WORK[load].format(n=n)} > /tmp/log-{n} 2>&1; echo $? > /tmp/code-{n}; date +%s.%N > /tmp/end-{n}'")
++                if load == "build":
++                    machine.wait_until_succeeds("pgrep -x gzip", timeout=60)
++                got = {}
++                if kind != "none":
++                    got = json.loads(machine.succeed(USER + PROBES[kind].format(s=SECONDS)))
++                    got["still_building"] = machine.execute(f"test ! -e /tmp/end-{n}")[0] == 0
++                if r == 0 and kind == KINDS[0] and load == "build":
++                    print(v, machine.succeed("p=$(pgrep -x gzip | head -1); [ -z \"$p\" ] || { chrt -p $p; cat /proc/$p/cgroup; }; grep . /sys/fs/cgroup/*.slice/cpu.idle /sys/fs/cgroup/system.slice/nix-daemon.service/cpu.idle || true"))
++                machine.wait_until_succeeds(f"test -s /tmp/end-{n}", timeout=300)
++                b = steal()
++                took = float(machine.succeed(f"cat /tmp/end-{n}")) - float(machine.succeed(f"cat /tmp/start-{n}"))
++                code = machine.succeed(f"cat /tmp/code-{n}").strip()
++                emit(dict(round=r, kind=kind, load=load, variant=v, build_s=round(took, 2), code=code, steal=(b[0]-a[0])/(b[1]-a[1]), **got))
++  '';
++}
+diff --git a/builds/load.sh b/builds/load.sh
+new file mode 100755
+--- /dev/null
++++ b/builds/load.sh
+@@ -0,0 +1,12 @@
++#!/usr/bin/env bash
++# load.sh <policy> <each> <out folder>: 4 "derivations" of 4 jobs each, as nix with max-jobs=auto and cores=0 on 4 processors.
++# Each job is a short process that only computes: gzip of 6 MB of numbers. Nothing is compiled.
++set -euo pipefail
++policy=$1 each=$2 out=$3
++mkdir -p "$out"; seq 1 850000 > "$out/in"
++start=$(date +%s.%N)
++for d in 1 2 3 4; do
++  ( seq "$each" | chrt --"$policy" 0 setsid --wait xargs -P 4 -I K bash -c 'gzip -9 -c "$0" > /dev/null' "$out/in" ) &
++done
++wait
++echo "$start $(date +%s.%N)"
+diff --git a/builds/probe.c b/builds/probe.c
+new file mode 100644
+--- /dev/null
++++ b/builds/probe.c
+@@ -0,0 +1,25 @@
++#define _GNU_SOURCE
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <time.h>
++#include <pthread.h>
++static long long now(void){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return t.tv_sec*1000000000LL+t.tv_nsec;}
++static long long cpu(void){struct timespec t;clock_gettime(CLOCK_THREAD_CPUTIME_ID,&t);return t.tv_sec*1000000000LL+t.tv_nsec;}
++static int cmp(const void*a,const void*b){long long x=*(long long*)a,y=*(long long*)b;return (x>y)-(x<y);}
++static volatile unsigned long sink;
++static void work(long long ns){long long e=cpu()+ns;while(cpu()<e)for(int i=0;i<500;i++)sink+=i;}
++static long long stop_at; static long long done[64];
++static void*hog(void*p){long id=(long)p;while(now()<stop_at)work(1000000);done[id]=cpu();return 0;}
++static void delay(unsigned long long*run,unsigned long long*wait){FILE*f=fopen("/proc/thread-self/schedstat","r");if(fscanf(f,"%llu %llu",run,wait)!=2)exit(1);fclose(f);}
++/* probe wake <seconds> <period us> <work us> | probe hog <seconds> <threads> */
++int main(int c,char**v){
++  double s=atof(v[2]);
++  if(!strcmp(v[1],"hog")){int n=atoi(v[3]);pthread_t t[64];stop_at=now()+s*1e9;for(long i=0;i<n;i++)pthread_create(&t[i],0,hog,(void*)i);long long sum=0;for(int i=0;i<n;i++){pthread_join(t[i],0);sum+=done[i];}printf("{\"cpu_s\":%.3f}\n",sum/1e9);return 0;}
++  long long period=atoll(v[3])*1000,w=atoll(v[4])*1000;long n=s*1e9/period;
++  long long*late=malloc(n*8),*fin=malloc(n*8);unsigned long long r0,w0,r1,w1;delay(&r0,&w0);
++  long long next=now()+period;long k=0;
++  for(;k<n;k++){struct timespec t={next/1000000000,next%1000000000};clock_nanosleep(CLOCK_MONOTONIC,TIMER_ABSTIME,&t,0);long long a=now();late[k]=a-next;work(w);fin[k]=now()-next;next+=period;while(next<now())next+=period;if(now()-(next-period*k)>s*1e9*3)break;}
++  delay(&r1,&w1);qsort(late,k,8,cmp);qsort(fin,k,8,cmp);
++  printf("{\"n\":%ld,\"late_p50\":%.1f,\"late_p99\":%.1f,\"late_max\":%.1f,\"done_p50\":%.1f,\"done_p99\":%.1f,\"done_max\":%.1f,\"queue_us_per_wake\":%.1f}\n",k,late[k/2]/1e3,late[k*99/100]/1e3,late[k-1]/1e3,fin[k/2]/1e3,fin[k*99/100]/1e3,fin[k-1]/1e3,(w1-w0)/1e3/k);
++}
+diff --git a/builds/sched.py b/builds/sched.py
+new file mode 100644
+--- /dev/null
++++ b/builds/sched.py
+@@ -0,0 +1,36 @@
++import json, os, random, subprocess, sys, time, shutil
++kinds, rounds, each, out = sys.argv[1].split(","), int(sys.argv[2]), sys.argv[3], sys.argv[4]
++CPUS = "28-31"
++here = os.path.dirname(os.path.abspath(__file__))
++def scope(name, props, cmd):
++    p = []
++    for x in props: p += ["-p", x]
++    return ["systemd-run", "--user", "--scope", "-q", "--slice=nixtrial.slice", f"--unit=nixtrial-{name}-{os.getpid()}-{time.monotonic_ns()}"] + p + ["taskset", "-c", CPUS] + cmd
++PROBES = {"wake": ["wake", "6", "10000", "1000"], "hog1": ["hog", "6", "1"], "hog4": ["hog", "6", "4"]}
++VARIANTS = {"other": ("other", []), "batch": ("batch", []), "idle": ("idle", []), "cgroup-idle": ("other", ["CPUWeight=idle"]), "flat-other": ("other", None), "flat-idle": ("idle", None)}
++def probe(kind):
++    return json.loads(subprocess.run(scope("probe", ["CPUWeight=100"], [f"{here}/probe"] + PROBES[kind]), check=True, capture_output=True, text=True).stdout)
++with open(out, "a") as f:
++    for r in range(rounds):
++        for kind in kinds:
++            if kind != "none":
++                row = dict(round=r, kind=kind, variant="no-build", **probe(kind)); f.write(json.dumps(row) + "\n"); print(row, flush=True)
++            vs = list(VARIANTS); random.shuffle(vs)
++            for v in vs:
++                policy, props = VARIANTS[v]
++                work = f"{here}/o"; shutil.rmtree(work, ignore_errors=True)
++                load = [f"{here}/load.sh", policy, each, work]
++                got = {}
++                if props is None:   # build and probe in one cgroup, as without cgroups
++                    inner = f"{here}/load.sh {policy} {each} {work} & sleep 1; " + (f"{here}/probe {' '.join(PROBES[kind])}; " if kind != "none" else "") + "wait"
++                    o = subprocess.run(scope("flat", ["CPUWeight=100"], ["bash", "-c", inner]), check=True, capture_output=True, text=True).stdout.strip().splitlines()
++                    if kind != "none": got = json.loads(next(l for l in o if l.startswith("{")))
++                    times = next(l for l in o if not l.startswith("{"))
++                else:
++                    b = subprocess.Popen(scope("build", props or ["CPUWeight=100"], load), stdout=subprocess.PIPE, text=True)
++                    time.sleep(1)
++                    if kind != "none": got = probe(kind); got["still"] = b.poll() is None
++                    times = b.communicate()[0].strip()
++                a, z = times.split()
++                row = dict(round=r, kind=kind, variant=v, build_s=float(z) - float(a), load=os.getloadavg()[0], **got)
++                f.write(json.dumps(row) + "\n"); f.flush(); print(row, flush=True)
+diff --git a/lid/trial.nix b/lid/trial.nix
+new file mode 100644
+--- /dev/null
++++ b/lid/trial.nix
+@@ -0,0 +1,76 @@
++{ f, lid ? false }:
++let
++  common =
++    { lib, config, pkgs, ... }:
++    {
++      powerManagement.powerDownCommands = "systemctl --no-block stop backdoor.service";
++      powerManagement.resumeCommands = "systemctl --no-block restart backdoor.service";
++      virtualisation = {
++        cores = 4;
++        memorySize = 3072;
++        emptyDiskImages = [ (2 * config.virtualisation.memorySize) ];
++        useNixStoreImage = true;
++        sharedDirectories = lib.mkForce { };
++        useEFIBoot = true;
++      };
++      swapDevices = lib.mkOverride 0 [
++        { device = "/dev/vdc"; options = [ "x-systemd.makefs" ]; }
++      ];
++      boot.initrd.availableKernelModules = [ "lz4" ];
++      boot.kernelModules = [ "test_power" "lz4" ];
++      boot.extraModprobeConfig = "options test_power ac_online=off battery_status=discharging battery_capacity=4";
++    };
++in
++{
++  name = if lid then "facts-lid" else "facts-hibernate";
++  globalTimeout = 330;
++  nodes =
++    if lid then
++      {
++        today = common;
++        told = { ... }: { imports = [ common ]; services.logind.settings.Login.HandleLidSwitch = "sleep"; };
++      }
++    else
++      { machine = common; };
++  testScript =
++    if lid then
++      ''
++        def mark(m):
++            m.wait_for_unit("multi-user.target")
++            m.succeed("mkdir -p /run/work && mount -t ramfs ramfs /run/work && echo open > /run/work/file")
++            m.succeed("cat /sys/class/power_supply/test_battery/{capacity,status}")
++
++        mark(today)
++        today.execute("systemctl suspend >&2 &", check_return=False)
++        today.sleep(20)
++        print("RESULT today, 20 s after:", today.send_monitor_command("info status"))
++        today.crash()
++        today.wait_for_unit("multi-user.target")
++        print("RESULT today, work kept:", today.execute("cat /run/work/file")[0] == 0)
++        today.shutdown()
++
++        mark(told)
++        told.execute("systemctl sleep >&2 &", check_return=False)
++        told.wait_for_shutdown()
++        told.start()
++        print("RESULT told, work kept:", told.execute("cat /run/work/file")[0] == 0)
++      ''
++    else
++      ''
++        import re
++
++        machine.wait_for_unit("multi-user.target")
++        machine.succeed("mkdir -p /run/fill && mount -t tmpfs -o size=1500m tmpfs /run/fill")
++        machine.succeed("(for turn in 1 2 3; do find /nix/store -type f -size +20k -exec cat {} +; done || true) | head -c 1300M > /run/fill/data || true", "test $(stat -c %s /run/fill/data) = 1363148800", "sha256sum /run/fill/data > /run/fill/sum")
++        for turn in range(3):
++            for name in ("lzo", "lz4"):
++                machine.succeed(f"echo {name} > /sys/module/hibernate/parameters/compressor; echo 3000000000 > /sys/power/image_size")
++                seen = len(machine.get_console_log())
++                machine.execute("systemctl hibernate >&2 &", check_return=False)
++                machine.wait_for_shutdown()
++                machine.start()
++                machine.succeed("sha256sum --check /run/fill/sum")
++                told = machine.get_console_log()[seen:]
++                print("RESULT", turn, name, re.findall(r"(?:Wrote|Read|Image size after)[^\n]*", told))
++      '';
++}
+diff --git a/nvme-sleep/wake.py b/nvme-sleep/wake.py
+new file mode 100644
+--- /dev/null
++++ b/nvme-sleep/wake.py
+@@ -0,0 +1,63 @@
++"""Wait of one 4 KiB read of a file of ours after a pause, against the read right after it.
++
++Counts only the pauses in which the disk did nothing for anybody (/sys/block/<disk>/stat unchanged).
++Writes one file beside itself, changes no setting, ends by itself.
++usage: wake.py <seconds>
++"""
++import mmap, os, random, statistics, sys, time
++from pathlib import Path
++
++LIMIT = float(sys.argv[1])
++SIZE = 256 * 2**20
++# nvme_core: first sleep after about 100 ms idle, the deeper one after about 2 s (drivers/nvme/host/core.c)
++PAUSES = (0.05, 0.4, 2.6)
++path = Path(__file__).parent / "data"
++if not path.exists() or path.stat().st_size != SIZE:
++    with path.open("wb") as file:
++        for _ in range(SIZE // 2**20):
++            file.write(os.urandom(2**20))
++        os.fsync(file.fileno())
++real = os.stat(path).st_dev
++mount = max((l.split() for l in Path("/proc/self/mountinfo").read_text().splitlines()
++             if str(path.resolve()).startswith(l.split()[4])), key=lambda f: len(f[4]))
++source = mount[mount.index("-") + 2]
++name = os.path.basename(os.path.realpath(source))
++block = Path(f"/sys/class/block/{name}").resolve()
++disk = block.parent if (block / "partition").exists() else block
++buffer = mmap.mmap(-1, 4096)
++handle = os.open(path, os.O_RDONLY | os.O_DIRECT)
++
++def state():
++    fields = (disk / "stat").read_text().split()
++    return fields[0], fields[4], fields[8], fields[15] if len(fields) > 15 else "0"
++
++def read():
++    offset = random.randrange(SIZE // 4096) * 4096
++    start = time.perf_counter_ns()
++    os.preadv(handle, [buffer], offset)
++    return (time.perf_counter_ns() - start) / 1000
++
++after, right, dropped = ({p: [] for p in PAUSES}, {p: [] for p in PAUSES}, dict.fromkeys(PAUSES, 0))
++end = time.monotonic() + LIMIT
++while time.monotonic() < end:
++    for pause in PAUSES:
++        for _ in range({0.05: 8, 0.4: 4, 2.6: 1}[pause]):
++            read()
++            before = state()
++            time.sleep(pause)
++            quiet = state() == before and before[2] == "0"
++            first, second = read(), read()
++            if quiet:
++                after[pause].append(first)
++                right[pause].append(second)
++            else:
++                dropped[pause] += 1
++print(f"disk {disk.name}, {(disk / 'device/model').read_text().strip()}, latency allowed "
++      f"{(disk / 'device/power/pm_qos_latency_tolerance_us').read_text().strip() if (disk / 'device/power/pm_qos_latency_tolerance_us').exists() else '?'} us")
++for pause in PAUSES:
++    a, r = sorted(after[pause]), sorted(right[pause])
++    if len(a) < 5:
++        print(f"{pause} s: only {len(a)} quiet pauses, {dropped[pause]} dropped")
++        continue
++    print(f"{pause} s: {len(a)} quiet, {dropped[pause]} dropped; first read median {statistics.median(a):.0f} us, "
++          f"p90 {a[int(.9 * len(a))]:.0f}, max {a[-1]:.0f}; the next median {statistics.median(r):.0f}, p90 {r[int(.9 * len(r))]:.0f}")
+diff --git a/radio/measure.py b/radio/measure.py
+new file mode 100644
+--- /dev/null
++++ b/radio/measure.py
+@@ -0,0 +1,63 @@
++def since(machine, mark):
++    return [l for l in machine.succeed(f"tail -n +{mark + 1} /tmp/events").splitlines()]
++def mark(machine):
++    return int(machine.succeed("wc -l </tmp/events"))
++def scan(machine):
++    at = mark(machine)
++    machine.wait_until_succeeds("iwctl station wlan0 scan", timeout=30)
++    for _ in range(100):
++        time.sleep(0.3)
++        lines = since(machine, at)
++        if "scanning" in machine.succeed("iwctl station wlan0 show") and not any("scan finished" in l for l in lines): continue
++        state = machine.succeed("iwctl station wlan0 show | grep Scanning")
++        if "no" in state and any("scan finished" in l for l in lines): break
++    lines = since(machine, at)
++    starts = [float(l.split(":")[0]) for l in lines if "scan started" in l]
++    ends = [float(l.split(":")[0]) for l in lines if "scan finished" in l]
++    return {"passes": len(starts), "seconds": round(max(ends) - min(starts), 2), "busy": round(sum(e - s for s, e in zip(starts, ends)), 2)}
++def seen(machine):
++    text = machine.succeed("iwctl station wlan0 get-networks")
++    return [n for n in ["thirteen", "five36", "dfs100", "six", "home"] if re.search(rf"\b{n}\b", text)]
++def link(machine):
++    text = machine.succeed("iw dev wlan0 link")
++    m = re.search(r"freq: (\d+)", text)
++    return int(m[1]) if m else None
++def connect(machine, network):
++    start = time.monotonic()
++    code, said = machine.execute(f"timeout 25 iwctl --passphrase correct-horse station wlan0 connect {network} 2>&1")
++    for _ in range(20):
++        if link(machine): break
++        if code: break
++        time.sleep(0.3)
++    return {"network": network, "joined": link(machine), "seconds": round(time.monotonic() - start, 1), "country": reg(machine), "said": "" if link(machine) else said.strip()[-60:]}
++def leave(machine, network):
++    machine.execute("iwctl station wlan0 disconnect"); time.sleep(1)
++    machine.execute(f"iwctl known-networks {network} forget"); time.sleep(1)
++def show(what, machine, value):
++    print("MEASURE", what, machine.name, json.dumps(value))
++ap.wait_until_succeeds("grep AP-ENABLED /tmp/dfs100.log", timeout=120)
++print(ap.succeed("iw dev | grep -E 'Interface|ssid|channel'"))
++for turn in range(3):
++    for c in clients:
++        show(f"scan{turn}", c, {**scan(c), "seen": seen(c)})
++for turn in range(2):
++    for network in ["six", "dfs100", "five36", "thirteen"]:
++        for c in clients:
++            show(f"join{turn}", c, connect(c, network))
++            leave(c, network)
++for c in clients: show("after leaving", c, reg(c))
++for turn in range(3):
++    for c in clients:
++        show(f"home{turn} first", c, connect(c, "home"))
++    for c in clients:
++        show(f"home{turn} rate", c, c.succeed("iw dev wlan0 link | grep -E 'tx bitrate|freq' ; iw dev wlan0 info | grep channel; iwctl station wlan0 show | grep -iE 'Tx ?bitrate|Frequency|RxBit|TxMode'"))
++    time.sleep(15)
++    for c in clients:
++        show(f"home{turn} later", c, {"freq": link(c), "channels": channels(c)})
++        c.succeed("systemctl stop iwd", "sleep 2", "iw reg set 00", "sleep 1", "systemctl start iwd")
++    time.sleep(12)
++    for c in clients:
++        show(f"home{turn} again after a restart", c, {"freq": link(c), "country": reg(c)})
++        leave(c, "home")
++told.succeed("systemctl stop iwd", "iw reg set US", "sleep 1")
++show("as if US", told, [reg(told), channels(told)])
+diff --git a/radio/relay.py b/radio/relay.py
+new file mode 100644
+--- /dev/null
++++ b/radio/relay.py
+@@ -0,0 +1,59 @@
++"""One per machine: takes each frame of the simulated radios of this kernel, acknowledges it, and gives it to the radios of the other kernels, by UDP broadcast."""
++import select, socket, struct, sys, os
++NETLINK_GENERIC = 16
++REGISTER, FRAME, TX_INFO = 1, 2, 3
++RECEIVER, TRANSMITTER, DATA, FLAGS, RX_RATE, SIGNAL, TXINFO, COOKIE, FREQ = 1, 2, 3, 4, 5, 6, 7, 8, 19
++me, broadcast, radios = sys.argv[1], sys.argv[2], int(sys.argv[3])
++addresses = [bytes([0x42, 0, 0, 0, i, 0]) for i in range(radios)]
++nl = socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, NETLINK_GENERIC)
++nl.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 8 << 20)
++nl.bind((0, 0))
++seq = 0
++def attr(kind, value):
++    return struct.pack("HH", 4 + len(value), kind) + value + b"\0" * (-len(value) % 4)
++def send(family, command, body, ack=False):
++    global seq
++    seq += 1
++    payload = struct.pack("BBH", command, 1, 0) + body
++    nl.send(struct.pack("IHHII", 16 + len(payload), family, 1 | (4 if ack else 0), seq, 0) + payload)
++def attrs(data):
++    found, at = {}, 0
++    while at + 4 <= len(data):
++        size, kind = struct.unpack_from("HH", data, at)
++        if size < 4: break
++        found[kind & 0x3FFF] = data[at + 4:at + size]
++        at += (size + 3) & ~3
++    return found
++send(16, 3, attr(2, b"MAC80211_HWSIM\0"))
++family = struct.unpack("H", attrs(nl.recv(65536)[20:])[1])[0]
++send(family, REGISTER, b"", ack=True)
++print("register:", struct.unpack_from("i", nl.recv(65536), 16)[0], flush=True)
++udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
++udp.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
++udp.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 8 << 20)
++udp.bind(("", 7777))
++token = os.urandom(8)
++errors = 0
++while True:
++    ready, _, _ = select.select([nl, udp], [], [])
++    if nl in ready:
++        data = nl.recv(262144)
++        at = 0
++        while at + 16 <= len(data):
++            size, kind, *_ = struct.unpack_from("IHHII", data, at)
++            message = data[at:at + size]
++            at += (size + 3) & ~3
++            if kind != family:
++                continue
++            if message[16] != FRAME: continue
++            a = attrs(message[20:])
++            flags = struct.unpack("I", a[FLAGS])[0]
++            group = a[DATA][4] & 1
++            if not group and not flags & 2: flags |= 4
++            udp.sendto(token + a[FREQ] + a[DATA], (broadcast, 7777))
++            send(family, TX_INFO, attr(TRANSMITTER, a[TRANSMITTER]) + attr(FLAGS, struct.pack("I", flags)) + attr(SIGNAL, struct.pack("i", -40)) + attr(TXINFO, a[TXINFO]) + attr(COOKIE, a[COOKIE]))
++    if udp in ready:
++        data = udp.recv(262144)
++        if data[:8] == token: continue
++        for address in addresses:
++            send(family, FRAME, attr(RECEIVER, address) + attr(DATA, data[12:]) + attr(RX_RATE, struct.pack("I", 4)) + attr(SIGNAL, struct.pack("i", -40)) + attr(FREQ, data[8:12]))
+diff --git a/radio/trial.nix b/radio/trial.nix
+new file mode 100644
+--- /dev/null
++++ b/radio/trial.nix
+@@ -0,0 +1,86 @@
++{ f }:
++let
++  key = "correct-horse";
++  common = name: ''
++    driver=nl80211
++    ssid=${name}
++    country_code=CH
++    ieee80211d=1
++    ieee80211n=1
++    wmm_enabled=1
++    wpa=2
++    wpa_key_mgmt=SAE
++    rsn_pairwise=CCMP
++    ieee80211w=2
++    sae_password=${key}
++  '';
++  five = channel: center: ''
++    hw_mode=a
++    channel=${toString channel}
++    ieee80211h=1
++    ieee80211ac=1
++    ieee80211ax=1
++    sae_pwe=2
++    ${if center == 0 then "" else ''
++      ht_capab=[HT40+]
++      vht_oper_chwidth=1
++      vht_oper_centr_freq_seg0_idx=${toString center}
++      he_oper_chwidth=1
++      he_oper_centr_freq_seg0_idx=${toString center}''}
++  '';
++  six = channel: class: width: center: ''
++    hw_mode=a
++    channel=${toString channel}
++    op_class=${toString class}
++    ieee80211ax=1
++    he_oper_chwidth=${toString width}
++    he_oper_centr_freq_seg0_idx=${toString center}
++    sae_pwe=1
++  '';
++  client = country: { lib, pkgs, ... }: {
++    imports = [ f.nixosModules.slices ];
++    monad.network = { enable = true; clients = "anywhere"; wifi = "fast"; };
++    networking.wireless.iwd.settings = {
++      DriverQuirks.DefaultInterface = "mac80211_hwsim";
++    };
++    environment.etc = lib.optionalAttrs (country != null) {
++      "modprobe.d/country.conf".source = pkgs.runCommandLocal "country.conf" { } ''
++        awk -F '\t' -v zone=${lib.escapeShellArg country} '$3 == zone { print "options cfg80211 ieee80211_regdom=" $1 }' ${pkgs.tzdata}/share/zoneinfo/zone.tab >"$out"
++      '';
++    };
++    hardware.wirelessRegulatoryDatabase = true;
++    environment.systemPackages = [ pkgs.iw pkgs.python3 ];
++    systemd.services.iwd.wantedBy = lib.mkForce [ ];
++    networking.firewall.enable = lib.mkForce false;
++    networking.nftables.enable = lib.mkForce false;
++    virtualisation = { graphics = false; vlans = [ 1 ]; cores = 2; memorySize = 1024; };
++  };
++in
++{
++  name = "country";
++  globalTimeout = 560;
++  skipLint = true;
++  skipTypeCheck = true;
++  nodes = {
++    none = client null;
++    told = client "Europe/Zurich";
++    ap = { pkgs, lib, ... }: {
++      hardware.wirelessRegulatoryDatabase = true;
++      environment.systemPackages = [ pkgs.iw pkgs.python3 pkgs.hostapd ];
++      networking.firewall.enable = false;
++      environment.etc = {
++        "ap/thirteen.conf".text = "interface=wlan0\n" + common "thirteen" + "hw_mode=g\nchannel=13\nsae_pwe=2\n";
++        "ap/five36.conf".text = "interface=wlan1\n" + common "five36" + five 36 42;
++        "ap/dfs100.conf".text = "interface=wlan2\n" + common "dfs100" + five 100 0;
++        "ap/six.conf".text = "interface=wlan3\n" + common "six" + six 5 131 0 5;
++        "ap/home5.conf".text = "interface=wlan4\n" + common "home" + five 44 42 + "rnr=1\n";
++        "ap/home6.conf".text = "interface=wlan5\n" + common "home" + six 37 134 2 47;
++      };
++      virtualisation = { graphics = false; vlans = [ 1 ]; cores = 2; memorySize = 1024; };
++    };
++  };
++  testScript = ''
++    RELAY = "${./relay.py}"
++    ${builtins.readFile ./trial.py}
++  '';
++}
+diff --git a/radio/trial.py b/radio/trial.py
+new file mode 100644
+--- /dev/null
++++ b/radio/trial.py
+@@ -0,0 +1,111 @@
++import json, re, time
++ADDRESS = {"ap": "192.168.1.1", "none": "192.168.1.2", "told": "192.168.1.3"}
++def radios(machine, count):
++    machine.wait_for_unit("multi-user.target")
++    machine.succeed(f"modprobe mac80211_hwsim radios={count}", "udevadm settle")
++    machine.succeed("ip addr show eth1 >&2; lsmod | grep hwsim >&2")
++    machine.succeed(f"python3 {RELAY} {machine.name} 192.168.1.255 {count} >/tmp/relay 2>&1 &")
++    time.sleep(1)
++    print(machine.name, machine.succeed("cat /tmp/relay"))
++def reg(machine):
++    return machine.succeed("iw reg get | grep -m1 ^country").split()[1].strip(":")
++def channels(machine):
++    text = machine.succeed("iw phy phy0 channels")
++    rows = {}
++    for block in re.split(r"\n\t\* ", text)[1:]:
++        m = re.match(r"(\d+)(?:\.\d+)? MHz \[(\d+)\]", block)
++        f = int(m[1])
++        if f < 2000: continue
++        band = "2.4" if f < 3000 else "5" if f < 5950 else "6"
++        p = re.search(r"Maximum TX power: ([\d.]+)", block)
++        r = rows.setdefault(band, {"usable": 0, "active": 0, "dbm": set(), "disabled": 0})
++        if "(disabled)" in block.splitlines()[0]: r["disabled"] += 1; continue
++        r["usable"] += 1
++        if p: r["dbm"].add(float(p[1]))
++        if "No IR" not in block and "Radar" not in block: r["active"] += 1
++    return {b: {**r, "dbm": sorted(r["dbm"])} for b, r in rows.items()}
++start_all()
++radios(ap, 6)
++ap.succeed("iw reg set CH", "sleep 1")
++print("ap", reg(ap), channels(ap))
++for n in range(6):
++    ap.succeed(f"ip link set wlan{n} address 02:aa:00:00:0{n}:00")
++for name in ["thirteen", "five36", "dfs100", "six"]:
++    ap.succeed(f"hostapd -t /etc/ap/{name}.conf >/tmp/{name}.log 2>&1 &")
++ap.succeed("hostapd -t /etc/ap/home5.conf /etc/ap/home6.conf >/tmp/home.log 2>&1 &")
++clients = [none, told]
++for c in clients:
++    radios(c, 1)
++    print(c.name, "before iwd", reg(c), channels(c))
++    c.succeed("iw event -t >/tmp/events 2>&1 &")
++    c.succeed("systemctl start iwd", "sleep 3")
++    print("MEASURE", c.name, "after iwd", reg(c), json.dumps(channels(c)))
++time.sleep(5)
++
++def since(machine, mark):
++    return [l for l in machine.succeed(f"tail -n +{mark + 1} /tmp/events").splitlines()]
++def mark(machine):
++    return int(machine.succeed("wc -l </tmp/events"))
++def scan(machine):
++    at = mark(machine)
++    machine.wait_until_succeeds("iwctl station wlan0 scan", timeout=30)
++    for _ in range(100):
++        time.sleep(0.3)
++        lines = since(machine, at)
++        if "scanning" in machine.succeed("iwctl station wlan0 show") and not any("scan finished" in l for l in lines): continue
++        state = machine.succeed("iwctl station wlan0 show | grep Scanning")
++        if "no" in state and any("scan finished" in l for l in lines): break
++    lines = since(machine, at)
++    starts = [float(l.split(":")[0]) for l in lines if "scan started" in l]
++    ends = [float(l.split(":")[0]) for l in lines if "scan finished" in l]
++    return {"passes": len(starts), "seconds": round(max(ends) - min(starts), 2), "busy": round(sum(e - s for s, e in zip(starts, ends)), 2)}
++def seen(machine):
++    text = machine.succeed("iwctl station wlan0 get-networks")
++    return [n for n in ["thirteen", "five36", "dfs100", "six", "home"] if re.search(rf"\b{n}\b", text)]
++def link(machine):
++    text = machine.succeed("iw dev wlan0 link")
++    m = re.search(r"freq: (\d+)", text)
++    return int(m[1]) if m else None
++def connect(machine, network):
++    start = time.monotonic()
++    code, said = machine.execute(f"timeout 25 iwctl --passphrase correct-horse station wlan0 connect {network} 2>&1")
++    for _ in range(20):
++        if link(machine): break
++        if code: break
++        time.sleep(0.3)
++    return {"network": network, "joined": link(machine), "seconds": round(time.monotonic() - start, 1), "country": reg(machine), "said": "" if link(machine) else said.strip()[-60:]}
++def leave(machine, network):
++    machine.execute("iwctl station wlan0 disconnect"); time.sleep(1)
++    machine.execute(f"iwctl known-networks {network} forget"); time.sleep(1)
++def show(what, machine, value):
++    print("MEASURE", what, machine.name, json.dumps(value))
++ap.wait_until_succeeds("grep AP-ENABLED /tmp/dfs100.log", timeout=120)
++print(ap.succeed("iw dev | grep -E 'Interface|ssid|channel'"))
++for turn in range(3):
++    for c in clients:
++        show(f"scan{turn}", c, {**scan(c), "seen": seen(c)})
++for turn in range(2):
++    for network in ["six", "dfs100", "five36", "thirteen"]:
++        for c in clients:
++            show(f"join{turn}", c, connect(c, network))
++            leave(c, network)
++for c in clients: show("after leaving", c, reg(c))
++for turn in range(3):
++    for c in clients:
++        show(f"home{turn} first", c, connect(c, "home"))
++    for c in clients:
++        show(f"home{turn} rate", c, c.succeed("iw dev wlan0 link | grep -E 'tx bitrate|freq' ; iw dev wlan0 info | grep channel; iwctl station wlan0 show | grep -iE 'Tx ?bitrate|Frequency|RxBit|TxMode'"))
++    time.sleep(15)
++    for c in clients:
++        show(f"home{turn} later", c, {"freq": link(c), "channels": channels(c)})
++        c.succeed("systemctl restart iwd")
++    time.sleep(12)
++    for c in clients:
++        show(f"home{turn} again after a restart", c, {"freq": link(c), "country": reg(c)})
++        leave(c, "home")
++told.succeed("iw reg set US", "sleep 1")
++show("told US, in CH", told, [reg(told), channels(told)])
++show("told US, in CH, scan", told, {**scan(told), "seen": seen(told)})
++show("told US, in CH, join", told, connect(told, "five36"))
++leave(told, "five36")
++show("told US, in CH, left", told, reg(told))
