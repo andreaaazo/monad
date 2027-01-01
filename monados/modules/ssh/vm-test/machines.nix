@@ -87,7 +87,6 @@ in
 
         monad = {
           awake.enable = true;
-          headless.enable = true;
           journal.enable = true;
           network = {
             enable = true;

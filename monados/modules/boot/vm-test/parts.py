@@ -11,17 +11,14 @@ from steps import (
     ENROLLED,
     PERSISTED,
     QUERY,
-    REBOOTS,
     RECOVERY,
     WRITES,
     enter,
     expect,
-    failed_in_part,
     hear,
     install_server,
     keep,
     mounted,
-    panic,
     start,
 )
 
@@ -30,7 +27,6 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 IN_A_ROW = 3
-ENDED = "/var/lib/monad-boot/ended"
 RESTARTS = "journalctl --quiet --boot --unit=monad-boot-restarts"
 
 STICK_IMAGE = "empty2.qcow2"
@@ -49,22 +45,17 @@ def typed_by_hand(machine: QemuMachine, server: Server, recovery: str) -> None:
     aside.replace(stick)
 
 
-def count_just_now(machine: QemuMachine) -> None:
-    machine.succeed(
-        "systemctl stop monad-boot-restarts",
-        "sync",
-        "systemctl start monad-boot-restarts",
-    )
-    machine.wait_until_succeeds(f"grep --line-regexp 1 {ENDED}", timeout=10)
+def panic(machine: QemuMachine, then: str) -> None:
+    machine.execute("echo c >/proc/sysrq-trigger", check_output=False)
+    hear(machine, then, 60)
 
 
 def panic_and_stay_off(machine: QemuMachine, server: Server) -> None:
     machine.start(allow_reboot=True)
     machine.wait_for_unit("multi-user.target")
     machine.succeed(WRITES.format(server.second), "sync")
-    count_just_now(machine)
     for _ in range(IN_A_ROW):
-        panic(machine, REBOOTS)
+        panic(machine, "Rebooting in 10 seconds")
         machine.connected = False
         machine.wait_for_unit("multi-user.target")
         expect(machine, server, ("second", True), "a restart after a panic")
@@ -73,7 +64,10 @@ def panic_and_stay_off(machine: QemuMachine, server: Server) -> None:
     machine.crash()
     start(machine)
     expect(machine, server, ("second", True), "after the last panic")
-    failed_in_part(machine)
+    for fault in ("Dependency failed for /gone", "broken.service: Failed with"):
+        machine.wait_until_succeeds(
+            f"journalctl --boot --quiet --grep '{fault}'", timeout=60
+        )
     machine.shutdown()
 
 

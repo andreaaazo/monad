@@ -55,9 +55,6 @@ FAULTS = {
     "key": "Permission denied (publickey)",
     "sudo": "sudo must be owned by uid 0",
 }
-REBOOTS = "Rebooting in 10 seconds"
-TRIAL = "the value of the trial"
-DROPPED = 124
 
 
 @dataclass(frozen=True)
@@ -197,13 +194,6 @@ def mounted(machine: QemuMachine, *places: str, kind: str = "vfat") -> None:
         )
 
 
-def failed_in_part(machine: QemuMachine) -> None:
-    for fault in ("Dependency failed for /gone", "broken.service: Failed with"):
-        machine.wait_until_succeeds(
-            f"journalctl --boot --quiet --grep '{fault}'", timeout=60
-        )
-
-
 def hear(machine: QemuMachine, sentence: str, seconds: float) -> None:
     wanted = CUT.join(map(re.escape, sentence))
     said, end = "", time.monotonic() + seconds
@@ -215,11 +205,6 @@ def hear(machine: QemuMachine, sentence: str, seconds: float) -> None:
             with suppress(Empty):
                 line = machine.last_lines.get(timeout=1)
                 said = f"{said}{line}\n"[-RECENT:]
-
-
-def panic(machine: QemuMachine, then: str) -> None:
-    machine.execute("echo c >/proc/sysrq-trigger", check_output=False)
-    hear(machine, then, 60)
 
 
 def account(machine: QemuMachine) -> str:
@@ -240,24 +225,6 @@ def enter(machine: QemuMachine, client: QemuMachine) -> str:
         entry.format("id --user") + " | grep -qx 0", timeout=60
     )
     return entry
-
-
-def visit(client: QemuMachine, address: str, *wanted: str) -> None:
-    said = client.succeed(
-        f"timeout 20 bash -c 'exec 3<>/dev/tcp/{address}/8080; cat <&3'"
-    )
-    if said.split("\n") != [*wanted, ""]:
-        message = f"the service answers {said!r}, not {wanted}"
-        raise AssertionError(message)
-
-
-def closed(client: QemuMachine, address: str) -> None:
-    code, said = client.execute(
-        f"timeout 5 bash -c 'exec 3<>/dev/tcp/{address}/8080' 2>&1"
-    )
-    if code != DROPPED:
-        message = f"port 8080 of {address} answers with no service: {said}"
-        raise AssertionError(message)
 
 
 def stays(machine: QemuMachine, version: str) -> None:

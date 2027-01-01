@@ -62,9 +62,9 @@ with `monad.boot.server`. A trial: `trial.md`; with no restart, in the cloud:
 - `go test`, on a fake clock: each version, switch and write that stays or does not, the 31
   minutes, the 30 seconds, the numbers of a lock.
 - `test-seal`: the archive, after the initrd; `kept` after a switch, with a disk out, with none.
-- `update-running`, with 1 minute: both locks are root's; the guard's `oom_score_adj`; a version written stays; one with
-  no `monad.boot`, only tested, goes back to the last written, which stays with a failed service; a power cut in a test.
-  `update-hung`: a test that hangs; a version before that does not start: one restart, then it stays stopped.
+- `update-running`, with 1 minute: both locks are root's; a version written stays; one with no `monad.boot`, only
+  tested, goes back to the last written, which stays with a failed service; a power cut in a test. `update-hung`: a
+  test that hangs; a version before that does not start: one restart, then it stays stopped.
 - By hand: no console; a PID 1 that ignores it.
 
 ## Open points

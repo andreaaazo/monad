@@ -16,8 +16,8 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
 - It fails naming the file and the word: a maker, a driver, a model of processor, a PCI number, a network interface,
   a disk by its letter, a setting that holds a count of processors or an amount of memory.
 - `modules/disks/cards.nix`, the one list of the drivers of disk cards, is not read: its names are refused elsewhere.
-  The words allowed are in the test, by file: two drivers of a USB disk, two examples in descriptions, the firmware
-  taken away, the microcode, KVM, a parameter of AMD's driver, the cap of the compressed memory.
+  The words allowed are in the test, by file: the two drivers of a USB disk, two examples in descriptions,
+  the firmware taken away, the microcode, a parameter of AMD's driver, the cap of the compressed memory, the same on any machine.
 - A maker, a driver or a processor off its lists passes, and so does a PCI number alone (`0x8086`).
 
 ## At rest

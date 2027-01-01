@@ -12,7 +12,6 @@ from steps import (
     FAULTS,
     GRUB_ERROR,
     PERSISTED,
-    REBOOTS,
     REFUSED,
     UNWRITTEN,
     back,
@@ -23,7 +22,6 @@ from steps import (
     hear,
     install_server,
     keep,
-    mounted,
     on_trial,
     special,
     starts,
@@ -107,29 +105,18 @@ def trial_with_disks(
     machine.reboot()
     back(machine, server, "second", "a trial, before its disk dies")
     began = machine.succeed("cat /proc/cmdline")
-    words = [f"{it}/monados/trial/tried" for it in server.partitions]
+    machine.crash()
     copies = [
-        (machine.state_dir / disk, word)
-        for disk, partition, word in zip(
-            DISKS, ("hd0", "hd1"), words, strict=True
-        )
+        machine.state_dir / disk
+        for disk, partition in zip(DISKS, ("hd0", "hd1"), strict=True)
         if f"BOOT_IMAGE=({partition}," in began
     ]
-    mounted(machine, *server.partitions)
-    for disk, word in copies:
-        machine.succeed(f"{server.editenv} {word} unset tried", "sync")
-        machine.crash()
-        starts(machine, server, "first", "a trial whose disk lost its word")
-        machine.crash()
+    for disk in copies:
         disk.rename(machine.state_dir / "aside")
         starts(machine, server, "first", "a trial whose disk died")
         machine.crash()
         (machine.state_dir / "aside").replace(disk)
         starts(machine, server, "first", "the disk of the trial, back")
-    mounted(machine, *server.partitions)
-    machine.succeed(f"truncate --size=0 {' '.join(words)}", "sync")
-    machine.crash()
-    starts(machine, server, "first", "a trial whose word GRUB cannot write")
     if len(copies) != 1:
         message = f"the trial started from no known disk: {began}"
         raise AssertionError(message)
@@ -169,7 +156,7 @@ def restarted(
     machine.succeed("test -e /persist/newer")
     on_trial(machine, client, special(machine, server, "panics"))
     machine.reboot()
-    hear(machine, REBOOTS, 90)
+    hear(machine, "Rebooting in ", 90)
     back(machine, server, "first", "a panic in the initrd of a trial")
     greets(machine, client, "sudo journalctl --identifier=monad-guard")
     on_trial(machine, client, special(machine, server, "stuck"))

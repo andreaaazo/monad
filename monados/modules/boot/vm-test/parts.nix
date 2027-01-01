@@ -11,11 +11,6 @@
 let
   servers = import ../../disks/vm-test/server-nodes.nix { inherit lib slices; };
 
-  faults = import ./faults.nix {
-    inherit lib;
-    pkgs = hostPkgs;
-  };
-
   reached = import ./reached.nix { inherit lib; };
 
   renamed = lib.concatMapStrings (disk: ''
@@ -31,7 +26,7 @@ in
   nodes = {
     installer = { pkgs, ... }: { environment.systemPackages = [ pkgs.mkpasswd ]; };
 
-    monados = {
+    monados = { pkgs, ... }: {
       imports = [ reached.server ];
 
       boot.initrd.services.udev.rules = renamed;
@@ -39,8 +34,16 @@ in
       services.udev.extraRules = renamed;
 
       specialisation.second.configuration = {
-        imports = [ faults.inPart ];
         monad.boot.server.menu = lib.mkOverride 40 10;
+        systemd.services.broken = {
+          wantedBy = [ "multi-user.target" ];
+          serviceConfig.ExecStart = lib.getExe' pkgs.coreutils "false";
+        };
+        virtualisation.fileSystems."/gone" = {
+          device = "/dev/disk/by-id/gone";
+          fsType = "ext4";
+          options = [ "x-systemd.device-timeout=1s" ];
+        };
       };
 
       virtualisation.writableStoreUseTmpfs = false;

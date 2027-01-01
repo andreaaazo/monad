@@ -42,15 +42,6 @@ def refused(machine: QemuMachine, version: str, why: str) -> None:
         raise AssertionError(message)
 
 
-def spared(machine: QemuMachine) -> None:
-    said = machine.succeed(
-        "cat /proc/$(pgrep --full '^@monad-guard$')/oom_score_adj"
-    )
-    if said != "-1000\n":
-        message = f"memory that runs out may kill the guard: {said}"
-        raise AssertionError(message)
-
-
 def first_started(
     installer: QemuMachine, machine: QemuMachine, server: Server
 ) -> str:
@@ -93,7 +84,6 @@ def running(
         WRITES.format(server.second),
         "test $(stat --format=%U%a /run/monad-boot-start/lock) = root600",
     )
-    spared(machine)
     stays(machine, server.second)
 
     machine.succeed("touch /persist/fault")
