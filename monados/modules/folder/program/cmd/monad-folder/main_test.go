@@ -6,10 +6,12 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -140,6 +142,19 @@ func TestRefusesOtherWords(t *testing.T) {
 	}
 	if err := run(t.Context(), []string{filepath.Join(t.TempDir(), "none"), "look"}); err == nil {
 		t.Error("with no settings it goes on")
+	}
+}
+
+// TestWhatFailsObeysNoTerminal is a name with letters that a terminal obeys, in why a word fails.
+func TestWhatFailsObeysNoTerminal(t *testing.T) {
+	t.Parallel()
+
+	//nolint:gosec // It is this test, as the program.
+	runs := exec.CommandContext(t.Context(), os.Args[0], "/none\x1b]52;c;eA==\a", admitWord)
+	said, err := runs.CombinedOutput()
+	if err == nil || bytes.ContainsAny(said, "\x1b\a") ||
+		!strings.Contains(string(said), "/none?]52;c;eA==?: no such file") {
+		t.Fatalf("%v: it says %q", err, said)
 	}
 }
 
