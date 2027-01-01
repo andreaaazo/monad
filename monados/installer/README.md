@@ -105,9 +105,9 @@ delete its branch `stable`, and make it again from `main`.
 ## Copy Your Folder to a Stick
 
 The day the PC is lost, this copy gives the next one all your machines and people: with it alone you install a machine
-again, or mend a server in the cloud. Make it after each machine that you install or mend, and after each key that you
-change. Once there is a first one, each command on your machines says when `hosts/`, `people/` or `flake.nix` changed after
-the last.
+again, or mend a server in the cloud. Make the first by hand. From then on a PC with monadOS makes it again by itself each
+time you plug the stick in, if the stick has FAT or exFAT: do it after each machine that you install or mend, and after each
+key that you change. Each command on your machines says when `hosts/`, `people/` or `flake.nix` changed after the last copy.
 
 Take a USB stick that you keep away from the PC, as the one of your second key. In your folder, with where the stick is
 mounted in place of `<stick>`, as `/run/media/you/KEYS`, in quotes if it has a space:
@@ -121,6 +121,8 @@ open it. Take the one of your second key, or write a new one on paper: whoever h
 your machines are made of, and nobody can recover it. Later copies ask nothing. If it finds a private key in the folder it
 stops: move that out, since every user of the PC could read it. It ends with the name of the copy, which starts with
 `machines-` and the day, and says what to do with each other copy that it finds, and with an edit that waits.
+
+When you plug the stick in, wait until a new terminal says to take it out.
 
 ## Install a Server
 

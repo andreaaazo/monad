@@ -3,6 +3,48 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 { inputs, lib, ... }: {
+  _module.args.copyOn =
+    pkgs: nix:
+    let
+      tools = {
+        inherit (pkgs)
+          age
+          coreutils
+          gitMinimal
+          gnutar
+          ;
+        "nix^out" = nix;
+        "jq^bin" = lib.getBin pkgs.jq;
+      };
+
+      held = pkgs.writeText "held.bash" ''
+        use_pinned() {
+          case ''${1} in
+          ${lib.concatStrings (
+            lib.mapAttrsToList (name: tool: ''
+              '${name}') pinned=${tool} ;;
+            '') tools
+          )}
+            *) cannot_fetch 69 "this machine holds no ''${1}" ;;
+          esac
+        }
+      '';
+    in
+    "${
+      pkgs.runCommandLocal "monad-copy" { } ''
+        mkdir --parents "$out/scripts"
+        cp ${../scripts/copy} "$out/scripts/copy"
+        cp ${../scripts/folder.bash} "$out/scripts/folder.bash"
+        cp ${../scripts/frame.bash} "$out/scripts/frame.bash"
+        cat ${../scripts/pinned.bash} ${held} >"$out/scripts/pinned.bash"
+        patchShebangs "$out/scripts/copy"
+        sed --quiet "s/.*use_pinned '\([^']*\)'.*/\1/p" "$out/scripts/copy" |
+          while read -r tool; do
+            bash -c 'source "$1/scripts/pinned.bash" && use_pinned "$2"' check "$out" "$tool"
+          done
+      ''
+    }/scripts/copy";
+
   _module.args.copyOf =
     folder:
     let
@@ -37,6 +79,6 @@
 
       warnOfChanges =
         lib.warnIf (builtins.pathExists copied && lib.fileContents copied != state)
-          "hosts/, people/ or flake.nix changed after the last copy of this folder. Copy it again, with the folder where the stick is mounted in place of STICK: nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- STICK";
+          "hosts/, people/ or flake.nix changed after the last copy of this folder. Plug its stick in, on a PC with monadOS, or mount it and type, with the folder where it is in place of STICK: nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- STICK";
     };
 }

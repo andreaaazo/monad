@@ -25,6 +25,10 @@ lib.fileset.unions [
   ../../flake-modules
   ../../flake.lock
   ../../flake.nix
+  ../../scripts/copy
+  ../../scripts/folder.bash
+  ../../scripts/frame.bash
+  ../../scripts/pinned.bash
   (lib.fileset.intersection installed (
     lib.fileset.unions [
       ../../contracts

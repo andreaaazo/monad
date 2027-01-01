@@ -12,14 +12,17 @@ let
     };
   };
 
-  settings = pkgs.writeText "bashrc" terminal.config.content.programs.bash.interactiveShellInit;
+  settings = pkgs.writeText "bashrc" (
+    lib.replaceStrings [ "/run/" ] [ "run/" ]
+      terminal.config.content.programs.bash.interactiveShellInit
+  );
 in
 pkgs.runCommand "test-folder-terminal" { } ''
   says() {
     local -r name=$1 expected=$2
     local said
     said=$(PATH= ${lib.getExe pkgs.bashInteractive} --norc --noprofile -c \
-      'source ${settings}; printf "ended %s" "$?"' 2>&1)
+      'source ${settings}; printf "ended %s" "$?''${monad_line+ and it leaves a name}"' 2>&1)
     if [[ $said != "$expected"'ended 0' ]]; then
       printf 'with %s a new terminal says:\n%s\nnot:\n%s\n' "$name" "$said" "$expected" >&2
       exit 1
@@ -37,5 +40,10 @@ pkgs.runCommand "test-folder-terminal" { } ''
   chmod 000 state
   says "the folder of another person" ""
   chmod 700 state
+  mkdir --parents run/monad-folder-stick/{sda1,sdb1,sdc1}
+  touch run/monad-folder-stick/sdb1/line.txt
+  echo "Leave it in." > run/monad-folder-stick/sda1/line.txt
+  echo "Take it out." > run/monad-folder-stick/sdc1/line.txt
+  says "three sticks" "$lines"$'Leave it in.\nTake it out.\n'
   touch "$out"
 ''

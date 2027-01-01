@@ -2,7 +2,13 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ config, inputs, ... }: {
+{
+  config,
+  copyOn,
+  inputs,
+  ...
+}:
+{
   flake.nixosModules = {
     slices.imports = [
       inputs.disko.nixosModules.disko
@@ -10,6 +16,10 @@
       inputs.impermanence.nixosModules.impermanence
       inputs.sops-nix.nixosModules.sops
       ../modules
+      ({ config, pkgs, ... }: {
+        _file = toString ./nixos-modules.nix;
+        monad.folder.copy = copyOn pkgs config.nix.package;
+      })
     ];
 
     default.imports = [
