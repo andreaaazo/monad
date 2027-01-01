@@ -33,9 +33,9 @@ these, which are not touched. If it did, as in a server, these can lose every fi
 %s`
 
 const missingFormat = `
-A disk to erase was joined to others, and some of those are not here, or do not read:
-%sThey can lose every file too. If you need one of these files, stop here, connect every disk, and
-copy it first.
+A disk to erase was part of a set, and other disks of that set may be missing here:
+%sThose that are not connected, or do not read, can lose every file too. If you need one of these
+files, stop here, connect every disk, and copy it first.
 `
 
 var errShared = errors.New("a disk to erase was joined to others, which stay")
@@ -128,13 +128,18 @@ func related(
 func tellMissing(lacks []machine.Lack) string {
 	told := make([]string, 0, len(lacks))
 	for _, lack := range lacks {
-		verb := "are"
-		if lack.Missing == 1 {
-			verb = "is"
+		how := "it does not say how many parts it has"
+		switch {
+		case lack.Parts == 0:
+		case lack.Missing == 1:
+			how = fmt.Sprintf("1 of its %d parts is missing", lack.Parts)
+		default:
+			how = fmt.Sprintf("%d of its %d parts are missing", lack.Missing, lack.Parts)
 		}
-		told = append(told, fmt.Sprintf(
-			"  %s: %d of its %d parts %s missing\n", lack.Name, lack.Missing, lack.Parts, verb,
-		))
+		if len(lack.Disks) > 0 {
+			how += ", " + strings.Join(lack.Disks, ", ")
+		}
+		told = append(told, "  "+lack.Name+": "+how+"\n")
 	}
 
 	return strings.Join(told, "")

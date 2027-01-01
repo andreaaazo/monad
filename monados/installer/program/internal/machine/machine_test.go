@@ -62,7 +62,7 @@ func (machine programs) Read(
 		return nil, errProgram
 	}
 	run := name + " " + strings.Join(arguments, " ")
-	if run == "pvs --reportformat json --options pv_name,vg_uuid" {
+	if run == "pvs --reportformat json --options pv_name,vg_uuid,vg_name,pv_in_use" {
 		return []byte(machine.volumes), nil
 	}
 	if run == "lsblk --json --bytes --tree"+

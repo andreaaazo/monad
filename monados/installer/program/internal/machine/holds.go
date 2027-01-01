@@ -18,17 +18,19 @@ import (
 const (
 	lockedFiles = "locked files"
 	partOfBtrfs = "btrfs"
+	partOfPool  = "zfs_member"
 	partOfRAID  = "linux_raid_member"
 	titleFormat = " %q"
 	volumeOfLVM = "LVM2_member"
 )
 
-// Member is a part of a set of disks, as a RAID: its device, its format, and its set, which the
-// other parts name too.
+// Member is a part of a set of disks, as a RAID: its device, its format, its set, which the other
+// parts name too, and the name that a person gave the set.
 type Member struct {
 	Device string
 	Format string
 	Set    string
+	Title  string
 }
 
 type volumes struct {
@@ -40,30 +42,33 @@ type volumeReport struct {
 }
 
 type volume struct {
-	Group string `json:"vg_uuid"`  //nolint:tagliatelle // LVM names it so.
-	Name  string `json:"pv_name"`  //nolint:tagliatelle // LVM names it so.
-	Part  string `json:"pv_uuid"`  //nolint:tagliatelle // LVM names it so.
-	Parts string `json:"pv_count"` //nolint:tagliatelle // LVM names it so.
-	Title string `json:"vg_name"`  //nolint:tagliatelle // LVM names it so.
+	Count   string `json:"pv_count"`     //nolint:tagliatelle // LVM names it so.
+	Disk    string `json:"pv_device_id"` //nolint:tagliatelle // LVM names it so.
+	Group   string `json:"vg_uuid"`      //nolint:tagliatelle // LVM names it so.
+	InUse   string `json:"pv_in_use"`    //nolint:tagliatelle // LVM names it so.
+	Missing string `json:"pv_missing"`   //nolint:tagliatelle // LVM names it so.
+	Name    string `json:"pv_name"`      //nolint:tagliatelle // LVM names it so.
+	Part    string `json:"pv_uuid"`      //nolint:tagliatelle // LVM names it so.
+	Title   string `json:"vg_name"`      //nolint:tagliatelle // LVM names it so.
 }
 
 var errNoGroup = errors.New("pvs says nothing of")
 
 func groupsOf(
 	ctx context.Context, programs Reader, listed []*device,
-) (map[string]string, error) {
-	groups := make(map[string]string)
+) (map[string]volume, error) {
+	groups := make(map[string]volume)
 	if !slices.ContainsFunc(listed, hasVolume) {
 		return groups, nil
 	}
 
-	told, askErr := askPVS(ctx, programs, "pv_name,vg_uuid")
+	told, askErr := askPVS(ctx, programs, "pv_name,vg_uuid,vg_name,pv_in_use")
 	if askErr != nil {
 		return nil, askErr
 	}
 
-	for _, listed := range told {
-		groups[path.Base(listed.Name)] = listed.Group
+	for position := range told {
+		groups[path.Base(told[position].Name)] = told[position]
 	}
 
 	return groups, nil
@@ -115,27 +120,23 @@ func heldBy(candidate *device) []string {
 	return held
 }
 
-func (candidate *device) memberOf(set string) Member {
-	format := textOf(candidate.Format)
-
-	return Member{Device: candidate.Path, Format: format, Set: format + " " + set}
-}
-
-func membersOf(candidate *device, groups map[string]string) ([]Member, error) {
+func membersOf(candidate *device, groups map[string]volume) ([]Member, error) {
 	var members []Member
-	format, set := textOf(candidate.Format), textOf(candidate.Set)
-	switch {
-	case format == volumeOfLVM:
-		group, isKnown := groups[candidate.Name]
+	format, set, title := textOf(candidate.Format), textOf(candidate.Set), textOf(candidate.Title)
+	isMember := slices.Contains([]string{partOfBtrfs, partOfPool}, format) ||
+		strings.HasSuffix(format, "_raid_member")
+	if format == volumeOfLVM {
+		listed, isKnown := groups[candidate.Name]
 		if !isKnown {
 			return nil, fmt.Errorf("%w %s", errNoGroup, candidate.Name)
 		}
-		if group != "" {
-			members = append(members, candidate.memberOf(group))
-		}
-	case format == partOfBtrfs, format == "zfs_member", strings.HasSuffix(format, "_raid_member"):
-		members = append(members, candidate.memberOf(set))
-	default:
+		isMember = listed.Group != "" || listed.InUse != ""
+		set, title = listed.Group, listed.Title
+	}
+	if isMember {
+		members = append(members, Member{
+			Device: candidate.Path, Format: format, Set: format + " " + set, Title: title,
+		})
 	}
 	for _, child := range candidate.Children {
 		below, childErr := membersOf(child, groups)

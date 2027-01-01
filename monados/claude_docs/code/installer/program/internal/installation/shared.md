@@ -13,9 +13,9 @@ their files with it when it is erased. What a disk shares is read by `machine.md
 | --- | --- |
 | a part of a btrfs, ZFS, RAID or LVM set that a disk that stays holds too | stops, and names both sides, each with its number or its place, and what it holds |
 | what locked files (LUKS, dm-integrity) may hide of a set: either side is locked, and the other is too or holds a part of a set (`MayShare`) | goes on: the last question names the disks that stay, as nobody can tell without the key |
-| a part of a set of btrfs, RAID or LVM with more parts than the disks to erase hold | goes on: the last question says how many parts are missing, as one not connected or not read (`machine/missing.go`) |
+| a part of a set with more parts than the disks to erase hold, or that does not say how many it has | goes on: the last question names the set and how many parts are missing, as one not connected or not read (`machine/missing.go`) |
 | a set of its own, or one whose disks are all erased | nothing |
-| LVM whose group `pvs` does not tell, or a set that does not say how many parts it has | stops |
+| LVM whose group `pvs` does not tell, or a set whose tool fails | stops |
 
 - `spare` is the rule. `checkShared` calls it on the ISO, for a workstation and a server, whose stick of the key counts
   among the erased; `findPlace` on a cloud server.
@@ -34,17 +34,18 @@ nothing.
 | Set | Who says it | Which part this is |
 | --- | --- | --- |
 | btrfs | `num_devices`, by `btrfs inspect-internal dump-super` (btrfs-progs 7.3, `print-tree.c`) | `dev_item.uuid`: a whole copy counts once |
-| RAID of Linux | `Raid Devices`, by `mdadm --examine` (mdadm 4.6, `super1.c`) | `Device Role`: a spare, a journal or a replacement is no part; `--export` does not tell them |
-| LVM | `pv_count`, by `pvs` (LVM 2.03.41, `columns.h`) | `pv_uuid` |
+| RAID of Linux | `Raid Devices`, by `mdadm --examine` (mdadm 4.6, `super1.c`, `super0.c`) | `Device Role`, or the line `this` of metadata 0.90: `--export` tells neither. A spare or a replacement is no part, and alone it loses nothing; a journal is no part |
+| LVM | `pv_count`, by `pvs` of the whole group (LVM 2.03.41, `columns.h`) | `pv_uuid` |
+| ZFS, the RAID of a firmware, a volume in use with no group written on it (`pv_in_use`) | nobody here | the question says that the set does not say it |
 
-- The words name the set, as its owner did, not the missing disk: btrfs and md keep no name of it, and LVM only the
-  `/dev/sdX` it had then, which another disk may have now.
+- It names the missing disks when the set does: LVM alone, by `pv_device_id`, written when the group was made with a file
+  of devices. Its `/dev/sdX` is not told, since another disk may have it now; btrfs and md keep no name.
+- ZFS would take its own program, or a reader of its label by hand: the ISO has neither.
 - `cloud-server` brings btrfs-progs and mdadm to a cloud server: nothing more goes into its memory, since the script of
   the format has both already (measured on the closure of `lando`).
 
 ## Open points
 
-- ZFS and the RAID of a firmware do not say how many disks are missing: for ZFS it takes a program that the ISO lacks.
 - Locked files hide a set whose other disks are all unplugged too.
 - Only those four kinds are known: not bcache, bcachefs, nor the pools of Windows.
 - A disk under 1 GiB is not listed (`machine.go`): of a set that says its parts, it counts as missing.

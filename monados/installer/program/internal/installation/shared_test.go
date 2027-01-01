@@ -26,12 +26,14 @@ const (
 	behindHash = `"children": [{"fstype": "DM_integrity"}]`
 	twinLink   = "/dev/disk/by-id/ata-SDY"
 
-	groupsAsked = "pvs --reportformat json --options pv_name,vg_uuid"
+	groupAsked = "pvs --reportformat json --options pv_name,pv_uuid,pv_count,pv_missing," +
+		"pv_device_id --select vg_uuid="
+	groupsAsked = "pvs --reportformat json --options pv_name,vg_uuid,vg_name,pv_in_use"
 
-	notHere = "\nA disk to erase was joined to others, and some of those are not here, or do not" +
-		" read:\n"
-	stopHere = "They can lose every file too. If you need one of these files, stop here, connect" +
-		" every disk, and\ncopy it first.\n"
+	notHere = "\nA disk to erase was part of a set, and other disks of that set may be missing" +
+		" here:\n"
+	stopHere = "Those that are not connected, or do not read, can lose every file too. If you" +
+		" need one of these\nfiles, stop here, connect every disk, and copy it first.\n"
 	broken   = "a disk to erase was joined to others, which stay:\nTO ERASE:\n"
 	loseAll  = "NOT ERASED, but can lose every file:\n"
 	firstSet = "  Fast, 1.0 TB, NVMe SSD\n     serial number: 1\n     holds now: btrfs \"FAMILY\"\n"
@@ -132,15 +134,22 @@ func TestEveryRoleCountsThePartsOfASetThatAreNotHere(t *testing.T) {
 	t.Parallel()
 
 	for set, held := range map[string]string{
-		`btrfs "FAMILY"`:   ofTheSet,
-		`RAID "nas:store"`: `"fstype": "linux_raid_member", "uuid": "M1"`,
-		`LVM "things"`:     `"fstype": "LVM2_member", "uuid": "V1"`,
+		`btrfs "FAMILY"`:       ofTheSet,
+		`RAID "nas:store"`:     `"fstype": "linux_raid_member", "label": "nas:store", "uuid": "M1"`,
+		`LVM "things"`:         `"fstype": "LVM2_member", "uuid": "V1"`,
+		`ZFS "tank"`:           `"fstype": "zfs_member", "label": "tank", "uuid": "7"`,
+		`RAID "of a firmware"`: `"fstype": "isw_raid_member", "label": "of a firmware"`,
 	} {
 		for parts, told := range map[int]string{
-			1: "",
-			2: notHere + "  " + set + ": 1 of its 2 parts is missing\n" + stopHere,
-			4: notHere + "  " + set + ": 3 of its 4 parts are missing\n" + stopHere,
+			1: "", 2: "1 of its 2 parts is missing", 4: "3 of its 4 parts are missing",
 		} {
+			switch {
+			case strings.HasPrefix(set, "ZFS") || strings.Contains(set, "firmware"):
+				told = notHere + "  " + set + ": it does not say how many parts it has\n" + stopHere
+			case told != "":
+				told = notHere + "  " + set + ": " + told + "\n" + stopHere
+			default:
+			}
 			for role, run := range everyRole() {
 				run(t, holds(held), beside(t, "", ""), func(tried *attempt) {
 					tried.partsOf("/dev/nvme0n1", parts)
@@ -148,6 +157,21 @@ func TestEveryRoleCountsThePartsOfASetThatAreNotHere(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestInstallNamesTheMissingDisksThatTheSetNames(t *testing.T) {
+	t.Parallel()
+
+	install(t, holds(`"fstype": "LVM2_member", "uuid": "V1"`), func(tried *attempt) {
+		tried.fake.answers[groupsAsked] = `{"report": [{"pv": [{"pv_name": "/dev/nvme0n1",
+			"vg_uuid": "G1", "vg_name": "things", "pv_in_use": "used"}]}]}`
+		tried.fake.answers[groupAsked+"G1"] = `{"report": [{"pv": [
+			{"pv_name": "/dev/nvme0n1", "pv_uuid": "V1", "pv_count": "3", "pv_device_id": "S0"},
+			{"pv_name": "[unknown]", "pv_missing": "missing", "pv_device_id": "S1"},
+			{"pv_name": "[unknown]", "pv_missing": "missing", "pv_device_id": "S2"}
+		]}]}`
+	}).checkMissing(t, "workstation", notHere+
+		"  LVM \"things\": 2 of its 3 parts are missing, S1, S2\n"+stopHere)
 }
 
 func TestInstallCountsAmongThePartsThoseOfEveryDiskToErase(t *testing.T) {
@@ -350,14 +374,14 @@ func holds(content string) func(tried *attempt) {
 // partsOf makes a disk say that its btrfs, RAID or group of LVM has so many parts.
 func (tried *attempt) partsOf(device string, parts int) {
 	for ask, told := range map[string]string{
-		"btrfs inspect-internal dump-super ": "label\t\t\tFAMILY\nnum_devices\t\tPARTS\n" +
+		"btrfs inspect-internal dump-super " + device: "num_devices\t\tPARTS\n" +
 			"dev_item.uuid\t\tDEVICE\n",
-		"mdadm --examine ": "           Name : nas:store\n   Raid Devices : PARTS\n" +
+		"mdadm --examine " + device: "   Raid Devices : PARTS\n" +
 			"   Device Role : Active device 0\n",
-		"pvs --reportformat json --options pv_uuid,vg_name,pv_count ": `{"report": [{"pv": [
-			{"pv_uuid": "DEVICE", "vg_name": "things", "pv_count": "PARTS"}]}]}`,
+		groupAsked + "G1": `{"report": [{"pv": [
+			{"pv_name": "DEVICE", "pv_uuid": "V1", "pv_count": "PARTS"}]}]}`,
 	} {
-		tried.fake.answers[ask+device] = strings.NewReplacer(
+		tried.fake.answers[ask] = strings.NewReplacer(
 			"PARTS", strconv.Itoa(parts), "DEVICE", device,
 		).Replace(told)
 	}
@@ -386,8 +410,8 @@ func beside(t *testing.T, contents ...string) func(tried *attempt) {
 		tried.fake.answers[udevadm+"/dev/sdy"] = "DEVLINKS=" + twinLink + "\nID_SERIAL_SHORT=SDY\n"
 		tried.fake.answers[udevadm+"/dev/sdz"] = "DEVLINKS=\nID_SERIAL_SHORT=SDZ\n"
 		tried.fake.answers[groupsAsked] = `{"report": [{"pv": [
-			{"pv_name": "/dev/nvme0n1", "vg_uuid": "G1"},
-			{"pv_name": "/dev/sdy1", "vg_uuid": "G1"}
+			{"pv_name": "/dev/nvme0n1", "vg_uuid": "G1", "vg_name": "things"},
+			{"pv_name": "/dev/sdy1", "vg_uuid": "G1", "vg_name": "things"}
 		]}]}`
 	}
 }

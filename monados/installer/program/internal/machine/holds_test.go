@@ -88,10 +88,21 @@ func TestReadKnowsTheDisksThatHoldPartsOfTheSameData(t *testing.T) {
 			}
 		}
 	}
+}
 
-	alone := holding(t, volumes, "", "", `"fstype": "LVM2_member"`)[2]
-	if len(alone.Members) != 0 || !slices.Equal(alone.Holds, []string{"LVM2_member"}) {
-		t.Errorf("Read() takes a volume in no group for a set: %+v", alone)
+func TestReadTakesAVolumeOfNoGroupForASetOnlyInUse(t *testing.T) {
+	t.Parallel()
+
+	const volumes = `{"report": [{"pv": [{"pv_name": "/dev/sda", "vg_uuid": ""},
+		{"pv_name": "/dev/sdb", "vg_uuid": "", "pv_in_use": "used"}]}]}`
+	disks := holding(
+		t, volumes, `"path": "/dev/sda", "fstype": "LVM2_member"`,
+		`"path": "/dev/sdb", "fstype": "LVM2_member"`,
+	)
+	want := []Member{{Device: "/dev/sdb", Format: "LVM2_member", Set: "LVM2_member "}}
+	if len(disks[0].Members) != 0 || !slices.Equal(disks[0].Holds, []string{"LVM2_member"}) ||
+		!slices.Equal(disks[1].Members, want) {
+		t.Errorf("Read() finds %+v and %+v, want no set and %+v", disks[0], disks[1], want)
 	}
 }
 
