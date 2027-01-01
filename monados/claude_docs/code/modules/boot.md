@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `seal.nix`, `seal.sh` | the seal, which signs what GRUB reads |
 | `image-modules.nix` | the modules inside our GRUB, read by the seal and the VM test |
 | `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg`; `server.cfg`: `claude_docs/code/modules/boot/turn.md` |
-| `splash.nix` | Plymouth |
+| `splash.nix` | Plymouth: `boot/splash.md` |
 | `switch.nix` | the lock of a switch, root's alone |
 | `tests.nix` | the unit tests |
 | `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry`, in eight runs |
@@ -40,8 +40,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Assertions refuse an unmounted ESP, and one where NixOS does not write GRUB's files
   (`mirroredBoots`); the keys need
   persistence on.
-- `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, kept
-  out of the initrd; the benchmark holds it.
 - NixOS's themes, until our look is approved. `font` from
   our GRUB: NixOS's adds 36 MiB.
 
@@ -104,8 +102,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Benchmark
 
-- `task bench:boot`: Plymouth as NixOS turns it on against the slice.
-- The limit, over three starts: a median at least 6 seconds before the default's.
+- `task bench:boot`: `boot/splash.md`.
 
 ## Rejected
 
