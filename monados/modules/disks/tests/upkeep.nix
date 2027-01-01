@@ -417,6 +417,103 @@
       };
     };
 
+  testGoesOnWithACutReplaceOnceNothingElseWantsItsDisks = {
+    expr =
+      map
+        (
+          built:
+          lib.filter (line: !lib.hasPrefix "Environment=" line) (
+            script built.config.systemd.units."monad-disks-replace.service".text
+          )
+        )
+        [
+          partnered
+          (server { })
+        ];
+    expected =
+      map
+        (
+          { after, partitions }:
+          script ''
+            [Unit]
+            After=monad-disks-return.service monad-disks-read.service ${after}
+            ConditionPathExists=/var/lib/monad-disks/replace.json
+            Description=Go on with the replace of a disk that was cut
+            [Service]
+            X-RestartIfChanged=false
+            CapabilityBoundingSet=CAP_SYS_ADMIN
+            DeviceAllow=block-device-mapper rw
+            DeviceAllow=block-md rw
+            DeviceAllow=/dev/mapper/control rw
+            ${lib.concatMapStringsSep "\n" (
+              held: "DeviceAllow=/dev/disk/by-id/${held} rw"
+            ) partitions}
+            DevicePolicy=closed
+            ExecStart=monad-disks resume-replace
+            KillMode=process
+            LockPersonality=true
+            MemoryDenyWriteExecute=true
+            NoNewPrivileges=true
+            PrivateNetwork=false
+            PrivateTmp=true
+            ProtectClock=true
+            ProtectControlGroups=true
+            ProtectHome=true
+            ProtectHostname=true
+            ProtectKernelLogs=true
+            ProtectKernelModules=true
+            ProtectSystem=strict
+            ReadWritePaths=-/run/mdadm
+            ReadWritePaths=-/run/monad-disks-ran
+            ReadWritePaths=-/run/cryptsetup
+            RestrictAddressFamilies=AF_NETLINK AF_UNIX
+            RestrictNamespaces=true
+            RestrictRealtime=true
+            RestrictSUIDSGID=true
+            RuntimeDirectory=monad-disks
+            RuntimeDirectoryMode=0700
+            RuntimeDirectoryPreserve=true
+            StateDirectory=monad-disks
+            SystemCallArchitectures=native
+            SystemCallFilter=@system-service
+            SystemCallFilter=@mount
+            TimeoutStopSec=10
+            Type=exec
+            [Install]
+            WantedBy=monad-disks-return.service
+          ''
+        )
+        [
+          {
+            after = "persist-fast.mount persist-large.mount unlock-large-1.service unlock-large-2.service";
+            partitions = [
+              "nvme-a-part3"
+              "nvme-a-part2"
+              "ata-b-part4"
+              "ata-b-part2"
+              "ata-b-part3"
+              "ata-c-part2"
+              "ata-c-part3"
+              "ata-d-part2"
+            ];
+          }
+          {
+            after = "persist-fast.mount unlock-fast-0.service unlock-fast-1.service";
+            partitions = [
+              "nvme-a-part2"
+              "nvme-a-part3"
+              "nvme-b-part2"
+              "nvme-b-part3"
+            ];
+          }
+        ];
+  };
+
+  testGoesOnWithNoReplaceOnOneDisk = {
+    expr = alone.config.systemd.services ? monad-disks-replace;
+    expected = false;
+  };
+
   testRefusesASwapFileOnlyOnAMirror = {
     expr =
       map

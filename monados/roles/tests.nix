@@ -470,6 +470,7 @@ in
         "dbus-broker.service"
         "monad-boot-align-.service"
         "monad-disks-read.service"
+        "monad-disks-replace.service"
         "monad-disks-return.service"
         "nix-leftovers.service"
         "systemd-cryptsetup@fast.service"

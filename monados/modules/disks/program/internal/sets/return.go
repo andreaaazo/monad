@@ -125,6 +125,7 @@ func (host *Host) returning(layout *Layout, read map[string][]string) *returning
 	machine := look(host.Files, host.Namer)
 	machine.asked = look(host.Files, host.Namer).waiting(layout)
 	machine.judges, machine.layout = true, layout
+	machine.renewed = machine.replacing(layout)
 	machine.recall(layout, host.Now())
 
 	return &returning{
@@ -174,6 +175,8 @@ func (run *returning) back(
 	}
 	stays, ways := held.Name+" stays out of "+held.array+", as it is: ", run.ways(legs)
 	switch {
+	case run.blank(held, readErr):
+		run.Say(held.Name, " is new to ", held.array, ofReplace)
 	case readErr != nil:
 		run.keeps(held.Name)
 
@@ -194,6 +197,13 @@ func (run *returning) back(
 	}
 
 	return nil
+}
+
+// blank says that a leg that shows no superblock is of the new disk of a replace, which did not add
+// it to its array yet: it gives an answer, and its head reads.
+func (run *returning) blank(held *part, readErr error) bool {
+	return !errors.Is(readErr, errSilent) && held.Disk == run.machine.renewed &&
+		run.machine.claims(held) == "" && run.machine.failure == nil
 }
 
 func (held *part) byHand() string {
@@ -243,28 +253,16 @@ func (run *returning) enter(ctx context.Context, held *part) error {
 			return dropErr
 		}
 	}
+	if noteErr := run.meets(ctx, run.machine.layout, held); noteErr != nil {
+		return noteErr
+	}
 	addErr := run.add(ctx, run.machine, held)
 	delete(run.rolls, held.array)
 	if addErr != nil || held.spare {
 		return addErr
 	}
-	short, stop := context.WithTimeout(ctx, seating)
-	defer stop()
-	entry := run.machine.entry(held.array, held.Name)
-	waitErr := run.machine.awaits(short, held.array, func() bool {
-		return run.machine.value(path.Dir(entry), degraded) == "0" || run.machine.placed(entry)
-	})
-	if errors.Is(waitErr, context.DeadlineExceeded) {
-		run.Say(held.Name, " is in ", held.array, waiting)
-		run.unplaced = append(run.unplaced, held)
 
-		return nil
-	}
-	if waitErr == nil && held.read.Key != "" && run.machine.mounted(held.mount) == nil {
-		run.unplaced = append(run.unplaced, held)
-	}
-
-	return waitErr
+	return run.seats(ctx, held)
 }
 
 func (run *returning) every(ctx context.Context, layout *Layout, marked bool) error {
@@ -396,32 +394,10 @@ func lined(apart map[string]parting) string {
 	return strings.Join(lines, "")
 }
 
-func (run *returning) rescue(after string) string {
-	if run.machine.onTrial() {
-		return rescue + ", and " + onTrial
-	}
-
-	after = "and restart" + run.machine.until("") + after
-	if !run.machine.settled(true) {
-		return rescue + rejoin + "then " + meanwhile + after
-	}
-
-	return rescue + rejoin + after
-}
-
-func (run *returning) signs(
-	ctx context.Context, held *part, left *halves.Leg, said map[string]string,
-) (doubt, failure error) {
-	places := strings.Fields(said["Array State"] + " .")[0]
-	short := strings.Trim(places, present) != "" ||
-		strconv.Itoa(len(places)) != said["Raid Devices"]
-	if short && !run.vouched(held, left) {
-		return errShort, nil
-	}
-	if said["Internal Bitmap"] == "" {
-		return errUnclear, nil
-	}
-	said, failure = run.examine(ctx, run.machine, held.Name, mdadm, "--examine-bitmap")
+// marked says whether the bitmap of a spare is as mdadm writes it: md writes its own once the spare
+// has a place.
+func (run *returning) marked(ctx context.Context, held *part) (doubt, failure error) {
+	said, failure := run.examine(ctx, run.machine, held.Name, mdadm, "--examine-bitmap")
 	if failure != nil {
 		run.hush(held.Disk, failure)
 
@@ -437,6 +413,55 @@ func (run *returning) signs(
 	default:
 		return nil, nil
 	}
+}
+
+func (run *returning) rescue(after string) string {
+	if run.machine.onTrial() {
+		return rescue + ", and " + onTrial
+	}
+
+	after = "and restart" + run.machine.until("") + after
+	if !run.machine.settled(true) {
+		return rescue + rejoin + "then " + meanwhile + after
+	}
+
+	return rescue + rejoin + after
+}
+
+func (run *returning) seats(ctx context.Context, held *part) error {
+	short, stop := context.WithTimeout(ctx, seating)
+	defer stop()
+	entry := run.machine.entry(held.array, held.Name)
+	waitErr := run.machine.awaits(short, held.array, func() bool {
+		return run.machine.value(path.Dir(entry), degraded) == "0" || run.machine.placed(entry)
+	})
+	if errors.Is(waitErr, context.DeadlineExceeded) {
+		run.Say(held.Name, " is in ", held.array, waiting)
+		run.unplaced = append(run.unplaced, held)
+
+		return nil
+	}
+	if waitErr == nil && held.read.Key != "" && run.machine.mounted(held.mount) == nil {
+		run.unplaced = append(run.unplaced, held)
+	}
+
+	return waitErr
+}
+
+func (run *returning) signs(
+	ctx context.Context, held *part, left *halves.Leg, said map[string]string,
+) (doubt, failure error) {
+	places := strings.Fields(said["Array State"] + " .")[0]
+	short := strings.Trim(places, present) != "" ||
+		strconv.Itoa(len(places)) != said["Raid Devices"]
+	if short && !run.vouched(held, left) {
+		return errShort, nil
+	}
+	if said["Internal Bitmap"] == "" {
+		return errUnclear, nil
+	}
+
+	return run.marked(ctx, held)
 }
 
 func (run *returning) strays(legs []*part) []*part {
