@@ -445,7 +445,7 @@ func (tried *attempt) becomeServer(t *testing.T) {
 	if decodeErr != nil {
 		t.Fatal(decodeErr)
 	}
-	partner, copied := "/dev/disk/by-id/ata-SDA", uint64(884172)
+	partner := "/dev/disk/by-id/ata-SDA"
 	decided.Disks = []string{"/dev/disk/by-id/nvme-Fast_1", partner}
 	decided.MainDisk, decided.Reserved = "", 0
 	decided.Server = &server{
@@ -455,7 +455,7 @@ func (tried *attempt) becomeServer(t *testing.T) {
 				{Device: "/dev/disk/by-id/nvme-Fast_1", Set: "fast", Type: "nvme"},
 				{Device: partner, Set: "none", Type: "hdd"},
 			},
-			FastStack: "md", Partner: &partner, PartnerSize: &copied,
+			FastStack: "md", Partner: &layout.Partner{Device: partner, Size: 884172},
 			Stick: stickNumber, SystemSize: 65536,
 		},
 	}

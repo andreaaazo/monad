@@ -4,6 +4,7 @@
 
 {
   evaluate,
+  keyed,
   lib,
   machine,
   onEachRole,
@@ -28,6 +29,8 @@ let
     hosts.web = builtins.toFile "host.nix" "{ user = \"bob\"; } # not of eve";
     people.bob = ../../tests/person.nix;
   };
+
+  said = (lib.evalModules { modules = [ ./options.nix ]; }).config.monad.nix;
 in
 {
   testKeepsEveryVersionInTheMenu = {
@@ -126,7 +129,7 @@ in
     expectedError.msg = "monad.nix keeps as many versions as the menu of GRUB shows: use GRUB";
   };
 
-  testLeavesOnlyNhToUpdateAServer = {
+  testLeavesOnlyNhToUpdateAMachine = {
     expr = onEachRole (config: {
       compares = lib.any (
         program: lib.getName program == "dix"
@@ -138,32 +141,20 @@ in
     });
     expected =
       let
-        small = [
-          "nixos-enter"
-          "nixos-install"
-          "nixos-version"
-        ];
-        server = {
-          compares = true;
+        updated = compares: {
+          inherit compares;
           nh = true;
-          tools = small;
+          tools = [
+            "nixos-enter"
+            "nixos-install"
+            "nixos-version"
+          ];
         };
       in
       {
-        inherit server;
-        cloud = server;
-        workstation = {
-          compares = false;
-          nh = true;
-          tools = lib.naturalSort (
-            small
-            ++ [
-              "nixos-build-vms"
-              "nixos-option"
-              "nixos-rebuild"
-            ]
-          );
-        };
+        cloud = updated true;
+        server = updated true;
+        workstation = updated false;
       };
   };
 
@@ -349,29 +340,25 @@ in
       (machine {
         settings.monad.nix = {
           enable = lib.mkForce false;
-          leftovers = false;
+          leftovers = lib.mkForce false;
         };
       }).config.systemd.services
         ? nix-leftovers;
     expected = false;
   };
 
-  testKeepsTheSourcesApartFromTheTools = {
-    expr =
-      map
-        (
-          nix:
-          (machine { settings.monad = { inherit nix; }; })
-          .config.nix.registry.nixpkgs.to.type
-        )
-        [
-          { tools = false; }
-          { sources = false; }
-        ];
-    expected = [
-      "path"
-      "tarball"
-    ];
+  testRefusesAServerOfNixpkgsWithNoCommit = {
+    expr = evaluate {
+      host = import ../../tests/server.nix;
+      person = keyed;
+      settings.system.nixos.revision = lib.mkForce null;
+    };
+    expectedError.msg = "monad.nix leads nixpkgs#.* to its commit on GitHub, and this nixpkgs has none";
+  };
+
+  testTakesAWorkstationOfNixpkgsWithNoCommit = {
+    expr = evaluate { settings.system.nixos.revision = lib.mkForce null; };
+    expected = "derivation";
   };
 
   testLeavesTheRegistryOfNixosWithoutTheSlice = {
@@ -379,52 +366,31 @@ in
       (machine {
         settings.monad.nix = {
           enable = lib.mkForce false;
-          sources = false;
+          folder = lib.mkForce false;
         };
       }).config.nix.registry.nixpkgs.to.type;
     expected = "path";
   };
 
-  testTakesOnlyAWholeCommitAndItsHash = {
+  testTakesOnlyAWholeHash = {
     expr =
       let
-        inherit ((machine { }).options.monad.nix) nixpkgs;
-
-        accepts = option: lib.filter option.type.check;
-
         letters = number: lib.strings.replicate number "a";
       in
-      {
-        narHash = accepts nixpkgs.narHash [
-          ""
-          "sha256-${letters 42}="
-          "sha256-${letters 43}="
-          "sha256-${letters 44}="
-          "sha512-${letters 43}="
-        ];
-        rev = accepts nixpkgs.rev [
-          ""
-          "nixos-unstable"
-          (letters 39)
-          (letters 40)
-          (letters 41)
-          (lib.toUpper (letters 40))
-        ];
-      };
-    expected = {
-      narHash = [ "sha256-${lib.strings.replicate 43 "a"}=" ];
-      rev = [ (lib.strings.replicate 40 "a") ];
-    };
+      lib.filter (machine { }).options.monad.nix.nixpkgs.narHash.type.check [
+        ""
+        "sha256-${letters 42}="
+        "sha256-${letters 43}="
+        "sha256-${letters 44}="
+        "sha512-${letters 43}="
+      ];
+    expected = [ "sha256-${lib.strings.replicate 43 "a"}=" ];
   };
 
   testLeavesTheCommandsOfNixosWithoutTheSlice = {
     expr =
-      (machine {
-        settings.monad.nix = {
-          enable = lib.mkForce false;
-          tools = false;
-        };
-      }).config.system.tools.nixos-rebuild.enable;
+      (machine { settings.monad.nix.enable = lib.mkForce false; })
+      .config.system.tools.nixos-rebuild.enable;
     expected = true;
   };
 
@@ -555,8 +521,17 @@ in
   };
 
   testNeedsEveryRoleToSayWhichFieldsItReads = {
-    expr =
-      (lib.evalModules { modules = [ ./options.nix ]; }).config.monad.nix.part.fields;
+    expr = said.part.fields;
     expectedError.msg = "monad.nix.part.fields' was accessed but has no value defined";
+  };
+
+  testNeedsEveryRoleToSayWhetherItsFolderIsWhole = {
+    expr = said.folder;
+    expectedError.msg = "monad.nix.folder' was accessed but has no value defined";
+  };
+
+  testNeedsEveryRoleToSayWhetherItKeepsTheLeftovers = {
+    expr = said.leftovers;
+    expectedError.msg = "monad.nix.leftovers' was accessed but has no value defined";
   };
 }

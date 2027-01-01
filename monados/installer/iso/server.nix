@@ -18,7 +18,6 @@ in
     facter = ./reference.json;
     recipient = null;
     role.server.disks = {
-      alone = false;
       disks = [
         {
           device = "/dev/disk/by-id/nvme-fast";
@@ -29,8 +28,10 @@ in
         (disk "large")
       ];
       fastStack = "md";
-      partner = partner.device;
-      partnerSize = 65536;
+      partner = {
+        inherit (partner) device;
+        size = 65536;
+      };
       stick = "00000000-0000-4000-8000-000000000000";
       systemSize = 65536;
     };

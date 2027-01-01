@@ -7,8 +7,9 @@
   buildGoModule,
   command ? "installer",
   lib,
+  stdenvNoCC,
 }:
-buildGoModule {
+buildGoModule.override { stdenv = stdenvNoCC; } {
   pname = command;
   version = "1";
   src = lib.fileset.toSource {
