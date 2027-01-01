@@ -18,8 +18,10 @@ stays on its PC: `internal/history/past.go`, called by `Left` and by a commit by
   large: it may have one line more.
 - **The history gets no object of a file that is only weighed**: a private key may be in it, and one that stays here would fill it. For that pack it is
   in a folder of its own, which goes, and the pack itself is counted and kept nowhere.
-- A pack works in one thread, as each takes memory of its own: 70 versions of a dump of 24 MiB take 477 MiB and 17 s (trial), of the 2 GiB and ten
-  minutes of a look. What it holds with each set of objects stays in `past.json` until the next change, so what waits is packed once.
+- **Each Git of the history packs in one thread**, and so does `scripts/copy`: each thread takes memory of its own, one for each processor, and the kernel
+  killed the seal of a file of 10 MiB in 200 versions on a PC with 32 (trial). With one it takes 303 MiB, and a file of 200 MiB in two versions 967, so
+  a look, a round and a visit have 2 GiB. 70 versions of a dump of 24 MiB take 17 s.
+- What the pack holds with each set of objects stays in `past.json` until the next change, so what waits is packed once.
 
 ## Open points
 
@@ -28,3 +30,4 @@ stays on its PC: `internal/history/past.go`, called by `Left` and by a commit by
 - A stick takes less: `scripts/copy` weighs the history and the files together.
 - A new file counts by its size, though a copy would hold it smaller: a dump of text may stay here with room for it.
 - A large file of the others that changes at each look, near the limit, costs a pack at each look.
+- Each look reads each file of 1 MiB or more twice: with 200 MiB of them, half a second of processor a minute.

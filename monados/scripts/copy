@@ -442,7 +442,7 @@ export_change() {
   } || die "${EX_NOINPUT}" "the history of this folder does not give back its last change: ${change}"
   given=${exported}/folder
   left_out=()
-  "${git}" bundle create --quiet "${exported}/history" refs/monad/folder \
+  "${git}" -c pack.threads=1 bundle create --quiet "${exported}/history" refs/monad/folder \
     || die "${EX_NOINPUT}" 'the history of this folder cannot be packed: git says why above'
 }
 

@@ -615,7 +615,8 @@ func TestGitObeysNobodyElse(t *testing.T) {
 	}
 	place := filepath.Join(device.State, "history")
 	want := "-c core.autocrlf=false -c core.fsync=all -c core.hooksPath=/dev/null " +
-		"-c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c user.email=desk -c user.name=desk " +
+		"-c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c pack.threads=1 " +
+		"-c pack.windowMemory=1g -c user.email=desk -c user.name=desk " +
 		"-c user.signingKey=key::" + device.Key + " branch --show-current\n" +
 		device.Folder + "\n" +
 		"GIT_ATTR_NOSYSTEM=1\nGIT_CONFIG_GLOBAL=/dev/null\nGIT_CONFIG_SYSTEM=/dev/null\n" +

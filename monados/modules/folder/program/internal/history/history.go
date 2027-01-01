@@ -72,7 +72,6 @@ const (
 	noTags      = "--no-tags"
 	noTrace     = "--no-write-fetch-head"
 	objects     = "objects"
-	oneThread   = "pack.threads=1"
 	oldest      = "--reverse"
 	ordered     = "--topo-order"
 	ours        = 0o600
@@ -171,7 +170,8 @@ type History struct {
 	drafts string
 }
 
-// Open is the history of a folder: the first time, it begins.
+// Open is the history of a folder: the first time, it begins. Each Git packs in one thread: each
+// thread takes memory of its own, a machine with more processors starts more, and a unit has 2 GiB.
 func Open(ctx context.Context, settings *Settings) (*History, error) {
 	history := &History{
 		drafts: filepath.Dir(settings.Place),
@@ -196,6 +196,10 @@ func Open(ctx context.Context, settings *Settings) (*History, error) {
 				"gpg.format=ssh",
 				"-c",
 				"gpg.ssh.program=" + settings.Keygen,
+				"-c",
+				"pack.threads=1",
+				"-c",
+				"pack.windowMemory=1g",
 				"-c",
 				"user.email=" + settings.Name,
 				"-c",

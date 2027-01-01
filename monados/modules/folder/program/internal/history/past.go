@@ -271,7 +271,7 @@ func (history *History) packs(ctx context.Context, known *past) error {
 // packed is how large the one pack of a copy is, of a change and all that came before it, with some
 // files of the folder as they are now. Those are in a folder of their own, which goes, so the
 // history
-// gets nothing of them; and it works in one thread, as each takes memory of its own.
+// gets nothing of them.
 func (history *History) packed(
 	ctx context.Context,
 	change string,
@@ -300,8 +300,8 @@ func (history *History) packed(
 		}
 		holds += tree + "\n"
 	}
-	size, err = git.Size(ctx, []byte(holds), "-c", oneThread, "-c", "pack.windowMemory=1g",
-		"pack-objects", quiet, "--revs", "--delta-base-offset", printed)
+	size, err = git.Size(ctx, []byte(holds), "pack-objects", quiet, "--revs",
+		"--delta-base-offset", printed)
 	if err != nil {
 		return 0, fmt.Errorf("how large a copy of the history is: %w", err)
 	}
