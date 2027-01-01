@@ -34,8 +34,8 @@ const (
 	rootFolder   = "1/root"
 	initrdFile   = rootFolder + "/etc/initrd-release"
 	lockFile     = rootFolder + "/run/nixos/switch-to-configuration.lock"
-	rootsFolder  = rootFolder + "/nix/var/nix/gcroots/monad-boot"
 	runningLink  = rootFolder + "/run/current-system"
+	writeFile    = rootFolder + "/run/monad-boot-start/lock"
 
 	activationFailed = 2
 	unitsFailed      = 4
@@ -263,13 +263,13 @@ func (server *machine) wait(seen *running.Record, version, stays string) string 
 }
 
 func (server *machine) waitForWrite() {
-	roots, err := os.Open(filepath.Join(server.proc, rootsFolder))
+	lock, err := os.Open(filepath.Join(server.proc, writeFile))
 	if err != nil {
 		return
 	}
 
 	for begun := time.Now(); time.Since(begun) < server.limit; {
-		if syscall.Flock(int(roots.Fd()), syscall.LOCK_SH|syscall.LOCK_NB) == nil {
+		if syscall.Flock(int(lock.Fd()), syscall.LOCK_SH|syscall.LOCK_NB) == nil {
 			break
 		}
 
@@ -277,7 +277,7 @@ func (server *machine) waitForWrite() {
 	}
 
 	//nolint:errcheck // It was only read.
-	_ = roots.Close()
+	_ = lock.Close()
 }
 
 func (server *machine) watch() {
