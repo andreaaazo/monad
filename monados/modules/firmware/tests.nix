@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  inputs,
   lib,
   machine,
   serverHost,
@@ -76,6 +77,14 @@ in
       "find \"$out\" -xtype l -delete"
       ""
     ];
+  };
+
+  testTakesTheMicrocodeOfAmdAsTheCacheHasIt = {
+    expr = map (changes: (machine changes).pkgs.microcode-amd.drvPath) [
+      { }
+      (server { })
+    ];
+    expected = lib.replicate 2 inputs.nixpkgs.legacyPackages.x86_64-linux.microcode-amd.drvPath;
   };
 
   testLeavesOutOfAServerWhatRadiosAndSoundAsk = {
