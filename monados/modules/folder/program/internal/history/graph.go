@@ -315,13 +315,17 @@ func (history *History) First(ctx context.Context, shared string) (string, error
 // Follows says whether a change is the other one, or comes after it. One that is not here does
 // not.
 func (history *History) Follows(ctx context.Context, change, before string) (bool, error) {
+	follows, err := history.git.Answers(ctx, common, ancestor, before, change)
+	if err == nil {
+		return follows, nil
+	}
 	for _, one := range []string{change, before} {
-		if has, err := history.git.Answers(ctx, show, "-e", one); err != nil || !has {
-			return false, err
+		if has, hasErr := history.git.Answers(ctx, show, "-e", one); hasErr == nil && !has {
+			return false, nil
 		}
 	}
 
-	return history.git.Answers(ctx, common, ancestor, before, change)
+	return false, err
 }
 
 // Keep holds a version of a file that nobody else has, for the owner to see: the ones that
@@ -436,7 +440,7 @@ func (history *History) Moves(ctx context.Context, from, until string) ([]Move, 
 // Others is the last change that each other device gave, by its name.
 func (history *History) Others(ctx context.Context) (map[string]string, error) {
 	told, err := history.git.Text(ctx,
-		"for-each-ref", "--format=%(refname:lstrip=2) %(objectname)", Met)
+		eachRef, "--format=%(refname:lstrip=2) %(objectname)", Met)
 	if err != nil {
 		return nil, fmt.Errorf("what the other devices gave: %w", err)
 	}
