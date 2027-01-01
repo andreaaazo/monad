@@ -15,7 +15,7 @@ the port, `guest.nix` their names.
 | `internal/tunnel/door.go`, `guest.go` | the door on the PC that is in; the errand behind it; the key of a guest |
 | `internal/device/entrant.go` | what a new device says of itself, and the identity that the owner compares |
 | `internal/meet/guest.go` | the new PC: how it waits, what it gives, when it is in |
-| `internal/look/word.go`, `came.go` | a change that leaves by its command; who came in |
+| `internal/look/word.go` | a change that leaves by its command; who came in: `came.md` |
 
 ## The new PC
 
@@ -48,11 +48,6 @@ the port, `guest.nix` their names.
 - `Look.Tells` makes one change on the last one given, with its files alone, judges every machine with it, and brings it into the folder as
   an arrival: what the owner is writing stays, and waits as before. A commit by hand that waits comes after it.
 - Refused, it changes nothing: a machine that does not evaluate, no network for a new lock, an edit on the same file.
-
-## Who came in
-
-- `came.json`: each device that a change let in, by a commit by hand too, by whose word: who signed the first change that gave it its keys, or whom that quotes. Each look says it, 1440 times, a day
-  of use: no clock. The device that did it says it too.
 
 ## Open points
 
