@@ -11,6 +11,9 @@ let
       name = "false-disks";
       paths = [
         (pkgs.writeShellScriptBin "findmnt" "exit 1")
+        (pkgs.writeShellScriptBin "swapoff" ''
+          ! grep --quiet --fixed-strings --line-regexp -- "$*" off && echo "$*" >>off
+        '')
         (pkgs.writeShellScriptBin "lsblk" ''
           case $* in
             *--fs*) echo photo ;;
@@ -41,7 +44,9 @@ pkgs.runCommand "test-disk-clear" { } ''
     local found=0
     shift 2
     printf '%s disk \n%s-part1 part \n%s-part2 part \n' "$disk" "$disk" "$disk" >listed
+    [[ -z ''${TWICE-} ]] || printf '%s\n' "$TWICE" "$TWICE" >>listed
     rm --force wiped left
+    : >off
     [[ -z ''${LEFT-} ]] || echo "$LEFT" >left
     truncate --size=1M "$disk"
     env "$@" ${lib.getExe clear} "$disk" /dev/md/none /dev/mapper/none 2>said || found=$?
@@ -66,5 +71,7 @@ pkgs.runCommand "test-disk-clear" { } ''
   LEFT="$disk part /home" ends 117 "$disk is still in use. Nothing was erased. $restart"
   LEFT="/dev/bcache0 disk " ends 117 "/dev/bcache0 is still open. Nothing was erased. $restart"
   ends 117 " is on /dev/other too, which stays. Nothing was erased. Erase that disk too, or detach it" ABOVE=/dev/other
+  LEFT="$disk disk " TWICE="/dev/md9 raid1 [SWAP]" ends 0 ""
+  diff - off <<<"-- /dev/md9" || fail 'it does not turn off once the swap that it meets twice'
   touch "$out"
 ''

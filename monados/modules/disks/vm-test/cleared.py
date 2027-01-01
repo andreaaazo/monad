@@ -122,7 +122,7 @@ def closes_all_that_stands(machine: QemuMachine, script: str) -> None:
         f"vgcreate {only} busy {FIRST}-part1",
         *(
             f"lvcreate {only} --yes --name {name} --size {size}M busy"
-            for name, size in (("locked", 32), ("mounted", 16), ("swap", 16))
+            for name, size in (("locked", 32), ("mounted", 16))
         ),
         f"lvcreate {only} {thin} --yes --type thin-pool --name pool"
         " --size 32M busy",
@@ -140,8 +140,6 @@ def closes_all_that_stands(machine: QemuMachine, script: str) -> None:
         "mkfs.ext4 -q /dev/mapper/busy-mounted",
         "mount --mkdir /dev/mapper/busy-mounted '/old files'",
         "mount --mkdir /dev/mapper/old '/old files/locked'",
-        "mkswap /dev/mapper/busy-swap",
-        "swapon /dev/mapper/busy-swap",
         f"mkfs.btrfs --quiet --data single {FIRST}-part2 {SECOND}-part1",
         f"mount --mkdir {SECOND}-part1 /joined",
         "integritysetup format --batch-mode --integrity-no-journal"
@@ -149,8 +147,10 @@ def closes_all_that_stands(machine: QemuMachine, script: str) -> None:
         f"integritysetup open --integrity-no-journal {FIRST}-part3 leg",
         "mdadm --create /dev/md9 --run --level=1 --raid-devices=2"
         f" --metadata=1.2 /dev/mapper/leg {SECOND}-part2",
-        "printf 'size=16MiB\\n' | sfdisk --label gpt /dev/md9",
+        "printf 'size=10MiB\\n,\\n' | sfdisk --label gpt /dev/md9",
         "udevadm settle",
+        "mkswap /dev/md9p2",
+        "swapon /dev/md9p2",
         f"{LOCKS} --type luks1 /dev/md9p1 -",
         f"{OPENS} /dev/md9p1 server",
         "mkfs.ext4 -q /dev/mapper/server",
