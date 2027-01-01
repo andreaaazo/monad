@@ -52,7 +52,7 @@ alone, and of the merges during a run only the last. A part of `claude_docs/topi
   commit twice, 72% of the tables of `disks` and `disks-server` have one or more (simulated on kept runs).
   So trust the row chosen before the run; another is a lead for a second run.
 - The column of the plain NixOS, or of disko, is the noise of that very comparison, unless the change reaches
-  it, as a new nixpkgs does: a clear row there is chance, and its range says how far chance goes.
+  it, as a new nixpkgs does: its range says how far chance goes.
 - Choose the number of pairs before: six more because nothing was clear bring the false ones from 3 to 6%.
 - It says when both commits build the same driver, so the change did not reach that benchmark, and when
   their ruler differs (ADR 0256), so a result can come from the measure: it compares them all the same,
