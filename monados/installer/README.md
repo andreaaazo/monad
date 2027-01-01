@@ -145,7 +145,7 @@ Take a USB stick with FAT or exFAT that you keep away from the PC, as the one of
 mount it by hand, with what `ls /dev/disk/by-id/usb-*-part1` shows in place of `<name>`. Then `<stick>` is `/mnt`:
 
 ```bash
-sudo mount --mkdir --options uid=$(id -u) <name> /mnt
+sudo mount --mkdir --options uid=$(id -u),umask=077,nosuid,nodev,noexec <name> /mnt
 ```
 
 In your folder, with where the stick is mounted in place of `<stick>`, as `/run/media/you/KEYS`, in quotes if it has a
@@ -871,11 +871,16 @@ ssh <person>@<address> tar --create --directory=/etc/monad hosts/<host> | tar --
 Each file that they replace stays beside, with `.~1~` at the end of its name, then `.~2~`: the lowest is the one that
 you had. When you see in it a change that the server never got, put it back. Then delete them all.
 
-If your folder has no `devices/<host>.json`, this brings it, with what else is missing there. That file holds `address`,
-`identity` and `version` alone: with any other word in it, delete it:
+If your folder has no `devices/<host>.json`, this brings it, with what else is missing there:
 
 ```bash
 ssh <person>@<address> monad-files | tar --extract --wildcards --to-command='test -e "$TAR_FILENAME" || install -D --mode=644 /dev/stdin "$TAR_FILENAME"' devices/<host>.json 'hosts/<host>/*'
+```
+
+Then let Nix read what that file holds. If it answers anything but `[ "address" "identity" "version" ]`, delete the file:
+
+```bash
+nix --extra-experimental-features nix-command eval --impure --expr 'builtins.attrNames (builtins.fromJSON (builtins.readFile ./devices/<host>.json))'
 ```
 
 ## If It Was Not Lost

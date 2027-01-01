@@ -236,6 +236,16 @@ class BringTest(unittest.TestCase):
         ]
         self.assertCountEqual(ENTERED, found)
 
+    def test_a_stick_mounted_by_hand_is_read_by_one_account_alone(self) -> None:
+        options = re.findall(
+            r"^sudo mount .*--options (.+) <name>",
+            GUIDE.read_text("utf-8"),
+            re.MULTILINE,
+        )
+        self.assertEqual(
+            ["uid=$(id -u),umask=077,nosuid,nodev,noexec"], options
+        )
+
     def test_a_server_restarts_before_it_is_read_once_the_pc_was_taken(
         self,
     ) -> None:

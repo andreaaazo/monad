@@ -129,7 +129,8 @@ benchmarks: the one that measures, keeps its run for 90 days, a red one too, and
 to the latest main, or says, with the end of its log, that a benchmark with no entry
 failed, the one that proposes it, with a branch for each commit, which tests the entry
 in each of its steps
-and not in the job, and the job commits of ci.yml, which checks that no entry is lost; the
+and not in the job, and the job commits of ci.yml, which checks that no entry is lost, and
+that no test in a machine waits for a sentence taken away; the
 workflow monados-compare.yml, which runs commits that nobody reviewed: its start, by hand
 alone, its permissions, its line, and its jobs, whole; no
 cache and no tools of a module in a job of monados.yml or of a workflow it calls,
