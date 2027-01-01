@@ -492,7 +492,7 @@ func TestAsksWhichOfTwoThatChangedApart(t *testing.T) {
 	folder := t.TempDir()
 	stick.folder = filepath.Join(stick.folder, first)
 	stick.takes(folder, "Your folder is back, as bed, which desk let in, changed it on "+today+": "+
-		first+".")
+		first+"."+offline)
 	holds(t, folder, map[string]string{
 		"devices/bed.json": bed.Read("devices/bed.json"), person: "of bed\n",
 		"devices/desk.json": desk.Read("devices/desk.json"), host: "desk 1\n",

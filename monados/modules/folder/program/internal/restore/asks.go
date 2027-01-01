@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 )
 
 const (
@@ -27,30 +28,32 @@ const (
 	question = `The newest copy on the stick is %[1]s: %[2]s changed it on %[3]s.
 %[4]s
   %[5]s
-Since %[3]s, may someone else have had a PC of yours, one that you sold or threw away too?
-The stick knows %[6]s. Think also of one that came in later.
+Since %[6]s, may someone else have had a PC of yours, one that you sold or threw away too?
+The stick knows %[7]s. Think also of one that came in later.
 Type no only if you are sure: then the one of the server is taken, with all that they wrote.
-Anything else takes %[7]s: `
+Anything else takes %[8]s: `
 
 	apart  = "A server has another one. Each holds what the other lacks. They differ in "
 	ahead  = "A server has a newer one. It changes "
 	choice = "none of them, and says how to choose"
 	lacks  = "What only the stick has is not in it. To see that, type the command again in an " +
 		"empty folder, with this in place of the stick: "
-	older  = "It is older than the copy of the stick, and lacks what changed after it: "
-	renews = "Its flake.lock is not the one of the stick. Before anything else take the newest " +
+	offline = "No server was asked whether it has a newer one."
+	older   = "It is older than the copy of the stick, and lacks what changed after it: "
+	renews  = "Its flake.lock is not the one of the stick. Before anything else take the newest " +
 		"release. Type here: nix --extra-experimental-features 'nix-command flakes' flake update " +
 		"monad --flake path:."
 	safe  = "the copy of the stick"
 	stays = `A server has changes that this one lacks. Nothing of them is taken.
-To read them, type the command again today, in an empty folder, and answer no there. ` +
-		`A day after a PC with monadOS has this folder, your servers drop them.
+To read them, type the command again in an empty folder, and answer no there: today, and ` +
+		`before you copy this folder to the stick. A day after a PC with monadOS has it, your ` +
+		`servers drop them.
 If another PC of yours still has the folder, first type on it, with the name of the lost ` +
 		`one: sudo monad-folder put-out`
 )
 
-// plain is a name that can say nothing but a name.
-var plain = regexp.MustCompile(`^[A-Za-z0-9._/-]{1,120}$`)
+// plain is what a machine is called. Any other name that came in may be a sentence.
+var plain = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$`)
 
 // trusted is the copy that is taken, when the one that was chosen came from a server. Who had a
 // PC of the owner since the stick was last in may have signed a change by it, or have let in
@@ -100,20 +103,22 @@ func (taking *taking) sure(
 	instead string,
 ) (bool, error) {
 	files, err := taking.kept.Changed(ctx, before.change, chosen.change)
-	if err != nil {
+	if err != nil || taking.Asks == nil {
 		return false, err
 	}
 	isAhead, err := taking.kept.Follows(ctx, chosen.change, before.change)
-	if err != nil || taking.Asks == nil {
+	if err != nil {
 		return false, err
 	}
 	how := ahead
 	if !isAhead {
 		how = apart
 	}
-	answer, err := taking.Asks(ctx, fmt.Sprintf(question, before.name, before.by, before.day,
-		how+counted(files), shown(files),
-		strings.Join(slices.Compact(slices.Sorted(maps.Values(taking.known))), ", "), instead))
+	asked, err := taking.words(ctx, before, chosen, how+counted(files), files, instead)
+	if err != nil {
+		return false, err
+	}
+	answer, err := taking.Asks(ctx, asked)
 	if err != nil || !strings.EqualFold(strings.TrimSpace(answer), sure) {
 		return false, err
 	}
@@ -125,6 +130,29 @@ func (taking *taking) sure(
 	}
 
 	return true, nil
+}
+
+// words is the question. It asks of the time since the two parted: the stick may have gone on
+// since, from a PC that nobody else had.
+func (taking *taking) words(
+	ctx context.Context,
+	before, chosen *copied,
+	how string,
+	files []string,
+	instead string,
+) (string, error) {
+	parted, err := taking.kept.Parted(ctx, chosen.change, before.change)
+	if err != nil {
+		return "", err
+	}
+	known, err := taking.kept.Files(ctx, before.change)
+	if err != nil {
+		return "", err
+	}
+	names := slices.Compact(slices.Sorted(maps.Values(taking.known)))
+
+	return fmt.Sprintf(question, before.name, before.by, before.day, how, shown(files, known),
+		cmp.Or(parted, "their beginning"), strings.Join(names, ", "), instead), nil
 }
 
 // leftOut notes what a server has, and the copy that is taken lacks.
@@ -164,25 +192,38 @@ func counted(files []string) string {
 	return strconv.Itoa(len(files)) + " files:"
 }
 
-// shown is the files as the person reads them: first the one by which root builds each machine.
-// Thousands would push it off the screen, and the name of one may be a sentence.
-func shown(files []string) string {
+// shown is the files as the person reads them: first the one by which root builds each machine, as
+// thousands would push it off the screen. One that the stick lacks is counted alone, since who
+// wrote it chose its name.
+func shown(files, known []string) string {
 	const most = 20
 
-	files = slices.SortedStableFunc(slices.Values(files), func(one, other string) int {
+	names := slices.DeleteFunc(slices.Clone(files), func(file string) bool {
+		return rank(file) == rank("") && !slices.Contains(known, file)
+	})
+	fresh := len(files) - len(names)
+	slices.SortStableFunc(names, func(one, other string) int {
 		return cmp.Compare(rank(one), rank(other))
 	})
-	rest := len(files) - most
-	if rest > 0 {
-		files = append(files[:most:most], "and "+strconv.Itoa(rest)+" more")
+	lines := make([]string, 0, most)
+	for _, file := range names[:min(most, len(names))] {
+		lines = append(lines, notice.Shown(file))
 	}
-	lines := make([]string, len(files))
-	for place, file := range files {
-		lines[place] = file
-		if place < most && !plain.MatchString(file) {
-			lines[place] = "one of an odd name"
-		}
+	if rest := len(names) - len(lines); rest > 0 {
+		lines = append(lines, "and "+strconv.Itoa(rest)+" more")
+	}
+	if fresh > 0 {
+		lines = append(lines, "and "+strconv.Itoa(fresh)+" that the stick lacks")
 	}
 
 	return strings.Join(lines, "\n  ")
+}
+
+// called is the name of a device that came in, unless it may be a sentence.
+func called(name string) string {
+	if !plain.MatchString(name) {
+		return "a device of an odd name"
+	}
+
+	return name
 }

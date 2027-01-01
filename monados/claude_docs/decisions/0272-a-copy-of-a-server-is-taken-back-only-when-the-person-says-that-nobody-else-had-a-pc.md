@@ -35,8 +35,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Decision
 
 - Chosen: the fourth. Only the word "no", typed on a terminal, takes the one of a server. Any other answer, or none, takes the stick's.
-- The question holds the names of the list that the passphrase closes, no other. It names twenty files at most, `flake.nix` first, and
-  none whose name may be a sentence.
+- It asks of the time since the two parted, and holds the names of the list that the passphrase closes alone. Of the files that change it
+  names those that the stick has, `flake.nix` first, twenty at most, and counts the others.
 - After a "no" another `flake.lock` asks for `nix flake update monad`: GitHub serves the commit of an open pull request under the name of
   the repository (trial).
 - After the stick's it says what stays on the servers, for how long, and where to put the lost PC out.

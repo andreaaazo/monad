@@ -73,3 +73,28 @@ func bounded(ctx context.Context, git *command.Command, change string, largest i
 func (history *History) Day(ctx context.Context, change string) (string, error) {
 	return history.git.Text(ctx, logs, "-1", "--format=%cs", change)
 }
+
+// Parted is the day of the oldest change, among those that one holds too, from which another
+// went on by what the first one lacks. Each is by the clock of who signed it, before they parted.
+func (history *History) Parted(ctx context.Context, change, from string) (string, error) {
+	told, err := history.git.Text(ctx, lists, "--boundary", change, "^"+from)
+	if err != nil {
+		return "", fmt.Errorf(unlisted, err)
+	}
+	oldest := ""
+	for line := range strings.Lines(told) {
+		shared, isShared := strings.CutPrefix(strings.TrimSpace(line), "-")
+		if !isShared {
+			continue
+		}
+		day, dayErr := history.Day(ctx, shared)
+		if dayErr != nil {
+			return "", dayErr
+		}
+		if oldest == "" || day < oldest {
+			oldest = day
+		}
+	}
+
+	return oldest, nil
+}

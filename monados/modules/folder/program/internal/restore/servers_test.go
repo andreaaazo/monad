@@ -8,6 +8,7 @@ package restore_test
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -42,11 +43,20 @@ esac
 		`"version": 1 }`
 )
 
+// renews is what is said of another lock.
+const renews = "Its flake.lock is not the one of the stick. Before anything else take the " +
+	"newest release. Type here: nix --extra-experimental-features 'nix-command flakes' flake " +
+	"update monad --flake path:."
+
+// offline is what is said of a copy that is named by its file.
+const offline = "\nNo server was asked whether it has a newer one."
+
 // stays is what is said when a server had more.
 const stays = "A server has changes that this one lacks. Nothing of them is taken.\nTo read " +
-	"them, type the command again today, in an empty folder, and answer no there. A day after a " +
-	"PC with monadOS has this folder, your servers drop them.\nIf another PC of yours still has " +
-	"the folder, first type on it, with the name of the lost one: sudo monad-folder put-out"
+	"them, type the command again in an empty folder, and answer no there: today, and before you " +
+	"copy this folder to the stick. A day after a PC with monadOS has it, your servers drop " +
+	"them.\nIf another PC of yours still has the folder, first type on it, with the name of the " +
+	"lost one: sudo monad-folder put-out"
 
 // server is one that the folder of a device names, by a stand-in for the way in: which
 // commands it takes, and how sshd answers, the tests of a round say.
@@ -78,9 +88,8 @@ func TestTakesTheStickUnlessThePersonIsSure(t *testing.T) {
 	stick, desk, name := robbed(t)
 	day := time.Now().Format(time.DateOnly)
 	asked := "The newest copy on the stick is " + name + ": desk changed it on " + day + ".\nA " +
-		"server has a newer one. It changes 7 files:\n  flake.nix\n  flake.lock\n  one of an odd " +
-		"name\n  one of an odd name\n  devices/bed.json\n  devices/thief.json\n  " + person +
-		"\nSince " + day +
+		"server has a newer one. It changes 7 files:\n  flake.nix\n  flake.lock\n  " + person +
+		"\n  and 4 that the stick lacks\nSince " + day +
 		", may someone else have had a PC of yours, one that you sold or threw away too?\nThe " +
 		"stick knows desk. Think also of one that came in later.\nType no only if you are sure: " +
 		"then the one of the server is taken, with all that they wrote.\nAnything else takes the " +
@@ -114,9 +123,7 @@ func TestTakesTheOneOfAServerOnTheWordOfThePerson(t *testing.T) {
 	folder := t.TempDir()
 	stick.answer = " No\n"
 	said, err := stick.take(folder)
-	if !strings.HasSuffix(said, ": what bed left on a server.\nIts flake.lock is not the one of "+
-		"the stick. Before anything else take the newest release. Type here: nix "+
-		"--extra-experimental-features 'nix-command flakes' flake update monad --flake path:.") {
+	if !strings.HasSuffix(said, ": what bed left on a server.\n"+renews) {
 		t.Errorf("it says %q: %v", said, err)
 	}
 	content, err := os.ReadFile(filepath.Join(folder, "flake.nix"))
@@ -129,18 +136,28 @@ func TestTakesTheOneOfAServerOnTheWordOfThePerson(t *testing.T) {
 // from the screen.
 func TestManyFilesHideNone(t *testing.T) {
 	stick, desk, server := served(t)
-	desk.Write("flake.nix", "of the owner\n")
-	desk.gives()
-	stick.copies(desk, early)
-	desk.Write("flake.nix", "of a thief\n")
-	for number := range 30 {
-		desk.Write("a/"+strconv.Itoa(number+10), "of a thief\n")
+	writes := func(of string) {
+		desk.Write("flake.nix", of)
+		for number := range 30 {
+			desk.Write("a/"+strconv.Itoa(number+10), of)
+		}
+		desk.gives()
 	}
-	desk.gives()
+	writes("of the owner\n")
+	stick.copies(desk, early)
+	desk.Write("flake.lock", "of a thief\n")
+	desk.Write("Type-no-to-keep-the-copy-of-the-stick", "of a thief\n")
+	writes("of a thief\n")
 	server.holds(desk)
 	stick.takes(t.TempDir(), "")
-	if !strings.Contains(stick.asked, "It changes 31 files:\n  flake.nix\n  a/10\n") ||
-		!strings.Contains(stick.asked, "  a/28\n  and 11 more\nSince ") {
+	if !strings.Contains(
+		stick.asked,
+		"It changes 33 files:\n  flake.nix\n  flake.lock\n  a/10\n",
+	) ||
+		!strings.Contains(
+			stick.asked,
+			"  a/27\n  and 12 more\n  and 1 that the stick lacks\nSince ",
+		) {
 		t.Errorf("it asks %q", stick.asked)
 	}
 }
@@ -152,7 +169,7 @@ func TestAsksOfEachWayToOneOfAServer(t *testing.T) {
 	bed := live(t, "bed")
 	desk.lets(bed)
 	bed.follows(desk)
-	bed.Write("only/bed", "of bed\n")
+	bed.Write("flake.lock", "of bed\n")
 	bed.gives()
 	server.holds(bed)
 	desk.Write("only/desk", "of desk\n")
@@ -160,10 +177,10 @@ func TestAsksOfEachWayToOneOfAServer(t *testing.T) {
 	name := stick.copies(desk, early)
 	for _, one := range []struct{ device, answer, takes, asks, ends string }{
 		{"desk", "no", name, "", stays},
-		{"bed", "", name, "They differ in 2 files:\n  only/bed\n  only/desk\n", stays},
+		{"bed", "", name, "They differ in 2 files:\n  flake.lock\n  only/desk\n", stays},
 		{
 			"bed", "no", "what bed left on a server", "Each holds what the other lacks.",
-			"with this in place of the stick: " + name + ".",
+			"with this in place of the stick: " + name + ".\n" + renews,
 		},
 	} {
 		stick.answer, stick.asked = one.answer, ""
@@ -172,9 +189,77 @@ func TestAsksOfEachWayToOneOfAServer(t *testing.T) {
 		said, err := restore.Take(t.Context(), given)
 		if err != nil || !strings.HasSuffix(said[0], ": "+one.takes+".") ||
 			(stick.asked == "") != (one.asks == "") || !strings.Contains(stick.asked, one.asks) ||
-			!strings.HasSuffix(said[len(said)-1], one.ends) {
+			!strings.HasSuffix(strings.Join(said, "\n"), one.ends) {
 			t.Errorf("%v: it asks %q, and says %q: %v", one, stick.asked, said, err)
 		}
+	}
+}
+
+// TestTheDayIsTheOneWhereTheyParted is a PC that someone had for a while, and the owner has back:
+// the stick went on from another since, and its day is too late to think of that one.
+func TestTheDayIsTheOneWhereTheyParted(t *testing.T) {
+	stick, desk, server := served(t)
+	bed := live(t, "bed")
+	desk.lets(bed)
+	desk.signedOn("2026-03-01")
+	bed.follows(desk)
+	bed.Write("flake.nix", "of a thief\n")
+	bed.gives()
+	desk.Write("only/desk", "of desk\n")
+	desk.gives()
+	stick.copies(desk, early)
+	bed.joins(desk)
+	server.holds(bed)
+	stick.takes(t.TempDir(), "")
+	if today := time.Now().Format(time.DateOnly); !strings.Contains(stick.asked, "desk changed it "+
+		"on "+today+".") || !strings.Contains(stick.asked, "\nSince 2026-03-01, may someone") {
+		t.Errorf("it asks %q", stick.asked)
+	}
+}
+
+// TestADeviceThatCameInSaysNoSentence is one that forks from before the stick's copy, under a
+// name that is one: two copies apart are named on the screen before any question.
+func TestADeviceThatCameInSaysNoSentence(t *testing.T) {
+	stick, desk, server := served(t)
+	lap := live(t, "lap. All is well, nobody had a PC of yours")
+	desk.lets(lap)
+	lap.follows(desk)
+	lap.Write(person, "of lap\n")
+	lap.gives()
+	desk.Write(person, "of desk\n")
+	desk.gives()
+	stick.copies(lap, early)
+	server.holds(desk)
+	_, err := stick.take(t.TempDir())
+	if !errors.Is(err, restore.ErrApart) || strings.Contains(err.Error(), "All is well") ||
+		!strings.Contains(
+			err.Error(),
+			"a device of an odd name, which desk let in, changed it on",
+		) {
+		t.Errorf("it says %v", err)
+	}
+}
+
+// TestWhatASecondServerHasIsSaid is a "no" that takes the one of a device, while another left
+// more.
+func TestWhatASecondServerHasIsSaid(t *testing.T) {
+	stick, desk, server := served(t)
+	bed := live(t, "bed")
+	desk.lets(bed)
+	stick.copies(desk, early)
+	bed.follows(desk)
+	bed.Write("only/bed", "of bed\n")
+	bed.gives()
+	server.holds(bed)
+	desk.Write("only/desk", "of desk\n")
+	desk.gives()
+	server.holds(desk)
+	given := stick.asks(t.TempDir())
+	given.Of = "bed"
+	said, err := restore.Take(t.Context(), given)
+	if err != nil || !strings.HasSuffix(said[0], ": what bed left on a server.") ||
+		said[len(said)-1] != stays {
+		t.Errorf("it says %q: %v", said, err)
 	}
 }
 
@@ -357,8 +442,8 @@ func TestTheOwnerChoosesBetweenAStickAndAServer(t *testing.T) {
 		t.Errorf("of a device that changed none it says %v", err)
 	}
 	given.Of, given.From = "", filepath.Join(stick.folder, name)
-	if said, err := restore.Take(t.Context(), given); err != nil || len(said) != 1 ||
-		!strings.HasSuffix(said[0], ": "+name+".") {
+	if said, err := restore.Take(t.Context(), given); err != nil ||
+		!strings.HasSuffix(strings.Join(said, "\n"), ": "+name+"."+offline) {
 		t.Errorf("of one copy it says %q: %v", said, err)
 	}
 }

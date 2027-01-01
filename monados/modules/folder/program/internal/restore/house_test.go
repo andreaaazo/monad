@@ -48,6 +48,14 @@ func (home *home) gives() {
 	}
 }
 
+// signedOn signs the last change again, as on another day.
+func (home *home) signedOn(day string) {
+	home.Shell("GIT_COMMITTER_DATE=" + day + "T12:00:00 git -c gpg.format=ssh " +
+		"-c user.signingKey=" + home.Secret() + " commit --quiet --amend --gpg-sign --no-edit " +
+		"--date=" + day + "T12:00:00")
+	home.Git("update-ref", shared, "HEAD")
+}
+
 // lets is the owner who lets another device in.
 func (home *home) lets(other *home) {
 	home.presents(other)

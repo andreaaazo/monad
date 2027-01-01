@@ -71,8 +71,11 @@ func (taking *taking) newest(ctx context.Context, found *found) (*copied, error)
 	if err == nil && newest.left {
 		newest, err = taking.trusted(ctx, stick, newest)
 	}
-	if err == nil && !newest.left {
+	if err == nil {
 		err = taking.leftOut(ctx, newest, ones)
+	}
+	if found.chosen != "" {
+		taking.next = append(taking.next, offline)
 	}
 
 	return newest, err
@@ -135,7 +138,7 @@ func (taking *taking) called(
 		return "", err
 	}
 
-	return notice.Shown(entry.Name), nil
+	return called(entry.Name), nil
 }
 
 // counts refuses a copy that no device of the stick signed, and says who did, and when.
