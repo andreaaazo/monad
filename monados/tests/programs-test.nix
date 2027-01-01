@@ -103,7 +103,8 @@ pkgs.runCommand "test-programs" { } ''
   }
 
   path_of() {
-    tr '\0' '\n' <"$1" | sed --quiet --regexp-extended 's/^(export )?PATH="?([^"$]*[^"$:]).*$/\2/p'
+    tr '\0' '\n' <"$1" | tr --delete "\"'" |
+      sed --quiet --regexp-extended 's/^(export )?PATH=([^$]*[^$:]).*$/\2/p'
   }
 
   wrong=

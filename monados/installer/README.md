@@ -12,7 +12,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Installs any workstation or server at home of monados, new or not, without a network. It refuses, before it touches a
 disk, a server in the cloud, which [your PC installs](#install-a-server-in-the-cloud), and a host whose `host.nix`, or
-the `person.nix` of its person, says `placeholder`: its data are invented. These steps are for the ISO of the same
+the `person.nix` of its person, says `placeholder`: its data are invented. It lacks the programs of a virtual
+machine of VirtualBox, Hyper-V or Parallels: do not install one from it. These steps are for the ISO of the same
 version: read them on the branch
 [`stable`](https://github.com/andreaaazo/monad/blob/stable/monados/installer/README.md), or on the tag of a
 [release](https://github.com/andreaaazo/monad/releases).
@@ -156,9 +157,10 @@ nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- <stick
 ```
 
 The first time it gives the stick a key of its own, and asks for the passphrase that guards it: twice, then once more to
-open it. Take the one of your second key, or write a new one on paper: nobody can recover it. Later copies ask nothing.
-If it finds a private key in the folder it stops: move that out. It ends by saying what to do with each other copy that
-it finds, and with an edit that waits. Before you pull out a stick mounted by hand, type `sudo umount /mnt`.
+open it. Take the one of your second key, or write a new one on paper: nobody can recover it. Later copies ask nothing,
+unless the folder and the stick name two keys: then nothing is written before the passphrase. If it finds a private key in
+the folder it stops: move that out. It ends by saying what to do with each other copy that it finds, and with an edit that
+waits. Before you pull out a stick mounted by hand, type `sudo umount /mnt`.
 
 ## Install a Server
 
@@ -187,8 +189,8 @@ These steps replace those of [Install](#install), and call them by number. Read 
    - for a PC with no UEFI, two of those disks that are SATA, and not "4Kn": BIOS starts from no NVMe, eMMC
      or SD card. With one alone, once it dies the server does not start again in that PC;
    - a screen and a keyboard for the day, and a USB cable that carries a stick away from the server;
-   - three USB sticks: one for the ISO and one that stays with the server for good, both erased, and one that you keep
-     away from the PC;
+   - three USB sticks: one for the ISO and one that stays with the server for good, of two brands or models, both
+     erased, and one that you keep away from the PC;
    - paper, a pen, and your phone for a photo.
 4. On your PC make two SSH keys, for your servers alone, each with a passphrase. If a command asks
    whether to overwrite a file, answer `n`, and give another name:
@@ -229,7 +231,8 @@ These steps replace those of [Install](#install), and call them by number. Read 
 1. Connect the network cable, the screen, the keyboard, the disks of the server and both sticks. Start
    from the stick of the ISO, and type `loadkeys it`, or `de`, `fr`, `es`, for your keyboard: the
    stick types as a US one. Then run `installer prepare <name of the host>`. You choose the name, in
-   small letters, digits and hyphens. It touches no disk, and says at once what the server lacks:
+   small letters, digits and hyphens: one that no folder in `hosts/` on your PC has, unless you install
+   that server again. It touches no disk, and says at once what the server lacks:
    - it shows the numbers of your two keys: they are those of the paper;
    - it says how the disks work together: another way, later, means to install again.
 
@@ -359,8 +362,8 @@ These steps replace those of [Install](#install), and call them by number. Read 
    say `not whole` and which disk is missing. Turn it off again, put the same disk back, turn it on, and wait for
    `disks: whole`. By BIOS, leave a SATA disk in, and each time look at the start order first: the stick of the key may
    have come before the disks.
-10. Bring the files of the server into your folder, as the numbered steps of the photo say, or, with no photo,
-    [these](#bring-the-files-of-a-server-into-your-folder). Then [copy the folder](#copy-your-folder-to-a-stick) to the
+10. [Bring the files of the server into your folder](#bring-the-files-of-a-server-into-your-folder): every update is
+    made from them. Then [copy the folder](#copy-your-folder-to-a-stick) to the
     stick of the second key.
 11. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and
     no line ends with `type:`. The server is ready for your files.
@@ -781,13 +784,13 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
 
    Do this once, before you change anything here: over a folder in use it brings back each machine and device that you
    took out. It takes the newest copy of the stick that a device of yours signed, and says which device changed it last,
-   and on which day: keep that day for step 5. If a server has a newer folder, it asks whether someone else may have had a
-   PC of yours since a day that it names. If one was stolen, or you do not know, press Enter: what changed since then is
-   not taken, and no change of a stranger comes back. Only after a `no` it takes the one of the server; if it then gives a
-   command for `flake.lock`, type it before anything else. If the copy lacks a change that your machines kept before the
-   stick was last in, a newer copy was taken off the stick. When two copies changed apart it names both: type it again
-   with the one that you want in place of `<stick>`, or, for one of a server, with the device that changed it after
-   `<stick>`.
+   and on which day: keep that day for step 5. If a server has a newer folder, it asks whether someone else has a PC of
+   yours, or may have had one since a day that it names. If one was stolen, or you do not know, press Enter: what changed
+   since then is not taken, and no change of a stranger comes back. Only after a `no` it takes the one of the server; if
+   it then gives a command for `flake.lock`, type it before anything else. If the copy lacks a change that your machines
+   kept before the stick was last in, a newer copy was taken off the stick. When two copies changed apart it names both:
+   type it again with the one that you want in place of `<stick>`, or, for one of a server, with the device that changed
+   it after `<stick>`.
 
    A stick last copied on a PC without monadOS says nothing of who made its copies. The command then stops, and you open
    the newest one as it is, where `<date>` is all that follows `machines-` in its name: of those of one day, the newest
@@ -867,7 +870,24 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
 
 ## Bring the Files of a Server into Your Folder
 
-Every update of a server is made from the files of its host. In your folder, on the PC, with the server on:
+Every update of a server is made from the files of its host. Type these in your folder, on the PC, with the server on.
+Those of its installation come first and those of its last update after, so that the newest end on top.
+
+If you have just installed it, for the first time or again, or your folder has no `devices/<host>.json`, bring those of its
+installation:
+
+```bash
+ssh <person>@<address> monad-files | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' devices/<host>.json 'hosts/<host>/*'
+```
+
+Before you use the folder, let Nix read what `devices/<host>.json` now holds. If it answers anything but
+`[ "address" "identity" "version" ]`, delete the file:
+
+```bash
+nix --extra-experimental-features nix-command eval --impure --expr 'builtins.attrNames (builtins.fromJSON (builtins.readFile ./devices/<host>.json))'
+```
+
+If it was updated since its installation, bring those of its last update:
 
 ```bash
 ssh <person>@<address> tar --create --directory=/etc/monad hosts/<host> | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' 'hosts/<host>/*'
@@ -876,17 +896,8 @@ ssh <person>@<address> tar --create --directory=/etc/monad hosts/<host> | tar --
 Each file that they replace stays beside, with `.~1~` at the end of its name, then `.~2~`: the lowest is the one that
 you had. When you see in it a change that the server never got, put it back. Then delete them all.
 
-If your folder has no `devices/<host>.json`, this brings it, with what else is missing there:
-
-```bash
-ssh <person>@<address> monad-files | tar --extract --wildcards --to-command='test -e "$TAR_FILENAME" || install -D --mode=644 /dev/stdin "$TAR_FILENAME"' devices/<host>.json 'hosts/<host>/*'
-```
-
-Then let Nix read what that file holds. If it answers anything but `[ "address" "identity" "version" ]`, delete the file:
-
-```bash
-nix --extra-experimental-features nix-command eval --impure --expr 'builtins.attrNames (builtins.fromJSON (builtins.readFile ./devices/<host>.json))'
-```
+If they are of another machine with the same name, delete the new files, put those back, and install the new server
+again with a name that no folder in `hosts/` has.
 
 ## If It Was Not Lost
 

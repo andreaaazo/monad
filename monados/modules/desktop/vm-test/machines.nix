@@ -22,7 +22,10 @@ in
   ];
 
   nodes.monados = { pkgs, ... }: {
-    imports = [ slices ];
+    imports = [
+      slices
+      ../../../tests/without-a-role.nix
+    ];
 
     monad = {
       desktop = {
@@ -77,15 +80,9 @@ in
     ];
 
     hardware.facter.report.hardware.graphics_card = [ { vendor.hex = "1234"; } ];
-    networking.resolvconf.enable = false;
-    services.userborn.enable = true;
-    time.timeZone = "UTC";
-    users.users = {
-      root.hashedPassword = lib.mkForce null;
-      ${person} = {
-        hashedPasswordFile = lib.mkForce null;
-        password = "disko";
-      };
+    users.users.${person} = {
+      hashedPasswordFile = lib.mkForce null;
+      password = "disko";
     };
 
     virtualisation = {
