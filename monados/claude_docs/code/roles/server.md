@@ -30,9 +30,8 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
 - Limits: 1% of one core; plain NixOS's and 10%, once 0.2% of a core apart; 256 MiB beyond
   it on any machine, with what zram takes from 16 GiB up (`memory.md`), and 136 here, near the 120 of today, or a fault of 31
   passes. Both miss the journals ("Open points"). From 4 GiB up `MemAvailable` takes 28 more from whoever holds more cache (`show_mem.c`; CI): not in use.
-- Why 0.2: 10% of plain NixOS is 0.02, and its windows differ by 0.07.
-- Both read the time from the processor (`tsc`): with the `acpi_pm` of nixpkgs' tests the gap was over
-  twice as wide (trial). Without `tsc` the run stops.
+- Why 0.2: plain NixOS's windows differ by 0.07. It has 0.19 to 0.30: past 0.5 a red names a slow runner.
+- Both read the time by `tsc`: with the `acpi_pm` of nixpkgs' tests the gap was twice as wide (trial).
 - **It does not see** what a program holds once a name resolves, nor `nix-leftovers`, off where
   the store is the PC's (`tests/nodes.nix`).
 - The processor from `/proc/schedstat`, in nanoseconds: `/proc/stat` misses what is shorter than a tick.
