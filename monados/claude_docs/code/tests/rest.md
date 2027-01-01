@@ -29,3 +29,4 @@ What a cloud server may keep in use with nobody in it: `LIMIT` of `tests/rest.py
 - The processor at rest has no limit on the cloud: `bench:server` holds it at 1% for what the servers share.
 - A growth under 7 MiB passes.
 - The weekly `nh-clean` may fall in the three minutes, Monday at 00:00: run it again.
+- `core/vm-test/machines.nix` gives the cloud its 2048 MiB: with another number the reading is skipped, and no test says so.
