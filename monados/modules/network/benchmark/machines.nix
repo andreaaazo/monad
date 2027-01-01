@@ -27,131 +27,29 @@ let
       sae_password=correct-horse
     ''}";
 
-  isIPv4 = address: !lib.hasInfix ":" address;
+  far = import ../vm-test/internet.nix {
+    inherit lib;
+    server = "cable-monados";
+    plainClocks = nodes: nodes.cable-nixos.networking.timeServers;
+  };
 
-  services =
-    nodes:
-    let
-      resolvers = map (lib.splitString "#") nodes.cable-monados.services.resolved.settings.Resolve.DNS;
-    in
-    {
-      resolverAddresses = lib.filter isIPv4 (map lib.head resolvers);
-      resolverNames = lib.unique (map lib.last resolvers);
-      trustedClocks = nodes.cable-monados.services.chrony.servers;
-      plainClocks = nodes.cable-nixos.networking.timeServers;
+  internet = { pkgs, ... }: {
+    imports = [ far.node ];
+
+    boot.kernelModules = [
+      "ifb"
+      "sch_netem"
+    ];
+
+    environment.systemPackages = [ pkgs.iperf3 ];
+
+    services.iperf3.enable = true;
+
+    systemd.services.impostor = {
+      conflicts = [ "chronyd.service" ];
+      serviceConfig.ExecStart = "${lib.getExe' pkgs.chrony "chronyd"} -d -f ${pkgs.writeText "impostor.conf" far.clock}";
     };
-
-  certificates =
-    { nodes, pkgs }:
-    let
-      inherit (services nodes) resolverNames trustedClocks;
-      names = map (name: "DNS:${name}") (resolverNames ++ trustedClocks);
-      dates = "-not_before 20200101000000Z -not_after 21000101000000Z";
-    in
-    pkgs.runCommand "certificates" { nativeBuildInputs = [ pkgs.openssl ]; } ''
-      mkdir "$out"
-      cd "$out"
-      openssl ecparam -name prime256v1 -genkey -noout -out authority.key
-      openssl ecparam -name prime256v1 -genkey -noout -out server.key
-      openssl req -x509 ${dates} -key authority.key -subj /CN=authority \
-        -addext basicConstraints=critical,CA:TRUE -out authority.pem
-      openssl req -x509 ${dates} -key server.key -subj /CN=server \
-        -CA authority.pem -CAkey authority.key \
-        -addext basicConstraints=critical,CA:FALSE \
-        -addext subjectAltName=${lib.concatStringsSep "," names} -out server.pem
-      chmod a+r server.key
-    '';
-
-  internet =
-    { nodes, pkgs, ... }:
-    let
-      keys = certificates { inherit nodes pkgs; };
-      inherit (services nodes) plainClocks resolverAddresses trustedClocks;
-      clockAddress = number: "10.9.1.${toString number}";
-      clock = ''
-        allow all
-        local stratum 1
-      '';
-    in
-    {
-      boot.kernelModules = [
-        "ifb"
-        "sch_netem"
-      ];
-
-      environment.systemPackages = [ pkgs.iperf3 ];
-
-      networking = {
-        firewall.enable = false;
-        interfaces.eth1.ipv4.addresses = lib.mkForce (
-          [
-            {
-              address = "10.9.0.1";
-              prefixLength = 24;
-            }
-          ]
-          ++ map (address: {
-            inherit address;
-            prefixLength = 32;
-          }) (resolverAddresses ++ lib.genList (index: clockAddress (index + 1)) 4)
-        );
-        useDHCP = false;
-      };
-
-      services = {
-        chrony = {
-          enable = true;
-          enableNTS = false;
-          extraConfig = ''
-            ${clock}
-            ntsservercert ${keys}/server.pem
-            ntsserverkey ${keys}/server.key
-          '';
-          servers = [ ];
-        };
-
-        iperf3.enable = true;
-
-        timesyncd.enable = false;
-
-        unbound = {
-          enable = true;
-          resolveLocalQueries = false;
-          settings.server = {
-            access-control = "0.0.0.0/0 allow";
-            interface = [
-              "0.0.0.0@53"
-              "0.0.0.0@853"
-            ];
-            local-data = [
-              ''"example. 5 A 10.9.0.1"''
-            ]
-            ++
-              lib.concatMap
-                (lib.imap1 (number: name: ''"${name}. 300 A ${clockAddress number}"''))
-                [
-                  plainClocks
-                  trustedClocks
-                ];
-            local-zone = [ "example. redirect" ];
-            module-config = "iterator";
-            tls-service-key = "${keys}/server.key";
-            tls-service-pem = "${keys}/server.pem";
-          };
-        };
-      };
-
-      systemd.services.impostor = {
-        conflicts = [ "chronyd.service" ];
-        serviceConfig.ExecStart = "${lib.getExe' pkgs.chrony "chronyd"} -d -f ${pkgs.writeText "impostor.conf" clock}";
-      };
-
-      virtualisation = {
-        graphics = false;
-        restrictNetwork = true;
-        vlans = [ 1 ];
-      };
-    };
+  };
 
   cable = number: { nodes, pkgs, ... }: {
     environment.systemPackages = [
@@ -165,7 +63,7 @@ let
     };
 
     security.pki.certificateFiles = [
-      "${certificates { inherit nodes pkgs; }}/authority.pem"
+      "${far.certificates { inherit nodes pkgs; }}/authority.pem"
     ];
 
     systemd.network.networks = {
