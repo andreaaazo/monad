@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   start: 1.3 to 2.4 s of 13 to 19 on a server at home (24 starts), 1.9 to 3.0 of 14.6 in the cloud (45), where a NixOS with the same
   encryption waits for nothing (CI, by the journals). On a PC: not measured.
 - Without the wait, from the first mount to the last: 0.6 s, not 2.9, and the first command after a restart at home comes 1.8 to 2.2 s
-  sooner; processor and memory at rest the same (two pairs of `bench:server`).
+  sooner; in the cloud 0.4 s, not 2.1, and a command 1.4 s sooner from the power on (CI). Processor and memory at rest: the same.
 - `etc.nix` turns the limit off in the initrd: zero is off (`ratelimit.h`), so there is no number to keep above our mounts.
 - It says 1, systemd's own value, for the running system, which would else have the zero: systemd goes on after the initrd with the
   environment that it has, since NixOS names no init (`execv` in `main.c`). There the limit spares the processor in a storm of mounts.
