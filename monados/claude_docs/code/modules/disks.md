@@ -30,6 +30,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/unread.md`: a disk that does not read;
 - `claude_docs/code/modules/disks/turn.md`: a disk that enters and an update, one at a time;
 - `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs;
+- `claude_docs/code/modules/disks/resume.md`: a replace that a stop cut;
 - `claude_docs/code/modules/disks/growth.md`: the disk of the cloud, enlarged;
 - `claude_docs/code/modules/disks/stick.md`, `close.md`, `try.md`: a new key stick; the older keys; its monthly try.
 
@@ -49,7 +50,7 @@ What the layouts share, and the one of a workstation. Its parts:
 | `cancel.nix`, `cancel-test.nix` | the end of a scrub, in Bash: that of nixpkgs brings Python, 138 MiB |
 | `server.nix` | `disks/server.md`: the layout of `monad.disks.server` |
 | `layout-file.nix` | `layout.json`, what `monad-disks` reads of that layout, and the program itself |
-| `upkeep.nix` | the monthly scrubs, checks and tries, disks added again at a start, the read of those in use, the check before an update |
+| `upkeep.nix` | the monthly scrubs, checks and tries, disks added again at a start, the read of those in use, a cut replace, the check before an update |
 | `start.nix`, `arrays.nix` | `disks/server.md`: how it opens: its initrd, `mdadm.conf`, crypttab, the units that unlock |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |

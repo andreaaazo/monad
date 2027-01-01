@@ -265,7 +265,7 @@ func (layout *Layout) key() []string {
 func (machine *server) keys(stick string) []string {
 	var found []string
 	for _, device := range machine.children(blocks) {
-		said := machine.called(device.Name(), "uevent")
+		said := machine.called(device.Name(), uevent)
 		if slices.Contains(strings.Split(said, "\n"), "PARTUUID="+stick) {
 			found = append(found, device.Name())
 		}
