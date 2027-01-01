@@ -28,7 +28,7 @@ server that carries it; `came.md`, what a terminal says of each device; `let-in.
 | `age.nix` | `age` and `age-keygen` alone, copied: nixpkgs has no smaller output |
 | `program/` | `program.md` |
 | `tests.nix`, `scripts-test.nix` | the unit tests |
-| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a kill, a power cut; `folder-meet`, a stranger, a choice; `folder-let-in`, a new PC; `folder-put-out`, a theft; `folder-carry`, a server; `folder-stories`, twenty random stories and twenty of a thief |
+| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a kill, a power cut; `folder-meet`, a stranger, a choice; `folder-let-in`, a new PC; `folder-put-out`, a theft; `folder-carry`, a server; `folder-stories`, forty random stories and forty of a thief |
 
 ## How it works
 
