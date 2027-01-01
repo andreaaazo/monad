@@ -366,7 +366,7 @@ in
     };
   };
 
-  testGivesTheFormatOfTheCloudAloneItsPassphraseInTheVm = {
+  testGivesTheFormatItsPassphraseInTheVmButOnAServerWithItsStick = {
     expr = lib.mapAttrs (_: vm: {
       given = found "--pre-format-files ([^ ]+ [^ ]+) " vm.text;
       told = found "'(Password of [^']*)'" vm.text;
@@ -386,8 +386,10 @@ in
         ];
       };
       workstation = {
-        given = [ ];
-        read = [ null ];
+        given = [
+          "${(machine { }).pkgs.writeText "vm-passphrase" "disko"} /tmp/recovery"
+        ];
+        read = [ "/tmp/recovery" ];
         told = [ "Password of the disks, alice: disko" ];
       };
     };
