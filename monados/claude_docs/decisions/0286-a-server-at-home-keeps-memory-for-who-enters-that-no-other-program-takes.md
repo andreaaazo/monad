@@ -16,8 +16,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - After ADR 0280 a program that leaks still shuts the owner out of a server on a hard disk for 31 to 52 s: ADR 0252 wants 20.
 - Short of memory, the kernel throws away the files of sshd, logind, D-Bus, the journal and systemd, which wait for the disk. So with no
   leak too: worst entries of 5 to 20 s.
-  Report: `claude_docs/reports/reliability/2027-01-01-the-server-and-cloud-roles-under-load.md`; runs 53206675316, 53206680214,
-  53206686861.
+  Report: `claude_docs/reports/reliability/2027-01-01-the-server-and-cloud-roles-under-load.md`; runs @@RUN16@@, 53206675316,
+  53206680214, 53206686861.
 
 ## Drivers
 
@@ -32,15 +32,16 @@ A hard disk, two pairs, before > after: seconds with nobody let in; last column,
 | Option | 1. Leak, disk busy | 1. Leak, data that do not shrink | 1. Full, no leak |
 | --- | --- | --- | --- |
 | Status quo: ADR 0280 alone | 39, 40 | 41, 43 | 7, 11 |
-| **`memory.min`, a share each** | 39 > 21, 40 > 19 | 41 > 38, 43 > 20 | 7 > 4, 11 > 4 |
-| nscd too, on top | 26 > 19, 18 > 16 | 24 > 19, 40 > 41 | 4 > 3, 6 > 6 |
+| **`memory.min`, in `system.slice`** | @@B1@@ | @@B2@@ | @@B3@@ |
+| The same, in a slice of its own | 39 > 21, 40 > 19 | 41 > 38, 43 > 20 | 7 > 4, 11 > 4 |
+| That, and nscd | 26 > 19, 18 > 16 | 24 > 19, 40 > 41 | 4 > 3, 6 > 6 |
 
 ## Decision
 
 - `monad.ssh.keepsMemory`, on in the role of the server at home: `memory.min`, which the kernel takes back from nobody (`cgroup-v2.rst`,
-  6.18.71): 32 MiB each for sshd and the journal, 16 each for logind and D-Bus, in `entry.slice`; 96 for the sessions; 32 for systemd.
-- **The limit of ADR 0252 stays broken, far less**: 18 to 26 s in four runs, 20 to 40 with data that do not shrink; failed entries 25 > 3
-  of 144.
+  6.18.71): 32 MiB each for sshd, the journal and systemd, 16 each for logind and D-Bus, 96 for the sessions. `system.slice` holds the sum
+  of its four; what they do not use goes to the others in it, by their size (`page_counter.c`).
+- **The limit of ADR 0252 stays broken, far less**: @@LIMIT@@.
 - The rule written before: less time in both pairs, no build, service or program lost. Passed at home alone.
 
 ## Rejected
@@ -49,6 +50,7 @@ A hard disk, two pairs, before > after: seconds with nobody let in; last column,
 | --- | --- | --- |
 | In the cloud too | 1: 7.3 > 7.3, 7.8 > 7.2; 9.9 > 10.3, 9.5 > 8.6 with data that do not shrink: ADR 0280 is the floor of the measure, an entry each 7 s; 3 | a provider's disk were as slow |
 | nscd too | 1: more in one pair of two | – |
+| A slice of its own | 2: a switch back to a version without it stops it, with D-Bus and sshd, and dies half way (VM test) | – |
 | One amount for the four | 1: the journal, with its files, may take the share of sshd (inferred) | – |
 | `memory.low` | 1: taken back when nothing else is left | the reserve starved a service |
 
@@ -57,8 +59,7 @@ A hard disk, two pairs, before > after: seconds with nobody let in; last column,
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | A session, or a visit of `monad-folder`, uses the 96 MiB of the sessions | sshd is outside | none: a limit |
-| What ends the sessions ends sshd | another slice | the test of `ssh` stops `user.slice`, and enters again |
-| The journal stops early at a shutdown | `DefaultDependencies=no` | three shutdowns (trial) |
+| A switch back hurts who is in | a drop-in, which nothing stops | the test of `ssh`: back and forth, a session open, no line of the journal lost |
 
 ## Confirmation
 

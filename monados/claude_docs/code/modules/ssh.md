@@ -31,7 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The keys come from `sshKeys` of the person (`claude_docs/code/people.md`): the name of a
   device, then an Ed25519 key with no option and no comment (ADR 0099). Its type refuses a
   private key, and has no empty value (`emptyValue = { }`), or who leaves `sshKeys` out would have none, unsaid.
-- `systemd-ssh-generator`, which opens sockets of its own, one on vsock, is masked: one door, one set of rules.
+- `systemd-ssh-generator`, which opens sockets, one on vsock, is masked: one door, one set of rules.
 - `services.openssh` opens the port; who gets an answer is of `monad.network.clients`
   (`claude_docs/code/modules/network/clients.md`), so it asserts `monad.network`.
 
@@ -61,7 +61,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Memory
 
 - `keepsMemory`, at home (ADR 0286), is `memory.min`: 32 MiB each for sshd, the journal and systemd, 16 each for logind and D-Bus, 96 for the
-  sessions, the visits of `monad-folder` among them. `system.slice` holds the sum of its four, or theirs count for nothing.
+  sessions, the visits of `monad-folder` among them. `system.slice` holds the sum of its four, or theirs are void.
 - No slice of its own: a switch back would stop it, and D-Bus and sshd in it.
 
 ## Rejected

@@ -226,8 +226,9 @@ DISKS = {
 ENTRY = {
     "memory-of-who-enters": (
         (
-            "cd /sys/fs/cgroup && for each in init.scope user.slice system.slice"
-            " system.slice/dbus-broker.service system.slice/sshd.service"
+            "cd /sys/fs/cgroup && for each in init.scope user.slice"
+            " system.slice system.slice/dbus-broker.service"
+            " system.slice/sshd.service"
             " system.slice/systemd-journald.service"
             " system.slice/systemd-logind.service;"
             " do echo $(($(cat $each/memory.min) / 1048576)); done"
