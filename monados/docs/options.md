@@ -524,6 +524,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
 
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
+
 
 
 *Type:*
@@ -640,6 +642,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` data `: media, archives and backups, in ` data `\.
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
+
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
 
 
 
@@ -1980,6 +1984,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
 
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
+
 
 
 *Type:*
@@ -2056,6 +2062,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` data `: media, archives and backups, in ` data `\.
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
+
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
 
 
 
@@ -2453,7 +2461,7 @@ true
 
 
 
-Whether what no version of the system uses stays in the store after a power cut\. Without it, the first start after one, or after any other end with no shutdown, deletes all of it before Nix answers, what you built or downloaded by hand and never linked included: the cut may have left paths that Nix counts as good and that are gone or empty, and the next update would take them\. With a data disk out, or a version of the system not whole, nothing is deleted and the service ` nix-leftovers ` fails\. Nix answers all the same\.
+Whether what no version of the system uses stays in the store after a power cut\. Without it, the first start after one, or after any other end with no shutdown, deletes all of it before Nix answers, what you built or downloaded by hand and never linked included: the cut may have left paths that Nix counts as good and that are gone or empty, and the next update would take them\. With a data disk out, or a version of the system not whole, nothing is deleted and the service ` nix-leftovers ` fails; the weekly cleanup is skipped until the first week after a start where it ends well\. Nix answers all the same\.
 
 
 

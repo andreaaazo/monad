@@ -234,6 +234,17 @@ def lost_effects(results: Mapping[str, Result]) -> list[str]:
     lost = []
     before = results["disk_before"].runs[SHRINKS].written
     after = results["disk_after"].runs[SHRINKS].written
+    if before is None or before < WRITTEN_LEAST:
+        lost.append(
+            f"NixOS writes {before} MiB to the swap disk, at least"
+            f" {WRITTEN_LEAST}: nothing filled the memory, or NixOS has our"
+            " setting now"
+        )
+    if results["ram_before"].runs[SHRINKS].wait is not None:
+        lost.append(
+            "NixOS no longer kills the program without a swap disk: nothing"
+            " filled the memory, or NixOS has our setting now"
+        )
     if before is None or after is None or after > before * WRITTEN_LIMIT:
         lost.append(
             f"the swap disk is no longer spared: {after} MiB of {before}"
