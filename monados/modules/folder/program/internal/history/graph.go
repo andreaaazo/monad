@@ -31,6 +31,9 @@ const Met = "refs/devices/"
 // the folder had, and it holds the state that the folder gets.
 const arriving = "refs/monad/arriving"
 
+// offered is what the owner is shown, until they say yes to it or to something else.
+const offered = "refs/monad/offered"
+
 // Beginning is the change by whose state a device knows whom it trusted at its beginning. It
 // never moves: a change that another device gives must not choose whom this one trusts.
 const Beginning = "refs/monad/first"
@@ -39,6 +42,8 @@ const unlisted = "the changes of the folder: %w"
 
 // quoted begins the line of a change that says what it quotes.
 const quoted = "Quotes"
+
+const fullHistory = "--full-history"
 
 // Aside holds the versions of files that are for the owner alone.
 const Aside = "refs/monad/aside"
@@ -183,7 +188,7 @@ func (history *History) Blend(
 ) (joined []byte, whole bool, err error) {
 	const wrong = 128
 
-	words := []string{"merge-file", "--stdout", mine, base, theirs}
+	words := []string{"merge-file", printed, mine, base, theirs}
 	if side != Neither {
 		words = slices.Insert(words, 1, "--"+string(side))
 	}
@@ -250,14 +255,27 @@ func (history *History) Deleted(
 	change, file string,
 ) (deleted string, when time.Time, err error) {
 	told, err := history.git.Text(ctx,
-		logs, "-1", "--diff-filter=D", "--format=%H %aI", change, "--", file)
+		logs, "-1", "--diff-filter=D", "--format=%H %at", change, "--", file)
 	if err != nil || told == "" {
 		return "", when, err
 	}
-	deleted, moment, _ := strings.Cut(told, " ")
-	when, err = time.Parse(time.RFC3339, moment)
+	deleted, seconds, _ := strings.Cut(told, " ")
+	when, err = moment(seconds)
 
 	return deleted, when, err
+}
+
+// Differ shows how two states differ: the lines of the first with a minus, those of the
+// second with a plus.
+func (history *History) Differ(ctx context.Context, first, second string) (string, error) {
+	shown, err := history.git.Output(ctx, nil, differ, "-r", "--patch", "--unified=1", alike,
+		"--no-ext-diff", "--no-textconv", "--no-color", "--src-prefix=1/", "--dst-prefix=2/",
+		first, second)
+	if err != nil {
+		return "", fmt.Errorf("the two versions: %w", err)
+	}
+
+	return string(shown), nil
 }
 
 // Draft makes a change that this device does not sign, for itself alone. It has no time, so
@@ -330,23 +348,27 @@ func (history *History) Follows(ctx context.Context, change, before string) (boo
 
 // Keep holds a version of a file that nobody else has, for the owner to see: the ones that
 // they do not take are never thrown away unread. A second version of one file has a number
-// at the end of its name.
-func (history *History) Keep(ctx context.Context, file string, content []byte) error {
-	written, err := history.git.Output(ctx, content, hashObject, "-w", input)
+// at the end of its name, which it gives back.
+func (history *History) Keep(
+	ctx context.Context,
+	where, file string,
+	content []byte,
+) (string, error) {
+	written, err := history.git.Output(ctx, content, "hash-object", "-w", input)
 	if err != nil {
-		return fmt.Errorf(unkept, err)
+		return "", fmt.Errorf(unkept, err)
 	}
 	object := strings.TrimSpace(string(written))
-	before, err := history.tip(ctx, Aside)
+	before, err := history.tip(ctx, where)
 	if err != nil {
-		return err
+		return "", err
 	}
 	var parents []string
 	held := make(map[string]string)
 	if before != "" {
 		parents = []string{before}
 		if held, err = history.objects(ctx, before); err != nil {
-			return err
+			return "", err
 		}
 	}
 	name := file
@@ -354,18 +376,18 @@ func (history *History) Keep(ctx context.Context, file string, content []byte) e
 		name = file + "." + strconv.Itoa(number)
 	}
 	if held[name] == object {
-		return nil
+		return name, nil
 	}
 	tree, err := history.edit(ctx, before, []string{"100644 " + object + "\t" + name})
 	if err != nil {
-		return err
+		return "", err
 	}
 	kept, err := history.Draft(ctx, tree, parents...)
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	return history.move(ctx, "update "+Aside+" "+kept)
+	return name, history.move(ctx, "update "+where+" "+kept)
 }
 
 // Kept is each file of which a version is held for the owner alone, and the change that
@@ -389,9 +411,30 @@ func (history *History) Leave(ctx context.Context) error {
 	return history.move(ctx, "delete "+arriving)
 }
 
-// Strange is the first thing of a state that no Here gives, and why: it is no plain file, or has a
-// name
-// that Here leaves out, so that no look would show it.
+// Offer names a state in place of the one that it named before, with others that go with it, or
+// none: their owner may look at them for hours, and what nothing names goes in time.
+func (history *History) Offer(ctx context.Context, states ...string) error {
+	before, err := history.tip(ctx, offered)
+	if err == nil && before != "" {
+		err = history.move(ctx, "delete "+offered)
+	}
+	var named []string
+	for _, state := range states {
+		if err == nil && state != "" {
+			state, err = history.Draft(ctx, state, named...)
+			named = []string{state}
+		}
+	}
+	if err != nil || len(named) == 0 {
+		return err
+	}
+
+	return history.move(ctx, "update "+offered+" "+named[0])
+}
+
+// Strange is the first thing of a state that no Here gives, and why: it is no plain file, it has
+// a name that Here leaves out, so that no look would show it, or one that the disk does not
+// take.
 func (history *History) Strange(ctx context.Context, state string) (file string, why, err error) {
 	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", state)
 	if err != nil {
@@ -399,15 +442,52 @@ func (history *History) Strange(ctx context.Context, state string) (file string,
 	}
 	for _, entry := range split(listed) {
 		_, file, _ = strings.Cut(entry, "\t")
-		if !strings.HasPrefix(entry, "100") {
+		switch {
+		case !strings.HasPrefix(entry, "100"):
 			return file, ErrFile, nil
-		}
-		if IsLeft(file) {
+		case IsLeft(file):
 			return file, ErrLeft, nil
+		case !place.Fits(filepath.Join(history.folder, file)):
+			return file, ErrLong, nil
+		default:
 		}
 	}
 
 	return "", nil, nil
+}
+
+// Weigh refuses a state that is far more than a folder, before anything else reads it: a small
+// change may hold one of any size, also in folders with no file.
+func (history *History) Weigh(ctx context.Context, state string) error {
+	const room, size = 4 << 20, 3
+
+	git := *history.git
+	git.Ends, git.Most = true, room
+	listed, err := git.Output(ctx, nil, listTree, "-r", "-t", "-l", "-z", state)
+	if errors.Is(err, command.ErrMuch) {
+		return ErrMany
+	}
+	if err != nil {
+		return fmt.Errorf(unread, err)
+	}
+	entries, sum, most, heaviest := split(listed), 0, 0, ""
+	for _, entry := range entries {
+		meta, file, _ := strings.Cut(entry, "\t")
+		if has, readErr := strconv.Atoi(strings.Fields(meta)[size]); readErr == nil {
+			sum += has
+			if has > most {
+				most, heaviest = has, file
+			}
+		}
+	}
+	switch {
+	case len(entries) > mostFiles:
+		return ErrMany
+	case sum > mostBytes:
+		return fmt.Errorf(largest, ErrMany, heaviest)
+	default:
+		return nil
+	}
 }
 
 // Moves is each file that differs between two states, those that go first.
@@ -615,6 +695,16 @@ func (history *History) Walk(ctx context.Context, changes ...string) ([][]string
 	return walk, nil
 }
 
+// When is the moment at which a change was written.
+func (history *History) When(ctx context.Context, change string) (time.Time, error) {
+	told, err := history.git.Text(ctx, logs, "-1", "--format=%at", change)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("when it was written: %w", err)
+	}
+
+	return moment(told)
+}
+
 // Written is each object that a change put under a folder, by file, against its first
 // parent, and an empty one for a file that it took away, or made no plain file. A change
 // that wrote none is left out. With them is what each of them quotes.
@@ -626,7 +716,7 @@ func (history *History) Written(
 	const mark, mode, object, parts = "change ", 1, 3, 5
 
 	told, err := history.git.Output(ctx, nil, slices.Concat([]string{
-		logs, "-z", "--full-history", "--diff-merges=first-parent", raw, fullName, alike,
+		logs, "-z", fullHistory, "--diff-merges=first-parent", raw, fullName, alike,
 		"--format=" + mark + "%H %(trailers:key=" + quoted + ",valueonly,unfold,separator=%x20)",
 	}, changes, []string{"--", folder})...)
 	if err != nil {
@@ -655,6 +745,35 @@ func (history *History) Written(
 	}
 
 	return written, quotes, nil
+}
+
+// Wrote is the last change to the files that one side has and the other does not, and when it
+// was written. Git passes over a join that took the files of one parent whole, unless
+// nothing else is left: then the join was the choice. It is none when nobody wrote them.
+func (history *History) Wrote(
+	ctx context.Context,
+	side, other string,
+	files []string,
+) (change string, when time.Time, err error) {
+	const written = "%H %at"
+
+	for _, how := range []string{"--dense", fullHistory} {
+		told, logErr := history.git.With("GIT_LITERAL_PATHSPECS=1").Text(ctx, slices.Concat(
+			[]string{logs, "-1", ordered, "--format=" + written, how, side, "^" + other, "--"},
+			files,
+		)...)
+		if logErr != nil {
+			return "", when, fmt.Errorf("who wrote it: %w", logErr)
+		}
+		if told != "" {
+			wrote, seconds, _ := strings.Cut(told, " ")
+			when, err = moment(seconds)
+
+			return wrote, when, err
+		}
+	}
+
+	return "", when, nil
 }
 
 // edit is a state with other entries in its index.
@@ -790,4 +909,47 @@ func pairs(file string) (map[string]string, error) {
 	}
 
 	return kept, nil
+}
+
+// Under is the object of each plain file of a folder, in a state.
+func (history *History) Under(
+	ctx context.Context,
+	state, folder string,
+) (map[string]string, error) {
+	const object = 2
+
+	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", state, "--", folder)
+	if err != nil {
+		return nil, fmt.Errorf(unread, err)
+	}
+	held := make(map[string]string)
+	for _, entry := range split(listed) {
+		meta, file, _ := strings.Cut(entry, "\t")
+		if strings.HasPrefix(meta, "100") {
+			held[file] = strings.Fields(meta)[object]
+		}
+	}
+
+	return held, nil
+}
+
+// Version is a file of a state, or nil for none.
+func (history *History) Version(ctx context.Context, state, file string) ([]byte, error) {
+	files, err := history.Files(ctx, state)
+	if err != nil || !slices.Contains(files, file) {
+		return nil, err
+	}
+	content, err := history.Content(ctx, state, file)
+	if content == nil {
+		content = make([]byte, 0)
+	}
+
+	return content, err
+}
+
+// moment is a time of Git. Read as a number, it has no year that is too far.
+func moment(seconds string) (time.Time, error) {
+	since, err := strconv.ParseInt(seconds, 10, 64)
+
+	return time.Unix(since, 0), err
 }

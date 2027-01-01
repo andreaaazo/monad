@@ -33,7 +33,12 @@ Usage: ${PROGRAM_NAME} [-h | --help] [--steps] [--slots] [--on-trial] [--esp DIR
                        [--base FILE] [--serial N] [--label NAME] [STEP...]
 
 Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
-  files    the file system of the store reaches the disk first; sbctl signs each
+  clear    what a power cut or a full ESP left goes: each FSCK<number>.REC at the top,
+           where a check of the ESP saves what belongs to no file, and each copy
+           of a kernel, of GRUB or of a slot that stopped halfway, of NixOS or of
+           this program. On a PC it runs before NixOS copies the kernels, at a
+           switch or a boot
+  files    the file system of the store reaches the disk first; sbsign signs each
            kernel of kernels/ again from its store path, every other file there
            that differs comes back from it; GnuPG signs every file but the menu
   commit   checks the signatures of every file that files signs, then GnuPG
@@ -52,8 +57,10 @@ Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
            the dispatcher monados/boot.cfg, when their content or a key changed
            or one of them on the ESP is not as written
   entry    the firmware's entry on the ESP's partition, made when missing
+  whole    nothing changes: it fails when no slot of a serial at or past --serial
+           is whole
   retire   each slot of a serial below --serial leaves the ESP, the trial too;
-           with no whole slot at or past it, none does
+           where whole fails, none does
 With no STEP, those of this machine: ${MONAD_STEPS[*]}.
 At its end, every process of GnuPG stops.
 commit, slot and image read what they check or wrote back from the disk: GRUB
@@ -76,7 +83,7 @@ Options:
   --bootspec FILE  The boot.json that slot and trial copy.
   --base FILE      The boot.json of the version that trial goes back to.
   --serial N       The serial that slot and trial give; default: one more than the
-                   highest slot of the ESP. That retire keeps, with no default.
+                   highest slot of the ESP. whole and retire have no default.
   --label NAME     The name of the firmware's entry; default: monadOS.
 
 Exit status: 0 when every step passed, 1 when the ESP holds a file that is not
@@ -163,7 +170,7 @@ while (($# > 0)); do
       label=${2}
       shift 2
       ;;
-    files | commit | slot | trial | image | entry | retire)
+    clear | files | commit | slot | trial | image | entry | whole | retire)
       steps+=("${1}")
       shift
       ;;
@@ -178,14 +185,11 @@ readonly esp from keys store bootspec before serial label slots
 readonly gnupg=${keys}/gnupg
 work=$(mktemp --directory)
 readonly work
-readonly config=${work}/sbctl.conf
 stop() {
   gpgconf --homedir "${gnupg}" --kill all >/dev/null 2>&1 || true
   rm --recursive --force -- "${work}"
 }
 trap stop EXIT
-printf 'keydir: %s\nguid: %s\nfiles_db: %s\nbundles_db: %s\n' \
-  "${keys}/keys" "${keys}/GUID" "${keys}/files.json" "${keys}/bundles.json" >"${config}"
 
 sign_gpg() {
   local -r file=${1}
@@ -199,6 +203,20 @@ sign_gpg() {
 signed_gpg() {
   [[ -f ${1}.sig ]] \
     && gpg --homedir "${gnupg}" --batch --ignore-time-conflict --verify -- "${1}.sig" "${1}" >/dev/null 2>&1
+}
+
+sign_pe() {
+  local -r said=${work}/sbsign
+  if ! sbsign --key "${keys}/keys/db/db.key" --cert "${keys}/keys/db/db.pem" --output "${1}" \
+    "${2}" >"${said}" 2>&1; then
+    cat -- "${said}" >&2
+  elif signed_pe "${1}"; then
+    return 0
+  else
+    printf '%s: error: %s does not read back as signed: its disk may be full\n' "${PROGRAM_NAME}" "${1}" >&2
+  fi
+  rm --force -- "${1}"
+  return 1
 }
 
 signed_pe() {
@@ -246,18 +264,17 @@ replace() {
 from_store() {
   local -r file=${1}
   local -r name=${file##*/}
-  local -r list=${work}/found
-  local -a found
-  local base source
-  find "${store}" -mindepth 1 -maxdepth 1 -name "${name%%-*}-*" >"${list}" \
-    || die "${EX_SOFTWARE}" "find could not search ${store}"
-  mapfile -t found <"${list}"
-  ((${#found[@]} == 1)) || die "${EX_REFUSED}" "${file} comes from no single store path"
-  base=${found[0]##*/}
-  [[ ${name} == "${base}-"* ]] || die "${EX_REFUSED}" "${file} is not named after ${found[0]}"
-  source=${found[0]}/${name#"${base}-"}
-  [[ -f ${source} ]] || die "${EX_REFUSED}" "the store holds no ${source} for ${file}"
-  printf '%s' "${source}"
+  local base=${name} source
+  [[ ${name} == [0-9a-z]* ]] || die "${EX_REFUSED}" "${file} is not named after a path of ${store}"
+  while [[ ${base} == *-* ]]; do
+    base=${base%-*}
+    source=${store}/${base}/${name#"${base}-"}
+    if [[ -f ${source} ]]; then
+      printf '%s' "${source}"
+      return 0
+    fi
+  done
+  die "${EX_REFUSED}" "${store} holds no file that ${file} is a copy of"
 }
 
 restore() {
@@ -265,8 +282,8 @@ restore() {
   local source differs=0
   source=$(from_store "${file}") || exit
   if [[ ${file} == *-bzImage ]]; then
-    sbctl --config "${config}" sign --output "${file}.new" "${source}" >/dev/null \
-      || die "${EX_SOFTWARE}" "sbctl could not sign ${source} into ${file}"
+    sign_pe "${file}.new" "${source}" \
+      || die "${EX_SOFTWARE}" "sbsign could not sign ${source} into ${file}"
   else
     cmp --silent -- "${source}" "${file}" || differs=$?
     case ${differs} in
@@ -306,7 +323,7 @@ step_commit() {
   while IFS= read -r -d '' file; do
     reads_signed "${file}" || die "${EX_REFUSED}" "GnuPG has not signed ${file}"
     if [[ ${file} == "${esp}/kernels/"*-bzImage ]]; then
-      signed_pe "${file}" || die "${EX_REFUSED}" "sbctl has not signed ${file}"
+      signed_pe "${file}" || die "${EX_REFUSED}" "sbsign has not signed ${file}"
     fi
   done <"${list}"
   sign_gpg "${menu}"
@@ -480,8 +497,8 @@ write_slot() {
     || die "${EX_SOFTWARE}" "the start of ${toplevel} does not fit in a block of GRUB, whose 1024 bytes hold the words of its kernel: shorten its boot.kernelParams. Nothing was written in ${folder}"
   remove_slot "${slot}"
   mkdir --parents -- "${folder}"
-  sbctl --config "${config}" sign --output "${folder}/kernel" "${kernel}" >/dev/null \
-    || die "${EX_SOFTWARE}" "sbctl could not sign ${kernel} into ${folder}"
+  sign_pe "${folder}/kernel" "${kernel}" \
+    || die "${EX_SOFTWARE}" "sbsign could not sign ${kernel} into ${folder}"
   cat -- "${initrd}" ${guard:+"${guard}"} >"${folder}/initrd"
   cp -- "${work}/parameters" "${folder}/parameters"
   cp -- "${MONAD_GRUB_FILES}/slot.cfg" "${folder}/grub.cfg"
@@ -530,16 +547,28 @@ step_trial() {
   sync --file-system -- "${esp}"
 }
 
-step_retire() {
-  local slot held kept=''
-  ((serial > 0)) || die "${EX_USAGE}" "retire needs --serial"
+step_clear() {
+  find "${esp}" -mindepth 1 -maxdepth 1 -type f -name 'FSCK[0-9][0-9][0-9][0-9].REC*' -delete
+  [[ ! -d ${esp}/kernels ]] || find "${esp}/kernels" -mindepth 1 -maxdepth 1 -type f '(' -name '*.tmp' -o -name '*.new' ')' -delete
+  rm --recursive --force -- "${esp}/monados/new" "${esp}/EFI/monados/grubx64.efi.new" "${esp}/EFI/BOOT/BOOTX64.EFI.new"
+  sync --file-system -- "${esp}"
+}
+
+step_whole() {
+  local slot held
+  ((serial > 0)) || die "${EX_USAGE}" "whole and retire need --serial"
   for slot in a b; do
     held=$(slot_serial "${slot}")
     if ((held >= serial)) && slot_whole "${slot}"; then
-      kept=${slot}
+      return 0
     fi
   done
-  [[ -n ${kept} ]] || die "${EX_SOFTWARE}" "${esp} holds no whole version from ${serial} on: nothing was retired"
+  die "${EX_SOFTWARE}" "${esp} holds no whole version from ${serial} on"
+}
+
+step_retire() {
+  local slot held
+  step_whole
   for slot in a b trial; do
     held=$(slot_serial "${slot}")
     ((held >= serial)) || remove_slot "${slot}"
@@ -591,8 +620,8 @@ step_image() {
   mv --force -- "${esp}/monados/boot.cfg.new.sig" "${esp}/monados/boot.cfg.sig"
   sync --file-system -- "${esp}"
   if [[ -z ${from} ]]; then
-    sbctl --config "${config}" sign --output "${ready}" "${image}" >/dev/null \
-      || die "${EX_SOFTWARE}" "sbctl could not sign GRUB's image"
+    sign_pe "${ready}" "${image}" \
+      || die "${EX_SOFTWARE}" "sbsign could not sign GRUB's image"
     signed=$(digest "${ready}")
   fi
   for file in "${esp}/EFI/monados/grubx64.efi" "${esp}/EFI/BOOT/BOOTX64.EFI"; do

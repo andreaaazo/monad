@@ -40,7 +40,7 @@ func TestInsideReadsTheHardwareOfTheServerAndRunsTheRestOnThePC(t *testing.T) {
 		"nixos-facter":         there + "nixos-facter'",
 		"pvs --options a,b":    there + "pvs --options a,b'",
 		"udevadm info --name=": there + "udevadm info --name='",
-		"nixfmt -":             "nixfmt -",
+		"partx --show":         there + "partx --show'",
 		"nix-instantiate -":    "nix-instantiate -",
 		"nix eval .#a": "nix --extra-experimental-features nix-command flakes" +
 			" eval .#a",
@@ -84,7 +84,7 @@ func TestTheWordsOfTheServerThatAreNoJSONKeepTheirLinesAlone(t *testing.T) {
 	t.Parallel()
 
 	inside := within(t, &pc{}, address)
-	for _, program := range []string{"cat", keygen, linksProgram} {
+	for _, program := range []string{"cat", keygen, linksProgram, typesProgram} {
 		links, linksErr := inside.Read(t.Context(), "DEVLINKS=/dev/\x1b[2J\nID_PATH=a\r\n", program)
 		if linksErr != nil || string(links) != "DEVLINKS=/dev/\ufffd[2J\nID_PATH=a\ufffd\n" {
 			t.Errorf("%s: Read() = %q, %v", program, links, linksErr)

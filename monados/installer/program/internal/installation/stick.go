@@ -10,6 +10,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 
@@ -18,6 +19,7 @@ import (
 
 const (
 	keySize    = 4096
+	noneNamed  = 2
 	partitions = "/dev/disk/by-partuuid/"
 
 	stickTable = "label: gpt\nsize=1MiB, uuid=%s, name=monad-key\n"
@@ -49,7 +51,9 @@ func (todo *job) chooseStick(ctx context.Context) error {
 
 		sticks, options := todo.listSticks()
 
-		position, askErr := todo.person.Choose(ctx, stickQuestion, append(options, againOption))
+		position, askErr := todo.person.Choose(
+			ctx, stickQuestion+todo.tellLeftOut(), append(options, againOption),
+		)
 		if askErr != nil {
 			return askErr
 		}
@@ -68,11 +72,25 @@ func (todo *job) listSticks() (sticks []machine.Disk, options []string) {
 		})
 		if disk.USB && !isChosen {
 			sticks = append(sticks, disk)
-			options = append(options, nameStick(&disk)+disk.Contents())
+			options = append(options, disk.Holding(listStick(&disk)))
 		}
 	}
 
 	return sticks, options
+}
+
+func (todo *job) tellLeftOut() string {
+	var told []string
+	for _, disk := range slices.Concat(todo.facts.Unnamed, todo.facts.Small) {
+		if disk.USB {
+			told = append(told, "  "+listStick(&disk)+"\n     "+disk.Why+"\n")
+		}
+	}
+	if len(told) == 0 {
+		return ""
+	}
+
+	return "Left out:\n" + strings.Join(told, "")
 }
 
 func (todo *job) writeStick(ctx context.Context) error {
@@ -90,18 +108,29 @@ func (todo *job) writeStick(ctx context.Context) error {
 		return settleErr
 	}
 
-	named, nameErr := todo.programs.Read(
-		ctx, "", "blkid", "--cache-file", "/dev/null", "--output=device",
-		"--match-token", "PARTUUID="+partition,
-	)
-	if nameErr != nil {
-		return nameErr
+	keys, countErr := todo.countKeys(ctx)
+	if countErr != nil {
+		return countErr
 	}
-	if len(strings.Fields(string(named))) > 1 {
+	if keys > 1 {
 		return errOtherKey
 	}
 
 	return todo.writeStickKey(ctx, stick+"-part1", draw(keySize))
+}
+
+// countKeys counts the partitions with the name that a start looks for: udev links one of them.
+func (todo *job) countKeys(ctx context.Context) (int, error) {
+	named, nameErr := todo.programs.Read(
+		ctx, "", "blkid", "--cache-file", "/dev/null", "--output=device",
+		"--match-token", "PARTUUID="+todo.plan.Server.Layout.Stick,
+	)
+	var left interface{ ExitCode() int }
+	if errors.As(nameErr, &left) && left.ExitCode() == noneNamed {
+		return 0, nil
+	}
+
+	return len(strings.Fields(string(named))), nameErr
 }
 
 func (todo *job) readStick(ctx context.Context) ([]byte, error) {
@@ -132,6 +161,11 @@ func (todo *job) writeStickKey(ctx context.Context, partition string, key []byte
 	}
 
 	return nil
+}
+
+// listStick tells two equal sticks apart by the name that holds their serial number.
+func listStick(stick *machine.Disk) string {
+	return nameStick(stick) + ", " + path.Base(stick.Link())
 }
 
 func nameStick(stick *machine.Disk) string {

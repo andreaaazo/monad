@@ -4,6 +4,7 @@
 
 {
   inputs,
+  laptop,
   lib,
   machine,
   serverHost,
@@ -73,7 +74,7 @@ in
       lib.splitString "\n" (machine { }).pkgs.linux-firmware.buildCommand
     );
     expected = [
-      "rm --recursive -- \"$out\"/lib/firmware/{mellanox,mrvl/prestera,qcom}"
+      "rm --recursive -- \"$out\"/lib/firmware/{amlogic,amphion,arm,cnm,dpaa2,mediatek/mt8*,mellanox,meson,morsemicro,mrvl/prestera,nvidia/{ga102,tu102}/gsp/gsp-535.113.01.bin,nvidia/tegra*,powervr,qcom,rockchip,s5p-mfc*,vxge}"
       "find \"$out\" -xtype l -delete"
       ""
     ];
@@ -85,6 +86,29 @@ in
       (server { })
     ];
     expected = lib.replicate 2 inputs.nixpkgs.legacyPackages.x86_64-linux.microcode-amd.drvPath;
+  };
+
+  testMakesALaptopWhoseCameraAsksForAnUnfreeFirmware = {
+    expr =
+      let
+        inherit
+          ((machine {
+            hardware = laptop;
+            virtualisation = "none";
+          }).config
+          )
+          hardware
+          system
+          ;
+      in
+      {
+        camera = hardware.ipu6.enable;
+        made = lib.hasSuffix ".drv" system.build.toplevel.drvPath;
+      };
+    expected = {
+      camera = false;
+      made = true;
+    };
   };
 
   testLeavesOutOfAServerWhatRadiosAndSoundAsk = {

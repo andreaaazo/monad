@@ -27,11 +27,11 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 | `folder/` | the folder's history |
 | `graphics/` | the drivers of the graphics cards |
 | `headless/` | nobody at the screen |
-| `health/` | what is wrong, told at the login |
+| `health/` | what is wrong, told at login |
 | `home/` | the settings and programs of the person |
 | `journal/` | a journal on the disk, with its limits |
 | `keyboard/` | the keyboard layout |
-| `memory/` | the compression of the memory |
+| `memory/` | the compression of memory |
 | `network/` | wired and Wi-Fi, DNS, time, firewall, TCP |
 | `nix/` | the cleanup of the store, flakes, the repo, the updates |
 | `persistence/` | what survives a reboot, the read-only `/etc` |
@@ -45,7 +45,7 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 - Code goes to `core/` only when every machine needs it; every other capability is a
   slice, turned on in `roles/` (the user decided): a server is silent, with no
   Bluetooth.
-- The Nix slice is a slice too, even if every store grows (the user decided).
+- Nix is a slice too, even if every store grows (the user decided).
 - What facter turns on by itself reaches a role without the slice: `headless/` turns it
   off on a server.
 
@@ -73,8 +73,8 @@ One for all (the user decided).
 - `vm-test/` tests what only a whole machine shows: `machines.nix` is a NixOS test,
   listed in `flake-modules/vm-tests.nix`, and `steps.py` its steps; more in one folder:
   `claude_docs/code/tests/vm.md`.
-- `benchmark/` measures what the settings gain: `machines.nix` is a NixOS test, listed
-  in `flake-modules/benchmarks.nix`, and `measures.py` what is measured
+- `benchmark/` measures what the settings gain: `machines.nix`, listed
+  in `flake-modules/benchmarks.nix`, and `measures.py`
   (`claude_docs/code/benchmarks.md`).
 - What a slice says to who enters a server: `claude_docs/code/modules/login.md`.
 
@@ -94,16 +94,18 @@ One for all (the user decided).
   | Slice | Used by |
   | --- | --- |
   | `persistence` | `audio`, `bluetooth`, `boot`, `disks`, `folder`, `home`, `journal`, `network`, `nix`, `secrets`, `ssh`, `users` |
-  | `users` | `audio`, `folder`, `home`, `nix`, `ssh` |
+  | `users` | `audio`, `disks`, `folder`, `home`, `nix`, `ssh` |
   | `network` | `ssh` |
+  | `ssh` | `folder` |
+  | `home` | `desktop` |
   | `desktop`, `keyboard` | `home` |
   | `nix` | `disks`, `folder` |
-  | `disks` | `nix` |
+  | `disks` | `health`, `nix` |
   | `boot` | `nix` |
 
 - A slice asserts only what it breaks without, or does nothing without; the message names the option to turn on (the user decided, ADR 0068).
 - The rest, but a path, it uses while the other slice is on; its option's description
-  says what is lost, as `audio` and `nix` for `users`.
+  says what is lost, as `audio` for `users`.
 - Every machine uses persistence (the user decided): a slice that empties `/`, or breaks
   when a reboot loses its files, asserts `monad.persistence.enable`. One that only hands it
   folders, as `network`, does not.
@@ -112,7 +114,8 @@ One for all (the user decided).
   (`/persist/monad`).
 - A slice asserts the fact of NixOS it needs, not the slice that gives it:
   `persistence` that resolvconf is off, a time zone set and accounts immutable; `boot`
-  that the ESP is mounted; `nix` that GRUB is the boot loader; `health` that chrony runs.
+  that the ESP is mounted; `nix` that GRUB is the boot loader; `health` that
+  chrony runs with `rtcsync`.
 
 ## `modules/default.nix`
 
@@ -120,8 +123,7 @@ One for all (the user decided).
   line here, its unit tests in `tests/default.nix`, its doc and its line in the table
   above; removing it deletes them.
 - `flake-modules/nixos-modules.nix` exports it as `nixosModules.slices`, which VM
-  tests and benchmarks take without the contract, `core/` or `roles/`
-  (`flake-modules.md`); not `server-wide` (`boot/wide.md`).
+  tests and benchmarks take alone (`flake-modules.md`); not `server-wide` (`boot/wide.md`).
 
 ## Open points
 

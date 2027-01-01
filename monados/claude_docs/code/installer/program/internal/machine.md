@@ -12,8 +12,9 @@ installer: not read is never "there is none".
 ## The disks (`machine.go`)
 
 - `lsblk` lists them, with how each is connected (`TRAN`). The medium the ISO started from is not
-  listed: the one on `/iso`, or with the volume label of the ISO (`installer.json`), since an ISO
-  copied to the RAM leaves `/iso` empty.
+  listed: the one on `/iso` or, with none there, as once an ISO is copied to the RAM, the one with its
+  volume label (`installer.json`), which each ISO of a release has.
+- `Why` says why a disk of `Unnamed` or of `Small`, the USB ones under 1 GiB, is not offered.
 - A disk is a name in `/dev/disk/by-id` that no other here claims (`udevadm`), the serial's
   first: `ata-`, `nvme-`, `mmc-` (ADR 0109). Never the maker's number or `lvm-pv-uuid-`, which
   the format erases.
@@ -24,20 +25,14 @@ installer: not read is never "there is none".
   which no board prints.
 - The brand is the vendor that SCSI gives apart from the model: `ATA` is no brand, and for a
   SATA or NVMe disk the model holds it.
-- A disk is `Open` when a partition of a monadOS on it has a child in `lsblk`: something here holds it.
+- A disk is `Monados` by the label of an encrypted partition: `homeLabels`, or `cloudLabel`, which makes it `Cloud` too.
+  `testKnowsEachDiskOfEachRoleByAPartition` matches both with what each role writes.
+- It is `Open` when such a partition has a child in `lsblk`: something here holds it.
 
 - `ReadPlaces` reads the disks alone, by their names in `/dev/disk/by-path`, of a machine where only programs run,
   by SSH: with none of its files, no disk has a `Claim`.
 
-## What a disk holds (`holds.go`)
-
-- `Holds` names each file system and its label, for the screen before the erase. The label is quoted
-  as Go does: one with control characters cannot write on that screen. LUKS and dm-integrity are
-  "locked files" (`Locks`).
-- `Members` says which sets of disks it is part of, so that none is broken by erasing one disk: btrfs,
-  ZFS and RAID by their UUID, LVM by its group, which `pvs` alone knows. One with no UUID, as the RAID
-  of a firmware, counts as one set with every other of its kind: rather one refusal too many.
-- A volume of LVM that `pvs` does not name stops the installer.
+What a disk holds, and the sets it is part of (`holds.go`): `machine/holds.md`.
 
 ## The kind of a disk (`kind.go`)
 

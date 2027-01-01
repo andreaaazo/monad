@@ -1,5 +1,4 @@
 {
-  "alone": false,
   "disks": [
     {
       "device": "/dev/disk/by-id/ata-QEMU_HARDDISK_slow",
@@ -13,7 +12,9 @@
     }
   ],
   "fastStack": "md",
-  "partner": "/dev/disk/by-id/nvme-QEMU_NVMe_Ctrl_quick_1",
-  "partnerSize": 11457,
+  "partner": {
+    "device": "/dev/disk/by-id/nvme-QEMU_NVMe_Ctrl_quick_1",
+    "size": 9409
+  },
   "systemSize": 24576
 }

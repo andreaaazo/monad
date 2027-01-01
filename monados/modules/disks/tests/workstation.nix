@@ -9,13 +9,13 @@
   devices,
   disks,
   evaluate,
-  example,
   lib,
   machine,
   mounts,
   onEachRole,
   partnered,
   server,
+  serverWith,
   without,
   workstation,
   ...
@@ -129,9 +129,25 @@ in
     };
   };
 
-  testEmptiesTheRootSubvolume = {
-    expr = lib.hasInfix "root=$top/@root\n" reset-root.script;
-    expected = true;
+  testEmptiesTheRootOfEachRoleAndKeepsTheOneBefore = {
+    expr = onEachRole (
+      config: config.boot.initrd.systemd.services.reset-root.script or null
+    );
+    expected = lib.genAttrs [ "cloud" "server" "workstation" ] (_: ''
+      top=/run/reset-root
+      root=$top/@root
+      previous=$top/@previous
+
+      mount --mkdir --options subvolid=5 -- /dev/mapper/system "$top"
+      trap 'umount -- "$top" && rmdir -- "$top"' EXIT
+
+      if [[ -e $previous ]]; then
+        btrfs subvolume delete --recursive "$previous"
+      fi
+
+      btrfs subvolume create "$previous"
+      mv --exchange --no-target-directory -- "$root" "$previous"
+    '');
   };
 
   testMountsTheHomeInTheInitrd = {
@@ -152,26 +168,45 @@ in
     };
   };
 
-  testKeepsNothingInMemory = {
-    expr =
-      lib.filterAttrs (_: fileSystem: fileSystem.fsType == "tmpfs")
-        (machine { }).config.fileSystems;
-    expected = { };
+  testKeepsInMemoryNoFolderThatAProgramFills = {
+    expr = onEachRole (
+      { fileSystems, systemd, ... }:
+      lib.attrNames (
+        lib.filterAttrs (_: fileSystem: fileSystem.fsType == "tmpfs") fileSystems
+      )
+      ++ map (mount: mount.where) (
+        lib.filter (mount: mount.type == "tmpfs") systemd.mounts
+      )
+    );
+    expected = lib.genAttrs [ "cloud" "server" "workstation" ] (_: [
+      "/run/initramfs"
+      "/run/wrappers"
+    ]);
   };
 
   testMountsTheSubvolumesOfTheSystemWithTheirOptions = {
     expr =
-      map
-        (
-          hibernation:
-          mounts (workstation {
-            inherit hibernation;
-          })
-        )
-        [
-          false
-          true
-        ];
+      let
+        ofItsSystem =
+          host:
+          lib.mapAttrs (
+            _:
+            lib.subtractLists [
+              "ssd"
+              "x-systemd.growfs"
+            ]
+          ) (removeAttrs (mounts host) [ "/persist/fast" ]);
+      in
+      {
+        cloud = ofItsSystem (cloudHost { });
+        hibernating = mounts (workstation {
+          hibernation = true;
+        });
+        server = ofItsSystem (serverWith { });
+        workstation = mounts (workstation {
+          hibernation = false;
+        });
+      };
     expected =
       let
         subvolumes = {
@@ -213,22 +248,21 @@ in
           ];
         };
       in
-      [
-        subvolumes
-        (
-          subvolumes
-          // {
-            "/.swap" = [
-              "noatime"
-              "compress=zstd:1"
-              "nosuid"
-              "nodev"
-              "noexec"
-              "subvol=@swap"
-            ];
-          }
-        )
-      ];
+      {
+        cloud = subvolumes;
+        hibernating = subvolumes // {
+          "/.swap" = [
+            "noatime"
+            "compress=zstd:1"
+            "nosuid"
+            "nodev"
+            "noexec"
+            "subvol=@swap"
+          ];
+        };
+        server = subvolumes;
+        workstation = subvolumes;
+      };
   };
 
   testLetsRootAloneReadEveryBootPartition = {
@@ -289,8 +323,14 @@ in
           withAes = machine { cpus = [ { features = [ "aes" ]; } ]; };
           withoutAes = machine { cpus = [ { features = [ ]; } ]; };
           server = server { };
+          cloud = machine { host = cloudHost { }; };
         };
     expected = {
+      cloud = [
+        "crypto-adiantum"
+        "crypto-nhpoly1305"
+        "crypto-xchacha12"
+      ];
       withAes = [
         "crypto-adiantum"
         "crypto-nhpoly1305"
@@ -350,9 +390,46 @@ in
       };
   };
 
-  testMakesARecoveryPassphraseWhenItFormats = {
-    expr = (system { host = example; }).enrollRecovery;
-    expected = true;
+  testOpensEachDiskByThePassphraseOfTheInstallerAndByAKeyOfItsOwn = {
+    expr =
+      let
+        drives = devices { host = disks { inherit bulk; }; };
+      in
+      lib.genAttrs [ "bulk" "main" ] (
+        drive:
+        lib.concatMap (
+          part:
+          lib.optional (part.content.type == "luks") {
+            inherit (part.content)
+              additionalKeyFiles
+              askPassword
+              enrollFido2
+              enrollRecovery
+              keyFile
+              passwordFile
+              ;
+            settings = part.content.settings ? keyFile;
+          }
+        ) (lib.attrValues drives.${drive}.content.partitions)
+      );
+    expected =
+      let
+        opened = additionalKeyFiles: [
+          {
+            inherit additionalKeyFiles;
+            askPassword = false;
+            enrollFido2 = false;
+            enrollRecovery = true;
+            keyFile = null;
+            passwordFile = "/tmp/recovery";
+            settings = false;
+          }
+        ];
+      in
+      {
+        bulk = opened [ "/tmp/bulk.key" ];
+        main = opened [ ];
+      };
   };
 
   testRefusesAReportWithoutACpu = {
@@ -367,7 +444,10 @@ in
         luks = system {
           host = workstation {
             battery = true;
-            disks.main = { inherit type; };
+            disks.main = {
+              device = "/dev/disk/by-id/${type}-example";
+              inherit type;
+            };
           };
         };
       in
@@ -402,6 +482,7 @@ in
         (
           type:
           lib.hasInfix "/@models\" compression none" (hook {
+            device = "/dev/disk/by-id/${type}-example";
             inherit type;
             holds = [ "ai" ];
           })
@@ -434,14 +515,34 @@ in
       true
     ];
     expected = [
-      2048
-      2052
+      4096
+      4100
     ];
   };
 
   testRefusesASwapWithoutMemory = {
     expr = swap 0;
     expectedError.msg = "The facter report lists no physical memory";
+  };
+
+  testLetsTheKernelHibernate = {
+    expr =
+      lib.elem "nohibernate"
+        (machine { host = workstation { hibernation = true; }; })
+        .config.boot.kernelParams;
+    expected = false;
+  };
+
+  testChecksTheStartPartitionOfEachRole = {
+    expr = onEachRole (
+      config:
+      lib.any (package: lib.getName package == "dosfstools") config.system.fsPackages
+    );
+    expected = {
+      cloud = true;
+      server = true;
+      workstation = true;
+    };
   };
 
   testRefusesHibernationWithoutMemory = {

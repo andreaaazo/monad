@@ -18,7 +18,7 @@ in
         type = lib.types.attrTag {
           server = lib.mkOption {
             description = ''
-              Server at home, whole with `disks` and `monad.host.user` alone, whatever its hardware. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work. A service is a slice of `modules/`, which this role turns on in `roles/server.nix`; its data go in `monad.disks.data`. The example to copy is `hosts/r2d2/host.nix`, without its `placeholder`.
+              Server at home, whole with `disks` and `monad.host.user` alone, whatever its hardware. Its network is a cable: no card or USB adapter for Wi-Fi or TV works, nor most for Bluetooth or sound that ask for a firmware. A service is a slice of `modules/`, which this role turns on in `roles/server.nix`; its data go in `monad.disks.data`. The example to copy is `hosts/r2d2/host.nix`, without its `placeholder`.
 
               What it costs, and what each cost pays for. How much is in `docs/benchmarks/`: a page shows one run of its benchmark, not the worst.
 
@@ -31,7 +31,7 @@ in
               Beside a plain NixOS (`network.md`):
 
               - A name looked up after a silence takes longer: nobody on the network reads it.
-              - A clock that is an hour off takes longer to be right: nobody on the network can move it.
+              - A clock that is an hour off takes longer to be right, hours when it went wrong while the server ran: no time server alone can move it, and whoever passes for two moves it slowly once the server runs.
 
               At rest, a server of eight disks keeps more memory in use than a NixOS with SSH alone on one disk, with no encryption and no copy (`server.md`): it holds the layers of the disks, the clock and what guards the start.
             '';

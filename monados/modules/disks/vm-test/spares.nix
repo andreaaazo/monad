@@ -2,11 +2,19 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{
+  choose,
+  config,
+  lib,
+  slices,
+  ...
+}:
 let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
-  sizes = lib.genAttrs [ "a" "b" "c" "d" ] (_: 256);
+  sizes = lib.genAttrs [ "a" "b" "c" "d" ] (_: 256) // {
+    b = 4864;
+  };
 
   disk = set: type: serial: {
     device = "/dev/disk/by-id/virtio-${serial}";
@@ -15,6 +23,10 @@ let
 in
 {
   name = "disks-spares";
+  passthru.pieces = {
+    disks-places = "placed(machine)";
+    disks-spares = "returned(machine)";
+  };
 
   globalTimeout = 10 * 60;
 
@@ -39,9 +51,7 @@ in
               ++ [ (disk "none" "hdd" "d") ];
             systemSize = 512;
             partner = null;
-            partnerSize = null;
             fastStack = "md";
-            alone = false;
           })
         ];
       };
@@ -101,6 +111,6 @@ in
 
   testScript = ''
     ${builtins.readFile ./spares.py}
-    returned(machine)
+    ${choose config}
   '';
 }

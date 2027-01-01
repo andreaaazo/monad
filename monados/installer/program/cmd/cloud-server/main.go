@@ -49,13 +49,16 @@ func main() {
 	os.Exit(runMain())
 }
 
-func runMain() int {
+func runMain() int { return serve(os.Args[1:], installation.Handover) }
+
+// serve ends its work, and closes the disk, also when the connection of the PC is lost.
+func serve(arguments []string, folder string) int {
 	ctx, stop := signal.NotifyContext(
 		context.Background(), os.Interrupt, syscall.SIGHUP, syscall.SIGTERM,
 	)
 	defer stop()
 
-	return run(ctx, os.Args[1:], installation.Handover, &screen{
+	return run(ctx, arguments, folder, &screen{
 		stdin: os.Stdin, stdout: os.Stdout, stderr: os.Stderr,
 	})
 }
@@ -127,12 +130,16 @@ func execute(
 	return act(installer, ctx, &order)
 }
 
-// end tells the owner why the run stopped, and the PC, by its code, whether it had begun to write.
+// end tells the owner why the run stopped, and the PC, by its code, whether it had begun to write,
+// or could not begin.
 func end(output io.Writer, failure error) int {
 	if failure == nil {
 		return exitSuccess
 	}
 	code := exitFailure
+	if errors.Is(failure, installation.ErrHeld) {
+		code = installation.ExitHeld
+	}
 	if errors.Is(failure, installation.ErrBegun) {
 		code = installation.ExitBegun
 	}

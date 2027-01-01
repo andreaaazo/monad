@@ -82,7 +82,9 @@
 
   ENTRIES=$windows
   : >"$CALLS"
-  ${lib.getExe oneDisk} --roots roots --align server/0
+  SYNCED=$TMPDIR/synced ${lib.getExe oneDisk} --roots roots --align server/0
+  equal "a cut once the only disk is in line" "$(in_memory)" ""
+  equal "how often a disk in line has the roots written" "$(grep --count --line-regexp --regexp='--file-system -- roots' "$TMPDIR/synced")" 1
   equal "the only disk, with no md" "$(slots 0) $(<"$CALLS")" \
     "4:4 3:3  --create --disk /dev/disk-0 --part 1 --label monadOS 0 --loader \EFI\monados\grubx64.efi"
 
@@ -157,6 +159,27 @@
   align 1 70
   equal "a switch cut before its first slot" "$(said)" \
     "disk 1 lacks a whole copy of v1, the last version written, or of the one before, and no mounted partition gave one: switch to a new version, by nh os switch --continue-on-activation-failure"
+  equal "the records of a version that no disk took, in the older slot of one" "$(roots)" "0-a:v3 0-b:v4 1-a:v1 1-b:v2 newest-4:v4 newest-5:v1 "
+
+  disks
+  if { CUT_AT=server/1/monados/a/grub.cfg.sig setsid --wait ${lib.getExe mirror} --roots roots "$store/v3"; } </dev/null 2>"$TMPDIR/mirror.log"; then
+    echo "the switch never wrote the second disk" >&2
+    exit 1
+  fi
+  equal "a switch cut at its second disk" "$(slots 0)$(slots 1)$(roots)" "3:3 2:2 2:2 0-a:v1 0-b:v2 1-a:v1 1-b:v2 newest-2:v2 newest-3:v3 "
+  chmod --recursive u+w server/1
+  mkdir half
+  cp --recursive server roots half
+  while read -r n wanted; do
+    disks half
+    UNLINKED=roots/$n-a align "$n" 70
+    equal "the records, when disk $n has no root yet" "$(roots | grep --only-matching 'newest.*')" "newest-2:v2 newest-3:v3 "
+    align "$n"
+    equal "a switch cut at its second disk, then the start of disk $n" "$(slots "$n")$(roots)" "3:3 2:2 $wanted "
+  done <<'END'
+  0 0-a:v3 0-b:v2 1-a:v1 1-b:v2 newest-3:v3
+  1 0-a:v1 0-b:v2 1-a:v3 1-b:v2 newest-3:v3
+  END
 
   behind
   touch server/{0,1}.unmounted

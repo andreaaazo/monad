@@ -22,6 +22,8 @@ const (
 	thief  = "devices/thief.json"
 	friend = "devices/friend.json"
 
+	choosing = ". Put out the one that is not yours. Type: sudo monad-folder put-out, " +
+		"and its name"
 	unsignedSays = "A change of thief is not taken yet: it holds a change that nobody signed"
 )
 
@@ -102,7 +104,7 @@ func TestADeviceNeverBelievesThatItIsOut(t *testing.T) {
 			"two. If that is wrong, type in the folder of thief: git restore --source="+
 			stolen.Git("log", "-1", "--format=%H", shared, "--", "devices/bed.json")+
 			"^ --staged --worktree devices/bed.json hosts/bed && git commit --message "+
-			"'bed is mine'") {
+			"'bed is mine' -- devices/bed.json hosts/bed") {
 		t.Fatalf("it says %+v", said)
 	}
 	bed.goes()
@@ -569,7 +571,7 @@ func TestAQuestionIsAskedOfWhoeverBringsIt(t *testing.T) {
 	sofa.keeps()
 	said := others(bed.hears(sofa))
 	if bed.holds(person, "k3 = sofa") || len(said) != 1 || said[0].Kind != notice.Clash ||
-		said[0].Text != "thief and desk put each other out" {
+		said[0].Text != "thief and desk put each other out"+choosing {
 		t.Fatalf("it says %+v", said)
 	}
 }
@@ -953,7 +955,8 @@ func TestThreeInACircleAreAllNamed(t *testing.T) {
 	sofa.puts(desk)
 	said := lamp.hears(desk, bed, sofa)
 	if len(said) == 0 || said[0].Kind != notice.Clash ||
-		said[0].Text != "bed, desk, sofa put each other out, in a circle" {
+		said[0].Text != "bed, desk, sofa put each other out, in a circle"+choosing ||
+		lamp.asked() != nil {
 		t.Fatalf("it says %+v", said)
 	}
 }
@@ -970,7 +973,7 @@ func TestTwoThatPutEachOtherOutAreAsked(t *testing.T) {
 	bed.keeps()
 	said := others(bed.hears(desk))
 	if len(said) != 1 || said[0].Kind != notice.Clash ||
-		said[0].Text != "thief and desk put each other out" {
+		said[0].Text != "thief and desk put each other out"+choosing {
 		t.Fatalf("it says %+v", said)
 	}
 	for _, pair := range [][2]*home{{desk, stolen}, {stolen, desk}} {
@@ -1105,7 +1108,8 @@ func TestWhoIsOutSaysWhatLetsItIn(t *testing.T) {
 		"^ --staged --worktree devices/bed.json hosts/bed"
 	said := bed.hears(desk)
 	if len(said) == 0 || !strings.HasSuffix(said[len(said)-1].Text,
-		"type in the folder of desk: "+line+" && git commit --message 'bed is mine'") {
+		"type in the folder of desk: "+line+" && git commit --message 'bed is mine' -- "+
+			"devices/bed.json hosts/bed") {
 		t.Fatalf("it does not say %q: %+v", line, said)
 	}
 

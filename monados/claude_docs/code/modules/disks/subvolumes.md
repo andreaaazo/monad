@@ -35,10 +35,10 @@ sudo umount /run/disk
 - The version after mounts one less, and deletes nothing: the files stay at the top of the disk, and the
   version before mounts them again (trial).
 - `sudo btrfs subvolume delete /run/disk/@cache`, between the same mount and its end, gives the room
-  back. From then on a version that mounts it does not start.
+  back.
 - So left `@cache`, at `/persist/cache`, and `@snapshots`, at `/.snapshots`: no slice, unit or doc wrote
-  in them (ADR 0254). A disk formatted since has neither: to start a version from before there, make
-  them first.
+  in them (ADR 0254). A door that opens both ways: on a disk formatted since, or after that delete, the
+  second line above makes each again, before a version that mounts them starts.
 - `/var/cache` is not that folder: it is on `/`, empty at each start, and the units that use it, those
   of the folder slice, start from nothing (`CacheDirectory`).
 

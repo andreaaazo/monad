@@ -9,6 +9,7 @@ from time import sleep
 from typing import TYPE_CHECKING
 
 import history
+from clock import CLOCK, TRUE_CLOCK
 from history import Measure, Run
 
 if TYPE_CHECKING:
@@ -21,6 +22,10 @@ PLAIN, OURS = "Plain NixOS", "monados"
 TITLE = "At rest"
 PROCESSOR = "Processor, of one core"
 MEMORY = "Memory in use"
+TASKS = "Times a task ran"
+BY_SSH = "By SSH"
+FIRST = "A first command, from the start of the kernel"
+WARM = "A command, once warm"
 
 SETTLES = 180
 WINDOWS = 4
@@ -30,15 +35,23 @@ READ = (
     " grep '^ *count:' /proc/zoneinfo"
 )
 PAGE = 4
-CLOCK = "/sys/devices/system/clocksource/clocksource0/current_clocksource"
-TRUE_CLOCK = f"echo tsc >{CLOCK}; grep --quiet --line-regexp tsc {CLOCK}"
 
 PROCESSOR_LIMIT = 1
 PROCESSOR_LEAST = 0.2
-MEMORY_LIMIT = 256
-ZRAM_TABLE = 16 / 4096
-MOST_ZRAM, THIS_ZRAM = 32768, 2048
-TABLE_GROWS = (MOST_ZRAM - THIS_ZRAM) * ZRAM_TABLE
+PROCESSOR_SLOW = 0.5
+MEMORY_LIMIT = 136
+ANY_MACHINE_LIMIT = 256
+ZRAM_TABLES = 19.2 / 4096
+THIS_ZRAM = 2048
+
+BOOT = "/proc/sys/kernel/random/boot_id"
+WAITED = "dmesg | grep --fixed-strings 'monad-disks: waiting up to'"
+ANSWERS = 180
+STALLS = 5
+GIVES_UP = 30
+STARTS = 3
+LEFT_OUT = 2
+COMMANDS = 20
 
 INTRODUCTION = f"""\
 # Server at rest benchmark
@@ -55,6 +68,14 @@ though the kernel does not call them available. Both read the time from the
 processor, as a real machine does: the clock of the other tests is slow to
 read, and counts as work.
 
+Then a third machine enters both by SSH, with the same key: {COMMANDS} times in
+turn for a command that does nothing, once the first {LEFT_OUT} are left out,
+and after each of {STARTS} restarts, trying until it is in. The server opens its
+disks by the key on its stick, so nobody is waited for, and asks for its
+address, which the plain one has fixed. What its firmware and its menu take is
+not counted: the plain one has neither. No limit holds these, nor how often a
+task ran: they are kept until their spread is known.
+
 """
 
 
@@ -63,6 +84,7 @@ class Reading:
     uptime: float
     worked: float
     memory: float
+    ran: int
 
 
 def reading(said: str) -> Reading:
@@ -80,12 +102,20 @@ def reading(said: str) -> Reading:
         / 1e9,
         memory=(kibibytes["MemTotal"] - kibibytes["MemAvailable"] - spare)
         / 1024,
+        ran=sum(int(line[9]) for line in fields if line[0].startswith("cpu")),
     )
 
 
 def processor(readings: Sequence[Reading]) -> list[float]:
     return [
         100 * (after.worked - before.worked) / (after.uptime - before.uptime)
+        for before, after in pairwise(readings)
+    ]
+
+
+def tasks(readings: Sequence[Reading]) -> list[float]:
+    return [
+        60 * (after.ran - before.ran) / (after.uptime - before.uptime)
         for before, after in pairwise(readings)
     ]
 
@@ -124,12 +154,84 @@ def measures_of(
                 for name, found in readings.items()
             },
         ),
+        TASKS: Measure(
+            unit="a minute",
+            better="less",
+            samples={name: tasks(found) for name, found in readings.items()},
+        ),
     }
 
 
-def table(measures: Mapping[str, Measure]) -> list[str]:
+def commands(
+    client: QemuMachine, ssh: str, places: Mapping[str, str]
+) -> dict[str, list[float]]:
+    waits: dict[str, list[float]] = {name: [] for name in places}
+    for turn in range(LEFT_OUT + COMMANDS):
+        for name in list(places)[:: 1 if turn % 2 else -1]:
+            begun, ended = map(
+                float,
+                client.succeed(
+                    f"end=$((SECONDS + {ANSWERS})); begun=$EPOCHREALTIME; until"
+                    f" timeout {GIVES_UP} {ssh} -n {places[name]} true; do"
+                    " ((SECONDS < end)) || exit 1; sleep 1; done;"
+                    " echo $begun $EPOCHREALTIME"
+                ).split(),
+            )
+            if turn >= LEFT_OUT:
+                waits[name].append(1000 * (ended - begun))
+    return waits
+
+
+def first_command(
+    machine: QemuMachine, client: QemuMachine, ssh: str, place: str
+) -> float:
+    machine.wait_for_unit("multi-user.target")
+    before = machine.succeed(f"cat {BOOT}").strip()
+    machine.reboot()
+    said = client.succeed(
+        f"end=$((SECONDS + {ANSWERS})); said={before};"
+        f" until [[ $said != {before}* ]]; do"
+        " ((SECONDS < end)) || exit 1; sleep 0.1;"
+        f" said=$(timeout {STALLS} {ssh} -n {place}"
+        f" cat {BOOT} /proc/uptime {CLOCK} 2>/dev/null)"
+        f" || said={before};"
+        ' done; echo "$said"'
+    )
+    _, uptime, _, clock = said.split()
+    if clock != "tsc":
+        message = f"after a restart {place} reads the time from {clock}"
+        raise AssertionError(message)
+    machine.fail(WAITED)
+    return float(uptime)
+
+
+def starts(
+    machines: Mapping[str, QemuMachine],
+    client: QemuMachine,
+    ssh: str,
+    places: Mapping[str, str],
+) -> dict[str, list[float]]:
+    return {
+        name: [
+            first_command(machine, client, ssh, places[name])
+            for _ in range(STARTS)
+        ]
+        for name, machine in machines.items()
+    }
+
+
+def by_ssh(
+    waits: dict[str, list[float]], begun: dict[str, list[float]]
+) -> dict[str, Measure]:
+    return {
+        FIRST: Measure(unit="s", better="less", samples=begun),
+        WARM: Measure(unit="ms", better="less", samples=waits),
+    }
+
+
+def table(title: str, measures: Mapping[str, Measure]) -> list[str]:
     return [
-        f"## {TITLE}",
+        f"## {title}",
         "",
         f"| Measure | {PLAIN} | {OURS} |",
         "| --- | --- | --- |",
@@ -142,14 +244,19 @@ def table(measures: Mapping[str, Measure]) -> list[str]:
     ]
 
 
-def report(measures: Mapping[str, Measure], versions: Mapping[str, str]) -> str:
+def report(
+    results: Mapping[str, Mapping[str, Measure]], versions: Mapping[str, str]
+) -> str:
     tools = ", ".join(f"{tool} {version}" for tool, version in versions.items())
-    return INTRODUCTION + "\n".join(
-        [*table(measures), f"Versions: {tools}.", ""]
-    )
+    tables = [
+        line
+        for title, measures in results.items()
+        for line in table(title, measures)
+    ]
+    return INTRODUCTION + "\n".join([*tables, f"Versions: {tools}.", ""])
 
 
-def past_limits(measures: Mapping[str, Measure]) -> list[str]:
+def past_limits(measures: Mapping[str, Measure], most_zram: float) -> list[str]:
     worked, used = measures[PROCESSOR], measures[MEMORY]
     past = []
     if worked.median(OURS) > PROCESSOR_LIMIT:
@@ -164,27 +271,53 @@ def past_limits(measures: Mapping[str, Measure]) -> list[str]:
             f"at rest the processor works {worked.median(OURS):.2f}% of one"
             f" core, and {worked.median(PLAIN):.2f}% on plain NixOS"
         )
+    if past and worked.median(PLAIN) > PROCESSOR_SLOW:
+        past.insert(
+            0,
+            f"plain NixOS itself works {worked.median(PLAIN):.2f}% of one core,"
+            f" past {PROCESSOR_SLOW}%: this runner is too slow to judge the"
+            " processor, run the job again",
+        )
     beyond = used.median(OURS) - used.median(PLAIN)
-    if beyond > MEMORY_LIMIT - TABLE_GROWS:
+    if beyond > MEMORY_LIMIT:
+        past.append(
+            f"at rest {beyond:.0f} MiB more than plain NixOS are in use, past"
+            f" {MEMORY_LIMIT}"
+        )
+    tables_grow = (most_zram - THIS_ZRAM) * ZRAM_TABLES
+    if beyond + tables_grow > ANY_MACHINE_LIMIT:
         past.append(
             f"at rest {beyond:.0f} MiB more than plain NixOS are in use, and"
-            f" {TABLE_GROWS:.0f} more on a machine with 32 GiB: past"
-            f" {MEMORY_LIMIT}"
+            f" {tables_grow:.0f} more on a machine with"
+            f" {most_zram / 1024:.0f} GiB: past {ANY_MACHINE_LIMIT}"
         )
     return past
 
 
-def at_rest(driver: Driver, plain: QemuMachine, ours: QemuMachine) -> None:
-    described = json.loads(ours.succeed("cat /etc/benchmark.json"))
-    measures = measures_of(rest({PLAIN: plain, OURS: ours}))
+def at_rest(
+    driver: Driver,
+    machines: Mapping[str, QemuMachine],
+    client: QemuMachine,
+    ssh: str,
+    places: Mapping[str, str],
+) -> None:
+    described = json.loads(machines[OURS].succeed("cat /etc/benchmark.json"))
+    measures = measures_of(rest(machines))
+    waits = commands(client, ssh, places)
+    results = {
+        TITLE: measures,
+        BY_SSH: by_ssh(waits, starts(machines, client, ssh, places)),
+    }
     history.record(
         driver.out_dir,
         "server",
-        report(measures, described["versions"]),
+        report(results, described["versions"]),
         Run(
             versions=described["versions"],
             settings={TITLE: described["settings"]},
-            results={TITLE: measures},
+            results=results,
         ),
-        past_limits(measures),
+        past_limits(
+            measures, described["settings"]["zramSwap"]["memoryMax"] / 2**20
+        ),
     )

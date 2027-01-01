@@ -11,7 +11,10 @@ let
   ];
 
   sizes = import ./sizes.nix {
-    inherit lib pkgs;
+    inherit lib;
+    pkgs = pkgs // {
+      microcode-intel = folder "intel-ucode.img" 200;
+    };
     kept = lib.genAttrs roles (role: {
       mebibytes = lib.stringLength role;
     });
@@ -30,7 +33,7 @@ let
     pkgs.runCommandLocal "a-${name}" { }
       "mkdir $out && truncate --size=${toString size} $out/${name}";
 
-  started = role: initrd: {
+  started = role: {
     config = {
       boot = {
         bootspec.extensions = lib.optionalAttrs (role != "workstation") {
@@ -44,7 +47,7 @@ let
       };
       disko.devices.disk.only.content.partitions = {
         start = {
-          size = "9M";
+          size = if role == "cloud" then "1G" else "9M";
           type = "EF00";
         };
         system = {
@@ -52,6 +55,8 @@ let
           type = "8309";
         };
       };
+      hardware.cpu.intel.updateMicrocode = role == "workstation";
+      networking.hostName = "the-${role}";
       monad = {
         boot.versions = 2;
         host.role.${role} = { };
@@ -62,15 +67,14 @@ let
           kernelFile = "kernel";
         };
         build = {
-          initialRamdisk = folder "initrd" initrd;
+          initialRamdisk = folder "initrd" 30;
           toplevel = system;
         };
       };
     };
-    extendModules = _: started role (initrd + 200);
   };
 
-  weighed = map (role: sizes.host (started role 30)) roles;
+  weighed = map (role: sizes.host (started role)) roles;
 
   expected = pkgs.writeText "sizes.json" (
     lib.concatMapStrings
@@ -95,19 +99,28 @@ let
       [
         {
           name = "cloud";
+          beside = 7;
           bytes = 1034;
-          room = 9;
+          host = "the-cloud";
+          microcode = false;
+          room = 1024;
           versions = 4;
         }
         {
           name = "server";
+          beside = 300;
           bytes = 1234;
+          host = "the-server";
+          microcode = true;
           room = 9;
           versions = 4;
         }
         {
           name = "workstation";
-          bytes = 1230;
+          beside = 300;
+          bytes = 1030;
+          host = "the-workstation";
+          microcode = false;
           room = 9;
           versions = 7;
         }

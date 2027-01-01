@@ -85,7 +85,6 @@ SERVED = {
     "role": {
         "server": {
             "disks": {
-                "alone": False,
                 "disks": [
                     {
                         "device": "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001",
@@ -104,8 +103,10 @@ SERVED = {
                     },
                 ],
                 "fastStack": "md",
-                "partner": "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001",
-                "partnerSize": 886220,
+                "partner": {
+                    "device": "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001",
+                    "size": 884172,
+                },
                 "systemSize": 65536,
             },
         }
@@ -123,8 +124,10 @@ role.disk
 Another fast disk.
 
   1) Slow, 64 GiB, fast
+     holds now: ext4 "fast"
   2) fast-low
   3) fast, 64 GiB, nvme-one
+     holds now: nothing recognized
   4) twice
   5) twice
   6) v1x5
@@ -401,6 +404,19 @@ def greet() -> None:
         expect(repr(said) in told, wanted=True)
 
 
+def unlock() -> None:
+    console = prints("login\nWelcome to NixOS")
+    typed: list[str] = []
+    console.send_chars = typed.append
+
+    def wait(_: SimpleNamespace) -> None:
+        typed.append("once it is there")
+
+    with mock.patch.object(steps, "wait_for_keyboard", wait):
+        steps.unlock(console)
+    expect(typed, ["once it is there", f"{steps.OPENS_THE_DISK}\n"])
+
+
 def fail(shell: str) -> None:
     for state, told in {
         "running": "running\n",
@@ -597,6 +613,7 @@ if __name__ == "__main__":
         hear_a_screen_of_the_bios()
         reply()
         greet()
+        unlock()
         fail(shell)
         end()
         launch(shell)

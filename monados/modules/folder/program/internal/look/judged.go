@@ -14,30 +14,39 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
 
-const memory = "looked.json"
+const (
+	copies = "judged-*"
+	memory = "looked.json"
+)
 
 var errKey = errors.New("it holds a private key")
 
 // Judge says which machines a folder makes, and which one this machine keeps.
 type Judge interface {
+	Builds(ctx context.Context, folder, name string) (string, error)
 	Keeps() (string, error)
 	Makes(ctx context.Context, folder string) (map[string]string, error)
+	Renews(ctx context.Context, folder, input string) error
 }
 
 // looked is what the last look saw, and what it worked out.
 type looked struct {
 	Judged map[string]*verdict `json:"judged"`
+	Told   *tale               `json:"told,omitempty"`
 	Seen   string              `json:"seen"`
 }
 
 // verdict is what a state of the folder makes, or what is wrong with it.
 type verdict struct {
+	// At is when Nix said it of the folder itself.
+	At    time.Time         `json:"at,omitzero"`
 	Makes map[string]string `json:"makes"`
 	Wrong string            `json:"wrong"`
 }
@@ -57,22 +66,29 @@ func (look *Look) behind(ctx context.Context, names []string) ([]notice.Notice, 
 	if err != nil {
 		return nil, err
 	}
-	now, err := look.judged(ctx, seen, tips.Shared)
-	if errors.Is(err, judge.ErrFetch) {
-		return nil, nil
+	now, err := look.built(ctx, seen)
+	if judge.IsLater(err) {
+		return look.unsure(ctx, seen, err, tips.Shared)
 	}
 	if err != nil {
 		return nil, err
 	}
 	keeps, err := look.Judge.Keeps()
-	if err != nil || now.Wrong != "" || now.Makes[look.Host] == keeps {
+	if err != nil {
 		return nil, err
 	}
+	if now.Wrong != "" {
+		return look.falls(ctx, seen, now.Wrong, tips.Shared)
+	}
+	if now.Makes[look.Host] == keeps {
+		return nil, look.keeps(ctx, keeps, tips.Shared)
+	}
+	ends, err := look.ends(ctx, seen, now.Makes[look.Host], tips.Shared)
 
 	return []notice.Notice{{
 		Kind: notice.Behind,
-		Text: "The folder holds a change that this machine does not run yet. Type: nh os switch",
-	}}, nil
+		Text: "The folder holds a change that this machine does not run yet. " + ends,
+	}}, err
 }
 
 // judged is the verdict on a state of the folder, worked out once. Without the network
@@ -81,7 +97,7 @@ func (look *Look) judged(ctx context.Context, seen *looked, state string) (*verd
 	if known := seen.Judged[state]; known != nil {
 		return known, nil
 	}
-	copied, err := os.MkdirTemp(look.State, "judged-*")
+	copied, err := os.MkdirTemp(look.State, copies)
 	if err != nil {
 		return nil, fmt.Errorf("a copy of the folder: %w", err)
 	}
@@ -101,9 +117,38 @@ func (look *Look) judged(ctx context.Context, seen *looked, state string) (*verd
 	return found, look.keep(seen)
 }
 
+// soon is the verdict on a state, in the time of a look, for the owner who waits for it at a
+// command of this machine. Someone else may have written what never ends, or what takes all the
+// memory until
+// the kernel ends Nix: that is a reason which the owner reads, as each other one.
+func (look *Look) soon(
+	ctx context.Context,
+	seen *looked,
+	from, state string,
+) (made *verdict, err error) {
+	if from != look.Host || look.Limits.Wait == 0 {
+		return look.judged(ctx, seen, state)
+	}
+	limited, end := context.WithTimeout(ctx, look.Limits.Wait)
+	defer end()
+
+	made, err = look.judged(limited, seen, state)
+	switch {
+	case err == nil, ctx.Err() != nil:
+		return made, err
+	case limited.Err() != nil:
+		return nil, fmt.Errorf("the folder %w: Nix did not end in %s", judge.ErrStopped,
+			look.Limits.Wait)
+	case judge.IsLater(err):
+		return nil, err
+	default:
+		return nil, fmt.Errorf("the folder %w: %w", judge.ErrStopped, err)
+	}
+}
+
 // makes is what a copy of the folder makes. One with a private key makes nothing.
 func (look *Look) makes(ctx context.Context, copied string) (map[string]string, error) {
-	held, err := privates(copied)
+	held, err := privates(copied, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -112,6 +157,30 @@ func (look *Look) makes(ctx context.Context, copied string) (map[string]string, 
 	}
 
 	return look.Judge.Makes(ctx, copied)
+}
+
+// broken is what the owner reads of a change that makes no machine of this one.
+func (look *Look) broken(
+	ctx context.Context,
+	seen *looked,
+	change *change,
+	wrong string,
+) ([]notice.Notice, error) {
+	if wrong == "" {
+		wrong = "it has no hosts/" + look.Host + ", which is this machine"
+	}
+	if strings.HasSuffix(wrong, judge.Unlocked) {
+		ends, err := look.switches(ctx, seen, change.tips.Shared)
+		if err != nil {
+			return nil, err
+		}
+		wrong += ". " + ends
+	}
+
+	return []notice.Notice{{
+		Files: change.files, Kind: notice.Broken,
+		Text: "The change of " + change.subject() + " stays here: " + wrong,
+	}}, nil
 }
 
 func (look *Look) keep(seen *looked) error {
@@ -179,37 +248,29 @@ func (look *Look) waits(
 	change *change,
 ) ([]notice.Notice, error) {
 	now, err := look.judged(ctx, seen, change.here)
-	if errors.Is(err, judge.ErrFetch) {
+	if judge.IsLater(err) {
 		return []notice.Notice{{
 			Files: change.files, Kind: notice.Unjudged,
-			Text: "The change of " + change.subject() + " waits here for the network: " +
+			Text: "The change of " + change.subject() + " waits here until it can be judged: " +
 				err.Error(),
 		}}, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	made, wrong := now.Makes[look.Host], now.Wrong
-	if made == "" && wrong == "" {
-		wrong = "it has no hosts/" + look.Host + ", which is this machine"
-	}
-	if strings.HasSuffix(wrong, judge.Unlocked) {
-		wrong += ". Once it is as you want it, type: nh os switch"
-	}
-	if wrong != "" {
-		return []notice.Notice{{
-			Files: change.files, Kind: notice.Broken,
-			Text: "The change of " + change.subject() + " stays here: " + wrong,
-		}}, nil
+	made := now.Makes[look.Host]
+	if made == "" {
+		return look.broken(ctx, seen, change, now.Wrong)
 	}
 	leaves, err := look.leaves(ctx, seen, change, made)
 	if err != nil || leaves {
 		return nil, err
 	}
+	ends, err := look.ends(ctx, seen, made, change.tips.Shared)
 
 	return []notice.Notice{{
 		Files: change.files, Kind: notice.Waits,
-		Text: "The change of " + change.subject() +
-			" waits here until this machine keeps it. Type: nh os switch",
-	}}, nil
+		Text: "The change of " + change.subject() + " waits here until this machine keeps it. " +
+			ends,
+	}}, err
 }

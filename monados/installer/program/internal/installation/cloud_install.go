@@ -29,6 +29,10 @@ on the page of the provider, and run this before:
 const lostFormat = `If you had not typed %[1]s yet, this run left the disk of the server as it was.
 If you had, what it held is lost, and nothing starts from it yet.` + beginAgain
 
+const heldCloudFormat = "No disk of the server was erased. On the page of the provider, do what" +
+	" monad-disk-clear\nsays above, then run:\n  cloud reach %[3]s %[2]s\n" +
+	"  cloud install %[1]s %[2]s"
+
 const erasedCloudFormat = `What the disk of the server held is lost, and nothing starts from it
 yet.` + beginAgain
 
@@ -60,8 +64,19 @@ Done. %[1]s is installed, and restarts now. The log of this installation is kept
      nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- STICK
 `
 
+// carrier is where the devices of the owner leave their folder, sealed.
+type carrier struct {
+	Address  string `json:"address"`
+	Identity string `json:"identity"`
+	Version  int    `json:"version"`
+}
+
 // ErrLost says that the PC does not know whether the erase began.
 var ErrLost = errors.New("the server stopped before it said how far it was")
+
+func (todo *job) at() (netip.Addr, error) {
+	return netip.ParseAddr(todo.address[strings.Index(todo.address, "@")+1:])
+}
 
 func (todo *job) beginOn(server Server) func(ctx context.Context) error {
 	return func(ctx context.Context) error {
@@ -69,6 +84,8 @@ func (todo *job) beginOn(server Server) func(ctx context.Context) error {
 		switch {
 		case followErr == nil || errors.Is(followErr, ErrBegun):
 			todo.settleCloud(erasedCloudFormat)
+		case errors.Is(followErr, ErrHeld):
+			todo.settleCloud(heldCloudFormat)
 		case errors.Is(followErr, ErrLost):
 			todo.settleCloud(lostFormat)
 		default:
@@ -97,7 +114,8 @@ func (todo *job) finishOn(server Server) func(ctx context.Context) error {
 func (todo *job) giveTo(server Server) func(ctx context.Context) error {
 	return func(ctx context.Context) error {
 		order, encodeErr := json.Marshal(&Order{
-			Plan: todo.plan, Format: todo.format, Host: todo.host, System: todo.system,
+			Plan: todo.plan, Format: todo.format, Host: todo.host, Named: todo.named,
+			System: todo.system,
 		})
 		if encodeErr != nil {
 			return encodeErr
@@ -127,8 +145,7 @@ func (todo *job) settleCloud(format string) {
 // secrets, and the one that tells it from another machine, with the address where the devices of
 // its owner find it.
 func (todo *job) takeKeys(ctx context.Context) error {
-	name := path.Join(hostsFolder, todo.host, keyFile)
-	public, readErr := todo.programs.Read(ctx, "", "cat", path.Join(Handover, name))
+	public, readErr := todo.readLeft(ctx)
 	if readErr != nil {
 		return readErr
 	}
@@ -136,8 +153,8 @@ func (todo *job) takeKeys(ctx context.Context) error {
 		return identityErr
 	}
 
-	if writeErr := todo.repository.WriteFile(name, public, publicFile); writeErr != nil {
-		return writeErr
+	if keepErr := todo.keepKey(public); keepErr != nil {
+		return keepErr
 	}
 
 	return todo.writeCarrier(ctx)
@@ -147,7 +164,7 @@ func (todo *job) takeKeys(ctx context.Context) error {
 func (todo *job) writeCarrier(ctx context.Context) error {
 	const version = 1
 
-	place, parseErr := netip.ParseAddr(todo.address[strings.Index(todo.address, "@")+1:])
+	place, parseErr := todo.at()
 	if parseErr != nil {
 		return parseErr
 	}
@@ -157,11 +174,9 @@ func (todo *job) writeCarrier(ctx context.Context) error {
 	if readErr != nil {
 		return readErr
 	}
-	content, encodeErr := json.MarshalIndent(struct {
-		Address  string `json:"address"`
-		Identity string `json:"identity"`
-		Version  int    `json:"version"`
-	}{place.String(), strings.TrimSpace(string(identity)), version}, "", "  ")
+	content, encodeErr := json.MarshalIndent(
+		carrier{place.String(), strings.TrimSpace(string(identity)), version}, "", "  ",
+	)
 	if encodeErr != nil {
 		return encodeErr
 	}
@@ -169,7 +184,5 @@ func (todo *job) writeCarrier(ctx context.Context) error {
 		return folderErr
 	}
 
-	return todo.repository.WriteFile(
-		path.Join(devicesFolder, todo.host+".json"), append(content, '\n'), publicFile,
-	)
+	return todo.save(path.Join(devicesFolder, todo.host+".json"), append(content, '\n'))
 }

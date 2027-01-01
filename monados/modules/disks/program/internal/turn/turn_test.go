@@ -35,12 +35,12 @@ func TestTheSecondStopsAndNamesTheFirst(t *testing.T) {
 	for held, test := range map[string][3]string{
 		changes: {
 			"/bin/monad-disks\x00join\x00/disk/b\x00",
-			"process 812 (/bin/monad-disks join /disk/b)",
-			"process 812 (/bin/monad-disks join /disk/b)",
+			"process 812 (monad-disks join /disk/b)",
+			"process 812 (monad-disks join /disk/b)",
 		},
 		switches: {
 			"/bin/switch-to-configuration\x00\x1btest\x00",
-			"process 812 (/bin/switch-to-configuration  test)", "",
+			"process 812 (switch-to-configuration  test)", "",
 		},
 	} {
 		root := t.TempDir()
@@ -48,6 +48,21 @@ func TestTheSecondStopsAndNamesTheFirst(t *testing.T) {
 		writes(t, root+"/proc/812/cmdline", test[0])
 		expects(t, takes, root, test[1], nil)
 		expects(t, turn.Disks, root, test[2], nil)
+	}
+}
+
+func TestAProgramBehindItsWrapperKeepsItsName(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range [][2]string{
+		{"/b/.monad-disks-wrapped\x00keep\x00/disk/b\x00", "monad-disks keep /disk/b"},
+		{"/bin/.hidden\x00", ".hidden"},
+		{"/bin/gift-wrapped\x00-wrapped\x00", "gift-wrapped -wrapped"},
+	} {
+		root := t.TempDir()
+		lists(t, root, holds(t, root+changes))
+		writes(t, root+"/proc/812/cmdline", test[0])
+		expects(t, turn.Disks, root, "process 812 ("+test[1]+")", nil)
 	}
 }
 

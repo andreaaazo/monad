@@ -22,6 +22,7 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/question"
 )
 
 const (
@@ -40,6 +41,15 @@ type change struct {
 
 // Look is one look at the folder.
 type Look struct {
+	// Answer is what the owner chose since the last look, and asked what this one asks.
+	answer *question.Answer
+	asked  *question.Question
+	// Outcome is what came of the answer.
+	outcome *question.Outcome
+	// Shut is who another device put out, while a commit by hand waits.
+	shut place.Shut
+	// Unread is why the list of those did not read, and so nobody got anything until this look.
+	unread error
 	// Step is told before each step of an arrival. Only a test sets it.
 	Step func() error
 	// History is the one of the folder.
@@ -60,24 +70,46 @@ type Look struct {
 	Others []notice.Notice
 	// Limits is how much of the changes of others a look takes on.
 	Limits Limits
+	// IsThrough says that this look came to what the others gave.
+	isThrough bool
 }
 
-func (change *change) subject() string {
-	if len(change.files) <= shown {
-		return strings.Join(change.files, ", ")
-	}
+// withPast is what is said of a file that is too large only with what was there before.
+const withPast = ", with what it held before"
 
-	return fmt.Sprintf("%s and %d more",
-		strings.Join(change.files[:shown], ", "), len(change.files)-shown)
-}
+func (change *change) subject() string { return few(change.files) }
 
-// Once looks, and writes what the owner has to know.
+// Once looks, and writes what the owner has to know, and what they have to choose.
 func (look *Look) Once(ctx context.Context) error {
+	answer, err := question.Given(look.State)
+	if err != nil {
+		return err
+	}
+	look.answer, look.asked, look.outcome, look.isThrough = answer, nil, nil, false
+	look.shut, look.unread = shutsOf(look.State)
+	if _, unheard := os.Stat(filepath.Join(look.State, heard)); errors.Is(unheard, fs.ErrNotExist) {
+		err = look.hears(ctx)
+		if err != nil {
+			return err
+		}
+	}
 	said, err := look.decide(ctx)
 	if err != nil {
 		return err
 	}
-	late, err := look.newcomers()
+	open, err := look.concludes()
+	if err != nil {
+		return err
+	}
+	shuts, err := look.closes(ctx)
+	if err != nil {
+		return err
+	}
+	err = look.hears(ctx)
+	if err != nil {
+		return err
+	}
+	late, err := look.newcomers(ctx)
 	if err != nil {
 		return err
 	}
@@ -87,7 +119,7 @@ func (look *Look) Once(ctx context.Context) error {
 	}
 
 	return notice.Write(filepath.Join(look.State, notices),
-		slices.Concat(said, kept(aside, files), late, look.Others))
+		slices.Concat(said, open, shuts, kept(aside, files), late, look.Others))
 }
 
 func (look *Look) compare(
@@ -127,7 +159,7 @@ func (look *Look) decide(ctx context.Context) ([]notice.Notice, error) {
 	if failed := errors.Join(look.end(ctx, tips), look.present()); failed != nil {
 		return nil, failed
 	}
-	held, err := look.keys()
+	held, err := look.keys(ctx)
 	if err != nil || len(held) > 0 {
 		return held, err
 	}
@@ -161,9 +193,9 @@ func (look *Look) gives(ctx context.Context, change *change) ([]notice.Notice, e
 	if err != nil || len(waits) > 0 {
 		return waits, err
 	}
-	signed, err := look.History.Sign(ctx, change.tips, change.here, change.subject())
+	_, err = look.History.Sign(ctx, change.tips, change.here, change.subject())
 	if err == nil {
-		return nil, look.came(ctx, change.tips.Shared, signed)
+		return nil, nil
 	}
 	if now, readErr := look.History.Tips(ctx); readErr == nil && *now != *change.tips {
 		return nil, nil
@@ -188,6 +220,37 @@ func (look *Look) heal(ctx context.Context, tips *history.Tips) error {
 	}
 
 	return place.Write(file, content, readable)
+}
+
+// heavy says which commit by hand no other device would take, and how to have the files without it.
+func (look *Look) heavy(ctx context.Context, tips *history.Tips) ([]notice.Notice, error) {
+	change, why, err := look.History.Heavy(ctx, tips)
+	if err != nil || change == "" {
+		return nil, err
+	}
+
+	return []notice.Notice{{
+		Kind: notice.Refused, Text: "Nothing leaves the folder: of your commits by hand, " +
+			change[:brief] + " would stay with each of your devices for good, and " +
+			why.Error() + ". To have your files as they are, and none of those commits, type in " +
+			"the folder: " + takesBack(tips),
+	}}, nil
+}
+
+// outgrown says that no copy of the folder can be made any more, and what ends that.
+func (look *Look) outgrown(ctx context.Context) ([]notice.Notice, error) {
+	isPast, err := look.History.IsPast(ctx)
+	if err != nil || !isPast {
+		return nil, err
+	}
+
+	return []notice.Notice{{
+		Kind: notice.Refused,
+		Text: "The folder holds more than 256 MiB with what it held before, so no server and no " +
+			"new PC takes it. Your PCs keep alike, and a large file stays where it is. A file " +
+			"that is deleted stays in the history: only one begun again on all of your PCs is " +
+			"small, and no command does that yet",
+	}}, nil
 }
 
 // present writes the file of this device, unless it is there with these keys.
@@ -228,6 +291,9 @@ func (look *Look) ready(ctx context.Context, change *change) ([]notice.Notice, e
 	return look.waits(ctx, seen, change)
 }
 
+// brief is how much of the name of a change a person reads.
+const brief = 12
+
 // trades gives the others what is ready here, unless the folder waits for one of the names,
 // then takes what they gave.
 func (look *Look) trades(
@@ -250,11 +316,10 @@ func (look *Look) trades(
 	if err != nil || len(names) > 0 && len(waits) > 0 {
 		return waits, err
 	}
-	stay, came, err := look.takes(ctx)
+	said, came, err := look.brings(ctx, waits)
 	if err != nil {
 		return nil, err
 	}
-	said := slices.Concat(waits, stay)
 	if len(said) > 0 || !same && !came && len(names) == 0 {
 		return said, nil
 	}
@@ -282,29 +347,47 @@ func (look *Look) weigh(
 		return nil, err
 	}
 	if !still && (len(change.files) > 0 || tips.Own != tips.Shared) {
-		return alone(names), nil
+		err = look.History.Full(ctx)
+		if errors.Is(err, history.ErrFull) {
+			err = nil
+		}
+
+		return alone(names), err
 	}
 
 	return look.trades(ctx, change, names)
 }
 
 // whole weighs what the folder holds, and names what a build left there. Nothing is given of a
-// folder with what is no plain file.
+// folder with what is no plain file, or that no other device would take.
 func (look *Look) whole(ctx context.Context, tips *history.Tips) ([]notice.Notice, error) {
 	here, err := look.History.Here(ctx)
 	if errors.Is(err, history.ErrFile) {
 		return []notice.Notice{strange(err)}, nil
 	}
+	if err == nil {
+		err = look.History.Weigh(ctx, here)
+	}
+	if errors.Is(err, history.ErrMany) {
+		return []notice.Notice{{
+			Kind: notice.Refused, Text: "Nothing leaves the folder, nor comes: " + err.Error() +
+				". Make that small again, or move out of the folder what is not of your machines",
+		}}, nil
+	}
 	if err != nil {
 		return nil, err
 	}
-	links, err := look.History.Left(ctx)
+	stays, err := look.History.Left(ctx)
+	if err != nil {
+		return nil, err
+	}
+	past, err := look.outgrown(ctx)
 	if err != nil {
 		return nil, err
 	}
 	said, err := look.weigh(ctx, tips, here)
 
-	return append(said, left(links)...), err
+	return slices.Concat(said, left(stays.Links), large(stays), beside(stays.Beside), past), err
 }
 
 // Fail says, in place of what the last look had to say, that this one failed.
@@ -331,6 +414,25 @@ func aside(branch string, midway bool) []notice.Notice {
 	return []notice.Notice{{Kind: notice.Aside, Text: text + back}}
 }
 
+// beside names each file, or folder, that had one name with a folder, or a file, once the device
+// that chose between them is out.
+func beside(names []string) []notice.Notice {
+	const text = "%s and %s had one name, one as a file and one as a folder, and the device " +
+		"that chose between them is out. Keep what you need, then delete the second or give it " +
+		"another name"
+
+	said := make([]notice.Notice, 0, len(names))
+	for _, name := range names {
+		first := name[:strings.LastIndex(name, "~")]
+		said = append(said, notice.Notice{
+			Files: []string{first, name}, Kind: notice.Kept,
+			Text: fmt.Sprintf(text, named(first), named(name)),
+		})
+	}
+
+	return said
+}
+
 // kept says where the versions are that gave way to others, and that nobody else has.
 func kept(aside string, files []string) []notice.Notice {
 	if len(files) == 0 {
@@ -349,6 +451,30 @@ func kept(aside string, files []string) []notice.Notice {
 	return []notice.Notice{{
 		Files: files, Kind: notice.Kept,
 		Text: text + "git update-ref -d " + history.Aside + " " + aside,
+	}}
+}
+
+// large names the files that stay here, as with them no other device would take the folder.
+func large(stays *history.Left) []notice.Notice {
+	alone := slices.DeleteFunc(slices.Clone(stays.Large), func(file string) bool {
+		return slices.Contains(stays.Past, file)
+	})
+
+	return slices.Concat(staying(alone, ""), staying(stays.Past, withPast))
+}
+
+// staying is what is said of these files, or nothing.
+func staying(files []string, past string) []notice.Notice {
+	if len(files) == 0 {
+		return nil
+	}
+
+	return []notice.Notice{{
+		Files: files,
+		Kind:  notice.Left,
+		Text: "With " + few(files) + " the folder would hold more than 256 MiB" + past +
+			", and no other device would take it: that stays here, and the rest goes on. Move it " +
+			"out of the folder",
 	}}
 }
 

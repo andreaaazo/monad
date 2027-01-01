@@ -7,31 +7,13 @@
   pkgs,
   kept ? lib.importJSON ./sizes.json,
 }:
-let
-  largest = { lib, ... }: {
-    _file = toString ./sizes.nix;
-    boot.initrd.availableKernelModules = import ../modules/disks/cards.nix;
-    hardware = {
-      cpu.intel.updateMicrocode = lib.mkForce true;
-      enableRedistributableFirmware = lib.mkDefault true;
-    };
-  };
-in
 {
   host =
-    host:
+    { config, ... }:
     let
-      inherit (host) config;
-
       role = lib.head (lib.attrNames config.monad.host.role);
 
-      started =
-        if role == "cloud" then
-          config
-        else
-          (host.extendModules { modules = [ largest ]; }).config;
-
-      inherit (started.boot) bootspec kernelPackages loader;
+      inherit (config.boot) bootspec kernelPackages loader;
 
       partition = lib.findFirst (held: held.type == "EF00") null (
         lib.concatMap (disk: lib.attrValues disk.content.partitions) (
@@ -39,15 +21,27 @@ in
         )
       );
 
+      size = builtins.match "([0-9]+)([GM])" partition.size;
+
       start = {
+        beside = if role == "cloud" then 7 else 300;
         files = [
-          "${kernelPackages.kernel}/${started.system.boot.loader.kernelFile}"
-          "${started.system.build.initialRamdisk}/${started.system.boot.loader.initrdFile}"
+          "${kernelPackages.kernel}/${config.system.boot.loader.kernelFile}"
+          "${config.system.build.initialRamdisk}/${config.system.boot.loader.initrdFile}"
         ]
+        ++ lib.optional start.microcode "${pkgs.microcode-intel}/intel-ucode.img"
         ++ lib.optional (
           bootspec.extensions ? "org.monados.boot.v1"
         ) bootspec.extensions."org.monados.boot.v1".guard;
-        room = lib.toInt (lib.removeSuffix "M" partition.size);
+        host = config.networking.hostName;
+        microcode = role != "cloud" && !config.hardware.cpu.intel.updateMicrocode;
+        room =
+          lib.toInt (lib.head size)
+          * {
+            G = 1024;
+            M = 1;
+          }
+          .${lib.last size};
         versions =
           if loader.grub.enable then
             loader.grub.configurationLimit + 4
@@ -64,12 +58,15 @@ in
       ''
         jq --arg name ${role} \
           --argjson kept ${lib.escapeShellArg (builtins.toJSON kept.${role})} \
+          --argjson start ${
+            lib.escapeShellArg (builtins.toJSON (removeAttrs start [ "files" ]))
+          } \
           --argjson bytes "$(cat ${lib.escapeShellArgs start.files} | wc --bytes)" \
           '{
             $kept,
             $name,
             contents: [.closure[] | [(.path | sub("^/nix/store/[^-]+-"; "")), .narSize]] | sort,
-            start: {$bytes, room: ${toString start.room}, versions: ${toString start.versions}}
+            start: ($start + {$bytes})
           }' "$NIX_ATTRS_JSON_FILE" >"$out"
       '';
 }

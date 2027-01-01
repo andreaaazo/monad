@@ -6,15 +6,17 @@ import datetime as dt
 import re
 import shlex
 import shutil
-import subprocess  # ruff: ignore[S404]  # grep is a program.
+import subprocess  # ruff: ignore[S404]  # qemu-img is a program.
 import time
 from typing import TYPE_CHECKING
 
 from steps import (
     BOOT,
     BUILD,
+    DATUM,
     DEVICE,
     QUESTION,
+    READS_KEYS,
     USER_TITLE,
     answer,
     differ,
@@ -22,18 +24,20 @@ from steps import (
     hear,
     interview,
     keep_passphrase,
+    keys_in,
     launch,
     read_console,
     read_run,
     reply,
     running,
+    search,
     stops,
+    tells,
 )
 from typed import HELD, holds_its_part, says_next, typed, written
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from pathlib import Path
 
     from steps import Answers
     from test_driver.machine import QemuMachine
@@ -55,7 +59,7 @@ COPIED = 100
 DOOR = 2222
 ENDS = {
     "last-lba: 83886046": "last-lba: 94371806",
-    "size=    79687680": "size=    90173440",
+    "size=    81784832": "size=    92270592",
 }
 ENTERED = "journalctl --boot --grep='Accepted publickey'"
 FALSE_LEASES = (
@@ -82,10 +86,18 @@ NEWER = "typed-after-the-loss"
 NONE_LEAVES = rf"{DEVICE}\s*Keys that enter no more:\s+none"
 OWNER = "/home/owner"
 RELEASE = "github:andreaaazo/monad/stable?dir=monados"
+SEAL = [
+    ("Flags", "(no flags)"),
+    ("cipher", "aes-xts-plain64"),
+    ("sector", "4096 [bytes]"),
+    ("Key", "512 bits"),
+    ("PBKDF", "argon2id"),
+]
+SEALED = r"^\s*(Flags|cipher|sector|Key|PBKDF):\s+(.+)$"
 SERVER = "52:54:00:12:01:02"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
 SILENT = dt.timedelta(seconds=45)
-SLOW = "tc qdisc add dev eth1 root tbf rate 2mbit burst 32k latency 1s"
+SLOW = "tc qdisc add dev eth1 root tbf rate 320kbit burst 32k latency 1s"
 UNLOCKS = 12
 WAITS = dt.timedelta(seconds=20)
 
@@ -112,12 +124,6 @@ def cloud(address: str, paths: dict[str, str], action: str, said: str) -> str:
         f"cd {FOLDER} && printf '{said}\\n'"
         f" | XDG_RUNTIME_DIR=/run {paths['cloud']} {action} {address} 2>&1"
     )
-
-
-def tells(said: str, *facts: str) -> None:
-    for fact in facts:
-        if fact not in said:
-            raise AssertionError(said)
 
 
 def meet_impostor(provider: QemuMachine, pc: QemuMachine, reach: str) -> None:
@@ -375,6 +381,9 @@ def check_server(
         f"{sudo}cryptsetup luksDump /dev/disk/by-partlabel/monad-part2"
     )
     differ(len(re.findall(r"^  \d+: luks2$", dumped, re.MULTILINE)), 1)
+    differ(re.findall(SEALED, dumped, re.MULTILINE), SEAL)
+    copies = run("cd /sys/fs/btrfs/*/allocation/metadata && echo */")
+    differ(copies.strip(), "dup/")
     run(f"{sudo}grep --quiet step /persist/installer.log")
     run(holds_none(f"{sudo}grep", secrets, "/persist/installer.log"))
     run(f"! {sudo}test -e /root/ran-by-the-panel")
@@ -393,17 +402,9 @@ def holds_none(grep: str, secrets: tuple[str, ...], *places: str) -> str:
     )
 
 
-def search(images: list[Path], secrets: tuple[str, ...]) -> None:
-    for image in images:
-        found = subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
-            [
-                *("grep", "--text", "--quiet", "--fixed-strings"),
-                *(word for secret in secrets for word in ("-e", secret)),
-                str(image),
-            ],
-            check=False,
-        )
-        differ((image.name, found.returncode), (image.name, 1))
+def keep_sealed(pc: QemuMachine, address: str) -> tuple[str, ...]:
+    as_root(pc, address, f'sh -c "echo {DATUM} >/persist/fast/datum && sync"')
+    return DATUM, *keys_in(as_root(pc, address, f"{READS_KEYS} /persist/keys"))
 
 
 def give_tools(pc: QemuMachine, address: str, tools: str) -> None:
@@ -455,14 +456,16 @@ def name_what_lacks(said: str) -> None:
         raise AssertionError(message)
 
 
-def check_version(pc: QemuMachine, address: str, version: str) -> None:
+def check_version(
+    pc: QemuMachine, address: str, version: str, asks: str
+) -> None:
     def run(command: str) -> str:
         return pc.succeed(ssh(address, "installed", command, person="alice"))
 
     differ(run("readlink /run/current-system").strip(), version)
     run("readlink /etc/localtime | grep --quiet Europe/Paris")
     differ(
-        run("nixos-version --configuration-revision"),
+        run(asks),
         pc.succeed(f"cat {OWNER}/monad/.git/refs/heads/*"),
     )
     differ(
@@ -505,7 +508,8 @@ def update(
     said = typed(pc, HIDDEN, enters)
     says_next(said)
     tells(said, "\nlogout\n")
-    check_version(pc, address, version)
+    [asks] = written(readme, "Update a Server", words, r"`(nixos-v[^`]*)`")
+    check_version(pc, address, version, asks)
 
 
 def boot(
@@ -540,6 +544,7 @@ def read_steps(readme: str, title: str, address: str) -> list[str]:
         "<host>": "web",
         "<new key>": FOUND,
         "<person>": "alice",
+        "<version>": "VERSION",
     }
     return written(readme, title, words)
 
@@ -596,7 +601,7 @@ def take_the_files(pc: QemuMachine, takes: str) -> None:
 def lose_the_key(
     rescued: QemuMachine, pc: QemuMachine, by_hand: list[str], paper: str
 ) -> None:
-    opens, mounts, shows, takes, closes = by_hand
+    opens, mounts, shows, names, takes, closes = by_hand
     rescued.succeed(
         f"echo -n {paper.replace(' ', '')} | {opens}",
         mounts,
@@ -604,7 +609,8 @@ def lose_the_key(
         "test -d /mnt/@fast",
         shows,
     )
-    take_the_files(pc, takes)
+    version = rescued.succeed(names).strip()
+    take_the_files(pc, takes.replace("VERSION", version))
     rescued.succeed(closes)
     found = " ".join(pc.succeed(f"cat {FOUND}.pub").split()[:2])
     person = f"{FOLDER}/people/alice/person.nix"
@@ -637,10 +643,13 @@ def mend(
     rescued.wait_for_unit("cloud-final.service")
     give_the_new_key(rescued, pc, address, gives, looks)
     lose_the_key(rescued, pc, by_hand, paper)
+    named = f"{FOLDER}/hosts/web/key.pub"
+    pc.succeed(f"mv {named} /root/named && echo age1pq1another >{named}")
     start_memory(rescued, pc, reaches)
     check_refusal(pc, ssh(address, "memory", "true"), "publickey")
     ask_to_repair(pc, mends, paper, "leave the disk now")
     end_repair(rescued, pc)
+    pc.succeed(f"cmp {named} /root/named")
 
 
 def check_mended(
@@ -655,6 +664,8 @@ def check_mended(
     state = pc.succeed(entry("systemctl is-system-running --wait"))
     differ(state.strip(), "running")
     check_refusal(pc, entry("true", "/etc/owner"), "publickey")
+    carried = entry("cat /etc/monad/hosts/web/key.pub")
+    pc.succeed(f"{carried} | cmp - {FOLDER}/hosts/web/key.pub")
     sudo = f"echo {NEWER} | sudo --stdin --prompt= "
     slots = pc.succeed(entry(f"{sudo}find /boot/monados -name grub.cfg.sig"))
     differ(len(slots.splitlines()), 1)
@@ -722,6 +733,7 @@ def from_the_pc(
         enter(pc, enters)
         pc.succeed(f"{tries} true </dev/null")
         check_server(pc, address, secrets)
+        secrets = (*secrets, *keep_sealed(pc, address))
         pc.succeed(holds_none("grep", secrets, "/nix/.rw-store", "/run"))
         change_folder(pc, paths["repository"], paths["steps"], address)
         give_tools(pc, address, paths["tools"])
@@ -1035,13 +1047,15 @@ def cut_the_copy(
     pc.succeed(SLOW)
     reply(pc, "repair")
     copied = "ls --directory /mnt/nix/store/*-grub-i386-pc | grep --count grub"
-    pc.wait_until_succeeds(
-        ssh(address, "memory", f"test $({copied}) = 2"), BUILD
-    )
+    halfway = f"until test $({copied}) = 2; do sleep 0.1; done"
+    pc.wait_until_succeeds(ssh(address, "memory", halfway), BUILD)
     pc.block()
     stops(pc, "The repair of web may have begun", command)
     pc.unblock()
     pc.succeed("tc qdisc delete dev eth1 root")
+    pc.wait_until_succeeds(ssh(address, "memory", "true"), COMES_UP)
+    systems = "ls --directory /mnt/nix/store/*-nixos-system-web-* | wc --lines"
+    differ(pc.succeed(ssh(address, "memory", systems)).strip(), "1")
 
 
 def cut_the_last_step(

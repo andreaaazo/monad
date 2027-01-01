@@ -95,7 +95,10 @@ func (stopped *stoppedError) Error() string {
 
 func (stopped *stoppedError) Unwrap() error { return stopped.cause }
 
+func outliveWhoReadsIt() { signal.Notify(make(chan os.Signal, 1), syscall.SIGPIPE) }
+
 func runMain() int {
+	outliveWhoReadsIt()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -111,11 +114,20 @@ func run(
 	if slices.Equal(arguments, []string{"--help"}) {
 		return report(stdout, usage, exitSuccess)
 	}
-	if !slices.Equal(arguments, []string{openAction}) && (len(arguments) != 2 ||
-		!slices.Contains([]string{
-			enrollAction, installAction, prepareAction, repairAction,
-		}, arguments[0])) {
+	if choose(arguments) == nil {
 		return report(stderr, usage, exitUsage)
+	}
+
+	if arguments[0] == installAction {
+		typed := "installer " + strings.Join(arguments, " ")
+		if screenErr := terminal.CheckScreen(typed, stdout, stderr); screenErr != nil {
+			seen := stderr
+			if terminal.CheckScreen(typed, stdout) == nil {
+				seen = stdout
+			}
+
+			return report(seen, "\ninstaller: "+screenErr.Error()+"\n", exitUsage)
+		}
 	}
 
 	runErr := execute(ctx, arguments, stdin, stdout, stderr)
@@ -165,7 +177,7 @@ func execute(
 		Working: "/root/monad",
 	}, person, programs, log)
 
-	action, host := choose(installer, arguments[0]), strings.Join(arguments[1:], "")
+	act, host := choose(arguments), strings.Join(arguments[1:], "")
 
 	log.InfoContext(
 		ctx,
@@ -173,7 +185,7 @@ func execute(
 		slog.Any(argumentsKey, arguments),
 		slog.String(revisionKey, image.Revision),
 	)
-	if actionErr := action(ctx, host); actionErr != nil {
+	if actionErr := act(installer, ctx, host); actionErr != nil {
 		log.ErrorContext(ctx, "stopped", slog.Any(errorKey, actionErr))
 
 		return &stoppedError{action: arguments[0], cause: actionErr, host: host}
@@ -216,21 +228,26 @@ func lock(name string) (err error) {
 	return nil
 }
 
-func choose(
-	installer *installation.Installation,
-	action string,
-) func(ctx context.Context, host string) error {
-	switch action {
+func choose(arguments []string) func(*installation.Installation, context.Context, string) error {
+	if slices.Equal(arguments, []string{openAction}) {
+		return func(installer *installation.Installation, ctx context.Context, _ string) error {
+			return installer.Open(ctx)
+		}
+	}
+	if len(arguments) != 2 {
+		return nil
+	}
+	switch arguments[0] {
 	case enrollAction:
-		return installer.Enroll
-	case openAction:
-		return func(ctx context.Context, _ string) error { return installer.Open(ctx) }
+		return (*installation.Installation).Enroll
+	case installAction:
+		return (*installation.Installation).Install
 	case prepareAction:
-		return installer.Prepare
+		return (*installation.Installation).Prepare
 	case repairAction:
-		return installer.Repair
+		return (*installation.Installation).Repair
 	default:
-		return installer.Install
+		return nil
 	}
 }
 

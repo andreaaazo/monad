@@ -9,6 +9,8 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"syscall"
 	"testing"
 
@@ -109,6 +111,70 @@ func TestAloneWaitsForNobody(t *testing.T) {
 	}
 }
 
+// TestAReleaseLetsTheOthersIn is one while another program has the same open file, as each one that
+// starts has for a moment.
+func TestAReleaseLetsTheOthersIn(t *testing.T) {
+	t.Parallel()
+
+	for _, holds := range []func(string) (func() error, error){place.Alone, place.Hold} {
+		file := filepath.Join(t.TempDir(), "freed")
+		release, err := holds(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		also := again(t, file)
+		if err = release(); err != nil {
+			t.Fatal(err)
+		}
+		release, err = place.Alone(file)
+		if err != nil {
+			t.Fatalf("once released it is held: %v", err)
+		}
+		if err = errors.Join(release(), syscall.Close(also)); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// TestFitsIsWhatTheDiskTakes is a file in a folder as deep as the disk takes, and a little more:
+// what fits is written, with what waits beside it.
+func TestFitsIsWhatTheDiskTakes(t *testing.T) {
+	t.Parallel()
+
+	const most = 4095
+
+	top := t.TempDir()
+	for _, name := range []string{"x", strings.Repeat("n", 100), strings.Repeat("n", 250)} {
+		for length := most - 40; length <= most+1; length++ {
+			folder := top
+			for left := length - len(top) - len("/") - len(name); left > 0; {
+				part := min(left-1, 200)
+				if left-1-part == 1 {
+					part--
+				}
+				folder = filepath.Join(folder, strings.Repeat("d", part))
+				left -= part + 1
+			}
+			file := filepath.Join(folder, name)
+			err := os.MkdirAll(folder, 0o700)
+			for _, one := range []string{place.Beside(file), file} {
+				err = errors.Join(err, place.Write(one, nil, 0o600))
+			}
+			if len(file) != length || place.Fits(file) && err != nil {
+				t.Fatalf("%d bytes, not %d, end in %d: %v", len(file), length, len(name), err)
+			}
+			if length == most-40 && !place.Fits(file) && len(name) < 200 {
+				t.Fatalf("%d bytes that end in %d do not fit", length, len(name))
+			}
+		}
+	}
+	for length, want := range map[int]bool{place.Longest: true, place.Longest + 1: false} {
+		if place.Fits("/a/"+strings.Repeat("n", length)) != want {
+			t.Errorf("a name of %d bytes fits: %v", length, !want)
+		}
+	}
+}
+
 func try(t *testing.T, file string) error {
 	t.Helper()
 
@@ -123,4 +189,32 @@ func try(t *testing.T, file string) error {
 	}()
 
 	return syscall.Flock(int(other.Fd()), syscall.LOCK_SH|syscall.LOCK_NB)
+}
+
+// again is the file that this program has open, once more, as a program that it starts gets it.
+func again(t *testing.T, file string) int {
+	t.Helper()
+
+	const opened = "/proc/self/fd"
+
+	all, err := os.ReadDir(opened)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, one := range all {
+		target, readErr := os.Readlink(opened + "/" + one.Name())
+		number, numberErr := strconv.Atoi(one.Name())
+		if readErr != nil || numberErr != nil || target != file {
+			continue
+		}
+		also, dupErr := syscall.Dup(number)
+		if dupErr != nil {
+			t.Fatal(dupErr)
+		}
+
+		return also
+	}
+	t.Fatalf("%s is not open", file)
+
+	return 0
 }

@@ -68,10 +68,21 @@ type renewal struct {
 // it again. A btrfs with no room for two copies of all it holds is an error at the end, once its
 // data are back in use. Last, it mounts the start partition of the disk.
 func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device string) error {
+	machine := look(host.Files, host.Namer)
+	if _, _, unfit := machine.owner(layout, device); unfit != nil {
+		return unfit
+	}
+	if dead != nobody && path.Dir(dead) != path.Dir(device) {
+		return refuse("%s is no name of a disk: give the one that %s takes the place of as the "+
+			"host file named it, %s/NAME", dead, device, path.Dir(device))
+	}
 	asked := &takeover{
 		Failed: time.Time{}, void: nil, Beside: nil, Drawn: "", New: device, Old: dead, Start: "",
 	}
-	kept := look(host.Files, host.Namer).takeover(layout)
+	kept := machine.takeover(layout)
+	if kept != nil && errors.Is(kept.void, errNewer) {
+		return refuse(forgotten, kept.void, layout.Resume.Result)
+	}
 	if kept != nil && kept.void == nil && kept.New == device {
 		asked.Start, asked.Drawn, asked.Beside = kept.Start, kept.Drawn, kept.Beside
 	}
@@ -172,7 +183,7 @@ func (host *Host) renewal(
 		return nil, unread
 	}
 	machine.vouched = host.vouches(ctx, layout, asked, parts)
-	taken, refusal := machine.admits(parts, "no disk can be replaced now", machine.unfilled)
+	taken, refusal := machine.admits(parts, noReplace, machine.unfilled)
 	if refusal != nil {
 		return nil, refusal
 	}
@@ -186,14 +197,17 @@ func (host *Host) renewal(
 
 // takesUp readies what a replace that was cut left, and looks again. A disk that it had formatted,
 // which has a start partition, is opened, as what refuses it may be on it. One cut in its format is
-// closed: that is done again, and what it holds is nobody's.
+// closed, once each part of it shows that no set used it since: that format is done again.
 func (host *Host) takesUp(
 	ctx context.Context, machine *server, held *disk, parts []*part, asked *takeover,
 ) (*server, error) {
 	var failure error
 	switch {
 	case held.halfway:
-		if failure = host.release(ctx, held, parts); failure == nil {
+		if failure = host.unused(ctx, machine, held, parts); failure == nil {
+			failure = host.release(ctx, held, parts)
+		}
+		if failure == nil {
 			failure = host.free(ctx, look(host.Files, host.Namer), parts)
 		}
 	case asked.Start != "":
@@ -704,7 +718,7 @@ func (machine *server) shut(held *part) []string {
 }
 
 func (machine *server) size(device string) int {
-	return machine.count(machine.value(path.Join(blocks, device), "size"))
+	return machine.count(machine.value(path.Join(blocks, device), sectorsOf))
 }
 
 func (machine *server) stays(layout *Layout, dead, device string) error {

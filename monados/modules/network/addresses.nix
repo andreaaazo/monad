@@ -26,6 +26,8 @@ in
     systemd.network.networks."99-ethernet-default-dhcp" = {
       dhcpV4Config.SendHostname = false;
       dhcpV6Config.SendHostname = false;
+      ipv6AcceptRAConfig.Token = "prefixstable";
+      networkConfig.IPv6PrivacyExtensions = lib.mkForce config.networking.wireless.iwd.enable;
     };
   };
 }

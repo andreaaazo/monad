@@ -26,7 +26,7 @@ let
     options
     ;
 
-  inherit (config) monad networking;
+  inherit (config) monad;
 
   person = monad.users.name;
 
@@ -43,6 +43,21 @@ let
     pkgs = hostPkgs;
   };
 
+  declared =
+    lib.mapAttrs
+      (
+        _: units:
+        lib.attrNames (
+          lib.filterAttrs (
+            _: unit: unit.wantedBy ++ unit.requiredBy ++ unit.upheldBy != [ ]
+          ) units
+        )
+      )
+      {
+        system = config.systemd.units;
+        user = config.systemd.user.units;
+      };
+
   memory = toString (
     if options.monad.disks.virtual.isDefined then 2048 else 4096
   );
@@ -53,7 +68,10 @@ in
   globalTimeout = 16 * 60;
 
   extraPythonPackages = python: [
-    (python.callPackage ../../tests/python.nix { } [ ../../tests/sizes.py ])
+    (python.callPackage ../../tests/python.nix { } [
+      ../../tests/keyboard.py
+      ../../tests/sizes.py
+    ])
   ];
 
   nodes = { };
@@ -65,7 +83,7 @@ in
         create_machine,
         Host(
             command="${lib.getExe config.system.build.vm} -m ${memory}",
-            name="${networking.hostName}",
+            name="${monad.host.name}",
             person="${person}",
             kept="${kept}",
             ports="${lib.optionalString monad.ssh.enable "22"}",
@@ -81,6 +99,9 @@ in
                 "False"
             },
         ),
+    )
+    name_what_starts(
+        "${config.system.build.etc}/etc", ${builtins.toJSON declared}
     )
     weigh("${sizes.host host}")
   '';

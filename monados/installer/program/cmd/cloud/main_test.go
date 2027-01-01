@@ -8,14 +8,17 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 	"testing/iotest"
 )
 
 const (
+	host   = "trial"
 	path   = "PATH"
 	server = "192.0.2.2"
 
@@ -25,6 +28,20 @@ const (
 )
 
 var errLoud = errors.New("a é\n\x1b[2J\r\x9b")
+
+// shown is a terminal that keeps what it shows.
+type shown struct {
+	terminal *os.File
+	said     string
+}
+
+func (screen *shown) Fd() uintptr { return screen.terminal.Fd() }
+
+func (screen *shown) Write(content []byte) (int, error) {
+	screen.said += string(content)
+
+	return len(content), nil
+}
 
 func TestRunExplainsHowToUseIt(t *testing.T) {
 	t.Parallel()
@@ -91,13 +108,48 @@ func TestRunSaysWhyItStops(t *testing.T) {
 		"nothing yet":  {asking(whole), install, "run again:\n  cloud install trial " + server},
 		"no server":    {asking(whole), mend, "run again:\n  cloud mend trial " + server},
 	} {
-		var stdout, stderr strings.Builder
+		var stderr strings.Builder
 		code := run(
 			t.Context(), strings.Fields(test.arguments), test.here,
-			&screen{stdin: strings.NewReader(""), stdout: &stdout, stderr: &stderr},
+			&screen{stdin: strings.NewReader(""), stdout: onTerminal(t), stderr: &stderr},
 		)
 		if code != exitFailure || !strings.Contains(stderr.String(), test.told) {
 			t.Errorf("%s: run() = %d, %q", name, code, stderr.String())
+		}
+	}
+}
+
+func TestASecretOfTheDiskGoesToAScreenAlone(t *testing.T) {
+	here, began := recording(t)
+	t.Setenv(path, filepath.Dir(began))
+
+	for _, action := range []string{installAction, mendAction} {
+		arguments := []string{action, host, server}
+		typed := "\n  cloud " + strings.Join(arguments, " ") + "\n"
+		for name, keeper := range keepers(t) {
+			var stderr strings.Builder
+			code := run(t.Context(), arguments, here, &screen{stdout: keeper, stderr: &stderr})
+			_, statErr := os.Stat(began)
+			told := stderr.String()
+			if code != exitUsage || !strings.HasSuffix(told, typed) || statErr == nil {
+				t.Errorf("%s with %s = %d, %q, began: %v", action, name, code, told, statErr == nil)
+			}
+		}
+	}
+}
+
+func TestACommandOfTheCloudBeginsWhereItsSecretIsSafe(t *testing.T) {
+	here, began := recording(t)
+	t.Setenv(path, filepath.Dir(began))
+
+	for action, output := range map[string]io.Writer{
+		installAction: onTerminal(t), mendAction: onTerminal(t), prepareAction: io.Discard,
+	} {
+		code := run(t.Context(), []string{action, host, server}, here, &screen{
+			stdin: strings.NewReader(""), stdout: output, stderr: io.Discard,
+		})
+		if removeErr := os.Remove(began); removeErr != nil || code != exitFailure {
+			t.Errorf("%s = %d, and began: %v", action, code, removeErr)
 		}
 	}
 }
@@ -199,4 +251,56 @@ func folderOfAnOwner(t *testing.T) string {
 	}
 
 	return folder
+}
+
+func onTerminal(t *testing.T) *shown {
+	t.Helper()
+
+	terminal, openErr := os.OpenFile("/dev/ptmx", os.O_RDWR|syscall.O_NOCTTY, 0)
+	if openErr != nil {
+		t.Fatal(openErr)
+	}
+	t.Cleanup(func() {
+		if closeErr := terminal.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+
+	return &shown{terminal: terminal}
+}
+
+// keepers are a pipe and a file, which keep what goes there.
+func keepers(t *testing.T) map[string]*os.File {
+	t.Helper()
+
+	taken, given, pipeErr := os.Pipe()
+	file, fileErr := os.Create(filepath.Join(t.TempDir(), "kept"))
+	if failure := errors.Join(pipeErr, fileErr); failure != nil {
+		t.Fatal(failure)
+	}
+	t.Cleanup(func() {
+		if closeErr := errors.Join(taken.Close(), given.Close(), file.Close()); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+
+	return map[string]*os.File{"a file": file, "a pipe": given}
+}
+
+// recording enters the folder of an owner where each program only says, in a file, that it began.
+func recording(t *testing.T) (here session, began string) {
+	t.Helper()
+
+	folder, programs := folderOfAnOwner(t), t.TempDir()
+	began = filepath.Join(programs, "began")
+	for _, program := range []string{"nix", "nix-instantiate", "ssh"} {
+		content := []byte("#!/bin/sh\necho >" + began + "\nexit 1\n")
+		//nolint:gosec // The command runs it.
+		writeErr := os.WriteFile(filepath.Join(programs, program), content, 0o700)
+		if writeErr != nil {
+			t.Fatal(writeErr)
+		}
+	}
+
+	return session{private: folder, questions: filepath.Join(folder, whole)}, began
 }

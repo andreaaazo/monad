@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
 
+from keyboard import TRACED
 from steps import (
     ANSWERS,
     BOOT,
@@ -18,6 +19,7 @@ from steps import (
     ENDED,
     FOLDER,
     HOST,
+    OPENS_THE_DISK,
     PERSON,
     QUESTION,
     SERIAL_LOGIN,
@@ -28,6 +30,7 @@ from steps import (
     erase,
     expect,
     follow,
+    give_passphrase,
     give_password,
     hear,
     interview,
@@ -57,7 +60,7 @@ KEYS = "/persist/keys/sbctl"
 MICROSOFT = "Microsoft Corporation KEK 2K CA 2023"
 REFUSED = r'"monadOS" from (?:(?!BdsDxe).)*Access Denied'
 SECOND = "/persist/second"
-STATUS = "sudo sbctl status | grep --count 'Secure Boot:.*Enabled'"
+STATUS = "bootctl status | grep --count 'Secure Boot: enabled'"
 SWITCH = "SecureBootEnable"
 SYSTEM = f"path:.#nixosConfigurations.{HOST}.config.system.build.toplevel"
 CODE = (
@@ -74,6 +77,11 @@ KEY = (
     '.config.monad.host.recipient)")"'
     " && stat --format '%U %a' /mnt/persist/keys/age.txt /mnt/persist/keys"
     " | paste --serial --delimiters ' '"
+)
+
+LEFT = (
+    "ls /tmp/recovery 2>/dev/null;"
+    f" grep --count '{OPENS_THE_DISK}' /var/log/installer.log"
 )
 
 STARTED = {
@@ -186,6 +194,7 @@ def command(
             "-device qemu-xhci",
             f"-device usb-storage,drive=iso,bootindex={int(not stick)}",
             f"-smbios type=11,value={SERIAL_LOGIN}",
+            TRACED,
         )
     )
 
@@ -194,6 +203,7 @@ def prepare(machine: QemuMachine) -> None:
     answer(machine, "Welcome to NixOS", f"installer install {HOST}", BOOT)
     interview(machine)
     give_password(machine)
+    give_passphrase(machine)
     answer(machine, "will be lost", "no")
     hear(machine, "no disk was touched", QUESTION)
 
@@ -222,16 +232,22 @@ def refuse_by_bios(machine: QemuMachine, folder: Path) -> None:
     differ([disk.stat().st_mtime_ns for disk in disks], before)
 
 
+def check_contents(machine: QemuMachine) -> None:
+    compilers = "ls /nix/store | grep --count -- '-gcc-[0-9.]*$'"
+    expect(machine, "compilers", compilers, "0")
+
+
 def build_others(machine: QemuMachine) -> None:
     work(
         machine,
         "mount --mkdir --types erofs /dev/sr0 /run/hosts;"
-        " cp --recursive /run/hosts/. hosts;"
+        " cp --recursive /run/hosts/. hosts; mkdir devices;"
+        """ echo '{ "meets": "key", "version": 1 }' >devices/other.json;"""
         " for host in $(ls /run/hosts); do"
         f" nix build --no-link {MONAD}"
         " path:.#nixosConfigurations.$host.config.system.build."
         "{toplevel,diskoScript};"
-        " rm --recursive hosts/$host; done",
+        " rm --recursive hosts/$host; done; rm --recursive devices",
     )
 
 
@@ -255,6 +271,7 @@ def install(machine: QemuMachine) -> None:
     format_disks(machine)
     follow(machine, DONE, BUILD)
     expect(machine, "key", KEY, "root 400 root 700", BUILD)
+    expect(machine, "left", LEFT, "0")
 
 
 def build_second(machine: QemuMachine) -> None:
@@ -262,21 +279,21 @@ def build_second(machine: QemuMachine) -> None:
         machine,
         f"sed --in-place 's/Zurich/Rome/' hosts/{HOST}/host.nix;"
         f" system=$(nix build --no-link --print-out-paths {MONAD} {SYSTEM});"
-        " nix copy --no-check-sigs --to /mnt $system;"
+        " nix copy --no-check-sigs --to /mnt $system"
+        " $(readlink --canonicalize $(type -P sbctl));"
         f" echo $system >/mnt{SECOND}",
     )
     reply(machine, "reboot")
 
 
-def enter(machine: QemuMachine) -> None:
+def enter(machine: QemuMachine, typed: str = TYPED) -> None:
     time.sleep(3)
-    machine.send_console(f"{TYPED}\n")
+    machine.send_console(f"{typed}\n")
     time.sleep(3)
 
 
 def ask_status(machine: QemuMachine) -> None:
     machine.send_console(f'echo "status=[$({STATUS})]"\n')
-    enter(machine)
     read_value(machine, "status", "1")
 
 
@@ -364,7 +381,7 @@ def repair(machine: QemuMachine) -> None:
         "cryptsetup open /dev/disk/by-partlabel/disk-main-system system",
         BOOT,
     )
-    enter(machine)
+    enter(machine, OPENS_THE_DISK)
     expect(
         machine,
         "opened",
@@ -377,7 +394,7 @@ def repair(machine: QemuMachine) -> None:
 def enroll(machine: QemuMachine) -> None:
     answer(machine, "Welcome to NixOS", f"installer enroll {HOST}", BOOT)
     hear(machine, "now asks for its passphrase", QUESTION)
-    enter(machine)
+    enter(machine, OPENS_THE_DISK)
     hear(machine, "The firmware now holds the keys of this machine", QUESTION)
     expect(machine, "disk", "ls /dev/mapper", "control")
 
@@ -387,7 +404,7 @@ def go_back(machine: QemuMachine) -> None:
         expect(
             machine,
             f"without {kind}",
-            f"sudo sbctl reset --partial {kind}"
+            f"sudo nix run nixpkgs#sbctl -- reset --partial {kind}"
             f" --cert-files {KEYS}/keys/{kind}/{kind}.pem >/dev/null"
             " && echo removed",
             "removed",
@@ -414,6 +431,7 @@ def start(machine: QemuMachine, *, allow_reboot: bool = False) -> None:
 def set_up(machine: QemuMachine, revision: str) -> None:
     start(machine, allow_reboot=True)
     prepare(machine)
+    check_contents(machine)
     build_others(machine)
     interrupt(machine)
     install(machine)

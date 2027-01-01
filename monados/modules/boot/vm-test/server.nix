@@ -13,7 +13,7 @@
 let
   servers = import ../../disks/vm-test/server-nodes.nix { inherit lib slices; };
 
-  sizes = lib.genAttrs [ "a" "b" ] (_: 4096);
+  sizes = lib.genAttrs [ "a" "b" ] (_: 6144);
 
   another = import ./another.nix { pkgs = hostPkgs; };
 
@@ -75,9 +75,7 @@ in
           }) (lib.attrNames sizes);
           systemSize = 512;
           partner = null;
-          partnerSize = null;
           fastStack = "btrfs";
-          alone = false;
         })
         machine
         {

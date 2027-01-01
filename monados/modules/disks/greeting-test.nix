@@ -85,6 +85,14 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     given 0 "" 0 "$whole"$'stick: whole\n  it opened the system\n'
     says "a key stick that opens the system" $'disks: whole\n'
 
+    gave='fast: whole, but /disk/a gave blocks that did not read: run sudo systemctl start the-check'
+    given 0 "" 0 "$gave"$'\n  the last check ended 3 days ago\n'"$whole"
+    says "a disk that gave bad blocks" "$gave"$'\n'
+    CODE=3
+    says "a disk that gave bad blocks, and a scrub that is late" "$gave"$'\n'"$late"
+    given 0 "" 1 "$gave"$'\n  the last check ended 3 days ago\n'"$faults"
+    says "a disk that gave bad blocks, and a set that is not whole" "$gave"$'\n'"$shown"
+
     given 0 "" 1 "$shut"
     asks "run sudo systemctl reboot"
     given 0 "$type" 1 "$shut"
@@ -98,9 +106,9 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     given 65 "$restart" 1 "$shut"
     asks "the restart above is enough"
     given 70 "monad-boot: an error" 1 "$shut"
-    asks "once monad-boot status says that this version stays, run sudo systemctl reboot"
+    asks "once sudo monad-boot status says that this version stays, run sudo systemctl reboot"
 
-    for state in "0|" "0|Usage: monad-disks status" "0|$faults" "1|" "1|$whole" "2|$whole" \
+    for state in "0|" "0|Usage: monad-disks status" "0|$faults" "1|" "1|$whole" "1|$gave" "2|$whole" "2|$gave" \
       "3|$faults" "70|monad-disks: read the kernel" "70|$whole" "78|monad-disks: read the layout" "127|" \
       "hangs|" "hangs|$whole"; do
       given 0 "" "''${state%%|*}" "''${state#*|}"
@@ -116,7 +124,7 @@ pkgs.runCommand "test-disks-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     given 0 "" stuck "$whole"
     says "disks that cannot be stopped" "$unknown"
     given stuck "$type" 1 "$shut"
-    asks "once monad-boot status says that this version stays, run sudo systemctl reboot"
+    asks "once sudo monad-boot status says that this version stays, run sudo systemctl reboot"
 
     cd ${./program/internal/sets}
     if grep --no-filename --only-matching '"[^"]*"' check.go health.go restart.go return.go scrub.go start.go stick.go |

@@ -42,11 +42,14 @@ const (
 	holds       = 300_000
 	letsIn      = "let-in"
 	longest     = 9 * time.Minute
+	reading     = 30 * time.Second
+	slowest     = 3 * time.Minute
 	lookWord    = "look"
 	nix         = "nix"
 	prefix      = "monad-folder: "
 	reads       = 10_000
 	stoppedWord = "stopped"
+	traces      = 5_000
 )
 
 var (
@@ -86,6 +89,10 @@ type settings struct {
 	Carry meet.Door `json:"carry"`
 	// Enter is how it lets a new device in.
 	Enter entering `json:"enter"`
+
+	// Most is how long a state may take to be judged while an owner waits, and wait each answer of
+	// Nix on it. The look has neither: it has the time of its unit.
+	most, wait time.Duration
 }
 
 // entering is the way of a new device, which this one takes with no other in its folder too.
@@ -122,7 +129,7 @@ func main() {
 		log.Print(err)
 		os.Exit(exitUsage)
 	case err != nil:
-		log.Print(err)
+		log.Print(plain(err.Error()))
 		os.Exit(exitFailure)
 	default:
 	}
@@ -140,11 +147,11 @@ func run(ctx context.Context, words []string) error {
 		return errUsage
 	}
 	does, known := map[string]func(context.Context, *settings) error{
-		admitWord: admit, "call": call, "carry": carry, "give": give, "hear": hear,
-		leavesWord: leaves,
-		letsIn:     letIn, lookWord: looks, putsOut: putOut, putsWord: puts, readersWord: readers,
-		seekWord: seek, standsWord: stands, stoppedWord: stops,
-		updatesWord: updates, "visit": visit,
+		admitWord: admit, approvesWord: approves, "call": call, "carry": carry,
+		chooseWord: choose, "give": give, "hear": hear, leavesWord: leaves, letsIn: letIn,
+		lookWord: looks, offersWord: offers, putsOut: putOut, putsWord: puts,
+		readersWord: readers, resealsWord: reseals, seekWord: seek, standsWord: stands,
+		stoppedWord: stops, updatesWord: updates, "visit": visit,
 	}[words[1]]
 	if !known {
 		return errUsage
@@ -159,14 +166,10 @@ func run(ctx context.Context, words []string) error {
 	}
 
 	given.apart, given.file, given.root = tunnel.Private(), words[0], root
-	if !slices.Contains([]string{letsIn, putsOut, updatesWord}, words[1]) {
-		limited, end := context.WithTimeout(ctx, longest)
-		defer end()
+	limited, end := given.lasts(ctx, words[1])
+	defer end()
 
-		ctx = limited
-	}
-
-	return does(ctx, &given)
+	return does(limited, &given)
 }
 
 // stopped is what systemd says of a look that could not say it: one that was killed, as
@@ -252,7 +255,7 @@ func (given *settings) holding(
 	ctx context.Context,
 	does func(one *look.Look) error,
 ) (err error) {
-	release, err := place.Hold(filepath.Join(given.State, "held"))
+	release, err := place.Hold(filepath.Join(given.State, history.Held))
 	if err != nil {
 		return err
 	}
@@ -275,10 +278,39 @@ func (given *settings) holding(
 	}
 
 	return does(&look.Look{
-		Folder: given.Folder, History: kept, Host: given.Host, Own: own, State: given.State,
-		Judge:  given.judge(),
-		Limits: look.Limits{Hold: holds, Read: reads}, Run: given.Run,
+		Folder:  given.Folder,
+		History: kept,
+		Host:    given.Host,
+		Own:     own,
+		State:   given.State,
+		Judge:   given.judge(),
+		Limits: look.Limits{
+			Hold: holds,
+			Read: reads,
+			Told: traces,
+			Wait: given.most,
+		},
+		Run: given.Run,
 	})
+}
+
+// lasts is the time that a word has: what its owner answers has none, and a word of a put-out has
+// it
+// for each state that Nix judges, as its owner waits for a reason and not for an error.
+func (given *settings) lasts(
+	ctx context.Context,
+	word string,
+) (limited context.Context, end func()) {
+	switch word {
+	case chooseWord, letsIn, putsOut, updatesWord:
+		return ctx, func() {}
+	case approvesWord, leavesWord, offersWord, putsWord:
+		given.most, given.wait = longest, slowest
+
+		return ctx, func() {}
+	default:
+		return context.WithTimeout(ctx, longest)
+	}
 }
 
 // public is the half of a key that the folder shows of this device.

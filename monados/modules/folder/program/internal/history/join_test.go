@@ -116,6 +116,7 @@ func (from *pair) makes(files map[string]string, parents ...string) string {
 	if err != nil {
 		from.tb.Fatal(err)
 	}
+	from.desk.Delete("hosts")
 	for file := range files {
 		from.desk.Delete(file)
 	}
@@ -226,7 +227,13 @@ func TestKeepsEachVersionOnce(t *testing.T) {
 
 	from := meets(t, map[string]string{person: words})
 	for _, content := range []string{"one\n", "two\n", "one\n", "two\n"} {
-		if err := from.kept.Keep(t.Context(), person, []byte(content)); err != nil {
+		_, err := from.kept.Keep(
+			t.Context(),
+			history.Aside,
+			person,
+			[]byte(content),
+		)
+		if err != nil {
 			t.Fatal(err)
 		}
 	}

@@ -12,7 +12,7 @@
 let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
-  sizes = lib.genAttrs [ "a" "b" "c" ] (_: 4096);
+  sizes = lib.genAttrs [ "a" "b" "c" ] (_: 6144);
 in
 {
   name = "disks-read";
@@ -46,9 +46,7 @@ in
               ];
           systemSize = 1536;
           partner = null;
-          partnerSize = null;
           fastStack = "md";
-          alone = false;
         })
       ];
 

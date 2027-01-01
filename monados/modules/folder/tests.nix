@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  cloudHost,
   evaluate,
   keyed,
   lib,
@@ -25,6 +26,32 @@ let
   told = builtins.fromJSON (
     builtins.unsafeDiscardStringContext environment.etc."monad-folder.json".text
   );
+
+  devices = import ./devices.nix { inherit lib; };
+
+  readsOf = text: {
+    meets = devices.meetsAnother "lap" { "desk.json" = text; };
+    signs = devices.signersOf { "desk.json" = text; };
+  };
+
+  none = {
+    meets = false;
+    signs = [ ];
+  };
+
+  key = lib.head signers;
+
+  opens = "age1pq1" + lib.strings.replicate 1960 "q";
+
+  desk = ''
+    {
+      "meets": "ZGVzayBkZXNrIGRlc2sgZGVzayBkZXNrIGRlc2sgZGU=",
+      "opens": "${opens}",
+      "person": "alice",
+      "signs": "${key}",
+      "version": 1
+    }
+  '';
 
   signers =
     map
@@ -67,6 +94,21 @@ let
       kept = lib.elem "/var/lib/monad-folder" config.monad.persistence.directories;
       rules = lib.removePrefix (lib.head (lib.splitString "Match User" openssh.extraConfig)) openssh.extraConfig;
     };
+
+  admits =
+    config:
+    map
+      (
+        rule:
+        lib.concatMapStringsSep " " (
+          word: if lib.hasPrefix "/nix/store/" word then baseNameOf word else word
+        ) (lib.splitString " " (lib.head (lib.splitString " # " rule)))
+      )
+      (
+        lib.filter (line: line != "" && !lib.hasPrefix "#" line) (
+          lib.splitString "\n" config.security.pam.services.monad-folder.text or ""
+        )
+      );
 
   off = option: { settings.monad.${option}.enable = lib.mkForce false; };
 
@@ -140,6 +182,87 @@ in
     };
   };
 
+  testReadsTheFileThatEachProgramWritesOfADevice = {
+    expr = lib.mapAttrs (_: readsOf) {
+      inherit desk;
+      deskOnOneLine = lib.replaceStrings [ "\n  " "\n" ] [ " " " " ] desk;
+      own = builtins.toJSON {
+        signs = key;
+        version = 1;
+      };
+      server = ''
+        {
+          "address": "2001:db8::7",
+          "identity": "${key}",
+          "version": 1
+        }
+      '';
+      stick = ''
+        {
+          "version": 1,
+          "opens": "${opens}",
+          "key": "${lib.strings.replicate 64 "a"}",
+          "lists": ""
+        }
+      '';
+    };
+    expected = {
+      desk = {
+        meets = true;
+        signs = [ key ];
+      };
+      deskOnOneLine = {
+        meets = true;
+        signs = [ key ];
+      };
+      own = {
+        meets = false;
+        signs = [ key ];
+      };
+      server = none;
+      stick = none;
+    };
+  };
+
+  testReadsADeviceByWhatItsFieldsHold =
+    let
+      texts = lib.genAttrs [
+        "\"address\": \"\""
+        "\"later\": \"address\""
+        "\"later\":1"
+      ] (more: "{\"meets\":\"key\",\"signs\":\"${key}\",${more},\"version\":1}");
+    in
+    {
+      expr = lib.mapAttrs (_: readsOf) texts;
+      expected = lib.mapAttrs (_: _: {
+        meets = true;
+        signs = [ key ];
+      }) texts;
+    };
+
+  testReadsNoDeviceWhoseFileHasAnotherForm =
+    let
+      deviceWith = more: "{ \"meets\": \"key\", \"signs\": \"${key}\", ${more} }";
+      texts = {
+        comment = deviceWith "/* a word */ \"version\": 1";
+        cut = lib.removeSuffix "}\n" desk;
+        empty = "";
+        escapedName = deviceWith "\"v\\u0065rsion\": 1";
+        escapedValue = deviceWith "\"person\": \"\\u0061lice\"";
+        list = "{ \"version\": [ ${deviceWith "\"version\": 1"} ] }";
+        long = desk + lib.strings.replicate (8192 - lib.stringLength desk) " ";
+        nested = "{ \"version\": ${deviceWith "\"version\": 1"} }";
+        two = desk + desk;
+        twice = deviceWith "\"person\": \"alice\", \"person\":  \"bob\"";
+        twiceAndEmpty = deviceWith "\"person\": \"alice\", \"version\": 1, \"person\": \"\"";
+        twiceOnNewLine = deviceWith "\"person\": \"alice\",\n\"person\":\n\"bob\"";
+      };
+    in
+    {
+      expr = lib.mapAttrs (_: readsOf) texts;
+      expected = lib.mapAttrs (_: _: none) texts;
+    };
+
   testLetsTheDevicesLeaveFilesAndNothingElse = {
     expr = {
       alone =
@@ -149,14 +272,12 @@ in
           })).config;
       among = carries (machine (server { })).config;
     };
-    expected = {
-      alone = {
-        allows = [ "alice" ];
+    expected = rec {
+      alone = among // {
         contents = { };
-        enters = null;
-        files = null;
-        kept = false;
-        rules = "";
+        enters = among.enters // {
+          keys = [ "restrict ${keyed.sshKeys.laptop}" ];
+        };
       };
       among = {
         allows = [
@@ -197,10 +318,47 @@ in
             ChrootDirectory /var/lib/monad-folder
             DisableForwarding yes
             ForceCommand internal-sftp -d /sealed -p close,fstat,fsync,limits,lstat,open,opendir,posix-rename,read,readdir,realpath,remove,stat,write
+            PAMServiceName monad-folder
             PermitTTY no
           Match all
         '';
       };
+    };
+  };
+
+  testAdmitsADeviceWithNoManagerAndNoGreeting = {
+    expr =
+      lib.mapAttrs
+        (
+          _: host:
+          admits
+            (machine (
+              host
+              // {
+                person = keyed;
+                settings.monad.folder = { inherit signers; };
+              }
+            )).config
+        )
+        {
+          cloud = {
+            host = cloudHost { };
+            virtualisation = "kvm";
+          };
+          server.host = serverHost { };
+          workstation = { };
+        };
+    expected = rec {
+      cloud = server;
+      server = [
+        "account required pam_unix.so"
+        "auth required pam_deny.so"
+        "password sufficient pam_unix.so nullok"
+        "session required pam_unix.so"
+        "session required pam_loginuid.so"
+        "session optional pam_systemd.so class=background-light"
+      ];
+      workstation = [ ];
     };
   };
 
@@ -451,14 +609,17 @@ in
     expected = true;
   };
 
-  testLooksEachMinuteAndAfterASwitch = {
+  testLooksEachMinuteAndAfterASwitchOrAnAnswer = {
     expr = {
       path = { inherit (systemd.paths.monad-folder) pathConfig wantedBy; };
       timer = { inherit (systemd.timers.monad-folder) timerConfig wantedBy; };
     };
     expected = {
       path = {
-        pathConfig.PathChanged = "/nix/var/nix/profiles";
+        pathConfig.PathChanged = [
+          "/nix/var/nix/profiles"
+          "/var/lib/monad-folder/answer.json"
+        ];
         wantedBy = [ "paths.target" ];
       };
       timer = {
@@ -631,7 +792,10 @@ in
         ) config.networking.firewall.interfaces;
         listens =
           lib.mapAttrs
-            (_: socket: { inherit (socket) socketConfig startLimitIntervalSec; })
+            (_: socket: {
+              inherit (socket) before socketConfig startLimitIntervalSec;
+              waitedByEachService = socket.unitConfig.DefaultDependencies or true;
+            })
             (
               lib.filterAttrs (
                 _: socket:
@@ -660,6 +824,7 @@ in
             ip6 saddr fe80::/10 udp dport 51820 socket wildcard 1 accept
             ip6 saddr fe80::/10 udp dport @monad-folder-door udp length 100 @th,64,32 0x02000000 socket wildcard 1 accept'';
           listens.monad-folder-hear = {
+            before = [ "shutdown.target" ];
             socketConfig = {
               Accept = true;
               BindIPv6Only = "ipv6-only";
@@ -669,6 +834,7 @@ in
               TriggerLimitIntervalSec = 0;
             };
             startLimitIntervalSec = 0;
+            waitedByEachService = false;
           };
         };
       };
@@ -823,7 +989,7 @@ in
           BindReadOnlyPaths = [ "/persist/monad" ];
           CapabilityBoundingSet = [ "" ];
           InaccessiblePaths = hidden;
-          MemoryMax = "1G";
+          MemoryMax = "2G";
           OOMPolicy = "continue";
           ReadWritePaths = [ "/run/monad-folder" ];
           StateDirectory = "monad-folder";
@@ -1006,5 +1172,33 @@ in
   testAsksForThePerson = {
     expr = evaluate (off "users");
     expectedError.msg = "monad.folder works as the person of monad.users";
+  };
+
+  testThePathOfTheProgramHoldsWhatItRuns = {
+    expr =
+      map (path: lib.getName (lib.substring 33 (-1) (baseNameOf (dirOf path))))
+        (
+          lib.splitString ":" (
+            lib.last (
+              lib.splitString " " (
+                lib.trim (
+                  builtins.unsafeDiscardStringContext
+                    ((machine { }).pkgs.callPackage ./program { }).postInstall
+                )
+              )
+            )
+          )
+        );
+    expected = [
+      "age-without-plugins"
+      "git-minimal"
+      "iproute2"
+      "nftables"
+      "nix"
+      "openssh"
+      "systemd"
+      "util-linux"
+      "wireguard-tools"
+    ];
   };
 }

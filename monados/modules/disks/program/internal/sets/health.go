@@ -40,10 +40,17 @@ const (
 	dead       = "; if one is dead, put a new one in its place: monad-disks --help says how"
 	degraded   = "degraded"
 	devInfo    = "devinfo"
+	errorsFile = "errors"
 	deviceInfo = 0xd000941e
 	deviceOf   = 2
 	mending    = "as root, run systemctl start --wait %s && btrfs device stats --reset %s"
-	maybeGood  = ", one write apart from the disks in use when this server started: a power cut " +
+	gaveBad    = " gave blocks that did not read"
+	wroteAgain = ", and md wrote them again from the other copy"
+	unsaid     = "the kernel did not say which disk fails to read"
+	readWhy    = ": sudo journalctl --unit %s says why"
+	checkAgain = ": run sudo systemctl start --no-block %s, and this line goes once it meets no " +
+		"more; if it comes back, have a new disk ready, as that one may be about to die"
+	maybeGood = ", one write apart from the disks in use when this server started: a power cut " +
 		"can leave a good disk so, and two disks that ran apart can be so too"
 	exclusive  = "exclusive_operation"
 	faulty     = "faulty"
@@ -60,7 +67,9 @@ const (
 	missing = "missing"
 	never   = "never mount them by hand with the option degraded: on one disk, then on the " +
 		"other, it loses files of both"
+	sectorsOf  = "size"
 	mountPoint = 4
+	deviceNo   = "dev"
 	pair       = "raid1"
 	partly     = "used"
 	oneCopy    = " has one copy of what a missing disk did not get"
@@ -105,9 +114,11 @@ type Layout struct {
 }
 
 // Set is what is wrong with one set, nothing when it is whole, and what its last scrub and
-// check read: Fresh says that each read every block, and lately.
+// check read: Fresh says that each read every block, and lately. Remark is what a whole one
+// still asks to look at.
 type Set struct {
 	Name   string
+	Remark string
 	Faults []string
 	Reads  []string
 	Fresh  bool
@@ -126,7 +137,7 @@ type declared struct {
 }
 
 type disk struct {
-	Partitions  map[string]string `json:"partitions"`
+	Partitions  partitions        `json:"partitions"`
 	Open        map[string]string `json:"open"`
 	Device      string            `json:"device"`
 	Table       string            `json:"table"`
@@ -150,6 +161,10 @@ func (held *disk) divides() []string {
 
 func (held *disk) number(partition string) string {
 	return strings.TrimPrefix(partition, held.Device+ofDisk)
+}
+
+type partitions struct {
+	ESP string `json:"esp"`
 }
 
 type member struct {
@@ -256,7 +271,13 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 	sets := make([]Set, 0, len(layout.Sets))
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
 		set, mount := layout.Sets[name], layout.mount(name)
-		found := Set{Name: name, Faults: machine.volume(&set, mount, now), Reads: nil, Fresh: true}
+		found := Set{
+			Name:   name,
+			Faults: machine.volume(&set, mount, now),
+			Reads:  nil,
+			Fresh:  true,
+			Remark: "",
+		}
 		if set.Array != "" {
 			found.Faults = slices.Concat(
 				machine.unanswered(&set), machine.halves(layout, name, now),
@@ -269,10 +290,15 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 			)
 		}
 		machine.reads(&set, mount, &found, now)
+		machine.remarks(&set, &found)
 		sets = append(sets, found)
 	}
 
 	return sets, machine.failure
+}
+
+func (held member) on() string {
+	return held.Name + " " + held.Disk
 }
 
 func (machine *server) above(name string, set *declared, mount string, now time.Time) []string {
@@ -415,7 +441,7 @@ func (machine *server) closed(mount string) []string {
 func (machine *server) connect(after string) string {
 	step := machine.regroup(true)
 	switch {
-	case step == onTrial, step == firstLook:
+	case step == firstLook:
 		return step
 	case machine.asked != nil:
 		return step + after
@@ -484,6 +510,15 @@ func (machine *server) eitherWay(held *member) string {
 	}
 
 	return ""
+}
+
+func (machine *server) errors(array string, held member) int {
+	met := machine.value(machine.entry(array, held.Name), errorsFile)
+	if met == "" {
+		return 0
+	}
+
+	return machine.count(met)
 }
 
 func (machine *server) exists(name string) bool {
@@ -680,6 +715,29 @@ func (machine *server) offers(layout *Layout, used []string) []string {
 	return []string{fmt.Sprintf(keeps, strings.Join(names, joint), used[0])}
 }
 
+func (machine *server) remarks(set *declared, found *Set) {
+	if set.Check.Unit == "" {
+		return
+	}
+	last, disks := machine.result(set.Check), strings.Join(machine.spoiled(set), joint)
+	said, step := disks+gaveBad+wroteAgain, fmt.Sprintf(checkAgain, set.Check.Unit)
+	switch {
+	case disks != "" && !last.Cut.IsZero():
+		said, step = disks+gaveBad, ""
+	case disks != "":
+	case last.Deaf:
+		said, step = unsaid, fmt.Sprintf(readWhy, set.Check.Unit)
+	default:
+		return
+	}
+	if found.Faults != nil {
+		found.Faults = append(found.Faults, said)
+
+		return
+	}
+	found.Remark = ", but " + said + step
+}
+
 func (machine *server) remember(readErr error) {
 	if machine.failure == nil && readErr != nil {
 		machine.failure = fmt.Errorf("%w: %w", errKernel, readErr)
@@ -739,12 +797,32 @@ func (machine *server) spareFault(folder, name string) string {
 	return ""
 }
 
+func (machine *server) spoiled(set *declared) []string {
+	if set.Check.Unit == "" {
+		return nil
+	}
+	kept := machine.result(set.Check)
+	var disks []string
+	for _, held := range slices.Concat(set.Members, set.Spares) {
+		if !machine.serves(set.Array, held.Name) {
+			continue
+		}
+		if times := kept.Fails[held.on()]; times > 0 {
+			disks = append(disks, fmt.Sprintf("%s (failed reads: %d)", held.Disk, times))
+		} else if machine.errors(set.Array, held) > 0 || slices.Contains(kept.Met, held.on()) {
+			disks = append(disks, held.Disk)
+		}
+	}
+
+	return disks
+}
+
 func (machine *server) startsFrom(held *disk) bool {
 	mount := machine.mounted(held.Start)
-	partition, present := machine.target(held.Partitions["esp"])
+	partition, present := machine.target(held.Partitions.ESP)
 
 	return present && len(mount) > 0 &&
-		mount[deviceOf] == machine.value(path.Join(blocks, partition), "dev")
+		mount[deviceOf] == machine.value(path.Join(blocks, partition), deviceNo)
 }
 
 func (machine *server) stuck(set *declared, mount string) []string {

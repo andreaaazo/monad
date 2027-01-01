@@ -4,13 +4,17 @@
 
 import datetime as dt
 import re
+import subprocess  # ruff: ignore[S404]  # grep is a program.
 import time
 from contextlib import contextmanager, suppress
 from queue import Empty
 from typing import TYPE_CHECKING
 
+from keyboard import wait_for_keyboard
+
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Generator, Iterable
+    from pathlib import Path
 
     from test_driver.machine import QemuMachine
 
@@ -21,6 +25,7 @@ HOST = "trial"
 PERSON = "tester"
 SERIAL_LOGIN = "io.systemd.credential:getty.ttys.serial=ttyS0"
 TYPED = "nixos"
+OPENS_THE_DISK = "bdfgh" * 3
 
 BOOT = dt.timedelta(minutes=5)
 BUILD = dt.timedelta(minutes=15)
@@ -52,6 +57,7 @@ ANSWERS: Answers = (
 
 BEGAN = r"installer began: \d+"
 CUTS = r"\x1b\[\d+;\d+H|\[ *\d+\.\d{6}\] .*\n?"
+DATUM = "a-datum-of-the-owner"
 DEVICE = (
     "SHA256:WRE99XH6SRTlRZsgTU/LfHYH5KykP74kIsHHC1oQ7Q8, a device of your"
     " folder: it reaches the sealed copies here, and nothing else"
@@ -59,9 +65,22 @@ DEVICE = (
 DONE = r"Done\. (The log of this installation|Remove the USB stick)"
 ENDED = r"installer ended: (\d+)"
 GROUP = r"From your paper, group (\d) of the passphrase"
+KEYS = (
+    "/KEK.key:",
+    "/PK.key:",
+    "/age.txt:",
+    "/db.key:",
+    "/private-keys-v1.d/",
+    "/ssh_host_ed25519_key:",
+)
 LAST = "BECOMES THE KEY"
 LAST_LINES = 40
 NOTHING = "No bootable option or device was found"
+READS_KEYS = (
+    "grep --recursive --text --only-matching --extended-regexp"
+    ' --include="*.key" --include=age.txt --include=ssh_host_ed25519_key'
+    ' "[[:alnum:]+/=-]{60,}"'
+)
 RUN = 'echo "installer began: $?"; {}; echo "installer ended: $?"'
 WORDS = r"(?:[cbdefghijklnrtuv]{8}[- ]){7}[cbdefghijklnrtuv]{8}"
 
@@ -252,18 +271,24 @@ def keep_passphrase(machine: QemuMachine) -> str:
     return passphrase
 
 
+def give_passphrase(machine: QemuMachine) -> None:
+    for typed in (TYPED, OPENS_THE_DISK):
+        answer(machine, "another of your own", typed)
+        reply(machine, typed)
+
+
 def erase(machine: QemuMachine, disks: int) -> None:
     give_password(machine)
+    give_passphrase(machine)
     answer(machine, "will be lost", "erase")
     for _ in range(disks):
-        answer(machine, "attempts=0", TYPED)
-        answer(machine, "Enter password for", TYPED)
         answer(machine, "recovery key enrolled", "", BUILD)
 
 
 def unlock(machine: QemuMachine) -> None:
     for _ in range(60):
-        machine.send_chars(f"{TYPED}\n")
+        wait_for_keyboard(machine)
+        machine.send_chars(f"{OPENS_THE_DISK}\n")
         with suppress(AssertionError):
             hear(machine, "Welcome to NixOS", dt.timedelta(seconds=5))
             return
@@ -313,3 +338,30 @@ def greets(entered: str, *wanted: str) -> None:
     if told != list(wanted):
         message = f"who enters reads {told}, not {list(wanted)}: {entered!r}"
         raise AssertionError(message)
+
+
+def tells(said: str, *facts: str) -> None:
+    for fact in facts:
+        if fact not in said:
+            raise AssertionError(said)
+
+
+def keys_in(held: str) -> tuple[str, ...]:
+    tells(held, *KEYS)
+    lines = (line.partition(":") for line in held.splitlines())
+    last = {file: word for file, _, word in lines}
+    return tuple(last.values())
+
+
+def search(images: Iterable[Path], secrets: tuple[str, ...]) -> None:
+    for image in images:
+        found = subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
+            [
+                *("grep", "--text", "--null-data"),
+                *("--quiet", "--fixed-strings"),
+                *(word for secret in secrets for word in ("-e", secret)),
+                str(image),
+            ],
+            check=False,
+        )
+        differ((image.name, found.returncode), (image.name, 1))

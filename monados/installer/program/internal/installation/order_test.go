@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -54,7 +55,8 @@ func TestBeginFormatsTheDiskAndMakesTheSecretsThere(t *testing.T) {
 	}
 	gnupg := "--homedir TARGET/persist/keys/sbctl/gnupg "
 	want := []string{
-		ran[0], ran[1], "/readable " + serverPlace, "mkpasswd --method=yescrypt --stdin", "/format",
+		ran[0], ran[1], "mkpasswd --method=yescrypt --stdin", ran[0], ran[1],
+		"/readable " + serverPlace, "/format",
 		"age-keygen -pq --output TARGET/persist/keys/age.txt",
 		"age-keygen -y TARGET/persist/keys/age.txt",
 		"ssh-keygen -q -t ed25519 -N  -C  -f TARGET/persist/keys/ssh_host_ed25519_key",
@@ -173,9 +175,9 @@ func TestBeginTouchesNothingUntilAllIsRight(t *testing.T) {
 		lookStep + ": " + broken + "  Fast, 1.0 TB, NVMe SSD\n     place: " + serverPlace +
 			"\n     holds now: btrfs\n" + loseAll + "  disk without a model, 50 GB, SSD or hard" +
 			" disk\n     place: /dev/disk/by-path/pci-0000:00:06.0\n     holds now: btrfs\n" +
-			"RAID, LVM, btrfs or ZFS joined them, or one is a whole copy of another. Copy" +
-			" elsewhere first\nwhat you need of those that stay, then take them off the server," +
-			" on the page\nof the provider.": func(
+			"RAID, LVM, btrfs, ZFS or the like joined them, or one is a whole copy of" +
+			" another. Copy\nelsewhere first what you need of those that stay, then take them" +
+			" off the server, on the page\nof the provider.": func(
 			tried *attempt,
 		) {
 			tried.replace("lsblk", `"partlabel": "disk-main-ESP"`, `"fstype": "btrfs", "uuid": "1"`)
@@ -201,6 +203,22 @@ func TestBeginTouchesNothingUntilAllIsRight(t *testing.T) {
 	}
 }
 
+func TestBeginShowsTheDiskThatIsThereNow(t *testing.T) {
+	t.Parallel()
+
+	tried := onCloud(t, (*Installation).Begin, func(tried *attempt) {
+		tried.fake.watch = func(run string) {
+			if strings.HasPrefix(run, "mkpasswd") {
+				tried.replace("lsblk", `"model": "Fast"`, `"model": "Other"`)
+			}
+		}
+	})
+	want := strings.Replace(lastOfCloud, "Fast", "Other", 1)
+	if !tried.says(want) || tried.says(lastOfCloud) || tried.failure != nil {
+		t.Errorf("Begin() = %v, and says %s", tried.failure, strings.Join(tried.human.said, "\n"))
+	}
+}
+
 func TestBeginSaysWhatItLeavesAlone(t *testing.T) {
 	t.Parallel()
 
@@ -214,6 +232,30 @@ func TestBeginSaysWhatItLeavesAlone(t *testing.T) {
 		"/dev/disk/by-path/pci-0000:00:06.0\n     holds now: nothing recognized\n"+
 		"From here nothing goes back") {
 		t.Errorf("Begin() = %v, and says %s", tried.failure, strings.Join(tried.human.said, "\n"))
+	}
+}
+
+func TestBeginSaysThatTheDiskToEraseHoldsAMonadOS(t *testing.T) {
+	t.Parallel()
+
+	tried := onCloud(t, (*Installation).Begin, func(tried *attempt) {
+		tried.replace("lsblk", `"partlabel": "disk-main-ESP"`,
+			`"partlabel": "monad-part2", "fstype": "crypto_LUKS"`)
+	})
+	if tried.failure != nil || !tried.says("ERASED, with every file on it:\n  Fast, 1.0 TB, NVMe"+
+		" SSD\n     place: "+serverPlace+"\n     holds now: a monadOS: locked files\n") {
+		t.Errorf("Begin() = %v, and says %s", tried.failure, strings.Join(tried.human.said, "\n"))
+	}
+}
+
+func TestBeginTakesTheSmallestDisk(t *testing.T) {
+	t.Parallel()
+
+	tried := onCloud(t, (*Installation).Begin, func(tried *attempt) {
+		tried.replace("lsblk", "1099511627776", "40000000000")
+	})
+	if tried.failure != nil || !tried.says("\n  Fast, 40 GB, NVMe SSD\n") {
+		t.Errorf("of a disk of 40 GB, Begin() = %v", tried.failure)
 	}
 }
 
@@ -269,8 +311,9 @@ func TestBeginStopsWhenTheFormatMountedNothing(t *testing.T) {
 	tried := onCloud(t, (*Installation).Begin, func(tried *attempt) {
 		tried.system(t)[mountTable] = &fstest.MapFile{}
 	})
+	_, statErr := os.Stat(tried.paths.Target + "/persist/passwords/alice")
 	if !errors.Is(tried.failure, ErrBegun) || !errors.Is(tried.failure, errNotMounted) ||
-		tried.ranOne(ageKeygen) {
+		tried.ranOne(ageKeygen) || !errors.Is(statErr, fs.ErrNotExist) {
 		t.Errorf("Begin() = %v, after %q", tried.failure, tried.fake.ran)
 	}
 }
@@ -363,13 +406,15 @@ func onCloud(t *testing.T, follow act, changes ...func(tried *attempt)) *attempt
 	}
 
 	sent, encodeErr := json.Marshal(&Order{
-		Plan: &decided, Format: "/format", Host: "trial", System: "/system",
+		Plan: &decided, Format: "/format", Host: "trial", Named: tried.named, System: "/system",
 	})
 	var order Order
 	if readErr := errors.Join(encodeErr, json.Unmarshal(sent, &order)); readErr != nil {
 		t.Fatal(readErr)
 	}
-	tried.failure = follow(installer(fake, human, tried.paths), t.Context(), &order)
+	started := installer(fake, human, tried.paths)
+	started.image = &Image{}
+	tried.failure = follow(started, t.Context(), &order)
 
 	return tried
 }

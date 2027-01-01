@@ -9,18 +9,25 @@
 package device
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"net/netip"
 	"regexp"
+	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Folder is where the devices are, in the folder of the owner.
 const Folder = "devices/"
 
 const (
+	about   = "%q: %w"
+	field   = `\s*"[a-z]+": ?(?:"[^"\\]*"|[0-9]+)\s*`
 	ending  = ".json"
 	version = 1
 )
@@ -32,12 +39,16 @@ var (
 	ErrKey = errors.New("it is no Ed25519 public key")
 	// ErrMeets says that the key by which a device is met is none.
 	ErrMeets = errors.New("it is no public key of WireGuard")
+	// ErrName says that nobody can read, or type, the name of a device.
+	ErrName = errors.New("its name has what no screen shows")
 	// ErrOpens says that what opens for a device is no key.
 	ErrOpens = errors.New("it is no post-quantum key of age")
 	// ErrPerson says that the person of a device is none.
 	ErrPerson = errors.New("it is no login name")
 	// ErrServer says that a server has a key of who writes or reads the folder.
 	ErrServer = errors.New("a server only carries the folder: it has no key of a device")
+	// ErrTwice says that a file may be read in two ways.
+	ErrTwice = errors.New("it says one thing twice, or not as monadOS writes it")
 	// ErrVersion says that a newer monadOS wrote the file.
 	ErrVersion = errors.New(
 		"this monadOS does not know its version: update this machine first",
@@ -47,6 +58,9 @@ var (
 	person = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_-]{0,30}$`)
 	key    = regexp.MustCompile(`^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-P][A-Za-z0-9+/]{42}$`)
 	opens  = regexp.MustCompile(`^age1pq1[0-9a-z]+$`)
+
+	named = regexp.MustCompile(`"([a-z]+)":`)
+	plain = regexp.MustCompile(`^\{` + field + `(?:,` + field + `)*\}\s*$`)
 )
 
 // Device is one that may write the folder, a stick, which only opens a copy of it, or a
@@ -72,12 +86,18 @@ type Device struct {
 // Read is the device that a file says. A field that it does not know belongs to
 // a later increment of the same version, and changes nothing of these.
 func Read(place string, content []byte) (*Device, error) {
+	if !utf8.ValidString(place) || strings.ContainsFunc(place, isHidden) {
+		return nil, fmt.Errorf(about, place, ErrName)
+	}
 	device := &Device{}
 	if err := json.Unmarshal(content, device); err != nil {
 		return nil, fmt.Errorf("%s does not read: %w", place, err)
 	}
 	if device.Version != version {
 		return nil, fmt.Errorf("%s has version %d: %w", place, device.Version, ErrVersion)
+	}
+	if !isPlain(content) {
+		return nil, fmt.Errorf("%s: %w", place, ErrTwice)
 	}
 	checks := []func() error{device.keys, device.met}
 	if device.Address != "" {
@@ -95,7 +115,7 @@ func Read(place string, content []byte) (*Device, error) {
 // CheckMeets says whether a public key of WireGuard is one.
 func CheckMeets(public string) error {
 	if !meets.MatchString(public) {
-		return fmt.Errorf("%q: %w", public, ErrMeets)
+		return fmt.Errorf(about, public, ErrMeets)
 	}
 
 	return nil
@@ -127,6 +147,28 @@ func (device *Device) Content() ([]byte, error) {
 
 	return append(content, '\n'), nil
 }
+
+// Differs is each thing by which two devices are not the same one: who signs, opens or is met, and
+// where a server is.
+func (device *Device) Differs(other *Device) []string {
+	one, two := device.Goes(), other.Goes()
+
+	return slices.DeleteFunc(slices.Sorted(maps.Keys(one)), func(field string) bool {
+		return one[field] == two[field]
+	})
+}
+
+// Goes is what the others go by, of a device, each under the name of its field.
+func (device *Device) Goes() map[string]string {
+	return map[string]string{
+		"address": device.Address, "identity": device.Identity, "meets": device.Meets,
+		"opens": device.Opens, "signs": device.Signs,
+	}
+}
+
+// Key is what makes a device the one that it is: the key that it signs by, or that of a stick. A
+// server has none.
+func (device *Device) Key() string { return cmp.Or(device.Signs, device.Opens) }
 
 // Same says whether two devices that write have the same keys and the same person.
 func (device *Device) Same(other *Device) bool {
@@ -179,4 +221,25 @@ func (device *Device) server() error {
 	}
 
 	return nil
+}
+
+func isHidden(letter rune) bool { return !unicode.IsPrint(letter) }
+
+// isPlain says whether a file says each thing once, as we write it. Nix reads some of them by their
+// words, and no file that is otherwise: modules/folder/devices.nix.
+func isPlain(content []byte) bool {
+	const most = 8192
+
+	if len(content) >= most {
+		return false
+	}
+	seen := make(map[string]bool)
+	for _, field := range named.FindAllSubmatch(content, -1) {
+		if seen[string(field[1])] {
+			return false
+		}
+		seen[string(field[1])] = true
+	}
+
+	return plain.Match(content)
 }

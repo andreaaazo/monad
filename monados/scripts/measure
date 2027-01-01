@@ -28,14 +28,14 @@ Benchmarks:
                 30 minutes, 8 GiB of free memory, and room for the simulated
                 disks in the temporary directory.
   disks-server  The disks of a server, against disko with the same copies and
-                against one disk. It takes about 30 minutes and 12 GiB. A loss
+                against one disk. It takes about 35 minutes and 12 GiB. A loss
                 that nobody accepted, or past its limit, is out of it, once it
-                is measured twice more: up to 82 minutes.
+                is measured twice more: up to 92 minutes.
   memory        The compression of the memory, with a swap disk and without. It
                 takes about 4 minutes and needs 2 GiB of free memory.
   network       The network, by cable and by Wi-Fi. It takes about 25 minutes.
-  server        A server at rest, against a plain NixOS. It takes about 12
-                minutes and 9 GiB of free memory.
+  server        A server at rest, by SSH and after a restart, against a plain
+                NixOS. It takes about 17 minutes and 9 GiB of free memory.
 
 Options:
   --run FILE  Write the run to FILE too, for task history:add, or to FILE.red
@@ -92,8 +92,7 @@ main() {
 
   local -r results_dir=${MODULE_DIR}/benchmarks/results
 
-  [[ -r /dev/kvm && -w /dev/kvm ]] \
-    || die "${EX_UNAVAILABLE}" '/dev/kvm is not readable and writable: KVM is off, or this user may not use it'
+  need_kvm
 
   [[ -f ${results_dir}/${benchmark}.jsonl && -r ${results_dir}/${benchmark}.jsonl ]] \
     || die "${EX_CONFIG}" "readable history not found: ${results_dir}/${benchmark}.jsonl"

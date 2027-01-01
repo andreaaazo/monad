@@ -11,7 +11,9 @@
 }:
 let
   programs = lib.makeScope pkgs.newScope (_: {
-    buildGoModule = program: pkgs.buildGoModule (program // { version = "next"; });
+    buildGoModule.override =
+      changed: program:
+      pkgs.buildGoModule.override changed (program // { version = "next"; });
   });
 
   next = extendModules {
@@ -27,7 +29,7 @@ let
   inputs = pkgs.writeText "inputs" (
     builtins.toJSON (
       map (built: built.drvAttrs) [
-        (pkgs.callPackage ../program { })
+        (pkgs.callPackage ../program { programs = [ "monad-boot" ]; })
         (pkgs.callPackage ../program/archive.nix { })
         config.environment.etc."dbus-1".source
         config.environment.etc."systemd/system".source

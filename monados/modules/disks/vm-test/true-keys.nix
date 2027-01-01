@@ -7,10 +7,10 @@ let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
   sizes = {
-    a = 3072;
-    b = 5288;
-    c = 4608;
-    d = 4608;
+    a = 5120;
+    b = 7336;
+    c = 6656;
+    d = 6656;
   };
 
   disk = type: set: serial: {
@@ -37,10 +37,11 @@ in
         (disk "hdd" "large" "c")
       ];
       systemSize = 512;
-      partner = "/dev/disk/by-id/virtio-b";
-      partnerSize = 600;
+      partner = {
+        device = "/dev/disk/by-id/virtio-b";
+        size = 600;
+      };
       fastStack = "md";
-      alone = false;
     };
   };
 

@@ -44,11 +44,8 @@ let
 in
 {
   testFollowsTwoServersThatProveWhoTheyAreWhateverTheDate = {
-    expr =
-      let
-        inherit ((machine { }).config) services;
-      in
-      {
+    expr = onEachRole (
+      { services, ... }: {
         inherit (services.chrony)
           enable
           enableNTS
@@ -58,26 +55,59 @@ in
         lines = lib.splitString "\n" (lib.trim services.chrony.extraConfig);
         steps = services.chrony.initstepslew.enabled;
         timesyncd = services.timesyncd.enable;
+      }
+    );
+    expected =
+      let
+        clock = {
+          enable = true;
+          enableNTS = true;
+          extraFlags = [ ];
+          lines = [
+            "pool any.time.nl iburst maxdelay 1 maxntsretry 10 maxsources 1 maxunreach 1 nts"
+            "pool nts.netnod.se iburst maxdelay 1 maxntsretry 10 maxsources 1 maxunreach 1 nts"
+            "pool ptbtime1.ptb.de iburst maxdelay 1 maxntsretry 10 maxsources 1 maxunreach 1 nts"
+            "pool time.cloudflare.com iburst maxdelay 1 maxntsretry 10 maxsources 1 maxunreach 1 nts"
+            "maxdrift 500"
+            "minsources 2"
+            "nocerttimecheck 1"
+            "nosystemcert"
+            "ntstrustedcerts /etc/ssl/certs/ca-certificates.crt"
+            "rtcsync"
+          ];
+          servers = [ ];
+          steps = false;
+          timesyncd = false;
+        };
+      in
+      {
+        cloud = clock;
+        server = clock;
+        workstation = clock;
       };
-    expected = {
-      enable = true;
-      enableNTS = true;
-      extraFlags = [ ];
-      lines = [
-        "pool any.time.nl iburst maxntsretry 10 maxsources 1 nts"
-        "pool nts.netnod.se iburst maxntsretry 10 maxsources 1 nts"
-        "pool ptbtime1.ptb.de iburst maxntsretry 10 maxsources 1 nts"
-        "pool time.cloudflare.com iburst maxntsretry 10 maxsources 1 nts"
-        "minsources 2"
-        "nocerttimecheck 1"
-        "nosystemcert"
-        "ntstrustedcerts /etc/ssl/certs/ca-certificates.crt"
-        "rtcsync"
-      ];
-      servers = [ ];
-      steps = false;
-      timesyncd = false;
-    };
+  };
+
+  testStepsTheClockOfARunningMachineInTheCloudAlone = {
+    expr = onEachRole (config: {
+      inherit (config.services.chrony.makestep) enable limit threshold;
+    });
+    expected =
+      let
+        atAStart = {
+          enable = true;
+          limit = 3;
+          threshold = 0.1;
+        };
+      in
+      {
+        cloud = {
+          enable = true;
+          limit = -1;
+          threshold = 30;
+        };
+        server = atAStart;
+        workstation = atAStart;
+      };
   };
 
   testFindsThreeTimeServersWithNoDnsByIPv4AndByIPv6 = {
@@ -102,23 +132,63 @@ in
   };
 
   testSendsEveryNameToQuad9OverTls = {
-    expr = { inherit ((machine { }).config.services.resolved) enable settings; };
-    expected = {
-      enable = true;
-      settings.Resolve = {
-        DNS = [
-          "9.9.9.9#dns.quad9.net"
-          "149.112.112.112#dns.quad9.net"
-          "2620:fe::fe#dns.quad9.net"
-          "2620:fe::9#dns.quad9.net"
-        ];
-        DNSOverTLS = true;
-        DNSSEC = false;
-        Domains = [ "~." ];
-        LLMNR = false;
-        MulticastDNS = false;
+    expr = onEachRole (
+      { services, ... }: { inherit (services.resolved) enable settings; }
+    );
+    expected =
+      let
+        resolver = {
+          enable = true;
+          settings.Resolve = {
+            DNS = [
+              "9.9.9.9#dns.quad9.net"
+              "149.112.112.112#dns.quad9.net"
+              "2620:fe::fe#dns.quad9.net"
+              "2620:fe::9#dns.quad9.net"
+            ];
+            DNSOverTLS = true;
+            DNSSEC = false;
+            Domains = [ "~." ];
+            LLMNR = false;
+            MulticastDNS = false;
+          };
+        };
+      in
+      {
+        cloud = resolver;
+        server = resolver;
+        workstation = resolver;
       };
-    };
+  };
+
+  testLeavesOutTheRegistryOfMachines = {
+    expr = onEachRole (
+      config:
+      lib.unique (
+        lib.filter
+          (
+            name:
+            lib.elem name [
+              "dbus-org.freedesktop.machine1.service"
+              "systemd-journald.socket"
+              "systemd-machined.service"
+              "systemd-machined.socket"
+            ]
+          )
+          (
+            lib.splitString " " config.environment.etc."systemd/system".source.buildCommand
+          )
+      )
+    );
+    expected =
+      let
+        withoutIt = [ "systemd-journald.socket" ];
+      in
+      {
+        cloud = withoutIt;
+        server = withoutIt;
+        workstation = withoutIt;
+      };
   };
 
   testLeavesTheMemoryOfTheClockToTheKernel = {
@@ -217,6 +287,7 @@ in
       };
     expected = {
       announced = {
+        Token = "prefixstable";
         UseGateway = false;
         UseRedirect = false;
         UseRoutePrefix = false;
@@ -267,7 +338,7 @@ in
   testAnswersAnywhere = {
     expr = answers example;
     expected = {
-      announced = { };
+      announced.Token = "prefixstable";
       asked = null;
       dhcpV4Config.SendHostname = false;
       dhcpV6Config.SendHostname = false;
@@ -275,6 +346,48 @@ in
       routes = [ ];
       routingPolicyRules = [ ];
     };
+  };
+
+  testShowsSitesAnAddressThatDiesOnAWorkstationAlone = {
+    expr = onEachRole (
+      config:
+      lib.mapAttrs (
+        _: network:
+        network.networkConfig // { Token = network.ipv6AcceptRAConfig.Token or null; }
+      ) config.systemd.network.networks
+    );
+    expected =
+      let
+        stays = {
+          "99-ethernet-default-dhcp" = {
+            DHCP = "yes";
+            IPv6PrivacyExtensions = false;
+            Token = "prefixstable";
+          };
+          "99-wireless-client-dhcp" = {
+            DHCP = "yes";
+            IPv6PrivacyExtensions = "kernel";
+            Token = null;
+          };
+        };
+      in
+      {
+        cloud = stays;
+        server = stays;
+        workstation = {
+          "99-ethernet-default-dhcp" = {
+            DHCP = "yes";
+            IPv6PrivacyExtensions = true;
+            Token = "prefixstable";
+          };
+          "99-wireless-client-dhcp" = {
+            DHCP = "yes";
+            IPv6LinkLocalAddressGenerationMode = "random";
+            IPv6PrivacyExtensions = true;
+            Token = "prefixstable";
+          };
+        };
+      };
   };
 
   testKeepsTheWifiToAWorkstation = {
@@ -321,7 +434,9 @@ in
 
   testOpensNoPortButTheOneOfSshOnAServer = {
     expr = onEachRole (config: {
+      inherit (config.networking) enableIPv6;
       inherit (config.networking.firewall)
+        allowPing
         allowedTCPPortRanges
         allowedTCPPorts
         allowedUDPPortRanges
@@ -336,12 +451,14 @@ in
     expected =
       let
         closed = {
+          allowPing = true;
           allowedTCPPortRanges = [ ];
           allowedTCPPorts = [ ];
           allowedUDPPortRanges = [ ];
           allowedUDPPorts = [ ];
           checkReversePath = "loose";
           enable = true;
+          enableIPv6 = true;
           extraInputRules = "";
           interfaces = { };
           trustedInterfaces = [ "lo" ];

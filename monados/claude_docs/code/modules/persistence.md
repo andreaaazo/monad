@@ -14,12 +14,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema |
 | `state.nix` | what always survives, the bind mounts, the refused paths, the root where nothing is mounted |
-| `etc.nix` | the read-only `/etc`, the assertions on what it needs, and the machine id |
+| `etc.nix` | the read-only `/etc`, the assertions on what it needs, the machine id, no wait between mounts: `persistence/mounts.md` |
 | `folders.nix` | the workaround for the folders of the system |
 | `home.nix` | the folders of a home: owners, binds, what is refused |
-| `crashes.nix` | the memory of a crashed program, which is not kept |
+| `crashes.nix` | what a crash leaves |
 | `tests.nix` | the unit tests of each refusal, the assertions of `/etc`, crashes, the owners of a home |
-| `vm-test/` | the folders and the machine id across the first boot, a reboot and the switches; `nixos-enter` as an installation runs it |
+| `vm-test/` | folders, machine id and two crashes across the first boot, a reboot and the switches; `nixos-enter` as an installation runs it |
 
 ## How it works
 
@@ -34,21 +34,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Always kept: `/var/lib/nixos`, `/var/lib/systemd`, `/var/log`, `/etc/machine-id`. A
   slice adds its own. The stamps of the timers are in `/var/lib/systemd`, so one missed
   while off starts at the next boot.
-- `Coredump.Storage = "none"`: the memory of a crashed program holds passwords, and by
-  default survives a reboot. The journal gets the stack trace (trial); `gdb` needs
-  `external` and another crash.
+- The entry of a crash holds the program's name, user and signal; the kernel's line and its unit's stay
+  (trial). What would write the rest sees no journal. Why, and how the trace returns:
+  ADR 0250.
 - `/etc/machine-id` is bound by a mount in the initrd, from a file that is `uninitialized`
   until `systemd-machine-id-commit.service` ends: a reboot before it changes the id
   (trial).
-- impermanence cannot bind it: its `touch` fails on a read-only `/etc`.
-- `directories` and `files` refuse a path in `/etc`, where the mount unit fails (trial), in
+- impermanence cannot: its `touch` fails on a read-only `/etc`.
+- `directories` refuses a path in `/etc`, where the mount unit fails (trial), in
   `/nix` or under the root, which already survive.
 - A read-only `/etc` needs `systemd-resolved`, a fixed `time.timeZone` and
   `users.mutableUsers = false` (pinned source, `etc-overlay-immutable.nix`). The slice
   asserts them: others own them.
-- A bind mount keeps the flags of its source, so a directory bound from `@persist`
-  is `noexec`, `nosuid` and `nodev`; the directories of a home come from `@home`, which
-  is not `noexec`.
+- A bind mount keeps the flags of its source: a directory from `@persist` is `noexec`, `nosuid` and `nodev`; those of a home,
+  from `@home`, are not `noexec`.
 - A workaround, by principle 8: impermanence names the owner of a new directory in `chown`, in
   an activation script; `userborn.service` creates the accounts later. In the chroot of an
   installation and in the initrd of a first boot each `chown` failed, `root:root` too. So
@@ -75,7 +74,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A switch runs it again when its unit changed, by the list or nixpkgs, or failed. Until then a
   folder taken from the list stays bound, and nothing says that one the person moved took its
   bind along.
-- Refused: a kept folder inside another; a path of `directories` or `files` that is, holds or is
+- Refused: a kept folder inside another; a path of `directories` that is, holds or is
   in a home; `home.persistence`, which impermanence adds to home-manager, and which failed (trial).
 
 ## Rejected

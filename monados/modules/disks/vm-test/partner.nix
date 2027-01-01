@@ -13,11 +13,11 @@ let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
   sizes = {
-    a = 3072;
-    b = 3752;
-    c = 3072;
-    d = 2752;
-    e = 3072;
+    a = 5120;
+    b = 5800;
+    c = 5120;
+    d = 4800;
+    e = 5120;
   };
 
   disk = type: set: serial: {
@@ -35,7 +35,6 @@ let
   shape = {
     systemSize = 512;
     fastStack = "md";
-    alone = false;
   };
 in
 {
@@ -58,8 +57,10 @@ in
       shape
       // {
         inherit disks;
-        partner = "/dev/disk/by-id/virtio-b";
-        partnerSize = 446;
+        partner = {
+          device = "/dev/disk/by-id/virtio-b";
+          size = 446;
+        };
       }
     );
 
@@ -68,7 +69,6 @@ in
       // {
         disks = disks ++ [ (disk "nvme" "fast" "e") ];
         partner = null;
-        partnerSize = null;
       }
     );
   };

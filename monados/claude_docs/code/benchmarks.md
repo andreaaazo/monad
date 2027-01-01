@@ -17,6 +17,7 @@ package. What each measures: its slice's doc
 
 | File | What it holds |
 | --- | --- |
+| `clock.py` | the clock of the processor |
 | `history.py` | when a run opens an entry, and its page |
 | `ruler.nix` | the hashes of the ruler |
 | `compare.py` | two commits side by side (`claude_docs/topics/ci/compare.md`) |
@@ -52,18 +53,18 @@ package. What each measures: its slice's doc
 - `scripts/bench/` is the list the others are checked against, by `tests.nix` and
   `../tools/maps/templates/benchmarks.tmpl`: a miss fails `task check`, also in the
   matrix of `../.github/workflows/monados.yml` and the table of `../CONTRIBUTING.md`.
-- Rejected: the matrix derived from the flake: benchmarks seldom come and go.
+- Rejected: that matrix from the flake: they seldom change.
 
 ## The test
 
 - Two files (the user decided): `machines.nix` has the machines, `measures.py` what is
   measured and the table; a long one keeps the table and imports a file a topic, as
   `network`; a second benchmark names its own after its part, as `server.nix`, and may
-  import `measures.py`. Nix only adds the line that calls it.
+  import `measures.py`.
 - What the Python needs is in `/etc/benchmark.json` of each machine, from the evaluated
   configuration.
-- A rule that needs no machine has its unit tests beside it, in `test_<file>.py`, which
-  `test:unit` finds; the test adds `benchmarks/` to its path, since
+- What needs no machine, the step that turns a run red too, has unit tests beside it, in
+  `test_<file>.py`, which `test:unit` finds; each adds `benchmarks/` to its path:
   `python -I` reads no `PYTHONPATH`.
 - The driver checks the script with ty and Ruff, and `tests/python.nix` the types of what it
   imports, with no package but the driver, only when it is built, after the merge
@@ -95,7 +96,7 @@ package. What each measures: its slice's doc
 - An entry is added only when something happened (the user decided): a setting changed,
   read by Nix from the evaluated machines; the list of the measures changed; a `fixed`
   result moved; or the ruler changed, and then none is better or worse (ADR 0256).
-- The ruler: the hashes of what the test reads, by `ruler.nix`, and each version named `… written`.
+- The ruler: hashes of what the test reads, by `ruler.nix`, never of nothing, and each version `… written`.
 - A `fixed` result does not depend on speed, as space, fragments, yes and no; it moved when
   the samples of two runs do not overlap and the medians differ by 10%, or by `least`. One
   that starts or stops being `fixed` follows its new rule. The others open no entry: they are

@@ -8,6 +8,8 @@
 package trial
 
 import (
+	"fmt"
+	"io/fs"
 	"net"
 	"os"
 	"os/exec"
@@ -159,6 +161,24 @@ func (device *Device) Read(place string) string {
 	return string(content)
 }
 
+// Rests lets two hours pass over each object that the history holds.
+func (device *Device) Rests() {
+	device.tb.Helper()
+
+	then := time.Now().Add(-2 * time.Hour)
+	objects := filepath.Join(device.State, past, "objects")
+	err := filepath.WalkDir(objects, func(file string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+
+		return os.Chtimes(file, then, then)
+	})
+	if err != nil {
+		device.tb.Fatal(err)
+	}
+}
+
 // Secret is the file of its private key, for a story that no program of the folder tells.
 func (device *Device) Secret() string { return device.secret }
 
@@ -296,6 +316,16 @@ func Fill(tb testing.TB, folder string, contents map[string]string) {
 	}
 }
 
+// Lock is a flake.lock that names a release of monadOS: its commit, and when that was made.
+func Lock(revision string, made int64) string {
+	return fmt.Sprintf(
+		`{"nodes":{"monad":{"locked":{"lastModified":%d,"rev":%q}},"root":{"inputs":`+
+			`{"monad":"monad"}}},"root":"root","version":7}`,
+		made,
+		revision,
+	)
+}
+
 // Nix is the one of this machine, with a store in its memory and nothing of its settings.
 func Nix(tb testing.TB) string {
 	tb.Helper()
@@ -307,9 +337,14 @@ func Nix(tb testing.TB) string {
 		tb.Fatal(err)
 	}
 	apart := tb.TempDir()
+	stand := Stand(tb, name, "../trial/testdata/stand", "NIX_CONF_DIR="+apart+" NIX_STATE_DIR="+
+		apart+" NIX_REMOTE='dummy://?read-only=false' exec "+filepath.Dir(nix)+
+		"/\"${0##*/}\" \"$@\"\n")
+	if err = os.Symlink(name, stand+"-instantiate"); err != nil {
+		tb.Fatal(err)
+	}
 
-	return Stand(tb, name, "../trial/testdata/stand", "NIX_CONF_DIR="+apart+" NIX_STATE_DIR="+
-		apart+" NIX_REMOTE='dummy://?read-only=false' exec "+nix+" \"$@\"\n")
+	return stand
 }
 
 // Stand is a program of that name that does what the story, in sh, says. The file that

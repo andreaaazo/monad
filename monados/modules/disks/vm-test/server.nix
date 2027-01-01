@@ -12,7 +12,7 @@
 let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
-  sizes = lib.genAttrs [ "a" "b" "c" ] (_: 6144);
+  sizes = lib.genAttrs [ "a" "b" "c" ] (_: 8192);
 
   nvme = serial: {
     device = "/dev/disk/by-id/virtio-${serial}";
@@ -29,9 +29,7 @@ let
       ];
       systemSize = 1536;
       partner = null;
-      partnerSize = null;
       fastStack = "btrfs";
-      alone = false;
     };
 in
 {

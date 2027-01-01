@@ -165,7 +165,7 @@ def partitions(
 ) -> None:
     machine.succeed(
         "sgdisk --align-end"
-        f" --new=1:0:+2048M --typecode=1:EF00 --change-name=1:esp-{n}"
+        f" --new=1:0:+4096M --typecode=1:EF00 --change-name=1:esp-{n}"
         f" --new=2:0:+{system}M --change-name=2:system-{n}"
         f" --new=3:0:0 --change-name=3:data-{n}"
         f" /dev/disk/by-id/virtio-{serial}",
@@ -432,6 +432,18 @@ def until(command: str, condition: str) -> str:
     return (
         f"({command}) >&2 & timeout {WAIT.seconds} sh -c"
         f" 'until {condition}; do sleep 0.01; done'"
+    )
+
+
+def wiping(command: str, condition: str) -> str:
+    device = (
+        "grep --files-with-matches temporary-cryptsetup /sys/block/dm-*/dm/name"
+    )
+    return until(
+        command,
+        f"{{ grep drawn {REPLACES} && {condition} && named=$({device})"
+        " && cmp --bytes=131072 /dev/zero /dev/$(echo $named | cut -d / -f 4);"
+        " } >/dev/null 2>&1",
     )
 
 

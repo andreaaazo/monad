@@ -143,8 +143,10 @@
               (hdd "fast" "a")
               (hdd "none" "b" // { type = "nvme"; })
             ];
-            partner = "/dev/disk/by-id/ata-b";
-            partnerSize = 2600;
+            partner = {
+              device = "/dev/disk/by-id/ata-b";
+              size = 2600;
+            };
             fastStack = "md";
           }).config
           )
@@ -207,8 +209,10 @@
                 (disk "nvme" "none" "b")
                 (disk "ssd" "none" "c")
               ];
-              partner = "/dev/disk/by-id/ata-b";
-              partnerSize = 2600;
+              partner = {
+                device = "/dev/disk/by-id/ata-b";
+                size = 2600;
+              };
               fastStack = "md";
             };
           in
@@ -278,8 +282,10 @@
             (hdd "none" "d")
             (hdd "large" "e")
           ];
-          partner = "/dev/disk/by-id/ata-b";
-          partnerSize = 2600;
+          partner = {
+            device = "/dev/disk/by-id/ata-b";
+            size = 2600;
+          };
           fastStack = "md";
         };
       in
@@ -366,8 +372,10 @@
               (hdd "none" "a")
               (nvme "b")
             ];
-            partner = "/dev/disk/by-id/ata-a";
-            partnerSize = 2600;
+            partner = {
+              device = "/dev/disk/by-id/ata-a";
+              size = 2600;
+            };
             fastStack = "md";
           })
           config

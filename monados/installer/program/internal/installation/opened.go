@@ -380,7 +380,8 @@ func (todo *job) copiesOf(set string) []*held {
 func (todo *job) refuse(copies []*held) error {
 	var refusal error
 	for _, disk := range todo.allDisks() {
-		if disk.Monados && len(disk.Parts) == 0 && todo.action != openAction {
+		isOfWorkstation := disk.Monados && !disk.Cloud && len(disk.Parts) == 0
+		if isOfWorkstation && todo.action != openAction {
 			todo.reasons[disk.Details] = workReason
 			refusal = errWorkstation
 		}
@@ -401,7 +402,7 @@ func (todo *job) refuse(copies []*held) error {
 func (todo *job) sayDisks(use string, used []*held) error {
 	var here, left []string
 	for _, disk := range todo.allDisks() {
-		told := tell(disk.String(), &disk) + todo.reasons[disk.Details]
+		told := disk.Told(disk.String()) + todo.reasons[disk.Details]
 		if slices.ContainsFunc(used, func(one *held) bool {
 			return one.disk.Details == disk.Details
 		}) {

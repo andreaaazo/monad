@@ -16,7 +16,7 @@ The menu, the slots and the keys: `claude_docs/code/modules/boot/server.md`.
 | `bios.nix`, `bios.sh` | `monad-boot-bios`, which writes what BIOS loads |
 | `bios.cfg` | what the core reads first |
 | `entries.nix` | an `efibootmgr` that by BIOS does nothing, not fails |
-| `seal.nix`, `menu.nix` | the step `bios`; the disk that a start may write |
+| `seal.nix`, `align.nix` | the step `bios`; the disk that a start may write |
 
 ## What is on the disk
 

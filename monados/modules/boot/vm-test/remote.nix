@@ -18,16 +18,7 @@ let
 
   keys = import (hostPkgs.path + "/nixos/tests/ssh-keys.nix") hostPkgs;
 
-  second =
-    hostPkgs.runCommand "second"
-      {
-        nativeBuildInputs = [
-          (hostPkgs.python3.withPackages (python: [ python.cryptography ]))
-        ];
-      }
-      ''
-        python3 ${./key.py} >"$out"
-      '';
+  second = hostPkgs.path + "/nixos/tests/initrd-network-ssh/ssh_host_ed25519_key";
 
   source = import ./source.nix { inherit lib; };
 
@@ -73,6 +64,8 @@ let
 
   older = builtins.hashString "sha1" newest;
 
+  tag = "monados-20261231.${lib.substring 0 12 newest}";
+
   lock = builtins.toJSON {
     nodes = {
       monad =
@@ -107,9 +100,7 @@ let
           -keyout "$out/key" -out "$out/certificate"
       '';
 
-  packages = {
-    inherit ((lib.importJSON ../../../flake.lock).nodes.nixpkgs.locked) narHash rev;
-  };
+  inherit ((lib.importJSON ../../../flake.lock).nodes.nixpkgs.locked) rev;
 
   nixpkgs = lib.findFirst (
     source: source == toString hostPkgs.path
@@ -119,12 +110,13 @@ let
     mkdir --parents "$out/repos/andreaaazo/monad/commits" "$out/andreaaazo/monad/archive" \
       "$out/NixOS/nixpkgs/archive"
     echo '{"sha":"${newest}","commit":{"tree":{"sha":"${newest}"}}}' \
-      >"$out/repos/andreaaazo/monad/commits/stable"
+      | tee "$out/repos/andreaaazo/monad/commits/stable" \
+      >"$out/repos/andreaaazo/monad/commits/${tag}"
     tar --create --gzip --file "$out/andreaaazo/monad/archive/${newest}.tar.gz" \
       --directory ${repository} --transform 's|^[.]|monad|' .
     ln --symbolic ${newest}.tar.gz "$out/andreaaazo/monad/archive/${older}.tar.gz"
     tar --create --directory ${builtins.storeDir} ${baseNameOf nixpkgs} \
-      | gzip --fast >"$out/NixOS/nixpkgs/archive/${packages.rev}.tar.gz"
+      | gzip --fast >"$out/NixOS/nixpkgs/archive/${rev}.tar.gz"
   '';
 
   reaches = address: {
@@ -170,7 +162,7 @@ in
           nix = {
             enable = true;
             folder = false;
-            nixpkgs = packages;
+            leftovers = true;
             part = {
               fields = [ "sshKeys" ];
               files = {
@@ -180,8 +172,6 @@ in
               hosts.monados = ../../../tests/server.nix;
               people.alice = ./person.nix;
             };
-            sources = false;
-            tools = false;
           };
           secrets = {
             enable = true;
@@ -197,6 +187,8 @@ in
         nix.settings.substituters = lib.mkForce [ ];
 
         specialisation = lib.mkForce { };
+
+        system.nixos.revision = lib.mkOverride 40 rev;
 
         system.build = {
           next =
@@ -328,6 +320,7 @@ in
           folder="${folder}",
           older="${older}",
           newest="${newest}",
+          tag="${tag}",
           key="${../../secrets/vm-test/key.txt}",
           public="${../../secrets/vm-test/key.pub}",
           second="${second}",

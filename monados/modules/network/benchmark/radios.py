@@ -7,6 +7,7 @@ import json
 import re
 import time
 from dataclasses import dataclass
+from ipaddress import IPv6Interface
 from itertools import pairwise
 from typing import TYPE_CHECKING
 
@@ -36,12 +37,23 @@ NEAR = "02:00:00:00:01:00"
 UPSTAIRS = "02:00:00:00:02:00"
 SERVER = "10.2.0.2"
 
+ASKED = "ip netns exec ap nft"
+DHCPV6_IDENTIFIER = r"DHCPSOLICIT\S* (\S+)"
+
 
 @dataclass(frozen=True, kw_only=True)
 class Identity:
     mac: str
     dhcp: set[str]
     link_local: set[str]
+
+    def tells(self, mac: str) -> bool:
+        first, *others = bytes.fromhex(mac.replace(":", ""))
+        told = bytes([first ^ 2, *others[:2], 0xFF, 0xFE, *others[2:]])
+        return any(
+            IPv6Interface(address).packed.startswith(told, 8)
+            for address in self.link_local
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -115,6 +127,21 @@ def line(machine: BaseMachine, rule: str) -> None:
     machine.succeed(f"ip netns exec ap tc qdisc add dev line root netem {rule}")
 
 
+def names_in_clear(machine: BaseMachine) -> int:
+    told = machine.succeed(f"{ASKED} list chain inet asked in_clear")
+    [packets] = re.findall(r"counter packets (\d+) ", told)
+    return int(packets)
+
+
+def hides_lookups(machine: BaseMachine) -> bool:
+    asked = names_in_clear(machine)
+    machine.succeed(f"echo > /dev/udp/{SERVER}/53; sleep 1")
+    if names_in_clear(machine) == asked:
+        message = f"{machine.name}: a name asked of {SERVER} is not counted"
+        raise AssertionError(message)
+    return not asked
+
+
 def build_networks(machine: BaseMachine) -> None:
     machine.wait_for_unit("multi-user.target")
     machine.succeed(
@@ -137,6 +164,11 @@ def build_networks(machine: BaseMachine) -> None:
         "ip -n server link set line up",
         "ip -n server route add default via 10.2.0.1",
         "ip netns exec ap sysctl --write net.ipv4.ip_forward=1",
+        f"{ASKED} add table inet asked",
+        f"{ASKED} add chain inet asked in_clear"
+        " '{ type filter hook prerouting priority raw; }'",
+        f"{ASKED} add rule inet asked in_clear"
+        " meta l4proto '{ tcp, udp }' th dport 53 counter",
         "iw dev wlan0 set power_save on",
     )
     signal(machine, 2, WEAKER)
@@ -163,9 +195,12 @@ def identity(machine: BaseMachine) -> Identity:
     link_local = machine.succeed(
         "ip -6 -oneline address show dev wlan0 scope link"
     )
+    if not (dhcp := set(re.findall(DHCPV6_IDENTIFIER, network_log(machine)))):
+        message = f"{machine.name} asked no address by DHCPv6"
+        raise AssertionError(message)
     return Identity(
         mac=machine.succeed("cat /sys/class/net/wlan0/address").strip(),
-        dhcp=set(re.findall(r"DHCPSOLICIT\S* (\S+)", network_log(machine))),
+        dhcp=dhcp,
         link_local=set(re.findall(r"fe80::\S+", link_local)),
     )
 
@@ -292,7 +327,7 @@ def measure(machine: BaseMachine) -> Connected:
         asleep="Power save: on" in power_save,
         hides_name=f"client provides name: {machine.name}" not in requests,
         hides_mac=real_mac not in requests,
-        hides_lookups="query[" not in requests,
+        hides_lookups=hides_lookups(machine),
         identity=identity(machine),
         latencies=ping(
             machine,

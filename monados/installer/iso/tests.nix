@@ -22,11 +22,40 @@ let
       ./.
       {
         _file = toString ./tests.nix;
-        _module.args = { inherit server; };
+        _module.args = {
+          inherit (packages) installer;
+          inherit server;
+        };
         nixpkgs.hostPlatform = "x86_64-linux";
       }
     ];
   };
+
+  contents =
+    (import ./offline.nix {
+      inherit lib reference server;
+      sources = [ ];
+    }).isoImage.storeContents;
+
+  carries = content: lib.elem "${content}" (map toString contents);
+
+  carriedInputs = lib.filter (
+    content:
+    lib.isDerivation content && lib.hasPrefix "inputDerivation" content.name
+  ) contents;
+
+  namedIn =
+    value:
+    lib.concatLists (
+      lib.mapAttrsToList (
+        recipe:
+        {
+          outputs ? [ ],
+          ...
+        }:
+        map (output: "${recipe}^${output}") outputs
+      ) (builtins.getContext (builtins.toJSON value))
+    );
 
   programOf =
     revision: reference:
@@ -35,7 +64,7 @@ let
       inherit (iso) config pkgs;
       choices = { };
       data = "/data";
-      installer = null;
+      inherit (packages) installer;
       repository = "/repository";
       inherit (iso._module.args) schema;
     };
@@ -65,11 +94,54 @@ let
       lib.filesystem.listFilesRecursive data
     );
 
+  taking =
+    packages:
+    let
+      machine = {
+        config = {
+          boot.initrd.systemd.contents = { };
+          environment.systemPackages = packages;
+          system = {
+            build = {
+              diskoScript = null;
+              initialRamdisk.overrideAttrs = _: { inputDerivation = null; };
+              toplevel = null;
+            };
+            path.inputDerivation = null;
+          };
+        };
+        extendModules = _: machine;
+      };
+    in
+    machine;
+
+  startless =
+    machine:
+    machine.extendModules {
+      modules = [
+        { system.build.initialRamdisk = lib.mkForce iso.pkgs.emptyDirectory; }
+      ];
+    };
+
   sectionOf =
     title:
     lib.head (
       lib.splitString "\n## " (
         lib.last (lib.splitString "\n## ${title}\n" (builtins.readFile ../README.md))
+      )
+    );
+
+  readBy =
+    struct:
+    let
+      source = builtins.readFile ../program/internal/installation/image.go;
+      after = lib.last (lib.splitString "\ntype ${struct} struct {\n" source);
+    in
+    lib.sort lib.lessThan (
+      lib.concatLists (
+        lib.filter lib.isList (
+          builtins.split "json:\"([^\",]+)" (lib.head (lib.splitString "\n}\n" after))
+        )
       )
     );
 
@@ -152,6 +224,17 @@ in
     expected = [ "zstd -Xcompression-level 6" ];
   };
 
+  testAsksNoCacheForWhatItLacks = {
+    expr = lib.filter (lib.hasInfix "substitute") (
+      lib.splitString "\n" iso.config.environment.etc."nix/nix.conf".source.text
+    );
+    expected = [
+      "substitute = true"
+      "substituters = "
+      "trusted-substituters = "
+    ];
+  };
+
   testCarriesWhatMakesEachFileAndCheckOfTheHome = {
     expr =
       let
@@ -177,16 +260,7 @@ in
                 xdg.configFile.example.source = example "setting";
               };
           };
-          server = {
-            config = {
-              boot.initrd.systemd.contents = { };
-              environment.systemPackages = [ ];
-              system.build = {
-                diskoScript = null;
-                toplevel = null;
-              };
-            };
-          };
+          server = taking [ ];
           sources = [ ];
         };
       in
@@ -205,27 +279,33 @@ in
 
   testCarriesTheWholeSystemOfEachRoleAndItsFormat = {
     expr =
-      let
-        carried =
-          map toString
-            (import ./offline.nix {
-              inherit lib reference server;
-              sources = [ ];
-            }).isoImage.storeContents;
-        carries = content: lib.elem "${content}" carried;
-      in
       map
-        ({ config, ... }: {
-          role = lib.attrNames config.monad.host.role;
-          format = carries config.system.build.diskoScript;
-          packages = lib.all (
-            package: lib.any (output: carries package.${output}) package.outputs
-          ) config.environment.systemPackages;
-          start = lib.all (content: content.source == null || carries content.source) (
-            lib.attrValues config.boot.initrd.systemd.contents
-          );
-          system = carries config.system.build.toplevel;
-        })
+        (
+          { config, pkgs, ... }@machine:
+          let
+            initrd = config.system.build.initialRamdisk;
+            held = lib.concatMap (input: namedIn input.drvAttrs) (
+              lib.filter (input: input.name == "inputDerivation-${initrd.name}") carriedInputs
+            );
+          in
+          {
+            role = lib.attrNames config.monad.host.role;
+            built = carries initrd;
+            format = carries config.system.build.diskoScript;
+            initrdLacks = lib.subtractLists held (namedIn {
+              inherit (initrd) compress nativeBuildInputs;
+              inherit (pkgs) stdenvNoCC;
+            });
+            packages = lib.all (
+              package: lib.any (output: carries package.${output}) package.outputs
+            ) config.environment.systemPackages;
+            path = carries config.system.path.inputDerivation;
+            start = lib.all (content: content.source == null || carries content.source) (
+              lib.attrValues config.boot.initrd.systemd.contents
+            );
+            system = carries (startless machine).config.system.build.toplevel;
+          }
+        )
         [
           reference
           server
@@ -234,8 +314,11 @@ in
       map
         (role: {
           role = [ role ];
+          built = false;
           format = true;
+          initrdLacks = [ ];
           packages = true;
+          path = true;
           start = true;
           system = true;
         })
@@ -243,6 +326,137 @@ in
           "workstation"
           "server"
         ];
+  };
+
+  testCarriesNoCompilerAmongItsBuildTools = {
+    expr =
+      let
+        inherit (reference) pkgs;
+        tools = import ./closure.nix {
+          inherit lib pkgs;
+          sources = [ ];
+        } [ ];
+      in
+      lib.intersectLists (map toString tools) (
+        map toString [
+          pkgs.makeBinaryWrapper
+          pkgs.stdenv
+          pkgs.stdenv.cc
+        ]
+      );
+    expected = [ ];
+  };
+
+  testEachHostBuildsAnInitrdOfItsOwnSoNoneIsCarried = {
+    expr =
+      let
+        named =
+          name:
+          (machine { settings.networking.hostName = lib.mkForce name; })
+          .config.system.build.initialRamdisk.outPath;
+      in
+      named "attic" == named "web";
+    expected = false;
+  };
+
+  testCarriesOfAPackageTheOutputThatTheSystemTakes = {
+    expr =
+      let
+        inherit (iso.pkgs) libressl;
+        namesIn =
+          packages:
+          let
+            carried = map toString (
+              import ./closure.nix {
+                inherit lib;
+                inherit (iso) pkgs;
+                sources = [ ];
+              } [ (taking packages) ]
+            );
+          in
+          lib.filter (output: lib.elem "${libressl.${output}}" carried) libressl.outputs;
+      in
+      {
+        chosen = namesIn [ libressl.nc ];
+        whole = namesIn [ libressl ];
+      };
+    expected = {
+      chosen = [ "nc" ];
+      whole = [
+        "bin"
+        "man"
+      ];
+    };
+  };
+
+  testCarriesWhatBuildsTheCheckThatKeepsPerlOutOfAServer = {
+    expr =
+      let
+        inherit (server) pkgs;
+        tools = map toString (
+          import ./closure.nix {
+            inherit lib pkgs;
+            sources = [ ];
+          } [ ]
+        );
+        inherit (server.config.system.systemBuilderArgs.closureInfo) nativeBuildInputs;
+      in
+      map (tool: lib.elem "${lib.getDev tool}" tools) (
+        lib.filter (tool: lib.getName tool == "jq") nativeBuildInputs
+      );
+    expected = [ true ];
+  };
+
+  testHoldsNoProgramOfGrubWhichNixpkgsStillBrings = {
+    expr = {
+      held = lib.filter (lib.hasInfix "grub") (
+        map lib.getName iso.config.environment.systemPackages
+      );
+      brought = lib.any (
+        { file, value }:
+        lib.hasSuffix "/iso-image.nix" file && lib.elem iso.pkgs.grub2 value
+      ) iso.options.environment.systemPackages.definitionsWithLocations;
+    };
+    expected = {
+      held = [ ];
+      brought = true;
+    };
+  };
+
+  testCarriesNoInputsThatForgetWhatTheyName = {
+    expr = map (input: input.name) (
+      lib.filter (input: input.unsafeDiscardReferences.out or false) carriedInputs
+    );
+    expected = [ ];
+  };
+
+  testCarriesTheProgramThatWritesTheTextOfEtc = {
+    expr =
+      map
+        (
+          { config, pkgs, ... }:
+          let
+            etc = import "${inputs.nixpkgs}/nixos/modules/system/etc/etc.nix" {
+              inherit config lib;
+              pkgs = pkgs // {
+                runCommandLocal = _: _: lib.id;
+              };
+            };
+          in
+          map (program: carries (lib.head program)) (
+            lib.filter lib.isList (
+              builtins.split "(${builtins.storeDir}/[^/ ]+)/bin/" etc.config.system.build.etcMetadataImage
+            )
+          )
+        )
+        [
+          reference
+          server
+        ];
+    expected = [
+      [ true ]
+      [ true ]
+    ];
   };
 
   testShowsTheDisksOfEveryCardThatAServerKnows = {
@@ -338,6 +552,69 @@ in
     expected = iso.config.isoImage.volumeID;
   };
 
+  testWritesEachNameThatTheProgramReadsAndNoOther = {
+    expr = {
+      image = lib.attrNames written;
+      installed = lib.attrNames written.installed;
+      mounts = lib.unique (map lib.attrNames written.installed.mounts);
+    };
+    expected = {
+      image = readBy "Image";
+      installed = readBy "Installed";
+      mounts = [ (readBy "Mount") ];
+    };
+  };
+
+  testLetsNobodyInByTheNetwork = {
+    expr =
+      let
+        inherit (iso.config)
+          boot
+          networking
+          services
+          systemd
+          ;
+      in
+      {
+        firewall = {
+          inherit (networking.firewall)
+            allowedTCPPortRanges
+            allowedTCPPorts
+            allowedUDPPortRanges
+            allowedUDPPorts
+            enable
+            extraInputRules
+            interfaces
+            trustedInterfaces
+            ;
+        };
+        initrd = boot.initrd.network.enable;
+        sockets = lib.attrNames systemd.sockets;
+        sshd = services.openssh.enable;
+      };
+    expected = {
+      firewall = {
+        allowedTCPPortRanges = [ ];
+        allowedTCPPorts = [ ];
+        allowedUDPPortRanges = [ ];
+        allowedUDPPorts = [ ];
+        enable = true;
+        extraInputRules = "";
+        interfaces = { };
+        trustedInterfaces = [ "lo" ];
+      };
+      initrd = false;
+      sockets = [
+        "nix-daemon"
+        "systemd-journald-audit"
+        "systemd-networkd"
+        "systemd-networkd-varlink-metrics"
+        "systemd-pcrextend"
+      ];
+      sshd = false;
+    };
+  };
+
   testStartsFromAUsbStickByBiosAndByUefi = {
     expr = {
       inherit (iso.config.system.build.image)
@@ -416,9 +693,32 @@ in
     expected = builtins.unsafeDiscardStringContext server.config.boot.initrd.systemd.extraBin.monad-arrays;
   };
 
+  testOpensAServerByTheNameAndTheMountsOfAWorkstation = {
+    expr =
+      let
+        inherit (server.config) disko fileSystems;
+      in
+      {
+        inherit (disko.devices.mdadm.system.content) name;
+        mounts =
+          map
+            (path: {
+              inherit path;
+              inherit (fileSystems.${path}) device;
+              options = lib.concatStringsSep "," fileSystems.${path}.options;
+            })
+            [
+              "/nix"
+              "/persist"
+            ];
+      };
+    expected = { inherit (written.installed) mounts name; };
+  };
+
   testSaysWhereAnInstalledMachineKeepsItsKeys = {
     expr = written.installed;
     expected = {
+      key = "/persist/keys/age.txt";
       keys = "/persist/keys/sbctl";
       label = "disk-main-system";
       mounts = [
@@ -432,14 +732,8 @@ in
           options = "x-initrd.mount,noatime,compress=zstd:1,nosuid,nodev,noexec,subvol=@persist";
           path = "/persist";
         }
-        {
-          device = "/dev/mapper/system";
-          options = "noatime,compress=zstd:1,nosuid,nodev,subvol=@monad";
-          path = "/persist/monad";
-        }
       ];
       name = "system";
-      repository = "/persist/monad";
     };
   };
 
@@ -447,14 +741,24 @@ in
     expr =
       let
         inherit (written.installed) keys label name;
-        root = lib.elemAt written.installed.mounts 1;
-        subvolume = lib.last (lib.splitString "," root.options);
+        inherit (reference.config.disko.devices.disk.bulk.content.partitions) bulk;
+        kept = lib.tail written.installed.mounts;
+        lacks = title: lib.filter (words: !lib.hasInfix words (sectionOf title));
       in
-      lib.filter (words: !lib.hasInfix words (builtins.readFile ../README.md)) [
-        "cryptsetup open /dev/disk/by-partlabel/${label} ${name}`"
-        "mount --mkdir --options ${subvolume} ${root.device} /mnt`"
-        "sbctl reset --partial db --cert-files ${keys}/keys/db/db.pem`"
-        "sbctl reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
+      lacks "A Machine with Secure Boot On Does Not Start" (
+        [
+          "cryptsetup open /dev/disk/by-partlabel/${label} ${name}`"
+          "mount --mkdir --options ro,subvol=/ ${(lib.head kept).device} /mnt`"
+          "`${bulk.label}`"
+          "`${bulk.content.name}`"
+        ]
+        ++ map (
+          mount: "`/mnt/${lib.last (lib.splitString "subvol=" mount.options)}`"
+        ) kept
+      )
+      ++ lacks "Take the Keys of monadOS Out of the Firmware" [
+        "sbctl -- reset --partial db --cert-files ${keys}/keys/db/db.pem`"
+        "sbctl -- reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
       ];
     expected = [ ];
   };
@@ -490,6 +794,13 @@ in
         iso = filtered;
         pc = filtered;
       };
+  };
+
+  testTheFirstScreenSaysHowToTypeOnAnotherKeyboard = {
+    expr = lib.head (
+      lib.splitString "\n" (program null).services.getty.helpLine.content
+    );
+    expected = "This USB stick types as a \"us\" keyboard. For yours: loadkeys it, or de, fr, es";
   };
 
   testAMachineWithoutItsDiskNamesStepsThatTheStickHolds = {
@@ -602,6 +913,13 @@ in
             "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub" =
               "There run `ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub`, which prints the line";
           };
+          "modules/folder/program/internal/restore/asks.go" = {
+            "= \"no\"" = "Only after a `no` it takes the one of the server;";
+            "flake update " =
+              "if it then gives a command for `flake.lock`, type it before anything else.";
+            "Does someone else have a PC of yours, or may they have had one since" =
+              "whether someone else has a PC of yours, or may have had one since a day that it names.";
+          };
           "modules/health/greeting.nix" = {
             "clock, space: no fault" =
               "It is well when the first lines say `services, clock, space: no fault`,";
@@ -654,8 +972,11 @@ in
       [
         "install -m 600 <file of the second key> ~/server-second"
         enter
+        "sudo chmod g+w /var/lib/monad-folder"
+        "sudo pkill --signal KILL --uid monad-folder || true"
         "cp --recursive --no-preserve=mode --no-target-directory /etc/monad ~/monad"
         "cd ~/monad"
+        "rm --recursive --force devices"
         "cat people/<person>/person.nix"
         "sed --in-place '/ <lost> = /d' people/<person>/person.nix"
         "nh os test --update path:."
@@ -673,25 +994,54 @@ in
       ];
   };
 
-  testHoldsTheProgramsThatAskASetForItsParts = {
-    expr = {
-      btrfs =
-        lib.elem iso.pkgs.btrfs-progs
-          (import ./recovery.nix { inherit (iso) pkgs; }).environment.systemPackages;
-      lvm = iso.config.services.lvm.enable;
-      raid = iso.config.boot.swraid.enable;
-    };
+  testHoldsTheProgramsThatARepairAsksOrTypes = {
+    expr =
+      let
+        repair = import ./recovery.nix { inherit (iso) pkgs; };
+      in
+      {
+        imported = lib.elem ./recovery.nix (import ./.).imports;
+        install = repair.system.tools.nixos-install.enable;
+        missing = lib.subtractLists repair.environment.systemPackages [
+          iso.pkgs.btrfs-progs
+          iso.pkgs.cryptsetup
+          iso.pkgs.kbd
+          iso.pkgs.less
+          iso.pkgs.nano
+        ];
+        lvm = iso.config.services.lvm.enable;
+        raid = iso.config.boot.swraid.enable;
+      };
     expected = {
-      btrfs = true;
+      imported = true;
+      install = true;
+      missing = [ ];
       lvm = true;
       raid = true;
     };
   };
 
+  testHoldsNoDiskOfAnOldCache = {
+    expr = lib.elem "bcache-tools" (
+      map lib.getName (
+        iso.config.services.udev.packages
+        ++ iso.config.boot.initrd.services.udev.packages
+      )
+    );
+    expected = false;
+  };
+
+  testCarriesNoFormatter = {
+    expr = lib.elem "nixfmt" (
+      map lib.getName (program null).environment.systemPackages
+    );
+    expected = false;
+  };
+
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {
-    expr = map (package: package.pname) (
+    expr = map lib.getName (
       lib.subtractLists (program null).environment.systemPackages [
-        iso.pkgs.age
+        packages.installer.age
         iso.pkgs.gnupg
         iso.pkgs.sbctl
       ]

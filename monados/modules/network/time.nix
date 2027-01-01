@@ -25,11 +25,17 @@ in
       enableMemoryLocking = false;
       enableNTS = true;
       enableRTCTrimming = false;
+      makestep = lib.mkIf cfg.hosted {
+        threshold = 30;
+        limit = -1;
+      };
       extraConfig = lib.concatLines (
-        map (name: "pool ${name} iburst maxntsretry 10 maxsources 1 nts") (
-          lib.attrNames clocks
-        )
+        map (
+          name:
+          "pool ${name} iburst maxdelay 1 maxntsretry 10 maxsources 1 maxunreach 1 nts"
+        ) (lib.attrNames clocks)
         ++ [
+          "maxdrift 500"
           "minsources 2"
           "nocerttimecheck 1"
           "nosystemcert"

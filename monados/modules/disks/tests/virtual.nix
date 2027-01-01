@@ -38,6 +38,38 @@
     ];
   };
 
+  testStartsFromEachKindOfDiskOfAProviderWhateverTheReportSaw = {
+    expr =
+      map
+        (
+          report:
+          let
+            inherit ((machine ({ host = cloudHost { }; } // report)).config.boot.initrd)
+              availableKernelModules
+              ;
+          in
+          lib.subtractLists availableKernelModules [
+            "ahci"
+            "nvme"
+            "sd_mod"
+            "virtio_blk"
+            "virtio_pci"
+            "virtio_scsi"
+          ]
+        )
+        [
+          { }
+          {
+            hardware.disk = [ { driver_modules = [ "virtio_blk" ]; } ];
+            virtualisation = "kvm";
+          }
+        ];
+    expected = [
+      [ ]
+      [ ]
+    ];
+  };
+
   testRefusesAVirtualDiskBesideAnotherLayout = {
     expr = devices {
       settings.monad.disks.virtual = "/dev/disk/by-path/pci-0000:00:05.0";
@@ -59,6 +91,7 @@
       {
         inherit device;
         fast = fileSystems.${monad.disks.data.fast}.options;
+        made = content.partitions.system.content.content.extraArgs;
         inherit (boot.initrd.luks.devices.system)
           allowDiscards
           bypassWorkqueues
@@ -104,6 +137,13 @@
         "subvol=@fast"
       ];
       found = "/dev/disk/by-partlabel/monad-part2";
+      made = [
+        "-f"
+        "--csum"
+        "xxhash"
+        "-L"
+        "monad"
+      ];
       holds = {
         bios = {
           code = "EF02";
@@ -116,7 +156,7 @@
           code = "EF00";
           label = "monad-part1";
           number = 1;
-          place = "0 +2048M 0";
+          place = "0 +1G 0";
           type = "filesystem";
         };
         system = {
@@ -201,6 +241,8 @@
         askPassword
         enrollFido2
         enrollRecovery
+        extraFormatArgs
+        extraOpenArgs
         passwordFile
         settings
         ;
@@ -210,6 +252,13 @@
       askPassword = false;
       enrollFido2 = false;
       enrollRecovery = false;
+      extraFormatArgs = [
+        "--sector-size"
+        "4096"
+        "--luks2-metadata-size"
+        "64k"
+      ];
+      extraOpenArgs = [ ];
       passwordFile = "/tmp/recovery";
       settings.crypttabExtraOpts = [ "tries=0" ];
     };

@@ -33,11 +33,54 @@ func TestKeepsLittleOfWhatNeverEnds(t *testing.T) {
 			t.Errorf("with the limit %d it keeps %d bytes: %v", limit, len(printed), err)
 		}
 	}
-	_, err := shell.Output(t.Context(), nil, "-c", "yes no | head -c "+many+" >&2; exit 3")
+	size, err := shell.Size(t.Context(), nil, "-c", "head -c "+many+" /dev/zero")
+	if err != nil || size != 1000*most {
+		t.Errorf("it counts %d bytes: %v", size, err)
+	}
+	_, err = shell.Output(t.Context(), nil, "-c", "yes no | head -c "+many+" >&2; exit 3")
 	ended, failed := errors.AsType[*command.EndError](err)
 	if !failed || ended.Code != 3 || !strings.HasPrefix(ended.Said, "no\n") ||
 		len(ended.Said) > 64<<10 {
 		t.Errorf("of what it said it keeps %d bytes", len(err.Error()))
+	}
+}
+
+// TestEndsWhoSaysTooMuch is a program that prints without end, and one that stays within.
+func TestEndsWhoSaysTooMuch(t *testing.T) {
+	t.Parallel()
+
+	ctx, stop := context.WithTimeout(t.Context(), 20*time.Second)
+	defer stop()
+
+	shell := &command.Command{Ends: true, Environment: os.Environ(), Most: 1 << 20, Name: "sh"}
+	if _, err := shell.Output(ctx, nil, "-c", "yes"); !errors.Is(err, command.ErrMuch) {
+		t.Errorf("it says %v", err)
+	}
+	printed, err := shell.Output(ctx, nil, "-c", "head -c 1048576 /dev/zero")
+	if err != nil || len(printed) != 1<<20 {
+		t.Errorf("it keeps %d bytes: %v", len(printed), err)
+	}
+}
+
+// TestAStopAfterTheEndIsNoFault is a stop at each moment around the end of a program: one that
+// ended by
+// itself has done what it was asked.
+func TestAStopAfterTheEndIsNoFault(t *testing.T) {
+	t.Parallel()
+
+	shell := &command.Command{Environment: os.Environ(), Name: "sh"}
+	begun := time.Now()
+	if _, err := shell.Output(t.Context(), nil, "-c", "exit"); err != nil {
+		t.Fatal(err)
+	}
+	took := time.Since(begun)
+	for try := range 400 {
+		ctx, stop := context.WithTimeout(t.Context(), took*time.Duration(50+try%100)/100)
+		_, err := shell.Output(ctx, nil, "-c", "exit")
+		stop()
+		if errors.Is(err, syscall.ESRCH) {
+			t.Fatalf("after %d tries: %v", try, err)
+		}
 	}
 }
 

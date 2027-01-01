@@ -45,7 +45,7 @@ const (
 	smallDisk   = 128_000_000_000
 	smallSystem = 24 << 10
 	spared      = 64
-	startPart   = 2 << 10
+	startPart   = 4 << 10
 	systemSize  = 64 << 10
 	tenths      = 10
 )
@@ -57,17 +57,21 @@ type Disk struct {
 	Type   string `json:"type"`
 }
 
+// Partner is the disk that holds the copy of a lone fast one, and the MiB of that copy.
+type Partner struct {
+	Device string `json:"device"`
+	Size   uint64 `json:"size"`
+}
+
 // Layout is what a host file says of the disks of a server, its sizes in MiB.
 type Layout struct {
-	Partner     *string `json:"partner"`
-	PartnerSize *uint64 `json:"partnerSize"`
-	FastStack   string  `json:"fastStack"`
-	Stick       string  `json:"stick"`
-	Disks       []Disk  `json:"disks"`
-	rooms       []uint64
-	given       uint64
-	SystemSize  uint64 `json:"systemSize"`
-	Alone       bool   `json:"alone"`
+	Partner    *Partner `json:"partner"`
+	FastStack  string   `json:"fastStack"`
+	Stick      string   `json:"stick"`
+	Disks      []Disk   `json:"disks"`
+	rooms      []uint64
+	given      uint64
+	SystemSize uint64 `json:"systemSize"`
 }
 
 type order func(plan *Layout, left, right int) int
@@ -96,6 +100,8 @@ func (plan *Layout) count(set string) int {
 
 func (plan *Layout) data() uint64 { return plan.kept(fast) + plan.kept(large) }
 
+func (plan *Layout) isAlone() bool { return len(plan.Disks) == 1 }
+
 func (plan *Layout) mirror(better order) {
 	lone := slices.IndexFunc(plan.Disks, func(held Disk) bool { return held.Set == fast })
 	var most uint64
@@ -112,9 +118,9 @@ func (plan *Layout) mirror(better order) {
 	}
 
 	plan.rooms[lone] -= spared
-	if !plan.Alone {
+	if !plan.isAlone() {
 		copied := plan.rooms[lone]
-		plan.Partner, plan.PartnerSize = &plan.Disks[partner].Device, &copied
+		plan.Partner = &Partner{Device: plan.Disks[partner].Device, Size: copied}
 		plan.rooms[partner] -= copied
 		plan.given = most - min(most, copied+spared)
 	}
@@ -174,8 +180,7 @@ func roomier(plan *Layout, left, right int) int {
 
 func work(chosen []machine.Disk, better order) *Layout {
 	plan := &Layout{
-		Alone: len(chosen) == 1, FastStack: btrfsStack, Stick: uuid.NewV4().String(),
-		SystemSize: systemSize,
+		FastStack: btrfsStack, Stick: uuid.NewV4().String(), SystemSize: systemSize,
 	}
 	quickest := slices.MaxFunc(chosen, func(left, right machine.Disk) int {
 		return bySpeed(left.Type, right.Type)

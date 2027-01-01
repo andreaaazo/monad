@@ -46,12 +46,35 @@ let
         echo "$last" >>"$TMPDIR/.named"
         exec ${pkgs.coreutils}/bin/mv "$@"
       '')
-      (pkgs.writeShellScriptBin "sync" ''
-        if [[ $1 == --file-system && -e $TMPDIR/.named ]]; then
-          ${lib.getExe pkgs.gnused} --in-place "\|^''${!#}[/-]|d" "$TMPDIR/.named"
+      (pkgs.writeShellScriptBin "ln" ''
+        if [[ ''${!#} == "''${UNLINKED:-}" ]]; then
+          echo "ln: ''${!#}: Input/output error" >&2
+          exit 1
         fi
+        exec ${pkgs.coreutils}/bin/ln "$@"
+      '')
+      (pkgs.writeShellScriptBin "rm" ''
+        ${pkgs.coreutils}/bin/rm "$@" || exit
+        echo "''${!#}" >>"$TMPDIR/.gone"
+      '')
+      (pkgs.writeShellScriptBin "sync" ''
+        if [[ $1 == --file-system && -n ''${LOST:-} && $LOST == "''${!#}"/* ]] &&
+          ${lib.getExe pkgs.gnugrep} --quiet --no-messages --line-regexp --fixed-strings -- "$LOST" "$TMPDIR/.gone"; then
+          echo "sync: ''${!#}: Input/output error" >&2
+          exit 1
+        fi
+        if [[ $1 == --file-system && -n ''${UNENDED:-} && $UNENDED == "''${!#}"/* ]] &&
+          ${lib.getExe pkgs.gnugrep} --quiet --no-messages --line-regexp --fixed-strings -- "$UNENDED" "$TMPDIR/.named"; then
+          exit 1
+        fi
+        for changed in "$TMPDIR/.named" "$TMPDIR/.gone"; do
+          if [[ $1 == --file-system && -e $changed ]]; then
+            ${lib.getExe pkgs.gnused} --in-place "\|^''${!#}[/-]|d" "$changed"
+          fi
+        done
         if [[ -f ''${BAD:-} ]]; then cp --no-preserve=mode -- "$BAD" "$TMPDIR/on-disk"; fi
         if [[ -n ''${SYNCED:-} ]]; then echo "$*" >>"$SYNCED"; fi
+        if [[ -n ''${UNSYNCED:-} && -n $(${lib.getExe' pkgs.findutils "find"} roots -name '?-?' -lname "*/$UNSYNCED") ]]; then exit 1; fi
         ${lib.getExe' pkgs.findutils "find"} "''${@:2}" -type f -printf '%i %T@\n' >>"$TMPDIR/.kept"
         exec ${pkgs.coreutils}/bin/sync "$@"
       '')
@@ -94,6 +117,40 @@ let
         exec ${pkgs.coreutils}/bin/sleep 0.1
       '')
       pkgs.coreutils
+    ];
+  };
+
+  cutSigner = pkgs.symlinkJoin {
+    name = "cut-signer";
+    paths = [
+      (pkgs.writeShellScriptBin "sbsign" ''
+        ${lib.getExe' pkgs.sbsigntool "sbsign"} "$@"
+        if [[ -n ''${CUTS_SIGNED:-} ]]; then
+          for argument; do
+            if [[ ''${before:-} == --output ]]; then truncate --size=-4096 "$argument"; fi
+            before=$argument
+          done
+        fi
+      '')
+      pkgs.sbsigntool
+    ];
+  };
+
+  movingStore = pkgs.symlinkJoin {
+    name = "moving-store";
+    paths = [
+      (pkgs.writeShellScriptBin "find" ''
+        status=0
+        ${lib.getExe' pkgs.findutils "find"} "$@" || status=$?
+        for argument; do
+          if [[ $argument == */store ]]; then
+            echo "find: '$argument/0x-system-units.drv.chroot': No such file or directory" >&2
+            exit 1
+          fi
+        done
+        exit "$status"
+      '')
+      pkgs.findutils
     ];
   };
 
@@ -184,10 +241,12 @@ let
 in
 {
   inherit
+    cutSigner
     faultyDisk
     firmware
     flip
     largeCore
+    movingStore
     otherGrub
     partitionWithoutUdev
     twoPartitions

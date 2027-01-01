@@ -69,6 +69,13 @@ in
 
   qemu.forceAccel = true;
 
+  extraPythonPackages = python: [
+    (python.callPackage ../../../tests/python.nix { } [
+      ../../../tests/typed.py
+      ../../awake/vm-test/awake.py
+    ])
+  ];
+
   nodes = {
     server =
       { pkgs, ... }:
@@ -83,6 +90,7 @@ in
 
         monad = {
           awake.enable = true;
+          headless.enable = true;
           journal.enable = true;
           network = {
             enable = true;
@@ -101,10 +109,7 @@ in
         };
 
         boot.kernelModules = [ "uinput" ];
-        environment.systemPackages = [
-          pkgs.mkpasswd
-          pkgs.python3
-        ];
+        environment.systemPackages = [ pkgs.python3 ];
         networking.wireless.iwd.enable = lib.mkForce false;
         services = {
           chrony.enable = lib.mkForce false;
@@ -213,6 +218,15 @@ in
 
   testScript = ''
     ${builtins.readFile ./steps.py}
-    main(server, Clients(other, "${person}", **${builtins.toJSON addresses}))
+    main(
+        server,
+        Clients(other, "${person}", **${builtins.toJSON addresses}),
+        "${
+          builtins.path {
+            path = ../../../installer/README.md;
+            name = "README.md";
+          }
+        }",
+    )
   '';
 }
