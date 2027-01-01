@@ -14,7 +14,10 @@ in
   qemu.forceAccel = true;
 
   nodes.monados = {
-    imports = [ slices ];
+    imports = [
+      slices
+      ../../../tests/without-a-role.nix
+    ];
 
     monad = {
       desktop = {
@@ -40,15 +43,9 @@ in
       };
     };
 
-    networking.resolvconf.enable = false;
-    services.userborn.enable = true;
-    time.timeZone = "UTC";
-    users.users = {
-      root.hashedPassword = lib.mkForce null;
-      ${person} = {
-        hashedPasswordFile = lib.mkForce null;
-        password = "disko";
-      };
+    users.users.${person} = {
+      hashedPasswordFile = lib.mkForce null;
+      password = "disko";
     };
 
     virtualisation = {

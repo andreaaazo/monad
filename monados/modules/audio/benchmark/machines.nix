@@ -46,6 +46,7 @@ let
     imports = [
       soundCard
       slices
+      ../../../tests/without-a-role.nix
     ];
 
     monad = {
@@ -60,13 +61,7 @@ let
       };
     };
 
-    networking.resolvconf.enable = false;
-    services.userborn.enable = true;
-    time.timeZone = "UTC";
-    users.users = {
-      root.hashedPassword = lib.mkForce null;
-      ${person}.hashedPasswordFile = lib.mkForce null;
-    };
+    users.users.${person}.hashedPasswordFile = lib.mkForce null;
 
     virtualisation.fileSystems."/persist" = {
       device = "tmpfs";

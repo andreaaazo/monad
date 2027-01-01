@@ -64,19 +64,12 @@ in
       imports = [
         encrypted
         slices
+        ../../../tests/without-a-role.nix
       ];
 
       monad = {
         boot.enable = true;
         persistence.enable = true;
-      };
-
-      networking.resolvconf.enable = false;
-      services.userborn.enable = true;
-      time.timeZone = "UTC";
-      users = {
-        mutableUsers = false;
-        users.root.hashedPassword = lib.mkForce null;
       };
 
       virtualisation.fileSystems = {
