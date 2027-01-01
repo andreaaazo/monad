@@ -18,6 +18,7 @@ from fake_runs import (
     UNSEEN,
     XEON,
     judged,
+    judged_as_in_2026,
     judged_losses,
     table,
 )
@@ -26,6 +27,8 @@ sys.path.append(str(Path(__file__).resolve().parents[3] / "benchmarks"))
 limits = importlib.import_module("limits")
 losses = importlib.import_module("losses")
 server = importlib.import_module("server")
+
+WAIT = limits.ALL_MEASURES["latency"][0]
 
 
 def lost(
@@ -46,6 +49,7 @@ def lost(
     return listed
 
 
+@judged_as_in_2026
 @mock.patch.object(
     losses,
     "LIMITS",
@@ -65,7 +69,7 @@ class Losses(unittest.TestCase):
             lost(ours={"latency": 110.0}),
             [
                 (
-                    "Two NVMe: 4 KiB read, median wait, +10%: it buys repairs",
+                    f"Two NVMe: {WAIT}, +10%: it buys repairs",
                     False,
                 )
             ],
@@ -82,7 +86,7 @@ class Losses(unittest.TestCase):
                     False,
                 ),
                 (
-                    "Two NVMe: 4 KiB read, median wait, +100%: it buys repairs",
+                    f"Two NVMe: {WAIT}, +100%: it buys repairs",
                     False,
                 ),
             ],
@@ -100,7 +104,7 @@ class Losses(unittest.TestCase):
                 ),
                 (
                     (
-                        "Two NVMe: 4 KiB read, median wait, +101%: "
+                        f"Two NVMe: {WAIT}, +101%: "
                         "past its limit, 50% of the speed of plain NixOS: "
                         "it buys repairs"
                     ),
@@ -171,6 +175,7 @@ def past_common(title: str, key: str, *shares: float) -> bool:
     return found
 
 
+@judged_as_in_2026
 class Judged(unittest.TestCase):
     def test_a_loss_past_a_common_limit_is_told_on_any_processor(self) -> None:
         for title, key, limit, _ in limits.LIMITS:
@@ -190,12 +195,12 @@ class Judged(unittest.TestCase):
                 )
 
     def test_the_cpu_may_lose_up_to_its_limit(self) -> None:
-        for key, title in (
-            ("read cpu", "Two NVMe, the fast data"),
-            ("read cpu", "Three HDDs, the large data"),
-            ("write cpu", "Three HDDs, the large data"),
+        for key, title, within, beyond in (
+            ("read cpu", "Two NVMe, the fast data", 1.63, 1.65),
+            ("read cpu", "Three HDDs, the large data", 1.63, 1.65),
+            ("write cpu", "Three HDDs, the large data", 1.42, 1.43),
         ):
-            for ours, past in ((1.63, False), (1.65, True)):
+            for ours, past in ((within, False), (beyond, True)):
                 with self.subTest(key=key, title=title, ours=ours):
                     self.assertEqual(judged(key, 1.0, ours, title), [past])
 
@@ -206,8 +211,8 @@ class Judged(unittest.TestCase):
                 "One NVMe",
                 {
                     XEON: (1.66, 1.67),
-                    EPYC: (1.33, 1.34),
-                    EMERALD: (1.33, 1.34),
+                    EPYC: (1.25, 1.26),
+                    EMERALD: (1.25, 1.26),
                 },
             ),
             (
@@ -233,8 +238,8 @@ class Judged(unittest.TestCase):
                 "One NVMe",
                 {
                     EMERALD: (0.6, 0.59),
-                    XEON: (0.75, 0.74),
-                    EPYC: (0.75, 0.74),
+                    XEON: (0.65, 0.64),
+                    EPYC: (0.65, 0.64),
                 },
             ),
             (
@@ -243,7 +248,7 @@ class Judged(unittest.TestCase):
                 {
                     EMERALD: (0.25, 0.24),
                     XEON: (0.35, 0.34),
-                    EPYC: (0.5, 0.49),
+                    EPYC: (0.6, 0.59),
                 },
             ),
         ):
@@ -261,20 +266,20 @@ class Judged(unittest.TestCase):
         speed = "of the speed of plain NixOS"
         generation = "that of its generation, which lost more"
         own = f"its limit, 60% {speed}, {generation}"
-        common = f"its limit, 75% {speed}, the common one"
-        between = ", and past the common one, 75%"
+        common = f"its limit, 80% {speed}, the common one"
+        between = ", and past the common one, 80%"
         buys = "a second disk of any kind joins with no reformat"
         for processor, ours, said, past in (
-            (XEON, 1.3, f"+30%: within {own}", False),
+            (XEON, 1.2, f"+20%: within {own}", False),
             (XEON, 1.5, f"+50%: within {own}{between}", False),
             (XEON, 1.7, f"+70%: past {own}", True),
             (EPYC, 1.2, f"+20%: within {common}", False),
             (EPYC, 1.5, f"+50%: past {common}", True),
-            (UNSEEN, 1.3, "+30%: not judged", False),
+            (UNSEEN, 1.2, "+20%: not judged", False),
             (
                 UNSEEN,
                 9,
-                "+800%: not judged, past the common limit, 75%",
+                "+800%: not judged, past the common limit, 80%",
                 False,
             ),
         ):
@@ -286,16 +291,16 @@ class Judged(unittest.TestCase):
                 )
 
     def test_a_loss_on_the_limit_is_within(self) -> None:
-        said = "its limit, 75% of the speed of plain NixOS, the common one"
+        said = "its limit, 65% of the speed of plain NixOS, the common one"
         for processor, side in (
             (EPYC, f"within {said}"),
             (UNSEEN, "not judged"),
         ):
             with self.subTest(processor=processor):
                 ((loss, past),) = judged_losses(
-                    limits.SYNCED, 100.0, 75.0, "One NVMe", processor
+                    limits.SYNCED, 100.0, 65.0, "One NVMe", processor
                 )
-                self.assertIn(f"{MINUS}25%: {side}: a second", loss)
+                self.assertIn(f"{MINUS}35%: {side}: a second", loss)
                 self.assertFalse(past)
 
     def test_a_loss_nobody_accepted_is_past_but_on_a_processor_with_no_limits(
@@ -309,10 +314,11 @@ class Judged(unittest.TestCase):
             (UNSEEN, "not judged: ", False),
         ):
             loss = f"{MINUS}90%: {said}nobody accepted it"
+            writes = limits.ALL_MEASURES["random write"][0]
             with self.subTest(processor=processor):
                 self.assertEqual(
                     judged_losses("random write", 100, 10, title, processor),
-                    [(f"{title}: 4 KiB random writes, {loss}", past)],
+                    [(f"{title}: {writes}, {loss}", past)],
                 )
 
     def test_the_space_of_the_programs_is_judged_on_any_processor(self) -> None:
@@ -324,6 +330,25 @@ class Judged(unittest.TestCase):
                         judged("programs space", 100, ours, title, processor),
                         past,
                     )
+
+    def test_the_cpu_saved_on_the_fast_data_must_last(self) -> None:
+        title = "Two NVMe, the fast data"
+        lost = "the fast data no longer take less CPU to write"
+        unclear = f"{title}: CPU to write 1 GiB, not clear"
+        for processor, said, past in (
+            (EPYC, lost, True),
+            (XEON, lost, True),
+            (UNSEEN, f"not judged: {lost}", False),
+        ):
+            with self.subTest(processor=processor):
+                self.assertEqual(
+                    judged("write cpu", 100, 90, title, processor), []
+                )
+                self.assertEqual(
+                    judged_losses("write cpu", 100, 91, title, processor),
+                    [(f"{unclear}: {said}", past)],
+                )
+        self.assertEqual(judged("write cpu", 100, 91), [])
 
     def test_the_loss_of_the_xeon_of_run_51855001133_is_accepted(self) -> None:
         for processor, past in ((XEON, False), (EMERALD, True), (EPYC, True)):
@@ -349,8 +374,8 @@ class Judged(unittest.TestCase):
         for processor, past in (
             (EMERALD, False),
             (UNSEEN, False),
-            (XEON, True),
-            (EPYC, True),
+            (XEON, False),
+            (EPYC, False),
         ):
             with self.subTest(processor=processor):
                 ((loss, is_past),) = losses.losses(named, found, processor)

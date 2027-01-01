@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `commands.nix` | NixOS's commands, less four that nobody calls, with one `coreutils` |
 | `x11.nix` | `su` hands on no cookie of X11 |
 | `cursor.nix` | the cursor, still: `headless/cursor.md` |
-| `drivers.nix`, `drivers-test.nix` | the kernel's drivers that no server uses, left out; `test-headless-drivers`, in `test:unit` |
+| `drivers.nix`, `drivers-test.nix` | the kernel's drivers that no server uses, left out: `headless/drivers.md` |
 | `tests.nix` | its unit tests |
 
 What a server leaves out, part by part: `claude_docs/code/modules/headless/left-out.md`.
