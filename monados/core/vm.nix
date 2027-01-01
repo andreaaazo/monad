@@ -36,7 +36,7 @@ let
 
   password = "disko";
 
-  passphrase = lib.strings.replicate 8 "bdfghijk";
+  passphrase = if isVirtual then lib.strings.replicate 8 "bdfghijk" else password;
 
   hashedPassword =
     pkgs.runCommandLocal "vm-password" { nativeBuildInputs = [ pkgs.mkpasswd ]; }
@@ -67,7 +67,9 @@ let
     fi
   '';
 
-  passphraseCopy = lib.optionalString isVirtual "--pre-format-files ${pkgs.writeText "vm-passphrase" passphrase} ${lib.escapeShellArg disks.main.content.partitions.system.content.passwordFile}";
+  passphraseCopy =
+    lib.optionalString (!isServer)
+      "--pre-format-files ${pkgs.writeText "vm-passphrase" passphrase} ${lib.escapeShellArg disks.main.content.partitions.system.content.passwordFile}";
 
   bootKeysCopy = lib.optionalString boot.enable "--post-format-files \"$state/keys\" ${lib.escapeShellArg boot.keys}";
 
