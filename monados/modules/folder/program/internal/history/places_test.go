@@ -7,6 +7,7 @@ package history_test
 
 import (
 	"maps"
+	"strings"
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
@@ -34,30 +35,77 @@ func TestAFileInThePlaceOfAFolderIsOneSideWhole(t *testing.T) {
 	from.gives(folder, file, history.Theirs, asFile)
 }
 
-// TestAFileBesideAFolderStaysInAHistoryMadeAgain is a change over one that does not count, which
-// made a file a folder, or a folder a file: what it took away is back, what it alone wrote is not,
-// and the
-// work of the other stays.
-func TestAFileBesideAFolderStaysInAHistoryMadeAgain(t *testing.T) {
+// TestWhatWasThereFirstHasItsPlaceAgain is a change over one that does not count, which made a file
+// a folder, or a folder a file: what it took away is back in its place, what it alone wrote is
+// nowhere,
+// and the work of the other stays beside it, under a name that nobody has.
+func TestWhatWasThereFirstHasItsPlaceAgain(t *testing.T) {
 	t.Parallel()
 
-	from := meets(t, map[string]string{"hosts": "one\n", "k": "k\n"})
-	void := from.makes(map[string]string{"hosts": "", "hosts/a": "a\n", "hosts/b": "b\n"})
-	from.files = map[string]string{"hosts/a": "a\n", "hosts/b": "b\n", "k": "k\n"}
-	left := from.without(from.makes(map[string]string{"hosts/a": "mine\n"}, void), void)
-	from.is(
-		left,
-		map[string]string{"hosts/a": "mine\n", "hosts" + history.Beside: "one\n", "k": "k\n"},
-	)
+	for _, taken := range []string{
+		"", "hosts~folder", "hosts~folder/a", "hosts~file", "hosts~file/a",
+	} {
+		with := func(files map[string]string) map[string]string {
+			files["k"] = "k\n"
+			if taken != "" {
+				files[taken] = "of the owner\n"
+			}
 
-	from = meets(t, map[string]string{"hosts/a": "a\n", "hosts/b": "b\n", "k": "k\n"})
-	void = from.makes(map[string]string{"hosts/a": "", "hosts/b": "", "hosts": "one\n"})
-	from.files = map[string]string{"hosts": "one\n", "k": "k\n"}
-	mine := from.makes(map[string]string{"hosts": "one\nmin\n"}, void)
-	mine = from.makes(map[string]string{"hosts": "one\nmine\n"}, mine)
-	from.is(from.without(mine, void), map[string]string{
-		"hosts/a": "a\n", "hosts/b": "b\n", "hosts" + history.Beside: "one\nmine\n", "k": "k\n",
-	})
+			return files
+		}
+		folder, file := "hosts~folder/a", "hosts~file"
+		if strings.HasPrefix(taken, "hosts~folder") {
+			folder = "hosts~folder_1/a"
+		}
+		if strings.HasPrefix(taken, "hosts~file") {
+			file = "hosts~file_1"
+		}
+		from := meets(t, with(map[string]string{"hosts": "one\n"}))
+		void := from.makes(map[string]string{"hosts": "", "hosts/a": "a\n", "hosts/b": "b\n"})
+		from.files = with(map[string]string{"hosts/a": "a\n", "hosts/b": "b\n"})
+		mine := from.makes(map[string]string{"hosts/a": "min\n"}, void)
+		mine = from.makes(map[string]string{"hosts/a": "mine\n"}, mine)
+		from.is(
+			from.without(mine, void),
+			with(map[string]string{"hosts": "one\n", folder: "mine\n"}),
+		)
+
+		from = meets(t, with(map[string]string{"hosts/a": "a\n", "hosts/b": "b\n"}))
+		void = from.makes(map[string]string{"hosts/a": "", "hosts/b": "", "hosts": "one\n"})
+		from.files = with(map[string]string{"hosts": "one\n"})
+		mine = from.makes(map[string]string{"hosts": "one\nmin\n"}, void)
+		mine = from.makes(map[string]string{"hosts": "one\nmine\n"}, mine)
+		from.is(from.without(mine, void), with(map[string]string{
+			"hosts/a": "a\n", "hosts/b": "b\n", file: "one\nmine\n",
+		}))
+	}
+}
+
+// TestTwoAnswersThatWhoIsOutJoinedBothStay is the file kept on one device and the folder on the
+// other at
+// once, and a device that chose one of the two and is out: nobody else did, so both are there.
+func TestTwoAnswersThatWhoIsOutJoinedBothStay(t *testing.T) {
+	t.Parallel()
+
+	from := meets(t, map[string]string{"k": "k\n"})
+	asFile := map[string]string{"hosts": "one\n"}
+	asFolder := map[string]string{"hosts/a": "a\n"}
+	file, folder := from.makes(asFile), from.makes(asFolder)
+	one, other := from.makes(asFile, file, folder), from.makes(asFolder, folder, file)
+	asFolder["hosts~folder"] = "of the owner\n"
+	other = from.makes(asFolder, other)
+	for _, tree := range []map[string]string{asFile, asFolder} {
+		void := from.makes(tree, one, other)
+		later := maps.Clone(tree)
+		later["more"] = "more\n"
+		from.is(from.without(from.makes(later, void), void), map[string]string{
+			"hosts":            "one\n",
+			"hosts~folder_1/a": "a\n",
+			"hosts~folder":     "of the owner\n",
+			"k":                "k\n",
+			"more":             "more\n",
+		})
+	}
 }
 
 // TestAnAnswerWritesNothingOfWhoIsOut is a file and a folder, of which somebody chose one, and the
@@ -174,6 +222,23 @@ func TestAPlaceThatTwoAgreedOnIsNotAsked(t *testing.T) {
 		from.gives(one, later, history.Neither, then)
 		from.gives(later, one, history.Neither, then)
 	}
+}
+
+// TestAPlaceThatIsAlikeAgainIsNotAsked is one that two chose apart, before one of them made by hand
+// what
+// the other has.
+func TestAPlaceThatIsAlikeAgainIsNotAsked(t *testing.T) {
+	t.Parallel()
+
+	from := meets(t, map[string]string{"k": "k\n"})
+	asFile, asFolder := map[string]string{"hosts": "one\n"}, map[string]string{"hosts/a": "a\n"}
+	file, folder := from.makes(asFile), from.makes(asFolder)
+	one, other := from.makes(asFile, file, folder), from.makes(asFolder, folder, file)
+	asFolder["more"] = "more\n"
+	alike := from.makes(asFolder, one)
+	asFolder["k"] = "k\n"
+	from.gives(alike, other, history.Neither, asFolder)
+	from.gives(other, alike, history.Neither, asFolder)
 }
 
 // TestANameThatGitWouldMakeUpIsTaken is a file with that very name: Git adds a number to its own,

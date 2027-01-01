@@ -101,11 +101,11 @@ func TestAFolderThatIsBeingWrittenIsKept(t *testing.T) {
 	}
 }
 
-// TestAFileOfWhoIsInStaysOnceAnotherIsOut is a device that made a file a folder, or a folder a
-// file, where another then wrote, twice. Once it is out, what it took away is back beside that
-// work, what it
-// alone wrote is nowhere, and each terminal says so until the owner kept one.
-func TestAFileOfWhoIsInStaysOnceAnotherIsOut(t *testing.T) {
+// TestWhatWasThereFirstHasItsPlaceAgain is a device that made a file a folder, or a folder a file,
+// where another then wrote, twice. Once it is out, what was there has its place again, what it
+// alone wrote is nowhere, and the work of the other is beside that: each terminal says so until the
+// owner kept one.
+func TestWhatWasThereFirstHasItsPlaceAgain(t *testing.T) {
 	t.Parallel()
 
 	for _, wasFile := range []bool{true, false} {
@@ -113,9 +113,10 @@ func TestAFileOfWhoIsInStaysOnceAnotherIsOut(t *testing.T) {
 		desk, bed, thief := homes[0], homes[1], homes[2]
 		file := map[string]string{"notes": "one\n"}
 		folder := map[string]string{"notes/a": "a\n", "notes/b": "b\n"}
-		was, made, mine, want := file, folder, "notes/a", "notes/a=of bed notes~file=one"
+		was, made, mine, beside := file, folder, "notes/a", "notes~folder"
+		want := "notes=one notes~folder/a=of bed"
 		if !wasFile {
-			was, made, mine = folder, file, "notes"
+			was, made, mine, beside = folder, file, "notes", "notes~file"
 			want = "notes/a=a notes/b=b notes~file=of bed"
 		}
 		desk.writes(was)
@@ -140,15 +141,70 @@ func TestAFileOfWhoIsInStaysOnceAnotherIsOut(t *testing.T) {
 		if held := desk.notes(); held != want || !alike(desk, bed) {
 			t.Errorf("it was a file %v: desk holds %q, as bed %v", wasFile, held, alike(desk, bed))
 		}
-		line := "notes is a folder, and 'notes~file' is the file of that name: a device that is " +
-			"out had put one in the place of the other, so you have both again. Keep what you " +
-			"need, then delete that file or give it another name"
+		line := "notes and '" + beside + "' had one name, one as a file and one as a folder, and " +
+			"the device that chose between them is out. Keep what you need, then delete the " +
+			"second or give it another name"
 		if !slices.Contains(says(said), line) || !slices.Contains(says(desk.looks()), line) {
 			t.Errorf("it was a file %v: bed says %q", wasFile, says(said))
 		}
-		bed.Delete("notes~file")
+		bed.Delete(beside)
 		if said = bed.looks(); slices.Contains(says(said), line) {
 			t.Errorf("once the owner kept one bed says %q", says(said))
+		}
+	}
+}
+
+// TestTwoFilesOfSuchNamesSayNothing is an owner who has them with no device that is out.
+func TestTwoFilesOfSuchNamesSayNothing(t *testing.T) {
+	t.Parallel()
+
+	desk := house(t, "desk")[0]
+	desk.writes(map[string]string{
+		"a": "1\n", "a~file": "2\n", "b/c": "3\n", "b~folder/c": "4\n", "c~file": "5\n",
+	})
+	desk.goes()
+	if said := desk.looks(); len(said) > 0 {
+		t.Errorf("desk says %+v", said)
+	}
+}
+
+// TestADeviceWhoseFileBecameAFolderIsInAgain is a stolen one that put another out by a folder in
+// the place of its file, and an honest one that took that, wrote beside it, or in it. Once the
+// stolen one
+// is out the other has its file again, where each device reads it.
+func TestADeviceWhoseFileBecameAFolderIsInAgain(t *testing.T) {
+	t.Parallel()
+
+	for _, writes := range []string{"", "notes", "devices/sofa.json/mine"} {
+		homes := house(t, "desk", "bed", "thief", "sofa")
+		desk, bed, thief, sofa := homes[0], homes[1], homes[2], homes[3]
+		want := desk.Read("devices/sofa.json")
+		thief.Delete("devices/sofa.json")
+		thief.Write("devices/sofa.json/evil", "evil\n")
+		thief.means("sofa is a folder")
+		thief.goes()
+		bed.hears(thief)
+		bed.goes()
+		if writes != "" {
+			bed.Write(writes, "of bed\n")
+			bed.means("more")
+			bed.goes()
+		}
+		if !bed.is("devices/sofa.json/evil") {
+			t.Fatal("bed does not take what the stolen one says")
+		}
+		desk.puts(thief)
+		for range 2 {
+			for _, home := range []*home{bed, desk, sofa} {
+				home.hears(desk, bed, sofa)
+				home.goes()
+			}
+		}
+		for _, home := range []*home{desk, bed, sofa} {
+			if home.Read("devices/sofa.json") != want || !alike(desk, home) {
+				t.Errorf("bed wrote %q: on %s sofa has %q", writes, home.name,
+					home.Git("ls-tree", "-r", "--name-only", shared, "--", "devices"))
+			}
 		}
 	}
 }
