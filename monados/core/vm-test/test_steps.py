@@ -255,9 +255,7 @@ class Cutting(unittest.TestCase):
             mend_a_version=mock.Mock(return_value=["a repair"]),
         ):
             told = steps.cut_a_server(mock.Mock(), mock.Mock(), self.host)
-        self.assertEqual(
-            told, ["a path", "a root", "a version", "a repair"]
-        )
+        self.assertEqual(told, ["a path", "a root", "a version", "a repair"])
 
     def test_what_the_cut_broke_ends_the_test(self) -> None:
         host = steps.Host(

@@ -428,8 +428,7 @@ def recipe(name: str, says: str) -> str:
 def builds(name: str, *uses: str) -> str:
     used = "".join(f" ${{{recipe(each, each)}}}" for each in uses)
     return (
-        "nix build --print-out-paths --expr"
-        f" '{recipe(name, f'{name}{used}')}'"
+        f"nix build --print-out-paths --expr '{recipe(name, f'{name}{used}')}'"
     )
 
 

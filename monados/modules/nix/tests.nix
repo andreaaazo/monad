@@ -267,11 +267,14 @@ in
           lib.splitString "\n" section
         );
       in
-      map (row: map (step: lib.hasInfix step row) [
-        "Leave `--update` out of step 4, and go on to the end"
-        "`sudo monad-boot retire`"
-        "`sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old`"
-      ]) rows;
+      map (
+        row:
+        map (step: lib.hasInfix step row) [
+          "Leave `--update` out of step 4, and go on to the end"
+          "`sudo monad-boot retire`"
+          "`sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old`"
+        ]
+      ) rows;
     expected = [
       [
         true
