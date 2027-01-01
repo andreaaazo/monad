@@ -1523,7 +1523,7 @@ Host name: the name of its folder\.
 
 
 *Type:*
-string
+string matching the pattern \[a-z](\[a-z0-9-]{0,61}\[a-z0-9])?
 
 *Declared by:*
  - [contracts/host](../contracts/host)
@@ -2434,7 +2434,7 @@ one of “fast”, “saving”
 
 
 
-Whether to enable the upkeep of Nix: a weekly cleanup, which keeps the versions in the menu of GRUB and the recent ones, and the flake commands\.
+Whether to enable the upkeep of Nix: a weekly cleanup, which keeps the versions in the menu of GRUB and the recent ones, and the flake commands\. nh updates the machine: ` nixos-rebuild `, ` nixos-option ` and ` nixos-build-vms ` are not on it\.
 
 
 
@@ -2466,20 +2466,12 @@ true
 
 
 
-Whether ` monad.nix.repository ` holds the whole folder of the owner, with its ` flake.nix `: ` nh os switch --update ` then brings this machine to the newest release\. Without it the machine keeps there the files of its own host alone, ` nh os switch ` has no folder to read, and another PC updates it\.
+Whether ` monad.nix.repository ` holds the whole folder of the owner, with its ` flake.nix `: ` nh os switch --update ` then brings this machine to the newest release, and the sources of nixpkgs, 209 MiB, stay on it, where ` nixpkgs#<program> ` and ` <nixpkgs> ` find them with no network\. Without it the machine keeps there the files of its own host alone, ` nh os switch ` has no folder to read, and another PC updates it: nh on that PC runs ` dix ` here to show what an update changes\. The same names then lead to the same commit on GitHub: the first use after a start needs the network and 1 GiB of memory\.
 
 
 
 *Type:*
 boolean
-
-
-
-*Default:*
-
-```nix
-true
-```
 
 *Declared by:*
  - [modules/nix/options\.nix](../modules/nix/options.nix)
@@ -2497,14 +2489,6 @@ Whether what no version of the system uses stays in the store after a power cut\
 *Type:*
 boolean
 
-
-
-*Default:*
-
-```nix
-true
-```
-
 *Declared by:*
  - [modules/nix/options\.nix](../modules/nix/options.nix)
 
@@ -2514,7 +2498,7 @@ true
 
 
 
-Hash of the sources of nixpkgs that this system is built from\. Without ` monad.nix.sources `, Nix refuses a download that differs from it\.
+Hash of the sources of nixpkgs that this system is built from\. Without ` monad.nix.folder `, Nix refuses a download that differs from it\.
 
 
 
@@ -2527,30 +2511,6 @@ string matching the pattern sha256-\[A-Za-z0-9+/]{43}=
 
 ```nix
 "sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
-```
-
-*Declared by:*
- - [modules/nix/options\.nix](../modules/nix/options.nix)
-
-
-
-## monad\.nix\.nixpkgs\.rev
-
-
-
-Commit of ` NixOS/nixpkgs ` that this system is built from\.
-
-
-
-*Type:*
-string matching the pattern \[0-9a-f]{40}
-
-
-
-*Example:*
-
-```nix
-"23bf3288d87fd6d46b0f2ef6e7050b770839f5d6"
 ```
 
 *Declared by:*
@@ -2736,54 +2696,6 @@ absolute path not in the Nix store *(read only)*
 
 
 
-## monad\.nix\.sources
-
-
-
-Whether the sources of nixpkgs, 209 MiB, stay on the machine, where ` nixpkgs#<program> ` and ` <nixpkgs> ` find them with no network\. Without them the same names lead to the same commit on GitHub: the first use after a start needs the network and 1 GiB of memory\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-true
-```
-
-*Declared by:*
- - [modules/nix/options\.nix](../modules/nix/options.nix)
-
-
-
-## monad\.nix\.tools
-
-
-
-Whether ` nixos-rebuild `, ` nixos-option ` and ` nixos-build-vms ` stay beside nh, which updates the machine without them\. They add Python and ` man `, 150 MiB on a server\. Without them the machine gets ` dix `: nh on another machine runs it here to show what an update changes\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-true
-```
-
-*Declared by:*
- - [modules/nix/options\.nix](../modules/nix/options.nix)
-
-
-
 ## monad\.people
 
 
@@ -2948,30 +2860,6 @@ list of absolute path in its shortest form, not in the Nix store
 [
   "/var/lib/iwd"
 ]
-```
-
-*Declared by:*
- - [modules/persistence/options\.nix](../modules/persistence/options.nix)
-
-
-
-## monad\.persistence\.files
-
-
-
-Files that survive a reboot, outside the homes, bound from the same path under ` monad.persistence.root `\.
-
-
-
-*Type:*
-list of absolute path in its shortest form, not in the Nix store
-
-
-
-*Default:*
-
-```nix
-[ ]
 ```
 
 *Declared by:*

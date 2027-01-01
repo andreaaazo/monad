@@ -45,18 +45,21 @@ find_disks() {
     found=$(lsblk --noheadings --inverse --list --output PATH,TYPE "${parts[@]}") \
       || die 69 "lsblk, of util-linux, does not tell which disk holds: ${source}"
     while read -r path kind; do
-      [[ ${kind} == disk ]] || continue
+      [[ ${kind} == disk && ${path} != /dev/nbd+([0-9]) ]] || continue
       known=${path}
       [[ ${path} == /dev/?(z)ram+([0-9]) ]] || disks+=("${path}")
     done <<<"${found}"
     [[ -n ${known} ]] || die 69 "no disk is below ${source}, which holds ${place}: a file mounted as one is on a disk that it does not tell"
-  elif [[ ${source} == //* ]]; then
+  elif [[ ${kind} == zfs ]]; then
+    disks=("${source%%/*}")
+  elif [[ ${kind} == @(cifs|fuse.sshfs|nfs|nfs4|smb3) ]]; then
     found=${source#//}
-    disks=("${found%%/*}")
-  elif [[ ${source} == /* ]]; then
-    die 69 "${place} is the folder ${source} under another name, on a disk that it does not tell"
+    found=${found%%/*}
+    found=${found#*@}
+    found=${found%:*}
+    disks=("${found,,}")
   elif [[ ${kind} != @(devtmpfs|overlay|ramfs|tmpfs) ]]; then
-    disks=("${source%%[:/]*}")
+    die 69 "nothing tells which disk holds ${place}: it is on ${source}, a file system of type ${kind}"
   fi
 }
 
