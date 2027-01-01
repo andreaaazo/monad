@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # scripts and tasks
 
-The tasks of monados (`Taskfile.yml`), their scripts (`scripts/`), and the tool that mise
-pins here. The release scripts are in `claude_docs/topics/release.md`.
+The tasks of monados (`Taskfile.yml`), their scripts (`scripts/`), and the tool mise
+pins. The release scripts are in `claude_docs/topics/release.md`.
 
 ## The names of the tasks
 
@@ -19,7 +19,7 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
   Rejected: `test:fast` and `test:long`; `iso:test` for every test in a virtual machine.
 - `x:check` checks `x` and changes nothing; `check` runs each `<thing>:check` of the
   module, but `lock:check` and `history:check`, of `verify`, and `clocks:check`, of Settings.
-  `iso:…`, `history:…` and `release:…` have no short name.
+  `iso:…`, `compare:…`, `history:…` and `release:…` have no short name.
 - A task enters a Taskfile with its script, never before; one of a module stays in it, so
   the root has no benchmark, test in virtual machines or release (the user decided).
 
@@ -35,6 +35,7 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 | `lock`, `lock:check` | bring `mise.lock` and `flake.lock` in line, moving no pin, or check it |
 | `update -- [input…]` | moves every input of `flake.lock`, or those named |
 | `history:add`, `history:check` | add a run to the history of a benchmark, or check that no entry is lost (`claude_docs/code/benchmarks.md`) |
+| `compare:run`, `compare:table` | compare two commits (`claude_docs/topics/ci/compare.md`) |
 | `verify` | `check`, `history:check`, `lock:check` and `test:unit` |
 | `test:unit` and its halves, `test:slice -- [<test>]`, `test:host -- [<host>]`, `test:iso` | the unit tests, those in virtual machines (`claude_docs/code/tests.md`); `test` runs the four; `test:changed` and `--list`, none (`claude_docs/topics/ci/slices.md`) |
 | `secrets:check` | refuses a secret that strays in (`claude_docs/code/modules/secrets.md`) |
@@ -43,18 +44,16 @@ pins here. The release scripts are in `claude_docs/topics/release.md`.
 | `release:publish` | the release of a commit (`claude_docs/topics/release.md`) |
 | `bench`, `bench:<name>` | every benchmark, or one (`claude_docs/code/benchmarks.md`) |
 
-- CI only: the tests in virtual machines, `test`, `release:publish`, the benchmarks. `iso:build`: on
-  the PC, when the user asks.
-- `fmt` and `lint` are about the Go code only, through
-  `../tools/checks/Taskfile.go.yml`; the rest is checked by the root `task check`
-  (`claude_docs/topics/ci/checks.md`).
+- CI only: the tests in virtual machines, `test`, `release:publish`, the benchmarks, `compare:run`.
+  `iso:build`: on the PC, when asked.
+- `fmt` and `lint` are Go's alone, by `../tools/checks/Taskfile.go.yml`; the root
+  `task check` checks the rest (`claude_docs/topics/ci/checks.md`).
 - The root `verify` adds `lint:commits` to that of each module: what CI runs on a pull
   request, but `task lint:title` and the changed slices and hosts.
 - Only in the root: `claude_docs/topics/ci.md`, `claude_docs/topics/ci/github.md`.
 - `update` checks each input against the root inputs of `flake.lock`: the
   pinned Nix only warns about an unknown input and exits 0 (trial).
-- It reads the lock with `nix-instantiate`: `nix eval` applies no `--argstr` to an
-  expression.
+- It reads the lock with `nix-instantiate`: `nix eval` applies no `--argstr`.
 
 ## From a task to a script
 

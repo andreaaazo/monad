@@ -106,6 +106,12 @@ past of monados.yml:
 measure of monados-benchmarks.yml:
   because: a first run has no limits yet, and each run goes to the history of the latest main
   hides: continue-on-error, if, more than one command in a run, ref
+measure of monados-compare.yml:
+  because: the runs of a pair that stopped are kept too
+  hides: if
+table of monados-compare.yml:
+  because: a pair that failed, and is red itself, leaves the others to compare
+  hides: job if
 propose of monados-benchmarks.yml:
   because: a result that cannot be proposed does not hold stable
   hides: continue-on-error, if, job if, ref
@@ -684,6 +690,87 @@ steps:
       contains(fromJSON('["created", "updated"]'),
       steps.proposal.outputs.pull-request-operation) }}
     run: scripts/ci/auto-merge "${PR_NUMBER}"
+`) }}
+{{- $compare := ds "workflows" "monados-compare.yml" }}
+{{- test.Assert "monados-compare.yml runs commits that nobody reviewed, and starts otherwise than by hand, can write, can drop a run that waits, or shares the line of another workflow: make its on workflow_dispatch alone, its permissions contents: read, its concurrency the group ${{ github.workflow }}-${{ inputs.benchmark }} with cancel-in-progress: false and queue: max, and its jobs list, measure and table, with nothing else" (and (eq (coll.Keys (index $compare "on") | data.ToJSON) `["workflow_dispatch"]`) (eq (data.ToJSON $compare.permissions) `{"contents":"read"}`) (eq (data.ToJSON $compare.concurrency) `{"cancel-in-progress":false,"group":"${{ github.workflow }}-${{ inputs.benchmark }}","queue":"max"}`) (eq (coll.Sort (coll.Keys $compare.jobs) | data.ToJSON) `["list","measure","table"]`)) }}
+{{- $pairs := "measures two commits on one runner, with no key, each input quoted, and red when one measured nothing" }}
+{{- template "held" (coll.Slice "monados-compare.yml" "list" $pairs `
+outputs:
+  pairs: ${{ steps.list.outputs.pairs }}
+steps:
+  - uses: actions/checkout
+    with:
+      fetch-depth: 0
+      persist-credentials: false
+  - uses: ./.github/actions/setup
+    with:
+      modules: false
+      nix: false
+  - env:
+      BASE: ${{ inputs.base }}
+      BENCHMARK: ${{ inputs.benchmark }}
+      HEAD: ${{ inputs.head }}
+      PAIRS: ${{ inputs.pairs }}
+    id: list
+    run: >-
+      task compare:run -- --list "${BENCHMARK}" "${BASE}" "${HEAD}" "${PAIRS}"
+      >>"${GITHUB_OUTPUT}"
+    working-directory: monados
+`) }}
+{{- template "held" (coll.Slice "monados-compare.yml" "measure" $pairs `
+needs: list
+steps:
+  - uses: actions/checkout
+    with:
+      fetch-depth: 0
+      persist-credentials: false
+  - uses: ./.github/actions/setup
+    with:
+      kvm: true
+      modules: false
+  - env:
+      BASE: ${{ inputs.base }}
+      BENCHMARK: ${{ inputs.benchmark }}
+      HEAD: ${{ inputs.head }}
+      PAIR: ${{ matrix.pair }}
+    run: >-
+      task compare:run -- "${BENCHMARK}" "${BASE}" "${HEAD}" "${PAIR}"
+      "${RUNNER_TEMP}/pair"
+    working-directory: monados
+  - if: ${{ always() }}
+    uses: actions/upload-artifact
+    with:
+      if-no-files-found: warn
+      name: ${{ inputs.benchmark }}-pair-${{ matrix.pair }}-${{ github.run_attempt }}
+      path: ${{ runner.temp }}/pair
+      retention-days: 90
+strategy:
+  fail-fast: false
+  matrix:
+    pair: ${{ fromJSON(needs.list.outputs.pairs) }}
+`) }}
+{{- template "held" (coll.Slice "monados-compare.yml" "table" $pairs `
+if: ${{ !cancelled() && needs.list.result == 'success' }}
+needs:
+  - list
+  - measure
+steps:
+  - uses: actions/checkout
+    with:
+      persist-credentials: false
+  - uses: ./.github/actions/setup
+    with:
+      modules: false
+  - uses: actions/download-artifact
+    with:
+      path: ${{ runner.temp }}/pairs
+      pattern: ${{ inputs.benchmark }}-pair-*
+  - env:
+      PAIRS: ${{ inputs.pairs }}
+    run: >-
+      task compare:table -- "${RUNNER_TEMP}/pairs" "${PAIRS}" |
+      tee -a "${GITHUB_STEP_SUMMARY}"
+    working-directory: monados
 `) }}
 {{- $tasks := 0 }}
 {{- $saves := 0 }}
