@@ -533,7 +533,7 @@ func (look *Look) brought(ctx context.Context, taking *taking, gift *gift) error
 	if gift != nil {
 		err := look.bring(ctx, taking, gift)
 		if errors.Is(err, errTyped) {
-			return typed(taking.from, err)
+			return look.typed(ctx, taking, err)
 		}
 		if err != nil {
 			return err

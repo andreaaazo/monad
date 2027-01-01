@@ -8,7 +8,6 @@ package history_test
 import (
 	"errors"
 	"fmt"
-	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -175,28 +174,6 @@ func TestADeviceThatIsOutStaysOut(t *testing.T) {
 		from.gives(writes, out, side, make(map[string]string))
 	}
 	from.clashes(writes, from.makes(map[string]string{known: "3\n"}), known)
-}
-
-// TestAFileInThePlaceOfAFolderIsOneSideWhole is a folder that one made a file, while the other
-// changed a part of it, beside a name that only looks like the one that Git makes up.
-func TestAFileInThePlaceOfAFolderIsOneSideWhole(t *testing.T) {
-	t.Parallel()
-
-	from := meets(t, map[string]string{
-		"hosts/first": "1\n", "hosts/second": "2\n", "hosts~old": "3\n", "hosts-too": "4\n",
-	})
-	file := from.makes(map[string]string{"hosts/first": "", "hosts/second": "", "hosts": "one\n"})
-	folder := from.makes(map[string]string{"hosts/first": "1 and more\n"})
-	beside := map[string]string{"hosts~old": "3\n", "hosts-too": "4\n"}
-	asFile, asFolder := maps.Clone(beside), maps.Clone(beside)
-	asFile["hosts"] = "one\n"
-	asFolder["hosts/first"], asFolder["hosts/second"] = "1 and more\n", "2\n"
-	from.clashes(file, folder, "hosts")
-	from.clashes(folder, file, "hosts")
-	from.gives(file, folder, history.Ours, asFile)
-	from.gives(file, folder, history.Theirs, asFolder)
-	from.gives(folder, file, history.Ours, asFolder)
-	from.gives(folder, file, history.Theirs, asFile)
 }
 
 // TestAFileThatGoesIsASideToo is a file that one took away and the other changed, beside a

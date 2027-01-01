@@ -329,8 +329,9 @@ func (history *History) gather(ctx context.Context, parents []string) (string, e
 	return one, nil
 }
 
-// meet is two states in one. Of a place that is a file on one side and a folder on the other, one of
-// the two has all in a join. In a history that is made again both stay, the file by the name that Git
+// meet is two states in one. Of a place that is a file on one side and a folder on the other, one
+// of the two has all in a join. In a history that is made again both stay, the file by the name
+// that Git
 // makes up: what the owner never chose between is not to go.
 func (history *History) meet(ctx context.Context, meeting *meeting) (string, error) {
 	tree, opened, err := history.merge(ctx, meeting, Neither)
@@ -500,7 +501,8 @@ func (history *History) rule(ctx context.Context, opened []open, file string) Si
 	return Neither
 }
 
-// settle is a joined tree with the version of each file of the side that stays. What stands beside a
+// settle is a joined tree with the version of each file of the side that stays. What stands beside
+// a
 // folder is as Git put it.
 func (history *History) settle(
 	ctx context.Context,
@@ -543,7 +545,8 @@ func (history *History) sides(
 	return sides, clash
 }
 
-// places is each place that is a file on one side and a folder on the other, which the owner chooses
+// places is each place that is a file on one side and a folder on the other, which the owner
+// chooses
 // whole. Two answers, each the other way, leave Git both in what they come from, and there the file
 // that one of them has is new: it would take the folder of the other with no question.
 func (history *History) places(
@@ -603,8 +606,9 @@ func (history *History) split(ctx context.Context, states ...string) (map[string
 	return files, nil
 }
 
-// whole is a joined tree with some places as the side that stays has them, a file or a folder, and
-// nothing else there.
+// whole is a joined tree with some places as the side that stays has them. In the index, a file
+// takes
+// the place of a folder, and a folder that of a file.
 func (history *History) whole(
 	ctx context.Context,
 	meeting *meeting,
@@ -616,10 +620,6 @@ func (history *History) whole(
 	if meeting.side == Theirs {
 		state = meeting.theirs
 	}
-	held, err := history.Files(ctx, tree)
-	if err != nil {
-		return "", err
-	}
 	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", state)
 	if err != nil {
 		return "", fmt.Errorf(unread, err)
@@ -630,11 +630,6 @@ func (history *History) whole(
 			entries = append(entries, gone(len(tree), one.made))
 		}
 	}
-	for _, file := range held {
-		if isIn(places, file) {
-			entries = append(entries, gone(len(tree), file))
-		}
-	}
 	for _, entry := range split(listed) {
 		if _, file, _ := strings.Cut(entry, "\t"); isIn(places, file) {
 			entries = append(entries, entry)
@@ -642,17 +637,6 @@ func (history *History) whole(
 	}
 
 	return history.edit(ctx, tree, entries)
-}
-
-// isIn says whether a file is one of some places, or in one.
-func isIn(places map[string]bool, file string) bool {
-	for ; file != "."; file = path.Dir(file) {
-		if places[file] {
-			return true
-		}
-	}
-
-	return false
 }
 
 // Released is the monadOS that a lock names, or none, and the inputs that it locks.
@@ -697,4 +681,15 @@ func (meeting *meeting) place(file string) string {
 
 func digest(words []string) string {
 	return fmt.Sprintf("%x", sha256.Sum256([]byte(strings.Join(words, " "))))
+}
+
+// isIn says whether a file is one of some places, or in one.
+func isIn(places map[string]bool, file string) bool {
+	for ; file != "."; file = path.Dir(file) {
+		if places[file] {
+			return true
+		}
+	}
+
+	return false
 }
