@@ -28,17 +28,20 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 BROKEN = "empty1.qcow2"
+BY_HAND = "/run/by-hand"
 SHOP = "/dev/disk/by-id/usb-QEMU_QEMU_HARDDISK_shop-0:0"
+WRONG_KEY = 2
 
 
-def making(recovery: str) -> str:
-    asks = (
-        f'timeout {WAIT.seconds} sh -c \'until grep -q "Type erase" /run/asks'
+def making(recovery: str, **words: str) -> str:
+    typed = "".join(
+        f' && timeout {WAIT.seconds} sh -c \'until grep -q "Type {word}"'
+        f" /run/asks; do sleep 0.1; done' && echo {answer}"
+        for word, answer in words.items()
     )
     return (
-        f"rm --force /run/asks; (echo {recovery}; {asks}; do sleep 0.1; done'"
-        " && echo erase) | script --quiet --return --flush --command"
-        f" 'monad-disks stick {SHOP}' /run/asks"
+        f"rm --force /run/asks; (echo {recovery}{typed}) | script --quiet"
+        f" --return --flush --command 'monad-disks stick {SHOP}' /run/asks"
     )
 
 
@@ -69,15 +72,49 @@ def refuse_sticks(machine: QemuMachine, recovery: str, stick: str) -> None:
     )
 
 
-def make_stick(machine: QemuMachine, recovery: str) -> None:
-    machine.succeed(making(recovery), "grep HOLIDAYS /run/asks")
-    opens(machine, recovery, "/dev/md/system")
+def holds(machine: QemuMachine, *expected: str) -> None:
     kept = DERIVATION.findall(
         machine.succeed("cryptsetup luksDump /dev/md/system")
     )
-    if kept != ["pbkdf2", "argon2id", "argon2id"]:
-        message = f"the older key, the passphrase and a new key, not {kept}"
+    if kept != [*expected]:
+        message = f"the keys of the system are {kept}, not {expected}"
         raise AssertionError(message)
+
+
+def by_hand(machine: QemuMachine, expected: int) -> None:
+    code, _ = machine.execute(
+        f"cryptsetup open --test-passphrase --key-file={BY_HAND} /dev/md/system"
+    )
+    if code != expected:
+        message = f"the key added by hand ends with {code}, not {expected}"
+        raise AssertionError(message)
+
+
+def make_stick(machine: QemuMachine, recovery: str) -> None:
+    machine.succeed(
+        f"dd if=/dev/urandom of={BY_HAND} bs=4096 count=1 {QUIET}",
+        f"echo -n {recovery} | cryptsetup luksAddKey --batch-mode --key-file=-"
+        f" /dev/md/system {BY_HAND}",
+        making(recovery, erase="erase", close="erase"),
+        "grep HOLIDAYS /run/asks",
+        "grep 'nothing was closed, as close was not typed' /run/asks",
+    )
+    holds(machine, "pbkdf2", "argon2id", "argon2id", "argon2id")
+    by_hand(machine, 0)
+    machine.succeed(start(TRY))
+    answers(machine, UNSCRUBBED, "stick: whole\n", "\n  4 keys open it, and ")
+
+
+def close_older_keys(machine: QemuMachine, recovery: str) -> None:
+    machine.succeed(
+        making(recovery, close="close"),
+        "grep 'nothing was written: this stick opens the system' /run/asks",
+        "grep 'passphrase: 2, in slot 0, 2 of sudo cryptsetup' /run/asks",
+        "grep 'closed: only this stick and the recovery' /run/asks",
+    )
+    holds(machine, "argon2id", "argon2id")
+    by_hand(machine, WRONG_KEY)
+    opens(machine, recovery, "/dev/md/system")
     machine.shutdown()
 
 
@@ -114,5 +151,6 @@ def made_again(
     boot(machine, typed=recovery)
     refuse_sticks(machine, recovery, stick)
     make_stick(machine, recovery)
+    close_older_keys(machine, recovery)
     start_alone(machine)
     try_a_dead_stick(machine, stick)
