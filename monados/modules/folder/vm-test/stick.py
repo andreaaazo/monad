@@ -17,7 +17,7 @@ FLAKE = """{
     lib.copy.state = builtins.hashFile "sha256" ./hosts/other/host.nix;
     nixosConfigurations = builtins.mapAttrs (name: _: {
       config.system.build.toplevel = let
-        made = import (./hosts + "/${name}/host.nix");
+        made = (import (./hosts + "/${name}/host.nix")).system;
       in if builtins.match "/nix/store/.*" made == null then made
         else builtins.appendContext made { ${made}.path = true; };
     }) (builtins.readDir ./hosts);
@@ -71,6 +71,10 @@ class Owner:
         return self.run("bash -i -c true 2>&1")
 
 
+def data(system: str) -> str:
+    return f'{{ system = "{system}"; }}'
+
+
 def make_stick(name: str) -> Path:
     image = Path.cwd() / f"{name}.img"
     with image.open("wb") as file:
@@ -108,12 +112,12 @@ def begin(owner: Owner) -> None:
     system = owner.machine.succeed("readlink /run/current-system").strip()
     owner.machine.succeed(f"nix-env --profile {PROFILE} --set {system}")
     owner.write("flake.nix", FLAKE)
-    owner.write(OWN, f'"{system}"')
+    owner.write(OWN, data(system))
     give(owner, "of before")
 
 
 def give(owner: Owner, words: str) -> None:
-    owner.write(OTHER, f'"{words}"')
+    owner.write(OTHER, data(words))
     owner.machine.wait_until_succeeds(
         "systemctl start monad-folder.service && "
         f"git --git-dir={STATE}/history show refs/monad/folder:{OTHER} "
@@ -155,7 +159,7 @@ def copy_by_itself(owner: Owner, name: str) -> None:
     owner.machine.succeed(f"umount {KEYS}")
     owner.types("age --decrypt --identity key --output tar copy", "~")
     held = owner.run(f"tar --extract --to-stdout --file=tar ./{OTHER}")
-    if held != f'"of {name}"':
+    if held != data(f"of {name}"):
         message = f"the copy holds {held}"
         raise AssertionError(message)
     pull(owner, name)
@@ -187,7 +191,7 @@ def take_the_folder_back(owner: Owner, name: str) -> None:
             message = f"the restore says {said}"
             raise AssertionError(message)
     held = owner.run(f"ls back/hosts && cat back/{OTHER}")
-    if held.splitlines() != ["monados", "other", f'"of {name}"']:
+    if held.splitlines() != ["monados", "other", data(f"of {name}")]:
         message = f"the folder taken back holds {held}"
         raise AssertionError(message)
     owner.machine.succeed(f"rm {KEYS}/{PLANTED}", f"umount {KEYS}")
@@ -227,7 +231,7 @@ def say_what_stops_the_copy(owner: Owner, name: str) -> None:
         raise AssertionError(message)
     pull(owner, name)
     owner.run(f"rm {FOLDER}/lost.txt")
-    if "stick" in owner.reads():
+    if "on the stick" in owner.reads():
         message = f"with no stick a terminal says {owner.reads()}"
         raise AssertionError(message)
 

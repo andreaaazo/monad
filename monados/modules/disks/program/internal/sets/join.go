@@ -377,14 +377,9 @@ func (host *Host) foreign(
 	if array == "" || machine.failure != nil {
 		return machine.failure
 	}
-	steps := []string{"sudo " + strings.Join(unmap(strings.Join(open, " ")), " ")}
-	if machine.startsFrom(owner) {
-		steps = append(steps, "sudo umount "+owner.Start)
-	}
 
 	return refuse("%s is not blank, it ran in another array than %s: if nothing on it counts, run "+
-		"%s, then try again", owner.Device, array,
-		strings.Join(append(steps, machine.wipe(owner.Device)), " && "))
+		"%s, then try again", owner.Device, array, machine.givesUp(owner, open))
 }
 
 // format formats each partition of a disk, and gives the passphrase to the one that takes it.
@@ -579,7 +574,7 @@ func (host *Host) signed(ctx context.Context, machine *server, held *disk) ([]st
 		if searchErr != nil {
 			return nil, searchErr
 		}
-		made := []string{"DM_integrity", "crypto_LUKS"}
+		made := []string{ofIntegrity, ofLUKS}
 		if partition == held.Partitions.ESP {
 			made = []string{"vfat"}
 		}

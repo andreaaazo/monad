@@ -16,6 +16,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -32,7 +33,8 @@ const (
 	thirdOne  = "/nix/store/5c6d-nixos-system-trial-27.05.1"
 	triedOne  = "/nix/store/7e8f-nixos-system-trial-27.05.1"
 
-	ofTheServer = "age1pq1trial\n"
+	lastProfile = "/nix/var/nix/profiles/system-7-link"
+
 	partOfTrial = "/nix/store/3c-etc/etc/monad/"
 
 	reaches = ", a device of your folder: it reaches the sealed copies here, and nothing else\n"
@@ -97,13 +99,13 @@ func TestRepairWritesANewVersionAndErasesNothing(t *testing.T) {
 		"mount --mkdir --options subvol=@root,nodiscard /dev/mapper/system " + target,
 		mountStart + "ata-Slow_1-part1 " + target + "/boot/esp-0",
 		mountStart + "nvme-Quick_2-part1 " + target + "/boot/esp-1",
+		"ssh-keygen -l -f " + target + "/persist/keys/ssh_host_ed25519_key",
 		"loadkeys it",
 		"mkpasswd --method=yescrypt --stdin",
 		"nixos-install --root " + target + " --system /system --no-root-password --no-channel-copy",
 		"sysctl --write vm.drop_caches=3",
 		server.verifies("/boot/esp-0", "monados/a/parameters"),
 		server.verifies("/boot/esp-1", "monados/a/parameters"),
-		"ssh-keygen -l -f " + target + "/persist/keys/ssh_host_ed25519_key",
 		"umount " + target + "/boot/esp-1",
 		"umount " + target,
 		"cryptsetup close opened",
@@ -383,81 +385,103 @@ func TestRepairTakesTheFilesThatTheISOLacksFromTheLastVersion(t *testing.T) {
 		t.Errorf("Repair() works on %q, of %q, want %q", got, names, want)
 	}
 	server.checkSaid(
-		t, []string{"\nThis ISO has no files of trial: those of its last version are used."},
+		t, []string{
+			"\nThis ISO has no files of trial: those of its last version are used:\n  " + otherOne,
+		},
 	)
 }
 
-func TestRepairNamesTheKeyThatTheServerHolds(t *testing.T) {
+func TestRepairTakesTheFilesOfTheLastVersionWrittenForGood(t *testing.T) {
 	t.Parallel()
 
-	for name, change := range map[string]func(t *testing.T, server *owned){
-		"the ISO has another":      keyOfTheISO,
-		"the ISO lacks it":         func(*testing.T, *owned) {},
-		"the ISO lacks the host":   lacking(),
-		"no version reads":         lackingHere(oldOne),
-		"an install forgot it":     forgetting,
-		"the folder does not read": unreadable,
-		"a repair was stopped":     repairedBefore,
+	for name, trial := range map[string]struct {
+		roots map[string]string
+		want  string
+	}{
+		"an update was given up": {
+			map[string]string{"newest-2": otherOne, "0-a": otherOne, "0-trial": triedOne},
+			otherOne,
+		},
+		"no disk took the last one": {
+			map[string]string{"newest-5": triedOne, "newest-4": otherOne, "0-a": otherOne},
+			otherOne,
+		},
+		"the older slot holds the last one": {
+			map[string]string{
+				"newest-5": thirdOne, "newest-4": otherOne, "0-a": otherOne, "1-b": thirdOne,
+			}, thirdOne,
+		},
+		"ten comes after nine": {
+			map[string]string{
+				"newest-9": thirdOne, "newest-10": otherOne, "0-a": thirdOne, "0-b": otherOne,
+			}, otherOne,
+		},
+		"one on trial is in no slot": {
+			map[string]string{
+				"newest-3": triedOne, "0-trial": triedOne, "newest-2": otherOne, "0-a": otherOne,
+			}, otherOne,
+		},
 	} {
-		server := mending(t, func(server *owned) { change(t, server) })
-		if server.failure != nil {
-			t.Fatalf("%s, and Repair() = %v", name, server.failure)
-		}
-		persist := server.paths.Target + "/persist"
-		server.checkOrder(t, []string{
-			"mount --mkdir --options subvol=@persist,nodiscard /dev/opened " + persist,
-			"age-keygen -y " + persist + "/keys/age.txt", "umount " + persist,
-		})
-		server.checkKey(t, name, ofTheServer)
-	}
-}
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 
-func TestRepairNamesNoKeyWhenTheServerHoldsNoneThatReads(t *testing.T) {
-	t.Parallel()
-
-	const other = "AGE-SECRET-KEY-PQ-1TRIAL"
-	for name, printed := range map[string]string{
-		"it is missing":        "",
-		"it prints nothing":    "\n",
-		"it is of two keys":    ofTheServer + ofTheServer,
-		"it is of other kind":  "age1trial\n",
-		"it has a capital":     "age1pq1triaL\n",
-		"a word stands beside": "age1pq1trial desk\n",
-		"its end is missing":   "age1pq1trial",
-		"it is another half":   other + "\n",
-	} {
-		server := mending(t, func(server *owned) {
-			server.fake.answers["age-keygen -y"] = printed
-			if printed != "" {
-				keyOfTheISO(t, server)
-
-				return
+			server := givenUp(t, trial.roots)
+			if server.failure != nil {
+				t.Fatal(server.failure)
 			}
-			lacking()(t, server)
-			server.fake.failing, server.fake.failure = "age-keygen -y", exitError(1)
+			if host := read(t, server.paths.Working+"/hosts/trial/host.nix"); host != trial.want {
+				t.Errorf("Repair() installs the host of %q, want %q", host, trial.want)
+			}
+			_, after, _ := strings.Cut(
+				strings.Join(server.human.said, ""),
+				"those of its last version are used:\n  "+trial.want,
+			)
+			if !strings.Contains(after, "Type repair to go on") {
+				t.Errorf("before the question the screen names no version: %q", server.human.said)
+			}
+			enters := enterMenu + server.paths.Target + inSystem
+			server.checkOrder(t, []string{
+				"nix build --no-link --print-out-paths /system.drv^out",
+				"nixos-install --root " + server.paths.Target +
+					" --system /system --no-root-password --no-channel-copy",
+				enters + "monad-boot retire",
+				enters + "nix-env --profile /nix/var/nix/profiles/system --delete-generations old",
+			})
 		})
-		if server.failure != nil || server.says(other) {
-			t.Errorf("%s, and Repair() = %v, said %q", name, server.failure, server.human.said)
-		}
-		server.checkKey(t, name, "")
 	}
 }
 
-func TestRepairStopsWhenNothingSaysWhetherTheKeyReads(t *testing.T) {
+func TestRepairKnowsTheHostWhoseUpdateHadAnotherName(t *testing.T) {
 	t.Parallel()
 
-	for name, failure := range map[string]error{
-		"age-keygen does not start": errProgram, "age-keygen is killed": exitError(-1),
-	} {
-		server := mending(t, func(server *owned) {
-			keyOfTheISO(t, server)
-			server.fake.failing, server.fake.failure = "age-keygen -y", failure
+	another := strings.ReplaceAll(triedOne, "trial", "another")
+	for version, want := range map[string]error{otherOne: nil, another: errOtherHost} {
+		roots := map[string]string{"newest-2": version, "0-a": version}
+		server := givenUp(t, roots, func(server *owned) {
+			profile := server.paths.Target + lastProfile
+			linkErr := errors.Join(os.Remove(profile), os.Symlink(another, profile))
+			if linkErr != nil {
+				t.Fatal(linkErr)
+			}
+			server.fake.answers["chroot "+server.paths.Target+" "+another] = keyOf("K") + "\n"
 		})
-		if !errors.Is(server.failure, failure) ||
-			!strings.HasSuffix(fmt.Sprint(server.failure), unrepaired) || server.hasPassword() {
-			t.Errorf("%s, and Repair() = %v", name, server.failure)
+		if !errors.Is(server.failure, want) {
+			t.Errorf("with %s, Repair() = %v, want %v", version, server.failure, want)
 		}
-		server.checkKey(t, name, "from the ISO")
+	}
+}
+
+func TestRepairGuessesNoVersion(t *testing.T) {
+	t.Parallel()
+
+	for name, trial := range guesses(t) {
+		server := givenUp(t, trial.roots, trial.change)
+		if !errors.Is(server.failure, trial.want) || !errors.Is(server.failure, errNoFiles) ||
+			!strings.HasSuffix(fmt.Sprint(server.failure), unrepaired) ||
+			server.says("Type repair") || server.ranOne("nix build") {
+			t.Errorf("with %s, Repair() = %v, after %q", name, server.failure, server.fake.ran)
+		}
+		server.attempt.checkClosed(t)
 	}
 }
 
@@ -538,7 +562,7 @@ func TestAPasswordWithNoRoomLeavesTheOlderOne(t *testing.T) {
 func TestRepairIsNotDoneWhenAProgramFailsAfterTheYes(t *testing.T) {
 	t.Parallel()
 
-	for _, failing := range []string{"nixos-install", "nixos-enter", "ssh-keygen -l -f /"} {
+	for _, failing := range []string{"nixos-install", "nixos-enter"} {
 		server := mending(t, func(server *owned) {
 			server.lets(oldOne, "L")
 			server.fake.failing, server.fake.failure = failing, syscall.ENOSPC
@@ -548,6 +572,17 @@ func TestRepairIsNotDoneWhenAProgramFailsAfterTheYes(t *testing.T) {
 			strings.Contains(failure, noMemory) || !strings.HasSuffix(failure, halfRepaired) {
 			t.Errorf("when %s fails, Repair() = %q", failing, failure)
 		}
+	}
+}
+
+func TestRepairIsNotDoneBeforeItsLogIsKept(t *testing.T) {
+	t.Parallel()
+
+	server := mending(t, func(server *owned) {
+		server.decide(t, func(decided *plan) { decided.Log = "/persist/gone/installer.log" })
+	})
+	if !errors.Is(server.failure, fs.ErrNotExist) || server.says("\nDone.") {
+		t.Errorf("Repair() = %v, after %q", server.failure, server.human.said)
 	}
 }
 
@@ -773,29 +808,6 @@ func linkVersions(t *testing.T, roots string) {
 	}
 }
 
-func (machine *owned) checkKey(t *testing.T, name, want string) {
-	t.Helper()
-
-	got := ""
-	if slices.Contains(filesIn(t, machine.paths.Working+"/hosts/trial"), keyFile) {
-		got = read(t, machine.paths.Working+"/"+hostKey)
-	}
-	isTold := slices.Contains(machine.human.said, `
-The key that opens the secrets of trial, /persist/keys/age.txt on its disks, is missing or
-damaged: the new version opens none. The first update that gives it one stops, and says how to make
-the key again.`)
-	if got != want || isTold != (want == "") {
-		t.Errorf("%s: Repair() has the key %q, want %q, and said %q", name, got, want,
-			machine.human.said)
-	}
-}
-
-func keyOfTheISO(t *testing.T, server *owned) {
-	t.Helper()
-
-	write(t, carried(server.paths)+"/"+hostKey, "from the ISO")
-}
-
 func lackingHere(place string) func(t *testing.T, server *owned) {
 	return func(t *testing.T, server *owned) {
 		t.Helper()
@@ -827,29 +839,6 @@ func lacking(places ...string) func(t *testing.T, server *owned) {
 	}
 }
 
-// unreadable is the folder of the person, which a repair has no need to open.
-func unreadable(t *testing.T, server *owned) {
-	t.Helper()
-
-	folder := server.paths.Target + machineFolder
-	chmod(t, folder, 0)
-	t.Cleanup(func() { chmod(t, folder, privateFolder) })
-}
-
-// repairedBefore is a repair stopped before this one, in the same start of the ISO, when the
-// server had another key.
-func repairedBefore(t *testing.T, server *owned) {
-	t.Helper()
-
-	server.fake.answers["age-keygen -y"] = "age1pq1before\n"
-	human := &person{types: answering(recovery, "it", "no")}
-	before := installer(server.fake, human, server.paths).Repair(t.Context(), "trial")
-	if before == nil || read(t, server.paths.Working+"/"+hostKey) != "age1pq1before\n" {
-		t.Fatalf("Repair() = %v, and the key is another", before)
-	}
-	server.fake.answers["age-keygen -y"], server.fake.ran = ofTheServer, nil
-}
-
 func under(folder string, names []string) []string {
 	for place, name := range names {
 		names[place] = folder + name
@@ -862,8 +851,8 @@ func linkPart(t *testing.T, target string) {
 	t.Helper()
 
 	linkErr := errors.Join(
-		os.MkdirAll(target+oldOne, privateFolder),
-		os.Symlink("/nix/store/3c-etc/etc", target+oldOne+"/etc"),
+		os.MkdirAll(target+otherOne, privateFolder),
+		os.Symlink("/nix/store/3c-etc/etc", target+otherOne+"/etc"),
 	)
 	for _, name := range []string{
 		"hosts/trial/facter.json", "hosts/trial/host.nix", "hosts/trial/key.pub",
@@ -899,6 +888,7 @@ func mendingUntil(ctx context.Context, t *testing.T, change func(server *owned))
 			write(t, target+start+"/monados/b/kernel", "cut short")
 		}
 		write(t, carried(server.paths)+"/hosts/trial/host.nix", "from the ISO")
+		write(t, carried(server.paths)+"/"+hostKey, ofTheServer)
 		linkPart(t, target)
 		server.fake.answers["chroot"] = keyOf("K") + "\n"
 		server.fake.answers["loadkeys"], server.fake.answers[writeKeyRun] = "", ""
@@ -945,4 +935,77 @@ func mendingUntil(ctx context.Context, t *testing.T, change func(server *owned))
 	).Repair(ctx, "trial")
 
 	return server
+}
+
+// givenUp repairs a server whose files no ISO has, and whose profile holds one that was tried.
+func givenUp(t *testing.T, roots map[string]string, more ...func(server *owned)) *owned {
+	t.Helper()
+
+	return mending(t, func(server *owned) {
+		lacking(bootRoots, lastProfile, otherOne)(t, server)
+		server.lets(triedOne, "L")
+		target := server.paths.Target
+		linkErr := errors.Join(
+			os.Symlink(triedOne, target+lastProfile),
+			os.MkdirAll(target+bootRoots, privateFolder),
+		)
+		for name, version := range roots {
+			linkErr = errors.Join(linkErr, os.Symlink(version, target+bootRoots+"/"+name))
+		}
+		for _, version := range []string{otherOne, thirdOne, triedOne} {
+			write(t, target+version+"-host.nix", version)
+			linkErr = errors.Join(
+				linkErr, os.MkdirAll(target+version+"-etc/monad/hosts/trial", privateFolder),
+				os.MkdirAll(target+version+"-etc/monad/people", privateFolder),
+				os.MkdirAll(target+version, privateFolder),
+				os.Symlink(version+"-etc", target+version+"/etc"),
+				os.Symlink(version+"-host.nix", target+version+"-etc/monad/hosts/trial/host.nix"),
+			)
+		}
+		if linkErr != nil {
+			t.Fatal(linkErr)
+		}
+		for _, change := range more {
+			change(server)
+		}
+	})
+}
+
+type guess struct {
+	want   error
+	roots  map[string]string
+	change func(server *owned)
+}
+
+func guesses(t *testing.T) map[string]guess {
+	t.Helper()
+
+	good := map[string]string{"newest-2": otherOne, "0-a": otherOne}
+	same := func(*owned) {}
+
+	return map[string]guess{
+		"no slot": {errNoStart, map[string]string{"newest-1": otherOne}, same},
+		"the slot of another": {
+			errNoStart,
+			map[string]string{"newest-2": otherOne, "0-a": thirdOne, "0-trial": otherOne},
+			same,
+		},
+		"a slot and no note":  {errNoStart, map[string]string{"0-a": triedOne}, same},
+		"no note and no slot": {errNoStart, nil, same},
+		"no roots": {errNoStart, good, func(server *owned) {
+			drop(t, server.paths.Target+bootRoots)
+		}},
+		"a note of no number": {
+			strconv.ErrSyntax,
+			map[string]string{"newest-2": otherOne, "0-a": otherOne, "newest-two": otherOne},
+			same,
+		},
+		"a root that is no link": {syscall.EINVAL, good, func(server *owned) {
+			write(t, server.paths.Target+bootRoots+"/0-b", "no link")
+		}},
+		"roots that do not read": {fs.ErrPermission, good, func(server *owned) {
+			chmod(t, server.paths.Target+bootRoots, 0)
+			t.Cleanup(func() { chmod(t, server.paths.Target+bootRoots, privateFolder) })
+		}},
+	}
 }

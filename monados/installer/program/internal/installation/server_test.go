@@ -401,7 +401,7 @@ func (tried *attempt) leftOfServer(stopped string) (left string, rest []string) 
 func (tried *attempt) erasedServer() string {
 	return strings.Replace(
 		tried.erased(),
-		"Of the recovery keys, only those that the last run shows open its disks.",
+		"Only the passphrase and the recovery keys of the last run open its disks.",
 		"The next run shows another recovery passphrase: only the last one opens them.",
 		1,
 	)

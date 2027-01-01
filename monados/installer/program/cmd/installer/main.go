@@ -95,7 +95,10 @@ func (stopped *stoppedError) Error() string {
 
 func (stopped *stoppedError) Unwrap() error { return stopped.cause }
 
+func outliveWhoReadsIt() { signal.Notify(make(chan os.Signal, 1), syscall.SIGPIPE) }
+
 func runMain() int {
+	outliveWhoReadsIt()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -113,6 +116,18 @@ func run(
 	}
 	if choose(arguments) == nil {
 		return report(stderr, usage, exitUsage)
+	}
+
+	if arguments[0] == installAction {
+		typed := "installer " + strings.Join(arguments, " ")
+		if screenErr := terminal.CheckScreen(typed, stdout, stderr); screenErr != nil {
+			seen := stderr
+			if terminal.CheckScreen(typed, stdout) == nil {
+				seen = stdout
+			}
+
+			return report(seen, "\ninstaller: "+screenErr.Error()+"\n", exitUsage)
+		}
 	}
 
 	runErr := execute(ctx, arguments, stdin, stdout, stderr)

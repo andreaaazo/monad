@@ -129,7 +129,8 @@ func TestEnrollStopsWhereTheInstallationAsks(t *testing.T) {
 		},
 		"another monadOS": {
 			func(machine *owned) { machine.variables[dbVariable] += entry(t, "Database Key") },
-			"sudo sbctl reset --partial db --cert-files /persist/keys/sbctl/keys/db/db.pem\n",
+			"sudo nix run nixpkgs#sbctl -- reset --partial db" +
+				" --cert-files /persist/keys/sbctl/keys/db/db.pem\n",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -535,7 +536,7 @@ func opens(paths Paths) []string {
 
 	return []string{
 		"lsblk --json --bytes --tree --output NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL," +
-			"MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID",
+			"MOUNTPOINTS,PTTYPE,PARTTYPE,PARTLABEL,FSTYPE,LABEL,UUID",
 		"udevadm info --query=property --property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT" +
 			" --name=/dev/nvme0n1",
 		"cryptsetup open /dev/nvme0n1p1 opened",

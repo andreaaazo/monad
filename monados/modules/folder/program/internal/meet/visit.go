@@ -68,6 +68,9 @@ func (meet *Meet) Give(ctx context.Context, words string) error {
 // connection alone.
 func (meet *Meet) Hear(ctx context.Context, gives, room string) error {
 	among, err := meet.among(ctx)
+	if err == nil {
+		err = among.unread
+	}
 	if err != nil {
 		return err
 	}
@@ -80,7 +83,9 @@ func (meet *Meet) Hear(ctx context.Context, gives, room string) error {
 
 	known := make([]string, 0, len(among.others))
 	for _, one := range among.others {
-		known = append(known, "restrict "+one.Signs+"\n")
+		if !one.isShut {
+			known = append(known, "restrict "+one.Signs+"\n")
+		}
 	}
 	enter, own, err := meet.keep(room, known...)
 	if err != nil {

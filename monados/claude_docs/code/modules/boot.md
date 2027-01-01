@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema |
 | `keys.nix` | the keys |
 | `loader.nix` | GRUB as NixOS writes it, the entries, the hooks of the seal, the assertions |
-| `server.nix`, `menu.nix`, `mirror.*`, `hook.nix` | `claude_docs/code/modules/boot/server.md` |
+| `server.nix`, `menu.nix`, `mirror.*`, `hook.nix`, `unused.nix` | `claude_docs/code/modules/boot/server.md` |
 | `guard.nix`, `program/` | `claude_docs/code/modules/boot/guard.md`, `way-back.md` |
 | `seal.nix`, `seal.sh` | the seal, which signs what GRUB reads |
 | `image-modules.nix` | the modules inside our GRUB, read by the seal and the VM test |
@@ -23,26 +23,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `splash.nix` | Plymouth |
 | `switch.nix` | the lock of a switch, root's alone |
 | `tests.nix` | the unit tests |
-| `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry`, in eight runs |
+| `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry` |
 | `vm-test/` | `test:slice`: cuts of an update |
 
 ## How it works
 
 - GRUB by UEFI, a server's by BIOS too (`boot/bios.md`); Plymouth after the choice
-  (the user decided), the prompt included (trial).
+  (the user decided), prompt included.
 - `configurationLimit = 3` (the user decided), `monad.boot.versions` for the Nix slice
   (`claude_docs/code/modules/nix.md`).
 - The kernels go to the ESP, since GRUB cannot read the encrypted disk: 48 MiB
-  per generation for vader (measured).
+  per generation (measured).
 - `timeout = 2`: the menu was the longest wait.
 - `Windows`, with Secure Boot off only (`pgp.c` wants a `.sig` beside
   `bootmgfw.efi`).
 - Assertions refuse an unmounted ESP, and one where NixOS does not write GRUB's files
-  (`mirroredBoots`); the keys need
-  persistence on.
+  (`mirroredBoots`); the keys need persistence on.
 - `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, kept
   out of the initrd; the benchmark holds it.
-- NixOS's themes, until our look is approved. `font` from
+- NixOS's themes, until ours is approved. `font` from
   our GRUB: NixOS's adds 36 MiB.
 
 ## The seal
@@ -57,9 +56,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Its steps, each synced; a file is written beside and renamed, a slot signed last:
   - `clear`: what a power cut or a full ESP left, `FSCK<n>.REC`, copies cut halfway; on a PC
     before a switch copies the kernels;
-  - `files`: syncs the store again, since Perl ignores the hook's failure; sbctl signs
-    each kernel again from it, other files of `kernels/` come back from it when they
-    differ, GnuPG signs all but the menu;
+  - `files`: syncs the store again, since Perl ignores the hook's failure; `sbsign`, there for
+    `sbverify`, signs each kernel again from it, by its name, other files of `kernels/` come back when they
+    differ, GnuPG signs all but the menu. `sbsign` exits 0 on a full disk (`sbsign.c:297`): each signature
+    is verified;
   - `commit`: checks the signatures of every file `files` signs, then signs the menu;
   - `slot`: a damaged slot, else the one of the lower serial, takes the default version
     whole and the next serial, in its signed `parameters`, a block of GRUB made first: past 1024
@@ -79,22 +79,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `monados/boot.cfg`, else a slot, else `exit` to the firmware's next entry.
 - `boot.cfg` turns the signatures off when `$lockdown` is not `y`, then reads the menu,
   else the slot of the higher serial, then the other.
-- A slot keeps its folder in `$slot`, since GRUB restores `config_directory` before an
+- A slot keeps its folder in `$slot`: GRUB restores `config_directory` before an
   entry runs (`normal/main.c:189-196`); its timeout comes in `parameters`.
 - The keys, under `monad.boot.keys`, root only: sbctl's, and GnuPG's RSA 4096 without a
   passphrase, since GRUB reads no ed25519. The installer makes and enrolls them;
-  the seal stops GnuPG when it ends. `/etc/sbctl/sbctl.conf` gives them to the person's
-  `sbctl`, for `installer/README.md`.
+  the seal stops GnuPG when it ends. `/etc/sbctl/sbctl.conf` is for the
+  `sbctl` of `installer/README.md`.
 - The slice refuses `boot.initrd.secrets`: a slot starts bootspec's initrd alone.
 
 ## Why GRUB
 
-- Its look (the user decided): `theme.txt` places every element, transparent images (trial); it animates only the countdown, so Plymouth does.
+- Its look (the user decided): `theme.txt` places every element, transparent images (trial); it animates only the countdown.
 
 ## Tests
 
 - `test-seal` cuts after every step and before every rename, and checks which version
-  starts; each file synced before its rename; damaged files, a wrong byte, other seals or keys,
+  starts; each file synced before its rename; damaged files, a wrong byte, a full disk, other seals or keys,
   the exit codes; `entry`, with stand-ins.
 - `test:slice` installs from a second VM beside a clone of the ESP signed by the same
   key; then, Secure Boot on and off: each cut after `sync`, the slot of the higher
@@ -104,8 +104,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Benchmark
 
-- `task bench:boot`: Plymouth as NixOS turns it on against the slice.
-- The limit, over three starts: a median at least 6 seconds before the default's.
+- `task bench:boot`: NixOS's Plymouth against the slice.
+- The limit, over three starts: a median 6 seconds before the default's.
 
 ## Rejected
 
@@ -113,9 +113,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | Limine | the look of GRUB (the user decided, ADR 0030), at 138 MiB against 13 |
 | `grub-install`, signed after | no signed set while it signs (ADR 0045) |
-| A GRUB patched for animations | not maintained since 2023 |
+| A GRUB patched for animations | not maintained |
 | lanzaboote | built on systemd-boot |
-| `useOSProber` | it looks at the rebuild, not at boot |
+| `useOSProber` | it looks at the rebuild alone |
 | A password for GRUB | typed at every edit and rollback (ADR 0048) |
 | `--disable-cli` | it edits NixOS's menu (ADR 0048) |
 | `default = "saved"` | starts an old generation silently |

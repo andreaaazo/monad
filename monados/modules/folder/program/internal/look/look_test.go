@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -754,10 +755,18 @@ type machines struct {
 	meanwhile func()
 	folder    string
 	kept      string
-	asked     int
-	offline   bool
+	// Needs is a file without which the folder does not evaluate.
+	needs string
+	// Newest is the lock with the newest release, or none when no input takes it.
+	newest string
+	// On is the lock that it was asked to make newer.
+	on      string
+	asked   int
+	offline bool
 	// Ill is a Nix that cannot work for now.
 	ill bool
+	// Endless is a Nix that never ends by itself.
+	endless bool
 	// Worse is a Nix for which only a file that says GOOD still evaluates.
 	worse bool
 }
@@ -795,6 +804,9 @@ func (stand *machines) Makes(ctx context.Context, folder string) (map[string]str
 	}
 
 	flake, err := asked(folder)
+	if _, missing := os.Lstat(filepath.Join(folder, stand.needs)); missing != nil {
+		err = judge.Wrong("the folder", stand.needs+" is needed")
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -824,10 +836,34 @@ func (stand *machines) Makes(ctx context.Context, folder string) (map[string]str
 	return made, nil
 }
 
+// Renews stands for nix flake update: the lock that it finds stays below the newest release.
+func (stand *machines) Renews(_ context.Context, folder, input string) error {
+	if stand.offline {
+		return judge.ErrFetch
+	}
+	if input != "monad" {
+		return judge.Wrong("the folder", input)
+	}
+	old, err := os.ReadFile(filepath.Join(folder, lock))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	stand.on = string(old)
+	if stand.newest == "" {
+		return nil
+	}
+
+	return os.WriteFile(filepath.Join(folder, lock), []byte(stand.newest), 0o600)
+}
+
 // fails is why this Nix does not work, or nothing.
 func (stand *machines) fails(ctx context.Context) error {
 	switch {
 	case ctx.Err() != nil:
+		return ctx.Err()
+	case stand.endless:
+		<-ctx.Done()
+
 		return ctx.Err()
 	case stand.offline:
 		return judge.ErrFetch
@@ -948,7 +984,7 @@ func unseen(t *testing.T) *story {
 	return &story{device: owner, stand: stand, tb: t, one: &look.Look{
 		Folder: owner.Folder, History: owner.History(t, name, "git"), Host: name, Judge: stand,
 		Own:    device.Device{Meets: meets, Person: "alice", Signs: owner.Key},
-		Limits: look.Limits{Hold: 50_000, Read: 10_000}, Run: t.TempDir(),
+		Limits: look.Limits{Hold: 50_000, Read: 10_000, Told: 5_000}, Run: t.TempDir(),
 		State: owner.State,
 	}}
 }
@@ -957,6 +993,11 @@ func unseen(t *testing.T) *story {
 // what is wrong when it BREAKS by that.
 func asked(folder string) (string, error) {
 	content, err := os.ReadFile(filepath.Join(folder, "flake.nix"))
+	if _, name, needs := strings.Cut(strings.TrimSpace(string(content)), "NEEDS "); needs {
+		if _, err = os.Lstat(filepath.Join(folder, name)); err != nil {
+			return "", judge.Wrong("the folder", name+" is needed")
+		}
+	}
 	_, name, asks := strings.Cut(strings.TrimSpace(string(content)), "ASKS FOR ")
 	if err != nil || !asks {
 		return "", nil //nolint:nilerr // Most folders of these tests have no flake.nix.

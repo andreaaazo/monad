@@ -15,10 +15,10 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/program.md`: `monad-disks`, which reads, checks and replaces its disks;
 - `claude_docs/code/modules/disks/halves.md`: its disks when they did not all run together;
 - `claude_docs/code/modules/disks/choice.md`: which of them a start uses then;
-- `claude_docs/code/modules/disks/together.md`: what proves that two of them ran together to the end;
+- `claude_docs/code/modules/disks/together.md`: what proves that two ran together to the end;
 - `claude_docs/code/modules/disks/start.md`: what `monad-disks status` says of that start;
 - `claude_docs/code/modules/disks/keep.md`: the command that erases what is set aside;
-- `claude_docs/code/modules/disks/mute.md`: a disk that opens and gives no answer;
+- `claude_docs/code/modules/disks/mute.md`: a disk that gives no answer;
 - `claude_docs/code/modules/disks/status.md`: what `monad-disks status` says of a set, in which order;
 - `claude_docs/code/modules/disks/names.md`: how the program reaches a leg, and one that is not open;
 - `claude_docs/code/modules/disks/return.md`: which disk that was out may come back;
@@ -35,7 +35,8 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/resume.md`, `records.md`: a replace that a stop cut, and a place that a spare took; the version of each record;
 - `claude_docs/code/modules/disks/growth.md`: the cloud disk, enlarged;
 - `claude_docs/code/modules/disks/benchmark.md`: what each column of `bench:disks-server` guarantees;
-- `claude_docs/code/modules/disks/stick.md`, `close.md`, `try.md`: a new key stick; the older keys; its monthly try.
+- `claude_docs/code/modules/disks/stick.md`, `close.md`, `try.md`, `pipe.md`: a new key stick; the older keys; its monthly try; an unread output;
+- `claude_docs/code/modules/disks/passphrase.md`: a passphrase that somebody saw.
 
 ## Files
 
@@ -50,19 +51,21 @@ What the layouts share, and the one of a workstation. Its parts:
 | `virtual.nix` | the layout of the cloud: `claude_docs/code/roles/cloud.md` |
 | `readable.nix`, `readable-test.nix` | `disks/unread.md` |
 | `answers.nix` | `disks/mute.md` |
-| `cancel.nix`, `cancel-test.nix` | the end of a scrub, in Bash: that of nixpkgs brings Python, 138 MiB |
+| `script.nix` | `disks/format.md` |
+| `cancel.nix`, `cancel-test.nix` | a scrub's end, in Bash: nixpkgs' brings Python, 138 MiB |
 | `server.nix` | `disks/server.md`: the layout of `monad.disks.server` |
 | `layout-file.nix` | `layout.json`, what `monad-disks` reads of that layout, each key held to it by `layout_test.go`, and the program itself |
 | `upkeep.nix` | the monthly scrubs, checks and tries, disks added again at a start, the read of those in use, a cut replace, the check before an update |
 | `start.nix`, `arrays.nix` | `disks/server.md`: how it opens: its initrd, `mdadm.conf`, crypttab, the units that unlock |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
-| `login.nix`, `greeting.nix`, `greeting-test.nix` | the state of a server's disks, to who enters: `claude_docs/code/modules/login.md` |
+| `login.nix`, `greeting.nix`, `greeting-test.nix` | a server's disks, to who enters: `claude_docs/code/modules/login.md` |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
 | `missing.nix` | `disks/workstation.md` |
 | `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of disk cards |
 | `root.nix` | `/` emptied at every boot, always |
 | `program/` | `disks/program.md` |
+| `passphrase-test.nix`, `passphrase-test.exp` | `disks/passphrase.md` |
 | `tests/`, `arrays-test.nix` | the unit tests, a file a topic; `hosts.nix` holds the machines they share |
 | `vm-test/` | `machines.nix`: the workstation, on Adiantum with AES in the report; the others: the server, on AES |
 
@@ -93,8 +96,8 @@ What the layouts share, and the one of a workstation. Its parts:
 - `compress=` holds for the whole file system, so a kind not to compress gets `btrfs
   property set … compression none` in the `postCreateHook` (`properties`), and `@vms`
   `chattr +C`.
-- `luks`: LUKS2, `--sector-size 4096`, `--luks2-metadata-size 64k`, a recovery key
-  (`enrollRecovery`), but on the cloud (`claude_docs/code/roles/cloud.md`). Without AES both disks use Adiantum (`--cipher
+- `luks`: LUKS2, `--sector-size 4096`, `--luks2-metadata-size 64k`, the passphrase of the installer
+  (`claude_docs/code/installer/program/internal/installation/passphrase.md`), a recovery key (`enrollRecovery`), but on the cloud (`claude_docs/code/roles/cloud.md`). Without AES both disks use Adiantum (`--cipher
   xchacha12,aes-adiantum-plain64`).
 - The dm-crypt queues: an `ssd` with AES bypasses both (`bypassWorkqueues`),
   being slower than the CPU; an `nvme` with AES on a battery only the write queue
@@ -142,7 +145,7 @@ What the layouts share, and the one of a workstation. Its parts:
 
 ## The tests of the server
 
-- VM tests, two in `pieces`: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
+- VM tests, some in `pieces`: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
   `joined.nix`: a second disk, a spare, unread; `grown.nix`: a third, replaced, each
   cut, the version before; `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, replace;
   `halves.nix`, `spares.nix`, `mute.nix`, `stick.nix`. How they fill a btrfs, and their timing: `disks/room.md`.

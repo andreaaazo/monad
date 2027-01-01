@@ -78,7 +78,12 @@ let
       "2" = "whoever may be there";
       "3" = "never type the passphrase";
     };
-    "After, before Any File of Yours"."4" = "`systemctl --failed`";
+    "After, before Any File of Yours" = {
+      "4" = "`systemctl --failed`";
+      "6" = "how the processor rests";
+      "7" = "first-servers.md#at-home";
+      "9" = "try the loss of one";
+    };
     "Before the Day" = {
       "4" = "~/.ssh/server-second";
       "5" = "`people/<you>/person.nix`";
@@ -102,7 +107,7 @@ let
       "2" = "`sudo dd if=";
       "3" = "Setup Mode";
       "4" = "`installer install <name of the host>`";
-      "5" = "`sudo sbctl status`";
+      "5" = "`bootctl status`";
       "6" = "stick of the key";
     };
     "Install a Server in the Cloud" = {
@@ -121,6 +126,11 @@ let
       "6" = "`sudo monad-folder put-out <lost PC>`";
       "7" = "Do [Update a Server]";
     };
+    "Try It, before Any File of Yours" = {
+      "2" = "first-servers.md#in-the-cloud";
+      "3" = "Make one update";
+    };
+    "Update a Server without Your PC"."3" = "sudo chmod g+w /var/lib/monad-folder";
   };
 in
 {
@@ -142,6 +152,7 @@ in
           lib.groupBy (call: call.name) (
             lib.concatMap (file: stepsCalledIn (read file)) [
               guide
+              "installer/first-servers.md"
               "installer/program/internal/installation/cloud_install.go"
             ]
           )
@@ -217,6 +228,9 @@ in
                   "Type repair to go on" = "you type `repair`";
                 };
               };
+              Install."installer/program/internal/installation/install.go" = {
+                "leastPassword = 15" = "another of 15 letters and digits";
+              };
               "Install a Server in the Cloud" = {
                 "installer/program/internal/installation/order.go" = {
                   "\nERASED, " = "`ERASED`";
@@ -236,6 +250,15 @@ in
               "Read the Files of a Server That Does Not Start" = {
                 "installer/program/cmd/installer/main.go" = {
                   "= \"open\"" = "`installer open`";
+                };
+              };
+              "Somebody Saw the Passphrase of the Disks" = {
+                "installer/program/internal/installation/install.go" = {
+                  "leastPassword = 15" = "15 letters and digits or more";
+                };
+                "installer/program/internal/installation/passphrase.go" = {
+                  "use letters with no accent, digits and spaces alone" =
+                    "use letters with no accent, digits and spaces alone";
                 };
               };
               "The Key Stick of a Server Breaks or Is Lost" = {

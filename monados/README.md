@@ -359,6 +359,9 @@ Open a terminal on the PC, and type one command at a time.
 
    It answers that the version is written for good. The update is over.
 
+When a key went out of the folder, as the one of a lost PC, the version before still lets it in: once all of the new one
+works, do step 9 of [Update a Server without Your PC](installer/README.md#update-a-server-without-your-pc) on the server.
+
 A server in the cloud goes back with no restart. Its button is on the page of the provider.
 
 ### When Something Goes Wrong
@@ -377,6 +380,7 @@ A server in the cloud goes back with no restart. Its button is on the page of th
 | The greeting says that an older version runs                              | The newer one did not start, or this one was chosen in the menu. The next restart starts the newer one again: if it does not work, type the `confirm` that the greeting names, which keeps this one.                                                                                                                                                          |
 | No line of the greeting ends with `type:`                                 | Nothing is left to do. If the update was not over, start again from the first step.                                                                                                                                                                                                                                                                           |
 | A line of the greeting says `run` and a command                           | It is not of the update: a disk, a service or the clock has a fault, and the command shows or mends it.                                                                                                                                                                                                                                                       |
+| A command says `No space left on device`                                  | The disk of the server is full: go to [A Full Disk](#a-full-disk).                                                                                                                                                                                                                                                                                            |
 | A command ends with an error                                              | Its last lines say why. Enter the server, and do what the greeting says: the server refuses a version that broke a part of it, names that part, and goes back alone.                                                                                                                                                                                          |
 | Step 5 ends in an error that says `nobody has tried it`                   | The folder changed after step 4, or the ten minutes passed and the server went back: type step 4 again, then step 5.                                                                                                                                                                                                                                          |
 | The server restarts by itself                                             | At home, ten minutes passed without your yes, and it goes back: start again from the first step. In the cloud it goes back with no restart: type nothing on its console, and read [this](installer/README.md#a-server-in-the-cloud-restarted-and-not-by-you).                                                                                                 |
@@ -401,3 +405,23 @@ order:
    version: for each `system-<n>-link` type
    `sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations <n>`, then restart. One in `monad-boot` goes
    with your next update: do it soon, since until then the server has no version to go back to.
+
+### A Full Disk
+
+On the server:
+
+1. If someone may have a PC of yours, restart it twice: each start puts what was in your home there aside, and deletes what
+   the start before put aside. Then shut it, by the first two commands of step 3 of
+   [Update a Server without Your PC](installer/README.md#update-a-server-without-your-pc), type
+   `du --human-readable --max-depth=2 /persist/monad`, and delete there what is not yours, links too. If the first of
+   the two finds no room, go on, and type it again after step 3.
+2. Type `sudo nix-collect-garbage`: it deletes what no version uses.
+3. If that is not enough, delete what no device of yours left. Each leaves there one sealed copy of your folder, with all
+   that it ever held, of 256 MiB at most: `sudo find /var/lib/monad-folder/sealed -type f -size +256M -delete`. If yours
+   never held 20 MiB in all, type it once more with `+20M`. Go no lower: the rest is step 4.
+4. The rest may hold the only copy of a change. Once a PC of yours has your folder, and what
+   [Start Again on a New PC](installer/README.md#start-again-on-a-new-pc) left out of it, you can delete it all:
+   `sudo find /var/lib/monad-folder/sealed -type f -delete`.
+5. Type again the step that said it. In
+   [Update a Server without Your PC](installer/README.md#update-a-server-without-your-pc) go back to its step 3: the
+   restarts took the folder that you made there.

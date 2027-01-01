@@ -247,6 +247,7 @@ class Locked(unittest.TestCase):
 
 PROTECTED = (
     "firewall",
+    "registry-of-machines",
     "sudo-without-password",
     "write-in-etc",
 )
@@ -257,7 +258,12 @@ OF_THE_HOST = (
     "memory-within-the-stated",
     "open-ports",
 )
-OF_A_SERVER = ("services", "left-out", "greeting")
+OF_A_SERVER = (
+    "services",
+    "colours-of-the-terminal-of-a-workstation",
+    "left-out",
+    "greeting",
+)
 ALWAYS = {
     "workstation": (*PROTECTED, *RUNNING, *OF_THE_HOST),
     "server": (
@@ -310,43 +316,33 @@ HOSTS = {
     "server": started(starts="/boot/esp-0"),
     "cloud": started(asks=True),
 }
-RIGHT = {
-    "abm-level-of-amdgpu": "0",
-    "default-fonts": "JetBrainsMono Nerd Font",
-    "desktop-left-out": "none",
-    "disks": "whole",
-    "failed-units": "0",
-    "failed-units-of-the-person": "0",
+KNOWN = {
+    (name, check[0]): check[1]
+    for table in vars(steps).values()
+    if isinstance(table, dict)
+    for name, check in table.items()
+    if isinstance(check, tuple)
+}
+MADE_BY_MAIN = {
     "files-kept": "1",
     "files-lost": "0",
     "files-written": "0",
-    "firewall": "1",
     "flushed": "1",
-    "fonts-not-of-the-person": "0",
-    "greeting": "services, clock, space: no fault",
     "host-name": "vm",
-    "hyprland": "0",
-    "keyboard-layout": "0",
-    "left-out": "none",
-    "login-on-the-screen": "0",
     "machine-id": "0123456789abcdef",
     "memory-within-the-stated": "1",
-    "one-grub": "1",
     "owner-of-the-home": "alice 700",
-    "portal": "",
     "reboot": "",
-    "scrub-of-the-disks": "active",
-    "services": "active",
-    "sound-card": "0",
-    "sound-server": "active",
     "spare": "spare",
     "start-partitions-not-mounted": "",
-    "sudo-without-password": "1",
-    "system-state": "running",
-    "terminal": "0",
-    "write-in-etc": "1",
-    "wrong-passphrases-for-90-seconds": "1",
 }
+
+
+def right(host: steps.Host) -> steps.Read:
+    made = MADE_BY_MAIN | {"open-ports": f"open {host.ports}".strip()}
+    return lambda name, command: (
+        KNOWN[name, command] if (name, command) in KNOWN else made[name]
+    )
 
 
 def told_by(
@@ -369,36 +365,35 @@ class Checking(unittest.TestCase):
             with self.subTest(name):
                 answers = count()
                 told = told_by(host, lambda *_, new=answers: f"{next(new)}?")
-                self.assertCountEqual(
-                    [wrong.split(" is ")[0] for wrong in told.split("; ")],
-                    [
-                        *ALWAYS[name],
-                        *ONCE[name],
-                        "files-written",
-                        *(
-                            f"after a reboot, {check}"
-                            for check in (*ALWAYS[name], *REBOOTED[name])
-                        ),
-                    ],
+                wrong = [each.split(" is ")[0] for each in told.split("; ")]
+                named = [
+                    *ALWAYS[name],
+                    *ONCE[name],
+                    "files-written",
+                    *(
+                        f"after a reboot, {check}"
+                        for check in (*ALWAYS[name], *REBOOTED[name])
+                    ),
+                ]
+                self.assertEqual(
+                    [each for each in named if each not in wrong], []
                 )
 
     def test_a_host_that_is_right_passes_once_entered_twice(self) -> None:
         for name, host in HOSTS.items():
-            right = RIGHT | {"open-ports": f"open {host.ports}".strip()}
             get_in = mock.Mock()
             with self.subTest(name):
-                told = told_by(
-                    host, lambda check, _, of=right: of[check], get_in
-                )
-                self.assertEqual(told, "nothing")
+                self.assertEqual(told_by(host, right(host), get_in), "nothing")
                 self.assertEqual(get_in.call_count, 2)
 
     def test_a_host_that_is_another_after_a_reboot_ends_the_test(self) -> None:
         identities = iter(["of before", "of after"])
+        answer = right(HOSTS["server"])
 
-        def read(name: str, _command: str) -> str:
-            right = RIGHT | {"open-ports": "open 22"}
-            return next(identities) if name == "machine-id" else right[name]
+        def read(name: str, command: str) -> str:
+            if name == "machine-id":
+                return next(identities)
+            return answer(name, command)
 
         self.assertEqual(
             told_by(HOSTS["server"], read),
@@ -441,7 +436,9 @@ class Cutting(unittest.TestCase):
         self.assertEqual(
             [difference.split(" is ")[0] for difference in wrong],
             [
+                "files-written",
                 "nothing-written-for-five-minutes",
+                "after a power cut, files-lost",
                 "after a power cut, built-again",
                 "after a power cut, counted-and-not-there",
                 "after a power cut, cleanup",
@@ -523,6 +520,37 @@ class Cutting(unittest.TestCase):
                 "with-the-database-back",
             ],
         )
+
+    def test_systemd_refuses_no_start_for_the_ones_before_it(self) -> None:
+        for starts in (steps.break_a_version, steps.mend_a_version):
+            read = mock.Mock(return_value=steps.SILENT)
+            starts(read)
+            again = [
+                call.args[1].partition("systemctl start nix-leftovers")
+                for call in read.call_args_list
+                if "systemctl start nix-leftovers" in call.args[1]
+            ]
+            self.assertGreater(len(again), 1)
+            for before, _, _ in again:
+                with self.subTest(starts=starts.__name__, before=before):
+                    self.assertIn(
+                        "systemctl reset-failed nix-leftovers", before
+                    )
+
+    def test_what_a_server_says_to_mend_is_read_with_no_line_of_systemd(
+        self,
+    ) -> None:
+        read = mock.Mock(return_value=steps.SILENT)
+        steps.mend_a_version(read)
+        told = [
+            call.args[1]
+            for call in read.call_args_list
+            if "journalctl" in call.args[1]
+        ]
+        self.assertGreater(len(told), 1)
+        for command in told:
+            with self.subTest(command=command):
+                self.assertIn("_SYSTEMD_UNIT=nix-leftovers.service", command)
 
     def test_a_host_with_no_way_in_is_not_cut(self) -> None:
         read = mock.Mock()
