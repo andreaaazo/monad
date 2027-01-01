@@ -380,7 +380,8 @@ func (todo *job) copiesOf(set string) []*held {
 func (todo *job) refuse(copies []*held) error {
 	var refusal error
 	for _, disk := range todo.allDisks() {
-		if disk.Monados && len(disk.Parts) == 0 && todo.action != openAction {
+		isOfWorkstation := disk.Monados && !disk.Cloud && len(disk.Parts) == 0
+		if isOfWorkstation && todo.action != openAction {
 			todo.reasons[disk.Details] = workReason
 			refusal = errWorkstation
 		}
