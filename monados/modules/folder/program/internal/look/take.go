@@ -149,8 +149,30 @@ func (look *Look) fits(ctx context.Context, seen *looked, from, next string) err
 	return nil
 }
 
-// join is ours and the pick together. A clash holds back all but one thing: who is in by the
-// pick, and who is not, is so here at once.
+// heeds takes one thing of a change that does not come yet: who is in by it, and who is not, is
+// so here at once, and what counts no more by that goes.
+func (look *Look) heeds(
+	ctx context.Context,
+	held *rights.Rights,
+	taking *taking,
+	pick string,
+) (*gift, error) {
+	outs, err := held.Outs(ctx, pick)
+	if err != nil {
+		return nil, err
+	}
+	says, err := look.quotes(ctx, held, taking, &hearing{
+		cleared: func(change string) (string, error) { return held.Cleared(ctx, change, pick) },
+		outs:    outs, quote: history.Quote{Change: pick, Key: held.Signer(pick)},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return look.less(ctx, held, pick, says)
+}
+
+// join is ours and the pick together, or what we heed of it when the two clash.
 func (look *Look) join(
 	ctx context.Context,
 	held *rights.Rights,
@@ -161,15 +183,9 @@ func (look *Look) join(
 	if _, isClash := errors.AsType[*history.ClashError](err); !isClash {
 		return gift, err
 	}
-	says, saysErr := look.quotes(ctx, held, taking, history.Quote{
-		Change: pick, Key: held.Signer(pick),
-	})
-	if saysErr != nil {
-		return nil, saysErr
-	}
-	less, lessErr := look.less(ctx, held, pick, says)
-	if less != nil || lessErr != nil {
-		return less, lessErr
+	heeded, heedErr := look.heeds(ctx, held, taking, pick)
+	if heeded != nil || heedErr != nil {
+		return heeded, heedErr
 	}
 
 	return nil, err
@@ -263,8 +279,8 @@ func (look *Look) less(
 	if err != nil {
 		return nil, err
 	}
-	more, err := look.History.Changed(ctx, state, tree)
-	if err != nil || len(more) == 0 {
+	tree, err = look.saysNobody(ctx, parents, state, tree)
+	if err != nil || tree == "" {
 		return says, err
 	}
 
@@ -273,39 +289,46 @@ func (look *Look) less(
 	}}, nil
 }
 
-// next is what the folder gets from another device, or nothing.
+// next is what the folder gets from another device, or nothing. A change whose maker has first
+// to hear who is out waits, but for what we heed of it: that one may wait for us too.
 func (look *Look) next(ctx context.Context, taking *taking) (*gift, error) {
 	held, err := look.read(ctx, taking.now, taking.tip)
 	if err != nil {
 		return nil, err
 	}
-	pick, err := look.pick(ctx, held)
+	pick, waits, err := look.pick(ctx, held)
 	if err != nil {
 		return nil, err
 	}
 	if pick == "" {
 		return nil, strangers(taking, held.Strangers())
 	}
+	if waits && held.Last != "" {
+		return look.heeds(ctx, held, taking, pick)
+	}
+	if waits {
+		return nil, nil //nolint:nilnil // There is nothing here yet.
+	}
 
 	return look.joined(ctx, held, taking, pick)
 }
 
-// pick is the change to take, or none when there is none, or when its maker has first to
-// hear who is out.
-func (look *Look) pick(ctx context.Context, held *rights.Rights) (string, error) {
-	pick, err := held.Pick(ctx)
+// pick is the change to take, or none when there is none, and whether it waits until its maker
+// hears who is out.
+func (look *Look) pick(
+	ctx context.Context,
+	held *rights.Rights,
+) (pick string, waits bool, err error) {
+	pick, err = held.Pick(ctx)
 	if err == nil && pick != "" {
-		var late bool
-		if late, err = held.Late(ctx, pick); late {
-			pick = ""
-		}
+		waits, err = held.Late(ctx, pick)
 	}
 	if rival, isRival := errors.AsType[*rights.RivalError](err); isRival &&
 		slices.Contains([]string{rival.Ours, rival.Theirs}, look.Host) {
-		return "", nil
+		return "", false, nil
 	}
 
-	return pick, err
+	return pick, waits, err
 }
 
 // read is the rights by what we hold and by another change. At the first meeting we trust each
@@ -325,6 +348,38 @@ func (look *Look) read(ctx context.Context, now *change, other string) (*rights.
 	}
 
 	return rights.Read(ctx, look.History, asked)
+}
+
+// saysNobody is what comes after a state of some parents, but with no word of its own on who is
+// in: it brings and changes no device, and takes one away only when a parent, which is a quote,
+// has it not. It is none when nothing is left of it.
+func (look *Look) saysNobody(
+	ctx context.Context,
+	parents []string,
+	state, next string,
+) (string, error) {
+	more, err := look.History.Changed(ctx, state, next)
+	if err != nil || len(more) == 0 {
+		return "", err
+	}
+	quoted, err := look.History.Files(ctx, parents[len(parents)-1])
+	if err != nil {
+		return "", err
+	}
+	others := look.others(more)
+	isOther := func(file string) bool { return slices.Contains(others, device.Name(file)) }
+	tree, err := look.History.Over(ctx, next, state, isOther, func(file, _ string) bool {
+		return isOther(file) && slices.Contains(quoted, file)
+	})
+	if err != nil {
+		return "", err
+	}
+	left, err := look.History.Changed(ctx, state, tree)
+	if err != nil || len(left) == 0 {
+		return "", err
+	}
+
+	return tree, nil
 }
 
 // step brings in one change, and says whether there may be more. A commit by hand that the

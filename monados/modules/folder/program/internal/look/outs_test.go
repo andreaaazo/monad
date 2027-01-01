@@ -1487,6 +1487,86 @@ func TestAThiefThatComesAndGoesIsOut(t *testing.T) {
 	}
 }
 
+// TestTwoThatWaitForEachOtherGoOn is desk, which puts a thief out while bed holds a line of it,
+// and bed, which puts an old device out while desk holds one of that: each has to hear the other
+// before it takes back what does not count.
+func TestTwoThatWaitForEachOtherGoOn(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "thief", "old")
+	desk, bed, stolen, sold := homes[0], homes[1], homes[2], homes[3]
+	stolen.edits(person, "k1 = 1", "k1 = evil")
+	stolen.goes()
+	bed.hears(stolen)
+	bed.goes()
+	sold.edits(person, "k5 = 5", "k5 = old")
+	sold.goes()
+	desk.hears(sold)
+	desk.goes()
+	desk.puts(stolen)
+	bed.puts(sold)
+	for range 2 {
+		for _, home := range []*home{desk, bed} {
+			home.hears(desk, bed)
+			home.goes()
+		}
+	}
+	for _, home := range []*home{desk, bed} {
+		if home.is(thief) || home.is("devices/old.json") || home.holds(person, "evil") ||
+			home.holds(person, "k5 = old") || !alike(desk, bed) {
+			t.Errorf("on %s the thief is in %v, the old one %v:\n%s", home.name, home.is(thief),
+				home.is("devices/old.json"), home.Read(person))
+		}
+	}
+}
+
+// TestWhoPutsItselfOutTwiceIsNoQuestion is a thief that puts itself out in two changes side by
+// side, each with an evil line, one with a new key. Each device takes one, and writes on: neither
+// change had seen the other, and nobody is asked of the thief alone. Its lines go, and where it is
+// still named its owner puts it out.
+func TestWhoPutsItselfOutTwiceIsNoQuestion(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "thief", "lamp")
+	desk, bed, stolen, lamp := homes[0], homes[1], homes[2], homes[3]
+	for _, home := range []*home{bed, lamp} {
+		stolen.Write("hosts/"+home.name+"/host.nix", "evil\n")
+		if home == bed {
+			stolen.Delete(thief)
+		} else {
+			stolen.Write(thief, presents(t, trial.New(t).Key))
+		}
+		stolen.tells(home, stolen.signs(shared))
+		home.looks()
+		home.goes()
+		stolen.Git("reset", "--quiet", "--hard")
+		if !home.holds("hosts/"+home.name+"/host.nix", "evil") {
+			t.Fatalf("%s does not hear the thief: the test tries nothing", home.name)
+		}
+		home.Write("people/"+home.name+"/notes", home.name+"\n")
+		home.goes()
+	}
+	for round := range 5 {
+		for _, home := range []*home{bed, lamp, desk} {
+			if round == 2 && home.is(thief) {
+				home.puts(stolen)
+			}
+			if said := home.hears(bed, lamp, desk); slices.ContainsFunc(said,
+				func(one notice.Notice) bool { return one.Kind == notice.Clash }) {
+				t.Fatalf("%s asks of the thief alone: %+v", home.name, said)
+			}
+			home.goes()
+		}
+	}
+	for _, home := range []*home{desk, bed, lamp} {
+		if home.is(thief) || home.holds("hosts/bed/host.nix", "evil") ||
+			home.holds("hosts/lamp/host.nix", "evil") || !alike(home, desk) {
+			t.Errorf("on %s the thief is in %v, its lines %v %v", home.name, home.is(thief),
+				home.holds("hosts/bed/host.nix", "evil"), home.holds("hosts/lamp/host.nix", "evil"))
+		}
+	}
+}
+
 // TestNoOlderWordComesBack is a line that a thief wrote, and its friend after it. Lamp joins the
 // word of bed, that the friend is out, which leaves the older one there. Once the thief is out,
 // that is no word of lamp.

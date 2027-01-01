@@ -24,8 +24,10 @@ const (
 	thieves = 8
 	mixes   = 6
 
-	// It is a seed whose thief puts itself out, comes back and goes once more.
+	// The first is a seed whose thief puts itself out, comes back and goes once more, and the
+	// second one where a device still has what the thief had said of itself.
 	comesAndGoes = 171
+	saidSo       = 1006
 )
 
 // gang is a story in which a device is stolen. Who has it uses no program of ours: each change is
@@ -124,9 +126,8 @@ func (gang *gang) ends() {
 			})
 			gang.holds("the end on " + home.name)
 		}
-		if desk := gang.honest[0]; round == 1 && gang.amends(desk) {
-			desk.means("they are mine")
-			desk.goes()
+		if round == 1 {
+			gang.mends(gang.honest[0])
 		}
 	}
 	for _, home := range gang.honest {
@@ -165,6 +166,15 @@ func (gang *gang) joins(one, actor *home) {
 		gang.bad = append(gang.bad, one)
 		gang.homes = append(gang.homes, one)
 		one.follows(actor)
+	}
+}
+
+// mends is the owner who lets in again whom they wronged, once a look ended what a cut left.
+func (gang *gang) mends(home *home) {
+	home.goes()
+	if gang.amends(home) {
+		home.means("they are mine")
+		home.goes()
 	}
 }
 
@@ -221,9 +231,8 @@ func (gang *gang) plays() {
 		if turn == puts {
 			gang.puts()
 		}
-		if turn == amends && gang.amends(home) {
-			home.means("they are mine")
-			home.goes()
+		if turn == amends {
+			gang.mends(home)
 		}
 		gang.holds("turn " + strconv.Itoa(turn))
 	}
@@ -239,7 +248,7 @@ func (gang *gang) puts() {
 	desk.Delete(stolenKey)
 	desk.Delete(device.Place(gang.friend.name))
 	gang.tells("desk puts them out")
-	if desk.Git("status", "--porcelain") != "" {
+	if desk.Git("status", "--porcelain", "--ignored") != "" {
 		desk.means("it is stolen")
 	}
 	desk.goes()
@@ -263,7 +272,7 @@ func (home *home) gives(change string) {
 func TestNoThiefStays(t *testing.T) {
 	t.Parallel()
 
-	seeds := []uint64{comesAndGoes}
+	seeds := []uint64{comesAndGoes, saidSo}
 	for seed := uint64(1); seed <= thieves; seed++ {
 		seeds = append(seeds, seed)
 	}

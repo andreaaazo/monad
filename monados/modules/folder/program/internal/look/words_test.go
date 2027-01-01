@@ -500,6 +500,113 @@ func TestNobodyComesBackUnderAQuestion(t *testing.T) {
 	}
 }
 
+// TestAThiefThatWentStaysOutUnderAQuestion is one that puts itself out in the change of an evil
+// line, and lets a friend in. Bed takes it, and desk puts the thief out, in a change that clashes
+// with one of bed: the line goes there, and the friend, and the thief does not come back.
+func TestAThiefThatWentStaysOutUnderAQuestion(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "thief")
+	desk, bed, stolen := homes[0], homes[1], homes[2]
+	stolen.Write("hosts/bed/host.nix", "evil\n")
+	stolen.Delete(thief)
+	stolen.Write(friend, presents(t, trial.New(t).Key))
+	stolen.tells(bed, stolen.signs(shared))
+	bed.looks()
+	bed.goes()
+	if bed.is(thief) || !bed.holds("hosts/bed/host.nix", "evil") {
+		t.Fatal("bed does not hear the thief: the test tries nothing")
+	}
+	for _, home := range []*home{desk, bed} {
+		home.edits(person, "k4 = 4", "k4 = "+home.name)
+		home.goes()
+	}
+	desk.puts(stolen)
+	said := bed.hears(desk)
+	if bed.is(thief) || bed.is(friend) || bed.holds("hosts/bed/host.nix", "evil") ||
+		!bed.is("devices/desk.json") ||
+		len(said) == 0 || said[0].Kind != notice.Clash {
+		t.Fatalf("the thief is in %v, its line %v: %+v", bed.is(thief),
+			bed.holds("hosts/bed/host.nix", "evil"), said)
+	}
+}
+
+// TestAQuoteSaysNoLieThatItsMakerBelieves is bed, which heard a thief put lamp out and let a
+// friend in. Desk puts the thief out, and then hears bed, whose line clashes: what bed still
+// believes is no word of bed.
+func TestAQuoteSaysNoLieThatItsMakerBelieves(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "thief", "lamp")
+	desk, bed, stolen := homes[0], homes[1], homes[2]
+	stolen.Delete("devices/lamp.json")
+	stolen.lets(enter(t, trial.New(t), "friend"))
+	stolen.goes()
+	bed.hears(stolen)
+	bed.goes()
+	bed.edits(person, "k4 = 4", "k4 = bed")
+	bed.goes()
+	if bed.is("devices/lamp.json") || !bed.is(friend) {
+		t.Fatal("bed does not hear the thief: the test tries nothing")
+	}
+	desk.edits(person, "k4 = 4", "k4 = desk")
+	desk.puts(stolen)
+	for range 2 {
+		desk.hears(bed)
+		desk.goes()
+		if !desk.is("devices/lamp.json") || desk.is(friend) || desk.is(thief) {
+			t.Fatalf("lamp is in %v, the friend %v, the thief %v", desk.is("devices/lamp.json"),
+				desk.is(friend), desk.is(thief))
+		}
+		bed.hears(desk)
+		bed.goes()
+		if !bed.is("devices/lamp.json") || bed.is(friend) || bed.is(thief) {
+			t.Fatalf("on bed lamp is in %v, the friend %v, the thief %v",
+				bed.is("devices/lamp.json"), bed.is(friend), bed.is(thief))
+		}
+	}
+}
+
+// TestWhoTakesOutUnderAQuestionVouchesForNobody is a thief, whose friend gives it a new key. Lamp
+// takes both, and clashes with bed, which says that the thief is out. The friend goes with that,
+// but not by the word of lamp, or it would have been in: then the new key is not heard.
+func TestWhoTakesOutUnderAQuestionVouchesForNobody(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "thief", "lamp")
+	desk, bed, stolen, lamp := homes[0], homes[1], homes[2], homes[3]
+	guest, again := enter(t, trial.New(t), "friend"), enter(t, trial.New(t), "thief")
+	stolen.lets(guest)
+	stolen.goes()
+	bed.hears(stolen)
+	bed.goes()
+	guest.copies(stolen)
+	guest.Write(thief, presents(t, again.Key))
+	guest.Git("update-ref", shared, guest.signs(shared))
+	guest.tells(lamp, shared)
+	lamp.looks()
+	lamp.goes()
+	for _, home := range []*home{bed, lamp} {
+		home.edits(person, "k4 = 4", "k4 = "+home.name)
+		home.goes()
+	}
+	desk.puts(stolen)
+	bed.hears(desk)
+	bed.goes()
+	lamp.hears(bed)
+	lamp.goes()
+	lamp.hears(desk)
+	lamp.goes()
+	again.copies(guest)
+	again.edits(person, "k1 = 1", "k1 = evil")
+	again.tells(lamp, again.signs(shared))
+	lamp.looks()
+	if lamp.holds(person, "evil") || lamp.is(friend) || lamp.is(thief) {
+		t.Fatalf("the friend is in %v, the thief %v:\n%s", lamp.is(friend), lamp.is(thief),
+			lamp.Read(person))
+	}
+}
+
 // TestALieGoesUnderAQuestion is a thief that put bed out, in a change that clashes with one of
 // lamp. Desk puts it out, in another one that clashes: bed is back on lamp at once.
 func TestALieGoesUnderAQuestion(t *testing.T) {

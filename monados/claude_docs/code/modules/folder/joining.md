@@ -18,21 +18,21 @@ What a look does with `refs/devices/<name>`, the last change of each device (ADR
 
 ## Which change
 
-- From each device the newest change that counts, then again.
-- **One rule, `judge`, says what counts.** A device is in when a change that counts lets it in, or when this one knew
+- From each device the newest change that counts.
+- **One rule, `judge`, says what counts.** A device is in when a change that counts lets it in, or if this one knew
   it at its own beginning, `refs/monad/first`, and no history says who let it in.
 - Of who came by a key that nobody here knows, as from a PC sold, a new machine asks once: a yes is `refs/monad/first` on the change
   it met. Who came by a known device stays as good as that change.
 - **Out wins.** What a device that is out signed counts only if each of those who put it out had seen it, or one who is in without it: its
   unseen guests are out too, and a thief is no witness for itself.
-- A put-out by a device that is itself out, unseen, is none. Two that put each other out are a question, for a third. A device never believes
-  that it is out itself.
+- A put-out by a device that is itself out, unseen, is none. Two that put each other out are a question, for a third. A key that says of
+  itself that it is out is out, whatever else that change is worth. No device believes that of itself.
 - A join is no word on who is in. What it took out by a lie comes back, on either side: each change is made again once,
   at 24 ms, and kept in `history/remade`.
 - **Who is in comes at once**, also when the rest clashes or is not read yet, as a **quote**: a change of `devices/` alone, signed here, with
-  the change and the key it comes from. It counts as a change of both, until that one is here: else a lie would be the word of who heard it.
-  Under a clash, what counts no more by the change that does not come goes too.
-- A change whose maker has not heard yet waits. A machine that is out elsewhere says so, with the line to type.
+  the change and the key it comes from. It counts as a change of both, until that one is here, and says no lie that its maker still believes.
+  What counts no more by the change that does not come goes too.
+- A change whose maker has not heard yet waits, as one that clashes. Who is out elsewhere says so, with the line.
 
 ## Bounds
 
@@ -57,15 +57,15 @@ What a look does with `refs/devices/<name>`, the last change of each device (ADR
 - What comes out is read, and once more before it goes. An edit goes back and is joined; on the same lines the whole arrival is taken out
   again, or half of it would be signed as an edit.
 - An edit that no file has is kept in `refs/monad/aside`.
-- The disk keeps the folder before the names move, or a power cut takes the change back.
+- The disk keeps the folder before the names move, or a cut takes the change back.
 
 ## The first meeting
 
-A folder with no history that names other devices waits, then takes their state. Its own stays in `hosts/<itself>/`, `devices/`, and where
+A folder with no history that names other devices waits, then takes their state. Its own stays in `hosts/<itself>/`, `devices/`, or where
 they had no file. What gives way goes aside.
 
 ## Open points
 
 - A program that holds a file open past an arrival writes in one that is gone; an editor that saves old content wins.
-- Guests that a thief lets in and puts out may in hours end each look, by name: put that one out on each PC.
-- A device let in again under a question goes out with the answer, and says so.
+- Guests that a thief lets in and out may in hours end each look, by name: put it out on each PC.
+- A device let in again under a question goes out with the answer: it says so.
