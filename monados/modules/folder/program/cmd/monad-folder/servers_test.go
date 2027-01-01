@@ -191,22 +191,24 @@ func TestAServerIsShutBeforeItsUpdate(t *testing.T) {
 	t.Parallel()
 
 	for name, tried := range map[string]struct {
-		left    string
-		pkill   string
-		isSince bool
-		ends    int
+		since func(time.Time) []string
+		left  string
+		pkill string
+		ends  int
 	}{
-		"since a day": {isSince: true, left: "before", pkill: "exit 1"},
-		"never":       {left: "before since", pkill: "exit 0"},
+		"since a day": {left: "before", pkill: "exit 1", since: fromNow},
+		"never": {
+			left: "before since", pkill: "exit 0", since: func(time.Time) []string { return nil },
+		},
 		"with who is in it still there": {
-			ends: 1, isSince: true, left: "before since", pkill: "exit 3",
+			ends: 1, left: "before since", pkill: "exit 3", since: fromNow,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
 			home := t.TempDir()
-			left, done, ends := shutsThere(t, home, tried.pkill, tried.isSince)
+			left, done, ends := shutsThere(t, home, tried.pkill, tried.since)
 			place := "../.." + home
 			want := "chown root: /var/lib/" + place + "/sealed\npkill -KILL -u " + place + "\n"
 			if left != tried.left || done != want || ends != tried.ends {
@@ -420,9 +422,16 @@ func (one *fleet) goes(types string, servers ...*server) (string, error) {
 	return string(printed), err
 }
 
+// fromNow is the day as the step is told it: a second.
+func fromNow(now time.Time) []string { return []string{"@" + strconv.FormatInt(now.Unix(), 10)} }
+
 // shutsThere runs the step on a folder with a file of before this second and one of after: what it
 // leaves, what it does as root, and how it ends.
-func shutsThere(t *testing.T, home, pkill string, isSince bool) (left, done string, ends int) {
+func shutsThere(
+	t *testing.T,
+	home, pkill string,
+	since func(time.Time) []string,
+) (left, done string, ends int) {
 	t.Helper()
 
 	log := home + "/log"
@@ -435,10 +444,7 @@ func shutsThere(t *testing.T, home, pkill string, isSince bool) (left, done stri
 		}
 	}
 	time.Sleep(time.Until(time.Now().Truncate(time.Second).Add(time.Second)))
-	words := []string{"-c", fmt.Sprintf(shut, "../.."+home), "sh"}
-	if isSince {
-		words = append(words, "@"+strconv.FormatInt(time.Now().Unix(), 10))
-	}
+	words := append([]string{"-c", fmt.Sprintf(shut, "../.."+home), "sh"}, since(time.Now())...)
 	trial.Fill(t, home, map[string]string{"sealed/since": ""})
 	runs := exec.CommandContext(t.Context(), "sh", words...)
 	runs.Env = []string{"PATH=" + home + "/bin:" + os.Getenv("PATH")}
