@@ -18,8 +18,8 @@ import (
 	"strings"
 )
 
-// NetworkCredential names the static addresses of a cloud server, in the system in its memory:
-// systemd makes of it a file of systemd-networkd, and the server keeps that file.
+// NetworkCredential names the network of a cloud server, in the system in its memory: systemd makes
+// of it a file of systemd-networkd, and the server keeps that file.
 const NetworkCredential = "network.network.50-provider"
 
 const (
@@ -27,11 +27,16 @@ const (
 	changeAnswer = "change"
 	keepAnswer   = "keep"
 
+	tookFormat = `
+The disk does not say the network of the server. It takes the one that cloud reach found:
+%s`
+
 	changeFormat = `
-The static addresses of the server, until now:
-%sThose that cloud reach found:
-%sA rescue system may hide some. Compare them with the page of the provider, and type keep to leave
-the first ones, or change to take the second: `
+The network of the server, until now:
+%sThe one that cloud reach found:
+%sDHCP and IPv6AcceptRA say what the server still asks the network, where others can answer too.
+A rescue system may hide an address. Compare them with the page of the provider, and type keep to
+leave the first one, or change to take the second: `
 )
 
 var (
@@ -39,25 +44,24 @@ var (
 	errOtherCard    = errors.New("no network card here has the MAC address of the first ones")
 )
 
-// readNetwork takes the static addresses that cloud reach found. With none, DHCP gives them.
+// readNetwork takes the network that cloud reach found.
 func (todo *job) readNetwork(context.Context) error {
 	content, readErr := fs.ReadFile(todo.paths.System, credentials+NetworkCredential)
-	if errors.Is(readErr, fs.ErrNotExist) {
-		return nil
-	}
 	todo.network = content
 
 	return readErr
 }
 
-// compareNetwork asks before the addresses change: a rescue system that asks DHCP looks the same as
-// a server that has moved to it.
+// compareNetwork asks before the addresses change, or what the server asks of the network: a rescue
+// system that asks DHCP looks the same as a server that has moved to it.
 func (todo *job) compareNetwork(ctx context.Context) error {
 	held, readErr := os.ReadFile(filepath.Join(todo.paths.Target, todo.plan.Network))
-	if readErr != nil && !errors.Is(readErr, fs.ErrNotExist) {
+	switch {
+	case errors.Is(readErr, fs.ErrNotExist):
+		return todo.person.Say(fmt.Sprintf(tookFormat, tellNetwork(todo.network)))
+	case readErr != nil:
 		return readErr
-	}
-	if bytes.Equal(held, todo.network) {
+	case bytes.Equal(held, todo.network):
 		return nil
 	}
 	answer, askErr := todo.person.Text(
@@ -86,7 +90,7 @@ func (todo *job) hasCard(file []byte) bool {
 	//nolint:errcheck // The pattern is right, and no card is an answer.
 	cards, _ := fs.Glob(todo.paths.System, "sys/class/net/*/address")
 
-	return len(file) == 0 || slices.ContainsFunc(cards, func(card string) bool {
+	return slices.ContainsFunc(cards, func(card string) bool {
 		address, readErr := fs.ReadFile(todo.paths.System, card)
 
 		return readErr == nil && bytes.Contains(file, append([]byte("MACAddress="), address...))
@@ -95,18 +99,16 @@ func (todo *job) hasCard(file []byte) bool {
 
 // tellNetwork quotes what a file says, so that it cannot write on the terminal of the person.
 func tellNetwork(file []byte) string {
-	if len(file) == 0 {
-		return "  none: DHCP gives them\n"
-	}
-	told := make([]string, 0)
+	told := []string{"MACAddress", "DHCP", "IPv6AcceptRA", "Address", "Gateway"}
+	lines := make([]string, 0)
 	for line := range strings.Lines(string(file)) {
 		name, value, _ := strings.Cut(strings.TrimSpace(line), "=")
-		if name == "MACAddress" || name == "Address" || name == "Gateway" {
-			told = append(told, "  "+name+" "+strings.Trim(strconv.Quote(value), `"`)+"\n")
+		if slices.Contains(told, name) {
+			lines = append(lines, "  "+name+" "+strings.Trim(strconv.Quote(value), `"`)+"\n")
 		}
 	}
 
-	return strings.Join(told, "")
+	return strings.Join(lines, "")
 }
 
 // writeNetwork leaves the addresses where the server reads them at each start, by
