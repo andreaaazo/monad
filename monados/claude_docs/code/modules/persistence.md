@@ -34,9 +34,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Always kept: `/var/lib/nixos`, `/var/lib/systemd`, `/var/log`, `/etc/machine-id`. A
   slice adds its own. The stamps of the timers are in `/var/lib/systemd`, so one missed
   while off starts at the next boot.
-- A crashed program leaves in the journal its name, user and signal, the kernel's line and its
-  unit's (trial): what would write the rest sees no journal. Why, and how the stack
-  trace returns: ADR 0250.
+- The entry of a crash holds the program's name, user and signal; the kernel's line and its unit's stay
+  (trial). What would write the rest sees no journal. Why, and how the trace returns:
+  ADR 0250.
 - `/etc/machine-id` is bound by a mount in the initrd, from a file that is `uninitialized`
   until `systemd-machine-id-commit.service` ends: a reboot before it changes the id
   (trial).
