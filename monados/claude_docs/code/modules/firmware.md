@@ -26,6 +26,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - It is an overlay: facter and NixOS name `pkgs.linux-firmware` in their lists, so
   without it both the whole package and ours would be on the machine. nixpkgs has no
   option to choose a part.
+- `microcode-amd` takes the `linux-firmware` of nixpkgs, untouched, or each AMD machine would build it: for 0.3 MiB, 609 to download
+  and a C compiler, at each update after a cleanup (measured on the plan of `r2d2`).
 - The links that pointed into those folders go too, or the build of the system would
   find them broken.
 
@@ -41,7 +43,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   for it, by the function with which NixOS reads the processor (`facter/lib.nix`).
 - A unit test holds NixOS's list as it is today: when nixpkgs changes it, someone decides for the
   servers.
-- It is no second overlay: `microcode-amd` is built from `linux-firmware`, and the ISO holds one.
+- It is no second overlay: every package that reads `linux-firmware` would be built again.
 - On a virtual machine NixOS brings no firmware, and this adds none.
 - `test-firmware-drivers`, in `test:unit`, reads every driver of the server's kernel, for each folder,
   file or link that goes: the names a driver declares and those in its code, each a string up to its
