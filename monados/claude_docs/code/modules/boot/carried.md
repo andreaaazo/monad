@@ -14,7 +14,7 @@ leaves beside them. A part of `claude_docs/code/modules/boot.md`.
 | File | What it holds |
 | --- | --- |
 | `grub.nix` | `grub-mkimage` and `grub-editenv`; of a platform, the modules of `image-modules.nix` and those they need, by GRUB's own `moddep.lst`; the font of the menu of a workstation |
-| `gnupg.nix` | `gpg`, `gpg-agent`, `gpgconf`, `gpg-connect-agent`, by which `gpgconf` stops the agent, and `gpgv`, for the installer |
+| `gnupg.nix` | `gpg`, `gpg-agent`, `gpgconf`, `gpg-connect-agent`, by which `gpgconf` stops the agent, and `gpgv`, for the installer alone |
 
 ## How it works
 
@@ -24,6 +24,8 @@ leaves beside them. A part of `claude_docs/code/modules/boot.md`.
   refuses one that stays.
 - So the seal gives `grub-mkimage` its `--directory`, and `gpgconf.ctl` gives GnuPG its root, by GnuPG's own way.
 - A module that is missing stops `grub-mkimage`, by name.
+- `flake-modules/installer.nix` gives the same copy to the installer, which makes the key: a cloud server holds 16 MiB less in
+  its memory while it installs.
 
 ## What it costs
 
@@ -34,4 +36,5 @@ leaves beside them. A part of `claude_docs/code/modules/boot.md`.
 
 - `test-seal`, in `seal-test/tools.nix`: on the programs in the `PATH` of the seal, the same image bit for bit by UEFI and BIOS as
   the whole GRUB; each program of GnuPG in the copy; its agent, and its end. In `damage.nix`: a damaged key.
-- `tests/sizes.json` lists neither, so `test:host` names a whole one that returns.
+- `tests/sizes.json` lists neither, so `test:host` names a whole one that returns. In the installers the unit tests of the ISO and
+  of the system in memory do, and `test-installer-memory` by its limit.
