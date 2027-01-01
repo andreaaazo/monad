@@ -112,6 +112,13 @@ func TestEachTerminalSaysWhoCameIn(t *testing.T) {
 		}
 		for place, name := range want {
 			who, teller, _ := strings.Cut(name, " ")
+			if out, isNew := strings.CutPrefix(teller, "+"); isNew {
+				want[place] = who + " went out of your folder, put out by " + out + ". It came, " +
+					"or got its key, in the last day, so no line has it back: if you do not " +
+					"mean it, let it in again"
+
+				continue
+			}
 			if out, isOut := strings.CutPrefix(teller, "-"); isOut {
 				want[place] = who + " went out of your folder, put out by " + out +
 					". If you do not mean it, do \"If It Was Not Lost\" of installer/README.md, " +
@@ -159,7 +166,7 @@ func TestEachTerminalSaysWhoCameIn(t *testing.T) {
 	lap.Git("commit", "--quiet", "--message", "sofa is not mine")
 	lap.looks()
 	lap.looks()
-	says(lap, "lamp bed", "sofa -lap")
+	says(lap, "lamp bed", "sofa +lap")
 	lap.puts(bed)
 	if err = lap.one.Lets(t.Context(), arriving("sofa", trial.New(t).Key)); err != nil {
 		t.Fatal(err)
@@ -406,6 +413,7 @@ func TestANameHidesNoCommand(t *testing.T) {
 	if typed != "monad-folder put-out "+name {
 		t.Fatalf("%s types %s", said[0].Text, typed)
 	}
+	desk.unsays()
 	desk.Delete("devices/" + name + ".json")
 	desk.means("it is not mine")
 	desk.looks()

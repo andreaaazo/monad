@@ -79,6 +79,12 @@ func (look *Look) Once(ctx context.Context) error {
 		return err
 	}
 	look.answer, look.asked, look.outcome, look.isThrough = answer, nil, nil, false
+	if _, unheard := os.Stat(filepath.Join(look.State, heard)); errors.Is(unheard, fs.ErrNotExist) {
+		err = look.hears(ctx)
+		if err != nil {
+			return err
+		}
+	}
 	said, err := look.decide(ctx)
 	if err != nil {
 		return err

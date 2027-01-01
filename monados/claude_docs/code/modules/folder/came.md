@@ -17,6 +17,6 @@ What `came.go` and `hands.go` of `internal/look/` make of each change that touch
 - **It tells facts, and names one to put out only when there can be no other**: one device signed all of it in its own name, is still in, and
   had its key in that state. Four critiques found each more clever way for a thief to have an honest one blamed.
 - A server and a stick have a line back to that state always; a machine, only when another surely did it, since who changed its key may have
-  the old one too.
-- Past 5,000 changes since that state, more than a person's devices make in a day, who signed any of them is named.
+  the old one too. What came since that state has none.
+- Past 5,000 changes and older states that they join, more than a person's devices make in a day, who signed any of them is named.
 - Its own file a PC writes again at the next look, untold.

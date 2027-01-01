@@ -293,6 +293,62 @@ func TestAKeyOfTheDayNamesNobodyAlone(t *testing.T) {
 	}
 }
 
+// TestAGuestOfTheDayComesBackByNobody is one that lap let in, and took out at a later visit.
+func TestAGuestOfTheDayComesBackByNobody(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lap")
+	desk, lap := homes[0], homes[1]
+	lap.slips(desk, map[string]string{cousin: presents(t, trial.New(t).Key)})
+	desk.looks()
+	lap.Delete(cousin)
+	lap.slips(desk, nil)
+	text := desk.device(cousin)
+	if !strings.HasPrefix(
+		text,
+		"cousin went out of your folder, put out by lap. It came, or got ",
+	) ||
+		strings.Contains(text, "git restore") {
+		t.Fatalf("desk says %q", text)
+	}
+}
+
+// TestTheFirstLookOfThisVersionTellsToo is one on a PC where nothing says yet what was last told.
+func TestTheFirstLookOfThisVersionTellsToo(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lap", "bed")
+	desk, lap := homes[0], homes[1]
+	if err := os.Remove(filepath.Join(desk.State, "told")); err != nil {
+		t.Fatal(err)
+	}
+	beds := device.Place("bed")
+	lap.slips(desk, map[string]string{beds: presents(t, trial.New(t).Key)})
+	text := desk.device(beds)
+	if !strings.HasPrefix(text, "Of bed this changed: signs, by the word of lap. ") {
+		t.Fatalf("desk says %q", text)
+	}
+}
+
+// TestAJoinOfManyOldStatesIsNotRead is one change with more sides than a look reads: each who
+// signed any change since is named.
+func TestAJoinOfManyOldStatesIsNotRead(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lap", "bed", "sofa")
+	desk, lap, sofa := homes[0], homes[1], homes[3]
+	sides := strings.Fields(lap.Git("rev-list", shared))
+	sofa.commits(map[string]string{"people/alice/notes": "of sofa\n"})
+	lap.copies(sofa)
+	lap.Write(device.Place("bed"), presents(t, trial.New(t).Key))
+	desk.one.Limits.Told = len(sides)
+	lap.tells(desk, lap.signs(append([]string{shared}, sides...)...))
+	text := desk.device(device.Place("bed"))
+	if !strings.HasPrefix(text, "Of bed this changed: signs, by the word of lap and sofa. ") {
+		t.Fatalf("of %d sides desk says %q", len(sides), text)
+	}
+}
+
 // TestAKeyOfThreeVisitsComesBackByNobody is bed, which lap puts out, lets in with a key of its
 // own, and puts out again.
 func TestAKeyOfThreeVisitsComesBackByNobody(t *testing.T) {
@@ -311,7 +367,7 @@ func TestAKeyOfThreeVisitsComesBackByNobody(t *testing.T) {
 		desk.looks()
 	}
 	text := desk.device(beds)
-	if !strings.HasPrefix(text, "bed went out of your folder, put out by lap. It had another ") ||
+	if !strings.HasPrefix(text, "bed went out of your folder, put out by lap. It came, or got ") ||
 		strings.Contains(text, "git restore") {
 		t.Fatalf("desk says %q", text)
 	}
@@ -486,7 +542,7 @@ func TestAKeyOfItsOwnComesBackByNobody(t *testing.T) {
 	if !strings.HasPrefix(
 		text,
 		"lap went out of your folder, put out by "+
-			"desk. It had another key by then, so no line has it back: ",
+			"desk. It came, or got its key, in the last day, so no line has it back: ",
 	) {
 		t.Fatalf("desk says %q", text)
 	}

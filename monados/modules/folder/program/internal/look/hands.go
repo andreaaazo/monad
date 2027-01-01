@@ -74,7 +74,8 @@ func (look *Look) pastOf(ctx context.Context, from, next string) (*past, error) 
 	if err != nil {
 		return nil, err
 	}
-	if len(changes) > look.Limits.Told {
+	states := past.before(changes, from)
+	if len(changes)+len(states) > look.Limits.Told {
 		past.crowd = make(map[string]bool)
 		for _, change := range changes {
 			past.crowd[past.signs[change]] = true
@@ -83,7 +84,7 @@ func (look *Look) pastOf(ctx context.Context, from, next string) (*past, error) 
 
 		return past, look.starts(ctx, past, from, []string{from, next})
 	}
-	err = look.starts(ctx, past, from, past.before(changes, from))
+	err = look.starts(ctx, past, from, states)
 	if err != nil {
 		return nil, err
 	}
@@ -165,18 +166,18 @@ func (past *past) adds(who *hands, told string, names []string) {
 	who.sure[names[0]] = true
 }
 
-// before is the states that some changes began from, with one of them.
+// before is the states that some changes began from, with one of them. A join may have any number.
 func (past *past) before(changes []string, from string) []string {
-	states := []string{from}
+	states := map[string]bool{from: true}
 	for _, change := range changes {
 		for _, parent := range past.parents[change] {
-			if !past.isSince(parent) && !slices.Contains(states, parent) {
-				states = append(states, parent)
+			if !past.isSince(parent) {
+				states[parent] = true
 			}
 		}
 	}
 
-	return states
+	return slices.Collect(maps.Keys(states))
 }
 
 // did is who made something of the file of a device what it is: each of the changes that made it

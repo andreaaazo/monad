@@ -173,9 +173,10 @@ func (look *Look) against(ctx context.Context, news *news) (from string, then []
 	return news.before, then, err
 }
 
-// gone is a device whose file is gone. A server or a stick comes back with what it said before
-// what is still told; a machine as it last was, and not at all when its key had changed: who did
-// that may have it.
+// gone is a device whose file is gone. What the trusted state had comes back as it had it: a
+// server or a stick always; a machine, with what was written since on it, unless its key had
+// changed, as who did that may have the old one too. What came since that state no line has
+// back.
 func (look *Look) gone(
 	ctx context.Context,
 	news *news,
@@ -189,10 +190,8 @@ func (look *Look) gone(
 	one := &newcomer{
 		By: listed(news.past.did(news.file, isThere).by), From: from, Is: kind(last),
 	}
-	if then == nil {
-		from, then = news.before, last
-	}
-	if one.Is != "" || len(read(news.file, then).Differs(read(news.file, last))) == 0 {
+	isSame := len(read(news.file, then).Differs(read(news.file, last))) == 0
+	if then != nil && (one.Is != "" || isSame) {
 		one.Back, err = look.backWith(ctx, news.before, from, device.Name(news.file))
 	}
 
@@ -429,12 +428,12 @@ func (newcomer *newcomer) says(name, host string) string {
 			"seal for it, by that" + means + newcomer.cure(host)
 	case newcomer.In:
 		return who + " came into your folder, let in by " + newcomer.By + means + out
+	case newcomer.Back == "":
+		return who + " went out of your folder, put out by " + newcomer.By + ". It came, or got " +
+			"its key, in the last day, so no line has it back: if you do not mean it, let it in again"
 	case newcomer.Is != "":
 		return who + " went out of your folder, put out by " + newcomer.By + ": nothing is left " +
 			"on it any more" + means + "type in the folder: " + newcomer.Back
-	case newcomer.Back == "":
-		return who + " went out of your folder, put out by " + newcomer.By + ". It had another " +
-			"key by then, so no line has it back: if you do not mean it, let it in again"
 	default:
 		return who + " went out of your folder, put out by " + newcomer.By + means + "do \"If It " +
 			"Was Not Lost\" of installer/README.md, which begins with this, in the folder: " +
