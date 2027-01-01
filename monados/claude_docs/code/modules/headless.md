@@ -47,7 +47,7 @@ the firmware, on a newer nixpkgs where it was 1207 (`nix path-info --closure-siz
 
 - `man` came with `nixos-option`, never as a command: no page was installed.
 - `test:host` fails when one of them is back on a server, and names it (any path named `source`):
-  only a build knows the whole system, so no unit test can. Its size: `claude_docs/code/tests/vm.md`.
+  only a build knows the whole system, so no unit test can. Its size: `claude_docs/code/tests/size.md`.
 
 ## Rejected
 

@@ -61,9 +61,53 @@ class Sizes(unittest.TestCase):
 
     def test_a_twentieth_more_is_let_through_and_no_byte_past_it(self) -> None:
         within = weighed([("linux-6.18", 210)])
-        self.assertEqual(sizes.too_heavy(within), "")
+        self.assertEqual(sizes.wrong(within), "")
         within["contents"].append(("a-byte", 1))
-        self.assertIn("server weighs 210 MiB, 5%", sizes.too_heavy(within))
+        self.assertIn("server weighs 210 MiB, 5%", sizes.wrong(within))
+
+    def test_a_twentieth_less_is_let_through_and_no_byte_past_it(self) -> None:
+        within = weighed([("linux-6.18", 100), ("mesa-26.3", 90)])
+        self.assertEqual(sizes.wrong(within), "")
+        within["contents"][0] = ("linux-6.18", 100 * 1048576 - 1)
+        self.assertEqual(
+            sizes.wrong(within),
+            "server weighs 190 MiB, 5% less than the 200 of tests/sizes.json:"
+            " what it lost could come back unseen, so write its new size in"
+            ' tests/sizes.json:\n"server": {\n  "mebibytes": 190,\n'
+            '  "packages": {\n    "linux": 100,\n    "mesa": 90\n  }\n}',
+        )
+
+    def test_a_package_not_listed_is_seen_whatever_the_host_weighs(
+        self,
+    ) -> None:
+        for name, held, seen in (
+            ("perl-5.42", 55, True),
+            ("perl-5.42", 10.6, True),
+            ("perl-5.42", 10.4, False),
+            ("linux-7.0", 60, False),
+        ):
+            host = weighed([("mesa-26.3", 200 - held), (name, held)])
+            with self.subTest(name=name, held=held):
+                self.assertEqual(
+                    sizes.wrong(host).startswith("server holds what"), seen
+                )
+
+    def test_a_red_lists_what_was_not_with_all_its_parts(self) -> None:
+        self.assertEqual(
+            sizes.wrong(
+                weighed(
+                    [
+                        ("linux-6.18", 133),
+                        ("gtk4-4.22", 6),
+                        ("gtk4-4.22-dev", 6),
+                        ("perl-5.42", 55),
+                    ]
+                )
+            ),
+            "server holds what tests/sizes.json does not list. Take away what"
+            " nobody needs, or list it there, in MiB:\n"
+            '{\n  "perl": 55,\n  "gtk4": 12\n}',
+        )
 
     def test_what_a_workstation_no_longer_ships_is_seen_to_return(self) -> None:
         workstation = weighed(
@@ -86,7 +130,7 @@ class Sizes(unittest.TestCase):
             "weighs 3521 MiB, 6% more than the 3309 of tests/sizes.json, which"
             " lets it grow by 5%. What grew, in MiB: flite 60, not listed"
             " before; grub 75, not 39; freepats 32,",
-            sizes.too_heavy(workstation),
+            sizes.wrong(workstation),
         )
 
     def test_a_red_says_by_how_much_what_grew_and_what_to_write(self) -> None:
@@ -101,7 +145,7 @@ class Sizes(unittest.TestCase):
             ]
         )
         self.assertEqual(
-            sizes.too_heavy(heavy),
+            sizes.wrong(heavy),
             "server weighs 333 MiB, 66% more than the 200 of tests/sizes.json,"
             " which lets it grow by 5%. What grew, in MiB: python3 138, not"
             " listed before; the packages under 10 MiB 24, not 20; linux 101,"
