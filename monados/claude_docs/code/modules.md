@@ -98,12 +98,12 @@ One for all (the user decided).
   | `network` | `ssh` |
   | `desktop`, `keyboard` | `home` |
   | `nix` | `disks`, `folder` |
-  | `disks` | `nix` |
+  | `disks` | `health`, `nix` |
   | `boot` | `nix` |
 
 - A slice asserts only what it breaks without, or does nothing without; the message names the option to turn on (the user decided, ADR 0068).
 - The rest, but a path, it uses while the other slice is on; its option's description
-  says what is lost, as `audio` and `nix` for `users`.
+  says what is lost, as `audio` for `users`.
 - Every machine uses persistence (the user decided): a slice that empties `/`, or breaks
   when a reboot loses its files, asserts `monad.persistence.enable`. One that only hands it
   folders, as `network`, does not.

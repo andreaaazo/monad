@@ -65,4 +65,5 @@ they had no file. What gives way goes aside.
 
 - Only the last state of a device is weighed, not each before it. Guests that a thief lets in and out may in hours end each look, by name: put it out on each PC.
 - A device let in again under a question goes out with the answer: it says so.
-- The suite plays a few random stories. Hundreds, by hand: `MONAD_STORIES=1001-1600 go test ./internal/look -run 'NoStory|NoThief' -timeout 1h`.
+- The suite plays five random stories, and those that once failed. Who changes what counts, a join or an arrival plays a thousand by hand, in
+  parts at once: `MONAD_STORIES=1001-1600 go test ./internal/look -run 'NoStory|NoThief' -timeout 1h`. No story has a time of its own.

@@ -38,8 +38,13 @@ let
   onMain =
     main:
     written
-      (devices { host = disks { inherit main; }; })
-      .main.content.partitions.system.content.content
+      (devices {
+        host = disks {
+          main = main // {
+            device = "/dev/disk/by-id/disk-example";
+          };
+        };
+      }).main.content.partitions.system.content.content
       [
         "@data"
         "@gaming"

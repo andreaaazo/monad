@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Who was in an array, and until when
 
-What lets a disk back beside one with a number above 1, which md may have given to another (ADRs 0204, 0226; the rule:
+What lets a disk back beside one with a number above 1, which md may have given to another (ADRs 0204, 0226, 0270; the rule:
 `return.md`; words: `halves.md`).
 
 ## A disk that had a place
@@ -30,7 +30,8 @@ again with other disks, may stand at one count: only the roll tells them apart.
 
 - `add` writes it before `--add-spare`, without the other legs that are out, and after it, with the new identity: so
   `join`, `replace`, `keep` and the return all do. When the first write fails, nothing is added. It still names the leg
-  that enters when it did before, or an add that fails would take its proof away.
+  that enters when it did before, or an add that fails would take its proof away. Its last line, `enters <leg>`, lets
+  back a leg whose superblock mdadm just erased, after the read.
 - `return-disks` writes it again when the array is whole, or has a leg that it lacks, as after a cut between the two.
 - **`since`**: at a reduced start it also keeps `Events Cleared` of the legs in use, 0 too. Moved at the next one, the
   array was whole meanwhile with a leg that no roll has, by hand or an older version: the roll starts again.
@@ -68,5 +69,4 @@ all marked, as `mdadm` writes it (`write_bitmap1`) until md writes its own, just
 - The roll of `md_fast` is in the system, maybe of another half: a loss wants the adds on both halves of the fast data
   missed there, at one count (accepted, ADR 0204).
 - The first old disk that enters voids a second one, which waits for `keep`.
-- mdadm erases the old superblock first (`super1.c`): a cut there leaves a disk out, with no command.
 - Not tried: a real disk.

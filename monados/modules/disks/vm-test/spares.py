@@ -262,6 +262,28 @@ def tears_a_copy(machine: QemuMachine) -> None:
         reopen(machine, array, 1)
 
 
+def comes_back_erased(machine: QemuMachine) -> None:
+    held = leg("system", 1)
+    make(machine, "fast", 2, 2)
+    make(machine, "system", 3)
+    stop(machine, *CHECKS)
+    starts(machine)
+    stop(machine, *CHECKS)
+    reopen(machine, "system", 1, reads=False)
+    starts(machine)
+    data = fill(machine, "system")
+    stop(machine, *CHECKS)
+    reopen(machine, "system", 1)
+    machine.succeed(f"mdadm --zero-superblock {held}")
+    starts(machine)
+    holds(machine, "system", data, TWO)
+    machine.succeed(f"echo 'enters integrity-system-1' >> {ROLL}")
+    machine.execute(f"systemctl restart {RETURN}")
+    holds(machine, "system", data, {**TWO, 1: "in_sync"})
+    machine.fail(f"grep enters {ROLL}")
+    stop(machine, *CHECKS)
+
+
 def grows_from_one_disk(machine: QemuMachine) -> None:
     array = "/dev/md/system"
     make(machine, "fast", 2, 2)
@@ -784,6 +806,7 @@ def returned(machine: QemuMachine) -> None:
     gives_a_number_again(machine)
     resumes_a_copy(machine)
     tears_a_copy(machine)
+    comes_back_erased(machine)
     grows_from_one_disk(machine)
     keeps_a_cut_copy(machine)
     leaves_the_other_half(machine)
