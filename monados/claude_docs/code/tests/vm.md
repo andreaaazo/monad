@@ -28,7 +28,7 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`. What a ho
   and the benchmarks too, which no pull request builds (ADR 0271). Python inside a Nix file, or for a program of the machine: its build.
 - `steps:words`, in `verify` and Commits: a work takes from monadOS no four words in a row that a step waits for.
   A sign or a number ends the row: joined, they gave false alarms (trial). It misses a shorter row, or one
-  wrong from birth. One false alarm in 822 commits, the name of a case: reword it.
+  wrong from birth. One false alarm in 822 commits: reword it.
 
 ## The driver and the machines
 
