@@ -18,7 +18,7 @@ ADR 0147.
 | `grub/server.cfg` | when it starts |
 | `program/cmd/monad-guard/`, `monad-boot/` | what ends it |
 | `program/cmd/monad-boot/next.go` | the next command to type |
-| `menu.nix` | who enters reads it, and who tests a version |
+| `login.nix`, `confirm.nix` | who enters, who tests a version |
 | `vm-test/shut-out.nix` | `test:slice`: `update-restarted`, `update-shut-out` |
 
 ## On each EFI partition
