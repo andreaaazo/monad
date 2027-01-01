@@ -524,9 +524,11 @@ func TestAKilledCheckKeepsWhatItHeard(t *testing.T) {
 				`"cut":"2026-12-24T12:00:00Z","fails":{"integrity-fast-1 /disk/b":1}}`,
 				"/"+results+"md_fast.json")...))
 	})
-	ended := reading(nil)
-	ended.asked = "end-check md_fast"
-	joins(t, ended, 0, "", nil)
+	synctest.Test(t, func(t *testing.T) {
+		ended := reading(nil)
+		ended.asked = "end-check md_fast"
+		joins(t, ended, 0, "", nil)
+	})
 	refuses(t, &trial{asked: "end-check md_other", layout: declared}, 65,
 		"md_other is not a mirrored array of this server\n")
 	answers(t, "end-check md_fast", nil, 77,
