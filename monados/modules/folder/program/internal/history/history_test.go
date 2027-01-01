@@ -476,7 +476,9 @@ func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
 	device, kept := begin(t)
 	change := sign(t, kept, "one")
 	_, err := kept.First(t.Context(), change)
-	err = errors.Join(err, kept.Keep(t.Context(), host, []byte("of the owner\n")))
+	err = errors.Join(err, failure(
+		kept.Keep(t.Context(), history.Aside, host, []byte("of the owner\n")),
+	))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -486,7 +488,7 @@ func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
 	for name, asks := range map[string]func(ctx context.Context) error{
 		"refs/heads/folder": asksTips,
 		history.Aside: func(ctx context.Context) error {
-			return kept.Keep(ctx, person, []byte("of the owner too\n"))
+			return failure(kept.Keep(ctx, history.Aside, person, []byte("of the owner too\n")))
 		},
 		history.Beginning: func(ctx context.Context) error {
 			return failure(kept.First(ctx, change))
