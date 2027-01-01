@@ -6,6 +6,7 @@
 package history_test
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -248,6 +249,36 @@ func TestGivesNothingThatGitCannotTell(t *testing.T) {
 	}
 	if now := tips(t, kept); now.Shared != given || now.Own != given {
 		t.Fatalf("the history moved to %+v", now)
+	}
+}
+
+// TestAStopLeavesNoLock is a look that is stopped while both names move.
+func TestAStopLeavesNoLock(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	device.Write(host, "desk 2\n")
+	tree, before := here(t, kept), tips(t, kept)
+	mark := filepath.Join(t.TempDir(), "moves")
+	slow := device.History(t, "desk", trial.Stand(t, "git", "../trial/testdata/stand",
+		"case \"$*\" in *update-ref*) : >"+mark+"; sleep 0.3 ;; esac\nexec git \"$@\"\n"))
+	stopped, stop := context.WithCancel(t.Context())
+	go func() {
+		for {
+			if _, err := os.Stat(mark); err == nil {
+				stop()
+
+				return
+			}
+		}
+	}()
+	change, err := slow.Sign(stopped, before, tree, "two")
+	if err != nil || stopped.Err() == nil {
+		t.Fatalf("stopped (%v), it ends with %v", stopped.Err(), err)
+	}
+	if now := tips(t, kept); now.Shared != change || now.Own != change {
+		t.Fatalf("the names are at %+v, not at %s", now, change)
 	}
 }
 

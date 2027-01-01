@@ -132,6 +132,7 @@ let
 
     withoutThePerson = {
       monad = {
+        folder.enable = lib.mkForce false;
         home.enable = lib.mkForce false;
         users.enable = lib.mkForce false;
       };
@@ -158,6 +159,7 @@ in
   disks = import ../modules/disks/tests arguments;
   evaluated = import ./evaluated-test.nix arguments;
   firmware = import ../modules/firmware/tests.nix arguments;
+  folder = import ../modules/folder/tests.nix arguments;
   graphics = import ../modules/graphics/tests.nix arguments;
   headless = import ../modules/headless/tests.nix arguments;
   health = import ../modules/health/tests.nix arguments;

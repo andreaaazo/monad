@@ -47,6 +47,9 @@ func (look *Look) behind(ctx context.Context, change *change) ([]notice.Notice, 
 		return nil, err
 	}
 	now, err := look.judged(ctx, seen, change.tips.Shared)
+	if errors.Is(err, judge.ErrFetch) {
+		return nil, nil
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -97,7 +100,8 @@ func (look *Look) keep(seen *looked) error {
 }
 
 // leaves says whether the change is ready: this machine keeps what the folder makes of
-// it, or the change makes no other machine of this one.
+// it, or the change makes no other machine of this one. The first state has nothing to
+// differ from: it is the one that the machine was made of.
 func (look *Look) leaves(
 	ctx context.Context,
 	seen *looked,
@@ -106,7 +110,7 @@ func (look *Look) leaves(
 ) (bool, error) {
 	keeps, err := look.Judge.Keeps()
 	if err != nil || made == keeps || change.tips.Shared == "" {
-		return made == keeps, err
+		return err == nil, err
 	}
 	before, err := look.judged(ctx, seen, change.tips.Shared)
 	if err != nil {
@@ -151,6 +155,12 @@ func (look *Look) waits(
 	change *change,
 ) ([]notice.Notice, error) {
 	now, err := look.judged(ctx, seen, change.here)
+	if errors.Is(err, judge.ErrFetch) {
+		return []notice.Notice{{
+			Files: change.files, Kind: notice.Unjudged,
+			Text: "A change of the folder waits here for the network: " + err.Error(),
+		}}, nil
+	}
 	if err != nil {
 		return nil, err
 	}
