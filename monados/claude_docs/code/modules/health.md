@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `login.nix` | the PAM rules of `login` and `sshd`, 30 after `motd`; the kinds of file system to read |
 | `greeting.nix`, `greeting-test.nix` | what the rule runs; each of its answers, with programs that lie or hang |
 | `tests.nix` | its unit tests: the rule on each role |
-| `vm-test/` | a server whose board lost the time, alone, then beside one plain time server; two services that fail; a disk that fills. A person of `wheel` types each command as it is printed |
+| `vm-test/` | a server whose board lost the time, alone, then beside one plain time server, enough here alone; two services that fail; a disk that fills. A person of `wheel` types each command as it is printed |
 
 ## How it works
 
@@ -26,7 +26,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | Line | Who answers | A fault |
   | --- | --- | --- |
   | `services` | `systemctl list-units` | a unit `failed`, or one that waits to start again after it ended (`auto-restart`) |
-  | `clock` | `timedatectl`, which reads the kernel | no time server confirmed it since the start, or for about nine hours |
+  | `clock` | `timedatectl`, which reads the kernel | fewer than two time servers (`network/time.md`) confirmed it since the start, or for about nine hours |
   | `space` | `findmnt` | a file system on a disk with less than a tenth of its room left |
 
 - With none it says one line, `services, clock, space: no fault`; when it dies, `not known` (`login.md`).
@@ -42,10 +42,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   time (`timedated.c`, systemd 262.2): 8.9 hours after the last answer.
 - Its line shows the time of the machine, so that a wrong one is seen at once. The command shows the four servers and
   which was reached: `chronyd` and `systemd-resolved` write nothing of the cause (trial).
-- **NTS mends no board that lost the time** (trial, four false servers of NTS): systemd moves the clock to its own release
-  date, then `rtc_cmos`, a module, puts the date of the board back (`rtc_hctosys`). At that date no certificate is valid
-  yet, that of Quad9 included, so no name resolves. With the time set by hand chronyd finds the servers at its next try,
-  up to an hour later: the steps of the owner restart it.
+- A board that lost the time mends by itself, once two servers answer (`network/time.md`). The owner waits an hour, as long as
+  chronyd may take to leave a dead address, then sets the time by hand and restarts it.
 - In the first seconds of a start it is a fault too: the line is true then.
 
 ## The room
