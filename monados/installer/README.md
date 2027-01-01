@@ -513,23 +513,19 @@ asks for the passphrase of the disk, on a server the recovery one, and erases no
 
 ## Update a Server without Your PC
 
-Do [Start Again on a New PC](#start-again-on-a-new-pc) in place of these steps: they take the files of a server from
-GitHub, where yours are not, since they live in your folder.
-
-For the day the PC is lost or broken: the server works out the new version by itself. **Nobody has followed
-these steps from end to end yet**: be near the screen and the keyboard of the server. If the new version fails,
-the server goes back alone to the one before.
+For the day the PC is lost or broken, and no other has your folder: the server works out the new version by itself, from
+the files that it is made of, which it keeps in `/etc/monad`. If the new version fails, it goes back alone to the one
+before. With the copy of your folder and a PC with Linux at hand, do
+[Start Again on a New PC](#start-again-on-a-new-pc) in place of these steps.
 
 You need your second key, and a computer with Linux or macOS that you trust: who holds it can read what
-you type, the password of the server too. With no key left, see
-[below](#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start). The words in `<>` are those of
-[Update a Server](../README.md#update-a-server); `<owner/name>` is the repository on GitHub that holds your
-hosts.
+you type, the password of the server too. With no key left, see below, for a server
+[at home](#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start) or
+[in the cloud](#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start). The words in `<>` are those of
+[Update a Server](../README.md#update-a-server).
 
-1. If someone may have the PC, first close its sessions, its keys and its tokens in your settings of
-   GitHub. Then take its key out of `sshKeys` in `monados/people/<you>/person.nix`, which the site of
-   GitHub can edit, and bring the change into `stable`, as the end of "Install" says. Until step 8 ends, the
-   lost key may still enter.
+1. If someone may have the PC, and the repository in `flake.nix` is yours, first close the sessions, the keys and the
+   tokens of that PC in your settings of GitHub: with them they can change what your servers install.
 2. Copy the second key to the computer, and enter. Answer `yes` only if the screen of the server shows the
    same identity:
 
@@ -541,20 +537,38 @@ hosts.
    ssh -F none -o IdentitiesOnly=yes -i ~/server-second <person>@<address>
    ```
 
-3. On the server, find the newest version. It is the line `Revision`, the `<commit>` of the next commands:
+3. On the server, make a folder of the files that it is made of. To begin again, also after a power cut, start from
+   here:
 
    ```bash
-   nix flake metadata --refresh 'github:<owner/name>/stable?dir=monados'
+   cp --recursive --no-preserve=mode --no-target-directory /etc/monad ~/monad
    ```
 
-4. Try it. The server fetches what it needs to work it out, for some minutes; you see what changes, and
+   ```bash
+   cd ~/monad
+   ```
+
+4. If someone may have the PC, take its key out. The first command shows the name of each key, to write in place of
+   `<lost>` in the second:
+
+   ```bash
+   cat people/<person>/person.nix
+   ```
+
+   ```bash
+   sed --in-place '/ <lost> = /d' people/<person>/person.nix
+   ```
+
+   Type the first again: the lost key is gone, and the second one is still there. Until step 9 ends, the lost key may
+   still enter.
+5. Try the newest version. The server fetches what it needs to work it out, for some minutes; you see what changes, and
    type your password. Near the end it says that `nh os switch` comes next:
 
    ```bash
-   nh os test 'github:<owner/name>/<commit>?dir=monados'
+   nh os test --update path:.
    ```
 
-5. Within ten minutes leave, enter again, and say yes: the server takes it only from who entered after the
+6. Within ten minutes leave, enter again, and say yes: the server takes it only from who entered after the
    test. It ends with the command that restarts it:
 
    ```bash
@@ -566,17 +580,21 @@ hosts.
    ```
 
    ```bash
-   nh os switch 'github:<owner/name>/<commit>?dir=monados'
+   cd ~/monad
    ```
 
-6. Restart it. First look at the start of the line: it names the server, or the command restarts the
+   ```bash
+   nh os switch path:.
+   ```
+
+7. Restart it. First look at the start of the line: it names the server, or the command restarts the
    computer:
 
    ```bash
    sudo systemctl reboot
    ```
 
-7. Within ten minutes of its return enter again, and type the command of the greeting. It answers that the
+8. Within ten minutes of its return enter again, and type the command of the greeting. It answers that the
    version is written for good:
 
    ```bash
@@ -587,7 +605,7 @@ hosts.
    sudo monad-boot confirm <version>
    ```
 
-8. If someone may have the PC, take away the version before: it still lets the lost key in, and starts again
+9. If someone may have the PC, take away the version before: it still lets the lost key in, and starts again
    when someone chooses it, or when this one fails. **No way back**: until the next update the server has
    nothing to go back to, so first see that all of it works:
 
@@ -599,14 +617,8 @@ hosts.
    sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old
    ```
 
-9. Take away what the server fetched: your repository, with the files of your other machines. The versions it
-   can start stay:
-
-   ```bash
-   sudo nix-collect-garbage
-   ```
-
-10. Leave, take the key off the computer, and sign out of GitHub if you entered it there:
+10. Leave, and take the key off the computer. The folder `~/monad` went with the restart: `/etc/monad` holds the files of
+    the new version:
 
     ```bash
     exit
@@ -617,8 +629,8 @@ hosts.
     ```
 
 If something else happens, the table of [Update a Server](../README.md#when-something-goes-wrong) says what
-it means: where it sends you to step 5 on the PC, type step 5 of here. For your next PC make a new key, as
-step 4 of "Before the Day" says, and bring it into `stable`.
+it means: where it sends you to step 5 on the PC, type step 6 of here, and where it takes `flake.lock` back, step 3. Once
+you have your next PC, go on below.
 
 ## Start Again on a New PC
 
@@ -743,8 +755,8 @@ that its console shows. If it shows not even a menu, do
 
 1. On a PC, in the folder of your machines, [taken back from its copy](#start-again-on-a-new-pc) if the PC is lost: in
    `people/<person>/person.nix`, take the lost key out of `sshKeys` and write the new one, made by
-   `ssh-keygen -t ed25519`. With no copy, nothing mends the server: take your files out by hand, as the
-   end of this section says, and install another.
+   `ssh-keygen -t ed25519`. With no copy, make the folder and that file by step 2 of "Install a Server in the Cloud". If
+   the folder has no `hosts/<host>`, take it from the disk after step 2, as the end of this section says.
 2. On the page of the provider take the lost key out, give the new one, and start the rescue system of
    the server. Open its console.
 3. Do step 4 of "Install a Server in the Cloud", then start the small monadOS in the memory of the
@@ -779,6 +791,26 @@ cryptsetup open /dev/disk/by-partlabel/monad-part2 system
 mount --mkdir -o ro,subvol=/ /dev/mapper/system /mnt
 ```
 
+The files that the server is made of are on that disk too, for a folder that lacks them or is older. With the disk open,
+type this in the rescue system:
+
+```bash
+mount --mkdir -o ro,subvol=@nix /dev/mapper/system /old/nix
+```
+
+Then this on the PC, in the folder of your machines. Answer `yes` only if it shows the identity of that console. Each file
+that it replaces stays beside, with `.~1~` at the end of its name:
+
+```bash
+ssh -o UserKnownHostsFile=/dev/null root@<address> 'chroot /old /nix/var/nix/profiles/system/sw/bin/tar --create --dereference --mode=u+w --exclude="*.?id" --exclude="*.mode" --directory=/nix/var/nix/profiles/system/etc/monad hosts people' | tar --extract --backup=numbered --exclude=person.nix hosts people
+```
+
+Before `cloud reach`, close the disk in the rescue system:
+
+```bash
+umount /mnt /old/nix; cryptsetup close system
+```
+
 ## A Server in the Cloud Shows Not Even a Menu
 
 The menu is of GRUB, the program that starts first. An update can bring one that does not start on the
@@ -786,35 +818,39 @@ machines of your provider. The server then needs the one before, until a release
 
 1. First read [this](#a-server-in-the-cloud-restarted-and-not-by-you), and go on only if it says that
    nobody used your account: whoever broke the start waits for the passphrase, which step 3 asks.
-2. On a PC, in `monados/` of a copy of your repository, make a new branch from `stable`. List the last
-   changes of `flake.lock`, each with its day:
+2. On a PC, make a second folder for this server alone:
 
    ```bash
-   git log -20 --format='%h %cs %s' -- flake.lock
+   cp --recursive --no-target-directory <folder> ~/older && cd ~/older
    ```
 
-   Take the newest one from before the last two updates of this server, and when in doubt an older one:
-   with a newer one the next step finds the GRUB that does not start, and leaves it. Put it back with the
-   first word of its line, and commit it:
+   On the page of the [releases](https://github.com/andreaaazo/monad/releases) each `<tag>` holds its day, as
+   `monados-20261231` and what follows. Take the newest one from before the last two updates of this server, and when in
+   doubt an older one: with a newer one the next step finds the GRUB that does not start, and leaves it. Write it in the
+   second folder:
 
    ```bash
-   git restore --source=<commit> flake.lock
+   nix --extra-experimental-features 'nix-command flakes' flake lock --override-input monad 'github:andreaaazo/monad/<tag>?dir=monados' path:.
    ```
 
-   This branch is for this server alone. Never bring it into `stable`: every machine of yours would go
-   back to older programs, and to the holes closed since.
-3. On this branch, do steps 2 to 4 of
-   [the section above](#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start), but
-   leave your SSH key as it is. Of the last words of `cloud mend`, do the first two points, not the third.
+   If the PC goes off meanwhile, begin this step again. Never update another machine from this folder: it would go back to
+   older programs, and to the holes closed since.
+3. In the second folder, do steps 2 to 4 of
+   [the section above](#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start), with your SSH key as
+   it is. Where they send you to step 4 of the installation, leave out `flake update`, which would take the newest
+   release again. Of the last words of `cloud mend`, do the first two points alone.
 4. From now on the server has older programs, and a port open to the Internet. Let port 22 in only from
-   the networks you use, as step 10 of "Install a Server in the Cloud" says. Do not update it from `stable`
-   while the GRUB there is the one that does not start. In `monados/`, on `stable`, this names it. Write
-   down what it prints today:
-   `nix --extra-experimental-features 'nix-command flakes' eval --raw .#nixosConfigurations.<host>.pkgs.grub2.version`
-5. When a release makes it print something else, do [Update a Server](../README.md#update-a-server) from
-   `stable`, to its end. The server writes the new GRUB only then: restart it once more, with its console
-   open. If it shows the menu, it is back with your other machines: delete the branch. If it does not,
-   begin again from step 3, with that same branch.
+   the networks you use, as step 10 of "Install a Server in the Cloud" says. Do not update it from your own folder while
+   the GRUB there is the one that does not start. In your own folder this names it. Write down what it prints today:
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' eval --raw 'path:.#nixosConfigurations.<host>.pkgs.grub2.version'
+   ```
+
+5. When an update of your own folder makes it print something else, do
+   [Update a Server](../README.md#update-a-server) from there, to its end. The server writes the new GRUB only then:
+   restart it once more, with its console open. If it shows the menu, it is back with your other machines: delete the
+   second folder. If it does not, begin again from step 3, with that same folder.
 
 ## A Server in the Cloud Restarted, and Not by You
 
@@ -896,16 +932,16 @@ If it was stolen:
 If someone got into it, never run `installer repair` or `cloud mend`, which keep what they may have left there. Until
 step 4 ends, start the server from the stick of the ISO alone: its disks still start their system.
 
-1. Do steps 1 and 2 of "Give a Server a New SSH Key, or Mend One That Does Not Start", from the newest
-   `stable`.
+1. Do steps 1 and 2 of "Give a Server a New SSH Key, or Mend One That Does Not Start". Take no file from the server:
+   those of your folder are the good ones.
 2. In the settings of the firmware, restore the factory keys, also when Secure Boot is off: who was
    `root` can turn it off, and add keys. Then do step 3 of "Install" again.
 3. Start from the stick, and run `installer open`, with the recovery passphrase at hand. Copy out the
    files you need: documents, never a program or a script. Then unplug the disk that you copied them to.
 4. Run `installer install <name of the host>`, which erases the disks, with a new password. Do what its
-   last screen says, but on the branch of step 1: your new SSH key has to reach `stable` too.
-5. Only then write the new value of each secret in its file, on the same branch. Bring it into `stable`,
-   and update the server.
+   last screen says, in the folder of step 1, which has your new SSH key.
+5. Only then write the new value of each secret in its file, and update the server. Then
+   [copy your folder](#copy-your-folder-to-a-stick) again, and delete the older copies.
 
 ## Read the Files of a Server That Does Not Start
 
