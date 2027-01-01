@@ -157,9 +157,10 @@ nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- <stick
 ```
 
 The first time it gives the stick a key of its own, and asks for the passphrase that guards it: twice, then once more to
-open it. Take the one of your second key, or write a new one on paper: nobody can recover it. Later copies ask nothing.
-If it finds a private key in the folder it stops: move that out. It ends by saying what to do with each other copy that
-it finds, and with an edit that waits. Before you pull out a stick mounted by hand, type `sudo umount /mnt`.
+open it. Take the one of your second key, or write a new one on paper: nobody can recover it. Later copies ask nothing,
+unless the folder and the stick name two keys: then nothing is written before the passphrase. If it finds a private key in
+the folder it stops: move that out. It ends by saying what to do with each other copy that it finds, and with an edit that
+waits. Before you pull out a stick mounted by hand, type `sudo umount /mnt`.
 
 ## Install a Server
 
