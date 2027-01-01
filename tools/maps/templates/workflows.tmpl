@@ -603,19 +603,25 @@ steps:
       overwrite: true
       path: ${{ runner.temp }}/run.json
       retention-days: 90
-  - if: steps.run.outcome == 'success'
+  - if: >-
+      ${{ !cancelled() && (steps.run.outcome == 'success' ||
+      steps.first.outputs.run != 'true') }}
     uses: actions/checkout
     with:
       path: latest
       persist-credentials: false
       ref: main
-  - if: steps.run.outcome == 'success'
+  - if: >-
+      ${{ !cancelled() && (steps.run.outcome == 'success' ||
+      steps.first.outputs.run != 'true') }}
     run: >-
       task history:add -- --to ../latest/monados "${BENCHMARK}"
       "${RUNNER_TEMP}/run.json" "docs/benchmarks/${BENCHMARK}.md"
     working-directory: monados
   - id: history
-    if: steps.run.outcome == 'success'
+    if: >-
+      ${{ !cancelled() && (steps.run.outcome == 'success' ||
+      steps.first.outputs.run != 'true') }}
     run: >-
       ../scripts/ci/changed "monados/benchmarks/results/${BENCHMARK}.jsonl"
       >>"${GITHUB_OUTPUT}"
@@ -624,11 +630,14 @@ steps:
     run: >-
       cat "latest/monados/docs/benchmarks/${BENCHMARK}.md"
       >>"${GITHUB_STEP_SUMMARY}"
-  - if: steps.run.outcome == 'success'
+  - if: >-
+      ${{ !cancelled() && (steps.run.outcome == 'success' ||
+      steps.first.outputs.run != 'true') }}
     uses: actions/upload-artifact
     with:
       if-no-files-found: error
       name: ${{ inputs.benchmark }}
+      overwrite: true
       path: |
         latest/monados/benchmarks/results/${{ inputs.benchmark }}.jsonl
         latest/monados/docs/benchmarks/${{ inputs.benchmark }}.md
@@ -652,7 +661,7 @@ continue-on-error: true
 environment:
   deployment: false
   name: monad-bench
-if: github.repository == 'andreaaazo/monad'
+if: ${{ !cancelled() && github.repository == 'andreaaazo/monad' }}
 needs: measure
 steps:
   - if: needs.measure.outputs.entry == 'true'

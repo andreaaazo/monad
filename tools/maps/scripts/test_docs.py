@@ -37,6 +37,7 @@ Tree = dict | list
 FAILED = "${{ failure() }}"
 JUDGED = "${{ needs.benchmark.outputs.speed == 'disks-server-judged' }}"
 NOT_JUDGED = "${{ contains(needs.benchmark.outputs.speed, '-not-judged-') }}"
+WITHIN = "steps.run.outcome == 'success'"
 INSTALL = "../scripts/ci/raise-open-files 524288 -- task test:host"
 FEW_FILES = {"jobs.slices.steps.2.run": 'task test:slice -- "${SLICE}"'}
 WITH_A_KEY = {"KEY": "${{ secrets.KEY }}"}
@@ -329,7 +330,19 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             {"jobs.measure.steps.3.run": 'a | tee "${RUNNER_TEMP}/run.log"'},
             "does not keep its whole log",
         ),
+        *(
+            (
+                {f"jobs.measure.steps.{step}.if": WITHIN},
+                "the job measure of",
+            )
+            for step in (7, 8, 9, 11)
+        ),
+        ({"jobs.measure.steps.11.with.overwrite": GONE}, "the job measure of"),
         ({"jobs.propose.needs": GONE}, "the job propose of"),
+        (
+            {"jobs.propose.if": "github.repository == 'andreaaazo/monad'"},
+            "the job propose of",
+        ),
         ({"jobs.propose.if": "needs.a"}, "reads needs in its own if"),
         ({"jobs.propose.steps.0.if": GONE}, "does not test the entry"),
         ({"jobs.propose": GONE}, "name the job propose of monados-benchmarks"),
