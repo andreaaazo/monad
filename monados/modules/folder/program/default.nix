@@ -9,8 +9,10 @@
   iproute2,
   lib,
   makeBinaryWrapper,
+  nftables,
   nix,
   openssh,
+  systemd,
   wireguard-tools,
 }:
 buildGoModule {
@@ -33,8 +35,10 @@ buildGoModule {
       lib.makeBinPath [
         gitMinimal
         iproute2
+        nftables
         nix
         openssh
+        systemd
         wireguard-tools
       ]
     }

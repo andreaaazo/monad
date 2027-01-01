@@ -44,6 +44,7 @@ const (
 	drafts      = "index-*"
 	fetch       = "fetch"
 	fullName    = "--no-abbrev"
+	hashObject  = "hash-object"
 	indexed     = "index"
 	input       = "--stdin"
 	lists       = "rev-list"

@@ -745,7 +745,10 @@ func (story *story) lets(file string) {
 	story.device.Git("add", "--force", file)
 	story.device.Git("commit", "--quiet", "--all", "--message", "a device of mine")
 	story.look()
-	story.quiet()
+	if said := others(story.look()); len(said) > 0 {
+		story.tb.Fatalf("it says %+v", said)
+	}
+	known(story.device)
 }
 
 func (story *story) look() []notice.Notice {
