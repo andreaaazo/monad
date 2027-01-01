@@ -179,7 +179,8 @@ func TestAFileOfANewerSystemShutsNobody(t *testing.T) {
 }
 
 // TestAPutOutThatCannotComeStillShuts is one in a change that does not evaluate, once the commit by
-// hand is gone.
+// hand is gone: while nothing can be judged here the device stays and gets nothing, and then it is
+// out, though the rest of that change does not come.
 func TestAPutOutThatCannotComeStillShuts(t *testing.T) {
 	t.Parallel()
 
@@ -192,9 +193,17 @@ func TestAPutOutThatCannotComeStillShuts(t *testing.T) {
 	bed.looks()
 	bed.shuts("sofa")
 	bed.Git("reset", "--quiet", "--hard", shared)
+	bed.stand.ill = true
 	bed.looks()
 	bed.looks()
 	bed.shuts("sofa")
+	bed.stand.ill = false
+	bed.looks()
+	bed.looks()
+	bed.shuts()
+	if bed.is(device.Place("sofa")) || bed.holds("hosts/bed/host.nix", "BROKEN") {
+		t.Error("the device is in, or the change that does not evaluate came")
+	}
 }
 
 // TestAStickIsShutAndAServerIsNot is one of each that is put out: a server gets only what it cannot
