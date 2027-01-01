@@ -48,6 +48,8 @@ type home struct {
 type stick struct {
 	tb     testing.TB
 	age    string
+	answer string
+	asked  string
 	folder string
 	opens  string
 	secret string

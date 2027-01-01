@@ -49,6 +49,8 @@ type copied struct {
 	signs, by, came string
 	// The keys of the devices that it holds in.
 	keys []string
+	// Left says that a device left it on a server.
+	left bool
 }
 
 // newest is the copy whose history holds the ones of all the others that count.
@@ -57,6 +59,7 @@ func (taking *taking) newest(ctx context.Context, found *found) (*copied, error)
 	if len(ones) == 0 {
 		return nil, fmt.Errorf(after, strings.Join(taking.said, "\n"), ErrStranger)
 	}
+	stick := slices.Clone(ones)
 	if found.chosen == "" {
 		more, err := taking.more(ctx, ones)
 		if err != nil {
@@ -71,8 +74,11 @@ func (taking *taking) newest(ctx context.Context, found *found) (*copied, error)
 	if err == nil && !last {
 		err = taking.apart(ones)
 	}
+	if err != nil || !newest.left {
+		return newest, err
+	}
 
-	return newest, err
+	return taking.safest(ctx, stick, newest)
 }
 
 // apart says all that the owner has to choose by: who made each copy, and whether another one

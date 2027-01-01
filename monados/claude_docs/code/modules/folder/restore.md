@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
-| `program/cmd/restore/` | the command |
+| `program/cmd/restore/` | the command, and the question on the terminal |
 | `program/internal/restore/` | `restore.go`: the key, the files; `copies.go`: the choice, what a copy holds, who made it; `servers.go` |
 | `program/restore.nix` | the package, `packages.restore`, with age, Git and OpenSSH; no machine has it |
 
@@ -31,9 +31,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
    by its file none is asked.
 6. The newest is the one whose history holds those of all the others, whatever their days say. When none does, it takes nothing and names
    each, with who changed it, when, and which of the others it does not hold in. The owner says which: `restore STICK DEVICE`.
-7. The files come from the change, not from the archive, where nobody signed them. A first copy has no file of its own stick, which joins the
+7. One of a server is taken only on the word of the person. Who had a PC since the stick was last in may have signed a change by it, let in a
+   device of their own, or given it to an honest PC that signed the last one: no program can tell. So it names each device that signed or
+   came in since, and each file that changed, `flake.nix` first, and asks whether someone else may have had one. Only "no" takes it. Any
+   other answer, or no terminal, takes the stick's, and says what stays on the servers. `restore STICK DEVICE` asks too.
+   Another `flake.lock` proves nothing, as GitHub serves the commit of an open pull request under our name (trial): then the next step is
+   `nix flake update monad`.
+8. The files come from the change, not from the archive, where nobody signed them. A first copy has no file of its own stick, which joins the
    history after it: the next copy, by hand, asks the passphrase once more.
-8. What the folder already holds stays. A link stops it before the first file. Cut halfway, typed again it goes on.
+9. What the folder already holds stays. A link stops it before the first file. Cut halfway, typed again it goes on.
 
 - A stick last copied with no history has no list, and is refused with the words that open a copy by `age` and `tar` alone.
 - The list is of one history, which the key and `devices/stick-<uuid>.json` (`lists`) name by its first change. In a folder with another, as

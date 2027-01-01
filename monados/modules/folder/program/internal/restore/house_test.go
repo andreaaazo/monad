@@ -6,6 +6,7 @@
 package restore_test
 
 import (
+	"context"
 	"errors"
 	"os"
 	"os/exec"
@@ -107,11 +108,16 @@ func (stick *stick) seals(folder, name string, words ...string) {
 	}
 }
 
-// asks is what a restore into a folder is given.
+// asks is what a restore into a folder is given. On a terminal the person is sure.
 func (stick *stick) asks(folder string) *restore.Settings {
 	return &restore.Settings{
 		Age: stick.age, Agent: "none", Folder: folder, From: stick.folder, Git: "git",
 		Keygen: "ssh-keygen",
+		Asks: func(_ context.Context, question string) (string, error) {
+			stick.asked = question
+
+			return stick.answer, nil
+		},
 	}
 }
 
