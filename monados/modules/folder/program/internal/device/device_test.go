@@ -52,6 +52,21 @@ func TestReadsADevice(t *testing.T) {
 	}
 }
 
+// TestReadsNoNameThatNoScreenShows is a name that an owner could neither read nor type.
+func TestReadsNoNameThatNoScreenShows(t *testing.T) {
+	t.Parallel()
+
+	content := []byte(`{ "signs": "` + key + `", "version": 1 }`)
+	for name, want := range map[string]error{
+		"a\"b' c": nil, "casa-di-zoë": nil, "a\nb": device.ErrName, "a\xff": device.ErrName,
+		"a\x1b[2J": device.ErrName, "a\u200bb": device.ErrName,
+	} {
+		if _, err := device.Read(device.Place(name), content); !errors.Is(err, want) {
+			t.Errorf("%q: %v, not %v", name, err, want)
+		}
+	}
+}
+
 // TestReadsWhoOnlyOpensOrCarries is a stick, which signs nothing, and a server, which has no
 // key of the folder at all.
 func TestReadsWhoOnlyOpensOrCarries(t *testing.T) {

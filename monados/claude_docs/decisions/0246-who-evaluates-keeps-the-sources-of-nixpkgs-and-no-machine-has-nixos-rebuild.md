@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Andrea Zorzi
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# 0246. Who evaluates keeps the sources of nixpkgs, and no machine has the commands that nh replaces
+# 0246. Who evaluates keeps the sources of nixpkgs, and no machine has nixos-rebuild
 
 - Status: Accepted
 - Date: 2027-01-01
@@ -13,11 +13,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Context
 
-- By principle 19 an option asks what the machine cannot read. `sources` and `nixpkgs.rev` said again what
-  `folder` and NixOS say, and `tools` kept on a workstation three commands that nothing there calls. `folder` and
-  `leftovers` had the value of a workstation as their default: a role that forgot them got it in silence.
+- `sources` and `nixpkgs.rev` said again what `folder` and NixOS say, and `tools` kept on a workstation three commands that
+  nothing there calls. A role that forgot `folder` or `leftovers` got the value of a workstation in silence.
 - It wins on two lines of ADR 0171, `monad.nix.sources = false` and the commit given by the composition root, and on the
-  default of the option of ADR 0208. What both do on a server stays.
+  default of the option of ADR 0208. What both do stays.
 - `monad.persistence.files` was set by tests alone.
 
 ## Drivers
@@ -37,14 +36,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Decision
 
-- Gone: `monad.nix.sources`, `monad.nix.tools`, `monad.nix.nixpkgs.rev`, `monad.persistence.files`. One that a module still
-  sets stops the evaluation: no alias.
+- Gone: `monad.nix.sources`, `monad.nix.tools`, `monad.nix.nixpkgs.rev`, `monad.persistence.files`. One still
+  set stops the evaluation: no alias.
 - `monad.nix.folder` decides where `nixpkgs#…` leads, and who gets `dix`: nh on another PC runs it there, and holds its
   own for the machine it runs on (nh 4.5.2, `nh-diff`).
-- `nixos-rebuild`, `nixos-option` and `nixos-build-vms` leave every machine: nh calls none of them.
+- `nixos-rebuild`, `nixos-option` and `nixos-build-vms` leave every machine: nh calls none.
 - The commit is `system.nixos.revision`, which the flake of nixpkgs sets from its own `rev`. An assertion stops a server
   with none.
-- Each role says `folder` and `leftovers`.
 - Why it wins: on 1 and 2 over the status quo and the derived defaults; `vader` weighs 11.65 MiB less (built), and on `r2d2` and
   `lando` one message alone changes (evaluated). It loses the three commands on a workstation.
 - Details: `claude_docs/code/modules/nix.md`.
@@ -54,8 +52,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Option | Loses on | Would win if |
 | --- | --- | --- |
 | Derived defaults | 1 | a machine evaluated without the sources |
-| `leftovers` follows `folder` | the rule of `tests/nodes.nix`: `server-wide` is a server on the store of its PC, which it would delete | that test had a store of its own |
-| `system.disableInstallerTools` | no driver: it takes `nixos-enter`, `nixos-install` and `nixos-version` too | those three went |
+| `leftovers` follows `folder` | `server-wide`, a server on the store of its PC, would delete it (`tests/nodes.nix`) | that test had a store of its own |
+| `system.disableInstallerTools` | it takes `nixos-enter`, `nixos-install` and `nixos-version` too | those went |
 
 ## Risks
 
@@ -63,7 +61,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- | --- |
 | A test's machine gets a constant for the commit (`nixos-test-base.nix`) | `remote.nix` puts the commit back | `update-alone` |
 | `system.nixos.revision` is internal in NixOS, which may change it | the whole address is compared with `flake.lock` | `testNamesTheSourcesOfNixpkgsOnAServer` |
-| A workstation misses a command | `nix run nixpkgs#nixos-option` | a hope |
+| A commit of another form fails only when `nixpkgs#…` is used | the flake of nixpkgs gives it, its hash guards what comes | the same |
+| A workstation misses `nixos-option`, which nh does not replace | `nix run nixpkgs#nixos-option` | a hope |
 
 ## Confirmation
 
@@ -72,4 +71,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- PENDING
+- "The check on the form of the commit is gone undeclared": accepted, the third risk: a check would stop each test machine, which has a
+  constant there.

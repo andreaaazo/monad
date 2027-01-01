@@ -51,4 +51,4 @@ nothing.
 
 - Locked files hide a set whose other disks are all unplugged too.
 - Only those four kinds are known: not bcache, bcachefs, nor the pools of Windows.
-- A disk under 1 GiB is not listed (`machine.go`): of a set that says its parts, it counts as missing.
+- A disk under 1 GiB that is not USB is not listed (`machine.go`): of a set that says its parts, it counts as missing.

@@ -18,16 +18,7 @@ let
 
   keys = import (hostPkgs.path + "/nixos/tests/ssh-keys.nix") hostPkgs;
 
-  second =
-    hostPkgs.runCommand "second"
-      {
-        nativeBuildInputs = [
-          (hostPkgs.python3.withPackages (python: [ python.cryptography ]))
-        ];
-      }
-      ''
-        python3 ${./key.py} >"$out"
-      '';
+  second = hostPkgs.path + "/nixos/tests/initrd-network-ssh/ssh_host_ed25519_key";
 
   source = import ./source.nix { inherit lib; };
 

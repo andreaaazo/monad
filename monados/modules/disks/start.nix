@@ -12,6 +12,7 @@
 }:
 let
   inherit (import ./legs.nix { inherit config lib; })
+    behind
     discards
     disks
     fast
@@ -25,6 +26,7 @@ let
     opened
     part
     partition
+    ran
     setsOf
     ;
 
@@ -138,7 +140,7 @@ in
                     TimeoutStartSec = 120;
                   };
                   script = import ./arrays.nix {
-                    inherit lib;
+                    inherit behind lib ran;
                     chosen = config.monad.disks.startChoice;
                     disks = map (disk: {
                       inherit (disk) device;

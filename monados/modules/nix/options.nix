@@ -4,7 +4,7 @@
 
 { config, lib, ... }: {
   options.monad.nix = {
-    enable = lib.mkEnableOption "the upkeep of Nix: a weekly cleanup, which keeps the versions in the menu of GRUB and the recent ones, and the flake commands, with nh to update the machine in place of `nixos-rebuild`, `nixos-option` and `nixos-build-vms`";
+    enable = lib.mkEnableOption "the upkeep of Nix: a weekly cleanup, which keeps the versions in the menu of GRUB and the recent ones, and the flake commands. nh updates the machine: `nixos-rebuild`, `nixos-option` and `nixos-build-vms` are not on it";
     folder = lib.mkOption {
       type = lib.types.bool;
       description = "Whether `monad.nix.repository` holds the whole folder of the owner, with its `flake.nix`: `nh os switch --update` then brings this machine to the newest release, and the sources of nixpkgs, 209 MiB, stay on it, where `nixpkgs#<program>` and `<nixpkgs>` find them with no network. Without it the machine keeps there the files of its own host alone, `nh os switch` has no folder to read, and another PC updates it: nh on that PC runs `dix` here to show what an update changes. The same names then lead to the same commit on GitHub: the first use after a start needs the network and 1 GiB of memory.";
