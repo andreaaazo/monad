@@ -165,7 +165,7 @@ func (room Room) within(git *command.Command) *command.Command {
 	bound.Words = append([]string{
 		"--as=" + strconv.FormatInt(room.Memory, 10),
 		"--cpu=" + strconv.FormatInt(int64(room.Time/time.Second), 10), "--", git.Name,
-		"-c", "pack.threads=1",
+		"-c", oneThread,
 	}, git.Words...)
 
 	return &bound

@@ -302,11 +302,11 @@ func TestCountsWhatTheHistoryHolds(t *testing.T) {
 			device.Write("noise", noise(t))
 		}
 		change := sign(t, kept, "version "+strconv.Itoa(version))
-		_, err := kept.Past(t.Context())
+		_, err := kept.IsPast(t.Context())
 		content, readErr := os.ReadFile(filepath.Join(device.State, "history", "past.json"))
 		var known struct {
 			Change string `json:"change"`
-			Kept   int    `json:"kept"`
+			Kept   int    `json:"since"`
 		}
 		failed := errors.Join(err, readErr, json.Unmarshal(content, &known))
 		if failed != nil || known.Change != change {
@@ -320,27 +320,28 @@ func TestCountsWhatTheHistoryHolds(t *testing.T) {
 	}
 }
 
-// TestCountsAgainWhatItDoesNotKnow is what was known of another history, as of one begun again, or
-// of
-// none that reads: all of it is counted.
+// TestCountsAgainWhatItDoesNotKnow is what was known of a change that is not here, of one that the
+// history no longer goes on from, or of none that reads: all of it is counted.
 func TestCountsAgainWhatItDoesNotKnow(t *testing.T) {
 	t.Parallel()
 
 	device, kept := begin(t)
 	device.Write("noise", noise(t))
 	change := sign(t, kept, "one")
+	other := device.Git("commit-tree", "-m", "another", change+"^{tree}")
 	place := filepath.Join(device.State, "history")
 	for _, known := range []string{
-		`{"change":"` + strings.Repeat("a", 64) + `","kept":1}`, "", "{}", "torn {",
+		`{"change":"` + strings.Repeat("a", 64) + `","since":1}`,
+		`{"change":"` + other + `","since":1}`, "", "{}", "torn {",
 	} {
 		trial.Fill(t, place, map[string]string{"past.json": known})
-		if _, err := kept.Past(t.Context()); err != nil {
+		if _, err := kept.IsPast(t.Context()); err != nil {
 			t.Errorf("after %q: %v", known, err)
 		}
 		content, err := os.ReadFile(filepath.Join(place, "past.json"))
 		var now struct {
 			Change string `json:"change"`
-			Kept   int    `json:"kept"`
+			Kept   int    `json:"since"`
 		}
 		if failed := errors.Join(err, json.Unmarshal(content, &now)); failed != nil ||
 			now.Change != change || now.Kept < 2<<20 {

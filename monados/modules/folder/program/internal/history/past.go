@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gosec,maintidx,wrapcheck // As in history.go.
+//nolint:maintidx,wrapcheck // As in history.go.
 package history
 
 import (
@@ -16,7 +16,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"time"
+	"syscall"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
@@ -31,38 +31,34 @@ const (
 	pastFile  = "past.json"
 )
 
-// past is how much all that was given holds, by the change that it was worked out for: as Git keeps
-// it, and as the one pack of a copy, which is smaller and takes long, or none yet.
+// past is how much all that was given holds, by the change that it was worked out for.
 type past struct {
 	Change string `json:"change"`
-	Kept   int    `json:"kept"`
-	Packed int    `json:"packed"`
+	// Packed is what the one pack of a copy held when it was last made, or none.
+	Packed int `json:"packed"`
+	// Since is what came after that, as Git keeps it: a file that changed a little is there whole
+	// each time, and a pack holds the change alone.
+	Since int `json:"since"`
 }
 
-// seen is the object of a large file as it was at a time, so that none reads it each minute.
+// seen is the object of a large file as it was at a time, so that none reads it each minute. Each
+// write moves that time, also one after which a program puts its own back.
 type seen struct {
-	Modified time.Time `json:"modified"`
-	Object   string    `json:"object"`
-	Size     int       `json:"size"`
+	Object  string `json:"object"`
+	Changed int64  `json:"changed"`
+	Size    int64  `json:"size"`
 }
 
-// Past is how many bytes a copy of all that was given holds, once that is more than it may, or
-// none.
-func (history *History) Past(ctx context.Context) (int, error) {
-	shared, err := history.tip(ctx, Shared)
-	if err != nil || shared == "" {
-		return 0, err
-	}
-	known, err := history.holdsPast(ctx, shared)
-	if err != nil || known.Kept <= pastBytes {
-		return 0, err
-	}
-	packed, err := history.packed(ctx, known)
-	if packed <= pastBytes {
-		packed = 0
+func (past *past) holds() int { return past.Packed + past.Since }
+
+// IsPast says whether all that was given is more than a copy may hold.
+func (history *History) IsPast(ctx context.Context) (bool, error) {
+	known, err := history.weighed(ctx)
+	if err == nil && known.holds() > pastBytes {
+		err = history.packs(ctx, known)
 	}
 
-	return packed, err
+	return err == nil && known.holds() > pastBytes, err
 }
 
 // each is every object that a change holds, with all that came before it, after another one or not.
@@ -76,37 +72,94 @@ func (history *History) each(ctx context.Context, changes ...string) ([]string, 
 	return strings.Fields(listed), nil
 }
 
-// larges is the object of each large file of the folder, which it keeps.
+// weighed is what is known of all that was given, worked out by what came since.
+func (history *History) weighed(ctx context.Context) (*past, error) {
+	known := &past{}
+	content, err := os.ReadFile(filepath.Join(history.place, pastFile))
+	if err == nil && json.Unmarshal(content, known) != nil {
+		known = &past{}
+	}
+	shared, err := history.tip(ctx, Shared)
+	if err != nil || known.Change == shared {
+		return known, err
+	}
+	changes, follows := []string{shared}, false
+	if known.Change != "" {
+		follows, err = history.Follows(ctx, shared, known.Change)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if follows {
+		changes = append(changes, "^"+known.Change)
+	} else {
+		known = &past{}
+	}
+	more, err := history.used(ctx, changes...)
+	if err != nil {
+		return nil, err
+	}
+	known.Change, known.Since = shared, known.Since+more
+
+	return known, history.knows(pastFile, known)
+}
+
+func (history *History) knows(file string, known any) error {
+	content, err := json.Marshal(known)
+	if err != nil {
+		return err
+	}
+
+	return place.Write(filepath.Join(history.place, file), content, ours)
+}
+
+// larges is the object of each large file of the folder, which it writes nowhere: a private key may
+// be in one, and one that stays here would fill the history with each version.
 func (history *History) larges(
 	ctx context.Context,
 	sizes map[string]int,
 ) (map[string]string, error) {
-	file := filepath.Join(history.place, heavyFile)
 	known, now := make(map[string]seen), make(map[string]seen)
-	content, err := os.ReadFile(file)
+	content, err := os.ReadFile(filepath.Join(history.place, heavyFile))
 	if err == nil && json.Unmarshal(content, &known) != nil {
-		known = make(map[string]seen)
+		known = nil
 	}
-	objects := make(map[string]string)
-	for name, size := range sizes {
+	var news []string
+	for file, size := range sizes {
 		if size < heavyBytes {
 			continue
 		}
-		one, oneErr := history.sees(ctx, name, size, known[name])
-		if oneErr != nil {
-			return nil, oneErr
+		one, readErr := history.stands(file)
+		if readErr != nil {
+			return nil, readErr
 		}
-		now[name], objects[name] = one, one.Object
+		one.Object = known[file].Object
+		if now[file] = one; one != known[file] {
+			news = append(news, file)
+		}
 	}
-	if maps.Equal(known, now) {
-		return objects, nil
-	}
-	content, err = json.Marshal(now)
-	if err != nil {
+	if err = history.hashes(ctx, news, now); err != nil {
 		return nil, err
 	}
+	if !maps.Equal(known, now) {
+		err = history.knows(heavyFile, now)
+	}
+	objects := make(map[string]string, len(now))
+	for file, one := range now {
+		objects[file] = one.Object
+	}
 
-	return objects, place.Write(file, content, ours)
+	return objects, err
+}
+
+// stands is when a file last changed, and its size.
+func (history *History) stands(file string) (seen, error) {
+	var state syscall.Stat_t
+	if err := syscall.Stat(filepath.Join(history.folder, file), &state); err != nil {
+		return seen{}, fmt.Errorf(about, file, err)
+	}
+
+	return seen{Changed: state.Ctim.Nano(), Size: state.Size}, nil
 }
 
 // outgrown is the files to leave out so that a copy of all that the folder ever held stays small
@@ -115,33 +168,33 @@ func (history *History) larges(
 func (history *History) outgrown(
 	ctx context.Context,
 	sizes map[string]int,
-	given map[string]giving,
+	given map[string]int,
 ) (large []string, why, err error) {
 	objects, err := history.larges(ctx, sizes)
 	if err != nil {
 		return nil, nil, err
 	}
-	maps.DeleteFunc(objects, func(file, object string) bool { return given[file].object == object })
-	adds, room, err := history.adds(ctx, slices.Collect(maps.Values(objects)))
+	files, news := make(map[string][]string), make(map[string]int)
+	taken := make(map[string]int)
+	for file, object := range objects {
+		files[object], news[object] = append(files[object], file), sizes[file]
+		if size, isGiven := given[file]; isGiven {
+			taken[object] = size
+		}
+	}
+	adds, room, err := history.room(ctx, news)
 	if err != nil {
 		return nil, nil, err
 	}
-	news := make(map[string]int)
-	sum := 0
-	for file, object := range objects {
-		if adds[object] > 0 {
-			news[file] = adds[object]
-			sum += adds[object]
-		}
-	}
-	large = larger(news, sum, room, given)
-	for _, file := range large {
-		if _, isGiven := given[file]; isGiven {
-			return large, fmt.Errorf("%w: each version of %s stays", ErrPast, file), nil
+	sum, _ := total(adds)
+	for _, object := range larger(adds, sum, room, taken) {
+		large = append(large, files[object]...)
+		if _, isGiven := taken[object]; isGiven {
+			why = fmt.Errorf("%w: each version of %s stays", ErrPast, files[object][0])
 		}
 	}
 
-	return large, nil, nil
+	return large, why, nil
 }
 
 // outgrows is ErrPast for a change by hand with a large file by which a copy would be too large.
@@ -154,160 +207,95 @@ func (history *History) outgrows(ctx context.Context, shared, change string) err
 	if err != nil {
 		return err
 	}
-	sizes, err := history.sizes(ctx, "objectsize", objects)
+	sizes, err := history.sizes(ctx, objects)
 	if err != nil {
 		return err
 	}
 	maps.DeleteFunc(sizes, func(_ string, size int) bool { return size < heavyBytes })
-	adds, room, err := history.adds(ctx, slices.Collect(maps.Keys(sizes)))
-	if sum, _ := total(adds); err == nil && sum > room && sum > 0 {
+	adds, room, err := history.room(ctx, sizes)
+	if sum, _ := total(adds); err == nil && sum > max(room, 0) {
 		return ErrPast
 	}
 
 	return err
 }
 
-// adds is how many bytes each of these objects would add to all that was given, none for one that
-// is there already, and how many it has room for. Near the limit it counts again, by a true pack:
-// Git keeps a file that changed a little many times larger than a copy holds it.
-func (history *History) adds(
+// room is what these objects would add to all that was given, each by its size, without those that
+// are there already, and how much more that may hold.
+func (history *History) room(
 	ctx context.Context,
-	objects []string,
+	objects map[string]int,
 ) (adds map[string]int, room int, err error) {
 	if len(objects) == 0 {
 		return nil, 0, nil
 	}
-	adds, err = history.sizes(ctx, "objectsize:disk", objects)
+	known, err := history.weighed(ctx)
 	if err != nil {
 		return nil, 0, err
 	}
-	shared, err := history.tip(ctx, Shared)
-	if err != nil || shared == "" {
-		return adds, pastBytes, err
+	sum, _ := total(objects)
+	if known.Change == "" || known.holds()+sum <= pastBytes {
+		return objects, pastBytes - known.holds(), nil
 	}
-	known, err := history.holdsPast(ctx, shared)
+	held, err := history.each(ctx, known.Change)
 	if err != nil {
 		return nil, 0, err
 	}
-	if sum, _ := total(adds); known.Kept+sum <= pastBytes {
-		return adds, pastBytes - known.Kept, nil
-	}
-	held, err := history.each(ctx, shared)
-	if err != nil {
-		return nil, 0, err
-	}
+	adds = maps.Clone(objects)
 	for _, object := range held {
 		delete(adds, object)
 	}
-	packed, err := history.packed(ctx, known)
+	if sum, _ = total(adds); known.holds()+sum > pastBytes {
+		err = history.packs(ctx, known)
+	}
 
-	return adds, pastBytes - packed, err
+	return adds, pastBytes - known.holds(), err
 }
 
-// packed is how large the one pack of a copy is. It is made once for each change.
-func (history *History) packed(ctx context.Context, known *past) (int, error) {
-	if known.Packed > 0 {
-		return known.Packed, nil
+// packs makes the one pack of a copy, unless nothing came since the last, or that one was too large
+// already: it only grows. It works in one thread, as each takes memory of its own.
+func (history *History) packs(ctx context.Context, known *past) error {
+	if known.Since == 0 || known.Packed > pastBytes {
+		return nil
 	}
 	folder, err := os.MkdirTemp(history.drafts, drafts)
 	if err != nil {
-		return 0, fmt.Errorf("a pack of the history: %w", err)
+		return fmt.Errorf("a pack of the history: %w", err)
 	}
-	_, err = history.git.Output(ctx, []byte(known.Change+"\n"), "-c", "pack.windowMemory=256m",
-		"pack-objects", quiet, "--revs", "--delta-base-offset", filepath.Join(folder, "all"))
-	if err == nil {
-		var made []string
-		made, err = filepath.Glob(filepath.Join(folder, "*.pack"))
-		for _, file := range made {
-			state, stateErr := os.Stat(file)
-			if stateErr != nil {
-				err = stateErr
+	_, err = history.git.Output(ctx, []byte(known.Change+"\n"), "-c", oneThread,
+		"-c", "pack.windowMemory=256m", "pack-objects", quiet, "--revs", "--delta-base-offset",
+		filepath.Join(folder, "all"))
+	packed, sizeErr := bytesIn(folder)
+	if err = errors.Join(err, sizeErr, os.RemoveAll(folder)); err != nil {
+		return fmt.Errorf("how large a copy of the history is: %w", err)
+	}
+	known.Packed, known.Since = packed, 0
 
-				break
-			}
-			known.Packed += int(state.Size())
-		}
-	}
-	if err = errors.Join(err, os.RemoveAll(folder)); err != nil {
-		return 0, fmt.Errorf("how large a copy of the history is: %w", err)
-	}
-
-	return known.Packed, history.knows(known)
+	return history.knows(pastFile, known)
 }
 
-// holdsPast is what is known of all that was given, worked out by what the last change added.
-func (history *History) holdsPast(ctx context.Context, shared string) (*past, error) {
-	known := &past{}
-	content, err := os.ReadFile(filepath.Join(history.place, pastFile))
-	if err == nil && json.Unmarshal(content, known) != nil {
-		known = &past{}
+// hashes puts in each of these files the object that Git would make of it.
+func (history *History) hashes(ctx context.Context, files []string, now map[string]seen) error {
+	if len(files) == 0 {
+		return nil
 	}
-	if known.Change == shared {
-		return known, nil
-	}
-	more, err := history.used(ctx, shared, "^"+known.Change)
-	if known.Change == "" || err != nil {
-		known.Kept = 0
-		more, err = history.used(ctx, shared)
-	}
+	told, err := history.git.Text(ctx, append([]string{hashObject, "--"}, files...)...)
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("a large file of the folder: %w", err)
 	}
-	known = &past{Change: shared, Kept: known.Kept + more}
+	for at, object := range strings.Fields(told) {
+		one := now[files[at]]
+		one.Object = object
+		now[files[at]] = one
+	}
 
-	return known, history.knows(known)
+	return nil
 }
 
-func (history *History) knows(known *past) error {
-	content, err := json.Marshal(known)
-	if err != nil {
-		return err
-	}
-
-	return place.Write(filepath.Join(history.place, pastFile), content, ours)
-}
-
-// sees is a large file as it is, by what was known of it: one that did not change is not read.
-func (history *History) sees(
-	ctx context.Context,
-	file string,
-	size int,
-	known seen,
-) (seen, error) {
-	const settled = 2 * time.Second
-
-	state, err := os.Stat(filepath.Join(history.folder, file))
-	if err != nil {
-		return seen{}, err
-	}
-	if known.Size == size && known.Modified.Equal(state.ModTime()) &&
-		time.Since(state.ModTime()) > settled {
-		if has, hasErr := history.Has(ctx, known.Object); has || hasErr != nil {
-			return known, hasErr
-		}
-	}
-	object, err := history.git.Text(
-		ctx,
-		hashObject,
-		"-w",
-		"--",
-		filepath.Join(history.folder, file),
-	)
-	if err != nil {
-		return seen{}, fmt.Errorf(about, file, err)
-	}
-
-	return seen{Modified: state.ModTime(), Object: object, Size: size}, nil
-}
-
-// sizes is one size of each of these objects, as Git names it.
-func (history *History) sizes(
-	ctx context.Context,
-	kind string,
-	objects []string,
-) (map[string]int, error) {
+// sizes is how large each of these objects is.
+func (history *History) sizes(ctx context.Context, objects []string) (map[string]int, error) {
 	told, err := history.git.Output(ctx, []byte(strings.Join(objects, "\n")+"\n"), show,
-		"--batch-check=%(objectname) %("+kind+")")
+		"--batch-check=%(objectname) %(objectsize)")
 	if err != nil {
 		return nil, fmt.Errorf("how large a file is: %w", err)
 	}
@@ -338,4 +326,18 @@ func (history *History) used(ctx context.Context, changes ...string) (int, error
 	}
 
 	return count, nil
+}
+
+// bytesIn is how many bytes the files of a folder hold.
+func bytesIn(folder string) (held int, err error) {
+	files, err := os.ReadDir(folder)
+	for _, file := range files {
+		state, stateErr := file.Info()
+		if stateErr != nil {
+			return 0, errors.Join(err, stateErr)
+		}
+		held += int(state.Size())
+	}
+
+	return held, err
 }

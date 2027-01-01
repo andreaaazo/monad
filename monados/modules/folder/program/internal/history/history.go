@@ -67,6 +67,7 @@ const (
 	noTags      = "--no-tags"
 	noTrace     = "--no-write-fetch-head"
 	objects     = "objects"
+	oneThread   = "pack.threads=1"
 	oldest      = "--reverse"
 	ordered     = "--topo-order"
 	ours        = 0o600
@@ -125,12 +126,6 @@ type Left struct {
 	Large []string
 	// Past are the ones of these with which only a copy of all that it ever held would.
 	Past []string
-}
-
-// giving is a file as the others have it.
-type giving struct {
-	object string
-	size   int
 }
 
 // LinkError names a link of the folder, which would lead nowhere on another device.
@@ -447,9 +442,9 @@ func (err *LinkError) Error() string { return err.File + ": it is a link" }
 // Unwrap is that a link is no plain file.
 func (*LinkError) Unwrap() error { return ErrFile }
 
-// held is each file that the others have, as far as this device gave it.
-func (history *History) held(ctx context.Context) (map[string]giving, error) {
-	const object, size = 2, 3
+// held is how many bytes each file holds that the others have, as far as this device gave it.
+func (history *History) held(ctx context.Context) (map[string]int, error) {
+	const size = 3
 
 	shared, err := history.tip(ctx, Shared)
 	if err != nil || shared == "" {
@@ -459,15 +454,13 @@ func (history *History) held(ctx context.Context) (map[string]giving, error) {
 	if err != nil {
 		return nil, fmt.Errorf(unread, err)
 	}
-	held := make(map[string]giving)
+	held := make(map[string]int)
 	for _, entry := range split(listed) {
 		meta, file, _ := strings.Cut(entry, "\t")
-		words := strings.Fields(meta)
-		count, countErr := strconv.Atoi(words[size])
-		if countErr != nil {
+		held[file], err = strconv.Atoi(strings.Fields(meta)[size])
+		if err != nil {
 			return nil, fmt.Errorf(strange, errTold, entry)
 		}
-		held[file] = giving{object: words[object], size: count}
 	}
 
 	return held, nil
@@ -476,7 +469,7 @@ func (history *History) held(ctx context.Context) (map[string]giving, error) {
 // larger is the files to leave out, the largest first, until the rest is no more than the others
 // take.
 // Those that they have come last.
-func larger(sizes map[string]int, sum, most int, given map[string]giving) []string {
+func larger(sizes map[string]int, sum, most int, given map[string]int) []string {
 	var large []string
 	files := slices.SortedFunc(maps.Keys(sizes), func(one, other string) int {
 		_, isGiven := given[one]
@@ -532,7 +525,7 @@ func weight(file string, entry fs.DirEntry) int {
 }
 
 // ofBuilds are these links, once a build left each of them.
-func (history *History) ofBuilds(links []string, given map[string]giving) ([]string, error) {
+func (history *History) ofBuilds(links []string, given map[string]int) ([]string, error) {
 	for _, link := range links {
 		if err := history.ofBuild(link, slices.Collect(maps.Keys(given))); err != nil {
 			return nil, err
@@ -660,7 +653,7 @@ func split(printed []byte) []string {
 // tooMuch says why a folder cannot leave without some files: the others have one of them, and then
 // it
 // is the one that grew here the most, or they are many.
-func tooMuch(sizes map[string]int, given map[string]giving, large []string) error {
+func tooMuch(sizes, given map[string]int, large []string) error {
 	const apart = 100
 
 	isGiven := func(file string) bool {
@@ -670,7 +663,7 @@ func tooMuch(sizes map[string]int, given map[string]giving, large []string) erro
 	}
 	if slices.ContainsFunc(large, isGiven) {
 		most := slices.MaxFunc(slices.Collect(maps.Keys(given)), func(one, other string) int {
-			return cmp.Compare(sizes[one]-given[one].size, sizes[other]-given[other].size)
+			return cmp.Compare(sizes[one]-given[one], sizes[other]-given[other])
 		})
 
 		return fmt.Errorf("%w: %s grew here", ErrMany, most)

@@ -360,13 +360,13 @@ func (look *Look) whole(ctx context.Context, tips *history.Tips) ([]notice.Notic
 	if err != nil {
 		return nil, err
 	}
-	past, err := look.History.Past(ctx)
+	past, err := look.outgrown(ctx)
 	if err != nil {
 		return nil, err
 	}
 	said, err := look.weigh(ctx, tips, here)
 
-	return slices.Concat(said, left(stays.Links), large(stays), outgrown(past)), err
+	return slices.Concat(said, left(stays.Links), large(stays), past), err
 }
 
 // Fail says, in place of what the last look had to say, that this one failed.
@@ -439,9 +439,10 @@ func staying(files []string, past string) []notice.Notice {
 }
 
 // outgrown says that no copy of the folder can be made any more, and what ends that.
-func outgrown(bytes int) []notice.Notice {
-	if bytes == 0 {
-		return nil
+func (look *Look) outgrown(ctx context.Context) ([]notice.Notice, error) {
+	isPast, err := look.History.IsPast(ctx)
+	if err != nil || !isPast {
+		return nil, err
 	}
 
 	return []notice.Notice{{
@@ -450,7 +451,7 @@ func outgrown(bytes int) []notice.Notice {
 			"new PC takes it. Your PCs keep alike, and a large file stays where it is. A file " +
 			"that is deleted stays in the history: only one begun again on all of your PCs is " +
 			"small, and no command does that yet",
-	}}
+	}}, nil
 }
 
 // left names the links that a build left in the folder, which stay here.
