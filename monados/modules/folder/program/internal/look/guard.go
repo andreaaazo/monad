@@ -203,20 +203,18 @@ func (look *Look) inOrder(tips map[string]string) []string {
 	})
 }
 
-// isNew says whether a device gave what the folder does not hold, which is then weighed.
+// isNew says whether a device gave what the folder does not hold.
 func (look *Look) isNew(
 	ctx context.Context,
 	tips *history.Tips,
 	taking *taking,
 ) (bool, error) {
-	if tips.Shared != "" {
-		held, err := look.History.Follows(ctx, tips.Shared, taking.tip)
-		if err != nil || held {
-			return false, err
-		}
+	if tips.Shared == "" {
+		return true, nil
 	}
+	held, err := look.History.Follows(ctx, tips.Shared, taking.tip)
 
-	return true, look.History.Weigh(ctx, taking.tip)
+	return !held, err
 }
 
 // little takes from a change over which a look ended only who is in, unless one ended even
@@ -319,14 +317,17 @@ func (look *Look) piece(
 	return look.partly(ctx, taking, left)
 }
 
-// reads is piece, with a note of it.
+// reads is piece, once what the device gave is weighed, with a note of it.
 func (look *Look) reads(
 	ctx context.Context,
 	tips *history.Tips,
 	taking *taking,
 ) (stay []notice.Notice, came bool, err error) {
-	err = look.noted(ctx, visit(tips, taking), func() (stepErr error) {
-		stay, came, stepErr = look.piece(ctx, tips, taking)
+	err = look.noted(ctx, visit(tips, taking), func() error {
+		stepErr := wrong(ctx, taking.from, look.History.Weigh(ctx, taking.tip))
+		if stepErr == nil {
+			stay, came, stepErr = look.piece(ctx, tips, taking)
+		}
 
 		return stepErr
 	})

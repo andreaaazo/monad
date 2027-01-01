@@ -96,7 +96,7 @@ var (
 	// ErrLong says that a state does not fit on a disk.
 	ErrLong = errors.New("no disk here takes so long a name")
 	// ErrMany says that a state is far more than the folder of an owner.
-	ErrMany = errors.New("it holds more than 10000 files, or 256 MiB")
+	ErrMany = errors.New("it holds more than 10000 files and folders, or 256 MiB")
 	// ErrOther says that the folder has a history that is not this one.
 	ErrOther = errors.New("this folder already has a Git history of its own: move it away")
 )

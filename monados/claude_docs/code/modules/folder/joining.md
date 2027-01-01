@@ -41,8 +41,9 @@ What a look does with `refs/devices/<name>`, the last change of each device (ADR
   `history/signers`. A change that nobody signed is refused.
 - The devices that are in have 300,000 changes at most: 400,000 took 590 MB of the 2 GiB (measured). Those of who is out do not
   count. 64 devices at most, and 1024 in a change on its way.
-- A state is weighed before anything else reads it: 10,000 files and 256 MiB at most. What is over, or what nobody reads, as a date past 9999,
-  is a line on the device that gave it: the look goes on to the others, and hears a put-out. Who ended a look goes last in the next.
+- What a device gives is weighed before anything else reads it, and ours before it leaves: 10,000 files and folders, and 256 MiB, at most.
+  What is over, or what nobody reads, as a date past 9999, is a line on that device: the look goes on, and hears a put-out of the others. Who
+  ended a look goes last in the next.
 - A look ended by its memory or its nine minutes leaves a note in `/run`: for an hour the next take only who is in, and say it.
 
 ## A join

@@ -15,6 +15,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 )
 
 const unwritten = "%s cannot be written: %w"
@@ -22,11 +24,8 @@ const unwritten = "%s cannot be written: %w"
 // Draft is how the name of a file that is not whole yet begins.
 const Draft = ".monad-folder-"
 
-// Longest is how many bytes a disk takes in one name, and LongestPath in a whole one.
-const (
-	Longest     = 255
-	LongestPath = 4095
-)
+// Longest is how many bytes a disk takes in one name.
+const Longest = 255
 
 // Beside is where the new content of a file waits for its place: a name of its own, that every disk
 // which takes the one of the file takes too.
@@ -37,6 +36,18 @@ func Beside(file string) string {
 	}
 
 	return filepath.Join(filepath.Dir(file), name)
+}
+
+// Fits says whether a disk takes a file of that name, and what waits beside it on its way.
+func Fits(file string) bool {
+	const path, number = 4095, "4294967295"
+
+	draft := filepath.Join(filepath.Dir(file), Draft+number)
+
+	return max(len(file), len(Beside(file)), len(draft)) <= path &&
+		!slices.ContainsFunc(strings.Split(file, "/"), func(part string) bool {
+			return len(part) > Longest
+		})
 }
 
 // Append adds some text to the end of a file, and waits until the disk has it.

@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -57,15 +56,14 @@ type odd struct {
 	says   string
 }
 
-// holding is a change with one file in folders in folders, each so many times as the one above: a
-// little
-// change, and any number of files.
-func (home *home) holding(deep string, times int, makes ...string) string {
+// holding is a change with one thing in folders in folders, twenty in each: a little change, and
+// any
+// number of them.
+func (home *home) holding(deep int, entry string) string {
 	home.tb.Helper()
 
-	entry := "100644 blob " + home.Git(makes...)
 	for range deep {
-		lines := make([]string, times)
+		lines := make([]string, 20)
 		for at := range lines {
 			lines[at] = entry + "\tn" + strconv.Itoa(1000+at)
 		}
@@ -133,6 +131,49 @@ func TestNoFileSaysHowToJoin(t *testing.T) {
 	}
 }
 
+// TestAFolderThatNoOtherTakesSaysSo is one with more than the others would take: it is this machine
+// that
+// says so, whatever they give.
+func TestAFolderThatNoOtherTakesSaysSo(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	bed.piles("people/many", 101)
+	desk.edits(person, "k1 = 1", "k1 = desk")
+	desk.keeps()
+	desk.tells(bed, shared)
+	said := bed.looks()
+	if len(said) != 1 ||
+		!strings.HasPrefix(said[0].Text, "Nothing leaves the folder, nor comes: it "+
+			"holds more than 10000 files") {
+		t.Fatalf("bed says %.500v", said)
+	}
+	bed.Delete("people/many")
+	bed.looks()
+	if said = bed.looks(); !bed.holds(person, "k1 = desk") {
+		t.Fatalf("with less it takes nothing: %+v", said)
+	}
+	for _, home := range homes {
+		home.goes()
+		home.piles("people/"+home.name, 60)
+		home.goes()
+	}
+	if said = bed.hears(desk); len(said) != 1 || !strings.HasPrefix(said[0].Text,
+		"A change of desk is not taken yet: it holds more than 10000 files") {
+		t.Fatalf("of two halves bed says %.500v", said)
+	}
+}
+
+// piles writes so many folders of a hundred files.
+func (home *home) piles(under string, folders int) {
+	home.tb.Helper()
+
+	for at := range folders * 100 {
+		home.Write(under+"/"+strconv.Itoa(at/100)+"/"+strconv.Itoa(at), "x")
+	}
+}
+
 // TestOneBadValueStopsNoFirstMeeting is a thief who gives a new machine no change at all: it meets
 // desk all the same.
 func TestOneBadValueStopsNoFirstMeeting(t *testing.T) {
@@ -176,7 +217,7 @@ func oddities(t *testing.T) map[string]odd {
 		late    = "@99999999999999 +0000"
 		now     = "@1000 +0000"
 		tooLong = "no disk here takes so long a name"
-		tooMany = broken + "it holds more than 10000 files, or 256 MiB"
+		tooMany = broken + "it holds more than 10000 files and folders, or 256 MiB"
 	)
 	adds := func(file, content string, less ...string) func(home *home) string {
 		return func(home *home) string { return home.crafts(file, content, "x", now, less...) }
@@ -204,15 +245,17 @@ func oddities(t *testing.T) map[string]odd {
 		"a file for a folder": {crafts: adds("people/deep", "x", "people/deep")},
 		"a folder for a file": {crafts: adds(notes+"/x", "x", notes)},
 		"a flood": {says: tooMany, crafts: func(home *home) string {
-			return home.holding(strings.Repeat("n", 10), 10, "hash-object", "-w", "flake.nix")
+			return home.holding(10, "100644 blob "+home.Git("hash-object", "-w", "flake.nix"))
+		}},
+		"a flood of folders": {says: tooMany, crafts: func(home *home) string {
+			empty := home.Git("hash-object", "-t", "tree", "-w", "/dev/null")
+
+			return home.holding(10, "040000 tree "+empty)
 		}},
 		"a flood of bytes": {says: tooMany, crafts: func(home *home) string {
-			big := filepath.Join(home.tb.TempDir(), "big")
-			if err := os.WriteFile(big, make([]byte, 1<<20), 0o600); err != nil {
-				home.tb.Fatal(err)
-			}
+			home.Write("big", strings.Repeat("x", 1<<20))
 
-			return home.holding("nn", 20, "hash-object", "-w", big)
+			return home.holding(2, "100644 blob "+home.Git("hash-object", "-w", "big"))
 		}},
 		"a lock": {
 			crafts: adds(lock, `{"nodes":{"monad":{"locked":{"lastModified":1e99}}}}`),

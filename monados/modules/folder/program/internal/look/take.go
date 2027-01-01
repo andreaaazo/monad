@@ -92,7 +92,11 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 	if err != nil {
 		return err
 	}
-	if stay := look.fits(ctx, seen, taking.from, gift.state); stay != nil {
+	stay := look.History.Weigh(ctx, gift.state)
+	if stay == nil {
+		stay = look.fits(ctx, seen, taking.from, gift.state)
+	}
+	if stay != nil {
 		return wrong(ctx, taking.from, stay)
 	}
 	gets, err := look.under(ctx, taking.now, gift)

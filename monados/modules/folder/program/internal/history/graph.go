@@ -393,20 +393,20 @@ func (history *History) Leave(ctx context.Context) error {
 // name
 // that Here leaves out, so that no look would show it, or one that the disk does not take.
 func (history *History) Strange(ctx context.Context, state string) (file string, why, err error) {
-	entries, err := history.entries(ctx, state)
+	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", state)
 	if err != nil {
-		return "", nil, err
+		return "", nil, fmt.Errorf(unread, err)
 	}
-	for _, entry := range entries {
+	for _, entry := range split(listed) {
 		_, file, _ = strings.Cut(entry, "\t")
-		if !strings.HasPrefix(entry, "100") {
+		switch {
+		case !strings.HasPrefix(entry, "100"):
 			return file, ErrFile, nil
-		}
-		if IsLeft(file) {
+		case IsLeft(file):
 			return file, ErrLeft, nil
-		}
-		if isLong(filepath.Join(history.folder, file)) {
+		case !place.Fits(filepath.Join(history.folder, file)):
 			return file, ErrLong, nil
+		default:
 		}
 	}
 
@@ -415,39 +415,31 @@ func (history *History) Strange(ctx context.Context, state string) (file string,
 
 // Weigh refuses a state that is far more than a folder, before anything else reads it: a small
 // change
-// may hold one of any size.
+// may hold one of any size, also in folders with no file.
 func (history *History) Weigh(ctx context.Context, state string) error {
-	_, err := history.entries(ctx, state)
-
-	return err
-}
-
-// entries is each thing of a state, with its size, or ErrMany.
-func (history *History) entries(ctx context.Context, state string) ([]string, error) {
-	const files, all, room, size = 10_000, 256 << 20, 4 << 20, 3
+	const all, held, room, size = 10_000, 256 << 20, 4 << 20, 3
 
 	git := *history.git
 	git.Ends, git.Most = true, room
-	listed, err := git.Output(ctx, nil, listTree, "-r", "-l", "-z", state)
+	listed, err := git.Output(ctx, nil, listTree, "-r", "-t", "-l", "-z", state)
 	if errors.Is(err, command.ErrMuch) {
-		return nil, ErrMany
+		return ErrMany
 	}
 	if err != nil {
-		return nil, fmt.Errorf(unread, err)
+		return fmt.Errorf(unread, err)
 	}
-	entries, held := split(listed), 0
+	entries, sum := split(listed), 0
 	for _, entry := range entries {
 		meta, _, _ := strings.Cut(entry, "\t")
-		has, readErr := strconv.Atoi(strings.Fields(meta)[size])
-		if readErr == nil {
-			held += has
+		if has, readErr := strconv.Atoi(strings.Fields(meta)[size]); readErr == nil {
+			sum += has
 		}
 	}
-	if len(entries) > files || held > all {
-		return nil, ErrMany
+	if len(entries) > all || sum > held {
+		return ErrMany
 	}
 
-	return entries, nil
+	return nil
 }
 
 // Moves is each file that differs between two states, those that go first.
@@ -830,12 +822,4 @@ func pairs(file string) (map[string]string, error) {
 	}
 
 	return kept, nil
-}
-
-// isLong says whether the disk takes no file of that name, or no draft beside it.
-func isLong(file string) bool {
-	return max(len(file), len(place.Beside(file))) > place.LongestPath ||
-		slices.ContainsFunc(strings.Split(file, "/"), func(part string) bool {
-			return len(part) > place.Longest
-		})
 }
