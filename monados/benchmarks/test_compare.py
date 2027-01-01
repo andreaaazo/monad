@@ -12,6 +12,11 @@ import compare
 import history
 from history import Measure, Run
 
+SAID = {
+    "judged": "judged",
+    "past": "judged-past-common",
+    "unjudged": "not-judged-6-173",
+}
 STEADY = [100.0] * 6
 UP = [101.0, 102, 103, 104, 105, 106]
 MIXED = [99.0, 102, 103, 104, 105, 106]
@@ -39,7 +44,7 @@ def wait(*samples: float) -> Measure:
     return replace(speed(*samples, unit="s"), better="less")
 
 
-class Comparing(unittest.TestCase):
+class Pairs(unittest.TestCase):
     def setUp(self) -> None:
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -51,9 +56,12 @@ class Comparing(unittest.TestCase):
         place = self.runs / (folder or f"pair-{number}")
         place.mkdir(exist_ok=True)
         for name, kept in runs.items():
-            side, _, red = name.partition("_")
-            file = place / f"{side}.json{'.red' * bool(red)}"
+            side, _, kind = name.partition("_")
+            file = place / f"{side}.json{'.red' * (kind == 'red')}"
             file.write_text(history.written(kept), encoding="utf-8")
+            if kind in SAID:
+                speed = place / f"{side}.json.speed"
+                speed.write_text(f"{SAID[kind]}\n", encoding="utf-8")
         said = {
             "number": number,
             "first": "base" if number % 2 else "head",
@@ -78,6 +86,8 @@ class Comparing(unittest.TestCase):
             if line.startswith(f"| Disk: {label} |")
         )
 
+
+class Comparing(Pairs):
     def test_a_difference_is_clear_when_its_range_leaves_out_zero(
         self,
     ) -> None:
@@ -161,7 +171,10 @@ class Comparing(unittest.TestCase):
                 ),
             )
         self.assertIn(
-            "direction:\n\n- Disk: b, monados\n- Disk: c", self.page()
+            "Not compared:\n\n"
+            "- Disk: b, monados: of another unit or direction\n"
+            "- Disk: c, monados: of another unit or direction\n",
+            self.page(),
         )
         self.assertIn("Measures: 0 worse, 0 better, 0 inc", self.page())
 
@@ -189,6 +202,8 @@ class Comparing(unittest.TestCase):
                 )
         self.assertEqual(compare.chance(6), (0, 2 / 64))
 
+
+class Telling(Pairs):
     def test_the_page_says_how_far_it_can_be_trusted(self) -> None:
         both = {"base": run(copy=speed(1)), "head": run(copy=speed(2))}
         noise = "Both commits build the same benchmark"
@@ -199,6 +214,7 @@ class Comparing(unittest.TestCase):
         self.pair(6, **both)
         self.assertIn("the true median 97% of the times", self.page())
         self.assertIn("about 0.0 would look better", self.page())
+        self.assertIn("shows the noise of this very comparison", self.page())
         self.assertNotIn(noise, self.page())
 
     def test_what_differs_beside_the_results_is_named(self) -> None:
@@ -215,11 +231,58 @@ class Comparing(unittest.TestCase):
             "## Base `5127031`, head `427d62c`",
             "- `mount` without `a`, with `b`",
             "Versions:\n\n- Linux from `6.18.71` to `6.18.72`\n",
-            "- Disk: new, monados\n- Disk: old, monados\n",
-            "| 2 | head | EPYC | 7.1.0-azure | head |",
+            "- Disk: new, monados: not in base\n",
+            "- Disk: old, monados: not in head\n",
+            "| 2 | head | EPYC | 7.1.0-azure | head out of a limit |",
         ):
             with self.subTest(said):
                 self.assertIn(said, page)
+
+    def test_a_measure_lost_in_one_run_is_named_with_its_pair(self) -> None:
+        both = run(copy=speed(1), wait=wait(1))
+        for number in range(1, 7):
+            head = run(copy=speed(1)) if number in {2, 5} else both
+            self.pair(number, base=both, head=head)
+        self.pair(2, folder="again", base=both, head=run(copy=speed(1)))
+        self.assertIn(
+            "- Disk: wait, monados: not in head of pair 2 and 5\n",
+            self.page(),
+        )
+
+    def test_a_run_out_of_a_limit_is_told_above_the_table(self) -> None:
+        both = run(copy=speed(1))
+        for number in range(1, 7):
+            self.pair(number, base=both, head=both)
+        self.assertNotIn("Out of a limit", self.page())
+        for number in (1, 2, 4):
+            (self.runs / f"pair-{number}/head.json").unlink()
+            self.pair(number, base=both, head_red=both)
+        above, _, below = self.page().partition("| Measure |")
+        self.assertIn("Out of a limit: base 0 of 6, head 3 of 6.", above)
+        self.assertEqual(below.count("| head out of a limit |"), 3)
+
+    def test_a_speed_that_was_not_judged_is_not_within_its_limits(
+        self,
+    ) -> None:
+        both = run(copy=speed(1))
+        self.pair(1, base_unjudged=both, head_red=both)
+        self.assertIn("| head out of a limit, base not judged |", self.page())
+        self.pair(1, folder="pair-2", base_judged=both, head_past=both)
+        self.assertIn("7.1.0-azure |  |", self.page())
+
+    def test_an_order_that_did_not_turn_is_told(self) -> None:
+        both = run(copy=speed(1))
+        for numbers, told in (
+            ((1, 2, 3), False),
+            ((1, 3), True),
+            ((2, 4), True),
+        ):
+            with self.subTest(numbers=numbers):
+                for old in self.runs.glob("*/*"):
+                    old.unlink()
+                for number in numbers:
+                    self.pair(number, base=both, head=both)
+                self.assertEqual("order is uneven" in self.page(), told)
 
     def test_two_commits_that_measure_otherwise_are_told(self) -> None:
         base = run(copy=speed(1))
