@@ -35,7 +35,7 @@ let
       inherit (iso) config pkgs;
       choices = { };
       data = "/data";
-      installer = null;
+      inherit (packages) installer;
       repository = "/repository";
       inherit (iso._module.args) schema;
     };
@@ -206,9 +206,12 @@ in
             config = {
               boot.initrd.systemd.contents = { };
               environment.systemPackages = [ ];
-              system.build = {
-                diskoScript = null;
-                toplevel = null;
+              system = {
+                build = {
+                  diskoScript = null;
+                  toplevel = null;
+                };
+                path.inputDerivation = null;
               };
             };
           };
@@ -246,6 +249,7 @@ in
           packages = lib.all (
             package: lib.any (output: carries package.${output}) package.outputs
           ) config.environment.systemPackages;
+          path = carries config.system.path.inputDerivation;
           start = lib.all (content: content.source == null || carries content.source) (
             lib.attrValues config.boot.initrd.systemd.contents
           );
@@ -261,6 +265,7 @@ in
           role = [ role ];
           format = true;
           packages = true;
+          path = true;
           start = true;
           system = true;
         })
@@ -504,9 +509,33 @@ in
     expected = builtins.unsafeDiscardStringContext server.config.boot.initrd.systemd.extraBin.monad-arrays;
   };
 
+  testOpensAServerByTheNameAndTheMountsOfAWorkstation = {
+    expr =
+      let
+        inherit (server.config) disko fileSystems;
+      in
+      {
+        inherit (disko.devices.mdadm.system.content) name;
+        mounts =
+          map
+            (path: {
+              inherit path;
+              inherit (fileSystems.${path}) device;
+              options = lib.concatStringsSep "," fileSystems.${path}.options;
+            })
+            [
+              "/nix"
+              "/persist"
+              "/persist/monad"
+            ];
+      };
+    expected = { inherit (written.installed) mounts name; };
+  };
+
   testSaysWhereAnInstalledMachineKeepsItsKeys = {
     expr = written.installed;
     expected = {
+      key = "/persist/keys/age.txt";
       keys = "/persist/keys/sbctl";
       label = "disk-main-system";
       mounts = [
@@ -520,14 +549,8 @@ in
           options = "x-initrd.mount,noatime,compress=zstd:1,nosuid,nodev,noexec,subvol=@persist";
           path = "/persist";
         }
-        {
-          device = "/dev/mapper/system";
-          options = "noatime,compress=zstd:1,nosuid,nodev,subvol=@monad";
-          path = "/persist/monad";
-        }
       ];
       name = "system";
-      repository = "/persist/monad";
     };
   };
 
@@ -800,10 +823,27 @@ in
     };
   };
 
+  testHoldsNoDiskOfAnOldCache = {
+    expr = lib.elem "bcache-tools" (
+      map lib.getName (
+        iso.config.services.udev.packages
+        ++ iso.config.boot.initrd.services.udev.packages
+      )
+    );
+    expected = false;
+  };
+
+  testCarriesNoFormatter = {
+    expr = lib.elem "nixfmt" (
+      map lib.getName (program null).environment.systemPackages
+    );
+    expected = false;
+  };
+
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {
-    expr = map (package: package.pname) (
+    expr = map lib.getName (
       lib.subtractLists (program null).environment.systemPackages [
-        iso.pkgs.age
+        packages.installer.age
         iso.pkgs.gnupg
         iso.pkgs.sbctl
       ]

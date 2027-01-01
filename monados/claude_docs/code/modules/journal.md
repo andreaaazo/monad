@@ -30,5 +30,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - One file for everybody (`SplitMode=none`): by default each person has their own, which closes
   only when that person writes again, so the lines of who enters twice a year outlive the 90
   days. The person of the machine still reads it all: they are in `wheel`.
-- Each login is there, also one with no terminal, as `ssh HOST COMMAND` or `scp`, which `Last login` does not show
-  (`monitor.c`, `mm_answer_pty`, 10.6p2; `claude_docs/code/modules/login.md`): `journalctl --identifier=sshd-session --grep=Accepted`.
+- Each login is there, also one with no terminal, which `Last login` does not show (`login/last.md`):
+  `journalctl --identifier=sshd-session --grep=Accepted`.

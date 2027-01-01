@@ -117,6 +117,15 @@ let
     expr = plan changes;
     expectedError.msg = message;
   };
+
+  notOneKey = "monad.secrets: /nix/store/[a-z0-9]{32}-(key|owner)[.]pub is not one line with one public post-quantum age key, age1pq1: write there what age-keygen -y prints of the key it stands for[.]$";
+
+  refusesAsKey = text: {
+    expr = evaluate {
+      settings.monad.host.recipient = lib.mkForce (builtins.toFile "key.pub" text);
+    };
+    expectedError.msg = "^\nFailed assertions:\n- ${notOneKey}";
+  };
 in
 {
   testPlansWhoEntersAndWhoLeavesEachFile = {
@@ -394,13 +403,13 @@ in
         hosts.alpha = host "age1pq1owner" [ ];
       };
 
-  testRefusesTwoKeysInTheKeyPubOfAHost =
-    refusal "the key of host alpha is not a post-quantum age key"
-      { hosts.alpha = host "age1pq1alpha,age1pq1other" [ ]; };
+  testRefusesTwoKeysInTheKeyPubOfAHost = refusal "^${notOneKey}" {
+    hosts.alpha = host "age1pq1alpha,age1pq1other" [ ];
+  };
 
-  testRefusesTwoLinesInTheKeyPubOfAHost =
-    refusal "the key of host alpha is not a post-quantum age key"
-      { hosts.alpha = host "age1pq1alpha\nage1pq1other" [ ]; };
+  testRefusesTwoLinesInTheKeyPubOfAHost = refusal "^${notOneKey}" {
+    hosts.alpha = host "age1pq1alpha\nage1pq1other" [ ];
+  };
 
   testRefusesAClassicKeyBesideTheOwnerInAFile =
     refusal "lists a key that is not a post-quantum age key"
@@ -436,12 +445,18 @@ in
       };
 
   testRefusesTheKeyOfTheVmTestInAHost =
-    refusal "the key of host alpha is not a post-quantum age key"
+    refusal
+      "the key of host alpha is the one of the VM test, whose private half is in the repo"
       { hosts.alpha = host (lib.trim (builtins.readFile ./vm-test/key.pub)) [ ]; };
 
-  testRefusesAnOwnerThatIsNotPostQuantum =
-    refusal "the key of person alpha is not a post-quantum age key"
-      { people.alpha = person (stored "owner.pub" "age1pqowner\n") [ ]; };
+  testRefusesTheKeyOfTheVmTestInAnOwner =
+    refusal
+      "the key of person alpha is the one of the VM test, whose private half is in the repo"
+      { people.alpha = person ./vm-test/key.pub [ ]; };
+
+  testRefusesAnOwnerThatIsNotPostQuantum = refusal "^${notOneKey}" {
+    people.alpha = person (stored "owner.pub" "age1pqowner\n") [ ];
+  };
 
   testRefusesAFileOutsideTheFolder = refusal "is not a [*].sops.json file" {
     hosts.alpha = host "age1pq1alpha" [ (sealed "values" [ "age1pq1owner" ]) ];
@@ -469,6 +484,57 @@ in
           ])
         ];
       };
+
+  testRefusesAKeyOfAMachineThatIsAnotherHalf = refusesAsKey "AGE-SECRET-KEY-PQ-1TRIAL\n";
+
+  testRefusesAKeyOfAMachineOfMoreLines = refusesAsKey ''
+    # public key: ${key}
+    AGE-SECRET-KEY-PQ-1TRIAL
+  '';
+
+  testRefusesAnEmptyKeyOfAMachine = refusesAsKey "";
+
+  testRefusesAKeyOfAMachineOfAnotherKind = refusesAsKey "age1trial\n";
+
+  testRefusesACapitalInTheKeyOfAMachine = refusesAsKey "age1pq1triaL\n";
+
+  testLeavesTheKeyThatDoesNotReadToItsOwnMachine = {
+    expr =
+      let
+        good = stored "key.pub" "age1pq1alpha\n";
+        cut = stored "key.pub" "age1p";
+        secret = sealed "values" [
+          "age1pq1owner"
+          "age1pq1alpha"
+        ];
+        judged =
+          owner: keys:
+          import ./strangers.nix {
+            inherit keys lib;
+            people.alpha = person owner [ secret ];
+            root = builtins.storeDir;
+          } "no one is stopped";
+      in
+      [
+        (judged owner [
+          good
+          cut
+        ])
+        (judged owner [
+          cut
+          good
+        ])
+        (judged (stored "owner.pub" "age1p") [ good ])
+      ];
+    expected = lib.replicate 3 "no one is stopped";
+  };
+
+  testTakesTheKeyOfAMachineThatReadsNoSecret = {
+    expr = evaluate {
+      settings.monad.host.recipient = lib.mkForce (builtins.toFile "key.pub" key);
+    };
+    expected = "derivation";
+  };
 
   testDeclaresTheValuesOfAFileThatListsTheKey = {
     expr = lib.mapAttrs (_: secret: {
@@ -507,7 +573,7 @@ in
         [
           null
           ./absent/key.pub
-          (builtins.toFile "key.pub" "age1pq1triaL\n")
+          (builtins.toFile "key.pub" "age1pq1triak\n")
         ];
     expected = [
       {

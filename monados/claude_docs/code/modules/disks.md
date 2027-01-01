@@ -24,15 +24,16 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/return.md`: which disk that was out may come back;
 - `claude_docs/code/modules/disks/roll.md`: what proves it beside a number that md gives again;
 - `claude_docs/code/modules/disks/read.md`: the read of the disks in use before an old one is written;
-- `claude_docs/code/modules/disks/opening.md`: the same of the fast data, while they stay closed;
+- `claude_docs/code/modules/disks/opening.md`: the same of the closed fast data;
 - `claude_docs/code/modules/disks/progress.md`: how far that read is, and what a lost block asks;
 - `claude_docs/code/modules/disks/look.md`: what a disk that is out holds, seen read only;
 - `claude_docs/code/modules/disks/write.md`: a file of an old disk put back in the closed fast data;
 - `claude_docs/code/modules/disks/unread.md`: a disk that does not read;
-- `claude_docs/code/modules/disks/turn.md`: a disk that enters and an update, one at a time;
+- `claude_docs/code/modules/disks/bad-blocks.md`: a disk of a mirror that gives bad blocks, both copies good;
+- `claude_docs/code/modules/disks/turn.md`: an entering disk or an update, one at a time;
 - `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs;
-- `claude_docs/code/modules/disks/resume.md`: a replace that a stop cut, and a place that a spare took;
-- `claude_docs/code/modules/disks/growth.md`: the disk of the cloud, enlarged;
+- `claude_docs/code/modules/disks/resume.md`, `records.md`: a replace that a stop cut, and a place that a spare took; the version of each record;
+- `claude_docs/code/modules/disks/growth.md`: the cloud disk, enlarged;
 - `claude_docs/code/modules/disks/benchmark.md`: what each column of `bench:disks-server` guarantees;
 - `claude_docs/code/modules/disks/stick.md`, `close.md`, `try.md`: a new key stick; the older keys; its monthly try.
 
@@ -51,7 +52,7 @@ What the layouts share, and the one of a workstation. Its parts:
 | `answers.nix` | `disks/mute.md` |
 | `cancel.nix`, `cancel-test.nix` | the end of a scrub, in Bash: that of nixpkgs brings Python, 138 MiB |
 | `server.nix` | `disks/server.md`: the layout of `monad.disks.server` |
-| `layout-file.nix` | `layout.json`, what `monad-disks` reads of that layout, and the program itself |
+| `layout-file.nix` | `layout.json`, what `monad-disks` reads of that layout, each key held to it by `layout_test.go`, and the program itself |
 | `upkeep.nix` | the monthly scrubs, checks and tries, disks added again at a start, the read of those in use, a cut replace, the check before an update |
 | `start.nix`, `arrays.nix` | `disks/server.md`: how it opens: its initrd, `mdadm.conf`, crypttab, the units that unlock |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
@@ -77,9 +78,11 @@ What the layouts share, and the one of a workstation. Its parts:
 - No option of the slice has a default (the user decided). `declared` in `options.nix`
   drops `emptyValue` and wraps `substSubModules`, or a missing list or `nullOr` would be
   read as `[ ]` or `null` in silence.
+- NixOS rebuilds a submodule by `substSubModules`, which drops an `addCheck` on it in silence: `checked` keeps it (trial).
 - `type` and `battery` are settings, which the installer reads from the machine
   (`claude_docs/code/installer.md`): the pinned nixos-facter does not report them (the
   user decided).
+- A `type` that the name of the disk denies, as `hdd` under `nvme-…`, is refused, by the `apply` of `type` (ADR 0259).
 - A check that `disko --flake` must see is a type or an `apply`, never a NixOS assertion
   (the user decided): it builds no toplevel (`cli.nix`).
 - Each kind of `holds` has a subvolume, on the bulk disk `nofail`: `ai` `@models`,
@@ -163,15 +166,17 @@ What the layouts share, and the one of a workstation. Its parts:
 - `task bench:disks`, 30 minutes, formats each disk by `layout.nix`, without
   `enrollRecovery`. It measures:
   - space, writes and reads of the programs: `compress=zstd:1`;
-  - game: no compression on `@gaming`, the sectors and the queues of LUKS;
+  - game: no compression on `@gaming`;
   - written by reading: `noatime`;
   - VM image after random writes: no copy-on-write on `@vms`;
   - game save after random writes, HDD: `autodefrag`;
   - large file, the median of three reads, CPU per GiB: the cipher, its sectors
     and queues, `xxhash`.
 - The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
-- It fails past `LIMITS`, or when a laptop writes at random less than 1.2 times the default (worst of
-  44 runs, 1.37).
+- The NVMe is memory, slow the first time it is written: each disk is emptied before a format. Of 32 rows in CI, ten
+  had a slow first round, and none has.
+- It fails past `LIMITS`, or under `AT_LEAST`: the random writes of a laptop (worst of 76 runs, 1.35), a
+  game left whole, which its space hardly tells (simulated).
 - `task bench:disks-server`, 30-82 minutes: the server. An HDD is throttled
   only while measured, and each LUKS has one quick key, that of the tests:
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone

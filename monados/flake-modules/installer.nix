@@ -14,6 +14,8 @@
 let
   inherit (inputs.nixpkgs.lib) nixosSystem;
 
+  system = lib.head config.systems;
+
   machine =
     host:
     nixosSystem {
@@ -38,11 +40,11 @@ let
 
   carried = {
     inherit revision;
-    inherit (config.flake.packages.x86_64-linux) installer;
+    inherit (config.flake.packages.${system}) installer;
     inherit (offline) sources;
     reference = stamped offline.reference;
     repository =
-      inputs.nixpkgs.legacyPackages.x86_64-linux.callPackage
+      inputs.nixpkgs.legacyPackages.${system}.callPackage
         ../installer/iso/repository.nix
         { source = inputs.self.sourceInfo.outPath; };
     server = stamped offline.server;
@@ -61,7 +63,7 @@ in
           {
             _file = toString ./installer.nix;
             _module.args = { inherit person; };
-            nixpkgs.hostPlatform = "x86_64-linux";
+            nixpkgs.hostPlatform = system;
           }
         ]
         ++ lib.attrValues people;
@@ -77,7 +79,7 @@ in
             _module.args = carried // {
               inherit choices data;
             };
-            nixpkgs.hostPlatform = "x86_64-linux";
+            nixpkgs.hostPlatform = system;
           }
         ];
       };
@@ -186,7 +188,9 @@ in
           inherit (config.packages) installer;
         };
 
-        installer = pkgs.callPackage ../installer/program { };
+        installer = pkgs.callPackage ../installer/program {
+          age = pkgs.callPackage ../modules/folder/age.nix { };
+        };
 
         iso = iso.config.system.build.image;
       };

@@ -57,6 +57,29 @@ func TestADeviceThatBothWroteStays(t *testing.T) {
 	}
 }
 
+// TestAQuoteGoesPastAServerAndAStick is a clash in a folder that holds one of each, which sign
+// nothing:
+// who is out by the other side is out at once.
+func TestAQuoteGoesPastAServerAndAStick(t *testing.T) {
+	t.Parallel()
+
+	homes := apart(t, "sofa")
+	desk, lamp, sofa := homes[0], homes[1], homes[3]
+	for _, home := range []*home{desk, lamp} {
+		home.Write("devices/a-server.json", `{ "address": "192.0.2.7", "identity": "`+desk.Key+
+			`", "version": 1 }`+"\n")
+		home.Write("devices/z-stick.json", `{ "opens": "age1pq1abc", "version": 1 }`+"\n")
+		home.means("a server and a stick")
+		home.goes()
+	}
+	desk.puts(sofa)
+	lamp.hears(desk)
+	if lamp.is("devices/sofa.json") || lamp.holds(person, "k4 = desk") {
+		t.Fatalf("sofa is in on lamp: %v, which holds\n%s", lamp.is("devices/sofa.json"),
+			lamp.Read(person))
+	}
+}
+
 // TestAQuoteComesAfterTheLast is desk, which puts bed out and lets it in again: lamp hears
 // both, one after the other.
 func TestAQuoteComesAfterTheLast(t *testing.T) {

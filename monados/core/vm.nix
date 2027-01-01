@@ -109,13 +109,14 @@ let
             extraPostVM = ''
               mv efivars.fd "$out"
             '';
+            qemu = "${lib.getExe pkgs.qemu_kvm} -machine accel=kvm -cpu max -smp 4";
           };
         };
         boot.initrd.services.udev.rules = lib.mkIf (!isServer) diskNames;
         services.udev.extraRules = diskNames;
       }
     ]
-    ++ lib.optional isServer (import ./vm-server.nix { inherit config lib pkgs; });
+    ++ lib.optional isServer (import ./vm-server.nix { inherit config lib; });
   };
 in
 {
@@ -172,7 +173,7 @@ in
       printf '%s\n' ${lib.escapeShellArg notice} >&2
 
       exec qemu-system-x86_64 \
-        -machine q35,accel=kvm:tcg \
+        -machine q35,accel=kvm \
         -cpu max \
         -smp 4 \
         -m 4G \
