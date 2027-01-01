@@ -9,6 +9,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -19,6 +20,7 @@ import (
 	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
 const (
@@ -172,23 +174,176 @@ func TestAFileOfNobodyGoesAfterADay(t *testing.T) {
 	}
 }
 
-// TestAFileThatDoesNotOpenIsTriedAgain is a round without its key, as a machine whose disk
-// was full: three times, and no more.
+// TestAFileThatDoesNotOpenIsTriedAgain is a wrong file under a right name, then the right one:
+// three times, and three more a day later.
 func TestAFileThatDoesNotOpenIsTriedAgain(t *testing.T) {
 	t.Parallel()
 
 	for lost, takes := range map[int]bool{2: true, 3: false} {
-		pcs, _ := served(t, desk, lap)
+		pcs, server := served(t, desk, lap)
 		pcs[lap].rounds()
-		key := pcs[desk].by.Opens
-		pcs[desk].by.Opens = nil
+		name := server.names()[0]
+		whole := server.Read(name)
+		server.Write(name, "noise")
 		for range lost {
 			pcs[desk].rounds()
 		}
-		pcs[desk].by.Opens = key
+		pcs[desk].saysOnly("of a wrong file")
+		server.Write(name, whole)
+		pcs[desk].later(23 * time.Hour)
 		pcs[desk].rounds()
 		if took := pcs[desk].has(lap) != ""; took != takes {
-			t.Errorf("after %d rounds without its key, it takes the file: %v", lost, took)
+			t.Errorf("after %d rounds of a wrong file, it takes the right one: %v", lost, took)
+		}
+		pcs[desk].later(2 * time.Hour)
+		pcs[desk].rounds()
+		pcs[desk].took(pcs[lap], fmt.Sprintf("a day after %d rounds of a wrong file", lost))
+	}
+}
+
+// TestAFileGivenUpBeforeComesBack is what a round of an older version kept, which counted no day.
+func TestAFileGivenUpBeforeComesBack(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	pcs[lap].rounds()
+	pcs[desk].keeps("carried.json", map[string]any{"servers": map[string]any{
+		r2d2: map[string]any{"tries": map[string]int{server.names()[0]: 3}},
+	}})
+	pcs[desk].rounds()
+	pcs[desk].took(pcs[lap], "after the update")
+}
+
+// TestAFaultOfThisMachineUsesNoTry is each thing that this machine lacks for some rounds, with
+// what each does to a file: it says so, and takes the file as soon as it lacks nothing.
+func TestAFaultOfThisMachineUsesNoTry(t *testing.T) {
+	t.Parallel()
+
+	const (
+		noKey = "this device has no key that opens what others seal"
+		full  = "the disk of this machine is nearly full"
+	)
+	for name, fault := range map[string]struct {
+		lacks func(desk *carries)
+		says  string
+		mode  os.FileMode
+	}{
+		"no key": {func(desk *carries) { desk.by.Opens = nil }, noKey, 0o600},
+		"an empty key": {func(desk *carries) {
+			desk.by.Opens = strings.NewReader("")
+		}, noKey, 0o600},
+		"a torn key": {func(desk *carries) {
+			desk.by.Opens = strings.NewReader("AGE-SECRET-KEY-PQ-1")
+		}, noKey, 0o600},
+		"a full history": {
+			func(desk *carries) { desk.holds(1 << 30) },
+			"the history of the folder holds 1 GiB: it takes no more", 0o600,
+		},
+		"a full disk": {func(desk *carries) { desk.leaves(8*mebi - 1) }, full, 0o600},
+		"a full disk, which stops the file on its way": {
+			func(desk *carries) { desk.leaves(0) }, full, 0,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			pcs, server := served(t, desk, lap)
+			pcs[lap].rounds()
+			left := server.names()[0]
+			whole := server.Read(left)
+			if fault.says == full {
+				server.Write(left, "what a full disk makes of it")
+			}
+			server.lets(left, fault.mode)
+			one, key := pcs[desk], pcs[desk].by.Opens
+			fault.lacks(one)
+			for range 4 {
+				one.rounds()
+			}
+			one.saysOnly("with a fault", "failed, : This machine does not take all that the "+
+				"others left on its servers: "+fault.says+". Once that is mended, it goes on by "+
+				"itself.")
+			if len(server.names()) != 2 {
+				t.Errorf("the server holds %v, not what each left", server.names())
+			}
+			one.by.Opens = key
+			one.holds(0)
+			one.leaves(8 * mebi)
+			server.lets(left, 0o600)
+			server.Write(left, whole)
+			one.rounds()
+			one.took(pcs[lap], "once it is mended")
+			one.saysOnly("once it is mended")
+		})
+	}
+}
+
+// TestAFullHistoryHearsTheOthers is a device that leaves the same change each day, for more
+// than a week: it needs no room, and is not silent.
+func TestAFullHistoryHearsTheOthers(t *testing.T) {
+	t.Parallel()
+
+	pcs, _ := served(t, desk, lap)
+	pcs[lap].rounds()
+	pcs[desk].rounds()
+	pcs[desk].visited(0, nil)
+	pcs[desk].holds(1 << 30)
+	for range 9 {
+		pcs[lap].later(25 * time.Hour)
+		pcs[lap].rounds()
+		pcs[desk].later(25 * time.Hour)
+		pcs[desk].rounds()
+	}
+	if said, err := pcs[desk].Notices(t.Context()); err != nil || len(said) != 0 {
+		t.Errorf("of a device that it hears each day it says %v: %v", said, err)
+	}
+	pcs[desk].saysOnly("with all that it was left")
+}
+
+// TestAFaultGoesWithTheLastServer is a folder that has no server any more.
+func TestAFaultGoesWithTheLastServer(t *testing.T) {
+	t.Parallel()
+
+	pcs, _ := served(t, desk, lap)
+	pcs[lap].rounds()
+	pcs[desk].by.Opens = nil
+	pcs[desk].rounds()
+	if said := pcs[desk].says(); len(said) != 1 {
+		t.Fatalf("with no key it says %q", said)
+	}
+	pcs[desk].device.Delete(device.Place(r2d2))
+	pcs[desk].signs("no server")
+	pcs[desk].saysOnly("with no server")
+}
+
+// TestTheEndOfARoundUsesATryForWantOfTimeAlone is a file that takes all the time there is: it
+// is given up for a day, or none after it would ever come. A machine that is turned off gives
+// up nothing.
+func TestTheEndOfARoundUsesATryForWantOfTimeAlone(t *testing.T) {
+	programs := os.Getenv("PATH")
+	t.Setenv("PATH", programs)
+	for why, takes := range map[error]bool{
+		context.Canceled: true, context.DeadlineExceeded: false,
+	} {
+		pcs, _ := served(t, desk, lap)
+		pcs[lap].rounds()
+		pcs[desk].rounds()
+		pcs[lap].device.Write("machine", "lap, changed\n")
+		pcs[lap].signs("a change")
+		pcs[lap].rounds()
+
+		opens := filepath.Join(t.TempDir(), "opens")
+		slow := trial.Stand(t, "age", "../trial/testdata/stand", ": >'"+opens+"'\nexec sleep 60\n")
+		t.Setenv("PATH", filepath.Dir(slow)+":"+programs)
+		for range 3 {
+			if err := pcs[desk].by.Round(endsAt(t, opens, why)); !errors.Is(err, why) {
+				t.Fatalf("a round that ends for %v ends with %v", why, err)
+			}
+		}
+		t.Setenv("PATH", programs)
+		pcs[desk].rounds()
+		if took := pcs[desk].has(lap) == pcs[lap].gives(); took != takes {
+			t.Errorf("after three rounds that end for %v, it takes the file: %v", why, took)
 		}
 	}
 }
@@ -326,8 +481,8 @@ func TestTakesOnlyWhatADeviceLeft(t *testing.T) {
 
 	pcs, server := served(t, desk, lap, bed)
 	pcs[lap].rounds()
-	pcs[desk].rounds()
 	name, before := server.names()[0], pcs[lap].gives()
+	pcs[desk].rounds()
 	mark, whole := name[:33], server.Read(name)
 	lies := map[string]string{
 		"a file cut short":           whole[:len(whole)-1],
