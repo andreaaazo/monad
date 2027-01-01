@@ -242,6 +242,7 @@ func TestInstallOfAServerTakesDisksThatShareOnlyWithEachOther(t *testing.T) {
 			`"fstype": "btrfs", "uuid": "1"`)
 		tried.replace("lsblk", `{"fstype": "ntfs", "label": "Windows"}`,
 			`{"fstype": "btrfs", "uuid": "1"}`)
+		tried.partsOf("", 1)
 	})
 	if tried.failure != nil {
 		t.Errorf("Install() = %v", tried.failure)

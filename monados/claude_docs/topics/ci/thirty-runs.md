@@ -48,3 +48,4 @@ done
 | Read on | Equal runs in a row |
 | --- | --- |
 | 2026-12-31 | 8 |
+| 2027-01-01 | 2, after 31 runs: a slice was red alone in three |

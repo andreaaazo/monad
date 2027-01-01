@@ -30,12 +30,16 @@ def package(name: str) -> str:
     return re.split(r"-(?=\d)", name, maxsplit=1)[0]
 
 
-def size(weighed: Weighed) -> Size:
+def weights(weighed: Weighed) -> Counter[str]:
     each: Counter[str] = Counter()
     for name, held in weighed["contents"]:
         each[package(name)] += held
+    return each
+
+
+def size(weighed: Weighed) -> Size:
     packages: Counter[str] = Counter()
-    for name, held in each.items():
+    for name, held in weights(weighed).items():
         packages[name if held >= LISTED * MEBIBYTE else SMALL] += held
     return {
         "mebibytes": round(packages.total() / MEBIBYTE),
@@ -56,25 +60,46 @@ def grown(found: dict[str, int], kept: dict[str, int]) -> list[str]:
     ]
 
 
-def too_heavy(weighed: Weighed) -> str:
+def not_listed(weighed: Weighed) -> dict[str, int]:
+    return {
+        name: round(held / MEBIBYTE)
+        for name, held in weights(weighed).most_common()
+        if name not in weighed["kept"]["packages"]
+        and held > LISTED * MEBIBYTE * (1 + MARGIN)
+    }
+
+
+def wrong(weighed: Weighed) -> str:
     name, kept = weighed["name"], weighed["kept"]
-    mebibytes = sum(held for _, held in weighed["contents"]) / MEBIBYTE
-    if mebibytes <= kept["mebibytes"] * (1 + MARGIN):
-        return ""
     found = size(weighed)
-    more = "; ".join(grown(found["packages"], kept["packages"]))
-    return (
-        f"{name} weighs {mebibytes:.0f} MiB,"
-        f" {mebibytes / kept['mebibytes'] - 1:.0%} more than the"
-        f" {kept['mebibytes']} of {FILE}, which lets it grow by {MARGIN:.0%}."
-        f" What grew, in MiB: {more}."
-        f" Take away what nobody needs, or write its new size in {FILE}:\n"
+    ratio = weights(weighed).total() / MEBIBYTE / kept["mebibytes"]
+    weighs = (
+        f"{name} weighs {found['mebibytes']} MiB, {abs(ratio - 1):.0%}"
+        f" {'more' if ratio > 1 else 'less'} than the {kept['mebibytes']} of"
+        f" {FILE}"
+    )
+    rewrite = (
+        f"write its new size in {FILE}:\n"
         f'"{name}": {json.dumps(found, indent=2)}'
     )
+    if ratio > 1 + MARGIN:
+        more = "; ".join(grown(found["packages"], kept["packages"]))
+        return (
+            f"{weighs}, which lets it grow by {MARGIN:.0%}."
+            f" What grew, in MiB: {more}."
+            f" Take away what nobody needs, or {rewrite}"
+        )
+    if new := not_listed(weighed):
+        return (
+            f"{name} holds what {FILE} does not list."
+            f" Take away what nobody needs, or list it there, in MiB:\n"
+            f"{json.dumps(new, indent=2)}"
+        )
+    if ratio < 1 - MARGIN:
+        return f"{weighs}: what it lost could come back unseen, so {rewrite}"
+    return ""
 
 
 def weigh(weighed: str) -> None:
-    if message := too_heavy(
-        json.loads(Path(weighed).read_text(encoding="utf-8"))
-    ):
+    if message := wrong(json.loads(Path(weighed).read_text(encoding="utf-8"))):
         raise AssertionError(message)

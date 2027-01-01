@@ -93,3 +93,52 @@ class KernelFaultsTest(unittest.TestCase):
             faults(NSNCD, killed=True),
             [MORE + NSNCD, UNSAID],
         )
+
+
+def lost(
+    fills: float | None, spared: float = 0, killed: float | None = None
+) -> list[str]:
+    found: list[str] = measures.lost_effects(
+        {
+            name: measures.Result(
+                kernel=10,
+                runs={
+                    measures.SHRINKS: measures.Program(
+                        written=program, wait=wait
+                    )
+                },
+            )
+            for name, program, wait in (
+                ("disk_before", fills, 5),
+                ("disk_after", spared, 5),
+                ("ram_before", None, killed),
+                ("ram_after", None, 5),
+            )
+        }
+    )
+    return found
+
+
+class ReferenceTest(unittest.TestCase):
+    def test_a_memory_that_nothing_fills_is_no_measure(self) -> None:
+        self.assertEqual(lost(500), [])
+        self.assertEqual(
+            lost(499),
+            [
+                (
+                    "NixOS writes 499 MiB to the swap disk, at least 500:"
+                    " nothing filled the memory, or NixOS has our setting now"
+                )
+            ],
+        )
+
+    def test_a_program_that_nixos_keeps_alive_is_no_measure(self) -> None:
+        self.assertEqual(
+            lost(1000, killed=5),
+            [
+                (
+                    "NixOS no longer kills the program without a swap disk:"
+                    " nothing filled the memory, or NixOS has our setting now"
+                )
+            ],
+        )
