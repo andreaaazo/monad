@@ -47,7 +47,8 @@ func (look *Look) Holds(ctx context.Context) (state string, begun bool, err erro
 }
 
 // PutsOut puts a device out. It is the change that says so, or none in a folder with no history
-// yet: that one only loses its files.
+// yet: that one only loses its files. When it and another put each other out, and it went already,
+// no change says it: what it gave last is let go, or the question on the two would never end.
 func (look *Look) PutsOut(ctx context.Context, out *Parting) (string, error) {
 	now, err := look.finds(ctx)
 	if err != nil {
@@ -59,6 +60,10 @@ func (look *Look) PutsOut(ctx context.Context, out *Parting) (string, error) {
 	err = look.writes(ctx, now, out.Files, look.Host+" puts "+out.Name+" out", out.Anyway)
 	if err != nil {
 		return "", parted(err)
+	}
+	err = look.letsGo(ctx, now, out.Name)
+	if err != nil {
+		return "", err
 	}
 	tips, err := look.History.Tips(ctx)
 	if err != nil {
@@ -91,6 +96,46 @@ func parted(err error) error {
 	}
 
 	return explained(err)
+}
+
+// letsGo lets go of what a device gave last, when all that it leaves is the question on it and a
+// rival. Else it may hold what others wrote, and nobody else brought here: that still comes in.
+// What does not read, or is more than a look reads at once, stays too, and stops no put-out: a
+// thief may have written it for that.
+func (look *Look) letsGo(ctx context.Context, now *change, name string) error {
+	given, err := look.History.Others(ctx)
+	if err != nil || given[name] == "" {
+		return err
+	}
+	last := &taking{from: name, now: now, some: look.Limits.Read, tip: given[name]}
+	if _, isRival := errors.AsType[*rights.RivalError](look.asksOf(ctx, last)); !isRival {
+		return ctx.Err()
+	}
+
+	return look.History.Forgets(ctx, name)
+}
+
+// asksOf is why the last change of a device is not taken, as the question on it and a rival, or
+// none. It reads no more than a look does.
+func (look *Look) asksOf(ctx context.Context, last *taking) error {
+	if err := look.History.Weigh(ctx, last.tip); err != nil {
+		return err
+	}
+	left, err := look.History.Reads(ctx, last.tip, last.now.tips.Shared, last.some)
+	if err != nil || left > 0 {
+		return err
+	}
+	count, err := look.History.Count(ctx, holds(last.now.tips, last)...)
+	if err != nil || count > look.Limits.Hold {
+		return err
+	}
+	held, err := look.read(ctx, last.now, last.tip)
+	if err != nil {
+		return err
+	}
+	_, err = held.Pick(ctx)
+
+	return err
 }
 
 // Went is the change that put a device out, or none for one that is in, or never was. One with
