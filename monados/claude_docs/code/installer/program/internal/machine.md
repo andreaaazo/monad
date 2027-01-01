@@ -12,8 +12,9 @@ installer: not read is never "there is none".
 ## The disks (`machine.go`)
 
 - `lsblk` lists them, with how each is connected (`TRAN`). The medium the ISO started from is not
-  listed: the one on `/iso`, or with the volume label of the ISO (`installer.json`), since an ISO
-  copied to the RAM leaves `/iso` empty.
+  listed: the one on `/iso` or, with none there, as once an ISO is copied to the RAM, the one with its
+  volume label (`installer.json`), which each ISO of a release has.
+- `Why` says why a disk of `Unnamed` or of `Small`, the USB ones under 1 GiB, is not offered.
 - A disk is a name in `/dev/disk/by-id` that no other here claims (`udevadm`), the serial's
   first: `ata-`, `nvme-`, `mmc-` (ADR 0109). Never the maker's number or `lvm-pv-uuid-`, which
   the format erases.
@@ -38,7 +39,7 @@ installer: not read is never "there is none".
   "locked files" (`Locks`).
 - `Built` names every device that Linux shows on it: one shown on two disks joins them, whatever their
   kind.
-- `Members` says which sets of disks it is part of, so that none is broken by erasing one disk: btrfs,
+- `Members` says which sets of disks it is part of: btrfs,
   bcachefs, ZFS and RAID by their UUID, LVM by its group, which `pvs` alone knows. One whose UUID is
   missing, as in the RAID of a firmware, or of the disk alone, as in bcache and Stratis (trial, `lsblk`
   2.42.4), counts as one set with every other of its kind: rather one refusal too many.

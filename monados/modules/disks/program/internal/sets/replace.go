@@ -68,10 +68,18 @@ type renewal struct {
 // it again. A btrfs with no room for two copies of all it holds is an error at the end, once its
 // data are back in use. Last, it mounts the start partition of the disk.
 func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device string) error {
+	machine := look(host.Files, host.Namer)
+	if _, _, unfit := machine.owner(layout, device); unfit != nil {
+		return unfit
+	}
+	if dead != nobody && path.Dir(dead) != path.Dir(device) {
+		return refuse("%s is no name of a disk: give the one that %s takes the place of as the "+
+			"host file named it, %s/NAME", dead, device, path.Dir(device))
+	}
 	asked := &takeover{
 		Failed: time.Time{}, void: nil, Beside: nil, Drawn: "", New: device, Old: dead, Start: "",
 	}
-	kept := look(host.Files, host.Namer).takeover(layout)
+	kept := machine.takeover(layout)
 	if kept != nil && kept.void == nil && kept.New == device {
 		asked.Start, asked.Drawn, asked.Beside = kept.Start, kept.Drawn, kept.Beside
 	}
@@ -172,7 +180,7 @@ func (host *Host) renewal(
 		return nil, unread
 	}
 	machine.vouched = host.vouches(ctx, layout, asked, parts)
-	taken, refusal := machine.admits(parts, "no disk can be replaced now", machine.unfilled)
+	taken, refusal := machine.admits(parts, noReplace, machine.unfilled)
 	if refusal != nil {
 		return nil, refusal
 	}

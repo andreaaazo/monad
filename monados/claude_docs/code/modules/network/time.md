@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The time
 
-`modules/network/time.nix`, for every role; its servers and their addresses are data, `clocks.json` (ADR 0207).
+`modules/network/time.nix`, for every role; its servers are data, `clocks.json` (ADR 0207). Time lost while it runs: `paused.md`.
 
 ## How it works
 
@@ -52,7 +52,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   first starts chronyd with IPv6 up: before, a name may take its IPv4 address, and a `server` passes (trial).
 - After the first mend chronyd holds at most 16 MiB of anonymous memory: 31 with p11-kit, 4 without.
 - `clocks:check` asks the DNS each day for every address of `clocks.json` (`claude_docs/topics/ci.md`, ADR 0233).
-- Not tried: two operators that disagree.
 
 ## Rejected
 
