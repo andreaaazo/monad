@@ -225,6 +225,8 @@ func TestARoundForOneLeavesTheOthersAlone(t *testing.T) {
 	one := pcs[desk]
 	there := one.beside(home)
 	one.by.Far = func(address string) bool { return strings.HasPrefix(there.at, address+":") }
+	one.links(wired)
+	one.onAir()
 	one.rounds()
 	for _, want := range []struct {
 		way         bool
@@ -497,6 +499,34 @@ func TestOnACableAloneAServerAwayIsAskedEachTime(t *testing.T) {
 		one.later(2 * time.Minute)
 		one.asks("eleven minutes later, on "+name, story.isAsked)
 	}
+}
+
+// TestAServerAtHomeIsAskedEachTimeOnTheAir is a laptop at home: only who is there sees it ask.
+func TestAServerAtHomeIsAskedEachTimeOnTheAir(t *testing.T) {
+	t.Parallel()
+
+	one := away(t)
+	one.by.Far = func(string) bool { return false }
+	one.asks("at first", true)
+	one.later(9 * time.Minute)
+	one.asks("nine minutes later", false)
+	one.later(2 * time.Minute)
+	one.asks("eleven minutes later", true)
+}
+
+// TestAServerAwayIsAskedOnceWhatItHasIsForgotten is a list of what the servers hold that went, as
+// with a disk that lost it, while the machine is on.
+func TestAServerAwayIsAskedOnceWhatItHasIsForgotten(t *testing.T) {
+	t.Parallel()
+
+	one := away(t)
+	one.asks("at first", true)
+	one.later(11 * time.Minute)
+	one.asks("with the list", false)
+	if err := os.Remove(filepath.Join(one.device.State, "carried.json")); err != nil {
+		t.Fatal(err)
+	}
+	one.asks("without it", true)
 }
 
 // TestKnowsWhatIsAway is an address of each kind.
