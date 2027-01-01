@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `options.nix` | the schema: the switch |
-| `sleep.nix` | the refusal of every kind of sleep, the lid, and no command around a sleep |
+| `sleep.nix` | the refusal of every kind of sleep, and the lid |
 | `tests.nix` | its unit test |
 
 ## How it works
@@ -26,11 +26,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (VM), so logind ignores the lid. The VM test of the SSH slice
   (`claude_docs/code/modules/ssh.md`) presses the key and closes a lid.
 - `poweroff` and `reboot` stay.
-- `powerManagement.enable = false`: with it NixOS starts `post-boot` at each start, stops it at each
-  stop, and runs `sleep-actions` before a sleep, for the commands that a module adds; here both are empty
-  (`config/power-management.nix`, pinned source). A module that adds one is then not obeyed, and nothing
-  says so. What sets the processor reads other options: the governor (`tasks/cpu-freq.nix`), powertop and
-  the SATA links have their own, and facter names none.
 
 ## Rejected
 

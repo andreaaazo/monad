@@ -69,10 +69,6 @@ in
 
   qemu.forceAccel = true;
 
-  extraPythonPackages = python: [
-    (python.callPackage ../../../tests/python.nix { } [ ../../../tests/typed.py ])
-  ];
-
   nodes = {
     server =
       { pkgs, ... }:
@@ -131,18 +127,15 @@ in
           };
         };
         time.timeZone = "UTC";
-        users = {
-          manageLingering = lib.mkForce true;
-          users = {
-            ${person}.linger = true;
-            bob = {
-              isNormalUser = true;
-              openssh.authorizedKeys.keys = [ key ];
-            };
-            root = {
-              hashedPassword = lib.mkForce null;
-              openssh.authorizedKeys.keys = [ key ];
-            };
+        users.users = {
+          ${person}.linger = true;
+          bob = {
+            isNormalUser = true;
+            openssh.authorizedKeys.keys = [ key ];
+          };
+          root = {
+            hashedPassword = lib.mkForce null;
+            openssh.authorizedKeys.keys = [ key ];
           };
         };
 

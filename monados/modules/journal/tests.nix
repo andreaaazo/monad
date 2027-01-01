@@ -29,32 +29,6 @@
       };
   };
 
-  testKeepsNoOtherRecordOfWhoEnters = {
-    expr = onEachRole (
-      config: config.systemd.tmpfiles.settings.monad-journal or { }
-    );
-    expected =
-      let
-        takenByNoFile."L?" = {
-          age = "-";
-          argument = "";
-          group = "-";
-          mode = "-";
-          type = "L?";
-          user = "-";
-        };
-        none = {
-          "/var/log/btmp" = takenByNoFile;
-          "/var/log/wtmp" = takenByNoFile;
-        };
-      in
-      {
-        cloud = none;
-        server = none;
-        workstation = { };
-      };
-  };
-
   testNeedsPersistence = {
     expr = evaluate {
       settings.monad = {

@@ -14,9 +14,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `login.nix` | who enters: the person, by key alone |
 | `identity.nix` | the key of the machine, and its check before a switch |
 | `screen.nix` | what its own screen shows: `claude_docs/code/modules/login.md` |
-| `last-login.nix` | `Last login`: `claude_docs/code/modules/login.md` |
 | `limits.nix` | how many connections still logging in one source may hold, and what a source is |
-| `key.nix`, `key-test.nix` | the check; its test |
+| `key.nix`, `key-test.nix` | the check and what it says; its test, with no virtual machine |
 | `tests.nix` | unit tests: what the types and the assertions refuse, and every value |
 | `vm-test/` | a server and a machine that plays every client, in CI; also what only a whole server shows of `network`, `awake`, `journal` |
 

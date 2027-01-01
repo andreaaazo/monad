@@ -14,15 +14,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `account.nix` | `root` and the person, and the assertion that the persistence slice is on |
 | `privileges.nix` | `sudo`, the setuid wrappers, empty passwords refused |
 | `password.nix`, `password-test.nix` | the check of the password before a switch; its test |
-| `lingering.nix` | no account lingers |
-| `tests.nix` | the unit tests |
+| `tests.nix` | unit tests: the name, the account, what the slice needs and wires, each privilege |
 
 ## How it works
 
 - One person per machine, named by `user` of the host (`monad.users.name`), a folder of
   `people/` (`claude_docs/code/people.md`).
-- The name matches `[a-z_][a-z0-9_-]{0,30}`, stricter than NixOS, whose error on a
-  longer name does not name our option.
+- The name matches `[a-z_][a-z0-9_-]{0,30}`, stricter than NixOS, which aborts on a
+  longer name without naming our option; the type names it.
 - Accounts are immutable (`users.mutableUsers = false`); administration is through
   `sudo` only.
 - `root` is locked with `hashedPassword = "!"`; recovery is through the ISO (the user
@@ -33,7 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `monad.persistence.root`, so the slice asserts the persistence slice; sops replaces the
   file later.
 - A switch is refused while that file holds no hash, as after a change of name
-  (`system.preSwitchChecks`).
+  (`system.preSwitchChecks`); the message says how to go back.
 - The installer writes the file before `nixos-install`, which runs that check (a test).
 - `allowNullPassword = false`, with `mkForce` because nixpkgs sets `true` without
   `mkDefault` (pinned source, `shadow.nix`): `login` then refuses the empty password an
@@ -42,11 +41,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `execWheelOnly`: the wrapper is `root:wheel`, so an account outside `wheel` cannot run
   it; `wheel` needs its password.
 - One layer lost shows nowhere: `tests.nix` holds each, whole, on every role.
-- `su`, `sg`, `newgrp`, `mount` and `umount` have no setuid wrapper: nobody needs them. FUSE
-  calls util-linux's own (pinned source, `common.nix`).
-- `manageLingering = false`: `linger-users` read an empty list at each start. `loginctl enable-linger`
-  works; an account that declares `linger` turns it on again
-  (`users-groups.nix`, an assertion).
+- `su`, `sg`, `newgrp`, `mount` and `umount` have no setuid wrapper: every account could start
+  them as root, and nobody needs them. FUSE calls util-linux's own (pinned source, `common.nix`).
 - A reboot empties the home, but for what the user lists in `monad.persistence.users.<name>`
   (the user decided): `~/.ssh`, on a workstation alone (ADR 0185). The audio and home slices
   add their `~/.local/state`.

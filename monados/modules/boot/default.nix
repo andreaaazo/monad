@@ -4,7 +4,6 @@
 
 {
   imports = [
-    ./bus.nix
     ./guard.nix
     ./keys.nix
     ./loader.nix
@@ -14,6 +13,6 @@
     ./server.nix
     ./splash.nix
     ./switch.nix
-    ./tpm.nix
+    ./unused.nix
   ];
 }

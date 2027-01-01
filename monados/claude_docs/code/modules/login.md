@@ -47,9 +47,9 @@ Why: ADRs 0150, 0206.
 
 ## The screen
 
-- agetty prints `*.issue` of both folders at every login prompt, the serial too; `\a` is every address that others
+- agetty prints `*.issue` of both folders at every login prompt, the serial one too; `\a` is every address that others
   can use, printed again when one changes. For the number of a card, a udev rule writes a file for each
-  wired one, once it has its last name (`99-local.rules`), and `agetty --reload`.
+  wired one, once it has its last name (`99-local.rules`), then `agetty --reload`.
 - The identity comes from `ssh-keygen -l`, after sshd starts: with no key, none. The `-` of `ExecStartPost` keeps a
   screen that fails from stopping SSH.
 - Wired cards alone: a router keeps their address.
@@ -57,24 +57,21 @@ Why: ADRs 0150, 0206.
 ## The disks at the login
 
 - From `monad-disks status`, asked as `nobody`, it prints a set that is not whole, and no other. `disks: whole` needs no
-  such set, and exit 0; 3 adds that not all was read in 35 days. Any other pair is `not known`.
+  such set, and the exit 0; the exit 3 adds that not all was read in 35 days. Any other pair is `not known`.
 - It asks each program for two seconds, and leaves after three one that does not stop, as on a mute disk (state `D`):
-  its pipe is not that of `pam_exec`, which waits for whoever holds it.
+  its pipe is not that of `pam_exec`, which waits for whoever holds it. Six seconds at worst.
 - `monad-boot stays` ends 65 while a command is left to type. A restart asked by a disk then waits for
   it, or is that same one when the command is a restart. 0, 64 and 127 leave the restart as it is; any
   other code asks to look at `monad-boot status` first.
 - The status asks for a restart (`disks/names.md`) in words that the test holds to those the greeting completes.
 - `ssh HOST COMMAND` and `scp` show none of it (`installer-server`).
 
-## The last login
-
-- sshd says when and from where the last one with a terminal came (`ssh`), from `/var/log/lastlog`,
-  which it never makes (`loginrec.c`). `pam_lastlog2` took it away at each start, so no login said it:
-  `last-login.nix` turns that off. The console says none.
-
 ## Open points
 
+- `Last login`, of sshd, is the last one with a terminal (`mm_answer_pty`, 10.6p2; read, not tried): one that asked for
+  none stays unseen.
 - A disk that hangs for real is not tried. In state `D` `monad-boot` holds the login.
-- A set read too long ago is not named while another is not whole.
+- On its own screen `~/.hushlogin` hides that line, not the greeting (`PAM_SILENT`, `login.c`).
+- While a set is not whole, one read too long ago is not named.
 - A USB network card that is out stays on the screen until a restart.
 - `sudo --login` shows nothing again.
