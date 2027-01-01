@@ -33,6 +33,6 @@ in
 
   nix.settings = {
     substitute = true;
-    substituters = [ ];
+    substituters = lib.mkForce [ ];
   };
 }
