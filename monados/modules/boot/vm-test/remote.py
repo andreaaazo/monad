@@ -389,7 +389,12 @@ def bring_the_keys(client: QemuMachine, said: str) -> None:
 
 def after_the_folder(machine: QemuMachine, remote: Remote) -> list[str]:
     guide = read_guide(remote.guide, machine, "Start Again on a New PC")
-    return [it for it in guide if not it.startswith(MAKES_THE_FOLDER)]
+    brings, _ = read_guide(
+        remote.guide, machine, "Bring the Files of a Server into Your Folder"
+    )
+    steps = [it for it in guide if not it.startswith(MAKES_THE_FOLDER)]
+    place = next(at for at, step in enumerate(steps, 1) if " stat " in step)
+    return [*steps[:place], brings, *steps[place:]]
 
 
 def starts_again(
