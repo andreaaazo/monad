@@ -77,6 +77,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   Names in `.local`, such as printers, do not resolve.
 - Time: chrony, by two operators of four that prove who they are: `claude_docs/code/modules/network/time.md`.
 - Firewall: nftables, no port but those of `ssh` and `folder`; `ping` gets an answer; no ICMP redirect passes (ADR 0224).
+- nixpkgs tries the rules of each machine as it is built, on a Linux in user space (LKL): 0.1 s, 53 MiB on the ISO, 17 in its
+  image. Rejected: the rules carried already checked in its place, as a host that opens a port of its own could then be
+  neither installed nor repaired offline.
 - TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem`, 4 by default; both act only on
   what the machine sends.
 
@@ -105,7 +108,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | wait during an upload, upload on a lossy line | `bbr` |
   | lost network, worst case | `MaximumPeriodicScanInterval` |
   | host name, MAC, DHCPv6 identifier | `Anonymize`, `SendHostname`, `AddressRandomization`, `DUIDType` |
-  | names looked up | Quad9 over TLS |
+  | names, to any port 53 | Quad9 over TLS |
   | MAC of the last network in the link-local address | `IPv6LinkLocalAddressGenerationMode` |
   | another link-local address on another network | none yet: an open point below |
   | time to get an address, network away for a minute, moving to another access point | the basic measures of a Wi-Fi |
@@ -120,10 +123,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   benchmark sets.
 - The limits: `LIMITS` of `measures.py`, the power saving, off for `fast` alone, the false
   clock refused, and the privacy of the table; each seen to fail without its rule, but
-  three.
-- Those guard no setting: an address, a silence and a name, at twice the worst of 95 runs.
-  Read them again when a green run passes 262, 450 or 150 ms. NixOS must be past the others,
-  or its probe may have read nothing.
+  five that guard none, at twice the worst of 83 runs: an address, a silence, a name, the
+  next one, the clock. Read them again past 262, 450, 150, 45 ms, 8 s. NixOS must be past the
+  others, or its probe read nothing.
 - An upload opens no entry: a slower one within its limit shows only if the next has the
   same processor, one in eight.
 - A silence opens one from 150 ms: `fast` alternates 143 and 250, by whether the restarted

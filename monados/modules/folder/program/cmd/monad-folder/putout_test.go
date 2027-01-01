@@ -42,7 +42,13 @@ const (
 	isOut  = "lap is out already.\n"
 	starts = "\nBefore you type a password there: who has lap may have entered, and left what " +
 		"reads it. A restart takes that away, so restart each one, and do not enter it for that.\n"
-	byHome = starts + "  By its button: vader.\nAre they on again? Type yes: "
+	wifi = "  First change the password of your Wi-Fi, or turn it off until they are updated: " +
+		"lap " +
+		"knows it, and may enter from there again.\n  Then by its button: "
+	before = "One that waited for a restart to end its update has it so, and comes first.\nAre " +
+		"they " +
+		"on again? Type yes: "
+	byHome = starts + wifi + "vader.\n" + before
 	stays  = "your key stays closed, and no server is updated. Once the folder is as you want " +
 		"it, type again: sudo monad-folder put-out lap"
 	day     = "\nSince which day may someone else have had lap? Type it as 2026-12-30, or never: "
@@ -381,7 +387,7 @@ func TestEachServerIsUpdatedWhereItWas(t *testing.T) {
 	const (
 		vaderIs = "devices/vader.json"
 		andThen = ", and lap may still enter them. For each of yours, once it started again, do " +
-			"\"Update a Server\" of README.md"
+			"\"Update a Server\" of README.md, to its last line"
 		left    = ". They are not updated" + andThen
 		unknown = "this machine does not know which servers you had before 1969-12-30, so none " +
 			"is updated" + andThen
@@ -494,14 +500,14 @@ func TestServersStartAgainBeforeAPassword(t *testing.T) {
 	const account = ". There first close the other sessions of your account, take out each key " +
 		"and token that is not yours, change its password, and let only your own address in at " +
 		"port 22. Then restart it, and type the passphrase of its disk.\n  Also these, in one of " +
-		"the two ways, if they are yours: trap, r5d4, bb8.\nAre they on again? Type yes: "
+		"the two ways, if they are yours: trap, r5d4, bb8.\n" + before
 	all := slices.Sorted(maps.Keys(servers))
 	for _, story := range []struct {
 		since, types, want, why string
 		knows                   []string
 	}{
 		{"", "", "", "", all},
-		{"2026-12-30", "yes\n", starts + "  By its button: leia, vader.\n  On the page of its " +
+		{"2026-12-30", "yes\n", starts + wifi + "leia, vader.\n  On the page of its " +
 			"provider: r2d2, yoda" + account, "", all},
 		{"2026-12-30", "yes\n", starts + "  On the page of its provider: one in the cloud" +
 			account, "", nil},

@@ -172,9 +172,15 @@ in
         };
 
         test-installer-memory = {
-          fault = "the system that installs a cloud server does not build, is too large for one of 2 GB, or needs the libraries of Nix";
+          fault = "the system that installs a cloud server does not build, is too large for one of 2 GB, or needs the libraries of Nix; or the installation adds to its memory more than it did";
           file = ../installer/memory/size-test.nix;
-          arguments = { inherit inMemory; };
+          arguments = {
+            inherit inMemory;
+            given = [
+              config.packages.cloud-server
+              offline.cloud.config.system.build.diskoScript
+            ];
+          };
         };
 
         test-installer-repository = {
