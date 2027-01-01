@@ -685,7 +685,8 @@ of [Update a Server](../README.md#update-a-server).
    rm --recursive --force devices
    ```
 
-   The next command shows the name of each SSH key, to write in place of `<lost>` in the one after it:
+   The next command shows the name of each SSH key. Type the one after it with the name of the lost key in place of
+   `<lost>`, and once more for each other name that has the same key:
 
    ```bash
    cat people/<person>/person.nix
