@@ -95,6 +95,8 @@ type trial struct {
 	later   map[string]string
 	layout  string
 	old     string
+	slots   map[int]string
+	letGo   map[int]string
 	gone    []string
 	late    time.Duration
 	takes   time.Duration
@@ -164,7 +166,7 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		becomes(t, root, effects[line], late)
 		becomes(t, root, keptBy(given, words), 0)
 
-		return prints[line], nil
+		return test.says(given, words, prints, line)
 	}
 	text, code = run(ctx, test.words(), &sets.Host{
 		Files: os.DirFS(root), Now: test.clock(lock, &seen),
@@ -183,10 +185,11 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 		Read: func(ctx context.Context, _ string, words ...string) (string, error) {
 			return step(ctx, "read", words...)
 		},
-		Run:  runner(step),
-		Say:  sayer(lock, &seen),
-		Self: func() (string, error) { return "/self", test.lost },
-		Take: turns(t, test),
+		Probe: runner(step),
+		Run:   runner(step),
+		Say:   sayer(lock, &seen),
+		Self:  func() (string, error) { return "/self", test.lost },
+		Take:  turns(t, test),
 	}, 0)
 	test.goesOn(t)
 
@@ -422,7 +425,7 @@ func times(seen []string, line string) int {
 }
 
 // turns gives the turn of the disks once: a program lets it go before it asks again, and at its
-// end.
+// end. It keeps which keys opened the system then.
 func turns(t *testing.T, test *trial) func() (func() error, string, error) {
 	t.Helper()
 
@@ -443,7 +446,7 @@ func turns(t *testing.T, test *trial) func() (func() error, string, error) {
 		held = true
 
 		return func() error {
-			held = false
+			held, test.letGo = false, maps.Clone(test.slots)
 
 			return nil
 		}, "", nil

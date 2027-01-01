@@ -25,6 +25,9 @@ system, before a restart needs it. Design: `claude_docs/reports/designs/2026-12-
 - While `stick` writes, a try of those seconds may end after it, and call the new stick dead. Run again, `stick` says that
   it opens, and keeps it.
 - A try that was stopped, or that found no stick, keeps nothing: it says nothing of the key.
+- `keys` counts what opens the system: past the two of the stick and the recovery passphrase, the status says how many,
+  also when it is whole, as the owner may have kept the others, and names `stick`, which closes the older ones
+  (`close.md`). A cut between the new key and that question shows so; a second slot of either of the two does too.
 - With no try yet, or none in 35 days, the status ends 3, as for a late scrub, and names the unit to start. So does a
   server right after the update that brings this, until the first of the month.
 - The unit has no capability and no network, and opens two devices, to read: the stick, and the array of the system. With
@@ -35,14 +38,13 @@ system, before a restart needs it. Design: `claude_docs/reports/designs/2026-12-
 
 ## Tests
 
-- `try_test.go`: each line of the status, what each try keeps; a `replace` says nothing of the stick.
+- `try_test.go`: each line of the status, what each try keeps, how many keys; a `replace` says nothing of the stick.
   `greeting-test.nix`: a stick that is gone. nix-unit: the unit, its timer, `layout.json`.
 - `disks-stick`, on Adiantum: the status with no stick, with the new one, and with one whose key changed; the unit in each.
   `disks-scrubbed`, on AES: the unit, and the timer, 40 days later. `disks-server`: a server with its passphrase typed and no stick.
 
 ## Open points
 
-- An older key left by a cut (choice 5) is not named: until `stick` closes the older ones, there always is one.
 - The running system reads the stick with every driver it has, a start with `usb_storage` and `uas` alone: the restart that
   ends `stick` is the proof of the port.
 - A half started from the menu shows its own results.
