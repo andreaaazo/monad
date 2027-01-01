@@ -97,7 +97,7 @@ func (server *machine) first() string {
 	return ""
 }
 
-func (server *machine) goBack(why, stays string) {
+func (server *machine) goBack(why, stays string, lock *os.File) {
 	root := filepath.Join(server.proc, rootFolder)
 
 	taken, err := running.Kept(root)
@@ -108,6 +108,10 @@ func (server *machine) goBack(why, stays string) {
 	server.say(fmt.Sprintf("%s: the server goes back to %s, and does not restart.", why, stays))
 
 	err = errors.Join(err, server.endSwitch(), running.Return(root, stays))
+
+	//nolint:errcheck // It was only locked, and one that did not open has nothing to close.
+	_ = lock.Close()
+
 	ended := server.run(stays, server.limit)
 	err = errors.Join(err, ended)
 	now := server.running()
@@ -298,10 +302,7 @@ func (server *machine) watch() {
 			return
 		}
 
-		//nolint:errcheck // It was only locked, and one that did not open has nothing to close.
-		_ = lock.Close()
-
-		server.goBack(why, stays)
+		server.goBack(why, stays, lock)
 	}
 }
 

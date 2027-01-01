@@ -338,6 +338,80 @@ func TestNoWriteBeginsOnceTheServerRestarts(t *testing.T) {
 	})
 }
 
+func TestNoWriteBeginsUntilTheSwitchThatHangsIsEnded(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		server, _, asked := trial(t, "")
+		server.inPlace = true
+		write(t, server.proc, writePath, "")
+
+		taken := syscall.EINVAL
+		server.end = func(string) error {
+			taken = locks(t, server.proc)
+			ends(t, server.proc)
+
+			return nil
+		}
+		server.run = func(string, time.Duration) error {
+			runtime.Goexit()
+
+			return nil
+		}
+
+		happen(t, server, asked.begun, []event{{runs(before), 0}, {switches, time.Minute}})
+		time.Sleep(25 * time.Minute)
+		synctest.Wait()
+
+		if taken != syscall.EWOULDBLOCK {
+			t.Errorf("a write may begin, and die with its switch: %v", taken)
+		}
+	})
+}
+
+func TestTheGuardReadsWhatTheDisksTookWithTheirLockInHand(t *testing.T) {
+	t.Parallel()
+
+	server := &machine{proc: t.TempDir(), limit: interval}
+	runs(second)(t, server.proc)
+	write(t, server.proc, writePath, "")
+	write(t, server.proc, waitsPath, "")
+
+	kept := filepath.Join(server.proc, keptPath)
+	seen, err := running.Hold(filepath.Join(server.proc, rootFolder))
+
+	err = errors.Join(err, syscall.Mkfifo(kept, 0o600))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	read := make(chan syscall.Errno, 1)
+
+	go func() {
+		//nolint:gosec // The file is one of the fixture.
+		reader, openErr := os.OpenFile(kept, os.O_WRONLY, 0)
+		taken := locks(t, server.proc)
+
+		openErr = errors.Join(openErr, reader.Close())
+		if openErr != nil {
+			t.Error(openErr)
+		}
+
+		read <- taken
+	}()
+
+	_, held := server.wait(seen, second, before)
+
+	taken, after := <-read, locks(t, server.proc)
+	if taken != syscall.EWOULDBLOCK || after != syscall.EWOULDBLOCK {
+		t.Errorf("a write may end after the guard read what the disks took: %v, %v", taken, after)
+	}
+
+	err = held.Close()
+	if err != nil {
+		t.Error(err)
+	}
+}
+
 func TestAVersionRunsSinceItsSwitchEnds(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
@@ -874,6 +948,27 @@ func switchesRoot(t *testing.T, proc string) {
 	if err != nil {
 		t.Fatal(err)
 	}
+}
+
+func locks(t *testing.T, proc string) syscall.Errno {
+	t.Helper()
+
+	lock, err := os.OpenInRoot(proc, writePath)
+	if err != nil {
+		t.Error(err)
+
+		return syscall.ENOENT
+	}
+
+	taken := syscall.Errno(0)
+	errors.As(syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB), &taken)
+
+	err = lock.Close()
+	if err != nil {
+		t.Error(err)
+	}
+
+	return taken
 }
 
 func confirms(version string, lasts time.Duration) func(*testing.T, string) {
