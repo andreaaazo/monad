@@ -28,28 +28,28 @@ OURS = {
     },
 }
 ELSEWHERE = (
-    "cacert",
-    "gnupg24",
-    "gnupgMinimal",
     "grub2",
     "grub2_efi",
-    "kmod-blacklist-ubuntu",
-    "kmod-debian-aliases",
     "libusb-compat-0_1",
     "lklWithFirewall",
-    "makeInitrdNGTool",
-    "netcat",
-    "stdenv",
-    "switch-to-configuration-ng",
+    "microcode-amd",
 )
-SYSTEM = "machine: machine.config.system.build.toplevel.drvPath"
-NIXPKGS = """machine:
+SYSTEMS = """machines: builtins.mapAttrs
+  (_: machine: machine.config.system.build.toplevel.drvPath) machines"""
+NIXPKGS = """machines:
 let
-  inherit (machine.pkgs) path;
+  inherit ((builtins.head (builtins.attrValues machines)).pkgs) path;
   packages = import path { system = "x86_64-linux"; };
-  recipe = name:
-    let found = builtins.tryEval (packages.${name}.drvPath or null);
-    in if found.success then found.value else null;
+  sets = [
+    packages
+    packages.nerd-fonts
+    packages.nixos-artwork.wallpapers
+    packages.perlPackages
+    packages.python3Packages
+  ];
+  recipes = name: map (set:
+    let found = builtins.tryEval (set.${name}.drvPath or null);
+    in if found.success then found.value else null) sets;
   plain = import (path + "/nixos/lib/eval-config.nix") {
     system = null;
     modules = [ {
@@ -63,12 +63,10 @@ let
   };
 in
 [
-  packages.haskellPackages.ShellCheck.drvPath
-  packages.pkgsStatic.stdenv.drvPath
   plain.config.system.build.toplevel.drvPath
 ]
 ++ builtins.filter (found: found != null)
-  (map recipe (builtins.fromJSON NAMES))"""
+  (builtins.concatMap recipes (builtins.fromJSON NAMES))"""
 
 
 def run(*command: str) -> str:
@@ -100,33 +98,36 @@ class Cached(unittest.TestCase):
         needed = run(self.store, "--query", "--requisites", *roots).split()
         return {path for path in needed if path.endswith(".drv")}
 
-    def evaluate(self, host: str, function: str) -> object:
-        machine = f"{MONAD}#nixosConfigurations.{host}"
-        return json.loads(
-            run(*self.nix, "eval", "--json", machine, "--apply", function)
-        )
+    def evaluate(self, function: str) -> str:
+        machines = f"{MONAD}#nixosConfigurations"
+        return run(*self.nix, "eval", "--json", machines, "--apply", function)
 
     def test_a_machine_builds_these_packages_and_no_other(self) -> None:
-        for host, ours in OURS.items():
-            with self.subTest(host=host):
-                packages = {
-                    recipe: name
-                    for recipe in self.recipes(str(self.evaluate(host, SYSTEM)))
-                    if (name := name_of(recipe))
+        packages = {
+            host: {
+                recipe: name
+                for recipe in self.recipes(system)
+                if (name := name_of(recipe))
+            }
+            for host, system in json.loads(self.evaluate(SYSTEMS)).items()
+        }
+        names = {name for host in packages.values() for name in host.values()}
+        names |= {name.replace("-", "") for name in names}
+        names |= {name.removeprefix("nerd-fonts-") for name in names}
+        asked = json.dumps(json.dumps(sorted({*names, *ELSEWHERE})))
+        found = self.evaluate(NIXPKGS.replace("NAMES", asked))
+        cached = self.recipes(*json.loads(found))
+        self.assertEqual(
+            {
+                host: {
+                    name
+                    for recipe, name in built.items()
+                    if recipe not in cached
                 }
-                names = json.dumps(sorted({*packages.values(), *ELSEWHERE}))
-                roots = self.evaluate(
-                    host, NIXPKGS.replace("NAMES", json.dumps(names))
-                )
-                cached = self.recipes(*map(str, list(roots)))
-                self.assertEqual(
-                    {
-                        name
-                        for recipe, name in packages.items()
-                        if recipe not in cached
-                    },
-                    ours,
-                    f"{host} builds what no cache has, and downloads at each"
-                    " update all that builds it: take it from nixpkgs as it is,"
-                    " or write it in OURS of tests/test_cached.py",
-                )
+                for host, built in packages.items()
+            },
+            OURS,
+            "a machine builds what no cache has, and downloads at each update"
+            " all that builds it: take it from nixpkgs as it is, or write it"
+            " in OURS of tests/test_cached.py",
+        )
