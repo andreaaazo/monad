@@ -51,7 +51,8 @@ INSTALLED = {
     "hosts/web/host.nix": "the host as it was installed",
     "hosts/web/key.pub": "the key of the server",
 }
-SYSTEM = "/nix/var/nix/profiles/system"
+PROFILE = "/nix/var/nix/profiles/system"
+ROOTS = "/nix/var/nix/gcroots/monad-boot"
 HELD = "/etc/monad"
 ENTERED = [
     f"cp --recursive --no-preserve=mode --no-target-directory {HELD} ~/monad",
@@ -60,9 +61,9 @@ ENTERED = [
     " ".join(
         (
             "ssh -o UserKnownHostsFile=/dev/null root@<address> 'chroot /old",
-            f"{SYSTEM}/sw/bin/tar --create --dereference",
+            "<version>/sw/bin/tar --create --dereference",
             '--exclude="*.?id" --exclude="*.mode"',
-            f"--directory={SYSTEM}{HELD} hosts/<host>'",
+            f"--directory=<version>{HELD} hosts/<host>'",
         )
     ),
 ]
@@ -95,6 +96,14 @@ def written(title: str) -> list[tuple[str, str]]:
         [server] = [place for place, word in enumerate(words) if "@" in word]
         commands.append((" ".join(words[server + 1 :]), takes))
     return commands
+
+
+def inside(title: str, begins: str) -> str:
+    section = GUIDE.read_text("utf-8").split(f"\n## {title}\n")[1]
+    [command] = re.findall(
+        rf"^ *({re.escape(begins)}.*)$", section.split("\n## ")[0], re.MULTILINE
+    )
+    return command
 
 
 def write(folder: Path, files: dict[str, str]) -> None:
@@ -214,26 +223,71 @@ class BringTest(unittest.TestCase):
         for name in named:
             self.assertIn(f"\n## {name}\n", guide)
 
-    def test_a_disk_gives_the_files_that_nixos_links(self) -> None:
-        store = self.server / "store"
-        for name, text in CARRIED.items():
+    def link(self, version: str, files: dict[str, str]) -> None:
+        store = self.server / f"{version}-store"
+        for name, text in files.items():
             stored = store / name.replace("/", "-")
-            place = self.server / "system/etc/monad" / name
+            place = self.server / version / "etc/monad" / name
             write(store, {stored.name: text})
             place.parent.mkdir(exist_ok=True, parents=True)
             place.symlink_to(stored)
             stored.chmod(0o444)
             for note in ("gid", "mode", "uid"):
                 place.with_name(f"{place.name}.{note}").write_text("+0")
+
+    def last(self, roots: dict[str, str]) -> str:
+        folder = self.server / ROOTS.lstrip("/")
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir(parents=True)
+        for name, version in roots.items():
+            (folder / name).symlink_to(version)
+        tells = inside(ON_A_DISK, "(cd /old/")
+        self.assertEqual(1, tells.count(f"/old{ROOTS}"))
+        command = ("bash", "-c", tells.replace("/old/", f"{self.server}/"))
+        return subprocess.run(
+            command, check=False, capture_output=True, text=True
+        ).stdout
+
+    def test_a_disk_gives_the_files_that_nixos_links(self) -> None:
+        self.link("worked", CARRIED)
+        self.link("tried", dict.fromkeys(CARRIED, "given up"))
+        profile = self.server / PROFILE.lstrip("/")
+        profile.parent.mkdir(parents=True)
+        profile.symlink_to("tried")
+        version = self.last(
+            {"newest-2": "worked", "0-a": "worked", "0-trial": "tried"}
+        )
+        self.assertEqual("worked\n", version)
         [(sends, takes)] = written(ON_A_DISK)
-        self.assertTrue(sends.startswith(f"chroot /old {SYSTEM}/sw/bin/tar "))
+        self.assertTrue(sends.startswith("chroot /old <version>/sw/bin/tar "))
         self.bring(
-            sends.replace(f"chroot /old {SYSTEM}/sw/bin/tar", "tar").replace(
-                f"{SYSTEM}/etc", f"{self.server}/system/etc"
+            sends.replace("chroot /old <version>/sw/bin/tar", "tar").replace(
+                "<version>", f"{self.server}/{version.strip()}"
             ),
             takes,
         )
         self.holds_the_host()
+
+    def test_the_last_version_written_for_good_is_told(self) -> None:
+        for roots, told in (
+            (
+                {"newest-9": "old", "newest-10": "new", "0-a": "old"}
+                | {"0-b": "new"},
+                "new\n",
+            ),
+            ({"newest-5": "cut", "newest-4": "good", "1-b": "good"}, "good\n"),
+            (
+                {"newest-3": "tried", "0-trial": "tried", "newest-2": "good"}
+                | {"0-a": "good"},
+                "good\n",
+            ),
+            ({"newest-1": "cut"}, ""),
+            ({"newest-1": "cut", "0-a": "older"}, ""),
+            ({"0-a": "older"}, ""),
+            ({}, ""),
+        ):
+            with self.subTest(roots=roots):
+                self.assertEqual(told, self.last(roots))
 
     def test_a_server_writes_the_files_of_no_other(self) -> None:
         archive = self.server.with_name("archive")

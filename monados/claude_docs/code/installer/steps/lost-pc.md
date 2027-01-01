@@ -29,8 +29,8 @@ The reserve of ADR 0195, typed on the server, from a computer that the owner tru
 
 ## The new PC
 
-- The newer wins. `--skip-old-files` keeps what an installation just wrote in `/persist/monad`. Then the day of the last version
-  of each server against that of the copy: one not older gives its files.
+- The newer wins. `--skip-old-files` keeps what an installation wrote in `/persist/monad`. Then the day of the version
+  that each server runs against that of the copy: one not older gives its files.
 - What came back is an edit until a commit by hand: before, no copy holds it.
 - The `person.nix` of a server has the keys alone: the owner writes in their own those that it shows, less the lost one, plus the
   one of the new PC.
@@ -51,7 +51,7 @@ For an installation, a lost PC, a repair from a plain `iso`.
 
 ## The files on the disk of a cloud server
 
-For a server that does not start, with the copy lost or older than it: the last version holds them in `etc/monad`. Its links
+For a server that does not start, with the copy lost or older than it: the last written for good holds them in `etc/monad`. Its links
 are absolute, so the `tar` of that same version reads those of the host in a `chroot`, less the notes of mode and owner that
 NixOS puts beside each file (`etc.nix`). The rescue system has another identity at the address of the server: kept in
 `known_hosts`, it would shut the server out after the mend. `installer repair` does the same at home:
