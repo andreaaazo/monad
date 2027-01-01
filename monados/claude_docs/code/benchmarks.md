@@ -9,9 +9,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Budget: 1200 words (the user decided, 2026-12-19)
 
 What the benchmarks share: the rules, the shape of a test, the history and its Python
-package. What each measures: the doc of its slice
-(`claude_docs/code/modules/<slice>.md`); how CI runs them and proposes their results is
-in `claude_docs/topics/release.md`.
+package. What each measures: its slice's doc
+(`claude_docs/code/modules/<slice>.md`); what its green says, and not:
+`claude_docs/code/benchmarks/green.md`; how CI runs them: `claude_docs/topics/release.md`.
 
 ## Files
 
