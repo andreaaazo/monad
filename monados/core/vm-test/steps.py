@@ -133,8 +133,8 @@ HEALTH = {
             f'{ROOT} sh -c "echo exit | script --quiet'
             " --command 'login -f $USER' /dev/null\" 2>/dev/null"
             " | tr --delete '\\r' | grep --extended-regexp"
-            " '^(services|clock|space)[:,]' | sed 's/^clock: .* which no time"
-            " server confirms[.].*/services, clock, space: no fault/'"
+            " '^(services|clock|space)[:,]' | sed 's/^clock: .* which too few"
+            " time servers confirm[.].*/services, clock, space: no fault/'"
         ),
         "services, clock, space: no fault",
     ),
