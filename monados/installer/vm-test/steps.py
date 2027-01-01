@@ -63,7 +63,9 @@ WORDS = r"(?:[cbdefghijklnrtuv]{8}[- ]){7}[cbdefghijklnrtuv]{8}"
 
 FOLDER = " ".join(
     (
+        "./.git",
         "./.gitignore",
+        f"./devices/{HOST}.json",
         "./flake.lock",
         "./flake.nix",
         f"./hosts/{HOST}/facter.json",
@@ -82,7 +84,9 @@ CHECKS = {
     "failed": "systemctl --failed --quiet --plain | wc -l",
     "host": "hostname",
     "repository": "stat --format '%U %a' /persist/monad",
-    "folder": "(cd /persist/monad && find . -type f | LC_ALL=C sort)"
+    "folder": f"(cd /persist/monad && timeout 90 sh -c"
+    f" 'until test -e devices/{HOST}.json; do sleep 1; done';"
+    " find . -type f | LC_ALL=C sort)"
     " | paste --serial --delimiters ' '",
     "revision": "nixos-version --configuration-revision",
     "updates": "echo $NH_FLAKE",
