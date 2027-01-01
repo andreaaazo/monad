@@ -302,8 +302,8 @@ func TestAKeyThatWasNotNamedIsAskedAgain(t *testing.T) {
 	}
 }
 
-// TestAStopAfterTheYesPutsItOutAllTheSame is one that comes as the folder changes, then one as
-// the secrets are read: each says what is left.
+// TestAStopAfterTheYesPutsItOutAllTheSame is one that comes as the folder changes, then one as the
+// secrets are read: each says what is left.
 //
 //nolint:paralleltest // It sets PATH.
 func TestAStopAfterTheYesPutsItOutAllTheSame(t *testing.T) {
@@ -418,9 +418,8 @@ func (types *typist) Read(into []byte) (int, error) {
 	return copy(into, line+"\n"), nil
 }
 
-// TestEachServerIsUpdatedWhereItWas is what the folder said before the day that was asked,
-// whatever it says now: one that moved since is left to its owner, unless they have its file
-// back.
+// TestEachServerIsUpdatedWhereItWas is what the folder said before the day that was asked, whatever
+// it says now: one that moved since is left to its owner, unless they have its file back.
 //
 //nolint:paralleltest // It sets PATH.
 func TestEachServerIsUpdatedWhereItWas(t *testing.T) {
@@ -576,8 +575,8 @@ func TestServersStartAgainBeforeAPassword(t *testing.T) {
 	}
 }
 
-// TestSaysThatTheClockWasWrong is a machine whose clock went back once: it goes by the state
-// before that, and says why there is more.
+// TestSaysThatTheClockWasWrong is a machine whose clock went back once: it goes by the state before
+// that, and says why there is more.
 //
 //nolint:paralleltest // It sets PATH.
 func TestSaysThatTheClockWasWrong(t *testing.T) {

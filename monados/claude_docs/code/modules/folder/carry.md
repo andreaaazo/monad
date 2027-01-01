@@ -29,7 +29,7 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 
 - `devices/<server>.json`: `address`, a number, and `identity`, its SSH key. It comes with no question, unless it replaces a device, or
   holds one thing more, which Nix might read.
-- `cloud install` and `cloud mend` write it. At home `monad-files` gives it with the files of the host, by the address of who enters (`SSH_CONNECTION`). The
+- `cloud install` and `cloud mend` write it. At home `monad-files` gives it with its `key.pub`, by the address of who enters (`SSH_CONNECTION`). The
   `tar` on the PC keeps what it replaces.
 
 ## A round
@@ -77,6 +77,6 @@ The key of the stick opens what the servers hold: `Gather` takes each file as ab
 
 ## Open points
 
-- A device that went out fills the disk of a server, or deletes, until its update.
+- A device that went out fills the disk of a server, or deletes, until it is shut (`servers.md`).
 - A program killed for memory uses a try.
 - A device whose file does not read opens no newer copy, and the older goes: nothing is lost while this PC or another is there.

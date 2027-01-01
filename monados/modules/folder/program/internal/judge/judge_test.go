@@ -166,8 +166,8 @@ func TestTakesASystemByItsPlace(t *testing.T) {
 	}
 }
 
-// TestMovesOneInputToItsNewest is the true Nix on a lock of before: monadOS comes with what its
-// own lock says, and another input stays where it was, though it has a newer one too.
+// TestMovesOneInputToItsNewest is the true Nix on a lock of before: monadOS comes with what its own
+// lock says, and another input stays where it was, though it has a newer one too.
 func TestMovesOneInputToItsNewest(t *testing.T) {
 	t.Parallel()
 
@@ -259,8 +259,9 @@ func TestAsksForTheNewestInAHomeOfItsOwn(t *testing.T) {
 	}
 }
 
-// TestTellsWhoEntersAMachine is the true Nix on the users of a server: each key of each one,
-// also of a file.
+// TestTellsWhoEntersAMachine is the true Nix on the users of a server: each key of each one, also
+// of a
+// file.
 func TestTellsWhoEntersAMachine(t *testing.T) {
 	t.Parallel()
 
@@ -337,8 +338,8 @@ func TestGivesNoVerdictWithoutAnAnswer(t *testing.T) {
 	}
 }
 
-// TestGivesNoVerdictOfANixThatEnds is one that was stopped, that ends by itself otherwise, or
-// that is not there.
+// TestGivesNoVerdictOfANixThatEnds is one that was stopped, that ends by itself otherwise, or that
+// is not there.
 func TestGivesNoVerdictOfANixThatEnds(t *testing.T) {
 	t.Parallel()
 

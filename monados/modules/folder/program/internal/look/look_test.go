@@ -994,8 +994,8 @@ func unseen(t *testing.T) *story {
 	}}
 }
 
-// asked is what a flake.nix makes of a machine which ASKS FOR a name that the folder may have,
-// or what is wrong when it BREAKS by that.
+// asked is what a flake.nix makes of a machine which ASKS FOR a name that the folder may have, or
+// what is wrong when it BREAKS by that.
 func asked(folder string) (string, error) {
 	content, err := os.ReadFile(filepath.Join(folder, "flake.nix"))
 	if _, name, needs := strings.Cut(strings.TrimSpace(string(content)), "NEEDS "); needs {

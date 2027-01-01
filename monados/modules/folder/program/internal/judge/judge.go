@@ -219,9 +219,9 @@ func Wrong(what, why string) error {
 	return fmt.Errorf(because, what, ErrMachine, why)
 }
 
-// explain tells a fault of the folder from what says nothing of it: a fetch with no network, or
-// a Nix that was stopped, or that ran out of memory. It looks at the last error alone: what Nix
-// says before it may be a word of the folder.
+// explain tells a fault of the folder from what says nothing of it: a fetch with no
+// network, or a Nix that was stopped, or that ran out of memory. It looks at the last error alone:
+// what Nix says before it may be a word of the folder.
 func explain(what string, err error) error {
 	ended, failed := errors.AsType[*command.EndError](err)
 	if !failed {

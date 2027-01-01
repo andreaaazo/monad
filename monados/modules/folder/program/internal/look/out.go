@@ -197,8 +197,8 @@ func (look *Look) Touched(ctx context.Context, state string, keys []string) ([]s
 	return slices.DeleteFunc(files, func(file string) bool { return !touched[file] }), err
 }
 
-// signed is each change up to a last one that one of these keys signed, or that quotes one of
-// them, with its parents.
+// signed is each change up to a last one that one of these keys signed, or that quotes one of them,
+// with its parents.
 func (look *Look) signed(ctx context.Context, last string, keys []string) ([][]string, error) {
 	names := make(map[string]bool)
 	for _, key := range keys {
@@ -224,8 +224,7 @@ func (look *Look) signed(ctx context.Context, last string, keys []string) ([][]s
 	}), err
 }
 
-// own adds the files that a change wrote: of a join, only the ones that none of its parents
-// holds.
+// own adds the files that a change wrote: of a join, only the ones that none of its parents holds.
 func (look *Look) own(
 	ctx context.Context,
 	line []string,

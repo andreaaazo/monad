@@ -311,8 +311,7 @@ func TestACutLeavesTheRestToTheSameWord(t *testing.T) {
 }
 
 // TestAFileOfAnotherDeviceHoldsBackNoPutOut is a device that gives a file which would stop each
-// later look, as one with a private key or in a folder whose name is no text, and goes out
-// after.
+// later look, as one with a private key or in a folder whose name is no text, and goes out after.
 func TestAFileOfAnotherDeviceHoldsBackNoPutOut(t *testing.T) {
 	t.Parallel()
 
@@ -361,8 +360,7 @@ func loss() map[string][]byte {
 	return map[string][]byte{lost: nil, lostHost: nil, person: []byte("alice, without its key\n")}
 }
 
-// all is each file of the folder that is of its owner: a cut leaves drafts, which no state
-// holds.
+// all is each file of the folder that is of its owner: a cut leaves drafts, which no state holds.
 func (home *home) all() map[string]string {
 	home.tb.Helper()
 

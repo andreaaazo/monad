@@ -28,11 +28,10 @@ var (
 
 // Ground is what a tree that the owner approves is made from.
 type Ground struct {
-	// Last is the last change that the others are given, or none in a folder with no history
-	// yet.
+	// Last is the last change that the others are given, or none in a folder with no history yet.
 	Last string `json:"last"`
-	// Here is all that the folder holds: what the owner is writing, and what a look leaves out
-	// of it by its name when the others have it.
+	// Here is all that the folder holds: what the owner is writing, and what a look leaves out of
+	// it by its name when the others have it.
 	Here string `json:"here"`
 }
 
@@ -96,9 +95,9 @@ func (look *Look) Refuses(ctx context.Context, state string) (*StayError, error)
 	return nil, err
 }
 
-// Renews gives a state the newest monadOS, on a lock that the owner had before someone else
-// could write one, or on none. What the state says in its own lock counts for nothing. When the
-// newest does not come, or a machine cannot be made with it, the lock is that one as it was.
+// Renews gives a state the newest monadOS, on a lock that the owner had before someone else could
+// write one, or on none. What the state says in its own lock counts for nothing. When the newest
+// does not come, or a machine cannot be made with it, the lock is that one as it was.
 func (look *Look) Renews(ctx context.Context, state string, trusted []byte) (*Renewed, error) {
 	old, _ := history.Released(trusted)
 	if old == nil {

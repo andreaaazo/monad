@@ -47,9 +47,10 @@ const (
 )
 
 // TestEachRoadOutOfAPutOut is every way through the command after a theft. Whatever the owner
-// types, the device and its keys are in nothing that another gets, what the servers are made of
-// is what the other devices have, and its lock is one that the thief did not write. Short of a
-// yes nothing is opened and no server is touched.
+// types, the device and its keys are in nothing that another gets, what the servers are made of is
+// what the
+// other devices have, and its lock is one that the thief did not write. Short of a yes nothing is
+// opened and no server is touched.
 //
 //nolint:paralleltest // It sets PATH.
 func TestEachRoadOutOfAPutOut(t *testing.T) {
@@ -447,8 +448,9 @@ func TestWhoseAKeyIs(t *testing.T) {
 	}
 }
 
-// TestTypedAgainItIsTheSameTree is an owner who types it twice, with a server that did not
-// answer the first time, then with no network.
+// TestTypedAgainItIsTheSameTree is an owner who types it twice, with a server that did not answer
+// the
+// first time, then with no network.
 //
 //nolint:paralleltest // It sets PATH.
 func TestTypedAgainItIsTheSameTree(t *testing.T) {
@@ -511,8 +513,9 @@ func TestAStopAtEachQuestionOpensNothing(t *testing.T) {
 	}
 }
 
-// TestOneThatAnotherPutOutEndsHere is a put-out typed on another PC, which this one took: what
-// is left is the same.
+// TestOneThatAnotherPutOutEndsHere is a put-out typed on another PC, which this one took: what is
+// left
+// is the same.
 //
 //nolint:paralleltest // It sets PATH.
 func TestOneThatAnotherPutOutEndsHere(t *testing.T) {
@@ -567,8 +570,8 @@ func TestALookThatSignsMeanwhileChangesNothing(t *testing.T) {
 	}
 }
 
-// TestWhatIsClosedStaysClosed is an owner who stops at the key of the second person: the secrets
-// of the first are closed on each device.
+// TestWhatIsClosedStaysClosed is an owner who stops at the key of the second person: the secrets of
+// the first are closed on each device.
 //
 //nolint:paralleltest // It sets PATH.
 func TestWhatIsClosedStaysClosed(t *testing.T) {
@@ -597,8 +600,8 @@ func TestWhatIsClosedStaysClosed(t *testing.T) {
 	}
 }
 
-// TestANewValueStaysNew is a value that its owner writes, as the command asks, while that waits
-// for their key, and that a look gives to the others.
+// TestANewValueStaysNew is a value that its owner writes, as the command asks, while that waits for
+// their key, and that a look gives to the others.
 //
 //nolint:paralleltest // It sets PATH.
 func TestANewValueStaysNew(t *testing.T) {
@@ -717,8 +720,9 @@ func TestANameThatIsNoTextGoes(t *testing.T) {
 	}
 }
 
-// TestSaysWhoseChangeCameMeanwhile is another device that gives one at each reading: it may be
-// of the thief too.
+// TestSaysWhoseChangeCameMeanwhile is another device that gives one at each reading: it may be of
+// the
+// thief too.
 //
 //nolint:paralleltest // It sets PATH.
 func TestSaysWhoseChangeCameMeanwhile(t *testing.T) {
@@ -1041,8 +1045,8 @@ func (one *departure) meets(
 	return change
 }
 
-// theft is what the thief wrote: a lock with the right name and another commit, a key of their
-// own that enters, and one that opens the secrets.
+// theft is what the thief wrote: a lock with the right name and another commit, a key of their own
+// that enters, and one that opens the secrets.
 func theft(t *testing.T, before, files map[string]string) *departure {
 	t.Helper()
 

@@ -58,8 +58,7 @@ type parting struct {
 	Went []string `json:"went"`
 	// Begun says whether the folder has a history.
 	Begun bool `json:"begun"`
-	// Wrote says whether the device could ever sign changes: each server gave it a door for
-	// them.
+	// Wrote says whether the device could ever sign changes: each server gave it a door for them.
 	Wrote bool `json:"wrote"`
 	// Alone says that the device is out here alone: nothing can be made of the folder since, so
 	// the others did not take that.
@@ -177,8 +176,8 @@ func (state *state) keys(ctx context.Context) (map[string]string, error) {
 	return keys, nil
 }
 
-// lacks is what changes in a state once a device is out of it with its keys: its files go, and
-// the person of each key gets another one.
+// lacks is what changes in a state once a device is out of it with its keys: its files go, and the
+// person of each key gets another one.
 func (state *state) lacks(
 	ctx context.Context,
 	name string,
@@ -196,8 +195,8 @@ func (state *state) lacks(
 	return files, err
 }
 
-// loses is the file of each person who has one of the keys, written again without it. One is
-// known by its name and by what it is: under another name it would still let in who holds it.
+// loses is the file of each person who has one of the keys, written again without it. One is known
+// by its name and by what it is: under another name it would still let in who holds it.
 func (state *state) loses(
 	ctx context.Context,
 	names, publics []string,
@@ -376,8 +375,8 @@ func (given *settings) hearing(
 	})
 }
 
-// tree is where the state that the owner approved is: the secrets and the servers work on that,
-// and not on what the folder holds by then.
+// tree is where the state that the owner approved is: the secrets and the servers work on that, and
+// not on what the folder holds by then.
 func (given *settings) tree() string { return filepath.Join(given.Cache, "tree") }
 
 func (given *settings) nix() *data.Nix {

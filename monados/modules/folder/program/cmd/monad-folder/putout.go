@@ -412,8 +412,8 @@ func (one *exit) puts(ctx context.Context, anyway bool) error {
 	return one.given.starts(ctx)
 }
 
-// reseals gives each device the secrets that are closed by now: a stop takes back none of them.
-// One that changed meanwhile, as by a new value, stays as it is.
+// reseals gives each device the secrets that are closed by now: a stop takes back none of them. One
+// that changed meanwhile, as by a new value, stays as it is.
 func (one *exit) reseals(ctx context.Context) error {
 	var newer paths
 	err := one.tells(context.WithoutCancel(ctx), resealsWord,

@@ -31,8 +31,8 @@ const (
 	comesIn   = ": comes in"
 )
 
-// settles agrees with the owner on one tree, which is then the folder of each device, and what
-// the secrets and the servers are made of. Nothing was done to either before.
+// settles agrees with the owner on one tree, which is then the folder of each device, and what the
+// secrets and the servers are made of. Nothing was done to either before.
 func (one *exit) settles(ctx context.Context) error {
 	word := &asking{}
 	word.Keys, word.Name = one.Went, one.name
@@ -100,8 +100,8 @@ func (one *exit) day(ctx context.Context) (time.Time, error) {
 	return day, nil
 }
 
-// shown is a tree that the owner says yes to, or an error. Each file that they want as it was
-// makes another one.
+// shown is a tree that the owner says yes to, or an error. Each file that they want as it was makes
+// another one.
 func (one *exit) shown(ctx context.Context, word *asking) error {
 	err := one.offers(ctx, word)
 	for err == nil && len(one.seen.Changed)+len(one.seen.Goes)+len(one.seen.Stays)+

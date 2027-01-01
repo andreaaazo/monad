@@ -57,8 +57,8 @@ type offer struct {
 	// lock
 	// of the tree, or none that this machine knows.
 	Base string `json:"base"`
-	// Changed are the files of the two that differ. With no base they are all, and with no day
-	// the ones that the device itself wrote.
+	// Changed are the files of the two that differ. With no base they are all, and with no day the
+	// ones that the device itself wrote.
 	Changed paths `json:"changed"`
 	// Mine are the ones of these that no other device has yet.
 	Mine paths `json:"mine"`
@@ -85,8 +85,9 @@ type offer struct {
 	// Missing are the ones of others that were there before the day, and that no name has in the
 	// tree.
 	Missing []string `json:"missing"`
-	// WentBack says that the clock of this machine did before that day: there may be more of
-	// them than changed since.
+	// WentBack says that the clock of this machine did before that day: there may be more of them
+	// than
+	// changed since.
 	WentBack bool `json:"wentBack"`
 }
 
@@ -97,8 +98,8 @@ type moved struct {
 	How string `json:"how"`
 }
 
-// paths are names of files. One may be no text, which JSON would write as another name: each
-// goes quoted.
+// paths are names of files. One may be no text, which JSON would write as another name: each goes
+// quoted.
 type paths []string
 
 // MarshalJSON is each of them, quoted.
@@ -126,8 +127,9 @@ func (paths *paths) UnmarshalJSON(content []byte) error {
 	return err
 }
 
-// answer says whether the tree that the owner approved is the folder of each device now, and
-// else whose change came meanwhile, when it is of another device.
+// answer says whether the tree that the owner approved is the folder of each device now, and else
+// whose
+// change came meanwhile, when it is of another device.
 type answer struct {
 	By      []string `json:"by"`
 	IsGiven bool     `json:"isGiven"`
@@ -178,9 +180,9 @@ func offers(ctx context.Context, given *settings) error {
 	})
 }
 
-// approves makes the folder, here and on the others, the tree that the owner approved, and puts
-// it where the rest works. It says no when the folder is not the one that it was made from any
-// more: a look that signs meanwhile what the owner had written changes nothing of that.
+// approves makes the folder, here and on the others, the tree that the owner approved, and puts it
+// where the rest works. It says no when the folder is not the one that it was made from any more: a
+// look that signs meanwhile what the owner had written changes nothing of that.
 func approves(ctx context.Context, given *settings) error {
 	word := &approval{}
 
@@ -203,8 +205,8 @@ func approves(ctx context.Context, given *settings) error {
 	})
 }
 
-// reseals gives the folder, here and on the others, the secrets that were closed in the tree,
-// and says which it had newer by then.
+// reseals gives the folder, here and on the others, the secrets that were closed in the tree, and
+// says which it had newer by then.
 func reseals(ctx context.Context, given *settings) error {
 	word := &approval{}
 
@@ -241,9 +243,10 @@ func (word *approval) holds(ground *look.Ground) bool {
 	return ground.Last == word.Last
 }
 
-// gone is what goes with a device. A key is known by its name and by what it is, which for one
-// of SSH is its second word alone: who stole the device may have given one of its keys another
-// name since, and its name to a key of somebody else.
+// gone is what goes with a device. A key is known by its name and by what it is, which for one of
+// SSH is its second word alone: who stole the device may have given one of its keys another name
+// since, and
+// its name to a key of somebody else.
 type gone struct {
 	name string
 	// Keys are the ones of SSH, by their names, and publics what they are.
@@ -257,8 +260,8 @@ type gone struct {
 // held is who has each key, by what it is.
 type held map[string][]string
 
-// request is what makes a tree: the word of the owner, what went, and the folder before the day,
-// or none that this machine knows.
+// request is what makes a tree: the word of the owner, what went, and the folder before the day, or
+// none that this machine knows.
 type request struct {
 	*asking
 
@@ -314,8 +317,8 @@ func (state *state) asides(ctx context.Context, word *approval) error {
 	return err
 }
 
-// back takes each file that the owner wants as it was from the folder of before, as it was there
-// or not at all. What went with the device is in neither.
+// back takes each file that the owner wants as it was from the folder of before, as it was there or
+// not at all. What went with the device is in neither.
 func (state *state) back(ctx context.Context, word *request, found *offer) (err error) {
 	if found.Base, err = state.at(word.before).without(ctx, word.went); err != nil {
 		return err
@@ -380,8 +383,8 @@ func (state *state) before(ctx context.Context, word *request, found *offer) (er
 		from.signed(ctx, state.at(oldest), word, found))
 }
 
-// closed is each file of secrets that was closed in a copy of the tree, and the ones that are
-// not in the folder as they were in the tree: those stay, and the copy gets them.
+// closed is each file of secrets that was closed in a copy of the tree, and the ones that are not
+// in the folder as they were in the tree: those stay, and the copy gets them.
 func (state *state) closed(
 	ctx context.Context,
 	tree, here, copied string,
@@ -418,8 +421,8 @@ func replaces(file string, content []byte) error {
 	return place.Write(file, content, readable)
 }
 
-// compares makes the tree since a day: what the folder holds, with the files that the owner
-// wants back, on a lock that nobody else wrote.
+// compares makes the tree since a day: what the folder holds, with the files that the owner wants
+// back, on a lock that nobody else wrote.
 func (state *state) compares(ctx context.Context, word *request, found *offer) error {
 	var trusted []byte
 	if word.before != "" {
@@ -583,8 +586,9 @@ func (state *state) makes(ctx context.Context, word *request, found *offer) erro
 	return state.compares(ctx, word, found)
 }
 
-// misses finds the keys of SSH of others that are no more: who stole the device may have given
-// the name of one to another.
+// misses finds the keys of SSH of others that are no more: who stole the device may have given the
+// name
+// of one to another.
 func (state *state) misses(ctx context.Context, found *offer) error {
 	if found.Base == "" {
 		return nil
@@ -604,9 +608,10 @@ func (state *state) misses(ctx context.Context, found *offer) error {
 	return err
 }
 
-// named finds the keys of SSH that went. What the device had before the day is its own, by
-// whatever name, also when its owner gave it to another one too. What came since is its own
-// unless another name has it: then it stays, and the owner reads so.
+// named finds the keys of SSH that went. What the device had before the day is its own, by whatever
+// name, also when its owner gave it to another one too. What came since is its own unless another
+// name
+// has it: then it stays, and the owner reads so.
 func (state *state) named(
 	ctx context.Context,
 	oldest *state,
@@ -642,9 +647,9 @@ func (word *request) isIts(name string) bool {
 	return slices.Contains(word.Keys, name) || name == owner(name)+"/"+word.went.name
 }
 
-// isOfAnother says whether one of these names is of a key that the device had not.
-func (word *request) isOfAnother(names []string) bool {
-	return slices.ContainsFunc(names, func(name string) bool { return !word.isIts(name) })
+// others are the ones of these names that are of a key which the device had not.
+func (word *request) others(names []string) []string {
+	return slices.DeleteFunc(slices.Clone(names), word.isIts)
 }
 
 // keeps says whether a key that the file of the device ever said is its own, and notes who has
@@ -754,9 +759,10 @@ func (state *state) enterers(ctx context.Context) (held, error) {
 	return each, err
 }
 
-// signed finds the keys by which the device signed, in each version of its file, and the files
-// by which another has a key that it had: the file of a stolen device says what its thief wrote,
-// so one that another had before is of that one.
+// signed finds the keys by which the device signed, in each version of its file, and the files by
+// which
+// another has a key that it had: the file of a stolen device says what its thief wrote, so one that
+// another had before is of that one.
 func (state *state) signed(
 	ctx context.Context,
 	oldest *state,
@@ -782,8 +788,8 @@ func (state *state) signed(
 	for _, content := range said {
 		signs, others := device.Keys(content)
 		for _, key := range append(others, signs) {
-			isIts := !word.isOfAnother(people[bare(key)]) &&
-				word.keeps(key, then[key], now[key], found)
+			had := slices.Concat(then[key], word.others(people[bare(key)]))
+			isIts := word.keeps(key, had, now[key], found)
 			if isIts && key == signs {
 				word.went.signers = append(word.went.signers, key)
 			}
@@ -888,8 +894,8 @@ func (state *state) without(ctx context.Context, went *gone) (string, error) {
 	return state.History.With(ctx, state.of, files)
 }
 
-// moves is how a server is not where it was, or nothing. One of which nothing is said any more
-// is still there.
+// moves is how a server is not where it was, or nothing. One of which nothing is said any more is
+// still there.
 func (server *server) moves(now *server) string {
 	switch {
 	case now.Address == "":

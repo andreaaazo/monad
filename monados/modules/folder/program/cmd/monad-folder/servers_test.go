@@ -8,6 +8,7 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -16,6 +17,7 @@ import (
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/data"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
@@ -36,6 +38,8 @@ const (
 	has = " has the version of the folder already. It asks your password there, to say whether " +
 		"it " +
 		"stays.\n"
+	shuts = " first takes no more files from any device, until it starts again. It asks " +
+		"your password there.\n"
 	notYet = ": its version is not confirmed: a restart may bring back the one before\n"
 	takes  = " takes the version that your folder makes now. It asks your password there twice: " +
 		"to " +
@@ -47,13 +51,15 @@ const asStop = `kill -INT $PPID
 	waits=0
 	while [ $waits -lt 3000000 ]; do waits=$((waits + 1)); done`
 
-// asSSH stands for ssh: vader has the version once nh gave it, and does not answer at first,
-// then has something left to type; back never keeps it, though it has nothing left to type.
+// asSSH stands for ssh: vader has the version once nh gave it, and does not answer at first, then
+// has something left to type; back never keeps it, though it has nothing left to type.
 const asSSH = `all=$*
 file=${all#*UserKnownHostsFile=}
 at=$(echo "$all" | grep -o 'alice@[^ ]*')
 echo "knows $at $(cat "${file%% *}")" >>FOLDER/log
 case $all in
+*'198.51.100.2 sudo sh -c '*) echo 'chown: no' >&2; exit 1 ;;
+*' sudo sh -c '*) ;;
 *'192.0.2.1 sudo monad-boot stays')
 	echo again >>FOLDER/said
 	case $(grep -c again FOLDER/said) in
@@ -104,28 +110,48 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	cloud, nobody, key := stands("vader", "192.0.2.1"), stands("nobody", "192.0.2.4"),
 		stands("key", "192.0.2.5")
 	cloud.Cloud, nobody.User, key.Identity = true, "", "ssh-ed25519 A\nB"
-	printed, err := one.goes(strings.Repeat("yes\n", 5)+"\n", stands("off", "192.0.2.3"), cloud,
-		stands("r2d2", "192.0.2.2"), stands("wrong", "-oProxyCommand=x"),
-		stands("zone", "fe80::1%eth0"), key, stands("torn", ""), nobody,
-		stands("strange", "192.0.2.4"), stands("fails", "192.0.2.7"), stands("tried", "192.0.2.8"),
-		stands("back", "192.0.2.6"), stands("six", "2001:db8::1"))
+	printed, err := one.goes(
+		strings.Repeat("yes\n", 5)+"\n",
+		stands("off", "192.0.2.3"),
+		cloud,
+		stands("r2d2", "192.0.2.2"),
+		stands("wrong", "-oProxyCommand=x"),
+		stands("zone", "fe80::1%eth0"),
+		key,
+		stands("torn", ""),
+		nobody,
+		stands(
+			"strange",
+			"192.0.2.4",
+		),
+		stands("held", "198.51.100.2"),
+		stands("fails", "192.0.2.7"),
+		stands("tried", "192.0.2.8"),
+		stands("back", "192.0.2.6"),
+		stands("six", "2001:db8::1"),
+	)
 	twice := takes + "nh on the terminal\nnh on the terminal\n\n"
 	tells := func(name, address string) string {
 		return name + strings.Replace(restart, "192.0.2.1", address, 1) + confirm + wait
 	}
-	want := "\nr2d2" + has + "\nr2d2" + good + "\nvader" + twice + "fails" + takes +
+	want := "\n" + strings.Join(
+		[]string{"vader", "held", "fails", "tried", "back", "six", ""}, shuts+"\n",
+	)
+	want = strings.Replace(want, "\n\nfails", "\nchown: no\n\nfails", 1)
+	want += "r2d2" + has + "\nr2d2" + good + "\nvader" + twice + "fails" + takes +
 		"nh on the terminal\n\ntried" + twice + "back" + twice + "six" + twice + "vader" +
 		restart + console + confirm + wait + "\nvader does not answer yet, or not as " +
-		"itself.\n" + wait +
-		"monad-boot: type it\n" + wait + "\nvader" + good + "\n" + tells("tried", "192.0.2.8") +
-		"\n" + tells("back", "192.0.2.6") + "\n" + tells("six", "2001:db8::1") +
-		"\nNot updated:\n  off: ssh says: no route\n  " + strings.Join(
-		[]string{"wrong", "zone", "key", "torn", "nobody"}, ": "+byHand+"\n  ",
-	) + ": " + byHand +
-		"\n  strange: strange does not evaluate: error: none\n  fails: nh os test did not end " +
-		"well, as it says above\n  tried: it does not say whether the version stays: enter it, " +
-		"and do what its greeting says\n  back: it went back to the version before, which lets " +
-		"in who went out\n  six" + notYet + "monad-folder: some servers are not updated\n"
+		"itself.\n" + wait + "monad-boot: type it\n" + wait + "\nvader" + good + "\n" +
+		tells("tried", "192.0.2.8") + "\n" + tells("back", "192.0.2.6") + "\n" +
+		tells("six", "2001:db8::1")
+	hand := strings.Join([]string{"wrong", "zone", "key", "torn", "nobody"}, ": "+byHand+"\n  ")
+	want += "\nNot updated:\n  off: ssh says: no route\n  " + hand + ": " + byHand +
+		"\n  strange: strange does not evaluate: error: none\n  held: it may still take " +
+		"files from who went out, as it says above: " + wrong + "\n  fails: nh os test did " +
+		"not end well, as it says above: " + wrong + "\n  tried: it does not say whether the " +
+		"version stays: enter it, and do what its greeting says\n  " +
+		"back: it went back to the version before, which lets in who went out\n  six" + notYet +
+		"monad-folder: some servers are not updated\n"
 	if err == nil || printed != want {
 		t.Fatalf("it says\n%s\nand not\n%s: %v", printed, want, err)
 	}
@@ -157,9 +183,61 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	}
 }
 
-// TestAStopSaysWhichServersAreLeft is one that comes while a server takes its version, and one
-// that comes while a server is asked whether it keeps the one that it has: each says what is
-// true of it, and one that was left before keeps its own reason.
+// TestAServerIsShutBeforeItsUpdate is the step that root types there, run on a folder of this test:
+// nobody enters any more, then who is in it ends, and nothing that is there goes.
+func TestAServerIsShutBeforeItsUpdate(t *testing.T) {
+	t.Parallel()
+
+	for name, tried := range map[string]struct {
+		chmod string
+		pkill string
+		ends  int
+	}{
+		"with who is in it":    {chmod: "0", ends: 0, pkill: "0"},
+		"with nobody in it":    {chmod: "0", ends: 0, pkill: "1"},
+		"with who stays in it": {chmod: "0", ends: 1, pkill: "3"},
+		"with no room":         {chmod: "5", ends: 5, pkill: "0"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			home := t.TempDir()
+			account := "../.." + home + "/place"
+			trial.Fill(t, home, map[string]string{"place/sealed/copy": "the last"})
+			ran, ends := runsAt(t, home, account, map[string]string{
+				"chmod": tried.chmod, "pkill": tried.pkill, "sleep": "0",
+			})
+			want := "chmod g+w /var/lib/" + account + "\nsleep 1\npkill -KILL -u " + account + "\n"
+			if ran != want || ends != tried.ends {
+				t.Errorf("it ends with %d, and runs\n%s", ends, ran)
+			}
+			held, err := os.ReadFile(home + "/place/sealed/copy")
+			if err != nil || string(held) != "the last" {
+				t.Errorf("the copy is %s: %v", held, err)
+			}
+		})
+	}
+}
+
+// TestAServerWithNoAccountHasNothingToShut is one of a version that carried no folder yet.
+func TestAServerWithNoAccountHasNothingToShut(t *testing.T) {
+	t.Parallel()
+
+	home := t.TempDir()
+	ran, ends := runsAt(
+		t,
+		home,
+		"../.."+home+"/none",
+		map[string]string{"chmod": "0", "pkill": "0"},
+	)
+	if ran != "" || ends != 0 {
+		t.Errorf("it ends with %d, and runs\n%s", ends, ran)
+	}
+}
+
+// TestAStopSaysWhichServersAreLeft is one that comes while a server takes its version, and one that
+// comes while a server is asked whether it keeps the one that it has: each says what is true of it,
+// and one that was left before keeps its own reason.
 func TestAStopSaysWhichServersAreLeft(t *testing.T) {
 	t.Parallel()
 
@@ -307,8 +385,7 @@ func fleets(t *testing.T) *fleet {
 	return one
 }
 
-// goes is the round, as root starts it: with no more in its environment, and what the person
-// types.
+// goes is the round, as root starts it: with no more in its environment, and what the person types.
 func (one *fleet) goes(types string, servers ...*server) (string, error) {
 	one.t.Helper()
 
@@ -320,7 +397,7 @@ func (one *fleet) goes(types string, servers ...*server) (string, error) {
 	if err != nil {
 		one.t.Fatal(err)
 	}
-	file := write(one.t, &settings{Cache: "/the/cache"})
+	file := write(one.t, &settings{Cache: "/the/cache", Carry: meet.Door{Account: "monad-folder"}})
 	runs := exec.CommandContext(one.t.Context(), self, file, updatesWord, string(which))
 	runs.Env = []string{
 		"PATH=" + one.folder + "/nh:" + one.folder + "/ssh:" + one.folder + "/nix",
@@ -332,6 +409,39 @@ func (one *fleet) goes(types string, servers ...*server) (string, error) {
 	}
 
 	return string(printed), err
+}
+
+// runsAt runs the step for an account whose folder is this one, with programs that end as they are
+// told: what it ran, and how it ended.
+func runsAt(
+	t *testing.T,
+	home, account string,
+	tools map[string]string,
+) (ran string, ends int) {
+	t.Helper()
+
+	trial.Fill(t, home, map[string]string{"log": ""})
+	for tool, code := range tools {
+		trial.Fill(t, home, map[string]string{
+			"bin/" + tool: "#!/bin/sh\necho \"" + tool + " $*\" >>" + home + "/log\nexit " +
+				code + "\n",
+		})
+		if err := os.Chmod(home+"/bin/"+tool, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	runs := exec.CommandContext(t.Context(), "sh", "-c", fmt.Sprintf(shut, account))
+	runs.Env = []string{"PATH=" + home + "/bin:" + os.Getenv("PATH")}
+	said, err := runs.CombinedOutput()
+	if runs.ProcessState == nil || len(said) > 0 {
+		t.Fatalf("it says %s: %v", said, err)
+	}
+	told, err := os.ReadFile(home + "/log")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return string(told), runs.ProcessState.ExitCode()
 }
 
 // told is each line that a program was called with.

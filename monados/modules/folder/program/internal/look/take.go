@@ -23,8 +23,8 @@ import (
 
 var errTwice = errors.New("another device has the same key")
 
-// haltError is a fault of this machine while it brings something in: nothing goes on over that.
-// Any other one, over what a device gave, is of that device, and the look goes on to the next.
+// haltError is a fault of this machine while it brings something in: nothing goes on over that. Any
+// other one, over what a device gave, is of that device, and the look goes on to the next.
 type haltError struct{ why error }
 
 // stayError is a change of another device that is not taken, with the reason that the owner
@@ -242,9 +242,10 @@ func (look *Look) join(
 	return nil, err
 }
 
-// joined is what the folder gets: the change of the other device when it holds all of ours, and
-// nothing that a thief took out is missing there, or a join of the two. Two devices that made
-// the same of the same agree on one of their changes, by its name.
+// joined is what the folder gets: the change of the other device when it holds all of ours,
+// and nothing that a thief took out is missing there, or a join of the two. Two devices that made
+// the same of the same agree on one of their
+// changes, by its name.
 func (look *Look) joined(
 	ctx context.Context,
 	held *rights.Rights,
@@ -490,8 +491,8 @@ func (look *Look) saysNobody(
 }
 
 // step brings in one change, and says whether there may be more. A commit by hand that the
-// machine does not keep yet goes first: nothing comes over it, but who was put out elsewhere
-// gets nothing more from here.
+// machine does not keep yet goes first: nothing comes over it, but who was put out elsewhere gets
+// nothing more from here.
 func (look *Look) step(ctx context.Context, taking *taking, next nexts) (bool, error) {
 	tips, err := look.History.Tips(ctx)
 	if err != nil {
