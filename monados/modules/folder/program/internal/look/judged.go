@@ -13,6 +13,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
@@ -20,6 +21,8 @@ import (
 )
 
 const memory = "looked.json"
+
+var errKey = errors.New("it holds a private key")
 
 // Judge says which machines a folder makes, and which one this machine keeps.
 type Judge interface {
@@ -85,9 +88,9 @@ func (look *Look) judged(ctx context.Context, seen *looked, state string) (*verd
 
 	found := &verdict{}
 	if err = look.History.Export(ctx, state, copied); err == nil {
-		found.Makes, err = look.Judge.Makes(ctx, copied)
+		found.Makes, err = look.makes(ctx, copied)
 	}
-	if errors.Is(err, judge.ErrMachine) {
+	if errors.Is(err, judge.ErrMachine) || errors.Is(err, errKey) || errors.Is(err, fs.ErrInvalid) {
 		found.Wrong, err = err.Error(), nil
 	}
 	if failed := errors.Join(err, os.RemoveAll(copied)); failed != nil {
@@ -96,6 +99,19 @@ func (look *Look) judged(ctx context.Context, seen *looked, state string) (*verd
 	seen.Judged[state] = found
 
 	return found, look.keep(seen)
+}
+
+// makes is what a copy of the folder makes. One with a private key makes nothing.
+func (look *Look) makes(ctx context.Context, copied string) (map[string]string, error) {
+	held, err := privates(copied)
+	if err != nil {
+		return nil, err
+	}
+	if len(held) > 0 {
+		return nil, fmt.Errorf("%w: %s", errKey, strings.Join(held, ", "))
+	}
+
+	return look.Judge.Makes(ctx, copied)
 }
 
 func (look *Look) keep(seen *looked) error {
