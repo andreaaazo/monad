@@ -24,6 +24,7 @@ func TestTheWholeProgram(t *testing.T) {
 	device.Write("flake.nix", "{ }\n")
 	system := filepath.Join(device.State, "system")
 	err := errors.Join(os.WriteFile(system, nil, files),
+		os.WriteFile(filepath.Join(device.State, "meets"), []byte(meets+"\n"), files),
 		os.Mkdir(filepath.Join(device.State, "index-1"), 0o700))
 	if err != nil {
 		t.Fatal(err)
@@ -34,7 +35,8 @@ func TestTheWholeProgram(t *testing.T) {
 
 	given := settings{
 		Agent: device.Agent, Cache: t.TempDir(), Folder: device.Folder, Host: "desk", Kept: system,
-		Run: t.TempDir(), State: device.State,
+		Meets: filepath.Join(device.State, "meets"), Person: "alice", Run: t.TempDir(),
+		State: device.State,
 	}
 	for range 2 {
 		if err = run(t.Context(), []string{write(t, &given), "look"}); err != nil {
@@ -82,13 +84,13 @@ func TestSaysThatALookWasStopped(t *testing.T) {
 		word, code, status, said string
 		fails                    bool
 	}{
-		{stops, "exited", "0", before, false},
-		{stops, "exited", "1", before, false},
-		{stops, "exited", "2", "The folder could not be looked at: " +
+		{"stopped", "exited", "0", before, false},
+		{"stopped", "exited", "1", before, false},
+		{"stopped", "exited", "2", "The folder could not be looked at: " +
 			"it was stopped before its end: exited, 2", true},
-		{stops, "killed", "KILL", "The folder could not be looked at: " +
+		{"stopped", "killed", "KILL", "The folder could not be looked at: " +
 			"it was stopped before its end: killed, KILL", true},
-		{looks, "", "", before, true},
+		{"look", "", "", before, true},
 	} {
 		t.Setenv("EXIT_STATUS", ended.status)
 		t.Setenv("EXIT_CODE", ended.code)
@@ -96,7 +98,7 @@ func TestSaysThatALookWasStopped(t *testing.T) {
 			t.Fatal(err)
 		}
 		ctx, stop := context.WithCancel(t.Context())
-		if ended.word == looks {
+		if ended.word == "look" {
 			stop()
 		}
 		err := run(ctx, []string{write(t, &given), ended.word})

@@ -1,0 +1,318 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Package meet makes this device and the others of its owner visit each other: each takes
+// what the others give, and nobody writes on another.
+//
+//nolint:gosec,maintidx,wrapcheck // The names are of this program, and each error says them.
+package meet
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"syscall"
+	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/tunnel"
+)
+
+const (
+	anew     = time.Hour
+	asked    = "meeting.json"
+	largest  = 64 << 10
+	long     = 7 * 24 * time.Hour
+	private  = 0o600
+	readable = 0o644
+	seen     = "visits.json"
+)
+
+// ErrRequest says that the file of a request holds none.
+var ErrRequest = errors.New("what was asked does not read")
+
+var machine = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9_-]{0,61}[A-Za-z0-9])?$`)
+
+// Meet is this device among the others of its owner.
+type Meet struct {
+	// History is the one of the folder.
+	History *history.History
+	// Address is where another device is, by its key.
+	Address func(public string) string
+	// Agent is the socket of the agent that holds the key of this device.
+	Agent string
+	// Called is where the call keeps whom it looked for.
+	Called string
+	// Host is this machine.
+	Host string
+	// Interface is the one that the others are behind.
+	Interface string
+	// Key is the public half of the key of this device.
+	Key string
+	// Root is the one of the system.
+	Root string
+	// Run is where a visit is asked for.
+	Run string
+	// State is where the program keeps what it saw.
+	State string
+	// Port is where the others give.
+	Port int
+}
+
+// Meeting is what a visit asks of the call before it.
+type Meeting struct {
+	// Peers are the keys of the others.
+	Peers []string `json:"peers"`
+	// Back says that it only gives back the visit of another, which gives back none.
+	Back bool `json:"back"`
+}
+
+// visits is what the last visits found.
+type visits struct {
+	At time.Time `json:"at"`
+	// Failed is why nothing came from a device that is there.
+	Failed map[string]string    `json:"failed"`
+	Heard  map[string]time.Time `json:"heard"`
+	Told   string               `json:"told"`
+	Missed []string             `json:"missed"`
+	// Closed says that this machine had no tunnel to look for the others.
+	Closed bool `json:"closed"`
+}
+
+// among is what the folder says of the other devices.
+type among struct {
+	// The tip is the last change that they are given, or nothing before the first.
+	tip    string
+	others []other
+	// Wrong is what the owner has to know of them.
+	wrong []notice.Notice
+}
+
+// other is another device that this one meets.
+type other struct {
+	*device.Device
+
+	name string
+}
+
+// Begin takes what was asked, so that what is asked from now on starts another visit. A
+// request that stays would start one at once, for ever: then it waits a minute.
+func Begin(ctx context.Context, run string) (*Meeting, error) {
+	file := filepath.Join(run, asked)
+	meeting, err := Asked(file)
+	if removeErr := os.Remove(file); removeErr != nil && !errors.Is(removeErr, fs.ErrNotExist) {
+		select {
+		case <-ctx.Done():
+		case <-time.After(time.Minute):
+		}
+		err = errors.Join(err, removeErr)
+	}
+
+	return meeting, err
+}
+
+// Asked reads what was asked. Who reads it may have rights that the person who wrote it
+// has not: so it follows no link, waits for nobody, and repeats nothing of a file that is
+// no request.
+func Asked(file string) (*Meeting, error) {
+	opened, err := os.OpenFile(file, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return nil, fmt.Errorf("what was asked: %w", err)
+	}
+	defer opened.Close() //nolint:errcheck // It was only read.
+
+	meeting := &Meeting{}
+	content, err := io.ReadAll(io.LimitReader(opened, largest))
+	if err != nil || json.Unmarshal(content, meeting) != nil {
+		return nil, ErrRequest
+	}
+
+	return meeting, nil
+}
+
+// Ask asks for a visit when there is a need for one: a change that the others do not
+// have, a network where they were not looked for, or an hour without any.
+func (meet *Meet) Ask(ctx context.Context) error {
+	among, err := meet.among(ctx)
+	if err != nil || len(among.others) == 0 {
+		return err
+	}
+	links, err := tunnel.Links(meet.Root)
+	if err != nil {
+		return err
+	}
+	last, peers := meet.remember(), among.keys()
+	age := time.Since(last.At)
+	if last.Told == among.tip && age >= 0 && age < anew &&
+		!tunnel.Remember(meet.Called).Unasked(links, peers) {
+		return nil
+	}
+
+	return write(filepath.Join(meet.Run, asked), &Meeting{Peers: peers})
+}
+
+// Notices are the devices that the owner believes alike, and that this one does not hear.
+func (meet *Meet) Notices(ctx context.Context) ([]notice.Notice, error) {
+	among, err := meet.among(ctx)
+	if err != nil {
+		return nil, err
+	}
+	last, said := meet.remember(), among.wrong
+	if last.Closed && len(among.others) > 0 {
+		return append(said, notice.Notice{
+			Kind: notice.Failed,
+			Text: "This machine cannot look for its other devices, so its folder may differ from " +
+				"theirs. Another WireGuard on port 51820 is the usual reason; to read it, type: " +
+				"journalctl --unit monad-folder-call --lines 5",
+		}), nil
+	}
+	for _, one := range among.others {
+		if why := last.Failed[one.name]; why != "" {
+			said = append(said, silent(device.Place(one.name), "This machine hears "+one.name+
+				", but takes nothing from it: "+why)...)
+		}
+		heard := last.Heard[one.name]
+		if slices.Contains(last.Missed, one.name) && time.Since(heard) > long {
+			said = append(said, silent(device.Place(one.name), meet.unheard(one.name, heard))...)
+		}
+	}
+
+	return said, nil
+}
+
+// among reads the other devices in the last change that they are given; a folder with no
+// history yet says them itself.
+func (meet *Meet) among(ctx context.Context) (*among, error) {
+	tips, err := meet.History.Tips(ctx)
+	if err != nil {
+		return nil, err
+	}
+	found := &among{tip: tips.Shared}
+	if state := tips.Shared; state != "" {
+		return found, meet.read(ctx, state, found)
+	}
+	here, err := meet.History.Here(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return found, meet.read(ctx, here, found)
+}
+
+// read adds each other device of a state of the folder.
+func (meet *Meet) read(ctx context.Context, state string, found *among) error {
+	files, err := meet.History.Files(ctx, state)
+	if err != nil {
+		return err
+	}
+	for _, file := range files {
+		name := device.Name(file)
+		if name == "" || name == meet.Host {
+			continue
+		}
+		content, contentErr := meet.History.Content(ctx, state, file)
+		if contentErr != nil {
+			return contentErr
+		}
+		one, wrong := judge(files, file, name, content)
+		found.wrong = append(found.wrong, wrong...)
+		if one != nil {
+			found.others = append(found.others, other{Device: one, name: name})
+		}
+	}
+
+	return nil
+}
+
+// remember is what the last visits found. What does not read is nothing: it costs one
+// visit more.
+func (meet *Meet) remember() *visits {
+	last := &visits{}
+
+	content, err := os.ReadFile(filepath.Join(meet.State, seen))
+	if err != nil || json.Unmarshal(content, last) != nil {
+		last = &visits{}
+	}
+	if last.Heard == nil {
+		last.Heard = make(map[string]time.Time)
+	}
+
+	return last
+}
+
+// unheard is what to do about a device that was not heard for long, or never.
+func (meet *Meet) unheard(name string, heard time.Time) string {
+	if heard.IsZero() {
+		return "This machine has never heard " + name + ". If " + name +
+			" does not have " + device.Place(meet.Host) + " in its folder yet, bring it there. " +
+			"Otherwise turn it on, on the same network: a Wi-Fi may keep its machines apart, so " +
+			"if they still do not hear each other, join them with a cable."
+	}
+
+	return "This machine last heard " + name + " on " + heard.Format(time.DateOnly) +
+		": their folders may differ since. Turn both on, on the same network, or join " +
+		"them with a cable."
+}
+
+func (meet *Meet) waiting() bool {
+	_, err := os.Stat(filepath.Join(meet.Run, asked))
+
+	return !errors.Is(err, fs.ErrNotExist)
+}
+
+// keys are the ones by which the others are met.
+func (among *among) keys() []string {
+	peers := make([]string, 0, len(among.others))
+	for _, one := range among.others {
+		peers = append(peers, one.Meets)
+	}
+	slices.Sort(peers)
+
+	return peers
+}
+
+// judge is the device of a file, unless none can meet it, and what to say of it.
+func judge(
+	files []string,
+	file, name string,
+	content []byte,
+) (one *device.Device, wrong []notice.Notice) {
+	one, err := device.Read(file, content)
+	switch {
+	case err != nil:
+		return nil, silent(file, "This machine cannot meet "+name+": "+err.Error())
+	case one.Meets == "":
+		return nil, nil
+	case !machine.MatchString(name):
+		return nil, silent(file, "This machine cannot meet "+name+": no machine has such a name")
+	case !slices.Contains(files, "people/"+one.Person+"/person.nix"):
+		return one, silent(file, "This machine meets "+name+", but "+file+" says that "+
+			one.Person+" uses it, who is not in people/")
+	default:
+		return one, nil
+	}
+}
+
+func write(file string, what any) error {
+	content, err := json.Marshal(what)
+	if err != nil {
+		return fmt.Errorf("%s: %w", file, err)
+	}
+
+	return place.Write(file, content, readable)
+}
+
+func silent(file, text string) []notice.Notice {
+	return []notice.Notice{{Files: []string{file}, Kind: notice.Silent, Text: text}}
+}

@@ -48,7 +48,7 @@ func (home *home) lets(other *home) {
 func (home *home) presents(other *home) {
 	home.Helper()
 
-	content, err := device.New(other.Key).Content()
+	content, err := (&device.Device{Signs: other.Key}).Content()
 	if err != nil {
 		home.Fatal(err)
 	}

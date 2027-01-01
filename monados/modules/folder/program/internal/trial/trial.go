@@ -31,10 +31,10 @@ const (
 type Device struct {
 	tb     testing.TB
 	secret string
-	Agent  string
-	Folder string
-	Key    string
-	State  string
+	Agent  string `json:"agent"`
+	Folder string `json:"folder"`
+	Key    string `json:"key"`
+	State  string `json:"state"`
 }
 
 // New is a device with an empty folder and a key of its own.
@@ -64,6 +64,21 @@ func New(tb testing.TB) *Device {
 	device.hold()
 
 	return device
+}
+
+// Fill writes files in a folder, each at its place.
+func Fill(tb testing.TB, folder string, contents map[string]string) {
+	tb.Helper()
+
+	for place, content := range contents {
+		file := filepath.Join(folder, place)
+		if err := os.MkdirAll(filepath.Dir(file), folders); err != nil {
+			tb.Fatal(err)
+		}
+		if err := os.WriteFile(file, []byte(content), files); err != nil {
+			tb.Fatal(err)
+		}
+	}
 }
 
 // Delete takes a file or a folder away.
@@ -162,13 +177,7 @@ func (device *Device) Signed(change, key string) bool {
 func (device *Device) Write(place, content string) {
 	device.tb.Helper()
 
-	file := filepath.Join(device.Folder, place)
-	if err := os.MkdirAll(filepath.Dir(file), folders); err != nil {
-		device.tb.Fatal(err)
-	}
-	if err := os.WriteFile(file, []byte(content), files); err != nil {
-		device.tb.Fatal(err)
-	}
+	Fill(device.tb, device.Folder, map[string]string{place: content})
 }
 
 func (device *Device) hold() {

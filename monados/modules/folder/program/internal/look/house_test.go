@@ -334,7 +334,8 @@ func enter(t *testing.T, one *trial.Device, name string) *home {
 
 	return &home{Device: one, name: name, stand: stand, tb: t, one: &look.Look{
 		Folder: one.Folder, History: one.History(t, name, "git"), Host: name, Judge: stand,
-		Key: one.Key, Limits: look.Limits{Hold: 50_000, Read: 10_000}, Run: t.TempDir(),
+		Own:    device.Device{Signs: one.Key},
+		Limits: look.Limits{Hold: 50_000, Read: 10_000}, Run: t.TempDir(),
 		State: one.State,
 	}}
 }
@@ -375,7 +376,7 @@ func house(t *testing.T, names ...string) []*home {
 func presents(tb testing.TB, key string) string {
 	tb.Helper()
 
-	content, err := device.New(key).Content()
+	content, err := (&device.Device{Signs: key}).Content()
 	if err != nil {
 		tb.Fatal(err)
 	}

@@ -132,7 +132,7 @@ func (look *Look) full(ctx context.Context, taking *taking) ([]notice.Notice, er
 	if err != nil {
 		return nil, err
 	}
-	count, most, name := signed[rights.Fingerprint(look.Key)], 0, ""
+	count, most, name := signed[rights.Fingerprint(look.Own.Signs)], 0, ""
 	for at, one := range signers {
 		made := signed[keys[at]]
 		count += made

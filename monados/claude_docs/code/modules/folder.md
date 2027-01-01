@@ -20,6 +20,7 @@ another device; `claude_docs/code/modules/folder/terminal.md`.
 | `key.nix` | the key of the device, and the agent that signs with it |
 | `look.nix` | the look: its unit, when it starts, its settings, the assertions |
 | `terminal.nix`, `terminal-test.nix` | what each new terminal says |
+| `tunnel-key.nix` | the tunnel's key |
 | `program/` | the program |
 | `tests.nix` | the unit tests: each unit whole |
 | `vm-test/` | `test:slice`: the key closed to the person, a switch, a terminal, a look killed, a change of another device, a power cut |
@@ -65,5 +66,5 @@ another device; `claude_docs/code/modules/folder/terminal.md`.
 
 ## Open points
 
-- No test fetches the sources of a lock inside the sandbox: the flake of the VM has no input. A trial with the same settings did.
-- What a minute costs a battery is not measured.
+- No test fetches a lock's sources inside the sandbox: the flake of the VM has none. A trial did.
+- Not measured: what a minute costs a battery.

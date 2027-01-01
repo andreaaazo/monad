@@ -9,5 +9,6 @@
     ./options.nix
     ./stick.nix
     ./terminal.nix
+    ./tunnel-key.nix
   ];
 }

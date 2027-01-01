@@ -83,6 +83,12 @@
       test-monad-folder = self'.packages.monad-folder.overrideAttrs {
         checkFlags = [ "-shuffle=on" ];
         doCheck = true;
+        preCheck = ''
+          export LD_PRELOAD=${pkgs.nss_wrapper}/lib/libnss_wrapper.so
+          export NSS_WRAPPER_GROUP=/etc/group
+          export NSS_WRAPPER_PASSWD=$TMPDIR/passwd
+          echo "nixbld:x:$(id --user):$(id --group)::$TMPDIR:$SHELL" >"$NSS_WRAPPER_PASSWD"
+        '';
         subPackages = [ ];
       };
       test-monad-guard = self'.packages.monad-guard.overrideAttrs {

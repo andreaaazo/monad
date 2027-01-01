@@ -26,7 +26,7 @@ func (history *History) Copied(
 	largest int64,
 ) (string, error) {
 	_, err := history.git.Text(ctx,
-		"fetch", quiet, "--no-tags", "--no-write-fetch-head", file, Shared+":"+copies+name)
+		fetch, quiet, noTags, noTrace, file, Shared+":"+copies+name)
 	if err != nil {
 		return "", fmt.Errorf("the history of a copy does not open: %w", err)
 	}

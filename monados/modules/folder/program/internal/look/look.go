@@ -54,8 +54,10 @@ type Look struct {
 	Run string
 	// Host is this machine.
 	Host string
-	// Key is the public half of the key that signs.
-	Key string
+	// Own is what the folder says of this device.
+	Own device.Device
+	// Others is what there is to say of the other devices.
+	Others []notice.Notice
 	// Limits is how much of the changes of others a look takes on.
 	Limits Limits
 }
@@ -80,7 +82,10 @@ func (look *Look) Once(ctx context.Context) error {
 		return err
 	}
 
-	return notice.Write(filepath.Join(look.State, notices), append(said, kept(aside, files)...))
+	return notice.Write(
+		filepath.Join(look.State, notices),
+		slices.Concat(said, kept(aside, files), look.Others),
+	)
 }
 
 func (look *Look) compare(
@@ -190,7 +195,7 @@ func (look *Look) heal(ctx context.Context, tips *history.Tips) error {
 	return place.Write(file, content, readable)
 }
 
-// present writes the file of this device, unless it is there with this key.
+// present writes the file of this device, unless it is there with these keys.
 func (look *Look) present() error {
 	file := filepath.Join(look.Folder, device.Place(look.Host))
 
@@ -199,10 +204,10 @@ func (look *Look) present() error {
 		return fmt.Errorf("the file of this device: %w", err)
 	}
 	own, err := device.Read(device.Place(look.Host), content)
-	if errors.Is(err, device.ErrVersion) || err == nil && own.Signs == look.Key {
+	if errors.Is(err, device.ErrVersion) || err == nil && own.Same(&look.Own) {
 		return err
 	}
-	content, err = device.New(look.Key).Content()
+	content, err = look.Own.Content()
 	if err != nil {
 		return err
 	}
