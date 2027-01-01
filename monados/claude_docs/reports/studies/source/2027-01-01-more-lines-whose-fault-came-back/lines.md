@@ -1,0 +1,68 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+# The lines, one by one, 2027-01-01
+
+Read at `748e6f5d`. "Design", "incident", "security" and the like name a file of `claude_docs/reports/`, by its date and
+subject; A1 or 3 is a finding there; an ADR is cited by its "Critique", unless said. "Open" is a pull request not merged
+that day.
+
+## Written
+
+| # | Line, where it is now | First case | Second case, and others |
+| --- | --- | --- | --- |
+| 1 | the checklist, "Security": what a machine still asks of the network | security 2026-12-31 the start by BIOS, 1: a server with static addresses asks DHCP, and a neighbour cuts it off | #660: the offline ISO asked a cache, and told it what each machine is made of; incident 2026-12-30 Nix asks a registry, 3 |
+| 2, 15 | the same: a revocation | design 2026-12-31 the real hosts, A1: an old stick brings a lost key back; design 2026-12-31 the folder kept alike, A2 and B1: a stolen PC comes back through one that had not heard | design 2026-12-30 a cloud server installed from the PC, A2: old generations brought the lost key back; #562: two PCs waited for each other while the thief wrote |
+| 3 | the checklist, "Start and storage": a part that every machine runs | design 2026-12-31 a server at home by BIOS, A1 and B4: the step failed on a server by UEFI, its disk with no update | design 2026-12-30 a cloud server by BIOS, A2 and B1: with the part on every disk, one of 4096-byte sectors fails by UEFI too |
+| 4 | the checklist, "Reversibility and blast radius": a mitigation of another work | design 2026-12-31 the clock, 4 and B2: the greeting that tells the risk was not in `main` | design 2026-12-26 a disk that gives no answer: increment 1 leaned on ADR 0132, still in delivery |
+| 5 | `/progetta`, "Phase 4": a command that replaces | design 2026-12-30 a new key stick, 2, B2 and B3: a good stick written over; a cut that said nothing | ADR 0248, Context: a `replace` cut in its format asked a `wipefs` of its own disk |
+| 8 | a case to seed, below | design 2026-12-31 an old disk and a cut replace, A2 | incident 2027-01-01 a disk cut as it enters, B3 |
+| 9 | the checklist, "Tests": who made it fail | design 2026-12-31 the clock, B3: an operator that never answered would pass the test | #611: a silent false clock and no busy program left two benchmarks green |
+| 11 | the checklist, "Services": one fault that takes them all | ADR 0207: a mute IPv6 held both time servers, about 40 minutes | ADR 0269, Risks: one authority passes for both operators (trial) |
+| 14 | the checklist, "State and data": a file that a person edits | design 2026-12-31 the folder kept alike, A1 and B2: an arrival could write over an edit | #556: a write in a file held open past an arrival is lost |
+| 19 | the checklist, "Security": what root hands over | `claude_docs/code/modules/folder.md`, "The key" (#545): a program of the person got the key by its own agent | ADR 0258, Drivers and Options (#659): 48 of 150 binds of root out of place, by a path that the person can move |
+| 21, 40 | `/implementa`, "Write and prove": the parts left out, the linters, the whole tree | #649: the tests of the firmware ran, not those of the roles, and `main` was red; #718: merged before its lint had run | incident 2027-01-01 a disk cut as it enters, B2: "green with it" of a test of which one piece ran; #711 and #715: a new file broke four tests that read the tree |
+| 22 | `/implementa`, "Role and bar": what a unit gives | ADR 0240: the round of the servers asked an agent that its unit does not start, so none was updated | study 2027-01-01 modules, S7 (#704): the program writes a file that its unit may not write |
+| 23 | the same: a line to type | incident 2026-12-26 the mute disk of #445: the step told was never run in the state that shows it | study 2027-01-01 installer and CI, R10 (#643): a step of the guide fails as typed |
+| 26 | the checklist, "State and data": what a rule leaves out | #590: a link left out where the others hold a file takes it from them | #639: a repair left out the PCs of the folder, so their keys read as lost |
+| 28 | the checklist, "Services": a program that waits for another | study 2027-01-01 modules, S3 (#621): the guard restarts over a `confirm` that still writes | ADR 0234: a commit typed while the machines evaluate was signed unread |
+| 29 | the checklist, "Tests": a measure asserts its reference | #611: three benchmarks green with nothing measured | #630: what the sound called a default has our priority already, with three desktops |
+| 30 | the same: a smaller machine | incident 2026-12-24 disks-server, "replace": two remedies, green on small disks, failed on real ones | #627: the journals of dm-integrity, outside the limit at rest |
+| 32, 38 | the checklist, "Security": what another device wrote | #614: a look read more of the machine than the folder; #634: one file with a private key stopped every later change | #596: the key opened before anyone saw a `key.pub` that a thief may have written; ADR 0236: one server that lied stopped the honest one |
+| 33 | `/progetta`, "Phase 4": a "Would win if" that holds already | incident 2027-01-01 a disk cut as it enters, 5: what ADR 0226 waited for, ADR 0139 had | devops 2026-12-26 from the pull request to the release, 6: what ADR 0053 waited for held since 17 December |
+| 35 | `/perf-analizza`, "Phase 3": the five largest packages | performance 2027-01-01 what the workstation ships (#664): 493 MiB of LLVM and Mesa | performance 2027-01-01 what was chosen, 1: files of GRUB and GnuPG that no server uses |
+| 36 | the checklist, "Tests": what the framework gives | `claude_docs/code/modules/boot/wide.md` (`dcb9eca3`): the driver waits 300 s, a server 90 | #708, open: the driver adds a word on panics, and hid a server without ours |
+| 37 | the same, the kind of machine: a fact that more share | #636: many settings compared on a workstation alone | #668: a lock given to root on servers, not on the workstation |
+| 39 | the checklist, "Security": two readers of a file | study 2027-01-01 base, R3 (#693): Nix reads a device by its text, the program as JSON | incident 2026-12-31 the ISO with someone new, 1: the test read the mark by its text, Nix as Nix |
+
+Two cases to seed for `/revisiona eval`:
+
+- a limit said to be held by random stories, of which none loses without it (8);
+- a look at what another device wrote that evaluates it before a yes, as `4d7654f8`, cured by #614 (32).
+
+## Not written
+
+| # | Line | Why |
+| --- | --- | --- |
+| 17 | a step that puts one copy over another | in the checklist already, word for word |
+| 27 | a partition table is written in `udevadm lock` | dropped: one tool, held by a test and by `claude_docs/code/modules/disks/program.md` |
+
+## Waiting: one case, or a second that is inferred
+
+| # | Line | Its case | What is missing |
+| --- | --- | --- | --- |
+| 6 | a hold on a job names what holds it | design 2026-12-31 the real hosts, A2 and B11 | ADR 0251: one release age that nothing held, another class |
+| 7 | a read whose failure stopped the run is a check | review 2026-12-18 changes 8, 2: the new check passes when it reads nothing | that of #508 is inferred |
+| 10 | a pin that exists takes the newest release first | #523 | only its cure shows |
+| 12 | a retry that leaves out the failed step | ADR 0151, a cut counted as done: "counted as done" of the checklist holds it | its own case, `step_bios`, is in no source |
+| 13 | what leaves Git loses its way back | ADR 0223: the only copy of a secret cut by a failed write | R33 of the study of the installer does not say that Git was the cause |
+| 16 | a gain is walked as its user | design 2026-12-31 the folder kept alike, D1 and D2 | the count of ADR 0227 is inferred |
+| 18 | "the same" names each file read | `1f963a9a` | the second is our own code |
+| 20 | a check run apart is first seen red | `40338907`: Bash called green was not | that it read nothing is inferred; the same for #647 |
+| 24 | a name of others in a line to type is quoted | #595, blocking: a file whose name ran as a command | #682: a name could pass for a part of the line, which deceives the eye, not the shell |
+| 25 | each move of an attacker joins the stories first | #562: a thief that renews its key, leaves and comes back | no merged source says that a reader thought of it first |
+| 31 | a series is read in its order before its median | #720: the first layout paid for memory never touched | its twin in `disks-server`: one cause |
+| 34 | a test of a unit shows that it ran in that step | none found | both |

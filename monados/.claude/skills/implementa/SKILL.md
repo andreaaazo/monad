@@ -46,8 +46,11 @@ Hold yourself to this:
   has a test for each state that must stop it, one it cannot read included.
 - A step written for the owner that does by hand what the code does behind checks keeps
   each of those checks, or runs that code.
-- A step the owner runs around the code, as a deploy, runs for real in its test: a file
-  edited in its place hides what that step waits for or fails on.
+- A step the owner runs around the code, as a deploy, or a line they are told to type, runs
+  for real in its test, from the state that shows it: a file edited in its place hides what
+  that step waits for or fails on.
+- A step that runs in a unit, or as another person, is tried with what that unit gives it
+  (PATH, agent, sockets, what it may write), never with what the test has.
 - A command checks all it may refuse before it changes anything: a refusal leaves the
   machine as it found it.
 - A command that runs part of another keeps each step the other runs around that part, or
@@ -130,7 +133,9 @@ Hold yourself to this:
   of `/revisiona` launches one, on the diff that fixes a blocking finding, or none.
 - Judge their findings, and fix within what was agreed each accepted one, blocking or
   important; a minor one only when it takes a line or two, else it goes into the handover.
-- Run the fast checks and the unit tests of "Commands" of `CLAUDE.md`, nothing longer.
+- Run the fast checks and the unit tests of "Commands" of `CLAUDE.md`, nothing longer. A run
+  of some parts names those left out, and why each may stay out: the linter of each language
+  that changed is at 0, and a file new or moved runs the tests that read the whole tree.
 
 ## Handover
 
