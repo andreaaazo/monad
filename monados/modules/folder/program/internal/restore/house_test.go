@@ -24,6 +24,14 @@ func (home *home) follows(other *home) {
 	home.Git("reset", "--quiet", "--hard")
 }
 
+// joins is a device that met another: one change holds what both did.
+func (home *home) joins(other *home) {
+	home.Git("fetch", "--quiet", other.State+"/history", shared+":refs/devices/"+other.name)
+	home.Git("-c", "gpg.format=ssh", "-c", "user.signingKey="+home.Secret(), "merge", "--quiet",
+		"--gpg-sign", "--message", "a join", "refs/devices/"+other.name)
+	home.Git("update-ref", shared, "HEAD")
+}
+
 // gives signs what the folder holds now.
 func (home *home) gives() {
 	home.Helper()

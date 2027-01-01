@@ -40,10 +40,10 @@ already holds stays as it is.
 It looks for a newer one on the servers that the copy names, which carry the folder
 sealed: an SSH key of yours, in the agent, enters them. One that does not answer
 only adds a line. Whoever had a PC of yours since the stick was last in may have
-written that newer one: so it says which devices changed it, and in which files, and
-asks. Only the answer no takes it: any other, or no terminal, takes the copy of the
-stick. When two copies changed apart it takes none, and names them: DEVICE is then
-the one that changed last the copy that you want.
+written that newer one: so it names the files that change, and asks. Only the answer
+no takes it: any other, or no terminal, takes the copy of the stick. When two copies
+changed apart it takes none, and names them: DEVICE is then the one that changed last
+the copy that you want.
 
 Exit status: 0 when the folder is back, 64 when the words are wrong, 65 when no
 copy is taken: the lines say why, and what to do.
@@ -70,11 +70,7 @@ func run(ctx context.Context, words []string, hears *os.File, out io.Writer) int
 
 		return exitUsage
 	}
-	given := &restore.Settings{
-		Age: "age", Agent: "SSH_AUTH_SOCK", Asks: asks(hears),
-		Folder: ".", From: words[0], Git: "git",
-		Keygen: "ssh-keygen", Of: strings.Join(words[1:], ""),
-	}
+	given := settings(words, hears)
 	if err := json.Unmarshal([]byte(os.Getenv("MONAD_FOLDER_DOOR")), &given.Door); err != nil {
 		log.Printf("how the servers are entered does not read: %v", err)
 
@@ -88,6 +84,13 @@ func run(ctx context.Context, words []string, hears *os.File, out io.Writer) int
 	}
 
 	return tells(out, strings.Join(said, "\n")+"\n")
+}
+
+func settings(words []string, hears *os.File) *restore.Settings {
+	return &restore.Settings{
+		Age: "age", Agent: "SSH_AUTH_SOCK", Asks: asks(hears), Folder: ".", From: words[0],
+		Git: "git", Keygen: "ssh-keygen", Of: strings.Join(words[1:], ""),
+	}
 }
 
 // asks is how a question reaches the person, or nothing with no terminal.

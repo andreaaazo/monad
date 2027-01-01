@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -41,6 +42,12 @@ esac
 		`"version": 1 }`
 )
 
+// stays is what is said when a server had more.
+const stays = "A server has changes that this one lacks. Nothing of them is taken.\nTo read " +
+	"them, type the command again today, in an empty folder, and answer no there. A day after a " +
+	"PC with monadOS has this folder, your servers drop them.\nIf another PC of yours still has " +
+	"the folder, first type on it, with the name of the lost one: sudo monad-folder put-out"
+
 // server is one that the folder of a device names, by a stand-in for the way in: which
 // commands it takes, and how sshd answers, the tests of a round say.
 type server struct {
@@ -65,20 +72,20 @@ func TestTakesTheNewestFromAServer(t *testing.T) {
 	}
 }
 
-// TestTakesTheStickUnlessThePersonIsSure is each answer that is no "no", and no terminal.
+// TestTakesTheStickUnlessThePersonIsSure is each answer that is no "no", and no terminal. The
+// question holds no word that who had a PC could write, but the names of files.
 func TestTakesTheStickUnlessThePersonIsSure(t *testing.T) {
 	stick, desk, name := robbed(t)
 	day := time.Now().Format(time.DateOnly)
-	devices := "bed (let in since), desk, thief (let in since)"
 	asked := "The newest copy on the stick is " + name + ": desk changed it on " + day + ".\nA " +
-		"server has a newer one. Since then " + devices + " changed the folder, in these files:\n" +
-		"  flake.nix\n  a?[2J\n  devices/bed.json\n  devices/thief.json\n  flake.lock\n  " +
-		person + "\nMay someone else have had one of these devices since " + day + ": " + devices +
-		"?\nType no only if you are sure: then the newer one is taken, with all that they " +
-		"wrote.\nAnything else takes the copy of the stick: "
-	safe := "Your folder is back, as desk changed it on " + day + ": " + name + ".\nNewer " +
-		"changes, by " + devices + ", stay on your servers, and nothing of them is taken. To " +
-		"read them later, type the command again in an empty folder, and answer no there."
+		"server has a newer one. It changes 7 files:\n  flake.nix\n  flake.lock\n  one of an odd " +
+		"name\n  one of an odd name\n  devices/bed.json\n  devices/thief.json\n  " + person +
+		"\nSince " + day +
+		", may someone else have had a PC of yours, one that you sold or threw away too?\nThe " +
+		"stick knows desk. Think also of one that came in later.\nType no only if you are sure: " +
+		"then the one of the server is taken, with all that they wrote.\nAnything else takes the " +
+		"copy of the stick: "
+	safe := "Your folder is back, as desk changed it on " + day + ": " + name + ".\n" + stays
 	for _, answer := range []string{"yes", "", "not that I know", "n"} {
 		folder := t.TempDir()
 		stick.answer, stick.asked = answer, ""
@@ -100,49 +107,118 @@ func TestTakesTheStickUnlessThePersonIsSure(t *testing.T) {
 	}
 }
 
-// TestTakesTheOneOfAServerOnTheWordOfThePerson is the same, when nobody else had them: another
+// TestTakesTheOneOfAServerOnTheWordOfThePerson is the same, when nobody else had a PC: another
 // lock is still no proof of the release that it names.
 func TestTakesTheOneOfAServerOnTheWordOfThePerson(t *testing.T) {
 	stick, desk, _ := robbed(t)
 	folder := t.TempDir()
 	stick.answer = " No\n"
-	stick.takes(folder, "Your folder is back, as bed, which desk let in, changed it on "+
-		time.Now().Format(time.DateOnly)+": what bed left on a server.\nIts flake.lock is not the "+
-		"one of the stick. Before anything else take the newest release. Type here: nix "+
-		"--extra-experimental-features 'nix-command flakes' flake update monad --flake path:.")
+	said, err := stick.take(folder)
+	if !strings.HasSuffix(said, ": what bed left on a server.\nIts flake.lock is not the one of "+
+		"the stick. Before anything else take the newest release. Type here: nix "+
+		"--extra-experimental-features 'nix-command flakes' flake update monad --flake path:.") {
+		t.Errorf("it says %q: %v", said, err)
+	}
 	content, err := os.ReadFile(filepath.Join(folder, "flake.nix"))
 	if err != nil || string(content) != desk.Read("flake.nix") {
 		t.Errorf("it took %q: %v", content, err)
 	}
 }
 
-// TestAsksForTheOneThatTheOwnerNamesToo is the command that two copies apart are given: the one
-// of the stick needs no question.
-func TestAsksForTheOneThatTheOwnerNamesToo(t *testing.T) {
+// TestManyFilesHideNone is a thief who writes thousands, so that the one that matters is gone
+// from the screen.
+func TestManyFilesHideNone(t *testing.T) {
+	stick, desk, server := served(t)
+	desk.Write("flake.nix", "of the owner\n")
+	desk.gives()
+	stick.copies(desk, early)
+	desk.Write("flake.nix", "of a thief\n")
+	for number := range 30 {
+		desk.Write("a/"+strconv.Itoa(number+10), "of a thief\n")
+	}
+	desk.gives()
+	server.holds(desk)
+	stick.takes(t.TempDir(), "")
+	if !strings.Contains(stick.asked, "It changes 31 files:\n  flake.nix\n  a/10\n") ||
+		!strings.Contains(stick.asked, "  a/28\n  and 11 more\nSince ") {
+		t.Errorf("it asks %q", stick.asked)
+	}
+}
+
+// TestAsksOfEachWayToOneOfAServer is the newest, and the one that two copies apart make the
+// owner name: one of a server is taken after the question alone, and what stays there is said.
+func TestAsksOfEachWayToOneOfAServer(t *testing.T) {
 	stick, desk, server := served(t)
 	bed := live(t, "bed")
 	desk.lets(bed)
 	bed.follows(desk)
-	bed.Write(person, "of bed\n")
+	bed.Write("only/bed", "of bed\n")
 	bed.gives()
 	server.holds(bed)
-	desk.Write(person, "of desk\n")
+	desk.Write("only/desk", "of desk\n")
 	desk.gives()
 	name := stick.copies(desk, early)
-	for _, one := range []struct{ device, answer, takes, asks string }{
-		{"desk", "", name, ""},
-		{"bed", "", name, "devices since"},
-		{"bed", "no", "what bed left on a server", "devices since"},
+	for _, one := range []struct{ device, answer, takes, asks, ends string }{
+		{"desk", "no", name, "", stays},
+		{"bed", "", name, "They differ in 2 files:\n  only/bed\n  only/desk\n", stays},
+		{
+			"bed", "no", "what bed left on a server", "Each holds what the other lacks.",
+			"with this in place of the stick: " + name + ".",
+		},
 	} {
 		stick.answer, stick.asked = one.answer, ""
 		given := stick.asks(t.TempDir())
 		given.Of = one.device
 		said, err := restore.Take(t.Context(), given)
-		if err != nil || !strings.Contains(said[0], ": "+one.takes+".") ||
-			(stick.asked == "") != (one.asks == "") || !strings.Contains(stick.asked, one.asks) {
+		if err != nil || !strings.HasSuffix(said[0], ": "+one.takes+".") ||
+			(stick.asked == "") != (one.asks == "") || !strings.Contains(stick.asked, one.asks) ||
+			!strings.HasSuffix(said[len(said)-1], one.ends) {
 			t.Errorf("%v: it asks %q, and says %q: %v", one, stick.asked, said, err)
 		}
 	}
+}
+
+// TestOneThatTheStickGoesOnFromAsksNothing is what a device left on a server before the stick was
+// last in: the copy there holds it.
+func TestOneThatTheStickGoesOnFromAsksNothing(t *testing.T) {
+	stick, desk, server := served(t)
+	server.holds(desk)
+	bed := live(t, "bed")
+	desk.lets(bed)
+	bed.follows(desk)
+	bed.Write(person, "of bed\n")
+	bed.gives()
+	name := stick.copies(bed, early)
+	given := stick.asks(t.TempDir())
+	given.Of = "desk"
+	said, err := restore.Take(t.Context(), given)
+	if err != nil || stick.asked != "" || said[len(said)-1] != "It is older than the copy of the "+
+		"stick, and lacks what changed after it: "+name+"." {
+		t.Errorf("it asks %q, and says %q: %v", stick.asked, said, err)
+	}
+}
+
+// TestCopiesApartThatAServerJoins are two on the stick: without the word of the person neither
+// is the newest, and the question says so.
+func TestCopiesApartThatAServerJoins(t *testing.T) {
+	stick, desk, server := served(t)
+	bed := live(t, "bed")
+	desk.lets(bed)
+	bed.follows(desk)
+	bed.Write("only/bed", "of bed\n")
+	bed.gives()
+	desk.Write("only/desk", "of desk\n")
+	desk.gives()
+	one, other := stick.copies(bed, early), stick.copies(desk, late)
+	desk.joins(bed)
+	server.holds(desk)
+	folder := t.TempDir()
+	stick.takes(folder, "")
+	if !strings.HasSuffix(stick.asked, "takes none of them, and says how to choose: ") {
+		t.Errorf("it asks %q", stick.asked)
+	}
+	stick.answer = ""
+	stick.refuses(restore.ErrApart, "Nothing is taken of what desk left on a server.", one, other)
 }
 
 // TestAServerThatIsOffOnlyAddsALine is one that gives nothing, one that says nothing,
@@ -299,7 +375,7 @@ func robbed(t *testing.T) (stick *stick, desk *home, name string) {
 	desk.gives()
 	name = stick.copies(desk, early)
 	thief, bed := live(t, "thief"), live(t, "bed")
-	for _, file := range []string{"flake.nix", "flake.lock", "a\x1b[2J"} {
+	for _, file := range []string{"flake.nix", "flake.lock", "a\x1b[2J", "a. Type no"} {
 		desk.Write(file, "of a thief\n")
 	}
 	desk.lets(thief)

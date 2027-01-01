@@ -59,7 +59,7 @@ func (taking *taking) newest(ctx context.Context, found *found) (*copied, error)
 	if len(ones) == 0 {
 		return nil, fmt.Errorf(after, strings.Join(taking.said, "\n"), ErrStranger)
 	}
-	stick := slices.Clone(ones)
+	stick := ones
 	if found.chosen == "" {
 		more, err := taking.more(ctx, ones)
 		if err != nil {
@@ -67,18 +67,30 @@ func (taking *taking) newest(ctx context.Context, found *found) (*copied, error)
 		}
 		ones = more
 	}
-	if ones = taking.changedBy(ones); len(ones) == 0 {
+	newest, err := taking.picked(ctx, ones)
+	if err == nil && newest.left {
+		newest, err = taking.trusted(ctx, stick, newest)
+	}
+	if err == nil && !newest.left {
+		err = taking.leftOut(ctx, newest, ones)
+	}
+
+	return newest, err
+}
+
+// picked is the copy whose history holds all the others, among those of the device that the
+// owner named, if they did.
+func (taking *taking) picked(ctx context.Context, ones []*copied) (*copied, error) {
+	ones = taking.changedBy(slices.Clone(ones))
+	if len(ones) == 0 {
 		return nil, fmt.Errorf(after, strings.Join(taking.said, "\n"), ErrOf)
 	}
 	newest, last, err := taking.latest(ctx, ones)
 	if err == nil && !last {
 		err = taking.apart(ones)
 	}
-	if err != nil || !newest.left {
-		return newest, err
-	}
 
-	return taking.safest(ctx, stick, newest)
+	return newest, err
 }
 
 // apart says all that the owner has to choose by: who made each copy, and whether another one

@@ -101,9 +101,9 @@ type taking struct {
 	known    map[string]string
 	// The change at which the list of the stick was written.
 	since string
+	said  []string
 	// What is left to say once the files are there.
-	next string
-	said []string
+	next []string
 }
 
 // Take puts the newest copy in the folder, and says which one it is.
@@ -131,11 +131,8 @@ func Take(ctx context.Context, settings *Settings) (said []string, err error) {
 		return nil, asItIs(err, found.stick, shown)
 	}
 	err = taking.place(ctx, newest)
-	if taking.next != "" {
-		taking.said = append(taking.said, taking.next)
-	}
 
-	return taking.said, err
+	return append(taking.said, taking.next...), err
 }
 
 // asItIs adds how a copy is opened with nothing of monad, where that is what is left to do.

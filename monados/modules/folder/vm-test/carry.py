@@ -236,8 +236,8 @@ def lose_the_pcs(desk: Pc, restore: str) -> None:
         ("nter passphrase", TYPED),
         ("Anything else takes the copy of the stick: ", "no"),
     )
-    if "desk, lap (let in since)?" not in said:
-        message = f"it does not ask who had each of the two: {said}"
+    if "may someone else have had a PC of yours" not in said:
+        message = f"it does not ask who had one: {said}"
         raise AssertionError(message)
     if "left on a server." not in said or "may have a newer" in said:
         message = f"the newest folder is not of a server: {said}"

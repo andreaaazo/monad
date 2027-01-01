@@ -10,159 +10,179 @@ import (
 	"context"
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
-	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
-	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
-	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/rights"
 )
 
 const (
 	// Root on each machine runs what this file names.
-	first = "flake.nix"
+	source = "flake.nix"
 	// Sure is the one answer that takes what a server had.
 	sure = "no"
 
 	question = `The newest copy on the stick is %[1]s: %[2]s changed it on %[3]s.
-A server has a newer one. Since then %[4]s changed the folder, in these files:
+%[4]s
   %[5]s
-May someone else have had one of these devices since %[3]s: %[4]s?
-Type no only if you are sure: then the newer one is taken, with all that they wrote.
-Anything else takes the copy of the stick: `
+Since %[3]s, may someone else have had a PC of yours, one that you sold or threw away too?
+The stick knows %[6]s. Think also of one that came in later.
+Type no only if you are sure: then the one of the server is taken, with all that they wrote.
+Anything else takes %[7]s: `
 
+	apart  = "A server has another one. Each holds what the other lacks. They differ in "
+	ahead  = "A server has a newer one. It changes "
+	choice = "none of them, and says how to choose"
+	lacks  = "What only the stick has is not in it. To see that, type the command again in an " +
+		"empty folder, with this in place of the stick: "
+	older  = "It is older than the copy of the stick, and lacks what changed after it: "
 	renews = "Its flake.lock is not the one of the stick. Before anything else take the newest " +
 		"release. Type here: nix --extra-experimental-features 'nix-command flakes' flake update " +
 		"monad --flake path:."
-	stays = "Newer changes, by %s, stay on your servers, and nothing of them is taken. To read " +
-		"them later, type the command again in an empty folder, and answer no there."
+	safe  = "the copy of the stick"
+	stays = `A server has changes that this one lacks. Nothing of them is taken.
+To read them, type the command again today, in an empty folder, and answer no there. ` +
+		`A day after a PC with monadOS has this folder, your servers drop them.
+If another PC of yours still has the folder, first type on it, with the name of the lost ` +
+		`one: sudo monad-folder put-out`
 )
 
-// safest is the newest copy, which a server had, or the one of the stick. Who had a device since
-// the stick was last in may have changed the folder by it, or let in another: no program can
-// tell, so the person is asked, and without their word the one of the stick is taken.
-func (taking *taking) safest(
+// plain is a name that can say nothing but a name.
+var plain = regexp.MustCompile(`^[A-Za-z0-9._/-]{1,120}$`)
+
+// trusted is the copy that is taken, when the one that was chosen came from a server. Who had a
+// PC of the owner since the stick was last in may have signed a change by it, or have let in
+// another: no program can tell, and each name that came in since may be one that they chose. So
+// the person is asked for what only they know, and without their word the stick is taken.
+func (taking *taking) trusted(
 	ctx context.Context,
 	stick []*copied,
-	newest *copied,
+	chosen *copied,
 ) (*copied, error) {
 	before, last, err := taking.latest(ctx, stick)
 	if err != nil {
 		return nil, err
 	}
-	files, err := taking.kept.Changed(ctx, before.change, newest.change)
+	isOlder, err := taking.kept.Follows(ctx, before.change, chosen.change)
 	if err != nil {
 		return nil, err
 	}
-	who, err := taking.suspects(ctx, before, newest)
-	if err != nil {
-		return nil, err
+	if isOlder {
+		taking.next = append(taking.next, older+before.name+".")
+
+		return chosen, nil
 	}
-	answer, err := taking.answer(ctx, before, files, who)
+	instead := safe
+	if !last {
+		instead = choice
+	}
+	isSure, err := taking.sure(ctx, before, chosen, instead)
 	switch {
 	case err != nil:
 		return nil, err
-	case strings.EqualFold(strings.TrimSpace(answer), sure):
-		if slices.Contains(files, history.Lock) {
-			taking.next = renews
-		}
-
-		return newest, nil
+	case isSure:
+		return chosen, nil
 	case !last:
+		taking.said = append(taking.said, "Nothing is taken of "+chosen.name+".")
+
 		return nil, taking.apart(stick)
 	}
-	taking.next = fmt.Sprintf(stays, who)
 
 	return before, nil
 }
 
-// answer asks on the terminal, if there is one.
-func (taking *taking) answer(
+// sure asks, and notes what is left to do with the one of the server.
+func (taking *taking) sure(
 	ctx context.Context,
-	before *copied,
-	files []string,
-	who string,
-) (string, error) {
-	if taking.Asks == nil {
-		return "", nil
+	before, chosen *copied,
+	instead string,
+) (bool, error) {
+	files, err := taking.kept.Changed(ctx, before.change, chosen.change)
+	if err != nil {
+		return false, err
 	}
-	slices.SortStableFunc(files, func(one, other string) int {
-		return cmp.Compare(rank(one), rank(other))
-	})
-	shown := make([]string, len(files))
-	for place, file := range files {
-		shown[place] = notice.Shown(file)
+	isAhead, err := taking.kept.Follows(ctx, chosen.change, before.change)
+	if err != nil || taking.Asks == nil {
+		return false, err
+	}
+	how := ahead
+	if !isAhead {
+		how = apart
+	}
+	answer, err := taking.Asks(ctx, fmt.Sprintf(question, before.name, before.by, before.day,
+		how+counted(files), shown(files),
+		strings.Join(slices.Compact(slices.Sorted(maps.Values(taking.known))), ", "), instead))
+	if err != nil || !strings.EqualFold(strings.TrimSpace(answer), sure) {
+		return false, err
+	}
+	if !isAhead {
+		taking.next = append(taking.next, lacks+before.name+".")
+	}
+	if slices.Contains(files, history.Lock) {
+		taking.next = append(taking.next, renews)
 	}
 
-	return taking.Asks(ctx, fmt.Sprintf(question, before.name, before.by, before.day, who,
-		strings.Join(shown, "\n  ")))
+	return true, nil
 }
 
-// suspects is each device that signed a change after a copy, or came in after it. One that the
-// list of the stick lacks has the name that it came in by, which it may have chosen itself.
-func (taking *taking) suspects(ctx context.Context, before, newest *copied) (string, error) {
-	signed, err := taking.kept.Signed(ctx, newest.change, "^"+before.change)
-	if err != nil {
-		return "", err
-	}
-	for _, key := range newest.keys {
-		if !slices.Contains(before.keys, key) {
-			signed[key]++
-		}
-	}
-	called, err := taking.everNamed(ctx, newest.change)
-	if err != nil {
-		return "", err
-	}
-	names := make([]string, 0, len(signed))
-	for key := range signed {
-		name := taking.known[key]
-		if name == "" {
-			name = cmp.Or(called[key], "a device with the key "+key) + " (let in since)"
-		}
-		names = append(names, name)
-	}
-	slices.Sort(names)
-
-	return strings.Join(names, ", "), nil
-}
-
-// everNamed is each name that a device ever had in the history of a change, by its key.
-func (taking *taking) everNamed(ctx context.Context, change string) (map[string]string, error) {
-	ever, err := taking.kept.Ever(ctx, change)
-	if err != nil {
-		return nil, err
-	}
-	files := make(map[string]string)
-	for file, objects := range ever {
-		if device.Name(file) == "" {
+// leftOut notes what a server has, and the copy that is taken lacks.
+func (taking *taking) leftOut(ctx context.Context, taken *copied, ones []*copied) error {
+	for _, one := range ones {
+		if !one.left {
 			continue
 		}
-		for object := range objects {
-			files[object] = file
+		holds, err := taking.kept.Follows(ctx, taken.change, one.change)
+		if err != nil {
+			return err
 		}
-	}
-	delete(files, "")
-	contents, err := taking.kept.Blobs(ctx, slices.Sorted(maps.Keys(files)))
-	if err != nil {
-		return nil, err
-	}
-	called := make(map[string]string)
-	for object, file := range files {
-		if one, unread := device.Read(file, contents[object]); unread == nil {
-			called[rights.Fingerprint(one.Signs)] = notice.Shown(device.Name(file))
+		if !holds {
+			taking.next = append(taking.next, stays)
+
+			return nil
 		}
 	}
 
-	return called, nil
+	return nil
 }
 
-// rank puts first the file that says what root runs.
+// rank puts the file first by which root builds each machine, then the one that says from what.
 func rank(file string) int {
-	if file == first {
-		return 0
+	if place := slices.Index([]string{source, history.Lock}, file); place >= 0 {
+		return place
 	}
 
-	return 1
+	return 2
+}
+
+func counted(files []string) string {
+	if len(files) == 1 {
+		return "one file:"
+	}
+
+	return strconv.Itoa(len(files)) + " files:"
+}
+
+// shown is the files as the person reads them: first the one by which root builds each machine.
+// Thousands would push it off the screen, and the name of one may be a sentence.
+func shown(files []string) string {
+	const most = 20
+
+	files = slices.SortedStableFunc(slices.Values(files), func(one, other string) int {
+		return cmp.Compare(rank(one), rank(other))
+	})
+	rest := len(files) - most
+	if rest > 0 {
+		files = append(files[:most:most], "and "+strconv.Itoa(rest)+" more")
+	}
+	lines := make([]string, len(files))
+	for place, file := range files {
+		lines[place] = file
+		if place < most && !plain.MatchString(file) {
+			lines[place] = "one of an odd name"
+		}
+	}
+
+	return strings.Join(lines, "\n  ")
 }

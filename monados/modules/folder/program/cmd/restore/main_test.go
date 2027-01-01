@@ -48,3 +48,30 @@ func TestHearsOneLine(t *testing.T) {
 		t.Errorf("stopped, it hears %q: %v", line, err)
 	}
 }
+
+// TestAsksOnATerminalAlone is a pipe, where nobody types, and the device that answers nothing.
+func TestAsksOnATerminalAlone(t *testing.T) {
+	t.Parallel()
+
+	reads, writes, err := os.Pipe()
+	null, nullErr := os.Open(os.DevNull)
+	if err = errors.Join(err, nullErr); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if failed := errors.Join(null.Close(), reads.Close(), writes.Close()); failed != nil {
+			t.Error(failed)
+		}
+	})
+	words := []string{"/the/stick", "the-device"}
+	if settings(words, reads).Asks != nil {
+		t.Error("it asks who types in a pipe")
+	}
+	given := settings(words, null)
+	if given.Asks == nil || given.From != words[0] || given.Of != words[1] {
+		t.Fatalf("on a terminal it is given %+v", given)
+	}
+	if answer, failed := given.Asks(t.Context(), "a question "); failed != nil || answer != "" {
+		t.Errorf("of who types nothing it hears %q: %v", answer, failed)
+	}
+}
