@@ -43,6 +43,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - chronyd clears that flag only with `rtcsync` (`sys_timex.c`), a line of free text that `network` gives: the slice asserts
   it, or each login would call a right clock wrong for ever. It matches the line as chronyd does (`conf.c`, `cmdparse.c`;
   trial): any case, any white space around it, no comment and no argument; nixpkgs' own match takes spaces before it alone.
+  Two limits: `-x` in `extraFlags` passes, though chronyd then leaves the clock alone, and an `rtcsync` that `include` reaches
+  is refused.
 - Its line shows the time of the machine with its zone, the `timeZone` of the host, so that a wrong one is seen at once, and
   a right one in UTC is not called wrong. The command shows the four servers and which was reached: `chronyd` and
   `systemd-resolved` write nothing of the cause (trial).

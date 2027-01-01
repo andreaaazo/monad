@@ -34,8 +34,8 @@ in
         message = "monad.health sends who reads that the clock is wrong to chronyc: enable monad.network.";
       }
       {
-        assertion = tellsTheKernel;
-        message = "monad.health asks the kernel whether the clock is right, and chronyd tells it only with rtcsync: add that line to services.chrony.extraConfig.";
+        assertion = !config.services.chrony.enable || tellsTheKernel;
+        message = "monad.health asks the kernel whether the clock is right, and chronyd tells it only with rtcsync: add that line to services.chrony.extraConfig, and set services.chrony.enableRTCTrimming = false.";
       }
     ];
 
