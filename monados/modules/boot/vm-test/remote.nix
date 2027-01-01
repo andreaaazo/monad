@@ -100,9 +100,7 @@ let
           -keyout "$out/key" -out "$out/certificate"
       '';
 
-  packages = {
-    inherit ((lib.importJSON ../../../flake.lock).nodes.nixpkgs.locked) narHash rev;
-  };
+  inherit ((lib.importJSON ../../../flake.lock).nodes.nixpkgs.locked) rev;
 
   nixpkgs = lib.findFirst (
     source: source == toString hostPkgs.path
@@ -118,7 +116,7 @@ let
       --directory ${repository} --transform 's|^[.]|monad|' .
     ln --symbolic ${newest}.tar.gz "$out/andreaaazo/monad/archive/${older}.tar.gz"
     tar --create --directory ${builtins.storeDir} ${baseNameOf nixpkgs} \
-      | gzip --fast >"$out/NixOS/nixpkgs/archive/${packages.rev}.tar.gz"
+      | gzip --fast >"$out/NixOS/nixpkgs/archive/${rev}.tar.gz"
   '';
 
   reaches = address: {
@@ -164,7 +162,7 @@ in
           nix = {
             enable = true;
             folder = false;
-            nixpkgs = packages;
+            leftovers = true;
             part = {
               fields = [ "sshKeys" ];
               files = {
@@ -174,8 +172,6 @@ in
               hosts.monados = ../../../tests/server.nix;
               people.alice = ./person.nix;
             };
-            sources = false;
-            tools = false;
           };
           secrets = {
             enable = true;
@@ -191,6 +187,8 @@ in
         nix.settings.substituters = lib.mkForce [ ];
 
         specialisation = lib.mkForce { };
+
+        system.nixos.revision = lib.mkOverride 40 rev;
 
         system.build = {
           next =
