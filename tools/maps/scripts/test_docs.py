@@ -35,6 +35,8 @@ GONE = object()
 Edits = dict[str, object] | object
 Tree = dict | list
 FAILED = "${{ failure() }}"
+JUDGED = "${{ needs.benchmark.outputs.speed == 'disks-server-judged' }}"
+NOT_JUDGED = "${{ contains(needs.benchmark.outputs.speed, '-not-judged-') }}"
 INSTALL = "../scripts/ci/raise-open-files 524288 -- task test:host"
 FEW_FILES = {"jobs.slices.steps.2.run": 'task test:slice -- "${SLICE}"'}
 WITH_A_KEY = {"KEY": "${{ secrets.KEY }}"}
@@ -414,6 +416,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             for edits in (
                 {"jobs.judged.name": "ISO"},
                 {"jobs.judged.if": "true"},
+                {"jobs.judged.if": JUDGED},
                 {"jobs.judged.steps.0.run": "exit 0"},
             )
         ),
@@ -423,6 +426,11 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             for edits in (
                 {"jobs.past.name": "ISO"},
                 {"jobs.past.if": "true"},
+                {
+                    "jobs.past.if": JUDGED.replace(
+                        "judged", "judged-past-common"
+                    )
+                },
                 {"jobs.past.steps.0.run": "exit 0"},
             )
         ),
@@ -431,6 +439,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             ({f"jobs.limits.{key}": value}, "nobody is asked for the limits")
             for key, value in (
                 ("env", {"A": "b"}),
+                ("if", NOT_JUDGED),
                 ("permissions.issues", "read"),
                 ("steps.-1.run", "scripts/ci/ask-for-limits --help"),
             )
