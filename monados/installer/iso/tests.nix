@@ -757,8 +757,8 @@ in
         ) kept
       )
       ++ lacks "Take the Keys of monadOS Out of the Firmware" [
-        "sbctl reset --partial db --cert-files ${keys}/keys/db/db.pem`"
-        "sbctl reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
+        "sbctl -- reset --partial db --cert-files ${keys}/keys/db/db.pem`"
+        "sbctl -- reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
       ];
     expected = [ ];
   };

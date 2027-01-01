@@ -2,12 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ config, lib, ... }:
 let
   cfg = config.monad.boot;
 in
@@ -24,14 +19,11 @@ in
       }
     ];
 
-    environment = {
-      etc."sbctl/sbctl.conf".text = builtins.toJSON {
-        bundles_db = "${cfg.keys}/bundles.json";
-        files_db = "${cfg.keys}/files.json";
-        guid = "${cfg.keys}/GUID";
-        keydir = "${cfg.keys}/keys";
-      };
-      systemPackages = [ pkgs.sbctl ];
+    environment.etc."sbctl/sbctl.conf".text = builtins.toJSON {
+      bundles_db = "${cfg.keys}/bundles.json";
+      files_db = "${cfg.keys}/files.json";
+      guid = "${cfg.keys}/GUID";
+      keydir = "${cfg.keys}/keys";
     };
 
     boot.loader.efi.canTouchEfiVariables = true;

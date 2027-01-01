@@ -129,7 +129,8 @@ func TestEnrollStopsWhereTheInstallationAsks(t *testing.T) {
 		},
 		"another monadOS": {
 			func(machine *owned) { machine.variables[dbVariable] += entry(t, "Database Key") },
-			"sudo sbctl reset --partial db --cert-files /persist/keys/sbctl/keys/db/db.pem\n",
+			"sudo nix run nixpkgs#sbctl -- reset --partial db" +
+				" --cert-files /persist/keys/sbctl/keys/db/db.pem\n",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
