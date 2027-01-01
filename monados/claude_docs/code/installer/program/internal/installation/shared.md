@@ -12,7 +12,7 @@ their files with it when it is erased. What a disk shares is read by `machine.md
 | What the disk to erase holds | What the installer does |
 | --- | --- |
 | a part of a btrfs, ZFS, RAID or LVM set that a disk that stays holds too | stops, and names both sides, each with its number or its place, and what it holds |
-| locked files (LUKS, dm-integrity), and so does a disk that stays | goes on: the last question names those that stay, as nobody can tell without the key whether they worked together |
+| what locked files (LUKS, dm-integrity) may hide of a set: either side is locked, and the other is too or holds a part of a set (`MayShare`) | goes on: the last question names the disks that stay, as nobody can tell without the key |
 | a set of its own, or one whose disks are all erased | nothing |
 | LVM whose group `pvs` does not tell | stops |
 
@@ -20,7 +20,9 @@ their files with it when it is erased. What a disk shares is read by `machine.md
   among the erased; `findPlace` on a cloud server.
 - It refuses, with no yes to go on: who needs nothing of the others unplugs them, or chooses them too.
 - On the ISO it runs twice: before the build, which takes minutes, and on the disks read again right before the last
-  question, so a disk plugged in meanwhile counts.
+  question, so a disk plugged in meanwhile counts. The stick is found again too: one whose name another disk took
+  meanwhile stops it.
+- A whole copy of a disk has its UUID, and counts as joined to it: rather one refusal too many. The words say so.
 - The words say first to copy the files: a disk unplugged from a set can lose them too.
 
 ## Open points

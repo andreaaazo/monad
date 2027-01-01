@@ -173,8 +173,9 @@ func TestBeginTouchesNothingUntilAllIsRight(t *testing.T) {
 		lookStep + ": " + broken + "  Fast, 1.0 TB, NVMe SSD\n     place: " + serverPlace +
 			"\n     holds now: btrfs\n" + loseAll + "  disk without a model, 50 GB, SSD or hard" +
 			" disk\n     place: /dev/disk/by-path/pci-0000:00:06.0\n     holds now: btrfs\n" +
-			"RAID, LVM, btrfs or ZFS joined them. Copy elsewhere first what you need of them," +
-			" then take\nthose that stay off the server, on the page of the provider.": func(
+			"RAID, LVM, btrfs or ZFS joined them, or one is a whole copy of another. Copy" +
+			" elsewhere first\nwhat you need of those that stay, then take them off the server," +
+			" on the page\nof the provider.": func(
 			tried *attempt,
 		) {
 			tried.replace("lsblk", `"partlabel": "disk-main-ESP"`, `"fstype": "btrfs", "uuid": "1"`)

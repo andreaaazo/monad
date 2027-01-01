@@ -18,17 +18,18 @@ import (
 const sharedFormat = `%w:
 TO ERASE:
 %sNOT ERASED, but can lose every file:
-%sRAID, LVM, btrfs or ZFS joined them. Copy elsewhere first what you need of them, then %s`
+%sRAID, LVM, btrfs or ZFS joined them, or one is a whole copy of another. Copy elsewhere first
+what you need of those that stay, then %s`
 
 const (
-	unplugText      = "unplug\nthose that stay, or choose them too. "
-	workstationText = "unplug\nthose that stay, or choose them too: a workstation takes two disks. "
-	detachText      = "take\nthose that stay off the server, on the page of the provider."
+	unplugText      = "unplug them, or choose them too. "
+	workstationText = "unplug them, or choose them too, up to two disks. "
+	detachText      = "take them off the server, on the page\nof the provider."
 )
 
 const hiddenFormat = `
-Locked files cannot be read from here: a disk to erase holds some, and so do these, not touched.
-If they worked together, as in a server, these can lose every file too:
+Locked files cannot be read from here, and hide whether a disk to erase worked together with
+these, which are not touched. If it did, as in a server, these can lose every file too:
 %s`
 
 var errShared = errors.New("a disk to erase was joined to others, which stay")
@@ -40,6 +41,11 @@ func (todo *job) checkShared(context.Context) error {
 		for _, held := range todo.plan.Server.Layout.Disks {
 			links = append(links, held.Device)
 		}
+		stick, findErr := todo.find(todo.stick.Link())
+		if findErr != nil {
+			return findErr
+		}
+		todo.stick = &stick
 	}
 	if chooseErr := todo.choose(links); chooseErr != nil {
 		return chooseErr
@@ -76,30 +82,28 @@ func (todo *job) spare(way string, tellAll func(disks []machine.Disk) string) er
 		},
 	)
 
-	broken, breaking := sharing(todo.untouched, erased), sharing(erased, todo.untouched)
+	broken := related(todo.untouched, erased, (*machine.Details).Shares)
 	if len(broken) > 0 {
+		breaking := related(erased, todo.untouched, (*machine.Details).Shares)
+
 		return fmt.Errorf(sharedFormat, errShared, tellAll(breaking), tellAll(broken), way)
 	}
 
 	todo.hidden = ""
-	locked := lockedOf(todo.untouched)
-	if len(locked) > 0 && len(lockedOf(erased)) > 0 {
-		todo.hidden = fmt.Sprintf(hiddenFormat, tellAll(locked))
+	unsure := related(todo.untouched, erased, (*machine.Details).MayShare)
+	if len(unsure) > 0 {
+		todo.hidden = fmt.Sprintf(hiddenFormat, tellAll(unsure))
 	}
 
 	return nil
 }
 
-func lockedOf(disks []machine.Disk) []machine.Disk {
-	return slices.DeleteFunc(slices.Clone(disks), func(disk machine.Disk) bool {
-		return !disk.Locks()
-	})
-}
-
-func sharing(disks, others []machine.Disk) []machine.Disk {
+func related(
+	disks, others []machine.Disk, are func(one, other *machine.Details) bool,
+) []machine.Disk {
 	return slices.DeleteFunc(slices.Clone(disks), func(disk machine.Disk) bool {
 		return !slices.ContainsFunc(others, func(other machine.Disk) bool {
-			return disk.Shares(other.Details)
+			return are(disk.Details, other.Details)
 		})
 	})
 }

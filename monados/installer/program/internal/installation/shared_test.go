@@ -88,9 +88,9 @@ func TestNoRoleErasesADiskWhoseSetItCannotTell(t *testing.T) {
 func TestInstallOfAWorkstationSaysWhichDisksLoseTheirFiles(t *testing.T) {
 	t.Parallel()
 
-	const way = "RAID, LVM, btrfs or ZFS joined them. Copy elsewhere first what you need of them," +
-		" then unplug\nthose that stay, or choose them too: a workstation takes two disks." +
-		" To choose other disks, remove this file:\n  "
+	const way = "RAID, LVM, btrfs or ZFS joined them, or one is a whole copy of another. Copy" +
+		" elsewhere first\nwhat you need of those that stay, then unplug them, or choose them" +
+		" too, up to two disks. To choose other disks, remove this file:\n  "
 	for told, change := range map[string]func(tried *attempt){
 		firstSet + loseAll + nextTwin + lastTwin: func(*attempt) {},
 		firstSet + nextTwin + loseAll + lastTwin: chooseBoth,
@@ -161,6 +161,10 @@ func TestEveryRoleNamesTheLockedFilesThatMayGoWithTheErased(t *testing.T) {
 			{held: [3]string{behindLUKS, behindHash, open}, told: lockedAway + locked},
 			{held: [3]string{behindLUKS, behindLUKS, behindLUKS}, told: lockedAway + locked +
 				strings.Replace(locked, "SDY", "SDZ", 1)},
+			{held: [3]string{ofTheSet, behindLUKS, open}, told: lockedAway + locked},
+			{held: [3]string{behindLUKS, ofTheSet, open}, told: lockedAway +
+				strings.Replace(locked, "locked files", `btrfs "FAMILY"`, 1)},
+			{held: [3]string{ofTheSet, ofAnother, open}},
 			{held: [3]string{behindLUKS, open, open}},
 			{held: [3]string{open, behindLUKS, behindLUKS}},
 		} {
@@ -173,6 +177,52 @@ func TestEveryRoleNamesTheLockedFilesThatMayGoWithTheErased(t *testing.T) {
 				)
 			}
 		}
+	}
+}
+
+func TestInstallOfAServerStopsWhenTheNameOfItsStickIsNoLongerItsOwn(t *testing.T) {
+	t.Parallel()
+
+	stick := "/dev/disk/by-id/ata-SDB"
+	for name, change := range map[string]func(tried *attempt){
+		"another has it too": func(tried *attempt) {
+			beside(t, "", "")(tried)
+			tried.fake.answers[udevadm+"/dev/sdy"] = "DEVLINKS=" + stick + "\n"
+		},
+		"it is gone": func(tried *attempt) {
+			tried.replace("lsblk", `"name":"sdb"`, `"name":"sdy"`)
+			tried.fake.answers[udevadm+"/dev/sdy"] = "DEVLINKS=\n"
+		},
+	} {
+		tried := serve(t, holds(""), func(tried *attempt) {
+			tried.fake.watch = func(run string) {
+				if strings.HasPrefix(run, "nix store verify") {
+					change(tried)
+				}
+			}
+		})
+		want := "find the disks again: no disk of this machine has, for itself alone, the name " +
+			stick + leftUntouched
+		if failure := fmt.Sprint(tried.failure); failure != want {
+			t.Errorf("when %s, Install() = %q, want %q", name, failure, want)
+		}
+		tried.checkWhole(t)
+	}
+}
+
+func TestInstallOfAServerShowsTheStickThatIsThereNow(t *testing.T) {
+	t.Parallel()
+
+	tried := serve(t, func(tried *attempt) {
+		tried.fake.watch = func(run string) {
+			if strings.HasPrefix(run, "nix store verify") {
+				tried.replace("lsblk", "PHOTOS", "TAXES")
+			}
+		}
+	})
+	if asked := tried.lastQuestion(); tried.failure != nil ||
+		!strings.Contains(asked, `holds now: vfat "TAXES"`) || strings.Contains(asked, "PHOTOS") {
+		t.Errorf("Install() = %v, and asks %q", tried.failure, asked)
 	}
 }
 

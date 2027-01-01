@@ -43,8 +43,8 @@ const (
 	noDisk = "check what the disks share: no disk of this machine has, for itself alone, the name "
 
 	lockedAway = `
-Locked files cannot be read from here: a disk to erase holds some, and so do these, not touched.
-If they worked together, as in a server, these can lose every file too:
+Locked files cannot be read from here, and hide whether a disk to erase worked together with
+these, which are not touched. If it did, as in a server, these can lose every file too:
 `
 
 	askedErase = "\nType erase to go on"
@@ -201,9 +201,9 @@ func TestInstallOfAServerErasesNothingWhenSomethingIsWrong(t *testing.T) {
 		"check what the disks share: " + broken + "  Wide, 4.0 TB, hard disk, SATA port 2 of" +
 			" controller 00:17.0\n     serial number: SDA\n     holds now: btrfs\n" + loseAll +
 			"  Films, 8.0 TB, hard disk\n     serial number: SDC\n     holds now: btrfs\n" +
-			"RAID, LVM, btrfs or ZFS joined them. Copy elsewhere first what you need of them," +
-			" then unplug\nthose that stay, or choose them too. To choose other disks, remove" +
-			" this file:\n  ": func(tried *attempt) {
+			"RAID, LVM, btrfs or ZFS joined them, or one is a whole copy of another. Copy" +
+			" elsewhere first\nwhat you need of those that stay, then unplug them, or choose" +
+			" them too. To choose other disks, remove this file:\n  ": func(tried *attempt) {
 			tried.replace("lsblk", `"model": "Films", "children": [{}]`,
 				`"model": "Films", "fstype": "btrfs", "uuid": "1"`)
 			tried.replace("lsblk", `"partlabel": "system-1", "fstype": "vfat"`,
