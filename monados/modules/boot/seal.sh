@@ -477,7 +477,7 @@ write_slot() {
   grub-editenv "${work}/parameters" create
   grub-editenv "${work}/parameters" set "parameters=init=${init} ${options}" \
     "serial=${next}" "timeout=${MONAD_TIMEOUT}" "toplevel=${toplevel}" \
-    || die "${EX_SOFTWARE}" "the start of ${toplevel} does not fit in a block of GRUB, whose 1024 bytes hold the words of its kernel: nothing was written in ${folder}"
+    || die "${EX_SOFTWARE}" "the start of ${toplevel} does not fit in a block of GRUB, whose 1024 bytes hold the words of its kernel: shorten its boot.kernelParams. Nothing was written in ${folder}"
   remove_slot "${slot}"
   mkdir --parents -- "${folder}"
   sbctl --config "${config}" sign --output "${folder}/kernel" "${kernel}" >/dev/null \
