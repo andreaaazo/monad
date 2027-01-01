@@ -12,6 +12,11 @@
 }:
 let
   servers = import ../../disks/vm-test/server-nodes.nix { inherit lib slices; };
+
+  faults = import ./faults.nix {
+    inherit lib;
+    pkgs = hostPkgs;
+  };
 in
 {
   imports = [ ./parts.nix ];
@@ -23,38 +28,33 @@ in
   };
   globalTimeout = lib.mkForce (25 * 60);
 
-  nodes.monados = { pkgs, ... }: {
+  nodes.monados = { options, pkgs, ... }: {
     monad = {
       boot.server.minutes = 1;
       journal.enable = true;
     };
 
-    specialisation = lib.mkForce {
-      second.configuration.monad.boot.server.menu = lib.mkForce 3;
-      cable.configuration.systemd.services.cable = {
-        wantedBy = [ "multi-user.target" ];
-        serviceConfig = {
-          ExecStart = "${lib.getExe' pkgs.iproute2 "ip"} link set cable down";
-          Type = "oneshot";
+    specialisation = lib.mkForce (
+      faults.shutOut
+      // {
+        second.configuration.monad.boot.server.menu = lib.mkForce 3;
+        panics.configuration.boot = {
+          kernelParams = lib.mkForce (faults.ownWords options);
+          initrd.systemd.services.panics = {
+            before = [ "initrd-nixos-activation.service" ];
+            requiredBy = [ "initrd-nixos-activation.service" ];
+            script = "echo c >/proc/sysrq-trigger";
+            serviceConfig.Type = "oneshot";
+          };
         };
-      };
-      key.configuration.monad.ssh.keys = lib.mkForce {
-        other = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIME1tQ6XE3Yi7Ai/MDlpOeq4XtNRpQL5tcLXCZ5eJ0MW";
-      };
-      panics.configuration.boot.initrd.systemd.services.panics = {
-        before = [ "initrd-nixos-activation.service" ];
-        requiredBy = [ "initrd-nixos-activation.service" ];
-        script = "echo c >/proc/sysrq-trigger";
-        serviceConfig.Type = "oneshot";
-      };
-      stuck.configuration.boot.initrd.systemd.services.stuck = {
-        before = [ "initrd-nixos-activation.service" ];
-        requiredBy = [ "initrd-nixos-activation.service" ];
-        script = "exit 1";
-        serviceConfig.Type = "oneshot";
-      };
-      sudo.configuration.users.users.alice.extraGroups = lib.mkForce [ ];
-    };
+        stuck.configuration.boot.initrd.systemd.services.stuck = {
+          before = [ "initrd-nixos-activation.service" ];
+          requiredBy = [ "initrd-nixos-activation.service" ];
+          script = "exit 1";
+          serviceConfig.Type = "oneshot";
+        };
+      }
+    );
 
     systemd.services.earlier = {
       wantedBy = [ "multi-user.target" ];

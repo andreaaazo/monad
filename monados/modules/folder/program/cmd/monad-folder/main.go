@@ -48,6 +48,7 @@ const (
 	prefix      = "monad-folder: "
 	reads       = 10_000
 	stoppedWord = "stopped"
+	traces      = 5_000
 )
 
 var (
@@ -141,12 +142,11 @@ func run(ctx context.Context, words []string) error {
 		return errUsage
 	}
 	does, known := map[string]func(context.Context, *settings) error{
-		admitWord: admit, "call": call, "carry": carry, chooseWord: choose, "give": give,
-		"hear":     hear,
-		leavesWord: leaves,
-		letsIn:     letIn, lookWord: looks, putsOut: putOut, putsWord: puts, readersWord: readers,
-		seekWord: seek, standsWord: stands, stoppedWord: stops,
-		updatesWord: updates, "visit": visit,
+		admitWord: admit, approvesWord: approves, "call": call, "carry": carry,
+		chooseWord: choose, "give": give, "hear": hear, leavesWord: leaves, letsIn: letIn,
+		lookWord: looks, offersWord: offers, putsOut: putOut, putsWord: puts,
+		readersWord: readers, resealsWord: reseals, seekWord: seek, standsWord: stands,
+		stoppedWord: stops, updatesWord: updates, "visit": visit,
 	}[words[1]]
 	if !known {
 		return errUsage
@@ -279,7 +279,7 @@ func (given *settings) holding(
 	return does(&look.Look{
 		Folder: given.Folder, History: kept, Host: given.Host, Own: own, State: given.State,
 		Judge:  given.judge(),
-		Limits: look.Limits{Hold: holds, Read: reads}, Run: given.Run,
+		Limits: look.Limits{Hold: holds, Read: reads, Told: traces}, Run: given.Run,
 	})
 }
 

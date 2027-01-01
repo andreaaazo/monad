@@ -158,7 +158,7 @@ func ofFolder(t *testing.T) *job {
 	fake, human, paths := trial(t)
 	long := strings.Repeat("long", room)
 	human.word = "Alice Rossi"
-	fake.answers["age-keygen -y"], fake.answers["cat"] = long, long
+	fake.answers["age-keygen -y"], fake.answers["cat"] = long, longKey(len(long))
 	fake.answers["ssh-keygen -l"] = identity
 	fake.answers["ssh-keygen -y"] = "ssh-ed25519 AAAA"
 	fake.answers[readNix+olderOne] = `{}`
