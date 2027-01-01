@@ -27,6 +27,7 @@ const (
 	flush    = 10 * time.Second
 	interval = time.Second
 	patience = 31 * time.Minute
+	secret   = 0o600
 
 	disksPattern = rootFolder + "/sys/block/dm-*/dm/uuid"
 	encrypted    = "CRYPT-LUKS"
@@ -59,16 +60,6 @@ type machine struct {
 	proc    string
 	limit   time.Duration
 	inPlace bool
-}
-
-func (server *machine) confirmed() bool {
-	if server.switching() != "" {
-		return false
-	}
-
-	server.waitForWrite()
-
-	return server.leaves(server.running(), "") == ""
 }
 
 func (server *machine) endSwitch() error {
@@ -107,10 +98,6 @@ func (server *machine) first() string {
 }
 
 func (server *machine) goBack(why, stays string) {
-	if server.confirmed() {
-		return
-	}
-
 	root := filepath.Join(server.proc, rootFolder)
 
 	taken, err := running.Kept(root)
@@ -173,6 +160,17 @@ func (server *machine) leaves(version, stays string) string {
 	}
 }
 
+func (server *machine) lock() (lock *os.File, free bool) {
+	lock, err := os.OpenFile(filepath.Join(server.proc, writeFile), os.O_CREATE|os.O_RDONLY, secret)
+	if err != nil {
+		return nil, true
+	}
+
+	err = syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
+
+	return lock, !errors.Is(err, syscall.EWOULDBLOCK)
+}
+
 func (server *machine) opened() bool {
 	//nolint:errcheck // The pattern is a constant.
 	disks, _ := filepath.Glob(filepath.Join(server.proc, disksPattern))
@@ -183,6 +181,12 @@ func (server *machine) opened() bool {
 
 		return err == nil && strings.HasPrefix(string(kind), encrypted)
 	})
+}
+
+func (server *machine) past(since time.Time, free bool) bool {
+	lasted := time.Since(since)
+
+	return lasted >= 2*server.limit || free && lasted >= server.limit
 }
 
 func (server *machine) record(err error) {
@@ -232,12 +236,15 @@ func (server *machine) switching() string {
 	return holder(string(locks), lock.Dev, lock.Ino)
 }
 
-func (server *machine) wait(seen *running.Record, version, stays string) string {
-	why := ""
+func (server *machine) wait(
+	seen *running.Record, version, stays string,
+) (why string, held *os.File) {
 	written, rested, pause := time.Now(), time.Now(), interval
 
-	for since := time.Now(); time.Since(since) < server.limit; {
+	for {
 		time.Sleep(pause)
+
+		lock, free := server.lock()
 
 		if now := server.running(); now != "" && now != version {
 			version, written = now, time.Now()
@@ -248,36 +255,23 @@ func (server *machine) wait(seen *running.Record, version, stays string) string 
 			written = time.Now()
 		}
 
-		since, why, pause = rested, "a switch did not end", brisk
-		if server.switching() != "" {
-			continue
+		since := rested
+		why, pause = "a switch did not end", brisk
+
+		if server.switching() == "" {
+			rested, pause = time.Now(), interval
+			since, why = written, leaves
+
+			server.record(seen.See(version))
 		}
 
-		rested, pause = time.Now(), interval
-		since, why = written, leaves
-
-		server.record(seen.See(version))
-	}
-
-	return why
-}
-
-func (server *machine) waitForWrite() {
-	lock, err := os.Open(filepath.Join(server.proc, writeFile))
-	if err != nil {
-		return
-	}
-
-	for begun := time.Now(); time.Since(begun) < server.limit; {
-		if syscall.Flock(int(lock.Fd()), syscall.LOCK_SH|syscall.LOCK_NB) == nil {
-			break
+		if server.past(since, free) {
+			return why, lock
 		}
 
-		time.Sleep(interval)
+		//nolint:errcheck // It was only locked, and one that did not open has nothing to close.
+		_ = lock.Close()
 	}
-
-	//nolint:errcheck // It was only read.
-	_ = lock.Close()
 }
 
 func (server *machine) watch() {
@@ -298,12 +292,16 @@ func (server *machine) watch() {
 	defer runtime.KeepAlive(seen)
 
 	for {
-		why := server.wait(seen, first, stays)
+		why, lock := server.wait(seen, first, stays)
 		if !server.inPlace {
 			server.startAgain(why)
+			runtime.KeepAlive(lock)
 
 			return
 		}
+
+		//nolint:errcheck // It was only locked, and one that did not open has nothing to close.
+		_ = lock.Close()
 
 		server.goBack(why, stays)
 	}

@@ -39,6 +39,8 @@ How the parts of monados connect, from its data to what runs.
 
 ## The layers
 
+Its paths: `tests/imports.nix`.
+
 | Layer | May depend on | Must not |
 | --- | --- | --- |
 | `contracts/` | `lib` | any other layer |
