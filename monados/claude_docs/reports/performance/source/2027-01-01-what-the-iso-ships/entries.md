@@ -31,3 +31,19 @@ entry alone taken away.
 | `zram-generator` | 0.00 | 0 | a host with no swap file; the server holds it | stays, costs nothing |
 
 `python3`, which writes the text of `/etc`, came after, with #773: others hold it, it adds nothing.
+
+## The matrix of the proposals
+
+Each from 0 to 3, by the weight of its column.
+
+| Proposal | Option | Gain, 3 | Security, 2 | Characteristics, 2 | Effort, 1 | Sum |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | disko's script, two inputs changed | 3 | 2 | 2 | 2 | 19 |
+| 1 | a script of ours | 3 | 1 | 1 | 1 | 14 |
+| 1 | as it is | 0 | 2 | 2 | 3 | 11 |
+| 2 | references with an empty initrd | 3 | 2 | 2 | 2 | 19 |
+| 2 | build inputs, no reference | 3 | 2 | 0 | 0 | 13 |
+| 2 | as it is | 0 | 2 | 2 | 3 | 11 |
+| 3 | no cache, as the doc says | 1 | 3 | 3 | 3 | 18 |
+| 3 | a doc that says the cache | 0 | 1 | 1 | 3 | 7 |
+| 3 | as it is | 0 | 1 | 0 | 3 | 5 |
