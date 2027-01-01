@@ -69,9 +69,6 @@ To see the other half, choose its disk in the menu. To end it: `keep.md`.
 
 ## Open points
 
-- A `replace` cut before its disk has a place, or before a spare that gave its place back is added again, can leave that one
-  out: `--add-spare` by hand, as the journal says, then `replace`: increment 2 of
-  `claude_docs/reports/designs/2026-12-31-an-old-disk-and-a-cut-replace.md`.
 - A used disk of another server, declared and not wiped: `status` calls it newer when it was written later, until it joins
   (read).
 - Closed: two halves with one version and no turn. The highest counter starts, neither is written over, and `keep` ends it.
