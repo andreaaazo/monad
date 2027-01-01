@@ -345,7 +345,7 @@ func TestNoWriteBeginsUntilTheSwitchThatHangsIsEnded(t *testing.T) {
 		server.inPlace = true
 		write(t, server.proc, writePath, "")
 
-		taken := syscall.EINVAL
+		taken, after := syscall.EINVAL, syscall.EINVAL
 		server.end = func(string) error {
 			taken = locks(t, server.proc)
 			ends(t, server.proc)
@@ -353,6 +353,8 @@ func TestNoWriteBeginsUntilTheSwitchThatHangsIsEnded(t *testing.T) {
 			return nil
 		}
 		server.run = func(string, time.Duration) error {
+			after = locks(t, server.proc)
+
 			runtime.Goexit()
 
 			return nil
@@ -362,8 +364,9 @@ func TestNoWriteBeginsUntilTheSwitchThatHangsIsEnded(t *testing.T) {
 		time.Sleep(25 * time.Minute)
 		synctest.Wait()
 
-		if taken != syscall.EWOULDBLOCK {
-			t.Errorf("a write may begin, and die with its switch: %v", taken)
+		if taken != syscall.EWOULDBLOCK || after != 0 {
+			t.Errorf("a write begins while a switch is ended, or waits for a way back: %v, %v",
+				taken, after)
 		}
 	})
 }
