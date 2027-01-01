@@ -134,8 +134,6 @@ SHIPPED = {
         "systemd-tmpfiles-setup-dev-early.service",
         "systemd-tmpfiles-setup-dev.service",
         "systemd-tmpfiles-setup.service",
-        "systemd-tpm2-setup-early.service",
-        "systemd-tpm2-setup.service",
         "systemd-udev-trigger.service",
         "systemd-udevd-kernel.socket",
         "systemd-udevd-varlink.socket",
@@ -172,6 +170,15 @@ TERMINAL = {
     "colours-of-the-terminal-of-a-workstation": (
         "TERM=xterm-kitty tput colors",
         "256",
+    ),
+}
+STILL = {
+    "cursor-that-blinks-after-a-change-of-console": (
+        (
+            f"{ROOT} sh -c 'chvt 2;"
+            " cat /sys/class/graphics/fbcon/cursor_blink; chvt 1'"
+        ),
+        "0",
     ),
 }
 LIGHT = {
@@ -825,7 +832,7 @@ def main(
     }
     always = PROTECTED | RUNNING | home | open_ports(host.ports)
     if host.key:
-        always |= SERVICES | TERMINAL | LIGHT | HEALTH
+        always |= SERVICES | TERMINAL | STILL | LIGHT | HEALTH
     if host.starts:
         always |= DISKS | {
             "start-partitions-not-mounted": (

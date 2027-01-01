@@ -55,6 +55,15 @@
   equal "the roots of a trial confirmed, with a disk out" "$(roots)" "0-a:v3 0-b:v2 1-a:v1 1-b:v2 newest-3:v3 "
 
   disks
+  UNENDED=server/1/monados/trial/grub.cfg.sig ${lib.getExe mirror} --roots roots --trial "$store/v3" "$store/v2" 2>"$TMPDIR/mirror.log"
+  equal "the roots of a trial whose last sync failed on a disk" "$(trials)$(roots)" \
+    "3:3: 3:3:none 0-a:v1 0-b:v2 0-trial:v3 1-a:v1 1-b:v2 1-trial:v3 newest-2:v2 "
+  chmod --recursive a-w server/1
+  try 4 2
+  chmod --recursive u+w server/1
+  equal "the roots of a trial, with an older one on a disk left out" "$(roots)" "0-a:v1 0-b:v2 0-trial:v4 1-a:v1 1-b:v2 newest-4:v2 "
+
+  disks
   try 3 1
   equal "a trial over the version before the newest" "$(slots 0)$(slots 1)$(trials)" "3:1 2:2 3:1 2:2 4:3: 4:3: "
   equal "the start of a trial over one that says no way back" "$(grub-editenv server/0/monados/trial/parameters list | grep '^parameters=' | sed "s|$store/||")" \

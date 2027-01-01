@@ -322,13 +322,30 @@ func (todo *job) eraseDisks(ctx context.Context) (err error) {
 		}
 	}
 
-	todo.isErasing = true
 	todo.state = stateError(fmt.Sprintf(erasedFormat, todo.host, todo.paths.Working, last))
 	if todo.plan.Server != nil {
-		return todo.programs.Talk(ctx, "env", "MONAD_RECOVERY_KEPT=1", todo.format)
+		return todo.runFormat(ctx, "env", "MONAD_RECOVERY_KEPT=1", todo.format)
 	}
 
-	return todo.programs.Talk(ctx, todo.format)
+	return todo.runFormat(ctx, todo.format)
+}
+
+func (todo *job) runFormat(ctx context.Context, name string, arguments ...string) error {
+	todo.isErasing = true
+	formatErr := todo.programs.Talk(ctx, name, arguments...)
+	var ended interface{ ExitCode() int }
+	if errors.As(formatErr, &ended) && ended.ExitCode() == stillHeld {
+		again := ""
+		if todo.plan.Server != nil {
+			again = keyAgainText
+		}
+		todo.isErasing = false
+		todo.state = stateError(fmt.Sprintf(stillHeldFormat, todo.action, todo.host, again))
+
+		return errors.Join(ErrHeld, formatErr)
+	}
+
+	return formatErr
 }
 
 func (todo *job) find(link string) (machine.Disk, error) {

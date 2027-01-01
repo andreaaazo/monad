@@ -37,7 +37,7 @@ let
     // {
       BindReadOnlyPaths = [ nix.repository ];
       CapabilityBoundingSet = [ "" ];
-      MemoryMax = "1G";
+      MemoryMax = "2G";
       OOMPolicy = "continue";
       ReadWritePaths = [ (dirOf asked) ];
       StateDirectory = baseNameOf cfg.state;

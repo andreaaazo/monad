@@ -374,7 +374,6 @@ in
             "systemd-networkd.service"
             "systemd-networkd.socket"
             "systemd-oomd.service"
-            "systemd-pcrextend.socket"
             "systemd-pstore.service"
             "systemd-resolved.service"
             "systemd-sysctl.service"
@@ -455,9 +454,9 @@ in
               "prepare-kexec.service"
               "systemd-ask-password-plymouth.path"
               "systemd-ask-password-plymouth.service"
+              "systemd-pcrextend.socket"
               "tlp-sleep.service"
               "tlp.service"
-              "v4l2-relayd-ipu6.service"
             ];
           }
         ];
@@ -611,6 +610,49 @@ in
         ]
       ]
       [ [ "block-* r" ] ]
+    ];
+  };
+
+  testNamesToTheDisksTheUnitThatWritesEachStart = {
+    expr =
+      let
+        typed =
+          name: file:
+          lib.head (
+            lib.elemAt (lib.split "[[:space:]]${name}[[:space:]]+= \"([^\"]*)\"" (
+              lib.readFile (../modules/disks/program/internal/sets + "/${file}.go")
+            )) 1
+          );
+        shown = lib.match ".*--unit='([^*]*)[*]'.*" (typed "whyNot" "start");
+      in
+      map
+        ({ monad, systemd, ... }: {
+          restarts = lib.imap0 (
+            number: _:
+            systemd.units.${
+              lib.replaceStrings [ "%d" ] [ (toString number) ] (typed "numbers" "keep")
+            }.wantedBy or null
+          ) monad.disks.startPartitions;
+          shows = lib.length (
+            lib.filter (lib.hasPrefix (lib.head shown)) (lib.attrNames systemd.services)
+          );
+        })
+        [
+          server
+          cloud
+        ];
+    expected = [
+      {
+        restarts = [
+          [ "boot-esp\\x2d0.mount" ]
+          [ "boot-esp\\x2d1.mount" ]
+        ];
+        shows = 2;
+      }
+      {
+        restarts = [ [ "boot.mount" ] ];
+        shows = 1;
+      }
     ];
   };
 

@@ -28,7 +28,8 @@ machine build its microcode, 609 MiB to download for 0.3.
   mistake, never green by mistake.
 - It asks `nix` alone: the tests run with no `nix-store` in their path.
 - Seen red with the microcode as it was, with a compiler back in `monad-disks`, and with a new file that asks for gcc.
-- `kitty`, `mesa` and `xdg-desktop-portal` are copies of what the cache has, made lighter by `modules/lighter.nix`: nothing is compiled for them.
+- `kitty`, `mesa`, `plymouth` and `xdg-desktop-portal` are copies of what the cache has, made lighter by `modules/lighter.nix`: nothing is
+  compiled for them.
 - `bluez` is compiled on each workstation for the fixes of security that nixpkgs lacks (`modules/bluetooth/fixes.nix`): it leaves the
   list with them.
 

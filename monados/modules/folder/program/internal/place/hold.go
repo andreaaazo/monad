@@ -35,7 +35,7 @@ func Alone(file string) (release func() error, err error) {
 		return nil, errors.Join(err, held.Close())
 	}
 
-	return held.Close, nil
+	return func() error { return frees(held) }, nil
 }
 
 // Hold waits until no other program of the folder works, then keeps the others waiting
@@ -49,5 +49,11 @@ func Hold(file string) (release func() error, err error) {
 		return nil, errors.Join(fmt.Errorf(hold, err), held.Close())
 	}
 
-	return held.Close, nil
+	return func() error { return frees(held) }, nil
+}
+
+// frees lets the others in by a word of its own: a program that starts at this very moment has the
+// file open too until it runs, and would keep them out.
+func frees(held *os.File) error {
+	return errors.Join(syscall.Flock(int(held.Fd()), syscall.LOCK_UN), held.Close())
 }

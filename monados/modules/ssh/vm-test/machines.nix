@@ -70,7 +70,10 @@ in
   qemu.forceAccel = true;
 
   extraPythonPackages = python: [
-    (python.callPackage ../../../tests/python.nix { } [ ../../../tests/typed.py ])
+    (python.callPackage ../../../tests/python.nix { } [
+      ../../../tests/typed.py
+      ../../awake/vm-test/awake.py
+    ])
   ];
 
   nodes = {

@@ -2,7 +2,13 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{
+  choose,
+  config,
+  lib,
+  slices,
+  ...
+}:
 let
   passphrase = "/tmp/passphrase";
   written = lib.mkForce passphrase;
@@ -23,7 +29,7 @@ let
       emptyDiskImages = [
         (disk "main" 8192)
         (disk "bulk" 512)
-        (disk "old" 64)
+        (disk "old" 256)
       ];
       graphics = false;
       restrictNetwork = true;
@@ -33,6 +39,10 @@ let
 in
 {
   name = "disks";
+  passthru.pieces = {
+    disks = "main(installer, monados, script, passphrase)";
+    disks-cleared = "cleared(installer, script, passphrase)";
+  };
 
   globalTimeout = 15 * 60;
 
@@ -41,10 +51,16 @@ in
   extraPythonPackages = (import ./server-nodes.nix { inherit lib slices; }).steps;
 
   nodes = {
-    installer = {
+    installer = { pkgs, ... }: {
       imports = [ machine ];
 
       boot.supportedFilesystems = [ "btrfs" ];
+
+      environment.systemPackages = [
+        pkgs.bcache-tools
+        pkgs.cryptsetup
+        pkgs.mdadm
+      ];
     };
 
     monados =
@@ -155,11 +171,9 @@ in
 
   testScript = { nodes, ... }: ''
     ${builtins.readFile ./machines.py}
-    main(
-        installer,
-        monados,
-        "${nodes.monados.system.build.diskoScript}",
-        "${passphrase}",
-    )
+    ${builtins.readFile ./cleared.py}
+    script = "${nodes.monados.system.build.diskoScript}"
+    passphrase = "${passphrase}"
+    ${choose config}
   '';
 }

@@ -25,7 +25,7 @@ alone, and of the merges during a run only the last. A part of `claude_docs/topi
 - A pair is one job: `compare:run` builds both commits, waits until the disk has them, then runs them one
   after the other, `base` first in an odd pair, `head` first in an even one. What the first leaves warm
   falls on each in turn; the page warns when lost pairs undo the turns.
-- One runner for a pair, not for all: two runs of `disks-server` can take 170 of the 180 minutes
+- One runner for a pair, not for all: two runs of `disks-server` can take 210 of the 215 minutes
   (`tests/limits.nix`), and a job ends at 360. So processors differ between pairs, never inside one, and
   only the differences inside a pair are read.
 - At most 12, of the 40 jobs that GitHub gives the whole repository at once.

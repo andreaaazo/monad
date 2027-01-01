@@ -20,6 +20,7 @@ from steps import (
     WRITES,
     answers,
     aside,
+    at_rest,
     boot,
     changes,
     chunks,
@@ -231,6 +232,7 @@ def spread(machine: QemuMachine, command: str) -> None:
         f"btrfs balance start --force -sconvert=single {FAST}",
     )
     crowd(machine, "tail -n 1")
+    at_rest(machine)
     refused(machine, command, "2 GiB unallocated on each disk", STOPPED)
     unhealthy(machine, "its system has one copy")
     machine.succeed(
