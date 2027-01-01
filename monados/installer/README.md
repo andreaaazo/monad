@@ -363,7 +363,8 @@ These steps replace those of [Install](#install), and call them by number. Read 
    is well when, at rest, the last state is deeper than `C1` and `C1E` and has 90% or more, and under load the speed is
    at least the base one that the maker gives. With no deeper state, look for "C-states" in the settings of the
    firmware. Otherwise go on. When the watts are below zero, read again.
-7. Do step 6 of [Install](#install): the stick goes to the end of its cable.
+7. Do step 6 of [Install](#install): the stick goes to the end of its cable. The first server that you ever install has more
+   to say: [measure it](first-servers.md#at-home) here, before you go on.
 8. Pull the power cord, and plug it in again. It is well when, some minutes later, you enter, and the
    first lines say `disks: whole`.
 9. With two disks or more, try the loss of one: a single disk, once, and never with your files there. A power cut may
@@ -545,7 +546,8 @@ and you go on from step 7. Otherwise start the rescue system there, and begin ag
    stick as [the folder](#copy-your-folder-to-a-stick).
 2. Try the way back once. On the page of the provider start the rescue system with your first key, open its console, and
    do step 5 again, in a new terminal after step 4: it is well when it ends with a command that enters the small
-   monadOS. Then turn the rescue system off on that page, restart the server, type the 64 letters, and enter.
+   monadOS. Then turn the rescue system off on that page, restart the server, type the 64 letters, and enter. The first
+   one that you ever rent has more to say: [measure it](first-servers.md#in-the-cloud) here, before you go on.
 3. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and no
    line ends with `type:`. The server is ready for your files.
 
