@@ -53,6 +53,7 @@ may have written just that, so **the day is asked first**.
 
 ## Open points
 
+- After a put-out the list of what changed is shown on the machine where it is typed, and the others take the folder that its owner chose there.
 - A stop between the two changes leaves this machine with a folder of which it can make nothing, until the word is typed again.
 - A program that is killed leaves `judged-*`, a copy of the folder, in its state: nothing takes it away.
 - A key in a line of a server is the word after its kind, `ssh`, `ecdsa-` or `sk-`: one of another kind would need a word that begins with AAAA.
