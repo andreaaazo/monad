@@ -19,6 +19,8 @@ let
     person:
     if cfg.part.fields == null then person else lib.getAttrs cfg.part.fields person;
 
+  contents = lib.mapAttrs (_: text: { inherit text; }) cfg.part.contents;
+
   hosts = lib.mapAttrs' (name: file: {
     name = "hosts/${name}/host.nix";
     value = write (import file);
@@ -36,6 +38,6 @@ in
       value = entry // {
         mode = "0444";
       };
-    }) (lib.mapAttrs copy cfg.part.files // hosts // people);
+    }) (lib.mapAttrs copy cfg.part.files // contents // hosts // people);
   };
 }

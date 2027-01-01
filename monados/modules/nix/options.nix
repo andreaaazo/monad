@@ -28,6 +28,12 @@
       };
     };
     part = {
+      contents = lib.mkOption {
+        type = lib.types.attrsOf lib.types.str;
+        default = { };
+        description = "What `/etc/monad` holds beside the files of `monad.nix.part.files`, by the place in the folder of its owner: a file of that folder of which this machine may read a part alone.";
+        example = lib.literalExpression ''{ "devices/0.json" = builtins.toJSON { version = 1; }; }'';
+      };
       fields = lib.mkOption {
         type = lib.types.nullOr (lib.types.listOf lib.types.str) // {
           emptyValue = { };

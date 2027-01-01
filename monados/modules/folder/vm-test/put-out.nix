@@ -1,0 +1,128 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+{ lib, slices, ... }:
+let
+  person = "alice";
+
+  address = "192.0.2.4";
+
+  keys = pkgs: import (pkgs.path + "/nixos/tests/ssh-keys.nix") pkgs;
+
+  sshKeys = pkgs: {
+    desk = lib.removeSuffix " snakeoil" (keys pkgs).snakeOilEd25519PublicKey;
+    lap = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIME1tQ6XE3Yi7Ai/MDlpOeq4XtNRpQL5tcLXCZ5eJ0MW";
+  };
+
+  pc = import ./pc.nix {
+    inherit lib person slices;
+    far = address;
+  };
+
+  makes =
+    { nodes, pkgs }:
+    let
+      after = nodes.vader.specialisation.after.configuration.system.build.toplevel;
+      link = "${pkgs.coreutils}/bin/ln --symbolic";
+    in
+    pkgs.writeShellScript "makes" ''
+      set -o errexit
+      export PATH=${pkgs.coreutils}/bin
+      mkdir --parents "$out/bin"
+      for each in ${after}/*; do
+        [[ $each == */bin ]] || ${link} "$each" "$out"
+      done
+      cat >"$out/bin/switch-to-configuration" <<END
+      #!${pkgs.runtimeShell}
+      [[ \$1 != boot ]] || exit 0
+      ${after}/bin/switch-to-configuration test
+      ${link} --force --no-dereference $out /run/current-system
+      END
+      chmod +x "$out/bin/switch-to-configuration"
+    '';
+
+  flake =
+    { pkgs, ... }@given:
+    ''
+      {
+        outputs = _: {
+          lib.secrets.plan = { };
+          nixosConfigurations = builtins.mapAttrs (name: _: {
+            config.system.build.toplevel =
+              if name == "vader" then
+                derivation {
+                  name = "vader";
+                  builder = builtins.appendContext "${makes given}" {
+                    "${makes given}".path = true;
+                  };
+                  system = "${pkgs.stdenv.hostPlatform.system}";
+                }
+              else
+                { outPath = (import (./hosts + "/''${name}/host.nix")).system; };
+          }) (builtins.readDir ./hosts);
+        };
+      }
+    '';
+in
+{
+  name = "folder-put-out";
+
+  globalTimeout = 10 * 60;
+
+  extraPythonPackages = python: [
+    (python.callPackage ../../../tests/python.nix { } [ ./meet.py ])
+  ];
+
+  qemu.forceAccel = true;
+
+  nodes = {
+    desk = pc 1 (
+      { nodes, pkgs, ... }: {
+        environment = {
+          etc = {
+            key = {
+              mode = "0444";
+              source = (keys pkgs).snakeOilEd25519PrivateKey;
+            };
+            makes.text = flake { inherit nodes pkgs; };
+            types.source = ./put-out.exp;
+          };
+          systemPackages = [ pkgs.expect ];
+        };
+        monad.folder.others = true;
+      }
+    );
+
+    vader = pc 4 (
+      { nodes, pkgs, ... }: {
+        monad = {
+          folder.enable = lib.mkForce false;
+          nix = {
+            folder = false;
+            part.fields = [ "sshKeys" ];
+          };
+          ssh = {
+            enable = true;
+            keys = sshKeys pkgs;
+          };
+        };
+        specialisation.after.configuration.monad.ssh.keys = lib.mkForce {
+          inherit (sshKeys pkgs) desk;
+        };
+        virtualisation.additionalPaths = [ (makes { inherit nodes pkgs; }) ];
+      }
+    );
+  };
+
+  testScript = { nodes, ... }: ''
+    ${builtins.readFile ./put-out.py}
+    main(
+        desk,
+        vader,
+        "${person}",
+        "${address}",
+        ${builtins.toJSON nodes.vader.monad.ssh.keys},
+    )
+  '';
+}

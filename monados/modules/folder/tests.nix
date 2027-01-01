@@ -4,9 +4,11 @@
 
 {
   evaluate,
+  keyed,
   lib,
   machine,
   onEachRole,
+  serverHost,
   ...
 }:
 let
@@ -19,6 +21,52 @@ let
     ;
 
   among = (machine { settings.monad.folder.others = true; }).config;
+
+  told = builtins.fromJSON (
+    builtins.unsafeDiscardStringContext environment.etc."monad-folder.json".text
+  );
+
+  signers =
+    map
+      (
+        letter:
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${lib.strings.replicate 43 letter}"
+      )
+      [
+        "A"
+        "B"
+      ];
+
+  server = settings: {
+    host = serverHost { };
+    person = keyed;
+    settings = lib.recursiveUpdate {
+      monad.folder = { inherit signers; };
+    } settings;
+  };
+
+  carries =
+    config:
+    let
+      inherit (config.monad.nix) part;
+      inherit (config.services) openssh;
+      account = config.users.users.monad-folder or null;
+    in
+    {
+      allows = openssh.settings.AllowUsers;
+      inherit (part) contents;
+      enters =
+        if account == null then
+          null
+        else
+          {
+            inherit (account) group isSystemUser;
+            inherit (account.openssh.authorizedKeys) keyFiles keys;
+          };
+      files = config.systemd.tmpfiles.settings.monad-folder or null;
+      kept = lib.elem "/var/lib/monad-folder" config.monad.persistence.directories;
+      rules = lib.removePrefix (lib.head (lib.splitString "Match User" openssh.extraConfig)) openssh.extraConfig;
+    };
 
   off = option: { settings.monad.${option}.enable = lib.mkForce false; };
 
@@ -66,8 +114,174 @@ in
     };
   };
 
+  testCarriesTheFolderSealedOnEachServer = {
+    expr = onEachRole (
+      config:
+      config.monad.folder.carry
+      && lib.any (
+        package: lib.getName package == "monad-files"
+      ) config.environment.systemPackages
+    );
+    expected = {
+      cloud = true;
+      server = true;
+      workstation = false;
+    };
+  };
+
+  testLetsTheDevicesLeaveFilesAndNothingElse = {
+    expr = {
+      alone =
+        carries
+          (machine (server {
+            monad.folder.signers = [ ];
+          })).config;
+      among = carries (machine (server { })).config;
+    };
+    expected = {
+      alone = {
+        allows = [ "alice" ];
+        contents = { };
+        enters = null;
+        files = null;
+        kept = false;
+        rules = "";
+      };
+      among = {
+        allows = [
+          "monad-folder"
+          "alice"
+        ];
+        contents = {
+          "devices/0.json" = "{\"signs\":\"${lib.head signers}\",\"version\":1}";
+          "devices/1.json" = "{\"signs\":\"${lib.last signers}\",\"version\":1}";
+        };
+        enters = {
+          group = "monad-folder";
+          isSystemUser = true;
+          keyFiles = [ ];
+          keys = map (key: "restrict ${key}") (signers ++ [ keyed.sshKeys.laptop ]);
+        };
+        files = {
+          "/var/lib/monad-folder".d = {
+            age = "-";
+            argument = "";
+            group = "root";
+            mode = "0755";
+            type = "d";
+            user = "root";
+          };
+          "/var/lib/monad-folder/sealed".d = {
+            age = "-";
+            argument = "";
+            group = "monad-folder";
+            mode = "0700";
+            type = "d";
+            user = "monad-folder";
+          };
+        };
+        kept = true;
+        rules = ''
+          Match User monad-folder
+            ChrootDirectory /var/lib/monad-folder
+            DisableForwarding yes
+            ForceCommand internal-sftp -d /sealed -p close,fstat,fsync,limits,lstat,open,opendir,posix-rename,read,readdir,realpath,remove,stat,write
+            PermitTTY no
+          Match all
+        '';
+      };
+    };
+  };
+
+  testRefusesAKeyThatIsNoDevice = {
+    expr =
+      (machine (server {
+        monad.folder.signers = [ "age1pq1qqqq" ];
+      })).config.monad.folder.signers;
+    expectedError.msg = "monad.folder.signers.*' is not of type";
+  };
+
+  testAsksForTheSftpThatTheDevicesEnterBy = {
+    expr = evaluate (server {
+      services.openssh.allowSFTP = false;
+    });
+    expectedError.msg = "monad.folder carries the folder for the devices that enter by SFTP on port 22";
+  };
+
+  testAsksForWhatKeepsTheCopies = {
+    expr =
+      let
+        inherit
+          ((machine (server {
+            monad.persistence.enable = lib.mkForce false;
+          })).config
+          )
+          assertions
+          ;
+      in
+      lib.any (
+        { assertion, message }:
+        !assertion
+        && lib.hasPrefix "monad.folder loses at each start what the devices left here" message
+      ) assertions;
+    expected = true;
+  };
+
+  testCarriesNoFolderThatItReads = {
+    expr = evaluate { settings.monad.folder.carry = true; };
+    expectedError.msg = "monad.folder keeps the folder whole on this machine";
+  };
+
+  testVisitsTheServersWithNoPortAndNoRoot = {
+    expr =
+      let
+        service = systemd.services.monad-folder-carry;
+      in
+      {
+        inherit (service)
+          after
+          requires
+          restartIfChanged
+          startLimitIntervalSec
+          ;
+        config = service.serviceConfig // {
+          ExecStart = withoutStore service.serviceConfig.ExecStart;
+        };
+        mounts = service.unitConfig.RequiresMountsFor;
+      };
+    expected = {
+      after = [ "monad-folder-key.service" ];
+      config = confined // {
+        ExecStart = "-monad-folder /etc/monad-folder.json carry";
+        KillMode = "mixed";
+        MemoryDenyWriteExecute = true;
+        MemoryMax = "2G";
+        OOMPolicy = "continue";
+        OpenFile = "/persist/keys/folder_age:opens:read-only,graceful";
+        ReadWritePaths = [ "/run/monad-folder" ];
+        RestrictAddressFamilies = [
+          "AF_INET"
+          "AF_INET6"
+          "AF_NETLINK"
+          "AF_UNIX"
+        ];
+        StateDirectory = "monad-folder";
+        StateDirectoryMode = "0700";
+        TimeoutStartSec = "10min";
+        Type = "oneshot";
+      };
+      mounts = [
+        "/var/lib/monad-folder"
+        "/persist/monad"
+      ];
+      requires = [ "monad-folder-key.service" ];
+      restartIfChanged = false;
+      startLimitIntervalSec = 0;
+    };
+  };
+
   testTellsTheProgramWhereEverythingIs = {
-    expr = builtins.fromJSON environment.etc."monad-folder.json".text;
+    expr = removeAttrs told [ "lib" ];
     expected = {
       agent = "/run/monad-folder-key/agent";
       cache = "/var/cache/monad-folder";
@@ -452,6 +666,15 @@ in
     expected = true;
   };
 
+  testGivesTheServersTheProgramsOfTheirUpdate = {
+    expr = lib.subtractLists (map lib.getName environment.systemPackages) [
+      "nh"
+      "nix"
+      "openssh"
+    ];
+    expected = [ ];
+  };
+
   testGivesTheOwnerTheCommand = {
     expr =
       map (command: withoutStore (lib.last (lib.splitString "\nexec " command.text)))
@@ -672,6 +895,10 @@ in
       ) among.systemd.paths
     );
     expected = {
+      monad-folder-carry = {
+        pathConfig.PathExists = "/run/monad-folder/carry.json";
+        wantedBy = [ "paths.target" ];
+      };
       monad-folder-news = {
         pathConfig = {
           PathChanged = "/var/lib/monad-folder/history/refs/devices";
@@ -684,6 +911,30 @@ in
         wantedBy = [ "paths.target" ];
       };
     };
+  };
+
+  testWritesAPersonAsNixWithTheLibraryItShips = {
+    expr = import ./program/internal/data/write.nix {
+      inherit (told) lib;
+      value = builtins.toJSON {
+        git.author = "Al \${x} \"q\"";
+        keyboards = { };
+        placeholder = true;
+        sshKeys."the desk" = "ssh-ed25519 AAAA";
+      };
+    };
+    expected = ''
+      {
+        git = {
+          author = "Al \''${x} \"q\"";
+        };
+        keyboards = { };
+        placeholder = true;
+        sshKeys = {
+          "the desk" = "ssh-ed25519 AAAA";
+        };
+      }
+    '';
   };
 
   testAsksForTheRulesOfNftables = {

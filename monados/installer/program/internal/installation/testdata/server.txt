@@ -90,8 +90,7 @@ Before you turn it off, take a photo of this. Your own computer needs it, once t
    Answer yes only if it shows the identity above. If it warns that the identification has
    changed, run ssh-keygen -R ADDRESS, then ssh again: it asks, and you compare.
 3. In your folder, the one with flake.nix, run:
-     mkdir -p hosts
-     scp -r alice@ADDRESS:/persist/monad/hosts/trial hosts/
+     ssh alice@ADDRESS monad-files | tar -x devices/trial.json hosts/trial
    Every update of trial is made from these files: never update it before.
 4. Then do "Copy Your Folder to a Stick" of installer/README.md: once your computer is lost, the
    next one starts from that copy.

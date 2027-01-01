@@ -57,14 +57,22 @@ func (taking *taking) newest(ctx context.Context, found *found) (*copied, error)
 	if len(ones) == 0 {
 		return nil, fmt.Errorf(after, strings.Join(taking.said, "\n"), ErrStranger)
 	}
-	for _, one := range ones {
-		last, err := taking.last(ctx, one, ones)
-		if err != nil || last {
-			return one, err
+	if found.chosen == "" {
+		more, err := taking.more(ctx, ones)
+		if err != nil {
+			return nil, err
 		}
+		ones = more
+	}
+	if ones = taking.changedBy(ones); len(ones) == 0 {
+		return nil, fmt.Errorf(after, strings.Join(taking.said, "\n"), ErrOf)
+	}
+	newest, last, err := taking.latest(ctx, ones)
+	if err == nil && !last {
+		err = taking.apart(ones)
 	}
 
-	return nil, taking.apart(ones)
+	return newest, err
 }
 
 // apart says all that the owner has to choose by: who made each copy, and whether another one

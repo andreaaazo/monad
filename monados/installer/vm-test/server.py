@@ -3,11 +3,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import datetime as dt
+import io
 import json
 import math
 import re
 import shlex
 import subprocess  # ruff: ignore[S404]  # ssh and tar are programs.
+import tarfile
 import time
 from contextlib import suppress
 from pathlib import Path
@@ -252,9 +254,10 @@ def follow_last_screen(
     said = read_console(installer)
     key = installer.state_dir / "key"
     read_greeting(paths["ssh"], key)
-    step = r"mkdir -p hosts\s+scp -r alice@ADDRESS:(\S+) hosts/\s"
-    source = re.findall(step, said)[-1]
-    bring_files(paths["ssh"], key, source)
+    step = r"\s+ssh alice@ADDRESS (.+) \| tar -x (\S+) (\S+)\s"
+    gives, *names = re.findall(step, said)[-1]
+    differ(names, ["devices/pair.json", "hosts/pair"])
+    bring_files(paths["ssh"], key, gives)
 
     facts = r"identity of pair: (SHA256:\S{43})\s+network card \S+: (MAC \S+)"
     shown = read_console(installed)
@@ -276,26 +279,34 @@ def read_greeting(ssh: str, key: Path) -> None:
         raise AssertionError(message)
 
 
-def bring_files(ssh: str, key: Path, source: str) -> None:
-    hosts = key.with_name("hosts")
-    hosts.mkdir()
+def bring_files(ssh: str, key: Path, gives: str) -> None:
+    folder = key.with_name("folder")
+    folder.mkdir()
     for _ in range(2):
-        subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
+        given = subprocess.run(  # ruff: ignore[S603]  # The test writes it.
             (
-                *(str(Path(ssh).with_name("scp")), *TRUSTING),
-                *("-i", str(key), "-P", str(PORT)),
-                *("-r", f"alice@127.0.0.1:{source}", f"{hosts}/"),
+                *(ssh, "-i", str(key), "-p", str(PORT)),
+                *(*TRUSTING, "alice@127.0.0.1", gives),
             ),
             check=True,
-        )
-    files = {
-        str(file.relative_to(hosts)): file.read_text()
-        for file in hosts.rglob("*")
+            stdout=subprocess.PIPE,
+        ).stdout
+        with tarfile.open(fileobj=io.BytesIO(given)) as files:
+            files.extractall(folder, filter="data")
+    held = {
+        str(file.relative_to(folder)): file.read_text()
+        for file in folder.rglob("*")
         if file.is_file()
     }
     names = ("facter.json", "host.nix", "key.pub")
-    differ(sorted(files), [f"pair/{name}" for name in names])
-    told = re.findall(PRIVATE_FACTS, "\n".join(files.values()), re.IGNORECASE)
+    differ(
+        sorted(held),
+        ["devices/pair.json", *(f"hosts/pair/{name}" for name in names)],
+    )
+    carrier = json.loads(held.pop("devices/pair.json"))
+    differ(carrier.pop("identity").split()[0], "ssh-ed25519")
+    differ(carrier, {"address": "10.0.2.15", "version": 1})
+    told = re.findall(PRIVATE_FACTS, "\n".join(held.values()), re.IGNORECASE)
     differ(told, [])
 
 

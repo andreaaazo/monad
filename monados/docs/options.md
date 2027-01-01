@@ -1066,7 +1066,39 @@ true
 
 
 
-Whether to enable the history of ` monad.nix.repository `, the folder of the owner’s machines and people, for the person of ` monad.users `\. Each minute the machine signs what changed there, with a key of its own, and keeps it in Git, with who, when and what: ` git log ` in the folder shows it, and ` git restore --source=<change> . ` brings a state back\. An edit for this machine enters the history once ` nh os switch ` keeps it, one for another machine after a minute\. The folder gets a ` .git ` file, and ` devices/<machine>.json ` with the public half of that key\. A private key in the folder stops it\. Each new terminal says what waits for the person, as an edit that needs ` nh os switch `\. A FAT or exFAT stick that ` nix run path:.#copy ` once made is copied again when it is plugged in\. ` sudo monad-folder let-in ` lets in another machine, on the same network, that an ISO of this folder installed: for some seconds it opens port 51821, in UDP, to who is on a network card of this machine, and it asks its owner to compare one identity on the two screens\.
+Whether to enable the history of ` monad.nix.repository `, the folder of the owner’s machines and people, for the person of ` monad.users `\. Each minute the machine signs what changed there, with a key of its own, and keeps it in Git, with who, when and what: ` git log ` in the folder shows it, and ` git restore --source=<change> . ` brings a state back\. An edit for this machine enters the history once ` nh os switch ` keeps it, one for another machine after a minute\. The folder gets a ` .git ` file, and ` devices/<machine>.json ` with the public half of that key\. A private key in the folder stops it\. Each new terminal says what waits for the person, as an edit that needs ` nh os switch `\. A FAT or exFAT stick that ` nix run path:.#copy ` once made is copied again when it is plugged in\. ` sudo monad-folder let-in ` lets in another machine, on the same network, that an ISO of this folder installed: for some seconds it opens port 51821, in UDP, to who is on a network card of this machine, and it asks its owner to compare one identity on the two screens\. ` sudo monad-folder put-out <name> ` takes a device out of the folder on every machine, as a PC that is lost, a stick or a server: its file, its ` hosts/<name>/ ` and its key in ` sshKeys ` go, whose ` person.nix ` is written again without comments; then it takes the device off the readers of the secrets, with a copy of the key of their owner, and names each value to write anew\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/folder/options\.nix](../modules/folder/options.nix)
+
+
+
+## monad\.folder\.carry
+
+
+
+Whether to enable the part of a server in keeping the folder of its owner alike on their devices: each leaves there its own copy, sealed for the others, and takes theirs, so two PCs that are never on together stay alike, and a copy is away from home\. The server cannot read a copy, nor make one\. Who has a key of ` monad.folder.signers `, or of ` monad.ssh.keys `, enters the account ` monad-folder ` by SFTP, on the port of ` monad.ssh `, and can only read, write and delete there: no shell, no other folder, no way on to another machine\. A device that was stolen can delete the copies, or fill the disk, until this server is updated without its key; the others leave theirs again\. The command ` monad-files `, typed over SSH, gives the files that this server adds to the folder: those of its host, and where it is\.
 
 
 
@@ -1159,6 +1191,40 @@ false
 
 ```nix
 true
+```
+
+*Declared by:*
+ - [modules/folder/options\.nix](../modules/folder/options.nix)
+
+
+
+## monad\.folder\.signers
+
+
+
+Public keys of the devices that ` monad.folder.carry ` lets in, which ` lib.machines ` reads in ` devices/ `\. The server learns no name of a device from them, nor a key by which it could seal a copy or call a PC: ` /etc/monad/devices ` holds them alone\.
+
+
+
+*Type:*
+list of string matching the pattern ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI\[A-P]\[A-Za-z0-9+/]{42}
+
+
+
+*Default:*
+
+```nix
+[ ]
+```
+
+
+
+*Example:*
+
+```nix
+[
+  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIME1tQ6XE3Yi7Ai/MDlpOeq4XtNRpQL5tcLXCZ5eJ0MW"
+]
 ```
 
 *Declared by:*
@@ -2067,8 +2133,6 @@ one of “fast”, “saving”
 
 ## monad\.host\.stateVersion
 
-
-
 NixOS release of the first install\. Never change it\.
 
 
@@ -2106,6 +2170,8 @@ string matching the pattern UTC|\[A-Z]\[A-Za-z_]+(/\[A-Z]\[A-Za-z_-]+)+
 
 
 ## monad\.host\.user
+
+
 
 Person who uses the machine, by the name of their folder in ` people/ `, which is their login name\. Before the first install, change it by renaming the folder too\. An installed machine refuses to switch to another name, with which nobody could log in\.
 
@@ -2448,6 +2514,38 @@ string matching the pattern \[0-9a-f]{40}
 
 ```nix
 "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6"
+```
+
+*Declared by:*
+ - [modules/nix/options\.nix](../modules/nix/options.nix)
+
+
+
+## monad\.nix\.part\.contents
+
+
+
+What ` /etc/monad ` holds beside the files of ` monad.nix.part.files `, by the place in the folder of its owner: a file of that folder of which this machine may read a part alone\.
+
+
+
+*Type:*
+attribute set of string
+
+
+
+*Default:*
+
+```nix
+{ }
+```
+
+
+
+*Example:*
+
+```nix
+{ "devices/0.json" = builtins.toJSON { version = 1; }; }
 ```
 
 *Declared by:*

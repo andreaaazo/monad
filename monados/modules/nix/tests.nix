@@ -458,6 +458,14 @@ in
       ];
   };
 
+  testCarriesWhatItMayReadOfAFile = {
+    expr = carried { part.contents."devices/0.json" = "{ }"; };
+    expected."monad/devices/0.json" = {
+      mode = "0444";
+      text = "{ }";
+    };
+  };
+
   testCarriesNothingWithoutTheSlice = {
     expr = carried {
       enable = lib.mkForce false;

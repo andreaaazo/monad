@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `options.nix` | schema: the switch, the keys of the person, where the key of the machine is |
-| `login.nix` | who enters: the person of `monad.users`, by key alone |
+| `login.nix` | who enters: the person, by key alone |
 | `identity.nix` | the key of the machine, and its check before a switch |
 | `screen.nix` | what its own screen shows: `claude_docs/code/modules/login.md` |
 | `limits.nix` | how many connections still logging in one source may hold, and what a source is |
@@ -23,7 +23,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `modules/ssh/`: the one way into a machine from another, turned on by the server roles. A
   slice, not `core/`: nobody enters a workstation.
-- It asserts `monad.users`, whose person is the only one in `AllowUsers`, and
+- It asserts `monad.users`, whose person is alone in `AllowUsers` with the account of `claude_docs/code/modules/folder/carry.md`, and
   `monad.persistence`, where the key of the machine is. With no key of the person the
   evaluation stops: nobody could enter.
 - No password, no keyboard-interactive, no key from the home: a program of the person could
