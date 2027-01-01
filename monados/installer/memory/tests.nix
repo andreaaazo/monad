@@ -108,6 +108,15 @@ in
     };
   };
 
+  testHoldsNoDiskOfAnOldCache = {
+    expr = lib.elem "bcache-tools" (
+      map lib.getName (
+        config.services.udev.packages ++ config.boot.initrd.services.udev.packages
+      )
+    );
+    expected = false;
+  };
+
   testRefusesAnOwnerWithNoKey = {
     expr = (start { inherit alice; }).system.build.memory.drvPath;
     expectedError.msg = "Nobody could enter the system in memory: alice has no key";
@@ -132,7 +141,6 @@ in
     ];
     expected = [
       "cpio"
-      "nixfmt"
       "openssh"
     ];
   };

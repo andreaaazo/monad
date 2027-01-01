@@ -39,10 +39,11 @@ in
             (disk "hdd" "large" "c")
           ];
           systemSize = 512;
-          partner = "/dev/disk/by-id/virtio-b";
-          partnerSize = 600;
+          partner = {
+            device = "/dev/disk/by-id/virtio-b";
+            size = 600;
+          };
           fastStack = "md";
-          alone = false;
         })
       ];
 

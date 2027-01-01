@@ -10,9 +10,9 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
 
 ## It names no part of a machine
 
-- `roles/parts-test.nix` reads the code of the roles of a server and of each slice they turn on, taken from the
-  evaluated configurations, so a new slice is read by itself: Nix, Go, Bash and the menu of GRUB, without tests and
-  benchmarks. A switch inside a slice is not looked at: its file, as `modules/power/server.nix`, is added by hand.
+- `roles/parts-test.nix` reads the roles of a server and each slice they turn on, even in part, as by `folder.carry`:
+  Nix, Go, Bash and GRUB's menu, without tests and benchmarks.
+- Of the slices on in part it leaves out, by name, the files of a workstation that name a part. So a new file is read.
 - It fails naming the file and the word: a maker, a driver, a model of processor, a PCI number, a network interface,
   a disk by its letter, a setting that holds a count of processors or an amount of memory.
 - `modules/disks/cards.nix`, the one list of the drivers of disk cards, is not read: its names are refused elsewhere.
