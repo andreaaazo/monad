@@ -203,7 +203,8 @@ func TestRepairStopsBeforeItWrites(t *testing.T) {
 			t.Helper()
 			server.holds(t, "pair-27.05.1")
 		},
-		"neither this ISO nor the disks have the files of this host": func(
+		"neither this ISO nor the disks have the files of this host: build the one of this" +
+			" host, iso-NAME, in the folder that has them": func(
 			t *testing.T, server *owned,
 		) {
 			t.Helper()

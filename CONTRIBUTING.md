@@ -392,7 +392,7 @@ flowchart TD
     ci_gate -->|"all passed"| main[("main")]
     monados_release_publish --> release[("Release")]
     monados_release_publish -->|"moves it forward"| stable[("stable")]
-    stable --> machines["Your machines<br/>nh os switch --ask"]
+    stable --> machines["Your machines<br/>nh os switch --update --ask"]
     monados_gate -->|"the last green commit"| monados_release_choose
     monados_benchmarks_propose -->|"new result"| pr
     ci_alert -->|"opened when the gate is red, closed when green"| red[("Issue with the label red")]
@@ -410,9 +410,9 @@ Times are those of Zurich. Both maps are drawn from the workflows and the Taskfi
 the arrows no file states, such as `stable` to your machines, are in
 `tools/maps/templates/ci.tmpl`.
 
-On a machine, `nh os switch --ask` installs the last release, whatever the checkout
-holds. To try your work until the next reboot: `nh os test /persist/monad/monados`; a
-new file counts only after `git add`. A fix that cannot wait for Sunday: merge it, wait
+On a workstation, `nh os switch --update --ask` installs the last release. To try the work
+of a clone until the next reboot: `nh os test --override-input monad 'git+file://<path of
+the clone>?dir=monados'`; a new file counts only after `git add`. A fix that cannot wait for Sunday: merge it, wait
 for monadOS to be green, then start monadOS Release from the Actions tab.
 
 ## When a Check Fails

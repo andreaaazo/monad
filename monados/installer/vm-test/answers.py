@@ -307,6 +307,23 @@ def hear() -> None:
     expect(told, "the console never said never")
 
 
+def read_value() -> None:
+    typed = 'echo "key=[$(cat key)]"'
+    cut = f"{typed}\nkey=[root {KERNEL}400]"
+    for value, wanted in {
+        "root [0-9]+": "went on",
+        "root 40": "key is 'root 400', not 'root 40'",
+    }.items():
+        console = prints(cut)
+        expect(tell(steps.read_value, console, "key", value), wanted)
+    empty = prints(f"{typed}\nkey=[]")
+    expect(
+        tell(steps.read_value, empty, "key", "root"), "key is '', not 'root'"
+    )
+    mute = tell(steps.read_value, prints(typed), "key", "root", dt.timedelta())
+    expect(mute.startswith("the console never said key="), wanted=True)
+
+
 def hear_a_screen_of_the_bios() -> None:
     title = "GNU GRUB  version 2.14"
     for edge in range(1, len(title)):
@@ -497,6 +514,7 @@ if __name__ == "__main__":
         choose()
         find_titles()
         hear()
+        read_value()
         hear_a_screen_of_the_bios()
         reply()
         greet()

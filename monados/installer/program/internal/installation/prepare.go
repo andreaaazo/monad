@@ -15,6 +15,7 @@ import (
 	"io/fs"
 	"path"
 	"reflect"
+	"slices"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/interview"
@@ -57,7 +58,6 @@ type plan struct {
 	MainDisk    string            `json:"mainDisk"`
 	Name        string            `json:"name"`
 	Network     string            `json:"network"`
-	Origin      string            `json:"origin"`
 	Password    string            `json:"password"`
 	Persistence string            `json:"persistence"`
 	Readable    string            `json:"readable"`
@@ -208,11 +208,17 @@ func (todo *job) evaluate(ctx context.Context) error {
 		return sayErr
 	}
 
-	printed, evaluateErr := todo.programs.Read(
-		ctx, "", nixProgram, "eval", jsonFlag, "--no-update-lock-file",
-		"path:"+todo.paths.Working+"#nixosConfigurations."+todo.host+".config",
-		"--apply", planExpression,
-	)
+	monad := []string{"--no-update-lock-file"}
+	if todo.image.Code != "" {
+		monad = []string{"--override-input", "monad", todo.image.Code}
+	}
+	printed, evaluateErr := todo.programs.Read(ctx, "", nixProgram, slices.Concat(
+		[]string{"eval", jsonFlag}, monad,
+		[]string{
+			"path:" + todo.paths.Working + "#nixosConfigurations." + todo.host + ".config",
+			"--apply", planExpression,
+		},
+	)...)
 	if evaluateErr != nil {
 		return evaluateErr
 	}
