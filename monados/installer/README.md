@@ -771,7 +771,7 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
 
    It takes the newest copy of the stick that a device of yours signed, and says which device changed it last, and on
    which day: keep that day for step 5. If a server has a newer folder, it asks whether someone else may have had a PC of
-   yours since that day. If one was stolen, or you do not know, press Enter: what changed since then is not taken, and no
+   yours since a day that it names. If one was stolen, or you do not know, press Enter: what changed since then is not taken, and no
    change of a stranger comes back. Only after a `no` it takes the one of the server; if it then gives a command for
    `flake.lock`, type it before anything else. If the copy lacks a change that your machines kept before the stick was
    last in, someone took the newer one away. When two copies changed apart it names both: type it again with the one that

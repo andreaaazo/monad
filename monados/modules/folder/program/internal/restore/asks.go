@@ -112,8 +112,12 @@ func (taking *taking) sure(
 		return false, err
 	}
 	how := ahead
+	var next []string
 	if !isAhead {
-		how = apart
+		how, next = apart, []string{lacks + before.name + "."}
+	}
+	if slices.Contains(files, history.Lock) {
+		next = append(next, renews)
 	}
 	parted, err := taking.kept.Parted(ctx, chosen.change, before.change)
 	if err != nil {
@@ -130,12 +134,7 @@ func (taking *taking) sure(
 	if err != nil || !strings.EqualFold(strings.TrimSpace(answer), sure) {
 		return false, err
 	}
-	if !isAhead {
-		taking.next = append(taking.next, lacks+before.name+".")
-	}
-	if slices.Contains(files, history.Lock) {
-		taking.next = append(taking.next, renews)
-	}
+	taking.next = next
 
 	return true, nil
 }

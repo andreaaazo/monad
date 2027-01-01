@@ -48,14 +48,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Option | Loses on | Evidence | Would win if |
 | --- | --- | --- | --- |
 | The newest | driver 1 | reproduced | a chip held the key behind a touch |
-| The stick alone | driver 2 | read | servers kept no folder |
-| By device | driver 1 | four roads round it, reproduced by two critics | names were of the owner alone |
+| The stick alone | driver 2 | read | no server kept one |
+| By device | driver 1 | four roads round it, reproduced | names were of the owner alone |
 
 ## Risks
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
-| A "no" typed by habit | "no" is the word of who is sure; the files are named | none: a hope |
+| A "no" by habit | it is the word of who is sure | none: a hope |
 | The servers drop what stays | said with its day | Go test |
 | Two copies of the stick apart | nothing is taken without the word | Go test |
 
@@ -70,4 +70,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Consequences
 
-- With no terminal a restore takes the stick's.
+- With no terminal, the stick's.
