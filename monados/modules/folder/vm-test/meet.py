@@ -83,9 +83,10 @@ def alike(one: Pc, other: Pc, place: str, content: str) -> None:
             f"grep --fixed-strings {shlex.quote(content)} {FOLDER}/{place}",
             timeout=WAIT,
         )
+    reads = f"git -C {FOLDER} rev-parse --quiet --verify {GIVEN} || true"
     for _ in range(WAIT):
-        given = {pc.git(f"rev-parse {GIVEN}") for pc in (one, other)}
-        if len(given) == 1:
+        given = {pc.runs(reads) for pc in (one, other)}
+        if len(given) == 1 and "" not in given:
             break
         one.machine.sleep(1)
     else:
