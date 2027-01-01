@@ -258,6 +258,29 @@ in
     };
   };
 
+  testSendsToTheBenchmarksForHowMuchAServerCosts = {
+    expr =
+      let
+        role = ((machine { }).options.monad.host.type.getSubOptions [ ]).role.type;
+        inherit ((role.getSubOptions [ ]).server) description;
+        found =
+          pattern: map lib.head (lib.filter lib.isList (lib.split pattern description));
+        pages = found "`([a-z-]+)[.]md`";
+      in
+      {
+        measures = found "([0-9.]+ ?(%|ms|s|seconds?|MiB))[^a-z]";
+        missing = lib.filter (
+          page: !lib.pathExists (../docs/benchmarks + "/${page}.md")
+        ) pages;
+        sends = pages != [ ];
+      };
+    expected = {
+      measures = [ ];
+      missing = [ ];
+      sends = true;
+    };
+  };
+
   testLetsAStartWriteItsOwnDiskAloneAndNoneInTheCloud = {
     expr =
       map

@@ -107,7 +107,6 @@ let
   steps =
     disk:
     [
-      "udevadm settle --timeout=120"
       "mkfs.vfat ${toString (formatted disk).esp.content.extraArgs} ${partition "esp" disk}"
     ]
     ++ lib.concatMap (set: [

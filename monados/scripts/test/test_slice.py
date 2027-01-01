@@ -34,6 +34,7 @@ JOBS = {
     ("monados.yml", "VM (hosts)"): "host",
     ("monados.yml", "VM (slices)"): "slice",
     ("monados-benchmarks.yml", "Measure"): "benchmark",
+    ("monados-compare.yml", "Measure"): "pair",
 }
 FILES = sorted(MODULE.glob("**/vm-test/*.py"))
 OURS = {file.stem for file in MODULE.glob("**/*.py")}
@@ -282,7 +283,9 @@ class EachStepRuns(unittest.TestCase):
                 self.assertEqual(left_on(code), wanted)
 
     def test_no_ssh_reads_the_next_command_of_the_driver(self) -> None:
-        for file in FILES:
+        driven = [file for file in FILES if not file.match("test_*.py")]
+        self.assertNotEqual(driven, [])
+        for file in driven:
             with self.subTest(file=str(file.relative_to(MODULE))):
                 text = file.read_text(encoding="utf-8")
                 self.assertEqual(READS_THE_DRIVER.findall(text), [])

@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
@@ -100,44 +101,73 @@ func TestWentIsOfADeviceThatIsOut(t *testing.T) {
 	went("lost", "")
 }
 
-// TestSaysWhatADeviceChanged is all that one wrote and that stays, also where another wrote
-// since, but not what it only carried from others.
-func TestSaysWhatADeviceChanged(t *testing.T) {
+// TestSaysWhatChangedSinceADay is all that is not as it was, whoever did it, but not what the
+// change that put the device out did.
+func TestSaysWhatChangedSinceADay(t *testing.T) {
 	t.Parallel()
 
 	homes := house(t, "desk", "lost")
 	desk, gone := homes[0], homes[1]
-	wrote := func(name string, want ...string) {
+	since := func(hours int, before string, want ...string) {
 		t.Helper()
 
-		found, err := desk.one.Wrote(t.Context(), name)
-		if err != nil || !slices.Equal(found, want) {
-			t.Fatalf("%s wrote %q, not %q: %v", name, found, want, err)
+		then := time.Now().Add(time.Duration(hours) * time.Hour)
+		state, files, err := desk.one.Since(t.Context(), then, "lost")
+		if err != nil || state != before || !slices.Equal(files, want) {
+			t.Fatalf("of %d hours from now it says %q, %q: %v", hours, state, files, err)
 		}
 	}
-	for _, name := range []string{"evil", "friend"} {
-		if err := gone.one.Lets(t.Context(), arriving(name, trial.New(t).Key)); err != nil {
-			t.Fatal(err)
-		}
-	}
-	gone.edits(person, "k2 = 2", "k2 = evil")
+	before := desk.Git("rev-parse", shared)
+	since(-1, "")
+	since(1, before)
+	desk.Ages()
+	desk.Git("reflog", "expire", "--all")
+	since(-1, before)
+
+	gone.Write(lost, `{"opens":"age1pq1lost","version":1}`)
 	gone.edits("flake.nix", "{ }", "{ more }")
-	gone.keeps()
-	desk.Write("notes/a", "of desk\n")
-	desk.keeps()
-	gone.hears(desk)
-	gone.keeps()
-	desk.hears(gone)
-	desk.keeps()
-	if gone.Git("rev-list", "--count", "--merges", shared) == "0" || !desk.is("notes/a") {
-		t.Fatal("lost carries nothing of desk")
+	gone.Write("notes/a", "of lost\n")
+	gone.tells(desk, gone.signs(shared))
+	desk.looks()
+	since(-1, before, lost, "flake.nix", "notes/a")
+	files := loss()
+	files["notes/b"] = []byte("by the exit\n")
+	if _, err := desk.one.PutsOut(t.Context(), "lost", files); err != nil {
+		t.Fatal(err)
 	}
-	evil := []string{"devices/evil.json", "devices/friend.json", "flake.nix", person}
-	wrote("lost", evil...)
-	wrote("nobody")
-	desk.edits(person, "k4 = 4", "k4 = 44")
-	desk.keeps()
-	wrote("lost", evil...)
+	since(-1, before, "flake.nix", "notes/a")
+	desk.edits("flake.nix", "{ more }", "{ }")
+	desk.Write("notes/b", "after it\n")
+	desk.Write(lost, "again\n")
+	since(-1, before, lost, "notes/a", "notes/b")
+}
+
+// TestADeviceDoesNotHideThatItWrote is one that says of itself that it is a stick, then goes.
+func TestADeviceDoesNotHideThatItWrote(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lost")
+	desk, gone := homes[0], homes[1]
+	wrote := func(name string, want bool) {
+		t.Helper()
+
+		if does, err := desk.one.Wrote(t.Context(), name); err != nil || does != want {
+			t.Fatalf("that %s wrote is %v: %v", name, does, err)
+		}
+	}
+	wrote("friend", false)
+	wrote("lost", true)
+	gone.Write(lost, `{"opens":"age1pq1lost","version":1}`)
+	gone.tells(desk, gone.signs(shared))
+	desk.looks()
+	if !desk.holds(lost, "opens") {
+		t.Fatal("desk does not take it: the test tries nothing")
+	}
+	wrote("lost", true)
+	if _, err := desk.one.PutsOut(t.Context(), "lost", loss()); err != nil {
+		t.Fatal(err)
+	}
+	wrote("lost", true)
 }
 
 // TestAPutOutThatCannotBeChangesNothing is each state of the folder that takes no word, with a
@@ -225,6 +255,46 @@ func TestACutLeavesTheRestToTheSameWord(t *testing.T) {
 	if err == nil || !desk.holds(person, "k1 = 10") || desk.Read(aaron) != "aaron\n" ||
 		!desk.is(lost) || !desk.is(lostHost) || desk.left() != "" {
 		t.Fatalf("an edit at that moment leaves %v: %v", desk.all(), err)
+	}
+}
+
+// TestAFileOfAnotherDeviceHoldsBackNoPutOut is a device that gives a file which would stop each
+// later look, as one with a private key or in a folder whose name is no text, and goes out after.
+func TestAFileOfAnotherDeviceHoldsBackNoPutOut(t *testing.T) {
+	t.Parallel()
+
+	for file, given := range map[string]struct{ content, why string }{
+		"notes/a": {
+			content: "\x00\n-----BEGIN PRIVATE KEY-----\n",
+			why:     "it holds a private key: notes/a",
+		},
+		"notes/\xff/a": {
+			content: "words\n",
+			why:     "the folder does not read whole: readdir notes/\ufffd: invalid argument",
+		},
+	} {
+		homes := house(t, "desk", "bed", "sofa")
+		desk, bed, sofa := homes[0], homes[1], homes[2]
+		tree, err := sofa.one.History.With(t.Context(), shared, map[string][]byte{
+			file: []byte(given.content),
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		sofa.tells(bed, sofa.recorded(tree, shared))
+		said := bed.looks()
+		if len(said) != 1 || bed.is(file) || said[0].Text !=
+			"A change of sofa is not taken yet: "+given.why {
+			t.Fatalf("bed says %+v", said)
+		}
+		kept, err := os.ReadFile(filepath.Join(bed.State, "looked.json"))
+		if err != nil || !strings.Contains(string(kept), given.why[:20]) {
+			t.Errorf("each look works it out again: %v, %s", err, kept)
+		}
+		desk.puts(sofa)
+		if said = bed.hears(desk); bed.is("devices/sofa.json") {
+			t.Fatalf("sofa is still in, and bed says %+v", said)
+		}
 	}
 }
 

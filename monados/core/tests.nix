@@ -4,9 +4,11 @@
 
 {
   cloudHost,
+  inputs,
   keyed,
   lib,
   machine,
+  onEachRole,
   serverHost,
   workstation,
   ...
@@ -75,6 +77,8 @@ let
     settings.disko.devices.mdadm.system.content =
       import ../modules/disks/vm-test/quick-keys.nix;
   };
+
+  perl = inputs.nixpkgs.legacyPackages.x86_64-linux.perl.name;
 
   rulesOf = config: lib.splitString "\n" config.services.udev.extraRules;
 
@@ -188,6 +192,33 @@ in
       long = false;
       pbkdf = false;
       rounds = false;
+    };
+  };
+
+  testRefusesPerlOnAServerAndNoNameThatHoldsItsLetters = {
+    expr = onEachRole (
+      config:
+      lib.filter
+        (
+          name:
+          lib.any (
+            regex:
+            builtins.match ".*${regex}" "/nix/store/${lib.strings.replicate 32 "0"}-${name}"
+            != null
+          ) config.system.forbiddenDependenciesRegexes
+        )
+        [
+          "nixos-system-paperless-27.05"
+          "paperless-ngx-2.20.3"
+          "perl-5-authorized_keys"
+          "perla-authorized_keys"
+          perl
+        ]
+    );
+    expected = {
+      cloud = [ perl ];
+      server = [ perl ];
+      workstation = [ ];
     };
   };
 

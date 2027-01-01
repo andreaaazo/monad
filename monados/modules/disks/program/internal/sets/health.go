@@ -131,8 +131,24 @@ type disk struct {
 	Table       string            `json:"table"`
 	Recovery    string            `json:"recovery"`
 	Start       string            `json:"start"`
-	Format      []string          `json:"format"`
-	WriteMostly bool              `json:"writeMostly"`
+	drawn       string
+	Format      []string `json:"format"`
+	WriteMostly bool     `json:"writeMostly"`
+	halfway     bool
+}
+
+// divides gives the words that draw the table of a disk, over the one of a replace that was cut.
+func (held *disk) divides() []string {
+	words := strings.Fields(held.Table)
+	if held.halfway {
+		return append([]string{"--clear"}, words...)
+	}
+
+	return words
+}
+
+func (held *disk) number(partition string) string {
+	return strings.TrimPrefix(partition, held.Device+ofDisk)
 }
 
 type member struct {

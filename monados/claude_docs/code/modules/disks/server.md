@@ -21,9 +21,9 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
   fourth, so the numbers stay when it leaves.
 - Every partition is `<device>-part<k>`, not its label (the user decided, ADR 0049).
 - The system: `md_system`, RAID1 over dm-integrity on each disk (`integrity-system-<n>`,
-  crc32c, the journal, 4096-byte sectors), then LUKS `system`, then btrfs with the
-  subvolumes of `system.nix`. Active on the fast disks and the partner, a spare on every
-  other (ADR 0041).
+  crc32c, 4096-byte sectors), then LUKS `system`, then btrfs with the subvolumes of
+  `system.nix`. Active on the fast disks and the partner, a spare on every other (ADR 0041).
+  Its journal stays whole in RAM: 64 MiB a disk from 8 GiB up (`dm-integrity.c`).
 - The fast data, `@fast` at `/persist/fast`, by `fastStack`: `md` puts `md_fast` over
   `integrity-fast-<n>`, the partner's too, under LUKS `fast`; `btrfs`, btrfs RAID1 over
   LUKS `fast-<n>` on each `data-<n>`. A server alone is `md`: a second disk joins it.
@@ -68,8 +68,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 
 ## Open points
 
-- Only the stick of `installer-server` is USB. Slices point programs to `@models`, `@vms`.
-- Disks that ran apart, three or more: `disks/halves.md`.
+- Only the stick of `installer-server` is USB.
 - For the rest of increment C:
   - `join` makes no large set of two `none`, and marks only the disk it adds: a faster
     partner that comes later, or leaves, does not change where the fast disk is read.

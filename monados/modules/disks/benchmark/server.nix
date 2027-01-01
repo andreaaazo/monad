@@ -5,6 +5,7 @@
 {
   hostPkgs,
   lib,
+  ruler,
   slices,
   ...
 }:
@@ -241,7 +242,9 @@ let
           btrfs-progs = pkgs.btrfs-progs.version;
           cryptsetup = pkgs.cryptsetup.version;
           mdadm = pkgs.mdadm.version;
-        };
+          "Firefox written" = pkgs.firefox-unwrapped.version;
+        }
+        // ruler ./server.nix;
       };
       systemPackages = [
         pkgs.compsize

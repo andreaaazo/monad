@@ -118,7 +118,7 @@ func (todo *job) copyBlock(ctx context.Context, input string, ends ...string) ([
 
 func (todo *job) writeStickKey(ctx context.Context, partition string, key []byte) error {
 	_, writeErr := todo.copyBlock(
-		ctx, string(key), "of="+partition, "iflag=fullblock", "conv=fsync",
+		ctx, string(key), "of="+partition, "iflag=fullblock", "conv=nocreat,fsync",
 	)
 	if writeErr != nil {
 		return writeErr

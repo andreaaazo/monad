@@ -32,9 +32,15 @@ Locked files cannot be read from here, and hide whether a disk to erase worked t
 these, which are not touched. If it did, as in a server, these can lose every file too:
 %s`
 
+const missingFormat = `
+A disk to erase was part of a set, and other disks of that set may be missing here:
+%sThose that are not connected, or do not read, can lose every file too. If you need one of these
+files, stop here, connect every disk, and copy it first.
+`
+
 var errShared = errors.New("a disk to erase was joined to others, which stay")
 
-func (todo *job) checkShared(context.Context) error {
+func (todo *job) checkShared(ctx context.Context) error {
 	links, way := todo.plan.Disks, workstationText
 	if todo.plan.Server != nil {
 		links, way = nil, unplugText
@@ -51,7 +57,7 @@ func (todo *job) checkShared(context.Context) error {
 		return chooseErr
 	}
 
-	return todo.spare(way+todo.chooseAgain(), tellDisks)
+	return todo.spare(ctx, way+todo.chooseAgain(), tellDisks)
 }
 
 func (todo *job) choose(links []string) error {
@@ -68,8 +74,12 @@ func (todo *job) choose(links []string) error {
 }
 
 // spare tells the disks that stay from those to erase, the stick of a key among these. It stops
-// when they were joined, and keeps for the last question what locked files hide of it.
-func (todo *job) spare(way string, tellAll func(disks []machine.Disk) string) error {
+// when they were joined, and keeps for the last question which parts of their sets are not here,
+// and
+// what locked files hide.
+func (todo *job) spare(
+	ctx context.Context, way string, tellAll func(disks []machine.Disk) string,
+) error {
 	erased := slices.Clone(todo.erased)
 	if todo.stick != nil {
 		erased = append([]machine.Disk{*todo.stick}, erased...)
@@ -89,10 +99,17 @@ func (todo *job) spare(way string, tellAll func(disks []machine.Disk) string) er
 		return fmt.Errorf(sharedFormat, errShared, tellAll(breaking), tellAll(broken), way)
 	}
 
+	lacks, askErr := machine.Missing(ctx, todo.programs, erased)
+	if askErr != nil {
+		return askErr
+	}
 	todo.hidden = ""
+	if len(lacks) > 0 {
+		todo.hidden = fmt.Sprintf(missingFormat, tellMissing(lacks))
+	}
 	unsure := related(todo.untouched, erased, (*machine.Details).MayShare)
 	if len(unsure) > 0 {
-		todo.hidden = fmt.Sprintf(hiddenFormat, tellAll(unsure))
+		todo.hidden += fmt.Sprintf(hiddenFormat, tellAll(unsure))
 	}
 
 	return nil
@@ -106,6 +123,26 @@ func related(
 			return are(disk.Details, other.Details)
 		})
 	})
+}
+
+func tellMissing(lacks []machine.Lack) string {
+	told := make([]string, 0, len(lacks))
+	for _, lack := range lacks {
+		how := "it does not say how many parts it has"
+		switch {
+		case lack.Parts == 0:
+		case lack.Missing == 1:
+			how = fmt.Sprintf("1 of its %d parts is missing", lack.Parts)
+		default:
+			how = fmt.Sprintf("%d of its %d parts are missing", lack.Missing, lack.Parts)
+		}
+		if len(lack.Disks) > 0 {
+			how += ", " + strings.Join(lack.Disks, ", ")
+		}
+		told = append(told, "  "+lack.Name+": "+how+"\n")
+	}
+
+	return strings.Join(told, "")
 }
 
 func tellDisks(disks []machine.Disk) string {
