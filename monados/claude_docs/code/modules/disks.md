@@ -55,7 +55,7 @@ What the layouts share, and the one of a workstation. Its parts:
 | `cancel.nix`, `cancel-test.nix` | a scrub's end, in Bash: nixpkgs' brings Python, 138 MiB |
 | `server.nix` | `disks/server.md`: the layout of `monad.disks.server` |
 | `layout-file.nix` | `layout.json`, what `monad-disks` reads of that layout, each key held to it by `layout_test.go`, and the program itself |
-| `upkeep.nix` | the monthly scrubs, checks and tries, disks added again at a start, the read of those in use, a cut replace, the check before an update |
+| `upkeep.nix` | the monthly scrubs and checks (`disks/upkeep.md`), tries, disks added at a start, the read of those in use, a cut replace, the check before an update |
 | `start.nix`, `arrays.nix` | `disks/server.md`: how it opens: its initrd, `mdadm.conf`, crypttab, the units that unlock |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
