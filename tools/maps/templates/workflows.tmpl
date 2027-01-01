@@ -486,6 +486,25 @@ steps:
       GH_TOKEN: ${{ steps.app.outputs.token }}
     run: task settings:check:read-only
 `) }}
+{{- template "held" (coll.Slice "settings.yml" "clocks" "asks the DNS for the addresses of the time servers, with no key and beside the job check" `
+if: github.repository == 'andreaaazo/monad' && github.ref == 'refs/heads/main'
+permissions:
+  contents: read
+steps:
+  - uses: actions/checkout
+    with:
+      persist-credentials: false
+  - uses: ./.github/actions/setup
+    with:
+      modules: false
+  - run: task clocks:check
+    working-directory: monados
+`) }}
+{{- test.Assert "settings.yml does not start each day, by hand and after a merge that changes .github/settings.json, and only then: make its on a push with main alone in branches and .github/settings.json alone in paths, one schedule, 23 6 * * * in Europe/Zurich, and workflow_dispatch, or a setting that drifts, or a time server that moves, is seen late or never" (eq (index (ds "workflows" "settings.yml") "on" | data.ToJSON) `{"push":{"branches":["main"],"paths":[".github/settings.json"]},"schedule":[{"cron":"23 6 * * *","timezone":"Europe/Zurich"}],"workflow_dispatch":null}`) }}
+{{- test.Assert "clocks:check of monados/Taskfile.yml does not run scripts/clocks/check, and that alone: make it its one command, with no other key but desc" (eq (tmpl.Exec "task" (coll.Slice "monados" "clocks:check")) `{"cmds":["{{.SCRIPTS}}/clocks/check"]}`) }}
+{{- $runs := coll.Slice (ds "root").tasks (coll.Omit "clocks:check" (ds "monados").tasks) }}
+{{- range ds "workflows" }}{{ if ne . "settings.yml" }}{{ $runs = $runs | coll.Append (ds "workflows" .).jobs }}{{ end }}{{ end }}
+{{- test.Assert "something else runs clocks:check: leave it to the job clocks of settings.yml alone, or a time server that moves, or a network that fails, stops a pull request" (not (regexp.Match `clocks[:/]check` (data.ToJSON $runs))) }}
 {{- $propose := (ds "workflows" "monados-benchmarks.yml").jobs.propose }}
 {{- test.Assert "the job propose of monados-benchmarks.yml reads needs in its own if: test the entry in the if of each of its steps, so that the job runs and monadOS Gate never sees it skipped" (not (strings.Contains "needs" (strings.ToLower (conv.ToString (index $propose "if"))))) }}
 {{- range $propose.steps }}
