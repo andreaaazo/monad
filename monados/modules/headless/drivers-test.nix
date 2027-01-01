@@ -25,13 +25,22 @@ let
 
   inherit (config.boot.kernelPackages) kernel;
 
-  gone = [
+  calledByACard = [
     "drivers/media"
     "drivers/net/wireless"
     "drivers/staging/media"
-    "drivers/staging/rtl8723bs"
-    "net/mac80211"
+    "drivers/usb/gadget"
     "sound/soc"
+  ];
+
+  gone = calledByACard ++ [
+    "drivers/gpu/drm/panel"
+    "drivers/iio"
+    "drivers/staging/rtl8723bs"
+    "fs/gfs2"
+    "fs/ocfs2"
+    "kernel"
+    "net/mac80211"
   ];
 
   kept = [
@@ -48,8 +57,12 @@ in
 pkgs.runCommand "test-headless-drivers"
   {
     nativeBuildInputs = [ pkgs.kmod ];
+    called = lib.concatLines calledByACard;
     expected = lib.concatLines gone;
-    passAsFile = [ "expected" ];
+    passAsFile = [
+      "called"
+      "expected"
+    ];
   }
   ''
     set -o errexit -o nounset -o pipefail
@@ -60,13 +73,25 @@ pkgs.runCommand "test-headless-drivers"
     drivers() {
       find "$1/kernel/" -name '*.ko.xz' -printf '%P\n' | sort
     }
-    comm -23 <(drivers "$whole") <(drivers "$tree") \
-      | sed --regexp-extended 's#^(${lib.concatStringsSep "|" gone})/.*#\1#' \
-      | sort --unique >found
+    folders() {
+      sed --regexp-extended 's#^(${lib.concatStringsSep "|" gone})/.*#\1#' | sort --unique
+    }
+    comm -23 <(drivers "$whole") <(drivers "$tree") >left
+    folders <left >found
     sort "$expectedPath" | diff --unchanged-line-format= \
       --old-line-format='modules/headless/drivers.nix: nothing leaves this folder, %L' \
       --new-line-format='modules/headless/drivers.nix: this driver is gone, and no folder of its test names it, %L' \
       - found
+
+    awk '
+      NR == FNR { if ($2 ~ /^(auxiliary|hid|pci|usb|virtio|vmbus|xen):/) cards[$3]; next }
+      { name = $0; sub(/.*\//, "", name); sub(/\.ko\.xz$/, "", name); gsub(/-/, "_", name) }
+      name in cards
+    ' "$whole/modules.alias" left | folders >answered
+    sort "$calledPath" | diff --unchanged-line-format= \
+      --old-line-format='modules/headless/drivers-test.nix: no card calls a driver of this folder, %L' \
+      --new-line-format='modules/headless/drivers.nix: a card calls a driver that is gone, and its test does not say so, %L' \
+      - answered
 
     depmod --dry-run --errsyms --filesyms=${kernel}/System.map \
       --basedir=${config.system.modulesTree} "$version" 2>&1 >/dev/null | tee missing

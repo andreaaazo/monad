@@ -49,17 +49,5 @@ By `modules/headless/`, on both servers. What each weighs is measured on the bui
 
 ## Drivers
 
-- Those of Wi-Fi, which is off (ADR 0100), of TV and radio cards, and `sound/soc`, the sound chips of laptops, whose firmware went
-  before them (ADR 0172): 32.7 MiB for each version kept. What a driver that stays needs, as `cec` for a screen, stays.
-- Those of sound cards (`sound/hda`), Bluetooth and UVC webcams stay, for the power: a part with no driver is never put to sleep
-  (`pci-driver.c`; `power-management.rst` of USB; Linux 6.18.71), and these put theirs (not measured). A Wi-Fi or TV card stays awake, as
-  most did, having lost their firmware; an old one that needs none, as `ath9k`, no longer works.
-- **A change of the list of `drivers.nix` makes every server download the whole package again, 128 MiB**, once the cleanup took it: wait for one
-  worth it, for a new kernel or a new `stdenv`. KVM's drivers, 0.7 MiB, go then.
-- The gain is at rest alone: at a new kernel the server downloads the whole package too, and the cut copy shares its blocks on
-  btrfs, so it takes no room beside it until the cleanup (measured).
-- `system.modulesTree` is an internal option of NixOS: nothing else leaves out a driver without building the kernel. By `mkForce`, it
-  lists `boot.extraModulePackages` again. Its `modules.order` holds what stays, or NixOS would skip the certificates of a driver built
-  apart (`kmod/aggregator.nix`).
-- `test-headless-drivers`: what goes is in its six folders and in no other; no symbol is missing (`depmod --errsyms`); the USB network cards,
-  a webcam, Bluetooth and the sound cards load with all they need.
+Those of Wi-Fi, TV and the sound chips of laptops, and those that no card calls: 43 MiB for each version kept. Which, why, and what a change
+of that list costs: `claude_docs/code/modules/headless/drivers.md`.
