@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{ slices, ... }:
 let
   directory = "/var/lib/trial";
   file = "/var/lib/seed/kept";
@@ -17,7 +17,10 @@ in
   qemu.forceAccel = true;
 
   nodes.monados = {
-    imports = [ slices ];
+    imports = [
+      slices
+      ../../../tests/without-a-role.nix
+    ];
 
     monad.persistence = {
       enable = true;
@@ -29,17 +32,8 @@ in
       };
     };
 
-    networking.resolvconf.enable = false;
-    services.userborn.enable = true;
     system.switch.enable = true;
-    time.timeZone = "UTC";
-    users = {
-      mutableUsers = false;
-      users = {
-        root.hashedPassword = lib.mkForce null;
-        ${person}.isNormalUser = true;
-      };
-    };
+    users.users.${person}.isNormalUser = true;
 
     virtualisation = {
       diskImage = null;

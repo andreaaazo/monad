@@ -533,23 +533,35 @@ serial=$(next_serial)
 ln --symbolic --force --no-dereference -- "${version}" "${roots}/newest-${serial}"
 sync --file-system -- "${roots}"
 written=()
+later=()
 for n in "${!MONAD_ESPS[@]}"; do
   state=missing
   if mounted "${n}"; then
+    state=failed
     holds_store "${n}" >"${work}/held" &
     wait "$!" && state=$(<"${work}/held")
   fi
   if [[ ${state} == whole ]] && write "${n}" "${serial}"; then
     written[n]=true
   elif [[ -z ${state} ]]; then
-    printf '%s: warning: disk %d is left out: md does not hold the store whole on it, so alone it could not start this version. sudo monad-disks status says how it is. Once md does, monad-boot-align-%d writes this version there, or says why not.\n' \
-      "${PROGRAM_NAME}" "${n}" "${n}" >&2
+    later[n]="once md does"
+    printf '%s: warning: disk %d is left out: md does not hold the store whole on it, so alone it could not start this version. sudo monad-disks status says how it is.\n' \
+      "${PROGRAM_NAME}" "${n}" >&2
+  elif [[ ${state} == missing ]]; then
+    later[n]="once it is mounted there again"
+    printf '%s: warning: disk %d is left out: %s, for %s, is not mounted.\n' \
+      "${PROGRAM_NAME}" "${n}" "${MONAD_DEVICES[n]}" "${MONAD_ESPS[n]}" >&2
   else
-    printf '%s: warning: disk %d is left out: %s, for %s, is missing or failed. Once it is mounted there again, it takes this version.\n' \
+    later[n]="once that is mended, at the next start"
+    printf '%s: warning: disk %d is left out: %s, for %s, failed, and the error above says why.\n' \
       "${PROGRAM_NAME}" "${n}" "${MONAD_DEVICES[n]}" "${MONAD_ESPS[n]}" >&2
   fi
 done
-((${#written[@]} > 0)) || die "${EX_SOFTWARE}" "no disk took ${version}: the server starts what it started before"
+((${#written[@]} > 0)) || die "${EX_SOFTWARE}" "no disk took ${version}: the server starts what it started before. Mend what is named above, then switch again"
+for n in "${!later[@]}"; do
+  printf '%s: warning: disk %d: %s, monad-boot-align-%d writes this version there, or says why not.\n' \
+    "${PROGRAM_NAME}" "${n}" "${later[n]}" "${n}" >&2
+done
 install --directory --mode=0700 -- "${MONAD_STATE}"
 printf '%s\n' "${version}" >>"${MONAD_STATE}/kept"
 rm --force -- "${MONAD_STATE}/waits"

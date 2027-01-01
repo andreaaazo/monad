@@ -10,25 +10,20 @@
   ...
 }:
 {
+  testTypesOnTheConsoleInTheLayoutOfTheHost = {
+    expr =
+      let
+        inherit
+          ((machine { host = workstation { keyboard.layout = "ch"; }; }).config.console)
+          keyMap
+          ;
+      in
+      lib.match ".* -layout '([^']*)' .*" (keyMap.buildCommand or keyMap);
+    expected = [ "ch" ];
+  };
+
   testRefusesALayoutThatCannotBeAName = {
     expr = evaluate { host = workstation { keyboard.layout = "ch-de"; }; };
     expectedError.msg = "monad.host.role.workstation.keyboard.layout' is not of type";
-  };
-
-  testTypesThePassphraseOfTheDiskInTheLayoutOfTheHost = {
-    expr =
-      let
-        inherit ((machine { host = workstation { keyboard.layout = "ch"; }; }).config)
-          boot
-          console
-          ;
-      in
-      lib.match "KEYMAP=.* -layout '([^']*)' .*" (
-        lib.replaceStrings
-          [ "${console.keyMap}" ]
-          [ (console.keyMap.buildCommand or console.keyMap) ]
-          boot.initrd.systemd.contents."/etc/vconsole.conf".source.text
-      );
-    expected = [ "ch" ];
   };
 }

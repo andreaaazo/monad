@@ -14,7 +14,7 @@ cloud: `way-back.md`.
 
 | File | What it holds |
 | --- | --- |
-| `guard.nix` | the archive's field in bootspec, `monad.minutes=` on the kernel's line, NixOS's lock |
+| `guard.nix` | the archive's field in bootspec, `monad.minutes=` on the kernel's line |
 | `program/archive.nix` | the archive |
 | `program/cmd/monad-guard/main.go` | what touches the machine: the start, the journal, the restart |
 | `program/cmd/monad-guard/guard.go` | the rule, on a folder that stands for `/proc` |
@@ -38,23 +38,23 @@ cloud: `way-back.md`.
 
 - The version that started always stays, whatever fails in it, and so does each version in
   `kept` or `waits`: `switch` and `boot` write one there once a disk took it, not `test`.
-- The server restarts after `minutes` of another version that runs, or of one switch that holds
+- The server restarts after `minutes` of another version that runs, or of a switch that holds
   its lock. The first waits for the end of a switch.
 - However long the start took, they count since it runs.
 - Past them it waits for a write of the disks that goes on, as many at most: what it wrote stays, or starts when its
-  switch still works. It keeps that lock (`server.md`) until the restart: none begins.
-- A write waits 5 minutes for `monad-boot-align`, then fails, before the 10 of the guard.
+  switch still works. It keeps that lock (`server.md`) until the restart, or the
+  switch it kills ends: none begins.
+- A write waits 5 minutes for `monad-boot-align`, then fails, before the guard's 10.
 - The guard says why, never into which version: GRUB starts the newest on the disks. Systemd
-  stops the services (`SIGRTMIN+5`); it forces it after 31 minutes, one more than `reboot.target`
-  takes, with 10 seconds to flush.
-- At most one restart for each start: whatever starts next stays.
-- With no `/run/current-system` or no lock to read it never restarts; with no `kept` that reads, no
+  stops the services (`SIGRTMIN+5`); it forces it after 31 minutes, one past `reboot.target`'s, with 10 seconds to flush.
+- At most one restart for each start: what starts next stays.
+- With no `/run/current-system` or lock to read it never restarts; with no `kept` that reads, no
   version was written.
 - The guard reads `/proc/locks` and never tries NixOS's, which would fail a switch: each second,
-  and each 100 ms during one, so that `nh os test && nh os switch` finds the version seen.
+  and each 100 ms during one, so `nh os test && nh os switch` finds the version seen.
 - It ignores the turn of a disk that enters (`disks/turn.md`).
-- Only root opens NixOS's lock, 0600 by a tmpfiles line: a switch makes it 0644, and any account could
-  stop each switch and have the guard restart the server (by hand).
+- Only root opens NixOS's lock (`switch.nix`): a switch makes it 0644, and any account could stop each switch, and
+  have the guard restart the server (by hand).
 
 ## Tests
 
@@ -65,7 +65,7 @@ cloud: `way-back.md`.
   `monad.boot`, only tested, goes back to the last written, once a slow service stopped; that one,
   with a failed service, stays; a power cut in a test. `update-hung`: a test that hangs; a version
   before that does not start: one restart, then it stays stopped.
-- By hand: no console; a PID 1 that ignores the request.
+- By hand: no console; a PID 1 that ignores it.
 
 ## Open points
 

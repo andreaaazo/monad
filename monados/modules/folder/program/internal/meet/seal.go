@@ -31,6 +31,7 @@ const (
 
 var (
 	errCut   = errors.New("it is not the file that was left there")
+	errLow   = errors.New("the disk of this machine is nearly full")
 	errNoKey = errors.New("this device has no key that opens what others seal")
 )
 
@@ -65,6 +66,24 @@ func (carrier *Carrier) open(ctx context.Context, from, digest, beside string) e
 	_, err = opens.Text(ctx, "--decrypt", "--identity", "-", into, beside, from)
 
 	return err
+}
+
+// keyed says whether the key of this device is one: a file that is empty or damaged opens
+// nothing.
+func (carrier *Carrier) keyed(ctx context.Context) error {
+	if carrier.Opens == nil {
+		return errNoKey
+	}
+	if _, err := carrier.Opens.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
+	reads := age()
+	reads.Name, reads.Input = "age-keygen", carrier.Opens
+	if _, err := reads.Text(context.WithoutCancel(ctx), "-y"); err != nil {
+		return errNoKey
+	}
+
+	return nil
 }
 
 // seal makes the file that this device leaves on the servers, when the last one is of

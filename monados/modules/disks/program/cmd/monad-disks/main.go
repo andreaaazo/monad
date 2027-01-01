@@ -112,7 +112,8 @@ warning, what became of the files and what to do. For the system it then says wh
 start took, why, and when each was last written. It needs no privilege. What a disk missed while
 its btrfs was mounted without it shows only once a read or a scrub meets it. Whether a start
 partition holds the last version, it does not say: systemctl --failed names the
-monad-boot-align-<n> that could not write it.
+monad-boot-align-<n> that could not write it. A scrub that it asks for takes hours on a large
+disk, and what follows it in the same command is lost with the session: type the command again.
 
 Disks of a set that ran one without the other may each hold files that the others lack. The
 server goes on with those that status calls in use, and writes nothing on one set aside. look
@@ -227,7 +228,7 @@ look. return-disks adds again each disk that the start left out, once a disk in 
 holds nothing of its own, unless it is a spare on which a copy may have been cut. Any other disk
 that is out stays as it is, and it says why. One that is not open waits for a start of the server:
 it says what to do first. resume-replace goes on with a replace that was cut. It never formats nor
-asks, and while something refuses the replace it waits, and tries again each minute.
+asks, and while something refuses the replace it waits, and tries again by itself.
 
 A disk that had a place, whose return copies the disk in use over it, waits for read-disks when
 no two disks in use are whole: it reads each block that the system holds, then those of the fast

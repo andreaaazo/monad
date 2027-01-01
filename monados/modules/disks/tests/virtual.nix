@@ -59,6 +59,7 @@
       {
         inherit device;
         fast = fileSystems.${monad.disks.data.fast}.options;
+        made = content.partitions.system.content.content.extraArgs;
         inherit (boot.initrd.luks.devices.system)
           allowDiscards
           bypassWorkqueues
@@ -104,6 +105,13 @@
         "subvol=@fast"
       ];
       found = "/dev/disk/by-partlabel/monad-part2";
+      made = [
+        "-f"
+        "--csum"
+        "xxhash"
+        "-L"
+        "monad"
+      ];
       holds = {
         bios = {
           code = "EF02";
@@ -201,6 +209,8 @@
         askPassword
         enrollFido2
         enrollRecovery
+        extraFormatArgs
+        extraOpenArgs
         passwordFile
         settings
         ;
@@ -210,6 +220,13 @@
       askPassword = false;
       enrollFido2 = false;
       enrollRecovery = false;
+      extraFormatArgs = [
+        "--sector-size"
+        "4096"
+        "--luks2-metadata-size"
+        "64k"
+      ];
+      extraOpenArgs = [ ];
       passwordFile = "/tmp/recovery";
       settings.crypttabExtraOpts = [ "tries=0" ];
     };

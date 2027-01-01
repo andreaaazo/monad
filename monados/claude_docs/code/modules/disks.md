@@ -73,8 +73,7 @@ What the layouts share, and the one of a workstation. Its parts:
   `@home` and `@cache` below it, and `@monad` at `monad.nix.repository`, of the Nix slice.
 - `root.nix` and `home.nix` find the mount points of `system.nix` in
   `config.fileSystems`, not in `disko.devices`.
-- `home.nix` sets `neededForBoot` on `@home`: impermanence creates the directories of a
-  home in the initrd; without it systemd makes them readable by every account (trial).
+- `home.nix` sets `neededForBoot` on `@home`: nothing in the initrd reads it since ADR 0258.
 - No option of the slice has a default (the user decided). `declared` in `options.nix`
   drops `emptyValue` and wraps `substSubModules`, or a missing list or `nullOr` would be
   read as `[ ]` or `null` in silence.
@@ -171,6 +170,8 @@ What the layouts share, and the one of a workstation. Its parts:
   - large file, the median of three reads, CPU per GiB: the cipher, its sectors
     and queues, `xxhash`.
 - The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
+- The NVMe is memory, slow the first time it is written: each disk is emptied before a format. Of 32 rows in CI, ten
+  had a slow first round, and none has.
 - It fails past `LIMITS`, or when a laptop writes at random less than 1.2 times the default (worst of
   44 runs, 1.37).
 - `task bench:disks-server`, 30-82 minutes: the server. An HDD is throttled
@@ -218,6 +219,7 @@ What the layouts share, and the one of a workstation. Its parts:
 
 ## Open points
 
+- `home.nix` and its test can go, in a change of their own: it moves a mount of every role.
 - Adiantum, the empty `/` and hibernation are tested in VMs only. systemd waits 2 minutes at
   most for the device of `HibernateLocation`; not verified: whether the LUKS prompt counts.
 - Linux 7.0 drops `crypto-nhpoly1305` (`crypto/Makefile`): on that update no initrd builds, and
