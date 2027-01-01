@@ -435,6 +435,18 @@ def until(command: str, condition: str) -> str:
     )
 
 
+def wiping(command: str, condition: str) -> str:
+    device = (
+        "grep --files-with-matches temporary-cryptsetup /sys/block/dm-*/dm/name"
+    )
+    return until(
+        command,
+        f"{{ grep drawn {REPLACES} && {condition} && named=$({device})"
+        " && cmp --bytes=131072 /dev/zero /dev/$(echo $named | cut -d / -f 4);"
+        " } >/dev/null 2>&1",
+    )
+
+
 def refused(
     machine: QemuMachine, command: str, reason: str, expected: int = REFUSED
 ) -> None:

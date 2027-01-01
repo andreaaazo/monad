@@ -62,10 +62,11 @@ func TestCompleteWorksOutTheDisksOfAServer(t *testing.T) {
 	}
 
 	offered := []string{
-		"Fast, 1.0 TB, NVMe SSD, nvme-Fast_SERIAL_1",
+		"Fast, 1.0 TB, NVMe SSD, nvme-Fast_SERIAL_1\n" +
+			"     holds now: ntfs \"Windows\", vfat \"EFI\"",
 		"Slow, 1.0 TB, hard disk, scsi-2 (without the serial number of the disk itself:" +
-			" another one in its place can have this name)",
-		"Edge, 40 GB, SSD, ata-Edge_1",
+			" another one in its place can have this name)\n     holds now: locked files",
+		"Edge, 40 GB, SSD, ata-Edge_1\n     holds now: partitions of an unknown kind",
 	}
 	if human.menu != serverMenu || human.least != 1 || !slices.Equal(human.offered, offered) {
 		t.Errorf("Complete() asked %q of %q", human.menu, human.offered)
@@ -294,8 +295,10 @@ func TestCompleteStopsWithoutTheDisksOfAServer(t *testing.T) {
 			told: "role: disks: nothing should be asked",
 		},
 		"no kind is given": {
-			disks: []machine.Disk{{Links: []string{bulkLink}, Size: here[0].Size}}, want: errAsked,
-			asked: 2,
+			disks: []machine.Disk{{
+				Details: &machine.Details{}, Links: []string{bulkLink}, Size: here[0].Size,
+			}},
+			want: errAsked, asked: 2,
 			human: &person{answers: map[string]any{serverDisks: []any{[]int{0}, 0}}},
 			told:  "role: disks: nothing should be asked",
 		},
@@ -392,14 +395,22 @@ func serverDisksHere() []machine.Disk {
 	const terabyte = 1000204886016
 
 	return []machine.Disk{
-		{Links: []string{mainLink}, Model: "Fast", Serial: true, Size: terabyte, Type: "nvme"},
-		{Links: []string{bulkLink}, Model: "Slow", Size: terabyte, Type: "hdd"},
 		{
+			Details: &machine.Details{Holds: []string{`ntfs "Windows"`, `vfat "EFI"`}},
+			Links:   []string{mainLink}, Model: "Fast", Serial: true, Size: terabyte, Type: "nvme",
+		},
+		{
+			Details: &machine.Details{Holds: []string{"locked files"}},
+			Links:   []string{bulkLink}, Model: "Slow", Size: terabyte, Type: "hdd",
+		},
+		{
+			Details: &machine.Details{}, Parted: true,
 			Links: []string{"/dev/disk/by-id/ata-Edge_1"}, Model: "Edge", Serial: true,
 			Size: 40_000_000_000, Type: "ssd",
 		},
 		{
-			Links: []string{"/dev/disk/by-id/ata-Small_1"}, Model: "Small",
+			Details: &machine.Details{},
+			Links:   []string{"/dev/disk/by-id/ata-Small_1"}, Model: "Small",
 			Size: 39_999_999_999, Type: "ssd",
 		},
 	}

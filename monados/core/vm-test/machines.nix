@@ -26,7 +26,7 @@ let
     options
     ;
 
-  inherit (config) monad networking;
+  inherit (config) monad;
 
   person = monad.users.name;
 
@@ -85,7 +85,7 @@ in
         create_machine,
         Host(
             command="${lib.getExe config.system.build.vm} -m ${memory}",
-            name="${networking.hostName}",
+            name="${monad.host.name}",
             person="${person}",
             kept="${kept}",
             ports="${lib.optionalString monad.ssh.enable "22"}",
