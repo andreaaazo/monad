@@ -190,7 +190,7 @@ func (fake *programs) Read(
 
 		return []byte(writtenText), nil
 	case run == readNix+writtenText+" --json --option pure-eval true":
-		return []byte(cmp.Or(fake.rereads, fake.encoded)), nil
+		return fake.reread()
 	}
 
 	return fake.tell(run)
@@ -269,6 +269,18 @@ func (fake *programs) keepConfig(name string, arguments []string) error {
 	fake.configs = append(fake.configs, string(settings))
 
 	return nil
+}
+
+// reread answers as Nix does, which puts the names of each set in order.
+func (fake *programs) reread() ([]byte, error) {
+	var read any
+	if decodeErr := json.Unmarshal(
+		[]byte(cmp.Or(fake.rereads, fake.encoded)), &read,
+	); decodeErr != nil {
+		return nil, decodeErr
+	}
+
+	return json.Marshal(read)
 }
 
 func (fake *programs) record(run string) error {
