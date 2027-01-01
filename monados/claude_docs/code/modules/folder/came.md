@@ -20,3 +20,9 @@ What `came.go` and `hands.go` of `internal/look/` make of each change that touch
   the old one too. What came since that state has none.
 - Past 5,000 changes and older states that they join, more than a person's devices make in a day, who signed any of them is named.
 - Its own file a PC writes again at the next look, untold.
+
+## Open points
+
+- The trusted state is the oldest of what is still told, and each news takes it over: with news on each day it never moves on, and past 5,000
+  changes all who signed one are named. An end for it, as a week, would do.
+- Who joins what another did is named beside it, so in a house of three PCs a line with one name alone is rare.
