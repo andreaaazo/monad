@@ -35,6 +35,8 @@ type stayError struct {
 	// fit.
 	comes  string
 	notice notice.Notice
+	// Ended says that Nix did not come to its end over what it is about.
+	ended bool
 }
 
 // taking is one change of another device on its way into the folder, and how many of those
@@ -47,7 +49,9 @@ type taking struct {
 	back string
 	from string
 	tip  string
-	some int
+	// Apart is each file that both wrote: ours stays, until the owner chooses.
+	apart []string
+	some  int
 }
 
 // says is whether a device is the one that gave this change.
@@ -61,6 +65,8 @@ type gift struct {
 	parents []string
 	// Whole says that the state holds what the owner is writing too, as they approved it.
 	whole bool
+	// Anyway says that the owner wants it whatever the folder makes of it then.
+	anyway bool
 }
 
 // nexts is how a look finds what the folder gets from another device, or nothing.
@@ -114,7 +120,7 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 	if err != nil {
 		return err
 	}
-	if stay := look.passes(ctx, seen, taking.from, gift.state); stay != nil {
+	if stay := look.passes(ctx, seen, taking.from, gift); stay != nil {
 		return wrong(ctx, taking.from, stay)
 	}
 	gets, err := look.under(ctx, taking, gift)
@@ -170,27 +176,34 @@ func (look *Look) fits(ctx context.Context, seen *looked, from, next string) err
 		return err
 	}
 	if why != nil {
-		return stays(notice.Broken, from, strange+": "+why.Error())
+		return stays(from, strange+": "+why.Error())
 	}
 	keys, err := look.known(ctx, next)
 	if err == nil && len(keys) >= rights.Most {
 		err = rights.ErrMany
 	}
 	if err != nil {
-		return stays(notice.Broken, from, err.Error())
+		return stays(from, err.Error())
 	}
-	made, err := look.judged(ctx, seen, next)
+	made, err := look.soon(ctx, seen, from, next)
 	if judge.IsLater(err) {
-		return stays(notice.Unjudged, from, err.Error())
+		return &stayError{
+			ended: errors.Is(
+				err,
+				judge.ErrStopped,
+			),
+			notice: refused(notice.Unjudged, from, err.Error()),
+			why:    err.Error(),
+		}
 	}
 	if err != nil {
 		return err
 	}
 	if made.Wrong != "" {
-		return stays(notice.Broken, from, made.Wrong)
+		return stays(from, made.Wrong)
 	}
 	if made.Makes[look.Host] == "" {
-		return stays(notice.Broken, from, "it has no machine "+look.Host)
+		return stays(from, "it has no machine "+look.Host)
 	}
 
 	return nil
@@ -275,9 +288,13 @@ func (look *Look) joined(
 	return look.join(ctx, held, taking, pick)
 }
 
-// passes is fits, of what is not too much, and has no file in the place of one that is too large to
-// leave here: nothing reads that one, to join or to keep it.
-func (look *Look) passes(ctx context.Context, seen *looked, from, next string) error {
+// passes is fits, of what is not too much, and has no file in the place of one that is too large
+// to leave here: nothing reads that one, to join or to keep it.
+func (look *Look) passes(ctx context.Context, seen *looked, from string, gift *gift) error {
+	if gift.anyway {
+		return nil
+	}
+	next := gift.state
 	if err := look.History.Weigh(ctx, next); err != nil {
 		return err
 	}
@@ -302,7 +319,7 @@ func (look *Look) passes(ctx context.Context, seen *looked, from, next string) e
 
 // staysHere refuses a change with a file in the place of a large one of here.
 func staysHere(from, large string) error {
-	return stays(notice.Broken, from, "it has a file where "+named(large)+
+	return stays(from, "it has a file where "+named(large)+
 		" is, which is too large for it. Move that one out of the folder")
 }
 
@@ -505,19 +522,27 @@ func (look *Look) step(ctx context.Context, taking *taking, next nexts) (bool, e
 
 	gift, err := next(ctx, taking)
 	if err != nil {
-		return false, wrong(ctx, taking.from, err)
-	}
-	if gift != nil {
-		err = look.bring(ctx, taking, gift)
-	}
-	if errors.Is(err, errTyped) {
-		err = typed(taking.from, err)
-	}
-	if err == nil {
-		look.forgets(taking.says)
+		return false, look.parted(ctx, taking, nil, wrong(ctx, taking.from, err))
 	}
 
-	return gift != nil, err
+	return gift != nil, look.parted(ctx, taking, gift, look.brought(ctx, taking, gift))
+}
+
+// brought brings in what there is, and with it, or when there is none, what the device said is in.
+func (look *Look) brought(ctx context.Context, taking *taking, gift *gift) error {
+	if gift != nil {
+		err := look.bring(ctx, taking, gift)
+		if errors.Is(err, errTyped) {
+			return typed(taking.from, err)
+		}
+		if err != nil {
+			return err
+		}
+		taking.apart = nil
+	}
+	look.forgets(taking.says)
+
+	return nil
 }
 
 // take brings in the newest change that counts, then again with what it now knows. A question
@@ -661,8 +686,8 @@ func refused(kind notice.Kind, from, why string) notice.Notice {
 	return notice.Notice{Kind: kind, Text: "A change of " + from + " is not taken yet: " + why}
 }
 
-func stays(kind notice.Kind, from, why string) error {
-	return &stayError{why: why, notice: refused(kind, from, why)}
+func stays(from, why string) error {
+	return &stayError{why: why, notice: refused(notice.Broken, from, why)}
 }
 
 // wrong is what the owner reads of a change that this program cannot work out: it is of the
@@ -676,5 +701,5 @@ func wrong(ctx context.Context, from string, err error) error {
 		return err
 	}
 
-	return stays(notice.Broken, from, err.Error())
+	return stays(from, err.Error())
 }

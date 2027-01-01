@@ -15,6 +15,9 @@ includes:
   maps:
     internal: true
     taskfile: ./tools/maps/Taskfile.yml
+  mise:
+    internal: true
+    taskfile: ./Taskfile.mise.yml
   monados:
     internal: true
     taskfile: ./monados/Taskfile.yml
@@ -25,13 +28,8 @@ tasks:
     desc: Annotate SPDX license on the whole repo
   bootstrap:
     cmds:
-      - "{{.SCRIPTS}}/bootstrap"
-      - task: checks:bootstrap
-      - task: armorer:bootstrap
-      - task: commits:bootstrap
-      - task: maps:bootstrap
-      - task: monados:bootstrap
-    desc: Install the pinned tools
+      - task: mise:bootstrap
+    desc: Install the pinned tools of the root and of every module
   check:
     cmds:
       - task: checks:check
@@ -84,7 +82,9 @@ tasks:
       commit too: PR_TITLE='<title>' task lint:title
   lock:
     cmds:
-      - "{{.SCRIPTS}}/lock"
+      - task: mise:lock
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
       - task: checks:lock
       - task: armorer:lock
       - task: commits:lock
@@ -93,7 +93,9 @@ tasks:
     desc: Lock the dependencies of the whole repo
   lock:check:
     cmds:
-      - "{{.SCRIPTS}}/lock --check"
+      - task: mise:lock:check
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
       - task: checks:lock:check
       - task: armorer:lock:check
       - task: commits:lock:check

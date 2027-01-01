@@ -18,6 +18,7 @@ let
           _file = toString ./names-test.nix;
           monad.headless = { inherit enable; };
           nixpkgs.hostPlatform = "x86_64-linux";
+          system.stateVersion = lib.trivial.release;
         }
       ];
     }).config;

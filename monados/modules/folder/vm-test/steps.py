@@ -13,7 +13,7 @@ FLAKE = """{
   outputs = _: {
     nixosConfigurations = builtins.mapAttrs (name: _: {
       config.system.build.toplevel = let
-        made = import (./hosts + "/${name}/host.nix");
+        made = (import (./hosts + "/${name}/host.nix")).system;
       in if builtins.match "/nix/store/.*" made == null then made
         else builtins.appendContext made { ${made}.path = true; };
     }) (builtins.readDir ./hosts);
@@ -46,6 +46,10 @@ WITHOUT_KEY = (
     "The folder could not be looked at: the agent holds no key of this device,"
     " or more than one. To see why, type: journalctl --unit monad-folder-key"
 )
+
+
+def data(system: str) -> str:
+    return f'{{ system = "{system}"; }}'
 
 
 class Owner:
@@ -104,11 +108,11 @@ def begin(owner: Owner) -> None:
     system = owner.machine.succeed("readlink /run/current-system").strip()
     owner.write("flake.nix", FLAKE)
     owner.write(".gitignore", "*\n")
-    owner.write(OWN, f'"{system}"')
-    owner.write(OTHER, '"one"')
+    owner.write(OWN, data(system))
+    owner.write(OTHER, data("one"))
     owner.look()
     owner.look()
-    owner.expect_given(OTHER, '"one"')
+    owner.expect_given(OTHER, data("one"))
 
 
 def expect_the_key_closed(owner: Owner) -> str:
@@ -235,7 +239,7 @@ def steal_the_key(owner: Owner, moment: str) -> None:
 
 
 def keep_another_system(owner: Owner, system: str) -> None:
-    owner.write(OWN, f'"{system}"')
+    owner.write(OWN, data(system))
     owner.look()
     owner.look()
     if owner.notices() != [WAITS] or owner.reads().count(WAITS) != 1:
@@ -298,7 +302,7 @@ def look_without_the_key(owner: Owner) -> None:
 
 
 def look_by_itself(owner: Owner) -> None:
-    owner.write(OTHER, '"two"')
+    owner.write(OTHER, data("two"))
     owner.machine.succeed("systemctl start monad-folder.timer")
     owner.machine.wait_until_succeeds(
         f"git --git-dir={STATE}/history show {SHARED}:{OTHER} | grep two",
@@ -327,10 +331,10 @@ def fail_beside_a_switch(owner: Owner) -> None:
 
 def expect_away(owner: Owner) -> None:
     held = owner.run(f"cat {FOLDER}/{OTHER}")
-    if held != '"away"' or owner.git("status --porcelain"):
+    if held != data("away") or owner.git("status --porcelain"):
         message = f"the folder holds {held}, and says {owner.notices()}"
         raise AssertionError(message)
-    owner.expect_given(OTHER, '"away"')
+    owner.expect_given(OTHER, data("away"))
 
 
 def take_from_another(owner: Owner, system: str) -> None:
@@ -347,7 +351,7 @@ def take_from_another(owner: Owner, system: str) -> None:
     owner.look()
     owner.run(
         f"git clone --quiet --branch folder {STATE}/history elsewhere && "
-        f"printf %s '\"away\"' >elsewhere/{OTHER} && "
+        f"printf %s '{data('away')}' >elsewhere/{OTHER} && "
         "git -C elsewhere -c gpg.format=ssh -c user.signingKey=$HOME/away "
         "-c user.name=away -c user.email=away "
         "commit --quiet --all --gpg-sign --message 'from another device'"
@@ -374,17 +378,17 @@ def cut_the_power(owner: Owner, system: str) -> None:
 
 def cut_after_a_change(owner: Owner, system: str) -> None:
     owner.machine.succeed("systemctl stop monad-folder.timer")
-    owner.write(OTHER, '"three"')
+    owner.write(OTHER, data("three"))
     owner.look()
     owner.look()
-    owner.expect_given(OTHER, '"three"')
+    owner.expect_given(OTHER, data("three"))
     cut_the_power(owner, system)
     for _ in range(3):
         held = owner.run(f"cat {FOLDER}/{OTHER}")
-        if held != '"three"' or owner.git("status --porcelain"):
+        if held != data("three") or owner.git("status --porcelain"):
             message = f"the power cut took the folder back to {held}"
             raise AssertionError(message)
-        owner.expect_given(OTHER, '"three"')
+        owner.expect_given(OTHER, data("three"))
         owner.look()
     owner.git("fsck --strict")
     owner.notices()
@@ -395,10 +399,10 @@ def cut_with_git_at_work(owner: Owner, system: str) -> None:
     owner.run(f"touch {locks}")
     owner.machine.succeed("sync")
     cut_the_power(owner, system)
-    owner.write(OTHER, '"four"')
+    owner.write(OTHER, data("four"))
     owner.look()
     owner.look()
-    owner.expect_given(OTHER, '"four"')
+    owner.expect_given(OTHER, data("four"))
 
 
 def main(machine: QemuMachine, person: str, system: str) -> None:

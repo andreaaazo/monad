@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
+import sys
 import tempfile
 import unittest
 from collections import UserList
@@ -13,6 +14,8 @@ from queue import Empty
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest import mock
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "tests"))
 
 import steps
 
@@ -75,12 +78,17 @@ def started(
     )
 
 
+def wait(console: Console) -> None:
+    console.typed.append("once the keyboard is there")
+
+
 class OnTheConsole(unittest.TestCase):
     def setUp(self) -> None:
         clock = SimpleNamespace(
             monotonic=count(1000).__next__, sleep=lambda _: None
         )
-        for name, value in {"ATTEMPTS": 2, "time": clock}.items():
+        values = {"ATTEMPTS": 2, "time": clock, "wait_for_keyboard": wait}
+        for name, value in values.items():
             patch = mock.patch.object(steps, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -111,14 +119,18 @@ class OnTheConsole(unittest.TestCase):
     def test_a_person_logs_in_once_the_host_greets(self) -> None:
         console = Console([], f"<<< Welcome to Ni{USB}", "xOS 26.11 >>>")
         steps.log_in(console, "alice")
-        self.assertEqual(console.typed, ["disko\n"])
+        self.assertEqual(
+            console.typed, ["once the keyboard is there", "disko\n"]
+        )
         self.assertEqual(console.sent, ["alice\n", "disko\n"])
 
     def test_a_host_that_never_greets_does_not_start(self) -> None:
         console = Console([], "Welcome")
         told = refused(lambda: steps.log_in(console, "alice"))
         self.assertEqual(told, "the host does not start")
-        self.assertEqual(console.typed, ["disko\n", "disko\n"])
+        self.assertEqual(
+            console.typed, ["once the keyboard is there", "disko\n"] * 2
+        )
 
 
 class Comparing(unittest.TestCase):
@@ -221,9 +233,10 @@ class Locked(unittest.TestCase):
     def setUp(self) -> None:
         self.now = 1000.0
         clock = SimpleNamespace(monotonic=lambda: self.now, sleep=self.sleep)
-        patch = mock.patch.object(steps, "time", clock)
-        patch.start()
-        self.addCleanup(patch.stop)
+        for name, value in {"time": clock, "wait_for_keyboard": wait}.items():
+            patch = mock.patch.object(steps, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
 
     def sleep(self, seconds: float) -> None:
         self.now += seconds
@@ -233,7 +246,9 @@ class Locked(unittest.TestCase):
         heard = [True, True, *[False] * 37]
         with mock.patch.object(steps, "answers", side_effect=heard) as answers:
             steps.stay_locked(console, "22")
-        self.assertEqual(console.typed, ["wrong\n"] * 36)
+        self.assertEqual(
+            console.typed, ["once the keyboard is there", "wrong\n"] * 36
+        )
         self.assertEqual(answers.call_count, len(heard))
 
     def test_ssh_that_answers_before_the_disk_is_open_ends_the_test(
@@ -247,6 +262,7 @@ class Locked(unittest.TestCase):
 
 PROTECTED = (
     "firewall",
+    "registry-of-machines",
     "sudo-without-password",
     "write-in-etc",
 )
@@ -435,7 +451,9 @@ class Cutting(unittest.TestCase):
         self.assertEqual(
             [difference.split(" is ")[0] for difference in wrong],
             [
+                "files-written",
                 "nothing-written-for-five-minutes",
+                "after a power cut, files-lost",
                 "after a power cut, built-again",
                 "after a power cut, counted-and-not-there",
                 "after a power cut, cleanup",
@@ -517,6 +535,37 @@ class Cutting(unittest.TestCase):
                 "with-the-database-back",
             ],
         )
+
+    def test_systemd_refuses_no_start_for_the_ones_before_it(self) -> None:
+        for starts in (steps.break_a_version, steps.mend_a_version):
+            read = mock.Mock(return_value=steps.SILENT)
+            starts(read)
+            again = [
+                call.args[1].partition("systemctl start nix-leftovers")
+                for call in read.call_args_list
+                if "systemctl start nix-leftovers" in call.args[1]
+            ]
+            self.assertGreater(len(again), 1)
+            for before, _, _ in again:
+                with self.subTest(starts=starts.__name__, before=before):
+                    self.assertIn(
+                        "systemctl reset-failed nix-leftovers", before
+                    )
+
+    def test_what_a_server_says_to_mend_is_read_with_no_line_of_systemd(
+        self,
+    ) -> None:
+        read = mock.Mock(return_value=steps.SILENT)
+        steps.mend_a_version(read)
+        told = [
+            call.args[1]
+            for call in read.call_args_list
+            if "journalctl" in call.args[1]
+        ]
+        self.assertGreater(len(told), 1)
+        for command in told:
+            with self.subTest(command=command):
+                self.assertIn("_SYSTEMD_UNIT=nix-leftovers.service", command)
 
     def test_a_host_with_no_way_in_is_not_cut(self) -> None:
         read = mock.Mock()
