@@ -26,7 +26,7 @@ func (carrier *Carrier) Gather(
 	state string,
 ) (gave, missed map[string]string, err error) {
 	among := &among{marks: make(map[string]string), signs: make(map[string]string)}
-	if readErr := carrier.read(ctx, state, among); readErr != nil {
+	if readErr := carrier.read(ctx, state, nil, among); readErr != nil {
 		return nil, nil, readErr
 	}
 	gave, missed = make(map[string]string), make(map[string]string)

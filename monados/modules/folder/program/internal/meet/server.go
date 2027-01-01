@@ -112,7 +112,7 @@ func (round *round) stale(answer *answer, name, owner string) bool {
 	if owner == mark(round.Key) {
 		alone := round.among.knows() && len(round.among.opens) == 0
 
-		return name != round.last.Name && (round.last.Name != "" || alone)
+		return !round.among.keeps() && name != round.last.Name && (round.last.Name != "" || alone)
 	}
 	from, known := answer.Strange[name]
 	if !known {

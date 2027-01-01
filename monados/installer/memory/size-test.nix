@@ -2,20 +2,44 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ inMemory, pkgs }:
+{
+  given,
+  inMemory,
+  pkgs,
+}:
 let
   alice = import ../../tests/person.nix // {
     sshKeys.laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHBsYWNlaG9sZGVyOiBub2JvZHkgaGFzIHRoaXMga2V5";
   };
 
-  tree =
-    (inMemory "alice" { alice.monad.people = { inherit alice; }; })
-    .config.system.build.memory;
+  inherit
+    ((inMemory "alice" { alice.monad.people = { inherit alice; }; }).config.system)
+    build
+    ;
 in
 pkgs.runCommand "test-installer-memory"
-  { nativeBuildInputs = [ pkgs.binutils ]; }
+  {
+    __structuredAttrs = true;
+    exportReferencesGraph = {
+      inherit given;
+      held = [ build.toplevel ];
+    };
+    nativeBuildInputs = [
+      pkgs.binutils
+      pkgs.jq
+    ];
+  }
   ''
-    cd ${tree}
+    jq 'INDEX(.held[]; .path) as $held | .given | map(select(.path | in($held) | not))' \
+      "$NIX_ATTRS_JSON_FILE" >given
+    size=$(jq 'map(.narSize) | add' given)
+    echo "The installation adds $size bytes to the memory of the server."
+    if ((size > 70 << 20)); then
+      echo "Past 70 MiB, something new comes with the script of the format or the installer. The heaviest:"
+      jq --raw-output 'sort_by(-.narSize)[:5][] | "\(.narSize) \(.path)"' given
+      exit 1
+    fi
+    cd ${build.memory}
     size=$(cat bzImage initrd.gz kexec kexec-boot | wc --bytes)
     echo "The system in memory is $size bytes."
     if ((size > 450 << 20)); then

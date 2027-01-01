@@ -37,13 +37,13 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 1. The look asks for one, in `/run/monad-folder/carry.json`: a change, a device that comes or goes, a start, ten minutes. With no way to one
    nothing leaves.
 2. The file: a `git bundle` under a note, a change signed over the last one. age seals it for the `opens` of every other
-   device and stick. A new one each day says: it is there.
+   device and stick. A new one each day: it is there.
 3. Its name is a hash of the key, then of the file: a listing tells what is new.
-4. It goes up under another name, synced, then renamed; then older ones go. Its last one goes once nobody else opens it, one of no device after
+4. It goes up under another name, synced, then renamed; then older ones go, its last once nobody else opens it, one of no device after
    a day; neither, as it may be the last copy, with the history gone or while a file of `devices/` does not read.
 5. Each new file is taken. One that does not open has three tries a day from each server. What this PC lacks, a
    key, room in the history or 1 GiB on the disk, is told from facts, never by a program's words; once mended, each has its tries again.
-6. What fails is the server's, but a file that `sftp` cannot write: it ends with 1 then, with 255 when one goes (trial). One that
+6. What fails is the server's, but a file that `sftp` cannot write: it ends with 1 then, with 255 when one goes. One that
    stands still has its share of nine minutes; one that floods, 256 names of devices, 256 of nobody, 1 MiB.
 
 ## A taking, in order
@@ -53,7 +53,7 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 3. age opens it.
 4. Git reads the bundle in a history apart, with 512 MiB and two minutes of processor: a file of 300 KiB asks for 300 MiB. In one
    thread: with 32 it did not start.
-5. The note must be signed by the device that the name says. Whoever was in the folder can seal.
+5. The note must be signed by the device that the name says. Whoever was in can seal.
 6. No object past 256 MiB: each look reads it.
 7. Only then `refs/devices/<name>`, unless it holds that change.
 
@@ -78,5 +78,5 @@ The key of the stick opens what the servers hold: `Gather` takes each file as ab
 ## Open points
 
 - A device that went out fills the disk of a server, or deletes, until its update.
-- A program killed for memory uses a try, for a day.
+- A program killed for memory uses a try.
 - A device whose file does not read opens no newer copy, and the older goes: nothing is lost while this PC or another is there.
