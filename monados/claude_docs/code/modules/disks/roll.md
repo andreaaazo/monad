@@ -59,7 +59,7 @@ all marked, as `mdadm` writes it (`write_bitmap1`) until md writes its own, just
 - `halves_test.go`: each fact at its edge, 2 past refused, which no story tells from 1; one second and count.
   `cut_test.go`: without any one fact, the raised moment too, its own story loses a write.
 - `roll_test.go`: when it is written, what voids it, a cut around an add; a cut spare.
-- `disks-spares`: a second return; a cut before the place; a number given to another, where the limit and the raised
+- `disks-places`: a second return; a cut before the place; a number given to another, where the limit and the raised
   moment each hold the disk out: a wrong limit alone stays green (VM).
 
 ## Open points
