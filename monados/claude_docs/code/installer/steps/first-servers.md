@@ -35,7 +35,8 @@ say: `claude_docs/code/benchmarks/green.md`.
 ## Tests
 
 - `steps`, in `installer/tests.nix`: the steps of the guide that the page calls by number.
-- `test-programs`: each program that its commands name is on the server that types it.
+- `test-programs`: each program that its commands name is on the server that types it. One after `nixpkgs#` is fetched then, and a
+  path names none.
 
 ## Open points
 
