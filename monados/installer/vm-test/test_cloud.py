@@ -103,3 +103,7 @@ class Updating(unittest.TestCase):
 
     def test_another_failure_stays_as_it_is(self) -> None:
         self.assertEqual(refusal("denied"), "denied")
+
+
+if __name__ == "__main__":
+    unittest.main()

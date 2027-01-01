@@ -15,7 +15,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 | `builds.nix` | a script runs each `test-*`; each Go module is tested whole, shuffled, by one |
 | `default.nix` | builds a machine, or one per role; lists each `tests.nix` and `tests/` |
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
-| `template.nix` | a folder's flake: its machines alone |
+| `template.nix` | a folder's flake: what it gives |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `copies-test.nix` | each reduced copy of the repo that a test evaluates in a machine holds what it needs |

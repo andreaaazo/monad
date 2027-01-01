@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How a cloud server is mended from the PC
 
-`cloud mend HOST ADDRESS`, run in `monados/` of the owner's repository after `cloud reach`: a lost SSH key, a forgotten
+`cloud mend HOST ADDRESS`, run in the owner's folder after `cloud reach`: a lost SSH key, a forgotten
 password, a start that fails. `MendCloud` (`cloud_mend.go`) works on the PC, `Unlock` and `Mend` (`mend.go`) on the
 server, as `cloud-server`. It writes a new version of monadOS, and erases nothing. The owner's steps:
 `installer/README.md`.
