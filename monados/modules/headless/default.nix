@@ -10,6 +10,7 @@
     ./names.nix
     ./options.nix
     ./terminal.nix
+    ./virtualisation.nix
     ./x11.nix
   ];
 }

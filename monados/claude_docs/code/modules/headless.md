@@ -11,13 +11,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `options.nix` | the schema: the switch |
+| `virtualisation.nix` | what runs virtual machines and containers, turned off |
 | `devices.nix` | what the hardware report turns on for a person, turned off |
 | `terminal.nix` | the description of kitty, the terminal of our workstation: without it `nano` and `clear` do not start on a server: `unknown terminal` (trial) |
 | `names.nix`, `names-test.nix` | the names of makers in udev's database, left out; `test-headless-names`, in `test:unit` |
 | `commands.nix` | NixOS's commands, less four that nobody calls, with one `coreutils` |
 | `x11.nix` | `su` hands on no cookie of X11 |
 | `drivers.nix`, `drivers-test.nix` | the kernel's drivers that no server uses, left out; `test-headless-drivers`, in `test:unit` |
-| `tests.nix` | its unit test, with the switch on and off, on `tests/laptop.nix` |
+| `tests.nix` | its unit tests |
 
 What a server leaves out, part by part: `claude_docs/code/modules/headless/left-out.md`.
 
@@ -53,7 +54,7 @@ the firmware, on a newer nixpkgs where it was 1207 (`nix path-info --closure-siz
 | `nixos-rebuild`, `nixos-option`, `nixos-build-vms` (`modules/nix/tools.nix`) | 12, and Python | the three commands: `nh os switch`, `nh os rollback` |
 | The sources of nixpkgs (`modules/nix/sources.nix`, ADR 0171) | 209 | `nix run nixpkgs#…` with no network |
 | Python: those tools, and the end of a scrub (`modules/disks/cancel.nix`) | 138 | nothing: `python3` was never a command there |
-| Firmware (`claude_docs/code/modules/firmware.md`); 204 stay | 226 | most cards for Wi-Fi, Bluetooth, sound or TV that ask for one |
+| Firmware (`claude_docs/code/modules/firmware.md`); 156 stay | 275 | most cards for Wi-Fi, Bluetooth, sound or TV that ask for one |
 
 - `man` came with `nixos-option`, never as a command: no page was installed.
 - `test:host` fails when one of them is back on a server, and names it (any path named `source`):

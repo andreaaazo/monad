@@ -34,6 +34,18 @@ By `modules/headless/`, on both servers. What each weighs is measured on the bui
 - NixOS lets `su` hand the cookie of a screen to the next user, by `xauth` and five libraries, 1.0 MiB, on a machine with no X11.
   `forwardXAuth` is off for `su` and `su-l`, by `mkForce`, since NixOS sets both.
 
+## Virtual machines and containers
+
+- No server runs a virtual machine, and udev opens `/dev/kvm`, `/dev/vhost-net` and `/dev/vhost-vsock` to every account
+  (`50-udev-default.rules` of systemd). facter asks for KVM with no switch (`virtualisation.nix`), udev loads it, and who
+  opens the other two loads them: `boot.blacklistedKernelModules` stops all three (trial), not root by hand. A running
+  server keeps them until its next start. In the cloud KVM loads where the provider nests.
+- On Intel go `kvm`, `kvm_intel` and `irqbypass`, 1.8 MiB (`lsmod`, VM); on AMD, as `r2d2`, `kvm_amd` (not tried).
+- `newuidmap` and `newgidmap` have no capability: only containers without root use it, and a Nix daemon that is
+  not root, where ours is (`nix-daemon.nix`). Who keeps one: `modules/users/tests.nix`, by role; the VM test
+  of `ssh`.
+- A slice that runs either on a server takes its line out of `virtualisation.nix`.
+
 ## Drivers
 
 - Those of Wi-Fi, which is off (ADR 0100), of TV and radio cards, and `sound/soc`, the sound chips of laptops, whose firmware went
