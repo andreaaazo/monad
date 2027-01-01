@@ -5,10 +5,12 @@
 { lib, pkgs }:
 let
   inherit (import ./seal-test/stand-ins.nix { inherit lib pkgs; })
+    cutSigner
     faultyDisk
     firmware
     flip
     largeCore
+    movingStore
     otherGrub
     partitionWithoutUdev
     twoPartitions
@@ -30,6 +32,8 @@ let
         inherit lib;
         pkgs = pkgs // {
           coreutils = faultyDisk;
+          findutils = movingStore;
+          sbsigntool = cutSigner;
         };
       }
       // settings

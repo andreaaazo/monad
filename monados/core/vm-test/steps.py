@@ -66,6 +66,9 @@ RUNNING = {
 REASONS = {
     "system-state": "systemctl status --all --failed --lines=30 --no-pager",
 }
+LOST = {
+    "files-lost": ("ls /trial ~/trial 2>/dev/null | wc --lines", "0"),
+}
 PROTECTED = {
     "sudo-without-password": (
         "sudo --non-interactive true 2>/dev/null; echo $?",
@@ -79,6 +82,20 @@ PROTECTED = {
         (
             f"{ROOT} nft list chain inet nixos-fw input 2>/dev/null"
             " | grep --count 'policy drop;'"
+        ),
+        "1",
+    ),
+    "guards-of-the-kernel": (
+        (
+            "echo $(cat /proc/sys/kernel/{kptr,dmesg}_restrict;"
+            " grep --count mitigations=off /proc/cmdline)"
+        ),
+        "1 1 0",
+    ),
+    "registry-of-machines": (
+        (
+            "busctl call org.freedesktop.machine1 /org/freedesktop/machine1"
+            " org.freedesktop.DBus.Peer Ping >/dev/null 2>&1; echo $?"
         ),
         "1",
     ),
@@ -106,7 +123,6 @@ SHIPPED = {
         "systemd-journald.socket",
         "systemd-logind.service",
         "systemd-machine-id-commit.service",
-        "systemd-machined.socket",
         "systemd-mute-console.socket",
         "systemd-pcrlock.socket",
         "systemd-random-seed.service",
@@ -159,9 +175,16 @@ LIGHT = {
     "left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-((llvm|man-db|mesa|python3)-[0-9]|source$"
+            " -- '-((llvm|man-db|mesa|python3|sbctl)-[0-9]|source$"
             "|kitty-[0-9.]+(-(kitten|shell_integration))?$)'"
             " || echo none; }"
+        ),
+        "none",
+    ),
+    "guard-in-its-archive-alone": (
+        (
+            f"{PATHS} sed 's|$|/bin/monad-guard|'"
+            " | { xargs ls 2>/dev/null || echo none; }"
         ),
         "none",
     ),
@@ -170,7 +193,7 @@ LEAN = {
     "desktop-left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-(flatpak|geoclue|gnome-desktop|man-db|modemmanager"
+            " -- '-(flatpak|geoclue|gnome-desktop|man-db|modemmanager|sbctl"
             "|shader-slang|umockdev)-[0-9]' || echo none; }"
         ),
         "none",
@@ -318,6 +341,15 @@ def open_ports(ports: str) -> Checks:
                 " | sed 's/.*://' | sort --unique --numeric-sort)"
             ),
             f"open {ports}".strip(),
+        ),
+    }
+
+
+def writes(kept: str) -> Checks:
+    return {
+        "files-written": (
+            f"touch ~/trial && {ROOT} touch /trial {kept}/trial; echo $?",
+            "0",
         ),
     }
 
@@ -534,7 +566,7 @@ def cut_an_update(
             f" | sort --unique >{listed}'"
         ),
     )
-    wrong = compare(read, UNWRITTEN)
+    wrong = compare(read, writes(host.kept) | UNWRITTEN)
     build = f"{builds('left')} --no-link"
     left = read("left", build)
     read("cut", CUT)
@@ -560,7 +592,7 @@ def cut_an_update(
     }
     return wrong + [
         f"after a power cut, {difference}"
-        for difference in compare(read, after | RUNNING)
+        for difference in compare(read, LOST | after | RUNNING)
     ]
 
 
@@ -683,6 +715,7 @@ def mend_a_version(read: Read) -> list[str]:
     def after(*commands: str) -> str:
         begins = (
             "systemctl stop nix-leftovers",
+            "systemctl reset-failed nix-leftovers",
             "rm --recursive --force /run/nix-leftovers /nix/var/nix/flushed",
         )
         done = "; ".join((*begins, *commands, STARTS, STATE))
@@ -695,8 +728,9 @@ def mend_a_version(read: Read) -> list[str]:
         )
 
     told = (
-        f"{ROOT} journalctl --unit=nix-leftovers.service --lines=20"
-        " --output=cat | tac | sed '/^nothing is deleted/q'"
+        f"{ROOT} journalctl --lines=20 --output=cat"
+        " _SYSTEMD_UNIT=nix-leftovers.service"
+        " | tac | sed '/^nothing is deleted/q'"
     )
 
     def says(line: str) -> str:
@@ -783,12 +817,6 @@ def main(
             "1",
         ),
     }
-    marks = {
-        "files-written": (
-            f"touch ~/trial && {ROOT} touch /trial {host.kept}/trial; echo $?",
-            "0",
-        ),
-    }
     always = PROTECTED | RUNNING | home | open_ports(host.ports)
     if host.key:
         always |= SERVICES | TERMINAL | LIGHT | HEALTH
@@ -817,7 +845,7 @@ def main(
                 for difference in compare(read, open_ports(host.ports))
             ]
             wrong += compare(read, DRIVER)
-        wrong += compare(read, marks)
+        wrong += compare(read, writes(host.kept))
         identity, spare = (
             read("machine-id", "cat /etc/machine-id"),
             read("spare", f"{builds('spare')} --no-link") if host.key else "",
@@ -826,7 +854,6 @@ def main(
         read("reboot", f"{ROOT} systemd-run --on-active=2 systemctl reboot")
         get_in()
         after = {
-            "files-lost": ("ls /trial ~/trial 2>/dev/null | wc --lines", "0"),
             "files-kept": (
                 f"{ROOT} ls {host.kept}/trial | wc --lines",
                 "1",
@@ -844,7 +871,7 @@ def main(
         }
         wrong += [
             f"after a reboot, {difference}"
-            for difference in compare(read, always | after)
+            for difference in compare(read, always | LOST | after)
         ]
         wrong += cut_a_server(read, get_in, host)
     finally:

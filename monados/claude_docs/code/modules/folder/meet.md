@@ -14,7 +14,8 @@ network and the port of the tunnel, `program/internal/tunnel/` who is found, `pr
 - `monad.folder.others`: `lib.machines` finds in `devices/` another file with `meets`. The port opens at the `nh os switch` that lets the
   first other device in. The interface goes at the next start once none is left.
 - `devices.nix` reads each file by its text, so one cut short stops no machine, and only when flat: words and numbers, no escape, each
-  name once, under 8 KiB. **A field added later is flat too, or the version goes up**: Nix leaves another file out with no word.
+  name once, under 8 KiB. **A field added later is flat too, or the version goes up**: Nix leaves another file out with no word. A look takes
+  no other file either (`isPlain` of `internal/device/`).
 - `monad-folder-meets.service` makes `/persist/keys/folder_wireguard`, root's alone, also on a PC alone: the ISO of the next one carries its
   public half, in `devices/`. Root writes it in a folder of its own, where nobody puts a link.
 - `devices/<name>.json` holds `meets`, that key, and `person`, the login name: an sshd that is not root lets in its own user alone.
@@ -22,7 +23,7 @@ network and the port of the tunnel, `program/internal/tunnel/` who is found, `pr
 ## The way of a visit
 
 1. The look asks for one, in `/run/monad-folder/meeting.json`: a change was not told, a card found a network where a device was not looked
-   for, or an hour passed.
+   for, or an hour passed, ten minutes while one of them gets nothing here (`joining.md`).
 2. `monad-folder-visit.path` starts it. The visit deletes the request first, or it would start for ever.
 3. `monad-folder-call.service` finds the others. It is a system user with `CAP_NET_ADMIN` and no right on any file: it follows no link and
    takes keys of the right form alone. The tunnel gets its key last: a call cut before that is made whole by the next.

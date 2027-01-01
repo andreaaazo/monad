@@ -105,8 +105,12 @@ type among struct {
 	// Marks names each other device that writes, by the mark of its key, and signs is that key,
 	// by its name.
 	marks, signs map[string]string
+	// Unread is why this machine does not know who gets nothing: then nobody gets anything.
+	unread error
 	// Wrong is what the owner has to know of them.
 	wrong []notice.Notice
+	// Holds says that one of them gets nothing, though it is in the folder.
+	holds bool
 }
 
 // other is another device that this one meets.
@@ -114,6 +118,8 @@ type other struct {
 	*device.Device
 
 	name string
+	// IsShut says that another one put it out: it is heard, and gets nothing.
+	isShut bool
 }
 
 // Begin takes what was asked, so that what is asked from now on starts another visit.
@@ -144,7 +150,8 @@ func Asked(file string) (*Meeting, error) {
 }
 
 // Ask asks for a visit when there is a need for one: a change that the others do not
-// have, a network where they were not looked for, or an hour without any.
+// have, a network where they were not looked for, or an hour without any. One that gets nothing
+// here is not let in to say that it has news, so then it is ten minutes.
 func (meet *Meet) Ask(ctx context.Context) error {
 	among, err := meet.among(ctx)
 	if err != nil || len(among.others) == 0 {
@@ -157,9 +164,12 @@ func (meet *Meet) Ask(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	last, peers := meet.remember(), among.keys()
+	last, peers, limit := meet.remember(), among.keys(), anew
+	if slices.ContainsFunc(among.others, func(one other) bool { return one.isShut }) {
+		limit = again
+	}
 	age := time.Since(last.At)
-	if last.Told == among.tip && age >= 0 && age < anew &&
+	if last.Told == among.tip && age >= 0 && age < limit &&
 		!tunnel.Remember(meet.Called).Unasked(links, peers) {
 		return nil
 	}
@@ -208,18 +218,20 @@ func (meet *Meet) among(ctx context.Context) (*among, error) {
 	if err != nil {
 		return nil, err
 	}
+	shuts, unread := place.Shuts(meet.State)
 	found := &among{
-		marks: make(map[string]string), signs: make(map[string]string), tip: tips.Shared,
+		unread: unread,
+		marks:  make(map[string]string), signs: make(map[string]string), tip: tips.Shared,
 	}
 	if state := tips.Shared; state != "" {
-		return found, meet.read(ctx, state, found)
+		return found, meet.read(ctx, state, shuts, found)
 	}
 	here, err := meet.History.Here(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	return found, meet.read(ctx, here, found)
+	return found, meet.read(ctx, here, shuts, found)
 }
 
 // heard is what the last visits found, with the devices that a server brought since.
@@ -235,7 +247,7 @@ func (meet *Meet) heard() *visits {
 }
 
 // read adds each other device of a state of the folder.
-func (meet *Meet) read(ctx context.Context, state string, found *among) error {
+func (meet *Meet) read(ctx context.Context, state string, shuts place.Shut, found *among) error {
 	files, err := meet.History.Files(ctx, state)
 	if err != nil {
 		return err
@@ -252,7 +264,7 @@ func (meet *Meet) read(ctx context.Context, state string, found *among) error {
 		one, wrong := judge(files, file, name, content)
 		found.wrong = append(found.wrong, wrong...)
 		if one != nil {
-			found.add(other{Device: one, name: name})
+			found.add(other{Device: one, name: name, isShut: shuts.Has(name, one.Key())})
 		}
 	}
 
@@ -301,9 +313,10 @@ func (among *among) add(one other) {
 	if one.Meets != "" {
 		among.others = append(among.others, one)
 	}
-	if one.Opens != "" {
+	if one.Opens != "" && !one.isShut {
 		among.opens = append(among.opens, one.Opens)
 	}
+	among.holds = among.holds || one.isShut
 	if one.Signs != "" {
 		among.marks[mark(one.Signs)], among.signs[one.name] = one.name, one.Signs
 	}
@@ -319,6 +332,11 @@ func (among *among) keys() []string {
 
 	return peers
 }
+
+// knows says that these are all the devices of the folder. Without its history this one cannot
+// tell, nor while the file of another does not read, as one of a newer version: then no file on a
+// server is of nobody.
+func (among *among) knows() bool { return among.tip != "" && len(among.wrong) == 0 }
 
 // judge is the device of a file, unless none can meet it, and what to say of it.
 func judge(

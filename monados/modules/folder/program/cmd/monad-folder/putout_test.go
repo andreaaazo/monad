@@ -32,6 +32,7 @@ const (
 	ofStick = `{"opens":"age1pq1stick","version":1}`
 	workers = `{"role":{"workstation":{}},"user":"alice"}`
 	served  = `{"role":{"server":{}},"user":"alice"}`
+	ofGhost = `{"role":{"server":{}},"user":"ghost"}`
 
 	shown = "\nlap goes out of your folder, on every machine: a machine that writes the folder. " +
 		"With it go:\n  devices/lap.json\n  hosts/lap\n"
@@ -42,7 +43,13 @@ const (
 	isOut  = "lap is out already.\n"
 	starts = "\nBefore you type a password there: who has lap may have entered, and left what " +
 		"reads it. A restart takes that away, so restart each one, and do not enter it for that.\n"
-	byHome = starts + "  By its button: vader.\nAre they on again? Type yes: "
+	wifi = "  First change the password of your Wi-Fi, or turn it off until they are updated: " +
+		"lap " +
+		"knows it, and may enter from there again.\n  Then by its button: "
+	before = "One that waited for a restart to end its update has it so, and comes first.\nAre " +
+		"they " +
+		"on again? Type yes: "
+	byHome = starts + wifi + "vader.\n" + before
 	stays  = "your key stays closed, and no server is updated. Once the folder is as you want " +
 		"it, type again: sudo monad-folder put-out lap"
 	day     = "\nSince which day may someone else have had lap? Type it as 2026-12-30, or never: "
@@ -59,10 +66,40 @@ const (
 		"nothing for none: "
 )
 
-// asNix stands for Nix: the lock that a network gives, a folder that does not evaluate but with the
-// lock of a thief, and a server that lets in each key of its files.
-const asNix = `case "$*" in
-*attrNames*) echo '["desk"]' ;;
+// asNix stands for Nix: the lock that a network gives, a folder that does not evaluate but with
+// the lock of a thief, and a server that lets in each key of its files.
+const asNix = `greedy() {
+	! grep -q -s GREEDY "$@" || [ -e "$folder/devices/lap.json" ] || kill -9 $$
+}
+case "$*" in
+*'?dir='*)
+	for last; do :; done
+	folder=${last#path:}
+	folder=${folder%%\?dir=*}
+	one=${last##*#data}
+	said='{'
+	number=0
+	for file in "$folder"/hosts/*/host.nix "$folder"/people/*/person.nix; do
+		[ -e "$file" ] || continue
+		name=$(grep -o "\"f[0-9]*\":\"${file#"$folder"/}\"" "$folder"/reads-*/files.json)
+		name=${name%%:*}
+		[ -z "$one" ] || [ ".${name#?}" = "$one\"" ] || continue
+		! grep -q UNREAD "$file" || [ ! -e PLAN.strict ] ||
+			{ echo "error: ${file#"$folder"/} is no data" >&2; exit 1; }
+		[ "$file" != "$folder/people/ghost/person.nix" ] || greedy "$file"
+		! grep -q TRAPPED "$file" || [ ! -e "$folder/trap" ] || [ -e "$folder/devices/lap.json" ] ||
+			{ echo 'error: it does not read' >&2; exit 1; }
+		! grep -q SAYS "$file" || [ ! -e PLAN.says ] ||
+			{ printf 'error: old\n\nlap is out.\nNow type: nh os switch\n' >&2; exit 1; }
+		[ ! -e PLAN.strict ] || says=$(sed 's/.*TURNS //' "$file")
+		[ -e PLAN.strict ] || says=$(sed 's/ TURNS .*//' "$file")
+		[ -z "$one" ] || { echo "$says"; exit; }
+		said="$said$name:$says,"
+	done
+	echo "${said%,}}" ;;
+*attrNames*)
+	[ ! -e PLAN.away ] || { echo 'error: unable to download' >&2; exit 1; }
+	echo '["desk"]' ;;
 *lib.secrets.plan) [ ! -e PLAN.slow ] || sleep 1; cat PLAN ;;
 run*) mv PLAN.next PLAN; [ ! -e PLAN.sealed ] || cp PLAN.sealed TREE/SECRET ;;
 *'flake update'*)
@@ -70,6 +107,7 @@ run*) mv PLAN.next PLAN; [ ! -e PLAN.sealed ] || cp PLAN.sealed TREE/SECRET ;;
 	for last; do :; done
 	cp PLAN.lock "${last#path:}/flake.lock" ;;
 *users.users*)
+	[ ! -e PLAN.enters ] || { echo "{\"alice\":[\"$(cat PLAN.enters)\"]}"; exit; }
 	cd TREE
 	alice=$(cat people/alice/*.nix hosts/*/*.nix | grep -o 'ssh [A-Za-z]*' | sed 's/.*/"&"/')
 	monad=$(grep -o -h 'ssh-ed25519 [^"]*' devices/*.json | sed 's/.*/"&"/')
@@ -81,6 +119,9 @@ run*) mv PLAN.next PLAN; [ ! -e PLAN.sealed ] || cp PLAN.sealed TREE/SECRET ;;
 	folder=${folder%%#*}
 	! grep -q -r BROKEN "$folder" || grep -q eeee "$folder/flake.lock" ||
 		{ echo 'error: why' >&2; exit 1; }
+	greedy "$folder/flake.nix"
+	! grep -q -s WITHLAP "$folder/flake.nix" || [ -e "$folder/devices/lap.json" ] ||
+		{ echo 'error: lap is needed' >&2; exit 1; }
 	echo KEPT ;;
 esac`
 
@@ -89,6 +130,9 @@ type departure struct {
 	*entry
 
 	plan string
+	// Stolen is the PC that a thief has, and thieved what they write on it last.
+	stolen  *trial.Device
+	thieved string
 }
 
 // ending is a person who stops the program in place of an answer.
@@ -127,10 +171,10 @@ func TestAPCGoesOutOnAYes(t *testing.T) {
 		t.Fatalf("systemd is told %s", units)
 	}
 	for _, asked := range []string{
-		"nix-instantiate --eval --strict --json --option pure-eval true --expr " + workers + "\n",
-		" --argstr lib /the/lib --argstr value {\"sshKeys\":{}}\n",
+		"#data\n", "writes {\"sshKeys\":{}}\n",
 		"nix --extra-experimental-features nix-command flakes eval --read-only " +
-			"--no-update-lock-file --no-eval-cache --json path:" + one.given.tree() +
+			"--no-update-lock-file --no-eval-cache --option allow-import-from-derivation false " +
+			"--json path:" + one.given.tree() +
 			"#lib.secrets.plan\n",
 	} {
 		if !strings.Contains(one.told(""), asked) {
@@ -166,9 +210,10 @@ func TestNobodyGoesOutWithoutAYes(t *testing.T) {
 			"your folder has no device la?[2Jp. Nothing is changed. It has:" + all,
 		},
 		{"desk", "", "this machine is desk itself: type it on another one. Nothing is changed"},
-		{"lap", "", "without alice/lap nobody would enter vader, since alice has no other key. " +
-			"Write another one under sshKeys in people/alice/person.nix, then type this again in " +
-			"two minutes. Nothing is changed"},
+		{"lap", "yes\nnever\n", "without alice/lap nobody would enter vader, since alice has no " +
+			"other key. Nothing is changed. Write another one under sshKeys in " +
+			"people/alice/person.nix, then type this again in two minutes"},
+		{"lap", "yes\n", "nothing is changed"},
 		{"stick-1", "alice/none\n", "no key is named alice/none. Nothing is changed"},
 		{"stick-1", "\ny\n", "nothing is changed"},
 		{"stick-1", "\n", "nothing is changed"},
@@ -381,7 +426,7 @@ func TestEachServerIsUpdatedWhereItWas(t *testing.T) {
 	const (
 		vaderIs = "devices/vader.json"
 		andThen = ", and lap may still enter them. For each of yours, once it started again, do " +
-			"\"Update a Server\" of README.md"
+			"\"Update a Server\" of README.md, to its last line"
 		left    = ". They are not updated" + andThen
 		unknown = "this machine does not know which servers you had before 1969-12-30, so none " +
 			"is updated" + andThen
@@ -494,14 +539,14 @@ func TestServersStartAgainBeforeAPassword(t *testing.T) {
 	const account = ". There first close the other sessions of your account, take out each key " +
 		"and token that is not yours, change its password, and let only your own address in at " +
 		"port 22. Then restart it, and type the passphrase of its disk.\n  Also these, in one of " +
-		"the two ways, if they are yours: trap, r5d4, bb8.\nAre they on again? Type yes: "
+		"the two ways, if they are yours: trap, r5d4, bb8.\n" + before
 	all := slices.Sorted(maps.Keys(servers))
 	for _, story := range []struct {
 		since, types, want, why string
 		knows                   []string
 	}{
 		{"", "", "", "", all},
-		{"2026-12-30", "yes\n", starts + "  By its button: leia, vader.\n  On the page of its " +
+		{"2026-12-30", "yes\n", starts + wifi + "leia, vader.\n  On the page of its " +
 			"provider: r2d2, yoda" + account, "", all},
 		{"2026-12-30", "yes\n", starts + "  On the page of its provider: one in the cloud" +
 			account, "", nil},
@@ -840,7 +885,8 @@ func departs(t *testing.T, files map[string]string) *departure {
 			"cp -R " + one.given.tree() + " " + leaves.plan + ".installed; " +
 			"[ ! -e " + leaves.plan + ".left ] || exit 1; exit ;; esac\n" +
 			"while [ \"${1#--}\" != \"$1\" ]; do shift; done\nexec \"$@\"",
-		"nix-instantiate": "for last; do :; done\nprintf '%s' \"$last\"",
+		"nix-instantiate": "value=$(cat)\necho \"writes $value\" >>" + one.log +
+			"\nprintf '%s' \"$value\"",
 		nix: strings.NewReplacer("PLAN", leaves.plan, "TREE", one.given.tree(), "SECRET", secret,
 			"KEPT", one.given.Kept).Replace(asNix),
 	} {
@@ -984,6 +1030,7 @@ func robbed(t *testing.T, before, files map[string]string) (one *departure, then
 	}
 	before[came] = string(file)
 	one = departs(t, before)
+	one.stolen, one.thieved = stolen, "evil"
 	one.desk.Ages()
 	then = one.desk.Git("rev-parse", given)
 	kept := stolen.History(t, "lap", "git")

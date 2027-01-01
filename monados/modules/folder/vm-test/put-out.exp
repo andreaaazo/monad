@@ -25,11 +25,21 @@ if {"never" in $steps} {
   if {"back" in $steps} { answers {as 1 3-5: $} 1 }
   answers {on again\? Type yes: $} yes
 }
+if {"full" in $steps} {
+  answers {Password: $} $password
+  answers {password for [^\n]*:} $password
+}
 if {"update" in $steps} {
+  answers {Password: $} $password
   answers {password for [^\n]*:} $password
   expect -re {Activating configuration}
   answers {password for [^\n]*:} $password
+  answers {nothing to leave it: $} yes
+  answers {Password: $} $password
+  answers {nothing to leave it: $} yes
+  answers {Password: $} $password
 }
+if {"kept" in $steps} { answers {Password: $} $password }
 expect {
   timeout { exit 1 }
   eof {}

@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"syscall"
@@ -21,6 +23,7 @@ import (
 )
 
 const (
+	helpFlag     = "--help"
 	host         = "trial"
 	lockedMemory = 8
 )
@@ -38,11 +41,50 @@ func (mute) Read(_ context.Context, _, _ string, _ ...string) ([]byte, error) {
 
 func (mute) Say(string) error { return errMute }
 
+// shown is a terminal that keeps what it shows.
+type shown struct {
+	terminal *os.File
+	said     string
+}
+
+func (screen *shown) Fd() uintptr { return screen.terminal.Fd() }
+
+func (screen *shown) Write(content []byte) (int, error) {
+	screen.said += string(content)
+
+	return len(content), nil
+}
+
+func TestTheProgramOutlivesWhoReadItsOutput(t *testing.T) {
+	const again = "MONADOS_INSTALLER_UNREAD"
+
+	if os.Getenv(again) != "" {
+		os.Args = append(os.Args[:1], helpFlag)
+		main()
+	}
+	t.Parallel()
+
+	reader, writer, pipeErr := os.Pipe()
+	if failure := errors.Join(pipeErr, reader.Close()); failure != nil {
+		t.Fatal(failure)
+	}
+	//nolint:gosec // It is this test again.
+	program := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^"+t.Name()+"$")
+	program.Env, program.Stdout = append(os.Environ(), again+"=1"), writer
+	runErr := program.Run()
+	if code := program.ProcessState.ExitCode(); code != exitFailure {
+		t.Errorf("with nobody who reads, the program ends with %d, %v", code, runErr)
+	}
+	if closeErr := writer.Close(); closeErr != nil {
+		t.Error(closeErr)
+	}
+}
+
 func TestRunExplainsHowToUseIt(t *testing.T) {
 	t.Parallel()
 
 	for arguments, want := range map[string]int{
-		"--help":            exitSuccess,
+		helpFlag:            exitSuccess,
 		"":                  exitUsage,
 		"install":           exitUsage,
 		"erase trial":       exitUsage,
@@ -118,15 +160,45 @@ func TestOnlyALogThatIsNotKeptIsLost(t *testing.T) {
 func TestRunStopsOutsideTheISO(t *testing.T) {
 	t.Parallel()
 
-	var stdout, stderr strings.Builder
-	code := run(
-		t.Context(), []string{installAction, host}, strings.NewReader(""), &stdout, &stderr,
-	)
-	if code != exitFailure || !strings.Contains(stderr.String(), imageFile) {
-		t.Fatalf("run() = %d, %q", code, stderr.String())
+	stdout, stderr := onTerminal(t), onTerminal(t)
+	code := run(t.Context(), []string{installAction, host}, strings.NewReader(""), stdout, stderr)
+	if code != exitFailure || !strings.Contains(stderr.said, imageFile) {
+		t.Fatalf("run() = %d, %q", code, stderr.said)
 	}
-	if run(t.Context(), []string{"open"}, nil, &stdout, &stderr) != exitFailure {
+	if run(t.Context(), []string{"open"}, nil, stdout, stderr) != exitFailure {
 		t.Error("run() takes no open without a host")
+	}
+}
+
+func TestInstallShowsItsSecretOnAScreenAlone(t *testing.T) {
+	t.Parallel()
+
+	const begins, ends = "\ninstaller: this command shows a secret", "\n  installer install trial\n"
+	for name, keeper := range keepers(t) {
+		screen, faults := onTerminal(t), onTerminal(t)
+		code := run(t.Context(), []string{installAction, host}, nil, keeper, faults)
+		told := faults.said
+		if code != exitUsage || !strings.HasPrefix(told, begins) || !strings.HasSuffix(told, ends) {
+			t.Errorf("with %s for what it shows, run() = %d, %q", name, code, told)
+		}
+		code = run(t.Context(), []string{installAction, host}, nil, screen, keeper)
+		if code != exitUsage || screen.said != told {
+			t.Errorf("with %s for its errors, run() = %d, %q", name, code, screen.said)
+		}
+	}
+}
+
+func TestACommandThatShowsNoSecretWritesAnywhere(t *testing.T) {
+	t.Parallel()
+
+	for _, arguments := range [][]string{
+		{enrollAction, host}, {openAction}, {prepareAction, host}, {repairAction, host},
+	} {
+		var stdout, stderr strings.Builder
+		code := run(t.Context(), arguments, nil, &stdout, &stderr)
+		if code != exitFailure || !strings.Contains(stderr.String(), imageFile) {
+			t.Errorf("run(%q) = %d, %q", arguments, code, stderr.String())
+		}
 	}
 }
 
@@ -186,4 +258,38 @@ func lockNoMore(t *testing.T) {
 	if limitErr != nil {
 		t.Fatal(limitErr)
 	}
+}
+
+func onTerminal(t *testing.T) *shown {
+	t.Helper()
+
+	terminal, openErr := os.OpenFile("/dev/ptmx", os.O_RDWR|syscall.O_NOCTTY, 0)
+	if openErr != nil {
+		t.Fatal(openErr)
+	}
+	t.Cleanup(func() {
+		if closeErr := terminal.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+
+	return &shown{terminal: terminal}
+}
+
+// keepers are a pipe and a file, which keep what goes there.
+func keepers(t *testing.T) map[string]*os.File {
+	t.Helper()
+
+	taken, given, pipeErr := os.Pipe()
+	file, fileErr := os.Create(filepath.Join(t.TempDir(), "kept"))
+	if failure := errors.Join(pipeErr, fileErr); failure != nil {
+		t.Fatal(failure)
+	}
+	t.Cleanup(func() {
+		if closeErr := errors.Join(taken.Close(), given.Close(), file.Close()); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+
+	return map[string]*os.File{"a file": file, "a pipe": given}
 }

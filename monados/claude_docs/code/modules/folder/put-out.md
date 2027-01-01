@@ -21,25 +21,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## What goes
 
-1. `devices/<name>.json`, and `hosts/<name>/`: the screen gives the `git restore` that brings that back.
-2. Its key in `sshKeys`: the one with its name, else the owner is asked, again after an empty answer.
-3. All in one signed change, by `Look.Tells` (`claude_docs/code/modules/folder/let-in.md`), after one yes. A stop after it waits for the change.
-
-- `person.nix` is read by `nix-instantiate`, with `pure-eval`, and written whole by `toPretty` of nixpkgs, whose `lib`, 2.3 MiB, ships: a
-  comment is lost, and the question says so.
-- It refuses this very machine, a person of a server left with no key, and what `Look.Tells` refuses.
-- Out wins (`claude_docs/code/modules/folder/joining.md`). `Look.Went` names the change that put it out, never a join that carries it.
-- Terminals say for a day who went out, by whose word (`internal/look/came.go`).
+`goes.md`: the device, its machine and its key, in one signed change, after one yes.
 
 ## What the rest works on
 
 Then the owner agrees on one tree: `tree.md`. Each device gets it, and the secrets and the servers work on a copy of it. Nothing is opened, and
 no server is touched, before.
-
-## A folder with no history yet
-
-- The only PC is lost, and a new one has its folder from the stick: the look waits for a first visit, and names this command. The file of the
-  device goes last: after a cut the same word finds it. Then the history begins.
 
 ## The secrets
 
@@ -49,18 +36,9 @@ no server is touched, before.
 
 ## The servers
 
-- Each one that a key which went enters and, for a device that wrote, every one, by the door of its `signs`.
-- Each by the `address` and `identity` of before the day. One that came since, is a server no more, or is elsewhere now, is named and left to the
-  steps by hand: with its file back by its number, it is updated where it was.
-- With a day, each server first restarts, by its button or its provider's page: a start empties the home of the person there.
-- Root gives them to `updates` as one word of JSON: that unit has the terminal of the person and a PATH, and no agent, history or git.
-- `nh os test`, then `nh os switch`. nh gives `NH_SSHOPTS` to Nix as it is, so no option holds a space, and wants an IPv6 address in brackets
-  (`remote.rs`).
-- Left alone is one that both runs and keeps what the tree makes. One that fails, or that a Ctrl-C leaves, is named at the end.
-- The owner then restarts it, confirms, and deletes the older versions, which let the lost key in.
+`servers.md`: each is shut, updated and followed until it keeps a version without the key.
 
 ## Open points
 
 - `folder-put-out` builds on its server a stand-in around a real activation, and closes no secret.
-- A key that only the agent of the owner holds does not enter from the unit: ssh reads `~/.ssh` alone there.
 - The lost device put out a PC, and the owner puts it out on one that had heard that: the PC stays out (trial).

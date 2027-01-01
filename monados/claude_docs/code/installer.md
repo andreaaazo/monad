@@ -17,9 +17,6 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | File | What it holds |
 | --- | --- |
 | `closure.nix` | what builds a system offline |
-| `default.nix` | its modules |
-| `hardware.nix` | drivers, firmware and md |
-| `image.nix` | the image's format |
 | `microsoft-kek.nix` | Microsoft's KEK 2023, from sbctl's source |
 | `network.nix` | the cable, DHCP by networkd, nftables |
 | `nix.nix` | Nix with flakes and no registry |
@@ -28,14 +25,12 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `people{,-test}.nix` | stops on a wrong person |
 | `data.nix` | what of the owner's folder is in it; one with no lock is refused |
 | `program.nix` | the installer, `/etc/installer.json`, what it must know, `/etc/installer.md`, the steps |
-| `recovery.nix` | what opens the disks of a machine that does not start |
+| `recovery.nix` | what a repair opens disks with, and types |
 | `reference.nix` | the machine whose system it holds |
 | `repository.nix`, `repository-test.nix` | its copy of the repo |
 | `server.nix` | the same, a server with every array |
 | `reference.json` | their hardware, read as the `facter.json` of a host |
-| `session.nix` | `root`, logged in |
-| `squashfs.nix` | the workaround for `mksquashfs` |
-| `syslinux.nix` | the start by BIOS, without Perl |
+| `grub.nix`, `squashfs.nix`, `syslinux.nix` | workarounds, below |
 | `tests.nix` | unit tests, with `installer.json`'s names |
 
 ## The ISO
@@ -52,12 +47,15 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `zstd` 6: 2.4 GiB. Of 621 MiB (measured, no benchmark): 11% more to read than `xz`, 0.8 s
   of CPU to open, not 7, 1/63 to write. nixpkgs' 19 saves 5%, for 23 times the CPU.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
-- The ISO holds the system and the format script of each reference, the source of every flake
-  input, what makes its home, built again for each person, and the other build tools, by hand:
-  `task test:iso` names only the first missing. disko's script, built for each host, needs
-  `makeBinaryWrapper` (nixpkgs' `writers/scripts.nix`), and so gcc, 285 MiB.
-- What makes its home and `system.path` is the `inputDerivation` of each, which holds
+- The ISO holds the system of each reference, without its initrd, 104 MiB, its format script, the source of every flake
+  input, and the tools that build, some by hand. No compiler: `claude_docs/code/modules/disks/format.md`.
+- A name leaves that list only when a host that differs from the reference asks for nothing else.
+- What makes its home, `system.path` and the initrd is the `inputDerivation` of each, which holds
   its builder's cores: another count, another ISO (the user decided).
+- The initrd's own has 0 references, all discarded: kept, 60, with its contents; with `contentsJSON` emptied too, the 10 of its tools.
+- `python3`, by name, writes the text of `/etc`: it adds nothing today, others hold it. NixOS/nixpkgs#529425 ends it.
+- A work that takes a package out of a role, the ISO or a `PATH` shows `installer-workstation` and `installer-server` green.
+- Before a machine, `nix derivation show -r` of a host, against the ISO's store, tells what one package alone holds there.
 - `substitute = true`, or `nixos-install` rebuilds all (`nixos-install.sh`); no substituter, by
   `mkForce`: nixpkgs adds one.
 - No Wi-Fi (the user decided). `root` has an empty password; no service lets the network in.
@@ -66,9 +64,9 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `boot.swraid` brings md's rules, without which a server's format stops at its first array;
   `AUTO -all` starts none it finds, and bcache is off: an old set would hold its disks.
 - nixos-facter reports only cards whose driver starts; NixOS drops `nouveau`.
-- It starts by UEFI and BIOS (isolinux). Workaround: `iso-image.nix` puts `syslinux` in the
-  system, whose `bin/` needs Perl, refused: `syslinux.nix` keeps `share/`, linked nowhere
-  (`pathsToLink`); `../README.md` says until when.
+- It starts by UEFI and BIOS (isolinux). Workarounds: `iso-image.nix` brings `syslinux`, whose
+  `bin/` needs Perl, refused (`syslinux.nix`; until when, `../README.md`), and i386's GRUB
+  (`grub.nix`; until when, a unit test).
 - Workaround: `mksquashfs` 4.7.5 fails by chance on equal files, 1 ISO
   in 5 in CI; `squashfs.nix`, for our two images, adds its author's fixes
   (trial). Rejected: `-no-duplicates`, larger; `-mem`
@@ -80,7 +78,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `task test:iso`: the real ISO, from a virtual USB stick, with 4 GiB of RAM,
   no network card, an NVMe and a rotating disk. By BIOS first: `claude_docs/code/installer/vm-test/bios.md`; last a
   server: `claude_docs/code/installer/vm-test/least.md`.
-- It refuses wrong answers, stops before the erase on `no`, builds `hosts.nix`, with cards its
+- It refuses wrong answers, stops before the erase on `no`, finds no compiler in its store, builds `hosts.nix`, with cards its
   machine lacks, is interrupted while copying the system, installs again, checks the result.
 - Its firmware, as shipped, lacks PK and KEK 2023. It checks, Secure Boot on, the
   keys, their backup, an update and an older version; the repair with it off; the way
@@ -88,7 +86,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - Workaround: `enosys` refuses `io_uring` to its QEMU, which can sleep past
   a finished read of any disk but virtio (QEMU #4581). Each start checks it;
   `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
-- It never types ahead: sudo-rs and cryptsetup drop it (`claude_docs/code/tests/vm.md`).
+- It never types ahead: sudo-rs and cryptsetup drop it.
 - `installer-workstation`, in `test:slice`, before the merge: the ISO's modules, no
   image, the real program, a host with nothing to ask. Cut before GRUB, nothing starts;
   right after, the system does, folder and store whole. `copied.nix` leaves
@@ -116,12 +114,10 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `internal/schema/` | the questions, read from the ISO |
 | `internal/terminal/` | how it talks |
 | `default.nix` | the package of one `command`, and its `age`; `test-installer` tests it all |
-| `cloud.nix`, `cloud-server.nix` | their packages |
 | `questions.nix` | what ISO and `cloud` ask, by `schema.nix`, from the types of `monad.host` and `monad.people`; the report's filter |
 | `tests.nix` | tests of `schema.nix`, the plan, `write.nix`; `typedTwice`: what Go and `boot` or `disks` both type |
 
-- `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
-  files are checked; `enroll` adds the keys of an installed one to the firmware; `open` reads a server,
+- `installer install <host>` takes a new host or one in the repo; `enroll` adds the keys of an installed one to the firmware; `open` reads a server,
   `repair` writes a new version on it.
   A bad name, or wrong arguments, exit 64; other failures 1.
 - `schema.nix` leaves the role `cloud` out of the ISO, by `elsewhere`.
@@ -208,18 +204,13 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
 Under `claude_docs/code/installer/program/internal/`: `machine.md`, its facts;
 `interview.md`, what it asks; `remote.md`; `installation/`, `draft.md` each write.
 
-Without the installer, write `host.nix`, run nixos-facter through the filter
-(`claude_docs/code/hosts.md`), load the layout, write the passphrase, the hash of the password, the key
-and the boot's keys, `keys/` at 0o700.
-
 ## Open points
 
-- The ISO lacks the tools of a file inside a derivation, as a user unit, or made from another:
-  `task test:iso` sees it.
+- The ISO lacks the tools of a file inside a derivation, as a user unit, or made from another.
 - Unit tests only: a small disk, a damaged stick.
 - `nixos-install` failing once the start is written: the screen says "is not installed".
 - Untested: a real machine. Black screen: "Options", "No modesetting".
-- Guests of VirtualBox, Hyper-V, Parallels build what it lacks, compiler first (dry run). The
+- Workstations on VirtualBox, Hyper-V, Parallels build what it lacks, compiler first (dry run). The
   camera `8086:9A19:17AA:508B`: unfree, not evaluated.
 - `nixos-install` hides an activation that fails (`nixos-enter.sh`).
 - No test holds "keep the log" before "say what comes next" (the user decided).

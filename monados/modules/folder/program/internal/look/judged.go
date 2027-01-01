@@ -117,9 +117,38 @@ func (look *Look) judged(ctx context.Context, seen *looked, state string) (*verd
 	return found, look.keep(seen)
 }
 
+// soon is the verdict on a state, in the time of a look, for the owner who waits for it at a
+// command of this machine. Someone else may have written what never ends, or what takes all the
+// memory until
+// the kernel ends Nix: that is a reason which the owner reads, as each other one.
+func (look *Look) soon(
+	ctx context.Context,
+	seen *looked,
+	from, state string,
+) (made *verdict, err error) {
+	if from != look.Host || look.Limits.Wait == 0 {
+		return look.judged(ctx, seen, state)
+	}
+	limited, end := context.WithTimeout(ctx, look.Limits.Wait)
+	defer end()
+
+	made, err = look.judged(limited, seen, state)
+	switch {
+	case err == nil, ctx.Err() != nil:
+		return made, err
+	case limited.Err() != nil:
+		return nil, fmt.Errorf("the folder %w: Nix did not end in %s", judge.ErrStopped,
+			look.Limits.Wait)
+	case judge.IsLater(err):
+		return nil, err
+	default:
+		return nil, fmt.Errorf("the folder %w: %w", judge.ErrStopped, err)
+	}
+}
+
 // makes is what a copy of the folder makes. One with a private key makes nothing.
 func (look *Look) makes(ctx context.Context, copied string) (map[string]string, error) {
-	held, err := privates(copied)
+	held, err := privates(copied, nil)
 	if err != nil {
 		return nil, err
 	}

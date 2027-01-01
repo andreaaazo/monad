@@ -150,6 +150,16 @@ in
       };
   };
 
+  testRefusesASystemTooSmallToFormat = {
+    expr = (server { systemSize = 511; }).config.monad.disks.server.systemSize;
+    expectedError.msg = "systemSize' is not of type `integer of 512 or more'";
+  };
+
+  testTakesTheSmallestSystemThatFormats = {
+    expr = (server { systemSize = 512; }).config.monad.disks.server.systemSize;
+    expected = 512;
+  };
+
   testRefusesADiskTwiceOnAServer = {
     expr =
       (server {

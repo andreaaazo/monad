@@ -59,7 +59,7 @@ KEYS = "/persist/keys/sbctl"
 MICROSOFT = "Microsoft Corporation KEK 2K CA 2023"
 REFUSED = r'"monadOS" from (?:(?!BdsDxe).)*Access Denied'
 SECOND = "/persist/second"
-STATUS = "sudo sbctl status | grep --count 'Secure Boot:.*Enabled'"
+STATUS = "bootctl status | grep --count 'Secure Boot: enabled'"
 SWITCH = "SecureBootEnable"
 SYSTEM = f"path:.#nixosConfigurations.{HOST}.config.system.build.toplevel"
 CODE = (
@@ -230,16 +230,22 @@ def refuse_by_bios(machine: QemuMachine, folder: Path) -> None:
     differ([disk.stat().st_mtime_ns for disk in disks], before)
 
 
+def check_contents(machine: QemuMachine) -> None:
+    compilers = "ls /nix/store | grep --count -- '-gcc-[0-9.]*$'"
+    expect(machine, "compilers", compilers, "0")
+
+
 def build_others(machine: QemuMachine) -> None:
     work(
         machine,
         "mount --mkdir --types erofs /dev/sr0 /run/hosts;"
-        " cp --recursive /run/hosts/. hosts;"
+        " cp --recursive /run/hosts/. hosts; mkdir devices;"
+        """ echo '{ "meets": "key", "version": 1 }' >devices/other.json;"""
         " for host in $(ls /run/hosts); do"
         f" nix build --no-link {MONAD}"
         " path:.#nixosConfigurations.$host.config.system.build."
         "{toplevel,diskoScript};"
-        " rm --recursive hosts/$host; done",
+        " rm --recursive hosts/$host; done; rm --recursive devices",
     )
 
 
@@ -271,7 +277,8 @@ def build_second(machine: QemuMachine) -> None:
         machine,
         f"sed --in-place 's/Zurich/Rome/' hosts/{HOST}/host.nix;"
         f" system=$(nix build --no-link --print-out-paths {MONAD} {SYSTEM});"
-        " nix copy --no-check-sigs --to /mnt $system;"
+        " nix copy --no-check-sigs --to /mnt $system"
+        " $(readlink --canonicalize $(type -P sbctl));"
         f" echo $system >/mnt{SECOND}",
     )
     reply(machine, "reboot")
@@ -285,7 +292,6 @@ def enter(machine: QemuMachine, typed: str = TYPED) -> None:
 
 def ask_status(machine: QemuMachine) -> None:
     machine.send_console(f'echo "status=[$({STATUS})]"\n')
-    enter(machine)
     read_value(machine, "status", "1")
 
 
@@ -396,7 +402,7 @@ def go_back(machine: QemuMachine) -> None:
         expect(
             machine,
             f"without {kind}",
-            f"sudo sbctl reset --partial {kind}"
+            f"sudo nix run nixpkgs#sbctl -- reset --partial {kind}"
             f" --cert-files {KEYS}/keys/{kind}/{kind}.pem >/dev/null"
             " && echo removed",
             "removed",
@@ -423,6 +429,7 @@ def start(machine: QemuMachine, *, allow_reboot: bool = False) -> None:
 def set_up(machine: QemuMachine, revision: str) -> None:
     start(machine, allow_reboot=True)
     prepare(machine)
+    check_contents(machine)
     build_others(machine)
     interrupt(machine)
     install(machine)

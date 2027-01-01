@@ -42,6 +42,19 @@ let
       chmod +x "$out/bin/switch-to-configuration"
     '';
 
+  boots =
+    pkgs:
+    pkgs.writeShellApplication {
+      name = "monad-boot";
+      text = ''
+        [[ $* == stays ]]
+        [[ ! -e /run/stays ]] || exit 0
+        touch /run/stays
+        echo 'monad-boot: type what is left'
+        exit 65
+      '';
+    };
+
   flake =
     { pkgs, ... }@given:
     ''
@@ -108,7 +121,10 @@ in
     vader = pc 4 (
       { nodes, pkgs, ... }: {
         monad = {
-          folder.enable = lib.mkForce false;
+          folder = {
+            carry = true;
+            enable = lib.mkForce false;
+          };
           nix = {
             folder = lib.mkForce false;
             part.fields = [ "sshKeys" ];
@@ -121,7 +137,20 @@ in
         specialisation.after.configuration.monad.ssh.keys = lib.mkForce {
           inherit (sshKeys pkgs) desk;
         };
-        virtualisation.additionalPaths = [ (makes { inherit nodes pkgs; }) ];
+        environment.systemPackages = [ (boots pkgs) ];
+        virtualisation = {
+          additionalPaths = [ (makes { inherit nodes pkgs; }) ];
+          fileSystems = {
+            "/nix/.rw-store" = {
+              depends = [ "/persist" ];
+              device = "/dev/vda";
+              fsType = "btrfs";
+              neededForBoot = true;
+            };
+            "/persist".fsType = lib.mkForce "btrfs";
+          };
+          writableStoreUseTmpfs = false;
+        };
       }
     );
   };
