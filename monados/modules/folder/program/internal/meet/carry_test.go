@@ -280,6 +280,34 @@ func TestAFaultOfThisMachineUsesNoTry(t *testing.T) {
 	}
 }
 
+// TestALowDiskHidesNoServer is a machine with no room left, and a server that is off, then lets
+// it not in: each is told, and the file that waits there keeps its tries.
+func TestALowDiskHidesNoServer(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	pcs[lap].rounds()
+	one, mine := pcs[desk], pcs[desk].device.Key
+	one.leaves(0)
+	server.closes()
+	one.rounds()
+	one.saysOnly("of a server that is off", "silent, devices/r2d2.json: This machine never left "+
+		"the folder on r2d2. Turn it on. If it has another address, or another SSH key since it "+
+		"was installed again, write it in devices/r2d2.json.")
+	server.opens(pcs[lap].device.Key)
+	for range 4 {
+		one.rounds()
+	}
+	one.saysOnly("of a server that says no", "silent, devices/r2d2.json: r2d2 does not let this "+
+		"machine in yet, so it carries the folder for the others alone. From a machine that it "+
+		"lets in, update it: \"Update a Server\" of monados/README.md says how.")
+	server.closes()
+	server.opens(mine)
+	one.rounds()
+	one.took(pcs[lap], "once it is let in")
+	one.saysOnly("once it is let in")
+}
+
 // TestAFullHistoryHearsTheOthers is a device that leaves the same change each day, for more
 // than a week: it needs no room, and is not silent.
 func TestAFullHistoryHearsTheOthers(t *testing.T) {
