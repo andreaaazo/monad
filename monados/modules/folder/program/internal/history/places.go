@@ -17,8 +17,14 @@ import (
 	"strings"
 )
 
-// beside is the name of a file, or of a folder, that stays beside another one which has its place.
-var beside = regexp.MustCompile(`^(.+)~(file|folder)(_\d+)?$`)
+// What stays beside another one, which has its place, ends so: no person gives such a name.
+const (
+	asFile   = "~as-a-file"
+	asFolder = "~as-a-folder"
+)
+
+// beside is such a name, with the one that it had, and what it is.
+var beside = regexp.MustCompile(`^(.+)~as-a-(file|folder)(_\d+)?$`)
 
 // places is the side of each place that is a file on one side and a folder on the other.
 func (history *History) places(
@@ -44,6 +50,76 @@ func (history *History) places(
 	}
 
 	return places, history.likens(ctx, meeting, places)
+}
+
+// aside is each of these entries that is a place, or in one, under a name beside it.
+func (history *History) aside(
+	ctx context.Context,
+	entries []string,
+	where string,
+	states ...string,
+) ([]string, error) {
+	moved := slices.DeleteFunc(slices.Clone(entries), func(entry string) bool {
+		_, file, _ := strings.Cut(entry, "\t")
+
+		return len(Under([]string{file}, where)) == 0
+	})
+	if len(moved) == 0 {
+		return nil, nil
+	}
+	form := asFolder
+	if strings.HasSuffix(moved[0], "\t"+where) {
+		form = asFile
+	}
+	name, err := history.free(ctx, where+form, states...)
+	for place, entry := range moved {
+		meta, file, _ := strings.Cut(entry, "\t")
+		moved[place] = meta + "\t" + name + strings.TrimPrefix(file, where)
+	}
+
+	return moved, err
+}
+
+// besideOurs is what the other side has in each place that ours has, under a name beside it.
+func (history *History) besideOurs(
+	ctx context.Context,
+	meeting *meeting,
+	places map[string]Side,
+) ([]string, error) {
+	theirs, err := history.placed(ctx, meeting.theirs, places, Ours)
+	if err != nil {
+		return nil, err
+	}
+	var entries []string
+	for file := range places {
+		moved, movedErr := history.aside(ctx, theirs, file, meeting.ours, meeting.theirs)
+		if movedErr != nil {
+			return nil, movedErr
+		}
+		entries = append(entries, moved...)
+	}
+
+	return entries, nil
+}
+
+// free is a name, or the first one like it, that no change up to some states ever had. What those
+// who
+// are out took away has its name again, and a later change finds the name that one before it gave.
+func (history *History) free(ctx context.Context, name string, states ...string) (string, error) {
+	free := name
+	for number := 1; ; number++ {
+		told, err := history.git.Text(ctx, slices.Concat(
+			[]string{"--literal-pathspecs", lists, "-1", "--full-history"}, states,
+			[]string{"--", free},
+		)...)
+		if err != nil {
+			return "", fmt.Errorf(unlisted, err)
+		}
+		if told == "" {
+			return free, nil
+		}
+		free = fmt.Sprintf("%s_%d", name, number)
+	}
 }
 
 // likens gives each place to the side that somebody took there, in a change that they made of the
@@ -178,20 +254,14 @@ func (history *History) whole(
 	if err != nil {
 		return nil, err
 	}
-	side := Theirs
 	if meeting.beside {
-		side = Ours
-	}
-	theirs, err := history.placed(ctx, meeting.theirs, now.places, side)
-	if err != nil || !meeting.beside {
-		return slices.Concat(entries, ours, theirs), err
-	}
-	held, err = history.taken(ctx, meeting.ours, meeting.theirs)
-	for file := range now.places {
-		ours = append(ours, aside(theirs, file, held)...)
-	}
+		theirs, theirsErr := history.besideOurs(ctx, meeting, now.places)
 
-	return slices.Concat(entries, ours), err
+		return slices.Concat(entries, ours, theirs), theirsErr
+	}
+	theirs, err := history.placed(ctx, meeting.theirs, now.places, Theirs)
+
+	return slices.Concat(entries, ours, theirs), err
 }
 
 // returns gives each of these places back to what was there before the changes that do not count, a
@@ -209,10 +279,6 @@ func (history *History) returns(
 	if meeting.side == Theirs {
 		came, stage = meeting.theirs, "3"
 	}
-	held, err := history.Files(ctx, came)
-	if err != nil {
-		return "", err
-	}
 	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", tree)
 	if err != nil {
 		return "", fmt.Errorf(unread, err)
@@ -220,13 +286,16 @@ func (history *History) returns(
 	var entries []string
 	stands := split(listed)
 	for _, one := range opened {
-		file := []string{one.mode + " " + one.object + "\t" + one.file}
+		place := []string{one.mode + " " + one.object + "\t" + one.file}
+		later := stands
 		if one.stage == stage {
-			file = aside(file, one.file, held)
-		} else {
-			entries = append(entries, aside(stands, one.file, held)...)
+			place, later = nil, place
 		}
-		entries = append(entries, file...)
+		moved, movedErr := history.aside(ctx, later, one.file, came)
+		if movedErr != nil {
+			return "", movedErr
+		}
+		entries = slices.Concat(entries, moved, place)
 	}
 
 	return history.edit(ctx, tree, entries)
@@ -259,31 +328,6 @@ func Under(files []string, name string) []string {
 	})
 }
 
-// aside is each of these entries that is a place, or in one, under the first name beside it that is
-// free among some files.
-func aside(entries []string, where string, held []string) []string {
-	free := func(form string) string {
-		name := where + form
-		for number := 1; len(Under(held, name)) > 0; number++ {
-			name = fmt.Sprintf("%s%s_%d", where, form, number)
-		}
-
-		return name
-	}
-	asFile, asFolder := free("~file"), free("~folder")
-	var moved []string
-	for _, entry := range entries {
-		meta, file, _ := strings.Cut(entry, "\t")
-		if inside, isIn := strings.CutPrefix(file, where+"/"); isIn {
-			moved = append(moved, meta+"\t"+asFolder+"/"+inside)
-		} else if file == where {
-			moved = append(moved, meta+"\t"+asFile)
-		}
-	}
-
-	return moved
-}
-
 // place is where a file is, of which Git may have made up the name: with a folder in its place on
 // the other side, it adds the change that holds it, and a number when that name is there too.
 func (meeting *meeting) place(file string) string {
@@ -295,20 +339,6 @@ func (meeting *meeting) place(file string) string {
 	}
 
 	return file
-}
-
-// taken is each file of some states.
-func (history *History) taken(ctx context.Context, states ...string) ([]string, error) {
-	var held []string
-	for _, state := range states {
-		files, err := history.Files(ctx, state)
-		if err != nil {
-			return nil, err
-		}
-		held = append(held, files...)
-	}
-
-	return held, nil
 }
 
 // around does something with each folder that a file is in.

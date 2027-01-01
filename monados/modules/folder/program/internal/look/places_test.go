@@ -111,11 +111,11 @@ func TestWhatWasThereFirstHasItsPlaceAgain(t *testing.T) {
 		desk, bed, thief := homes[0], homes[1], homes[2]
 		file := map[string]string{"notes": "one\n"}
 		folder := map[string]string{"notes/a": "a\n", "notes/b": "b\n"}
-		was, made, mine, beside := file, folder, "notes/a", "notes~folder"
-		want := "notes=one notes~folder/a=of bed"
+		was, made, mine, beside := file, folder, "notes/a", "notes~as-a-folder"
+		want := "notes=one notes~as-a-folder/a=of bed"
 		if !wasFile {
-			was, made, mine, beside = folder, file, "notes", "notes~file"
-			want = "notes/a=a notes/b=b notes~file=of bed"
+			was, made, mine, beside = folder, file, "notes", "notes~as-a-file"
+			want = "notes/a=a notes/b=b notes~as-a-file=of bed"
 		}
 		desk.writes(was)
 		desk.keeps()
@@ -158,7 +158,11 @@ func TestTwoFilesOfSuchNamesSayNothing(t *testing.T) {
 
 	desk := house(t, "desk")[0]
 	desk.writes(map[string]string{
-		"a": "1\n", "a~file": "2\n", "b/c": "3\n", "b~folder/c": "4\n", "c~file": "5\n",
+		"a":               "1\n",
+		"a~as-a-file":     "2\n",
+		"b/c":             "3\n",
+		"b~as-a-folder/c": "4\n",
+		"c~as-a-file":     "5\n",
 	})
 	desk.goes()
 	if said := desk.looks(); len(said) > 0 {
