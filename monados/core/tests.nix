@@ -4,6 +4,7 @@
 
 {
   cloudHost,
+  inputs,
   keyed,
   lib,
   machine,
@@ -76,6 +77,8 @@ let
     settings.disko.devices.mdadm.system.content =
       import ../modules/disks/vm-test/quick-keys.nix;
   };
+
+  perl = inputs.nixpkgs.legacyPackages.x86_64-linux.perl.name;
 
   rulesOf = config: lib.splitString "\n" config.services.udev.extraRules;
 
@@ -208,13 +211,13 @@ in
           "nixos-system-paperless-27.05"
           "paperless-ngx-2.20.3"
           "perl-5-authorized_keys"
-          "perl-5.42.3"
           "perla-authorized_keys"
+          perl
         ]
     );
     expected = {
-      cloud = [ "perl-5.42.3" ];
-      server = [ "perl-5.42.3" ];
+      cloud = [ perl ];
+      server = [ perl ];
       workstation = [ ];
     };
   };
