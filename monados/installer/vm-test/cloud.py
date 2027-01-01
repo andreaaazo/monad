@@ -1044,6 +1044,7 @@ def cut_the_copy(
     stops(pc, "The repair of web may have begun", command)
     pc.unblock()
     pc.succeed("tc qdisc delete dev eth1 root")
+    pc.wait_until_succeeds(ssh(address, "memory", "true"), COMES_UP)
     systems = "ls --directory /mnt/nix/store/*-nixos-system-web-* | wc --lines"
     differ(pc.succeed(ssh(address, "memory", systems)).strip(), "1")
 
