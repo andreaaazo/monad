@@ -44,7 +44,7 @@ type meeting struct {
 	// Like is a change that somebody made of the two. Of a place that is a file on one side and a
 	// folder on the other, the side that it took has all.
 	like string
-	// Beside says that both stay there, the file by another name, as nobody is there to choose.
+	// Beside says that both stay, one by another name, as nobody is there to choose.
 	beside bool
 }
 
@@ -520,9 +520,8 @@ func (history *History) rule(ctx context.Context, opened []open, file string) Si
 	return Neither
 }
 
-// settle is a joined tree with the version of each file of the side that stays. A file whose place
-// a
-// folder has goes with that place, or stays beside it by one name, whatever change it comes from.
+// settle is a joined tree with the version of each file of the side that stays, and each place
+// whole.
 func (history *History) settle(
 	ctx context.Context,
 	meeting *meeting,
@@ -534,20 +533,22 @@ func (history *History) settle(
 		entries = append(entries, gone(len(now.tree), cmp.Or(one.made, one.file)))
 	}
 	for _, one := range now.opened {
-		switch {
-		case one.made == "" && one.stage == stages[now.sides[one.file]]:
+		if one.made == "" && one.stage == stages[now.sides[one.file]] {
 			entries = append(entries, one.mode+" "+one.object+"\t"+one.file)
-		case one.made != "" && meeting.beside:
-			entries = append(entries, one.mode+" "+one.object+"\t"+one.file+Beside)
-		default:
 		}
 	}
 	whole, err := history.whole(ctx, meeting, now)
 	if err != nil {
 		return "", err
 	}
+	tree, err := history.edit(ctx, now.tree, append(entries, whole...))
+	if err != nil || meeting.base == "" {
+		return tree, err
+	}
 
-	return history.edit(ctx, now.tree, append(entries, whole...))
+	return history.returns(ctx, meeting, tree, slices.DeleteFunc(now.opened, func(one open) bool {
+		return one.made == "" || one.stage == "1"
+	}))
 }
 
 // sides is the side of each open file that no owner has to choose, and the others.

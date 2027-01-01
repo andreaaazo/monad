@@ -122,7 +122,7 @@ type Left struct {
 	Links []string
 	// Large are the files with which the folder would hold more than the others take.
 	Large []string
-	// Beside are the folders with a file of their name beside them, where both stayed.
+	// Beside are the files and folders that stay beside another one, which has their place.
 	Beside []string
 }
 
@@ -340,7 +340,7 @@ func (history *History) Here(ctx context.Context) (string, error) {
 // with each refusal too: nothing else may read it.
 func (history *History) Left(ctx context.Context) (*Left, error) {
 	links, sizes, strange := history.walked()
-	left := &Left{Beside: besides(sizes)}
+	left := &Left{Beside: history.besides(sizes)}
 	sum := 0
 	for _, size := range sizes {
 		sum += size
