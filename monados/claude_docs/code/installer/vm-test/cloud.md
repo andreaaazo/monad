@@ -58,9 +58,9 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 
 - The provider's Linux starts again as its rescue system, the server's disk beside its own: not at the place that
   `host.nix` names.
-- It opens that disk by the two commands of the README. The server was cut off: Btrfs replays its
-  log, which a disk opened `--readonly` refuses.
-- Then "Give a Server in the Cloud a New SSH Key": the memory refuses the lost key.
+- It opens that disk by the commands of the README. The server was cut off: Btrfs replays its
+  log, which a disk opened `--readonly` refuses. The PC takes the host's files there.
+- Then its steps, word for word: the memory refuses the lost key.
 - After `cloud mend` the same passphrase opens the server. The new key and the new password serve; the lost key is refused,
   also after `nh os rollback`, which finds no version from before.
 - The PC cannot build an image in memory: `cloud.nix` builds one for each key.

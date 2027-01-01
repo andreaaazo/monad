@@ -135,8 +135,11 @@ func TestMendCloudTakesAnInstalledCloudServerAlone(t *testing.T) {
 		errNoCloud.Error(): func(started *Installation, _ *programs) {
 			started.image.Schema.Fields["role"] = &schema.Field{NotYet: []string{cloudRole}}
 		},
-		"this folder has no such host: run this in the one that has it, " +
-			hostNix: func(started *Installation, _ *programs) {
+		"this folder has no such host: run this in the one that has it, or first take its files" +
+			" from the disk of the server, by the last steps of the section of" +
+			" installer/README.md that sent you here. It has no " + hostNix: func(
+			started *Installation, _ *programs,
+		) {
 			remove(t, filepath.Join(started.paths.Working, hostNix))
 		},
 		errNoRole.Error(): func(_ *Installation, fake *programs) {

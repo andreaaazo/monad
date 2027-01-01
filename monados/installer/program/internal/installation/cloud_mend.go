@@ -41,7 +41,9 @@ Done. %[1]s has the new version, and restarts now. The log of this repair is kep
      nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- STICK
 `
 
-var errNoHostHere = errors.New("this folder has no such host: run this in the one that has it")
+var errNoHostHere = errors.New("this folder has no such host: run this in the one that has it, or" +
+	" first take its files from the disk of the server, by the last steps of the section of" +
+	" installer/README.md that sent you here")
 
 // MendCloud writes a new version of a cloud server on its disk, and erases nothing.
 func (installation *Installation) MendCloud(
@@ -71,7 +73,7 @@ func (todo *job) checkInstalled(ctx context.Context) error {
 	name := path.Join(hostsFolder, todo.host, hostFile)
 	_, statErr := todo.repository.Stat(name)
 	if errors.Is(statErr, fs.ErrNotExist) {
-		return fmt.Errorf("%w, %s", errNoHostHere, name)
+		return fmt.Errorf("%w. It has no %s", errNoHostHere, name)
 	}
 
 	return statErr

@@ -43,6 +43,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `builtins.path` takes the file alone: `lib.machines self`, unlike `./.`, gives texts that would bring the whole folder to each
   server (test).
 - The part goes back with its version: after a rollback it is the older one.
+- Its files are read-only, and a copy keeps that: how a server updates from them, and what goes back to a new PC, is in
+  `claude_docs/code/installer/steps/lost-pc.md`.
 - Every user of the machine reads it: disks, hardware, public halves of keys.
 - The hosts of this repo have one too, by the same function, but nothing evaluates from it: their `flake.nix` needs
   `flake-modules/`.
@@ -58,7 +60,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- `/etc/monad` cannot take a new `flake.lock`. A copy keeps 0444, and Nix cannot write it (trial): the steps of the lost PC need
-  `cp --recursive --no-preserve=mode`.
-- The `person.nix` of a server, put over the whole one of the stick, takes `git` and `keyboards` away: those steps bring in
-  `sshKeys` alone.
+- None.
