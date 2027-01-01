@@ -10,7 +10,8 @@ What `mirror.sh` leaves when a power cut, a kill or a fault stops it, and who en
 
 ## The order of a switch
 
-1. `newest-<serial>` of the version, synced: it keeps the version in the store through any cut from here.
+1. `newest-<serial>` of the version for good, synced: it keeps it in the store through any cut from here. A trial has no record: until 3, or
+   `--align`, one that a cut left may start with no root.
 2. The partition of each disk, one at a time; then `kept`; then each trial, and `waits`.
 3. The roots of each disk that is mounted, also of one left out: a seal that fails at its last sync has signed its slot already.
 4. What has no more use goes, the records of the versions before first of all; synced, before it says that it ended.

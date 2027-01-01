@@ -639,7 +639,7 @@ unended="the new version is on the disks, but this did not end, as the error abo
 find "${roots}" -mindepth 1 -maxdepth 1 -name '*-trial' -delete
 for n in "${!MONAD_ESPS[@]}"; do
   if mounted "${n}"; then
-    root "${n}" "${tried[n]:+--on-trial}"
+    root "${n}" "${written[n]:+${trial:+--on-trial}}"
   fi
 done
 forget_roots
