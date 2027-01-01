@@ -144,10 +144,6 @@ in
     update-cut = "pc_off(installer, monados, client, server, remote)";
     update-remote = "by_the_steps(installer, monados, client, server, remote)";
   };
-  extraPythonPackages = python: [
-    (python.callPackage ../../../tests/python.nix { } [ ../../../tests/typed.py ])
-  ];
-
   globalTimeout = lib.mkForce (40 * 60);
 
   nodes = {
