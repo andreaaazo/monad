@@ -114,6 +114,15 @@ in
           userborn.enable = true;
         };
         specialisation = {
+          before.configuration.systemd = {
+            services = lib.genAttrs [
+              "dbus-broker"
+              "sshd"
+              "systemd-journald"
+              "systemd-logind"
+            ] (_: { serviceConfig.Slice = lib.mkForce "system.slice"; });
+            slices.user.sliceConfig.MemoryMin = lib.mkForce 0;
+          };
           cloud.configuration.monad.network.clients = "anywhere";
           port.configuration.networking.firewall.allowedTCPPorts = [ 80 ];
         };

@@ -164,6 +164,16 @@ SERVICES = {
         "active",
     ),
     "thrashing-ends": ("cat /sys/kernel/mm/lru_gen/min_ttl_ms", "1000"),
+    "memory-of-who-enters": (
+        (
+            "cd /sys/fs/cgroup && for each in entry.slice user.slice init.scope;"
+            ' do echo "$each $(cat $each/memory.min)"; done'
+            " && systemctl show --property=ControlGroup --value"
+            " dbus-broker sshd systemd-journald systemd-logind"
+            " | grep --count '^/entry[.]slice/'"
+        ),
+        "entry.slice 100663296\nuser.slice 100663296\ninit.scope 33554432\n4",
+    ),
 }
 PATHS = (
     "all=$(nix-store --query --requisites /run/current-system)"

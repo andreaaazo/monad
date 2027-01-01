@@ -593,6 +593,30 @@ def expect_nothing_unused(server: QemuMachine, person: str) -> None:
     expect_no_virtual_machines(server, person)
 
 
+def expect_in_once_every_session_ends(
+    server: QemuMachine, clients: Clients, address: str
+) -> None:
+    other, person, owner = clients.machine, clients.person, clients.near[0]
+    account = f"{person}@{address}"
+    group = "systemctl show --property=ControlGroup --value sshd"
+    for version, place in (("/specialisation/before", "system"), ("", "entry")):
+        server.succeed(SWITCH.format(version))
+        found = ssh(other, owner, account, group)
+        expect("the group of sshd", found, f"/{place}.slice/sshd.service")
+    other.succeed(
+        f"systemd-run --unit=held ssh -n {QUIET} -i /etc/key -b {owner}"
+        f" {account} sleep infinity"
+    )
+    server.wait_until_succeeds(
+        "pgrep --full '^sleep infinity$' | xargs --no-run-if-empty"
+        " --replace=PID grep --quiet '/user[.]slice/' /proc/PID/cgroup",
+        timeout=WAIT,
+    )
+    server.succeed(f"loginctl terminate-user {person}")
+    other.wait_until_succeeds("! systemctl is-active held", timeout=WAIT)
+    expect("who enters next", ssh(other, owner, account), "in")
+
+
 def expect_only_the_person(clients: Clients, server: str) -> None:
     other, person, owner = clients.machine, clients.person, clients.near[0]
     account = f"{person}@{server}"
@@ -834,6 +858,7 @@ def main(server: QemuMachine, clients: Clients, readme: str) -> None:
         expect_one_door(server, other, address)
     expect_in_during_the_floods_of_a_house(clients, here[0])
     expect_awake(server)
+    expect_in_once_every_session_ends(server, clients, here[0])
 
     server.succeed(SWITCH.format("/specialisation/port"))
     expect_only_the_near(clients, here)

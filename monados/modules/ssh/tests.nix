@@ -8,6 +8,7 @@
   evaluate,
   lib,
   machine,
+  onEachRole,
   serverHost,
   ...
 }:
@@ -289,4 +290,51 @@ in
         server = entered;
       };
     };
+
+  testReservesMemoryForWhoEntersAServer = {
+    expr = onEachRole (
+      { monad, systemd, ... }:
+      let
+        ofTheEntry = lib.filterAttrs (
+          _: service: service.serviceConfig.Slice or null == "entry.slice"
+        ) systemd.services;
+      in
+      {
+        inherit (monad.ssh) enable;
+        services = lib.attrNames ofTheEntry;
+        entry = systemd.slices.entry.sliceConfig or null;
+        sessions = systemd.slices.user.sliceConfig or null;
+        systemd = systemd.units."init.scope".text or null;
+      }
+    );
+    expected =
+      let
+        server = {
+          enable = true;
+          services = [
+            "dbus-broker"
+            "sshd"
+            "systemd-journald"
+            "systemd-logind"
+          ];
+          entry.MemoryMin = "96M";
+          sessions.MemoryMin = "96M";
+          systemd = ''
+            [Scope]
+            MemoryMin=32M
+          '';
+        };
+      in
+      {
+        inherit server;
+        cloud = server;
+        workstation = {
+          enable = false;
+          services = [ ];
+          entry = null;
+          sessions = null;
+          systemd = null;
+        };
+      };
+  };
 }
