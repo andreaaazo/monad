@@ -11,18 +11,18 @@ new version on the disks in use, as a switch does, and formats nothing. `cloud m
 
 ## Before the yes
 
-- It looks at the disks over the layers and opens the chosen ones, as `enroll` does: `opened.md`. The recovery passphrase is
-  asked on the screen, as `open` does.
+- It looks at the disks over the layers and opens the chosen ones, as `enroll` does (`opened.md`), by the recovery passphrase.
 - The host files are those of the ISO, else those of the last version on the disks (`etc/monad`, its secrets too): the screen
   says which. The person is the ISO's alone: a key from the disks may be the lost one. `key.pub` is
   that of `/persist/monad`, as the ISO may hold an older one, or none after a stopped `install`; with neither, the screen says so.
 - It asks no question of the interview, and keeps `facter.json`. Each disk in use must have in `host.nix` the number that its
   partitions say (`system-<n>`): the start finds its disks by that order.
-- The keys that enter now come from the plan (`enter`). Those that entered are read in each version of the profile and of the
-  roots of the boot, by `bash` of that version in a `chroot`: its links are absolute. One that does not read counts as a
-  version that may let in a key now out.
-- Both are shown by fingerprint, as `ssh-keygen` prints it on the owner's PC.
-- The mounts are the host's (`mounts` of the plan), with `nodiscard`, and the start partitions of the disks in use alone.
+- The keys that enter now come from the plan: `enter`, the person's, and `signers`, the devices of the folder, which enter
+  `monad-folder` alone. Those that entered are read in each version of the profile and of the boot's roots, by its own
+  `bash` in a `chroot`: its links are absolute. An unread one may let in a key now out.
+- A line with `restrict` is of `monad-folder`, any other of the person: a key that only the former keeps leaves.
+- Both are shown by fingerprint.
+- The mounts are the plan's, with `nodiscard`, and the start partitions of the disks in use alone.
 
 ## After the yes
 
@@ -51,16 +51,16 @@ new version on the disks in use, as a switch does, and formats nothing. `cloud m
 - `repair_test.go`: the order, either disk out, a version that does not read, each refusal before the yes, a fault at each step.
   `away_test.go`: which disk is out. `rekey_test.go`: the stick pulled out, a cut at each write of the keys.
 - `installer-repair` (`claude_docs/code/installer/vm-test.md`): a server of two disks loses one, and a key of its person
-  changes. In a new start the repair runs as typed. Then four starts: the disk that was away,
+  changes: the screen says that it alone leaves, no device. Then four starts: the disk that was away,
   alone, which starts only once the passphrase is typed; the repaired one alone; both; the one
   that was away, alone again. In the last three the new version runs, the new key enters and the old one is refused.
-- A server asks for its passphrase on its screen only: its serial console shows nothing, nor does the journal
-  that its person reads (trials). A start with a disk away takes 80 to 120 s.
+- A server asks for its passphrase on its screen only: its serial console and its person's journal show nothing
+  (trials). A start with a disk away takes 80 to 120 s.
 
 ## Open points
 
 - A spare disk that is here loses the older versions at the next start, by `--align`: its start partition is not mounted.
-- A disk that dies during the repair is not named: the cause says the program that failed.
+- A disk that dies during the repair is not named: the cause names the program.
 - With a full store `nixos-install` stops for lack of room, and nothing frees it.
 - The sync of the password is not tested.
-- A new blank disk joins later: `monad-disks replace`.
+- A blank disk joins later: `monad-disks replace`.

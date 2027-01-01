@@ -42,6 +42,7 @@ const (
 		Lock + " -merge\n"
 	blob        = "blob"
 	common      = "merge-base"
+	copied      = "copied"
 	differ      = "diff-tree"
 	drafts      = "index-*"
 	fetch       = "fetch"
@@ -88,6 +89,8 @@ const (
 var (
 	// ErrFile says that the folder holds what is no plain file.
 	ErrFile = errors.New("it is a link, or a folder with a Git history of its own")
+	// ErrLeft says that a state holds what no device gives.
+	ErrLeft = errors.New("no device gives a file of that name")
 	// ErrOther says that the folder has a history that is not this one.
 	ErrOther = errors.New("this folder already has a Git history of its own: move it away")
 )
@@ -256,7 +259,18 @@ func (history *History) Files(ctx context.Context, state string) ([]string, erro
 	return split(printed), nil
 }
 
-// Here is the tree of what the folder holds now, without what Left names. A folder with
+// IsLeft says whether Here leaves a file out by its name, or by one above it: what the copy on a
+// stick
+// writes, and a file that is not whole yet.
+func IsLeft(file string) bool {
+	parts := strings.Split(file, "/")
+
+	return parts[0] == copied || slices.ContainsFunc(parts, func(part string) bool {
+		return strings.HasPrefix(part, place.Draft)
+	})
+}
+
+// Here is the tree of what the folder holds now, without what Left and IsLeft name. A folder with
 // what is no plain file has none.
 func (history *History) Here(ctx context.Context) (string, error) {
 	left, err := history.Left(ctx)
@@ -265,7 +279,8 @@ func (history *History) Here(ctx context.Context) (string, error) {
 	}
 	words := []string{
 		"add", "--force", all, "--",
-		".", ":(exclude,top)copied", ":(exclude,glob)**/" + place.Draft + "*",
+		".", ":(exclude,top)" + copied, ":(exclude,glob)**/" + place.Draft + "*",
+		":(exclude,glob)**/" + place.Draft + "*/**",
 	}
 	for _, link := range left {
 		words = append(words, ":(exclude,top,literal)"+link)
