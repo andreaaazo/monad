@@ -394,9 +394,11 @@ copy your files out, and [install it](installer/README.md#install) again.
 You need the old password. If you forgot it, a server takes a new one
 [at home](installer/README.md#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start) or
 [in the cloud](installer/README.md#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start) in
-another way; of a workstation [open the disk](installer/README.md#a-machine-with-secure-boot-on-does-not-start) from the
-stick of the ISO, do steps 2 to 4 in `/mnt/passwords`, and restart. In each command put your login name on that machine in
-place of `<person>`; `passwd` cannot do this.
+another way. Start a workstation from the stick of the ISO, with Secure Boot off, and load the layout of its
+keys, as `loadkeys it` does. Type `cryptsetup open /dev/disk/by-partlabel/disk-main-system system`, then
+`mount --mkdir --options subvol=@persist /dev/mapper/system /mnt`. Do steps 2 to 4 in `/mnt/passwords`, and restart.
+
+In each command put your login name on that machine in place of `<person>`; `passwd` cannot do this.
 
 1. Open a terminal on the machine: for a server, enter it from your PC by `ssh <person>@<address>`. Become `root`,
    by the old password. Leave this terminal open until the last step: while it is, no mistake shuts you out:
