@@ -47,8 +47,8 @@ func (look *Look) Holds(ctx context.Context) (state string, begun bool, err erro
 }
 
 // PutsOut puts a device out. It is the change that says so, or none in a folder with no history
-// yet: that one only loses its files. Of one that went already, by the word of another, no change
-// says it: what it gave last is let go, or the question on those two would never end.
+// yet: that one only loses its files. When it and another put each other out, and it went already,
+// no change says it: what it gave last is let go, or the question on the two would never end.
 func (look *Look) PutsOut(ctx context.Context, out *Parting) (string, error) {
 	now, err := look.finds(ctx)
 	if err != nil {
@@ -61,7 +61,7 @@ func (look *Look) PutsOut(ctx context.Context, out *Parting) (string, error) {
 	if err != nil {
 		return "", parted(err)
 	}
-	err = look.letsGo(ctx, now.tips, out.Name)
+	err = look.letsGo(ctx, now, out.Name)
 	if err != nil {
 		return "", err
 	}
@@ -98,15 +98,19 @@ func parted(err error) error {
 	return explained(err)
 }
 
-// letsGo lets go of what a device gave last, when it was out already and no commit by hand waits.
-// Else it may hold what others wrote, and nobody else brought here: that is still to come in.
-func (look *Look) letsGo(ctx context.Context, tips *history.Tips, name string) error {
-	files, err := look.History.Files(ctx, tips.Shared)
-	if err != nil || tips.Own != tips.Shared || slices.Contains(files, device.Place(name)) {
-		return err
-	}
+// letsGo lets go of what a device gave last, when all that it leaves is the question on it and a
+// rival. Else it may hold what others wrote, and nobody else brought here: that still comes in.
+func (look *Look) letsGo(ctx context.Context, now *change, name string) error {
 	given, err := look.History.Others(ctx)
 	if err != nil || given[name] == "" {
+		return err
+	}
+	held, err := look.read(ctx, now, given[name])
+	if err != nil {
+		return err
+	}
+	_, err = held.Pick(ctx)
+	if _, isRival := errors.AsType[*rights.RivalError](err); !isRival {
 		return err
 	}
 

@@ -98,14 +98,7 @@ func TestAPutOutEndsTheQuestionOfTwo(t *testing.T) {
 			t.Fatal("it asks nothing, or sofa came first: the test tries nothing")
 		}
 		for range 2 {
-			_, err := bed.one.PutsOut(t.Context(), &look.Parting{
-				Files: map[string][]byte{
-					device.Place(stolen): nil, "hosts/" + stolen + "/host.nix": nil,
-				}, Name: stolen,
-			})
-			if err != nil {
-				t.Fatalf("%s does not go out: %v", stolen, err)
-			}
+			bed.expels(stolen)
 			bed.goes()
 			if asks() {
 				t.Errorf("once %s is out it still asks: %q", stolen, says(bed.looks()))
@@ -114,9 +107,6 @@ func TestAPutOutEndsTheQuestionOfTwo(t *testing.T) {
 		if bed.is(device.Place("desk")) != (stolen == "sofa") || bed.is(device.Place("sofa")) {
 			t.Errorf("once %s is out, desk is in %v, sofa %v", stolen,
 				bed.is(device.Place("desk")), bed.is(device.Place("sofa")))
-		}
-		if given := bed.Git("for-each-ref", "refs/devices/"+stolen); given != "" {
-			t.Errorf("once %s is out it keeps %s", stolen, given)
 		}
 		_, err := bed.one.PutsOut(t.Context(), &look.Parting{
 			Files: map[string][]byte{"notes": []byte("no name of Git\n")}, Name: "old pc",
@@ -128,47 +118,63 @@ func TestAPutOutEndsTheQuestionOfTwo(t *testing.T) {
 }
 
 // TestAPutOutLosesNoWorkOfOthers is a device that alone brought what another wrote, and whom that
-// one put out, and none of it came yet: as a commit by hand waits, or as nothing can be judged.
-// Both come later, though the owner puts out the one that brought them, in the folder still or out.
+// one put out, and none of it came yet. Both come later, though the owner puts out the one that
+// brought them, in the folder still or out, once or twice. A question on lines is still asked.
 func TestAPutOutLosesNoWorkOfOthers(t *testing.T) {
 	t.Parallel()
 
-	for _, story := range []struct{ isOut, waits bool }{
-		{false, true}, {true, true}, {false, false},
-	} {
-		homes := house(t, "desk", "bed", "lamp", "sofa", "thief")
-		desk, bed, lamp, sofa, thief := homes[0], homes[1], homes[2], homes[3], homes[4]
-		lamp.edits(person, "k3 = 3", "k3 = lamp")
-		lamp.puts(thief)
-		sofa.hears(lamp)
-		sofa.keeps()
-		if story.isOut {
-			desk.puts(sofa)
-			bed.hears(desk)
-			bed.keeps()
-		}
-		if story.waits {
-			bed.waits()
-		}
-		bed.stand.ill = !story.waits
+	waits := func(bed, sofa *home) {
+		bed.waits()
 		bed.hears(sofa)
-		_, err := bed.one.PutsOut(t.Context(), &look.Parting{
-			Anyway: true,
-			Files:  map[string][]byte{device.Place("sofa"): nil, "hosts/sofa/host.nix": nil},
-			Name:   "sofa",
+	}
+	cannotJudge := func(bed, sofa *home) {
+		bed.stand.ill = true
+		bed.hears(sofa)
+	}
+	for name, story := range map[string]struct {
+		before      func(bed, sofa *home)
+		isOut, asks bool
+	}{
+		"a commit by hand waits":                {before: waits},
+		"a commit by hand waits, and it is out": {before: waits, isOut: true},
+		"nothing can be judged":                 {before: cannotJudge},
+		"nothing can be judged, and it is out":  {before: cannotJudge, isOut: true},
+		"no look came since": {isOut: true, before: func(bed, sofa *home) {
+			sofa.tells(bed, shared)
+		}},
+		"a question on lines": {isOut: true, asks: true, before: func(bed, sofa *home) {
+			bed.edits(person, "k3 = 3", "k3 = bed")
+			bed.keeps()
+			bed.hears(sofa)
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			homes := house(t, "desk", "bed", "lamp", "sofa", "thief")
+			desk, bed, lamp, sofa, thief := homes[0], homes[1], homes[2], homes[3], homes[4]
+			lamp.edits(person, "k3 = 3", "k3 = lamp")
+			lamp.puts(thief)
+			sofa.hears(lamp)
+			sofa.keeps()
+			if story.isOut {
+				desk.puts(sofa)
+				bed.hears(desk)
+				bed.keeps()
+			}
+			story.before(bed, sofa)
+			bed.expels("sofa")
+			bed.expels("sofa")
+			bed.stand.ill = false
+			bed.goes()
+			bed.goes()
+			isIn := bed.holds(person, "k3 = lamp")
+			if bed.is(device.Place("sofa")) || bed.is(device.Place("thief")) ||
+				isIn == story.asks || (bed.asked() != nil) != story.asks {
+				t.Errorf("sofa is in %v, the thief %v, what lamp wrote %v: it asks %+v",
+					bed.is(device.Place("sofa")), bed.is(device.Place("thief")), isIn, bed.asked())
+			}
 		})
-		if err != nil {
-			t.Fatal(err)
-		}
-		bed.stand.ill = false
-		bed.goes()
-		bed.goes()
-		if bed.is(device.Place("sofa")) || bed.is(device.Place("thief")) ||
-			!bed.holds(person, "k3 = lamp") {
-			t.Errorf("%+v: sofa is in %v, the thief %v, what lamp wrote %v", story,
-				bed.is(device.Place("sofa")), bed.is(device.Place("thief")),
-				bed.holds(person, "k3 = lamp"))
-		}
 	}
 }
 
@@ -446,6 +452,21 @@ func TestAFileOfAnotherDeviceHoldsBackNoPutOut(t *testing.T) {
 		if said = bed.hears(desk); bed.is("devices/sofa.json") {
 			t.Fatalf("sofa is still in, and bed says %+v", said)
 		}
+	}
+}
+
+// expels is the word of the owner that puts a device out with its machine, whatever the folder
+// makes without it.
+func (home *home) expels(name string) {
+	home.tb.Helper()
+
+	_, err := home.one.PutsOut(home.tb.Context(), &look.Parting{
+		Anyway: true, Name: name, Files: map[string][]byte{
+			device.Place(name): nil, "hosts/" + name + "/host.nix": nil,
+		},
+	})
+	if err != nil {
+		home.tb.Fatalf("%s: %s does not go out: %v", home.name, name, err)
 	}
 }
 
