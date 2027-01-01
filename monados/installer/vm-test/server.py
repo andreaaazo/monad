@@ -365,6 +365,7 @@ def install_by_bios(
     follow(machine, "Welcome to NixOS", BOOT)
     time.sleep(1)
     install_pair(machine, serve((QUICK, SLOW)), UNPROTECTED)
+    follow(machine, "installer ended: 0", BOOT)
     said = read_run(machine)
     differ([words for words in BIOS_SAYS if not re.search(words, said)], [])
     machine.shutdown()
