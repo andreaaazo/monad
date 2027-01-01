@@ -543,6 +543,7 @@ def read_steps(readme: str, title: str, address: str) -> list[str]:
         "<host>": "web",
         "<new key>": FOUND,
         "<person>": "alice",
+        "<version>": "VERSION",
     }
     return written(readme, title, words)
 
@@ -599,7 +600,7 @@ def take_the_files(pc: QemuMachine, takes: str) -> None:
 def lose_the_key(
     rescued: QemuMachine, pc: QemuMachine, by_hand: list[str], paper: str
 ) -> None:
-    opens, mounts, shows, takes, closes = by_hand
+    opens, mounts, shows, names, takes, closes = by_hand
     rescued.succeed(
         f"echo -n {paper.replace(' ', '')} | {opens}",
         mounts,
@@ -607,7 +608,8 @@ def lose_the_key(
         "test -d /mnt/@fast",
         shows,
     )
-    take_the_files(pc, takes)
+    version = rescued.succeed(names).strip()
+    take_the_files(pc, takes.replace("VERSION", version))
     rescued.succeed(closes)
     found = " ".join(pc.succeed(f"cat {FOUND}.pub").split()[:2])
     person = f"{FOLDER}/people/alice/person.nix"

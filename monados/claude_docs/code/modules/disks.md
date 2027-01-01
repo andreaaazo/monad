@@ -15,10 +15,10 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/program.md`: `monad-disks`, which reads, checks and replaces its disks;
 - `claude_docs/code/modules/disks/halves.md`: its disks when they did not all run together;
 - `claude_docs/code/modules/disks/choice.md`: which of them a start uses then;
-- `claude_docs/code/modules/disks/together.md`: what proves that two of them ran together to the end;
+- `claude_docs/code/modules/disks/together.md`: what proves that two ran together to the end;
 - `claude_docs/code/modules/disks/start.md`: what `monad-disks status` says of that start;
 - `claude_docs/code/modules/disks/keep.md`: the command that erases what is set aside;
-- `claude_docs/code/modules/disks/mute.md`: a disk that opens and gives no answer;
+- `claude_docs/code/modules/disks/mute.md`: a disk that gives no answer;
 - `claude_docs/code/modules/disks/status.md`: what `monad-disks status` says of a set, in which order;
 - `claude_docs/code/modules/disks/names.md`: how the program reaches a leg, and one that is not open;
 - `claude_docs/code/modules/disks/return.md`: which disk that was out may come back;
@@ -36,7 +36,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/growth.md`: the cloud disk, enlarged;
 - `claude_docs/code/modules/disks/benchmark.md`: what each column of `bench:disks-server` guarantees;
 - `claude_docs/code/modules/disks/subvolumes.md`: one more or less;
-- `claude_docs/code/modules/disks/stick.md`, `close.md`, `try.md`: a new key stick; the older keys; its monthly try;
+- `claude_docs/code/modules/disks/stick.md`, `close.md`, `try.md`, `pipe.md`: a new key stick; the older keys; its monthly try; an unread output;
 - `claude_docs/code/modules/disks/passphrase.md`: a passphrase that somebody saw.
 
 ## Files

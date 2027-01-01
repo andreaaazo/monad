@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -22,6 +23,7 @@ import (
 )
 
 const (
+	helpFlag     = "--help"
 	host         = "trial"
 	lockedMemory = 8
 )
@@ -53,11 +55,36 @@ func (screen *shown) Write(content []byte) (int, error) {
 	return len(content), nil
 }
 
+func TestTheProgramOutlivesWhoReadItsOutput(t *testing.T) {
+	const again = "MONADOS_INSTALLER_UNREAD"
+
+	if os.Getenv(again) != "" {
+		os.Args = append(os.Args[:1], helpFlag)
+		main()
+	}
+	t.Parallel()
+
+	reader, writer, pipeErr := os.Pipe()
+	if failure := errors.Join(pipeErr, reader.Close()); failure != nil {
+		t.Fatal(failure)
+	}
+	//nolint:gosec // It is this test again.
+	program := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^"+t.Name()+"$")
+	program.Env, program.Stdout = append(os.Environ(), again+"=1"), writer
+	runErr := program.Run()
+	if code := program.ProcessState.ExitCode(); code != exitFailure {
+		t.Errorf("with nobody who reads, the program ends with %d, %v", code, runErr)
+	}
+	if closeErr := writer.Close(); closeErr != nil {
+		t.Error(closeErr)
+	}
+}
+
 func TestRunExplainsHowToUseIt(t *testing.T) {
 	t.Parallel()
 
 	for arguments, want := range map[string]int{
-		"--help":            exitSuccess,
+		helpFlag:            exitSuccess,
 		"":                  exitUsage,
 		"install":           exitUsage,
 		"erase trial":       exitUsage,
