@@ -12,8 +12,8 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 
 | File | What it holds |
 | --- | --- |
-| `builds.nix`, `builds-test.nix` | what `test:unit` builds, longest first; a `*-test.nix` in no list, or a Go module no build tests whole, is red |
-| `default.nix` | builds a machine, or one per role; lists each `tests.nix` and `tests/` |
+| `builds.nix`, `builds-test.nix` | what `test:unit` builds, six longest first; a `*-test.nix` in no list, or a Go module no build tests whole, is red |
+| `default.nix` | builds a machine, or one per role; `files`: each `tests.nix` and `tests/` |
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
 | `template.nix` | a folder's flake: what it gives |
 | `slices.nix` | an off slice sets nothing outside `monad` |
@@ -48,15 +48,15 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 - `scripts/test/unit` runs each tracked `test_*.py` but those marked `-check`, `test_refusals.py`,
   TOML's and those of `../tools/maps/`, builds `lib.builds`, nix-unit
   on pieces of `lib.tests` (ADR 0149), four parts at once (ADR 0114).
-- A new `*-test.nix` goes in `builds` of `flake-modules/`, with its fault, or in `tests/default.nix`; a
-  broken one hides no other.
+- A new `*-test.nix` goes in `builds` of `flake-modules/`, with its fault, or in `files` of `tests/default.nix`;
+  a broken one hides no other.
 - When a piece fails, each Nix test not passed runs again once, alone, within 2 GB: a red is
   one test by itself, wrong or too large (ADR 0179). One that reads whole VMs takes from each
   what it compares, with `deepSeq`, and lets it go: `vms` of `core/tests.nix`.
 - A Python test finds in PATH only the `TOOLS` of `flake.lock`, the machine's mise and `nix` (ADR 0182).
-- `../scripts/ci/test_install_mise.py` runs twice, the second time with the machine's curl,
+- `../scripts/ci/test_install_mise.py` runs twice, once with the machine's curl,
   `MACHINE_CURL`: before 8.16.0 it is red in CI, and skipped on a PC, with its version.
-- CI runs it as two jobs, `test:unit:nix` and `test:unit:programs` (ADR 0175); the PC, whole.
+- CI runs it as two jobs, `test:unit:nix` and `test:unit:programs` (ADR 0175).
 - The Go tests of a program run shuffled, in its `test-*` build, with the Go that
   compiles it. By hand, with mise's
   Go: `../tools/checks/scripts/go/test <folder>`.

@@ -18,7 +18,7 @@ of the flake, and hold no logic.
 | `hosts.nix` | `lib.machines`, what a folder of machines gives; the machines of this one, with their `checks.<system>.<name>`; `templates.default` |
 | `installer.nix` | `packages.<system>.{installer,cloud}`, `iso`, the builds of the installer; `legacyPackages.<system>.test-iso`; `inMemory`, `isoOf` |
 | `docs.nix` | `packages.<system>.docs` |
-| `builds.nix` | `builds`, each built test with its fault, and from it `lib.builds` and their packages |
+| `builds.nix` | `builds`, each built test with its file and fault; from it `lib.builds` and their packages |
 | `benchmarks.nix` | `legacyPackages.<system>.benchmark-<name>`, one for each benchmark |
 | `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0158) |
 | `lib.nix` | the option `flake.lib`: flake-parts merges no output not declared |
