@@ -46,7 +46,7 @@ at home, less what only the home has.
   has erased its signatures by then (`claude_docs/code/modules/disks/unread.md`).
 - Only the format reads the place. The start finds the partitions by the labels `monad-part1`
   and `monad-part2` (ADR 0085): the end `-part1` is what the boot slice asks.
-- The initrd always holds the drivers of virtio's two disks: a provider may move the server from one to the other.
+- The initrd holds the drivers of both virtio disks: a provider may move the server between them.
 - A start partition of 1 GiB holds the two versions; the rest is LUKS and btrfs, with the usual
   subvolumes. It grows: `claude_docs/code/modules/disks/growth.md`. Partition 3, for BIOS, is before both.
 - One passphrase opens it, read in `/tmp/recovery` (ADR 0164): the format stops before it
@@ -83,4 +83,4 @@ at home, less what only the home has.
   (inferred). Detach it before a restart.
 - No monthly scrub, as on every machine of one disk: no second copy would mend a rotten
   block.
-- Not tried: a provider. What its owner accepts: ADR 0231.
+- Not tried: a provider, a start on virtio's other disk. What its owner accepts: ADR 0231.
