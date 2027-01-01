@@ -208,6 +208,22 @@ in
     };
   };
 
+  testReadsADeviceByWhatItsFieldsHold =
+    let
+      texts = lib.genAttrs [
+        "\"address\": \"\""
+        "\"later\": \"address\""
+        "\"later\":1"
+      ] (more: "{\"meets\":\"key\",\"signs\":\"${key}\",${more},\"version\":1}");
+    in
+    {
+      expr = lib.mapAttrs (_: readsOf) texts;
+      expected = lib.mapAttrs (_: _: {
+        meets = true;
+        signs = [ key ];
+      }) texts;
+    };
+
   testReadsNoDeviceWhoseFileHasAnotherForm =
     let
       deviceWith = more: "{ \"meets\": \"key\", \"signs\": \"${key}\", ${more} }";

@@ -14,7 +14,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `account.nix` | `root` and the person, and the assertion that the persistence slice is on |
 | `privileges.nix` | `sudo`, the setuid wrappers, empty passwords refused |
 | `password.nix`, `password-test.nix` | the check of the password before a switch; its test |
-| `tests.nix` | unit tests: the name, the account, what the slice needs and wires, each privilege |
+| `last-login.nix` | `login/last.md` |
+| `tests.nix` | unit tests, each privilege among them |
 
 ## How it works
 
@@ -36,16 +37,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   mounts of `/etc/subuid` and `/etc/subgid` (`userborn.nix`).
 - A switch is refused while that file holds no hash, as after a change of name
   (`system.preSwitchChecks`), with the way back.
-- The installer writes the file before `nixos-install`, which runs that check.
 - `allowNullPassword = false`, with `mkForce` because nixpkgs sets `true` without
-  `mkDefault` (pinned source, `shadow.nix`): `login` then refuses the empty password an
+  `mkDefault` (`shadow.nix`): `login` then refuses the empty password an
   empty file gives (trial); `sudo` always does.
 - `sudo` is sudo-rs, with the same command and rules (the user decided).
   `execWheelOnly`: the wrapper is `root:wheel`, so nobody outside `wheel` runs
   it; `wheel` needs its password.
 - One layer lost shows nowhere: `tests.nix` holds each.
 - `su`, `sg`, `newgrp`, `mount` and `umount` have no setuid wrapper: every account could start
-  them as root, and nobody needs them. FUSE calls util-linux's own (pinned source, `common.nix`).
+  them as root, and nobody needs them. FUSE calls util-linux's own (`common.nix`).
 - A reboot empties the home, but for what the user lists in `monad.persistence.users.<name>`
   (the user decided): `~/.ssh`, on a workstation alone (ADR 0185).
 
@@ -61,7 +61,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `secure_path` for `sudo` | who controls the shell can replace `sudo` itself |
 | Locking the account after failed logins | NixOS has no complete option for `pam_faillock`, and with `root` locked it can lock the owner out |
 | `security.shadow.enable = false` | experimental in nixpkgs, and it needs greetd |
-| No `newuidmap` and `newgidmap` | rootless containers need them, one capability each |
+| No `newuidmap` and `newgidmap` on a workstation | rootless containers need them; on a server `headless` drops them |
+| No `unix_chkpwd` | nobody would enter: `pam_unix` runs it at each login, as root too (trial) |
 | `hashedPassword` in the repo | a hash in git can be cracked offline |
 | A uid chosen by userborn | the owner on disk would depend on `/var/lib/nixos` |
 | systemd-homed | user records outside Nix, changed at runtime |
@@ -72,13 +73,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A wrong hash passes the check: the steps find it while a terminal is `root`; later only the
   ISO opens the machine. So does a file copied by hand to a new name, until an older version
   starts.
-- No page mends a workstation whose password is forgotten.
+- Not tried: a forgotten password written again from the stick.
 - `NIXOS_NO_CHECK=1` skips the check. No test sees a real switch refuse.
-- Missing at the first boot, the file leaves the account with no line in the shadow file
-  (trial); empty, `login` refuses it; missing later, userborn keeps the last hash.
-- Some display managers of nixpkgs accept an empty password (`cosmic-greeter.nix`,
+- Missing at the first boot, the file leaves the account with no shadow line (trial); empty, `login` refuses
+  it; missing later, userborn keeps the last hash.
+- Some display managers accept an empty password (`cosmic-greeter.nix`,
   `plasma6.nix`): the slice that installs one must refuse it.
-- With `root` locked the emergency shell does not open: seen in the initrd, in a VM; not
-  tested later.
+- With `root` locked the emergency shell does not open: seen in the initrd, in a VM;
+  untested later.
 - The media folders (`Pictures`, `Music`, `Videos`) wait for the decision on `@data`,
   emptied at every boot.
