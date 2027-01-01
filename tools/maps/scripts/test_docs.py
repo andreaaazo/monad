@@ -159,7 +159,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"defaults": GONE}, "with bash alone"),
         ({"concurrency": GONE}, "sets no concurrency"),
         ({"concurrency.cancel-in-progress": True}, "in [concurrency of the"),
-        ({"env": WITH_A_KEY}, "check of ci.yml writes or holds a key"),
+        ({"env": WITH_A_KEY}, "builds of ci.yml writes or holds a key"),
         ({"env": GONE}, "ci.yml lets a git fetch that gets no data"),
         (
             {"jobs.check.steps.2.env": {"GIT_HTTP_LOW_SPEED_TIME": 0}},
@@ -224,11 +224,15 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         (
             {"jobs.nix": GONE, "jobs.gate.needs.nix": GONE},
-            "the job nix of ci.yml is not the one that runs its half",
+            "the job nix of ci.yml is not the one that runs its part",
         ),
         (
-            {"jobs.programs.steps.2.run": "task test:unit:nix"},
-            "the job programs of ci.yml is not the one that runs its half",
+            {"jobs.python.steps.2.run": "task test:unit:nix"},
+            "the job python of ci.yml is not the one that runs its part",
+        ),
+        (
+            {"jobs.builds": GONE, "jobs.gate.needs.builds": GONE},
+            "the job builds of ci.yml is not the one that runs its part",
         ),
         (
             {"jobs.list": GONE, "jobs.gate.needs.list": GONE},
@@ -568,8 +572,10 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             for edits in (
                 {"tasks.test:unit.cmds.+": {"task": "maps:docs"}},
                 {"tasks.test:unit:nix.cmds.0": GONE},
-                {"tasks.test:unit:programs.cmds.+": {"task": "maps:test"}},
-                {"tasks.test:unit:programs.if": "false"},
+                {"tasks.test:unit:builds.cmds.+": {"task": "maps:test"}},
+                {"tasks.test:unit:builds.if": "false"},
+                {"tasks.test:unit:python": GONE},
+                {"tasks.test:unit:python.if": "false"},
             )
         ),
     ),
@@ -633,8 +639,12 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"tasks.bench:new": {}}, "the benchmarks of the tasks bench:<name>"),
         ({"tasks.bench.cmds.0": GONE}, "the benchmarks of the task bench of"),
         (
-            {"tasks.test:unit:programs.cmds.0": "true"},
-            "test:unit:programs of monados/Taskfile.yml is not test:unit",
+            {"tasks.test:unit:builds.cmds.0": "true"},
+            "test:unit:builds of monados/Taskfile.yml is not test:unit",
+        ),
+        (
+            {"tasks.test:unit:python.cmds.0": "true"},
+            "test:unit:python of monados/Taskfile.yml is not test:unit",
         ),
         *(
             (edits, "clocks:check of monados/Taskfile.yml does not run")
