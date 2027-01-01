@@ -71,8 +71,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - `entry`: one entry `monadOS`, on the ESP's partition, when `canTouchEfiVariables`;
     `lsblk` asks blkid, since `nixos-install` hides udev's database.
 - `commit`, `slot` and `image` read back from the disk, the cached pages dropped:
-  kernels before the menu is signed, GRUB before it replaces the old one; a menu or slot that reads wrong loses its signature: another set starts, the
-  switch fails.
+  kernels before the menu is signed, GRUB before it replaces the old one; a menu or slot
+  that reads wrong loses its signature: another set starts, the switch fails.
 - The image holds `early.cfg`, the GnuPG key, `--disable-shim-lock` and the command line
   (ADR 0048). `early.cfg` runs in GRUB's core parser, which knows no comment and
   no `if`, on the disk GRUB started from (`kern/main.c:119-223`): it reads
