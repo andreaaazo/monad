@@ -15,9 +15,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   and the clock is not followed.
 - `maxntsretry 10`: a server that was silent is asked again within 17 minutes, not 6 days (`nts_ntp_client.c`). NixOS has no option
   for it, nor for `maxsources`: the lines are in `extraConfig`.
-- `enableMemoryLocking = false`: chronyd holds 13 MiB, not 49 (measured). With memory short its pages go to the swap, zram or disk,
-  and it wakes late: a correction overshoots, by 83 ms a second at most, until the next (`sys_generic.c`). What it measures stays
-  right: the kernel stamps the packets (`ntp_io_linux.c`).
+- `enableMemoryLocking = false`: 13 MiB resident, not 49 (measured). Short of memory, chronyd swaps and a correction overshoots, by
+  at most 83 ms a second (`sys_generic.c`).
+- `nosystemcert` and `ntstrustedcerts` with NixOS's PEM file: else GnuTLS keeps p11-kit's copies too, 39 MiB and
+  not 11 (trial); it asks them only for what the file lacks (`verify-high.c`).
+- An operator whose authority the file lacks is lost; while two are left only the journal says it (trial). With fewer a server's
+  greeting does, a workstation never. Netnod and PTB share Let's Encrypt.
 - The clock of the board stays in UTC, set by the kernel every 11 minutes (`rtcsync`, which refuses NixOS's `enableRTCTrimming`).
 - `/var/lib/chrony` (`roles/tests.nix`) keeps the drift and the NTS cookies: the next boot skips the key exchange.
 - With no way to a server chrony tries again after 28 seconds, then doubling, to an hour.
@@ -29,7 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **It mends by itself**, in seconds when chronyd starts with two servers in reach, else at its next try (`clock`), by two
   settings:
   - `nocerttimecheck 1`: chronyd ignores the dates of the certificates until a correction that falls during a key exchange, so
-    maybe as long as it runs (`nts_ke_session.c`, `deinit_tls`); its manual says until the first one;
+    maybe as long as it runs (`nts_ke_session.c`, `deinit_tls`);
   - `networking.hosts`, the addresses of three servers: resolved reads them with no network, and asks no DNS for the rest of a
     name it finds there. Netnod changes its ten, so it is found by name.
 - **Each operator is a `pool` of one source** (`maxsources 1`), which asks two of its addresses at once and keeps the first that
@@ -37,26 +40,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   one family alone, in 24 beside an IPv6 with a route and no answer, where Netnod's name holds the next ones (inferred); and one
   operator is never two (`clock`). A `server` starts on IPv6 and leaves a dead address, of all the servers, once in up to an hour
   (`next_replacement`): two took about 40 minutes.
-- Both addresses of an operator moved: chrony may take that hour. So the owner of a server waits as long before the time by hand.
+- Both addresses of an operator moved: chrony may take that hour, so set the time by hand after it.
 - It mends from no date past 2112, where chrony 4.9 believes no time (`NTP_ERA_SPLIT`, 50 years before its release).
 
 ## Tests
 
 - `clock`, against the false Internet, whose IPv6 has a route and no answer at first: one operator alone, by IPv4 and then by IPv6
-  too, moves nothing for a minute, is not called a right time, and no name resolves; with the others by IPv4 the clock and the
-  names are back.
-- Then the time is lost twice more, with no cookies: at 2001 with that mute IPv6, at 2105 with IPv6 alone; two minutes to mend. The
+  too, moves nothing for a minute, is not called a right time, and no name resolves; with the others by IPv4 both are back.
+- Then the time is lost twice more, with no cookies: at 2001 with that mute IPv6, at 2105 with IPv6 alone. The
   first starts chronyd with IPv6 up: before, a name may take its IPv4 address, and a `server` passes (trial).
+- After the first mend chronyd holds at most 16 MiB of anonymous memory: 31 with p11-kit, 4 without.
 - `clocks:check` asks the DNS each day for every address of `clocks.json` (`claude_docs/topics/ci.md`, ADR 0233).
-- Not tried: two operators that disagree, since one chronyd answers for all four.
+- Not tried: two operators that disagree.
 
 ## Rejected
 
 | Option | Why not |
 | --- | --- |
-| ntpd-rs | memory-safe, but 117 seconds to the right time against 5, and 18 MiB against less than one; look again once it is faster |
-| The NTP pool of NixOS | volunteers, without NTS |
-| networkd-dispatcher, to wake chrony when the network comes up | one more daemon, to shorten a wait |
+| ntpd-rs | 117 seconds to the right time against 5; look again once it is faster |
+| NixOS's NTP pool | volunteers, no NTS |
+| networkd-dispatcher, to wake chrony when the network comes up | one more daemon |
 | Two operators by IPv4 alone | on a network with IPv6 alone a lost clock would have one operator |
 | The clock of the board in local time, for Windows | it breaks with daylight saving time; Windows can use UTC |
 
