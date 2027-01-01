@@ -46,9 +46,7 @@ in
               ];
           systemSize = 1536;
           partner = null;
-          partnerSize = null;
           fastStack = "md";
-          alone = false;
         })
       ];
 

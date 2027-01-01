@@ -19,9 +19,8 @@ the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The
 - A step that another list, or `cloud`, calls by number is held by a word of it: one put before it turns the test red. A
   number with no list named by its title, as "go to step 6", is held by nothing.
 - The losses to accept come first (ADR 0231).
-- The keyboard of the stick is on the first screen of the ISO too.
-- On monadOS a restart empties the home, under `/persist` a person has `/persist/monad` and the folders of `holds`, and a new stick
-  is mounted by hand.
+- The keyboard of the stick is on the first screen of the ISO.
+- On monadOS a restart empties the home, under `/persist` a person has `/persist/monad` and the folders of `holds`, a new stick is mounted by hand.
 - By BIOS the page says only what the screens say too late: the disks to choose, no step for Secure Boot, the start
   order, a new disk put in while the server runs
   (`claude_docs/code/installer/program/internal/installation/bios.md`).
@@ -29,8 +28,8 @@ the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The
 ## Why in this order
 
 - The keys before the ISO: one without them stops at who enters (`errNobody`).
-- The second key leaves the PC only once it entered. On a stick without permissions every user reads it, and
-  `ssh` ignores such a key (trial): the steps without the PC copy it by `install -m 600`.
+- The second key leaves the PC only once it entered, with the words of the stick. There all may read it, and `ssh` and
+  `ssh-keygen -p` refuse it (trial): the steps without the PC copy it by `install -m 600`.
 - `-F none -o IdentitiesOnly=yes`: otherwise `ssh` may enter with the first key, and prove nothing of the
   second. The first is in `Host <address>`: an `IdentityFile` for every host drops the default keys of the
   others, as GitHub's (trial).

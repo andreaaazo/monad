@@ -14,7 +14,7 @@ The installer in virtual machines, and its answers. ISO:
 | File | What it holds |
 | --- | --- |
 | `folder.nix`, `device.nix` | a folder: template, least lock, given files; its PC |
-| `node.nix` | the machine of both slices: the ISO's modules, no image, the code |
+| `node.nix` | the machine of both slices: the ISO's modules, no image, the code; `machines`, whose closures |
 | `workstation.nix`, `workstation.py` | `installer-workstation` |
 | `server.nix`, `server.py`, `pair.json` | `installer-server`, its layout; `installer-bios`: `claude_docs/code/installer/vm-test/bios.md` |
 | `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso`: the workstation |
@@ -48,7 +48,7 @@ once on another value. `readFile` keeps a store file's references, which `fromJS
 
 ## The pieces
 
-The same machine and steps (`passthru.pieces`, `PIECE`), each a job of CI: `globalTimeout` 40 minutes, under its 60.
+The same machine and steps (`passthru.pieces`, `PIECE`), each a job: `globalTimeout` 40 minutes, under its 60.
 
 - `installer-cut` installs to two equal NVMe disks, the third kept: the power goes with the first one formatted, and the
   same command ends in a server that starts. From those disks in the format, or while the system is copied, nothing
@@ -65,7 +65,7 @@ The same machine and steps (`passthru.pieces`, `PIECE`), each a job of CI: `glob
 - `machine.crash()`: a power cut, each acknowledged write kept.
 - The second machine's card has no ROM (`romfile=`): with one, the firmware first tries the network.
 - A stick the test plugs (`plug`) can be pulled; a disk dies by `device/remove` of sysfs.
-- On 2026-12-27 an unnamed unit failed after the cuts, once in eight starts.
+- A server whose fast data stay closed shows the journal of their units.
 - `installer-repair` installs by the steps of `installer-server`, starts the ISO again, since the session that installed
   holds the disks open, and pulls one: `claude_docs/code/installer/program/internal/installation/repair.md`. The
   longest: 21 minutes, 27 its job.

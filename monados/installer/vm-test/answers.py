@@ -85,7 +85,6 @@ SERVED = {
     "role": {
         "server": {
             "disks": {
-                "alone": False,
                 "disks": [
                     {
                         "device": "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001",
@@ -104,8 +103,10 @@ SERVED = {
                     },
                 ],
                 "fastStack": "md",
-                "partner": "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001",
-                "partnerSize": 884172,
+                "partner": {
+                    "device": "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001",
+                    "size": 884172,
+                },
                 "systemSize": 65536,
             },
         }

@@ -59,7 +59,13 @@ let
                   system = "${pkgs.stdenv.hostPlatform.system}";
                 }
               else
-                { outPath = (import (./hosts + "/''${name}/host.nix")).system; };
+                let
+                  made = (import (./hosts + "/''${name}/host.nix")).system;
+                in
+                if builtins.match "/nix/store/.*" made == null then
+                  made
+                else
+                  builtins.appendContext made { ''${made}.path = true; };
           }) (builtins.readDir ./hosts);
         };
       }
@@ -99,7 +105,7 @@ in
         monad = {
           folder.enable = lib.mkForce false;
           nix = {
-            folder = false;
+            folder = lib.mkForce false;
             part.fields = [ "sshKeys" ];
           };
           ssh = {

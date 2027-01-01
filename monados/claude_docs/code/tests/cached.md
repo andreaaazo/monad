@@ -24,6 +24,8 @@ machine build its microcode, 609 MiB to download for 0.3.
   mistake, never green by mistake.
 - Red too when the list names a package that its host no longer builds.
 - Seen red with the microcode as it was, on `r2d2` alone.
+- `kitty`, `mesa` and `xdg-desktop-portal` are copies of what the cache has, made lighter by `modules/lighter.nix`: nothing is compiled for them.
+  The test named them the day they came in.
 
 ## Not seen
 

@@ -19,7 +19,7 @@ What every machine needs, with no option.
 | `vm.nix` | `system.build.vm`, the machine of `task run` and `task test:host` |
 | `vm-server.nix`, `vm-names.nix` | what it changes in a server; the names of its disks |
 | `true-keys.nix` | refuses a format that weakens a key (ADR 0143) |
-| `tests.nix` | its unit tests |
+| `tests.nix`, `identity-test.nix` | its unit tests |
 | `vm-test/` | `test:host`: `machines.nix` and `steps.py` (`claude_docs/code/tests/vm.md`) |
 
 ## The profiles
@@ -44,7 +44,8 @@ What every machine needs, with no option.
 - `hardware.nix` points NixOS at `monad.host.facter`, which it reads itself
   (`claude_docs/code/hosts.md`).
 - A time zone that does not exist (`Europe/Zurigo`) is caught by a derivation of
-  `system.checks`: only a build sees `tzdata`, so `test:host` is the first that does.
+  `system.checks` (`test-time-zone`): only a build sees `tzdata`, so `test:host` is the
+  first that does.
 
 ## The virtual machine
 
@@ -60,6 +61,7 @@ What every machine needs, with no option.
   second start wait for the first.
 - QEMU runs with `-snapshot`: what the VM writes survives a reboot, not a stop: each start
   is a first boot.
+- QEMU starts and installs on KVM alone, or nixpkgs would emulate in silence; `scripts/run` refuses first.
 - The install runs as the user, not as a Nix build (`diskoImages`), which may lack
   `/dev/kvm` and would leave its disks in the store.
 - For the image, disko makes each `device` `/dev/vda`, `/dev/vdb`…, by order of name
@@ -86,5 +88,4 @@ What every machine needs, with no option.
 
 ## Open points
 
-- Without KVM, `task run` falls back to emulation (`accel=kvm:tcg`), slowly and in
-  silence (principle 11): `scripts/run` does not check `/dev/kvm`.
+- None.

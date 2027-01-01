@@ -23,7 +23,10 @@ OURS = {
     "lando": {"monad-guard"},
     "r2d2": {"linux-firmware", "monad-disks", "monad-guard"},
     "vader": {
+        "kitty",
+        "mesa",
         "monad-folder",
+        "xdg-desktop-portal",
         "xdg-desktop-portal-gtk",
     },
 }
