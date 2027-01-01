@@ -448,7 +448,8 @@ func TestAWordThatCannotBeChangesNothing(t *testing.T) {
 			if err := os.Symlink("/etc/passwd", filepath.Join(desk.Folder, "link")); err != nil {
 				t.Fatal(err)
 			}
-		}, "link: it is a link"},
+		}, "link: it is a link. Put the file that it names in its place, or delete it: " +
+			"type in the folder: rm link"},
 	} {
 		desk := house(t, "desk", "bed")[0]
 		story.does(desk)

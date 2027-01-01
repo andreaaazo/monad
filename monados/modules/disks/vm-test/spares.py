@@ -51,6 +51,17 @@ def legs(array: str, *numbers: int) -> str:
     return " ".join(leg(array, n) for n in numbers)
 
 
+def divide(machine: QemuMachine, serials: str) -> None:
+    machine.succeed(
+        *(
+            "sgdisk --new=1:0:+1M --new=2:0:+64M --new=3:0:+64M"
+            f" /dev/disk/by-id/virtio-{serial}"
+            for serial in serials
+        ),
+        "udevadm settle",
+    )
+
+
 def open_leg(
     machine: QemuMachine, array: str, n: int, *, reads: bool = True
 ) -> None:
@@ -685,6 +696,9 @@ def leaves_the_disk_of_another_server(machine: QemuMachine) -> None:
         'test -z "$(wipefs --noheadings /dev/disk/by-id/virtio-c)"',
     )
     stop(machine, *CHECKS)
+    divide(machine, "c")
+    for array in CHECKS:
+        open_leg(machine, array, 2)
 
 
 def splits(machine: QemuMachine, array: str, n: int, *others: int) -> str:
@@ -764,15 +778,8 @@ def joins_no_halves_that_count_alike(machine: QemuMachine) -> None:
 def returned(machine: QemuMachine) -> None:
     machine.start()
     machine.wait_for_unit("multi-user.target")
-    machine.succeed(
-        "modprobe btrfs",
-        *(
-            "sgdisk --new=1:0:+1M --new=2:0:+64M --new=3:0:+64M"
-            f" /dev/disk/by-id/virtio-{serial}"
-            for serial in "abcd"
-        ),
-        "udevadm settle",
-    )
+    machine.succeed("modprobe btrfs")
+    divide(machine, "abcd")
     for array, count in (("system", 4), ("fast", 3)):
         for n in range(count):
             open_leg(machine, array, n)
