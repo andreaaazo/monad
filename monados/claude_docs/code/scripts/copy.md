@@ -23,7 +23,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 ## The order
 
 1. It refuses all it can before it writes: another folder, monad's own code, a private key in the folder, and a stick that is none:
-   its source, by `findmnt`, starts with `/dev/`, and is neither the one of the folder nor the one of `/`: by device, two subvolumes of
+   its source, by `findmnt`, starts with `/dev/`, and is neither that of the folder nor that of `/`: by device, two subvolumes of
    one btrfs have two. A place not mounted would take the copy, and silence the warning.
 2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so half
    an edit, or a machine deleted by mistake, never replaces a good copy; and the file of the stick, which joins the history after. An edit
@@ -38,10 +38,11 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 6. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial, `fincore`): the comparison, by the key of a single
    use, reads the stick, not the memory.
 7. The name `machines-<day>-<change>.age`, with the day of the change, which a restore compares with a server's; with no history, the day of
-   the copy alone. `sync` again.
+   the copy alone. `sync` again. One of that day already there, another PC's or with what was deleted since, first gets a number of 16
+   digits after the day, which `restore` reads and sorts before the newest: a time in each name it would not read.
 8. The copies whose change the history follows go. With no history, those of a day before are named, with their `rm`. Any other may be
-   newer, of a PC not heard yet or of the one that is lost: named apart, to be kept.
-9. The state goes in `copied`, in the folder.
+   newer, of a PC not heard yet or lost: named, to be kept.
+9. The state goes in `copied`.
 
 - A stop takes the draft away, and the copies of before stay. One that a pull left goes at the next.
 - Left out: `copied`, the `.git` file, and what a copy taken back left.
@@ -53,14 +54,13 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 
 - A hash of `hosts/`, `people/` and `flake.nix`, by `builtins.path`: the names of the three in the store.
 - Not of `flake.lock`, which each update moves: a warning that is always there is not read.
-- The warning is on `nixosConfigurations` alone, and changes no `.drv` (test). With no `copied` it is silent: a server evaluates its own
-  part, which has none, and so does a folder just taken back.
+- The warning is on `nixosConfigurations` alone, and changes no `.drv`. With no `copied`, as in the part of a server or a
+  folder just taken back, it is silent.
 
 ## Tests
 
-- `test_copy.py`: the command as the guide gives it, then each way it stops, with the stick and the folder as they were. The
-  command of the guide that opens the copy: whole, a file already there wins, a wrong passphrase writes nothing. The day of a restore, to
-  the next copy.
+- `test_copy.py`: the two commands of the guide, then each way they stop, with the stick and the folder as they were. A restore,
+  then the next copy.
 - `test_folder.py`: the state, the warning that comes and goes, the app that starts.
 - A test that sends HUP or INT resets them in the child first: under `nohup` it hung.
 

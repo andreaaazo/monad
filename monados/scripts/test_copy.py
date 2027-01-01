@@ -316,6 +316,9 @@ class Copying(unittest.TestCase):
         _, said = in_terminal(*shell, answers=(passphrase,), cwd=self.work)
         return set(said.splitlines())
 
+    def kept(self, number: int) -> Path:
+        return self.stick / f"machines-{self.day}-{number:016}.age"
+
     def drafts(self) -> list[Path]:
         return list(self.stick.glob(".machines.*"))
 
@@ -373,8 +376,36 @@ class CopyTest(Copying):
         run("bash", "-c", "\n".join(removes))
         self.assertNotIn("./.monad-folder-history", self.opened(self.today))
         self.assertEqual(
-            {self.today, self.key, newer, named}, set(self.stick.iterdir())
+            {self.today, self.key, self.kept(1), newer, named},
+            set(self.stick.iterdir()),
         )
+
+    def test_a_copy_of_the_same_day_stays_and_is_named(self) -> None:
+        self.write("hosts/lost/host.nix", HIDDEN)
+        self.ends(0, "The copy is whole")
+        both = self.today.read_bytes()
+        shutil.rmtree(self.folder / "hosts/lost")
+        for number in (2, 3):
+            self.mark.write_text(STALE, encoding="utf-8")
+            said = self.unasked()
+            self.assertIn(f"The copy is whole, in:\n  {self.today}\n", said)
+            _, named = said.split("Delete one only once this folder holds all")
+            for one in range(1, number + 1):
+                self.assertIn(f"\n  {shlex.quote(str(self.kept(one)))}\n", named)
+            self.assertNotIn("rm --", said)
+        self.assertEqual("of this morning", self.kept(1).read_text())
+        self.assertEqual(both, self.kept(2).read_bytes())
+        for copy, holds in (
+            (self.today, False),
+            (self.kept(3), False),
+            (self.kept(2), True),
+        ):
+            listed = self.opened(copy)
+            self.assertEqual(holds, "./hosts/lost/host.nix" in listed)
+            self.assertIn("./hosts/web/host.nix", listed)
+        names = [file.name for file in sorted(self.stick.iterdir())]
+        self.assertEqual([self.today.name, self.key.name], names[-2:])
+        self.assertEqual(5, len(names))
 
     def test_a_place_that_is_not_on_a_stick_is_refused(self) -> None:
         for name, source, status, why in (
@@ -613,11 +644,12 @@ class StickTest(Copying):
     def test_each_step_comes_after_the_one_before_is_on_the_stick(self) -> None:
         reads = ["syncfs", "fadvise64", "--decrypt"]
         sealed = [*reads, self.key.name, "syncfs", Path(STICK).name]
-        copied = [*reads, self.today.name, "syncfs", "copied"]
-        for wanted in ([*sealed, *copied], copied):
+        copied = [self.today.name, "syncfs", "copied"]
+        for number, before in ((1, sealed), (2, [])):
             self.mark.write_text(STALE, encoding="utf-8")
             steps = self.traced(lambda by: self.ends(0, "whole", by=by))
-            self.assertEqual(wanted, steps)
+            kept = [*reads, self.kept(number).name, "syncfs"]
+            self.assertEqual([*before, *kept, *copied], steps)
 
 
 class Keeping(Copying):

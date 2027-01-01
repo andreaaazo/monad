@@ -66,6 +66,10 @@ the stick, opened and compared with the folder.
 A private key in that folder is refused: with the passphrase of the stick,
 whoever finds it must not enter a machine or read a secret.
 
+A copy of the same day that is already there stays, under a name of its own that
+is said at the end: another PC may have made it, or it may hold a machine that you
+deleted since. In a folder with a history, the copy of the same change is replaced.
+
 The file copied then keeps, in the folder, what it held: once hosts/, people/ or
 flake.nix are others, each command on its machines says that they changed after
 the last copy.
@@ -423,6 +427,23 @@ find_older() {
   set -o noglob
 }
 
+keep_same_day() {
+  local -r copy=${1}
+
+  [[ -z ${change} && -f ${copy} ]] || return 0
+
+  local kept
+  local -i number=1
+  while
+    printf -v kept '%s-%016d.age' "${copy%.age}" "${number}"
+    [[ -e ${kept} ]]
+  do
+    number+=1
+  done
+  put "${copy}" "${kept}"
+  others+=("${kept}")
+}
+
 main() {
   parse_arguments "$@"
   check_folder
@@ -485,7 +506,7 @@ main() {
   fi
 
   find_older "${copy}"
-  readonly older others replaced
+  readonly older replaced
 
   local once for_once
   once=$("${age}/age-keygen" -pq 2>/dev/null) || die "${EX_SOFTWARE}" 'age-keygen makes no key'
@@ -503,6 +524,8 @@ main() {
     | "${age}/age" --decrypt --identity - -- "${draft}" \
     | "${tar}" --compare --directory="${given}" --file=- \
     || die "${EX_DATAERR}" 'no copy is made: the stick did not keep it, or a file changed meanwhile. The lines above say which'
+  keep_same_day "${copy}"
+  readonly others
   put "${draft}" "${copy}"
 
   if ((${#replaced[@]} > 0)); then

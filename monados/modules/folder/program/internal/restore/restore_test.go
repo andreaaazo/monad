@@ -506,6 +506,7 @@ func TestSaysWhyNothingIsTaken(t *testing.T) {
 	stick.seals(desk.Folder, name)
 	stick.refuses(nil, "the key of the stick does not open: ")
 	stick.closes()
+	write(t, stick.folder, "machines-"+early+"-0000000000000001.age", "another one of that day")
 	stick.refuses(restore.ErrList, stick.quoted(name)+" | tar --extract")
 	stick.closes(desk)
 	stick.refuses(restore.ErrStranger, "Not taken: "+name+": it holds no history, by which to "+

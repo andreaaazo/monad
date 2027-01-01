@@ -766,8 +766,9 @@ the stick is mounted.
    took out.
 
    A stick last copied on a PC without monadOS says nothing of who made its copies. The command then stops, and you open the
-   newest one as it is, where `<date>` is all that follows `machines-` in its name. After a wrong passphrase `tar` says
-   `This does not look like a tar archive`, and nothing is written: type it again:
+   newest one as it is, where `<date>` is all that follows `machines-` in its name: of those of one day, the newest has the
+   day alone. After a wrong passphrase `tar` says `This does not look like a tar archive`, and nothing is written: type it
+   again:
 
    ```bash
    nix --extra-experimental-features 'nix-command flakes' run nixpkgs#age -- --decrypt --identity <stick>/machines.key.age <stick>/machines-<date>.age | tar --extract --skip-old-files --exclude='.monad-folder-*'
