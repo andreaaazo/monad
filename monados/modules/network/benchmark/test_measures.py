@@ -8,6 +8,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from cable import Wired
 from radios import Connected, Identity, Result
@@ -262,6 +263,40 @@ class EntriesTest(unittest.TestCase):
     def test_three_longer_silences_open_an_entry(self) -> None:
         longer = run(by_cable(), by_wifi(silences=[400.0, 401.0, 402.0]))
         self.assertTrue(history.opens(self.last, longer))
+
+
+def told(**monados: Any) -> str:  # ruff: ignore[ANN401]  # A field of any type.
+    with (
+        mock.patch.multiple(
+            measures,
+            described=lambda _: {"settings": {}, "versions": {}},
+            measure_radios=lambda _: by_wifi(),
+            measure_wired=lambda _: by_cable(**monados),
+            page=mock.DEFAULT,
+            Run=mock.DEFAULT,
+        ),
+        mock.patch.object(measures.history, "record") as record,
+    ):
+        try:
+            measures.main(mock.Mock(), [mock.Mock()], [mock.Mock()] * 3)
+        except AssertionError as error:
+            said = str(error)
+        else:
+            said = "nothing"
+    record.assert_called_once()
+    return said
+
+
+class RedTest(unittest.TestCase):
+    def test_an_effect_that_is_lost_turns_the_benchmark_red_once_recorded(
+        self,
+    ) -> None:
+        self.assertEqual(told(first_names=[200.0]), "nothing")
+        self.assertEqual(
+            told(first_names=[200.1]),
+            "cable-monados: Name looked up after 20 s of silence, median:"
+            " 200.1 ms, limit 200 ms",
+        )
 
 
 if __name__ == "__main__":

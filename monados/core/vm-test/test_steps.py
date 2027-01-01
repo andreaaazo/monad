@@ -10,9 +10,13 @@ from itertools import count
 from pathlib import Path
 from queue import Empty
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 from unittest import mock
 
 import steps
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 USB = "[    3.362922] usb usb4: New USB device strings: Mfr=3"
 ATA = "[    3.938075] ata5: SATA link down (SStatus 0 SControl 300)"
@@ -42,6 +46,32 @@ class Console:
 
     def send_console(self, chars: str) -> None:
         self.sent.append(chars)
+
+
+def refused(step: Callable[[], None]) -> str:
+    try:
+        step()
+    except AssertionError as refusal:
+        return str(refusal)
+    return "nothing"
+
+
+def started(
+    *,
+    asks: bool = False,
+    desktop: bool = False,
+    key: str = "key",
+    ports: str = "22",
+    starts: str = "",
+) -> steps.Host:
+    return steps.Host(
+        *("run", "vm", "alice", "/persist/fast", ports, starts),
+        desktop=desktop,
+        key=key,
+        ssh="ssh",
+        memory=2048,
+        asks=asks,
+    )
 
 
 class OnTheConsole(unittest.TestCase):
@@ -85,12 +115,7 @@ class OnTheConsole(unittest.TestCase):
 
     def test_a_host_that_never_greets_does_not_start(self) -> None:
         console = Console([], "Welcome")
-        try:
-            steps.log_in(console, "alice")
-        except AssertionError as refusal:
-            told = str(refusal)
-        else:
-            told = "nothing"
+        told = refused(lambda: steps.log_in(console, "alice"))
         self.assertEqual(told, "the host does not start")
         self.assertEqual(console.typed, ["disko\n", "disko\n"])
 
@@ -142,6 +167,189 @@ class Greeting(unittest.TestCase):
         self.assertEqual(healthy, said)
 
 
+class Locked(unittest.TestCase):
+    def setUp(self) -> None:
+        self.now = 1000.0
+        clock = SimpleNamespace(monotonic=lambda: self.now, sleep=self.sleep)
+        patch = mock.patch.object(steps, "time", clock)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+    def test_ssh_is_silent_for_three_minutes_of_wrong_passphrases(self) -> None:
+        console = Console([])
+        heard = [True, True, *[False] * 37]
+        with mock.patch.object(steps, "answers", side_effect=heard) as answers:
+            steps.stay_locked(console, "22")
+        self.assertEqual(console.typed, ["wrong\n"] * 36)
+        self.assertEqual(answers.call_count, len(heard))
+
+    def test_ssh_that_answers_before_the_disk_is_open_ends_the_test(
+        self,
+    ) -> None:
+        heard = [False] * 36 + [True]
+        with mock.patch.object(steps, "answers", side_effect=heard):
+            told = refused(lambda: steps.stay_locked(Console([]), "22"))
+        self.assertEqual(told, "SSH answers before the disk is open")
+
+
+PROTECTED = ("sudo-without-password", "write-in-etc", "firewall")
+RUNNING = ("system-state", "failed-units")
+OF_THE_HOST = (
+    "host-name",
+    "owner-of-the-home",
+    "memory-within-the-stated",
+    "open-ports",
+)
+OF_A_SERVER = ("services", "left-out", "greeting")
+ALWAYS = {
+    "workstation": (*PROTECTED, *RUNNING, *OF_THE_HOST),
+    "server": (
+        *PROTECTED,
+        *RUNNING,
+        *OF_THE_HOST,
+        *OF_A_SERVER,
+        "disks",
+        "scrub-of-the-disks",
+        "start-partitions-not-mounted",
+    ),
+    "cloud": (*PROTECTED, *RUNNING, *OF_THE_HOST, *OF_A_SERVER),
+}
+ONCE = {
+    "workstation": (
+        "desktop-left-out",
+        "one-grub",
+        "fonts-not-of-the-person",
+        "default-fonts",
+        "keyboard-layout",
+        "login-on-the-screen",
+        "hyprland",
+        "terminal",
+        "sound-server",
+        "sound-card",
+        "failed-units-of-the-person",
+        "with the desktop, open-ports",
+        "abm-level-of-amdgpu",
+    ),
+    "server": (),
+    "cloud": (),
+}
+REBOOTED = {
+    "workstation": ("files-lost", "files-kept", "machine-id"),
+    "server": ("files-lost", "files-kept", "machine-id", "spare", "flushed"),
+    "cloud": (
+        "files-lost",
+        "files-kept",
+        "machine-id",
+        "spare",
+        "flushed",
+        "wrong-passphrases-for-90-seconds",
+    ),
+}
+
+
+HOSTS = {
+    "workstation": started(desktop=True, key="", ports="", asks=True),
+    "server": started(starts="/boot/esp-0"),
+    "cloud": started(asks=True),
+}
+RIGHT = {
+    "abm-level-of-amdgpu": "0",
+    "default-fonts": "JetBrainsMono Nerd Font",
+    "desktop-left-out": "none",
+    "disks": "whole",
+    "failed-units": "0",
+    "failed-units-of-the-person": "0",
+    "files-kept": "1",
+    "files-lost": "0",
+    "files-written": "0",
+    "firewall": "1",
+    "flushed": "1",
+    "fonts-not-of-the-person": "0",
+    "greeting": "services, clock, space: no fault",
+    "host-name": "vm",
+    "hyprland": "0",
+    "keyboard-layout": "0",
+    "left-out": "none",
+    "login-on-the-screen": "0",
+    "machine-id": "0123456789abcdef",
+    "memory-within-the-stated": "1",
+    "one-grub": "1",
+    "owner-of-the-home": "alice 700",
+    "reboot": "",
+    "scrub-of-the-disks": "active",
+    "services": "active",
+    "sound-card": "0",
+    "sound-server": "active",
+    "spare": "spare",
+    "start-partitions-not-mounted": "",
+    "sudo-without-password": "1",
+    "system-state": "running",
+    "terminal": "0",
+    "write-in-etc": "1",
+    "wrong-passphrases-for-90-seconds": "1",
+}
+
+
+def told_by(
+    host: steps.Host, read: steps.Read, get_in: mock.Mock | None = None
+) -> str:
+    with mock.patch.multiple(
+        steps,
+        cut_a_server=mock.Mock(return_value=[]),
+        enter=mock.Mock(return_value=(read, get_in or mock.Mock())),
+        time=mock.DEFAULT,
+    ):
+        return refused(lambda: steps.main(mock.Mock(), host))
+
+
+class Checking(unittest.TestCase):
+    def test_each_check_of_a_host_ends_the_test_before_and_after_a_reboot(
+        self,
+    ) -> None:
+        for name, host in HOSTS.items():
+            with self.subTest(name):
+                answers = count()
+                told = told_by(host, lambda *_, new=answers: f"{next(new)}?")
+                self.assertCountEqual(
+                    [wrong.split(" is ")[0] for wrong in told.split("; ")],
+                    [
+                        *ALWAYS[name],
+                        *ONCE[name],
+                        "files-written",
+                        *(
+                            f"after a reboot, {check}"
+                            for check in (*ALWAYS[name], *REBOOTED[name])
+                        ),
+                    ],
+                )
+
+    def test_a_host_that_is_right_passes_once_entered_twice(self) -> None:
+        for name, host in HOSTS.items():
+            right = RIGHT | {"open-ports": f"open {host.ports}".strip()}
+            get_in = mock.Mock()
+            with self.subTest(name):
+                told = told_by(
+                    host, lambda check, _, of=right: of[check], get_in
+                )
+                self.assertEqual(told, "nothing")
+                self.assertEqual(get_in.call_count, 2)
+
+    def test_a_host_that_is_another_after_a_reboot_ends_the_test(self) -> None:
+        identities = iter(["of before", "of after"])
+
+        def read(name: str, _command: str) -> str:
+            right = RIGHT | {"open-ports": "open 22"}
+            return next(identities) if name == "machine-id" else right[name]
+
+        self.assertEqual(
+            told_by(HOSTS["server"], read),
+            "after a reboot, machine-id is of after, not of before",
+        )
+
+
 class Cutting(unittest.TestCase):
     host = SimpleNamespace(asks=True, key="key", kept="/persist/fast")
 
@@ -158,6 +366,18 @@ class Cutting(unittest.TestCase):
             for _ in range(3):
                 get_in()
         patched["stay_locked"].assert_called_once()
+
+    def test_an_ssh_that_the_probe_does_not_hear_ends_the_test(self) -> None:
+        with mock.patch.multiple(
+            steps,
+            answers=mock.Mock(return_value=False),
+            forward_ssh=mock.DEFAULT,
+            over_ssh=mock.DEFAULT,
+            wait_for_a_start=mock.Mock(return_value="a"),
+        ):
+            _, get_in = steps.enter(mock.Mock(), self.host)
+            told = refused(get_in)
+        self.assertEqual(told, "SSH is open, but the probe does not hear it")
 
     def test_a_server_that_reads_nothing_is_wrong_in_each_check(self) -> None:
         read = mock.Mock(return_value=steps.SILENT)
@@ -230,26 +450,13 @@ class Cutting(unittest.TestCase):
         self.assertEqual(told, ["a path", "a root", "a version"])
 
     def test_what_the_cut_broke_ends_the_test(self) -> None:
-        host = steps.Host(
-            *("run", "vm", "alice", "/persist/fast", "22", ""),
-            desktop=False,
-            key="key",
-            ssh="ssh",
-            memory=2048,
-            asks=True,
-        )
         with mock.patch.multiple(
             steps,
             compare=mock.Mock(return_value=[]),
             cut_a_server=mock.Mock(return_value=["a path is gone"]),
             enter=mock.Mock(return_value=(mock.Mock(), mock.Mock())),
         ):
-            try:
-                steps.main(mock.Mock(), host)
-            except AssertionError as refusal:
-                told = str(refusal)
-            else:
-                told = "nothing"
+            told = refused(lambda: steps.main(mock.Mock(), started(asks=True)))
         self.assertEqual(told, "a path is gone")
 
 

@@ -51,7 +51,7 @@ in `claude_docs/topics/release.md`.
 - `scripts/bench/` is the list the others are checked against, by `tests.nix` and
   `../tools/maps/templates/benchmarks.tmpl`: a miss fails `task check`, also in the
   matrix of `../.github/workflows/monados.yml` and the table of `../CONTRIBUTING.md`.
-- Rejected: the matrix derived from the flake: benchmarks seldom come and go.
+- Rejected: that matrix from the flake: they seldom change.
 
 ## The test
 
@@ -61,8 +61,8 @@ in `claude_docs/topics/release.md`.
   import `measures.py`. Nix only adds the line that calls it.
 - What the Python needs is in `/etc/benchmark.json` of each machine, from the evaluated
   configuration.
-- A rule that needs no machine has its unit tests beside it, in `test_<file>.py`, which
-  `test:unit` finds; the test adds `benchmarks/` to its path, since
+- A rule that needs no machine, and the step that turns a run red, have unit tests beside them, in
+  `test_<file>.py`, which `test:unit` finds; each adds `benchmarks/` to its path, since
   `python -I` reads no `PYTHONPATH`.
 - The driver checks the script with ty and Ruff, and `tests/python.nix` the types of what it
   imports, with no package but the driver, only when it is built, after the merge
