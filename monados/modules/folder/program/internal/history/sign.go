@@ -134,9 +134,9 @@ func (history *History) after(ctx context.Context, tips *Tips) ([]string, error)
 	return strings.Fields(listed), nil
 }
 
-// Heavy is the first change by hand that holds more than the others take, and what it holds, or
-// none:
-// signed, it would stay in the history of each of them.
+// Heavy is the first change by hand that holds more than the others take, by itself or with all
+// that
+// came before it, and what it holds, or none: signed, it would stay in the history of each of them.
 func (history *History) Heavy(ctx context.Context, tips *Tips) (change string, why, err error) {
 	changes, err := history.after(ctx, tips)
 	if err != nil {
@@ -144,6 +144,9 @@ func (history *History) Heavy(ctx context.Context, tips *Tips) (change string, w
 	}
 	for _, one := range changes {
 		why = history.Weigh(ctx, one)
+		if why == nil {
+			why = history.outgrows(ctx, tips.Shared, one)
+		}
 		if errors.Is(why, ErrMany) {
 			return one, why, nil
 		}
