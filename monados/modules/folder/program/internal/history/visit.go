@@ -84,6 +84,11 @@ func fetches(way, from, name, into string) []string {
 	}
 }
 
+// Forgets lets go of the last change that a device gave.
+func (history *History) Forgets(ctx context.Context, name string) error {
+	return history.move(ctx, "delete "+Met+name)
+}
+
 // Full is ErrFull once the history may take no more.
 func (history *History) Full() error {
 	const most = 1 << 30

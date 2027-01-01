@@ -575,6 +575,23 @@ func TestServersStartAgainBeforeAPassword(t *testing.T) {
 	}
 }
 
+// TestLetsGoOfWhatOneThatIsOutGave is a PC that put another out while that one put it out: typed
+// for the one that is out already too, the word ends the question on the two.
+//
+//nolint:paralleltest // It sets PATH.
+func TestLetsGoOfWhatOneThatIsOutGave(t *testing.T) {
+	const gave = "refs/devices/lap"
+
+	one := departs(t, nil)
+	for _, words := range []string{"yes\nnever\n", "never\n"} {
+		one.desk.Git("update-ref", gave, given)
+		printed, err := one.puts("lap", words)
+		if err != nil || one.desk.Git("for-each-ref", gave) != "" {
+			t.Errorf("after %q what lap gave stays, or it says\n%s: %v", words, printed, err)
+		}
+	}
+}
+
 // TestSaysThatTheClockWasWrong is a machine whose clock went back once: it goes by the state before
 // that, and says why there is more.
 //

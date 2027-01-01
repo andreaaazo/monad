@@ -17,6 +17,7 @@ import (
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
@@ -71,6 +72,57 @@ func TestADevicePutOutByItsOwnerStaysOut(t *testing.T) {
 		}
 		if desk.Read("notes") != "half a word\n" {
 			t.Errorf("first %t: what the owner writes is lost", first)
+		}
+	}
+}
+
+// TestAPutOutEndsTheQuestionOfTwo is two that put each other out, where the word of one is in: the
+// owner puts out the one that is not theirs, whether it is still in the folder or went already, and
+// is asked no more.
+func TestAPutOutEndsTheQuestionOfTwo(t *testing.T) {
+	t.Parallel()
+
+	for _, stolen := range []string{"desk", "sofa"} {
+		homes := house(t, "desk", "bed", "sofa")
+		desk, bed, sofa := homes[0], homes[1], homes[2]
+		asks := func() bool {
+			return slices.ContainsFunc(bed.looks(), func(one notice.Notice) bool {
+				return one.Kind == notice.Clash
+			})
+		}
+		sofa.puts(desk)
+		desk.puts(sofa)
+		bed.hears(desk, sofa)
+		bed.goes()
+		if !asks() || !bed.is(device.Place("desk")) || bed.is(device.Place("sofa")) {
+			t.Fatal("it asks nothing, or sofa came first: the test tries nothing")
+		}
+		for range 2 {
+			_, err := bed.one.PutsOut(t.Context(), &look.Parting{
+				Files: map[string][]byte{
+					device.Place(stolen): nil, "hosts/" + stolen + "/host.nix": nil,
+				}, Name: stolen,
+			})
+			if err != nil {
+				t.Fatalf("%s does not go out: %v", stolen, err)
+			}
+			bed.goes()
+			if asks() {
+				t.Errorf("once %s is out it still asks: %q", stolen, says(bed.looks()))
+			}
+		}
+		if bed.is(device.Place("desk")) != (stolen == "sofa") || bed.is(device.Place("sofa")) {
+			t.Errorf("once %s is out, desk is in %v, sofa %v", stolen,
+				bed.is(device.Place("desk")), bed.is(device.Place("sofa")))
+		}
+		if given := bed.Git("for-each-ref", "refs/devices/"+stolen); given != "" {
+			t.Errorf("once %s is out it keeps %s", stolen, given)
+		}
+		_, err := bed.one.PutsOut(t.Context(), &look.Parting{
+			Files: map[string][]byte{"notes": []byte("no name of Git\n")}, Name: "old pc",
+		})
+		if err != nil {
+			t.Errorf("one that never gave anything does not go: %v", err)
 		}
 	}
 }
