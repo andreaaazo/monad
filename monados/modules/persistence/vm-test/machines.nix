@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{ slices, ... }:
 let
   directory = "/var/lib/trial";
   file = "/var/lib/seed/kept";
