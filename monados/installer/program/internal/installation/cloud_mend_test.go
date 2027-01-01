@@ -38,8 +38,14 @@ func TestMendCloudAsksNoQuestionOfTheHostAndErasesNothing(t *testing.T) {
 		"server check",
 		"nix eval --json --no-update-lock-file path:" + paths.Working + "#", "nix build",
 		"server give", "server unlock", "ssh-keygen -l -f /mnt/persist/keys/ssh_host_ed25519_key",
+		"ssh-keygen -y -f /mnt/persist/keys/ssh_host_ed25519_key",
 		"server fill /system", "server mend", "server leave",
 	})
+	if at := read(t, filepath.Join(paths.Working, "devices", "trial.json")); !strings.Contains(
+		at, `"address": "`+serverAddress+`"`,
+	) {
+		t.Errorf("after the mend the devices find the server by %s", at)
+	}
 	if !slices.Contains(fake.ran, "server give") || slices.ContainsFunc(
 		fake.ran, func(run string) bool { return strings.Contains(run, "/format") },
 	) {
@@ -172,6 +178,7 @@ func mendingFrom(
 	t.Helper()
 
 	fake.answers["ssh-keygen -l"] = "256 " + identity + " no comment (ED25519)\n"
+	fake.answers["ssh-keygen -y"] = "ssh-ed25519 AAAA\n"
 	server := &there{fake: fake, fails: fails}
 
 	return server, installedAt(t, fake, human, paths).MendCloud(

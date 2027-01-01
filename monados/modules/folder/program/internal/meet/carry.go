@@ -48,6 +48,8 @@ type Carrier struct {
 	Door Door
 	// Room is what a file of another device may use before anybody knows who made it.
 	Room history.Room
+	// Patience is how long one server is asked for what a restore needs.
+	Patience time.Duration
 	// Largest is the size of the largest file, in bytes.
 	Largest int64
 }
@@ -64,7 +66,7 @@ func NewCarrier(one *Meet, door Door) *Carrier {
 	const largest, memory, minutes = 256 << 20, 512 << 20, 2
 
 	return &Carrier{
-		Door: door, Largest: largest, Meet: one,
+		Door: door, Largest: largest, Meet: one, Patience: minutes * time.Minute,
 		Room: history.Room{Largest: largest, Memory: memory, Time: minutes * time.Minute},
 	}
 }

@@ -9,6 +9,7 @@
     partitions = config.monad.disks.startPartitions;
   };
   disks = { inherit (config.monad.boot) startNotes; };
+  folder.carry = true;
   headless.enable = true;
   health.enable = true;
   journal.enable = true;
