@@ -14,6 +14,7 @@ readonly LARGEST_HEAP=3G
 readonly LARGEST_TEST=2G
 readonly AGAIN_FOR=300
 readonly LARGEST_PIECE=10
+readonly BUDGET=600
 
 readonly BUILDS_EXPR='builds: with builtins; concatStringsSep "\n" (map (build: build.name + ": " + build.fault) builds)'
 readonly NAMES_EXPR='builds: with builtins; concatStringsSep "\n" (map (build: build.name + ": it does not build, and its fault is not known") builds)'
@@ -49,7 +50,7 @@ readonly -a TOOLS=(
   'util-linux^bin'
 )
 
-half=''
+only=''
 declare -a parts=() began=() took=() failed=()
 declare -A running=()
 
@@ -105,6 +106,25 @@ stop() {
   exit "${status}"
 }
 
+tell_times() {
+  local part times longest
+  times=$(for part in "${!parts[@]}"; do
+    printf '%d s %s\n' "${took[part]}" "${parts[part]%%:*}"
+  done)
+  times=$(sort --numeric-sort --reverse <<<"${times}")
+
+  local -a ordered=()
+  mapfile -t ordered <<<"${times}"
+  longest=$(printf ', %s' "${ordered[@]:0:3}")
+  longest=${longest#, }
+
+  printf '%s: %d parts in %d s, the longest: %s\n' "${PROGRAM_NAME}" "${#parts[@]}" "${SECONDS}" "${longest}"
+  if [[ ${GITHUB_ACTIONS:-} == true ]] && ((SECONDS > BUDGET)); then
+    printf '::warning title=The unit tests near the limit of their job::They took %d s, past their budget of %d: shorten or split the longest, %s\n' \
+      "${SECONDS}" "${BUDGET}" "${longest}"
+  fi
+}
+
 trap cleanup EXIT
 trap 'stop 129' HUP
 trap 'stop 130' INT
@@ -112,7 +132,7 @@ trap 'stop 143' TERM
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [nix | programs]
+Usage: ${PROGRAM_NAME} [-h | --help] [builds | nix | python]
 
 Run the unit tests: what the types and the assertions accept and refuse, what
 the slices derive from the data of a host, when the history of a benchmark gets
@@ -156,8 +176,10 @@ those of the parts that failed come last, then their names, the first to fail at
 the very end. A part that fails stops no other. Stopping this script stops every
 part, and shows the logs of those that had failed or still ran.
 
-CI runs it as two halves, each on a machine of its own: nix, the tests in Nix alone, and
-programs, every other part. With neither it runs both, as a PC does.
+CI runs it in three, each on a machine of its own: builds, nix, the tests in Nix,
+and python. With none of them it runs all three, as a PC does. It ends with the
+three longest parts; in GitHub Actions, past ${BUDGET} s, a warning on the page of the run
+names them, before the limit of the job cuts one.
 
 Every test is read as CI reads it: only the files that Git tracks. Run git add
 on a new file first.
@@ -195,10 +217,10 @@ parse_arguments() {
         usage_error "unknown option: ${1}"
         ;;
 
-      nix | programs)
-        [[ -z ${half} ]] \
+      builds | nix | python)
+        [[ -z ${only} ]] \
           || usage_error "unexpected argument: ${1}"
-        half=${1}
+        only=${1}
         shift
         ;;
 
@@ -288,7 +310,7 @@ test_in_nix() {
 
 main() {
   parse_arguments "$@"
-  readonly half
+  readonly only
 
   use_pinned 'nix^out' "path:${MODULE_DIR}"
   local -r pinned_nix=${pinned}
@@ -332,7 +354,7 @@ main() {
   )
   local -ra list=("${evaluate[@]}" "${flake}#lib.tests" --apply)
   local listed='' size=${LARGEST_PIECE}
-  if [[ ${half} != programs ]]; then
+  if [[ -z ${only} || ${only} == nix ]]; then
     listed=$("${list[@]}" "${TESTS_EXPR}") || {
       size=1
       listed=$("${list[@]}" "${GROUPS_EXPR}") || listed=''
@@ -340,7 +362,7 @@ main() {
   fi
   readonly listed size
 
-  if [[ ${half} != nix ]]; then
+  if [[ -z ${only} || ${only} == builds ]]; then
     local listed_builds build is_whole=true
     listed_builds=$("${evaluate[@]}" "${flake}#lib.builds" --apply "${BUILDS_EXPR}") || {
       is_whole=false
@@ -358,7 +380,9 @@ main() {
         "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
         --print-build-logs "${flake}#${build%%:*}"
     done
+  fi
 
+  if [[ -z ${only} || ${only} == python ]]; then
     local tool tools=${work_dir}/machine
     link_the_machine "${tools}" "${pinned_nix}"
     for tool in "${TOOLS[@]}"; do
@@ -384,7 +408,7 @@ main() {
     done <<<"${tests}"
   fi
 
-  if [[ ${half} != programs ]]; then
+  if [[ -z ${only} || ${only} == nix ]]; then
     local -r red="a unit test in Nix failed; std::bad_alloc in one that ran alone means that it needs over ${LARGEST_TEST} of memory"
     local from
     local -a names=()
@@ -399,6 +423,7 @@ main() {
     collect
   done
 
+  tell_times
   show_failed
   if ((${#failed[@]} > 0)); then
     exit 1
