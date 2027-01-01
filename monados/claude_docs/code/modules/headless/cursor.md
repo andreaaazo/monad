@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The cursor of a server's console
 
-- The kernel draws the cursor of a graphic console again each 200 ms, for ever: 290 works and about 1000 wakeups a minute, of the 3500
-  to 4000 of a server (CI). On a server it is a block that stands still, seen after a question and its stars (trial, its kernel).
+- The kernel draws the cursor of a graphic console again each 200 ms, for ever: 290 works and about 800 wakeups a minute, of the 3470
+  of a server in the cloud (CI, two pairs from a cold start). On a server it is a block that stands still, seen after a question and its stars (trial, its kernel).
 - `vt.cur_default` adds 16, drawn as text, 119 in the second byte, the colours inverted, and 2, the usual shape
   (`vga-softcursor.rst`). Each matters: with no colours it is not seen (`bitblit.c`); with 1, no shape, the kernel blinks again after a
   change of console or a screen that wakes up (trial; `set_cursor` of `vt.c`).
