@@ -149,7 +149,8 @@ def give_the_server_its_key(server: QemuMachine, person: str) -> None:
         "systemctl reset-failed sshd.service",
         "systemctl restart sshd.service",
         f"install --directory --owner={person} {FOLDER}/hosts/r2d2",
-        f"echo '\"r2d2\"' >{FOLDER}/hosts/r2d2/host.nix",
+        f"echo of-a-stranger >{FOLDER}/hosts/r2d2/host.nix",
+        f"echo age1pq1 >{FOLDER}/hosts/r2d2/key.pub",
         f"echo another >{FOLDER}/hosts/notes",
         f"cp {ENTER} {LET_IN}",
         f"mount --bind {LET_IN} {ENTER}",
@@ -165,7 +166,7 @@ def let_in(server: QemuMachine, pc: Pc) -> None:
 def bring_its_files(desk: Pc, server: QemuMachine, address: str) -> None:
     desk.runs(
         f"cd {FOLDER} && ssh -n {TRUSTING} -i /etc/key {desk.person}@{address}"
-        " monad-files | tar -x devices/r2d2.json hosts/r2d2"
+        " monad-files | tar -x"
     )
     identity = server.succeed(f"cut -d ' ' -f 1,2 {HOST_KEY}.pub")
     expect(
@@ -179,9 +180,10 @@ def bring_its_files(desk: Pc, server: QemuMachine, address: str) -> None:
         [
             *("devices:", "desk.json", "r2d2.json"),
             *("hosts:", "desk", "r2d2"),
-            *("hosts/r2d2:", "host.nix"),
+            *("hosts/r2d2:", "key.pub"),
         ],
     )
+    desk.writes("hosts/r2d2/host.nix", '"r2d2"')
 
 
 def typed(pc: Pc, command: str, *asked: tuple[str, str]) -> str:

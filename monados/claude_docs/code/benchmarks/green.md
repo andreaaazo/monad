@@ -20,17 +20,17 @@ Read it before you lean on a number; who changes a benchmark rewrites its row. A
 | `disks-server` | a server at home | one table B, the others less (`claude_docs/code/modules/disks/benchmark.md`) | 18% | the programs are compressed; no loss is past its limit | that a gain is kept; the speed on a processor with no limits |
 | `memory` | both servers without a swap disk, a workstation with one | A, clean | 27% | zram keeps alive what is killed without it; zswap spares the disk | any wait, and zstd against lz4: the data of fio shrink alike |
 | `network` | by cable a cloud machine, and a server at home but for its `clients` | C | 43% | `tcp_wmem`, `bbr`, the power save, the scans and the privacy work; no name leaves by port 53 | that a name asked later, or by another port, is hidden |
-| `server` | a server at home at rest | C: plain also lacks clocks, DNS over TLS and swap | 25% | no work of 0.15% of a core was added, and its memory is within the limit | the memory of a real one (`claude_docs/code/roles/server.md`) |
+| `server` | a server at home at rest, by SSH and after a restart | C: plain also lacks clocks, DNS over TLS, swap and DHCP | 25%; by SSH not known yet | no work of 0.15% of a core was added, and its memory is within the limit | SSH, a restart, how often a task ran: no limit; the memory of a real one (`claude_docs/code/roles/server.md`) |
 
 ## What no benchmark measures
 
-- Power on to the passphrase in the cloud, that to an SSH that answers, a whole start of a server.
+- In the cloud, power on to the passphrase, and that to an SSH that answers; a server's firmware and menu.
 - An answer while a machine swaps, updates or reads its disks; the cloud role as a whole.
 - A real disk or network.
 
 ## Traps of the machines
 
-- The clock is `acpi_pm`, read out of the guest (`test-instrumentation.nix`), but in `server`: what reads it often, as
+- The clock is `acpi_pm`, read out of the guest (`test-instrumentation.nix`), but in `server`, by the kernel's line: what reads it often, as
   4 KiB operations, costs more: fio reads it four times for each.
 - A first read is cold for the guest, not for the PC: the throttle or the processor decides it, never a disk.
 - On a held HDD, 4 KiB random writes and waits are the limit itself, not the layout.

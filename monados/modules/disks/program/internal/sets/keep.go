@@ -36,6 +36,7 @@ const (
 		"use. Nothing is erased meanwhile. Ctrl+C stops it, and until the next restart " +
 		keepAgain + "%s goes on from there"
 	startsAgain = " to go on. The next starts go on from the disks in use"
+	unerased    = "nothing was erased: %w"
 	unmended    = ". If it names none, what does not read is in no file: copy what you need of " +
 		"both to another machine, and install this server again"
 	unsound = "nothing was erased: files in use do not read, and the journal names them as said " +
@@ -87,17 +88,23 @@ func (host *Host) agrees(ctx context.Context, word string) (bool, error) {
 		return false, emptyErr
 	}
 	typed, askErr := host.types(ctx, "Type "+word+" to go on:", echoes)
+	if unasked := RefusalError(""); errors.As(askErr, &unasked) {
+		return false, unasked
+	}
 
 	return askErr == nil && strings.TrimSpace(typed) == word, nil
 }
 
 func (host *Host) consents(ctx context.Context) error {
 	agreed, unasked := host.agrees(ctx, erase)
-	if unasked == nil && !agreed {
+	if unasked != nil {
+		return fmt.Errorf(unerased, unasked)
+	}
+	if !agreed {
 		return refuse("nothing was erased: %s was not typed", erase)
 	}
 
-	return unasked
+	return nil
 }
 
 func (host *Host) faces(ctx context.Context, asks string) error {

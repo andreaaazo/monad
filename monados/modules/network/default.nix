@@ -8,6 +8,7 @@
     ./clients.nix
     ./dns.nix
     ./firewall.nix
+    ./machines.nix
     ./options.nix
     ./tcp.nix
     ./time.nix

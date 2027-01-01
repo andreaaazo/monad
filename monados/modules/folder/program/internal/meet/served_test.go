@@ -242,7 +242,7 @@ func (one *carries) shuts(names ...string) {
 	shuts := make(place.Shut)
 	for _, name := range names {
 		shuts[name] = &place.Out{
-			By: map[string]string{r2d2: ""}, File: one.device.Read(device.Place(name)),
+			By: map[string]string{r2d2: ""}, Key: one.keyOf(name),
 		}
 	}
 	if err := shuts.Keep(one.device.State); err != nil {
