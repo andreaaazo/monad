@@ -16,6 +16,7 @@
     ./script.nix
     ./server.nix
     ./start.nix
+    ./unused.nix
     ./upkeep.nix
     ./virtual.nix
   ];
