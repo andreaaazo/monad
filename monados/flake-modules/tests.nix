@@ -207,6 +207,11 @@
         file = ../modules/ssh/key-test.nix;
       };
 
+      test-time-zone = {
+        fault = "a host in a time zone that does not exist is built, or one in a time zone that does is refused";
+        file = ../core/identity-test.nix;
+      };
+
       test-users-password = {
         fault = "a switch is let through with no password, or refused with one";
         file = ../modules/users/password-test.nix;
