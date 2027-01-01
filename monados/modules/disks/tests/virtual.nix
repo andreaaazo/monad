@@ -38,6 +38,38 @@
     ];
   };
 
+  testStartsFromEachKindOfDiskOfAProviderWhateverTheReportSaw = {
+    expr =
+      map
+        (
+          report:
+          let
+            inherit ((machine ({ host = cloudHost { }; } // report)).config.boot.initrd)
+              availableKernelModules
+              ;
+          in
+          lib.subtractLists availableKernelModules [
+            "ahci"
+            "nvme"
+            "sd_mod"
+            "virtio_blk"
+            "virtio_pci"
+            "virtio_scsi"
+          ]
+        )
+        [
+          { }
+          {
+            hardware.disk = [ { driver_modules = [ "virtio_blk" ]; } ];
+            virtualisation = "kvm";
+          }
+        ];
+    expected = [
+      [ ]
+      [ ]
+    ];
+  };
+
   testRefusesAVirtualDiskBesideAnotherLayout = {
     expr = devices {
       settings.monad.disks.virtual = "/dev/disk/by-path/pci-0000:00:05.0";

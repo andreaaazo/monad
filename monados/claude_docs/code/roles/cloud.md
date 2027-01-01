@@ -46,6 +46,7 @@ at home, less what only the home has.
   has erased its signatures by then (`claude_docs/code/modules/disks/unread.md`).
 - Only the format reads the place. The start finds the partitions by the labels `monad-part1`
   and `monad-part2` (ADR 0085): the end `-part1` is what the boot slice asks.
+- The initrd always holds the drivers of virtio's two disks: a provider may move the server from one to the other.
 - A start partition of 1 GiB holds the two versions; the rest is LUKS and btrfs, with the usual
   subvolumes. It grows: `claude_docs/code/modules/disks/growth.md`. Partition 3, for BIOS, is before both.
 - One passphrase opens it, read in `/tmp/recovery` (ADR 0164): the format stops before it
@@ -68,7 +69,7 @@ at home, less what only the home has.
 ## In a virtual machine
 
 - `core/vm.nix` gives it a disk on virtio SCSI and not the drivers of `qemu-guest.nix`: it
-  starts with those of its report alone, as at a provider.
+  starts as at a provider.
 - `test:host` starts it with 2 GiB, the least of its spec, then restarts it: wrong passphrases
   for more than the 90 seconds that systemd waits for a device, with SSH silent; then the
   right one, SSH, and the services as before.
