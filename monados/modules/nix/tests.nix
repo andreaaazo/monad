@@ -328,6 +328,22 @@ in
       };
   };
 
+  testCleansOnAServerTheVersionsOfTheSystemAlone = {
+    expr = onEachRole (
+      config:
+      lib.removePrefix "exec ${lib.getExe config.programs.nh.package} " config.systemd.services.nh-clean.script
+    );
+    expected =
+      let
+        server = "clean profile --keep 2 --keep-since 14d /nix/var/nix/profiles/system";
+      in
+      {
+        inherit server;
+        cloud = server;
+        workstation = "clean all --keep 3 --keep-since 14d";
+      };
+  };
+
   testLeavesTheLeftoversWithoutTheSlice = {
     expr =
       (machine {
