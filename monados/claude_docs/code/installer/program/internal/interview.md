@@ -13,6 +13,7 @@ server the disks are one question, `role.server.disks`, whose answer is worked o
 
 The role is asked first, since what the machine must have and who may be offered depend on it; then `user`,
 another machine of theirs, the settings of the role and `timeZone`. A question has the path of its field for title.
+A zone, or a layout, is a file of its `folders`: a folder there is none.
 A `role` in the file that is not one known name with its settings is refused before any question (`settleRole`): read as
 no server, it would let in who has no key.
 
