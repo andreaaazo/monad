@@ -11,10 +11,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Summary
 
-- Of 534 faults seeded, a unit test sees 336, a machine alone 63, other checks 11, **nobody 124**. Of these
-  87 are held in `main`, 5 by works still open, 10 do no harm, 22 are left.
+- Of 534 faults seeded, a unit test sees 336, a machine alone 62, other checks 11, **nobody 125**. Of these
+  88 are held in `main`, 5 by works still open, 10 do no harm, 22 are left.
 - Two causes: a shared setting compared on the workstation alone; a cloud assumed from the home.
-- 101 of 130 promises are held.
+- 100 of 130 promises are held.
 - Worth the most: what the roles share on each (in), each program called in its `PATH` (in), the cloud on a cloud machine.
 
 ## The suite
@@ -39,7 +39,7 @@ Evidence in `source/2027-01-01-the-two-server-roles/`; the baseline in brackets.
 
 ## Traceability
 
-`traceability.csv`: 130 rows, 101 held, 17 partly, 10 missing. "Held" is a test that exists, not one that is green.
+`traceability.csv`: 130 rows, 100 held, 18 partly, 10 missing. "Held" is a test that exists, not one that is green.
 
 - Cloud: memory at rest; a panic or a start that fails; a service with its port; a dead mount; `sudo` broken; the PC lost;
   sockets and kept paths.
@@ -78,7 +78,7 @@ Matrices in `proposals.csv`. Each is a two-way door, undone by a revert.
 
 ### 2. What the roles share, on each role
 
-- In: #631, #633, #636, #654, #679. They hold 66 of the 124; #686, by another's hand, 9.
+- In: #631, #633, #636, #654, #679. They hold 67 of the 125; #686, by another's hand, 9.
 - Runner-up, a machine of each role: 8 minutes each, blind to a smaller wait.
 
 ### 3. Two checks before a merge
@@ -310,7 +310,7 @@ Three minor findings left out.
 | A5 | Accepted: over `onEachRole` | #636 | `bar:` the same line |
 | A6 | Accepted: the times of the guard as numbers | #633 | `held:` `.claude/skills/revisiona/checklist.md`, "Tests" |
 | A7 | Accepted: ten doubles joined, ten rows marked as no harm | `survivors.csv` | `work:` the lists of twelve hands |
-| A8 | Accepted: S1 goes to nobody, S6b to partly | `survivors.csv`, `traceability.csv` | `work:` the same |
+| A8 | Accepted, after the critic of the proposals had read: S1 goes to nobody, 125 for 124, and #631 holds it; S6b to partly | `survivors.csv`, `traceability.csv` | `work:` the same |
 | A9 | Accepted: "Traceability" says so | the draft | `work:` the word "held" |
 | A10 | Accepted: speed stays at 2 | run 53127974147 | `work:` the split is #602 |
 | A11 | Accepted: each of the four has its cure and its author | "Measures"; `flaky.csv` | `held:` `.claude/skills/qa-analizza/SKILL.md`, "Role and bar" |
@@ -336,7 +336,7 @@ Three minor findings left out.
 | 7 | Accepted: the option is in the matrix, the flag in the text | `out/minute/report.md`, row 8 | `held:` `.claude/skills/qa-analizza/SKILL.md`, "Phase 5" |
 | 8 | Accepted: each named with its state | "Measures" | `work:` the request of this run |
 | 9 | Accepted: both are in "To decide" | ADR 0054, "Revisit when" | `held:` `.claude/skills/revisiona/checklist.md` |
-| 10 | Accepted: 87 in `main`, with the two that the benchmark of each role at rest holds; 5 by #605, #702 and #708 | `survivors.csv` | `work:` the count |
+| 10 | Accepted: 88 in `main`, with S1 of A8 and the two that the benchmark of each role at rest holds; 5 by #605, #702 and #708 | `survivors.csv` | `work:` the count |
 | 11 | Accepted: "refused there alone" | `health.go:193` | `work:` a word left out |
 
 ### Rebuttal

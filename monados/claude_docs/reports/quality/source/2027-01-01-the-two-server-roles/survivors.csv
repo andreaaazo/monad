@@ -25,6 +25,7 @@ cloud,C32,cloud,installer/README.md:408,the step left out,"C15, C19: the steps a
 copies,C06,cloud,modules/disks/virtual.nix:37,"-m single (""the provider copies the disk already"")","the same, on the one disk of the cloud, whose metadata have no other copy",#631,"run (disks), read (no VM test names DUP)"
 copies,C08,server,modules/disks/server.nix:336,"alignment = 8192 (blocks of 4 MiB) on the partition of the system: disko obeys, the table of layout.json does not","the same, for the partition table",#631,"run (disks), read (vm)"
 copies,C14,server,modules/disks/start.nix:157,mdmonitor.enable = false (it wakes up to look),"the events of md are in the journal (disks/server.md, PROGRAM logger)",none: no harm today,"run (disks), read (vm)"
+damage,S1,server,modules/disks/upkeep.nix:132,"autoScrub.interval quarterly, for fewer wakeups: a machine saw it on 205 days of 365",R10: each month every block is read,#631,read
 damage,S2,server,modules/disks/upkeep.nix:37 (nixpkgs btrfs.nix),"Persistent of btrfs-scrub@.timer forced to false, for fewer writes at a start","R10, a server that was off on the first of the month",#631,run
 damage,S13b,server,pkgs.btrfs-progs,btrfs gives another code than 3 for a block with no copy,"the same, by the true btrfs",#661,read
 damage,S34,server,modules/disks/start.nix:86,"mdmonitor off, which wakes each minute",md says its events in the journal,none: no harm today,run

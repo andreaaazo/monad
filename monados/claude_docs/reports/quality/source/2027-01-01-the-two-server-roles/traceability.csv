@@ -11,7 +11,7 @@ S4b,same,cloud,modules/ssh/vm-test/steps.py:432 by :461,vm,partly,"only the held
 S4c,The cloud counts IPv6 by /64,cloud,modules/ssh/tests.nix:147,unit,held,"changed: /48 since 6f75351f, which no ADR says; the crowd of 8 networks of one /48 at machines.nix is the VM proof"
 S5a,"One port answers from the network, and SSH listens nowhere else; IPv4 and IPv6",both,modules/ssh/vm-test/steps.py:405; modules/ssh/vm-test/steps.py:406; modules/ssh/vm-test/steps.py:412; core/vm-test/steps.py:247,vm,held,"ss for TCP and UDP, nmap of every TCP port; the second on r2d2 and lando. No look at vsock: unit modules/ssh/tests.nix:240"
 S6a,"No Wi-Fi, Bluetooth, sound, splash or desktop",both,modules/network/tests.nix:284; modules/headless/tests.nix:46; modules/boot/tests.nix:45; roles/tests.nix:231,unit,held,on serverHost; the cloud by the list of slices at roles/tests.nix:310
-S6b,"A list holds its size: 1500 MiB at home, 950 in the cloud",both,tests/sizes.py:62 (host job),vm,held,"changed: 981 and 757 MiB kept in tests/sizes.json, +5%. No assertion knows 1500 and 950: whoever writes a heavier entry passes them"
+S6b,"A list holds its size: 1500 MiB at home, 950 in the cloud",both,tests/sizes.py:62 (host job),vm,partly,"changed: 981 and 757 MiB kept in tests/sizes.json, +5%. No assertion knows 1500 and 950: whoever writes a heavier entry passes them"
 S6c,"A list holds its sockets and its kept paths, and one more fails",home,roles/tests.nix:484; roles/tests.nix:505,unit,held,
 S6d,same,cloud,-,-,missing,both lists read the server at home alone; a socket or a kept folder that only roles/cloud.nix adds passes (run: gaps)
 S6e,A list holds its programs with raised privileges,both,modules/users/tests.nix:135,unit,held,"all three roles, each attribute"

@@ -2,7 +2,7 @@ proposal,option,faults caught (40),time to feedback (15),determinism (15),upkeep
 1 the cloud on a cloud machine,the unit tests of proposal 2 alone,1,3,3,2,3,3,210,"they hold five of the eight faults of the trial by their words, and none of four promises: sudo or key broken, a service with its port, a dead mount, a panic"
 1 the cloud on a cloud machine,steps in the jobs of today alone,2,1,2,3,3,2,205,"all eight faults are seen; update-cloud would take the four promises in 18 minutes, past the 15 of ADR 0140"
 1 the cloud on a cloud machine,"**those steps, and a job for the four promises**",3,1,2,2,3,1,225,test/promises-of-the-cloud and test/faults-of-the-cloud
-2 what the roles share on each,as it is,0,3,3,3,3,3,180,survivors.csv: 66 rows
+2 what the roles share on each,as it is,0,3,3,3,3,3,180,survivors.csv: 67 rows
 2 what the roles share on each,**each fact on each role**,3,3,3,2,3,2,280,365 tests green on the joined tree
 2 what the roles share on each,one machine of each role,2,1,1,2,2,1,160,8 minutes each; test:host sees neither a slower clock nor a smaller wait
 3 two checks before a merge,"as it is, each branch up to date (the rule in force; lifted for windows by the user)",3,0,2,3,3,3,240,"seven of nine breaks, at 38 minutes a merge: lifted, it sees none"
