@@ -30,8 +30,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `claude_docs/code/modules.md`).
 - Once a week, or at the next boot, `nh clean all` empties the store: it keeps the versions of the last 14
   days, those the menu of GRUB shows and the selected one, and drops the `result` and
-  direnv links older than 14 days. On a server `nh clean profile`, the versions alone: root reads nothing that a person
-  writes. `mkForce`: nixpkgs has no option.
+  direnv links older than 14 days. On a server `nh clean profile`, the versions alone: nh opens no profile of a person.
+  `mkForce`: nixpkgs has no option.
 - The number of versions is `monad.boot.versions`, 3, or 2 on a server, so the menu never
   lists a deleted one; what a disk of a server holds beside those is a root of the store.
 - `buildLogRetention = "14d"`: the collection never deletes the logs of the builds;
@@ -93,6 +93,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Not tested: the real menu of GRUB.
 - After a clean shutdown that unit looks at no disk: with one out the weekly cleanup drops its roots, as on a
   workstation.
-- On a workstation root still reads the profiles of the person each week: a design of its own.
+- The weekly cleanup of a workstation: a design of its own.
 - The installer still needs the person: without the users slice its plan stops, before the
   erase, on a missing attribute (`installation/nix/plan.nix`).
