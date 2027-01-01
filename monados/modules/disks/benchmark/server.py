@@ -161,7 +161,10 @@ def start(machine: QemuMachine) -> dict[str, Any]:
         f"dd if=/dev/urandom of=/dev/disk/by-partuuid/{data['stick']}"
         " bs=1M count=1",
         "mkdir /run/data",
-        "mount -t tmpfs -o size=1G tmpfs /run/data",
+        "mount -t tmpfs -o size=100% tmpfs /run/data",
+        "dd if=/dev/zero of=/run/data/touched bs=1M"
+        " count=$(awk '/^MemAvailable/{print int($2 / 1024) - 512}'"
+        " /proc/meminfo); rm /run/data/touched",
         f"cp --archive {data['programs']} /run/data/programs",
     )
     return data
@@ -177,8 +180,9 @@ def run_layouts(
         for name, layout in layouts.items()
         for area in layout["areas"]
     }
-    for _ in range(measures.ROUNDS):
-        for name, layout in layouts.items():
+    for turn in range(measures.ROUNDS):
+        in_turn = list(layouts.items())
+        for name, layout in reversed(in_turn) if turn % 2 else in_turn:
             for area, found in format_and_measure(
                 machine, layout, held
             ).items():
