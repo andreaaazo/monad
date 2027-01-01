@@ -137,6 +137,20 @@ Finding 3 is withdrawn: line 26 stays. I read `924fdc482` and its parent. In the
 
 Cite `924fdc482` in row 26, since #590's body shows only the guard. With 9 and 36 moved: 23 written, 14 waiting.
 
+### The second critique, of line 42
+
+- Level: normal. Critic: the same agent, started apart.
+- Count: 5 findings: 5 accepted, 0 rejected, 0 to decide. Cost: 90253 tokens, 2 minutes.
+- The line was written again on 1 to 5, and the manager session said yes to the new words.
+
+| # | Finding, shortened | Gravity | What changed |
+| --- | --- | --- | --- |
+| 1 | the merge turned on at the opening enters at once: #551, in 22 seconds | important | no merge is turned on while the gate is off |
+| 2 | one run of the default branch tries neither the ISO nor the benchmarks | important | what runs only after a merge is run once, by name |
+| 3 | "nothing enters until it ends" goes against ADR 0190 | important | taken out |
+| 4 | nobody is said to take the gate off or put it back | important | the user's yes, and this session |
+| 5 | the lockfiles, the commits and the title are left out | minor | "every job that the gate needs" |
+
 ## Sources
 
 - The reports, ADRs, commits and pull requests that the table names, read on 2027-01-01 with git and `gh` 2.108.0.
