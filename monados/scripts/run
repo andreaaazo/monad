@@ -14,9 +14,9 @@ usage() {
 Usage: ${PROGRAM_NAME} [-h | --help] HOST
 
 Install the NixOS of HOST, as named in hosts/, on virtual disks, and start
-it in a QEMU window, from the menu of the boot loader on. The install runs
-again only when the host changed. Every start is its first boot: closing the
-window stops the VM and discards what it wrote.
+it in a QEMU window, from the menu of the boot loader on. It needs KVM. The
+install runs again only when the host changed. Every start is its first boot:
+closing the window stops the VM and discards what it wrote.
 
 The disks and the accounts have the password "disko".
 
@@ -77,6 +77,8 @@ main() {
 
   [[ -d ${MODULE_DIR}/hosts/${host} ]] \
     || die "${EX_NOINPUT}" "host not found: ${MODULE_DIR}/hosts/${host}"
+
+  need_kvm
 
   use_pinned 'nix^out' "path:${MODULE_DIR}"
   local -r nix_bin=${pinned}/bin/nix
