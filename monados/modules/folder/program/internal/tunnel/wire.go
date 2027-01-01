@@ -92,15 +92,14 @@ func (wire *Wire) Make(ctx context.Context, root, file string) error {
 		return err
 	}
 	public, kept := strings.TrimSpace(string(said)), Up(root, wire.Interface)
+	link := []string{"ip", card, adds, named, wire.Interface, kind, wireguard}
 	if kept {
 		now, showErr := run("wg").Text(ctx, shows, wire.Interface, publicKey)
 		if showErr != nil || now == public {
 			return showErr
 		}
-	} else if err = say(
-		ctx, []string{"ip", card, adds, named, wire.Interface, kind, wireguard},
-	); err != nil {
-		return err
+	} else if addErr := say(ctx, link); addErr != nil {
+		return addErr
 	}
 	err = say(
 		ctx,
