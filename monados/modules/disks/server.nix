@@ -342,7 +342,7 @@ in
                       device = partition "data" disk;
                       end =
                         if isPartner disk then
-                          "-${toString server.partnerSize}M"
+                          "-${toString server.partner.size}M"
                         else if fast == [ disk ] then
                           "-64M"
                         else
