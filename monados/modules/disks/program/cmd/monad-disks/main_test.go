@@ -297,7 +297,8 @@ system: not whole
 			},
 			gone: []string{"disk/c", btrfs + "devices/"},
 			want: `fast: whole
-large: not whole` + shut + "  " + keeps + typed + connects + dead + "\n" + never + `  not mounted at /persist/large
+large: not whole` + shut + "  " + keeps + typed + connects + dead + "\n" + never +
+				`  not mounted at /persist/large
   /disk/c: the disk is missing
 system: not whole
   /disk/c: the disk is missing
@@ -462,7 +463,8 @@ system: not whole` + kept + `  leave /disk/a` + together + `  in use: /disk/b` +
 			gone: []string{"disk/d", system + "dev-dm-0/"},
 			want: `fast: whole
 large: whole
-system: not whole` + kept + `  leave /disk/a` + onceEnded + `  in use: /disk/b` + untold + `  set aside: /disk/a` + lastWrite + `  /disk/d: the disk is missing
+system: not whole` + kept + `  leave /disk/a` + onceEnded + `  in use: /disk/b` + untold +
+				`  set aside: /disk/a` + lastWrite + `  /disk/d: the disk is missing
 `,
 		},
 		"a disk set aside whole, with a spare missing": {
