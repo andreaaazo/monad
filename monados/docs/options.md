@@ -874,7 +874,7 @@ null or (positive integer, meaning >0)
 
 
 
-PARTUUID of the GPT partition of the USB stick whose first 4096 bytes unlock the system\. Without the stick, the boot asks for the recovery passphrase\. Each month the server tries the stick, without a write, and ` monad-disks status ` says when it is gone or does not open\. When it breaks, ` sudo monad-disks stick <USB stick> `, on the server in use, makes another one with this same name: it asks the recovery passphrase, and erases the stick once ` erase ` is typed\. The older sticks still open the disks\.
+PARTUUID of the GPT partition of the USB stick whose first 4096 bytes unlock the system\. Without the stick, the boot asks for the recovery passphrase\. Each month the server tries the stick, without a write, and ` monad-disks status ` says when it is gone or does not open\. When it breaks, ` sudo monad-disks stick <USB stick> `, on the server in use, makes another one with this same name: it asks the recovery passphrase, and erases the stick once ` erase ` is typed\. Then it says how many older keys still open the system, and closes them once ` close ` is typed: from then on only this stick and the recovery passphrase open the disks in use, with no way back\. Without that word the older sticks still open them, and the same command, with the new stick, asks again\.
 
 
 
@@ -1723,7 +1723,7 @@ null or (positive integer, meaning >0)
 
 
 
-PARTUUID of the GPT partition of the USB stick whose first 4096 bytes unlock the system\. Without the stick, the boot asks for the recovery passphrase\. Each month the server tries the stick, without a write, and ` monad-disks status ` says when it is gone or does not open\. When it breaks, ` sudo monad-disks stick <USB stick> `, on the server in use, makes another one with this same name: it asks the recovery passphrase, and erases the stick once ` erase ` is typed\. The older sticks still open the disks\.
+PARTUUID of the GPT partition of the USB stick whose first 4096 bytes unlock the system\. Without the stick, the boot asks for the recovery passphrase\. Each month the server tries the stick, without a write, and ` monad-disks status ` says when it is gone or does not open\. When it breaks, ` sudo monad-disks stick <USB stick> `, on the server in use, makes another one with this same name: it asks the recovery passphrase, and erases the stick once ` erase ` is typed\. Then it says how many older keys still open the system, and closes them once ` close ` is typed: from then on only this stick and the recovery passphrase open the disks in use, with no way back\. Without that word the older sticks still open them, and the same command, with the new stick, asks again\.
 
 
 
