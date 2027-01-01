@@ -122,6 +122,8 @@ type Left struct {
 	Links []string
 	// Large are the files with which the folder would hold more than the others take.
 	Large []string
+	// Beside are the files and folders that stay beside another one, which has their place.
+	Beside []string
 }
 
 // LinkError names a link of the folder, which would lead nowhere on another device.
@@ -337,8 +339,8 @@ func (history *History) Here(ctx context.Context) (string, error) {
 // For the same reason a file that they have is refused once it is too large. What is large is named
 // with each refusal too: nothing else may read it.
 func (history *History) Left(ctx context.Context) (*Left, error) {
-	left := &Left{}
 	links, sizes, strange := history.walked()
+	left := &Left{Beside: history.besides(sizes)}
 	sum := 0
 	for _, size := range sizes {
 		sum += size
