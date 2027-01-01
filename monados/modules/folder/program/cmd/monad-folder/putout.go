@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
@@ -31,6 +32,11 @@ const (
 	asWas    = ". Nothing is changed"
 	programs = "/run/current-system/sw/bin"
 	shortest = 12
+
+	opensThem = ": opens secrets"
+	holdsThem = ": holds secrets"
+	isBuilt   = ": may be installed"
+	comesIn   = ": comes in"
 )
 
 // exit is a device on its way out.
@@ -77,13 +83,38 @@ func (given *settings) expels(ctx context.Context, hears io.Reader, says io.Writ
 		return err
 	}
 
-	return errors.Join(one.closes(ctx), one.updates(ctx))
+	return one.ends(ctx)
 }
 
 // again is the end of a word that left a server as it was.
 func (one *exit) again() error {
 	return stop("a server that is not updated may still let ", one.name,
 		" in. Once it answers, type again: sudo monad-folder put-out ", notice.Typed(one.name))
+}
+
+// agrees shows what changed since a day, and says whether the owner wants it all.
+func (one *exit) agrees(ctx context.Context, day time.Time) (bool, error) {
+	found, since := &parting{}, day.Format(time.DateOnly)
+	err := one.tells(ctx, leavesWord, &leaving{Name: one.name, Since: day.Unix()}, found)
+	if err != nil {
+		return false, err
+	}
+	words := []string{
+		"\nThis machine does not know how your folder was before ", since,
+		": look at each file of it.\n",
+	}
+	if found.Before != "" {
+		if len(found.Changed) == 0 {
+			return true, one.prints("\nNothing in your folder changed since ", since, ".\n")
+		}
+		words = slices.Concat(
+			[]string{"\nChanged in your folder since ", since, ", by whoever:\n"},
+			one.lists(found),
+		)
+	}
+	word, err := one.asks(ctx, append(words, "Is it all as you want it? Type yes: ")...)
+
+	return word == yes, err
 }
 
 // asks says something to the owner, and is the line that they type.
@@ -133,6 +164,18 @@ func (one *exit) closes(ctx context.Context) error {
 		"machines that read them.\n")
 }
 
+// ends closes the secrets and updates the servers. The folder says for whom they are closed and
+// what a server gets, so first the owner looks at what someone else may have written there.
+func (one *exit) ends(ctx context.Context) error {
+	if one.Wrote {
+		if err := one.looks(ctx); err != nil {
+			return err
+		}
+	}
+
+	return errors.Join(one.closes(ctx), one.updates(ctx))
+}
+
 // held is the key of SSH that goes with a device after which none is named: its owner says it.
 func (one *exit) held(ctx context.Context) ([]string, error) {
 	if len(one.Keys) == 0 {
@@ -174,6 +217,22 @@ func (one *exit) lets(keys []string) []string {
 	})
 }
 
+// lists is each file that changed, what decides most first, and how to see it and to have it back.
+func (one *exit) lists(found *parting) []string {
+	var words []string
+	for _, does := range []string{opensThem, holdsThem, comesIn, isBuilt} {
+		for _, file := range found.Changed {
+			if decides(file) == does {
+				words = append(words, "  ", notice.Shown(file), does, "\n")
+			}
+		}
+	}
+	before := found.Before[:shortest]
+
+	return append(words, "To see how, type in ", one.given.Folder, ": git diff --text ", before,
+		"\nTo have one back: git restore --source=", before, " -- <file>\n")
+}
+
 // locks refuses to leave a server that nobody enters.
 func (one *exit) locks(keys []string) error {
 	for _, server := range slices.Sorted(maps.Keys(one.Servers)) {
@@ -189,6 +248,27 @@ func (one *exit) locks(keys []string) error {
 	}
 
 	return nil
+}
+
+// looks asks since when it may have been of someone else, and wants a yes on all that changed
+// since then, by whoever: who wrote it is what a thief hides best.
+func (one *exit) looks(ctx context.Context) error {
+	word, err := one.asks(ctx, "\nSince which day may someone else have had ", one.name,
+		"? Type it as 2026-12-30, or never: ")
+	if err == nil && word == "never" {
+		return nil
+	}
+	day, unread := time.ParseInLocation(time.DateOnly, word, time.Now().Location())
+	isSure := false
+	if err == nil && unread == nil && !day.After(time.Now()) {
+		isSure, err = one.agrees(ctx, day)
+	}
+	if isSure || err != nil && !errors.Is(err, context.Canceled) {
+		return err
+	}
+
+	return stop("your key stays closed, and no server is updated. Once the folder is as you want ",
+		"it, type again: sudo monad-folder put-out ", notice.Typed(one.name))
 }
 
 // names is each device of the folder, for who types none of them.
@@ -299,10 +379,6 @@ func (one *exit) shows(keys []string) string {
 	for _, key := range keys {
 		words = append(words, "  the SSH key "+key+". "+people+owner(key)+person+
 			" is written again without it, and without comments")
-	}
-	if len(one.Gave) > 0 {
-		words = append(words, "It changed these too, which stay. If someone else may have had "+
-			"it, look at them before you say yes: "+strings.Join(one.Gave, ", "))
 	}
 	if servers := one.lets(keys); one.Begun && len(servers) > 0 {
 		words = append(words, "Then each server that it may enter is updated, by your password "+
@@ -455,4 +531,21 @@ func stop(words ...string) error { return errors.New(plain(words...)) }
 // unit is how systemd runs a program for one that waits, with that way in and out.
 func unit(way string) []string {
 	return []string{"--quiet", "--collect", "--wait", way, "--service-type=exec"}
+}
+
+// decides is what a file of the folder decides, for who looks at what a thief may have written.
+func decides(file string) string {
+	isHost, isPerson := strings.HasPrefix(file, hosts), strings.HasPrefix(file, people)
+
+	switch {
+	case isHost && strings.HasSuffix(file, "/key.pub"),
+		isPerson && strings.HasSuffix(file, "/owner.pub"):
+		return opensThem
+	case strings.HasSuffix(file, ".sops.json"):
+		return holdsThem
+	case strings.HasPrefix(file, device.Folder), isPerson && strings.HasSuffix(file, person):
+		return comesIn
+	default:
+		return isBuilt
+	}
 }
