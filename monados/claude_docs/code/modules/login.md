@@ -23,7 +23,7 @@ One structure, which five slices write.
 6. **Each line has one owner**: a slice writes its part alone, in this order. A new warning on the disks goes into
    `monad-disks status`, one on the machine into `health`.
 
-Why, and what was rejected: ADRs 0150, 0206.
+Why: ADRs 0150, 0206.
 
 ## Files
 
@@ -41,7 +41,7 @@ Why, and what was rejected: ADRs 0150, 0206.
 - After each rule of `pam_exec` comes one of `pam_echo`, which it skips only when the greeting ends well
   (`[success=1 default=ignore]`, as in nixpkgs' `pam.nix`): it says `not known` and the command. The
   journal, and the screen for an unreadable one, name `timeout`.
-- The line of `monad-boot` ends with `type:`: silent, it would say that an update is over.
+- Every line of `monad-boot` before a command ends with `type:`, `pam_echo`'s too: with none, an update is over.
 - `timeout` ends one past what it takes at worst: 8 seconds, 3 for `monad-boot`.
 - None shuts anybody out.
 
