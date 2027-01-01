@@ -337,6 +337,7 @@ type attempt struct {
 	paths     Paths
 	plan      *plan
 	keys      string
+	named     string
 	handed    string
 	wrong     int
 }

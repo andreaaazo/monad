@@ -31,8 +31,9 @@ at home, less what only the home has.
 
 ## What the Internet reaches
 
-- One port, TCP 22, by which the owner works: OpenSSH takes the keys of the person alone, and
-  counts who fails by network (`claude_docs/code/modules/ssh.md`). No UDP port.
+- TCP 22 alone, by key: the person, and the folder's devices by SFTP in a closed folder
+  (`claude_docs/code/modules/folder/carry.md`); who fails is counted by network
+  (`claude_docs/code/modules/ssh.md`).
 - Also the answers of NixOS's firewall to `ping`, and to DHCPv6 from the same link.
 - Its static addresses are on its disk, not in the repo: `installer/memory.md`.
 - Nothing before the disk is open: the initrd has no network.

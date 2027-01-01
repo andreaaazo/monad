@@ -54,6 +54,11 @@ MAKES = """machine: let inherit (machine.config.environment) etc; in {
       ];
     } ]) (builtins.attrNames etc));
 }"""
+ENTERS = """machine: builtins.mapAttrs
+  (_: user: user.openssh.authorizedKeys.keys)
+  (machine.pkgs.lib.filterAttrs
+    (_: user: user.openssh.authorizedKeys.keys != [ ])
+    machine.config.users.users)"""
 KEY = f"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI{'A' * 43}"
 SIGNS = [KEY.replace("A" * 43, letter * 43) for letter in "CB"]
 KEYED = f'{{ sshKeys.laptop = "{KEY}"; }}'
@@ -763,6 +768,44 @@ class GuideTest(Folder):
                 f"{output}.drvPath",
             ).stdout,
             r"-cloud\.drv$",
+        )
+
+    def test_a_lost_device_leaves_a_server_by_the_steps_with_no_pc(
+        self,
+    ) -> None:
+        text = (MODULE / "installer/README.md").read_text("utf-8")
+        section = text.split("\n## Update a Server without Your PC\n")[1]
+        step = section.split("\n4. ")[1].split("\n5. ")[0]
+        typed = "\n".join(re.findall(r"```bash\n(.*?)```", step, re.DOTALL))
+        second = KEY.replace("A" * 43, "D" * 43)
+        self.fill("server")
+        self.add_person(
+            "alice",
+            f'{{ sshKeys = {{ lost = "{KEY}"; second = "{second}"; }}; }}',
+        )
+        made = self.reads(MAKES, ".web")
+        self.assertIsInstance(made, dict)
+        self.move_to(
+            {name: held for name, (_, held) in made["carries"].items()}
+        )
+        restricted = [f"restrict {key}" for key in (KEY, second)]
+        self.assertEqual(
+            {
+                "alice": [KEY, second],
+                "monad-folder": [
+                    *(f"restrict {key}" for key in sorted(SIGNS)),
+                    *restricted,
+                ],
+            },
+            self.reads(ENTERS, ".web"),
+        )
+        for name, value in (("<person>", "alice"), ("<lost>", "lost")):
+            self.assertIn(name, typed)
+            typed = typed.replace(name, value)
+        self.run_in(self.folder, "sh", "-e", "-c", typed)
+        self.assertEqual(
+            {"alice": [second], "monad-folder": restricted[1:]},
+            self.reads(ENTERS, ".web"),
         )
 
     def test_the_guide_takes_the_folder_back_by_a_command_of_monad(

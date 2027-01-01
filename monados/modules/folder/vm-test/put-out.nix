@@ -42,6 +42,19 @@ let
       chmod +x "$out/bin/switch-to-configuration"
     '';
 
+  boots =
+    pkgs:
+    pkgs.writeShellApplication {
+      name = "monad-boot";
+      text = ''
+        [[ $* == stays ]]
+        [[ ! -e /run/stays ]] || exit 0
+        touch /run/stays
+        echo 'monad-boot: type what is left'
+        exit 65
+      '';
+    };
+
   flake =
     { pkgs, ... }@given:
     ''
@@ -121,6 +134,7 @@ in
         specialisation.after.configuration.monad.ssh.keys = lib.mkForce {
           inherit (sshKeys pkgs) desk;
         };
+        environment.systemPackages = [ (boots pkgs) ];
         virtualisation.additionalPaths = [ (makes { inherit nodes pkgs; }) ];
       }
     );
