@@ -450,8 +450,11 @@ def keep_the_disk_chosen(machine: QemuMachine, server: Server) -> None:
 
 
 def wait_for_a_choice(machine: QemuMachine, server: Server) -> None:
+    slots = f"{server.partitions[0]}/monados"
     machine.succeed(
-        f"for slot in {server.partitions[0]}/monados/?;"
+        f"cp --recursive {slots}/a {slots}/trial",
+        f"{server.editenv} {slots}/trial/tried create",
+        f"for slot in {slots}/{{a,b,trial}};"
         " do echo X"
         " | tee --append $slot/{grub.cfg,initrd,kernel,parameters}; done",
         "sync",
@@ -461,7 +464,7 @@ def wait_for_a_choice(machine: QemuMachine, server: Server) -> None:
     hear(machine, "GNU GRUB", 60)
     time.sleep(10)
     said = machine.get_console_log().rsplit("GNU GRUB", 1)[1]
-    if "Booting" in said:
+    if "Booting" in said or " on trial" in said:
         message = f"an older half starts alone, the newest damaged: {said}"
         raise AssertionError(message)
     machine.send_key("ret")
