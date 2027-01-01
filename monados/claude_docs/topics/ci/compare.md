@@ -48,7 +48,9 @@ alone, and of the merges during a run only the last. A part of `claude_docs/topi
   is named, not compared.
 - With many measures some look clear by chance: the page says how many, and a comparison of a commit with
   itself shows them.
-- It says when both commits build the same driver: the change did not reach that benchmark.
+- It says when both commits build the same driver, so the change did not reach that benchmark, and when
+  their ruler differs (ADR 0256), so a result can come from the measure: it compares them all the same,
+  since a cure of a measure is proved this way.
 
 ## Without a key
 
@@ -60,4 +62,4 @@ alone, and of the merges during a run only the last. A part of `claude_docs/topi
 
 ## Open points
 
-- Not yet seen on GitHub, which starts by hand only a workflow that `main` holds.
+- Not yet seen on GitHub: a pair at its limit of time, and the table after "Re-run failed jobs".

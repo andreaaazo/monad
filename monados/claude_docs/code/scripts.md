@@ -68,7 +68,7 @@ pins. The release scripts are in `claude_docs/topics/release.md`.
 
 - A script sources `scripts/frame.bash` (ADR 0174): the start, `die`, steps to call. Sourced, it closes the shell. Copy `scripts/docs`. Without it:
   `bootstrap`, `lock`, `bench/`.
-- `scripts/folder.bash` checks an owner's folder (`claude_docs/code/scripts/copy.md`).
+- `scripts/folder.bash` serves an owner's folder (`claude_docs/code/scripts/copy.md`).
 - Nix is the pinned one, by `scripts/pinned.bash` (`claude_docs/code/flake.md`); mise runs with
   `MISE_IGNORED_CONFIG_PATHS`, against the global configuration.
 - A `--check` mode changes nothing, prints a unified diff and exits 1 on a difference.

@@ -16,7 +16,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 | File | What it holds |
 | --- | --- |
 | `scripts/copy` | the command |
-| `scripts/folder.bash` | that the current folder is one of an owner, with no private key in it; the command of the secrets sources it too |
+| `scripts/folder.bash` | that the folder is an owner's, with no private key in it; `settle`, steps 5 and 6; the secrets source it too |
 | `flake-modules/copy.nix` | `copyOf`: the app, the state, and the warning |
 | `scripts/test_copy.py` | real age, on a terminal |
 
@@ -44,7 +44,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    holds what they do. Any other may be newer, of a PC not heard yet or lost: named, to be kept.
 9. The state goes in `copied`.
 
-- A stop takes the draft away, and the copies of before stay. One that a pull left goes at the next.
+- A stop takes the draft away. One that a pull left goes at the next.
 - Left out: `copied`, the `.git` file, and what a copy taken back left.
 - The programs are pinned, but `findmnt`, `lsblk` and `flock`. `TAR_OPTIONS`, each `GIT_*` and the configuration of Git are not
   read.
@@ -68,6 +68,6 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 - No real stick tried, nor a corrupt one.
 - By hand a second disk passes for one.
 - A link of a build inside `hosts/` or `people/` keeps the warning.
-- The guide takes the newest copy by its day, which may be of a PC that was behind.
+- The guide takes the newest copy by its day, which may be of a PC that was behind. A stop between the two renames leaves numbered ones
+  alone, and their numbers give no order.
 - On a stick with permissions its user alone opens it, or `sudo`.
-- `nix run nixpkgs#age` is the age of that day.

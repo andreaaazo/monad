@@ -45,7 +45,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 - `Gate` in CI and `monadOS Gate` in monadOS need every other job of their workflow but
   `alert`, `Speed judged`, `Speed past the common limits` and `Ask for limits`, run `always()`,
-  and fail unless each one succeeded.
+  and fail unless each one succeeded. The last three run beside another benchmark's red too.
 - No other job may hide a red, or be green on other code: `tools/maps` refuses a
   `continue-on-error`, `defaults`, an `if` but the guard of `main`, a `shell`, a `ref` or
   `repository`, and a `run` of more than one command but a pipe: a `|| true`, a `set +e` or
@@ -59,8 +59,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - The rulesets name the gates, not each job: a new or renamed job changes only the `needs`
   of the gate, which `tools/maps` checks.
 - monadOS Release, monadOS Release Token, Labels, Renovate and Settings have no gate, since
-  no ruleset requires them: their `alert` needs every other job. Nor has monadOS Compare, nor an
-  `alert`.
+  no ruleset requires them: their `alert` needs every other job. monadOS Compare
+  has neither.
 
 ## The setup of a job
 
@@ -191,7 +191,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Test (builds) has no run yet: `test-monad-folder`, started first, took 452 to 699 s. Past 600 s `scripts/test/unit` warns
   on the page of the run (ADR 0249), without what Test (Nix) runs before it.
 - A `run` can still hide its failure by a flag, or in a script of ours.
-- Not yet seen on GitHub: Time servers. If its runner reaches neither resolver, it is red each morning.
+- Not yet seen on GitHub: `Speed judged` beside another benchmark's red (`reuse-workflows.md` of
+  `github/docs`).
 - `tools/maps` accepts another key or step in the keyless Checks and Lockfiles, and
   another `read` at the top of a workflow, but `labels.yml`.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
