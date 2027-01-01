@@ -239,21 +239,36 @@ func TestNoRoleErasesADiskThatDoesNotSayHowManyPartsItsSetHas(t *testing.T) {
 func TestInstallLooksAgainAtWhatTheDisksShareBeforeTheErase(t *testing.T) {
 	t.Parallel()
 
-	for role, run := range everyRole() {
-		tried := run(t, holds(ofTheSet), func(tried *attempt) {
-			tried.fake.watch = func(run string) {
-				if strings.HasPrefix(run, "mkpasswd") {
-					beside(t, ofTheSet, "")(tried)
-				}
-			}
-		})
+	roles := everyRole()
+	for name, looks := range map[string]struct {
+		run  func(t *testing.T, changes ...func(tried *attempt)) *attempt
+		when func(change func(tried *attempt)) func(tried *attempt)
+	}{
+		"workstation, at the password": {roles["workstation"], atThePassword},
+		"server, at the password":      {roles["server"], atThePassword},
+		"server, at the passphrase":    {roles["server"], atThePassphrase},
+		"cloud, at the password":       {roles["cloud"], atThePassword},
+		"cloud, at the passphrase":     {roles["cloud"], atThePassphrase},
+	} {
+		tried := looks.run(t, holds(ofTheSet), looks.when(beside(t, ofTheSet, "")))
 		if failure := withoutPlaces(fmt.Sprint(tried.failure)); !strings.HasPrefix(
 			failure, "find the disks again: "+broken+"  Fast, ",
 		) || !strings.Contains(failure, loseAll+nextTwin) {
-			t.Errorf("for a %s, it says %q", role, failure)
+			t.Errorf("for a %s, it says %q", name, failure)
 		}
 		tried.checkWhole(t)
 	}
+}
+
+func TestInstallOfAServerSaysWhatItsStickIsMissing(t *testing.T) {
+	t.Parallel()
+
+	serve(t, func(tried *attempt) {
+		tried.replace("lsblk", `"fstype": "vfat", "label": "PHOTOS"`,
+			`"fstype": "zfs_member", "label": "tank", "uuid": "7"`)
+	}).checkMissing(
+		t, "server", notHere+"  ZFS \"tank\": it does not say how many parts it has\n"+stopHere,
+	)
 }
 
 func TestEveryRoleNamesTheLockedFilesThatMayGoWithTheErased(t *testing.T) {
@@ -370,6 +385,34 @@ func TestInstallOfAWorkstationAsksForTheWordInTheseWords(t *testing.T) {
 			"Type erase to go on, anything else to stop: "
 		if asked := tried.lastQuestion(); tried.failure != nil || asked != want {
 			t.Errorf("Install() = %v, and asks %q, want %q", tried.failure, asked, want)
+		}
+	}
+}
+
+// atThePassword changes the machine once the password is typed.
+func atThePassword(change func(tried *attempt)) func(tried *attempt) {
+	return func(tried *attempt) {
+		tried.fake.watch = func(run string) {
+			if strings.HasPrefix(run, "mkpasswd") {
+				change(tried)
+			}
+		}
+	}
+}
+
+// atThePassphrase changes the machine while a server asks the last group of the passphrase.
+func atThePassphrase(change func(tried *attempt)) func(tried *attempt) {
+	return func(tried *attempt) {
+		types, asked := tried.human.types, 0
+		tried.human.types = func(question string) string {
+			var group int
+			if _, scanErr := fmt.Sscanf(question, groupFormat, &group); scanErr == nil {
+				if asked++; asked == 2 {
+					change(tried)
+				}
+			}
+
+			return types(question)
 		}
 	}
 }

@@ -157,12 +157,12 @@ func kindOfSet(format string) string {
 	return ""
 }
 
-// numberOf is what every part of a set says of it. The UUID of bcache and of Stratis is of the
-// disk alone: their set is what Linux built on it, or any of their kind when that is nothing.
+// numberOf is what every part of a set says of it, and no other set does. The UUID of bcache and of
+// Stratis is of the disk alone: each of theirs may be of one set with any other of its kind.
 func numberOf(candidate *device) string {
 	switch textOf(candidate.Format) {
 	case partOfBcache, partOfStratis:
-		return strings.Join(builtOn(candidate), " ")
+		return ""
 	default:
 		return textOf(candidate.Set)
 	}

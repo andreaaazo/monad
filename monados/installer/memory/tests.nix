@@ -107,6 +107,15 @@ in
     };
   };
 
+  testHoldsNoDiskOfAnOldCache = {
+    expr = lib.filter (package: lib.getName package == "bcache-tools") (
+      config.services.udev.packages
+      ++ config.boot.initrd.services.udev.packages
+      ++ config.environment.systemPackages
+    );
+    expected = [ ];
+  };
+
   testRefusesAnOwnerWithNoKey = {
     expr = (start { inherit alice; }).system.build.memory.drvPath;
     expectedError.msg = "Nobody could enter the system in memory: alice has no key";

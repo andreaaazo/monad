@@ -63,15 +63,15 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `hardware.enableAllHardware` brings the drivers of every disk. The firmware is all
   of a PC's (403 MiB): a disk card that needs one shows its disks.
 - `boot.swraid` brings md's rules, without which a server's format stops at its first array;
-  `AUTO -all` starts none it finds: an old one would hold its disks.
+  `AUTO -all` starts none it finds, and bcache is off: an old set would hold its disks.
 - nixos-facter reports only cards whose driver starts; NixOS drops `nouveau`.
 - It starts by UEFI and BIOS (isolinux). Workaround: `iso-image.nix` puts `syslinux` in the
   system, whose `bin/` needs Perl, refused: `syslinux.nix` keeps `share/`, linked nowhere
   (`pathsToLink`); `../README.md` says until when.
 - Workaround: `mksquashfs` 4.7.5 fails by chance on equal files, 1 ISO
-  in 5 in CI; `squashfs.nix`, for our two images, adds its author's two fixes
-  (trial), as there. Rejected: `-no-duplicates`, larger; `-mem`
-  and `-processors`, only rarer.
+  in 5 in CI; `squashfs.nix`, for our two images, adds its author's fixes
+  (trial). Rejected: `-no-duplicates`, larger; `-mem`
+  and `-processors`, rarer.
 - `services.lvm` stays: without its rules `cryptsetup` waits forever (trial).
 
 ## The test of the ISO

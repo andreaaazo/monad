@@ -15,7 +15,7 @@ running Linux starts another, starts it in RAM: the disk is free (ADR 0163).
 | --- | --- |
 | `default.nix` | the modules, three of them of the ISO: network, Nix, `mksquashfs` |
 | `image.nix` | nixpkgs' netboot image, and `system.build.memory`, the four files to send, and `keys`, which `cloud reach` shows |
-| `hardware.nix` | nixos-facter; `lsblk`, `udevadm` and `pvs` are NixOS's |
+| `hardware.nix` | nixos-facter, bcache off; NixOS's `lsblk`, `udevadm`, `pvs` |
 | `login.nix` | who enters, and with which identity it answers |
 | `network.nix` | the network of the provider, and Quad9 for names |
 | `tests.nix`, `size-test.nix` | who enters, in nix-unit; its four files, their size and a static `kexec`, in `test:unit` |

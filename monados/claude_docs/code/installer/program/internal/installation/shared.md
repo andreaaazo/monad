@@ -39,13 +39,14 @@ nothing.
 
 - It names the missing disks when the set does: LVM alone, by `pv_device_id`, written when the group was made with a file
   of devices. Its `/dev/sdX` is not told, since another disk may have it now; btrfs and md keep no name.
-- Each of these would take its own program, or a reader of its disks by hand: the ISO has neither.
+- Each of these would take a program of its own, which the installer does not have at hand.
 - `cloud-server` brings btrfs-progs and mdadm to a cloud server: nothing more goes into its memory, since the script of
   the format has both already (measured on the closure of `lando`).
 
 - Tried on true sets in a virtual machine, one disk of each taken off before the start: each said the right count, and LVM
   the serial number of the disk that was off. `pvs` ends with 0 there, so an absent disk stops nothing. bcachefs, bcache
   and Stratis: put together, taken apart, and with a disk off.
+- No system of the installer puts a bcache together: one in use holds its disks, and the format fails (trial).
 
 ## Open points
 
