@@ -52,6 +52,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## What is not proved
 
 - No line was seen to catch its fault: `/revisiona eval` has no case yet. The cases of each line are its seeds.
+- A line holds only where somebody asks for it: on 2027-01-01 #664 and #713 each broke an installation that a test in a machine shows,
+  `/implementa` had the line on such tests, and the merge, with the `Gate` off, did not ask for them.
 - Many cases are of `modules/folder/`, written in two days: of a revocation (2, 15), of what root hands over (19), of what others
   write (32, 38). A line may say more of that part than of software.
 
