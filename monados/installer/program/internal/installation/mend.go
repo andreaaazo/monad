@@ -48,7 +48,7 @@ func (installation *Installation) Unlock(ctx context.Context, order *Order) erro
 			{name: checkDiskStep, run: todo.checkDisk},
 			{name: compareKeysStep, run: todo.compareAll},
 			{name: readNetworkStep, run: todo.readNetwork},
-			{name: "compare the static addresses", run: todo.compareNetwork},
+			{name: "compare the network of the server", run: todo.compareNetwork},
 			{name: askPasswordStep, run: todo.askLongPassword},
 			{name: confirmRepairStep, run: todo.confirmRepair},
 			{name: writePasswordStep, run: todo.writePassword},
