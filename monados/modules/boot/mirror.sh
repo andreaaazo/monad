@@ -506,8 +506,9 @@ retire() {
   done
 }
 
-mkdir --parents -- "${roots}"
-exec {lock}<"${roots}"
+mkdir --parents -- "${roots}" "${MONAD_LOCK%/*}"
+(umask 0077 && : >>"${MONAD_LOCK}")
+exec {lock}<"${MONAD_LOCK}"
 take_lock
 waiting=
 choice=

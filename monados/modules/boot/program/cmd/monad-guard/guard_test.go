@@ -34,9 +34,9 @@ const (
 	kmsgPath    = "1/root/dev/kmsg"
 	lockPath    = "1/root/run/nixos/switch-to-configuration.lock"
 	locksPath   = "locks"
-	rootsPath   = "1/root/nix/var/nix/gcroots/monad-boot"
 	runningPath = "1/root/run/current-system"
 	waitsPath   = "1/root/run/monad-boot/waits"
+	writePath   = "1/root/run/monad-boot-start/lock"
 
 	day      = 24 * time.Hour
 	forced   = "systemd did not restart the server in 31m0s: it restarts now."
@@ -769,23 +769,18 @@ func confirms(version string, lasts time.Duration) func(*testing.T, string) {
 	return func(t *testing.T, proc string) {
 		t.Helper()
 
-		folder := filepath.Join(proc, rootsPath)
+		write(t, proc, writePath, "")
 
-		err := os.MkdirAll(folder, private)
+		lock, err := os.OpenInRoot(proc, writePath)
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		roots, err := os.OpenInRoot(proc, rootsPath)
-		if err != nil {
-			t.Fatal(err)
-		}
-
-		err = syscall.Flock(int(roots.Fd()), syscall.LOCK_EX)
+		err = syscall.Flock(int(lock.Fd()), syscall.LOCK_EX)
 		time.Sleep(lasts)
 		write(t, proc, keptPath, version+"\n")
 
-		err = errors.Join(err, roots.Close())
+		err = errors.Join(err, lock.Close())
 		if err != nil {
 			t.Fatal(err)
 		}
