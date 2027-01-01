@@ -401,6 +401,20 @@ in
     };
   };
 
+  testLocksItsWritesWhereTheGuardLooks = {
+    expr =
+      let
+        inherit ((machine (server { })).config.environment) systemPackages;
+        confirm = lib.findFirst (
+          package: lib.getName package == "monad-boot"
+        ) null systemPackages;
+      in
+      lib.filter (lib.hasInfix "MONAD_LOCK=") (
+        lib.splitString "\n" confirm.mirror.text
+      );
+    expected = [ "MONAD_LOCK=/run/monad-boot-start/lock" ];
+  };
+
   testLetsOnlyRootHoldASwitch = {
     expr =
       lib.mapAttrs
