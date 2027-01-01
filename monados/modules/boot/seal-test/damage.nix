@@ -77,6 +77,10 @@
       echo "$step, with a full disk that cuts what sbsign writes, went on after the kernel" >&2
       exit 1
     fi
+    if [[ -e $full/monados/b/kernel || -n $(find "$full" -name '*.new') ]]; then
+      echo "$step, with a full disk that cuts what sbsign writes, left the cut file on it" >&2
+      exit 1
+    fi
   done <<'END'
   1 files
   2 slot
@@ -106,6 +110,13 @@
     if signed "$halfway/monados/boot.cfg"; then least=$reached; else least=1; fi
     if (($(<"$TMPDIR/cut") != 0 || got < least)) || ! pe "$halfway/EFI/BOOT/BOOTX64.EFI"; then
       echo "the seal cut before its rename $renames starts v$got after v$reached, or failed with no cut" >&2
+      exit 1
+    fi
+    "$first_seal" --esp "$halfway" clear 2>/dev/null
+    after=$(started "$halfway") || after=0
+    left=$(find "$halfway/kernels" "$halfway/EFI" -name '*.efi.new' -o -name '*.EFI.new' -o -path '*/kernels/*.new')
+    if ((after != got)) || [[ -n $left ]]; then
+      echo "once cleared, the seal cut before its rename $renames starts v$after after v$got, and keeps $left" >&2
       exit 1
     fi
     if ((got > reached)); then reached=$got; fi

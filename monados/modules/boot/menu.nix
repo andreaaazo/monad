@@ -46,6 +46,7 @@ let
 
   confirm = pkgs.writeShellApplication {
     name = "monad-boot";
+    passthru = { inherit mirror; };
     inheritPath = false;
     runtimeInputs = [
       mirror

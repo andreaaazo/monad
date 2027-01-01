@@ -27,6 +27,15 @@ in
     };
   };
 
+  testRunsOnAWorkstationWhoseReportListsNoAdapter = {
+    expr = onEachRole (config: config.hardware.bluetooth.enable);
+    expected = {
+      cloud = false;
+      server = false;
+      workstation = true;
+    };
+  };
+
   testListensOftenWhenFast = {
     expr = fastConnectable "fast";
     expected = true;
