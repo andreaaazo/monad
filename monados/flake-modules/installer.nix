@@ -140,7 +140,7 @@ in
         };
 
         test-cloud-server = {
-          fault = "a run on a cloud server does not wait for one that still writes there, or waits for none";
+          fault = "a run on a cloud server does not wait for one that still writes there, or waits for none; or its disk does not take first what its memory holds, or takes from a cache what nobody signed";
           file = ../installer/program/cloud-server-test.nix;
           arguments = { inherit (config.packages) cloud-server; };
         };

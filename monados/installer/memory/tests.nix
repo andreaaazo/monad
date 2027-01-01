@@ -8,6 +8,7 @@
   inputs,
   keyed,
   lib,
+  onEachRole,
   packages,
   ...
 }:
@@ -153,6 +154,35 @@ in
   testTheCommandGivesTheServerItsProgram = {
     expr = lib.hasInfix "\nMONADOS_SERVER=${builtins.unsafeDiscardStringContext packages.cloud-server.outPath}\n" packages.cloud.text;
     expected = true;
+  };
+
+  testTakesNothingUnsignedByItsSettingsNorThoseOfTheServer = {
+    expr =
+      map
+        ({ nix, ... }: {
+          inherit (nix) extraOptions;
+          settings = lib.filterAttrs (
+            name: _:
+            name == "require-sigs"
+            || lib.hasInfix "substitut" name
+            || lib.hasInfix "trusted-public-keys" name
+          ) nix.settings;
+        })
+        [
+          config
+          (onEachRole (config: config)).cloud
+        ];
+    expected = lib.replicate 2 {
+      extraOptions = "";
+      settings = {
+        require-sigs = true;
+        substituters = [ "https://cache.nixos.org/" ];
+        trusted-public-keys = [
+          "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+        ];
+        trusted-substituters = [ ];
+      };
+    };
   };
 
   testTheServerGetsWhatTheSystemInMemoryLacks = {
