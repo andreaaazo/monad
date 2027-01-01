@@ -142,7 +142,10 @@
               ((machine {
                 host = serverHost { };
                 hardware = laptop;
-                settings.monad.headless.enable = lib.mkForce enable;
+                settings.monad = {
+                  firmware.enable = lib.mkForce false;
+                  headless.enable = lib.mkForce enable;
+                };
               }).config
               )
               boot

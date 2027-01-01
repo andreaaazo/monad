@@ -291,7 +291,7 @@ non-empty (list of absolute path not in the Nix store)
 
 
 
-How the server leaves a version that nobody confirms within ` minutes `\. ` restart ` restarts it into the newest version on its disks, and forces it when systemd does not in 31 minutes\. ` switch ` is for a server whose restart waits for a person, as one that asks for a passphrase: the last version written for good since the start, or else the one that started, or the one before a trial, runs again in place of the other, and nothing restarts\. The kernel of the version left stays until you restart the server\. A switch that lasts longer is killed first\. A way back that does not reach its end is tried again after as many minutes, never by a restart\. A version on trial has these minutes to start, from the moment its encrypted disk opens, and as many to be confirmed, from when it runs\. When no system runs by the end of the first, the server restarts, since nothing is there to switch\.
+How the server leaves a version that nobody confirms within ` minutes `\. ` restart ` restarts it into the newest version on its disks, and forces it when systemd does not in 31 minutes\. ` switch ` is for a server whose restart waits for a person, as one that asks for a passphrase: of the versions that ran since the start and were not left this way, the last one written for good, or else the one that started, or the one before a trial, runs again in place of the other, and nothing restarts\. The next restart starts the last one written, even if it never ran\. The kernel of the version left stays until you restart the server\. A switch that lasts longer is killed first\. A way back that does not reach its end is tried again after as many minutes, never by a restart\. A version on trial has these minutes to start, from the moment its encrypted disk opens, and as many to be confirmed, from when it runs\. When no system runs by the end of the first, the server restarts, since nothing is there to switch\.
 
 
 
@@ -1006,7 +1006,7 @@ path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which ho
 
 
 
-Whether to enable the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches, and without NVIDIA’s 535\.113\.01, which nouveau reads only when its 570\.144 is missing\.
+Whether to enable the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches, without NVIDIA’s 535\.113\.01, which nouveau reads only when its 570\.144 is missing, and without what NixOS adds for a laptop camera on an IPU6, part of which is unfree\.
 
 
 
@@ -1862,7 +1862,7 @@ integer of 512 or more
 
 
 
-Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` keyboard ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\. Of the files its person keeps in the home, only those in ` ~/.ssh ` survive a reboot\.
+Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` keyboard ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\. Of the files its person keeps in the home, only those in ` ~/.ssh ` survive a reboot\. The built-in camera of a laptop on Intel’s IPU6, as in many from Tiger Lake to Meteor Lake, may not work: monadOS does not set it up\.
 
 
 

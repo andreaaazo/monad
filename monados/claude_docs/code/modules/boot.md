@@ -15,12 +15,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema |
 | `keys.nix` | the keys |
 | `loader.nix` | GRUB as NixOS writes it, the entries, the hooks of the seal, the assertions |
-| `server.nix`, `menu.nix`, `mirror.*`, `hook.nix`, `unused.nix` | `claude_docs/code/modules/boot/server.md` |
+| `server.nix`, `align.nix`, `confirm.nix`, `login.nix`, `mirror*`, `hook.nix`, `unused.nix` | `claude_docs/code/modules/boot/server.md` |
 | `guard.nix`, `program/` | `claude_docs/code/modules/boot/guard.md`, `way-back.md` |
 | `seal.nix`, `seal.sh` | the seal, which signs what GRUB reads |
 | `image-modules.nix` | the modules inside our GRUB, read by the seal and the VM test |
 | `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg`; `server.cfg`: `claude_docs/code/modules/boot/turn.md` |
-| `splash.nix` | Plymouth |
+| `splash.nix` | Plymouth: `boot/splash.md` |
 | `switch.nix` | the lock of a switch, root's alone |
 | `tests.nix` | the unit tests |
 | `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry` |
@@ -32,15 +32,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (the user decided), prompt included.
 - `configurationLimit = 3` (the user decided), `monad.boot.versions` for the Nix slice
   (`claude_docs/code/modules/nix.md`).
-- The kernels go to the ESP, since GRUB cannot read the encrypted disk: 48 MiB
-  per generation (measured).
+- The kernels go to the ESP, since GRUB cannot read the encrypted disk: its room is in
+  `claude_docs/code/modules/boot/room.md`.
 - `timeout = 2`: the menu was the longest wait.
 - `Windows`, with Secure Boot off only (`pgp.c` wants a `.sig` beside
   `bootmgfw.efi`).
 - Assertions refuse an unmounted ESP, and one where NixOS does not write GRUB's files
   (`mirroredBoots`); the keys need persistence on.
-- `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, kept
-  out of the initrd; the benchmark holds it.
 - NixOS's themes, until ours is approved. `font` from
   our GRUB: NixOS's adds 36 MiB.
 
@@ -104,8 +102,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Benchmark
 
-- `task bench:boot`: NixOS's Plymouth against the slice.
-- The limit, over three starts: a median 6 seconds before the default's.
+- `task bench:boot`: `boot/splash.md`.
 
 ## Rejected
 

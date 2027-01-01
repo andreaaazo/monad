@@ -18,7 +18,7 @@ ADR 0147.
 | `grub/server.cfg` | when it starts |
 | `program/cmd/monad-guard/`, `monad-boot/` | what ends it |
 | `program/cmd/monad-boot/next.go` | the next command to type |
-| `menu.nix` | who enters reads it, and who tests a version |
+| `login.nix`, `confirm.nix` | who enters, who tests a version |
 | `vm-test/shut-out.nix` | `test:slice`: `update-restarted`, `update-shut-out` |
 
 ## On each EFI partition
@@ -61,8 +61,8 @@ ADR 0147.
 - `greeting.nix` runs `stays` as root for who enters; 0 and 65 are answers (`greeting-test.nix`), else `login.md`. `pam_motd`
   reads as that person, who may not open `/run/monad-boot`.
 - The activation of a test runs `status`, `mirror.sh` ends so, and `monad-disks join` and `replace`
-  print `stays`, and refuse.
-- Not the guard: roots are on the disks, and one that hangs would stop it.
+  print `stays`, and refuse. `monad-folder` asks it of any version.
+- Not the guard: a disk that hangs would stop it.
 
 ## Tests
 

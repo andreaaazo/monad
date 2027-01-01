@@ -95,6 +95,17 @@ const (
 	retryFormat     = " Once the cause is gone, run again: installer %s %s"
 )
 
+// stillHeld is how the script of the format ends, and no other program of it, when it erased
+// nothing: something of this machine still uses a disk to erase.
+const stillHeld = 117
+
+const stillHeldFormat = "No disk of %[2]s was erased. %[3]sDo what monad-disk-clear says above," +
+	" then run again:\ninstaller %[1]s %[2]s"
+
+const keyAgainText = `What the USB stick held is lost, as it has a new key:
+if it opened these disks, only the recovery passphrase on their older paper opens them now.
+`
+
 const erasedFormat = `The erase of the disks had started: what they held may be lost.
 %[1]s is not installed. Once the cause is gone, run again: installer install %[1]s
 It finds the files of this host in %[2]s, until this machine turns off.

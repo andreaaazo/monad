@@ -57,22 +57,16 @@ func (history *History) Has(ctx context.Context, change string) (bool, error) {
 // the words that reach it. Cut in the middle, it changes nothing: the next one clears the
 // half that came. One runs at a time.
 func (history *History) Take(ctx context.Context, name, address, ssh string) (err error) {
+	err = errors.Join(history.halves(), history.Takes(ctx))
+	if err != nil {
+		return err
+	}
 	release, err := place.Hold(filepath.Join(history.place, taking))
 	if err != nil {
 		return err
 	}
 	defer func() { err = errors.Join(err, release()) }()
 
-	halves, err := filepath.Glob(filepath.Join(history.place, objects, packs, "tmp_pack_*"))
-	for _, half := range halves {
-		err = errors.Join(err, os.Remove(half))
-	}
-	if err != nil {
-		return fmt.Errorf("the half of a visit: %w", err)
-	}
-	if fullErr := history.Takes(ctx); fullErr != nil {
-		return fullErr
-	}
 	_, err = history.git.With("GIT_SSH_COMMAND="+ssh, "GIT_SSH_VARIANT=ssh").
 		Text(ctx, fetches("ssh", address, Shared, Met+name)...)
 
@@ -86,6 +80,11 @@ func fetches(way, from, name, into string) []string {
 		"-c", "protocol." + way + ".allow=always", fetch, quiet, "--no-auto-maintenance",
 		noTags, noTrace, from, "+" + name + ":" + into,
 	}
+}
+
+// Forgets lets go of the last change that a device gave.
+func (history *History) Forgets(ctx context.Context, name string) error {
+	return history.move(ctx, "delete "+Met+name)
 }
 
 // Full is ErrFull once the history may take no more, also without what nothing names. One that
@@ -131,11 +130,20 @@ func (history *History) fills(ctx context.Context, clears func(ctx context.Conte
 
 // clears takes away what no name, log or index holds, as each state of a file that grew while the
 // looks went by. What is younger than an hour stays: a program may be about to name it. So does all
-// of it while the owner types a commit, or is amid a merge: what they chose has no name yet.
+// of it while the owner types a commit, or is amid a merge, and while a device gives something.
 //
 // A stop leaves half of it: a change that is there may lack its files. Who makes one again writes
 // them too, but not remade, which trusts what it finds: so that goes first.
-func (history *History) clears(ctx context.Context) error {
+func (history *History) clears(ctx context.Context) (err error) {
+	release, err := place.Alone(filepath.Join(history.place, taking))
+	if errors.Is(err, place.ErrHeld) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, release()) }()
+
 	isAtWork, err := history.isAtWork()
 	if err != nil || isAtWork {
 		return err
@@ -150,6 +158,23 @@ func (history *History) clears(ctx context.Context) error {
 	}
 	if err != nil {
 		return fmt.Errorf("what nothing names in the history: %w", err)
+	}
+
+	return nil
+}
+
+// halves takes away what each visit left that was cut in the middle, once none is at work.
+func (history *History) halves() error {
+	release, err := place.Hold(filepath.Join(history.place, taking))
+	if err != nil {
+		return err
+	}
+	halves, err := filepath.Glob(filepath.Join(history.place, objects, packs, "tmp_pack_*"))
+	for _, half := range halves {
+		err = errors.Join(err, os.Remove(half))
+	}
+	if err = errors.Join(err, release()); err != nil {
+		return fmt.Errorf("the half of a visit: %w", err)
 	}
 
 	return nil
