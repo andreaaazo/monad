@@ -13,6 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema: the switch |
 | `sleep.nix` | the refusal of every kind of sleep, and the lid |
 | `tests.nix` | its unit test |
+| `vm-test/awake.py` | presses the key and closes a lid, in the VM test of the SSH slice (`claude_docs/code/modules/ssh.md`) |
 
 ## How it works
 
@@ -23,8 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   are too (`sleep-config.c`, read).
 - The key still reaches logind, which logs `Requested suspend operation not supported` and does
   nothing. A closed lid would log it again at each event of logind, about four lines at each login
-  (VM), so logind ignores the lid. The VM test of the SSH slice
-  (`claude_docs/code/modules/ssh.md`) presses the key and closes a lid.
+  (VM), so logind ignores the lid.
 - `poweroff` and `reboot` stay.
 
 ## Rejected
