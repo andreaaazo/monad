@@ -51,7 +51,7 @@ closed meanwhile: `opening.md`; what `status` says of it: `progress.md`. Design,
 - `read_test.go`: each part, the record and what voids it, a disk that dies in the read or after it, each end of the
   call, a stop, a new disk. nix-unit: the unit, against that of the return; the swap file.
 - `disks-read`: a bad block in a file. The old disk stays out, its checksum the same after a power cut, and the journal
-  names the file.
+  names the file. A scrub of that block fails, and `status` says that no copy repairs it.
   - The file deleted, a slow read: a cancel by hand is a failure and keeps the disk out, logins open, a scrub waits, a
     stop. Then the disk comes back whole. The fast data after it: `opening.md`.
 

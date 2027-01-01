@@ -59,12 +59,12 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`. What a ho
 - After `mkfs`, `mount` names the type: udev is late (util-linux #4527).
 - `test:host`, on `task run`'s machine:
   - no failed unit, or why; `sudo` asks the password, `/etc` read-only, the firewall, only
-    SSH's port;
+    SSH's port, kernel guards;
   - what it leaves out; on a server, its services, greeting, whole sets, mounted start partitions;
   - with the desktop: login, keyboard, fonts, Hyprland, kitty, portals, PipeWire;
   - AMD's `abmlevel` at 0 (ADR 0016), no new CI job (the user decided);
   - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept;
-  - on a server, a build lost in a cut comes back.
+  - on a server, after a cut (third start): `/` empty, lost build back.
 - The passphrase in US layout: QEMU sends key positions.
 - No real card.
 

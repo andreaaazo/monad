@@ -165,7 +165,9 @@ class Cutting(unittest.TestCase):
         self.assertEqual(
             [difference.split(" is ")[0] for difference in wrong],
             [
+                "files-written",
                 "nothing-written-for-five-minutes",
+                "after a power cut, files-lost",
                 "after a power cut, built-again",
                 "after a power cut, counted-and-not-there",
                 "after a power cut, cleanup",

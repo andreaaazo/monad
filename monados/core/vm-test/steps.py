@@ -66,6 +66,9 @@ RUNNING = {
 REASONS = {
     "system-state": "systemctl status --all --failed --lines=30 --no-pager",
 }
+LOST = {
+    "files-lost": ("ls /trial ~/trial 2>/dev/null | wc --lines", "0"),
+}
 PROTECTED = {
     "sudo-without-password": (
         "sudo --non-interactive true 2>/dev/null; echo $?",
@@ -81,6 +84,13 @@ PROTECTED = {
             " | grep --count 'policy drop;'"
         ),
         "1",
+    ),
+    "guards-of-the-kernel": (
+        (
+            "echo $(cat /proc/sys/kernel/{kptr,dmesg}_restrict;"
+            " grep --count mitigations=off /proc/cmdline)"
+        ),
+        "1 1 0",
     ),
 }
 SERVICES = {
@@ -259,6 +269,15 @@ def open_ports(ports: str) -> Checks:
                 " | sed 's/.*://' | sort --unique --numeric-sort)"
             ),
             f"open {ports}".strip(),
+        ),
+    }
+
+
+def writes(kept: str) -> Checks:
+    return {
+        "files-written": (
+            f"touch ~/trial && {ROOT} touch /trial {kept}/trial; echo $?",
+            "0",
         ),
     }
 
@@ -456,7 +475,7 @@ def cut_an_update(
             f" | sort --unique >{listed}'"
         ),
     )
-    wrong = compare(read, UNWRITTEN)
+    wrong = compare(read, writes(host.kept) | UNWRITTEN)
     build = f"{builds('left')} --no-link"
     left = read("left", build)
     read("cut", CUT)
@@ -482,7 +501,7 @@ def cut_an_update(
     }
     return wrong + [
         f"after a power cut, {difference}"
-        for difference in compare(read, after | RUNNING)
+        for difference in compare(read, LOST | after | RUNNING)
     ]
 
 
@@ -617,12 +636,6 @@ def main(
             "1",
         ),
     }
-    marks = {
-        "files-written": (
-            f"touch ~/trial && {ROOT} touch /trial {host.kept}/trial; echo $?",
-            "0",
-        ),
-    }
     always = PROTECTED | RUNNING | home | open_ports(host.ports)
     if host.key:
         always |= SERVICES | LIGHT | HEALTH
@@ -651,7 +664,7 @@ def main(
                 for difference in compare(read, open_ports(host.ports))
             ]
             wrong += compare(read, DRIVER)
-        wrong += compare(read, marks)
+        wrong += compare(read, writes(host.kept))
         identity, spare = (
             read("machine-id", "cat /etc/machine-id"),
             read("spare", f"{builds('spare')} --no-link") if host.key else "",
@@ -660,7 +673,6 @@ def main(
         read("reboot", f"{ROOT} systemd-run --on-active=2 systemctl reboot")
         get_in()
         after = {
-            "files-lost": ("ls /trial ~/trial 2>/dev/null | wc --lines", "0"),
             "files-kept": (
                 f"{ROOT} ls {host.kept}/trial | wc --lines",
                 "1",
@@ -678,7 +690,7 @@ def main(
         }
         wrong += [
             f"after a reboot, {difference}"
-            for difference in compare(read, always | after)
+            for difference in compare(read, always | LOST | after)
         ]
         wrong += cut_a_server(read, get_in, host)
     finally:

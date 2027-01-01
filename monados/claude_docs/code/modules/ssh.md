@@ -15,9 +15,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `identity.nix` | the key of the machine, and its check before a switch |
 | `screen.nix` | what its own screen shows: `claude_docs/code/modules/login.md` |
 | `limits.nix` | how many connections still logging in one source may hold, and what a source is |
-| `key.nix`, `key-test.nix` | the check and what it says; its test, with no virtual machine |
+| `key.nix`, `key-test.nix` | the check and what it says; its test |
 | `tests.nix` | unit tests: what the types and the assertions refuse, and every value |
-| `vm-test/` | a server and a machine that plays every client, in CI; also what only a whole server shows of `network`, `awake`, `journal` |
+| `vm-test/` | a server and a machine that plays every client; also what only a whole server shows of `network`, `awake`, `journal` |
 
 ## How it works
 
@@ -62,8 +62,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - With `clients = "anywhere"` a source is a whole `/48` of IPv6, the largest RIPE-690 advises for one
   client. Its cost: who shares the `/48` of the owner shares their four logins and their penalties
   (`srclimit.c`). On a wire it stays one address: a house shares one `/64`.
-- Wrong keys are slowed by `PerSourcePenalties`, on by default: who insists is refused, and the
-  owner enters from another address (VM test).
+- Wrong keys are slowed by `PerSourcePenalties`, on by default: a source that insists is
+  refused whole, and the owner enters from another, with either rule (VM test).
 
 ## Rejected
 
