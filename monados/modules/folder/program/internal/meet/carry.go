@@ -132,7 +132,7 @@ type answer struct {
 	// more at a later round, since Lost: each less than a day after the one before, Again the last.
 	Kept   string `json:"kept"`
 	Losses int    `json:"losses"`
-	// Early is how often since Counted a file that did not open had it visited again soon.
+	// Early is how often since Counted another device may have had it visited again soon.
 	Early int `json:"early"`
 	// Closed says that it knows no key of this device.
 	Closed bool `json:"closed"`
@@ -291,6 +291,18 @@ type round struct {
 	owed bool
 }
 
+// ends notes what a visit left. What did not open, or a server that writes nothing, brings this one
+// back soon a few times a day alone: another device may mean just that.
+func (round *round) ends(found *answer, err error) {
+	isWhole := err == nil && round.last.Stuck == ""
+	if found.Refused || isWhole && round.owed {
+		found.Early++
+	}
+	if isWhole && !round.owed {
+		found.Left = round.gives
+	}
+}
+
 // goes visits each, within its share of the time.
 func (round *round) goes(ctx context.Context, servers []other) error {
 	for past, server := range servers {
@@ -323,7 +335,6 @@ func (round *round) mended(ctx context.Context) {
 }
 
 // visit is one server. What this machine cannot write while its disk is nearly full is its fault.
-// What did not open brings this one back soon a few times a day: who leaves it may mean just that.
 func (round *round) visit(ctx context.Context, server *other) {
 	round.owed = false
 	err := round.serve(ctx, server)
@@ -340,15 +351,7 @@ func (round *round) visit(ctx context.Context, server *other) {
 	}
 	found := round.last.answer(server.name)
 	found.settle(err)
-	if err != nil || round.last.Stuck != "" {
-		return
-	}
-	if round.owed {
-		found.Early++
-	}
-	if !round.owed || found.Early > tries {
-		found.Left = round.gives
-	}
+	round.ends(found, err)
 }
 
 // lacks is why this machine can take no file, by what it reads itself: who leaves a file may

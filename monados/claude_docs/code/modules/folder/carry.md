@@ -39,7 +39,7 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
    - **One at home, every ten minutes, from a network that a card of this PC is on**, or a tunnel of its own (`internal/tunnel/route.go`):
      elsewhere a packet to its private address would tell a stranger whose machine this is. After a week without it a line says so.
    - **One away, when a card comes to a network, as at a wake, else every six hours**, or ten minutes until a visit ends well, thrice a day at
-     most for a file that does not open: each tells its address, by which a network knows this machine again. So what another PC left there
+     most for what another device may have done, as a file that does not open or a full server: each tells its address, by which a network knows this machine again. So what another PC left there
      may wait for six hours.
 2. The file: a `git bundle` under a note, a change that this device signs over the last one. age seals it for the `opens` of every other
    device and stick. A new one each day says that it is there.

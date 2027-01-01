@@ -355,6 +355,28 @@ func TestNoiseOnAServerAwayBringsFewVisits(t *testing.T) {
 	one.asks("a day later, once more", true)
 }
 
+// TestAServerAwayThatIsFullGetsFewVisits is one whose disk a stolen device filled, after it took
+// the file of this one away: nothing can be left there, and it is not asked at each ten minutes.
+func TestAServerAwayThatIsFullGetsFewVisits(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.by.Far = func(string) bool { return true }
+	one.links(wired)
+	server.does = "internal-sftp -P write -d " + server.Folder
+	for visit := range 6 {
+		one.asks("of a full server, visit "+strconv.Itoa(visit), visit < 4)
+		one.later(11 * time.Minute)
+	}
+	server.does = "internal-sftp -d " + server.Folder
+	one.later(6 * time.Hour)
+	one.asks("six hours after the last visit", true)
+	if len(server.names()) != 1 {
+		t.Errorf("once it has room again it has %v", server.names())
+	}
+}
+
 // TestARoundThatIsKilledIsMadeAgain is one with nothing new to leave, by what its disk holds while
 // it goes on: a kill there leaves that.
 func TestARoundThatIsKilledIsMadeAgain(t *testing.T) {

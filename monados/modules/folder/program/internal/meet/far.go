@@ -121,8 +121,8 @@ func (carrier *Carrier) due(
 		return false
 	}
 
-	return found == nil || found.Left != now.sealed || !carrier.Far(server.Address) ||
-		now.joined(was.Links) || !within(was.At, rare)
+	return found == nil || found.Left != now.sealed && found.Early <= tries ||
+		!carrier.Far(server.Address) || now.joined(was.Links) || !within(was.At, rare)
 }
 
 // joined says whether a card came to a network since a visit: Ups holds its number too.
