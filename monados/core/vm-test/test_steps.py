@@ -2,10 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import re
 import unittest
 from collections import UserList
 from contextlib import nullcontext
 from itertools import count
+from pathlib import Path
 from queue import Empty
 from types import SimpleNamespace
 from unittest import mock
@@ -127,6 +129,17 @@ class Comparing(unittest.TestCase):
             ["failed-units is 2, not 0"],
         )
         read.assert_called_once_with("failed-units", "count")
+
+
+class Greeting(unittest.TestCase):
+    def test_a_clock_that_waits_for_its_servers_is_no_fault(self) -> None:
+        module = Path(__file__).parents[2]
+        greeting = (module / "modules/health/greeting.nix").read_text("utf-8")
+        [words] = re.findall(r'no\) tell "(clock: [^"]*)"', greeting)
+        command, healthy = steps.HEALTH["greeting"]
+        [(taken, said)] = re.findall(r"sed 's/([^/]*)/([^/]*)/'", command)
+        self.assertRegex(words, taken)
+        self.assertEqual(healthy, said)
 
 
 class Cutting(unittest.TestCase):
