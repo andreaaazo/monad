@@ -30,15 +30,26 @@ let
           echo "mv: ''${*: -2:1} takes its name before it is on the disk" >&2
           exit 1
         fi
-        if [[ ''${!#} == "''${CUT_AT:-}" ]]; then kill -KILL 0; fi
+        last=''${!#}
+        if [[ $last == */monados/*/grub.cfg.sig ]] &&
+          ${lib.getExe' pkgs.findutils "find"} "''${last%/*}" -type f ! -name 'grub.cfg.sig*' -printf '%i %T@\n' |
+          ${lib.getExe pkgs.gnugrep} --quiet --invert-match --line-regexp --fixed-strings --file=<(cat "$TMPDIR/.kept"); then
+          echo "mv: $last signs a slot before its files are on the disk" >&2
+          exit 1
+        fi
+        if [[ $last == "''${CUT_AT:-}" ]]; then kill -KILL 0; fi
         if [[ -n ''${CUT:-} ]]; then
           left=$(<"$CUT")
           echo "$((left - 1))" >"$CUT"
           if ((left == 1)); then kill -KILL 0; fi
         fi
+        echo "$last" >>"$TMPDIR/.named"
         exec ${pkgs.coreutils}/bin/mv "$@"
       '')
       (pkgs.writeShellScriptBin "sync" ''
+        if [[ $1 == --file-system && -e $TMPDIR/.named ]]; then
+          ${lib.getExe pkgs.gnused} --in-place "\|^''${!#}[/-]|d" "$TMPDIR/.named"
+        fi
         if [[ -f ''${BAD:-} ]]; then cp --no-preserve=mode -- "$BAD" "$TMPDIR/on-disk"; fi
         if [[ -n ''${SYNCED:-} ]]; then echo "$*" >>"$SYNCED"; fi
         ${lib.getExe' pkgs.findutils "find"} "''${@:2}" -type f -printf '%i %T@\n' >>"$TMPDIR/.kept"
