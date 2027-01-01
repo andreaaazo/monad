@@ -177,10 +177,7 @@ def partitions(
 def member(serial: str, number: int, name: str) -> tuple[str, str]:
     device = partition(serial, number)
     return (
-        (
-            "integritysetup format --batch-mode --journal-size 8M"
-            f" --sector-size 4096 {device}"
-        ),
+        f"integritysetup format --batch-mode --sector-size 4096 {device}",
         f"integritysetup open --allow-discards {device} {name}",
     )
 
@@ -248,6 +245,14 @@ def whole(machine: QemuMachine, array: str) -> None:
 
 def ends_whole(command: str) -> str:
     return f"{command} || test $? -eq {UNSCRUBBED}"
+
+
+def at_rest(machine: QemuMachine) -> None:
+    machine.wait_until_succeeds(
+        f"systemctl show --property=ActiveState {RESUME}"
+        " | grep --line-regexp ActiveState=inactive",
+        timeout=PROMPT,
+    )
 
 
 def healthy(machine: QemuMachine) -> None:

@@ -157,15 +157,13 @@ func (history *History) gave(ctx context.Context, name, change string) (bool, er
 	return history.Follows(ctx, tip, change)
 }
 
-// within is Git with no more than that room, and each program that it starts. It works in one
-// thread: each takes room of its own, and a machine with more processors starts more.
+// within is Git with no more than that room, and each program that it starts.
 func (room Room) within(git *command.Command) *command.Command {
 	bound := *git
 	bound.Name = "prlimit"
 	bound.Words = append([]string{
 		"--as=" + strconv.FormatInt(room.Memory, 10),
 		"--cpu=" + strconv.FormatInt(int64(room.Time/time.Second), 10), "--", git.Name,
-		"-c", "pack.threads=1",
 	}, git.Words...)
 
 	return &bound

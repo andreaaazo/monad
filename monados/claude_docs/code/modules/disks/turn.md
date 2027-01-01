@@ -47,3 +47,5 @@ starts itself again, past that wrapper (`secludes`), so `.monad-disks-wrapped` i
   open, a lock of another account. `update_test.go`: each answer.
 - `disks-grown`: a `join` at its passphrase stops an update and another `join`; dead, it stops none.
   `update-hung`: a hung update stops a `join`, and the guard goes back all the same.
+- A `replace` typed after a start with a disk missing also starts the unit of `resume.md`, which finds the turn taken, sleeps a minute
+  and then takes it. So a test waits until that unit is at rest before the next change (`at_rest`, `steps.py`).

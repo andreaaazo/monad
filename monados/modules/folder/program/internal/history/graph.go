@@ -188,7 +188,7 @@ func (history *History) Blend(
 ) (joined []byte, whole bool, err error) {
 	const wrong = 128
 
-	words := []string{"merge-file", "--stdout", mine, base, theirs}
+	words := []string{"merge-file", printed, mine, base, theirs}
 	if side != Neither {
 		words = slices.Insert(words, 1, "--"+string(side))
 	}

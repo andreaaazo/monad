@@ -35,7 +35,10 @@ Go, in `program/`; `read-disks`: `read.md`; `look`: `look.md`;
   - Last, both mount the new ESP, and say that an older version starts without it, its data
     unmounted (VM).
 - `monad-disks missing-from <version> <known>...`: the disks of the known versions that `<version>` lacks,
-  spares too.
+  spares too. So it reads the `layout.json` of other versions: `missing_test.go` holds its keys, as recorded in 2027. A new
+  form is a new key, beside the old one.
+- `keep` and the status type the name of `boot`'s unit that writes a start partition, by the number of its disk: `roles/tests.nix` holds it
+  to the units of a server.
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in place of a dead one
   and deployed, takes its copies, the data in use. Cut: `disks/resume.md`.
   - The deploy waits 90 s for the new ESP (trial).

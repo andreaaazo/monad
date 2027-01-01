@@ -60,13 +60,11 @@ in
     expected =
       let
         system = [
-          "@cache"
           "@home"
           "@monad"
           "@nix"
           "@persist"
           "@root"
-          "@snapshots"
         ];
         partitions = n: {
           esp = "esp-${n}";
@@ -316,7 +314,7 @@ in
     });
   };
 
-  testReadsWithNoQueueOfItsOwnOnlyOverAMirror = {
+  testReadsWithNoQueueOfItsOwnOnlyOverTwoFastDisks = {
     expr =
       let
         queues =
@@ -334,6 +332,7 @@ in
       {
         pair = queues (server { });
         alone = queues alone;
+        partnered = { inherit (queues partnered) system fast; };
       };
     expected = {
       pair = {
@@ -342,8 +341,12 @@ in
         disk-1 = [ ];
       };
       alone = {
-        system = [ "--perf-no_read_workqueue" ];
-        fast = [ "--perf-no_read_workqueue" ];
+        system = [ ];
+        fast = [ ];
+      };
+      partnered = {
+        system = [ ];
+        fast = [ ];
       };
     };
   };

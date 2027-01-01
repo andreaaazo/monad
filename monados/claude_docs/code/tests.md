@@ -25,7 +25,7 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 | `invented.nix` | nobody real (`claude_docs/code/hosts.md`) |
 | `imports.nix` | outside `flake-modules/`, four production `.nix` reach another part or their tests |
 | `keys.nix` | what weakens a key (ADR 0143) |
-| `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
+| `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only three make true keys |
 | `programs-test.nix` | each program that ours call, or `installer/README.md` types, is there |
 | `pieces.nix` | each test's pieces are listed; its steps, each name once: `scripts/test/test_slice.py` |
 | `sizes.*`, `sizes-test.nix` | what a host may weigh: `claude_docs/code/tests/size.md` |

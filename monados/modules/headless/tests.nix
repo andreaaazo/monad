@@ -132,6 +132,15 @@
     expected = [ "r8125" ];
   };
 
+  testReadsNoFontsOnAServer = {
+    expr = onEachRole (config: config.environment.etc ? fonts);
+    expected = {
+      cloud = false;
+      server = false;
+      workstation = true;
+    };
+  };
+
   testTurnsNothingOnForAPerson = {
     expr =
       map
@@ -142,7 +151,10 @@
               ((machine {
                 host = serverHost { };
                 hardware = laptop;
-                settings.monad.headless.enable = lib.mkForce enable;
+                settings.monad = {
+                  firmware.enable = lib.mkForce false;
+                  headless.enable = lib.mkForce enable;
+                };
               }).config
               )
               boot

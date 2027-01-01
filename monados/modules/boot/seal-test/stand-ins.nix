@@ -46,6 +46,13 @@ let
         echo "$last" >>"$TMPDIR/.named"
         exec ${pkgs.coreutils}/bin/mv "$@"
       '')
+      (pkgs.writeShellScriptBin "ln" ''
+        if [[ ''${!#} == "''${UNLINKED:-}" ]]; then
+          echo "ln: ''${!#}: Input/output error" >&2
+          exit 1
+        fi
+        exec ${pkgs.coreutils}/bin/ln "$@"
+      '')
       (pkgs.writeShellScriptBin "rm" ''
         ${pkgs.coreutils}/bin/rm "$@" || exit
         echo "''${!#}" >>"$TMPDIR/.gone"
@@ -54,6 +61,10 @@ let
         if [[ $1 == --file-system && -n ''${LOST:-} && $LOST == "''${!#}"/* ]] &&
           ${lib.getExe pkgs.gnugrep} --quiet --no-messages --line-regexp --fixed-strings -- "$LOST" "$TMPDIR/.gone"; then
           echo "sync: ''${!#}: Input/output error" >&2
+          exit 1
+        fi
+        if [[ $1 == --file-system && -n ''${UNENDED:-} && $UNENDED == "''${!#}"/* ]] &&
+          ${lib.getExe pkgs.gnugrep} --quiet --no-messages --line-regexp --fixed-strings -- "$UNENDED" "$TMPDIR/.named"; then
           exit 1
         fi
         for changed in "$TMPDIR/.named" "$TMPDIR/.gone"; do

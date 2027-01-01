@@ -50,5 +50,6 @@ Two devices changed the same lines apart: each keeps its own, both go on, and th
 
 ## What it does not ask
 
-- Two devices, or more in a circle, that put each other out: the notice says to put out the one that is not the owner's (`put-out.md`).
+- Two devices that put each other out: the notice says to put out the one that is not the owner's (`put-out.md`), also when it is out already:
+  the command lets go of what it gave last. Once on each PC that asks. In a circle of more that ends it only for one that is still in.
 - A question of a kind that the program does not know: another version wrote it.
