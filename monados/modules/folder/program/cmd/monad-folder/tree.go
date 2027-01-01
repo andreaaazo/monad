@@ -81,7 +81,8 @@ type offer struct {
 	Lost []string `json:"lost"`
 	// Moved are the ones that were elsewhere then, or that are another machine now.
 	Moved []*moved `json:"moved"`
-	// Missing are the ones of others that were there before the day, and that no name has in the tree.
+	// Missing are the ones of others that were there before the day, and that no name has in the
+	// tree.
 	Missing []string `json:"missing"`
 	// WentBack says that the clock of this machine did before that day: there may be more of them
 	// than
@@ -417,11 +418,7 @@ func (state *state) compares(ctx context.Context, word *request, found *offer) e
 		found.Tree = found.Renewed.State
 	}
 
-	if err = state.differs(ctx, found); err != nil {
-		return err
-	}
-
-	return state.misses(ctx, found)
+	return state.differs(ctx, found)
 }
 
 // differs says what the owner has to look at. The lock is none of it: nobody can judge one.
@@ -453,7 +450,7 @@ func (state *state) differs(ctx context.Context, found *offer) error {
 		return !slices.Contains(found.Changed, file)
 	})
 
-	return err
+	return errors.Join(err, state.misses(ctx, found))
 }
 
 // lets is why a tree still lets in who holds a key that went, or nothing: another device has it, or
@@ -524,10 +521,11 @@ func (state *state) makes(ctx context.Context, word *request, found *offer) erro
 	return state.compares(ctx, word, found)
 }
 
-// misses finds the keys of SSH of others that are no more: who stole the device may have given the name
+// misses finds the keys of SSH of others that are no more: who stole the device may have given the
+// name
 // of one to another.
 func (state *state) misses(ctx context.Context, found *offer) error {
-	if found.Base == "" || found.Tree == "" {
+	if found.Base == "" {
 		return nil
 	}
 	then, err := state.at(found.Base).enterers(ctx)

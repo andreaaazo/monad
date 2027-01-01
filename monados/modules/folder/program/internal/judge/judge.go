@@ -168,9 +168,6 @@ func (judge *Judge) asks(words ...string) *command.Command {
 	return judge.at(judge.Home, append(words, "--no-update-lock-file", "--no-eval-cache")...)
 }
 
-// evaluates is Nix that says what a folder makes, and writes nothing.
-func (judge *Judge) evaluates() *command.Command { return judge.asks("eval", "--read-only") }
-
 // at is Nix with a home, and with nothing of the shell that started this program.
 func (judge *Judge) at(home string, words ...string) *command.Command {
 	return &command.Command{
@@ -181,6 +178,9 @@ func (judge *Judge) at(home string, words ...string) *command.Command {
 		),
 	}
 }
+
+// evaluates is Nix that says what a folder makes, and writes nothing.
+func (judge *Judge) evaluates() *command.Command { return judge.asks("eval", "--read-only") }
 
 // IsLater says whether an error is no word on the folder, so that it is asked again. A flake.nix
 // may say the same by itself: then it is not taken, and stops nothing else.

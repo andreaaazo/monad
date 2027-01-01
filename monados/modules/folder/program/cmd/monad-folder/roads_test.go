@@ -572,7 +572,8 @@ func TestAThiefWhoWroteThousandsHidesNothing(t *testing.T) {
 	}
 }
 
-// TestANameThatIsNoTextGoes is a file of the thief that its number takes away, here and on the others.
+// TestANameThatIsNoTextGoes is a file of the thief that its number takes away, here and on the
+// others.
 //
 //nolint:paralleltest // It sets PATH.
 func TestANameThatIsNoTextGoes(t *testing.T) {

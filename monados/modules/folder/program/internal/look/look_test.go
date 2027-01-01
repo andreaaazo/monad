@@ -829,20 +829,6 @@ func (stand *machines) Makes(ctx context.Context, folder string) (map[string]str
 	return made, nil
 }
 
-// fails is why this Nix does not work, or nothing.
-func (stand *machines) fails(ctx context.Context) error {
-	switch {
-	case ctx.Err() != nil:
-		return ctx.Err()
-	case stand.offline:
-		return judge.ErrFetch
-	case stand.ill:
-		return fmt.Errorf("bed %w: why", judge.ErrLater)
-	default:
-		return nil
-	}
-}
-
 // Renews stands for nix flake update: the lock that it finds stays below the newest release.
 func (stand *machines) Renews(_ context.Context, folder, input string) error {
 	if stand.offline {
@@ -861,6 +847,20 @@ func (stand *machines) Renews(_ context.Context, folder, input string) error {
 	}
 
 	return os.WriteFile(filepath.Join(folder, lock), []byte(stand.newest), 0o600)
+}
+
+// fails is why this Nix does not work, or nothing.
+func (stand *machines) fails(ctx context.Context) error {
+	switch {
+	case ctx.Err() != nil:
+		return ctx.Err()
+	case stand.offline:
+		return judge.ErrFetch
+	case stand.ill:
+		return fmt.Errorf("bed %w: why", judge.ErrLater)
+	default:
+		return nil
+	}
 }
 
 // switches is nh os switch: the machine keeps what the folder makes now.
