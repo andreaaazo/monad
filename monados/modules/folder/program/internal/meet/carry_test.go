@@ -280,6 +280,65 @@ func TestAFaultOfThisMachineUsesNoTry(t *testing.T) {
 	}
 }
 
+// TestALowDiskHidesNoServer is a machine with no room left: what a server does is told of it,
+// what the disk stops of the disk alone, and the file that waits there keeps its tries.
+func TestALowDiskHidesNoServer(t *testing.T) {
+	t.Parallel()
+
+	for name, fault := range faults() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			pcs, server := served(t, desk, lap)
+			pcs[lap].rounds()
+			one, left, gives := pcs[desk], server.names()[0], server.does
+			one.keeps("carried.json", map[string]any{"servers": map[string]any{
+				r2d2: map[string]any{"counted": time.Now(), "tries": map[string]int{left: 2}},
+			}})
+			one.leaves(0)
+			fault.round(one, server, left)
+			one.saysOnly("of "+name, fault.says)
+			server.does = gives
+			server.closes()
+			server.opens(one.device.Key)
+			server.lets(".", 0o700)
+			server.lets(left, 0o600)
+			one.rounds()
+			one.took(pcs[lap], "once it is mended")
+			one.leaves(8 * mebi)
+			one.rounds()
+			one.saysOnly("once the disk has room")
+		})
+	}
+}
+
+// TestAServerThatGoesIsNoFullDisk is one that lists its files, then is off: as it was there a
+// moment ago, nothing is told yet.
+func TestAServerThatGoesIsNoFullDisk(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	pcs[lap].rounds()
+	one.leaves(0)
+	server.closes()
+	server.once = true
+	server.opens(one.device.Key)
+	one.rounds()
+	one.saysOnly("of a file that is cut")
+}
+
+// TestADiskWithNoRoomForAFolderIsSaid is one so full that no server is even asked.
+func TestADiskWithNoRoomForAFolderIsSaid(t *testing.T) {
+	pcs, _ := served(t, desk, lap)
+	pcs[desk].rounds()
+	pcs[desk].leaves(0)
+	t.Setenv("TMPDIR", filepath.Join(t.TempDir(), "none"))
+	pcs[desk].rounds()
+	pcs[desk].saysOnly("with no folder", nearlyFull)
+}
+
 // TestAFullHistoryHearsTheOthers is a device that leaves the same change each day, for more
 // than a week: it needs no room, and is not silent.
 func TestAFullHistoryHearsTheOthers(t *testing.T) {
