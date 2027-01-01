@@ -156,6 +156,22 @@
         };
       };
 
+      test-programs = {
+        fault = "a program of ours, or a step of the README of the installer, names a program that its wrapper, the ISO, a server or the system in memory lacks";
+        file = ../tests/programs-test.nix;
+        arguments = {
+          inherit inMemory;
+          inherit (self'.packages) cloud-server monad-disks monad-folder;
+          cloud = config.flake.nixosConfigurations.lando.config;
+          iso =
+            (isoOf {
+              choices = { };
+              data = "/data";
+            }).config;
+          server = config.flake.nixosConfigurations.r2d2.config;
+        };
+      };
+
       test-python = {
         fault = "a test in a virtual machine is built with a step that calls what does not exist";
         file = ../tests/python-test.nix;
