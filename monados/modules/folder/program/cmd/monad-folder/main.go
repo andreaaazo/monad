@@ -140,11 +140,11 @@ func run(ctx context.Context, words []string) error {
 		return errUsage
 	}
 	does, known := map[string]func(context.Context, *settings) error{
-		admitWord: admit, "call": call, "carry": carry, "give": give, "hear": hear,
-		leavesWord: leaves,
-		letsIn:     letIn, lookWord: looks, putsOut: putOut, putsWord: puts, readersWord: readers,
-		offersWord: offers, approvesWord: approves, resealsWord: reseals, seekWord: seek, standsWord: stands, stoppedWord: stops,
-		updatesWord: updates, "visit": visit,
+		admitWord: admit, approvesWord: approves, "call": call, "carry": carry, "give": give,
+		"hear": hear, leavesWord: leaves, letsIn: letIn, lookWord: looks, offersWord: offers,
+		putsOut: putOut, putsWord: puts, readersWord: readers, resealsWord: reseals,
+		seekWord: seek, standsWord: stands, stoppedWord: stops, updatesWord: updates,
+		"visit": visit,
 	}[words[1]]
 	if !known {
 		return errUsage

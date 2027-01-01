@@ -10,7 +10,7 @@ The history of `monad.nix.repository`, the owner's folder, so that their devices
 `claude_docs/reports/designs/2026-12-31-the-folder-kept-alike.md`.
 
 Parts, in `claude_docs/code/modules/folder/`: `program.md`, what a look does; `joining.md`, what it takes from another device; `meet.md`,
-how two devices meet; `carry.md`, how a server carries the folder; `let-in.md`, how a new one comes in; `put-out.md`, how one goes out;
+how two devices meet; `carry.md`, how a server carries the folder; `let-in.md`, how a new one comes in; `put-out.md` and `tree.md`, how one goes out;
 `builds.md`, why none takes the builds of another; `terminal.md`; `stick.md`; `restore.md`.
 
 ## Files
@@ -26,7 +26,7 @@ how two devices meet; `carry.md`, how a server carries the folder; `let-in.md`, 
 | `confined.nix` | what no unit may do |
 | `program/` | the program |
 | `tests.nix`, `scripts-test.nix` | the unit tests |
-| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a look killed, a power cut; `folder-meet`, a stranger; `folder-let-in`, a new PC; `folder-put-out`, a lost one; `folder-carry`, a server |
+| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a kill, a power cut; `folder-meet`, a stranger; `folder-let-in`, a new PC; `folder-put-out`, a theft; `folder-carry`, a server |
 
 ## How it works
 

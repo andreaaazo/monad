@@ -2,12 +2,13 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,gosec,maintidx // Names and fixtures are the specification.
+//nolint:cyclop,funlen,goconst,gosec,maintidx // Names and fixtures are the specification.
 package judge_test
 
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"maps"
 	"os"
 	"path/filepath"
@@ -87,11 +88,7 @@ func TestMovesOneInputToItsNewest(t *testing.T) {
 		t.Helper()
 
 		var lock struct {
-			Nodes map[string]struct {
-				Locked struct {
-					Hash string `json:"narHash"`
-				} `json:"locked"`
-			} `json:"nodes"`
+			Nodes map[string]map[string]any `json:"nodes"`
 		}
 		content, err := os.ReadFile(filepath.Join(root, "folder", "flake.lock"))
 		if err == nil {
@@ -102,7 +99,7 @@ func TestMovesOneInputToItsNewest(t *testing.T) {
 		}
 		found := make(map[string]string)
 		for name, node := range lock.Nodes {
-			found[name] = node.Locked.Hash
+			found[name] = fmt.Sprint(node["locked"])
 		}
 
 		return found
@@ -124,13 +121,15 @@ func TestMovesOneInputToItsNewest(t *testing.T) {
 	flake("monad", input("deep"), "the newest")
 	flake("other", "", "the newest")
 	after := renews("monad")
-	if before["monad"] == "" || after["monad"] == before["monad"] ||
-		after["other"] != before["other"] || after["deep"] != before["deep"] || after["deep"] == "" {
+	if !strings.Contains(before["monad"], "narHash") || after["monad"] == before["monad"] ||
+		after["other"] != before["other"] || after["deep"] != before["deep"] ||
+		!strings.Contains(after["deep"], "narHash") {
 		t.Fatalf("of\n%v\nit makes\n%v", before, after)
 	}
 }
 
-// TestAsksForTheNewestInAHomeOfItsOwn is each word that Nix gets, and a home that holds nothing: what
+// TestAsksForTheNewestInAHomeOfItsOwn is each word that Nix gets, and a home that holds nothing:
+// what
 // it heard there before would pass for the newest with no network.
 func TestAsksForTheNewestInAHomeOfItsOwn(t *testing.T) {
 	t.Parallel()
@@ -165,7 +164,8 @@ func TestAsksForTheNewestInAHomeOfItsOwn(t *testing.T) {
 	}
 }
 
-// TestTellsWhoEntersAMachine is the true Nix on the users of a server: each key of each one, also of a
+// TestTellsWhoEntersAMachine is the true Nix on the users of a server: each key of each one, also
+// of a
 // file.
 func TestTellsWhoEntersAMachine(t *testing.T) {
 	t.Parallel()

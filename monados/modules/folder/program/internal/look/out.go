@@ -83,9 +83,10 @@ func (look *Look) Went(ctx context.Context, name string) (string, error) {
 	return "", nil
 }
 
-// Said is each version that the history holds of the file of a device: one that is stolen may say of
+// Versions is each one that the history holds of the file of a device: one that is stolen may say
+// of
 // itself what it was not.
-func (look *Look) Said(ctx context.Context, name string) ([][]byte, error) {
+func (look *Look) Versions(ctx context.Context, name string) ([][]byte, error) {
 	tips, err := look.History.Tips(ctx)
 	if err != nil || tips.Shared == "" {
 		return nil, err
@@ -109,22 +110,22 @@ func (look *Look) Said(ctx context.Context, name string) ([][]byte, error) {
 // Touched is each file of a state that the changes of these keys wrote, also by the word of
 // another that quotes one.
 func (look *Look) Touched(ctx context.Context, state string, keys []string) ([]string, error) {
+	names := make(map[string]bool)
+	for _, key := range keys {
+		names[rights.Fingerprint(key)] = true
+	}
+	delete(names, "")
 	tips, err := look.History.Tips(ctx)
-	if err != nil || tips.Shared == "" || len(keys) == 0 {
+	if err != nil || tips.Shared == "" || len(names) == 0 {
 		return nil, err
 	}
 	walk, err := look.History.Walk(ctx, tips.Shared)
 	if err != nil {
 		return nil, err
 	}
-	changes, prints := make([]string, 0, len(walk)), make([]string, 0, len(keys))
+	changes := make([]string, 0, len(walk))
 	for _, line := range walk {
 		changes = append(changes, line[0])
-	}
-	for _, key := range keys {
-		if print := rights.Fingerprint(key); print != "" {
-			prints = append(prints, print)
-		}
 	}
 	signs, err := look.History.Signs(ctx, changes)
 	if err != nil {
@@ -136,9 +137,7 @@ func (look *Look) Touched(ctx context.Context, state string, keys []string) ([]s
 	}
 	touched := make(map[string]bool)
 	for _, line := range walk {
-		isIts := slices.Contains(prints, signs[line[0]]) ||
-			slices.Contains(prints, quotes[line[0]].Key)
-		if err == nil && isIts {
+		if err == nil && (names[signs[line[0]]] || names[quotes[line[0]].Key]) {
 			err = look.own(ctx, line, written[line[0]], touched)
 		}
 	}

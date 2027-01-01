@@ -299,8 +299,12 @@ func Fill(tb testing.TB, folder string, contents map[string]string) {
 
 // Lock is a flake.lock that names a release of monadOS: its commit, and when that was made.
 func Lock(revision string, made int64) string {
-	return fmt.Sprintf(`{"nodes":{"monad":{"locked":{"lastModified":%d,"rev":%q}},"root":{"inputs":`+
-		`{"monad":"monad"}}},"root":"root","version":7}`, made, revision)
+	return fmt.Sprintf(
+		`{"nodes":{"monad":{"locked":{"lastModified":%d,"rev":%q}},"root":{"inputs":`+
+			`{"monad":"monad"}}},"root":"root","version":7}`,
+		made,
+		revision,
+	)
 }
 
 // Nix is the one of this machine, with a store in its memory and nothing of its settings.

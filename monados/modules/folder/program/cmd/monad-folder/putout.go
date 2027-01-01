@@ -110,25 +110,12 @@ func (one *exit) closes(ctx context.Context) error {
 	if err != nil || len(open) == 0 {
 		return err
 	}
-	words := []string{
-		"\nA key that is out still opens these secrets. Whoever has it keeps what it could ",
-		"read, so once it is off write a new value for each:\n",
-	}
-	for _, file := range open {
-		words = append(words, "  ", file.File, ": ", strings.Join(file.Values, ", "), "\n")
-	}
-	err = one.prints(words...)
-	for _, owner := range ownersOf(open) {
-		if err == nil {
-			err = one.syncs(ctx, owner)
-		}
+	err = one.syncsAll(ctx, open)
+	if failed := one.reseals(ctx); failed != nil {
+		return failed
 	}
 	if err != nil {
 		return one.later(open)
-	}
-	if err = one.tells(context.WithoutCancel(ctx), resealsWord,
-		&leaving{Name: one.name}, new(bool)); err != nil {
-		return err
 	}
 	if open, err = one.open(ctx); err != nil {
 		return err
@@ -182,19 +169,21 @@ func (one *exit) later(open []reader) error {
 		": nix run path:.#secrets -- sync <copy of the key>")
 }
 
-// leaves names the servers that are not updated: the folder did not know them that day, or not there,
-// or knows them no more.
+// leaves names the servers that are not updated: the folder did not know them that day, or not
+// where
+// they are, or knows them no more.
 func (one *exit) leaves() error {
-	const byHands = "enter them. For each of yours, once it started again, do \"Update a Server\" of README.md"
-
+	byHand := one.name + " may still enter them. For each of yours, once it started again, do " +
+		"\"Update a Server\" of README.md"
 	if one.since != "" && one.seen.Base == "" {
-		return stop("this machine does not know which servers you had before ", one.since, ", so none ",
-			"is updated, and ", one.name, " may still ", byHands)
+		return stop("this machine does not know which servers you had before ", one.since,
+			", so none is updated, and ", byHand)
 	}
 	var left []string
 	if len(one.seen.Came) > 0 {
-		left = append(left, "this machine did not know these servers before "+one.since+", and who has "+
-			one.name+" may have put them there: "+strings.Join(one.seen.Came, ", "))
+		left = append(left, "this machine did not know these servers before "+one.since+
+			", and who has "+one.name+" may have put them there: "+
+			strings.Join(one.seen.Came, ", "))
 	}
 	if len(one.seen.Lost) > 0 {
 		left = append(left, "since "+one.since+" someone wrote that these are no servers: "+
@@ -207,8 +196,7 @@ func (one *exit) leaves() error {
 		return nil
 	}
 
-	return stop(strings.Join(left, ". And "), ". They are not updated, and ", one.name, " may still ",
-		byHands)
+	return stop(strings.Join(left, ". And "), ". They are not updated, and ", byHand)
 }
 
 // lets is each server that still lets the device in: by a key that went, or by the door that
@@ -326,6 +314,11 @@ func (one *exit) puts(ctx context.Context) error {
 	}
 
 	return one.given.starts(ctx)
+}
+
+// reseals gives each device the secrets that are closed by now: a stop takes back none of them.
+func (one *exit) reseals(ctx context.Context) error {
+	return one.tells(context.WithoutCancel(ctx), resealsWord, &leaving{Name: one.name}, new(bool))
 }
 
 // restarts waits until the servers started again, when someone else may have had the device: a
@@ -448,6 +441,26 @@ func (one *exit) syncs(ctx context.Context, owner string) error {
 	}
 
 	return err
+}
+
+// syncsAll closes each of these files, with the key of each of their owners in turn.
+func (one *exit) syncsAll(ctx context.Context, open []reader) error {
+	values := make([]string, 0, len(open))
+	for _, file := range open {
+		values = append(values, "  "+file.File+": "+strings.Join(file.Values, ", ")+"\n")
+	}
+	err := one.prints("\nA key that is out still opens these secrets. Whoever has it keeps what it ",
+		"could read, so once it is off write a new value for each:\n", strings.Join(values, ""))
+	if err != nil {
+		return err
+	}
+	for _, owner := range ownersOf(open) {
+		if err := one.syncs(ctx, owner); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 // tells gives a word to the program of the person, and reads its answer.

@@ -110,7 +110,7 @@ func TestADeviceDoesNotHideThatItWrote(t *testing.T) {
 	wrote := func(name string, want ...string) {
 		t.Helper()
 
-		said, err := desk.one.Said(t.Context(), name)
+		said, err := desk.one.Versions(t.Context(), name)
 		var keys []string
 		for _, content := range said {
 			signs, others := device.Keys(content)

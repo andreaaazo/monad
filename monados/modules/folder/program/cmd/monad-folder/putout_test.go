@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:cyclop,gocognit,goconst,gosec,maintidx,wrapcheck // Names and fixtures.
+//nolint:cyclop,dogsled,funlen,gocognit,goconst,gosec,maintidx,wrapcheck // Names and fixtures.
 package main
 
 import (
@@ -284,7 +284,8 @@ func TestTheKeyStaysClosedUntilTheOwnerLooked(t *testing.T) {
 	one.desk.Write("mine", "2\n")
 	question := "\nChanged in your folder since 2026-12-30, by whoever:\n   1  " + reader +
 		": opens secrets\n   2  " + alice + ": comes in\n   3  door.nix: may be installed\n" +
-		"   4  flake.nix: may be installed\n   5  mine: may be installed. Only this machine has it " +
+		"   4  flake.nix: may be installed\n   5  mine: may be installed. Only this machine has " +
+		"it " +
 		"so\n   6  no tes : may be installed\nTo see how, type in another terminal, in " +
 		one.desk.Folder + ": git diff --text "
 
@@ -306,9 +307,10 @@ func TestTheKeyStaysClosedUntilTheOwnerLooked(t *testing.T) {
 	printed, err := one.puts("lap", "2026-12-30\nno\n")
 	_, line, _ := strings.Cut(printed, one.desk.Folder+": git ")
 	line, _, _ = strings.Cut(line, "\n")
-	if shows := one.desk.Git(append([]string{"-c", "core.quotePath=false"}, strings.Fields(strings.Replace(line, "--text",
-		"--name-only", 1))...)...); err == nil || shows != "door.nix\nflake.nix\n"+reader+
-		"\nmine\n\"no\\ttes\\n\"\n"+alice {
+	line = strings.Replace(line, "--text", "--name-only", 1)
+	shows := one.desk.Git(append([]string{"-c", "core.quotePath=false"},
+		strings.Fields(line)...)...)
+	if err == nil || shows != "door.nix\nflake.nix\n"+reader+"\nmine\n\"no\\ttes\\n\"\n"+alice {
 		t.Fatalf("what the owner types shows\n%s", shows)
 	}
 
@@ -356,7 +358,8 @@ func TestEachServerIsUpdatedWhereItWas(t *testing.T) {
 			"is updated" + andThen
 		elsewhere = "vader was at 192.0.2.1, and is at 203.0.113.66"
 		another   = "vader is at 192.0.2.1 as before, and shows another identity"
-		which     = ". If that is not your work, have its file in devices/ back. Else it is left to " +
+		which     = ". If that is not your work, have its file in devices/ back. Else it is " +
+			"left to " +
 			"you.\n"
 	)
 
@@ -411,9 +414,8 @@ func TestEachServerIsUpdatedWhereItWas(t *testing.T) {
 			strings.HasSuffix(printed, enters) != story.round {
 			t.Errorf("%s: it says\n%s", name, printed)
 		}
-		if back := one.desk.Read("devices/desk.json") != "" && story.back &&
-			!strings.Contains(one.desk.Read(vaderIs), "192.0.2.1"); back {
-			t.Errorf("%s: vader is %s", name, one.desk.Read(vaderIs))
+		if story.back && !strings.Contains(one.gives()[vaderIs], "192.0.2.1") {
+			t.Errorf("%s: vader is %s", name, one.gives()[vaderIs])
 		}
 		printed, err = one.puts("lap", "1969-12-30\n"+strings.Repeat("yes\n", 2))
 		if err == nil || err.Error() != unknown || strings.Contains(printed, "the round of") {
@@ -422,7 +424,8 @@ func TestEachServerIsUpdatedWhereItWas(t *testing.T) {
 	}
 }
 
-// TestAFolderThatChangesAtAQuestionIsShownAgain is a file that its owner takes back while the program
+// TestAFolderThatChangesAtAQuestionIsShownAgain is a file that its owner takes back while the
+// program
 // asks.
 //
 //nolint:paralleltest // It sets PATH.
@@ -461,7 +464,8 @@ func TestServersStartAgainBeforeAPassword(t *testing.T) {
 	}
 	for _, story := range []struct{ since, types, want, why string }{
 		{"", "", "", ""},
-		{"2026-12-30", "yes\n", starts + "  Also these, if they are yours: trap, r5d4, bb8.\n  By its " +
+		{"2026-12-30", "yes\n", starts + "  Also these, if they are yours: trap, r5d4, bb8.\n  " +
+			"By its " +
 			"button: leia, vader.\n  On the page of its provider: r2d2, yoda. There first close " +
 			"the other sessions of your account and change its password, and let only your own " +
 			"address in at port 22. Then restart it, and type the passphrase of its disk.\nAre " +
@@ -522,7 +526,8 @@ func TestNothingChangedSinceThatDay(t *testing.T) {
 	one.desk.Ages()
 	printed, err := one.puts("lap", "yes\n2026-12-30\nyes\n")
 	if err != nil || !strings.HasSuffix(printed, outNow+printed[strings.Index(printed,
-		"To bring"):strings.Index(printed, day)]+day+looking+"\nNothing in your folder changed since "+
+		"To bring"):strings.Index(printed, day)]+day+looking+"\nNothing in your folder changed "+
+		"since "+
 		"2026-12-30.\n"+byHome+enters) {
 		t.Fatalf("it says\n%s: %v", printed, err)
 	}
@@ -652,7 +657,8 @@ func TestAFolderWithNoHistoryLosesTheDevice(t *testing.T) {
 	one.says("yes\n2026-12-30\nyes\n", shown+lapKey+strings.ReplaceAll(lapKey, "alice", "bob")+
 		"This folder has no history yet: only your stick still has them.\n"+yesNow+
 		"\nlap is out. The history of the folder begins in some minutes.\n"+day+looking+
-		"\nflake.lock says whose code your machines run. It may have changed since 2026-12-30, and "+
+		"\nflake.lock says whose code your machines run. It may have changed since 2026-12-30, "+
+		"and "+
 		"nobody can judge it by eye, so it is made again: it holds the newest monadOS, "+
 		"bbbbbbbbbbbb of 2027-01-01.\n"+
 		"\nThis machine does not know how your folder was before 2026-12-30. It holds these, with "+
@@ -805,10 +811,13 @@ func departs(t *testing.T, files map[string]string) *departure {
 			"[ ! -e " + leaves.plan + ".slow ] || sleep 1; cat " + leaves.plan + " ;; run*) mv " +
 			leaves.plan + ".next " + leaves.plan + "; [ ! -e " + leaves.plan + ".sealed ] || cp " +
 			leaves.plan + ".sealed " + one.given.tree() + "/" + secret + " ;; *'flake update'*) " +
-			"[ -e " + leaves.plan + ".lock ] || { echo 'error: unable to download' >&2; exit 1; }; " +
+			"[ -e " + leaves.plan + ".lock ] || { echo 'error: unable to download' >&2; exit 1; " +
+			"}; " +
 			"for last; do :; done; cp " + leaves.plan + ".lock \"${last#path:}/flake.lock\" ;; " +
-			"*users.users*) cd " + one.given.tree() + "; printf '[\"%s\"]' \"$(cat people/*/*.nix " +
-			"hosts/*/*.nix devices/*.json | tr '\"{}[]:,;=\\n' ' ')\" ;; *) for last; do :; done; " +
+			"*users.users*) cd " + one.given.tree() + "; printf '[\"%s\"]' \"$(cat " +
+			"people/*/*.nix " +
+			"hosts/*/*.nix devices/*.json | tr '\"{}[]:,;=\\n' ' ')\" ;; *) for last; do :; " +
+			"done; " +
 			"folder=${last#path:}; folder=${folder%%#*}; ! grep -q -r BROKEN \"$folder\" || " +
 			"grep -q eeee \"$folder/flake.lock\" || { echo 'error: why' >&2; " +
 			"exit 1; }; echo " + one.given.Kept + " ;; esac",
@@ -847,24 +856,6 @@ func departs(t *testing.T, files map[string]string) *departure {
 	return leaves
 }
 
-// puts is put-out with what a person types.
-func (one *departure) puts(name, words string) (string, error) {
-	one.t.Helper()
-
-	err := errors.Join(os.WriteFile(one.log, nil, files), os.RemoveAll(one.plan+".installed"))
-	if err != nil {
-		one.t.Fatal(err)
-	}
-	var printed bytes.Buffer
-	one.given.names = nil
-	if name != "" {
-		one.given.names = []string{name}
-	}
-	err = one.given.expels(one.t.Context(), bufio.NewReader(strings.NewReader(words)), &printed)
-
-	return printed.String(), err
-}
-
 // finds is the lock with the newest release that a network gives, or no network.
 func (one *departure) finds(lock string) {
 	one.t.Helper()
@@ -878,7 +869,23 @@ func (one *departure) finds(lock string) {
 	}
 }
 
-// installed is each file of the folder that the servers were made of in the last round, or none when
+// gives is each file that the other devices are given.
+func (one *departure) gives() map[string]string {
+	one.t.Helper()
+
+	held := make(map[string]string)
+	for file := range strings.SplitSeq(one.desk.Git("ls-tree", "-r", "-z", "--name-only", given),
+		"\x00") {
+		if file != "" {
+			held[file] = one.desk.Shell("git show '" + given + ":" + file + "'")
+		}
+	}
+
+	return held
+}
+
+// installed is each file of the folder that the servers were made of in the last round, or none
+// when
 // there was none.
 func (one *departure) installed() map[string]string {
 	one.t.Helper()
@@ -901,19 +908,22 @@ func (one *departure) installed() map[string]string {
 	return held
 }
 
-// gives is each file that the other devices are given.
-func (one *departure) gives() map[string]string {
+// puts is put-out with what a person types.
+func (one *departure) puts(name, words string) (string, error) {
 	one.t.Helper()
 
-	held := make(map[string]string)
-	for file := range strings.SplitSeq(one.desk.Git("ls-tree", "-r", "-z", "--name-only", given),
-		"\x00") {
-		if file != "" {
-			held[file] = one.desk.Shell("git show '" + given + ":" + file + "'")
-		}
+	err := errors.Join(os.WriteFile(one.log, nil, files), os.RemoveAll(one.plan+".installed"))
+	if err != nil {
+		one.t.Fatal(err)
 	}
+	var printed bytes.Buffer
+	one.given.names = nil
+	if name != "" {
+		one.given.names = []string{name}
+	}
+	err = one.given.expels(one.t.Context(), bufio.NewReader(strings.NewReader(words)), &printed)
 
-	return held
+	return printed.String(), err
 }
 
 // reads is who has to read the secrets, now and after each run of their command.

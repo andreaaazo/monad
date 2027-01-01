@@ -54,9 +54,10 @@ def host(role: str, system: str) -> str:
 
 
 def release(desk: Pc, place: str, words: str) -> None:
+    flake = f'{{ outputs = _: {{ is = "{words}"; }}; }}'
     desk.machine.succeed(
         f"mkdir --parents {place}",
-        f"echo '{{ outputs = _: {{ is = \"{words}\"; }}; }}' >{place}/flake.nix",
+        f"echo {shlex.quote(flake)} >{place}/flake.nix",
     )
 
 
@@ -120,9 +121,7 @@ def steal(desk: Pc, keys: dict[str, str]) -> None:
     person = f"people/{desk.person}/person.nix"
     theirs = written({**keys, "other": keys["lap"][:-4] + "AAAA"})
     for place, content in ((LOCK, json.dumps(lock)), (person, theirs)):
-        desk.runs(
-            f"printf %s {shlex.quote(content)} >~/{Path(place).name}.lap"
-        )
+        desk.runs(f"printf %s {shlex.quote(content)} >~/{Path(place).name}.lap")
     add = " && ".join(
         f"git update-index --add --cacheinfo"
         f" 100644,$(git hash-object -w ~/{Path(place).name}.lap),{place}"

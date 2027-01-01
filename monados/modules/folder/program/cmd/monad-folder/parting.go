@@ -28,6 +28,7 @@ const (
 	readersWord = "readers"
 
 	hosts   = "hosts/"
+	inJSON  = ".json"
 	machine = "/host.nix"
 	people  = "people/"
 	person  = "/person.nix"
@@ -168,12 +169,15 @@ func (state *state) loses(
 		if err := state.nix.Read(ctx, content, &says); err != nil {
 			return err
 		}
-		held, _ := says[sshKeys].(map[string]any)
+		held, isSet := says[sshKeys].(map[string]any)
+		if !isSet {
+			return nil
+		}
 		count := len(held)
 		maps.DeleteFunc(held, func(key string, public any) bool {
-			is, _ := public.(string)
+			is, isText := public.(string)
 
-			return slices.Contains(names, name+"/"+key) || slices.Contains(publics, is)
+			return slices.Contains(names, name+"/"+key) || isText && slices.Contains(publics, is)
 		})
 		if len(held) == count {
 			return nil
@@ -202,7 +206,7 @@ func (state *state) machines(ctx context.Context, goes string, found *parting) e
 // parts is what the folder says of a device that goes out.
 func (state *state) parts(ctx context.Context, name string) (*parting, error) {
 	found := &parting{Devices: make(map[string]string), Host: state.Host}
-	err := state.each(ctx, device.Folder, ".json", func(name string, content []byte) error {
+	err := state.each(ctx, device.Folder, inJSON, func(name string, content []byte) error {
 		found.Devices[name] = device.Kind(content)
 
 		return nil
@@ -225,7 +229,7 @@ func (state *state) parts(ctx context.Context, name string) (*parting, error) {
 		err = state.machines(ctx, name, found)
 	}
 	if err == nil && !found.Wrote {
-		said, saidErr := state.Said(ctx, name)
+		said, saidErr := state.Versions(ctx, name)
 		found.Wrote, err = slices.ContainsFunc(said, func(content []byte) bool {
 			return device.Kind(content) == device.Writes
 		}), saidErr

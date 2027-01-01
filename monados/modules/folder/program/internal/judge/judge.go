@@ -23,6 +23,8 @@ import (
 )
 
 const (
+	apply  = "--apply"
+	inJSON = "--json"
 	output = "nixosConfigurations"
 	whole  = "the folder"
 	system = ".config.system.build.toplevel.outPath"
@@ -51,6 +53,23 @@ type Judge struct {
 	Home string
 }
 
+// Enters is each public key of SSH that a machine of a folder lets in, whoever it lets in by it.
+func (judge *Judge) Enters(ctx context.Context, folder, machine string) ([]string, error) {
+	nix := judge.evaluates()
+	told, err := nix.Output(ctx, nil, inJSON, "path:"+folder+"#"+output+"."+machine+users,
+		apply, enters)
+	if err != nil {
+		return nil, explain(machine, err)
+	}
+
+	var keys []string
+	if err = json.Unmarshal(told, &keys); err != nil {
+		return nil, fmt.Errorf("who enters %s: %w", machine, err)
+	}
+
+	return keys, nil
+}
+
 // Keeps is the system that this machine keeps: the one of its last nh os switch.
 func (judge *Judge) Keeps() (string, error) {
 	kept, err := filepath.EvalSymlinks(judge.Kept)
@@ -65,10 +84,10 @@ func (judge *Judge) Keeps() (string, error) {
 // each takes hundreds of MiB. Nix reads what the lock of the folder holds and nothing more: an
 // input that it lacks may be any place of this machine.
 func (judge *Judge) Makes(ctx context.Context, folder string) (map[string]string, error) {
-	nix := judge.asks(judge.Home, "eval", "--read-only", "--no-update-lock-file", "--no-eval-cache")
+	nix := judge.evaluates()
 	flake := "path:" + folder + "#" + output
 
-	listed, err := nix.Output(ctx, nil, "--json", flake, "--apply", "builtins.attrNames")
+	listed, err := nix.Output(ctx, nil, inJSON, flake, apply, "builtins.attrNames")
 	if err != nil {
 		return nil, explain(whole, err)
 	}
@@ -90,8 +109,9 @@ func (judge *Judge) Makes(ctx context.Context, folder string) (map[string]string
 	return systems, nil
 }
 
-// Renews moves an input of a folder, with all that it brings, to the newest at its address. Nix gets
-// a home for this alone: with no network it would give the newest that it heard of there before, and
+// Renews moves an input of a folder, with all that it brings, to the newest at its address. Nix
+// gets a home for this alone: with no network it would give the newest that it heard of there
+// before, and
 // call it the newest.
 func (judge *Judge) Renews(ctx context.Context, folder, input string) (err error) {
 	home, err := os.MkdirTemp("", "renews-*")
@@ -108,23 +128,6 @@ func (judge *Judge) Renews(ctx context.Context, folder, input string) (err error
 	return nil
 }
 
-// Enters is each public key of SSH that a machine of a folder lets in, whoever it lets in by it.
-func (judge *Judge) Enters(ctx context.Context, folder, machine string) ([]string, error) {
-	nix := judge.asks(judge.Home, "eval", "--read-only", "--no-update-lock-file", "--no-eval-cache")
-	told, err := nix.Output(ctx, nil, "--json", "path:"+folder+"#"+output+"."+machine+users,
-		"--apply", enters)
-	if err != nil {
-		return nil, explain(machine, err)
-	}
-
-	var keys []string
-	if err = json.Unmarshal(told, &keys); err != nil {
-		return nil, fmt.Errorf("who enters %s: %w", machine, err)
-	}
-
-	return keys, nil
-}
-
 // asks is Nix with nothing of the shell that started this program.
 func (judge *Judge) asks(home string, words ...string) *command.Command {
 	return &command.Command{
@@ -134,6 +137,12 @@ func (judge *Judge) asks(home string, words ...string) *command.Command {
 			[]string{"--extra-experimental-features", "nix-command flakes"}, words,
 		),
 	}
+}
+
+// evaluates is a Nix that changes nothing, and no lock.
+func (judge *Judge) evaluates() *command.Command {
+	return judge.asks(judge.Home, "eval", "--read-only", "--no-update-lock-file",
+		"--no-eval-cache")
 }
 
 // Wrong is a machine, or the folder, that does not evaluate, and why.

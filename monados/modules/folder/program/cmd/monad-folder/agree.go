@@ -30,10 +30,11 @@ const (
 	comesIn   = ": comes in"
 )
 
-// settles agrees with the owner on one tree, which is then the folder of each device, and the one that
-// the secrets and the servers work on. Nothing was done to either before.
+// settles agrees with the owner on one tree, which is then the folder of each device, and what the
+// secrets and the servers are made of. Nothing was done to either before.
 func (one *exit) settles(ctx context.Context) error {
-	word := &asking{leaving: leaving{Keys: one.Went, Name: one.name}}
+	word := &asking{}
+	word.Keys, word.Name = one.Went, one.name
 	if one.Wrote || len(one.Went) > 0 {
 		day, err := one.day(ctx)
 		if err != nil {
@@ -43,24 +44,29 @@ func (one *exit) settles(ctx context.Context) error {
 			one.since, word.Since = day.Format(time.DateOnly), day.Unix()
 		}
 	}
-	for {
-		isSure, err := one.shown(ctx, word)
-		if err != nil || !isSure {
+	isGiven, err := false, error(nil)
+	for err == nil && !isGiven {
+		if err = one.shown(ctx, word); err != nil {
 			return one.stays(err)
 		}
-		isSame := false
-		err = one.tells(context.WithoutCancel(ctx), approvesWord, &approval{
-			Ground: one.seen.Ground, Name: one.name, Tree: one.seen.Tree, Whole: one.since != "",
-		}, &isSame)
-		if err != nil || isSame {
-			one.Servers = one.seen.Servers
-
-			return err
-		}
-		if err = one.prints("\nYour folder changed while you were reading: look again.\n"); err != nil {
-			return err
-		}
+		isGiven, err = one.approves(ctx)
 	}
+	one.Servers = one.seen.Servers
+
+	return err
+}
+
+// approves makes the tree that the owner saw the folder of each device, unless the folder is not
+// the one that they saw any more.
+func (one *exit) approves(ctx context.Context) (isGiven bool, err error) {
+	err = one.tells(context.WithoutCancel(ctx), approvesWord, &approval{
+		Ground: one.seen.Ground, Name: one.name, Tree: one.seen.Tree, Whole: one.since != "",
+	}, &isGiven)
+	if err == nil && !isGiven {
+		err = one.prints("\nYour folder changed while you were reading: look again.\n")
+	}
+
+	return isGiven, err
 }
 
 // day asks since when it may have been of someone else. It is zero for never.
@@ -78,44 +84,54 @@ func (one *exit) day(ctx context.Context) (time.Time, error) {
 	return day, nil
 }
 
-// shown is a tree that the owner sees, until they say yes or no. Each file that they want as it was
-// makes another one.
-func (one *exit) shown(ctx context.Context, word *asking) (bool, error) {
-	for {
-		if one.since != "" {
-			err := one.prints("\nLooking at your folder, some minutes at most.\n")
-			if err != nil {
-				return false, err
-			}
+// shown is a tree that the owner says yes to, or an error. Each file that they want as it was makes
+// another one.
+func (one *exit) shown(ctx context.Context, word *asking) error {
+	err := one.offers(ctx, word)
+	for err == nil && len(one.seen.Changed) > 0 {
+		typed, failed := one.asks(ctx, one.lists()...)
+		if failed != nil {
+			return failed
 		}
-		one.seen = &offer{}
-		if err := one.tells(ctx, offersWord, word, one.seen); err != nil {
-			return false, errors.Join(err, ctx.Err())
-		}
-		if one.seen.Tree == "" {
-			return false, one.keyless()
-		}
-		if len(one.seen.Changed) == 0 {
-			return one.seen.Wrong == "", errors.Join(one.prints(one.same()...), one.broken(yes))
-		}
-		typed, err := one.asks(ctx, one.lists()...)
-		if err != nil {
-			return false, err
-		}
-		if typed == yes && one.seen.Wrong == "" {
-			return true, nil
+		if typed == yes {
+			return one.broken()
 		}
 		back := one.picks(typed)
 		if len(back) == 0 {
-			return false, one.broken(typed)
+			return errStopped
 		}
 		word.Back = append(word.Back, back...)
+		err = one.offers(ctx, word)
 	}
+	if err != nil {
+		return err
+	}
+
+	return errors.Join(one.prints(one.same()...), one.broken())
 }
 
-// stays is the end of a put-out with nothing opened and no server updated.
+// offers is the tree for what the owner said so far.
+func (one *exit) offers(ctx context.Context, word *asking) error {
+	if one.since != "" {
+		err := one.prints("\nLooking at your folder, some minutes at most.\n")
+		if err != nil {
+			return err
+		}
+	}
+	one.seen = &offer{}
+	if err := one.tells(ctx, offersWord, word, one.seen); err != nil {
+		return errors.Join(err, ctx.Err())
+	}
+	if one.seen.Tree == "" {
+		return one.keyless()
+	}
+
+	return nil
+}
+
+// stays is the end of a put-out with nothing opened and no server updated, for a no and a stop.
 func (one *exit) stays(err error) error {
-	if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, errStopped) {
+	if !errors.Is(err, context.Canceled) && !errors.Is(err, errStopped) {
 		return err
 	}
 
@@ -123,24 +139,24 @@ func (one *exit) stays(err error) error {
 		"it, type again: sudo monad-folder put-out ", notice.Typed(one.name))
 }
 
-// broken is a yes to a tree of which nothing can be made.
-func (one *exit) broken(typed string) error {
-	if typed != yes || one.seen.Wrong == "" {
+// broken is a yes to a tree of which nothing can be made, or nothing for one that is whole.
+func (one *exit) broken() error {
+	if one.seen.Wrong == "" {
 		return nil
 	}
 
 	return stop("nothing can be made of it: ", one.seen.Wrong, ". Your key stays closed, and no ",
-		"server is updated. Mend it in ", one.given.Folder, ", then type again: sudo monad-folder ",
-		"put-out ", notice.Typed(one.name))
+		"server is updated. Mend it in ", one.given.Folder, ", then type again: sudo ",
+		"monad-folder put-out ", notice.Typed(one.name))
 }
 
 // keyless is a lock that nobody can trust, and no other one.
 func (one *exit) keyless() error {
-	return stop("flake.lock says whose code your machines run, and who had ", one.name, " may have ",
-		"written it. This machine knows none of before ", one.since, ", and the newest monadOS ",
-		"does not come: ", one.seen.Renewed.Late, ". Your key stays closed, and no server is ",
-		"updated. Once that is mended, type again: sudo monad-folder put-out ",
-		notice.Typed(one.name))
+	return stop("flake.lock says whose code your machines run, and who had ", one.name,
+		" may have written it. This machine knows none of before ", one.since,
+		", and the newest monadOS does not come: ", one.seen.Renewed.Late,
+		". Your key stays closed, and no server is updated. Once that is mended, type again: ",
+		"sudo monad-folder put-out ", notice.Typed(one.name))
 }
 
 // same is what the owner reads of a tree with nothing to look at.
@@ -160,17 +176,7 @@ func (one *exit) same() []string {
 // lists is each file to look at, what decides most first, and the question.
 func (one *exit) lists() []string {
 	seen := one.seen
-	words := one.renewed()
-	switch {
-	case one.since == "":
-		words = append(words, "\n", one.name, " wrote these itself, and they stay. If one may be of ",
-			"someone else, type no, then this again with the day:\n")
-	case seen.Base == "":
-		words = append(words, "\nThis machine does not know how your folder was before ", one.since,
-			". It holds these, with what you are writing: look at each.\n")
-	default:
-		words = append(words, "\nChanged in your folder since ", one.since, ", by whoever:\n")
-	}
+	words := append(one.renewed(), one.heads()...)
 	for at, file := range one.ordered() {
 		words = append(words, fmt.Sprintf("%4d  ", at+1), notice.Shown(file), decides(file))
 		if slices.Contains(seen.Mine, file) {
@@ -179,16 +185,12 @@ func (one *exit) lists() []string {
 		words = append(words, "\n")
 	}
 	if seen.WentBack {
-		words = append(words, "The clock of this machine was wrong once before that day, so more may ",
-			"be listed than changed since.\n")
-	}
-	if seen.Base != "" {
-		words = append(words, "To see how, type in another terminal, in ", one.given.Folder,
-			": git diff --text ", seen.Base[:shortest], " ", seen.Tree[:shortest], "\n")
+		words = append(words, "The clock of this machine was wrong once before that day, so more ",
+			"may be listed than changed since.\n")
 	}
 	for _, server := range seen.Moved {
-		words = append(words, server.How, ". If that is not your work, have its file in devices/ back. ",
-			"Else it is left to you.\n")
+		words = append(words, server.How, ". If that is not your work, have its file in devices/ ",
+			"back. Else it is left to you.\n")
 	}
 	if seen.Wrong != "" {
 		words = append(words, "Nothing can be made of it so: ", seen.Wrong, "\n")
@@ -197,8 +199,28 @@ func (one *exit) lists() []string {
 		return append(words, "Is it all as you want it? Type yes: ")
 	}
 
-	return append(words, "Is it all as you want it? Type yes, or the numbers of those to have back ",
-		"as they were, as 1 3: ")
+	return append(words, "To see how, type in another terminal, in ", one.given.Folder,
+		": git diff --text ", seen.Base[:shortest], " ", seen.Tree[:shortest],
+		"\nIs it all as you want it? Type yes, or the numbers of those to have back as they were, ",
+		"as 1 3: ")
+}
+
+// heads says what the list is of.
+func (one *exit) heads() []string {
+	switch {
+	case one.since == "":
+		return []string{
+			"\n", one.name, " wrote these itself, and they stay. If one may be of someone else, ",
+			"type no, then this again with the day:\n",
+		}
+	case one.seen.Base == "":
+		return []string{
+			"\nThis machine does not know how your folder was before ", one.since,
+			". It holds these, with what you are writing: look at each.\n",
+		}
+	default:
+		return []string{"\nChanged in your folder since ", one.since, ", by whoever:\n"}
+	}
 }
 
 // ordered is each file of the list, at its number.
@@ -242,9 +264,16 @@ func (one *exit) renewed() []string {
 		", and nobody can judge it by eye, so it is made again: ",
 	}
 	if lock.Late != "" {
-		return append(words, "it is the one of before, with the monadOS ", released(lock), ", as the ",
-			"newest does not come: ", lock.Late, ". A machine that has a newer one goes back to ",
-			"that, until you update it.\n")
+		return append(
+			words,
+			"it is the one of before, with the monadOS ",
+			released(lock),
+			", as the ",
+			"newest does not come: ",
+			lock.Late,
+			". A machine that has a newer one goes back to ",
+			"that, until you update it.\n",
+		)
 	}
 	words = append(words, "it holds the newest monadOS, ", released(lock))
 	if one.seen.Base == "" {
@@ -252,8 +281,11 @@ func (one *exit) renewed() []string {
 	}
 	words = append(words, ", and all else as it was")
 	if slices.Contains(one.seen.Changed, "flake.nix") {
-		words = append(words, ". It takes that from where flake.nix says, which changed too: look at ",
-			"that one first")
+		words = append(
+			words,
+			". It takes that from where flake.nix says, which changed too: look at ",
+			"that one first",
+		)
 	}
 
 	return append(words, ".\n")

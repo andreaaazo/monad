@@ -29,7 +29,8 @@ const (
 	confirm = "Within ten minutes of its return enter again, and do what the greeting says. Once " +
 		"all of it works, take the version before away there:\n  sudo monad-boot retire\n  sudo " +
 		"nix-env --profile /nix/var/nix/profiles/system --delete-generations old\n"
-	takes = " takes the version that your folder makes now. It asks your password there twice: to " +
+	takes = " takes the version that your folder makes now. It asks your password there twice: " +
+		"to " +
 		"try it, then to keep it.\n"
 )
 

@@ -34,6 +34,17 @@ type Ground struct {
 	Here string `json:"here"`
 }
 
+// Approval is a state that the owner said yes to.
+type Approval struct {
+	Ground
+
+	// State is that one, and Subject what the history says of it.
+	State   string
+	Subject string
+	// Whole says that the state holds what the owner is writing as well: else that stays on top.
+	Whole bool
+}
+
 // Renewed is a state with a lock that nobody else wrote.
 type Renewed struct {
 	// State is that state, or none when no such lock is known.
@@ -95,16 +106,14 @@ func (look *Look) Renews(ctx context.Context, state string, trusted []byte) (*Re
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
-	if err != nil && old == nil {
+	if old == nil && err != nil {
 		return &Renewed{Late: err.Error()}, nil
 	}
 	if old == nil {
 		return newest, nil
 	}
-	late := ""
-	if err != nil {
-		late = err.Error()
-	} else if late, err = look.Refuses(ctx, newest.State); err != nil || late == "" {
+	late, err := look.why(ctx, newest, err)
+	if err != nil || late == "" {
 		return newest, err
 	}
 	state, err = look.History.With(ctx, state, map[string][]byte{history.Lock: trusted})
@@ -112,53 +121,63 @@ func (look *Look) Renews(ctx context.Context, state string, trusted []byte) (*Re
 	return &Renewed{Late: late, Release: old, State: state}, err
 }
 
-// Becomes makes the folder a state that its owner approved, and gives it to the others. With
-// whole, the state holds what the owner is writing as well: else that stays on top of it.
-func (look *Look) Becomes(
-	ctx context.Context,
-	ground *Ground,
-	state, subject string,
-	whole bool,
-) error {
-	files, err := look.History.Changed(ctx, ground.Here, state)
+// why is why the newest release is not taken, or nothing.
+func (look *Look) why(ctx context.Context, newest *Renewed, failed error) (string, error) {
+	if failed != nil {
+		return failed.Error(), nil
+	}
+
+	return look.Refuses(ctx, newest.State)
+}
+
+// Becomes makes the folder a state that its owner approved, and gives it to the others.
+func (look *Look) Becomes(ctx context.Context, yes *Approval) error {
+	files, err := look.History.Changed(ctx, yes.Here, yes.State)
 	if err != nil {
 		return err
 	}
-	if ground.Last == "" && len(files) == 0 {
-		return nil
+	if yes.Last == "" {
+		return look.becomesAlone(ctx, yes, files)
 	}
-	if ground.Last == "" {
-		contents := make(map[string][]byte, len(files))
-		for _, file := range files {
-			if contents[file], err = look.History.Content(ctx, state, file); err != nil {
-				return err
-			}
-		}
-
-		return look.clears(ctx, ground.Here, contents)
-	}
-	news, err := look.History.Changed(ctx, ground.Last, state)
-	if err != nil || len(news) == 0 && (!whole || len(files) == 0) {
+	news, err := look.History.Changed(ctx, yes.Last, yes.State)
+	if err != nil || len(news) == 0 && (!yes.Whole || len(files) == 0) {
 		return err
 	}
 	now, err := look.now(ctx)
 	if err != nil {
 		return err
 	}
-	if whole {
-		now.here = ground.Here
+	if yes.Whole {
+		now.here = yes.Here
 	}
 
 	return explained(look.bring(ctx, &taking{from: look.Host, now: now}, &gift{
-		parents: []string{ground.Last}, state: state, whole: whole,
+		parents: []string{yes.Last}, state: yes.State, whole: yes.Whole,
 		signs: func(ctx context.Context) (string, error) {
 			if len(news) == 0 {
-				return ground.Last, nil
+				return yes.Last, nil
 			}
 
-			return look.History.Record(ctx, state, subject, ground.Last)
+			return look.History.Record(ctx, yes.State, yes.Subject, yes.Last)
 		},
 	}))
+}
+
+// becomesAlone is the same for a folder with no history yet.
+func (look *Look) becomesAlone(ctx context.Context, yes *Approval, files []string) error {
+	if len(files) == 0 {
+		return nil
+	}
+	contents := make(map[string][]byte, len(files))
+	for _, file := range files {
+		content, err := look.History.Content(ctx, yes.State, file)
+		if err != nil {
+			return err
+		}
+		contents[file] = content
+	}
+
+	return look.clears(ctx, yes.Here, contents)
 }
 
 // newest is a state with the newest monadOS at the address of its flake.nix, on that lock.
@@ -171,7 +190,7 @@ func (look *Look) newest(
 	if err != nil {
 		return nil, err
 	}
-	copied, err := os.MkdirTemp(look.State, "judged-*")
+	copied, err := os.MkdirTemp(look.State, copies)
 	if err != nil {
 		return nil, err
 	}

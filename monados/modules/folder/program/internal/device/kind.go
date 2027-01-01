@@ -13,7 +13,8 @@ import (
 // Writes is a device that signs changes, in the words of its owner.
 const Writes = "a machine that writes the folder"
 
-// Keys is each key of a device that its file says: first the one by which it signs, or none there. It
+// Keys is each key of a device that its file says: first the one by which it signs, or none there.
+// It
 // reads also a file that the program does not know.
 func Keys(content []byte) (signs string, others []string) {
 	var says struct {

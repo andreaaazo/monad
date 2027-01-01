@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:cyclop,funlen,goconst,maintidx // Names and fixtures are the specification.
+//nolint:cyclop,funlen,gocognit,goconst,maintidx // Names and fixtures are the specification.
 package look_test
 
 import (
@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
@@ -21,7 +22,8 @@ const (
 	below  = "copied/door.nix"
 )
 
-// TestALockThatSomeoneElseMayHaveWrittenCountsForNothing is each lock of before, with a network, with
+// TestALockThatSomeoneElseMayHaveWrittenCountsForNothing is each lock of before, with a network,
+// with
 // none, and with a release of which no machine can be made.
 func TestALockThatSomeoneElseMayHaveWrittenCountsForNothing(t *testing.T) {
 	t.Parallel()
@@ -141,7 +143,9 @@ func TestTheFolderBecomesWhatItsOwnerApproved(t *testing.T) {
 		}
 		tree, err := desk.one.History.With(t.Context(), from, files)
 		if err == nil {
-			err = desk.one.Becomes(t.Context(), ground, tree, "desk keeps it", whole)
+			err = desk.one.Becomes(t.Context(), &look.Approval{
+				Ground: *ground, State: tree, Subject: "desk keeps it", Whole: whole,
+			})
 		}
 		if err != nil {
 			t.Fatal(err)
@@ -159,7 +163,8 @@ func TestTheFolderBecomesWhatItsOwnerApproved(t *testing.T) {
 		t.Fatalf("the folder holds %v, and it is given\n%s", desk.all(), desk.Git("log", "-1",
 			"--stat", shared))
 	}
-	if bed.hears(desk); bed.Read("notes") != "half a word\n" || !bed.holds("flake.nix", "mine") {
+	bed.hears(desk)
+	if bed.Read("notes") != "half a word\n" || !bed.holds("flake.nix", "mine") {
 		t.Fatalf("bed holds %v", bed.all())
 	}
 
@@ -196,7 +201,9 @@ func TestAFolderWithNoHistoryBecomesItToo(t *testing.T) {
 		lock: []byte("newest\n"), lostHost: nil,
 	})
 	if err == nil {
-		err = desk.one.Becomes(t.Context(), ground, tree, "desk keeps it", true)
+		err = desk.one.Becomes(t.Context(), &look.Approval{
+			Ground: *ground, State: tree, Subject: "desk keeps it", Whole: true,
+		})
 	}
 	if err != nil || desk.Read(lock) != "newest\n" || desk.is("hosts/lost") || !desk.is(lost) {
 		t.Fatalf("it holds %v: %v", desk.all(), err)

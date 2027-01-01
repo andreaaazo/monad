@@ -55,12 +55,13 @@ func TestMain(m *testing.M) {
 	}
 }
 
-// thenStops is a person who types a word, and stops the program a moment later, or once something is
+// thenStops is a person who types a word, and stops the program a moment later, or once something
+// is
 // so.
 type thenStops struct {
 	stop func()
-	word string
 	once func() bool
+	word string
 }
 
 // Read is that word.
