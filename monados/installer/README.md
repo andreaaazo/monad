@@ -198,8 +198,8 @@ These steps replace those of [Install](#install), and call them by number. Read 
    - for a PC with no UEFI, two of those disks that are SATA, and not "4Kn": BIOS starts from no NVMe, eMMC
      or SD card. With one alone, once it dies the server does not start again in that PC;
    - a screen and a keyboard for the day, and a USB cable that carries a stick away from the server;
-   - three USB sticks: one for the ISO and one that stays with the server for good, both erased, and one that you keep
-     away from the PC;
+   - three USB sticks: one for the ISO and one that stays with the server for good, of two brands or models, both
+     erased, and one that you keep away from the PC;
    - paper, a pen, and your phone for a photo.
 4. On your PC make two SSH keys, for your servers alone, each with a passphrase. If a command asks
    whether to overwrite a file, answer `n`, and give another name:

@@ -46,6 +46,7 @@ func TestRunExplainsHowToUseIt(t *testing.T) {
 		"":                  exitUsage,
 		"install":           exitUsage,
 		"erase trial":       exitUsage,
+		"erase":             exitUsage,
 		"install trial now": exitUsage,
 		"open trial":        exitUsage,
 	} {
@@ -86,7 +87,11 @@ func TestEachActionStartsWithItsOwnStep(t *testing.T) {
 				Target:  t.TempDir(),
 				Working: t.TempDir() + "/monad",
 			}, mute{}, mute{}, slog.New(slog.DiscardHandler))
-			told := fmt.Sprint(choose(started, action)(t.Context(), host))
+			arguments := []string{action, host}
+			if action == openAction {
+				arguments = arguments[:1]
+			}
+			told := fmt.Sprint(choose(arguments)(started, t.Context(), host))
 			isOpen := strings.Contains(told, "again: installer open")
 			if !strings.HasPrefix(told, first) || isOpen != (action == openAction) {
 				t.Errorf("%s fails with %q, want %q", action, told, first)
