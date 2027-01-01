@@ -23,7 +23,7 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 - The system: `md_system`, RAID1 over dm-integrity on each disk (`integrity-system-<n>`,
   crc32c, 4096-byte sectors), then LUKS `system`, then btrfs with the subvolumes of
   `system.nix`. Active on the fast disks and the partner, a spare on every other (ADR 0041).
-  Its journal stays in RAM: 8 MiB with two fast disks, else 64 (ADR 0253).
+  Its journal stays in RAM: 8 MiB, but 64 on a hard disk in use (ADR 0287).
 - The fast data, `@fast` at `/persist/fast`, by `fastStack`: `md` puts `md_fast` over
   `integrity-fast-<n>`, the partner's too, under LUKS `fast`; `btrfs`, btrfs RAID1 over
   LUKS `fast-<n>` on each `data-<n>`. A server alone is `md`: a second disk joins it.
