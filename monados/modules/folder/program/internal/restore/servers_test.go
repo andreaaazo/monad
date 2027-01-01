@@ -49,7 +49,8 @@ const renews = "Its flake.lock is not the one of the stick. Before anything else
 	"update monad --flake path:."
 
 // offline is what is said of a copy that is named by its file.
-const offline = "\nNo server was asked whether it has a newer one."
+const offline = "\nNo server was asked whether it has a newer one. To see, type the command " +
+	"with the stick alone in an empty folder: today, and before you copy this folder to the stick."
 
 // stays is what is said when a server had more.
 const stays = "A server has changes that this one lacks. Nothing of them is taken.\nTo read " +
@@ -198,21 +199,30 @@ func TestAsksOfEachWayToOneOfAServer(t *testing.T) {
 // TestTheDayIsTheOneWhereTheyParted is a PC that someone had for a while, and the owner has back:
 // the stick went on from another since, and its day is too late to think of that one.
 func TestTheDayIsTheOneWhereTheyParted(t *testing.T) {
+	today := time.Now().Format(time.DateOnly)
+	for day, since := range map[string]string{"2026-03-01": "2026-03-01", "2099-01-01": today} {
+		stick := parts(t, day)
+		stick.takes(t.TempDir(), "")
+		if !strings.Contains(stick.asked, "desk changed it on "+today+".") ||
+			!strings.Contains(stick.asked, "\nSince "+since+", may someone") {
+			t.Errorf("by a clock of %s it asks %q", day, stick.asked)
+		}
+	}
+}
+
+// TestABeginningThatCameInSinceHasNoDay is a PC that kept a folder of its own before it joined: who
+// had it then is asked for too.
+func TestABeginningThatCameInSinceHasNoDay(t *testing.T) {
 	stick, desk, server := served(t)
+	stick.copies(desk, early)
 	bed := live(t, "bed")
-	desk.lets(bed)
-	desk.signedOn("2026-03-01")
-	bed.follows(desk)
 	bed.Write("flake.nix", "of a thief\n")
 	bed.gives()
-	desk.Write("only/desk", "of desk\n")
-	desk.gives()
-	stick.copies(desk, early)
-	bed.joins(desk)
-	server.holds(bed)
+	desk.lets(bed)
+	desk.joins(bed, "--allow-unrelated-histories", "--strategy-option=ours")
+	server.holds(desk)
 	stick.takes(t.TempDir(), "")
-	if today := time.Now().Format(time.DateOnly); !strings.Contains(stick.asked, "desk changed it "+
-		"on "+today+".") || !strings.Contains(stick.asked, "\nSince 2026-03-01, may someone") {
+	if !strings.Contains(stick.asked, "\nSince the first day, may someone") {
 		t.Errorf("it asks %q", stick.asked)
 	}
 }
@@ -446,6 +456,26 @@ func TestTheOwnerChoosesBetweenAStickAndAServer(t *testing.T) {
 		!strings.HasSuffix(strings.Join(said, "\n"), ": "+name+"."+offline) {
 		t.Errorf("of one copy it says %q: %v", said, err)
 	}
+}
+
+// parts is a stick that went on from a change of that day, and a server that holds both sides.
+func parts(t *testing.T, day string) *stick {
+	t.Helper()
+
+	stick, desk, server := served(t)
+	bed := live(t, "bed")
+	desk.lets(bed)
+	desk.signedOn(day)
+	bed.follows(desk)
+	bed.Write("flake.nix", "of a thief\n")
+	bed.gives()
+	desk.Write("only/desk", "of desk\n")
+	desk.gives()
+	stick.copies(desk, early)
+	bed.joins(desk)
+	server.holds(bed)
+
+	return stick
 }
 
 // robbed is a PC that was stolen with its session open after the stick was last in: who has it

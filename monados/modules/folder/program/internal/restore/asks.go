@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
@@ -38,9 +39,10 @@ Anything else takes %[8]s: `
 	choice = "none of them, and says how to choose"
 	lacks  = "What only the stick has is not in it. To see that, type the command again in an " +
 		"empty folder, with this in place of the stick: "
-	offline = "No server was asked whether it has a newer one."
-	older   = "It is older than the copy of the stick, and lacks what changed after it: "
-	renews  = "Its flake.lock is not the one of the stick. Before anything else take the newest " +
+	offline = "No server was asked whether it has a newer one. To see, type the command with the " +
+		"stick alone in an empty folder: today, and before you copy this folder to the stick."
+	older  = "It is older than the copy of the stick, and lacks what changed after it: "
+	renews = "Its flake.lock is not the one of the stick. Before anything else take the newest " +
 		"release. Type here: nix --extra-experimental-features 'nix-command flakes' flake update " +
 		"monad --flake path:."
 	safe  = "the copy of the stick"
@@ -128,7 +130,7 @@ func (taking *taking) sure(
 		return false, err
 	}
 	answer, err := taking.Asks(ctx, fmt.Sprintf(question, before.name, before.by, before.day,
-		how+counted(files), shown, cmp.Or(parted, "their beginning"), strings.Join(
+		how+counted(files), shown, since(parted), strings.Join(
 			slices.Compact(slices.Sorted(maps.Values(taking.known))), ", ",
 		), instead))
 	if err != nil || !strings.EqualFold(strings.TrimSpace(answer), sure) {
@@ -157,6 +159,15 @@ func (taking *taking) leftOut(ctx context.Context, taken *copied, ones []*copied
 	}
 
 	return nil
+}
+
+// since is a day that the person can think of: the clock of who signed may have gone ahead.
+func since(parted string) string {
+	if parted == "" {
+		return "the first day"
+	}
+
+	return min(parted, time.Now().Format(time.DateOnly))
 }
 
 // rank puts the file first by which root builds each machine, then the one that says from what.

@@ -6,6 +6,7 @@
 package history
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -75,15 +76,20 @@ func (history *History) Day(ctx context.Context, change string) (string, error) 
 }
 
 // Parted is the day of the oldest change, among those that one holds too, from which another
-// went on by what the first one lacks. Each is by the clock of who signed it, before they parted.
+// went on by what the first one lacks. Each is by the clock of who signed it, before they
+// parted. A beginning of its own that came in since has no such day, so there is none.
 func (history *History) Parted(ctx context.Context, change, from string) (string, error) {
-	told, err := history.git.Text(ctx, lists, "--boundary", change, "^"+from)
+	told, err := history.git.Text(ctx, lists, "--boundary", withParents, change, "^"+from)
 	if err != nil {
 		return "", fmt.Errorf(unlisted, err)
 	}
 	oldest := ""
 	for line := range strings.Lines(told) {
-		shared, isShared := strings.CutPrefix(strings.TrimSpace(line), "-")
+		one := strings.Fields(line)
+		shared, isShared := strings.CutPrefix(one[0], "-")
+		if !isShared && len(one) == 1 {
+			return "", nil
+		}
 		if !isShared {
 			continue
 		}
@@ -91,9 +97,7 @@ func (history *History) Parted(ctx context.Context, change, from string) (string
 		if dayErr != nil {
 			return "", dayErr
 		}
-		if oldest == "" || day < oldest {
-			oldest = day
-		}
+		oldest = min(day, cmp.Or(oldest, day))
 	}
 
 	return oldest, nil

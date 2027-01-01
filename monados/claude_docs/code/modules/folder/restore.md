@@ -35,7 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
    history after it: the next copy asks the passphrase once more.
 9. What the folder already holds stays. A link stops it before the first file. Cut halfway, typed again it goes on.
 
-- A stick last copied with no history has no list, and is refused with the words that open a copy by `age` and `tar` alone.
+- A stick last copied with no history has no list, and is refused with the words for `age` and `tar`.
 - The list is of one history, which the key and `devices/stick-<uuid>.json` (`lists`) name by its first change. In a folder with another, as
   after a restore, `copy` by the passphrase writes the list anew, once no edit waits: before, it would disown the one whole copy.
 - A PC that lost its key makes another, which nobody let in: `copy` stops once the key of a device changed since the last change of

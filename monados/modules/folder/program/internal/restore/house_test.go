@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
@@ -25,10 +26,12 @@ func (home *home) follows(other *home) {
 }
 
 // joins is a device that met another: one change holds what both did.
-func (home *home) joins(other *home) {
+func (home *home) joins(other *home, words ...string) {
 	home.Git("fetch", "--quiet", other.State+"/history", shared+":refs/devices/"+other.name)
-	home.Git("-c", "gpg.format=ssh", "-c", "user.signingKey="+home.Secret(), "merge", "--quiet",
-		"--gpg-sign", "--message", "a join", "refs/devices/"+other.name)
+	home.Git(slices.Concat([]string{
+		"-c", "gpg.format=ssh", "-c", "user.signingKey=" + home.Secret(), "merge", "--quiet",
+		"--gpg-sign", "--message", "a join", "refs/devices/" + other.name,
+	}, words)...)
 	home.Git("update-ref", shared, "HEAD")
 }
 
