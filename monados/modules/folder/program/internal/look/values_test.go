@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
@@ -28,7 +29,7 @@ func (home *home) crafts(file, content, words, when string, less ...string) stri
 		made := exec.CommandContext(home.tb.Context(), "git", args...)
 		made.Dir, made.Stdin = home.Folder, strings.NewReader(input)
 		made.Env = append(os.Environ(), "GIT_INDEX_FILE="+index, "GIT_AUTHOR_DATE="+when,
-			"GIT_COMMITTER_DATE="+when)
+			"GIT_COMMITTER_DATE=@1000 +0000")
 		said, err := made.Output()
 		if err != nil {
 			home.tb.Fatalf("git %q: %v", args, err)
@@ -107,6 +108,51 @@ func TestOneBadValueStopsNoLook(t *testing.T) {
 				t.Fatalf("bed does not hear desk: %.900v", said)
 			}
 		})
+	}
+}
+
+// TestOneBadValueAsksAllTheSame is a thief who changes what bed changed too, in a file or at a date
+// out
+// of all measure: bed asks, and hears desk, which puts that one out.
+func TestOneBadValueAsksAllTheSame(t *testing.T) {
+	t.Parallel()
+
+	for file, when := range map[string]string{
+		notes: "@99999999999999 +0000", "people/-a\n\"\\\xff\x1b[2J": "@1000 +0000",
+	} {
+		homes := house(t, "desk", "bed", "a-thief")
+		desk, bed, stolen := homes[0], homes[1], homes[2]
+		bed.fills(map[string]string{file: "of bed\n"})
+		stolen.tells(bed, stolen.crafts(file, "of a thief\n", "x", when))
+		said := bed.looks()
+		if len(said) != 1 || said[0].Kind != notice.Clash || bed.asked() == nil {
+			t.Fatalf("%q: bed says %.900v", file, said)
+		}
+		desk.puts(stolen)
+		bed.hears(desk)
+		bed.goes()
+		if said = bed.looks(); bed.is("devices/a-thief.json") || !bed.holds(file, "of bed") {
+			t.Fatalf("%q: bed does not hear desk: %.900v", file, said)
+		}
+	}
+}
+
+// TestACommitOfAnyDateIsSigned is one that the owner makes by hand of a change that has a date out
+// of all
+// measure, as Git keeps it: it leaves for the others.
+func TestACommitOfAnyDateIsSigned(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	desk.edits(person, "k1 = 1", "k1 = desk")
+	desk.Git("add", "--force", person)
+	desk.Git("commit", "--quiet", "--date", "@99999999999999 +0200", "--message", "one day")
+	desk.keeps()
+	bed.hears(desk)
+	if !alike(desk, bed) || !bed.holds(person, "k1 = desk") ||
+		desk.Git("log", "-1", "--date=raw", "--format=%ad", shared) != "99999999999999 +0200" {
+		t.Fatalf("bed has not what desk made: %s", desk.Git("log", "-1", "--date=raw", shared))
 	}
 }
 

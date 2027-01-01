@@ -22,6 +22,10 @@ import (
 
 var errTwice = errors.New("another device has the same key")
 
+// haltError is a fault of this machine while it brings something in: nothing goes on over that. Any
+// other one, over what a device gave, is of that device, and the look goes on to the next.
+type haltError struct{ why error }
+
 // stayError is a change of another device that is not taken, with the reason that the owner
 // reads.
 type stayError struct {
@@ -57,6 +61,10 @@ type gift struct {
 type nexts func(ctx context.Context, taking *taking) (*gift, error)
 
 func (stays *stayError) Error() string { return stays.notice.Text }
+
+func (halt *haltError) Error() string { return halt.why.Error() }
+
+func (halt *haltError) Unwrap() error { return halt.why }
 
 func (look *Look) arrival() *arrival.Arrival {
 	return &arrival.Arrival{
@@ -112,26 +120,33 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 	}
 	change, err := gift.signs(ctx)
 	if err != nil {
-		return err
+		return halts(err)
 	}
 	if stopped := look.arrival().Bring(ctx, change, taking.now.here, gets); stopped != nil {
 		if _, isClash := errors.AsType[*history.ClashError](stopped); isClash {
 			return fmt.Errorf("%w: %w", errTyped, stopped)
 		}
 
-		return stopped
+		return halts(stopped)
 	}
-	if failed := look.came(ctx, taking.now.tips.Shared, change); failed != nil {
-		return failed
-	}
+	failed := look.came(ctx, taking.now.tips.Shared, change)
 	here, err := look.History.Here(ctx)
-	if err != nil {
-		return err
+	if err = errors.Join(failed, err); err != nil {
+		return halts(err)
 	}
 
-	return look.keep(&looked{
+	return halts(look.keep(&looked{
 		Judged: map[string]*verdict{change: seen.Judged[gift.state]}, Seen: here,
-	})
+	}))
+}
+
+// halts is an error once the folder began to change, or nothing.
+func halts(err error) error {
+	if err == nil {
+		return nil
+	}
+
+	return &haltError{err}
 }
 
 // comes is what came of the side that the owner chose, when they chose one.
@@ -497,6 +512,7 @@ func (look *Look) takes(ctx context.Context) (stay []notice.Notice, came bool, e
 			from: name, some: max(1, look.Limits.Read/len(tips)), tip: tips[name],
 		})
 		stay, came = append(stay, said...), came || took
+		takeErr = wrong(ctx, name, takeErr)
 		if one, isStay := errors.AsType[*stayError](takeErr); isStay {
 			stay = append(stay, one.notice)
 		} else if takeErr != nil {
@@ -585,7 +601,8 @@ func wrong(ctx context.Context, from string, err error) error {
 	_, isClash := errors.AsType[*history.ClashError](err)
 	_, isRival := errors.AsType[*rights.RivalError](err)
 	_, isStay := errors.AsType[*stayError](err)
-	if err == nil || ctx.Err() != nil || isClash || isRival || isStay {
+	_, isHalt := errors.AsType[*haltError](err)
+	if err == nil || ctx.Err() != nil || isClash || isHalt || isRival || isStay {
 		return err
 	}
 

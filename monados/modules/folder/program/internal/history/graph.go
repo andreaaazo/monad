@@ -257,9 +257,9 @@ func (history *History) Deleted(
 		return "", when, err
 	}
 	deleted, seconds, _ := strings.Cut(told, " ")
-	since, err := strconv.ParseInt(seconds, 10, 64)
+	when, err = moment(seconds)
 
-	return deleted, time.Unix(since, 0), err
+	return deleted, when, err
 }
 
 // Differ shows how two states differ: the lines of the first with a minus, those of the
@@ -668,12 +668,12 @@ func (history *History) Walk(ctx context.Context, changes ...string) ([][]string
 
 // When is the moment at which a change was written.
 func (history *History) When(ctx context.Context, change string) (time.Time, error) {
-	told, err := history.git.Text(ctx, logs, "-1", "--format=%aI", change)
+	told, err := history.git.Text(ctx, logs, "-1", "--format=%at", change)
 	if err != nil {
 		return time.Time{}, fmt.Errorf("when it was written: %w", err)
 	}
 
-	return time.Parse(time.RFC3339, told)
+	return moment(told)
 }
 
 // Written is each object that a change put under a folder, by file, against its first
@@ -726,7 +726,7 @@ func (history *History) Wrote(
 	side, other string,
 	files []string,
 ) (change string, when time.Time, err error) {
-	const written = "%H %aI"
+	const written = "%H %at"
 
 	for _, how := range []string{"--dense", fullHistory} {
 		told, logErr := history.git.With("GIT_LITERAL_PATHSPECS=1").Text(ctx, slices.Concat(
@@ -737,8 +737,8 @@ func (history *History) Wrote(
 			return "", when, fmt.Errorf("who wrote it: %w", logErr)
 		}
 		if told != "" {
-			wrote, moment, _ := strings.Cut(told, " ")
-			when, err = time.Parse(time.RFC3339, moment)
+			wrote, seconds, _ := strings.Cut(told, " ")
+			when, err = moment(seconds)
 
 			return wrote, when, err
 		}
@@ -880,4 +880,11 @@ func pairs(file string) (map[string]string, error) {
 	}
 
 	return kept, nil
+}
+
+// moment is a time of Git. Read as a number, it has no year that is too far.
+func moment(seconds string) (time.Time, error) {
+	since, err := strconv.ParseInt(seconds, 10, 64)
+
+	return time.Unix(since, 0), err
 }

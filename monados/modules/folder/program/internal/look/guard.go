@@ -166,7 +166,7 @@ func (look *Look) guarded(
 	}
 	news, err := look.isNew(ctx, tips, taking)
 	if err != nil {
-		return nil, false, wrong(ctx, taking.from, err)
+		return nil, false, err
 	}
 	if news {
 		note, noteErr := look.ended(visit(tips, taking))
@@ -182,7 +182,7 @@ func (look *Look) guarded(
 	}
 	exiled, err := look.exiled(ctx, taking)
 
-	return append(stay, exiled...), came, wrong(ctx, taking.from, err)
+	return append(stay, exiled...), came, err
 }
 
 // inOrder is the names of who gave something. One over which the last look ended goes after the
@@ -324,7 +324,7 @@ func (look *Look) reads(
 	taking *taking,
 ) (stay []notice.Notice, came bool, err error) {
 	err = look.noted(ctx, visit(tips, taking), func() error {
-		stepErr := wrong(ctx, taking.from, look.History.Weigh(ctx, taking.tip))
+		stepErr := look.History.Weigh(ctx, taking.tip)
 		if stepErr == nil {
 			stay, came, stepErr = look.piece(ctx, tips, taking)
 		}
