@@ -51,6 +51,7 @@
     "packages": {
       "age": 23,
       "binutils": 36,
+      "bluez": 19,
       "boost": 16,
       "coreutils-full": 13,
       "ffmpeg-headless": 34,

@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ machine, workstation, ... }:
+{
+  lib,
+  machine,
+  workstation,
+  ...
+}:
 let
   fastConnectable =
     bluetooth:
@@ -18,5 +23,51 @@ in
   testListensSeldomWhenSaving = {
     expr = fastConnectable "saving";
     expected = false;
+  };
+
+  testAddsToBluezTheFixesThatItsVersionLacks = {
+    expr =
+      let
+        inherit (machine { }) config pkgs;
+      in
+      map (patch: patch.name) (
+        lib.lists.removePrefix pkgs.bluez.patches config.hardware.bluetooth.package.patches
+      );
+    expected = [
+      "985e643d78b09afc81d606bc0a08581fc05b1b15.patch"
+      "bd8989620ed6e80755f06cfdb18f5b4a3913493c.patch"
+      "58088149872d014684a582fdb7ad01a5180c9bc5.patch"
+      "381b5d0d208972586282116d333865ba93b8dec2.patch"
+      "73ccf6d83e6a1c65bd4971c6e35da16520f7d74e.patch"
+      "b21c216d580cf303681bfe9eab60a5414d8b6cc0.patch"
+      "f0ddbc7aaaf60f12871eacf05ad132e98e058a83.patch"
+    ];
+  };
+
+  testLeavesBluezAsItIsOnceItsVersionHasTheFixes = {
+    expr =
+      let
+        inherit
+          (machine {
+            settings.nixpkgs.overlays = [
+              (_: prev: {
+                bluez = prev.bluez // {
+                  version = "5.88";
+                };
+              })
+            ];
+          })
+          config
+          pkgs
+          ;
+      in
+      {
+        inherit (config.hardware.bluetooth.package) version;
+        untouched = config.hardware.bluetooth.package == pkgs.bluez;
+      };
+    expected = {
+      version = "5.88";
+      untouched = true;
+    };
   };
 }
