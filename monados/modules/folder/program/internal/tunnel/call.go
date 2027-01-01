@@ -150,9 +150,10 @@ func Call(
 	return search.after.keep(file)
 }
 
-// hunt is the search of one device: the link of each packet still to send.
+// hunt is the search of one device: the link of the last packet, and of each still to send.
 type hunt struct {
 	left  time.Time
+	last  string
 	links []string
 	sent  int64
 }
@@ -189,14 +190,19 @@ func (search *search) begin(link Link, asked []string, known map[string]peer, pu
 	}
 }
 
-// follow goes on with a device, by what the kernel now says of it.
+// follow goes on with a device, by what the kernel now says of it. One whose answer came between
+// the last look and the next address has lost its own: the link of its packet finds it again.
 func (search *search) follow(ctx context.Context, public string, one peer) error {
 	hunt := search.sought[public]
 	switch {
 	case one.talks():
 		delete(search.sought, public)
+		if one.at == "" {
+			return search.kernel.turn(ctx, public, hunt.last)
+		}
 	case one.sent > hunt.sent && len(hunt.links) > 0:
-		hunt.left, hunt.links, hunt.sent = time.Now(), hunt.links[1:], one.sent
+		hunt.left, hunt.last, hunt.sent = time.Now(), hunt.links[0], one.sent
+		hunt.links = hunt.links[1:]
 		if len(hunt.links) > 0 {
 			return search.kernel.turn(ctx, public, hunt.links[0])
 		}
@@ -259,7 +265,8 @@ func (search *search) silence(ctx context.Context) error {
 func (search *search) start(ctx context.Context) (time.Time, error) {
 	end := time.Now()
 	for public, hunt := range search.sought {
-		if err := search.kernel.turn(ctx, public, hunt.links[0]); err != nil {
+		hunt.last = hunt.links[0]
+		if err := search.kernel.turn(ctx, public, hunt.last); err != nil {
 			return end, err
 		}
 		if last := time.Now().Add(time.Duration(len(hunt.links)) * longest); last.After(end) {

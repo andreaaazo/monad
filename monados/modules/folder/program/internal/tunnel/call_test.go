@@ -89,6 +89,32 @@ func TestOnePacketFindsWhoIsThere(t *testing.T) {
 	})
 }
 
+// TestAnAnswerBesideTheNextPacketIsHeard is a device whose answer comes once the kernel was read,
+// before the next packet has its address.
+func TestAnAnswerBesideTheNextPacketIsHeard(t *testing.T) {
+	tell(t, func(story *story) { story.answersLate(cable()) })
+}
+
+// TestAnAnswerBesideAPacketOfAnotherLinkIsHeard is the same one, as the next packet goes to the
+// Wi-Fi.
+func TestAnAnswerBesideAPacketOfAnotherLinkIsHeard(t *testing.T) {
+	tell(t, func(story *story) { story.answersLate(cable(), air()) })
+}
+
+// TestWhoCallsAsTheSearchBeginsIsHeard is a device that finds this one before the first packet.
+func TestWhoCallsAsTheSearchBeginsIsHeard(t *testing.T) {
+	tell(t, func(story *story) {
+		story.stand.early = lap
+		story.call([]string{lap}, cable())
+		if one := story.stand.known[lap]; one.link != "eth0" {
+			story.Fatalf("it cut who called: the next packet goes by %q", one.link)
+		}
+		if here := Remember(story.file).Here; !slices.Equal(here, []string{lap}) {
+			story.Fatalf("it says that %v are here", here)
+		}
+	})
+}
+
 // TestWhoWentAwayIsLookedForOnceMore is a device that is off, then one that comes back.
 func TestWhoWentAwayIsLookedForOnceMore(t *testing.T) {
 	tell(t, func(story *story) {
@@ -267,6 +293,8 @@ type kernel struct {
 	known map[string]peer
 	where map[string]string
 	faces map[string]string
+	early string
+	late  map[string]string
 	sent  []string
 	drops []string
 	lock  sync.Mutex
@@ -277,6 +305,9 @@ func (stand *kernel) add(ctx context.Context, public string) error {
 	defer stand.lock.Unlock()
 
 	stand.known[public] = peer{}
+	if public == stand.early {
+		stand.known[public] = peer{at: "fe80::1", heard: time.Now(), link: "eth0"}
+	}
 
 	return ctx.Err()
 }
@@ -298,7 +329,9 @@ func (stand *kernel) calls(public, link string) {
 	stand.lock.Lock()
 	defer stand.lock.Unlock()
 
-	stand.known[public] = peer{heard: time.Now(), link: link, sent: stand.known[public].sent}
+	stand.known[public] = peer{
+		at: "fe80::1", heard: time.Now(), link: link, sent: stand.known[public].sent,
+	}
 }
 
 func (stand *kernel) drop(ctx context.Context, public string) error {
@@ -321,7 +354,17 @@ func (stand *kernel) peers(ctx context.Context) (map[string]peer, error) {
 	stand.lock.Lock()
 	defer stand.lock.Unlock()
 
-	return maps.Clone(stand.known), ctx.Err()
+	known := maps.Clone(stand.known)
+	for public, link := range stand.late {
+		if known[public].sent > 0 {
+			delete(stand.late, public)
+			stand.known[public] = peer{
+				at: "fe80::1", heard: time.Now(), link: link, sent: known[public].sent,
+			}
+		}
+	}
+
+	return known, ctx.Err()
 }
 
 // sends is one packet, and the next ones until an answer comes.
@@ -332,7 +375,8 @@ func (stand *kernel) sends(public string, attempt int) {
 	const attempts, packet = 18, 148
 
 	one, link := stand.known[public], stand.faces[public]
-	if one.talks() || attempt > attempts {
+	age := time.Since(one.heard)
+	if age >= 0 && age < alive || attempt > attempts {
 		return
 	}
 	one.sent += packet
@@ -352,7 +396,7 @@ func (stand *kernel) turn(ctx context.Context, public, link string) error {
 
 	if ctx.Err() == nil {
 		one := stand.known[public]
-		one.link = ""
+		one.at, one.link = "", link
 		stand.faces[public], stand.known[public] = link, one
 	}
 
@@ -365,6 +409,20 @@ type story struct {
 
 	stand *kernel
 	file  string
+}
+
+// answersLate is an answer by the cable that the kernel has just after it was read.
+func (story *story) answersLate(links ...Link) {
+	story.Helper()
+
+	story.stand.late = map[string]string{lap: "eth0"}
+	story.sends(story.call([]string{lap}, links...), "eth0")
+	if one := story.stand.known[lap]; one.link != "eth0" {
+		story.Fatalf("it answered by eth0, and the next packet goes by %q", one.link)
+	}
+	if here := Remember(story.file).Here; !slices.Equal(here, []string{lap}) {
+		story.Fatalf("it says that %v are here", here)
+	}
 }
 
 func (story *story) call(publics []string, links ...Link) []string {

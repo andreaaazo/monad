@@ -57,7 +57,8 @@ type Wire struct {
 	Port int `json:"port"`
 }
 
-// peer is what the kernel knows of another device.
+// peer is what the kernel knows of another device: at is empty while its address is all the
+// machines of the link.
 type peer struct {
 	heard time.Time
 	at    string
@@ -213,8 +214,11 @@ func listedAs(words []string) peer {
 		one.sent = bytes
 	}
 	address, addressErr := netip.ParseAddrPort(words[from])
+	if addressErr == nil {
+		one.link = address.Addr().Zone()
+	}
 	if addressErr == nil && !address.Addr().IsMulticast() {
-		one.at, one.link = address.Addr().WithZone("").String(), address.Addr().Zone()
+		one.at = address.Addr().WithZone("").String()
 	}
 
 	return one
