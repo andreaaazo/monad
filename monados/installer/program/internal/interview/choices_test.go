@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
@@ -181,7 +182,8 @@ func TestCompleteOffersOneAnswerInItsOwnQuestion(t *testing.T) {
 		"audio": "fast", "hibernation": true, "keyboard": map[string]any{"layout": "ch"},
 	}
 	menu := "\ntimeZone\nWhere it is.\n" +
-		"Enter alone: Europe/Zurich, as on another machine of the same person.\nAnswer: "
+		"Enter alone: Europe/Zurich, as on another machine of the same person.\n" +
+		"Others of theirs have: UTC.\nAnswer: "
 	for _, trial := range []struct {
 		wrong             error
 		inside            map[string]any
@@ -203,6 +205,17 @@ func TestCompleteOffersOneAnswerInItsOwnQuestion(t *testing.T) {
 		if human.text != menu || !slices.Equal(human.asked, []string{"timeZone"}) {
 			t.Errorf("Complete() asked %q, %q, want %q alone", human.asked, human.text, menu)
 		}
+	}
+}
+
+func TestCompleteNamesNoOtherWhenEachMachineHasTheSame(t *testing.T) {
+	t.Parallel()
+
+	human := &person{answers: map[string]any{"timeZone": ""}}
+	_, askErr := choosing(t, human, false, home(), with(home(), audioField, "saving")).
+		Complete(t.Context(), theirs(), begun("small", nil))
+	if askErr != nil || !strings.HasSuffix(human.text, "of the same person.\nAnswer: ") {
+		t.Errorf("Complete() = %v, and asked %q", askErr, human.text)
 	}
 }
 

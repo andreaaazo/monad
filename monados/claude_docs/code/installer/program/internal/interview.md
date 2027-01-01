@@ -22,7 +22,7 @@ no server, it would let in who has no key.
 - A set gives only what `host.nix` does not say and the role has. One with an unknown value is left out; so is one
   that answers less than another.
 - Those of a machine with a battery like this one come first.
-- When one answer is all they give, no list comes: a text says what Enter alone takes.
+- When one answer is all they give, no list comes: a text says what Enter alone takes, and what the others have.
 - Only an ISO holds them. A host with a value missing or wrong is left out with a warning; a file that is no Nix stops
   the ISO.
 
