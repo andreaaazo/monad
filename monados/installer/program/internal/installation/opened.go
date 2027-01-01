@@ -402,7 +402,7 @@ func (todo *job) refuse(copies []*held) error {
 func (todo *job) sayDisks(use string, used []*held) error {
 	var here, left []string
 	for _, disk := range todo.allDisks() {
-		told := tell(disk.String(), &disk) + todo.reasons[disk.Details]
+		told := disk.Told(disk.String()) + todo.reasons[disk.Details]
 		if slices.ContainsFunc(used, func(one *held) bool {
 			return one.disk.Details == disk.Details
 		}) {

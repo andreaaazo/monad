@@ -102,6 +102,16 @@ func Lines(file string) string {
 	return strings.TrimSuffix(file, ".json") + ".txt"
 }
 
+// Quoted is what Nix says of a folder, on one line and cut, as its words: somebody else may have
+// written them there.
+func Quoted(words string) string {
+	const most = 160
+
+	line := []rune(strings.ReplaceAll(strings.Join(strings.Fields(words), " "), `"`, "'"))
+
+	return `Nix says of it: "` + string(line[:min(most, len(line))]) + `"`
+}
+
 // Shown is a text as a terminal may print it: nothing in it is obeyed, a line break neither.
 func Shown(text string) string { return strings.Map(printed, text) }
 

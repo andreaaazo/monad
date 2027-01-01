@@ -54,19 +54,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Option | Why not |
 | --- | --- |
 | sudo | sudo-rs is memory-safe (the user decided) |
-| run0 with its `sudo` shim | no setuid binary, but the password goes through polkit, with its JavaScript rules (the user decided) |
+| run0 with its `sudo` shim | no setuid binary, but the password goes through polkit and its JavaScript (the user decided) |
 | doas | not `sudo` (the user decided) |
-| A `timestamp_timeout` of `sudo` under 15 minutes | who controls the terminal takes the password at the next prompt |
-| `sudo` without `SETENV` | no effect: the manual of sudo-rs says `ALL` implies it |
-| `secure_path` for `sudo` | who controls the shell can replace `sudo` itself |
-| Locking the account after failed logins | NixOS has no complete option for `pam_faillock`, and with `root` locked it can lock the owner out |
+| A shorter `timestamp_timeout` of `sudo` | who controls the terminal takes the password at the next prompt |
+| `sudo` without `SETENV` | no effect: `ALL` implies it (manual of sudo-rs) |
+| `secure_path` for `sudo` | who controls the shell replaces `sudo` itself |
+| Locking the account after failed logins | no complete option for `pam_faillock`, and with `root` locked the owner may stay out |
 | `security.shadow.enable = false` | experimental in nixpkgs, and it needs greetd |
 | No `newuidmap` and `newgidmap` on a workstation | rootless containers need them; on a server `headless` drops them |
 | No `unix_chkpwd` | nobody would enter: `pam_unix` runs it at each login, as root too (trial) |
-| `hashedPassword` in the repo | a hash in git can be cracked offline |
-| A uid chosen by userborn | the owner on disk would depend on `/var/lib/nixos` |
-| systemd-homed | user records outside Nix, changed at runtime |
-| The whole home kept, or directories the user did not name | the home is lost at reboot (the user decided) |
+| The same with no bit, on a server | all enter (trial), but who could use it has a shorter way |
+| `hashedPassword` in the repo | a hash in git is cracked offline |
+| A uid chosen by userborn | files would depend on `/var/lib/nixos` |
+| systemd-homed | user records outside Nix |
+| More of the home kept | it is lost at reboot (the user decided) |
 
 ## Open points
 

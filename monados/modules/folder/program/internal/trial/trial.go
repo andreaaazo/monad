@@ -318,9 +318,14 @@ func Nix(tb testing.TB) string {
 		tb.Fatal(err)
 	}
 	apart := tb.TempDir()
+	stand := Stand(tb, name, "../trial/testdata/stand", "NIX_CONF_DIR="+apart+" NIX_STATE_DIR="+
+		apart+" NIX_REMOTE='dummy://?read-only=false' exec "+filepath.Dir(nix)+
+		"/\"${0##*/}\" \"$@\"\n")
+	if err = os.Symlink(name, stand+"-instantiate"); err != nil {
+		tb.Fatal(err)
+	}
 
-	return Stand(tb, name, "../trial/testdata/stand", "NIX_CONF_DIR="+apart+" NIX_STATE_DIR="+
-		apart+" NIX_REMOTE='dummy://?read-only=false' exec "+nix+" \"$@\"\n")
+	return stand
 }
 
 // Stand is a program of that name that does what the story, in sh, says. The file that

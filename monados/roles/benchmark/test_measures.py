@@ -34,6 +34,10 @@ HugePages_Total:       0
 MORE_WORK = (
     "at rest the processor works 0.60% of one core, and 0.40% on plain NixOS"
 )
+SLOW = (
+    "plain NixOS itself works 1.15% of one core, past 0.5%: this runner is too"
+    " slow to judge the processor, run the job again"
+)
 MORE_MEMORY = "at rest 137 MiB more than plain NixOS are in use, past 136"
 MORE_ON_A_LARGER_MACHINE = (
     "at rest 113 MiB more than plain NixOS are in use, and 144 more on a"
@@ -279,8 +283,24 @@ class PastLimitsTest(unittest.TestCase):
     ) -> None:
         self.assertEqual(
             measures.past_limits(found([1.1, 1.2], [1.1, 1.2]), CAP),
-            ["at rest the processor works 1.15% of one core, past 1%"],
+            [
+                SLOW,
+                "at rest the processor works 1.15% of one core, past 1%",
+            ],
         )
+
+    def test_a_slow_runner_is_named_and_the_red_stays(self) -> None:
+        said = measures.past_limits(found([0.75], [1.13]), CAP)
+        self.assertIn("this runner is too slow", said[0])
+        self.assertEqual(len(said), 3)
+
+    def test_a_runner_as_fast_as_the_others_is_not_named(self) -> None:
+        for ours in (0.8, 1.1):
+            said = measures.past_limits(found([0.5], [ours]), CAP)
+            self.assertNotIn("runner", " ".join(said))
+
+    def test_a_slow_runner_alone_is_no_red(self) -> None:
+        self.assertEqual(measures.past_limits(found([0.75], [0.85]), CAP), [])
 
     def test_more_work_than_plain_nixos_fails_once_clear(self) -> None:
         self.assertEqual(

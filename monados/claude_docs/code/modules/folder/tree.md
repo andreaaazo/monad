@@ -22,13 +22,13 @@ installed is one tree**, by its name in Git.
 
 - With a day it starts from the folder as it is, or what the owner mends by hand would not be in it until `nh os switch`, which builds as root
   what nobody approved yet.
-- The list comes from Git, not from the disk: what decides most first, `flake.nix` at its top, twenty of each kind, then how many.
+- The list is of Git: what decides most first, `flake.nix` at its top, twenty of each kind, then a count.
 - The owner types yes, or **numbers**, `1 3-500`: those files come back as they were, and a new one goes. Each answer makes another tree. What only
   this machine had of them goes in `refs/monad/aside`.
 - `flake.lock` is never in the list with a day: changed, or with none of before, it is made again on the one of before, by `nix flake update
   monad`. With no network, or when no machine can be made with the newest, it is the one of before; the screen gives commit and day. With
   neither, all stays closed.
-- Nix gets a home of its own for that: with no network it gives the newest that it heard before, and exits 0 (trial).
+- Nix gets its own home for that, or with no network it gives the newest heard before, and exits 0 (trial).
 - A yes counts when every machine evaluates, and no server lets in a key that went, or nobody of its own person: that is asked of its evaluated
   `users.users`, whichever file says it.
 - Then the tree is signed and every device gets it. When the folder is another one by then, it is shown again, with whose change came.
@@ -44,8 +44,8 @@ A thief may give a key of the device another name, and its name to a key of some
 | since the day | before it | it is of the other: only the name of the device goes |
 | since the day, or nobody knows since when | now | it stays, and the screen says so |
 
-- A file by which another device has one of the first row is refused: its number takes it back or away.
-- A key of somebody else that no name has any more is named.
+- A file by which another device has one of the first row is refused: its number takes it back or away. With "never" it is named.
+- A key of somebody else that no name has now is named.
 
 ## The states
 
@@ -54,7 +54,7 @@ A thief may give a key of the device another name, and its name to a key of some
 | Where it ends | The device and its keys | The secrets | The servers |
 | --- | --- | --- | --- |
 | no, or a stop, at the first yes | in | closed to nobody | as before |
-| no, a stop, or a tree that cannot be, later | out of every device, by name | open to its key | as before |
+| no, a stop, or a tree that cannot be, later | out of every device, by name; of this one alone when something held it (`goes.md`) | open to its key | as before |
 | yes | out, by value too | closed on every device, as far as a key was given | made of what the others hold |
 | yes, a day before the history | the same | the same | by hand: no address is known |
 | typed again, here or after another PC did it | the same tree | what is left | what is left |
@@ -62,5 +62,5 @@ A thief may give a key of the device another name, and its name to a key of some
 ## Open points
 
 - Typed again with no network, the lock goes back to the one of before, also when the first time took the newest: nothing says who wrote it.
-- The tree stays in the cache until the next start.
-- A secret that comes meanwhile waits for the next put-out.
+- The tree stays cached until the next start.
+- A secret that comes meanwhile waits for another put-out.

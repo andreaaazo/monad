@@ -223,7 +223,7 @@
   gpg --homedir "$keys/gnupg" --batch --yes --detach-sign --digest-algo SHA512 \
     --output "$unsealed/kernels/k1x-linux-bzImage.sig" "$unsealed/kernels/k1x-linux-bzImage"
   if seal "$first_seal" "$unsealed" 1 commit 2>/dev/null || signed "$unsealed/grub/grub.cfg"; then
-    echo "commit signed a menu that names a kernel sbctl has not signed" >&2
+    echo "commit signed a menu that names a kernel sbsign has not signed" >&2
     exit 1
   fi
 

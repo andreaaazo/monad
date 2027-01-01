@@ -124,8 +124,10 @@ role.disk
 Another fast disk.
 
   1) Slow, 64 GiB, fast
+     holds now: ext4 "fast"
   2) fast-low
   3) fast, 64 GiB, nvme-one
+     holds now: nothing recognized
   4) twice
   5) twice
   6) v1x5

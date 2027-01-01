@@ -419,7 +419,7 @@ func (round *round) waits(ctx context.Context) error {
 
 // judge says which system each machine of a folder gets.
 func (given *settings) judge() *judge.Judge {
-	return &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix}
+	return &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix, Wait: given.wait}
 }
 
 // tell says something on the terminal of the person.
