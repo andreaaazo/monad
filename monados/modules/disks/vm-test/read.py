@@ -10,6 +10,7 @@ from steps import (
     FULL,
     PULLED,
     READ,
+    REPLACES,
     RETURN,
     ROOM,
     SCRUBS,
@@ -232,6 +233,20 @@ def reads_the_closed_data(machine: QemuMachine) -> None:
     copied_whole(machine, "integrity-fast-0")
 
 
+def cuts_the_format(machine: QemuMachine, command: str) -> None:
+    first = "$(realpath /dev/disk/by-id/virtio-c)1"
+    holds = f"until exec 9<{first}; do sleep 0.01; done; sleep 3"
+    drawn = f"grep --quiet --no-messages drawn {REPLACES}"
+    machine.succeed(
+        f"({holds}) 2>/dev/null >&2 &",
+        until(command, f"{drawn} && test -e /dev/mapper/integrity-fast-0")
+        + "; pkill monad-disks; wait $! || true",
+        "while pgrep 'monad-disks|integritysetup'; do sleep 0.1; done",
+        f"{drawn} && test -e /dev/mapper/integrity-fast-0",
+    )
+    unhealthy(machine, "its place stopped before the disk was formatted")
+
+
 def replaces_during_a_read(machine: QemuMachine, recovery: str) -> None:
     out = "/dev/mapper/integrity-fast-0"
     machine.succeed(
@@ -245,17 +260,14 @@ def replaces_during_a_read(machine: QemuMachine, recovery: str) -> None:
         " && grep -qx 1 /sys/block/md_system/md/degraded"
     )
     declare(machine, "a", "c")
-    command = f"{replacing('a', 'c', recovery)} || test $? -eq 1"
-    machine.succeed(
-        until(
-            f"({command}) && touch /run/replaced",
-            f"journalctl --boot --unit={READ}"
-            ' | grep "stopped before its end" >/dev/null',
-        )
-    )
+    cuts_the_format(machine, replacing("a", "c", recovery))
     limit(machine)
-    machine.wait_until_succeeds("test -e /run/replaced", timeout=WAIT)
-    machine.succeed(f"mountpoint -q {FAST}")
+    machine.succeed(
+        f"journalctl --boot --unit={READ}"
+        ' | grep "stopped before its end" >/dev/null',
+        f"{replacing('a', 'c', recovery)} || test $? -eq 1",
+        f"mountpoint -q {FAST} && test ! -e {REPLACES}",
+    )
     unhealthy(
         machine,
         "integrity-fast-0 has unreadable blocks",

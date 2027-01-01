@@ -25,6 +25,8 @@ const (
 	askNew     = "read | mdadm --examine /dev/dm-9"
 	cutA       = `{"new":"/disk/e","old":"/disk/a","start":"e1"}`
 	cutC       = `{"new":"/disk/e","old":"/disk/c","start":"e1"}`
+	drawnA     = `{"drawn":"e1","new":"/disk/e","old":"/disk/a","start":""}`
+	drawnC     = `{"drawn":"e1","new":"/disk/e","old":"/disk/c","start":""}`
 	failedA    = `{"failed":"2026-12-24T12:00:00Z","new":"/disk/e","old":"/disk/a","start":"e1"}`
 	forgetsCut = "rm --force /" + keptCut
 	identityE  = "sys/class/block/sde1/uevent"
@@ -37,7 +39,9 @@ const (
 	forgetIt   = ". Once nobody needs it, sudo rm /" + keptCut + " forgets it"
 	notNow     = "no disk can be replaced now:\n  "
 	waitsAlone = "it waits, and tries again by itself each minute: "
-	eachStart  = "the replace that gives /disk/e its place has not ended: each start goes on " +
+	halfDone   = "the replace that gives /disk/e its place stopped before the disk was " +
+		"formatted, and no start goes on with it: sudo monad-disks replace /disk/a /disk/e does"
+	eachStart = "the replace that gives /disk/e its place has not ended: each start goes on " +
 		"with it by itself, and sudo journalctl --unit=monad-disks-replace.service says how it " +
 		"goes. If none runs, sudo monad-disks replace /disk/a /disk/e goes on with it now"
 	noStart = "the replace that gives /disk/e its place stopped on a failure, and no start goes " +
@@ -67,22 +71,72 @@ func TestReplaceWritesItselfDownBeforeASetTakesTheDisk(t *testing.T) {
 	}
 }
 
+func TestReplaceWritesItselfDownBeforeTheTable(t *testing.T) {
+	t.Parallel()
+
+	for record, test := range writesDown() {
+		first := map[string]string{cutA: drawnA, cutC: drawnC}[record]
+		want := slices.Concat(
+			writes(first, "/"+keptCut), []string{nameE, stopE, drawn, settled, "make e"},
+		)
+		_, _, seen := attempt(t, &test.trial)
+		if at := slices.Index(seen, want[0]); at < 0 || !slices.Equal(seen[at:][:len(want)], want) {
+			t.Errorf("run() did %q, want %q", seen, want)
+		}
+		test.trial.times = 1
+		for _, line := range want[:len(want)-1] {
+			test.trial.fails = line
+			code, _, tried := attempt(t, &test.trial)
+			if code != 70 || slices.Contains(tried, "make e") {
+				t.Errorf("run() = %d after %q, want no format after %q", code, tried, line)
+			}
+		}
+	}
+}
+
 func TestReplaceStaysWrittenDownUntilItEnds(t *testing.T) {
 	t.Parallel()
 
 	for _, test := range writesDown() {
-		stopped := test.trial
-		stopped.fails = mountE
-		if _, _, seen := attempt(t, &stopped); slices.Contains(seen, forgetsCut) {
+		test.trial.fails = mountE
+		if _, _, seen := attempt(t, &test.trial); slices.Contains(seen, forgetsCut) {
 			t.Errorf("run() ran %q, want the record of what did not end", seen)
 		}
-		test.trial.effects["make e"][identityE] = "PARTN=1"
-		for _, want := range []string{"does not name the start partition", "is a directory"} {
-			code, text, seen := attempt(t, &test.trial)
-			if code != 70 || !strings.Contains(text, want) || slices.Contains(seen, test.want[1]) {
-				t.Errorf("run() = %d, %q after %q, want a name of the disk first", code, text, seen)
-			}
-			test.trial.effects["make e"][keptCut] = folder
+	}
+}
+
+func TestReplaceNamesItsDiskByItself(t *testing.T) {
+	t.Parallel()
+
+	for record, test := range writesDown() {
+		test.trial.effects[drawn][identityE] = "PARTN=1"
+		code, text, seen := attempt(t, &test.trial)
+		if want := writes(record, "/"+keptCut)[0]; code != 0 || !slices.Contains(seen, want) {
+			t.Errorf("run() = %d, %q after %q, want %q with no name", code, text, seen, want)
+		}
+	}
+	held := resumable(volume(entered(nil)), "")
+	code, text, seen := attempt(t, held)
+	if code != 70 || !strings.Contains(text, "the kernel does not name the start partition") {
+		t.Errorf("run() = %d, %q after %q, want the name of its disk", code, text, seen)
+	}
+}
+
+func TestReplaceStopsWithoutItsRecord(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range writesDown() {
+		test.trial.effects[drawn][keptCut] = folder
+		code, text, seen := attempt(t, &test.trial)
+		if code != 70 || !strings.Contains(text, "is a directory") ||
+			slices.Contains(seen, test.want[1]) {
+			t.Errorf("run() = %d, %q after %q, want its record first", code, text, seen)
+		}
+		test.trial.changed[random] = folder
+		code, text, seen = attempt(t, &test.trial)
+		if code != 70 || !strings.Contains(text, "draw the name of the start partition") ||
+			slices.Contains(seen, drawn) {
+			t.Errorf("run() = %d, %q after %q, want a name before the table", code, text, seen)
 		}
 	}
 }
@@ -118,6 +172,92 @@ func TestReplaceTypedAgainGoesOnWithTheDiskItHadFormatted(t *testing.T) {
 	}
 }
 
+func TestReplaceCutInTheFormatFormatsTheDiskAgain(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range cutInTheFormat() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			code, text, seen := attempt(t, &test.trial)
+			if code != 0 || text != "/disk/e"+renewed ||
+				!slices.Equal(seen[:min(len(seen), len(test.want))], test.want) {
+				t.Errorf("run() = %d, %q after %q, want %q", code, text, seen, test.want)
+			}
+			for place := range test.want {
+				failsIn(t, test, place)
+			}
+		})
+	}
+}
+
+func TestReplaceCutInTheFormatLeavesADiskInUse(t *testing.T) {
+	t.Parallel()
+
+	for told, change := range map[string]func(test *trial){
+		"/disk/e is in use":              func(test *trial) { test.busy = errStep },
+		"/boot/esp-4 is mounted from it": func(test *trial) { test.effects[stopE] = nil },
+	} {
+		used := halted(restarted(drawnA))
+		change(used)
+		code, text, seen := attempt(t, used)
+		if code != 65 || !strings.Contains(text, told) || slices.Contains(seen, drawnAgain) {
+			t.Errorf("run() = %d, %q after %q, want %q", code, text, seen, told)
+		}
+	}
+}
+
+func TestReplaceCutInTheFormatLeavesWhatWasPutOnTheDiskSince(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct {
+		first, third, holds string
+	}{
+		{"vfat", "DM_integrity", ""},
+		{"", "crypto_LUKS", ""},
+		{"vfat", "ext4", "ext4"},
+		{"vfat", "vfat", "vfat"},
+		{"ext4", "DM_integrity", "ext4"},
+		{"DM_integrity", "", "DM_integrity"},
+	} {
+		for _, cut := range cutInTheFormat() {
+			cut.trial.changed["sys/class/block/sde/sde3/partition"] = "3"
+			cut.trial.prints[signed1] = strings.Repeat(test.first+"\n", 2)
+			cut.trial.prints[signed3] = strings.Repeat(test.third+"\n", 2)
+			code, text, seen := attempt(t, &cut.trial)
+			told := "/disk/e is not blank, it holds " + test.holds + ": if nothing on it counts, " +
+				"run sudo wipefs --all /disk/e-part1 /disk/e-part3 /disk/e, then try again"
+			if formats := slices.Contains(seen, drawnAgain); formats != (test.holds == "") ||
+				!formats && (code != 65 || !strings.Contains(text, told)) {
+				t.Errorf("run() = %d, %q after %q with %q", code, text, seen, test)
+			}
+		}
+	}
+}
+
+func TestReplaceTypedAgainAfterAWipeClosesEachLegOnce(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct {
+		trial  *trial
+		closes []string
+	}{
+		{restarted(strings.Replace(drawnA, "e1", "e0", 1)), []string{shutFast, shutRoot}},
+		{cutVolume(strings.Replace(drawnC, "e1", "e0", 1)), []string{shutRest, shutLarge}},
+	} {
+		wiped := halted(test.trial)
+		wiped.changed["proc/self/mountinfo"] = wiped.effects[stopE]["proc/self/mountinfo"]
+		_, text, seen := attempt(t, wiped)
+		closed := slices.DeleteFunc(slices.Clone(seen), func(line string) bool {
+			return !strings.HasPrefix(line, "dmsetup ")
+		})
+		if !slices.Equal(closed, test.closes) || !slices.Contains(seen, signatures) ||
+			!slices.Contains(seen, drawn) {
+			t.Errorf("run() = %q after %q, want %q once, and a table", text, seen, test.closes)
+		}
+	}
+}
+
 func TestAStartGoesOnWithACutReplace(t *testing.T) {
 	t.Parallel()
 
@@ -143,7 +283,7 @@ func TestAStartWaitsForWhatRefusesTheReplace(t *testing.T) {
 	third, shut := withThird(restarted(cutA)), withThird(restarted(cutA))
 	third.gone = append(third.gone, "disk/c", "sys/class/block/sdc")
 	shut.changed["sys/class/block/dm-10/dm/name"] = ""
-	alone := cutVolume()
+	alone := cutVolume(cutC)
 	alone.gone = append(alone.gone, "disk/b", "sys/class/block/sdb")
 	alone.layout = strings.Replace(alone.layout, `{"name": "large-2"`, `{"name": "large-3",
 		"disk": "/disk/d", "partition": "/disk/d-part3"}, {"name": "large-2"`, 1)
@@ -344,7 +484,7 @@ func TestAStartLeavesOutANewDiskThatMayHoldWrites(t *testing.T) {
 func TestAStartLeavesOutADiskThatNoReplaceGaveAPlace(t *testing.T) {
 	t.Parallel()
 
-	spare := cutVolume()
+	spare := cutVolume(cutC)
 	spare.changed["dev/dm-8"], spare.prints = leg(mark), unplaced().prints
 	spare.changed[keptCut] = besides(cutC, `"md_system":["`+identity1+`"]`)
 	spare.prints[raw+"0"+block] = spare.prints[raw+"1"+block]
@@ -488,7 +628,9 @@ func TestAStartLeavesAReplaceThatItCannotGoOnWith(t *testing.T) {
 		"torn": {
 			"{", noneGoesOn + "what was written down of it does not read" + forgetIt, nil,
 		},
-		"failed": {failedA, noStart, nil},
+		"failed":                          {failedA, noStart, nil},
+		"cut in the format":               {drawnA, halfDone, nil},
+		"cut in the format, and drawn on": {strings.Replace(drawnA, "e1", "e0", 1), since, nil},
 	} {
 		left := restarted(test.record)
 		left.gone = append(left.gone, test.gone...)
@@ -505,7 +647,8 @@ func TestAStartLeavesAReplaceThatItCannotGoOnWith(t *testing.T) {
 		}
 		left.asked = "status"
 		if _, text, _ = attempt(t, left); !strings.Contains(text, test.want) ||
-			strings.Contains(text, "its replace, as") != (name == "failed") {
+			strings.Contains(text, "its replace, as") !=
+				slices.Contains([]string{noStart, halfDone}, test.want) {
 			t.Errorf("status with one %s says %q, want %q", name, text, test.want)
 		}
 	}
@@ -517,7 +660,7 @@ func TestAStartThatFailsWithNoRoomLeavesNoMount(t *testing.T) {
 	const says = "monad-disks: no space left on device: the btrfs has no room for the copy: sudo " +
 		"monad-disks replace /disk/c /disk/e mounts it, and says how to make room\n"
 	failed := writes(strings.Replace(failedA, "/disk/a", "/disk/c", 1), "/"+keptCut)
-	full := cutVolume()
+	full := cutVolume(cutC)
 	full.fails, full.how = copyLarge, syscall.ENOSPC
 	code, text, seen := attempt(t, full)
 	if want := append([]string{copyLarge, leave}, failed...); code != 70 || text != says ||
@@ -557,7 +700,7 @@ func TestAStartThatFailsKeepsWhoWasBesideTheDisk(t *testing.T) {
 func TestAStartWaitsForADiskThatMayHoldNewerFiles(t *testing.T) {
 	t.Parallel()
 
-	mirror, btrfs := withThird(restarted(cutA)), cutVolume()
+	mirror, btrfs := withThird(restarted(cutA)), cutVolume(cutC)
 	mirror.changed[silentDisks], btrfs.changed[silentDisks] = "/disk/c out", "/disk/b out"
 	waitsAMinute(t, mirror, notNow+"/disk/c gave no answer at the last start")
 	waitsAMinute(t, btrfs, notNow+"/disk/b gave no answer at the last start")
@@ -629,6 +772,7 @@ func TestReturnLeavesTheNewDiskToItsReplace(t *testing.T) {
 		code   int
 	}{
 		"new":             {func(*trial) {}, 0},
+		"in its format":   {func(test *trial) { test.changed[keptCut] = drawnA }, 0},
 		"of no replace":   {func(test *trial) { test.changed[keptCut] = erased }, 70},
 		"that broke":      {func(test *trial) { test.changed["dev/dm-8"] = leg(mark) }, 70},
 		"that reads ill":  {func(test *trial) { test.changed["dev/dm-8"] = folder }, 70},
@@ -669,7 +813,7 @@ func cuts() map[string]*gift {
 		fast + "sync_action": "idle", "proc/self/mountinfo": whole(),
 	})
 	ending.gone = []string{"disk/a", "sys/class/block/sda"}
-	shutLeg := cutVolume()
+	shutLeg := cutVolume(cutC)
 	shutLeg.changed["sys/class/block/dm-9/dm/name"] = ""
 	shutLeg.effects[openLarge] = map[string]string{"sys/class/block/dm-9/dm/name": "large-2"}
 	copies := []string{
@@ -687,7 +831,7 @@ func cuts() map[string]*gift {
 			},
 		), *taken},
 		"in each set, before its end": {[]string{reload, mountE, forgetsCut}, *ending},
-		"of a btrfs":                  {copies, *cutVolume()},
+		"of a btrfs":                  {copies, *cutVolume(cutC)},
 		"of a btrfs, and not open":    {append([]string{openLarge}, copies...), *shutLeg},
 	}
 }
@@ -752,8 +896,8 @@ func writesDown() map[string]*gift {
 	}
 }
 
-func cutVolume() *trial {
-	test := resumable(unmounted(), cutC)
+func cutVolume(record string) *trial {
+	test := resumable(unmounted(), record)
 	maps.Copy(test.changed, entered(map[string]string{"sys/class/block/dm-7/dm/name": ""}))
 	delete(test.changed, newSystem+"state")
 	delete(test.changed, newSystem+"slot")
@@ -783,6 +927,70 @@ func ofLeg(number uint32, device string, places ...uint16) string {
 	return side{
 		places: places, counter: 41, moment: 40, number: number, identity: device[0],
 	}.bytes()
+}
+
+func cutInTheFormat() map[string]*gift {
+	const lets = stopE + " unlock-large-2.service"
+	detached := halted(cutVolume(drawnC))
+	detached.layout = strings.Replace(detached.layout, `"large-2", "disk": "/disk/e"`,
+		`"large-2", "unlock": "unlock-large-2.service", "disk": "/disk/e"`, 1)
+	detached.effects[lets] = maps.Clone(detached.effects[stopE])
+	maps.Copy(detached.effects[lets], detached.effects[shutLarge])
+
+	return map[string]*gift{
+		"of two arrays": {slices.Concat(
+			[]string{
+				nameE, stopE, shutFast, shutRoot, readable, signed1, againFast, againSystem,
+			},
+			writes(drawnA, "/"+keptCut), []string{nameE, stopE, drawnAgain, settled, "make e"},
+			writes(cutA, "/"+keptCut),
+		), *halted(restarted(drawnA))},
+		"of a btrfs": {slices.Concat(
+			[]string{
+				nameE, lets, shutRest, readable, signed1, againSystem, askKey, keyOpens, reach,
+				againFast,
+			},
+			writes(drawnC, "/"+keptCut),
+			[]string{nameE, lets, drawnAgain, settled, "make e", addKey},
+			writes(cutC, "/"+keptCut),
+		), *detached},
+	}
+}
+
+// failsIn fails one step of a replace, and wants nothing after it but the end of a mount.
+func failsIn(t *testing.T, test *gift, place int) {
+	t.Helper()
+
+	if slices.Index(test.want, test.want[place]) != place {
+		return
+	}
+	stopped := test.trial
+	stopped.fails = test.want[place]
+	code, _, seen := attempt(t, &stopped)
+	after := append(slices.Clone(test.want[:place+1]), leave)
+	if code == 0 || !slices.Equal(seen, after) && !slices.Equal(seen, after[:place+1]) {
+		t.Errorf("run() = %d after %q, want %q", code, seen, after)
+	}
+}
+
+// halted gives the same server, stopped in the format of its disk: each leg is open, and its start
+// partition is mounted.
+func halted(test *trial) *trial {
+	test.asked = ""
+	test.changed["sys/class/block/sde1/dev"] = "8:4"
+	test.changed["sys/class/block/sde/sde1/partition"] = "1"
+	test.changed["proc/self/mountinfo"] = whole()
+	test.effects[stopE] = map[string]string{
+		"proc/self/mountinfo": strings.Split(whole(), "34 21 ")[0],
+	}
+	test.effects[mountE] = map[string]string{"proc/self/mountinfo": whole()}
+	for line, device := range map[string]string{
+		shutFast: "dm-9", shutRoot: "dm-8", shutLarge: "dm-9", shutRest: "dm-8",
+	} {
+		test.effects[line] = map[string]string{"sys/class/block/" + device + "/dm/name": ""}
+	}
+
+	return test
 }
 
 func leftOutSystem() string {
@@ -857,7 +1065,7 @@ func resumable(test *trial, record string) *trial {
 		"disk/e-part1": "->../dev/sde1", identityE: "PARTN=1\nPARTUUID=e1",
 	}
 	if record == "" && test.asked == "" {
-		maps.Copy(test.effects["make e"], named)
+		test.effects[drawn] = named
 	} else {
 		maps.Copy(test.changed, named)
 	}
