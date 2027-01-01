@@ -79,8 +79,8 @@ const (
 	sayNextStep       = "say what comes next"
 	writeIdentityStep = "write the identity of the server"
 	writeKeyStep      = "write the machine key"
-	readNetworkStep   = "read the static addresses"
-	writeNetworkStep  = "write the static addresses"
+	readNetworkStep   = "read the network of the server"
+	writeNetworkStep  = "write the network of the server"
 	writePasswordStep = "write the password"
 	writeReportStep   = "write the hardware report"
 )
