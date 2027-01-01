@@ -15,6 +15,9 @@ paths:
   .github/workflows/monados-benchmarks.yml:
     ignore:
       - unexpected key "queue" for "concurrency" section
+  .github/workflows/monados-compare.yml:
+    ignore:
+      - unexpected key "queue" for "concurrency" section
   .github/workflows/renovate.yml:
     ignore:
       - unexpected key "queue" for "concurrency" section
