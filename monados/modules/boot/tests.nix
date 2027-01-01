@@ -172,6 +172,35 @@ in
     };
   };
 
+  testClearsThePartitionOfAPcBeforeTheKernelsAreCopied = {
+    expr =
+      let
+        clears =
+          changes:
+          let
+            inherit ((machine changes).config.system) preSwitchChecks;
+          in
+          preSwitchChecks.monad-boot-clear or "";
+      in
+      {
+        off = clears { settings.monad.boot.enable = lib.mkForce false; };
+        server = clears (server { });
+        workstation = map (
+          line: if lib.hasPrefix "  /nix/store/" line then baseNameOf line else line
+        ) (lib.splitString "\n" (clears { }));
+      };
+    expected = {
+      off = "";
+      server = "";
+      workstation = [
+        "if [[ $2 == switch || $2 == boot ]]; then"
+        "monad-boot-seal clear"
+        "fi"
+        ""
+      ];
+    };
+  };
+
   testBringsEachDiskInLineWhenItsPartitionIsMounted = {
     expr =
       let
@@ -291,7 +320,10 @@ in
         restarts = services.panic-on-fail.unitConfig.ConditionPathExists;
         stops = services.monad-boot-stopped.unitConfig.ConditionPathExists;
         console = systemd.enableEmergencyMode;
+        consoleBeforeTheSystem = boot.initrd.systemd.emergencyAccess;
         level = services.monad-boot-stopped.serviceConfig.SyslogLevel;
+        screen = services.monad-boot-stopped.serviceConfig.StandardOutput;
+        says = services.monad-boot-stopped.wantedBy;
       };
     expected = {
       parameters = [
@@ -302,7 +334,10 @@ in
       restarts = "!/dev/mapper/opened";
       stops = "/dev/mapper/opened";
       console = false;
+      consoleBeforeTheSystem = false;
       level = "emerg";
+      screen = "kmsg";
+      says = [ "emergency.target" ];
     };
   };
 
@@ -395,17 +430,50 @@ in
     };
   };
 
+  testLocksItsWritesWhereTheGuardLooks = {
+    expr =
+      let
+        inherit ((machine (server { })).config.environment) systemPackages;
+        confirm = lib.findFirst (
+          package: lib.getName package == "monad-boot"
+        ) null systemPackages;
+      in
+      lib.filter (lib.hasInfix "MONAD_LOCK=") (
+        lib.splitString "\n" confirm.mirror.text
+      );
+    expected = [ "MONAD_LOCK=/run/monad-boot-start/lock" ];
+  };
+
   testLetsOnlyRootHoldASwitch = {
     expr =
-      (machine (server { })).config.systemd.tmpfiles.settings.monad-guard or { };
-    expected."/run/nixos/switch-to-configuration.lock".f = {
-      age = "-";
-      argument = "";
-      group = "-";
-      mode = "0600";
-      type = "f";
-      user = "-";
-    };
+      lib.mapAttrs
+        (
+          _: changes:
+          (machine changes).config.systemd.tmpfiles.settings.monad-switch or { }
+        )
+        {
+          off = {
+            settings.monad.boot.enable = lib.mkForce false;
+          };
+          server = server { };
+          workstation = { };
+        };
+    expected =
+      let
+        held."/run/nixos/switch-to-configuration.lock".f = {
+          age = "-";
+          argument = "";
+          group = "-";
+          mode = "0600";
+          type = "f";
+          user = "-";
+        };
+      in
+      {
+        off = { };
+        server = held;
+        workstation = held;
+      };
   };
 
   testRefusesMinutesTheGuardDoesNotRead = {

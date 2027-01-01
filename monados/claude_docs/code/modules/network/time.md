@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The time
 
-`modules/network/time.nix`, for every role; its servers and their addresses are data, `clocks.json` (ADR 0207).
+`modules/network/time.nix`, for every role; its servers are data, `clocks.json` (ADR 0207). Time lost while it runs: `paused.md`.
 
 ## How it works
 
@@ -21,7 +21,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   not 11 (trial); it asks them only for what the file lacks (`verify-high.c`).
 - An operator whose authority the file lacks is lost; while two are left only the journal says it (trial). With fewer a server's
   greeting does, a workstation never. Netnod and PTB share Let's Encrypt.
-- The clock of the board stays in UTC, set by the kernel every 11 minutes (`rtcsync`, which refuses NixOS's `enableRTCTrimming`).
+- The board's clock stays in UTC, set by the kernel every 11 minutes (`rtcsync`, asserted by `health`, refuses NixOS's
+  `enableRTCTrimming`).
 - `/var/lib/chrony` (`roles/tests.nix`) keeps the drift and the NTS cookies: the next boot skips the key exchange.
 - With no way to a server chrony tries again after 28 seconds, then doubling, to an hour.
 
@@ -51,7 +52,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   first starts chronyd with IPv6 up: before, a name may take its IPv4 address, and a `server` passes (trial).
 - After the first mend chronyd holds at most 16 MiB of anonymous memory: 31 with p11-kit, 4 without.
 - `clocks:check` asks the DNS each day for every address of `clocks.json` (`claude_docs/topics/ci.md`, ADR 0233).
-- Not tried: two operators that disagree.
 
 ## Rejected
 

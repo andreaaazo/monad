@@ -80,6 +80,38 @@ in
     };
   };
 
+  testLeavesOutOfThePortalWhatItNeverUses = {
+    expr =
+      let
+        system = machine { };
+        inherit (system.pkgs) xdg-desktop-portal;
+        gtk = lib.findFirst (
+          portal: lib.getName portal == "xdg-desktop-portal-gtk"
+        ) null system.config.xdg.portal.extraPortals;
+      in
+      {
+        gtkIsBuiltOnTheWholeOne = lib.elem xdg-desktop-portal.whole.outPath (
+          map toString gtk.buildInputs
+        );
+        leftOut =
+          lib.filter (name: lib.hasInfix "-${name}-" xdg-desktop-portal.buildCommand)
+            [
+              "flatpak"
+              "geoclue"
+              "pipewire"
+              "umockdev"
+            ];
+      };
+    expected = {
+      gtkIsBuiltOnTheWholeOne = true;
+      leftOut = [
+        "flatpak"
+        "geoclue"
+        "umockdev"
+      ];
+    };
+  };
+
   testKeepsThePortalsThatNixosBrings = {
     expr =
       let

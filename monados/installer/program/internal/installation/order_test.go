@@ -217,6 +217,30 @@ func TestBeginSaysWhatItLeavesAlone(t *testing.T) {
 	}
 }
 
+func TestBeginSaysThatTheDiskToEraseHoldsAMonadOS(t *testing.T) {
+	t.Parallel()
+
+	tried := onCloud(t, (*Installation).Begin, func(tried *attempt) {
+		tried.replace("lsblk", `"partlabel": "disk-main-ESP"`,
+			`"partlabel": "monad-part2", "fstype": "crypto_LUKS"`)
+	})
+	if tried.failure != nil || !tried.says("ERASED, with every file on it:\n  Fast, 1.0 TB, NVMe"+
+		" SSD\n     place: "+serverPlace+"\n     holds now: a monadOS: locked files\n") {
+		t.Errorf("Begin() = %v, and says %s", tried.failure, strings.Join(tried.human.said, "\n"))
+	}
+}
+
+func TestBeginTakesTheSmallestDisk(t *testing.T) {
+	t.Parallel()
+
+	tried := onCloud(t, (*Installation).Begin, func(tried *attempt) {
+		tried.replace("lsblk", "1099511627776", "40000000000")
+	})
+	if tried.failure != nil || !tried.says("\n  Fast, 40 GB, NVMe SSD\n") {
+		t.Errorf("of a disk of 40 GB, Begin() = %v", tried.failure)
+	}
+}
+
 func TestBeginAndFinishGoNoFurtherThanAnError(t *testing.T) {
 	t.Parallel()
 
@@ -354,7 +378,7 @@ func onCloud(t *testing.T, follow act, changes ...func(tried *attempt)) *attempt
 	fake.answers["ssh-keygen -l"] = "256 " + identity + " no comment (ED25519)\n"
 	fake.answers[udevadm+"/dev/nvme0n1"] = "DEVLINKS=" + serverPlace + "\n"
 	write(t, paths.Target+"/persist/passwords/luke", "")
-	tried := &attempt{fake: fake, human: human, paths: paths}
+	tried := &attempt{fake: fake, human: human, paths: paths, plan: &decided}
 	human.types = tried.answersOnCloud
 	human.secrets = []string{longPassword}
 	tried.reached(t, newNetwork)

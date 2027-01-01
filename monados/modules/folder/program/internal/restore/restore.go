@@ -65,6 +65,9 @@ var (
 
 // Settings is what a restore needs to know.
 type Settings struct {
+	// Asks puts a question to the person, and gives back what they type. With none there is no
+	// terminal.
+	Asks func(ctx context.Context, question string) (string, error)
 	// Age is the program.
 	Age string
 	// Git and Keygen are the programs that read the history, and who signed it.
@@ -99,6 +102,8 @@ type taking struct {
 	// The change at which the list of the stick was written.
 	since string
 	said  []string
+	// What is left to say once the files are there.
+	next []string
 }
 
 // Take puts the newest copy in the folder, and says which one it is.
@@ -127,7 +132,7 @@ func Take(ctx context.Context, settings *Settings) (said []string, err error) {
 	}
 	err = taking.place(ctx, newest)
 
-	return taking.said, err
+	return append(taking.said, taking.next...), err
 }
 
 // asItIs adds how a copy is opened with nothing of monad, where that is what is left to do.
@@ -213,12 +218,12 @@ func (taking *taking) open(ctx context.Context, file string) error {
 // place writes each file that the folder lacks, as the change has it: of what lies beside
 // the history in a copy nobody signed anything.
 func (taking *taking) place(ctx context.Context, one *copied) error {
-	links, err := taking.kept.Links(ctx, one.change)
+	strange, why, err := taking.kept.Strange(ctx, one.change)
 	if err != nil {
 		return err
 	}
-	if len(links) > 0 {
-		return fmt.Errorf("%s: %s: %w", one.name, links[0], history.ErrFile)
+	if why != nil {
+		return fmt.Errorf("%s: %s: %w", one.name, strange, why)
 	}
 	from := filepath.Join(taking.drafts, "taken")
 	if err = os.Mkdir(from, folders); err != nil {

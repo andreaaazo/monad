@@ -83,7 +83,7 @@ package. What each measures: its slice's doc
   two would share (pinned source, `test_driver/driver.py`).
 - It copies the history into the folder of the run, where the test adds the new entry and
   writes the page, then installs both back whole; out of a limit it exits 1 and writes
-  only the run, in `FILE.red` of `--run FILE`, which `history:add` refuses.
+  only the run, in `FILE.red` of `--run FILE`.
 - It gives the commit in `BENCHMARK_COMMIT`, from `git describe`, since through `path:`
   the flake has none. Do not commit the entry of a `-dirty` run: CI writes its own.
 
@@ -95,7 +95,7 @@ package. What each measures: its slice's doc
 - An entry is added only when something happened (the user decided): a setting changed,
   read by Nix from the evaluated machines; the list of the measures changed; a `fixed`
   result moved; or the ruler changed, and then none is better or worse (ADR 0256).
-- The ruler: the hashes of what the test reads, by `ruler.nix`, and each version named `… written`.
+- The ruler: hashes of what the test reads, by `ruler.nix`, never of nothing, and each version `… written`.
 - A `fixed` result does not depend on speed, as space, fragments, yes and no; it moved when
   the samples of two runs do not overlap and the medians differ by 10%, or by `least`. One
   that starts or stops being `fixed` follows its new rule. The others open no entry: they are
@@ -104,6 +104,8 @@ package. What each measures: its slice's doc
   audio, memory and network a default that shows no loss: its probe may have read
   nothing; in `server.py`, a loss off `limits.py` too (ADRs 0113, 0153), twice in three (ADR 0121).
 - `history:add` adds a run that opens an entry against the last one, and draws the page.
+- A run out of a limit, which its `measures.py` gives to `record`, enters marked with it, and so does the
+  one that comes back; none is compared with a red one (ADR 0264).
 - `history:check`, in Commits, is red when an entry goes, changes or moves, not when one is
   put back between two (ADR 0073).
 
@@ -125,5 +127,3 @@ package. What each measures: its slice's doc
 ## Open points
 
 - The 60 lines of a missed measure may hold only its page, not the reason.
-- "Re-run all jobs" may propose the first attempt's entry: one artifact name.
-- `run.json` does not say what its run lost: a red one renamed by hand enters the history.
