@@ -6,12 +6,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # What the owner is told of a server
 
-A PC that leaves its folder on a server (`carry.md`) says what that server fails at, with the step, until it does it again. `carry.go` holds
-the words, `server.go` what it saw.
+A PC that leaves its folder on a server (`carry.md`) says what that server fails at, and the step. `carry.go` holds the words, `server.go`
+what it saw.
 
 ## Who is to blame
 
-- **By facts, never by the words of a program**: who leaves a file may choose those.
+- **By facts, never by the words of a program**, which who leaves a file may choose.
 - **This PC**: a key, room in its history, 1 GiB on its disk. It is asked only when this PC could not write, or a file did not open. Then each
   file has its tries again once that is mended.
 - **The server**: all the rest. `sftp` ends with 1 when it cannot write, here or there, and with 255 when the server is off, refuses or goes
@@ -44,4 +44,4 @@ the words, `server.go` what it saw.
 ## Open points
 
 - A PC used once a day, beside one that does not know it for days, would read `losses` with no fault of the server. Not seen.
-- A program killed for memory uses a try: a day at most.
+- A program killed for memory uses a try, for a day at most.

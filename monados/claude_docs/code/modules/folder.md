@@ -9,9 +9,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The history of `monad.nix.repository`, the owner's folder, so that their devices can keep it alike (ADR 0234). The design:
 `claude_docs/reports/designs/2026-12-31-the-folder-kept-alike.md`.
 
-Parts, in `claude_docs/code/modules/folder/`: `program.md`, what a look does; `joining.md`, what it takes from another device; `arriving.md`,
-how that gets in; `choosing.md`, what it asks; `meet.md`, how two devices meet; `carry.md`, how a server carries the folder; `carry-told.md`, what is said of one; `let-in.md`, how
-a new one comes in; `put-out.md`, `tree.md`, how one goes out; `builds.md`, why none takes the builds of another; `terminal.md`; `stick.md`; `restore.md`.
+Parts, in `claude_docs/code/modules/folder/`: `program.md`, what a look does; `joining.md`, what it takes from another device;
+`arriving.md`, how that gets in; `choosing.md`, what it asks; `meet.md`, how two devices meet; `carry.md`, `carry-told.md`, how a server carries it;
+`came.md`, what a terminal says of each device; `let-in.md`, how a new one comes in; `put-out.md`, `tree.md`, how one goes out; `builds.md`,
+why none takes the builds of another; `terminal.md`; `stick.md`; `restore.md`.
 
 ## Files
 

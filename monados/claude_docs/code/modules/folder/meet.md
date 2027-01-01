@@ -14,7 +14,8 @@ network and the port of the tunnel, `program/internal/tunnel/` who is found, `pr
 - `monad.folder.others`: `lib.machines` finds in `devices/` another file with `meets`. The port opens at the `nh os switch` that lets the
   first other device in. The interface goes at the next start once none is left.
 - `devices.nix` reads each file by its text, so one cut short stops no machine, and only when flat: words and numbers, no escape, each
-  name once, under 8 KiB. **A field added later is flat too, or the version goes up**: Nix leaves another file out with no word.
+  name once, under 8 KiB. **A field added later is flat too, or the version goes up**: Nix leaves another file out with no word. A look takes
+  no other file either (`isPlain` of `internal/device/`).
 - `monad-folder-meets.service` makes `/persist/keys/folder_wireguard`, root's alone, also on a PC alone: the ISO of the next one carries its
   public half, in `devices/`. Root writes it in a folder of its own, where nobody puts a link.
 - `devices/<name>.json` holds `meets`, that key, and `person`, the login name: an sshd that is not root lets in its own user alone.
