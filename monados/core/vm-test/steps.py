@@ -155,11 +155,19 @@ PATHS = (
     "all=$(nix-store --query --requisites /run/current-system)"
     r""" && printf '%s\n' "$all" |"""
 )
+TERMINAL = {
+    "colours-of-the-terminal-of-a-workstation": (
+        "TERM=xterm-kitty tput colors",
+        "256",
+    ),
+}
 LIGHT = {
     "left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-((llvm|man-db|mesa|python3)-[0-9]|source$)' || echo none; }"
+            " -- '-((llvm|man-db|mesa|python3)-[0-9]|source$"
+            "|kitty-[0-9.]+(-(kitten|shell_integration))?$)'"
+            " || echo none; }"
         ),
         "none",
     ),
@@ -194,8 +202,8 @@ HEALTH = {
             f'{ROOT} sh -c "echo exit | script --quiet'
             " --command 'login -f $USER' /dev/null\" 2>/dev/null"
             " | tr --delete '\\r' | grep --extended-regexp"
-            " '^(services|clock|space)[:,]' | sed 's/^clock: .* which too few"
-            " time servers confirm[.].*/services, clock, space: no fault/'"
+            " '^(services|clock|space|disk)[:,]' | sed 's/^clock: .* which too"
+            " few time servers confirm[.].*/services, clock, space: no fault/'"
         ),
         "services, clock, space: no fault",
     ),
@@ -789,7 +797,7 @@ def main(
     }
     always = PROTECTED | RUNNING | home | open_ports(host.ports)
     if host.key:
-        always |= SERVICES | LIGHT | HEALTH
+        always |= SERVICES | TERMINAL | LIGHT | HEALTH
     if host.starts:
         always |= DISKS | {
             "start-partitions-not-mounted": (

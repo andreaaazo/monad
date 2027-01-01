@@ -172,11 +172,8 @@ func TestSaysWhoChangedWhatCannotBeJudged(t *testing.T) {
 	}
 	for _, fails := range []*bool{&bed.stand.ill, &bed.stand.offline} {
 		*fails = true
-		if err := os.Chtimes(
-			filepath.Join(bed.Folder, person),
-			time.Time{},
-			time.Now(),
-		); err != nil {
+		err := os.Chtimes(filepath.Join(bed.Folder, person), time.Time{}, time.Now())
+		if err != nil {
 			t.Fatal(err)
 		}
 		said := bed.looks()
@@ -189,19 +186,16 @@ func TestSaysWhoChangedWhatCannotBeJudged(t *testing.T) {
 	}
 }
 
-// TestAFaultOfThisMachineIsNoFaultOfTheFolder is a Nix that cannot work for a while, and one that
-// calls it a fault of the folder: the one is asked again at once, and the other after an hour.
+// TestAFaultOfThisMachineIsNoFaultOfTheFolder is a Nix that cannot work for a while: nothing is
+// said of the folder, a change waits, and each is asked again at once.
 func TestAFaultOfThisMachineIsNoFaultOfTheFolder(t *testing.T) {
 	t.Parallel()
 
 	homes := house(t, "desk", "bed")
 	desk, bed := homes[0], homes[1]
-	moves := func() {
-		if err := os.Mkdir(filepath.Join(bed.Folder, t.Name()), 0o700); err != nil {
-			t.Fatal(err)
-		}
+	if err := os.Mkdir(filepath.Join(bed.Folder, "moved"), 0o700); err != nil {
+		t.Fatal(err)
 	}
-	moves()
 	bed.stand.ill = true
 	if said := bed.looks(); len(said) > 0 {
 		t.Errorf("of a Nix that cannot work it says %+v", said)
@@ -217,13 +211,21 @@ func TestAFaultOfThisMachineIsNoFaultOfTheFolder(t *testing.T) {
 	if bed.stand.asked == asked || !bed.holds(person, "k1 = 9") {
 		t.Error("it does not ask again")
 	}
+}
 
-	desk.Write("flake.nix", "ASKS FOR "+t.Name()+" OR BREAKS\n")
+// TestWhatIsWrongIsAskedAgainAfterAnHour is a folder that makes no machine: it may have been this
+// one.
+func TestWhatIsWrongIsAskedAgainAfterAnHour(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	desk.Write("flake.nix", "ASKS FOR .git OR BREAKS\n")
 	desk.tells(bed, desk.signs(shared))
 	bed.looks()
-	asked = bed.stand.asked
-	if said := bed.looks(); len(said) != 1 || said[0].Kind != notice.Broken ||
-		bed.stand.asked != asked {
+	asked := bed.stand.asked
+	said := bed.looks()
+	if len(said) != 1 || said[0].Kind != notice.Broken || bed.stand.asked != asked {
 		t.Errorf("within the hour it asks again, and says %+v", said)
 	}
 	memory := filepath.Join(bed.State, "looked.json")
@@ -236,7 +238,8 @@ func TestAFaultOfThisMachineIsNoFaultOfTheFolder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if bed.looks(); bed.stand.asked != asked+1 {
+	bed.looks()
+	if bed.stand.asked != asked+1 {
 		t.Errorf("after an hour it asks %d times", bed.stand.asked-asked)
 	}
 }
