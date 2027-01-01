@@ -37,7 +37,7 @@ MAKES = """{
   outputs = _: {
     nixosConfigurations = builtins.mapAttrs (name: _: {
       config.system.build.toplevel = let
-        made = import (./hosts + "/${name}/host.nix");
+        made = (import (./hosts + "/${name}/host.nix")).system;
       in if builtins.match "/nix/store/.*" made == null then made
         else builtins.appendContext made { ${made}.path = true; };
     }) (builtins.readDir ./hosts);
@@ -61,6 +61,10 @@ TRUSTING = (
     " -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
 )
 WAIT = 150
+
+
+def data(system: str) -> str:
+    return f'{{ system = "{system}"; }}'
 
 
 class Places(TypedDict):
@@ -91,7 +95,7 @@ class Pc:
             self.writes(f"devices/{name}.json", content)
         self.writes("flake.nix", MAKES)
         self.writes(f"people/{self.person}/person.nix", "{ }")
-        self.writes(f"hosts/{self.name}/host.nix", f'"{system}"')
+        self.writes(f"hosts/{self.name}/host.nix", data(system))
         self.looks(f"ls {FOLDER}/devices/{self.name}.json")
 
     def gives(self) -> str:
@@ -183,7 +187,7 @@ def bring_its_files(desk: Pc, server: QemuMachine, address: str) -> None:
             *("hosts/r2d2:", "key.pub"),
         ],
     )
-    desk.writes("hosts/r2d2/host.nix", '"r2d2"')
+    desk.writes("hosts/r2d2/host.nix", data("r2d2"))
 
 
 def typed(pc: Pc, command: str, *asked: tuple[str, str]) -> str:
@@ -231,7 +235,7 @@ def refuse_who_is_not_in_yet(lap: Pc) -> None:
 
 
 def change(pc: Pc, word: str) -> None:
-    pc.writes(CHOICES, f'"{word}"')
+    pc.writes(CHOICES, data(word))
     pc.looks(f"{HISTORY} grep --quiet {word} {GIVEN}")
     after = pc.gives()
     pc.machine.wait_until_succeeds(
@@ -256,7 +260,7 @@ def lose_the_pcs(desk: Pc, restore: str) -> None:
     if "left on a server." not in said or "may have a newer" in said:
         message = f"the newest folder is not of a server: {said}"
         raise AssertionError(message)
-    expect("it holds", desk.runs(f"cat machines/{CHOICES}"), f'"{CLEAR[1]}"')
+    expect("it holds", desk.runs(f"cat machines/{CHOICES}"), data(CLEAR[1]))
 
 
 def leave_files_and_nothing_else(desk: Pc, address: str) -> None:

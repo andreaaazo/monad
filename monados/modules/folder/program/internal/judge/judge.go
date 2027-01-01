@@ -19,6 +19,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/data"
@@ -46,6 +47,9 @@ var (
 	ErrFetch = errors.New("cannot be judged without a network")
 	// ErrLater says that Nix itself could not work: no word on the folder.
 	ErrLater = errors.New("cannot be judged now")
+	// ErrStopped says the same of a Nix that did not come to its end: what the folder says may be
+	// why.
+	ErrStopped = fmt.Errorf("%w", ErrLater)
 	// ErrMachine says that a machine does not evaluate.
 	ErrMachine = errors.New("does not evaluate")
 )
@@ -58,17 +62,20 @@ type Judge struct {
 	Kept string
 	// Home is where Nix keeps what it fetched.
 	Home string
+	// Wait is how long Nix may take for each answer, as on one machine, or none for as long as it
+	// takes: somebody else may have written what never ends, while an owner waits.
+	Wait time.Duration
 }
 
 // Builds is the system that nh would build of a machine of a folder. What that machine says of
 // itself is what a flake.nix wrote, which may name one system and build another: so Nix gets the
 // words of nh, and says what it would build, and builds nothing, for the evaluation neither.
 func (judge *Judge) Builds(ctx context.Context, folder, name string) (string, error) {
-	printed, err := judge.asks("build", "--dry-run", "--no-link",
+	printed, err := judge.says(ctx, name, judge.asks("build", "--dry-run", "--no-link",
 		option, "allow-import-from-derivation", never, option, "substitute", never,
-	).Output(ctx, nil, inJSON, "path:"+folder+"#"+output+"."+name+system)
+	), inJSON, "path:"+folder+"#"+output+"."+name+system)
 	if err != nil {
-		return "", explain(name, err)
+		return "", err
 	}
 	var (
 		paths []string
@@ -93,11 +100,10 @@ func (judge *Judge) Enters(
 	ctx context.Context,
 	folder, machine string,
 ) (map[string][]string, error) {
-	nix := judge.evaluates()
-	told, err := nix.Output(ctx, nil, inJSON, "path:"+folder+"#"+output+"."+machine+users,
-		apply, enters)
+	told, err := judge.says(ctx, machine, judge.evaluates(), inJSON,
+		"path:"+folder+"#"+output+"."+machine+users, apply, enters)
 	if err != nil {
-		return nil, explain(machine, err)
+		return nil, err
 	}
 
 	keys := make(map[string][]string)
@@ -129,9 +135,9 @@ func (judge *Judge) Makes(ctx context.Context, folder string) (map[string]string
 	nix := judge.evaluates()
 	flake := "path:" + folder + "#" + output
 
-	listed, err := nix.Output(ctx, nil, inJSON, flake, apply, "builtins.attrNames")
+	listed, err := judge.says(ctx, whole, nix, inJSON, flake, apply, "builtins.attrNames")
 	if err != nil {
-		return nil, explain(whole, err)
+		return nil, err
 	}
 
 	var names []string
@@ -141,11 +147,11 @@ func (judge *Judge) Makes(ctx context.Context, folder string) (map[string]string
 
 	systems := make(map[string]string, len(names))
 	for _, name := range names {
-		made, evalErr := nix.Text(ctx, "--raw", flake+"."+name+system)
+		made, evalErr := judge.says(ctx, name, nix, "--raw", flake+"."+name+system)
 		if evalErr != nil {
-			return nil, explain(name, evalErr)
+			return nil, evalErr
 		}
-		systems[name] = made
+		systems[name] = strings.TrimSpace(string(made))
 	}
 
 	return systems, nil
@@ -161,12 +167,10 @@ func (judge *Judge) Renews(ctx context.Context, folder, input string) (err error
 	}
 	defer func() { err = errors.Join(err, os.RemoveAll(home)) }()
 
-	_, err = judge.at(home, "flake", "update", input).Output(ctx, nil, "--flake", "path:"+folder)
-	if err != nil {
-		return explain(whole, err)
-	}
+	_, err = judge.says(ctx, whole, judge.at(home, "flake", "update", input),
+		"--flake", "path:"+folder)
 
-	return nil
+	return err
 }
 
 // asks is Nix for a word on a folder as it is: it changes no lock.
@@ -190,7 +194,10 @@ func (judge *Judge) evaluates() *command.Command { return judge.asks("eval", "--
 
 // reads is why a file of data of a folder does not read, or nothing.
 func (judge *Judge) reads(ctx context.Context, folder string) error {
-	said, err := (&data.Nix{Home: judge.Home, Name: judge.Nix}).Read(ctx, folder)
+	const quick = 6
+
+	said, err := (&data.Nix{Home: judge.Home, Name: judge.Nix, Wait: judge.Wait / quick}).
+		Read(ctx, folder)
 	if err != nil {
 		return err
 	}
@@ -199,6 +206,30 @@ func (judge *Judge) reads(ctx context.Context, folder string) error {
 	}
 
 	return nil
+}
+
+// says is what Nix says of a machine, or of the folder, in time.
+func (judge *Judge) says(
+	ctx context.Context,
+	what string,
+	nix *command.Command,
+	words ...string,
+) ([]byte, error) {
+	limited, end := context.WithCancel(ctx)
+	if judge.Wait > 0 {
+		limited, end = context.WithTimeout(ctx, judge.Wait)
+	}
+	defer end()
+
+	said, err := nix.Output(limited, nil, words...)
+	if err != nil && ctx.Err() == nil && limited.Err() != nil {
+		return nil, fmt.Errorf("%s %w: Nix did not end in %s", what, ErrStopped, judge.Wait)
+	}
+	if err != nil {
+		return nil, explain(what, err)
+	}
+
+	return said, nil
 }
 
 // IsLater says whether an error is no word on the folder, so that it is asked again. A flake.nix
@@ -228,7 +259,7 @@ func explain(what string, err error) error {
 		return fmt.Errorf("%s: %w", what, err)
 	}
 	if ended.Code != 1 {
-		return fmt.Errorf(because, what, ErrLater, "Nix was stopped, as when the memory is full")
+		return fmt.Errorf(because, what, ErrStopped, "Nix was stopped, as when the memory is full")
 	}
 	why := reason(ended.Said)
 	for _, words := range []string{

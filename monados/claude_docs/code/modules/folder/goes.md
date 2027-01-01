@@ -32,7 +32,8 @@ may have written just that, so **the day is asked first**.
   others judge the last state alone, so they never take the first by itself.
 - Until the second, the others keep the device in and take what it writes: each screen of this command says so, and to type no switch there.
 - The words of Nix may be the thief's: one line, cut, as a quote.
-- Nix has three minutes for each answer. What never ends, or what the kernel ends for want of memory, is a reason that the owner reads.
+- Nix has three minutes for each answer, as on one machine, and nine for a state, as a look has: an old PC takes a minute for each machine. What
+  never ends, or what the kernel ends for want of memory, is a reason that the owner reads.
 
 ## The data
 
@@ -53,5 +54,5 @@ may have written just that, so **the day is asked first**.
 ## Open points
 
 - A stop between the two changes leaves this machine with a folder of which it can make nothing, until the word is typed again.
-- No test holds the three minutes on who enters a server.
 - A program that is killed leaves `judged-*`, a copy of the folder, in its state: nothing takes it away.
+- A key in a line of a server is the word after its kind, `ssh`, `ecdsa-` or `sk-`: one of another kind would need a word that begins with AAAA.

@@ -765,8 +765,8 @@ type machines struct {
 	offline bool
 	// Ill is a Nix that cannot work for now.
 	ill bool
-	// Endless is a Nix that never ends by itself, and silent a network that never answers it.
-	endless, silent bool
+	// Endless is a Nix that never ends by itself.
+	endless bool
 	// Worse is a Nix for which only a file that says GOOD still evaluates.
 	worse bool
 }
@@ -837,12 +837,7 @@ func (stand *machines) Makes(ctx context.Context, folder string) (map[string]str
 }
 
 // Renews stands for nix flake update: the lock that it finds stays below the newest release.
-func (stand *machines) Renews(ctx context.Context, folder, input string) error {
-	if stand.silent {
-		<-ctx.Done()
-
-		return ctx.Err()
-	}
+func (stand *machines) Renews(_ context.Context, folder, input string) error {
 	if stand.offline {
 		return judge.ErrFetch
 	}

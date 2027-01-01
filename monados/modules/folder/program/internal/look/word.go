@@ -19,8 +19,9 @@ import (
 // StayError is why the folder takes no word of its owner now, as they read it.
 type StayError struct {
 	Why string
-	// IsWrong says that it is for what Nix makes of the folder, and IsLater that Nix could not
-	// say.
+	// IsWrong says that it is for what Nix makes of the folder, or for what it did not end with,
+	// and
+	// IsLater that Nix could not say, as with no network.
 	IsWrong, IsLater bool
 }
 
@@ -170,7 +171,8 @@ func explained(err error) error {
 		kind := stays.notice.Kind
 
 		return &StayError{
-			IsLater: kind == notice.Unjudged, IsWrong: kind == notice.Broken, Why: stays.why,
+			IsLater: kind == notice.Unjudged && !stays.ended,
+			IsWrong: kind == notice.Broken || stays.ended, Why: stays.why,
 		}
 	}
 	if clash, isClash := errors.AsType[*history.ClashError](err); isClash {

@@ -198,9 +198,7 @@ func (look *Look) newest(
 
 	err = look.History.Export(ctx, state, copied)
 	if err == nil {
-		err = look.Within(ctx, func(ctx context.Context) error {
-			return look.Judge.Renews(ctx, copied, history.Monad)
-		})
+		err = look.Judge.Renews(ctx, copied, history.Monad)
 	}
 	if errors.Is(err, judge.ErrFetch) {
 		err = errLine

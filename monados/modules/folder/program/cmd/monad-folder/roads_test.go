@@ -905,6 +905,24 @@ func TestWhatNixCannotSayIsNobodysFault(t *testing.T) {
 	}
 }
 
+// TestSaysNothingOfTheOthersWithNoNetwork is a put-out with a day on a machine where Nix cannot say
+// what is left: nobody knows then what another PC makes of it.
+//
+//nolint:paralleltest // It sets PATH.
+func TestSaysNothingOfTheOthersWithNoNetwork(t *testing.T) {
+	file, err := (&device.Device{Meets: meets, Person: "alice", Signs: trial.New(t).Key}).Content()
+	if err != nil {
+		t.Fatal(err)
+	}
+	one := theft(t, map[string]string{"devices/sofa.json": string(file)}, nil)
+	trial.Fill(t, filepath.Dir(one.plan), map[string]string{"plan.away": ""})
+	printed, err := one.puts("lap", "yes\n2026-12-30\nno\n")
+	if err == nil || err.Error() != stays || !strings.Contains(printed, "\nlap is out.\n") ||
+		strings.Contains(printed, "sofa") {
+		t.Fatalf("it says %s: %v", printed, err)
+	}
+}
+
 // TestSaysWhoStillHasItIn is another PC, which takes no folder of which nothing can be made:
 // until the owner says yes to one it knows nothing of the put-out, also once they typed it
 // again.

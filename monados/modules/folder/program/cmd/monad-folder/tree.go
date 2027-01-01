@@ -521,26 +521,16 @@ func (state *state) admit(
 	err = state.Copy(ctx, state.of, given.tree())
 	for _, name := range slices.Sorted(maps.Keys(servers)) {
 		if err == nil && why == "" {
-			why, err = state.enters(ctx, given, servers[name], went)
+			why, err = servers[name].lets(ctx, given, went)
 		}
 	}
 
 	return why, err
 }
 
-// enters is why a server cannot be made of the tree, or nothing.
-func (state *state) enters(
-	ctx context.Context,
-	given *settings,
-	server *server,
-	went *gone,
-) (string, error) {
-	var enter map[string][]string
-	err := state.Within(ctx, func(ctx context.Context) (failed error) {
-		enter, failed = given.judge().Enters(ctx, given.tree(), server.Name)
-
-		return failed
-	})
+// lets is why a server cannot be made of the tree, or nothing.
+func (server *server) lets(ctx context.Context, given *settings, went *gone) (string, error) {
+	enter, err := given.judge().Enters(ctx, given.tree(), server.Name)
 	if ctx.Err() != nil {
 		return "", ctx.Err()
 	}

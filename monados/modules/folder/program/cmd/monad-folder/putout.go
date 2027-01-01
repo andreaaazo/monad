@@ -41,7 +41,12 @@ const (
 
 // hold is why a device cannot just go, what its owner does of it, and the words of Nix on it, or
 // none: who had the device may have written those.
-type hold struct{ mend, says, why string }
+type hold struct {
+	mend, says, why string
+	// IsAway says that Nix could not say, as with no network: what the others make of it is not
+	// known.
+	isAway bool
+}
 
 // exit is a device on its way out.
 type exit struct {
@@ -193,10 +198,12 @@ func (one *exit) ends(ctx context.Context) error {
 	return errors.Join(one.closes(ctx), one.updates(ctx))
 }
 
-// goes has the device out after the yes, and asks for the day first when something holds it.
+// goes has the device out after the yes, and asks for the day first when something holds it. Nix
+// judges what is left unless it is what holds it.
 func (one *exit) goes(ctx context.Context) (err error) {
+	apart := context.WithoutCancel(ctx)
 	if one.holds == nil {
-		err = one.puts(context.WithoutCancel(ctx), false)
+		err = one.puts(apart, false)
 	}
 	if err != nil || one.holds == nil {
 		return err
@@ -205,8 +212,15 @@ func (one *exit) goes(ctx context.Context) (err error) {
 	if err != nil {
 		return err
 	}
+	if one.holds.says == "" {
+		one.holds = nil
+		err = one.puts(apart, false)
+	}
+	if err != nil || one.holds == nil {
+		return err
+	}
 
-	return one.puts(context.WithoutCancel(ctx), true)
+	return one.puts(apart, true)
 }
 
 // held is the key of SSH that goes with a device after which none is named: its owner says it.
@@ -399,6 +413,7 @@ func (one *exit) puts(ctx context.Context, anyway bool) error {
 			mend = "Once Nix can say what the folder makes"
 		}
 		one.holds = one.makesNone(mend, found.Wrong)
+		one.holds.isAway = found.Later
 	}
 	if err != nil || found.Wrong != "" {
 		return err
@@ -534,7 +549,7 @@ func (one *exit) shows(keys []string) string {
 // nothing when they took the device out.
 func (one *exit) still() string {
 	others := strings.Join(one.others(), andAlso)
-	if others == "" || one.holds == nil && !one.Alone {
+	if others == "" || one.holds == nil && !one.Alone || one.holds != nil && one.holds.isAway {
 		return ""
 	}
 
@@ -632,7 +647,7 @@ func (one *exit) then() string {
 		return gone + ". The history of the folder begins in some minutes.\n"
 	case one.still() != "":
 		gone += " here. " + one.still()
-	case others != "":
+	case others != "" && one.holds == nil:
 		gone += ". These take it by themselves as they meet this machine: " + others
 	default:
 	}

@@ -47,7 +47,7 @@ type Limits struct {
 	// Hold is how many changes of the devices that are in the folder may have, some 1.5 kB of
 	// memory each.
 	Hold int
-	// Wait is how long Nix may take on each word of a command that its owner waits for, or none
+	// Wait is how long a state may take to be judged at a command that its owner waits for, or none
 	// for as long as it takes.
 	Wait time.Duration
 }

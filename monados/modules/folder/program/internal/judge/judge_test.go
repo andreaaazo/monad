@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
@@ -346,13 +347,47 @@ func TestGivesNoVerdictOfANixThatEnds(t *testing.T) {
 	for _, end := range []string{"kill -TERM $$", "kill -KILL $$", "exit 2"} {
 		nix, _ := stand(t, end)
 		_, err := nix.Makes(t.Context(), "/x")
-		if !judge.IsLater(err) || !strings.Contains(err.Error(), "Nix was stopped") {
+		if !judge.IsLater(err) || !errors.Is(err, judge.ErrStopped) ||
+			!strings.Contains(err.Error(), "Nix was stopped") {
 			t.Errorf("%s: %v", end, err)
 		}
 	}
 	missing := &judge.Judge{Nix: filepath.Join(t.TempDir(), "nix")}
 	if _, err := missing.Makes(t.Context(), "/x"); err == nil || errors.Is(err, judge.ErrMachine) {
 		t.Errorf("without Nix: %v", err)
+	}
+}
+
+// TestEachAnswerOfNixHasItsTime is a folder of three machines which each take two thirds of the
+// time
+// of one, as on an old PC: all of it counts. One answer that never ends is refused in its own time,
+// whatever Nix was asked.
+func TestEachAnswerOfNixHasItsTime(t *testing.T) {
+	t.Parallel()
+
+	nix, _ := stand(
+		t,
+		`case "$*" in *attrNames*) echo '["a","b","c"]' ;; *) sleep 2; echo /x ;; esac`,
+	)
+	nix.Wait = 3 * time.Second
+	if made, err := nix.Makes(t.Context(), "/x"); err != nil || len(made) != 3 {
+		t.Errorf("an honest folder makes %v: %v", made, err)
+	}
+	nix, _ = stand(t, `case "$*" in *attrNames*) echo '["a","b"]' ;; *) exec sleep 60 ;; esac`)
+	nix.Wait = time.Second
+	for what, asks := range map[string]func() error{
+		"a":          func() error { return failure(nix.Makes(t.Context(), "/x")) },
+		"b":          func() error { return failure(nix.Enters(t.Context(), "/x", "b")) },
+		"c":          func() error { return failure(nix.Builds(t.Context(), "/x", "c")) },
+		"the folder": func() error { return nix.Renews(t.Context(), "/x", "monad") },
+	} {
+		begun := time.Now()
+		err := asks()
+		if want := what + " cannot be judged now: Nix did not end in 1s"; err == nil ||
+			err.Error() != want || !errors.Is(err, judge.ErrStopped) ||
+			time.Since(begun) > 10*time.Second {
+			t.Errorf("in %s it says %v", time.Since(begun), err)
+		}
 	}
 }
 
@@ -396,3 +431,5 @@ func stand(t *testing.T, story string) (nix *judge.Judge, said func() string) {
 		return string(words)
 	}
 }
+
+func failure[Any any](_ Any, err error) error { return err }
