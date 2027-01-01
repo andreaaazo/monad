@@ -24,11 +24,10 @@ const (
 	stickHolds = "this erases for good all that /dev/disk/by-id/usb-new holds. A part with no " +
 		"FSTYPE may hold data too, and monad-key is the key of a server:\nsdg 58G vfat HOLIDAYS"
 	stickKnown = "the key on this stick does not open the system"
+	stickLeft  = "nothing was written: this stick opens the system already"
 	stickOpens = "/dev/disk/by-id/usb-new opens the system of this server: leave it in the " +
 		"server.\nRestart once near its screen: if it asks for the recovery passphrase, type it, " +
-		"then run this again with another stick.\nIts older key sticks still open it too, for " +
-		"whoever has one and a disk of this server: destroy those you have, once it restarted " +
-		"by itself.\n"
+		"then run this again with another stick.\n"
 	tableStick = "label: gpt\nsize=1MiB, uuid=5d4b, name=monad-key\n | " +
 		"sfdisk --wipe=always --wipe-partitions=always /dev/disk/by-id/usb-new"
 	triesStick = "cryptsetup open --test-passphrase --key-file=/dev/disk/by-partuuid/5d4b " +
@@ -43,11 +42,10 @@ func TestStickGivesTheServerANewKey(t *testing.T) {
 	asks := []string{askKey, keyOpens, showStick, stickHolds, untyped, askErase}
 	looks := []string{onTerminal, seesStick}
 	apart := []string{leavesOut("/disk/a"), leavesOut("/disk/b")}
-	makes := slices.Concat(deadTry(), stickWrites(), keptTry())
+	makes := slices.Concat(deadTry(), stickWrites(), keptTry(3), closesOne(spareDisks))
 	usual := slices.Concat(looks, asks, makes)
-	opens := slices.Concat([]string{triesStick}, keptTry(), []string{
-		"nothing was written: this stick opens the system already",
-	})
+	opens := slices.Concat([]string{triesStick}, keptTry(2), []string{stickLeft, dumpsKeys})
+	bothOut := olderDisks + "\n  /disk/a\n  /disk/b\n  /disk/c\n  /disk/d"
 	for name, test := range map[string]struct {
 		change func(test *trial)
 		want   []string
@@ -55,12 +53,12 @@ func TestStickGivesTheServerANewKey(t *testing.T) {
 		"on a stick from a shop": {func(*trial) {}, usual},
 		"on one that a cut run left with a key that opens nothing": {func(test *trial) {
 			test.changed["sys/class/block/sdg1/uevent"] = "PARTN=1\nPARTUUID=5d4b"
-			test.fails, test.times = triesStick, 1
 		}, slices.Concat(looks, []string{triesStick}, deadTry(), []string{stickKnown}, asks,
 			makes)},
 		"unless the stick, said dead, opens the system already": {func(test *trial) {
 			test.changed[results+"stick.json"] = `{"cut": "2026-12-20T12:00:00Z"}`
 			test.changed["sys/class/block/sdg1/uevent"] = "PARTN=1\nPARTUUID=5d4b"
+			test.slots = map[int]string{1: "typed", 4: "key"}
 		}, slices.Concat(looks, opens)},
 		"while a version is on trial": {func(test *trial) {
 			test.changed[boots], test.fails = "", asksTrial
@@ -73,12 +71,14 @@ func TestStickGivesTheServerANewKey(t *testing.T) {
 			func(test *trial) {
 				test.changed[system+"dev-dm-0/state"] = "faulty"
 				test.gone = []string{system + "dev-dm-1/"}
-			}, slices.Concat(looks, apart, asks, makes),
+			}, slices.Concat(looks, apart, asks, deadTry(), stickWrites(), keptTry(3),
+				closesOne(bothOut)),
 		},
 		"or did not get the one that this stick holds": {func(test *trial) {
 			test.changed["sys/class/block/sdg1/uevent"] = "PARTN=1\nPARTUUID=5d4b"
 			test.changed[system+"dev-dm-0/state"] = "faulty"
 			test.gone = []string{system + "dev-dm-1/"}
+			test.slots = map[int]string{1: "typed", 4: "key"}
 		}, slices.Concat(looks, apart, opens)},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -97,12 +97,14 @@ func TestStickGivesTheServerANewKey(t *testing.T) {
 func TestStickEndsItsWritesWhenItsSessionCloses(t *testing.T) {
 	t.Parallel()
 
-	makes := slices.Concat(deadTry(), stickWrites(), keptTry())
+	makes := slices.Concat(deadTry(), stickWrites(), keptTry(3))
+	ends := slices.Concat(makes, []string{dumpsKeys, counts(3), olderStay})
 	for _, step := range makes {
 		made := blankStick()
 		made.cut = step
 		code, text, seen := attempt(t, made)
-		if code != 0 || text != stickOpens || !slices.Equal(seen[8:], makes) {
+		if code != 0 || text != stickOpens || made.slots[0] != "older" ||
+			!slices.Equal(seen[8:], ends) {
 			t.Errorf("closed at %q: run() = %d, %q, %q", step, code, text, seen)
 		}
 	}
@@ -252,16 +254,17 @@ func TestStickNeedsRootAndOneName(t *testing.T) {
 		"monad-disks: stick needs root: run it through sudo\n")
 	answers(t, "stick", nil, 64, usage)
 	answers(t, "stick /dev/disk/by-id/usb-new /dev/disk/by-id/usb-old", nil, 64, usage)
-	if !strings.Contains(usage, "Whatever opened the system before still does: an older stick") {
-		t.Errorf("the help does not say that an older stick still opens the system: %q", usage)
+	if !strings.Contains(usage, "closes them once close is typed: no\nolder stick, nor a copy") {
+		t.Errorf("the help does not say what no longer opens the system: %q", usage)
 	}
 }
 
 func TestKeepSaysToMakeAgainAStickThatTheDiskMayNotKnow(t *testing.T) {
 	t.Parallel()
 
-	const word = "\nIf you made a new key stick after the disks parted, run monad-disks stick " +
-		"again: the disk kept may not know it.\n"
+	const word = "\nIf you made a new key stick, or closed the older ones, after the disks " +
+		"parted, run monad-disks stick again: the disk kept may not know it, and the older ones " +
+		"may open it.\n"
 
 	code, text, _ := runKeep(t, asideOne())
 	if code != 0 || !strings.HasSuffix(text, word) {
@@ -279,9 +282,10 @@ func blankStick() *trial {
 			"sys/class/block/sdf1/uevent": "PARTN=1\nPARTNAME=PARTUUID=5d4b\nPARTUUID=77aa",
 		},
 		prints: map[string]string{
-			askErase: "erase\n", drawsKey: "key", readStick: "key",
+			askClose: "close\n", askErase: "erase\n", drawsKey: "key", readStick: "key",
 			showStick: "sdg 58G vfat HOLIDAYS\n",
 		},
+		slots: map[int]string{0: "older", 1: "typed"},
 	}
 }
 

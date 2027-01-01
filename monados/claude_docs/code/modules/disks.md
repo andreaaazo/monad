@@ -33,7 +33,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs;
 - `claude_docs/code/modules/disks/resume.md`: a replace that a stop cut, and a place that a spare took;
 - `claude_docs/code/modules/disks/growth.md`: the disk of the cloud, enlarged;
-- `claude_docs/code/modules/disks/stick.md`, `try.md`: a new key stick; its monthly try.
+- `claude_docs/code/modules/disks/stick.md`, `close.md`, `try.md`: a new key stick; the older keys; its monthly try.
 
 ## Files
 

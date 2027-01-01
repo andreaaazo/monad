@@ -27,7 +27,7 @@ alone breaks or is lost, it makes another, on the server in use. Design:
   slot whose key nobody has.
 - `--new-keyfile-size 4096`: with the whole partition as key, a start, which reads 4096 bytes, would not open (trial).
 - From the first write it ends without its terminal, Ctrl+C too.
-- **No key leaves the system**: the older sticks still open it, and the last words say so.
+- Then it asks to close the older keys: `close.md`.
 - The header is in the array, so md copies it on each disk in use. A disk that is out keeps the older one, and `keep`,
   which may bring it back, says to run `stick` again.
 
@@ -56,14 +56,12 @@ alone breaks or is lost, it makes another, on the server in use. Design:
 - `stick_test.go`: the order, each refusal, a fault and a closed session at each write, a stick that gives back something
   else.
 - `disks-stick`: a server whose stick is gone starts by its passphrase; a FAT stick on USB becomes the new one, and the next
-  start asks nothing. Another device with the same PARTUUID stops it. The older key stays.
-  - Limit 20 minutes; its four functions took 4 on the PC of the user (2026-12-30).
+  start asks nothing. Another device with the same PARTUUID stops it. The older keys: `close.md`.
+  - Limit 20 minutes; before those keys, its functions took 4 on the PC of the user (2026-12-30).
   - Red, the product: after the last start the log says `Starting password query`, then `Guest root shell did not produce any
     data yet` until the limit (tried, with a stick that holds no key). A failed `mkfs.vfat`, `losetup` or `sgdisk` is the
     test.
 
 ## Open points
 
-- Next, once the user says yes: `stick` closes the older keys (increment 2, one-way). Until then a lost stick opens the
-  disks of the server, and each run takes one more slot of LUKS, 32 at most.
 - Not tried: a real stick, a long cable.
