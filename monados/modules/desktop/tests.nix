@@ -103,6 +103,7 @@ in
             [
               "flatpak"
               "geoclue"
+              "ostree"
               "pipewire"
               "umockdev"
             ];
@@ -112,6 +113,7 @@ in
       leftOut = [
         "flatpak"
         "geoclue"
+        "ostree"
         "umockdev"
       ];
     };

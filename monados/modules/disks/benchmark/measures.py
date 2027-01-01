@@ -27,7 +27,8 @@ INTRODUCTION = """\
 # Disks benchmark
 
 Written by `task bench:disks`. Each disk is formatted by the disko script of
-`modules/disks/layout.nix`, and by disko with LUKS and btrfs without options.
+`modules/disks/workstation.nix`, and by disko with LUKS and btrfs without
+options.
 The disks are simulated in a virtual machine: the NVMe is in memory, the SATA
 SSD is held at 550 MiB/s and the HDD at 200 MiB/s and 120 operations per
 second. Only the difference has a meaning, and that of a speed changes with the
@@ -61,8 +62,16 @@ MEASURES: dict[str, tuple[str, str, Literal["less", "more"]]] = {
     "write cpu": ("CPU to write 1 GiB", "s", "less"),
     "read cpu": ("CPU to read 1 GiB", "s", "less"),
     "random read": ("4 KiB random reads", "per second", "more"),
-    "random write": ("4 KiB random writes", "per second", "more"),
-    "latency": ("4 KiB read, median wait", "\N{MICRO SIGN}s", "less"),
+    "random write": (
+        "4 KiB random writes, one at a time through the cache",
+        "per second",
+        "more",
+    ),
+    "latency": (
+        "4 KiB read, median of the whole wait",
+        "\N{MICRO SIGN}s",
+        "less",
+    ),
 }
 
 SMALLEST_CHANGE = {
@@ -197,25 +206,32 @@ def measure_game(
     }
 
 
-def measure_large_file(machine: BaseMachine, games: str) -> dict[str, float]:
+def measure_large_file(
+    machine: BaseMachine, games: str, *, random_reads: bool = True
+) -> dict[str, float]:
     large = f"{games}/large"
+    found: dict[str, float] = {}
     write, write_cpu = fio(machine, large, "--rw=write --bs=1M --end_fsync=1")
     readings = [
         fio(machine, large, "--rw=read --bs=1M --iodepth=16 --invalidate=1")
         for _ in range(READINGS)
     ]
-    random_read, _ = fio(machine, large, RANDOM, "--rw=randread --iodepth=32")
+    if random_reads:
+        deep, _ = fio(machine, large, RANDOM, "--rw=randread --iodepth=32")
+        found["random read"] = deep["iops"]
     random_write, _ = fio(machine, large, RANDOM, "--rw=randwrite --iodepth=32")
-    single_read, _ = fio(machine, large, RANDOM, "--rw=randread --iodepth=1")
+    single_read, _ = fio(
+        machine, large, RANDOM, "--rw=randread --iodepth=1 --lat_percentiles=1"
+    )
     machine.succeed(f"rm {large}")
     return {
+        **found,
         "write cpu": write_cpu,
         "large write": write["bw"] / 1024,
         "read cpu": statistics.median(cpu for _, cpu in readings),
         "large read": statistics.median(r["bw"] for r, _ in readings) / 1024,
-        "random read": random_read["iops"],
         "random write": random_write["iops"],
-        "latency": single_read["clat_ns"]["percentile"]["50.000000"] / 1000,
+        "latency": single_read["lat_ns"]["percentile"]["50.000000"] / 1000,
     }
 
 

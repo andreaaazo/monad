@@ -9,6 +9,7 @@ from time import sleep
 from typing import TYPE_CHECKING
 
 import history
+from clock import CLOCK, TRUE_CLOCK
 from history import Measure, Run
 
 if TYPE_CHECKING:
@@ -34,13 +35,16 @@ READ = (
     " grep '^ *count:' /proc/zoneinfo"
 )
 PAGE = 4
-CLOCK = "/sys/devices/system/clocksource/clocksource0/current_clocksource"
-TRUE_CLOCK = f"echo tsc >{CLOCK}; grep --quiet --line-regexp tsc {CLOCK}"
+JOURNALS = (
+    "dmsetup table --target integrity"
+    " | grep --only-matching 'journal_sectors:[0-9]*'"
+)
+SECTORS = 2048
 
 PROCESSOR_LIMIT = 1
 PROCESSOR_LEAST = 0.2
 PROCESSOR_SLOW = 0.5
-MEMORY_LIMIT = 136
+MEMORY_LIMIT = 105
 ANY_MACHINE_LIMIT = 256
 ZRAM_TABLES = 19.2 / 4096
 THIS_ZRAM = 2048
@@ -65,7 +69,8 @@ keeps some of them, and has the cards of a real one. They rest for {SETTLES}
 seconds after the server has started whole, then for {WINDOWS} windows of
 {WINDOW} seconds, one sample each. The memory in use is what a program could
 not have: the free pages that each processor keeps for itself are not in it,
-though the kernel does not call them available. Both read the time from the
+though the kernel does not call them available. The journals of the disks, in
+it, have the size of a real server. Both read the time from the
 processor, as a real machine does: the clock of the other tests is slow to
 read, and counts as work.
 
@@ -257,7 +262,17 @@ def report(
     return INTRODUCTION + "\n".join([*tables, f"Versions: {tools}.", ""])
 
 
-def past_limits(measures: Mapping[str, Measure], most_zram: float) -> list[str]:
+def journals(machine: QemuMachine) -> float:
+    sectors = [
+        int(line.partition(":")[2])
+        for line in machine.succeed(JOURNALS).splitlines()
+    ]
+    return sum(sectors) / SECTORS
+
+
+def past_limits(
+    measures: Mapping[str, Measure], most_zram: float, journals: float
+) -> list[str]:
     worked, used = measures[PROCESSOR], measures[MEMORY]
     past = []
     if worked.median(OURS) > PROCESSOR_LIMIT:
@@ -280,10 +295,11 @@ def past_limits(measures: Mapping[str, Measure], most_zram: float) -> list[str]:
             " processor, run the job again",
         )
     beyond = used.median(OURS) - used.median(PLAIN)
-    if beyond > MEMORY_LIMIT:
+    if beyond - journals > MEMORY_LIMIT:
         past.append(
-            f"at rest {beyond:.0f} MiB more than plain NixOS are in use, past"
-            f" {MEMORY_LIMIT}"
+            f"at rest {beyond:.0f} MiB more than plain NixOS are in use,"
+            f" {journals:.0f} of them the journals of the disks: the rest is"
+            f" past {MEMORY_LIMIT}"
         )
     tables_grow = (most_zram - THIS_ZRAM) * ZRAM_TABLES
     if beyond + tables_grow > ANY_MACHINE_LIMIT:
@@ -319,6 +335,8 @@ def at_rest(
             results=results,
         ),
         past_limits(
-            measures, described["settings"]["zramSwap"]["memoryMax"] / 2**20
+            measures,
+            described["settings"]["zramSwap"]["memoryMax"] / 2**20,
+            journals(machines[OURS]),
         ),
     )

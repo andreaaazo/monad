@@ -1,7 +1,7 @@
 {
-  "benchmark": 90,
+  "benchmark": 110,
   "host": 60,
   "iso": 120,
-  "pair": 180,
+  "pair": 215,
   "slice": 60
 }

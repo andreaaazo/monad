@@ -23,6 +23,35 @@ let
   };
 in
 {
+  testWritesTheSplashWithTheFontItsSmallPluginReads = {
+    expr =
+      let
+        inherit (boot.initrd.systemd) contents;
+      in
+      {
+        leavesPangoOut = lib.hasInfix "label-pango.so" boot.plymouth.package.buildCommand;
+        reads = map (kind: contents."/usr/share/fonts/Plymouth${kind}.ttf".source) [
+          ""
+          "-monospace"
+        ];
+        unread = map (name: contents.${name}.enable) [
+          "/etc/fonts/fonts.conf"
+          "/etc/plymouth/fonts"
+        ];
+      };
+    expected = {
+      leavesPangoOut = true;
+      reads = [
+        boot.plymouth.font
+        boot.plymouth.font
+      ];
+      unread = [
+        false
+        false
+      ];
+    };
+  };
+
   testStartsAServerWithNothingOfNixOSsMenu = {
     expr =
       let
@@ -47,6 +76,67 @@ in
       plymouth = false;
       timeout = 30;
     };
+  };
+
+  testStartsAServerWithNoTpmAndNoBus = {
+    expr = onEachRole (
+      { boot, systemd, ... }:
+      let
+        inherit (boot) initrd;
+        named =
+          word: names:
+          lib.naturalSort (lib.unique (lib.filter (lib.hasInfix word) names));
+        before =
+          initrd.availableKernelModules
+          ++ initrd.systemd.additionalUpstreamUnits
+          ++ lib.attrNames initrd.systemd.contents
+          ++ lib.attrNames initrd.systemd.units
+          ++ lib.attrNames initrd.systemd.users;
+      in
+      {
+        bus = named "bus" before;
+        measures = named "pcr" (before ++ systemd.additionalUpstreamSystemUnits);
+        tpm = named "tpm" before;
+        tpmLater = named "tpm" systemd.additionalUpstreamSystemUnits;
+      }
+    );
+    expected =
+      let
+        none = {
+          bus = [ ];
+          measures = [ ];
+          tpm = [ ];
+          tpmLater = [ ];
+        };
+      in
+      {
+        cloud = none;
+        server = none;
+        workstation = {
+          bus = [
+            "/etc/dbus-1"
+            "dbus.service"
+            "dbus.socket"
+            "messagebus"
+          ];
+          measures = [
+            "systemd-pcrextend.socket"
+            "systemd-pcrextend@.service"
+            "systemd-pcrlogin@.service"
+          ];
+          tpm = [
+            "systemd-tpm2-setup-early.service"
+            "tpm2.target"
+            "tpm-crb"
+            "tpm-tis"
+          ];
+          tpmLater = [
+            "systemd-tpm2-setup-early.service"
+            "systemd-tpm2-setup.service"
+            "tpm2.target"
+          ];
+        };
+      };
   };
 
   testStartsNoKernelAroundTheGuardOfAServer = {
@@ -546,6 +636,66 @@ in
     };
   };
 
+  testGivesNothingOfAServerToAnyOtherMachine = {
+    expr =
+      lib.mapAttrs
+        (
+          _: changes:
+          let
+            inherit ((machine changes).config) security system systemd;
+            ours = lib.filter (lib.hasPrefix "monad-boot");
+          in
+          {
+            aligns = lib.filter (lib.hasPrefix "monad-boot-align") (
+              lib.attrNames systemd.services
+            );
+            greets = lib.concatMap (service: ours (lib.attrNames service.rules.session)) (
+              lib.attrValues security.pam.services
+            );
+            tells = ours (lib.attrNames system.activationScripts);
+          }
+        )
+        {
+          off = server { monad.boot.enable = lib.mkForce false; };
+          workstation = { };
+        };
+    expected =
+      let
+        none = {
+          aligns = [ ];
+          greets = [ ];
+          tells = [ ];
+        };
+      in
+      {
+        off = none;
+        workstation = none;
+      };
+  };
+
+  testWritesTheWordsThatAnotherVersionReadsAtItsStart = {
+    expr =
+      let
+        menu = lib.readFile ./grub/server.cfg;
+        given =
+          name:
+          map lib.head (
+            lib.filter lib.isList (lib.split "set ${name}=\"([^\"]+)\"" menu)
+          );
+      in
+      {
+        disks = given "disks";
+        word = given "word";
+      };
+    expected = {
+      disks = [ "$disks,$disk" ];
+      word = [
+        "monad.disks=$usual monad.disk=$2"
+        "monad.disks=$disks"
+      ];
+    };
+  };
+
   testRefusesAServerWhoseStartPartitionIsNotMounted = {
     expr = evaluate (server {
       monad.boot.server.partitions = [
@@ -594,7 +744,8 @@ in
       let
         inherit (machine { }) config pkgs;
       in
-      config.boot.loader.grub.font == "${pkgs.grub2_efi}/share/grub/unicode.pf2";
+      config.boot.loader.grub.font
+      == "${(import ./grub.nix { inherit lib pkgs; }).font}";
     expected = true;
   };
 

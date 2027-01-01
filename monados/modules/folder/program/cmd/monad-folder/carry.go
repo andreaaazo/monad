@@ -8,12 +8,14 @@ package main
 import (
 	"context"
 	"net"
+	"net/netip"
 	"os"
 	"slices"
 	"strings"
 	"syscall"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/tunnel"
 )
 
 const opens = "opens"
@@ -63,14 +65,26 @@ func passed(name string) *os.File {
 }
 
 // way says whether this machine has a way to an address. It sends nothing there: the kernel
-// only chooses the card.
+// only chooses the card. A server at home is looked for from its own network alone: whoever is on
+// any other one would know this machine again by that.
 func way(ctx context.Context, address string) bool {
 	const discard = "9"
 
+	place, err := netip.ParseAddr(address)
+	if err != nil || !isNear(place, tunnel.Networks("/")) {
+		return false
+	}
 	asks, err := (&net.Dialer{}).DialContext(ctx, "udp", net.JoinHostPort(address, discard))
 	if err != nil {
 		return false
 	}
 
 	return asks.Close() == nil
+}
+
+// isNear says whether an address is of one of the networks of this machine, or of none at home.
+func isNear(at netip.Addr, networks []netip.Prefix) bool {
+	return !at.IsPrivate() || slices.ContainsFunc(networks, func(network netip.Prefix) bool {
+		return network.Contains(at)
+	})
 }

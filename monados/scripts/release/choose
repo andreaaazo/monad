@@ -11,6 +11,13 @@ readonly MEASURED='Benchmark (disks-server) / Measure'
 readonly JUDGED='Speed judged'
 readonly PAST='Speed past the common limits'
 readonly RUNS=200
+readonly TRIES=3
+readonly PAUSE=5
+readonly PATIENCE=60
+readonly NO_LOGIN=4
+
+answer=''
+speed=''
 
 usage() {
   cat <<EOF
@@ -27,8 +34,14 @@ common limits, within those of its processor, counts unless disks-server was red
 since the last run within the common ones, before or after it. Print nothing when
 ${CHANNEL} is already on it.
 
-Exit status is 69 when none can, or when each green commit after ${CHANNEL} waits for a
-run that judges its speed, or that takes away a red of disks-server.
+It only reads GitHub, and asks for the jobs of a run only when they can change the
+answer: of a run that is not green, when a newer or an older one is past the common
+limits. What GitHub does not answer, or answers with a fault of its own, it
+asks again, ${TRIES} times in all; what GitHub refuses, it does not.
+
+Exit status is 69 when none can, when each green commit after ${CHANNEL} waits for a
+run that judges its speed, or that takes away a red of disks-server, and when GitHub does
+not answer or refuses.
 
 Options:
   -h, --help  Show this help and exit.
@@ -37,23 +50,47 @@ Exit status is 69 when no commit passed both.
 EOF
 }
 
+ask() {
+  local -r what=${1}
+  shift
+
+  local try said status
+  for ((try = 1; try <= TRIES; try++)); do
+    ((try == 1)) || sleep "${PAUSE}"
+    status=0
+    answer=$(timeout "${PATIENCE}" "${gh_bin}" "$@" 2>"${work_dir}/said") || status=$?
+    ((status != 0)) || return 0
+
+    said=$(<"${work_dir}/said")
+    printf '%s: try %d of %d for %s: %s\n' \
+      "${PROGRAM_NAME}" "${try}" "${TRIES}" "${what}" "${said:-no answer within ${PATIENCE} s}" >&2
+    if ((status == NO_LOGIN)) || [[ ${said} =~ HTTP\ 4[0-9][0-9] ]]; then
+      die "${EX_UNAVAILABLE}" "GitHub refused ${what}, and its answer is above"
+    fi
+  done
+
+  die "${EX_UNAVAILABLE}" "GitHub did not answer for ${what}, so which commit can be released is not known: start monadOS Release again"
+}
+
 list_runs() {
   local -r workflow=${1}
 
-  "${gh_bin}" run list --branch main --event push --jq '.[] | "\(.headSha) \(.databaseId) \(.conclusion)"' \
+  ask "the runs of ${workflow}" run list --branch main --event push --jq '.[] | "\(.headSha) \(.databaseId) \(.conclusion)"' \
     --json conclusion,databaseId,headSha --limit "${RUNS}" --workflow "${workflow}" "${@:2}"
 }
 
 speed_of() {
   local -r run=${1}
 
-  local jobs
-  jobs=$("${gh_bin}" api --paginate "repos/{owner}/{repo}/actions/runs/${run}/jobs?filter=all&per_page=100" \
-    --jq '.jobs[] | "\(.run_attempt) \(.name): \(.conclusion)"')
-  jobs=$(sort --numeric-sort <<<"${jobs}")
+  ask "the jobs of the run ${run}" \
+    api --paginate "repos/{owner}/{repo}/actions/runs/${run}/jobs?filter=all&per_page=100" \
+    --jq '.jobs[] | "\(.run_attempt) \(.name): \(.conclusion)"'
+
+  local jobs job
+  jobs=$(sort --numeric-sort <<<"${answer}")
   readonly jobs
 
-  local job speed=''
+  speed=''
   while read -r _ job; do
     case ${job} in
       "${MEASURED}: failure")
@@ -75,7 +112,26 @@ speed_of() {
       *) ;;
     esac
   done <<<"${jobs}"
-  printf '%s\n' "${speed}"
+}
+
+find_red() {
+  local place
+  for ((place = ${#unread[@]} - 1; place >= 0; place--)); do
+    speed_of "${unread[place]}"
+    case ${speed} in
+      judged)
+        red=''
+        return
+        ;;
+
+      red)
+        red=${unread[place]}
+        return
+        ;;
+
+      *) ;;
+    esac
+  done
 }
 
 main() {
@@ -84,15 +140,21 @@ main() {
   local gh_bin
   gh_bin=$(type -P gh) || die "${EX_UNAVAILABLE}" 'gh executable not found in PATH'
   readonly gh_bin
+  use_work_dir
 
   local checked tested released
-  checked=$(list_runs ci.yml --status success)
-  tested=$(list_runs monados.yml)
-  released=$("${gh_bin}" api --jq ".[] | select(.ref == \"refs/heads/${CHANNEL}\").object.sha" \
-    "repos/{owner}/{repo}/git/matching-refs/heads/${CHANNEL}")
+  list_runs ci.yml --status success
+  checked=${answer}
+  list_runs monados.yml
+  tested=${answer}
+  ask "the branch ${CHANNEL}" \
+    api --jq ".[] | select(.ref == \"refs/heads/${CHANNEL}\").object.sha" \
+    "repos/{owner}/{repo}/git/matching-refs/heads/${CHANNEL}"
+  released=${answer}
   readonly checked tested released
 
-  local commit run end green speed past='' past_run='' red='' waiting=''
+  local commit run end green past='' past_run='' red='' waiting=''
+  local -a unread=()
   while read -r commit run end; do
     [[ -n ${commit} ]] || continue
 
@@ -111,19 +173,21 @@ main() {
     if [[ ${end} == success && $'\n'${checked} == *$'\n'"${commit} "* ]]; then
       green=true
     fi
+    if [[ ${green} == false && -z ${past} ]]; then
+      unread+=("${run}")
+      continue
+    fi
 
-    speed=$(speed_of "${run}")
+    speed_of "${run}"
     case ${speed} in
       judged)
-        if [[ -n ${past} || ${green} == true ]]; then
-          printf 'commit=%s\n' "${past:-${commit}}"
-          return
-        fi
-        red=''
-        continue
+        printf 'commit=%s\n' "${past:-${commit}}"
+        return
         ;;
 
-      past) ;;
+      past)
+        [[ -n ${past} ]] || find_red
+        ;;
 
       red)
         red=${run}
@@ -141,6 +205,7 @@ main() {
     if [[ ${green} == true && -z ${past} ]]; then
       past=${commit}
       past_run=${run}
+      unread=()
     fi
     if [[ -n ${past} && -n ${red} ]]; then
       printf '%s is not chosen: its run %s does not take away the red of disks-server in the run %s\n' \

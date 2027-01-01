@@ -193,6 +193,15 @@ in
     };
   };
 
+  testTheServerGetsOfGnupgWhatItsInstallerCallsAlone = {
+    expr = lib.concatLists (
+      lib.filter lib.isList (
+        builtins.split "-(gnupg[^/]*)/bin" packages.cloud-server.text
+      )
+    );
+    expected = [ "gnupg-programs" ];
+  };
+
   testTheServerGetsWhatTheSystemInMemoryLacks = {
     expr =
       lib.all (program: lib.hasInfix "-${program}-" packages.cloud-server.text)
@@ -200,7 +209,6 @@ in
           "age-without-plugins"
           "btrfs-progs"
           "cryptsetup"
-          "gnupg"
           "mdadm"
           "mkpasswd"
           "sbctl"

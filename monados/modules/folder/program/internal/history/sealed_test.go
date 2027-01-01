@@ -44,8 +44,23 @@ func TestAPackTakesLittleRoom(t *testing.T) {
 	t.Setenv("PATH", filepath.Dir(stand)+":"+os.Getenv("PATH"))
 	_, err = device.History(t, "desk", "git").Unpack(t.Context(), "lap", device.Key, pack, room)
 	if err == nil || !strings.Contains(err.Error(),
-		"--as=134217728 --cpu=3 -- git -c pack.threads=1 -c core.autocrlf=false ") {
+		"--as=134217728 --cpu=3 -- git -c core.autocrlf=false ") {
 		t.Errorf("Git is bound by %v", err)
+	}
+}
+
+// TestEachGitPacksInOneThread is what seals the folder for a server, where each processor of a
+// large PC
+// would take memory of its own.
+func TestEachGitPacksInOneThread(t *testing.T) {
+	device := trial.New(t)
+	kept := device.History(t, "desk", "git")
+	stand := trial.Stand(t, "git", "../trial/testdata/stand", "echo \"$*\" >&2\nexit 1\n")
+	t.Setenv("PATH", filepath.Dir(stand)+":"+os.Getenv("PATH"))
+	err := kept.Pack(t.Context(), "a change", filepath.Join(device.State, "pack"))
+	if err == nil || !strings.Contains(err.Error(),
+		" -c pack.threads=1 -c pack.windowMemory=1g ") {
+		t.Errorf("Git packs by %v", err)
 	}
 }
 

@@ -135,8 +135,6 @@ SHIPPED = {
         "systemd-tmpfiles-setup-dev-early.service",
         "systemd-tmpfiles-setup-dev.service",
         "systemd-tmpfiles-setup.service",
-        "systemd-tpm2-setup-early.service",
-        "systemd-tpm2-setup.service",
         "systemd-udev-trigger.service",
         "systemd-udevd-kernel.socket",
         "systemd-udevd-varlink.socket",
@@ -158,12 +156,13 @@ SERVICES = {
     "services": (
         (
             "systemctl is-active chronyd.service nix-daemon.socket sshd.service"
-            " systemd-networkd.service systemd-oomd.service"
+            " systemd-networkd.service"
             " systemd-resolved.service fstrim.timer nh-clean.timer"
             " | sort --unique"
         ),
         "active",
     ),
+    "thrashing-ends": ("cat /sys/kernel/mm/lru_gen/min_ttl_ms", "1000"),
 }
 PATHS = (
     "all=$(nix-store --query --requisites /run/current-system)"
@@ -175,11 +174,20 @@ TERMINAL = {
         "256",
     ),
 }
+STILL = {
+    "cursor-that-blinks-after-a-change-of-console": (
+        (
+            f"{ROOT} sh -c 'chvt 2;"
+            " cat /sys/class/graphics/fbcon/cursor_blink; chvt 1'"
+        ),
+        "0",
+    ),
+}
 LIGHT = {
     "left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-((llvm|man-db|mesa|python3|sbctl)-[0-9]|source$"
+            " -- '-((grub|llvm|man-db|mesa|python3|sbctl)-[0-9]|source$"
             "|kitty-[0-9.]+(-(kitten|shell_integration))?$)'"
             " || echo none; }"
         ),
@@ -197,12 +205,11 @@ LEAN = {
     "desktop-left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-(flatpak|geoclue|gnome-desktop|man-db|modemmanager|sbctl"
-            "|shader-slang|umockdev)-[0-9]' || echo none; }"
+            " -- '-(flatpak|geoclue|gnome-desktop|grub|man-db|modemmanager"
+            "|ostree|sbctl|shader-slang|umockdev)-[0-9]' || echo none; }"
         ),
         "none",
     ),
-    "one-grub": (f"{PATHS} grep --count -- '-grub-[0-9]'", "1"),
 }
 DISKS = {
     "disks": (
@@ -826,7 +833,7 @@ def main(
     }
     always = PROTECTED | RUNNING | home | open_ports(host.ports)
     if host.key:
-        always |= SERVICES | TERMINAL | LIGHT | HEALTH
+        always |= SERVICES | TERMINAL | STILL | LIGHT | HEALTH
     if host.starts:
         always |= DISKS | {
             "start-partitions-not-mounted": (

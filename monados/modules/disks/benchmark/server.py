@@ -7,8 +7,9 @@ from typing import TYPE_CHECKING, Any
 
 import history
 import measures
+from clock import TRUE_CLOCK
 from history import Measure, Run
-from limits import ALL_MEASURES, SYNCED
+from limits import ALL_MEASURES, COMPARED, NOTES, SYNCED
 from losses import against_plain, losses, not_judged, speed_said
 
 if TYPE_CHECKING:
@@ -30,30 +31,43 @@ INTRODUCTION = """\
 Written by `task bench:disks-server`. Each server is formatted by the disko
 script of `modules/disks/server.nix`. "Plain NixOS" is disko with the same
 encryption and copies, and no options; "One NVMe" and "One HDD" are disko with
-LUKS and btrfs on that disk alone. The disks are simulated in a virtual machine:
-the NVMe are in memory. While it is measured, not while it is formatted, each
+LUKS and btrfs on that disk alone. In every table ours encrypts by 4096 bytes,
+for less CPU where the disk says 512; checks its data by xxhash, a longer
+checksum; writes nothing when it reads; tells an NVMe which blocks are free; and
+compresses the programs, for less space. The line under each title says what
+else it adds.
+
+The disks are simulated in a virtual machine: the NVMe are in memory. While it
+is measured, not while it is formatted, each
 HDD is held at {speed}.
-Each encrypted volume has one quick key, as no real server has: a key only opens
-its volume.
-To empty the cache of a disk costs nothing here, and time on a real one: a
-layout that does it more often looks better than it is, most of all in the
-synced writes. Only the difference has a meaning. Each value is the median of 3
-runs, which read the large file 3 times each, and a difference counts only when
-it is at least 10% and the 3 runs of a layout are all better or all worse than
-those of the other. When a table would fail, its two layouts are measured twice
-more: a value is then the median of 9 runs, and a difference that of the 3
-measures, shown beside it, where one not clear is none. The design wants, of one
-disk, 90% of the reads, and 90% of the writes, or 45% where the journal of
-dm-integrity writes each block twice.
+What else differs from a real server:
+
+- Each encrypted volume has one quick key: a key only opens its volume.
+- To empty the cache of a disk costs nothing here, and time on a real one: a
+  layout that does it more often looks better than it is, most of all in the
+  synced writes.
+- An NVMe says that its blocks are of 512 bytes, as many real ones do, and an
+  HDD of 4096: plain NixOS encrypts by that size, the larger in a mirror of
+  both.
+
+Only the difference has a meaning. With no HDD, each layout runs once before the
+runs that count: a disk in memory is slower when it is new. Each value is the
+median of 3 runs, which read the large file 3 times each, and a difference
+counts only when it is at least 10% and the 3 runs of a layout are all better or
+all worse than those of the other. When a table would fail, its two layouts are
+measured twice more: a value is then the median of 9 runs, and a difference that
+of the 3 measures, shown beside it, where one not clear is none. The design
+wants, of one disk, 90% of the reads, and 90% of the writes, or 45% where the
+journal of dm-integrity writes each block twice.
 
 """
 
 LOSSES = """\
 What is 10% or more worse than plain NixOS, with what it buys. The benchmark
-fails on a loss past its limit, on one that nobody accepted, and when the
-programs take more than 80% of the space they take on plain NixOS. On a
-processor whose generation has too few runs to set its limits, it fails only on
-that space."""
+fails on a loss past its limit, on one that nobody accepted, when the fast data
+no longer take less CPU to write, and when the programs take more than 80% of
+the space they take on plain NixOS. On a processor whose generation has too few
+runs to set its limits, it fails only on that space."""
 
 
 def measure_area(
@@ -64,7 +78,9 @@ def measure_area(
         found |= measures.measure_programs(machine)
         machine.succeed("rm --recursive /mnt/nix/files")
     directory = "/mnt/persist" + ("" if area == "system" else f"/{area}")
-    found |= measures.measure_large_file(machine, directory)
+    found |= measures.measure_large_file(
+        machine, directory, random_reads=area != "large"
+    )
     synced, _ = measures.fio(
         machine,
         f"{directory}/synced",
@@ -150,6 +166,7 @@ def format_and_measure(
 def start(machine: QemuMachine) -> dict[str, Any]:
     machine.start()
     machine.wait_for_unit("multi-user.target")
+    machine.succeed(TRUE_CLOCK)
     data: dict[str, Any] = json.loads(
         machine.succeed("cat /etc/benchmark.json")
     )
@@ -161,7 +178,10 @@ def start(machine: QemuMachine) -> dict[str, Any]:
         f"dd if=/dev/urandom of=/dev/disk/by-partuuid/{data['stick']}"
         " bs=1M count=1",
         "mkdir /run/data",
-        "mount -t tmpfs -o size=1G tmpfs /run/data",
+        "mount -t tmpfs -o size=100% tmpfs /run/data",
+        "dd if=/dev/zero of=/run/data/touched bs=1M"
+        " count=$(awk '/^MemAvailable/{print int($2 / 1024) - 512}'"
+        " /proc/meminfo); rm /run/data/touched",
         f"cp --archive {data['programs']} /run/data/programs",
     )
     return data
@@ -171,14 +191,16 @@ def run_layouts(
     machine: QemuMachine,
     layouts: Mapping[str, Mapping[str, Any]],
     held: Mapping[str, Mapping[str, int]],
+    rounds: int = measures.ROUNDS,
 ) -> Samples:
     runs: Samples = {
         f"{name}.{area}": []
         for name, layout in layouts.items()
         for area in layout["areas"]
     }
-    for _ in range(measures.ROUNDS):
-        for name, layout in layouts.items():
+    for turn in range(rounds):
+        in_turn = list(layouts.items())
+        for name, layout in reversed(in_turn) if turn % 2 else in_turn:
             for area, found in format_and_measure(
                 machine, layout, held
             ).items():
@@ -190,6 +212,8 @@ def measure_layouts(
     machine: QemuMachine, data: Mapping[str, Any], processor: str
 ) -> Samples:
     layouts, held = data["layouts"], data["held"]
+    if not held:
+        run_layouts(machine, layouts, held, rounds=1)
     runs = run_layouts(machine, layouts, held)
     doubted = {
         loss: table["columns"][-2:]
@@ -254,7 +278,16 @@ def shown(title: str, found: Mapping[str, Measure]) -> list[str]:
         for label, measure in found.items()
     ]
     table = [head, ["---"] * len(head), *rows]
-    return [f"## {title}", "", *(f"| {' | '.join(r)} |" for r in table), ""]
+    compared = [text for name, text in COMPARED if name == title]
+    below = [f"- {text}" for name, text in NOTES if name == title]
+    return [
+        f"## {title}",
+        "",
+        *[*compared, ""] * bool(compared),
+        *(f"| {' | '.join(row)} |" for row in table),
+        "",
+        *[*below, ""] * bool(below),
+    ]
 
 
 def server_page(

@@ -188,7 +188,7 @@ func (look *Look) guarded(
 		return nil, false, err
 	}
 	if !news {
-		look.forgets(taking.says)
+		look.shut.Forgets(taking.says)
 	}
 	if news {
 		note, noteErr := look.ended(visit(tips, taking))
