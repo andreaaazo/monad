@@ -1,111 +1,124 @@
 # Disks benchmark
 
+Measured on 2027-01-01, at `b432b72be0e9`, on `Intel(R) Xeon(R) 6975P-C`.
+
 Written by `task bench:disks`. Each disk is formatted by the disko script of
 `modules/disks/layout.nix`, and by disko with LUKS and btrfs without options.
 The disks are simulated in a virtual machine: the NVMe is in memory, the SATA
 SSD is held at 550 MiB/s and the HDD at 200 MiB/s and 120 operations per
-second. Only the difference has a meaning. Each value is the median of 3 runs,
-and a difference is shown only when it is at least 10% and the 3 runs of a
-layout are all better or all worse than those of the other.
+second. Only the difference has a meaning, and that of a speed changes with the
+processor. Each value is the median of 3 runs, and a difference is shown only
+when it is at least 10% and the 3 runs of a layout are all better or all worse
+than those of the other.
+
+The simulated HDD has no head to move: a speed below its 200 MiB/s tells how
+many requests a layout makes, not how far apart they are. The VM image of
+monadOS has no checksums to verify, and that of the default has. The 4 KiB
+random writes pass through the cache, one at a time.
 
 ## Desktop, NVMe
 
 | Measure | Better | disko default | monados | Difference |
 | --- | --- | --- | --- | --- |
-| Space of the programs | less | 411 MiB | 277 MiB | −33% |
-| Programs, written | more | 556 MiB/s | 379 MiB/s | −32% |
-| Programs, first read | more | 1294 MiB/s | 1059 MiB/s | −18% |
-| Game, written | more | 327 MiB/s | 336 MiB/s | not clear |
-| Game, first read | more | 461 MiB/s | 559 MiB/s | +21% |
-| Written by reading the game again | less | 6.88 MiB | 0.00 MiB | −100% |
+| Space of the programs | less | 411 MiB | 276 MiB | −33% |
+| Programs, written | more | 942 MiB/s | 626 MiB/s | −34% |
+| Programs, first read | more | 1697 MiB/s | 1431 MiB/s | −16% |
+| Game left uncompressed | more | 100 % | 100 % | not clear |
+| Game, written | more | 565 MiB/s | 574 MiB/s | not clear |
+| Game, first read | more | 715 MiB/s | 801 MiB/s | +12% |
+| Written by reading the game again | less | 6.98 MiB | 0.00 MiB | −100% |
 | VM image after random writes | less | 86778 fragments | 2.00 fragments | −99% |
-| VM image, read after that | more | 571 MiB/s | 1591 MiB/s | +179% |
-| Large file, written | more | 599 MiB/s | 636 MiB/s | not clear |
-| Large file, read | more | 1152 MiB/s | 1158 MiB/s | not clear |
-| CPU to write 1 GiB | less | 4.01 s | 3.73 s | not clear |
-| CPU to read 1 GiB | less | 2.09 s | 1.61 s | −23% |
-| 4 KiB random reads | more | 11433 per second | 11163 per second | not clear |
-| 4 KiB random writes | more | 4060 per second | 4075 per second | not clear |
-| 4 KiB read, median wait | less | 62 µs | 60 µs | not clear |
+| VM image, read after that | more | 823 MiB/s | 2000 MiB/s | +143% |
+| Large file, written | more | 1016 MiB/s | 1003 MiB/s | not clear |
+| Large file, read | more | 1420 MiB/s | 1369 MiB/s | not clear |
+| CPU to write 1 GiB | less | 2.45 s | 2.39 s | not clear |
+| CPU to read 1 GiB | less | 1.33 s | 1.26 s | not clear |
+| 4 KiB random reads | more | 9465 per second | 9239 per second | not clear |
+| 4 KiB random writes | more | 5608 per second | 5460 per second | not clear |
+| 4 KiB read, median wait | less | 38 µs | 38 µs | not clear |
 
 ## Laptop, NVMe
 
 | Measure | Better | disko default | monados | Difference |
 | --- | --- | --- | --- | --- |
-| Space of the programs | less | 411 MiB | 277 MiB | −33% |
-| Programs, written | more | 556 MiB/s | 364 MiB/s | −34% |
-| Programs, first read | more | 1294 MiB/s | 1067 MiB/s | −18% |
-| Game, written | more | 327 MiB/s | 336 MiB/s | not clear |
-| Game, first read | more | 461 MiB/s | 560 MiB/s | +21% |
-| Written by reading the game again | less | 6.88 MiB | 0.00 MiB | −100% |
+| Space of the programs | less | 411 MiB | 276 MiB | −33% |
+| Programs, written | more | 942 MiB/s | 584 MiB/s | −38% |
+| Programs, first read | more | 1697 MiB/s | 1442 MiB/s | −15% |
+| Game left uncompressed | more | 100 % | 100 % | not clear |
+| Game, written | more | 565 MiB/s | 632 MiB/s | +12% |
+| Game, first read | more | 715 MiB/s | 805 MiB/s | +13% |
+| Written by reading the game again | less | 6.98 MiB | 0.00 MiB | −100% |
 | VM image after random writes | less | 86778 fragments | 2.00 fragments | −99% |
-| VM image, read after that | more | 571 MiB/s | 1575 MiB/s | +176% |
-| Large file, written | more | 599 MiB/s | 581 MiB/s | not clear |
-| Large file, read | more | 1152 MiB/s | 1161 MiB/s | not clear |
-| CPU to write 1 GiB | less | 4.01 s | 3.34 s | −17% |
-| CPU to read 1 GiB | less | 2.09 s | 1.61 s | −23% |
-| 4 KiB random reads | more | 11433 per second | 11338 per second | not clear |
-| 4 KiB random writes | more | 4060 per second | 5802 per second | +43% |
-| 4 KiB read, median wait | less | 62 µs | 61 µs | not clear |
+| VM image, read after that | more | 823 MiB/s | 2011 MiB/s | +144% |
+| Large file, written | more | 1016 MiB/s | 835 MiB/s | −18% |
+| Large file, read | more | 1420 MiB/s | 1410 MiB/s | not clear |
+| CPU to write 1 GiB | less | 2.45 s | 2.03 s | −17% |
+| CPU to read 1 GiB | less | 1.33 s | 1.26 s | not clear |
+| 4 KiB random reads | more | 9465 per second | 8891 per second | not clear |
+| 4 KiB random writes | more | 5608 per second | 9166 per second | +63% |
+| 4 KiB read, median wait | less | 38 µs | 37 µs | not clear |
 
 ## SATA SSD
 
 | Measure | Better | disko default | monados | Difference |
 | --- | --- | --- | --- | --- |
-| Space of the programs | less | 411 MiB | 277 MiB | −33% |
-| Programs, written | more | 207 MiB/s | 254 MiB/s | +23% |
-| Programs, first read | more | 613 MiB/s | 836 MiB/s | +36% |
-| Game, written | more | 186 MiB/s | 182 MiB/s | not clear |
-| Game, first read | more | 341 MiB/s | 404 MiB/s | +18% |
+| Space of the programs | less | 411 MiB | 276 MiB | −33% |
+| Programs, written | more | 259 MiB/s | 510 MiB/s | +97% |
+| Programs, first read | more | 618 MiB/s | 957 MiB/s | +55% |
+| Game left uncompressed | more | 100 % | 100 % | not clear |
+| Game, written | more | 182 MiB/s | 204 MiB/s | +12% |
+| Game, first read | more | 498 MiB/s | 526 MiB/s | not clear |
 | Written by reading the game again | less | 6.98 MiB | 0.00 MiB | −100% |
 | VM image after random writes | less | 86778 fragments | 2.00 fragments | −99% |
-| VM image, read after that | more | 336 MiB/s | 577 MiB/s | +72% |
-| Large file, written | more | 400 MiB/s | 400 MiB/s | not clear |
+| VM image, read after that | more | 382 MiB/s | 578 MiB/s | +51% |
+| Large file, written | more | 488 MiB/s | 488 MiB/s | not clear |
 | Large file, read | more | 580 MiB/s | 580 MiB/s | not clear |
-| CPU to write 1 GiB | less | 3.36 s | 2.98 s | −11% |
-| CPU to read 1 GiB | less | 2.09 s | 1.36 s | −35% |
-| 4 KiB random reads | more | 7173 per second | 7055 per second | not clear |
-| 4 KiB random writes | more | 2275 per second | 2551 per second | +12% |
-| 4 KiB read, median wait | less | 194 µs | 185 µs | not clear |
+| CPU to write 1 GiB | less | 1.83 s | 1.55 s | −15% |
+| CPU to read 1 GiB | less | 1.36 s | 1.24 s | not clear |
+| 4 KiB random reads | more | 7050 per second | 7320 per second | not clear |
+| 4 KiB random writes | more | 3255 per second | 4307 per second | +32% |
+| 4 KiB read, median wait | less | 100 µs | 107 µs | not clear |
 
 ## HDD as the second disk
 
 | Measure | Better | disko default | monados | Difference |
 | --- | --- | --- | --- | --- |
-| Game, written | more | 108 MiB/s | 100 MiB/s | not clear |
-| Game, first read | more | 24 MiB/s | 24 MiB/s | not clear |
-| Written by reading the game again | less | 6.88 MiB | 0.00 MiB | −100% |
-| Game save after random writes | less | 3907 fragments | 2433 fragments | −38% |
-| Game save, read after that | more | 7.95 MiB/s | 14 MiB/s | +74% |
-| Large file, written | more | 157 MiB/s | 123 MiB/s | −22% |
-| Large file, read | more | 189 MiB/s | 189 MiB/s | not clear |
-| CPU to write 1 GiB | less | 3.50 s | 2.96 s | −15% |
-| CPU to read 1 GiB | less | 2.12 s | 1.64 s | −23% |
+| Game left uncompressed | more | 100 % | 100 % | not clear |
+| Game, written | more | 110 MiB/s | 103 MiB/s | not clear |
+| Game, first read | more | 24 MiB/s | 23 MiB/s | not clear |
+| Written by reading the game again | less | 7.13 MiB | 0.00 MiB | −100% |
+| Game save after random writes | less | 3907 fragments | 2455 fragments | −37% |
+| Game save, read after that | more | 7.95 MiB/s | 13 MiB/s | +66% |
+| Large file, written | more | 188 MiB/s | 132 MiB/s | −30% |
+| Large file, read | more | 183 MiB/s | 165 MiB/s | not clear |
+| CPU to write 1 GiB | less | 1.90 s | 1.95 s | not clear |
+| CPU to read 1 GiB | less | 1.44 s | 1.46 s | not clear |
 | 4 KiB random reads | more | 107 per second | 94 per second | −12% |
-| 4 KiB random writes | more | 123 per second | 123 per second | not clear |
-| 4 KiB read, median wait | less | 7963 µs | 7897 µs | not clear |
+| 4 KiB random writes | more | 122 per second | 122 per second | not clear |
+| 4 KiB read, median wait | less | 8028 µs | 8028 µs | not clear |
 
 ## CPU without AES, NVMe
 
 | Measure | Better | disko default | monados | Difference |
 | --- | --- | --- | --- | --- |
-| Space of the programs | less | 411 MiB | 277 MiB | −33% |
-| Programs, written | more | 328 MiB/s | 501 MiB/s | +53% |
-| Programs, first read | more | 356 MiB/s | 1037 MiB/s | +191% |
-| Game, written | more | 277 MiB/s | 475 MiB/s | +71% |
-| Game, first read | more | 193 MiB/s | 476 MiB/s | +147% |
-| Written by reading the game again | less | 6.95 MiB | 0.00 MiB | −100% |
+| Space of the programs | less | 411 MiB | 276 MiB | −33% |
+| Programs, written | more | 413 MiB/s | 571 MiB/s | +38% |
+| Programs, first read | more | 504 MiB/s | 1170 MiB/s | +132% |
+| Game left uncompressed | more | 100 % | 100 % | not clear |
+| Game, written | more | 367 MiB/s | 514 MiB/s | +40% |
+| Game, first read | more | 252 MiB/s | 558 MiB/s | +121% |
+| Written by reading the game again | less | 6.82 MiB | 0.00 MiB | −100% |
 | VM image after random writes | less | 86778 fragments | 2.00 fragments | −99% |
-| VM image, read after that | more | 308 MiB/s | 1526 MiB/s | +395% |
-| Large file, written | more | 335 MiB/s | 660 MiB/s | +97% |
-| Large file, read | more | 367 MiB/s | 1252 MiB/s | +241% |
-| CPU to write 1 GiB | less | 11 s | 4.26 s | −61% |
-| CPU to read 1 GiB | less | 11 s | 2.65 s | −75% |
-| 4 KiB random reads | more | 11549 per second | 11874 per second | not clear |
-| 4 KiB random writes | more | 3751 per second | 4290 per second | +14% |
-| 4 KiB read, median wait | less | 101 µs | 64 µs | −37% |
+| VM image, read after that | more | 419 MiB/s | 1755 MiB/s | +319% |
+| Large file, written | more | 451 MiB/s | 927 MiB/s | +106% |
+| Large file, read | more | 503 MiB/s | 1234 MiB/s | +145% |
+| CPU to write 1 GiB | less | 8.18 s | 3.46 s | −58% |
+| CPU to read 1 GiB | less | 7.65 s | 2.40 s | −69% |
+| 4 KiB random reads | more | 9652 per second | 9392 per second | not clear |
+| 4 KiB random writes | more | 5070 per second | 5679 per second | +12% |
+| 4 KiB read, median wait | less | 73 µs | 35 µs | −53% |
 
-Versions: Linux 6.18.71, NixOS 27.05.20261228.c4761e9, btrfs-progs 7.3, cryptsetup 2.8.9.
+Versions: Firefox written 162.0.2, Linux 6.18.71, NixOS 27.05.20261229.0a961f2, SuperTuxKart written 1.5, btrfs-progs 7.3, cryptsetup 2.8.9, machines ecefa396d764, measures d5bc20ee2e94.
 
 ## History
 
@@ -121,6 +134,30 @@ A run out of a limit gets an entry too, when the one before is within them or
 when it differs, and no run is ever compared with it: each stands against the
 last one within the limits. A loss of speed within them is told to nobody:
 monadOS Compare measures one that is suspected.
+
+### 2027-01-01, `b432b72be0e9`
+
+Measured on `Intel(R) Xeon(R) 6975P-C` and not on `AMD EPYC 9V74 80-Core Processor`: the speeds are not compared.
+
+Ruler:
+
+- measures from `31ac12d637fd` to `d5bc20ee2e94`
+- SuperTuxKart written set to `1.5`
+- machines set to `ecefa396d764`
+
+Versions:
+
+- NixOS from `27.05.20261228.c4761e9` to `27.05.20261229.0a961f2`
+
+New measures:
+
+- Desktop, NVMe: Game left uncompressed
+- Laptop, NVMe: Game left uncompressed
+- SATA SSD: Game left uncompressed
+- HDD as the second disk: Game left uncompressed
+- CPU without AES, NVMe: Game left uncompressed
+
+The ruler changed: nothing here is called better or worse.
 
 ### 2026-12-30, `4557a01fce27`
 
