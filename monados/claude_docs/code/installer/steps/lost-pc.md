@@ -6,8 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The day the PC is lost
 
-Five sections of `installer/README.md`: the server alone, the new PC, the files of a server, those on the disk of a cloud
-server, the server with no menu. The copy that they start from: `claude_docs/code/scripts/copy.md`. What each machine carries:
+Five sections of `installer/README.md`. The copy that they start from: `claude_docs/code/scripts/copy.md`. What each machine carries:
 `claude_docs/code/modules/nix/part.md`.
 
 ## The server alone
@@ -15,12 +14,12 @@ server, the server with no menu. The copy that they start from: `claude_docs/cod
 The reserve of ADR 0195, typed on the server, from a computer that the owner trusts: it sees the password of `sudo`.
 
 - The folder is a copy of `/etc/monad`, whose files are read-only: `--no-preserve=mode`, or Nix cannot write the lock.
-  `--no-target-directory`, so that a second copy goes over the first: to begin again is the same command. The restart
-  takes it away.
+  `--no-target-directory`, so that to begin again is the same command. The restart takes it away.
+- First the account of the sealed copies is shut (`claude_docs/code/modules/folder/servers.md`), and nothing deleted: the newest copy of the
+  folder may be there, in the last file of the lost PC too.
 - `nh` takes the host from the name of the machine (`get_hostname`, nh 4.5.2).
-- The `person.nix` of a server is written by a program, a key a line, so `sed` takes one out. The owner's may have any form: they
-  edit it.
-- `devices/` goes whole, as it names nobody: a lost PC left there deletes the sealed copies. The next update brings back who is in.
+- The `person.nix` of a server is written by a program, a key a line, so `sed` takes one out. The owner edits theirs.
+- `devices/` goes whole, as it names nobody. The next update brings back who is in.
 - The owner enters again between the test and the yes: `monad-boot confirm` takes only a connection opened after the version ran
   (`claude_docs/code/modules/boot/confirm.md`).
 - The version before still lets the lost key in, and comes back by itself: `monad-boot retire`, then the generations, as
@@ -46,8 +45,8 @@ For an installation, a lost PC, a repair from a plain `iso`.
 
 - **Its host alone**, by `--to-command`, which makes no link (ADR 0257). `--backup=numbered` keeps what it replaces, as a change
   never sent there, or a machine of the same name.
-- First `monad-files`, which stays as installed: where the server is, its `key.pub`. Then `/etc/monad`, its last version, so
-  that the newest ends on top.
+- First `monad-files`: where the server is, and its `key.pub`, which the first version lacks. All else from `/etc/monad`, which root owns:
+  `/persist/monad` is of whoever enters as the person. By name, as older servers give all of it.
 
 ## The files on the disk of a cloud server
 

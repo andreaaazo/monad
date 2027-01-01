@@ -51,6 +51,7 @@ INSTALLED = {
     "hosts/web/host.nix": "the host as it was installed",
     "hosts/web/key.pub": "the key of the server",
 }
+KNOWN = {name: text for name, text in INSTALLED.items() if name not in HOST}
 SYSTEM = "/nix/var/nix/profiles/system"
 HELD = "/etc/monad"
 ENTERED = [
@@ -70,6 +71,7 @@ FALSE = (
     *COPIED,
     "devices/attic.json",
     "devices/web.json",
+    "hosts/web/key.pub",
     "hosts/web/up/flake.lock",
     "hosts/web/up/hosts/attic/host.nix",
 )
@@ -171,16 +173,16 @@ class BringTest(unittest.TestCase):
             f"tar --create --directory={self.server} devices hosts/web", takes
         )
 
-    def test_a_server_just_installed_keeps_what_had_its_name(self) -> None:
-        for had in (COPIED, COPIED | dict.fromkeys(INSTALLED, "another")):
+    def test_a_server_gives_by_its_command_what_it_alone_knows(self) -> None:
+        for had in (COPIED, COPIED | dict.fromkeys(KNOWN, "another")):
             with self.subTest(had=had):
                 shutil.rmtree(self.folder)
                 write(self.folder, had)
                 self.install()
-                kept = {f"{it}.~1~": had[it] for it in INSTALLED if it in had}
-                self.assertEqual(had | INSTALLED | kept, read(self.folder))
+                kept = {f"{it}.~1~": had[it] for it in KNOWN if it in had}
+                self.assertEqual(had | KNOWN | kept, read(self.folder))
 
-                for name in INSTALLED:
+                for name in KNOWN:
                     (self.folder / name).unlink()
                 for file in self.folder.rglob("*.~1~"):
                     file.rename(file.with_name(file.name.removesuffix(".~1~")))
@@ -194,11 +196,10 @@ class BringTest(unittest.TestCase):
         _, (sends, takes) = written(ON_A_SERVER)
         self.bring(sends.replace(HELD, str(self.server)), takes)
         found = read(self.folder)
+        self.assertEqual(KNOWN | HOST, {it: found[it] for it in KNOWN | HOST})
         self.assertEqual(
-            INSTALLED | HOST, {it: found[it] for it in INSTALLED | HOST}
-        )
-        self.assertEqual(
-            COPIED["hosts/web/host.nix"], found["hosts/web/host.nix.~1~"]
+            {"hosts/web/host.nix.~1~": COPIED["hosts/web/host.nix"]},
+            {it: text for it, text in found.items() if "host.nix." in it},
         )
 
     def test_the_photo_sends_to_parts_of_the_guide(self) -> None:
@@ -251,7 +252,9 @@ class BringTest(unittest.TestCase):
                 for _ in range(2):
                     self.bring(f"cat {archive}", takes)
                 own = self.folder / "hosts/web"
-                self.assertEqual("false", (own / "host.nix").read_text())
+                named = re.findall(r"hosts/web/(\S+?)'?$", takes)
+                for name in {"*": ("host.nix", "key.pub")}.get(*named, named):
+                    self.assertEqual("false", (own / name).read_text())
                 found = [own, *own.rglob("*")]
                 self.assertFalse(any(it.is_symlink() for it in found))
                 self.assertEqual(
@@ -297,7 +300,7 @@ class BringTest(unittest.TestCase):
     ) -> None:
         guide = GUIDE.read_text("utf-8")
         for title, restarts in (
-            (AGAIN, "what the lost key left there goes with the"),
+            (AGAIN, "what the lost key left in the home there goes"),
             (ALONE, "restart the server as step 5"),
             (STICK, "restart each server as step 5"),
         ):

@@ -380,6 +380,7 @@ A server in the cloud goes back with no restart. Its button is on the page of th
 | The greeting says that an older version runs                              | The newer one did not start, or this one was chosen in the menu. The next restart starts the newer one again: if it does not work, type the `confirm` that the greeting names, which keeps this one.                                                                                                                                                          |
 | No line of the greeting ends with `type:`                                 | Nothing is left to do. If the update was not over, start again from the first step.                                                                                                                                                                                                                                                                           |
 | A line of the greeting says `run` and a command                           | It is not of the update: a disk, a service or the clock has a fault, and the command shows or mends it.                                                                                                                                                                                                                                                       |
+| A command says `No space left on device`                                  | The disk of the server is full: go to [A Full Disk](#a-full-disk).                                                                                                                                                                                                                                                                                            |
 | A command ends with an error                                              | Its last lines say why. Enter the server, and do what the greeting says: the server refuses a version that broke a part of it, names that part, and goes back alone.                                                                                                                                                                                          |
 | Step 5 ends in an error that says `nobody has tried it`                   | The folder changed after step 4, or the ten minutes passed and the server went back: type step 4 again, then step 5.                                                                                                                                                                                                                                          |
 | The server restarts by itself                                             | At home, ten minutes passed without your yes, and it goes back: start again from the first step. In the cloud it goes back with no restart: type nothing on its console, and read [this](installer/README.md#a-server-in-the-cloud-restarted-and-not-by-you).                                                                                                 |
@@ -404,3 +405,15 @@ order:
    version: for each `system-<n>-link` type
    `sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations <n>`, then restart. One in `monad-boot` goes
    with your next update: do it soon, since until then the server has no version to go back to.
+
+### A Full Disk
+
+On the server:
+
+1. Type `sudo nix-collect-garbage`: it deletes what no version uses.
+2. If someone may have a PC of yours, type `du --human-readable --max-depth=2 /persist/monad`, and delete there what is not
+   yours.
+3. Only once a PC of yours has your folder, or step 3 of
+   [Start Again on a New PC](installer/README.md#start-again-on-a-new-pc) took it, delete its sealed copies. Your devices
+   leave them again: `sudo find /var/lib/monad-folder/sealed -type f -delete`.
+4. Type again the step that said it.

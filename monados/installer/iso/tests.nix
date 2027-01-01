@@ -972,6 +972,8 @@ in
       [
         "install -m 600 <file of the second key> ~/server-second"
         enter
+        "sudo chown root: /var/lib/monad-folder/sealed"
+        "sudo pkill --signal KILL --uid monad-folder || true"
         "cp --recursive --no-preserve=mode --no-target-directory /etc/monad ~/monad"
         "cd ~/monad"
         "rm --recursive --force devices"

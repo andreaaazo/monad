@@ -26,6 +26,7 @@ if {"never" in $steps} {
   answers {on again\? Type yes: $} yes
 }
 if {"update" in $steps} {
+  answers {Password: $} $password
   answers {password for [^\n]*:} $password
   expect -re {Activating configuration}
   answers {password for [^\n]*:} $password

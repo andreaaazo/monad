@@ -405,7 +405,9 @@ func (one *exit) rounds(ctx context.Context, servers []string) error {
 	}
 	named := make([]*server, 0, len(servers))
 	for _, name := range servers {
-		named = append(named, one.Servers[name])
+		server := *one.Servers[name]
+		server.Since = one.since
+		named = append(named, &server)
 	}
 	which, err := json.Marshal(named)
 	if err != nil {

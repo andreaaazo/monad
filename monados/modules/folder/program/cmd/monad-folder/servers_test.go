@@ -8,13 +8,17 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
@@ -35,6 +39,8 @@ const (
 	has = " has the version of the folder already. It asks your password there, to say whether " +
 		"it " +
 		"stays.\n"
+	shuts = " first takes no more files from any device, until it is updated. It asks your " +
+		"password there.\n"
 	notYet = ": its version is not confirmed: a restart may bring back the one before\n"
 	takes  = " takes the version that your folder makes now. It asks your password there twice: " +
 		"to " +
@@ -53,6 +59,8 @@ file=${all#*UserKnownHostsFile=}
 at=$(echo "$all" | grep -o 'alice@[^ ]*')
 echo "knows $at $(cat "${file%% *}")" >>FOLDER/log
 case $all in
+*'198.51.100.2 sudo sh -c '*) echo 'chown: no' >&2; exit 1 ;;
+*' sudo sh -c '*) ;;
 *'192.0.2.1 sudo monad-boot stays')
 	echo again >>FOLDER/said
 	case $(grep -c again FOLDER/said) in
@@ -103,26 +111,53 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	cloud, nobody, key := stands("vader", "192.0.2.1"), stands("nobody", "192.0.2.4"),
 		stands("key", "192.0.2.5")
 	cloud.Cloud, nobody.User, key.Identity = true, "", "ssh-ed25519 A\nB"
-	printed, err := one.goes(strings.Repeat("yes\n", 5)+"\n", stands("off", "192.0.2.3"), cloud,
-		stands("r2d2", "192.0.2.2"), stands("wrong", "-oProxyCommand=x"),
-		stands("zone", "fe80::1%eth0"), key, stands("torn", ""), nobody,
-		stands("strange", "192.0.2.4"), stands("fails", "192.0.2.7"), stands("tried", "192.0.2.8"),
-		stands("back", "192.0.2.6"), stands("six", "2001:db8::1"))
+	printed, err := one.goes(
+		strings.Repeat("yes\n", 5)+"\n",
+		stands("off", "192.0.2.3"),
+		cloud,
+		stands("r2d2", "192.0.2.2"),
+		stands("wrong", "-oProxyCommand=x"),
+		stands("zone", "fe80::1%eth0"),
+		key,
+		stands("torn", ""),
+		nobody,
+		stands(
+			"strange",
+			"192.0.2.4",
+		),
+		stands("held", "198.51.100.2"),
+		stands("fails", "192.0.2.7"),
+		stands("tried", "192.0.2.8"),
+		stands("back", "192.0.2.6"),
+		stands("six", "2001:db8::1"),
+	)
 	twice := takes + "nh on the terminal\nnh on the terminal\n\n"
 	tells := func(name, address string) string {
 		return name + strings.Replace(restart, "192.0.2.1", address, 1) + confirm + wait
 	}
-	want := "\nr2d2" + has + "\nr2d2" + good + "\nvader" + twice + "fails" + takes +
+	want := "\nvader" + shuts + "\nheld" + shuts + "chown: no\n\nfails" + shuts + "\ntried" + shuts +
+		"\nback" + shuts + "\nsix" + shuts + "\nr2d2" + has + "\nr2d2" + good + "\nvader" + twice + "fails" + takes +
 		"nh on the terminal\n\ntried" + twice + "back" + twice + "six" + twice + "vader" +
 		restart + console + confirm + wait + "\nvader does not answer yet, or not as " +
 		"itself.\n" + wait +
-		"monad-boot: type it\n" + wait + "\nvader" + good + "\n" + tells("tried", "192.0.2.8") +
-		"\n" + tells("back", "192.0.2.6") + "\n" + tells("six", "2001:db8::1") +
+		"monad-boot: type it\n" + wait + "\nvader" + good + "\n" + tells(
+		"tried",
+		"192.0.2.8",
+	) +
+		"\n" + tells(
+		"back",
+		"192.0.2.6",
+	) + "\n" + tells(
+		"six",
+		"2001:db8::1",
+	) +
 		"\nNot updated:\n  off: ssh says: no route\n  " + strings.Join(
-		[]string{"wrong", "zone", "key", "torn", "nobody"}, ": "+byHand+"\n  ",
+		[]string{"wrong", "zone", "key", "torn", "nobody"},
+		": "+byHand+"\n  ",
 	) + ": " + byHand +
-		"\n  strange: strange does not evaluate: error: none\n  fails: nh os test did not end " +
-		"well, as it says above\n  tried: it does not say whether the version stays: enter it, " +
+		"\n  strange: strange does not evaluate: error: none\n  held: it still takes files from who " +
+		"went out, as it says above\n  fails: nh os test did not end well, as it says above: " +
+		"\"When Something Goes Wrong\" of README.md says what to do\n  tried: it does not say whether the version stays: enter it, " +
 		"and do what its greeting says\n  back: it went back to the version before, which lets " +
 		"in who went out\n  six" + notYet + "monad-folder: some servers are not updated\n"
 	if err == nil || printed != want {
@@ -153,6 +188,102 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	}
 	if count := strings.Count(log, "nh os "); count != 9 {
 		t.Errorf("nh runs %d times", count)
+	}
+}
+
+// TestAServerIsShutBeforeItsUpdate is the step that root types there, run on a folder of this test:
+// it is taken from the account first, and what came since the second goes, while what was there
+// stays, as the newest folder of who has no other may be that. With no day nothing goes.
+func TestAServerIsShutBeforeItsUpdate(t *testing.T) {
+	t.Parallel()
+
+	for name, tried := range map[string]struct {
+		left    string
+		pkill   string
+		isSince bool
+		ends    int
+	}{
+		"since a day": {
+			left: "before", isSince: true, pkill: "exit 1",
+		},
+		"never": {
+			left: "before since", pkill: "exit 0",
+		},
+		"with who is in it still there": {
+			ends: 1, left: "before since", isSince: true, pkill: "exit 3",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			home := t.TempDir()
+			log := home + "/log"
+			trial.Fill(t, home, map[string]string{
+				"sealed/before": "", "bin/chown": "#!/bin/sh\necho \"chown $*\" >>" + log + "\n",
+				"bin/pkill": "#!/bin/sh\necho \"pkill $*\" >>" + log + "\n" + tried.pkill + "\n",
+			})
+			for _, tool := range []string{"chown", "pkill"} {
+				if err := os.Chmod(home+"/bin/"+tool, 0o700); err != nil {
+					t.Fatal(err)
+				}
+			}
+			time.Sleep(time.Until(time.Now().Truncate(time.Second).Add(time.Second)))
+			words := []string{"-c", fmt.Sprintf(shut, "../.."+home), "sh"}
+			if tried.isSince {
+				words = append(words, "@"+strconv.FormatInt(time.Now().Unix(), 10))
+			}
+			trial.Fill(t, home, map[string]string{"sealed/since": ""})
+			account := "../.." + home
+			runs := exec.CommandContext(t.Context(), "sh", words...)
+			runs.Env = []string{"PATH=" + home + "/bin:" + os.Getenv("PATH")}
+			said, err := runs.CombinedOutput()
+			if runs.ProcessState.ExitCode() != tried.ends {
+				t.Fatalf("it ends with %v: %s", err, said)
+			}
+			left, err := filepath.Glob(home + "/sealed/*")
+			for at, file := range left {
+				left[at] = filepath.Base(file)
+			}
+			if err != nil || strings.Join(left, " ") != tried.left {
+				t.Errorf("it leaves %v: %v", left, err)
+			}
+			done, err := os.ReadFile(log)
+			want := "chown root: /var/lib/" + account + "/sealed\npkill -KILL -u " + account + "\n"
+			if err != nil || string(done) != want {
+				t.Errorf("it does %s: %v", done, err)
+			}
+		})
+	}
+}
+
+// TestAServerWithNoAccountHasNothingToShut is one of a version that carried no folder yet.
+func TestAServerWithNoAccountHasNothingToShut(t *testing.T) {
+	t.Parallel()
+
+	said, err := exec.CommandContext(t.Context(), "sh", "-c",
+		fmt.Sprintf(shut, "../.."+t.TempDir()), "sh", "1").CombinedOutput()
+	if err != nil || len(said) != 0 {
+		t.Errorf("it says %s: %v", said, err)
+	}
+}
+
+// TestTheDayIsTold is a server whose files since a day go.
+func TestTheDayIsTold(t *testing.T) {
+	t.Parallel()
+
+	one := fleets(t)
+	day := time.Date(2026, time.December, 31, 0, 0, 0, 0, time.Local)
+	printed, err := one.goes("", &server{
+		Address: "192.0.2.7", Identity: vaderKey, Name: "fails", Since: "2026-12-31", User: "alice",
+	})
+	if err == nil ||
+		!strings.HasPrefix(printed, "\nfails first takes no more files from any device, "+
+			"until it is updated, and deletes what came since 2026-12-31: the devices that are in "+
+			"leave theirs again. It asks your password there.\n") {
+		t.Fatalf("it says %s: %v", printed, err)
+	}
+	if !strings.Contains(one.told(), " sh @"+strconv.FormatInt(day.Unix(), 10)+"\n") {
+		t.Errorf("ssh is told\n%s", one.told())
 	}
 }
 
@@ -315,7 +446,7 @@ func (one *fleet) goes(types string, servers ...*server) (string, error) {
 	if err != nil {
 		one.t.Fatal(err)
 	}
-	file := write(one.t, &settings{Cache: "/the/cache"})
+	file := write(one.t, &settings{Cache: "/the/cache", Carry: meet.Door{Account: "monad-folder"}})
 	runs := exec.CommandContext(one.t.Context(), self, file, updatesWord, string(which))
 	runs.Env = []string{
 		"PATH=" + one.folder + "/nh:" + one.folder + "/ssh:" + one.folder + "/nix",

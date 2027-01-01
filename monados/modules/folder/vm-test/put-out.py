@@ -24,8 +24,11 @@ LEFT = "monad-boot: type what is left"
 LOCK = "flake.lock"
 NEWEST = "it holds the newest monadOS, "
 OUT = "lap is out already."
+PROGRAMS = "/run/current-system/sw/bin"
 RELEASES = ("/srv/monad", "/srv/other")
 RUNS = "vader runs it now."
+SEALED = "/var/lib/monad-folder/sealed"
+SHUT = "vader first takes no more files from any device, until it is updated"
 TREE = "/var/cache/monad-folder/tree"
 WENT = "lap went out of your folder, put out by desk."
 WORD = "disko"
@@ -208,10 +211,43 @@ def lose_the_device(desk: Pc) -> None:
         raise AssertionError(message)
 
 
+def leaves(server: QemuMachine, script: str, *how: str) -> None:
+    server.succeed(
+        f"systemd-run {' '.join(how)} --uid=monad-folder"
+        f" --setenv=PATH={PROGRAMS} {PROGRAMS}/sh -c {shlex.quote(script)}"
+    )
+
+
+def fill_the_disk(server: QemuMachine) -> None:
+    server.succeed(f"date --set '{FILLED} 12:00'")
+    leaves(server, f"echo old >{SEALED}/kept", "--wait")
+    server.succeed(f"date --set '{STOLEN} 12:00'")
+    leaves(
+        server,
+        f"while :; do cat /dev/zero >>{SEALED}/lap; sleep 1; done",
+        "--unit=fills",
+    )
+    server.wait_until_succeeds(
+        "journalctl --unit=fills.service | grep 'No space left on device'",
+        timeout=120,
+    )
+
+
+def has_room_again(server: QemuMachine) -> None:
+    server.fail("systemctl is-active fills.service")
+    server.succeed("systemctl reset-failed fills.service")
+    left = server.succeed(f"ls {SEALED}").split()
+    expect("what stays of the copies", left, ["kept"])
+    owner = server.succeed(f"stat --format=%U {SEALED}").strip()
+    expect("who leaves them now", owner, "monad-folder")
+
+
 def update_the_server(
     desk: Pc, server: QemuMachine, keys: dict[str, str]
 ) -> None:
-    says(types(desk, "update"), 0, OUT, RUNS, LEFT, GOOD)
+    fill_the_disk(server)
+    says(types(desk, "update"), 0, OUT, SHUT, RUNS, LEFT, GOOD)
+    has_room_again(server)
     expect("who enters", lets_in(server, desk.person, keys), {"desk"})
     runs, kept = server.succeed(
         f"readlink --canonicalize /run/current-system {SYSTEM}"

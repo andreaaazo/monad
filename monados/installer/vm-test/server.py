@@ -294,11 +294,12 @@ def read_greeting(ssh: str, key: Path) -> None:
 def bring_files(ssh: str, key: Path) -> None:
     folder = key.with_name("folder")
     folder.mkdir()
-    for _ in range(2):
+    made = "tar --create --directory=/etc/monad hosts/pair"
+    for gives in ("monad-files", made) * 2:
         given = subprocess.run(  # ruff: ignore[S603]  # The test writes it.
             (
                 *(ssh, "-i", str(key), "-p", str(PORT)),
-                *(*TRUSTING, "alice@127.0.0.1", "monad-files"),
+                *(*TRUSTING, "alice@127.0.0.1", gives),
             ),
             check=True,
             stdout=subprocess.PIPE,

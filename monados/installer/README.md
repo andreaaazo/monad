@@ -167,8 +167,8 @@ Who finds it can try passphrases, and with the right one read your folder and en
    `person.nix` beside the old one, under another name. On monadOS then type `nh os switch`.
 2. On monadOS type `sudo monad-folder put-out <stick>`, with its name in `devices/`. Answer with the old second key when
    it asks which one the stick held, and do what it says. On another PC delete its file there and the old key, restart
-   each server as step 5 of [Start Again on a New PC](#start-again-on-a-new-pc) says, then do step 7 of
-   [that section](#start-again-on-a-new-pc), as if someone had the PC.
+   each server as step 5 of [Start Again on a New PC](#start-again-on-a-new-pc) says, with the two commands that follow the
+   day of its version there, then do step 7 of [that section](#start-again-on-a-new-pc), as if someone had the PC.
 3. Copy the folder to another stick, with new words, and move the new key there once it entered each server. If your key
    of the secrets was on the lost one, see step 2 of "First, in both cases", in
    [A Server Is Stolen](#a-server-is-stolen-or-someone-got-into-it).
@@ -669,8 +669,18 @@ of [Update a Server](../README.md#update-a-server).
    ssh -F none -o IdentitiesOnly=yes -i ~/server-second <person>@<address>
    ```
 
-3. On the server, make a folder of the files that it is made of. To begin again, also after a power cut, start from
-   here:
+3. To begin again, also after a power cut, start from here. If someone may have the PC, first let no device leave files on
+   the server, until its next version or restart. If the first says `No such file`, go on:
+
+   ```bash
+   sudo chown root: /var/lib/monad-folder/sealed
+   ```
+
+   ```bash
+   sudo pkill --signal KILL --uid monad-folder || true
+   ```
+
+   Then make there a folder of the files that it is made of:
 
    ```bash
    cp --recursive --no-preserve=mode --no-target-directory /etc/monad ~/monad
@@ -850,15 +860,18 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
 
 5. The copy may be older than a server, and still let in a key that you took out since. So do this for each server that
    answers, but never for one that someone got into, and last for the one that you updated last. If someone may have the PC,
-   first restart the server: what the lost key left there goes with the restart. At home turn it off and on by its button. In
-   the cloud, on the page of the provider, let port 22 in from your network alone, then restart it there, and type the
-   passphrase on its console.
+   first restart the server: what the lost key left in the home there goes with the restart. `/persist/monad` stays: take
+   from it only what the commands below bring. At home turn it off and on by its button. In the cloud, on the page of the
+   provider, let port 22 in from your network alone, then restart it there, and type the passphrase on its console.
 
    See the day of its last version. Answer `yes` only if its screen, or its console, shows the same identity:
 
    ```bash
    ssh <person>@<address> stat --format=%y /nix/var/nix/profiles/system
    ```
+
+   If someone may have the PC, enter the server, and type the first two commands of step 3 of
+   [the section above](#update-a-server-without-your-pc): no device leaves files there until its update.
 
    If it is not before the day of the copy, which step 3 said, or the name of the copy if you used `age`,
    [bring the files of the server](#bring-the-files-of-a-server-into-your-folder) over those of the copy. If the copy is
@@ -899,13 +912,12 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
 ## Bring the Files of a Server into Your Folder
 
 Every update of a server is made from the files of its host. Type these in your folder, on the PC, with the server on.
-Those of its installation come first and those of its last update after, so that the newest end on top.
 
-If you have just installed it, for the first time or again, or your folder has no `devices/<host>.json`, bring those of its
-installation:
+If you have just installed it, for the first time or again, or your folder has no `devices/<host>.json`, first bring where
+the server is, and the public half of its key:
 
 ```bash
-ssh <person>@<address> monad-files | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' devices/<host>.json 'hosts/<host>/*'
+ssh <person>@<address> monad-files | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' devices/<host>.json hosts/<host>/key.pub
 ```
 
 Before you use the folder, let Nix read what `devices/<host>.json` now holds. If it answers anything but
@@ -915,7 +927,7 @@ Before you use the folder, let Nix read what `devices/<host>.json` now holds. If
 nix --extra-experimental-features nix-command eval --impure --expr 'builtins.attrNames (builtins.fromJSON (builtins.readFile ./devices/<host>.json))'
 ```
 
-If it was updated or repaired since its installation, bring those of its last version:
+Then bring the files that its last version is made of:
 
 ```bash
 ssh <person>@<address> tar --create --directory=/etc/monad hosts/<host> | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' 'hosts/<host>/*'

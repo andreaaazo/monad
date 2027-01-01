@@ -121,7 +121,10 @@ in
     vader = pc 4 (
       { nodes, pkgs, ... }: {
         monad = {
-          folder.enable = lib.mkForce false;
+          folder = {
+            carry = true;
+            enable = lib.mkForce false;
+          };
           nix = {
             folder = lib.mkForce false;
             part.fields = [ "sshKeys" ];
@@ -135,7 +138,18 @@ in
           inherit (sshKeys pkgs) desk;
         };
         environment.systemPackages = [ (boots pkgs) ];
-        virtualisation.additionalPaths = [ (makes { inherit nodes pkgs; }) ];
+        virtualisation = {
+          additionalPaths = [ (makes { inherit nodes pkgs; }) ];
+          fileSystems = {
+            "/nix/.rw-store" = {
+              device = "/dev/vda";
+              fsType = "btrfs";
+              neededForBoot = true;
+            };
+            "/persist".fsType = lib.mkForce "btrfs";
+          };
+          writableStoreUseTmpfs = false;
+        };
       }
     );
   };
