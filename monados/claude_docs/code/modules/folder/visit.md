@@ -39,7 +39,9 @@ The median of 30 visits in turns, in one machine with the greeting of `health` a
 connections of ten sessions, `sshd.service` held at 30 tasks (trial).
 
 - A visit lives in `user-<uid>.slice/session-<n>.scope`, apart from the `sshd` that lets the owner in. Killed for memory, it leaves `sshd` as it
-  is (trial). NixOS puts no limit on that slice, nor did it before.
+  is (trial).
+- This needs logind: `pam_systemd` is `optional`, so with logind down, or past its `SessionsMax` of 8192, a visit enters all the same and stays
+  in the group of `sshd`; while logind is slow it waits there, two minutes at most. So did the whole login (`pam_systemd.c`; read, not tried).
 - By itself sshd calls each login a terminal (`PAM_TTY_KLUDGE`), so the class was `user`, with a systemd, even for an account of the system
   (`pam_systemd.c`, systemd 262.2).
 - What is left to pay is `/run/user/<uid>`, made and taken away each time (`logind-user.c`).
@@ -50,3 +52,8 @@ connections of ten sessions, `sshd.service` held at 30 tasks (trial).
 - A PC that vanishes leaves its visit until TCP gives up, two hours when nothing moves (`TCPKeepAlive`), or the server stops, which ends its
   group.
 - `KillUserProcesses` does not matter: SFTP starts no program that could stay.
+
+## Open points
+
+- NixOS puts no limit on the slice of the account (`TasksMax=infinity`), nor did it before: the owner was seen to enter beside seventy sessions,
+  not beside a flood that fills the memory.
