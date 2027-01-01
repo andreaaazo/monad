@@ -137,10 +137,12 @@ in
       product = packages.${name}.doCheck;
       test = { inherit (packages."test-${name}") checkFlags doCheck; };
     });
-    expected = lib.genAttrs programs (_: {
+    expected = lib.genAttrs programs (name: {
       product = false;
       test = {
-        checkFlags = [ "-shuffle=on" ];
+        checkFlags = lib.optional (name == "monad-folder") "-parallel=12" ++ [
+          "-shuffle=on"
+        ];
         doCheck = true;
       };
     });

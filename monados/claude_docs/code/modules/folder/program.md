@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `internal/notice/` | `notices.json`, for the owner, and `notices.txt` for a terminal: `?` for a letter that one obeys |
 | `internal/{command,place}/` | how a program runs, with no variable of the shell; a file put in place whole, and the hold |
 | `{cmd,internal}/restore/` | `claude_docs/code/modules/folder/restore.md` |
-| `internal/trial/` | for the tests: a folder, and an agent with a true key |
+| `internal/trial/` | for the tests: a folder, and an agent with a true key. On a disk they take 2.4 times as long |
 
 ## A look
 
