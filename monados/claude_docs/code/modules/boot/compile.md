@@ -51,7 +51,7 @@ What no public cache holds, the server compiles (`remote.md`): with the least me
 - Python whole, 54 MiB each time, is for one script of NixOS (`etc-dump`, `etc.nix`), where the minimal one writes the same
   file: the cure is upstream (NixOS/nixpkgs#529425).
 - The PC does not send what it built: it would need a key worth `root` (ADR 0087).
-- The unit tests hold the whole recipe of both programs (`tests/recipe.nix`): a compiler back by any road is red.
+- The unit tests hold the whole recipe of these programs (`tests/recipe.nix`): a compiler back by any road is red.
 
 ## Learned from the tools
 
