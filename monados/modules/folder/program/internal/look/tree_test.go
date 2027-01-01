@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
@@ -23,8 +24,7 @@ const (
 )
 
 // TestALockThatSomeoneElseMayHaveWrittenCountsForNothing is each lock of before, with a network,
-// with
-// none, and with a release of which no machine can be made.
+// with none, with one that never answers, and with a release of which no machine can be made.
 func TestALockThatSomeoneElseMayHaveWrittenCountsForNothing(t *testing.T) {
 	t.Parallel()
 
@@ -32,12 +32,16 @@ func TestALockThatSomeoneElseMayHaveWrittenCountsForNothing(t *testing.T) {
 	broken := trial.Lock("BROKEN", 2)
 	for name, story := range map[string]struct {
 		trusted, newest, on, lock, revision, late string
-		offline                                   bool
+		offline, endless                          bool
 	}{
 		"the newest": {trusted: before, newest: newest, on: before, lock: newest, revision: "bbbb"},
 		"no network": {
 			trusted: before, newest: newest, offline: true, lock: before, revision: "aaaa",
 			late: noLine,
+		},
+		"no end": {
+			trusted: before, newest: newest, endless: true, lock: before, revision: "aaaa",
+			late: "the folder cannot be judged now: Nix did not end in 1s",
 		},
 		"no machine": {
 			trusted: before, newest: broken, on: before, lock: before,
@@ -60,6 +64,7 @@ func TestALockThatSomeoneElseMayHaveWrittenCountsForNothing(t *testing.T) {
 	} {
 		home := house(t, "desk", "bed")[0]
 		home.stand.newest, home.stand.offline = story.newest, story.offline
+		home.one.Limits.Wait, home.stand.silent = time.Second, story.endless
 		home.Write(lock, trial.Lock("of the thief", 3))
 		ground, err := home.one.Ground(t.Context())
 		if err != nil {

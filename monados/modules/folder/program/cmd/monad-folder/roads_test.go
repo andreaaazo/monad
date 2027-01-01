@@ -294,9 +294,10 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 		},
 		"no other key of its owner, never": {
 			files: map[string]string{alice: `{"sshKeys":{"lap":"ssh lapA"}}`},
-			types: "yes\nnever\n", stays: true, ends: "without alice/lap and bob/lap nobody would " +
-				"enter vader, since alice has no other key. Nothing is changed. Write another one " +
-				"under sshKeys in people/alice/person.nix, then type this again in two minutes",
+			types: "yes\nnever\n", stays: true,
+			ends: "without alice/lap and bob/lap nobody would enter vader, since alice has no " +
+				"other key. Nothing is changed. Write another one under sshKeys in " +
+				"people/alice/person.nix, then type this again in two minutes",
 		},
 		"no other key of its owner": {
 			files: map[string]string{alice: `{"sshKeys":{"lap":"ssh lapA"}}`},

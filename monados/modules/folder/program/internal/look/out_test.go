@@ -168,7 +168,8 @@ func TestAPutOutThatCannotBeChangesNothing(t *testing.T) {
 	desk := three(t)
 	desk.edits(person, "k1 = 1", "k1 = 10")
 	_, err := desk.one.PutsOut(t.Context(), parts(loss(), false))
-	if err == nil || !strings.HasPrefix(err.Error(), "you are writing in "+person+" too") ||
+	if err == nil || !strings.HasPrefix(err.Error(), "you are writing in "+person+
+		" too, and no switch before this may keep it") ||
 		!desk.is(lost) || !desk.holds(person, "k1 = 10") {
 		t.Errorf("under an edit of the same file it says %v", err)
 	}
