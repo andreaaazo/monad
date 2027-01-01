@@ -29,6 +29,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   comment is lost, and the question says so.
 - It refuses this machine, a person of a server left with no key, what `Look.Tells` refuses.
 - Out wins (`claude_docs/code/modules/folder/joining.md`). `Look.Went` names the change that put it out, never a join that carries it.
+- Terminals say for a day who went out, by whose word (`came.md`).
 
 ## What the rest works on
 
@@ -58,8 +59,8 @@ no server is touched, before.
 - Three passes: first who has its version already, since a restart begins the only trial of one that waited for it; then `nh` for all the
   others, as until then each lets the lost key in; then one restart at a time.
 - **A server is done once it keeps that version for good**: `monad-boot stays`, as root, has nothing to say, and the two links name it, since one
-  that went back says nothing too. Else it is named as not updated. How the versions before leave is said, never done.
-- At home who has the PC knows the Wi-Fi: its password changes first, or the lost key enters again.
+  that went back says nothing too. How the versions before leave is said, never done.
+- At home the lost PC knows the Wi-Fi: its password changes first.
 
 ## Open points
 

@@ -163,39 +163,34 @@ func TestAStopSaysWhichServersAreLeft(t *testing.T) {
 	t.Parallel()
 
 	const stopped = ": you stopped it\n"
+	stands := func(name, address string) *server {
+		return &server{Address: address, Identity: vaderKey, Name: name, User: "alice"}
+	}
 	for name, tried := range map[string]struct {
-		addresses [][2]string
-		left      string
-		runs      int
+		left    string
+		servers []*server
+		runs    int
 	}{
 		"while it takes its version": {
-			addresses: [][2]string{
-				{"vader", "192.0.2.1"},
-				{"gone", "192.0.2.3"},
-				{"r2d2", "192.0.2.2"},
-				{"tried", "192.0.2.9"},
-				{"off", "192.0.2.1"},
-			},
 			left: "  vader" + notYet + "  gone: ssh says: no route\n  tried" + stopped +
 				"  off" + stopped,
+			servers: []*server{
+				stands("vader", "192.0.2.1"), stands("gone", "192.0.2.3"),
+				stands("r2d2", "192.0.2.2"), stands("tried", "192.0.2.9"),
+				stands("off", "192.0.2.1"),
+			},
 			runs: 3,
 		},
 		"while it is asked": {
-			addresses: [][2]string{{"kept", "198.51.100.1"}, {"off", "192.0.2.1"}},
-			left:      "  kept" + notYet + "  off" + stopped,
+			left:    "  kept" + notYet + "  off" + stopped,
+			servers: []*server{stands("kept", "198.51.100.1"), stands("off", "192.0.2.1")},
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
 			one := fleets(t)
-			servers := make([]*server, 0, len(tried.addresses))
-			for _, stands := range tried.addresses {
-				servers = append(servers, &server{
-					Address: stands[1], Identity: vaderKey, Name: stands[0], User: "alice",
-				})
-			}
-			printed, err := one.goes("yes\n", servers...)
+			printed, err := one.goes("yes\n", tried.servers...)
 			if err == nil || strings.Contains(printed, "runs it now") || !strings.HasSuffix(
 				printed,
 				"\nNot updated:\n"+tried.left+"monad-folder: some servers are not updated\n",
