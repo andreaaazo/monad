@@ -8,6 +8,7 @@
   inputs,
   keyed,
   lib,
+  onEachRole,
   packages,
   ...
 }:
@@ -140,7 +141,6 @@ in
     ];
     expected = [
       "cpio"
-      "nixfmt"
       "openssh"
     ];
   };
@@ -164,11 +164,40 @@ in
     expected = true;
   };
 
+  testTakesNothingUnsignedByItsSettingsNorThoseOfTheServer = {
+    expr =
+      map
+        ({ nix, ... }: {
+          inherit (nix) extraOptions;
+          settings = lib.filterAttrs (
+            name: _:
+            name == "require-sigs"
+            || lib.hasInfix "substitut" name
+            || lib.hasInfix "trusted-public-keys" name
+          ) nix.settings;
+        })
+        [
+          config
+          (onEachRole (config: config)).cloud
+        ];
+    expected = lib.replicate 2 {
+      extraOptions = "";
+      settings = {
+        require-sigs = true;
+        substituters = [ "https://cache.nixos.org/" ];
+        trusted-public-keys = [
+          "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+        ];
+        trusted-substituters = [ ];
+      };
+    };
+  };
+
   testTheServerGetsWhatTheSystemInMemoryLacks = {
     expr =
       lib.all (program: lib.hasInfix "-${program}-" packages.cloud-server.text)
         [
-          "age"
+          "age-without-plugins"
           "btrfs-progs"
           "cryptsetup"
           "gnupg"
@@ -187,6 +216,33 @@ in
       "util-linux"
     ];
     expected = [ ];
+  };
+
+  testLetsTheCopiesOfThePcComeCompressed = {
+    expr = config.services.openssh.settings.Compression or null;
+    expected = null;
+  };
+
+  testStartsFromAnInitrdWithoutTpmNorDrivers = {
+    expr = {
+      inherit (config.boot.initrd) availableKernelModules kernelModules;
+      tpm2 = config.boot.initrd.systemd.tpm2.enable;
+    };
+    expected = {
+      availableKernelModules = [
+        "autofs"
+        "efivarfs"
+        "erofs"
+        "loop"
+        "overlay"
+        "squashfs"
+      ];
+      kernelModules = [
+        "loop"
+        "overlay"
+      ];
+      tpm2 = false;
+    };
   };
 
   testTakesTheStaticAddressesThatTheCommandCarries = {

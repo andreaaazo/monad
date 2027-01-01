@@ -47,6 +47,13 @@ const (
 	wholeDisk   = "disk"
 )
 
+const (
+	whyNameless = "another disk here has the same name: unplug that one, or use one of another" +
+		" brand or model"
+	whySmall = "it is too small: use one of 2 GB or more"
+	whyTwin  = "the stick of this ISO has the same name: use one of another brand or model"
+)
+
 // Disk is a disk of the machine. Its links are the names that no other disk here has,
 // or the one of the kernel, which a restart can change, when it has none. Its claim is the
 // type it states, which an adapter or a card in front of it can state in its place. It
@@ -71,10 +78,11 @@ type Disk struct {
 	USB     bool
 }
 
-// Details says what the owner checks before a disk is erased, the devices that Linux built on it,
-// and the parts of a server on it.
+// Details says what the owner checks before a disk is erased, why the installer does not offer it,
+// the devices that Linux built on it, and the parts of a server on it.
 type Details struct {
 	Number  string
+	Why     string
 	Built   []string
 	Holds   []string
 	Members []Member
@@ -98,13 +106,14 @@ type Part struct {
 }
 
 // Facts is what the installer knows of the machine: the disks it can install on, those it
-// cannot because no name is theirs alone, the partitions with a label, the PCI ids of the
-// cards that Linux has no driver for, the bytes of memory it finds, the network cards for a
-// cable that it drives, and whether BIOS started it, and not UEFI.
+// cannot because no name is theirs alone, the USB disks that are too small, the partitions
+// with a label, the PCI ids of the cards that Linux has no driver for, the bytes of memory it
+// finds, the network cards for a cable that it drives, and whether BIOS started it, and not UEFI.
 type Facts struct {
 	Processor  Processor
 	Disks      []Disk
 	Unnamed    []Disk
+	Small      []Disk
 	Partitions []Partition
 	DiskCards  []string
 	WiredCards []string
@@ -138,12 +147,13 @@ type device struct {
 	Size        uint64    `json:"size"`
 }
 
-// search says where the files of the machine are, the label of the medium it started from, and
-// which names of a disk count.
+// search says where the files of the machine are, the label of the medium it started from, the
+// names of that medium, and which names of a disk count.
 type search struct {
 	root   fs.FS
 	names  func(link string) bool
 	medium string
+	own    []string
 }
 
 type identity struct {
@@ -264,14 +274,14 @@ func (disk Disk) String() string {
 }
 
 func (facts *Facts) add(
-	root fs.FS, candidate *device, identities map[string]identity, members []Member,
+	found search, candidate *device, identities map[string]identity, members []Member,
 ) {
 	links := ownLinks(candidate.Name, identities)
 	isNamed := len(links) > 0
 	if !isNamed {
 		links = []string{devices + candidate.Name}
 	}
-	claim := claimOf(root, candidate.Name)
+	claim := claimOf(found.root, candidate.Name)
 	disk := Disk{
 		Details: &Details{
 			Number:  identities[candidate.Name].number,
@@ -304,12 +314,22 @@ func (facts *Facts) add(
 
 	switch {
 	case candidate.Size < gibibyte:
+		if disk.USB && disk.Size > 0 {
+			disk.Why = whySmall
+			facts.Small = append(facts.Small, disk)
+		}
 	case isNamed:
 		facts.Disks = append(facts.Disks, disk)
+	case slices.ContainsFunc(identities[candidate.Name].links, found.isOwn):
+		disk.Why = whyTwin
+		facts.Unnamed = append(facts.Unnamed, disk)
 	default:
+		disk.Why = whyNameless
 		facts.Unnamed = append(facts.Unnamed, disk)
 	}
 }
+
+func (found search) isOwn(link string) bool { return slices.Contains(found.own, link) }
 
 func hasBattery(root fs.FS) (bool, error) {
 	supplies, globErr := fs.Glob(root, "sys/class/power_supply/*/type")
@@ -389,13 +409,27 @@ func isLasting(link string) bool {
 	)
 }
 
-func isMedium(candidate *device, label string) bool {
+func isLabelled(candidate *device, label string) bool {
+	return candidate.Title != nil && *candidate.Title == label ||
+		slices.ContainsFunc(candidate.Children, func(child *device) bool {
+			return isLabelled(child, label)
+		})
+}
+
+func isMedium(candidate *device) bool {
 	return slices.ContainsFunc(candidate.Mountpoints, func(mountpoint *string) bool {
 		return textOf(mountpoint) == Medium
-	}) || candidate.Title != nil && *candidate.Title == label ||
-		slices.ContainsFunc(candidate.Children, func(child *device) bool {
-			return isMedium(child, label)
-		})
+	}) || slices.ContainsFunc(candidate.Children, isMedium)
+}
+
+// mediumOf tells the disk the ISO started from. The label alone tells it when nothing is mounted at
+// its place, as once the ISO runs from memory: another stick may have the same one.
+func (found search) mediumOf(listed []*device) func(candidate *device) bool {
+	if slices.ContainsFunc(listed, isMedium) {
+		return isMedium
+	}
+
+	return func(candidate *device) bool { return isLabelled(candidate, found.medium) }
 }
 
 func isPlace(link string) bool { return strings.HasPrefix(link, Places+"/") }
@@ -421,6 +455,19 @@ func modelOf(candidate *device) string {
 	}
 
 	return brand + " " + model
+}
+
+func namesOf(
+	listed []*device, identities map[string]identity, isOwn func(candidate *device) bool,
+) []string {
+	var names []string
+	for _, candidate := range listed {
+		if isOwn(candidate) {
+			names = append(names, identities[candidate.Name].links...)
+		}
+	}
+
+	return names
 }
 
 func ownLinks(disk string, identities map[string]identity) []string {
@@ -499,15 +546,17 @@ func readDisks(
 		return fmt.Errorf("name the disks: %w", identifyErr)
 	}
 
+	isOwn := found.mediumOf(listed.Devices)
+	found.own = namesOf(listed.Devices, identities, isOwn)
 	for _, candidate := range listed.Devices {
-		if candidate.Type != wholeDisk || isMedium(candidate, found.medium) {
+		if candidate.Type != wholeDisk || isOwn(candidate) {
 			continue
 		}
 		members, membersErr := membersOf(candidate, groups)
 		if membersErr != nil {
 			return fmt.Errorf("tell what the disks share: %w", membersErr)
 		}
-		facts.add(found.root, candidate, identities, members)
+		facts.add(found, candidate, identities, members)
 	}
 
 	return nil
