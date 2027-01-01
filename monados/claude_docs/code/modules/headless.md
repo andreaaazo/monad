@@ -54,7 +54,7 @@ the firmware, on a newer nixpkgs where it was 1207 (`nix path-info --closure-siz
 | Option | Why not |
 | --- | --- |
 | The four lines in `core/`, undone by the slices of a workstation | nothing there turns the fingerprint reader on again: the workstation would lose it |
-| `system.forbiddenDependenciesRegexes`, which refuses Python in the build | a service written in Python would stop the updates of its server |
+| `system.forbiddenDependenciesRegexes`, which refuses Python in the build | a service written in Python would stop the updates of its server; Perl alone is refused so, in `core/` (ADR 0095) |
 | `hardware.facter.enable = false` | with it go the modules of the disks and of the network card |
 
 ## Open points
