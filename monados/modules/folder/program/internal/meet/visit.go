@@ -73,6 +73,9 @@ func (meet *Meet) Hear(ctx context.Context, gives, room string) error {
 	if len(among.others) == 0 {
 		return ErrAlone
 	}
+	if meet.guest(among) {
+		return meet.greets(ctx, among, os.Stdin)
+	}
 
 	known := make([]string, 0, len(among.others))
 	for _, one := range among.others {
@@ -109,6 +112,9 @@ func (meet *Meet) Visit(ctx context.Context, meeting *Meeting) error {
 	why := back
 	if !meeting.Back {
 		why, last.Told = forward, among.tip
+	}
+	if meeting.Guest != "" {
+		among.others = nil
 	}
 	for _, one := range among.others {
 		if !slices.Contains(here, one.Meets) {

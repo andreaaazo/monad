@@ -11,8 +11,10 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/tunnel"
 )
 
@@ -29,16 +31,40 @@ func call(ctx context.Context, given *settings) error {
 	if err != nil {
 		return err
 	}
-	links, err := tunnel.Links(root)
+	links, err := tunnel.Links(given.root)
 	if err == nil {
-		private := filepath.Join(os.Getenv("CREDENTIALS_DIRECTORY"), "key")
-		err = given.Meet.Wire.Make(ctx, root, private)
+		err = given.stands(ctx, asked.Guest)
 	}
 	if err != nil {
 		return err
 	}
+	if asked.Guest != "" {
+		links = nil
+	}
 
 	return tunnel.Call(ctx, &given.Meet.Wire, links, asked.Peers, given.Meet.Called)
+}
+
+// stands makes the tunnel with the key of this device, or with the one of a guest, which is
+// no secret, while it waits to be let in.
+func (given *settings) stands(ctx context.Context, guest string) error {
+	file := filepath.Join(os.Getenv("CREDENTIALS_DIRECTORY"), "key")
+	if guest != "" {
+		err := device.CheckMeets(guest)
+		if err != nil {
+			return err
+		}
+		private, _, err := tunnel.Guest(guest)
+		if err != nil {
+			return err
+		}
+		file = filepath.Join(filepath.Dir(given.Meet.Called), "guest")
+		if failed := place.Write(file, []byte(private+"\n"), files); failed != nil {
+			return failed
+		}
+	}
+
+	return given.Meet.Wire.Make(ctx, given.root, file)
 }
 
 func give(ctx context.Context, given *settings) error {

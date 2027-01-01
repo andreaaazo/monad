@@ -72,6 +72,8 @@ type Meet struct {
 
 // Meeting is what a visit asks of the call before it.
 type Meeting struct {
+	// Guest is the key of the device whose guest this one is, while it waits to be let in.
+	Guest string `json:"guest,omitempty"`
 	// Peers are the keys of the others.
 	Peers []string `json:"peers"`
 	// Back says that it only gives back the visit of another, which gives back none.
@@ -148,6 +150,9 @@ func (meet *Meet) Ask(ctx context.Context) error {
 	if err != nil || len(among.others) == 0 {
 		return err
 	}
+	if meet.guest(among) {
+		return meet.waits(among)
+	}
 	links, err := tunnel.Links(meet.Root)
 	if err != nil {
 		return err
@@ -177,6 +182,11 @@ func (meet *Meet) Notices(ctx context.Context) ([]notice.Notice, error) {
 				"journalctl --unit monad-folder-call --lines 5",
 		}), nil
 	}
+	if among.outside() {
+		late, lateErr := meet.outsiders(ctx, among)
+
+		return append(said, late...), lateErr
+	}
 	for _, one := range among.others {
 		if why := last.Failed[one.name]; why != "" {
 			said = append(said, silent(device.Place(one.name), "This machine hears "+one.name+
@@ -184,7 +194,7 @@ func (meet *Meet) Notices(ctx context.Context) ([]notice.Notice, error) {
 		}
 		heard := last.Heard[one.name]
 		if slices.Contains(last.Missed, one.name) && time.Since(heard) > long {
-			said = append(said, silent(device.Place(one.name), meet.unheard(one.name, heard))...)
+			said = append(said, silent(device.Place(one.name), unheard(one.name, heard))...)
 		}
 	}
 
@@ -252,12 +262,10 @@ func (meet *Meet) remember() *visits {
 }
 
 // unheard is what to do about a device that was not heard for long, or never.
-func (meet *Meet) unheard(name string, heard time.Time) string {
+func unheard(name string, heard time.Time) string {
 	if heard.IsZero() {
-		return "This machine has never heard " + name + ". If " + name +
-			" does not have " + device.Place(meet.Host) + " in its folder yet, bring it there. " +
-			"Otherwise turn it on, on the same network: a Wi-Fi may keep its machines apart, so " +
-			"if they still do not hear each other, join them with a cable."
+		return "This machine has never heard " + name + ". Turn it on, on the same network, and " +
+			"type here: sudo monad-folder let-in"
 	}
 
 	return "This machine last heard " + name + " on " + heard.Format(time.DateOnly) +

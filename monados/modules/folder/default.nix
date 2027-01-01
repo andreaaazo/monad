@@ -4,6 +4,7 @@
 
 {
   imports = [
+    ./enter.nix
     ./key.nix
     ./look.nix
     ./meet.nix

@@ -84,13 +84,13 @@ func TestSaysThatALookWasStopped(t *testing.T) {
 		word, code, status, said string
 		fails                    bool
 	}{
-		{"stopped", "exited", "0", before, false},
-		{"stopped", "exited", "1", before, false},
-		{"stopped", "exited", "2", "The folder could not be looked at: " +
+		{stoppedWord, "exited", "0", before, false},
+		{stoppedWord, "exited", "1", before, false},
+		{stoppedWord, "exited", "2", "The folder could not be looked at: " +
 			"it was stopped before its end: exited, 2", true},
-		{"stopped", "killed", "KILL", "The folder could not be looked at: " +
+		{stoppedWord, "killed", "KILL", "The folder could not be looked at: " +
 			"it was stopped before its end: killed, KILL", true},
-		{"look", "", "", before, true},
+		{lookWord, "", "", before, true},
 	} {
 		t.Setenv("EXIT_STATUS", ended.status)
 		t.Setenv("EXIT_CODE", ended.code)
@@ -98,7 +98,7 @@ func TestSaysThatALookWasStopped(t *testing.T) {
 			t.Fatal(err)
 		}
 		ctx, stop := context.WithCancel(t.Context())
-		if ended.word == "look" {
+		if ended.word == lookWord {
 			stop()
 		}
 		err := run(ctx, []string{write(t, &given), ended.word})
