@@ -35,6 +35,11 @@ measures = importlib.import_module("measures")
 server = importlib.import_module("server")
 
 SPEED = {"bytes": 209715200, "operations": 120}
+IN_TURN = [
+    *("one", "plain", "ours", "alone"),
+    *("alone", "ours", "plain", "one"),
+    *("one", "plain", "ours", "alone"),
+]
 HELD_AT = "\nHDD is held at 200 MiB/s and 120 operations per second.\n"
 MACHINES = (
     Path(server.__file__).with_name("server.nix").read_text(encoding="utf-8")
@@ -169,8 +174,8 @@ class MeasuredAgain(unittest.TestCase):
         self.assertEqual(
             measured_again(title, "random write", speeds),
             Taken(
-                order=["one", "plain", "ours", "alone"] * 3
-                + ["plain", "ours"] * 6,
+                order=IN_TURN
+                + ["plain", "ours", "ours", "plain", "plain", "ours"] * 2,
                 samples={f"{name}.fast": run for name, run in speeds.items()},
                 listed=[],
                 against=f"not clear (of {MINUS}19%, not clear, not clear)",
@@ -253,7 +258,7 @@ class MeasuredAgain(unittest.TestCase):
         self.assertEqual(
             taken,
             Taken(
-                order=["one", "plain", "ours", "alone"] * 3,
+                order=IN_TURN,
                 samples={f"{name}.fast": run for name, run in speeds.items()},
                 listed=[(f"{WRITES}{MINUS}20%: it buys space", False)],
                 against=f"{MINUS}20%",
@@ -285,6 +290,30 @@ def throttled(disk: str, speed: int, operations: int) -> str:
 
 
 class Held(unittest.TestCase):
+    def test_the_memory_is_touched_before_any_layout_writes_on_it(
+        self,
+    ) -> None:
+        steps: list[str] = []
+        machine = mock.Mock()
+        machine.succeed.side_effect = lambda *said: (
+            steps.extend(said)
+            or '{"passphrase": "/key", "programs": "/programs", "stick": "a"}'
+        )
+        server.start(machine)
+        self.assertEqual(
+            steps[-3:],
+            [
+                "mount -t tmpfs -o size=100% tmpfs /run/data",
+                (
+                    "dd if=/dev/zero of=/run/data/touched bs=1M"
+                    " count=$(awk '/^MemAvailable/"
+                    "{print int($2 / 1024) - 512}' /proc/meminfo);"
+                    " rm /run/data/touched"
+                ),
+                "cp --archive /programs /run/data/programs",
+            ],
+        )
+
     def test_each_disk_is_free_while_it_is_prepared_and_held_after(
         self,
     ) -> None:
