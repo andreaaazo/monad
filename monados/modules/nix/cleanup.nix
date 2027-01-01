@@ -9,6 +9,8 @@ let
   inherit (config.monad.boot) versions;
 
   retention = "14d";
+
+  leftovers = [ "nix-leftovers.service" ];
 in
 {
   config = lib.mkIf cfg.enable {
@@ -24,6 +26,11 @@ in
     programs.nh.clean = {
       enable = true;
       extraArgs = "--keep ${toString versions} --keep-since ${retention}";
+    };
+
+    systemd.services.nh-clean = lib.mkIf (!cfg.leftovers) {
+      after = leftovers;
+      requisite = leftovers;
     };
   };
 }

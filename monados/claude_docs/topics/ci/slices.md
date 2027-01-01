@@ -50,8 +50,8 @@ part of `claude_docs/topics/ci.md`; all of them, after a merge: `claude_docs/top
   a runner, 3.4 of build and 4.5 a host, so one alone at most 8.3.
 - `changed` is a JSON boolean: in an `if`, the string `"false"` is true.
 - These jobs read no cache and install no module's tool, as monadOS's (ADR 0057).
-- A pull request that changes a slice waits 14.9 minutes at the median (15 runs), 5 s for one
-  of the 40 jobs at once.
+- A pull request that changes a slice waits 29 minutes at the median (11 runs, 2026-12-31), for `installer-repair`
+  in each.
 - `tools/maps` compares the three jobs whole, names included, but for their timeout, the steps
   of VM (slices) with those of monadOS, and VM (hosts) of monadOS, which must name no host.
 
