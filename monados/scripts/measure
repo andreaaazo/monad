@@ -34,8 +34,8 @@ Benchmarks:
   memory        The compression of the memory, with a swap disk and without. It
                 takes about 4 minutes and needs 2 GiB of free memory.
   network       The network, by cable and by Wi-Fi. It takes about 25 minutes.
-  server        A server at rest, against a plain NixOS. It takes about 12
-                minutes and 9 GiB of free memory.
+  server        A server at rest, by SSH and after a restart, against a plain
+                NixOS. It takes about 17 minutes and 9 GiB of free memory.
 
 Options:
   --run FILE  Write the run to FILE too, for task history:add, or to FILE.red

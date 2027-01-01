@@ -191,8 +191,7 @@ func TestWhoIsPutOutElsewhereIsHeardAlone(t *testing.T) {
 	t.Parallel()
 
 	pcs := house(t, desk, lap, bed)
-	file := pcs[desk].device.Read(device.Place(lap))
-	shuts := place.Shut{lap: {By: map[string]string{bed: ""}, File: file}}
+	shuts := place.Shut{lap: {By: map[string]string{bed: ""}, Key: pcs[desk].keyOf(lap)}}
 	if err := shuts.Keep(pcs[desk].State); err != nil {
 		t.Fatal(err)
 	}
@@ -202,7 +201,7 @@ func TestWhoIsPutOutElsewhereIsHeardAlone(t *testing.T) {
 		t.Fatalf("lap has %q of desk, which has %q of lap and %q of bed", pcs[lap].has(desk),
 			pcs[desk].has(lap), pcs[desk].has(bed))
 	}
-	shuts[lap].File = "another"
+	shuts[lap].Key = "another"
 	if err := shuts.Keep(pcs[desk].State); err != nil {
 		t.Fatal(err)
 	}
@@ -236,9 +235,9 @@ func TestWhoIsNotLetInIsVisitedMoreOften(t *testing.T) {
 	t.Parallel()
 
 	one := house(t, desk, lap)[desk]
-	file := one.device.Read(device.Place(lap))
 	one.visits()
-	for _, shuts := range []place.Shut{nil, {lap: {By: map[string]string{bed: ""}, File: file}}} {
+	out := &place.Out{By: map[string]string{bed: ""}, Key: one.keyOf(lap)}
+	for _, shuts := range []place.Shut{nil, {lap: out}} {
 		if err := shuts.Keep(one.State); err != nil {
 			t.Fatal(err)
 		}
@@ -820,6 +819,18 @@ func (one *pc) keeps(file string, what any) {
 		one.tb.Fatal(err)
 	}
 	trial.Fill(one.tb, one.device.State, map[string]string{file: string(content)})
+}
+
+// keyOf is the key of a device, by what this one holds of it.
+func (one *pc) keyOf(name string) string {
+	one.tb.Helper()
+
+	other, err := device.Read(device.Place(name), []byte(one.device.Read(device.Place(name))))
+	if err != nil {
+		one.tb.Fatal(err)
+	}
+
+	return other.Key()
 }
 
 // links are the addresses that the kernel lists.
