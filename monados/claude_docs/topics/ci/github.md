@@ -30,9 +30,9 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
 
 ## The workflow Settings
 
-- It runs `task settings:check:read-only` every morning at 06:23 Europe/Zurich, after a
+- Its job Compare runs `task settings:check:read-only` at 06:23 Europe/Zurich, after a
   merge that changes the file, and by hand, with the token of `monad-settings`: a change
-  without its commit turns it red.
+  without its commit turns it red. Time servers: `claude_docs/topics/ci.md`.
 - `--read-only` is for a token that only reads (the user decided). It leaves out of both
   sides what GitHub shows only to a token that writes: the Actions policies, the bypass
   lists of the rulesets and six merge settings (`github/docs`). The two of the squash, on
@@ -48,8 +48,7 @@ rulesets, environments and GitHub Apps; `../.github/CODEOWNERS`. A part of
 - Rejected: Administration write for `monad-settings`, which could delete every ruleset,
   never (the user decided); the token of the owner in CI, an admin of every repository;
   the bypass lists out of the file, which say who may move `stable`.
-- A GET that fails exits 69 and names its endpoint; the error of `gh` just above says the
-  cause.
+- A GET that fails exits 69 and names its endpoint; `gh` says the cause just above.
 - A token of a workflow, or none, reads only the rulesets without their bypass list, the
   environments and the labels (trial): `--read-only` needs `monad-settings`, the rest the
   owner.
