@@ -10,10 +10,13 @@ What `came.go` and `hands.go` of `internal/look/` make of each change that touch
 
 - `came.json`: each file of `devices/`, a server and a stick too, that came, went, or has another key or address. Each look says it, 1440
   times, a day of use, until it is as before the first change of that day.
-- By whose word, `hands.go` reads from the graph and the signatures since a state that is trusted, the one before. It follows a thing back from
-  what is there now to the changes that made it so, and names each join that went back to it from something newer. A key goes by the device
-  that had it in that state, and a newer one also by who gave it to a device: the name that a thief gives its key names the thief too.
-- All of them are named, and no line says which of two it was. Who is in the folder no more, and this machine, are in no line to put out.
-- No line gives a machine a key that changed meanwhile, by itself or by nobody knows whom: who has the new one may have the old one.
-- Past 5,000 changes since that state, more than a person's devices make in a day, any of them may have done it: 0.3 s in place of minutes.
+- `told` is the last state that was told: each look begins from there, so one that is cut loses no news.
+- By whose word, `hands.go` reads from the graph and the signatures since the oldest state of what is still told. It follows a thing back from
+  what is there now to the changes that made it so, and names who joined another side to it. A key goes by the device that had it in that
+  state; a newer one by its name then, and by who gave it: "bed (let in by lap)".
+- **It tells facts, and names one to put out only when there can be no other**: one device signed all of it in its own name, is still in, and
+  had its key in that state. Four critiques found each more clever way for a thief to have an honest one blamed.
+- A server and a stick have a line back to that state always; a machine, only when another surely did it, since who changed its key may have
+  the old one too.
+- Past 5,000 changes since that state, more than a person's devices make in a day, who signed any of them is named.
 - Its own file a PC writes again at the next look, untold.

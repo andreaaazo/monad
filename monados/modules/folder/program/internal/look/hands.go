@@ -36,15 +36,16 @@ type past struct {
 	// and the device that it says.
 	held    map[string]map[string]string
 	devices map[string]*device.Device
-	next    string
-	own     string
-	// The keys that signed them, when they are more than the devices of a person make in a day: what
-	// each did is then not read.
+	// The keys that signed them, when they are more than the devices of a person make in a day:
+	// what each did is then not read.
 	crowd map[string]bool
+	next  string
+	own   string
 }
 
-// hands is who did something, as each is told. Sure is the one device that did it, when there can be no
-// other: it signed all of it in its own name, it is still in, and it had its key in the state.
+// hands is who did something, as each is told. Sure is the one device that did it, when there
+// can be no other: it signed all of it in its own name, it is still in, and it had its key in
+// the state.
 type hands struct {
 	by   map[string]bool
 	sure map[string]bool
@@ -154,8 +155,8 @@ func (look *Look) starts(ctx context.Context, past *past, from string, states []
 	return err
 }
 
-// adds is one of those who did something, by the names of the devices that had its key in the state, or
-// none.
+// adds is one of those who did something, by the names of the devices that had its key in the
+// state, or none.
 func (past *past) adds(who *hands, told string, names []string) {
 	who.by[told] = true
 	if len(names) != 1 || past.held[past.next][device.Place(names[0])] == "" {
@@ -178,8 +179,8 @@ func (past *past) before(changes []string, from string) []string {
 	return states
 }
 
-// did is who made something of the file of a device what it is: each of the changes that made it so,
-// and each join of another device that took that side of two.
+// did is who made something of the file of a device what it is: each of the changes that made it
+// so, and each join of another device that took that side of two.
 func (past *past) did(file string, says func(one *device.Device) string) *hands {
 	who := &hands{by: make(map[string]bool), sure: make(map[string]bool)}
 	for key := range past.crowd {
@@ -248,9 +249,9 @@ func (past *past) key(change, file string) string {
 	return ""
 }
 
-// made is the changes that made something what the last one has: back along those that have it so too,
-// each that none before it since the state has. One that took it from an older state made it as well.
-// With them are the joins on the way, of which one side had it otherwise.
+// made is the changes that made something what the last one has: back along those that have it
+// so too, each that none before it since the state has. One that took it from an older state
+// made it as well. With them are the joins on the way, of which one side had it otherwise.
 func (past *past) made(has func(change string) string) (made, joins []string) {
 	seen := map[string]bool{past.next: true}
 	for back := []string{past.next}; len(back) > 0; back = back[1:] {
@@ -273,24 +274,24 @@ func (past *past) made(has func(change string) string) (made, joins []string) {
 	return made, joins
 }
 
-// tells adds who made a change: who signed it, and whom that quotes. Who signed it may have made that
-// up, but this machine, which then did nothing itself.
+// tells adds who made a change: who signed it, and whom that quotes. Who signed it may have made
+// that up, but this machine, which then did nothing itself.
 func (past *past) tells(who *hands, change string) {
 	key, quote := past.signs[change], past.quotes[change]
 	told, names := past.who(change, key)
 	if quote.Key != "" {
-		quoted, _ := past.who(change, quote.Key)
+		quoted, whose := past.who(change, quote.Key)
 		if key != past.own {
-			quoted += " (as " + told + " says)"
+			quoted, whose = quoted+" (as "+told+" says)", nil
 		}
-		told, names = quoted, nil
+		told, names = quoted, whose
 	}
 	past.adds(who, told, names)
 }
 
-// who is how the devices behind a key are told, when a change was made: by the name that it had in the
-// state, or else by the one of then, and by who gave it that since. The names are of those that it can
-// be of alone, in the state: who gives itself another key is still the same.
+// who is how the devices behind a key are told, when a change was made: by the name that it had
+// in the state, or else by the one of then, and by who gave it that since. The names are of
+// those that it can be of alone, in the state: who gives itself another key is still the same.
 func (past *past) who(change, key string) (told string, names []string) {
 	if names = past.known[key]; len(names) > 0 {
 		return strings.Join(names, orElse), names

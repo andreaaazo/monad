@@ -306,7 +306,7 @@ func TestSaysWhatOfADeviceChanged(t *testing.T) {
 			"identity, by the word of lap. ") ||
 		!strings.Contains(
 			said[0].Text,
-			"it, one of desk, lap is in other hands, or a program there ",
+			"it, one of your devices is in other hands, ",
 		) {
 		t.Fatalf("after another change bed says %+v", said)
 	}
@@ -524,6 +524,7 @@ func TestOnlyNewKeysAreSaid(t *testing.T) {
 		if err := desk.one.Lets(t.Context(), comes); err != nil {
 			t.Fatal(err)
 		}
+		desk.looks()
 		late := make(map[string]any)
 		content, err := os.ReadFile(filepath.Join(desk.State, "came.json"))
 		if err == nil {

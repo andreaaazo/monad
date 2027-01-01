@@ -6,7 +6,6 @@
 package look_test
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -215,8 +214,8 @@ func TestWhoDidItIsNamedByTheGraph(t *testing.T) {
 	t.Parallel()
 
 	const (
-		both = "it, one of bed, lap is in other hands, or a program there did it: put that one " +
-			"out, by sudo monad-folder put-out and its name"
+		unsure = "it, one of your devices is in other hands, or a program there did it: put that " +
+			"one out, by sudo monad-folder put-out and its name"
 		one = "it, lap is in other hands, or a program there did it: type: sudo monad-folder " +
 			"put-out lap. Then type in the folder: git restore "
 	)
@@ -229,7 +228,7 @@ func TestWhoDidItIsNamedByTheGraph(t *testing.T) {
 		does(lap, good, evil).tells(desk, shared)
 		text, isBoth := desk.device(beds), what == "a quote" || what == "a key of bed"
 		if !strings.HasPrefix(text, "Of bed this changed: opens, by the word of ") ||
-			strings.Contains(text, both) != isBoth || strings.Contains(text, one) == isBoth {
+			strings.Contains(text, unsure) != isBoth || strings.Contains(text, one) == isBoth {
 			t.Fatalf("%s: desk says %q", what, text)
 		}
 		if !isBoth {
@@ -238,6 +237,83 @@ func TestWhoDidItIsNamedByTheGraph(t *testing.T) {
 		if desk.holds(beds, "evil") != isBoth {
 			t.Fatalf("%s: the file of bed is\n%s", what, desk.Read(beds))
 		}
+	}
+}
+
+// TestWhoLeftIsPutOutByNoLine is lap, which gives a server another address and takes itself out:
+// nobody can put it out any more.
+func TestWhoLeftIsPutOutByNoLine(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lap")
+	desk, lap := homes[0], homes[1]
+	identity := trial.New(t).Key
+	desk.fills(map[string]string{mail: carries("192.0.2.7", identity)})
+	lap.hears(desk)
+	desk.unsays()
+	lap.Delete(device.Place("lap"))
+	lap.slips(desk, map[string]string{mail: carries("192.0.2.8", identity)})
+	text := desk.device(mail)
+	if !strings.Contains(text, "address, by the word of lap. ") ||
+		!strings.Contains(text, "it, one of your devices is in other hands, ") {
+		t.Fatalf("desk says %q", text)
+	}
+}
+
+// TestAKeyOfTheDayNamesNobodyAlone is lap in other hands, in two visits: it gives bed, or a
+// guest, a key of its own, and with that changes another device. What it did is told with its
+// name, and no line puts out who had the key, or gives lap its own back.
+func TestAKeyOfTheDayNamesNobodyAlone(t *testing.T) {
+	t.Parallel()
+
+	for who, changes := range map[string]string{"bed": "sofa", "cousin": "lap"} {
+		homes := house(t, "desk", "lap", "bed", "sofa")
+		desk, lap := homes[0], homes[1]
+		next, given := enter(t, trial.New(t), who), device.Place(who)
+		before := ""
+		if lap.is(given) {
+			before = lap.Read(given)
+		}
+		lap.slips(desk, map[string]string{given: presents(t, next.Key)})
+		desk.looks()
+		next.copies(lap)
+		next.name = "lap"
+		changed := device.Place(changes)
+		next.commits(map[string]string{changed: presents(t, trial.New(t).Key)})
+		if before != "" {
+			next.commits(map[string]string{given: before})
+		}
+		next.tells(desk, shared)
+		text := desk.device(changed)
+		if !strings.HasPrefix(text, "Of "+changes+" this changed: signs, by the word of "+who+
+			" (let in by lap). ") || strings.Contains(text, "git restore") ||
+			!strings.Contains(text, "it, one of your devices is in other hands, ") {
+			t.Fatalf("%s: desk says %q", who, text)
+		}
+	}
+}
+
+// TestAKeyOfThreeVisitsComesBackByNobody is bed, which lap puts out, lets in with a key of its
+// own, and puts out again.
+func TestAKeyOfThreeVisitsComesBackByNobody(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lap", "bed")
+	desk, lap := homes[0], homes[1]
+	beds := device.Place("bed")
+	for _, content := range []string{"", presents(t, trial.New(t).Key), ""} {
+		if content == "" {
+			lap.Delete(beds)
+		} else {
+			lap.Write(beds, content)
+		}
+		lap.slips(desk, nil)
+		desk.looks()
+	}
+	text := desk.device(beds)
+	if !strings.HasPrefix(text, "bed went out of your folder, put out by lap. It had another ") ||
+		strings.Contains(text, "git restore") {
+		t.Fatalf("desk says %q", text)
 	}
 }
 
@@ -265,44 +341,26 @@ func TestAmongTooManyChangesWhoSignedAnyIsNamed(t *testing.T) {
 	}
 }
 
-// TestALookThatEndsBeforeItTellsLosesNothing is one that is cut once the folder moved: the next look
-// says what came by it.
+// TestALookThatEndsBeforeItTellsLosesNothing is one that fails once the folder moved, where it
+// notes what it has to say: the next look says what came by it.
 func TestALookThatEndsBeforeItTellsLosesNothing(t *testing.T) {
 	t.Parallel()
 
-	homes := house(t, "desk", "lap", "bed")
+	homes := house(t, "desk", "lap")
 	desk, lap := homes[0], homes[1]
 	lap.slips(desk, map[string]string{cousin: presents(t, trial.New(t).Key)})
-	steps, last := 0, 0
-	for _, isCut := range []bool{false, true} {
-		again := desk.saved(t)
-		steps = 0
-		desk.one.Step = func() error {
-			if steps++; isCut && steps == last {
-				desk.one.Limits.Told = -1
-				entry := filepath.Join(desk.State, entrants)
-
-				return errors.Join(os.Mkdir(entry, 0o700), os.WriteFile(entry+"/x", nil, 0o600))
-			}
-
-			return nil
-		}
-		err := desk.one.Once(t.Context())
-		desk.one.Step = nil
-		if !isCut {
-			last = steps
-			again()
-
-			continue
-		}
-		if err == nil || !desk.is(cousin) {
-			t.Fatalf("the look is not cut: %v", err)
-		}
-	}
-	if err := os.RemoveAll(filepath.Join(desk.State, entrants)); err != nil {
+	note := filepath.Join(desk.State, entrants)
+	if err := os.MkdirAll(filepath.Join(note, "deep"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if text := desk.device(cousin); !strings.HasPrefix(text, "cousin came into your folder, let in by ") {
+	if err := desk.one.Once(t.Context()); err == nil || !desk.is(cousin) {
+		t.Fatalf("the look does not end there: %v", err)
+	}
+	if err := os.RemoveAll(note); err != nil {
+		t.Fatal(err)
+	}
+	text := desk.device(cousin)
+	if !strings.HasPrefix(text, "cousin came into your folder, let in by lap. ") {
 		t.Fatalf("the next look says %q", text)
 	}
 }
@@ -341,9 +399,8 @@ func TestAJoinThatGoesBackIsNamed(t *testing.T) {
 	}
 }
 
-// TestAJoinWithAnOlderStateIsNamed is lap, which joins what is now with a state from before a day,
-// and so
-// has the older identity of a server again, and no bed.
+// TestAJoinWithAnOlderStateIsNamed is lap, which joins what is now with a state from before a
+// day, and so has the older identity of a server again, and no bed.
 func TestAJoinWithAnOlderStateIsNamed(t *testing.T) {
 	t.Parallel()
 
@@ -374,8 +431,7 @@ func TestAJoinWithAnOlderStateIsNamed(t *testing.T) {
 }
 
 // TestAGuestThatWentIsPutOutByNoLine is one that lap let in, that gave a server another address,
-// and that
-// went, all in one visit: lap alone can be put out.
+// and that went, all in one visit: lap alone can be put out.
 func TestAGuestThatWentIsPutOutByNoLine(t *testing.T) {
 	t.Parallel()
 
@@ -394,10 +450,7 @@ func TestAGuestThatWentIsPutOutByNoLine(t *testing.T) {
 	guest.slips(desk, nil)
 	text := desk.device(mail)
 	if !strings.Contains(text, "address, by the word of cousin (let in by lap). ") ||
-		!strings.Contains(
-			text,
-			"it, lap is in other hands, or a program there did it: type: sudo ",
-		) {
+		!strings.Contains(text, "it, one of your devices is in other hands, ") {
 		t.Fatalf("desk says %q", text)
 	}
 }
@@ -419,16 +472,14 @@ func TestAKeyOfItsOwnComesBackByNobody(t *testing.T) {
 	bed.looks()
 	desk.hears(bed)
 	for who, cure := range map[*home]string{
-		bed: "it, lap is in other hands", desk: "it, one of bed, lap is in other hands",
+		bed: "it, lap is in other hands", desk: "it, one of your devices is in other hands",
 	} {
 		text := who.device(own)
 		if !strings.HasPrefix(text, "Of lap this changed: signs, ") ||
-			!strings.Contains(text, cure) ||
-			strings.Contains(text, "git restore") {
+			!strings.Contains(text, cure) || strings.Contains(text, "git restore") {
 			t.Fatalf("%s says %q", who.name, text)
 		}
 	}
-
 	desk.goes()
 	desk.puts(lap)
 	text := desk.device(own)

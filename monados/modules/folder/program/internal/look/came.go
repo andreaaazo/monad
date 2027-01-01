@@ -42,8 +42,8 @@ type newcomer struct {
 	Is string `json:"is,omitempty"`
 	// By is who let it in, or put it out.
 	By string `json:"by,omitempty"`
-	// Back is what brings back one that went, or as it was one that changed, when that gives nobody in
-	// other hands a key.
+	// Back is what brings back one that went, or as it was one that changed, when that gives
+	// nobody in other hands a key.
 	Back string `json:"back,omitempty"`
 	// Out is the one other device that did it, when there can be no other.
 	Out string `json:"out,omitempty"`
@@ -66,15 +66,14 @@ type news struct {
 	base, before, next string
 }
 
-// hears notes what became of each device since the state that was last told: a look that ended before
-// it told loses nothing, as the next begins from there.
+// hears notes what became of each device since the state that was last told: a look that ended
+// before it told loses nothing, as the next begins from there.
 func (look *Look) hears(ctx context.Context) error {
 	tips, err := look.History.Tips(ctx)
 	if err != nil || tips.Shared == "" {
 		return err
 	}
-	file := filepath.Join(look.State, heard)
-	content, err := os.ReadFile(file)
+	content, err := fs.ReadFile(os.DirFS(look.State), heard)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
@@ -82,18 +81,20 @@ func (look *Look) hears(ctx context.Context) error {
 	if last == tips.Shared {
 		return nil
 	}
-	if isKnown, unread := look.History.Has(ctx, last); last != "" && unread == nil && isKnown {
-		if err = look.came(ctx, last, tips.Shared); err != nil {
+	isBefore, unread := look.History.Follows(ctx, tips.Shared, last)
+	if last != "" && unread == nil && isBefore {
+		err = look.came(ctx, last, tips.Shared)
+		if err != nil {
 			return err
 		}
 	}
 
-	return place.Write(file, []byte(tips.Shared), readable)
+	return place.Write(filepath.Join(look.State, heard), []byte(tips.Shared), readable)
 }
 
-// came notes each device that is in by a change and was not before, each that no more is, and each
-// of which something changed that others go by, with who said so: a program of the owner could do it
-// too, or who stole one of their devices.
+// came notes each device that is in by a change and was not before, each that no more is, and
+// each of which something changed that others go by, with who said so: a program of the owner
+// could do it too, or who stole one of their devices.
 func (look *Look) came(ctx context.Context, before, next string) error {
 	files, err := look.devicesChanged(ctx, before, next)
 	if err != nil || len(files) == 0 {
@@ -172,9 +173,9 @@ func (look *Look) against(ctx context.Context, news *news) (from string, then []
 	return news.before, then, err
 }
 
-// gone is a device whose file is gone. A server or a stick comes back with what it said before what is
-// still told; a machine as it last was, and not at all when its key had changed: who did that may
-// have it.
+// gone is a device whose file is gone. A server or a stick comes back with what it said before
+// what is still told; a machine as it last was, and not at all when its key had changed: who did
+// that may have it.
 func (look *Look) gone(
 	ctx context.Context,
 	news *news,
@@ -196,23 +197,6 @@ func (look *Look) gone(
 	}
 
 	return one, err
-}
-
-// entered is a device that is there since a state, let in by who wrote its file, and each thing that
-// it says: but by itself.
-func (news *news) entered(from string, now []byte) *newcomer {
-	lets := news.past.did(news.file, isThere).by
-	for field, value := range read(news.file, now).Goes() {
-		if value != "" {
-			maps.Copy(lets, news.past.did(news.file, says(field)).by)
-		}
-	}
-	itself := device.Name(news.file)
-	maps.DeleteFunc(lets, func(told string, _ bool) bool {
-		return len(lets) > 1 && (told == itself || strings.HasPrefix(told, itself+letIn))
-	})
-
-	return &newcomer{By: listed(lets), From: from, In: true, Is: kind(now)}
 }
 
 // changed is a device with another key, or another place, than in a state, or nothing.
@@ -239,6 +223,23 @@ func (news *news) changed(from string, then, now []byte) *newcomer {
 	}
 
 	return one
+}
+
+// entered is a device that is there since a state, let in by who wrote its file, and each thing
+// that it says: but by itself.
+func (news *news) entered(from string, now []byte) *newcomer {
+	lets := news.past.did(news.file, isThere).by
+	for field, value := range read(news.file, now).Goes() {
+		if value != "" {
+			maps.Copy(lets, news.past.did(news.file, says(field)).by)
+		}
+	}
+	itself := device.Name(news.file)
+	maps.DeleteFunc(lets, func(told string, _ bool) bool {
+		return len(lets) > 1 && (told == itself || strings.HasPrefix(told, itself+letIn))
+	})
+
+	return &newcomer{By: listed(lets), From: from, In: true, Is: kind(now)}
 }
 
 // isThere says whether a file holds a device.
@@ -396,26 +397,23 @@ func (newcomer *newcomer) changes() string {
 // cure is what to do about a change that the owner does not mean. It names one to put out only when
 // there can be no other: else each line would be one that a thief could turn on an honest one.
 func (newcomer *newcomer) cure(host string) string {
-	const (
-		out     = "sudo monad-folder put-out "
-		program = " is in other hands, or a program there did it: "
-	)
-	back := ""
-	if newcomer.Back != "" {
-		back = "type in the folder: " + newcomer.Back
-	}
-	switch {
-	case newcomer.Out == host:
+	const out = "sudo monad-folder put-out "
+
+	back := "type in the folder: " + newcomer.Back
+	if newcomer.Out == host {
 		return "a program did it here: " + back
-	case newcomer.Out == "":
-		out := "one of your devices" + program + "put that one out, by " + out + "and its name"
-
-		return strings.TrimSuffix(out+". Then "+back, ". Then ")
-	default:
-		out := newcomer.Out + program + "type: " + out + notice.Typed(newcomer.Out)
-
-		return strings.TrimSuffix(out+". Then "+back, ". Then ")
 	}
+	does := "one of your devices is in other hands, or a program there did it: put that one " +
+		"out, by " + out + "and its name"
+	if newcomer.Out != "" {
+		does = newcomer.Out + " is in other hands, or a program there did it: type: " + out +
+			notice.Typed(newcomer.Out)
+	}
+	if newcomer.Back == "" {
+		return does
+	}
+
+	return does + ". Then " + back
 }
 
 // says is what the owner reads of it. What they may type stands at the end.
