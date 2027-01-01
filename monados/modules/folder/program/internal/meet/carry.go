@@ -170,14 +170,11 @@ func (carrier *Carrier) Notices(ctx context.Context) ([]notice.Notice, error) {
 
 	last := carrier.recall()
 	for _, server := range among.servers {
-		text := last.Servers[server.name].text(server.name)
-		if text != "" {
-			said = append(said, silent(device.Place(server.name), text)...)
-		}
-		for _, text = range last.Servers[server.name].spoils(server.name, among.marks) {
+		for _, text := range last.Servers[server.name].fails(server.name, among.marks) {
 			said = append(said, silent(device.Place(server.name), text)...)
 		}
 	}
+
 	if len(among.servers) == 0 {
 		last.Stuck = ""
 	}
@@ -395,6 +392,16 @@ func (answer *answer) counts() {
 		answer.Counted = time.Now()
 		clear(answer.Tries)
 	}
+}
+
+// fails is what the owner has to do about a server, and about the files that it spoiled.
+func (answer *answer) fails(name string, marks map[string]string) []string {
+	text, spoiled := answer.text(name), answer.spoils(name, marks)
+	if text == "" {
+		return spoiled
+	}
+
+	return append([]string{text}, spoiled...)
 }
 
 // lists drops what is known of the files that a server no longer has, and counts how often it
