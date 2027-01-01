@@ -49,13 +49,13 @@ The list is in the description of `monad.host.role.server` (`docs/options.md`), 
 | Cost | Yes |
 | --- | --- |
 | names over TLS, 82 ms after a silence and not 35 | the user (`claude_docs/code/modules/network.md`) |
-| slower disks, a small read that waits twice as long among them | waits for the user, before the first server (ADRs 0113, 0119) |
+| slower disks, a small read that waits twice as long among them | the user (ADR 0231), not each number |
 | the clock right after 5.2 s and not 0.3, by NTS | waits for the user |
 | about 120 MiB more in use at rest | waits for the user |
 
 ## What it does not stop
 
-- Who takes the machine and its stick together reads the data (ADR 0037): waits for the user's yes.
+- Who takes the machine and its stick together reads the data: the user accepts it (ADR 0231).
 - Who is already on the house's network can hold every login that waits, and keep the owner out while it lasts: no
   data, no access. OpenSSH works so (`MaxStartups`). Unplug it, or use the server's screen: there `monad-boot
   confirm` refuses, and a version on trial goes back, or stays by `nh os boot --install-bootloader`, unchecked.
