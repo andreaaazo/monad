@@ -174,7 +174,10 @@ let
     onEachRole =
       see:
       lib.mapAttrs (_: changes: see (machine changes).config) {
-        cloud.host = import ./cloud.nix;
+        cloud = {
+          host = import ./cloud.nix;
+          virtualisation = "kvm";
+        };
         server.host = import ./server.nix;
         workstation = { };
       };

@@ -72,6 +72,14 @@ in
     expectedError.msg = "create their lock files";
   };
 
+  testLetsNobodyWriteInTheEtcOfAnyRole = {
+    expr = onEachRole (config: config.system.etc.overlay);
+    expected = lib.genAttrs [ "cloud" "server" "workstation" ] (_: {
+      enable = true;
+      mutable = false;
+    });
+  };
+
   testKeepsNothingOfACrashedProgram = {
     expr = onEachRole (config: {
       inherit (config.systemd.coredump) enable;
