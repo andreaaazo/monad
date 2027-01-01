@@ -95,6 +95,13 @@ def open_the_desktop(machine: QemuMachine, person: str) -> None:
     )
 
 
+def leave_for_a_text_console(machine: QemuMachine) -> None:
+    for number in (2, 1):
+        machine.send_key(f"ctrl-alt-f{number}")
+        machine.wait_until_succeeds(f"test $(fgconsole) = {number}", WAIT)
+    expect_a_login(machine, ANOTHER, "after the keys that leave the desktop")
+
+
 def start_a_login_shell(machine: QemuMachine, person: str) -> None:
     ran = f"/home/{person}/ran"
     command = f'hl.dsp.exec_cmd([[bash --login -c "touch {ran}"]])'
@@ -156,5 +163,6 @@ def main(machine: QemuMachine, person: str, hyprland: str) -> None:
     plug(machine, "second")
     expect(machine, person, TWO, "with a second one of the same name")
 
+    leave_for_a_text_console(machine)
     end_the_desktop(machine, person)
     get_in_with_no_desktop(machine, person, hyprland)

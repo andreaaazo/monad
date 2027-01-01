@@ -72,7 +72,7 @@ with `monad.boot.server`. A trial: `trial.md`; with no restart, in the cloud:
 - Started from an older entry of the menu, the server still goes back to the newest: `switch` to the older first.
 - Killed by root, or with no copy, nothing goes back: `journalctl --boot --identifier=monad-guard` is empty, or its
   process gone.
-- A start from the NixOS menu, or a `kexec`, has no guard.
+- A start from the NixOS menu has no guard; a server has no `kexec` (`left-out.md`).
 - A `switch` to a version with no `monad.boot.server`, or from before the guard, writes no `kept`:
   the server restarts once, `minutes` later.
 - A new guard takes effect one restart after its version, and so does a lock for who
