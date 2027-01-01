@@ -330,17 +330,17 @@ class RedTest(unittest.TestCase):
     ) -> None:
         plain, ours, client = mock.Mock(), mock.Mock(), mock.Mock()
         places = {measures.PLAIN: "alice@plain", measures.OURS: "alice@ours"}
-        described = json.dumps(
-            {
-                "settings": {"zramSwap": {"memoryMax": CAP * 2**20}},
-                "versions": dict.fromkeys(
-                    measures.history.ALWAYS_IN_THE_RULER, "1"
-                ),
-            }
-        )
-        ours.succeed.side_effect = lambda command: (
-            LEGS if command == measures.JOURNALS else described
-        )
+        ours.succeed.side_effect = {
+            measures.JOURNALS: LEGS,
+            "cat /etc/benchmark.json": json.dumps(
+                {
+                    "settings": {"zramSwap": {"memoryMax": CAP * 2**20}},
+                    "versions": dict.fromkeys(
+                        measures.history.ALWAYS_IN_THE_RULER, "1"
+                    ),
+                }
+            ),
+        }.__getitem__
         said = {}
         for more in (167, 168):
             readings = {
