@@ -71,7 +71,6 @@ in
       installer.age
       pkgs.gnupg
       pkgs.mkpasswd
-      pkgs.nixfmt
       pkgs.nixos-facter
       pkgs.sbctl
     ];
