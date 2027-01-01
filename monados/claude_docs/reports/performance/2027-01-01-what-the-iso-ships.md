@@ -19,7 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Sizes: NAR; in the image, `mksquashfs` with the options of the ISO, each set of paths alone.
 - Need: a store database with only what the ISO holds, ten hosts unlike its references, one thing out at a time.
-- Proof, in machines with no network: ten hosts built, a workstation installed, with 1 and with both; a server, SERVER.
+- Proof, in machines with no network, with 1 and with both: ten hosts built, a workstation and a server installed.
 - CI, `iso` of monadOS Compare, one pair: a size is the same on each runner; no time is compared.
 
 ## Budgets, read or proposed
@@ -54,7 +54,8 @@ gcc 91. Each build tool: `source/2027-01-01-what-the-iso-ships/entries.md`.
 
 ## Proposals
 
-Weights: gain 3, security 2, characteristics 2, effort 1; matrix in `entries.md`. All two-way, S; way back: revert.
+Weights: gain 3, security 2, characteristics 2, effort 1; matrix in `entries.md`. All two-way, S, in `main` (#778, #779, #660);
+way back: revert.
 
 ### 1. The format of the disks with no compiler and no ZFS
 
@@ -70,13 +71,13 @@ Weights: gain 3, security 2, characteristics 2, effort 1; matrix in `entries.md`
 - -147 unpacked, 117 in the image: two initrds, each with the name of its host; the GRUB of i386, which nothing starts;
   outputs that no system chose.
 - An empty initrd 19, build inputs alone 13, as it is 11.
-- Runner-up's case: nothing unused. But a host would build all that it shares with a reference.
-- Cost: references evaluated twice. Risk: a host that asks for one stops at the build, before the erase.
+- Runner-up's case: nothing unused. But a host would build all it shares with a reference.
+- Cost: references evaluated twice. Risk: a host that asks for one stops before the erase.
 - Proof: a unit for each cut; hosts beside another PC, `test:iso`.
 
 ### 3. No cache asked
 
-- 0 MiB: nixpkgs added `cache.nixos.org` to the empty list. In `main` (#660).
+- 0 MiB: nixpkgs added `cache.nixos.org` to the empty list.
 - Cost: with a cable, a workstation in VirtualBox, Hyper-V or Parallels no longer installs.
 - This 18, another doc 7, as it is 5. Proof: a unit.
 
@@ -91,7 +92,7 @@ Weights: gain 3, security 2, characteristics 2, effort 1; matrix in `entries.md`
 ## Already the best
 
 - The kernel that tries a firewall's rules, 17 in the image: each host has its own; a check takes 0.1 s.
-- The server's firmware, 204: 0 in the image, as a PC's files.
+- The server's firmware, 204: 0 in the image, a PC's files.
 - nixpkgs' source, 211: the lock holds the hash of it all.
 
 ## To decide
