@@ -48,6 +48,8 @@ DOUBTED = f"his stick does not confirm the key that {STICK} names for it."
 LOST = "If a device of yours is lost, sold or in other hands, put it out first:"
 PUTS_OUT = f"{DOUBTED} {LOST} sudo monad-folder put-out NAME."
 LARGE = "x" * (1 << 20)
+LARGEST = 268435456
+RESTORES = "modules/folder/program/internal/restore/copies.go"
 DESK = "ssh-ed25519 AAAAdesk"
 WAITS = "This folder holds an edit that is not in the copy: "
 ATTRIBUTES = "* -text !eol !filter !ident !working-tree-encoding\n"
@@ -663,7 +665,7 @@ class StickTest(Copying):
     def test_no_more_than_a_hash_is_read_from_the_stick(self) -> None:
         self.introduce()
         os.truncate(self.proof, 1 << 40)
-        self.unasked(by=("timeout", "40"))
+        self.unasked(by=("timeout", "--signal=KILL", "40"))
 
     def test_a_stick_too_full_for_the_hash_is_told(self) -> None:
         self.introduce()
@@ -1028,6 +1030,52 @@ class HistoryTest(Keeping):
             self.mark.write_text(STALE, encoding="utf-8")
             self.assertRegex(self.unasked(), f"{WAITS}.*{re.escape(told)}")
 
+    def test_nix_never_reads_the_history(self) -> None:
+        calls = "monad.lib.machines"
+        alone = "assert !builtins.pathExists ./.monad-folder-history;"
+        flake = (self.folder / "flake.nix").read_text("utf-8")
+        self.write("flake.nix", flake.replace(calls, f"{alone} {calls}"))
+        change = self.begin_history()
+        self.introduce_with_history(change)
+        self.unasked()
+        listed = self.opened(self.copy_of(change))
+        self.assertIn("./.monad-folder-history", listed)
+
+    def hold_once(self, content: bytes, size: int) -> str:
+        file = self.folder / "once"
+        file.write_bytes(content)
+        os.truncate(file, size)
+        self.give("a large file")
+        file.unlink()
+        self.mark.write_text(STALE, encoding="utf-8")
+        return self.give("without it")
+
+    def test_a_copy_that_no_new_pc_takes_back_leaves_the_older(self) -> None:
+        self.assertIn(
+            f"largest = {LARGEST >> 20} << 20\n",
+            (MODULE / RESTORES).read_text("utf-8"),
+        )
+        older = self.copy_of(self.begin_history())
+        self.introduce_with_history(older.stem[-16:])
+        first, before = self.git("rev-parse", "HEAD"), held(self.stick)
+        noise = os.urandom(LARGEST)
+        for content, size, status in (
+            (b"", LARGEST + 1, 65),
+            (noise, LARGEST, 65),
+            (b"", LARGEST, 0),
+            (noise, LARGEST - (1 << 20), 0),
+        ):
+            with self.subTest(size=size, status=status):
+                packs = "0" if content else "1"
+                self.git("config", "core.compression", packs)
+                self.hold_once(content, size)
+                said = self.unasked(status=status)
+                if status:
+                    self.assertIn("larger than the 256 MiB that a new", said)
+                    self.assertEqual(before, held(self.stick))
+                self.assertEqual(status != 0, older.exists())
+                self.git("reset", "--quiet", "--hard", first)
+
     def test_a_copy_has_the_day_of_its_change(self) -> None:
         self.begin_history()
         with mock.patch.dict(
@@ -1152,6 +1200,22 @@ class DevicesTest(Keeping):
                 self.give(given)
         self.renews("bed", "desk")
         self.assertIn(f"{RENEWED}: bed, desk. When", self.unasked(status=66))
+
+    def test_a_file_of_the_stick_written_again_hides_no_other_key(self) -> None:
+        self.introduce_with_history(self.begin_history())
+        device = self.folder / STICK
+        device.write_text(json.dumps(json.loads(device.read_text())))
+        self.renews("desk")
+        self.assertIn(f"{RENEWED}: desk. When", self.unasked(status=66))
+
+    def test_a_stick_that_the_history_never_met_is_asked(self) -> None:
+        self.introduce_with_history(self.begin_history())
+        self.git("update-ref", "refs/heads/folder", "HEAD^")
+        never = "he history of this folder does not say when it met this stick."
+        self.stays(66, f"t{never} Copy once in a terminal")
+        self.ends(0, f"T{never} Type the pass", answers=(TYPED,))
+        self.mark.write_text(STALE, encoding="utf-8")
+        self.unasked()
 
     def renews(self, *names: str) -> None:
         for name in names:

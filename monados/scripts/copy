@@ -8,6 +8,8 @@ source "${BASH_SOURCE[0]%/*}/frame.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/folder.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/pinned.bash" || exit 69
 
+readonly LARGEST=268435456
+
 began=''
 change=''
 device=''
@@ -83,13 +85,13 @@ Options:
   -h, --help  Show this help and exit.
 
 Exit status: 0 when the copy is whole on the stick, 65 when the folder holds a
-key, does not evaluate, or is not what the copy gives back, or the passphrase
-does not open the key of the stick, 66 when the current folder is not yours, or it
-or its history cannot be read, or it does not know the stick, or the stick does
-not confirm the key that it names, and no terminal can ask, 69 when findmnt or
-lsblk does not tell what STICK is, 73 when STICK is not on a stick, or STICK or the
-folder cannot be written. A copy that is not whole is taken away, and the ones from
-before stay.
+key, does not evaluate, is larger than a new PC takes back, or is not what the copy
+gives back, or the passphrase does not open the key of the stick, 66 when the
+current folder is not yours, or it or its history cannot be read, or it does not
+know the stick, or the stick does not confirm the key that it names, and no
+terminal can ask, 69 when findmnt or lsblk does not tell what STICK is, 73 when
+STICK is not on a stick, or STICK or the folder cannot be written. A copy that is
+not whole is taken away, and the ones from before stay.
 EOF
 }
 
@@ -201,9 +203,13 @@ list_then() {
   [[ -n ${change} ]] || return 0
 
   local since one signs
-  since=$("${git}" log --max-count=1 --format=%H refs/heads/folder -- "${device}") \
+  since=$("${git}" log --reverse --format=%H -S "${sum}" refs/heads/folder -- "${device}") \
     || die "${EX_NOINPUT}" "the history of this folder does not say when it met this stick: ${device}"
-  [[ -n ${since} ]] || return 0
+  since=${since%%$'\n'*}
+  if [[ -z ${since} ]]; then
+    doubt='the history of this folder does not say when it met this stick.'
+    return 0
+  fi
   for one in "${devices[@]}"; do
     signs=$("${git}" show "${since}:devices/${one##* }.json" 2>/dev/null \
       | "${jq}" --raw-output '.signs // empty') || continue
@@ -247,7 +253,7 @@ find_known() {
     if [[ ${sum} == "${fields[2]}" && $'\n'${began}$'\n' == *$'\n'"${fields[3]-}"$'\n'* ]]; then
       list_then
       find_renewed
-      [[ -n ${renewed} ]] || opens=${fields[1]}
+      [[ -n ${doubt}${renewed} ]] || opens=${fields[1]}
     fi
   fi
 }
@@ -436,8 +442,24 @@ export_change() {
   } || die "${EX_NOINPUT}" "the history of this folder does not give back its last change: ${change}"
   given=${exported}/folder
   left_out=()
-  "${git}" bundle create --quiet "${given}/.monad-folder-history" refs/monad/folder \
+  "${git}" bundle create --quiet "${exported}/history" refs/monad/folder \
     || die "${EX_NOINPUT}" 'the history of this folder cannot be packed: git says why above'
+}
+
+refuse_large() {
+  [[ -n ${change} ]] || return 0
+
+  local sizes
+  sizes=$("${git}" rev-list --objects --no-object-names "${change}" \
+    | "${git}" cat-file --batch-check='%(objectsize)' \
+    && "${coreutils}/stat" --format=%s -- "${draft}") \
+    || die "${EX_NOINPUT}" 'the history of this folder does not say how large it is'
+
+  local size
+  while IFS='' read -r size; do
+    ((size <= LARGEST)) \
+      || die "${EX_DATAERR}" "no copy is made: with its history this folder, or one file of it, is larger than the $((LARGEST >> 20)) MiB that a new PC takes back. Look for a large file with git log --stat"
+  done <<<"${sizes}"
 }
 
 hold_history() {
@@ -546,7 +568,7 @@ main() {
   readonly opens
   if [[ ${given} != . ]]; then
     mkdir --parents -- "${given}/devices"
-    cp -- "${device}" "${given}/${device}" \
+    { cp -- "${device}" "${given}/${device}" && mv -- "${exported}/history" "${given}/.monad-folder-history"; } \
       || die "${EX_CANTCREAT}" "cannot write: ${given}"
   fi
 
@@ -563,6 +585,7 @@ main() {
   "${tar}" --create --directory="${given}" --file=- "${left_out[@]}" . \
     | "${age}/age" --encrypt --recipient "${opens}" --recipient "${for_once}" --output "${draft}" \
     || die "${EX_DATAERR}" 'no copy is made: the folder is not read whole, or the stick has no room. The lines above say which'
+  refuse_large
   settle "${draft}" 'the stick' "${coreutils}"
 
   printf '%s\n' "${once}" \
