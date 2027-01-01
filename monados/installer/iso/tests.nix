@@ -696,6 +696,13 @@ in
             "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub" =
               "There run `ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub`, which prints the line";
           };
+          "modules/folder/program/internal/restore/asks.go" = {
+            "= \"no\"" = "Only after a `no` it takes the one of the server;";
+            "flake update " =
+              "if it then gives a command for `flake.lock`, type it before anything else.";
+            "may someone else have had a PC of yours" =
+              "whether someone else may have had a PC of yours since a day that it names.";
+          };
           "modules/health/greeting.nix" = {
             "clock, space: no fault" =
               "It is well when the first lines say `services, clock, space: no fault`,";

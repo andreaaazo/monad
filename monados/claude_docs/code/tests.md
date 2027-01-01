@@ -75,7 +75,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 - A refusal: by message. No test of what NixOS does, nor of a setting word for word, unless an
   owner's decision breaks in silence (the user decided).
 - Rejected: `lib.runTests`; a saved layout; coverage.
-- The machine: those of `tests/`, never `hosts/` or `people/`.
+- The machine: those of `tests/`, never `hosts/` or `people/`; what roles share, on each (`onEachRole`).
 - No `virtualisation` in the report is neither real, `none`, nor virtual, `kvm` (the user
   decided).
 - `evaluate` returns the toplevel's `type`: assertions only.
