@@ -14,13 +14,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Step | What it does |
 | --- | --- |
 | the stick of the key | asks for it: `installation/stick.md` |
-| what the disks share | as every role: `installation/shared.md` |
-| the room | the system fits `systemSize` |
-| the keyboard | asks the layout for this session, by the names of kbd, tried by `loadkeys`; a host says none |
+| what the disks share | `installation/shared.md` |
+| the keyboard | asks the layout, by the names of kbd, tried by `loadkeys`; a host says none |
 | the recovery passphrase (`passphrase.go`) | shows 8 groups of 8 letters, clears the screen, asks two back; a wrong one shows it again |
 | both ends of each disk | runs `monad.disks.readable` on the disks and the stick (ADR 0118) |
-| the last screen (`server.go`) | each disk with its brand, size, place, number, content and use; what is not touched; what one death costs, and the time |
-
+| the last screen (`server.go`) | each disk and its use; what is not touched; what one death costs, and the time |
 
 ## The writes
 
@@ -34,15 +32,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## The last words (`reach`)
 
 - Each ending with a server that starts gives its identity, the MAC of each wired
-  card, and names the parts of the guide to do next: a command that takes no link is too long to type.
-- No address: the installed server gets another.
+  card, and names the parts of the guide to do next.
 - The name may be of another machine of the folder, whose hosts the ISO does not hold (ADR 0237). So the guide keeps what it
   replaces (`claude_docs/code/installer/steps/lost-pc.md`), and `cloud` refuses such a name.
 
 ## The copy between two disks (`copies.go`)
 
 - md fills the partner's copy after the format, at 200 MB/s at most. Ctrl+C ends the wait
-  after a last look. Two equal disks have none.
+  after a last look.
 - `monad-boot-mirror` writes no start on a disk still filled: `findFilled` reads which ones before
   `nixos-install`, and a start missing there is no error. After the copy `nixos-install` runs again, every
   start must read, and the log is kept again; after Ctrl+C, the server writes it.
@@ -61,18 +58,21 @@ past the cache (what Ctrl+C kills had not started: it runs again), or, with the 
 
 | When | What it says |
 | --- | --- |
-| before the stick | no disk was touched |
-| while it writes the stick | the disks of the server are whole |
+| before the erase | the disks are whole |
 | after the erase began | what they held may be lost; the next run shows another passphrase, the only one that opens them |
 | a start reads | it is installed: which stick to take out, and `reboot`; not from each disk yet, when one has no start |
 | a disk died in the copy, or in the second write | the row above, and that the copy goes on by itself |
 | no living disk has one | not installed, begin again |
 
-- After a power cut, the ISO's first screen explains each start.
 - `installer enroll` and `open`: `installation/opened.md`.
 
 ## Open points
 
+- `job` has 53 fields, and its steps two engines. Both stay until a third kind of machine, or a fault from a field that a step
+  should not see (weighed 2027-01-01):
+  - a package for the opening: 9 fields fewer, two past changes of three in 2 files and not 5, about 100 lines more (not built);
+  - one engine: 3 lines more (drafted). What looks double is meant: the causes, what is left, what closes.
+- Tests see each step left out, and each swap of two that matters.
 - The passphrase stays in RAM.
 - Ctrl+C in the wait: Go alone.
 - The boot's keys are made here and in `core/vm.nix`. One maker, of `boot`: 45 lines away, 35 more. To weigh once `sbsign` signs.
