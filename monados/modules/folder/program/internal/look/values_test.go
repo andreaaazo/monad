@@ -6,19 +6,25 @@
 package look_test
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
-const notes = "people/notes"
+const (
+	film  = "people/alice/a film.mkv"
+	notes = "people/notes"
+)
 
 // crafts is a change that the device signs, with one more file, by words and a time of its own.
 func (home *home) crafts(file, content, words, when string, less ...string) string {
@@ -106,6 +112,32 @@ func TestOneBadValueStopsNoLook(t *testing.T) {
 				t.Fatalf("bed does not hear desk: %.900v", said)
 			}
 		})
+	}
+}
+
+// TestTheChangeThatCountsIsWeighedToo is a flood of folders by a device that is in, under a light
+// change
+// of a stranger: what counts is the one below, and no part of it is read.
+func TestTheChangeThatCountsIsWeighedToo(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "a-thief")
+	bed, stolen := homes[1], homes[2]
+	light := stolen.Git("rev-parse", shared+"^{tree}")
+	empty := stolen.Git("hash-object", "-t", "tree", "-w", "/dev/null")
+	heavy := stolen.holding(9, "040000 tree "+empty)
+	stranger := enter(t, trial.New(t), "a-thief")
+	stranger.copies(stolen)
+	stranger.Git("fetch", "--quiet", stolen.State+"/history", heavy+":refs/heads/heavy")
+	stranger.tells(bed, stranger.recorded(light, heavy))
+	ctx, stop := context.WithTimeout(t.Context(), 20*time.Second)
+	defer stop()
+	if err := bed.one.Once(ctx); err != nil {
+		t.Fatalf("the look does not end by itself: %v", err)
+	}
+	if said := bed.looks(); len(said) != 1 ||
+		!strings.Contains(said[0].Text, "10000 files and folders") {
+		t.Fatalf("bed says %+v", said)
 	}
 }
 
@@ -204,6 +236,156 @@ func TestAFolderThatNoOtherTakesSaysSo(t *testing.T) {
 	if said = bed.hears(desk); len(said) != 1 || !strings.HasPrefix(said[0].Text,
 		"A change of desk is not taken yet: it holds more than 10000 files") {
 		t.Fatalf("of two halves bed says %.500v", said)
+	}
+}
+
+// TestALargeFileStaysHere is a film that the owner put in the folder: it leaves for nobody, and the
+// rest
+// goes on both ways.
+func TestALargeFileStaysHere(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	desk.grows(film, 1<<40)
+	desk.edits(person, "k1 = 1", "k1 = desk")
+	desk.goes()
+	said := desk.looks()
+	if len(said) != 1 || said[0].Kind != notice.Left || !strings.HasPrefix(said[0].Text,
+		"With 'people/alice/a film.mkv' the folder would hold more than 256 MiB, ") {
+		t.Fatalf("desk says %+v", said)
+	}
+	bed.hears(desk)
+	bed.goes()
+	bed.edits(person, "k2 = 2", "k2 = bed")
+	bed.goes()
+	desk.hears(bed)
+	desk.goes()
+	if bed.is(film) || !desk.is(film) || !bed.holds(person, "k1 = desk") ||
+		!desk.holds(person, "k2 = bed") {
+		t.Fatalf("the film is on bed %v, on desk %v", bed.is(film), desk.is(film))
+	}
+}
+
+// TestALargeFileGivesWayToNobody is one where another device has a small one: what that device
+// gives
+// is refused by name, and nothing reads the large one. Once it is moved, all comes.
+func TestALargeFileGivesWayToNobody(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	desk.grows(film, 1<<40)
+	bed.Write(film, "small\n")
+	bed.edits(person, "k2 = 2", "k2 = bed")
+	bed.goes()
+	for range 2 {
+		said := desk.hears(bed)
+		if len(said) != 2 || desk.holds(person, "k2 = bed") || !strings.HasPrefix(
+			said[0].Text,
+			"A change of bed is not taken yet: it has a file where 'people/alice/a film.mkv' is, ",
+		) {
+			t.Fatalf("desk says %+v", said)
+		}
+	}
+	desk.Delete(film)
+	desk.looks()
+	desk.looks()
+	if !desk.holds(film, "small") || !desk.holds(person, "k2 = bed") {
+		t.Fatal("with the large one moved, nothing comes")
+	}
+}
+
+// TestNoMeetingSignsALargeFile is a new PC whose owner made a commit of a film before it met
+// another:
+// it says so, and the film is in the history of nobody.
+func TestNoMeetingSignsALargeFile(t *testing.T) {
+	t.Parallel()
+
+	desk := house(t, "desk", "bed")[0]
+	sofa := enter(t, trial.New(t), "sofa")
+	sofa.madeFrom(desk)
+	sofa.grows(film, 1<<28)
+	sofa.means("a film")
+	sofa.looks()
+	said := sofa.hears(desk)
+	if len(said) == 0 || !strings.Contains(said[0].Text, ", the largest in "+film+". ") ||
+		sofa.Git("for-each-ref", shared) != "" {
+		t.Fatalf("sofa says %+v, and shares %q", said, sofa.Git("for-each-ref", shared))
+	}
+}
+
+// TestALargeFileBesideACloneIsNotRead is one in a folder that is refused for another reason.
+func TestALargeFileBesideACloneIsNotRead(t *testing.T) {
+	t.Parallel()
+
+	desk := house(t, "desk")[0]
+	desk.grows(film, 1<<40)
+	desk.Write("people/alice/a clone/.git/HEAD", "x")
+	said := desk.looks()
+	if len(said) != 1 ||
+		!strings.HasPrefix(said[0].Text, "Nothing leaves the folder. In it, people/alice/a clone") {
+		t.Fatalf("desk says %+v", said)
+	}
+}
+
+// TestALargeFileOfTheOthersIsRefused is one that they have, and that grew: without it they would
+// lose
+// it, so nothing leaves.
+func TestALargeFileOfTheOthersIsRefused(t *testing.T) {
+	t.Parallel()
+
+	desk := house(t, "desk", "bed")[0]
+	desk.grows(person, 1<<40)
+	said := desk.looks()
+	if len(said) != 1 ||
+		!strings.HasPrefix(said[0].Text, "Nothing leaves the folder, nor comes: it "+
+			"holds more than ") ||
+		!strings.Contains(said[0].Text, ": "+person+" grew here. ") {
+		t.Fatalf("with a large file that bed has desk says %+v", said)
+	}
+	desk.Git("restore", "--source="+shared, person)
+	if said = desk.looks(); len(said) > 0 {
+		t.Fatalf("as it was before desk says %+v", said)
+	}
+}
+
+// TestACommitOfALargeFileIsTakenBack is one that the owner made by hand: nothing leaves until the
+// line that they type takes it back, and the history of no device has the film.
+func TestACommitOfALargeFileIsTakenBack(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	desk.grows(film, 1<<28)
+	desk.means("a film")
+	desk.edits(person, "k3 = 3", "k3 = desk")
+	desk.goes()
+	said := desk.looks()
+	if len(said) < 2 || !strings.HasSuffix(said[0].Text, ", the largest in "+film+". To have your "+
+		"files as they are, and none of those commits, type in the folder: git reset "+shared) {
+		t.Fatalf("with a commit of it desk says %+v", said)
+	}
+	desk.shell(said[0].Text, "in the folder: ")
+	desk.Delete(film)
+	desk.goes()
+	said = desk.looks()
+	if len(said) > 0 || desk.Git("log", "--all", "--format=%H", "--", film) != "" {
+		t.Fatalf("with the film gone desk says %+v", said)
+	}
+	bed.hears(desk)
+	if !alike(desk, bed) || !bed.holds(person, "k3 = desk") {
+		t.Fatal("bed has not what desk wrote")
+	}
+}
+
+// grows makes a file of so many bytes, of which the disk keeps none.
+func (home *home) grows(file string, size int64) {
+	home.tb.Helper()
+
+	home.Write(file, "")
+	if err := os.Truncate(filepath.Join(home.Folder, file), size); err != nil {
+		home.tb.Fatal(err)
 	}
 }
 

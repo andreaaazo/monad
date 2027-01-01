@@ -312,6 +312,21 @@ in
     ]) vms;
   };
 
+  testSaysWhatTheTestOfAHostTypes =
+    let
+      steps = builtins.readFile ./vm-test/steps.py;
+    in
+    {
+      expr =
+        found "Password of alice: ([a-z]+)[.]" vms.cloud.text
+        ++ found "Passphrase of the disk: ([a-z]+)'" vms.cloud.text;
+      expected =
+        found "\nTYPED = \"([a-z]+)\"\n" steps
+        ++ map (lib.strings.replicate 8) (
+          found "\nPASSPHRASE = \"([a-z]+)\" [*] 8\n" steps
+        );
+    };
+
   testInstallsTheVmAgainAfterAChangeAndKeepsNothingOfAStart =
     let
       steps = [

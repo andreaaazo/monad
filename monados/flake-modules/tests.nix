@@ -76,6 +76,15 @@ in
         file = ../modules/disks/greeting-test.nix;
       };
 
+      test-disks-passphrase = {
+        fault = "the steps that change the passphrase of the disks leave one that the old opens, or that the new does not";
+        file = ../modules/disks/passphrase-test.nix;
+        arguments = {
+          server = config.flake.nixosConfigurations.r2d2;
+          workstation = config.flake.nixosConfigurations.vader;
+        };
+      };
+
       test-firmware-drivers = {
         fault = "a driver of a cable, a disk or a screen asks for a firmware that a server leaves out";
         file = ../modules/firmware/drivers-test.nix;
