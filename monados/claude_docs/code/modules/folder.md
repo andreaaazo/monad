@@ -6,63 +6,63 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Folder
 
-The history of the owner's folder (ADR 0234), so that their devices can keep it alike. The design:
-`claude_docs/reports/designs/2026-12-31-the-folder-kept-alike.md`. Today the program
-alone, that nothing runs yet.
+The history of `monad.nix.repository`, the owner's folder, so that their devices can keep it alike (ADR 0234). The design:
+`claude_docs/reports/designs/2026-12-31-the-folder-kept-alike.md`. Today one workstation keeps its own; no other device takes it yet.
 
-## The program
+Part: `claude_docs/code/modules/folder/program.md`, what a look does.
 
-`modules/folder/program/`, `monad-folder <settings.json> look`.
+## Files
 
-| Package | What it holds |
+| File | What it holds |
 | --- | --- |
-| `cmd/monad-folder/` | the command; it holds the state for one program at a time, and says a failure as a notice |
-| `internal/look/` | one look: `look.go` its order, `judged.go` whether a change leaves, `asks.go` what the owner must mean |
-| `internal/history/` | Git: `history.go` reads and copies states, `sign.go` signs |
-| `internal/judge/` | which system each machine of a folder gets, by `nix eval`, and which one this machine keeps |
-| `internal/device/` | `devices/<name>.json` |
-| `internal/notice/` | `notices.json`, what the owner has to know |
-| `internal/{command,place}/` | how a program runs, with no variable of the shell; a file put in place whole, and the hold |
-| `internal/trial/` | for the tests: a folder, and an agent with a true key |
+| `options.nix` | the switch; the read-only places of the key and of the state |
+| `key.nix` | the key of the device, and the agent that signs with it |
+| `look.nix` | the look: its unit, when it starts, its settings, the assertions |
+| `program/` | the program |
+| `tests.nix` | the unit tests: each unit whole |
+| `vm-test/` | `test:slice`: the key closed to the person, a switch, the timer, a power cut |
 
-## A look
+## How it works
 
-1. On another branch than `folder`, on an older state or in the middle of a merge, it does nothing and says so.
-2. It gives back a `flake.lock` that a power cut left empty, and writes `devices/<host>.json` with its own key.
-3. A private key, a link or a clone inside: nothing leaves. The key comes first, or an object of Git would keep it.
-4. The state of the folder is a tree of Git, by an index of its own: that of the owner stays theirs. `copied` is left out, and a half file.
-5. The same as the last change given: nothing, but a word when this machine keeps another system.
-6. Not the state that the look before saw: it may still be on its way.
-7. A private key in a commit by hand stops it, also one that a later commit took away, and before the first change too.
-8. A machine, a person or a device that is gone, or a device that comes, waits for a commit by hand, which says yes. After `git reset` only a
-   commit on top of the last change given counts.
-9. Every machine must evaluate, this one among them. Then it leaves when this machine keeps what the folder makes of it, or when it changes
-   nothing for this one.
-10. It signs what it judged: `Tips`, read before the files, is the old value of both names, so a commit typed meanwhile stops it.
+- `monad.folder.enable`, on for the workstation alone: a server has no whole folder.
+- `monad-folder.service` looks as the person, whose the folder is, each minute after the last one ended (`OnUnitInactiveSec`, which reads no
+  clock), and when `/nix/var/nix/profiles` changes, so that a change leaves at once after `nh os switch`.
+- **It never fails for systemd.** A unit in state `failed` makes the switch exit 4 (`switch-to-configuration-ng`), and nh then does not
+  keep the new system (4.5.2, `nixos.rs`): a look that says "update this machine first" would forbid the update. So `ExecStart=-`, no
+  limit of starts on them nor on the socket (five in ten seconds, by default, hit twice in a VM), `OOMPolicy=continue`, and nine minutes in the program inside the ten of the
+  unit. What went wrong is in `notices.json` and the journal.
+- A switch stops no look (`restartIfChanged`), and a stop kills Nix but lets Git end (`KillMode=mixed`): its locks would stay.
+- It writes in the folder and in `/var/lib/monad-folder`, `0700`, kept through a reboot. It sees no home: what Nix fetches is in
+  `/var/cache/monad-folder`, emptied at each start as the home is. The network is open to it, for the sources of a new lock.
+- Where else root meets a folder of the person: systemd makes `/var/lib/monad-folder`, `/var/cache/monad-folder` and `/run/monad-folder`, whose
+  parents are root's, and the look alone, as the person, follows a name inside.
+- 2 GiB at most, and only when the processor rests: a machine takes 630 MiB and 2.4 s, only when the folder changed.
+- `RuntimeDirectoryPreserve`, or the mark of the first look after a start would go at each end, and with it the locks of a Git of the owner.
+- On a new PC the folder makes another system than the one installed, since `key.pub` joins it after the build: the first state enters the
+  history all the same, then a notice asks for `nh os switch`.
 
-- A verdict is kept in `looked.json` by the name of the state, so a folder that waits costs no evaluation. Only an exit 1 of Nix is one: a
-  fetch with no network, a stop or a Nix out of memory says nothing, and the next look asks again.
-- `--read-only`: 2.4 s for a machine, not 3.3, and 630 MiB (measured), so one process for each.
+## The key
 
-## The history
+- `monad.folder.key`, `/persist/keys/folder_ed25519`, root's alone, made when it is missing: written beside, synced, then renamed.
+- `ssh-agent` of OpenSSH holds it, as the person, since an agent answers only its own user and root (`ssh-agent.c`). Root gives it the key,
+  so no program of the person reads it: not the file, nor the memory of the agent, which cannot be traced (VM test).
+- **Root gives nothing by a name that the person can change.** systemd makes the socket in `/run/monad-folder-key/`, a folder of root, and the
+  agent inherits it. In a `RuntimeDirectory` of the person, a program of theirs put its own agent there and got the key (VM test, a thief in
+  a loop over thirty starts).
+- Socket and agent live as long as a look (`StopWhenUnneeded`): a program of the person can ask for a signature only then, and one that
+  empties the agent spoils one look. The agent ends with 2 at each stop (trial), which `SuccessExitStatus` takes for well.
+- The memory of the agent is closed by Yama, on in the kernel of NixOS, until the agent closes it itself; the VM test reads its setting.
+- A machine that lost it, or was installed again, makes another: the look writes it in `devices/<host>.json`.
 
-- `/var/lib/monad-folder/history`, SHA-256. A `.git` file in the folder names it: inside, `path:` copies it whole into the store (trial).
-- `refs/heads/folder` is the owner's, `refs/monad/folder` what the others are given: signed changes alone. Both move in one step, and
-  neither when the owner committed meanwhile.
-- A commit by hand is made again with its words, author, date and parents, and a signature. After `git reset` or `--amend` it comes after the
-  last change given: a history is only added to.
-- The index of the owner follows, held by its lock while the names move, or nothing moves: `git status` never lies.
-- `info/attributes` turns off what a `.gitattributes` of the folder would change in a file, or the state judged is not the one it holds.
-- Each call names its configuration, and reads none of the machine or of the person; `core.fsync=all`, for a power cut.
-- A cut leaves locks of Git, which would stop every later look: the first look after a start takes them away, by a mark in `/run`.
+## Rejected
 
-## What others may rely on
-
-- `notices.json`: a list of `kind`, `text`, `files`, written whole at each look. `text` is one line that says what to type.
-- `devices/<name>.json`: `version` 1. A new field joins it with no new version; an unknown version is refused by name, and the file stays.
+| Option | Why not |
+| --- | --- |
+| An agent that stays | it signs at any time for any program of the person, and stays empty once emptied (trial) |
+| The look fails its unit | the switch then keeps no new system |
 
 ## Open points
 
-- The pattern of a private key is written twice, here and in `scripts/secrets/secrets`.
-- No test holds `Sync` in `internal/place/`, nor `--topo-order`: only a power cut, or a clock that went back, shows them.
-- A key in a form that the pattern lacks passes.
+- Nothing reads `notices.json` to the owner yet: increment 7.
+- No test fetches the sources of a lock inside the sandbox: the flake of the VM has no input. A trial with the same settings did.
+- What a minute costs a battery is not measured.
