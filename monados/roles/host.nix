@@ -17,9 +17,6 @@ in
   options.monad.host = lib.mkOption {
     type = lib.types.submodule {
       options = {
-        repository = lib.mkOption {
-          inherit (options.monad.nix.origin) type description;
-        };
         user = lib.mkOption {
           type = lib.types.addCheck login (person: people ? ${person}) // {
             description = "name of a folder of people/, which holds their person.nix, written as people/luke/person.nix, a ${login.description}";
@@ -35,10 +32,7 @@ in
     disks.enable = true;
     memory.enable = true;
     network.enable = true;
-    nix = {
-      enable = true;
-      origin = host.repository;
-    };
+    nix.enable = true;
     persistence.enable = true;
     secrets = {
       enable = true;

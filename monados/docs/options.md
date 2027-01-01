@@ -1364,22 +1364,6 @@ null or absolute path
 
 
 
-## monad\.host\.repository
-
-
-
-Repository on GitHub, as ` owner/name `, of the monadOS that this machine runs: ` andreaaazo/monad `, or a fork of it\. An update never reads it: ` flake.nix ` of the folder of the owner says where the next version comes from\.
-
-
-
-*Type:*
-string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
-
-*Declared by:*
- - [roles/host\.nix](../roles/host.nix)
-
-
-
 ## monad\.host\.role
 
 
@@ -1403,7 +1387,7 @@ attribute-tagged union with choices: cloud, server, workstation
 
 
 
-Server on a virtual machine of a provider, whole with ` disk `, ` monad.host.user ` and ` monad.host.repository ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. The Internet reaches one port, 22, for the keys of ` monad.host.user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
+Server on a virtual machine of a provider, whole with ` disk ` and ` monad.host.user ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. The Internet reaches one port, 22, for the keys of ` monad.host.user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
 
 
 
@@ -1443,7 +1427,7 @@ path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which ho
 
 
 
-Server at home, whole with ` disks `, ` monad.host.user ` and ` monad.host.repository ` alone, whatever its hardware\. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
+Server at home, whole with ` disks ` and ` monad.host.user ` alone, whatever its hardware\. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
 
 What it costs beside a plain NixOS whose disks have the same encryption and copies, by ` docs/benchmarks/ `; each “up to” is the worst of the runs until December 2026, rounded:
 
@@ -2091,8 +2075,6 @@ string matching the pattern \[a-z]{2,}
 
 ## monad\.memory\.enable
 
-
-
 Whether to enable the compression of the memory left idle when the RAM fills up, before it goes to the swap file, or in the RAM on a machine without one\.
 
 
@@ -2122,6 +2104,8 @@ true
 
 
 ## monad\.memory\.compressed
+
+
 
 How many GiB of idle memory the RAM holds compressed at most, on a machine without a swap file; ` null ` for as many as the RAM\. The table that finds them again takes 4 MiB of RAM for each of these GiB from the start, used or not\.
 
@@ -2304,30 +2288,6 @@ string matching the pattern \[0-9a-f]{40}
 
 ```nix
 "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6"
-```
-
-*Declared by:*
- - [modules/nix/options\.nix](../modules/nix/options.nix)
-
-
-
-## monad\.nix\.origin
-
-
-
-Repository on GitHub, as ` owner/name `, of the monadOS that this machine runs: ` andreaaazo/monad `, or a fork of it\. An update never reads it: ` flake.nix ` of the folder of the owner says where the next version comes from\.
-
-
-
-*Type:*
-string matching the pattern \[A-Za-z0-9-]+/\[A-Za-z0-9_-]+
-
-
-
-*Example:*
-
-```nix
-"alice/monad"
 ```
 
 *Declared by:*

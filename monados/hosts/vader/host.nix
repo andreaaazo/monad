@@ -4,7 +4,6 @@
 
 {
   placeholder = true;
-  repository = "andreaaazo/monad";
   role = {
     workstation = {
       audio = "fast";

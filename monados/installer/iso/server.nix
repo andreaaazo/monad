@@ -17,7 +17,6 @@ in
     name = "reference";
     facter = ./reference.json;
     recipient = null;
-    repository = "reference/monad";
     role.server.disks = {
       alone = false;
       disks = [

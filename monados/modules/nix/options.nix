@@ -22,11 +22,6 @@
         example = "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
       };
     };
-    origin = lib.mkOption {
-      type = lib.types.strMatching "[A-Za-z0-9-]+/[A-Za-z0-9_-]+";
-      description = "Repository on GitHub, as `owner/name`, of the monadOS that this machine runs: `andreaaazo/monad`, or a fork of it. An update never reads it: `flake.nix` of the folder of the owner says where the next version comes from.";
-      example = "alice/monad";
-    };
     part = {
       fields = lib.mkOption {
         type = lib.types.nullOr (lib.types.listOf lib.types.str) // {

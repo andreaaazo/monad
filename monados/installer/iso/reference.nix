@@ -7,7 +7,6 @@
     name = "reference";
     facter = ./reference.json;
     recipient = null;
-    repository = "reference/monad";
     role.workstation = {
       audio = "fast";
       battery = true;
