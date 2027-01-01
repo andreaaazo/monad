@@ -30,7 +30,7 @@ const (
 %s
 Is this disk a hard disk or an SSD? Linux cannot be sure: a USB adapter or a disk card can
 answer in the place of the disk.
-  %s; %s
+  %s
 A hard disk spins: its label gives a speed, as 5400 or 7200 RPM, and you can hear it. An SSD
 has nothing that moves.
 `
@@ -166,7 +166,7 @@ func (interview *Interview) settle(
 			claim = "it says: " + machine.Kind(disk.Claim)
 		}
 		chosen, askErr := interview.person.Choose(
-			ctx, fmt.Sprintf(kindFormat, where, describe(disk), claim), options,
+			ctx, fmt.Sprintf(kindFormat, where, disk.Holding(nameOf(disk)+"; "+claim)), options,
 		)
 		if askErr != nil {
 			return askErr
@@ -211,8 +211,10 @@ func (interview *Interview) user(ctx context.Context, asked *question) (any, err
 	return interview.text(ctx, asked)
 }
 
-func describe(disk *machine.Disk) string {
-	shown := disk.String() + ", " + path.Base(disk.Link()) + disk.Contents()
+func describe(disk *machine.Disk) string { return disk.Holding(nameOf(disk)) }
+
+func nameOf(disk *machine.Disk) string {
+	shown := disk.String() + ", " + path.Base(disk.Link())
 	if disk.Serial {
 		return shown
 	}

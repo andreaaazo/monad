@@ -107,7 +107,7 @@ let
       "2" = "`sudo dd if=";
       "3" = "Setup Mode";
       "4" = "`installer install <name of the host>`";
-      "5" = "`sudo sbctl status`";
+      "5" = "`bootctl status`";
       "6" = "stick of the key";
     };
     "Install a Server in the Cloud" = {

@@ -46,7 +46,8 @@ the leg back, or why it stays out. It writes on no disk; `return-disks` does, fo
   `in_sync` before and after: md leaves that of a faulty one whole (`md_update_sb`). One unread is named, and fails
   when no other vouches.
 - An old disk, or a spare caught as it took its place (`roll.md`), waits for `monad-disks-read`, unless two whole ones are in use: `read.md`. While a copy of
-  `look --write` has no answer, none comes back, and one not open waits too: `write.md`.
+  `look --write` has no answer, none comes back, and one not open waits too: `write.md`. Nor does the new disk of a `replace` of a
+  newer version: `records.md`.
 - The journal names one that stays out, and why, and one not open (`names.md`); `status` exits 1. The unit fails only
   when a read, a write or mdadm does, which stops no update (`boot/confirm.md`). A disk that had a place, maybe a half,
   gets no command that erases it: `status` gives its step (`status.md`).
