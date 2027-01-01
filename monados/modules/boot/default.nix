@@ -13,5 +13,6 @@
     ./server.nix
     ./splash.nix
     ./switch.nix
+    ./unused.nix
   ];
 }
