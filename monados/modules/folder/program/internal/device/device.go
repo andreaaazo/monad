@@ -150,25 +150,25 @@ func (device *Device) Content() ([]byte, error) {
 // Differs is each thing by which two devices are not the same one: who signs, opens or is met, and
 // where a server is.
 func (device *Device) Differs(other *Device) []string {
-	one, two := device.goneBy(), other.goneBy()
+	one, two := device.Goes(), other.Goes()
 
 	return slices.DeleteFunc(slices.Sorted(maps.Keys(one)), func(field string) bool {
 		return one[field] == two[field]
 	})
 }
 
-// Same says whether two devices that write have the same keys and the same person.
-func (device *Device) Same(other *Device) bool {
-	return device.Meets == other.Meets && device.Opens == other.Opens &&
-		device.Person == other.Person && device.Signs == other.Signs
-}
-
-// goneBy is what the others go by, of a device, each under the name of its field.
-func (device *Device) goneBy() map[string]string {
+// Goes is what the others go by, of a device, each under the name of its field.
+func (device *Device) Goes() map[string]string {
 	return map[string]string{
 		"address": device.Address, "identity": device.Identity, "meets": device.Meets,
 		"opens": device.Opens, "signs": device.Signs,
 	}
+}
+
+// Same says whether two devices that write have the same keys and the same person.
+func (device *Device) Same(other *Device) bool {
+	return device.Meets == other.Meets && device.Opens == other.Opens &&
+		device.Person == other.Person && device.Signs == other.Signs
 }
 
 // keys says what is wrong with the keys that sign and open, or nothing. Who is met signs: it

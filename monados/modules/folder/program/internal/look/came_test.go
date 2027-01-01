@@ -8,10 +8,14 @@ package look_test
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/rights"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
@@ -25,10 +29,7 @@ const (
 func (home *home) slips(other *home, files map[string]string) {
 	home.tb.Helper()
 
-	for file, content := range files {
-		home.Write(file, content)
-	}
-	home.Git("update-ref", shared, home.signs(shared))
+	home.commits(files)
 	home.tells(other, shared)
 }
 
@@ -42,9 +43,8 @@ func (home *home) unsays() {
 	}
 }
 
-// TestADeviceWithItsOwnNewKeyGetsNoneBack is a stolen PC that changes its key, once, or twice with
-// a
-// look between or none: the line puts it out, and offers no key that the thief has too.
+// TestADeviceWithItsOwnNewKeyGetsNoneBack is a stolen PC that changes its key, once, or twice
+// with a look between or none: the line puts it out, and offers no key that the thief has too.
 func TestADeviceWithItsOwnNewKeyGetsNoneBack(t *testing.T) {
 	t.Parallel()
 
@@ -62,19 +62,15 @@ func TestADeviceWithItsOwnNewKeyGetsNoneBack(t *testing.T) {
 		}
 		said := desk.looks()
 		if len(said) != 1 || desk.Git("rev-parse", shared) != lap.Git("rev-parse", shared) ||
-			!strings.HasPrefix(said[0].Text, "Of lap this changed: signs, ") ||
-			!strings.HasSuffix(
-				said[0].Text,
-				"lap is in other hands: type: sudo monad-folder put-out lap",
-			) {
+			!strings.HasPrefix(said[0].Text, "Of lap this changed: signs, by the word of lap. ") ||
+			!strings.HasSuffix(said[0].Text, "type: sudo monad-folder put-out lap") {
 			t.Fatalf("%d times: desk says %+v", times, said)
 		}
 	}
 }
 
 // TestWhoIsOutIsNamedByWhatItDid is a PC that changed the key of a server, and was put out: once
-// its
-// owner gives the server another address, each of the two is told by who did it.
+// its owner gives the server another address, each of the two is told by who did it.
 func TestWhoIsOutIsNamedByWhatItDid(t *testing.T) {
 	t.Parallel()
 
@@ -100,6 +96,30 @@ func TestWhoIsOutIsNamedByWhatItDid(t *testing.T) {
 		!strings.HasPrefix(said[1].Text, "Of mail, a server, this changed: address, "+
 			"by the word of desk, identity, by the word of lap. ") {
 		t.Fatalf("bed says %+v", said)
+	}
+}
+
+// TestWhoLetItInIsNotItself is a PC that desk let in, and that then wrote in its own file how it is
+// met.
+func TestWhoLetItInIsNotItself(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	lap := enter(t, trial.New(t), "lap")
+	own := device.Place("lap")
+	desk.fills(map[string]string{own: presents(t, lap.Key), "hosts/lap/host.nix": "lap\n"})
+	lap.copies(desk)
+	content := strings.Replace(lap.Read(own), "{\n", "{\n  \"opens\": \"age1pq1abc\",\n", 1)
+	lap.slips(bed, map[string]string{own: content})
+	if text := bed.device(
+		own,
+	); !strings.HasPrefix(
+		text,
+		"lap came into your folder, let in by desk. ",
+	) ||
+		bed.Read(own) != content {
+		t.Fatalf("bed says %q of\n%s", text, bed.Read(own))
 	}
 }
 
@@ -189,7 +209,148 @@ func TestTheLineOfAServerKeepsTheWorkOfTheDay(t *testing.T) {
 	}
 }
 
+// TestWhoDidItIsNamedByTheGraph is lap in other hands, which changes the key that opens for bed:
+// under a key that it takes for a moment, in two branches of its own, or by the word of bed. It
+// is named each time, and alone can be put out. The line has the file of bed as it was, but
+// where the word of bed stands over it: bed may have done that.
+func TestWhoDidItIsNamedByTheGraph(t *testing.T) {
+	t.Parallel()
+
+	const (
+		both = "it, one of bed, lap is in other hands, or a program there did it: put that one " +
+			"out, by sudo monad-folder put-out and its name"
+		one = "it, lap is in other hands, or a program there did it: type: sudo monad-folder " +
+			"put-out lap. Then type in the folder: git restore "
+	)
+	beds := device.Place("bed")
+	for what, does := range disguises(t) {
+		homes := house(t, "desk", "lap", "bed")
+		desk, lap, bed := homes[0], homes[1], homes[2]
+		good := bed.Read(beds)
+		evil := strings.Replace(good, "{\n", "{\n  \"opens\": \"age1pq1evil\",\n", 1)
+		does(lap, good, evil).tells(desk, shared)
+		text, isQuote := desk.device(beds), what == "a quote"
+		if !strings.HasPrefix(text, "Of bed this changed: opens, by the word of ") ||
+			strings.Contains(text, both) != isQuote || strings.Contains(text, one) == isQuote {
+			t.Fatalf("%s: desk says %q", what, text)
+		}
+		if !isQuote {
+			desk.shell(text, "in the folder: ")
+		}
+		if desk.holds(beds, "evil") != isQuote {
+			t.Fatalf("%s: the file of bed is\n%s", what, desk.Read(beds))
+		}
+	}
+}
+
+// TestAKeyOfItsOwnComesBackByNobody is a stolen PC that changes its key, which another quotes,
+// or which it says another did: no line has the old one. Put out, it comes back as it last was,
+// if at all.
+func TestAKeyOfItsOwnComesBackByNobody(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lap", "bed")
+	desk, lap, bed := homes[0], homes[1], homes[2]
+	own, first := device.Place("lap"), lap.Read(device.Place("lap"))
+	bed.edits(person, "k4 = 4", "k4 = bed")
+	bed.goes()
+	lap.commits(map[string]string{person: strings.Replace(five, "k4 = 4", "k4 = lap", 1)})
+	lap.commits(map[string]string{own: presents(t, trial.New(t).Key)})
+	lap.tells(bed, shared)
+	bed.looks()
+	desk.hears(bed)
+	for who, cure := range map[*home]string{
+		bed: "it, lap is in other hands", desk: "it, one of bed, lap is in other hands",
+	} {
+		text := who.device(own)
+		if !strings.HasPrefix(text, "Of lap this changed: signs, ") ||
+			!strings.Contains(text, cure) ||
+			strings.Contains(text, "git restore") {
+			t.Fatalf("%s says %q", who.name, text)
+		}
+	}
+
+	desk.goes()
+	desk.puts(lap)
+	text := desk.device(own)
+	if !strings.HasPrefix(text, "lap went out of your folder, put out by desk. ") {
+		t.Fatalf("desk says %q", text)
+	}
+	desk.edits(person, "k1 = 1", "k1 = half")
+	desk.Git("add", "--all", "--force")
+	desk.shell(text, "in the folder: ")
+	files := desk.Git("show", "--name-only", "--format=", "HEAD")
+	if desk.Read(own) == first || files != own {
+		t.Fatalf("the line commits %q, and the file is\n%s", files, desk.Read(own))
+	}
+}
+
 // carries is the file of a server.
 func carries(address, identity string) string {
 	return `{ "address": "` + address + `", "identity": "` + identity + `", "version": 1 }` + "\n"
+}
+
+// commits writes some files, and makes them a change of the device, whatever the looks say.
+func (home *home) commits(files map[string]string) {
+	home.tb.Helper()
+
+	for file, content := range files {
+		home.Write(file, content)
+	}
+	home.Git("update-ref", shared, home.signs(shared))
+}
+
+// device is what a look says of the file of a device.
+func (home *home) device(file string) string {
+	home.tb.Helper()
+
+	for _, one := range home.looks() {
+		if one.Kind == notice.Came && slices.Equal(one.Files, []string{file}) {
+			return one.Text
+		}
+	}
+
+	return ""
+}
+
+// disguises is how lap changes the file of bed so that another seems to have done it. Each gives
+// the PC that has the last of its changes.
+func disguises(t *testing.T) map[string]func(lap *home, good, evil string) *home {
+	t.Helper()
+
+	own, beds := device.Place("lap"), device.Place("bed")
+
+	return map[string]func(lap *home, good, evil string) *home{
+		"another key": func(lap *home, _, evil string) *home {
+			first, next := lap.Read(own), enter(t, trial.New(t), "lap")
+			lap.commits(map[string]string{own: presents(t, next.Key)})
+			next.copies(lap)
+			next.commits(map[string]string{beds: evil})
+			next.commits(map[string]string{own: first})
+
+			return next
+		},
+		"two branches": func(lap *home, good, evil string) *home {
+			base := lap.Git("rev-parse", shared)
+			lap.Write(beds, evil)
+			one := lap.signs(base)
+			lap.Write(beds, strings.Replace(evil, "evil", "other", 1))
+			other := lap.signs(base)
+			lap.Write(beds, good)
+			other = lap.signs(other)
+			lap.Write(beds, evil)
+			lap.Git("update-ref", shared, lap.signs(one, other))
+
+			return lap
+		},
+		"a quote": func(lap *home, _, evil string) *home {
+			lap.Write(beds, evil)
+			key := rights.Fingerprint(strings.Split(evil, `"`)[7])
+			lap.Git("update-ref", shared, lap.quotes(history.Quote{
+				Change: strings.Repeat("0", 64), Key: key,
+			}, shared))
+
+			return lap
+		},
+	}
 }

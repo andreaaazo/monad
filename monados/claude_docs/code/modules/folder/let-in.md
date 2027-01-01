@@ -51,10 +51,12 @@ the port, `guest.nix` their names.
 
 ## Who came in, went, or changed
 
-- `came.json`: each file of `devices/`, a server and a stick too, that came, went, or has another key or address, each of those by whose word:
-  who last wrote it so, or whom that quotes. Each look says it, 1440 times, a day of use, until it is as before.
-- It is told against the state before the first change of that day. No line gives a machine back a key that itself changed: who has it may
-  have the old one. Its own file a PC writes again at the next look, untold.
+- `came.json`: each file of `devices/`, a server and a stick too, that came, went, or has another key or address. Each look says it, 1440
+  times, a day of use, until it is as before the first change of that day.
+- By whose word, `hands.go` reads from the graph and the signatures: all those whose change has a thing otherwise than every change before it,
+  by the key that they had then. A thief chooses the order, the words and the names of now, and none of these.
+- No line says which of two it was, nor gives a machine back a key that it may have changed itself. Its own file a PC writes again at the
+  next look, untold.
 
 ## Open points
 

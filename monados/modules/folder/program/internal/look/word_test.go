@@ -140,7 +140,7 @@ func TestEachTerminalSaysWhoCameIn(t *testing.T) {
 		}
 	}
 	lap.hears(bed)
-	says(lap, "lamp bed", "sofa bed")
+	says(lap, "lamp bed", "sofa bed and desk")
 	late := filepath.Join(desk.State, "came.json")
 	content, err := os.ReadFile(late)
 	if err != nil || !strings.Contains(string(content), `"in":true,"looks":1439}}`) {
@@ -302,9 +302,12 @@ func TestSaysWhatOfADeviceChanged(t *testing.T) {
 	}
 	said = bed.hears(desk)
 	if len(said) != 2 ||
-		!strings.Contains(said[0].Text, "this changed: address, by the word of desk, "+
-			"identity, by the word of lap. ") ||
-		!strings.Contains(said[0].Text, "it, one of them is in other hands, or a program there ") {
+		!strings.Contains(said[0].Text, "this changed: address, by the word of desk and "+
+			"lap, identity, by the word of lap. ") ||
+		!strings.Contains(
+			said[0].Text,
+			"it, one of desk, lap is in other hands, or a program there ",
+		) {
 		t.Fatalf("after another change bed says %+v", said)
 	}
 	for _, one := range said {

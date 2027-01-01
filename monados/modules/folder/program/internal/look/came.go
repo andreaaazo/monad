@@ -9,16 +9,17 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
-	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/rights"
@@ -34,18 +35,20 @@ const (
 
 // newcomer is a device that came in lately, went out, or became another.
 type newcomer struct {
-	// What are the things of it that changed, of one that was there and stays, each with who wrote
-	// it
-	// so.
+	// What are the things of it that changed, of one that was there and stays, each with all those
+	// who changed it since.
 	What map[string]string `json:"what,omitempty"`
 	// Is says what it is, of one that does not write the folder.
 	Is string `json:"is,omitempty"`
 	// By is who let it in, or put it out.
 	By string `json:"by,omitempty"`
-	// Back is what brings back one that went, or as it was one that changed.
+	// Back is what brings back one that went, or as it was one that changed: none for a machine
+	// that may have changed its key itself, since who has it may have the old one too.
 	Back string `json:"back,omitempty"`
 	// From is the state before it came, or before the first of its changes.
 	From string `json:"from,omitempty"`
+	// Others are those that may have changed it, but this machine.
+	Others []string `json:"others,omitempty"`
 	// In says that it is there.
 	In bool `json:"in"`
 	// Looks are the ones that still say it.
@@ -54,17 +57,11 @@ type newcomer struct {
 
 // news is what a change made of the file of a device.
 type news struct {
-	names func(key string) string
-	last  *newcomer
-	file  string
+	last *newcomer
+	past *past
+	file string
 	// The change came after one state, and made the next.
 	before, next string
-}
-
-// version is what a change wrote in the file of a device.
-type version struct {
-	device *device.Device
-	change string
 }
 
 // came notes each device that is in by a change and was not before, each that no more is, and
@@ -78,7 +75,7 @@ func (look *Look) came(ctx context.Context, before, next string) error {
 	if err != nil || len(files) == 0 {
 		return err
 	}
-	now, then, err := look.keysOfBoth(ctx, next, before)
+	past, err := look.pastOf(ctx, next)
 	if err != nil {
 		return err
 	}
@@ -86,8 +83,7 @@ func (look *Look) came(ctx context.Context, before, next string) error {
 	for _, file := range files {
 		name := device.Name(file)
 		one, readErr := look.became(ctx, &news{
-			before: before, file: file, last: late[name], next: next,
-			names: func(key string) string { return whose(key, now, then) },
+			before: before, file: file, last: late[name], next: next, past: past,
 		})
 		if readErr != nil {
 			return readErr
@@ -121,9 +117,8 @@ func (look *Look) became(ctx context.Context, news *news) (*newcomer, error) {
 	}
 }
 
-// against is the state that a device is told against, and what its file held there: the one before
-// what
-// is still told of it, when it was in all the while, or the one before this change.
+// against is the state that a device is told against, and what its file held there: the one
+// before what is still told of it, when it was in all the while, or the one before this change.
 func (look *Look) against(ctx context.Context, news *news) (from string, then []byte, err error) {
 	if news.last != nil && news.last.From != "" {
 		then, err = look.History.Version(ctx, news.last.From, news.file)
@@ -136,56 +131,60 @@ func (look *Look) against(ctx context.Context, news *news) (from string, then []
 	return news.before, then, err
 }
 
-// gone is a device whose file is gone. It comes back with the keys of before what is still told,
-// and
-// with its machine as it last was.
+// gone is a device whose file is gone. Its machine comes back as it last was; a server or a
+// stick, with what it said before what is still told.
 func (look *Look) gone(
 	ctx context.Context,
 	news *news,
 	from string,
 	then []byte,
 ) (*newcomer, error) {
-	var err error
-	if then == nil {
-		from = news.before
-		if then, err = look.History.Version(ctx, from, news.file); then == nil {
-			return nil, err
-		}
+	last, err := look.History.Version(ctx, news.before, news.file)
+	if err != nil || last == nil && then == nil {
+		return nil, err
 	}
-	one := &newcomer{Is: kind(then), Looks: told}
+	one := &newcomer{Is: kind(last), Looks: told}
+	if one.Is == "" || then == nil {
+		from = news.before
+	}
 	one.Back, err = look.backWith(ctx, news.before, from, device.Name(news.file))
 	if err != nil {
 		return nil, err
 	}
-	change, err := look.lost(ctx, news.file, news.next, "^"+news.before)
+	who, err := look.hands(ctx, news, news.before, func(was *device.Device) string {
+		return strconv.FormatBool(was != nil)
+	})
 	if err != nil {
 		return nil, err
 	}
-	_, quotes, err := look.versions(ctx, news, news.before)
-	if err != nil {
-		return nil, err
-	}
-	one.By, err = look.word(ctx, change, quotes, news.names)
+	one.By = listed(who.by)
 
-	return one, err
+	return one, nil
 }
 
-// entered is a device that is there since a state, let in by who first wrote what it still is.
+// entered is a device that is there since a state, let in by who wrote its file, and what it is:
+// but by itself.
 func (look *Look) entered(
 	ctx context.Context,
 	news *news,
 	from string,
 	now []byte,
 ) (*newcomer, error) {
-	one := &newcomer{From: from, In: true, Is: kind(now), Looks: told}
-	writes, err := look.author(ctx, news, from)
+	who, err := look.hands(ctx, news, from, func(was *device.Device) string {
+		if was == nil {
+			return ""
+		}
+
+		return fmt.Sprint(was.Goes())
+	})
 	if err != nil {
 		return nil, err
 	}
-	held := read(news.file, now)
-	one.By, err = writes(func(was *device.Device) bool { return len(was.Differs(held)) == 0 })
+	if len(who.by) > 1 {
+		delete(who.by, device.Name(news.file))
+	}
 
-	return one, err
+	return &newcomer{By: listed(who.by), From: from, In: true, Is: kind(now), Looks: told}, nil
 }
 
 // changed is a device with another key, or another place, than in a state, or nothing.
@@ -195,8 +194,7 @@ func (look *Look) changed(
 	from string,
 	then, now []byte,
 ) (*newcomer, error) {
-	held := read(news.file, now)
-	fields := read(news.file, then).Differs(held)
+	fields := read(news.file, then).Differs(read(news.file, now))
 	if len(fields) == 0 {
 		return nil, nil //nolint:nilnil // Nothing of it that others go by changed.
 	}
@@ -205,88 +203,51 @@ func (look *Look) changed(
 		Back: restores + from + inBoth + " " + notice.Typed(news.file) +
 			" && git commit --message 'as it was' -- " + notice.Typed(news.file),
 	}
-	writes, err := look.author(ctx, news, from)
-	if err != nil {
-		return nil, err
-	}
+	others := make(map[string]bool)
 	for _, field := range fields {
-		one.What[field], err = writes(func(was *device.Device) bool {
-			return !slices.Contains(was.Differs(held), field)
+		who, err := look.hands(ctx, news, from, func(was *device.Device) string {
+			if was == nil {
+				return ""
+			}
+
+			return was.Goes()[field]
 		})
 		if err != nil {
 			return nil, err
 		}
+		one.What[field] = listed(who.by)
+		maps.Copy(others, who.others)
+		if one.Is == "" && who.mayBe(device.Name(news.file)) {
+			one.Back = ""
+		}
 	}
+	one.Others = slices.Sorted(maps.Keys(others))
 
 	return one, nil
 }
 
-// author finds who made the file of a device what it still is, in some way: the first of its last
-// changes, one after the other, that all had it so.
-func (look *Look) author(
+// hands is who made something of the file of a device what it is, since a state.
+func (look *Look) hands(
 	ctx context.Context,
 	news *news,
 	from string,
-) (by func(isSo func(was *device.Device) bool) (string, error), err error) {
-	versions, quotes, err := look.versions(ctx, news, from)
+	says func(was *device.Device) string,
+) (*hands, error) {
+	walk, err := look.History.Walk(ctx, news.next, "^"+from)
 	if err != nil {
 		return nil, err
 	}
-	early, err := look.keysOf(ctx, from)
-	names := func(key string) string {
-		if name := whose(key, early); name != unnamed {
-			return name
-		}
-
-		return news.names(key)
+	changes := make([]string, len(walk))
+	for at, line := range walk {
+		changes[at] = line[0]
 	}
 
-	return func(isSo func(was *device.Device) bool) (string, error) {
-		change := ""
-		for _, one := range slices.Backward(versions) {
-			if !isSo(one.device) {
-				break
-			}
-			change = one.change
-		}
-
-		return look.word(ctx, change, quotes, names)
-	}, err
+	return news.past.did(ctx, changes, news.file, says)
 }
 
-// versions is what each change since a state wrote in the file of a device, the oldest first.
-func (look *Look) versions(
-	ctx context.Context,
-	news *news,
-	from string,
-) ([]*version, history.Quotes, error) {
-	walk, err := look.History.Walk(ctx, news.next, "^"+from)
-	if err != nil {
-		return nil, nil, err
-	}
-	written, quotes, err := look.History.Written(ctx, device.Folder, news.next, "^"+from)
-	if err != nil {
-		return nil, nil, err
-	}
-	var (
-		changes []string
-		objects []string
-	)
-	for _, line := range walk {
-		if object := written[line[0]][news.file]; object != "" {
-			changes, objects = append(changes, line[0]), append(objects, object)
-		}
-	}
-	contents, err := look.History.Blobs(ctx, objects)
-	if err != nil {
-		return nil, nil, err
-	}
-	versions := make([]*version, len(changes))
-	for at, change := range changes {
-		versions[at] = &version{change: change, device: read(news.file, contents[objects[at]])}
-	}
-
-	return versions, quotes, nil
+// listed is each of some names, in their order.
+func listed(names map[string]bool) string {
+	return strings.Join(slices.Sorted(maps.Keys(names)), " and ")
 }
 
 // kind is what a device is, of one that does not write the folder.
@@ -363,26 +324,6 @@ func (look *Look) keepsLate(late map[string]*newcomer) error {
 	return place.Write(file, content, readable)
 }
 
-// word is whose word a change is: of who signed it, or of whom it quotes. Who signed it may
-// have made that up, but this machine.
-func (look *Look) word(
-	ctx context.Context,
-	change string,
-	quotes history.Quotes,
-	names func(key string) string,
-) (string, error) {
-	signs, err := look.History.Signs(ctx, []string{change})
-	signer, quote := signs[change], quotes[change]
-	switch {
-	case quote.Key == "":
-		return names(signer), err
-	case signer == rights.Fingerprint(look.Own.Signs):
-		return names(quote.Key), err
-	default:
-		return names(quote.Key) + " (as " + names(signer) + " says)", err
-	}
-}
-
 // newcomers says who came in lately, who went, and who became another, once less at each look, and
 // no more once it is so no more. One that is as it was is kept unsaid, or its way back would be
 // news.
@@ -401,7 +342,7 @@ func (look *Look) newcomers(ctx context.Context) ([]notice.Notice, error) {
 			delete(late, name)
 		} else if isSo {
 			said = append(said, notice.Notice{
-				Files: []string{file}, Kind: notice.Came, Text: one.says(name, look.Host),
+				Files: []string{file}, Kind: notice.Came, Text: one.says(name),
 			})
 		}
 	}
@@ -410,8 +351,7 @@ func (look *Look) newcomers(ctx context.Context) ([]notice.Notice, error) {
 }
 
 // isSo says whether the folder is still as the note of a device says. What does not read is said
-// on:
-// no fault of one file ends a look.
+// on: no fault of one file ends a look.
 func (look *Look) isSo(ctx context.Context, file string, late *newcomer) bool {
 	content, err := fs.ReadFile(os.DirFS(look.Folder), file)
 	isGone := slices.ContainsFunc([]error{fs.ErrNotExist, syscall.EISDIR, syscall.ENOTDIR},
@@ -439,29 +379,29 @@ func (newcomer *newcomer) changes() string {
 	return strings.Join(said, ", ")
 }
 
-// cure is what to do about a change that the owner does not mean. A machine with another key by its
-// own word, or by one that nobody knows, gets its old one back from nobody: who has it may have
-// that too.
-func (newcomer *newcomer) cure(name, host, out string) string {
-	authors := slices.Compact(slices.Sorted(maps.Values(newcomer.What)))
-	does := "one of them is in other hands, or a program there did it: put that one out, then type"
+// cure is what to do about a change that the owner does not mean. It says who may be in other
+// hands, and never which of two.
+func (newcomer *newcomer) cure(name string) string {
+	const (
+		out     = "sudo monad-folder put-out "
+		program = " is in other hands, or a program there did it: "
+	)
 	switch {
-	case newcomer.Is == "" && slices.ContainsFunc(authors, func(author string) bool {
-		return author == name || author == unnamed
-	}):
-		return name + " is in other hands: " + out
-	case slices.Equal(authors, []string{host}):
-		does = "a program did it here: type"
-	case len(authors) == 1:
-		does = authors[0] + " is in other hands, or a program there did it: put it out, then type"
+	case len(newcomer.Others) == 0 && newcomer.Back != "":
+		return "a program did it here: type in the folder: " + newcomer.Back
+	case len(newcomer.Others) == 0:
+		return "type: " + out + notice.Typed(name)
+	case len(newcomer.Others) == 1:
+		return newcomer.Others[0] + program + "type: " + out + notice.Typed(newcomer.Others[0]) +
+			newcomer.then()
 	default:
+		return "one of " + strings.Join(newcomer.Others, ", ") + program + "put that one out, by " +
+			out + "and its name" + newcomer.then()
 	}
-
-	return does + " in the folder: " + newcomer.Back
 }
 
-// says is what the owner of this machine reads of it. What they may type stands at the end.
-func (newcomer *newcomer) says(name, host string) string {
+// says is what the owner reads of it. What they may type stands at the end.
+func (newcomer *newcomer) says(name string) string {
 	who, means := name, ". If you do not mean it, "
 	if newcomer.Is != "" {
 		who += ", " + newcomer.Is + ","
@@ -470,7 +410,7 @@ func (newcomer *newcomer) says(name, host string) string {
 	switch {
 	case len(newcomer.What) > 0:
 		return "Of " + who + " this changed: " + newcomer.changes() + ". The others meet it, or " +
-			"seal for it, by that" + means + newcomer.cure(name, host, out)
+			"seal for it, by that" + means + newcomer.cure(name)
 	case newcomer.In:
 		return who + " came into your folder, let in by " + newcomer.By + means + out
 	case newcomer.Is != "":
@@ -481,6 +421,15 @@ func (newcomer *newcomer) says(name, host string) string {
 			"Was Not Lost\" of installer/README.md, which begins with this, in the folder: " +
 			newcomer.Back
 	}
+}
+
+// then is what comes after a device is out, or nothing.
+func (newcomer *newcomer) then() string {
+	if newcomer.Back == "" {
+		return ""
+	}
+
+	return ". Then type in the folder: " + newcomer.Back
 }
 
 // keysOf is the key of each device of a state, as a signature names it.

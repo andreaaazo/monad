@@ -56,17 +56,21 @@ func (look *Look) back(ctx context.Context, state, name string) (string, error) 
 // backWith is back, with the file of the device as another state held it.
 func (look *Look) backWith(ctx context.Context, state, keys, name string) (string, error) {
 	files, err := look.History.Files(ctx, state)
-	takes := restores + keys + inBoth + " " + notice.Typed(device.Place(name))
+	its, machine := notice.Typed(device.Place(name)), notice.Typed("hosts/"+name)
+	takes, places := restores+keys+inBoth+" "+its, its
 	if slices.ContainsFunc(files, func(file string) bool {
 		return strings.HasPrefix(file, "hosts/"+name+"/")
 	}) {
-		if keys != state {
-			takes += " && " + restores + state + inBoth
+		places += " " + machine
+		if takes = restores + state + inBoth + " " + places; keys != state {
+			takes = restores + keys + inBoth + " " + its + " && " + restores + state + inBoth +
+				" " + machine
 		}
-		takes += " " + notice.Typed("hosts/"+name)
 	}
 
-	return takes + " && git commit --message " + notice.Typed(name+" is mine"), err
+	return takes + " && git commit --message " + notice.Typed(
+		name+" is mine",
+	) + " -- " + places, err
 }
 
 // ended is the note of a look that ended while it took this very change, less than an hour
