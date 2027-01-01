@@ -302,6 +302,7 @@ in
           server
           // {
             inherit (planned)
+              disks
               enter
               identity
               locked
@@ -339,6 +340,7 @@ in
         );
         planned = arrays: disks: {
           inherit arrays;
+          disks = map (disk: "/dev/disk/by-id/${disk}") disks;
           enter.laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${lib.strings.replicate 43 "A"}";
           identity = "/persist/keys/ssh_host_ed25519_key";
           layout = true;

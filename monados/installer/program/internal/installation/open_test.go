@@ -29,6 +29,19 @@ const (
 
 type exitError int
 
+func TestOpenClearsThePassphraseOfWhoStopsTyping(t *testing.T) {
+	t.Parallel()
+
+	server := attempted(t)
+	server.human.stop = &fault{turn: 2}
+	server.open(t.Context())
+	if !strings.Contains(server.human.stop.at, "recovery passphrase") ||
+		!slices.Contains(server.human.said, clearScreen) {
+		t.Errorf("stopped at %q, Open() leaves the passphrase shown: %q",
+			server.human.stop.at, server.human.said)
+	}
+}
+
 func (exitError) Error() string { return "exit status" }
 
 func (code exitError) ExitCode() int { return int(code) }
