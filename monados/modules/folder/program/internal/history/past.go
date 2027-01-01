@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:maintidx,wrapcheck // As in history.go.
+//nolint:gosec,maintidx,wrapcheck // As in history.go.
 package history
 
 import (
@@ -46,13 +46,14 @@ type seen struct {
 	Size     int       `json:"size"`
 }
 
-// Past is how many bytes a copy of all that was given holds, once that is more than it may, or none.
+// Past is how many bytes a copy of all that was given holds, once that is more than it may, or
+// none.
 func (history *History) Past(ctx context.Context) (int, error) {
 	shared, err := history.tip(ctx, Shared)
 	if err != nil || shared == "" {
 		return 0, err
 	}
-	known, err := history.past(ctx, shared)
+	known, err := history.holdsPast(ctx, shared)
 	if err != nil || known.Kept <= pastBytes {
 		return 0, err
 	}
@@ -67,7 +68,7 @@ func (history *History) Past(ctx context.Context) (int, error) {
 // each is every object that a change holds, with all that came before it, after another one or not.
 func (history *History) each(ctx context.Context, changes ...string) ([]string, error) {
 	listed, err := history.git.Text(ctx,
-		slices.Concat([]string{lists, allObjects, "--no-object-names"}, changes)...)
+		slices.Concat([]string{lists, allObjects, noNames}, changes)...)
 	if err != nil {
 		return nil, fmt.Errorf("what the history holds: %w", err)
 	}
@@ -75,8 +76,8 @@ func (history *History) each(ctx context.Context, changes ...string) ([]string, 
 	return strings.Fields(listed), nil
 }
 
-// heavy is the object of each large file of the folder, which it keeps.
-func (history *History) heavy(
+// larges is the object of each large file of the folder, which it keeps.
+func (history *History) larges(
 	ctx context.Context,
 	sizes map[string]int,
 ) (map[string]string, error) {
@@ -116,7 +117,7 @@ func (history *History) outgrown(
 	sizes map[string]int,
 	given map[string]giving,
 ) (large []string, why, err error) {
-	objects, err := history.heavy(ctx, sizes)
+	objects, err := history.larges(ctx, sizes)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -184,7 +185,7 @@ func (history *History) adds(
 	if err != nil || shared == "" {
 		return adds, pastBytes, err
 	}
-	known, err := history.past(ctx, shared)
+	known, err := history.holdsPast(ctx, shared)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -234,8 +235,8 @@ func (history *History) packed(ctx context.Context, known *past) (int, error) {
 	return known.Packed, history.knows(known)
 }
 
-// past is what is known of all that was given, worked out by what the last change added.
-func (history *History) past(ctx context.Context, shared string) (*past, error) {
+// holdsPast is what is known of all that was given, worked out by what the last change added.
+func (history *History) holdsPast(ctx context.Context, shared string) (*past, error) {
 	known := &past{}
 	content, err := os.ReadFile(filepath.Join(history.place, pastFile))
 	if err == nil && json.Unmarshal(content, known) != nil {
@@ -285,7 +286,13 @@ func (history *History) sees(
 			return known, hasErr
 		}
 	}
-	object, err := history.git.Text(ctx, hashObject, "-w", "--", filepath.Join(history.folder, file))
+	object, err := history.git.Text(
+		ctx,
+		hashObject,
+		"-w",
+		"--",
+		filepath.Join(history.folder, file),
+	)
 	if err != nil {
 		return seen{}, fmt.Errorf(about, file, err)
 	}

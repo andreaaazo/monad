@@ -2,13 +2,12 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,gosec // As in look_test.go.
+//nolint:goconst,maintidx // As in look_test.go.
 package look_test
 
 import (
 	"crypto/rand"
 	"encoding/json"
-	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -32,26 +31,32 @@ func TestEachVersionOfAFileCounts(t *testing.T) {
 	for _, held := range []int{253 * mebibyte, 255*mebibyte - 1, 300 * mebibyte} {
 		desk.held(held)
 		line := "k1 = " + strconv.Itoa(held)
-		desk.edits(person, strings.Fields(desk.Read(person))[0]+" = ", "k1 = "+strconv.Itoa(held)+" # ")
+		desk.edits(person, "k1 = ", line+" # ")
 		desk.goes()
 		desk.held(held)
 		said := says(desk.looks())
 		bed.hears(desk)
-		if bed.is("video") || !bed.holds(person, line) || len(said) == 0 || said[0] !=
-			"With video the folder would hold more than 256 MiB, with what it held before, and no "+
-				"other device would take it: that stays here, and the rest goes on. Move it out of "+
-				"the folder" {
-			t.Fatalf("after %d MiB bed has it %v, and desk says %q", held>>20, bed.is("video"), said)
+		want := "With video the folder would hold more than 256 MiB, with what it held before, " +
+			"and no other device would take it: that stays here, and the rest goes on. Move it " +
+			"out of the folder"
+		if bed.is("video") || !bed.holds(person, line) || len(said) == 0 || said[0] != want {
+			t.Fatalf(
+				"after %d MiB bed has it %v, and desk says %q",
+				held>>20,
+				bed.is("video"),
+				said,
+			)
 		}
-		if isFull := len(said) == 2 && strings.HasPrefix(said[1], "The folder holds more than 256 "+
-			"MiB with what it held before, so no server and no new PC takes it. "); isFull !=
-			(held > 255*mebibyte) {
+		isFull := len(said) == 2 && strings.HasPrefix(said[1], "The folder holds more than 256 "+
+			"MiB with what it held before, so no server and no new PC takes it. ")
+		if isFull != (held > 255*mebibyte) {
 			t.Errorf("after %d MiB desk says %q", held>>20, said)
 		}
 	}
 }
 
-// TestWhatTheHistoryHoldsCostsNothing is a large file with no room left: under another name, and once
+// TestWhatTheHistoryHoldsCostsNothing is a large file with no room left: under another name, and
+// once
 // it is put back after it was deleted.
 func TestWhatTheHistoryHoldsCostsNothing(t *testing.T) {
 	t.Parallel()
@@ -80,7 +85,8 @@ func TestWhatTheHistoryHoldsCostsNothing(t *testing.T) {
 	}
 }
 
-// TestALargeFileOfTheOthersKeepsItsVersions is one that bed has, in another version of the same size
+// TestALargeFileOfTheOthersKeepsItsVersions is one that bed has, in another version of the same
+// size
 // beside a new one: with no room for both the new one stays, and with room for none the folder says
 // which it is.
 func TestALargeFileOfTheOthersKeepsItsVersions(t *testing.T) {
@@ -88,8 +94,8 @@ func TestALargeFileOfTheOthersKeepsItsVersions(t *testing.T) {
 
 	for held, want := range map[int]string{
 		250 * mebibyte: "With video the folder would hold more than ",
-		253 * mebibyte: "Nothing leaves the folder, nor comes: it holds more than 10000 files and " +
-			"folders, or 256 MiB, with what it held before: each version of disk.img stays. ",
+		253 * mebibyte: "Nothing leaves the folder, nor comes: it holds more than 10000 files " +
+			"and folders, or 256 MiB, with what it held before: each version of disk.img stays. ",
 	} {
 		desk := house(t, "desk", "bed")[0]
 		desk.Write("disk.img", rough(t, 4*mebibyte))
@@ -106,7 +112,8 @@ func TestALargeFileOfTheOthersKeepsItsVersions(t *testing.T) {
 	}
 }
 
-// TestAFileTooLargeAloneHidesNoOther is one that no state takes, beside one that only the history has
+// TestAFileTooLargeAloneHidesNoOther is one that no state takes, beside one that only the history
+// has
 // no room for: both stay, each with its reason.
 func TestAFileTooLargeAloneHidesNoOther(t *testing.T) {
 	t.Parallel()
@@ -123,7 +130,8 @@ func TestAFileTooLargeAloneHidesNoOther(t *testing.T) {
 	}
 }
 
-// TestACommitOfWhatStaysHereIsTakenBack is one by hand with a large file, with no room left, and one
+// TestACommitOfWhatStaysHereIsTakenBack is one by hand with a large file, with no room left, and
+// one
 // of a word: only the first is refused.
 func TestACommitOfWhatStaysHereIsTakenBack(t *testing.T) {
 	t.Parallel()
@@ -141,14 +149,15 @@ func TestACommitOfWhatStaysHereIsTakenBack(t *testing.T) {
 	desk.means("a video")
 	desk.goes()
 	said := says(desk.looks())
-	if desk.hands("video") || len(said) == 0 || !strings.Contains(said[0], "would stay with each of "+
-		"your devices for good, and it holds more than 10000 files and folders, or 256 MiB, with what "+
-		"it held before. ") {
+	want := "would stay with each of your devices for good, and it holds more than 10000 files " +
+		"and folders, or 256 MiB, with what it held before. "
+	if desk.hands("video") || len(said) == 0 || !strings.Contains(said[0], want) {
 		t.Fatalf("desk says %q", said)
 	}
 }
 
-// TestACopyIsWeighedAsItIsPacked is a log of some MiB with a line more each time: Git keeps each version
+// TestACopyIsWeighedAsItIsPacked is a log of some MiB with a line more each time: Git keeps each
+// version
 // whole, and a copy holds little more than one.
 func TestACopyIsWeighedAsItIsPacked(t *testing.T) {
 	t.Parallel()
@@ -170,8 +179,7 @@ func TestACopyIsWeighedAsItIsPacked(t *testing.T) {
 	desk.Write("video", rough(t, 5*mebibyte))
 	desk.goes()
 	if said := desk.looks(); !desk.hands("video") {
-		now, _ := os.ReadFile(place)
-		t.Fatalf("it knows %s, and says %+v", now, said)
+		t.Fatalf("it says %+v", said)
 	}
 }
 

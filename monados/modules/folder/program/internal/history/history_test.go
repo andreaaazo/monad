@@ -320,6 +320,35 @@ func TestCountsWhatTheHistoryHolds(t *testing.T) {
 	}
 }
 
+// TestCountsAgainWhatItDoesNotKnow is what was known of another history, as of one begun again, or
+// of
+// none that reads: all of it is counted.
+func TestCountsAgainWhatItDoesNotKnow(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	device.Write("noise", noise(t))
+	change := sign(t, kept, "one")
+	place := filepath.Join(device.State, "history")
+	for _, known := range []string{
+		`{"change":"` + strings.Repeat("a", 64) + `","kept":1}`, "", "{}", "torn {",
+	} {
+		trial.Fill(t, place, map[string]string{"past.json": known})
+		if _, err := kept.Past(t.Context()); err != nil {
+			t.Errorf("after %q: %v", known, err)
+		}
+		content, err := os.ReadFile(filepath.Join(place, "past.json"))
+		var now struct {
+			Change string `json:"change"`
+			Kept   int    `json:"kept"`
+		}
+		if failed := errors.Join(err, json.Unmarshal(content, &now)); failed != nil ||
+			now.Change != change || now.Kept < 2<<20 {
+			t.Errorf("after %q it knows %s: %v", known, content, failed)
+		}
+	}
+}
+
 // TestRefusesALinkBesideTheStore is one that no build of Nix leaves.
 func TestRefusesALinkBesideTheStore(t *testing.T) {
 	t.Parallel()

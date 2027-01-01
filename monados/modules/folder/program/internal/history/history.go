@@ -63,6 +63,7 @@ const (
 	logs        = "log"
 	moveName    = "update-ref"
 	names       = "--name-only"
+	noNames     = "--no-object-names"
 	noTags      = "--no-tags"
 	noTrace     = "--no-write-fetch-head"
 	objects     = "objects"

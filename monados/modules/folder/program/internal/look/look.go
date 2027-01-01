@@ -416,25 +416,26 @@ func kept(aside string, files []string) []notice.Notice {
 
 // large names the files that stay here, as with them no other device would take the folder.
 func large(stays *history.Left) []notice.Notice {
-	var said []notice.Notice
 	alone := slices.DeleteFunc(slices.Clone(stays.Large), func(file string) bool {
 		return slices.Contains(stays.Past, file)
 	})
-	for _, one := range []struct {
-		past  string
-		files []string
-	}{{files: alone}, {files: stays.Past, past: withPast}} {
-		if len(one.files) > 0 {
-			said = append(said, notice.Notice{
-				Files: one.files, Kind: notice.Left,
-				Text: "With " + few(one.files) + " the folder would hold more than 256 MiB" + one.past +
-					", and no other device would take it: that stays here, and the rest goes on. " +
-					"Move it out of the folder",
-			})
-		}
+
+	return slices.Concat(staying(alone, ""), staying(stays.Past, withPast))
+}
+
+// staying is what is said of these files, or nothing.
+func staying(files []string, past string) []notice.Notice {
+	if len(files) == 0 {
+		return nil
 	}
 
-	return said
+	return []notice.Notice{{
+		Files: files,
+		Kind:  notice.Left,
+		Text: "With " + few(files) + " the folder would hold more than 256 MiB" + past +
+			", and no other device would take it: that stays here, and the rest goes on. Move it " +
+			"out of the folder",
+	}}
 }
 
 // outgrown says that no copy of the folder can be made any more, and what ends that.
@@ -444,10 +445,11 @@ func outgrown(bytes int) []notice.Notice {
 	}
 
 	return []notice.Notice{{
-		Kind: notice.Refused, Text: "The folder holds more than 256 MiB with what it held before, so " +
-			"no server and no new PC takes it. Your PCs keep alike, and a large file stays where it " +
-			"is. A file that is deleted stays in the history: only one begun again on all of your " +
-			"PCs is small, and no command does that yet",
+		Kind: notice.Refused,
+		Text: "The folder holds more than 256 MiB with what it held before, so no server and no " +
+			"new PC takes it. Your PCs keep alike, and a large file stays where it is. A file " +
+			"that is deleted stays in the history: only one begun again on all of your PCs is " +
+			"small, and no command does that yet",
 	}}
 }
 
