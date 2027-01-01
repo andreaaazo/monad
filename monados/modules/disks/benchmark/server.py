@@ -167,6 +167,7 @@ def format_and_measure(
 def start(machine: QemuMachine) -> dict[str, Any]:
     machine.start()
     machine.wait_for_unit("multi-user.target")
+    machine.succeed("dmesg | grep 'early_memtest: # of tests: 1'")
     machine.succeed(TRUE_CLOCK)
     data: dict[str, Any] = json.loads(
         machine.succeed("cat /etc/benchmark.json")
@@ -179,10 +180,7 @@ def start(machine: QemuMachine) -> dict[str, Any]:
         f"dd if=/dev/urandom of=/dev/disk/by-partuuid/{data['stick']}"
         " bs=1M count=1",
         "mkdir /run/data",
-        "mount -t tmpfs -o size=100% tmpfs /run/data",
-        "dd if=/dev/zero of=/run/data/touched bs=1M"
-        " count=$(awk '/^MemAvailable/{print int($2 / 1024) - 512}'"
-        " /proc/meminfo); rm /run/data/touched",
+        "mount -t tmpfs -o size=1G tmpfs /run/data",
         f"cp --archive {data['programs']} /run/data/programs",
     )
     return data

@@ -173,8 +173,8 @@ What the layouts share, and the one of a workstation. Its parts:
   - large file, the median of three reads, CPU per GiB: the cipher, its sectors
     and queues, `xxhash`.
 - The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
-- The NVMe is memory, slow when first written: `disks` empties each before a format (in CI ten rows of 32
-  were slow, now none); `disks-server` touches it, and turns the order.
+- The NVMe is memory, slow when first written: `disks` empties each before a format (ten rows of 32 in CI were
+  slow, now none); in `disks-server` the kernel writes it, by `memtest=1`, and the order turns.
 - It fails past `LIMITS`, or under `AT_LEAST`: the random writes of a laptop (worst of 76 runs, 1.35), a
   game left whole, which its space hardly tells (simulated).
 - `task bench:disks-server`, 30-82 minutes: the server, by the clock of the processor (`benchmarks/clock.py`). An
