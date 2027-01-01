@@ -10,10 +10,12 @@
 package history
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -100,6 +102,21 @@ var (
 	// ErrOther says that the folder has a history that is not this one.
 	ErrOther = errors.New("this folder already has a Git history of its own: move it away")
 )
+
+// mostFiles and mostBytes are what a state of the folder holds at most: a copy for the others, and
+// one for a stick, take no more.
+const (
+	mostFiles = 10_000
+	mostBytes = 256 << 20
+)
+
+// Left is what Here leaves out of the folder, and no other device gets.
+type Left struct {
+	// Links are the ones into the store of Nix, as a build leaves one where it is typed.
+	Links []string
+	// Large are the files with which the folder would hold more than the others take.
+	Large []string
+}
 
 // LinkError names a link of the folder, which would lead nowhere on another device.
 type LinkError struct {
@@ -288,8 +305,8 @@ func (history *History) Here(ctx context.Context) (string, error) {
 		".", ":(exclude,top)" + copied, ":(exclude,glob)**/" + place.Draft + "*",
 		":(exclude,glob)**/" + place.Draft + "*/**",
 	}
-	for _, link := range left {
-		words = append(words, ":(exclude,top,literal)"+link)
+	for _, file := range slices.Concat(left.Links, left.Large) {
+		words = append(words, ":(exclude,top,literal)"+file)
 	}
 
 	var tree string
@@ -309,13 +326,20 @@ func (history *History) Here(ctx context.Context) (string, error) {
 	return tree, nil
 }
 
-// Left is each link into the store of Nix, as a build leaves one where it is typed: it holds
-// nothing of the owner. Any other thing that is no plain file is refused, and so is a link in
-// the place of what the others have: left out, it would take that from them.
-func (history *History) Left(ctx context.Context) ([]string, error) {
-	links, err := history.linked()
-	if err != nil || len(links) == 0 {
+// Left is what Here leaves out. Any thing that is no plain file is refused, but a link into the store
+// of Nix, and so is one in the place of what the others have: left out, it would take that from
+// them. For the same reason a file that they have is never too large.
+func (history *History) Left(ctx context.Context) (*Left, error) {
+	links, sizes, err := history.walked()
+	if err != nil {
 		return nil, err
+	}
+	sum := 0
+	for _, size := range sizes {
+		sum += size
+	}
+	if len(links) == 0 && sum <= mostBytes {
+		return &Left{}, nil
 	}
 	given, err := history.held(ctx)
 	if err != nil {
@@ -327,7 +351,7 @@ func (history *History) Left(ctx context.Context) ([]string, error) {
 		}
 	}
 
-	return links, nil
+	return &Left{Large: larger(sizes, sum, given), Links: links}, nil
 }
 
 // Midway says whether the owner is in the middle of a merge, or of the like: what the
@@ -417,11 +441,12 @@ func (history *History) held(ctx context.Context) ([]string, error) {
 	return history.Files(ctx, shared)
 }
 
-// linked is each link of the folder, once nothing else there is no plain file.
-func (history *History) linked() ([]string, error) {
-	var links []string
+// walked is each link of the folder, and how many bytes each file holds. A thing that is neither, nor a
+// folder, is refused.
+func (history *History) walked() (links []string, sizes map[string]int, err error) {
+	sizes = make(map[string]int)
 
-	err := fs.WalkDir(os.DirFS(history.folder), ".", func(
+	err = fs.WalkDir(os.DirFS(history.folder), ".", func(
 		file string, entry fs.DirEntry, err error,
 	) error {
 		switch {
@@ -432,13 +457,37 @@ func (history *History) linked() ([]string, error) {
 		case path.Base(file) == pointer && file != pointer,
 			!entry.IsDir() && !entry.Type().IsRegular():
 			return fmt.Errorf(about, file, ErrFile)
+		case !entry.IsDir() && !IsLeft(file) && !strings.HasPrefix(file+"/", pointer+"/"):
+			state, stateErr := entry.Info()
+			if stateErr == nil {
+				sizes[file] = int(state.Size())
+			}
 		default:
 		}
 
 		return nil
 	})
 
-	return links, err
+	return links, sizes, err
+}
+
+// larger is the files to leave out, the largest first, until the rest is no more than the others take:
+// none of those that they have.
+func larger(sizes map[string]int, sum int, given []string) []string {
+	var large []string
+	for _, file := range slices.SortedFunc(maps.Keys(sizes), func(one, other string) int {
+		return cmp.Or(cmp.Compare(sizes[other], sizes[one]), cmp.Compare(one, other))
+	}) {
+		if sum <= mostBytes {
+			break
+		}
+		if !slices.Contains(given, file) {
+			large, sum = append(large, file), sum-sizes[file]
+		}
+	}
+	slices.Sort(large)
+
+	return large
 }
 
 // ofBuild refuses a link that no build left, and one in the place of what was given.

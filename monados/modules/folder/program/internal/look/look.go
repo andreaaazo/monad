@@ -234,8 +234,34 @@ func (look *Look) ready(ctx context.Context, change *change) ([]notice.Notice, e
 	if err != nil || len(asked) > 0 {
 		return asked, err
 	}
+	heavy, err := look.heavy(ctx, change.tips)
+	if err != nil || len(heavy) > 0 {
+		return heavy, err
+	}
 
 	return look.waits(ctx, seen, change)
+}
+
+// brief is how much of the name of a change a person reads.
+const brief = 12
+
+// heavy says which commit by hand no other device would take, and how to have the files without it.
+func (look *Look) heavy(ctx context.Context, tips *history.Tips) ([]notice.Notice, error) {
+	change, why, err := look.History.Heavy(ctx, tips)
+	if err != nil || change == "" {
+		return nil, err
+	}
+	back := "git reset --soft " + history.Shared
+	if tips.Shared == "" {
+		back = "git update-ref -d HEAD"
+	}
+
+	return []notice.Notice{{
+		Kind: notice.Refused, Text: "Nothing leaves the folder: of your commits by hand, " +
+			change[:brief] + " would stay with each of your devices for good, and " +
+			why.Error() + ". To have your files as they are, and none of those commits, type in " +
+			"the folder: " + back,
+	}}, nil
 }
 
 // trades gives the others what is ready here, unless the folder waits for one of the names,
@@ -316,13 +342,13 @@ func (look *Look) whole(ctx context.Context, tips *history.Tips) ([]notice.Notic
 	if err != nil {
 		return nil, err
 	}
-	links, err := look.History.Left(ctx)
+	stays, err := look.History.Left(ctx)
 	if err != nil {
 		return nil, err
 	}
 	said, err := look.weigh(ctx, tips, here)
 
-	return append(said, left(links)...), err
+	return slices.Concat(said, left(stays.Links), large(stays.Large)), err
 }
 
 // Fail says, in place of what the last look had to say, that this one failed.
@@ -367,6 +393,19 @@ func kept(aside string, files []string) []notice.Notice {
 	return []notice.Notice{{
 		Files: files, Kind: notice.Kept,
 		Text: text + "git update-ref -d " + history.Aside + " " + aside,
+	}}
+}
+
+// large names the files that stay here, as with them no other device would take the folder.
+func large(files []string) []notice.Notice {
+	if len(files) == 0 {
+		return nil
+	}
+
+	return []notice.Notice{{
+		Files: files, Kind: notice.Left,
+		Text: "With " + few(files) + " the folder would hold more than 256 MiB, and no other device " +
+			"would take it: that stays here, and the rest goes on. Move it out of the folder",
 	}}
 }
 

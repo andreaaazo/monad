@@ -225,7 +225,7 @@ func TestLeavesOutWhatABuildLeft(t *testing.T) {
 			t.Fatalf("the others are given %v: %v", added, err)
 		}
 	}
-	if found, err := kept.Left(t.Context()); err != nil || !slices.Equal(found, left) {
+	if found, err := kept.Left(t.Context()); err != nil || !slices.Equal(found.Links, left) {
 		t.Fatalf("a build left %v, not %v: %v", found, left, err)
 	}
 }

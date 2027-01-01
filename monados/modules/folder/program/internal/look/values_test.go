@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -208,6 +209,56 @@ func TestAFolderThatNoOtherTakesSaysSo(t *testing.T) {
 	if said = bed.hears(desk); len(said) != 1 || !strings.HasPrefix(said[0].Text,
 		"A change of desk is not taken yet: it holds more than 10000 files") {
 		t.Fatalf("of two halves bed says %.500v", said)
+	}
+}
+
+// TestALargeFileStaysHere is a film that the owner put in the folder: it leaves for nobody, and the rest
+// goes on both ways. Once it is a commit by hand, nothing leaves until the line takes that back.
+func TestALargeFileStaysHere(t *testing.T) {
+	t.Parallel()
+
+	const film = "people/alice/a film.mkv"
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	desk.Write(film, "")
+	if err := os.Truncate(filepath.Join(desk.Folder, film), 1<<28); err != nil {
+		t.Fatal(err)
+	}
+	desk.edits(person, "k1 = 1", "k1 = desk")
+	desk.goes()
+	said := desk.looks()
+	if len(said) != 1 || said[0].Kind != notice.Left || !strings.HasPrefix(said[0].Text,
+		"With 'people/alice/a film.mkv' the folder would hold more than 256 MiB, ") {
+		t.Fatalf("desk says %+v", said)
+	}
+	bed.hears(desk)
+	bed.goes()
+	bed.edits(person, "k2 = 2", "k2 = bed")
+	bed.goes()
+	desk.hears(bed)
+	desk.goes()
+	if bed.is(film) || !desk.is(film) || !bed.holds(person, "k1 = desk") ||
+		!desk.holds(person, "k2 = bed") {
+		t.Fatalf("the film is on bed %v, on desk %v", bed.is(film), desk.is(film))
+	}
+
+	desk.means("a film")
+	desk.edits(person, "k3 = 3", "k3 = desk")
+	desk.goes()
+	said = desk.looks()
+	if len(said) < 2 || !strings.HasSuffix(said[0].Text, "the largest in "+film+". To have your files "+
+		"as they are, and none of those commits, type in the folder: git reset --soft "+shared) {
+		t.Fatalf("with a commit of it desk says %+v", said)
+	}
+	desk.shell(said[0].Text, "in the folder: ")
+	desk.Delete(film)
+	desk.goes()
+	if said = desk.looks(); len(said) > 0 || desk.Git("log", "--all", "--format=%H", "--", film) != "" {
+		t.Fatalf("with the film gone desk says %+v", said)
+	}
+	if bed.hears(desk); !alike(desk, bed) || !bed.holds(person, "k3 = desk") {
+		t.Fatal("bed has not what desk wrote")
 	}
 }
 
