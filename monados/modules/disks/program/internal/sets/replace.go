@@ -80,6 +80,9 @@ func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device stri
 		Failed: time.Time{}, void: nil, Beside: nil, Drawn: "", New: device, Old: dead, Start: "",
 	}
 	kept := machine.takeover(layout)
+	if kept != nil && errors.Is(kept.void, errNewer) {
+		return refuse(forgotten, kept.void, layout.Resume.Result)
+	}
 	if kept != nil && kept.void == nil && kept.New == device {
 		asked.Start, asked.Drawn, asked.Beside = kept.Start, kept.Drawn, kept.Beside
 	}

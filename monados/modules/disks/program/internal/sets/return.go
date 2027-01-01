@@ -74,7 +74,7 @@ type returning struct {
 	heard    map[string]*witness
 	read     map[string][]string
 	listed   map[string]string
-	rolls    map[string]roll
+	rolls    map[string]*roll
 	late     []string
 	left     []leaving
 	mute     []string
@@ -175,10 +175,7 @@ func (run *returning) awaitsRead(array string) bool {
 func (run *returning) back(
 	ctx context.Context, held *part, heard answer, legs []*part,
 ) error {
-	doubt, readErr := error(nil), heard.failure
-	if readErr == nil {
-		doubt, readErr = run.weighs(ctx, held, heard.said)
-	}
+	doubt, readErr := run.weighs(ctx, held, heard)
 	stays, ways := held.Name+" stays out of "+held.array+", as it is: ", run.ways(legs)
 	switch {
 	case run.blank(held, readErr):
@@ -223,19 +220,25 @@ func (held *part) byHand() string {
 }
 
 func (run *returning) doubt(
-	ctx context.Context, held *part, said map[string]string,
+	ctx context.Context, held *part, heard answer,
 ) (doubt, failure error) {
 	left, failure := run.leg(ctx, held.Name)
-	if failure != nil {
+	switch {
+	case errors.Is(failure, halves.ErrErased) && run.entering(ctx, held):
+		return run.readFirst(held.array), nil
+	case failure != nil:
 		run.hush(held.Disk, failure)
 
 		return nil, failure
+	case heard.failure != nil:
+		return nil, heard.failure
+	default:
 	}
 	doubt, failure = run.judge(ctx, held, left)
 	if failure != nil || !left.Spare() || doubt != nil && !errors.Is(doubt, errPending) {
 		return doubt, failure
 	}
-	sign, failure := run.signs(ctx, held, left, said)
+	sign, failure := run.signs(ctx, held, left, heard.said)
 
 	return cmp.Or(sign, doubt), failure
 }
@@ -264,12 +267,24 @@ func (run *returning) enter(ctx context.Context, held *part) error {
 		return noteErr
 	}
 	addErr := run.add(ctx, run.machine, held)
-	delete(run.rolls, held.array)
+	if now := run.rolls[held.array]; now != nil {
+		run.rolls[held.array] = now.without(held.Name)
+	}
 	if addErr != nil || held.spare {
 		return addErr
 	}
 
 	return errors.Join(run.seats(ctx, held), run.asksBack(ctx, held))
+}
+
+// entering says that an add was giving a leg to its array when the power went. It was proven to
+// hold no write of its own before that add, and md wrote none on one whose superblock mdadm had
+// just erased: only the last good copy of a block may still be there, so the read goes first.
+func (run *returning) entering(ctx context.Context, held *part) bool {
+	run.calls(ctx)
+	now := run.rolls[held.array]
+
+	return held.read.Unit != "" && now != nil && slices.Contains(now.enters, held.Name)
 }
 
 func (run *returning) every(ctx context.Context, layout *Layout, marked bool) error {
@@ -603,11 +618,16 @@ func (run *returning) ways(legs []*part) string {
 	return unopen
 }
 
-// weighs holds back a disk that could come back, while a copy of the data waits for an answer.
+// weighs holds back a disk that could come back, while a copy of the data waits for an answer. One
+// that was entering is read even when mdadm finds no superblock on it.
 func (run *returning) weighs(
-	ctx context.Context, held *part, said map[string]string,
+	ctx context.Context, held *part, heard answer,
 ) (doubt, failure error) {
-	doubt, failure = run.doubt(ctx, held, said)
+	if heard.failure != nil &&
+		(errors.Is(heard.failure, errSilent) || !run.entering(ctx, held)) {
+		return nil, heard.failure
+	}
+	doubt, failure = run.doubt(ctx, held, heard)
 	if run.waits && failure == nil && (doubt == nil || errors.Is(doubt, errPending)) {
 		run.held = append(run.held, held.Name)
 
