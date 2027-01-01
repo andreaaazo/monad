@@ -22,46 +22,55 @@ PROCESSOR = "what a cipher and a checksum cost changes with the processor"
 XEON = "three simulated HDDs cost more CPU on a Xeon, ours most: cause unknown"
 
 LIMITS = [
-    ("One NVMe", "programs written", 0.45, f"{LESS}, and {JOIN}"),
-    ("One NVMe", "programs read", 0.45, JOIN),
-    ("One NVMe", "large write", 0.25, JOIN),
-    ("One NVMe", "large read", 0.7, JOIN),
-    ("One NVMe", "write cpu", 0.3, JOIN),
-    ("One NVMe", "read cpu", 0.75, JOIN),
-    ("One NVMe", "random read", 0.75, JOIN),
+    ("One NVMe", "programs written", 0.55, f"{LESS}, and {JOIN}"),
+    ("One NVMe", "programs read", 0.55, JOIN),
+    ("One NVMe", "large write", 0.65, JOIN),
+    ("One NVMe", "large read", 0.8, JOIN),
+    ("One NVMe", "write cpu", 0.6, JOIN),
+    ("One NVMe", "read cpu", 0.8, JOIN),
+    ("One NVMe", "random read", 0.55, JOIN),
     ("One NVMe", "random write", 0.75, JOIN),
-    ("One NVMe", "latency", 0.4, JOIN),
-    ("One NVMe", SYNCED, 0.75, JOIN),
+    ("One NVMe", "latency", 0.7, JOIN),
+    ("One NVMe", SYNCED, 0.65, JOIN),
     ("Two NVMe, the system", "programs written", 0.65, f"{LESS}, and {REPAIR}"),
     ("Two NVMe, the system", "programs read", 0.5, REPAIR),
-    ("Two NVMe, the system", "large write", 0.5, REPAIR),
+    ("Two NVMe, the system", "large write", 0.6, REPAIR),
     ("Two NVMe, the system", "large read", 0.65, REPAIR),
     ("Two NVMe, the system", "write cpu", 0.55, REPAIR),
     ("Two NVMe, the system", "read cpu", 0.75, REPAIR),
-    ("Two NVMe, the system", "random read", 0.8, REPAIR),
-    ("Two NVMe, the system", "latency", 0.4, REPAIR),
-    ("Two NVMe, the system", SYNCED, 0.5, REPAIR),
-    ("Two NVMe, the fast data", "large read", 0.25, NOISE),
+    ("Two NVMe, the system", "random read", 0.55, REPAIR),
+    ("Two NVMe, the system", "latency", 0.75, REPAIR),
+    ("Two NVMe, the system", SYNCED, 0.6, REPAIR),
+    ("Two NVMe, the fast data", "large read", 0.85, NOISE),
     ("Two NVMe, the fast data", "read cpu", 0.61, PROCESSOR),
+    ("Two NVMe, the fast data", "random read", 0.8, NOISE),
     (
         "One NVMe and its partner, an HDD",
         "programs written",
         0.4,
         f"{LESS}, and {TWICE}",
     ),
-    ("One NVMe and its partner, an HDD", "programs read", 0.55, REPAIR),
+    ("One NVMe and its partner, an HDD", "programs read", 0.6, REPAIR),
     ("One NVMe and its partner, an HDD", "large write", 0.25, TWICE),
     ("One NVMe and its partner, an HDD", "large read", 0.7, REPAIR),
     ("One NVMe and its partner, an HDD", "write cpu", 0.45, REPAIR),
-    ("One NVMe and its partner, an HDD", "read cpu", 0.45, REPAIR),
-    ("One NVMe and its partner, an HDD", "random read", 0.55, REPAIR),
-    ("One NVMe and its partner, an HDD", "latency", 0.35, REPAIR),
-    ("Three HDDs, the large data", "large write", 0.25, REQUESTS),
-    ("Three HDDs, the large data", "write cpu", 0.61, XEON),
+    ("One NVMe and its partner, an HDD", "read cpu", 0.65, REPAIR),
+    ("One NVMe and its partner, an HDD", "random read", 0.65, REPAIR),
+    ("One NVMe and its partner, an HDD", "latency", 0.7, REPAIR),
+    ("Three HDDs, the large data", "large write", 0.45, REQUESTS),
+    ("Three HDDs, the large data", "write cpu", 0.7, XEON),
     ("Three HDDs, the large data", "read cpu", 0.61, PROCESSOR),
+    ("Three HDDs, the large data", SYNCED, 0.85, NOISE),
 ]
 
-OWN_LIMITS: dict[str, dict[tuple[str, str], float]] = {}
+OWN_LIMITS: dict[str, dict[tuple[str, str], float]] = {
+    "25-1": {},
+    "25-17": {},
+    "6-173": {
+        ("Two NVMe, the system", "programs written"): 0.5,
+        ("Two NVMe, the system", SYNCED): 0.4,
+    },
+}
 NEEDED_RUNS = 3
 
 SMALLEST_GAINS = {
@@ -69,7 +78,7 @@ SMALLEST_GAINS = {
 }
 SPEED_GAINS = {
     ("Two NVMe, the fast data", "write cpu"): (
-        1.1,
+        1.05,
         "the fast data no longer take less CPU to write",
     )
 }

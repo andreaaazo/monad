@@ -64,9 +64,19 @@ LABELS_OF_2026 = {
 }
 HISTORY = Path(history.__file__).parent / "results/disks-server.jsonl"
 DECIDED = {
+    ("One NVMe", "random read"): 0.55,
+    ("One NVMe", "random write"): 0.75,
+    ("One NVMe", limits.SYNCED): 0.65,
+    ("Two NVMe, the system", "large read"): 0.65,
+    ("Two NVMe, the system", "read cpu"): 0.75,
+    ("Two NVMe, the system", "random read"): 0.55,
     ("Two NVMe, the fast data", "read cpu"): 0.61,
+    ("Two NVMe, the fast data", "random read"): 0.8,
+    ("One NVMe and its partner, an HDD", "programs written"): 0.4,
+    ("One NVMe and its partner, an HDD", "large read"): 0.7,
     ("Three HDDs, the large data", "write cpu"): 0.61,
     ("Three HDDs, the large data", "read cpu"): 0.61,
+    ("Three HDDs, the large data", limits.SYNCED): 0.85,
 }
 WITH_NO_RUN = {"none: no run yet", "the runs of 2026"}
 STALE = (
@@ -325,11 +335,11 @@ class WhereEachLimitComesFrom(unittest.TestCase):
         for title, key, costs in (
             (one, "read cpu", {1: (0, 0), 1.3: (25, 5), 1.6: (25, 8)}),
             (two, "read cpu", {1: (0, 0), 1.3: (25, 0), 1.6: (25, 5)}),
-            (one, limits.SYNCED, {1: (0, 0), 1.3: (25, 8), 1.6: (25, 8)}),
+            (one, limits.SYNCED, {1: (0, 0), 1.3: (16, 8), 1.6: (25, 8)}),
             (
                 two,
                 limits.SYNCED,
-                {1: (0, 0), 1.3: (0, 0), 1.6: (24, 2), 2: (25, 7)},
+                {1: (0, 0), 1.3: (24, 0), 1.6: (25, 2), 2: (25, 7)},
             ),
         ):
             less = limits.ALL_MEASURES[key][2] == "less"
@@ -376,7 +386,7 @@ class WhereEachLimitComesFrom(unittest.TestCase):
                     self.assertAlmostEqual(share / kept, 1, delta=0.02)
 
     def test_an_origin_reads_only_its_runs(self) -> None:
-        cell = ("One NVMe", "random read")
+        cell = ("One NVMe", "large read")
         first = {f"{n} EPYC": 1.0 for n in range(5)}
         runs = {**first, "5 EPYC": 0.8, "6 EPYC": 0.8, "7 EPYC": 0.8}
         for origin, given, limit in (
