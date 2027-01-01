@@ -55,7 +55,7 @@ func IsFar(address string) bool {
 func (carrier *Carrier) now(among *among) (*moment, error) {
 	now := &moment{sealed: among.sealed()}
 	content, err := os.ReadFile(filepath.Join(carrier.Run, since))
-	if err != nil || json.Unmarshal(content, &now.visits) != nil {
+	if err != nil || json.Unmarshal(content, &now.visits) != nil || now.visits == nil {
 		now.visits = make(map[string]*visit)
 	}
 	now.links, err = tunnel.Links(carrier.Root)
@@ -68,7 +68,7 @@ func (carrier *Carrier) now(among *among) (*moment, error) {
 
 // begins notes the servers of a round before it visits them: one that ends the round, or a disk
 // that keeps nothing of it, does not start it again at each look. Until its visit ends well, each
-// has nothing of this machine.
+// has nothing of this machine, also for a round that is killed.
 func (round *round) begins(servers []other) error {
 	for _, server := range servers {
 		round.now.visits[server.name] = &visit{
@@ -77,7 +77,12 @@ func (round *round) begins(servers []other) error {
 		round.last.answer(server.name).Left = ""
 	}
 
-	return write(filepath.Join(round.Run, since), round.now.visits)
+	err := write(filepath.Join(round.Run, since), round.now.visits)
+	if err != nil {
+		return err
+	}
+
+	return round.keeps(round.last)
 }
 
 // dues are the servers that a round visits: each at home that has a way, and one away when it is

@@ -63,7 +63,8 @@ func (round *round) serve(ctx context.Context, server *other) error {
 	}
 	for _, file := range come {
 		takeErr := round.take(ctx, server, &file)
-		round.owed = round.owed || takeErr != nil
+		_, opened := round.last.Done[file.name]
+		round.owed = round.owed || !opened
 		if unkept(takeErr) {
 			err = errors.Join(err, takeErr)
 		}

@@ -1365,6 +1365,7 @@ func TestSaysThatNoWayLeadsToAServer(t *testing.T) {
 
 	pcs, server := served(t, desk, lap)
 	one := pcs[desk]
+	one.links(wired)
 	way := one.by.Way
 	address := netip.MustParseAddrPort(server.at).Addr().String()
 	last := time.Now().Add(-8 * 24 * time.Hour).Format(time.DateOnly)

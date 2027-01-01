@@ -25,6 +25,7 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/tunnel"
 )
 
 const (
@@ -276,7 +277,7 @@ type round struct {
 	now   *moment
 	// Gives is what a server has once its visit ends well, or nothing when no file was made.
 	gives string
-	// Owed says that a file of another device did not come from the server of this visit.
+	// Owed says that a file of another device did not open in this visit, whoever is to blame.
 	owed bool
 }
 
@@ -364,16 +365,19 @@ func (carrier *Carrier) low() error {
 	return nil
 }
 
-// silent is each server that carries nothing for this device, or spoils what it has.
+// silent is each server that carries nothing for this device, or spoils what it has. That no way
+// leads to one is said only of a machine that is on some network.
 func (carrier *Carrier) silent(ctx context.Context, among *among, last *carried) []notice.Notice {
 	var said []notice.Notice
 
+	links, err := tunnel.Links(carrier.Root)
+	isOn := err == nil && len(links) > 0
 	for _, server := range among.servers {
 		found, astray := last.Servers[server.name], ""
 		if found == nil {
 			found = &answer{}
 		}
-		if !carrier.Way(ctx, server.Address) {
+		if isOn && !carrier.Way(ctx, server.Address) {
 			astray = carrier.astray(server.Address)
 		}
 		for _, text := range found.fails(server.name, astray, among.marks) {
@@ -541,7 +545,7 @@ func (answer *answer) text(name, astray string) string {
 	case answer.Losses > 1 && !answer.Missed:
 		return name + " takes the file of this machine, and has it no more a little later, since " +
 			answer.Lost.Format(time.DateOnly) + "." + broken
-	case answer.Missed && answer.Closed:
+	case answer.Missed && answer.Closed && astray == "":
 		return name + " does not let this machine in yet, so it carries the folder for the " +
 			"others alone. From a machine that it lets in, update it: \"Update a Server\" of " +
 			"monados/README.md says how."

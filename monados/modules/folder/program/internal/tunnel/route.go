@@ -16,11 +16,17 @@ import (
 	"strings"
 )
 
-// Refused is the flag of a route that leads nowhere.
-const refused = 0x200
+const (
+	// Gated and refused are the flags of a route through a gateway, and of one that leads nowhere.
+	gated   = 0x002
+	refused = 0x200
+	// Widest is the least of an address by which a network is one: none at home is larger.
+	widest = 8
+)
 
-// Networks are those that this machine has a route to, of its cards or of a tunnel of its own, but
-// for the way out that leads anywhere. The root is the one of the system.
+// Networks are those that a card of this machine is on, a tunnel of its own too. One behind a gateway
+// is none: any network that gives an address may say that it leads there. Nor is a way out that leads
+// anywhere, or to half of it. The root is the one of the system.
 func Networks(root string) []netip.Prefix {
 	const fourth, sixth, flags4, flags6 = "proc/net/route", "proc/net/ipv6_route", 3, 8
 
@@ -48,7 +54,7 @@ func routes(
 		}
 		told, flagsErr := strconv.ParseUint(words[flags], 16, 32)
 		network, isOne := reads(words)
-		if flagsErr == nil && told&refused == 0 && isOne && network.Bits() > 0 {
+		if flagsErr == nil && told&(gated|refused) == 0 && isOne && network.Bits() >= widest {
 			found = append(found, network)
 		}
 	}
