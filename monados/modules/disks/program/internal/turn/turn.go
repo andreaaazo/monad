@@ -38,24 +38,28 @@ func Disks(root string) (holder string, failure error) {
 	return ask(root, disks)
 }
 
-// Take gives the turn to this program until it ends, or names the one that has it: another
-// change of the disks of root, or an update.
-func Take(root string) (holder string, failure error) {
+// Take gives the turn to this program until it lets it go or ends, or names the one that has it:
+// another change of the disks of root, or an update. Refused, it holds nothing.
+func Take(root string) (letGo func() error, holder string, failure error) {
 	name := filepath.Join(root, disks)
 	makeErr := os.MkdirAll(filepath.Dir(name), private)
 	if makeErr != nil {
-		return "", makeErr
+		return nil, "", makeErr
 	}
 	held, openErr := syscall.Open(name, syscall.O_CREAT|syscall.O_RDONLY|syscall.O_CLOEXEC, secret)
 	if openErr != nil {
-		return "", &os.PathError{Op: "open", Path: name, Err: openErr}
+		return nil, "", &os.PathError{Op: "open", Path: name, Err: openErr}
 	}
-	holder, lockErr := lock(root, held, syscall.LOCK_EX)
-	if holder != "" || lockErr != nil {
-		return holder, lockErr
+	holder, failure = lock(root, held, syscall.LOCK_EX)
+	if holder == "" && failure == nil {
+		holder, failure = ask(root, updates)
+	}
+	letGo = func() error { return errors.Join(free(held), syscall.Close(held)) }
+	if holder != "" || failure != nil {
+		return nil, holder, errors.Join(failure, letGo())
 	}
 
-	return ask(root, updates)
+	return letGo, "", nil
 }
 
 func ask(root, name string) (holder string, failure error) {
@@ -71,7 +75,12 @@ func ask(root, name string) (holder string, failure error) {
 		holder = ""
 	}
 
-	return holder, errors.Join(lockErr, asked.Close())
+	return holder, errors.Join(lockErr, free(int(asked.Fd())), asked.Close())
+}
+
+// free lets a lock go before its file closes, as a command about to start holds the file open too.
+func free(held int) error {
+	return syscall.Flock(held, syscall.LOCK_UN)
 }
 
 func lock(root string, held, kind int) (holder string, failure error) {
