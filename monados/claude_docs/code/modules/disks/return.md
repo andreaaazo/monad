@@ -42,6 +42,9 @@ the leg back, or why it stays out. It writes on no disk; `return-disks` does, fo
 - `return-disks` asks the disks out, all at once (`mute.md`), adds back each leg the rule lets in, and waits 5 seconds
   for its place: then `systemd-cryptsetup@fast`, ordered after it, opens the data. For one with no place, as when md
   copies another, `monad-disks-read` waits, then opens them, as for one back later: `opening.md`.
+- It reads each superblock once, for 15 seconds, by `dd iflag=direct`: md skips the cache. A disk in use counts when
+  `in_sync` before and after: md leaves that of a faulty one whole (`md_update_sb`). One unread is named, and fails
+  when no other vouches.
 - An old disk, or a spare caught as it took its place (`roll.md`), waits for `monad-disks-read`, unless two whole ones are in use: `read.md`. While a copy of
   `look --write` has no answer, none comes back, and one not open waits too: `write.md`.
 - The journal names one that stays out, and why, and one not open (`names.md`); `status` exits 1. The unit fails only

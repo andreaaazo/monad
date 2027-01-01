@@ -116,6 +116,28 @@ def cut_checks(machine: QemuMachine) -> None:
         answers(machine, 0)
 
 
+def queue_a_check(machine: QemuMachine) -> None:
+    unit = CHECKS["system"]
+    stamp = f"stamp-{unit.removesuffix('.service')}.timer"
+    machine.succeed(
+        "touch /persist/queued", f"systemctl start --no-block {unit}"
+    )
+    machine.wait_until_succeeds(
+        f"stat --format=%Y /var/lib/systemd/timers/{stamp} | grep -qx 1",
+        timeout=WAIT,
+    )
+    machine.succeed(
+        f"systemctl list-jobs | grep '{unit} *start *waiting' >/dev/null"
+    )
+
+
+def checks_in_its_turn(machine: QemuMachine) -> None:
+    machine.wait_until_succeeds(
+        "test /var/lib/monad-disks/md_system.json -nt /persist/queued",
+        timeout=WAIT,
+    )
+
+
 def cut_short(machine: QemuMachine) -> None:
     unit = SCRUBS[LARGE]
     machine.succeed(
@@ -126,7 +148,9 @@ def cut_short(machine: QemuMachine) -> None:
     machine.wait_until_succeeds(
         f"btrfs scrub status {LARGE} | grep running >/dev/null"
     )
+    queue_a_check(machine)
     machine.succeed("systemctl stop persist-large.mount")
+    checks_in_its_turn(machine)
     unhealthy(machine, f"not mounted at {LARGE}", " was cut\n")
     machine.succeed("systemctl start persist-large.mount")
     answers(machine, UNSCRUBBED, cut(unit))
@@ -139,10 +163,16 @@ def miss_a_disk(machine: QemuMachine) -> None:
     pull(machine, "c")
     machine.fail(start(unit))
     unhealthy(machine, "the disk is missing", " was cut\n")
+    machine.succeed(
+        r"systemd-run --slice='system-monad\x2ddisks\x2dreads.slice'"
+        " sleep infinity"
+    )
+    queue_a_check(machine)
     machine.shutdown()
 
     aside(machine, RENEWED)
     boot(machine)
+    checks_in_its_turn(machine)
     kept = (SCRUBS["/"], SCRUBS[FAST], *CHECKS.values())
     unhealthy(
         machine,
