@@ -7,15 +7,43 @@
   module,
   nixosSystem,
 }:
+let
+  usual = lib.importJSON ./facter.json;
+in
 {
   host ? import ./host.nix,
   person ? import ./person.nix,
-  cpus ? [ { features = [ "aes" ]; } ],
-  memoryBytes ? 1073741824,
+  cpus ? usual.hardware.cpu,
+  memoryBytes ? null,
   hardware ? { },
   virtualisation ? null,
   settings ? { },
 }:
+let
+  report =
+    usual
+    // {
+      hardware =
+        usual.hardware
+        // {
+          cpu = cpus;
+        }
+        // lib.optionalAttrs (memoryBytes != null) {
+          memory = [
+            {
+              resources = [
+                {
+                  type = "phys_mem";
+                  range = memoryBytes;
+                }
+              ];
+            }
+          ];
+        }
+        // hardware;
+    }
+    // lib.optionalAttrs (virtualisation != null) { inherit virtualisation; };
+in
 nixosSystem {
   modules = [
     module
@@ -24,35 +52,11 @@ nixosSystem {
       monad.host = {
         name = "example";
         recipient = null;
-        facter = builtins.toFile "facter.json" (
-          builtins.toJSON (
-            {
-              version = 1;
-              system = "x86_64-linux";
-              hardware = {
-                cpu = cpus;
-                graphics_card = [
-                  {
-                    vendor.hex = "1002";
-                    device.value = 29631;
-                  }
-                ];
-                memory = [
-                  {
-                    resources = [
-                      {
-                        type = "phys_mem";
-                        range = memoryBytes;
-                      }
-                    ];
-                  }
-                ];
-              }
-              // hardware;
-            }
-            // lib.optionalAttrs (virtualisation != null) { inherit virtualisation; }
-          )
-        );
+        facter =
+          if report == usual then
+            ./facter.json
+          else
+            builtins.toFile "facter.json" (builtins.toJSON report);
       };
     }
     {
