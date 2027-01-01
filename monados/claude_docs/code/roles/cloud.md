@@ -36,6 +36,8 @@ at home, less what only the home has.
 - Also the answers of NixOS's firewall to `ping`, and to DHCPv6 from the same link.
 - Its static addresses are on its disk, not in the repo: `installer/memory.md`.
 - Nothing before the disk is open: the initrd has no network.
+- Nothing asks the provider for keys, units or a network (a test). If an update brings
+  `systemd-imds`: `systemd.imds=no` in `modules/boot/server.nix`.
 
 ## The disk
 
@@ -80,6 +82,6 @@ at home, less what only the home has.
 - No disk of Hyper-V or Xen.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.
-- No monthly scrub, as on every machine of one disk: no second copy would mend a rotten
-  block.
+- No monthly scrub, though a server at home of one disk has it: a rotten block shows once it
+  is read, and only the trees have a second copy.
 - Not tried: a provider. What its owner accepts: ADR 0231.
