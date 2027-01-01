@@ -175,7 +175,7 @@ LIGHT = {
     "left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-((llvm|man-db|mesa|python3|sbctl)-[0-9]|source$"
+            " -- '-((grub|llvm|man-db|mesa|python3|sbctl)-[0-9]|source$"
             "|kitty-[0-9.]+(-(kitten|shell_integration))?$)'"
             " || echo none; }"
         ),
@@ -193,8 +193,8 @@ LEAN = {
     "desktop-left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-(flatpak|geoclue|gnome-desktop|man-db|modemmanager|sbctl"
-            "|shader-slang|umockdev)-[0-9]' || echo none; }"
+            " -- '-(flatpak|geoclue|gnome-desktop|grub|man-db|modemmanager"
+            "|sbctl|shader-slang|umockdev)-[0-9]' || echo none; }"
         ),
         "none",
     ),
