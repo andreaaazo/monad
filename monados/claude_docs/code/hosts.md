@@ -96,7 +96,6 @@ invented; the real ones live in the folder of their owner, in the same form (ADR
 
 ## Open points
 
-- The installer, `cloud` (by its own `git add`), `installer/README.md` and the description of `repository` still bring a
-  new host here, which Git refuses: until increments 4, 5 and 9 of ADR 0194's design a warning tops that page,
-  and `notYet` closes `cloud`.
+- The installer, both guides but for a cloud server's first day and mending, and the description of `repository` still
+  bring a host here, which Git refuses: until increments 5, 6, 7 and 9 of ADR 0194's design.
 - nixos-facter has not run through the filter on a real machine, only in `test:iso`.
