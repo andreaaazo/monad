@@ -621,6 +621,24 @@ def leave_another_key(machine: QemuMachine) -> str:
     return public.strip()
 
 
+def give_an_update_up(machine: QemuMachine) -> str:
+    profiles = "/mnt/nix/var/nix/profiles"
+    worked = machine.succeed(f"readlink {profiles}/system-1-link").strip()
+    tried = re.sub(r"(?<=/store/)\w+", "0" * 32, worked)
+    machine.succeed(
+        f"cp --recursive --no-dereference /mnt{worked} /mnt{tried}",
+        "cp --recursive --no-dereference"
+        f" /mnt$(readlink /mnt{worked}/etc) /mnt{tried}-etc",
+        f"ln -sfn {tried}-etc /mnt{tried}/etc",
+        f"echo 'throw \"it was given up\"' >/mnt{tried}-host.nix",
+        f"ln -sf {tried}-host.nix /mnt{tried}-etc/monad/hosts/pair/host.nix",
+        f"ln -s {tried} {profiles}/system-2-link",
+        f"ln -sfn system-2-link {profiles}/system",
+        f"ln -s {tried} /mnt/nix/var/nix/gcroots/monad-boot/0-trial && sync",
+    )
+    return worked
+
+
 def repair_alone(machine: QemuMachine, passphrase: str) -> None:
     launch(machine, "installer repair pair")
     answer(machine, "connect it, and start again", "y")
@@ -637,6 +655,18 @@ def repair_alone(machine: QemuMachine, passphrase: str) -> None:
         r"pair starts with the new version(.|\n)*installer enroll",
         BUILD,
     )
+
+
+def repair_with_a_disk_out(
+    machine: QemuMachine, paths: dict[str, str], passphrase: str
+) -> list[str]:
+    machine.start()
+    follow(machine, "Welcome to NixOS", BOOT)
+    time.sleep(1)
+    remove_quick(machine)
+    change_key(machine, paths)
+    repair_alone(machine, passphrase)
+    return re.findall(r"version are used:\s+(\S+)", read_run(machine))
 
 
 def refuse(ssh: str, key: Path) -> None:
@@ -707,17 +737,11 @@ def repair_pair(
     machine.start()
     follow(machine, "Welcome to NixOS", BOOT)
     time.sleep(1)
-    answers = serve((QUICK, SLOW))
-    passphrase = install_pair(machine, answers)
+    passphrase = install_pair(machine, serve((QUICK, SLOW)))
     public = leave_another_key(machine)
+    worked = give_an_update_up(machine)
     machine.shutdown()
-
-    machine.start()
-    follow(machine, "Welcome to NixOS", BOOT)
-    time.sleep(1)
-    remove_quick(machine)
-    change_key(machine, paths)
-    repair_alone(machine, passphrase)
+    differ(repair_with_a_disk_out(machine, paths, passphrase), [worked])
     machine.shutdown()
 
     quick = " -device nvme,drive=quick,serial=quick"

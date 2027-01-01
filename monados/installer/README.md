@@ -864,18 +864,18 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
    from it only what the commands below bring. At home turn it off and on by its button. In the cloud, on the page of the
    provider, let port 22 in from your network alone, then restart it there, and type the passphrase on its console.
 
-   See the day of its last version. Answer `yes` only if its screen, or its console, shows the same identity:
+   See the day of the version that it runs. Answer `yes` only if its screen, or its console, shows the same identity:
 
    ```bash
-   ssh <person>@<address> stat --format=%y /nix/var/nix/profiles/system
+   ssh <person>@<address> 'find /nix/var/nix/profiles -lname "$(readlink /run/current-system)" -printf "%TF\n" | sort | tail -n 1'
    ```
 
    If someone may have the PC, enter the server, and type the first two commands of step 3 of
    [the section above](#update-a-server-without-your-pc): no device leaves files there until it starts again.
 
-   If it is not before the day of the copy, which step 3 said, or the name of the copy if you used `age`,
-   [bring the files of the server](#bring-the-files-of-a-server-into-your-folder) over those of the copy. If the copy is
-   newer, go on without this: its changes reach the server with the next update.
+   If it is not before the day of the copy, which step 3 said, or the name of the copy if you used `age`, or if it prints
+   no day, [bring the files of the server](#bring-the-files-of-a-server-into-your-folder) over those of the copy. If the
+   copy is newer, go on without this: its changes reach the server with the next update.
 
    Read which keys enter the server:
 
@@ -1069,11 +1069,19 @@ system:
 mount --mkdir -o ro,subvol=@nix /dev/mapper/system /old/nix
 ```
 
+The disk may also hold an update that did not stay. This prints the last version that was written for good, a name in
+`/nix/store`: write it in place of `<version>` below, both times. If that is the one that does not start, write the other that
+`readlink /old/nix/var/nix/gcroots/monad-boot/*-[ab]` prints. If it prints nothing, stop here: nothing says which one starts.
+
+```bash
+(cd /old/nix/var/nix/gcroots/monad-boot && readlink $(ls -v | grep newest) | grep -Fx "$(readlink *-[ab])" | tail -n 1)
+```
+
 Then this on the PC, in the folder of your machines. Answer `yes` only if it shows the identity of that console. What it
 replaces stays beside, with `.~1~` at the end of its name:
 
 ```bash
-ssh -o UserKnownHostsFile=/dev/null root@<address> 'chroot /old /nix/var/nix/profiles/system/sw/bin/tar --create --dereference --exclude="*.?id" --exclude="*.mode" --directory=/nix/var/nix/profiles/system/etc/monad hosts/<host>' | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' 'hosts/<host>/*'
+ssh -o UserKnownHostsFile=/dev/null root@<address> 'chroot /old <version>/sw/bin/tar --create --dereference --exclude="*.?id" --exclude="*.mode" --directory=<version>/etc/monad hosts/<host>' | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' 'hosts/<host>/*'
 ```
 
 Before `cloud reach`, close the disk in the rescue system:

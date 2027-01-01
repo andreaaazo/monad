@@ -289,7 +289,7 @@ def main(
     lose_the_device(desk)
     shut_a_server_whose_disk_is_full(desk, server, address)
     update_the_server(desk, server, keys)
-    server.succeed("systemd-tmpfiles --create")
+    server.succeed("systemd-tmpfiles --create --prefix=/var/lib/monad-folder")
     expect("sftp ends with", enter_the_account(desk, address), 0)
     for machine in (desk.machine, server):
         expect("failed", machine.succeed("systemctl --failed --quiet"), "")
