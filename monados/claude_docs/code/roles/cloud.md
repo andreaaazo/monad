@@ -80,6 +80,6 @@ at home, less what only the home has.
 - No disk of Hyper-V or Xen.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.
-- No monthly scrub, as on every machine of one disk: no second copy would mend a rotten
-  block.
+- No monthly scrub, unlike a server at home with one disk: btrfs mends its metadata, kept
+  twice, as it reads them; rotten data have no copy. Weigh it again with one (ADR 0176).
 - Not tried: a provider. What its owner accepts: ADR 0231.
