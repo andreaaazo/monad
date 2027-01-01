@@ -121,9 +121,11 @@ type Reader interface {
 
 type device struct {
 	Format      *string   `json:"fstype"`
+	Kind        *string   `json:"parttype"`
 	Label       *string   `json:"partlabel"`
 	Model       *string   `json:"model"`
 	Set         *string   `json:"uuid"`
+	Table       *string   `json:"pttype"`
 	Title       *string   `json:"label"`
 	Transport   *string   `json:"tran"`
 	Vendor      *string   `json:"vendor"`
@@ -474,7 +476,8 @@ func readDisks(
 ) error {
 	printed, runErr := programs.Read(
 		ctx, "", "lsblk", "--json", "--bytes", "--tree", "--output",
-		"NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID",
+		"NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PTTYPE,PARTTYPE,PARTLABEL,"+
+			"FSTYPE,LABEL,UUID",
 	)
 	if runErr != nil {
 		return fmt.Errorf("list the disks: %w", runErr)

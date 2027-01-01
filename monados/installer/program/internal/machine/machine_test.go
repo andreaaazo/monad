@@ -62,12 +62,13 @@ func (machine programs) Read(
 		return nil, errProgram
 	}
 	run := name + " " + strings.Join(arguments, " ")
-	if run == "pvs --reportformat json --options pv_name,vg_uuid,vg_name,pv_in_use" {
+	if run == `pvs --all --config devices{scan_lvs=1 preferred_names=["^/dev/mapper/"]}`+
+		" --reportformat json --options pv_name,pv_uuid,vg_uuid,vg_name,pv_in_use" {
 		return []byte(machine.volumes), nil
 	}
 	if run == "lsblk --json --bytes --tree"+
-		" --output NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,"+
-		"FSTYPE,LABEL,UUID" {
+		" --output NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PTTYPE,PARTTYPE,"+
+		"PARTLABEL,FSTYPE,LABEL,UUID" {
 		return []byte(machine.listing), nil
 	}
 

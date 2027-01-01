@@ -49,8 +49,10 @@ func TestReadFindsThePartsOfAServer(t *testing.T) {
 func TestReadKnowsTheDisksThatHoldPartsOfTheSameData(t *testing.T) {
 	t.Parallel()
 
-	const volumes = `{"report": [{"pv": [{"pv_name": "/dev/sda", "vg_uuid": "G1"},
-		{"pv_name": "/dev/sdb1", "vg_uuid": "G1"}, {"pv_name": "/dev/sdc", "vg_uuid": ""}]}]}`
+	const volumes = `{"report": [{"pv": [
+		{"pv_name": "/dev/sda", "pv_uuid": "V1", "vg_uuid": "G1"},
+		{"pv_name": "/dev/sdb1", "pv_uuid": "V2", "vg_uuid": "G1"},
+		{"pv_name": "/dev/sdc", "pv_uuid": "", "vg_uuid": ""}]}]}`
 	for held, want := range map[string]struct {
 		one, other string
 		sets       [2][]string
@@ -109,6 +111,71 @@ func TestReadKnowsTheDisksThatHoldPartsOfTheSameData(t *testing.T) {
 	}
 }
 
+func TestReadKnowsTheDisksThatWindowsJoins(t *testing.T) {
+	t.Parallel()
+
+	const (
+		dynamic  = "dynamic disk of Windows"
+		ofSpaces = "Storage Spaces of Windows"
+		partOf   = `"children": [{"path": "/dev/sda1", "type": "part", `
+	)
+	for held, want := range map[string]struct {
+		holds string
+		sets  []string
+	}{
+		partOf + `"pttype": "dos", "parttype": null, "fstype": "ntfs", "label": "D", "uuid": "1"}]`: {
+			holds: dynamic + ` "D"`, sets: []string{dynamic + " "},
+		},
+		partOf + `"pttype": "dos", "parttype": "0x42"}]`: {
+			holds: dynamic, sets: []string{dynamic + " "},
+		},
+		partOf + `"pttype": "gpt", "parttype": "5808c8aa-7e8f-42e0-85d2-e1e90434cfb3"},
+			{"type": "part", "pttype": "gpt", "parttype": "e3c9e316-0b5c-4db8-817d-f92df00215ae"},
+			{"type": "part", "pttype": "gpt", "parttype": "af9b60a0-1431-4f62-bc68-3311714a69ad"}
+			]`: {holds: dynamic, sets: []string{dynamic + " ", dynamic + " "}},
+		partOf + `"pttype": "gpt", "parttype": "e75caf8f-f680-4cee-afa3-b001e56efc2d"}]`: {
+			holds: ofSpaces, sets: []string{ofSpaces + " "},
+		},
+		partOf + `"pttype": "dos", "parttype": "0x7", "fstype": "ntfs", "uuid": "1"}]`: {holds: "ntfs"},
+		partOf + `"pttype": "gpt", "parttype": null, "fstype": "ntfs"}]`:               {holds: "ntfs"},
+		`"pttype": "dos", "fstype": "ext4"`:                                            {holds: "ext4"},
+		`"fstype": "VMFS_volume_member", "uuid": "F1"`: {
+			holds: "VMFS_volume_member", sets: []string{"VMFS_volume_member F1"},
+		},
+	} {
+		disk := holding(t, "", held)[0]
+		if !slices.Equal(disk.Holds, []string{want.holds}) ||
+			!slices.Equal(setsIn(disk.Details), want.sets) {
+			t.Errorf(
+				"of %s, Read() found %q in %q, want %+v",
+				held,
+				disk.Holds,
+				setsIn(disk.Details),
+				want,
+			)
+		}
+	}
+}
+
+func TestReadKnowsTheGroupOfACopyAndOfTheVolumeOfAMachine(t *testing.T) {
+	t.Parallel()
+
+	const volumes = `{"report": [{"pv": [
+		{"pv_name": "/dev/sda", "pv_uuid": "V1", "vg_uuid": "G1", "pv_duplicate": ""},
+		{"pv_name": "/dev/sdb", "pv_uuid": "V1", "vg_uuid": "G1", "pv_duplicate": "duplicate"},
+		{"pv_name": "/dev/mapper/fedora-guest", "pv_uuid": "V9", "vg_uuid": "G9"}]}]}`
+	disks := holding(
+		t, volumes, `"fstype": "LVM2_member", "uuid": "V1", "children": [{"name": "fedora-guest",
+			"path": "/dev/mapper/fedora-guest", "fstype": "LVM2_member", "uuid": "V9"}]`,
+		`"fstype": "LVM2_member", "uuid": "V1"`,
+	)
+	for position, want := range [][]string{{"LVM2_member G1", "LVM2_member G9"}, {"LVM2_member G1"}} {
+		if found := setsIn(disks[position].Details); !slices.Equal(found, want) {
+			t.Errorf("disk %d is of %q, want %q", position, found, want)
+		}
+	}
+}
+
 func TestTwoDisksShareTheDeviceThatLinuxBuiltOnBoth(t *testing.T) {
 	t.Parallel()
 
@@ -155,8 +222,10 @@ func TestLockedFilesWithALabelAreLocked(t *testing.T) {
 func TestReadTakesAVolumeOfNoGroupForASetOnlyInUse(t *testing.T) {
 	t.Parallel()
 
-	const volumes = `{"report": [{"pv": [{"pv_name": "/dev/sda", "vg_uuid": ""},
-		{"pv_name": "/dev/sdb", "vg_uuid": "", "vg_name": "[unknown]", "pv_in_use": "used"}]}]}`
+	const volumes = `{"report": [{"pv": [
+		{"pv_name": "/dev/sda", "pv_uuid": "V1", "vg_uuid": ""},
+		{"pv_name": "/dev/sdb", "pv_uuid": "V2", "vg_uuid": "", "vg_name": "[unknown]",
+			"pv_in_use": "used"}]}]}`
 	disks := holding(
 		t, volumes, `"path": "/dev/sda", "fstype": "LVM2_member"`,
 		`"path": "/dev/sdb", "fstype": "LVM2_member"`,
@@ -172,6 +241,9 @@ func TestReadFailsOnAVolumeWhoseGroupItCannotTell(t *testing.T) {
 	t.Parallel()
 
 	for told, change := range map[string]func(machine *programs){
+		errNoGroup.Error() + " sda1": func(machine *programs) {
+			machine.volumes = `{"report": [{"pv": [{"pv_name": "/dev/sda1", "pv_uuid": ""}]}]}`
+		},
 		"ask pvs":                func(machine *programs) { machine.failing = "pvs" },
 		"read the answer of pvs": func(machine *programs) { machine.volumes = `{"report": [` },
 		errNoGroup.Error():       func(machine *programs) { machine.volumes = `{"report": []}` },

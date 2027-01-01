@@ -124,26 +124,32 @@ func askBtrfs(ctx context.Context, programs Reader, device string) (answer, erro
 }
 
 // askLVM asks for the whole group: what the group names of a disk that is not here is its lasting
-// name, when LVM kept one. A volume in use whose group is not written on it says nothing.
+// name, when LVM kept one. A volume in use whose group is not written on it says nothing. LVM
+// counts
+// the group on one of two whole copies alone.
 func askLVM(ctx context.Context, programs Reader, member *Member) (answer, error) {
 	group := strings.TrimPrefix(member.Set, volumeOfLVM+" ")
 	if group == "" {
 		return answer{}, nil
 	}
 	told, askErr := askPVS(
-		ctx, programs, "pv_name,pv_uuid,pv_count,pv_missing,pv_device_id",
+		ctx, programs, "pv_name,pv_uuid,pv_count,pv_duplicate,pv_missing,pv_device_id",
 		"--select", "vg_uuid="+group,
 	)
 	if askErr != nil {
 		return answer{}, askErr
 	}
 
+	var count string
 	var disks []string
 	position := -1
 	for place := range told {
 		listed := &told[place]
 		if listed.Name == member.Device {
 			position = place
+		}
+		if listed.Copy == "" && listed.Missing == "" {
+			count = listed.Count
 		}
 		if listed.Missing != "" && listed.Disk != "" {
 			disks = append(disks, listed.Disk)
@@ -152,7 +158,7 @@ func askLVM(ctx context.Context, programs Reader, member *Member) (answer, error
 	if position < 0 {
 		return answer{}, errNoParts
 	}
-	said, countErr := answerOf(told[position].Part, told[position].Count)
+	said, countErr := answerOf(told[position].Part, count)
 	said.disks = disks
 
 	return said, countErr

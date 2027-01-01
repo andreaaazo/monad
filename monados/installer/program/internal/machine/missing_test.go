@@ -16,7 +16,8 @@ import (
 const (
 	askBtrfsOf = "btrfs inspect-internal dump-super /dev/"
 	askRAIDOf  = "mdadm --examine /dev/"
-	askLVMOf   = "pvs --reportformat json --options pv_name,pv_uuid,pv_count,pv_missing," +
+	askLVMOf   = `pvs --all --config devices{scan_lvs=1 preferred_names=["^/dev/mapper/"]}` +
+		" --reportformat json --options pv_name,pv_uuid,pv_count,pv_duplicate,pv_missing," +
 		"pv_device_id --select vg_uuid="
 )
 
@@ -52,7 +53,9 @@ func TestMissingCountsEachPartOnce(t *testing.T) {
 		askRAIDOf + "failed": oldest("    1      faulty"),
 		askLVMOf + "S": `{"report": [{"pv": [
 			{"pv_name":"/dev/left", "pv_uuid":"V1", "pv_count":"2", "pv_missing":""},
-			{"pv_name":"/dev/right", "pv_uuid":"V2", "pv_count":"2", "pv_missing":""}]}]}`,
+			{"pv_name":"/dev/right", "pv_uuid":"V2", "pv_count":"2", "pv_missing":""},
+			{"pv_name":"/dev/same", "pv_uuid":"V1", "pv_count":"0", "pv_missing":"",
+				"pv_duplicate":"duplicate"}]}]}`,
 	}
 	for parts, test := range map[string]struct {
 		format string
@@ -76,6 +79,9 @@ func TestMissingCountsEachPartOnce(t *testing.T) {
 		"idle":         {partOfRAID, nil},
 		"left":         {volumeOfLVM, lack("LVM", 2, 1)},
 		"left right":   {volumeOfLVM, nil},
+		"same":         {volumeOfLVM, lack("LVM", 2, 1)},
+		"left same":    {volumeOfLVM, lack("LVM", 2, 1)},
+		"same right":   {volumeOfLVM, nil},
 		"tank":         {partOfPool, lack("ZFS", 0, 0)},
 		"board":        {"isw_raid_member", lack("RAID", 0, 0)},
 	} {

@@ -16,6 +16,7 @@ import (
 )
 
 const (
+	dynamicDisk    = "dynamic disk of Windows"
 	lockedFiles    = "locked files"
 	partOfBcache   = "bcache"
 	partOfBcachefs = "bcachefs"
@@ -23,6 +24,8 @@ const (
 	partOfPool     = "zfs_member"
 	partOfRAID     = "linux_raid_member"
 	partOfStratis  = "stratis"
+	partOfVMFS     = "VMFS_volume_member"
+	storageSpaces  = "Storage Spaces of Windows"
 	titleFormat    = " %q"
 	volumeOfLVM    = "LVM2_member"
 )
@@ -45,6 +48,7 @@ type volumeReport struct {
 }
 
 type volume struct {
+	Copy    string `json:"pv_duplicate"` //nolint:tagliatelle // LVM names it so.
 	Count   string `json:"pv_count"`     //nolint:tagliatelle // LVM names it so.
 	Disk    string `json:"pv_device_id"` //nolint:tagliatelle // LVM names it so.
 	Group   string `json:"vg_uuid"`      //nolint:tagliatelle // LVM names it so.
@@ -65,13 +69,16 @@ func groupsOf(
 		return groups, nil
 	}
 
-	told, askErr := askPVS(ctx, programs, "pv_name,vg_uuid,vg_name,pv_in_use")
+	told, askErr := askPVS(ctx, programs, "pv_name,pv_uuid,vg_uuid,vg_name,pv_in_use")
 	if askErr != nil {
 		return nil, askErr
 	}
 
 	for position := range told {
 		listed := told[position]
+		if listed.Part == "" {
+			continue
+		}
 		if listed.Group == "" {
 			listed.Title = ""
 		}
@@ -81,12 +88,15 @@ func groupsOf(
 	return groups, nil
 }
 
+// askPVS asks for every device, as LVM tells a whole copy of a volume in no other way, and for the
+// volumes of a virtual machine too, by the names that lsblk gives them.
 func askPVS(
 	ctx context.Context, programs Reader, asked ...string,
 ) ([]volume, error) {
-	printed, runErr := programs.Read(
-		ctx, "", "pvs", append([]string{"--reportformat", "json", "--options"}, asked...)...,
-	)
+	printed, runErr := programs.Read(ctx, "", "pvs", append([]string{
+		"--all", "--config", `devices{scan_lvs=1 preferred_names=["^/dev/mapper/"]}`,
+		"--reportformat", "json", "--options",
+	}, asked...)...)
 	if runErr != nil {
 		return nil, fmt.Errorf("ask pvs: %w", runErr)
 	}
@@ -108,9 +118,27 @@ func hasVolume(candidate *device) bool {
 		slices.ContainsFunc(candidate.Children, hasVolume)
 }
 
+// formatOf tells the disks that Windows joins by the type of their partitions, as nothing else here
+// knows them. With a table of BIOS, Linux takes the partitions of a dynamic disk from the database
+// of
+// Windows, and no type is theirs.
+func formatOf(candidate *device) string {
+	kind := textOf(candidate.Kind)
+	switch {
+	case kind == "e75caf8f-f680-4cee-afa3-b001e56efc2d":
+		return storageSpaces
+	case slices.Contains([]string{
+		"0x42", "5808c8aa-7e8f-42e0-85d2-e1e90434cfb3", "af9b60a0-1431-4f62-bc68-3311714a69ad",
+	}, kind), kind == "" && candidate.Type == "part" && textOf(candidate.Table) == "dos":
+		return dynamicDisk
+	default:
+		return textOf(candidate.Format)
+	}
+}
+
 func heldBy(candidate *device) []string {
 	var held []string
-	format := textOf(candidate.Format)
+	format := formatOf(candidate)
 	if format == "crypto_LUKS" || format == "DM_integrity" {
 		format = lockedFiles
 	}
@@ -142,10 +170,12 @@ func builtOn(candidate *device) []string {
 // empty for any other format.
 func kindOfSet(format string) string {
 	switch format {
-	case partOfBcache, partOfBcachefs, partOfBtrfs, partOfStratis:
+	case dynamicDisk, partOfBcache, partOfBcachefs, partOfBtrfs, partOfStratis, storageSpaces:
 		return format
 	case partOfPool:
 		return "ZFS"
+	case partOfVMFS:
+		return "VMFS"
 	case volumeOfLVM:
 		return "LVM"
 	default:
@@ -157,11 +187,11 @@ func kindOfSet(format string) string {
 	return ""
 }
 
-// numberOf is what every part of a set says of it, and no other set does. The UUID of bcache and of
-// Stratis is of the disk alone: each of theirs may be of one set with any other of its kind.
+// numberOf is what every part of a set says of it, and no other set does. bcache, Stratis and
+// Windows say none here: each of their disks may be of one set with any other of its kind.
 func numberOf(candidate *device) string {
-	switch textOf(candidate.Format) {
-	case partOfBcache, partOfStratis:
+	switch formatOf(candidate) {
+	case dynamicDisk, partOfBcache, partOfStratis, storageSpaces:
 		return ""
 	default:
 		return textOf(candidate.Set)
@@ -170,7 +200,7 @@ func numberOf(candidate *device) string {
 
 func membersOf(candidate *device, groups map[string]volume) ([]Member, error) {
 	var members []Member
-	format, set, title := textOf(candidate.Format), numberOf(candidate), textOf(candidate.Title)
+	format, set, title := formatOf(candidate), numberOf(candidate), textOf(candidate.Title)
 	isMember := kindOfSet(format) != ""
 	if format == volumeOfLVM {
 		listed, isKnown := groups[candidate.Name]
