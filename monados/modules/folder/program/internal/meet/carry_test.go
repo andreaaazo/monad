@@ -477,6 +477,68 @@ func TestSealsForWhoIsInTheFolder(t *testing.T) {
 	}
 }
 
+// TestSealsNothingForWhoIsOutElsewhere is a device that the folder still has here, until it is in
+// again.
+func TestSealsNothingForWhoIsOutElsewhere(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap, bed)
+	for _, names := range [][]string{{bed}, nil} {
+		pcs[desk].shuts(names...)
+		pcs[desk].rounds()
+		isOpen := server.openedBy(pcs[bed].opens())
+		if !server.openedBy(pcs[lap].opens()) || isOpen != (names == nil) {
+			t.Errorf("with %v out the file is not for the others alone", names)
+		}
+	}
+}
+
+// TestAServerKeepsWhatNobodyElseMayOpen is all of them put out elsewhere, maybe by a stolen
+// machine: the server keeps the file that it has.
+func TestAServerKeepsWhatNobodyElseMayOpen(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap, bed)
+	one := pcs[desk]
+	one.rounds()
+	before := server.names()
+	one.shuts(bed, lap)
+	one.device.Write("machine", "desk, changed\n")
+	one.signs("a change")
+	one.later(25 * time.Hour)
+	one.rounds()
+	one.saysOnly("with all of them out")
+	if after := server.names(); !slices.Equal(before, after) {
+		t.Errorf("the server had %v, and has %v", before, after)
+	}
+	if err := os.Remove(filepath.Join(one.device.State, "carried.json")); err != nil {
+		t.Fatal(err)
+	}
+	one.rounds()
+	if after := server.names(); !slices.Equal(before, after) {
+		t.Errorf("once it forgot its file, the server had %v, and has %v", before, after)
+	}
+}
+
+// TestNoRoundWithAListThatDoesNotRead is a list of who gets nothing that a disk tore: no round is
+// asked for, or each look would, and none gives anything.
+func TestNoRoundWithAListThatDoesNotRead(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	if err := os.WriteFile(filepath.Join(one.State, "shut.json"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	err := one.by.Ask(t.Context())
+	if _, missing := os.Stat(filepath.Join(one.Run, "carry.json")); err != nil || missing == nil {
+		t.Errorf("it asks for a round: %v", err)
+	}
+	if err = one.by.Round(t.Context()); err == nil || len(server.names()) > 0 {
+		t.Errorf("it leaves %v: %v", server.names(), err)
+	}
+}
+
 // TestTakesOnlyWhatADeviceLeft is each lie that who enters a server can tell.
 func TestTakesOnlyWhatADeviceLeft(t *testing.T) {
 	t.Parallel()

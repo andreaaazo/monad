@@ -22,7 +22,7 @@ network and the port of the tunnel, `program/internal/tunnel/` who is found, `pr
 ## The way of a visit
 
 1. The look asks for one, in `/run/monad-folder/meeting.json`: a change was not told, a card found a network where a device was not looked
-   for, or an hour passed.
+   for, or an hour passed, ten minutes while one of them gets nothing here (`joining.md`).
 2. `monad-folder-visit.path` starts it. The visit deletes the request first, or it would start for ever.
 3. `monad-folder-call.service` finds the others. It is a system user with `CAP_NET_ADMIN` and no right on any file: it follows no link and
    takes keys of the right form alone. The tunnel gets its key last: a call cut before that is made whole by the next.

@@ -1,0 +1,149 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx,wrapcheck // As in look.go.
+package look
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"maps"
+	"slices"
+	"strings"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
+)
+
+// shuts notes who is out by what another device gave, while a commit by hand waits: nothing of that
+// comes into the folder before it, but from now on this machine gives those nothing. So no name
+// and no commit of the owner is touched, and the put-out comes its usual way after.
+func (look *Look) shuts(ctx context.Context, tips *history.Tips, taking *taking) error {
+	over := taking.tip + " " + tips.Shared
+	if slices.ContainsFunc(slices.Collect(maps.Values(look.shut)), func(out *place.Out) bool {
+		return out.By[taking.from] == over
+	}) {
+		return nil
+	}
+	here, err := look.History.Here(ctx)
+	if err != nil {
+		return err
+	}
+	if taking.now, err = look.compare(ctx, tips, here); err != nil {
+		return err
+	}
+	word, err := look.words(ctx, taking)
+	if err != nil {
+		return wrong(ctx, taking.from, err)
+	}
+	look.forgets(taking.says)
+	if word == nil {
+		return nil
+	}
+	gone, err := look.gone(ctx, tips.Shared, word.state)
+	if err != nil {
+		return err
+	}
+	for name, file := range gone {
+		if look.shut[name] == nil {
+			look.shut[name] = &place.Out{By: make(map[string]string)}
+		}
+		look.shut[name].By[taking.from], look.shut[name].File = over, file
+	}
+
+	return nil
+}
+
+// forgets drops what some said, as their word is heard again or counts no more.
+func (look *Look) forgets(whose func(by string) bool) {
+	maps.DeleteFunc(look.shut, func(_ string, out *place.Out) bool {
+		maps.DeleteFunc(out.By, func(by, _ string) bool { return whose(by) })
+
+		return len(out.By) == 0
+	})
+}
+
+// gone is each other device of a state that is not in the next, or has another key there, with its
+// file. One that a newer monadOS wrote there is in. A server is none: it gets only what it cannot
+// open.
+func (look *Look) gone(ctx context.Context, state, next string) (map[string]string, error) {
+	files, err := look.History.Files(ctx, state)
+	if err != nil {
+		return nil, err
+	}
+	gone := make(map[string]string)
+	for _, file := range files {
+		name := device.Name(file)
+		if name == "" {
+			continue
+		}
+		content, readErr := look.History.Content(ctx, state, file)
+		left, leftErr := look.History.Content(ctx, next, file)
+		failed := errors.Join(readErr, leftErr)
+		if failed != nil {
+			return nil, failed
+		}
+		key, other := keyOf(file, content), keyOf(file, left)
+		if key != other && (left == nil || other != "") {
+			gone[name] = string(content)
+		}
+	}
+
+	return gone, nil
+}
+
+// keyOf is what makes a device the one that it is: the key that it signs by, or that of a stick.
+func keyOf(file string, content []byte) string {
+	one, err := device.Read(file, content)
+	if err != nil {
+		return ""
+	}
+
+	return cmp.Or(one.Signs, one.Opens)
+}
+
+// closes keeps who gets nothing from here, and says it. Whose word is a lie, as the one of a stolen
+// machine, only the owner knows: each is believed in this alone, as it ends with the commit, and
+// this machine goes on hearing them all. A look that did not come to the others knows nothing new.
+func (look *Look) closes(ctx context.Context) ([]notice.Notice, error) {
+	if len(look.shut) > 0 {
+		if err := look.outlive(ctx); err != nil {
+			return nil, err
+		}
+	}
+	said := make([]notice.Notice, 0, len(look.shut))
+	for _, name := range slices.Sorted(maps.Keys(look.shut)) {
+		who := strings.Join(slices.Sorted(maps.Keys(look.shut[name].By)), ", ")
+		said = append(said, notice.Notice{
+			Files: []string{device.Place(name)}, Kind: notice.Waits,
+			Text: who + " put " + name + " out of your " +
+				"folder, so this machine gives it nothing more. It leaves the folder here once " +
+				"that change comes in. If " + name + " is yours, put out the one that is not: " +
+				"type sudo monad-folder put-out, and its name.",
+		})
+	}
+	if !look.isThrough {
+		return said, nil
+	}
+
+	return said, look.shut.Keep(look.State)
+}
+
+// outlive drops what those say who went out of the folder since.
+func (look *Look) outlive(ctx context.Context) error {
+	tips, err := look.History.Tips(ctx)
+	if err != nil {
+		return err
+	}
+	files, err := look.History.Files(ctx, tips.Shared)
+	if err != nil {
+		return err
+	}
+	look.forgets(func(by string) bool { return !slices.Contains(files, device.Place(by)) })
+
+	return nil
+}

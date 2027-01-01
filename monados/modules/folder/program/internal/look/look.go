@@ -46,6 +46,8 @@ type Look struct {
 	asked  *question.Question
 	// Outcome is what came of the answer.
 	outcome *question.Outcome
+	// Shut is who another device put out, while a commit by hand waits.
+	shut place.Shut
 	// Step is told before each step of an arrival. Only a test sets it.
 	Step func() error
 	// History is the one of the folder.
@@ -79,11 +81,18 @@ func (look *Look) Once(ctx context.Context) error {
 		return err
 	}
 	look.answer, look.asked, look.outcome, look.isThrough = answer, nil, nil, false
+	if look.shut, err = place.Shuts(look.State); err != nil {
+		look.shut = make(place.Shut) // The words of the others say it again.
+	}
 	said, err := look.decide(ctx)
 	if err != nil {
 		return err
 	}
 	open, err := look.concludes()
+	if err != nil {
+		return err
+	}
+	shuts, err := look.closes(ctx)
 	if err != nil {
 		return err
 	}
@@ -97,7 +106,7 @@ func (look *Look) Once(ctx context.Context) error {
 	}
 
 	return notice.Write(filepath.Join(look.State, notices),
-		slices.Concat(said, open, kept(aside, files), late, look.Others))
+		slices.Concat(said, open, shuts, kept(aside, files), late, look.Others))
 }
 
 func (look *Look) compare(

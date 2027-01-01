@@ -49,6 +49,9 @@ type taking struct {
 	some int
 }
 
+// says is whether a device is the one that gave this change.
+func (taking *taking) says(by string) bool { return by == taking.from }
+
 // gift is a state that the folder may get, and what signs it once it is taken: nothing, for
 // a change that another device signed.
 type gift struct {
@@ -440,11 +443,15 @@ func (look *Look) saysNobody(
 }
 
 // step brings in one change, and says whether there may be more. A commit by hand that the
-// machine does not keep yet goes first: nothing comes over it.
+// machine does not keep yet goes first: nothing comes over it, but who was put out elsewhere gets
+// nothing more from here.
 func (look *Look) step(ctx context.Context, taking *taking, next nexts) (bool, error) {
 	tips, err := look.History.Tips(ctx)
-	if err != nil || tips.Shared != "" && tips.Own != tips.Shared {
+	if err != nil {
 		return false, err
+	}
+	if tips.Shared != "" && tips.Own != tips.Shared {
+		return false, look.shuts(ctx, tips, taking)
 	}
 	here, err := look.History.Here(ctx)
 	if err != nil {
@@ -457,15 +464,20 @@ func (look *Look) step(ctx context.Context, taking *taking, next nexts) (bool, e
 	taking.now = now
 
 	gift, err := next(ctx, taking)
-	if err != nil || gift == nil {
+	if err != nil {
 		return false, wrong(ctx, taking.from, err)
 	}
-
-	if err = look.bring(ctx, taking, gift); errors.Is(err, errTyped) {
+	if gift != nil {
+		err = look.bring(ctx, taking, gift)
+	}
+	if errors.Is(err, errTyped) {
 		err = typed(taking.from, err)
 	}
+	if err == nil {
+		look.forgets(taking.says)
+	}
 
-	return true, err
+	return gift != nil, err
 }
 
 // take brings in the newest change that counts, then again with what it now knows. A question
