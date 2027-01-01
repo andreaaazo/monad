@@ -29,8 +29,9 @@ What every machine needs, with no option.
 - `perlless` keeps Perl out of the system: it turns GRUB off (`modules/boot/` turns its
   own on), turns userborn and the overlay of `/etc` on, and sets
   `system.forbiddenDependenciesRegexes = [ "perl" ]`.
-- That option refuses each package that needs Perl at runtime, as git, Firefox and GNOME.
-  Lists concatenate, so only a priority can empty it: `lib.mkForce [ ]` (principle 6).
+- So a server that takes Perl in does not build (ADR 0095). The slice that needs Perl empties
+  the list, as only a priority can: `lib.mkForce [ ]` in `modules/boot/loader.nix`, for
+  NixOS's GRUB (principle 6).
 - `services.userborn.importLegacyState = false` drops what imports the accounts of the old Perl
   script.
 - No hardening beyond NixOS's, whose kernel restricts `dmesg`, kernel pointers, BPF, `ptrace`

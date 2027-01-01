@@ -7,6 +7,7 @@
   keyed,
   lib,
   machine,
+  onEachRole,
   serverHost,
   workstation,
   ...
@@ -188,6 +189,15 @@ in
       long = false;
       pbkdf = false;
       rounds = false;
+    };
+  };
+
+  testRefusesPerlOnAServer = {
+    expr = onEachRole (config: config.system.forbiddenDependenciesRegexes);
+    expected = {
+      cloud = [ "perl" ];
+      server = [ "perl" ];
+      workstation = [ ];
     };
   };
 
