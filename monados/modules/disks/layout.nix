@@ -59,9 +59,12 @@ let
     btrfs
     luks
     readable
+    recovery
     root
     subvolumes
     ;
+
+  typed = encrypted: luks encrypted // { passwordFile = recovery; };
 
   partition = disk: number: "${disk.device}-part${toString number}";
 
@@ -196,7 +199,7 @@ in
                     device = partition main 2;
                     size = "100%";
                     type = "8309";
-                    content = luks {
+                    content = typed {
                       name = "system";
                       disk = main;
                       inherit battery;
@@ -231,7 +234,7 @@ in
                   size = "100%";
                   type = "8309";
                   content =
-                    luks {
+                    typed {
                       name = "bulk";
                       disk = bulk;
                       inherit battery;
