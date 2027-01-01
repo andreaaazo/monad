@@ -76,7 +76,9 @@ of the root mise.toml, which lists no other, its Taskfile.yml in the includes of
 root one, and each task whose name the root has too, but default and verify, called by
 a task of the root; that the scripts bootstrap and lock of each of those folders are,
 byte for byte, those of tools/checks when it has a flake.nix, with its pinned.bash, or
-else of tools/maps; that no Taskfile has an ignore_error; and that Renovate
+else of tools/maps; that each Taskfile has only the keys and the forms of a command
+that modules.tmpl lists, none of which turns a task green with nothing run or loses its
+failure, and no mise.toml a variable of Task; and that Renovate
 relocks the root and each of config_roots after an update of its tools: the one rule of
 .github/renovate.json with postUpgradeTasks, with no matcher but matchFileNames and no
 ! in it, matches its mise.toml, commits its mise.lock and its .mise/locks, installs
@@ -100,13 +102,14 @@ timeout and an image of Ubuntu named by its version, and a row in the table of f
 CONTRIBUTING.md, but for the gate and the alert; a gate that needs every other job but the
 alert, always runs, and fails unless each succeeded; no other job
 with what can hide a red or make it green on other code: a continue-on-error, defaults,
-an if but the guard of main, a shell, a checkout with a ref or a repository, or more
-than one command in what a step runs, but a pipe, save the exceptions that workflows.tmpl
-lists, each with its reason;
+an if but the guard of main, a shell, a checkout with a ref or a repository, a task with
+more than its name and what follows --, or more than one command in what a step runs, but
+a pipe, save the exceptions that workflows.tmpl lists, each with its reason;
 an alert in each workflow that runs on main or on a schedule, which needs its gate, or
 else every other job, and is, but for its name, image and versions, the one that
 workflows.tmpl holds whole, with a concurrency at the top of its workflow that never cancels
-a push; the start of monados.yml: after each push to main, but one that changes only
+a push; the start of ci.yml: on each pull request into main, on an edit of one and after
+each push to main; the start of monados.yml: after each push to main, but one that changes only
 armorer/ or the results of the benchmarks; the job slices of
 monados.yml, one for each test that task test:slice -- --list prints in the job list,
 with none left out; in ci.yml the job list, which says with task test:changed what

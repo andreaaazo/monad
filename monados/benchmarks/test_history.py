@@ -6,7 +6,7 @@ import os
 import re
 import sys
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import replace
 from io import StringIO
 from itertools import pairwise
@@ -358,6 +358,37 @@ class Recording(unittest.TestCase):
             )
         )
 
+    def out_of_limits(self, *past: str) -> str:
+        made = run(lost=wait(307, 307))
+        try:
+            history.record(self.directory, "wifi", "# Page\n", made, past)
+        except AssertionError as error:
+            self.assertEqual(str(error), "; ".join(past))
+            return (self.directory / "wifi.md").read_text()
+        return "no limit stopped it"
+
+    def test_a_run_out_of_a_limit_says_which_and_stops(self) -> None:
+        self.record(run(lost=wait(307, 67)))
+        page = self.out_of_limits("the wait is 307 s", "and more")
+        left = history.read((self.directory / "wifi.run.json").read_text())
+        self.assertEqual(
+            history.limits_passed(left), ["the wait is 307 s", "and more"]
+        )
+        self.assertIn(
+            "out of a limit\n\nLimits passed:\n\n- the wait is 307 s\n- and",
+            page,
+        )
+
+    def test_the_page_of_a_second_red_run_does_not_say_within(self) -> None:
+        self.record(run(lost=wait(307, 67)))
+        self.out_of_limits("the wait is 307 s")
+        self.assertNotIn(
+            "Within the limits again.", self.out_of_limits("the wait is 308 s")
+        )
+        self.assertIn(
+            "Within the limits again.", self.record(run(lost=wait(307, 67)))
+        )
+
     def test_a_run_that_does_not_say_its_ruler_is_refused(self) -> None:
         for known, missed in (
             ({"measures": "a"}, "machines"),
@@ -463,6 +494,140 @@ class Adding(unittest.TestCase):
                 "\n\n## History"
             )
         )
+
+    def red(
+        self,
+        seconds: float,
+        limits: str = "the wait is long; and more",
+        suffix: str = ".red",
+    ) -> str:
+        made = replace(run(lost=wait(307, seconds)), commit="e12fda1")
+        if limits:
+            made = replace(made, versions=made.versions | {history.RED: limits})
+        file = self.module / f"run.json{suffix}"
+        file.write_text(history.written(made))
+        arguments = ["history.py", *map(str, (self.kept, self.page, file, "."))]
+        said = StringIO()
+        with mock.patch.object(sys, "argv", arguments), redirect_stdout(said):
+            history.main()
+        return self.page.read_text()
+
+    def entries(self) -> list[tuple[float, bool]]:
+        return [
+            (
+                entry.results["Network"]["lost"].samples["fast"][0],
+                history.is_red(entry),
+            )
+            for entry in history.entries_of(self.kept)
+        ]
+
+    def test_a_red_run_is_marked_and_stands_against_the_last_within(
+        self,
+    ) -> None:
+        self.main_has(37, 67)
+        self.add(67)
+        tables, _, _ = self.page.read_text().partition("## History")
+        page = self.red(307)
+        self.assertEqual(
+            self.entries(), [(37, False), (67, False), (307, True)]
+        )
+        self.assertTrue(page.startswith(tables))
+        told = page[page.index("### ") :]
+        self.assertTrue(
+            told.startswith(
+                "### 2026-12-13, `e12fda1`, out of a limit\n\n"
+                "Limits passed:\n\n- the wait is long\n- and more\n\n"
+                "| Measure |"
+            )
+        )
+        self.assertIn("| Network: lost | fast | 67 s | 307 s | worse |", told)
+
+    def test_reds_cures_and_regressions_each_open_one_entry(self) -> None:
+        self.main_has(67)
+        self.add(67)
+        kept = [(67, False)]
+        for seconds, red, opened in (
+            (307, True, True),
+            (308, True, False),
+            (400, True, True),
+            (68, False, True),
+            (67, False, False),
+            (400, True, True),
+            (68, False, True),
+            (68, True, True),
+            (68, False, True),
+        ):
+            with self.subTest(seconds=seconds, red=red, after=len(kept)):
+                if red:
+                    self.red(seconds)
+                else:
+                    self.add(seconds)
+                kept += [(seconds, red)] * opened
+                self.assertEqual(self.entries(), kept)
+        page = self.page.read_text()
+        self.assertEqual(page.count(", out of a limit\n"), 4)
+        self.assertEqual(page.count("Within the limits again."), 3)
+        self.assertNotIn("| 307 s | 400 s |", page)
+        self.assertIn("| 67 s | 400 s | worse |", page)
+        self.assertIn("| 68 s | 400 s | worse |", page)
+
+    def test_a_red_run_past_another_limit_opens_an_entry(self) -> None:
+        self.main_has(67)
+        self.add(67)
+        for limits, opened in (
+            ("the wait is 307 s, past 100", 1),
+            ("the wait is 30.9 s, past 100", 1),
+            ("the copy is 9 s, past 8", 2),
+            ("the copy is 9 s, past 8; the wait is 307 s, past 100", 3),
+        ):
+            with self.subTest(limits):
+                self.red(67, limits)
+                self.assertEqual(len(self.entries()), 1 + opened)
+
+    def test_a_green_run_is_never_compared_with_a_red_one(self) -> None:
+        self.main_has(67)
+        self.add(67)
+        self.red(307)
+        self.add(37)
+        self.assertIn("| 67 s | 37 s | better |", self.page.read_text())
+        self.assertNotIn("| 307 s | 37 s |", self.page.read_text())
+        self.red(307)
+        self.add(97)
+        self.assertIn("| 37 s | 97 s | worse |", self.said)
+
+    def test_a_red_line_taken_by_hand_stays_red(self) -> None:
+        self.main_has(67)
+        self.add(67)
+        self.red(307, suffix="")
+        self.assertEqual(self.entries()[-1], (307, True))
+
+    def test_a_red_run_that_does_not_say_its_limit_is_red(self) -> None:
+        self.main_has(67)
+        self.add(67)
+        self.assertIn(f"- {history.SEE_THE_LOG}\n", self.red(307, limits=""))
+        self.assertEqual(self.entries()[-1], (307, True))
+
+    def test_a_red_run_with_a_new_ruler_shows_its_numbers(self) -> None:
+        last = run(lost=wait(307, 67))
+        red = replace(
+            run(lost=wait(307, 307)),
+            versions={**last.versions, "measures": "b", history.RED: "long"},
+        )
+        text = "\n".join(history.entry(last, red))
+        self.assertIn(history.RULER_CHANGED, text)
+        self.assertIn("| Network: lost | fast | 67 s | 307 s |  |", text)
+
+    def test_a_benchmark_with_no_entry_keeps_no_red_run(self) -> None:
+        self.kept.write_text("")
+        self.page.write_text("# Page\n\n## History\n")
+        said = StringIO()
+        with redirect_stderr(said):
+            try:
+                self.red(307)
+            except SystemExit as stop:
+                self.assertEqual(stop.code, 2)
+        self.assertIn("no entry within the limits before it", said.getvalue())
+        self.assertEqual(self.kept.read_text(), "")
 
     def test_a_page_with_another_introduction_is_read(self) -> None:
         self.main_has(67)
