@@ -80,6 +80,7 @@ const (
 	packs       = "pack"
 	parse       = "rev-parse"
 	pointer     = ".git"
+	printed     = "--stdout"
 	private     = 0o700
 	quiet       = "--quiet"
 	raw         = "--raw"

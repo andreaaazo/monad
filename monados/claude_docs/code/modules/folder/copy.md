@@ -16,9 +16,10 @@ stays on its PC: `internal/history/past.go`, called by `Left` and by a commit by
   smaller one is never held back, or the folder would take no edit any more.
 - With no room a new one is left out. One that the others have is refused, as each version stays, but only once a pack with it was made and is too
   large: it may have one line more.
-- **The history gets no object of a file that is only weighed**: a private key may be in it, and one that stays here would fill it. That pack is made
-  in a folder of its own, which goes. `heavy.json` keeps the name of each object, by when its file last changed (`ctime`, which no program puts back).
-- A pack works in one thread: each takes memory of its own, and a look has 2 GiB.
+- **The history gets no object of a file that is only weighed**: a private key may be in it, and one that stays here would fill it. For that pack it is
+  in a folder of its own, which goes, and the pack itself is counted and kept nowhere.
+- A pack works in one thread, as each takes memory of its own: 70 versions of a dump of 24 MiB take 477 MiB and 17 s (trial), of the 2 GiB and ten
+  minutes of a look. What it holds with each set of objects stays in `past.json` until the next change, so what waits is packed once.
 
 ## Open points
 
@@ -26,3 +27,4 @@ stays on its PC: `internal/history/past.go`, called by `Left` and by a commit by
   begins again, on all PCs. No command begins it.
 - A stick takes less: `scripts/copy` weighs the history and the files together.
 - A new file counts by its size, though a copy would hold it smaller: a dump of text may stay here with room for it.
+- A large file of the others that changes at each look, near the limit, costs a pack at each look.

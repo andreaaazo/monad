@@ -340,8 +340,10 @@ func TestAFolderThatNoOtherTakesSaysSo(t *testing.T) {
 		home.piles("people/"+home.name, 60)
 		home.goes()
 	}
-	if said = bed.hears(desk); len(said) != 1 || !strings.HasPrefix(said[0].Text,
-		"A change of desk is not taken yet: it holds more than 10000 files") {
+	want := "A change of desk is not taken yet: it holds more than 10000 files and folders, or 256 " +
+		"MiB. Both of you may have added to it: move a large file out of the folder, on the " +
+		"machine that has it"
+	if said = bed.hears(desk); len(said) != 1 || said[0].Text != want {
 		t.Fatalf("of two halves bed says %.500v", said)
 	}
 }

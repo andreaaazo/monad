@@ -349,15 +349,54 @@ func TestCountsAgainWhatItDoesNotKnow(t *testing.T) {
 		}
 	}
 	trial.Fill(t, place, map[string]string{
-		"past.json": `{"change":"` + change + `","packed":1,"with":"a","whole":1}`,
+		"past.json": `{"change":"` + change + `","packed":1,"with":{"a":1}}`,
 	})
 	device.Write("notes", "more\n")
 	sign(t, kept, "two")
 	_, err := kept.IsPast(t.Context())
 	content, readErr := os.ReadFile(filepath.Join(place, "past.json"))
 	if failed := errors.Join(err, readErr); failed != nil ||
-		!strings.Contains(string(content), `"with":""`) {
+		!strings.Contains(string(content), `"with":null`) {
 		t.Errorf("after one more it knows %s: %v", content, failed)
+	}
+}
+
+// TestWhatWaitsIsWeighedOnce is two commits by hand of one large file that the others have, near
+// the
+// limit: what the pack holds with each set of their objects is kept, until there are many.
+func TestWhatWaitsIsWeighedOnce(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	device.Write("log", noise(t))
+	change := sign(t, kept, "one")
+	with := make([]string, 0, 30)
+	for at := range cap(with) {
+		with = append(with, strconv.Quote(strconv.Itoa(at))+":1")
+	}
+	trial.Fill(t, filepath.Join(device.State, "history"), map[string]string{
+		"past.json": `{"change":"` + change + `","packed":266338304,"with":{` +
+			strings.Join(with, ",") + `}}`,
+	})
+	for _, subject := range []string{"two", "three"} {
+		device.Write("log", noise(t))
+		device.Git("add", "--force", "log")
+		device.Git("commit", "--quiet", "--message", subject)
+	}
+	_, leftErr := kept.Left(t.Context())
+	_, why, err := kept.Heavy(t.Context(), tips(t, kept))
+	content, readErr := os.ReadFile(filepath.Join(device.State, "history", "past.json"))
+	var known struct {
+		With map[string]int `json:"with"`
+	}
+	failed := errors.Join(leftErr, why, err, readErr, json.Unmarshal(content, &known))
+	if failed != nil || len(known.With) != 3 {
+		t.Fatalf("it knows %s: %v", content, failed)
+	}
+	for objects, size := range known.With {
+		if most := (len(strings.Fields(objects)) + 1) * 2 << 20; size < most || size > most+10_000 {
+			t.Errorf("with %s the pack holds %d bytes", objects, size)
+		}
 	}
 }
 

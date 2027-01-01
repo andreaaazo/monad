@@ -13,7 +13,6 @@ import (
 	"strconv"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
@@ -186,46 +185,51 @@ func TestACopyIsWeighedAsItIsPacked(t *testing.T) {
 }
 
 // TestALineMoreInALargeFileGoes is one that the others have, with no room for it as it is, by an
-// edit and
-// by a commit: a copy holds the line alone, so it goes.
+// edit and by a commit: a copy holds the line alone, so it goes. It stays once no copy can be made
+// at all.
 func TestALineMoreInALargeFileGoes(t *testing.T) {
 	t.Parallel()
 
-	for _, isByHand := range []bool{false, true} {
+	for held, isByHand := range map[int]bool{
+		254 * mebibyte: false, 255 * mebibyte: true, 300 * mebibyte: false,
+	} {
 		desk := house(t, "desk", "bed")[0]
 		log := rough(t, 2*mebibyte)
-		desk.Write("log", log)
+		desk.Write(":log", log)
 		desk.goes()
-		desk.held(254 * mebibyte)
-		desk.Write("log", log+"one line more\n")
+		desk.held(held)
+		desk.Write(":log", log+"one line more\n")
 		if isByHand {
 			desk.means("one line more")
 		}
 		desk.goes()
 		said := desk.looks()
-		if given := desk.Git("show", shared+":log"); len(said) > 0 ||
-			!strings.HasSuffix(given, "one line more") {
-			t.Errorf("by hand %v: desk says %+v", isByHand, said)
+		goes := strings.HasSuffix(desk.Git("show", shared+"::log"), "one line more")
+		if isFull := held == 300*mebibyte; goes == isFull || (len(said) > 0) != isFull {
+			t.Errorf("after %d MiB desk says %+v", held>>20, said)
 		}
 	}
 }
 
-// TestNoLargeFileChangesOnceNoCopyCanBeMade is a line more in one that the others have: it stays,
-// with no
-// pack made again for it.
-func TestNoLargeFileChangesOnceNoCopyCanBeMade(t *testing.T) {
+// TestALargeFileThatIsMadeSmallGoes is one that the others have, refused as it is, and then another
+// version of it: each is weighed by itself.
+func TestALargeFileThatIsMadeSmallGoes(t *testing.T) {
 	t.Parallel()
 
 	desk := house(t, "desk", "bed")[0]
-	log := rough(t, 2*mebibyte)
-	desk.Write("log", log)
+	desk.Write("disk.img", rough(t, 4*mebibyte))
 	desk.goes()
-	desk.held(300 * mebibyte)
-	desk.Write("log", log+"one line more\n")
+	desk.Write("disk.img", rough(t, 4*mebibyte))
+	desk.full("disk.img")
 	desk.goes()
 	said := says(desk.looks())
-	if len(said) != 1 || !strings.Contains(said[0], "each version of log stays") {
-		t.Errorf("desk says %q", said)
+	if len(said) != 1 || !strings.Contains(said[0], "each version of disk.img stays") {
+		t.Fatalf("desk says %q", said)
+	}
+	desk.Write("disk.img", rough(t, 3*mebibyte))
+	desk.goes()
+	if said = says(desk.looks()); len(said) > 0 {
+		t.Errorf("made small desk says %q", said)
 	}
 }
 
@@ -273,30 +277,6 @@ func TestWhatStaysHereIsInNoHistory(t *testing.T) {
 		if strings.Contains(all, object) {
 			t.Errorf("the history keeps file %d of %d", at+1, len(held))
 		}
-	}
-}
-
-// TestAFileThatKeepsItsTimeIsReadAgain is one that a program writes over, and then gives its size
-// and
-// time of before, as some do with a disk that they hold sealed.
-func TestAFileThatKeepsItsTimeIsReadAgain(t *testing.T) {
-	t.Parallel()
-
-	desk := house(t, "desk", "bed")[0]
-	then := time.Now().Add(-time.Hour)
-	for range 2 {
-		desk.Write("disk.img", rough(t, 4*mebibyte))
-		if err := os.Chtimes(filepath.Join(desk.Folder, "disk.img"), then, then); err != nil {
-			t.Fatal(err)
-		}
-		if desk.hands("disk.img") {
-			desk.full("disk.img")
-		}
-		desk.goes()
-	}
-	said := says(desk.looks())
-	if len(said) != 1 || !strings.Contains(said[0], "each version of disk.img stays") {
-		t.Errorf("desk says %q", said)
 	}
 }
 
@@ -371,7 +351,8 @@ func (home *home) full(file string) {
 	home.tb.Helper()
 
 	home.knows(map[string]any{
-		"packed": 254 * mebibyte, "whole": 258 * mebibyte, "with": home.Git("hash-object", file),
+		"packed": 254 * mebibyte,
+		"with":   map[string]int{home.Git("hash-object", file): 258 * mebibyte},
 	})
 }
 
