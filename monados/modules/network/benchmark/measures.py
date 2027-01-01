@@ -391,6 +391,5 @@ def main(
             },
             results=results,
         ),
+        lost_effects(by_cable, by_wifi, results),
     )
-    if lost := lost_effects(by_cable, by_wifi, results):
-        raise AssertionError("; ".join(lost))
