@@ -29,6 +29,9 @@ const (
 	partFolder = "monad"
 	systemLink = "/nix/var/nix/profiles/system"
 
+	notAgeKey    = 1
+	onePublicKey = `^age1pq1[0-9a-z]+\n$`
+
 	keysScript = `for file in "$1"/etc/ssh/authorized_keys.d/*; do case $file in` +
 		` *.gid | *.mode | *.uid) ;; *) held=$(<"$file") || exit 1; echo "$held" ;; esac; done`
 )
@@ -77,15 +80,17 @@ If the disks moved to another PC, its firmware lacks their keys. Before the rebo
 installer enroll %s`
 
 const keylessFormat = `
-Neither this ISO nor %[1]s of the server has %[2]s: the new version opens no
-secret, until your folder has that file and you update the server.`
+The key that opens the secrets of %[1]s, %[2]s on its disks, is missing or
+damaged: the new version opens none. The first update that gives it one stops, and says how to make
+the key again.`
 
 var (
 	errNoFiles = errors.New("neither this ISO nor the disks have the files of this host: build" +
 		" the one of this host, iso-NAME, in the folder that has them")
-	errNoServer = errors.New("this host is not a server")
-	errOldKeys  = errors.New("ssh-keygen does not read each key")
-	errPlace    = errors.New("the host file and the disks do not agree")
+	errNoServer  = errors.New("this host is not a server")
+	errOldKeys   = errors.New("ssh-keygen does not read each key")
+	errNotOneKey = errors.New("it is not one key of the kind that the installer makes")
+	errPlace     = errors.New("the host file and the disks do not agree")
 )
 
 // Repair writes a new version of a server on its disks, and erases none of them.
@@ -134,7 +139,7 @@ func (todo *job) readServer(ctx context.Context) error {
 	before := len(todo.opened)
 	for _, run := range []func(ctx context.Context) error{
 		func(ctx context.Context) error { return todo.mountInstalled(ctx, noDiscard) },
-		todo.checkDisk, todo.takeHost, todo.readKeys,
+		todo.checkDisk, todo.takeHost, todo.takeKey, todo.readKeys,
 	} {
 		if runErr := run(ctx); runErr != nil {
 			return runErr
@@ -159,11 +164,8 @@ func (todo *job) takeHost(context.Context) error {
 	} else if statErr != nil {
 		return statErr
 	}
-	if sayErr := todo.person.Say(told); sayErr != nil {
-		return sayErr
-	}
 
-	return todo.takeKey(path.Join(host, keyFile))
+	return todo.person.Say(told)
 }
 
 // takeCarried takes the files of the host and its secrets, which the last version on the disks was
@@ -200,24 +202,33 @@ func (todo *job) takeLinked(carried fs.FS) fs.WalkDirFunc {
 	}
 }
 
-// takeKey takes the public key that the installation left, of the private one beside it: the first
-// version was built before it, and the ISO may hold none, or the one of an installation before.
-func (todo *job) takeKey(name string) error {
-	left := todo.image.Installed.Repository
-	takeErr := todo.copyFrom(path.Join(left, name), name)
-	if !errors.Is(takeErr, fs.ErrNotExist) {
-		return takeErr
+// takeKey makes the public key from the private one that the server holds, and from nothing else:
+// the ISO may hold none, or the one of an installation before. With none that reads, the new
+// version names no key, since with a secret that it cannot open it would refuse to be installed.
+func (todo *job) takeKey(ctx context.Context) error {
+	private := todo.image.Installed.Key
+	public, readErr := todo.programs.Read(
+		ctx, "", ageKeygen, "-y", filepath.Join(todo.paths.Target, private),
+	)
+	var ended interface{ ExitCode() int }
+	switch {
+	case readErr == nil && regexp.MustCompile(onePublicKey).Match(public):
+		return todo.save(path.Join(hostsFolder, todo.host, keyFile), public)
+	case readErr == nil:
+		readErr = errNotOneKey
+	case !errors.As(readErr, &ended) || ended.ExitCode() != notAgeKey:
+		return readErr
+	default:
 	}
-	_, statErr := todo.repository.Stat(name)
-	if errors.Is(statErr, fs.ErrNotExist) {
-		return todo.person.Say(fmt.Sprintf(keylessFormat, left, name))
-	}
+	todo.log.WarnContext(ctx, "no key", slog.Any(errorKey, readErr))
 
-	return statErr
+	return errors.Join(
+		todo.forgetKey(ctx), todo.person.Say(fmt.Sprintf(keylessFormat, todo.host, private)),
+	)
 }
 
 func (todo *job) copyFrom(place, name string) error {
-	//nolint:gosec // The place is one that the last version, or the ISO, gives.
+	//nolint:gosec // The place is one that the last version gives.
 	content, readErr := os.ReadFile(filepath.Join(todo.paths.Target, place))
 	if readErr != nil {
 		return readErr
