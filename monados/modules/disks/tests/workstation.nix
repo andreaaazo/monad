@@ -246,19 +246,6 @@ in
             "nodev"
             "subvol=@monad"
           ];
-          "/persist/cache" = [
-            "noatime"
-            "compress=zstd:1"
-            "subvol=@cache"
-          ];
-          "/.snapshots" = [
-            "noatime"
-            "compress=zstd:1"
-            "nosuid"
-            "nodev"
-            "noexec"
-            "subvol=@snapshots"
-          ];
         };
       in
       {
