@@ -5,10 +5,31 @@
 //nolint:maintidx // Each kind has its own words.
 package device
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"slices"
+)
 
 // Writes is a device that signs changes, in the words of its owner.
 const Writes = "a machine that writes the folder"
+
+// Keys is each key of a device that its file says: first the one by which it signs, or none there.
+// It
+// reads also a file that the program does not know.
+func Keys(content []byte) (signs string, others []string) {
+	var says struct {
+		Meets string `json:"meets"`
+		Opens string `json:"opens"`
+		Signs string `json:"signs"`
+	}
+	if json.Unmarshal(content, &says) != nil {
+		return "", nil
+	}
+
+	return says.Signs, slices.DeleteFunc([]string{says.Meets, says.Opens}, func(key string) bool {
+		return key == ""
+	})
+}
 
 // Kind is what the file of a device says that it is, in the words of its owner. One that this
 // program does not read is named too: it may have to go.

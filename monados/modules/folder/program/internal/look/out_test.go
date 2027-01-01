@@ -13,8 +13,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
@@ -101,73 +101,39 @@ func TestWentIsOfADeviceThatIsOut(t *testing.T) {
 	went("lost", "")
 }
 
-// TestSaysWhatChangedSinceADay is all that is not as it was, whoever did it, but not what the
-// change that put the device out did.
-func TestSaysWhatChangedSinceADay(t *testing.T) {
-	t.Parallel()
-
-	homes := house(t, "desk", "lost")
-	desk, gone := homes[0], homes[1]
-	since := func(hours int, before string, want ...string) {
-		t.Helper()
-
-		then := time.Now().Add(time.Duration(hours) * time.Hour)
-		past, err := desk.one.Since(t.Context(), then, "lost")
-		if err != nil || past.State != before || !slices.Equal(past.Files, want) {
-			t.Fatalf("of %d hours from now it says %+v: %v", hours, past, err)
-		}
-	}
-	before := desk.Git("rev-parse", shared)
-	since(-1, "")
-	since(1, before)
-	desk.Ages()
-	desk.Git("reflog", "expire", "--all")
-	since(-1, before)
-
-	gone.Write(lost, `{"opens":"age1pq1lost","version":1}`)
-	gone.edits("flake.nix", "{ }", "{ more }")
-	gone.Write("notes/a", "of lost\n")
-	gone.tells(desk, gone.signs(shared))
-	desk.looks()
-	since(-1, before, lost, "flake.nix", "notes/a")
-	files := loss()
-	files["notes/b"] = []byte("by the exit\n")
-	if _, err := desk.one.PutsOut(t.Context(), "lost", files); err != nil {
-		t.Fatal(err)
-	}
-	since(-1, before, "flake.nix", "notes/a")
-	desk.edits("flake.nix", "{ more }", "{ }")
-	desk.Write("notes/b", "after it\n")
-	desk.Write(lost, "again\n")
-	since(-1, before, lost, "notes/a", "notes/b")
-}
-
 // TestADeviceDoesNotHideThatItWrote is one that says of itself that it is a stick, then goes.
 func TestADeviceDoesNotHideThatItWrote(t *testing.T) {
 	t.Parallel()
 
 	homes := house(t, "desk", "lost")
 	desk, gone := homes[0], homes[1]
-	wrote := func(name string, want bool) {
+	wrote := func(name string, want ...string) {
 		t.Helper()
 
-		if does, err := desk.one.Wrote(t.Context(), name); err != nil || does != want {
-			t.Fatalf("that %s wrote is %v: %v", name, does, err)
+		said, err := desk.one.Versions(t.Context(), name)
+		var keys []string
+		for _, content := range said {
+			signs, others := device.Keys(content)
+			keys = append(keys, append(others, signs)...)
+		}
+		slices.Sort(keys)
+		if err != nil || !slices.Equal(keys, want) {
+			t.Fatalf("%s says %q: %v", name, keys, err)
 		}
 	}
-	wrote("friend", false)
-	wrote("lost", true)
+	wrote("friend")
+	wrote("lost", gone.Key)
 	gone.Write(lost, `{"opens":"age1pq1lost","version":1}`)
 	gone.tells(desk, gone.signs(shared))
 	desk.looks()
 	if !desk.holds(lost, "opens") {
 		t.Fatal("desk does not take it: the test tries nothing")
 	}
-	wrote("lost", true)
+	wrote("lost", "", "age1pq1lost", gone.Key)
 	if _, err := desk.one.PutsOut(t.Context(), "lost", loss()); err != nil {
 		t.Fatal(err)
 	}
-	wrote("lost", true)
+	wrote("lost", "", "age1pq1lost", gone.Key)
 }
 
 // TestAPutOutThatCannotBeChangesNothing is each state of the folder that takes no word, with a

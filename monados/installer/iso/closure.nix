@@ -15,11 +15,20 @@ let
       package.meta.outputsToInstall or [ package.outputName ]
     );
 
+  keepingReferences =
+    initrd:
+    initrd.overrideAttrs {
+      contentsJSON = "";
+      unsafeDiscardReferences = { };
+    };
+
   systemOf =
     { config, ... }:
     [
       config.system.build.diskoScript
       config.system.build.toplevel
+      config.system.path.inputDerivation
+      (keepingReferences config.system.build.initialRamdisk).inputDerivation
     ]
     ++ lib.concatMap installed config.environment.systemPackages
     ++ lib.concatMap (
@@ -43,7 +52,7 @@ lib.concatMap systemOf machines
   pkgs.makeShellWrapper
   pkgs.microcode-amd
   pkgs.microcode-intel
+  pkgs.python3
   pkgs.shellcheck-minimal
-  pkgs.stdenvNoCC
   pkgs.zram-generator
 ]

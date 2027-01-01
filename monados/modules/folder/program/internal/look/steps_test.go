@@ -55,7 +55,7 @@ func (home *home) isCut(t *testing.T, cut int) bool {
 func TestACutAnywhereIsEndedByTheNextLook(t *testing.T) {
 	t.Parallel()
 
-	again := arrives(t)
+	again := arrivesOddly(t)
 	for cut := 1; ; cut++ {
 		desk, bed := again()
 		bed.edits(person, "k5 = 5", "k5 = trying")
@@ -171,7 +171,7 @@ func TestADraftThatDoesNotReadStays(t *testing.T) {
 func TestAFolderInThePlaceOfAFileGoesBack(t *testing.T) {
 	t.Parallel()
 
-	again := arrives(t)
+	again := arrivesOddly(t)
 	for _, stands := range []string{person, "hosts/bed/old/notes", swapped} {
 		for moment := 1; ; moment++ {
 			desk, bed := again()
@@ -624,26 +624,42 @@ func TestWhatAProgramWritesIsNeverBlended(t *testing.T) {
 // wordy is a file with a name as long as the disk takes.
 func wordy() string { return "hosts/bed/" + strings.Repeat("n", place.Longest) }
 
-// arrives is a change of desk that bed did not hear yet: other words, a new file, one that goes
-// with its folder, and one that takes the place of a folder. It gives back the two devices as they
-// were then, each time.
+// arrives is a change of desk that bed did not hear yet: other words, a new file, and one that goes
+// with its folder. It gives back the two devices as they were then, each time.
 func arrives(t *testing.T) (again func() (desk, bed *home)) {
+	t.Helper()
+
+	return after(t, func(*home) {}, func(*home) {})
+}
+
+// arrivesOddly is the same change with a name as long as the disk takes, and a file that takes the
+// place of a folder. Each file more is some steps more, so only the tests of the steps pay for it.
+func arrivesOddly(t *testing.T) (again func() (desk, bed *home)) {
+	t.Helper()
+
+	return after(t, func(desk *home) { desk.Write(swapped+"/one", "a note\n") }, func(desk *home) {
+		desk.Write(wordy(), "theirs\n")
+		desk.Delete(swapped)
+		desk.Write(swapped, "a file\n")
+	})
+}
+
+// after is a change of desk, beside what it did before and does then.
+func after(t *testing.T, before, then func(desk *home)) (again func() (desk, bed *home)) {
 	t.Helper()
 
 	homes := house(t, "desk", "bed")
 	desk, bed := homes[0], homes[1]
 	desk.Write("hosts/bed/old/notes", "a note\n")
-	desk.Write(swapped+"/one", "a note\n")
+	before(desk)
 	desk.keeps()
 	bed.hears(desk)
 	bed.keeps()
 	desk.edits(person, "k1 = 1", "k1 = 9")
 	desk.edits(person, "k2 = 2", "k2 = 9")
 	desk.Write(late, "theirs\n")
-	desk.Write(wordy(), "theirs\n")
 	desk.Delete("hosts/bed/old")
-	desk.Delete(swapped)
-	desk.Write(swapped, "a file\n")
+	then(desk)
 	desk.keeps()
 	back := []func(){desk.saved(t), bed.saved(t)}
 

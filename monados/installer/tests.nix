@@ -83,6 +83,7 @@ let
       "4" = "~/.ssh/server-second";
       "5" = "`people/<you>/person.nix`";
     };
+    "First, in both cases"."2" = "key of the secrets";
     "Give a Server a New SSH Key, or Mend One That Does Not Start" = {
       "1" = "`people/<you>/person.nix`";
       "2" = "`iso-<name of the host>`";
@@ -116,7 +117,9 @@ let
       "2" = "mkdir ~/machines";
       "3" = "#restore' -- <stick>";
       "4" = "ssh-keygen -t ed25519";
+      "5" = "first restart the server";
       "6" = "`sudo monad-folder put-out <lost PC>`";
+      "7" = "Do [Update a Server]";
     };
   };
 in
@@ -213,6 +216,9 @@ in
                 "installer/program/internal/installation/repair.go" = {
                   "Type repair to go on" = "you type `repair`";
                 };
+              };
+              Install."installer/program/internal/installation/install.go" = {
+                "leastPassword = 15" = "another of 15 letters and digits";
               };
               "Install a Server in the Cloud" = {
                 "installer/program/internal/installation/order.go" = {

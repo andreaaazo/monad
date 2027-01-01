@@ -18,6 +18,7 @@ from steps import (
     ENDED,
     FOLDER,
     HOST,
+    OPENS_THE_DISK,
     PERSON,
     QUESTION,
     SERIAL_LOGIN,
@@ -28,6 +29,7 @@ from steps import (
     erase,
     expect,
     follow,
+    give_passphrase,
     give_password,
     hear,
     interview,
@@ -74,6 +76,11 @@ KEY = (
     '.config.monad.host.recipient)")"'
     " && stat --format '%U %a' /mnt/persist/keys/age.txt /mnt/persist/keys"
     " | paste --serial --delimiters ' '"
+)
+
+LEFT = (
+    "ls /tmp/recovery 2>/dev/null;"
+    f" grep --count '{OPENS_THE_DISK}' /var/log/installer.log"
 )
 
 STARTED = {
@@ -194,6 +201,7 @@ def prepare(machine: QemuMachine) -> None:
     answer(machine, "Welcome to NixOS", f"installer install {HOST}", BOOT)
     interview(machine)
     give_password(machine)
+    give_passphrase(machine)
     answer(machine, "will be lost", "no")
     hear(machine, "no disk was touched", QUESTION)
 
@@ -255,6 +263,7 @@ def install(machine: QemuMachine) -> None:
     format_disks(machine)
     follow(machine, DONE, BUILD)
     expect(machine, "key", KEY, "root 400 root 700", BUILD)
+    expect(machine, "left", LEFT, "0")
 
 
 def build_second(machine: QemuMachine) -> None:
@@ -269,9 +278,9 @@ def build_second(machine: QemuMachine) -> None:
     reply(machine, "reboot")
 
 
-def enter(machine: QemuMachine) -> None:
+def enter(machine: QemuMachine, typed: str = TYPED) -> None:
     time.sleep(3)
-    machine.send_console(f"{TYPED}\n")
+    machine.send_console(f"{typed}\n")
     time.sleep(3)
 
 
@@ -364,7 +373,7 @@ def repair(machine: QemuMachine) -> None:
         "cryptsetup open /dev/disk/by-partlabel/disk-main-system system",
         BOOT,
     )
-    enter(machine)
+    enter(machine, OPENS_THE_DISK)
     expect(
         machine,
         "opened",
@@ -377,7 +386,7 @@ def repair(machine: QemuMachine) -> None:
 def enroll(machine: QemuMachine) -> None:
     answer(machine, "Welcome to NixOS", f"installer enroll {HOST}", BOOT)
     hear(machine, "now asks for its passphrase", QUESTION)
-    enter(machine)
+    enter(machine, OPENS_THE_DISK)
     hear(machine, "The firmware now holds the keys of this machine", QUESTION)
     expect(machine, "disk", "ls /dev/mapper", "control")
 

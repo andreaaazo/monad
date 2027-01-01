@@ -8,6 +8,9 @@ source "${BASH_SOURCE[0]%/*}/frame.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/folder.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/pinned.bash" || exit 69
 
+readonly LARGEST=268435456
+readonly SEALING=1048576
+
 began=''
 change=''
 device=''
@@ -83,13 +86,13 @@ Options:
   -h, --help  Show this help and exit.
 
 Exit status: 0 when the copy is whole on the stick, 65 when the folder holds a
-key, does not evaluate, or is not what the copy gives back, or the passphrase
-does not open the key of the stick, 66 when the current folder is not yours, or it
-or its history cannot be read, or it does not know the stick, or the stick does
-not confirm the key that it names, and no terminal can ask, 69 when findmnt or
-lsblk does not tell what STICK is, 73 when STICK is not on a stick, or STICK or the
-folder cannot be written. A copy that is not whole is taken away, and the ones from
-before stay.
+key, does not evaluate, is larger than a new PC takes back, or is not what the copy
+gives back, or the passphrase does not open the key of the stick, 66 when the
+current folder is not yours, or it or its history cannot be read, or it does not
+know the stick, or the stick does not confirm the key that it names, and no
+terminal can ask, 69 when nothing tells which disk holds STICK or the folder, 73
+when STICK is not on a stick, or STICK or the folder cannot be written. A copy that
+is not whole is taken away, and the ones from before stay.
 EOF
 }
 
@@ -197,15 +200,20 @@ list_then() {
   listed=()
   [[ -n ${change} ]] || return 0
 
-  local since one signs
-  since=$("${git}" log --max-count=1 --format=%H refs/heads/folder -- "${device}") \
+  local met since one signs
+  met=$("${git}" log --full-history --format=%H -S "${sum}" refs/heads/folder -- "${device}") \
     || die "${EX_NOINPUT}" "the history of this folder does not say when it met this stick: ${device}"
-  [[ -n ${since} ]] || return 0
-  for one in "${devices[@]}"; do
-    signs=$("${git}" show "${since}:devices/${one##* }.json" 2>/dev/null \
-      | "${jq}" --raw-output '.signs // empty') || continue
-    [[ -z ${signs} ]] || listed+=("# device ${signs} ${one##* }")
-  done
+  if [[ -z ${met} ]]; then
+    doubt='the history of this folder does not say when it met this stick.'
+    return 0
+  fi
+  while IFS='' read -r since; do
+    for one in "${devices[@]}"; do
+      signs=$("${git}" show "${since}:devices/${one##* }.json" 2>/dev/null \
+        | "${jq}" --raw-output '.signs // empty') || continue
+      [[ -z ${signs} ]] || listed+=("# device ${signs} ${one##* }")
+    done
+  done <<<"${met}"
 }
 
 find_renewed() {
@@ -214,7 +222,8 @@ find_renewed() {
   local one line
   for line in "${listed[@]}"; do
     for one in "${devices[@]}"; do
-      [[ ${one##* } != "${line##* }" || ${one} == "${line}" ]] || renewed+=${renewed:+, }${one##* }
+      [[ ${one##* } != "${line##* }" || ${one} == "${line}" || ", ${renewed}," == *", ${one##* },"* ]] \
+        || renewed+=${renewed:+, }${one##* }
     done
   done
   [[ -z ${renewed} ]] \
@@ -244,7 +253,7 @@ find_known() {
     if [[ ${sum} == "${fields[2]}" && $'\n'${began}$'\n' == *$'\n'"${fields[3]-}"$'\n'* ]]; then
       list_then
       find_renewed
-      [[ -n ${renewed} ]] || opens=${fields[1]}
+      [[ -n ${doubt}${renewed} ]] || opens=${fields[1]}
     fi
   fi
 }
@@ -433,8 +442,27 @@ export_change() {
   } || die "${EX_NOINPUT}" "the history of this folder does not give back its last change: ${change}"
   given=${exported}/folder
   left_out=()
-  "${git}" bundle create --quiet "${given}/.monad-folder-history" refs/monad/folder \
+  "${git}" bundle create --quiet "${exported}/history" refs/monad/folder \
     || die "${EX_NOINPUT}" 'the history of this folder cannot be packed: git says why above'
+}
+
+refuse_large() {
+  local -r tar=${1}
+  [[ -n ${change} ]] || return 0
+
+  local sizes packed
+  sizes=$("${git}" rev-list --objects --no-object-names "${change}" \
+    | "${git}" cat-file --batch-check='%(objectsize)') \
+    || die "${EX_NOINPUT}" 'the history of this folder does not say how large it is'
+  packed=$("${tar}" --create --directory="${exported}" --file=- . | "${coreutils}/wc" --bytes) \
+    || die "${EX_NOINPUT}" 'this folder does not say how large it is'
+  sizes+=$'\n'$((packed + SEALING))
+
+  local size
+  while IFS='' read -r size; do
+    ((size <= LARGEST)) \
+      || die "${EX_DATAERR}" "no copy is made: with its history this folder, or one file of it, is larger than the $((LARGEST >> 20)) MiB that a new PC takes back. A file stays in the history once it is deleted: git log --stat names each. The stick keeps the copies from before"
+  done <<<"${sizes}"
 }
 
 hold_history() {
@@ -527,6 +555,8 @@ main() {
   fi
   readonly copy day
 
+  refuse_large "${tar}"
+
   local state
   state=$("${nix}" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file "path:${given}#lib.copy.state") \
     || die "${EX_DATAERR}" 'this folder does not evaluate: nix says why above'
@@ -544,6 +574,8 @@ main() {
   if [[ ${given} != . ]]; then
     mkdir --parents -- "${given}/devices"
     cp -- "${device}" "${given}/${device}" \
+      || die "${EX_CANTCREAT}" "cannot write: ${given}"
+    mv --no-target-directory -- "${exported}/history" "${given}/.monad-folder-history" \
       || die "${EX_CANTCREAT}" "cannot write: ${given}"
   fi
 

@@ -24,7 +24,7 @@ In `program/internal/sets`: `look.go`, with the opening of `opening.md`. Design:
 | Step | Why |
 | --- | --- |
 | `mdadm --examine` of the leg, 15 seconds | where its data start: md is not asked to run it, which would write its superblock |
-| `dmsetup create … --readonly`, linear | the data, and a hold on the leg: `mdadm --add-spare` finds it busy |
+| `dmsetup create … --readonly`, linear | the data, placed as on a disk in use when erased, and a hold on the leg: `mdadm --add-spare` finds it busy |
 | the steps of `opening.md` | the file of the changes is in a tmpfs of the unit, not on the system |
 | `mount -o ro` at `old/system`, `old/fast` | the fast data in use, when closed, last, at `fast` |
 
