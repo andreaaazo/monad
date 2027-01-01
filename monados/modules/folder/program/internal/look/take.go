@@ -100,11 +100,7 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 	if err != nil {
 		return err
 	}
-	stay := look.History.Weigh(ctx, gift.state)
-	if stay == nil {
-		stay = look.fits(ctx, seen, taking.from, gift.state)
-	}
-	if stay != nil {
+	if stay := look.passes(ctx, seen, taking.from, gift.state); stay != nil {
 		return wrong(ctx, taking.from, stay)
 	}
 	gets, err := look.under(ctx, taking, gift)
@@ -258,6 +254,15 @@ func (look *Look) joined(
 	}
 
 	return look.join(ctx, held, taking, pick)
+}
+
+// passes is fits, of what is not too much.
+func (look *Look) passes(ctx context.Context, seen *looked, from, next string) error {
+	if err := look.History.Weigh(ctx, next); err != nil {
+		return err
+	}
+
+	return look.fits(ctx, seen, from, next)
 }
 
 // known is the key of each other device in a state, as a signature names it. Two with one
