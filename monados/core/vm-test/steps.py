@@ -583,11 +583,9 @@ AUTO = "/nix/var/nix/gcroots/auto/asked"
 KEEPS = "/nix/var/nix/gcroots/whole"
 OLDER = "/nix/var/nix/profiles/system-0-link"
 REPAIR = "nix-store --verify --check-contents --repair"
-FORGET = (
-    "nix-env --profile /nix/var/nix/profiles/system --delete-generations old"
-)
-TRIES = "systemctl restart nix-leftovers"
-STATE = f"{TRIES} 2>/dev/null; systemctl is-active nix-leftovers.service"
+FORGET = "nix-env --profile /nix/var/nix/profiles/system --delete-generations 0"
+STARTS = "systemctl start nix-leftovers.service 2>/dev/null"
+STATE = "systemctl is-active nix-leftovers.service"
 
 
 def mend_a_version(read: Read) -> list[str]:
@@ -600,7 +598,8 @@ def mend_a_version(read: Read) -> list[str]:
             "systemctl stop nix-leftovers",
             "rm --recursive --force /run/nix-leftovers /nix/var/nix/flushed",
         )
-        return f"{ROOT} sh -c '{'; '.join((*begins, *commands, STATE))}'"
+        done = "; ".join((*begins, *commands, STARTS, STATE))
+        return f"{ROOT} sh -c '{done}'"
 
     def without(path: str) -> str:
         return (
@@ -621,31 +620,30 @@ def mend_a_version(read: Read) -> list[str]:
             "with-no-part": (after(without(part)), "failed"),
             "names-the-part": (says(f"unknown to Nix: {KEEPS}[.]"), "1"),
             "sent-again": (build, whole),
-            "repaired": (
-                f"{ROOT} sh -c '{REPAIR} 2>/dev/null; {STATE}'",
-                "active",
-            ),
+            "repaired": (after(f"{REPAIR} 2>/dev/null"), "active"),
             "with-the-part-back": (f"cat {part}", "part"),
             "with-no-whole": (after(without(whole)), "failed"),
             "names-the-whole": (says(f"unknown to Nix: {KEEPS}[.]"), "1"),
             "whole-sent-again": (build, whole),
-            "with-the-whole-back": (f"{ROOT} sh -c '{STATE}'", "active"),
+            "with-the-whole-back": (after(), "active"),
             "with-a-root-of-nothing": (after(f"{GONE} {AUTO}"), "active"),
             "with-an-older-version-lost": (after(f"{GONE} {OLDER}"), "failed"),
             "names-the-older": (says(f"unknown to Nix: {OLDER}[.]"), "1"),
             "with-the-older-given-up": (
-                f"{ROOT} sh -c '{FORGET} 2>/dev/null; {STATE}'",
+                after(f"{FORGET} 2>/dev/null"),
                 "active",
             ),
+            "weekly-cleanup": (WEEKLY, "0"),
             "with-no-database": (
                 after(
                     f"cp --archive {DATABASE} {DATABASE}-kept",
-                    f"echo lost >{DATABASE}/db.sqlite",
                     f"rm --force {DATABASE}/db.sqlite-*",
+                    "dd if=/dev/urandom bs=4096 seek=1 count=40 conv=notrunc"
+                    f" of={DATABASE}/db.sqlite status=none",
                 ),
                 "failed",
             ),
-            "names-the-database": (says("of Nix does not open[.]"), "1"),
+            "names-the-database": (says("of Nix does not read[.]"), "1"),
             "with-the-database-back": (
                 after(
                     f"rm --recursive {DATABASE}",

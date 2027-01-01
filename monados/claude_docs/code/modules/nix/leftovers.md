@@ -14,15 +14,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   has no root, and the paths counted and gone, before Nix answers.
 - A shutdown reads the size and the times of Nix's database, flushes the store, then writes them in
   `/nix/var/nix/flushed`. A start takes it away, and cleans if they changed.
-- Before it deletes it asks, and a no stops it (ADR 0257): does the database open, by `--check-validity`, which opens it
-  and reads nothing; is each data disk mounted, since Nix deletes a root whose link leads nowhere (`gc.cc`); is each
-  version whole, in the database and on the disk, since Nix would delete one it does not know. It names each that is not.
+- Before it deletes it asks, and a no stops it: does the whole database read, by `--dump-db` (of 115 pages damaged one
+  at a time it saw each that broke a query, and `--check-validity` one; trial); is each data disk mounted, since Nix
+  deletes a root whose link leads nowhere (`gc.cc`); is each version whole, in the database and on the disk, since Nix
+  would delete one it does not know. It names each that is not.
 - The versions are the one that started, the one that runs, and each direct link of `gcroots` and `profiles`. Not those
   in `auto`, where anyone may ask a root for a path that is not there (`daemon.cc`), nor in `per-user`, root's own: Nix
   still keeps what a good one holds (`gc.cc`).
-- A no takes `/run/nix-leftovers` away, so the next switch and `systemctl restart` ask again. A switch forgets what
-  failed (`reset_failed`, switch-to-configuration-ng): with the folder there the unit was skipped, and the greeting said
-  nothing while no cleanup ran.
+- After a no it waits for the next start, but with a disk out, where the next switch asks again. A switch forgets what
+  failed (`reset_failed`, switch-to-configuration-ng), so until the restart that ends each update the greeting is silent.
+- A link of an older version comes back when a cut undoes its removal, and not that of its path from the database.
 - The weekly cleanup runs only while that unit is well: `requisite`, since `requires` starts it again, and a start that
   its condition skips counts as good (trial).
 - No test on the store of its PC turns it on (`tests/nodes.nix`).
@@ -37,7 +38,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | the version itself | no, and it exits 0: it walks the database alone (`verifyAllValidPaths`) | yes | yes |
 | the database | the same | yes, once the old one is moved away | yes |
 
-An older version is not sent again: the next update takes its slot, so one to go back to is left.
+An older version is given up: its generation by hand, its slot by the next update.
+
+Rejected: to ask again at each switch. It then ends in error while a version stays lost, and `nh os switch` stops before
+the profile (`nixos.rs`).
 
 ## Open points
 

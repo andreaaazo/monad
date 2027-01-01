@@ -384,16 +384,15 @@ A server in the cloud goes back with no restart. Its button is on the page of th
 
 ### A Version That Is Not Whole
 
-`systemctl status nix-leftovers` on the server names what is not whole. Go in this order, and stop when step 4 of here
-says nothing:
+On the server, `systemctl status nix-leftovers` names it. Go in this order:
 
-1. Only if it says that the database of Nix does not open, on the server:
+1. Only if it says that the database of Nix does not read: on the server type
    `sudo mv /nix/var/nix/db /nix/var/nix/db-broken`, then `sudo systemctl restart nix-daemon`. The next step then
    fetches the whole system again.
-2. On the PC, type the first four steps of [Update a Server](#update-a-server), the last one without `--update`. Then do
-   what the greeting of the server says, until no line ends with `type:`.
-3. On the server, `sudo nix-store --verify --check-contents --repair`.
-4. On the server, `sudo systemctl restart nix-leftovers`.
-5. If it still names a version, that is an older one, which nothing brings back. Update the server from the first step,
-   when there is a newer version, so that you keep one to go back to. Then
-   `sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old`, and step 4 of here again.
+2. On the PC follow [Update a Server](#update-a-server) to its end, with no `--update` in step 4. The version that runs
+   comes back or, when your folder changed since, a new one takes its place.
+3. On the server type `sudo nix-store --verify --check-contents --repair`, then `sudo systemctl reboot`.
+4. Enter again. If the greeting still names `nix-leftovers.service`, look at the names again. Nothing brings back an older
+   version: for each `system-<n>-link` type
+   `sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations <n>`, then restart. One in `monad-boot`
+   goes by itself with your next update.

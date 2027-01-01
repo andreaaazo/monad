@@ -240,6 +240,7 @@ class Cutting(unittest.TestCase):
                 "with-an-older-version-lost",
                 "names-the-older",
                 "with-the-older-given-up",
+                "weekly-cleanup",
                 "with-no-database",
                 "names-the-database",
                 "with-the-database-back",

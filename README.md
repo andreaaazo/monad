@@ -241,18 +241,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    takes over a quarter longer, stop here: keep `leftovers.nix`, and write
 >    the times in this note.
 > 4. In `monados/modules/nix/`, delete `leftovers.nix`, its import in
->    `default.nix`, and its two tests in `tests.nix`. In `options.nix`, put an
+>    `default.nix`, what waits for it in `cleanup.nix`, and the four tests in
+>    `tests.nix` whose names say leftovers or a version that is not whole. In
+>    `options.nix`, put an
 >    option that turns on `fsync-store-paths` in place of `leftovers`, and set
 >    it in `monados/roles/base.nix`. Take `nix-leftovers.service` out of
 >    `monados/roles/tests.nix`, its rule out of `monados/tests/nodes.nix` and
 >    `nodes-test.nix` next to it, and `nix.leftovers` out of
 >    `monados/modules/boot/vm-test/wide.nix`.
 > 5. In `monados/core/vm-test/steps.py`, remove `lose_the_data`,
->    `break_a_version` and, from `cut_an_update`, the checks `cleanup` and
+>    `break_a_version`, `mend_a_version` and, from `cut_an_update`, the checks `cleanup` and
 >    `counted-and-not-there`; do the same in `test_steps.py` next to it.
 >    `built-again` then shows that a cut leaves no path counted and gone.
-> 6. In `monados/README.md`, remove the row "The first command that uses Nix on
->    the server says nothing for a while", and run `task docs` in `monados/`.
+> 6. In `monados/README.md`, remove the rows "The first command that uses Nix on
+>    the server says nothing for a while" and "The greeting names
+>    `nix-leftovers.service`", and the section "A Version That Is Not Whole".
+>    Run `task docs` in `monados/`.
 > 7. Check that the VM (hosts) jobs of the CI workflow are green.
 > 8. Once each server runs that version, type `sudo rm /nix/var/nix/flushed` on
 >    it, then delete this note.

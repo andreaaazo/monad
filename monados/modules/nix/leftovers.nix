@@ -55,16 +55,17 @@ in
           exit 0
         fi
         stop() {
-          rmdir /run/${once}
           echo "nothing is deleted: $1" >&2
           exit 1
         }
-        nix-store --check-validity \
-          || stop "the database of Nix does not open. What mends it: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole"
+        nix-store --dump-db >/dev/null \
+          || stop "the database of Nix does not read. What mends it: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole"
         nix-store --verify || true
         for place in ${lib.escapeShellArgs data}; do
-          mountpoint --quiet "$place" \
-            || stop "$place is not mounted, and may hold what keeps a path"
+          mountpoint --quiet "$place" || {
+            rmdir /run/${once}
+            stop "$place is not mounted, and may hold what keeps a path"
+          }
         done
         kept=$(find ${state}/gcroots ${state}/profiles -name auto -prune -o -name per-user -prune -o -type l -lname '/nix/store/*' -print) \
           || stop "what keeps a version cannot be read"

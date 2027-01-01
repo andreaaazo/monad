@@ -219,16 +219,17 @@ in
               exit 0
             fi
             stop() {
-              rmdir /run/nix-leftovers
               echo "nothing is deleted: $1" >&2
               exit 1
             }
-            nix-store --check-validity \
-              || stop "the database of Nix does not open. What mends it: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole"
+            nix-store --dump-db >/dev/null \
+              || stop "the database of Nix does not read. What mends it: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole"
             nix-store --verify || true
             for place in /persist/fast; do
-              mountpoint --quiet "$place" \
-                || stop "$place is not mounted, and may hold what keeps a path"
+              mountpoint --quiet "$place" || {
+                rmdir /run/nix-leftovers
+                stop "$place is not mounted, and may hold what keeps a path"
+              }
             done
             kept=$(find /nix/var/nix/gcroots /nix/var/nix/profiles -name auto -prune -o -name per-user -prune -o -type l -lname '/nix/store/*' -print) \
               || stop "what keeps a version cannot be read"
@@ -271,8 +272,8 @@ in
       lib.filter (command: !lib.hasInfix "`${command}`" steps) [
         "sudo mv /nix/var/nix/db /nix/var/nix/db-broken"
         "sudo nix-store --verify --check-contents --repair"
-        "sudo systemctl restart nix-leftovers"
-        "sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old"
+        "sudo systemctl reboot"
+        "sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations <n>"
       ];
     expected = [ ];
   };
