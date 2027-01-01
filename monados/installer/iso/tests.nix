@@ -307,6 +307,25 @@ in
         ];
   };
 
+  testCarriesNoCompilerAmongItsBuildTools = {
+    expr =
+      let
+        inherit (reference) pkgs;
+        tools = import ./closure.nix {
+          inherit lib pkgs;
+          sources = [ ];
+        } [ ];
+      in
+      lib.intersectLists (map toString tools) (
+        map toString [
+          pkgs.makeBinaryWrapper
+          pkgs.stdenv
+          pkgs.stdenv.cc
+        ]
+      );
+    expected = [ ];
+  };
+
   testCarriesNoInputsThatForgetWhatTheyName = {
     expr = map (input: input.name) (
       lib.filter (input: input.unsafeDiscardReferences.out or false) carriedInputs
@@ -876,16 +895,28 @@ in
       ];
   };
 
-  testHoldsTheProgramsThatAskASetForItsParts = {
-    expr = {
-      btrfs =
-        lib.elem iso.pkgs.btrfs-progs
-          (import ./recovery.nix { inherit (iso) pkgs; }).environment.systemPackages;
-      lvm = iso.config.services.lvm.enable;
-      raid = iso.config.boot.swraid.enable;
-    };
+  testHoldsTheProgramsThatARepairAsksOrTypes = {
+    expr =
+      let
+        repair = import ./recovery.nix { inherit (iso) pkgs; };
+      in
+      {
+        imported = lib.elem ./recovery.nix (import ./.).imports;
+        install = repair.system.tools.nixos-install.enable;
+        missing = lib.subtractLists repair.environment.systemPackages [
+          iso.pkgs.btrfs-progs
+          iso.pkgs.cryptsetup
+          iso.pkgs.kbd
+          iso.pkgs.less
+          iso.pkgs.nano
+        ];
+        lvm = iso.config.services.lvm.enable;
+        raid = iso.config.boot.swraid.enable;
+      };
     expected = {
-      btrfs = true;
+      imported = true;
+      install = true;
+      missing = [ ];
       lvm = true;
       raid = true;
     };

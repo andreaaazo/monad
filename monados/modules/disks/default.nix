@@ -13,6 +13,7 @@
     ./missing.nix
     ./options.nix
     ./root.nix
+    ./script.nix
     ./server.nix
     ./start.nix
     ./unused.nix
