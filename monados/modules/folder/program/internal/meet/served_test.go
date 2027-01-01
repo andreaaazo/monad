@@ -156,6 +156,17 @@ func (one *carries) leavesAhead(ahead time.Duration) {
 	one.server.Write(mark+"-"+digest(content), content)
 }
 
+// losesEach is a server that loses each file, seen after some rounds, and most of a day after it.
+func (one *carries) losesEach(rounds int) {
+	one.tb.Helper()
+
+	one.server.empties()
+	for range rounds {
+		one.rounds()
+	}
+	one.later(20 * time.Hour)
+}
+
 // opens is the file of the key that opens what the others seal.
 func (one *carries) opens() string { return filepath.Join(one.device.State, opening) }
 
@@ -260,18 +271,25 @@ func (one *carries) took(other *carries, when string) {
 }
 
 const (
+	broken = " Its disk may be failing: enter it, and read its first lines. If they say nothing, " +
+		"someone may be in with the key of a device that you lost: put each of those out, with: " +
+		"sudo monad-folder put-out <its name>"
+	comesCut  = " does not come whole from there, since "
 	neverLeft = "silent, devices/r2d2.json: This machine never left the folder on r2d2. Turn " +
 		"it on. If it has another address, or another SSH key since it was installed again, " +
 		"write it in devices/r2d2.json."
 	letsNotIn = "silent, devices/r2d2.json: r2d2 does not let this machine in yet, so it " +
 		"carries the folder for the others alone. From a machine that it lets in, update it: " +
 		"\"Update a Server\" of monados/README.md says how."
+	keepsNone = "silent, devices/r2d2.json: r2d2 lets this machine in and does not write its " +
+		"file, so it has an older one or none. Its disk may be full: enter it, and type: " +
+		"df --human-readable /persist"
 	nearlyFull = "failed, : This machine does not take all that the others left on its servers: " +
 		"the disk of this machine is nearly full. Once that is mended, it goes on by itself."
 )
 
-// carrier is a server: a folder behind an sshd, with a door that the others know. One that is
-// there once is off as soon as somebody came in.
+// carrier is a server: a folder behind an sshd, with a door that the others know. One that has
+// most is off as soon as so many came in.
 type carrier struct {
 	*trial.Device
 
@@ -279,7 +297,7 @@ type carrier struct {
 	tb   testing.TB
 	at   string
 	does string
-	once bool
+	most int
 }
 
 func (server *carrier) closes() {
@@ -311,7 +329,8 @@ func (server *carrier) files() map[string]string {
 
 // hears is the sshd that answers one that comes.
 func (server *carrier) hears(comes net.Conn) error {
-	if server.once {
+	server.most--
+	if server.most == 0 {
 		server.closes()
 	}
 	socket, is := comes.(*net.TCPConn)
@@ -587,14 +606,18 @@ func faults() map[string]fault {
 		"a server that keeps nothing": {func(one *carries, server *carrier, _ string) {
 			server.lets(".", 0o500)
 			one.rounds()
-		}, neverLeft},
+		}, keepsNone},
 		"a file that the server does not give": {
 			func(one *carries, server *carrier, left string) {
 				one.leaves(8 * mebi)
 				server.lets(left, 0)
-				one.rounds()
+				for range 3 {
+					one.rounds()
+					one.later(25 * time.Hour)
+				}
 				one.leaves(0)
-			}, neverLeft,
+			}, "silent, devices/r2d2.json: What lap left on r2d2" + comesCut +
+				time.Now().Add(-75*time.Hour).Format(time.DateOnly) + "." + broken,
 		},
 		"a file that the disk stops, once it is let in": {
 			func(one *carries, server *carrier, left string) {

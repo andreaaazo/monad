@@ -17,7 +17,6 @@ CALLS = (
     ("docs",),
     ("history/add", "boot", "run", "page"),
     ("iso/build",),
-    ("lock",),
     ("run", "vader"),
     ("test/host",),
     ("test/iso",),
@@ -36,14 +35,9 @@ printf '%s\\n' "$*" >>"${WORK}/asked"
 case " $* " in
   *' build '*) needs=(--no-link --no-update-lock-file --print-out-paths) ;;
   *' eval '* | *' run '*) needs=(--no-update-lock-file) ;;
-  *' flake lock '* | *' flake update '*)
+  *' flake update '*)
     needs=()
     file=${asked#path:}/flake.lock
-    if [[ $* == *' --output-lock-file '* ]]; then
-      file=${*: -2:1}
-      cp "${MODULE}/flake.lock" "${file}"
-    fi
-    [[ -z ${MOVED} ]] || echo "${MOVED}" >"${file}"
     ;;
   *) exit 5 ;;
 esac
@@ -59,11 +53,6 @@ case " $* " in
   *) echo "${WORK}/built" ;;
 esac
 exit "${STATUS}"
-"""
-MISE = """#!/usr/bin/env bash
-printf 'mise %s\\n' "$*" >>"${WORK}/asked"
-[[ -z ${TOOLS} || ${3} != lock ]] || echo "${TOOLS}" >"${2}/mise.lock"
-exit "${MISE}"
 """
 PYTHON = """#!/usr/bin/env bash
 printf '%s\\n' "$*" >>"${WORK}/asked"
@@ -103,8 +92,6 @@ class AskingThePinnedNix(unittest.TestCase):
             "docs/options.md",
             "flake.nix",
             "hosts/vader/host.nix",
-            "mise.lock",
-            "mise.toml",
             "page",
             "run",
         ):
@@ -113,7 +100,6 @@ class AskingThePinnedNix(unittest.TestCase):
         for name in ("kvm", "options", "hash-monados.iso/iso/monados.iso"):
             self.write(name, "new\n")
         for name, text in (
-            ("bin/mise", MISE),
             ("bin/nix", NIX),
             ("nixpkgs#nix^out/bin/nix", NIX),
             ("nixpkgs#python3^out/bin/python3", PYTHON),
@@ -139,16 +125,13 @@ class AskingThePinnedNix(unittest.TestCase):
             cwd=self.module,
             env={
                 "HOME": str(self.work),
-                "MISE": "0",
                 "MODULE": str(self.module),
-                "MOVED": "",
                 "OPEN_FILES": "16",
                 "PATH": f"{self.work}/bin:{os.environ['PATH']}",
                 "RED": "",
                 "STATUS": "0",
                 "TMPDIR": str(self.work / "tmp"),
                 "TOOK": "9",
-                "TOOLS": "",
                 "UNFETCHED": "0",
                 "WORK": str(self.work),
             }
@@ -244,22 +227,6 @@ class AskingThePinnedNix(unittest.TestCase):
         got = self.ends(0, "test/slice", "--list")[0]
         self.assertEqual(got, "slices=one\ntwo\n")
 
-    def test_the_locks_are_brought_in_line_or_compared(self) -> None:
-        self.ends(6, "lock", MISE="6")
-        self.assert_asked(f"-C {self.module} lock")
-        self.ends(3, "lock", STATUS="3")
-        self.assert_asked(f"flake lock path:{self.module}")
-        self.assertEqual(self.ends(0, "lock", "--check"), ("", ""))
-        for moved in ({"MOVED": "new"}, {"TOOLS": "new"}):
-            with self.subTest(moved):
-                got, said = self.ends(1, "lock", "--check", **moved)
-                self.assertIn("+new\n", got)
-                self.assertIn("is not in line with", said)
-        self.ends(69, "lock", "--check", STATUS="3")
-        for name, text in (("flake", json.dumps(LOCK)), ("mise", "old\n")):
-            lock = self.module / f"{name}.lock"
-            self.assertEqual(lock.read_text(encoding="utf-8"), text)
-
     def test_a_run_goes_to_the_history_of_its_benchmark(self) -> None:
         self.ends(0, "history/add", "boot", "run", "page")
         program, history, page = (
@@ -281,14 +248,13 @@ class AskingThePinnedNix(unittest.TestCase):
                 self.assertTrue(said.endswith(why), said)
         (self.module / "flake.lock").unlink()
         for call in CALLS:
-            if call != ("lock",):
-                with self.subTest(call):
-                    said = self.ends(78, *call)[1]
-                    self.assertIn("lock file not found", said)
+            with self.subTest(call):
+                said = self.ends(78, *call)[1]
+                self.assertIn("lock file not found", said)
         self.assertFalse((self.work / "asked").exists())
 
     def test_a_word_too_many_is_refused(self) -> None:
-        for name in ("docs", "iso/build", "lock", "test/iso"):
+        for name in ("docs", "iso/build", "test/iso"):
             with self.subTest(name):
                 self.assertIn("argument: x\n", self.ends(64, name, "x")[1])
 
