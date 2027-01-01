@@ -152,6 +152,10 @@ in
         "microcode-amd"
         "prev.microcode-amd.override"
       ];
+      "./modules/headless/virtualisation.nix" = [
+        "kvm-amd"
+        "kvm-intel"
+      ];
       "./modules/memory/compression.nix" = [ "memorymax" ];
       "./modules/power/server.nix" = [ "amd_pstate" ];
     };

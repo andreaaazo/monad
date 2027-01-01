@@ -170,8 +170,6 @@ in
             setuid = false;
           };
         everywhere = {
-          newgidmap = withOne "cap_setgid";
-          newuidmap = withOne "cap_setuid";
           sudo = ofWheel;
           sudoedit = ofWheel;
           unix_chkpwd = asRoot;
@@ -182,6 +180,8 @@ in
         server = everywhere;
         workstation = everywhere // {
           fusermount3 = asRoot;
+          newgidmap = withOne "cap_setgid";
+          newuidmap = withOne "cap_setuid";
         };
       };
   };

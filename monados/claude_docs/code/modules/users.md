@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - One person per machine, named by `user` of the host (`monad.users.name`), a folder of
   `people/` (`claude_docs/code/people.md`).
 - The name matches `[a-z_][a-z0-9_-]{0,30}`, stricter than NixOS, which aborts on a
-  longer name without naming our option; the type names it.
+  longer name without naming our option.
 - Accounts are immutable (`users.mutableUsers = false`); administration is through
   `sudo` only.
 - `root` is locked with `hashedPassword = "!"`; recovery is through the ISO (the user
@@ -59,8 +59,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `sudo` without `SETENV` | no effect: the manual of sudo-rs says `ALL` implies it |
 | `secure_path` for `sudo` | it can hide the programs installed for the user only, and who controls the shell can replace `sudo` itself |
 | Locking the account after failed logins | NixOS has no complete option for `pam_faillock`, and with `root` locked it can lock the owner out |
-| `security.shadow.enable = false` | nixpkgs calls it experimental, and it needs greetd; to look at again with the desktop |
-| No `newuidmap` and `newgidmap` wrappers | rootless containers need them, and they carry one capability each, not setuid |
+| `security.shadow.enable = false` | nixpkgs calls it experimental, and it needs greetd |
+| No `newuidmap` and `newgidmap` on a workstation | rootless containers need them, one capability each, not setuid; no server runs one, so `headless` drops them |
+| No `unix_chkpwd` | nobody would enter: `pam_unix` runs it at each login and password, as root too (linux-pam's `meson_options.txt`, `pam_unix-try-getspnam`; trial) |
 | `hashedPassword` in the repo | a hash in git can be cracked offline |
 | A uid chosen by userborn | the owner on the disk would depend on `/var/lib/nixos` |
 | systemd-homed | user records outside Nix, changed at runtime |
@@ -71,11 +72,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A wrong hash passes the check, and only the ISO opens the machine; so does a file copied
   by hand to a new name, until an older version starts.
 - `NIXOS_NO_CHECK=1` skips the check. No test sees a real switch refuse.
-- Missing at the first boot, the file leaves the account with no line in the shadow file
-  (trial); empty, `login` refuses it; missing later, userborn keeps the last hash.
-- Some display managers of nixpkgs accept an empty password (`cosmic-greeter.nix`,
+- Missing at the first boot, the file leaves the account with no shadow line (trial); missing later, userborn keeps
+  the last hash.
+- Some display managers accept an empty password (`cosmic-greeter.nix`,
   `plasma6.nix`): the slice that installs one must refuse it.
-- With `root` locked the emergency shell does not open: seen in the initrd, in a VM; not
-  tested later.
+- With `root` locked the emergency shell does not open (trial, in the initrd).
 - The media folders (`Pictures`, `Music`, `Videos`) wait for the decision on `@data`,
   emptied at every boot.

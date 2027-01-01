@@ -11,6 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `options.nix` | the schema: the switch |
+| `virtualisation.nix` | KVM, and two programs with a capability, turned off; its test on each role is in `tests.nix` |
 | `devices.nix` | what the hardware report turns on for a person, turned off |
 | `tests.nix` | its unit test, with the switch on and off, on `tests/laptop.nix` |
 
@@ -31,6 +32,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   disks, and on a real AMD machine `amd_pstate=active`, which the `passive` of every server undoes. `testMakesTheSameServerOnEveryHardware` of
   `roles/tests.nix` compares four machines, a guest of KVM among them: units, programs, `/etc`,
   and the units, modules and parameters of the start. Its list names all that may differ.
+- KVM does not load: no server runs a virtual machine, and udev opens `/dev/kvm` to every account
+  (`50-udev-default.rules` of systemd). facter asks for the module of the processor with no switch to stop it
+  (`virtualisation.nix`), and udev loads it by itself: `boot.blacklistedKernelModules` stops both (`module-util.c` of systemd).
+  In the cloud it matters where the provider lets a machine hold others.
+- `newuidmap` and `newgidmap` have no capability: only containers without root use it. Each program that keeps a
+  privilege: `modules/users/tests.nix`, by role; the VM test of `ssh`, on a whole server.
 
 ## The weight of a server
 

@@ -6,5 +6,6 @@
   imports = [
     ./devices.nix
     ./options.nix
+    ./virtualisation.nix
   ];
 }

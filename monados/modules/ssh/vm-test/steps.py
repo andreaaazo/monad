@@ -365,11 +365,27 @@ def expect_only_the_cables(
     expect_only_the_near(clients, here)
 
 
+def expect_only_these_privileges(server: QemuMachine) -> None:
+    programs = "/run/wrappers/bin/"
+    modes = server.succeed(
+        f"find {programs} -type f -printf '%M %f\\n' | sort --key=2"
+    )
+    expected = [
+        "-r-s--x--- sudo",
+        "-r-s--x--- sudoedit",
+        "-r-s--x--x unix_chkpwd",
+    ]
+    expect("the programs with a privilege", modes.splitlines(), expected)
+
+
 def expect_only_the_person(clients: Clients, server: str) -> None:
     other, person, owner = clients.machine, clients.person, clients.near[0]
-    sudo = f'echo {TYPED} | sudo --stdin --prompt="" id --user'
     account = f"{person}@{server}"
-    expect("who administers", ssh(other, owner, account, sudo), "0")
+    for typed, answer in (("another", "refused"), (TYPED, "0")):
+        sudo = f'echo {typed} | sudo --stdin --prompt="" id --user'
+        asked = f"{sudo} 2>/dev/null || echo refused"
+        found = ssh(other, owner, account, asked)
+        expect(f"who administers with the password {typed}", found, answer)
 
     other.succeed("ssh-keygen -q -t ed25519 -N '' -f /root/another")
     another = other.succeed("cat /root/another.pub").strip()
@@ -559,6 +575,7 @@ def main(server: QemuMachine, clients: Clients) -> None:
 
     expect_only_the_cables(server, clients, here)
     expect_nothing_back_to_a_liar(server, clients)
+    expect_only_these_privileges(server)
     expect_only_the_person(clients, here[0])
     for address in here:
         expect_one_door(server, other, address)
