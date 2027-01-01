@@ -81,6 +81,41 @@ def lack_a_disk(machine: QemuMachine, server: Server) -> None:
     refused(machine, fewer, f"{server.first} runs, not")
 
 
+def fill(machine: QemuMachine, n: int, partition: str) -> None:
+    room = f"$(($(stat --file-system --format=%a*%S {partition})))"
+    takes = f"fallocate --keep-size --length {room} {partition}/full"
+    machine.succeed(
+        f"systemd-run --expand-environment=no --setenv=PATH --unit=full-{n} sh"
+        f" -c 'exec 9>{partition}/full; {takes} && exec sleep infinity'"
+    )
+    machine.wait_until_succeeds(
+        f"test $(stat --file-system --format=%a {partition}) -eq 0", timeout=60
+    )
+
+
+def keeps_both_when_full(machine: QemuMachine, server: Server) -> None:
+    larger = special(machine, server, "larger")
+    slots = " ".join(f"{it}/monados/[ab]/*" for it in server.partitions)
+    before = machine.succeed(f"sha256sum {slots}")
+    for n, partition in enumerate(server.partitions):
+        fill(machine, n, partition)
+    said = machine.fail(WRITES.format(larger) + " 2>&1")
+    after = machine.succeed(f"sha256sum {slots}")
+    if said.count("the versions there stay") != len(server.partitions):
+        message = f"a full start partition refuses for another reason: {said}"
+        raise AssertionError(message)
+    if after != before or before.count("grub.cfg.sig") != 2 * len(
+        server.partitions
+    ):
+        message = f"the versions are {after}, no more {before}"
+        raise AssertionError(message)
+    machine.succeed(
+        *(f"systemctl stop full-{n}" for n in range(len(server.partitions))),
+        *(f"rm {it}/full" for it in server.partitions),
+        "sync",
+    )
+
+
 def running(
     installer: QemuMachine, machine: QemuMachine, server: Server
 ) -> None:
@@ -104,6 +139,7 @@ def running(
     spared(machine)
     hears(machine)
     stays(machine, server.second)
+    keeps_both_when_full(machine, server)
 
     machine.succeed("touch /persist/fault")
     switch(machine, third, "test")

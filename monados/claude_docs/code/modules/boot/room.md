@@ -64,18 +64,20 @@ Two paces, a year:
 
 ## When it is full
 
-What starts today still starts (trials, the real programs in a small `/boot`):
+What starts today still starts (trials, in a small `/boot`):
 
 | Where the room ends | What the switch says | What is left |
 | --- | --- | --- |
-| a PC, the new kernel or initrd | `cannot copy`, `No space left on device` | the signed menu and both slots. The next switch takes the half copy away (`clear`), but a kernel whose initrd did not fit stays whole, one more at each try, and a smaller version may fail too: delete in `/boot/kernels` each file that `/boot/grub/grub.cfg` does not name. The two slots are not there but in `/boot/monados`: leave it alone |
-| a PC, the slot | 70, from the seal | the new version starts from the signed menu; the older slot is gone |
-| a server, on trial | 70 | nothing is lost; the half trial stays, and never starts |
-| a server, for good | 70, each disk `failed`, with `No space left on device` above | the newest slot starts; the older one is gone from each disk, and `monad-boot-align` fails until the next switch |
+| a PC, the new kernel or initrd | `cannot copy`, `No space left on device` | the signed menu and both slots. The next switch takes the half copy away, but a kernel whose initrd did not fit stays, one more each try: delete in `/boot/kernels` each file that `/boot/grub/grub.cfg` does not name. The two slots are in `/boot/monados`: leave it alone |
+| a PC, the slot | 70, from the seal | the new version starts from the signed menu, and both slots stay |
+| a server, on trial | 70 | both slots |
+| a server, for good | 70, each disk `failed` | both slots, and the one on trial; `monad-boot-align` fails until the next switch |
 
-- `seal-test/cut-write.nix` cuts one write of the seal alone, with no full partition.
+- **The seal measures before it takes anything away** (`check_room`): the version and 1 MiB must fit in what is free and what
+  leaves: its slot and, for good, the trial. `update-running` fills two.
+- A write that fails for another reason still loses the older slot (`seal-test/cut-write.nix`).
 
 ## Open points
 
-- Nothing measures the room before it writes: the older version goes first, a known fault.
+- On a PC `nh clean all --keep 2` makes no room when the third version shares its files.
 - A larger partition on a formatted PC, from the end of partition 2: tried in a virtual machine, without a start from it.

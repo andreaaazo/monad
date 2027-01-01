@@ -18,5 +18,3 @@ What the review of 2027-01-01 found in more than one slice (`claude_docs/reports
 | E8 | `boot.server.minutes` is set by tests alone | a constant, and the tests' own way to shorten it |
 | E9 | four descriptions of `boot`, `disks` and `folder` hold 339 to 568 words, and say `--help` again | what the reader of an option acts on |
 | E10 | `maintidx` is silenced in 350 of 351 Go files | the linter off, in one place |
-
-A full start partition loses the older version: `boot/room.md`.
