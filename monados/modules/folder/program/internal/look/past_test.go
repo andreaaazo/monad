@@ -196,16 +196,17 @@ func TestWhatStaysHereIsInNoHistory(t *testing.T) {
 	key := desk.Git("hash-object", "backup")
 	desk.Delete("backup")
 	desk.held(254 * mebibyte)
-	held := key
+	held := make([]string, 0, 4)
+	held = append(held, key)
 	for range 3 {
 		desk.Write("recording", rough(t, 3*mebibyte))
 		desk.looks()
-		held += " " + desk.Git("hash-object", "recording")
+		held = append(held, desk.Git("hash-object", "recording"))
 	}
 	all := desk.Git("cat-file", "--batch-all-objects", "--batch-check=%(objectname)")
-	for object := range strings.FieldsSeq(held) {
+	for at, object := range held {
 		if strings.Contains(all, object) {
-			t.Errorf("of %s the history keeps %s", held, object)
+			t.Errorf("the history keeps file %d of %d", at+1, len(held))
 		}
 	}
 }

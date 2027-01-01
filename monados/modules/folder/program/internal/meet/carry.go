@@ -29,6 +29,9 @@ import (
 
 const (
 	again  = 10 * time.Minute
+	broken = " Its disk may be failing: enter it, and read its first lines. If they say nothing, " +
+		"someone may be in with the key of a device that you lost: put each of those out, with: " +
+		"sudo monad-folder put-out <its name>"
 	day    = 24 * time.Hour
 	rounds = "carried.json"
 	// Since is there once a round began after the start of the machine, which empties its folder.
@@ -104,16 +107,32 @@ type carried struct {
 // counts for it alone: one that lies stops no other.
 type answer struct {
 	Reached time.Time `json:"reached"`
+	Counted time.Time `json:"counted"`
+	Lost    time.Time `json:"lost"`
+	Again   time.Time `json:"again"`
 	// Strange is since when a file is there of a device that this one does not know. It may be
 	// one that came in while this machine was off.
 	Strange map[string]time.Time `json:"strange"`
+	// Spoiled is each file that did not come whole, until it does.
+	Spoiled map[string]*spoil `json:"spoiled"`
 	// Tries is how often each file did not open since Counted, for a day: what looks like its
 	// fault may be one of this machine, so none is left for ever.
-	Tries   map[string]int `json:"tries"`
-	Counted time.Time      `json:"counted"`
+	Tries map[string]int `json:"tries"`
+	// Kept is the file that it took from this device, and Losses how often it had such a one no
+	// more at a later round, since Lost: each less than a day after the one before, Again the last.
+	Kept   string `json:"kept"`
+	Losses int    `json:"losses"`
 	// Closed says that it knows no key of this device.
 	Closed bool `json:"closed"`
 	Missed bool `json:"missed"`
+	// Refused says that it lets this device in, and does not write its file.
+	Refused bool `json:"refused"`
+}
+
+// spoil is how often a file did not come whole from a server, and since when.
+type spoil struct {
+	Since time.Time `json:"since"`
+	Times int       `json:"times"`
 }
 
 // Ask asks for a round of the servers when there is a need for one: a change that they do
@@ -151,11 +170,11 @@ func (carrier *Carrier) Notices(ctx context.Context) ([]notice.Notice, error) {
 
 	last := carrier.recall()
 	for _, server := range among.servers {
-		text := last.Servers[server.name].text(server.name)
-		if text != "" {
+		for _, text := range last.Servers[server.name].fails(server.name, among.marks) {
 			said = append(said, silent(device.Place(server.name), text)...)
 		}
 	}
+
 	if len(among.servers) == 0 {
 		last.Stuck = ""
 	}
@@ -290,7 +309,7 @@ func (carrier *Carrier) lacks(ctx context.Context) error {
 	if err := carrier.keyed(ctx); err != nil {
 		return err
 	}
-	if err := carrier.History.Full(); err != nil {
+	if err := carrier.History.Takes(ctx); err != nil {
 		return err
 	}
 
@@ -327,6 +346,9 @@ func (last *carried) answer(name string) *answer {
 	}
 	if found.Tries == nil {
 		found.Tries = make(map[string]int)
+	}
+	if found.Spoiled == nil {
+		found.Spoiled = make(map[string]*spoil)
 	}
 
 	return found
@@ -372,14 +394,40 @@ func (answer *answer) counts() {
 	}
 }
 
-// lists drops what is known of the files that a server no longer has.
+// fails is what the owner has to do about a server, and about the files that it spoiled.
+func (answer *answer) fails(name string, marks map[string]string) []string {
+	text, spoiled := answer.text(name), answer.spoils(name, marks)
+	if text == "" {
+		return spoiled
+	}
+
+	return append([]string{text}, spoiled...)
+}
+
+// lists drops what is known of the files that a server no longer has, and counts how often it
+// lost one that it took from this device. Another device that does not know this one yet takes it
+// away too, but a day after it saw it.
 func (answer *answer) lists(names []string) {
 	maps.DeleteFunc(answer.Strange, func(name string, _ time.Time) bool {
+		return !slices.Contains(names, name)
+	})
+	maps.DeleteFunc(answer.Spoiled, func(name string, _ *spoil) bool {
 		return !slices.Contains(names, name)
 	})
 	maps.DeleteFunc(answer.Tries, func(name string, _ int) bool {
 		return !slices.Contains(names, name)
 	})
+	if !within(answer.Again, day) {
+		answer.Losses = 0
+	}
+	if answer.Kept == "" || slices.Contains(names, answer.Kept) {
+		return
+	}
+	if answer.Losses == 0 {
+		answer.Lost = time.Now()
+	}
+	answer.Again, answer.Kept = time.Now(), ""
+	answer.Losses++
 }
 
 // settle notes how a round found a server.
@@ -392,13 +440,46 @@ func (answer *answer) settle(err error) {
 	}
 }
 
+// spoils is what the owner has to do about the files that do not come whole from a server, once
+// each was asked for as often as in a day: one line for each device.
+func (answer *answer) spoils(name string, marks map[string]string) []string {
+	if answer == nil {
+		return nil
+	}
+	since := make(map[string]time.Time)
+	for file, spoil := range answer.Spoiled {
+		owner := marks[leaf.FindStringSubmatch(file)[1]]
+		if owner == "" || spoil.Times < tries {
+			continue
+		}
+		if first, known := since[owner]; !known || spoil.Since.Before(first) {
+			since[owner] = spoil.Since
+		}
+	}
+	said := make([]string, 0, len(since))
+	for _, owner := range slices.Sorted(maps.Keys(since)) {
+		said = append(said, "What "+owner+" left on "+name+" does not come whole from there, "+
+			"since "+since[owner].Format(time.DateOnly)+"."+broken)
+	}
+
+	return said
+}
+
 // text is what the owner has to do about a server, or nothing.
 func (answer *answer) text(name string) string {
 	cure := " Turn it on. If it has another address, or another SSH key since it was installed " +
 		"again, write it in " + device.Place(name) + "."
 
 	switch {
-	case answer == nil || !answer.Missed:
+	case answer == nil:
+		return ""
+	case answer.Refused:
+		return name + " lets this machine in and does not write its file, so it has an older one " +
+			"or none. Its disk may be full: enter it, and type: df --human-readable /persist"
+	case answer.Losses > 1 && !answer.Missed:
+		return name + " takes the file of this machine, and has it no more a little later, since " +
+			answer.Lost.Format(time.DateOnly) + "." + broken
+	case !answer.Missed:
 		return ""
 	case answer.Closed:
 		return name + " does not let this machine in yet, so it carries the folder for the " +

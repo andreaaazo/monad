@@ -18,15 +18,28 @@ What `internal/history/` of `program.md` keeps, and how no cut of power or of a 
 - `info/attributes` turns off each `.gitattributes` of the folder.
 - Each call names its whole configuration, `core.fsync=all` too.
 - A cut leaves locks of Git, and the log of a name that began: the first look after a start takes them away.
-- **A copy holds all that the folder ever held**, and a server and a new PC take 256 MiB. `past.go` keeps in `past.json` how much that is, as Git keeps
-  it: each change adds what it brought. Near the limit it makes the one pack of a copy, once for each change, as Git keeps a file that changed a
-  little many times larger than a copy holds it.
-- A file of 1 MiB or more counts by its object: one that is renamed, or put back, adds nothing. With no room it is left out, or refused once the
-  others have it, as each version stays; also once there is none for anything. A smaller one never, or the folder would take no edit any more.
-  `heavy.json` keeps the object of each, so that none is read each minute.
+- **What nothing names goes once the history holds 1 GiB**: each look keeps the folder as it finds it, so each state of a file that grows is an
+  object that no name holds. `Full` calls `git prune` for what is an hour old, when a look finds the folder changed. It spares names, logs and the
+  index, and does nothing while a lock is there, as `git commit --all` holds one until its owner wrote the words, or amid a merge.
+- **Only who holds the folder clears it** (`held`), and nobody while a device gives something (`taking`): Git lists once what nothing names, and a look
+  or a visit may name one of those at its end, hours after it was made. A visit and a round of the servers ask `Takes`, which clears nothing while
+  another program holds the folder.
+- All that a look needs it names, or makes again: its tests pass with a prune of everything at each look (trial). `remade` trusts what it finds, and a
+  prune that is cut leaves half of a change: so it goes first. What a put-out shows has the name `refs/monad/offered` until the yes.
+- `git gc`, which a commit by hand starts past some 6,700 objects, packs apart what nothing names, and a prune leaves each pack as it is: `git repack
+  -A --unpack-unreachable` takes that one apart.
+
+- **A copy holds all that the folder ever held**, and a server and a new PC take 256 MiB. `past.json` says how much that is: the one pack of a copy as
+  it was last made, and what Git keeps of what came since. Past the limit `past.go` makes that pack again, as Git keeps a file that changed a little
+  many times larger than a copy holds it. Packed too large once, it stays so.
+- A file of 1 MiB or more counts by its object and its size: one that is renamed, or put back, adds nothing. With no room it is left out, or refused
+  once the others have it, as each version stays. A smaller one never, or the folder would take no edit any more.
+- No look writes such an object before it knows that the file leaves: a private key may be in it. `heavy.json` keeps the name of each, by when the file
+  last changed (`ctime`, which a program cannot put back).
 
 ## Open points
 
-- Two PCs that each give a large file before they meet go past the limit together: they keep alike, and no server takes the folder until its history
-  begins again, on all PCs. No command begins it.
+- A file that grows for an hour leaves at most sixty states of 256 MiB on the disk until then.
+- Two PCs that each give a large file before they meet go past the limit of a copy together: they keep alike, and no server takes the folder until its
+  history begins again, on all PCs. No command begins it.
 - A stick takes less: `scripts/copy` weighs the history and the files together.

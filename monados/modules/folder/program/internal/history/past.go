@@ -124,11 +124,10 @@ func (history *History) larges(
 	if err == nil && json.Unmarshal(content, &known) != nil {
 		known = nil
 	}
+	heavy := maps.Clone(sizes)
+	maps.DeleteFunc(heavy, func(_ string, size int) bool { return size < heavyBytes })
 	var news []string
-	for file, size := range sizes {
-		if size < heavyBytes {
-			continue
-		}
+	for file := range heavy {
 		one, readErr := history.stands(file)
 		if readErr != nil {
 			return nil, readErr
@@ -138,7 +137,8 @@ func (history *History) larges(
 			news = append(news, file)
 		}
 	}
-	if err = history.hashes(ctx, news, now); err != nil {
+	err = history.hashes(ctx, news, now)
+	if err != nil {
 		return nil, err
 	}
 	if !maps.Equal(known, now) {
@@ -167,8 +167,7 @@ func (history *History) stands(file string) (seen, error) {
 // never of them, or a folder would take no edit any more.
 func (history *History) outgrown(
 	ctx context.Context,
-	sizes map[string]int,
-	given map[string]int,
+	sizes, given map[string]int,
 ) (large []string, why, err error) {
 	objects, err := history.larges(ctx, sizes)
 	if err != nil {

@@ -75,7 +75,7 @@ parse_arguments() {
         ;;
 
       --check)
-        [[ ${PROGRAM_NAME} == fmt ]] || usage_error "unknown option: ${1}"
+        [[ ${PROGRAM_NAME} == @(fmt|lock) ]] || usage_error "unknown option: ${1}"
         check_only=true
         shift
         ;;
