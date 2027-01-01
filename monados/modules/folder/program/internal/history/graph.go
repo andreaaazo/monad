@@ -328,7 +328,7 @@ func (history *History) Follows(ctx context.Context, change, before string) (boo
 // they do not take are never thrown away unread. A second version of one file has a number
 // at the end of its name.
 func (history *History) Keep(ctx context.Context, file string, content []byte) error {
-	written, err := history.git.Output(ctx, content, "hash-object", "-w", input)
+	written, err := history.git.Output(ctx, content, hashObject, "-w", input)
 	if err != nil {
 		return fmt.Errorf(unkept, err)
 	}

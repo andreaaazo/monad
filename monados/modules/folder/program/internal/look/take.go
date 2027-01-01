@@ -26,7 +26,10 @@ var errTwice = errors.New("another device has the same key")
 
 // stayError is a change of another device that is not taken, with the reason that the owner
 // reads.
-type stayError struct{ notice notice.Notice }
+type stayError struct {
+	why    string
+	notice notice.Notice
+}
 
 // taking is one change of another device on its way into the folder, and how many of those
 // that it holds this look may read.
@@ -103,6 +106,9 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 	}
 	if stopped := look.arrival().Bring(ctx, change, taking.now.here, gets); stopped != nil {
 		return stopped
+	}
+	if failed := look.came(ctx, taking.now.tips.Shared, change); failed != nil {
+		return failed
 	}
 	here, err := look.History.Here(ctx)
 	if err != nil {
@@ -229,7 +235,7 @@ func (look *Look) joined(
 }
 
 // known is the key of each other device in a state, as a signature names it. Two with one
-// key are one that would stay when the other is put out.
+// key are one that would stay when the other is put out; a server and a stick have none.
 func (look *Look) known(ctx context.Context, state string) ([]string, error) {
 	names, err := look.signers(ctx, state)
 	if err != nil {
@@ -246,6 +252,9 @@ func (look *Look) known(ctx context.Context, state string) ([]string, error) {
 			return nil, readErr
 		}
 		key := rights.Fingerprint(one.Signs)
+		if key == "" {
+			continue
+		}
 		if slices.Contains(keys, key) {
 			return nil, fmt.Errorf("%s: %w", device.Place(name), errTwice)
 		}
@@ -533,7 +542,7 @@ func said(from string, err error) ([]notice.Notice, error) {
 }
 
 func stays(kind notice.Kind, from, why string) error {
-	return &stayError{notice: refused(kind, from, why)}
+	return &stayError{why: why, notice: refused(kind, from, why)}
 }
 
 // wrong is what the owner reads of a change that this program cannot work out: it is of the

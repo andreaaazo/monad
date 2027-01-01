@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -138,7 +139,7 @@ func (home *home) keeps() {
 
 	home.switches()
 	home.looks()
-	if said := home.looks(); len(said) > 0 {
+	if said := others(home.looks()); len(said) > 0 {
 		home.tb.Fatalf("%s: after the switch it says %+v", home.name, said)
 	}
 }
@@ -326,6 +327,11 @@ func alike(one, other *home) bool {
 // crowd is where one of many devices that nobody owns is.
 func crowd(place int) string { return device.Place("g" + strconv.Itoa(place)) }
 
+// others is what a look says beyond who came in.
+func others(said []notice.Notice) []notice.Notice {
+	return slices.DeleteFunc(said, func(one notice.Notice) bool { return one.Kind == notice.Came })
+}
+
 // enter gives a device its looks.
 func enter(t *testing.T, one *trial.Device, name string) *home {
 	t.Helper()
@@ -367,9 +373,17 @@ func house(t *testing.T, names ...string) []*home {
 	}
 	for _, home := range homes {
 		home.keeps()
+		known(home.Device)
 	}
 
 	return homes
+}
+
+// known is a day after the devices came in: no look says it any more.
+func known(one *trial.Device) {
+	if err := os.RemoveAll(filepath.Join(one.State, "came.json")); err != nil {
+		panic(err)
+	}
 }
 
 // presents is the file of a device.

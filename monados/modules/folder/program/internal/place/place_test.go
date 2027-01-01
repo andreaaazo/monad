@@ -83,6 +83,32 @@ func TestTheFolderReachesTheDisk(t *testing.T) {
 	}
 }
 
+// TestAloneWaitsForNobody is a second one, which is told at once.
+func TestAloneWaitsForNobody(t *testing.T) {
+	t.Parallel()
+
+	file := filepath.Join(t.TempDir(), "alone")
+	release, err := place.Alone(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = place.Alone(file); !errors.Is(err, place.ErrHeld) {
+		t.Fatalf("two are alone: %v", err)
+	}
+	if err = release(); err != nil {
+		t.Fatal(err)
+	}
+	if release, err = place.Alone(file); err != nil {
+		t.Fatalf("once released, nobody is alone: %v", err)
+	}
+	if err = release(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = place.Alone(t.TempDir()); err == nil || errors.Is(err, place.ErrHeld) {
+		t.Fatalf("a folder is held: %v", err)
+	}
+}
+
 func try(t *testing.T, file string) error {
 	t.Helper()
 

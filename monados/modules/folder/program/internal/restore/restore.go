@@ -106,7 +106,7 @@ func Take(ctx context.Context, settings *Settings) (said []string, err error) {
 
 	taking := &taking{
 		Settings: settings, drafts: drafts, known: make(map[string]string),
-		age: &command.Command{Environment: os.Environ(), Name: settings.Age},
+		age: &command.Command{Asks: true, Environment: os.Environ(), Name: settings.Age},
 	}
 	if err = taking.open(ctx, filepath.Join(found.stick, closed)); err != nil {
 		return nil, asItIs(err, found.stick, shown)

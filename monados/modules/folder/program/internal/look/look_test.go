@@ -388,6 +388,48 @@ esac
 	}
 }
 
+// TestAServerNeedsNoWord is a file of who only carries the folder, one that takes the place
+// of a device, and one that does not read.
+func TestAServerNeedsNoWord(t *testing.T) {
+	t.Parallel()
+
+	const (
+		asks   = "your folder, so nothing leaves it. "
+		r2d2   = "devices/r2d2.json"
+		tablet = "devices/tablet.json"
+	)
+
+	story := begin(t)
+	moved := strings.Replace(server, "192.0.2.7", "192.0.2.8", 1)
+	for _, content := range []string{server, moved} {
+		story.device.Write(r2d2, content)
+		story.look()
+		story.quiet()
+		story.gives(r2d2, content)
+	}
+	story.lets(tablet)
+	for file, content := range map[string]string{tablet: server, r2d2: story.device.Read(own)} {
+		before := story.device.Read(file)
+		story.device.Write(file, content)
+		story.look()
+		does := map[string]string{tablet: "would carry ", r2d2: "would write "}[file]
+		if said := story.look(); len(said) != 1 || !strings.Contains(said[0].Text, does+asks) {
+			t.Fatalf("of %s it says %v", file, said)
+		}
+		story.device.Write(file, before)
+	}
+	for _, content := range []string{
+		"{ }", strings.Replace(server, "{", `{ "later": { "signs": "`+story.device.Key+`" },`, 1),
+		strings.Replace(server, "{", `{ "signs": "`+story.device.Key+`", "signs": "",`, 1),
+	} {
+		story.device.Write("devices/bb8.json", content)
+		story.look()
+		if said := story.look(); len(said) != 1 || !strings.Contains(said[0].Text, asks) {
+			t.Fatalf("of %s it says %v", content, said)
+		}
+	}
+}
+
 // TestAStoppedLookGivesNoVerdict is a machine that shuts down while Nix works.
 func TestAStoppedLookGivesNoVerdict(t *testing.T) {
 	t.Parallel()
@@ -745,7 +787,10 @@ func (story *story) lets(file string) {
 	story.device.Git("add", "--force", file)
 	story.device.Git("commit", "--quiet", "--all", "--message", "a device of mine")
 	story.look()
-	story.quiet()
+	if said := others(story.look()); len(said) > 0 {
+		story.tb.Fatalf("it says %+v", said)
+	}
+	known(story.device)
 }
 
 func (story *story) look() []notice.Notice {

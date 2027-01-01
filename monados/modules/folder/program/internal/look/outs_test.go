@@ -1045,7 +1045,7 @@ func TestWhoIsInComesThroughAClash(t *testing.T) {
 	lamp.edits(person, "k4 = 4", "k4 = lamp")
 	lamp.keeps()
 	for range 2 {
-		said := lamp.hears(desk)
+		said := others(lamp.hears(desk))
 		if len(said) != 1 || said[0].Kind != notice.Clash || lamp.is(thief) ||
 			!lamp.is("devices/bed.json") || !lamp.holds(person, "k4 = lamp") {
 			t.Fatalf("the thief is in %v, bed %v: %+v", lamp.is(thief),

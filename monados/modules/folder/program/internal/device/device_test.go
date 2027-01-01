@@ -43,25 +43,68 @@ func TestReadsADevice(t *testing.T) {
 		`{ "opens": "age1abc", "version": 1 }`:                     device.ErrOpens,
 		`{ "opens": "` + sealed + `\n", "version": 1 }`:            device.ErrOpens,
 		`{ "opens": "age1abc", ` + rest:                            device.ErrOpens,
+		`{ "opens": "` + sealed + `B", ` + rest:                    device.ErrOpens,
 	} {
-		read, err := device.Read("devices/desk.json", []byte(content))
-		if !errors.Is(err, want) || err == nil && read.Signs != key {
-			t.Errorf("%s: %v, %v", content, read, err)
-		}
+		expect(t, content, want, func(read *device.Device) string { return read.Signs })
 	}
 	if _, err := device.Read("devices/desk.json", nil); err == nil {
 		t.Error("an empty file is a device")
 	}
 }
 
-// TestReadsAStick is a device that signs nothing.
-func TestReadsAStick(t *testing.T) {
+// TestReadsWhoOnlyOpensOrCarries is a stick, which signs nothing, and a server, which has no
+// key of the folder at all.
+func TestReadsWhoOnlyOpensOrCarries(t *testing.T) {
 	t.Parallel()
 
-	stick := `{ "key": "ab", "opens": "` + sealed + `", "version": 1 }`
-	read, err := device.Read("devices/stick-1a2b.json", []byte(stick))
-	if err != nil || *read != (device.Device{Opens: sealed, Version: 1}) {
-		t.Errorf("a stick: %v, %v", read, err)
+	stick, err := device.Read("devices/stick.json", []byte(`{ "key": "0", "opens": "`+sealed+
+		`", "version": 1 }`))
+	if err != nil || stick.Opens != sealed || stick.Signs != "" {
+		t.Errorf("a stick is %+v: %v", stick, err)
+	}
+	server := func(address, more string) string {
+		return `{ "address": "` + address + `", "identity": "` + key + `", ` + more + ` }`
+	}
+	const first = `"version": 1`
+
+	for content, want := range map[string]error{
+		server("192.0.2.7", first):                             nil,
+		server("2001:db8::7", first):                           nil,
+		server("192.0.2.7", `"version": 2`):                    device.ErrVersion,
+		server("server.example.org", first):                    device.ErrAddress,
+		server("192.0.2.7:22", first):                          device.ErrAddress,
+		server("-oProxyCommand=id", first):                     device.ErrAddress,
+		server("fe80::7", first):                               device.ErrAddress,
+		server("2001:db8::7%eth0", first):                      device.ErrAddress,
+		server("0.0.0.0", first):                               device.ErrAddress,
+		server("ff02::1", first):                               device.ErrAddress,
+		server("192.0.2.7", `"signs": "x", `+first):            device.ErrServer,
+		server("192.0.2.7", `"opens": "x", `+first):            device.ErrServer,
+		server("192.0.2.7", `"meets": "x", `+first):            device.ErrServer,
+		server("192.0.2.7", `"identity": "`+key+` x", `+first): device.ErrKey,
+		`{ "address": "192.0.2.7", "version": 1 }`:             device.ErrKey,
+	} {
+		expect(t, content, want, func(read *device.Device) string { return read.Identity })
+	}
+}
+
+// TestADeviceIsTheSameWithTheSameKeys is each key that another one changes.
+func TestADeviceIsTheSameWithTheSameKeys(t *testing.T) {
+	t.Parallel()
+
+	one := device.Device{Meets: meets, Opens: sealed, Person: "alice", Signs: key}
+	if other := one; !one.Same(&other) {
+		t.Error("a device is not itself")
+	}
+	for _, other := range []device.Device{
+		{Opens: one.Opens, Person: one.Person, Signs: one.Signs},
+		{Meets: one.Meets, Person: one.Person, Signs: one.Signs},
+		{Meets: one.Meets, Opens: one.Opens, Signs: one.Signs},
+		{Meets: one.Meets, Opens: one.Opens, Person: one.Person},
+	} {
+		if one.Same(&other) {
+			t.Errorf("%+v is %+v", other, one)
+		}
 	}
 }
 
@@ -76,5 +119,15 @@ func TestNamesADevice(t *testing.T) {
 		if name := device.Name(file); name != want {
 			t.Errorf("%s is of %q, not of %q", file, name, want)
 		}
+	}
+}
+
+// expect reads a file, whose key is the one of these tests unless it is refused.
+func expect(t *testing.T, content string, want error, holds func(read *device.Device) string) {
+	t.Helper()
+
+	read, err := device.Read("devices/desk.json", []byte(content))
+	if !errors.Is(err, want) || err == nil && holds(read) != key {
+		t.Errorf("%s: %+v, %v", content, read, err)
 	}
 }

@@ -17,6 +17,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -27,27 +28,35 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
-	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/tunnel"
 )
 
 const (
+	admitWord   = "admit"
+	seekWord    = "seek"
+	standsWord  = "stands"
 	exitFailure = 1
 	exitUsage   = 64
 	files       = 0o600
 	holds       = 300_000
+	letsIn      = "let-in"
 	longest     = 9 * time.Minute
+	lookWord    = "look"
 	nix         = "nix"
+	prefix      = "monad-folder: "
 	reads       = 10_000
+	stoppedWord = "stopped"
 )
 
 var (
 	errKey = errors.New("the agent holds no key of this device, or more than one. " +
 		"To see why, type: journalctl --unit monad-folder-key")
-	errStopped = errors.New("it was stopped before its end")
-	errUsage   = errors.New(
-		"usage: monad-folder <settings> look | stopped | call | visit | hear | give",
+	errEnded = errors.New("it was stopped before its end")
+	errUsage = errors.New(
+		"usage: sudo monad-folder let-in, on a machine of your folder: it lets in " +
+			"the new one that is near it",
 	)
 )
 
@@ -60,10 +69,33 @@ type settings struct {
 	// Meet is how this device meets the others, or nothing when it is alone.
 	Meet *meeting `json:"meet"`
 	// Meets holds the public half of the key by which the others meet it.
-	Meets  string `json:"meets"`
+	Meets string `json:"meets"`
+	// Opens holds the public half of the key that opens what others seal for this device.
+	Opens  string `json:"opens"`
 	Person string `json:"person"`
 	Run    string `json:"run"`
 	State  string `json:"state"`
+
+	apart *syscall.SysProcAttr
+	file  string
+	root  string
+
+	// Carry is how this device enters the servers that carry the folder.
+	Carry meet.Door `json:"carry"`
+	// Enter is how it lets a new device in.
+	Enter entering `json:"enter"`
+}
+
+// entering is the way of a new device, which this one takes with no other in its folder too.
+type entering struct {
+	// Confined are the words by which systemd-run holds a word of the person as it does a look.
+	Confined []string `json:"confined"`
+	// Key is the file of the private key by which it meets the others.
+	Key string `json:"key"`
+	// Held is the file that one let-in at a time holds.
+	Held string      `json:"held"`
+	Door tunnel.Door `json:"door"`
+	Wire tunnel.Wire `json:"wire"`
 }
 
 type meeting struct {
@@ -76,13 +108,11 @@ type meeting struct {
 
 func main() {
 	log.SetFlags(0)
-	log.SetPrefix("monad-folder: ")
+	log.SetPrefix(prefix)
 
-	stopped, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	ctx, end := context.WithTimeout(stopped, longest)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	err := run(ctx, os.Args[1:])
 
-	end()
 	stop()
 
 	switch {
@@ -103,7 +133,9 @@ func run(ctx context.Context, words []string) error {
 		return errUsage
 	}
 	does, known := map[string]func(context.Context, *settings) error{
-		"call": call, "give": give, "hear": hear, "look": looks, "stopped": ends, "visit": visit,
+		admitWord: admit, "call": call, "carry": carry, "give": give, "hear": hear,
+		letsIn: letIn, lookWord: looks,
+		seekWord: seek, standsWord: stands, stoppedWord: stops, "visit": visit,
 	}[words[1]]
 	if !known {
 		return errUsage
@@ -118,16 +150,15 @@ func run(ctx context.Context, words []string) error {
 		return fmt.Errorf("the settings do not read: %w", err)
 	}
 
-	return does(ctx, &given)
-}
+	given.apart, given.file, given.root = tunnel.Private(), words[0], root
+	if words[1] != letsIn {
+		limited, end := context.WithTimeout(ctx, longest)
+		defer end()
 
-// ends says of a look that systemd stopped what it could not say itself.
-func ends(_ context.Context, given *settings) error {
-	if err := stopped(os.Getenv("EXIT_CODE"), os.Getenv("EXIT_STATUS")); err != nil {
-		return look.Fail(given.State, err)
+		ctx = limited
 	}
 
-	return nil
+	return does(ctx, &given)
 }
 
 // stopped is what systemd says of a look that could not say it: one that was killed, as
@@ -137,7 +168,17 @@ func stopped(code, status string) error {
 		return nil
 	}
 
-	return fmt.Errorf("%w: %s, %s", errStopped, code, status)
+	return fmt.Errorf("%w: %s, %s", errEnded, code, status)
+}
+
+// stops is the last word of the unit of a look.
+func stops(_ context.Context, given *settings) error {
+	why := stopped(os.Getenv("EXIT_CODE"), os.Getenv("EXIT_STATUS"))
+	if why == nil {
+		return nil
+	}
+
+	return look.Fail(given.State, why)
 }
 
 func key(ctx context.Context, agent string) (string, error) {
@@ -157,7 +198,8 @@ func key(ctx context.Context, agent string) (string, error) {
 	return words[0] + " " + words[1], nil
 }
 
-// looks is a look at the folder, then the request of a visit, whatever the look says.
+// looks is a look at the folder, then the request of a visit and of a round of the servers,
+// whatever the look says.
 func looks(ctx context.Context, given *settings) error {
 	err := once(ctx, given)
 	if errors.Is(ctx.Err(), context.Canceled) {
@@ -166,18 +208,39 @@ func looks(ctx context.Context, given *settings) error {
 	if err != nil {
 		err = look.Fail(given.State, err)
 	}
-	if given.Meet == nil {
-		return err
-	}
-	one, openErr := given.open(ctx)
+	one, openErr := given.carrier(ctx)
 	if openErr != nil {
 		return errors.Join(err, openErr)
+	}
+	if given.Meet != nil {
+		err = errors.Join(err, one.Meet.Ask(ctx))
 	}
 
 	return errors.Join(err, one.Ask(ctx))
 }
 
-func once(ctx context.Context, given *settings) (err error) {
+func once(ctx context.Context, given *settings) error {
+	return given.holding(ctx, func(one *look.Look) error {
+		if err := unlock(ctx, one.History, given.Run); err != nil {
+			return err
+		}
+		carrier := given.carries(given.meet(one.History, one.Own.Signs))
+		others, err := carrier.Meet.Notices(ctx)
+		if err != nil {
+			return err
+		}
+		servers, err := carrier.Notices(ctx)
+		if err != nil {
+			return err
+		}
+		one.Others = slices.Concat(others, servers)
+
+		return one.Once(ctx)
+	})
+}
+
+// holding does something with the folder while no other program of it works.
+func (given *settings) holding(ctx context.Context, does func(one *look.Look) error) (err error) {
 	release, err := place.Hold(filepath.Join(given.State, "held"))
 	if err != nil {
 		return err
@@ -188,33 +251,33 @@ func once(ctx context.Context, given *settings) (err error) {
 	if err != nil {
 		return err
 	}
-	meets, err := os.ReadFile(given.Meets)
-	if err != nil {
-		return fmt.Errorf("the key that the others meet: %w", err)
+	own := device.Device{Person: given.Person, Signs: signs}
+	if own.Meets, err = public(given.Meets); err != nil {
+		return err
+	}
+	if own.Opens, err = public(given.Opens); err != nil {
+		return err
 	}
 	kept, err := given.history(ctx, signs)
 	if err != nil {
 		return err
 	}
-	if failed := unlock(ctx, kept, given.Run); failed != nil {
-		return failed
-	}
 
-	var others []notice.Notice
-	if given.Meet != nil {
-		if others, err = given.meet(kept, signs).Notices(ctx); err != nil {
-			return err
-		}
-	}
-
-	return (&look.Look{
-		Folder: given.Folder, History: kept, Host: given.Host, Others: others, State: given.State,
-		Judge: &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix},
-		Own: device.Device{
-			Meets: strings.TrimSpace(string(meets)), Person: given.Person, Signs: signs,
-		},
+	return does(&look.Look{
+		Folder: given.Folder, History: kept, Host: given.Host, Own: own, State: given.State,
+		Judge:  &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix},
 		Limits: look.Limits{Hold: holds, Read: reads}, Run: given.Run,
-	}).Once(ctx)
+	})
+}
+
+// public is the half of a key that the folder shows of this device.
+func public(file string) (string, error) {
+	content, err := os.ReadFile(file)
+	if err != nil {
+		return "", fmt.Errorf("a key of this device: %w", err)
+	}
+
+	return strings.TrimSpace(string(content)), nil
 }
 
 // unlock clears what a power cut left, at the first look after a start: run is empty then.

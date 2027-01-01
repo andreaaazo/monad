@@ -17,6 +17,8 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 )
 
+const orElse = " or "
+
 // arriving is a machine that comes to a history, and which version of each of its files
 // stays: its own of itself, and of what the history never had. A version that the history
 // once held is an older copy, and undoes nothing.
@@ -66,7 +68,8 @@ func (look *Look) aside(ctx context.Context, from map[string]string) error {
 	return nil
 }
 
-// awaited is each other device that a folder with no history names.
+// awaited is each other device that a folder with no history names, and that has one to give: a
+// server and a stick sign nothing. One that does not read may have it.
 func (look *Look) awaited(ctx context.Context, change *change) ([]string, error) {
 	if change.tips.Shared != "" {
 		return nil, nil
@@ -155,7 +158,7 @@ func alone(names []string) []notice.Notice {
 
 	return []notice.Notice{{
 		Kind: notice.Waits, Text: "The folder waits for the first visit of " +
-			strings.Join(names, " or ") + ", and gives nothing before. If one is gone for good, " +
+			strings.Join(names, orElse) + ", and gives nothing before. If one is gone for good, " +
 			"delete its file in devices/",
 	}}
 }
