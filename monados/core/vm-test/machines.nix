@@ -43,6 +43,21 @@ let
     pkgs = hostPkgs;
   };
 
+  declared =
+    lib.mapAttrs
+      (
+        _: units:
+        lib.attrNames (
+          lib.filterAttrs (
+            _: unit: unit.wantedBy ++ unit.requiredBy ++ unit.upheldBy != [ ]
+          ) units
+        )
+      )
+      {
+        system = config.systemd.units;
+        user = config.systemd.user.units;
+      };
+
   memory = toString (
     if options.monad.disks.virtual.isDefined then 2048 else 4096
   );
@@ -81,6 +96,9 @@ in
                 "False"
             },
         ),
+    )
+    name_what_starts(
+        "${config.system.build.etc}/etc", ${builtins.toJSON declared}
     )
     weigh("${sizes.host host}")
   '';

@@ -260,11 +260,10 @@ func (look *Look) trades(
 	if err != nil || len(names) > 0 && len(waits) > 0 {
 		return waits, err
 	}
-	stay, came, err := look.takes(ctx)
+	said, came, err := look.brings(ctx, waits)
 	if err != nil {
 		return nil, err
 	}
-	said := slices.Concat(waits, stay)
 	if len(said) > 0 || !same && !came && len(names) == 0 {
 		return said, nil
 	}
