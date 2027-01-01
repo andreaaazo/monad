@@ -94,7 +94,7 @@
             scrub = config.systemd.services."btrfs-scrub@";
           in
           {
-            inherit (config.services.btrfs.autoScrub) enable fileSystems;
+            inherit (config.services.btrfs.autoScrub) enable fileSystems limit;
             inherit (scrub) restartIfChanged;
             waits = { inherit (scrub) after wants; };
             begins = map script scrub.serviceConfig.ExecStartPre;
@@ -147,7 +147,8 @@
             "/var/lib/monad-disks"
           ];
           result = "/var/lib/monad-disks/fast.json";
-          reads = [ ''"btrfs" "scrub" "start" "-B" %f'' ];
+          limit = "200M";
+          reads = [ ''"btrfs" "scrub" "start" "-B" "--limit" "200M" %f'' ];
           timer = {
             AccuracySec = "1d";
             OnCalendar = "monthly";

@@ -154,6 +154,7 @@ in
 
         services.btrfs.autoScrub = {
           enable = true;
+          limit = lib.mkDefault "200M";
           fileSystems = [ "/" ] ++ lib.attrValues mounts;
         };
 
