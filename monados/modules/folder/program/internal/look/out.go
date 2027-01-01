@@ -100,18 +100,18 @@ func parted(err error) error {
 
 // letsGo lets go of what a device gave last, when all that it leaves is the question on it and a
 // rival. Else it may hold what others wrote, and nobody else brought here: that still comes in.
+// What does not read stays too, and stops no put-out: a thief may have written it for that.
 func (look *Look) letsGo(ctx context.Context, now *change, name string) error {
 	given, err := look.History.Others(ctx)
 	if err != nil || given[name] == "" {
 		return err
 	}
-	held, err := look.read(ctx, now, given[name])
-	if err != nil {
-		return err
+	held, unread := look.read(ctx, now, given[name])
+	if unread == nil {
+		_, unread = held.Pick(ctx)
 	}
-	_, err = held.Pick(ctx)
-	if _, isRival := errors.AsType[*rights.RivalError](err); !isRival {
-		return err
+	if _, isRival := errors.AsType[*rights.RivalError](unread); !isRival {
+		return ctx.Err()
 	}
 
 	return look.History.Forgets(ctx, name)

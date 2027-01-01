@@ -117,6 +117,23 @@ func TestAPutOutEndsTheQuestionOfTwo(t *testing.T) {
 	}
 }
 
+// TestAThiefStopsNoPutOutOfItself is one whose last change holds more than is read: it goes out,
+// and what it gave stays, as nothing of it comes.
+func TestAThiefStopsNoPutOutOfItself(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "sofa")
+	bed, sofa := homes[1], homes[2]
+	sofa.tells(bed, sofa.crowds(0, 1100))
+	bed.looks()
+	for range 2 {
+		bed.expels("sofa")
+		if bed.is(device.Place("sofa")) {
+			t.Error("it is in")
+		}
+	}
+}
+
 // TestAPutOutLosesNoWorkOfOthers is a device that alone brought what another wrote, and whom that
 // one put out, and none of it came yet. Both come later, though the owner puts out the one that
 // brought them, in the folder still or out, once or twice. A question on lines is still asked.

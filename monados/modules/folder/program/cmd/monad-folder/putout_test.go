@@ -575,19 +575,42 @@ func TestServersStartAgainBeforeAPassword(t *testing.T) {
 	}
 }
 
-// TestLetsGoOfWhatOneThatIsOutGave is a PC that put another out while that one put it out: typed
-// for the one that is out already too, the word ends the question on the two.
+// TestLetsGoOfWhatOneThatIsOutGave is two other PCs that put each other out, where the word of one
+// came: typed for the one that is out already, the word ends the question on the two.
 //
 //nolint:paralleltest // It sets PATH.
 func TestLetsGoOfWhatOneThatIsOutGave(t *testing.T) {
-	const gave = "refs/devices/lap"
+	const bed, gave = "devices/bed.json", "refs/devices/lap"
 
-	one := departs(t, nil)
-	for _, words := range []string{"yes\nnever\n", "never\n"} {
-		one.desk.Git("update-ref", gave, given)
-		printed, err := one.puts("lap", words)
-		if err != nil || one.desk.Git("for-each-ref", gave) != "" {
-			t.Errorf("after %q what lap gave stays, or it says\n%s: %v", words, printed, err)
+	other := trial.New(t)
+	file, err := (&device.Device{
+		Meets: strings.Repeat("A", 43) + "=", Opens: "age1pq1bed",
+		Person: "alice", Signs: other.Key,
+	}).Content()
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := map[string]string{bed: string(file), "hosts/bed/host.nix": workers}
+	one, _ := robbed(t, before, map[string]string{"notes": "evil\n"})
+	kept := one.stolen.History(t, "lap", "git")
+	one.stolen.Delete(bed)
+	here, err := kept.Here(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	tip := one.desk.Git("rev-parse", given)
+	change, err := kept.Record(t.Context(), here, "lap puts bed out", tip)
+	if err != nil {
+		t.Fatal(err)
+	}
+	one.meets(other, "bed", map[string]string{came: "", hostLap: "", "hosts/lap/key.pub": ""})
+	for _, words := range []string{"yes\nnever\nyes\n", "never\nyes\n"} {
+		one.desk.Git("fetch", "--quiet", one.stolen.State+"/history", "+"+change+":"+gave)
+		printed, putErr := one.puts("lap", words)
+		isShort := strings.HasPrefix(printed, isOut)
+		if putErr != nil || one.desk.Git("for-each-ref", gave) != "" ||
+			isShort != strings.HasPrefix(words, "never") {
+			t.Errorf("what lap gave stays, or it says\n%s: %v", printed, putErr)
 		}
 	}
 }
