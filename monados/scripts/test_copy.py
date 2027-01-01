@@ -636,6 +636,10 @@ class StickTest(Copying):
             ("no hash", self.proof.unlink),
             ("an empty hash", lambda: self.proof.write_bytes(b"")),
             ("a hash cut short", lambda: self.proof.write_bytes(proof[:-2])),
+            (
+                "a longer hash",
+                lambda: self.proof.write_bytes(proof[:-1] + b"0\n"),
+            ),
             ("a hash that is closed", lambda: self.proof.chmod(0)),
             ("a hash that is a folder", self.replace_the_hash),
         ):
@@ -644,7 +648,7 @@ class StickTest(Copying):
                 self.stays(66, f"t{DOUBTED} Copy once in a terminal, {by_it}")
                 said = self.refuses(65, "does not open", answers=("other",))
                 self.assertIn(f"T{DOUBTED} Type the passphrase of", said)
-                self.assertNotIn("No such file", said)
+                self.assertNotRegex(said, "No such file|s a directory")
                 if self.proof.is_dir():
                     self.refuses(73, f"cannot write: {self.proof}")
                     self.proof.rmdir()
@@ -655,6 +659,21 @@ class StickTest(Copying):
                 self.mark.write_text(STALE, encoding="utf-8")
                 self.unasked()
                 self.mark.write_text(STALE, encoding="utf-8")
+
+    def test_no_more_than_a_hash_is_read_from_the_stick(self) -> None:
+        self.introduce()
+        os.truncate(self.proof, 1 << 40)
+        self.unasked(by=("timeout", "40"))
+
+    def test_a_stick_too_full_for_the_hash_is_told(self) -> None:
+        self.introduce()
+        self.proof.unlink()
+        full = self.work / "bin/mktemp"
+        full.write_text(
+            '#!/usr/bin/env bash\nln -s /dev/full "$2"; echo "$2"\n'
+        )
+        full.chmod(0o755)
+        self.refuses(73, f"cannot write: {self.proof}", answers=(TYPED,))
 
     def replace_the_hash(self) -> None:
         self.proof.unlink()
@@ -1156,11 +1175,7 @@ class DevicesTest(Keeping):
         self.ends(0, "The copy is whole")
         listed = self.opened(self.copy_of(change))
         self.assertIn("./.monad-folder-history", listed)
-        age, tar = pinned("age") / "bin/age", pinned("gnutar") / "bin/tar"
-        opens = (age, "--decrypt", "--identity", self.key, self.copy_of(change))
-        takes = f"TAR_OPTIONS= {tar} --extract ./.monad-folder-history"
-        shell = f"{shlex.join(map(str, opens))} | {takes}"
-        in_terminal("bash", "-c", shell, answers=(TYPED,), cwd=self.work)
+        self.take("./.monad-folder-history", self.copy_of(change))
         packed = self.work / ".monad-folder-history"
         heads = self.git("bundle", "list-heads", packed)
         self.assertEqual(f"{change} refs/monad/folder", heads)
@@ -1199,8 +1214,16 @@ class DevicesTest(Keeping):
         self.assertEqual(known, device.read_bytes())
         self.assertEqual(change, self.git("rev-parse", "HEAD^"))
         self.assertEqual("", self.git("status", "--short", "--", STICK))
-        self.assertIn(f"./{STICK}", self.opened(self.copy_of(change)))
         self.assertIn(b"no identity matched", self.tried(thief, change))
+        self.take(f"./{STICK}", self.copy_of(change))
+        self.assertEqual(known, (self.work / STICK).read_bytes())
+
+    def take(self, name: str, copy: Path) -> None:
+        age, tar = pinned("age") / "bin/age", pinned("gnutar") / "bin/tar"
+        opens = (age, "--decrypt", "--identity", self.key, copy)
+        takes = f"TAR_OPTIONS= {tar} --extract {name}"
+        shell = f"{shlex.join(map(str, opens))} | {takes}"
+        in_terminal("bash", "-c", shell, answers=(TYPED,), cwd=self.work)
 
     def tried(self, key: Path, change: str) -> bytes:
         opens = ("--decrypt", "--identity", key, self.copy_of(change))
