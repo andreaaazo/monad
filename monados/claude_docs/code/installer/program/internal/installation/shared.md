@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # How the installer spares the files of the disks that stay
 
 `internal/installation/shared.go`: one rule for every role, since a disk joined to others takes
-their files with it when it is erased. What a disk shares is read by `machine.md` (`Sets`, `Locks`).
+their files with it when it is erased. What a disk shares is read by `machine.md` (`Members`, `Locks`).
 
 | What the disk to erase holds | What the installer does |
 | --- | --- |
@@ -47,4 +47,4 @@ nothing.
 - ZFS and the RAID of a firmware do not say how many disks are missing: for ZFS it takes a program that the ISO lacks.
 - Locked files hide a set whose other disks are all unplugged too.
 - Only those four kinds are known: not bcache, bcachefs, nor the pools of Windows.
-- A disk under 1 GiB is not listed (`machine.go`), so what it shares is not either.
+- A disk under 1 GiB is not listed (`machine.go`): of a set that says its parts, it counts as missing.
