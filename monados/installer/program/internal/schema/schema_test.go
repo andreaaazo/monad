@@ -38,7 +38,7 @@ func TestInstallsTheRolesThatItAsksAlone(t *testing.T) {
 	t.Parallel()
 
 	roles := map[string]*Field{"server": {Kind: Group}}
-	whole := &Field{Fields: map[string]*Field{"role": {Fields: roles, NotYet: []string{"cloud"}}}}
+	whole := &Field{Fields: map[string]*Field{"role": {Fields: roles}}}
 	empty := &Field{Fields: map[string]*Field{"role": nil}}
 	for name, tried := range map[string]struct {
 		asked *Field
@@ -46,8 +46,7 @@ func TestInstallsTheRolesThatItAsksAlone(t *testing.T) {
 		want  bool
 	}{
 		"asked":             {asked: whole, role: "server", want: true},
-		"not yet":           {asked: whole, role: "cloud"},
-		"unknown":           {asked: whole, role: "phone"},
+		"elsewhere":         {asked: whole, role: "cloud"},
 		"no role":           {asked: &Field{}, role: "server"},
 		"a role of nothing": {asked: empty, role: "server"},
 		"no questions":      {role: "server"},
@@ -96,7 +95,6 @@ func TestFieldReadsEveryKindThatTheISOWrites(t *testing.T) {
 			Description: "The variant.",
 			Fields:      map[string]*Field{"one": {Fields: make(map[string]*Field), Kind: Group}},
 			Kind:        Variant,
-			NotYet:      []string{"server"},
 		},
 		"worked": {Description: "The worked.", Kind: Worked},
 	}

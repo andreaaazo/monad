@@ -16,7 +16,7 @@ of the flake, and hold no logic.
 | `default.nix` | the list of the files below, by hand |
 | `nixos-modules.nix` | `nixosModules.slices` and `nixosModules.default`: what monados is made of |
 | `hosts.nix` | `lib.machines`, what a folder of machines gives; the machines of this one, with their `checks.<system>.<name>`; `templates.default` |
-| `installer.nix` | `packages.<system>.{installer,cloud}`, `iso`, `test-iso`, `test-installer{,-answers,-memory,-repository}`; `inMemory`, `isoOf` |
+| `installer.nix` | `packages.<system>.{installer,cloud}`, `iso`, `test-installer{,-answers,-memory,-repository}`; `legacyPackages.<system>.test-iso`; `inMemory`, `isoOf` |
 | `docs.nix` | `packages.<system>.docs` |
 | `benchmarks.nix` | `legacyPackages.<system>.benchmark-<name>`, one for each benchmark |
 | `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0158) |
@@ -71,7 +71,7 @@ of the flake, and hold no logic.
 
 - `installer.nix` evaluates the two reference machines, `nixosModules.default` with
   `reference.nix` or `server.nix` of `installer/iso/`. `isoOf` hands the ISO their systems, the program, the
-  folder (`data.nix`), the choices (`choices.nix`), the code (`repository.nix`), the store paths of every input but `self`, and
+  folder (`data.nix`), the choices (`choices.nix`), the code (`repository.nix`), the store paths of each input but `self`,
   the commit, if clean (`claude_docs/code/installer.md`). This repo's `iso` is that of `installer/vm-test/folder.nix`.
 - `docs.nix` evaluates `nixosModules.default` with `_module.check = false`, for `docs/` (`claude_docs/code/docs.md`).
 - `benchmarks.nix` builds each benchmark's driver, with

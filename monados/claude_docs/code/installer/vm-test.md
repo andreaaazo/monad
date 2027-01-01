@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # installer/vm-test
 
-The installer in virtual machines, and the fast test of its answers. ISO:
+The installer in virtual machines, and its answers. ISO:
 `claude_docs/code/installer.md`.
 
 ## Files
@@ -17,8 +17,9 @@ The installer in virtual machines, and the fast test of its answers. ISO:
 | `node.nix` | the machine of both slices: the ISO's modules, no image, the code |
 | `workstation.nix`, `workstation.py` | `installer-workstation` |
 | `server.nix`, `server.py`, `pair.json` | `installer-server`, its layout; `installer-bios`: `claude_docs/code/installer/vm-test/bios.md` |
-| `with-server.nix` | offers the role `server`, still in `notYet` |
-| `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso` |
+| `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso`: the workstation |
+| `least.nix`, `least.py` | its server: `claude_docs/code/installer/vm-test/least.md` |
+| `emulator.nix` | the QEMU of both |
 | `cloud.nix`, `cloud-host.nix`, `cloud.py` | `cloud-uefi`, `cloud-bios`, `cloud-mended`: `claude_docs/code/installer/vm-test/cloud{,-bios,-mended}.md` |
 | `steps.py` | the steps that two share, and the answers |
 | `answers.py`, `answers-test.nix` | the real interview, with and without another machine, and what the steps wait for, in `test:unit` |
@@ -35,11 +36,11 @@ once on another value. `readFile` keeps a store file's references, which `fromJS
   with nothing behind it; an NVMe disk; one never chosen.
 - `installer prepare` runs twice, for one disk and both, up to a `host.nix` that evaluates,
   equal to `pair.json`; nobody invented offered.
-- `installer install` then answers every screen, the passphrase read from it. md copies at 20 MB/s at most until the
+- `installer install` answers every screen, the passphrase read from it. md copies at 20 MB/s at most until the
   system is written, so the second disk has no start yet; then at full speed: both partitions end the same.
   The slower disk is `write_mostly`, the one not chosen keeps its first bytes, the passphrase opens both arrays and is
   in no file kept, and the server holds the folder of its own host alone.
-- A second machine then starts from those disks and stick, and the owner enters: both arrays whole and the
+- A second machine starts from those disks and stick, and the owner enters: both arrays whole and the
   fast data open within 15 minutes, then every service runs, or its log shows. Its screen
   shows the given identity and MAC, and a login the state of the disks. The `scp` of the installer runs twice, and
   what it brings holds no MAC, address or serial.
@@ -50,13 +51,13 @@ once on another value. `readFile` keeps a store file's references, which `fromJS
 The same machine and steps (`passthru.pieces`, `PIECE`), each a job of CI: `globalTimeout` 40 minutes, under its 60.
 
 - `installer-cut` installs to two equal NVMe disks, the third kept: the power goes with the first one formatted, and the
-  same command then ends in a server that starts. From those disks in the format, or while the system is copied, nothing
+  same command ends in a server that starts. From those disks in the format, or while the system is copied, nothing
   starts. The seal is too quick: `test-seal` cuts there.
 - `installer-cut-start` sees each action stop when its program cannot stay in memory. It runs the installer from a USB
   stick and pulls it, then the stick of the key, each before `erase`: the program is whole in memory, the screen names
   the stick, and for the key no image grew. The disk copied to dies while the system is copied: the installer goes on,
   three power cuts hit the first starts, and the owner enters.
-- It then runs `installer open` on those disks: a wrong passphrase, a write to each refused, then the commands of the
+- It runs `installer open` on those disks: a wrong passphrase, a write to each refused, then the commands of the
   screen, which copy a folder to a USB disk. The count of writes and the images stay the same.
 - Then `installer enroll` three times, a wrong passphrase first: with both disks, with one gone, and with that one back
   and behind. The server starts again with both, and brings that one in line. The firmware of the test takes no key, so

@@ -32,6 +32,9 @@ let
       test-host = test // {
         entries.r2d2 = test;
       };
+      test-iso = test // {
+        entries.least = test;
+      };
       test-slice = test // {
         entries = {
           boot = test;
@@ -50,6 +53,7 @@ in
       "benchmark-memory"
       "lost"
       "test-host.r2d2"
+      "test-iso.least"
       "test-slice.boot"
       "test-slice.empty"
       "test-slice.loud"

@@ -28,9 +28,7 @@ let
   } "cp --dereference --recursive ${folder} hosts && mkfs.erofs $out hosts";
 
   paths = {
-    emulator =
-      "${lib.getExe' hostPkgs.util-linux "enosys"} --syscall io_uring_setup"
-      + " ${hostPkgs.qemu_test}/bin/qemu-system-x86_64";
+    emulator = import ./emulator.nix { inherit hostPkgs lib; };
     firmware = "${hostPkgs.OVMFFull.fd}/FV";
     hosts = disc;
     iso = "${iso}/iso/${iso.name}";

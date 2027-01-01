@@ -396,8 +396,7 @@ def go_back(machine: QemuMachine) -> None:
         expect(machine, name, run, "same")
 
 
-def start(machine: QemuMachine, *, allow_reboot: bool = False) -> None:
-    machine.start(allow_reboot=allow_reboot)
+def refuse_io_uring(machine: QemuMachine) -> None:
     mapped = Path(f"/proc/{machine.pid}/maps").read_text(encoding="utf-8")
     if "qemu-system" not in mapped:
         message = f"process {machine.pid} is not QEMU"
@@ -405,6 +404,11 @@ def start(machine: QemuMachine, *, allow_reboot: bool = False) -> None:
     if "io_uring" in mapped:
         message = "QEMU has io_uring, whose main loop can miss a read"
         raise AssertionError(message)
+
+
+def start(machine: QemuMachine, *, allow_reboot: bool = False) -> None:
+    machine.start(allow_reboot=allow_reboot)
+    refuse_io_uring(machine)
 
 
 def set_up(machine: QemuMachine, revision: str) -> None:

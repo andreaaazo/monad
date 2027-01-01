@@ -8,13 +8,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 `internal/interview/` asks what a file does not say (`claude_docs/code/installer.md`). For a
 server the disks are one question, `role.server.disks`, whose answer is worked out
-(`claude_docs/code/installer/program/internal/layout.md`). No installation reaches it yet, by
-`notYet` of `schema.nix`. The ISO never offers the role cloud: `cloud` starts from it.
+(`claude_docs/code/installer/program/internal/layout.md`). The ISO leaves out the role cloud, by `elsewhere` of
+`schema.nix`.
 
 The role is asked first, since what the machine must have and who may be offered depend on it; then `user`,
 another machine of theirs, the settings of the role and `timeZone`. A question has the path of its field for title.
-A `role` in the file that is not one known name with its settings is refused before any question: read as no server,
-it would let in who has no key.
+A `role` in the file that is not one known name with its settings is refused before any question (`settleRole`): read as
+no server, it would let in who has no key.
 
 ## What another machine of the person has (`choices.go`)
 
@@ -29,7 +29,7 @@ it would let in who has no key.
 ## What a server needs (`needs.go`)
 
 - Once the role is a server, before its first question, all that the machine lacks is said at
-  once, beside what was found (H14 of the spec), and the installer stops; also with a whole
+  once, beside what was found (H14), and the installer stops; also with a whole
   `host.nix`:
 
   | Part | Least |
@@ -46,8 +46,8 @@ it would let in who has no key.
 ## Who enters a server (`entrant.go`)
 
 - Only a real person with an SSH key is offered, each key by the number that `ssh-keygen -l` gives,
-  which the owner compares on their own computer: a wrong key locks them out of a machine with no
-  screen, or lets someone else in.
+  which the owner compares on their own computer: a wrong key locks them out, or lets someone
+  else in.
 - Who is already in `host.nix` is shown with the same numbers, and nothing is asked.
 - Nobody left, no key, or one that cannot be read, stops it before the disks, with the steps: the key in
   `person.nix`, a new ISO. The program writes no key: typed by hand, one would be wrong.
@@ -55,7 +55,7 @@ it would let in who has no key.
 ## The disk of a cloud server (`cloud.go`)
 
 - `role.cloud.disk` is asked by the place of the disk, `/dev/disk/by-path/pci-…`, the longest name that the
-  contract takes: a serial number would name the machine, and nothing needs it. No kind is asked.
+  contract takes: a serial number would name the machine. No kind is asked.
 - One under 40 GB, or with no place of its own on the PCI bus, is named beside the list.
 - A place in `host.nix` stays while such a disk is there. Else the provider moved it: the screen says so, and asks.
 - Who enters is asked as for a server; with nobody, the last step is the same command again, not a new ISO.

@@ -37,12 +37,10 @@ let
   };
 in
 {
-  _module.args.schema = lib.mkDefault (
-    import ../program/schema.nix {
-      inherit lib;
-      elsewhere = [ "cloud" ];
-    }
-  );
+  _module.args.schema = import ../program/schema.nix {
+    inherit lib;
+    elsewhere = [ "cloud" ];
+  };
 
   environment = {
     etc."installer.md".source = ../README.md;

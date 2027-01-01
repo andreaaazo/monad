@@ -265,7 +265,7 @@ func clouds(fake *programs, human *person, paths Paths) *Installation {
 	started := installer(fake, human, paths)
 	started.image.Code = ""
 	started.image.Schema = &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
-		"role": {Kind: schema.Variant, NotYet: []string{"server"}, Fields: map[string]*schema.Field{
+		"role": {Kind: schema.Variant, Fields: map[string]*schema.Field{
 			"cloud": {Kind: schema.Group, Fields: map[string]*schema.Field{
 				"disk": {Kind: schema.Text, Pattern: "/dev/disk/by-path/pci-[0-9a-f:.]+"},
 			}},

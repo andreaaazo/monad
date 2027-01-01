@@ -13,14 +13,15 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help]
 
-Build the installer ISO and install a new host from it, in a virtual machine
-without a window and without a network, then start the installed system. It
-needs KVM, 6 GiB of RAM, and about 15 GiB of disk for the time it runs.
+Build the installer ISO, then install from it a workstation, and a server on the
+least machine that a server takes, each in a virtual machine without a window
+and without a network, and start the installed system. It needs KVM, 6 GiB of
+RAM, and about 15 GiB of disk for the time it runs.
 
 Options:
   -h, --help  Show this help and exit.
 
-Exit status is 1 when the test fails: the log of the machine is then printed.
+Exit status is 1 when a test fails: the log of its machines is then printed.
 EOF
 }
 
@@ -33,27 +34,43 @@ main() {
   use_pinned 'nix^out' "path:${MODULE_DIR}"
   local -r nix_bin=${pinned}/bin/nix
 
-  local driver
-  driver=$(
+  local built
+  built=$(
     "${nix_bin}" "${NIX_FLAGS[@]}" build \
       --no-link \
       --no-update-lock-file \
       --print-out-paths \
       "git+file://${ROOT_DIR}?dir=${MODULE_DIR##*/}&exportIgnore=1#test-iso"
   )
-  readonly driver
+  readonly built
+
+  local names
+  names=$(ls -- "${built}")
+  readonly names
 
   use_work_dir
 
-  if ! TMPDIR=${work_dir} XDG_RUNTIME_DIR=${work_dir} "${driver}/bin/nixos-test-driver" \
-    --no-interactive \
-    --output_directory "${work_dir}" \
-    </dev/null >"${work_dir}/log" 2>&1; then
-    cat -- "${work_dir}/log" >&2
-    die 1 'the ISO does not install a host'
-  fi
+  local name test_dir failed=0
+  while IFS= read -r name; do
+    test_dir=${work_dir}/${name}
+    mkdir -- "${test_dir}"
 
-  printf 'The ISO installs a host.\n'
+    if TMPDIR=${test_dir} XDG_RUNTIME_DIR=${test_dir} \
+      "${built}/${name}/bin/nixos-test-driver" \
+      --no-interactive \
+      --output_directory "${test_dir}" \
+      </dev/null >"${work_dir}/${name}.log" 2>&1; then
+      printf '%s: passed\n' "${name}"
+    else
+      cat -- "${work_dir}/${name}.log" >&2
+      printf '%s: failed\n' "${name}" >&2
+      failed=1
+    fi
+
+    rm -rf -- "${test_dir:?}"
+  done <<<"${names}"
+
+  ((failed == 0)) || die 1 'the ISO does not install a host'
 }
 
 main "$@"

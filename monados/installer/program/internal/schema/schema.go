@@ -32,7 +32,6 @@ type Field struct {
 	Description string            `json:"description"`
 	Kind        Kind              `json:"kind"`
 	Pattern     string            `json:"pattern"`
-	NotYet      []string          `json:"notYet"`
 	Values      []string          `json:"values"`
 	Optional    bool              `json:"optional"`
 	Required    bool              `json:"required"`
@@ -48,16 +47,6 @@ func (field *Field) Installs(role string) bool {
 	}
 
 	return field.Fields["role"].Fields[role] != nil
-}
-
-// Later lists the roles that a host may have, and that the installer cannot
-// install yet.
-func (field *Field) Later() []string {
-	if role, known := field.Fields["role"]; known {
-		return role.NotYet
-	}
-
-	return nil
 }
 
 // Names lists the fields inside this one: those that may be left out come last.
