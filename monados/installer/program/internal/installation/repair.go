@@ -84,9 +84,10 @@ the key again.`
 var (
 	errNoFiles = errors.New("neither this ISO nor the disks have the files of this host: build" +
 		" the one of this host, iso-NAME, in the folder that has them")
-	errNoServer = errors.New("this host is not a server")
-	errOldKeys  = errors.New("ssh-keygen does not read each key")
-	errPlace    = errors.New("the host file and the disks do not agree")
+	errNoServer  = errors.New("this host is not a server")
+	errOldKeys   = errors.New("ssh-keygen does not read each key")
+	errNotOneKey = errors.New("it is not one key of the kind that the installer makes")
+	errPlace     = errors.New("the host file and the disks do not agree")
 )
 
 // Repair writes a new version of a server on its disks, and erases none of them.
@@ -209,7 +210,10 @@ func (todo *job) takeKey(ctx context.Context) error {
 	if ctx.Err() != nil {
 		return ctx.Err()
 	}
-	if readErr == nil && regexp.MustCompile(onePublicKey).Match(public) {
+	if readErr == nil && !regexp.MustCompile(onePublicKey).Match(public) {
+		readErr = errNotOneKey
+	}
+	if readErr == nil {
 		return todo.repository.WriteFile(
 			path.Join(hostsFolder, todo.host, keyFile), public, publicFile,
 		)

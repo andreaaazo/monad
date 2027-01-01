@@ -480,16 +480,16 @@ in
         ];
       };
 
-  testRefusesAPrivateKeyAsTheOneOfAMachine = refusesAsKey "AGE-SECRET-KEY-PQ-1TRIAL\n";
+  testRefusesAKeyOfAMachineThatIsAnotherHalf = refusesAsKey "AGE-SECRET-KEY-PQ-1TRIAL\n";
 
-  testRefusesAWholePrivateFileAsTheKeyOfAMachine = refusesAsKey ''
+  testRefusesAKeyOfAMachineOfMoreLines = refusesAsKey ''
     # public key: ${key}
     AGE-SECRET-KEY-PQ-1TRIAL
   '';
 
   testRefusesAnEmptyKeyOfAMachine = refusesAsKey "";
 
-  testRefusesAKeyOfAnotherKindAsTheOneOfAMachine = refusesAsKey "age1trial\n";
+  testRefusesAKeyOfAMachineOfAnotherKind = refusesAsKey "age1trial\n";
 
   testRefusesAFileThatIsNotOneKeyBeforeItJudgesTheReaders = {
     expr = import ./strangers.nix {

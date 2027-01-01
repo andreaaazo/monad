@@ -339,7 +339,7 @@ func TestRepairNamesTheKeyThatTheServerHolds(t *testing.T) {
 func TestRepairNamesNoKeyWhenTheServerHoldsNoneThatReads(t *testing.T) {
 	t.Parallel()
 
-	const private = "AGE-SECRET-KEY-PQ-1TRIAL"
+	const other = "AGE-SECRET-KEY-PQ-1TRIAL"
 	for name, printed := range map[string]string{
 		"it is missing":        "",
 		"it prints nothing":    "\n",
@@ -347,7 +347,7 @@ func TestRepairNamesNoKeyWhenTheServerHoldsNoneThatReads(t *testing.T) {
 		"it is of other kind":  "age1trial\n",
 		"a word stands beside": "age1pq1trial desk\n",
 		"its end is missing":   "age1pq1trial",
-		"it is private":        private + "\n",
+		"it is another half":   other + "\n",
 	} {
 		server := mending(t, func(server *owned) {
 			server.fake.answers["age-keygen -y"] = printed
@@ -359,7 +359,7 @@ func TestRepairNamesNoKeyWhenTheServerHoldsNoneThatReads(t *testing.T) {
 			lacking()(t, server)
 			server.fake.failing = "age-keygen -y"
 		})
-		if server.failure != nil || server.says(private) {
+		if server.failure != nil || server.says(other) {
 			t.Errorf("%s, and Repair() = %v, said %q", name, server.failure, server.human.said)
 		}
 		server.checkKey(t, name, "")

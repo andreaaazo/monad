@@ -35,8 +35,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `monad.secrets.values.<name>` declares a secret, JSON, 0o400, only when its
   file lists the key at `recipient`, which `roles/host.nix` passes from `monad.host.recipient`.
-- No `key.pub` declares nothing; another key warns. One that is not one line `age1pq1`, or such an `owner.pub`, stops the
-  evaluation: the error names the file alone.
+- No `key.pub` declares nothing; another key warns. One that is not one line `age1pq1` stops its machine, and every
+  machine once a secret exists, as does such an `owner.pub`: the error names the file alone.
 - The assertions read each file: its names, each value `ENC[AES256_GCM,`, each key `age1pq1`, no other
   reader: mistakes, not forgery.
 - Only `vm-test/trial.sops.json` may list the key of `vm-test/key.txt`, which is public.
@@ -55,16 +55,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A file lies in `people/<name>/`, or below, and its owner is the `owner.pub` there (ADR 0076). It
   lists that owner and each host with the slice on and a value that names it (ADR 0029).
 - `lib.secrets.plan` compares each `*.sops.json` with that. It refuses a file with no owner, one key for
-  two, a key listed twice, and what the assertions refuse. A host with no `key.pub` is no reader yet: it is
-  named, and a key to take out that may be its own stops `sync`.
+  two, a key listed twice, and what the assertions refuse. A host with no `key.pub`, no reader yet, is
+  named; a key to take out that may be its own stops `sync`.
 - `sync --check` fails unless the plan is empty; `sync <copy>` gives the files of that owner alone a new
   data key. Both show the end of each key to add, to compare with its machine's (the user decided).
 - sops, which reads keys from the home too, starts with no variable but `SOPS_AGE_KEY`.
 - `owner` proves the passphrase, and never overwrites. Both copies are read from their disks (`settle`,
   `claude_docs/code/scripts/copy.md`): age opens the first, `cmp` compares the second. It publishes with
   `mv --no-clobber`: `ln` fails on a USB stick's FAT (Linux 7.0, `fs/fat/namei_vfat.c`).
-- The pinned coreutils' `sync` stops on a failed write (trial).
-- It refuses a copy in a Git repo too: a `.git` that is a file or holds `HEAD` (Git 2.56.1, `setup.c`).
+- The pinned `sync` stops on a failed write (trial).
+- It refuses a copy in a Git repo too: a `.git` file, or one with `HEAD` (Git 2.56.1, `setup.c`).
 - `sync` renames a draft: `--in-place` cuts the file first (sops 3.13.3, `cmd/sops/main.go`), and no Git
   brings it back.
 - Each evaluation of a machine warns of a reader that left, from the files alone; no `.drv` changes. A
