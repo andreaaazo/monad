@@ -6,11 +6,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How a device goes out
 
-`sudo monad-folder put-out <name>`, for a lost PC, a stick or a server (ADR 0240). With no name it lists what is there.
+`sudo monad-folder put-out <name>`, for a lost PC, a stick or a server (ADR 0240). With no name it lists them.
 
 | Part | What it does |
 | --- | --- |
-| `cmd/monad-folder/putout.go` | the command, as root: its order and its questions |
+| `cmd/monad-folder/putout.go` | the command, as root: its order, its questions |
 | `cmd/monad-folder/parting.go` | the words as the person: `leaves` says what goes, `puts` does it, `readers` which secrets are open |
 | `cmd/monad-folder/servers.go` | the update of each server |
 | `internal/look/out.go` | the change, with a history or none; by which one a device went; what changed since a day |
@@ -29,8 +29,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   thief changes key, or lets in another. That log goes by the clock of this PC: nothing after an entry older than the one before it is taken for
   the state of then, and the screen says so.
 - `person.nix` is read by `nix-instantiate`, with `pure-eval`, and written whole by `toPretty` of nixpkgs, whose `lib`, 2.3 MiB, ships: a
-  comment is lost, and the question says so.
-- It refuses this very machine, a person of a server left with no key, and what `Look.Tells` refuses.
+  comment is lost.
+- It refuses this machine, a person of a server left with no key, and what `Look.Tells` refuses.
 
 ## What keeps it out
 
@@ -53,14 +53,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## The servers
 
 - Each one that a key which went enters and, for a device that wrote, every one, by the door of its `signs`.
-- Each by the `address` and `identity` that this PC knew before the day that was asked. One that came since, or is a server no more, is named
+- Each by the `address` and `identity` that this PC knew before the day asked. One that came since, or is a server no more, is named
   and left to the steps by hand; with no such day known, all are.
 - With a day, each server first restarts, by its button or its provider's page: a start empties the home of the person there.
-- Root gives them to `updates` as one word of JSON: that unit has the terminal of the person and a PATH, and no agent, history or git.
+- Root gives them to `updates` as one word of JSON: that unit has the person's terminal and a PATH, no agent, history or git.
 - `nh os test`, then `nh os switch`. nh gives `NH_SSHOPTS` to Nix as it is, so no
   option holds a space, and wants an IPv6 address in brackets (`remote.rs`).
-- Left alone is one that both runs and keeps what the folder makes. Only its greeting says that it stays. One that fails, or that a Ctrl-C
-  leaves, is named at the end.
+- Left alone is one that runs and keeps what the folder makes. Only its greeting says that it stays. One that fails, or that a stop
+  leaves, is named at the end, with what nobody read, and it exits 1: with `2>&1 | tee` only that tells.
 - The owner then restarts it, confirms, and deletes the older versions, which let the lost key in.
 - With no history yet nothing is updated.
 
