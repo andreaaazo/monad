@@ -107,6 +107,7 @@
           disks-read = slice ../modules/disks/vm-test/read.nix;
           disks-scrubbed = slice ../modules/disks/vm-test/scrubbed.nix;
           disks-server = slice ../modules/disks/vm-test/server.nix;
+          inherit (pieces tests.disks-spares) disks-places;
           disks-spares = slice ../modules/disks/vm-test/spares.nix;
           disks-stick = slice ../modules/disks/vm-test/stick.nix;
           disks-true-keys = slice ../modules/disks/vm-test/true-keys.nix;
@@ -135,6 +136,7 @@
           server-wide = slice ../modules/boot/vm-test/wide.nix;
           ssh = slice ../modules/ssh/vm-test/machines.nix;
           update-cloud = slice ../modules/boot/vm-test/cloud.nix;
+          inherit (pieces tests.update-cloud) update-cloud-faults;
           inherit (pieces tests.update-remote) update-alone update-cut;
           inherit (pieces tests.update-running) update-hung;
           inherit (pieces tests.update-shut-out) update-restarted;

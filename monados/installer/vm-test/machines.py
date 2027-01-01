@@ -233,16 +233,22 @@ def refuse_by_bios(machine: QemuMachine, folder: Path) -> None:
     differ([disk.stat().st_mtime_ns for disk in disks], before)
 
 
+def check_contents(machine: QemuMachine) -> None:
+    compilers = "ls /nix/store | grep --count -- '-gcc-[0-9.]*$'"
+    expect(machine, "compilers", compilers, "0")
+
+
 def build_others(machine: QemuMachine) -> None:
     work(
         machine,
         "mount --mkdir --types erofs /dev/sr0 /run/hosts;"
-        " cp --recursive /run/hosts/. hosts;"
+        " cp --recursive /run/hosts/. hosts; mkdir devices;"
+        """ echo '{ "meets": "key", "version": 1 }' >devices/other.json;"""
         " for host in $(ls /run/hosts); do"
         f" nix build --no-link {MONAD}"
         " path:.#nixosConfigurations.$host.config.system.build."
         "{toplevel,diskoScript};"
-        " rm --recursive hosts/$host; done",
+        " rm --recursive hosts/$host; done; rm --recursive devices",
     )
 
 
@@ -426,6 +432,7 @@ def start(machine: QemuMachine, *, allow_reboot: bool = False) -> None:
 def set_up(machine: QemuMachine, revision: str) -> None:
     start(machine, allow_reboot=True)
     prepare(machine)
+    check_contents(machine)
     build_others(machine)
     interrupt(machine)
     install(machine)

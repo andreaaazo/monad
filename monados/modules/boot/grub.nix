@@ -7,9 +7,9 @@ let
   whole = pkgs.grub2_efi;
 in
 {
-  font =
-    pkgs.runCommandLocal "unicode.pf2" { }
-      "cp ${whole}/share/grub/unicode.pf2 $out";
+  font = pkgs.runCommandLocal "unicode.pf2" {
+    inherit (whole) version;
+  } "cp ${whole}/share/grub/unicode.pf2 $out";
 
   platform =
     {
@@ -18,7 +18,7 @@ in
       images,
       modules,
     }:
-    pkgs.runCommandLocal "grub-${format}" { } ''
+    pkgs.runCommandLocal "grub-${format}" { inherit (from) version; } ''
       mkdir "$out"
       cd ${from}/lib/grub/${format}
       cp moddep.lst ${lib.escapeShellArgs images} "$out"
@@ -39,6 +39,7 @@ in
   programs =
     pkgs.runCommandLocal "grub-programs"
       {
+        inherit (whole) version;
         disallowedReferences = [ whole ];
         nativeBuildInputs = [ pkgs.removeReferencesTo ];
       }

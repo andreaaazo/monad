@@ -9,6 +9,7 @@
 }:
 runCommandLocal "gnupg-programs"
   {
+    inherit (gnupg) version;
     disallowedReferences = [ gnupg ];
     nativeBuildInputs = [ removeReferencesTo ];
   }

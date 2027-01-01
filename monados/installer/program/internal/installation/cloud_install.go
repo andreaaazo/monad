@@ -108,7 +108,8 @@ func (todo *job) finishOn(server Server) func(ctx context.Context) error {
 func (todo *job) giveTo(server Server) func(ctx context.Context) error {
 	return func(ctx context.Context) error {
 		order, encodeErr := json.Marshal(&Order{
-			Plan: todo.plan, Format: todo.format, Host: todo.host, System: todo.system,
+			Plan: todo.plan, Format: todo.format, Host: todo.host, Named: todo.named,
+			System: todo.system,
 		})
 		if encodeErr != nil {
 			return encodeErr
@@ -138,8 +139,7 @@ func (todo *job) settleCloud(format string) {
 // secrets, and the one that tells it from another machine, with the address where the devices of
 // its owner find it.
 func (todo *job) takeKeys(ctx context.Context) error {
-	name := path.Join(hostsFolder, todo.host, keyFile)
-	public, readErr := todo.programs.Read(ctx, "", "cat", path.Join(Handover, name))
+	public, readErr := todo.readLeft(ctx)
 	if readErr != nil {
 		return readErr
 	}
@@ -147,8 +147,8 @@ func (todo *job) takeKeys(ctx context.Context) error {
 		return identityErr
 	}
 
-	if writeErr := todo.save(name, public); writeErr != nil {
-		return writeErr
+	if keepErr := todo.keepKey(public); keepErr != nil {
+		return keepErr
 	}
 
 	return todo.writeCarrier(ctx)

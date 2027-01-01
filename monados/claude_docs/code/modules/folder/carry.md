@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How a server carries the folder
 
-Each workstation leaves its history on each server, sealed for the others, and takes theirs (ADR 0236).
+Each workstation leaves its history on each server, sealed for the others (ADR 0236).
 
 | Part | What it holds |
 | --- | --- |
@@ -18,9 +18,9 @@ Each workstation leaves its history on each server, sealed for the others, and t
 
 ## On a server
 
-- `monad.folder.carry`, on by `roles/base.nix`. With no device there is no account.
-- The account `monad-folder` has SFTP alone, by the `sshd` that is there, in a chroot: no link, no shell, no forward. It enters by the Ed25519
-  half of each device and the keys of the person, each after `restrict`, which a repair reads.
+- `monad.folder.carry`, on by `roles/base.nix`. With no device the account stays: a restore enters it by the second key.
+- The account `monad-folder` has SFTP alone, by the same `sshd`, in a chroot: no link, no shell, no forward, no login (`visit.md`). It
+  enters by each device's Ed25519 half and the person's keys, after `restrict`, which a repair reads.
 - `monad.folder.signers`: those halves alone, which `lib.machines` reads in `devices/`. The part of the server
   holds each in `devices/<number>.json`: no name, no key to seal, none of the tunnel.
 - A new device enters, and one that went out does not, from its next update.

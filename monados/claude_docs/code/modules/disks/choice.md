@@ -56,7 +56,7 @@ and *leg*: `halves.md`. What the status says of it: `start.md`.
 - `test-disks-arrays`: each rule, a disk that is not here, one of another server, and the program broken, hung, silent
   or lying, for the fast data too; when these get `--run`.
 - `internal/halves/choose_test.go`, `stories_test.go`: random starts, pulls and spares, against what was written.
-- `disks-halves`: `latest`, six starts. `boot-halves`: `version` and `menu`. `disks-spares`, whose unit
+- `disks-halves`: `latest`, six starts. `boot-halves`: `version` and `menu`. `disks-places`, whose unit
   lacks the program: a disk of another server, written more; the cut of an add; with it, two halves that count alike.
 
 ## Open points
