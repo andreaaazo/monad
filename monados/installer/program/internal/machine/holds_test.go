@@ -146,6 +146,61 @@ func TestReadNeverOffersTheMediumItStartedFrom(t *testing.T) {
 	}
 }
 
+func TestReadSaysWhyItOffersNoOtherUSBDisk(t *testing.T) {
+	t.Parallel()
+
+	const (
+		beside   = `, {"name": "sdb", "type": "disk", "size": 8000000000`
+		big      = `"tran": "usb", "size": 8000000000`
+		label    = `, "label": "` + isoLabel + `"`
+		small    = `"size": 1073741823`
+		tooSmall = "it is too small: use one of 2 GB or more"
+	)
+	for listed, want := range map[string]string{
+		big + `}` + beside + `, "mountpoints": ["/iso"]}`: "the stick of this ISO has the same" +
+			" name: use one of another brand or model",
+		big + `}` + beside + label + `}`: "the stick of this ISO has the same name: use one of" +
+			" another brand or model",
+		big + `}` + beside + `}`: "another disk here has the same name: unplug that one, or use" +
+			" one of another brand or model",
+		`"tran": "usb", ` + small + `}`:  tooSmall,
+		`"tran": "usb", "size": 0}`:      "",
+		`"tran": "sata", ` + small + `}`: "",
+	} {
+		twin := properties("", "usb-Twin-0:0")
+		facts := look(t, programs{
+			links:   map[string]string{"sda": twin, "sdb": twin},
+			listing: `{"blockdevices": [{"name": "sda", "type": "disk", ` + listed + `]}`,
+		})
+		var why []string
+		for _, disk := range slices.Concat(facts.Small, facts.Unnamed) {
+			if len(facts.Small) > 0 || disk.USB {
+				why = append(why, disk.Why)
+			}
+		}
+		if strings.Join(why, "") != want || len(facts.Disks) != 0 {
+			t.Errorf("of %s, Read() says %q, want %q", listed, why, want)
+		}
+	}
+}
+
+func TestReadOffersAnotherStickWithTheLabelOfTheISO(t *testing.T) {
+	t.Parallel()
+
+	facts := look(t, programs{
+		links: map[string]string{
+			"sda": properties("A1", "usb-Old_A1"), "sdb": properties("B2", "usb-New_B2"),
+		},
+		listing: `{"blockdevices": [
+			{"name": "sda", "type": "disk", "size": 8000000000, "label": "` + isoLabel + `"},
+			{"name": "sdb", "type": "disk", "size": 8000000000, "label": "` + isoLabel + `",
+			 "children": [{"mountpoints": ["/iso"]}]}]}`,
+	})
+	if found := bases(facts.Disks); !slices.Equal(found, []string{"usb-Old_A1"}) {
+		t.Errorf("beside the stick it started from, Read() offers %q", found)
+	}
+}
+
 func TestReadKnowsAStickAndTheNumberOfADisk(t *testing.T) {
 	t.Parallel()
 

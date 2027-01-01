@@ -6,12 +6,15 @@
 package main
 
 import (
+	"bufio"
 	"errors"
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/installation"
@@ -48,23 +51,51 @@ func TestRunDoesWhatThePCWrote(t *testing.T) {
 		if readErr != nil || !strings.Contains(string(kept), strings.TrimSuffix(told, ": ")) {
 			t.Errorf("the log of %s is %q, %v", action, kept, readErr)
 		}
+		found, statErr := os.Stat(filepath.Join(folder, "log"))
+		if statErr != nil || found.Mode().Perm() != 0o600 {
+			t.Errorf("others may read the log of %s: %v, %v", action, found, statErr)
+		}
+	}
+}
+
+//nolint:paralleltest // It writes programs and runs them.
+func TestEachSignalThatEndsTheRunClosesTheDisk(t *testing.T) {
+	folder := os.Getenv("MONAD_TEST_FOLDER")
+	if folder != "" {
+		if code := serve([]string{"mend"}, folder); code != exitFailure {
+			t.Errorf("mend ends with %d", code)
+		}
+
+		return
+	}
+
+	for _, sent := range []os.Signal{os.Interrupt, syscall.SIGHUP, syscall.SIGTERM} {
+		folder = filled(t, map[string]string{
+			"cryptsetup":    "#!/bin/sh\necho \"$*\" >\"$MONAD_TEST_FOLDER/closed\"\n",
+			"nixos-install": "#!/bin/sh\necho begun\nread -r _\n",
+			"order.json": `{"host": "trial", "system": "/system",
+				"plan": {"persistence": "../proc", "locked": {"name": "../null"}}}`,
+		})
+		t.Setenv("PATH", folder)
+		t.Setenv("MONAD_TEST_FOLDER", folder)
+
+		ended := endBy(t, sent)
+		//nolint:gosec // The test made the folder.
+		closed, readErr := os.ReadFile(filepath.Join(folder, "closed"))
+		if ended != nil || string(closed) != "close ../null\n" {
+			t.Errorf("after %s, the run ends with %v, and cryptsetup runs with %q, %v",
+				sent, ended, closed, readErr)
+		}
 	}
 }
 
 func TestADiskWritesOnTheTerminalOfThePCAsTextAlone(t *testing.T) {
-	folder := t.TempDir()
-	for name, said := range map[string]string{
-		"lsblk": `{"blockdevices": [{"name": "vda", "type": "disk", "size": 2000000000,` +
-			` "model": "small\\n\\u001b[2Jforged"}]}`,
-		"udevadm": "DEVLINKS=/dev/disk/by-path/pci-0000:00:05.0",
-	} {
-		script := "#!/bin/sh\nprintf '%b\\n' '" + said + "'\n"
-		//nolint:gosec // The test runs it.
-		writeErr := os.WriteFile(filepath.Join(folder, name), []byte(script), 0o700)
-		if writeErr != nil {
-			t.Fatal(writeErr)
-		}
-	}
+	const prints = "#!/bin/sh\nprintf '%%b\\n' '%s'\n"
+	folder := filled(t, map[string]string{
+		"lsblk": fmt.Sprintf(prints, `{"blockdevices": [{"name": "vda", "type": "disk",`+
+			` "size": 2000000000, "model": "small\\n\\u001b[2Jforged"}]}`),
+		"udevadm": fmt.Sprintf(prints, "DEVLINKS=/dev/disk/by-path/pci-0000:00:05.0"),
+	})
 	t.Setenv("PATH", folder)
 
 	said, _ := ordered(t, "begin", `{"plan": {"disks": ["/dev/disk/by-path/pci-0000:00:05.0"]}}`)
@@ -104,6 +135,56 @@ func TestThePCLearnsWhetherTheEraseHadBegun(t *testing.T) {
 			t.Errorf("of %v, with nobody to tell, it ends with %d", failure, code)
 		}
 	}
+}
+
+func TestTheLastErrorIsTextAlone(t *testing.T) {
+	t.Parallel()
+
+	var stderr strings.Builder
+	//nolint:err113 // It is what a program of the server may print.
+	end(&stderr, errors.New("lsblk failed:\n\u001b[2Jforged"))
+	if stderr.String() != "\ncloud: lsblk failed:\n\ufffd[2Jforged\n" {
+		t.Errorf("the last error is %q", stderr.String())
+	}
+}
+
+// endBy starts this test again as the command, and sends it a signal once the installation of the
+// system began.
+func endBy(t *testing.T, sent os.Signal) error {
+	t.Helper()
+
+	//nolint:gosec // It is this test again, in a process of its own.
+	started := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^"+t.Name()+"$")
+	_, inputErr := started.StdinPipe()
+	output, outputErr := started.StdoutPipe()
+	if startErr := errors.Join(inputErr, outputErr, started.Start()); startErr != nil {
+		t.Fatal(startErr)
+	}
+	said := bufio.NewReader(output)
+	for line := ""; line != "begun\n"; {
+		var readErr error
+		if line, readErr = said.ReadString('\n'); readErr != nil {
+			t.Fatalf("the run ended before the installation: %v", readErr)
+		}
+	}
+
+	return errors.Join(started.Process.Signal(sent), started.Wait())
+}
+
+// filled is a new folder with these files, which a run may start.
+func filled(t *testing.T, files map[string]string) string {
+	t.Helper()
+
+	folder := t.TempDir()
+	for name, content := range files {
+		//nolint:gosec // The test runs them.
+		writeErr := os.WriteFile(filepath.Join(folder, name), []byte(content), 0o700)
+		if writeErr != nil {
+			t.Fatal(writeErr)
+		}
+	}
+
+	return folder
 }
 
 func ordered(t *testing.T, action, order string) (said, folder string) {

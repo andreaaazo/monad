@@ -51,7 +51,9 @@ To see the other half, choose its disk in the menu. To end it: `keep.md`.
   (`fix_sync_read_error`, `raid1.c`).
 - The status (`torn`, `health.go`) compares the lists by place in the array. What another copy in use holds has no step.
   What none holds: a file may have lost a piece, and the step is a scrub, which skips free space, the LUKS header and the
-  start of the btrfs (`read.md`).
+  start of the btrfs (`read.md`), then, when it ends well, the reset of the errors that btrfs counted. Those errors hold
+  no restart back: the scrub may need a leg that a restart opens. A set has that step once, and not beside those of
+  `progress.md`, nor read-only, when the kernel refuses it.
 - They stay, a `replace` copies them, and the set is "not whole" until a write lands there (VM); after a write error,
   only once the array starts again (`WriteErrorSeen`).
 

@@ -35,7 +35,7 @@ yet.` + beginAgain
 const unknownFormat = `%[1]s may be whole on the disk of the server, or not yet: its start is
 written last. To see, restart the server on the page of the provider and open its console there.
 When it asks for a passphrase, %[1]s is installed, and the last one shown opens it: go on from
-step 7 of installer/README.md. This is its identity:
+step 7 of "Install a Server in the Cloud", in installer/README.md. This is its identity:
   %[4]s
 To begin again, do not restart it.` + beginAgain
 
@@ -60,8 +60,19 @@ Done. %[1]s is installed, and restarts now. The log of this installation is kept
      nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- STICK
 `
 
+// carrier is where the devices of the owner leave their folder, sealed.
+type carrier struct {
+	Address  string `json:"address"`
+	Identity string `json:"identity"`
+	Version  int    `json:"version"`
+}
+
 // ErrLost says that the PC does not know whether the erase began.
 var ErrLost = errors.New("the server stopped before it said how far it was")
+
+func (todo *job) at() (netip.Addr, error) {
+	return netip.ParseAddr(todo.address[strings.Index(todo.address, "@")+1:])
+}
 
 func (todo *job) beginOn(server Server) func(ctx context.Context) error {
 	return func(ctx context.Context) error {
@@ -136,7 +147,7 @@ func (todo *job) takeKeys(ctx context.Context) error {
 		return identityErr
 	}
 
-	if writeErr := todo.repository.WriteFile(name, public, publicFile); writeErr != nil {
+	if writeErr := todo.save(name, public); writeErr != nil {
 		return writeErr
 	}
 
@@ -147,7 +158,7 @@ func (todo *job) takeKeys(ctx context.Context) error {
 func (todo *job) writeCarrier(ctx context.Context) error {
 	const version = 1
 
-	place, parseErr := netip.ParseAddr(todo.address[strings.Index(todo.address, "@")+1:])
+	place, parseErr := todo.at()
 	if parseErr != nil {
 		return parseErr
 	}
@@ -157,11 +168,9 @@ func (todo *job) writeCarrier(ctx context.Context) error {
 	if readErr != nil {
 		return readErr
 	}
-	content, encodeErr := json.MarshalIndent(struct {
-		Address  string `json:"address"`
-		Identity string `json:"identity"`
-		Version  int    `json:"version"`
-	}{place.String(), strings.TrimSpace(string(identity)), version}, "", "  ")
+	content, encodeErr := json.MarshalIndent(
+		carrier{place.String(), strings.TrimSpace(string(identity)), version}, "", "  ",
+	)
 	if encodeErr != nil {
 		return encodeErr
 	}
@@ -169,7 +178,5 @@ func (todo *job) writeCarrier(ctx context.Context) error {
 		return folderErr
 	}
 
-	return todo.repository.WriteFile(
-		path.Join(devicesFolder, todo.host+".json"), append(content, '\n'), publicFile,
-	)
+	return todo.save(path.Join(devicesFolder, todo.host+".json"), append(content, '\n'))
 }

@@ -34,6 +34,7 @@ in
         DUIDType = "link-layer";
         SendHostname = false;
       };
+      ipv6AcceptRAConfig.Token = "prefixstable";
       networkConfig = {
         IPv6LinkLocalAddressGenerationMode = "random";
         IPv6PrivacyExtensions = lib.mkForce true;

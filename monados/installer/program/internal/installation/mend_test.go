@@ -178,14 +178,21 @@ func TestAVersionThatDoesNotReadMayLetInAKeyNowOut(t *testing.T) {
 	for name, act := range map[string]act{
 		"Unlock": (*Installation).Unlock, "Mend": (*Installation).Mend,
 	} {
-		server := onOwn(t, act, func(server *owned) {
-			server.lets(oldOne, "K")
-			server.fake.failing = "chroot " + server.paths.Target + " " + oldOne
-		})
-		if server.failure != nil || server.says("no more:\n"+unreadText+leavesMenu) !=
-			(name == "Unlock") || server.ranOne(enterMenu) != (name == "Mend") {
-			t.Errorf("%s() = %v, says %q, after %q",
-				name, server.failure, server.human.said, server.fake.ran)
+		for _, hides := range []func(server *owned){
+			func(server *owned) {
+				server.fake.failing = "chroot " + server.paths.Target + " " + oldOne
+			},
+			func(server *owned) { drop(t, server.paths.Target+bootRoots) },
+		} {
+			server := onOwn(t, act, func(server *owned) {
+				server.lets(oldOne, "K")
+				hides(server)
+			})
+			if server.failure != nil || server.says("no more:\n"+unreadText+leavesMenu) !=
+				(name == "Unlock") || server.ranOne(enterMenu) != (name == "Mend") {
+				t.Errorf("%s() = %v, says %q, after %q",
+					name, server.failure, server.human.said, server.fake.ran)
+			}
 		}
 	}
 }
@@ -327,6 +334,26 @@ func TestMendWritesTheNewVersionAndRetiresTheOlderOnes(t *testing.T) {
 	server = onOwn(t, (*Installation).Mend, func(server *owned) { server.lets(oldOne, "K") })
 	if server.failure != nil || server.ranOne(enterMenu) {
 		t.Errorf("no key leaves, and Mend() = %v, after %q", server.failure, server.fake.ran)
+	}
+}
+
+func TestUnlockAndMendCountADeviceOfTheFolderAsNoLostKey(t *testing.T) {
+	t.Parallel()
+
+	for name, trial := range devices() {
+		change := func(server *owned) {
+			server.holdsKeys(oldOne, trial.held)
+			server.plan.Signers = trial.signers
+		}
+		unlocked, mended := onOwn(t, (*Installation).Unlock, change),
+			onOwn(t, (*Installation).Mend, change)
+		if failure := errors.Join(unlocked.failure, mended.failure); failure != nil {
+			t.Fatal(failure)
+		}
+		unlocked.checkSaid(t, trial.said)
+		if mended.ranOne(enterMenu) != trial.retires {
+			t.Errorf("%s, and Mend() ran %q", name, mended.fake.ran)
+		}
 	}
 }
 
@@ -519,7 +546,7 @@ func onOwn(t *testing.T, follow act, changes ...func(server *owned)) *owned {
 		server.attempt = tried
 		tried.keys = tried.paths.Target + "/persist/keys/sbctl"
 		server.holds(t, "trial-27.05.1")
-		linkVersions(t, tried.paths.Target+"/nix/var/nix/gcroots/monad-boot")
+		linkVersions(t, tried.paths.Target+bootRoots)
 		server.lets(oldOne, "K", "L")
 		tried.replace("lsblk", `"partlabel": "disk-main-ESP"}`, `"partlabel": "monad-part1"},
 			{"name": "nvme0n1p2", "type": "part", "partlabel": "monad-part2"}`)

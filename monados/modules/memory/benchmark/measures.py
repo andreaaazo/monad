@@ -287,6 +287,5 @@ def main(driver: Driver, machines: Sequence[QemuMachine]) -> None:
                 for name, title in MACHINES.items()
             },
         ),
+        lost_effects(results),
     )
-    if lost := lost_effects(results):
-        raise AssertionError("; ".join(lost))

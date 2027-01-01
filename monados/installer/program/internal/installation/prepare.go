@@ -46,6 +46,9 @@ var planExpression string
 //go:embed nix/write.nix
 var writeExpression string
 
+var errOtherText = errors.New("an answer has signs that Nix does not keep as they are, so the " +
+	"file stays as it was: run this again, and give it without them")
+
 type plan struct {
 	Enter       map[string]string `json:"enter"`
 	Format      string            `json:"format"`
@@ -67,6 +70,7 @@ type plan struct {
 	System      string            `json:"system"`
 	Disks       []string          `json:"disks"`
 	Mounts      []Mount           `json:"mounts"`
+	Signers     []string          `json:"signers"`
 	Starts      []string          `json:"starts"`
 	Reserved    uint64            `json:"reserved"`
 	Group       int               `json:"group"`
@@ -164,20 +168,20 @@ func (todo *job) complete(
 		return complete, todo.person.Say(name + " is complete.")
 	}
 
-	formatted, formatErr := todo.formatAnswers(ctx, complete)
-	if formatErr != nil {
-		return nil, formatErr
+	answers, encodeErr := todo.encodeAnswers(ctx, complete)
+	if encodeErr != nil {
+		return nil, encodeErr
 	}
 
 	if folderErr := todo.repository.MkdirAll(path.Dir(name), publicFolder); folderErr != nil {
 		return nil, folderErr
 	}
-	content := []byte(header(written) + formatted)
-	if writeErr := todo.repository.WriteFile(name, content, publicFile); writeErr != nil {
+	content := []byte(header(written) + answers)
+	if writeErr := todo.save(name, content); writeErr != nil {
 		return nil, writeErr
 	}
 
-	return complete, todo.person.Say("\nWrote " + name + ":\n\n" + formatted)
+	return complete, todo.person.Say("\nWrote " + name + ":\n\n" + answers)
 }
 
 func (todo *job) completeHost(ctx context.Context) error {
@@ -231,7 +235,7 @@ func (todo *job) evaluate(ctx context.Context) error {
 	return nil
 }
 
-func (todo *job) formatAnswers(ctx context.Context, answers map[string]any) (string, error) {
+func (todo *job) encodeAnswers(ctx context.Context, answers map[string]any) (string, error) {
 	encoded, encodeErr := json.Marshal(answers)
 	if encodeErr != nil {
 		return "", fmt.Errorf("encode the answers: %w", encodeErr)
@@ -247,14 +251,25 @@ func (todo *job) formatAnswers(ctx context.Context, answers map[string]any) (str
 		return "", fmt.Errorf("write the answers as Nix: %w", printErr)
 	}
 
-	formatted, formatErr := todo.programs.Read(
-		ctx, string(printed), "nixfmt", strictFlag, "--width=80", "--indent=2", "-",
-	)
-	if formatErr != nil {
-		return "", fmt.Errorf("format the answers: %w", formatErr)
+	return string(printed), todo.readBack(ctx, string(printed), encoded)
+}
+
+// readBack stops on a text that Nix would not read as the answers it was made of: it would take the
+// place of a file that a person may have written.
+func (todo *job) readBack(ctx context.Context, text string, answers []byte) error {
+	var read map[string]any
+	if readErr := todo.readNix(ctx, &read, "", expression(text)); readErr != nil {
+		return fmt.Errorf("read the answers back: %w", readErr)
+	}
+	again, encodeErr := json.Marshal(read)
+	if encodeErr != nil {
+		return fmt.Errorf("encode the answers again: %w", encodeErr)
+	}
+	if !bytes.Equal(again, answers) {
+		return errOtherText
 	}
 
-	return string(formatted), nil
+	return nil
 }
 
 func (todo *job) listFolders(parent string) ([]string, error) {
@@ -378,7 +393,7 @@ func (todo *job) saveReport(report []byte) error {
 		return readErr
 	}
 
-	if writeErr := todo.repository.WriteFile(name, report, publicFile); writeErr != nil {
+	if writeErr := todo.save(name, report); writeErr != nil {
 		return writeErr
 	}
 
