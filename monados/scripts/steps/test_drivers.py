@@ -20,7 +20,7 @@ case $(echo *.py) in *steps.py*) exit 1 ;; esac
 """
 LIST = "(python.callPackage ../../../tests/python.nix { } [\n{}\n])"
 TAKES = "  extraPythonPackages = python: [\n    {}\n  ];\n"
-PASTES = "  testScript = builtins.readFile ./{};\n"
+PASTES = "  testScript = ''\n    ${{builtins.readFile ./{}}}\n  '';\n"
 NODES = "  servers = import ../../disks/vm-test/nodes.nix;\n"
 FILES = {
     "flake-modules/benchmarks.nix": (
@@ -45,7 +45,13 @@ FILES = {
         + PASTES.format("own.py")
     ),
     "modules/boot/vm-test/own.py": "script own\n",
-    "modules/boot/vm-test/right.nix": NODES + PASTES.format("right.py"),
+    "modules/boot/vm-test/right.nix": (
+        NODES
+        + "  asks = python3 (builtins.readFile ./inside.py);\n"
+        + PASTES.format("right.py")
+        + "  after = builtins.readFile ./inside.py;\n"
+    ),
+    "modules/boot/vm-test/inside.py": "inside the machine\n",
     "modules/boot/vm-test/right.py": "script right\n",
     "modules/boot/vm-test/steps.py": "steps of boot\n",
     "tests/all.py": "given to all\n",
