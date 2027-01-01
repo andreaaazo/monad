@@ -25,7 +25,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `people{,-test}.nix` | stops on a wrong person |
 | `data.nix` | what of the owner's folder is in it; one with no lock is refused |
 | `program.nix` | the installer, `/etc/installer.json`, what it must know, `/etc/installer.md`, the steps |
-| `recovery.nix` | what opens the disks of a machine that does not start |
+| `recovery.nix` | what a repair opens disks with, and types |
 | `reference.nix` | the machine whose system it holds |
 | `repository.nix`, `repository-test.nix` | its copy of the repo |
 | `server.nix` | the same, a server with every array |
@@ -210,7 +210,7 @@ Under `claude_docs/code/installer/program/internal/`: `machine.md`, its facts;
 - Unit tests only: a small disk, a damaged stick.
 - `nixos-install` failing once the start is written: the screen says "is not installed".
 - Untested: a real machine. Black screen: "Options", "No modesetting".
-- Guests of VirtualBox, Hyper-V, Parallels build what it lacks, compiler first (dry run). The
+- Workstations on VirtualBox, Hyper-V, Parallels build what it lacks, compiler first (dry run). The
   camera `8086:9A19:17AA:508B`: unfree, not evaluated.
 - `nixos-install` hides an activation that fails (`nixos-enter.sh`).
 - No test holds "keep the log" before "say what comes next" (the user decided).

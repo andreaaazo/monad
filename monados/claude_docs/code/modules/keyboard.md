@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema |
 | `layout.nix` | the layout, for the passphrase of the disk and for the login |
-| `tests.nix` | the unit tests: the console in the layout of the host, a name the type refuses |
+| `tests.nix` | the unit tests: the console in the layout of the host, and the same at the start; a name the type refuses |
 
 ## How it works
 
@@ -37,6 +37,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   encrypted disk.
 - In the desktop each keyboard that the host lists has its own, by name (ADRs 0063, 0069
   and 0070, `claude_docs/code/modules/home.md`); this one is for those not listed.
+- So the steps of `installer/README.md` for a secret that somebody saw use a text console: there a word is typed as at the start, but
+  for a dead key, as `^` on a Swiss keyboard: the console composes it, and Plymouth drops it, as the initrd has no table of
+  `Compose` (`ply-input-device.c`, 26.134.222, and `xkb_compose_table_new_from_locale`; read). So a passphrase is of letters
+  with no accent, digits and spaces alone. A password is not read by Plymouth. A server, with no such slice, types on its screen as a US keyboard. Of a recovery passphrase the 16 letters are on the
+  same keys in `us`, `ch`, `de`, `fr` and `it`, the hyphen is not (`ckbcomp`), and a start wants it (`cryptsetup.c`).
 - A passphrase of letters but `y` and `z`, digits, space, `.`, `,` and `%` is typed on the
   same keys in `us` and `ch` (compared with `ckbcomp`).
 - Verified in a VM with UEFI: a passphrase with y, z, `-`, `?` and `ö` typed in Plymouth

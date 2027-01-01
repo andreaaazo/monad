@@ -5,6 +5,7 @@
 {
   alone,
   evaluate,
+  hdd,
   keyed,
   layoutOf,
   lib,
@@ -95,7 +96,8 @@
           {
             inherit (config.services.btrfs.autoScrub) enable fileSystems;
             inherit (scrub) restartIfChanged;
-            waits = lib.elem "monad-disks-read.service" scrub.after;
+            waits = { inherit (scrub) after wants; };
+            begins = map script scrub.serviceConfig.ExecStartPre;
             inherit (scrub.serviceConfig) StateDirectory;
             after = script scrub.serviceConfig.ExecStopPost;
             reads = script scrub.serviceConfig.ExecStart;
@@ -116,7 +118,17 @@
     expected =
       map
         (large: {
-          waits = true;
+          waits = {
+            after = [
+              "monad-disks-asked@%N.service"
+              "monad-disks-read.service"
+            ];
+            wants = [ "monad-disks-asked@%N.service" ];
+          };
+          begins = [
+            [ "touch /var/lib/systemd/timers/stamp-%N.timer" ]
+            [ "sync /var/lib/systemd/timers/stamp-%N.timer" ]
+          ];
           enable = true;
           fileSystems = [
             "/"
@@ -173,6 +185,81 @@
         "monad-disks-md-check@md_system.timer"
         "monad-disks-md-check@md_fast.timer"
       ]
+    ];
+  };
+
+  testRunsTheMonthlyReadsOfAServerOneAtATime =
+    let
+      reads = "system-monad\\x2ddisks\\x2dreads";
+
+      template = timer: "${lib.head (lib.splitString "@" timer)}@";
+    in
+    {
+      expr =
+        map
+          (
+            built:
+            let
+              inherit (built.config.systemd) services slices targets;
+            in
+            {
+              atOnce = slices.${reads}.sliceConfig.ConcurrencySoftMax;
+              slices = lib.genAttrs (lib.filter (lib.hasInfix "@") targets.timers.wants) (
+                timer: services.${template timer}.serviceConfig.Slice or null
+              );
+              limits = lib.unique (
+                map (timer: services.${template timer}.startLimitIntervalSec) (
+                  lib.filter (lib.hasInfix "@") targets.timers.wants
+                )
+              );
+            }
+          )
+          [
+            alone
+            (server { })
+            partnered
+          ];
+      expected =
+        map
+          (timers: {
+            atOnce = 1;
+            limits = [ 0 ];
+            slices = lib.genAttrs timers (_: "${reads}.slice");
+          })
+          [
+            [
+              "btrfs-scrub@-.timer"
+              "btrfs-scrub@persist-fast.timer"
+            ]
+            [
+              "btrfs-scrub@-.timer"
+              "btrfs-scrub@persist-fast.timer"
+              "monad-disks-md-check@md_system.timer"
+            ]
+            [
+              "btrfs-scrub@-.timer"
+              "btrfs-scrub@persist-fast.timer"
+              "btrfs-scrub@persist-large.timer"
+              "monad-disks-md-check@md_fast.timer"
+              "monad-disks-md-check@md_system.timer"
+            ]
+          ];
+    };
+
+  testAsksAgainAtTheNextStartForAReadThatNeverBegan = {
+    expr =
+      let
+        read =
+          script
+            (server { }).config.systemd.units."monad-disks-md-check@.service".text;
+      in
+      lib.subtractLists read (
+        script (server { }).config.systemd.units."monad-disks-asked@.service".text
+      );
+    expected = [
+      "Description=Have %i asked for again at the next start, unless it begins before"
+      "CapabilityBoundingSet="
+      "ExecStart=touch --date=@1 /var/lib/systemd/timers/stamp-%i.timer"
     ];
   };
 
@@ -263,13 +350,18 @@
     expected = map script [
       ''
         [Unit]
+        After=monad-disks-asked@%N.service
         Description=Read both copies of each block of %i
+        StartLimitIntervalSec=0
+        Wants=monad-disks-asked@%N.service
         [Service]
         X-RestartIfChanged=false
         BindPaths=/dev/mapper/control
         CapabilityBoundingSet=CAP_SYS_ADMIN
         DeviceAllow=/dev/mapper/control rw
         ExecStart=monad-disks check-array %i
+        ExecStartPre=touch /var/lib/systemd/timers/stamp-%N.timer
+        ExecStartPre=sync /var/lib/systemd/timers/stamp-%N.timer
         KillMode=mixed
         LockPersonality=true
         MemoryDenyWriteExecute=true
@@ -284,10 +376,12 @@
         ProtectKernelLogs=true
         ProtectKernelModules=true
         ProtectSystem=strict
+        ReadWritePaths=/var/lib/systemd/timers
         RestrictAddressFamilies=none
         RestrictNamespaces=true
         RestrictRealtime=true
         RestrictSUIDSGID=true
+        Slice=system-monad\x2ddisks\x2dreads.slice
         StateDirectory=monad-disks
         SystemCallArchitectures=native
         SystemCallFilter=@system-service
@@ -561,6 +655,24 @@
   testRefusesASwapFileOnAMirror = {
     expr = evaluate {
       host = serverHost { };
+      settings.swapDevices = [ { device = "/var/swap"; } ];
+    };
+    expectedError.msg = "has two disks or more, and swaps to a file";
+  };
+
+  testRefusesASwapFileBesideAPartner = {
+    expr = evaluate {
+      host = serverWith {
+        disks = [
+          (nvme "a")
+          (hdd "none" "b")
+        ];
+        fastStack = "md";
+        partner = {
+          device = "/dev/disk/by-id/ata-b";
+          size = 2600;
+        };
+      };
       settings.swapDevices = [ { device = "/var/swap"; } ];
     };
     expectedError.msg = "has two disks or more, and swaps to a file";
