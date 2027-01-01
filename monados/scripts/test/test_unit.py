@@ -35,35 +35,10 @@ LEFT_OUT = (
 )
 BUILDS = (
     "test-monad-disks",
-    "test-seal",
     "test-installer",
-    "test-monad-guard",
-    "test-monad-folder",
     "cloud",
-    "test-cloud-server",
-    "test-installer-shapes",
-    "test-disks-greeting",
-    "test-folder-scripts",
-    "test-login-greetings",
-    "test-health-greeting",
-    "test-installer-answers",
-    "test-installer-letters",
-    "test-installer-memory",
-    "test-installer-repository",
-    "test-installer-steps",
-    "test-disk-readable",
-    "test-ssh-key",
-    "test-secrets-key",
-    "test-disks-arrays",
-    "test-disks-cards",
-    "test-firmware-drivers",
-    "test-scrub-cancel",
-    "test-limited",
-    "test-python",
-    "test-folder-stick",
-    "test-folder-terminal",
-    "test-sizes",
     "test-users-password",
+    "test-disks-cards",
 )
 TOOLS = (
     "bashInteractive^out",
@@ -80,6 +55,7 @@ TOOLS = (
 )
 STARTED = ("bash", "cat", "env", "grep", "mktemp", "sleep", "timeout", "touch")
 AT_ONCE = 4
+BUILDS_OF_NIX = "".join(f'"{name}: its fault: whole" ' for name in BUILDS)
 TESTS_OF_NIX = """{
   audio = {
     test01 = 1;
@@ -133,8 +109,9 @@ else
 fi
 if [[ $* == *' eval '* ]]; then
   echo "${{0##*/}} ${{*:1:$#-1}}" >>'{work}/asked'
+  [[ $* == *'#lib.builds '* ]] || BUILDS_OF_NIX=${{TESTS_OF_NIX}}
   nix-instantiate --eval --strict --json \\
-    --expr "(${{!#}}) (${{TESTS_OF_NIX}})" | jq --join-output .
+    --expr "(${{!#}}) (${{BUILDS_OF_NIX}})" | jq --join-output .
   exit
 fi
 echo "${{0##*/}} $*" >>'{work}/asked'
@@ -222,6 +199,7 @@ class Trial(unittest.TestCase):
         } | {
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
+            "BUILDS_OF_NIX": f"[ {BUILDS_OF_NIX}]",
             "TESTS_OF_NIX": TESTS_OF_NIX,
             "PATH": f"{self.work}/bin:{os.environ['PATH']}",
             "RED": "",
@@ -292,6 +270,7 @@ class Unit(Trial):
             sorted(
                 [
                     f"{INPUTS} {flake}",
+                    f"{LIST} {flake}#lib.builds --apply",
                     f"{LIST} {tests} --apply",
                     *(f"{BUILD} {flake}#{build}" for build in BUILDS),
                     *(
@@ -326,6 +305,7 @@ class Unit(Trial):
 
     def test_the_two_halves_are_every_part_and_share_none(self) -> None:
         self.assertEqual(self.ends(0, set(), "nix"), sorted(NIX))
+        self.assertNotIn("#lib.builds", (self.work / "asked").read_text())
         (self.work / "ran").unlink()
         self.environment["TESTS_OF_NIX"] = 'throw "never listed"'
         self.assertEqual(
@@ -347,6 +327,21 @@ class Unit(Trial):
                     f"unexpected argument: {halves[-1]}", ended.stderr
                 )
                 self.assertFalse((self.work / "ran").exists())
+
+    def test_a_red_build_is_told_with_the_fault_its_list_gives(self) -> None:
+        self.ends(1, {"test-disks-cards"}, "programs")
+        self.assertIn(
+            "\nunit: error: test-disks-cards: its fault: whole\n", self.said
+        )
+
+    def test_builds_that_do_not_list_are_red_and_stop_no_other(self) -> None:
+        for builds in ('throw "broken"', "[ ]"):
+            with self.subTest(builds):
+                (self.work / "ran").unlink(missing_ok=True)
+                self.environment["BUILDS_OF_NIX"] = builds
+                self.assertEqual(
+                    self.ends(1, {"lib.builds"}), sorted(PARTS - {*BUILDS})
+                )
 
     def test_nix_tests_that_do_not_list_run_whole(self) -> None:
         self.environment["TESTS_OF_NIX"] = 'throw "broken"'

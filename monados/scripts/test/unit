@@ -15,41 +15,9 @@ readonly LARGEST_TEST=2G
 readonly AGAIN_FOR=300
 readonly LARGEST_PIECE=10
 
+readonly BUILDS_EXPR='builtins.concatStringsSep "\n"'
 readonly GROUPS_EXPR='tests: with builtins; concatStringsSep "\n" (attrNames tests)'
 readonly TESTS_EXPR='tests: with builtins; concatStringsSep "\n" (concatLists (map (group: map (test: group + "." + test) (attrNames (getAttr group tests))) (attrNames tests)))'
-
-readonly -a BUILDS=(
-  'test-monad-disks: it does not build, or its tests failed'
-  'test-seal: a cut of the signing of the boot leaves no signed set that starts'
-  'test-installer: it does not build, or its tests failed'
-  'test-monad-guard: it does not build, or its tests failed'
-  'test-monad-folder: it does not build, or its tests failed'
-  'cloud: it does not build'
-  'test-cloud-server: a run on a cloud server does not wait for one that still writes there, or waits for none'
-  'test-installer-shapes: a layout that the installer works out is refused, or its disks are cut otherwise'
-  'test-disks-greeting: who enters a server reads that its disks are well when they are not, or waits for a state that hangs'
-  'test-folder-scripts: the key that opens the folder is read by others or changes, or a server gives its files by an address that no other machine reaches'
-  'test-login-greetings: who enters a server reads nothing when a greeting dies, or waits for one that does not end'
-  'test-health-greeting: who enters a server does not read which service failed, that its clock is wrong or that a disk is nearly full, or waits for one that hangs'
-  'test-installer-answers: the test of the ISO does not answer what its installer asks, or the ISO is past its limit'
-  'test-installer-letters: the passphrase of a cloud server has a letter that moves with the layout of the keyboard'
-  'test-installer-memory: the system that installs a cloud server does not build, is too large for one of 2 GB, or needs the libraries of Nix'
-  'test-installer-repository: the ISO carries a repository of any size, or refuses one within its limit'
-  'test-installer-steps: the steps of a server do not read how its processor rests and works'
-  'test-disk-readable: a disk that does not read passes for a blank one'
-  'test-ssh-key: a switch is let through with no key of the machine, or refused with one'
-  'test-secrets-key: the check of the key of the secrets takes one key for another'
-  'test-disks-arrays: a start waits for a mute disk, or gives mdadm one with no place, which may come back with old blocks'
-  'test-disks-cards: a server does not start from the disks of a card of this kernel'
-  'test-firmware-drivers: a driver of a cable, a disk or a screen asks for a firmware that a server leaves out'
-  'test-scrub-cancel: the end of a scrub fails, or hides why it was not cancelled'
-  'test-limited: a test in a virtual machine that stands still goes on past its limit, hides its last step, or leaves a machine on'
-  'test-python: a test in a virtual machine is built with a step that calls what does not exist'
-  'test-folder-stick: a terminal says that the copy is whole when it is not, or not when to take the stick out'
-  'test-folder-terminal: a new terminal does not say what waits in the folder, or starts a program for it'
-  'test-sizes: the weight of a host is not that of what it ships'
-  'test-users-password: a switch is let through with no password, or refused with one'
-)
 
 readonly -a OFFLINE=(
   {ALL,HTTP,HTTPS}_PROXY=http://127.0.0.1:9
@@ -170,7 +138,9 @@ It finds every test_*.py of the repository, but those of a folder whose
 tools/maps, of the check of TOML and of what the linters refuse, which their own
 tasks run. It downloads the inputs of the flake first, or stops there, then
 shuts the network to these tests: only the daemon of Nix still brings what is
-pinned by its hash. The tests in Python find in PATH the tools that flake.lock pins,
+pinned by its hash. The builds are those of lib.builds of the flake: one that
+flake-modules adds to builds, with what its red means, runs with no list to
+change here. The tests in Python find in PATH the tools that flake.lock pins,
 with mise and the nix of this machine, and no other program. The Go tests of monados run in the builds, in a random order,
 with the Go that compiles its programs.
 
@@ -356,10 +326,10 @@ main() {
   readonly work_dir
   export TMPDIR=${work_dir}
 
-  local -ra list=(
+  local -ra evaluate=(
     "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file
-    "${flake}#lib.tests" --apply
   )
+  local -ra list=("${evaluate[@]}" "${flake}#lib.tests" --apply)
   local listed='' size=${LARGEST_PIECE}
   if [[ ${half} != programs ]]; then
     listed=$("${list[@]}" "${TESTS_EXPR}") || {
@@ -370,12 +340,19 @@ main() {
   readonly listed size
 
   if [[ ${half} != nix ]]; then
-    local build
-    for build in "${BUILDS[@]}"; do
-      start "${build}" \
-        "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
-        --print-build-logs "${flake}#${build%%:*}"
-    done
+    local builds build
+    builds=$("${evaluate[@]}" "${flake}#lib.builds" --apply "${BUILDS_EXPR}") || builds=''
+    readonly builds
+
+    if [[ -z ${builds} ]]; then
+      start 'lib.builds: no build ran: their list is empty, or nix says above why it does not evaluate' false
+    else
+      while IFS='' read -r build; do
+        start "${build}" \
+          "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
+          --print-build-logs "${flake}#${build%%:*}"
+      done <<<"${builds}"
+    fi
 
     local tool tools=${work_dir}/machine
     link_the_machine "${tools}" "${pinned_nix}"

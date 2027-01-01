@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  builds,
   inMemory,
   inputs,
   isoOf,
@@ -81,6 +82,7 @@ let
   arguments = {
     inherit
       alice
+      builds
       example
       inMemory
       inputs
@@ -149,7 +151,7 @@ in
   benchmarks = import ../benchmarks/tests.nix arguments;
   bluetooth = import ../modules/bluetooth/tests.nix arguments;
   boot = import ../modules/boot/tests.nix arguments;
-  builds = import ./builds.nix arguments;
+  builds = import ./builds-test.nix arguments;
   changed = import ./changed-test.nix arguments;
   choices = import ../installer/iso/choices-test.nix arguments;
   contract = import ../contracts/host/tests.nix arguments;

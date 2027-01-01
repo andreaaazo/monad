@@ -13,17 +13,18 @@ of the flake, and hold no logic.
 
 | File | What it builds |
 | --- | --- |
-| `default.nix` | the list of the files below, by hand |
+| `default.nix` | the files below, by hand |
 | `nixos-modules.nix` | `nixosModules.slices` and `nixosModules.default`: what monados is made of |
 | `hosts.nix` | `lib.machines`, what a folder of machines gives; the machines of this one, with their `checks.<system>.<name>`; `templates.default` |
-| `installer.nix` | `packages.<system>.{installer,cloud}`, `iso`, `test-installer{,-answers,-memory,-repository}`; `legacyPackages.<system>.test-iso`; `inMemory`, `isoOf` |
+| `installer.nix` | `packages.<system>.{installer,cloud}`, `iso`, the builds of the installer; `legacyPackages.<system>.test-iso`; `inMemory`, `isoOf` |
 | `docs.nix` | `packages.<system>.docs` |
+| `builds.nix` | `builds`, each built test with its fault, and from it `lib.builds` and their packages |
 | `benchmarks.nix` | `legacyPackages.<system>.benchmark-<name>`, one for each benchmark |
 | `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0158) |
 | `lib.nix` | the option `flake.lib`: flake-parts merges no output not declared |
 | `secrets.nix` | `secretsOf`: the app `secrets`, and `lib.secrets.plan`, who reads each |
 | `copy.nix` | `packages.<system>.restore`; `copyOf`: the app `copy`, and `copyOn`, with a machine's tools (`claude_docs/code/scripts/copy.md`) |
-| `tests.nix` | `lib.tests`, `lib.evaluated`, `test-disk-readable`, `test-disks-{arrays,cards,greeting}`, `test-folder-{stick,terminal}`, `test-health-greeting`, `test-monad-{disks,folder,guard}`, `test-installer-{shapes,steps}`, `test-limited`, `test-python`, `test-scrub-cancel`, `test-seal`, `test-secrets-key`, `test-sizes`, `test-ssh-key`, `test-users-password`, `monad-disks`, `monad-folder`, `monad-guard`, the unit tests |
+| `tests.nix` | `lib.tests`, `lib.evaluated`, `monad-{disks,folder,guard}`, the other builds |
 
 ## One list of modules
 
@@ -83,7 +84,7 @@ of the flake, and hold no logic.
 - `vm-tests.nix` and `benchmarks.nix` turn off the documentation of the packages, not
   `man-db`: one that does not build would stop the test (`tests/nodes.nix`).
 - `tests.nix` sets `lib.tests` from `tests/`, with `nixosModules.default` and the
-  packages of the flake, which `benchmarks/tests.nix` and `tests/nodes-test.nix` read. They are under `lib` because `nix flake check`
+  flake's packages, which `benchmarks/tests.nix` and `tests/nodes-test.nix` read. They are under `lib` because `nix flake check`
   knows that output, and warns about an output `tests` (trial).
 
 ## Open points

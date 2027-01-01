@@ -128,13 +128,59 @@ in
         workstation = fromIso ../installer/vm-test/machines.nix;
       };
 
-      packages = {
-        cloud = pkgs.callPackage ../installer/program/cloud.nix {
-          inherit (config.packages) cloud-server installer;
-          inherit (offline.reference) options;
-          nixpkgs = inputs.nixpkgs.outPath;
+      builds = {
+        cloud = {
+          fault = "it does not build";
+          build = pkgs.callPackage ../installer/program/cloud.nix {
+            inherit (config.packages) cloud-server installer;
+            inherit (offline.reference) options;
+            nixpkgs = inputs.nixpkgs.outPath;
+          };
         };
 
+        test-cloud-server = {
+          fault = "a run on a cloud server does not wait for one that still writes there, or waits for none";
+          build = pkgs.callPackage ../installer/program/cloud-server-test.nix {
+            inherit (config.packages) cloud-server;
+          };
+        };
+
+        test-installer = {
+          fault = "it does not build, or its tests failed";
+          build = config.packages.installer.overrideAttrs {
+            checkFlags = [ "-shuffle=on" ];
+            doCheck = true;
+            src = ../installer/program;
+          };
+        };
+
+        test-installer-answers = {
+          fault = "the test of the ISO does not answer what its installer asks, or the ISO is past its limit";
+          build = import ../installer/vm-test/answers-test.nix {
+            inherit lib pkgs;
+            inherit (config.packages) installer;
+            image = iso.config.environment.etc."installer.json".source;
+            machineImage = withMachine.config.environment.etc."installer.json".source;
+          };
+        };
+
+        test-installer-letters = {
+          fault = "the passphrase of a cloud server has a letter that moves with the layout of the keyboard";
+          build = pkgs.callPackage ../installer/program/letters-test.nix { };
+        };
+
+        test-installer-memory = {
+          fault = "the system that installs a cloud server does not build, is too large for one of 2 GB, or needs the libraries of Nix";
+          build = import ../installer/memory/size-test.nix { inherit inMemory pkgs; };
+        };
+
+        test-installer-repository = {
+          fault = "the ISO carries a repository of any size, or refuses one within its limit";
+          build = pkgs.callPackage ../installer/iso/repository-test.nix { };
+        };
+      };
+
+      packages = {
         cloud-server = pkgs.callPackage ../installer/program/cloud-server.nix {
           inherit (config.packages) installer;
         };
@@ -142,35 +188,6 @@ in
         installer = pkgs.callPackage ../installer/program { };
 
         iso = iso.config.system.build.image;
-
-        test-cloud-server =
-          pkgs.callPackage ../installer/program/cloud-server-test.nix
-            { inherit (config.packages) cloud-server; };
-
-        test-installer = config.packages.installer.overrideAttrs {
-          checkFlags = [ "-shuffle=on" ];
-          doCheck = true;
-          src = ../installer/program;
-        };
-
-        test-installer-answers = import ../installer/vm-test/answers-test.nix {
-          inherit lib pkgs;
-          inherit (config.packages) installer;
-          image = iso.config.environment.etc."installer.json".source;
-          machineImage = withMachine.config.environment.etc."installer.json".source;
-        };
-
-        test-installer-letters =
-          pkgs.callPackage ../installer/program/letters-test.nix
-            { };
-
-        test-installer-memory = import ../installer/memory/size-test.nix {
-          inherit inMemory pkgs;
-        };
-
-        test-installer-repository =
-          pkgs.callPackage ../installer/iso/repository-test.nix
-            { };
       };
     };
 }
