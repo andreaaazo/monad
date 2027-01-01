@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
 
+from keyboard import TRACED
 from steps import (
     ANSWERS,
     BOOT,
@@ -193,6 +194,7 @@ def command(
             "-device qemu-xhci",
             f"-device usb-storage,drive=iso,bootindex={int(not stick)}",
             f"-smbios type=11,value={SERIAL_LOGIN}",
+            TRACED,
         )
     )
 

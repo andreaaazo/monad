@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Alerts
 
-How a red workflow reaches the owner, and how its issue closes: a part of
+How a red workflow reaches the owner: a part of
 `claude_docs/topics/ci.md`.
 
 ## The job alert
@@ -15,15 +15,18 @@ How a red workflow reaches the owner, and how its issue closes: a part of
   run, never one cancelled or skipped; `tools/maps` compares it whole, but its name, image
   and versions, and wants a `concurrency` of its workflow that cancels no push.
 - A job past its `timeout-minutes` is red: its result is `cancelled`, while `failure()` and
-  `cancelled()`, of the run, are false (seen in CI and in `xiaolai/vmark`).
+  `cancelled()`, of the run, are false (seen in CI and elsewhere).
 - In CI it runs only on a push to `main` or a bot's pull request: a person sees their own red.
+- Rejected: one `alert.yml` that the seven call, 58 lines fewer: a permission that differs stops CI
+  from starting, with no alert. One workflow on `workflow_run` (ADR 0115), about 160 fewer, needs a
+  design: a run cut by time ends there as cancelled.
 - GitHub notifies only who started a run, or last changed a schedule
   (`notifications-for-workflow-runs.md` of `github/docs`), so nobody for a bot.
 
 ## The issue
 
 - The job runs `../scripts/ci/alert`: one issue with the label `red` for each workflow and
-  branch or pull request, `<workflow> is red on <place>`, commented at each later red while open.
+  branch or pull request, `<workflow> is red on <place>`, commented at each later red.
 - Both name the jobs that failed, also one that turned nothing red (ADR 0058).
 - The script lists the issues by label and author, so never one of a person;
   by REST, since `gh issue list` reads a late index.
@@ -56,7 +59,7 @@ failure opens it again. No issue names a skill (the user decided; `test_alert.py
   a speed is not judged, or past the common limits (ADRs 0153, 0160).
 - Not when the issue names a higher run id: an older commit can end green after a
   newer red. So a red names merges, never another run.
-- Each run also closes the issues of pull requests no longer open.
+- Each run also closes those of pull requests no longer open.
 - The pull request of the fix may close it first (the user decided); a later red opens a
   new issue.
 - When GitHub refuses, `alert` is red and logs the command.
@@ -64,12 +67,9 @@ failure opens it again. No issue names a skill (the user decided; `test_alert.py
 
 ## The token
 
-- The job writes with the `GITHUB_TOKEN`, `actions: read` and `issues: write`
-  (`claude_docs/topics/ci.md`).
-- In CI the job runs as the pull request defines it, and checks out `main` for its script.
-  A pull request that changes the job is bound: one from a fork gets no write
-  token (`forked-write-permission.md` of `github/docs`), and only the owner, `monad-deps`
-  and `monad-bench` write another branch (`claude_docs/topics/ci/github.md`).
+- In CI the pull request defines the job, but its script is that of `main`. A fork gets no write
+  token (`forked-write-permission.md` of `github/docs`); only the owner, `monad-deps` and
+  `monad-bench` write another branch.
 
 ## Order
 
@@ -82,7 +82,7 @@ failure opens it again. No issue names a skill (the user decided; `test_alert.py
   pull request; two red pushes in a row; a red `alert` in a green run; one for a job
   past its time with no gate.
 - CI and monadOS red on one test in the same second open two issues.
-- Intermittent tests of pull requests are not counted: 5 of 11 since 24 December.
+- Intermittent tests of pull requests are not counted.
 - The anchor `#when-a-check-fails` of the script has no check.
 - An older red, ending after a newer green, opens an issue until the next.
 - Two hanging installs read the same.

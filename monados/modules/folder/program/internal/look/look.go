@@ -328,7 +328,12 @@ func (look *Look) weigh(
 		return nil, err
 	}
 	if !still && (len(change.files) > 0 || tips.Own != tips.Shared) {
-		return alone(names), nil
+		err = look.History.Full(ctx)
+		if errors.Is(err, history.ErrFull) {
+			err = nil
+		}
+
+		return alone(names), err
 	}
 
 	return look.trades(ctx, change, names)
