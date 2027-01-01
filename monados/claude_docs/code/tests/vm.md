@@ -24,6 +24,8 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`. What a ho
 
 ## The driver and the machines
 
+- A machine of slices with no role imports `tests/without-a-role.nix`: what they assert and the rest of monados gives
+  (resolvconf off, userborn, a time zone, accounts that do not change), and no password for root.
 - The driver reads the console by line, so a prompt shows late: wait for
   `QUERY`, with Plymouth `QUESTION`, of `disks`.
 - Steps read what a program prints, never a typed line: bash spaces it at column 80 (readline 8.3, `display.c`).
