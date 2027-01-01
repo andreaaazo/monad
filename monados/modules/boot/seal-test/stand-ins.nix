@@ -51,6 +51,11 @@ let
         echo "''${!#}" >>"$TMPDIR/.gone"
       '')
       (pkgs.writeShellScriptBin "sync" ''
+        if [[ $1 == --file-system && -n ''${LOST:-} && $LOST == "''${!#}"/* ]] &&
+          ${lib.getExe pkgs.gnugrep} --quiet --no-messages --line-regexp --fixed-strings -- "$LOST" "$TMPDIR/.gone"; then
+          echo "sync: ''${!#}: Input/output error" >&2
+          exit 1
+        fi
         for changed in "$TMPDIR/.named" "$TMPDIR/.gone"; do
           if [[ $1 == --file-system && -e $changed ]]; then
             ${lib.getExe pkgs.gnused} --in-place "\|^''${!#}[/-]|d" "$changed"

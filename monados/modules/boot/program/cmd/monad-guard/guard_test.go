@@ -647,6 +647,49 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 			ways: []way{{to: second, at: later + 10*time.Minute}},
 			said: []string{started, left(third, second), second + " runs again."},
 		},
+		"one left, then written with no check, and a third one tested": {
+			events: []event{
+				{runs(before), 0},
+				{runs(second), time.Minute},
+				{writes(second + "\n"), 30 * time.Minute},
+				{runs(third), later},
+			},
+			ways: []way{
+				{to: before, at: 11 * time.Minute}, {to: before, at: later + 10*time.Minute},
+			},
+			said: []string{started, left(second, before), again, left(third, before), again},
+		},
+		"one left, then run again and written, and a third one tested": {
+			events: []event{
+				{runs(before), 0},
+				{runs(second), time.Minute},
+				{runs(second), 20 * time.Minute},
+				{writes(second + "\n"), 25 * time.Minute},
+				{runs(third), later},
+			},
+			ways: []way{
+				{to: before, at: 11 * time.Minute}, {to: second, at: later + 10*time.Minute},
+			},
+			said: []string{
+				started, left(second, before), again, left(third, second),
+				second + " runs again.",
+			},
+		},
+		"one that a way back did not move, then written, and a third one tested": {
+			events: []event{
+				{runs(before), 0},
+				{runs(second), time.Minute},
+				{writes(second + "\n"), 15 * time.Minute},
+				{runs(third), later},
+			},
+			ways: []way{
+				{at: 11 * time.Minute, wrong: errBus}, {to: second, at: later + 10*time.Minute},
+			},
+			said: []string{
+				started, left(second, before), second + " still runs: no bus" + tries,
+				left(third, second), second + " runs again.",
+			},
+		},
 		"a switch that hangs over the last one written": {
 			events: []event{
 				{writes(second + "\n"), 0}, {runs(second), time.Minute}, {switches, later},

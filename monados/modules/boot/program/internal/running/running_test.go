@@ -105,6 +105,39 @@ func TestEachVersionSeenIsKnownWithNoRecordToo(t *testing.T) {
 	}
 }
 
+func TestAVersionThatTheGuardLeftIsSeenOnlyOnceItRunsAgain(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	guard, err := Hold(root)
+	err = errors.Join(err, guard.See(first), guard.See(second))
+
+	_, before, readErr := Watched(root)
+	if errors.Join(err, readErr) != nil {
+		t.Fatal(err, readErr)
+	}
+
+	guard.Forget(second)
+
+	if !guard.Saw(second) {
+		t.Error("the version that stays is forgotten")
+	}
+
+	guard.Forget(first)
+
+	if guard.Saw(second) || !guard.Saw(first) {
+		t.Error("the version left is known still, or the one before it no more")
+	}
+
+	err = guard.See(second)
+
+	version, since, readErr := Watched(root)
+	if !guard.Saw(second) || version != second || since <= before ||
+		errors.Join(err, readErr) != nil {
+		t.Errorf("run again, it is %s since %s: %v, %v", version, since, err, readErr)
+	}
+}
+
 func TestOnlyRootTouchesWhatTheGuardHolds(t *testing.T) {
 	t.Parallel()
 

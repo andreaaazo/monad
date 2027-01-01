@@ -89,9 +89,9 @@ ones before it leave the disks, and leave one that is out when it comes back. It
 key, which every version from before still lets in: first write one that does not. It is refused
 while an update is open, after one that did not stay once restarted, and while a version older
 than the last one written runs; else it keeps the one that runs: look first that it is the one
-without the key. Once the disks here start that one alone, it says so. It names each disk left
-out, which may still start the ones before when the server starts from it alone, and what ends
-that: this is no failure. No way back: nh os rollback fails too, once their generations are gone.
+without the key. It ends with the disks that start that one alone from now on: any other disk that
+was ever in this server may still start one from before. A disk left out is named, with what ends
+that, and is no failure. No way back: nh os rollback fails too, once their generations are gone.
 
 before keeps which units fail, for confirm. Each switch runs it first. While a version is on
 trial it keeps nothing.

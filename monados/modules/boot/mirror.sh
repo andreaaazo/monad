@@ -64,12 +64,12 @@ Options:
   --retire           Let only the last version written start from now on: each one
                      before it leaves the partitions here, once all of them hold the
                      last one whole, and those of a disk that is out as --align
-                     brings it back. Their turn becomes the highest. A disk that is out,
-                     or whose copy of the store has stopped or goes on, is named: started
-                     alone, it may still start them.
+                     brings it back. Their turn becomes the highest. Each disk is named:
+                     those that start the last version alone, and one left out or that
+                     failed. Any other disk of this server may still start an older one.
 
 Exit status: 0 when at least one partition holds VERSION, and TRIED, or PARTITION is in line,
-or those here start the last version alone, 64 for a wrong argument, 70 when none does,
+or each disk not left out starts the last version alone, 64 for a wrong argument, 70 when none does,
 PARTITION stays out of line or a program it runs fails.
 EOF
 }
@@ -479,25 +479,33 @@ align() {
   die "${EX_SOFTWARE}" "disk ${target} lacks a whole copy of ${record#* }, the last version written, or of the one before, and no mounted partition gave one: switch to a new version, by nh os switch --continue-on-activation-failure"
 }
 
+retire_from() {
+  write_turn "${1}" "${2}"
+  forget_retired "${1}"
+  sync --file-system -- "${MONAD_ESPS[${1}]}"
+  sync --file-system -- "${roots}"
+}
+
 retire() {
-  local n record state turn others here=() out=() later=()
+  local n record state turn others list='' status=0 here=() out=() later=()
   record=$(last_written)
   [[ -n ${record} ]] || die "${EX_SOFTWARE}" "${roots} does not say which version was written last: switch to one"
   for n in "${!MONAD_ESPS[@]}"; do
     if ! mounted "${n}"; then
       out[n]="${MONAD_DEVICES[n]}, for ${MONAD_ESPS[n]}, is not mounted"
-      later[n]="once it is connected and the server restarts"
+      later[n]="Once it is connected and the server restarts"
       continue
     fi
     state=$(holds_store "${n}")
     if [[ ${state} != whole ]]; then
       out[n]="md does not hold the store whole on it, as sudo monad-disks status says"
-      later[n]="once md does, at the next start if not before"
+      later[n]="Once md does, at the next start if not before"
       continue
     fi
     state=$(compare "${n}" "${record}")
-    [[ ${state} == "in line" ]] \
-      || die "${EX_SOFTWARE}" "nothing was retired: disk ${n} does not hold ${record#* }, the last version written, yet"
+    if [[ ${state} != "in line" ]] || ! "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --serial "${record%% *}" whole; then
+      die "${EX_SOFTWARE}" "nothing was retired: disk ${n} does not hold ${record#* }, the last version written, whole. Type sudo systemctl restart monad-boot-align-${n}, which mends it, or fails and sudo systemctl status monad-boot-align-${n} says why: then type this again"
+    fi
     here+=("${n}")
   done
   ((${#here[@]} > 0)) || die "${EX_SOFTWARE}" "no disk here holds ${record#* }, the last version written: nothing was retired"
@@ -511,18 +519,23 @@ retire() {
   mv --force -- "${roots}-floor.new" "${roots}-floor"
   sync --file-system -- "${roots}"
   for n in "${here[@]}"; do
-    write_turn "${n}" "${turn}"
-    forget_retired "${n}"
-    sync --file-system -- "${MONAD_ESPS[n]}"
+    retire_from "${n}" "${turn}" &
+    if wait "$!"; then
+      list+="${list:+ and }disk ${n}"
+    else
+      status=${EX_SOFTWARE}
+      printf '%s: error: disk %d is not done, and the error above says why: type this again. The next start does it too, or systemctl --failed names monad-boot-align-%d.\n' \
+        "${PROGRAM_NAME}" "${n}" "${n}" >&2
+    fi
   done
-  sync --file-system -- "${roots}"
   for n in "${!out[@]}"; do
-    printf '%s: warning: disk %d is left out: %s. It may still hold the versions before %s: never start the server from it alone.\n' \
-      "${PROGRAM_NAME}" "${n}" "${out[n]}" "${record#* }" >&2
-    printf '%s: warning: disk %d: %s, monad-boot-align-%d takes them away, or says why not. If it is lost for good, put a new one in its place: monad-disks --help says how.\n' \
-      "${PROGRAM_NAME}" "${n}" "${later[n]}" "${n}" >&2
+    printf '%s: warning: disk %d is left out: %s. %s, monad-boot-align-%d takes the older versions from it, or systemctl --failed names it. If the disk is lost for good, put a new one in its place: monad-disks --help says how.\n' \
+      "${PROGRAM_NAME}" "${n}" "${out[n]}" "${later[n]}" "${n}" >&2
   done
-  printf '%s: %sonly %s starts from now on.\n' "${PROGRAM_NAME}" "${out[*]:+from the other disks, }" "${record#* }" >&2
+  [[ -z ${list} ]] \
+    || printf '%s: from now on only %s starts from %s. Any other disk that was ever in this server may still start an older version: never start the server from it.\n' \
+      "${PROGRAM_NAME}" "${record#* }" "${list}" >&2
+  exit "${status}"
 }
 
 mkdir --parents -- "${roots}" "${MONAD_LOCK%/*}"
@@ -538,7 +551,6 @@ if [[ -f ${MONAD_CHOICE} ]]; then
 fi
 if [[ -n ${retiring} ]]; then
   retire
-  exit 0
 fi
 while [[ -n ${partition} ]]; do
   align

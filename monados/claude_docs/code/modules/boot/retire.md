@@ -16,12 +16,13 @@ The last version written becomes the only one that starts.
   from before. To give that update up, `confirm` of the one that runs comes first.
 - It refuses too while a version older than the last one written runs: that one may be the only one that works.
 - Where no start runs, as in the chroot of the installer, `/run/booted-system` is missing and nothing is asked.
-- Then `mirror.sh` looks: each disk here whose md holds the store whole must hold the last version, or nothing changes.
+- Then `mirror.sh` looks: each disk here whose md holds the store whole must hold the last version whole, each
+  file read, or nothing changes, and it names the unit that mends that disk.
 - A disk not mounted, or that md does not hold whole, is left out, as at a switch: named, with why, what takes the older
   versions from it, and what to do when it is lost for good. The run still ends with 0, or a repair of the installer with a
   disk out would stop before its end.
 - Then, in this order: the floor, the serial of that version, synced; the turn of each disk; the slots and the trial below
-  the floor, their signature first. A partition with no whole slot from the floor on keeps what it has, and the run fails.
+  the floor, their signature first. A disk that fails there is named, the others go on, and the run fails (70).
 - `--align` does the same at each start, once the disk is in line. So a power cut in the middle, and a disk that was out,
   end at the next start with that disk in the mirror.
 - The old systems stay in the store while a disk that is out holds them (`<n>-<slot>`): without them `compare` would take
@@ -30,16 +31,17 @@ The last version written becomes the only one that starts.
   roots: in it, a mirror from before this step would stop at each switch (trial). Nix reads a plain file there by its name,
   which is no path of the store (trial, Nix 2.34.3).
 - The turn becomes the time, or one past the highest here: a disk that is out and ran last would win the first start.
-- Last, once each start partition and the store are synced, it names the one version that starts from now on, or that
-  starts from the other disks when one was left out. `mirror.sh` says it, as `monad-boot` ends where it begins (`exec`).
+- Last it names the disks that start only that version, each once its partition and the store are synced. It knows only
+  the partitions that the version declares, and cannot name a disk that `without` dropped or that `monad-disks replace` put
+  out: so it warns of any other one. `mirror.sh` says it, as `monad-boot` ends where it begins (`exec`).
 - `--align` says nothing, and does not sync what it removes: a cut may bring back the folder of a slot, which GRUB does not
   list, or the root of an old system, until the next start.
 
 ## What it does not do
 
 - It does not know of an update whose first yes came late: the server went back, and nothing records it.
-- A disk that is out still starts alone, with what it holds, when the key on the stick opens it: lost for good, it keeps
-  that, and a new one takes its place by `monad-disks replace`.
+- A disk that is out still starts alone, with what it holds, when the key on the stick opens it. Back beside the others,
+  GRUB falls to its older version when no copy of the last one loads, until `--align` ends.
 - The generations of the profile stay: who retires removes them, or `nh os rollback` brings the lost key back.
 
 ## Tests
@@ -47,5 +49,6 @@ The last version written becomes the only one that starts.
 - `go test`: each state of an update, one that did not stay, an older version started, the chroot, a
   record that does not read, a write that fails.
 - `test-seal`: what it says, once all it deleted is synced; both disks here, one out and then back, back after one more
-  version, with a trial of its own; one that md fills; a cut after the floor; a turn past the clock; and each refusal,
-  with nothing changed: a disk that lacks the version, one that holds it damaged, no version, no disk.
+  version, with a trial of its own; one that md fills; a cut after the floor; a turn past the clock; a disk that fails
+  before its first write, or at each last sync, then again; and each refusal, with nothing changed: a disk that lacks the
+  version, one that holds it damaged, no version, no disk.
