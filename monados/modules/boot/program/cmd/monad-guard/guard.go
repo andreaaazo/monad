@@ -97,7 +97,7 @@ func (server *machine) first() string {
 	return ""
 }
 
-func (server *machine) goBack(why, stays string) {
+func (server *machine) goBack(why, stays string, lock *os.File) {
 	root := filepath.Join(server.proc, rootFolder)
 
 	taken, err := running.Kept(root)
@@ -105,10 +105,13 @@ func (server *machine) goBack(why, stays string) {
 		stays = taken[len(taken)-1]
 	}
 
-	server.say(fmt.Sprintf("%s in %s: the server goes back to %s, and does not restart.",
-		why, server.limit, stays))
+	server.say(fmt.Sprintf("%s: the server goes back to %s, and does not restart.", why, stays))
 
 	err = errors.Join(err, server.endSwitch(), running.Return(root, stays))
+
+	//nolint:errcheck // It was only locked, and one that did not open has nothing to close.
+	_ = lock.Close()
+
 	ended := server.run(stays, server.limit)
 	err = errors.Join(err, ended)
 	now := server.running()
@@ -184,9 +187,9 @@ func (server *machine) opened() bool {
 }
 
 func (server *machine) past(since time.Time, free bool) bool {
-	lasted := time.Since(since)
+	passed := time.Since(since)
 
-	return lasted >= 2*server.limit || free && lasted >= server.limit
+	return passed >= 2*server.limit || free && passed >= server.limit
 }
 
 func (server *machine) record(err error) {
@@ -207,8 +210,7 @@ func (server *machine) running() string {
 }
 
 func (server *machine) startAgain(why string) {
-	server.say(fmt.Sprintf("%s in %s: the server restarts into the newest version on its disks.",
-		why, server.limit))
+	server.say(why + ": the server restarts into the newest version on its disks.")
 
 	err := server.restart()
 	if err != nil {
@@ -266,7 +268,7 @@ func (server *machine) wait(
 		}
 
 		if server.past(since, free) {
-			return why, lock
+			return lasted(why, time.Since(since)), lock
 		}
 
 		//nolint:errcheck // It was only locked, and one that did not open has nothing to close.
@@ -277,7 +279,7 @@ func (server *machine) wait(
 func (server *machine) watch() {
 	first := server.first()
 	if first == "" {
-		server.startAgain("a version on trial did not start")
+		server.startAgain(lasted("a version on trial did not start", server.limit))
 
 		return
 	}
@@ -300,10 +302,7 @@ func (server *machine) watch() {
 			return
 		}
 
-		//nolint:errcheck // It was only locked, and one that did not open has nothing to close.
-		_ = lock.Close()
-
-		server.goBack(why, stays)
+		server.goBack(why, stays, lock)
 	}
 }
 
@@ -331,6 +330,10 @@ func holder(locks string, device, inode uint64) string {
 	}
 
 	return words[file-1]
+}
+
+func lasted(what string, passed time.Duration) string {
+	return fmt.Sprintf("%s in %s", what, passed.Truncate(time.Minute))
 }
 
 func minutes(line string) (time.Duration, error) {
