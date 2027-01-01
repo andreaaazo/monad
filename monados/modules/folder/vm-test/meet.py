@@ -16,6 +16,7 @@ AWAITS = (
 )
 CALLED = "/run/monad-folder-call/called.json"
 CHOICES = "hosts/other/host.nix"
+CHOOSE = "monad-folder choose"
 FOLDER = "/persist/monad"
 GIVEN = "refs/monad/folder"
 LINK = "eth1"
@@ -82,9 +83,10 @@ def alike(one: Pc, other: Pc, place: str, content: str) -> None:
             f"grep --fixed-strings {shlex.quote(content)} {FOLDER}/{place}",
             timeout=WAIT,
         )
+    reads = f"git -C {FOLDER} rev-parse --quiet --verify {GIVEN} || true"
     for _ in range(WAIT):
-        given = {pc.git(f"rev-parse {GIVEN}") for pc in (one, other)}
-        if len(given) == 1:
+        given = {pc.runs(reads) for pc in (one, other)}
+        if len(given) == 1 and "" not in given:
             break
         one.machine.sleep(1)
     else:
@@ -212,6 +214,34 @@ def change_the_address(desk: Pc, lap: Pc) -> None:
         raise AssertionError(message)
 
 
+def choose_on_one(desk: Pc, lap: Pc) -> None:
+    asks = f"grep '{CHOOSE}' {VISITS}/notices.txt"
+    lap.machine.block()
+    for pc in (desk, lap):
+        pc.writes(CHOICES, f'"{pc.name}"')
+        pc.looks()
+    lap.machine.unblock()
+    for pc in (desk, lap):
+        pc.machine.wait_until_succeeds(asks, timeout=WAIT)
+        holds = pc.runs(f"cat {FOLDER}/{CHOICES}")
+        expect("each keeps its own", holds, f'"{pc.name}"')
+    shown = lap.runs(f"echo 2 | {CHOOSE}")
+    for part in (
+        '-"lap"',
+        '+"desk"',
+        "  1) lap, on ",
+        "  2) desk, on ",
+        "Done. ",
+    ):
+        expect(f"{part} in {shown}", part in shown, wanted=True)
+    alike(desk, lap, CHOICES, '"desk"')
+    for pc in (desk, lap):
+        pc.machine.wait_until_fails(asks, timeout=WAIT)
+        expect("asked again", pc.runs(CHOOSE), "There is nothing to choose.")
+    gone = shown.rsplit("folder: ", 1)[1]
+    expect("what gave way", lap.runs(f"cd {FOLDER} && {gone}"), '"lap"')
+
+
 def give_the_folder_alone(desk: Pc, lap: Pc, wire: Wire) -> None:
     signs = json.loads(lap.runs(f"cat {FOLDER}/devices/lap.json"))["signs"]
     address = desk.machine.succeed(
@@ -322,6 +352,7 @@ def main(
     come(desk, lap)
     fall_silent(desk, lap)
     change_the_address(desk, lap)
+    choose_on_one(desk, lap)
     give_the_folder_alone(desk, lap, wire)
     cut_the_cable(desk, lap)
     answer_no_stranger(desk, lap, stranger, wire)

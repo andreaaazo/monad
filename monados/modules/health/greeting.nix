@@ -53,7 +53,7 @@ writeShellApplication {
     hear "$clock" || said=""
     case $said in
       yes) ;;
-      no) tell "clock: $(date '+%F %R'), which too few time servers confirm. To see them, run chronyc -N sources -a -v" ;;
+      no) tell "clock: $(date '+%F %R %Z'), which too few time servers confirm. To see them, run chronyc -N sources -a -v" ;;
       *) tell "clock: not known, for systemd did not answer. To look, run timedatectl" ;;
     esac
 

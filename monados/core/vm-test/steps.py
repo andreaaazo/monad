@@ -83,6 +83,57 @@ PROTECTED = {
         "1",
     ),
 }
+SHIPPED = {
+    "system": {
+        "kmod-static-nodes.service",
+        "systemd-ask-password-console.path",
+        "systemd-ask-password-wall.path",
+        "systemd-ask-password.socket",
+        "systemd-boot-random-seed.service",
+        "systemd-bootctl.socket",
+        "systemd-coredump.socket",
+        "systemd-creds.socket",
+        "systemd-factory-reset-request.service",
+        "systemd-factory-reset.socket",
+        "systemd-hibernate-clear.service",
+        "systemd-hostnamed.socket",
+        "systemd-importd.socket",
+        "systemd-journal-catalog-update.service",
+        "systemd-journal-flush.service",
+        "systemd-journalctl.socket",
+        "systemd-journald-dev-log.socket",
+        "systemd-journald.service",
+        "systemd-journald.socket",
+        "systemd-logind.service",
+        "systemd-machine-id-commit.service",
+        "systemd-machined.socket",
+        "systemd-mute-console.socket",
+        "systemd-pcrlock.socket",
+        "systemd-random-seed.service",
+        "systemd-repart.socket",
+        "systemd-tmpfiles-clean.timer",
+        "systemd-tmpfiles-setup-dev-early.service",
+        "systemd-tmpfiles-setup-dev.service",
+        "systemd-tmpfiles-setup.service",
+        "systemd-tpm2-setup-early.service",
+        "systemd-tpm2-setup.service",
+        "systemd-udev-trigger.service",
+        "systemd-udevd-kernel.socket",
+        "systemd-udevd-varlink.socket",
+        "systemd-udevd.service",
+        "systemd-update-done.service",
+        "systemd-update-utmp.service",
+        "systemd-user-sessions.service",
+    },
+    "user": {
+        "systemd-ask-password.socket",
+        "systemd-importd.socket",
+        "systemd-journalctl.socket",
+        "systemd-machined.socket",
+        "systemd-storage-fs.socket",
+    },
+}
+KINDS = {".path", ".service", ".socket", ".timer"}
 SERVICES = {
     "services": (
         (
@@ -109,7 +160,11 @@ LIGHT = {
 }
 LEAN = {
     "desktop-left-out": (
-        f"{PATHS} {{ grep -- '-gnome-desktop-[0-9]' || echo none; }}",
+        (
+            f"{PATHS} {{ grep --extended-regexp"
+            " -- '-(flatpak|geoclue|gnome-desktop|modemmanager|shader-slang"
+            "|umockdev)-[0-9]' || echo none; }"
+        ),
         "none",
     ),
     "one-grub": (f"{PATHS} grep --count -- '-grub-[0-9]'", "1"),
@@ -187,6 +242,16 @@ DESKTOP = {
         ),
         "0",
     ),
+    "portal": (
+        (
+            "for each in FileChooser:version ScreenCast:AvailableSourceTypes;"
+            " do busctl --user get-property org.freedesktop.portal.Desktop"
+            " /org/freedesktop/portal/desktop"
+            " org.freedesktop.portal.${each%:*} ${each#*:} >/dev/null 2>&1"
+            " || echo $each; done"
+        ),
+        "",
+    ),
     "sound-server": (
         (
             "systemctl --user is-active pipewire.service wireplumber.service"
@@ -259,6 +324,19 @@ def compare(read: Read, checks: Checks) -> list[str]:
                 difference += f":\n{read(f'{name}-why', REASONS[name])}"
             wrong.append(difference)
     return wrong
+
+
+def name_what_starts(etc: str, declared: dict[str, list[str]]) -> None:
+    wrong = []
+    for manager, named in SHIPPED.items():
+        units = Path(etc, "systemd", manager).glob("*/*")
+        found = {unit.name for unit in units if unit.suffix in KINDS}
+        found -= set(declared[manager])
+        wrong += [f"{name} of the {manager} starts" for name in found - named]
+        wrong += [f"{name} of the {manager} is gone" for name in named - found]
+    if wrong:
+        message = f"no list says so: {', '.join(sorted(wrong))}"
+        raise AssertionError(message)
 
 
 def read_console(machine: QemuMachine) -> str:

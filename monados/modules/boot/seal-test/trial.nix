@@ -93,6 +93,16 @@
   equal "a trial no disk took" "$(slots 0)$(trials)$(ls state) $(said)" "2:2 1:1 kept no disk took v3: the server starts v2"
 
   disks
+  mkdir "$store/v9"
+  jq --compact-output '."org.nixos.bootspec.v1" |= (.toplevel = $version | .kernelParams += [$word])' \
+    --arg version "$store/v9" --arg word "$(printf %0770d 0)" "$store/v3.json" >"$store/v9/boot.json"
+  try 9 2 70
+  equal "a trial whose words do not fit" "$(slots 0)$(slots 1)$(trials) $(said)" "2:2 1:1 2:2 1:1  no disk took v9: the server starts v2"
+  mirror 9
+  equal "the same words in a slot" "$(slots 0)$(slots 1)" "3:9 2:2 3:9 2:2 "
+  rm --recursive "$store/v9"
+
+  disks
   jq --compact-output 'del(."org.monados.boot.v1".guard)' "$store/v3/boot.json" >"$TMPDIR/unguarded.json"
   exits 65 --esp server/0 --keys keys --bootspec "$TMPDIR/unguarded.json" --base "$store/v2/boot.json" trial
   exits 65 --esp server/0 --keys keys --bootspec "$store/v3/boot.json" --base "$TMPDIR/unguarded.json" trial

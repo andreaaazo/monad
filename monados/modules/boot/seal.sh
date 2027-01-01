@@ -33,6 +33,11 @@ Usage: ${PROGRAM_NAME} [-h | --help] [--steps] [--slots] [--on-trial] [--esp DIR
                        [--base FILE] [--serial N] [--label NAME] [STEP...]
 
 Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
+  clear    what a power cut or a full ESP left goes: each FSCK<number>.REC at the top,
+           where a check of the ESP saves what belongs to no file, and each copy
+           of a kernel, of GRUB or of a slot that stopped halfway, of NixOS or of
+           this program. On a PC it runs before NixOS copies the kernels, at a
+           switch or a boot
   files    the file system of the store reaches the disk first; sbctl signs each
            kernel of kernels/ again from its store path, every other file there
            that differs comes back from it; GnuPG signs every file but the menu
@@ -163,7 +168,7 @@ while (($# > 0)); do
       label=${2}
       shift 2
       ;;
-    files | commit | slot | trial | image | entry | retire)
+    clear | files | commit | slot | trial | image | entry | retire)
       steps+=("${1}")
       shift
       ;;
@@ -474,14 +479,16 @@ write_slot() {
   init=$(bootspec_field init) || exit
   options=$(bootspec_field 'kernelParams | join(" ")')${words} || exit
   next=$(next_serial)
+  grub-editenv "${work}/parameters" create
+  grub-editenv "${work}/parameters" set "parameters=init=${init} ${options}" \
+    "serial=${next}" "timeout=${MONAD_TIMEOUT}" "toplevel=${toplevel}" \
+    || die "${EX_SOFTWARE}" "the start of ${toplevel} does not fit in a block of GRUB, whose 1024 bytes hold the words of its kernel: shorten its boot.kernelParams. Nothing was written in ${folder}"
   remove_slot "${slot}"
   mkdir --parents -- "${folder}"
   sbctl --config "${config}" sign --output "${folder}/kernel" "${kernel}" >/dev/null \
     || die "${EX_SOFTWARE}" "sbctl could not sign ${kernel} into ${folder}"
   cat -- "${initrd}" ${guard:+"${guard}"} >"${folder}/initrd"
-  grub-editenv "${folder}/parameters" create
-  grub-editenv "${folder}/parameters" set "parameters=init=${init} ${options}" \
-    "serial=${next}" "timeout=${MONAD_TIMEOUT}" "toplevel=${toplevel}"
+  cp -- "${work}/parameters" "${folder}/parameters"
   cp -- "${MONAD_GRUB_FILES}/slot.cfg" "${folder}/grub.cfg"
   for file in kernel initrd parameters; do
     sign_gpg "${folder}/${file}"
@@ -525,6 +532,13 @@ step_trial() {
   toplevel=$(bootspec_field toplevel '' "${before}") || exit
   write_slot trial "${guard}" " rdinit=/monad-guard ${minutes} ${back:+${back} }monad.base=${toplevel}"
   grub-editenv "${esp}/monados/trial/tried" create
+  sync --file-system -- "${esp}"
+}
+
+step_clear() {
+  find "${esp}" -mindepth 1 -maxdepth 1 -type f -name 'FSCK[0-9][0-9][0-9][0-9].REC*' -delete
+  [[ ! -d ${esp}/kernels ]] || find "${esp}/kernels" -mindepth 1 -maxdepth 1 -type f '(' -name '*.tmp' -o -name '*.new' ')' -delete
+  rm --recursive --force -- "${esp}/monados/new" "${esp}/EFI/monados/grubx64.efi.new" "${esp}/EFI/BOOT/BOOTX64.EFI.new"
   sync --file-system -- "${esp}"
 }
 

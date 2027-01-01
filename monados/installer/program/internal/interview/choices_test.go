@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
@@ -95,6 +96,7 @@ func TestCompleteOffersEachSetThatFitsOnceTheMostAlikeFirst(t *testing.T) {
 			sets: []Choice{with(home(), layoutField, "zz"), away()}, want: []string{awayLine},
 		},
 		"a zone gone":                 {sets: []Choice{with(home(), "timeZone", "Mars/Here")}},
+		"a zone that is a folder":     {sets: []Choice{with(home(), "timeZone", "America/Knox")}},
 		"neither a choice nor a text": {sets: []Choice{with(home(), powerField, "true")}},
 	} {
 		asked, offered := "other", trial.want
@@ -181,7 +183,8 @@ func TestCompleteOffersOneAnswerInItsOwnQuestion(t *testing.T) {
 		"audio": "fast", "hibernation": true, "keyboard": map[string]any{"layout": "ch"},
 	}
 	menu := "\ntimeZone\nWhere it is.\n" +
-		"Enter alone: Europe/Zurich, as on another machine of the same person.\nAnswer: "
+		"Enter alone: Europe/Zurich, as on another machine of the same person.\n" +
+		"Others of theirs have: UTC.\nAnswer: "
 	for _, trial := range []struct {
 		wrong             error
 		inside            map[string]any
@@ -203,6 +206,17 @@ func TestCompleteOffersOneAnswerInItsOwnQuestion(t *testing.T) {
 		if human.text != menu || !slices.Equal(human.asked, []string{"timeZone"}) {
 			t.Errorf("Complete() asked %q, %q, want %q alone", human.asked, human.text, menu)
 		}
+	}
+}
+
+func TestCompleteNamesNoOtherWhenEachMachineHasTheSame(t *testing.T) {
+	t.Parallel()
+
+	human := &person{answers: map[string]any{"timeZone": ""}}
+	_, askErr := choosing(t, human, false, home(), with(home(), audioField, "saving")).
+		Complete(t.Context(), theirs(), begun("small", nil))
+	if askErr != nil || !strings.HasSuffix(human.text, "of the same person.\nAnswer: ") {
+		t.Errorf("Complete() = %v, and asked %q", askErr, human.text)
 	}
 }
 
@@ -233,7 +247,7 @@ func choosing(t *testing.T, human *person, battery bool, sets ...Choice) *Interv
 	t.Helper()
 
 	folder := t.TempDir()
-	for _, name := range []string{"ch", "us", "UTC", "Europe/Zurich"} {
+	for _, name := range []string{"ch", "us", "UTC", "Europe/Zurich", "America/Knox/Here"} {
 		file := filepath.Join(folder, name)
 		if folderErr := os.MkdirAll(filepath.Dir(file), 0o700); folderErr != nil {
 			t.Fatal(folderErr)

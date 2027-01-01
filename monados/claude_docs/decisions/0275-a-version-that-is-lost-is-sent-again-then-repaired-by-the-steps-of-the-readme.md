@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Andrea Zorzi
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# 0257. A version that is lost is sent again, then repaired, by the steps of the README
+# 0275. A version that is lost is sent again, then repaired, by the steps of the README
 
 - Status: Accepted
 - Date: 2027-01-01

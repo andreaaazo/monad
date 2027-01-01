@@ -19,6 +19,7 @@ from steps import (
     BOOT,
     BUILD,
     CHECKS,
+    DEVICE,
     DONE,
     ENDED,
     LAST,
@@ -63,6 +64,7 @@ BIOS_SAYS = (
 COPIED = 900
 CUTS = (("GNU GRUB", 0), ("GNU GRUB", 12), ("Welcome to NixOS", 0))
 LINKS = "/dev/disk/by-id"
+LOST = r"SHA256:dvIRknqyjjIuB\+lGouUaT4x\+VncAYZFI15UvWXtIYIc"
 OTHER = "nvme-QEMU_NVMe_Ctrl_other_1"
 PORT = 2222
 PRIVATE_FACTS = r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}|10\.0\.2\.\d+|\"serial\""
@@ -254,10 +256,9 @@ def follow_last_screen(
     said = read_console(installer)
     key = installer.state_dir / "key"
     read_greeting(paths["ssh"], key)
-    step = r"\s+ssh alice@ADDRESS (.+) \| tar -x (\S+) (\S+)\s"
-    gives, *names = re.findall(step, said)[-1]
-    differ(names, ["devices/pair.json", "hosts/pair"])
-    bring_files(paths["ssh"], key, gives)
+    sent = re.findall(r'by "(Bring [^"]+)" of\s', said)
+    differ(sent[-1:], ["Bring the Files of a Server into Your Folder"])
+    bring_files(paths["ssh"], key)
 
     facts = r"identity of pair: (SHA256:\S{43})\s+network card \S+: (MAC \S+)"
     shown = read_console(installed)
@@ -279,14 +280,14 @@ def read_greeting(ssh: str, key: Path) -> None:
         raise AssertionError(message)
 
 
-def bring_files(ssh: str, key: Path, gives: str) -> None:
+def bring_files(ssh: str, key: Path) -> None:
     folder = key.with_name("folder")
     folder.mkdir()
     for _ in range(2):
         given = subprocess.run(  # ruff: ignore[S603]  # The test writes it.
             (
                 *(ssh, "-i", str(key), "-p", str(PORT)),
-                *(*TRUSTING, "alice@127.0.0.1", gives),
+                *(*TRUSTING, "alice@127.0.0.1", "monad-files"),
             ),
             check=True,
             stdout=subprocess.PIPE,
@@ -611,7 +612,9 @@ def repair_alone(machine: QemuMachine, passphrase: str) -> None:
     follow(machine, "those of its last version are used", BUILD)
     answer(machine, "it would be another password", "us", BUILD)
     give_password(machine, "alice")
-    follow(machine, "opens the disks in use any more", BUILD)
+    leaves = rf"{DEVICE}\s*Keys that enter no more:\s+{LOST}\s*The versions"
+    follow(machine, leaves, BUILD)
+    follow(machine, "opens the disks in use any more", QUESTION)
     reply(machine, "repair")
     follow(
         machine,

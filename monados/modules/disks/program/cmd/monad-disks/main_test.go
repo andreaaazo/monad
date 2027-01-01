@@ -6,6 +6,7 @@
 package main
 
 import (
+	"cmp"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -51,6 +52,7 @@ const (
 	keepOne   = keepIt + "system" + keepRun
 	keepRun   = ", run sudo monad-disks keep /disk/"
 	lastWrite = "," + wroteOn
+	pieces    = "  no copy holds some of those blocks, and a file may have lost a piece there\n"
 	layout    = "etc/monad-disks/layout.json"
 	never     = "  never mount them by hand with the option degraded: on one disk, then on the " +
 		"other, it loses files of both\n"
@@ -563,7 +565,7 @@ large: whole
 system: not whole
   /disk/a: integrity-system-0 has unreadable blocks
   /disk/b: integrity-system-1 is faulty
-` + unheld("btrfs-scrub@-.service"),
+` + unheld("btrfs-scrub@-.service", "/"),
 		},
 		"two disks set aside, a spare in use": {
 			files: map[string]string{
@@ -683,7 +685,7 @@ system: not whole
   md_system is at work: resync (none)
   /disk/a: integrity-system-0 has unreadable blocks
   /disk/b: integrity-system-1 is a spare, not a copy
-` + unheld("btrfs-scrub@-.service"),
+` + pieces,
 		},
 		"blocks that no copy holds, by the start of each, and blocks of one copy": {
 			files: map[string]string{
@@ -695,7 +697,7 @@ system: not whole
 			want: `fast: not whole
   /disk/a: integrity-fast-0 has unreadable blocks
   /disk/b: integrity-fast-1 has unreadable blocks
-` + unheld("btrfs-scrub@persist-fast.service") + `large: whole
+` + unheld("btrfs-scrub@persist-fast.service", "/persist/fast") + `large: whole
 system: not whole
   /disk/b: integrity-system-1 has unreadable blocks
 `,
@@ -752,8 +754,8 @@ system: whole
   /disk/a: integrity-fast-0 has unreadable blocks
   /disk/b: integrity-fast-1 has unreadable blocks
   a full scrub met blocks that no copy repairs: restore the files that sudo journalctl ` +
-				`--grep=BTRFS names, then scrub it again with sudo systemctl start --no-block ` +
-				`btrfs-scrub@persist-fast.service
+				`--grep=BTRFS names, then, as root, run systemctl start --wait ` +
+				`btrfs-scrub@persist-fast.service && btrfs device stats --reset /persist/fast
 large: whole
 system: whole
 `,
@@ -859,6 +861,19 @@ func TestStatusNamesTheDiskOfEachError(t *testing.T) {
 		}
 	}
 
+	seen := strings.Replace(clean, "read_errs 0", "read_errs 1", 1)
+	answers(t, "status", server(t, map[string]string{
+		btrfs + "devinfo/2/error_stats": seen,
+		"proc/self/mountinfo":           sealed("/persist/large", "/", "/persist/fast"),
+	}), 1, "fast: whole\nlarge: not whole\n  /persist/large is read-only\n  /disk/c: large-2 had "+
+		"errors\nsystem: whole\n")
+	answers(t, "status", server(t, map[string]string{
+		btrfs + "devinfo/2/error_stats": seen,
+		results + "large.json":          `{"full": "2026-12-01T12:00:00Z", "lost": true}`,
+	}), 1, "fast: whole\nlarge: not whole\n  /disk/c: large-2 had errors\n  a full scrub met "+
+		"blocks that no copy repairs: restore the files that sudo journalctl --grep=BTRFS names, "+
+		"then, "+strings.TrimPrefix(mend, " had errors: ")+"system: whole\n")
+
 	files := server(t, map[string]string{btrfs + "devinfo/2/error_stats": "invalid"}, "disk/c")
 	answers(t, "status", files, 1, "fast: whole\nlarge: not whole\n  /disk/c: the disk is "+
 		"missing\nsystem: not whole\n  /disk/c: the disk is missing\n")
@@ -872,6 +887,163 @@ func TestStatusNamesTheDiskOfEachError(t *testing.T) {
 		"fast: whole\nlarge: whole\nsystem: whole\n")
 	if name, size := sets.NameDevice(t.TempDir(), "7"); name != "device 7" || size != 0 {
 		t.Errorf("NameDevice() = %s, %d, want device 7, 0 where there is no btrfs", name, size)
+	}
+}
+
+func TestStatusNamesTheDisksOfEachErrorOnAnArray(t *testing.T) {
+	t.Parallel()
+
+	const (
+		errorsOf = "sys/fs/btrfs/%s/devinfo/1/error_stats"
+		fastMend = "as root, run systemctl start --wait btrfs-scrub@persist-fast.service && " +
+			"btrfs device stats --reset /persist/fast\n"
+		lost = "  a full scrub met blocks that no copy repairs: restore the files that sudo " +
+			"journalctl --grep=BTRFS names"
+		scrubLost = `{"full": "2026-12-01T12:00:00Z", "lost": true}`
+		fastSet   = "fast: not whole\n  "
+		systemSet = "system: not whole\n  "
+		whole     = "large: whole\nsystem: whole\n"
+	)
+	met := strings.Replace(clean, "corruption_errs 0", "corruption_errs 3", 1)
+	ofFast := map[string]string{fmt.Sprintf(errorsOf, "fast"): met}
+	with := func(more map[string]string) map[string]string {
+		files := maps.Clone(ofFast)
+		maps.Copy(files, more)
+
+		return files
+	}
+	readOnly := sealed("/persist/fast", "/", "/persist/large")
+	alone := `{"mounts": {"fast": "/persist/fast"}, "stick": "5d4b",
+		"apart": "/var/lib/monad-disks/apart", "sets": {
+		"fast": {"scrub": {"unit": "btrfs-scrub@persist-fast.service",
+			"result": "/var/lib/monad-disks/fast.json"}, "array": "md_fast", "members": [
+			{"name": "integrity-fast-0", "disk": "/disk/a", "partition": "/disk/a-part3"}]},
+		"system": {"scrub": {"unit": "btrfs-scrub@-.service",
+			"result": "/var/lib/monad-disks/system.json"}, "array": "md_system", "members": [
+			{"name": "integrity-system-0", "disk": "/disk/a", "partition": "/disk/a-part2"}]}},
+		"try": {"unit": "monad-disks-try-stick.service",
+			"result": "/var/lib/monad-disks/stick.json"}}`
+	for name, test := range map[string]struct {
+		files map[string]string
+		want  string
+		gone  []string
+	}{
+		"the fast data": {
+			files: ofFast,
+			want:  "fast: not whole\n  /disk/a and /disk/b: fast had errors: " + fastMend + whole,
+		},
+		"the system, a spare in use": {
+			files: map[string]string{
+				fmt.Sprintf(errorsOf, "system"): met, system + "dev-dm-2/state": "in_sync",
+				system + "dev-dm-2/slot": "0",
+			},
+			want: "fast: whole\nlarge: whole\n" + systemSet +
+				"/disk/c: the spare integrity-system-2 is in use\n  /disk/a and /disk/b and " +
+				"/disk/c: system had errors: as root, run systemctl start --wait " + systemScrub +
+				" && btrfs device stats --reset /\n",
+		},
+		"a server of one disk": {
+			files: with(map[string]string{
+				layout: alone, fmt.Sprintf(errorsOf, "system"): met,
+			}),
+			want: "fast: not whole\n  /disk/a: fast had errors: " + fastMend + systemSet +
+				"/disk/a: system had errors: as root, run systemctl start --wait " + systemScrub +
+				" && btrfs device stats --reset /\n",
+		},
+		"a server of one disk, with blocks that do not read": {
+			files: with(map[string]string{layout: alone, fast + "dev-dm-4/bad_blocks": "8 16"}),
+			want: "fast: not whole\n  /disk/a: integrity-fast-0 has unreadable blocks\n" +
+				unheld(fastScrub, "/persist/fast") + "  /disk/a: fast had errors\nsystem: whole\n",
+		},
+		"the system, with a dead spare": {
+			files: map[string]string{fmt.Sprintf(errorsOf, "system"): met},
+			gone:  []string{"disk/d"},
+			want: "fast: whole\nlarge: whole\n" + systemSet + "/disk/d: the disk is missing\n  " +
+				"/disk/a and /disk/b: system had errors: as root, run systemctl start --wait " +
+				systemScrub + " && btrfs device stats --reset /\n",
+		},
+		"an array with a disk that died in it": {
+			files: with(map[string]string{
+				fast + "degraded": "1", fast + "dev-dm-5/state": "faulty",
+			}),
+			want: "fast: not whole\n  md_fast misses 1 of its 2 disks\n  /disk/b: " +
+				"integrity-fast-1 is faulty\n  /disk/a: fast had errors: " + fastMend + whole,
+		},
+		"an array that has not seen yet that a disk went away": {
+			files: ofFast,
+			gone:  []string{"disk/b-part4"},
+			want: fastSet + "/disk/b: integrity-fast-1 is open on a disk that went away\n" +
+				"  /disk/a and /disk/b: fast had errors\n" + whole,
+		},
+		"an array that lost a disk": {
+			files: with(map[string]string{fast + "dev-dm-5/state": "faulty"}),
+			gone:  []string{"disk/b-part4"},
+			want: fastSet + "/disk/b: integrity-fast-1 is open on a disk that went away\n" +
+				"  /disk/a: fast had errors\n" + whole,
+		},
+		"an array that does not run": {
+			files: with(map[string]string{
+				layout: strings.ReplaceAll(declared, "monad-disks-return.service", ""),
+			}),
+			gone: []string{fast + "degraded"},
+			want: "fast: not whole\n  md_fast does not run\n" + whole,
+		},
+		"a btrfs that went read-only": {
+			files: with(map[string]string{"proc/self/mountinfo": readOnly}),
+			want: fastSet + "/persist/fast is read-only\n  /disk/a and /disk/b: fast had errors\n" +
+				whole,
+		},
+		"blocks that no copy holds": {
+			files: with(map[string]string{
+				fast + "dev-dm-4/bad_blocks": "8 16", fast + "dev-dm-5/bad_blocks": "8 16",
+			}),
+			want: "fast: not whole\n  /disk/a: integrity-fast-0 has unreadable blocks\n" +
+				"  /disk/b: integrity-fast-1 has unreadable blocks\n" +
+				unheld(fastScrub, "/persist/fast") +
+				"  /disk/a and /disk/b: fast had errors\n" + whole,
+		},
+		"blocks that no copy holds, of a btrfs that went read-only": {
+			files: with(map[string]string{
+				fast + "dev-dm-4/bad_blocks": "8 16", fast + "dev-dm-5/bad_blocks": "8 16",
+				"proc/self/mountinfo": readOnly,
+			}),
+			want: fastSet + "/persist/fast is read-only\n  /disk/a: integrity-fast-0 has " +
+				"unreadable blocks\n  /disk/b: integrity-fast-1 has unreadable blocks\n" + pieces +
+				"  /disk/a and /disk/b: fast had errors\n" + whole,
+		},
+		"files that a scrub lost": {
+			files: with(map[string]string{results + "fast.json": scrubLost}),
+			want: "fast: not whole\n  /disk/a and /disk/b: fast had errors\n" + lost + ", then, " +
+				fastMend + whole,
+		},
+		"files that a scrub lost, of a btrfs that is not mounted": {
+			files: map[string]string{
+				results + "fast.json": scrubLost,
+				"proc/self/mountinfo": mounted("/", "/persist/large"),
+			},
+			want: "fast: not whole\n  not mounted at /persist/fast\n" + lost + "\n" + whole,
+		},
+		"files that a scrub lost, of a btrfs on its own disks that went read-only": {
+			files: map[string]string{
+				results + "large.json": scrubLost,
+				"proc/self/mountinfo":  sealed("/persist/large", "/", "/persist/fast"),
+			},
+			want: "fast: whole\nlarge: not whole\n  /persist/large is read-only\n" + lost +
+				"\nsystem: whole\n",
+		},
+		"files that a scrub lost, of a btrfs that went read-only": {
+			files: with(map[string]string{
+				results + "fast.json": scrubLost, "proc/self/mountinfo": readOnly,
+			}),
+			want: fastSet + "/persist/fast is read-only\n  /disk/a and /disk/b: fast had errors\n" +
+				lost + "\n" + whole,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			answers(t, "status", server(t, test.files, test.gone...), 1, test.want)
+		})
 	}
 }
 
@@ -921,11 +1093,15 @@ func answers(t *testing.T, arguments string, files fs.FS, code int, want string)
 	}
 }
 
-func unheld(scrub string) string {
-	return "  no copy holds some of those blocks, and a file may have lost a piece there: run " +
-		"sudo systemctl start --no-block " + scrub + ", then this status, which says how to " +
-		"find a lost file. Free space counts too: this line can stay after a scrub that finds " +
-		"none\n"
+func unheld(scrub, mount string) string {
+	return strings.TrimSuffix(pieces, "\n") + ": as root, run systemctl start --wait " + scrub +
+		" && btrfs device stats --reset " + mount +
+		", then this status, which says how to find a lost file. Free space counts too: this " +
+		"line can stay after a scrub that finds none\n"
+}
+
+func sealed(mount string, others ...any) string {
+	return strings.Replace(mounted(mount), "rw,ssd", "ro,ssd", 1) + mounted(others...)
 }
 
 func mounted(points ...any) string {
@@ -938,11 +1114,26 @@ func named(mount, device string) (name string, size int) {
 	name = map[string]string{
 		"large 1": "large-1", "large 2": "dm-7", "large 3": "device 3", "large 5": "large-2",
 	}[path.Base(mount)+" "+device]
-	if name == "" {
-		return "device " + device, 0
+	if array := map[string]string{"/persist/fast 1": "fast", "/ 1": "system"}; name == "" {
+		return cmp.Or(array[mount+" "+device], "device "+device), 0
 	}
 
 	return name, 984 << 20
+}
+
+func onArrays(mounts string) map[string]string {
+	files := make(map[string]string)
+	for name, held := range map[string][2]string{
+		"fast": {"dm-30", " /persist/fast "}, "system": {"dm-31", " / "},
+	} {
+		if volume := "sys/fs/btrfs/" + name + "/"; strings.Contains(mounts, held[1]) {
+			files["sys/class/block/"+held[0]+"/dm/name"] = name
+			files[volume+"devices/"+held[0]], files[volume+"devinfo/1/missing"] = "", "0"
+			files[volume+"devinfo/1/error_stats"] = clean
+		}
+	}
+
+	return files
 }
 
 func place(t *testing.T, name, content string) {
@@ -954,7 +1145,7 @@ func place(t *testing.T, name, content string) {
 	case placeErr != nil || content == folder:
 		placeErr = errors.Join(os.RemoveAll(name), os.MkdirAll(name, 0o700))
 	case link:
-		placeErr = os.Symlink(target, name)
+		placeErr = errors.Join(os.RemoveAll(name), os.Symlink(target, name))
 	case content == erased:
 		placeErr = os.RemoveAll(name)
 	default:
@@ -1035,6 +1226,8 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		files[btrfs+"devinfo/"+device+"error_stats"] = clean
 		files[btrfs+"devinfo/"+device+"writeable"] = "1"
 	}
+	mounts := cmp.Or(changed["proc/self/mountinfo"], files["proc/self/mountinfo"])
+	maps.Copy(files, onArrays(mounts))
 	maps.Copy(files, changed)
 	if slices.ContainsFunc(slices.Collect(maps.Keys(changed)), func(name string) bool {
 		return strings.HasPrefix(name, startedFrom+"/")

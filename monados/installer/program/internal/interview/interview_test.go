@@ -504,6 +504,7 @@ func TestCompleteRefusesATextThatCannotBe(t *testing.T) {
 	for zone, want := range map[string]error{
 		"zurich":        errPattern,
 		"Europe/Zurigo": errUnknown,
+		"America/Knox":  errUnknown,
 		"../etc/passwd": errPattern,
 	} {
 		current := answers()
@@ -718,6 +719,9 @@ func interviewer(t *testing.T, human *person) *Interview {
 
 	zones := t.TempDir()
 	if folderErr := os.Mkdir(filepath.Join(zones, "Europe"), 0o700); folderErr != nil {
+		t.Fatal(folderErr)
+	}
+	if folderErr := os.MkdirAll(filepath.Join(zones, "America", "Knox"), 0o700); folderErr != nil {
 		t.Fatal(folderErr)
 	}
 	zone := filepath.Join(zones, "Europe", "Zurich")
