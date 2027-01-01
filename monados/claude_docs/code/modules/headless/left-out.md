@@ -49,5 +49,5 @@ By `modules/headless/`, on both servers. What each weighs is measured on the bui
 
 ## Drivers
 
-Those of Wi-Fi, TV and the sound chips of laptops, and those that no card calls: 43 MiB for each version kept. Which, why, and what a change
+Those of Wi-Fi, TV and the sound chips of laptops, and those that no server uses: 44 MiB for each version kept. Which, why, and what a change
 of that list costs: `claude_docs/code/modules/headless/drivers.md`.

@@ -25,7 +25,8 @@ let
 
   inherit (config.boot.kernelPackages) kernel;
 
-  calledByACard = [
+  called = [
+    "drivers/iio"
     "drivers/media"
     "drivers/net/wireless"
     "drivers/staging/media"
@@ -33,9 +34,8 @@ let
     "sound/soc"
   ];
 
-  gone = calledByACard ++ [
+  gone = called ++ [
     "drivers/gpu/drm/panel"
-    "drivers/iio"
     "drivers/staging/rtl8723bs"
     "fs/gfs2"
     "fs/ocfs2"
@@ -57,7 +57,7 @@ in
 pkgs.runCommand "test-headless-drivers"
   {
     nativeBuildInputs = [ pkgs.kmod ];
-    called = lib.concatLines calledByACard;
+    called = lib.concatLines called;
     expected = lib.concatLines gone;
     passAsFile = [
       "called"
@@ -84,13 +84,13 @@ pkgs.runCommand "test-headless-drivers"
       - found
 
     awk '
-      NR == FNR { if ($2 ~ /^(auxiliary|hid|pci|usb|virtio|vmbus|xen):/) cards[$3]; next }
+      NR == FNR { if ($2 ~ /^(acpi[*]?|auxiliary|hid|pci|usb|virtio|vmbus|xen):/) cards[$3]; next }
       { name = $0; sub(/.*\//, "", name); sub(/\.ko\.xz$/, "", name); gsub(/-/, "_", name) }
       name in cards
     ' "$whole/modules.alias" left | folders >answered
     sort "$calledPath" | diff --unchanged-line-format= \
-      --old-line-format='modules/headless/drivers-test.nix: no card calls a driver of this folder, %L' \
-      --new-line-format='modules/headless/drivers.nix: a card calls a driver that is gone, and its test does not say so, %L' \
+      --old-line-format='modules/headless/drivers-test.nix: nothing calls a driver of this folder, %L' \
+      --new-line-format='modules/headless/drivers.nix: a card or the firmware calls a driver that is gone, and its test does not say so, %L' \
       - answered
 
     depmod --dry-run --errsyms --filesyms=${kernel}/System.map \
