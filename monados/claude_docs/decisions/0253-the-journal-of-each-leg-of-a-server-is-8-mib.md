@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Context
 
 A *leg* is the part of an array on one disk. dm-integrity writes each block to a journal, then to its place, and keeps
-the whole journal in RAM while the leg is open, a spare too. With no size named, the kernel took 64 MiB. The analysis: `claude_docs/reports/performance/2027-01-01-the-server-at-home.md`.
+the whole journal in RAM, a spare too. With no size named, the kernel took 64 MiB. Analysis: `claude_docs/reports/performance/2027-01-01-the-server-at-home.md`.
 
 ## Drivers
 
@@ -40,7 +40,7 @@ Measured in CI on simulated disks; speeds against 64 MiB.
 
 - Chosen: 8 MiB, one size for every leg.
 - Why it wins: on eight disks, zram at 16 GiB, the role takes 231 MiB, and 292 with 16. It loses on 3 with a hard disk as
-  partner alone, past the 10% set before the run: accepted for 2.
+  partner, past the 10% set before the run.
 - Details: `claude_docs/code/modules/disks/server.md`.
 
 ## Rejected
@@ -56,7 +56,7 @@ Measured in CI on simulated disks; speeds against 64 MiB.
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
-| A real hard disk loses more | measured before its data | none: a hope |
+| A real hard disk loses more | measured before its data | none |
 
 ## Confirmation
 
