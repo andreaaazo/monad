@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package installation prepares the files of a host and installs it, without a
-// network: everything it needs is in the ISO.
+// Package installation installs a host, and opens or mends one that is installed: from the ISO,
+// without a network, or in the cloud, from the PC of its owner.
 //
 //nolint:maintidx,wrapcheck // Each step stays explicit; work names the step that failed.
 package installation

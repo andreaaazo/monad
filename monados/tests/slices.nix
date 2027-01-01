@@ -13,6 +13,7 @@ let
         {
           _file = toString ./slices.nix;
           _module.freeformType = lazyAttrsOf (nullOr anything);
+          environment.corePackages = [ "of NixOS" ];
         }
       ];
     })
@@ -24,6 +25,6 @@ in
     expr = lib.filterAttrs (_: setting: setting != null) (
       removeAttrs config [ "monad" ]
     );
-    expected = { };
+    expected.environment.corePackages = [ "of NixOS" ];
   };
 }
