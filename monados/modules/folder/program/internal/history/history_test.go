@@ -447,6 +447,40 @@ func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
 	}
 }
 
+// TestANameCutAsItBeganIsMissing is a power cut between the log of a new name and the name, which
+// Git writes in that order: it leaves the log and the lock. The first change that is given, and
+// the note of each arrival, are such names.
+func TestANameCutAsItBeganIsMissing(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	change := sign(t, kept, "one")
+	device.Git("update-ref", "-d", history.Shared)
+	for _, name := range []string{history.Shared, "refs/monad/arriving", "refs/heads/folder"} {
+		file := filepath.Join(device.State, "history", name)
+		log := filepath.Join(device.State, "history", "logs", name)
+		err := errors.Join(
+			os.WriteFile(file+".lock", []byte(change+"\n"), 0o600), fill(log),
+		)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := kept.Tips(t.Context()); err == nil {
+		t.Fatal("before the locks go, the name that began is taken for none")
+	}
+	if err := kept.Unlock(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if now := tips(t, kept); now.Shared != "" {
+		t.Fatalf("the name that began holds %q", now.Shared)
+	}
+	if comes, err := kept.Arriving(t.Context()); comes != nil || err != nil {
+		t.Fatalf("an arrival that began is %v: %v", comes, err)
+	}
+	device.Git("reflog", "exists", "refs/heads/folder")
+}
+
 // TestASearchOfAFileThatIsGoneIsNoAnswer is an object that the disk lost: what nobody can read
 // may be a private key.
 func TestASearchOfAFileThatIsGoneIsNoAnswer(t *testing.T) {
@@ -592,6 +626,16 @@ func asksHarmed(
 	if err = asks(t.Context()); err != nil {
 		t.Errorf("%s reads again, and the answer is %v", file, err)
 	}
+}
+
+// fill makes a file that is not there.
+func fill(file string) error {
+	made, err := os.OpenFile(file, os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+
+	return made.Close()
 }
 
 func begin(t *testing.T) (*trial.Device, *history.History) {

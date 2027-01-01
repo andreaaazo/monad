@@ -86,6 +86,7 @@ const (
 )
 
 var (
+	errLost = errors.New("the disk lost it, or it moves now")
 	// ErrFile says that the folder holds what is no plain file.
 	ErrFile = errors.New("it is a link, or a folder with a Git history of its own")
 	// ErrOther says that the folder has a history that is not this one.
@@ -346,6 +347,9 @@ func (history *History) Unlock(ctx context.Context) error {
 	for _, file := range left {
 		err = errors.Join(err, os.RemoveAll(file))
 	}
+	if err == nil {
+		err = history.unbegun(ctx, left)
+	}
 	if err != nil || !slices.Contains(left, filepath.Join(history.place, indexed+locked)) {
 		return err
 	}
@@ -472,6 +476,27 @@ func begin(ctx context.Context, git *command.Command) error {
 	}
 
 	return err
+}
+
+// unbegun forgets the log of each name that was cut as it began: Git writes the log, then the
+// name, and a log alone is the one of a name that the disk lost.
+func (history *History) unbegun(ctx context.Context, locks []string) error {
+	for _, lock := range locks {
+		name, isName := strings.CutPrefix(lock, history.place+"/refs/")
+		if !isName {
+			continue
+		}
+		name = "refs/" + strings.TrimSuffix(name, locked)
+		misses, err := history.misses(ctx, name)
+		if err == nil && misses {
+			err = os.RemoveAll(filepath.Join(history.place, "logs", name))
+		}
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func split(printed []byte) []string {

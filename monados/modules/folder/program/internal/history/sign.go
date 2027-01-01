@@ -293,18 +293,28 @@ func (history *History) named(ctx context.Context, names ...string) (map[string]
 // lacks fails unless a full name was never there, or Git took it away: Git lists none that it
 // cannot read, and one that the disk lost leaves its log. Either would begin again.
 func (history *History) lacks(ctx context.Context, name string) error {
-	const missing = 2
-
-	_, err := history.git.Output(ctx, nil, "show-ref", "--exists", name)
-	if ended, failed := errors.AsType[*command.EndError](err); failed && ended.Code == missing {
+	misses, err := history.misses(ctx, name)
+	if misses {
 		var had bool
 		if had, err = history.git.Answers(ctx, "reflog", "exists", name); err == nil && !had {
 			return nil
 		}
 	}
 	if err == nil {
-		err = errTold
+		err = errLost
 	}
 
 	return fmt.Errorf("%s does not read: %w", name, err)
+}
+
+// misses says whether a full name is not there. One that Git cannot read is no answer.
+func (history *History) misses(ctx context.Context, name string) (bool, error) {
+	const missing = 2
+
+	_, err := history.git.Output(ctx, nil, "show-ref", "--exists", name)
+	if ended, failed := errors.AsType[*command.EndError](err); failed && ended.Code == missing {
+		return true, nil
+	}
+
+	return false, err
 }
