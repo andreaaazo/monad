@@ -6,5 +6,8 @@
   environment.systemPackages = [
     pkgs.btrfs-progs
     pkgs.cryptsetup
+    pkgs.kbd
+    pkgs.less
+    pkgs.nano
   ];
 }

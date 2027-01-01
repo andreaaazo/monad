@@ -673,16 +673,22 @@ in
       ];
   };
 
-  testHoldsTheProgramsThatAskASetForItsParts = {
+  testHoldsTheProgramsThatARepairAsksOrTypes = {
     expr = {
-      btrfs =
-        lib.elem iso.pkgs.btrfs-progs
-          (import ./recovery.nix { inherit (iso) pkgs; }).environment.systemPackages;
+      missing =
+        lib.subtractLists
+          (import ./recovery.nix { inherit (iso) pkgs; }).environment.systemPackages
+          [
+            iso.pkgs.btrfs-progs
+            iso.pkgs.kbd
+            iso.pkgs.less
+            iso.pkgs.nano
+          ];
       lvm = iso.config.services.lvm.enable;
       raid = iso.config.boot.swraid.enable;
     };
     expected = {
-      btrfs = true;
+      missing = [ ];
       lvm = true;
       raid = true;
     };

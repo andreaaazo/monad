@@ -27,7 +27,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `choices{,-test}.nix` | what the machines of each person chose |
 | `data.nix` | what of the owner's folder is in it; one with no lock is refused |
 | `program.nix` | the installer, `/etc/installer.json`, what it must know, `/etc/installer.md`, the steps |
-| `recovery.nix` | what opens the disks of a machine that does not start |
+| `recovery.nix` | what a repair opens the disks with, and types |
 | `reference.nix` | the machine whose system is in the ISO; no module of it |
 | `repository.nix`, `repository-test.nix` | its copy of the repo |
 | `server.nix` | the same for a server, with an array of each kind |
