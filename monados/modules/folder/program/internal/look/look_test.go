@@ -541,11 +541,65 @@ func TestALinkNeverLeaves(t *testing.T) {
 	t.Parallel()
 
 	story := begin(t)
-	if err := os.Symlink("/etc/passwd", filepath.Join(story.device.Folder, "link")); err != nil {
-		t.Fatal(err)
-	}
-	story.expect(notice.Refused, "Nothing leaves the folder. In it, link: it is a link, "+
+	story.device.Link("/etc/passwd", "people/my link")
+	story.expect(notice.Refused, "Nothing leaves the folder. In it, people/my link: it is a link. "+
+		"Put the file that it names in its place, or delete it: type in the folder: "+
+		"rm 'people/my link'", "people/my link")
+	story.device.Delete("people/my link")
+	story.device.Write("clone/.git", "gitdir: /elsewhere\n")
+	story.expect(notice.Refused, "Nothing leaves the folder. In it, clone/.git: it is a link, "+
 		"or a folder with a Git history of its own")
+}
+
+// TestWhatABuildLeftStopsNothing is the link of nix build, typed in the folder.
+func TestWhatABuildLeftStopsNothing(t *testing.T) {
+	t.Parallel()
+
+	const left = ": no other device gets that. Once you need it no more, type in the folder: rm "
+
+	story := begin(t)
+	story.device.Link("/nix/store/0-monados.iso", "result")
+	story.device.Write(bed, "bed 2\n")
+	for range 2 {
+		story.expect(notice.Left, "A build of Nix left result in the folder"+left+"result",
+			"result")
+	}
+	story.gives(bed, "bed 2\n")
+	story.device.Link("/nix/store/0-system", "hosts/a b")
+	story.expect(notice.Left, "A build of Nix left hosts/a b, result in the folder"+left+
+		"'hosts/a b' result", "hosts/a b", "result")
+	story.device.Delete("hosts/a b")
+	story.device.Delete("result")
+	story.quiet()
+}
+
+// TestALinkTakesNoFileFromTheOthers is a file that they have, and a folder, once a link into the
+// store stands in its place.
+func TestALinkTakesNoFileFromTheOthers(t *testing.T) {
+	t.Parallel()
+
+	const note = "notes/list"
+
+	story := begin(t)
+	story.device.Write(note, "one\n")
+	story.look()
+	story.quiet()
+	for _, place := range []string{note, "notes"} {
+		story.device.Delete(place)
+		story.device.Link("/nix/store/0-list", place)
+		back := "git restore --source=refs/monad/folder --staged --worktree " + place
+		for range 2 {
+			story.expect(notice.Refused, "Nothing leaves the folder. In it, "+place+": it is a "+
+				"link. Put the file that it names in its place, or take back what was there: "+
+				"type in the folder: "+back, place)
+		}
+		story.gives(note, "one\n")
+		story.device.Git(strings.Fields(back)[1:]...)
+		story.quiet()
+		if content := story.device.Read(note); content != "one\n" {
+			t.Fatalf("it holds %q again", content)
+		}
+	}
 }
 
 // TestABranchOfItsOwnerHoldsEverything is a trial for another machine, and an older state.
