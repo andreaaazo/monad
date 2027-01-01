@@ -35,7 +35,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `reference.json` | their hardware, read as the `facter.json` of a host |
 | `session.nix` | `root`, logged in |
 | `squashfs.nix` | the workaround for `mksquashfs` |
-| `syslinux.nix`, `grub.nix` | the start by BIOS, without Perl |
+| `syslinux.nix`, `grub.nix` | no Perl; no i386 GRUB |
 | `tests.nix` | unit tests, with `installer.json`'s names |
 
 ## The ISO

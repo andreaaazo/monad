@@ -30,10 +30,13 @@ let
     };
 
   systemOf =
-    { config, ... }@machine:
+    machine:
+    let
+      inherit (withoutItsStart machine) config;
+    in
     [
       config.system.build.diskoScript
-      (withoutItsStart machine).config.system.build.toplevel
+      config.system.build.toplevel
       config.system.path.inputDerivation
     ]
     ++ lib.concatMap installed config.environment.systemPackages

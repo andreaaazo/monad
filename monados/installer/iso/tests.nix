@@ -65,20 +65,25 @@ let
       lib.filesystem.listFilesRecursive data
     );
 
-  nothing = {
-    config = {
-      boot.initrd.systemd.contents = { };
-      environment.systemPackages = [ ];
-      system = {
-        build = {
-          diskoScript = null;
-          toplevel = null;
+  taking =
+    packages:
+    let
+      machine = {
+        config = {
+          boot.initrd.systemd.contents = { };
+          environment.systemPackages = packages;
+          system = {
+            build = {
+              diskoScript = null;
+              toplevel = null;
+            };
+            path.inputDerivation = null;
+          };
         };
-        path.inputDerivation = null;
+        extendModules = _: machine;
       };
-    };
-    extendModules = _: nothing;
-  };
+    in
+    machine;
 
   startless =
     machine:
@@ -225,7 +230,7 @@ in
                 xdg.configFile.example.source = example "setting";
               };
           };
-          server = nothing;
+          server = taking [ ];
           sources = [ ];
         };
       in
@@ -259,6 +264,7 @@ in
           {
             role = lib.attrNames config.monad.host.role;
             format = carries config.system.build.diskoScript;
+            initrd = carries config.system.build.initialRamdisk;
             packages = lib.all (
               package: lib.any (output: carries package.${output}) package.outputs
             ) config.environment.systemPackages;
@@ -267,7 +273,6 @@ in
               lib.attrValues config.boot.initrd.systemd.contents
             );
             system = carries (startless machine).config.system.build.toplevel;
-            whole = carries config.system.build.toplevel;
           }
         )
         [
@@ -279,11 +284,11 @@ in
         (role: {
           role = [ role ];
           format = true;
+          initrd = false;
           packages = true;
           path = true;
           start = true;
           system = true;
-          whole = false;
         })
         [
           "workstation"
@@ -330,15 +335,11 @@ in
           packages:
           let
             carried = map toString (
-              import ./closure.nix
-                {
-                  inherit lib;
-                  inherit (iso) pkgs;
-                  sources = [ ];
-                }
-                [
-                  (lib.recursiveUpdate nothing { config.environment.systemPackages = packages; })
-                ]
+              import ./closure.nix {
+                inherit lib;
+                inherit (iso) pkgs;
+                sources = [ ];
+              } [ (taking packages) ]
             );
           in
           lib.filter (output: lib.elem "${libressl.${output}}" carried) libressl.outputs;
