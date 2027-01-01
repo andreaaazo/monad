@@ -28,3 +28,43 @@ settle() {
   "${programs}/dd" if="${file}" iflag=nocache count=0 status=none \
     || die 73 "it cannot be read back from ${place}: ${file}"
 }
+
+source=''
+disks=()
+
+find_disks() {
+  local -r place=${1}
+  local found kind path
+
+  found=$(findmnt --noheadings --nofsroot --output SOURCE,FSTYPE --target "${place}") \
+    || die 69 "findmnt, of util-linux, does not tell the disk of: ${place}"
+  read -r source kind <<<"${found##*$'\n'}"
+  [[ -n ${kind} ]] || die 69 "findmnt, of util-linux, does not tell the disk of: ${place}"
+
+  disks=()
+  if [[ ${source} == /dev/* ]]; then
+    found=$(lsblk --noheadings --inverse --list --output PATH,TYPE "${source}") \
+      || die 69 "lsblk, of util-linux, does not tell which disk holds: ${source}"
+    while read -r path kind; do
+      [[ ${kind} != disk ]] || disks+=("${path}")
+    done <<<"${found}"
+    ((${#disks[@]} > 0)) || disks=("${source}")
+  elif [[ ${kind} != @(overlay|ramfs|rootfs|squashfs|tmpfs) ]]; then
+    disks=("${source%%/*}")
+  fi
+}
+
+shares_disk() {
+  local -r place=${1}
+  shift
+
+  find_disks "${place}"
+  local mine theirs
+  for theirs in "$@"; do
+    for mine in "${disks[@]}"; do
+      [[ ${mine} != "${theirs}" ]] || return 0
+    done
+  done
+
+  return 1
+}

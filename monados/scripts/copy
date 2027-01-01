@@ -134,18 +134,12 @@ find_stick() {
     die "${EX_CANTCREAT}" "a copy stays out of the folder of your machines: ${named}"
   fi
 
-  local place found
-  local -a disks=()
-  for place in "${stick}/" "${here}" /; do
-    found=$(findmnt --noheadings --nofsroot --output SOURCE --target "${place}") \
-      || die "${EX_UNAVAILABLE}" "findmnt, of util-linux, does not tell the disk of: ${place}"
-    disks+=("${found##*$'\n'}")
-  done
-
-  if [[ ${disks[0]} != /dev/* || ${disks[0]} == "${disks[1]}" || ${disks[0]} == "${disks[2]}" ]]; then
+  find_disks "${stick}/"
+  partition=${source}
+  local -ra of_stick=("${disks[@]}")
+  if [[ ${partition} != /dev/* ]] || shares_disk "${here}" "${of_stick[@]}" || shares_disk / "${of_stick[@]}"; then
     die "${EX_CANTCREAT}" "this place is on a disk of this PC, or in its memory: mount the stick, and name the folder where it is, not ${named}"
   fi
-  partition=${disks[0]}
 }
 
 name_stick() {

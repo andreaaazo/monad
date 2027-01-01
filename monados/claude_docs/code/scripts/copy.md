@@ -16,15 +16,15 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 | File | What it holds |
 | --- | --- |
 | `scripts/copy` | the command |
-| `scripts/folder.bash` | that the folder is an owner's, with no private key in it; `settle`, steps 5 and 6; the secrets source it too |
+| `scripts/folder.bash` | that the folder is an owner's, with no private key in it; `find_disks`, `settle`; the secrets source it too |
 | `flake-modules/copy.nix` | `copyOf`: the app, the state, and the warning |
 | `scripts/test_copy.py` | real age, on a terminal |
 
 ## The order
 
 1. It refuses all it can before it writes: another folder, monad's own code, a private key in the folder, and a stick that is none:
-   its source, by `findmnt`, starts with `/dev/`, and is neither that of the folder nor that of `/`: by device, two subvolumes of
-   one btrfs have two. A place not mounted would take the copy, and silence the warning.
+   its source, by `findmnt`, starts with `/dev/`, and no disk below it, by `lsblk --inverse`, is below the folder or `/`: a partition, a
+   LUKS or a subvolume of the PC's disk is none. A place not mounted would take the copy, and silence the warning.
 2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so half
    an edit, or a machine deleted by mistake, never replaces a good copy; and the file of the stick, which joins the history after. An edit
    left out is said, but for the links of a build. With none: as it is.
@@ -66,7 +66,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 ## Open points
 
 - No real stick tried, nor a corrupt one.
-- By hand a second disk passes for one.
+- By hand a second disk passes.
 - A link of a build inside `hosts/` or `people/` keeps the warning.
 - The guide takes the newest copy by its day, which may be of a PC that was behind. A stop between the two renames leaves numbered ones
   alone, and their numbers give no order.
