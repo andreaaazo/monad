@@ -251,6 +251,7 @@ let
         pkgs.cryptsetup
         pkgs.fio
         pkgs.gptfdisk
+        pkgs.lvm2
       ];
     };
 
