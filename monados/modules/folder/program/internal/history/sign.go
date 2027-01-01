@@ -241,7 +241,7 @@ func (history *History) signAgain(
 	const parts = 5
 
 	said, err := history.git.Output(ctx, nil,
-		"show", "--no-patch", "--format=%an%n%ae%n%aI%n%T %P%n%B", change)
+		shows, shortly, "--format=%an%n%ae%n%aI%n%T %P%n%B", change)
 	if err != nil {
 		return "", fmt.Errorf("a change by hand: %w", err)
 	}

@@ -63,6 +63,7 @@ in
     environment.etc.${settings}.text = builtins.toJSON {
       agent = config.systemd.services.monad-folder-key.environment.SSH_AUTH_SOCK;
       cache = "/var/cache/${run}";
+      carry = import ./door.nix;
       enter = {
         confined = asTheLook;
         door = import ./guest.nix;
@@ -83,6 +84,7 @@ in
         else
           null;
       meets = "/run/monad-folder-meets/key";
+      opens = "/run/monad-folder-opens/key";
       person = users.name;
       run = "/run/${run}";
       inherit (cfg) state;

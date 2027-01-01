@@ -1,0 +1,435 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,gosec,maintidx // Names and fixtures are the specification.
+package meet_test
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+	"net"
+	"net/netip"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
+)
+
+const opening = "opens"
+
+var errSocket = errors.New("the door gives no socket")
+
+// carries is a device with what its round needs.
+type carries struct {
+	*pc
+
+	by     *meet.Carrier
+	other  *carries
+	server *carrier
+}
+
+// beside is another server of this device, before the first: it lets this one in alone.
+func (one *carries) beside(first *carrier) *carrier {
+	one.tb.Helper()
+
+	place := netip.MustParseAddrPort(first.at)
+	next := netip.AddrPortFrom(place.Addr().Next(), place.Port())
+	other := &carrier{Device: trial.New(one.tb), at: next.String(), tb: one.tb}
+	other.does = "internal-sftp -d " + other.Folder
+	other.opens(one.device.Key)
+	one.tb.Cleanup(other.closes)
+	one.by.Way = func(context.Context, string) bool { return true }
+	one.knows(map[string]*device.Device{
+		"bb8": {Address: next.Addr().String(), Identity: other.Key},
+	})
+
+	return other
+}
+
+// key is the file of the key that opens what the others seal, as systemd opens it.
+func (one *carries) key() *os.File {
+	one.tb.Helper()
+
+	opened, err := os.Open(one.opens())
+	if err != nil {
+		one.tb.Fatal(err)
+	}
+	one.tb.Cleanup(func() {
+		if closeErr := opened.Close(); closeErr != nil {
+			one.tb.Error(closeErr)
+		}
+	})
+
+	return opened
+}
+
+// knew is how many files and servers its last round remembers.
+func (one *carries) knew() (done, servers int) {
+	one.tb.Helper()
+
+	var last struct {
+		Done    map[string]time.Time      `json:"done"`
+		Servers map[string]map[string]any `json:"servers"`
+	}
+	content, err := os.ReadFile(filepath.Join(one.device.State, "carried.json"))
+	if err == nil {
+		err = json.Unmarshal(content, &last)
+	}
+	if err != nil {
+		one.tb.Fatal(err)
+	}
+
+	return len(last.Done), len(last.Servers)
+}
+
+// knows writes the devices of the house in the folder of one.
+func (one *carries) knows(files map[string]*device.Device) {
+	one.tb.Helper()
+
+	for name, file := range files {
+		content, err := file.Content()
+		if err != nil {
+			one.tb.Fatal(err)
+		}
+		one.device.Write(device.Place(name), string(content))
+	}
+	one.signs("a server")
+}
+
+// later is a time after the last round.
+func (one *carries) later(passed time.Duration) {
+	one.tb.Helper()
+
+	const file = "carried.json"
+
+	content, err := os.ReadFile(filepath.Join(one.device.State, file))
+	if err != nil {
+		one.tb.Fatal(err)
+	}
+	var last map[string]any
+	if err = json.Unmarshal(content, &last); err != nil {
+		one.tb.Fatal(err)
+	}
+	one.keeps(file, ago(last, passed))
+}
+
+// leavesAhead leaves on the server what this device gives, sealed for desk under a note of
+// that much later.
+func (one *carries) leavesAhead(ahead time.Duration) {
+	one.tb.Helper()
+
+	when := strconv.FormatInt(time.Now().Add(ahead).Unix(), 10) + " +0000"
+	note := exec.CommandContext(one.tb.Context(), "git", "-c", "gpg.format=ssh",
+		"-c", "user.signingKey=key::"+one.device.Key, "-c", "user.name=lap", "-c", "user.email=lap",
+		"commit-tree", "-S", "-m", "packed", "-p", shared, shared+"^{tree}")
+	note.Dir = one.device.Folder
+	note.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_COMMITTER_DATE="+when,
+		"GIT_AUTHOR_DATE="+when, "SSH_AUTH_SOCK="+one.device.Agent)
+	one.device.Git("update-ref", "refs/monad/packed", strings.TrimSpace(output(one.tb, note)))
+	pack := filepath.Join(one.tb.TempDir(), "pack")
+	one.device.Git("bundle", "create", "--quiet", pack, "refs/monad/packed")
+	content := output(one.tb, exec.CommandContext(one.tb.Context(), "age", "--encrypt",
+		"--recipient", one.other.public(), pack))
+	mark := digest(one.device.Key)[:32]
+	one.server.Write(mark+"-"+digest(content), content)
+}
+
+// opens is the file of the key that opens what the others seal.
+func (one *carries) opens() string { return filepath.Join(one.device.State, opening) }
+
+// public is the half of that key which the others know.
+func (one *carries) public() string {
+	one.tb.Helper()
+
+	return strings.TrimSpace(output(one.tb,
+		exec.CommandContext(one.tb.Context(), "age-keygen", "-y", one.opens())))
+}
+
+func (one *carries) rounds() {
+	one.tb.Helper()
+
+	if err := one.by.Round(one.tb.Context()); err != nil {
+		one.tb.Fatal(err)
+	}
+}
+
+// says is what the owner reads of the servers.
+func (one *carries) says() []string {
+	one.tb.Helper()
+
+	said, err := one.by.Notices(one.tb.Context())
+	if err != nil {
+		one.tb.Fatal(err)
+	}
+
+	texts := make([]string, 0, len(said))
+	for _, silent := range said {
+		texts = append(texts,
+			string(silent.Kind)+", "+strings.Join(silent.Files, " ")+": "+silent.Text)
+	}
+
+	return texts
+}
+
+// sealsFor is a file that this device makes by hand for another one: a pack as it should
+// be, noise, the history without a note, or a small one that opens to 300 MiB.
+func (one *carries) sealsFor(other *carries, what string) string {
+	one.tb.Helper()
+
+	const note = "refs/monad/packed"
+
+	folder := one.tb.TempDir()
+	pack, zeros := filepath.Join(folder, "pack"), filepath.Join(folder, "zeros")
+	trial.Fill(one.tb, folder, map[string]string{"pack": "noise", "zeros": ""})
+	switch what {
+	case "pack":
+		if err := one.History.Pack(one.tb.Context(), one.gives(), pack); err != nil {
+			one.tb.Fatal(err)
+		}
+	case "folder":
+		one.device.Git("update-ref", note, shared)
+	case "bomb":
+		if err := os.Truncate(zeros, 300*mebi); err != nil {
+			one.tb.Fatal(err)
+		}
+		one.device.Git("update-ref", note, one.device.Git("hash-object", "-w", zeros))
+	default:
+	}
+	if what == "folder" || what == "bomb" {
+		one.device.Git("bundle", "create", "--quiet", pack, note)
+		one.device.Git("update-ref", "-d", note)
+	}
+
+	return output(one.tb, exec.CommandContext(one.tb.Context(),
+		"age", "--encrypt", "--recipient", other.public(), pack))
+}
+
+// carrier is a server: a folder behind an sshd, with a door that the others know.
+type carrier struct {
+	*trial.Device
+
+	door net.Listener
+	tb   testing.TB
+	at   string
+	does string
+}
+
+func (server *carrier) closes() {
+	server.tb.Helper()
+
+	if err := server.door.Close(); err != nil && !errors.Is(err, net.ErrClosed) {
+		server.tb.Error(err)
+	}
+}
+
+func (server *carrier) empties() {
+	server.tb.Helper()
+
+	for _, name := range server.names() {
+		server.Delete(name)
+	}
+}
+
+func (server *carrier) files() map[string]string {
+	server.tb.Helper()
+
+	found := make(map[string]string)
+	for _, name := range server.names() {
+		found[name] = server.Read(name)
+	}
+
+	return found
+}
+
+// hears is the sshd that answers one that comes.
+func (server *carrier) hears(comes net.Conn) error {
+	socket, is := comes.(*net.TCPConn)
+	if !is {
+		return errSocket
+	}
+	file, err := socket.File()
+	if err != nil {
+		return fmt.Errorf("the socket of the server: %w", err)
+	}
+	hear := exec.CommandContext(server.tb.Context(), os.Args[0])
+	hear.Env = append(os.Environ(), "ROLE=server", "AGENT="+server.Agent,
+		"DOES="+server.does, "STATE="+server.State)
+	hear.Stdin, hear.Stdout = file, file
+
+	return errors.Join(hear.Run(), file.Close(), comes.Close())
+}
+
+func (server *carrier) names() []string {
+	server.tb.Helper()
+
+	entries, err := os.ReadDir(server.Folder)
+	if err != nil {
+		server.tb.Fatal(err)
+	}
+
+	names := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		names = append(names, entry.Name())
+	}
+
+	return names
+}
+
+// openedBy says whether a key opens a file that is there.
+func (server *carrier) openedBy(key string) bool {
+	server.tb.Helper()
+
+	return slices.ContainsFunc(server.names(), func(name string) bool {
+		opens := exec.CommandContext(server.tb.Context(), "age", "--decrypt", "--identity", key,
+			filepath.Join(server.Folder, name))
+
+		return opens.Run() == nil
+	})
+}
+
+// opens lets in who has one of the keys, to the folder alone. A program that starts at that
+// moment may hold the door that just closed, until it runs.
+func (server *carrier) opens(keys ...string) {
+	server.tb.Helper()
+
+	trial.Fill(server.tb, server.State, map[string]string{
+		"known": "restrict " + strings.Join(keys, "\nrestrict ") + "\n", "own.pub": server.Key,
+	})
+	for tries := 0; ; tries++ {
+		door, err := (&net.ListenConfig{}).Listen(server.tb.Context(), "tcp", server.at)
+		if server.door = door; err == nil {
+			break
+		}
+		if !errors.Is(err, syscall.EADDRINUSE) || tries > 100 {
+			server.tb.Fatal(err)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+
+	go func(door net.Listener) {
+		for comes, closed := door.Accept(); closed == nil; comes, closed = door.Accept() {
+			go func() { log.Println("the server heard:", server.hears(comes)) }()
+		}
+	}(server.door)
+}
+
+// ago is a record as it was made some time before.
+func ago(what map[string]any, passed time.Duration) map[string]any {
+	moved := make(map[string]any, len(what))
+	for name, value := range what {
+		moved[name] = value
+		if inner, holds := value.(map[string]any); holds {
+			moved[name] = ago(inner, passed)
+		}
+		if text, isText := value.(string); isText {
+			if when, err := time.Parse(time.RFC3339, text); err == nil && !when.IsZero() {
+				moved[name] = when.Add(-passed)
+			}
+		}
+	}
+
+	return moved
+}
+
+func digest(content string) string {
+	sum := sha256.Sum256([]byte(content))
+
+	return hex.EncodeToString(sum[:])
+}
+
+func output(tb testing.TB, run *exec.Cmd) string {
+	tb.Helper()
+
+	said, err := run.Output()
+	if err != nil {
+		tb.Fatalf("%v: %v", run.Args, err)
+	}
+
+	return string(said)
+}
+
+// served is a house whose devices have a server too. Each test has it at an address of its
+// own, so that none takes the door of another.
+func served(t *testing.T, names ...string) (map[string]*carries, *carrier) {
+	t.Helper()
+
+	const hosts = 254
+
+	of := sha256.Sum256([]byte(t.Name()))
+	address := fmt.Sprintf("127.%d.%d.%d", 1+of[0]%hosts, of[1], 1+of[2]%hosts)
+	free := listen(t, address+":0")
+	there := &carrier{Device: trial.New(t), at: free.Addr().String(), tb: t}
+	there.does = "internal-sftp -d " + there.Folder
+	if err := free.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	pcs, keys := make(map[string]*carries), make([]string, 0, len(names))
+	files := map[string]*device.Device{r2d2: {Address: address, Identity: there.Key}}
+	for name, one := range house(t, names...) {
+		pcs[name] = &carries{pc: one, by: &meet.Carrier{
+			Door: meet.Door{
+				Account: person(t),
+				Port:    int(netip.MustParseAddrPort(there.at).Port()),
+			},
+			Largest: 2 * mebi,
+			Meet:    one.Meet,
+			Way:     func(_ context.Context, to string) bool { return to == address },
+			Room:    history.Room{Largest: 2 * mebi, Memory: 256 * mebi, Time: time.Minute},
+		}}
+		secret := output(t, exec.CommandContext(t.Context(), "age-keygen", "-pq"))
+		trial.Fill(t, one.device.State, map[string]string{opening: secret})
+		pcs[name].by.Opens = pcs[name].key()
+		keys = append(keys, one.device.Key)
+		files[name] = &device.Device{
+			Meets: places()[name].meets, Opens: pcs[name].public(), Person: person(t),
+			Signs: one.device.Key,
+		}
+	}
+	for _, one := range pcs {
+		one.knows(files)
+		one.other, one.server = pcs[desk], there
+	}
+	there.opens(keys...)
+	t.Cleanup(there.closes)
+
+	return pcs, there
+}
+
+// serves becomes the sshd of a server, as its settings make it, with no root to change.
+func serves() error {
+	state := os.Getenv("STATE")
+	options := []string{
+		"AuthorizedKeysFile=" + filepath.Join(state, "known"),
+		"ForceCommand=" + os.Getenv("DOES"),
+		"HostKey=" + filepath.Join(state, "own.pub"), "HostKeyAgent=" + os.Getenv("AGENT"),
+		"PasswordAuthentication=no", "PidFile=none", "StrictModes=no",
+		"Subsystem=sftp internal-sftp", "UsePAM=no",
+	}
+	words := slices.Grow([]string{"sshd", "-i", "-e", "-f", os.DevNull}, 2*len(options))
+	for _, option := range options {
+		words = append(words, "-o", option)
+	}
+	sshd, err := exec.LookPath("sshd")
+	if err != nil {
+		return fmt.Errorf("sshd: %w", err)
+	}
+
+	return fmt.Errorf("sshd: %w", syscall.Exec(sshd, words, os.Environ()))
+}

@@ -388,8 +388,8 @@ func begins(t *testing.T) *entry {
 	system := filepath.Join(folder, "system")
 	desk.Write("flake.nix", "{ }\n")
 	trial.Fill(t, folder, map[string]string{
-		"door/none":                             "",
-		"meets":                                 meets + "\n",
+		"door/none": "",
+		"meets":     meets + "\n", "opens": opening + "\n",
 		"root/proc/net/if_inet6":                "fe80 02 40 20 80 eth0\n",
 		"root/sys/class/net/eth0/carrier":       "1\n",
 		"root/sys/class/net/eth0/device/vendor": "",
@@ -419,7 +419,8 @@ func begins(t *testing.T) *entry {
 			Confined: []string{"--property=User=alice"}, Held: filepath.Join(folder, "held"),
 		},
 		Agent: desk.Agent, Cache: filepath.Join(folder, "cache"), Folder: desk.Folder, Host: "desk",
-		Kept: system, Meets: filepath.Join(folder, "meets"), Person: "alice", Run: t.TempDir(),
+		Kept: system, Meets: filepath.Join(folder, "meets"), Opens: filepath.Join(folder, "opens"),
+		Person: "alice", Run: t.TempDir(),
 		State: desk.State,
 	}
 	if err = os.Mkdir(one.given.Cache, 0o700); err != nil {
