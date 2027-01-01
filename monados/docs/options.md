@@ -1523,7 +1523,7 @@ Host name: the name of its folder\.
 
 
 *Type:*
-string
+string matching the pattern \[\[:alnum:]](\[\[:alnum:]_-]{0,61}\[\[:alnum:]])?
 
 *Declared by:*
  - [contracts/host](../contracts/host)

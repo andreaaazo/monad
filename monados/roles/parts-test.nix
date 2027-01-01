@@ -4,14 +4,34 @@
 
 { lib, onEachRole, ... }:
 let
-  slices =
-    let
-      on = onEachRole (
-        config:
-        lib.attrNames (lib.filterAttrs (_: slice: slice.enable or false) config.monad)
-      );
-    in
-    lib.unique (on.server ++ on.cloud);
+  roles = onEachRole (config: config.monad);
+
+  slices = lib.zipAttrs [
+    roles.cloud
+    roles.server
+  ];
+
+  whole = lib.filterAttrs (_: lib.any (slice: slice.enable or false)) slices;
+
+  isOn =
+    value:
+    (builtins.tryEval (
+      lib.elem true [
+        value
+        (value.enable or false)
+      ]
+    )).value;
+
+  switches = lib.filterAttrs (_: on: on != [ ]) (
+    lib.mapAttrs (
+      _: found:
+      lib.unique (
+        lib.concatMap (
+          slice: lib.filter (name: isOn slice.${name}) (lib.attrNames slice)
+        ) found
+      )
+    ) (removeAttrs slices (lib.attrNames whole))
+  );
 
   read =
     file:
@@ -37,6 +57,45 @@ let
       "vm-test"
     ];
 
+  filesOf = slice: lib.filesystem.listFilesRecursive (../modules + "/${slice}");
+
+  besideIt =
+    file:
+    lib.concatMap
+      (
+        named:
+        let
+          path = dirOf file + "/${lib.last named}";
+        in
+        if !lib.pathExists path then
+          [ ]
+        else if lib.pathIsDirectory path then
+          lib.filesystem.listFilesRecursive path
+        else
+          [ path ]
+      )
+      (
+        lib.filter lib.isList (
+          lib.split "(^|[^.])[.]/([a-z0-9/._-]*[a-z0-9])" (lib.readFile file)
+        )
+      );
+
+  filesInPart = lib.mapAttrs (
+    slice: on:
+    map (node: node.key) (
+      lib.genericClosure {
+        startSet = map (key: { inherit key; }) (
+          lib.filter (
+            file:
+            read file && lib.any (name: lib.hasInfix ".${name}" (lib.readFile file)) on
+          ) (filesOf slice)
+        );
+        operator =
+          { key }: map (key: { inherit key; }) (lib.filter read (besideIt key));
+      }
+    )
+  ) switches;
+
   files = lib.remove ../modules/disks/cards.nix (
     lib.filter read (
       [
@@ -44,11 +103,9 @@ let
         ./cloud.nix
         ./host.nix
         ./server.nix
-        ../modules/power/server.nix
       ]
-      ++ lib.concatMap (
-        slice: lib.filesystem.listFilesRecursive (../modules + "/${slice}")
-      ) slices
+      ++ lib.concatLists (lib.attrValues filesInPart)
+      ++ lib.concatMap filesOf (lib.attrNames whole)
     )
   );
 
@@ -150,6 +207,20 @@ in
       "./modules/firmware/unused.nix" = [ "mellanox" ];
       "./modules/memory/compression.nix" = [ "memorymax" ];
       "./modules/power/server.nix" = [ "amd_pstate" ];
+    };
+  };
+
+  testReadsTheFilesOfEachSliceThatAServerTurnsOnInPart = {
+    expr = lib.mapAttrs (
+      _: found: lib.naturalSort (map (lib.path.removePrefix ../modules) found)
+    ) filesInPart;
+    expected = {
+      folder = [
+        "./folder/door.nix"
+        "./folder/options.nix"
+        "./folder/server.nix"
+      ];
+      power = [ "./power/server.nix" ];
     };
   };
 

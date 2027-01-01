@@ -9,6 +9,23 @@
   machine,
   ...
 }:
+let
+  inherit (lib.trivial) release;
+
+  nextRelease =
+    let
+      year = lib.versions.major release;
+    in
+    if lib.versions.minor release == "05" then
+      "${year}.11"
+    else
+      "${toString (lib.toInt year + 1)}.05";
+
+  refused = field: value: {
+    expr = evaluate { settings.monad.host.${field} = lib.mkForce value; };
+    expectedError.msg = "monad.host.${field}' is not of type";
+  };
+in
 {
   testExampleEvaluates = {
     expr = evaluate { };
@@ -44,6 +61,29 @@
     expectedError.msg = "monad.host.name' is defined multiple times";
   };
 
+  testRefusesAnEmptyName = refused "name" "";
+
+  testRefusesANameThatIsAPath = refused "name" "../x";
+
+  testRefusesANameWithASpace = refused "name" "a b";
+
+  testRefusesANameThatEndsWithAHyphen = refused "name" "a-";
+
+  testRefusesANameOfSixtyFourLetters = refused "name" (
+    lib.strings.replicate 64 "a"
+  );
+
+  testTakesANameOfSixtyThreeLettersAHyphenAndAnUnderscore =
+    let
+      name = "A-1_${lib.strings.replicate 59 "a"}";
+    in
+    {
+      expr =
+        (machine { settings.monad.host.name = lib.mkForce name; })
+        .config.networking.hostName;
+      expected = name;
+    };
+
   testNeedsEveryHostToSayItsKey = {
     expr =
       (lib.evalModules {
@@ -70,11 +110,26 @@
   testRefusesAStateVersionNewerThanNixpkgs = {
     expr = evaluate {
       host = example // {
-        stateVersion = "99.11";
+        stateVersion = nextRelease;
       };
     };
     expectedError.msg = "monad.host.stateVersion' is not of type `NixOS release not newer than the pinned nixpkgs";
   };
+
+  testTakesTheStateVersionOfNixpkgs = {
+    expr = evaluate {
+      host = example // {
+        stateVersion = release;
+      };
+    };
+    expected = "derivation";
+  };
+
+  testRefusesAnEmptyStateVersion = refused "stateVersion" "";
+
+  testRefusesAStateVersionThatIsNoRelease = refused "stateVersion" "foo";
+
+  testRefusesAStateVersionOfAMonthWithNoRelease = refused "stateVersion" "26.04";
 
   testRefusesATimeZoneWithoutItsArea = {
     expr = evaluate {
