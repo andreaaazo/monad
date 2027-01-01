@@ -80,6 +80,9 @@ in
   nodes.installer = {
     imports = [
       (node {
+        "devices/desk.json" = builtins.toFile "desk.json" (
+          builtins.toJSON (import ./device.nix)
+        );
         "people/alice/person.nix" = person { inherit sshKeys; };
         "people/luke/person.nix" = person {
           inherit sshKeys;
