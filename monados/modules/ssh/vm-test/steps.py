@@ -18,6 +18,17 @@ WAIT = dt.timedelta(seconds=60)
 HOST_KEY = "/persist/keys/ssh_host_ed25519_key"
 PASSWORDS = "/persist/passwords"
 TYPED = "trial"
+SEEN = "When Somebody Saw a Password or a Passphrase"
+TYPED_HERE = 6
+TYPED_BY = {
+    "test-disks-passphrase": (
+        "head -c ",
+        "sudo blkid ",
+        "sudo cryptsetup -v open ",
+        "sudo cryptsetup -v luksChangeKey ",
+        "sudo systemd-cryptenroll ",
+    ),
+}
 NEXT = "renewed"
 MISTYPED = "renewde"
 QUIET = (
@@ -331,12 +342,27 @@ def expect_a_new_password(new: NewPassword) -> None:
     type_at(server, "1", ("exit", r"\$"), ("exit", "login:"))
 
 
+def typed_here(readme: str, person: str) -> list[str]:
+    commands = written(readme, SEEN, {"<person>": person, "<disk>": "DISK"})
+    for test, starts in TYPED_BY.items():
+        for start in starts:
+            left = [it for it in commands if not it.startswith(start)]
+            if len(left) != len(commands) - 1:
+                message = (
+                    f"{test} types one {start!r}, and not as many: {commands}"
+                )
+                raise AssertionError(message)
+            commands = left
+    if len(commands) != TYPED_HERE:
+        message = f"no test types each of these, or one is gone: {commands}"
+        raise AssertionError(message)
+    return commands
+
+
 def change_the_password(
     server: QemuMachine, clients: Clients, readme: str
 ) -> None:
-    section = "When Somebody Saw a Password or a Passphrase"
-    commands = written(readme, section, {"<person>": clients.person})
-    new = NewPassword(server, clients, commands[:6])
+    new = NewPassword(server, clients, typed_here(readme, clients.person))
     expect_a_cut_to_leave_a_password(new)
     expect_a_new_password(new)
 
