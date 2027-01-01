@@ -111,7 +111,7 @@ func TestOnlyItsOwnerLocksAnInput(t *testing.T) {
 	desk.looks()
 	const why = "the folder does not evaluate: flake.lock does not match flake.nix"
 	if said := desk.looks(); len(said) != 1 || said[0].Text != "The change of "+lock+
-		" stays here: "+why+". Once it is as you want it, type: nh os switch" {
+		" stays here: "+why+". Type: nh os switch" {
 		t.Errorf("desk says %+v", said)
 	}
 	desk.tells(bed, desk.signs(shared))
