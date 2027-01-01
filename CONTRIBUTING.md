@@ -283,6 +283,17 @@ The table of a benchmark is in the summary of its run, or in the log when it is 
 samples stay 90 days in the artifact `<name>-run-<attempt>` of that run: `run.json`, or
 `run.json.red` when it is red; one that stops before its last measure leaves none.
 
+**monadOS Compare**, started by hand, measures a change before its merge: a benchmark of two
+pushed commits, one after the other on one runner, a runner a pair, the first turned at each
+pair. The same commit twice measures the noise; under six pairs nothing is clear.
+
+```bash
+gh workflow run monados-compare.yml -f benchmark=boot -f base=<hash> -f head=<hash> -f pairs=6
+```
+
+Its table is in the summary and in the log of its job `Compare`; each run, with its log, stays 90
+days in the artifact `<benchmark>-pair-<pair>-<attempt>`. It changes no history.
+
 <!-- map: ci -->
 
 ```mermaid
@@ -329,6 +340,15 @@ flowchart TD
         monados_benchmarks_propose["Propose the result"]
     end
     monados_benchmarks_measure --> monados_benchmarks_propose
+
+    subgraph monados_compare ["monadOS Compare: by hand"]
+        monados_compare_list["List the pairs<br/>task compare:run"]
+        monados_compare_measure["Measure<br/>task compare:run"]
+        monados_compare_table["Compare<br/>task compare:table"]
+    end
+    monados_compare_list --> monados_compare_measure
+    monados_compare_list --> monados_compare_table
+    monados_compare_measure --> monados_compare_table
 
     subgraph monados_release_token ["monadOS Release Token: after a merge that changes .github/workflows/monados-release-token.yml or .github/workflows/monados-release.yml"]
         monados_release_token_alert["Alert"]
@@ -458,6 +478,9 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS with its speed judged: re-run or fix the red one, then start monadOS Release by hand. "`stable` stays behind": every green commit after it waits for a run that judges its speed, or that takes away a red of `disks-server`: cure that red first. Then, on the run it names, re-run only Benchmark (disks-server) / Measure |
 | Publish the release and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. "`main` no longer holds these": wait for a newer green commit. Once fixed, start monadOS Release by hand |
 | Take the token of monad-release, in the monadOS Release Token workflow | its log | permission not granted: accept it where `monad-release` is installed, after adding it to the App if none waits. Refused key: renew it in its environment |
+| List the pairs, in the monadOS Compare workflow | `task compare:run -- --list <benchmark> <base> <head> <pairs>` in `monados/` | the message names the input to correct. "No commit of this clone": push the branch that holds it, and start it again |
+| Measure, in the monadOS Compare workflow | `task compare:run -- <benchmark> <base> <head> 1 <new folder>` in `monados/` | "measured nothing": the log of that commit, above or in the artifact of the pair, says where its benchmark stopped. "Re-run failed jobs" adds the pair to the others |
+| Compare, in the monadOS Compare workflow | `task compare:table -- <folder of the artifacts> <pairs>` in `monados/` | no pair has both runs: read the red Measure first |
 | Compare, in the Settings workflow | `task settings:check`, as the owner | "GitHub did not return": give the App read access to it, never write; if only write shows it, make `--read-only` of `scripts/settings` skip it |
 | Time servers, in the Settings workflow | `task clocks:check` in `monados/` | "no longer an address": in `monados/modules/network/clocks.json` write the new one, of the same family, that passes the command of the message. "no answer": change nothing, the next run asks again; for days, put another resolver in `monados/scripts/clocks/check` |
 | Renovate, in the Renovate workflow | its log | token of `monad-deps` refused: its key or its installation changed; renew them. While red, its issue gets a comment at each run |
