@@ -45,21 +45,21 @@ func TestWhatNobodyReadIsTheLastWord(t *testing.T) {
 	}{
 		{"before the yes", "stopped: nothing is changed\nlap is in: true\n", []string{""}},
 		{
-			"at the yes", stays + "\n" + saidToNone + outNow + "To bring its machine back, type in " +
-				"FOLDER: git restore --source=CHANGE~1 --staged --worktree hosts/lap\n\n" + told,
+			"at the yes", saidToNone + outNow + "To bring its machine back, type in FOLDER: git " +
+				"restore --source=CHANGE~1 --staged --worktree hosts/lap\n\n" + stays + "\n" + told,
 			[]string{yesNow},
 		},
-		{"at the day", updateIt + saidToNone + nowThese + "\n" + told, []string{yesNow, day}},
+		{"at the day", saidToNone + nowThese + "\n" + updateIt + told, []string{yesNow, day}},
 		{
 			noHistory, saidToNone + "\nIt may still enter vader, until you do \"Update a Server\" of " +
 				"README.md for each.\n\n" + told, []string{yesNow, day},
 		},
 		{
-			secrets, "a key that is out still opens the secrets of people/alice/owner.pub. To take " +
-				"it off, type in FOLDER: nix run path:.#secrets -- sync <copy of the key>\n" +
-				updateIt + saidToNone + "\nA key that is out still opens these secrets. Whoever has " +
-				"it keeps what it could read, so once it is off write a new value for each:\n  " +
-				secret + ": home, work\n" + nowThese + "\n" + told, []string{yesNow, day},
+			secrets, saidToNone + "\nA key that is out still opens these secrets. Whoever has it " +
+				"keeps what it could read, so once it is off write a new value for each:\n  " +
+				secret + ": home, work\n" + nowThese + "\na key that is out still opens the secrets " +
+				"of people/alice/owner.pub. To take it off, type in FOLDER: nix run path:.#secrets " +
+				"-- sync <copy of the key>\n" + updateIt + told, []string{yesNow, day},
 		},
 	} {
 		if said := leavesAfter(t, test.story, test.asks); said != test.want {

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How a device goes out
 
-`sudo monad-folder put-out <name>`, for a lost PC, a stick or a server (ADR 0240). With no name it lists them.
+`sudo monad-folder put-out <name>`, for a lost PC, a stick or a server (ADR 0240).
 
 | Part | What it does |
 | --- | --- |
@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `internal/look/out.go` | the change, with a history or none; by which one a device went; what changed since a day |
 | `internal/data/` | the files of data, read and written by Nix, and the plan of the secrets |
 | `internal/device/kind.go` | what a device is, also when its file does not read |
-| `vm-test/put-out.{nix,py,exp}` | `folder-put-out`: a PC, one that is lost, a server |
+| `vm-test/put-out.{nix,py,exp}` | `folder-put-out`: a PC, one that is lost, a server whose build is a stand-in |
 
 ## What goes
 
@@ -60,12 +60,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `nh os test`, then `nh os switch`. nh gives `NH_SSHOPTS` to Nix as it is, so no
   option holds a space, and wants an IPv6 address in brackets (`remote.rs`).
 - Left alone is one that runs and keeps what the folder makes. Only its greeting says that it stays. One that fails, or that a stop
-  leaves, is named at the end, with what nobody read, and it exits 1: with `2>&1 | tee` only that tells.
+  leaves, is named at the end. Once a line was refused, what it said comes again there, with exit 1 (`2>&1 | tee`: by `PIPESTATUS`
+  alone), but a question or what `updates` printed: a second run points to the greeting.
 - The owner then restarts it, confirms, and deletes the older versions, which let the lost key in.
-- With no history yet nothing is updated.
 
 ## Open points
 
-- `folder-put-out` builds on its server a stand-in around a real activation.
 - A key that only the agent of the owner holds does not enter: ssh reads `~/.ssh` alone in the unit.
 - A clock that was behind, but not behind the last entry, no rule on that log sees.

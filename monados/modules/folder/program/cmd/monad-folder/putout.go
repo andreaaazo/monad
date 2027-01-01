@@ -64,14 +64,14 @@ func putOut(ctx context.Context, given *settings) error {
 	return given.expels(ctx, bufio.NewReader(os.Stdin), os.Stdout)
 }
 
-// expels goes on from where the last time stopped: what is done already is not asked. What nobody
-// read is its last word.
+// expels goes on from where the last time stopped: what is done already is not asked. At its end it
+// says again what nobody read.
 func (given *settings) expels(
 	ctx context.Context, hears io.Reader, says io.Writer,
 ) (err error) {
 	signal.Notify(make(chan os.Signal, 1), syscall.SIGPIPE)
 	one := &exit{given: given, hears: hears, parting: &parting{}, says: says}
-	defer func() { err = errors.Join(err, one.unread()) }()
+	defer func() { err = errors.Join(one.unread(), err) }()
 	if len(given.names) > 0 {
 		one.name = given.names[0]
 	}
@@ -495,7 +495,7 @@ func (one *exit) rounds(ctx context.Context, servers []string) error {
 		err = one.prints("\nNow the servers that may still let it in: ",
 			strings.Join(servers, ", "), ".\n")
 	}
-	if len(one.lost) > 0 {
+	if err == nil && len(one.lost) > 0 {
 		return one.again()
 	}
 	if err == nil {
