@@ -583,12 +583,15 @@ func TestAServerThatStandsStillStopsNoOther(t *testing.T) {
 
 	pcs, server := served(t, desk, lap)
 	other := pcs[desk].beside(server)
-	other.does = "sleep 60"
+	reached := other.stands()
 	ctx, stop := context.WithTimeout(t.Context(), 8*time.Second)
 	defer stop()
 
 	if err := pcs[desk].by.Round(ctx); err != nil {
 		t.Fatal(err)
+	}
+	if _, err := os.Stat(reached); err != nil {
+		t.Errorf("no server stood still: %v", err)
 	}
 	if found := server.names(); len(found) != 1 {
 		t.Fatalf("after one that stands still the other holds %v", found)

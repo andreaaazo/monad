@@ -5,6 +5,7 @@
 {
   imports = [
     ./account.nix
+    ./last-login.nix
     ./options.nix
     ./privileges.nix
   ];

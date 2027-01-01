@@ -394,6 +394,17 @@ func (server *carrier) refuses(one *carries) {
 	}
 }
 
+// stands is a server that lets a device in and never answers, and a file that is there from then
+// on. Its shell does it alone: in a build it finds no program.
+func (server *carrier) stands() string {
+	server.tb.Helper()
+
+	reached := filepath.Join(server.tb.TempDir(), "reached")
+	server.does = ": >'" + reached + "'; read never"
+
+	return reached
+}
+
 // ago is a record as it was made some time before.
 func ago(what map[string]any, passed time.Duration) map[string]any {
 	moved := make(map[string]any, len(what))
@@ -480,12 +491,12 @@ func served(t *testing.T, names ...string) (map[string]*carries, *carrier) {
 
 // endsAt is a round that ends once a file is there, which it takes away: by a stop, or for want
 // of time.
-func endsAt(t *testing.T, file string, why error) context.Context {
-	t.Helper()
+func endsAt(tb testing.TB, file string, why error) context.Context {
+	tb.Helper()
 
-	ends := &ending{Context: t.Context(), done: make(chan struct{}), why: why}
+	ends := &ending{Context: tb.Context(), done: make(chan struct{}), why: why}
 	go func() {
-		for t.Context().Err() == nil {
+		for tb.Context().Err() == nil {
 			if os.Remove(file) == nil {
 				close(ends.done)
 
@@ -555,9 +566,7 @@ func faults() map[string]fault {
 			one.rounds()
 		}, neverLeft},
 		"a server that stands still": {func(one *carries, server *carrier, _ string) {
-			server.does = "sleep 60"
-			still, end := context.WithTimeout(one.tb.Context(), 3*time.Second)
-			defer end()
+			still := endsAt(one.tb, server.stands(), context.DeadlineExceeded)
 			if err := one.by.Round(still); !errors.Is(err, context.DeadlineExceeded) {
 				one.tb.Errorf("the round ends with %v", err)
 			}

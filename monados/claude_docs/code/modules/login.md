@@ -69,10 +69,8 @@ Why: ADRs 0150, 0206, 0262.
 
 ## Open points
 
-- `Last login`, of sshd, is the last one with a terminal (`mm_answer_pty`, 10.6p2; read, not tried): one that asked for
-  none stays unseen.
+- `Last login`, of sshd, does not show every login: `claude_docs/code/modules/login/last.md`.
 - A disk that hangs for real is not tried. In state `D` `monad-boot` holds the login.
-- On its own screen `~/.hushlogin` hides that line, not the greeting (`PAM_SILENT`, `login.c`).
 - While a set is not whole, one read too long ago is not named.
 - A USB network card that is out stays on the screen until a restart.
 - `sudo --login` shows nothing again.
