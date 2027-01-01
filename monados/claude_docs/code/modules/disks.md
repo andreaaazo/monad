@@ -166,7 +166,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `task bench:disks`, 30 minutes, formats each disk by `layout.nix`, without
   `enrollRecovery`. It measures:
   - space, writes and reads of the programs: `compress=zstd:1`;
-  - game: no compression on `@gaming`, the sectors and the queues of LUKS;
+  - game: no compression on `@gaming`;
   - written by reading: `noatime`;
   - VM image after random writes: no copy-on-write on `@vms`;
   - game save after random writes, HDD: `autodefrag`;
@@ -175,8 +175,8 @@ What the layouts share, and the one of a workstation. Its parts:
 - The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
 - The NVMe is memory, slow the first time it is written: each disk is emptied before a format. Of 32 rows in CI, ten
   had a slow first round, and none has.
-- It fails past `LIMITS`, or when a laptop writes at random less than 1.2 times the default (worst of
-  44 runs, 1.37).
+- It fails past `LIMITS`, or under `AT_LEAST`: the random writes of a laptop (worst of 76 runs, 1.35), a
+  game left whole, which its space hardly tells (simulated).
 - `task bench:disks-server`, 30-82 minutes: the server. An HDD is throttled
   only while measured, and each LUKS has one quick key, that of the tests:
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone

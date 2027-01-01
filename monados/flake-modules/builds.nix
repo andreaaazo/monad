@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  config,
   flake-parts-lib,
   lib,
   withSystem,
@@ -58,7 +59,7 @@ in
   config = {
     flake.lib.builds = import ../tests/builds.nix {
       inherit lib;
-      builds = withSystem "x86_64-linux" ({ config, ... }: config.builds);
+      builds = withSystem (lib.head config.systems) ({ config, ... }: config.builds);
     };
 
     perSystem = { config, ... }: {
