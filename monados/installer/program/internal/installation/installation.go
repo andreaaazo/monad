@@ -51,6 +51,7 @@ const (
 	repairAction  = "repair"
 
 	lookStep          = "look at the disks"
+	findAgainStep     = "find the disks again"
 	biosStep          = "say that BIOS started it"
 	checkFirmwareStep = "check the keys of the firmware"
 	checkHostStep     = "check that the host is a real one"
@@ -69,6 +70,7 @@ const (
 	completeHostStep  = "complete the host file"
 	enrollKeysStep    = "enroll the keys of the boot"
 	askPasswordStep   = "ask for the password"
+	askPassphraseStep = "ask for the passphrase of the disks"
 	buildStep         = "build the system"
 	evaluateStep      = "check the host"
 	installStep       = "install the system"
@@ -98,7 +100,7 @@ It finds the files of this host in %[2]s, until this machine turns off.
 %[3]s`
 
 const (
-	lastKeys     = "Of the recovery keys, only those that the last run shows open its disks."
+	lastKeys     = "Only the passphrase and the recovery keys of the last run open its disks."
 	lastRecovery = "The next run shows another recovery passphrase: only the last one opens them."
 )
 
@@ -154,6 +156,7 @@ type job struct {
 	hidden     string
 	host       string
 	partition  string
+	passphrase string
 	system     string
 	user       string
 	identity   string
@@ -256,8 +259,9 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			step{name: "check the USB stick", run: todo.checkStick},
 			step{name: loadKeysStep, run: todo.loadKeys},
 			step{name: askPasswordStep, run: todo.askPassword},
+			step{name: askPassphraseStep, run: todo.askPassphrase},
 			step{name: "give the recovery passphrase", run: todo.onServer(todo.givePassphrase)},
-			step{name: "find the disks again", run: todo.findDisks},
+			step{name: findAgainStep, run: todo.findDisks},
 			step{name: "read both ends of each disk", run: todo.onServer(todo.readEnds)},
 			step{name: confirmStep, run: todo.confirm},
 			step{name: "write the key on the USB stick", run: todo.onServer(todo.writeStick)},

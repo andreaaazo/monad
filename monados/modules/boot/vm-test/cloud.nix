@@ -91,7 +91,8 @@ in
         memory.enable = true;
         nix = {
           enable = true;
-          tools = false;
+          folder = false;
+          leftovers = true;
         };
       };
 

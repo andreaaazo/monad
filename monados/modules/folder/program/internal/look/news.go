@@ -24,9 +24,13 @@ import (
 const (
 	running = "runs.json"
 
-	// Less would else obey what a file holds: a color hides a line, and a backspace takes away
-	// the letters before it. Git would call a file that says so binary.
-	reads = "git diff --text " + history.Runs + " | less -+R -U"
+	// Less is how the owner reads what another device wrote. It would else obey what a file holds:
+	// a
+	// color hides a line, and a backspace takes away the letters before it.
+	Less = " | less -+R -U"
+
+	// Git would call a file that says so binary.
+	reads = "git diff --text " + history.Runs + Less
 	types = "nh os switch"
 )
 

@@ -60,6 +60,7 @@ in
         "service.nix"
         "wide.json"
         "wide.nix"
+        "without-a-role.nix"
       ];
     };
   };

@@ -4,8 +4,10 @@
 
 {
   coreutils,
+  mounts ? "/proc/self/mountinfo",
   systemd,
   util-linux,
+  volumes ? "/sys/fs/btrfs",
   writeShellApplication,
 }:
 writeShellApplication {
@@ -38,13 +40,14 @@ writeShellApplication {
     }
 
     if hear "$services"; then
-      count=0 units=""
-      while read -r unit _; do
+      count=0 units="" means=""
+      while read -r unit _ _ _ meaning; do
         [[ -n $unit ]] || continue
         count=$((count + 1))
         printf -v units '%s %q' "$units" "$unit"
+        printf -v means '%s\n  %s: %s' "$means" "$unit" "$meaning"
       done <<<"$said"
-      ((count == 0)) || tell "services: $count failed. To read why, run systemctl status --$units"
+      ((count == 0)) || tell "services: $count failed. To read why, run systemctl status --$units$means"
     else
       tell "services: not known, for systemd did not answer. To look, run systemctl --failed"
     fi
@@ -79,6 +82,30 @@ writeShellApplication {
       esac
     done
     [[ -z $unread ]] || tell "space: not known, for a file system did not answer. To look, run df --human-readable"
+
+    for mount in "''${@:2}"; do
+      disk="" options="" counted="" damaged=""
+      while read -r _ _ _ _ at _ rest; do
+        [[ $at != "$mount" ]] || read -r _ disk options <<<"''${rest#*- }"
+      done <${mounts}
+      [[ -z $disk ]] || disk=$(basename -- "$(realpath --canonicalize-missing -- "$disk")")
+      for held in ''${disk:+${volumes}/*/devices/"$disk"}; do
+        for counters in "''${held%/devices/*}"/devinfo/*/error_stats; do
+          [[ -e $held && -r $counters ]] || continue
+          while read -r _ count; do
+            counted=yes
+            [[ $count == 0 ]] || damaged=yes
+          done <"$counters"
+        done
+      done
+      if [[ $options == ro || $options == ro,* ]]; then
+        tell "disk: $mount is read-only, so nothing new is kept and no command above ends well. To read why, run sudo dmesg --level=emerg,alert,crit,err; then restart the server, at its console"
+      elif [[ -n $damaged ]]; then
+        tell "disk: $mount had errors. To mend it, run sudo btrfs scrub start -B $mount && sudo btrfs device stats --reset $mount; when it ends in an error, sudo journalctl --grep=BTRFS names the files that are lost: do \"The Disk of a Server in the Cloud Had Errors\" of installer/README.md"
+      elif [[ -z $counted ]]; then
+        tell "disk: not known, for the kernel counts no errors of $mount. To look, run sudo btrfs device stats $mount"
+      fi
+    done
 
     printf '%s' "''${told:-services, clock, space: no fault$'\n'}"
   '';

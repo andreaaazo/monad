@@ -169,11 +169,9 @@ in
           facter = ./wide.json;
           recipient = secrets + "/key.pub";
           role.server.disks = {
-            alone = false;
             disks = lib.attrValues disks;
             fastStack = "btrfs";
             partner = null;
-            partnerSize = null;
             inherit (servers) stick;
             systemSize = 512;
           };

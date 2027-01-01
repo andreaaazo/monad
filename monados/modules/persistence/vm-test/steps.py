@@ -12,9 +12,17 @@ ACTIVATED = (
     "journalctl --boot --unit=initrd-nixos-activation.service --output=cat"
 )
 CLOSED = "root:root 700"
+COLLECTING = "systemctl list-units --no-legend 'systemd-coredump@*' | grep ."
+CRASH = "({}) of user {} terminated abnormally with signal 11/SEGV"
+CRASHES = (
+    "journalctl --all --output=export"
+    " | grep --text --only-matching --extended-regexp"
+    r" 'token-in-the-[a-z]+|\(\S+\) of user [0-9]+ terminated.*/[A-Z]+'"
+)
 FAILED = 4
 IDENTITY = "cat /etc/machine-id"
 INSTALLED = "nixos-enter --root {} --system {} --command true 2>&1"
+MEMORIES = "find / /var/lib/systemd/coredump -maxdepth 1 -type f -name '*core*'"
 SWITCH = "/run/current-system/bin/switch-to-configuration test"
 SWITCHES = 2
 
@@ -51,11 +59,7 @@ def expect_activation(said: str, *failures: str) -> None:
 def expect_an_installation(machine: QemuMachine, directory: str) -> None:
     kept = f"persist{directory}"
     system = machine.succeed("readlink /run/current-system").strip()
-    failures = (
-        "monad-persistence",
-        "createPersistentStorageDirs",
-        "persist-files",
-    )
+    failures = ("monad-persistence", "createPersistentStorageDirs")
     for root, make, failed in (
         ("/new", "mkdir persist", ()),
         ("/again", f"mkdir --parents {kept} && chmod 750 {kept}", ()),
@@ -77,6 +81,26 @@ def expect_an_installation(machine: QemuMachine, directory: str) -> None:
             f"/again/{kept}": "root:root 750",
         },
     )
+
+
+def crash(machine: QemuMachine, *people: str) -> None:
+    for person in people:
+        machine.fail(f"systemctl start crasher@{person}.service")
+        machine.wait_until_fails(COLLECTING, timeout=30)
+    memories = machine.succeed(MEMORIES).split()
+    if memories:
+        message = f"the memory of a crashed program is in {memories}"
+        raise AssertionError(message)
+
+
+def expect_only_the_names_of_the_crashed(
+    machine: QemuMachine, *people: str
+) -> None:
+    users = [machine.succeed(f"id --user {name}").strip() for name in people]
+    found = machine.succeed(CRASHES).splitlines()
+    if found != [CRASH.format("crasher", user) for user in users]:
+        message = f"the journal holds of the crashed programs: {found}"
+        raise AssertionError(message)
 
 
 def expect_after_a_reboot(machine: QemuMachine, *directories: str) -> None:
@@ -128,7 +152,6 @@ def main(
             "/persist/var": root,
             "/persist/var/lib": root,
             f"/persist{directory}": root,
-            "/persist/var/lib/seed": root,
             "/persist/home": root,
             state: f"{own} 755",
         },
@@ -146,9 +169,11 @@ def main(
         f"chmod 750 {state}",
         f"chmod 755 {kept} {home}/{private}",
     )
+    crash(machine, "root", person)
     expect_after_a_reboot(
         machine, directory, f"{home}/{private}", f"{home}/.local/state"
     )
+    expect_only_the_names_of_the_crashed(machine, "root", person)
     expect_folders(machine, {state: f"{own} 750", **closed})
     expect_home_of(machine, person, "after a reboot")
 
