@@ -25,7 +25,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 | `keys.nix` | what may weaken a key (ADR 0143) |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
 | `pieces.nix` | each piece of a test is listed; its steps, each name once: `scripts/test/test_slice.py` |
-| `sizes.*`, `sizes-test.nix` | what a host may weigh, by its role (`claude_docs/code/tests/vm.md`) |
+| `sizes.*`, `sizes-test.nix` | what a host may weigh, by its role (`claude_docs/code/tests/size.md`) |
 | `typed.py`, `typed.exp` | who types a README's commands (`claude_docs/code/modules/boot/remote.md`), or enters a server |
 | `greetings.py`, `greetings-test.nix` | a login whose greeting dies (`claude_docs/code/modules/login.md`) |
 | `limited.nix`, `limited-test.nix`, `limits.nix`, `jobs.json` | the limit of each test in a machine: `claude_docs/code/tests/limits.md` |
