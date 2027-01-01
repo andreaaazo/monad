@@ -47,7 +47,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - It holds the people of its owner's folder, what their machines chose (ADR 0237), `iso-<host>` that host too, with the secrets it names (ADR 0196), and the code apart, read by
   `--override-input monad`, at its commit. The references have that commit too: the ISO cannot build another
   `nixos-version`, for lack of `installShellFiles` (trial).
-- No untracked file of the code is in it, nor `../armorer/.ai-docs` (`claude_docs/code/flake.md`). Past
+- No untracked file of the code is in it, nor the folders that leave the archives (`claude_docs/code/flake.md`). Past
   64 MiB of repo no ISO builds and `test:unit` is red, naming the largest folders (ADR 0159).
 - `zstd` 6: 2.4 GiB. Of 621 MiB (measured, no benchmark): 11% more to read than `xz`, 0.8 s
   of CPU to open, not 7, 1/63 to write. nixpkgs' 19 saves 5%, for 23 times the CPU.
