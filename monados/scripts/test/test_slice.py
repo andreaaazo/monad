@@ -20,6 +20,7 @@ READS_THE_DRIVER = re.compile(
     r"""(?:(?<!SSH = \(\n {4})["']|&&|;) ?(?:\w+=\S+ )*"""
     r"(?:ssh|\{SSH\}) (?!-n |').*"
 )
+TYPES_AT_ONCE = re.compile(r"(?<![\w-])-(?:\w*tt|t\W+-t)(?!\w)|\bRequestTTY\b")
 READERS = {
     f"{area}/vm-test/steps.py"
     for area in ("core", "installer", "modules/boot", "modules/disks")
@@ -241,6 +242,31 @@ class EachStepRuns(unittest.TestCase):
                 text = file.read_text(encoding="utf-8")
                 self.assertEqual(READS_THE_DRIVER.findall(text), [])
 
+    def test_who_enters_a_server_waits_for_its_prompt(self) -> None:
+        for file in (*FILES, *sorted(MODULE.glob("**/vm-test/*.nix"))):
+            with self.subTest(file=str(file.relative_to(MODULE))):
+                text = file.read_text(encoding="utf-8")
+                self.assertEqual(TYPES_AT_ONCE.findall(text), [])
+
+    def test_a_terminal_asked_of_ssh_is_told_from_other_words(self) -> None:
+        for text in (
+            'enter_pair(ssh, key, "-tt", "exit")',
+            'run(f"echo exit | {SSH} -tt {host}")',
+            "    ssh -F none -qtt server\n",
+            "    ssh server -tt\n",
+            '(ssh, "-t", "-t", host)',
+            '"-o", "RequestTTY=force"',
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(len(TYPES_AT_ONCE.findall(text)), 1)
+        for text in (
+            "at_login(SSH, host, heard)",
+            "ssh-keygen -q -t ed25519 -C '' --attach",
+            "run(f'{SSH} -n {host} true')",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(TYPES_AT_ONCE.findall(text), [])
+
     def test_an_ssh_that_reads_the_driver_is_told_from_the_others(
         self,
     ) -> None:
@@ -249,7 +275,6 @@ class EachStepRuns(unittest.TestCase):
             "    options = SSH.removeprefix('ssh ')",
             '    run(f"ssh -n {QUIET} {host}")',
             '    run(f"{SSH} -n {host}")',
-            '    run(f"echo exit | {SSH} -tt {host}")',
         )
         reads = (
             '"ssh -F none host")',
