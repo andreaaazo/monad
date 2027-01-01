@@ -98,6 +98,31 @@ func TestTakesEachFileOfTheFolder(t *testing.T) {
 	}
 }
 
+// TestIsLeftNamesWhatHereLeavesOut is the same name asked of both.
+func TestIsLeftNamesWhatHereLeavesOut(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	names := []string{
+		".monad-folder-1", ".monad-folder-5/inside", "Copied", "copied/deep/inside", "copied2",
+		"deep/.monad-folder-2/in/side",
+		"deep/a.monad-folder-3", "deep/copied/inside", "devices/.monad-folder-4.json",
+		"devices/.monad-folder", ".monad-folders/inside",
+	}
+	for _, name := range names {
+		device.Write(name, "one\n")
+	}
+	files, err := kept.Files(t.Context(), here(t, kept))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range names {
+		if slices.Contains(files, name) == history.IsLeft(name) {
+			t.Errorf("%s: a look and IsLeft say otherwise", name)
+		}
+	}
+}
+
 // TestRefusesWhatIsNoPlainFile is a link, a pipe and a clone, which another device could not
 // have.
 func TestRefusesWhatIsNoPlainFile(t *testing.T) {
