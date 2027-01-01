@@ -23,6 +23,8 @@ const (
 		"\nIt waits for what still runs there, then begins from the first question, and shows" +
 		" another\npassphrase. Keep every paper until it says Done: what opens the disk is the" +
 		" last passphrase that\nwas shown before you typed trial."
+	toTheStick = "run:\n     nix --extra-experimental-features 'nix-command flakes'" +
+		" run path:.#copy -- STICK\n"
 	erasedThere = "What the disk of the server held is lost, and nothing starts from it\nyet." +
 		beginsAgain
 	publicKey  = "age1pq1there\n"
@@ -68,6 +70,7 @@ func TestInstallCloudGoesFromTheQuestionsToTheRestart(t *testing.T) {
 		"leave the menu that it shows\n   first. When it asks",
 		"3. Keep the folder where you ran this: you update trial from it.",
 		"in no public repository.",
+		"4. Copy that folder again to the stick", "else mends trial. In", toTheStick,
 	} {
 		if said := human.said[len(human.said)-1]; !strings.Contains(said, told) {
 			t.Errorf("InstallCloud() does not end with %q:\n%s", told, said)
