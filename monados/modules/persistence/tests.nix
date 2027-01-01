@@ -19,8 +19,6 @@ let
       private = lib.mkForce [ ];
     };
   };
-
-  inherit (machine (home ".local/share/nvim")) config;
 in
 {
   testRefusesAFileInEtc = {
@@ -105,18 +103,110 @@ in
     expectedError.msg = "monad.persistence.users.alice.private.* is not of type";
   };
 
-  testGivesTheUserBothSidesOfEveryParentOfADirectory = {
-    expr = lib.mapAttrs (
-      _: line: line.d.user
-    ) config.systemd.tmpfiles.settings.persistence-users;
+  testRefusesAKeptDirectoryInsideAnother = {
+    expr = evaluate {
+      settings.monad.persistence.users.alice = {
+        directories = lib.mkForce [ ".local/state" ];
+        private = lib.mkForce [ ".local/./state/keys" ];
+      };
+    };
+    expectedError.msg = "monad.persistence cannot bind /home/alice/.local/state/keys: list each folder of a home in monad.persistence.users, none inside another";
+  };
+
+  testRefusesAKeptDirectoryInsideAPrivateOne = {
+    expr = evaluate {
+      settings.monad.persistence.users.alice = {
+        directories = lib.mkForce [ ".local/state/keys" ];
+        private = lib.mkForce [ ".local/state" ];
+      };
+    };
+    expectedError.msg = "monad.persistence cannot bind /home/alice/.local/state/keys: list";
+  };
+
+  testRefusesADirectoryOfTheSystemInAHomeThatKeepsNothing = {
+    expr = evaluate {
+      settings = {
+        monad.persistence.directories = [ "/home/bob/trial" ];
+        users.users.bob.isNormalUser = true;
+      };
+    };
+    expectedError.msg = "monad.persistence cannot bind /home/bob/trial: list";
+  };
+
+  testRefusesADirectoryOfTheSystemInAHome = {
+    expr = directory "/home/alice/trial";
+    expectedError.msg = "monad.persistence cannot bind /home/alice/trial: list";
+  };
+
+  testRefusesAHomeAsADirectoryOfTheSystem = {
+    expr = directory "/home/alice";
+    expectedError.msg = "monad.persistence cannot bind /home/alice: list";
+  };
+
+  testRefusesADirectoryOfTheSystemAboveAHome = {
+    expr = directory "/home";
+    expectedError.msg = "monad.persistence cannot bind /home: list";
+  };
+
+  testRefusesAPathWithAnEmptyPart = {
+    expr = directory "/home//alice/trial";
+    expectedError.msg = "monad.persistence.directories.*is not of type .absolute path in its shortest form";
+  };
+
+  testRefusesAPathThatGoesBack = {
+    expr = directory "/home/bob/../alice/trial";
+    expectedError.msg = "monad.persistence.directories.*is not of type .absolute path in its shortest form";
+  };
+
+  testRefusesAFileOfTheSystemInAHome = {
+    expr = evaluate { settings.monad.persistence.files = [ "/home/alice/trial" ]; };
+    expectedError.msg = "monad.persistence cannot bind /home/alice/trial: list";
+  };
+
+  testAcceptsDirectoriesSideBySideWhoseNamesStartAlike = {
+    expr = evaluate {
+      settings.monad.persistence = {
+        directories = [ "/home/alice-trial" ];
+        users.alice = {
+          directories = lib.mkForce [
+            ".local/state"
+            ".local/state-trial"
+          ];
+          private = lib.mkForce [ ".local/share" ];
+        };
+      };
+    };
+    expected = "derivation";
+  };
+
+  testGivesThePersonNoParentOfAKeptDirectory = {
+    expr = onEachRole (
+      config:
+      lib.concatMap (
+        lines:
+        lib.concatLists (
+          lib.mapAttrsToList (
+            path: types:
+            lib.optionals (lib.hasPrefix "/persist/home" path) (
+              lib.mapAttrsToList (
+                type: line: "${type} ${path} ${line.mode} ${line.user}"
+              ) types
+            )
+          ) lines
+        )
+      ) (lib.attrValues config.systemd.tmpfiles.settings)
+    );
     expected = {
-      "/home/alice/.local" = "alice";
-      "/home/alice/.local/share" = "alice";
-      "/home/alice/.local/share/nvim" = "alice";
-      "/persist/home/alice" = "alice";
-      "/persist/home/alice/.local" = "alice";
-      "/persist/home/alice/.local/share" = "alice";
-      "/persist/home/alice/.local/share/nvim" = "alice";
+      cloud = [ ];
+      server = [ ];
+      workstation = [
+        "d /persist/home/alice 0700 root"
+        "d /persist/home/alice/.local 0700 root"
+        "d /persist/home/alice/.local/state 0700 root"
+        "d /persist/home/alice/.local/state/home-manager - alice"
+        "d /persist/home/alice/.local/state/wireplumber - alice"
+        "d /persist/home/alice/.ssh 0700 alice"
+      ];
     };
   };
 
@@ -137,44 +227,88 @@ in
           ;
       in
       {
-        bound = lib.mapAttrs (
-          _: user: map (directory: directory.dirPath) user.directories
-        ) config.environment.persistence."/persist".users;
+        bind = config.systemd.services.bind-kept-folders.script;
+        impermanence = config.environment.persistence."/persist".users;
         lines = lib.mapAttrs (
           _: line: "${line.d.mode} ${line.d.user} ${line.d.group}"
         ) config.systemd.tmpfiles.settings.persistence-users;
-        steps = lib.filter (lib.hasPrefix "  env") (
-          lib.splitString "\n" config.system.activationScripts.monad-persistence
-        );
       };
     expected = {
-      bound = {
-        alice = [
-          "/home/alice/Documents"
-          "/home/alice/.local/share/keyrings"
-        ];
-        root = [ "/root/.gnupg" ];
-      };
+      bind = ''
+        folders=(/home/alice/Documents /home/alice/.local/share/keyrings /root/.gnupg)
+        failed=0
+        for folder in "''${folders[@]}"; do
+          kept=/persist$folder
+          if ! {
+            [[ $(realpath -- "$kept") == "$kept" ]] &&
+              cd -- "$folder" &&
+              [[ $(readlink /proc/self/cwd) == "$folder" ]] &&
+              { [[ $kept -ef . ]] || mount --bind --no-canonicalize -- "$kept" .; } &&
+              [[ $kept -ef $folder ]]
+          }; then
+            printf '%s\n' \
+              "$folder is not kept: it is missing, or is not where it should be." \
+              "Copy what you need from it, then restart the PC, which puts it back." \
+              "If it says so again, look at $kept as root." >&2
+            failed=1
+          fi
+        done
+        exit "$failed"
+      '';
+      impermanence = { };
       lines = {
         "/home/alice/.local" = "- alice users";
         "/home/alice/.local/share" = "- alice users";
-        "/home/alice/.local/share/keyrings" = "0700 alice users";
+        "/home/alice/.local/share/keyrings" = "- alice users";
         "/home/alice/Documents" = "- alice users";
-        "/persist/home/alice" = "- alice users";
-        "/persist/home/alice/.local" = "- alice users";
-        "/persist/home/alice/.local/share" = "- alice users";
+        "/persist/home/alice" = "0700 root root";
+        "/persist/home/alice/.local" = "0700 root root";
+        "/persist/home/alice/.local/share" = "0700 root root";
         "/persist/home/alice/.local/share/keyrings" = "0700 alice users";
         "/persist/home/alice/Documents" = "- alice users";
-        "/persist/root" = "- root root";
+        "/persist/root" = "0700 root root";
         "/persist/root/.gnupg" = "0700 root root";
-        "/root/.gnupg" = "0700 root root";
+        "/root/.gnupg" = "- root root";
       };
-      steps = [
-        "  env --chdir=/persist mkdir --parents --mode=0700 ./home/alice"
-        "  env --chdir=/persist mkdir --parents ./home/alice/Documents ./home/alice/.local/share/keyrings"
-        "  env --chdir=/persist mkdir --parents --mode=0700 ./root"
-        "  env --chdir=/persist mkdir --parents ./root/.gnupg"
-      ];
+    };
+  };
+
+  testBindsTheHomeOfAWorkstationAloneWhereEveryProgramSeesIt = {
+    expr = onEachRole (
+      config:
+      lib.mapAttrs
+        (_: service: {
+          inherit (service) after before wantedBy;
+          settings = removeAttrs service.serviceConfig [ "ExecStart" ];
+        })
+        (lib.filterAttrs (name: _: name == "bind-kept-folders") config.systemd.services)
+    );
+    expected = {
+      cloud = { };
+      server = { };
+      workstation.bind-kept-folders = {
+        after = [
+          "systemd-tmpfiles-setup.service"
+          "systemd-tmpfiles-resetup.service"
+        ];
+        before = [
+          "sysinit.target"
+          "sysinit-reactivation.target"
+          "shutdown.target"
+        ];
+        settings = {
+          CapabilityBoundingSet = [
+            "CAP_DAC_READ_SEARCH"
+            "CAP_SYS_ADMIN"
+          ];
+          RemainAfterExit = true;
+          Type = "oneshot";
+        };
+        wantedBy = [
+          "sysinit.target"
+          "sysinit-reactivation.target"
+        ];
+      };
     };
   };
 
@@ -189,15 +323,7 @@ in
                 "/kept"
                 "/srv/seed/kept"
               ];
-              users = {
-                alice = {
-                  directories = lib.mkForce [ ".local/share/nvim" ];
-                  private = lib.mkForce [ ".keys" ];
-                };
-                root.directories = [ ];
-              };
             };
-            users.users.alice.home = lib.mkForce "/srv/alice";
           };
         })
         config
@@ -207,9 +333,7 @@ in
     {
       expr = {
         inherit (scripts.createPersistentStorageDirs) deps;
-        steps = lib.filter (step: step != "") (
-          lib.splitString "\n" scripts.monad-persistence
-        );
+        step = scripts.monad-persistence;
       };
       expected = {
         deps = [
@@ -217,13 +341,7 @@ in
           "groups"
           "monad-persistence"
         ];
-        steps = [
-          "env --chdir=/persist mkdir --parents './var/lib/a trial' ./ ./srv/seed"
-          "if ! getent passwd alice >/dev/null; then"
-          "  env --chdir=/persist mkdir --parents --mode=0700 ./srv/alice"
-          "  env --chdir=/persist mkdir --parents ./srv/alice/.local/share/nvim ./srv/alice/.keys"
-          "fi"
-        ];
+        step = "env --chdir=/persist mkdir --parents './var/lib/a trial' ./ ./srv/seed";
       };
     };
 }

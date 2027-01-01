@@ -515,16 +515,23 @@ func TestSaysWhyNothingIsTaken(t *testing.T) {
 	write(t, stick.folder, name, "no copy")
 	stick.refuses(restore.ErrStranger, "Not taken: "+name+": ")
 
-	if err := os.Symlink("/etc/passwd", filepath.Join(desk.Folder, "link")); err != nil {
+	gives := func(file string) {
+		desk.Git("add", "--force", file)
+		desk.Git("commit", "--quiet", "--no-gpg-sign", "--message", "a file by hand")
+		desk.Git("-c", "gpg.format=ssh", "-c", "user.signingKey="+desk.Secret(), "commit",
+			"--quiet", "--amend", "--gpg-sign", "--no-edit")
+		desk.Git("update-ref", shared, "HEAD")
+		stick.copies(desk, late)
+	}
+	desk.Write("devices/.monad-folder-x.json", "of nobody\n")
+	gives("devices/.monad-folder-x.json")
+	stick.refuses(history.ErrLeft, "devices/.monad-folder-x.json: ")
+
+	if err := os.Symlink("/etc/passwd", filepath.Join(desk.Folder, "a link")); err != nil {
 		t.Fatal(err)
 	}
-	desk.Git("add", "--force", "link")
-	desk.Git("commit", "--quiet", "--no-gpg-sign", "--message", "a link")
-	desk.Git("-c", "gpg.format=ssh", "-c", "user.signingKey="+desk.Secret(), "commit", "--quiet",
-		"--amend", "--gpg-sign", "--no-edit")
-	desk.Git("update-ref", shared, "HEAD")
-	stick.copies(desk, late)
-	stick.refuses(history.ErrFile, "link: ")
+	gives("a link")
+	stick.refuses(history.ErrFile, "a link: ")
 }
 
 func begin(t *testing.T) (*stick, *home) {
