@@ -206,7 +206,7 @@ LEAN = {
         (
             f"{PATHS} {{ grep --extended-regexp"
             " -- '-(flatpak|geoclue|gnome-desktop|grub|man-db|modemmanager"
-            "|sbctl|shader-slang|umockdev)-[0-9]' || echo none; }"
+            "|ostree|sbctl|shader-slang|umockdev)-[0-9]' || echo none; }"
         ),
         "none",
     ),

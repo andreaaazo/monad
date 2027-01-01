@@ -37,7 +37,7 @@
     }
   },
   "workstation": {
-    "mebibytes": 2657,
+    "mebibytes": 2636,
     "packages": {
       "aws-lc": 10,
       "binutils": 37,
@@ -52,7 +52,6 @@
       "glib": 31,
       "glibc": 39,
       "glslang": 12,
-      "gnupg": 14,
       "gtk+3": 42,
       "hwdata": 10,
       "hwdb.bin": 13,
@@ -73,7 +72,7 @@
       "python3": 138,
       "source": 211,
       "systemd": 49,
-      "the packages under 10 MiB": 651,
+      "the packages under 10 MiB": 645,
       "util-linux": 24,
       "util-linux-minimal": 11,
       "x265": 24,
