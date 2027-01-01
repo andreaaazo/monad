@@ -418,11 +418,18 @@ def enter(machine: QemuMachine, host: Host) -> tuple[Read, Callable[[], None]]:
     return read, get_in
 
 
-def builds(name: str) -> str:
+def recipe(name: str, says: str) -> str:
     return (
-        "nix build --print-out-paths --expr 'derivation {"
-        f' name = "{name}"; system = "x86_64-linux"; builder = "/bin/sh";'
-        f""" args = [ "-c" "echo {name} >$out" ]; }}'"""
+        f'derivation {{ name = "{name}"; system = "x86_64-linux";'
+        f' builder = "/bin/sh"; args = [ "-c" "echo {says} >$out" ]; }}'
+    )
+
+
+def builds(name: str, *uses: str) -> str:
+    used = "".join(f" ${{{recipe(each, each)}}}" for each in uses)
+    return (
+        "nix build --print-out-paths --expr"
+        f" '{recipe(name, f'{name}{used}')}'"
     )
 
 
@@ -567,6 +574,55 @@ def break_a_version(read: Read) -> list[str]:
     return wrong
 
 
+AUTO = "/nix/var/nix/gcroots/auto/asked"
+REPAIR = "sudo nix-store --verify --check-contents --repair"
+SAID = f"{ROOT} journalctl --unit=nix-leftovers.service --lines=4 --output=cat"
+
+
+def mend_a_version(read: Read) -> list[str]:
+    build = f"{builds('whole', 'part')} --no-link"
+    whole = read("whole", build)
+    part = read("part", f"{builds('part')} --no-link")
+    root = f"{BACK} {whole} /nix/var/nix/gcroots/whole"
+
+    def again(loses: str) -> str:
+        return (
+            f"{ROOT} sh -c 'systemctl stop nix-leftovers.service;"
+            " rm --recursive --force /run/nix-leftovers /nix/var/nix/flushed;"
+            f" systemctl reset-failed nix-leftovers.service; {loses}"
+            " systemctl start nix-leftovers.service'"
+            " 2>/dev/null; systemctl is-active nix-leftovers.service"
+        )
+
+    def without(path: str) -> str:
+        return (
+            f"{WRITABLE},rw /nix/store; rm --force {path};"
+            f" {WRITABLE},ro /nix/store;"
+        )
+
+    return compare(
+        read,
+        {
+            "with-no-part": (again(f"{root}; {without(part)}"), "failed"),
+            "says-the-repair": (f"{SAID} | grep --count '{REPAIR}'", "1"),
+            "repaired": (f"{ROOT} {REPAIR} 2>/dev/null; cat {part}", "part"),
+            "with-the-part-back": (again(""), "active"),
+            "with-a-root-of-nothing": (again(f"{GONE} {AUTO};"), "active"),
+            "with-no-whole": (again(without(whole)), "failed"),
+            "says-the-steps": (
+                f"{SAID} | grep --count '#when-something-goes-wrong$'",
+                "1",
+            ),
+            "built-again": (build, whole),
+            "with-the-whole-back": (again(""), "active"),
+            "unrooted": (
+                f"{ROOT} rm /nix/var/nix/gcroots/whole; echo $?",
+                "0",
+            ),
+        },
+    )
+
+
 def cut_a_server(
     read: Read, get_in: Callable[[], None], host: Host
 ) -> list[str]:
@@ -576,6 +632,7 @@ def cut_a_server(
         *cut_an_update(read, get_in, host),
         *lose_the_data(read, host),
         *break_a_version(read),
+        *mend_a_version(read),
     ]
 
 

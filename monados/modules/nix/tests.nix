@@ -168,6 +168,7 @@ in
             after
             before
             conflicts
+            description
             preStop
             requiredBy
             restartIfChanged
@@ -199,6 +200,7 @@ in
             "shutdown.target"
           ];
           conflicts = [ "shutdown.target" ];
+          description = "Clean the store after a power cut: until it ends well, no cleanup runs and the disk fills";
           needed = [ ];
           ofTheServer = true;
           preStop = ''
@@ -216,8 +218,8 @@ in
             if [[ -n $flushed && $flushed == "$(stat --format='%s %.Y %.Z' /nix/var/nix/db/db.sqlite /nix/var/nix/db/db.sqlite-wal)" ]]; then
               exit 0
             fi
+            nix-store --verify || true
             stop() {
-              nix-store --verify || true
               echo "nothing is deleted: $1" >&2
               exit 1
             }
@@ -227,11 +229,13 @@ in
                 stop "$place is not mounted, and may hold what keeps a path"
               }
             done
-            {
+            paths=$({
               echo /run/booted-system /run/current-system
-              find /nix/var/nix/gcroots /nix/var/nix/profiles -type l -lname '/nix/store/*'
-            } | xargs nix-store --query --requisites | sort --unique | xargs ls --directory >/dev/null \
-              || stop "a version of the system is not whole on the disk, or Nix does not know it. To mend it, run sudo nix-store --verify --check-contents --repair"
+              find /nix/var/nix/gcroots /nix/var/nix/profiles -path /nix/var/nix/gcroots/auto -prune -o -type l -lname '/nix/store/*' -print
+            } | xargs nix-store --query --requisites | sort --unique) \
+              || stop "Nix no longer knows a version of the system, named above. What brings it back: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#when-something-goes-wrong"
+            xargs ls --directory <<<"$paths" >/dev/null \
+              || stop "a version of the system is not whole on the disk. To mend it, run sudo nix-store --verify --check-contents --repair, then restart"
             nix-store --gc --quiet --option keep-derivations false
             nix-store --verify
           '';
@@ -250,6 +254,31 @@ in
         cloud = server;
         workstation = null;
       };
+  };
+
+  testFindsInTheReadmeWhatMendsAVersionThatNixLost = {
+    expr =
+      let
+        readme = builtins.readFile ../../README.md;
+
+        section = lib.last (lib.splitString "\n### When Something Goes Wrong\n" readme);
+
+        rows = lib.filter (lib.hasInfix "`Nix no longer knows a version`") (
+          lib.splitString "\n" section
+        );
+      in
+      map (row: map (step: lib.hasInfix step row) [
+        "Leave `--update` out of step 4, and go on to the end"
+        "`sudo monad-boot retire`"
+        "`sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old`"
+      ]) rows;
+    expected = [
+      [
+        true
+        true
+        true
+      ]
+    ];
   };
 
   testLeavesTheLeftoversWithoutTheSlice = {

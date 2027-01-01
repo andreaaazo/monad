@@ -25,7 +25,7 @@ in
 {
   config = lib.mkIf (cfg.enable && !cfg.leftovers) {
     systemd.services.nix-leftovers = {
-      description = "Delete what no version of the system uses, when the store may not be on the disk";
+      description = "Clean the store after a power cut: until it ends well, no cleanup runs and the disk fills";
       after = [
         "sysinit.target"
       ]
@@ -54,8 +54,8 @@ in
         if [[ -n $flushed && $flushed == "$(${recorded})" ]]; then
           exit 0
         fi
+        nix-store --verify || true
         stop() {
-          nix-store --verify || true
           echo "nothing is deleted: $1" >&2
           exit 1
         }
@@ -65,11 +65,13 @@ in
             stop "$place is not mounted, and may hold what keeps a path"
           }
         done
-        {
+        paths=$({
           echo /run/booted-system /run/current-system
-          find ${state}/gcroots ${state}/profiles -type l -lname '/nix/store/*'
-        } | xargs nix-store --query --requisites | sort --unique | xargs ls --directory >/dev/null \
-          || stop "a version of the system is not whole on the disk, or Nix does not know it. To mend it, run sudo nix-store --verify --check-contents --repair"
+          find ${state}/gcroots ${state}/profiles -path ${state}/gcroots/auto -prune -o -type l -lname '/nix/store/*' -print
+        } | xargs nix-store --query --requisites | sort --unique) \
+          || stop "Nix no longer knows a version of the system, named above. What brings it back: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#when-something-goes-wrong"
+        xargs ls --directory <<<"$paths" >/dev/null \
+          || stop "a version of the system is not whole on the disk. To mend it, run sudo nix-store --verify --check-contents --repair, then restart"
         nix-store --gc --quiet --option keep-derivations false
         nix-store --verify
       '';
