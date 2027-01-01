@@ -11,15 +11,29 @@ machines:
 let
   installed =
     package:
-    map (output: package.${output}) (
-      package.meta.outputsToInstall or [ package.outputName ]
-    );
+    if package.outputSpecified or false then
+      [ package ]
+    else
+      map (output: package.${output}) (
+        package.meta.outputsToInstall or [ package.outputName ]
+      );
+
+  withoutItsStart =
+    machine:
+    machine.extendModules {
+      modules = [
+        {
+          _file = toString ./closure.nix;
+          system.build.initialRamdisk = lib.mkForce pkgs.emptyDirectory;
+        }
+      ];
+    };
 
   systemOf =
-    { config, ... }:
+    { config, ... }@machine:
     [
       config.system.build.diskoScript
-      config.system.build.toplevel
+      (withoutItsStart machine).config.system.build.toplevel
       config.system.path.inputDerivation
     ]
     ++ lib.concatMap installed config.environment.systemPackages
@@ -33,7 +47,6 @@ lib.concatMap systemOf machines
   pkgs.ckbcomp
   pkgs.composefs.dev
   pkgs.erofs-utils
-  pkgs.jq.dev
   pkgs.kmod.dev
   pkgs.libcap-text-verifier
   pkgs.libredirect

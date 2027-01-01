@@ -65,6 +65,29 @@ let
       lib.filesystem.listFilesRecursive data
     );
 
+  nothing = {
+    config = {
+      boot.initrd.systemd.contents = { };
+      environment.systemPackages = [ ];
+      system = {
+        build = {
+          diskoScript = null;
+          toplevel = null;
+        };
+        path.inputDerivation = null;
+      };
+    };
+    extendModules = _: nothing;
+  };
+
+  startless =
+    machine:
+    machine.extendModules {
+      modules = [
+        { system.build.initialRamdisk = lib.mkForce iso.pkgs.emptyDirectory; }
+      ];
+    };
+
   sectionOf =
     title:
     lib.head (
@@ -202,19 +225,7 @@ in
                 xdg.configFile.example.source = example "setting";
               };
           };
-          server = {
-            config = {
-              boot.initrd.systemd.contents = { };
-              environment.systemPackages = [ ];
-              system = {
-                build = {
-                  diskoScript = null;
-                  toplevel = null;
-                };
-                path.inputDerivation = null;
-              };
-            };
-          };
+          server = nothing;
           sources = [ ];
         };
       in
@@ -243,18 +254,22 @@ in
         carries = content: lib.elem "${content}" carried;
       in
       map
-        ({ config, ... }: {
-          role = lib.attrNames config.monad.host.role;
-          format = carries config.system.build.diskoScript;
-          packages = lib.all (
-            package: lib.any (output: carries package.${output}) package.outputs
-          ) config.environment.systemPackages;
-          path = carries config.system.path.inputDerivation;
-          start = lib.all (content: content.source == null || carries content.source) (
-            lib.attrValues config.boot.initrd.systemd.contents
-          );
-          system = carries config.system.build.toplevel;
-        })
+        (
+          { config, ... }@machine:
+          {
+            role = lib.attrNames config.monad.host.role;
+            format = carries config.system.build.diskoScript;
+            packages = lib.all (
+              package: lib.any (output: carries package.${output}) package.outputs
+            ) config.environment.systemPackages;
+            path = carries config.system.path.inputDerivation;
+            start = lib.all (content: content.source == null || carries content.source) (
+              lib.attrValues config.boot.initrd.systemd.contents
+            );
+            system = carries (startless machine).config.system.build.toplevel;
+            whole = carries config.system.build.toplevel;
+          }
+        )
         [
           reference
           server
@@ -268,6 +283,7 @@ in
           path = true;
           start = true;
           system = true;
+          whole = false;
         })
         [
           "workstation"
@@ -292,6 +308,71 @@ in
         ]
       );
     expected = [ ];
+  };
+
+  testEachHostBuildsAnInitrdOfItsOwnSoNoneIsCarried = {
+    expr =
+      let
+        named =
+          name:
+          (machine { settings.networking.hostName = lib.mkForce name; })
+          .config.system.build.initialRamdisk.outPath;
+      in
+      named "attic" == named "web";
+    expected = false;
+  };
+
+  testCarriesOfAPackageTheOutputThatTheSystemTakes = {
+    expr =
+      let
+        inherit (iso.pkgs) libressl;
+        namesIn =
+          packages:
+          let
+            carried = map toString (
+              import ./closure.nix
+                {
+                  inherit lib;
+                  inherit (iso) pkgs;
+                  sources = [ ];
+                }
+                [
+                  (lib.recursiveUpdate nothing { config.environment.systemPackages = packages; })
+                ]
+            );
+          in
+          lib.filter (output: lib.elem "${libressl.${output}}" carried) libressl.outputs;
+      in
+      {
+        chosen = namesIn [ libressl.nc ];
+        whole = namesIn [ libressl ];
+      };
+    expected = {
+      chosen = [ "nc" ];
+      whole = [
+        "bin"
+        "man"
+      ];
+    };
+  };
+
+  testHoldsNoProgramOfGrubWhichNixpkgsStillBrings = {
+    expr =
+      map
+        (
+          { config, ... }:
+          lib.filter (lib.hasInfix "grub") (
+            map lib.getName config.environment.systemPackages
+          )
+        )
+        [
+          iso
+          (iso.extendModules { modules = [ { disabledModules = [ ./grub.nix ]; } ]; })
+        ];
+    expected = [
+      [ ]
+      [ "grub" ]
+    ];
   };
 
   testShowsTheDisksOfEveryCardThatAServerKnows = {

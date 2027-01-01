@@ -35,7 +35,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `reference.json` | their hardware, read as the `facter.json` of a host |
 | `session.nix` | `root`, logged in |
 | `squashfs.nix` | the workaround for `mksquashfs` |
-| `syslinux.nix` | the start by BIOS, without Perl |
+| `syslinux.nix`, `grub.nix` | the start by BIOS, without Perl |
 | `tests.nix` | unit tests, with `installer.json`'s names |
 
 ## The ISO
@@ -52,8 +52,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `zstd` 6: 2.4 GiB. Of 621 MiB (measured, no benchmark): 11% more to read than `xz`, 0.8 s
   of CPU to open, not 7, 1/63 to write. nixpkgs' 19 saves 5%, for 23 times the CPU.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
-- The ISO holds the system and the format script of each reference, the source of every flake
-  input, what makes its home, built again for each person, and the other build tools, by hand:
+- The ISO holds the system of each reference, without its initrd, 104 MiB, which each host builds, its
+  format script, the source of every flake input, what makes its home, and the build tools, by hand:
   `task test:iso` names only the first missing. No compiler: `claude_docs/code/modules/disks/format.md`.
 - What makes its home and `system.path` is the `inputDerivation` of each, which holds
   its builder's cores: another count, another ISO (the user decided).
@@ -65,9 +65,9 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `boot.swraid` brings md's rules, without which a server's format stops at its first array;
   `AUTO -all` starts none it finds, and bcache is off: an old set would hold its disks.
 - nixos-facter reports only cards whose driver starts; NixOS drops `nouveau`.
-- It starts by UEFI and BIOS (isolinux). Workaround: `iso-image.nix` puts `syslinux` in the
-  system, whose `bin/` needs Perl, refused: `syslinux.nix` keeps `share/`, linked nowhere
-  (`pathsToLink`); `../README.md` says until when.
+- It starts by UEFI and BIOS (isolinux). Workarounds: `iso-image.nix` puts in the system `syslinux`, whose
+  `bin/` needs Perl, refused (`syslinux.nix`; `../README.md` says until when), and i386's GRUB, uncalled
+  (`grub.nix`; a unit test says until when).
 - Workaround: `mksquashfs` 4.7.5 fails by chance on equal files, 1 ISO
   in 5 in CI; `squashfs.nix`, for our two images, adds its author's fixes
   (trial). Rejected: `-no-duplicates`, larger; `-mem`
