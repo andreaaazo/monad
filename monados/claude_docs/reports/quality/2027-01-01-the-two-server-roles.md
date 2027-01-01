@@ -32,7 +32,7 @@ Evidence in `source/2027-01-01-the-two-server-roles/`; the baseline in brackets.
   of the baseline.
 - Flaky: 23 of 6,801 jobs, 0.34%; a run of monadOS is red by chance 23 times in 100 (inferred). `flaky.csv`.
   #572 was the test, cured by #589; #573 the product and its wait, by #669; #580 the product, by #600.
-  `installer-cut-start`, red 3 times of 167 with no issue, was the product: #675, open.
+  `installer-cut-start`, red 3 times of 167 with no issue, was the product, by #675.
 - A pull request that changes a test waits 30.8 minutes; `installer-repair` ends last, 14 times of 14.
 - Twice: monadOS repeats 21,560 of the 107,311 machine minutes of a week; its 9 reds were chance or network.
 - Coverage: not measured.
@@ -79,7 +79,7 @@ Matrices in `proposals.csv`. Each is a two-way door, undone by a revert.
 ### 2. What the roles share, on each role
 
 - In: #631, #633, #636, #654, #679. They hold 67 of the 125; #686, by another's hand, 9.
-- Runner-up, a machine of each role: 8 minutes each, blind to a smaller wait.
+- Runner-up, a machine of each role, 8 minutes each.
 
 ### 3. Two checks before a merge
 
@@ -90,7 +90,7 @@ Matrices in `proposals.csv`. Each is a two-way door, undone by a revert.
 ### 4. What one program writes, read by the other
 
 - Nix's `layout.json` read by the test of `monad-disks`, each key by its place; the program goes on ignoring a new one.
-- Before, a key renamed on one side: green; after: red, as for 14 other changes. 120 lines, S.
+- Before, a key renamed on one side: green; after: red, tried on layouts written by hand. 120 lines, S.
 - Runner-up, a schema: one more file, no proof that both follow it.
 - Written: `test/the-layout-read-by-its-program`; nine keys that nobody read are gone.
 
@@ -125,7 +125,7 @@ The manager session answered for the user, who decides the two open:
     the screen: the test takes it away, or waits for a value that only ours has."
   - "A fact that more kinds of deployment share is compared on each of them: compared on one, the others lose it unseen."
 - ADR 0188, thirty equal runs: at today's chance they take some 210. Recommended: drop the count. Open.
-- ADR 0054, "Revisit when" past one chance red a month: 23 in three days. Recommended: keep it, as 20 of 21 causes are cured. Open.
+- ADR 0054, "Revisit when" past one chance red a month: 23 in three days. Recommended: keep it, as all 21 causes are cured. Open.
 
 ## Independent critique
 
@@ -350,4 +350,5 @@ Read on 2027-01-01:
 - The repo; GitHub Actions and the ruleset of `main`, by `gh api`.
 - nixpkgs `0a961f2b` (its test driver); nix-unit 2.35.1; Go 1.27.5.
 - "Software Engineering at Google", chapters 11, 12, 14, 23, `abseil/abseil.github.io@e9e24835`.
-- Not verified: the trial of proposal 1; the seconds of proposal 5; the faults only read, in a machine.
+- Not verified: the trial of proposal 1; the seconds of proposal 5; #631 and #636, red on their last text; the faults only
+  read.
