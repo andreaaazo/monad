@@ -20,7 +20,7 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `copies-test.nix` | each reduced copy of the repo holds what it needs |
-| `evaluated.nix` | `flake:check`'s tests alone, by `nodes.nix`'s rules |
+| `evaluated.nix` | `flake:check`'s tests, by `nodes.nix`'s rules |
 | `machine.nix` | where `machine` writes its kind |
 | `invented.nix` | nobody real (`claude_docs/code/hosts.md`) |
 | `imports.nix` | outside `flake-modules/`, four production `.nix` reach another part or their tests |
@@ -34,7 +34,7 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 | `limited.nix`, `limited-test.nix`, `limits.nix`, `jobs.json` | the limit of each test in a machine: `claude_docs/code/tests/limits.md` |
 | `python.nix`, `python-test.nix` | a driver's Python files, types checked; `steps:check` does it with no machine |
 
-- A part's tests live beside it: `tests.nix` or `tests/`, `*-test.nix` with its `*-test/`, `*_test.go`,
+- A part's tests, beside it: `tests.nix` or `tests/`, `*-test.nix` with its `*-test/`, `*_test.go`,
   `test_*.py`.
 
 ## The levels
@@ -44,7 +44,7 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 | static | a linter's or parser's refusal, a stale file | the root `task check` (`claude_docs/topics/ci/checks.md`) | the PC, CI |
 | evaluation | an error, a failed assertion, a warning | `flake:check` | the PC, CI |
 | unit | a rule of ours | `test:unit` | the PC, CI |
-| virtual machine | what only a machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): `claude_docs/topics/release.md` |
+| virtual machine | what only it shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): `claude_docs/topics/release.md` |
 
 ## Unit tests
 
