@@ -15,7 +15,8 @@ readonly LARGEST_TEST=2G
 readonly AGAIN_FOR=300
 readonly LARGEST_PIECE=10
 
-readonly BUILDS_EXPR='builtins.concatStringsSep "\n"'
+readonly BUILDS_EXPR='builds: with builtins; concatStringsSep "\n" (map (build: build.name + ": " + build.fault) builds)'
+readonly NAMES_EXPR='builds: with builtins; concatStringsSep "\n" (map (build: build.name + ": it does not build, and its fault is not known") builds)'
 readonly GROUPS_EXPR='tests: with builtins; concatStringsSep "\n" (attrNames tests)'
 readonly TESTS_EXPR='tests: with builtins; concatStringsSep "\n" (concatLists (map (group: map (test: group + "." + test) (attrNames (getAttr group tests))) (attrNames tests)))'
 
@@ -149,7 +150,7 @@ ${LARGEST_PIECE}, each a process that holds at most ${LARGEST_HEAP} of memory: m
 no more memory. When a piece fails, each of its tests that did not pass runs
 again alone, once, within ${LARGEST_TEST} and ${AGAIN_FOR} s for all of them, and the log says so:
 none is red for its neighbours, and one that is wrong is red again. The builds
-start first, from the longest, and these pieces last, so that no long part is
+start first, the six longest before the others, and these pieces last, so that no long part is
 left to run alone. The log of a part comes whole when it ends, with its seconds;
 those of the parts that failed come last, then their names, the first to fail at
 the very end. A part that fails stops no other. Stopping this script stops every
@@ -340,19 +341,23 @@ main() {
   readonly listed size
 
   if [[ ${half} != nix ]]; then
-    local builds build
-    builds=$("${evaluate[@]}" "${flake}#lib.builds" --apply "${BUILDS_EXPR}") || builds=''
-    readonly builds
+    local listed_builds build is_whole=true
+    listed_builds=$("${evaluate[@]}" "${flake}#lib.builds" --apply "${BUILDS_EXPR}") || {
+      is_whole=false
+      listed_builds=$("${evaluate[@]}" "${flake}#lib.builds" --apply "${NAMES_EXPR}") || listed_builds=''
+    }
+    readonly listed_builds is_whole
 
-    if [[ -z ${builds} ]]; then
-      start 'lib.builds: no build ran: their list is empty, or nix says above why it does not evaluate' false
-    else
-      while IFS='' read -r build; do
-        start "${build}" \
-          "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
-          --print-build-logs "${flake}#${build%%:*}"
-      done <<<"${builds}"
+    local -a builds=()
+    [[ -z ${listed_builds} ]] || mapfile -t builds <<<"${listed_builds}"
+    if [[ ${is_whole} != true ]] || ((${#builds[@]} == 0)); then
+      start 'lib.builds: the list of the builds is empty, or one of its faults does not evaluate: nix says above which' false
     fi
+    for build in "${builds[@]}"; do
+      start "${build}" \
+        "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
+        --print-build-logs "${flake}#${build%%:*}"
+    done
 
     local tool tools=${work_dir}/machine
     link_the_machine "${tools}" "${pinned_nix}"

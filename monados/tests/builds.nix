@@ -14,14 +14,8 @@ let
   ];
 
   names = lib.attrNames builds;
-
-  told =
-    name:
-    let
-      fault = builtins.tryEval builds.${name}.fault;
-    in
-    "${name}: ${
-      if fault.success then fault.value else "it does not say its fault"
-    }";
 in
-map told (lib.intersectLists names longest ++ lib.subtractLists longest names)
+map (name: {
+  inherit name;
+  inherit (builds.${name}) fault file;
+}) (lib.intersectLists names longest ++ lib.subtractLists longest names)

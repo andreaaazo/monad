@@ -4,48 +4,29 @@
 
 {
   builds,
+  files,
   lib,
   packages,
   ...
 }:
 let
-  names = map (build: lib.head (lib.splitString ": " build)) builds;
-
   invented = import ./builds.nix {
     inherit lib;
     builds = {
-      broken = {
-        build = throw "this test does not parse";
-        fault = "a fault: told whole";
-      };
+      broken = throw "this test does not parse";
       cloud.fault = "it does not build";
-      silent.fault = throw "this fault was never said";
-      test-seal.fault = "no signed set starts";
+      test-seal = { };
+      test-sizes.fault = throw "this fault does not parse";
     };
   };
 
-  text =
-    file:
-    lib.concatStringsSep " " (
-      lib.filter lib.isString (builtins.split "[ \n]+" (builtins.readFile file))
-    );
-
-  wired = lib.concatMapStrings text (
-    lib.filesystem.listFilesRecursive ../flake-modules
+  run = map toString (
+    lib.attrValues files
+    ++ lib.filter (file: file != null) (lib.catAttrs "file" builds)
   );
 
-  evaluated = text ./default.nix;
-
-  isListed =
-    file:
-    lib.hasInfix "build = import ../${file} " wired
-    || lib.hasInfix "build = pkgs.callPackage ../${file} " wired
-    || lib.hasInfix "= import ${lib.replaceStrings [ "../tests/" ] [ "./" ] "../${file}"} arguments;" evaluated;
-
-  onTheDisk = map (file: lib.removePrefix "${toString ../.}/" (toString file)) (
-    lib.filter (file: lib.hasSuffix "-test.nix" (toString file)) (
-      lib.filesystem.listFilesRecursive ../.
-    )
+  onTheDisk = lib.filter (lib.hasSuffix "-test.nix") (
+    map toString (lib.filesystem.listFilesRecursive ../.)
   );
 
   tests = lib.filter (lib.hasPrefix "test-") (lib.attrNames packages);
@@ -75,10 +56,10 @@ let
   );
 in
 {
-  testEachFileOfATestIsInAList = {
+  testEachFileOfATestIsRun = {
     expr = {
       found = onTheDisk != [ ];
-      lost = lib.filter (file: !isListed file) onTheDisk;
+      lost = lib.subtractLists run onTheDisk;
     };
     expected = {
       found = true;
@@ -87,7 +68,7 @@ in
   };
 
   testTheLongestBuildsStartFirst = {
-    expr = lib.take 6 names;
+    expr = map (build: build.name) (lib.take 6 builds);
     expected = [
       "test-monad-disks"
       "test-seal"
@@ -98,18 +79,13 @@ in
     ];
   };
 
-  testEachBuildSaysItsFault = {
-    expr = lib.filter (lib.hasSuffix ": it does not say its fault") builds;
-    expected = [ ];
-  };
-
-  testABrokenBuildHidesNoOther = {
-    expr = invented;
+  testABrokenBuildHidesTheNameOfNone = {
+    expr = map (build: build.name) invented;
     expected = [
-      "test-seal: no signed set starts"
-      "cloud: it does not build"
-      "broken: a fault: told whole"
-      "silent: it does not say its fault"
+      "test-seal"
+      "cloud"
+      "broken"
+      "test-sizes"
     ];
   };
 
@@ -151,7 +127,9 @@ in
   testEachTestIsRunByAScript = {
     expr = {
       found = tests != [ ];
-      idle = lib.filter (test: !lib.elem test names && !isStarted test) tests;
+      idle = lib.filter (
+        test: !lib.elem test (lib.catAttrs "name" builds) && !isStarted test
+      ) tests;
     };
     expected = {
       found = true;

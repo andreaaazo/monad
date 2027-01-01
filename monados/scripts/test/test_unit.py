@@ -55,7 +55,9 @@ TOOLS = (
 )
 STARTED = ("bash", "cat", "env", "grep", "mktemp", "sleep", "timeout", "touch")
 AT_ONCE = 4
-BUILDS_OF_NIX = "".join(f'"{name}: its fault: whole" ' for name in BUILDS)
+BUILDS_OF_NIX = "".join(
+    f'{{ name = "{name}"; fault = "its fault: whole"; }} ' for name in BUILDS
+)
 TESTS_OF_NIX = """{
   audio = {
     test01 = 1;
@@ -334,13 +336,25 @@ class Unit(Trial):
             "\nunit: error: test-disks-cards: its fault: whole\n", self.said
         )
 
-    def test_builds_that_do_not_list_are_red_and_stop_no_other(self) -> None:
+    def test_with_no_list_of_builds_it_is_red_and_the_rest_runs(self) -> None:
         for builds in ('throw "broken"', "[ ]"):
             with self.subTest(builds):
                 (self.work / "ran").unlink(missing_ok=True)
                 self.environment["BUILDS_OF_NIX"] = builds
                 self.assertEqual(
                     self.ends(1, {"lib.builds"}), sorted(PARTS - {*BUILDS})
+                )
+
+    def test_a_fault_that_is_broken_is_red_and_every_build_runs(self) -> None:
+        for fault in ('fault = abort "broken";', "fault = { }.lost;", ""):
+            with self.subTest(fault):
+                (self.work / "ran").unlink(missing_ok=True)
+                self.environment["BUILDS_OF_NIX"] = (
+                    f'[ {BUILDS_OF_NIX}{{ name = "test-wrong"; {fault} }} ]'
+                )
+                self.assertEqual(
+                    self.ends(1, {"lib.builds"}),
+                    sorted([*PARTS, "test-wrong"]),
                 )
 
     def test_nix_tests_that_do_not_list_run_whole(self) -> None:

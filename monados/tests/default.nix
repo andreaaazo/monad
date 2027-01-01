@@ -79,11 +79,60 @@ let
       ];
     };
 
+  files = {
+    audio = ../modules/audio/tests.nix;
+    awake = ../modules/awake/tests.nix;
+    benchmarks = ../benchmarks/tests.nix;
+    bluetooth = ../modules/bluetooth/tests.nix;
+    boot = ../modules/boot/tests.nix;
+    builds = ./builds-test.nix;
+    changed = ./changed-test.nix;
+    choices = ../installer/iso/choices-test.nix;
+    contract = ../contracts/host/tests.nix;
+    copied = ../installer/vm-test/copied-test.nix;
+    copies = ./copies-test.nix;
+    core = ../core/tests.nix;
+    desktop = ../modules/desktop/tests.nix;
+    disks = ../modules/disks/tests;
+    evaluated = ./evaluated-test.nix;
+    firmware = ../modules/firmware/tests.nix;
+    folder = ../modules/folder/tests.nix;
+    graphics = ../modules/graphics/tests.nix;
+    headless = ../modules/headless/tests.nix;
+    health = ../modules/health/tests.nix;
+    home = ../modules/home/tests.nix;
+    inMemory = ../installer/memory/tests.nix;
+    installer = ../installer/program/tests.nix;
+    invented = ./invented.nix;
+    iso = ../installer/iso/tests.nix;
+    journal = ../modules/journal/tests.nix;
+    keyboard = ../modules/keyboard/tests.nix;
+    keys = ./keys.nix;
+    limits = ./limits.nix;
+    machine = ./machine.nix;
+    memory = ../modules/memory/tests.nix;
+    network = ../modules/network/tests.nix;
+    nix = ../modules/nix/tests.nix;
+    nodes = ./nodes-test.nix;
+    persistence = ../modules/persistence/tests.nix;
+    pieces = ./pieces.nix;
+    person = ../contracts/person/tests.nix;
+    power = ../modules/power/tests.nix;
+    parts = ../roles/parts-test.nix;
+    roles = ../roles/tests.nix;
+    secrets = ../modules/secrets/tests.nix;
+    slices = ./slices.nix;
+    ssh = ../modules/ssh/tests.nix;
+    template = ./template.nix;
+    users = ../modules/users/tests.nix;
+  };
+
   arguments = {
     inherit
       alice
       builds
       example
+      files
       inMemory
       inputs
       isoOf
@@ -145,50 +194,4 @@ let
     };
   };
 in
-{
-  audio = import ../modules/audio/tests.nix arguments;
-  awake = import ../modules/awake/tests.nix arguments;
-  benchmarks = import ../benchmarks/tests.nix arguments;
-  bluetooth = import ../modules/bluetooth/tests.nix arguments;
-  boot = import ../modules/boot/tests.nix arguments;
-  builds = import ./builds-test.nix arguments;
-  changed = import ./changed-test.nix arguments;
-  choices = import ../installer/iso/choices-test.nix arguments;
-  contract = import ../contracts/host/tests.nix arguments;
-  copied = import ../installer/vm-test/copied-test.nix arguments;
-  copies = import ./copies-test.nix arguments;
-  core = import ../core/tests.nix arguments;
-  desktop = import ../modules/desktop/tests.nix arguments;
-  disks = import ../modules/disks/tests arguments;
-  evaluated = import ./evaluated-test.nix arguments;
-  firmware = import ../modules/firmware/tests.nix arguments;
-  folder = import ../modules/folder/tests.nix arguments;
-  graphics = import ../modules/graphics/tests.nix arguments;
-  headless = import ../modules/headless/tests.nix arguments;
-  health = import ../modules/health/tests.nix arguments;
-  home = import ../modules/home/tests.nix arguments;
-  inMemory = import ../installer/memory/tests.nix arguments;
-  installer = import ../installer/program/tests.nix arguments;
-  invented = import ./invented.nix arguments;
-  iso = import ../installer/iso/tests.nix arguments;
-  journal = import ../modules/journal/tests.nix arguments;
-  keyboard = import ../modules/keyboard/tests.nix arguments;
-  keys = import ./keys.nix arguments;
-  limits = import ./limits.nix arguments;
-  machine = import ./machine.nix arguments;
-  memory = import ../modules/memory/tests.nix arguments;
-  network = import ../modules/network/tests.nix arguments;
-  nix = import ../modules/nix/tests.nix arguments;
-  nodes = import ./nodes-test.nix arguments;
-  persistence = import ../modules/persistence/tests.nix arguments;
-  pieces = import ./pieces.nix arguments;
-  person = import ../contracts/person/tests.nix arguments;
-  power = import ../modules/power/tests.nix arguments;
-  parts = import ../roles/parts-test.nix arguments;
-  roles = import ../roles/tests.nix arguments;
-  secrets = import ../modules/secrets/tests.nix arguments;
-  slices = import ./slices.nix arguments;
-  ssh = import ../modules/ssh/tests.nix arguments;
-  template = import ./template.nix arguments;
-  users = import ../modules/users/tests.nix arguments;
-}
+lib.mapAttrs (_: file: import file arguments) files
