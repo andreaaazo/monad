@@ -6,10 +6,21 @@
 let
   inherit (lib) types;
 
-  path = types.pathWith {
-    absolute = true;
-    inStore = false;
-  };
+  path =
+    types.addCheck
+      (types.pathWith {
+        absolute = true;
+        inStore = false;
+      })
+      (
+        path:
+        lib.path.subpath.isValid ".${path}"
+        &&
+          path == "/${lib.concatStringsSep "/" (lib.path.subpath.components ".${path}")}"
+      )
+    // {
+      description = "absolute path in its shortest form, not in the Nix store";
+    };
 
   subpaths = types.listOf (
     types.addCheck (types.pathWith { absolute = false; }) lib.path.subpath.isValid
@@ -27,13 +38,13 @@ in
     directories = lib.mkOption {
       type = types.listOf path;
       default = [ ];
-      description = "Directories that survive a reboot, bound from the same path under `monad.persistence.root`, which is `noexec`, `nosuid` and `nodev`: a directory that holds programs needs a file system of its own.";
+      description = "Directories that survive a reboot, outside the homes, bound from the same path under `monad.persistence.root`, which is `noexec`, `nosuid` and `nodev`: a directory that holds programs needs a file system of its own.";
       example = [ "/var/lib/iwd" ];
     };
     files = lib.mkOption {
       type = types.listOf path;
       default = [ ];
-      description = "Files that survive a reboot, bound from the same path under `monad.persistence.root`.";
+      description = "Files that survive a reboot, outside the homes, bound from the same path under `monad.persistence.root`.";
     };
     users = lib.mkOption {
       type = types.attrsOf (
@@ -42,7 +53,7 @@ in
             directories = lib.mkOption {
               type = subpaths;
               default = [ ];
-              description = "Directories of the home that survive a reboot, relative to it.";
+              description = "Directories of the home that survive a reboot, relative to it, none inside another.";
               example = [ "Documents" ];
             };
             private = lib.mkOption {
@@ -55,7 +66,7 @@ in
         }
       );
       default = { };
-      description = "By login name, what survives a reboot in the home of each user, bound from the same path under `monad.persistence.root` and owned by the user. The rest of the home is lost at every reboot.";
+      description = "By login name, what survives a reboot in the home of each user, bound from the same path under `monad.persistence.root` and owned by the user. What holds them there belongs to root, who alone opens it. The rest of the home is lost at every reboot.";
       example = {
         alice.directories = [ "Documents" ];
       };

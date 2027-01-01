@@ -538,7 +538,7 @@ in
     };
   };
 
-  testTheStepsBuildTheIsoAndEraseADiskOnlyToInstall = {
+  testTheStepsHoldTheCommandsOfTheIso = {
     expr =
       lib.filter (words: !lib.hasInfix words (builtins.readFile ../README.md))
         [
