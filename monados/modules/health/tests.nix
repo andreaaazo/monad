@@ -25,31 +25,48 @@ in
         service:
         let
           session = config.security.pam.services.${service}.rules.session or { };
-          rule = session.monad-health;
         in
-        lib.optionalAttrs (session ? monad-health) {
-          inherit (rule) control;
-          after = rule.order - session.motd.order;
-          words = map baseNameOf ([ rule.modulePath ] ++ rule.args);
-        }
+        map
+          (rule: {
+            inherit (rule) control;
+            after = rule.order - session.motd.order;
+            words = map baseNameOf ([ rule.modulePath ] ++ rule.args);
+          })
+          (
+            lib.attrValues (
+              lib.filterAttrs (name: _: lib.hasPrefix "monad-health" name) session
+            )
+          )
       )
     );
     expected = rec {
       cloud = server;
-      server = services (_: {
-        control = "optional";
-        after = 30;
-        words = [
-          "pam_exec.so"
-          "quiet"
-          "quiet_log"
-          "stdout"
-          "type=open_session"
-          "monad-health-greeting"
-          "btrfs,vfat"
-        ];
-      });
-      workstation = services (_: { });
+      server = services (_: [
+        {
+          control = "[success=1 default=ignore]";
+          after = 30;
+          words = [
+            "pam_exec.so"
+            "quiet"
+            "stdout"
+            "type=open_session"
+            "timeout"
+            "--kill-after=1"
+            "8"
+            "monad-health-greeting"
+            "btrfs,vfat"
+          ];
+        }
+        {
+          control = "optional";
+          after = 31;
+          words = [
+            "pam_echo.so"
+            "services, clock, space: not known, for their greeting failed. To look, run systemctl --failed; timedatectl; df --human-readable"
+          ];
+        }
+      ]);
+      workstation = services (_: [ ]);
     };
   };
 

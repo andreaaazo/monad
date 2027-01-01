@@ -18,23 +18,25 @@ MENDED = dt.timedelta(minutes=2)
 FILLED = dt.timedelta(minutes=1)
 
 
-def reads(server: QemuMachine) -> list[str]:
+def reads(server: QemuMachine) -> tuple[list[str], str]:
     said = server.succeed(ENTER).replace("\r", "")
-    return re.findall(r"^(?:services|clock|space)[:,].*$", said, re.MULTILINE)
+    lines = r"^(?:services|clock|space)[:,].*$"
+    return re.findall(lines, said, re.MULTILINE), said
 
 
 def greets(server: QemuMachine, *wanted: str) -> None:
-    if (said := reads(server)) != list(wanted):
-        message = f"who enters reads {said}, not {list(wanted)}"
+    told, said = reads(server)
+    if told != list(wanted):
+        message = f"who enters reads {told}, not {list(wanted)}: {said!r}"
         raise AssertionError(message)
 
 
 def tells(server: QemuMachine, start: str, *wanted: str) -> None:
-    said = reads(server)
-    if len(said) != 1 or not said[0].startswith(start):
-        message = f"who enters reads {said}, not {start} alone"
+    told, said = reads(server)
+    if len(told) != 1 or not told[0].startswith(start):
+        message = f"who enters reads {told}, not {start} alone: {said!r}"
         raise AssertionError(message)
-    command = said[0].partition(", run ")[2]
+    command = told[0].partition(", run ")[2]
     typed = shlex.quote(f"{command} 2>&1 | cat")
     more = server.execute(f"su --login alice --command {typed}")[1]
     if missing := [each for each in wanted if each not in more]:
