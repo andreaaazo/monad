@@ -78,7 +78,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   next boot skips the key exchange.
 - With no network chrony retries after 28 seconds, then twice as long, up to an hour
   (`ntp_sources.c`).
-- Firewall: nftables, no open port; `ping` gets an answer.
+- Firewall: nftables, no open port; `ping` gets an answer; no ICMP redirect passes (ADR 0224).
 - TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem`, 4 by default; both act only on
   what the machine sends.
 
@@ -100,8 +100,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - By Wi-Fi: NixOS with iwd and networkd, `saving`, which shows the cost of the privacy, and
   `fast`, the gain of the speed.
 - Each has three simulated radios (`mac80211_hwsim`), two in a network namespace with
-  their access points, so the packets cross the radio; the network card of QEMU is off,
-  or the uploads leave the radio aside.
+  their access points; the network card of QEMU is off, so the packets cross the radio.
 
   | Measure by Wi-Fi | Setting |
   | --- | --- |
