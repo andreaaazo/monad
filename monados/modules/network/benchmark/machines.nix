@@ -137,6 +137,7 @@ let
         systemPackages = [
           pkgs.iperf3
           pkgs.iw
+          pkgs.nftables
         ];
       };
 
