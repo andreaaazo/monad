@@ -8,6 +8,7 @@
 package trial
 
 import (
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -65,21 +66,6 @@ func New(tb testing.TB) *Device {
 	device.hold()
 
 	return device
-}
-
-// Fill writes files in a folder, each at its place.
-func Fill(tb testing.TB, folder string, contents map[string]string) {
-	tb.Helper()
-
-	for place, content := range contents {
-		file := filepath.Join(folder, place)
-		if err := os.MkdirAll(filepath.Dir(file), folders); err != nil {
-			tb.Fatal(err)
-		}
-		if err := os.WriteFile(file, []byte(content), files); err != nil {
-			tb.Fatal(err)
-		}
-	}
 }
 
 // Delete takes a file or a folder away.
@@ -200,6 +186,13 @@ func (device *Device) Write(place, content string) {
 	Fill(device.tb, device.Folder, map[string]string{place: content})
 }
 
+// answers says whether the agent hears: its socket is there some moments before it does.
+func (device *Device) answers() bool {
+	heard, err := (&net.Dialer{}).DialContext(device.tb.Context(), "unix", device.Agent)
+
+	return err == nil && heard.Close() == nil
+}
+
 func (device *Device) hold() {
 	device.tb.Helper()
 
@@ -247,12 +240,12 @@ func (device *Device) serve() {
 	})
 
 	for range tries {
-		if _, err := os.Stat(device.Agent); err == nil {
+		if device.answers() {
 			return
 		}
 		time.Sleep(pause)
 	}
-	device.tb.Fatal("the agent has no socket after ten seconds")
+	device.tb.Fatal("the agent does not answer after ten seconds")
 }
 
 func (device *Device) typed(words ...string) *exec.Cmd {
@@ -262,6 +255,21 @@ func (device *Device) typed(words ...string) *exec.Cmd {
 	git.Env = []string{"GIT_CONFIG_NOSYSTEM=1", "HOME=/var/empty", "PATH=" + os.Getenv("PATH")}
 
 	return git
+}
+
+// Fill writes files in a folder, each at its place.
+func Fill(tb testing.TB, folder string, contents map[string]string) {
+	tb.Helper()
+
+	for place, content := range contents {
+		file := filepath.Join(folder, place)
+		if err := os.MkdirAll(filepath.Dir(file), folders); err != nil {
+			tb.Fatal(err)
+		}
+		if err := os.WriteFile(file, []byte(content), files); err != nil {
+			tb.Fatal(err)
+		}
+	}
 }
 
 // Stand is a program of that name that does what the story, in sh, says. The file that
