@@ -2805,7 +2805,7 @@ attribute set of string matching the pattern ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAA
 
 
 
-Whether to enable the state that survives a reboot, with ` / ` empty at every boot and ` /etc ` read-only\.
+Whether to enable the state that survives a reboot, with ` / ` empty at every boot and ` /etc ` read-only; the entry of a crash in the journal holds the name of the program, with no stack trace\.
 
 
 
