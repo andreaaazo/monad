@@ -95,6 +95,6 @@ invented; the real ones live in the folder of their owner, in the same form (ADR
 
 ## Open points
 
-- The guides of the servers, but for a cloud one's first day and mending, still bring a host here, which Git
-  refuses: until increments 6 and 7 of ADR 0194's design.
+- The guide of a server whose PC is lost still takes its host from here, which Git refuses: until increment 7 of
+  ADR 0194's design.
 - nixos-facter has not run through the filter on a real machine, only in `test:iso`.

@@ -21,33 +21,56 @@ let
   source = import ./source.nix { inherit lib; };
 
   added = builtins.toFile "next.nix" ''
-    { self, ... }: {
-      flake.nixosConfigurations.monados =
-        self.legacyPackages.x86_64-linux.test-slice.entries.update-remote.nodes.monados.system.build.next;
+    { lib, self, ... }: {
+      options.flake.lib = lib.mkOption {
+        apply = given: given // {
+          machines =
+            folder:
+            let
+              made = given.machines folder;
+              inherit (made.nixosConfigurations.monados.config.monad.nix) part;
+            in
+            made // {
+              nixosConfigurations.monados =
+                self.legacyPackages.x86_64-linux.test-slice.entries.update-remote.nodes.monados.system.build.next part;
+            };
+        };
+      };
     }
   '';
 
   repository = hostPkgs.runCommand "repository" { } ''
-    mkdir --parents "$out/monados/hosts/other" "$out/monados/people/other"
-    cp --recursive --no-preserve=mode ${source}/. "$out/monados"
+    mkdir "$out"
+    cp --recursive --no-preserve=mode ${source} "$out/monados"
     cp ${added} "$out/monados/next.nix"
-    cp ${../../../tests/host.nix} "$out/monados/hosts/other/host.nix"
-    cp ${secret} "$out/monados/hosts/other/other.sops.json"
-    cp ${../../../tests/person.nix} "$out/monados/people/other/person.nix"
     substituteInPlace "$out/monados/flake.nix" \
       --replace-fail '[ ./flake-modules ]' '[ ./flake-modules ./next.nix ]'
   '';
 
-  commit = builtins.hashString "sha1" "${repository}";
+  folder = hostPkgs.linkFarm "machines" {
+    "flake.nix" = ../../../template/flake.nix;
+    "hosts/monados/facter.json" = ../../../installer/iso/reference.json;
+    "hosts/monados/host.nix" = ../../../tests/server.nix;
+    "hosts/monados/key.pub" = ../../secrets/vm-test/key.pub;
+    "hosts/other/host.nix" = ../../../tests/host.nix;
+    "hosts/other/other.sops.json" = secret;
+    "people/alice/person.nix" = ../../../tests/person.nix;
+    "people/other/person.nix" = ../../../tests/person.nix;
+  };
+
+  newest = builtins.hashString "sha1" "${repository}";
+
+  older = builtins.hashString "sha1" newest;
 
   forge =
     hostPkgs.runCommand "forge" { nativeBuildInputs = [ hostPkgs.openssl ]; }
       ''
-        mkdir --parents "$out/repos/alice/monad/commits" "$out/alice/monad/archive"
-        echo '{"sha":"${commit}","commit":{"tree":{"sha":"${commit}"}}}' \
-          >"$out/repos/alice/monad/commits/stable"
-        tar --create --gzip --file "$out/alice/monad/archive/${commit}.tar.gz" \
+        mkdir --parents "$out/repos/andreaaazo/monad/commits" "$out/andreaaazo/monad/archive"
+        echo '{"sha":"${newest}","commit":{"tree":{"sha":"${newest}"}}}' \
+          >"$out/repos/andreaaazo/monad/commits/stable"
+        tar --create --gzip --file "$out/andreaaazo/monad/archive/${newest}.tar.gz" \
           --directory ${repository} --transform 's|^[.]|monad|' .
+        ln --symbolic ${newest}.tar.gz "$out/andreaaazo/monad/archive/${older}.tar.gz"
         openssl req -x509 -newkey ed25519 -nodes -days 36500 -subj /CN=github.com \
           -addext subjectAltName=DNS:github.com,DNS:api.github.com \
           -keyout "$out/key" -out "$out/certificate"
@@ -100,10 +123,13 @@ in
 
         system.build = {
           next =
+            part:
             let
               system = extendModules {
                 modules = [
                   {
+                    monad.nix = { inherit part; };
+
                     environment.etc.newer.source = pkgs.runCommand "newer" { } ''
                       sleep 15
                       echo newer >"$out"
@@ -139,7 +165,10 @@ in
     client = { pkgs, ... }: {
       environment = {
         etc.typed.source = ../../../tests/typed.exp;
-        systemPackages = [ pkgs.expect ];
+        systemPackages = [
+          pkgs.expect
+          pkgs.gitMinimal
+        ];
       };
 
       networking.hosts."127.0.0.1" = [
@@ -159,14 +188,14 @@ in
         enable = true;
         virtualHosts."github.com" = {
           onlySSL = true;
-          root = forge;
+          root = "/srv/forge";
           serverAliases = [ "api.github.com" ];
           sslCertificate = "${forge}/certificate";
           sslCertificateKey = "${forge}/key";
         };
       };
 
-      systemd.tmpfiles.settings.key = {
+      systemd.tmpfiles.settings.owner = {
         "/home/owner/.ssh".d = {
           mode = "0700";
           user = "owner";
@@ -176,6 +205,7 @@ in
           mode = "0600";
           user = "owner";
         };
+        "/srv/forge".C.argument = "${forge}";
       };
 
       users.users.owner.isNormalUser = true;
@@ -196,7 +226,7 @@ in
         inherit hostPkgs lib;
         inherit (nodes) monados;
         inherit (servers) stick;
-        second = nodes.monados.system.build.next.config;
+        second = nodes.monados;
       }}
       remote = Remote(
           readme="${
@@ -205,7 +235,9 @@ in
               name = "README.md";
             }
           }",
-          commit="${commit}",
+          folder="${folder}",
+          older="${older}",
+          newest="${newest}",
           key="${../../secrets/vm-test/key.txt}",
           tools="${nodes.monados.system.build.tools}",
       )

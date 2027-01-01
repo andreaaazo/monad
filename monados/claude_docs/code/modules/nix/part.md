@@ -33,7 +33,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A folder with no `flake.lock`, or no `flake.nix`, makes no machine (test): the error gives the command of the lock. Nix writes the lock, then evaluates the copy of
   the folder made before (trial), so the first machine would carry none. The same command typed again passes (trial).
 - After a change of an input in `flake.nix` the first evaluation carries the lock of before, with no error, and the next one
-  makes another recipe: `nix flake lock path:.` comes first. `--update` of nh writes it before the build.
+  makes another recipe. The steps of an update write the lock first, by `--update` of nh (`claude_docs/code/modules/boot/remote.md`);
+  a server refuses the second recipe, which it did not try.
 
 ## How it works
 
@@ -52,6 +53,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   word of another machine or person in all that its recipe brings.
 - Its fixture writes a word of the others in each place that must not travel: a comment, an imported file, a note, a secret.
 - `modules/nix/tests.nix`: values and fields, a field that the person lacks, a missing lock.
+- `update-remote` and `cloud-uefi`, on a server after its update: the lock is the one of the folder, and of its hosts and people
+  the store holds this part alone, by the names in `holds_its_part` of `tests/typed.py`.
 
 ## Open points
 
@@ -59,6 +62,3 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `cp --recursive --no-preserve=mode`.
 - The `person.nix` of a server, put over the whole one of the stick, takes `git` and `keyboards` away: those steps bring in
   `sshKeys` alone.
-- The lock of before, above: `update-remote`, once it updates from the folder, compares `/etc/monad/flake.lock` with the one there.
-- `update-remote` makes its server without `lib.machines`, so no machine shows the part. `REPOSITORY` of `tests/typed.py` sees a
-  `host.nix` in a folder of the store, never a lone `<hash>-host.nix`.
