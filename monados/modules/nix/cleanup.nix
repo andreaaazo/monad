@@ -11,6 +11,8 @@ let
   retention = "14d";
 
   leftovers = [ "nix-leftovers.service" ];
+
+  inherit (config.programs) nh;
 in
 {
   config = lib.mkIf cfg.enable {
@@ -31,6 +33,7 @@ in
     systemd.services.nh-clean = lib.mkIf (!cfg.leftovers) {
       after = leftovers;
       requisite = leftovers;
+      script = lib.mkForce "exec ${lib.getExe nh.package} clean profile ${nh.clean.extraArgs} /nix/var/nix/profiles/system";
     };
   };
 }

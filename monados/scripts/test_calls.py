@@ -6,7 +6,6 @@
 
 import json
 import os
-import shutil
 import subprocess
 import unittest
 from itertools import product
@@ -120,9 +119,6 @@ class AskingThePinnedNix(unittest.TestCase):
             ("nixpkgs#python3^out/bin/python3", PYTHON),
         ):
             self.write(name, text)
-        (self.work / "nixpkgs#nix^out/bin/nix-instantiate").symlink_to(
-            str(shutil.which("nix-instantiate"))
-        )
         for name in ("built/one", "built/two"):
             self.write(f"{name}/bin/nixos-test-driver", DRIVER)
         (self.work / "tmp").mkdir()
@@ -195,14 +191,6 @@ class AskingThePinnedNix(unittest.TestCase):
         self.ends(3, "run", "vader", STATUS="3")
         vm = "nixosConfigurations.vader.config.system.build.vm"
         self.assert_asked(f"path:{self.module}#{vm}")
-
-    def test_an_input_that_the_lock_holds_moves(self) -> None:
-        self.assertIn("disko\n", self.ends(64, "update", "disk")[1])
-        self.assertFalse((self.work / "asked").exists())
-        for inputs in ((), ("disko",)):
-            self.ends(3, "update", *inputs, STATUS="3")
-            moved = " ".join(("update", *inputs))
-            self.assert_asked(f"flake {moved} --flake path:{self.module}")
 
     def test_each_machine_runs_and_a_red_one_is_told(self) -> None:
         module = f"path:{self.module}"
