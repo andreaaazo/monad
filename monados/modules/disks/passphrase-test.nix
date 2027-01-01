@@ -15,11 +15,19 @@ let
     )
   );
 
-  commands = pkgs.writeText "commands" (
-    lib.concatMapStringsSep "\n" (
-      block: lib.trim (lib.head (lib.splitString "```" block))
-    ) (lib.tail (lib.splitString "```bash\n" steps))
-  );
+  adds = "sudo cryptsetup luksAddKey <disk>";
+
+  commands =
+    lib.throwIfNot (lib.hasInfix "`${adds}`" steps)
+      "the steps no longer say how the recovery key lets a new passphrase in"
+      (
+        pkgs.writeText "commands" (
+          lib.concatMapStringsSep "\n" (
+            block: lib.trim (lib.head (lib.splitString "```" block))
+          ) (lib.tail (lib.splitString "```bash\n" steps))
+          + "\n${adds}"
+        )
+      );
 
   quick = "--pbkdf pbkdf2 --pbkdf-force-iterations 1000";
 
@@ -30,7 +38,7 @@ let
       exec ${lib.getExe' pkgs.util-linux "blkid"} -c /dev/null "$@" images/*
     '')
     (pkgs.writeShellScriptBin "cryptsetup" ''
-      [[ " $* " != *' luksChangeKey '* ]] || set -- "$@" ${quick}
+      [[ " $* " != *' luks'*'Key '* ]] || set -- "$@" ${quick}
       exec ${cryptsetup} "$@"
     '')
     (pkgs.writeShellScriptBin "sudo" ''exec "$@"'')

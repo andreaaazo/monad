@@ -14,8 +14,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `blkid` finds them by type: a workstation has `system` and `bulk`; a server `system`, and `fast` on md, or one for each
   disk of a btrfs set.
 - `luksChangeKey` puts one word in the place of another, so no slip leaves a disk with fewer ways in (a test types each): an
-  old one mistyped, or a second time on a disk already done, is refused; the new one twice, or nothing changes. A new one
-  misread from the paper opens, so it is the old one of the next try.
+  old one mistyped, or a second time on a disk already done, is refused; the new one twice, or nothing changes.
+- Three slips pass as well done, so the steps try both words after it, and another way in before it: a new one misread
+  from the paper, which is the old one of the next try; one that nobody knows; the recovery key typed as the old one, which
+  goes while the old passphrase stays, as after a cut between two writes.
+- With a word that nobody knows, `luksAddKey` lets the new one in by the recovery key. Never `luksChangeKey` with that key
+  as the old one, then a new recovery key: the new passphrase has its slot, and `--wipe-slot=recovery` takes it away
+  (trial). On a server it is pasted from the screen, so it is known.
 - It takes the slot that the typed passphrase opens, and no other: the stick, the files under `/persist/keys` and the
   recovery key of a workstation stay. The keys are as many as before, so `monad-disks status` and `stick` say what is true
   (`close.md`).
@@ -51,7 +56,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Tests
 
 - `test-disks-passphrase`, in `test:unit`: on images of each LUKS that `vader` and `r2d2` declare, the steps and each slip,
-  typed in a terminal. Stand-ins: `blkid` looks at the images, `sudo` is nothing, the new slot is pbkdf2. `cryptsetup`
+  typed in a terminal, the last two on a copy. Stand-ins: `blkid` looks at the images, `sudo` is nothing, a new slot is pbkdf2. `cryptsetup`
   drops what comes before it turns the echo off: the script waits for that.
 - `disks-stick`: on md, with the real ones but no terminal; then `status` counts the same keys, and the server starts by the
   new passphrase.

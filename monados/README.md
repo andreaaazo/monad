@@ -389,6 +389,9 @@ one that they saw, on each machine where you use it. If they may have used it al
 out: for a server first read [this](installer/README.md#a-server-is-stolen-or-someone-got-into-it); from a workstation
 copy your files out, and [install it](installer/README.md#install) again.
 
+On a workstation do all of it on a text console, by Ctrl+Alt+F2, where you log in: its keys type as at each start, which
+in the desktop they may not. Ctrl+Alt+F1 brings the desktop back.
+
 ### Somebody Saw My Password
 
 You need the old password. If you forgot it, a server takes a new one
@@ -398,10 +401,8 @@ another way. Start a workstation from the stick of the ISO, with Secure Boot off
 keys, as `loadkeys it` does. Type `cryptsetup open /dev/disk/by-partlabel/disk-main-system system`, then
 `mount --mkdir --options subvol=@persist /dev/mapper/system /mnt`. Do steps 2 to 4 in `/mnt/passwords`, and restart.
 
-In each command put your login name on that machine in place of `<person>`; `passwd` cannot do this.
-
-1. Open a terminal on the machine: for a server, enter it from your PC by `ssh <person>@<address>`. Become `root`,
-   by the old password. Leave this terminal open until the last step: while it is, no mistake shuts you out:
+1. For a server, enter it from your PC by `ssh <person>@<address>`. `<person>` is your login name on that machine. Become
+   `root`, by the old password, and leave this terminal open until the last step: while it is, no mistake shuts you out:
 
    ```bash
    sudo -i
@@ -418,13 +419,13 @@ In each command put your login name on that machine in place of `<person>`; `pas
    On its own screen a server types as a US keyboard: of yours, only the keys of `bcdefghijklnrtuv` are surely the same:
 
    ```bash
-   mkpasswd --method=yescrypt > <person>.new
+   mkpasswd -m yescrypt > .new
    ```
 
 4. Type it again. Only the same one takes the place of the old. If the last line is not `written`, go back to step 3:
 
    ```bash
-   mkpasswd --salt="$(cut -d'$' -f1-4 <person>.new)" | grep -qxFf <person>.new && sync <person>.new && mv <person>.new <person> && sync . && echo written
+   mkpasswd -S "$(cut -d$ -f1-4 .new)" | grep -qxFf .new && sync .new && mv .new <person> && sync . && echo written
    ```
 
 5. Until now the machine takes the old one. Make it take the new, with no restart:
@@ -433,15 +434,14 @@ In each command put your login name on that machine in place of `<person>`; `pas
    systemctl restart userborn
    ```
 
-6. Try it. On a workstation press Ctrl+Alt+F2, and log in there: the keys type as at each start, which in the desktop they
-   may not. For a server enter it again, in a second terminal. Then type this, which takes the new one and says nothing
-   more. If it is refused, go back to step 3, in the first terminal, with a word whose keys are the same in both places:
+6. Try it in a second terminal: on a workstation press Ctrl+Alt+F3, and log in; enter a server again. Then type this,
+   which takes the new one and says nothing more. If it is refused, go back to step 3, in the first terminal:
 
    ```bash
    sudo -k true
    ```
 
-7. Only now close both terminals. Ctrl+Alt+F1 brings the desktop back.
+7. Only now type `exit` in both, until they close.
 
 If the machine goes off or the connection falls before the end, one of the two passwords works, never none: begin again
 from step 1 with it.
@@ -453,8 +453,6 @@ before of a disk opens with the old one for ever, and an SSD may keep a trace th
 server in the cloud, whose disk others can copy, do not change it: copy your files out,
 [install another](installer/README.md#install-a-server-in-the-cloud), then delete the old one with each copy of its disk.
 
-Each disk holds it by itself: one that you leave out still opens with the old one.
-
 1. Write the new one on paper. For a workstation take 15 characters or more, or the first 20 letters of what this prints,
    without the hyphens. For a server take it whole, as its programs want that form:
 
@@ -462,38 +460,40 @@ Each disk holds it by itself: one that you leave out still opens with the old on
    head -c 4096 /dev/urandom | tr -dc cbdefghijklnrtuv | head -c 64 | fold -w 8 | paste -sd -
    ```
 
-2. On a workstation press Ctrl+Alt+F2, log in, and do the rest there: the keys type as at the start, which in the desktop
-   they may not. Enter a server from your PC. List the disks that it opens: each line is a `<disk>` of the next steps. One
-   that is out is not there, and keeps the old one: do all this again once it is back:
+2. List the disks that it opens. Each line is a `<disk>` of the next steps, and one that you leave out still opens with the
+   old one. So does one that is out: do all this again once it is back:
 
    ```bash
    sudo blkid -t TYPE=crypto_LUKS -o device
    ```
 
-3. For each disk put the new one in the place of the old. It asks the old one, then the new one twice, on a server with
-   its hyphens. The disk always opens with one of the two, also after a power cut. It is well when it ends with
-   `Command successful.` With `No key available` you mistyped the old one, or that disk has the new one already:
+3. See that you have another way in, for the slip that nobody finds. On a server `monad-disks status` says `stick: whole`; if
+   not, first make [another](installer/README.md#the-key-stick-of-a-server-breaks-or-is-lost). On a workstation each disk
+   has a recovery key: type it from its paper, with the hyphens. It is well when it ends with `Command successful.`
 
    ```bash
-   sudo cryptsetup -v luksChangeKey <disk>
+   sudo cryptsetup -v open --test-passphrase -T 1 <disk>
    ```
 
-4. For each disk of the list try the new one, as it is on your paper: it is well when it ends with `Command successful.` If
-   it does not, you typed something else in step 3: do step 3 again for that disk, with what you typed there as the old one:
-
-   ```bash
-   sudo cryptsetup -v open --test-passphrase <disk>
-   ```
-
-5. A workstation has a recovery key too, another one for each disk. Only if they saw that paper, for each disk: this takes
-   the passphrase, shows a new one, and the old one opens the disk no more. Write it on paper, then do step 4 with it, with
-   its hyphens. If it does not open, do this again: the passphrase still opens the disk:
+   If it is not, or if they saw that paper, this makes a new one, by the passphrase, and the old one opens the disk no
+   more. Write it on paper, and try it as above. Do not go on without one that opens:
 
    ```bash
    sudo systemd-cryptenroll --wipe-slot=recovery --recovery-key <disk>
    ```
 
-6. Close the terminals, which may still show what is on your paper. Ctrl+Alt+F1 brings the desktop back.
+4. For each disk type the old one, which is the passphrase that they saw and never the recovery key, then the new one
+   twice: on a server paste it from step 1. A power cut leaves a disk that one of the two opens:
 
-On its own screen a server types as a US keyboard: the hyphen is the key after the 0. Its stick still opens it: for one that
-they may have copied, see [its steps](installer/README.md#the-key-stick-of-a-server-breaks-or-is-lost).
+   ```bash
+   sudo cryptsetup -v luksChangeKey <disk>
+   ```
+
+5. For each disk try both by the first command of step 3. The new one, from your paper, ends with `Command successful.` If
+   not, do step 4 again with what you typed there as the old one; if you do not know it, `sudo cryptsetup luksAddKey <disk>`
+   takes the recovery key, then the new one. The old one says `No key available`: if it opens, do step 4 again with it,
+   then make a new recovery key as in step 3.
+
+6. Type `exit`, or close the terminal: it may still show what is on your paper.
+
+On its own screen a server types as a US keyboard: the hyphen is the key after the 0. Its stick still opens it.

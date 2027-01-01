@@ -16,6 +16,7 @@ if TYPE_CHECKING:
 
 WAIT = dt.timedelta(seconds=60)
 HOST_KEY = "/persist/keys/ssh_host_ed25519_key"
+PASSWORDS = "/persist/passwords"
 TYPED = "trial"
 NEXT = "renewed"
 MISTYPED = "renewde"
@@ -251,7 +252,7 @@ class NewPassword:
 
     @property
     def kept(self) -> str:
-        return f"/persist/passwords/{self.clients.person}"
+        return f"{PASSWORDS}/{self.clients.person}"
 
     def begin(self, old: str, new: str) -> None:
         become, enter, *_ = self.commands
@@ -292,14 +293,14 @@ class NewPassword:
 
 def expect_a_cut_to_leave_a_password(new: NewPassword) -> None:
     new.begin(TYPED, NEXT)
-    new.server.succeed(f"sync && test -s {new.kept}.new")
+    new.server.succeed(f"sync && test -s {PASSWORDS}/.new")
     new.cut()
     new.expect_taken("cut before it is written", TYPED)
 
     new.begin(TYPED, NEXT)
     before = new.server.succeed(f"cat {new.kept}")
     new.repeat(MISTYPED, "Password:")
-    new.server.succeed(f": >{new.kept}.new")
+    new.server.succeed(f": >{PASSWORDS}/.new")
     new.repeat(NEXT, "Password:")
     after = new.server.succeed(f"cat {new.kept}")
     expect("after another word, then none", after, before)
@@ -323,7 +324,7 @@ def expect_a_new_password(new: NewPassword) -> None:
     log_in(server, "2", person, TYPED)
     type_at(server, "2", (sudo, "Password:"), (TYPED, r"\$"))
     new.expect_taken("at the end", TYPED)
-    left = server.succeed("stat --format='%n %a %U' /persist/passwords/*")
+    left = server.succeed(f"find {PASSWORDS} -type f -printf '%p %m %u\\n'")
     expect("what is left", left, f"{new.kept} 600 root\n")
     type_at(server, "2", ("exit", "login:"))
     server.send_key("alt-f1")

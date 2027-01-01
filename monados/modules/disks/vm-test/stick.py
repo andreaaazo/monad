@@ -132,7 +132,7 @@ def start_alone(machine: QemuMachine) -> None:
 
 
 def change_passphrase(machine: QemuMachine, readme: str, old: str) -> str:
-    draws, lists, changes, tries, _ = written(
+    draws, lists, tries, _, changes = written(
         readme, SEEN, {"<person>": "alice", "<disk>": "DISK"}
     )[6:]
     new = machine.succeed(draws).strip()
