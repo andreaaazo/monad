@@ -184,7 +184,8 @@ func (look *Look) ready(ctx context.Context, change *change) ([]notice.Notice, e
 }
 
 // weigh decides on the state of the folder: it leaves, or it waits for something. A
-// state that the last look did not see may still be on its way.
+// state that the last look did not see may still be on its way, and a commit that the
+// owner typed meanwhile is for the next one to judge.
 func (look *Look) weigh(
 	ctx context.Context,
 	tips *history.Tips,
@@ -208,7 +209,12 @@ func (look *Look) weigh(
 	if err != nil || len(waits) > 0 {
 		return waits, err
 	}
-	_, err = look.History.Sign(ctx, change.tips, here, change.subject())
+	if _, err = look.History.Sign(ctx, change.tips, here, change.subject()); err == nil {
+		return nil, nil
+	}
+	if now, readErr := look.History.Tips(ctx); readErr == nil && *now != *change.tips {
+		return nil, nil
+	}
 
 	return nil, err
 }
