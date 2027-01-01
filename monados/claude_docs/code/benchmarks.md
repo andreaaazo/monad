@@ -95,7 +95,7 @@ package. What each measures: its slice's doc
 - An entry is added only when something happened (the user decided): a setting changed,
   read by Nix from the evaluated machines; the list of the measures changed; a `fixed`
   result moved; or the ruler changed, and then none is better or worse (ADR 0256).
-- The ruler: hashes of what the test reads, by `ruler.nix`, never of nothing, and each version named `… written`.
+- The ruler: hashes of what the test reads, by `ruler.nix`, never of nothing, and each version `… written`.
 - A `fixed` result does not depend on speed, as space, fragments, yes and no; it moved when
   the samples of two runs do not overlap and the medians differ by 10%, or by `least`. One
   that starts or stops being `fixed` follows its new rule. The others open no entry: they are
