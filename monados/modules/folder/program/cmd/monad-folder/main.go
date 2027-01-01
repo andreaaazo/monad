@@ -48,6 +48,7 @@ const (
 	prefix      = "monad-folder: "
 	reads       = 10_000
 	stoppedWord = "stopped"
+	traces      = 5_000
 )
 
 var (
@@ -278,7 +279,7 @@ func (given *settings) holding(
 	return does(&look.Look{
 		Folder: given.Folder, History: kept, Host: given.Host, Own: own, State: given.State,
 		Judge:  given.judge(),
-		Limits: look.Limits{Hold: holds, Read: reads}, Run: given.Run,
+		Limits: look.Limits{Hold: holds, Read: reads, Told: traces}, Run: given.Run,
 	})
 }
 
