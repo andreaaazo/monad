@@ -458,9 +458,11 @@ steps:
       RENOVATE_ALLOWED_COMMANDS: >-
         ["^env MISE_SAFE=1 mise -C tools/checks install --locked uv$", "^env
         MISE_SAFE=1 mise -C (\\.|armorer|monados|tools/[a-z][a-z0-9-]*)
-        lock( --bump)?$"]
+        lock( --bump)?$", "^monados/scripts/update --nix-in-path$"]
       RENOVATE_BINARY_SOURCE: install
       RENOVATE_CONSTRAINTS: ${{ steps.mise.outputs.constraints }}
+      RENOVATE_CUSTOM_ENV_VARIABLES: >-
+        {"GITHUB_READ_TOKEN": "${{ github.token }}"}
       RENOVATE_DRY_RUN: ${{ vars.RENOVATE_LIVE == 'true' && 'null' || 'full' }}
       RENOVATE_ONBOARDING: "false"
       RENOVATE_PLATFORM: github
