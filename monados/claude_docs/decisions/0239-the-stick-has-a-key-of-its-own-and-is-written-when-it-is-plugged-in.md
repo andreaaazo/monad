@@ -39,6 +39,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `devices/stick-<uuid>.json` holds its public half and the hash of that file.
 - A copy is sealed for that key and for one of a single use, by which it is opened and compared. The hash says that the key is the one
   that its owner opened.
+- It holds the last change given, and is named by it. An older copy goes only when that change follows it.
 - Only FAT and exFAT, with a UUID that the folder knows.
 - Why it wins: driver 1 over the command and the key of the PC, 2 over the passphrase on the PC.
 - Details: `claude_docs/code/scripts/copy.md`.

@@ -74,6 +74,7 @@ TOOLS = (
     "gnused^out",
     "gnutar^out",
     "jq^bin",
+    "util-linux^bin",
 )
 STARTED = ("bash", "cat", "env", "grep", "mktemp", "sleep", "timeout", "touch")
 AT_ONCE = 4

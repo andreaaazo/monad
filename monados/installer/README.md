@@ -122,7 +122,7 @@ The first time it gives the stick a key of its own, and asks for the passphrase 
 open it. Take the one of your second key, or write a new one on paper: whoever has the stick and guesses it reads what
 your machines are made of, and nobody can recover it. Later copies ask nothing. If it finds a private key in the folder it
 stops: move that out, since every user of the PC could read it. It ends with the name of the copy, which starts with
-`machines-` and the day, and with the older ones to delete: they still hold the keys that you took out since.
+`machines-` and the day, and says what to do with each other copy that it finds, and with an edit that waits.
 
 ## Install a Server
 
@@ -726,6 +726,12 @@ the stick is mounted.
    nix --extra-experimental-features 'nix-command flakes' run nixpkgs#age -- --decrypt --identity <stick>/machines.key.age <stick>/machines-<date>.age | tar --extract --skip-old-files
    ```
 
+   On a PC with monadOS, say that what came back is yours. Until then nothing leaves this folder, and no new copy holds it:
+
+   ```bash
+   git add --force --all . && git commit --message 'my folder is back'
+   ```
+
 4. Lend the second key to this PC, since the servers know no other yet, and make one of its own. If the second command
    finds no agent, type `eval "$(ssh-agent)"` before it. If the third asks whether to overwrite a file, answer `n`: the
    key that is there serves:
@@ -784,8 +790,9 @@ the stick is mounted.
 7. Do [Update a Server](../README.md#update-a-server) for each. If someone may have the PC, then take away the version
    before, by the two commands that follow **No way back** in [the section above](#update-a-server-without-your-pc). For a
    server that no key of yours enters, see below.
-8. Take the second key off this PC, [copy the folder](#copy-your-folder-to-a-stick) to the stick again, and delete the
-   older copy:
+8. Take the second key off this PC, and [copy the folder](#copy-your-folder-to-a-stick) to the stick again. As long as that
+   speaks of an edit that is not in the copy, do what a new terminal says of it, or wait two minutes if it says nothing,
+   and copy again. Only then delete the older copy:
 
    ```bash
    ssh-add -d ~/server-second; rm ~/server-second
