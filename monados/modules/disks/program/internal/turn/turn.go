@@ -98,8 +98,10 @@ func named(folder, number string) string {
 		return "process " + number
 	}
 
-	return fmt.Sprintf("process %s (%s)", number,
-		strings.TrimSpace(strings.Map(printed, string(typed))))
+	program, arguments, _ := strings.Cut(string(typed), "\x00")
+	words := program[strings.LastIndexByte(program, '/')+1:] + " " + arguments
+
+	return fmt.Sprintf("process %s (%s)", number, strings.TrimSpace(strings.Map(printed, words)))
 }
 
 func printed(letter rune) rune {

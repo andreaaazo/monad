@@ -24,8 +24,8 @@ device out and a server that may still let it in. `cmd/monad-folder/putout.go`, 
 
 - `updates` runs by `systemd-run --pty`, which has the output: with its reader gone it dies of the next byte, and its unit gets SIGHUP (trial).
   So each step there comes after a line that stops it, and the put-out ends by 1, naming the servers as not updated.
-- What it printed does not come again: a second run begins by the servers that have their version, asks each whether it stays, and says again
-  how the versions of before go.
+- What it printed does not come again, as that a server takes no more files (`servers.md`). A second run shuts each one that has not its version
+  yet and says so, asks each other whether it stays, and says again how the versions of before go.
 
 ## Tests
 

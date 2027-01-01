@@ -6,7 +6,6 @@
 package look
 
 import (
-	"cmp"
 	"context"
 	"errors"
 	"maps"
@@ -41,18 +40,60 @@ func (look *Look) shuts(ctx context.Context, tips *history.Tips, taking *taking)
 		return wrong(ctx, taking.from, err)
 	}
 	look.forgets(taking.says)
-	if word == nil {
-		return nil
+	state := tips.Shared
+	if word != nil {
+		state = word.state
 	}
-	outs, err := look.absent(ctx, tips.Shared, word.state)
+
+	return look.believes(ctx, taking, state, over)
+}
+
+// parted is why something does not come, or none, once it is noted who is out by it all the same:
+// by what waits, as while nothing can be judged here, and by another key for a device whose file
+// was written here too. Until the owner chooses, the old key may be the one of a stolen machine.
+// Before the first meeting nobody is known.
+func (look *Look) parted(ctx context.Context, taking *taking, gift *gift, why error) error {
+	state := taking.now.tips.Shared
+	if state == "" {
+		return why
+	}
+	if gift != nil && why != nil {
+		state = gift.state
+	}
+	failed := look.believes(ctx, taking, state, "")
+	if failed != nil {
+		return failed
+	}
+
+	return why
+}
+
+// believes notes who is out by a word that waits: who is not in a state that it makes, and who has
+// another key in it, though that file does not come.
+func (look *Look) believes(ctx context.Context, taking *taking, state, over string) error {
+	shared := taking.now.tips.Shared
+	outs, err := look.absent(ctx, shared, state)
 	if err != nil {
 		return err
 	}
-	for name, file := range outs {
-		if look.shut[name] == nil {
-			look.shut[name] = &place.Out{By: make(map[string]string)}
+	if len(taking.apart) > 0 {
+		theirs, readErr := look.absent(ctx, shared, taking.tip)
+		if readErr != nil {
+			return readErr
 		}
-		look.shut[name].By[taking.from], look.shut[name].File = over, file
+		maps.DeleteFunc(theirs, func(name string, _ *place.Out) bool {
+			return !slices.Contains(taking.apart, device.Place(name))
+		})
+		maps.Copy(outs, theirs)
+	}
+	for name, out := range outs {
+		out.By = make(map[string]string)
+		if known := look.shut[name]; known != nil {
+			out.Anew = out.Anew && known.Anew
+			maps.Copy(out.By, known.By)
+		}
+		out.By[taking.from] = over
+		look.shut[name] = out
 	}
 
 	return nil
@@ -67,43 +108,56 @@ func (look *Look) forgets(whose func(by string) bool) {
 	})
 }
 
-// absent is each other device of a state that is not in the next, or has another key there, with
-// its file. One that a newer monadOS wrote there is in. A server is none: it gets only what it
-// cannot open.
-func (look *Look) absent(ctx context.Context, state, next string) (map[string]string, error) {
+// absent is each other device of a state that is not in the next, or has another key there.
+func (look *Look) absent(
+	ctx context.Context,
+	state, next string,
+) (map[string]*place.Out, error) {
+	absent := make(map[string]*place.Out)
+	if state == next {
+		return absent, nil
+	}
 	files, err := look.History.Files(ctx, state)
 	if err != nil {
 		return nil, err
 	}
-	gone := make(map[string]string)
 	for _, file := range files {
-		name := device.Name(file)
-		if name == "" {
-			continue
+		out, readErr := look.misses(ctx, state, next, file)
+		if readErr != nil {
+			return nil, readErr
 		}
-		content, readErr := look.History.Content(ctx, state, file)
-		left, leftErr := look.History.Content(ctx, next, file)
-		failed := errors.Join(readErr, leftErr)
-		if failed != nil {
-			return nil, failed
-		}
-		key, other := keyOf(file, content), keyOf(file, left)
-		if key != other && (left == nil || other != "") {
-			gone[name] = string(content)
+		if out != nil {
+			absent[device.Name(file)] = out
 		}
 	}
 
-	return gone, nil
+	return absent, nil
 }
 
-// keyOf is what makes a device the one that it is: the key that it signs by, or that of a stick.
+// misses is the device of a file that the next state has not, by its key, or none. One that a newer
+// monadOS wrote is none, here or there. A server neither: it gets only what it cannot open.
+func (look *Look) misses(ctx context.Context, state, next, file string) (*place.Out, error) {
+	if device.Name(file) == "" {
+		return nil, nil //nolint:nilnil // It is no device.
+	}
+	content, readErr := look.History.Content(ctx, state, file)
+	left, leftErr := look.History.Content(ctx, next, file)
+	key, other := keyOf(file, content), keyOf(file, left)
+	if key == "" || key == other || left != nil && other == "" {
+		return nil, errors.Join(readErr, leftErr)
+	}
+
+	return &place.Out{Anew: left != nil, Key: key}, errors.Join(readErr, leftErr)
+}
+
+// keyOf is the key of a device, by its file.
 func keyOf(file string, content []byte) string {
 	one, err := device.Read(file, content)
 	if err != nil {
 		return ""
 	}
 
-	return cmp.Or(one.Signs, one.Opens)
+	return one.Key()
 }
 
 // closes keeps who gets nothing from here, and says it. Whose word is a lie, as the one of a stolen
@@ -115,16 +169,17 @@ func (look *Look) closes(ctx context.Context) ([]notice.Notice, error) {
 			return nil, err
 		}
 	}
-	said := make([]notice.Notice, 0, len(look.shut))
-	for _, name := range slices.Sorted(maps.Keys(look.shut)) {
-		who := strings.Join(slices.Sorted(maps.Keys(look.shut[name].By)), ", ")
+	said := make([]notice.Notice, 0, 1+len(look.shut))
+	if look.unread != nil {
 		said = append(said, notice.Notice{
-			Files: []string{device.Place(name)}, Kind: notice.Waits,
-			Text: who + " put " + name + " out of your " +
-				"folder, so this machine gives it nothing more. It leaves the folder here once " +
-				"that change comes in. If " + name + " is yours, put out the one that is not: " +
-				"type sudo monad-folder put-out, and its name.",
+			Kind: notice.Failed,
+			Text: "This machine could not read who was put out elsewhere, so until now it gave " +
+				"the folder to nobody. It works that out again once a look hears the others: if " +
+				"this line stays, another one says what stops the look.",
 		})
+	}
+	for _, name := range slices.Sorted(maps.Keys(look.shut)) {
+		said = append(said, shutting(name, look.shut[name]))
 	}
 	if !look.isThrough {
 		return said, nil
@@ -148,13 +203,31 @@ func (look *Look) outlive(ctx context.Context) error {
 	return nil
 }
 
-// shutsOf is who got nothing until now. What does not read is nobody: the words of the others say
-// it again.
-func shutsOf(state string) place.Shut {
-	shuts, err := place.Shuts(state)
-	if err != nil {
-		return make(place.Shut)
+// shutting is the line of a device that gets nothing.
+func shutting(name string, out *place.Out) notice.Notice {
+	who := strings.Join(slices.Sorted(maps.Keys(out.By)), ", ")
+	text := who + " put " + name + " out of your folder, so this machine gives it nothing more. " +
+		"It leaves the folder here once that change comes in. If " + name + " is yours, put out " +
+		"the one that is not"
+	if out.Anew {
+		text = who + " gave " + name + " another key, so this machine gives nothing more to the " +
+			"one with the key of before. That leaves the folder here once that change comes in. " +
+			"If you did not install " + name + " again, put out the one that is not yours"
 	}
 
-	return shuts
+	return notice.Notice{
+		Files: []string{device.Place(name)}, Kind: notice.Waits,
+		Text: text + ": type sudo monad-folder put-out, and its name.",
+	}
+}
+
+// shutsOf is who got nothing until now, and why that does not read: then it is nobody, and the
+// words of the others say it again.
+func shutsOf(state string) (shuts place.Shut, unread error) {
+	shuts, unread = place.Shuts(state)
+	if unread != nil {
+		return make(place.Shut), unread
+	}
+
+	return shuts, nil
 }

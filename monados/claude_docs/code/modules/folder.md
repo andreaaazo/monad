@@ -12,7 +12,7 @@ The history of `monad.nix.repository`, the owner's folder, so that their devices
 Parts, in `claude_docs/code/modules/folder/`: `program.md`, what a look does; `history.md`, what it keeps; `joining.md`, what it takes from
 another device; `arriving.md`, how that gets in; `choosing.md`, what it asks; `meet.md`, how two devices meet; `carry.md`, `visit.md`, a
 server that carries it; `came.md`, what a terminal says of each device; `let-in.md`, how one comes in; `put-out.md`, `tree.md`,
-`unread.md`, how one goes out; `builds.md`, why none takes the builds of another; `terminal.md`; `stick.md`; `restore.md`.
+`servers.md`, `unread.md`, how one leaves; `builds.md`, why none takes the builds of another; `terminal.md`; `stick.md`; `restore.md`.
 
 ## Files
 
