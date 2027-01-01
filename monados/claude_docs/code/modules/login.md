@@ -23,7 +23,7 @@ One structure, which five slices write.
 6. **Each line has one owner**: a slice writes its part alone, in this order. A new warning on the disks goes into
    `monad-disks status`, any other into `health`.
 
-Why: ADRs 0150, 0206, 0262.
+Why: ADRs 0150, 0206, 0262. What they cost: `login/cost.md`.
 
 ## Files
 
