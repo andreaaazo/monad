@@ -37,7 +37,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Profiles
 
-Of the image, MiB: firmware 400, NVIDIA's driver 339, LLVM 140, the initrds 104, gcc 91. Each build tool: `source/2027-01-01-what-the-iso-ships/entries.md`.
+Of the image, MiB: firmware 400, NVIDIA's driver 339, LLVM 140, the initrds 104, gcc 91. Each build tool:
+`source/2027-01-01-what-the-iso-ships/entries.md`.
 
 ## Scorecard
 
