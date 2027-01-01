@@ -54,13 +54,15 @@ esac
 """
 LSBLK = """#!/usr/bin/env bash
 case $* in
-  "--noheadings --inverse --list --output PATH,TYPE /dev/"?)
-    echo "${!#} crypt"
-    case ${!#} in
-      /dev/a | /dev/b) printf '/dev/first disk\n/dev/second disk\n' ;;
-      /dev/c) echo "/dev/usb disk" ;;
-      *) exit 1 ;;
-    esac
+  "--noheadings --inverse --list --output PATH,TYPE /dev/"*)
+    for part in "${@:6}"; do
+      echo "${part} crypt"
+      case ${part} in
+        /dev/a | /dev/b) printf '/dev/first disk\n/dev/second disk\n' ;;
+        /dev/c) echo "/dev/usb disk" ;;
+        *) exit 1 ;;
+      esac
+    done
     ;;
   "--noheadings --nodeps --list --output PATH,MODEL,SIZE /dev/first /dev/second")
     printf '/dev/first   A disk  1T\n/dev/second  A disk  1T\n'
@@ -430,9 +432,7 @@ class OwnerTest(SecretsTest):
 
     def test_a_copy_on_what_is_no_disk_has_its_source(self) -> None:
         with mock.patch.dict(os.environ, {"PC": "rpool/home zfs"}):
-            status, said = self.folder.owner(
-                *self.copies, answers=(TYPED,) * 3
-            )
+            status, said = self.folder.owner(*self.copies, answers=(TYPED,) * 3)
         self.assertEqual(status, 0, said)
         self.assertIn(f"  {self.copies[0]}, on rpool/home\r\n", said)
 
@@ -441,6 +441,7 @@ class OwnerTest(SecretsTest):
         for name, source, status, why in (
             ("STICK", DISKS["PC"], 73, "both copies are on one disk"),
             ("STICK", "/dev/b vfat", 73, "both copies are on one disk"),
+            ("PC", "/dev/a:/dev/c bcachefs", 73, "both copies are on one"),
             ("STICK", "tmpfs tmpfs", 73, "a copy in the memory of this PC"),
             ("PC", "overlay overlay", 73, "a copy in the memory of this PC"),
             ("STICK", "/dev/x vfat", 69, "lsblk, of util-linux, does not"),
@@ -459,9 +460,7 @@ class OwnerTest(SecretsTest):
                 self.assertEqual(self.files_beside(), before)
         pool = {"PC": "rpool/home zfs", "STICK": "rpool/keys zfs"}
         with mock.patch.dict(os.environ, pool):
-            ended, said = self.folder.owner(
-                *self.copies, answers=(TYPED,) * 3
-            )
+            ended, said = self.folder.owner(*self.copies, answers=(TYPED,) * 3)
             self.assertEqual(ended, 73, said)
             self.assertIn("both copies are on one disk", said)
 

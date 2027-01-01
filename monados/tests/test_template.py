@@ -499,7 +499,7 @@ class FolderTest(Folder):
             {name for name in held if name.startswith("devices/")},
         )
 
-    def test_a_server_that_comes_in_devices_changes_no_machine(self) -> None:
+    def test_what_no_look_shows_and_a_server_change_no_machine(self) -> None:
         self.add_host("attic")
         self.add_host("web", role="server")
         self.add_person("alice", KEYED)
@@ -512,7 +512,14 @@ class FolderTest(Folder):
             "version": 1,
         }
         self.write("devices/web.json", json.dumps(server))
+        device = json.dumps({"meets": "key", "signs": KEY, "version": 1})
+        for name in (".json", ".monad-folder-x.json"):
+            self.write(f"devices/{name}", device)
         self.assertEqual(before, self.reads(systems))
+        self.write("devices/.x.json", device)
+        after = self.reads(systems)
+        self.assertNotEqual(before["attic"], after["attic"])
+        self.assertNotEqual(before["web"], after["web"])
 
     def test_a_host_that_reads_a_secret_is_made_from_its_iso_or_part(
         self,
@@ -670,6 +677,11 @@ class FolderTest(Folder):
         self.refuses(
             "`monad.people.bob.shoes' does not exist", "/people/bob/person.nix"
         )
+        self.add_person("bob", '{ sshKeys.laptop = "ssh-rsa AAAAB3Nza"; }')
+        asked = self.ask(RECIPE, ".iso", of="packages.x86_64-linux", status=1)
+        said = asked.stderr
+        self.assertIn("If it says sshKeys, write there ssh-ed25519 ", said)
+        self.assertIn('/people/bob/person.nix\': "ssh-rsa AAAAB3Nza"', said)
 
 
 class CopyTest(Folder):

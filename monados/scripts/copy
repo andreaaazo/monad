@@ -79,11 +79,11 @@ Options:
 
 Exit status: 0 when the copy is whole on the stick, 65 when the folder holds a
 key, does not evaluate, or is not what the copy gives back, or the passphrase
-does not open the key of the stick, 66 when the current folder is not yours or
-cannot be read, or does not know the stick and no terminal can ask, 69 when
-findmnt or lsblk does not tell what STICK is, 73 when STICK is not on a stick, or
-STICK or the folder cannot be written. A copy that is not whole is taken away,
-and the ones from before stay.
+does not open the key of the stick, 66 when the current folder is not yours, or it
+or its history cannot be read, or it does not know the stick and no terminal can
+ask, 69 when findmnt or lsblk does not tell what STICK is, 73 when STICK is not on
+a stick, or STICK or the folder cannot be written. A copy that is not whole is
+taken away, and the ones from before stay.
 EOF
 }
 
@@ -312,6 +312,11 @@ introduce_stick() {
   fi
 
   read_list "${identity}"
+  if [[ -z ${change} && -n ${lists} ]]; then
+    [[ -z ${git} ]] \
+      || die "${EX_NOINPUT}" 'this folder has no change in its history yet, and this stick holds one. Wait two minutes, and copy again. If you read this again, the history is lost: keep this stick as it is, and copy on another'
+    printf 'This folder has no history, as on a PC without monadOS, and this stick has one. If you go on, nobody can tell any more who made its copies, those of before too. On a PC with monadOS press Ctrl+C, wait two minutes, and copy again.\n' >&2
+  fi
   local seals=true
   if [[ -e ${key} ]]; then
     if [[ $'\n'${began}$'\n' == *$'\n'"${lists}"$'\n'* ]]; then
@@ -374,7 +379,18 @@ use_history() {
   left_out+=(--exclude=./.git)
   use_pinned 'gitMinimal' "path:${MODULE_DIR}"
   git=${pinned}/bin/git
-  change=$("${git}" rev-parse --verify --quiet refs/monad/folder) || change=''
+
+  local said log status=0
+  said=$("${git}" show-ref --exists refs/monad/folder 2>&1) || status=$?
+  if ((status == 0)); then
+    change=$("${git}" rev-parse --verify --quiet refs/monad/folder) && return
+    said='error: the name of its last change leads nowhere'
+  elif ((status == 2)); then
+    log=$("${git}" rev-parse --git-path logs/refs/monad/folder)
+    [[ -s ${log} ]] || return 0
+    said='error: the name of its last change is lost'
+  fi
+  die "${EX_NOINPUT}" "the history of this folder does not read: ${said#*: }. The stick stays as it was. Keep it so: with it you can make this PC again"
 }
 
 export_change() {

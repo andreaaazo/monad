@@ -43,12 +43,14 @@ find_disks() {
 
   disks=()
   if [[ ${source} == /dev/* ]]; then
-    found=$(lsblk --noheadings --inverse --list --output PATH,TYPE "${source}") \
+    local -a parts
+    IFS=: read -ra parts <<<"${source}"
+    found=$(lsblk --noheadings --inverse --list --output PATH,TYPE "${parts[@]}") \
       || die 69 "lsblk, of util-linux, does not tell which disk holds: ${source}"
     while read -r path kind; do
       [[ ${kind} != disk ]] || disks+=("${path}")
     done <<<"${found}"
-    ((${#disks[@]} > 0)) || disks=("${source}")
+    ((${#disks[@]} > 0)) || disks=("${parts[@]}")
   elif [[ ${kind} != @(overlay|ramfs|rootfs|squashfs|tmpfs) ]]; then
     disks=("${source%%/*}")
   fi

@@ -31,8 +31,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   (`claude_docs/topics/release.md`); monadOS Compare, Labels, Renovate and Settings, in their parts.
 - Their map is in "How CI Works" of `../CONTRIBUTING.md`, drawn by `../tools/maps/`.
 - CI runs the tasks of the root `task verify` in six jobs: Checks, Commits, Lockfiles
-  and each Test. Commits has the whole history, so it also runs `history:check` against the commit
-  before (ADR 0073); and `task lint:title` (ADR 0184).
+  and each Test. Commits has the whole history, so it runs `history:check` and `steps:words` against the commit
+  before (ADRs 0073, 0271), and `lint:title` (ADR 0184).
 - An edit of a pull request runs CI again and lints its title; a `Gate` skipped there
   would cover a red
   (`claude_docs/reports/devops/2026-12-27-an-edit-of-a-pull-request-runs-all-of-ci-again.md`).
@@ -48,14 +48,16 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   and fail unless each one succeeded. The last three run beside another benchmark's red too.
 - No other job may hide a red, or be green on other code: `tools/maps` refuses a
   `continue-on-error`, `defaults`, an `if` but the guard of `main`, a `shell`, a `ref` or
-  `repository`, and a `run` of more than one command but a pipe: a `|| true`, a `set +e` or
-  an `echo $(…)` hides a failure (trial). No Taskfile may have an `ignore_error`.
+  `repository`, a `task` with a flag, and a `run` of more than one command but a pipe: a
+  `|| true` or an `echo $(…)` hides a failure (trial).
   Each exception names what its job has, and why, or fails.
+- A Taskfile has only the keys and forms in `templates/modules.tmpl`: Task has more that run
+  nothing, in green, as `status` (trial).
 - Only the gate catches a skipped job: a ruleset counts it as passed
   (`skipped-job-status-checks-passing.md` of `github/docs`).
 - A gate is no check of the pull request until the jobs it needs end: a merge right after
-  `gh pr checks --required --watch` is refused as `BLOCKED`. `gh pr merge --auto`, which
-  the repository allows, waits for it.
+  `gh pr checks --required --watch` is refused as `BLOCKED`. `gh pr merge --auto` waits
+  for it.
 - The rulesets name the gates, not each job: a new or renamed job changes only the `needs`
   of the gate, which `tools/maps` checks.
 - monadOS Release, monadOS Release Token, Labels, Renovate and Settings have no gate, since
@@ -74,8 +76,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   proposed again.
 - A download of mise that fails or stands still is tried up to six times more.
 - A checkout that, once connected, gets under 1,000 bytes a second for 60 seconds is tried
-  up to twice more, by the `env` that `tools/maps` wants in each workflow: 4 of 4,569
-  stood 8 to 10 minutes, the longest other 31 s.
+  up to twice more, by the `env` that `tools/maps` wants in each workflow.
 - Five kinds of job run no setup: the gates, which run only `exit 1`; Take the token,
   which runs one action; Renovate, which runs its image; Choose and Propose, which run the
   `gh` of the runner, which moves with the image. Rejected (the manager session, for the
@@ -103,7 +104,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   access; a key for each job, since `main` still writes every key; no cache, 50 seconds
   more a job.
 - The pinned `actions/cache` does not read the mode: GitHub always refuses it, and it logs
-  one warning, `Failed to restore: ... cache read denied`, then goes on.
+  `Failed to restore: ... cache read denied`, then goes on.
 
 ## Which job holds which key
 
@@ -114,7 +115,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 | each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs, their logs, and `issues: write` |
 | Label the pull requests (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write` |
 | Propose the result (monadOS Benchmarks) | the token of `monad-bench`: contents and pull requests |
-| Renovate | the token of `monad-deps`, workflows write among its permissions |
+| Renovate | the token of `monad-deps`, workflows write among its permissions; the `GITHUB_TOKEN`, read only |
 | Compare (Settings) | the token of `monad-settings`, which only reads |
 | Publish (monadOS Release) | the token of `monad-release`: contents write |
 | Take the token (monadOS Release Token) | the same, which the action revokes when the job ends |
@@ -180,7 +181,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
 - Each job of monadOS keeps the same rules; each Test, ISO, Measure, Propose, Commits, Choose, Publish,
-  Renovate, Compare, Time servers, the three of monadOS Compare, each `alert` and those of slices and hosts are compared whole.
+  Renovate, Compare, Time servers, the three of monadOS Compare, each `alert`, those of slices and hosts,
+  and CI's `on` are compared whole.
 - In the setup, each step that runs `task` and each save of the cache must be guarded by
   `inputs.modules == 'true'`.
 - Guarded is a test of text, since gomplate parses no expression: the `if` is the test
@@ -190,10 +192,10 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 - Test (builds) has no run yet: `test-monad-folder`, started first, took 452 to 699 s. Past 600 s `scripts/test/unit` warns
   on the page of the run (ADR 0249), without what Test (Nix) runs before it.
-- A `run` can still hide its failure by a flag, or in a script of ours.
+- A task can still hide a failure in its script, or by `--help`.
 - Not yet seen on GitHub: `Speed judged` beside another benchmark's red (`reuse-workflows.md` of
   `github/docs`).
-- `tools/maps` accepts another key or step in the keyless Checks and Lockfiles, and
+- `tools/maps` accepts another key or step in the keyless Checks and Lockfiles, as `TASK_DRY`, and
   another `read` at the top of a workflow, but `labels.yml`.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
 - With no test: the strict options of yamllint and Biome, since no rule only warns;
@@ -201,7 +203,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - No check holds that a key that can move `stable` cannot write workflows
   (`claude_docs/topics/release.md`): `permission-workflows` asked with the key of
   `monad-release` would pass, and no file has the permissions of the Apps.
-- No limit reaches the git of Renovate, in a container: a stall can last 55 minutes.
+- No limit reaches the git of Renovate, in a container: a stall lasts 55 minutes, then alerts.
 - The rule of `modules: false` reads only the setup: a `mise install` beside a key passes in
   a new job.
 - zizmor and ShellCheck could do without actionlint, which mise marked deprecated: weighed

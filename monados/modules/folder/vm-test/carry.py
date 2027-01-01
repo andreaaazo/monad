@@ -135,6 +135,7 @@ def give_the_server_its_key(server: QemuMachine, person: str) -> None:
     server.succeed(
         "mkdir --parents /persist/keys",
         f"ssh-keygen -q -t ed25519 -N '' -C '' -f {HOST_KEY}",
+        "systemctl reset-failed sshd.service",
         "systemctl restart sshd.service",
         f"install --directory --owner={person} {FOLDER}/hosts/r2d2",
         f"echo '\"r2d2\"' >{FOLDER}/hosts/r2d2/host.nix",
