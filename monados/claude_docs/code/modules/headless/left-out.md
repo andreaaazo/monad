@@ -25,9 +25,10 @@ By `modules/headless/`, on both servers. What each weighs is measured on the bui
   A name is asked with `resolvectl query` or `getent`; a port with `curl telnet://<address>:<port>`.
 - `commands.nix` declares `environment.corePackages` again, with an `apply` alone that filters by name, as `core/true-keys.nix` does for
   disko. Rejected: `mkForce` with a list, which drops in silence what three modules of NixOS put there, OpenSSH among them.
-- `coreutils-full` gives its place to the `coreutils` that every program there has already, with the same commands: 12.6 MiB, 10.7 of them
-  translations. Lost: a `sha256sum` typed by hand reads 0.3 GB in a second, not 2.2 (measured); no step types one on a
-  file, and the step that loads each thread with one wants the load alone.
+- `coreutils-full` gives its place to the `coreutils` that every program there has, with the same commands: 12.6 MiB, 10.7 of them
+  translations. Lost: a `sha256sum` typed by hand reads 0.3 GB a second, not 2.2 (measured); the one step that types it wants
+  the load alone. A workstation keeps it: who checks a download waits 0.5 seconds a GiB, not 2.8 (measured); without
+  translations it saves 4 MiB of disk.
 
 ## X11 in `su`
 
