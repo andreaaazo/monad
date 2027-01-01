@@ -11,9 +11,7 @@ in
     system.activationScripts = {
       createPersistentStorageDirs.deps = [ "monad-persistence" ];
       monad-persistence = "env --chdir=${cfg.root} mkdir --parents ${
-        lib.escapeShellArgs (
-          map (path: ".${path}") (cfg.directories ++ map dirOf cfg.files)
-        )
+        lib.escapeShellArgs (map (path: ".${path}") cfg.directories)
       }";
     };
   };

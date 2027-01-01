@@ -8,22 +8,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 One structure, which five slices write.
 
-1. **On its own screen, before a login**: who it is and how to reach it, no more: the identity of its
+1. **On its own screen, before a login**: who it is and how to reach it: the identity of its
    SSH, its addresses, the number of each network card. Never in the banner of `ssh`, which shows it to
    who has not entered, nor again after the login.
 2. **After the login, first the command to type**: `monad-boot stays`, or nothing. Before it, a restart that a disk
    asks for loses the version.
-3. **Then the disks**, only the sets that are not whole, the key stick too, in the words of `monad-disks status`, with the halves and
-   the clock. While 2 says a command, a restart of theirs is
+3. **Then the disks**, only the sets that are not whole, the key stick too, and a disk that gave bad blocks, in the words of
+   `monad-disks status`, halves and clock. While 2 says a command, a restart of theirs is
    "after the command above".
-4. **Then the machine**, on both servers: a failed service, a clock too few servers confirm, a disk nearly full, in the cloud
-   read-only or with errors, each with its command (`health.md`).
+4. **Then the machine**, on both servers: a failed service, a clock too few servers confirm, a disk nearly full, in the
+   cloud read-only or with errors, each with its command (`health.md`).
 5. **A part with no fault says so in one line**, once it was read: `disks: whole`, `services, clock, space: no fault`.
    An answer that fails or takes more than a few seconds, or a greeting that dies, is `not known`, with the command.
 6. **Each line has one owner**: a slice writes its part alone, in this order. A new warning on the disks goes into
-   `monad-disks status`, one on the machine, or the cloud's, into `health`.
+   `monad-disks status`, any other into `health`.
 
-Why: ADRs 0150, 0206.
+Why: ADRs 0150, 0206, 0262.
 
 ## Files
 
@@ -56,8 +56,9 @@ Why: ADRs 0150, 0206.
 
 ## The disks at the login
 
-- From `monad-disks status`, asked as `nobody`, it prints a set that is not whole, and no other. `disks: whole` needs no
-  such set, and the exit 0; the exit 3 adds that not all was read in 35 days. Any other pair is `not known`.
+- From `monad-disks status`, asked as `nobody`, it prints a set that is not whole, and the first line of one with a
+  remark. `disks: whole` needs neither, and exit 0; exit 3 adds that not all was read in 35 days. Any other pair is
+  `not known`.
 - It asks each program for two seconds, and leaves after three one that does not stop, as on a mute disk (state `D`):
   its pipe is not that of `pam_exec`, which waits for whoever holds it. Six seconds at worst.
 - `monad-boot stays` ends 65 while a command is left to type. A restart asked by a disk then waits for
