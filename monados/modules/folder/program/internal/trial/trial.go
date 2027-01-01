@@ -19,6 +19,7 @@ import (
 )
 
 const (
+	add     = "ssh-add"
 	keygen  = "ssh-keygen"
 	folders = 0o700
 	files   = 0o600
@@ -92,6 +93,17 @@ func (device *Device) Delete(place string) {
 	}
 }
 
+// Forgets takes each key from its agent.
+func (device *Device) Forgets() {
+	device.tb.Helper()
+
+	forgets := exec.CommandContext(device.tb.Context(), add, "-q", "-D")
+	forgets.Env = []string{"SSH_AUTH_SOCK=" + device.Agent}
+	if printed, err := forgets.CombinedOutput(); err != nil {
+		device.tb.Fatalf("the agent keeps its keys: %v\n%s", err, printed)
+	}
+}
+
 // Git is what Git answers the owner, who types in their folder.
 func (device *Device) Git(words ...string) string {
 	device.tb.Helper()
@@ -120,7 +132,7 @@ func (device *Device) History(tb testing.TB, name, git string) *history.History 
 func (device *Device) Holds(other *Device) {
 	device.tb.Helper()
 
-	adds := exec.CommandContext(device.tb.Context(), "ssh-add", "-q", other.secret)
+	adds := exec.CommandContext(device.tb.Context(), add, "-q", other.secret)
 	adds.Env = []string{"SSH_AUTH_SOCK=" + device.Agent}
 	if printed, err := adds.CombinedOutput(); err != nil {
 		device.tb.Fatalf("the agent takes no key: %v\n%s", err, printed)

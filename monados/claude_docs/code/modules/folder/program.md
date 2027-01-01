@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `internal/history/` | Git: `history.go` reads and copies states, `sign.go` signs |
 | `internal/judge/` | which system each machine of a folder gets, by `nix eval`, and which one this machine keeps |
 | `internal/device/` | `devices/<name>.json` |
-| `internal/notice/` | `notices.json`, what the owner has to know |
+| `internal/notice/` | `notices.json`, for the owner, and `notices.txt` for a terminal: `?` for a letter that one obeys |
 | `internal/{command,place}/` | how a program runs, with no variable of the shell; a file put in place whole, and the hold |
 | `internal/trial/` | for the tests: a folder, and an agent with a true key |
 
@@ -33,10 +33,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
    commit on top of the last change given counts.
 9. Every machine must evaluate, this one among them. Then it leaves when this machine keeps what the folder makes of it, when it changes
    nothing for this one, or when it is the first.
-10. It signs what it judged: `Tips`, read before the files, is the old value of both names, so a commit typed meanwhile stops it.
+10. It signs what it judged: `Tips`, read before the files, is the old value of both names; a commit typed meanwhile waits.
 
-- A verdict is kept in `looked.json` by the name of the state, so a folder that waits costs no evaluation. Only an exit 1 of Nix is one: a
-  fetch with no network, a stop or a Nix out of memory says nothing, and the next look asks again.
+- A verdict is kept in `looked.json` by the name of the state, so a folder that waits costs no evaluation. Only an exit 1 of Nix is one: else
+  the next look asks again.
 - `--read-only`: 2.4 s for a machine, not 3.3, and 630 MiB (measured), so one process for each.
 
 ## The history
@@ -55,7 +55,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## What others may rely on
 
-- `notices.json`: a list of `kind`, `text`, `files`, written whole at each look. `text` is one line that says what to type.
+- `notices.json`: a list of `kind`, `text`, `files`, written whole at each look. `text` is one line, with what to type if
+  anything, that each new terminal prints.
 - `devices/<name>.json`: `version` 1. A new field joins it with no new version; an unknown version is refused by name, and the file stays.
 
 ## Open points

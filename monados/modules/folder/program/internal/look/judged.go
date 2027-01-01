@@ -158,7 +158,8 @@ func (look *Look) waits(
 	if errors.Is(err, judge.ErrFetch) {
 		return []notice.Notice{{
 			Files: change.files, Kind: notice.Unjudged,
-			Text: "A change of the folder waits here for the network: " + err.Error(),
+			Text: "The change of " + change.subject() + " waits here for the network: " +
+				err.Error(),
 		}}, nil
 	}
 	if err != nil {
@@ -171,7 +172,7 @@ func (look *Look) waits(
 	if wrong != "" {
 		return []notice.Notice{{
 			Files: change.files, Kind: notice.Broken,
-			Text: "A change of the folder stays here: " + wrong,
+			Text: "The change of " + change.subject() + " stays here: " + wrong,
 		}}, nil
 	}
 	leaves, err := look.leaves(ctx, seen, change, made)
@@ -181,6 +182,7 @@ func (look *Look) waits(
 
 	return []notice.Notice{{
 		Files: change.files, Kind: notice.Waits,
-		Text: "A change of the folder waits here until this machine keeps it. Type: nh os switch",
+		Text: "The change of " + change.subject() +
+			" waits here until this machine keeps it. Type: nh os switch",
 	}}, nil
 }
