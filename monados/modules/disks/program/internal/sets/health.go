@@ -44,7 +44,8 @@ const (
 	deviceInfo = 0xd000941e
 	deviceOf   = 2
 	mending    = "as root, run systemctl start --wait %s && btrfs device stats --reset %s"
-	gaveBad    = " gave blocks that did not read, and md wrote them again from the other copy"
+	gaveBad    = " gave blocks that did not read"
+	wroteAgain = ", and md wrote them again from the other copy"
 	unsaid     = "the kernel did not say which disk fails to read"
 	readWhy    = ": sudo journalctl --unit %s says why"
 	checkAgain = ": run sudo systemctl start --no-block %s, and this line goes once it meets no " +
@@ -715,19 +716,26 @@ func (machine *server) offers(layout *Layout, used []string) []string {
 }
 
 func (machine *server) remarks(set *declared, found *Set) {
-	said, step := strings.Join(machine.spoiled(set), joint)+gaveBad, checkAgain
-	if said == gaveBad {
-		if set.Check.Unit == "" || !machine.result(set.Check).Deaf {
-			return
-		}
-		said, step = unsaid, readWhy
+	if set.Check.Unit == "" {
+		return
+	}
+	last, disks := machine.result(set.Check), strings.Join(machine.spoiled(set), joint)
+	said, step := disks+gaveBad+wroteAgain, fmt.Sprintf(checkAgain, set.Check.Unit)
+	switch {
+	case disks != "" && !last.Cut.IsZero():
+		said, step = disks+gaveBad, ""
+	case disks != "":
+	case last.Deaf:
+		said, step = unsaid, fmt.Sprintf(readWhy, set.Check.Unit)
+	default:
+		return
 	}
 	if found.Faults != nil {
 		found.Faults = append(found.Faults, said)
 
 		return
 	}
-	found.Remark = ", but " + said + fmt.Sprintf(step, set.Check.Unit)
+	found.Remark = ", but " + said + step
 }
 
 func (machine *server) remember(readErr error) {

@@ -365,7 +365,7 @@
         ExecStart=monad-disks check-array %i
         ExecStartPre=touch /var/lib/systemd/timers/stamp-%N.timer
         ExecStartPre=sync /var/lib/systemd/timers/stamp-%N.timer
-        ExecStopPost=bash -c '[[ ! -d /sys/kernel/tracing/instances/monad-disks-%i ]] || rmdir /sys/kernel/tracing/instances/monad-disks-%i'
+        ExecStopPost=monad-disks end-check %i
         InaccessiblePaths=-/sys/kernel/debug
         KillMode=mixed
         LockPersonality=true
@@ -381,6 +381,8 @@
         ProtectKernelLogs=true
         ProtectKernelModules=true
         ProtectSystem=strict
+        ReadOnlyPaths=-/sys/kernel/tracing
+        ReadWritePaths=-/sys/kernel/tracing/instances
         ReadWritePaths=/var/lib/systemd/timers
         RestrictAddressFamilies=none
         RestrictNamespaces=true

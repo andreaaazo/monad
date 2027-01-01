@@ -150,12 +150,7 @@ func (host *Host) save(ctx context.Context, name, content string) error {
 // add is what a check that was cut found: md wrote it again already, so the next one finds none.
 func (kept *result) add(cut found) {
 	kept.Met = slices.Compact(slices.Sorted(slices.Values(slices.Concat(kept.Met, cut.met))))
-	if kept.Fails == nil {
-		kept.Fails = make(map[string]int)
-	}
-	for leg, times := range cut.fails {
-		kept.Fails[leg] += times
-	}
+	kept.Fails, kept.Deaf = sum(kept.Fails, cut.fails), kept.Deaf || cut.deaf
 }
 
 func (kept *result) says(kind, unit string, now time.Time) (line, step string) {

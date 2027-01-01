@@ -20,12 +20,14 @@ import (
 
 const (
 	endless   = "4611686018427387904"
+	noMirror  = "%s is not a mirrored array of this server"
 	syncEnd   = "sync_max"
 	unmatched = 3
 )
 
 var (
 	errAsleep    = errors.New("the array does not run")
+	errKilled    = errors.New("the check was killed before it read every block")
 	errUncounted = errors.New("dm-integrity does not say how many blocks did not match")
 	errUnread    = errors.New("the check was cut before it read every block")
 )
@@ -43,6 +45,7 @@ type tally struct {
 type found struct {
 	fails map[string]int
 	met   []string
+	deaf  bool
 }
 
 // CheckArray reads every block of a mirrored array on each of its disks, and keeps when it
@@ -50,7 +53,7 @@ type found struct {
 func (host *Host) CheckArray(ctx context.Context, layout *Layout, array string) error {
 	set := layout.mirrored(array)
 	if set == nil {
-		return refuse("%s is not a mirrored array of this server", array)
+		return refuse(noMirror, array)
 	}
 	machine, folder := look(host.Files, host.Namer), path.Join(arrays, array, "md")
 	before, checkErr := map[string]tally(nil), machine.rested(ctx, folder)
@@ -70,7 +73,10 @@ func (host *Host) CheckArray(ctx context.Context, layout *Layout, array string) 
 	differ := machine.count(machine.value(folder, "mismatch_cnt"))
 	if cutErr := cmp.Or(checkErr, countErr, machine.failure); cutErr != nil {
 		return host.cut(context.WithoutCancel(ctx), machine, set.Check, cutErr,
-			found{met: met, fails: failed})
+			found{met: met, fails: failed, deaf: deaf != nil})
+	}
+	if deaf != nil {
+		failed = sum(failed, machine.result(set.Check).Fails)
 	}
 	done := result{
 		Full:       host.Now().UTC(),
@@ -87,6 +93,29 @@ func (host *Host) CheckArray(ctx context.Context, layout *Layout, array string) 
 	}
 
 	return host.forgive(ctx, folder, before, after)
+}
+
+// EndCheck is the end of a check that was killed. It stops md, which would go on and mend what
+// nobody hears, keeps what was heard, and has the kernel write no more. One that ended by itself
+// did all of it.
+func (host *Host) EndCheck(ctx context.Context, layout *Layout, array string) error {
+	set := layout.mirrored(array)
+	if set == nil {
+		return refuse(noMirror, array)
+	}
+	machine, folder := look(host.Files, host.Namer), path.Join(arrays, array, "md")
+	if !machine.exists(listens + array) {
+		return nil
+	}
+	var stopErr error
+	if machine.value(folder, syncAction) == checking {
+		stopErr = host.order(ctx, folder, syncAction, idle)
+	}
+	failed, deaf := host.hears(ctx, machine, set, listens+array)
+
+	return host.cut(ctx, machine, set.Check, errors.Join(errKilled, stopErr), found{
+		fails: failed, met: nil, deaf: deaf != nil,
+	})
 }
 
 // forgive takes from each leg the errors that it had before a full check, and leaves those since.
@@ -167,6 +196,19 @@ func (host *Host) tallies(
 	}
 
 	return legs, machine.failure
+}
+
+// sum adds up how often each leg failed. A check that could not hear takes back no name.
+func sum(some, more map[string]int) map[string]int {
+	all := maps.Clone(some)
+	for leg, times := range more {
+		if all == nil {
+			all = make(map[string]int)
+		}
+		all[leg] += times
+	}
+
+	return all
 }
 
 // grown gives the legs of which dm-integrity refused more blocks since.

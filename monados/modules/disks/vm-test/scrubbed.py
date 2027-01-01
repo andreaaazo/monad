@@ -115,7 +115,7 @@ def pair(machine: QemuMachine, disks: tuple[str, str]) -> None:
         )
     machine.succeed(
         "echo CREATE names=yes > /run/unread/mdadm.conf",
-        "mdadm --config=/run/unread/mdadm.conf --create /dev/md/unread"
+        "mdadm --create /dev/md/unread --config=/run/unread/mdadm.conf"
         " --run --level=1 --metadata=1.2"
         " --bitmap=none --raid-devices=2 /dev/mapper/unread-{a,b}",
     )
@@ -143,6 +143,27 @@ def expect_reads(machine: QemuMachine, *failed: str) -> None:
     if legs != [f"{leg} /run/unread/{leg[-1]}" for leg in failed]:
         message = f"a check finds {found}, not reads of {failed}"
         raise AssertionError(message)
+
+
+def kill_a_check(machine: QemuMachine) -> None:
+    state, ear = "/sys/block/md_unread/md", f"{TRACING}/instances"
+    machine.succeed(
+        "rm /var/lib/monad-disks/md_unread.json",
+        f"echo 1000 > {state}/sync_speed_max",
+        f"systemctl start --no-block {UNREAD}",
+    )
+    machine.wait_until_succeeds(
+        f"grep block_rq_error: {ear}/monad-disks-md_unread/trace"
+    )
+    machine.succeed(f"systemctl kill --signal=KILL {UNREAD}")
+    machine.wait_until_succeeds(f"systemctl is-failed {UNREAD}")
+    machine.succeed(
+        f"systemctl reset-failed {UNREAD}",
+        f"grep -qx idle {state}/sync_action",
+        f"! ls {ear} | grep monad",
+        "grep unread-b /var/lib/monad-disks/md_unread.json",
+        f"echo system > {state}/sync_speed_max",
+    )
 
 
 def fail_to_read(machine: QemuMachine, sector: int) -> None:
@@ -190,6 +211,7 @@ def fail_to_read(machine: QemuMachine, sector: int) -> None:
     pair(machine, (f"/dev/{sata[0]}", f"/dev/{sata[1]}"))
     machine.succeed(f"echo 2 > {faults}/opts")
     expect_reads(machine, "unread-b")
+    kill_a_check(machine)
     machine.succeed(f"echo 0 > {faults}/opts")
     expect_reads(machine)
 
