@@ -688,6 +688,18 @@ class GuideTest(Folder):
             r"-cloud\.drv$",
         )
 
+    def test_the_guide_takes_the_folder_back_by_a_command_of_monad(
+        self,
+    ) -> None:
+        text = (MODULE / "installer/README.md").read_text("utf-8")
+        [line] = re.findall(r"^ *(nix .*#restore' .*)$", text, re.MULTILINE)
+        words = shlex.split(line)[-4:]
+        monad = "github:andreaaazo/monad/stable?dir=monados"
+        self.assertEqual(["run", f"{monad}#restore", "--", "<stick>"], words)
+        asked = ("eval", "--raw", f"{MONAD}#restore.meta.mainProgram")
+        said = self.run_in(self.folder, "nix", *FLAGS, *asked).stdout
+        self.assertEqual("restore", said)
+
     def test_the_guide_starts_a_server_from_the_newest_release(self) -> None:
         _, moves, _ = commands()
         with TemporaryDirectory() as monad:

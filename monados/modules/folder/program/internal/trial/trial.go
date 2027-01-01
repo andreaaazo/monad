@@ -133,6 +133,9 @@ func (device *Device) Read(place string) string {
 	return string(content)
 }
 
+// Secret is the file of its private key, for a story that no program of the folder tells.
+func (device *Device) Secret() string { return device.secret }
+
 // Settings are the ones of its history.
 func (device *Device) Settings(name, git string) *history.Settings {
 	return &history.Settings{

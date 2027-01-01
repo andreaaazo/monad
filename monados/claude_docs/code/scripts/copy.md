@@ -32,7 +32,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file. Both equal: nothing
    is asked, with no terminal, unless a device has another key since. No key: one is made, closed by the passphrase, and opened by it. A key
    not known here: the passphrase gives its public half. With a history the key lists the devices that are in and the change that says so,
-   and each copy holds that history. There that file is a commit by hand, under its hold,
+   and each copy holds that history: `claude_docs/code/modules/folder/restore.md`. There that file is a commit by hand, under its hold,
    `held`.
 5. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`.
 6. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial, `fincore`): the comparison, by the key of a single

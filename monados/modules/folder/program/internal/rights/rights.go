@@ -106,6 +106,11 @@ type Asked struct {
 	Named []string
 }
 
+// Entry is how a device came in: its name then, whose word let it in, and who signed that.
+type Entry struct {
+	Name, Voice, Signer string
+}
+
 // Rights is what the history says of two changes and of all that they hold.
 type Rights struct {
 	*Asked
@@ -265,6 +270,25 @@ func (some set) without(other set) set {
 	}
 
 	return left
+}
+
+// Came is how a device came in: what it wrote of itself later is not asked.
+func (rights *Rights) Came(ctx context.Context, key string) (*Entry, error) {
+	for _, change := range rights.enters[key] {
+		err := rights.sign(ctx, []string{change})
+
+		return &Entry{
+			Name: rights.states[change].name(key), Signer: rights.signed[change],
+			Voice: rights.voice(change),
+		}, err
+	}
+
+	return &Entry{}, nil
+}
+
+// Devices is the key of each device that a change holds in.
+func (rights *Rights) Devices(change string) []string {
+	return slices.Collect(maps.Values(rights.states[change]))
 }
 
 // Fallen is our last change without all that would count if nobody were out, and does not once

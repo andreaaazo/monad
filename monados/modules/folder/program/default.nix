@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  age,
   buildGoModule,
   gitMinimal,
   lib,
@@ -16,10 +17,12 @@ buildGoModule {
   src = ./.;
   vendorHash = null;
   doCheck = false;
+  subPackages = [ "cmd/monad-folder" ];
   env.CGO_ENABLED = 0;
   ldflags = [ "-s" ];
   nativeBuildInputs = [ makeBinaryWrapper ];
   nativeCheckInputs = [
+    age
     gitMinimal
     openssh
   ];

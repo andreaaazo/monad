@@ -32,6 +32,7 @@ in
       pkgs.exfatprogs
       pkgs.expect
       pkgs.gitMinimal
+      (pkgs.callPackage ../program/restore.nix { })
     ];
     networking.resolvconf.enable = false;
     services.userborn.enable = true;

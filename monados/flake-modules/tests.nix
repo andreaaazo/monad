@@ -83,6 +83,7 @@
       test-monad-folder = self'.packages.monad-folder.overrideAttrs {
         checkFlags = [ "-shuffle=on" ];
         doCheck = true;
+        subPackages = [ ];
       };
       test-monad-guard = self'.packages.monad-guard.overrideAttrs {
         checkFlags = [ "-shuffle=on" ];

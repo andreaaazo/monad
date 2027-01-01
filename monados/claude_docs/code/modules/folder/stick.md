@@ -35,8 +35,8 @@ the owner: `claude_docs/code/scripts/copy.md`.
 
 ## Tests
 
-- `folder-stick`, in CI: FAT and exFAT, introduced by hand, then by itself; the copy opened by the passphrase; a stick unknown stays as it
-  was, byte for byte; a private key in the folder is said. QEMU's stick, not a real one.
+- `folder-stick`, in CI: FAT and exFAT, introduced by hand, then by itself; the copy opened by the passphrase; a restore from it, beside a copy of a stranger; a
+  stick unknown stays as it was, byte for byte; a private key in the folder is said. QEMU's stick, not a real one.
 - `stick-test.nix`: which stick is known, and what a terminal says after each end of the copy. `tests.nix`: the unit, whole, and the rule.
 
 ## Open points

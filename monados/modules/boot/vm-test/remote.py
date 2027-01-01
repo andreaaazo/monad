@@ -292,6 +292,7 @@ def read_guide(guide: str, machine: QemuMachine, title: str) -> list[str]:
         "<stick>": STICK,
         "<file of the second key>": f"{STICK}/server-second",
         "<host>": "monados",
+        "<PC>": "laptop",
         "<lost>": "laptop",
         "<person>": person,
         "<address>": address,

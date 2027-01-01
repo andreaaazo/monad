@@ -81,4 +81,8 @@
         lib.warnIf (builtins.pathExists copied && lib.fileContents copied != state)
           "hosts/, people/ or flake.nix changed after the last copy of this folder. Plug its stick in, on a PC with monadOS, or mount it and type, with the folder where it is in place of STICK: nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- STICK";
     };
+
+  perSystem = { pkgs, ... }: {
+    packages.restore = pkgs.callPackage ../modules/folder/program/restore.nix { };
+  };
 }
