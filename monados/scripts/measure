@@ -30,7 +30,7 @@ Benchmarks:
   disks-server  The disks of a server, against disko with the same copies and
                 against one disk. It takes about 35 minutes and 12 GiB. A loss
                 that nobody accepted, or past its limit, is out of it, once it
-                is measured twice more: up to 99 minutes.
+                is measured twice more: up to 92 minutes.
   memory        The compression of the memory, with a swap disk and without. It
                 takes about 4 minutes and needs 2 GiB of free memory.
   network       The network, by cable and by Wi-Fi. It takes about 25 minutes.
