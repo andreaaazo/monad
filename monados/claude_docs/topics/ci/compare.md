@@ -22,9 +22,9 @@ alone, and of the merges during a run only the last. A part of `claude_docs/topi
 
 ## The pairs
 
-- A pair is one job: `compare:run` builds both commits, then runs them one after the other, `base` first
-  in an odd pair, `head` first in an even one. What the first run leaves warm, or the builds still write,
-  falls on each in turn.
+- A pair is one job: `compare:run` builds both commits, waits until the disk has them, then runs them one
+  after the other, `base` first in an odd pair, `head` first in an even one. What the first leaves warm
+  falls on each in turn; the page warns when lost pairs undo the turns.
 - One runner for a pair, not for all: two runs of `disks-server` can take 170 of the 180 minutes
   (`tests/limits.nix`), and a job ends at 360. So processors differ between pairs, never inside one, and
   only the differences inside a pair are read.
@@ -32,7 +32,9 @@ alone, and of the merges during a run only the last. A part of `claude_docs/topi
 - One comparison of a benchmark at a time, up to 100 more wait in line; never with `main`. Two
   benchmarks are compared at once.
 - It is red when a commit measured nothing: no `run.json`, or an empty one. A run out of a limit is
-  measured: its `.red` counts, and the table names it, and each pair asked that did not measure both.
+  measured: its `.red` counts, and a line above the table says how many, since some limits judge no row.
+  Each pair asked that did not measure both is named, and each speed that a green `disks-server` did not
+  judge: a red one does not say.
 - "Re-run failed jobs" adds a pair: each attempt has its own artifact, and the table reads all.
 
 ## The table
@@ -46,9 +48,15 @@ alone, and of the merges during a run only the last. A part of `claude_docs/topi
   six pairs or more.
 - A yes or no counts as its share of yes. A measure whose unit or direction differs between the commits
   is named, not compared.
-- With many measures some look clear by chance: the page says how many, and a comparison of a commit with
-  itself shows them.
-- It says when both commits build the same driver: the change did not reach that benchmark.
+- With many measures some look clear by chance, often together, since a slower run moves many: with one
+  commit twice, 72% of the tables of `disks` and `disks-server` have one or more (simulated on kept runs).
+  So trust the row chosen before the run; another is a lead for a second run.
+- The column of the plain NixOS, or of disko, is the noise of that very comparison, unless the change reaches
+  it, as a new nixpkgs does: its range says how far chance goes.
+- Choose the number of pairs before: six more because nothing was clear bring the false ones from 3 to 6%.
+- It says when both commits build the same driver, so the change did not reach that benchmark, and when
+  their ruler differs (ADR 0256), so a result can come from the measure: it compares them all the same,
+  since a cure of a measure is proved this way.
 
 ## Without a key
 
@@ -60,4 +68,4 @@ alone, and of the merges during a run only the last. A part of `claude_docs/topi
 
 ## Open points
 
-- Not yet seen on GitHub, which starts by hand only a workflow that `main` holds.
+- Not yet seen on GitHub: a pair at its limit of time, and the table after "Re-run failed jobs".

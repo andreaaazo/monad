@@ -25,15 +25,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 3. All in one signed change, by `Look.Tells` (`claude_docs/code/modules/folder/let-in.md`), after one yes. A stop after it waits for the change.
 
 - A thief may have written a `key.pub`, which says who reads the secrets. So before a key or a server it asks since which day someone else may
-  have had the device, and wants a yes on each file that changed since, by the log of `refs/monad/folder` on this PC. Never by who wrote it: a
-  thief changes key, or lets in another.
+  have had a PC or its SSH key, and wants a yes on each file that changed since, by the log of `refs/monad/folder` here. Never by who wrote it: a
+  thief changes key, or lets in another. That log goes by the clock of this PC: nothing after an entry older than the one before it is taken for
+  the state of then, and the screen says so.
 - `person.nix` is read by `nix-instantiate`, with `pure-eval`, and written whole by `toPretty` of nixpkgs, whose `lib`, 2.3 MiB, ships: a
   comment is lost, and the question says so.
 - It refuses this very machine, a person of a server left with no key, and what `Look.Tells` refuses.
 
 ## What keeps it out
 
-- Out wins (`claude_docs/code/modules/folder/joining.md`): it comes back by no visit.
+- Out wins (`claude_docs/code/modules/folder/joining.md`).
 - `Look.Went` names the change that put it out, never a join that carries it: before a join stands what the lost device itself wrote.
 - Terminals say for a day who went out, by whose word (`internal/look/came.go`): a thief may put an honest one out first. Its
   line restores that one from the state before: the change may hold more, or be a join.
@@ -47,23 +48,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `path:<folder>#lib.secrets.plan` says which files a key of no reader opens. Their values are to write anew: who went out keeps its copy.
 - For each owner it asks where the copy of their key is, then runs `secrets sync` as the person, by `systemd-run --pty`: root sees no key. A stop
-  of it exits 0 (trial), so the plan is asked again.
+  exits 0 (trial), so the plan is asked again.
 
 ## The servers
 
 - Each one that a key which went enters and, for a device that wrote, every one, by the door of its `signs`.
+- Each by the `address` and `identity` that this PC knew before the day that was asked. One that came since, or is a server no more, is named
+  and left to the steps by hand; with no such day known, all are.
+- With a day, each server first restarts, by its button or its provider's page: a start empties the home of the person there.
 - Root gives them to `updates` as one word of JSON: that unit has the terminal of the person and a PATH, and no agent, history or git.
-- `nh os test`, then `nh os switch`, by the `address` and `identity` of `devices/<server>.json`. nh gives `NH_SSHOPTS` to Nix as it is, so no
-  option holds a space, and wants an IPv6 address in brackets, which ssh does not (`remote.rs`).
-- Left alone is one that both runs and keeps what the folder makes. The links do not say that it stays, only its greeting does: the words send
-  there. One that fails, or that a Ctrl-C leaves, is named at the end.
+- `nh os test`, then `nh os switch`. nh gives `NH_SSHOPTS` to Nix as it is, so no
+  option holds a space, and wants an IPv6 address in brackets (`remote.rs`).
+- Left alone is one that both runs and keeps what the folder makes. Only its greeting says that it stays. One that fails, or that a Ctrl-C
+  leaves, is named at the end.
 - The owner then restarts it, confirms, and deletes the older versions, which let the lost key in.
-- With no history yet nothing is updated: a new PC may have no key that enters (`installer/README.md`).
+- With no history yet nothing is updated.
 
 ## Open points
 
-- `folder-put-out` builds on its server a stand-in around a real activation; `update-remote` builds a real one.
-- A key that only the agent of the owner holds does not enter from the unit: ssh reads `~/.ssh` alone there.
-- The lost device put out a PC, and the owner puts it out on one that had heard that: the PC stays out, and what it wrote since leaves its own
-  folder (trial).
-- Another machine that changed the same `person.nix` apart has a question on its lines, since the file is written whole.
+- `folder-put-out` builds on its server a stand-in around a real activation.
+- A key that only the agent of the owner holds does not enter: ssh reads `~/.ssh` alone in the unit.
+- A clock that was behind, but not behind the last entry, no rule on that log sees.

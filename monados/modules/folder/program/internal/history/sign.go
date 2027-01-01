@@ -10,6 +10,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -212,7 +213,8 @@ func (history *History) rest(ctx context.Context, last, tree, subject string) (s
 func (history *History) search(ctx context.Context, pattern, change string) ([]string, error) {
 	listed, err := history.git.Output(ctx, nil,
 		"grep", "-z", names, "--extended-regexp", "-e", pattern, change)
-	if ended, failed := errors.AsType[*command.EndError](err); failed && ended.Code == 1 {
+	if ended, failed := errors.AsType[*command.EndError](err); failed && ended.Code == 1 &&
+		ended.Said == "" {
 		return nil, nil
 	}
 	if err != nil {
@@ -277,6 +279,45 @@ func (history *History) named(ctx context.Context, names ...string) (map[string]
 		name, change, _ := strings.Cut(strings.TrimSpace(line), " ")
 		named[name] = change
 	}
+	for _, name := range names {
+		if named[name] != "" {
+			continue
+		}
+		if unread := history.lacks(ctx, name); unread != nil {
+			return nil, unread
+		}
+	}
 
 	return named, nil
+}
+
+// lacks fails unless a full name was never there, or Git took it away: Git lists none that it
+// cannot read, and one that the disk lost leaves its log. Either would begin again. An empty log
+// is of a name that never was: Git found no room for its first line.
+func (history *History) lacks(ctx context.Context, name string) error {
+	misses, err := history.misses(ctx, name)
+	if misses {
+		log, unread := os.Stat(filepath.Join(history.place, logged, name))
+		if errors.Is(unread, fs.ErrNotExist) || unread == nil && log.Size() == 0 {
+			return nil
+		}
+		err = unread
+	}
+	if err == nil {
+		err = errLost
+	}
+
+	return fmt.Errorf("%s does not read: %w", name, err)
+}
+
+// misses says whether a full name is not there. One that Git cannot read is no answer.
+func (history *History) misses(ctx context.Context, name string) (bool, error) {
+	const missing = 2
+
+	_, err := history.git.Output(ctx, nil, "show-ref", "--exists", name)
+	if ended, failed := errors.AsType[*command.EndError](err); failed && ended.Code == missing {
+		return true, nil
+	}
+
+	return false, err
 }

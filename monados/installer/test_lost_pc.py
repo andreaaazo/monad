@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-GUIDE = Path(__file__).resolve().parents[1] / "installer/README.md"
+GUIDE = Path(__file__).resolve().with_name("README.md")
 CARRIED = {
     "flake.lock": "the lock of the server",
     "flake.nix": "the flake of the server",

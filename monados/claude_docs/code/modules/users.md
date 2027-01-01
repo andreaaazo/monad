@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `account.nix` | `root` and the person, and the assertion that the persistence slice is on |
 | `privileges.nix` | `sudo`, the setuid wrappers, empty passwords refused |
 | `password.nix`, `password-test.nix` | the check of the password before a switch; its test |
-| `tests.nix` | unit tests: the name, what the slice needs and wires, each privilege |
+| `tests.nix` | unit tests: the name, the account, what the slice needs and wires, each privilege |
 
 ## How it works
 

@@ -47,6 +47,8 @@ type exit struct {
 	says  io.Writer
 	hears io.Reader
 	name  string
+	// Since is the day from which someone else may have had it.
+	since string
 }
 
 // putOut takes a device out of the folder, on every machine of its owner.
@@ -99,6 +101,8 @@ func (one *exit) agrees(ctx context.Context, day time.Time) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	one.since, one.Before = since, found.Before
+	one.Servers, one.Came, one.Lost = found.Servers, found.Came, found.Lost
 	words := []string{
 		"\nThis machine does not know how your folder was before ", since,
 		": look at each file of it.\n",
@@ -110,6 +114,13 @@ func (one *exit) agrees(ctx context.Context, day time.Time) (bool, error) {
 		words = slices.Concat(
 			[]string{"\nChanged in your folder since ", since, ", by whoever:\n"},
 			one.lists(found),
+		)
+	}
+	if found.WentBack {
+		words = append(
+			words,
+			"The clock of this machine was wrong once before that day, so more may be ",
+			"listed than changed since.\n",
 		)
 	}
 	word, err := one.asks(ctx, append(words, "Is it all as you want it? Type yes: ")...)
@@ -167,7 +178,7 @@ func (one *exit) closes(ctx context.Context) error {
 // ends closes the secrets and updates the servers. The folder says for whom they are closed and
 // what a server gets, so first the owner looks at what someone else may have written there.
 func (one *exit) ends(ctx context.Context) error {
-	if one.Wrote {
+	if one.Wrote || len(one.Went) > 0 {
 		if err := one.looks(ctx); err != nil {
 			return err
 		}
@@ -205,6 +216,45 @@ func (one *exit) later(open []reader) error {
 	return stop("a key that is out still opens the secrets of ",
 		strings.Join(ownersOf(open), andAlso), ". To take it off, type in ", one.given.Folder,
 		": nix run path:.#secrets -- sync <copy of the key>")
+}
+
+// leaves names the servers that are not updated, as the folder did not know them that day, or knows
+// them no more.
+func (one *exit) leaves() error {
+	var left []string
+	if one.since != "" && one.Before == "" {
+		return stop(
+			"this machine does not know which servers you had before ",
+			one.since,
+			", so none ",
+			"is updated, and ",
+			one.name,
+			" may still enter them. For each of yours, once it started ",
+			"again, do \"Update a Server\" of README.md",
+		)
+	}
+	if len(one.Came) > 0 {
+		left = append(
+			left,
+			"this machine did not know these servers before "+one.since+", and who has "+
+				one.name+" may have put them there: "+strings.Join(one.Came, ", "),
+		)
+	}
+	if len(one.Lost) > 0 {
+		left = append(left, "since "+one.since+" someone wrote that these are no servers: "+
+			strings.Join(one.Lost, ", "))
+	}
+	if len(left) == 0 {
+		return nil
+	}
+
+	return stop(
+		strings.Join(left, ". And "),
+		". They are not updated, and ",
+		one.name,
+		" may still ",
+		"enter them. For each of yours, once it started again, do \"Update a Server\" of README.md",
+	)
 }
 
 // lets is each server that still lets the device in: by a key that went, or by the door that
@@ -361,6 +411,79 @@ func (one *exit) puts(ctx context.Context) error {
 	return one.given.starts(ctx)
 }
 
+// restarts waits until the servers started again, when someone else may have had the device: a
+// start
+// empties the home of the person there, and what it may have got.
+func (one *exit) restarts(ctx context.Context, servers []string) error {
+	if one.since == "" {
+		return nil
+	}
+	where := make(map[bool][]string)
+	for _, name := range servers {
+		where[one.Servers[name].Cloud] = append(where[one.Servers[name].Cloud], name)
+	}
+	words := []string{
+		"\nBefore you type a password there: who has ",
+		one.name,
+		" may have entered, and left what ",
+		"reads it. A restart takes that away, so restart each one, and do not enter it for that.\n",
+	}
+	if others := slices.Concat(one.Came, one.Lost); len(others) > 0 {
+		words = append(
+			words,
+			"  Also these, if they are yours: ",
+			strings.Join(others, ", "),
+			".\n",
+		)
+	}
+	if house := where[false]; len(house) > 0 {
+		words = append(words, "  By its button: ", strings.Join(house, ", "), ".\n")
+	}
+	if cloud := where[true]; len(cloud) > 0 {
+		words = append(words, "  On the page of its provider: ", strings.Join(cloud, ", "),
+			". There first close the other sessions of your account and change its password, and ",
+			"let only your own address in at port 22. Then restart it, and type the passphrase of ",
+			"its disk.\n")
+	}
+	word, err := one.asks(ctx, append(words, "Are they on again? Type yes: ")...)
+	if err == nil && word == yes {
+		return nil
+	}
+	if err != nil && !errors.Is(err, context.Canceled) {
+		return err
+	}
+
+	return one.again()
+}
+
+// rounds updates these servers, on the terminal of the owner.
+func (one *exit) rounds(ctx context.Context, servers []string) error {
+	if len(servers) == 0 {
+		return nil
+	}
+	named := make([]*server, 0, len(servers))
+	for _, name := range servers {
+		named = append(named, one.Servers[name])
+	}
+	which, err := json.Marshal(named)
+	if err != nil {
+		return err
+	}
+	self, err := os.Executable()
+	if err == nil {
+		err = one.prints("\nNow the servers that may still let it in: ",
+			strings.Join(servers, ", "), ".\n")
+	}
+	if err == nil {
+		err = one.terminal(ctx, self, one.given.file, updatesWord, string(which))
+	}
+	if _, ended := errors.AsType[*exec.ExitError](err); ended {
+		return one.again()
+	}
+
+	return err
+}
+
 // shows is all that goes with the device.
 func (one *exit) shows(keys []string) string {
 	what := one.Devices[one.name]
@@ -464,37 +587,25 @@ func (one *exit) then() string {
 // history yet this machine may have no key that enters them: their owner lends one first.
 func (one *exit) updates(ctx context.Context) error {
 	servers := one.lets(one.Went)
-	if len(servers) == 0 {
+	isSure := one.since == "" || one.Before != ""
+	if isSure && len(servers)+len(one.Came)+len(one.Lost) == 0 {
 		return nil
 	}
 	if ctx.Err() != nil {
 		return one.again()
 	}
 	if !one.Begun {
-		return one.prints("\nIt may still enter ", strings.Join(servers, ", "),
-			", until you do \"Update a Server\" of README.md for each.\n")
+		return one.prints(
+			"\nIt may still enter ",
+			strings.Join(slices.Concat(servers, one.Came), ", "),
+			", until you do \"Update a Server\" of README.md for each.\n",
+		)
 	}
-	named := make([]*server, 0, len(servers))
-	for _, name := range servers {
-		named = append(named, one.Servers[name])
-	}
-	which, err := json.Marshal(named)
-	if err != nil {
+	if err := one.restarts(ctx, servers); err != nil {
 		return err
 	}
-	self, err := os.Executable()
-	if err == nil {
-		err = one.prints("\nNow the servers that may still let it in: ",
-			strings.Join(servers, ", "), ".\n")
-	}
-	if err == nil {
-		err = one.terminal(ctx, self, one.given.file, updatesWord, string(which))
-	}
-	if _, ended := errors.AsType[*exec.ExitError](err); ended {
-		return one.again()
-	}
 
-	return err
+	return errors.Join(one.rounds(ctx, servers), one.leaves())
 }
 
 // starts begins a look, which tells the others.
