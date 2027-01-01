@@ -18,7 +18,9 @@ in
   nodes.machine = { pkgs, ... }: {
     boot.tmp.useTmpfs = true;
     environment.systemPackages = [
-      (pkgs.callPackage ../program/stories.nix { age = pkgs.callPackage ../age.nix { }; })
+      (pkgs.callPackage ../program/stories.nix {
+        age = pkgs.callPackage ../age.nix { };
+      })
     ];
     users.users.${person}.isNormalUser = true;
     virtualisation = {
