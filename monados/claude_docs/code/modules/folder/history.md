@@ -32,3 +32,15 @@ What `internal/history/` of `program.md` keeps, and how no cut of power or of a 
 ## Open points
 
 - A file that grows for an hour leaves at most sixty states of 256 MiB on the disk until then.
+- **A history that is gone, with no other PC in the folder, begins again, and takes the place of the old one on the server.**
+  - Today: a name that the disk lost stops the look. With the whole `history` folder gone, by hand or by a fault, a PC beside another waits
+    for it, and one with a stick alone begins anew. Its next sealed file, of one change, replaces on each server the one with all the changes
+    before (`carry.md`). The files of the owner are not touched: what is lost is each older state.
+  - By hand: the stick has the history up to its last copy, which `restore` takes (`restore.md`). Before the next round, in ten minutes, the
+    server still has the last one: turn off the network first. The key of the stick opens it with `age`, and Git reads the bundle.
+  - Tried and given up: a record of which change each file holds. It is in the same folder, so it goes with the history; it forgets a file that
+    a server which was off never got; and with the old file and the new one on a server, a restore may take the old one in silence, by its date.
+  - Two ways. (a) The record made strict, for each server, and a restore that asks between two histories. (b), recommended: the PC seals its file
+    for itself too, and takes its history back from the server before it begins one. Then there is never a second history.
+  - To settle for (b): what a thief with that PC could open; how long a look waits for a server that is off; the word by which the owner begins
+    anew all the same.

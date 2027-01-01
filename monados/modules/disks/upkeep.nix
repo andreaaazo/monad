@@ -62,6 +62,10 @@ let
     Type = "oneshot";
     StateDirectory = results;
     CapabilityBoundingSet = [ "CAP_SYS_ADMIN" ];
+    InaccessiblePaths = [
+      "-/sys/kernel/debug"
+      "-/sys/kernel/tracing"
+    ];
     LockPersonality = true;
     MemoryDenyWriteExecute = true;
     NoNewPrivileges = true;
@@ -180,11 +184,17 @@ in
                 // inTurn
                 // {
                   ExecStart = "${lib.getExe' program "monad-disks"} check-array %i";
+                  ExecStopPost = "${lib.getExe' program "monad-disks"} end-check %i";
                   BindPaths = [ "/dev/mapper/control" ];
                   DeviceAllow = [ "/dev/mapper/control rw" ];
+                  InaccessiblePaths = [ "-/sys/kernel/debug" ];
                   KillMode = "mixed";
                   PrivateDevices = true;
-                  ReadWritePaths = stamps;
+                  ReadOnlyPaths = [ "-/sys/kernel/tracing" ];
+                  ReadWritePaths = [
+                    "-/sys/kernel/tracing/instances"
+                    stamps
+                  ];
                   RestrictAddressFamilies = "none";
                 };
             };
