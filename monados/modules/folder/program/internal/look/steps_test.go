@@ -14,10 +14,12 @@ import (
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
 
 const (
 	late      = "hosts/bed/late.nix"
+	swapped   = "hosts/bed/swapped"
 	asideSays = "A version of yours gave way to that of another device, and is kept apart: " +
 		person + ". To see it, type in the folder: git show refs/monad/aside:" + person +
 		". To forget it: git update-ref -d refs/monad/aside "
@@ -83,7 +85,8 @@ func TestACutAnywhereIsEndedByTheNextLook(t *testing.T) {
 		bed.looks()
 		if bed.Git("rev-parse", shared) != desk.Git("rev-parse", shared) ||
 			!bed.holds(person, "k1 = 9") || !bed.holds(person, "k5 = trying") ||
-			!bed.is(late) || bed.is("hosts/bed/old") || bed.left() != "" {
+			!bed.is(late) || bed.is("hosts/bed/old") || bed.left() != "" ||
+			!bed.holds(swapped, "a file") || !bed.holds(wordy(), "theirs") {
 			t.Fatalf("cut %d: the folder is not whole: %s\n%s", cut, bed.left(), bed.Read(person))
 		}
 	}
@@ -169,15 +172,15 @@ func TestAFolderInThePlaceOfAFileGoesBack(t *testing.T) {
 	t.Parallel()
 
 	again := arrives(t)
-	for _, place := range []string{person, "hosts/bed/old/notes"} {
+	for _, stands := range []string{person, "hosts/bed/old/notes", swapped} {
 		for moment := 1; ; moment++ {
 			desk, bed := again()
 			desk.tells(bed, shared)
 			steps := 0
 			bed.one.Step = func() error {
 				if steps++; steps == moment {
-					bed.Delete(place)
-					bed.Write(place+"/notes", "mine\n")
+					bed.Delete(stands)
+					bed.Write(stands+"/notes", "mine\n")
 				}
 
 				return nil
@@ -188,8 +191,8 @@ func TestAFolderInThePlaceOfAFileGoesBack(t *testing.T) {
 				break
 			}
 			bed.looks()
-			if !bed.is(place+"/notes") || bed.left() != "" {
-				t.Fatalf("%s, at step %d: it is gone, left %q", place, moment, bed.left())
+			if !bed.is(stands+"/notes") || bed.left() != "" {
+				t.Fatalf("%s, at step %d: it is gone, left %q", stands, moment, bed.left())
 			}
 		}
 	}
@@ -618,21 +621,29 @@ func TestWhatAProgramWritesIsNeverBlended(t *testing.T) {
 	}
 }
 
-// arrives is a change of desk that bed did not hear yet: other words, a new file, and one
-// that goes with its folder. It gives back the two devices as they were then, each time.
+// wordy is a file with a name as long as the disk takes.
+func wordy() string { return "hosts/bed/" + strings.Repeat("n", place.Longest) }
+
+// arrives is a change of desk that bed did not hear yet: other words, a new file, one that goes
+// with its folder, and one that takes the place of a folder. It gives back the two devices as they
+// were then, each time.
 func arrives(t *testing.T) (again func() (desk, bed *home)) {
 	t.Helper()
 
 	homes := house(t, "desk", "bed")
 	desk, bed := homes[0], homes[1]
 	desk.Write("hosts/bed/old/notes", "a note\n")
+	desk.Write(swapped+"/one", "a note\n")
 	desk.keeps()
 	bed.hears(desk)
 	bed.keeps()
 	desk.edits(person, "k1 = 1", "k1 = 9")
 	desk.edits(person, "k2 = 2", "k2 = 9")
 	desk.Write(late, "theirs\n")
+	desk.Write(wordy(), "theirs\n")
 	desk.Delete("hosts/bed/old")
+	desk.Delete(swapped)
+	desk.Write(swapped, "a file\n")
 	desk.keeps()
 	back := []func(){desk.saved(t), bed.saved(t)}
 

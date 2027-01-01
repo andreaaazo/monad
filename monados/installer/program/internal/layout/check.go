@@ -24,9 +24,9 @@ func (plan *Layout) Check(disks []machine.Disk) string {
 			return fmt.Sprintf(noRoomFormat, disks[position], amount(taken+least-room))
 		}
 		copied := room - taken - spared
-		if plan.isLone(held) && plan.PartnerSize != nil && *plan.PartnerSize < copied {
+		if plan.isLone(held) && plan.Partner != nil && plan.Partner.Size < copied {
 			return fmt.Sprintf(
-				smallCopyFormat, disks[position], amount(copied-*plan.PartnerSize),
+				smallCopyFormat, disks[position], amount(copied-plan.Partner.Size),
 			)
 		}
 	}
@@ -51,8 +51,8 @@ func (plan *Layout) least(held Disk) uint64 {
 
 func (plan *Layout) taken(held Disk) uint64 {
 	taken := firstPart + startPart + plan.SystemSize
-	if plan.isPartner(held) && plan.PartnerSize != nil {
-		taken += *plan.PartnerSize
+	if plan.isPartner(held) {
+		taken += plan.Partner.Size
 	}
 
 	return taken
