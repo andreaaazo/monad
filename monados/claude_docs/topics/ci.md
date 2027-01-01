@@ -14,6 +14,7 @@ is set up, which job holds which key, and the architecture every workflow keeps.
 - `claude_docs/topics/ci/checks.md`: what the root `task check` runs on the whole repo;
 - `claude_docs/topics/ci/slices.md`: the slices and hosts CI tests;
 - `claude_docs/topics/ci/thirty-runs.md`: how to count the runs of ADR 0188;
+- `claude_docs/topics/ci/compare.md`: how two commits are measured side by side;
 - `claude_docs/topics/ci/alerts.md`: how a red workflow reaches the owner;
 - `claude_docs/topics/ci/contributors.md`: what a contributor from a fork meets;
 - `claude_docs/topics/ci/labels.md`: how a pull request gets its type and product;
@@ -25,9 +26,9 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 ## The workflows
 
-- Eight files in `../.github/workflows/`: CI, on every pull request into `main` and after
+- Nine files in `../.github/workflows/`: CI, on every pull request into `main` and after
   each merge; monadOS, monadOS Benchmarks, monadOS Release and monadOS Release Token
-  (`claude_docs/topics/release.md`); Labels, Renovate and Settings, in their parts.
+  (`claude_docs/topics/release.md`); monadOS Compare, Labels, Renovate and Settings, in their parts.
 - Their map is in "How CI Works" of `../CONTRIBUTING.md`, drawn by `../tools/maps/`.
 - CI runs the tasks of the root `task verify` in five jobs: Checks, Commits, Lockfiles
   and both Test. Commits has the whole history, so it also runs `history:check` against the commit
@@ -58,7 +59,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - The rulesets name the gates, not each job: a new or renamed job changes only the `needs`
   of the gate, which `tools/maps` checks.
 - monadOS Release, monadOS Release Token, Labels, Renovate and Settings have no gate, since
-  no ruleset requires them: their `alert` needs every other job.
+  no ruleset requires them: their `alert` needs every other job. Nor has monadOS Compare, nor an
+  `alert`.
 
 ## The setup of a job
 
@@ -70,8 +72,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - mise is installed by `../scripts/ci/install-mise`, pinned by version and sha256, and the
   cache keyed by `../scripts/ci/cache-key` (the user decided): `jdx/mise-action` is not
   proposed again.
-- A download of mise that fails or stands still is tried up to six times more:
-  GitHub refused 3 of about 2,400 (December 2026).
+- A download of mise that fails or stands still is tried up to six times more.
 - A checkout that, once connected, gets under 1,000 bytes a second for 60 seconds is tried
   up to twice more, by the `env` that `tools/maps` wants in each workflow: 4 of 4,569
   stood 8 to 10 minutes, the longest other 31 s.
@@ -108,7 +109,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 | Job, workflow | Credential |
 | --- | --- |
-| Checks, Commits, Lockfiles, both Test (CI); VM (slices), VM (hosts) (both); List, ISO, each Measure (monadOS); Time servers (Settings) | the `GITHUB_TOKEN`, read only |
+| Checks, Commits, Lockfiles, both Test (CI); VM (slices), VM (hosts) (both); List, ISO, each Measure (monadOS); all of monadOS Compare; Time servers (Settings) | the `GITHUB_TOKEN`, read only |
 | List (CI), Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the runs |
 | each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs, their logs, and `issues: write` |
 | Label the pull requests (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write` |
@@ -179,7 +180,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
 - Each job of monadOS keeps the same rules; both Test, ISO, Measure, Propose, Commits, Choose, Publish,
-  Renovate, Compare, Time servers, each `alert` and those of slices and hosts are compared whole.
+  Renovate, Compare, Time servers, the three of monadOS Compare, each `alert` and those of slices and hosts are compared whole.
 - In the setup, each step that runs `task` and each save of the cache must be guarded by
   `inputs.modules == 'true'`.
 - Guarded is a test of text, since gomplate parses no expression: the `if` is the test

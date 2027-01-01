@@ -26,6 +26,16 @@ let
 
   jobs =
     alone "benchmark" benchmarks
+    // lib.mapAttrs' (
+      name: test:
+      lib.nameValuePair "${name}-pair" {
+        minutes = minutes.pair;
+        tests = [
+          test
+          test
+        ];
+      }
+    ) benchmarks
     // alone "slice" packages.test-slice.entries
     // {
       test-host = together "host";
