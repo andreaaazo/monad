@@ -311,6 +311,42 @@ func TestStatusSaysNoReadOfADiskThatWaitsForNone(t *testing.T) {
 	}
 }
 
+func TestStatusGivesTheStepsOfTheReadAlone(t *testing.T) {
+	t.Parallel()
+
+	files := map[string]string{
+		wasRead: lostParts, system + "dev-dm-0/bad_blocks": "8 16",
+		"sys/fs/btrfs/system/devinfo/1/error_stats": strings.Replace(
+			clean, "read_errs 0", "read_errs 16", 1,
+		),
+	}
+	began := today().Add(-150 * time.Minute)
+	for name, test := range map[string]struct {
+		since *time.Time
+		scrub string
+		want  string
+	}{
+		"while it runs":             {&began, scrubbed, pieces},
+		"once it ended":             {nil, scrubbed, pieces},
+		"once a scrub met the same": {nil, strings.Replace(scrubbed, "}", `,"lost":true}`, 1), ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			changed := maps.Clone(files)
+			changed[results+"system.json"] = test.scrub
+			text, code := run(t.Context(), []string{"status"}, &sets.Host{
+				Files: os.DirFS(partRead(t, changed, test.since)), Namer: named, Now: today,
+			}, 1000)
+			if want := test.want + "  /disk/a: system had errors\n"; code != 1 ||
+				!strings.Contains(text, want) || strings.Contains(text, "--reset") {
+				t.Errorf("run() = %d, %q, want %q, and no step beside those of the read", code,
+					text, want)
+			}
+		})
+	}
+}
+
 func TestStatusSaysHowFarTheReadOfASpareIs(t *testing.T) {
 	t.Parallel()
 

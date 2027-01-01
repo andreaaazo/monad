@@ -636,7 +636,7 @@ func TestTheSudoThatAsksIsFound(t *testing.T) {
 		"a service, and nobody waits":   {unset, "echo", fails, nil},
 		"a service that a sudo waits":   {unset, refs, answers(who), entered},
 		"a service that a person waits": {unset, refs, answers(who, ":0}", ":1000}"), nil},
-		"a server that answers slowly":  {unset, sleep + " 0.3\n" + refs, answers(who), entered},
+		"a server that answers slowly":  {unset, sleep + " 2\n" + refs, answers(who), entered},
 		"a service that three wait for": {
 			unset, `echo ":1.41 :1.42 :1.43"`, answers(who), entered,
 		},

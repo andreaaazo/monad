@@ -7,6 +7,7 @@
   machine,
   onEachRole,
   packages,
+  workstation,
   ...
 }:
 let
@@ -301,6 +302,7 @@ in
           server
           // {
             inherit (planned)
+              disks
               enter
               identity
               locked
@@ -337,6 +339,7 @@ in
         );
         planned = arrays: disks: {
           inherit arrays;
+          disks = map (disk: "/dev/disk/by-id/${disk}") disks;
           enter.laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${lib.strings.replicate 43 "A"}";
           identity = "/persist/keys/ssh_host_ed25519_key";
           layout = true;
@@ -366,6 +369,61 @@ in
             [ "nvme-a" "ata-partner" ];
         twins = planned [ "/dev/md/system" ] [ "nvme-a" "nvme-b" ];
         workstation = null;
+      };
+  };
+
+  testPlansTheDevicesThatReachTheCopiesOnAServer = {
+    expr =
+      let
+        device = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${lib.strings.replicate 43 "B"}";
+        planned =
+          host: settings:
+          let
+            built =
+              (machine {
+                host = import host;
+                settings.monad.folder = {
+                  signers = [ device ];
+                }
+                // settings;
+              }).config;
+            account = built.users.users.monad-folder or null;
+          in
+          {
+            inherit ((plan built)) signers;
+            startsWith = lib.optionals (account != null) (
+              lib.unique (
+                map (
+                  line: lib.head (lib.splitString "ssh-" line)
+                ) account.openssh.authorizedKeys.keys
+              )
+            );
+          };
+      in
+      {
+        cloud = planned ../../tests/cloud.nix { };
+        closed = planned ../../tests/server.nix { carry = lib.mkForce false; };
+        server = planned ../../tests/server.nix { };
+        workstation = planned ../../tests/host.nix { };
+      };
+    expected =
+      let
+        carries = {
+          signers = [
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${lib.strings.replicate 43 "B"}"
+          ];
+          startsWith = [ "restrict " ];
+        };
+        none = {
+          signers = [ ];
+          startsWith = [ ];
+        };
+      in
+      {
+        cloud = carries;
+        closed = none;
+        server = carries;
+        workstation = none;
       };
   };
 
@@ -419,6 +477,50 @@ in
         mounts = [ ];
         network = null;
         password = "/persist/passwords/alice";
+      };
+    };
+  };
+
+  testKnowsEachDiskOfEachRoleByAPartition = {
+    expr =
+      let
+        source = builtins.readFile ./internal/machine/machine.go;
+        labels =
+          name:
+          lib.replaceStrings [ "\\d" ] [ "[0-9]" ] (
+            lib.head (lib.match ".*\t${name} += `([^`]+)`\n.*" source)
+          );
+        known =
+          config:
+          let
+            pattern = labels (
+              if config.monad.host.role ? cloud then "cloudLabel" else "homeLabels"
+            );
+          in
+          lib.mapAttrs (
+            _: disk:
+            lib.filter (label: lib.match pattern label != null) (
+              lib.mapAttrsToList (_: part: part.label) disk.content.partitions
+            )
+          ) config.disko.devices.disk;
+        pair = workstation {
+          disks.bulk = {
+            device = "/dev/disk/by-id/ata-example";
+            holds = [ "data" ];
+            type = "hdd";
+          };
+        };
+      in
+      onEachRole known // { workstation = known (machine { host = pair; }).config; };
+    expected = {
+      cloud.main = [ "monad-part2" ];
+      server = {
+        disk-0 = [ "system-0" ];
+        disk-1 = [ "system-1" ];
+      };
+      workstation = {
+        bulk = [ "disk-bulk-bulk" ];
+        main = [ "disk-main-system" ];
       };
     };
   };

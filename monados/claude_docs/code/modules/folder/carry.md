@@ -20,7 +20,7 @@ Each workstation leaves its history on each server, sealed for the others, and t
 
 - `monad.folder.carry`, on by `roles/base.nix`. With no device there is no account.
 - The account `monad-folder` has SFTP alone, by the `sshd` that is there, in a chroot: no link, no shell, no forward. It enters by the Ed25519
-  half of each device, and by the keys of the person, who has more there already.
+  half of each device and the keys of the person, each after `restrict`, by which a repair tells them.
 - `monad.folder.signers`: those halves alone, sorted, which `lib.machines` reads in `devices/`. The part of the server
   holds each in `devices/<number>.json`: no name, no key to seal, none of the tunnel.
 - A new device enters, and one that went out does not, from its next update.
@@ -30,7 +30,7 @@ Each workstation leaves its history on each server, sealed for the others, and t
 - `devices/<server>.json`: `address`, a number, and `identity`, its SSH key. It comes with no question, unless it takes the place of a device, or
   holds one thing more, which Nix might read and the program does not.
 - `cloud install` and `cloud mend` write it. At home `monad-files` gives it with the files of the host, by the address of who enters (`SSH_CONNECTION`). The
-  `tar` on the PC names what it takes: a server writes no other file there.
+  `tar` on the PC names what it takes, and keeps what it replaces.
 
 ## A round
 

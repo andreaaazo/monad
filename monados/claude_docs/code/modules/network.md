@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `tcp.nix` | `bbr` and the send buffer |
 | `time.nix`, `clocks.json` | chrony, its state, and its servers: `claude_docs/code/modules/network/time.md` |
 | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
-| `tests.nix` | unit tests: every opening of the firewall, the DNS, the time |
+| `tests.nix` | unit tests: every opening of the firewall, the DHCP of the cable, IPv6, the DNS, the time |
 | `vm-test/` | `test:slice`: `network`, a server whose one cable moves between its cards, then a PC; `clock`, one that lost the time; `internet.nix`, the false Internet, the benchmark's too |
 
 ## How it works
@@ -50,17 +50,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Nor does the cable send the host name (trial).
 - IPv6: `Token = "prefixstable"` makes the address of each network from its prefix, the name and the MAC of the card, and
   the `machine-id` (`networkd-address-generation.c`, 262.2). The default, EUI-64, holds the MAC; this does not. A
-  restart gives the same (VM test `ssh`), a new installation, card or name of it another: a router or a
-  `devices/<server>.json` is then told again.
-- By Wi-Fi too: iwd goes on with the MAC it cannot change (`netdev_mac_change_failed`, 3.12). Tried in a namespace: with
-  a MAC for each network, each has its own address, and the same when the card comes back.
-- Not in the file of a provider, whose page names the EUI-64 address, of its card.
-- Temporary addresses, new each day: `yes` where iwd is on, so on a PC, whose sites see them; `no` on a server,
-  since its screen and `devices/` would hold one that dies (ADR 0255). By DHCPv6 alone there is none.
+  restart gives the same (VM test `ssh`), a new installation, card or name of it another: tell it to the router and
+  `devices/<server>.json`.
+- By Wi-Fi too: iwd goes on with the MAC it cannot change (`netdev_mac_change_failed`, 3.12). In a namespace, with a
+  MAC for each network, each got its own address, the same on coming back.
+- Not in a provider's file, whose page names the EUI-64 address.
+- Temporary addresses, new each day: `yes` where iwd is on, a PC, whose sites see them; `no` on a server, whose screen
+  and `devices/` would hold one that dies (ADR 0255). By DHCPv6 alone there is none.
 - networkd writes them on each card, forced over the `kernel` of nixpkgs: with it a card keeps what
   `net.ipv6.conf.default.use_tempaddr` held when created, 0 before `systemd-sysctl`, 2 after (trial).
-- By cable the link-local address keeps the MAC. By Wi-Fi it is `random`, another at each start; set
-  while on a network, the old one stays until the card goes down (trial).
+- By cable the link-local address keeps the MAC. By Wi-Fi it is `random`, another at each start; set on a
+  network, the old one stays until the card goes down (trial).
 - `wifi = "fast"` sets two things, which `saving` leaves to their default:
   `PowerSaveDisable = "*"`, so the card never sleeps, and
   `MaximumPeriodicScanInterval = 60`, against 300.
@@ -165,9 +165,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A real Wi-Fi card, an IPv6 address by Wi-Fi and the login page of a public network are not tested.
 - The battery `saving` gains and the latency of `fast` need a real card: the simulated one
   sleeps between packets, which a real driver may not do.
-- A PC with no `wifi`, which no role allows, is a server here.
+- A PC with no `wifi`, which no role allows, is a server.
 - By Wi-Fi the link-local address is the same on each network until a restart: no mode gives another (trial). On a card
-  outside `mac80211`, as Broadcom's, `eui64` did: iwd turns it off to change the MAC.
+  outside `mac80211`, as Broadcom's, `eui64` did: iwd turns it off for a new MAC.
 - The VPN slice is not started: the provider is not chosen, and its key needs a place
   outside the repo.
 - From 150 ms, a silence 100 ms longer opens an entry in 15 runs of 100 (simulated). After

@@ -175,6 +175,7 @@ type job struct {
 	known      []string
 	entering   []string
 	leaving    []string
+	rooted     []string
 	locked     []*held
 	unlocked   []string
 	shown      []string
@@ -224,7 +225,7 @@ func (installation *Installation) Enroll(ctx context.Context, host string) (err 
 		state: stateError(fmt.Sprintf(enrollFormat, enrollAction, host)),
 	}
 	defer func() {
-		err = errors.Join(err, todo.closeDisk(context.WithoutCancel(ctx)))
+		err = errors.Join(err, todo.closeDisk(ctx))
 	}()
 
 	return todo.follow(ctx, []step{
@@ -316,7 +317,7 @@ func (installation *Installation) work(
 		state: state,
 	}
 	defer func() {
-		err = errors.Join(err, todo.closeDisk(context.WithoutCancel(ctx)), repository.Close())
+		err = errors.Join(err, todo.closeDisk(ctx), repository.Close())
 	}()
 
 	return todo.follow(ctx, steps(todo))

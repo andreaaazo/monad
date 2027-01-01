@@ -67,6 +67,7 @@ type plan struct {
 	System      string            `json:"system"`
 	Disks       []string          `json:"disks"`
 	Mounts      []Mount           `json:"mounts"`
+	Signers     []string          `json:"signers"`
 	Starts      []string          `json:"starts"`
 	Reserved    uint64            `json:"reserved"`
 	Group       int               `json:"group"`
@@ -173,7 +174,7 @@ func (todo *job) complete(
 		return nil, folderErr
 	}
 	content := []byte(header(written) + formatted)
-	if writeErr := todo.repository.WriteFile(name, content, publicFile); writeErr != nil {
+	if writeErr := todo.save(name, content); writeErr != nil {
 		return nil, writeErr
 	}
 
@@ -378,7 +379,7 @@ func (todo *job) saveReport(report []byte) error {
 		return readErr
 	}
 
-	if writeErr := todo.repository.WriteFile(name, report, publicFile); writeErr != nil {
+	if writeErr := todo.save(name, report); writeErr != nil {
 		return writeErr
 	}
 
