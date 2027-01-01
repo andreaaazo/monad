@@ -36,9 +36,9 @@ TRUE_CLOCK = f"echo tsc >{CLOCK}; grep --quiet --line-regexp tsc {CLOCK}"
 PROCESSOR_LIMIT = 1
 PROCESSOR_LEAST = 0.2
 MEMORY_LIMIT = 256
-ZRAM_TABLE = 16 / 4096
-MOST_ZRAM, THIS_ZRAM = 32768, 2048
-TABLE_GROWS = (MOST_ZRAM - THIS_ZRAM) * ZRAM_TABLE
+ZRAM_TABLES = 19.2 / 4096
+MOST_ZRAM, THIS_ZRAM = 16384, 2048
+TABLES_GROW = (MOST_ZRAM - THIS_ZRAM) * ZRAM_TABLES
 
 INTRODUCTION = f"""\
 # Server at rest benchmark
@@ -165,10 +165,10 @@ def past_limits(measures: Mapping[str, Measure]) -> list[str]:
             f" core, and {worked.median(PLAIN):.2f}% on plain NixOS"
         )
     beyond = used.median(OURS) - used.median(PLAIN)
-    if beyond > MEMORY_LIMIT - TABLE_GROWS:
+    if beyond > MEMORY_LIMIT - TABLES_GROW:
         past.append(
             f"at rest {beyond:.0f} MiB more than plain NixOS are in use, and"
-            f" {TABLE_GROWS:.0f} more on a machine with 32 GiB: past"
+            f" {TABLES_GROW:.0f} more on a machine with 16 GiB: past"
             f" {MEMORY_LIMIT}"
         )
     return past

@@ -26,8 +26,8 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
   plain NixOS; the only benchmark of the whole role.
 - The plain one has no encryption and no copy, where the spec gives it those of disko.
 - Limits: 1% of one core; plain NixOS's and 10%, once the two are apart and by 0.2% of a core at least; 256 MiB beyond
-  it on any machine, so 136 here: the table of zram takes 8 MiB at 2 GiB, and 128 from 32 GiB up. They miss 25 more of
-  `swapon`, and the journals ("Open points").
+  it on any machine, so 188 here: the tables of zram take 10 MiB at 2 GiB, and 77 from 16 GiB up (`memory.md`). It misses
+  the journals ("Open points").
 - Why 0.2, beside the spec (the manager, by delegation): plain NixOS rests at 0.22%, so 10% is 0.02, and the windows of
   one machine alone differ by 0.07.
 - Both read the time from the processor (`tsc`), as a real machine: nixpkgs gives its tests `acpi_pm`, slow to read, and

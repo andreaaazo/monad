@@ -30,8 +30,8 @@ MORE_WORK = (
     "at rest the processor works 0.60% of one core, and 0.40% on plain NixOS"
 )
 MORE_MEMORY = (
-    "at rest 137 MiB more than plain NixOS are in use, and 120 more on a"
-    " machine with 32 GiB: past 256"
+    "at rest 189 MiB more than plain NixOS are in use, and 67 more on a"
+    " machine with 16 GiB: past 256"
 )
 
 
@@ -94,7 +94,7 @@ class RestTest(unittest.TestCase):
 class PastLimitsTest(unittest.TestCase):
     def test_a_server_that_rests_as_plain_nixos_passes(self) -> None:
         self.assertEqual(
-            measures.past_limits(found([0.4, 0.5], [0.4, 0.6], 136)), []
+            measures.past_limits(found([0.4, 0.5], [0.4, 0.6], 188)), []
         )
 
     def test_a_server_that_rests_more_passes(self) -> None:
@@ -121,8 +121,8 @@ class PastLimitsTest(unittest.TestCase):
             measures.past_limits(found([0.2, 0.2], [0.39, 0.39])), []
         )
 
-    def test_the_table_of_zram_of_a_larger_machine_counts(self) -> None:
+    def test_the_tables_of_zram_of_a_larger_machine_count(self) -> None:
         self.assertEqual(
-            measures.past_limits(found([0.5], [0.5], 137)),
+            measures.past_limits(found([0.5], [0.5], 189)),
             [MORE_MEMORY],
         )
