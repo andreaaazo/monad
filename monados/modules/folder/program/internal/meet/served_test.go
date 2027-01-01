@@ -302,7 +302,8 @@ func (server *carrier) files() map[string]string {
 
 // hears is the sshd that answers one that comes.
 func (server *carrier) hears(comes net.Conn) error {
-	if server.most--; server.most == 0 {
+	server.most--
+	if server.most == 0 {
 		server.closes()
 	}
 	socket, is := comes.(*net.TCPConn)

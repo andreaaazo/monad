@@ -462,10 +462,12 @@ in
           - systemSize;
       in
       {
+        inherit (partner) device;
         fits = partner.size < rest "disk-1";
         holdsTheData = partner.size >= rest "disk-0";
       };
     expected = {
+      device = "/dev/disk/by-id/ata-b";
       fits = true;
       holdsTheData = true;
     };
