@@ -9,6 +9,7 @@ from time import sleep
 from typing import TYPE_CHECKING
 
 import history
+from clock import CLOCK, TRUE_CLOCK
 from history import Measure, Run
 
 if TYPE_CHECKING:
@@ -34,8 +35,6 @@ READ = (
     " grep '^ *count:' /proc/zoneinfo"
 )
 PAGE = 4
-CLOCK = "/sys/devices/system/clocksource/clocksource0/current_clocksource"
-TRUE_CLOCK = f"echo tsc >{CLOCK}; grep --quiet --line-regexp tsc {CLOCK}"
 
 PROCESSOR_LIMIT = 1
 PROCESSOR_LEAST = 0.2

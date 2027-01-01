@@ -19,5 +19,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - A job that starts later than its 5 minutes: no test is near today; the tightest is the benchmark `disks-server`, with
-  85 of 90, which starts within one.
+  105 of 110, which starts within one. With every table red it takes 81 to 92 (times of 11 logs, added).
 - A cancelled run writes no log.
