@@ -6,6 +6,8 @@
 package look_test
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -245,6 +247,85 @@ func TestAnAnswerKeepsNothingOfWhoIsOut(t *testing.T) {
 	}
 }
 
+// TestAFileComesWhereAFolderHoldsNoFile is a folder in which the owner left another with nothing in
+// it: no device hears of that, so the file takes the place, by an answer and with no question.
+func TestAFileComesWhereAFolderHoldsNoFile(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	desk.Write("notes", "one file\n")
+	bed.Write("notes/first", "the first\n")
+	bed.folder("notes/empty/deep")
+	desk.goes()
+	bed.goes()
+	bed.hears(desk)
+	bed.answers(bed.asked(), 2)
+	bed.looks()
+	if bed.Read("notes") != "one file\n" {
+		t.Fatalf("the answer says %q", bed.came(bed.asked()))
+	}
+	bed.keeps()
+	desk.hears(bed)
+	desk.Delete("notes")
+	desk.Write("notes/first", "the first\n")
+	desk.keeps()
+	bed.hears(desk)
+	bed.keeps()
+	bed.folder("notes/empty")
+	desk.Delete("notes")
+	desk.Write("notes", "one file again\n")
+	desk.keeps()
+	if said := bed.hears(desk); bed.Read("notes") != "one file again\n" {
+		t.Errorf("with no question: %+v", said)
+	}
+}
+
+// TestAFolderWithTheLinkOfABuildStays is one in the place of a file that comes, by an answer and
+// with
+// no question: the line names the link, and no look takes the folder apart until that is gone.
+func TestAFolderWithTheLinkOfABuildStays(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	bed.Write("notes/first", "the first\n")
+	bed.keeps()
+	desk.hears(bed)
+	desk.keeps()
+	bed.Link("/nix/store/x-result", "notes/result")
+	desk.Delete("notes")
+	desk.Write("notes", "one file\n")
+	desk.keeps()
+	want := "A change of desk is not taken yet: it has a file where notes/result is, which a " +
+		"build of Nix left. Once you need it no more, take it away"
+	bed.one.Step = func() error {
+		if !bed.is("notes/first") {
+			t.Error("the folder is taken apart")
+		}
+
+		return nil
+	}
+	if said := says(bed.hears(desk)); said[0] != want {
+		t.Errorf("with no question bed says %q", said)
+	}
+	bed.Write("notes/first", "the first again\n")
+	bed.goes()
+	bed.looks()
+	asked := bed.asked()
+	bed.answers(asked, 2)
+	if said := says(bed.looks()); said[0] != want || bed.came(asked) != unfit {
+		t.Errorf("with an answer bed says %q, and %q of that", said, bed.came(asked))
+	}
+	bed.one.Step = nil
+	bed.Delete("notes/result")
+	bed.looks()
+	bed.answers(bed.asked(), 2)
+	if said := says(bed.looks()); bed.Read("notes") != "one file\n" {
+		t.Errorf("once it is gone: %q", said)
+	}
+}
+
 // TestOnlyWhatTheOwnerWroteIsKeptApart is a folder of three files that gives its place to a file
 // while
 // the owner writes in one, and took another away: the first alone is kept apart.
@@ -312,6 +393,15 @@ func TestAPlaceThatTwoChoseApartIsAskedAgain(t *testing.T) {
 			then == "memo" && !bed.is(then) {
 			t.Errorf("%q: desk has %q, and bed asks %+v", then, desk.notes(), bed.asked())
 		}
+	}
+}
+
+// folder is one of the owner with nothing in it.
+func (home *home) folder(name string) {
+	home.tb.Helper()
+
+	if err := os.MkdirAll(filepath.Join(home.Folder, name), 0o750); err != nil {
+		home.tb.Fatal(err)
 	}
 }
 
