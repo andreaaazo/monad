@@ -8,7 +8,7 @@
   inputs,
   isoOf,
   lib,
-  module,
+  machine,
   nixosSystem,
   offline,
   packages,
@@ -17,67 +17,6 @@ let
   example = import ./host.nix;
 
   alice = import ./person.nix;
-
-  machine =
-    {
-      host ? example,
-      person ? alice,
-      cpus ? [ { features = [ "aes" ]; } ],
-      memoryBytes ? 1073741824,
-      hardware ? { },
-      virtualisation ? null,
-      settings ? { },
-    }:
-    nixosSystem {
-      modules = [
-        module
-        {
-          _file = toString ./default.nix;
-          monad.host = {
-            name = "example";
-            recipient = null;
-            facter = builtins.toFile "facter.json" (
-              builtins.toJSON (
-                {
-                  version = 1;
-                  system = "x86_64-linux";
-                  hardware = {
-                    cpu = cpus;
-                    graphics_card = [
-                      {
-                        vendor.hex = "1002";
-                        device.value = 29631;
-                      }
-                    ];
-                    memory = [
-                      {
-                        resources = [
-                          {
-                            type = "phys_mem";
-                            range = memoryBytes;
-                          }
-                        ];
-                      }
-                    ];
-                  }
-                  // hardware;
-                }
-                // lib.optionalAttrs (virtualisation != null) { inherit virtualisation; }
-              )
-            );
-          };
-        }
-        {
-          _file = toString ./host.nix;
-          monad.host = host;
-        }
-        {
-          _file = toString ./person.nix;
-          monad.people.alice = person;
-        }
-        settings
-      ];
-    };
 
   files = {
     audio = ../modules/audio/tests.nix;
@@ -110,7 +49,7 @@ let
     keyboard = ../modules/keyboard/tests.nix;
     keys = ./keys.nix;
     limits = ./limits.nix;
-    machine = ./machine.nix;
+    machine = ./machine-test.nix;
     memory = ../modules/memory/tests.nix;
     network = ../modules/network/tests.nix;
     nix = ../modules/nix/tests.nix;

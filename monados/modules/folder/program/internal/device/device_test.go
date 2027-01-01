@@ -7,6 +7,8 @@ package device_test
 
 import (
 	"errors"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
@@ -24,14 +26,27 @@ func TestReadsADevice(t *testing.T) {
 	t.Parallel()
 
 	stick := `"opens": "` + sealed + `", `
+	other := strings.Replace(key, "AAAAI", "AAAAIA", 1)[:len(key)]
 	for content, want := range map[string]error{
-		`{ "signs": "` + key + `", "version": 1 }`:                 nil,
-		`{ "later": true, "signs": "` + key + `", "version": 1 }`:  nil,
-		`{ "signs": "` + key + `", "version": 2 }`:                 device.ErrVersion,
-		`{ "signs": "` + key + `" }`:                               device.ErrVersion,
-		`{ "signs": "` + key + ` me", "version": 1 }`:              device.ErrKey,
-		`{ "signs": "ssh-rsa AAAA", "version": 1 }`:                device.ErrKey,
-		`{ "version": 1 }`:                                         device.ErrKey,
+		`{ "signs": "` + key + `", "version": 1 }`:                           nil,
+		`{ "later": 1, "signs": "` + key + `", "version": 1 }`:               nil,
+		`{ "later": true, "signs": "` + key + `", "version": 1 }`:            device.ErrTwice,
+		`{ "later": "` + strings.Repeat("x", 8192) + `", ` + rest:            device.ErrTwice,
+		`{ "signs": "` + key + `", "version": 2 }`:                           device.ErrVersion,
+		`{ "signs": "` + key + `", "signs": "", ` + stick + rest:             device.ErrTwice,
+		`{ "signs": "` + other + `", "ſigns": "` + key + `", "version": 1 }`: device.ErrTwice,
+		`{ "\u0073igns": "` + key + `", "version": 1 }`:                      device.ErrTwice,
+		`{ "signs" : "` + key + `", "version": 1 }`:                          device.ErrTwice,
+		`{"signs":"` + key + `","version":1}`:                                nil,
+		"{\n  \"signs\": \"" + key + "\",\n  \"version\": 1\n}\n":            nil,
+		`{ "Signs": "` + key + `", "version": 1 }`:                           device.ErrTwice,
+		`{ "later": { "signs": "` + key + `" }, ` + stick + rest:             device.ErrTwice,
+		`{ "later": [ "` + key + `" ], ` + rest:                              device.ErrTwice,
+		`{ "later": {}, "signs": "` + key + `", "version": 2 }`:              device.ErrVersion,
+		`{ "signs": "` + key + `" }`:                                         device.ErrVersion,
+		`{ "signs": "` + key + ` me", "version": 1 }`:                        device.ErrKey,
+		`{ "signs": "ssh-rsa AAAA", "version": 1 }`:                          device.ErrKey,
+		`{ "version": 1 }`: device.ErrKey,
 		`{ "meets": "` + meets + `", "person": "alice", ` + rest:   nil,
 		`{ "meets": "` + meets + `x", "person": "alice", ` + rest:  device.ErrMeets,
 		`{ "meets": "` + meets + `", "person": "-oalice", ` + rest: device.ErrPerson,
@@ -41,7 +56,7 @@ func TestReadsADevice(t *testing.T) {
 		`{ ` + stick + `"signs": "x", "version": 1 }`:              device.ErrKey,
 		`{ ` + stick + `"meets": "` + meets + `", "version": 1 }`:  device.ErrKey,
 		`{ "opens": "age1abc", "version": 1 }`:                     device.ErrOpens,
-		`{ "opens": "` + sealed + `\n", "version": 1 }`:            device.ErrOpens,
+		`{ "opens": "` + sealed + `\n", "version": 1 }`:            device.ErrTwice,
 		`{ "opens": "age1abc", ` + rest:                            device.ErrOpens,
 		`{ "opens": "` + sealed + `B", ` + rest:                    device.ErrOpens,
 	} {
@@ -83,21 +98,22 @@ func TestReadsWhoOnlyOpensOrCarries(t *testing.T) {
 	const first = `"version": 1`
 
 	for content, want := range map[string]error{
-		server("192.0.2.7", first):                             nil,
-		server("2001:db8::7", first):                           nil,
-		server("192.0.2.7", `"version": 2`):                    device.ErrVersion,
-		server("server.example.org", first):                    device.ErrAddress,
-		server("192.0.2.7:22", first):                          device.ErrAddress,
-		server("-oProxyCommand=id", first):                     device.ErrAddress,
-		server("fe80::7", first):                               device.ErrAddress,
-		server("2001:db8::7%eth0", first):                      device.ErrAddress,
-		server("0.0.0.0", first):                               device.ErrAddress,
-		server("ff02::1", first):                               device.ErrAddress,
-		server("192.0.2.7", `"signs": "x", `+first):            device.ErrServer,
-		server("192.0.2.7", `"opens": "x", `+first):            device.ErrServer,
-		server("192.0.2.7", `"meets": "x", `+first):            device.ErrServer,
-		server("192.0.2.7", `"identity": "`+key+` x", `+first): device.ErrKey,
-		`{ "address": "192.0.2.7", "version": 1 }`:             device.ErrKey,
+		server("192.0.2.7", first):                                               nil,
+		server("2001:db8::7", first):                                             nil,
+		server("192.0.2.7", `"version": 2`):                                      device.ErrVersion,
+		server("server.example.org", first):                                      device.ErrAddress,
+		server("192.0.2.7:22", first):                                            device.ErrAddress,
+		server("-oProxyCommand=id", first):                                       device.ErrAddress,
+		server("fe80::7", first):                                                 device.ErrAddress,
+		server("2001:db8::7%eth0", first):                                        device.ErrAddress,
+		server("0.0.0.0", first):                                                 device.ErrAddress,
+		server("ff02::1", first):                                                 device.ErrAddress,
+		server("192.0.2.7", `"signs": "x", `+first):                              device.ErrServer,
+		server("192.0.2.7", `"opens": "x", `+first):                              device.ErrServer,
+		server("192.0.2.7", `"meets": "x", `+first):                              device.ErrServer,
+		server("192.0.2.7", `"identity": "`+key+`", `+first):                     device.ErrTwice,
+		`{ "address": "192.0.2.7", "identity": "` + key + ` x", ` + first + ` }`: device.ErrKey,
+		`{ "address": "192.0.2.7", "version": 1 }`:                               device.ErrKey,
 	} {
 		expect(t, content, want, func(read *device.Device) string { return read.Identity })
 	}
@@ -120,6 +136,28 @@ func TestADeviceIsTheSameWithTheSameKeys(t *testing.T) {
 		if one.Same(&other) {
 			t.Errorf("%+v is %+v", other, one)
 		}
+	}
+}
+
+// TestDiffersByWhatOthersGoBy is each field of a device by which the others know, meet or seal.
+func TestDiffersByWhatOthersGoBy(t *testing.T) {
+	t.Parallel()
+
+	one := device.Device{
+		Address:  "a",
+		Identity: "i",
+		Meets:    "m",
+		Opens:    "o",
+		Person:   "p",
+		Signs:    "s",
+	}
+	if what := one.Differs(&device.Device{Person: "x"}); !slices.Equal(what,
+		[]string{"address", "identity", "meets", "opens", "signs"}) {
+		t.Errorf("of all it says %q", what)
+	}
+	other := one
+	if other.Person = "x"; len(one.Differs(&other)) > 0 {
+		t.Errorf("of the same it says %q", one.Differs(&other))
 	}
 }
 

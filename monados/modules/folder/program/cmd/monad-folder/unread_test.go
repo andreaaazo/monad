@@ -38,32 +38,43 @@ func TestWhatNobodyReadIsTheLastWord(t *testing.T) {
 
 		return
 	}
-	const told = "systemctl start --no-block monad-folder.service\nlap is in: false\n"
+	const (
+		told     = "systemctl start --no-block monad-folder.service\nlap is in: false\n"
+		approved = told + "the tree is approved: true\n"
+		unseen   = told + "the tree is approved: false\n"
+	)
 	for _, test := range []struct {
 		story, want string
-		asks        []string
+		asks, types []string
 	}{
-		{"before the yes", "stopped: nothing is changed\nlap is in: true\n", []string{""}},
+		{
+			"before the yes", "stopped: nothing is changed\nlap is in: true\n" +
+				"the tree is approved: false\n", []string{""}, []string{yes},
+		},
 		{
 			"at the yes", saidToNone + outNow + "To bring its machine back, type in FOLDER: git " +
-				"restore --source=CHANGE~1 --staged --worktree hosts/lap\n\n" + stays + "\n" + told,
-			[]string{yesNow},
+				"restore --source=CHANGE~1 --staged --worktree hosts/lap\n\n" + stays + "\n" +
+				unseen, []string{yesNow}, []string{yes},
 		},
-		{"at the day", saidToNone + nowThese + "\n" + updateIt + told, []string{yesNow, day}},
+		{
+			"at the day", saidToNone + nowThese + "\n" + updateIt + approved,
+			[]string{yesNow, day}, []string{yes, "never"},
+		},
 		{
 			noHistory, saidToNone + "\nIt may still enter vader, until you do \"Update a " +
-				"Server\" of README.md for each.\n\n" + told, []string{yesNow, day},
+				"Server\" of README.md for each.\n\n" + approved,
+			[]string{yesNow, day}, []string{yes, "never"},
 		},
 		{
 			secrets, saidToNone + "\nA key that is out still opens these secrets. Whoever has it " +
 				"keeps what it could read, so once it is off write a new value for each:\n  " +
 				secret + ": home, work\n" + nowThese + "\na key that is out still opens the " +
 				"secrets of people/alice/owner.pub. To take it off, type in FOLDER: nix run " +
-				"path:.#secrets -- sync <copy of the key>\n" + updateIt + told,
-			[]string{yesNow, day},
+				"path:.#secrets -- sync <copy of the key>\n" + updateIt + approved,
+			[]string{yesNow, day}, []string{yes, "never"},
 		},
 	} {
-		if said := leavesAfter(t, test.story, test.asks); said != test.want {
+		if said := leavesAfter(t, test.story, test.asks, test.types); said != test.want {
 			t.Errorf("%s: it says\n%s\nand not\n%s", test.story, said, test.want)
 		}
 	}
@@ -102,10 +113,11 @@ func goesUnread(t *testing.T, story string) {
 		change = one.desk.Git("rev-parse", given)[:12]
 	}
 	_, isOut := os.Stat(filepath.Join(one.desk.Folder, came))
-	_, sayErr := fmt.Fprintf(os.Stderr, "%s\n%s%slap is in: %t\n", strings.NewReplacer(
-		one.desk.Folder, "FOLDER", change, "CHANGE",
-	).Replace(fmt.Sprint(err)), one.told("systemctl "),
-		one.told("systemd-run --quiet --collect --wait --pty"), isOut == nil)
+	says := strings.NewReplacer(one.desk.Folder, "FOLDER", change, "CHANGE")
+	_, sayErr := fmt.Fprintf(os.Stderr, "%s\n%s%slap is in: %t\nthe tree is approved: %t\n",
+		says.Replace(fmt.Sprint(err)), one.told("systemctl "),
+		one.told("systemd-run --quiet --collect --wait --pty"), isOut == nil,
+		strings.Contains(one.told("systemd-run "), " "+approvesWord+"\n"))
 	if sayErr != nil {
 		t.Fatal(sayErr)
 	}
@@ -113,7 +125,7 @@ func goesUnread(t *testing.T, story string) {
 
 // leavesAfter answers each question, and leaves at the last one: it is what comes on the other
 // output.
-func leavesAfter(t *testing.T, story string, asks []string) string {
+func leavesAfter(t *testing.T, story string, asks, answers []string) string {
 	t.Helper()
 
 	var said bytes.Buffer
@@ -132,7 +144,7 @@ func leavesAfter(t *testing.T, story string, asks []string) string {
 				t.Fatal(err)
 			}
 		}
-		if _, err := io.WriteString(types, []string{yes, "never"}[place]+"\n"); err != nil {
+		if _, err := io.WriteString(types, answers[place]+"\n"); err != nil {
 			t.Fatal(err)
 		}
 	}

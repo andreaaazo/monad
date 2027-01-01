@@ -12,8 +12,10 @@ if TYPE_CHECKING:
 FLAKE = """{
   outputs = _: {
     nixosConfigurations = builtins.mapAttrs (name: _: {
-      config.system.build.toplevel.outPath =
-        import (./hosts + "/${name}/host.nix");
+      config.system.build.toplevel = let
+        made = import (./hosts + "/${name}/host.nix");
+      in if builtins.match "/nix/store/.*" made == null then made
+        else builtins.appendContext made { ${made}.path = true; };
     }) (builtins.readDir ./hosts);
   };
 }
@@ -256,9 +258,13 @@ def keep_another_system(owner: Owner, system: str) -> None:
 
 def kill_a_look(owner: Owner) -> None:
     owner.machine.succeed(
-        f"systemd-run --unit=holds flock {STATE}/held sleep infinity",
-        f"systemctl start --no-block {UNIT}",
+        "systemd-run --setenv=PATH --unit=holds"
+        f" flock {STATE}/held sleep infinity"
     )
+    owner.machine.wait_until_fails(
+        f"flock --nonblock {STATE}/held true", timeout=10
+    )
+    owner.machine.succeed(f"systemctl start --no-block {UNIT}")
     owner.machine.wait_until_succeeds(
         f"systemctl show --property=SubState {UNIT} | grep --word-regexp start",
         timeout=30,

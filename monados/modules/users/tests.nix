@@ -213,6 +213,27 @@ in
       };
   };
 
+  testTakesTheLastLoginAwayFromNobody = {
+    expr = onEachRole (
+      { security, systemd, ... }: {
+        console = security.pam.services.login.lastlog.enable;
+        takesItAway = systemd.services ? lastlog2-import;
+      }
+    );
+    expected =
+      let
+        left = {
+          console = false;
+          takesItAway = false;
+        };
+      in
+      {
+        cloud = left;
+        server = left;
+        workstation = left;
+      };
+  };
+
   testNeedsPersistence = {
     expr = evaluate { settings.monad.persistence.enable = lib.mkForce false; };
     expectedError.msg = "monad.users reads the password hash under monad.persistence.root";

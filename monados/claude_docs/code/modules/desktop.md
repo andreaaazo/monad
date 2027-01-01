@@ -45,7 +45,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - Xwayland, the X server for old programs. Without the program Hyprland does not start
     one (`XWayland.cpp` of 0.57.2);
   - the start at login of each program in `/etc/xdg/autostart`.
-- It draws in a VM without 3D, which its wiki wants.
 - The VM test of a host checks Hyprland with a monitor, both portals, nothing of what is left out, one
   GRUB (`claude_docs/code/tests/vm.md`).
 
@@ -77,6 +76,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - Not tested: real hardware, NVIDIA, more monitors; of a shared screen, the window that picks it.
+- A shared screen that stands still sends no frame until something moves (its `Screencopy.cpp`).
 - There is no lock of the screen (the user decided, ADR 0177).
 - A role with this slice and without the audio one still gets PipeWire, with ALSA:
   `graphical-desktop.nix` turns it on with any desktop. It stays: the screen is shared through it.

@@ -135,6 +135,18 @@ class LongestSilenceTest(unittest.TestCase):
         self.assertEqual(machine.logged, ["silences: [4250, 4250, 4250]"])
 
 
+class IdentityTest(unittest.TestCase):
+    def test_an_address_tells_the_mac_it_was_made_from_alone(self) -> None:
+        held = radios.Identity(
+            mac="52:54:00:12:09:03",
+            dhcp=set(),
+            link_local={"fe80::1/64", "fe80::5054:ff:fe12:903/64"},
+        )
+        self.assertTrue(held.tells("52:54:00:12:09:03"))
+        self.assertFalse(held.tells("52:54:00:12:09:02"))
+        self.assertFalse(held.tells("50:54:00:12:09:03"))
+
+
 class LoadedLatenciesTest(unittest.TestCase):
     def setUp(self) -> None:
         patched = mock.patch.object(radios, "time")

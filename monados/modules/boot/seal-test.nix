@@ -9,6 +9,7 @@ let
     firmware
     flip
     largeCore
+    movingStore
     otherGrub
     partitionWithoutUdev
     twoPartitions
@@ -30,6 +31,7 @@ let
         inherit lib;
         pkgs = pkgs // {
           coreutils = faultyDisk;
+          findutils = movingStore;
         };
       }
       // settings
