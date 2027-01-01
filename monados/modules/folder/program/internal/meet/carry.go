@@ -132,6 +132,8 @@ type answer struct {
 	// more at a later round, since Lost: each less than a day after the one before, Again the last.
 	Kept   string `json:"kept"`
 	Losses int    `json:"losses"`
+	// Early is how often since Counted a file that did not open had it visited again soon.
+	Early int `json:"early"`
 	// Closed says that it knows no key of this device.
 	Closed bool `json:"closed"`
 	Missed bool `json:"missed"`
@@ -321,6 +323,7 @@ func (round *round) mended(ctx context.Context) {
 }
 
 // visit is one server. What this machine cannot write while its disk is nearly full is its fault.
+// What did not open brings this one back soon a few times a day: who leaves it may mean just that.
 func (round *round) visit(ctx context.Context, server *other) {
 	round.owed = false
 	err := round.serve(ctx, server)
@@ -337,7 +340,13 @@ func (round *round) visit(ctx context.Context, server *other) {
 	}
 	found := round.last.answer(server.name)
 	found.settle(err)
-	if err == nil && !round.owed && round.last.Stuck == "" {
+	if err != nil || round.last.Stuck != "" {
+		return
+	}
+	if round.owed {
+		found.Early++
+	}
+	if !round.owed || found.Early > tries {
 		found.Left = round.gives
 	}
 }
@@ -450,15 +459,19 @@ func (last *carried) stops() []notice.Notice {
 // counts begins to count again the tries of each file, once a day.
 func (answer *answer) counts() {
 	if !within(answer.Counted, day) {
-		answer.Counted = time.Now()
+		answer.Counted, answer.Early = time.Now(), 0
 		clear(answer.Tries)
 	}
 }
 
 // fails is what the owner has to do about a server, and about the files that it spoiled. Astray is
-// why no way leads to it, or nothing.
+// why no way leads to it, or nothing: then it is missed after a week, whatever it said before.
 func (answer *answer) fails(name, astray string, marks map[string]string) []string {
-	text, spoiled := answer.text(name, astray), answer.spoils(name, marks)
+	late, spoiled := answer.late(name), answer.spoils(name, marks)
+	text := answer.text(name, late)
+	if astray != "" && late != "" {
+		text = late + astray
+	}
 	if text == "" {
 		return spoiled
 	}
@@ -543,8 +556,9 @@ func refuses(err error) bool {
 	return ends && strings.Contains(ended.Said, "Permission denied (")
 }
 
-// text is what the owner has to do about a server, or nothing. Astray is why no way leads to it.
-func (answer *answer) text(name, astray string) string {
+// text is what the owner has to do about a server, or nothing. Late is when it was last reached,
+// once that is long ago.
+func (answer *answer) text(name, late string) string {
 	switch {
 	case answer.Refused:
 		return name + " lets this machine in and does not write its file, so it has an older one " +
@@ -552,27 +566,15 @@ func (answer *answer) text(name, astray string) string {
 	case answer.Losses > 1 && !answer.Missed:
 		return name + " takes the file of this machine, and has it no more a little later, since " +
 			answer.Lost.Format(time.DateOnly) + "." + broken
-	case answer.Missed && answer.Closed && astray == "":
+	case answer.Missed && answer.Closed:
 		return name + " does not let this machine in yet, so it carries the folder for the " +
 			"others alone. From a machine that it lets in, update it: \"Update a Server\" of " +
 			"monados/README.md says how."
-	default:
-		return answer.unheard(name, astray)
-	}
-}
-
-// unheard is the line of a server that did not answer. One that no way leads to now is missed after
-// a week, also when it answered the last time.
-func (answer *answer) unheard(name, astray string) string {
-	late := answer.late(name)
-	switch {
-	case late == "", !answer.Missed && astray == "":
-		return ""
-	case astray != "":
-		return late + astray
-	default:
+	case answer.Missed && late != "":
 		return late + " Turn it on. If it has another address, or another SSH key since it was " +
 			"installed again, write it in " + device.Place(name) + "."
+	default:
+		return ""
 	}
 }
 

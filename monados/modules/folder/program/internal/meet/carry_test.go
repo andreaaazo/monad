@@ -288,7 +288,7 @@ func TestAFaultWhileAFileComesIsAskedSoon(t *testing.T) { //nolint:paralleltest 
 		other.device.Write("machine", "lap, before fault "+strconv.Itoa(fault)+"\n")
 		other.signs("a change")
 		other.rounds()
-		one.later(7 * time.Hour)
+		one.later(25 * time.Hour)
 
 		return faulty(fault, func() { t.Logf("fault %d: %v", fault, one.by.Round(t.Context())) })
 	}
@@ -327,6 +327,32 @@ func TestWhatThisMachineLackedIsAskedSoon(t *testing.T) {
 	one.took(pcs[lap], "once it has its key")
 	one.later(11 * time.Minute)
 	one.asks("once all of it came", false)
+}
+
+// TestNoiseOnAServerAwayBringsFewVisits is a stolen device that leaves another file that does not
+// open each time: on any network it would have this machine show itself at each ten minutes.
+func TestNoiseOnAServerAwayBringsFewVisits(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.by.Far = func(string) bool { return true }
+	one.links(wired)
+	one.rounds()
+	one.later(7 * time.Hour)
+	leaves := func(noise string) {
+		server.Write(digest(pcs[lap].device.Key)[:32]+"-"+digest(noise), noise)
+	}
+	for visit := range 6 {
+		leaves("noise " + strconv.Itoa(visit))
+		one.asks("with new noise, visit "+strconv.Itoa(visit), visit < 4)
+		one.later(11 * time.Minute)
+	}
+	one.later(25 * time.Hour)
+	leaves("noise of another day")
+	one.asks("a day later", true)
+	one.later(11 * time.Minute)
+	one.asks("a day later, once more", true)
 }
 
 // TestARoundThatIsKilledIsMadeAgain is one with nothing new to leave, by what its disk holds while
@@ -1494,21 +1520,27 @@ func TestSaysThatNoWayLeadsToAServer(t *testing.T) {
 	}
 }
 
-// TestARefusalOfBeforeIsNotSaidAway is a server that did not let this machine in, and that no way
-// leads to since: it may let it in by now.
-func TestARefusalOfBeforeIsNotSaidAway(t *testing.T) {
+// TestAFaultOfBeforeIsNotSaidAway is a server that did not let this machine in, or did not write
+// its file, and that no way leads to since: it may do its part by now.
+func TestAFaultOfBeforeIsNotSaidAway(t *testing.T) {
 	t.Parallel()
 
-	pcs, server := served(t, desk, lap)
-	one := pcs[desk]
-	one.links(wired)
-	server.closes()
-	server.opens(pcs[lap].device.Key)
-	one.rounds()
-	one.by.Way = func(context.Context, string) bool { return false }
-	said := one.says()
-	if len(said) != 1 || !strings.Contains(said[0], "never left the folder on") {
-		t.Errorf("it says %q", said)
+	for _, isShut := range []bool{true, false} {
+		pcs, server := served(t, desk, lap)
+		one := pcs[desk]
+		one.links(wired)
+		if isShut {
+			server.closes()
+			server.opens(pcs[lap].device.Key)
+		} else {
+			server.does = "internal-sftp -P write -d " + server.Folder
+		}
+		one.rounds()
+		one.by.Way = func(context.Context, string) bool { return false }
+		said := one.says()
+		if len(said) != 1 || !strings.Contains(said[0], "never left the folder on") {
+			t.Errorf("shut %v: it says %q", isShut, said)
+		}
 	}
 }
 
