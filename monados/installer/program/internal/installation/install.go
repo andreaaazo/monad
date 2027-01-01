@@ -199,13 +199,7 @@ func (todo *job) findDisks(ctx context.Context) error {
 		return readErr
 	}
 
-	for _, link := range todo.plan.Disks {
-		if _, findErr := todo.find(link); findErr != nil {
-			return findErr
-		}
-	}
-
-	return nil
+	return todo.checkShared(ctx)
 }
 
 func (todo *job) checkRoom(ctx context.Context) error {
@@ -266,7 +260,7 @@ func (todo *job) confirm(ctx context.Context) error {
 
 	return todo.askErase(
 		ctx, "\nEverything on these disks will be lost:\n"+strings.Join(lines, "")+
-			"Type "+eraseWord+" to go on, anything else to stop: ",
+			todo.hidden+"Type "+eraseWord+" to go on, anything else to stop: ",
 	)
 }
 
