@@ -249,6 +249,100 @@ func TestSaysWhichServerLosesTheFile(t *testing.T) {
 	one.saysOnly("of one file lost later")
 }
 
+// TestALossIsToldWhileTheServerAnswers is one that lost each file, then is off for weeks, then
+// has another key: each needs a step of its own.
+func TestALossIsToldWhileTheServerAnswers(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	for range 2 {
+		server.empties()
+		one.rounds()
+	}
+	if said := one.says(); len(said) != 1 || !strings.Contains(said[0], "has it no more") {
+		t.Fatalf("of each file lost it says %q", said)
+	}
+	server.closes()
+	one.later(30 * 24 * time.Hour)
+	one.rounds()
+	if said := one.says(); len(said) != 1 || !strings.Contains(said[0], "Turn it on.") {
+		t.Errorf("of a server that is off it says %q", said)
+	}
+	server.refuses(one)
+	one.saysOnly("of a server that says no", letsNotIn)
+}
+
+// TestWhatAServerDidNotTakeIsNotLost is one that was emptied, then wrote nothing for a while.
+func TestWhatAServerDidNotTakeIsNotLost(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	server.empties()
+	server.lets(".", 0o500)
+	for range 3 {
+		one.rounds()
+	}
+	one.saysOnly("while it writes nothing", keepsNone)
+	server.lets(".", 0o700)
+	for range 2 {
+		one.rounds()
+		one.saysOnly("once it writes")
+	}
+}
+
+// TestLeavesOnlyAWholeFile is a sealed file that this device lost or that a disk spoiled: it
+// makes another, and no server is to blame.
+func TestLeavesOnlyAWholeFile(t *testing.T) {
+	t.Parallel()
+
+	for name, spoils := range map[string]func(file string) error{
+		"lost":    os.Remove,
+		"spoiled": func(file string) error { return os.WriteFile(file, []byte("noise"), 0o600) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			pcs, server := served(t, desk, lap)
+			pcs[lap].rounds()
+			file := filepath.Join(pcs[lap].device.State, "sealed", server.names()[0])
+			if err := spoils(file); err != nil {
+				t.Fatal(err)
+			}
+			server.empties()
+			pcs[lap].rounds()
+			pcs[lap].saysOnly("of its own file")
+			pcs[desk].rounds()
+			pcs[desk].took(pcs[lap], "of a file made again")
+		})
+	}
+}
+
+// TestADeviceThatDoesNotReadMayOpen is the only other one, written by a newer version: what it
+// may open stays.
+func TestADeviceThatDoesNotReadMayOpen(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	before := server.names()
+	one.device.Write(device.Place(lap), `{"version": 99}`)
+	one.signs("lap is newer")
+	for range 2 {
+		one.rounds()
+	}
+	if after := server.names(); !slices.Equal(before, after) {
+		t.Errorf("the server had %v, and has %v", before, after)
+	}
+	if said := strings.Join(one.says(), ""); strings.Contains(said, "nobody else could open it") {
+		t.Errorf("it says %q", said)
+	}
+}
+
 // TestALoneDeviceLosesNothing is one that takes its own file away, as nobody else opens it.
 func TestALoneDeviceLosesNothing(t *testing.T) {
 	t.Parallel()
@@ -268,14 +362,18 @@ func TestALoneDeviceLosesNothing(t *testing.T) {
 }
 
 // TestSaysWhichServerSpoilsAFile is what another device left, with another content than its name
-// says: the server is to blame, once its tries end, until the file is whole or gone, or its
-// device is out.
+// says, or that the disk of the server does not read: that server is to blame, at the third
+// time, until the file is whole or gone, or its device is out.
 func TestSaysWhichServerSpoilsAFile(t *testing.T) {
 	t.Parallel()
 
 	for mends, mended := range map[string]func(one *carries, server *carrier, name, whole string){
 		"once it is whole": func(_ *carries, server *carrier, name, whole string) {
 			server.Write(name, whole)
+		},
+		"once it reads": func(_ *carries, server *carrier, name, whole string) {
+			server.Write(name, whole)
+			server.lets(name, 0o600)
 		},
 		"once it is gone": func(_ *carries, server *carrier, name, _ string) {
 			server.Delete(name)
@@ -293,15 +391,17 @@ func TestSaysWhichServerSpoilsAFile(t *testing.T) {
 			one, name := pcs[desk], server.names()[0]
 			whole, other := server.Read(name), name[:33]+strings.Repeat("a", 64)
 			server.Write(name, "noise")
+			if mends == "once it reads" {
+				server.lets(name, 0)
+			}
 			for range 2 {
 				one.rounds()
+				one.later(25 * time.Hour)
 			}
-			one.saysOnly("while it tries")
+			one.saysOnly("at the second time")
 			one.rounds()
-			one.later(25 * time.Hour)
-			said := "silent, devices/r2d2.json: What lap left on r2d2 is not whole there, since " +
-				time.Now().Add(-25*time.Hour).Format(time.DateOnly) +
-				", so this machine does not take it." + broken
+			said := "silent, devices/r2d2.json: What lap left on r2d2" + comesCut +
+				time.Now().Add(-50*time.Hour).Format(time.DateOnly) + "." + broken
 			one.saysOnly("of a spoiled file", said)
 			server.Write(other, "noise")
 			for range 4 {
@@ -309,12 +409,35 @@ func TestSaysWhichServerSpoilsAFile(t *testing.T) {
 				one.saysOnly("of two spoiled files", said)
 			}
 			server.Delete(other)
+			server.lets(name, 0o600)
 			mended(one, server, name, whole)
 			one.later(25 * time.Hour)
 			one.rounds()
 			one.saysOnly(mends)
 		})
 	}
+}
+
+// TestAServerIsToBlameThoughAnotherGivesTheFile is one of two that has another content: what
+// comes from the other hides nothing, and the notice goes once both have it whole.
+func TestAServerIsToBlameThoughAnotherGivesTheFile(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	pcs[lap].rounds()
+	one, name := pcs[desk], server.names()[0]
+	other := one.beside(server)
+	other.Write(name, "noise")
+	for range 3 {
+		one.rounds()
+	}
+	one.took(pcs[lap], "from the good one")
+	one.saysOnly("of the bad one", "silent, devices/bb8.json: What lap left on bb8"+comesCut+
+		time.Now().Format(time.DateOnly)+"."+broken)
+	other.Write(name, server.Read(name))
+	one.later(25 * time.Hour)
+	one.rounds()
+	one.saysOnly("once both have it whole")
 }
 
 // TestBlamesNoServerForAFileThatItKept is one that comes as it was left and does not open, as

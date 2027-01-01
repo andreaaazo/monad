@@ -309,6 +309,12 @@ func (among *among) add(one other) {
 	}
 }
 
+// alone says that nobody else can open what this device leaves. One that does not read here, as
+// of a newer version, may.
+func (among *among) alone() bool {
+	return among.tip != "" && len(among.opens) == 0 && len(among.wrong) == 0
+}
+
 // keys are the ones by which the others are met.
 func (among *among) keys() []string {
 	peers := make([]string, 0, len(among.others))

@@ -50,19 +50,40 @@ func (round *round) serve(ctx context.Context, server *other) error {
 	answer.Missed = false
 	answer.lists(names)
 	answer.counts()
+	if sealErr := round.remakes(ctx, names); sealErr != nil {
+		return sealErr
+	}
 	come, does := round.sort(answer, names)
 	if len(does) > 0 {
 		_, err = round.sftp(ctx, server, does...)
 	}
 	answer.Refused = errors.Is(whose(err), errUnkept)
 	if err == nil {
-		answer.Kept = round.last.Name
+		answer.took(round.last.Name)
 	}
 	for _, file := range come {
-		err = errors.Join(err, round.take(ctx, server, &file))
+		if takeErr := round.take(ctx, server, &file); unkept(takeErr) {
+			err = errors.Join(err, takeErr)
+		}
 	}
 
 	return err
+}
+
+// remakes seals the folder again when the file that a server lacks is no longer what it was: what
+// this machine spoiled would be told of each server.
+func (round *round) remakes(ctx context.Context, names []string) error {
+	own := round.last.Name
+	if own == "" || slices.Contains(names, own) {
+		return nil
+	}
+	digest, _, err := measure(filepath.Join(round.State, sealed, own))
+	if err == nil && strings.HasSuffix(own, "-"+digest) {
+		return nil
+	}
+	round.last.What = ""
+
+	return round.seal(ctx)
 }
 
 // list is the files that devices left on a server, each once, and no more than so many: a
@@ -118,9 +139,7 @@ func (round *round) sort(answer *answer, names []string) (come []left, does []st
 // was strange for a day. A day that begins later than now is of a clock that was ahead.
 func (round *round) stale(answer *answer, name, owner string) bool {
 	if owner == mark(round.Key) {
-		alone := round.among.tip != "" && len(round.among.opens) == 0
-
-		return name != round.last.Name && (round.last.Name != "" || alone)
+		return name != round.last.Name && (round.last.Name != "" || round.among.alone())
 	}
 	from, known := answer.Strange[name]
 	if !known || from.After(time.Now()) {
@@ -133,11 +152,12 @@ func (round *round) stale(answer *answer, name, owner string) bool {
 }
 
 // wants says whether a file is still to take: a few times a day from each server that has it,
-// until one gives it whole.
+// until one gives it whole, and one that did not until it does.
 func (round *round) wants(answer *answer, name string) bool {
 	_, done := round.last.Done[name]
+	_, spoiled := answer.Spoiled[name]
 
-	return !done && answer.Tries[name] < tries
+	return (!done || spoiled) && answer.Tries[name] < tries
 }
 
 // sftp is what a server answers to some commands. It gets little room, since what it
@@ -174,6 +194,19 @@ func (round *round) sftp(ctx context.Context, server *other, lines ...string) (s
 	return string(said), err
 }
 
+// gets is the download of a file, and whose fault it is when it does not come.
+func (round *round) gets(ctx context.Context, server *other, file *left, from string) error {
+	_, err := round.sftp(ctx, server, "@get "+file.name+" \""+from+"\"")
+	if err == nil {
+		return nil
+	}
+	if came, statErr := os.Stat(from); statErr == nil && came.Size() >= round.Largest {
+		return errWide
+	}
+
+	return whose(err)
+}
+
 // take is one file of another device. One that does not open, or is too large, is asked for
 // a few times a day.
 func (round *round) take(ctx context.Context, server *other, file *left) error {
@@ -184,13 +217,12 @@ func (round *round) take(ctx context.Context, server *other, file *left) error {
 	defer os.RemoveAll(room) //nolint:errcheck // The unit has a /tmp of its own.
 
 	from := filepath.Join(room, sealed)
-	if _, err = round.sftp(ctx, server, "@get "+file.name+" \""+from+"\""); err != nil {
-		came, statErr := os.Stat(from)
-		if statErr != nil || came.Size() < round.Largest {
-			return whose(err)
-		}
-
-		return round.blames(ctx, server, file, errWide)
+	err = round.gets(ctx, server, file, from)
+	if errors.Is(err, errWide) || errors.Is(err, errUnkept) && round.low() == nil {
+		return round.blames(ctx, server, file, err)
+	}
+	if err != nil {
+		return err
 	}
 	when, err := round.unseal(ctx, from, file)
 	if err != nil {
@@ -210,9 +242,9 @@ func (round *round) take(ctx context.Context, server *other, file *left) error {
 
 // blames counts a try of a file that did not open, and notes what this machine lacks, which
 // gives it back. A machine that is turned off blames nobody; a file that takes all the time of
-// a server is to blame, or none after it would ever come. With nothing lacking here, a server
-// that gives another content than it was left is to blame once the tries end: one that does not
-// open as it was left may be for other devices.
+// a server is to blame, or none after it would ever come. With nothing lacking here, the server
+// spoiled what it does not read, or what is not what its name says: one that comes whole and does
+// not open may be for other devices.
 func (round *round) blames(ctx context.Context, server *other, file *left, err error) error {
 	if errors.Is(ctx.Err(), context.Canceled) {
 		return ctx.Err()
@@ -225,9 +257,11 @@ func (round *round) blames(ctx context.Context, server *other, file *left, err e
 
 		return ctx.Err()
 	}
-	if _, known := answer.Spoiled[file.name]; !known && errors.Is(err, errCut) &&
-		answer.Tries[file.name] >= tries {
-		answer.Spoiled[file.name] = time.Now()
+	if errors.Is(err, errCut) || errors.Is(err, errUnkept) {
+		if answer.Spoiled[file.name] == nil {
+			answer.Spoiled[file.name] = &spoil{Since: time.Now()}
+		}
+		answer.Spoiled[file.name].Times++
 	}
 
 	return ctx.Err()

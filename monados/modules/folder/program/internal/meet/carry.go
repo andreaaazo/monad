@@ -112,13 +112,13 @@ type answer struct {
 	// Strange is since when a file is there of a device that this one does not know. It may be
 	// one that came in while this machine was off.
 	Strange map[string]time.Time `json:"strange"`
-	// Spoiled is since when a file is there with another content than its name says.
-	Spoiled map[string]time.Time `json:"spoiled"`
+	// Spoiled is each file that did not come whole, until it does.
+	Spoiled map[string]*spoil `json:"spoiled"`
 	// Tries is how often each file did not open since Counted, for a day: what looks like its
 	// fault may be one of this machine, so none is left for ever.
 	Tries map[string]int `json:"tries"`
-	// Kept is the file that it last took from this device, and Losses how often in a row it had
-	// it no more at the next round, since Lost.
+	// Kept is the file that it took from this device, and Losses how often in a row it had such a
+	// one no more at the next round, since Lost.
 	Kept   string `json:"kept"`
 	Losses int    `json:"losses"`
 	// Closed says that it knows no key of this device.
@@ -126,6 +126,12 @@ type answer struct {
 	Missed bool `json:"missed"`
 	// Refused says that it lets this device in, and does not write its file.
 	Refused bool `json:"refused"`
+}
+
+// spoil is how often a file did not come whole from a server, and since when.
+type spoil struct {
+	Since time.Time `json:"since"`
+	Times int       `json:"times"`
 }
 
 // Ask asks for a round of the servers when there is a need for one: a change that they do
@@ -172,7 +178,7 @@ func (carrier *Carrier) Notices(ctx context.Context) ([]notice.Notice, error) {
 		last.Stuck = ""
 	}
 	said = append(said, last.stops()...)
-	if len(among.servers) > 0 && among.tip != "" && len(among.opens) == 0 {
+	if len(among.servers) > 0 && among.alone() {
 		said = append(said, notice.Notice{
 			Kind: notice.Silent,
 			Text: "No server gets the folder, since nobody else could open it. Copy it to a " +
@@ -338,7 +344,7 @@ func (last *carried) answer(name string) *answer {
 		found.Tries = make(map[string]int)
 	}
 	if found.Spoiled == nil {
-		found.Spoiled = make(map[string]time.Time)
+		found.Spoiled = make(map[string]*spoil)
 	}
 
 	return found
@@ -385,24 +391,29 @@ func (answer *answer) counts() {
 }
 
 // lists drops what is known of the files that a server no longer has, and counts how often in a
-// row it lost the one of this device. Another one that does not know this device yet takes it
-// away too, but once a day.
+// row it lost one that it took from this device. Another device that does not know this one yet
+// takes it away too, but once a day.
 func (answer *answer) lists(names []string) {
-	gone := func(name string, _ time.Time) bool { return !slices.Contains(names, name) }
-	maps.DeleteFunc(answer.Strange, gone)
-	maps.DeleteFunc(answer.Spoiled, gone)
+	maps.DeleteFunc(answer.Strange, func(name string, _ time.Time) bool {
+		return !slices.Contains(names, name)
+	})
+	maps.DeleteFunc(answer.Spoiled, func(name string, _ *spoil) bool {
+		return !slices.Contains(names, name)
+	})
 	maps.DeleteFunc(answer.Tries, func(name string, _ int) bool {
 		return !slices.Contains(names, name)
 	})
-	if answer.Kept == "" || slices.Contains(names, answer.Kept) {
+	switch {
+	case answer.Kept == "":
+	case slices.Contains(names, answer.Kept):
 		answer.Losses = 0
-
-		return
+	default:
+		if answer.Losses == 0 {
+			answer.Lost = time.Now()
+		}
+		answer.Kept = ""
+		answer.Losses++
 	}
-	if answer.Losses == 0 {
-		answer.Lost = time.Now()
-	}
-	answer.Losses++
 }
 
 // settle notes how a round found a server.
@@ -415,22 +426,26 @@ func (answer *answer) settle(err error) {
 	}
 }
 
-// spoils is what the owner has to do about the files that a server spoiled, one for each device.
+// spoils is what the owner has to do about the files that do not come whole from a server, once
+// each was asked for as often as in a day: one line for each device.
 func (answer *answer) spoils(name string, marks map[string]string) []string {
 	if answer == nil {
 		return nil
 	}
 	since := make(map[string]time.Time)
-	for file, when := range answer.Spoiled {
+	for file, spoil := range answer.Spoiled {
 		owner := marks[leaf.FindStringSubmatch(file)[1]]
-		if first, known := since[owner]; owner != "" && (!known || when.Before(first)) {
-			since[owner] = when
+		if owner == "" || spoil.Times < tries {
+			continue
+		}
+		if first, known := since[owner]; !known || spoil.Since.Before(first) {
+			since[owner] = spoil.Since
 		}
 	}
 	said := make([]string, 0, len(since))
 	for _, owner := range slices.Sorted(maps.Keys(since)) {
-		said = append(said, "What "+owner+" left on "+name+" is not whole there, since "+
-			since[owner].Format(time.DateOnly)+", so this machine does not take it."+broken)
+		said = append(said, "What "+owner+" left on "+name+" does not come whole from there, "+
+			"since "+since[owner].Format(time.DateOnly)+"."+broken)
 	}
 
 	return said
@@ -447,7 +462,7 @@ func (answer *answer) text(name string) string {
 	case answer.Refused:
 		return name + " lets this machine in and does not write its file, so it has an older one " +
 			"or none. Its disk may be full: enter it, and type: df --human-readable /persist"
-	case answer.Losses > 1:
+	case answer.Losses > 1 && !answer.Missed:
 		return name + " takes the file of this machine, and has it no more the next time, since " +
 			answer.Lost.Format(time.DateOnly) + "." + broken
 	case !answer.Missed:
@@ -463,6 +478,14 @@ func (answer *answer) text(name string) string {
 			answer.Reached.Format(time.DateOnly) + "." + cure
 	default:
 		return ""
+	}
+}
+
+// took notes what a server took from this device, or that there is nothing to take.
+func (answer *answer) took(name string) {
+	answer.Kept = name
+	if name == "" {
+		answer.Losses = 0
 	}
 }
 

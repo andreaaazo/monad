@@ -247,6 +247,7 @@ const (
 	broken = " Its disk may be failing: enter it, and read its first lines. If they say nothing, " +
 		"someone may be in with the key of a device that you lost: put each of those out, with: " +
 		"sudo monad-folder put-out <its name>"
+	comesCut  = " does not come whole from there, since "
 	neverLeft = "silent, devices/r2d2.json: This machine never left the folder on r2d2. Turn " +
 		"it on. If it has another address, or another SSH key since it was installed again, " +
 		"write it in devices/r2d2.json."
@@ -582,9 +583,13 @@ func faults() map[string]fault {
 			func(one *carries, server *carrier, left string) {
 				one.leaves(8 * mebi)
 				server.lets(left, 0)
-				one.rounds()
+				for range 3 {
+					one.rounds()
+					one.later(25 * time.Hour)
+				}
 				one.leaves(0)
-			}, neverLeft,
+			}, "silent, devices/r2d2.json: What lap left on r2d2" + comesCut +
+				time.Now().Add(-75*time.Hour).Format(time.DateOnly) + "." + broken,
 		},
 		"a file that the disk stops, once it is let in": {
 			func(one *carries, server *carrier, left string) {
