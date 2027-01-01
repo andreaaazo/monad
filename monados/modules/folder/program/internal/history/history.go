@@ -42,6 +42,7 @@ const (
 		Lock + " -merge\n"
 	blob        = "blob"
 	common      = "merge-base"
+	copied      = "copied"
 	differ      = "diff-tree"
 	drafts      = "index-*"
 	fetch       = "fetch"
@@ -88,6 +89,8 @@ const (
 var (
 	// ErrFile says that the folder holds what is no plain file.
 	ErrFile = errors.New("it is a link, or a folder with a Git history of its own")
+	// ErrLeft says that a state holds what no device gives.
+	ErrLeft = errors.New("no device gives a file of that name")
 	// ErrOther says that the folder has a history that is not this one.
 	ErrOther = errors.New("this folder already has a Git history of its own: move it away")
 )
@@ -176,25 +179,32 @@ func Open(ctx context.Context, settings *Settings) (*History, error) {
 }
 
 // At is the last state that this machine shared before a time, by its own clock and not by what the
-// changes say of theirs, or none when it does not know.
-func (history *History) At(ctx context.Context, then time.Time) (string, error) {
+// changes say of theirs, or none when it does not know. Each state holds all the ones before it: so
+// it goes no further than an entry that is older than the one before, and says that the clock was
+// wrong there.
+func (history *History) At(
+	ctx context.Context,
+	then time.Time,
+) (state string, isWrong bool, err error) {
 	told, err := history.git.Text(ctx, logs, "-g", "--date=unix", "--format=%H %gd", Shared)
 	if err != nil {
-		return "", fmt.Errorf("the log of the history: %w", err)
+		return "", false, fmt.Errorf("the log of the history: %w", err)
 	}
-	for line := range strings.Lines(told) {
+	last := int64(0)
+	for _, line := range slices.Backward(slices.Collect(strings.Lines(told))) {
 		change, selector, _ := strings.Cut(strings.TrimSpace(line), " ")
 		_, when, _ := strings.Cut(selector, "@{")
 		second, unread := strconv.ParseInt(strings.TrimSuffix(when, "}"), 10, 64)
 		if unread != nil {
-			return "", fmt.Errorf(strange, errTold, line)
+			return "", false, fmt.Errorf(strange, errTold, line)
 		}
-		if second < then.Unix() {
-			return change, nil
+		if second < last || second >= then.Unix() {
+			return state, second < last, nil
 		}
+		state, last = change, second
 	}
 
-	return "", nil
+	return state, false, nil
 }
 
 // Changed is the files that differ between two trees or changes.
@@ -249,7 +259,18 @@ func (history *History) Files(ctx context.Context, state string) ([]string, erro
 	return split(printed), nil
 }
 
-// Here is the tree of what the folder holds now, without what Left names. A folder with
+// IsLeft says whether Here leaves a file out by its name, or by one above it: what the copy on a
+// stick
+// writes, and a file that is not whole yet.
+func IsLeft(file string) bool {
+	parts := strings.Split(file, "/")
+
+	return parts[0] == copied || slices.ContainsFunc(parts, func(part string) bool {
+		return strings.HasPrefix(part, place.Draft)
+	})
+}
+
+// Here is the tree of what the folder holds now, without what Left and IsLeft name. A folder with
 // what is no plain file has none.
 func (history *History) Here(ctx context.Context) (string, error) {
 	left, err := history.Left(ctx)
@@ -258,7 +279,8 @@ func (history *History) Here(ctx context.Context) (string, error) {
 	}
 	words := []string{
 		"add", "--force", all, "--",
-		".", ":(exclude,top)copied", ":(exclude,glob)**/" + place.Draft + "*",
+		".", ":(exclude,top)" + copied, ":(exclude,glob)**/" + place.Draft + "*",
+		":(exclude,glob)**/" + place.Draft + "*/**",
 	}
 	for _, link := range left {
 		words = append(words, ":(exclude,top,literal)"+link)

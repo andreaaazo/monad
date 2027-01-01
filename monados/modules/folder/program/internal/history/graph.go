@@ -408,21 +408,25 @@ func (history *History) Leave(ctx context.Context) error {
 	return history.move(ctx, "delete "+arriving)
 }
 
-// Links is each thing of a state that is no plain file.
-func (history *History) Links(ctx context.Context, state string) ([]string, error) {
+// Strange is the first thing of a state that no Here gives, and why: it is no plain file, or has a
+// name
+// that Here leaves out, so that no look would show it.
+func (history *History) Strange(ctx context.Context, state string) (file string, why, err error) {
 	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", state)
 	if err != nil {
-		return nil, fmt.Errorf(unread, err)
+		return "", nil, fmt.Errorf(unread, err)
 	}
-
-	var links []string
 	for _, entry := range split(listed) {
-		if _, file, _ := strings.Cut(entry, "\t"); !strings.HasPrefix(entry, "100") {
-			links = append(links, file)
+		_, file, _ = strings.Cut(entry, "\t")
+		if !strings.HasPrefix(entry, "100") {
+			return file, ErrFile, nil
+		}
+		if IsLeft(file) {
+			return file, ErrLeft, nil
 		}
 	}
 
-	return links, nil
+	return "", nil, nil
 }
 
 // Moves is each file that differs between two states, those that go first.
