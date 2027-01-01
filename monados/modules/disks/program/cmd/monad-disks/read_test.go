@@ -604,7 +604,7 @@ func repeated(seen []string, line string, prints map[string]string) string {
 
 func keptBy(given string, words []string) map[string]string {
 	file, kept := strings.CutSuffix(words[len(words)-1], ".new")
-	for _, name := range []string{"-read.json", "/look.json", "/stick.json"} {
+	for _, name := range []string{"-read.json", "/look.json", "/replace.json", "/stick.json"} {
 		if kept && strings.HasSuffix(file, name) {
 			return map[string]string{file: given}
 		}
