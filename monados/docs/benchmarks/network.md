@@ -1,5 +1,7 @@
 # Network benchmark
 
+Measured on 2027-01-01, at `b432b72be0e9`, on `Intel(R) Xeon(R) 6973P-C`.
+
 Written by `task bench:network`, in virtual machines without the Internet.
 
 By cable, a machine of the same test answers as the Internet: the resolver, the
@@ -18,11 +20,11 @@ queues 1000 packets.
 
 | Measure | NixOS default | monados |
 | --- | --- | --- |
-| Name looked up after 20 s of silence, median | 35 ms | 82 ms |
-| Name looked up right after another, median | 22 ms | 23 ms |
-| Clock one hour ahead, right after, median | 0.33 s | 5.23 s |
+| Name looked up after 20 s of silence, median | 28 ms | 75 ms |
+| Name looked up right after another, median | 25 ms | 25 ms |
+| Clock one hour ahead, right after, median | 0.31 s | 5.13 s |
 | False clock on the network refused | no | yes |
-| Upload to a far server, median | 151 Mbit/s | 298 Mbit/s |
+| Upload to a far server, median | 101 Mbit/s | 333 Mbit/s |
 
 ## Wi-Fi
 
@@ -30,19 +32,19 @@ queues 1000 packets.
 
 | Measure | NixOS default | `saving` | `fast` |
 | --- | --- | --- | --- |
-| Wait of a packet, median | 51 ms | 48 ms | 0.17 ms |
-| Wait of a packet, 95 of 100 under | 97 ms | 96 ms | 0.21 ms |
-| Wait of a packet during an upload on the slow line, median | 414 ms | 38 ms | 36 ms |
-| Upload on the lossy line | 9.41 Mbit/s | 80 Mbit/s | 72 Mbit/s |
-| From connecting to an address, median | 155 ms | 150 ms | 147 ms |
+| Wait of a packet, median | 53 ms | 53 ms | 0.19 ms |
+| Wait of a packet, 95 of 100 under | 99 ms | 100 ms | 0.29 ms |
+| Wait of a packet during an upload on the slow line, median | 412 ms | 40 ms | 40 ms |
+| Upload on the lossy line | 8.36 Mbit/s | 76 Mbit/s | 75 Mbit/s |
+| From connecting to an address, median | 122 ms | 123 ms | 122 ms |
 
 ### Losing the network
 
 | Measure | NixOS default | `saving` | `fast` |
 | --- | --- | --- | --- |
-| Network away for a minute, found again after | 28 s | 29 s | 27 s |
+| Network away for a minute, found again after | 28 s | 27 s | 28 s |
 | Lost network found again, worst case | 307 s | 307 s | 67 s |
-| Silence while moving to another access point, median | 254 ms | 258 ms | 144 ms |
+| Silence while moving to another access point, median | 245 ms | 241 ms | 247 ms |
 
 ### Privacy
 
@@ -53,11 +55,12 @@ queues 1000 packets.
 | Names looked up hidden from the network | no | yes | yes |
 | Another MAC on another network | no | yes | yes |
 | Another DHCPv6 identifier on another network | no | yes | yes |
+| MAC of the last network hidden in the IPv6 link-local address | no | yes | yes |
 | Another IPv6 link-local address on another network | no | no | no |
 
 Samples by cable: 5 silences, 10 names in a row, 3 clocks, 3 uploads, 1 false clock.
 Samples by Wi-Fi: 100 packets, 40 during an upload, 20 connections, 3 moves, 1 of everything else.
-Versions: Linux 6.18.68, NixOS 27.05.20261216.23bf328, iwd 3.12, chrony 4.9.
+Versions: Linux 6.18.71, NixOS 27.05.20261229.0a961f2, iwd 3.12, machines 6bcfa7360d1a, measures fcc634f9a711, chrony 4.9.
 
 ## History
 
@@ -73,6 +76,45 @@ A run out of a limit gets an entry too, when the one before is within them or
 when it differs, and no run is ever compared with it: each stands against the
 last one within the limits. A loss of speed within them is told to nobody:
 monadOS Compare measures one that is suspected.
+
+### 2027-01-01, `b432b72be0e9`
+
+Measured on `Intel(R) Xeon(R) 6973P-C` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+Ruler:
+
+- measures from `045cf6990d82` to `fcc634f9a711`
+- machines set to `6bcfa7360d1a`
+
+Settings:
+
+- `chrony.extraConfig` from `rtcsync` to `pool any.time.nl iburst maxntsretry 10 maxsources 1 nts
+pool nts.netnod.se iburst maxntsretry 10 maxsources 1 nts
+pool ptbtime1.ptb.de iburst maxntsretry 10 maxsources 1 nts
+pool time.cloudflare.com iburst maxntsretry 10 maxsources 1 nts
+minsources 2
+nocerttimecheck 1
+nosystemcert
+ntstrustedcerts /etc/ssl/certs/ca-certificates.crt
+rtcsync
+` (cable)
+- `chrony.servers` without `any.time.nl`, without `nts.netnod.se`, without `ptbtime1.ptb.de`, without `time.cloudflare.com` (cable)
+- `ipv6.ipv6AcceptRAConfig.RouteMetric` set to `1025` (saving, fast)
+- `ipv6.ipv6AcceptRAConfig.Token` set to `prefixstable` (saving, fast)
+- `ipv6.networkConfig.DHCP` set to `yes` (saving, fast)
+- `ipv6.networkConfig.IPv6LinkLocalAddressGenerationMode` set to `random` (saving, fast)
+- `ipv6.networkConfig.IPv6PrivacyExtensions` set to `true` (saving, fast)
+
+Versions:
+
+- Linux from `6.18.68` to `6.18.71`
+- NixOS from `27.05.20261216.23bf328` to `27.05.20261229.0a961f2`
+
+New measures:
+
+- Privacy: MAC of the last network hidden in the IPv6 link-local address
+
+The ruler changed: nothing here is called better or worse.
 
 ### 2026-12-25, `d797dcb1d459`
 
