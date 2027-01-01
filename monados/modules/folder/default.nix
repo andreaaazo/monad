@@ -7,6 +7,7 @@
     ./key.nix
     ./look.nix
     ./options.nix
+    ./stick.nix
     ./terminal.nix
   ];
 }

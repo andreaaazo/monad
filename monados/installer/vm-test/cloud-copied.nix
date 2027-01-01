@@ -14,5 +14,9 @@ lib.fileset.unions [
   ../../installer/program
   ../../modules
   ../../roles
+  ../../scripts/copy
+  ../../scripts/folder.bash
+  ../../scripts/frame.bash
+  ../../scripts/pinned.bash
   ../../template
 ]
