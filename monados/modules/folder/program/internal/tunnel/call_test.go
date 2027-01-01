@@ -109,7 +109,7 @@ func TestAnAnswerBesideTheNextAddressIsHeard(t *testing.T) {
 				link, begun := story.stand.late, time.Now()
 				story.sends(story.call([]string{lap}, test.links...), test.sent...)
 				story.finds(link)
-				if took, most := time.Since(begun), 6*time.Second*time.Duration(len(test.sent)); took >= most {
+				if took := time.Since(begun); int(took/longest) >= len(test.sent) {
 					story.Fatalf("it heard the answer, and looked on for %v", took)
 				}
 			})
@@ -330,9 +330,9 @@ type kernel struct {
 	faces map[string]string
 	early string
 	late  string
-	after int
 	sent  []string
 	drops []string
+	after int
 	lock  sync.Mutex
 }
 
@@ -438,6 +438,17 @@ type story struct {
 	file  string
 }
 
+func (story *story) call(publics []string, links ...Link) []string {
+	story.Helper()
+
+	story.stand.sent = nil
+	if err := Call(story.Context(), story.stand, links, publics, story.file); err != nil {
+		story.Fatal(err)
+	}
+
+	return story.stand.sent
+}
+
 // finds wants a device to be here, with the address of that link.
 func (story *story) finds(link string) {
 	story.Helper()
@@ -448,17 +459,6 @@ func (story *story) finds(link string) {
 	if here := Remember(story.file).Here; !slices.Equal(here, []string{lap}) {
 		story.Fatalf("it says that %v are here", here)
 	}
-}
-
-func (story *story) call(publics []string, links ...Link) []string {
-	story.Helper()
-
-	story.stand.sent = nil
-	if err := Call(story.Context(), story.stand, links, publics, story.file); err != nil {
-		story.Fatal(err)
-	}
-
-	return story.stand.sent
 }
 
 func (story *story) sends(sent []string, want ...string) {
