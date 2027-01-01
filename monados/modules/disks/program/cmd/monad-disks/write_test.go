@@ -447,7 +447,9 @@ func TestWriteDiskNotesTheDisksThatHoldAllOfTheCopy(t *testing.T) {
 				notes = append(notes, record)
 			}
 		}
-		if !slices.Equal(notes, []string{writing12, strings.Replace(written12, oneDisk, held, 1)}) {
+		if !slices.Equal(notes, []string{
+			versioned(writing12), versioned(strings.Replace(written12, oneDisk, held, 1)),
+		}) {
 			t.Errorf("run() with a fault in %q notes %q, want %s at its end", state, notes, held)
 		}
 	}
