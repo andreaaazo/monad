@@ -108,7 +108,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 | Job, workflow | Credential |
 | --- | --- |
-| Checks, Commits, Lockfiles, both Test (CI); VM (slices), VM (hosts) (both); List, ISO, each Measure (monadOS) | the `GITHUB_TOKEN`, read only |
+| Checks, Commits, Lockfiles, both Test (CI); VM (slices), VM (hosts) (both); List, ISO, each Measure (monadOS); Time servers (Settings) | the `GITHUB_TOKEN`, read only |
 | List (CI), Choose (monadOS Release) | the `GITHUB_TOKEN`, with `actions: read` for the runs |
 | each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs, their logs, and `issues: write` |
 | Label the pull requests (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write` |
@@ -152,6 +152,23 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Each row of "When a Check Fails" of `../CONTRIBUTING.md` starts with a job and its
   workflow: `Checks, in the CI workflow`.
 
+## The time servers
+
+- Time servers, a job of Settings, runs `clocks:check` each day at 06:23, and by hand: each address of
+  `modules/network/clocks.json` must be in the answer of the DNS for its name (ADR 0233). An address
+  that the DNS has and the file has not is no fault.
+- It asks Quad9 by its own address: the resolver of a monadOS machine answers with that very file,
+  always green (`claude_docs/code/modules/network/time.md`). By HTTPS, on the port of the checkout.
+- An address is gone, exit 1, only when Cloudflare says so too: Quad9 answers NXDOMAIN for a name it
+  filters (trial).
+- No answer, a SERVFAIL or a certificate refused, for which `dig` exits 0 (trial), is asked again, three
+  times each in at most five minutes. Then it is red by other words, "no answer", exit 69.
+- Of an answer the log gets the status and the addresses alone: `dig` prints other words of it as they
+  are, and a runner reads commands in its log.
+- It writes nothing. Its message has the command that a new address must pass: the certificate of the
+  name on port 4460.
+- `tools/maps` lets no other task or workflow run it: a time server that moves stops no merge.
+
 ## What tools/maps checks of every workflow
 
 - The `docs:check` of `../tools/maps/`, so the root `task check`, fails when a workflow
@@ -162,7 +179,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - A job writes or holds a key when it has an environment, a permission `write`, or a
   secret named in the job or in the `env` of its workflow.
 - Each job of monadOS keeps the same rules; both Test, ISO, Measure, Propose, Commits, Choose, Publish,
-  Renovate, Compare, each `alert` and those of slices and hosts are compared whole.
+  Renovate, Compare, Time servers, each `alert` and those of slices and hosts are compared whole.
 - In the setup, each step that runs `task` and each save of the cache must be guarded by
   `inputs.modules == 'true'`.
 - Guarded is a test of text, since gomplate parses no expression: the `if` is the test
@@ -173,6 +190,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - In three runs Test (programs) took 316 to 404 s, Test (Nix) 311 to 366, under ADR 0175's model.
   None is red near its 15 minutes, as a slice is: a task knows no time of its job.
 - A `run` can still hide its failure by a flag, or in a script of ours.
+- Not yet seen on GitHub: Time servers. If its runner reaches neither resolver, it is red each morning.
 - `tools/maps` accepts another key or step in the keyless Checks and Lockfiles, and
   another `read` at the top of a workflow, but `labels.yml`.
 - The `Gate` of CI on `main` moves `stable` too, yet its jobs read the cache.
