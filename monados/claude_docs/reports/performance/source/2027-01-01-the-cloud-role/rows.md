@@ -81,7 +81,7 @@ The data and scripts of the last two: ~/.claude/jobs/6a4a6bed/tmp/update-cost/. 
 - What an update downloads, counted again after #793.
 - The six pairs of cloud and cloud-host, on base 49fef830 and head 4b037181: asked for.
 - 4 GiB (cloud-four), a disk 1 ms away or held at 3000 operations (cloud-disk), at 300, and 100 Mbit (cloud-slow): asked for, never run.
-- The wait for the mounts after the passphrase, 1.9 s of the 8.5: cause found and a cure on trial, of monados-perf-base.
+- The wait for the mounts after the passphrase, 1.9 s of the 8.5: cured by #845, of monados-perf-base. One pair of 5 starts each (53178929479, EPYC 9V74): passphrase to SSH 9.06 to 7.52 s, power to the end of a command 15.28 to 13.86, without the menu; the equal NixOS 12.5 to 13.0 on both sides.
 
 ## Still to measure at a provider
 
@@ -100,3 +100,20 @@ The data and scripts of the last two: ~/.claude/jobs/6a4a6bed/tmp/update-cost/. 
 
 - "Written at rest" and "programs at rest" of 53146641731: both depend on the uptime at which they are read, and B differs from itself by twice (monados-bench-reader).
 - The first round, 53136157064 and 53136163221: no figure, the trial stood at the passphrase.
+
+## Measures worth keeping as a benchmark of the project
+
+| Measure | What it guards | Limit and its source | Noise, base against itself | CI minutes, memory | Could one that exists hold it |
+| --- | --- | --- | --- | --- | --- |
+| Memory in use at rest, on `lando` | what is left for useful work on the least machine, 2 GiB | the worst of six readings in `test:host`, and 7 MiB | 0.5 MiB inside a run; 285 to 287 and 228 to 230 over three processors | 3.3 on a job that exists, 2 GiB | `bench:server`, with an absolute limit, at no minutes: but after the merge, and on the server at home. Today it holds the gap from a plain NixOS, 124 to 127 under 136: a growth of both passes |
+
+Not worth their minutes, and why:
+
+- The whole trial: 46 to 58 minutes a run (estimated). It stays as `trial.patch`, for monadOS Compare.
+- Processor at rest: `bench:server` holds the shared base at 1%.
+- Switches of task: no budget; the pause of the guard has its unit test.
+- Logins, idle or under work: no budget; the worst is 0.87 s, and a runner's own noise moves it.
+- Passphrase to SSH: steps of 0.5 s, and the wait for the mounts has a test of its own since #845.
+- Time of a download: it depends on who serves it. Synced writes at p99: they move in steps of two.
+- Queues of dm-crypt, weights of a build: decided.
+- Memory left during a build: `update-cloud` already fails when anything is killed.
