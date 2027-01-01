@@ -29,7 +29,9 @@ in
       lib.mapAttrs (_: disk: {
         imageSize =
           let
-            partner = lib.optional (disk.device == server.partner) gib.data;
+            partner = lib.optional (
+              server.partner != null && disk.device == server.partner.device
+            ) gib.data;
           in
           "${toString (lib.foldl' lib.add 0 (lib.attrValues gib ++ partner))}G";
       }) config.disko.devices.disk
@@ -57,7 +59,9 @@ in
     server
     // {
       systemSize = gib.system * 1024;
-      partnerSize = if server.partner == null then null else gib.data * 1024;
+      partner = lib.mapNullable (
+        partner: partner // { size = gib.data * 1024; }
+      ) server.partner;
     }
   );
 }

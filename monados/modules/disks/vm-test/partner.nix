@@ -35,7 +35,6 @@ let
   shape = {
     systemSize = 512;
     fastStack = "md";
-    alone = false;
   };
 in
 {
@@ -58,8 +57,10 @@ in
       shape
       // {
         inherit disks;
-        partner = "/dev/disk/by-id/virtio-b";
-        partnerSize = 446;
+        partner = {
+          device = "/dev/disk/by-id/virtio-b";
+          size = 446;
+        };
       }
     );
 
@@ -68,7 +69,6 @@ in
       // {
         disks = disks ++ [ (disk "nvme" "fast" "e") ];
         partner = null;
-        partnerSize = null;
       }
     );
   };
