@@ -33,9 +33,9 @@ The secrets are made where they stay (ADR 0164), so the steps of the ISO run the
 script of the format into the store in memory, reads its order in `/run/monados-cloud/order.json`.
 
 1. `cloud-server begin`, on the PC's terminal (`ssh -t`): it finds the disk by its place, stops on sectors not of
-   512 bytes, or one that stays and shares its data (`shared.md`), reads both ends, asks a password of 15 characters, as a
-   web console stops no guess (not at home: the user decided, 2026-12-31), shows the 64 letters and asks two groups. The
-   last screen names what is erased, and takes the host's name.
+   512 bytes, or one that stays and shares its data (`shared.md`), asks a password of 15 characters, as a
+   web console stops no guess (not at home: the user decided, 2026-12-31), shows the 64 letters and asks two groups. It
+   finds the disk again and reads both ends. The last screen names what goes, and takes the host's name.
 2. It formats, writes the password, the key of the machine, the identity and the boot's keys. The PC reads back
    two public things: `key.pub`, which replaces that of the host only now, and the identity, which it writes with the address in
    `devices/<host>.json`: `cloud mend` too.
@@ -62,8 +62,7 @@ script of the format into the store in memory, reads its order in `/run/monados-
 A long step says each minute that it goes on (`still.go`). Every row but the last gives the command that begins again.
 The last passphrase shown before the name was typed opens the disk, also if a later run stopped sooner.
 
-What runs there, and its words: `remote/inside.md`. Questions and filter come from
-`installer/program/questions.nix`, as the ISO's.
+What runs there, its words: `remote/inside.md`. Questions and filter: `installer/program/questions.nix`, as the ISO's.
 
 ## Its test
 

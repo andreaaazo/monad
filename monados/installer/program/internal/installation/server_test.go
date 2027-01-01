@@ -29,14 +29,17 @@ const (
 
 	serverDisks = `{"blockdevices": [
 		{"name": "nvme0n1", "type": "disk", "tran": "nvme", "size": 1000204886016,
-			"model": "Fast", "children": [{"fstype": "ntfs", "label": "Windows"},
-			{"fstype": "vfat", "label": "EFI"}]},
+			"model": "Fast", "children": [
+				{"path": "/dev/nvme0n1p1", "fstype": "ntfs", "label": "Windows"},
+				{"path": "/dev/nvme0n1p2", "fstype": "vfat", "label": "EFI"}]},
 		{"name": "sda", "type": "disk", "tran": "sata", "size": 4000787030016,
-			"model": "Wide", "children": [{"partlabel": "system-1", "fstype": "vfat"}]},
+			"model": "Wide", "children": [
+				{"path": "/dev/sda1", "partlabel": "system-1", "fstype": "vfat"}]},
 		{"name": "sdb", "type": "disk", "tran": "usb", "size": 32000000000, "vendor": "SanDisk",
-			"model": "Ultra", "children": [{"fstype": "vfat", "label": "PHOTOS"}]},
+			"model": "Ultra", "children": [
+				{"path": "/dev/sdb1", "fstype": "vfat", "label": "PHOTOS"}]},
 		{"name": "sdc", "type": "disk", "tran": "sata", "size": 8001563222016,
-			"model": "Films", "children": [{}]},
+			"model": "Films", "children": [{"path": "/dev/sdc1"}]},
 		{"name": "sdd", "type": "disk", "tran": "usb", "size": 16000000000, "model": "Plain"}
 	]}`
 
@@ -200,22 +203,24 @@ func TestInstallOfAServerErasesNothingWhenSomethingIsWrong(t *testing.T) {
 		"check what the disks share: " + broken + "  Wide, 4.0 TB, hard disk, SATA port 2 of" +
 			" controller 00:17.0\n     serial number: SDA\n     holds now: btrfs\n" + loseAll +
 			"  Films, 8.0 TB, hard disk\n     serial number: SDC\n     holds now: btrfs\n" +
-			"RAID, LVM, btrfs or ZFS joined them, or one is a whole copy of another. Copy" +
-			" elsewhere first\nwhat you need of those that stay, then unplug them, or choose" +
-			" them too. To choose other disks, remove this file:\n  ": func(tried *attempt) {
-			tried.replace("lsblk", `"model": "Films", "children": [{}]`,
+			"RAID, LVM, btrfs, ZFS or the like joined them, or one is a whole copy of" +
+			" another. Copy\nelsewhere first what you need of those that stay, then unplug" +
+			" them, or choose them too. To choose other disks, remove this file:\n  ": func(
+			tried *attempt,
+		) {
+			tried.replace("lsblk", `"model": "Films", "children": [{"path": "/dev/sdc1"}]`,
 				`"model": "Films", "fstype": "btrfs", "uuid": "1"`)
 			tried.replace("lsblk", `"partlabel": "system-1", "fstype": "vfat"`,
 				`"fstype": "btrfs", "uuid": "1"`)
 		},
 		"check what the disks share: " + broken + "  SanDisk Ultra, ": func(tried *attempt) {
-			tried.replace("lsblk", `"model": "Films", "children": [{}]`,
+			tried.replace("lsblk", `"model": "Films", "children": [{"path": "/dev/sdc1"}]`,
 				`"model": "Films", "fstype": "btrfs", "uuid": "1"`)
 			tried.replace("lsblk", `"fstype": "vfat", "label": "PHOTOS"`,
 				`"fstype": "btrfs", "uuid": "1"`)
 		},
 		"check what the disks share: " + broken + "  Fast, ": func(tried *attempt) {
-			tried.replace("lsblk", `"model": "Films", "children": [{}]`,
+			tried.replace("lsblk", `"model": "Films", "children": [{"path": "/dev/sdc1"}]`,
 				`"model": "Films", "fstype": "btrfs", "uuid": "1"`)
 			tried.replace("lsblk", `"fstype": "ntfs", "label": "Windows"`,
 				`"fstype": "btrfs", "uuid": "1"`)
@@ -240,8 +245,8 @@ func TestInstallOfAServerTakesDisksThatShareOnlyWithEachOther(t *testing.T) {
 	tried := serve(t, func(tried *attempt) {
 		tried.replace("lsblk", `"partlabel": "system-1", "fstype": "vfat"`,
 			`"fstype": "btrfs", "uuid": "1"`)
-		tried.replace("lsblk", `{"fstype": "ntfs", "label": "Windows"}`,
-			`{"fstype": "btrfs", "uuid": "1"}`)
+		tried.replace("lsblk", `"fstype": "ntfs", "label": "Windows"`,
+			`"fstype": "btrfs", "uuid": "1"`)
 		tried.partsOf("", 1)
 	})
 	if tried.failure != nil {
@@ -253,12 +258,12 @@ func TestInstallSaysThatLockedFilesMayBelongTogether(t *testing.T) {
 	t.Parallel()
 
 	const (
-		erased    = `{"fstype": "ntfs", "label": "Windows"}`
+		erased    = `"fstype": "ntfs", "label": "Windows"`
 		key       = `"fstype": "vfat", "label": "PHOTOS"`
-		untouched = `"model": "Films", "children": [{}]`
+		untouched = `"model": "Films", "children": [{"path": "/dev/sdc1"}]`
 	)
 	locked := map[string]string{
-		erased:    `{"fstype": "DM_integrity"}`,
+		erased:    `"fstype": "DM_integrity"`,
 		key:       `"fstype": "crypto_LUKS"`,
 		untouched: `"model": "Films", "fstype": "crypto_LUKS"`,
 	}

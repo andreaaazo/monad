@@ -54,7 +54,8 @@ func TestBeginFormatsTheDiskAndMakesTheSecretsThere(t *testing.T) {
 	}
 	gnupg := "--homedir TARGET/persist/keys/sbctl/gnupg "
 	want := []string{
-		ran[0], ran[1], "/readable " + serverPlace, "mkpasswd --method=yescrypt --stdin", "/format",
+		ran[0], ran[1], "mkpasswd --method=yescrypt --stdin", ran[0], ran[1],
+		"/readable " + serverPlace, "/format",
 		"age-keygen -pq --output TARGET/persist/keys/age.txt",
 		"age-keygen -y TARGET/persist/keys/age.txt",
 		"ssh-keygen -q -t ed25519 -N  -C  -f TARGET/persist/keys/ssh_host_ed25519_key",
@@ -173,9 +174,9 @@ func TestBeginTouchesNothingUntilAllIsRight(t *testing.T) {
 		lookStep + ": " + broken + "  Fast, 1.0 TB, NVMe SSD\n     place: " + serverPlace +
 			"\n     holds now: btrfs\n" + loseAll + "  disk without a model, 50 GB, SSD or hard" +
 			" disk\n     place: /dev/disk/by-path/pci-0000:00:06.0\n     holds now: btrfs\n" +
-			"RAID, LVM, btrfs or ZFS joined them, or one is a whole copy of another. Copy" +
-			" elsewhere first\nwhat you need of those that stay, then take them off the server," +
-			" on the page\nof the provider.": func(
+			"RAID, LVM, btrfs, ZFS or the like joined them, or one is a whole copy of" +
+			" another. Copy\nelsewhere first what you need of those that stay, then take them" +
+			" off the server, on the page\nof the provider.": func(
 			tried *attempt,
 		) {
 			tried.replace("lsblk", `"partlabel": "disk-main-ESP"`, `"fstype": "btrfs", "uuid": "1"`)
@@ -198,6 +199,22 @@ func TestBeginTouchesNothingUntilAllIsRight(t *testing.T) {
 			errors.Is(tried.failure, ErrBegun) || tried.ranOne("/format") {
 			t.Errorf("for %q, Begin() = %v, after %q", told, tried.failure, tried.fake.ran)
 		}
+	}
+}
+
+func TestBeginShowsTheDiskThatIsThereNow(t *testing.T) {
+	t.Parallel()
+
+	tried := onCloud(t, (*Installation).Begin, func(tried *attempt) {
+		tried.fake.watch = func(run string) {
+			if strings.HasPrefix(run, "mkpasswd") {
+				tried.replace("lsblk", `"model": "Fast"`, `"model": "Other"`)
+			}
+		}
+	})
+	want := strings.Replace(lastOfCloud, "Fast", "Other", 1)
+	if !tried.says(want) || tried.says(lastOfCloud) || tried.failure != nil {
+		t.Errorf("Begin() = %v, and says %s", tried.failure, strings.Join(tried.human.said, "\n"))
 	}
 }
 

@@ -67,9 +67,11 @@ type Disk struct {
 	USB     bool
 }
 
-// Details says what the owner checks before a disk is erased, and the parts of a server on it.
+// Details says what the owner checks before a disk is erased, the devices that Linux built on it,
+// and the parts of a server on it.
 type Details struct {
 	Number  string
+	Built   []string
 	Holds   []string
 	Members []Member
 	Parts   []Part
@@ -233,9 +235,12 @@ func (details *Details) MayShare(other *Details) bool {
 		other.Locks() && len(details.Members) > 0
 }
 
-// Shares says that both disks are part of one set, which erasing either of them breaks.
+// Shares says that both disks are part of one set, or that one device is built on both: erasing
+// either of them breaks it.
 func (details *Details) Shares(other *Details) bool {
-	return slices.ContainsFunc(details.Members, func(member Member) bool {
+	return slices.ContainsFunc(details.Built, func(built string) bool {
+		return slices.Contains(other.Built, built)
+	}) || slices.ContainsFunc(details.Members, func(member Member) bool {
 		return slices.ContainsFunc(other.Members, func(joined Member) bool {
 			return joined.Set == member.Set
 		})
@@ -264,6 +269,7 @@ func (facts *Facts) add(
 	disk := Disk{
 		Details: &Details{
 			Number:  identities[candidate.Name].number,
+			Built:   builtOn(candidate),
 			Holds:   slices.Compact(heldBy(candidate)),
 			Members: members,
 			Parts:   serverParts(candidate),

@@ -16,12 +16,15 @@ import (
 )
 
 const (
-	lockedFiles = "locked files"
-	partOfBtrfs = "btrfs"
-	partOfPool  = "zfs_member"
-	partOfRAID  = "linux_raid_member"
-	titleFormat = " %q"
-	volumeOfLVM = "LVM2_member"
+	lockedFiles    = "locked files"
+	partOfBcache   = "bcache"
+	partOfBcachefs = "bcachefs"
+	partOfBtrfs    = "btrfs"
+	partOfPool     = "zfs_member"
+	partOfRAID     = "linux_raid_member"
+	partOfStratis  = "stratis"
+	titleFormat    = " %q"
+	volumeOfLVM    = "LVM2_member"
 )
 
 // Member is a part of a set of disks, as a RAID: its device, its format, its set, which the other
@@ -124,11 +127,51 @@ func heldBy(candidate *device) []string {
 	return held
 }
 
+// builtOn tells every device that Linux shows on this one. One that it shows on two disks holds
+// the files of both, whatever joined them.
+func builtOn(candidate *device) []string {
+	var built []string
+	for _, child := range candidate.Children {
+		built = append(append(built, child.Path), builtOn(child)...)
+	}
+
+	return built
+}
+
+// kindOfSet is the name that a person knows of a format that spreads its files over disks, and
+// empty for any other format.
+func kindOfSet(format string) string {
+	switch format {
+	case partOfBcache, partOfBcachefs, partOfBtrfs, partOfStratis:
+		return format
+	case partOfPool:
+		return "ZFS"
+	case volumeOfLVM:
+		return "LVM"
+	default:
+	}
+	if strings.HasSuffix(format, "_raid_member") {
+		return "RAID"
+	}
+
+	return ""
+}
+
+// numberOf is what every part of a set says of it. The UUID of bcache and of Stratis is of the
+// disk alone: their set is what Linux built on it, or any of their kind when that is nothing.
+func numberOf(candidate *device) string {
+	switch textOf(candidate.Format) {
+	case partOfBcache, partOfStratis:
+		return strings.Join(builtOn(candidate), " ")
+	default:
+		return textOf(candidate.Set)
+	}
+}
+
 func membersOf(candidate *device, groups map[string]volume) ([]Member, error) {
 	var members []Member
-	format, set, title := textOf(candidate.Format), textOf(candidate.Set), textOf(candidate.Title)
-	isMember := slices.Contains([]string{partOfBtrfs, partOfPool}, format) ||
-		strings.HasSuffix(format, "_raid_member")
+	format, set, title := textOf(candidate.Format), numberOf(candidate), textOf(candidate.Title)
+	isMember := kindOfSet(format) != ""
 	if format == volumeOfLVM {
 		listed, isKnown := groups[candidate.Name]
 		if !isKnown {

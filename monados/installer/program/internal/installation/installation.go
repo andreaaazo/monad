@@ -51,6 +51,7 @@ const (
 	repairAction  = "repair"
 
 	lookStep          = "look at the disks"
+	findAgainStep     = "find the disks again"
 	biosStep          = "say that BIOS started it"
 	checkFirmwareStep = "check the keys of the firmware"
 	checkHostStep     = "check that the host is a real one"
@@ -256,7 +257,7 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			step{name: loadKeysStep, run: todo.loadKeys},
 			step{name: askPasswordStep, run: todo.askPassword},
 			step{name: "give the recovery passphrase", run: todo.onServer(todo.givePassphrase)},
-			step{name: "find the disks again", run: todo.findDisks},
+			step{name: findAgainStep, run: todo.findDisks},
 			step{name: "read both ends of each disk", run: todo.onServer(todo.readEnds)},
 			step{name: confirmStep, run: todo.confirm},
 			step{name: "write the key on the USB stick", run: todo.onServer(todo.writeStick)},

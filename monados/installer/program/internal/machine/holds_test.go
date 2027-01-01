@@ -72,6 +72,24 @@ func TestReadKnowsTheDisksThatHoldPartsOfTheSameData(t *testing.T) {
 			other: `"fstype": "isw_raid_member", "uuid": null`,
 			sets:  [2][]string{{"isw_raid_member "}, {"isw_raid_member "}},
 		},
+		"bcachefs": {
+			one:   `"fstype": "bcachefs", "uuid": "C1"`,
+			other: `"children": [{"fstype": "bcachefs", "uuid": "C2"}]`,
+			sets:  [2][]string{{"bcachefs C1"}, {"bcachefs C2"}},
+		},
+		"bcache, whose number is of the disk alone": {
+			one: `"fstype": "bcache", "uuid": "K1", "children": [{"path": "/dev/bcache0",
+				"children": [{"path": "/dev/mapper/a"}]}, {"path": "/dev/bcache1"}]`,
+			other: `"fstype": "bcache", "uuid": "K2"`,
+			sets: [2][]string{
+				{"bcache /dev/bcache0 /dev/mapper/a /dev/bcache1"}, {"bcache "},
+			},
+		},
+		"Stratis, whose number is of the disk alone": {
+			one:   `"fstype": "stratis", "uuid": "S1"`,
+			other: `"fstype": "stratis", "uuid": "S2"`,
+			sets:  [2][]string{{"stratis "}, {"stratis "}},
+		},
 		"LVM": {
 			one:   `"fstype": "LVM2_member", "uuid": "V1"`,
 			other: `"children": [{"name": "sdb1", "fstype": "LVM2_member", "uuid": "V2"}]`,
