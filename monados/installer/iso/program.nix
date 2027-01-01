@@ -68,7 +68,7 @@ in
     );
     systemPackages = [
       installer
-      pkgs.age
+      installer.age
       pkgs.gnupg
       pkgs.mkpasswd
       pkgs.nixfmt

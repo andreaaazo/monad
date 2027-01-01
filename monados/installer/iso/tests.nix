@@ -35,7 +35,7 @@ let
       inherit (iso) config pkgs;
       choices = { };
       data = "/data";
-      installer = null;
+      inherit (packages) installer;
       repository = "/repository";
       inherit (iso._module.args) schema;
     };
@@ -689,9 +689,9 @@ in
   };
 
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {
-    expr = map (package: package.pname) (
+    expr = map lib.getName (
       lib.subtractLists (program null).environment.systemPackages [
-        iso.pkgs.age
+        packages.installer.age
         iso.pkgs.gnupg
         iso.pkgs.sbctl
       ]

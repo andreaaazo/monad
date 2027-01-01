@@ -29,7 +29,7 @@ running Linux starts another, starts it in RAM: the disk is free (ADR 0163).
 - 342 MiB, by `zstd` 6; no TPM nor disk driver in its initrd. Past 450 MiB `test-installer-memory` fails. On 2 GiB
   at least 501 stay free (trial).
 - Of the tools of the installation it has those that read the hardware, and `nixos-install`; `cloud install` sends the
-  others, 231 MiB. No firmware: virtual cards need none.
+  others, 215 MiB. No firmware: virtual cards need none.
 - Both share 643 MiB with the disk's system. They go there unsigned, their hash compared: `nix store verify` wants
   `--no-trust`.
 - It speaks on the screen and on `ttyS0`: a provider's console shows one or the other. Its word `gpt` lets `cloud mend`
