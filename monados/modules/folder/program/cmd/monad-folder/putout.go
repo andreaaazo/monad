@@ -16,9 +16,11 @@ import (
 	"maps"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
@@ -64,6 +66,8 @@ type exit struct {
 	// it went, and since is that day as they type it, or nothing for never.
 	from  time.Time
 	since string
+	// Lost is what it said once nobody read it any more.
+	lost []string
 }
 
 // putOut takes a device out of the folder, on every machine of its owner.
@@ -93,15 +97,23 @@ func (given *settings) expels(
 	return given.leads(ctx, hears, says)
 }
 
-// leads goes on from where the last time stopped: what is done already is not asked.
-func (given *settings) leads(ctx context.Context, hears io.Reader, says io.Writer) error {
+// leads goes on from where the last time stopped: what is done already is not asked. At its end it
+// says again what nobody read.
+func (given *settings) leads(
+	ctx context.Context,
+	hears io.Reader,
+	says io.Writer,
+) (err error) {
+	signal.Notify(make(chan os.Signal, 1), syscall.SIGPIPE)
 	one := &exit{
 		given: given, hears: hears, parting: &parting{}, says: says, seen: &offer{},
 	}
+	defer func() { err = errors.Join(one.unread(), err) }()
 	if len(given.names) > 0 {
 		one.name = given.names[0]
 	}
-	if err := one.tells(ctx, leavesWord, &leaving{Name: one.name}, one.parting); err != nil {
+	err = one.tells(ctx, leavesWord, &leaving{Name: one.name}, one.parting)
+	if err != nil {
 		return err
 	}
 	switch {
@@ -112,7 +124,7 @@ func (given *settings) leads(ctx context.Context, hears io.Reader, says io.Write
 	default:
 	}
 
-	err := one.out(ctx)
+	err = one.out(ctx)
 	if errors.Is(err, context.Canceled) {
 		return errStopped
 	}
@@ -140,9 +152,17 @@ func (one *exit) already(ctx context.Context) error {
 	return one.prints(one.name, " is out already.\n")
 }
 
-// asks says something to the owner, and is the line that they type.
+// asks says something to the owner, and is the line that they type. A question that nobody reads is
+// a stop, and its last line is kept for the end.
 func (one *exit) asks(ctx context.Context, words ...string) (string, error) {
-	if err := one.prints(words...); err != nil {
+	said := plain(words...)
+	_, err := io.WriteString(one.says, said)
+	if errors.Is(err, syscall.EPIPE) {
+		one.lost = append(one.lost, said[strings.LastIndex(said, "\n")+1:]+"\n")
+
+		return "", context.Canceled
+	}
+	if err != nil {
 		return "", err
 	}
 
@@ -403,9 +423,16 @@ func (one *exit) own() []string {
 	})
 }
 
-// prints says something to the owner. A name comes from the folder: it moves no terminal.
+// prints says something to the owner, or keeps it for the end once nobody reads. A name comes from
+// the folder: it moves no terminal.
 func (one *exit) prints(words ...string) error {
-	_, err := io.WriteString(one.says, plain(words...))
+	said := plain(words...)
+	_, err := io.WriteString(one.says, said)
+	if errors.Is(err, syscall.EPIPE) {
+		one.lost = append(one.lost, said)
+
+		return nil
+	}
 
 	return err
 }
@@ -515,6 +542,9 @@ func (one *exit) rounds(ctx context.Context, servers []string) error {
 	if err == nil {
 		err = one.prints("\nNow the servers that may still let it in: ",
 			strings.Join(servers, ", "), ".\n")
+	}
+	if err == nil && len(one.lost) > 0 {
+		return one.again()
 	}
 	if err == nil {
 		err = one.terminal(ctx, one.given.Folder, self, one.given.file, updatesWord, string(which))
@@ -669,6 +699,15 @@ func (one *exit) then() string {
 	return gone + ".\nTo bring its machine back, type in " + one.given.Folder +
 		": git restore --source=" + one.Change[:shortest] + "~1 --staged --worktree " +
 		notice.Typed(hosts+one.name) + "\n"
+}
+
+// unread is all that it said and nobody read, if anything.
+func (one *exit) unread() error {
+	if len(one.lost) == 0 {
+		return nil
+	}
+
+	return stop("nobody read this, which it said:\n", strings.Join(one.lost, ""))
 }
 
 // updates gives the servers a version that lets the device in no more. In a folder with no
