@@ -29,7 +29,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   comment is lost, and the question says so.
 - It refuses this very machine, a person of a server left with no key, and what `Look.Tells` refuses.
 - Out wins (`claude_docs/code/modules/folder/joining.md`). `Look.Went` names the change that put it out, never a join that carries it.
-- Terminals say for a day who went out, by whose word (`internal/look/came.go`).
 
 ## What the rest works on
 
@@ -54,12 +53,13 @@ no server is touched, before.
   steps by hand: with its file back by its number, it is updated where it was.
 - With a day, each server first restarts, by its button or its provider's page: a start empties the home of the person there.
 - Root gives them to `updates` as one word of JSON: that unit has the person's terminal and a PATH, no agent, history or git.
-- `nh os test`, then `nh os switch`. nh gives `NH_SSHOPTS` to Nix as it is, so no option holds a space; it wants IPv6 in brackets
+- `nh os test`, then `switch`. nh gives `NH_SSHOPTS` to Nix as it is, so no option holds a space; it wants IPv6 in brackets
   (`remote.rs`).
-- First the ones that have their version already, since a restart begins the only trial of one that waited for it; then one at a time.
-- **A server is done once its version is written for good**: until `monad-boot stays`, as root, says so, put-out waits, or names it as not
-  updated. Then it says how the versions before leave, which let the lost key in: by hand, as there is no way back.
-- At home who has the PC knows the Wi-Fi: its password changes first, or the lost key enters again before the update.
+- Three passes: first who has its version already, since a restart begins the only trial of one that waited for it; then `nh` for all the
+  others, as until then each lets the lost key in; then one restart at a time.
+- **A server is done once it keeps that version for good**: `monad-boot stays`, as root, has nothing to say, and the two links name it, since one
+  that went back says nothing too. Else it is named as not updated. How the versions before leave, which let the lost key in, is said, never done.
+- At home who has the PC knows the Wi-Fi: its password changes first, or the lost key enters again.
 
 ## Open points
 

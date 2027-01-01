@@ -41,6 +41,36 @@ const (
 		"try it, then to keep it.\n"
 )
 
+// asSSH stands for ssh: vader has the version once nh gave it, and does not answer at first, then has
+// something left to type; back never keeps it, though it has nothing left to type.
+const asSSH = `all=$*
+file=${all#*UserKnownHostsFile=}
+at=$(echo "$all" | grep -o 'alice@[^ ]*')
+echo "knows $at $(cat "${file%% *}")" >>FOLDER/log
+case $all in
+*'192.0.2.1 sudo monad-boot stays')
+	echo again >>FOLDER/said
+	case $(grep -c again FOLDER/said) in 1) exit 255 ;; 2) echo 'monad-boot: type it'; exit 65 ;; esac ;;
+*'192.0.2.2 sudo monad-boot stays' | *'192.0.2.6 sudo monad-boot stays') ;;
+*'monad-boot stays') exit 1 ;;
+*192.0.2.2*) echo /new; echo /new ;;
+*192.0.2.3*) echo first >&2; echo 'no route' >&2; exit 255 ;;
+*192.0.2.8*) echo /new; echo /old ;;
+*192.0.2.1*) if [ -e FOLDER/gave ]; then echo /new; echo /new; else echo /old; echo /old; fi ;;
+*) echo /old; echo /old ;;
+esac`
+
+// asNh stands for nh.
+const asNh = `file=${NH_SSHOPTS##*UserKnownHostsFile=}
+echo "opts $NH_SSHOPTS" >>FOLDER/log
+echo "nh knows $(echo "$*" | grep -o 'alice@[^ ]*' | head -n 1) $(cat "$file")" >>FOLDER/log
+echo nh on the terminal
+case "$*" in
+*'switch '*192.0.2.1*) : >FOLDER/gave ;;
+*192.0.2.7*) exit 1 ;;
+*192.0.2.9*) kill -INT $PPID; waits=0; while [ $waits -lt 3000000 ]; do waits=$((waits + 1)); done ;;
+esac`
+
 // fleet is what the round of the servers finds on the terminal of the person: nh, ssh, Nix, and
 // neither the agent nor the history of the folder.
 type fleet struct {
@@ -48,62 +78,42 @@ type fleet struct {
 	folder string
 }
 
-// TestEachServerTakesTheVersionOfTheFolder is one that takes it, one that keeps it already, one
-// that only tried it, and one of each fault: the round goes on after it.
+// TestEachServerTakesTheVersionOfTheFolder is one that takes it, one that keeps it already, and one
+// of each fault: the round goes on after it. Each has an identity of its own, and no server restarts
+// before all have the version.
 func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	t.Parallel()
 
 	one := fleets(t)
 	stands := func(name, address string) *server {
-		return &server{Address: address, Identity: vaderKey, Name: name, User: "alice"}
+		return &server{
+			Address: address, Identity: vaderKey[:len(vaderKey)-2] + name[:2], Name: name,
+			User: "alice",
+		}
 	}
-	cloud := stands("vader", "192.0.2.1")
-	cloud.Cloud = true
-	stranger, nobody, torn := stands(
-		"strange",
-		"192.0.2.4",
-	), stands(
-		"nobody",
-		"192.0.2.4",
-	), stands(
-		"torn",
-		"",
-	)
-	stranger.Name, nobody.User = "strange", ""
-	six := stands("six", "2001:db8::1")
-	key := stands("key", "192.0.2.5")
-	key.Identity = "ssh-ed25519 A\nB"
-	printed, err := one.goes("yes\nyes\nyes\n\n",
-		stands("off", "192.0.2.3"),
-		cloud,
-		stands("r2d2", "192.0.2.2"),
-		stands(
-			"wrong",
-			"-oProxyCommand=x",
-		),
-		stands("zone", "fe80::1%eth0"),
-		key,
-		torn,
-		nobody,
-		stranger,
-		stands("fails", "192.0.2.7"),
-		stands("tried", "192.0.2.8"),
-		six,
-	)
-	twice := "nh on the terminal\nnh on the terminal\n\n"
+	cloud, nobody, key := stands("vader", "192.0.2.1"), stands("nobody", "192.0.2.4"),
+		stands("key", "192.0.2.5")
+	cloud.Cloud, nobody.User, key.Identity = true, "", "ssh-ed25519 A\nB"
+	printed, err := one.goes("yes\nyes\nyes\nyes\nyes\n\n", stands("off", "192.0.2.3"), cloud,
+		stands("r2d2", "192.0.2.2"), stands("wrong", "-oProxyCommand=x"),
+		stands("zone", "fe80::1%eth0"), key, stands("torn", ""), nobody,
+		stands("strange", "192.0.2.4"), stands("fails", "192.0.2.7"), stands("tried", "192.0.2.8"),
+		stands("back", "192.0.2.6"), stands("six", "2001:db8::1"))
+	twice := takes + "nh on the terminal\nnh on the terminal\n\n"
 	at := func(name, address string) string {
 		return name + strings.Replace(restart, "192.0.2.1", address, 1) + confirm + wait
 	}
-	want := "\nr2d2" + has + "\nr2d2" + good + "\nvader" + takes + twice + "vader" + restart +
-		console + confirm + wait + "monad-boot: type it\n" + wait + "\nvader" + good + "\nfails" +
-		takes + "nh on the terminal\n\ntried" + takes + twice + at("tried", "192.0.2.8") +
-		"\nsix" + takes + twice + at("six", "2001:db8::1") +
-		"\nNot updated:\n  off: ssh says: no route\n" + "  " + strings.Join(
-		[]string{"wrong", "zone", "key", "torn", "nobody"}, ": "+byHand+"\n  ",
-	) + ": " + byHand + "\n  strange: strange does not evaluate: error: none\n  fails: nh os " +
-		"test did not end well, as it says above\n  tried: it does not say whether the version " +
-		"stays: enter it, and do what its greeting says\n  six" + notYet +
-		"monad-folder: some servers are not updated\n"
+	want := "\nr2d2" + has + "\nr2d2" + good + "\nvader" + twice + "fails" + takes +
+		"nh on the terminal\n\ntried" + twice + "back" + twice + "six" + twice + "vader" +
+		restart + console + confirm + wait + "\nvader does not answer yet.\n" + wait +
+		"monad-boot: type it\n" + wait + "\nvader" + good + "\n" + at("tried", "192.0.2.8") +
+		"\n" + at("back", "192.0.2.6") + "\n" + at("six", "2001:db8::1") +
+		"\nNot updated:\n  off: ssh says: no route\n  " + strings.Join(
+		[]string{"wrong", "zone", "key", "torn", "nobody"}, ": "+byHand+"\n  ") + ": " + byHand +
+		"\n  strange: strange does not evaluate: error: none\n  fails: nh os test did not end " +
+		"well, as it says above\n  tried: it does not say whether the version stays: enter it, " +
+		"and do what its greeting says\n  back: it went back to the version before, which lets " +
+		"in who went out\n  six" + notYet + "monad-folder: some servers are not updated\n"
 	if err == nil || printed != want {
 		t.Fatalf("it says\n%s\nand not\n%s: %v", printed, want, err)
 	}
@@ -117,7 +127,10 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	const opts = "-o ConnectTimeout=10 -o GlobalKnownHostsFile=none -o HostKeyAlias=server " +
 		"-o StrictHostKeyChecking=yes -o UpdateHostKeys=no -o UserKnownHostsFile=/"
 	for _, asked := range []string{
-		"ssh " + opts, "opts " + opts, "knows server " + vaderKey + "\n",
+		"ssh " + opts, "opts " + opts, "knows alice@192.0.2.1 server " +
+			vaderKey[:len(vaderKey)-2] + "va\n",
+		"knows alice@192.0.2.8 server " + vaderKey[:len(vaderKey)-2] + "tr\n",
+		"nh knows alice@192.0.2.1 server " + vaderKey[:len(vaderKey)-2] + "va\n",
 		" alice@192.0.2.1 readlink --canonicalize /run/current-system " +
 			"/nix/var/nix/profiles/system\n",
 		" alice@2001:db8::1 readlink ",
@@ -127,7 +140,7 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 			t.Errorf("nobody is told %s, but\n%s", asked, log)
 		}
 	}
-	if count := strings.Count(log, "nh os "); count != 7 {
+	if count := strings.Count(log, "nh os "); count != 9 {
 		t.Errorf("nh runs %d times", count)
 	}
 }
@@ -143,9 +156,9 @@ func TestAStopSaysWhichServersAreLeft(t *testing.T) {
 	}
 	printed, err := one.goes("yes\nyes\n", stands("vader", "192.0.2.1"), stands("tried", "192.0.2.9"),
 		stands("off", "192.0.2.1"))
-	if err == nil || !strings.Contains(printed, "\nvader runs it now. ") ||
-		!strings.HasSuffix(printed, "\nNot updated:\n  tried: you stopped it\n  off: you "+
-			"stopped it\nmonad-folder: some servers are not updated\n") {
+	if err == nil || strings.Contains(printed, "runs it now") || !strings.HasSuffix(printed,
+		"\nNot updated:\n  vader"+notYet+"  tried: you stopped it\n  off: you stopped it\n"+
+			"monad-folder: some servers are not updated\n") {
 		t.Fatalf("it says\n%s: %v", printed, err)
 	}
 	if count := strings.Count(one.told(), "nh os "); count != 3 {
@@ -223,24 +236,10 @@ func fleets(t *testing.T) *fleet {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cat, err := exec.LookPath("cat")
-	if err != nil {
-		t.Fatal(err)
-	}
 	log := one.folder + "/log"
 	for name, story := range map[string]string{
-		"ssh": "all=$*\nfile=${all#*UserKnownHostsFile=}\n" +
-			"echo \"knows $(cat \"${file%% *}\")\" >>" + log +
-			"\ncase $all in *'192.0.2.2 sudo monad-boot stays') ;; " +
-			"*'192.0.2.1 sudo monad-boot stays') [ ! -e " + one.folder + "/said ] || exit 0; " +
-			": >" + one.folder + "/said; echo 'monad-boot: type it'; exit 65 ;; " +
-			"*'monad-boot stays') exit 1 ;; " +
-			"*192.0.2.2*) echo /new; echo /new ;; " +
-			"*192.0.2.3*) echo first >&2; echo 'no route' >&2; exit 255 ;; " +
-			"*192.0.2.8*) echo /new; echo /old ;; *) echo /old; echo /old ;; esac",
-		"nh": "echo \"opts $NH_SSHOPTS\" >>" + log + "\necho nh on the terminal\n" +
-			"case \"$*\" in *192.0.2.7*) exit 1 ;; *192.0.2.9*) kill -INT $PPID; waits=0; " +
-			"while [ $waits -lt 3000000 ]; do waits=$((waits + 1)); done ;; esac",
+		"ssh": strings.ReplaceAll(asSSH, "FOLDER", one.folder),
+		"nh":  strings.ReplaceAll(asNh, "FOLDER", one.folder),
 		nix: "[ ! -e " + one.folder + "/broken ] || { echo 'error: why' >&2; exit 1; }\n" +
 			"case \"$*\" in *.strange.*) echo 'error: none' >&2; exit 1 ;; *) echo '[\"/new\"]' " +
 			";; " +
@@ -253,8 +252,14 @@ func fleets(t *testing.T) *fleet {
 			t.Fatal(err)
 		}
 	}
-	if err = os.Symlink(cat, filepath.Join(one.folder, "nh", "cat")); err != nil {
-		t.Fatal(err)
+	for _, name := range []string{"cat", "grep", "head"} {
+		tool, toolErr := exec.LookPath(name)
+		if toolErr == nil {
+			toolErr = os.Symlink(tool, filepath.Join(one.folder, "nh", name))
+		}
+		if toolErr != nil {
+			t.Fatal(toolErr)
+		}
 	}
 
 	return one
