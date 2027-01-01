@@ -8,7 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - systemd reads the list of mounts at most five times in a second. Past that it starts no mount until the second ends, with no
   word in the journal (`mount.c`, `unit.c` of 262.2). The initrd makes more at once, and stood still two or three times in each
-  start: 1.3 to 2.4 s of 13 to 19 on a server at home (CI, the journals of 24 starts). In the cloud and on a PC: not measured.
+  start: 1.3 to 2.4 s of 13 to 19 on a server at home (24 starts), 1.9 to 3.0 of 14.6 in the cloud (45), where a NixOS with the same
+  encryption waits for nothing (CI, by the journals). On a PC: not measured.
 - `etc.nix` turns the limit off in the initrd: zero is off (`ratelimit.h`), so there is no number to keep above our mounts.
 - It says 1, systemd's own value, for the running system, which would else have the zero: systemd goes on after the initrd with the
   environment that it has, since NixOS names no init (`execv` in `main.c`). There the limit spares the processor in a storm of mounts.
