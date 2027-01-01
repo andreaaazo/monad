@@ -21,8 +21,9 @@ import (
 )
 
 const (
-	host   = "hosts/desk/host.nix"
-	person = "people/alice/person.nix"
+	arriving = "refs/monad/arriving"
+	host     = "hosts/desk/host.nix"
+	person   = "people/alice/person.nix"
 )
 
 // TestBeginsBesideTheFolder is the first time: Git works in the folder, and the folder
@@ -456,36 +457,70 @@ func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
 
 // TestANameCutAsItBeganIsMissing is a power cut between the log of a new name and the name, which
 // Git writes in that order: it leaves the log and the lock. The first change that is given, and
-// the note of each arrival, are such names.
+// the note of each arrival, are such names. Beside them one that does not read, and one that the
+// disk lost, whose log tells of more than one change: that one stays lost.
 func TestANameCutAsItBeganIsMissing(t *testing.T) {
 	t.Parallel()
 
 	device, kept := begin(t)
 	change := sign(t, kept, "one")
+	device.Git("update-ref", history.Met+"bed", change)
 	device.Git("update-ref", "-d", history.Shared)
-	for _, name := range []string{history.Shared, "refs/monad/arriving", "refs/heads/folder"} {
-		file := filepath.Join(device.State, "history", name)
-		log := filepath.Join(device.State, "history", "logs", name)
-		err := errors.Join(
-			os.WriteFile(file+".lock", []byte(change+"\n"), 0o600), fill(log),
-		)
-		if err != nil {
-			t.Fatal(err)
-		}
+	began := strings.Repeat("0", len(change)) + " " + change + " desk <desk> 1798800000 +0100\n"
+	place := filepath.Join(device.State, "history")
+	err := errors.Join(
+		cutsAt(place, history.Shared, began), cutsAt(place, arriving, began),
+		cutsAt(place, "refs/heads/folder", ""), cutsAt(place, history.Aside, began+began),
+		cutsAt(place, history.Met+"bed", ""),
+		os.Truncate(filepath.Join(place, history.Met+"bed"), 0),
+	)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if _, err := kept.Tips(t.Context()); err == nil {
+	if _, err = kept.Tips(t.Context()); err == nil {
 		t.Fatal("before the locks go, the name that began is taken for none")
 	}
-	if err := kept.Unlock(t.Context()); err != nil {
+	if err = kept.Unlock(t.Context()); err != nil {
 		t.Fatal(err)
 	}
 	if now := tips(t, kept); now.Shared != "" {
 		t.Fatalf("the name that began holds %q", now.Shared)
 	}
-	if comes, err := kept.Arriving(t.Context()); comes != nil || err != nil {
+	comes, err := kept.Arriving(t.Context())
+	if comes != nil || err != nil {
 		t.Fatalf("an arrival that began is %v: %v", comes, err)
 	}
+	if _, _, err = kept.Kept(t.Context()); err == nil {
+		t.Fatal("what was kept aside, and is lost, is taken for none")
+	}
 	device.Git("reflog", "exists", "refs/heads/folder")
+}
+
+// TestTheLocksGoAfterTheLogs is a second cut, or an error, while the locks go: what is left of
+// them must still say which name began.
+func TestTheLocksGoAfterTheLogs(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	change := sign(t, kept, "one")
+	stuck := filepath.Join(device.State, "stuck")
+	err := errors.Join(
+		os.Mkdir(stuck, 0o700), os.WriteFile(filepath.Join(stuck, "a.lock"), nil, 0o600),
+		os.Chmod(stuck, 0o500),
+		cutsAt(filepath.Join(device.State, "history"), arriving, change+"\n"),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if kept.Unlock(t.Context()) == nil {
+		t.Fatal("a lock that stays is no error")
+	}
+	if err = os.Chmod(stuck, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if comes, failed := kept.Arriving(t.Context()); comes != nil || failed != nil {
+		t.Fatalf("after a cut in the middle an arrival is %v: %v", comes, failed)
+	}
 }
 
 // TestASearchOfAFileThatIsGoneIsNoAnswer is an object that the disk lost: what nobody can read
@@ -635,14 +670,14 @@ func asksHarmed(
 	}
 }
 
-// fill makes a file that is not there.
-func fill(file string) error {
-	made, err := os.OpenFile(file, os.O_CREATE|os.O_WRONLY, 0o600)
-	if err != nil {
+// cutsAt is what a power cut leaves of a name: its lock, and its log when there was none.
+func cutsAt(place, name, told string) error {
+	err := os.WriteFile(filepath.Join(place, name+".lock"), nil, 0o600)
+	if told == "" {
 		return err
 	}
 
-	return made.Close()
+	return errors.Join(err, os.WriteFile(filepath.Join(place, "logs", name), []byte(told), 0o600))
 }
 
 func begin(t *testing.T) (*trial.Device, *history.History) {

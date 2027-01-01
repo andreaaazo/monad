@@ -344,11 +344,11 @@ func (history *History) Unlock(ctx context.Context) error {
 
 		return walkErr
 	})
-	for _, file := range left {
-		err = errors.Join(err, os.RemoveAll(file))
-	}
 	if err == nil {
 		err = history.unbegun(ctx, left)
+	}
+	for _, file := range left {
+		err = errors.Join(err, os.RemoveAll(file))
 	}
 	if err != nil || !slices.Contains(left, filepath.Join(history.place, indexed+locked)) {
 		return err
@@ -478,25 +478,37 @@ func begin(ctx context.Context, git *command.Command) error {
 	return err
 }
 
-// unbegun forgets the log of each name that was cut as it began: Git writes the log, then the
-// name, and a log alone is the one of a name that the disk lost.
+// unbegun forgets the log of each name that was cut as it began, before its lock goes: Git writes
+// the log, then the name, and a log alone is the one of a name that the disk lost. A name that
+// does not read is for who asks for it.
 func (history *History) unbegun(ctx context.Context, locks []string) error {
+	var failed error
+
 	for _, lock := range locks {
-		name, isName := strings.CutPrefix(lock, history.place+"/refs/")
+		name, isName := strings.CutPrefix(strings.TrimSuffix(lock, locked), history.place+"/refs/")
 		if !isName {
 			continue
 		}
-		name = "refs/" + strings.TrimSuffix(name, locked)
-		misses, err := history.misses(ctx, name)
-		if err == nil && misses {
-			err = os.RemoveAll(filepath.Join(history.place, "logs", name))
-		}
-		if err != nil {
-			return err
+		if misses, err := history.misses(ctx, "refs/"+name); err == nil && misses {
+			failed = errors.Join(failed, begun(filepath.Join(history.place, "logs", "refs", name)))
 		}
 	}
 
-	return nil
+	return failed
+}
+
+// begun takes away a log that tells of no more than one change. A longer one is of a name that
+// was there.
+func begun(log string) error {
+	told, err := os.ReadFile(log)
+	if err == nil && strings.Count(string(told), "\n") <= 1 {
+		err = os.Remove(log)
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+
+	return err
 }
 
 func split(printed []byte) []string {
