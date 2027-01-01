@@ -52,32 +52,14 @@ in
           ConditionPathExists = "!/run/monad-folder-meets/key";
           RequiresMountsFor = [ key ];
         };
-        serviceConfig = {
+        serviceConfig = import ./confined.nix // {
           CapabilityBoundingSet = [ "" ];
           ExecStart = "-${lib.getExe make} ${key}";
-          LockPersonality = true;
-          MemoryDenyWriteExecute = true;
-          NoNewPrivileges = true;
-          PrivateDevices = true;
           PrivateNetwork = true;
-          PrivateTmp = true;
-          ProtectClock = true;
-          ProtectControlGroups = true;
-          ProtectHome = true;
-          ProtectHostname = true;
-          ProtectKernelLogs = true;
-          ProtectKernelModules = true;
-          ProtectKernelTunables = true;
-          ProtectSystem = "strict";
           ReadWritePaths = [ config.monad.persistence.root ];
           RestrictAddressFamilies = "none";
-          RestrictNamespaces = true;
-          RestrictRealtime = true;
-          RestrictSUIDSGID = true;
           RuntimeDirectory = "monad-folder-meets";
           RuntimeDirectoryPreserve = true;
-          SystemCallArchitectures = "native";
-          SystemCallFilter = [ "@system-service" ];
           Type = "oneshot";
         };
       };

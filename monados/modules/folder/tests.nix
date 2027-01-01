@@ -71,6 +71,10 @@ in
     expected = {
       agent = "/run/monad-folder-key/agent";
       cache = "/var/cache/monad-folder";
+      carry = {
+        account = "monad-folder";
+        port = 22;
+      };
       enter = {
         confined = [
           "--property=CacheDirectory=monad-folder"
@@ -127,6 +131,7 @@ in
       kept = "/nix/var/nix/profiles/system";
       meet = null;
       meets = "/run/monad-folder-meets/key";
+      opens = "/run/monad-folder-opens/key";
       person = "alice";
       run = "/run/monad-folder";
       state = "/var/lib/monad-folder";
@@ -159,6 +164,7 @@ in
       };
     expected = {
       after = [
+        "monad-folder-opens.service"
         "monad-folder-key.service"
         "monad-folder-meets.service"
       ];
@@ -542,6 +548,7 @@ in
           lib.getAttrs [
             "monad-folder-call"
             "monad-folder-hear@"
+            "monad-folder-opens"
             "monad-folder-visit"
           ] among.systemd.services
         );
@@ -609,6 +616,22 @@ in
           };
           requires = [ "monad-folder-key.service" ];
           unit.CollectMode = "inactive-or-failed";
+        };
+        monad-folder-opens = plain // {
+          config = common // {
+            CapabilityBoundingSet = [ "" ];
+            ExecStart = "-monad-folder-opens /persist/keys/folder_age";
+            PrivateNetwork = true;
+            ReadWritePaths = [ "/persist" ];
+            RestrictAddressFamilies = "none";
+            RuntimeDirectory = "monad-folder-opens";
+            RuntimeDirectoryPreserve = true;
+            Type = "oneshot";
+          };
+          unit = {
+            ConditionPathExists = "!/run/monad-folder-opens/key";
+            RequiresMountsFor = [ "/persist/keys/folder_age" ];
+          };
         };
         monad-folder-visit = plain // {
           after = [

@@ -36,7 +36,9 @@ func TestALookAsksForAVisit(t *testing.T) {
 			`", "version": 1 }`,
 		"devices/new.json": `{ "version": 2 }`, "people/alice/person.nix": "{ }\n",
 	})
-	trial.Fill(t, folder, map[string]string{"key": "private\n", "meets": meets + "\n"})
+	trial.Fill(t, folder, map[string]string{
+		"key": "private\n", "meets": meets + "\n", "opens": opening + "\n",
+	})
 	log, asked := filepath.Join(folder, "log"), filepath.Join(folder, "meeting.json")
 	for _, name := range []string{"ip", nix, "wg"} {
 		stand := trial.Stand(t, name, "../../internal/trial/testdata/stand",
@@ -51,7 +53,7 @@ func TestALookAsksForAVisit(t *testing.T) {
 		Meet: &meeting{Called: filepath.Join(folder, "called"), Wire: tunnel.Wire{
 			Interface: "wire", Network: netip.MustParsePrefix("fd6d:6f6e:6164::/64"), Port: 7,
 		}},
-		Person: "alice", Run: folder, State: one.State,
+		Opens: filepath.Join(folder, "opens"), Person: "alice", Run: folder, State: one.State,
 	}
 	for _, file := range []string{"meets", "none"} {
 		given.Meets = filepath.Join(folder, file)

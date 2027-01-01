@@ -15,6 +15,8 @@ import (
 	"path/filepath"
 	"slices"
 	"syscall"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
 
 // ErrFull says that a history takes no more: what a device sends, joined or not, stays.
@@ -45,8 +47,14 @@ func (history *History) Has(ctx context.Context, change string) (bool, error) {
 // Take keeps, under the name of another device, what it gives at an address. The ssh is
 // the words that reach it. Cut in the middle, it changes nothing: the next one clears the
 // half that came. One runs at a time.
-func (history *History) Take(ctx context.Context, name, address, ssh string) error {
-	halves, err := filepath.Glob(filepath.Join(history.place, "objects", "pack", "tmp_pack_*"))
+func (history *History) Take(ctx context.Context, name, address, ssh string) (err error) {
+	release, err := place.Hold(filepath.Join(history.place, taking))
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, release()) }()
+
+	halves, err := filepath.Glob(filepath.Join(history.place, objects, "pack", "tmp_pack_*"))
 	for _, half := range halves {
 		err = errors.Join(err, os.Remove(half))
 	}
@@ -56,12 +64,19 @@ func (history *History) Take(ctx context.Context, name, address, ssh string) err
 	if fullErr := history.room(); fullErr != nil {
 		return fullErr
 	}
-	_, err = history.git.With("GIT_SSH_COMMAND="+ssh, "GIT_SSH_VARIANT=ssh").Text(ctx,
-		"-c", "protocol.version=0", "-c", "fetch.fsckObjects=true", "-c", "protocol.allow=never",
-		"-c", "protocol.ssh.allow=always", fetch, quiet, "--no-auto-maintenance", noTags,
-		noTrace, address, "+"+Shared+":"+Met+name)
+	_, err = history.git.With("GIT_SSH_COMMAND="+ssh, "GIT_SSH_VARIANT=ssh").
+		Text(ctx, fetches("ssh", address, Shared, Met+name)...)
 
 	return err
+}
+
+// fetches is the words that take a name of another history, by one way alone, into this one.
+func fetches(way, from, name, into string) []string {
+	return []string{
+		"-c", "protocol.version=0", "-c", "fetch.fsckObjects=true", "-c", "protocol.allow=never",
+		"-c", "protocol." + way + ".allow=always", fetch, quiet, "--no-auto-maintenance",
+		noTags, noTrace, from, "+" + name + ":" + into,
+	}
 }
 
 // room says whether the history may take more.

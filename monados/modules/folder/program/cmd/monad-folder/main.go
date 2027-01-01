@@ -17,6 +17,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -27,6 +28,7 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/tunnel"
 )
@@ -67,7 +69,9 @@ type settings struct {
 	// Meet is how this device meets the others, or nothing when it is alone.
 	Meet *meeting `json:"meet"`
 	// Meets holds the public half of the key by which the others meet it.
-	Meets  string `json:"meets"`
+	Meets string `json:"meets"`
+	// Opens holds the public half of the key that opens what others seal for this device.
+	Opens  string `json:"opens"`
 	Person string `json:"person"`
 	Run    string `json:"run"`
 	State  string `json:"state"`
@@ -76,6 +80,8 @@ type settings struct {
 	file  string
 	root  string
 
+	// Carry is how this device enters the servers that carry the folder.
+	Carry meet.Door `json:"carry"`
 	// Enter is how it lets a new device in.
 	Enter entering `json:"enter"`
 }
@@ -127,7 +133,8 @@ func run(ctx context.Context, words []string) error {
 		return errUsage
 	}
 	does, known := map[string]func(context.Context, *settings) error{
-		admitWord: admit, "call": call, "give": give, "hear": hear, letsIn: letIn, lookWord: looks,
+		admitWord: admit, "call": call, "carry": carry, "give": give, "hear": hear,
+		letsIn: letIn, lookWord: looks,
 		seekWord: seek, standsWord: stands, stoppedWord: stops, "visit": visit,
 	}[words[1]]
 	if !known {
@@ -191,7 +198,8 @@ func key(ctx context.Context, agent string) (string, error) {
 	return words[0] + " " + words[1], nil
 }
 
-// looks is a look at the folder, then the request of a visit, whatever the look says.
+// looks is a look at the folder, then the request of a visit and of a round of the servers,
+// whatever the look says.
 func looks(ctx context.Context, given *settings) error {
 	err := once(ctx, given)
 	if errors.Is(ctx.Err(), context.Canceled) {
@@ -200,12 +208,12 @@ func looks(ctx context.Context, given *settings) error {
 	if err != nil {
 		err = look.Fail(given.State, err)
 	}
-	if given.Meet == nil {
-		return err
-	}
-	one, openErr := given.open(ctx)
+	one, openErr := given.carrier(ctx)
 	if openErr != nil {
 		return errors.Join(err, openErr)
+	}
+	if given.Meet != nil {
+		err = errors.Join(err, one.Meet.Ask(ctx))
 	}
 
 	return errors.Join(err, one.Ask(ctx))
@@ -216,13 +224,16 @@ func once(ctx context.Context, given *settings) error {
 		if err := unlock(ctx, one.History, given.Run); err != nil {
 			return err
 		}
-		if given.Meet != nil {
-			others, err := given.meet(one.History, one.Own.Signs).Notices(ctx)
-			if err != nil {
-				return err
-			}
-			one.Others = others
+		carrier := given.carries(given.meet(one.History, one.Own.Signs))
+		others, err := carrier.Meet.Notices(ctx)
+		if err != nil {
+			return err
 		}
+		servers, err := carrier.Notices(ctx)
+		if err != nil {
+			return err
+		}
+		one.Others = slices.Concat(others, servers)
 
 		return one.Once(ctx)
 	})
@@ -240,9 +251,12 @@ func (given *settings) holding(ctx context.Context, does func(one *look.Look) er
 	if err != nil {
 		return err
 	}
-	meets, err := os.ReadFile(given.Meets)
-	if err != nil {
-		return fmt.Errorf("the key that the others meet: %w", err)
+	own := device.Device{Person: given.Person, Signs: signs}
+	if own.Meets, err = public(given.Meets); err != nil {
+		return err
+	}
+	if own.Opens, err = public(given.Opens); err != nil {
+		return err
 	}
 	kept, err := given.history(ctx, signs)
 	if err != nil {
@@ -250,13 +264,20 @@ func (given *settings) holding(ctx context.Context, does func(one *look.Look) er
 	}
 
 	return does(&look.Look{
-		Folder: given.Folder, History: kept, Host: given.Host, State: given.State,
-		Judge: &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix},
-		Own: device.Device{
-			Meets: strings.TrimSpace(string(meets)), Person: given.Person, Signs: signs,
-		},
+		Folder: given.Folder, History: kept, Host: given.Host, Own: own, State: given.State,
+		Judge:  &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix},
 		Limits: look.Limits{Hold: holds, Read: reads}, Run: given.Run,
 	})
+}
+
+// public is the half of a key that the folder shows of this device.
+func public(file string) (string, error) {
+	content, err := os.ReadFile(file)
+	if err != nil {
+		return "", fmt.Errorf("a key of this device: %w", err)
+	}
+
+	return strings.TrimSpace(string(content)), nil
 }
 
 // unlock clears what a power cut left, at the first look after a start: run is empty then.

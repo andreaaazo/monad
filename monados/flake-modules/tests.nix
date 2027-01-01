@@ -56,6 +56,10 @@
         inherit (inputs.nixpkgs.lib) nixosSystem;
         inherit (config.flake.nixosModules) slices;
       };
+      test-folder-scripts = import ../modules/folder/scripts-test.nix {
+        inherit lib pkgs;
+        workstation = config.flake.nixosConfigurations.vader.config;
+      };
       test-folder-stick = import ../modules/folder/stick-test.nix {
         inherit lib pkgs;
       };

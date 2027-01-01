@@ -862,15 +862,18 @@ func answer(run *exec.Cmd) string {
 	return string(said)
 }
 
-// house is some devices that know each other, each with a change of its own.
+// house is some devices that know each other, each with a change of its own. It holds its port
+// until the end, so that no other house gets it.
 func house(t *testing.T, names ...string) map[string]*pc {
 	t.Helper()
 
 	free := listen(t, "127.0.0.1:0")
 	port := netip.MustParseAddrPort(free.Addr().String()).Port()
-	if err := free.Close(); err != nil {
-		t.Fatal(err)
-	}
+	t.Cleanup(func() {
+		if err := free.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 
 	pcs := make(map[string]*pc)
 	for _, name := range names {
@@ -942,6 +945,9 @@ func places() map[string]struct{ address, meets string } {
 }
 
 func play(ctx context.Context, role string) error {
+	if role == "server" {
+		return serves()
+	}
 	behind, file := &part{}, os.Getenv("PART")
 	content, err := os.ReadFile(file)
 	if err == nil {
