@@ -56,8 +56,8 @@ How `monad-disks` reaches a leg, and what it says of one that no command reaches
 
 ## Open points
 
-- A confirmation cut after its first disk leaves two `newest-`, and `monad-boot status` has nothing left:
-  `sudo monad-boot confirm <the version that runs>` ends it. The next start should.
+- A confirmation cut after its first disk leaves two `newest-` until the next start (`../boot/cut.md`): `monad-boot
+  status` has nothing left: `sudo monad-boot confirm <the version that runs>` ends it.
 - Renamed in `boot`, `newest-*`, `-a` and `-b` turn no test red: next, a word of `monad-boot`.
 - A disk whose every leg is closed is asked by nobody: its restart may not end.
 - A read error of a disk with no leg to add counts as an answer.

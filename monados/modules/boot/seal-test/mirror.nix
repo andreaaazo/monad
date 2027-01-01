@@ -98,8 +98,8 @@
   SYNCED=$TMPDIR/synced run_mirror 0 --trial "$store/v4" "$store/v3"
   equal "a cut once a trial waits" "$(in_memory)$(says_last "starts once")" "starts once"
   UNSYNCED=v4 mirror 4 70
-  equal "roots that do not reach the disk" "$(roots)$(grep --count "written for good" "$TMPDIR/mirror.log")" \
-    "0-a:v3 0-b:v4 1-a:v3 1-b:v2 newest-3:v3 newest-4:v4 0"
+  equal "roots that do not reach the disk" "$(roots)$(tail --lines=1 state/kept | sed "s|$store/||") $(told)" \
+    "0-a:v3 0-b:v4 0-trial:v4 1-a:v3 1-b:v2 1-trial:v4 newest-3:v3 newest-4:v4 v4 the server may already start the last version written, but roots, which keeps it in the store, did not reach the disk: the error above says why. Mend that, then switch to that version again"
 
   disks
   echo "faked-system-time 20000101T000000" >"$keys/gnupg/gpg.conf"

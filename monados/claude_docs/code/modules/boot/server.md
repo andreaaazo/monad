@@ -24,7 +24,7 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 
 ## How it works
 
-- `server.partitions`, set, turns NixOS's menu and Plymouth off.
+- `server.partitions` turns NixOS's menu and Plymouth off.
 - `monad.boot.versions` is 2, the slots of a disk, read by the Nix slice.
 - The hook, at the installation and each switch, gives every disk one serial: the highest
   found, plus one, or the same when every newest slot holds this version.
@@ -33,7 +33,7 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
   spare of a whole array, is named, left out, and loses its firmware entry, or an old GRUB
   could start first; at an install a partner still copied waits for the copy or the first start. The switch fails (70) when no disk took it, or a root or an old entry cannot change.
 - `/nix/var/nix/gcroots/monad-boot` holds a store root for each slot, a dead disk's too, and
-  `newest-<serial>`: the last version written, synced before any slot; the roots, before it says so.
+  `newest-<serial>`: the last version written, synced before any slot; the roots of a disk, right after it. A cut: `cut.md`.
 - One run at a time, by `/run/monad-boot-start/lock`, for root alone.
 
 ## A disk that returns
@@ -81,4 +81,3 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 - Each panic writes up to 10 KiB in the firmware, until 5 are left (`efi-pstore.c`).
 - A damaged `boot.cfg` falls to its slot `a`, maybe the older (accepted, ADR 0048).
 - A `boot.json` lacking a field leaves every disk out. After some errors GRUB waits 10 s (trial).
-- Not tested: hardware.
