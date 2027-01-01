@@ -1344,7 +1344,7 @@ true
 
 
 
-Whether to enable the state of a machine that nobody watches, told to who enters by SSH or on its screen: each failed service, a clock that too few time servers have confirmed since the start or for nine hours, each file system with less than a tenth of its room left, and the command that says more\. With no fault it says so in one line\.
+Whether to enable the state of a machine that nobody watches, told to who enters by SSH or on its screen: each failed service and what it is for, a clock that too few time servers have confirmed since the start or for nine hours, each file system with less than a tenth of its room left, and the command that says more\. With no fault it says so in one line\.
 
 
 
