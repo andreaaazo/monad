@@ -14,6 +14,8 @@ from steps import (
     RAN,
     READ,
     REFUSED,
+    REPLACES,
+    RESUME,
     RETURN,
     SPARE,
     WAIT,
@@ -512,6 +514,69 @@ def waits_for_a_place(machine: QemuMachine) -> None:
     stop(machine, "fast")
 
 
+def identity(machine: QemuMachine, device: str) -> str:
+    return (
+        machine.succeed(
+            f"mdadm --examine {device} | sed -n 's/.*Device UUID : //p'"
+        )
+        .strip()
+        .replace(":", "")
+    )
+
+
+def cuts_a_replace(machine: QemuMachine) -> dict[str, str]:
+    data = {}
+    for array in CHECKS:
+        name, old, new = f"/dev/md/{array}", leg(array, 0), leg(array, 1)
+        make(machine, array, 2)
+        machine.succeed(
+            f"mdadm {name} --fail {old} --remove {old}",
+            f"mdadm {name} --add-spare {old}",
+        )
+        whole(machine, array)
+        machine.succeed(f"mdadm {name} --fail {new} --remove {new}")
+        data[array] = fill(machine, array)
+        machine.succeed(
+            f"blkdiscard --force --zeroout {new}",
+            f"echo frozen > /sys/block/md_{array}/md/sync_action",
+            f"mdadm {name} --add-spare {new}",
+        )
+        stop(machine, array)
+    return data
+
+
+def takes_up_a_cut_replace(machine: QemuMachine) -> None:
+    data = cuts_a_replace(machine)
+    disk = "/dev/disk/by-id/virtio-"
+    name = machine.succeed(
+        f"blkid --match-tag PARTUUID --output value {partition('b', 1)}"
+    ).strip()
+    starts(machine)
+    for array in CHECKS:
+        holds(machine, array, data[array], {0: "in_sync"})
+    beside = ",".join(
+        f'"md_{array}":["{identity(machine, leg(array, 0))}"]'
+        for array in CHECKS
+    )
+    record = f'"new":"{disk}b","old":"{disk}z","start":"{name}"}}'
+    for known in ("", beside):
+        machine.succeed(
+            f"""echo '{{"beside":{{{known}}},{record}' > {REPLACES}""",
+            f"systemctl restart {RESUME}",
+        )
+        if not known:
+            machine.wait_until_succeeds(
+                f"journalctl --unit={RESUME}"
+                " | grep 'it waits.*no disk can be replaced now'",
+                timeout=WAIT,
+            )
+    machine.wait_until_succeeds(f"test ! -e {REPLACES}", timeout=WAIT)
+    for array in CHECKS:
+        holds(machine, array, data[array], dict.fromkeys(range(2), "in_sync"))
+    machine.succeed("mountpoint /boot/esp-1", "umount /boot/esp-1")
+    stop(machine, *CHECKS)
+
+
 def says_that_the_return_hangs(machine: QemuMachine) -> None:
     make(machine, "system", 2, 2, 3)
     make(machine, "fast", 2, 2)
@@ -648,6 +713,7 @@ def returned(machine: QemuMachine) -> None:
     gives_the_number_of_another_away(machine)
     goes_on_from_a_cut_before_a_place(machine)
     waits_for_a_place(machine)
+    takes_up_a_cut_replace(machine)
     says_that_the_return_hangs(machine)
     ends_a_cut_add(machine)
     leaves_the_disk_of_another_server(machine)
