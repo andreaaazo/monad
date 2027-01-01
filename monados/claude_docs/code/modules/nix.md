@@ -12,14 +12,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
-| `options.nix` | the schema: the switch, the read-only place of the owner's folder |
+| `options.nix` | the schema |
 | `cleanup.nix` | what is deleted, when, and what stays |
 | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
 | `leftovers.nix` | what a server deletes after a power cut: `claude_docs/code/modules/nix/leftovers.md` |
 | `part.nix` | `/etc/monad`, what the machine is built from: `claude_docs/code/modules/nix/part.md` |
 | `repository.nix` | whose the folder is, while the users slice is on |
-| `sources.nix` | where `nixpkgs#…` leads on a server |
-| `tools.nix` | the commands a server leaves out |
+| `sources.nix` | where `nixpkgs#…` leads without the whole folder |
+| `tools.nix` | the commands left out, and `dix` |
 | `updates.nix` | where nh takes a new version of the system from |
 | `tests.nix` | the unit tests |
 
@@ -39,15 +39,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Flakes are on for what is typed by hand. Channels are off.
 - `flake-registry = ""` turns off the list of names Nix downloads: they lead to versions
   nobody pinned.
-- The registry of NixOS stays on, unlike on the ISO: on a workstation `nixpkgs#…` is that of
+- Each role says `folder` and `leftovers`, with no default (ADR 0246).
+- With `folder`, on a workstation, the registry of NixOS stays on, unlike on the ISO: `nixpkgs#…` is that of
   the system.
-- `sources = false`, on servers: `nixpkgs#…` and `<nixpkgs>` are the same commit, from GitHub, with
+- Without it, on servers, `nixpkgs#…` and `<nixpkgs>` are the same commit, `system.nixos.revision`, from GitHub, with
   its hash (ADR 0171). The first use after a start needs network and 1 GiB of memory.
 - `leftovers = false`, on servers: `claude_docs/code/modules/nix/leftovers.md`.
 - `allowed-users = [ "@wheel" ]`: by default every user and service may talk to the
   daemon. Nobody is in `trusted-users`, the same as root.
-- `tools = false`, on servers: no `nixos-rebuild`, `nixos-option`, `nixos-build-vms`,
-  Python, `man`. nh calls none. `dix` instead, by `boot/remote.md`.
+- No `nixos-rebuild`, `nixos-option`, `nixos-build-vms`: nh calls none; 11.65 MiB of `vader` (built). `dix` only
+  without `folder`, by `boot/remote.md`.
 - The owner's folder is in `/persist/monad` (ADR 0196), not in `/etc/nixos`, which is
   read-only. `monad.nix.repository` is read-only: this slice owns the path, and the disk
   layout mounts `@monad` there.
@@ -56,7 +57,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   the cleanup and the updates do not read it.
 - `programs.nh.flake` is that folder, by `path:`: in a Git one Nix hides what is not added. `nh os switch` takes what
   changed in it, `--update` the newest release too: its lock follows `stable`, so releases alone, as the user wanted.
-  `folder = false`, on servers, whose folder is their host alone: null, so `nh os switch` alone stops.
+  Without `folder`: null, so `nh os switch` alone stops.
 - Nix remembers a branch an hour: `--refresh` asks again.
 
 ## Rejected

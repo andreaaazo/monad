@@ -162,8 +162,8 @@ LEAN = {
     "desktop-left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-(flatpak|geoclue|gnome-desktop|modemmanager|shader-slang"
-            "|umockdev)-[0-9]' || echo none; }"
+            " -- '-(flatpak|geoclue|gnome-desktop|man-db|modemmanager"
+            "|shader-slang|umockdev)-[0-9]' || echo none; }"
         ),
         "none",
     ),

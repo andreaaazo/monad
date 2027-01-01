@@ -32,7 +32,7 @@ in
       "hosts/r2d2/facter.json" =
         "070a2036d535ab0aaf6a8446c1d463e4d3d1def8b4d81f06bfce4dbd547467fe";
       "hosts/r2d2/host.nix" =
-        "98b68d6cc383ff8cfe04ed0ec4493701224aee87bd07068d0613ac538574f996";
+        "67c7069005a482282e80e703b0ed7f5ecad339b6099ec20a0a180033b094b947";
       "hosts/r2d2/key.pub" =
         "89389a74745bf90d702f7edb040a979e459c5bca8ee2611c00a939c7bda65e70";
       "hosts/vader/facter.json" =
