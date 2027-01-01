@@ -555,11 +555,12 @@ main() {
   fi
   readonly copy day
 
+  refuse_large "${tar}"
+
   local state
   state=$("${nix}" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file "path:${given}#lib.copy.state") \
     || die "${EX_DATAERR}" 'this folder does not evaluate: nix says why above'
   readonly state
-  refuse_large "${tar}"
 
   find_edit
   readonly edit
@@ -572,7 +573,9 @@ main() {
   readonly opens
   if [[ ${given} != . ]]; then
     mkdir --parents -- "${given}/devices"
-    { cp -- "${device}" "${given}/${device}" && mv --no-target-directory -- "${exported}/history" "${given}/.monad-folder-history"; } \
+    cp -- "${device}" "${given}/${device}" \
+      || die "${EX_CANTCREAT}" "cannot write: ${given}"
+    mv --no-target-directory -- "${exported}/history" "${given}/.monad-folder-history" \
       || die "${EX_CANTCREAT}" "cannot write: ${given}"
   fi
 

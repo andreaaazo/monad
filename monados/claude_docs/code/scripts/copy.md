@@ -30,8 +30,8 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    an edit replaces no good copy; and the file of the stick, which joins the history after. An edit
    left out is said, but for the links of a build. With none: as it is; one lost, or
    that does not read, stops it.
-3. Nix gives its state, before the archive: `tar --compare` sees no later file. The history joins after: what Nix reads, each user reads in
-   the store. Past the 256 MiB that `restore` takes, for the copy or an object, it stops before the key.
+3. Past the 256 MiB that `restore` takes, for the copy or an object, it stops. Nix gives its state, before the archive: `tar --compare` sees
+   no later file. The history joins after: what Nix reads, each user reads in the store.
 4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file; the stick, in
    `machines.key.sum`, the hash of that half, since any device writes the folder. All equal: nothing is asked, unless a device has another
    key since, or the history never met it. No key: one is made, closed and opened by the passphrase (left empty: ten words of age). Else
@@ -57,7 +57,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 
 - A hash of `hosts/`, `people/` and `flake.nix`, by `builtins.path`: the names of the three in the store.
 - Not of `flake.lock`, which each update moves: a warning always there is not read.
-- The warning is on `nixosConfigurations` alone, and changes no `.drv`. With no `copied` it is silent.
+- The warning is on `nixosConfigurations` alone, and changes no `.drv`. With no `copied`, silent.
 
 ## Tests
 

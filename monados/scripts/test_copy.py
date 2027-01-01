@@ -1062,6 +1062,47 @@ class HistoryTest(Keeping):
         self.assertIn("cannot write: ", self.unasked(status=73))
         self.assertEqual(before, held(self.stick))
 
+    def test_a_copy_has_the_day_of_its_change(self) -> None:
+        self.begin_history()
+        with mock.patch.dict(
+            os.environ, {"GIT_COMMITTER_DATE": "2026-02-03T12:00:00+0100"}
+        ):
+            change = self.give("of another day")
+        self.ends(0, "The copy is whole")
+        self.assertTrue(self.copy_of(change, "2026-02-03").exists())
+        self.assertFalse(self.copy_of(change).exists())
+
+    def test_a_new_stick_waits_for_the_history_too(self) -> None:
+        self.begin_history()
+        held = (self.work / "state/held").open("w")
+        self.addCleanup(held.close)
+        early: list[bool] = []
+
+        def release() -> None:
+            early.append((self.folder / STICK).exists())
+            fcntl.flock(held, fcntl.LOCK_UN)
+
+        later = threading.Timer(5, release)
+
+        def hold() -> None:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            later.start()
+
+        self.ends(0, "The copy is whole", answers=(TYPED, TYPED, hold))
+        later.join()
+        self.assertEqual([False], early)
+
+    def test_a_stick_that_is_not_copied_by_itself_says_so(self) -> None:
+        self.begin_history()
+        with mock.patch.dict(os.environ, {"NAME": f"{UUID} ext4"}):
+            self.ends(0, "This stick has ext4, so plugged in it is not copied")
+        with mock.patch.dict(os.environ, {"NAME": f"{UUID} exfat"}):
+            self.mark.write_text(STALE, encoding="utf-8")
+            said = self.ends(0, "The copy is whole", answers=())
+        self.assertNotIn("This stick has", said)
+
+
+class LargeTest(Keeping):
     def hold_once(self, content: bytes, size: int) -> str:
         file = self.folder / "once"
         file.write_bytes(content)
@@ -1101,51 +1142,22 @@ class HistoryTest(Keeping):
                 self.git("reset", "--quiet", "--hard", first)
 
     def test_a_folder_too_large_asks_nothing(self) -> None:
-        self.begin_history()
+        first = self.begin_history()
         self.hold_once(b"", LARGEST + 1)
+        self.git("switch", "--quiet", "--detach", first)
         head = self.git("rev-parse", "HEAD")
         said = self.refuses(65, "larger than the 256 MiB", answers=())
         self.assertNotIn("nter passphrase", said)
         self.assertEqual(head, self.git("rev-parse", "HEAD"))
 
-    def test_a_copy_has_the_day_of_its_change(self) -> None:
-        self.begin_history()
-        with mock.patch.dict(
-            os.environ, {"GIT_COMMITTER_DATE": "2026-02-03T12:00:00+0100"}
-        ):
-            change = self.give("of another day")
-        self.ends(0, "The copy is whole")
-        self.assertTrue(self.copy_of(change, "2026-02-03").exists())
-        self.assertFalse(self.copy_of(change).exists())
-
-    def test_a_new_stick_waits_for_the_history_too(self) -> None:
-        self.begin_history()
-        held = (self.work / "state/held").open("w")
-        self.addCleanup(held.close)
-        early: list[bool] = []
-
-        def release() -> None:
-            early.append((self.folder / STICK).exists())
-            fcntl.flock(held, fcntl.LOCK_UN)
-
-        later = threading.Timer(5, release)
-
-        def hold() -> None:
-            fcntl.flock(held, fcntl.LOCK_EX)
-            later.start()
-
-        self.ends(0, "The copy is whole", answers=(TYPED, TYPED, hold))
-        later.join()
-        self.assertEqual([False], early)
-
-    def test_a_stick_that_is_not_copied_by_itself_says_so(self) -> None:
-        self.begin_history()
-        with mock.patch.dict(os.environ, {"NAME": f"{UUID} ext4"}):
-            self.ends(0, "This stick has ext4, so plugged in it is not copied")
-        with mock.patch.dict(os.environ, {"NAME": f"{UUID} exfat"}):
-            self.mark.write_text(STALE, encoding="utf-8")
-            said = self.ends(0, "The copy is whole", answers=())
-        self.assertNotIn("This stick has", said)
+    def test_the_files_and_their_history_are_weighed_together(self) -> None:
+        self.introduce_with_history(self.begin_history())
+        self.git("config", "core.compression", "0")
+        (self.folder / "large").write_bytes(os.urandom(150 << 20))
+        self.give("a large file that stays")
+        before = held(self.stick)
+        self.assertIn("larger than the 256 MiB", self.unasked(status=65))
+        self.assertEqual(before, held(self.stick))
 
 
 class DevicesTest(Keeping):
@@ -1273,6 +1285,11 @@ class DevicesTest(Keeping):
         self.ends(0, f"T{never} Type the pass", answers=(TYPED,))
         self.mark.write_text(STALE, encoding="utf-8")
         self.unasked()
+
+    def test_a_history_that_says_nothing_of_the_stick_is_told(self) -> None:
+        self.introduce_with_history(self.begin_history())
+        self.git("update-ref", "-d", "refs/heads/folder")
+        self.stays(66, f"does not say when it met this stick: {STICK}")
 
     def renews(self, *names: str) -> None:
         for name in names:
