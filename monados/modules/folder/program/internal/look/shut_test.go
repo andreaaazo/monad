@@ -8,6 +8,7 @@ package look_test
 import (
 	"errors"
 	"io/fs"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -414,44 +415,85 @@ func TestAFaultOfGitIsNotRemembered(t *testing.T) {
 
 	const last, step = 30, 3
 
-	git, err := exec.LookPath("git")
-	if err != nil {
-		t.Fatal(err)
-	}
-	box := t.TempDir()
-	count, fails := filepath.Join(box, "count"), filepath.Join(box, "fails")
-	stand := trial.Stand(t, "git", "../trial/testdata/stand", `
-if [ -e '`+fails+`' ]; then
-	echo >>'`+count+`'
-	[ "$(wc -l <'`+count+`')" != "$(cat '`+fails+`')" ] || exit 128
-fi
-exec '`+git+`' "$@"
-`)
 	homes := house(t, "desk", "bed", "sofa")
 	desk, bed, sofa := homes[0], homes[1], homes[2]
 	bed.waits()
 	desk.puts(sofa)
 	desk.tells(bed, shared)
-	bed.one.History = bed.History(t, "bed", stand)
-	again := bed.saved(t)
-	looksWith := func(fault int) (calls int) {
-		again()
-		trial.Fill(t, box, map[string]string{"count": "", "fails": strconv.Itoa(fault)})
-		if err = bed.one.Once(t.Context()); err != nil {
-			t.Logf("with a fault in the call %d the look ends: %v", fault, err)
-		}
-		made, readErr := fs.ReadFile(os.DirFS(box), "count")
-		if err = errors.Join(readErr, os.Remove(fails)); err != nil {
-			t.Fatal(err)
-		}
-
-		return len(made)
-	}
+	looksWith := bed.faulty(t, "git", "-eq", "exit 128")
 	calls := looksWith(0)
 	for fault := calls - last; fault <= calls; fault += step {
 		looksWith(fault)
 		bed.looks()
 		bed.shuts("sofa")
+	}
+}
+
+// TestACheckThatIsStoppedIsNotRemembered is a look over a put-out with more in it than one look
+// reads, in which the program that checks who signed is killed, from one call of it on: that looks
+// like a signature that is not good, and the next look works it out.
+func TestACheckThatIsStoppedIsNotRemembered(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "sofa")
+	desk, bed, sofa := homes[0], homes[1], homes[2]
+	bed.waits()
+	desk.Write("notes", "one\n")
+	desk.keeps()
+	desk.puts(sofa)
+	desk.tells(bed, shared)
+	bed.one.Limits.Read = 1
+	looksWith := bed.faulty(t, "ssh-keygen", "-ge", "kill -9 $$")
+	calls := looksWith(0)
+	if calls == 0 {
+		t.Fatal("nothing checks who signed: the test tries nothing")
+	}
+	for fault := range calls {
+		looksWith(fault + 1)
+		bed.looks()
+		bed.shuts("sofa")
+	}
+}
+
+// TestAWordIsReadAgainOverANewKey is a device that another put out, and that the owner of this
+// machine installed again: the look that gives its new key away ends by a fault, and then another
+// commit waits. As long as it is in the folder that key gets nothing either, by the same word.
+func TestAWordIsReadAgainOverANewKey(t *testing.T) {
+	t.Parallel()
+
+	const step = 6
+
+	homes := house(t, "desk", "bed", "sofa")
+	desk, bed, sofa := homes[0], homes[1], homes[2]
+	bed.waits()
+	desk.puts(sofa)
+	bed.hears(desk)
+	bed.Write(device.Place("sofa"), presents(t, trial.New(t).Key))
+	bed.means("sofa is installed again")
+	bed.switches()
+	bed.looks()
+	old := bed.Git("rev-parse", shared)
+	looksWith := bed.faulty(t, "git", "-eq", "exit 128")
+	given, calls := 0, looksWith(0)
+	for fault := step; fault <= calls; fault += step {
+		looksWith(fault)
+		isGiven := bed.Git("rev-parse", shared) != old
+		bed.Write("hosts/bed/host.nix", "mine, later\n")
+		bed.means("mine, later")
+		bed.looks()
+		bed.looks()
+		if bed.Git("ls-tree", shared, device.Place("sofa")) == "" {
+			bed.shuts()
+
+			continue
+		}
+		bed.shuts("sofa")
+		if isGiven {
+			given++
+		}
+	}
+	if given == 0 {
+		t.Error("no fault came between the new key and the word: the test tries nothing")
 	}
 }
 
@@ -621,6 +663,59 @@ func TestAMachineThatIsOutShutsNotItself(t *testing.T) {
 	desk.puts(bed)
 	bed.hears(desk)
 	bed.shuts()
+}
+
+// faulty gives this home a Git of which one call, or each from one on, goes wrong, or of the
+// program that it signs with. With it a look starts from the home as it is now, with a fault in the
+// call of that number, or in none, and it says how many calls there were.
+func (home *home) faulty(t *testing.T, name, when, fault string) func(call int) int {
+	t.Helper()
+
+	git, err := exec.LookPath("git")
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, box := git, t.TempDir()
+	if name != "git" {
+		program = name
+	}
+	count, fails := filepath.Join(box, "count"), filepath.Join(box, "fails")
+	stand := trial.Stand(t, name, "../trial/testdata/stand", `
+if [ -e '`+fails+`' ]; then
+	echo >>'`+count+`'
+	! [ "$(wc -l <'`+count+`')" `+when+` "$(cat '`+fails+`')" ] || `+fault+`
+fi
+exec '`+program+`' "$@"
+`)
+	if name != "git" {
+		stand = trial.Stand(t, "git", "../trial/testdata/stand", `
+for word; do
+	shift
+	case $word in gpg.ssh.program=*) word='gpg.ssh.program=`+stand+`' ;; esac
+	set -- "$@" "$word"
+done
+exec '`+git+`' "$@"
+`)
+	}
+	home.one.History = home.History(t, home.name, stand)
+	again := home.saved(t)
+
+	return func(call int) int {
+		again()
+		if call == 0 {
+			call = math.MaxInt32
+		}
+		trial.Fill(t, box, map[string]string{"count": "", "fails": strconv.Itoa(call)})
+		if lookErr := home.one.Once(t.Context()); lookErr != nil {
+			t.Logf("with a fault in the call %d the look ends: %v", call, lookErr)
+		}
+		made, readErr := fs.ReadFile(os.DirFS(box), "count")
+		if err = errors.Join(readErr, os.Remove(fails)); err != nil {
+			t.Fatal(err)
+		}
+
+		return len(made)
+	}
 }
 
 // renews gives the name of another home to a new device, with a key of its own.
