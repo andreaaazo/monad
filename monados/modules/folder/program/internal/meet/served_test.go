@@ -261,8 +261,8 @@ const (
 		"the disk of this machine is nearly full. Once that is mended, it goes on by itself."
 )
 
-// carrier is a server: a folder behind an sshd, with a door that the others know. One that is
-// there once is off as soon as somebody came in.
+// carrier is a server: a folder behind an sshd, with a door that the others know. One that has
+// most is off as soon as so many came in.
 type carrier struct {
 	*trial.Device
 
@@ -270,7 +270,7 @@ type carrier struct {
 	tb   testing.TB
 	at   string
 	does string
-	once bool
+	most int
 }
 
 func (server *carrier) closes() {
@@ -302,7 +302,7 @@ func (server *carrier) files() map[string]string {
 
 // hears is the sshd that answers one that comes.
 func (server *carrier) hears(comes net.Conn) error {
-	if server.once {
+	if server.most--; server.most == 0 {
 		server.closes()
 	}
 	socket, is := comes.(*net.TCPConn)

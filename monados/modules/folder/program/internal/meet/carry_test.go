@@ -629,10 +629,27 @@ func TestAServerThatGoesIsNoFullDisk(t *testing.T) {
 	pcs[lap].rounds()
 	one.leaves(0)
 	server.closes()
-	server.once = true
+	server.most = 1
 	server.opens(one.device.Key)
 	one.rounds()
 	one.saysOnly("of a file that is cut")
+}
+
+// TestAServerThatGoesHasTheFile is one that takes the file of this device, then is off before it
+// gives the one of another: the folder is there.
+func TestAServerThatGoesHasTheFile(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	pcs[lap].rounds()
+	server.closes()
+	server.most = 2
+	server.opens(pcs[desk].device.Key)
+	pcs[desk].rounds()
+	if found := server.names(); len(found) != 2 || pcs[desk].has(lap) != "" {
+		t.Fatalf("the server has %v, and desk %q of lap", found, pcs[desk].has(lap))
+	}
+	pcs[desk].saysOnly("of a server that has the file")
 }
 
 // TestADiskWithNoRoomForAFolderIsSaid is one so full that no server is even asked.
