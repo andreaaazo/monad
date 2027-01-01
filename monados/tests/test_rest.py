@@ -21,6 +21,12 @@ MEMORY = """\
 MemTotal:        2007652 kB
 MemFree:         1507328 kB
 MemAvailable:    1736704 kB
+AnonPages:         32972 kB
+Shmem:              7420 kB
+Slab:              56840 kB
+KernelStack:        2400 kB
+PageTables:         2948 kB
+Percpu:             1240 kB
 """
 SPARE = """\
               count:    117
@@ -36,11 +42,15 @@ SAID = f"""{MEMORY}{SPARE}programs:
 """
 USED = (2007652 - 1736704 - 4 * 1117) / 1024
 BEFORE = SAID.replace("1736704", "1709670")
+TOLD = (
+    "at rest {} MiB of memory are in use, 267 at most. In MiB, by kind:"
+    " AnonPages 32, Shmem 7, Slab 56, PageTables 3, KernelStack 2, Percpu 1;"
+    " the largest programs: chronyd 37, systemd-journal 11, systemd-resolve 9,"
+    " systemd 7, (sd-pam) of one 5."
+)
 WRONG = (
-    "at rest 286.6 MiB of memory are in use, past 267. The largest programs,"
-    " in MiB: chronyd 37, systemd-journal 11, systemd-resolve 9, systemd 7,"
-    " (sd-pam) of one 5. Take away what nobody needs, or write the new limit"
-    " in tests/rest.py"
+    f"{TOLD.format('286.6')} Take away what nobody needs, or write the new"
+    " limit in tests/rest.py"
 )
 
 
@@ -74,9 +84,7 @@ class AtRest(unittest.TestCase):
             with self.subTest(used=used):
                 log = mock.Mock()
                 self.assertEqual(rest.past(said, log), wrong)
-                log.assert_called_once_with(
-                    f"at rest {used} MiB of memory are in use, 267 at most"
-                )
+                log.assert_called_once_with(TOLD.format(used))
 
     def test_says_when_nobody_read_it(self) -> None:
         for said in ("", "no answer", MEMORY, f"{MEMORY}{SPARE}programs:\n"):

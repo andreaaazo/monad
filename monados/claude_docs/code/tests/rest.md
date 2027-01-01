@@ -14,7 +14,8 @@ What a cloud server may keep in use with nobody in it: `LIMIT` of `tests/rest.py
   180 seconds, and goes: no login is counted. It reads before any other step: a build would wake `nix-daemon`.
 - In use: what a program could not have, by the count and the command of `task bench:server`
   (`claude_docs/code/roles/server.md`); unit tests compare both.
-- It logs the figure, green or red. Red, it names the five programs that hold most.
+- Green or red, it logs the figure, the kinds of memory and the five largest programs: a growth of `Slab` or `Percpu` is the
+  kernel's, of `AnonPages` a program's.
 - 267 MiB is **provisional**: the 260 measured after the cures of 2027-01-01 on a machine of two processors, where this one has
   four, and a margin of 7. The figure to keep is the worst of six runs here, and 7.
 - An equal NixOS of two processors read 228 to 230 on three models of processor of the runners: if this machine moves more, the
