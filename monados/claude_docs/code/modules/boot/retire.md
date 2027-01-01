@@ -11,13 +11,15 @@ The last version written becomes the only one that starts.
 
 ## How it works
 
-- `monad-boot retire` keeps only the version that runs, and names it. It refuses (65) while an update is open, with its
+- `monad-boot retire` keeps only the version that runs. It refuses (65) while an update is open, with its
   next command (`trial.md`), and after one that did not stay once restarted: the last version written is then the one
   from before. To give that update up, `confirm` of the one that runs comes first.
 - It refuses too while a version older than the last one written runs: that one may be the only one that works.
 - Where no start runs, as in the chroot of the installer, `/run/booted-system` is missing and nothing is asked.
-- Then `mirror.sh` looks: each disk here whose md holds the store whole must hold the last version, or nothing changes. A disk that
-  md still fills is passed over, as at a switch.
+- Then `mirror.sh` looks: each disk here whose md holds the store whole must hold the last version, or nothing changes.
+- A disk not mounted, or that md does not hold whole, is left out, as at a switch: named, with why, what takes the older
+  versions from it, and what to do when it is lost for good. The run still ends with 0, or a repair of the installer with a
+  disk out would stop before its end.
 - Then, in this order: the floor, the serial of that version, synced; the turn of each disk; the slots and the trial below
   the floor, their signature first. A partition with no whole slot from the floor on keeps what it has, and the run fails.
 - `--align` does the same at each start, once the disk is in line. So a power cut in the middle, and a disk that was out,
@@ -28,17 +30,22 @@ The last version written becomes the only one that starts.
   roots: in it, a mirror from before this step would stop at each switch (trial). Nix reads a plain file there by its name,
   which is no path of the store (trial, Nix 2.34.3).
 - The turn becomes the time, or one past the highest here: a disk that is out and ran last would win the first start.
+- Last, once each start partition and the store are synced, it names the one version that starts from now on, or that
+  starts from the other disks when one was left out. `mirror.sh` says it, as `monad-boot` ends where it begins (`exec`).
+- `--align` says nothing, and does not sync what it removes: a cut may bring back the folder of a slot, which GRUB does not
+  list, or the root of an old system, until the next start.
 
 ## What it does not do
 
 - It does not know of an update whose first yes came late: the server went back, and nothing records it.
-- A disk that is out still starts alone, with what it holds, when the key on the stick opens it.
+- A disk that is out still starts alone, with what it holds, when the key on the stick opens it: lost for good, it keeps
+  that, and a new one takes its place by `monad-disks replace`.
 - The generations of the profile stay: who retires removes them, or `nh os rollback` brings the lost key back.
 
 ## Tests
 
 - `go test`: each state of an update, one that did not stay, an older version started, the chroot, a
-  record that does not read.
-- `test-seal`: both disks here, one out and then back, back after one more version, with a trial of its own; a cut after the
-  floor; a turn past the clock; and each refusal, with nothing changed: a disk that lacks the version, one that holds it
-  damaged, no version, no disk.
+  record that does not read, a write that fails.
+- `test-seal`: what it says, once all it deleted is synced; both disks here, one out and then back, back after one more
+  version, with a trial of its own; one that md fills; a cut after the floor; a turn past the clock; and each refusal,
+  with nothing changed: a disk that lacks the version, one that holds it damaged, no version, no disk.

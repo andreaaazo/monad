@@ -44,6 +44,7 @@ var ErrAlone = errors.New("the guard of the start does not run")
 type Record struct {
 	file *os.File
 	last string
+	seen []string
 }
 
 // Hold makes the record of the guard of root.
@@ -61,6 +62,11 @@ func Hold(root string) (*Record, error) {
 	return &Record{file: file}, syscall.Flock(int(file.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
 }
 
+// Saw says whether version ran at any time since Hold, as See was told.
+func (record *Record) Saw(version string) bool {
+	return slices.Contains(record.seen, version)
+}
+
 // See writes that version runs since now, unless it is the last one written.
 func (record *Record) See(version string) error {
 	if version == record.last {
@@ -68,6 +74,7 @@ func (record *Record) See(version string) error {
 	}
 
 	record.last = version
+	record.seen = append(record.seen, version)
 	_, err := fmt.Fprintf(record.file, "%d %s\n", Now(), version)
 
 	return err

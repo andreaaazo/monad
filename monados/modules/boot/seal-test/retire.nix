@@ -4,7 +4,16 @@
 
 ''
   retire() {
+    rm --force "$TMPDIR/.gone"
     run_mirror "''${1:-0}" --retire
+    if ((''${1:-0} == 0)); then
+      equal "what a power cut after it would bring back" "$(sed --quiet --regexp-extended '/^(server|roots)[/]/p' "$TMPDIR/.gone")" ""
+    fi
+  }
+  left_out() {
+    echo "warning: disk 1 is left out: $1. It may still hold the versions before v3: never start the server from it alone."
+    echo "warning: disk 1: $2, monad-boot-align-1 takes them away, or says why not. If it is lost for good, put a new one in its place: monad-disks --help says how."
+    echo "from the other disks, only v3 starts from now on."
   }
   out() {
     disks
@@ -20,6 +29,7 @@
   mirror 3
   retire
   equal "the versions before the last, retired" "$(slots 0)$(slots 1)$(roots)" "3:3 3:3 0-a:v3 1-a:v3 newest-3:v3 "
+  equal "what it says once each disk starts the last version alone" "$(told)" "only v3 starts from now on."
   equal "what a mirror with no floor finds among its roots" "$(find roots -mindepth 1 ! -type l)" ""
   equal "the turn of a disk of the last version" "$(($(turn 0) > $(date +%s) - 60)) $(($(turn 0) - $(turn 1)))" "1 0"
 
@@ -34,6 +44,7 @@
     retire
   }
   out renew
+  equal "what it says of a disk that is out" "$(told)" "$(left_out "server/1/monados, for server/1, is not mounted" "once it is connected and the server restarts")"
   equal "the versions of a disk that is out" "$(slots 0)$(slots 1)$(roots)" "3:3 2:2 1:1 0-a:v3 1-a:v1 1-b:v2 newest-3:v3 "
   align 1
   equal "a disk back with versions retired without it" "$(slots 1)$(roots)" "3:3 0-a:v3 1-a:v3 newest-3:v3 "
@@ -70,6 +81,15 @@
   retire
   member in_sync 1
   equal "a disk here that md still fills" "$(slots 0)$(slots 1)$(turn 0)" "3:3 2:2 1:1 4000000001"
+  equal "what it says of a disk that md still fills" "$(told)" "$(left_out "md does not hold the store whole on it, as sudo monad-disks status says" "once md does, at the next start if not before")"
+  align 1
+  equal "that disk, once md filled it" "$(slots 1)" "3:3 "
+
+  disks
+  mirror 3
+  mkdir server/1/monados/turn.new
+  retire 70
+  equal "what it says of the versions after a write that fails" "$(told | sed --quiet '/starts from now on/p')" ""
 
   disks
   mirror 3

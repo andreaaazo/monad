@@ -103,12 +103,15 @@ func (server *machine) first() string {
 	return ""
 }
 
-func (server *machine) goBack(why, stays string, lock *os.File) {
+func (server *machine) goBack(seen *running.Record, why, stays string, lock *os.File) {
 	root := filepath.Join(server.proc, rootFolder)
 
 	taken, err := running.Kept(root)
-	if len(taken) > 0 {
-		stays = taken[len(taken)-1]
+
+	for _, version := range taken {
+		if seen.Saw(version) {
+			stays = version
+		}
 	}
 
 	server.say(fmt.Sprintf("%s: the server goes back to %s, and does not restart.", why, stays))
@@ -325,7 +328,7 @@ func (server *machine) watch() {
 			return
 		}
 
-		server.goBack(why, stays, lock)
+		server.goBack(seen, why, stays, lock)
 	}
 }
 

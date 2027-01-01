@@ -23,8 +23,8 @@ a version that nobody confirms with no restart, by ADR 0151: a restart would wai
 
 ## The way back
 
-- It goes to the last version in `kept`, else to the one that started, or `monad.base` in a trial. A
-  version that waits for its restart is not one of them: it goes with the one tested over it.
+- It goes to the last version in `kept` that it saw run with its switch ended, else to the one that started, or
+  `monad.base` in a trial. One that waits for its restart goes with the one tested over it.
 - Once no write goes on (`guard.md`), it kills the process that holds NixOS's lock (`/proc/locks`), and waits
   10 seconds for it to let go. What a switch typed in a shell started may go on, and a version that it then
   runs goes back too.
@@ -45,8 +45,9 @@ a version that nobody confirms with no restart, by ADR 0151: a restart would wai
 
 - `returned` counts as the version that started, for the hook and `monad-boot`: the one left has to be
   tested and tried at a restart again, and who enters reads that it did not stay.
-- The kernel, the modules and `/run/booted-system` stay those of the version left until a restart, which
-  starts the one before: its trial is spent (`trial.md`).
+- The kernel, the modules and `/run/booted-system` stay those of the version left until a restart. It starts
+  the newest on the disks: the one before, its trial spent (`trial.md`), or one written since that never
+  ran (`nh os boot --install-bootloader`): who enters reads it.
 
 ## A trial at a restart
 
@@ -61,8 +62,8 @@ a version that nobody confirms with no restart, by ADR 0151: a restart would wai
 
 ## Tests
 
-- `go test`: each way back on a fake clock, the next update after it, a switch that hangs or that nobody
-  can kill, one that fails or breaks off, a `confirm` that still writes, the wait for the disk, the last
+- `go test`: each way back on a fake clock, past a version that never ran, the next update after it, a switch that
+  hangs or that nobody can kill, one that fails or breaks off, a `confirm` that still writes, the wait for the disk, the last
   word of the line, the command it runs.
 - `test-seal`: the words of a trial over a version with each word, and with none; the hook after a way
   back.

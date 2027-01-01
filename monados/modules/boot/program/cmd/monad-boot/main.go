@@ -88,8 +88,10 @@ retire lets only the last version written start from now on: once each disk here
 ones before it leave the disks, and leave one that is out when it comes back. It is for a lost
 key, which every version from before still lets in: first write one that does not. It is refused
 while an update is open, after one that did not stay once restarted, and while a version older
-than the last one written runs; else it names the one it keeps, which runs: look that it is the
-one without the key. No way back: nh os rollback fails too, once their generations are gone.
+than the last one written runs; else it keeps the one that runs: look first that it is the one
+without the key. Once the disks here start that one alone, it says so. It names each disk left
+out, which may still start the ones before when the server starts from it alone, and what ends
+that: this is no failure. No way back: nh os rollback fails too, once their generations are gone.
 
 before keeps which units fail, for confirm. Each switch runs it first. While a version is on
 trial it keeps nothing.

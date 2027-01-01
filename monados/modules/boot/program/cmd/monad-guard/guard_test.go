@@ -627,7 +627,8 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 		"one tested over the last one written": {
 			events: []event{
 				{runs(before), 0},
-				{writes(before + "\n" + second + "\n"), time.Minute},
+				{runs(second), time.Minute},
+				{writes(before + "\n" + second + "\n"), 2 * time.Minute},
 				{runs(third), later},
 			},
 			ways: []way{{to: second, at: later + 10*time.Minute, wrong: exits(t, 2)}},
@@ -635,6 +636,16 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 				started, left(third, second),
 				second + " runs again, but not all of it: exit status 2.",
 			},
+		},
+		"one tested over the last one that ran, with a later one written that never did": {
+			events: []event{
+				{runs(before), 0},
+				{runs(second), time.Minute},
+				{writes(before + "\n" + second + "\nlast\n"), 2 * time.Minute},
+				{runs(third), later},
+			},
+			ways: []way{{to: second, at: later + 10*time.Minute}},
+			said: []string{started, left(third, second), second + " runs again."},
 		},
 		"a switch that hangs over the last one written": {
 			events: []event{
@@ -651,17 +662,14 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 			ways:   []way{{to: before, at: 11 * time.Minute}},
 			said:   []string{started, hung + back + before + stops, again},
 		},
-		"a switch still at work, once its late write ends": {
+		"a switch still at work, once its late write of one that never ran ends": {
 			events: []event{
 				{runs(before), 0},
 				{switches, time.Minute},
 				{confirms(second, 3*time.Minute), 10*time.Minute + 50*time.Second},
 			},
-			ways: []way{{to: second, at: 13*time.Minute + 50*time.Second}},
-			said: []string{
-				started, hung + took(back, "12m") + second + stops,
-				second + " runs again.",
-			},
+			ways: []way{{to: before, at: 13*time.Minute + 50*time.Second}},
+			said: []string{started, hung + took(back, "12m") + before + stops, again},
 		},
 		"a switch that nobody can end": {
 			events: []event{{runs(before), 0}, {switches, time.Minute}, {ends, 15 * time.Minute}},

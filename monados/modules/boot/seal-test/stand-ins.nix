@@ -46,10 +46,16 @@ let
         echo "$last" >>"$TMPDIR/.named"
         exec ${pkgs.coreutils}/bin/mv "$@"
       '')
+      (pkgs.writeShellScriptBin "rm" ''
+        ${pkgs.coreutils}/bin/rm "$@" || exit
+        echo "''${!#}" >>"$TMPDIR/.gone"
+      '')
       (pkgs.writeShellScriptBin "sync" ''
-        if [[ $1 == --file-system && -e $TMPDIR/.named ]]; then
-          ${lib.getExe pkgs.gnused} --in-place "\|^''${!#}[/-]|d" "$TMPDIR/.named"
-        fi
+        for changed in "$TMPDIR/.named" "$TMPDIR/.gone"; do
+          if [[ $1 == --file-system && -e $changed ]]; then
+            ${lib.getExe pkgs.gnused} --in-place "\|^''${!#}[/-]|d" "$changed"
+          fi
+        done
         if [[ -f ''${BAD:-} ]]; then cp --no-preserve=mode -- "$BAD" "$TMPDIR/on-disk"; fi
         if [[ -n ''${SYNCED:-} ]]; then echo "$*" >>"$SYNCED"; fi
         ${lib.getExe' pkgs.findutils "find"} "''${@:2}" -type f -printf '%i %T@\n' >>"$TMPDIR/.kept"

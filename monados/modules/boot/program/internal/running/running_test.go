@@ -88,6 +88,23 @@ func TestTheGuardIsSeenAsLongAsItLives(t *testing.T) {
 	alone(t, root)
 }
 
+func TestEachVersionSeenIsKnownWithNoRecordToo(t *testing.T) {
+	t.Parallel()
+
+	guard := &Record{}
+
+	for _, version := range []string{first, second} {
+		if guard.Saw(version) {
+			t.Errorf("%s was seen before it ran", version)
+		}
+
+		err := guard.See(version)
+		if err == nil || !guard.Saw(version) || !guard.Saw(first) {
+			t.Errorf("once %s ran, with no file to write it in: %v", version, err)
+		}
+	}
+}
+
 func TestOnlyRootTouchesWhatTheGuardHolds(t *testing.T) {
 	t.Parallel()
 

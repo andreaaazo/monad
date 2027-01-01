@@ -64,11 +64,13 @@ Options:
   --retire           Let only the last version written start from now on: each one
                      before it leaves the partitions here, once all of them hold the
                      last one whole, and those of a disk that is out as --align
-                     brings it back. Their turn becomes the highest.
+                     brings it back. Their turn becomes the highest. A disk that is out,
+                     or whose copy of the store has stopped or goes on, is named: started
+                     alone, it may still start them.
 
 Exit status: 0 when at least one partition holds VERSION, and TRIED, or PARTITION is in line,
-64 for a wrong argument, 70 when none does, PARTITION stays out of line or a program
-it runs fails.
+or those here start the last version alone, 64 for a wrong argument, 70 when none does,
+PARTITION stays out of line or a program it runs fails.
 EOF
 }
 
@@ -478,13 +480,21 @@ align() {
 }
 
 retire() {
-  local n record state turn others here=()
+  local n record state turn others here=() out=() later=()
   record=$(last_written)
   [[ -n ${record} ]] || die "${EX_SOFTWARE}" "${roots} does not say which version was written last: switch to one"
   for n in "${!MONAD_ESPS[@]}"; do
-    mounted "${n}" || continue
+    if ! mounted "${n}"; then
+      out[n]="${MONAD_DEVICES[n]}, for ${MONAD_ESPS[n]}, is not mounted"
+      later[n]="once it is connected and the server restarts"
+      continue
+    fi
     state=$(holds_store "${n}")
-    [[ ${state} == whole ]] || continue
+    if [[ ${state} != whole ]]; then
+      out[n]="md does not hold the store whole on it, as sudo monad-disks status says"
+      later[n]="once md does, at the next start if not before"
+      continue
+    fi
     state=$(compare "${n}" "${record}")
     [[ ${state} == "in line" ]] \
       || die "${EX_SOFTWARE}" "nothing was retired: disk ${n} does not hold ${record#* }, the last version written, yet"
@@ -503,7 +513,16 @@ retire() {
   for n in "${here[@]}"; do
     write_turn "${n}" "${turn}"
     forget_retired "${n}"
+    sync --file-system -- "${MONAD_ESPS[n]}"
   done
+  sync --file-system -- "${roots}"
+  for n in "${!out[@]}"; do
+    printf '%s: warning: disk %d is left out: %s. It may still hold the versions before %s: never start the server from it alone.\n' \
+      "${PROGRAM_NAME}" "${n}" "${out[n]}" "${record#* }" >&2
+    printf '%s: warning: disk %d: %s, monad-boot-align-%d takes them away, or says why not. If it is lost for good, put a new one in its place: monad-disks --help says how.\n' \
+      "${PROGRAM_NAME}" "${n}" "${later[n]}" "${n}" >&2
+  done
+  printf '%s: %sonly %s starts from now on.\n' "${PROGRAM_NAME}" "${out[*]:+from the other disks, }" "${record#* }" >&2
 }
 
 mkdir --parents -- "${roots}" "${MONAD_LOCK%/*}"
