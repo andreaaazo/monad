@@ -1,5 +1,7 @@
 # Disks of a server benchmark
 
+Measured on 2027-01-01, at `c2b199a6431c`, on `AMD EPYC 9V45 96-Core Processor`.
+
 Written by `task bench:disks-server`. Each server is formatted by the disko
 script of `modules/disks/server.nix`. "Plain NixOS" is disko with the same
 encryption and copies, and no options; "One NVMe" and "One HDD" are disko with
@@ -23,75 +25,75 @@ dm-integrity writes each block twice.
 
 | Measure | Better | One NVMe | monados | Against One NVMe | Share of one disk |
 | --- | --- | --- | --- | --- | --- |
-| Space of the programs | less | 411 MiB | 277 MiB | −33% | 67% |
-| Programs, written | more | 635 MiB/s | 388 MiB/s | −39% | 61% |
-| Programs, first read | more | 911 MiB/s | 825 MiB/s | not clear | 91% |
-| Large file, written | more | 789 MiB/s | 396 MiB/s | −50% | 50% |
-| Large file, read | more | 798 MiB/s | 861 MiB/s | not clear | 108% |
-| CPU to write 1 GiB | less | 2.63 s | 4.50 s | +71% | 171% |
-| CPU to read 1 GiB | less | 2.35 s | 2.69 s | not clear | 114% |
-| 4 KiB random reads | more | 12334 per second | 10269 per second | −17% | 83% |
-| 4 KiB random writes | more | 5073 per second | 4377 per second | −14% | 86% |
-| 4 KiB read, median wait | less | 53 µs | 94 µs | +77% | 177% |
-| 4 KiB writes, each synced | more | 1043 per second | 753 per second | −28% | 72% |
+| Space of the programs | less | 411 MiB | 276 MiB | −33% | 67% |
+| Programs, written | more | 670 MiB/s | 436 MiB/s | −35% | 65% |
+| Programs, first read | more | 1710 MiB/s | 1194 MiB/s | −30% | 70% |
+| Large file, written | more | 683 MiB/s | 474 MiB/s | −31% | 69% |
+| Large file, read | more | 1524 MiB/s | 1293 MiB/s | not clear | 85% |
+| CPU to write 1 GiB | less | 2.72 s | 3.61 s | +33% | 133% |
+| CPU to read 1 GiB | less | 1.52 s | 1.63 s | not clear | 107% |
+| 4 KiB random reads | more | 14062 per second | 13626 per second | not clear | 97% |
+| 4 KiB random writes | more | 5617 per second | 5354 per second | not clear | 95% |
+| 4 KiB read, median wait | less | 47 µs | 92 µs | +94% | 194% |
+| 4 KiB writes, each synced | more | 1109 per second | 933 per second | −16% | 84% |
 
 ## Two NVMe, the system
 
 | Measure | Better | One NVMe | Plain NixOS | monados | Against Plain NixOS | Share of one disk |
 | --- | --- | --- | --- | --- | --- | --- |
-| Space of the programs | less | 411 MiB | 411 MiB | 277 MiB | −33% | 67% |
-| Programs, written | more | 635 MiB/s | 485 MiB/s | 312 MiB/s | −36% | 49% |
-| Programs, first read | more | 911 MiB/s | 843 MiB/s | 750 MiB/s | −11% | 82% |
-| Large file, written | more | 789 MiB/s | 576 MiB/s | 431 MiB/s | not clear | 55% |
-| Large file, read | more | 798 MiB/s | 845 MiB/s | 809 MiB/s | not clear | 101% |
-| CPU to write 1 GiB | less | 2.63 s | 4.18 s | 6.08 s | not clear | 231% |
-| CPU to read 1 GiB | less | 2.35 s | 2.28 s | 2.88 s | +26% | 123% |
-| 4 KiB random reads | more | 12334 per second | 11182 per second | 9836 per second | not clear | 80% |
-| 4 KiB random writes | more | 5073 per second | 4620 per second | 4670 per second | not clear | 92% |
-| 4 KiB read, median wait | less | 53 µs | 53 µs | 91 µs | +71% | 171% |
-| 4 KiB writes, each synced | more | 1043 per second | 883 per second | 350 per second | −60% | 34% |
+| Space of the programs | less | 411 MiB | 411 MiB | 276 MiB | −33% | 67% |
+| Programs, written | more | 670 MiB/s | 535 MiB/s | 407 MiB/s | −24% | 61% |
+| Programs, first read | more | 1710 MiB/s | 1612 MiB/s | 1259 MiB/s | −22% | 74% |
+| Large file, written | more | 683 MiB/s | 642 MiB/s | 490 MiB/s | not clear | 72% |
+| Large file, read | more | 1524 MiB/s | 1469 MiB/s | 1364 MiB/s | not clear | 89% |
+| CPU to write 1 GiB | less | 2.72 s | 3.61 s | 4.89 s | not clear | 180% |
+| CPU to read 1 GiB | less | 1.52 s | 1.54 s | 1.68 s | not clear | 111% |
+| 4 KiB random reads | more | 14062 per second | 13457 per second | 13813 per second | not clear | 98% |
+| 4 KiB random writes | more | 5617 per second | 5392 per second | 5813 per second | not clear | 103% |
+| 4 KiB read, median wait | less | 47 µs | 47 µs | 93 µs | +96% | 196% |
+| 4 KiB writes, each synced | more | 1109 per second | 1054 per second | 773 per second | −27% | 70% |
 
 ## Two NVMe, the fast data
 
 | Measure | Better | One NVMe | Plain NixOS | monados | Against Plain NixOS | Share of one disk |
 | --- | --- | --- | --- | --- | --- | --- |
-| Large file, written | more | 789 MiB/s | 664 MiB/s | 717 MiB/s | not clear | 91% |
-| Large file, read | more | 798 MiB/s | 867 MiB/s | 738 MiB/s | −15% | 92% |
-| CPU to write 1 GiB | less | 2.63 s | 4.14 s | 3.35 s | −19% | 127% |
-| CPU to read 1 GiB | less | 2.35 s | 2.23 s | 2.22 s | not clear | 94% |
-| 4 KiB random reads | more | 12334 per second | 11449 per second | 10965 per second | not clear | 89% |
-| 4 KiB random writes | more | 5073 per second | 4529 per second | 4445 per second | not clear | 88% |
-| 4 KiB read, median wait | less | 53 µs | 54 µs | 52 µs | not clear | 99% |
-| 4 KiB writes, each synced | more | 1043 per second | 865 per second | 997 per second | +15% | 95% |
+| Large file, written | more | 683 MiB/s | 604 MiB/s | 650 MiB/s | not clear | 95% |
+| Large file, read | more | 1524 MiB/s | 1670 MiB/s | 1209 MiB/s | −28% | 79% |
+| CPU to write 1 GiB | less | 2.72 s | 3.94 s | 3.02 s | −23% | 111% |
+| CPU to read 1 GiB | less | 1.52 s | 1.46 s | 1.29 s | not clear | 85% |
+| 4 KiB random reads | more | 14062 per second | 14553 per second | 14520 per second | not clear | 103% |
+| 4 KiB random writes | more | 5617 per second | 5136 per second | 5318 per second | not clear | 95% |
+| 4 KiB read, median wait | less | 47 µs | 48 µs | 47 µs | not clear | 99% |
+| 4 KiB writes, each synced | more | 1109 per second | 1018 per second | 1096 per second | not clear | 99% |
 
 ## One NVMe and its partner, an HDD
 
 | Measure | Better | One HDD | Plain NixOS | monados | Against Plain NixOS | Share of one disk |
 | --- | --- | --- | --- | --- | --- | --- |
-| Space of the programs | less | 411 MiB | 411 MiB | 277 MiB | −33% | 67% |
-| Programs, written | more | 120 MiB/s | 111 MiB/s | 52 MiB/s | −53% | 43% |
-| Programs, first read | more | 191 MiB/s | 790 MiB/s | 701 MiB/s | not clear | 366% |
-| Large file, written | more | 162 MiB/s | 137 MiB/s | 50 MiB/s | −63% | 31% |
-| Large file, read | more | 194 MiB/s | 799 MiB/s | 861 MiB/s | not clear | 444% |
-| CPU to write 1 GiB | less | 3.87 s | 8.13 s | 10 s | +27% | 267% |
-| CPU to read 1 GiB | less | 3.68 s | 2.41 s | 2.71 s | +12% | 74% |
-| 4 KiB random reads | more | 108 per second | 11131 per second | 10241 per second | not clear | 9510% |
-| 4 KiB random writes | more | 123 per second | 122 per second | 4718 per second | +3764% | 3849% |
-| 4 KiB read, median wait | less | 7963 µs | 53 µs | 89 µs | +67% | 1% |
-| 4 KiB writes, each synced | more | 27 per second | 24 per second | 40 per second | +63% | 148% |
+| Space of the programs | less | 411 MiB | 411 MiB | 276 MiB | −33% | 67% |
+| Programs, written | more | 87 MiB/s | 86 MiB/s | 53 MiB/s | −38% | 60% |
+| Programs, first read | more | 197 MiB/s | 1705 MiB/s | 1294 MiB/s | −24% | 656% |
+| Large file, written | more | 161 MiB/s | 148 MiB/s | 57 MiB/s | −61% | 36% |
+| Large file, read | more | 198 MiB/s | 1499 MiB/s | 1391 MiB/s | not clear | 704% |
+| CPU to write 1 GiB | less | 2.53 s | 3.10 s | 4.20 s | +35% | 166% |
+| CPU to read 1 GiB | less | 1.27 s | 1.52 s | 1.61 s | not clear | 127% |
+| 4 KiB random reads | more | 108 per second | 14631 per second | 14389 per second | not clear | 13354% |
+| 4 KiB random writes | more | 123 per second | 123 per second | 5979 per second | +4780% | 4871% |
+| 4 KiB read, median wait | less | 7897 µs | 46 µs | 90 µs | +93% | 1% |
+| 4 KiB writes, each synced | more | 30 per second | 23 per second | 40 per second | +74% | 133% |
 
 ## Three HDDs, the large data
 
 | Measure | Better | One HDD | Plain NixOS | monados | Against Plain NixOS | Share of one disk |
 | --- | --- | --- | --- | --- | --- | --- |
-| Large file, written | more | 162 MiB/s | 75 MiB/s | 83 MiB/s | not clear | 51% |
-| Large file, read | more | 194 MiB/s | 187 MiB/s | 194 MiB/s | not clear | 100% |
-| CPU to write 1 GiB | less | 3.87 s | 14 s | 15 s | not clear | 383% |
-| CPU to read 1 GiB | less | 3.68 s | 3.88 s | 3.29 s | not clear | 89% |
-| 4 KiB random reads | more | 108 per second | 107 per second | 94 per second | −12% | 87% |
+| Large file, written | more | 161 MiB/s | 95 MiB/s | 89 MiB/s | not clear | 55% |
+| Large file, read | more | 198 MiB/s | 197 MiB/s | 204 MiB/s | not clear | 103% |
+| CPU to write 1 GiB | less | 2.53 s | 3.72 s | 3.34 s | −10% | 132% |
+| CPU to read 1 GiB | less | 1.27 s | 1.25 s | 1.05 s | −16% | 83% |
+| 4 KiB random reads | more | 108 per second | 108 per second | 123 per second | not clear | 114% |
 | 4 KiB random writes | more | 123 per second | 123 per second | 123 per second | not clear | 100% |
-| 4 KiB read, median wait | less | 7963 µs | 7963 µs | 7897 µs | not clear | 99% |
-| 4 KiB writes, each synced | more | 27 per second | 35 per second | 34 per second | not clear | 126% |
+| 4 KiB read, median wait | less | 7897 µs | 7897 µs | 7897 µs | not clear | 100% |
+| 4 KiB writes, each synced | more | 30 per second | 41 per second | 40 per second | not clear | 134% |
 
 ## Losses
 
@@ -101,28 +103,24 @@ programs take more than 80% of the space they take on plain NixOS. On a
 processor whose generation has too few runs to set its limits, it fails only on
 that space.
 
-- Speed not judged: CPU family 6, model 106, has fewer than the 3 runs that set its limits
-- One NVMe: Programs, written, −39%: not judged: the programs take about half the space, and a second disk of any kind joins with no reformat
-- One NVMe: Large file, written, −50%: not judged: a second disk of any kind joins with no reformat
-- One NVMe: CPU to write 1 GiB, +71%: not judged: a second disk of any kind joins with no reformat
-- One NVMe: 4 KiB random reads, −17%: not judged: a second disk of any kind joins with no reformat
-- One NVMe: 4 KiB random writes, −14%: not judged: a second disk of any kind joins with no reformat
-- One NVMe: 4 KiB read, median wait, +77%: not judged: a second disk of any kind joins with no reformat
-- One NVMe: 4 KiB writes, each synced, −28%: not judged, past the common limit, 75%: a second disk of any kind joins with no reformat
-- Two NVMe, the system: Programs, written, −36%: not judged, past the common limit, 65%: the programs take about half the space, and a bad block is repaired from the other copy
-- Two NVMe, the system: Programs, first read, −11%: not judged: a bad block is repaired from the other copy
-- Two NVMe, the system: CPU to read 1 GiB, +26%: not judged: a bad block is repaired from the other copy
-- Two NVMe, the system: 4 KiB read, median wait, +71%: not judged: a bad block is repaired from the other copy
-- Two NVMe, the system: 4 KiB writes, each synced, −60%: not judged, past the common limit, 50%: a bad block is repaired from the other copy
-- Two NVMe, the fast data: Large file, read, −15%: not judged: a reading varies this much, and no setting of ours explains it
-- One NVMe and its partner, an HDD: Programs, written, −53%: not judged: the programs take about half the space, and the journal writes each block twice, and a bad block is repaired from the other copy
-- One NVMe and its partner, an HDD: Large file, written, −63%: not judged: the journal writes each block twice, and a bad block is repaired from the other copy
-- One NVMe and its partner, an HDD: CPU to write 1 GiB, +27%: not judged: a bad block is repaired from the other copy
-- One NVMe and its partner, an HDD: CPU to read 1 GiB, +12%: not judged: a bad block is repaired from the other copy
-- One NVMe and its partner, an HDD: 4 KiB read, median wait, +67%: not judged: a bad block is repaired from the other copy
-- Three HDDs, the large data: 4 KiB random reads, −12%: not judged: longer checksums are read once: with time the loss goes
+- One NVMe: Programs, written, −35%: the programs take about half the space, and a second disk of any kind joins with no reformat
+- One NVMe: Programs, first read, −30%: a second disk of any kind joins with no reformat
+- One NVMe: Large file, written, −31%: a second disk of any kind joins with no reformat
+- One NVMe: CPU to write 1 GiB, +33%: a second disk of any kind joins with no reformat
+- One NVMe: 4 KiB read, median wait, +94%: a second disk of any kind joins with no reformat
+- One NVMe: 4 KiB writes, each synced, −16%: within its limit, 75% of the speed of plain NixOS, the common one: a second disk of any kind joins with no reformat
+- Two NVMe, the system: Programs, written, −24%: within its limit, 65% of the speed of plain NixOS, the common one: the programs take about half the space, and a bad block is repaired from the other copy
+- Two NVMe, the system: Programs, first read, −22%: a bad block is repaired from the other copy
+- Two NVMe, the system: 4 KiB read, median wait, +96%: a bad block is repaired from the other copy
+- Two NVMe, the system: 4 KiB writes, each synced, −27%: within its limit, 50% of the speed of plain NixOS, the common one: a bad block is repaired from the other copy
+- Two NVMe, the fast data: Large file, read, −28%: a reading varies this much, and no setting of ours explains it
+- One NVMe and its partner, an HDD: Programs, written, −38%: the programs take about half the space, and the journal writes each block twice, and a bad block is repaired from the other copy
+- One NVMe and its partner, an HDD: Programs, first read, −24%: a bad block is repaired from the other copy
+- One NVMe and its partner, an HDD: Large file, written, −61%: the journal writes each block twice, and a bad block is repaired from the other copy
+- One NVMe and its partner, an HDD: CPU to write 1 GiB, +35%: a bad block is repaired from the other copy
+- One NVMe and its partner, an HDD: 4 KiB read, median wait, +93%: a bad block is repaired from the other copy
 
-Versions: Linux 6.18.71, NixOS 27.05.20261228.c4761e9, btrfs-progs 7.3, cryptsetup 2.8.9, mdadm 4.6.
+Versions: Firefox written 162.0.2, Linux 6.18.71, NixOS 27.05.20261229.0a961f2, btrfs-progs 7.3, cryptsetup 2.8.9, machines e46825de310e, mdadm 4.6, measures 8332a8f2ee5c.
 
 ## History
 
@@ -138,6 +136,27 @@ A run out of a limit gets an entry too, when the one before is within them or
 when it differs, and no run is ever compared with it: each stands against the
 last one within the limits. A loss of speed within them is told to nobody:
 monadOS Compare measures one that is suspected.
+
+### 2027-01-01, `c2b199a6431c`
+
+Measured on `AMD EPYC 9V45 96-Core Processor` and not on `Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz`: the speeds are not compared.
+
+Ruler:
+
+- measures from `0aa6684370ca` to `8332a8f2ee5c`
+- machines set to `e46825de310e`
+
+Settings:
+
+- `format` without `udevadm settle --timeout=120`, with `wipefs --all /dev/disk/by-id/nvme-0-part1 /dev/disk/by-id/nvme-0-part2 /dev/disk/by-id/nvme-0-part3` (One NVMe)
+- `format` without `udevadm settle --timeout=120`, without `udevadm settle --timeout=120`, with `wipefs --all /dev/disk/by-id/nvme-0-part1 /dev/disk/by-id/nvme-0-part2 /dev/disk/by-id/nvme-0-part3`, with `wipefs --all /dev/disk/by-id/nvme-1-part1 /dev/disk/by-id/nvme-1-part2 /dev/disk/by-id/nvme-1-part3` (Two NVMe, the system, Two NVMe, the fast data)
+- `format` without `udevadm settle --timeout=120`, without `udevadm settle --timeout=120`, without `udevadm settle --timeout=120`, without `udevadm settle --timeout=120`, with `wipefs --all /dev/disk/by-id/nvme-0-part1 /dev/disk/by-id/nvme-0-part2 /dev/disk/by-id/nvme-0-part3`, with `wipefs --all /dev/disk/by-id/virtio-hdd-0-part1 /dev/disk/by-id/virtio-hdd-0-part2 /dev/disk/by-id/virtio-hdd-0-part3 /dev/disk/by-id/virtio-hdd-0-part4`, with `wipefs --all /dev/disk/by-id/virtio-hdd-1-part1 /dev/disk/by-id/virtio-hdd-1-part2 /dev/disk/by-id/virtio-hdd-1-part3`, with `wipefs --all /dev/disk/by-id/virtio-hdd-2-part1 /dev/disk/by-id/virtio-hdd-2-part2 /dev/disk/by-id/virtio-hdd-2-part3` (One NVMe and its partner, an HDD, Three HDDs, the large data)
+
+Versions:
+
+- NixOS from `27.05.20261228.c4761e9` to `27.05.20261229.0a961f2`
+
+The ruler changed: nothing here is called better or worse.
 
 ### 2026-12-30, `4557a01fce27`
 
