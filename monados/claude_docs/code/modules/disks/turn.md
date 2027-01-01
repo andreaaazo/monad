@@ -9,6 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 A restart during a copy cuts it, and an update may restart the server: so `join`, `replace`,
 `keep` and `stick` never run together, nor with a switch. The second stops at once (65) and names the first, by
 `program/internal/turn`.
+It names it by the words that started it, the program without its path: a wrapper in a shell, as ours is, or a unit starts one by its whole path.
 
 ## The two locks
 

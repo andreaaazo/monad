@@ -35,12 +35,12 @@ func TestTheSecondStopsAndNamesTheFirst(t *testing.T) {
 	for held, test := range map[string][3]string{
 		changes: {
 			"/bin/monad-disks\x00join\x00/disk/b\x00",
-			"process 812 (/bin/monad-disks join /disk/b)",
-			"process 812 (/bin/monad-disks join /disk/b)",
+			"process 812 (monad-disks join /disk/b)",
+			"process 812 (monad-disks join /disk/b)",
 		},
 		switches: {
 			"/bin/switch-to-configuration\x00\x1btest\x00",
-			"process 812 (/bin/switch-to-configuration  test)", "",
+			"process 812 (switch-to-configuration  test)", "",
 		},
 	} {
 		root := t.TempDir()
