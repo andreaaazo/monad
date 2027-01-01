@@ -25,7 +25,7 @@ the whole journal in RAM, a spare too. By itself the kernel takes 64 MiB. Analys
 
 ## Options
 
-CI, simulated disks. Speeds against 64 MiB.
+CI, the layers alone. Speeds against 64 MiB.
 
 | Journal | Cuts with a fault, of 40 | Two legs of one slow disk open again, by btrfs | RAM of 2, 4, 8 legs, MiB | Large file on two NVMe | With a hard disk as partner: both legs, its leg alone |
 | --- | --- | --- | --- | --- | --- |
@@ -33,8 +33,7 @@ CI, simulated disks. Speeds against 64 MiB.
 | 32 | 0 | not run | 62, 123, 246 | +6% | +5%, −11% |
 | 16 | 0 | 6-8 s | 32, 64, 129 | +11% | −14%, not run |
 | 8 | 0 | 3-4 s | 17, 34, 68 | +2% | −35%, −43% |
-| 4 | 0 | 2-3 s | 9, 18, 35 | +2% | −43%, not run |
-| A bitmap in its place | a torn block passes for good | not run | 130, 260, 520 | not run | not run |
+| A bitmap | a torn block passes | not run | 130, 260, 520 | not run | not run |
 
 ## Decision
 
@@ -48,16 +47,16 @@ CI, simulated disks. Speeds against 64 MiB.
 
 | Option | Loses on | Evidence | Would win if |
 | --- | --- | --- | --- |
-| 64, 32, 16 everywhere | 2 | 292 MiB at 16 on eight disks | – |
-| 8 everywhere | 3 | the two limits | no partner were a hard disk |
-| 64 on that leg | 2 | past 256 from three disks (computed) | a real disk needs it |
-| Bitmap | 1, 2 | a torn block passes | – |
+| 64, 32, 16 everywhere | 2 | 292 MiB at 16 | – |
+| 8 everywhere | 3 | the two limits | no partner were an HDD |
+| 64 on that leg | 2 | past 256 from three disks | a real disk needs it |
+| Bitmap | 1 | – | – |
 
 ## Risks
 
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
-| A real hard disk loses more, by its seeks | a larger journal there, with the server on | `disks-partner` |
+| A real hard disk loses more | a larger journal there | `disks-partner` |
 
 ## Confirmation
 
@@ -69,8 +68,9 @@ CI, simulated disks. Speeds against 64 MiB.
 
 ## Consequences
 
-- With a hard disk as partner the role takes 250 MiB with six disks, 259 with seven, 267 with eight: past its 256
-  (computed).
+- With a hard disk as partner the role takes 259 MiB with seven disks, 267 with eight: past its 256 (computed).
+- Against today: 3% fewer synced writes on the system, whose limit goes from 0.60 to 0.55; a large file
+  6% slower on one NVMe (2% by the layers: the ranges overlap). With no read queue a small read waits a fifth less.
 
 ## Revisit when
 
