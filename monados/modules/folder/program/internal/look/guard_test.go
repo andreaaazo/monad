@@ -45,7 +45,7 @@ func TestAFloodIsReadInPieces(t *testing.T) {
 	// The first look reads one more, the last: by whose word the devices are.
 	left := bed.gets("refs/devices/desk", "^"+shared) - some
 	for range 2 {
-		said := bed.looks()
+		said := others(bed.looks())
 		if !slices.Equal(says(said), []string{
 			fmt.Sprintf("Still reading what desk gave: %d changes are left", left),
 		}) || said[0].Kind != notice.Reading || bed.is(thief) || !bed.is("devices/desk.json") {
@@ -80,8 +80,8 @@ func TestAFolderThatIsFullEmptiesOnceTheThiefIsOut(t *testing.T) {
 		said := bed.looks()
 		if !slices.Equal(says(said), []string{fmt.Sprintf("Nothing more is taken from desk: with "+
 			"it the folder would hold %d changes, more than 30, and thief made %d of them. If you "+
-			"did not, thief is in other hands: put it out. Type in the folder: git rm "+
-			"devices/thief.json && git commit --message 'thief is out'", count, theirs)}) ||
+			"did not, thief is in other hands. Type: sudo monad-folder put-out thief",
+			count, theirs)}) ||
 			said[0].Kind != notice.Refused || !bed.is(thief) || bed.is("people/bob/notes") {
 			t.Fatalf("%d by hand: it says %+v", theirs, said)
 		}
@@ -115,7 +115,7 @@ func TestALookThatEndedNamesWhatItRead(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		said := bed.looks()
+		said := others(bed.looks())
 		if !slices.Equal(says(said), []string{ended}) || said[0].Kind != notice.Refused ||
 			bed.holds(person, "k1 = 9") || bed.is(thief) != (also != "") {
 			t.Fatalf("%q: the thief is in %v: %+v", also, bed.is(thief), said)

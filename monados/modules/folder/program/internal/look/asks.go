@@ -24,6 +24,9 @@ import (
 )
 
 const (
+	// Each person has a folder here.
+	people = "people/"
+
 	commits = "git commit --all --message '<why>'"
 	writes  = "write"
 
@@ -191,7 +194,7 @@ func owners(files []string) []string {
 		}
 		if device.Name(file) != "" {
 			what = file
-		} else if !strings.HasPrefix(what, "hosts/") && !strings.HasPrefix(what, "people/") {
+		} else if !strings.HasPrefix(what, "hosts/") && !strings.HasPrefix(what, people) {
 			continue
 		}
 		if !slices.Contains(found, what) {
