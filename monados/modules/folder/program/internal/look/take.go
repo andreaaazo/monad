@@ -55,6 +55,8 @@ type gift struct {
 	signs   func(ctx context.Context) (string, error)
 	state   string
 	parents []string
+	// Whole says that the state holds what the owner is writing too, as they approved it.
+	whole bool
 }
 
 // nexts is how a look finds what the folder gets from another device, or nothing.
@@ -129,9 +131,8 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 
 		return halts(stopped)
 	}
-	failed := look.came(ctx, taking.now.tips.Shared, change)
 	here, err := look.History.Here(ctx)
-	if err = errors.Join(failed, err); err != nil {
+	if err != nil {
 		return halts(err)
 	}
 
@@ -156,9 +157,8 @@ func (look *Look) comes(taking *taking, says string) {
 	}
 }
 
-// fits refuses a change with which a machine does not evaluate, that has not this machine,
-// that a newer monadOS wrote, with more devices than a person has, or with a link or a name, which
-// no
+// fits refuses a change with which a machine does not evaluate, that has not this machine, that
+// a newer monadOS wrote, with more devices than a person has, or with a link or a name, which no
 // device may give.
 func (look *Look) fits(ctx context.Context, seen *looked, from, next string) error {
 	strange, why, err := look.History.Strange(ctx, next)
@@ -176,7 +176,7 @@ func (look *Look) fits(ctx context.Context, seen *looked, from, next string) err
 		return stays(notice.Broken, from, err.Error())
 	}
 	made, err := look.judged(ctx, seen, next)
-	if errors.Is(err, judge.ErrFetch) {
+	if judge.IsLater(err) {
 		return stays(notice.Unjudged, from, err.Error())
 	}
 	if err != nil {
@@ -551,7 +551,7 @@ func (look *Look) twins(ctx context.Context, one, other string) (bool, error) {
 // under is what the folder holds once it has a gift under the edit of the owner.
 func (look *Look) under(ctx context.Context, taking *taking, gift *gift) (string, error) {
 	now := taking.now
-	if len(now.files) == 0 || now.tips.Shared == "" {
+	if gift.whole || len(now.files) == 0 || now.tips.Shared == "" {
 		return gift.state, nil
 	}
 	edit, err := look.History.Draft(ctx, now.here, now.tips.Shared)

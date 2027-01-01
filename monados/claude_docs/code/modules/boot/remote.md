@@ -83,6 +83,7 @@ release:
 ## Learned from the tools
 
 - The PC serves GitHub to itself, from files, with its own certificate.
+- A test's machine has no commit of nixpkgs (`nixos-test-base.nix`): `remote.nix` puts it back for `nixpkgs#age`.
 - No download: the server builds the paths that differ, their build inputs registered
   (`system.build.tools`). A slice turned on only there builds the world.
 - `systemctl show … | grep -q` fails on a true state (`tests.md`): use `--value`.

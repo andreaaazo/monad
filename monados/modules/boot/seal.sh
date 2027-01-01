@@ -262,18 +262,17 @@ replace() {
 from_store() {
   local -r file=${1}
   local -r name=${file##*/}
-  local -r list=${work}/found
-  local -a found
-  local base source
-  find "${store}" -mindepth 1 -maxdepth 1 -name "${name%%-*}-*" >"${list}" \
-    || die "${EX_SOFTWARE}" "find could not search ${store}"
-  mapfile -t found <"${list}"
-  ((${#found[@]} == 1)) || die "${EX_REFUSED}" "${file} comes from no single store path"
-  base=${found[0]##*/}
-  [[ ${name} == "${base}-"* ]] || die "${EX_REFUSED}" "${file} is not named after ${found[0]}"
-  source=${found[0]}/${name#"${base}-"}
-  [[ -f ${source} ]] || die "${EX_REFUSED}" "the store holds no ${source} for ${file}"
-  printf '%s' "${source}"
+  local base=${name} source
+  [[ ${name} == [0-9a-z]* ]] || die "${EX_REFUSED}" "${file} is not named after a path of ${store}"
+  while [[ ${base} == *-* ]]; do
+    base=${base%-*}
+    source=${store}/${base}/${name#"${base}-"}
+    if [[ -f ${source} ]]; then
+      printf '%s' "${source}"
+      return 0
+    fi
+  done
+  die "${EX_REFUSED}" "${store} holds no file that ${file} is a copy of"
 }
 
 restore() {

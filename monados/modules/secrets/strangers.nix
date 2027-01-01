@@ -11,7 +11,7 @@
 let
   secretFiles = import ./files.nix { inherit lib; };
 
-  hostKeys = map secretFiles.readKey (lib.filter builtins.pathExists keys);
+  hostKeys = map secretFiles.readKey (lib.filter secretFiles.holdsKey keys);
 
   listed =
     file:
@@ -21,7 +21,7 @@ let
 
   strangersOf =
     person:
-    lib.optionals (builtins.pathExists person.owner) (
+    lib.optionals (secretFiles.holdsKey person.owner) (
       map (file: {
         inherit file;
         keys = lib.subtractLists (hostKeys ++ [ (secretFiles.readKey person.owner) ]) (

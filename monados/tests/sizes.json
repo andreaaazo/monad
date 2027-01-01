@@ -43,9 +43,9 @@
   "workstation": {
     "mebibytes": 2641,
     "packages": {
-      "age": 23,
       "aws-lc": 10,
       "binutils": 37,
+      "bluez": 19,
       "boost": 16,
       "coreutils-full": 13,
       "ffmpeg-headless": 35,

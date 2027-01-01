@@ -5,8 +5,9 @@
 {
   buildGoModule,
   programs ? [ ],
+  stdenvNoCC,
 }:
-buildGoModule {
+buildGoModule.override { stdenv = stdenvNoCC; } {
   pname = "monad-guard";
   version = "1";
   src = ./.;

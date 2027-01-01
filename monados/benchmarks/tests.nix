@@ -59,6 +59,7 @@ in
         "server-script.nix"
         "wide.json"
         "wide.nix"
+        "without-a-role.nix"
       ];
     };
   };

@@ -110,10 +110,9 @@ func (arrival *Arrival) End(ctx context.Context) error {
 }
 
 // land brings each file from one state to another, and names those that the owner wrote
-// meanwhile. What came out of each place goes at the end alone, read once more: a program
-// that opened the file before may still be writing there. A folder that gives its place to a file
-// goes
-// before that one comes.
+// meanwhile. What came out of each place goes at the end alone, read once more: a program that
+// opened the file before may still be writing there. A folder that gives its place to a file
+// goes before that one comes.
 func (arrival *Arrival) land(ctx context.Context, from, until string) ([]string, error) {
 	moves, err := arrival.History.Moves(ctx, from, until)
 	if err != nil {

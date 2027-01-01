@@ -14,6 +14,7 @@ let
   inherit (config.monad.disks) server;
 
   inherit (import ./legs.nix { inherit config lib; })
+    alone
     check
     diskName
     disks
@@ -21,7 +22,6 @@ let
     formatting
     inSet
     integrity
-    isPartner
     keys
     large
     leg
@@ -118,24 +118,11 @@ let
     ];
 
   layout = {
-    inherit (server)
-      systemSize
-      partner
-      partnerSize
-      fastStack
-      stick
-      ;
+    inherit (server) stick;
     inherit stickSize;
     disks = map (disk: {
-      inherit (disk) device type set;
-      partitions = lib.genAttrs (
-        [
-          "esp"
-          "system"
-          "data"
-        ]
-        ++ lib.optional (isPartner disk) "partner"
-      ) (part: partition part disk);
+      inherit (disk) device;
+      partitions.esp = partition "esp" disk;
       table = table disk;
       format = steps disk;
       open = opens disk;
@@ -175,10 +162,8 @@ let
     apart = "/var/lib/${results}/apart";
     notes = config.monad.disks.startNotes;
   }
-  // lib.optionalAttrs (md && !server.alone) {
-    look = "/var/lib/${results}/look.json";
-  }
-  // lib.optionalAttrs (!server.alone) {
+  // lib.optionalAttrs (md && !alone) { look = "/var/lib/${results}/look.json"; }
+  // lib.optionalAttrs (!alone) {
     resume = {
       unit = "${renewing}.service";
       result = "/var/lib/${results}/replace.json";

@@ -183,11 +183,18 @@
     exit 1
   fi
 
+  mkdir "$store/i1x-initrd.lock" "$store/j1x-with-dashes"
+  echo whole >"$store/j1x-with-dashes/a-file-b"
   restored=$(copy restored)
   printf 'changed' >>"$restored/kernels/i1x-initrd-initrd"
   printf 'changed' | dd of="$restored/kernels/k1x-linux-bzImage" bs=1 seek=4096 conv=notrunc status=none
   install_grub "$restored" 1 remove
+  echo changed >"$restored/kernels/j1x-with-dashes-a-file-b"
   seal "$first_seal" "$restored" 1 files commit
+  if ! cmp --silent "$store/j1x-with-dashes/a-file-b" "$restored/kernels/j1x-with-dashes-a-file-b"; then
+    echo "files signed a changed file whose name holds dashes instead of the store's" >&2
+    exit 1
+  fi
   if ! cmp --silent "$store/i1x-initrd/initrd" "$restored/kernels/i1x-initrd-initrd"; then
     echo "files signed a changed initrd instead of the store's" >&2
     exit 1
@@ -244,6 +251,18 @@
   printf 'stray' >"$codes/kernels/zz-stray"
   printf '{}' >"$TMPDIR/empty.json"
   exits 1 --esp "$codes" --keys "$keys" --store "$store" files
+  exits 70 --esp "$codes" --keys "$keys" --store "$TMPDIR/none" files
+  cp "$store/k1x-linux/bzImage" "$store/x1x-evil-bzImage"
+  cp "$store/k1x-linux/bzImage" "$TMPDIR/x1x-evil-bzImage"
+  for name in .-x1x-evil-bzImage ..-x1x-evil-bzImage -x1x-evil-bzImage; do
+    dotted=$(copy "dotted-$name")
+    cp "$store/k1x-linux/bzImage" "$dotted/kernels/$name"
+    exits 1 --esp "$dotted" --keys "$keys" --store "$store" files
+    if [[ -e $dotted/kernels/$name.sig ]] || pe "$dotted/kernels/$name"; then
+      echo "files signed kernels/$name, which comes from no store path" >&2
+      exit 1
+    fi
+  done
   exits 65 --esp "$codes" --keys "$keys" --bootspec "$TMPDIR/empty.json" slot
   for flag in --esp --from --keys --store --bootspec --base --serial --label; do
     exits 64 "$flag"

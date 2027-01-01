@@ -96,9 +96,13 @@ func TestMissingCountsEachPartOnce(t *testing.T) {
 func TestMissingTellsOneSetFromAnother(t *testing.T) {
 	t.Parallel()
 
-	said := sets{askBtrfsOf + "sda1": superOf("P1", 2), askBtrfsOf + "sda2": superOf("P2", 3)}
+	said := sets{
+		askBtrfsOf + "sda1": superOf("P1", 2), askBtrfsOf + "sda2": superOf("P2", 3),
+		askBtrfsOf + "sda4": superOf("P4", 1),
+	}
 	disk := Disk{Details: &Details{Members: []Member{
 		{Device: "/dev/sda1", Format: partOfBtrfs, Set: "btrfs B1", Title: "ONE"},
+		{Device: "/dev/sda4", Format: partOfBtrfs, Set: "btrfs B4"},
 		{Device: "/dev/sda2", Format: partOfBtrfs, Set: "btrfs B2"},
 		{Device: "/dev/sda3", Format: volumeOfLVM, Set: volumeOfLVM + " "},
 	}}}

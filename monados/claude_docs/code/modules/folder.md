@@ -9,24 +9,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The history of `monad.nix.repository`, the owner's folder, so that their devices can keep it alike (ADR 0234). The design:
 `claude_docs/reports/designs/2026-12-31-the-folder-kept-alike.md`.
 
-Parts, in `claude_docs/code/modules/folder/`: `program.md`, what a look does; `joining.md`, what it takes from another device; `arriving.md`,
-how that gets in; `choosing.md`, what it asks; `meet.md`, how two devices meet; `carry.md`, how a server carries the folder; `let-in.md`, how
-a new one comes in; `put-out.md`, how one goes out; `builds.md`, why none takes the builds of another; `terminal.md`; `stick.md`; `restore.md`.
+Parts, in `claude_docs/code/modules/folder/`: `program.md`, what a look does; `joining.md`, what it takes from another device;
+`arriving.md`, how that gets in; `choosing.md`, what it asks; `meet.md`, how two devices meet; `carry.md`, how a server carries the folder;
+`came.md`, what a terminal says of each device; `let-in.md`, how a new one comes in; `put-out.md`, `tree.md`, how one goes out; `builds.md`,
+why none takes the builds of another; `terminal.md`; `stick.md`; `restore.md`.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
-| `options.nix` | the switch; the read-only places of the key and of the state |
-| `key.nix` | the key of the device, and the agent that signs with it |
-| `look.nix` | the look: its unit, when it starts, its settings, the assertions |
+| `options.nix` | the switch; the read-only places of key and state |
+| `key.nix` | the device's key, the agent that signs |
+| `look.nix` | the look: unit, start, settings, assertions |
 | `terminal.nix`, `terminal-test.nix` | what each new terminal says |
 | `tunnel-key.nix`, `meet.nix`, `wire.nix`, `devices.nix` | how it meets the other devices |
-| `enter.nix`, `guest.nix` | the command of the owner, and how a new device comes in |
+| `enter.nix`, `guest.nix` | the owner's command, and how a new device comes in |
 | `confined.nix` | what no unit may do |
+| `age.nix` | `age` and `age-keygen` alone, copied: nixpkgs has no smaller output |
 | `program/` | `program.md` |
 | `tests.nix`, `scripts-test.nix` | the unit tests |
-| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a look killed, a power cut; `folder-meet`, a stranger, a choice; `folder-let-in`, a new PC; `folder-put-out`, a lost one; `folder-carry`, a server |
+| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a kill, a power cut; `folder-meet`, a stranger, a choice; `folder-let-in`, a new PC; `folder-put-out`, a theft; `folder-carry`, a server |
 
 ## How it works
 
