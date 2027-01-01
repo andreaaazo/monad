@@ -39,7 +39,6 @@ const (
 	exitFailure = 1
 	exitUsage   = 64
 	files       = 0o600
-	heldFile    = "held"
 	holds       = 300_000
 	letsIn      = "let-in"
 	longest     = 9 * time.Minute
@@ -256,7 +255,7 @@ func (given *settings) holding(
 	ctx context.Context,
 	does func(one *look.Look) error,
 ) (err error) {
-	release, err := place.Hold(filepath.Join(given.State, heldFile))
+	release, err := place.Hold(filepath.Join(given.State, history.Held))
 	if err != nil {
 		return err
 	}
