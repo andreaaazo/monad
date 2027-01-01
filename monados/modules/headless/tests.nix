@@ -29,6 +29,15 @@
     };
   };
 
+  testReadsNoFontsOnAServer = {
+    expr = onEachRole (config: config.environment.etc ? fonts);
+    expected = {
+      cloud = false;
+      server = false;
+      workstation = true;
+    };
+  };
+
   testTurnsNothingOnForAPerson = {
     expr =
       map

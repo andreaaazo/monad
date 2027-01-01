@@ -57,12 +57,12 @@ What the layouts share, and the one of a workstation. Its parts:
 | `start.nix`, `arrays.nix` | `disks/server.md`: how it opens: its initrd, `mdadm.conf`, crypttab, the units that unlock |
 | `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
 | `home.nix` | `@home` mounted in the initrd, always |
-| `login.nix`, `greeting.nix`, `greeting-test.nix` | the state of a server's disks, to who enters: `claude_docs/code/modules/login.md` |
-| `crypttab.nix` | the bulk disk in `/etc/crypttab` |
+| `login.nix`, `greeting.nix`, `greeting-test.nix` | a server's disks, to who enters: `claude_docs/code/modules/login.md` |
+| `crypttab.nix` | the bulk disk's crypttab |
 | `missing.nix` | `disks/workstation.md` |
-| `unused.nix` | no bcache, which no layout has |
-| `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of disk cards |
-| `root.nix` | `/` emptied at every boot, always |
+| `unused.nix` | no bcache |
+| `initrd.nix`, `cards.nix` | the Adiantum modules, on demand; those of disk cards |
+| `root.nix` | `/` emptied at every boot |
 | `program/` | `disks/program.md` |
 | `tests/`, `arrays-test.nix` | the unit tests, a file a topic; `hosts.nix` holds the machines they share |
 | `vm-test/` | `machines.nix`: the workstation, on Adiantum with AES in the report; the others: the server, on AES |

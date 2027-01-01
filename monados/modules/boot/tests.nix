@@ -102,8 +102,8 @@ in
             "tpm-tis"
           ];
           tpmLater = [
-            "systemd-tpm2-setup.service"
             "systemd-tpm2-setup-early.service"
+            "systemd-tpm2-setup.service"
             "tpm2.target"
           ];
         };

@@ -4,6 +4,8 @@
 
 { config, lib, ... }: {
   config = lib.mkIf config.monad.headless.enable {
+    fonts.fontconfig.enable = false;
+
     hardware.facter.detected = {
       bluetooth.enable = false;
       camera.ipu6.enable = false;
