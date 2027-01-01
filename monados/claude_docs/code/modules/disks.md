@@ -181,7 +181,7 @@ What the layouts share, and the one of a workstation. Its parts:
   slow, now none); `disks-server` fills it, then runs a round unmeasured, and turns the order.
 - It fails past `LIMITS`, or under `AT_LEAST`: the random writes of a laptop (worst of 76 runs, 1.35), a
   game left whole, which its space hardly tells (simulated).
-- `task bench:disks-server`, 34-86 minutes: the server, by the clock of the processor (`benchmarks/clock.py`). An
+- `task bench:disks-server`, 32-99 minutes: the server, by the clock of the processor (`benchmarks/clock.py`). An
   HDD is throttled only while measured, and each LUKS has one quick key, that of the tests: `mkForce` drops the
   recovery one, always argon2. QEMU skips flushes: synced writes alone choose nothing.
 - It fails on programs not compressed, on the fast data no longer written with less CPU, or on a loss off or past its

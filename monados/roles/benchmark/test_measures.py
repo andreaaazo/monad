@@ -175,11 +175,28 @@ class BySshTest(unittest.TestCase):
         )
         self.assertEqual(
             [name for name, *_ in machine.mock_calls],
-            ["wait_for_unit", "succeed", "reboot"],
+            ["wait_for_unit", "succeed", "reboot", "fail"],
         )
         asked = client.succeed.call_args.args[0]
         self.assertIn("ssh -n alice@ours", asked)
         self.assertIn("!= old*", asked)
+
+    def test_a_start_that_waits_for_a_late_disk_is_no_start(self) -> None:
+        line = "monad-disks: waiting up to 90 seconds for by-id/disk-1."
+        for said, ended in ((line, 0), ("monad-disks: all there", 1)):
+            with TemporaryDirectory() as folder:
+                dmesg = Path(folder, "dmesg")
+                dmesg.write_text(
+                    f"#!/bin/sh\necho '{said}'\n", encoding="utf-8"
+                )
+                dmesg.chmod(0o700)
+                path = f"PATH={folder}:$PATH; {measures.WAITED} || exit 1"
+                try:
+                    in_bash(path)
+                    found = 0
+                except subprocess.CalledProcessError as error:
+                    found = error.returncode
+                self.assertEqual(found, ended)
 
     def test_the_loop_waits_for_another_start(self) -> None:
         with TemporaryDirectory() as folder:
