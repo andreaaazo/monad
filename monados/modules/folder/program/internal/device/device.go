@@ -27,18 +27,23 @@ const (
 var (
 	// ErrKey says that the key of a device is none.
 	ErrKey = errors.New("it is no Ed25519 public key")
+	// ErrOpens says that what opens for a device is no key.
+	ErrOpens = errors.New("it is no post-quantum key of age")
 	// ErrVersion says that a newer monadOS wrote the file.
 	ErrVersion = errors.New(
 		"this monadOS does not know its version: update this machine first",
 	)
 
-	key = regexp.MustCompile(`^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-P][A-Za-z0-9+/]{42}$`)
+	key   = regexp.MustCompile(`^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-P][A-Za-z0-9+/]{42}$`)
+	opens = regexp.MustCompile(`^age1pq1[0-9a-z]+$`)
 )
 
-// Device is one that may write the folder.
+// Device is one that may write the folder, or a stick, which only opens a copy of it.
 type Device struct {
-	// Signs is the public half of the key that signs its changes.
-	Signs   string `json:"signs"`
+	// Signs is the public half of the key that signs its changes: a stick has none.
+	Signs string `json:"signs,omitempty"`
+	// Opens is the public half of the key that opens the copies sealed for it, or none.
+	Opens   string `json:"opens,omitempty"`
 	Version int    `json:"version"`
 }
 
@@ -57,7 +62,10 @@ func Read(place string, content []byte) (*Device, error) {
 	if device.Version != version {
 		return nil, fmt.Errorf("%s has version %d: %w", place, device.Version, ErrVersion)
 	}
-	if !key.MatchString(device.Signs) {
+	if device.Opens != "" && !opens.MatchString(device.Opens) {
+		return nil, fmt.Errorf("%s, opens: %w", place, ErrOpens)
+	}
+	if !key.MatchString(device.Signs) && (device.Signs != "" || device.Opens == "") {
 		return nil, fmt.Errorf("%s, signs: %w", place, ErrKey)
 	}
 

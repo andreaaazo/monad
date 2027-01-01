@@ -5,6 +5,8 @@
 """Tests the copy of an owner's folder on a stick, and how it comes back."""
 
 import datetime as dt
+import hashlib
+import json
 import os
 import pty
 import re
@@ -13,6 +15,7 @@ import shlex
 import shutil
 import signal
 import subprocess
+import threading
 import time
 import unittest
 from functools import cache
@@ -35,12 +38,24 @@ STALE = "copied in another day\n"
 KEY = "-----BEGIN PRIVATE KEY-----"
 PROMPT = re.compile(rb"passphrase[^\r\n:]*:")
 LIMIT = 120
+UUID = "1A2B-3C4D"
+WITHOUT = "this folder does not know the key of this stick"
+STICK = "devices/stick-1a2b-3c4d.json"
 LARGE = "x" * (1 << 20)
 ONLY_BUILDS = """#!/usr/bin/env bash
 [[ " $* " == *' build '* ]] || exit 9
 exec '{}' "$@"
 """
-DISKS = {"ROOT": "/dev/a", "OWN": "/dev/b", "STICK": "systemd-1\n/dev/c"}
+DISKS = {
+    "ROOT": "/dev/a",
+    "OWN": "/dev/b",
+    "STICK": "systemd-1\n/dev/c",
+    "NAME": UUID,
+}
+LSBLK = """#!/usr/bin/env bash
+[[ $* == "--noheadings --nodeps --output UUID /dev/c" ]] || exit 9
+[[ -n ${NAME} ]] && echo "${NAME}"
+"""
 FINDMNT = """#!/usr/bin/env bash
 [[ $* == "--noheadings --nofsroot --output SOURCE --target "* ]] || exit 9
 case ${!#} in
@@ -63,8 +78,8 @@ FLAKE_MODULES = """{ copyOf, ... }: {
 }
 """
 STEPS = re.compile(
-    r"(?:(syncfs|fadvise64)\(\d+<[^>]*/a stick/"
-    r'|rename.*, "[^"]*(machines-[^"]*|copied)").*= 0$'
+    r"(?:(syncfs|fadvise64(?=.*DONTNEED))\(\d+<[^>]*/a stick/"
+    r'|rename.*, "[^"]*(machines[^"]*|stick-[^"]*|copied)").*= 0$'
     r'|execve\(.*"(--decrypt)"',
     re.MULTILINE,
 )
@@ -160,7 +175,7 @@ def started() -> tuple[Path, str]:
     return folder, run(*nix, "eval", "--raw", command, cwd=folder)
 
 
-class CopyTest(unittest.TestCase):
+class Copying(unittest.TestCase):
     def setUp(self) -> None:
         work = TemporaryDirectory()
         self.addCleanup(work.cleanup)
@@ -170,24 +185,28 @@ class CopyTest(unittest.TestCase):
         self.mark = self.folder / "copied"
         self.stick = self.work / "a stick"
         self.stick.mkdir()
-        day = dt.datetime.now(dt.UTC).astimezone().date().isoformat()
-        self.today = self.stick / f"machines-{day}.age"
+        self.day = dt.datetime.now(dt.UTC).astimezone().date().isoformat()
+        self.today = self.stick / f"machines-{self.day}.age"
+        self.key = self.stick / "machines.key.age"
         self.today.write_text("of this morning")
 
         self.nix, self.path = str(shutil.which("nix")), os.environ["PATH"]
+        (self.work / "temporary").mkdir()
         others = self.work / "bin"
         others.mkdir()
         for name in ("age", "nix", "sync", "tar"):
             (others / name).write_text("#!/bin/false\n")
             (others / name).chmod(0o755)
         (others / "nix").write_text(ONLY_BUILDS.format(self.nix))
-        (others / "findmnt").write_text(FINDMNT)
-        (others / "findmnt").chmod(0o755)
+        for name, stands in (("findmnt", FINDMNT), ("lsblk", LSBLK)):
+            (others / name).write_text(stands)
+            (others / name).chmod(0o755)
         settled = mock.patch.dict(
             os.environ,
             {
                 **DISKS,
                 "PATH": f"{others}:{self.path}",
+                "TMPDIR": str(self.work / "temporary"),
                 "TAR_OPTIONS": "--exclude=hosts",
             },
         )
@@ -236,7 +255,68 @@ class CopyTest(unittest.TestCase):
         self.assertEqual(before, held(self.work))
         return said
 
-    def test_the_command_of_the_guide_leaves_one_copy_and_its_mark(
+    def introduce(self) -> None:
+        self.ends(0, "The copy is whole")
+        self.today.write_text("of this morning")
+        self.mark.write_text(STALE, encoding="utf-8")
+
+    def unasked(
+        self, *, by: tuple[str | Path, ...] = (), status: int = 0
+    ) -> str:
+        ended = subprocess.run(
+            (*by, started()[1], self.stick),
+            capture_output=True,
+            check=False,
+            cwd=self.folder,
+            start_new_session=True,
+            stdin=subprocess.DEVNULL,
+            text=True,
+            timeout=LIMIT,
+        )
+        said = ended.stdout + ended.stderr
+        self.assertEqual(status, ended.returncode, said)
+        self.assertEqual([], list((self.work / "temporary").iterdir()))
+        self.assertNotIn("nter passphrase", said)
+        self.assertEqual(status != 0, self.mark.read_text("utf-8") == STALE)
+        return said
+
+    def stays(self, status: int, why: str, **how: object) -> None:
+        before = held(self.work)
+        self.assertIn(why, self.unasked(status=status, **how))
+        self.assertEqual(before, held(self.work))
+
+    def traced(self, copies: Callable[..., object]) -> list[str]:
+        trace = self.work / "trace"
+        by = (
+            *(pinned("strace^out") / "bin/strace", "--follow-forks"),
+            "--decode-fds=path",
+            "--trace=/^rename,execve,fadvise64,syncfs",
+            f"--output={trace}",
+        )
+        copies(by=by)
+        found = STEPS.findall(trace.read_text())
+        return ["".join(step) for step in found]
+
+    def opened(self, copy: Path, passphrase: str = TYPED) -> set[str]:
+        age, tar = pinned("age") / "bin/age", pinned("gnutar") / "bin/tar"
+        opens = (age, "--decrypt", "--identity", self.key, copy)
+        lists = f"{shlex.join(map(str, opens))} | TAR_OPTIONS= {tar} --list"
+        shell = ("bash", "-c", lists)
+        _, said = in_terminal(*shell, answers=(passphrase,), cwd=self.work)
+        return set(said.splitlines())
+
+    def drafts(self) -> list[Path]:
+        return list(self.stick.glob(".machines.*"))
+
+
+class CopyTest(Copying):
+    def expect_device(self) -> None:
+        device = json.loads((self.folder / STICK).read_text("utf-8"))
+        sums = hashlib.sha256(self.key.read_bytes()).hexdigest()
+        self.assertRegex(device.pop("opens"), r"^age1pq1[0-9a-z]{1950,}$")
+        self.assertEqual({"key": sums, "version": 1}, device)
+
+    def test_the_command_of_the_guide_gives_the_stick_a_key_and_a_copy(
         self,
     ) -> None:
         command = typed_in("Copy Your Folder to a Stick", "path:.#copy")
@@ -249,72 +329,63 @@ class CopyTest(unittest.TestCase):
             *shell, answers=(TYPED,) * 3, cwd=self.folder
         )
         self.assertEqual(0, status, said)
+        self.assertEqual(3, len(PROMPT.findall(said.encode())), said)
         self.assertIn(f"The copy is whole, in:\r\n  {self.today}\r\n", said)
         self.assertNotIn("older copy", said)
-        self.assertEqual([self.today], list(self.stick.iterdir()))
-        self.assertTrue(self.today.read_bytes().startswith(b"age-encryption"))
-        self.assertNotIn(HIDDEN.encode(), self.today.read_bytes())
+        self.assertEqual({self.today, self.key}, set(self.stick.iterdir()))
+        for file in (self.today, self.key):
+            sealed = file.read_bytes()
+            self.assertTrue(sealed.startswith(b"age-encryption.org/v1\n"))
+            self.assertNotIn(HIDDEN.encode(), sealed)
+        self.assertIn(b"-> scrypt ", self.key.read_bytes())
+        self.assertIn(b"-> mlkem768x25519 ", self.today.read_bytes())
         self.assertEqual(self.state(), self.mark.read_text("utf-8"))
-        after = held(self.folder)
-        self.assertEqual(before | {"copied": after["copied"]}, after)
 
-    def test_an_older_copy_is_named_to_be_deleted(self) -> None:
+        self.expect_device()
+        after = held(self.folder)
+        new = {name: after[name] for name in ("copied", "devices", STICK)}
+        self.assertEqual(before | new, after)
+
+    def test_an_older_copy_with_no_change_is_named_to_be_deleted(self) -> None:
         for month in (1, 2):
             (self.stick / f"machines-2026-0{month}-01.age").touch()
         said = self.ends(0, "brings back each key", "--", self.stick)
         removes = re.findall(r"^  (rm .*)\r$", said, re.MULTILINE)
         run("bash", "-c", "\n".join(removes))
-        self.assertEqual([self.today], list(self.stick.iterdir()))
-
-    def test_the_mark_comes_after_the_copy_is_on_its_disk(self) -> None:
-        trace = self.work / "trace"
-        traced = (
-            *(pinned("strace^out") / "bin/strace", "--follow-forks"),
-            *("--decode-fds=path", "--trace=/^rename,execve,fadvise64,syncfs"),
-            f"--output={trace}",
-        )
-        self.ends(0, "whole", by=traced)
-        steps = ["".join(step) for step in STEPS.findall(trace.read_text())]
-        reads = ["syncfs", "fadvise64", "--decrypt"]
-        kept = [self.today.name, "syncfs", "copied"]
-        self.assertEqual([*reads, *kept], steps)
+        self.assertEqual({self.today, self.key}, set(self.stick.iterdir()))
 
     def test_a_place_that_is_not_on_a_stick_is_refused(self) -> None:
-        for source, status, why in (
-            ("tmpfs", 73, "on a disk of this PC, or in its memory"),
-            (DISKS["OWN"], 73, "on a disk of this PC, or in its memory"),
-            (DISKS["ROOT"], 73, "on a disk of this PC, or in its memory"),
-            ("", 69, "findmnt, of util-linux, does not tell the disk of"),
+        for name, source, status, why in (
+            ("STICK", "tmpfs", 73, "on a disk of this PC, or in its memory"),
+            ("STICK", DISKS["OWN"], 73, "on a disk of this PC, or in its"),
+            ("STICK", DISKS["ROOT"], 73, "on a disk of this PC, or in its"),
+            ("STICK", "", 69, "findmnt, of util-linux, does not tell the disk"),
+            ("NAME", " ", 69, "lsblk, of util-linux, finds no UUID on"),
+            ("NAME", "", 69, "lsblk, of util-linux, does not tell the name"),
+            ("NAME", "../a", 69, "lsblk, of util-linux, finds no UUID"),
         ):
             with (
                 self.subTest(source),
-                mock.patch.dict(os.environ, {"STICK": source}),
+                mock.patch.dict(os.environ, {name: source}),
             ):
                 said = self.refuses(status, why)
                 self.assertNotIn("nter passphrase", said)
 
-    def test_a_passphrase_that_does_not_open_it_is_refused(self) -> None:
+    def test_a_passphrase_that_does_not_open_the_key_is_refused(self) -> None:
         wrong = (TYPED, TYPED, "other words")
         self.refuses(65, "the passphrase does not open it", answers=wrong)
         self.refuses(65, "didn't match", answers=wrong[1:])
 
-    def test_what_breaks_meanwhile_leaves_the_copy_from_before(self) -> None:
-        large = [self.write(f"people/{name}", LARGE) for name in "ab"]
-        before = held(self.stick)
-        for asked, why, breaks in (
-            (2, "Size differs", lambda: self.write("hosts/web/host.nix")),
-            (0, "is not read whole", lambda: [file.chmod(0) for file in large]),
-        ):
-            with self.subTest(why):
-                answers = (*(TYPED,) * asked, breaks, TYPED, TYPED)
-                said = self.ends(65, "no copy is made", answers=answers)
-                self.assertIn(why, said)
-                self.assertEqual(before, held(self.stick))
-        self.refuses(66, "grep cannot read every file of")
-        for file in large:
-            file.unlink()
+    def test_what_breaks_while_it_asks_makes_no_copy(self) -> None:
+        large = self.write("people/a", LARGE)
+        answers = (lambda: large.chmod(0), TYPED, TYPED)
+        self.ends(65, "is not read whole", answers=answers)
+        self.assertEqual("of this morning", self.today.read_text())
+        self.assertEqual([], self.drafts())
+        large.unlink()
+        self.key.unlink()
         goes = (TYPED, lambda: shutil.rmtree(self.stick))
-        self.ends(65, "no copy is made", answers=goes)
+        self.ends(65, "the stick gets no key", answers=goes)
 
     def test_a_machine_that_comes_meanwhile_is_told_by_the_mark(self) -> None:
         before = self.state()
@@ -322,15 +393,6 @@ class CopyTest(unittest.TestCase):
         self.ends(0, "whole", answers=comes)
         self.assertEqual(before, self.mark.read_text("utf-8"))
         self.assertNotEqual(before, self.state())
-
-    def test_a_stick_that_does_not_keep_the_copy_is_told(self) -> None:
-        by = (
-            *(pinned("strace^out") / "bin/strace", "--follow-forks"),
-            *("--inject=syncfs:error=EIO", f"--output={os.devnull}"),
-        )
-        self.refuses(73, "did not reach the stick", by=by)
-        by = (*by, f"--trace-path={self.today}")
-        self.ends(73, "may not have reached the stick", by=by)
 
     def test_a_stop_at_each_question_leaves_nothing(self) -> None:
         for asked, stop, status in (
@@ -342,17 +404,6 @@ class CopyTest(unittest.TestCase):
                 answers = (*(TYPED,) * asked, stop)
                 self.refuses(status, "nter passphrase", answers=answers)
 
-    def test_a_place_that_is_taken_is_told(self) -> None:
-        self.today.unlink()
-        self.today.mkdir()
-        self.refuses(73, f"cannot write: {self.today}")
-        self.today.rmdir()
-        self.mark.unlink()
-        note = self.write("copied/note", STALE)
-        with mock.patch.object(self, "mark", note):
-            self.ends(73, f"the copy is whole, in {self.today}, but")
-        self.assertEqual([], list(self.folder.glob(".copied.*")))
-
     def test_what_it_cannot_do_is_refused_before_it_asks(self) -> None:
         inside = self.folder / "hosts"
         linked = self.work / "linked"
@@ -361,17 +412,21 @@ class CopyTest(unittest.TestCase):
         locked.mkdir(mode=0o555)
         for status, why, *arguments in (
             (64, "found 0 arguments", "--"),
+            (64, "unknown option: --alone", "--alone"),
             (64, "found 2 arguments", self.stick, self.stick),
             (73, "no folder of a stick", self.work / "none"),
             (73, "no folder of a stick", self.today),
             (73, "stays out of the folder", "."),
             (73, "stays out of the folder", inside),
             (73, "stays out of the folder", linked),
-            (73, "the stick cannot be written", locked),
         ):
             with self.subTest(why, arguments=arguments):
                 said = self.refuses(status, why, *arguments)
                 self.assertNotIn("nter passphrase", said)
+        self.stick.chmod(0o555)
+        said = self.refuses(73, "the stick cannot be written")
+        self.assertNotIn("nter passphrase", said)
+        self.stick.chmod(0o755)
 
     def test_a_folder_that_is_not_the_one_of_an_owner_is_refused(self) -> None:
         flake, lock = self.folder / "flake.nix", self.folder / "flake.lock"
@@ -423,6 +478,124 @@ class CopyTest(unittest.TestCase):
                 )
                 self.assertEqual(bool(wanted), status == 0, said)
                 self.assertEqual(wanted | kept, held(Path(new)))
+
+
+class StickTest(Copying):
+    def test_a_stick_that_the_folder_knows_asks_nothing(self) -> None:
+        self.introduce()
+        known = held(self.folder / "devices")
+        self.write("hosts/new/host.nix", HIDDEN)
+        self.write("devices/desk.json", "{}")
+        self.unasked()
+        first = self.today.read_bytes()
+        listed = self.opened(self.today)
+        self.assertLessEqual(
+            {"./hosts/new/host.nix", f"./{STICK}", "./devices/desk.json"},
+            listed,
+        )
+        self.assertNotIn("./copied", listed)
+        self.assertNotIn("./flake.nix", self.opened(self.today, "other words"))
+
+        self.mark.write_text(STALE, encoding="utf-8")
+        self.ends(0, "The copy is whole", answers=())
+        self.assertNotEqual(first, self.today.read_bytes())
+        self.assertEqual(listed, self.opened(self.today))
+        (self.folder / "devices/desk.json").unlink()
+        self.assertEqual(known, held(self.folder / "devices"))
+
+    def test_with_no_terminal_it_gives_a_stick_no_key(self) -> None:
+        self.stays(66, WITHOUT)
+        self.introduce()
+        device, key = self.folder / STICK, self.key.read_bytes()
+        said = json.loads(device.read_text("utf-8"))
+        self.key.write_bytes(key[:-1] + bytes([key[-1] ^ 1]))
+        self.stays(66, WITHOUT)
+        self.key.unlink()
+        self.stays(66, WITHOUT)
+        self.key.write_bytes(key)
+        for text, why in (
+            (json.dumps(said | {"version": 2}), "a newer monad wrote"),
+            ("{", "does not read"),
+        ):
+            with self.subTest(why):
+                device.write_text(text, encoding="utf-8")
+                self.stays(65, why)
+                self.refuses(65, why, answers=())
+        device.unlink()
+        self.stays(66, WITHOUT)
+
+    def test_a_folder_learns_the_key_of_a_stick_by_its_passphrase(self) -> None:
+        self.introduce()
+        device = self.folder / STICK
+        known, key = device.read_bytes(), self.key.read_bytes()
+        device.unlink()
+        self.refuses(65, "the passphrase does not open", answers=("other",))
+        self.ends(0, "The copy is whole", answers=(TYPED,))
+        self.assertEqual(known, device.read_bytes())
+        self.assertEqual(key, self.key.read_bytes())
+        self.assertIn("./flake.nix", self.opened(self.today))
+
+    def test_what_breaks_meanwhile_leaves_the_copy_from_before(self) -> None:
+        self.introduce()
+        slow = "--inject=syncfs:delay_enter=3000000:when=1"
+        by = (
+            *(pinned("strace^out") / "bin/strace", "--follow-forks"),
+            *(slow, f"--output={os.devnull}"),
+        )
+        before = held(self.stick)
+
+        def changes() -> None:
+            end = time.monotonic() + LIMIT
+            while time.monotonic() < end:
+                if any(file.stat().st_size for file in self.drafts()):
+                    self.write("hosts/web/host.nix")
+                    return
+                time.sleep(0.01)
+
+        meanwhile = threading.Thread(target=changes)
+        meanwhile.start()
+        said = self.unasked(by=by, status=65)
+        meanwhile.join()
+        self.assertIn("Size differs", said)
+        self.assertIn("no copy is made", said)
+        self.assertEqual(before, held(self.stick))
+
+        locked = self.write("people/a", LARGE)
+        locked.chmod(0)
+        self.stays(66, "grep cannot read every file of")
+
+    def test_a_stick_that_does_not_keep_the_copy_is_told(self) -> None:
+        by = (
+            *(pinned("strace^out") / "bin/strace", "--follow-forks"),
+            *("--inject=syncfs:error=EIO", f"--output={os.devnull}"),
+        )
+        self.refuses(73, "did not reach the stick", by=by)
+        self.introduce()
+        self.stays(73, "did not reach the stick", by=by)
+        by = (*by, f"--trace-path={self.today}")
+        self.unasked(by=by, status=73)
+
+    def test_a_place_that_is_taken_is_told(self) -> None:
+        self.introduce()
+        self.today.unlink()
+        self.today.mkdir()
+        self.stays(73, f"cannot write: {self.today}")
+        self.today.rmdir()
+        self.mark.unlink()
+        note = self.write("copied/note", STALE)
+        with mock.patch.object(self, "mark", note):
+            said = self.unasked(status=73)
+        self.assertIn(f"the copy is whole, in {self.today}, but", said)
+        self.assertEqual([], list(self.folder.glob(".copied.*")))
+
+    def test_each_step_comes_after_the_one_before_is_on_the_stick(self) -> None:
+        reads = ["syncfs", "fadvise64", "--decrypt"]
+        sealed = [*reads, self.key.name, "syncfs", Path(STICK).name]
+        copied = [*reads, self.today.name, "syncfs", "copied"]
+        for wanted in ([*sealed, *copied], copied):
+            self.mark.write_text(STALE, encoding="utf-8")
+            steps = self.traced(lambda by: self.ends(0, "whole", by=by))
+            self.assertEqual(wanted, steps)
 
 
 if __name__ == "__main__":
