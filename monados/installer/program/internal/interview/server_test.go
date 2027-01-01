@@ -178,11 +178,11 @@ func TestCompleteAsksAgainForTheDisksThatDoNotHold(t *testing.T) {
 func TestCompleteStopsWhenItCannotSayWhatDoesNotHold(t *testing.T) {
 	t.Parallel()
 
-	human := &person{mute: errHosts}
+	human := &person{mute: errMute}
 	_, askErr := New(human, ready(serverDisksHere()), "27.05", nil, Others{}).
 		Complete(t.Context(), server(), hosted(written(24576, "hdd", mainLink)))
-	if !errors.Is(askErr, errHosts) || human.asked != nil {
-		t.Errorf("Complete() = %v after %q, want %v", askErr, human.asked, errHosts)
+	if !errors.Is(askErr, errMute) || human.asked != nil {
+		t.Errorf("Complete() = %v after %q, want %v", askErr, human.asked, errMute)
 	}
 }
 
@@ -257,7 +257,7 @@ func TestCompleteStopsAtWhatAServerLacksBeforeItAsksWhoEnters(t *testing.T) {
 		facts := ready(serverDisksHere())
 		facts.Wired = nil
 		_, askErr := New(human, facts, "27.05", nil, known("bob")).
-			Complete(t.Context(), tied(), trial.current)
+			Complete(t.Context(), everyRole(), trial.current)
 		if !errors.Is(askErr, errLacks) || !slices.Equal(human.asked, trial.asked) {
 			t.Errorf("%s: Complete() = %v after %q, want %v", name, askErr, human.asked, errLacks)
 		}

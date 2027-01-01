@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
-| `options.nix` | the schema: the switch, the repo on GitHub, the read-only place of the owner's folder |
+| `options.nix` | the schema: the switch, the read-only place of the owner's folder |
 | `cleanup.nix` | what is deleted, when, and what stays; the assertion that GRUB is the boot loader |
 | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
 | `part.nix` | `/etc/monad`, what the machine is built from: `claude_docs/code/modules/nix/part.md` |
@@ -65,7 +65,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `programs.nh.flake` is that folder, by `path:`: in a Git one Nix hides what is not added. `nh os switch` takes what
   changed in it, `--update` the newest release too: its lock follows `stable`, so releases alone, as the user wanted.
   `folder = false`, on servers, whose folder is their host alone: null, so `nh os switch` alone stops.
-- `monad.nix.origin` is read by the placeholder's check alone, until it leaves (ADR 0194).
 - How `stable` moves is in `claude_docs/topics/release.md`.
 - Nix remembers for an hour where the branch was (`tarball-ttl`): `--refresh` asks
   again.
