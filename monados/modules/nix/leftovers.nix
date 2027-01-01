@@ -54,24 +54,27 @@ in
         if [[ -n $flushed && $flushed == "$(${recorded})" ]]; then
           exit 0
         fi
-        nix-store --verify || true
         stop() {
+          rmdir /run/${once}
           echo "nothing is deleted: $1" >&2
           exit 1
         }
+        nix-store --check-validity \
+          || stop "the database of Nix does not open. What mends it: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole"
+        nix-store --verify || true
         for place in ${lib.escapeShellArgs data}; do
-          mountpoint --quiet "$place" || {
-            rmdir /run/${once}
-            stop "$place is not mounted, and may hold what keeps a path"
-          }
+          mountpoint --quiet "$place" \
+            || stop "$place is not mounted, and may hold what keeps a path"
         done
-        paths=$({
-          echo /run/booted-system /run/current-system
-          find ${state}/gcroots ${state}/profiles -path ${state}/gcroots/auto -prune -o -type l -lname '/nix/store/*' -print
-        } | xargs nix-store --query --requisites | sort --unique) \
-          || stop "Nix no longer knows a version of the system, named above. What brings it back: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#when-something-goes-wrong"
-        xargs ls --directory <<<"$paths" >/dev/null \
-          || stop "a version of the system is not whole on the disk. To mend it, run sudo nix-store --verify --check-contents --repair, then restart"
+        kept=$(find ${state}/gcroots ${state}/profiles -name auto -prune -o -name per-user -prune -o -type l -lname '/nix/store/*' -print) \
+          || stop "what keeps a version cannot be read"
+        lost=()
+        for version in /run/booted-system /run/current-system $kept; do
+          nix-store --query --requisites "$version" | xargs ls --directory >/dev/null \
+            || lost+=("$version")
+        done
+        ((''${#lost[@]} == 0)) \
+          || stop "not whole on the disk, or unknown to Nix: ''${lost[*]}. What mends it: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole"
         nix-store --gc --quiet --option keep-derivations false
         nix-store --verify
       '';

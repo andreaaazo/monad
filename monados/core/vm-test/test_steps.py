@@ -228,15 +228,21 @@ class Cutting(unittest.TestCase):
                 for difference in steps.mend_a_version(read)
             ],
             [
+                "rooted",
                 "with-no-part",
-                "says-the-repair",
+                "names-the-part",
                 "repaired",
                 "with-the-part-back",
-                "with-a-root-of-nothing",
                 "with-no-whole",
-                "says-the-steps",
+                "names-the-whole",
                 "with-the-whole-back",
-                "unrooted",
+                "with-a-root-of-nothing",
+                "with-an-older-version-lost",
+                "names-the-older",
+                "with-the-older-given-up",
+                "with-no-database",
+                "names-the-database",
+                "with-the-database-back",
             ],
         )
 

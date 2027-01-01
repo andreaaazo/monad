@@ -218,24 +218,27 @@ in
             if [[ -n $flushed && $flushed == "$(stat --format='%s %.Y %.Z' /nix/var/nix/db/db.sqlite /nix/var/nix/db/db.sqlite-wal)" ]]; then
               exit 0
             fi
-            nix-store --verify || true
             stop() {
+              rmdir /run/nix-leftovers
               echo "nothing is deleted: $1" >&2
               exit 1
             }
+            nix-store --check-validity \
+              || stop "the database of Nix does not open. What mends it: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole"
+            nix-store --verify || true
             for place in /persist/fast; do
-              mountpoint --quiet "$place" || {
-                rmdir /run/nix-leftovers
-                stop "$place is not mounted, and may hold what keeps a path"
-              }
+              mountpoint --quiet "$place" \
+                || stop "$place is not mounted, and may hold what keeps a path"
             done
-            paths=$({
-              echo /run/booted-system /run/current-system
-              find /nix/var/nix/gcroots /nix/var/nix/profiles -path /nix/var/nix/gcroots/auto -prune -o -type l -lname '/nix/store/*' -print
-            } | xargs nix-store --query --requisites | sort --unique) \
-              || stop "Nix no longer knows a version of the system, named above. What brings it back: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#when-something-goes-wrong"
-            xargs ls --directory <<<"$paths" >/dev/null \
-              || stop "a version of the system is not whole on the disk. To mend it, run sudo nix-store --verify --check-contents --repair, then restart"
+            kept=$(find /nix/var/nix/gcroots /nix/var/nix/profiles -name auto -prune -o -name per-user -prune -o -type l -lname '/nix/store/*' -print) \
+              || stop "what keeps a version cannot be read"
+            lost=()
+            for version in /run/booted-system /run/current-system $kept; do
+              nix-store --query --requisites "$version" | xargs ls --directory >/dev/null \
+                || lost+=("$version")
+            done
+            ((''${#lost[@]} == 0)) \
+              || stop "not whole on the disk, or unknown to Nix: ''${lost[*]}. What mends it: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole"
             nix-store --gc --quiet --option keep-derivations false
             nix-store --verify
           '';
@@ -256,32 +259,22 @@ in
       };
   };
 
-  testFindsInTheReadmeWhatMendsAVersionThatNixLost = {
+  testFindsInTheReadmeWhatMendsAVersionThatIsNotWhole = {
     expr =
       let
-        readme = builtins.readFile ../../README.md;
-
-        section = lib.last (lib.splitString "\n### When Something Goes Wrong\n" readme);
-
-        rows = lib.filter (lib.hasInfix "`Nix no longer knows a version`") (
-          lib.splitString "\n" section
+        steps = lib.last (
+          lib.splitString "\n### A Version That Is Not Whole\n" (
+            builtins.readFile ../../README.md
+          )
         );
       in
-      map (
-        row:
-        map (step: lib.hasInfix step row) [
-          "Leave `--update` out of step 4, and go on to the end"
-          "`sudo monad-boot retire`"
-          "`sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old`"
-        ]
-      ) rows;
-    expected = [
-      [
-        true
-        true
-        true
-      ]
-    ];
+      lib.filter (command: !lib.hasInfix "`${command}`" steps) [
+        "sudo mv /nix/var/nix/db /nix/var/nix/db-broken"
+        "sudo nix-store --verify --check-contents --repair"
+        "sudo systemctl restart nix-leftovers"
+        "sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old"
+      ];
+    expected = [ ];
   };
 
   testCleansEachWeekOnlyOnceTheLeftoversOfACutAreGone = {

@@ -580,49 +580,79 @@ def break_a_version(read: Read) -> list[str]:
 
 
 AUTO = "/nix/var/nix/gcroots/auto/asked"
-REPAIR = "sudo nix-store --verify --check-contents --repair"
-SAID = f"{ROOT} journalctl --unit=nix-leftovers.service --lines=4 --output=cat"
+KEEPS = "/nix/var/nix/gcroots/whole"
+OLDER = "/nix/var/nix/profiles/system-0-link"
+REPAIR = "nix-store --verify --check-contents --repair"
+FORGET = (
+    "nix-env --profile /nix/var/nix/profiles/system --delete-generations old"
+)
+TRIES = "systemctl restart nix-leftovers"
+STATE = f"{TRIES} 2>/dev/null; systemctl is-active nix-leftovers.service"
 
 
 def mend_a_version(read: Read) -> list[str]:
     build = f"{builds('whole', 'part')} --no-link"
     whole = read("whole", build)
     part = read("part", f"{builds('part')} --no-link")
-    root = f"{BACK} {whole} /nix/var/nix/gcroots/whole"
 
-    def again(loses: str) -> str:
-        return (
-            f"{ROOT} sh -c 'systemctl stop nix-leftovers.service;"
-            " rm --recursive --force /run/nix-leftovers /nix/var/nix/flushed;"
-            f" systemctl reset-failed nix-leftovers.service; {loses}"
-            " systemctl start nix-leftovers.service'"
-            " 2>/dev/null; systemctl is-active nix-leftovers.service"
+    def after(*commands: str) -> str:
+        begins = (
+            "systemctl stop nix-leftovers",
+            "rm --recursive --force /run/nix-leftovers /nix/var/nix/flushed",
         )
+        return f"{ROOT} sh -c '{'; '.join((*begins, *commands, STATE))}'"
 
     def without(path: str) -> str:
         return (
             f"{WRITABLE},rw /nix/store; rm --force {path};"
-            f" {WRITABLE},ro /nix/store;"
+            f" {WRITABLE},ro /nix/store"
+        )
+
+    def says(words: str) -> str:
+        return (
+            f"{ROOT} journalctl --unit=nix-leftovers.service --lines=5"
+            f" --output=cat | grep --count '{words}'"
         )
 
     return compare(
         read,
         {
-            "with-no-part": (again(f"{root}; {without(part)}"), "failed"),
-            "says-the-repair": (f"{SAID} | grep --count '{REPAIR}'", "1"),
-            "repaired": (f"{ROOT} {REPAIR} 2>/dev/null; cat {part}", "part"),
-            "with-the-part-back": (again(""), "active"),
-            "with-a-root-of-nothing": (again(f"{GONE} {AUTO};"), "active"),
-            "with-no-whole": (again(without(whole)), "failed"),
-            "says-the-steps": (
-                f"{SAID} | grep --count '#when-something-goes-wrong$'",
-                "1",
+            "rooted": (after(f"{BACK} {whole} {KEEPS}"), "active"),
+            "with-no-part": (after(without(part)), "failed"),
+            "names-the-part": (says(f"unknown to Nix: {KEEPS}[.]"), "1"),
+            "sent-again": (build, whole),
+            "repaired": (
+                f"{ROOT} sh -c '{REPAIR} 2>/dev/null; {STATE}'",
+                "active",
             ),
-            "built-again": (build, whole),
-            "with-the-whole-back": (again(""), "active"),
-            "unrooted": (
-                f"{ROOT} rm /nix/var/nix/gcroots/whole; echo $?",
-                "0",
+            "with-the-part-back": (f"cat {part}", "part"),
+            "with-no-whole": (after(without(whole)), "failed"),
+            "names-the-whole": (says(f"unknown to Nix: {KEEPS}[.]"), "1"),
+            "whole-sent-again": (build, whole),
+            "with-the-whole-back": (f"{ROOT} sh -c '{STATE}'", "active"),
+            "with-a-root-of-nothing": (after(f"{GONE} {AUTO}"), "active"),
+            "with-an-older-version-lost": (after(f"{GONE} {OLDER}"), "failed"),
+            "names-the-older": (says(f"unknown to Nix: {OLDER}[.]"), "1"),
+            "with-the-older-given-up": (
+                f"{ROOT} sh -c '{FORGET} 2>/dev/null; {STATE}'",
+                "active",
+            ),
+            "with-no-database": (
+                after(
+                    f"cp --archive {DATABASE} {DATABASE}-kept",
+                    f"echo lost >{DATABASE}/db.sqlite",
+                    f"rm --force {DATABASE}/db.sqlite-*",
+                ),
+                "failed",
+            ),
+            "names-the-database": (says("of Nix does not open[.]"), "1"),
+            "with-the-database-back": (
+                after(
+                    f"rm --recursive {DATABASE}",
+                    f"mv {DATABASE}-kept {DATABASE}",
+                    f"rm {KEEPS}",
+                ),
+                "active",
             ),
         },
     )
