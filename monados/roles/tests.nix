@@ -350,7 +350,6 @@ in
             "chronyd.service"
             "fstrim.timer"
             "generate-shutdown-ramfs.service"
-            "lastlog2-import.service"
             "linger-users.service"
             "nftables.service"
             "nh-clean.timer"

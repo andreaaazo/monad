@@ -23,7 +23,7 @@ One structure, which five slices write.
 6. **Each line has one owner**: a slice writes its part alone, in this order. A new warning on the disks goes into
    `monad-disks status`, one on the machine into `health`.
 
-Why: ADRs 0150, 0206.
+ADRs 0150, 0206.
 
 ## Files
 
@@ -48,8 +48,8 @@ Why: ADRs 0150, 0206.
 ## The screen
 
 - agetty prints `*.issue` of both folders at every login prompt, the serial one too; `\a` is every address that others
-  can use, printed again when one changes. For the number of a card, a udev rule writes a file for each
-  wired one, once it has its last name (`99-local.rules`), then `agetty --reload`.
+  can use, printed again when one changes. A udev rule writes the number of
+  each wired card, once it has its last name (`99-local.rules`), then `agetty --reload`.
 - The identity comes from `ssh-keygen -l`, after sshd starts: with no key, none. The `-` of `ExecStartPost` keeps a
   screen that fails from stopping SSH.
 - Wired cards alone: a router keeps their address.
@@ -57,21 +57,25 @@ Why: ADRs 0150, 0206.
 ## The disks at the login
 
 - From `monad-disks status`, asked as `nobody`, it prints a set that is not whole, and no other. `disks: whole` needs no
-  such set, and the exit 0; the exit 3 adds that not all was read in 35 days. Any other pair is `not known`.
-- It asks each program for two seconds, and leaves after three one that does not stop, as on a mute disk (state `D`):
-  its pipe is not that of `pam_exec`, which waits for whoever holds it. Six seconds at worst.
+  such set, and exit 0; 3 adds that not all was read in 35 days. Any other pair is `not known`.
+- It asks each program for two seconds, and leaves after three one that does not stop, as on a mute disk:
+  its pipe is not that of `pam_exec`, which waits for whoever holds it.
 - `monad-boot stays` ends 65 while a command is left to type. A restart asked by a disk then waits for
   it, or is that same one when the command is a restart. 0, 64 and 127 leave the restart as it is; any
-  other code asks to look at `monad-boot status` first.
-- The status asks for a restart (`disks/names.md`) in words that the test holds to those the greeting completes.
+  other asks for `monad-boot status` first.
+- The test holds its words for a restart to those of the status (`disks/names.md`).
 - `ssh HOST COMMAND` and `scp` show none of it (`installer-server`).
+
+## The last login
+
+- sshd says when and from where the last one with a terminal came, from `/var/log/lastlog`, which it never makes
+  (`loginrec.c`). `pam_lastlog2` took it away at each start, for a record that `/` loses:
+  `modules/users/last-login.nix` turns it off, by `mkForce` over a plain `true` (`shadow.nix`).
+- Who asks for no terminal is in the journal alone: `journal.md`.
 
 ## Open points
 
-- `Last login`, of sshd, is the last one with a terminal (`mm_answer_pty`, 10.6p2; read, not tried): one that asked for
-  none stays unseen.
 - A disk that hangs for real is not tried. In state `D` `monad-boot` holds the login.
-- On its own screen `~/.hushlogin` hides that line, not the greeting (`PAM_SILENT`, `login.c`).
 - While a set is not whole, one read too long ago is not named.
 - A USB network card that is out stays on the screen until a restart.
 - `sudo --login` shows nothing again.
