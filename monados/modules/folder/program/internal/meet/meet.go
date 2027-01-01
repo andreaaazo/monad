@@ -264,7 +264,7 @@ func (meet *Meet) read(ctx context.Context, state string, shuts place.Shut, foun
 		one, wrong := judge(files, file, name, content)
 		found.wrong = append(found.wrong, wrong...)
 		if one != nil {
-			found.add(other{Device: one, name: name, isShut: shuts.Has(name, content)})
+			found.add(other{Device: one, name: name, isShut: shuts.Has(name, one.Key())})
 		}
 	}
 

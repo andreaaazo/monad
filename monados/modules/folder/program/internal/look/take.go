@@ -47,7 +47,9 @@ type taking struct {
 	back string
 	from string
 	tip  string
-	some int
+	// Apart is each file that both wrote: ours stays, until the owner chooses.
+	apart []string
+	some  int
 }
 
 // says is whether a device is the one that gave this change.
@@ -510,19 +512,27 @@ func (look *Look) step(ctx context.Context, taking *taking, next nexts) (bool, e
 
 	gift, err := next(ctx, taking)
 	if err != nil {
-		return false, wrong(ctx, taking.from, err)
-	}
-	if gift != nil {
-		err = look.bring(ctx, taking, gift)
-	}
-	if errors.Is(err, errTyped) {
-		err = typed(taking.from, err)
-	}
-	if err == nil {
-		look.forgets(taking.says)
+		return false, look.parted(ctx, taking, nil, wrong(ctx, taking.from, err))
 	}
 
-	return gift != nil, err
+	return gift != nil, look.parted(ctx, taking, gift, look.brought(ctx, taking, gift))
+}
+
+// brought brings in what there is, and with it, or when there is none, what the device said is in.
+func (look *Look) brought(ctx context.Context, taking *taking, gift *gift) error {
+	if gift != nil {
+		err := look.bring(ctx, taking, gift)
+		if errors.Is(err, errTyped) {
+			return typed(taking.from, err)
+		}
+		if err != nil {
+			return err
+		}
+		taking.apart = nil
+	}
+	look.forgets(taking.says)
+
+	return nil
 }
 
 // take brings in the newest change that counts, then again with what it now knows. A question
