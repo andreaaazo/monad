@@ -215,7 +215,7 @@ let
   '';
 
   overMirror = lib.optional (
-    aes && kind.type != "ssd"
+    aes && kind.type == "nvme"
   ) "--perf-no_read_workqueue";
 
   systemdWaits = 90;
