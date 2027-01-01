@@ -142,6 +142,7 @@ in
           additionalPaths = [ (makes { inherit nodes pkgs; }) ];
           fileSystems = {
             "/nix/.rw-store" = {
+              depends = [ "/persist" ];
               device = "/dev/vda";
               fsType = "btrfs";
               neededForBoot = true;

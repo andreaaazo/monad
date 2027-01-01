@@ -225,7 +225,7 @@ def fill_the_disk(server: QemuMachine) -> None:
     leaves(
         server,
         f"while :; do cat /dev/zero >>{SEALED}/lap; sleep 1; done",
-        "--unit=fills",
+        "--collect --unit=fills",
     )
     server.wait_until_succeeds(
         "journalctl --unit=fills.service | grep 'No space left on device'",
@@ -235,7 +235,6 @@ def fill_the_disk(server: QemuMachine) -> None:
 
 def has_room_again(server: QemuMachine) -> None:
     server.fail("systemctl is-active fills.service")
-    server.succeed("systemctl reset-failed fills.service")
     left = server.succeed(f"ls {SEALED}").split()
     expect("what stays of the copies", left, ["kept"])
     owner = server.succeed(f"stat --format=%U {SEALED}").strip()
