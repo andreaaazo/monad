@@ -151,6 +151,9 @@ Cite `924fdc482` in row 26, since #590's body shows only the guard. With 9 and 3
 | 4 | nobody is said to take the gate off or put it back | important | the user's yes, and this session |
 | 5 | the lockfiles, the commits and the title are left out | minor | "every job that the gate needs" |
 
+- The list of CI holds what the two cases needed (trial, by the derivations that `tests/changed.nix` compares): #664 and #713 each
+  change `installer-workstation` and `installer-server`, and #713 leaves `home` and `desktop` as they were.
+
 ## Sources
 
 - The reports, ADRs, commits and pull requests that the table names, read on 2027-01-01 with git and `gh` 2.108.0.

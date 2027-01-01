@@ -56,6 +56,7 @@ Two cases to seed for `/revisiona eval`:
 | --- | --- | --- |
 | 12 | a retry that leaves out the step that failed | said already, "counted as done", in the line on steps cut between them |
 | 17 | a step that puts one copy over another | in the checklist already, word for word |
+| 43 | the two sides of a comparison are read by one command | said already, "with one thing changed", in `claude_docs/sources.md`; its second case is a machine read before it was at rest, the warm-up of `/perf-analizza` |
 | 27 | a partition table is written in `udevadm lock` | dropped: one tool, held by a test and by `claude_docs/code/modules/disks/program.md` |
 
 ## Waiting: one case, or a second that is inferred
