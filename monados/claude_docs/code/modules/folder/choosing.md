@@ -32,11 +32,11 @@ Two devices changed the same lines apart: each keeps its own, both go on, and th
 - Two answers at once, each the other way, are a clash again: the next answer ends it.
 - The answer is taken away before the look does it. A cut in between asks again.
 - It asks as the person, with no root: whoever types as them may write in the folder too.
-- **A name that is a file on one side and a folder on the other is one question**, by that name: Git makes up another for the file, `x~<change>`, and
-  `join.go` takes it back (`unique_path` of `merge-ort.c`). The side that stays has the whole place. No rule of `joining.md` decides it. Once both answered,
-  each the other way, Git alone would take the file with no question, so `places` reads what the two come from.
-- In a history made again without a device (`goes.md`) nobody is there to ask: both stay, the file by the name of Git.
-- An empty folder in the place of a file that comes goes. One with the link of a build in it stays: the line names that, and the file waits.
+- **A name that is a file on one side and a folder on the other is one question**, by that name (`places.go`): Git makes up another for the file,
+  `x~<change>` (`unique_path` of `merge-ort.c`), which goes. The side that stays has the whole place, and no rule of `joining.md` decides it. Once
+  both answered, each the other way, Git alone would take the file with no question: `twice` reads what each of them chose first.
+- In a history made again without a device (`joining.md`) each answer holds as it was given. Where nobody was asked, as that device alone had put one in
+  the place of the other, both stay: the file is `x~file`, and a line of each terminal says so while both are there.
 - What another device wrote is shown with no letter that moves the cursor, and a file that it named is quoted in a line to type.
 - The same lines, written while a version comes in, are no question yet: the version goes back, and a line says so.
 
