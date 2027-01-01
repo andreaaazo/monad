@@ -133,9 +133,9 @@ Hold yourself to this:
   of `/revisiona` launches one, on the diff that fixes a blocking finding, or none.
 - Judge their findings, and fix within what was agreed each accepted one, blocking or
   important; a minor one only when it takes a line or two, else it goes into the handover.
-- Run the fast checks and the unit tests of "Commands" of `CLAUDE.md`, nothing longer. A run
-  of some parts names those left out, and why each may stay out: the linter of each language
-  that changed is at 0, and a file new or moved runs the tests that read the whole tree.
+- Run the fast checks and the unit tests of "Commands" of `CLAUDE.md`, nothing longer. A part
+  of them run alone, as the tests of one slice with no linter and none that reads the whole
+  tree, proves only itself: the handover names what it left out.
 
 ## Handover
 

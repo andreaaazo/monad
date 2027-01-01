@@ -217,6 +217,8 @@ from one release to the next.
   one file is tried that each reads in another way.
 - What root hands over, by a path, a socket or a file, goes through no folder that another
   user owns or writes.
+- A line that the owner is told to type, with a name that another device or person chose,
+  quotes it for the shell, and is tried with one that holds a command.
 - What a machine still asks of the network once it has what it needs, as an address or a
   pinned source, is named, with who may answer.
 - A step where a person lets in a key, an account or a reader, or erases a disk or a stick,
@@ -276,10 +278,6 @@ from one release to the next.
   cannot tell them apart, so it asks who set the value, or uses another one.
 - A fixture, a stand-in or a random story holds every state the real one can bring, each
   kind of line included, and those that the code drops: no test sees what it leaves out.
-- A test framework may give by itself what the code under test should give, as a word of the
-  kernel, a longer limit or a log on the screen: the test takes it away, or waits for a value
-  that only ours has.
-- A test that waits for something to fail first sees it work, then proves who made it fail.
 - A measure asserts its reference too: a probe that reads nothing, or a default that already
   has our setting, turns it red.
 - A machine of a test smaller than the real one names what grows with size, as a journal, a
@@ -287,7 +285,8 @@ from one release to the next.
 - A guard that keeps something closed is tested opening again too, by the step its message
   names.
 - A check that is moved or removed keeps what it proved before, or the change says what
-  it gives up and where else it is proved.
+  it gives up and where else it is proved: a read whose failure stopped the run is such a
+  check.
 - A test that replaces a step of what it tests (a key, an enrollment, a mount) proves
   nothing of that step: the report names each step it replaces.
 - A test in a virtual machine fixes what the timing of its machine would decide, as the
