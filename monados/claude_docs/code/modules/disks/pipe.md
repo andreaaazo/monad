@@ -37,6 +37,5 @@ its output or its errors would kill the program by SIGPIPE, between two steps th
 
 ## Open points
 
-- A session with no terminal says only by its pipe that it ended: there a `join` goes on to its end (inferred), and the
-  help says that it stops with the session.
+- A session with no terminal says only by its pipe that it ended: there a `join` goes on to its end (inferred).
 - Not tried: through `sudo`.
