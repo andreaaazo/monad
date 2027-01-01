@@ -30,9 +30,9 @@ The reserve of ADR 0195, typed on the server, from a computer that the owner tru
 ## The new PC
 
 - The newer wins. `--skip-old-files` keeps what an installation just wrote in `/persist/monad`. Then the day of the last version
-  of each server, which its profile holds, against that of the copy: a server not older gives its lock, its host and its
-  secrets by one `tar` through `ssh`. `--backup=numbered` keeps what they replace: a change copied and never sent to a server, which
-  then updated alone, would be lost. Rejected: a `diff`, which always speaks, since a server carries the value of `host.nix`, in another form.
+  of each server against that of the copy: one not older gives its lock, host and secrets by one `tar` through `ssh`.
+  `--backup=numbered` keeps what they replace: a change never sent to a server, which then updated alone, would be lost.
+- What came back is an edit until a commit by hand says that it is theirs: before, no copy holds it.
 - **Never the whole `person.nix` of a server**: it has the keys alone, and `git` and `keyboards` would go. The owner writes in
   their own the keys that the server shows, less the lost one, plus the one of the new PC.
 - Never the files of a server that someone got into: who was `root` there wrote them. The extraction names what it takes.

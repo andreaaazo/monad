@@ -24,20 +24,26 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 1. It refuses all it can before it writes: another folder, monad's own code, a private key in the folder, and a stick that is none:
    its source, by `findmnt`, starts with `/dev/`, and is neither the one of the folder nor the one of `/`: by device, two subvolumes of
    one btrfs have two. A place not mounted would take the copy, and silence the warning.
-2. Nix gives the state of the folder, before the archive: `tar --compare` sees no later file.
-3. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file. Both there and
+2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so
+   half an edit, or a machine deleted by mistake, never replaces a good copy; and the file of the
+   stick, which joins the history after. An edit left out is said. With none: as it is.
+3. Nix gives its state, before the archive: `tar --compare` sees no later file.
+4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file. Both there and
    equal: nothing is asked, and no terminal is needed. No key: one is made, closed by the passphrase, read back and opened by it. A key
-   not known here: the passphrase gives its public half.
-4. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`.
-5. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial, `fincore`): the comparison, by the key of a single
+   not known here: the passphrase gives its public half. With a history that file is a commit by hand, under its hold, `held`.
+5. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`.
+6. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial, `fincore`): the comparison, by the key of a single
    use, reads the stick, not the memory.
-6. The name `machines-<day>.age`, and `sync` again. One of the same day goes only now.
-7. Every other copy is named, with its `rm`.
-8. The state goes in `copied`, in the folder.
+7. The name `machines-<day>-<change>.age`, with the day of the change, which a restore compares with a server's; with no history, the day of
+   the copy alone. `sync` again.
+8. The copies whose change the history follows go. With no history, those of a day before are named, with their `rm`. Any other may be
+   newer, of a PC not heard yet or of the one that is lost: named apart, to be kept.
+9. The state goes in `copied`, in the folder.
 
 - A stop takes the draft away, and the copies of before stay. One that a pull left goes at the next.
-- Left out: `copied`.
-- The programs are the pinned ones, but `findmnt` and `lsblk`. `TAR_OPTIONS` is unset: it could leave files out without a word.
+- Left out: `copied`, and the `.git` file, which names the history of this PC.
+- The programs are the pinned ones, but `findmnt`, `lsblk` and `flock`. `TAR_OPTIONS`, each `GIT_*` and the configuration of Git are not
+  read.
 - A key is looked for anywhere in a line, `BEGIN AGE ENCRYPTED FILE` at its start alone: each `*.sops.json` holds it.
 
 ## The state
@@ -50,7 +56,8 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 ## Tests
 
 - `test_copy.py`: the command as the guide gives it, then each way it stops, with the stick and the folder as they were. The
-  command of the guide that opens the copy: whole, a file already there wins, a wrong passphrase writes nothing.
+  command of the guide that opens the copy: whole, a file already there wins, a wrong passphrase writes nothing. The day of a restore, to
+  the next copy.
 - `test_folder.py`: the state, the warning that comes and goes, the app that starts.
 - A test that sends HUP or INT resets them in the child first: under `nohup` it hung.
 

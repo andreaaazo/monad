@@ -75,6 +75,7 @@ readonly -a TOOLS=(
   'gnused^out'
   'gnutar^out'
   'jq^bin'
+  'util-linux^bin'
 )
 
 half=''
