@@ -14,6 +14,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -30,8 +31,10 @@ const (
 	noHistory   = "no history"
 	nowThese    = "\nNow the servers that may still let it in: vader.\n"
 	saidToNone  = "nobody read this, which it said:\n"
+	othersKnow  = "systemctl start --no-block monad-folder.service\nit is in: false\n"
 	secrets     = "secrets"
 	unreadStory = "MONAD_FOLDER_UNREAD"
+	unseen      = othersKnow + "the tree is approved: false\n"
 	updateIt    = "a server that is not updated may still let lap in. Once it answers, type " +
 		"again: sudo monad-folder put-out lap\n"
 )
@@ -53,45 +56,21 @@ func TestWhatNobodyReadIsTheLastWord(t *testing.T) {
 
 		return
 	}
-	for _, test := range unreadEnds() {
+	for _, test := range slices.Concat(unreadEnds(), datedEnds()) {
 		if said := leavesAfter(t, test.story, test.asks, test.then); said != test.want {
 			t.Errorf("%s: it says\n%s\nand not\n%s", test.story, said, test.want)
 		}
 	}
 }
 
-// unreadEnds are the stories, each with the questions until the one where the reader goes.
-func unreadEnds() []unreadEnd {
+// datedEnds are the stories of an owner who types a day.
+func datedEnds() []unreadEnd {
 	const (
-		ages     = "2026-12-30"
-		told     = "systemctl start --no-block monad-folder.service\nit is in: false\n"
-		approved = told + "the tree is approved: true\n"
-		unseen   = told + "the tree is approved: false\n"
-		changed  = "changed since 2026-12-30.\n\n" + stays + "\n" + unseen
+		ages    = "2026-12-30"
+		changed = "changed since 2026-12-30.\n\n" + stays + "\n" + unseen
 	)
 
 	return []unreadEnd{
-		{
-			"before the yes", saidToNone + yesNow + "\n\nstopped: nothing is changed\nit is in: " +
-				"true\nthe tree is approved: false\n", never, []string{""},
-		},
-		{
-			"at the yes", saidToNone + outNow + "To bring its machine back, type in FOLDER: git " +
-				"restore --source=CHANGE~1 --staged --worktree hosts/lap\n" + day[1:] + "\n\n" +
-				stays + "\n" + unseen, never, []string{yesNow},
-		},
-		{
-			aStick, saidToNone + "\nstick-1 is out. These take it by themselves as they meet " +
-				"this machine: lap.\n\n" + strings.ReplaceAll(stays, "lap", "stick-1") +
-				"\n" + unseen,
-			never,
-			[]string{yesNow},
-		},
-		{
-			"at the day", saidToNone + nowThese + "\n" + updateIt + approved,
-			never,
-			[]string{yesNow, day},
-		},
 		{
 			longAgo, saidToNone + looking + "\nNothing in your folder " + changed,
 			ages,
@@ -115,6 +94,35 @@ func unreadEnds() []unreadEnd {
 		{
 			newLock, saidToNone + looking + lockNew + ".\n\nNothing else in your folder " + changed,
 			ages,
+			[]string{yesNow, day},
+		},
+	}
+}
+
+// unreadEnds are the others, each with the questions until the one where the reader goes.
+func unreadEnds() []unreadEnd {
+	const approved = othersKnow + "the tree is approved: true\n"
+
+	return []unreadEnd{
+		{
+			"before the yes", saidToNone + yesNow + "\n\nstopped: nothing is changed\nit is in: " +
+				"true\nthe tree is approved: false\n", never, []string{""},
+		},
+		{
+			"at the yes", saidToNone + outNow + "To bring its machine back, type in FOLDER: git " +
+				"restore --source=CHANGE~1 --staged --worktree hosts/lap\n" + day[1:] + "\n\n" +
+				stays + "\n" + unseen, never, []string{yesNow},
+		},
+		{
+			aStick, saidToNone + "\nstick-1 is out. These take it by themselves as they meet " +
+				"this machine: lap.\n\n" + strings.ReplaceAll(stays, "lap", "stick-1") +
+				"\n" + unseen,
+			never,
+			[]string{yesNow},
+		},
+		{
+			"at the day", saidToNone + nowThese + "\n" + updateIt + approved,
+			never,
 			[]string{yesNow, day},
 		},
 		{
