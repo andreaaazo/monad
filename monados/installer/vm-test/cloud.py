@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from steps import (
     BOOT,
     BUILD,
+    DEVICE,
     QUESTION,
     USER_TITLE,
     answer,
@@ -78,6 +79,7 @@ GIT = "git -c user.name=alice -c user.email=alice@example.org"
 HEADER = "/persist/header"
 HIDDEN = "typed-by-its-owner"
 NEWER = "typed-after-the-loss"
+NONE_LEAVES = rf"{DEVICE}\s*Keys that enter no more:\s+none"
 OWNER = "/home/owner"
 RELEASE = "github:andreaaazo/monad/stable?dir=monados"
 SERVER = "52:54:00:12:01:02"
@@ -196,6 +198,7 @@ def make_folder(pc: QemuMachine, paths: dict[str, str], *makes: str) -> None:
         f"sed --in-place 's|{RELEASE}|{release}|' {FOLDER}/flake.nix",
         f"install -D --mode=0600 {paths['person']}"
         f" {FOLDER}/people/alice/person.nix",
+        f"install -D --mode=0600 {paths['device']} {FOLDER}/devices/desk.json",
     )
 
 
@@ -452,14 +455,16 @@ def name_what_lacks(said: str) -> None:
         raise AssertionError(message)
 
 
-def check_version(pc: QemuMachine, address: str, version: str) -> None:
+def check_version(
+    pc: QemuMachine, address: str, version: str, asks: str
+) -> None:
     def run(command: str) -> str:
         return pc.succeed(ssh(address, "installed", command, person="alice"))
 
     differ(run("readlink /run/current-system").strip(), version)
     run("readlink /etc/localtime | grep --quiet Europe/Paris")
     differ(
-        run("nixos-version --configuration-revision"),
+        run(asks),
         pc.succeed(f"cat {OWNER}/monad/.git/refs/heads/*"),
     )
     differ(
@@ -502,7 +507,8 @@ def update(
     said = typed(pc, HIDDEN, enters)
     says_next(said)
     tells(said, "\nlogout\n")
-    check_version(pc, address, version)
+    [asks] = written(readme, "Update a Server", words, r"`(nixos-v[^`]*)`")
+    check_version(pc, address, version, asks)
 
 
 def boot(
@@ -740,8 +746,10 @@ def from_the_pc(
     )
 
 
-def as_root(pc: QemuMachine, address: str, command: str) -> str:
-    sudo = f"echo {HIDDEN} | sudo --stdin --prompt= "
+def as_root(
+    pc: QemuMachine, address: str, command: str, password: str = HIDDEN
+) -> str:
+    sudo = f"echo {password} | sudo --stdin --prompt= "
     return pc.succeed(
         ssh(address, "installed", f"{sudo}{command}", person="alice")
     )
@@ -1026,7 +1034,7 @@ def take_the_older(
 def cut_the_copy(
     pc: QemuMachine, address: str, command: str, paper: str
 ) -> None:
-    ask_to_repair(pc, command, paper, "Keys that enter no more:\\s+none")
+    ask_to_repair(pc, command, paper, NONE_LEAVES)
     pc.succeed(SLOW)
     reply(pc, "repair")
     copied = "ls --directory /mnt/nix/store/*-grub-i386-pc | grep --count grub"
@@ -1048,7 +1056,7 @@ def cut_the_last_step(
     paper: str,
 ) -> None:
     reaches, mends = commands
-    ask_to_repair(pc, mends, paper, "Keys that enter no more:\\s+none")
+    ask_to_repair(pc, mends, paper, NONE_LEAVES)
     reply(pc, "repair")
     follow(pc, "installing the boot loader", BUILD)
     slot = "/mnt/boot/monados/b"
@@ -1059,6 +1067,23 @@ def cut_the_last_step(
     pc.succeed(ssh(address, "memory", halfway))
     rescued.crash()
     stops(pc, "The repair of web may have begun", mends, reaches)
+
+
+def check_the_older(pc: QemuMachine, address: str) -> None:
+    for shows, held in (
+        (
+            'find /nix/var/nix/profiles -name "system-*-link"',
+            [
+                "/nix/var/nix/profiles/system-1-link",
+                "/nix/var/nix/profiles/system-2-link",
+            ],
+        ),
+        (
+            "find /boot/monados -name grub.cfg.sig",
+            ["/boot/monados/a/grub.cfg.sig", "/boot/monados/b/grub.cfg.sig"],
+        ),
+    ):
+        differ(sorted(as_root(pc, address, shows, NEWER).split()), held)
 
 
 def mended_by_bios(
@@ -1086,7 +1111,7 @@ def mended_by_bios(
     with running(rescued):
         rescued.wait_for_unit("cloud-final.service")
         start_memory(rescued, pc, reaches)
-        ask_to_repair(pc, mends, paper, "Keys that enter no more:\\s+none")
+        ask_to_repair(pc, mends, paper, NONE_LEAVES)
         end_repair(rescued, pc)
     mended = boot(create_machine, provider, paths, "mended", bios=True)
     with running(mended):
@@ -1097,3 +1122,4 @@ def mended_by_bios(
             f" /run/monados-cloud/{address}/installed"
         )
         check_start(pc, address, bios=True)
+        check_the_older(pc, address)

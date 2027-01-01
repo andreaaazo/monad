@@ -77,7 +77,8 @@
   ln --symbolic "$store/v1" roots/2-a
   ENTRIES+=$'\nBoot0001* monadOS 0\tuuid-0\nBoot0002* monadOS 1\tuuid-1\nBoot0003  monadOS 7\tuuid-7'
   mirror 3
-  equal "a disk out, its warning" "$(grep --invert-match monad-boot-seal "$TMPDIR/mirror.log")" "monad-boot-mirror: warning: disk 1 is left out: /dev/esp-1, for server/1, is missing or failed. Once it is mounted there again, it takes this version.
+  equal "a disk out, its warning" "$(grep --invert-match monad-boot-seal "$TMPDIR/mirror.log")" "monad-boot-mirror: warning: disk 1 is left out: /dev/esp-1, for server/1, is not mounted.
+  monad-boot-mirror: warning: disk 1: once it is mounted there again, monad-boot-align-1 writes this version there, or says why not.
   monad-boot-mirror: $store/v3 is written for good: each restart starts it from now on."
   equal "a disk out" "$(slots 0)$(slots 1)" "3:3 2:2 2:2 1:1 "
   equal "the entries of a disk out" "$(<"$CALLS")" "--bootnum 0002 --delete-bootnum"$'\n'"--bootnum 0003 --delete-bootnum"
@@ -99,7 +100,8 @@
   equal "a version that names no disks" "$(said)" "v5/boot.json names no disks"
   rm --recursive "$store/v5"
 
-  lacks="monad-boot-mirror: warning: disk 1 is left out: md does not hold the store whole on it, so alone it could not start this version. sudo monad-disks status says how it is. Once md does, monad-boot-align-1 writes this version there, or says why not."
+  lacks="monad-boot-mirror: warning: disk 1 is left out: md does not hold the store whole on it, so alone it could not start this version. sudo monad-disks status says how it is.
+  monad-boot-mirror: warning: disk 1: once md does, monad-boot-align-1 writes this version there, or says why not."
   while read -r state slot degraded what; do
     disks
     ENTRIES+=$'\nBoot0001* monadOS 0\tuuid-0\nBoot0002* monadOS 1\tuuid-1'
@@ -129,12 +131,20 @@
   mirror 3
   equal "a switch, a spare of a whole mirror" "$(slots 0)$(slots 1)" "3:3 2:2 3:3 2:2 "
 
+  failed() {
+    echo "monad-boot-mirror: warning: disk $1 is left out: /dev/esp-$1, for server/$1, failed, and the error above says why."
+  }
+  mended() {
+    failed "$1"
+    echo "monad-boot-mirror: warning: disk $1: once that is mended, at the next start, monad-boot-align-$1 writes this version there, or says why not."
+  }
   for n in 0 1; do
     disks
     rm "blocks/md_system/md/dev-dm-$n/state"
     mirror 3
     equal "a switch that cannot read what md holds of disk $n" "$(slots $((1 - n)))$(slots "$n") $(grep --only-matching "warning: disk . is left out: /dev/esp-." "$TMPDIR/mirror.log")" \
       "3:3 2:2 2:2 1:1  warning: disk $n is left out: /dev/esp-$n"
+    equal "a switch that cannot read what md holds of disk $n, its warning" "$(grep warning "$TMPDIR/mirror.log")" "$(mended "$n")"
   done
 
   disks
@@ -145,13 +155,14 @@
   equal "a switch with a disk that died: what it wrote there" "$(find server/1 -newermt @1)" ""
   equal "a switch with a disk that died" "$(slots 0)$(slots 1) $(grep --only-matching "warning: disk 1 is left out: /dev/esp-1" "$TMPDIR/mirror.log")" \
     "3:3 2:2 2:2 1:1  warning: disk 1 is left out: /dev/esp-1"
+  equal "a switch with a disk that died, its warning" "$(grep warning "$TMPDIR/mirror.log")" "$(mended 1)"
 
   disks
   touch roots.unmounted
   mirror 3 70
   rm roots.unmounted
   equal "a switch with a store on no device" "$(slots 0)$(slots 1) $(said | tail --lines=1)" \
-    "2:2 1:1 2:2 1:1  no disk took v3: the server starts what it started before"
+    "2:2 1:1 2:2 1:1  no disk took v3: the server starts what it started before. Mend what is named above, then switch again"
 
   disks
   touch unlisted-dm-1
@@ -165,13 +176,13 @@
   echo faulty >blocks/md_system/md/dev-dm-0/state
   mirror 3 70
   equal "a switch with the store whole on no disk" "$(slots 0)$(slots 1) $(said) $(ls state)" \
-    "2:2 1:1 2:2 1:1  no disk took v3: the server starts what it started before "
+    "2:2 1:1 2:2 1:1  no disk took v3: the server starts what it started before. Mend what is named above, then switch again "
 
   disks
   rm --recursive blocks/md_system
   mirror 3 70
   equal "a switch on a store that md does not hold" "$(slots 0)$(slots 1) $(said | sort --unique)" \
-    "2:2 1:1 2:2 1:1  no disk took v3: the server starts what it started before"$'\n'"no md array holds roots, so nothing says which disks hold the store whole"
+    "2:2 1:1 2:2 1:1  no disk took v3: the server starts what it started before. Mend what is named above, then switch again"$'\n'"no md array holds roots, so nothing says which disks hold the store whole"
   mkdir "$store/v6"
   jq --compact-output '."org.monados.boot.v1".disks |= .[:1]' "$store/v3/boot.json" >"$store/v6/boot.json"
   mirror 6
@@ -197,6 +208,7 @@
   BAD=server/0/monados/a/initrd mirror 3
   equal "a wrong byte on the first disk" "$(grep --only-matching 'disk [0-9] is left out: /dev/esp-[0-9]' "$TMPDIR/mirror.log") $(slots 1)" \
     "disk 0 is left out: /dev/esp-0 3:3 2:2 "
+  equal "a wrong byte on the first disk, its warning" "$(grep warning "$TMPDIR/mirror.log")" "$(mended 0)"
 
   disks
   grub-editenv server/0/monados/b/parameters set serial=9
@@ -221,6 +233,31 @@
   chmod +x seal-server
   ./seal-server --esp server/0 image
   equal "a new server.cfg" "$(tail --lines=1 server/0/monados/boot.cfg)" "# new server.cfg"
+
+  disks
+  mkdir "$store/v8"
+  words() {
+    jq --compact-output '."org.nixos.bootspec.v1" |= (.toplevel = $version | .kernelParams += [$word])' \
+      --arg version "$store/v8" --arg word "$(printf "%0$1d" 0)" "$store/v3.json" >"$store/v8/boot.json"
+  }
+  most=0
+  for length in 512 256 128 64 32 16 8 4 2 1; do
+    grub-editenv block create
+    if grub-editenv block set "parameters=init=/nix/store/v3/init quiet $(printf "%0$((most + length))d" 0) rdinit=/monad-guard" \
+      serial=3 timeout=2 "toplevel=$store/v8" 2>"$TMPDIR/block.log"; then
+      most=$((most + length))
+    fi
+  done
+  words "$((most + 1))"
+  mirror 8 70
+  equal "a kernel's line one letter too long" "$(slots 0)$(slots 1)" "2:2 1:1 2:2 1:1 "
+  equal "a kernel's line one letter too long, its warnings" "$(grep warning "$TMPDIR/mirror.log")" "$(failed 0; failed 1)"
+  equal "a kernel's line one letter too long, its errors" "$(grep --count "monad-boot-seal: error: the start of $store/v8 does not fit in a block of GRUB, " "$TMPDIR/mirror.log") $(said)" \
+    "2 no disk took v8: the server starts what it started before. Mend what is named above, then switch again"
+  words "$most"
+  mirror 8
+  equal "the longest kernel's line" "$(slots 0)$(slots 1)" "3:8 2:2 3:8 2:2 "
+  rm --recursive "$store/v8"
 
   disks
   FULL=yes mirror 3 70
