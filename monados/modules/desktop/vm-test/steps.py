@@ -2,12 +2,16 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import time
 from typing import TYPE_CHECKING
 
 from steps import WAIT, ask_the_desktop, open_the_desktop
 
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
+
+ATTEMPTS = 6
+ANSWER = 5
 
 CHOSEN = "answer"
 NODE = "node"
@@ -49,10 +53,15 @@ def choose_a_file(machine: QemuMachine, person: str) -> None:
     machine.wait_until_succeeds(
         ask_the_desktop(person, f"clients | grep --quiet '{WINDOW}'"), WAIT
     )
-    machine.send_chars(f"/home/{person}/chosen\n")
-    machine.wait_until_succeeds(
-        f"grep --quiet 'file:///home/{person}/chosen' /home/{person}/{CHOSEN}",
-        WAIT,
+    for _ in range(ATTEMPTS):
+        for key in ("ctrl-l", "ctrl-a"):
+            machine.send_key(key)
+        machine.send_chars(f"/home/{person}/chosen\n")
+        time.sleep(ANSWER)
+        if machine.execute(f"test -s /home/{person}/{CHOSEN}")[0] == 0:
+            break
+    machine.succeed(
+        f"grep 'file:///home/{person}/chosen' /home/{person}/{CHOSEN}"
     )
 
 
@@ -68,6 +77,13 @@ def share_the_screen(machine: QemuMachine, person: str) -> None:
                 " >.config/hypr/xdph.conf;"
                 " systemctl --user restart xdg-desktop-portal-hyprland.service"
                 " xdg-desktop-portal.service"
+            ),
+        ),
+        as_the_person(
+            person,
+            (
+                "WAYLAND_DISPLAY=wayland-1 vkcube --wsi wayland"
+                " >/dev/null 2>&1 &"
             ),
         ),
         as_the_person(person, f"ask-the-portal share {NODE} >/dev/null 2>&1 &"),
