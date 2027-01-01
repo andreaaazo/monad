@@ -36,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Out wins (`claude_docs/code/modules/folder/joining.md`).
 - `Look.Went` names the change that put it out, never a join that carries it: before a join stands what the lost device itself wrote.
-- Terminals say for a day who went out, by whose word (`let-in.md`): a thief may put an honest one out first. Its line restores that one
+- Terminals say for a day who went out, by whose word (`came.md`): a thief may put an honest one out first. Its line restores that one
   from the state before: the change may hold more, or be a join.
 
 ## A folder with no history yet
