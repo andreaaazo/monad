@@ -60,6 +60,7 @@
               unitConfig.DefaultDependencies = false;
               serviceConfig = {
                 Type = "oneshot";
+                RemainAfterExit = true;
                 ExecStartPre = "${cryptsetup} luksFormat --batch-mode --pbkdf pbkdf2 --pbkdf-force-iterations 1000 /dev/vda ${passphrase}";
                 ExecStart = "${attach} attach opened /dev/vda";
               };

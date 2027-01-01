@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   holds it.
 - It writes with its FreeType plugin, so the initrd holds no Pango nor X11, @@MIB@@ MiB less (measured). `lighter` (ADR 0261)
   takes the Pango one out of the package, and Plymouth tries the other next (`ply-label.c` of 26.134.222). The package is the
-  one of the running system too.
+  one of the running system too, where the plugin finds its font by `fc-match`.
 - That plugin finds its font by `fc-match`, which the initrd lacks, then only at `/usr/share/fonts/Plymouth.ttf`, and at
   `Plymouth-monospace.ttf` for the messages behind `Esc`, where upstream's own script for an initrd puts them
   (`plymouth-populate-initrd`). NixOS does not; its folder of fonts and its `fonts.conf`, which Pango alone read, are off.
@@ -23,7 +23,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## The test
 
 - `boot-splash`, with a keyboard in `ch`: a disk that the initrd makes and locks, the words of the prompt read on the screen by
-  Tesseract, a wrong passphrase, the words again, then the right one, and the machine starts.
+  Tesseract, and a wrong passphrase. Then a letter that shows, so that the words read next are of the new prompt and not of the
+  picture before; the rest of the right one, and the machine starts. Its initrd names no Pango and no X11.
+- `us` was tried by hand: the words do not change with the layout.
 
 ## Benchmark
 
@@ -33,5 +35,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- FreeType alone shapes no script that joins its letters, as Arabic: the prompt of systemd is in English.
+- Who could need Pango: a script that joins its letters, as Arabic, while the prompt of systemd is in English; and a theme that
+  chooses its font, since this plugin reads only the size of `Font=` (`freetype` `plugin.c`). Our look, once approved, sets
+  `boot.plymouth.font`.
+- Not tried: the text at the shutdown, and the messages behind `Esc`.
 - For nixpkgs: the font where the FreeType plugin looks for it.
