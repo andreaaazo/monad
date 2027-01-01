@@ -23,7 +23,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   Its test is red on any setting of ours. Rejected: in memory, where a PC that hangs leaves no trace.
 - It asserts `monad.persistence`, which already keeps `/var/log`: without it a journal called
   persistent would go at each restart.
-- 1 GiB and 90 days, the first that is reached.
+- 1 GiB and 90 days, the first that is reached. Hundreds of addresses that open connections to SSH fill it in about an hour,
+  864 bytes an entry (measured), and push out the lines of an intrusion. Kept: a limit of lines on sshd would drop who entered too.
 - journald deletes whole closed files, 90 days after their first line, also when nobody writes
   (`journald.c`, its main loop). A file closes at its first write after 7 days, so a line lives
   83 days at least, unless the size comes first.
