@@ -189,7 +189,7 @@ in
     expr =
       lib.all (program: lib.hasInfix "-${program}-" packages.cloud-server.text)
         [
-          "age"
+          "age-without-plugins"
           "btrfs-progs"
           "cryptsetup"
           "gnupg"
