@@ -45,15 +45,60 @@ func TestAFileBesideAFolderStaysInAHistoryMadeAgain(t *testing.T) {
 	void := from.makes(map[string]string{"hosts": "", "hosts/a": "a\n", "hosts/b": "b\n"})
 	from.files = map[string]string{"hosts/a": "a\n", "hosts/b": "b\n", "k": "k\n"}
 	left := from.without(from.makes(map[string]string{"hosts/a": "mine\n"}, void), void)
-	from.is(left, map[string]string{"hosts/a": "mine\n", "hosts~" + from.base: "one\n", "k": "k\n"})
+	from.is(
+		left,
+		map[string]string{"hosts/a": "mine\n", "hosts" + history.Beside: "one\n", "k": "k\n"},
+	)
 
 	from = meets(t, map[string]string{"hosts/a": "a\n", "hosts/b": "b\n", "k": "k\n"})
 	void = from.makes(map[string]string{"hosts/a": "", "hosts/b": "", "hosts": "one\n"})
 	from.files = map[string]string{"hosts": "one\n", "k": "k\n"}
-	mine := from.makes(map[string]string{"hosts": "one\nmine\n"}, void)
+	mine := from.makes(map[string]string{"hosts": "one\nmin\n"}, void)
+	mine = from.makes(map[string]string{"hosts": "one\nmine\n"}, mine)
 	from.is(from.without(mine, void), map[string]string{
-		"hosts/a": "a\n", "hosts/b": "b\n", "hosts~" + mine: "one\nmine\n", "k": "k\n",
+		"hosts/a": "a\n", "hosts/b": "b\n", "hosts" + history.Beside: "one\nmine\n", "k": "k\n",
 	})
+}
+
+// TestAnAnswerWritesNothingOfWhoIsOut is a file and a folder, of which somebody chose one, and the
+// lines
+// of who is out in the one that stays: made again, the choice holds, and those lines are nowhere.
+func TestAnAnswerWritesNothingOfWhoIsOut(t *testing.T) {
+	t.Parallel()
+
+	from := meets(t, map[string]string{"k": "k\n"})
+	asFolder := map[string]string{"hosts/a": "a\n"}
+	withVoid := map[string]string{"hosts/a": "a\n", "hosts/b": "void\n"}
+	file, folder := from.makes(map[string]string{"hosts": "one\n"}), from.makes(asFolder)
+	void := from.makes(withVoid, folder)
+	asFolder["k"] = "k\n"
+	for _, parents := range [][]string{{file, void}, {void, file}} {
+		from.is(from.without(from.makes(withVoid, parents...), void), asFolder)
+	}
+
+	void = from.makes(map[string]string{"hosts": "one\nvoid\n"}, file)
+	for _, parents := range [][]string{{folder, void}, {void, folder}} {
+		answer := from.makes(map[string]string{"hosts": "one\nvoid\n"}, parents...)
+		from.is(from.without(answer, void), map[string]string{"hosts": "one\n", "k": "k\n"})
+	}
+}
+
+// TestTwoAnswersAreMadeAgainEachAsItWas is the file kept on one device and the folder on the other
+// at
+// once, and then the folder on both, with the lines of who is out in it.
+func TestTwoAnswersAreMadeAgainEachAsItWas(t *testing.T) {
+	t.Parallel()
+
+	from := meets(t, map[string]string{"k": "k\n"})
+	withVoid := map[string]string{"hosts/a": "a\n", "hosts/b": "void\n"}
+	asFile := map[string]string{"hosts": "one\n"}
+	file, folder := from.makes(asFile), from.makes(map[string]string{"hosts/a": "a\n"})
+	void := from.makes(withVoid, folder)
+	one, other := from.makes(asFile, file, void), from.makes(withVoid, file, void)
+	for _, parents := range [][]string{{one, other}, {other, one}} {
+		ended := from.makes(withVoid, parents...)
+		from.is(from.without(ended, void), map[string]string{"hosts/a": "a\n", "k": "k\n"})
+	}
 }
 
 // TestAPlaceIsAskedOfWhateverItIs is a file against a folder where the program has rules for the
@@ -78,8 +123,9 @@ func TestAPlaceIsAskedOfWhateverItIs(t *testing.T) {
 }
 
 // TestAPlaceThatTwoChoseApartIsAskedAgain is a file and a folder joined twice at once, each time
-// with
-// the other side, also when one of them went on: the next answer gives one of the two whole.
+// with the other side, also when one of them went on, or moved its own away: the next answer gives
+// one of
+// the two whole, and ends it.
 func TestAPlaceThatTwoChoseApartIsAskedAgain(t *testing.T) {
 	t.Parallel()
 
@@ -89,41 +135,44 @@ func TestAPlaceThatTwoChoseApartIsAskedAgain(t *testing.T) {
 	file, folder := from.makes(asFile), from.makes(asFolder)
 	one := from.makes(asFile, file, folder)
 	other := from.makes(asFolder, folder, file)
-	later := from.makes(map[string]string{"hosts/a": "a\n", "hosts/b": "b and more\n"}, other)
-	for _, theirs := range []string{other, later} {
-		from.clashes(one, theirs, "hosts")
-		from.clashes(theirs, one, "hosts")
-		from.gives(theirs, one, history.Theirs, map[string]string{"hosts": "one\n", "k": "k\n"})
+	onIt := map[string]string{"hosts/a": "a\n", "hosts/b": "b and more\n"}
+	later := from.makes(onIt, other)
+	moved := map[string]string{"memo": "one\n"}
+	within := map[string]string{"hosts/c": "one\n"}
+	onIt["k"], asFile["k"] = "k\n", "k\n"
+	for _, ours := range []string{one, from.makes(moved, one), from.makes(within, one)} {
+		for _, theirs := range []string{other, later} {
+			from.clashes(ours, theirs, "hosts")
+			from.clashes(theirs, ours, "hosts")
+		}
 	}
-	from.gives(one, later, history.Theirs, map[string]string{
-		"hosts/a": "a\n", "hosts/b": "b and more\n", "k": "k\n",
-	})
-	ended := from.makes(asFolder, one, other)
-	from.gives(ended, one, history.Neither, map[string]string{
-		"hosts/a": "a\n", "hosts/b": "b\n", "k": "k\n",
-	})
+	from.gives(later, one, history.Theirs, asFile)
+	from.gives(one, later, history.Theirs, onIt)
+	onIt["memo"] = "one\n"
+	from.gives(from.makes(moved, one), later, history.Theirs, onIt)
+	delete(onIt, "memo")
+	from.gives(from.makes(within, one), later, history.Theirs, onIt)
+	ended := from.makes(onIt, one, later)
+	from.gives(ended, one, history.Neither, onIt)
 }
 
-// TestAPlaceThatTwoAgreedOnIsNotAsked is two joins of the same two at once, with one file, which a
-// device then makes a folder: nobody else touched it.
+// TestAPlaceThatTwoAgreedOnIsNotAsked is two joins of the same two at once, each with the same
+// side,
+// where one of them then changed or moved it: nobody else touched it.
 func TestAPlaceThatTwoAgreedOnIsNotAsked(t *testing.T) {
 	t.Parallel()
 
-	from := meets(t, map[string]string{"hosts": "one\n", "k": "k\n"})
-	desk, bed := from.makes(
-		map[string]string{"a": "a\n"},
-	), from.makes(
-		map[string]string{"b": "b\n"},
-	)
-	both := map[string]string{"a": "a\n", "b": "b\n"}
-	one, other := from.makes(both, desk, bed), from.makes(both, bed, desk)
-	both["hosts"], both["hosts/a"] = "", "a\n"
-	folder := from.makes(both, one)
-	for _, ours := range []string{folder, other} {
-		theirs := map[string]string{folder: other, other: folder}[ours]
-		from.gives(ours, theirs, history.Neither, map[string]string{
-			"a": "a\n", "b": "b\n", "hosts/a": "a\n", "k": "k\n",
-		})
+	from := meets(t, map[string]string{"k": "k\n"})
+	asFolder := map[string]string{"hosts/a": "a\n", "hosts/b": "b\n"}
+	file, folder := from.makes(map[string]string{"hosts": "one\n"}), from.makes(asFolder)
+	one, other := from.makes(asFolder, file, folder), from.makes(asFolder, folder, file)
+	for _, then := range []map[string]string{
+		{"hosts/a": "a\n"}, {"hosts": "one again\n"}, {"hosts/a": "a and more\n", "hosts/b": "b\n"},
+	} {
+		later := from.makes(then, other)
+		then["k"] = "k\n"
+		from.gives(one, later, history.Neither, then)
+		from.gives(later, one, history.Neither, then)
 	}
 }
 

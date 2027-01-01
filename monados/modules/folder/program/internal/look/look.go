@@ -364,7 +364,7 @@ func (look *Look) whole(ctx context.Context, tips *history.Tips) ([]notice.Notic
 	}
 	said, err := look.weigh(ctx, tips, here)
 
-	return slices.Concat(said, left(stays.Links), large(stays.Large)), err
+	return slices.Concat(said, left(stays.Links), large(stays.Large), beside(stays.Beside)), err
 }
 
 // Fail says, in place of what the last look had to say, that this one failed.
@@ -389,6 +389,27 @@ func aside(branch string, midway bool) []notice.Notice {
 	}
 
 	return []notice.Notice{{Kind: notice.Aside, Text: text + back}}
+}
+
+// beside names each folder with a file that had its place, once a device that changed one into the
+// other is out: nobody chose between them.
+func beside(folders []string) []notice.Notice {
+	said := make([]notice.Notice, 0, len(folders))
+	for _, folder := range folders {
+		file := folder + history.Beside
+		text := named(
+			folder,
+		) + " is a folder, and " + named(
+			file,
+		) + " is the file of that name: a " +
+			"device that is out had put one in the place of the other, so you have both again. Keep " +
+			"what you need, then delete that file or give it another name"
+		said = append(said, notice.Notice{
+			Files: []string{folder, file}, Kind: notice.Kept, Text: text,
+		})
+	}
+
+	return said
 }
 
 // kept says where the versions are that gave way to others, and that nobody else has.

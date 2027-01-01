@@ -102,20 +102,21 @@ func TestAFolderThatIsBeingWrittenIsKept(t *testing.T) {
 }
 
 // TestAFileOfWhoIsInStaysOnceAnotherIsOut is a device that made a file a folder, or a folder a
-// file,
-// where another then wrote. Once it is out, what it took away is back beside that work, and what it
-// alone wrote is nowhere.
+// file, where another then wrote, twice. Once it is out, what it took away is back beside that
+// work, what it
+// alone wrote is nowhere, and each terminal says so until the owner kept one.
 func TestAFileOfWhoIsInStaysOnceAnotherIsOut(t *testing.T) {
 	t.Parallel()
 
 	for _, wasFile := range []bool{true, false} {
 		homes := house(t, "desk", "bed", "thief")
 		desk, bed, thief := homes[0], homes[1], homes[2]
-		file := map[string]string{"notes": "one\ntwo\n"}
+		file := map[string]string{"notes": "one\n"}
 		folder := map[string]string{"notes/a": "a\n", "notes/b": "b\n"}
-		was, made, mine := file, folder, "notes/a"
+		was, made, mine, want := file, folder, "notes/a", "notes/a=of bed notes~file=one"
 		if !wasFile {
 			was, made, mine = folder, file, "notes"
+			want = "notes/a=a notes/b=b notes~file=of bed"
 		}
 		desk.writes(was)
 		desk.keeps()
@@ -126,26 +127,63 @@ func TestAFileOfWhoIsInStaysOnceAnotherIsOut(t *testing.T) {
 		thief.keeps()
 		bed.hears(thief)
 		bed.keeps()
-		bed.Write(mine, "of bed\n")
-		bed.keeps()
+		for _, words := range []string{"of me\n", "of bed\n"} {
+			bed.Write(mine, words)
+			bed.keeps()
+		}
 		desk.puts(thief)
 		bed.hears(desk)
-		bed.keeps()
+		bed.switches()
+		bed.looks()
+		said := bed.looks()
 		desk.hears(bed)
-		var held []string
-		for name := range strings.FieldsSeq(desk.Git("ls-tree", "-r", "--name-only", shared)) {
-			if strings.HasPrefix(name, "notes") {
-				name, _, _ = strings.Cut(name, "~")
-				held = append(held, name)
-			}
+		if held := desk.notes(); held != want || !alike(desk, bed) {
+			t.Errorf("it was a file %v: desk holds %q, as bed %v", wasFile, held, alike(desk, bed))
 		}
-		want := []string{"notes/a", "notes"}
-		if !wasFile {
-			want = []string{"notes/a", "notes/b", "notes"}
+		line := "notes is a folder, and 'notes~file' is the file of that name: a device that is " +
+			"out had put one in the place of the other, so you have both again. Keep what you " +
+			"need, then delete that file or give it another name"
+		if !slices.Contains(says(said), line) || !slices.Contains(says(desk.looks()), line) {
+			t.Errorf("it was a file %v: bed says %q", wasFile, says(said))
 		}
-		if !slices.Equal(held, want) || !alike(desk, bed) {
-			t.Errorf("it was a file %v: desk holds %v, as bed %v", wasFile, held, alike(desk, bed))
+		bed.Delete("notes~file")
+		if said = bed.looks(); slices.Contains(says(said), line) {
+			t.Errorf("once the owner kept one bed says %q", says(said))
 		}
+	}
+}
+
+// TestAnAnswerKeepsNothingOfWhoIsOut is an honest folder in which a device wrote more, and a file
+// of its
+// name: the owner keeps the folder, and another PC, which never heard of that device, puts it out.
+func TestAnAnswerKeepsNothingOfWhoIsOut(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "thief", "sofa")
+	desk, bed, thief, sofa := homes[0], homes[1], homes[2], homes[3]
+	bed.Write("notes/a", "a\n")
+	bed.keeps()
+	thief.hears(bed)
+	thief.keeps()
+	thief.Write("notes/evil", "evil\n")
+	thief.keeps()
+	bed.hears(thief)
+	bed.keeps()
+	desk.Write("notes", "one file\n")
+	desk.keeps()
+	desk.hears(bed)
+	desk.answers(desk.asked(), 2)
+	desk.looks()
+	desk.keeps()
+	sofa.puts(thief)
+	for range 2 {
+		for _, home := range []*home{desk, bed, sofa} {
+			home.hears(desk, bed, sofa)
+			home.keeps()
+		}
+	}
+	if held := desk.notes(); held != "notes/a=a" || !alike(desk, bed) || !alike(desk, sofa) {
+		t.Errorf("desk holds %q, as bed %v, as sofa %v", held, alike(desk, bed), alike(desk, sofa))
 	}
 }
 
@@ -183,34 +221,47 @@ func TestAFileComesWhereAFolderHoldsNoFile(t *testing.T) {
 	}
 }
 
-// TestAFolderWithWhatNoDeviceGivesStays is the link of a build in the place of a file that comes:
-// the
-// line names it, the answer waits, and the folder is whole until it is gone.
-func TestAFolderWithWhatNoDeviceGivesStays(t *testing.T) {
+// TestAFolderWithTheLinkOfABuildStays is one in the place of a file that comes, by an answer and
+// with
+// no question: the line names the link, and no look takes the folder apart until that is gone.
+func TestAFolderWithTheLinkOfABuildStays(t *testing.T) {
 	t.Parallel()
 
 	homes := house(t, "desk", "bed")
 	desk, bed := homes[0], homes[1]
-	desk.Write("notes", "one file\n")
 	bed.Write("notes/first", "the first\n")
-	bed.folder("notes/empty")
+	bed.keeps()
+	desk.hears(bed)
+	desk.keeps()
 	bed.Link("/nix/store/x-result", "notes/result")
-	desk.goes()
+	desk.Delete("notes")
+	desk.Write("notes", "one file\n")
+	desk.keeps()
+	want := "A change of desk is not taken yet: it has a file where notes/result is, which a " +
+		"build of Nix left. Once you need it no more, take it away"
+	bed.one.Step = func() error {
+		if !bed.is("notes/first") {
+			t.Error("the folder is taken apart")
+		}
+
+		return nil
+	}
+	if said := says(bed.hears(desk)); said[0] != want {
+		t.Errorf("with no question bed says %q", said)
+	}
+	bed.Write("notes/first", "the first again\n")
 	bed.goes()
-	bed.hears(desk)
+	bed.looks()
 	asked := bed.asked()
 	bed.answers(asked, 2)
-	said := says(bed.looks())
-	want := "desk has a file where your folder notes is, and notes/result stays in that. " +
-		"Move it out of there, and the file comes."
-	if said[0] != want || bed.came(asked) != unfit || bed.Read("notes/first") != "the first\n" ||
-		!bed.is("notes/empty") {
-		t.Fatalf("bed says %q, and %q of the answer", said, bed.came(asked))
+	if said := says(bed.looks()); said[0] != want || bed.came(asked) != unfit {
+		t.Errorf("with an answer bed says %q, and %q of that", said, bed.came(asked))
 	}
+	bed.one.Step = nil
 	bed.Delete("notes/result")
 	bed.looks()
 	bed.answers(bed.asked(), 2)
-	if said = says(bed.looks()); bed.Read("notes") != "one file\n" {
+	if said := says(bed.looks()); bed.Read("notes") != "one file\n" {
 		t.Errorf("once it is gone: %q", said)
 	}
 }
@@ -246,34 +297,42 @@ func TestOnlyWhatTheOwnerWroteIsKeptApart(t *testing.T) {
 
 // TestAPlaceThatTwoChoseApartIsAskedAgain is an owner who kept the file on one device and the
 // folder
-// on the other at once: both stay, and the next answer ends it.
+// on the other at once, and then moved that file or not: both stay, and the next answer ends it.
 func TestAPlaceThatTwoChoseApartIsAskedAgain(t *testing.T) {
 	t.Parallel()
 
-	homes := house(t, "desk", "bed")
-	desk, bed := homes[0], homes[1]
-	desk.Write("notes", "one file\n")
-	bed.Write("notes/first", "the first\n")
-	desk.goes()
-	bed.goes()
-	desk.hears(bed)
-	bed.hears(desk)
-	for _, home := range homes {
-		home.answers(home.asked(), 1)
-		home.looks()
-		home.keeps()
-	}
-	desk.hears(bed)
-	bed.hears(desk)
-	if !bed.is("notes/first") || desk.Read("notes") != "one file\n" || desk.asked() == nil {
-		t.Fatalf("bed has its folder %v, and desk asks %+v", bed.is("notes/first"), desk.asked())
-	}
-	desk.answers(desk.asked(), 2)
-	desk.looks()
-	desk.keeps()
-	bed.hears(desk)
-	if !desk.is("notes/first") || !alike(desk, bed) || bed.asked() != nil {
-		t.Errorf("desk has the folder %v, and bed asks %+v", desk.is("notes/first"), bed.asked())
+	for _, then := range []string{"", "memo", "notes/other"} {
+		homes := house(t, "desk", "bed")
+		desk, bed := homes[0], homes[1]
+		desk.Write("notes", "one file\n")
+		bed.Write("notes/first", "the first\n")
+		desk.goes()
+		bed.goes()
+		desk.hears(bed)
+		bed.hears(desk)
+		for _, home := range homes {
+			home.answers(home.asked(), 1)
+			home.looks()
+			home.keeps()
+		}
+		if then != "" {
+			desk.Delete("notes")
+			desk.Write(then, "one file\n")
+			desk.keeps()
+		}
+		desk.hears(bed)
+		bed.hears(desk)
+		if bed.notes() != "notes/first=the first" || desk.asked() == nil || bed.asked() == nil {
+			t.Fatalf("%q: bed has %q, and desk asks %+v", then, bed.notes(), desk.asked())
+		}
+		desk.answers(desk.asked(), 2)
+		desk.looks()
+		desk.keeps()
+		bed.hears(desk)
+		if desk.notes() != "notes/first=the first" || !alike(desk, bed) || bed.asked() != nil ||
+			then == "memo" && !bed.is(then) {
+			t.Errorf("%q: desk has %q, and bed asks %+v", then, desk.notes(), bed.asked())
+		}
 	}
 }
 
@@ -284,6 +343,20 @@ func (home *home) folder(name string) {
 	if err := os.MkdirAll(filepath.Join(home.Folder, name), 0o750); err != nil {
 		home.tb.Fatal(err)
 	}
+}
+
+// notes is what this home gave under that name, each with what it holds.
+func (home *home) notes() string {
+	home.tb.Helper()
+
+	var held []string
+	for file := range strings.FieldsSeq(home.Git("ls-tree", "-r", "--name-only", shared)) {
+		if strings.HasPrefix(file, "notes") {
+			held = append(held, file+"="+home.Git("show", shared+":"+file))
+		}
+	}
+
+	return strings.Join(held, " ")
 }
 
 func (home *home) writes(files map[string]string) {

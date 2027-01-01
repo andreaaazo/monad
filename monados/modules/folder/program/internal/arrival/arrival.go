@@ -529,7 +529,7 @@ func (one *landing) returns(ctx context.Context, edit []byte) error {
 // stands is the object of what is in the place of the file, or none.
 func (one *landing) stands() (string, error) {
 	now, err := object(one.file)
-	if now != aFolder || one.To == "" {
+	if now != aFolder {
 		return now, err
 	}
 	err = one.empties()

@@ -11,8 +11,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
-	"io/fs"
-	"os"
 	"slices"
 	"strings"
 	"time"
@@ -361,47 +359,14 @@ func see(change, file string) string {
 }
 
 // typed is for who writes the same lines while a version comes in: it is no question yet, as
-// they may not be done. So is a folder in the place of a file that comes, with what no device
-// gives.
-func (look *Look) typed(ctx context.Context, taking *taking, err error) error {
+// they may not be done.
+func typed(from string, err error) error {
 	said := notice.Notice{Kind: notice.Clash}
 	if clash, isClash := errors.AsType[*history.ClashError](err); isClash {
 		said.Files = clash.Files
 	}
-	held, err := look.History.Files(ctx, taking.now.here)
-	if err != nil {
-		return err
-	}
-	for _, file := range said.Files {
-		if stands := look.within(file, held); stands != "" {
-			said.Text = taking.from + " has a file where your folder " + named(file) + " is, and " +
-				named(stands) + " stays in that. Move it out of there, and the file comes."
-
-			return &stayError{notice: said, why: said.Text}
-		}
-	}
-	said.Text = taking.from + " changed the lines that you are writing, in " + few(said.Files) +
+	said.Text = from + " changed the lines that you are writing, in " + few(said.Files) +
 		". Yours stay, and you choose once you are done."
 
 	return &stayError{comes: moved, notice: said, why: said.Text}
-}
-
-// within is the first thing in a folder of the owner that a state does not hold, or none: what does
-// not read is none either.
-func (look *Look) within(folder string, held []string) string {
-	var found string
-	err := fs.WalkDir(os.DirFS(look.Folder), folder,
-		func(file string, entry fs.DirEntry, err error) error {
-			if err != nil || entry.IsDir() || file == folder || slices.Contains(held, file) {
-				return err
-			}
-			found = file
-
-			return fs.SkipAll
-		})
-	if err != nil {
-		return ""
-	}
-
-	return found
 }
