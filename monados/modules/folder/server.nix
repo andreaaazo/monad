@@ -48,7 +48,7 @@ let
       jq --null-input --arg address "$address" --arg identity "$identity" \
         '{$address, $identity, version: 1}' >${file}.new
       mv --no-target-directory -- ${file}.new ${file}
-      tar --create --file=- -- ${file} hosts/${hostName}
+      tar --create --file=- -- ${file} hosts/${hostName}/key.pub
     '';
   };
 in
