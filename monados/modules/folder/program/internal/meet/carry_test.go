@@ -177,6 +177,27 @@ func TestAFileOfNobodyGoesAfterADay(t *testing.T) {
 	}
 }
 
+// TestAClockThatWentBackDeletesNothing is a file of nobody that a clock ahead had seen first: it
+// has its day all the same.
+func TestAClockThatWentBackDeletesNothing(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	strange := strings.Repeat("0", 32) + "-" + strings.Repeat("0", 64)
+	server.Write(strange, "")
+	for _, passed := range []struct {
+		time  time.Duration
+		stays bool
+	}{{-2 * time.Hour, true}, {23 * time.Hour, true}, {2 * time.Hour, false}} {
+		pcs[desk].rounds()
+		pcs[desk].later(passed.time)
+		pcs[desk].rounds()
+		if slices.Contains(server.names(), strange) != passed.stays {
+			t.Fatalf("after %s more the server holds %v", passed.time, server.names())
+		}
+	}
+}
+
 // TestAServerKeepsTheFileOfALostHistory is a device that has nothing to put in its place, and
 // one whose folder names no other either.
 func TestAServerKeepsTheFileOfALostHistory(t *testing.T) {
