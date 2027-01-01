@@ -18,7 +18,7 @@ in
         type = lib.types.attrTag {
           server = lib.mkOption {
             description = ''
-              Server at home, whole with `disks` and `monad.host.user` alone, whatever its hardware. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work. A service is a slice of `modules/`, which this role turns on in `roles/server.nix`; its data go in `monad.disks.data`. The example to copy is `hosts/r2d2/host.nix`, without its `placeholder`.
+              Server at home, whole with `disks` and `monad.host.user` alone, whatever its hardware. Its network is a cable: no card or USB adapter for Wi-Fi or TV works, nor most for Bluetooth or sound that ask for a firmware. A service is a slice of `modules/`, which this role turns on in `roles/server.nix`; its data go in `monad.disks.data`. The example to copy is `hosts/r2d2/host.nix`, without its `placeholder`.
 
               What it costs, and what each cost pays for. How much is in `docs/benchmarks/`: a page shows one run of its benchmark, not the worst.
 

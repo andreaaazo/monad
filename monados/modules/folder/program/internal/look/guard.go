@@ -184,6 +184,9 @@ func (look *Look) guarded(
 	if err != nil {
 		return nil, false, err
 	}
+	if !news {
+		look.forgets(taking.says)
+	}
 	if news {
 		note, noteErr := look.ended(visit(tips, taking))
 		if noteErr != nil {
@@ -302,7 +305,7 @@ func (look *Look) partly(
 	if err != nil || full != nil {
 		return append(stay, full...), came, err
 	}
-	more, took, err := look.take(ctx, taking, look.next)
+	more, took, err := look.taken(ctx, taking)
 
 	return append(stay, more...), came || took, err
 }
@@ -326,7 +329,7 @@ func (look *Look) piece(
 		return nil, false, err
 	}
 	if left == 0 && count <= look.Limits.Hold {
-		return look.take(ctx, taking, look.next)
+		return look.taken(ctx, taking)
 	}
 
 	return look.partly(ctx, taking, left)

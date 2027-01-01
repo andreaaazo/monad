@@ -56,7 +56,7 @@ the leg back, or why it stays out. It writes on no disk; `return-disks` does, fo
 - `halves_test.go`: each fact at its edge; bytes that mdadm wrote.
 - `stories_test.go`, `cut_test.go`: random stories, and a judge blind to the rule; a rule without one fact loses a write.
   A new one turns `TestTheRuleKeepsWhatAWrongOneLoses` red: it wants a new seed.
-- `disks-spares`: a second return, a number given to another, a cut before the place. `disks-halves`: an old disk in both
+- `disks-places`: a second return, a number given to another, a cut before the place. `disks-halves`: an old disk in both
   arrays.
 
 ## Open points

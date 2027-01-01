@@ -46,6 +46,10 @@ func (among *among) sealed() string {
 	return among.tip + " " + hex.EncodeToString(sum[:])
 }
 
+// keeps says that only those who get nothing could open what this device leaves. Then the servers
+// keep what they have: who put them out may lie, and it may be all that is left of this machine.
+func (among *among) keeps() bool { return among.holds && len(among.opens) == 0 }
+
 // open puts beside a sealed file what it holds, once it is the one that its name says.
 func (carrier *Carrier) open(ctx context.Context, from, digest, beside string) error {
 	if carrier.Opens == nil {
