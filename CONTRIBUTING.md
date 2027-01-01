@@ -274,10 +274,11 @@ Actions policies, the bypass lists of the rulesets and the merge settings:
 asks the DNS whether each address of
 [`clocks.json`](monados/modules/network/clocks.json) is still one of its name.
 
-A benchmark with a new entry in its history opens a pull request with it, even when
-another is red. These pull requests, and those of Renovate, merge by themselves once
-`Gate` passes, but a benchmark gives way to a person. After each merge of its own Renovate starts again and updates the others;
-after any other merge its run is skipped.
+A benchmark with a new entry in its history opens a pull request with it, also when it is red
+itself: its page then names the limit it passed, and keeps the tables of the last run within
+them. These pull requests, and those of Renovate, merge by themselves once `Gate` passes, but a
+benchmark gives way to a person. After each merge of its own Renovate starts again and updates the
+others; after any other merge its run is skipped.
 
 The table of a benchmark is in the summary of its run, or in the log when it is red. Its
 samples stay 90 days in the artifact `<name>-run-<attempt>` of that run: `run.json`, or
@@ -285,7 +286,9 @@ samples stay 90 days in the artifact `<name>-run-<attempt>` of that run: `run.js
 
 **monadOS Compare**, started by hand, measures a change before its merge: a benchmark of two
 pushed commits, one after the other on one runner, a runner a pair, the first turned at each
-pair. The same commit twice measures the noise; under six pairs nothing is clear.
+pair. The same commit twice measures the noise; under six pairs nothing is clear. Choose before the
+run the row that matters and the number of pairs: of many rows some look clear by chance, one of the
+plain NixOS above all when the change does not reach it.
 
 ```bash
 gh workflow run monados-compare.yml -f benchmark=boot -f base=<hash> -f head=<hash> -f pairs=6

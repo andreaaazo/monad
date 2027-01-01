@@ -116,6 +116,13 @@ func (one *exit) agrees(ctx context.Context, day time.Time) (bool, error) {
 			one.lists(found),
 		)
 	}
+	if found.WentBack {
+		words = append(
+			words,
+			"The clock of this machine was wrong once before that day, so more may be ",
+			"listed than changed since.\n",
+		)
+	}
 	word, err := one.asks(ctx, append(words, "Is it all as you want it? Type yes: ")...)
 
 	return word == yes, err

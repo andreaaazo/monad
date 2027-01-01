@@ -61,6 +61,8 @@ type parting struct {
 	Before string `json:"before"`
 	// Changed are the files that are no more as they were then, but by the change of the exit.
 	Changed []string `json:"changed"`
+	// WentBack says that the clock of this machine did, before that day.
+	WentBack bool `json:"wentBack"`
 	// Begun says whether the folder has a history.
 	Begun bool `json:"begun"`
 	// Wrote says whether the device could ever sign changes: each server gave it a door for them.
@@ -320,10 +322,12 @@ func leaves(ctx context.Context, given *settings) error {
 		}
 		found.Begun = begun
 		if begun && word.Since != 0 {
-			found.Before, found.Changed, err = state.Since(ctx, time.Unix(word.Since, 0), word.Name)
-			if err == nil {
-				err = state.then(ctx, word.Name, found)
+			past, pastErr := state.Since(ctx, time.Unix(word.Since, 0), word.Name)
+			if pastErr != nil {
+				return pastErr
 			}
+			found.Before, found.Changed, found.WentBack = past.State, past.Files, past.IsWrong
+			err = state.then(ctx, word.Name, found)
 		}
 		if err != nil {
 			return err

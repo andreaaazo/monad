@@ -43,8 +43,8 @@ AGENT = "export SSH_AUTH_SOCK=~/agent"
 BEGINS = 3
 FOLDER = "/home/owner/machines"
 KEY = re.compile(r'^ +(\w+) = "(ssh-ed25519 \S+)";$', re.MULTILINE)
-LENDS = "install -m 600 /srv/stick/server-second ~/server-second"
 LOCK = f"{FOLDER}/flake.lock"
+MAKES_THE_FOLDER = ("git add ", "mkdir ", "nix ", "rm --force ")
 RELEASES = "github:andreaaazo/monad"
 STABLE = "/srv/forge/repos/andreaaazo/monad/commits/stable"
 STICK = "/srv/stick"
@@ -389,7 +389,7 @@ def bring_the_keys(client: QemuMachine, said: str) -> None:
 
 def after_the_folder(machine: QemuMachine, remote: Remote) -> list[str]:
     guide = read_guide(remote.guide, machine, "Start Again on a New PC")
-    return guide[guide.index(LENDS) :]
+    return [it for it in guide if not it.startswith(MAKES_THE_FOLDER)]
 
 
 def starts_again(

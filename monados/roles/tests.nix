@@ -257,6 +257,29 @@ in
     };
   };
 
+  testSendsToTheBenchmarksForHowMuchAServerCosts = {
+    expr =
+      let
+        role = ((machine { }).options.monad.host.type.getSubOptions [ ]).role.type;
+        inherit ((role.getSubOptions [ ]).server) description;
+        found =
+          pattern: map lib.head (lib.filter lib.isList (lib.split pattern description));
+        pages = found "`([a-z-]+)[.]md`";
+      in
+      {
+        measures = found "([0-9.]+ ?(%|ms|s|seconds?|MiB))[^a-z]";
+        missing = lib.filter (
+          page: !lib.pathExists (../docs/benchmarks + "/${page}.md")
+        ) pages;
+        sends = pages != [ ];
+      };
+    expected = {
+      measures = [ ];
+      missing = [ ];
+      sends = true;
+    };
+  };
+
   testLetsAStartWriteItsOwnDiskAloneAndNoneInTheCloud = {
     expr =
       map
@@ -500,6 +523,51 @@ in
       files = [ ];
       users = [ ];
     };
+  };
+
+  testAsksAProviderForNoKeyUnitOrNetwork = {
+    expr = lib.mapAttrs (
+      _: config:
+      let
+        start = config.boot.initrd.systemd;
+
+        upstream = units: lib.splitString " " units.source.buildCommand;
+      in
+      lib.mapAttrs
+        (
+          _: names:
+          lib.unique (
+            lib.filter (
+              name:
+              lib.hasPrefix "systemd-imds" name
+              || lib.elem name [
+                "systemd-fstab-generator"
+                "systemd-journald.socket"
+              ]
+            ) names
+          )
+        )
+        {
+          startHolds = map (path: baseNameOf "${path.source}") start.storePaths;
+          startUnits =
+            lib.attrNames start.units ++ upstream start.contents."/etc/systemd/system";
+          units =
+            lib.attrNames config.systemd.units
+            ++ upstream config.environment.etc."systemd/system";
+        }
+    ) { inherit cloud server; };
+    expected =
+      let
+        withoutTheProvider = {
+          startHolds = [ "systemd-fstab-generator" ];
+          startUnits = [ "systemd-journald.socket" ];
+          units = [ "systemd-journald.socket" ];
+        };
+      in
+      {
+        cloud = withoutTheProvider;
+        server = withoutTheProvider;
+      };
   };
 
   testOpensTheseSocketsOnAServer = {

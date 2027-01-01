@@ -17,7 +17,7 @@ what it compiles: `compile.md`.
 | `modules/nix/tools.nix` | `dix` |
 | `vm-test/remote.nix` | the server, the PC, its folder and its GitHub |
 | `tests/typed.py`, `tests/typed.exp` | who types the commands of a README; what a server may hold of the folder |
-| `vm-test/remote.py` | `by_the_steps`, `pc_off` |
+| `vm-test/remote.py`, `test_remote.py` | `by_the_steps`, `pc_off`; what they type |
 
 ## Where it ends
 

@@ -16,7 +16,8 @@ jobs:
   alert:
     continue-on-error: true
     if: >-
-      ${{ !cancelled() && (success() || failure()) }}
+      ${{ !cancelled() && (success() || failure() || contains(needs.*.result,
+      'cancelled')) }}
     name: Alert
     needs:
       - gate
@@ -114,7 +115,9 @@ jobs:
         working-directory: monados
     timeout-minutes: 120
   judged:
-    if: ${{ needs.benchmark.outputs.speed == 'disks-server-judged' }}
+    if: >-
+      ${{ !cancelled() && needs.benchmark.outputs.speed ==
+      'disks-server-judged' }}
     name: Speed judged
     needs:
       - benchmark
@@ -125,7 +128,9 @@ jobs:
     timeout-minutes: 5
   limits:
     continue-on-error: true
-    if: ${{ contains(needs.benchmark.outputs.speed, '-not-judged-') }}
+    if: >-
+      ${{ !cancelled() && contains(needs.benchmark.outputs.speed,
+      '-not-judged-') }}
     name: Ask for limits
     needs:
       - benchmark
@@ -172,7 +177,8 @@ jobs:
   past:
     continue-on-error: true
     if: >-
-      ${{ needs.benchmark.outputs.speed == 'disks-server-judged-past-common' }}
+      ${{ !cancelled() && needs.benchmark.outputs.speed ==
+      'disks-server-judged-past-common' }}
     name: Speed past the common limits
     needs:
       - benchmark

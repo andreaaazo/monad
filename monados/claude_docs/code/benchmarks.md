@@ -9,9 +9,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Budget: 1200 words (the user decided, 2026-12-19)
 
 What the benchmarks share: the rules, the shape of a test, the history and its Python
-package. What each measures: the doc of its slice
-(`claude_docs/code/modules/<slice>.md`); how CI runs them and proposes their results is
-in `claude_docs/topics/release.md`.
+package. What each measures: its slice's doc
+(`claude_docs/code/modules/<slice>.md`); what its green says, and not:
+`claude_docs/code/benchmarks/green.md`; how CI runs them: `claude_docs/topics/release.md`.
 
 ## Files
 
@@ -83,7 +83,7 @@ in `claude_docs/topics/release.md`.
   two would share (pinned source, `test_driver/driver.py`).
 - It copies the history into the folder of the run, where the test adds the new entry and
   writes the page, then installs both back whole; out of a limit it exits 1 and writes
-  only the run, in `FILE.red` of `--run FILE`, which `history:add` refuses.
+  only the run, in `FILE.red` of `--run FILE`.
 - It gives the commit in `BENCHMARK_COMMIT`, from `git describe`, since through `path:`
   the flake has none. Do not commit the entry of a `-dirty` run: CI writes its own.
 
@@ -104,6 +104,8 @@ in `claude_docs/topics/release.md`.
   audio, memory and network a default that shows no loss: its probe may have read
   nothing; in `server.py`, a loss off `limits.py` too (ADRs 0113, 0153), twice in three (ADR 0121).
 - `history:add` adds a run that opens an entry against the last one, and draws the page.
+- A run out of a limit, which its `measures.py` gives to `record`, enters marked with it, and so does the
+  one that comes back; none is compared with a red one (ADR 0264).
 - `history:check`, in Commits, is red when an entry goes, changes or moves, not when one is
   put back between two (ADR 0073).
 
@@ -125,5 +127,3 @@ in `claude_docs/topics/release.md`.
 ## Open points
 
 - The 60 lines of a missed measure may hold only its page, not the reason.
-- "Re-run all jobs" may propose the first attempt's entry: one artifact name.
-- `run.json` does not say what its run lost: a red one renamed by hand enters the history.
