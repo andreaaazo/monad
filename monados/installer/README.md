@@ -19,7 +19,7 @@ version: read them on the branch
 [release](https://github.com/andreaaazo/monad/releases).
 
 The built-in camera of a laptop on Intel's IPU6, as in many from Tiger Lake to Meteor Lake, may not work:
-what NixOS adds for it is not free software, and monadOS leaves it out.
+monadOS does not set it up.
 
 ## Install
 
