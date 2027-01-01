@@ -24,7 +24,9 @@ BUSY_PROGRAMS = 16
 ASLEEP_WAKEUPS = 1
 BUSY_MICROSECONDS = 20
 
-COLUMNS = {"nixos": "NixOS default", "saving": "`saving`", "fast": "`fast`"}
+COLUMNS = {"nixos": "PipeWire alone", "saving": "`saving`", "fast": "`fast`"}
+
+CARD_WAIT = "Wait for the card after a silence, median"
 
 CARD = "/proc/asound/card0/pcm0p/sub0/status"
 SERVER = "pipewire|pipewire-pulse|wireplumber"
@@ -44,7 +46,13 @@ INTRODUCTION = """\
 Written by `task bench:audio`. A simulated sound card (`intel-hda` of QEMU) in a
 virtual machine with two processors: the waits are those of PipeWire and of the
 kernel. The pop of a real card that wakes up, and its battery, are not measured.
-A card that never sleeps makes the next sound wait 0 ms.
+The wait for the card holds the start of the program that plays too, which
+`fast` pays as well: there the card is awake, and nothing is measured.
+
+"PipeWire alone" is NixOS with PipeWire turned on and no desktop: with Hyprland,
+GNOME or COSMIC it gives PipeWire the same priority as monados. For a busy
+processor `saving` and `fast` have the same setting: a difference between the
+two is chance.
 
 """
 
@@ -162,16 +170,20 @@ def measures_of(measured: Mapping[str, Result]) -> dict[str, Measure]:
         "Sound server ready at the login": measure(
             "", "more", lambda r: [r.ready]
         ),
-        "Wait for the card after a silence, median": measure(
-            "ms", "less", lambda r: r.waits, fixed=False
-        ),
-        "Wakeups of the processor in silence": measure(
+        CARD_WAIT: measure("ms", "less", lambda r: r.waits, fixed=False),
+        "Wakeups of the sound programs in silence": measure(
             "per second", "less", lambda r: [r.wakeups], least=ASLEEP_WAKEUPS
         ),
         "Wait for a busy processor, mean": measure(
             "\N{MICRO SIGN}s", "less", lambda r: [r.busy_wait], fixed=False
         ),
     }
+
+
+def cell(label: str, measure: Measure, column: str) -> str:
+    if label == CARD_WAIT and not measure.median(column):
+        return "awake"
+    return history.shown(measure.median(column), measure.unit)
 
 
 def row(cells: Iterable[str]) -> str:
@@ -193,7 +205,7 @@ def page(measures: Mapping[str, Measure], versions: Mapping[str, str]) -> str:
                     [
                         label,
                         *(
-                            history.shown(measure.median(column), measure.unit)
+                            cell(label, measure, column)
                             for column in COLUMNS.values()
                         ),
                     ]
