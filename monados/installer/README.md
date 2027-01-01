@@ -74,8 +74,9 @@ version: read them on the branch
    by UEFI alone.
 4. Start the machine from the stick. It types as a US keyboard: for yours first type `loadkeys it`, or `de`, `fr`, `es`.
    Then run `installer install <name of the host>`. It adds the keys of the machine to those of the firmware. When the
-   firmware takes none, it asks whether to leave Secure Boot off. Each disk of a workstation asks for its passphrase,
-   then shows a recovery key, which opens it too: write it on paper.
+   firmware takes none, it asks whether to leave Secure Boot off. On a workstation it suggests a passphrase before it
+   erases the disks, the same for both if there are two: type it, or another of 15 letters and digits or more. Then each
+   disk shows a recovery key, which opens it too: write both on paper.
 
    If it is cut short, start without the stick. If the new monadOS starts, it is whole: for Secure Boot, run
    `installer enroll <name of the host>` from the stick. If the system from before starts, its disks were not erased

@@ -90,11 +90,11 @@ in
               "--cipher"
               "xchacha12,aes-adiantum-plain64"
             ];
-            passwordFile = passphrase;
+            passwordFile = lib.mkForce passphrase;
           };
           bulk.content.partitions.bulk.content = {
             enrollRecovery = lib.mkForce false;
-            passwordFile = passphrase;
+            passwordFile = lib.mkForce passphrase;
           };
         };
 

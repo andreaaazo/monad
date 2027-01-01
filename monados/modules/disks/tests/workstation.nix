@@ -9,7 +9,6 @@
   devices,
   disks,
   evaluate,
-  example,
   lib,
   machine,
   mounts,
@@ -363,9 +362,46 @@ in
       };
   };
 
-  testMakesARecoveryPassphraseWhenItFormats = {
-    expr = (system { host = example; }).enrollRecovery;
-    expected = true;
+  testOpensEachDiskByThePassphraseOfTheInstallerAndByAKeyOfItsOwn = {
+    expr =
+      let
+        drives = devices { host = disks { inherit bulk; }; };
+      in
+      lib.genAttrs [ "bulk" "main" ] (
+        drive:
+        lib.concatMap (
+          part:
+          lib.optional (part.content.type == "luks") {
+            inherit (part.content)
+              additionalKeyFiles
+              askPassword
+              enrollFido2
+              enrollRecovery
+              keyFile
+              passwordFile
+              ;
+            settings = part.content.settings ? keyFile;
+          }
+        ) (lib.attrValues drives.${drive}.content.partitions)
+      );
+    expected =
+      let
+        opened = additionalKeyFiles: [
+          {
+            inherit additionalKeyFiles;
+            askPassword = false;
+            enrollFido2 = false;
+            enrollRecovery = true;
+            keyFile = null;
+            passwordFile = "/tmp/recovery";
+            settings = false;
+          }
+        ];
+      in
+      {
+        bulk = opened [ "/tmp/bulk.key" ];
+        main = opened [ ];
+      };
   };
 
   testRefusesAReportWithoutACpu = {

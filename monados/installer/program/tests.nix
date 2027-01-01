@@ -262,7 +262,7 @@ in
     expected = {
       cloud = "/tmp/recovery";
       server = "/tmp/recovery";
-      workstation = null;
+      workstation = "/tmp/recovery";
     };
   };
 

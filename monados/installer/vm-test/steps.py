@@ -21,6 +21,7 @@ HOST = "trial"
 PERSON = "tester"
 SERIAL_LOGIN = "io.systemd.credential:getty.ttys.serial=ttyS0"
 TYPED = "nixos"
+PASSPHRASE = ("bdfghijk" * 2)[:15]
 
 BOOT = dt.timedelta(minutes=5)
 BUILD = dt.timedelta(minutes=15)
@@ -252,18 +253,23 @@ def keep_passphrase(machine: QemuMachine) -> str:
     return passphrase
 
 
+def give_passphrase(machine: QemuMachine) -> None:
+    for typed in (TYPED, PASSPHRASE):
+        answer(machine, "another of your own", typed)
+        reply(machine, typed)
+
+
 def erase(machine: QemuMachine, disks: int) -> None:
     give_password(machine)
+    give_passphrase(machine)
     answer(machine, "will be lost", "erase")
     for _ in range(disks):
-        answer(machine, "attempts=0", TYPED)
-        answer(machine, "Enter password for", TYPED)
         answer(machine, "recovery key enrolled", "", BUILD)
 
 
 def unlock(machine: QemuMachine) -> None:
     for _ in range(60):
-        machine.send_chars(f"{TYPED}\n")
+        machine.send_chars(f"{PASSPHRASE}\n")
         with suppress(AssertionError):
             hear(machine, "Welcome to NixOS", dt.timedelta(seconds=5))
             return

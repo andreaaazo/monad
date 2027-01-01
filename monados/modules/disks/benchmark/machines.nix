@@ -48,7 +48,7 @@ let
   unattended = disk: partition: {
     disko.devices.disk.${disk}.content.partitions.${partition}.content = {
       enrollRecovery = lib.mkForce false;
-      passwordFile = passphrase;
+      passwordFile = lib.mkForce passphrase;
     };
   };
 
