@@ -91,7 +91,7 @@ func (look *Look) quoted(
 	if err != nil {
 		return nil, err
 	}
-	gift, err := look.both(ctx, held, held.Last, change, "joined with "+says)
+	gift, err := look.both(ctx, held, history.Neither, change, "joined with "+says)
 	if err != nil || !held.HasQuoted(hearing.quote.Change) {
 		return gift, err
 	}

@@ -40,6 +40,8 @@ const unlisted = "the changes of the folder: %w"
 // quoted begins the line of a change that says what it quotes.
 const quoted = "Quotes"
 
+const fullHistory = "--full-history"
+
 // Aside holds the versions of files that are for the owner alone.
 const Aside = "refs/monad/aside"
 
@@ -260,6 +262,19 @@ func (history *History) Deleted(
 	return deleted, when, err
 }
 
+// Differ shows how two states differ: the lines of the first with a minus, those of the
+// second with a plus.
+func (history *History) Differ(ctx context.Context, first, second string) (string, error) {
+	shown, err := history.git.Output(ctx, nil, differ, "-r", "--patch", "--unified=1", alike,
+		"--no-ext-diff", "--no-textconv", "--no-color", "--src-prefix=1/", "--dst-prefix=2/",
+		first, second)
+	if err != nil {
+		return "", fmt.Errorf("the two versions: %w", err)
+	}
+
+	return string(shown), nil
+}
+
 // Draft makes a change that this device does not sign, for itself alone. It has no time, so
 // that the same one made at each look is one object.
 func (history *History) Draft(
@@ -330,23 +345,27 @@ func (history *History) Follows(ctx context.Context, change, before string) (boo
 
 // Keep holds a version of a file that nobody else has, for the owner to see: the ones that
 // they do not take are never thrown away unread. A second version of one file has a number
-// at the end of its name.
-func (history *History) Keep(ctx context.Context, file string, content []byte) error {
-	written, err := history.git.Output(ctx, content, hashObject, "-w", input)
+// at the end of its name, which it gives back.
+func (history *History) Keep(
+	ctx context.Context,
+	where, file string,
+	content []byte,
+) (string, error) {
+	written, err := history.git.Output(ctx, content, "hash-object", "-w", input)
 	if err != nil {
-		return fmt.Errorf(unkept, err)
+		return "", fmt.Errorf(unkept, err)
 	}
 	object := strings.TrimSpace(string(written))
-	before, err := history.tip(ctx, Aside)
+	before, err := history.tip(ctx, where)
 	if err != nil {
-		return err
+		return "", err
 	}
 	var parents []string
 	held := make(map[string]string)
 	if before != "" {
 		parents = []string{before}
 		if held, err = history.objects(ctx, before); err != nil {
-			return err
+			return "", err
 		}
 	}
 	name := file
@@ -354,18 +373,18 @@ func (history *History) Keep(ctx context.Context, file string, content []byte) e
 		name = file + "." + strconv.Itoa(number)
 	}
 	if held[name] == object {
-		return nil
+		return name, nil
 	}
 	tree, err := history.edit(ctx, before, []string{"100644 " + object + "\t" + name})
 	if err != nil {
-		return err
+		return "", err
 	}
 	kept, err := history.Draft(ctx, tree, parents...)
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	return history.move(ctx, "update "+Aside+" "+kept)
+	return name, history.move(ctx, "update "+where+" "+kept)
 }
 
 // Kept is each file of which a version is held for the owner alone, and the change that
@@ -615,6 +634,16 @@ func (history *History) Walk(ctx context.Context, changes ...string) ([][]string
 	return walk, nil
 }
 
+// When is the moment at which a change was written.
+func (history *History) When(ctx context.Context, change string) (time.Time, error) {
+	told, err := history.git.Text(ctx, logs, "-1", "--format=%aI", change)
+	if err != nil {
+		return time.Time{}, fmt.Errorf("when it was written: %w", err)
+	}
+
+	return time.Parse(time.RFC3339, told)
+}
+
 // Written is each object that a change put under a folder, by file, against its first
 // parent, and an empty one for a file that it took away, or made no plain file. A change
 // that wrote none is left out. With them is what each of them quotes.
@@ -625,43 +654,65 @@ func (history *History) Written(
 ) (written map[string]map[string]string, quotes Quotes, err error) {
 	const mark, mode, object, parts = "change ", 1, 3, 5
 
-	told, err := history.git.Text(ctx, slices.Concat([]string{
-		"-c",
-		"core.quotePath=false",
-		logs,
-		"--full-history",
-		"--diff-merges=first-parent",
-		raw,
-		fullName,
-		alike,
-		"--format=" + mark + "%H %(trailers:key=" + quoted + ",valueonly,separator=%x20)",
+	told, err := history.git.Output(ctx, nil, slices.Concat([]string{
+		logs, "-z", fullHistory, "--diff-merges=first-parent", raw, fullName, alike,
+		"--format=" + mark + "%H %(trailers:key=" + quoted + ",valueonly,unfold,separator=%x20)",
 	}, changes, []string{"--", folder})...)
 	if err != nil {
 		return nil, nil, fmt.Errorf("what changed in %s: %w", folder, err)
 	}
 
 	written, quotes = make(map[string]map[string]string), make(Quotes)
-	change := ""
-	for line := range strings.Lines(told) {
-		line = strings.TrimSpace(line)
-		if named, begins := strings.CutPrefix(line, mark); begins {
+	change, wrote := "", []string(nil)
+	for _, word := range split(told) {
+		if len(wrote) == parts {
+			written[change][word] = ""
+			if strings.HasPrefix(wrote[mode], "100") {
+				written[change][word] = wrote[object]
+			}
+			wrote = nil
+
+			continue
+		}
+		if named, begins := strings.CutPrefix(word, mark); begins {
 			change = quotes.add(named)
 			written[change] = make(map[string]string)
 
 			continue
 		}
-		meta, file, _ := strings.Cut(line, "\t")
-		words := strings.Fields(meta)
-		if len(words) != parts {
-			continue
-		}
-		written[change][file] = ""
-		if strings.HasPrefix(words[mode], "100") {
-			written[change][file] = words[object]
-		}
+		wrote = strings.Fields(word)
 	}
 
 	return written, quotes, nil
+}
+
+// Wrote is the last change to the files that one side has and the other does not, and when it
+// was written. Git passes over a join that took the files of one parent whole, unless
+// nothing else is left: then the join was the choice. It is none when nobody wrote them.
+func (history *History) Wrote(
+	ctx context.Context,
+	side, other string,
+	files []string,
+) (change string, when time.Time, err error) {
+	const written = "%H %aI"
+
+	for _, how := range []string{"--dense", fullHistory} {
+		told, logErr := history.git.With("GIT_LITERAL_PATHSPECS=1").Text(ctx, slices.Concat(
+			[]string{logs, "-1", ordered, "--format=" + written, how, side, "^" + other, "--"},
+			files,
+		)...)
+		if logErr != nil {
+			return "", when, fmt.Errorf("who wrote it: %w", logErr)
+		}
+		if told != "" {
+			wrote, moment, _ := strings.Cut(told, " ")
+			when, err = time.Parse(time.RFC3339, moment)
+
+			return wrote, when, err
+		}
+	}
+
+	return "", when, nil
 }
 
 // edit is a state with other entries in its index.
