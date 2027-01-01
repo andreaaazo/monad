@@ -44,7 +44,9 @@ func (taking *taking) servers(ctx context.Context, from *copied, found *carried)
 			" may have a newer one, which it did not give: " + notice.Shown(why) + "."
 	}
 	for name, change := range gave {
-		one := &copied{change: change, name: "what " + notice.Shown(name) + " left on a server"}
+		one := &copied{
+			change: change, left: true, name: "what " + notice.Shown(name) + " left on a server",
+		}
 		if failed := taking.counts(ctx, one); failed != nil {
 			found.lines[name] = "Not taken: " + one.name + ": " +
 				notice.Shown(failed.Error()) + "."
