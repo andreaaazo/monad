@@ -21,6 +21,7 @@ let
     ++ map (place: lib.fileset.maybeMissing (within place)) (
       [
         ".gitignore"
+        "devices"
         "people"
       ]
       ++ map (host: "hosts/${host}") hosts

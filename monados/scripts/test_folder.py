@@ -34,6 +34,8 @@ SAYS = """machines: builtins.mapAttrs (_: machine: {
 ISOS = """packages: builtins.mapAttrs (_: iso: iso.drvPath)
   (removeAttrs packages [ "cloud" ])"""
 BUILDS = "machine: machine.config.system.build.toplevel.drvPath"
+MEETS = """machines: builtins.mapAttrs
+  (_: machine: machine.config.monad.folder.others) machines"""
 RECIPE = "package: package.drvPath"
 STATE = "copy: copy.state"
 COPIES = (
@@ -456,6 +458,33 @@ class FolderTest(Folder):
         self.write("hosts/half/host.nix", "{ user = ")
         broken = self.ask(RECIPE, ".iso", of="packages.x86_64-linux", status=1)
         self.assertIn("/hosts/half/host.nix:1:", broken.stderr)
+
+    def test_a_machine_meets_the_other_devices_that_its_folder_holds(
+        self,
+    ) -> None:
+        self.add_host("attic")
+        self.add_host("web")
+        self.add_person("alice")
+        self.assertEqual({"attic": False, "web": False}, self.reads(MEETS))
+        self.write("devices/web.json", '{ "meets": "key", "version": 1 }')
+        self.write("devices/stick.json", '{ "version": 1 }')
+        self.write("devices/notes.txt", "a file is no device")
+        self.write("devices/cut.json", "")
+        self.write("devices/none.json", '{ "meets": "", "version": 1 }')
+        self.assertEqual({"attic": True, "web": False}, self.reads(MEETS))
+        self.write("devices/phone.json", '{ "meets": "key", "version": 2 }')
+        self.assertEqual({"attic": True, "web": True}, self.reads(MEETS))
+
+        isos = json.loads(self.ask(ISOS, of="packages.x86_64-linux").stdout)
+        held = self.data_in(isos["iso-web"])
+        self.assertEqual(
+            {
+                f"devices/{name}.json"
+                for name in ("cut", "none", "phone", "stick", "web")
+            }
+            | {"devices/notes.txt"},
+            {name for name in held if name.startswith("devices/")},
+        )
 
     def test_a_host_that_reads_a_secret_is_made_from_its_iso_or_part(
         self,

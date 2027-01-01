@@ -4,7 +4,7 @@
 
 { lib, ... }: {
   options.monad.network = {
-    enable = lib.mkEnableOption "the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall with no open port, which lets no ICMP redirect in or out";
+    enable = lib.mkEnableOption "the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall that opens no port but those that another slice asks for, and lets no ICMP redirect in or out";
     clients = lib.mkOption {
       type = lib.types.enum [
         "anywhere"

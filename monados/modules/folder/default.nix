@@ -6,6 +6,7 @@
   imports = [
     ./key.nix
     ./look.nix
+    ./meet.nix
     ./options.nix
     ./stick.nix
     ./terminal.nix

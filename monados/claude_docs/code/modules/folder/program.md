@@ -17,7 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `internal/{rights,arrival}/` | `claude_docs/code/modules/folder/joining.md` |
 | `internal/judge/` | which system each machine of a folder gets, by `nix eval`, and which one this machine keeps |
 | `internal/device/` | `devices/<name>.json` |
-| `internal/{tunnel,meet}/` | two devices meet; not started |
+| `internal/{tunnel,meet}/` | `claude_docs/code/modules/folder/meet.md` |
 | `internal/notice/` | `notices.json`, for the owner, and `notices.txt` for a terminal: `?` for a letter that one obeys |
 | `internal/{command,place}/` | how a program runs, with no variable of the shell; a file put in place whole, and the hold |
 | `{cmd,internal}/restore/` | `claude_docs/code/modules/folder/restore.md` |

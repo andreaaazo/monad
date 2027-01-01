@@ -17,6 +17,8 @@ let
 
   settings = "monad-folder.json";
 
+  does = word: "${lib.getExe' program "monad-folder"} /etc/${settings} ${word}";
+
   profiles = "/nix/var/nix/profiles";
 
   run = "monad-folder";
@@ -44,6 +46,15 @@ in
       folder = nix.repository;
       host = config.networking.hostName;
       kept = "${profiles}/system";
+      meet =
+        if cfg.others then
+          {
+            called = "/run/monad-folder-call/called.json";
+            gives = does "give";
+            wire = import ./wire.nix;
+          }
+        else
+          null;
       meets = "/run/monad-folder-meets/key";
       person = users.name;
       run = "/run/${run}";
@@ -74,8 +85,8 @@ in
           CapabilityBoundingSet = [ "" ];
           CacheDirectory = run;
           CacheDirectoryMode = "0700";
-          ExecStart = "-${lib.getExe' program "monad-folder"} /etc/${settings} look";
-          ExecStopPost = "-${lib.getExe' program "monad-folder"} /etc/${settings} stopped";
+          ExecStart = "-${does "look"}";
+          ExecStopPost = "-${does "stopped"}";
           IOSchedulingClass = "idle";
           KillMode = "mixed";
           LockPersonality = true;

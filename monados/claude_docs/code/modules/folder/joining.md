@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How the folder takes from another device
 
-What a look does with `refs/devices/<name>`, the last change of each device (ADR 0234). Nothing fetches yet.
-The rest of a look: `claude_docs/code/modules/folder/program.md`.
+What a look does with `refs/devices/<name>`, the last change of each device (ADR 0234). Who fetches it:
+`claude_docs/code/modules/folder/meet.md`. The rest of a look: `claude_docs/code/modules/folder/program.md`.
 
 | Package | What it holds |
 | --- | --- |
