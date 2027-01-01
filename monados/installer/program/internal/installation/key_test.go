@@ -284,7 +284,7 @@ func TestMendCloudStopsOnAFileOfTheFolderThatIsNotOneKey(t *testing.T) {
 			" run this again. The\nright one comes from the server\nThis run touched no disk"
 	)
 	for _, trial := range []struct{ file, holds, told string }{
-		{"/is", "a folder", step + "read hosts/trial/key.pub: is a directory"},
+		{"/is", "a folder", "/hosts/trial/key.pub: is a directory\nThis run touched no disk"},
 		{"", "", wrong},
 		{"", "age1pq1one\nage1pq1two\n", wrong},
 	} {
