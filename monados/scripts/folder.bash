@@ -28,3 +28,49 @@ settle() {
   "${programs}/dd" if="${file}" iflag=nocache count=0 status=none \
     || die 73 "it cannot be read back from ${place}: ${file}"
 }
+
+find_disks() {
+  local -r place=${1}
+  local found kind path known=''
+
+  found=$(findmnt --noheadings --nofsroot --output SOURCE,FSTYPE --target "${place}") \
+    || die 69 "findmnt, of util-linux, does not tell the disk of: ${place}"
+  read -r source kind <<<"${found##*$'\n'}"
+  [[ -n ${kind} ]] || die 69 "findmnt, of util-linux, does not tell what holds: ${place}"
+
+  disks=()
+  if [[ ${source} == /dev/* ]]; then
+    local -a parts
+    IFS=: read -ra parts <<<"${source}"
+    found=$(lsblk --noheadings --inverse --list --output PATH,TYPE "${parts[@]}") \
+      || die 69 "lsblk, of util-linux, does not tell which disk holds: ${source}"
+    while read -r path kind; do
+      [[ ${kind} == disk ]] || continue
+      known=${path}
+      [[ ${path} == /dev/?(z)ram+([0-9]) ]] || disks+=("${path}")
+    done <<<"${found}"
+    [[ -n ${known} ]] || die 69 "no disk is below ${source}, which holds ${place}: a file mounted as one is on a disk that it does not tell"
+  elif [[ ${source} == //* ]]; then
+    found=${source#//}
+    disks=("${found%%/*}")
+  elif [[ ${source} == /* ]]; then
+    die 69 "${place} is the folder ${source} under another name, on a disk that it does not tell"
+  elif [[ ${kind} != @(devtmpfs|overlay|ramfs|tmpfs) ]]; then
+    disks=("${source%%[:/]*}")
+  fi
+}
+
+find_shared() {
+  local -r place=${1}
+  shift
+
+  shared=''
+  find_disks "${place}"
+  local mine theirs
+  for theirs in "$@"; do
+    for mine in "${disks[@]}"; do
+      # shellcheck disable=SC2034 # The scripts that source this file read it.
+      [[ ${mine} != "${theirs}" ]] || shared=${mine}
+    done
+  done
+}

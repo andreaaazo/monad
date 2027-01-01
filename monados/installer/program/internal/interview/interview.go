@@ -45,6 +45,7 @@ type Interview struct {
 	folders map[string]string
 	given   map[string]string
 	likely  map[string]string
+	rest    []map[string]string
 	taken   map[string]bool
 	facts   *machine.Facts
 	release string
