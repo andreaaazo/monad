@@ -26,7 +26,7 @@ const (
 	toldErased = " exit status 3"
 
 	// The store on the new disk, written by the command that holds the lock of the installation.
-	diskStore = "?remote-program=%s%%20store&remote-store=local%%3Froot%%3D" + installation.Target
+	diskStore = "&remote-program=%s%%20store&remote-store=local%%3Froot%%3D" + installation.Target
 )
 
 // Check refuses a server whose system in memory finds less than monadOS needs.
@@ -87,8 +87,8 @@ func (inside *Inside) Leave(ctx context.Context) error {
 	return os.RemoveAll(filepath.Dir(inside.memory.known))
 }
 
-// copy sends paths of the store of the PC to one of the server. No signature is asked: the server
-// trusts its owner, who enters as root.
+// copy sends paths of the store of the PC to one of the server, compressed on their way. No
+// signature is asked: the server trusts its owner, who enters as root.
 func (inside *Inside) copy(ctx context.Context, store string, paths ...string) error {
 	reached := inside.memory
 	host := reached.address
@@ -101,7 +101,7 @@ func (inside *Inside) copy(ctx context.Context, store string, paths ...string) e
 	)
 	arguments = append(
 		arguments, "copy", "--no-check-sigs", "--substitute-on-destination",
-		"--to", "ssh-ng://"+reached.user+"@"+host+store,
+		"--to", "ssh-ng://"+reached.user+"@"+host+"?compress=true"+store,
 	)
 
 	return inside.Talk(ctx, "env", append(arguments, paths...)...)

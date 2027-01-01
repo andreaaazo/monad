@@ -210,6 +210,33 @@ in
     expected = [ ];
   };
 
+  testLetsTheCopiesOfThePcComeCompressed = {
+    expr = config.services.openssh.settings.Compression or null;
+    expected = null;
+  };
+
+  testStartsFromAnInitrdWithoutTpmNorDrivers = {
+    expr = {
+      inherit (config.boot.initrd) availableKernelModules kernelModules;
+      tpm2 = config.boot.initrd.systemd.tpm2.enable;
+    };
+    expected = {
+      availableKernelModules = [
+        "autofs"
+        "efivarfs"
+        "erofs"
+        "loop"
+        "overlay"
+        "squashfs"
+      ];
+      kernelModules = [
+        "loop"
+        "overlay"
+      ];
+      tpm2 = false;
+    };
+  };
+
   testTakesTheStaticAddressesThatTheCommandCarries = {
     expr = {
       inherit (config.services.resolved) enable;
