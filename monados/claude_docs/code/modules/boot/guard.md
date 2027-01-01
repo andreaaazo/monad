@@ -38,7 +38,7 @@ cloud: `way-back.md`.
 
 - The version that started always stays, whatever fails in it, and so does each version in
   `kept` or `waits`: `switch` and `boot` write one there once a disk took it, not `test`.
-- The server restarts after `minutes` of another version that runs, or of one switch that holds
+- The server restarts after `minutes` of another version that runs, or of a switch that holds
   its lock. The first waits for the end of a switch.
 - However long the start took, they count since it runs.
 - Past them it waits for a write of the disks that goes on, as many at most: what it wrote stays, or starts when its
@@ -46,9 +46,8 @@ cloud: `way-back.md`.
   switch it kills ends: none begins.
 - A write waits 5 minutes for `monad-boot-align`, then fails, before the guard's 10.
 - The guard says why, never into which version: GRUB starts the newest on the disks. Systemd
-  stops the services (`SIGRTMIN+5`); it forces it after 31 minutes, one more than `reboot.target`
-  takes, with 10 seconds to flush.
-- At most one restart for each start: whatever starts next stays.
+  stops the services (`SIGRTMIN+5`); it forces it after 31 minutes, one past `reboot.target`'s, with 10 seconds to flush.
+- At most one restart for each start: what starts next stays.
 - With no `/run/current-system` or lock to read it never restarts; with no `kept` that reads, no
   version was written.
 - The guard reads `/proc/locks` and never tries NixOS's, which would fail a switch: each second,
