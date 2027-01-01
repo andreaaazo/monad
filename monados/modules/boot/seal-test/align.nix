@@ -82,7 +82,8 @@
 
   ENTRIES=$windows
   : >"$CALLS"
-  ${lib.getExe oneDisk} --roots roots --align server/0
+  SYNCED=$TMPDIR/synced ${lib.getExe oneDisk} --roots roots --align server/0
+  equal "a cut once the only disk is in line" "$(in_memory)" ""
   equal "the only disk, with no md" "$(slots 0) $(<"$CALLS")" \
     "4:4 3:3  --create --disk /dev/disk-0 --part 1 --label monadOS 0 --loader \EFI\monados\grubx64.efi"
 
