@@ -41,7 +41,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   The composition root gives it to the slices.
 - Why it wins: on 1 over waiting, on 3 over the others. Between the nixpkgs of 2026-12-28 and 29 only Nix changed: nixpkgs' function,
   which takes Nix, would copy all again under new names, one for each version kept. On kitty both write the same bytes (trial).
-- It loses on 2, until nixpkgs takes them out.
+- It loses on 2.
 - Nothing else is copied for less: uwsm and the headers of hyprtoolkit, 35, need a copy of Hyprland, 67.
 - Details: `claude_docs/code/modules.md`, then the docs of `graphics`, `home` and `desktop`.
 
@@ -68,7 +68,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- PENDING: the critic of the change.
+- "Leave kitty whole: one workaround less, for 74 of 685". Rejected: more for a week, less as long as a version stays.
 
 ## Consequences
 
