@@ -60,6 +60,7 @@ const (
 	ordered     = "--topo-order"
 	ours        = 0o600
 	owned       = "refs/heads/" + Branch
+	eachRef     = "for-each-ref"
 	parse       = "rev-parse"
 	pointer     = ".git"
 	private     = 0o700
