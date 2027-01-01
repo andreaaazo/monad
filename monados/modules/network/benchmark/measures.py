@@ -67,6 +67,12 @@ LIMITS = (
     ),
 )
 
+GUARD_NO_SETTING = {
+    NAME_AFTER_SILENCE,
+    "From connecting to an address, median",
+    "Silence while moving to another access point, median",
+}
+
 INTRODUCTION = """\
 # Network benchmark
 
@@ -308,6 +314,17 @@ def past_limits(results: history.Results) -> list[str]:
     ]
 
 
+def within_limits(results: history.Results) -> list[str]:
+    nixos = COLUMNS["nixos"]
+    return [
+        f"nixos: {label}: {measure.median(nixos):g} {measure.unit}, within the"
+        " limit too: the probe read nothing, or NixOS has our setting now"
+        for title, label, limit, _ in LIMITS
+        if label not in GUARD_NO_SETTING
+        and not past(measure := results[title][label], nixos, limit)
+    ]
+
+
 def lost_effects(
     wired: Mapping[str, Wired],
     radios: Mapping[str, Result],
@@ -315,6 +332,11 @@ def lost_effects(
 ) -> list[str]:
     asleep = {name: r.connected.asleep for name, r in radios.items()}
     lost = []
+    if wired["cable-nixos"].doubts_impostor:
+        lost.append(
+            "NixOS doubts the false clock too: nobody told one, or NixOS has"
+            " our setting now"
+        )
     if not wired["cable-monados"].doubts_impostor:
         lost.append("monados believes a clock without authentication")
     if asleep != {"nixos": True, "saving": True, "fast": False}:
@@ -325,7 +347,13 @@ def lost_effects(
         for label, measure in results["Privacy"].items()
         if label not in NOT_YET_HIDDEN and not measure.median(COLUMNS[name])
     ]
-    return lost + past_limits(results)
+    lost += [
+        f"nixos: {label}: yes too: the probe read nothing, or NixOS has our"
+        " setting now"
+        for label, measure in results["Privacy"].items()
+        if measure.median(COLUMNS["nixos"])
+    ]
+    return lost + within_limits(results) + past_limits(results)
 
 
 def described(machine: BaseMachine) -> dict[str, dict[str, Any]]:

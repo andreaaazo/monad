@@ -88,7 +88,7 @@ One for all (the user decided).
 
 ## How the slices use each other
 
-- Only by another slice's options, never its files (principle 1); tests may use its
+- Only by another slice's options, never its files (`tests/imports.nix`); tests may use its
   `vm-test/`. Removing one changes its users:
 
   | Slice | Used by |

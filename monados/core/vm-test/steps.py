@@ -440,6 +440,9 @@ def builds(name: str) -> str:
     )
 
 
+WEEKLY = f"{ROOT} systemctl start nh-clean.service 2>/dev/null; echo $?"
+
+
 def cut_an_update(
     read: Read, get_in: Callable[[], None], host: Host
 ) -> list[str]:
@@ -495,6 +498,7 @@ def lose_the_data(read: Read, host: Host) -> list[str]:
     )
     after = {
         "cleanup": ("systemctl is-failed nix-leftovers.service", "failed"),
+        "weekly-cleanup": (WEEKLY, "1"),
         "nix-answers": ("nix store info >/dev/null 2>&1; echo $?", "0"),
         "rooted-by-hand": (
             f"{ROOT} sh -c 'mount {host.kept}; cat {host.kept}/rooted'",
@@ -505,6 +509,7 @@ def lose_the_data(read: Read, host: Host) -> list[str]:
             + within(60, "systemctl is-active --quiet nix-leftovers.service"),
             "0",
         ),
+        "weekly-cleanup-once-it-is-back": (WEEKLY, "0"),
         "rooted-once-it-is-back": (f"{ROOT} cat {host.kept}/rooted", "rooted"),
         "cleanup-in-the-same-start": (
             (
@@ -556,6 +561,7 @@ def break_a_version(read: Read) -> list[str]:
     lost = read("lost", f"{builds('lost')} --no-link")
     after = {
         "cleanup": ("systemctl is-failed nix-leftovers.service", "failed"),
+        "weekly-cleanup": (WEEKLY, "1"),
         "spare": (f"cat {spare}", "spare"),
         "the-next-update": (f"cat $({builds('lost')} --no-link)", "lost"),
     }

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tests in virtual machines
 
-All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
+All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`. What a host may weigh: `claude_docs/code/tests/size.md`.
 
 ## The jobs
 
@@ -59,24 +59,8 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
 - The passphrase in US layout: QEMU sends key positions.
 - No real card.
 
-## The size
-
-- `test:host` ends with the weight of each host, its whole closure: red past 5% more than its role in
-  `tests/sizes.json`; it says what grew, and the entry to write.
-- By role, not by host (the manager session decided, for the user, 2026-12-30): a new host has its limit at once. The
-  heaviest gives it; a role with none does not evaluate.
-- 5% (decided likewise): 10% let the 212 MiB that `vader` lost come back
-  unseen. It comes from one update seen, `lando` 2% lighter: when two in a row pass it by no fault of ours,
-  raise it. A nixpkgs update past it, security fixes included, waits for the new entry.
-- Not seen: less than 5%, 165 MiB on a workstation, what only the ISO holds, as the NVIDIA drivers and gcc.
-- A lighter system writes its size.
-- The ISO: no limit (ADR 0066; the user decided, 2026-12-31).
-- Rejected: a round limit set by hand, 1700 MiB for a server of 1279; a history.
-
 ## Open points
 
-- The report of `vader` is of a virtual machine: a real workstation weighs 430 MiB of firmware
-  more, and no limit reads it (ADR 0194).
 - Listing the changed hosts holds 0.8 GB more, 4.7 (one run): `claude_docs/topics/ci/slices.md`.
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
 - Other slices keep `| grep -q`.

@@ -66,6 +66,8 @@ in
         "pool time.cloudflare.com iburst maxntsretry 10 maxsources 1 nts"
         "minsources 2"
         "nocerttimecheck 1"
+        "nosystemcert"
+        "ntstrustedcerts /etc/ssl/certs/ca-certificates.crt"
         "rtcsync"
       ];
       servers = [ ];

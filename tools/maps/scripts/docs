@@ -119,8 +119,8 @@ merge that changes monados-release.yml, with the very step and environment of th
 release; the jobs, whole, that choose and publish the release, run Renovate, compare
 the settings, and ask the DNS for the time servers, with a task that nothing else runs;
 the start of settings.yml: each day, by hand and after a merge that changes the settings;
-the jobs nix and programs of ci.yml, whole, and the tasks test:unit:nix and
-test:unit:programs that they run, which are, between them, the task test:unit of a PC; the
+the jobs builds, nix and python of ci.yml, whole, and the tasks test:unit:builds,
+test:unit:nix and test:unit:python that they run, which are, between them, the task test:unit of a PC; the
 jobs, whole, that keep each entry of the histories of the
 benchmarks: the one that measures, keeps its run for 90 days, a red one too, and adds it
 to the latest main, or says, with the end of its log, that a benchmark with no entry

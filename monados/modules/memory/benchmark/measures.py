@@ -23,6 +23,7 @@ SWAP_DISK = "/dev/disk/by-id/virtio-swap"
 WRITTEN_LIMIT = 0.5
 WRITTEN_LEAST = 500
 SHRINKS = "shrinks to a third"
+KERNEL = "Memory the kernel takes before the program starts"
 
 CONTENTS = {
     SHRINKS: ("--buffer_compress_percentage=66 --buffer_compress_chunk=4k"),
@@ -40,8 +41,11 @@ INTRODUCTION = f"""\
 Written by `task bench:memory`. In a virtual machine with 2 GiB of RAM a
 program keeps {PROGRAM_MEBIBYTES} MiB of data, and reads or changes 4 KiB
 {ACCESSES} times, 9 out of 10 in the same fifth. The swap disk is held at
-550 MiB/s, as a SATA SSD. Each value is of one run: a small difference between
-two waits has no meaning.
+550 MiB/s, as a SATA SSD, but waits less than one. Each value is of one run: a
+small difference between two waits has no meaning. The wait is that of the
+slowest reads, not the time of the whole work, which changes less, and the
+processor works more to compress. Data that shrink to a third only just fit in
+what zswap may take: in some runs they do not, and hundreds of MiB are written.
 
 """
 
@@ -173,10 +177,7 @@ def table(title: str, before: Result, after: Result) -> list[str]:
             )
     return [
         *lines,
-        (
-            "| RAM of the kernel tables, with the memory still free "
-            f"| {before.kernel:.0f} MiB | {after.kernel:.0f} MiB |"
-        ),
+        (f"| {KERNEL} | {before.kernel:.0f} MiB | {after.kernel:.0f} MiB |"),
         "",
     ]
 
@@ -199,7 +200,7 @@ def samples(before: float, after: float) -> dict[str, list[float]]:
 
 def measures_of(before: Result, after: Result) -> dict[str, Measure]:
     measures = {
-        "RAM of the kernel tables": Measure(
+        KERNEL: Measure(
             unit="MiB",
             better="less",
             samples=samples(before.kernel, after.kernel),
@@ -213,11 +214,14 @@ def measures_of(before: Result, after: Result) -> dict[str, Measure]:
             fixed=True,
             samples=samples(old.wait is not None, new.wait is not None),
         )
-        if old.wait is not None and new.wait is not None:
+        waits = {
+            column: [program.wait]
+            for column, program in (("NixOS default", old), ("monados", new))
+            if program.wait is not None
+        }
+        if waits:
             measures[f"Data that {content}, 99 reads of 100 under"] = Measure(
-                unit="\N{MICRO SIGN}s",
-                better="less",
-                samples=samples(old.wait, new.wait),
+                unit="\N{MICRO SIGN}s", better="less", samples=waits
             )
         if old.written is not None and new.written is not None:
             measures[f"Data that {content}, written to the disk"] = Measure(
@@ -234,6 +238,17 @@ def lost_effects(results: Mapping[str, Result]) -> list[str]:
     lost = []
     before = results["disk_before"].runs[SHRINKS].written
     after = results["disk_after"].runs[SHRINKS].written
+    if before is None or before < WRITTEN_LEAST:
+        lost.append(
+            f"NixOS writes {before} MiB to the swap disk, at least"
+            f" {WRITTEN_LEAST}: nothing filled the memory, or NixOS has our"
+            " setting now"
+        )
+    if results["ram_before"].runs[SHRINKS].wait is not None:
+        lost.append(
+            "NixOS no longer kills the program without a swap disk: nothing"
+            " filled the memory, or NixOS has our setting now"
+        )
     if before is None or after is None or after > before * WRITTEN_LIMIT:
         lost.append(
             f"the swap disk is no longer spared: {after} MiB of {before}"
