@@ -19,7 +19,9 @@ the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The
 - A step that another list, or `cloud`, calls by number is held by a word of it: one put before it turns the test red. A
   number with no list named by its title, as "go to step 6", is held by nothing.
 - The losses to accept come first (ADR 0231).
-
+- The keyboard of the stick is on the first screen of the ISO too.
+- On monadOS a restart empties the home, under `/persist` a person has `/persist/monad` and the folders of `holds`, and a new stick
+  is mounted by hand.
 - By BIOS the page says only what the screens say too late: the disks to choose, no step for Secure Boot, the start
   order, a new disk put in while the server runs
   (`claude_docs/code/installer/program/internal/installation/bios.md`).
@@ -34,6 +36,8 @@ the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The
   others, as GitHub's (trial).
 - The two readings come before the disk is pulled, and all before any file: they may ask to install again, and
   a disk that came back has a later number, with which a cut parts a good pair (`modules/disks/together.md`).
+- A machine that does not start tries first what loses the least: the version before, Secure Boot off, then `installer repair`, or on
+  a workstation the block of the disk that changed name.
 
 - In the cloud every way back starts from the rescue system of the provider: tried once, before any file.
 
@@ -67,4 +71,5 @@ the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The
 - Nothing here ran on a real machine: the two readings, whose watts want `root`, and the pull of a disk. The 90% is
   proposed.
 - No test runs `nix run nixpkgs#fio`: it downloads.
+- That block was never tried on a broken start.
 - No test follows "Install a Server" whole: `installer-server` answers the same screens.
