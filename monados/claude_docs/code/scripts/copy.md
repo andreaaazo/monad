@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The copy of the folder on a stick
 
-`nix run path:.#copy -- <stick>`, in the folder of an owner (ADRs 0195, 0227, 0239): `scripts/copy`, given by `lib.machines`. The owner's
+`nix run path:.#copy -- <stick>`, in the folder of an owner (ADRs 0195, 0227, 0239): `scripts/copy`, given by `lib.machines`; a
+workstation runs it by itself: `claude_docs/code/modules/folder/stick.md`. The owner's
 steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back:
 `claude_docs/code/installer/steps/lost-pc.md`.
 

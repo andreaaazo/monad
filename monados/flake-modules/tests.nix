@@ -56,6 +56,9 @@
         inherit (inputs.nixpkgs.lib) nixosSystem;
         inherit (config.flake.nixosModules) slices;
       };
+      test-folder-stick = import ../modules/folder/stick-test.nix {
+        inherit lib pkgs;
+      };
       test-folder-terminal = import ../modules/folder/terminal-test.nix {
         inherit lib pkgs;
       };

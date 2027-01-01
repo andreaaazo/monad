@@ -5,13 +5,14 @@
 { config, lib, ... }:
 let
   cfg = config.monad.folder;
-
-  lines = "${cfg.state}/notices.txt";
 in
 {
   config = lib.mkIf cfg.enable {
     programs.bash.interactiveShellInit = ''
-      [[ ! -s ${lines} ]] || printf '%s\n' "$(<${lines})"
+      for monad_line in ${cfg.state}/notices.txt /run/monad-folder-stick/*/line.txt; do
+        [[ ! -s $monad_line ]] || printf '%s\n' "$(<"$monad_line")"
+      done
+      unset monad_line
     '';
   };
 }

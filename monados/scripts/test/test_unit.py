@@ -59,6 +59,7 @@ BUILDS = (
     "test-scrub-cancel",
     "test-limited",
     "test-python",
+    "test-folder-stick",
     "test-folder-terminal",
     "test-sizes",
     "test-users-password",
