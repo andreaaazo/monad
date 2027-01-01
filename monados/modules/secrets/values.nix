@@ -72,7 +72,7 @@ in
 
     warnings = lib.mapAttrsToList (
       name: value:
-      "monad.secrets.values.${name}: ${toString value.file} does not list the key of this machine, ${toString cfg.recipient}: on the PC of the owner, run task secrets:sync -- COPY, with a copy of the key of the owner."
+      "monad.secrets.values.${name}: ${toString value.file} does not list the key of this machine, ${toString cfg.recipient}: in your folder, on your PC, run nix run path:.#secrets -- sync COPY, with a copy of the key of the owner."
     ) (lib.filterAttrs (_: value: key != null && !listed value) cfg.values);
 
     assertions = [

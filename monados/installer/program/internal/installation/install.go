@@ -43,14 +43,21 @@ const (
 
 const nextFormat = `
 Done. Remove the USB stick and run: reboot
-The log of this installation is kept at %[3]s.
-` + folderFormat
+The log of this installation is kept at %s.
+%s`
 
 const folderFormat = `
 After the first login your folder is %[2]s, with the files of %[1]s. Whenever you want
 the newest release, run: nh os switch --update
-If another PC or disk has your folder too, copy its other hosts to %[2]s/hosts, and
-from then on change this folder alone.`
+If another PC or disk has your folder too, bring what this one lacks, as your other
+hosts and your secrets, and from then on change this folder alone:
+  cp --recursive --update=none <the other folder>/. %[2]s`
+
+const secretsFormat = `
+That leaves the secrets of the ISO as they are. The ones of the other folder are newer, unless
+it is a copy older than this ISO: bring them over those with
+  cd <the other folder>
+  find people -name '*%[2]s' -exec cp --parents --target-directory=%[1]s {} +`
 
 const longPasswordFormat = "\nPassword of %s, for sudo and for the console of the provider," +
 	" %d characters or more"
@@ -413,7 +420,26 @@ func (todo *job) sayNext(context.Context) error {
 	}
 
 	return todo.person.Say(
-		fmt.Sprintf(nextFormat, todo.host, todo.plan.Repository, todo.plan.Log),
+		fmt.Sprintf(nextFormat, todo.plan.Log, todo.sayFolder()),
+	)
+}
+
+func (todo *job) sayFolder() string {
+	said := fmt.Sprintf(folderFormat, todo.host, todo.plan.Repository)
+	if todo.hasSecrets {
+		said += fmt.Sprintf(secretsFormat, todo.plan.Repository, encrypted)
+	}
+
+	return said
+}
+
+func (todo *job) findSecrets(context.Context) error {
+	return fs.WalkDir(
+		todo.repository.FS(), ".", func(name string, _ fs.DirEntry, walkErr error) error {
+			todo.hasSecrets = todo.hasSecrets || strings.HasSuffix(name, encrypted)
+
+			return walkErr
+		},
 	)
 }
 
