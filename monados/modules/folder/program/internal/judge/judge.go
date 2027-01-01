@@ -24,6 +24,7 @@ import (
 
 const (
 	output = "nixosConfigurations"
+	whole  = "the folder"
 	system = ".config.system.build.toplevel.outPath"
 )
 
@@ -55,21 +56,22 @@ func (judge *Judge) Keeps() (string, error) {
 }
 
 // Makes is the system of each machine of a folder. They are evaluated one at a time, as
-// each takes hundreds of MiB.
+// each takes hundreds of MiB. Nix reads what the lock of the folder holds and nothing more: an
+// input that it lacks may be any place of this machine.
 func (judge *Judge) Makes(ctx context.Context, folder string) (map[string]string, error) {
 	nix := command.Command{
 		Environment: []string{"HOME=" + judge.Home, "PATH=" + os.Getenv("PATH"), "LC_ALL=C"},
 		Name:        judge.Nix,
 		Words: []string{
 			"--extra-experimental-features", "nix-command flakes", "eval", "--read-only",
-			"--no-write-lock-file", "--no-eval-cache",
+			"--no-update-lock-file", "--no-eval-cache",
 		},
 	}
 	flake := "path:" + folder + "#" + output
 
 	listed, err := nix.Output(ctx, nil, "--json", flake, "--apply", "builtins.attrNames")
 	if err != nil {
-		return nil, explain("the folder", err)
+		return nil, explain(whole, err)
 	}
 
 	var names []string
@@ -107,6 +109,11 @@ func explain(what string, err error) error {
 		if strings.Contains(ended.Said, words) {
 			return fmt.Errorf("%s %w", what, ErrFetch)
 		}
+	}
+
+	if strings.Contains(ended.Said, "requires lock file changes") {
+		return Wrong(whole, "flake.nix names an input that flake.lock does not hold, and "+
+			"nh os switch adds it")
 	}
 
 	return Wrong(what, reason(ended.Said))

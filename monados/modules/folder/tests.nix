@@ -103,6 +103,16 @@ let
     SystemCallFilter = [ "@system-service" ];
     User = "alice";
   };
+
+  hidden = [
+    "/dev/shm"
+    "/var/log"
+    "-/media"
+    "-/mnt"
+    "-/run/log"
+    "-/run/media"
+    "-/run/secrets.d"
+  ];
 in
 {
   testKeepsTheHistoryOfAWorkstationAlone = {
@@ -252,7 +262,9 @@ in
     expected = {
       after = [ "monad-folder-key.service" ];
       config = confined // {
+        BindReadOnlyPaths = [ "/persist/monad" ];
         ExecStart = "-monad-folder /etc/monad-folder.json carry";
+        InaccessiblePaths = hidden;
         KillMode = "mixed";
         MemoryDenyWriteExecute = true;
         MemoryMax = "2G";
@@ -267,6 +279,8 @@ in
         ];
         StateDirectory = "monad-folder";
         StateDirectoryMode = "0700";
+        PrivatePIDs = true;
+        TemporaryFileSystem = "/persist:ro";
         TimeoutStartSec = "10min";
         Type = "oneshot";
       };
@@ -291,15 +305,24 @@ in
       };
       enter = {
         confined = [
+          "--property=BindPaths=/persist/monad"
           "--property=CacheDirectory=monad-folder"
           "--property=CacheDirectoryMode=0700"
           "--property=CapabilityBoundingSet="
+          "--property=InaccessiblePaths=/dev/shm"
+          "--property=InaccessiblePaths=/var/log"
+          "--property=InaccessiblePaths=-/media"
+          "--property=InaccessiblePaths=-/mnt"
+          "--property=InaccessiblePaths=-/run/log"
+          "--property=InaccessiblePaths=-/run/media"
+          "--property=InaccessiblePaths=-/run/secrets.d"
           "--property=KillMode=mixed"
           "--property=LockPersonality=yes"
           "--property=MemoryMax=2G"
           "--property=NoNewPrivileges=yes"
           "--property=OOMPolicy=continue"
           "--property=PrivateDevices=yes"
+          "--property=PrivatePIDs=yes"
           "--property=PrivateTmp=yes"
           "--property=ProtectClock=yes"
           "--property=ProtectControlGroups=yes"
@@ -323,6 +346,7 @@ in
           "--property=StateDirectoryMode=0700"
           "--property=SystemCallArchitectures=native"
           "--property=SystemCallFilter=@system-service"
+          "--property=TemporaryFileSystem=/persist:ro"
           "--property=User=alice"
         ];
         door = {
@@ -386,12 +410,14 @@ in
       restartIfChanged = false;
       startLimitIntervalSec = 0;
       config = confined // {
+        BindPaths = [ "/persist/monad" ];
         CPUSchedulingPolicy = "idle";
         CacheDirectory = "monad-folder";
         CacheDirectoryMode = "0700";
         ExecStart = "-monad-folder /etc/monad-folder.json look";
         ExecStopPost = "-monad-folder /etc/monad-folder.json stopped";
         IOSchedulingClass = "idle";
+        InaccessiblePaths = hidden;
         KillMode = "mixed";
         MemoryMax = "2G";
         OOMPolicy = "continue";
@@ -406,6 +432,8 @@ in
         RuntimeDirectoryPreserve = true;
         StateDirectory = "monad-folder";
         StateDirectoryMode = "0700";
+        PrivatePIDs = true;
+        TemporaryFileSystem = "/persist:ro";
         TimeoutStartSec = "10min";
         Type = "oneshot";
       };
@@ -474,6 +502,7 @@ in
       restartIfChanged = false;
       startLimitIntervalSec = 0;
       config = removeAttrs confined [ "PrivateDevices" ] // {
+        BindPaths = [ "/persist/monad" ];
         CacheDirectory = "monad-folder";
         CacheDirectoryMode = "0700";
         DeviceAllow = [ "/dev/%I rw" ];
@@ -486,6 +515,7 @@ in
         ];
         ExecStartPre = "-+systemd-mount --quiet --collect --fsck=no --owner=alice --options=nosuid,nodev,noexec,umask=0077 /dev/%I /run/media/monad-folder-stick-%i";
         ExecStopPost = "-+systemd-umount /run/media/monad-folder-stick-%i";
+        InaccessiblePaths = lib.remove "-/run/media" hidden;
         MemoryMax = "2G";
         OOMPolicy = "continue";
         ReadWritePaths = [
@@ -501,6 +531,8 @@ in
         ];
         RuntimeDirectory = "monad-folder-stick/%i";
         RuntimeDirectoryMode = "0700";
+        PrivatePIDs = true;
+        TemporaryFileSystem = "/persist:ro";
         Type = "oneshot";
         WorkingDirectory = "/persist/monad";
       };
@@ -786,12 +818,16 @@ in
             MemoryDenyWriteExecute = true;
           };
         person = common // {
+          BindReadOnlyPaths = [ "/persist/monad" ];
           CapabilityBoundingSet = [ "" ];
+          InaccessiblePaths = hidden;
           MemoryMax = "1G";
           OOMPolicy = "continue";
           ReadWritePaths = [ "/run/monad-folder" ];
           StateDirectory = "monad-folder";
           StateDirectoryMode = "0700";
+          PrivatePIDs = true;
+          TemporaryFileSystem = "/persist:ro";
           User = "alice";
         };
         plain = {
