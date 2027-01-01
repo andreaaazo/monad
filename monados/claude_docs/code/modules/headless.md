@@ -17,6 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `names.nix`, `names-test.nix` | the names of makers in udev's database, left out; `test-headless-names`, in `test:unit` |
 | `commands.nix` | NixOS's commands, less four that nobody calls, with one `coreutils` |
 | `x11.nix` | `su` hands on no cookie of X11 |
+| `cursor.nix` | a cursor that stands still: `headless/cursor.md` |
 | `drivers.nix`, `drivers-test.nix` | the kernel's drivers that no server uses, left out; `test-headless-drivers`, in `test:unit` |
 | `tests.nix` | its unit tests |
 
@@ -56,7 +57,6 @@ the firmware, on a newer nixpkgs where it was 1207 (`nix path-info --closure-siz
 | Python: those tools, and the end of a scrub (`modules/disks/cancel.nix`) | 138 | nothing: `python3` was never a command there |
 | Firmware (`claude_docs/code/modules/firmware.md`); 156 stay | 275 | most cards for Wi-Fi, Bluetooth, sound or TV that ask for one |
 
-- `man` came with `nixos-option`, never as a command: no page was installed.
 - `test:host` fails when one of them is back on a server, and names it (any path named `source`):
   only a build knows the whole system, so no unit test can. Its size: `claude_docs/code/tests/size.md`.
 

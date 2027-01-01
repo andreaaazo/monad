@@ -89,11 +89,7 @@
         inherit
           ((machine {
             host = serverHost { };
-            settings =
-              { pkgs, ... }:
-              {
-                environment.corePackages = [ pkgs.hello ];
-              };
+            settings = { pkgs, ... }: { environment.corePackages = [ pkgs.hello ]; };
           }).config.environment
           )
           systemPackages
@@ -246,5 +242,16 @@
         server = never;
         workstation = onEachProcessor [ ];
       };
+  };
+
+  testKeepsTheCursorOfAServerStill = {
+    expr = onEachRole (
+      config: lib.filter (lib.hasPrefix "vt.") config.boot.kernelParams
+    );
+    expected = {
+      cloud = [ "vt.cur_default=30482" ];
+      server = [ "vt.cur_default=30482" ];
+      workstation = [ ];
+    };
   };
 }
