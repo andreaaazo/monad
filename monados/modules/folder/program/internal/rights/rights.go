@@ -286,11 +286,6 @@ func (rights *Rights) Came(ctx context.Context, key string) (*Entry, error) {
 	return &Entry{}, nil
 }
 
-// Devices is the key of each device that a change holds in.
-func (rights *Rights) Devices(change string) []string {
-	return slices.Collect(maps.Values(rights.states[change]))
-}
-
 // Cleared is a change without all that does not count once we know the pick, and with what its
 // maker took out by a lie: what one still believes of who is in is no word of its own.
 func (rights *Rights) Cleared(ctx context.Context, change, pick string) (string, error) {
@@ -308,6 +303,11 @@ func (rights *Rights) Cleared(ctx context.Context, change, pick string) (string,
 
 			return !known.counts.has(place) && !known.yields.has(place)
 		})
+}
+
+// Devices is the key of each device that a change holds in.
+func (rights *Rights) Devices(change string) []string {
+	return slices.Collect(maps.Values(rights.states[change]))
 }
 
 // Fallen is our last change without all that would count if nobody were out, and does not once
