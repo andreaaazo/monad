@@ -16,6 +16,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/halves"
 )
 
 const (
@@ -24,12 +26,13 @@ const (
 	chunkKind = 2
 	force     = "--force"
 	goesBack  = "%s starts from the disks left: %s. What was written after, if anything, is only " +
-		"on a disk that is not here or not open, and lost if it is dead"
+		"on a disk that it does not start from, and lost if that one is dead"
 	private   = "/run/monad-disks/"
 	replacing = "device replace"
 	stop      = "stop"
 	soon      = ": right after a start, try again in a minute"
 	systemctl = "systemctl"
+	unreadLeg = "%s does not read: %w"
 	through   = "subvolid=5,nosuid,nodev,noexec"
 	umount    = "umount"
 )
@@ -39,7 +42,9 @@ const (
 var ErrOneCopy = errors.New("the new disk has its place, but one copy is left of a part")
 
 var (
-	errNoCopy  = errors.New("no open disk has a place in the array")
+	errNoCopy = errors.New("no open disk has a place in the array")
+	errParted = errors.New("nothing shows that it ran to the end with the disks used, and it " +
+		"may hold files that they lack")
 	errNoRoom  = errors.New("the btrfs has no room for the copy")
 	errUnknown = errors.New("the kernel does not name each device of the btrfs")
 )
@@ -89,18 +94,60 @@ func (host *Host) placed(
 		said, readErr := host.examine(ctx, machine, each.Name, mdadm, examines)
 		switch {
 		case readErr != nil:
-			failure = errors.Join(failure, fmt.Errorf("%s does not read: %w", each.Name, readErr))
+			failure = errors.Join(failure, fmt.Errorf(unreadLeg, each.Name, readErr))
 		case strings.Contains(said[placing], " device "):
 			names = append(names, each.Name)
 			dates = append(dates, fmt.Sprintf(lastly, each.Name, said[written]))
 		default:
 		}
 	}
-	if len(names) == 0 {
+	switch len(names) {
+	case 0:
 		failure = errors.Join(fmt.Errorf("%w: %s", errNoCopy, array), failure)
+	case 1:
+	default:
+		var apart error
+		names, dates, apart = host.mates(ctx, machine, names, dates)
+		failure = errors.Join(failure, apart)
 	}
 
 	return names, dates, failure
+}
+
+// mates gives the legs of a closed array that may start together: md copies nothing between those
+// that it starts from, so two that ran apart would be read as one.
+func (host *Host) mates(
+	ctx context.Context, machine *server, names, dates []string,
+) (kept, when []string, failure error) {
+	found := make([]*halves.Leg, 0, len(names))
+	for _, name := range names {
+		node, readErr := machine.node(name)
+		if readErr != nil {
+			return nil, nil, readErr
+		}
+		each, readErr := host.superblock(ctx, node)
+		if readErr != nil {
+			return nil, nil, fmt.Errorf(unreadLeg, name, readErr)
+		}
+		found = append(found, each)
+	}
+	together, failure := halves.Choose(found, found)
+	if failure != nil {
+		return nil, nil, fmt.Errorf(
+			"which of %s ran together: %w",
+			strings.Join(names, joint),
+			failure,
+		)
+	}
+	for at, each := range found {
+		if slices.Contains(together, each) {
+			kept, when = append(kept, names[at]), append(when, dates[at])
+		} else {
+			failure = errors.Join(failure, fmt.Errorf("%s stays out: %w", names[at], errParted))
+		}
+	}
+
+	return kept, when, failure
 }
 
 // renewal gives the replace of a disk once nothing refuses it. A disk that a replace had formatted
@@ -454,6 +501,9 @@ func (run *renewal) rouse(ctx context.Context, each *part) error {
 		return failure
 	}
 	run.Say(fmt.Sprintf(goesBack, each.array, strings.Join(dates, joint)))
+	if failure != nil {
+		run.Say(failure)
+	}
 	name := each.name()
 	command := []string{mdadm, "--assemble", "--run", "--name=" + name, "/dev/md/" + name}
 
