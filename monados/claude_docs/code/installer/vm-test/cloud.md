@@ -29,7 +29,7 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
   name typed, and nothing is sent. The command it prints enters.
 - The system in memory runs whole, sees the disk and does not mount it, and has 1 GiB left. ssh accepts its new identity
   alone; it refuses the panel's key and offers no password; a port that listens, but for SSH's, does not answer.
-- The power goes: that Linux comes back whole.
+- The power goes: that Linux comes back.
 - The commands of `installer/README.md`, word for word, on a terminal of the PC, the key, with a name of its own, in an agent. The cable of the PC comes out in the copy: the command says that the disk is lost, and, typed again, waits
   for a first run that holds the lock, then ends in "Done".
 - From the memory to the lost key a false router speaks beside the PC (`answer_falsely`): `reach` asks for IPv4
@@ -51,18 +51,19 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
   it.
 - The server names each next command, also to who enters, starts again from its disk with the passphrase, and runs the
   new version once confirmed, with the folder's lock and commit, its part alone.
-- `su` leaves its command in the PC's journal: `typed.py` writes the password in hexadecimal.
+- `su` leaves its command in the journal: `typed.py` writes the password in hexadecimal.
 
 ## The lost key
 
 - The provider's Linux starts again as its rescue system, the server's disk beside its own: not at the place
-  that `host.nix` names. It lets the lost key in, until the steps, by a password, write the new one in place of all.
+  that `host.nix` names. It lets the lost key in, until the steps write the new one in place of all.
 - It opens that disk by the commands of the README. The server was cut off: Btrfs replays its
   log, which a disk opened `--readonly` refuses. The PC takes the host's files there.
 - The memory refuses the lost key. After `cloud mend` the same passphrase opens the server. The new key and password
-  serve; the lost one is refused, even after `nh os rollback`, which finds no version from before.
-- The PC cannot build an image in memory: `cloud.nix` builds one for each key.
+  serve; the lost one is refused, even after `nh os rollback`, with no version from before. The folder, given another
+  `key.pub`, has the server's.
+- The PC builds no image in memory: `cloud.nix` does, for each key.
 
 ## Open points
 
-- The update and the lost key, in a row: only in CI.
+- The update and the lost key in a row: in CI alone.

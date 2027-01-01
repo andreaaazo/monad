@@ -404,7 +404,7 @@ func onCloud(t *testing.T, follow act, changes ...func(tried *attempt)) *attempt
 	}
 
 	sent, encodeErr := json.Marshal(&Order{
-		Plan: &decided, Format: "/format", Host: "trial", System: "/system",
+		Plan: &decided, Format: "/format", Host: "trial", Named: tried.named, System: "/system",
 	})
 	var order Order
 	if readErr := errors.Join(encodeErr, json.Unmarshal(sent, &order)); readErr != nil {

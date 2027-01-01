@@ -81,6 +81,7 @@ const (
 	sayNextStep       = "say what comes next"
 	writeIdentityStep = "write the identity of the server"
 	writeKeyStep      = "write the machine key"
+	readIdentityStep  = "read the identity of the server"
 	readNetworkStep   = "read the network of the server"
 	writeNetworkStep  = "write the network of the server"
 	writePasswordStep = "write the password"
@@ -158,6 +159,7 @@ type job struct {
 	system     string
 	user       string
 	identity   string
+	named      string
 	recovery   string
 	role       string
 	microsoft  []byte
@@ -184,6 +186,8 @@ type job struct {
 	killed     uint64
 	hasSecrets bool
 	isErasing  bool
+	isOfISO    bool
+	isOtherKey bool
 	isPartial  bool
 	isReadBack bool
 	isRekeying bool
