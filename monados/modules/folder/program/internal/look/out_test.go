@@ -112,9 +112,9 @@ func TestSaysWhatChangedSinceADay(t *testing.T) {
 		t.Helper()
 
 		then := time.Now().Add(time.Duration(hours) * time.Hour)
-		state, files, err := desk.one.Since(t.Context(), then, "lost")
-		if err != nil || state != before || !slices.Equal(files, want) {
-			t.Fatalf("of %d hours from now it says %q, %q: %v", hours, state, files, err)
+		past, err := desk.one.Since(t.Context(), then, "lost")
+		if err != nil || past.State != before || !slices.Equal(past.Files, want) {
+			t.Fatalf("of %d hours from now it says %+v: %v", hours, past, err)
 		}
 	}
 	before := desk.Git("rev-parse", shared)
