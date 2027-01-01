@@ -75,5 +75,5 @@ Left out, as it answers no threat:
   not also of LUKS, md and seven more disks, and both limits would say more.
 - The journals of dm-integrity stay in RAM: 4 MiB a disk in the test, 64 on a real one (its source). The format fixes
   their size: chosen before the first server.
-- `monad-guard` looks each second at what runs, most of the gap of the processor in the trial; alone on a real machine,
-  under 0.03% of a core (trial): not worth a change.
+- `monad-guard` still makes 15 of the cloud server's 50 wakeups a second (trial, an older guard): fewer take inotify,
+  85 lines more in what brings a server back: not worth it.
