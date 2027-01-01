@@ -6,8 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The cloud role
 
-A server on a virtual machine of any provider with a screen console (ADR 0083): the server
-at home, less what only the home has.
+A server on a virtual machine of any provider with a screen console (ADR 0083).
 
 ## Files
 
