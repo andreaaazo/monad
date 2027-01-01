@@ -17,7 +17,7 @@ readonly EX_SOFTWARE=70
 readonly GAP=34
 readonly HALF=1007
 readonly KIND=21686148-6449-6e6f-744e-656564454649
-readonly OLDER='Mounting the disk again does not help: restart, choose the older version in the menu, and update from there with the flake.lock of that version.'
+readonly OLDER='Restart, choose the older version in the menu, and update from there with the flake.lock of that version.'
 readonly PROGRAM_NAME=monad-boot-bios
 readonly SECTOR=512
 
@@ -139,7 +139,7 @@ check_gap() {
     fi
     kind=$(lsblk --properties-by blkid --noheadings --nodeps --output PARTTYPE -- "${path}") || kind=
     [[ ${kind} == "${KIND}" ]] \
-      || die "${EX_REFUSED}" "${path} begins at sector ${first} of ${disk}, where the core of GRUB goes, and is not of type EF02. Mounting it again does not help: only a new installation of that disk makes the room."
+      || die "${EX_REFUSED}" "${path} begins at sector ${first} of ${disk}, where the core of GRUB goes, and is not of type EF02. Only a new installation of that disk makes the room."
   done <"${work}/partitions"
 }
 

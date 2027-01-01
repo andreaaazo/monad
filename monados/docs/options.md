@@ -128,7 +128,7 @@ one of “fast”, “saving”
 
 
 
-Whether to enable the start of the machine: GRUB, signed by keys of the machine kept under monad\.persistence\.root (so monad\.persistence must be on), with one firmware entry monadOS, which finds Windows on another disk while Secure Boot is off, then Plymouth, which asks for the passphrase of the disk\. On a server, by ` server `, the same signed GRUB on each disk, with no Plymouth\.
+Whether to enable the start of the machine: GRUB, signed by keys of the machine kept under monad\.persistence\.root (so monad\.persistence must be on), with one firmware entry monadOS, which finds Windows on another disk while Secure Boot is off, then Plymouth, which asks for the passphrase of the disk\. On a server, by ` server `, the same signed GRUB on each disk, with no Plymouth\. On every machine, no account but root can hold back a switch\.
 
 
 
@@ -2925,12 +2925,12 @@ true
 
 
 
-Directories that survive a reboot, bound from the same path under ` monad.persistence.root `, which is ` noexec `, ` nosuid ` and ` nodev `: a directory that holds programs needs a file system of its own\.
+Directories that survive a reboot, outside the homes, bound from the same path under ` monad.persistence.root `, which is ` noexec `, ` nosuid ` and ` nodev `: a directory that holds programs needs a file system of its own\.
 
 
 
 *Type:*
-list of absolute path not in the Nix store
+list of absolute path in its shortest form, not in the Nix store
 
 
 
@@ -2959,12 +2959,12 @@ list of absolute path not in the Nix store
 
 
 
-Files that survive a reboot, bound from the same path under ` monad.persistence.root `\.
+Files that survive a reboot, outside the homes, bound from the same path under ` monad.persistence.root `\.
 
 
 
 *Type:*
-list of absolute path not in the Nix store
+list of absolute path in its shortest form, not in the Nix store
 
 
 
@@ -2988,7 +2988,7 @@ Where the persistent file system is mounted, in the initrd\. The disk layout mou
 
 
 *Type:*
-absolute path not in the Nix store *(read only)*
+absolute path in its shortest form, not in the Nix store *(read only)*
 
 
 
@@ -3007,7 +3007,7 @@ absolute path not in the Nix store *(read only)*
 
 
 
-By login name, what survives a reboot in the home of each user, bound from the same path under ` monad.persistence.root ` and owned by the user\. The rest of the home is lost at every reboot\.
+By login name, what survives a reboot in the home of each user, bound from the same path under ` monad.persistence.root ` and owned by the user\. What holds them there belongs to root, who alone opens it\. The rest of the home is lost at every reboot\.
 
 
 
@@ -3045,7 +3045,7 @@ attribute set of (submodule)
 
 
 
-Directories of the home that survive a reboot, relative to it\.
+Directories of the home that survive a reboot, relative to it, none inside another\.
 
 
 

@@ -34,8 +34,12 @@ let
       groups = lib.mapAttrs (_: network: network.linkConfig.Group) (
         lib.filterAttrs (_: network: network.linkConfig ? Group) networks
       );
-      leased = removeAttrs wired.dhcpV4Config [ "SendHostname" ];
-      inherit (wired) routes routingPolicyRules;
+      inherit (wired)
+        dhcpV4Config
+        dhcpV6Config
+        routes
+        routingPolicyRules
+        ;
     };
 in
 {
@@ -252,13 +256,15 @@ in
         ];
         family = "inet";
       };
-      groups."99-ethernet-default-dhcp" = 1;
-      leased = {
+      dhcpV4Config = {
         RoutesToDNS = false;
         RoutesToNTP = false;
+        SendHostname = false;
         UseGateway = false;
         UseRoutes = false;
       };
+      dhcpV6Config.SendHostname = false;
+      groups."99-ethernet-default-dhcp" = 1;
       routes = [
         {
           Gateway = "_dhcp4";
@@ -286,8 +292,9 @@ in
     expected = {
       announced = { };
       asked = null;
+      dhcpV4Config.SendHostname = false;
+      dhcpV6Config.SendHostname = false;
       groups = { };
-      leased = { };
       routes = [ ];
       routingPolicyRules = [ ];
     };

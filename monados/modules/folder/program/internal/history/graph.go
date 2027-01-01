@@ -389,21 +389,25 @@ func (history *History) Leave(ctx context.Context) error {
 	return history.move(ctx, "delete "+arriving)
 }
 
-// Links is each thing of a state that is no plain file.
-func (history *History) Links(ctx context.Context, state string) ([]string, error) {
+// Strange is the first thing of a state that no Here gives, and why: it is no plain file, or has a
+// name
+// that Here leaves out, so that no look would show it.
+func (history *History) Strange(ctx context.Context, state string) (file string, why, err error) {
 	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", state)
 	if err != nil {
-		return nil, fmt.Errorf(unread, err)
+		return "", nil, fmt.Errorf(unread, err)
 	}
-
-	var links []string
 	for _, entry := range split(listed) {
-		if _, file, _ := strings.Cut(entry, "\t"); !strings.HasPrefix(entry, "100") {
-			links = append(links, file)
+		_, file, _ = strings.Cut(entry, "\t")
+		if !strings.HasPrefix(entry, "100") {
+			return file, ErrFile, nil
+		}
+		if IsLeft(file) {
+			return file, ErrLeft, nil
 		}
 	}
 
-	return links, nil
+	return "", nil, nil
 }
 
 // Moves is each file that differs between two states, those that go first.
@@ -621,40 +625,33 @@ func (history *History) Written(
 ) (written map[string]map[string]string, quotes Quotes, err error) {
 	const mark, mode, object, parts = "change ", 1, 3, 5
 
-	told, err := history.git.Text(ctx, slices.Concat([]string{
-		"-c",
-		"core.quotePath=false",
-		logs,
-		"--full-history",
-		"--diff-merges=first-parent",
-		raw,
-		fullName,
-		alike,
-		"--format=" + mark + "%H %(trailers:key=" + quoted + ",valueonly,separator=%x20)",
+	told, err := history.git.Output(ctx, nil, slices.Concat([]string{
+		logs, "-z", "--full-history", "--diff-merges=first-parent", raw, fullName, alike,
+		"--format=" + mark + "%H %(trailers:key=" + quoted + ",valueonly,unfold,separator=%x20)",
 	}, changes, []string{"--", folder})...)
 	if err != nil {
 		return nil, nil, fmt.Errorf("what changed in %s: %w", folder, err)
 	}
 
 	written, quotes = make(map[string]map[string]string), make(Quotes)
-	change := ""
-	for line := range strings.Lines(told) {
-		line = strings.TrimSpace(line)
-		if named, begins := strings.CutPrefix(line, mark); begins {
+	change, wrote := "", []string(nil)
+	for _, word := range split(told) {
+		if len(wrote) == parts {
+			written[change][word] = ""
+			if strings.HasPrefix(wrote[mode], "100") {
+				written[change][word] = wrote[object]
+			}
+			wrote = nil
+
+			continue
+		}
+		if named, begins := strings.CutPrefix(word, mark); begins {
 			change = quotes.add(named)
 			written[change] = make(map[string]string)
 
 			continue
 		}
-		meta, file, _ := strings.Cut(line, "\t")
-		words := strings.Fields(meta)
-		if len(words) != parts {
-			continue
-		}
-		written[change][file] = ""
-		if strings.HasPrefix(words[mode], "100") {
-			written[change][file] = words[object]
-		}
+		wrote = strings.Fields(word)
 	}
 
 	return written, quotes, nil
