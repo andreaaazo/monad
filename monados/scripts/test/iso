@@ -28,8 +28,7 @@ EOF
 main() {
   take_no_argument "$@"
 
-  [[ -r /dev/kvm && -w /dev/kvm ]] \
-    || die "${EX_UNAVAILABLE}" '/dev/kvm is not readable and writable: KVM is off, or this user may not use it'
+  need_kvm
 
   use_pinned 'nix^out' "path:${MODULE_DIR}"
   local -r nix_bin=${pinned}/bin/nix

@@ -35,7 +35,7 @@ Done. %[1]s has the new version, and restarts now. The log of this repair is kep
 2. Run: ssh %[3]s@%[2]s
    Answer yes only if it shows the identity above.
 3. Keep this folder, with what you changed for the repair: the next update of %[1]s takes it from
-   here. An update from an older copy of it lets a lost key in again.
+   here. An update from an older copy of it lets a lost key in again.%[6]s
 4. Copy it again to the stick that you keep away from this PC, and delete the older copies there.
    With where the stick is mounted for STICK, run:
      nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- STICK
@@ -53,11 +53,13 @@ func (installation *Installation) MendCloud(
 		return todo.walk(ctx, []step{
 			{name: checkHostStep, run: todo.checkInstalled},
 			{name: checkServerStep, run: server.Check},
+			{name: "read the public key in the folder", run: todo.readNamed},
 			{name: evaluateStep, run: todo.evaluate},
 			todo.still(step{name: buildStep, run: todo.buildSystem}),
 			todo.still(step{name: sendStep, run: todo.giveTo(server)}),
 			{name: openDiskStep, run: todo.unlockOn(server)},
-			{name: "read the identity of the server", run: todo.readIdentity},
+			{name: "take the public key of the server", run: todo.takeNamed(server)},
+			{name: readIdentityStep, run: todo.readIdentity},
 			{name: "write where the server is", run: todo.writeCarrier},
 			todo.still(step{name: fillStep, run: todo.fillOf(server)}),
 			{name: "mend the server", run: todo.mendOn(server)},
@@ -104,7 +106,12 @@ func (todo *job) mendOn(server Server) func(ctx context.Context) error {
 }
 
 func (todo *job) sayMended(context.Context) error {
+	seals := ""
+	if todo.isOtherKey {
+		seals = fmt.Sprintf(sealFormat, todo.host)
+	}
+
 	return todo.person.Say(fmt.Sprintf(
-		mendedFormat, todo.host, todo.address, todo.plan.Name, todo.identity, todo.plan.Log,
+		mendedFormat, todo.host, todo.address, todo.plan.Name, todo.identity, todo.plan.Log, seals,
 	))
 }

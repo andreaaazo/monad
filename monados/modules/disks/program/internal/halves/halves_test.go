@@ -557,23 +557,38 @@ func TestReadsNoSuperblockThatItCannotJudge(t *testing.T) {
 	sound := leg(1, "0 1").bytes()
 	read(t, changed(sound, 220, 1920))
 	for name, content := range map[string][]byte{
-		"none":                {},
-		"cut short":           sound[:4095],
-		"one byte more":       append(sound[:4096:4096], 0),
-		"a bitmap cut short":  append(sound[:4096:4096], make([]byte, 4095)...),
-		"more than a bitmap":  append(sound[:4096:4096], make([]byte, 4097)...),
-		"blank":               make([]byte, 4096),
-		"another magic":       changed(sound, 0, 0),
-		"another version":     changed(sound, 4, 0),
-		"another level":       changed(sound, 72, 10),
-		"a feature not known": changed(sound, 8, 1|1<<8),
-		"a journal":           changed(sound, 8, 1|1<<9),
-		"too many numbers":    changed(sound, 220, 1921),
-		"a number not listed": changed(sound, 160, 2),
-		"a broken checksum":   slices.Concat(sound[:200], []byte{1}, sound[201:]),
-		"a role not signed":   slices.Concat(sound[:256], []byte{1}, sound[257:]),
+		"none":                 {},
+		"cut short":            sound[:4095],
+		"one byte more":        append(sound[:4096:4096], 0),
+		"a bitmap cut short":   append(sound[:4096:4096], make([]byte, 4095)...),
+		"more than a bitmap":   append(sound[:4096:4096], make([]byte, 4097)...),
+		"blank but for a byte": slices.Concat(make([]byte, 511), []byte{1}, sound[512:]),
+		"another magic":        changed(sound, 0, 0),
+		"another version":      changed(sound, 4, 0),
+		"another level":        changed(sound, 72, 10),
+		"a feature not known":  changed(sound, 8, 1|1<<8),
+		"a journal":            changed(sound, 8, 1|1<<9),
+		"too many numbers":     changed(sound, 220, 1921),
+		"a number not listed":  changed(sound, 160, 2),
+		"a broken checksum":    slices.Concat(sound[:200], []byte{1}, sound[201:]),
+		"a role not signed":    slices.Concat(sound[:256], []byte{1}, sound[257:]),
 	} {
 		if held, readErr := halves.Read(content); !errors.Is(readErr, halves.ErrUnread) {
+			t.Errorf("%s: Read() = %v, %v", name, held, readErr)
+		}
+	}
+}
+
+func TestReadsASuperblockThatMdadmErased(t *testing.T) {
+	t.Parallel()
+
+	sound := leg(1, "0 1").bytes()
+	for name, content := range map[string][]byte{
+		"alone":                     make([]byte, 4096),
+		"before a bitmap":           make([]byte, 8192),
+		"whatever follows it there": slices.Concat(make([]byte, 512), sound[512:]),
+	} {
+		if held, readErr := halves.Read(content); !errors.Is(readErr, halves.ErrErased) {
 			t.Errorf("%s: Read() = %v, %v", name, held, readErr)
 		}
 	}

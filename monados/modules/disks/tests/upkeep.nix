@@ -5,6 +5,7 @@
 {
   alone,
   evaluate,
+  hdd,
   keyed,
   layoutOf,
   lib,
@@ -266,7 +267,9 @@
         Description=Read both copies of each block of %i
         [Service]
         X-RestartIfChanged=false
+        BindPaths=/dev/mapper/control
         CapabilityBoundingSet=CAP_SYS_ADMIN
+        DeviceAllow=/dev/mapper/control rw
         ExecStart=monad-disks check-array %i
         KillMode=mixed
         LockPersonality=true
@@ -535,7 +538,6 @@
             host = serverWith {
               disks = [ (nvme "a") ] ++ lib.optional (!alone) (nvme "b");
               fastStack = "md";
-              inherit alone;
             };
             person = keyed;
             settings.swapDevices = [ { inherit device; } ];
@@ -560,6 +562,24 @@
   testRefusesASwapFileOnAMirror = {
     expr = evaluate {
       host = serverHost { };
+      settings.swapDevices = [ { device = "/var/swap"; } ];
+    };
+    expectedError.msg = "has two disks or more, and swaps to a file";
+  };
+
+  testRefusesASwapFileBesideAPartner = {
+    expr = evaluate {
+      host = serverWith {
+        disks = [
+          (nvme "a")
+          (hdd "none" "b")
+        ];
+        fastStack = "md";
+        partner = {
+          device = "/dev/disk/by-id/ata-b";
+          size = 2600;
+        };
+      };
       settings.swapDevices = [ { device = "/var/swap"; } ];
     };
     expectedError.msg = "has two disks or more, and swaps to a file";

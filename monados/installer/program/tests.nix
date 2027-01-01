@@ -328,7 +328,7 @@ in
     expr = find "worked" [ ] (asked options.monad.host.type);
     expected = [
       "role.server.disks.disks"
-      "role.server.disks.partnerSize"
+      "role.server.disks.partner.size"
       "role.server.disks.systemSize"
     ];
   };
@@ -489,7 +489,7 @@ in
     expected = {
       cloud = "/tmp/recovery";
       server = "/tmp/recovery";
-      workstation = null;
+      workstation = "/tmp/recovery";
     };
   };
 
@@ -542,7 +542,6 @@ in
       in
       {
         alone = planned {
-          alone = true;
           disks = [ first ];
           fastStack = "md";
         };
@@ -552,8 +551,10 @@ in
             partner
           ];
           fastStack = "md";
-          partner = partner.device;
-          partnerSize = 65536;
+          partner = {
+            inherit (partner) device;
+            size = 65536;
+          };
         };
         twins = planned { };
         workstation = (plan config).server;

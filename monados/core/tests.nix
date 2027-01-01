@@ -127,6 +127,7 @@ let
           read = {
             inherit text;
             drivers = guest.config.boot.initrd.kernelModules;
+            install = toString guest.config.disko.imageBuilder.qemu;
             passwords = map (
               disk: disk.content.partitions.system.content.passwordFile or null
             ) (lib.attrValues guest.config.disko.devices.disk);
@@ -152,7 +153,6 @@ let
     import ./vm-server.nix {
       inherit (machine { host = serverHost { disks = disksOf // changes; }; }) config;
       inherit lib;
-      pkgs = { };
     };
 in
 {
@@ -302,6 +302,48 @@ in
     };
   };
 
+  testStartsAndInstallsNoVmByEmulation = {
+    expr = lib.mapAttrs (
+      _: vm: found "accel=([^ ]+) " "${vm.install} ${vm.text}"
+    ) vms;
+    expected = lib.mapAttrs (_: _: [
+      "kvm"
+      "kvm"
+    ]) vms;
+  };
+
+  testSaysWhatTheTestOfAHostTypes =
+    let
+      steps = builtins.readFile ./vm-test/steps.py;
+    in
+    {
+      expr =
+        found "Password of alice: ([a-z]+)[.]" vms.cloud.text
+        ++ found "Passphrase of the disk: ([a-z]+)'" vms.cloud.text;
+      expected =
+        found "\nTYPED = \"([a-z]+)\"\n" steps
+        ++ map (lib.strings.replicate 8) (
+          found "\nPASSPHRASE = \"([a-z]+)\" [*] 8\n" steps
+        );
+    };
+
+  testInstallsTheVmAgainAfterAChangeAndKeepsNothingOfAStart =
+    let
+      steps = [
+        "if [[ ! -f installed || $(<installed) != \"$installer\" ]]; then"
+        "rm --force -- installed efivars.fd ./*.qcow2"
+        "printf 'The install of example failed. Log: %s\\n' \"$state/install.log\" >&2"
+        "printf '%s' \"$installer\" >installed"
+        "-snapshot \\"
+      ];
+    in
+    {
+      expr = lib.filter (line: lib.elem line steps) (
+        map lib.strings.trim (lib.splitString "\n" script)
+      );
+      expected = steps;
+    };
+
   testTriesEachHostWithItsMemoryAndItsLock = {
     expr =
       lib.mapAttrs
@@ -339,7 +381,7 @@ in
     };
   };
 
-  testGivesTheFormatOfTheCloudAloneItsPassphraseInTheVm = {
+  testGivesTheFormatItsPassphraseInTheVmButOnAServerWithItsStick = {
     expr = lib.mapAttrs (_: vm: {
       given = found "--pre-format-files ([^ ]+ [^ ]+) " vm.text;
       told = found "'(Password of [^']*)'" vm.text;
@@ -359,8 +401,10 @@ in
         ];
       };
       workstation = {
-        given = [ ];
-        read = [ null ];
+        given = [
+          "${(machine { }).pkgs.writeText "vm-passphrase" "disko"} /tmp/recovery"
+        ];
+        read = [ "/tmp/recovery" ];
         told = [ "Password of the disks, alice: disko" ];
       };
     };
@@ -420,10 +464,12 @@ in
             }
           ];
           fastStack = "md";
-          partner = "/dev/disk/by-id/ata-b";
-          partnerSize = 100000;
+          partner = {
+            device = "/dev/disk/by-id/ata-b";
+            size = 100000;
+          };
         };
-        inherit (vm.monad.disks.server.content) partnerSize systemSize;
+        inherit (vm.monad.disks.server.content) partner systemSize;
         rest =
           disk:
           1024 * lib.toInt (lib.removeSuffix "G" vm.disko.devices.disk.${disk}.imageSize)
@@ -431,10 +477,12 @@ in
           - systemSize;
       in
       {
-        fits = partnerSize < rest "disk-1";
-        holdsTheData = partnerSize >= rest "disk-0";
+        inherit (partner) device;
+        fits = partner.size < rest "disk-1";
+        holdsTheData = partner.size >= rest "disk-0";
       };
     expected = {
+      device = "/dev/disk/by-id/ata-b";
       fits = true;
       holdsTheData = true;
     };

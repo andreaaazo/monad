@@ -359,6 +359,9 @@ Open a terminal on the PC, and type one command at a time.
 
    It answers that the version is written for good. The update is over.
 
+When a key went out of the folder, as the one of a lost PC, the version before still lets it in: once all of the new one
+works, do step 9 of [Update a Server without Your PC](installer/README.md#update-a-server-without-your-pc) on the server.
+
 A server in the cloud goes back with no restart. Its button is on the page of the provider.
 
 ### When Something Goes Wrong
@@ -370,6 +373,7 @@ A server in the cloud goes back with no restart. Its button is on the page of th
 | After a power cut the PC says `file is not a database` or `file is empty` | Nix lost what it had just written. On the PC type `rm -rf ~/.cache/nix`, then `sudo -i nix-collect-garbage --option keep-derivations false`, and start again from the first step.                                                                                                                                                                             |
 | After a power cut the PC says `Could not parse` and names `flake.lock`    | The file is empty. In the folder type `rm flake.lock`, then start again from the first step, which writes it with the newest version.                                                                                                                                                                                                                         |
 | The first command that uses Nix on the server says nothing for a while    | After a power cut the server first deletes what no version uses, which the cut may have left half written: some seconds, some minutes with a hard disk or a disk that is out. Wait: it goes on by itself.                                                                                                                                                     |
+| The greeting names `nix-leftovers.service`                                | After a power cut a version is not whole, or a disk is out. The server works, but deletes nothing, and its disk fills. Type the `systemctl status` of the greeting: for a disk, connect it, and restart. Else go to [A Version That Is Not Whole](#a-version-that-is-not-whole).                                                                              |
 | The greeting names `nh os switch`                                         | The new version runs, and waits for your first yes: leave the server, and type step 5 on the PC, whole; in a new terminal, steps 1 and 2 first. Never those three words alone: on a PC with monadOS they update the PC.                                                                                                                                       |
 | The greeting says that a version did not stay                             | A part of it failed, or your yes came late: the server runs the one before. The command of the greeting shows why. To try again, start from the first step, which takes the newest version. To send only what you changed in the folder, on the version that works, bring `flake.lock` back to it. Type on the server `nixos-version --configuration-revision`. On a PC with monadOS where it prints the same, type in the folder `git restore flake.lock`. Else find on the page of the [releases](https://github.com/andreaaazo/monad/releases) the `<tag>` that ends with the first 12 letters of the answer, and type in the folder `nix --extra-experimental-features 'nix-command flakes' flake lock --override-input monad 'github:andreaaazo/monad/<tag>?dir=monados' path:.`. A fork has no releases: write there its address and, once the list of its commits shows it, the whole answer as `<tag>`. Then do the steps, with no `--update` in step 4. |
 | After `type:` the greeting names another command with `sudo`              | It is the next step: type it on the server.                                                                                                                                                                                                                                                                                                                   |
@@ -381,3 +385,22 @@ A server in the cloud goes back with no restart. Its button is on the page of th
 | The server restarts by itself                                             | At home, ten minutes passed without your yes, and it goes back: start again from the first step. In the cloud it goes back with no restart: type nothing on its console, and read [this](installer/README.md#a-server-in-the-cloud-restarted-and-not-by-you).                                                                                                 |
 | The server does not answer after step 4                                   | The new version shuts you out. Wait: after ten minutes the server goes back by itself to the one before.                                                                                                                                                                                                                                                      |
 | The server does not answer after the restart                              | In the cloud, look at its console: it may wait for the passphrase. Else wait an hour: a version that does not work gives way to the one before. Still nothing: turn the server off and on by its button, and it starts the one before.                                                                                                                        |
+
+### A Version That Is Not Whole
+
+On the server, `systemctl status nix-leftovers` names it; where a line ends with `>`, press the right arrow. Go in this
+order:
+
+1. Only if it says that the database of Nix does not read: on the server type
+   `sudo mv /nix/var/nix/db /nix/var/nix/db-broken`, and no other command of Nix, which would take the system for
+   something to delete. Then write the system again while the server is off:
+   [at home](installer/README.md#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start), or
+   [in the cloud](installer/README.md#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start). Go on
+   from step 4, and at the end type `sudo rm -r /nix/var/nix/db-broken`.
+2. On the PC follow [Update a Server](#update-a-server) to its end, with no `--update` in step 4. The version that runs
+   comes back or, when your folder changed since, a new one takes its place.
+3. On the server type `sudo nix-store --verify --check-contents --repair`, then `sudo systemctl reboot`.
+4. Enter again. If the greeting still names `nix-leftovers.service`, look at the names again. Nothing brings back an older
+   version: for each `system-<n>-link` type
+   `sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations <n>`, then restart. One in `monad-boot` goes
+   with your next update: do it soon, since until then the server has no version to go back to.

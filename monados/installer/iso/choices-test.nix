@@ -84,7 +84,10 @@ let
   inherit
     (import ../../flake-modules/hosts.nix {
       inherit inputs lib offline;
-      config.flake = inputs.self;
+      config = {
+        flake = inputs.self;
+        systems = [ "x86_64-linux" ];
+      };
       copyOf = _: null;
       inMemory = null;
       isoOf = given: { config.system.build.image = (isoOf given).config; };
@@ -125,11 +128,10 @@ let
 
   notOffered = [
     "role.cloud.disk"
-    "role.server.disks.alone"
     "role.server.disks.disks"
     "role.server.disks.fastStack"
-    "role.server.disks.partner"
-    "role.server.disks.partnerSize"
+    "role.server.disks.partner.device"
+    "role.server.disks.partner.size"
     "role.server.disks.stick"
     "role.server.disks.systemSize"
     "role.workstation.battery"

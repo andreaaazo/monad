@@ -57,8 +57,8 @@ What no public cache holds, the server compiles (`remote.md`): with the least me
 
 - `closureInfo` takes with a recipe all that it builds: the whole world. So the PC copies the
   recipes, and only their inputs are registered.
-- `inputDerivation` leaves out the inputs of a recipe with `__structuredAttrs`, as the initrd and
-  `system-path`: a text with its `drvAttrs` names them all.
+- `inputDerivation` leaves out the packages of `system-path`, nested in its `__structuredAttrs`, and refers to nothing for the
+  initrd, which discards its references (`claude_docs/code/installer.md`): a text with its `drvAttrs` names them all.
 - The `pkgs` of a test are read-only, with no overlay: `_module.args.pkgs`, forced, gives our
   programs a `buildGoModule` of another version.
 - A unit of `systemd-run` has no `PATH` of the shell: `--setenv=PATH`, or Nix finds no `ssh`.

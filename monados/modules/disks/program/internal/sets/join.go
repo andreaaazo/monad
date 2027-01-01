@@ -37,6 +37,7 @@ const (
 	listed   = "\n  "
 	mapped   = "/dev/mapper/"
 	mapper   = "dmsetup"
+	reports  = "status"
 	mdadm    = "mdadm"
 	mebibyte = 1 << 20
 	named    = "dm/name"
@@ -324,7 +325,7 @@ func (host *Host) divide(
 	}
 	named := held.divides()
 	if held.drawn != "" {
-		first := held.number(held.Partitions["esp"])
+		first := held.number(held.Partitions.ESP)
 		named = append(named, "--partition-guid="+first+":"+held.drawn)
 	}
 
@@ -474,8 +475,7 @@ func (host *Host) move(ctx context.Context, machine *server, held *part, steps [
 		return nil
 	}
 	names, array := []string{held.Name}, "/dev/"+held.array
-
-	return host.enrolls(ctx, machine, held, func() error {
+	moveErr := host.enrolls(ctx, machine, held, func() error {
 		for _, step := range steps {
 			if stepErr := host.touch(ctx, machine, names, mdadm, array, step); stepErr != nil {
 				return stepErr
@@ -484,6 +484,11 @@ func (host *Host) move(ctx context.Context, machine *server, held *part, steps [
 
 		return nil
 	})
+	if moveErr != nil || machine.errors(held.array, held.member) == 0 {
+		return moveErr
+	}
+
+	return host.order(ctx, machine.entry(held.array, held.Name), errorsFile, "0")
 }
 
 // prepare divides and formats a disk that joins.
@@ -524,7 +529,7 @@ func (host *Host) reads(ctx context.Context, device string) error {
 // format, each would work on one of them.
 func (host *Host) release(ctx context.Context, held *disk, parts []*part) error {
 	checks, nameErr := host.Read(ctx, "", "systemd-escape", "--path",
-		"--template=systemd-fsck@.service", held.Partitions["esp"])
+		"--template=systemd-fsck@.service", held.Partitions.ESP)
 	if nameErr != nil {
 		return nameErr
 	}
@@ -575,7 +580,7 @@ func (host *Host) signed(ctx context.Context, machine *server, held *disk) ([]st
 			return nil, searchErr
 		}
 		made := []string{"DM_integrity", "crypto_LUKS"}
-		if partition == held.Partitions["esp"] {
+		if partition == held.Partitions.ESP {
 			made = []string{"vfat"}
 		}
 		kinds = append(kinds, slices.DeleteFunc(found, func(kind string) bool {

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Which disk comes back
 
-The rule for a leg that was out of its array while the others ran (ADRs 0108, 0123, 0204, 0226; words: `halves.md`):
+The rule for a leg that was out of its array while the others ran (ADRs 0108, 0123, 0204, 0226, 0263; words: `halves.md`):
 `program/internal/halves`. `Read` decodes a superblock and its bitmap; `Return` gives the option of mdadm that brings
 the leg back, or why it stays out. It writes on no disk; `return-disks` does, for any leg (ADR 0132).
 
@@ -16,7 +16,7 @@ the leg back, or why it stays out. It writes on no disk; `return-disks` does, fo
 | --- | --- |
 | it lists as active a whole leg in use, with number 0 or 1: merely old, or a copy that was cut | `--add-spare` |
 | whole, beside any number: the roll names it, and it went at most 1 update past its last whole moment | `--add-spare` |
-| a spare, and it lists as active a whole leg in use, with any number | `--add-spare`, unless a copy on it was cut |
+| a spare, and it lists as active a whole leg in use, with any number | `--add-spare`; when a copy on it may have been cut, after the read beside number 0 or 1, else never |
 | every other one | it stays out, and why |
 
 - md ends a write only once the superblocks say which disk is gone: a leg that lists a disk has no write
@@ -42,7 +42,7 @@ the leg back, or why it stays out. It writes on no disk; `return-disks` does, fo
 - `return-disks` asks the disks out, all at once (`mute.md`), adds back each leg the rule lets in, and waits 5 seconds
   for its place: then `systemd-cryptsetup@fast`, ordered after it, opens the data. For one with no place, as when md
   copies another, `monad-disks-read` waits, then opens them, as for one back later: `opening.md`.
-- An old disk waits for `monad-disks-read`, unless two whole ones are in use: `read.md`. While a copy of
+- An old disk, or a spare caught as it took its place (`roll.md`), waits for `monad-disks-read`, unless two whole ones are in use: `read.md`. While a copy of
   `look --write` has no answer, none comes back, and one not open waits too: `write.md`.
 - The journal names one that stays out, and why, and one not open (`names.md`); `status` exits 1. The unit fails only
   when a read, a write or mdadm does, which stops no update (`boot/confirm.md`). A disk that had a place, maybe a half,
@@ -53,7 +53,7 @@ the leg back, or why it stays out. It writes on no disk; `return-disks` does, fo
 - `halves_test.go`: each fact at its edge; bytes that mdadm wrote.
 - `stories_test.go`, `cut_test.go`: random stories, and a judge blind to the rule; a rule without one fact loses a write.
   A new one turns `TestTheRuleKeepsWhatAWrongOneLoses` red: it wants a new seed.
-- `disks-spares`: a second return, a number given to another, a cut before the place. `disks-halves`: an old disk in both
+- `disks-places`: a second return, a number given to another, a cut before the place. `disks-halves`: an old disk in both
   arrays.
 
 ## Open points
