@@ -125,10 +125,13 @@ func (one *exit) again() error {
 }
 
 // asks says something to the owner, and is the line that they type. A question that nobody reads is
-// a stop.
+// a stop, and its last line is kept for the end.
 func (one *exit) asks(ctx context.Context, words ...string) (string, error) {
-	_, err := io.WriteString(one.says, plain(words...))
+	said := plain(words...)
+	_, err := io.WriteString(one.says, said)
 	if errors.Is(err, syscall.EPIPE) {
+		one.lost = append(one.lost, said[strings.LastIndex(said, "\n")+1:]+"\n")
+
 		return "", context.Canceled
 	}
 	if err != nil {

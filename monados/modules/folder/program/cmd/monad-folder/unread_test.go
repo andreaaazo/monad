@@ -16,13 +16,18 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
 const (
+	aStick      = "a stick, which nobody asks a day of"
 	longAgo     = "a day since which nothing changed"
+	newLock     = "a day since which the lock changed"
 	noHistory   = "no history"
-	saidToNone  = "nobody read this, which it said:\n"
 	nowThese    = "\nNow the servers that may still let it in: vader.\n"
+	saidToNone  = "nobody read this, which it said:\n"
 	secrets     = "secrets"
 	unreadStory = "MONAD_FOLDER_UNREAD"
 	updateIt    = "a server that is not updated may still let lap in. Once it answers, type " +
@@ -40,44 +45,56 @@ func TestWhatNobodyReadIsTheLastWord(t *testing.T) {
 		return
 	}
 	const (
-		told     = "systemctl start --no-block monad-folder.service\nlap is in: false\n"
+		told     = "systemctl start --no-block monad-folder.service\nit is in: false\n"
 		approved = told + "the tree is approved: true\n"
 		unseen   = told + "the tree is approved: false\n"
+		changed  = "changed since 2026-12-30.\n\n" + stays + "\n" + unseen
 	)
+	toNever, toADay := []string{yes, "never"}, []string{yes, "2026-12-30"}
 	for _, test := range []struct {
 		story, want string
 		asks, types []string
 	}{
 		{
-			"before the yes", "stopped: nothing is changed\nlap is in: true\n" +
-				"the tree is approved: false\n", []string{""}, []string{yes},
+			"before the yes", saidToNone + yesNow + "\n\nstopped: nothing is changed\nit is in: " +
+				"true\nthe tree is approved: false\n", []string{""}, toNever,
 		},
 		{
 			"at the yes", saidToNone + outNow + "To bring its machine back, type in FOLDER: git " +
-				"restore --source=CHANGE~1 --staged --worktree hosts/lap\n\n" + stays + "\n" +
-				unseen, []string{yesNow}, []string{yes},
+				"restore --source=CHANGE~1 --staged --worktree hosts/lap\n" + day[1:] + "\n\n" +
+				stays + "\n" + unseen, []string{yesNow}, toNever,
+		},
+		{
+			aStick, saidToNone + "\nstick-1 is out. These take it by themselves as they meet " +
+				"this machine: lap.\n\n" + strings.ReplaceAll(stays, "lap", "stick-1") +
+				"\n" + unseen,
+			[]string{yesNow}, toNever,
 		},
 		{
 			"at the day", saidToNone + nowThese + "\n" + updateIt + approved,
-			[]string{yesNow, day}, []string{yes, "never"},
+			[]string{yesNow, day}, toNever,
 		},
 		{
-			longAgo, saidToNone + looking + "\nNothing in your folder changed since " +
-				"2026-12-30.\n\n" + stays + "\n" + unseen,
-			[]string{yesNow, day}, []string{yes, "2026-12-30"},
+			longAgo, saidToNone + looking + "\nNothing in your folder " + changed,
+			[]string{yesNow, day}, toADay,
+		},
+		{
+			newLock, saidToNone + looking + lockNew + ".\n\nNothing else in your folder " + changed,
+			[]string{yesNow, day}, toADay,
 		},
 		{
 			noHistory, saidToNone + "\nIt may still enter vader, until you do \"Update a " +
 				"Server\" of README.md for each.\n\n" + approved,
-			[]string{yesNow, day}, []string{yes, "never"},
+			[]string{yesNow, day}, toNever,
 		},
 		{
 			secrets, saidToNone + "\nA key that is out still opens these secrets. Whoever has it " +
 				"keeps what it could read, so once it is off write a new value for each:\n  " +
-				secret + ": home, work\n" + nowThese + "\na key that is out still opens the " +
-				"secrets of people/alice/owner.pub. To take it off, type in FOLDER: nix run " +
-				"path:.#secrets -- sync <copy of the key>\n" + updateIt + approved,
-			[]string{yesNow, day}, []string{yes, "never"},
+				secret + ": home, work\nTo take it off, type where your copy of the key of " +
+				"people/alice/owner.pub is, as /run/media/you/KEYS/owner.age, or nothing to do " +
+				"it later: \n" + nowThese + "\na key that is out still opens the secrets of " +
+				"people/alice/owner.pub. To take it off, type in FOLDER: nix run path:.#secrets " +
+				"-- sync <copy of the key>\n" + updateIt + approved, []string{yesNow, day}, toNever,
 		},
 	} {
 		if said := leavesAfter(t, test.story, test.asks, test.types); said != test.want {
@@ -86,44 +103,59 @@ func TestWhatNobodyReadIsTheLastWord(t *testing.T) {
 	}
 }
 
-// goesUnread is that put-out, and what came of it.
-func goesUnread(t *testing.T, story string) {
+// leavesUnread is the folder of each of these stories, and the device that goes out of it.
+func leavesUnread(t *testing.T, story string) (one *departure, name string) {
 	t.Helper()
 
-	changed := make(map[string]string)
-	if story == secrets {
-		changed = map[string]string{
-			alice: `{ }`, bob: `{ }`,
-			secret: `{"work":"ENC[1]","home":"ENC[2]","sops":{"mac":"ENC[3]"}}`,
-		}
-	}
-	one := departs(t, changed)
-	if story == secrets {
-		one.reads(`{"` + secret + `":{"add":{},"owner":{"file":"people/alice/owner.pub",` +
-			`"key":"age1"},"remove":["age1pq1lap"]}}`)
-	}
-	if story == longAgo {
+	const lock = "flake.lock"
+
+	switch story {
+	case aStick:
+		return departs(t, map[string]string{alice: `{ }`, bob: `{ }`, stick: ofStick}), "stick-1"
+	case longAgo:
+		one = departs(t, nil)
 		one.desk.Ages()
-	}
-	if story == noHistory {
+	case newLock:
+		one, _ = robbed(t, map[string]string{lock: trial.Lock(older, 1798027200)},
+			map[string]string{lock: trial.Lock("eeeeeeeeeeeeeeeeeeee", 1798886400)})
+	case noHistory:
+		one = departs(t, nil)
 		err := errors.Join(os.RemoveAll(filepath.Join(one.desk.State, "history")),
 			os.Remove(filepath.Join(one.desk.State, "looked.json")))
 		if err != nil {
 			t.Fatal(err)
 		}
+	case secrets:
+		one = departs(t, map[string]string{
+			alice: `{ }`, bob: `{ }`,
+			secret: `{"work":"ENC[1]","home":"ENC[2]","sops":{"mac":"ENC[3]"}}`,
+		})
+		one.reads(`{"` + secret + `":{"add":{},"owner":{"file":"people/alice/owner.pub",` +
+			`"key":"age1"},"remove":["age1pq1lap"]}}`)
+	default:
+		one = departs(t, nil)
 	}
+
+	return one, "lap"
+}
+
+// goesUnread is that put-out, and what came of it.
+func goesUnread(t *testing.T, story string) {
+	t.Helper()
+
+	one, name := leavesUnread(t, story)
 	if err := os.WriteFile(one.log, nil, files); err != nil {
 		t.Fatal(err)
 	}
-	one.given.names = []string{"lap"}
+	one.given.names = []string{name}
 	err := one.given.expels(t.Context(), bufio.NewReader(os.Stdin), os.Stdout)
 	change := "none"
 	if story != noHistory {
 		change = one.desk.Git("rev-parse", given)[:12]
 	}
-	_, isOut := os.Stat(filepath.Join(one.desk.Folder, came))
+	_, isOut := os.Stat(filepath.Join(one.desk.Folder, device.Place(name)))
 	says := strings.NewReplacer(one.desk.Folder, "FOLDER", change, "CHANGE")
-	_, sayErr := fmt.Fprintf(os.Stderr, "%s\n%s%slap is in: %t\nthe tree is approved: %t\n",
+	_, sayErr := fmt.Fprintf(os.Stderr, "%s\n%s%sit is in: %t\nthe tree is approved: %t\n",
 		says.Replace(fmt.Sprint(err)), one.told("systemctl "),
 		one.told("systemd-run --quiet --collect --wait --pty"), isOut == nil,
 		strings.Contains(one.told("systemd-run "), " "+approvesWord+"\n"))

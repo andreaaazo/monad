@@ -57,8 +57,8 @@ no server is touched, before.
 - `nh os test`, then `nh os switch`. nh gives `NH_SSHOPTS` to Nix as it is, so no option holds a space, and wants an IPv6 address in brackets
   (`remote.rs`).
 - Left alone is one that both runs and keeps what the tree makes. One that fails, or that a stop leaves, is named at the end.
-- A closed output, as by `| tee`, is a stop: what it lost comes again at the end, with exit 1 (`2>&1 | tee`: by `PIPESTATUS` alone), but a
-  question or what `updates` printed. A tree that nobody saw is not given.
+- A closed output, as by `| tee`, is a stop: what it lost comes again at the end, with exit 1 (`2>&1 | tee`: by `PIPESTATUS` alone), but
+  what `updates` printed. A tree with something to show is not given unseen.
 - The owner then restarts it, confirms, and deletes the older versions, which let the lost key in.
 
 ## Open points
