@@ -66,7 +66,7 @@ func (history *History) Take(ctx context.Context, name, address, ssh string) (er
 	if err != nil {
 		return fmt.Errorf("the half of a visit: %w", err)
 	}
-	if fullErr := history.room(); fullErr != nil {
+	if fullErr := history.Full(); fullErr != nil {
 		return fullErr
 	}
 	_, err = history.git.With("GIT_SSH_COMMAND="+ssh, "GIT_SSH_VARIANT=ssh").
@@ -84,8 +84,8 @@ func fetches(way, from, name, into string) []string {
 	}
 }
 
-// room says whether the history may take more.
-func (history *History) room() error {
+// Full is ErrFull once the history may take no more.
+func (history *History) Full() error {
 	const most = 1 << 30
 
 	var held int64
