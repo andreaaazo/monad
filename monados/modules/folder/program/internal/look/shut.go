@@ -44,11 +44,11 @@ func (look *Look) shuts(ctx context.Context, tips *history.Tips, taking *taking)
 	if word == nil {
 		return nil
 	}
-	gone, err := look.gone(ctx, tips.Shared, word.state)
+	outs, err := look.absent(ctx, tips.Shared, word.state)
 	if err != nil {
 		return err
 	}
-	for name, file := range gone {
+	for name, file := range outs {
 		if look.shut[name] == nil {
 			look.shut[name] = &place.Out{By: make(map[string]string)}
 		}
@@ -67,10 +67,10 @@ func (look *Look) forgets(whose func(by string) bool) {
 	})
 }
 
-// gone is each other device of a state that is not in the next, or has another key there, with its
-// file. One that a newer monadOS wrote there is in. A server is none: it gets only what it cannot
-// open.
-func (look *Look) gone(ctx context.Context, state, next string) (map[string]string, error) {
+// absent is each other device of a state that is not in the next, or has another key there, with
+// its file. One that a newer monadOS wrote there is in. A server is none: it gets only what it
+// cannot open.
+func (look *Look) absent(ctx context.Context, state, next string) (map[string]string, error) {
 	files, err := look.History.Files(ctx, state)
 	if err != nil {
 		return nil, err
@@ -146,4 +146,15 @@ func (look *Look) outlive(ctx context.Context) error {
 	look.forgets(func(by string) bool { return !slices.Contains(files, device.Place(by)) })
 
 	return nil
+}
+
+// shutsOf is who got nothing until now. What does not read is nobody: the words of the others say
+// it again.
+func shutsOf(state string) place.Shut {
+	shuts, err := place.Shuts(state)
+	if err != nil {
+		return make(place.Shut)
+	}
+
+	return shuts
 }

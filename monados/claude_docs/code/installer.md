@@ -17,9 +17,6 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | File | What it holds |
 | --- | --- |
 | `closure.nix` | what builds a system offline |
-| `default.nix` | its modules |
-| `hardware.nix` | drivers, firmware and md |
-| `image.nix` | the image's format |
 | `microsoft-kek.nix` | Microsoft's KEK 2023, from sbctl's source |
 | `network.nix` | the cable, DHCP by networkd, nftables |
 | `nix.nix` | Nix with flakes and no registry |
@@ -33,9 +30,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `repository.nix`, `repository-test.nix` | its copy of the repo |
 | `server.nix` | the same, a server with every array |
 | `reference.json` | their hardware, read as the `facter.json` of a host |
-| `session.nix` | `root`, logged in |
-| `squashfs.nix` | the workaround for `mksquashfs` |
-| `syslinux.nix` | the start by BIOS, without Perl |
+| `squashfs.nix`, `syslinux.nix` | two workarounds, below |
 | `tests.nix` | unit tests, with `installer.json`'s names |
 
 ## The ISO
@@ -53,11 +48,14 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   of CPU to open, not 7, 1/63 to write. nixpkgs' 19 saves 5%, for 23 times the CPU.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - The ISO holds the system and the format script of each reference, the source of every flake
-  input, what makes its home, built again for each person, and the other build tools, by hand:
-  `task test:iso` names only the first missing. disko's script, built for each host, needs
-  `makeBinaryWrapper` (nixpkgs' `writers/scripts.nix`), and so gcc, 285 MiB.
-- What makes its home and `system.path` is the `inputDerivation` of each, which holds
+  input, and the tools that build, some by hand. disko's script, built for each host, needs `makeBinaryWrapper`, and so gcc, 285 MiB.
+- A name leaves that list only when a host that differs from the reference asks for nothing else.
+- What makes its home, `system.path` and the initrd is the `inputDerivation` of each, which holds
   its builder's cores: another count, another ISO (the user decided).
+- The initrd's own has 0 references, all discarded: kept, 60, with its contents; with `contentsJSON` emptied too, the 10 of its tools.
+- `python3`, by name, writes the text of `/etc`: it adds nothing today, others hold it. NixOS/nixpkgs#529425 ends it.
+- A work that takes a package out of a role, the ISO or a `PATH` shows `installer-workstation` and `installer-server` green.
+- Before a machine, `nix derivation show -r` of a host, against the ISO's store, tells what one package alone holds there.
 - `substitute = true`, or `nixos-install` rebuilds all (`nixos-install.sh`); no substituter, by
   `mkForce`: nixpkgs adds one.
 - No Wi-Fi (the user decided). `root` has an empty password; no service lets the network in.
@@ -88,7 +86,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - Workaround: `enosys` refuses `io_uring` to its QEMU, which can sleep past
   a finished read of any disk but virtio (QEMU #4581). Each start checks it;
   `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
-- It never types ahead: sudo-rs and cryptsetup drop it (`claude_docs/code/tests/vm.md`).
+- It never types ahead: sudo-rs and cryptsetup drop it.
 - `installer-workstation`, in `test:slice`, before the merge: the ISO's modules, no
   image, the real program, a host with nothing to ask. Cut before GRUB, nothing starts;
   right after, the system does, folder and store whole. `copied.nix` leaves
@@ -116,12 +114,10 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `internal/schema/` | the questions, read from the ISO |
 | `internal/terminal/` | how it talks |
 | `default.nix` | the package of one `command`, and its `age`; `test-installer` tests it all |
-| `cloud.nix`, `cloud-server.nix` | their packages |
 | `questions.nix` | what ISO and `cloud` ask, by `schema.nix`, from the types of `monad.host` and `monad.people`; the report's filter |
 | `tests.nix` | tests of `schema.nix`, the plan, `write.nix`; `typedTwice`: what Go and `boot` or `disks` both type |
 
-- `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
-  files are checked; `enroll` adds the keys of an installed one to the firmware; `open` reads a server,
+- `installer install <host>` takes a new host or one in the repo; `enroll` adds the keys of an installed one to the firmware; `open` reads a server,
   `repair` writes a new version on it.
   A bad name, or wrong arguments, exit 64; other failures 1.
 - `schema.nix` leaves the role `cloud` out of the ISO, by `elsewhere`.
@@ -208,14 +204,9 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
 Under `claude_docs/code/installer/program/internal/`: `machine.md`, its facts;
 `interview.md`, what it asks; `remote.md`; `installation/`, `draft.md` each write.
 
-Without the installer, write `host.nix`, run nixos-facter through the filter
-(`claude_docs/code/hosts.md`), load the layout, write the passphrase, the hash of the password, the key
-and the boot's keys, `keys/` at 0o700.
-
 ## Open points
 
-- The ISO lacks the tools of a file inside a derivation, as a user unit, or made from another:
-  `task test:iso` sees it.
+- The ISO lacks the tools of a file inside a derivation, as a user unit, or made from another.
 - Unit tests only: a small disk, a damaged stick.
 - `nixos-install` failing once the start is written: the screen says "is not installed".
 - Untested: a real machine. Black screen: "Options", "No modesetting".

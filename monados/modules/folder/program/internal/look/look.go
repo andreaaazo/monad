@@ -81,8 +81,12 @@ func (look *Look) Once(ctx context.Context) error {
 		return err
 	}
 	look.answer, look.asked, look.outcome, look.isThrough = answer, nil, nil, false
-	if look.shut, err = place.Shuts(look.State); err != nil {
-		look.shut = make(place.Shut) // The words of the others say it again.
+	look.shut = shutsOf(look.State)
+	if _, unheard := os.Stat(filepath.Join(look.State, heard)); errors.Is(unheard, fs.ErrNotExist) {
+		err = look.hears(ctx)
+		if err != nil {
+			return err
+		}
 	}
 	said, err := look.decide(ctx)
 	if err != nil {
@@ -96,7 +100,11 @@ func (look *Look) Once(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	late, err := look.newcomers()
+	err = look.hears(ctx)
+	if err != nil {
+		return err
+	}
+	late, err := look.newcomers(ctx)
 	if err != nil {
 		return err
 	}
@@ -180,9 +188,9 @@ func (look *Look) gives(ctx context.Context, change *change) ([]notice.Notice, e
 	if err != nil || len(waits) > 0 {
 		return waits, err
 	}
-	signed, err := look.History.Sign(ctx, change.tips, change.here, change.subject())
+	_, err = look.History.Sign(ctx, change.tips, change.here, change.subject())
 	if err == nil {
-		return nil, look.came(ctx, change.tips.Shared, signed)
+		return nil, nil
 	}
 	if now, readErr := look.History.Tips(ctx); readErr == nil && *now != *change.tips {
 		return nil, nil

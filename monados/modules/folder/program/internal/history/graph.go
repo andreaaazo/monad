@@ -408,9 +408,9 @@ func (history *History) Leave(ctx context.Context) error {
 	return history.move(ctx, "delete "+arriving)
 }
 
-// Strange is the first thing of a state that no Here gives, and why: it is no plain file, it has a
-// name
-// that Here leaves out, so that no look would show it, or one that the disk does not take.
+// Strange is the first thing of a state that no Here gives, and why: it is no plain file, it has
+// a name that Here leaves out, so that no look would show it, or one that the disk does not
+// take.
 func (history *History) Strange(ctx context.Context, state string) (file string, why, err error) {
 	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", state)
 	if err != nil {
@@ -433,8 +433,7 @@ func (history *History) Strange(ctx context.Context, state string) (file string,
 }
 
 // Weigh refuses a state that is far more than a folder, before anything else reads it: a small
-// change
-// may hold one of any size, also in folders with no file.
+// change may hold one of any size, also in folders with no file.
 func (history *History) Weigh(ctx context.Context, state string) error {
 	const all, held, room, size = 10_000, 256 << 20, 4 << 20, 3
 
@@ -880,6 +879,42 @@ func pairs(file string) (map[string]string, error) {
 	}
 
 	return kept, nil
+}
+
+// Under is the object of each plain file of a folder, in a state.
+func (history *History) Under(
+	ctx context.Context,
+	state, folder string,
+) (map[string]string, error) {
+	const object = 2
+
+	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", state, "--", folder)
+	if err != nil {
+		return nil, fmt.Errorf(unread, err)
+	}
+	held := make(map[string]string)
+	for _, entry := range split(listed) {
+		meta, file, _ := strings.Cut(entry, "\t")
+		if strings.HasPrefix(meta, "100") {
+			held[file] = strings.Fields(meta)[object]
+		}
+	}
+
+	return held, nil
+}
+
+// Version is a file of a state, or nil for none.
+func (history *History) Version(ctx context.Context, state, file string) ([]byte, error) {
+	files, err := history.Files(ctx, state)
+	if err != nil || !slices.Contains(files, file) {
+		return nil, err
+	}
+	content, err := history.Content(ctx, state, file)
+	if content == nil {
+		content = make([]byte, 0)
+	}
+
+	return content, err
 }
 
 // moment is a time of Git. Read as a number, it has no year that is too far.
