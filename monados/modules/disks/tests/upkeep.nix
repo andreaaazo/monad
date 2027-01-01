@@ -98,6 +98,8 @@
             waits = lib.elem "monad-disks-read.service" scrub.after;
             inherit (scrub.serviceConfig) StateDirectory;
             after = script scrub.serviceConfig.ExecStopPost;
+            reads = script scrub.serviceConfig.ExecStart;
+            timer = config.systemd.timers."btrfs-scrub@".timerConfig;
             cancel = lib.hasSuffix "-monad-scrub-cancel/bin/monad-scrub-cancel %f" scrub.serviceConfig.ExecStop;
             kept = lib.intersectLists [
               "/var/lib/btrfs"
@@ -107,6 +109,7 @@
           }
         )
         [
+          alone
           (server { })
           partnered
         ];
@@ -132,8 +135,15 @@
             "/var/lib/monad-disks"
           ];
           result = "/var/lib/monad-disks/fast.json";
+          reads = [ ''"btrfs" "scrub" "start" "-B" %f'' ];
+          timer = {
+            AccuracySec = "1d";
+            OnCalendar = "monthly";
+            Persistent = true;
+          };
         })
         [
+          [ ]
           [ ]
           [ "/persist/large" ]
         ];
