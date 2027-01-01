@@ -34,7 +34,8 @@ machine build its microcode, 609 MiB to download for 0.3.
 
 ## Not seen
 
-- How large a download is: it needs the network. `nix path-info --store https://cache.nixos.org --size <path>` says it.
+- How large a download is: it needs the network. What `TOOLS` held on 2027-01-01, in MiB to download (narinfo of `cache.nixos.org`): `linux-firmware`
+  609, `linux^modules` 128, `python3` 54, `go` 48, `grub` 5, the others together under 2.
 - A large download that a cache has and the machine keeps, as the kernel.
 - A file of NixOS that a workstation has too, and that asks for more there: its name is unlisted, and a workstation has no `TOOLS`.
 - What nixpkgs holds and its cache does not, as an unfree package or one whose build failed there.
