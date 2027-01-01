@@ -7,6 +7,7 @@
   lib,
   options,
   pkgs,
+  utils,
   ...
 }:
 let
@@ -14,12 +15,19 @@ let
 
   inherit (import ./legs.nix { inherit config lib; })
     check
+    disks
+    leg
     md
     mirrors
     mounts
+    onBtrfs
+    part
+    partition
     reading
+    renewing
     results
     returning
+    setsOf
     trying
     ;
 
@@ -82,6 +90,26 @@ let
       ];
       SystemCallFilter = adding.SystemCallFilter ++ [ "@mount" ];
     };
+
+  replaces = adding // {
+    Type = "exec";
+    DeviceAllow =
+      adding.DeviceAllow
+      ++ [ "/dev/mapper/control rw" ]
+      ++ lib.concatMap (
+        disk:
+        map (held: "${partition held disk} rw") (
+          map (set: part set disk) (setsOf disk) ++ lib.optional (onBtrfs disk) "data"
+        )
+      ) disks;
+    PrivateNetwork = false;
+    ReadWritePaths = adding.ReadWritePaths ++ [ "-/run/cryptsetup" ];
+    RestrictAddressFamilies = "AF_NETLINK AF_UNIX";
+    RuntimeDirectory = "monad-disks";
+    RuntimeDirectoryMode = "0700";
+    RuntimeDirectoryPreserve = true;
+    SystemCallFilter = adding.SystemCallFilter ++ [ "@mount" ];
+  };
 in
 {
   config =
@@ -167,6 +195,21 @@ in
               restartIfChanged = false;
               serviceConfig = reads // {
                 ExecStart = "${lib.getExe' program "monad-disks"} read-disks";
+              };
+            };
+            ${renewing} = {
+              description = "Go on with the replace of a disk that was cut";
+              wantedBy = [ "${returning}.service" ];
+              after = [
+                "${returning}.service"
+                "${reading}.service"
+              ]
+              ++ map (mount: "${utils.escapeSystemdPath mount}.mount") (lib.attrValues mounts)
+              ++ map (disk: "unlock-${leg disk}.service") (lib.filter onBtrfs disks);
+              unitConfig.ConditionPathExists = "/var/lib/${results}/replace.json";
+              restartIfChanged = false;
+              serviceConfig = replaces // {
+                ExecStart = "${lib.getExe' program "monad-disks"} resume-replace";
               };
             };
           };

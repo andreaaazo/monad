@@ -677,7 +677,7 @@ func (machine *server) admits(
 }
 
 func (machine *server) apart(held *part) []string {
-	if machine.claims(held) == "" {
+	if machine.claims(held) == "" || slices.Contains(machine.vouched, held.Name) {
 		return nil
 	}
 
