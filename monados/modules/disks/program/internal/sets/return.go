@@ -262,7 +262,7 @@ func (run *returning) enter(ctx context.Context, held *part) error {
 		return addErr
 	}
 
-	return run.seats(ctx, held)
+	return errors.Join(run.seats(ctx, held), run.asksBack(ctx, held))
 }
 
 func (run *returning) every(ctx context.Context, layout *Layout, marked bool) error {

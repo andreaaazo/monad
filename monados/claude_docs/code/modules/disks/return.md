@@ -58,8 +58,6 @@ the leg back, or why it stays out. It writes on no disk; `return-disks` does, fo
 
 ## Open points
 
-- One that came back as a spare waits for a `replace` (`--help`, VM): increment 4 of
-  `claude_docs/reports/designs/2026-12-31-an-old-disk-and-a-cut-replace.md`.
 - Closed: a half, or a disk that nothing proves old, waits for `keep`.
 - The rule wants a start that names no spare to mdadm (ADR 0124): an old one whose number was given again would
   start as whole, not copied (VM).
