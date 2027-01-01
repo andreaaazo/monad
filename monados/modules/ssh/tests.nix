@@ -298,11 +298,16 @@ in
         ofTheEntry = lib.filterAttrs (
           _: service: service.serviceConfig.Slice or null == "entry.slice"
         ) systemd.services;
+
+        slice = systemd.slices.entry or null;
       in
       {
         inherit (monad.ssh) enable;
-        services = lib.attrNames ofTheEntry;
-        entry = systemd.slices.entry.sliceConfig or null;
+        services = lib.mapAttrs (
+          _: service: service.serviceConfig.MemoryMin or null
+        ) ofTheEntry;
+        entry = slice.sliceConfig or null;
+        endsAsAStopBegins = slice.unitConfig.DefaultDependencies or null;
         sessions = systemd.slices.user.sliceConfig or null;
         systemd = systemd.units."init.scope".text or null;
       }
@@ -311,13 +316,14 @@ in
       let
         server = {
           enable = true;
-          services = [
-            "dbus-broker"
-            "sshd"
-            "systemd-journald"
-            "systemd-logind"
-          ];
+          services = {
+            dbus-broker = "16M";
+            sshd = "32M";
+            systemd-journald = "32M";
+            systemd-logind = "16M";
+          };
           entry.MemoryMin = "96M";
+          endsAsAStopBegins = false;
           sessions.MemoryMin = "96M";
           systemd = ''
             [Scope]
@@ -330,8 +336,9 @@ in
         cloud = server;
         workstation = {
           enable = false;
-          services = [ ];
+          services = { };
           entry = null;
+          endsAsAStopBegins = null;
           sessions = null;
           systemd = null;
         };

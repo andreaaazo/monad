@@ -166,13 +166,17 @@ SERVICES = {
     "thrashing-ends": ("cat /sys/kernel/mm/lru_gen/min_ttl_ms", "1000"),
     "memory-of-who-enters": (
         (
-            "cd /sys/fs/cgroup && for each in entry.slice user.slice init.scope;"
-            ' do echo "$each $(cat $each/memory.min)"; done'
-            " && systemctl show --property=ControlGroup --value"
-            " dbus-broker sshd systemd-journald systemd-logind"
-            " | grep --count '^/entry[.]slice/'"
+            "cd /sys/fs/cgroup && grep . init.scope/memory.min"
+            " user.slice/memory.min entry.slice/memory.min"
+            " entry.slice/*.service/memory.min | tr --delete '\\n'"
         ),
-        "entry.slice 100663296\nuser.slice 100663296\ninit.scope 33554432\n4",
+        "init.scope/memory.min:33554432"
+        "user.slice/memory.min:100663296"
+        "entry.slice/memory.min:100663296"
+        "entry.slice/dbus-broker.service/memory.min:16777216"
+        "entry.slice/sshd.service/memory.min:33554432"
+        "entry.slice/systemd-journald.service/memory.min:33554432"
+        "entry.slice/systemd-logind.service/memory.min:16777216",
     ),
 }
 PATHS = (

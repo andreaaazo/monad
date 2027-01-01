@@ -120,7 +120,12 @@ in
               "sshd"
               "systemd-journald"
               "systemd-logind"
-            ] (_: { serviceConfig.Slice = lib.mkForce "system.slice"; });
+            ] (_: {
+              serviceConfig = {
+                MemoryMin = lib.mkForce 0;
+                Slice = lib.mkForce "system.slice";
+              };
+            });
             slices.user.sliceConfig.MemoryMin = lib.mkForce 0;
           };
           cloud.configuration.monad.network.clients = "anywhere";
