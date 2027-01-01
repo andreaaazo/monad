@@ -27,11 +27,10 @@ What every machine needs, with no option.
 - `minimal` turns every documentation off, man pages included, and the defaults that a
   slice turns on again when needed, all with `mkDefault` (pinned source).
 - `perlless` keeps Perl out of the system: it turns GRUB off (`modules/boot/` turns its
-  own on), turns userborn and the overlay of `/etc` on, and sets
-  `system.forbiddenDependenciesRegexes = [ "perl" ]`.
-- So a server that takes Perl in does not build (ADR 0095). The slice that needs Perl empties
-  the list, as only a priority can: `lib.mkForce [ ]` in `modules/boot/loader.nix`, for
-  NixOS's GRUB (principle 6).
+  own on), and userborn and the overlay of `/etc` on.
+- A system that takes Perl in does not build (ADR 0095), but with NixOS's GRUB, which runs it: a
+  workstation. Ours, by `lib.mkForce`, since nixpkgs' `"perl"` refuses a person `perla` and
+  a server `paperless` (trial). It adds `closureInfo`, so `jq.dev` where a system is built offline.
 - `services.userborn.importLegacyState = false` drops what imports the accounts of the old Perl
   script.
 - No hardening beyond NixOS's, whose kernel restricts `dmesg`, kernel pointers, BPF, `ptrace`

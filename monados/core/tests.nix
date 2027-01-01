@@ -192,11 +192,29 @@ in
     };
   };
 
-  testRefusesPerlOnAServer = {
-    expr = onEachRole (config: config.system.forbiddenDependenciesRegexes);
+  testRefusesPerlOnAServerAndNoNameThatHoldsItsLetters = {
+    expr = onEachRole (
+      config:
+      lib.filter
+        (
+          name:
+          lib.any (
+            regex:
+            builtins.match ".*${regex}" "/nix/store/${lib.strings.replicate 32 "0"}-${name}"
+            != null
+          ) config.system.forbiddenDependenciesRegexes
+        )
+        [
+          "nixos-system-paperless-27.05"
+          "paperless-ngx-2.20.3"
+          "perl-5-authorized_keys"
+          "perl-5.42.3"
+          "perla-authorized_keys"
+        ]
+    );
     expected = {
-      cloud = [ "perl" ];
-      server = [ "perl" ];
+      cloud = [ "perl-5.42.3" ];
+      server = [ "perl-5.42.3" ];
       workstation = [ ];
     };
   };

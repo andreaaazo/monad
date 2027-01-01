@@ -69,7 +69,5 @@ in
         '';
       };
     };
-
-    system.forbiddenDependenciesRegexes = lib.mkForce [ ];
   };
 }
