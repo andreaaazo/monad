@@ -28,6 +28,7 @@ const (
 var (
 	errGibberish = errors.New("its words changed")
 	errLost      = errors.New("it dropped lines")
+	errNowhere   = errors.New("no partition is found under a leg")
 	errStranger  = errors.New("a disk with a number that is none here failed a read")
 	errDeaf      = errors.New("the kernel does not say which reads fail")
 )
@@ -93,8 +94,9 @@ func (host *Host) hears(
 	if _, endErr := host.Run(ctx, "", rmdir, "/"+ear); endErr != nil {
 		host.Say(endErr)
 	}
-	failed, deaf = make(map[string]int), cmp.Or(readErr, lost(string(said)))
-	legs, disks := machine.reaches(set), machine.numbered()
+	legs, seatErr := machine.reaches(set)
+	failed, deaf = make(map[string]int), cmp.Or(readErr, seatErr, lost(string(said)))
+	disks := machine.disks()
 	for line := range strings.Lines(string(said)) {
 		_, event, fails := strings.Cut(line, failing+": ")
 		if !fails {
@@ -131,9 +133,9 @@ func lost(said string) error {
 	return nil
 }
 
-// numbered are the numbers of every disk and partition that this server names, as the event
+// disks are the numbers of every disk and partition that this server names, as the event
 // writes them. One of the paths of an NVMe disk has a number that is none of them.
-func (machine *server) numbered() []string {
+func (machine *server) disks() []string {
 	all := machine.children(blocks)
 	disks := make([]string, 0, len(all))
 	for _, each := range all {
@@ -145,25 +147,44 @@ func (machine *server) numbered() []string {
 
 func comma(number string) string { return strings.Replace(number, ":", ",", 1) }
 
-// reaches are the legs in use, each by the numbers of its disk and its partition.
-func (machine *server) reaches(set *declared) []reach {
+// reaches are the legs in use, each by the number of its disk and the sectors of its partition.
+// The kernel says both: the unit of a check sees no name of a disk in /dev.
+func (machine *server) reaches(set *declared) ([]reach, error) {
 	var legs []reach
 	for _, held := range slices.Concat(set.Members, set.Spares) {
 		if !machine.serves(set.Array, held.Name) {
 			continue
 		}
-		whole, _ := machine.target(held.Disk)
-		part, _ := machine.target(held.Partition)
-		from := machine.count(machine.value(path.Join(blocks, part), "start"))
-		legs = append(legs, reach{
-			leg:    held.on(),
-			device: comma(machine.value(path.Join(blocks, whole), deviceNo)),
-			from:   from,
-			until:  from + machine.count(machine.value(path.Join(blocks, part), sectorsOf)),
-		})
+		whole, part := machine.seat(held.Name)
+		from, fromErr := strconv.Atoi(machine.value(path.Join(blocks, part), "start"))
+		size, sizeErr := strconv.Atoi(machine.value(path.Join(blocks, part), sectorsOf))
+		if whole == "" || fromErr != nil || sizeErr != nil {
+			return nil, fmt.Errorf("%w, %s", errNowhere, held.Name)
+		}
+		device := comma(machine.value(path.Join(blocks, whole), deviceNo))
+		legs = append(legs, reach{leg: held.on(), device: device, from: from, until: from + size})
 	}
 
-	return legs
+	return legs, nil
+}
+
+// seat is the disk and the partition under an open leg, or nothing.
+func (machine *server) seat(name string) (whole, part string) {
+	if device := machine.opened[name]; machine.exists(path.Join(blocks, device, slaves)) {
+		for _, under := range machine.children(path.Join(blocks, device, slaves)) {
+			part = under.Name()
+		}
+	}
+	if part == "" {
+		return "", ""
+	}
+	for _, each := range machine.children(blocks) {
+		if machine.exists(path.Join(blocks, each.Name(), part, numbered)) {
+			whole = each.Name()
+		}
+	}
+
+	return whole, part
 }
 
 // holds says whether a request is a read of this leg, and not of another part of its disk.

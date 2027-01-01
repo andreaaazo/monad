@@ -391,7 +391,8 @@ func TestACutCheckKeepsWhatItMet(t *testing.T) {
 
 // TestACheckCountsTheReadsThatADiskFails is a sector that only the check reads: md mends it, and
 // none of its counts nor of dm-integrity says so. The kernel names the disk and the sector. What
-// it does not say, or says of a disk that is none here, is written down as that.
+// it does not say, or says of a disk that is none here, is written down as that. The unit has a
+// /dev of its own, with no name of a disk in it.
 func TestACheckCountsTheReadsThatADiskFails(t *testing.T) {
 	t.Parallel()
 
@@ -429,6 +430,7 @@ func TestACheckCountsTheReadsThatADiskFails(t *testing.T) {
 
 			hears := reading(nil)
 			hears.effects[begin][ear+"trace"] = test.said
+			hears.gone = []string{"disk/"}
 			keepsOf(t, hears, 0, test.kept)
 		})
 	}
@@ -464,6 +466,11 @@ func TestACheckGoesOnWithAKernelThatSaysNothing(t *testing.T) {
 				}
 			})
 		}
+	}
+	for _, unseen := range []string{"sdb4/size", "sdb4/start", "sdb/sdb4/", "dm-5/slaves/"} {
+		nowhere := reading(nil)
+		nowhere.gone = []string{"sys/class/block/" + unseen}
+		keepsOf(t, nowhere, 0, `{"full":"2026-12-24T12:00:00Z","deaf":true}`)
 	}
 	mute := reading(nil)
 	delete(mute.effects, earOpens)

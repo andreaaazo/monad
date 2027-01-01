@@ -19,8 +19,9 @@ How the owner learns that a disk of a mirror rots, while both copies are good (A
 - **The event**: `listen.go` has the kernel write in `/sys/kernel/tracing/instances/monad-disks-<array>`, a folder of that check alone, from
   before the read until after it, and counts each read that failed in the partition of a leg, as `fails` of the result. It names the disk
   by number and the first sector of the request, on SATA, SAS, USB and NVMe alike. A check that is cut adds what it heard.
+- The leg is found in `/sys`, under its open device: the unit has a `/dev` of its own, with no name of a disk in it.
 - **What the kernel does not say** is written as `deaf`, and stops no check: a folder that does not open, words that changed, lines that it
-  dropped, a disk with a number that is none here. `status` then says that no disk could be named, never `whole` alone. A deaf check takes
+  dropped, a disk with a number that is none here, a leg that is not found. `status` then says that no disk could be named, never `whole` alone. A deaf check takes
   back no name: that is for one that hears.
 - **Killed**, a check would leave md mending what nobody hears. `ExecStopPost` runs `end-check`, which stops md, keeps what was heard as of a
   check that was cut, and closes the folder.
