@@ -44,7 +44,7 @@ func TestAFirstMeetingUndoesNothing(t *testing.T) {
 	desk.keeps()
 
 	const alone = "The folder waits for the first visit of bed or desk, and gives nothing " +
-		"before. If one is gone for good, delete its file in devices/"
+		"before. If one is gone for good, type: sudo monad-folder put-out <name>"
 	for range 3 {
 		if said := sofa.looks(); len(said) != 1 || said[0].Kind != notice.Waits ||
 			said[0].Text != alone {

@@ -159,7 +159,7 @@ func alone(names []string) []notice.Notice {
 	return []notice.Notice{{
 		Kind: notice.Waits, Text: "The folder waits for the first visit of " +
 			strings.Join(names, orElse) + ", and gives nothing before. If one is gone for good, " +
-			"delete its file in devices/",
+			"type: sudo monad-folder put-out <name>",
 	}}
 }
 

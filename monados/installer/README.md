@@ -613,6 +613,9 @@ the files that it is made of, which it keeps in `/etc/monad`. If the new version
 before. With the copy of your folder and a PC with Linux at hand, do
 [Start Again on a New PC](#start-again-on-a-new-pc) in place of these steps.
 
+If another PC of yours with monadOS has the folder, do step 1, then type there `sudo monad-folder put-out <lost PC>`, and do
+what it says: it takes the lost PC out of the folder, of your secrets and of each server. You need nothing else of this.
+
 You need your second key, and a computer with Linux or macOS that you trust: who holds it can read what
 you type, the password of the server too. With no key left, see below, for a server
 [at home](#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start) or
@@ -734,6 +737,9 @@ For the day the PC with your folder is lost. The new one is a PC with an Intel o
 and the second key. The words in `<>` are those of [Update a Server](../README.md#update-a-server), and `<stick>` is where
 the stick is mounted.
 
+If another PC of yours with monadOS has the folder, do step 1 alone. Then type there `sudo monad-folder put-out <lost PC>`,
+install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
+
 1. If someone may have the PC, and the repository in `flake.nix` is yours, first close the sessions, the keys and the
    tokens of that PC in your settings of GitHub: with them they can change what your servers install. Until step 7 ends
    on a server, the lost key may still enter it.
@@ -832,9 +838,10 @@ the stick is mounted.
    sudo nix shell nixpkgs#age --command age-keygen -y /persist/keys/age.txt
    ```
 
-6. If someone may have the PC, and it ran monadOS, it still reads your secrets: do steps 1 and 2 of "If it was stolen", in
-   [A Server Is Stolen](#a-server-is-stolen-or-someone-got-into-it), with the name of the PC in place of the one of the
-   server. For the key of your secrets take its other copy, the one that was not on the PC.
+6. If someone may have the PC, and it ran monadOS, it still reads your secrets. On a PC with monadOS type
+   `sudo monad-folder put-out <lost PC>`, and do what it says. On another PC do by hand steps 1 and 2 of "If it was
+   stolen", in [A Server Is Stolen](#a-server-is-stolen-or-someone-got-into-it), with the name of the PC in place of the
+   one of the server. For the key of your secrets take its other copy, the one that was not on the PC.
 7. Do [Update a Server](../README.md#update-a-server) for each. If someone may have the PC, then take away the version
    before, by the two commands that follow **No way back** in [the section above](#update-a-server-without-your-pc). For a
    server that no key of yours enters, see below.
@@ -845,6 +852,17 @@ the stick is mounted.
    ```bash
    ssh-add -d ~/server-second; rm ~/server-second
    ```
+
+## If It Was Not Lost
+
+For a PC that went out by mistake, or by the word of someone who had another PC of yours: then put that one out first. Do
+the rest on a PC that is still in:
+
+1. In the folder, `/persist/monad`, type the line that each new terminal says. It brings back the PC and its machine.
+2. Read `git show <state>:people/<person>/person.nix`, where `<state>` is what follows `--source=` in that line. If your
+   `person.nix` lacks the SSH key of the PC, write it there again, under `sshKeys`.
+3. If the PC read secrets, seal them for it again: `nix run path:.#secrets -- sync <copy of the key>`.
+4. Type `nh os switch`, then do [Update a Server](../README.md#update-a-server) for each: from then on it lets the PC in.
 
 ## Give a Server a New SSH Key, or Mend One That Does Not Start
 
@@ -1082,9 +1100,11 @@ First, in both cases:
 
 If it was stolen:
 
-1. Move `hosts/<name of the host>` and `devices/<name of the host>.json` out of the folder of your machines, and there
-   run `nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync <copy>`, with a copy of your
-   key of the secrets: the server is no longer one of their readers.
+1. On a PC with monadOS type `sudo monad-folder put-out <name of the host>`: the server is no longer in your folder, nor a
+   reader of your secrets. On another PC move `hosts/<name of the host>` and `devices/<name of the host>.json` out of the
+   folder of your machines, and run there
+   `nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync <copy>`, with a copy of your key of
+   the secrets.
 2. Only then write the new value of each secret in its file, and update each machine that reads it. The
    server still opens the old values, in the files it holds.
 3. Install another server, with a new password. If the old one comes back, do not start it: go on below.

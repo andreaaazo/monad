@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set timeout 200
+set password [lindex $argv 0]
+set steps [lrange $argv 1 end]
+
+proc answers {question answer} {
+  expect {
+    -re $question { send -- "$answer\r" }
+    timeout { exit 1 }
+    eof { exit 1 }
+  }
+}
+
+spawn -noecho monad-folder put-out lap
+if {"yes" in $steps} { answers {Type yes: $} yes }
+if {"update" in $steps} {
+  answers {password for [^\n]*:} $password
+  expect -re {Activating configuration}
+  answers {password for [^\n]*:} $password
+}
+expect {
+  timeout { exit 1 }
+  eof {}
+}
+exit [lindex [wait] 3]
