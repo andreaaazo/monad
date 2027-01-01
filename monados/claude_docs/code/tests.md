@@ -16,7 +16,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 | `default.nix` | builds a machine, or one per role; `files`: each `tests.nix` and `tests/` |
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
 | `template.nix` | a folder's flake: what it gives |
-| `imports.nix` | two production `.nix` alone import another part, or their tests |
+| `imports.nix` | outside `flake-modules/`, four production `.nix` alone reach another part or their tests |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `copies-test.nix` | each reduced copy of the repo for a machine holds what it needs |

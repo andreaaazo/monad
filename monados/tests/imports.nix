@@ -4,12 +4,6 @@
 
 { lib, ... }:
 let
-  composing = [
-    "docs"
-    "flake-modules"
-    "flake.nix"
-  ];
-
   holdingParts = [
     "contracts"
     "hosts"
@@ -35,7 +29,7 @@ let
     let
       steps = stepsOf file;
     in
-    !lib.elem (lib.head steps) composing && !isOfATest steps;
+    lib.head steps != "flake-modules" && !isOfATest steps;
 
   partOf =
     steps:
@@ -65,18 +59,19 @@ let
       steps = stepsOf file;
       part = partOf steps;
       reached = reachedFrom (lib.init steps) word;
-      isPath = lib.hasPrefix "./" word || lib.hasPrefix "../" word;
-      isMadeOfPieces =
-        if isPath then
-          lib.hasInfix "$" word
-        else
-          word == ".." || lib.hasInfix "/.." word;
       leaves = lib.take (lib.length part) reached != part || isOfATest reached;
+      pieces = stepsOf word;
+      isMadeOfPieces =
+        word == ".."
+        || lib.length pieces > 1 && (lib.elem ".." pieces || isOfATest pieces);
     in
-    if isMadeOfPieces then
-      [ word ]
+    if lib.hasPrefix "./" word || lib.hasPrefix "../" word then
+      if lib.hasInfix "$" word then
+        [ word ]
+      else
+        lib.optional leaves (lib.concatStringsSep "/" ([ "." ] ++ reached))
     else
-      lib.optional (isPath && leaves) (lib.concatStringsSep "/" reached);
+      lib.optional (isMadeOfPieces && !lib.hasPrefix "$" word) word;
 
   crossings =
     texts:
@@ -98,10 +93,15 @@ in
       lib.genAttrs files (file: builtins.readFile (../. + "/${file}"))
     );
     expected = {
-      "installer/program/questions.nix" = [ "contracts/host/redact.nix" ];
+      "docs/default.nix" = [
+        "."
+        "../$"
+      ];
+      "flake.nix" = [ "./flake-modules" ];
+      "installer/program/questions.nix" = [ "./contracts/host/redact.nix" ];
       "modules/secrets/files.nix" = [
-        "modules/secrets/vm-test/trial.sops.json"
-        "modules/secrets/vm-test/key.pub"
+        "./modules/secrets/vm-test/trial.sops.json"
+        "./modules/secrets/vm-test/key.pub"
       ];
     };
   };
@@ -115,9 +115,9 @@ in
       "modules/audio/default.nix" =
         "imports = [ ../boot/loader.nix ./sound-test ./tests ./tests.nix ./vm-test/a.nix ] ++ \"./a//../../disks\";";
       "modules/audio/made.nix" =
-        "[ ../\${name}/x.nix (./. + \"/../boot\") x/../../boot \"..\" ./benchmark ]";
+        "[ ../\${name}/x.nix (./. + \"/../boot\") x/../../boot \"..\" ./benchmark (./. + \"/vm-test/key.pub\") tests/a.nix ]";
       "modules/audio/own.nix" =
-        "{ lib, ... }: [ ./sound.nix \"\${../audio/report.nix}\" ./. ./a/../b.nix ]";
+        "{ lib, ... }: [ ./sound.nix \"\${../audio/report.nix}\" ./. ./a/../b.nix (./. + \"/a/b.nix\") \"cd $out/.. https://a.b/... tests\" ]";
       "modules/audio/program/default.nix" =
         "callPackage ../report.nix { } ../../disks ../../../../..";
       "modules/audio/sound-test.nix" = "import ../boot";
@@ -127,31 +127,33 @@ in
       "roles/host.nix" = "import ./../contracts/Host_2+a.nix";
     };
     expected = {
-      "contracts/host/default.nix" = [ "contracts/person" ];
-      "core/default.nix" = [ "modules/boot" ];
-      "hosts/r2d2/host.nix" = [ "hosts/vader/host.nix" ];
+      "contracts/host/default.nix" = [ "./contracts/person" ];
+      "core/default.nix" = [ "./modules/boot" ];
+      "hosts/r2d2/host.nix" = [ "./hosts/vader/host.nix" ];
       "modules/audio/default.nix" = [
-        "modules/boot/loader.nix"
-        "modules/audio/sound-test"
-        "modules/audio/tests"
-        "modules/audio/tests.nix"
-        "modules/audio/vm-test/a.nix"
-        "modules/disks"
+        "./modules/boot/loader.nix"
+        "./modules/audio/sound-test"
+        "./modules/audio/tests"
+        "./modules/audio/tests.nix"
+        "./modules/audio/vm-test/a.nix"
+        "./modules/disks"
       ];
       "modules/audio/made.nix" = [
         "../$"
         "/../boot"
         "x/../../boot"
         ".."
-        "modules/audio/benchmark"
+        "./modules/audio/benchmark"
+        "/vm-test/key.pub"
+        "tests/a.nix"
       ];
       "modules/audio/program/default.nix" = [
-        "modules/disks"
-        "../.."
+        "./modules/disks"
+        "./../.."
       ];
-      "modules/default.nix" = [ "roles" ];
-      "people/luke/person.nix" = [ "people/lea/person.nix" ];
-      "roles/host.nix" = [ "contracts/Host_2+a.nix" ];
+      "modules/default.nix" = [ "./roles" ];
+      "people/luke/person.nix" = [ "./people/lea/person.nix" ];
+      "roles/host.nix" = [ "./contracts/Host_2+a.nix" ];
     };
   };
 }
