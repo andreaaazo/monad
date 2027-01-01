@@ -177,7 +177,8 @@ func (state *state) loses(
 		maps.DeleteFunc(held, func(key string, public any) bool {
 			is, isText := public.(string)
 
-			return slices.Contains(names, name+"/"+key) || isText && slices.Contains(publics, bare(is))
+			return slices.Contains(names, name+"/"+key) ||
+				isText && slices.Contains(publics, bare(is))
 		})
 		if len(held) == count {
 			return nil

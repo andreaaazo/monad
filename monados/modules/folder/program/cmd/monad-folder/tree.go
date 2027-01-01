@@ -63,7 +63,8 @@ type offer struct {
 	Mine paths `json:"mine"`
 	// Holders are the files by which another device has a key that the one that went had too.
 	Holders paths `json:"holders"`
-	// Goes are the keys of SSH that the owner did not name, and that are one of the device: they are in
+	// Goes are the keys of SSH that the owner did not name, and that are one of the device: they
+	// are in
 	// no tree, nor in what comes back.
 	Goes []string `json:"goes"`
 	// Stays are the ones that the device had too, and that nobody can say whose they are.
@@ -122,7 +123,8 @@ func (paths *paths) UnmarshalJSON(content []byte) error {
 	return err
 }
 
-// answer says whether the tree that the owner approved is the folder of each device now, and else whose
+// answer says whether the tree that the owner approved is the folder of each device now, and else
+// whose
 // change came meanwhile, when it is of another device.
 type answer struct {
 	IsGiven bool     `json:"isGiven"`
@@ -241,8 +243,9 @@ func reseals(ctx context.Context, given *settings) error {
 	})
 }
 
-// gone is what goes with a device. A key is known by its name and by what it is, which for one of SSH
-// is its second word alone: who stole the device may have given one of its keys another name since, and
+// gone is what goes with a device. A key is known by its name and by what it is, which for one of
+// SSH is its second word alone: who stole the device may have given one of its keys another name
+// since, and
 // its name to a key of somebody else.
 type gone struct {
 	name string
@@ -430,8 +433,9 @@ func (state *state) differs(ctx context.Context, found *offer) error {
 	return err
 }
 
-// lets is why a tree still lets in who holds a key that went, or nothing: another device has it, or a
-// server lets it in, or nobody of its own person. Each server is asked what it makes of all its files,
+// lets is why a tree still lets in who holds a key that went, or nothing: another device has it, or
+// a server lets it in, or nobody of its own person. Each server is asked what it makes of all its
+// files,
 // whichever of them says it.
 func (state *state) lets(ctx context.Context, given *settings, went *gone) (string, error) {
 	now, err := state.devices(ctx)
@@ -490,7 +494,8 @@ func (state *state) makes(ctx context.Context, word *request, found *offer) erro
 }
 
 // named finds the keys of SSH that went. What the device had before the day is its own, by whatever
-// name, also when its owner gave it to another one too. What came since is its own unless another name
+// name, also when its owner gave it to another one too. What came since is its own unless another
+// name
 // has it: then it stays, and the owner reads so.
 func (state *state) named(
 	ctx context.Context,
@@ -532,24 +537,33 @@ func (word *request) takes(
 	isIts func(name string) bool,
 	found *offer,
 ) {
-	names := slices.Concat(then[key], now[key])
-	others := slices.DeleteFunc(slices.Clone(names), isIts)
-	word.went.keys = append(word.went.keys, slices.DeleteFunc(names, func(name string) bool {
-		return !isIts(name)
-	})...)
+	for _, name := range slices.Concat(then[key], now[key]) {
+		if isIts(name) {
+			word.went.keys = append(word.went.keys, name)
+		}
+	}
+	others := func(names []string) []string {
+		return slices.DeleteFunc(slices.Clone(names), isIts)
+	}
+	seen := slices.Concat(word.shows(now[key], false), word.shows(then[key], true))
 	switch {
-	case len(others) == 0:
+	case len(others(then[key]))+len(others(now[key])) == 0:
 		word.went.publics = append(word.went.publics, key)
-		found.Goes = append(found.Goes, slices.DeleteFunc(now[key], func(name string) bool {
-			return !isIts(name)
-		})...)
+		found.Goes = append(found.Goes, word.shows(now[key], false)...)
 	case word.before != "" && slices.ContainsFunc(then[key], isIts):
 		word.went.publics = append(word.went.publics, key)
-		found.Goes = append(found.Goes, others...)
+		found.Goes = append(found.Goes, others(seen)...)
 	case word.before == "" || len(then[key]) == 0:
-		found.Stays = append(found.Stays, others...)
+		found.Stays = append(found.Stays, others(seen)...)
 	default:
 	}
+}
+
+// shows is the keys of the people whose file comes back, or of the others.
+func (word *request) shows(names []string, isBack bool) []string {
+	return slices.DeleteFunc(slices.Clone(names), func(name string) bool {
+		return slices.Contains(word.Back, people+owner(name)+person) != isBack
+	})
 }
 
 // lately is who had each key of SSH just before a device went out, or nobody.
@@ -573,7 +587,8 @@ func (state *state) enterers(ctx context.Context) (held, error) {
 	return each, err
 }
 
-// signed finds the keys by which the device signed, in each version of its file, and the files by which
+// signed finds the keys by which the device signed, in each version of its file, and the files by
+// which
 // another has a key that it had: the file of a stolen device says what its thief wrote, so one that
 // another had before is of that one.
 func (state *state) signed(

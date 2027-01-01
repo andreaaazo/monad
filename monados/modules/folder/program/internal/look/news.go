@@ -24,7 +24,8 @@ import (
 const (
 	running = "runs.json"
 
-	// Less is how the owner reads what another device wrote. It would else obey what a file holds: a
+	// Less is how the owner reads what another device wrote. It would else obey what a file holds:
+	// a
 	// color hides a line, and a backspace takes away the letters before it.
 	Less = " | less -+R -U"
 

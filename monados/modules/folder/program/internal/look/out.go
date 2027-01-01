@@ -102,16 +102,16 @@ func (look *Look) Givers(ctx context.Context, since, until string) ([]string, er
 	}
 	now, then, err := look.keysOfBoth(ctx, until, since)
 	givers := make(map[string]bool)
-	for _, key := range signs {
-		givers[whose(key, now, then)] = true
+	for _, change := range changes {
+		if signs[change] != rights.Fingerprint(look.Own.Signs) {
+			givers[whose(signs[change], now, then)] = true
+		}
 	}
-	delete(givers, look.Host)
 
 	return slices.Sorted(maps.Keys(givers)), err
 }
 
-// Versions is each one that the history holds of the file of a device: one that is stolen may say
-// of
+// Versions is each one that the history holds of the file of a device: a stolen one may say of
 // itself what it was not.
 func (look *Look) Versions(ctx context.Context, name string) ([][]byte, error) {
 	tips, err := look.History.Tips(ctx)

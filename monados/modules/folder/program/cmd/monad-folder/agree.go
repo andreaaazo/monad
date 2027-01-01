@@ -69,9 +69,15 @@ func (one *exit) approves(ctx context.Context, word *asking) (isGiven bool, err 
 	case len(said.By) == 0:
 		err = one.prints("\nYour folder changed while you were reading: look again.\n")
 	default:
-		err = one.prints("\nYour folder changed while you were reading, by ",
-			strings.Join(said.By, ", "), ": look again. What may be in other hands goes out first: ",
-			"type no, then sudo monad-folder put-out <name>.\n")
+		err = one.prints(
+			"\nYour folder changed while you were reading, by ",
+			strings.Join(
+				said.By,
+				", ",
+			),
+			": look again. What may be in other hands goes out first: ",
+			"type no, then sudo monad-folder put-out <name>.\n",
+		)
 	}
 
 	return said.IsGiven, err
@@ -244,7 +250,8 @@ func (one *exit) keyed() []string {
 	return words
 }
 
-// files is each file of the list at its number. A thief may have written thousands: of each kind the
+// files is each file of the list at its number. A thief may have written thousands: of each kind
+// the
 // first ones are enough to ask.
 func (one *exit) files() []string {
 	const most = 20

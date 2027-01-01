@@ -472,8 +472,11 @@ func (one *exit) syncsAll(ctx context.Context, open []reader) error {
 	for _, file := range open {
 		values = append(values, "  "+file.File+": "+strings.Join(file.Values, ", ")+"\n")
 	}
-	err := one.prints("\nA key that is out still opens these secrets. Whoever has it keeps what it ",
-		"could read, so once it is off write a new value for each:\n", strings.Join(values, ""))
+	err := one.prints(
+		"\nA key that is out still opens these secrets. Whoever has it keeps what it ",
+		"could read, so once it is off write a new value for each:\n",
+		strings.Join(values, ""),
+	)
 	if err != nil {
 		return err
 	}

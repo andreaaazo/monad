@@ -68,6 +68,8 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 		says         []string
 		offline      bool
 		opened       bool
+		// Stays says that its key is there by another name: short of a yes nobody took it out.
+		stays bool
 	}{
 		"no at once": {types: "no\n", ends: "nothing is changed"},
 		"no, later":  {types: "yes\n" + ages + "no\n", ends: stays},
@@ -118,7 +120,7 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 				"updated, and lap may still enter them. For each of yours, once it started " +
 				"again, do " +
 				"\"Update a Server\" of README.md",
-			says: []string{"\n   1  " + vaderPub + ": opens secrets\n   2  " + secret +
+			says: []string{"\n   2  " + vaderPub + ": opens secrets\n   3  " + secret +
 				": holds secrets\n"},
 		},
 		"a day before its history, a number": {types: "yes\n" + unknown + "1\n", ends: stays},
@@ -203,13 +205,15 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 		},
 		"never, and its key under another name": {
 			files: map[string]string{alice: `{"sshKeys":{"mine":"ssh lapA","second":"ssh secondB"}}`},
-			types: "yes\nnever\nno\n", ends: stays, says: []string{
+			types: "yes\nnever\nno\n", ends: stays, stays: true, says: []string{
 				"These stay, each the same SSH key as one that lap had: alice/mine.",
 			},
 		},
 		"no key of its owner left": {
-			files: map[string]string{alice: `{"sshKeys":{"lap":"ssh lapA"}}`, bob: `{}`},
-			types: "yes\n" + ages + "yes\n",
+			files: map[string]string{
+				alice: `{"sshKeys":{"lap":"ssh lapA","mine":"ssh lapA"}}`,
+			},
+			types: "yes\n" + ages + "yes\n", stays: true,
 			ends: "nothing can be made of it: nobody would enter vader any more. Your key stays " +
 				"closed, and no server is updated. Mend it in FOLDER, then type again: sudo " +
 				"monad-folder put-out lap",
@@ -258,7 +262,9 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 			if opened := one.told("nix run") != ""; opened != story.opened {
 				t.Errorf("the secrets are opened: %t", opened)
 			}
-			one.holdsNothingOfIt(t, before)
+			if !story.stays {
+				one.holdsNothingOfIt(t, before)
+			}
 			got := one.installed()
 			if (len(got) > 0) != (story.lock != "") {
 				t.Fatalf("the servers get %v", got)
@@ -469,11 +475,17 @@ func TestANewValueStaysNew(t *testing.T) {
 	if err != nil || one.gives()[secret] != fresh || one.desk.Read(secret) != fresh ||
 		one.installed()[secret] != fresh || !strings.Contains(printed.String(),
 		"\nThese changed meanwhile, and stay as they are now: "+secret+".\n") {
-		t.Fatalf("the others get %s, and it says %s: %v", one.gives()[secret], printed.String(), err)
+		t.Fatalf(
+			"the others get %s, and it says %s: %v",
+			one.gives()[secret],
+			printed.String(),
+			err,
+		)
 	}
 }
 
-// TestASecretThatComesMeanwhileStopsNothing is one that another device gives while the command waits for
+// TestASecretThatComesMeanwhileStopsNothing is one that another device gives while the command
+// waits for
 // the key of its owner, and one that goes.
 //
 //nolint:paralleltest // It sets PATH.
@@ -506,7 +518,8 @@ func TestASecretThatComesMeanwhileStopsNothing(t *testing.T) {
 	}
 }
 
-// TestAThiefWhoWroteThousandsHidesNothing is a list that is too long to read, and what decides most.
+// TestAThiefWhoWroteThousandsHidesNothing is a list that is too long to read, and what decides
+// most.
 //
 //nolint:paralleltest // It sets PATH.
 func TestAThiefWhoWroteThousandsHidesNothing(t *testing.T) {
@@ -554,7 +567,8 @@ func TestANameThatIsNoTextGoes(t *testing.T) {
 	}
 }
 
-// TestSaysWhoseChangeCameMeanwhile is another device that gives one at each reading: it may be of the
+// TestSaysWhoseChangeCameMeanwhile is another device that gives one at each reading: it may be of
+// the
 // thief too.
 //
 //nolint:paralleltest // It sets PATH.

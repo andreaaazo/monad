@@ -229,15 +229,17 @@ func TestACutLeavesTheRestToTheSameWord(t *testing.T) {
 func TestAFileOfAnotherDeviceHoldsBackNoPutOut(t *testing.T) {
 	t.Parallel()
 
-	for file, given := range map[string]struct{ content, why string }{
+	for file, given := range map[string]struct {
+		content, why string
+		// Costs says that a look would evaluate it, and so has to remember what it found.
+		costs bool
+	}{
 		"notes/a": {
 			content: "\x00\n-----BEGIN PRIVATE KEY-----\n",
-			why:     "it holds a private key: notes/a",
+			why:     "it holds a private key: notes/a", costs: true,
 		},
-		"notes/\xff/a": {
-			content: "words\n",
-			why:     "the folder does not read whole: readdir notes/\ufffd: invalid argument",
-		},
+		"notes/\xff/a": {content: "words\n", why: "notes/?/a: its name is no text"},
+		"notes/\xff":   {content: "words\n", why: "notes/?: its name is no text"},
 	} {
 		homes := house(t, "desk", "bed", "sofa")
 		desk, bed, sofa := homes[0], homes[1], homes[2]
@@ -254,7 +256,7 @@ func TestAFileOfAnotherDeviceHoldsBackNoPutOut(t *testing.T) {
 			t.Fatalf("bed says %+v", said)
 		}
 		kept, err := os.ReadFile(filepath.Join(bed.State, "looked.json"))
-		if err != nil || !strings.Contains(string(kept), given.why[:20]) {
+		if err != nil || given.costs && !strings.Contains(string(kept), given.why[:20]) {
 			t.Errorf("each look works it out again: %v, %s", err, kept)
 		}
 		desk.puts(sofa)

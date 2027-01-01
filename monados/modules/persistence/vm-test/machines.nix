@@ -2,8 +2,14 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ slices, ... }:
+{
+  lib,
+  pkgs,
+  slices,
+  ...
+}:
 let
+  crasher = pkgs.writeShellScriptBin "crasher" ''kill -SEGV "$$"'';
   directory = "/var/lib/trial";
   person = "alice";
   private = ".ssh";
@@ -31,6 +37,14 @@ in
     };
 
     system.switch.enable = true;
+    systemd.services."crasher@" = {
+      environment.TOKEN = "token-in-the-environment";
+      serviceConfig = {
+        ExecStart = "${lib.getExe crasher} token-in-the-arguments";
+        Type = "oneshot";
+        User = "%i";
+      };
+    };
     users.users.${person}.isNormalUser = true;
 
     virtualisation = {

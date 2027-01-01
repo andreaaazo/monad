@@ -28,7 +28,7 @@ let
 in
 {
   options.monad.persistence = {
-    enable = lib.mkEnableOption "the state that survives a reboot, with `/` empty at every boot and `/etc` read-only";
+    enable = lib.mkEnableOption "the state that survives a reboot, with `/` empty at every boot and `/etc` read-only; the entry of a crash in the journal holds the name of the program, with no stack trace";
     root = lib.mkOption {
       type = path;
       readOnly = true;

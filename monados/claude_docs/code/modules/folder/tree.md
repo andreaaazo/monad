@@ -53,7 +53,7 @@ A thief may give a key of the device another name, and its name to a key of some
 | Where it ends | The device and its keys | The secrets | The servers |
 | --- | --- | --- | --- |
 | no, or a stop, at the first yes | in | closed to nobody | as before |
-| no, a stop, or a tree that cannot be, later | out of every device | open to its key | as before |
+| no, a stop, or a tree that cannot be, later | out of every device, by name | open to its key | as before |
 | yes | out, by value too | closed on every device, as far as a key was given | made of what the others hold |
 | yes, a day before the history | the same | the same | by hand: no address is known |
 | typed again, here or after another PC did it | the same tree | what is left | what is left |

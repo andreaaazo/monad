@@ -618,7 +618,6 @@ func TestTheSecretsGetTheReadersThatStay(t *testing.T) {
 	)
 
 	one := departs(t, map[string]string{
-		alice: `{ }`, bob: `{ }`,
 		secret: `{"work":"ENC[1]","home":"ENC[2]","sops":{"mac":"ENC[3]"}}`,
 	})
 	later := "a key that is out still opens the secrets of people/alice/owner.pub. To take it " +
@@ -690,9 +689,9 @@ func TestAFolderWithNoHistoryLosesTheDevice(t *testing.T) {
 		"nobody can judge it by eye, so it is made again: it holds the newest monadOS, "+
 		"bbbbbbbbbbbb of 2027-01-01.\n"+
 		"\nThis machine does not know how your folder was before 2026-12-30. It holds these, with "+
-		"what you are writing: look at each.\n   1  devices/desk.json: comes in\n   2  "+
-		"devices/vader.json: comes in\n   3  people/alice/person.nix: comes in\n   4  "+
-		"people/bob/person.nix: comes in\n   5  flake.nix: may be installed\n   6  "+
+		"what you are writing: look at each.\n   1  flake.nix: whose code your machines "+
+		"run\n   2  devices/desk.json: comes in\n   3  devices/vader.json: comes in\n   4  "+
+		"people/alice/person.nix: comes in\n   5  people/bob/person.nix: comes in\n   6  "+
 		"hosts/desk/host.nix: may be installed\n   7  hosts/vader/host.nix: may be installed\n"+
 		wanted+
 		"\nIt may still enter vader, until you do \"Update a Server\" of README.md for each.\n")
