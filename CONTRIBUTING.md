@@ -270,7 +270,9 @@ its line says how to cure it.
 **Settings** compares the settings on GitHub with
 [`.github/settings.json`](.github/settings.json). Its token only reads, so it skips the
 Actions policies, the bypass lists of the rulesets and the merge settings:
-`task settings:check`, logged in as the owner, compares them too.
+`task settings:check`, logged in as the owner, compares them too. Beside it, `Time servers`
+asks the DNS whether each address of
+[`clocks.json`](monados/modules/network/clocks.json) is still one of its name.
 
 A benchmark with a new entry in its history opens a pull request with it, even when
 another is red. These pull requests, and those of Renovate, merge by themselves once
@@ -383,9 +385,12 @@ flowchart TD
     subgraph settings ["Settings: after a merge that changes .github/settings.json, every day 06:23, by hand"]
         settings_alert["Alert"]
         settings_check["Compare<br/>task settings:check:read-only"]
+        settings_clocks["Time servers<br/>task clocks:check"]
     end
     settings_check --> settings_alert
+    settings_clocks --> settings_alert
     main --> settings_check
+    main --> settings_clocks
 
     you(["You"]) --> pr["Pull request"]
     renovate_renovate -->|"new versions"| pr
@@ -454,6 +459,7 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | Publish the release and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. "`main` no longer holds these": wait for a newer green commit. Once fixed, start monadOS Release by hand |
 | Take the token of monad-release, in the monadOS Release Token workflow | its log | permission not granted: accept it where `monad-release` is installed, after adding it to the App if none waits. Refused key: renew it in its environment |
 | Compare, in the Settings workflow | `task settings:check`, as the owner | "GitHub did not return": give the App read access to it, never write; if only write shows it, make `--read-only` of `scripts/settings` skip it |
+| Time servers, in the Settings workflow | `task clocks:check` in `monados/` | "no longer an address": in `monados/modules/network/clocks.json` write the new one, of the same family, that passes the command of the message. "no answer": change nothing, the next run asks again; for days, put another resolver in `monados/scripts/clocks/check` |
 | Renovate, in the Renovate workflow | its log | token of `monad-deps` refused: its key or its installation changed; renew them. While red, its issue gets a comment at each run |
 | Label the pull requests, in the Labels workflow | `GH_TOKEN=$(gh auth token) GITHUB_REPOSITORY=andreaaazo/monad scripts/ci/label`: it writes the labels | follow the message. Past a limit of GitHub: the next run, within hours, makes the rest |
 

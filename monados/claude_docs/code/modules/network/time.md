@@ -47,8 +47,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   names are back.
 - Then the time is lost twice more, with no cookies: at 2001 with that mute IPv6, at 2105 with IPv6 alone; two minutes to mend. The
   first starts chronyd with IPv6 up: before, a name may take its IPv4 address, and a `server` passes (trial).
-- Not tried: two operators that disagree, since one chronyd answers for all four. What only the real ones show: `clocks.json` in
-  line with their DNS.
+- `clocks:check` asks the DNS each day for every address of `clocks.json` (`claude_docs/topics/ci.md`, ADR 0233).
+- Not tried: two operators that disagree, since one chronyd answers for all four.
 
 ## Rejected
 
@@ -64,4 +64,3 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - A network that blocks port 4460 or UDP gives no time: the clock of the board holds, with no fallback to plain NTP (trial). Nor is
   a lost one mended. Only a server says it (`health.md`).
-- Nothing compares `clocks.json` with the DNS yet: an address that moved shows only in `chronyc -N sources`.
