@@ -39,8 +39,7 @@ format's script, reads its order in `/run/monados-cloud/order.json`.
 2. It formats, writes the password, the key of the machine, the identity and the boot's keys. The PC reads back
    two public things: `key.pub`, which replaces that of the host only now, and the identity, which it writes with the address in
    `devices/<host>.json`: `cloud mend` too.
-3. The PC copies the system into the new disk's store: what its memory or the public cache holds, the server takes
-   from there.
+3. The PC copies the system into the new disk's store: what its memory or the public cache holds, the server takes.
 4. `cloud-server finish`: `nixos-install`, which writes the start last (ADR 0130), the start read back, the log kept.
 5. The PC says what comes next, restarts the server in two seconds, and once it answers forgets the identity of the
    system in memory.
