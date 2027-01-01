@@ -34,7 +34,9 @@ common limits, within those of its processor, counts unless disks-server was red
 since the last run within the common ones, before or after it. Print nothing when
 ${CHANNEL} is already on it.
 
-It only reads GitHub. What GitHub does not answer, or answers with a fault of its own, it
+It only reads GitHub, and asks for the jobs of a run only when they can change the
+answer: of a run that is not green, when a newer or an older one is past the common
+limits. What GitHub does not answer, or answers with a fault of its own, it
 asks again, ${TRIES} times in all; what GitHub refuses, it does not.
 
 Exit status is 69 when none can, when each green commit after ${CHANNEL} waits for a
@@ -112,6 +114,26 @@ speed_of() {
   done <<<"${jobs}"
 }
 
+find_red() {
+  local place
+  for ((place = ${#unread[@]} - 1; place >= 0; place--)); do
+    speed_of "${unread[place]}"
+    case ${speed} in
+      judged)
+        red=''
+        return
+        ;;
+
+      red)
+        red=${unread[place]}
+        return
+        ;;
+
+      *) ;;
+    esac
+  done
+}
+
 main() {
   take_no_argument "$@"
 
@@ -132,6 +154,7 @@ main() {
   readonly checked tested released
 
   local commit run end green past='' past_run='' red='' waiting=''
+  local -a unread=()
   while read -r commit run end; do
     [[ -n ${commit} ]] || continue
 
@@ -150,19 +173,21 @@ main() {
     if [[ ${end} == success && $'\n'${checked} == *$'\n'"${commit} "* ]]; then
       green=true
     fi
+    if [[ ${green} == false && -z ${past} ]]; then
+      unread+=("${run}")
+      continue
+    fi
 
     speed_of "${run}"
     case ${speed} in
       judged)
-        if [[ -n ${past} || ${green} == true ]]; then
-          printf 'commit=%s\n' "${past:-${commit}}"
-          return
-        fi
-        red=''
-        continue
+        printf 'commit=%s\n' "${past:-${commit}}"
+        return
         ;;
 
-      past) ;;
+      past)
+        [[ -n ${past} ]] || find_red
+        ;;
 
       red)
         red=${run}
@@ -180,6 +205,7 @@ main() {
     if [[ ${green} == true && -z ${past} ]]; then
       past=${commit}
       past_run=${run}
+      unread=()
     fi
     if [[ -n ${past} && -n ${red} ]]; then
       printf '%s is not chosen: its run %s does not take away the red of disks-server in the run %s\n' \
