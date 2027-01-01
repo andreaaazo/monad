@@ -16,6 +16,7 @@
             _module.args = {
               inherit (config.flake.nixosModules) slices;
               module = config.flake.nixosModules.default;
+              ruler = (import ../benchmarks/ruler.nix { inherit lib; }).hashes;
             };
             defaults.documentation.enable = false;
             extraPythonPackages = python: [
