@@ -12,13 +12,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema: the switch |
 | `virtualisation.nix` | what runs virtual machines and containers, turned off |
-| `devices.nix` | what the hardware report turns on for a person, turned off |
+| `devices.nix` | what the report turns on for a person, and fonts, turned off |
 | `terminal.nix` | the description of kitty, the terminal of our workstation: without it `nano` and `clear` do not start on a server: `unknown terminal` (trial) |
 | `names.nix`, `names-test.nix` | the names of makers in udev's database, left out; `test-headless-names`, in `test:unit` |
 | `commands.nix` | NixOS's commands, less four that nobody calls, with one `coreutils` |
 | `x11.nix` | `su` hands on no cookie of X11 |
 | `cursor.nix` | the cursor, still: `headless/cursor.md` |
-| `drivers.nix`, `drivers-test.nix` | the kernel's drivers that no server uses, left out; `test-headless-drivers`, in `test:unit` |
+| `drivers.nix`, `drivers-test.nix` | the kernel's drivers that no server uses, left out: `headless/drivers.md` |
 | `tests.nix` | its unit tests |
 
 What a server leaves out, part by part: `claude_docs/code/modules/headless/left-out.md`.

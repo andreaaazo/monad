@@ -43,7 +43,6 @@ let
         // {
           "@fast" = {
             mountpoint = cfg.data.fast;
-            hardened = true;
             noexec = false;
           };
         }

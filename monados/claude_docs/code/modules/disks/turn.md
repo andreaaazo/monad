@@ -9,7 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 A restart during a copy cuts it, and an update may restart the server: so `join`, `replace`,
 `keep` and `stick` never run together, nor with a switch. The second stops at once (65) and names the first, by
 `program/internal/turn`.
-It names it by the words that started it, the program without its path: a wrapper in a shell, as ours is, or a unit starts one by its whole path.
+It names it by the words that started it, the program without its path: a wrapper in a shell, as ours is, or a unit starts one by its whole path. `keep`
+starts itself again, past that wrapper (`secludes`), so `.monad-disks-wrapped` is read as `monad-disks`: nixpkgs hides every program so.
 
 ## The two locks
 
@@ -46,3 +47,5 @@ It names it by the words that started it, the program without its path: a wrappe
   open, a lock of another account. `update_test.go`: each answer.
 - `disks-grown`: a `join` at its passphrase stops an update and another `join`; dead, it stops none.
   `update-hung`: a hung update stops a `join`, and the guard goes back all the same.
+- A `replace` typed after a start with a disk missing also starts the unit of `resume.md`, which finds the turn taken, sleeps a minute
+  and then takes it. So a test waits until that unit is at rest before the next change (`at_rest`, `steps.py`).

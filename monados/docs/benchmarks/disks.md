@@ -1,7 +1,8 @@
 # Disks benchmark
 
 Written by `task bench:disks`. Each disk is formatted by the disko script of
-`modules/disks/layout.nix`, and by disko with LUKS and btrfs without options.
+`modules/disks/workstation.nix`, and by disko with LUKS and btrfs without
+options.
 The disks are simulated in a virtual machine: the NVMe is in memory, the SATA
 SSD is held at 550 MiB/s and the HDD at 200 MiB/s and 120 operations per
 second. Only the difference has a meaning. Each value is the median of 3 runs,

@@ -92,7 +92,7 @@ def expect_a_site_to_see(
     told = [address for address in found if card["told"] in address]
     expect("the addresses that hold the MAC", told, [])
     way = f"ip -6 -json route get {SITE} oif {named(card)}"
-    (route,) = json.loads(server.succeed(way))
+    (route,) = json.loads(server.wait_until_succeeds(way, timeout=WAIT))
     expect("the address of a site", found[route["prefsrc"]], temporary)
 
 

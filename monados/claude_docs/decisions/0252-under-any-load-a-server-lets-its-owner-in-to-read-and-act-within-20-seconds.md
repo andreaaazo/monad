@@ -57,7 +57,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Risk | Mitigation | Proof |
 | --- | --- | --- |
 | A provider's host slower than the limits of the trial | the disk of the trial is held at 3000 operations and 125 MiB a second | none: a hope until the first real server |
-| A program that leaks shuts everybody out | ADR 0280, which halves it | broken today on a slow disk and in the cloud, by its runs |
+| A program that leaks shuts everybody out | ADR 0280 | holds in the cloud; still broken on a hard disk, up to 52 s |
 
 ## Confirmation
 
@@ -65,7 +65,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Critique
 
-- PENDING: the critics of ADR 0280, which ships with it.
+- "The evidence it cites is not there" (the two critics of ADR 0280): accepted, its runs are named there until the report ships.
 
 ## Revisit when
 
