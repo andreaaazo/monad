@@ -8,7 +8,6 @@ package installation
 import (
 	"encoding/json"
 	"fmt"
-	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
@@ -67,12 +66,10 @@ Before you turn it off, take a photo of this. Your own computer needs it, once t
 2. Run: ssh alice@ADDRESS
    Answer yes only if it shows the identity above. If it warns that the identification has
    changed, run ssh-keygen -R ADDRESS, then ssh again: it asks, and you compare.
-3. In your copy of https://github.com/alice/digit, on a new branch, run in monados/:
+3. In your folder, the one with flake.nix, run:
+     mkdir -p hosts
      scp -r alice@ADDRESS:/persist/monad/hosts/trial hosts/
-     git add hosts/trial
-     task secrets:check
-   When trial reads a secret, the last one says what to run next. Then commit, and open a pull
-   request. Until it is in the branch stable, no update of trial works.
+   Every update of trial is made from these files: never update it before.
 
 `
 
@@ -344,20 +341,9 @@ func TestInstallLeavesOnAServerTheFilesOfItsHostAlone(t *testing.T) {
 		t.Fatal(tried.failure)
 	}
 
-	var kept []string
-	walkErr := fs.WalkDir(
-		os.DirFS(tried.paths.Target+"/persist/monad"), ".",
-		func(name string, entry fs.DirEntry, walkErr error) error {
-			if !entry.IsDir() {
-				kept = append(kept, name)
-			}
-
-			return walkErr
-		},
-	)
 	want := []string{"hosts/trial/facter.json", hostNix, hostKey}
-	if walkErr != nil || !slices.Equal(kept, want) {
-		t.Errorf("the server holds %q, %v, want %q", kept, walkErr, want)
+	if kept := filesIn(t, tried.paths.Target+"/persist/monad"); !slices.Equal(kept, want) {
+		t.Errorf("the server holds %q, want %q", kept, want)
 	}
 }
 
@@ -455,7 +441,6 @@ func (tried *attempt) becomeServer(t *testing.T) {
 	partner, copied := "/dev/disk/by-id/ata-SDA", uint64(884172)
 	decided.Disks = []string{"/dev/disk/by-id/nvme-Fast_1", partner}
 	decided.MainDisk, decided.Reserved = "", 0
-	decided.Origin = "https://github.com/alice/digit.git"
 	decided.Server = &server{
 		Arrays: []string{"/dev/md/fast", "/dev/md/system"},
 		Layout: &layout.Layout{

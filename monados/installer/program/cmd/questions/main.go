@@ -32,7 +32,7 @@ const (
 
 	marks = `{ folder }: builtins.mapAttrs
   (name: _: (import "${folder}/${name}/person.nix").placeholder or false)
-  (builtins.readDir folder)`
+  (if builtins.pathExists folder then builtins.readDir folder else { })`
 
 	hdd = "hdd"
 
@@ -61,7 +61,7 @@ func ask(ctx context.Context, path string, more []string) error {
 	if decodeErr != nil {
 		return fmt.Errorf("decode the image: %w", decodeErr)
 	}
-	others, listErr := inFolder(ctx, filepath.Join(image.Repository, "monados", "people"), more)
+	others, listErr := inFolder(ctx, filepath.Join(image.Data, "people"), more)
 	if listErr != nil {
 		return fmt.Errorf("list the people: %w", listErr)
 	}
