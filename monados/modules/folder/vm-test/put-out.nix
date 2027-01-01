@@ -46,9 +46,14 @@ let
     { pkgs, ... }@given:
     ''
       {
+        inputs.monad.url = "path:/srv/monad";
         outputs = _: {
           lib.secrets.plan = { };
           nixosConfigurations = builtins.mapAttrs (name: _: {
+            config.users.users.${person}.openssh.authorizedKeys = {
+              keyFiles = [ ];
+              keys = builtins.attrValues (import ./people/${person}/person.nix).sshKeys;
+            };
             config.system.build.toplevel =
               if name == "vader" then
                 derivation {

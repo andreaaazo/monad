@@ -28,6 +28,7 @@ var errKey = errors.New("it holds a private key")
 type Judge interface {
 	Keeps() (string, error)
 	Makes(ctx context.Context, folder string) (map[string]string, error)
+	Renews(ctx context.Context, folder, input string) error
 }
 
 // looked is what the last look saw, and what it worked out.

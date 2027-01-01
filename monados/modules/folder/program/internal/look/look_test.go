@@ -8,6 +8,7 @@ package look_test
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -756,6 +757,10 @@ type machines struct {
 	offline   bool
 	// Worse is a Nix for which only a file that says GOOD still evaluates.
 	worse bool
+	// Newest is the lock with the newest release, or none when no input takes it.
+	newest string
+	// On is the lock that it was asked to make newer.
+	on string
 }
 
 func (stand *machines) Keeps() (string, error) { return stand.kept, nil }
@@ -798,6 +803,26 @@ func (stand *machines) Makes(ctx context.Context, folder string) (map[string]str
 	}
 
 	return made, nil
+}
+
+// Renews stands for nix flake update: the lock that it finds stays below the newest release.
+func (stand *machines) Renews(_ context.Context, folder, input string) error {
+	if stand.offline {
+		return judge.ErrFetch
+	}
+	if input != "monad" {
+		return judge.Wrong("the folder", input)
+	}
+	old, err := os.ReadFile(filepath.Join(folder, lock))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	stand.on = string(old)
+	if stand.newest == "" {
+		return nil
+	}
+
+	return os.WriteFile(filepath.Join(folder, lock), []byte(stand.newest), 0o600)
 }
 
 // switches is nh os switch: the machine keeps what the folder makes now.

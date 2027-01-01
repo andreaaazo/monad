@@ -1,0 +1,380 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:cyclop,funlen,gocognit,goconst,gosec,maintidx // Names and fixtures.
+package main
+
+import (
+	"bufio"
+	"context"
+	"io"
+	"maps"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
+)
+
+const (
+	older    = "aaaaaaaaaaaaaaaaaaaa"
+	vaderPub = "hosts/vader/key.pub"
+
+	lockOf = "\nflake.lock says whose code your machines run. It may have changed since 2026-12-30, " +
+		"and nobody can judge it by eye, so it is made again: "
+	lockNew = lockOf + "it holds the newest monadOS, bbbbbbbbbbbb of 2027-01-01, and all else as it " +
+		"was"
+	lockOld = lockOf + "it is the one of before, with the monadOS aaaaaaaaaaaa of 2026-12-23, as the " +
+		"newest does not come: "
+	goesBack = ". A machine that has a newer one goes back to that, until you update it.\n"
+)
+
+// theft is what the thief wrote: a lock with the right name and another commit, a key of their own
+// that enters, and one that opens the secrets.
+func theft(t *testing.T, before, files map[string]string) *departure {
+	t.Helper()
+
+	then := map[string]string{
+		"flake.lock": trial.Lock(older, 1798027200), vaderPub: "age1pq1vader\n",
+		secret: `{"work":"ENC[1]","sops":{"mac":"ENC[3]"}}`,
+	}
+	wrote := map[string]string{
+		"flake.lock": trial.Lock("eeeeeeeeeeeeeeeeeeee", 1798886400), vaderPub: "age1pq1thief\n",
+		alice: `{"git":{"author":"Al"},"sshKeys":{"lap":"ssh lapA","second":"ssh secondB",` +
+			`"thief":"ssh thiefT"}}`,
+	}
+	maps.Copy(then, before)
+	maps.Copy(wrote, files)
+	one, _ := robbed(t, then, wrote)
+
+	return one
+}
+
+// TestEachRoadOutOfAPutOut is every way through the command after a theft. Whatever the owner types,
+// the device and its keys are in nothing that another gets, what the servers are made of is what the
+// other devices have, and its lock is one that the thief did not write. Short of a yes nothing is
+// opened and no server is touched.
+//
+//nolint:paralleltest // It sets PATH.
+func TestEachRoadOutOfAPutOut(t *testing.T) {
+	const (
+		ages    = "2026-12-30\n"
+		unknown = "1969-12-30\n"
+		opens   = `{"` + secret + `":{"add":{},"owner":{"file":"people/alice/owner.pub",` +
+			`"key":"age1"},"remove":["age1pq1lap"]}}`
+		key = "/keys/owner.age\n"
+	)
+
+	for name, story := range map[string]struct {
+		types string
+		// Files are more that the thief wrote.
+		files map[string]string
+		// Lock is the release that the servers get, or none when none is made.
+		lock string
+		// Holds are words that the servers get, and lacks ones that they do not.
+		holds, lacks []string
+		says         []string
+		ends         string
+		offline      bool
+		opened       bool
+	}{
+		"no at once": {types: "no\n", ends: "nothing is changed"},
+		"no, later":  {types: "yes\n" + ages + "no\n", ends: stays},
+		"never, no":  {types: "yes\nnever\nno\n", ends: stays},
+		"no day":     {types: "yes\nsome day\n", ends: stays},
+		"nothing":    {types: "yes\n", ends: stays},
+		"never, yes": {
+			types: "yes\nnever\nyes\n" + key, lock: "eeeeeeeeeeeeeeeeeeee", opened: true,
+			holds: []string{"thiefT"}, says: []string{
+				"\nlap wrote these itself, and they stay. If one may be of someone else, type no, then " +
+					"this again with the day:\n   1  " + vaderPub + ": opens secrets\n   2  " + alice +
+					": comes in\n   3  flake.lock: whose code your machines run\n" + wanted,
+			},
+		},
+		"a day, yes": {
+			types: "yes\n" + ages + "yes\n" + key + "yes\n", lock: newest, opened: true,
+			holds: []string{"thiefT"}, says: []string{lockNew + ".\n"},
+		},
+		"a day, one back": {
+			types: "yes\n" + ages + "2\nyes\n" + key + "yes\n", lock: newest, opened: true,
+			lacks: []string{"thiefT"}, holds: []string{"age1pq1thief", "secondB", `"author":"Al"`},
+		},
+		"a day, all back": {
+			types: "yes\n" + ages + "1, 2\n" + key + "yes\n", lock: newest, opened: true,
+			lacks: []string{"thief"}, holds: []string{"age1pq1vader"},
+			says: []string{"\nNothing else in your folder changed since 2026-12-30.\n"},
+		},
+		"a day, one back, no": {types: "yes\n" + ages + "2\nno\n", ends: stays},
+		"a day, no network": {
+			types: "yes\n" + ages + "yes\n" + key + "yes\n", lock: older, opened: true, offline: true,
+			says: []string{lockOld + "this machine has no network, or GitHub does not answer" +
+				goesBack},
+		},
+		"a day, and flake.nix": {
+			files: map[string]string{"flake.nix": "{ evil = 1; }\n"}, lock: newest, opened: true,
+			types: "yes\n" + ages + "3\nyes\n" + key + "yes\n", lacks: []string{"evil"},
+			says: []string{lockNew + ". It takes that from where flake.nix says, which changed too: " +
+				"look at that one first.\n", lockNew + ".\n"},
+		},
+		"a day before its history": {
+			types: "yes\n" + unknown + "yes\n" + key + "yes\n", opened: true,
+			ends: "this machine does not know which servers you had before 1969-12-30, so none is " +
+				"updated, and lap may still enter them. For each of yours, once it started again, do " +
+				"\"Update a Server\" of README.md",
+			says: []string{"\n   1  " + vaderPub + ": opens secrets\n   2  " + secret +
+				": holds secrets\n"},
+		},
+		"a day before its history, a number": {types: "yes\n" + unknown + "1\n", ends: stays},
+		"a day before its history, no network": {
+			types: "yes\n" + unknown + "yes\n" + key, offline: true,
+			ends: "flake.lock says whose code your machines run, and who had lap may have written it. " +
+				"This machine knows none of before 1969-12-30, and the newest monadOS does not come: " +
+				"this machine has no network, or GitHub does not answer. Your key stays closed, and no " +
+				"server is updated. Once that is mended, type again: sudo monad-folder put-out lap",
+		},
+		"nothing can be made of it": {
+			files: map[string]string{"hosts/vader/BROKEN": "BROKEN\n"},
+			types: "yes\n" + ages + "yes\n",
+			ends: "nothing can be made of it: desk does not evaluate: error: why. Your key stays " +
+				"closed, and no server is updated. Mend it in FOLDER, then type again: sudo " +
+				"monad-folder put-out lap",
+			says: []string{lockOld + "desk does not evaluate: error: why" + goesBack,
+				"\nNothing can be made of it so: desk does not evaluate: error: why\n" + orBack},
+		},
+		"what breaks it goes back": {
+			files: map[string]string{"hosts/vader/BROKEN": "BROKEN\n"},
+			types: "yes\n" + ages + "3\nyes\n" + key + "yes\n", lock: newest, opened: true,
+			lacks: []string{"BROKEN"},
+		},
+		"its key in a file of a server": {
+			files: map[string]string{"hosts/vader/door.nix": "{ keys = \"ssh lapA lost\"; }\n"},
+			types: "yes\n" + ages + "yes\n",
+			ends: "nothing can be made of it: vader would still let lap in, by what its files say. Your " +
+				"key stays closed, and no server is updated. Mend it in FOLDER, then type again: sudo " +
+				"monad-folder put-out lap",
+		},
+		"a stick that opens the copies": {
+			files: map[string]string{"devices/stick-9.json": `{"opens":"age1pq1evil","version":1}`},
+			types: "yes\n" + ages + "2\nyes\n" + key + "yes\n", lock: newest, opened: true,
+			lacks: []string{"stick-9", "age1pq1evil"},
+			says:  []string{"\n   2  devices/stick-9.json: comes in\n"},
+		},
+		"its key that opens, by another name": {
+			files: map[string]string{
+				came:                   `{"opens":"age1pq1oflap","version":1}`,
+				"devices/stick-9.json": `{"opens":"age1pq1oflap","version":1}`,
+			},
+			types: "yes\n" + ages + "yes\n",
+			ends: "nothing can be made of it: devices/stick-9.json holds a key of lap. Your key stays " +
+				"closed, and no server is updated. Mend it in FOLDER, then type again: sudo " +
+				"monad-folder put-out lap",
+		},
+		"never, and its key in a file of a server": {
+			files: map[string]string{"hosts/vader/door.nix": "{ keys = \"ssh lapA lost\"; }\n"},
+			types: "yes\nnever\nyes\n",
+			ends: "nothing can be made of it: vader would still let lap in, by what its files say. Your " +
+				"key stays closed, and no server is updated. Mend it in FOLDER, then type again: sudo " +
+				"monad-folder put-out lap",
+		},
+		"its key under another name": {
+			files: map[string]string{alice: `{"sshKeys":{"mine":"ssh lapA","second":"ssh secondB"}}`},
+			types: "yes\n" + ages + "2\n1\n" + key + "yes\n", lock: newest, opened: true,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			one := theft(t, nil, story.files)
+			if story.offline {
+				one.finds("")
+			}
+			one.reads(opens, "{}")
+			before := one.desk.Git("rev-parse", given)
+			printed, err := one.puts("lap", story.types)
+			ends := strings.ReplaceAll(story.ends, "FOLDER", one.desk.Folder)
+			if (err != nil || ends != "") && (err == nil || err.Error() != ends) {
+				t.Fatalf("it ends with %v\n%s", err, printed)
+			}
+			for _, words := range story.says {
+				if !strings.Contains(printed, words) {
+					t.Errorf("it does not say\n%s\nbut\n%s", words, printed)
+				}
+			}
+			if opened := one.told("nix run") != ""; opened != story.opened {
+				t.Errorf("the secrets are opened: %t", opened)
+			}
+			one.holdsNothingOfIt(t, before)
+			got := one.installed()
+			if (len(got) > 0) != (story.lock != "") {
+				t.Fatalf("the servers get %v", got)
+			}
+			if len(got) == 0 {
+				return
+			}
+			if gives := one.gives(); !maps.Equal(got, gives) {
+				t.Errorf("the servers get\n%v\nand the others\n%v", got, gives)
+			}
+			if names, _ := history.Released([]byte(got["flake.lock"])); names == nil ||
+				names.Revision != story.lock {
+				t.Errorf("the servers get the lock %s", got["flake.lock"])
+			}
+			all := strings.Join(slicesOf(got), "\n")
+			for _, words := range story.holds {
+				if !strings.Contains(all, words) {
+					t.Errorf("the servers do not get %s", words)
+				}
+			}
+			for _, words := range story.lacks {
+				if strings.Contains(all, words) {
+					t.Errorf("the servers get %s", words)
+				}
+			}
+		})
+	}
+}
+
+// TestTypedAgainItIsTheSameTree is an owner who types it twice, with a server that did not answer the
+// first time, then with no network.
+//
+//nolint:paralleltest // It sets PATH.
+func TestTypedAgainItIsTheSameTree(t *testing.T) {
+	one := theft(t, nil, nil)
+	trial.Fill(t, one.desk.State+"/..", nil)
+	if err := os.WriteFile(one.plan+".left", nil, files); err != nil {
+		t.Fatal(err)
+	}
+	const answered = "a server that is not updated may still let lap in. Once it answers, type " +
+		"again: sudo monad-folder put-out lap"
+	_, err := one.puts("lap", "yes\n2026-12-30\n2\nyes\nyes\n")
+	if err == nil || err.Error() != answered {
+		t.Fatalf("with a server that does not answer it says %v", err)
+	}
+	got, last := one.installed(), one.desk.Git("rev-parse", given)
+	if err = os.Remove(one.plan + ".left"); err != nil {
+		t.Fatal(err)
+	}
+	printed, err := one.puts("lap", "2026-12-30\nyes\nyes\n")
+	if err != nil || !maps.Equal(one.installed(), got) || one.desk.Git("rev-parse", given) != last ||
+		strings.Contains(printed, alice) {
+		t.Fatalf("typed again it says\n%s: %v", printed, err)
+	}
+	one.finds("")
+	printed, err = one.puts("lap", "2026-12-30\nyes\nyes\n")
+	names, _ := history.Released([]byte(one.gives()["flake.lock"]))
+	if err != nil || !strings.Contains(printed, lockOld) || names.Revision != older {
+		t.Fatalf("with no network it says\n%s: %v", printed, err)
+	}
+}
+
+// TestAStopAtEachQuestionOpensNothing is Ctrl and C in place of each answer.
+//
+//nolint:paralleltest // It sets PATH.
+func TestAStopAtEachQuestionOpensNothing(t *testing.T) {
+	answers := []string{yes, "2026-12-30", "1", yes, yes}
+	for count := range answers {
+		one := theft(t, nil, nil)
+		before := one.desk.Git("rev-parse", given)
+		ctx, stop := context.WithCancel(t.Context())
+		lines := strings.Join(append(answers[:count:count], ""), "\n")
+		one.given.names = []string{"lap"}
+		err := one.given.expels(ctx, bufio.NewReader(io.MultiReader(strings.NewReader(lines),
+			ending(stop))), io.Discard)
+		want := map[int]string{0: "stopped: nothing is changed", 4: "a server that is not updated " +
+			"may still let lap in. Once it answers, type again: sudo monad-folder put-out lap"}[count]
+		if want == "" {
+			want = stays
+		}
+		if err == nil || err.Error() != want || len(one.installed()) > 0 || one.told("nix run") != "" {
+			t.Errorf("stopped after %d answers it says %v", count, err)
+		}
+		one.holdsNothingOfIt(t, before)
+	}
+}
+
+// TestOneThatAnotherPutOutEndsHere is a put-out typed on another PC, which this one took: what is left
+// is the same.
+//
+//nolint:paralleltest // It sets PATH.
+func TestOneThatAnotherPutOutEndsHere(t *testing.T) {
+	bed := trial.New(t)
+	file, err := (&device.Device{Meets: meets, Person: "alice", Signs: bed.Key}).Content()
+	if err != nil {
+		t.Fatal(err)
+	}
+	one := theft(t, map[string]string{"devices/bed.json": string(file)}, nil)
+	kept := bed.History(t, "bed", "git")
+	bed.Git("fetch", "--quiet", "--update-head-ok", one.desk.State+"/history", given+":"+given,
+		given+":refs/heads/folder")
+	bed.Git("reset", "--quiet", "--hard")
+	for _, place := range []string{came, "hosts/lap"} {
+		bed.Delete(place)
+	}
+	bed.Write(alice, `{"git":{"author":"Al"},"sshKeys":{"second":"ssh secondB","thief":"ssh thiefT"}}`)
+	bed.Write(bob, `{"sshKeys":{}}`)
+	here, err := kept.Here(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	change, err := kept.Record(t.Context(), here, "bed puts lap out", given)
+	if err != nil {
+		t.Fatal(err)
+	}
+	one.desk.Git("fetch", "--quiet", bed.State+"/history", "+"+change+":refs/devices/bed")
+	if err = run(t.Context(), []string{one.given.file, "look"}); err != nil {
+		t.Fatal(err)
+	}
+	if one.desk.Git("ls-tree", "--name-only", given, came) != "" {
+		t.Fatal("this machine did not take it: the test tries nothing")
+	}
+	printed, err := one.puts("lap", "2026-12-30\n2\nyes\nyes\n")
+	got := one.installed()
+	if err != nil || !strings.HasPrefix(printed, isOut+day) || len(got) == 0 ||
+		!maps.Equal(got, one.gives()) || strings.Contains(got[alice], "thief") {
+		t.Fatalf("it says\n%s: %v\nand the servers get %v", printed, err, got)
+	}
+	one.holdsNothingOfIt(t, "")
+}
+
+// TestAStickGoesWithoutAQuestion is a device that could write nothing: what its owner is writing stays
+// with them, and a server is not touched.
+//
+//nolint:paralleltest // It sets PATH.
+func TestAStickGoesWithoutAQuestion(t *testing.T) {
+	one := departs(t, map[string]string{stick: ofStick, alice: `{ }`, bob: `{ }`})
+	one.desk.Write("notes", "half a word\n")
+	printed, err := one.puts("stick-1", "yes\n")
+	if err != nil || strings.Contains(printed, "Since which day") || len(one.installed()) > 0 ||
+		one.desk.Git("status", "--porcelain") != "?? notes" {
+		t.Fatalf("it says\n%s: %v", printed, err)
+	}
+}
+
+// holdsNothingOfIt wants nothing of the device in what the others are given, once it is out.
+func (one *departure) holdsNothingOfIt(t *testing.T, before string) {
+	t.Helper()
+
+	gives := one.gives()
+	if one.desk.Git("rev-parse", given) == before {
+		if one.told("nix run") != "" || len(one.installed()) > 0 {
+			t.Error("with nothing changed it goes on")
+		}
+
+		return
+	}
+	for file, content := range gives {
+		if file == came || strings.HasPrefix(file, "hosts/lap/") ||
+			strings.HasPrefix(file, people) && strings.Contains(content, "lapA") {
+			t.Errorf("the others still get %s: %s", file, content)
+		}
+	}
+}
+
+func slicesOf(files map[string]string) []string {
+	all := make([]string, 0, len(files))
+	for file, content := range files {
+		all = append(all, file+" "+content)
+	}
+
+	return all
+}

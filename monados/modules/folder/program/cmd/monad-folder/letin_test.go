@@ -15,7 +15,6 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -39,9 +38,7 @@ const (
 func TestMain(m *testing.M) {
 	const words = 3
 
-	if len(os.Args) < words || !slices.Contains([]string{
-		"seek", "stands", "admit", leavesWord, putsWord, readersWord, updatesWord,
-	}, os.Args[2]) {
+	if len(os.Args) < words || strings.HasPrefix(os.Args[1], "-") {
 		m.Run()
 
 		return
@@ -58,15 +55,22 @@ func TestMain(m *testing.M) {
 	}
 }
 
-// thenStops is a person who types a word, and stops the program a moment later.
+// thenStops is a person who types a word, and stops the program a moment later, or once something is
+// so.
 type thenStops struct {
 	stop func()
 	word string
+	once func() bool
 }
 
 // Read is that word.
 func (types thenStops) Read(into []byte) (int, error) {
-	time.AfterFunc(10*time.Millisecond, types.stop)
+	time.AfterFunc(10*time.Millisecond, func() {
+		for types.once != nil && !types.once() {
+			time.Sleep(time.Millisecond)
+		}
+		types.stop()
+	})
 
 	return copy(into, types.word+"\n"), nil
 }
@@ -325,7 +329,7 @@ func TestAStopAfterTheYesWaitsForTheChange(t *testing.T) {
 	said := presents(t, one.lap("lap"))
 	one.answers(gave(said), gave(said))
 	ctx, stop := context.WithCancel(t.Context())
-	err := one.given.enters(ctx, thenStops{stop, yes}, io.Discard)
+	err := one.given.enters(ctx, thenStops{stop: stop, word: yes}, io.Discard)
 	if err == nil || err.Error() != "lap is in, but it did not hear it: leave it on, and type "+
 		"this again" {
 		t.Fatalf("it says %v", err)

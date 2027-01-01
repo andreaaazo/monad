@@ -29,8 +29,8 @@ const (
 	confirm = "Within ten minutes of its return enter again, and do what the greeting says. Once " +
 		"all of it works, take the version before away there:\n  sudo monad-boot retire\n  sudo " +
 		"nix-env --profile /nix/var/nix/profiles/system --delete-generations old\n"
-	takes = " takes the version that the folder makes now, all that waits there with it. It asks " +
-		"your password there twice: to try it, then to keep it.\n"
+	takes = " takes the version that your folder makes now. It asks your password there twice: to " +
+		"try it, then to keep it.\n"
 )
 
 // fleet is what the round of the servers finds on the terminal of the person: nh, ssh, Nix, and
@@ -102,7 +102,7 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	}
 	log := one.told()
 	for _, word := range []string{"test", "switch"} {
-		if strings.Count(log, "nh os "+word+" path:/the/folder --hostname vader "+
+		if strings.Count(log, "nh os "+word+" path:/the/cache/tree --hostname vader "+
 			"--build-host alice@192.0.2.1 --target-host alice@192.0.2.1\n") != 1 {
 			t.Errorf("nh is told\n%s", log)
 		}
@@ -257,7 +257,7 @@ func (one *fleet) goes(servers ...*server) (string, error) {
 	if err != nil {
 		one.t.Fatal(err)
 	}
-	file := write(one.t, &settings{Folder: "/the/folder"})
+	file := write(one.t, &settings{Cache: "/the/cache"})
 	runs := exec.CommandContext(one.t.Context(), self, file, updatesWord, string(which))
 	runs.Env = []string{
 		"PATH=" + one.folder + "/nh:" + one.folder + "/ssh:" + one.folder + "/nix",
