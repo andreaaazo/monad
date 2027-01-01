@@ -35,13 +35,13 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    and each copy holds that history: `claude_docs/code/modules/folder/restore.md`. There that file is a commit by hand, under its hold,
    `held`.
 5. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`.
-6. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial, `fincore`): the comparison, by the key of a single
+6. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial): the comparison, by the key of a single
    use, reads the stick.
 7. The name `machines-<day>-<change>.age`, with the day of the change, which a restore compares with a server's; with no history, the day of
    the copy alone. `sync` again. One of that day already there first gets 16 digits after the day, a form that `restore` reads, and the
-   newest keeps the day alone, as the guide says. A time would need the same zeros.
+   newest keeps the day alone. A time would need the same zeros.
 8. The copies whose change the history follows go. With no history, those of the day or before are named, with the `rm` for once the folder
-   holds what they do, as a machine deleted by mistake. Any other may be newer, of a PC not heard yet or lost: named, to be kept.
+   holds what they do. Any other may be newer, of a PC not heard yet or lost: named, to be kept.
 9. The state goes in `copied`.
 
 - A stop takes the draft away, and the copies of before stay. One that a pull left goes at the next.
@@ -59,8 +59,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 
 ## Tests
 
-- `test_copy.py`: the two commands of the guide, then each way they stop, with the stick and the folder as they were. A restore,
-  then the next copy.
+- `test_copy.py`: the two commands of the guide, then each way they stop, with the stick and the folder as they were.
 - `test_folder.py`: the state, the warning, the app that starts.
 - A test resets HUP and INT in the child: under `nohup` it hung.
 
