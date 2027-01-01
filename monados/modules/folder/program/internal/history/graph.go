@@ -435,7 +435,7 @@ func (history *History) Strange(ctx context.Context, state string) (file string,
 // Weigh refuses a state that is far more than a folder, before anything else reads it: a small
 // change may hold one of any size, also in folders with no file.
 func (history *History) Weigh(ctx context.Context, state string) error {
-	const all, held, room, size = 10_000, 256 << 20, 4 << 20, 3
+	const room, size = 4 << 20, 3
 
 	git := *history.git
 	git.Ends, git.Most = true, room
@@ -446,18 +446,24 @@ func (history *History) Weigh(ctx context.Context, state string) error {
 	if err != nil {
 		return fmt.Errorf(unread, err)
 	}
-	entries, sum := split(listed), 0
+	entries, sum, most, heaviest := split(listed), 0, 0, ""
 	for _, entry := range entries {
-		meta, _, _ := strings.Cut(entry, "\t")
+		meta, file, _ := strings.Cut(entry, "\t")
 		if has, readErr := strconv.Atoi(strings.Fields(meta)[size]); readErr == nil {
 			sum += has
+			if has > most {
+				most, heaviest = has, file
+			}
 		}
 	}
-	if len(entries) > all || sum > held {
+	switch {
+	case len(entries) > mostFiles:
 		return ErrMany
+	case sum > mostBytes:
+		return fmt.Errorf(largest, ErrMany, heaviest)
+	default:
+		return nil
 	}
-
-	return nil
 }
 
 // Moves is each file that differs between two states, those that go first.

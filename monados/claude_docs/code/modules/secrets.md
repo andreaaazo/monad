@@ -35,7 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `monad.secrets.values.<name>` declares a secret, JSON, 0o400, only when its
   file lists the key at `recipient`, which `roles/host.nix` passes from `monad.host.recipient`.
-- No `key.pub` declares nothing; another key warns. One that is not one line `age1pq1` stops its machine and `sync`,
+- No `key.pub` declares nothing; another key warns. One that is not one line `age1pq1`, 4096 bytes at most, stops its machine and `sync`,
   no other machine; such an `owner.pub`, `sync`. The error names the file alone.
 - The assertions read each file: its names, each value `ENC[AES256_GCM,`, each key `age1pq1`, no other
   reader: mistakes, not forgery.
@@ -69,7 +69,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   brings it back.
 - Each evaluation of a machine warns of a reader that left, from the files alone; no `.drv` changes. A
   machine's own part lacks the others' keys, and `owner.pub`, without which nothing is judged.
-- Its loss: `sync --help`, run by a test.
+- Its loss: `sync --help`, tested.
 - `task secrets:check` refuses each `*.sops.json` and `owner.pub` in this repo.
 
 ## Open points
