@@ -6,6 +6,7 @@
   evaluate,
   lib,
   machine,
+  onEachRole,
   packages,
   ...
 }:
@@ -75,6 +76,30 @@ in
       plymouth = false;
       timeout = 30;
     };
+  };
+
+  testStartsNoKernelAroundTheGuardOfAServer = {
+    expr = onEachRole (config: {
+      command = lib.elem "kexec-tools" (
+        map lib.getName config.environment.systemPackages
+      );
+      loads = config.systemd.services ? prepare-kexec;
+    });
+    expected =
+      let
+        none = {
+          command = false;
+          loads = false;
+        };
+      in
+      {
+        cloud = none;
+        server = none;
+        workstation = {
+          command = true;
+          loads = true;
+        };
+      };
   };
 
   testTellsWhoEntersWhatIsLeftToType = {

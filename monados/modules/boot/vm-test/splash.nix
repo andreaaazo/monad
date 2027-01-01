@@ -2,8 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
-{
+{ lib, slices, ... }: {
   name = "boot-splash";
 
   enableOCR = true;
