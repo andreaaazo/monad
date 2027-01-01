@@ -1166,6 +1166,38 @@ true
 
 
 
+## monad\.health\.enable
+
+
+
+Whether to enable the state of a machine that nobody watches, told to who enters by SSH or on its screen: each failed service, a clock that no time server has confirmed since the start or for nine hours, each file system with less than a tenth of its room left, and the command that says more\. With no fault it says so in one line\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/health/options\.nix](../modules/health/options.nix)
+
+
+
 ## monad\.home\.enable
 
 
@@ -2075,6 +2107,8 @@ string matching the pattern \[a-z]{2,}
 
 ## monad\.memory\.enable
 
+
+
 Whether to enable the compression of the memory left idle when the RAM fills up, before it goes to the swap file, or in the RAM on a machine without one\.
 
 
@@ -2104,8 +2138,6 @@ true
 
 
 ## monad\.memory\.compressed
-
-
 
 How many GiB of idle memory the RAM holds compressed at most, on a machine without a swap file; ` null ` for as many as the RAM\. The table that finds them again takes 4 MiB of RAM for each of these GiB from the start, used or not\.
 
