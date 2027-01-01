@@ -21,7 +21,7 @@ const (
 	byHand = leaveIt + opens + ". Last, as it erases this one for good: " +
 		"sudo mdadm /dev/md_system --add-spare /dev/mapper/integrity-system-"
 	bits     = "read | mdadm --examine-bitmap /dev/dm-"
-	block    = " bs=4096 skip=1 count=1 iflag=direct status=none"
+	block    = " bs=4096 skip=1 count=2 iflag=direct status=none"
 	enterOld = "mdadm /dev/md_system --add-spare /dev/dm-1"
 	failed   = "monad-disks: a disk stays out for a failure, which is named above\n"
 	foreign  = "it stays out: its superblock is not that of a mirror, or is broken"
@@ -449,7 +449,7 @@ func TestReturnLeavesOutASpareWhoseCopyMayHaveBeenCut(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			returned, steps := away(), slices.Concat(first, whole)
+			returned, steps := besideLaterNumbers(), slices.Concat(first, whole)
 			said := returned.prints[test.at]
 			returned.prints[test.at] = strings.Replace(said, test.old, test.now, 1)
 			if test.at == asks {
