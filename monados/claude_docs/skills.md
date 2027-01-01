@@ -109,7 +109,7 @@ When the run stops on "not ready", the next step is what unblocks it.
 | `/consegna` | 6 | 1 | 0 | 2026-12-31: 90 of 284 pull requests spoke of an "owner"; a line |
 | all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
 | `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
-| `/implementa` | 1 | 43 | 0 | 2027-01-01: #538 showed 31 MiB of chronyd after the merge alone; tested |
+| `/implementa` | 1 | 45 | 0 | 2027-01-01: #583 moved a guide step that a machine types; tested |
 | `/sre-indaga` | 0 | 1 | 0 | 2026-12-30: its cure broke three tests; tested |
 | `/progetta` | 0 | 2 | 0 | 2026-12-29: #428, a limit of 60 s inside one of 90 (#460); a checklist line |
 | `/devops-analizza` | 1 | 1 | 0 | 2026-12-26: Checks measured in minutes, not memory; a limit, no line |

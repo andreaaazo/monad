@@ -69,6 +69,10 @@ const movedFormat = `
 If the disks moved to another PC, its firmware lacks their keys. Before the reboot, run:
 installer enroll %s`
 
+const keylessFormat = `
+Neither this ISO nor %[1]s of the server has %[2]s: the new version opens no
+secret, until your folder has that file and you update the server.`
+
 var (
 	errNoFiles = errors.New("neither this ISO nor the disks have the files of this host: build" +
 		" the one of this host, iso-NAME, in the folder that has them")
@@ -135,27 +139,24 @@ func (todo *job) readServer(ctx context.Context) error {
 
 func (todo *job) takeHost(context.Context) error {
 	host := path.Join(hostsFolder, todo.host)
+	told := "\nThe files of " + todo.host + " are those of this ISO."
 	_, statErr := todo.repository.Stat(path.Join(host, hostFile))
-	if statErr == nil {
-		return todo.person.Say("\nThe files of " + todo.host + " are those of this ISO.")
-	}
-	if !errors.Is(statErr, fs.ErrNotExist) {
+	if errors.Is(statErr, fs.ErrNotExist) {
+		told = "\nThis ISO has no files of " + todo.host + ": those of its last version are used."
+		if carryErr := todo.takeCarried(); carryErr != nil {
+			return errors.Join(errNoFiles, carryErr)
+		}
+		if _, missErr := todo.repository.Stat(path.Join(host, hostFile)); missErr != nil {
+			return errors.Join(errNoFiles, missErr)
+		}
+	} else if statErr != nil {
 		return statErr
 	}
-
-	if carryErr := todo.takeCarried(); carryErr != nil {
-		return errors.Join(errNoFiles, carryErr)
-	}
-	if _, missErr := todo.repository.Stat(path.Join(host, hostFile)); missErr != nil {
-		return errors.Join(errNoFiles, missErr)
-	}
-	if keyErr := todo.takeKey(path.Join(host, keyFile)); keyErr != nil {
-		return keyErr
+	if sayErr := todo.person.Say(told); sayErr != nil {
+		return sayErr
 	}
 
-	return todo.person.Say(
-		"\nThis ISO has no files of " + todo.host + ": those of its last version are used.",
-	)
+	return todo.takeKey(path.Join(host, keyFile))
 }
 
 // takeCarried takes the files of the host and its secrets, which the last version on the disks was
@@ -192,17 +193,20 @@ func (todo *job) takeLinked(carried fs.FS) fs.WalkDirFunc {
 	}
 }
 
-// takeKey takes the public key that the installation left: the first version was built before it.
+// takeKey takes the public key that the installation left, of the private one beside it: the first
+// version was built before it, and the ISO may hold none, or the one of an installation before.
 func (todo *job) takeKey(name string) error {
-	if _, statErr := todo.repository.Stat(name); !errors.Is(statErr, fs.ErrNotExist) {
-		return statErr
+	left := todo.image.Installed.Repository
+	takeErr := todo.copyFrom(path.Join(left, name), name)
+	if !errors.Is(takeErr, fs.ErrNotExist) {
+		return takeErr
 	}
-	takeErr := todo.copyFrom(path.Join(todo.image.Installed.Repository, name), name)
-	if errors.Is(takeErr, fs.ErrNotExist) {
-		return nil
+	_, statErr := todo.repository.Stat(name)
+	if errors.Is(statErr, fs.ErrNotExist) {
+		return todo.person.Say(fmt.Sprintf(keylessFormat, left, name))
 	}
 
-	return takeErr
+	return statErr
 }
 
 func (todo *job) copyFrom(place, name string) error {
