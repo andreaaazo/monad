@@ -49,8 +49,8 @@ func bounded(ctx context.Context, git *command.Command, change string, largest i
 		ctx,
 		nil,
 		"rev-list",
-		"--objects",
-		"--no-object-names",
+		allObjects,
+		noNames,
 		change,
 	)
 	if err != nil {
