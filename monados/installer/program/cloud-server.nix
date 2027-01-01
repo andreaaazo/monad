@@ -6,7 +6,6 @@
   btrfs-progs,
   cryptsetup,
   folder ? "/run/monados-cloud",
-  gnupg,
   installer,
   lib,
   mdadm,
@@ -23,9 +22,9 @@ writeShellApplication {
   name = "cloud-server";
   runtimeInputs = [
     installer.age
+    installer.gnupg
     btrfs-progs
     cryptsetup
-    gnupg
     mdadm
     mkpasswd
     sbctl

@@ -592,7 +592,7 @@ step_image() {
     signed=${signed##*$'\n'}
   else
     # shellcheck disable=SC2086 # MONAD_GRUB_MODULES is a list of module names, split on purpose.
-    grub-mkimage --format=x86_64-efi --output="${image}" --prefix=/grub \
+    grub-mkimage --directory="${MONAD_GRUB}" --format=x86_64-efi --output="${image}" --prefix=/grub \
       --config="${MONAD_GRUB_FILES}/early.cfg" --pubkey="${keys}/grub.pub" \
       --disable-shim-lock ${MONAD_GRUB_MODULES} \
       || die "${EX_SOFTWARE}" "grub-mkimage could not build GRUB's image"

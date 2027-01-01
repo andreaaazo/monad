@@ -87,6 +87,19 @@
   1 image
   END
 
+  cp --archive "$keys" "$TMPDIR/bad-keys"
+  truncate --size=100 "$TMPDIR"/bad-keys/gnupg/private-keys-v1.d/*.key
+  unsigned=$(copy unsigned)
+  install_grub "$unsigned" 2 remove
+  status=0
+  "$first_seal" --esp "$unsigned" --keys "$TMPDIR/bad-keys" --store "$store" \
+    --bootspec "$store/v2.json" files commit slot 2>/dev/null || status=$?
+  if ((status != 70)); then
+    echo "a damaged key of GnuPG: exited $status, not 70" >&2
+    exit 1
+  fi
+  expect "$unsigned" 1 "a damaged key of GnuPG"
+
   newest=$(copy newest "$two")
   truncate --size=100 "$newest/monados/b/initrd"
   seal "$first_seal" "$newest" 3 slot

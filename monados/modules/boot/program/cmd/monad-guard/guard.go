@@ -59,6 +59,7 @@ type machine struct {
 	say     func(message string)
 	restart func() error
 	force   func()
+	rest    func(pause time.Duration)
 	end     func(process string) error
 	run     func(version string, limit time.Duration) error
 	base    string
@@ -271,7 +272,7 @@ func (server *machine) wait(
 	written, rested, pause := time.Now(), time.Now(), interval
 
 	for {
-		time.Sleep(pause)
+		server.rest(pause)
 
 		lock, free := server.lock()
 
