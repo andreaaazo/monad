@@ -8,59 +8,60 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Budget: 1500 words (the manager session, by delegation, 2027-01-01)
 - Skill: /security-analizza
-- Commit: `312be0a7`.
+- Commit: `312be0a7`; what closed each finding, at `7deb15486`.
 
 ## Summary
 
-- Nothing known enters a server from the Internet or the house: one TCP port, by key alone.
-- The folder does not hold yet: a PC evaluates unasked what others wrote, and nobody says who changed a reader.
-- On a workstation a program of the person becomes `root`, in `stable` too.
-- No real machine runs it; 64 commits since 31 December.
-- Worth the most: 1 to 3.
+- Nothing known enters a server from outside: one TCP port, by key alone.
+- The folder did not hold: a PC evaluated unasked what others wrote, and nobody said who changed a reader.
+- On a workstation a program of the person became `root`.
+- All of it is closed in `main`, but four in "Next".
+- No real machine ran it; 64 commits since 31 December. Worth the most: 1 to 3.
 
 ## Surface
 
-- Internet, to the cloud: TCP 22, ping. Two accounts since #583: the person, and `monad-folder`, by SFTP alone, for each PC.
+- Internet, to the cloud: TCP 22, ping. Two accounts: the person, and `monad-folder`, by SFTP alone, for each PC.
 - House, to a server: the same, by cable. Each machine: UDP 546 from its link.
 - Workstation, with another device: UDP 51820 from its link, SSH in that tunnel, UDP 51821 at `let-in`.
-- As `root`, over the person's home: `nh clean`; impermanence's script and tmpfiles, at a start and a switch.
+- As `root`, over the person's home: impermanence's script and tmpfiles, at a start and a switch.
 - As the person, each minute: Nix on what other devices wrote.
 - At rest: LUKS2; the folder in clear on each PC and its Nix store, sealed elsewhere.
-- Trusted: `cache.nixos.org`, `stable`, each device of the folder.
+- Trusted: `cache.nixos.org`, `stable`, each device.
 
 ## Threat model
 
-Assets: data, `root`, keys, what starts, who the owner is. By rank: control; missing.
+Assets: data, `root`, keys, what starts, who the owner is. By rank: control; missing then, by its proposal.
 
 1. A device of the folder, stolen and not out yet: its signature, the owner's `nh os switch`; 1, 3.
 2. A program of the person wants `root`: the password of `sudo`; 2.
 3. A server that someone got into gives files to the PC: none; 4.
-4. A thief of a PC switched off: LUKS, by a passphrase of any length; Next.
+4. A thief of a PC switched off: LUKS; a floor for its passphrase, closed.
 5. A lost key after a mend: older versions go; 5.
 6. Who listens on a strange Wi-Fi: hidden MAC; Next.
 7. Who moves `stable`, the cache or the owner's GitHub is `root` everywhere: one app, one key; `/devops-analizza`.
 8. The Internet against SSH: keys alone; none. The provider: accepted, ADR 0231.
+9. Who delays the time servers' answers, with no key: closed since.
 
 ## Scorecard
 
-CIS Debian 13 1.0.0, as read on 30 December. Second level: `2026-12-31-the-start-by-bios-the-addresses-and-the-growth.md`.
+CIS Debian 13 1.0.0, as read on 30 December. Second level: `2026-12-31-the-start-by-bios-the-addresses-and-the-growth.md`. The cures are not weighed.
 
 | Dimension | Level | Evidence |
 | --- | --- | --- |
 | Surface | 3/2 | every socket evaluated; `649ce6ae` closed DHCP |
 | Authentication | 3/3 | keys alone |
-| Access | 2/3 | 2; `repair.go:284` |
+| Access | 2/3 | 2, 5 |
 | Input | 2/3 | 1, 4 |
 | Data | 2/3 | 3; no floor for a passphrase |
 | Keys | 2/2 | none in a log or an argument |
 | Supply chain | 2/2 | window |
-| Privacy | 2/3 | `carry.go` |
-| Detect | 1/1 | `judged.go:69` names nobody |
+| Privacy | 2/3 | Next |
+| Detect | 1/1 | the notice before a switch named nobody |
 | Systems | 2/2, user's decision | the first sector, by BIOS |
 
-Exposure window: nixpkgs 1.6 days old in today's release, 13 before. From a merge there to our release a fix waits 6.9 days at the median, 14.6 at worst; from upstream up to 38.
+Exposure window: from a merge in nixpkgs to our release a fix waits 6.9 days at the median, 14.6 at worst; from upstream up to 38.
 
-Open and reached: BlueZ 5.87, `root` on a workstation, by a paired device; OpenSSH 10.6p2, a login name.
+Advisories reached: BlueZ 5.87, by a paired device, mended in #651; one open, in nixpkgs.
 
 ## Proposals
 
@@ -76,55 +77,65 @@ Scores, 0 to 2: risk removed (weight 4), design characteristics (2), essential (
 
 ### 1. Judge a folder that sees nothing else
 
-- An input that the lock lacks, `path:/persist/home/<person>/.ssh`, is read and sent out by every other PC, nobody typing (reproduced).
-- `--no-update-lock-file` in `judge.go:65` and `data.go:69`. And each unit that opens what came sees the folder alone, with process numbers of its own: `/proc/<pid>/root` leads around it (reproduced).
-- Runner-up, the flag alone: Nix refuses once the file is in the store. Wrong if the list misses a place.
-- Loses: an input typed by hand waits for `nh os switch`. Test: canaries in the machine test. M.
+- In `main`: #614, #728.
+- An input that the lock lacks, as a key of the person, was read and sent out by every other PC, nobody typing (reproduced).
+- `--no-update-lock-file` for each evaluation, and each unit that opens what came sees the folder alone, with process numbers of its own.
+- Runner-up, the flag alone: Nix refuses once the file is in the store.
+- Loses: an input typed by hand waits for `nh os switch`. M.
 
 ### 2. Give the person the last folder of a kept home, never its parents
 
-- A link in place of `/persist/home/<person>/.ssh`: the bind at a start, impermanence's script at a switch, give the person a folder of `root` (reproduced).
-- Parents under `/persist/home` are of `root`; our slice binds those folders, by the open folder and not its name, without that script (tried).
-- Runner-up, a look for links: a program changes them after it. Wrong if something else writes in those parents: none found.
-- `modules/persistence/`. Test: the machine, a start and a switch. M.
+- In `main`: #659.
+- Through a link the person got a folder of `root`, at a start and at a switch (reproduced).
+- Parents under `/persist/home` are of `root`; our slice binds those folders by the open folder, not its name (tried).
+- Runner-up, a look for links: a program changes them after it. M.
 
 ### 3. Say who changed a reader, and whose copy comes back
 
-- `opens` changed alone in the file of the stick: each later copy opens for the thief alone, and is called whole. `restore` takes what a stolen PC left on a server as the newest (reproduced).
-- `came.go` names each change of a key or an address, and by whom; the stick carries its public half, and asks the passphrase when it differs. `restore` asks whether someone else may have had a device that signed since: on a yes, or no answer, it takes the stick's copy, and says what stays on the servers.
-- Runner-up, each PC remembers the half it proved: a new one does not. Both yield to a program of the person.
-- One-way, the stick's format, before the first stick. Loses, on a yes, the changes since the last plug. Tests: Python, Go. M.
+- In `main`: #774, #689 with a hash of the half (ADR 0265), #678 and #700 with a question that names no device (ADR 0272).
+- `opens` changed alone in the file of the stick: each later copy opened for the thief alone. `restore` took what a stolen PC left on a server as the newest (reproduced).
+- `came.go` names each change of a key or an address, and by whom; the stick asks the passphrase when its half differs. `restore` asks whether someone else may have had a PC: on a yes, or no answer, it takes the stick's copy, and says what stays on the servers.
+- Runner-up, each PC remembers the half it proved: a new one does not.
+- One-way, the stick's format, before the first stick. Loses, on a yes, what came since the last plug. M.
 
 ### 4. Bring nothing from a server that decides for others
 
-- The guide takes `flake.lock`, `hosts/` and `people/` from a server. A lock whose `locked` is false brings its code to every machine, Nix silent (reproduced).
-- The lock from the signed history, a release's tag or a commit of one's own fork. Of the rest `hosts/<host>/` alone, after the server restarts. ADR 0225 changes.
+- In `main`: #643.
+- The guide took `flake.lock`, `hosts/` and `people/` from a server. A false lock brought its code to every machine (reproduced).
+- The lock from the signed history, a release's tag or a commit of one's own fork; of the rest `hosts/<host>/` alone, after a restart.
 - Runner-up, compare the address by eye: it proves nothing.
-- Test: `update-cut`, `test_lost_pc.py`. S, before the first server.
+- S, before the first server.
 
 ### 5. Let a mend know the keys of the folder's devices
 
-- Each mend calls every PC's key lost, says falsely that it enters no more, and deletes each older version (a red test).
+- In `main`: #639.
+- Each mend called every PC's key lost, and deleted each older version (a red test).
 - The plan gives `monad.folder.signers`, and the screen names them; one put out leaves.
-- Runner-up, leave that account out: unnamed.
-- Test: Go; a device in the machine tests. S, before the first server.
+- Runner-up, leave that account out: unnamed. S, before the first server.
 
 ## Next
 
-Before the next release, with 1 to 5:
+Closed in `main`:
 
-- A private key from a bad device stops a put-out on its way: `take.go`, `fits`.
-- put-out types a server's password where the lost key wrote `~/.bashrc`, and asks to judge a changed `flake.lock`: GitHub serves any pull request's commit under our name.
+| Finding | By |
+| --- | --- |
+| A private key from a bad device stopped a put-out | #634 |
+| put-out typed a password where the lost key wrote, and had the owner judge a lock | #622, #762 |
+| The passphrase of a disk had no floor; nothing said how to change one that somebody saw | #731, #652 |
+| The notice before `nh os switch` named no device and no file | #682 |
+| The guide: a lost PC kept the provider's page, a lost stick had no step | #643, #729 |
+| The last login of a server went at a start | #767 |
+| A switch could be held by anyone; `retire` ran before `confirm`, and did not say what it left | #606, #668, #637, #874 |
 
-Before the first workstation: a passphrase of one letter passes; BlueZ 5.88. Before the first cloud server: OpenSSH 10.7.
+Not seen by this audit, and closed since:
 
-- The notice before `nh os switch` names no device and no file.
-- The guide: a lost PC keeps the provider's page; a lost stick has no step.
-- A laptop calls servers from any network: `carry.go`.
-- The stick of the ISO holds the servers' addresses: `data.nix:24`.
-- `wtmp` has no limit; `lastlog2-import` may hide sshd's last login.
-- No step changes a password that somebody saw; `docs/options.md` names the person alone.
-- `nh clean`, the lock of a switch, `retire` before `confirm`, `gcroots/auto`: `modules/nix/`, `modules/boot/`.
+- The clock: who only delays the answers moved it by minutes, now by seconds (ADR 0283); in the cloud it steps past 30 (ADR 0282).
+- The format closes and wipes only the disks to erase: #878, ADR 0284.
+- A put-out that nobody reads stops before its next yes, #875; a copy of the folder stays within a server's limit, #885.
+
+Open, each with its owner: one in `modules/nix/`, one in `modules/persistence/`, one in `modules/folder/`, one in nixpkgs.
+
+Accepted, and said by the guide: the ISO holds the servers' addresses.
 
 ## Already the best
 
@@ -136,15 +147,15 @@ Gains that keep their guarantee: one file of authorities, no Perl, the copy from
 
 ## To decide
 
-Answered by the manager session, on the user's delegation.
+By the manager session, on the user's delegation.
 
-1. 1 to 5 as chosen? Yes; no release before 1 to 5.
-2. A simpler rule of who may write, 1,800 lines fewer? Yes, if 1 is in, the signer is in by every parent, later work of one put out waits for a yes, and the notice names it.
-3. In `checklist.md`, "Security": "What another device or server wrote is hostile until a person says yes: name each program that reads, evaluates or follows it before that yes, its user, its network, and what else it can read." Accepted, written by a work of its own; case to seed: `4d7654f8`.
+1. 1 to 5 as chosen? Yes, before the release.
+2. A simpler rule of who may write, 1,800 lines fewer? Yes, with four conditions, after the release.
+3. A line for "Security" of `checklist.md`, on what another device or server wrote? Yes, by a work of its own; case to seed: `4d7654f8`.
 
 ## Independent critique
 
-- Level: normal, because it is an audit with a focus.
+- Level: normal, because it is an audit with a focus. It read the audit, not the lines on what closed it.
 - Critic: `.claude/agents/critic.md`. Before it, nine readers, one for each flow: each finding here was rerun or read on both sides by the author.
 - Count: 16 findings, three of them in the rebuttal: 16 accepted, 0 rejected, 0 to decide; 1 withdrawn after the rebuttal. Cost: 272746 tokens, 14 minutes.
 
@@ -265,6 +276,6 @@ What it kept of 1, and the three new faults, went into 3 and 4 after this round,
 
 ## Sources
 
-Today: systemd 262.2, Nix 2.35.6, util-linux 2.42.4, nh 4.5.2, OpenSSH 10.6p2 and 10.7p2, BlueZ 5.87, chrony 4.9, cryptsetup 2.8.9, impermanence, disko, nixpkgs `0a961f2b`; advisories of GitHub and NVD.
+Today: systemd 262.2, Nix 2.35.6, util-linux 2.42.4, nh 4.5.2, OpenSSH 10.6p2, BlueZ 5.87, chrony 4.9, cryptsetup 2.8.9, impermanence, disko, nixpkgs `0a961f2b`; advisories of GitHub and NVD.
 
 Not verified: a real machine, provider, Wi-Fi or stick; the units under systemd; NVIDIA, Mesa, polkit, libarchive; CIS, not read again.
