@@ -16,7 +16,8 @@ which depends on `lib` only.
 | --- | --- |
 | `host/default.nix` | the option `monad.host`, a closed submodule, and the two assertions that read it |
 | `host/redact.nix` | the fields of a report of nixos-facter that may be public, and the filter that keeps only those |
-| `host/tests.nix` | its unit tests (`claude_docs/code/tests.md`) |
+| `person/default.nix` | the option `monad.people`, and the assertion that reads it |
+| `{host,person}/tests.nix` | their unit tests (`claude_docs/code/tests.md`) |
 
 ## What the contract holds
 
@@ -73,8 +74,7 @@ which depends on `lib` only.
   `facter.json`, before the commit of an install.
 - The installer applies it to every report it writes, and so does the command of
   `claude_docs/code/hosts.md` by hand. A second assertion refuses a report that the rule
-  would still change, so `task check` fails however the file was written: run it before a
-  push, since in CI the report is already public.
+  would still change, however the file was written.
 - Nothing that NixOS or monados reads is dropped: the toplevel of vader is the same (trial).
 - The filter is a workaround (principle 8): the pinned nixos-facter has no option for it.
   Rejected: a filter in jq, since the contract would need the rule twice. It goes
