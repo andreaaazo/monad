@@ -50,10 +50,14 @@ for pair in itertools.cycle(pairs):
 """
 
 ECHO = 4660
+FAMILIES = ("Icmp", "Icmp6")
+FORWARD = (
+    "sysctl --write net.ipv4.ip_forward={0} net.ipv6.conf.all.forwarding={0}"
+)
 
 FORGE = """
 import socket, struct, sys
-liar, server, victim, router, echo = sys.argv[1:]
+liar, server, victim, router, target, echo = sys.argv[1:]
 six = ":" in server
 family = socket.AF_INET6 if six else socket.AF_INET
 packed = lambda address: socket.inet_pton(family, address)
@@ -78,12 +82,15 @@ def send(source, message):
     raw.bind(source)
     raw.sendto(summed, (server, 0))
 if six:
-    card = socket.if_nametoindex("eth1")
+    source = (router, 0, 0, socket.if_nametoindex("eth1"))
     redirect = (
-        bytes.fromhex("8900000000000000") + packed(router) + packed(victim)
+        bytes.fromhex("8900000000000000") + packed(target) + packed(victim)
         + bytes.fromhex("0407000000000000") + quoted
     )
-    send((router, 0, 0, card), redirect)
+else:
+    source = (router, 0)
+    redirect = bytes.fromhex("05010000") + packed(target) + quoted
+send(source, redirect)
 send((liar, 0), bytes.fromhex(too_big) + quoted)
 """
 
@@ -113,6 +120,7 @@ class Clients:
     card: Sequence[str]
     visitor: Sequence[str]
     far: Sequence[str]
+    beyond: Sequence[str]
     crowd: Sequence[str]
 
 
@@ -267,25 +275,68 @@ def reach_by(
         )
 
 
+def way_to(victim: str, card: str) -> str:
+    return f"ip -oneline route get {victim} oif {card}"
+
+
 def forge(
-    server: QemuMachine, other: QemuMachine, card: str, liar: str, victim: str
-) -> None:
-    here = addresses_of(server, card)[":" in victim]
+    server: QemuMachine, clients: Clients, card: str, liar: str, victim: str
+) -> list[str]:
+    other = clients.machine
+    ipv4, ipv6 = addresses_of(server, card)
+    here, router, target = (
+        (ipv6, link_address(other), victim)
+        if ":" in victim
+        else (ipv4, clients.router[0], clients.near[0])
+    )
     reach_by(card, server, other, [here])
+    server.succeed(f"ping -c 1 -W 3 -I {card} {clients.near[0]}")
     server.succeed(
         f"ping -e {ECHO} -I {card} {victim} >/run/ping & echo $! >/run/pinging"
     )
     server.wait_until_succeeds("grep -q time= /run/ping", timeout=WAIT)
-    router = link_address(other)
+    hops = re.findall(r" via \S+ ", server.succeed(way_to(victim, card)))
     other.succeed(
-        f"python3 -c '{FORGE}' {liar} {here} {victim} {router} {ECHO}"
+        f"python3 -c '{FORGE}' {liar} {here} {victim} {router} {target} {ECHO}"
     )
-    server.wait_until_succeeds(
-        f"ip route get {victim} oif {card} | grep -q 'mtu 1280'", timeout=WAIT
-    )
-    if ":" in victim:
-        server.succeed("grep -qP 'Icmp6InRedirects\\s+[1-9]' /proc/net/snmp6")
+    return hops
+
+
+def expect_unmoved(
+    server: QemuMachine, clients: Clients, card: str, liar: str, victim: str
+) -> None:
+    hops = forge(server, clients, card, liar, victim)
+    way = way_to(victim, card)
+    server.wait_until_succeeds(f"{way} | grep -q 'mtu 1280'", timeout=WAIT)
+    found = re.findall(r" via \S+ ", server.succeed(way))
+    expect(f"the first hop to {victim}", found, hops)
     server.succeed("kill $(cat /run/pinging)")
+
+
+def expect_moved(server: QemuMachine, clients: Clients, victim: str) -> None:
+    (hop,) = forge(server, clients, "eth1", victim, victim)
+    server.wait_until_succeeds(
+        f"{way_to(victim, 'eth1')} | grep -qv '{hop}'", timeout=WAIT
+    )
+    server.succeed("kill $(cat /run/pinging)")
+
+
+def redirects_sent(server: QemuMachine, clients: Clients) -> list[bool]:
+    other = clients.machine
+    here = addresses_of(server)
+    counts = [
+        f"nstat --ignore --zeros --noupdate {family}InRedirects"
+        " | awk '/InRedirects/ { print $2 }'"
+        for family in FAMILIES
+    ]
+    before = [int(other.succeed(count)) for count in counts]
+    for card in CABLES:
+        reach_by(card, server, other, here)
+        for address, beyond in zip(here, clients.beyond, strict=True):
+            other.succeed(f"ip route replace {beyond} via {address} dev eth1")
+            other.fail(f"ping -c 1 -W 1 {beyond}")
+    after = [int(other.succeed(count)) for count in counts]
+    return [one < another for one, another in zip(before, after, strict=True)]
 
 
 def expect_nothing_back_to_a_liar(
@@ -310,7 +361,7 @@ def expect_only_the_cables(
     for card in CABLES:
         for victims in (clients.far, clients.near):
             for liar, victim in zip(clients.far, victims, strict=True):
-                forge(server, clients.machine, card, liar, victim)
+                expect_unmoved(server, clients, card, liar, victim)
     expect_only_the_near(clients, here)
 
 
@@ -465,6 +516,25 @@ def expect_in_with_no_network(server: QemuMachine, clients: Clients) -> None:
     other.succeed("systemctl start systemd-networkd.service")
 
 
+def expect_only_the_firewall_stops_redirects(
+    server: QemuMachine, clients: Clients
+) -> None:
+    taken = "ip -6 route show table all proto redirect | grep ."
+    for far in clients.far:
+        expect_unmoved(server, clients, "eth1", far, far)
+    server.succeed(FORWARD.format(1))
+    sent = redirects_sent(server, clients)
+    expect("sent, by family", sent, [False, False])
+    server.fail(taken)
+    server.succeed("nft delete table inet redirects")
+    sent = redirects_sent(server, clients)
+    expect("sent with no rule, by family", sent, [True, True])
+    server.succeed(FORWARD.format(0))
+    for far in clients.far:
+        expect_moved(server, clients, far)
+    server.wait_until_succeeds(taken, timeout=WAIT)
+
+
 def expect_a_journal_of_90_days(server: QemuMachine, person: str) -> None:
     read = f"runuser -u {person} -- journalctl --quiet --grep"
     server.succeed(f"runuser -u {person} -- logger the-first-line")
@@ -510,4 +580,7 @@ def main(server: QemuMachine, clients: Clients) -> None:
 
     server.succeed(SWITCH.format(""))
     expect_only_the_near(clients, addresses_of(server))
+
+    server.succeed(SWITCH.format("/specialisation/cloud"))
+    expect_only_the_firewall_stops_redirects(server, clients)
     expect_a_journal_of_90_days(server, clients.person)
