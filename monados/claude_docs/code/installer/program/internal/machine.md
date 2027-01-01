@@ -34,7 +34,7 @@ installer: not read is never "there is none".
 - `Holds` names each file system and its label, for the screen before the erase. The label is quoted
   as Go does: one with control characters cannot write on that screen. LUKS and dm-integrity are
   "locked files" (`Locks`).
-- `Sets` says which sets of disks it is part of, so that none is broken by erasing one disk: btrfs,
+- `Members` says which sets of disks it is part of, so that none is broken by erasing one disk: btrfs,
   ZFS and RAID by their UUID, LVM by its group, which `pvs` alone knows. One with no UUID, as the RAID
   of a firmware, counts as one set with every other of its kind: rather one refusal too many.
 - A volume of LVM that `pvs` does not name stops the installer.

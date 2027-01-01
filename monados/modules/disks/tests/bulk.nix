@@ -12,6 +12,7 @@
   machine,
   mounts,
   without,
+  withoutThePerson,
   ...
 }:
 let
@@ -188,6 +189,8 @@ in
         "compress=zstd:1"
         "nosuid"
         "nodev"
+        "X-mount.owner=1000"
+        "X-mount.group=100"
         "subvol=@models"
       ];
       "/persist/vms" = [
@@ -195,6 +198,8 @@ in
         "compress=zstd:1"
         "nosuid"
         "nodev"
+        "X-mount.owner=1000"
+        "X-mount.group=100"
         "subvol=@vms"
       ];
       "/persist/bulk/data" = [
@@ -202,11 +207,30 @@ in
         "autodefrag"
         "nosuid"
         "nodev"
+        "X-mount.owner=1000"
+        "X-mount.group=100"
         "nofail"
         "x-systemd.after=systemd-cryptsetup@bulk.service"
         "subvol=@data"
       ];
     };
+  };
+
+  testLeavesTheDataFoldersToRootWithoutThePerson = {
+    expr =
+      (machine {
+        host = disks { inherit bulk; };
+        settings = withoutThePerson;
+      }).config.fileSystems."/persist/bulk/data".options;
+    expected = [
+      "noatime"
+      "autodefrag"
+      "nosuid"
+      "nodev"
+      "nofail"
+      "x-systemd.after=systemd-cryptsetup@bulk.service"
+      "subvol=@data"
+    ];
   };
 
   testNeverWaitsForTheBulkDisk = {

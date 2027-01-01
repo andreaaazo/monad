@@ -24,8 +24,7 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
 ## At rest
 
 - `task bench:server`: `modules/boot/vm-test/wide.nix`, installed and started (`start_whole` of `wide.py`), beside a
-  plain NixOS; the only benchmark that runs the whole role.
-- A benchmark and not `test:host`, which has no plain NixOS beside it, and measures nothing at rest.
+  plain NixOS; the only benchmark of the whole role.
 - The plain one has no encryption and no copy, where the spec gives it those of disko: stricter for us, and simple.
 - Limits: 1% of one core; plain NixOS's and 10%, once the two are apart and by 0.2% of a core at least; 256 MiB beyond
   it on any machine, so 136 here: the table of zram takes 8 MiB at 2 GiB, and 128 from 32 GiB up.
@@ -33,6 +32,9 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
   one machine alone differ by 0.07. It still sees 0.2% more, almost what plain NixOS takes whole.
 - Both read the time from the processor (`tsc`), as a real machine: nixpkgs gives its tests `acpi_pm`, slow to read, and
   the gap was over twice as wide with it (trial). The five processors seen in CI have `tsc`; without it the run stops.
+- It starts once the server is whole, so both rest from the same moment.
+- **It does not see** what a program holds once a name resolves, as 31 MiB of chronyd until #538, nor `nix-leftovers`, off where
+  the store is the PC's (`tests/nodes.nix`).
 - The processor from `/proc/schedstat`: the time each processor ran a task, in nanoseconds. `/proc/stat` counts by the
   tick, and misses what is shorter.
 - The memory in use: `MemTotal` less `MemAvailable` and less the free pages each processor keeps (`count:` of
@@ -73,6 +75,6 @@ Left out, as it answers no threat:
 ## Open points
 
 - The spec gives the plain NixOS the encryption and the copies of disko: the gap would then be that of the slices alone,
-  not also of LUKS, md and seven more disks, and both limits would say more. A work of its own; the noise stays.
+  not also of LUKS, md and seven more disks, and both limits would say more.
 - `monad-guard` looks each second at what runs, most of the gap of the processor in the trial; alone on a real machine,
-  under 0.03% of a core (trial): not worth a change of what brings a server back.
+  under 0.03% of a core (trial): not worth a change.
