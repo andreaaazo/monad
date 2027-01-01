@@ -15,25 +15,26 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 | `builds.nix`, `builds-test.nix` | what `test:unit` builds, six longest first; a `*-test.nix` in no list, or a Go module no build tests whole, is red |
 | `default.nix` | a machine per role; `files`: each `tests.nix` and `tests/` |
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
-| `template.nix`, `test_template.py` | a folder's flake: what it gives |
+| `template.nix`, `test_template.py` | a folder's flake |
+| `test_cached.py` | what no cache has: `claude_docs/code/tests/cached.md` |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
-| `copies-test.nix` | each reduced copy of the repo for a machine holds what it needs |
-| `evaluated.nix` | `flake:check`'s tests alone, by `nodes.nix`'s rules |
-| `machine.nix`, `machine-test.nix` | builds a machine; where its kind goes |
+| `copies-test.nix` | each reduced copy of the repo holds what it needs |
+| `evaluated.nix` | `flake:check`'s tests, by `nodes.nix`'s rules |
+| `machine.nix`, `facter.json`, `machine-test.nix` | builds a machine; its kind |
 | `invented.nix` | nobody real (`claude_docs/code/hosts.md`) |
 | `imports.nix` | outside `flake-modules/`, four production `.nix` reach another part or their tests |
 | `keys.nix` | what may weaken a key (ADR 0143) |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
 | `programs-test.nix` | each program that ours call, or `installer/README.md` types, is there |
 | `pieces.nix` | each piece of a test is listed; its steps, each name once: `scripts/test/test_slice.py` |
-| `sizes.*`, `sizes-test.nix` | what a host may weigh, by its role (`claude_docs/code/tests/size.md`) |
+| `sizes.*`, `sizes-test.nix` | what a host may weigh: `claude_docs/code/tests/size.md` |
 | `typed.py`, `typed.exp` | who types a README's commands (`claude_docs/code/modules/boot/remote.md`), or enters a server |
 | `greetings.py`, `greetings-test.nix` | a login whose greeting dies (`claude_docs/code/modules/login.md`) |
 | `limited.nix`, `limited-test.nix`, `limits.nix`, `jobs.json` | the limit of each test in a machine: `claude_docs/code/tests/limits.md` |
 | `python.nix`, `python-test.nix` | a driver's Python files, types checked; `steps:check` does it with no machine |
 
-- A part's tests live beside it: `tests.nix` or `tests/`, `*-test.nix` with its `*-test/`, `*_test.go`,
+- A part's tests, beside it: `tests.nix` or `tests/`, `*-test.nix` with its `*-test/`, `*_test.go`,
   `test_*.py`.
 
 ## The levels
@@ -43,7 +44,7 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 | static | a linter's or parser's refusal, a stale file | the root `task check` (`claude_docs/topics/ci/checks.md`) | the PC, CI |
 | evaluation | an error, a failed assertion, a warning | `flake:check` | the PC, CI |
 | unit | a rule of ours | `test:unit` | the PC, CI |
-| virtual machine | what only a machine shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): `claude_docs/topics/release.md` |
+| virtual machine | what only it shows | `test:slice`, `test:host`, `test:iso` | CI only (ADR 0001): `claude_docs/topics/release.md` |
 
 ## Unit tests
 

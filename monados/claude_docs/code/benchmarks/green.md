@@ -19,8 +19,8 @@ Read it before you lean on a number; who changes a benchmark rewrites its row. A
 | `disks` | a workstation | B; `@vms` has no checksums, the default has | 14% | zstd, none of it on `@gaming`, `noatime`, `+C`, `autodefrag`, Adiantum and the queue of a laptop work | that the sector, `xxhash` or the queues of a SATA SSD do (its random writes: 1.04 to 1.37 of the default): lost, it stays green |
 | `disks-server` | a server at home | one table B, the others less (`claude_docs/code/modules/disks/benchmark.md`) | 18% | the programs are compressed; no loss is past its limit | that a gain is kept; the speed on a processor with no limits |
 | `memory` | both servers without a swap disk, a workstation with one | A, clean | 27% | zram keeps alive what is killed without it; zswap spares the disk | any wait, and zstd against lz4: the data of fio shrink alike |
-| `network` | by cable a cloud machine, and a server at home but for its `clients` | C | 43% | `tcp_wmem`, `bbr`, the power save, the scans and the privacy work | that the names leave encrypted: it reads the log of the near DNS alone |
-| `server` | a server at home at rest, by SSH and after a restart | C: plain also lacks clocks, DNS over TLS, swap and DHCP | 25%; by SSH not known yet | no work of 0.15% of a core was added, and its memory is within the limit | anything of SSH, a restart or how often a task ran: recorded, no limit; the memory of a real one (`claude_docs/code/roles/server.md`) |
+| `network` | by cable a cloud machine, and a server at home but for its `clients` | C | 43% | `tcp_wmem`, `bbr`, the power save, the scans and the privacy work; no name leaves by port 53 | that a name asked later, or by another port, is hidden |
+| `server` | a server at home at rest, by SSH and after a restart | C: plain also lacks clocks, DNS over TLS, swap and DHCP | 25%; by SSH not known yet | no work of 0.15% of a core was added, and its memory is within the limit | SSH, a restart, how often a task ran: no limit; the memory of a real one (`claude_docs/code/roles/server.md`) |
 
 ## What no benchmark measures
 

@@ -33,6 +33,7 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/tunnel"
 )
@@ -180,6 +181,70 @@ func TestADevicePutOutIsRefused(t *testing.T) {
 	}
 	if err := pcs[bed].Ask(t.Context()); err != nil || pcs[bed].asks() != nil {
 		t.Fatalf("a device alone asks for a visit: %v", err)
+	}
+}
+
+// TestWhoIsPutOutElsewhereIsHeardAlone is a device that the folder still has here: it gets nothing,
+// and what it gives is taken, as it may be the one that is right. Once the folder has another key
+// of it, it is another device.
+func TestWhoIsPutOutElsewhereIsHeardAlone(t *testing.T) {
+	t.Parallel()
+
+	pcs := house(t, desk, lap, bed)
+	shuts := place.Shut{lap: {By: map[string]string{bed: ""}, Key: pcs[desk].keyOf(lap)}}
+	if err := shuts.Keep(pcs[desk].State); err != nil {
+		t.Fatal(err)
+	}
+	pcs[lap].visits()
+	pcs[desk].visits()
+	if pcs[lap].has(desk) != "" || pcs[desk].has(lap) == "" || pcs[desk].has(bed) == "" {
+		t.Fatalf("lap has %q of desk, which has %q of lap and %q of bed", pcs[lap].has(desk),
+			pcs[desk].has(lap), pcs[desk].has(bed))
+	}
+	shuts[lap].Key = "another"
+	if err := shuts.Keep(pcs[desk].State); err != nil {
+		t.Fatal(err)
+	}
+	pcs[lap].visited(time.Hour, nil)
+	pcs[lap].visits()
+	if pcs[lap].has(desk) == "" {
+		t.Error("a device with another key is refused")
+	}
+}
+
+// TestAListThatDoesNotReadLetsNobodyIn is one that a disk tore: this machine still hears the
+// others, and its looks go on, or none would write it again.
+func TestAListThatDoesNotReadLetsNobodyIn(t *testing.T) {
+	t.Parallel()
+
+	pcs := house(t, desk, lap)
+	if err := os.WriteFile(filepath.Join(pcs[desk].State, "shut.json"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := pcs[desk].Hear(t.Context(), "", t.TempDir()); err == nil {
+		t.Error("it lets all in")
+	}
+	pcs[desk].visits()
+	if _, err := pcs[desk].Notices(t.Context()); err != nil || pcs[desk].has(lap) == "" {
+		t.Errorf("it has %q of lap: %v", pcs[desk].has(lap), err)
+	}
+}
+
+// TestWhoIsNotLetInIsVisitedMoreOften is a device that cannot come to say that it has news.
+func TestWhoIsNotLetInIsVisitedMoreOften(t *testing.T) {
+	t.Parallel()
+
+	one := house(t, desk, lap)[desk]
+	one.visits()
+	out := &place.Out{By: map[string]string{bed: ""}, Key: one.keyOf(lap)}
+	for _, shuts := range []place.Shut{nil, {lap: out}} {
+		if err := shuts.Keep(one.State); err != nil {
+			t.Fatal(err)
+		}
+		one.visited(11*time.Minute, nil)
+		if err := one.Ask(t.Context()); err != nil || (one.asks() != nil) != (shuts != nil) {
+			t.Errorf("with %v out it asks for %v: %v", shuts, one.asks(), err)
+		}
 	}
 }
 
@@ -551,9 +616,9 @@ func (part *part) meet(ctx context.Context) (*meet.Meet, error) {
 
 	return &meet.Meet{
 		Address: func(public string) string {
-			for _, place := range places() {
-				if place.meets == public {
-					return place.address
+			for _, where := range places() {
+				if where.meets == public {
+					return where.address
 				}
 			}
 
@@ -612,8 +677,8 @@ func (one *pc) calls(here ...string) {
 	}
 	for _, link := range links {
 		asked := &tunnel.Asked{Ups: link.Ups}
-		for _, place := range places() {
-			asked.Whom = append(asked.Whom, place.meets)
+		for _, where := range places() {
+			asked.Whom = append(asked.Whom, where.meets)
 		}
 		called.Links[link.Name] = asked
 	}
@@ -754,6 +819,18 @@ func (one *pc) keeps(file string, what any) {
 		one.tb.Fatal(err)
 	}
 	trial.Fill(one.tb, one.device.State, map[string]string{file: string(content)})
+}
+
+// keyOf is the key of a device, by what this one holds of it.
+func (one *pc) keyOf(name string) string {
+	one.tb.Helper()
+
+	other, err := device.Read(device.Place(name), []byte(one.device.Read(device.Place(name))))
+	if err != nil {
+		one.tb.Fatal(err)
+	}
+
+	return other.Key()
 }
 
 // links are the addresses that the kernel lists.

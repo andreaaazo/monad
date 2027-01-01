@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/arrival"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
@@ -46,8 +47,13 @@ type taking struct {
 	back string
 	from string
 	tip  string
-	some int
+	// Apart is each file that both wrote: ours stays, until the owner chooses.
+	apart []string
+	some  int
 }
+
+// says is whether a device is the one that gave this change.
+func (taking *taking) says(by string) bool { return by == taking.from }
 
 // gift is a state that the folder may get, and what signs it once it is taken: nothing, for
 // a change that another device signed.
@@ -131,9 +137,8 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 
 		return halts(stopped)
 	}
-	failed := look.came(ctx, taking.now.tips.Shared, change)
 	here, err := look.History.Here(ctx)
-	if err = errors.Join(failed, err); err != nil {
+	if err != nil {
 		return halts(err)
 	}
 
@@ -158,9 +163,8 @@ func (look *Look) comes(taking *taking, says string) {
 	}
 }
 
-// fits refuses a change with which a machine does not evaluate, that has not this machine,
-// that a newer monadOS wrote, with more devices than a person has, or with a link or a name, which
-// no
+// fits refuses a change with which a machine does not evaluate, that has not this machine, that
+// a newer monadOS wrote, with more devices than a person has, or with a link or a name, which no
 // device may give.
 func (look *Look) fits(ctx context.Context, seen *looked, from, next string) error {
 	strange, why, err := look.History.Strange(ctx, next)
@@ -273,13 +277,35 @@ func (look *Look) joined(
 	return look.join(ctx, held, taking, pick)
 }
 
-// passes is fits, of what is not too much.
+// passes is fits, of what is not too much, and has no file in the place of one that is too large to
+// leave here: nothing reads that one, to join or to keep it.
 func (look *Look) passes(ctx context.Context, seen *looked, from, next string) error {
 	if err := look.History.Weigh(ctx, next); err != nil {
 		return err
 	}
+	stays, err := look.History.Left(ctx)
+	if err != nil {
+		return err
+	}
+	files, err := look.History.Files(ctx, next)
+	if err != nil {
+		return err
+	}
+	for _, large := range stays.Large {
+		if slices.ContainsFunc(files, func(file string) bool {
+			return strings.HasPrefix(file+"/", large+"/") || strings.HasPrefix(large, file+"/")
+		}) {
+			return staysHere(from, large)
+		}
+	}
 
 	return look.fits(ctx, seen, from, next)
+}
+
+// staysHere refuses a change with a file in the place of a large one of here.
+func staysHere(from, large string) error {
+	return stays(notice.Broken, from, "it has a file where "+named(large)+
+		" is, which is too large for it. Move that one out of the folder")
 }
 
 // known is the key of each other device in a state, as a signature names it. Two with one
@@ -370,6 +396,22 @@ func (look *Look) next(ctx context.Context, taking *taking) (*gift, error) {
 	return look.joined(ctx, held, taking, pick)
 }
 
+// outs is what we heed of a change that cannot come whole, as one with which a machine does not
+// evaluate: who is in by it, and who is not. Who put a device out is heard whatever else they
+// wrote.
+func (look *Look) outs(ctx context.Context, taking *taking) (*gift, error) {
+	held, err := look.read(ctx, taking.now, taking.tip)
+	if err != nil {
+		return nil, err
+	}
+	pick, _, err := look.pick(ctx, held)
+	if err != nil || pick == "" || held.Last == "" {
+		return nil, err
+	}
+
+	return look.heeds(ctx, held, taking, pick)
+}
+
 // pick is the change to take, or none when there is none, and whether it waits until its maker
 // hears who is out.
 func (look *Look) pick(
@@ -377,6 +419,9 @@ func (look *Look) pick(
 	held *rights.Rights,
 ) (pick string, waits bool, err error) {
 	pick, err = held.Pick(ctx)
+	if err == nil && pick != "" {
+		err = look.History.Weigh(ctx, pick)
+	}
 	if err == nil && pick != "" {
 		waits, err = held.Late(ctx, pick)
 	}
@@ -440,11 +485,15 @@ func (look *Look) saysNobody(
 }
 
 // step brings in one change, and says whether there may be more. A commit by hand that the
-// machine does not keep yet goes first: nothing comes over it.
+// machine does not keep yet goes first: nothing comes over it, but who was put out elsewhere gets
+// nothing more from here.
 func (look *Look) step(ctx context.Context, taking *taking, next nexts) (bool, error) {
 	tips, err := look.History.Tips(ctx)
-	if err != nil || tips.Shared != "" && tips.Own != tips.Shared {
+	if err != nil {
 		return false, err
+	}
+	if tips.Shared != "" && tips.Own != tips.Shared {
+		return false, look.shuts(ctx, tips, taking)
 	}
 	here, err := look.History.Here(ctx)
 	if err != nil {
@@ -457,15 +506,28 @@ func (look *Look) step(ctx context.Context, taking *taking, next nexts) (bool, e
 	taking.now = now
 
 	gift, err := next(ctx, taking)
-	if err != nil || gift == nil {
-		return false, wrong(ctx, taking.from, err)
+	if err != nil {
+		return false, look.parted(ctx, taking, nil, wrong(ctx, taking.from, err))
 	}
 
-	if err = look.bring(ctx, taking, gift); errors.Is(err, errTyped) {
-		err = typed(taking.from, err)
-	}
+	return gift != nil, look.parted(ctx, taking, gift, look.brought(ctx, taking, gift))
+}
 
-	return true, err
+// brought brings in what there is, and with it, or when there is none, what the device said is in.
+func (look *Look) brought(ctx context.Context, taking *taking, gift *gift) error {
+	if gift != nil {
+		err := look.bring(ctx, taking, gift)
+		if errors.Is(err, errTyped) {
+			return typed(taking.from, err)
+		}
+		if err != nil {
+			return err
+		}
+		taking.apart = nil
+	}
+	look.forgets(taking.says)
+
+	return nil
 }
 
 // take brings in the newest change that counts, then again with what it now knows. A question
@@ -500,6 +562,22 @@ func (look *Look) take(
 		}
 		taking.side = history.Neither
 	}
+}
+
+// taken is take of all that a device gave. When that cannot come whole, who is out by it is out
+// here
+// all the same.
+func (look *Look) taken(
+	ctx context.Context,
+	taking *taking,
+) (stay []notice.Notice, came bool, err error) {
+	stay, came, err = look.take(ctx, taking, look.next)
+	if err != nil || len(stay) == 0 {
+		return stay, came, err
+	}
+	_, heard, err := look.take(ctx, taking, look.outs)
+
+	return stay, came || heard, err
 }
 
 // takes brings in what each other device gave, and says whether something came. One question of
