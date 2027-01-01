@@ -24,6 +24,7 @@ from steps import (
     opens,
     refused,
     replacing,
+    roomy,
     unhealthy,
     whole,
 )
@@ -161,6 +162,7 @@ def joined(
     )
     join(machine, scripts[1])
     healthy(machine)
+    roomy(machine)
     machine.shutdown()
 
     for image in (FIRST, RENEWED):
