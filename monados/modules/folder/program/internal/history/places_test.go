@@ -43,7 +43,7 @@ func TestWhatWasThereFirstHasItsPlaceAgain(t *testing.T) {
 	t.Parallel()
 
 	for _, taken := range []string{
-		"", "hosts~folder", "hosts~folder/a", "hosts~file", "hosts~file/a",
+		"", "hosts~as-a-folder", "hosts~as-a-folder/a", "hosts~as-a-file", "hosts~as-a-file/a",
 	} {
 		with := func(files map[string]string) map[string]string {
 			files["k"] = "k\n"
@@ -53,12 +53,12 @@ func TestWhatWasThereFirstHasItsPlaceAgain(t *testing.T) {
 
 			return files
 		}
-		folder, file := "hosts~folder/a", "hosts~file"
-		if strings.HasPrefix(taken, "hosts~folder") {
-			folder = "hosts~folder_1/a"
+		folder, file := "hosts~as-a-folder/a", "hosts~as-a-file"
+		if strings.HasPrefix(taken, "hosts~as-a-folder") {
+			folder = "hosts~as-a-folder_1/a"
 		}
-		if strings.HasPrefix(taken, "hosts~file") {
-			file = "hosts~file_1"
+		if strings.HasPrefix(taken, "hosts~as-a-file") {
+			file = "hosts~as-a-file_1"
 		}
 		from := meets(t, with(map[string]string{"hosts": "one\n"}))
 		void := from.makes(map[string]string{"hosts": "", "hosts/a": "a\n", "hosts/b": "b\n"})
@@ -81,6 +81,27 @@ func TestWhatWasThereFirstHasItsPlaceAgain(t *testing.T) {
 	}
 }
 
+// TestWhatIsTakenAwayComesBackUnderItsName is such a name that the owner had, which who is out took
+// away
+// together with the place: it is theirs again, and what came later has the next one.
+func TestWhatIsTakenAwayComesBackUnderItsName(t *testing.T) {
+	t.Parallel()
+
+	from := meets(t, map[string]string{"hosts/a": "a\n", "k": "k\n"})
+	owner := from.makes(map[string]string{"hosts~as-a-file": "of the owner\n"})
+	other := from.makes(map[string]string{"more": "more\n"})
+	void := from.makes(map[string]string{"hosts/a": "", "hosts": "one\n"}, owner)
+	from.files = map[string]string{"hosts": "one\n", "k": "k\n", "more": "more\n"}
+	for _, parents := range [][]string{{void}, {other, void}, {void, other}} {
+		mine := from.makes(map[string]string{"hosts": "min\n"}, parents...)
+		mine = from.makes(map[string]string{"hosts": "mine\n"}, mine)
+		from.is(from.without(mine, void), map[string]string{
+			"hosts/a": "a\n", "hosts~as-a-file": "of the owner\n",
+			"hosts~as-a-file_1": "mine\n", "k": "k\n", "more": "more\n",
+		})
+	}
+}
+
 // TestTwoAnswersThatWhoIsOutJoinedBothStay is the file kept on one device and the folder on the
 // other at
 // once, and a device that chose one of the two and is out: nobody else did, so both are there.
@@ -92,18 +113,18 @@ func TestTwoAnswersThatWhoIsOutJoinedBothStay(t *testing.T) {
 	asFolder := map[string]string{"hosts/a": "a\n"}
 	file, folder := from.makes(asFile), from.makes(asFolder)
 	one, other := from.makes(asFile, file, folder), from.makes(asFolder, folder, file)
-	asFolder["hosts~folder"] = "of the owner\n"
+	asFolder["hosts~as-a-folder"] = "of the owner\n"
 	other = from.makes(asFolder, other)
 	for _, tree := range []map[string]string{asFile, asFolder} {
 		void := from.makes(tree, one, other)
 		later := maps.Clone(tree)
 		later["more"] = "more\n"
 		from.is(from.without(from.makes(later, void), void), map[string]string{
-			"hosts":            "one\n",
-			"hosts~folder_1/a": "a\n",
-			"hosts~folder":     "of the owner\n",
-			"k":                "k\n",
-			"more":             "more\n",
+			"hosts":                 "one\n",
+			"hosts~as-a-folder_1/a": "a\n",
+			"hosts~as-a-folder":     "of the owner\n",
+			"k":                     "k\n",
+			"more":                  "more\n",
 		})
 	}
 }
