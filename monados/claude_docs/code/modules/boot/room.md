@@ -68,7 +68,7 @@ What starts today still starts (trials, the real programs in a small `/boot`):
 
 | Where the room ends | What the switch says | What is left |
 | --- | --- | --- |
-| a PC, the new kernel or initrd | `cannot copy`, `No space left on device` | the signed menu and both slots. The next switch takes the half copy away (`clear`), but a kernel whose initrd did not fit stays whole, one more at each try, and a smaller version may fail too: delete in `/boot/kernels` each file that `/boot/grub/grub.cfg` does not name |
+| a PC, the new kernel or initrd | `cannot copy`, `No space left on device` | the signed menu and both slots. The next switch takes the half copy away (`clear`), but a kernel whose initrd did not fit stays whole, one more at each try, and a smaller version may fail too: delete in `/boot/kernels` each file that `/boot/grub/grub.cfg` does not name. The two slots are not there but in `/boot/monados`: leave it alone |
 | a PC, the slot | 70, from the seal | the new version starts from the signed menu; the older slot is gone |
 | a server, on trial | 70 | nothing is lost; the half trial stays, and never starts |
 | a server, for good | 70, each disk `failed`, with `No space left on device` above | the newest slot starts; the older one is gone from each disk, and `monad-boot-align` fails until the next switch |
