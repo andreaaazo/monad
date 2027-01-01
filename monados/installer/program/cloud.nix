@@ -5,7 +5,6 @@
 {
   cloud-server,
   cpio,
-  gitMinimal,
   installer,
   lib,
   nixfmt,
@@ -41,7 +40,6 @@ writeShellApplication {
   };
   runtimeInputs = [
     cpio
-    gitMinimal
     nixfmt
     openssh
   ];

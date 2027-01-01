@@ -8,7 +8,6 @@
   inputs,
   lib,
   offline,
-  people,
   ...
 }:
 let
@@ -55,10 +54,6 @@ in
       );
     };
   };
-
-  flake.lib.inMemory = lib.mapAttrs (
-    person: _: (inMemory person people).config.system.build.memory
-  ) people;
 
   perSystem =
     {
