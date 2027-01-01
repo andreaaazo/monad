@@ -81,5 +81,5 @@ The key of the stick opens what the servers hold: `Gather` takes each file as ab
 
 - A device that went out fills the disk of a server, or deletes, until it is shut (`servers.md`).
 - A device whose file does not read opens no newer copy, and the older goes: nothing is lost while this PC or another is there.
-- A strange network with the numbers of the house, or as wide as all of `10.0.0.0/8`, gets a packet all the same. A server at home with a
+- A strange network with the numbers of the house, or that says so of itself by DHCP, gets a packet all the same. A server at home with a
   public address counts as one away; one behind a router of the house is not looked for, as any network may say that it leads there.

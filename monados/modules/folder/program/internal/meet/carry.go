@@ -242,6 +242,14 @@ func (carrier *Carrier) astray(address string) string {
 	return " It looks for it from the network of that server alone, which is not here."
 }
 
+// isOn says whether this machine is on some network. One with no IPv6 has no list of its cards.
+func (carrier *Carrier) isOn() bool {
+	links, err := tunnel.Links(carrier.Root)
+
+	return len(links) > 0 ||
+		errors.Is(err, fs.ErrNotExist) && len(tunnel.Networks(carrier.Root)) > 0
+}
+
 func (carrier *Carrier) keeps(last *carried) error {
 	return write(filepath.Join(carrier.State, rounds), last)
 }
@@ -329,7 +337,7 @@ func (round *round) visit(ctx context.Context, server *other) {
 	}
 	found := round.last.answer(server.name)
 	found.settle(err)
-	if err == nil && !round.owed {
+	if err == nil && !round.owed && round.last.Stuck == "" {
 		found.Left = round.gives
 	}
 }
@@ -370,8 +378,7 @@ func (carrier *Carrier) low() error {
 func (carrier *Carrier) silent(ctx context.Context, among *among, last *carried) []notice.Notice {
 	var said []notice.Notice
 
-	links, err := tunnel.Links(carrier.Root)
-	isOn := err == nil && len(links) > 0
+	isOn := carrier.isOn()
 	for _, server := range among.servers {
 		found, astray := last.Servers[server.name], ""
 		if found == nil {

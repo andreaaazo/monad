@@ -306,6 +306,29 @@ func TestAFaultWhileAFileComesIsAskedSoon(t *testing.T) { //nolint:paralleltest 
 	}
 }
 
+// TestWhatThisMachineLackedIsAskedSoon is one with no key for longer than a file has tries, whose
+// server is away: once it has its key again, what was left there comes ten minutes later.
+func TestWhatThisMachineLackedIsAskedSoon(t *testing.T) {
+	t.Parallel()
+
+	pcs, _ := served(t, desk, lap)
+	one := pcs[desk]
+	one.by.Far = func(string) bool { return true }
+	one.links(wired)
+	pcs[lap].rounds()
+	key := one.by.Opens
+	one.by.Opens = nil
+	for range 4 {
+		one.asks("with no key", true)
+		one.later(11 * time.Minute)
+	}
+	one.by.Opens = key
+	one.asks("once it has its key", true)
+	one.took(pcs[lap], "once it has its key")
+	one.later(11 * time.Minute)
+	one.asks("once all of it came", false)
+}
+
 // TestARoundThatIsKilledIsMadeAgain is one with nothing new to leave, by what its disk holds while
 // it goes on: a kill there leaves that.
 func TestARoundThatIsKilledIsMadeAgain(t *testing.T) {
@@ -1438,6 +1461,15 @@ func TestSaysThatNoWayLeadsToAServer(t *testing.T) {
 	way := one.by.Way
 	one.by.Way = func(context.Context, string) bool { return false }
 	one.saysOnly("on no network")
+	trial.Fill(t, one.Root, map[string]string{
+		"proc/net/route": "wlan0\t0001A8C0\t00000000\t0001\t0\t0\t0\t00FFFFFF\n",
+	})
+	if err := os.Remove(filepath.Join(one.Root, "proc", "net", "if_inet6")); err != nil {
+		t.Fatal(err)
+	}
+	if said := one.says(); len(said) != 1 {
+		t.Errorf("on a network with no IPv6 it says %q", said)
+	}
 	one.links(wired)
 	address := netip.MustParseAddrPort(server.at).Addr().String()
 	last := time.Now().Add(-8 * 24 * time.Hour).Format(time.DateOnly)
