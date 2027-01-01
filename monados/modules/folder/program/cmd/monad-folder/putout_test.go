@@ -318,7 +318,8 @@ func TestTheKeyStaysClosedUntilTheOwnerLooked(t *testing.T) {
 	one.reads(opened)
 	for number, words := range []string{
 		"yes\n2026-12-30\nno\n", "2026-12-30\n", "2026-12-30\n7\n", "2026-12-30\n0\n",
-		"2026-12-30\n1 x\n", "2026-12-30\n3-7\n", "2026-12-30\n3-2\n", "yes\n", "9999-12-30\nyes\n", "",
+		"2026-12-30\n1 x\n", "2026-12-30\n3-7\n", "2026-12-30\n3-2\n", "yes\n",
+		"9999-12-30\nyes\n", "",
 	} {
 		printed, err := one.puts("lap", words)
 		if err == nil || err.Error() != stays || one.told("systemd-run --quiet --collect --wait "+

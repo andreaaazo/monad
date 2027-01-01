@@ -151,9 +151,12 @@ func (look *Look) Touched(ctx context.Context, state string, keys []string) ([]s
 	}
 	touched := make(map[string]bool)
 	for _, line := range walk {
-		if err = look.own(ctx, line, written[line[0]], touched); err != nil {
-			return nil, err
+		if err == nil {
+			err = look.own(ctx, line, written[line[0]], touched)
 		}
+	}
+	if err != nil {
+		return nil, err
 	}
 	files, err := look.History.Files(ctx, state)
 

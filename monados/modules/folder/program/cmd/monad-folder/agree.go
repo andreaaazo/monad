@@ -21,7 +21,8 @@ import (
 )
 
 const (
-	never = "never"
+	flakeNix = "flake.nix"
+	never    = "never"
 
 	opensThem = ": opens secrets"
 	holdsThem = ": holds secrets"
@@ -256,18 +257,18 @@ func (one *exit) keyed() []string {
 func (one *exit) files() []string {
 	const most = 20
 
-	words, at := []string(nil), 0
+	var words []string
+	number := 0
 	for _, does := range kinds() {
 		files := one.ofKind(does)
-		for place, file := range files {
-			if at++; place < most {
-				words = append(words, fmt.Sprintf("%4d  ", at), notice.Shown(file), does,
-					one.marks(file), "\n")
-			}
+		for place, file := range files[:min(most, len(files))] {
+			words = append(words, fmt.Sprintf("%4d  ", number+place+1), notice.Shown(file), does,
+				one.marks(file), "\n")
 		}
+		number += len(files)
 		if len(files) > most {
 			words = append(words, fmt.Sprintf("      and %d more, up to %d%s\n",
-				len(files)-most, at, does))
+				len(files)-most, number, does))
 		}
 	}
 
@@ -296,7 +297,7 @@ func (one *exit) ofKind(does string) []string {
 
 // picks is the file of each number that the owner typed, or none when they typed anything else.
 func (one *exit) picks(typed string) []string {
-	var files, picked []string
+	files, picked := make([]string, 0, len(one.seen.Changed)), []string(nil)
 	for _, does := range kinds() {
 		files = append(files, one.ofKind(does)...)
 	}
@@ -346,7 +347,7 @@ func (one *exit) renewed() []string {
 		return append(words, ".\n")
 	}
 	words = append(words, ", and all else as it was")
-	if slices.Contains(one.seen.Changed, "flake.nix") {
+	if slices.Contains(one.seen.Changed, flakeNix) {
 		words = append(
 			words,
 			". It takes that from where flake.nix says, which changed too: look at ",
@@ -383,7 +384,7 @@ func decides(file string) string {
 	isHost, isPerson := strings.HasPrefix(file, hosts), strings.HasPrefix(file, people)
 
 	switch {
-	case file == history.Lock, file == "flake.nix":
+	case file == history.Lock, file == flakeNix:
 		return isCode
 	case isHost && strings.HasSuffix(file, "/key.pub"),
 		isPerson && strings.HasSuffix(file, "/owner.pub"):

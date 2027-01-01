@@ -127,18 +127,18 @@ func (paths *paths) UnmarshalJSON(content []byte) error {
 // whose
 // change came meanwhile, when it is of another device.
 type answer struct {
-	IsGiven bool     `json:"isGiven"`
 	By      []string `json:"by"`
+	IsGiven bool     `json:"isGiven"`
 }
 
 // approval is the yes of the owner, to the tree that they saw.
 type approval struct {
 	look.Ground
 
-	// Back are the files that they wanted as they were.
-	Back paths  `json:"back"`
 	Name string `json:"name"`
 	Tree string `json:"tree"`
+	// Back are the files that they wanted as they were.
+	Back paths `json:"back"`
 	// Whole says that it holds what the owner is writing as well.
 	Whole bool `json:"whole"`
 }
@@ -187,30 +187,17 @@ func approves(ctx context.Context, given *settings) error {
 		if err != nil {
 			return err
 		}
-		isSame := ground.Last == word.Last
-		if word.Whole {
-			isSame = ground.Here == word.Here
-		}
-		if !isSame {
-			by, givenErr := state.Givers(ctx, word.Last, ground.Last)
-
-			return errors.Join(givenErr, json.NewEncoder(os.Stdout).Encode(&answer{By: by}))
-		}
-		if err = state.asides(ctx, word); err != nil {
-			return err
-		}
-		err = state.Becomes(ctx, &look.Approval{
-			Ground: *ground, State: word.Tree, Whole: word.Whole,
-			Subject: given.Host + " keeps the folder without " + word.Name,
-		})
-		if err == nil {
-			err = state.Copy(ctx, word.Tree, given.tree())
+		said := &answer{IsGiven: word.holds(ground)}
+		if said.IsGiven {
+			err = state.becomes(ctx, given, ground, word)
+		} else {
+			said.By, err = state.Givers(ctx, word.Last, ground.Last)
 		}
 		if err != nil {
 			return err
 		}
 
-		return json.NewEncoder(os.Stdout).Encode(&answer{IsGiven: true})
+		return json.NewEncoder(os.Stdout).Encode(said)
 	})
 }
 
@@ -241,6 +228,15 @@ func reseals(ctx context.Context, given *settings) error {
 
 		return json.NewEncoder(os.Stdout).Encode(paths(newer))
 	})
+}
+
+// holds says whether the folder is still the one that the tree was made from.
+func (word *approval) holds(ground *look.Ground) bool {
+	if word.Whole {
+		return ground.Here == word.Here
+	}
+
+	return ground.Last == word.Last
 }
 
 // gone is what goes with a device. A key is known by its name and by what it is, which for one of
@@ -275,6 +271,27 @@ func (state *state) at(of string) *state {
 	other.of = of
 
 	return &other
+}
+
+// becomes gives each device the tree, and puts it where the rest works.
+func (state *state) becomes(
+	ctx context.Context,
+	given *settings,
+	ground *look.Ground,
+	word *approval,
+) error {
+	err := state.asides(ctx, word)
+	if err == nil {
+		err = state.Becomes(ctx, &look.Approval{
+			Ground: *ground, State: word.Tree, Whole: word.Whole,
+			Subject: given.Host + " keeps the folder without " + word.Name,
+		})
+	}
+	if err == nil {
+		err = state.Copy(ctx, word.Tree, given.tree())
+	}
+
+	return err
 }
 
 // asides keeps apart what only this machine had of a file that the owner wants as it was.
@@ -329,11 +346,9 @@ func (state *state) before(ctx context.Context, word *request, found *offer) (er
 	if word.Since != 0 {
 		from = state.at(found.Here)
 	}
-	if err = from.named(ctx, state.at(oldest), word, found); err != nil {
-		return err
-	}
 
-	return from.signed(ctx, state.at(oldest), word, found)
+	return errors.Join(from.named(ctx, state.at(oldest), word, found),
+		from.signed(ctx, state.at(oldest), word, found))
 }
 
 // closed is each file of secrets that was closed in a copy of the tree, and the ones that are not
@@ -348,28 +363,30 @@ func (state *state) closed(
 		if err != nil || !strings.HasSuffix(file, sealed) {
 			continue
 		}
-		var was, is, now []byte
-		if was, err = state.History.Content(ctx, tree, file); err != nil {
-			continue
-		}
-		if is, err = state.History.Content(ctx, here, file); err != nil {
-			continue
-		}
-		now, err = os.ReadFile(filepath.Join(copied, file))
+		before, readErr := state.History.Content(ctx, tree, file)
+		now, nowErr := state.History.Content(ctx, here, file)
+		closed, closedErr := os.ReadFile(filepath.Join(copied, file))
+		err = errors.Join(readErr, nowErr, closedErr)
 		switch {
-		case err != nil || bytes.Equal(now, was):
-		case bytes.Equal(is, was):
-			files[file] = now
-		case is == nil:
-			newer = append(newer, file)
-			err = os.Remove(filepath.Join(copied, file))
+		case err != nil || bytes.Equal(closed, before):
+		case bytes.Equal(now, before):
+			files[file] = closed
 		default:
 			newer = append(newer, file)
-			err = place.Write(filepath.Join(copied, file), is, readable)
+			err = replaces(filepath.Join(copied, file), now)
 		}
 	}
 
 	return files, newer, err
+}
+
+// replaces gives a file another content, or takes it away for none.
+func replaces(file string, content []byte) error {
+	if content == nil {
+		return os.Remove(file)
+	}
+
+	return place.Write(file, content, readable)
 }
 
 // compares makes the tree since a day: what the folder holds, with the files that the owner wants
@@ -451,26 +468,34 @@ func (state *state) lets(ctx context.Context, given *settings, went *gone) (stri
 	if err != nil || len(servers) == 0 {
 		return "", err
 	}
+	why := ""
 	err = state.Copy(ctx, state.of, given.tree())
 	for _, name := range slices.Sorted(maps.Keys(servers)) {
-		if err != nil {
-			return "", err
-		}
-		var enter map[string][]string
-		if enter, err = given.judge().Enters(ctx, given.tree(), name); err != nil {
-			return "", err
-		}
-		if slices.ContainsFunc(slices.Concat(went.publics, went.signers), func(key string) bool {
-			return isLetIn(slices.Concat(slices.Collect(maps.Values(enter))...), key)
-		}) {
-			return name + " would still let " + went.name + " in, by what its files say", nil
-		}
-		if len(enter[servers[name].User]) == 0 {
-			return "nobody would enter " + name + " any more", nil
+		if err == nil && why == "" {
+			why, err = servers[name].lets(ctx, given, went)
 		}
 	}
 
-	return "", err
+	return why, err
+}
+
+// lets is why a server cannot be made of the tree, or nothing.
+func (server *server) lets(ctx context.Context, given *settings, went *gone) (string, error) {
+	enter, err := given.judge().Enters(ctx, given.tree(), server.Name)
+	if err != nil {
+		return "", err
+	}
+	all := slices.Concat(slices.Collect(maps.Values(enter))...)
+	if slices.ContainsFunc(slices.Concat(went.publics, went.signers), func(key string) bool {
+		return isLetIn(all, key)
+	}) {
+		return server.Name + " would still let " + went.name + " in, by what its files say", nil
+	}
+	if len(enter[server.User]) == 0 {
+		return "nobody would enter " + server.Name + " any more", nil
+	}
+
+	return "", nil
 }
 
 // makes is the tree, what differs in it, and the lock that it has.
@@ -530,6 +555,33 @@ func (state *state) named(
 	return nil
 }
 
+// keeps says whether a key that the file of the device ever said is its own, and notes who has it
+// too.
+func (word *request) keeps(key string, then, now []string, found *offer) bool {
+	isOther := func(file string) bool { return file != device.Place(word.went.name) }
+	if key == "" || slices.ContainsFunc(then, isOther) {
+		return false
+	}
+	isFromBefore := word.before != "" && len(then) > 0
+	if isFromBefore {
+		word.went.others = append(word.went.others, key)
+	}
+	for _, file := range now {
+		if isOther(file) {
+			found.Holders = append(found.Holders, file)
+		}
+	}
+
+	return isFromBefore || !slices.ContainsFunc(now, isOther)
+}
+
+// shows is the keys of the people whose file comes back, or of the others.
+func (word *request) shows(names []string, isBack bool) []string {
+	return slices.DeleteFunc(slices.Clone(names), func(name string) bool {
+		return slices.Contains(word.Back, people+owner(name)+person) != isBack
+	})
+}
+
 // takes says of a key of SSH that the device had whether it goes, and by which names.
 func (word *request) takes(
 	key string,
@@ -557,13 +609,6 @@ func (word *request) takes(
 		found.Stays = append(found.Stays, others(seen)...)
 	default:
 	}
-}
-
-// shows is the keys of the people whose file comes back, or of the others.
-func (word *request) shows(names []string, isBack bool) []string {
-	return slices.DeleteFunc(slices.Clone(names), func(name string) bool {
-		return slices.Contains(word.Back, people+owner(name)+person) != isBack
-	})
 }
 
 // lately is who had each key of SSH just before a device went out, or nobody.
@@ -609,20 +654,11 @@ func (state *state) signed(
 	if err != nil {
 		return err
 	}
-	isIts := func(file string) bool { return file == device.Place(word.went.name) }
 	for _, content := range said {
 		signs, others := device.Keys(content)
 		for _, key := range append(others, signs) {
-			if slices.ContainsFunc(then[key], func(file string) bool { return !isIts(file) }) {
-				continue
-			}
-			holders := slices.DeleteFunc(slices.Clone(now[key]), isIts)
-			found.Holders = append(found.Holders, holders...)
-			isFromBefore := word.before != "" && len(then[key]) > 0
-			if isFromBefore {
-				word.went.others = append(word.went.others, key)
-			}
-			if key == signs && key != "" && (len(holders) == 0 || isFromBefore) {
+			isIts := word.keeps(key, then[key], now[key], found)
+			if isIts && key == signs {
 				word.went.signers = append(word.went.signers, key)
 			}
 		}

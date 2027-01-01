@@ -61,7 +61,7 @@ func (judge *Judge) Enters(
 	ctx context.Context,
 	folder, machine string,
 ) (map[string][]string, error) {
-	nix := judge.asks("eval", "--read-only")
+	nix := judge.evaluates()
 	told, err := nix.Output(ctx, nil, inJSON, "path:"+folder+"#"+output+"."+machine+users,
 		apply, enters)
 	if err != nil {
@@ -90,7 +90,7 @@ func (judge *Judge) Keeps() (string, error) {
 // each takes hundreds of MiB. Nix reads what the lock of the folder holds and nothing more: an
 // input that it lacks may be any place of this machine.
 func (judge *Judge) Makes(ctx context.Context, folder string) (map[string]string, error) {
-	nix := judge.asks("eval", "--read-only")
+	nix := judge.evaluates()
 	flake := "path:" + folder + "#" + output
 
 	listed, err := nix.Output(ctx, nil, inJSON, flake, apply, "builtins.attrNames")
@@ -164,6 +164,9 @@ func (judge *Judge) Renews(ctx context.Context, folder, input string) (err error
 func (judge *Judge) asks(words ...string) *command.Command {
 	return judge.at(judge.Home, append(words, "--no-update-lock-file", "--no-eval-cache")...)
 }
+
+// evaluates is Nix that says what a folder makes, and writes nothing.
+func (judge *Judge) evaluates() *command.Command { return judge.asks("eval", "--read-only") }
 
 // at is Nix with a home, and with nothing of the shell that started this program.
 func (judge *Judge) at(home string, words ...string) *command.Command {

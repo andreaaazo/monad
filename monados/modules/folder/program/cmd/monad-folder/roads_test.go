@@ -83,7 +83,8 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 					"no, " +
 					"then this again with the day:\n   1  flake.lock: whose code your machines " +
 					"run\n" +
-					"   2  " + vaderPub + ": opens secrets\n   3  " + alice + ": comes in\n" + wanted,
+					"   2  " + vaderPub + ": opens secrets\n   3  " + alice + ": comes in\n" +
+					wanted,
 			},
 		},
 		"a day, yes": {
@@ -167,7 +168,8 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 		},
 		"the key of its owner beside its name": {
 			files: map[string]string{
-				alice: `{"git":{"author":"Al"},"sshKeys":{"lap":"ssh secondB","second":"ssh secondB"}}`,
+				alice: `{"git":{"author":"Al"},"sshKeys":{"lap":"ssh secondB",` +
+					`"second":"ssh secondB"}}`,
 			},
 			types: "yes\n" + ages + "1\n" + key + "yes\n", lock: newest, opened: true,
 			holds: []string{"secondB"}, lacks: []string{"lapA"},
@@ -204,7 +206,9 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 			types: "yes\nnever\nyes\n" + key, lock: "eeeeeeeeeeeeeeeeeeee", opened: true,
 		},
 		"never, and its key under another name": {
-			files: map[string]string{alice: `{"sshKeys":{"mine":"ssh lapA","second":"ssh secondB"}}`},
+			files: map[string]string{
+				alice: `{"sshKeys":{"mine":"ssh lapA","second":"ssh secondB"}}`,
+			},
 			types: "yes\nnever\nno\n", ends: stays, stays: true, says: []string{
 				"These stay, each the same SSH key as one that lap had: alice/mine.",
 			},

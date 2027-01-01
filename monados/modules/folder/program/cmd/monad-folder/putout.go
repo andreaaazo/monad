@@ -57,7 +57,7 @@ func putOut(ctx context.Context, given *settings) error {
 	return given.expels(ctx, bufio.NewReader(os.Stdin), os.Stdout)
 }
 
-// expels goes on from where the last time stopped: what is done already is not asked.
+// expels is one put-out at a time: what it works on is in one place.
 func (given *settings) expels(
 	ctx context.Context,
 	hears io.Reader,
@@ -72,7 +72,14 @@ func (given *settings) expels(
 	}
 	defer func() { err = errors.Join(err, release()) }()
 
-	one := &exit{given: given, hears: hears, parting: &parting{}, says: says, seen: &offer{}}
+	return given.leads(ctx, hears, says)
+}
+
+// leads goes on from where the last time stopped: what is done already is not asked.
+func (given *settings) leads(ctx context.Context, hears io.Reader, says io.Writer) error {
+	one := &exit{
+		given: given, hears: hears, parting: &parting{}, says: says, seen: &offer{},
+	}
 	if len(given.names) > 0 {
 		one.name = given.names[0]
 	}
@@ -87,7 +94,7 @@ func (given *settings) expels(
 	default:
 	}
 
-	err = one.out(ctx)
+	err := one.out(ctx)
 	if errors.Is(err, context.Canceled) {
 		return errStopped
 	}
@@ -450,15 +457,15 @@ func (one *exit) shows(keys []string) string {
 // syncs runs the command of the secrets, as the person and on their terminal: it asks the
 // passphrase of the key that opens the ones of this owner.
 func (one *exit) syncs(ctx context.Context, owner string) error {
-	place, err := one.asks(ctx, "\nTo take it off, type where your copy of the key of ", owner,
+	copied, err := one.asks(ctx, "\nTo take it off, type where your copy of the key of ", owner,
 		" is, as /run/media/you/KEYS/owner.age, or nothing to do it later: ")
-	if err != nil || place == "" {
+	if err != nil || copied == "" {
 		return err
 	}
-	if place, err = filepath.Abs(place); err != nil {
+	if copied, err = filepath.Abs(copied); err != nil {
 		return err
 	}
-	err = one.terminal(ctx, one.given.tree(), nix, "run", "path:.#secrets", "--", "sync", place)
+	err = one.terminal(ctx, one.given.tree(), nix, "run", "path:.#secrets", "--", "sync", copied)
 	if _, ended := errors.AsType[*exec.ExitError](err); ended {
 		return nil
 	}
@@ -481,12 +488,12 @@ func (one *exit) syncsAll(ctx context.Context, open []reader) error {
 		return err
 	}
 	for _, owner := range ownersOf(open) {
-		if err = one.syncs(ctx, owner); err != nil {
-			return err
+		if err == nil {
+			err = one.syncs(ctx, owner)
 		}
 	}
 
-	return nil
+	return err
 }
 
 // tells gives a word to the program of the person, and reads its answer.
