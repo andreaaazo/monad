@@ -177,25 +177,32 @@ func Open(ctx context.Context, settings *Settings) (*History, error) {
 }
 
 // At is the last state that this machine shared before a time, by its own clock and not by what the
-// changes say of theirs, or none when it does not know.
-func (history *History) At(ctx context.Context, then time.Time) (string, error) {
+// changes say of theirs, or none when it does not know. Each state holds all the ones before it: so
+// it goes no further than an entry that is older than the one before, and says that the clock was
+// wrong there.
+func (history *History) At(
+	ctx context.Context,
+	then time.Time,
+) (state string, isWrong bool, err error) {
 	told, err := history.git.Text(ctx, logs, "-g", "--date=unix", "--format=%H %gd", Shared)
 	if err != nil {
-		return "", fmt.Errorf("the log of the history: %w", err)
+		return "", false, fmt.Errorf("the log of the history: %w", err)
 	}
-	for line := range strings.Lines(told) {
+	last := int64(0)
+	for _, line := range slices.Backward(slices.Collect(strings.Lines(told))) {
 		change, selector, _ := strings.Cut(strings.TrimSpace(line), " ")
 		_, when, _ := strings.Cut(selector, "@{")
 		second, unread := strconv.ParseInt(strings.TrimSuffix(when, "}"), 10, 64)
 		if unread != nil {
-			return "", fmt.Errorf(strange, errTold, line)
+			return "", false, fmt.Errorf(strange, errTold, line)
 		}
-		if second < then.Unix() {
-			return change, nil
+		if second < last || second >= then.Unix() {
+			return state, second < last, nil
 		}
+		state, last = change, second
 	}
 
-	return "", nil
+	return state, false, nil
 }
 
 // Changed is the files that differ between two trees or changes.
@@ -344,11 +351,11 @@ func (history *History) Unlock(ctx context.Context) error {
 
 		return walkErr
 	})
-	for _, file := range left {
-		err = errors.Join(err, os.RemoveAll(file))
-	}
 	if err == nil {
 		err = history.unbegun(ctx, left)
+	}
+	for _, file := range left {
+		err = errors.Join(err, os.RemoveAll(file))
 	}
 	if err != nil || !slices.Contains(left, filepath.Join(history.place, indexed+locked)) {
 		return err
@@ -478,25 +485,37 @@ func begin(ctx context.Context, git *command.Command) error {
 	return err
 }
 
-// unbegun forgets the log of each name that was cut as it began: Git writes the log, then the
-// name, and a log alone is the one of a name that the disk lost.
+// unbegun forgets the log of each name that was cut as it began, before its lock goes: Git writes
+// the log, then the name, and a log alone is the one of a name that the disk lost. A name that
+// does not read is for who asks for it.
 func (history *History) unbegun(ctx context.Context, locks []string) error {
+	var failed error
+
 	for _, lock := range locks {
-		name, isName := strings.CutPrefix(lock, history.place+"/refs/")
+		name, isName := strings.CutPrefix(strings.TrimSuffix(lock, locked), history.place+"/refs/")
 		if !isName {
 			continue
 		}
-		name = "refs/" + strings.TrimSuffix(name, locked)
-		misses, err := history.misses(ctx, name)
-		if err == nil && misses {
-			err = os.RemoveAll(filepath.Join(history.place, "logs", name))
-		}
-		if err != nil {
-			return err
+		if misses, err := history.misses(ctx, "refs/"+name); err == nil && misses {
+			failed = errors.Join(failed, begun(filepath.Join(history.place, "logs", "refs", name)))
 		}
 	}
 
-	return nil
+	return failed
+}
+
+// begun takes away a log that tells of no more than one change. A longer one is of a name that
+// was there.
+func begun(log string) error {
+	told, err := os.ReadFile(log)
+	if err == nil && strings.Count(string(told), "\n") <= 1 {
+		err = os.Remove(log)
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+
+	return err
 }
 
 func split(printed []byte) []string {
