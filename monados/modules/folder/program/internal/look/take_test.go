@@ -62,7 +62,7 @@ func TestSticksAreNoDevicesToHear(t *testing.T) {
 	desk.means("sofa is lost")
 	desk.keeps()
 	for _, home := range []*home{bed, desk, bed} {
-		if said := home.hears(desk, bed, sofa); len(said) > 0 {
+		if said := others(home.hears(desk, bed, sofa)); len(said) > 0 {
 			t.Fatalf("%s says %+v", home.name, said)
 		}
 	}

@@ -9,7 +9,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io/fs"
 	"maps"
 	"os"
@@ -30,16 +29,20 @@ const (
 	told = 24 * 60
 )
 
-// newcomer is a device that came in lately.
+// newcomer is a device that came in lately, or went out.
 type newcomer struct {
-	// By is who let it in.
+	// By is who said so.
 	By string `json:"by"`
+	// Back is what brings back one that went.
+	Back string `json:"back,omitempty"`
+	// In says that it came.
+	In bool `json:"in"`
 	// Looks are the ones that still say it.
 	Looks int `json:"looks"`
 }
 
-// came notes each device that is in by a change and was not before, with who let it in: a
-// program of the owner could do it too, on any of their devices.
+// came notes each device that is in by a change and was not before, and each that no more is,
+// with who said so: a program of the owner could do it too, or who stole one of their devices.
 func (look *Look) came(ctx context.Context, before, next string) error {
 	if before == "" {
 		return nil
@@ -55,19 +58,35 @@ func (look *Look) came(ctx context.Context, before, next string) error {
 	late := look.lately()
 	for _, file := range files {
 		name := device.Name(file)
-		if now[name] == "" || now[name] == then[name] {
+		if now[name] == then[name] {
 			continue
 		}
-		who, whoErr := look.letBy(ctx, before, next, file, func(key string) string {
+		who, whoErr := look.saidBy(ctx, before, next, file, func(key string) string {
 			return whose(key, now, then)
 		})
 		if whoErr != nil {
 			return whoErr
 		}
-		late[name] = &newcomer{By: who, Looks: told}
+		late[name] = &newcomer{By: who, In: now[name] != "", Looks: told}
 	}
 
-	return look.keepsLate(late)
+	return errors.Join(look.ways(ctx, before, late), look.keepsLate(late))
+}
+
+// ways notes how each that went comes back.
+func (look *Look) ways(ctx context.Context, state string, late map[string]*newcomer) error {
+	for name, one := range late {
+		if one.In || one.Back != "" {
+			continue
+		}
+		back, err := look.back(ctx, state, name)
+		if err != nil {
+			return err
+		}
+		one.Back = back
+	}
+
+	return nil
 }
 
 // devicesChanged are the files of the other devices that differ between the two states.
@@ -125,34 +144,25 @@ func (look *Look) keepsLate(late map[string]*newcomer) error {
 	return place.Write(file, content, readable)
 }
 
-// letBy is whose word gave a file what it now holds, by the first change that did since the one
-// of before, as names says it.
-func (look *Look) letBy(
+// saidBy is whose word made a file of a device what it now is, since the change of before, as
+// names says it.
+func (look *Look) saidBy(
 	ctx context.Context,
 	before, next, file string,
 	names func(key string) string,
 ) (string, error) {
-	walk, err := look.History.Walk(ctx, next, "^"+before)
+	gave, quotes, err := look.gave(ctx, next, "^"+before)
 	if err != nil {
 		return "", err
 	}
-	written, quotes, err := look.History.Written(ctx, device.Folder, next, "^"+before)
-	if err != nil {
-		return "", err
-	}
-	last := ""
-	for _, line := range walk {
-		if object := written[line[0]][file]; object != "" {
-			last = object
-		}
-	}
-	for _, line := range walk {
-		if last != "" && written[line[0]][file] == last {
-			return look.word(ctx, line[0], quotes, names)
+	change := gave[file]
+	if change == "" {
+		if change, err = look.lost(ctx, file, next, "^"+before); err != nil || change == "" {
+			return names(""), err
 		}
 	}
 
-	return names(""), nil
+	return look.word(ctx, change, quotes, names)
 }
 
 // word is whose word a change is: of who signed it, or of whom it quotes. Who signed it may
@@ -175,7 +185,37 @@ func (look *Look) word(
 	}
 }
 
-// newcomers says who came in lately, once less at each look, and no more once it is out.
+// gave is the first of the changes that gave each file of a device what it last held, and what
+// each change of those files quotes.
+func (look *Look) gave(
+	ctx context.Context,
+	changes ...string,
+) (first map[string]string, quotes history.Quotes, err error) {
+	walk, err := look.History.Walk(ctx, changes...)
+	if err != nil {
+		return nil, nil, err
+	}
+	written, quotes, err := look.History.Written(ctx, device.Folder, changes...)
+	if err != nil {
+		return nil, nil, err
+	}
+	last, first := make(map[string]string), make(map[string]string)
+	for _, line := range walk {
+		maps.Copy(last, written[line[0]])
+	}
+	for _, line := range slices.Backward(walk) {
+		for file, object := range written[line[0]] {
+			if object != "" && object == last[file] {
+				first[file] = line[0]
+			}
+		}
+	}
+
+	return first, quotes, nil
+}
+
+// newcomers says who came in lately and who went, once less at each look, and no more once it
+// is so no more.
 func (look *Look) newcomers() ([]notice.Notice, error) {
 	late := look.lately()
 	if len(late) == 0 {
@@ -187,26 +227,29 @@ func (look *Look) newcomers() ([]notice.Notice, error) {
 		file := device.Place(name)
 		_, err := os.Stat(filepath.Join(look.Folder, file))
 		late[name].Looks--
-		if late[name].Looks < 0 || errors.Is(err, fs.ErrNotExist) {
+		if late[name].Looks < 0 || errors.Is(err, fs.ErrNotExist) == late[name].In {
 			delete(late, name)
 
 			continue
 		}
 		said = append(said, notice.Notice{
-			Files: []string{file},
-			Kind:  notice.Came,
-			Text: fmt.Sprintf(
-				"%s came into your folder, let in by %s. If you do not mean it, type in "+
-					"the folder: git rm --quiet %s && git commit --message %s",
-				name,
-				late[name].By,
-				notice.Typed(file),
-				notice.Typed(name+" is not mine"),
-			),
+			Files: []string{file}, Kind: notice.Came, Text: late[name].says(name),
 		})
 	}
 
 	return said, look.keepsLate(late)
+}
+
+// says is what the owner reads of it. What they may type stands at the end.
+func (newcomer *newcomer) says(name string) string {
+	if newcomer.In {
+		return name + " came into your folder, let in by " + newcomer.By + ". If you do not mean " +
+			"it, type: sudo monad-folder put-out " + notice.Typed(name)
+	}
+
+	return name + " went out of your folder, put out by " + newcomer.By + ". If you do not mean " +
+		"it, do \"If It Was Not Lost\" of installer/README.md, which begins with this, in the " +
+		"folder: " + newcomer.Back
 }
 
 // keysOf is the key of each device of a state, as a signature names it.

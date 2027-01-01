@@ -34,8 +34,8 @@ func (look *Look) Stands(ctx context.Context) (string, error) {
 }
 
 // Tells gives the others at once what a command changes in some files, whatever the owner is
-// writing: their edits stay in the folder, on top, and wait as before. When it cannot be,
-// nothing changes, and a StayError says why.
+// writing: their edits stay in the folder, on top, and wait as before. A file with no content
+// goes. When it cannot be, nothing changes, and a StayError says why.
 func (look *Look) Tells(ctx context.Context, files map[string][]byte, subject string) error {
 	now, err := look.now(ctx)
 	if err != nil {
@@ -55,14 +55,8 @@ func (look *Look) Tells(ctx context.Context, files map[string][]byte, subject st
 			return look.History.Record(ctx, tree, subject, now.tips.Shared)
 		},
 	})
-	if stays, isStay := errors.AsType[*stayError](err); isStay {
-		return &StayError{Why: stays.why}
-	}
-	if clash, isClash := errors.AsType[*history.ClashError](err); isClash {
-		return &StayError{Why: clashed(clash.Files)}
-	}
 
-	return err
+	return explained(err)
 }
 
 // clashed says what to do of an edit in the files that a word of the owner writes too. The
@@ -77,8 +71,19 @@ func clashed(files []string) string {
 		" too: keep that edit by nh os switch, or take it back, and type this again"
 }
 
-// now is the folder as a word of its owner finds it. What a cut left ends first.
+// now is the folder as a word of its owner finds it, once the others are given it.
 func (look *Look) now(ctx context.Context) (*change, error) {
+	now, err := look.finds(ctx)
+	if err != nil || now.tips.Shared != "" {
+		return now, err
+	}
+
+	return nil, look.unborn(ctx, now)
+}
+
+// finds is the folder as a word of its owner finds it, with a history or none yet. What a cut
+// left ends first.
+func (look *Look) finds(ctx context.Context) (*change, error) {
 	tips, err := look.settled(ctx)
 	if err != nil {
 		return nil, err
@@ -90,12 +95,8 @@ func (look *Look) now(ctx context.Context) (*change, error) {
 	if err != nil {
 		return nil, err
 	}
-	now, err := look.compare(ctx, tips, here)
-	if err != nil || tips.Shared != "" {
-		return now, err
-	}
 
-	return nil, look.unborn(ctx, now)
+	return look.compare(ctx, tips, here)
 }
 
 // settled is where the history stands, once it is on its branch and holds no key.
@@ -143,6 +144,18 @@ func (look *Look) unborn(ctx context.Context, now *change) error {
 	return &StayError{
 		Why: "the folder has no history yet: type it again in two minutes",
 	}
+}
+
+// explained is why a word changes nothing, as the owner reads it.
+func explained(err error) error {
+	if stays, isStay := errors.AsType[*stayError](err); isStay {
+		return &StayError{Why: stays.why}
+	}
+	if clash, isClash := errors.AsType[*history.ClashError](err); isClash {
+		return &StayError{Why: clashed(clash.Files)}
+	}
+
+	return err
 }
 
 func stayed(said []notice.Notice) error { return &StayError{Why: said[0].Text} }
