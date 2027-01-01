@@ -36,7 +36,7 @@ bytes, disks warmed first. Each limit of speed came from runs by a slow clock, w
 - Chosen: B. `runs.csv` starts again with twelve runs of one commit (run 53183973736, its base side; the number after the
   commit is the pair): nine EPYC of three generations, three Xeon. Most limits are tighter.
 - **Three are lower than in 2026: the loss was hidden, and is now seen.** The same stacks on one runner give 0.84 to 0.93
-  of plain NixOS by the old clock, 0.73 to 0.83 by the true one (run 53143651975): the old numbers were of another ruler.
+  of plain NixOS by the old clock, 0.73 to 0.83 by the true one (run 53143651975): another ruler.
   - Small reads, 32 at once: 0.55, from 0.75 on one NVMe and 0.80 on two. The EPYC give 0.62 to 0.77.
   - Small synced writes on one NVMe: 0.65, from 0.75. One Xeon gives 0.65, the others 0.76 to 0.82.
 - Where the rule would give less than in 2026 and no run is past, the number of 2026 stays. Two rows with none get one,
