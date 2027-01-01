@@ -69,7 +69,7 @@ keeps another input as written there (trial); on the one of before, only the rel
 
 ## Critique
 
-- Two critics, 5 and 6 findings, 3 blocking, all taken. The strongest: a key went by what it was, so a thief could write the owner's own there.
+- Two critics, 6 findings each, 3 blocking, all taken. The strongest: a key went by what it was, so a thief could write the owner's own there.
   Now the folder of before says whose it is.
 
 ## Consequences
