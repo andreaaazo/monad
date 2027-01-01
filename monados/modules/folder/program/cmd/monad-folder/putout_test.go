@@ -491,6 +491,29 @@ func TestServersStartAgainBeforeAPassword(t *testing.T) {
 	}
 }
 
+// TestSaysThatTheClockWasWrong is a machine whose clock went back once: it goes by the state before
+// that, and says why there is more.
+//
+//nolint:paralleltest // It sets PATH.
+func TestSaysThatTheClockWasWrong(t *testing.T) {
+	one := departs(t, nil)
+	one.desk.Ages()
+	log := filepath.Join(one.desk.State, "history", "logs", given)
+	content, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	trial.Fill(t, filepath.Dir(log), map[string]string{
+		filepath.Base(log): strings.Replace(string(content), "> 1 ", "> 2 ", 1),
+	})
+	printed, err := one.puts("lap", "yes\n2026-12-30\nno\n")
+	if err == nil || !strings.Contains(printed, "  devices/vader.json: comes in\n") ||
+		!strings.Contains(printed, "The clock of this machine was wrong once before that day, so "+
+			"more may be listed than changed since.\nTo see how, type") {
+		t.Fatalf("it says\n%s: %v", printed, err)
+	}
+}
+
 // TestNothingChangedSinceThatDay is a PC that is lost, and wrote nothing since.
 //
 //nolint:paralleltest // It sets PATH.

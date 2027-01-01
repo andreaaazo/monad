@@ -51,6 +51,9 @@ type offer struct {
 	// Base is the folder before the day that was asked, with nothing of the device and with the lock
 	// of the tree, or none that this machine knows.
 	Base string `json:"base"`
+	// WentBack says that the clock of this machine did before that day: there may be more of them than
+	// changed since.
+	WentBack bool `json:"wentBack"`
 	// Changed are the files of the two that differ. With no base they are all, and with no day the
 	// ones that the device itself wrote.
 	Changed []string `json:"changed"`
@@ -345,7 +348,7 @@ func (state *state) offers(
 		from = state.at(ground.Here)
 	}
 	if ground.Last != "" {
-		before, err = state.before(ctx, word, went)
+		before, found.WentBack, err = state.before(ctx, word, went)
 	}
 	if err == nil {
 		found.Tree, err = from.without(ctx, went)
@@ -377,20 +380,23 @@ func (state *state) offers(
 
 // before is the folder before the day that was asked, or none that this machine knows: then the keys
 // of the device are the ones of its first state too.
-func (state *state) before(ctx context.Context, word *asking, went *gone) (string, error) {
-	before, oldest := "", ""
-	var err error
+func (state *state) before(
+	ctx context.Context,
+	word *asking,
+	went *gone,
+) (before string, wentBack bool, err error) {
 	if word.Since != 0 {
-		before, err = state.History.At(ctx, time.Unix(word.Since, 0))
+		before, wentBack, err = state.History.At(ctx, time.Unix(word.Since, 0))
 	}
-	if oldest = before; err == nil && oldest == "" {
+	oldest := before
+	if err == nil && oldest == "" {
 		oldest, err = state.History.First(ctx, state.of)
 	}
 	if err != nil {
-		return "", err
+		return "", false, err
 	}
 
-	return before, state.named(ctx, went, oldest)
+	return before, wentBack, state.named(ctx, went, oldest)
 }
 
 // at is another state of the same folder.

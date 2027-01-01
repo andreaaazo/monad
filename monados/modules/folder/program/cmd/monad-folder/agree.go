@@ -178,6 +178,10 @@ func (one *exit) lists() []string {
 		}
 		words = append(words, "\n")
 	}
+	if seen.WentBack {
+		words = append(words, "The clock of this machine was wrong once before that day, so more may ",
+			"be listed than changed since.\n")
+	}
 	if seen.Base != "" {
 		words = append(words, "To see how, type in another terminal, in ", one.given.Folder,
 			": git diff --text ", seen.Base[:shortest], " ", seen.Tree[:shortest], "\n")

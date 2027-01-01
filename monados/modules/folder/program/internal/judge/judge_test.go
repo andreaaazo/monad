@@ -6,10 +6,12 @@
 package judge_test
 
 import (
+	"encoding/json"
 	"errors"
 	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -67,6 +69,123 @@ func TestReadsTheFolderAlone(t *testing.T) {
 	}
 	if _, err = os.Stat(filepath.Join(folder, "flake.lock")); err == nil {
 		t.Fatal("it wrote a lock")
+	}
+}
+
+// TestMovesOneInputToItsNewest is the true Nix on a lock of before: monadOS comes with what its own
+// lock says, and another input stays where it was, though it has a newer one too.
+func TestMovesOneInputToItsNewest(t *testing.T) {
+	t.Parallel()
+
+	root, nix := t.TempDir(), &judge.Judge{Home: t.TempDir(), Nix: trial.Nix(t)}
+	flake := func(name, inputs, is string) {
+		trial.Fill(t, root, map[string]string{name + "/flake.nix": "{\n  inputs = { " + inputs +
+			" };\n  outputs = _: { is = \"" + is + "\"; };\n}\n"})
+	}
+	input := func(name string) string { return name + ".url = \"path:" + root + "/" + name + "\"; " }
+	hashes := func() map[string]string {
+		t.Helper()
+
+		var lock struct {
+			Nodes map[string]struct {
+				Locked struct {
+					Hash string `json:"narHash"`
+				} `json:"locked"`
+			} `json:"nodes"`
+		}
+		content, err := os.ReadFile(filepath.Join(root, "folder", "flake.lock"))
+		if err == nil {
+			err = json.Unmarshal(content, &lock)
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := make(map[string]string)
+		for name, node := range lock.Nodes {
+			found[name] = node.Locked.Hash
+		}
+
+		return found
+	}
+	flake("deep", "", "the first")
+	flake("monad", input("deep"), "the first")
+	flake("other", "", "the first")
+	flake("folder", input("monad")+input("other"), "")
+	renews := func(input string) map[string]string {
+		t.Helper()
+
+		if err := nix.Renews(t.Context(), filepath.Join(root, "folder"), input); err != nil {
+			t.Fatal(err)
+		}
+
+		return hashes()
+	}
+	before := renews("monad")
+	flake("monad", input("deep"), "the newest")
+	flake("other", "", "the newest")
+	after := renews("monad")
+	if before["monad"] == "" || after["monad"] == before["monad"] ||
+		after["other"] != before["other"] || after["deep"] != before["deep"] || after["deep"] == "" {
+		t.Fatalf("of\n%v\nit makes\n%v", before, after)
+	}
+}
+
+// TestAsksForTheNewestInAHomeOfItsOwn is each word that Nix gets, and a home that holds nothing: what
+// it heard there before would pass for the newest with no network.
+func TestAsksForTheNewestInAHomeOfItsOwn(t *testing.T) {
+	t.Parallel()
+
+	log := filepath.Join(t.TempDir(), "log")
+	nix := &judge.Judge{Home: t.TempDir(), Nix: trial.Stand(t, "nix", "../trial/testdata/stand",
+		"echo \"$HOME|$(ls -A \"$HOME\")|$*\" >"+log+"\n")}
+	trial.Fill(t, nix.Home, map[string]string{"heard": ""})
+	if err := nix.Renews(t.Context(), "/some/copy", "monad"); err != nil {
+		t.Fatal(err)
+	}
+	content, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	words := strings.SplitN(string(content), "|", 3)
+	if words[0] == nix.Home || words[1] != "" || words[2] != "--extra-experimental-features "+
+		"nix-command flakes flake update monad --flake path:/some/copy\n" {
+		t.Fatalf("Nix is asked %q", words)
+	}
+	if _, err = os.Stat(words[0]); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("its home stays: %v", err)
+	}
+	for story, want := range map[string]error{
+		"echo 'error: unable to download x' >&2; exit 1": judge.ErrFetch,
+		"echo 'error: syntax error' >&2; exit 1":         judge.ErrMachine,
+	} {
+		wrong, _ := stand(t, story)
+		if err = wrong.Renews(t.Context(), "/some/copy", "monad"); !errors.Is(err, want) {
+			t.Errorf("of %s it says %v", story, err)
+		}
+	}
+}
+
+// TestTellsWhoEntersAMachine is the true Nix on the users of a server: each key of each one, also of a
+// file.
+func TestTellsWhoEntersAMachine(t *testing.T) {
+	t.Parallel()
+
+	folder, nix := t.TempDir(), &judge.Judge{Home: t.TempDir(), Nix: trial.Nix(t)}
+	trial.Fill(t, folder, map[string]string{"key": "ssh-ed25519 C\n", "flake.nix": `{
+  outputs = _: {
+    nixosConfigurations.vader.config.users.users = {
+      alice.openssh.authorizedKeys = { keyFiles = [ ./key ]; keys = [ "ssh-ed25519 A" ]; };
+      monad.openssh.authorizedKeys = { keyFiles = [ ]; keys = [ "restrict ssh-ed25519 B" ]; };
+    };
+  };
+}`})
+	keys, err := nix.Enters(t.Context(), folder, "vader")
+	want := []string{"ssh-ed25519 A", "ssh-ed25519 C\n", "restrict ssh-ed25519 B"}
+	if err != nil || !slices.Equal(keys, want) {
+		t.Fatalf("it lets in %q: %v", keys, err)
+	}
+	if _, err = nix.Enters(t.Context(), folder, "leia"); !errors.Is(err, judge.ErrMachine) {
+		t.Fatalf("of a machine that is not there it says %v", err)
 	}
 }
 

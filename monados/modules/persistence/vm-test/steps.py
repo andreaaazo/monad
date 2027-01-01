@@ -11,6 +11,8 @@ if TYPE_CHECKING:
 ACTIVATED = (
     "journalctl --boot --unit=initrd-nixos-activation.service --output=cat"
 )
+CLOSED = "root:root 700"
+FAILED = 4
 IDENTITY = "cat /etc/machine-id"
 INSTALLED = "nixos-enter --root {} --system {} --command true 2>&1"
 SWITCH = "/run/current-system/bin/switch-to-configuration test"
@@ -46,8 +48,8 @@ def expect_activation(said: str, *failures: str) -> None:
         raise AssertionError(message)
 
 
-def expect_an_installation(machine: QemuMachine, person: str) -> None:
-    home = f"persist/home/{person}"
+def expect_an_installation(machine: QemuMachine, directory: str) -> None:
+    kept = f"persist{directory}"
     system = machine.succeed("readlink /run/current-system").strip()
     failures = (
         "monad-persistence",
@@ -56,7 +58,7 @@ def expect_an_installation(machine: QemuMachine, person: str) -> None:
     )
     for root, make, failed in (
         ("/new", "mkdir persist", ()),
-        ("/again", f"mkdir --parents {home} && chmod 750 {home}", ()),
+        ("/again", f"mkdir --parents {kept} && chmod 750 {kept}", ()),
         ("/blocked", "mkdir persist && touch persist/var", failures),
         ("/unmounted", "true", failures),
     ):
@@ -71,9 +73,8 @@ def expect_an_installation(machine: QemuMachine, person: str) -> None:
         machine,
         {
             "/new/persist/var/log": "root:root 755",
-            "/new/persist/home": "root:root 755",
-            f"/new/{home}": "root:root 700",
-            f"/again/{home}": "root:root 750",
+            f"/new/{kept}": "root:root 755",
+            f"/again/{kept}": "root:root 750",
         },
     )
 
@@ -97,6 +98,17 @@ def expect_after_a_reboot(machine: QemuMachine, *directories: str) -> None:
         raise AssertionError(message)
 
 
+def expect_a_missing_folder_to_be_named(
+    machine: QemuMachine, folder: str
+) -> None:
+    machine.succeed(f"umount {folder}", f"rmdir {folder}")
+    machine.fail("systemctl restart bind-kept-folders.service")
+    status, said = machine.execute(f"{SWITCH} 2>&1")
+    if status != FAILED or f"{folder} is not kept" not in said:
+        message = f"the switch ends with {status}, and says:\n{said}"
+        raise AssertionError(message)
+
+
 def main(
     machine: QemuMachine, directory: str, person: str, private: str
 ) -> None:
@@ -108,7 +120,8 @@ def main(
         raise AssertionError(message)
     expect_activation(said)
     root, own = "root:root 755", f"{person}:users"
-    home = f"/persist/home/{person}"
+    home, kept = f"/home/{person}", f"/persist/home/{person}"
+    state = f"{kept}/.local/state"
     expect_folders(
         machine,
         {
@@ -117,24 +130,38 @@ def main(
             f"/persist{directory}": root,
             "/persist/var/lib/seed": root,
             "/persist/home": root,
-            home: f"{own} 700",
-            f"{home}/.local": f"{own} 755",
-            f"{home}/.local/state": f"{own} 755",
+            state: f"{own} 755",
         },
     )
 
-    closed = dict.fromkeys(
-        (f"{home}/{private}", f"/home/{person}/{private}"), f"{own} 700"
-    )
+    closed = {
+        kept: CLOSED,
+        f"{kept}/.local": CLOSED,
+        f"{kept}/{private}": f"{own} 700",
+        f"{home}/{private}": f"{own} 700",
+    }
     expect_folders(machine, closed)
 
-    machine.succeed(f"chmod 750 {home}", f"chmod 755 /home/{person}/{private}")
-    expect_after_a_reboot(machine, directory, f"/home/{person}/{private}")
-    expect_folders(machine, {home: f"{own} 750", **closed})
+    machine.succeed(
+        f"chmod 750 {state}",
+        f"chmod 755 {kept} {home}/{private}",
+    )
+    expect_after_a_reboot(
+        machine, directory, f"{home}/{private}", f"{home}/.local/state"
+    )
+    expect_folders(machine, {state: f"{own} 750", **closed})
     expect_home_of(machine, person, "after a reboot")
 
+    machine.succeed(f"chown {person}: {kept} {kept}/.local")
     for switch in range(SWITCHES):
         machine.succeed(SWITCH)
         expect_home_of(machine, person, f"after switch {switch + 1}")
+        expect_folders(machine, closed)
 
-    expect_an_installation(machine, person)
+    expect_a_missing_folder_to_be_named(machine, f"{home}/.local/state")
+    machine.shutdown()
+    start(machine)
+    expect_home_of(machine, person, "after the last reboot")
+    machine.succeed(f"test -e {home}/.local/state/kept")
+
+    expect_an_installation(machine, directory)
