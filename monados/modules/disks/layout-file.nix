@@ -37,6 +37,7 @@ let
     partition
     partners
     reading
+    renewing
     results
     returning
     setsOf
@@ -70,27 +71,37 @@ let
 
   unlocked = disk: "--key-file ${keys.${disk.set}} ${partition "data" disk}";
 
-  encryption =
+  encrypting =
+    disk:
+    "cryptsetup luksFormat --batch-mode ${toString (formatted disk).data.content.extraFormatArgs} ${unlocked disk}";
+
+  unlocking =
     disk:
     let
       inherit ((formatted disk).data) content;
       inherit (content) settings;
     in
-    [
-      "cryptsetup luksFormat --batch-mode ${toString content.extraFormatArgs} ${unlocked disk}"
-      (toString (
-        [ "cryptsetup open --persistent" ]
-        ++ lib.optional (settings.allowDiscards or false) "--allow-discards"
-        ++ lib.optionals (settings.bypassWorkqueues or false) [
-          "--perf-no_read_workqueue"
-          "--perf-no_write_workqueue"
-        ]
-        ++ [
-          (unlocked disk)
-          content.name
-        ]
-      ))
-    ];
+    toString (
+      [ "cryptsetup open --persistent" ]
+      ++ lib.optional (settings.allowDiscards or false) "--allow-discards"
+      ++ lib.optionals (settings.bypassWorkqueues or false) [
+        "--perf-no_read_workqueue"
+        "--perf-no_write_workqueue"
+      ]
+      ++ [
+        (unlocked disk)
+        content.name
+      ]
+    );
+
+  opens =
+    disk:
+    lib.listToAttrs (
+      map (
+        set: lib.nameValuePair (integrity set disk) "integritysetup ${opening set disk}"
+      ) (setsOf disk)
+    )
+    // lib.optionalAttrs (onBtrfs disk) { ${leg disk} = unlocking disk; };
 
   steps =
     disk:
@@ -100,9 +111,12 @@ let
     ]
     ++ lib.concatMap (set: [
       "integritysetup ${formatting (partition (part set disk) disk)}"
-      "integritysetup ${opening set disk}"
+      (opens disk).${integrity set disk}
     ]) (setsOf disk)
-    ++ lib.optionals (onBtrfs disk) (encryption disk);
+    ++ lib.optionals (onBtrfs disk) [
+      (encrypting disk)
+      (opens disk).${leg disk}
+    ];
 
   layout = {
     inherit (server)
@@ -125,6 +139,7 @@ let
       ) (part: partition part disk);
       table = table disk;
       format = steps disk;
+      open = opens disk;
       start = startPartition disk;
       recovery =
         if onBtrfs disk then
@@ -163,6 +178,12 @@ let
   }
   // lib.optionalAttrs (md && !server.alone) {
     look = "/var/lib/${results}/look.json";
+  }
+  // lib.optionalAttrs (!server.alone) {
+    resume = {
+      unit = "${renewing}.service";
+      result = "/var/lib/${results}/replace.json";
+    };
   };
 
   held = name: part: disk: {
