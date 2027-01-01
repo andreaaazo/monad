@@ -397,9 +397,7 @@ def addresses_of(server: QemuMachine, card: str = "eth1") -> tuple[str, str]:
     server.wait_until_succeeds(
         f"ip -6 address show dev {card} scope global | grep -q mngtmpaddr"
         f" && ! ip address show dev {card} | grep -q tentative"
-        f" && ip -4 address show dev {card} | grep -q inet"
-        f" && ip -4 route show | grep -q ' via '"
-        f" && ip -6 route show dev {card} | grep -q ' via '",
+        f" && ip -4 address show dev {card} | grep -q inet",
         timeout=WAIT,
     )
     shown = server.succeed(f"ip address show dev {card} scope global")
@@ -462,6 +460,11 @@ def reach_by(
 
 def way_to(victim: str, card: str) -> str:
     return f"ip -oneline route get {victim} oif {card}"
+
+
+def switch(server: QemuMachine, clients: Clients, version: str) -> None:
+    server.succeed(SWITCH.format(version))
+    server.wait_until_succeeds(way_to(clients.far[1], "eth1"), timeout=WAIT)
 
 
 def forge(
@@ -813,16 +816,16 @@ def main(server: QemuMachine, clients: Clients, readme: str) -> None:
     expect_in_during_the_floods_of_a_house(clients, here[0])
     expect_awake(server)
 
-    server.succeed(SWITCH.format("/specialisation/port"))
+    switch(server, clients, "/specialisation/port")
     expect_only_the_near(clients, here)
     expect_in_with_no_network(server, clients)
 
-    server.succeed(SWITCH.format("/specialisation/cloud"))
+    switch(server, clients, "/specialisation/cloud")
     expect_open_to_the_internet(server, clients)
 
-    server.succeed(SWITCH.format(""))
+    switch(server, clients, "")
     expect_only_the_near(clients, addresses_of(server))
 
-    server.succeed(SWITCH.format("/specialisation/cloud"))
+    switch(server, clients, "/specialisation/cloud")
     expect_only_the_firewall_stops_redirects(server, clients)
     expect_a_journal_of_90_days(server, clients.person)
