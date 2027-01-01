@@ -8,10 +8,10 @@
     ./home.nix
     ./initrd.nix
     ./layout-file.nix
-    ./layout.nix
     ./login.nix
     ./missing.nix
     ./options.nix
+    ./places.nix
     ./root.nix
     ./script.nix
     ./server.nix
@@ -19,5 +19,6 @@
     ./unused.nix
     ./upkeep.nix
     ./virtual.nix
+    ./workstation.nix
   ];
 }
