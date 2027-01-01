@@ -30,7 +30,7 @@ func TestAsksNixForEachMachine(t *testing.T) {
 	}
 	const always = "--extra-experimental-features nix-command flakes eval --read-only " +
 		"--no-update-lock-file --no-eval-cache "
-	system := ".config.system.build.toplevel.outPath\n"
+	system := ".config.system.build.toplevel\n"
 	words := always + "--json path:/some/copy#nixosConfigurations --apply builtins.attrNames\n" +
 		always + "--raw path:/some/copy#nixosConfigurations.bed" + system +
 		always + "--raw path:/some/copy#nixosConfigurations.desk" + system
@@ -67,6 +67,71 @@ func TestReadsTheFolderAlone(t *testing.T) {
 	}
 	if _, err = os.Stat(filepath.Join(folder, "flake.lock")); err == nil {
 		t.Fatal("it wrote a lock")
+	}
+}
+
+// TestSaysWhatASwitchBuilds is the true Nix on machines that say one thing of themselves and are
+// built as another, or as more than one.
+func TestSaysWhatASwitchBuilds(t *testing.T) {
+	t.Parallel()
+
+	folder := t.TempDir()
+	err := os.WriteFile(filepath.Join(folder, "flake.nix"), []byte(`{
+  outputs = _: let
+    makes = name: more: derivation ({
+      inherit name; builder = "/bin/sh"; system = "x86_64-linux";
+    } // more);
+    runs = makes "runs" { };
+  in {
+    nixosConfigurations = builtins.mapAttrs (_: made: { config.system.build.toplevel = made; }) {
+      bed = runs;
+      desk = makes "another" { } // {
+        outPath = builtins.unsafeDiscardStringContext runs.outPath;
+      };
+      lamp = makes (import (makes "built" { })) { };
+      mute = builtins.trace "cannot connect to socket" (makes (import (makes "built" { })) { });
+      sofa = makes "two" { outputs = [ "out" "more" ]; } // {
+        meta.outputsToInstall = [ "out" "more" ];
+      };
+    };
+  };
+}`), 0o600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nix := &judge.Judge{Home: t.TempDir(), Nix: trial.Nix(t)}
+	for machine, want := range map[string]string{"bed": "-runs", "desk": "-another"} {
+		if built, buildErr := nix.Builds(t.Context(), folder, machine); buildErr != nil ||
+			!strings.HasSuffix(built, want) {
+			t.Errorf("of %s it says %q: %v", machine, built, buildErr)
+		}
+	}
+	for machine, want := range map[string]string{
+		"lamp":   "'allow-import-from-derivation' is disabled",
+		"mute":   "mute does not evaluate: ",
+		"nobody": "nobody does not evaluate: ", "sofa": "sofa does not evaluate: it is no one system",
+	} {
+		if built, buildErr := nix.Builds(t.Context(), folder, machine); buildErr == nil ||
+			!errors.Is(buildErr, judge.ErrMachine) || !strings.Contains(buildErr.Error(), want) {
+			t.Errorf("of %s it says %q: %v", machine, built, buildErr)
+		}
+	}
+}
+
+// TestTakesASystemByItsPlace is a machine that is a system of the store, and no derivation.
+func TestTakesASystemByItsPlace(t *testing.T) {
+	t.Parallel()
+
+	nix, said := stand(t, `echo '["/nix/store/1-bed"]'`)
+	built, err := nix.Builds(t.Context(), "/some/copy", "bed")
+	if err != nil || built != "/nix/store/1-bed" {
+		t.Fatalf("it says %q: %v", built, err)
+	}
+	if words := said(); words != "--extra-experimental-features nix-command flakes build --dry-run "+
+		"--no-link --option allow-import-from-derivation false --option substitute false "+
+		"--no-update-lock-file --no-eval-cache --json "+
+		"path:/some/copy#nixosConfigurations.bed.config.system.build.toplevel\n" {
+		t.Errorf("Nix was asked %q", words)
 	}
 }
 
@@ -114,6 +179,18 @@ func TestGivesNoVerdictWithoutAnAnswer(t *testing.T) {
 		nix, _ := stand(t, `echo "error: `+said+`" >&2; exit 1`)
 		_, err := nix.Makes(t.Context(), "/x")
 		if !errors.Is(err, judge.ErrFetch) || errors.Is(err, judge.ErrMachine) {
+			t.Errorf("%s: %v", said, err)
+		}
+	}
+	for _, said := range []string{
+		"cannot connect to socket at '/nix/var/nix/daemon-socket/socket': Connection refused",
+		"writing to file: No space left on device",
+	} {
+		nix, _ := stand(t, `echo "error: `+said+`" >&2; exit 1`)
+		_, err := nix.Makes(t.Context(), "/x")
+		if !errors.Is(err, judge.ErrLater) || !judge.IsLater(err) ||
+			errors.Is(err, judge.ErrMachine) ||
+			err.Error() != "the folder cannot be judged now: error: "+said {
 			t.Errorf("%s: %v", said, err)
 		}
 	}

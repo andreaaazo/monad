@@ -175,7 +175,7 @@ func (look *Look) fits(ctx context.Context, seen *looked, from, next string) err
 		return stays(notice.Broken, from, err.Error())
 	}
 	made, err := look.judged(ctx, seen, next)
-	if errors.Is(err, judge.ErrFetch) {
+	if judge.IsLater(err) {
 		return stays(notice.Unjudged, from, err.Error())
 	}
 	if err != nil {

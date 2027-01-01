@@ -26,12 +26,20 @@ what since the last one, and how to read it (`internal/look/news.go`, `internal/
   letters is quoted, and ends at 80: a file could be named as the rest of the line.
 - `git diff --text … | less -+R -U`: NixOS has `LESS=-R`. Else a color hides a line, a backspace takes letters away, and a `.gitattributes`
   makes a file binary (trials).
+- **It asks what `nh` would build, in the folder itself** (`internal/look/stands.go`): `nix build --dry-run` on this machine alone. A `flake.nix`
+  can set apart what a system says of itself (`outPath`) and what is built (`drvPath`); and the folder alone has its `.git`, what a stick or a
+  build left there, an empty folder and the time of each file, for which it can ask (trials). That `nh` builds a judged copy was refused: an
+  edit, then `nh os switch`, would build the folder of a minute ago.
+- No import from a derivation: without `--read-only` Nix builds it while it evaluates (trial). Some 6.5 s and 643 MB for a PC, as `eval` (measured),
+  once for each folder that it was, and the `.drv` files that `nh` leaves too.
+- What is wrong is asked again after an hour. A Nix that cannot work, as with no daemon or a full disk, is no word on the folder. **It is never
+  silence** when somebody wrote since the last switch: a `flake.nix` can make Nix fail here alone, by an import that only `nh` lets through,
+  and choose the words by `builtins.trace` (trial). So only the last error is read, and the line comes all the same.
+- What another device gives is judged from a copy first, or it could not be refused before it is here.
 - What cannot be told stops no look: the line says so, and asks to read.
 - On a new PC there is nothing to compare with until its first switch, and after a way back to the system of before nothing came: the line names
   nobody.
 
 ## Open points
 
-- The evaluation sees the folder without its `.git`, and `nh` with it: a `flake.nix` that asks for it makes another machine there. It is told,
-  as it changed `flake.nix`, but not that it does so.
 - While the owner writes, a look says nothing for a minute, this line neither.

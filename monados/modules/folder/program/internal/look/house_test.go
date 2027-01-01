@@ -295,11 +295,11 @@ func (home *home) signs(parents ...string) string {
 func (home *home) switches() {
 	home.tb.Helper()
 
-	made, err := home.stand.Makes(home.tb.Context(), home.Folder)
+	kept, err := home.stand.Builds(home.tb.Context(), home.Folder, home.name)
 	if err != nil {
 		home.tb.Fatal(err)
 	}
-	home.stand.kept = made[home.name]
+	home.stand.kept = kept
 }
 
 // tells gives a change to another device, whatever the first device gives the others.
