@@ -17,13 +17,14 @@ a new one comes in; `put-out.md`, how one goes out; `builds.md`, why none takes 
 
 | File | What it holds |
 | --- | --- |
-| `options.nix` | the switch; the read-only places of the key and of the state |
-| `key.nix` | the key of the device, and the agent that signs with it |
-| `look.nix` | the look: its unit, when it starts, its settings, the assertions |
+| `options.nix` | the switch; the read-only places of key and state |
+| `key.nix` | the device's key, the agent that signs |
+| `look.nix` | the look: unit, start, settings, assertions |
 | `terminal.nix`, `terminal-test.nix` | what each new terminal says |
 | `tunnel-key.nix`, `meet.nix`, `wire.nix`, `devices.nix` | how it meets the other devices |
-| `enter.nix`, `guest.nix` | the command of the owner, and how a new device comes in |
+| `enter.nix`, `guest.nix` | the owner's command, and how a new device comes in |
 | `confined.nix` | what no unit may do |
+| `age.nix` | `age` and `age-keygen` alone, copied: nixpkgs has no smaller output |
 | `program/` | `program.md` |
 | `tests.nix`, `scripts-test.nix` | the unit tests |
 | `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a look killed, a power cut; `folder-meet`, a stranger, a choice; `folder-let-in`, a new PC; `folder-put-out`, a lost one; `folder-carry`, a server |
