@@ -42,7 +42,9 @@ func TestRepairChangesNoKeyButOfTheOneStickWithItsName(t *testing.T) {
 			plugs(server)
 			server.fake.refusing = "if=" + onStick
 		}, before + two + unrepaired},
-		"a second one while the system is written": {whileWritten(plugs), later + two + halfRepaired},
+		"a second one while the system is written": {
+			whileWritten(plugs), later + two + halfRepaired,
+		},
 		"none any more": {
 			whileWritten(func(server *owned) {
 				server.fake.refusing, server.fake.failure = "blkid", exitError(noneNamed)
@@ -68,16 +70,6 @@ func TestRepairChangesNoKeyButOfTheOneStickWithItsName(t *testing.T) {
 	})
 	if !errors.Is(untold.failure, errProgram) || untold.hasPassword() {
 		t.Errorf("nothing says which sticks have the name, and Repair() = %v", untold.failure)
-	}
-}
-
-func whileWritten(change func(server *owned)) func(server *owned) {
-	return func(server *owned) {
-		server.fake.watch = func(run string) {
-			if strings.HasPrefix(run, "nixos-install") {
-				change(server)
-			}
-		}
 	}
 }
 
@@ -319,4 +311,14 @@ func cutAt(t *testing.T, turn int) (cut *owned, stopped string) {
 	})
 
 	return cut, stopped
+}
+
+func whileWritten(change func(server *owned)) func(server *owned) {
+	return func(server *owned) {
+		server.fake.watch = func(run string) {
+			if strings.HasPrefix(run, "nixos-install") {
+				change(server)
+			}
+		}
+	}
 }
