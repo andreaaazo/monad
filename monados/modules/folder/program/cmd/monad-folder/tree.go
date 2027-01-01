@@ -647,11 +647,6 @@ func (word *request) isIts(name string) bool {
 	return slices.Contains(word.Keys, name) || name == owner(name)+"/"+word.went.name
 }
 
-// others are the ones of these names that are of a key which the device had not.
-func (word *request) others(names []string) []string {
-	return slices.DeleteFunc(slices.Clone(names), word.isIts)
-}
-
 // keeps says whether a key that the file of the device ever said is its own, and notes who has
 // it too.
 func (word *request) keeps(key string, then, now []string, found *offer) bool {
@@ -670,6 +665,11 @@ func (word *request) keeps(key string, then, now []string, found *offer) bool {
 	}
 
 	return isFromBefore || !slices.ContainsFunc(now, isOther)
+}
+
+// others are the ones of these names that are of a key which the device had not.
+func (word *request) others(names []string) []string {
+	return slices.DeleteFunc(slices.Clone(names), word.isIts)
 }
 
 // shows is the keys of the people whose file comes back, or of the others.
@@ -781,22 +781,18 @@ func (state *state) signed(
 	if err != nil {
 		return err
 	}
-	people, err := oldest.enterers(ctx)
-	if err != nil {
-		return err
-	}
+	people, peopleErr := oldest.enterers(ctx)
 	for _, content := range said {
 		signs, others := device.Keys(content)
 		for _, key := range append(others, signs) {
 			had := slices.Concat(then[key], word.others(people[bare(key)]))
-			isIts := word.keeps(key, had, now[key], found)
-			if isIts && key == signs {
+			if word.keeps(key, had, now[key], found) && key == signs {
 				word.went.signers = append(word.went.signers, key)
 			}
 		}
 	}
 
-	return nil
+	return peopleErr
 }
 
 // devices is the files by which each key of a device is there.
