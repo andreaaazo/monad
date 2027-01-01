@@ -109,16 +109,16 @@ LIGHT = {
 }
 LEAN = {
     "desktop-left-out": (
-        f"{PATHS} {{ grep -- '-gnome-desktop-[0-9]' || echo none; }}",
+        (
+            f"{PATHS} {{ grep --extended-regexp"
+            " -- '-(flatpak|geoclue|gnome-desktop|modemmanager|shader-slang"
+            "|umockdev)-[0-9]' || echo none; }"
+        ),
         "none",
     ),
     "one-grub": (f"{PATHS} grep --count -- '-grub-[0-9]'", "1"),
 }
 DISKS = {
-    "program-of-the-start-in-the-system": (
-        "test -e /run/current-system/sw/bin/monad-arrays; echo $?",
-        "1",
-    ),
     "disks": (
         (
             f"{ROOT} monad-disks status"
@@ -190,6 +190,16 @@ DESKTOP = {
             60, 'hyprctl --instance 0 clients | grep --quiet "class: kitty"'
         ),
         "0",
+    ),
+    "portal": (
+        (
+            "for each in FileChooser:version ScreenCast:AvailableSourceTypes;"
+            " do busctl --user get-property org.freedesktop.portal.Desktop"
+            " /org/freedesktop/portal/desktop"
+            " org.freedesktop.portal.${each%:*} ${each#*:} >/dev/null 2>&1"
+            " || echo $each; done"
+        ),
+        "",
     ),
     "sound-server": (
         (

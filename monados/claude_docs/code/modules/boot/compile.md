@@ -46,6 +46,8 @@ What no public cache holds, the server compiles (`remote.md`): with the least me
 - So are the programs of `installer/program/`, which a PC builds, and `monad-disks`, whose wrapper is a shell's (`makeShellWrapper`): a
   compiled one asks for gcc. It starts 1.6 ms later (300 starts of each, in turn). A server at home that builds both took 201 MiB for
   it, now 122 (plan of `r2d2`). Those of the folder keep gcc.
+- `monad-arrays`, which the start alone runs, stays in the package that the running system holds: apart, the cleanup would
+  take it, and a change of the disks would compile it again.
 - Python whole, 54 MiB each time, is for one script of NixOS (`etc-dump`, `etc.nix`), where the minimal one writes the same
   file: the cure is upstream (NixOS/nixpkgs#529425).
 - The PC does not send what it built: it would need a key worth `root` (ADR 0087).

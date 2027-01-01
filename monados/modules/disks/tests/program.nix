@@ -4,9 +4,7 @@
 
 {
   lib,
-  machine,
   packages,
-  serverHost,
   ...
 }:
 {
@@ -33,27 +31,5 @@
       "systemd"
       "util-linux"
     ];
-  };
-
-  testKeepsTheProgramOfTheStartOutOfTheSystem = {
-    expr =
-      let
-        inherit ((machine { host = serverHost { }; }).config) environment monad;
-      in
-      {
-        start = builtins.match ".*-monad-disks-[0-9]+-(.*)/bin/(.*)" monad.disks.arrays;
-        system = lib.concatMap (package: package.meta.outputsToInstall) (
-          lib.filter (
-            package: lib.getName package == "monad-disks"
-          ) environment.systemPackages
-        );
-      };
-    expected = {
-      start = [
-        "arrays"
-        "monad-arrays"
-      ];
-      system = [ "out" ];
-    };
   };
 }

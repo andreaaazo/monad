@@ -28,12 +28,7 @@ buildGoModule.override { stdenv = stdenvNoCC; } {
   env.CGO_ENABLED = 0;
   ldflags = [ "-s" ];
   nativeBuildInputs = [ makeShellWrapper ];
-  outputs = [
-    "out"
-    "arrays"
-  ];
   postInstall = ''
-    moveToOutput bin/monad-arrays "$arrays"
     wrapProgram $out/bin/monad-disks --set PATH ${
       lib.makeBinPath [
         bashInteractive
