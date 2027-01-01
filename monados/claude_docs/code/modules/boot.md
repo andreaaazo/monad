@@ -30,7 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## How it works
 
 - GRUB by UEFI, a server's by BIOS too (`boot/bios.md`); Plymouth after the choice
-  (the user decided).
+  (the user decided), prompt included.
 - `configurationLimit = 3` (the user decided), `monad.boot.versions` for the Nix slice
   (`claude_docs/code/modules/nix.md`).
 - The kernels go to the ESP, since GRUB cannot read the encrypted disk: 48 MiB
@@ -42,8 +42,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (`mirroredBoots`); the keys need persistence on.
 - `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, kept
   out of the initrd; the benchmark holds it.
-- NixOS's themes, until ours is approved. `font`: NixOS's
-  adds 36 MiB.
+- NixOS's themes, until ours is approved.
 
 ## The seal
 

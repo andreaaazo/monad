@@ -102,7 +102,7 @@ in
         cloud = {
           enable = true;
           limit = -1;
-          threshold = 4;
+          threshold = 30;
         };
         server = atAStart;
         workstation = atAStart;

@@ -371,7 +371,8 @@ func TestInstallOfAWorkstationAsksForTheWordInTheseWords(t *testing.T) {
 	} {
 		tried := install(t, holds(behindLUKS), beside(t, other, ""))
 		want := "\nEverything on these disks will be lost:\n  Fast, 1.0 TB, NVMe SSD\n" +
-			"    /dev/disk/by-id/nvme-Fast_1\n" + told +
+			"     /dev/disk/by-id/nvme-Fast_1\n     serial number: 1\n" +
+			"     holds now: locked files\n" + told +
 			"Type erase to go on, anything else to stop: "
 		if asked := tried.lastQuestion(); tried.failure != nil || asked != want {
 			t.Errorf("Install() = %v, and asks %q, want %q", tried.failure, asked, want)

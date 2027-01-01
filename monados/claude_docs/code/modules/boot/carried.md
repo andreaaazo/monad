@@ -13,7 +13,7 @@ leaves beside them. A part of `claude_docs/code/modules/boot.md`.
 
 | File | What it holds |
 | --- | --- |
-| `grub.nix` | `grub-mkimage` and `grub-editenv`; of a platform, the modules of `image-modules.nix` and those they need, by GRUB's own `moddep.lst`; the font of the menu of a workstation |
+| `grub.nix` | `grub-mkimage` and `grub-editenv`; of a platform, the modules of `image-modules.nix` and those they need, by GRUB's own `moddep.lst`; the font of the menu of a workstation, where NixOS's adds 36 MiB |
 | `gnupg.nix` | `gpg`, `gpg-agent`, `gpgconf`, `gpg-connect-agent`, by which `gpgconf` stops the agent, and `gpgv`, for the installer alone |
 
 ## How it works

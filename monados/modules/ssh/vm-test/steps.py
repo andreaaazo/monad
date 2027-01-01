@@ -37,6 +37,8 @@ QUIET = (
     " -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
 )
 SWITCH = "/run/booted-system{}/bin/switch-to-configuration test 2>&1"
+ROUTER_OFF = "systemctl stop systemd-networkd.service systemd-networkd.socket"
+ROUTER_ON = "systemctl start systemd-networkd.service"
 CABLES = {"eth1": "virtio-net-pci.1", "eth3": "second"}
 HELD = 200
 HELD_BY_ONE = 4
@@ -64,6 +66,12 @@ for pair in itertools.cycle(pairs):
         except OSError:
             pass
     time.sleep(0.01)
+"""
+
+GREETED = """
+import socket, sys
+source, server = sys.argv[1:]
+print(socket.create_connection((server, 22), 3, (source, 0)).recv(99))
 """
 
 ECHO = 4660
@@ -410,6 +418,15 @@ def addresses_of(server: QemuMachine, card: str = "eth1") -> tuple[str, str]:
     return ipv4, ipv6
 
 
+def wait_for_the_link(machine: QemuMachine) -> None:
+    shown = "ip -6 address show dev eth1"
+    machine.wait_until_succeeds(
+        f"{shown} scope link | grep inet6 >/dev/null"
+        f" && ! {shown} | grep tentative >/dev/null",
+        timeout=WAIT,
+    )
+
+
 def link_address(machine: QemuMachine) -> str:
     shown = machine.succeed("ip -6 address show dev eth1 scope link")
     return re.findall(r"inet6 ([^/]+)/", shown)[0]
@@ -646,24 +663,32 @@ def expect_in_during(
     expect(f"the owner during {flood[:40]}", answers, ["in"] * TRIES)
 
 
-def expect_in_during_the_floods_of_a_house(
-    clients: Clients, address: str
+def expect_in_during_wrong_keys(
+    clients: Clients, address: str, source: str, beside: str, owner: str
 ) -> None:
     account = f"{clients.person}@{address}"
-    wrong = f"ssh -n {QUIET} -i /root/another -b {clients.stranger} {account}"
+    wrong = f"ssh -n {QUIET} -i /root/another -b {source} {account}"
     expect_in_during(
         clients.machine,
         f"until {wrong}; do :; done",
-        f"grep -q 'Connection .* by' <({wrong} 2>&1)",
-        clients.near[0],
+        f"python3 -c '{GREETED}' {beside} {address}"
+        " | grep 'Not allowed at this time' >/dev/null",
+        owner,
         account,
     )
+
+
+def expect_in_during_the_floods_of_a_house(
+    clients: Clients, address: str
+) -> None:
+    owner, stranger = clients.near[0], clients.stranger
+    expect_in_during_wrong_keys(clients, address, stranger, stranger, owner)
     expect_in_during(
         clients.machine,
         flood_of([(clients.holder, address)]),
         held_by(1),
-        clients.near[0],
-        account,
+        owner,
+        f"{clients.person}@{address}",
     )
 
 
@@ -703,11 +728,28 @@ def plug(server: QemuMachine, *, cables: bool) -> None:
         )
 
 
+def expect_in_by_the_link(server: QemuMachine, clients: Clients) -> None:
+    wait_for_the_link(server)
+    server.fail("ip address show scope global dev eth1 | grep inet")
+    source, address = (
+        link_address(one) + "%eth1" for one in (clients.machine, server)
+    )
+    expect_answers(clients, [source], [address])
+
+
+def start_with_no_router(server: QemuMachine, clients: Clients) -> None:
+    wait_for_the_link(clients.machine)
+    clients.machine.succeed(ROUTER_OFF)
+    server.start()
+    for unit in ("sshd.service", "multi-user.target"):
+        server.wait_for_unit(unit, timeout=WAIT)
+    expect_in_by_the_link(server, clients)
+    clients.machine.succeed(ROUTER_ON)
+
+
 def expect_in_with_no_network(server: QemuMachine, clients: Clients) -> None:
     other, person = clients.machine, clients.person
-    other.succeed(
-        "systemctl stop systemd-networkd.service systemd-networkd.socket"
-    )
+    other.succeed(ROUTER_OFF)
     plug(server, cables=False)
     server.wait_until_fails(
         "ip address show scope global dev eth1 | grep -q inet", timeout=WAIT
@@ -719,15 +761,8 @@ def expect_in_with_no_network(server: QemuMachine, clients: Clients) -> None:
     server.wait_until_succeeds(f"who | grep -q '^{person} *tty1'", timeout=WAIT)
 
     plug(server, cables=True)
-    server.wait_until_succeeds(
-        "ip -6 address show dev eth1 scope link | grep -q inet6"
-        " && ! ip address show dev eth1 | grep -q tentative",
-        timeout=WAIT,
-    )
-    server.fail("ip address show scope global dev eth1 | grep inet")
-    source, address = (link_address(one) + "%eth1" for one in (other, server))
-    expect_answers(clients, [source], [address])
-    other.succeed("systemctl start systemd-networkd.service")
+    expect_in_by_the_link(server, clients)
+    other.succeed(ROUTER_ON)
 
 
 def expect_only_the_firewall_stops_redirects(
@@ -761,11 +796,28 @@ def expect_a_journal_of_90_days(server: QemuMachine, person: str) -> None:
     server.succeed(f"{read} a-week-later")
 
 
+def expect_open_to_the_internet(server: QemuMachine, clients: Clients) -> None:
+    here = addresses_of(server)
+    expect_answers(
+        clients,
+        [*clients.far, *clients.visitor],
+        [*here, *clients.card],
+    )
+    expect_refusals(clients, here[0])
+    source, beside, *_ = clients.crowd
+    expect_in_during_wrong_keys(
+        clients, here[1], source, beside, clients.far[1]
+    )
+    for address in here:
+        expect_one_door(server, clients.machine, address)
+    expect_in_during_a_flood_of_the_internet(clients, here)
+
+
 def main(server: QemuMachine, clients: Clients, readme: str) -> None:
     other = clients.machine
     other.start()
     identity, ipv6 = install(server, clients.person)
-    start(server)
+    start_with_no_router(server, clients)
     here = addresses_of(server)
     expect_the_same_machine(server, other, here, (identity, ipv6))
     expect_on_the_screen(server, here, identity)
@@ -788,16 +840,7 @@ def main(server: QemuMachine, clients: Clients, readme: str) -> None:
     expect_in_with_no_network(server, clients)
 
     server.succeed(SWITCH.format("/specialisation/cloud"))
-    here = addresses_of(server)
-    expect_answers(
-        clients,
-        [*clients.far, *clients.visitor],
-        [*here, *clients.card],
-    )
-    expect_refusals(clients, here[0])
-    for address in here:
-        expect_one_door(server, other, address)
-    expect_in_during_a_flood_of_the_internet(clients, here)
+    expect_open_to_the_internet(server, clients)
 
     server.succeed(SWITCH.format(""))
     expect_only_the_near(clients, addresses_of(server))

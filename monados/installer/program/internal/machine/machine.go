@@ -221,22 +221,40 @@ func (facts *Facts) Find(link string) (Disk, bool) {
 	return facts.Disks[position], true
 }
 
-// Contents says what the disk holds already, so that a person knows it from an equal one.
-func (disk Disk) Contents() string { //nolint:gocritic // A disk is a value, as its String needs.
+// Holding says, on the line under this name of the disk, what the disk holds now. Every list to
+// choose from says it, and every screen before an erase.
+//
+//nolint:gocritic // A disk is a value, as its String needs.
+func (disk Disk) Holding(name string) string {
+	holds := strings.Join(disk.Holds, ", ")
 	switch {
 	case disk.Monados:
-		return ", holds partitions of a monadOS"
-	case disk.Parted:
-		return ", holds partitions"
+		holds = "a monadOS: " + holds
+	case holds == "" && disk.Parted:
+		holds = "partitions of an unknown kind"
+	case holds == "":
+		holds = "nothing recognized"
 	default:
-		return ""
 	}
+
+	return name + "\n     holds now: " + holds
 }
 
 // Link is the name to write in a host file: one with the serial number of the disk,
 // which no equal disk has, when there is one.
 func (disk Disk) Link() string { //nolint:gocritic // A disk is a value, as its String needs.
 	return disk.Links[0]
+}
+
+// Numbered says, on the line under this name of the disk, its serial number.
+//
+//nolint:gocritic // A disk is a value, as its String needs.
+func (disk Disk) Numbered(name string) string {
+	if disk.Number == "" {
+		return "  " + name
+	}
+
+	return "  " + name + "\n     serial number: " + disk.Number
 }
 
 // Locks says that the disk holds what cannot be read without its key, a part of a set maybe.
@@ -272,6 +290,13 @@ func (disk Disk) String() string {
 	}
 
 	return told + ", " + disk.Place
+}
+
+// Told says under this name of the disk all that a person checks before an erase.
+//
+//nolint:gocritic // A disk is a value, as its String needs.
+func (disk Disk) Told(name string) string {
+	return disk.Holding(disk.Numbered(name)) + "\n"
 }
 
 func (facts *Facts) add(

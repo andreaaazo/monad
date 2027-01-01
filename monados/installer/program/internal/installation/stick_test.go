@@ -50,8 +50,9 @@ func TestInstallTellsTwoEqualSticksApart(t *testing.T) {
 			`"size": 32000000000, "vendor": "SanDisk", "model": "Ultra"`)
 	})
 	if offered := tried.human.offered; tried.failure != nil || !slices.Equal(offered, []string{
-		"SanDisk Ultra, 32 GB, on USB, ata-SDB, holds partitions",
-		"SanDisk Ultra, 32 GB, on USB, usb-Plain-0:0", againOption,
+		"SanDisk Ultra, 32 GB, on USB, ata-SDB\n     holds now: vfat \"PHOTOS\"",
+		"SanDisk Ultra, 32 GB, on USB, usb-Plain-0:0\n     holds now: nothing recognized",
+		againOption,
 	}) {
 		t.Errorf("Install() = %v, and offers %q", tried.failure, offered)
 	}
@@ -162,11 +163,12 @@ func TestInstallOffersOnlyTheSticksThatCanBecomeTheKey(t *testing.T) {
 		t.Fatal(tried.failure)
 	}
 
-	again := "\nPlain, 16 GB, on USB, usb-Plain-0:0\n" +
+	again := "\n     holds now: vfat \"PHOTOS\"\n" +
+		"Plain, 16 GB, on USB, usb-Plain-0:0\n     holds now: nothing recognized\n" +
 		"none of these: I have plugged in another one now"
 	for _, offered := range []string{
-		"SanDisk Ultra, 32 GB, on USB, ata-SDB, holds partitions" + again,
-		"SanDisk New, 32 GB, on USB, ata-SDB, holds partitions" + again,
+		"SanDisk Ultra, 32 GB, on USB, ata-SDB" + again,
+		"SanDisk New, 32 GB, on USB, ata-SDB" + again,
 	} {
 		if !slices.Contains(tried.human.said, offered) {
 			t.Errorf("Install() does not offer %q in %q", offered, tried.human.said)
