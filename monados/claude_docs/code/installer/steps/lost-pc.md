@@ -41,12 +41,12 @@ The reserve of ADR 0195, typed on the server, from a computer that the owner tru
 
 ## The files of a server
 
-For a lost PC, a repair from a plain `iso`, an installation whose photo is lost.
+For an installation, a lost PC, a repair from a plain `iso`.
 
-- **Its host alone**, by `--to-command`, which makes no link (ADR 0257). First `/etc/monad`, its last version. `--backup=numbered` keeps
-  what it replaces, as a change never sent there.
-- Then, for a folder that never had it, `monad-files`: where the server is and, before its first update, its `key.pub`.
-  Nothing goes over what is there: `/persist/monad` of a server stays as installed.
+- **Its host alone**, by `--to-command`, which makes no link (ADR 0257). `--backup=numbered` keeps what it replaces, as a change
+  never sent there, or a machine of the same name.
+- First `monad-files`, which stays as installed: where the server is, its `key.pub`. Then `/etc/monad`, its last version, so
+  that the newest ends on top.
 
 ## The files on the disk of a cloud server
 

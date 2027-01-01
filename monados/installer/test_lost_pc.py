@@ -20,6 +20,9 @@ ON_A_DISK = (
     "Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start"
 )
 ON_A_SERVER = "Bring the Files of a Server into Your Folder"
+SCREEN = GUIDE.with_name("program").joinpath(
+    "internal/installation/testdata/server.txt"
+)
 AGAIN = "Start Again on a New PC"
 HOST = {
     "hosts/web/facter.json": "the report of the server",
@@ -40,6 +43,12 @@ COPIED = {
     "people/alice/owner.pub": "the key of the owner",
     "people/alice/person.nix": "the whole person",
     "people/alice/wifi.sops.json": "the secret of the copy",
+}
+INSTALLED = {
+    "devices/web.json": "where the server is",
+    "hosts/web/facter.json": "the report of its installation",
+    "hosts/web/host.nix": "the host as it was installed",
+    "hosts/web/key.pub": "the key of the server",
 }
 SYSTEM = "/nix/var/nix/profiles/system"
 HELD = "/etc/monad"
@@ -147,27 +156,58 @@ class BringTest(unittest.TestCase):
         self.addCleanup(
             subprocess.run, ["chmod", "-R", "u+w", self.server], check=True
         )
-        (sends, takes), _ = written(ON_A_SERVER)
+        _, (sends, takes) = written(ON_A_SERVER)
         self.assertEqual(1, sends.count(HELD))
         self.bring(sends.replace(HELD, str(self.server)), takes)
         self.holds_the_host()
 
-    def test_a_server_gives_what_the_folder_lacks_and_nothing_over_it(
-        self,
-    ) -> None:
-        kept = {
-            "devices/web.json": "where the server is",
-            "hosts/web/host.nix": "the host as it was installed",
-            "hosts/web/key.pub": "the key of the server",
-        }
-        write(self.server, kept)
-        _, (sends, takes) = written(ON_A_SERVER)
+    def install(self) -> None:
+        shutil.rmtree(self.server, ignore_errors=True)
+        write(self.server, INSTALLED)
+        (sends, takes), _ = written(ON_A_SERVER)
         self.assertEqual("monad-files", sends)
         self.bring(
             f"tar --create --directory={self.server} devices hosts/web", takes
         )
-        lacked = {it: kept[it] for it in kept if it not in COPIED}
-        self.assertEqual(COPIED | lacked, read(self.folder))
+
+    def test_a_server_just_installed_keeps_what_had_its_name(self) -> None:
+        for had in (COPIED, COPIED | dict.fromkeys(INSTALLED, "another")):
+            with self.subTest(had=had):
+                shutil.rmtree(self.folder)
+                write(self.folder, had)
+                self.install()
+                kept = {f"{it}.~1~": had[it] for it in INSTALLED if it in had}
+                self.assertEqual(had | INSTALLED | kept, read(self.folder))
+
+                for name in INSTALLED:
+                    (self.folder / name).unlink()
+                for file in self.folder.rglob("*.~1~"):
+                    file.rename(file.with_name(file.name.removesuffix(".~1~")))
+                self.assertEqual(had, read(self.folder))
+
+    def test_the_last_version_of_a_server_comes_over_its_installation(
+        self,
+    ) -> None:
+        self.install()
+        write(self.server, CARRIED)
+        _, (sends, takes) = written(ON_A_SERVER)
+        self.bring(sends.replace(HELD, str(self.server)), takes)
+        found = read(self.folder)
+        self.assertEqual(
+            INSTALLED | HOST, {it: found[it] for it in INSTALLED | HOST}
+        )
+        self.assertEqual(
+            COPIED["hosts/web/host.nix"], found["hosts/web/host.nix.~1~"]
+        )
+
+    def test_the_photo_sends_to_parts_of_the_guide(self) -> None:
+        guide = GUIDE.read_text("utf-8")
+        named = re.findall(
+            r'"([^"]+)" of\s+installer/README\.md', SCREEN.read_text("utf-8")
+        )
+        self.assertEqual([ON_A_SERVER, "Copy Your Folder to a Stick"], named)
+        for name in named:
+            self.assertIn(f"\n## {name}\n", guide)
 
     def test_a_disk_gives_the_files_that_nixos_links(self) -> None:
         store = self.server / "store"
@@ -213,7 +253,8 @@ class BringTest(unittest.TestCase):
                     {1}, {it.stat().st_nlink for it in found if it.is_file()}
                 )
                 shutil.rmtree(own)
-                (self.folder / "devices/web.json").unlink(missing_ok=True)
+                for file in self.folder.glob("devices/web.json*"):
+                    file.unlink()
                 self.assertEqual(others, read(self.folder))
 
     def test_a_name_that_leads_to_another_is_refused(self) -> None:
