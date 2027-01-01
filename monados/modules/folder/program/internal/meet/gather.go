@@ -70,6 +70,9 @@ func (round *round) each(ctx context.Context, server *other) error {
 		failed := round.take(ctx, server, &file)
 		if _, opened := round.last.Done[file.name]; failed == nil && !opened {
 			failed = fmt.Errorf("what %s left there %w", file.owner, errShut)
+			if fault := round.lacks(ctx); fault != nil {
+				failed = fmt.Errorf("%w, since %w", failed, fault)
+			}
 		}
 		if err == nil {
 			err = failed

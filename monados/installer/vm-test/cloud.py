@@ -102,7 +102,7 @@ SEALED = r"^\s*(Flags|cipher|sector|Key|PBKDF):\s+(.+)$"
 SERVER = "52:54:00:12:01:02"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
 SILENT = dt.timedelta(seconds=45)
-SLOW = "tc qdisc add dev eth1 root tbf rate 2mbit burst 32k latency 1s"
+SLOW = "tc qdisc add dev eth1 root tbf rate 320kbit burst 32k latency 1s"
 UNLOCKS = 12
 WAITS = dt.timedelta(seconds=20)
 
@@ -1074,13 +1074,15 @@ def cut_the_copy(
     pc.succeed(SLOW)
     reply(pc, "repair")
     copied = "ls --directory /mnt/nix/store/*-grub-i386-pc | grep --count grub"
-    pc.wait_until_succeeds(
-        ssh(address, "memory", f"test $({copied}) = 2"), BUILD
-    )
+    halfway = f"until test $({copied}) = 2; do sleep 0.1; done"
+    pc.wait_until_succeeds(ssh(address, "memory", halfway), BUILD)
     pc.block()
     stops(pc, "The repair of web may have begun", command)
     pc.unblock()
     pc.succeed("tc qdisc delete dev eth1 root")
+    pc.wait_until_succeeds(ssh(address, "memory", "true"), COMES_UP)
+    systems = "ls --directory /mnt/nix/store/*-nixos-system-web-* | wc --lines"
+    differ(pc.succeed(ssh(address, "memory", systems)).strip(), "1")
 
 
 def cut_the_last_step(

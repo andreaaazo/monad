@@ -23,7 +23,7 @@ func (interview *Interview) text(ctx context.Context, asked *question) (any, err
 	question := asked.String()
 	likely, isLikely := interview.likely[asked.path]
 	if isLikely {
-		question += fmt.Sprintf(likelyFormat, likely)
+		question += fmt.Sprintf(likelyFormat, likely) + interview.unlike(asked.path)
 	}
 	answer, askErr := interview.person.Text(
 		ctx, question+"Answer: ",

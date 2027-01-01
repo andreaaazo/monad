@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
-  age,
   buildGoModule,
+  callPackage,
   gitMinimal,
   iproute2,
   lib,
@@ -16,6 +16,9 @@
   util-linux,
   wireguard-tools,
 }:
+let
+  age = callPackage ../age.nix { };
+in
 buildGoModule {
   pname = "monad-folder";
   version = "1";
