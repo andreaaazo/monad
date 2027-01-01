@@ -24,15 +24,16 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 | `machine.nix`, `facter.json`, `machine-test.nix` | builds a machine; its kind |
 | `invented.nix` | nobody real (`claude_docs/code/hosts.md`) |
 | `imports.nix` | outside `flake-modules/`, four production `.nix` reach another part or their tests |
-| `keys.nix` | what may weaken a key (ADR 0143) |
+| `keys.nix` | what weakens a key (ADR 0143) |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
 | `programs-test.nix` | each program that ours call, or `installer/README.md` types, is there |
-| `pieces.nix` | each piece of a test is listed; its steps, each name once: `scripts/test/test_slice.py` |
+| `pieces.nix` | each test's pieces are listed; its steps, each name once: `scripts/test/test_slice.py` |
 | `sizes.*`, `sizes-test.nix` | what a host may weigh: `claude_docs/code/tests/size.md` |
 | `typed.py`, `typed.exp` | who types a README's commands (`claude_docs/code/modules/boot/remote.md`), or enters a server |
+| `keyboard.py` | waits for the keyboard |
 | `greetings.py`, `greetings-test.nix` | a login whose greeting dies (`claude_docs/code/modules/login.md`) |
-| `limited.nix`, `limited-test.nix`, `limits.nix`, `jobs.json` | the limit of each test in a machine: `claude_docs/code/tests/limits.md` |
-| `python.nix`, `python-test.nix` | a driver's Python files, types checked; `steps:check` does it with no machine |
+| `limited.nix`, `limited-test.nix`, `limits.nix`, `jobs.json` | each test's limit in a machine: `claude_docs/code/tests/limits.md` |
+| `python.nix`, `python-test.nix` | a driver's Python files, types checked; `steps:check`, with no machine |
 
 - A part's tests, beside it: `tests.nix` or `tests/`, `*-test.nix` with its `*-test/`, `*_test.go`,
   `test_*.py`.
@@ -60,7 +61,7 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 - `../scripts/ci/test_install_mise.py` runs twice, once with the machine's curl,
   `MACHINE_CURL`: before 8.16.0 red in CI, skipped on a PC.
 - CI: three jobs, `test:unit:{builds,nix,python}` (ADR 0249).
-- The Go tests of a program run shuffled, in its `test-*` build, with the Go that
+- A program's Go tests run shuffled, in its `test-*` build, with the Go that
   compiles it. By hand: `../tools/checks/scripts/go/test <folder>`.
 - One that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore`.
