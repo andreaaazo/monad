@@ -98,6 +98,7 @@ func (host *Host) keep(ctx context.Context, held job, kept any) error {
 		return fmt.Errorf("encode the result: %w", encodeErr)
 	}
 
+	//nolint:govet,revive // The version comes first, and Go 1.27 embeds the fields of the record.
 	content, encodeErr = json.Marshal(&struct {
 		Version int            `json:"version"`
 		Fields  jsontext.Value `json:",embed"`

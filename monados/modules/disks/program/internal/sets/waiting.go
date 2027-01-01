@@ -47,12 +47,12 @@ var (
 // makes the copy the data, or removes it. Its disks are the ones in use once the last look synced
 // the copy, so each holds all of it; it names none while the copy may still change.
 type draft struct {
+	unread error
 	Began  time.Time `json:"began"`
 	Device string    `json:"device"`
 	Disks  []string  `json:"disks"`
 	Used   int       `json:"used"`
 	Takes  int       `json:"takes"`
-	unread error
 }
 
 // waits says that a copy waits for an answer, which each old disk waits for too.
