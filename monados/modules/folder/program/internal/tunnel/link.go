@@ -25,9 +25,11 @@ const (
 // Link is a network card that others may be heard on.
 type Link struct {
 	// Name is the one of its interface.
-	Name string
+	Name string `json:"name"`
+	// Index is its number, which holds in each network of the system.
+	Index string `json:"index"`
 	// Ups changes each time that it finds a network, or that the card is put in again.
-	Ups string
+	Ups string `json:"ups"`
 	air bool
 }
 
@@ -55,8 +57,8 @@ func Links(root string) ([]Link, error) {
 			continue
 		}
 		links = append(links, Link{
-			Name: words[5], Ups: words[1] + "." + told(card, "carrier_up_count"),
-			air: there(card, "phy80211"),
+			Name: words[5], Index: told(card, "ifindex"),
+			Ups: words[1] + "." + told(card, "carrier_up_count"), air: there(card, "phy80211"),
 		})
 	}
 	slices.SortStableFunc(links, cablesFirst)

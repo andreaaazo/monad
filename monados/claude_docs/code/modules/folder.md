@@ -10,7 +10,7 @@ The history of `monad.nix.repository`, the owner's folder, so that their devices
 `claude_docs/reports/designs/2026-12-31-the-folder-kept-alike.md`.
 
 Parts, in `claude_docs/code/modules/folder/`: `program.md`, what a look does; `joining.md`, what it takes from another device; `meet.md`,
-how two devices meet; `builds.md`, why none takes the builds of another; `terminal.md`.
+how two devices meet; `let-in.md`, how a new one comes in; `builds.md`, why none takes the builds of another; `terminal.md`.
 
 ## Files
 
@@ -21,9 +21,10 @@ how two devices meet; `builds.md`, why none takes the builds of another; `termin
 | `look.nix` | the look: its unit, when it starts, its settings, the assertions |
 | `terminal.nix`, `terminal-test.nix` | what each new terminal says |
 | `tunnel-key.nix`, `meet.nix`, `wire.nix` | how it meets the other devices |
+| `enter.nix`, `guest.nix` | the command of the owner, and how a new device comes in |
 | `program/` | the program |
 | `tests.nix` | the unit tests: each unit whole |
-| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a look killed, a change of another device, a power cut; `folder-meet`, two PCs and a stranger |
+| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a look killed, a change of another device, a power cut; `folder-meet`, two PCs and a stranger; `folder-let-in`, a new PC that comes in |
 
 ## How it works
 

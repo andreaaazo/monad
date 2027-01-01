@@ -63,13 +63,6 @@ let
 in
 {
   config = lib.mkIf (cfg.enable && cfg.others) {
-    assertions = [
-      {
-        assertion = config.networking.nftables.enable;
-        message = "monad.folder opens its port to the machines of a link alone, by a rule of nftables: enable monad.network, or networking.nftables.";
-      }
-    ];
-
     networking.firewall = {
       extraInputRules = "ip6 saddr fe80::/10 udp dport ${toString wire.port} socket wildcard 1 accept";
       interfaces.${wire.interface}.allowedTCPPorts = [ wire.port ];
