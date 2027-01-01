@@ -486,6 +486,33 @@ func TestTheLocksOfAServerAtRestAreReadTwiceAMinute(t *testing.T) {
 	}
 }
 
+func TestASwitchInTheFirstSecondFindsWhatTheGuardSaw(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		saw    func(*testing.T, string)
+		begins time.Duration
+	}{
+		"begun after the guard":  {sees(before), time.Second},
+		"begun before the guard": {unseen, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				watched(t, "", []event{
+					{runs(before), 0},
+					{switches, test.begins},
+					{test.saw, time.Second + 100*time.Millisecond},
+					{runs(second), 3 * time.Second},
+					{test.saw, 9 * time.Second},
+					{ends, 10 * time.Second},
+					{sees(second), 10*time.Second + 200*time.Millisecond},
+				}, nil)
+			})
+		})
+	}
+}
+
 func TestAVersionThatTheDisksTookRunsSinceItsSwitchEndsToo(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
@@ -1216,6 +1243,15 @@ func sees(version string) func(*testing.T, string) {
 		if seen != version || err != nil {
 			t.Errorf("the guard sees %s, not %s: %v", seen, version, err)
 		}
+	}
+}
+
+func unseen(t *testing.T, proc string) {
+	t.Helper()
+
+	seen, _, err := running.Watched(filepath.Join(proc, rootFolder))
+	if !errors.Is(err, running.ErrUnseen) {
+		t.Errorf("before it looks the guard sees %q: %v", seen, err)
 	}
 }
 
