@@ -295,7 +295,12 @@ func (look *Look) passes(ctx context.Context, seen *looked, from string, gift *g
 		return nil
 	}
 	next := gift.state
-	if err := look.History.Weigh(ctx, next); err != nil {
+	err := look.History.Weigh(ctx, next)
+	if errors.Is(err, history.ErrMany) {
+		return stays(from, err.Error()+". Both of you may have added to it: move a large file out "+
+			"of the folder, on the machine that has it")
+	}
+	if err != nil {
 		return err
 	}
 	stays, err := look.History.Left(ctx)

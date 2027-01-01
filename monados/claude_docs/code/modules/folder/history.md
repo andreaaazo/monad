@@ -18,3 +18,11 @@ What `internal/history/` of `program.md` keeps, and how no cut of power or of a 
 - `info/attributes` turns off each `.gitattributes` of the folder.
 - Each call names its whole configuration, `core.fsync=all` too.
 - A cut leaves locks of Git, and the log of a name that began: the first look after a start takes them away.
+- **A copy holds all that the folder ever held**, and a server, a stick and a new PC take 256 MiB. `past` is how much that is, as Git keeps it: each
+  change adds what it brought. A file of 1 MiB or more with which it would be more is left out, or refused once the others have it; a
+  smaller one never, or a folder would take no edit any more. Once it is more all goes on: nothing makes a history smaller.
+
+## Open points
+
+- Two PCs that each give a large file before they meet go past it together: they keep alike, and no server takes the folder until its history begins
+  again. No command begins it.

@@ -134,9 +134,9 @@ func (history *History) after(ctx context.Context, tips *Tips) ([]string, error)
 	return strings.Fields(listed), nil
 }
 
-// Heavy is the first change by hand that holds more than the others take, and what it holds, or
-// none:
-// signed, it would stay in the history of each of them.
+// Heavy is the first change by hand that holds more than the others take, by itself or with all
+// that
+// came before it, and what it holds, or none: signed, it would stay in the history of each of them.
 func (history *History) Heavy(ctx context.Context, tips *Tips) (change string, why, err error) {
 	changes, err := history.after(ctx, tips)
 	if err != nil {
@@ -144,6 +144,9 @@ func (history *History) Heavy(ctx context.Context, tips *Tips) (change string, w
 	}
 	for _, one := range changes {
 		why = history.Weigh(ctx, one)
+		if why == nil {
+			why = history.outgrows(ctx, tips.Shared, one)
+		}
 		if errors.Is(why, ErrMany) {
 			return one, why, nil
 		}
@@ -153,6 +156,25 @@ func (history *History) Heavy(ctx context.Context, tips *Tips) (change string, w
 	}
 
 	return "", nil, nil
+}
+
+// outgrows is ErrPast for a change by which the history holds more than a copy of it may, unless it
+// did before: then no change is to blame.
+func (history *History) outgrows(ctx context.Context, shared, change string) error {
+	past, err := history.past(ctx)
+	if err != nil || past > mostBytes {
+		return err
+	}
+	changes := []string{change}
+	if shared != "" {
+		changes = append(changes, "^"+shared)
+	}
+	more, err := history.used(ctx, changes...)
+	if err == nil && past+more > mostBytes {
+		return ErrPast
+	}
+
+	return err
 }
 
 // byHand signs again what the owner wrote after the last change that was given. When

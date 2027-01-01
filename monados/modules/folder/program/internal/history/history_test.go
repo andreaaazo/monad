@@ -7,6 +7,7 @@ package history_test
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"io/fs"
 	"os"
@@ -284,6 +285,95 @@ func TestSaysWhatMakesAFolderTooLarge(t *testing.T) {
 		grows(t, device, "photos/"+strconv.Itoa(at), 110)
 	}
 	refuses(", the largest in photos")
+}
+
+// TestNoHistoryOutgrowsACopy is a folder that held much before: a large file is left out once a
+// copy
+// of all that it ever held would be too large, and one that the others have is refused once it is
+// another. What is small goes on, and so does all of it when the history is too large already.
+func TestNoHistoryOutgrowsACopy(t *testing.T) {
+	t.Parallel()
+
+	for held, story := range map[int]struct {
+		film, why string
+		large     []string
+	}{
+		100: {film: "ab"},
+		254: {film: "aa", large: []string{"a video"}},
+		255: {
+			film: "ab", large: []string{"a video", "film"},
+			why: history.ErrPast.Error() + ": it keeps each version of film",
+		},
+		300: {film: "ab"},
+	} {
+		device, kept := begin(t)
+		device.Write("film", strings.Repeat("aa", 1<<20))
+		change := sign(t, kept, "one")
+		trial.Fill(t, filepath.Join(device.State, "history"), map[string]string{
+			"past": change + " " + strconv.Itoa(held<<20),
+		})
+		device.Write("film", strings.Repeat(story.film, 1<<20))
+		device.Write("notes", "small\n")
+		device.Write("a video", strings.Repeat("v", 3<<20))
+		left, err := kept.Left(t.Context())
+		why := ""
+		if err != nil {
+			why = err.Error()
+		}
+		if !slices.Equal(left.Large, story.large) || why != story.why ||
+			left.IsPast != (len(story.large) > 0) {
+			t.Errorf("after %d MiB it leaves out %+v: %v", held, left, err)
+		}
+	}
+}
+
+// TestACommitThatOutgrowsACopyIsHeavy is one by hand, with a file that no packing makes small, in a
+// history with little room left, and in one that has none already: then no commit is to blame.
+func TestACommitThatOutgrowsACopyIsHeavy(t *testing.T) {
+	t.Parallel()
+
+	for held, isHeavy := range map[int]bool{100: false, 255: true, 300: false} {
+		device, kept := begin(t)
+		change := sign(t, kept, "one")
+		trial.Fill(t, filepath.Join(device.State, "history"), map[string]string{
+			"past": change + " " + strconv.Itoa(held<<20),
+		})
+		device.Write("video", noise(t))
+		device.Git("add", "--force", "video")
+		device.Git("commit", "--quiet", "--message", "a video")
+		heavy, why, err := kept.Heavy(t.Context(), tips(t, kept))
+		if err != nil || (heavy != "") != isHeavy || errors.Is(why, history.ErrPast) != isHeavy {
+			t.Errorf("after %d MiB the commit %q is heavy: %v, %v", held, heavy, why, err)
+		}
+	}
+}
+
+// TestCountsWhatTheHistoryHolds is a file that nothing makes smaller, given in two versions and
+// then
+// deleted: both count, and each change adds what it brought.
+func TestCountsWhatTheHistoryHolds(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	before := 0
+	for version, isNew := range []bool{true, true, false} {
+		device.Delete("noise")
+		if isNew {
+			device.Write("noise", noise(t))
+		}
+		change := sign(t, kept, "version "+strconv.Itoa(version))
+		_, err := kept.Left(t.Context())
+		known, readErr := os.ReadFile(filepath.Join(device.State, "history", "past"))
+		name, bytes, _ := strings.Cut(string(known), " ")
+		count, countErr := strconv.Atoi(bytes)
+		if failed := errors.Join(err, readErr, countErr); failed != nil || name != change {
+			t.Fatalf("after %s it knows %s: %v", change, known, failed)
+		}
+		if grew := count - before; grew < 1 || isNew != (grew > 2<<20) {
+			t.Errorf("version %d adds %d bytes", version, grew)
+		}
+		before = count
+	}
 }
 
 // TestRefusesALinkBesideTheStore is one that no build of Nix leaves.
@@ -913,6 +1003,18 @@ func here(t *testing.T, kept *history.History) string {
 	}
 
 	return tree
+}
+
+// noise is 2 MiB that nothing makes smaller.
+func noise(t *testing.T) string {
+	t.Helper()
+
+	made := make([]byte, 2<<20)
+	if _, err := rand.Read(made); err != nil {
+		t.Fatal(err)
+	}
+
+	return string(made)
 }
 
 func open(t *testing.T, device *trial.Device) (*history.History, error) {

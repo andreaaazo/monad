@@ -359,7 +359,7 @@ func (look *Look) whole(ctx context.Context, tips *history.Tips) ([]notice.Notic
 	}
 	said, err := look.weigh(ctx, tips, here)
 
-	return slices.Concat(said, left(stays.Links), large(stays.Large)), err
+	return slices.Concat(said, left(stays.Links), large(stays)), err
 }
 
 // Fail says, in place of what the last look had to say, that this one failed.
@@ -408,21 +408,22 @@ func kept(aside string, files []string) []notice.Notice {
 }
 
 // large names the files that stay here, as with them no other device would take the folder.
-func large(files []string) []notice.Notice {
-	if len(files) == 0 {
+func large(stays *history.Left) []notice.Notice {
+	if len(stays.Large) == 0 {
 		return nil
 	}
-
-	return []notice.Notice{
-		{
-			Files: files,
-			Kind:  notice.Left,
-			Text: "With " + few(
-				files,
-			) + " the folder would hold more than 256 MiB, and no other device " +
-				"would take it: that stays here, and the rest goes on. Move it out of the folder",
-		},
+	past := ""
+	if stays.IsPast {
+		past = ", with each version that it held before"
 	}
+
+	return []notice.Notice{{
+		Files: stays.Large,
+		Kind:  notice.Left,
+		Text: "With " + few(stays.Large) + " the folder would hold more than 256 MiB" + past +
+			", and no other device would take it: that stays here, and the rest goes on. Move it " +
+			"out of the folder",
+	}}
 }
 
 // left names the links that a build left in the folder, which stay here.

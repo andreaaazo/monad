@@ -30,7 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 3. A private key, a link or a clone inside: nothing leaves. The key comes first, or an object of Git would keep it.
    A link into `/nix/store/`, as of a build, is left out and named, by target, as Nix does (`indirect-root-store.cc`); not in the place
    of a file that the others have. So are the largest new files past 256 MiB in all, unread: no copy takes more, and a history keeps what it
-   once held. A commit by hand with one is refused, with the line that takes it back. A change with a file in its place waits until it is moved.
+   once held, so each version that was given counts too (`history.md`). A commit by hand with one is refused, with the line that takes it back. A change with a file in its place waits until it is moved.
 4. The state of the folder is a tree of Git, by its own index. `copied` is left out, and a half file, `.monad-folder-*`.
 5. The same as the last change given: nothing, but a word when this machine keeps another.
 6. Not the state that the look before saw: it may still be on its way.
