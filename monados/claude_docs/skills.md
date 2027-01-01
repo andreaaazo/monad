@@ -109,11 +109,11 @@ When the run stops on "not ready", the next step is what unblocks it.
 | `/consegna` | 6 | 1 | 0 | 2026-12-31: 90 of 284 pull requests spoke of an "owner"; a line |
 | all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
 | `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
-| `/implementa` | 1 | 50 | 0 | 2027-01-01: #713 refused each server at home, as its stand-in for Nix gave back its input; cured |
+| `/implementa` | 1 | 51 | 0 | 2027-01-01: #713 refused each server at home: a stand-in gave back its input; cured |
 | `/sre-indaga` | 0 | 1 | 0 | 2026-12-30: its cure broke three tests; tested |
-| `/progetta` | 0 | 3 | 0 | 2027-01-01: ADR 0226 refused what the read already made safe; a line proposed |
+| `/progetta` | 0 | 3 | 0 | 2027-01-01: ADR 0226 refused what the read already made safe; a line |
 | `/devops-analizza` | 1 | 1 | 0 | 2026-12-26: Checks measured in minutes, not memory; a limit, no line |
-| `/devops-implementa` | 2 | 1 | 0 | 2026-12-30: the issues of #409 named a skill; a `CLAUDE.md` line |
+| `/devops-implementa` | 2 | 3 | 0 | 2027-01-01: #663 took a program for a step; tested |
 
 ## Open points
 
@@ -138,6 +138,7 @@ When the run stops on "not ready", the next step is what unblocks it.
   - a home file made by a program the ISO lacks;
   - a fake kernel that writes files as the program reads them;
   - a replace refused under a scrub;
-  - those of `claude_docs/reports/studies/2026-12-31-lines-whose-fault-came-back.md`.
+  - those of `claude_docs/reports/studies/2026-12-31-lines-whose-fault-came-back.md` and
+    `2027-01-01-more-lines-whose-fault-came-back.md`.
 - #79 (2026-12-18) skipped `/revisiona` and `/consegna`; the user refused a
   sharper line of `CLAUDE.md`: propose it on recurrence.

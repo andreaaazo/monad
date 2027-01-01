@@ -39,8 +39,9 @@ In CI alone (ADR 0001). Others: `claude_docs/code/tests.md`. What a host may wei
 - Steps read what a program prints, never a typed line: bash spaces it at column 80 (readline 8.3, `display.c`).
 - Enter by `at_login` of `tests/typed.py`, which types at its prompt: earlier letters are echoed inside the
   greeting (trial). `test_slice.py` holds it.
-- Linux drops, for that start, a PS/2 keyboard that gives over 16 bytes as its driver loads (`i8042_flush`, 6.18.71;
-  trial): type once it asks.
+- Linux drops a PS/2 keyboard that gives over 16 bytes, two a key, as its driver loads (`i8042_flush`, 6.18.71;
+  trial): type once it asks or, with no line to hear, after `wait_for_keyboard` (`tests/keyboard.py`). Not by USB: QEMU
+  drops releases.
 - A command reads the driver's terminal: one that closes its output before it ends, as `ssh`, may take the driver's
   next line, and both wait for ever (trial). So `ssh -n`: `test_slice.py` refuses the other forms it lists. A
   printed one gets `</dev/null`. `wait_until_*` and `execute` are safe by their `timeout` alone.
@@ -71,11 +72,10 @@ In CI alone (ADR 0001). Others: `claude_docs/code/tests.md`. What a host may wei
 
 ## Open points
 
-- Listing the changed hosts holds 0.8 GB more, 4.7 (one run): `claude_docs/topics/ci/slices.md`.
+- Listing the changed hosts holds 0.8 GB more, 4.7: `claude_docs/topics/ci/slices.md`.
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
 - Other slices keep `| grep -q`.
 - A red could name a module's line: by patching the driver or NixOS.
-- `installer-workstation`, `cloud-uefi`, `test:host` type before the question, until the user's yes. A start stays closed:
-  look for `i8042: No controller found`.
+- `cloud-uefi` types too early: `i8042: No controller found`.
 - `QUESTION` also takes a cut `Directory Watch`, 2 places of 63.
 - Read too early? `expect`, `answers`, `sound-server`.
