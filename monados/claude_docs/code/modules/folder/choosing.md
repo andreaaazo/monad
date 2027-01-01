@@ -32,6 +32,14 @@ Two devices changed the same lines apart: each keeps its own, both go on, and th
 - Two answers at once, each the other way, are a clash again: the next answer ends it.
 - The answer is taken away before the look does it. A cut in between asks again.
 - It asks as the person, with no root: whoever types as them may write in the folder too.
+- **A name that is a file on one side and a folder on the other is one question**, by that name (`places.go`): Git makes up another for the file,
+  `x~<change>` (`unique_path` of `merge-ort.c`), which goes. The side that stays has the whole place, and no rule of `joining.md` decides it. Once
+  both answered, each the other way, Git alone would take the file with no question: `twice` reads what each of them chose first.
+- In a history made again without a device (`joining.md`) each answer holds as it was given. Where that device alone had put one in the place of the
+  other, **what was there first has its place again**: a `devices/<name>.json` is where each device reads it. What an honest one wrote in the other form
+  since stays beside it, as `x~as-a-file` or `x~as-a-folder`, or the next such name that no change ever had, and each terminal says so while both are
+  there.
+- A file comes over a folder that holds folders alone. One with the link of a build in it stays as it is, and the line names the link.
 - What another device wrote is shown with no letter that moves the cursor, and a file that it named is quoted in a line to type.
 - The same lines, written while a version comes in, are no question yet: the version goes back, and a line says so.
 

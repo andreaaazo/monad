@@ -24,7 +24,8 @@ How the owner learns that a disk of a mirror rots, while both copies are good (A
   dropped, a disk with a number that is none here, a leg that is not found. `status` then says that no disk could be named, never `whole` alone. A deaf check takes
   back no name: that is for one that hears.
 - **Killed**, a check would leave md mending what nobody hears. `ExecStopPost` runs `end-check`, which stops md, keeps what was heard as of a
-  check that was cut, and closes the folder.
+  check that was cut, and closes the folder. The folder is its mark of one that was killed, so a check that
+  cannot listen takes its own away.
 - After a check that was cut, `status` does not say that md wrote the blocks again: where no copy reads, it did not (`halves.md`).
 - Of the tracing of the kernel the unit writes in `instances` alone, and the other confined units of the disks see none of it.
 - `errors` counts since the last full check: at its end the check takes off those that it found as it began. It reads both once md is at
