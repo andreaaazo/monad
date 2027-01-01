@@ -28,7 +28,7 @@ None needed: `stable` is on `b5adc9a5`, without the record of a cut replace.
 
 ## Timeline
 
-2027-01-01, UTC, from git and the jobs:
+2027-01-01, UTC:
 
 - 00:31: `ea049bcf` (#529) makes `replace` read the PARTUUID from the kernel.
 - 03:07, 03:57: `disks-closed` green (53078624116, 53079014609).
@@ -49,7 +49,7 @@ None needed: `stable` is on `b5adc9a5`, without the record of a cut replace.
   same error; the cure covers it.
 - Trigger: a slow runner. Cause: two programs divide one disk with no lock, and `replace` has no way on between the table
   and the end of the format.
-- The skill: `/implementa`, a row in "Escapes". Proposed for its bar: "A command that writes a partition table runs in
+- The skill: `/implementa`, a row in "Escapes". For its bar: "A command that writes a partition table runs in
   `udevadm lock`, or udev adds its partitions first." Accepted by the manager session.
 
 ## Detection
@@ -79,7 +79,8 @@ Actions, one commit: 1, A, for `join` too; 2, D; 3, the tests.
 
 ## Regression test
 
-- `disks-closed`: a program opens the first partition at once; `replace` is killed in the format, and typed again. TRIAL
+- `disks-closed`: a program opens the first partition at once; `replace` is killed in the format, and typed again.
+  In a machine on the PC an earlier cut of it, by the name that `sgdisk` draws, ended whole; as it is now, only CI shows it.
 - Go: the lock; the record before the table; each step of the second run, failed; what was put on the disk since.
 
 ## Lessons
@@ -216,3 +217,4 @@ Accepted: the ADR says so.
 - systemd 262.2: `udev-watch.c`, `reread-partition-table.c`, `udevadm-lock.c`. Linux 6.18.71: `block/partitions/core.c`.
   gptfdisk 1.0.10: `gpt.cc`, `diskio-unix.cc`.
 - Trial in a machine on the PC: sixteen tables, eight with the lock; a partition held open in three, without it.
+- Not verified: the last form of `disks-closed`, and a true disk.
