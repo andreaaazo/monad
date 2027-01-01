@@ -219,7 +219,7 @@ class MeasuredAgain(unittest.TestCase):
                 {"title": a, "columns": ["one.fast", f"plain.{a}", f"ours.{a}"]}
                 for a in areas
             ],
-            "held": {},
+            "held": {"a": SPEED},
         }
         limits = [("large", "large read", 0.5, "it buys space")]
         with (
@@ -243,6 +243,45 @@ class MeasuredAgain(unittest.TestCase):
             [list(call.args[1]) for call in ran.call_args_list],
             [["one", "plain", "ours"], ["plain", "ours"], ["plain", "ours"]],
         )
+
+    def test_disks_in_memory_are_written_by_each_layout_before_a_measure(
+        self,
+    ) -> None:
+        layouts = {
+            name: {"name": name, "areas": {"fast": True}}
+            for name in ("one", "plain", "ours")
+        }
+        for held, unmeasured in (({}, 1), ({"a": SPEED}, 0)):
+            order: list[str] = []
+
+            def found(
+                _machine: object,
+                layout: dict[str, Any],
+                _held: object,
+                done: list[str] = order,
+            ) -> dict[str, dict[str, int]]:
+                done.append(layout["name"])
+                return {"fast": {"turn": len(done)}}
+
+            with (
+                self.subTest(held=held),
+                mock.patch.object(
+                    server, "format_and_measure", side_effect=found
+                ),
+            ):
+                runs = server.measure_layouts(
+                    mock.Mock(),
+                    {"layouts": layouts, "tables": [], "held": held},
+                    EPYC,
+                )
+                once = list(layouts)
+                self.assertEqual(
+                    order, once * unmeasured + once + once[::-1] + once
+                )
+                first = len(once) * unmeasured
+                self.assertEqual(
+                    [run["turn"] - first for run in runs["one.fast"]], [1, 6, 7]
+                )
 
     def test_an_accepted_loss_is_measured_once_by_the_median_of_its_rounds(
         self,
@@ -290,17 +329,28 @@ def throttled(disk: str, speed: int, operations: int) -> str:
 
 
 class Held(unittest.TestCase):
-    def test_a_run_ends_where_the_kernel_wrote_no_memory(self) -> None:
+    def test_the_memory_is_touched_before_any_layout_writes_on_it(
+        self,
+    ) -> None:
+        steps: list[str] = []
         machine = mock.Mock()
-        machine.succeed.side_effect = RuntimeError("no memory written")
-        said = ""
-        try:
-            server.start(machine)
-        except RuntimeError as error:
-            said = str(error)
-        self.assertEqual(said, "no memory written")
-        machine.succeed.assert_called_once_with(
-            "dmesg | grep 'early_memtest: # of tests: 1'"
+        machine.succeed.side_effect = lambda *said: (
+            steps.extend(said)
+            or '{"passphrase": "/key", "programs": "/programs", "stick": "a"}'
+        )
+        server.start(machine)
+        self.assertEqual(
+            steps[-3:],
+            [
+                "mount -t tmpfs -o size=100% tmpfs /run/data",
+                (
+                    "dd if=/dev/zero of=/run/data/touched bs=1M"
+                    " count=$(awk '/^MemAvailable/"
+                    "{print int($2 / 1024) - 512}' /proc/meminfo);"
+                    " rm /run/data/touched"
+                ),
+                "cp --archive /programs /run/data/programs",
+            ],
         )
 
     def test_each_disk_is_free_while_it_is_prepared_and_held_after(
@@ -398,7 +448,7 @@ class Started(unittest.TestCase):
             ["start", "wait_for_unit", "succeed"],
         )
         self.assertEqual(
-            machine.succeed.call_args_list[1], mock.call(clock.TRUE_CLOCK)
+            machine.succeed.call_args_list[0], mock.call(clock.TRUE_CLOCK)
         )
 
     def test_an_hdd_says_its_blocks_are_larger_than_those_of_an_nvme(

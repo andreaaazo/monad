@@ -80,8 +80,11 @@ var (
 	errNoFiles = errors.New("neither this ISO nor the disks have the files of this host: build" +
 		" the one of this host, iso-NAME, in the folder that has them")
 	errNoServer = errors.New("this host is not a server")
-	errOldKeys  = errors.New("ssh-keygen does not read each key")
-	errPlace    = errors.New("the host file and the disks do not agree")
+	errNoStart  = errors.New("the disks do not say which version was written for good, so the" +
+		" files of none are taken. With no such folder, start the server once without this USB" +
+		" stick, which may note it, then run this again")
+	errOldKeys = errors.New("ssh-keygen does not read each key")
+	errPlace   = errors.New("the host file and the disks do not agree")
 )
 
 // Repair writes a new version of a server on its disks, and erases none of them.
@@ -156,7 +159,11 @@ func (todo *job) takeHost(context.Context) error {
 		return statErr
 	default:
 	}
-	if carryErr := todo.takeCarried(); carryErr != nil {
+	version, versionErr := todo.lastVersion()
+	if versionErr != nil {
+		return errors.Join(errNoFiles, versionErr)
+	}
+	if carryErr := todo.takeCarried(version); carryErr != nil {
 		return errors.Join(errNoFiles, carryErr)
 	}
 	if _, missErr := todo.repository.Stat(name); missErr != nil {
@@ -164,18 +171,78 @@ func (todo *job) takeHost(context.Context) error {
 	}
 
 	return todo.person.Say(
-		"\nThis ISO has no files of " + todo.host + ": those of its last version are used.",
+		"\nThis ISO has no files of " + todo.host +
+			": those of its last version are used:\n  " + version,
 	)
 }
 
-// takeCarried takes the files of the host and its secrets, which the last version on the disks was
-// made of. NixOS links each one, beside plain notes of its mode and owner. The person stays the one
-// of the ISO: the version may still let in the key that was lost.
-func (todo *job) takeCarried() error {
-	version, versionErr := todo.lastVersion()
-	if versionErr != nil {
-		return versionErr
+// lastVersion is the store path of the last system that the boot wrote for good on a disk. It notes
+// one before it writes it, and the profile may hold one that was tried and given up: neither counts
+// alone.
+func (todo *job) lastVersion() (string, error) {
+	roots, readErr := todo.readRoots()
+	if readErr != nil {
+		return "", readErr
 	}
+
+	notes, parseErr := readNotes(roots)
+	if parseErr != nil {
+		return "", parseErr
+	}
+	for _, serial := range slices.Backward(slices.Sorted(maps.Keys(notes))) {
+		for name, version := range roots {
+			_, slot, _ := strings.Cut(name, "-")
+			if version == notes[serial] && (slot == "a" || slot == "b") {
+				return version, nil
+			}
+		}
+	}
+
+	return "", errNoStart
+}
+
+func readNotes(roots map[string]string) (map[uint64]string, error) {
+	notes := make(map[uint64]string)
+	for name, version := range roots {
+		number, isNote := strings.CutPrefix(name, "newest-")
+		if !isNote {
+			continue
+		}
+		serial, parseErr := strconv.ParseUint(number, 10, 64)
+		if parseErr != nil {
+			return nil, parseErr
+		}
+		notes[serial] = version
+	}
+
+	return notes, nil
+}
+
+func (todo *job) readRoots() (map[string]string, error) {
+	folder := filepath.Join(todo.paths.Target, oldRoots)
+	links, listErr := os.ReadDir(folder)
+	if errors.Is(listErr, fs.ErrNotExist) {
+		return nil, errNoStart
+	}
+	if listErr != nil {
+		return nil, listErr
+	}
+	roots := make(map[string]string, len(links))
+	for _, link := range links {
+		version, linkErr := os.Readlink(filepath.Join(folder, link.Name()))
+		if linkErr != nil {
+			return nil, linkErr
+		}
+		roots[link.Name()] = version
+	}
+
+	return roots, nil
+}
+
+// takeCarried takes the files of the host and its secrets, which a version on the disks was made
+// of. NixOS links each one, beside plain notes of its mode and owner. The person stays the one
+// of the ISO: the version may still let in the key that was lost.
+func (todo *job) takeCarried(version string) error {
 	etc, etcErr := os.Readlink(filepath.Join(todo.paths.Target, version, "etc"))
 	if etcErr != nil {
 		return etcErr

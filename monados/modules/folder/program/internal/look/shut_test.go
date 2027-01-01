@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -145,6 +146,221 @@ func TestWhoseWordCameInPutsNobodyOut(t *testing.T) {
 	bed.shuts()
 }
 
+// TestTheOldKeyGetsNothing is a stolen device whose name was given to a new one, while its file was
+// written here too: the old key gets nothing while a commit by hand waits, and then until the owner
+// chooses between the two files.
+func TestTheOldKeyGetsNothing(t *testing.T) {
+	t.Parallel()
+
+	const gave = "desk gave sofa another key, so this machine gives nothing more to the one with " +
+		"the key of before. That leaves the folder here once that change comes in. If you did " +
+		"not install sofa again, put out the one that is not yours: type sudo monad-folder " +
+		"put-out, and its name."
+
+	homes := house(t, "desk", "bed", "sofa")
+	desk, bed, sofa := homes[0], homes[1], homes[2]
+	old := bed.rewritten(sofa)
+	bed.Write(device.Place("sofa"), old)
+	bed.waits()
+	desk.renews(sofa)
+	for range 2 {
+		if said := says(bed.hears(desk)); !slices.Contains(said, gave) {
+			t.Errorf("it says %q", said)
+		}
+		bed.shuts("sofa")
+		bed.goes()
+		if bed.Read(device.Place("sofa")) != old {
+			t.Fatal("the new key came in: the test tries nothing")
+		}
+	}
+}
+
+// TestAStolenMachineKeepsNothingByItsOwnFile is one that wrote its file anew, which this machine
+// took and the one that gives its name away did not hear: the same, and then the new key comes in.
+func TestAStolenMachineKeepsNothingByItsOwnFile(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "sofa")
+	desk, bed, sofa := homes[0], homes[1], homes[2]
+	old := bed.rewritten(sofa)
+	sofa.Write(device.Place("sofa"), old)
+	sofa.tells(bed, sofa.signs(shared))
+	bed.looks()
+	bed.waits()
+	desk.renews(sofa)
+	bed.hears(desk)
+	bed.shuts("sofa")
+	bed.goes()
+	bed.shuts()
+	if bed.Read(device.Place("sofa")) == old {
+		t.Error("the old key is in")
+	}
+}
+
+// TestTheOldKeyIsNamedBesideOtherNews is the same with more in each change: a device that the other
+// lets in, which comes, and one that is in here alone, which stays.
+func TestTheOldKeyIsNamedBesideOtherNews(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "sofa")
+	desk, bed, sofa := homes[0], homes[1], homes[2]
+	bed.Write(device.Place("sofa"), bed.rewritten(sofa))
+	bed.lets(enter(t, trial.New(t), "radio"))
+	bed.keeps()
+	desk.lets(enter(t, trial.New(t), "lamp"))
+	desk.renews(sofa)
+	bed.hears(desk)
+	for range 2 {
+		if !bed.is(device.Place("lamp")) || !bed.is(device.Place("radio")) {
+			t.Error("a device that is in did not come, or went")
+		}
+		bed.shuts("sofa")
+		bed.looks()
+	}
+}
+
+// TestTheOldKeyGetsNothingUnderAnotherQuestion is the same file while the owner is asked of another
+// one first, until they put that device out here.
+func TestTheOldKeyGetsNothingUnderAnotherQuestion(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "alto", "sofa")
+	desk, bed, alto, sofa := homes[0], homes[1], homes[2], homes[3]
+	bed.Write(device.Place("sofa"), bed.rewritten(sofa))
+	bed.edits(person, "k1 = 1", "k1 = 2")
+	bed.means("sofa is mine")
+	bed.keeps()
+	alto.edits(person, "k1 = 1", "k1 = 3")
+	alto.keeps()
+	desk.renews(sofa)
+	bed.hears(alto, desk)
+	if asked := bed.asked(); asked == nil || !slices.Equal(asked.Notice.Files, []string{person}) {
+		t.Fatalf("it asks %+v: the test tries nothing", asked)
+	}
+	bed.shuts("sofa")
+	bed.Delete(device.Place("sofa"))
+	bed.means("it is stolen")
+	bed.goes()
+	bed.shuts()
+}
+
+// TestWhoIsOutGetsNothingWhileNothingIsJudged is a put-out and another key with no commit that
+// waits, which cannot come yet; a commit by hand that waits from then on changes nothing of it.
+func TestWhoIsOutGetsNothingWhileNothingIsJudged(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "lamp", "sofa")
+	desk, bed, lamp, sofa := homes[0], homes[1], homes[2], homes[3]
+	desk.puts(lamp)
+	desk.renews(sofa)
+	bed.stand.ill = true
+	bed.hears(desk)
+	bed.shuts("lamp", "sofa")
+	bed.waits()
+	bed.looks()
+	bed.shuts("lamp", "sofa")
+	bed.stand.ill = false
+	bed.goes()
+	bed.shuts()
+}
+
+// TestANewMachineSaysThatItCannotJudge is the first meeting with no network: nobody is known yet,
+// so nobody is out, and the line says why nothing comes.
+func TestANewMachineSaysThatItCannotJudge(t *testing.T) {
+	t.Parallel()
+
+	desk := house(t, "desk", "lamp")[0]
+	bed := enter(t, trial.New(t), "bed")
+	desk.Write("hosts/bed/host.nix", "bed\n")
+	desk.lets(bed)
+	desk.keeps()
+	bed.madeFrom(desk)
+	bed.stand.ill = true
+	said := bed.hears(desk)
+	if len(said) != 1 || said[0].Kind != notice.Unjudged {
+		t.Errorf("it says %+v", said)
+	}
+	bed.stand.ill = false
+	bed.looks()
+	if !bed.is(device.Place("lamp")) {
+		t.Error("the folder did not come once it could be judged")
+	}
+}
+
+// TestANameThatGotNothingBeforeShutsNobody is the name of a server, or of a device that this
+// monadOS does not read, which another one gave to a device: who had it got nothing that opens, so
+// nobody is on the list, and it reads.
+func TestANameThatGotNothingBeforeShutsNobody(t *testing.T) {
+	t.Parallel()
+
+	const vader = "devices/vader.json"
+
+	homes := house(t, "desk", "bed")
+	server, err := (&device.Device{Address: "192.0.2.3", Identity: homes[0].Key}).Content()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, file := range map[string]string{
+		"a server": string(server), "a newer one": `{ "version": 2 }` + "\n",
+	} {
+		homes = house(t, "desk", "bed")
+		desk, bed := homes[0], homes[1]
+		bed.Write(vader, file)
+		bed.means(name)
+		bed.keeps()
+		desk.Write(vader, presents(t, trial.New(t).Key))
+		desk.means("a device")
+		desk.keeps()
+		for _, waits := range []bool{false, true} {
+			if waits {
+				bed.waits()
+			}
+			bed.stand.ill = !waits
+			bed.hears(desk)
+			bed.looks()
+			bed.shuts()
+		}
+	}
+}
+
+// TestTheOldKeyGetsNothingBesideAnEdit is the same file written here, and in no commit.
+func TestTheOldKeyGetsNothingBesideAnEdit(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "sofa")
+	desk, bed, sofa := homes[0], homes[1], homes[2]
+	bed.Write(device.Place("sofa"), bed.rewritten(sofa))
+	desk.renews(sofa)
+	for range 2 {
+		bed.hears(desk)
+	}
+	bed.shuts("sofa")
+}
+
+// TestAChoiceEndsWhatTheOldKeyLost is the same file with no commit that waits, and then each answer
+// of the owner: the one that stays gets the folder.
+func TestAChoiceEndsWhatTheOldKeyLost(t *testing.T) {
+	t.Parallel()
+
+	for _, stays := range []int{1, 2} {
+		homes := house(t, "desk", "bed", "sofa")
+		desk, bed, sofa := homes[0], homes[1], homes[2]
+		old := bed.rewritten(sofa)
+		bed.Write(device.Place("sofa"), old)
+		bed.means("sofa is mine")
+		bed.keeps()
+		desk.renews(sofa)
+		bed.hears(desk)
+		bed.shuts("sofa")
+		bed.answers(bed.asked(), stays)
+		bed.looks()
+		bed.shuts()
+		if (bed.Read(device.Place("sofa")) == old) != (stays == 1) {
+			t.Errorf("after the answer %d the folder has %s", stays, bed.Read(device.Place("sofa")))
+		}
+	}
+}
+
 // TestALookWithNothingNewLeavesNothing is the same put-out a minute later: the history holds no
 // more than before.
 func TestALookWithNothingNewLeavesNothing(t *testing.T) {
@@ -236,6 +452,10 @@ func TestAStickIsShutAndAServerIsNot(t *testing.T) {
 func TestALookThatHearsNobodyForgetsNobody(t *testing.T) {
 	t.Parallel()
 
+	const unread = "This machine could not read who was put out elsewhere, so until now it gave " +
+		"the folder to nobody. It works that out again once a look hears the others: if this " +
+		"line stays, another one says what stops the look."
+
 	homes := house(t, "desk", "bed", "sofa")
 	desk, bed, sofa := homes[0], homes[1], homes[2]
 	bed.waits()
@@ -246,19 +466,21 @@ func TestALookThatHearsNobodyForgetsNobody(t *testing.T) {
 		t.Errorf("on another branch it says %+v", said)
 	}
 	bed.shuts("sofa")
-	for _, torn := range []string{"", "null", `{"sofa":null}`} {
+	for _, torn := range []string{"", "null", `{"sofa":null}`, `{"sofa":{"by":{},"file":""}}`} {
 		err := os.WriteFile(filepath.Join(bed.State, "shut.json"), []byte(torn), 0o600)
 		if err != nil {
 			t.Fatal(err)
 		}
-		bed.looks()
-		if _, err = place.Shuts(bed.State); err == nil {
-			t.Errorf("%q passes for nobody", torn)
+		said := says(bed.looks())
+		if _, err = place.Shuts(bed.State); err == nil || !slices.Contains(said, unread) {
+			t.Errorf("%q passes for nobody, or it says %q", torn, said)
 		}
 	}
 	bed.Git("switch", "--quiet", "-")
 	bed.looks()
-	bed.looks()
+	if said := says(bed.looks()); slices.Contains(said, unread) {
+		t.Errorf("once the list is written again it says %q", said)
+	}
 	bed.shuts("sofa")
 }
 
@@ -272,6 +494,20 @@ func TestAMachineThatIsOutShutsNotItself(t *testing.T) {
 	desk.puts(bed)
 	bed.hears(desk)
 	bed.shuts()
+}
+
+// renews gives the name of another home to a new device, with a key of its own.
+func (home *home) renews(other *home) {
+	home.tb.Helper()
+
+	home.Write(device.Place(other.name), presents(home.tb, trial.New(home.tb).Key))
+	home.means(other.name + " is installed again")
+	home.keeps()
+}
+
+// rewritten is the file of another home, said otherwise.
+func (home *home) rewritten(other *home) string {
+	return strings.Replace(home.Read(device.Place(other.name)), "{", "{ ", 1)
 }
 
 // shuts checks who gets nothing from this home.
@@ -289,8 +525,10 @@ func (home *home) shuts(names ...string) {
 		home.tb.Errorf("%s gives nothing to %d devices, not to %v", home.name, len(shuts), names)
 	}
 	for _, name := range names {
-		if !shuts.Has(name, []byte(home.Git("show", shared+":"+device.Place(name))+"\n")) {
-			home.tb.Errorf("%s: of %s it keeps %+v", home.name, name, shuts[name])
+		file := device.Place(name)
+		one, readErr := device.Read(file, []byte(home.Git("show", shared+":"+file)))
+		if readErr != nil || !shuts.Has(name, one.Key()) {
+			home.tb.Errorf("%s: of %s it keeps %+v: %v", home.name, name, shuts[name], readErr)
 		}
 	}
 }
