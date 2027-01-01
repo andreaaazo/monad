@@ -151,6 +151,9 @@ func (todo *job) closeFrom(ctx context.Context, first int) error {
 func (todo *job) checkDisk(context.Context) error {
 	system, systemErr := todo.lastVersion()
 	if systemErr != nil {
+		system, systemErr = todo.readProfile()
+	}
+	if systemErr != nil {
 		return systemErr
 	}
 
@@ -162,8 +165,9 @@ func (todo *job) checkDisk(context.Context) error {
 	return nil
 }
 
-// lastVersion is the store path of the system that the open disk starts with.
-func (todo *job) lastVersion() (string, error) {
+// readProfile is the store path of the system that the open disk got last: on a server it may have
+// been tried and given up.
+func (todo *job) readProfile() (string, error) {
 	folder := filepath.Join(todo.paths.Target, profiles)
 	current, currentErr := os.Readlink(filepath.Join(folder, "system"))
 	if currentErr != nil {
