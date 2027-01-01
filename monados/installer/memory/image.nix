@@ -16,11 +16,17 @@
     (modulesPath + "/profiles/perlless.nix")
   ];
 
-  boot.kernelParams = [
-    "console=ttyS0"
-    "console=tty0"
-    "gpt"
-  ];
+  boot = {
+    initrd = {
+      includeDefaultModules = false;
+      systemd.tpm2.enable = false;
+    };
+    kernelParams = [
+      "console=ttyS0"
+      "console=tty0"
+      "gpt"
+    ];
+  };
 
   fonts.fontconfig.enable = false;
 

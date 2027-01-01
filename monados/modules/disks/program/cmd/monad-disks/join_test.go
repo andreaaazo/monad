@@ -72,6 +72,7 @@ func TestJoinGivesTheDiskToEachSet(t *testing.T) {
 			nil, trial{layout: copied(), changed: opened(map[string]string{
 				newFast + "state": "write_mostly", newFast + "slot": "2", fast + "degraded": "1",
 				newSystem + "state": "in_sync,write_mostly", newSystem + "slot": "2",
+				newSystem + "errors": "8",
 			})},
 		},
 		"nothing, once the spare is there": {

@@ -7,7 +7,6 @@
   cpio,
   installer,
   lib,
-  nixfmt,
   nixpkgs,
   openssh,
   options,
@@ -39,7 +38,6 @@ writeShellApplication {
   };
   runtimeInputs = [
     cpio
-    nixfmt
     openssh
   ];
   text = ''exec ${lib.getExe program} "$@"'';

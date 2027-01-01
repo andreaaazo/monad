@@ -31,7 +31,6 @@ in
 
     specialisation = {
       fewer.configuration.monad.disks.server = {
-        alone = lib.mkForce true;
         disks = lib.mkForce [
           {
             device = "/dev/disk/by-id/virtio-a";
