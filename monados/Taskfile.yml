@@ -152,21 +152,8 @@ tasks:
     interactive: true
   secrets:check:
     cmds:
-      - "{{.SCRIPTS}}/secrets/sync --check"
-    desc: Check that each file of the secrets is encrypted for its readers alone
-  secrets:owner:
-    cmds:
-      - "{{.SCRIPTS}}/secrets/owner {{.CLI_ARGS}}"
-    desc: >-
-      Make the key that owns the secrets of a person, in two copies out of the
-      repo, e.g. task secrets:owner -- vader COPY COPY
-    interactive: true
-  secrets:sync:
-    cmds:
-      - "{{.SCRIPTS}}/secrets/sync {{.CLI_ARGS}}"
-    desc: >-
-      Encrypt the secrets for their readers, with a copy of the key of the owner
-    interactive: true
+      - "{{.SCRIPTS}}/secrets/check"
+    desc: Check that no secret of a real person strayed in here
   test:
     cmds:
       - task: test:unit

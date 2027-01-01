@@ -49,12 +49,12 @@ pkgs.runCommand "test-secrets-key"
     [[ ! -s $said ]] || fail 'the declared key is not silent before a switch'
 
     expect another 1
-    says '^<4>monad-secrets-key: warning: the key of this machine is not the one this release declares'
+    says '^<4>monad-secrets-key: warning: the key of this machine is not the one this version declares'
     expect another 0 --switch
-    says '^monad-secrets-key: warning: the key of this machine is not the one this release declares'
+    says '^monad-secrets-key: warning: the key of this machine is not the one this version declares'
     enroll=$(grep --only-matching --extended-regexp "/nix/store/[^ ]+ -y '[^']+'" "$said") \
       || fail 'the message holds no command that prints the key'
-    says 'on the PC of the owner, run task secrets:sync -- COPY, with a copy of the key of the owner'
+    says 'run nix run path:.#secrets -- sync COPY, with a copy of the key of the owner'
     [[ $(bash -c "$enroll") == "$(age-keygen -y "$keys/another")" ]] \
       || fail 'the command does not print the key to enroll'
 

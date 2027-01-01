@@ -30,6 +30,7 @@ const (
 	keyFile      = "key.pub"
 	peopleFolder = "people"
 	personFile   = "person.nix"
+	encrypted    = ".sops.json"
 	publicFile   = 0o644
 	publicFolder = 0o755
 	redactFile   = "contracts/host/redact.nix"

@@ -64,12 +64,12 @@ invented; the real ones live in the folder of their owner, in the same form (ADR
 - A report without the graphics card leaves its driver out (`claude_docs/code/modules/graphics.md`).
 - Rejected: formatting it with biome, a second owner; sops, since Nix reads it before
   sops decrypts.
-- `../REUSE.toml` licenses it, and the next files.
+- `../REUSE.toml` licenses it.
 
 ## key.pub
 
-- The private half of `key.pub` stays in `/persist/keys/age.txt`. `secrets:check` refuses a
-  host without it; one evaluates before its install, when it has none.
+- Its private half stays in `/persist/keys/age.txt`. A host with no `key.pub`, before its install,
+  evaluates and opens no secret.
 - The secrets it opens are in `people/` (ADR 0076): one in `hosts/` is refused.
 
 ## vader
