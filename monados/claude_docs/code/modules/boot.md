@@ -55,8 +55,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - NixOS deletes every unlisted file of `/boot/kernels`, signatures too, before any hook
   (`install-grub.pl:671-675`).
 - Its steps, each synced; a file is written beside and renamed, a slot signed last:
-  - `clear`: what a power cut or a full ESP left goes, `FSCK<n>.REC` and `kernels/*.tmp`; on a PC
-    before a switch copies the kernels;
+  - `clear`: what a power cut or a full ESP left goes, `FSCK<n>.REC` and each copy cut halfway; on
+    a PC before a switch copies the kernels;
   - `files`: syncs the store again, since Perl ignores the hook's failure; sbctl signs
     each kernel again from it, other files of `kernels/` come back from it when they
     differ, GnuPG signs all but the menu;
