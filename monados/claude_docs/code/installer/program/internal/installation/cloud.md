@@ -69,7 +69,7 @@ What runs there, and its words: `remote/inside.md`. Questions and filter come fr
 ## Its test
 
 - Go: refusals, order, words of failures; the command, which a signal ends with the disk closed. nix-unit: the roles refused.
-  `test-cloud-server`: lock and disk.
+  `test-cloud-server`: lock, disk.
 - `test-installer-letters`: seven layouts have the letters on the same keys.
 - `cloud-uefi`: `claude_docs/code/installer/vm-test/cloud.md`.
 
