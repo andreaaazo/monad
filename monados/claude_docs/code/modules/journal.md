@@ -36,21 +36,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## No other record of who enters
 
-- A server keeps no `/var/log/wtmp` nor `/var/log/btmp` (decided by the manager session, on the user's
+- A server makes no `/var/log/wtmp` nor `/var/log/btmp` (decided by the manager session, on the user's
   delegation, 2027-01-01). systemd's `var.conf` makes both, and nothing ends them there; sshd adds each
   unknown name it is asked for to `btmp`.
 - With no file nobody writes them: not sshd (`loginrec.c`, 10.6p2), nor systemd, which takes a missing
   `wtmp` as turned off (`utmp-wtmp.c`, 262.2). Lost: what `last` and `lastb` say. Nothing else reads them.
-- `r` removes those of an older version, at the switch that brings it and at each start. It does not keep
-  the path. `L?` does, a workaround (principle 8): of two files that name one path the first by name wins
+- **A server of an older version keeps the two that it has**, and they go on as before, until its owner types
+  `sudo rm /var/log/btmp /var/log/wtmp`: nothing makes them again. A switch that deletes them for good is a
+  one-way door (principle 17), so only the user may choose it.
+- `L?` is a workaround (principle 8): of two files that name one path the first by name wins
   (`tmpfiles.d(5)`), and it would link to `/usr/share/factory`, which NixOS does not have, so it makes
-  nothing. Price: two notices of a `Duplicate line` at each run of tmpfiles, a start, a switch that changes
-  its lines and the clean of each day (trial, 262.2).
+  nothing and touches nothing. Price: two notices of a `Duplicate line` at each run of tmpfiles, a start, a
+  switch that changes its lines and the clean of each day (trial, 262.2).
 - `/var/log/lastlog` stays: one line for each account, for sshd's `Last login` (`login/last.md`).
 - A workstation keeps both: no sshd writes there, so they grow by its starts and its logins alone, 384 bytes
   each, with no end: nothing turns them (`minimal.nix` of nixpkgs has no logrotate).
-- Tests: nix-unit, the two lines on each server. `ssh`, `test:slice`: a restart takes away those made by
-  hand, and a refused name makes none. The switch is a trial of tmpfiles alone: no machine there changes its lines.
+- Tests: nix-unit, the line of each on each server. `ssh`, `test:slice`: none after a login, a restart and a
+  refused name; one made by hand stays as it is, and once removed is not made again.
 
 | Rejected | Why not |
 | --- | --- |

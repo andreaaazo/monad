@@ -4,11 +4,9 @@
 
 { config, lib, ... }: {
   config = lib.mkIf config.monad.journal.enable {
-    systemd.tmpfiles.settings.monad-journal =
-      lib.genAttrs [ "/var/log/btmp" "/var/log/wtmp" ]
-        (_: {
-          "L?" = { };
-          r = { };
-        });
+    systemd.tmpfiles.settings.monad-journal = {
+      "/var/log/btmp"."L?" = { };
+      "/var/log/wtmp"."L?" = { };
+    };
   };
 }

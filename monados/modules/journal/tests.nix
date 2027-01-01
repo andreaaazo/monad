@@ -35,21 +35,17 @@
     );
     expected =
       let
-        line = type: {
-          inherit type;
+        takenByNoFile."L?" = {
           age = "-";
           argument = "";
           group = "-";
           mode = "-";
+          type = "L?";
           user = "-";
         };
-        gone = {
-          "L?" = line "L?";
-          r = line "r";
-        };
         none = {
-          "/var/log/btmp" = gone;
-          "/var/log/wtmp" = gone;
+          "/var/log/btmp" = takenByNoFile;
+          "/var/log/wtmp" = takenByNoFile;
         };
       in
       {
