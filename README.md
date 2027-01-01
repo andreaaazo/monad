@@ -236,9 +236,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    takes over a quarter longer, stop here: keep `leftovers.nix`, and write
 >    the times in this note.
 > 4. In `monados/modules/nix/`, delete `leftovers.nix`, its import in
->    `default.nix`, what waits for it in `cleanup.nix`, and the four tests in
->    `tests.nix` whose names say leftovers or a version that is not whole. In
->    `options.nix`, put an
+>    `default.nix`, and the four tests in `tests.nix` whose names say leftovers
+>    or a version that is not whole. In `cleanup.nix`, remove what waits for it,
+>    and give the command of a server the new option. In `options.nix`, put an
 >    option that turns on `fsync-store-paths` in place of `leftovers`, and set
 >    it in `monados/roles/base.nix`. Take `nix-leftovers.service` out of
 >    `monados/roles/tests.nix`, its rule out of `monados/tests/nodes.nix` and
