@@ -43,8 +43,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `nixos-rebuild`, `nixos-option` and `nixos-build-vms` leave every machine: nh calls none.
 - The commit is `system.nixos.revision`, which the flake of nixpkgs sets from its own `rev`. An assertion stops a server
   with none.
-- Why it wins: on 1 and 2 over the status quo and the derived defaults; `vader` weighs 11.65 MiB less (built), and on `r2d2` and
-  `lando` one message alone changes (evaluated). It loses the three commands on a workstation.
+- Why it wins: on 1 and 2 over the status quo and the derived defaults; `vader` weighs 11.65 MiB less (built); on `r2d2` and
+  `lando` one message alone changes (evaluated).
 - Details: `claude_docs/code/modules/nix.md`.
 
 ## Rejected
