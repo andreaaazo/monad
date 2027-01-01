@@ -119,6 +119,22 @@ in
     expected = true;
   };
 
+  testRunsARecentNvidiaOnItsOpenModulesAlone = {
+    expr =
+      let
+        inherit (system [ recentNvidia ]) hardware services;
+      in
+      {
+        inherit (hardware.nvidia) nvidiaSettings open;
+        acpid = services.acpid.enable;
+      };
+    expected = {
+      acpid = false;
+      nvidiaSettings = false;
+      open = true;
+    };
+  };
+
   testUsesMesaOnAnOldNvidia = {
     expr = usesTheNvidiaDriver [ oldNvidia ];
     expected = false;
