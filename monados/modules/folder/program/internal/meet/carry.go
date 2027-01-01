@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"maps"
 	"os"
@@ -120,10 +121,13 @@ type answer struct {
 // any. A machine with no way to them asks nothing.
 func (carrier *Carrier) Ask(ctx context.Context) error {
 	among, err := carrier.among(ctx)
-	if err != nil || !slices.ContainsFunc(among.servers, func(server other) bool {
+	if err != nil || among.unread != nil {
+		return err
+	}
+	if !slices.ContainsFunc(among.servers, func(server other) bool {
 		return carrier.Way(ctx, server.Address)
 	}) {
-		return err
+		return nil
 	}
 	last := carrier.recall()
 	_, started := os.Stat(filepath.Join(carrier.Run, since))
@@ -156,7 +160,7 @@ func (carrier *Carrier) Notices(ctx context.Context) ([]notice.Notice, error) {
 		last.Stuck = ""
 	}
 	said = append(said, last.stops()...)
-	if len(among.servers) > 0 && among.tip != "" && len(among.opens) == 0 {
+	if len(among.servers) > 0 && among.tip != "" && len(among.opens) == 0 && !among.holds {
 		said = append(said, notice.Notice{
 			Kind: notice.Silent,
 			Text: "No server gets the folder, since nobody else could open it. Copy it to a " +
@@ -185,6 +189,9 @@ func (carrier *Carrier) Round(ctx context.Context) error {
 		return err
 	}
 	among, err := carrier.among(ctx)
+	if err == nil {
+		err = among.unread
+	}
 	if err != nil || len(among.servers) == 0 {
 		return err
 	}
@@ -269,7 +276,7 @@ func (round *round) visit(ctx context.Context, server *other) {
 	if err != nil {
 		log.Printf(failed, server.name, err)
 	}
-	if err != nil && round.low() != nil {
+	if unkept(err) && round.low() != nil {
 		round.last.Stuck = errLow.Error()
 
 		return
@@ -433,4 +440,12 @@ func within(when time.Time, limit time.Duration) bool {
 	since := time.Since(when)
 
 	return since >= 0 && since < limit
+}
+
+// unkept says that this machine could not write, which alone asks for room: to list and to leave
+// files asks for none, so what fails there is the server.
+func unkept(err error) bool {
+	_, unwritten := errors.AsType[*fs.PathError](err)
+
+	return unwritten || errors.Is(err, errUnkept)
 }

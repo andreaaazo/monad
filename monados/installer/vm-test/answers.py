@@ -85,7 +85,6 @@ SERVED = {
     "role": {
         "server": {
             "disks": {
-                "alone": False,
                 "disks": [
                     {
                         "device": "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001",
@@ -104,8 +103,10 @@ SERVED = {
                     },
                 ],
                 "fastStack": "md",
-                "partner": "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001",
-                "partnerSize": 884172,
+                "partner": {
+                    "device": "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001",
+                    "size": 884172,
+                },
                 "systemSize": 65536,
             },
         }
@@ -123,8 +124,10 @@ role.disk
 Another fast disk.
 
   1) Slow, 64 GiB, fast
+     holds now: ext4 "fast"
   2) fast-low
   3) fast, 64 GiB, nvme-one
+     holds now: nothing recognized
   4) twice
   5) twice
   6) v1x5

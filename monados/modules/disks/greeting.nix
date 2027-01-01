@@ -42,23 +42,27 @@ writeShellApplication {
     waits=$code typed=$said
     hear setpriv --reuid=nobody --regid=nogroup --clear-groups monad-disks status || unknown
 
-    faults="" shown=""
+    faults="" red="" shown=""
     while IFS= read -r line; do
       case $line in
         "  "*) ;;
         *": whole") shown="" ;;
-        *": not whole") shown=yes ;;
+        *": whole, but "*)
+          shown=""
+          faults+=$line$'\n'
+          ;;
+        *": not whole") red=yes shown=yes ;;
         *) unknown ;;
       esac
       [[ -z $shown ]] || faults+=$line$'\n'
     done <<<"$said"
 
     case $code in
-      0) [[ -z $faults ]] || unknown ;;
-      1) [[ -n $faults ]] || unknown ;;
+      0) [[ -z $red ]] || unknown ;;
+      1) [[ -n $red ]] || unknown ;;
       3)
-        [[ -z $faults ]] || unknown
-        faults="disks: whole, but a read or the try of the key stick is late: run monad-disks status to see which"$'\n'
+        [[ -z $red ]] || unknown
+        faults+="disks: whole, but a read or the try of the key stick is late: run monad-disks status to see which"$'\n'
         ;;
       *) unknown ;;
     esac
@@ -70,7 +74,7 @@ writeShellApplication {
         step="after the command above, $restart"
         [[ $typed != *"sudo systemctl reboot"* ]] || step="the restart above is enough"
         ;;
-      *) step="once monad-boot status says that this version stays, $restart" ;;
+      *) step="once sudo monad-boot status says that this version stays, $restart" ;;
     esac
     faults=''${faults//"$restart"/"$step"}
     printf '%s' "''${faults:-disks: whole$'\n'}"

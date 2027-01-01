@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  cloudHost,
   evaluate,
   keyed,
   lib,
@@ -93,6 +94,21 @@ let
       kept = lib.elem "/var/lib/monad-folder" config.monad.persistence.directories;
       rules = lib.removePrefix (lib.head (lib.splitString "Match User" openssh.extraConfig)) openssh.extraConfig;
     };
+
+  admits =
+    config:
+    map
+      (
+        rule:
+        lib.concatMapStringsSep " " (
+          word: if lib.hasPrefix "/nix/store/" word then baseNameOf word else word
+        ) (lib.splitString " " (lib.head (lib.splitString " # " rule)))
+      )
+      (
+        lib.filter (line: line != "" && !lib.hasPrefix "#" line) (
+          lib.splitString "\n" config.security.pam.services.monad-folder.text or ""
+        )
+      );
 
   off = option: { settings.monad.${option}.enable = lib.mkForce false; };
 
@@ -208,6 +224,22 @@ in
     };
   };
 
+  testReadsADeviceByWhatItsFieldsHold =
+    let
+      texts = lib.genAttrs [
+        "\"address\": \"\""
+        "\"later\": \"address\""
+        "\"later\":1"
+      ] (more: "{\"meets\":\"key\",\"signs\":\"${key}\",${more},\"version\":1}");
+    in
+    {
+      expr = lib.mapAttrs (_: readsOf) texts;
+      expected = lib.mapAttrs (_: _: {
+        meets = true;
+        signs = [ key ];
+      }) texts;
+    };
+
   testReadsNoDeviceWhoseFileHasAnotherForm =
     let
       deviceWith = more: "{ \"meets\": \"key\", \"signs\": \"${key}\", ${more} }";
@@ -240,14 +272,12 @@ in
           })).config;
       among = carries (machine (server { })).config;
     };
-    expected = {
-      alone = {
-        allows = [ "alice" ];
+    expected = rec {
+      alone = among // {
         contents = { };
-        enters = null;
-        files = null;
-        kept = false;
-        rules = "";
+        enters = among.enters // {
+          keys = [ "restrict ${keyed.sshKeys.laptop}" ];
+        };
       };
       among = {
         allows = [
@@ -288,10 +318,47 @@ in
             ChrootDirectory /var/lib/monad-folder
             DisableForwarding yes
             ForceCommand internal-sftp -d /sealed -p close,fstat,fsync,limits,lstat,open,opendir,posix-rename,read,readdir,realpath,remove,stat,write
+            PAMServiceName monad-folder
             PermitTTY no
           Match all
         '';
       };
+    };
+  };
+
+  testAdmitsADeviceWithNoManagerAndNoGreeting = {
+    expr =
+      lib.mapAttrs
+        (
+          _: host:
+          admits
+            (machine (
+              host
+              // {
+                person = keyed;
+                settings.monad.folder = { inherit signers; };
+              }
+            )).config
+        )
+        {
+          cloud = {
+            host = cloudHost { };
+            virtualisation = "kvm";
+          };
+          server.host = serverHost { };
+          workstation = { };
+        };
+    expected = rec {
+      cloud = server;
+      server = [
+        "account required pam_unix.so"
+        "auth required pam_deny.so"
+        "password sufficient pam_unix.so nullok"
+        "session required pam_unix.so"
+        "session required pam_loginuid.so"
+        "session optional pam_systemd.so class=background-light"
+      ];
+      workstation = [ ];
     };
   };
 
@@ -1105,5 +1172,33 @@ in
   testAsksForThePerson = {
     expr = evaluate (off "users");
     expectedError.msg = "monad.folder works as the person of monad.users";
+  };
+
+  testThePathOfTheProgramHoldsWhatItRuns = {
+    expr =
+      map (path: lib.getName (lib.substring 33 (-1) (baseNameOf (dirOf path))))
+        (
+          lib.splitString ":" (
+            lib.last (
+              lib.splitString " " (
+                lib.trim (
+                  builtins.unsafeDiscardStringContext
+                    ((machine { }).pkgs.callPackage ./program { }).postInstall
+                )
+              )
+            )
+          )
+        );
+    expected = [
+      "age-without-plugins"
+      "git-minimal"
+      "iproute2"
+      "nftables"
+      "nix"
+      "openssh"
+      "systemd"
+      "util-linux"
+      "wireguard-tools"
+    ];
   };
 }

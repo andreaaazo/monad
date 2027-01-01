@@ -7,12 +7,8 @@
     pkgs: nix:
     let
       tools = {
-        inherit (pkgs)
-          age
-          coreutils
-          gitMinimal
-          gnutar
-          ;
+        age = pkgs.callPackage ../modules/folder/age.nix { };
+        inherit (pkgs) coreutils gitMinimal gnutar;
         "nix^out" = nix;
         "jq^bin" = lib.getBin pkgs.jq;
       };

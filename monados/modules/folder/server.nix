@@ -48,90 +48,90 @@ let
       jq --null-input --arg address "$address" --arg identity "$identity" \
         '{$address, $identity, version: 1}' >${file}.new
       mv --no-target-directory -- ${file}.new ${file}
-      tar --create --file=- -- ${file} hosts/${hostName}
+      tar --create --file=- -- ${file} hosts/${hostName}/key.pub
     '';
   };
 in
 {
-  config = lib.mkIf cfg.carry (
-    lib.mkMerge [
+  config = lib.mkIf cfg.carry {
+    assertions = [
       {
-        assertions = [
-          {
-            assertion = !cfg.enable;
-            message = "monad.folder keeps the folder whole on this machine, which then does not carry it sealed too: turn off monad.folder.carry, or monad.folder.enable.";
-          }
-        ];
-
-        environment.systemPackages = [ files ];
+        assertion = !cfg.enable;
+        message = "monad.folder keeps the folder whole on this machine, which then does not carry it sealed too: turn off monad.folder.carry, or monad.folder.enable.";
       }
-      (lib.mkIf (cfg.signers != [ ]) {
-        assertions = [
-          {
-            assertion =
-              config.services.openssh.enable
-              && config.services.openssh.allowSFTP
-              && lib.elem port config.services.openssh.ports;
-            message = "monad.folder carries the folder for the devices that enter by SFTP on port ${toString port}: enable monad.ssh.";
-          }
-          {
-            assertion = persistence.enable;
-            message = "monad.folder loses at each start what the devices left here without monad.persistence: enable it.";
-          }
-        ];
+      {
+        assertion =
+          config.services.openssh.enable
+          && config.services.openssh.allowSFTP
+          && lib.elem port config.services.openssh.ports;
+        message = "monad.folder carries the folder for the devices that enter by SFTP on port ${toString port}: enable monad.ssh.";
+      }
+      {
+        assertion = persistence.enable;
+        message = "monad.folder loses at each start what the devices left here without monad.persistence: enable it.";
+      }
+    ];
 
-        monad = {
-          nix.part.contents = lib.listToAttrs (
-            lib.imap0 (
-              number: signs:
-              lib.nameValuePair "devices/${toString number}.json" (
-                builtins.toJSON {
-                  inherit signs;
-                  version = 1;
-                }
-              )
-            ) cfg.signers
-          );
-          persistence.directories = [ place ];
-        };
+    environment.systemPackages = [ files ];
 
-        services.openssh = {
-          extraConfig = lib.mkAfter ''
-            Match User ${account}
-              ChrootDirectory ${place}
-              DisableForwarding yes
-              ForceCommand internal-sftp -d /sealed -p close,fstat,fsync,limits,lstat,open,opendir,posix-rename,read,readdir,realpath,remove,stat,write
-              PermitTTY no
-            Match all
-          '';
-          settings.AllowUsers = [ account ];
-        };
+    monad = {
+      nix.part.contents = lib.listToAttrs (
+        lib.imap0 (
+          number: signs:
+          lib.nameValuePair "devices/${toString number}.json" (
+            builtins.toJSON {
+              inherit signs;
+              version = 1;
+            }
+          )
+        ) cfg.signers
+      );
+      persistence.directories = [ place ];
+    };
 
-        systemd.tmpfiles.settings.monad-folder = {
-          ${place}.d = {
-            group = "root";
-            mode = "0755";
-            user = "root";
-          };
-          "${place}/sealed".d = {
-            group = account;
-            mode = "0700";
-            user = account;
-          };
-        };
+    security.pam.services.${account} = {
+      rules.session.systemd.settings.class = "background-light";
+      setEnvironment = false;
+      startSession = true;
+      unixAuth = false;
+    };
 
-        users = {
-          groups.${account} = { };
-          users.${account} = {
-            description = "Who leaves the owner's folder here, sealed";
-            group = account;
-            isSystemUser = true;
-            openssh.authorizedKeys.keys = map (key: "restrict ${key}") (
-              cfg.signers ++ lib.attrValues ssh.keys
-            );
-          };
-        };
-      })
-    ]
-  );
+    services.openssh = {
+      extraConfig = lib.mkAfter ''
+        Match User ${account}
+          ChrootDirectory ${place}
+          DisableForwarding yes
+          ForceCommand internal-sftp -d /sealed -p close,fstat,fsync,limits,lstat,open,opendir,posix-rename,read,readdir,realpath,remove,stat,write
+          PAMServiceName ${account}
+          PermitTTY no
+        Match all
+      '';
+      settings.AllowUsers = [ account ];
+    };
+
+    systemd.tmpfiles.settings.monad-folder = {
+      ${place}.d = {
+        group = "root";
+        mode = "0755";
+        user = "root";
+      };
+      "${place}/sealed".d = {
+        group = account;
+        mode = "0700";
+        user = account;
+      };
+    };
+
+    users = {
+      groups.${account} = { };
+      users.${account} = {
+        description = "Who leaves the owner's folder here, sealed";
+        group = account;
+        isSystemUser = true;
+        openssh.authorizedKeys.keys = map (key: "restrict ${key}") (
+          cfg.signers ++ lib.attrValues ssh.keys
+        );
+      };
+    };
+  };
 }

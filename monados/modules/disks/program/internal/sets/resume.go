@@ -9,7 +9,6 @@ import (
 	"cmp"
 	"context"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -35,7 +34,7 @@ const (
 		"itself, and sudo journalctl --unit=%s says how it goes. If none runs, " + typing +
 		" goes on with it now"
 	unformatted = "the replace that gives %s its place stopped before the disk was formatted, " +
-		"and no start goes on with it: " + typing + " does"
+		"and no start goes on with it: " + typing + " does, unless a set used it since"
 	noReplace   = "no disk can be replaced now"
 	noRoomAlone = "%w: %w: " + typing + " mounts it, and says how to make room"
 	ofReplace   = ": it enters with its replace, as system says"
@@ -43,10 +42,7 @@ const (
 	wakesTyped  = ", and starts once the replace that system names is typed"
 )
 
-var (
-	errGarbled = errors.New("what was written down of it does not read")
-	errUnnamed = errors.New("the kernel does not name the start partition of the new disk")
-)
+var errUnnamed = errors.New("the kernel does not name the start partition of the new disk")
 
 // takeover is what a replace writes down of itself, from before a set takes the new disk until it
 // ends well: the disk that it replaces, the new one, and the PARTUUID of its start partition, which
@@ -241,23 +237,14 @@ func (run *renewal) unwatched(ctx context.Context) error {
 }
 
 // Bars says what of the kernel keeps a replace that was cut from going on. It reads no disk and
-// starts no program, as it is asked each minute, for days while another disk is missing. Only a try
-// opens the new disk, so it bars none before that.
+// starts no program, as it is asked each minute, for days while another disk is missing.
 func (host *Host) Bars(layout *Layout) error {
 	machine := look(host.Files, host.Namer)
 	machine.layout = layout
 	kept := machine.takeover(layout)
-	if machine.failure != nil || !kept.goes() || !kept.Failed.IsZero() {
+	parts := machine.entering(layout, kept)
+	if parts == nil {
 		return nil
-	}
-	held, parts, unfit := machine.owner(layout, kept.New)
-	if unfit != nil {
-		return nil
-	}
-	for name := range held.Open {
-		if machine.opened[name] == "" {
-			return nil
-		}
 	}
 	if stayed := machine.stays(layout, kept.Old, kept.New); stayed != nil {
 		return stayed
@@ -267,7 +254,7 @@ func (host *Host) Bars(layout *Layout) error {
 		faults = append(faults, machine.unfilled(held)...)
 	}
 	if machine.failure == nil && len(faults) > 0 {
-		return refuse("%s:\n  %s", noReplace, strings.Join(faults, listed))
+		return refuse(because, noReplace, strings.Join(faults, listed))
 	}
 
 	if waits := machine.waiting(layout); waits != nil {
@@ -281,6 +268,25 @@ func (host *Host) Bars(layout *Layout) error {
 	return machine.unwilling(kept.Old, parts)
 }
 
+// entering gives the parts of the new disk of a replace that a start goes on with, once it is open,
+// and none when only a try says how it stands: that alone opens the disk, or ends with the reason.
+func (machine *server) entering(layout *Layout, kept *takeover) []*part {
+	if machine.failure != nil || !kept.goes() || !kept.Failed.IsZero() {
+		return nil
+	}
+	held, parts, unfit := machine.owner(layout, kept.New)
+	if unfit != nil {
+		return nil
+	}
+	for name := range held.Open {
+		if machine.opened[name] == "" {
+			return nil
+		}
+	}
+
+	return parts
+}
+
 // unwilling says why nobody but a person starts the data at rest of these parts.
 func (machine *server) unwilling(dead string, parts []*part) error {
 	var faults []string
@@ -290,7 +296,7 @@ func (machine *server) unwilling(dead string, parts []*part) error {
 		}
 	}
 	if machine.failure == nil && len(faults) > 0 {
-		return refuse("%s:\n  %s", noReplace, strings.Join(faults, listed))
+		return refuse(because, noReplace, strings.Join(faults, listed))
 	}
 
 	return machine.failure
@@ -399,7 +405,7 @@ func (kept *takeover) halfway() bool {
 
 // startOf gives the PARTUUID of the start partition of a disk.
 func (machine *server) startOf(held *disk) string {
-	partition, _ := machine.target(held.Partitions["esp"])
+	partition, _ := machine.target(held.Partitions.ESP)
 	for line := range strings.Lines(machine.called(partition, uevent)) {
 		if name, found := strings.CutPrefix(strings.TrimSpace(line), "PARTUUID="); found {
 			return name
@@ -411,7 +417,8 @@ func (machine *server) startOf(held *disk) string {
 
 // replacing gives the disk that a replace which did not end brings in.
 func (machine *server) replacing(layout *Layout) string {
-	if kept := machine.takeover(layout); kept != nil && kept.void == nil {
+	if kept := machine.takeover(layout); kept != nil &&
+		(kept.void == nil || errors.Is(kept.void, errNewer)) {
 		return kept.New
 	}
 
@@ -461,9 +468,7 @@ func (machine *server) takeover(layout *Layout) *takeover {
 	kept := &takeover{
 		Failed: time.Time{}, void: nil, Beside: nil, Drawn: "", New: "", Old: "", Start: "",
 	}
-	if json.Unmarshal(said, kept) != nil {
-		kept.void = errGarbled
-
+	if kept.void = decode(said, kept); kept.void != nil {
 		return kept
 	}
 	if kept.Beside == nil {

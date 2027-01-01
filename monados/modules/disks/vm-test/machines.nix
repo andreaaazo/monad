@@ -5,6 +5,7 @@
 { lib, slices, ... }:
 let
   passphrase = "/tmp/passphrase";
+  written = lib.mkForce passphrase;
 
   disk = serial: size: {
     inherit size;
@@ -91,11 +92,11 @@ in
               "--cipher"
               "xchacha12,aes-adiantum-plain64"
             ];
-            passwordFile = passphrase;
+            passwordFile = written;
           };
           bulk.content.partitions.bulk.content = {
             enrollRecovery = lib.mkForce false;
-            passwordFile = passphrase;
+            passwordFile = written;
           };
         };
 

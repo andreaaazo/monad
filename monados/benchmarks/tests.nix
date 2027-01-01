@@ -57,8 +57,10 @@ in
         "reached.nix"
         "server-nodes.nix"
         "server-script.nix"
+        "service.nix"
         "wide.json"
         "wide.nix"
+        "without-a-role.nix"
       ];
     };
   };

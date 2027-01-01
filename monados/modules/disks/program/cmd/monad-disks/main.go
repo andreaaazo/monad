@@ -126,7 +126,10 @@ degraded, on one disk and then on the other: once they are together, files of bo
 
 Under each set it says when the monthly scrub of its btrfs last read every block, and, on
 md, when the monthly check last read both copies of each. Where they differed, a bad copy was
-written again from the good one. Two good copies stay as they are, as in free space.
+written again from the good one. Two good copies stay as they are, as in free space. A disk that
+gave a program a block that did not read, or either of them one that was not as it was written, is
+named beside the set, whole all the same, until a full check meets no more. One that the check
+alone could not read at all is only counted there.
 
 keep takes a disk in use, and erases for good what is set aside of the sets where it works, the
 system or the fast data: md copies the disks in use over it. What else is on that disk stays. To
@@ -149,7 +152,7 @@ again.
 
 For a disk of a btrfs, which must be mounted, join asks the recovery passphrase, and ends
 once the data are spread on the disk too, which can take hours and stops with the
-session. Each run spreads them from the start, and status does not see data that are not
+terminal. Each run spreads them from the start, and status does not see data that are not
 spread. A btrfs with no room stops it after the disk is in: free some space there, then
 run it again.
 
@@ -157,7 +160,7 @@ replace gives a blank disk the place of a dead one, or of one set aside, taken o
 before: declare <new> in the place of <old> and deploy, which waits for the ESP of <new> and fails
 on that alone, then run it. It needs root, and asks and formats as join does. The data stay in
 use, and those that a reboot left unmounted come back. The copy can take hours, and stops with the
-session: run it again, and it goes on. So does the next start of the server, by itself, once <new>
+terminal: run it again, and it goes on. So does the next start of the server, by itself, once <new>
 is formatted: status says so, and when it cannot. Cut before, it formats <new> again once you run
 it. At its end it reads the sets as status does. A btrfs with no room for the copy stops it. One
 with no room for two copies of all it holds keeps the new disk and gives the data back, but ends
@@ -270,6 +273,7 @@ func main() {
 		log.New(os.Stderr, prefix, 0).Print(failure)
 		os.Exit(exitSoftware)
 	}
+	outlivesItsReader(os.Args[1:])
 	ctx, stop := signal.NotifyContext(
 		context.Background(), os.Interrupt, syscall.SIGHUP, syscall.SIGTERM,
 	)
@@ -279,16 +283,10 @@ func main() {
 	if code > exitStale {
 		output = os.Stderr
 	}
-	if _, writeErr := output.WriteString(text); text != "" && writeErr != nil {
+	if _, writeErr := output.WriteString(text); text != "" && isFault(writeErr) {
 		code = exitSoftware
 	}
 	os.Exit(code)
-}
-
-func ask(terminal io.Reader, output io.Writer) sets.Asker {
-	return func(ctx context.Context, words ...string) (string, error) {
-		return execute(ctx, terminal, output, words)
-	}
 }
 
 func change(ctx context.Context, host *sets.Host, words []string) (text string, code int) {
@@ -542,7 +540,7 @@ func status(
 
 	lines := make([]string, 0, len(found))
 	for _, set := range found {
-		verdict := set.Name + ": whole"
+		verdict := set.Name + ": whole" + set.Remark
 		if len(set.Faults) > 0 {
 			code, verdict = exitNotWhole, set.Name+": not whole"
 		} else if code == exitWhole && !set.Fresh {
@@ -556,6 +554,8 @@ func status(
 }
 
 func thisServer() *sets.Host {
+	said := &heard{Writer: os.Stderr}
+
 	return &sets.Host{
 		Files:   os.DirFS(root),
 		Namer:   sets.NameDevice,
@@ -563,15 +563,15 @@ func thisServer() *sets.Host {
 		Compare: sets.Compare,
 		Empty:   func() error { return sets.Empty(os.Stdin) },
 		Hide:    sets.Hide,
-		Ask:     ask(os.Stdin, os.Stderr),
+		Ask:     said.ask(os.Stdin),
 		Hand:    hand(os.Stdin, os.Stdout, os.Stderr),
 		Now:     time.Now,
-		Probe:   quiet(os.Stderr, sets.WrongKey),
-		Read:    quiet(os.Stderr),
-		Run:     command(os.Stderr),
+		Probe:   quiet(said, sets.WrongKey),
+		Read:    quiet(said),
+		Run:     command(said),
 		Scrub:   sets.ScrubPart,
 		Self:    os.Executable,
-		Say:     log.New(os.Stderr, prefix, 0).Print,
+		Say:     log.New(said, prefix, 0).Print,
 		Disks:   func() (string, error) { return turn.Disks(root) },
 		Take:    func() (func() error, string, error) { return turn.Take(root) },
 	}

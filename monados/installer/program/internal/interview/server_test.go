@@ -52,20 +52,21 @@ func TestCompleteWorksOutTheDisksOfAServer(t *testing.T) {
 		t.Fatal(encodeErr)
 	}
 	stick := strings.Split(string(written), `"stick":"`)[1][:36]
-	want := `{"partner":"/dev/disk/by-id/scsi-2","partnerSize":884172,"fastStack":"md",` +
+	want := `{"partner":{"device":"/dev/disk/by-id/scsi-2","size":884172},"fastStack":"md",` +
 		`"stick":"` + stick + `","disks":[` +
 		`{"device":"/dev/disk/by-id/nvme-Fast_SERIAL_1","set":"fast","type":"nvme"},` +
 		`{"device":"/dev/disk/by-id/scsi-2","set":"none","type":"hdd"}],` +
-		`"systemSize":65536,"alone":false}`
+		`"systemSize":65536}`
 	if string(written) != want {
 		t.Errorf("Complete() wrote %s, want %s", written, want)
 	}
 
 	offered := []string{
-		"Fast, 1.0 TB, NVMe SSD, nvme-Fast_SERIAL_1",
+		"Fast, 1.0 TB, NVMe SSD, nvme-Fast_SERIAL_1\n" +
+			"     holds now: ntfs \"Windows\", vfat \"EFI\"",
 		"Slow, 1.0 TB, hard disk, scsi-2 (without the serial number of the disk itself:" +
-			" another one in its place can have this name)",
-		"Edge, 40 GB, SSD, ata-Edge_1",
+			" another one in its place can have this name)\n     holds now: locked files",
+		"Edge, 40 GB, SSD, ata-Edge_1\n     holds now: partitions of an unknown kind",
 	}
 	if human.menu != serverMenu || human.least != 1 || !slices.Equal(human.offered, offered) {
 		t.Errorf("Complete() asked %q of %q", human.menu, human.offered)
@@ -88,7 +89,7 @@ func TestCompleteLetsTheOwnerChooseBetweenSpeedAndRoom(t *testing.T) {
 			serverDisks: []any{[]int{0, 1, 2}, way}, "Disk": true,
 		}}
 		plan, isLayout := askServer(t, human, threeKinds(), nil).(*layout.Layout)
-		if !isLayout || *plan.Partner != partner {
+		if !isLayout || plan.Partner.Device != partner {
 			t.Errorf("%s: Complete() = %+v, want the copy on %s", way, plan, partner)
 		}
 		choices := layout.Choices(layout.Ways(threeKinds()))
@@ -150,7 +151,7 @@ func TestCompleteAsksAgainForTheDisksThatDoNotHold(t *testing.T) {
 	here[1].Links = []string{bulkLink, otherLink}
 	const gone = "/dev/disk/by-id/ata-Gone"
 	for told, current := range map[string]any{
-		"\nThe host file names no disk of the server.": map[string]any{"alone": true},
+		"\nThe host file names no disk of the server.": map[string]any{"fastStack": "md"},
 		"\nNo disk of this machine has the name " + gone + " for itself alone.\nIf it is only" +
 			" unplugged, press Ctrl+C, turn this machine off and plug it in.": written(
 			24576, "nvme", mainLink, gone,
@@ -189,14 +190,28 @@ func TestCompleteStopsWhenItCannotSayWhatDoesNotHold(t *testing.T) {
 func TestCompleteStopsAtDisksItCannotRead(t *testing.T) {
 	t.Parallel()
 
-	human, current := &person{}, map[string]any{"systemSize": "much"}
-	_, askErr := New(human, ready(serverDisksHere()), "27.05", nil, Others{}).
-		Complete(t.Context(), server(), hosted(current))
-	if askErr == nil || !strings.HasPrefix(askErr.Error(), "role: disks: read the disks: ") {
-		t.Errorf("Complete() = %v, want it to name the disks", askErr)
-	}
-	if human.asked != nil {
-		t.Errorf("Complete() asked %q", human.asked)
+	const unread = "cannot unmarshal string into Go struct field Layout."
+	for field, trial := range map[string]struct {
+		value any
+		fault string
+	}{
+		"systemSize":  {value: "much", fault: unread + "systemSize of type uint64"},
+		"partner":     {value: bulkLink, fault: unread + "partner of type layout.Partner"},
+		"partnerSize": {value: 884172, fault: `unknown field "partnerSize"`},
+		"alone":       {value: false, fault: `unknown field "alone"`},
+	} {
+		human, current := &person{}, written(24576, "nvme", mainLink)
+		current[field] = trial.value
+		_, askErr := New(human, ready(serverDisksHere()), "27.05", nil, Others{}).
+			Complete(t.Context(), server(), hosted(current))
+		want := "role: disks: read the disks: json: " + trial.fault +
+			": delete role.server.disks from the host file, and the installer works them out again"
+		if askErr == nil || askErr.Error() != want {
+			t.Errorf("%s: Complete() = %v, want %s", field, askErr, want)
+		}
+		if human.asked != nil {
+			t.Errorf("%s: Complete() asked %q", field, human.asked)
+		}
 	}
 }
 
@@ -231,7 +246,7 @@ Disks not seen: this USB stick has no driver for PCI card 1000:0097, 8086:9a0b
 			facts.Wired = nil
 		},
 	} {
-		for _, current := range []any{nil, map[string]any{"alone": true}} {
+		for _, current := range []any{nil, map[string]any{"fastStack": "md"}} {
 			facts := ready(here)
 			change(facts)
 			_, askErr := New(&person{}, facts, "27.05", nil, Others{}).
@@ -280,8 +295,10 @@ func TestCompleteStopsWithoutTheDisksOfAServer(t *testing.T) {
 			told: "role: disks: nothing should be asked",
 		},
 		"no kind is given": {
-			disks: []machine.Disk{{Links: []string{bulkLink}, Size: here[0].Size}}, want: errAsked,
-			asked: 2,
+			disks: []machine.Disk{{
+				Details: &machine.Details{}, Links: []string{bulkLink}, Size: here[0].Size,
+			}},
+			want: errAsked, asked: 2,
 			human: &person{answers: map[string]any{serverDisks: []any{[]int{0}, 0}}},
 			told:  "role: disks: nothing should be asked",
 		},
@@ -349,8 +366,7 @@ func written(systemSize int, kind string, devices ...string) map[string]any {
 	}
 
 	return map[string]any{
-		"alone": len(devices) == 1, "disks": disks, "fastStack": "md",
-		"partner": nil, "partnerSize": nil, "systemSize": systemSize,
+		"disks": disks, "fastStack": "md", "partner": nil, "systemSize": systemSize,
 	}
 }
 
@@ -379,14 +395,22 @@ func serverDisksHere() []machine.Disk {
 	const terabyte = 1000204886016
 
 	return []machine.Disk{
-		{Links: []string{mainLink}, Model: "Fast", Serial: true, Size: terabyte, Type: "nvme"},
-		{Links: []string{bulkLink}, Model: "Slow", Size: terabyte, Type: "hdd"},
 		{
+			Details: &machine.Details{Holds: []string{`ntfs "Windows"`, `vfat "EFI"`}},
+			Links:   []string{mainLink}, Model: "Fast", Serial: true, Size: terabyte, Type: "nvme",
+		},
+		{
+			Details: &machine.Details{Holds: []string{"locked files"}},
+			Links:   []string{bulkLink}, Model: "Slow", Size: terabyte, Type: "hdd",
+		},
+		{
+			Details: &machine.Details{}, Parted: true,
 			Links: []string{"/dev/disk/by-id/ata-Edge_1"}, Model: "Edge", Serial: true,
 			Size: 40_000_000_000, Type: "ssd",
 		},
 		{
-			Links: []string{"/dev/disk/by-id/ata-Small_1"}, Model: "Small",
+			Details: &machine.Details{},
+			Links:   []string{"/dev/disk/by-id/ata-Small_1"}, Model: "Small",
 			Size: 39_999_999_999, Type: "ssd",
 		},
 	}

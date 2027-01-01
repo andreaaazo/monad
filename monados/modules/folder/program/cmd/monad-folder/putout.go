@@ -7,6 +7,7 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -22,6 +23,7 @@ import (
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
 
 const (
@@ -33,21 +35,34 @@ const (
 	programs = "/run/current-system/sw/bin"
 	shortest = 12
 
-	opensThem = ": opens secrets"
-	holdsThem = ": holds secrets"
-	isBuilt   = ": may be installed"
-	comesIn   = ": comes in"
+	thenAgain = ", then type again: sudo monad-folder put-out "
+	unchanged = "nothing is changed"
 )
+
+// hold is why a device cannot just go, what its owner does of it, and the words of Nix on it, or
+// none: who had the device may have written those.
+type hold struct {
+	mend, says, why string
+	// IsAway says that Nix could not say, as with no network: what the others make of it is not
+	// known.
+	isAway bool
+}
 
 // exit is a device on its way out.
 type exit struct {
 	*parting
 
+	// Holds is what holds the device, or nothing.
+	holds *hold
+	// Seen is the tree that the owner is shown, then the one that they approved.
+	seen  *offer
 	given *settings
 	says  io.Writer
 	hears io.Reader
 	name  string
-	// Since is the day from which someone else may have had it.
+	// From is the day from which someone else may have had it, once its owner was asked before
+	// it went, and since is that day as they type it, or nothing for never.
+	from  time.Time
 	since string
 }
 
@@ -60,9 +75,29 @@ func putOut(ctx context.Context, given *settings) error {
 	return given.expels(ctx, bufio.NewReader(os.Stdin), os.Stdout)
 }
 
-// expels goes on from where the last time stopped: what is done already is not asked.
-func (given *settings) expels(ctx context.Context, hears io.Reader, says io.Writer) error {
-	one := &exit{given: given, hears: hears, parting: &parting{}, says: says}
+// expels is one put-out at a time: what it works on is in one place.
+func (given *settings) expels(
+	ctx context.Context,
+	hears io.Reader,
+	says io.Writer,
+) (err error) {
+	release, err := place.Alone(given.Enter.Held)
+	if errors.Is(err, place.ErrHeld) {
+		return errTwice
+	}
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, release()) }()
+
+	return given.leads(ctx, hears, says)
+}
+
+// leads goes on from where the last time stopped: what is done already is not asked.
+func (given *settings) leads(ctx context.Context, hears io.Reader, says io.Writer) error {
+	one := &exit{
+		given: given, hears: hears, parting: &parting{}, says: says, seen: &offer{},
+	}
 	if len(given.names) > 0 {
 		one.name = given.names[0]
 	}
@@ -94,40 +129,6 @@ func (one *exit) again() error {
 		" in. Once it answers, type again: sudo monad-folder put-out ", notice.Typed(one.name))
 }
 
-// agrees shows what changed since a day, and says whether the owner wants it all.
-func (one *exit) agrees(ctx context.Context, day time.Time) (bool, error) {
-	found, since := &parting{}, day.Format(time.DateOnly)
-	err := one.tells(ctx, leavesWord, &leaving{Name: one.name, Since: day.Unix()}, found)
-	if err != nil {
-		return false, err
-	}
-	one.since, one.Before = since, found.Before
-	one.Servers, one.Came, one.Lost = found.Servers, found.Came, found.Lost
-	words := []string{
-		"\nThis machine does not know how your folder was before ", since,
-		": look at each file of it.\n",
-	}
-	if found.Before != "" {
-		if len(found.Changed) == 0 {
-			return true, one.prints("\nNothing in your folder changed since ", since, ".\n")
-		}
-		words = slices.Concat(
-			[]string{"\nChanged in your folder since ", since, ", by whoever:\n"},
-			one.lists(found),
-		)
-	}
-	if found.WentBack {
-		words = append(
-			words,
-			"The clock of this machine was wrong once before that day, so more may be ",
-			"listed than changed since.\n",
-		)
-	}
-	word, err := one.asks(ctx, append(words, "Is it all as you want it? Type yes: ")...)
-
-	return word == yes, err
-}
-
 // asks says something to the owner, and is the line that they type.
 func (one *exit) asks(ctx context.Context, words ...string) (string, error) {
 	if err := one.prints(words...); err != nil {
@@ -148,18 +149,9 @@ func (one *exit) closes(ctx context.Context) error {
 	if err != nil || len(open) == 0 {
 		return err
 	}
-	words := []string{
-		"\nA key that is out still opens these secrets. Whoever has it keeps what it could ",
-		"read, so once it is off write a new value for each:\n",
-	}
-	for _, file := range open {
-		words = append(words, "  ", file.File, ": ", strings.Join(file.Values, ", "), "\n")
-	}
-	err = one.prints(words...)
-	for _, owner := range ownersOf(open) {
-		if err == nil {
-			err = one.syncs(ctx, owner)
-		}
+	err = one.syncsAll(ctx, open)
+	if failed := one.reseals(ctx); failed != nil {
+		return failed
 	}
 	if err != nil {
 		return one.later(open)
@@ -175,16 +167,60 @@ func (one *exit) closes(ctx context.Context) error {
 		"machines that read them.\n")
 }
 
+// doubts asks for the day when the device cannot just go: who had it may have written what holds
+// it. With no day nothing is changed, as the owner mends what is their own.
+func (one *exit) doubts(ctx context.Context) error {
+	err := one.prints("\nIt cannot just go: ", one.holds.why, ". Who has ", one.name,
+		" may have done that.\n", one.holds.said())
+	if err != nil {
+		return err
+	}
+	day, err := one.day(ctx)
+	if errors.Is(err, context.Canceled) || errors.Is(err, errStopped) {
+		return errors.New(unchanged)
+	}
+	if err == nil && day.IsZero() {
+		err = stop(one.holds.why, asWas, ". ", one.holds.mend,
+			strings.TrimRight("\n"+one.holds.said(), "\n"))
+	}
+	one.from = day
+
+	return err
+}
+
 // ends closes the secrets and updates the servers. The folder says for whom they are closed and
-// what a server gets, so first the owner looks at what someone else may have written there.
+// what a server gets, so first the owner agrees on all of it.
 func (one *exit) ends(ctx context.Context) error {
-	if one.Wrote || len(one.Went) > 0 {
-		if err := one.looks(ctx); err != nil {
-			return err
-		}
+	if err := one.settles(ctx); err != nil {
+		return err
 	}
 
 	return errors.Join(one.closes(ctx), one.updates(ctx))
+}
+
+// goes has the device out after the yes, and asks for the day first when something holds it. Nix
+// judges what is left unless it is what holds it.
+func (one *exit) goes(ctx context.Context) (err error) {
+	apart := context.WithoutCancel(ctx)
+	if one.holds == nil {
+		err = one.puts(apart, false)
+	}
+	if err != nil || one.holds == nil {
+		return err
+	}
+	err = one.doubts(ctx)
+	if err != nil {
+		return err
+	}
+	if one.holds.says == "" {
+		one.holds = nil
+		err = one.puts(apart, false)
+	}
+	if err != nil || one.holds == nil {
+		return err
+	}
+
+	return one.puts(apart, true)
 }
 
 // held is the key of SSH that goes with a device after which none is named: its owner says it.
@@ -218,43 +254,34 @@ func (one *exit) later(open []reader) error {
 		": nix run path:.#secrets -- sync <copy of the key>")
 }
 
-// leaves names the servers that are not updated, as the folder did not know them that day, or knows
-// them no more.
+// leaves names the servers that are not updated: the folder did not know them that day, or not
+// where
+// they are, or knows them no more.
 func (one *exit) leaves() error {
+	byHand := one.name + " may still enter them. For each of yours, once it started again, do " +
+		"\"Update a Server\" of README.md, to its last line"
+	if one.since != "" && one.seen.Base == "" {
+		return stop("this machine does not know which servers you had before ", one.since,
+			", so none is updated, and ", byHand)
+	}
 	var left []string
-	if one.since != "" && one.Before == "" {
-		return stop(
-			"this machine does not know which servers you had before ",
-			one.since,
-			", so none ",
-			"is updated, and ",
-			one.name,
-			" may still enter them. For each of yours, once it started ",
-			"again, do \"Update a Server\" of README.md",
-		)
+	if len(one.seen.Came) > 0 {
+		left = append(left, "this machine did not know these servers before "+one.since+
+			", and who has "+one.name+" may have put them there: "+
+			strings.Join(one.seen.Came, ", "))
 	}
-	if len(one.Came) > 0 {
-		left = append(
-			left,
-			"this machine did not know these servers before "+one.since+", and who has "+
-				one.name+" may have put them there: "+strings.Join(one.Came, ", "),
-		)
-	}
-	if len(one.Lost) > 0 {
+	if len(one.seen.Lost) > 0 {
 		left = append(left, "since "+one.since+" someone wrote that these are no servers: "+
-			strings.Join(one.Lost, ", "))
+			strings.Join(one.seen.Lost, ", "))
+	}
+	for _, server := range one.seen.Moved {
+		left = append(left, "since "+one.since+" "+server.How+": only you know which is right")
 	}
 	if len(left) == 0 {
 		return nil
 	}
 
-	return stop(
-		strings.Join(left, ". And "),
-		". They are not updated, and ",
-		one.name,
-		" may still ",
-		"enter them. For each of yours, once it started again, do \"Update a Server\" of README.md",
-	)
+	return stop(strings.Join(left, ". And "), ". They are not updated, and ", byHand)
 }
 
 // lets is each server that still lets the device in: by a key that went, or by the door that
@@ -267,58 +294,32 @@ func (one *exit) lets(keys []string) []string {
 	})
 }
 
-// lists is each file that changed, what decides most first, and how to see it and to have it back.
-func (one *exit) lists(found *parting) []string {
-	var words []string
-	for _, does := range []string{opensThem, holdsThem, comesIn, isBuilt} {
-		for _, file := range found.Changed {
-			if decides(file) == does {
-				words = append(words, "  ", notice.Shown(file), does, "\n")
-			}
-		}
-	}
-	before := found.Before[:shortest]
-
-	return append(words, "To see how, type in ", one.given.Folder, ": git diff --text ", before,
-		"\nTo have one back: git restore --source=", before, " -- <file>\n")
-}
-
-// locks refuses to leave a server that nobody enters.
-func (one *exit) locks(keys []string) error {
+// locks is why a device cannot go, when it would leave a server that nobody enters.
+func (one *exit) locks(keys []string) *hold {
 	for _, server := range slices.Sorted(maps.Keys(one.Servers)) {
 		user := one.Servers[server].User
 		mine := func(key string) bool { return owner(key) == user }
 		if slices.ContainsFunc(keys, mine) && !slices.ContainsFunc(one.Keys, func(key string) bool {
 			return mine(key) && !slices.Contains(keys, key)
 		}) {
-			return stop("without ", strings.Join(keys, andAlso), " nobody would enter ", server,
-				", since ", user, " has no other key. Write another one under sshKeys in ",
-				people, user, person, ", then type this again in two minutes", asWas)
+			return &hold{
+				mend: "Write another one under sshKeys in " + people + user + person +
+					", then type this again in two minutes",
+				why: "without " + strings.Join(keys, andAlso) + " nobody would enter " + server +
+					", since " + user + " has no other key",
+			}
 		}
 	}
 
 	return nil
 }
 
-// looks asks since when it may have been of someone else, and wants a yes on all that changed
-// since then, by whoever: who wrote it is what a thief hides best.
-func (one *exit) looks(ctx context.Context) error {
-	word, err := one.asks(ctx, "\nSince which day may someone else have had ", one.name,
-		"? Type it as 2026-12-30, or never: ")
-	if err == nil && word == "never" {
-		return nil
+// makesNone is why a device cannot go, when Nix makes nothing of the folder without it.
+func (one *exit) makesNone(mend, says string) *hold {
+	return &hold{
+		mend: mend + thenAgain + notice.Typed(one.name), says: says,
+		why: "without " + one.name + " nothing can be made of your folder",
 	}
-	day, unread := time.ParseInLocation(time.DateOnly, word, time.Now().Location())
-	isSure := false
-	if err == nil && unread == nil && !day.After(time.Now()) {
-		isSure, err = one.agrees(ctx, day)
-	}
-	if isSure || err != nil && !errors.Is(err, context.Canceled) {
-		return err
-	}
-
-	return stop("your key stays closed, and no server is updated. Once the folder is as you want ",
-		"it, type again: sudo monad-folder put-out ", notice.Typed(one.name))
 }
 
 // names is each device of the folder, for who types none of them.
@@ -362,11 +363,12 @@ func (one *exit) out(ctx context.Context) error {
 	if len(keys) == 0 && (!isOut || len(one.Went) == 0) {
 		keys, err = one.held(ctx)
 	}
-	if err == nil {
-		err = one.locks(keys)
-	}
 	if err != nil {
 		return err
+	}
+	one.holds = one.locks(keys)
+	if one.Wrong != "" {
+		one.holds = one.makesNone("Mend it in "+one.given.Folder, one.Wrong)
 	}
 	if isOut && len(keys) == 0 {
 		return one.prints(one.name, " is out already.\n")
@@ -376,11 +378,11 @@ func (one *exit) out(ctx context.Context) error {
 		return err
 	}
 	if word != yes {
-		return errors.New("nothing is changed")
+		return errors.New(unchanged)
 	}
 	one.Went = keys
 
-	return one.puts(context.WithoutCancel(ctx))
+	return one.goes(ctx)
 }
 
 // own is each key of SSH with the name of the device.
@@ -397,13 +399,27 @@ func (one *exit) prints(words ...string) error {
 	return err
 }
 
-// puts gives the word of the owner, says what it did, and tells the others. A stop waits for
-// its end: what the owner reads next is true.
-func (one *exit) puts(ctx context.Context) error {
-	err := one.tells(ctx, putsWord, &leaving{Keys: one.Went, Name: one.name}, &one.Change)
-	if err == nil {
-		err = one.prints(one.then())
+// puts gives the word of the owner, says what it did, and tells the others. A stop waits for its
+// end: what the owner reads next is true. It changes nothing when it finds what is wrong with
+// the folder that is left, unless the device goes anyway.
+func (one *exit) puts(ctx context.Context, anyway bool) error {
+	found := &left{}
+	err := one.tells(ctx, putsWord, &going{
+		Anyway: anyway, Keys: one.Went, Name: one.name,
+	}, found)
+	if err == nil && found.Wrong != "" {
+		mend := "Mend it in " + one.given.Folder
+		if found.Later {
+			mend = "Once Nix can say what the folder makes"
+		}
+		one.holds = one.makesNone(mend, found.Wrong)
+		one.holds.isAway = found.Later
 	}
+	if err != nil || found.Wrong != "" {
+		return err
+	}
+	one.Change = found.Change
+	err = one.prints(one.then())
 	if err != nil {
 		return err
 	}
@@ -411,9 +427,22 @@ func (one *exit) puts(ctx context.Context) error {
 	return one.given.starts(ctx)
 }
 
+// reseals gives each device the secrets that are closed by now: a stop takes back none of them. One
+// that changed meanwhile, as by a new value, stays as it is.
+func (one *exit) reseals(ctx context.Context) error {
+	var newer paths
+	err := one.tells(context.WithoutCancel(ctx), resealsWord,
+		&approval{Name: one.name, Tree: one.seen.Tree}, &newer)
+	if err != nil || len(newer) == 0 {
+		return err
+	}
+
+	return one.prints("\nThese changed meanwhile, and stay as they are now: ",
+		strings.Join(newer, ", "), ".\n")
+}
+
 // restarts waits until the servers started again, when someone else may have had the device: a
-// start
-// empties the home of the person there, and what it may have got.
+// start empties the home of the person there, and what it may have got.
 func (one *exit) restarts(ctx context.Context, servers []string) error {
 	if one.since == "" {
 		return nil
@@ -428,23 +457,25 @@ func (one *exit) restarts(ctx context.Context, servers []string) error {
 		" may have entered, and left what ",
 		"reads it. A restart takes that away, so restart each one, and do not enter it for that.\n",
 	}
-	if others := slices.Concat(one.Came, one.Lost); len(others) > 0 {
-		words = append(
-			words,
-			"  Also these, if they are yours: ",
-			strings.Join(others, ", "),
-			".\n",
-		)
-	}
 	if house := where[false]; len(house) > 0 {
-		words = append(words, "  By its button: ", strings.Join(house, ", "), ".\n")
+		words = append(words, "  First change the password of your Wi-Fi, or turn it off until ",
+			"they are updated: ", one.name, " knows it, and may enter from there again.\n  Then ",
+			"by its button: ", strings.Join(house, ", "), ".\n")
 	}
-	if cloud := where[true]; len(cloud) > 0 {
-		words = append(words, "  On the page of its provider: ", strings.Join(cloud, ", "),
-			". There first close the other sessions of your account and change its password, and ",
-			"let only your own address in at port 22. Then restart it, and type the passphrase of ",
-			"its disk.\n")
+	others := one.unsure()
+	if cloud := where[true]; len(cloud)+len(others) > 0 {
+		words = append(words, "  On the page of its provider: ",
+			cmp.Or(strings.Join(cloud, ", "), "one in the cloud"),
+			". There first close the other sessions of your account, take out each key and token ",
+			"that is not yours, change its password, and let only your own address in at port 22. ",
+			"Then restart it, and type the passphrase of its disk.\n")
 	}
+	if len(others) > 0 {
+		words = append(words, "  Also these, in one of the two ways, if they are yours: ",
+			strings.Join(others, ", "), ".\n")
+	}
+	words = append(words, "One that waited for a restart to end its update has it so, and comes ",
+		"first.\n")
 	word, err := one.asks(ctx, append(words, "Are they on again? Type yes: ")...)
 	if err == nil && word == yes {
 		return nil
@@ -475,7 +506,7 @@ func (one *exit) rounds(ctx context.Context, servers []string) error {
 			strings.Join(servers, ", "), ".\n")
 	}
 	if err == nil {
-		err = one.terminal(ctx, self, one.given.file, updatesWord, string(which))
+		err = one.terminal(ctx, one.given.Folder, self, one.given.file, updatesWord, string(which))
 	}
 	if _, ended := errors.AsType[*exec.ExitError](err); ended {
 		return one.again()
@@ -514,20 +545,64 @@ func (one *exit) shows(keys []string) string {
 	return strings.Join(words, "\n") + "\n"
 }
 
+// still is what the others do until they get a folder of which they can make something, or
+// nothing when they took the device out.
+func (one *exit) still() string {
+	others := strings.Join(one.others(), andAlso)
+	if others == "" || one.holds == nil && !one.Alone || one.holds != nil && one.holds.isAway {
+		return ""
+	}
+
+	return "Until you say yes to a folder here, " + others + " keeps " + one.name + " in, and " +
+		"takes what it writes: type no nh os switch there"
+}
+
+// stillThen is still, before more words.
+func (one *exit) stillThen() string {
+	if still := one.still(); still != "" {
+		return still + ". "
+	}
+
+	return ""
+}
+
 // syncs runs the command of the secrets, as the person and on their terminal: it asks the
 // passphrase of the key that opens the ones of this owner.
 func (one *exit) syncs(ctx context.Context, owner string) error {
-	place, err := one.asks(ctx, "\nTo take it off, type where your copy of the key of ", owner,
+	copied, err := one.asks(ctx, "\nTo take it off, type where your copy of the key of ", owner,
 		" is, as /run/media/you/KEYS/owner.age, or nothing to do it later: ")
-	if err != nil || place == "" {
+	if err != nil || copied == "" {
 		return err
 	}
-	if place, err = filepath.Abs(place); err != nil {
+	if copied, err = filepath.Abs(copied); err != nil {
 		return err
 	}
-	err = one.terminal(ctx, nix, "run", "path:.#secrets", "--", "sync", place)
+	err = one.terminal(ctx, one.given.tree(), nix, "run", "path:.#secrets", "--", "sync", copied)
 	if _, ended := errors.AsType[*exec.ExitError](err); ended {
 		return nil
+	}
+
+	return err
+}
+
+// syncsAll closes each of these files, with the key of each of their owners in turn.
+func (one *exit) syncsAll(ctx context.Context, open []reader) error {
+	values := make([]string, 0, len(open))
+	for _, file := range open {
+		values = append(values, "  "+file.File+": "+strings.Join(file.Values, ", ")+"\n")
+	}
+	err := one.prints(
+		"\nA key that is out still opens these secrets. Whoever has it keeps what it ",
+		"could read, so once it is off write a new value for each:\n",
+		strings.Join(values, ""),
+	)
+	if err != nil {
+		return err
+	}
+	for _, owner := range ownersOf(open) {
+		if err == nil {
+			err = one.syncs(ctx, owner)
+		}
 	}
 
 	return err
@@ -550,10 +625,10 @@ func (one *exit) tells(ctx context.Context, word string, says, hears any) error 
 	return nil
 }
 
-// terminal runs a program as the person, on their terminal and in their folder.
-func (one *exit) terminal(ctx context.Context, words ...string) error {
+// terminal runs a program as the person, on their terminal and in a folder.
+func (one *exit) terminal(ctx context.Context, folder string, words ...string) error {
 	runs := exec.CommandContext(ctx, runsUnit, slices.Concat(unit("--pty"), []string{
-		"--uid=" + one.given.Person, "--working-directory=" + one.given.Folder,
+		"--uid=" + one.given.Person, "--working-directory=" + folder,
 		"--setenv=PATH=" + programs,
 	}, words)...)
 	runs.Stdin, runs.Stdout, runs.Stderr = os.Stdin, one.says, one.says
@@ -570,7 +645,9 @@ func (one *exit) then() string {
 			". Type this there too, or put that one out here if it is gone as well.\n"
 	case !one.Begun:
 		return gone + ". The history of the folder begins in some minutes.\n"
-	case others != "":
+	case one.still() != "":
+		gone += " here. " + one.still()
+	case others != "" && one.holds == nil:
 		gone += ". These take it by themselves as they meet this machine: " + others
 	default:
 	}
@@ -587,8 +664,9 @@ func (one *exit) then() string {
 // history yet this machine may have no key that enters them: their owner lends one first.
 func (one *exit) updates(ctx context.Context) error {
 	servers := one.lets(one.Went)
-	isSure := one.since == "" || one.Before != ""
-	if isSure && len(servers)+len(one.Came)+len(one.Lost) == 0 {
+	named := slices.Concat(servers, one.unsure())
+	isSure := !one.Begun || one.since == "" || one.seen.Base != ""
+	if isSure && len(named) == 0 {
 		return nil
 	}
 	if ctx.Err() != nil {
@@ -597,7 +675,7 @@ func (one *exit) updates(ctx context.Context) error {
 	if !one.Begun {
 		return one.prints(
 			"\nIt may still enter ",
-			strings.Join(slices.Concat(servers, one.Came), ", "),
+			strings.Join(named, ", "),
 			", until you do \"Update a Server\" of README.md for each.\n",
 		)
 	}
@@ -613,6 +691,15 @@ func (given *settings) starts(ctx context.Context) error {
 	_, err := given.runs(ctx, nil, "systemctl", "start", "--no-block", "monad-folder.service")
 
 	return err
+}
+
+// said is the words of Nix, or nothing.
+func (hold *hold) said() string {
+	if hold.says == "" {
+		return ""
+	}
+
+	return notice.Quoted(hold.says) + "\n"
 }
 
 // ownersOf is the public half of each key that takes a reader off some files. They come in
@@ -642,21 +729,4 @@ func stop(words ...string) error { return errors.New(plain(words...)) }
 // unit is how systemd runs a program for one that waits, with that way in and out.
 func unit(way string) []string {
 	return []string{"--quiet", "--collect", "--wait", way, "--service-type=exec"}
-}
-
-// decides is what a file of the folder decides, for who looks at what a thief may have written.
-func decides(file string) string {
-	isHost, isPerson := strings.HasPrefix(file, hosts), strings.HasPrefix(file, people)
-
-	switch {
-	case isHost && strings.HasSuffix(file, "/key.pub"),
-		isPerson && strings.HasSuffix(file, "/owner.pub"):
-		return opensThem
-	case strings.HasSuffix(file, ".sops.json"):
-		return holdsThem
-	case strings.HasPrefix(file, device.Folder), isPerson && strings.HasSuffix(file, person):
-		return comesIn
-	default:
-		return isBuilt
-	}
 }

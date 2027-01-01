@@ -28,7 +28,7 @@ const (
 The erase of the disks had started: what they held may be lost.
 trial is not installed. Once the cause is gone, run again: installer install trial
 It finds the files of this host in WORKING, until this machine turns off.
-Of the recovery keys, only those that the last run shows open its disks.`
+Only the passphrase and the recovery keys of the last run open its disks.`
 	leftWhole = `
 trial is installed, and starts from its disks.
 Remove the USB stick and run: reboot
@@ -40,7 +40,7 @@ hosts and your secrets, and from then on change this folder alone:
   cp --recursive --update=none <the other folder>/. /persist/monad`
 )
 
-const typedTwice = "same\n" + "same\n"
+const typedTwice = "same\n" + "same\n" + ownPassphrase + "\n" + ownPassphrase + "\n"
 
 type fault struct {
 	at    string
@@ -207,25 +207,41 @@ func TestInstallErasesTheDisksOnlyAfterTheWholeWord(t *testing.T) {
 	}
 }
 
-func TestInstallNamesEveryDiskThatItErases(t *testing.T) {
+func TestAWorkstationSaysWhatEachDiskHoldsBeforeTheErase(t *testing.T) {
 	t.Parallel()
 
-	tried := install(t, func(tried *attempt) {
-		tried.addOldDisk("DEVLINKS=/dev/disk/by-id/scsi-2\nID_PATH=pci-0000:00:17.0-ata-2.0")
-		tried.fake.answers["nix eval"] = strings.Replace(
-			tried.fake.answers["nix eval"], `["/dev/disk/by-id/nvme-Fast_1"`,
-			`["/dev/disk/by-id/nvme-Fast_1","/dev/disk/by-id/scsi-2"`, 1,
-		)
-	})
-	asked := `
-Everything on these disks will be lost:
-  Fast, 1.0 TB, NVMe SSD, holds partitions
-    /dev/disk/by-id/nvme-Fast_1
-  Large, 2.1 TB, SSD, SATA port 2 of controller 00:17.0, holds partitions of a monadOS
-    /dev/disk/by-id/scsi-2
-Type erase to go on, anything else to stop: `
-	if tried.failure != nil || !slices.Contains(tried.human.said, asked) {
-		t.Errorf("Install() = %v, after %q, want %q", tried.failure, tried.human.said, asked)
+	const fast = "  Fast, 1.0 TB, NVMe SSD\n     /dev/disk/by-id/nvme-Fast_1\n" +
+		"     serial number: 1\n     holds now: "
+	for held, trial := range map[string]struct {
+		change func(tried *attempt)
+		beside string
+	}{
+		`ext4 "PHOTOS"`:      {change: holds(`"fstype": "ext4", "label": "PHOTOS"`)},
+		"locked files":       {change: holds(behindLUKS)},
+		"nothing recognized": {change: holds(`"fstype": null`)},
+		`btrfs "FAMILY"`: {
+			change: func(tried *attempt) {
+				holds(ofTheSet)(tried)
+				beside(t, ofTheSet, "")(tried)
+				chooseBoth(tried)
+			},
+			beside: "  Twin, 2.0 TB, SSD or hard disk\n     " + twinLink +
+				"\n     serial number: SDY\n     holds now: btrfs \"FAMILY\"\n",
+		},
+		"partitions of an unknown kind": {
+			change: hasTwoDisks,
+			beside: "  Large, 2.1 TB, SSD, SATA port 2 of controller 00:17.0\n" +
+				"     /dev/disk/by-id/scsi-2\n     holds now: a monadOS: \n",
+		},
+	} {
+		tried := install(t, trial.change)
+		asked := "\nEverything on these disks will be lost:\n" + fast + held + "\n" + trial.beside +
+			"Type erase to go on, anything else to stop: "
+		if tried.failure != nil || tried.lastQuestion() != asked {
+			t.Errorf(
+				"of %s, Install() = %v, and asks %q", held, tried.failure, tried.lastQuestion(),
+			)
+		}
 	}
 }
 
@@ -526,6 +542,14 @@ func (tried *attempt) checkLeft(t *testing.T, stop *fault) {
 	if kept := statErr == nil; stop.at != "" && errors.Is(tried.failure, ErrLogKept) != kept {
 		t.Errorf("%q failed, the log is kept: %t, and Install() = %q", stop.at, kept, tried.failure)
 	}
+}
+
+func hasTwoDisks(tried *attempt) {
+	tried.addOldDisk("DEVLINKS=/dev/disk/by-id/scsi-2\nID_PATH=pci-0000:00:17.0-ata-2.0")
+	tried.replace(
+		"nix eval", `["/dev/disk/by-id/nvme-Fast_1"`,
+		`["/dev/disk/by-id/nvme-Fast_1","/dev/disk/by-id/scsi-2"`,
+	)
 }
 
 func (tried *attempt) left(stopped string) string {

@@ -102,7 +102,7 @@ in
         cloud = {
           enable = true;
           limit = -1;
-          threshold = 4;
+          threshold = 30;
         };
         server = atAStart;
         workstation = atAStart;
@@ -157,6 +157,36 @@ in
         cloud = resolver;
         server = resolver;
         workstation = resolver;
+      };
+  };
+
+  testLeavesOutTheRegistryOfMachines = {
+    expr = onEachRole (
+      config:
+      lib.unique (
+        lib.filter
+          (
+            name:
+            lib.elem name [
+              "dbus-org.freedesktop.machine1.service"
+              "systemd-journald.socket"
+              "systemd-machined.service"
+              "systemd-machined.socket"
+            ]
+          )
+          (
+            lib.splitString " " config.environment.etc."systemd/system".source.buildCommand
+          )
+      )
+    );
+    expected =
+      let
+        withoutIt = [ "systemd-journald.socket" ];
+      in
+      {
+        cloud = withoutIt;
+        server = withoutIt;
+        workstation = withoutIt;
       };
   };
 
@@ -256,6 +286,7 @@ in
       };
     expected = {
       announced = {
+        Token = "prefixstable";
         UseGateway = false;
         UseRedirect = false;
         UseRoutePrefix = false;
@@ -306,7 +337,7 @@ in
   testAnswersAnywhere = {
     expr = answers example;
     expected = {
-      announced = { };
+      announced.Token = "prefixstable";
       asked = null;
       dhcpV4Config.SendHostname = false;
       dhcpV6Config.SendHostname = false;
@@ -314,6 +345,48 @@ in
       routes = [ ];
       routingPolicyRules = [ ];
     };
+  };
+
+  testShowsSitesAnAddressThatDiesOnAWorkstationAlone = {
+    expr = onEachRole (
+      config:
+      lib.mapAttrs (
+        _: network:
+        network.networkConfig // { Token = network.ipv6AcceptRAConfig.Token or null; }
+      ) config.systemd.network.networks
+    );
+    expected =
+      let
+        stays = {
+          "99-ethernet-default-dhcp" = {
+            DHCP = "yes";
+            IPv6PrivacyExtensions = false;
+            Token = "prefixstable";
+          };
+          "99-wireless-client-dhcp" = {
+            DHCP = "yes";
+            IPv6PrivacyExtensions = "kernel";
+            Token = null;
+          };
+        };
+      in
+      {
+        cloud = stays;
+        server = stays;
+        workstation = {
+          "99-ethernet-default-dhcp" = {
+            DHCP = "yes";
+            IPv6PrivacyExtensions = true;
+            Token = "prefixstable";
+          };
+          "99-wireless-client-dhcp" = {
+            DHCP = "yes";
+            IPv6LinkLocalAddressGenerationMode = "random";
+            IPv6PrivacyExtensions = true;
+            Token = "prefixstable";
+          };
+        };
+      };
   };
 
   testKeepsTheWifiToAWorkstation = {

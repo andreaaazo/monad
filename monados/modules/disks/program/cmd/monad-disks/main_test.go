@@ -68,10 +68,12 @@ const (
 		"copy the data elsewhere, as a restart now may close more of it"
 	reopens = " is not open: run sudo systemctl reboot, which may not end while its disk " +
 		"gives no answer"
-	stopped  = "fast: not whole\n  md_fast does not run\nlarge: whole\nsystem: whole\n"
-	system   = "sys/block/md_system/md/"
-	together = " as it is, " + first + ". With each of them, it may come back by itself\n"
-	wroteOn  = " last written Sun Dec 20 08:02:11 2026\n"
+	stopped   = "fast: not whole\n  md_fast does not run\nlarge: whole\nsystem: whole\n"
+	system    = "sys/block/md_system/md/"
+	together  = " as it is, " + first + ". With each of them, it may come back by itself\n"
+	onceEnded = " as it is, " + keeps + typed + connects + dead + ". With each of them, it may " +
+		"come back by itself\n"
+	wroteOn = " last written Sun Dec 20 08:02:11 2026\n"
 )
 
 const declared = `{"systemSize": 512, "stick": "5d4b", "stickSize": 4096,
@@ -295,7 +297,8 @@ system: not whole
 			},
 			gone: []string{"disk/c", btrfs + "devices/"},
 			want: `fast: whole
-large: not whole` + shut + "  " + keeps + "\n" + never + `  not mounted at /persist/large
+large: not whole` + shut + "  " + keeps + typed + connects + dead + "\n" + never +
+				`  not mounted at /persist/large
   /disk/c: the disk is missing
 system: not whole
   /disk/c: the disk is missing
@@ -460,8 +463,8 @@ system: not whole` + kept + `  leave /disk/a` + together + `  in use: /disk/b` +
 			gone: []string{"disk/d", system + "dev-dm-0/"},
 			want: `fast: whole
 large: whole
-system: not whole` + kept + `  leave /disk/a as it is, ` + keeps + `
-  in use: /disk/b` + untold + `  set aside: /disk/a` + lastWrite + `  /disk/d: the disk is missing
+system: not whole` + kept + `  leave /disk/a` + onceEnded + `  in use: /disk/b` + untold +
+				`  set aside: /disk/a` + lastWrite + `  /disk/d: the disk is missing
 `,
 		},
 		"a disk set aside whole, with a spare missing": {
@@ -1180,8 +1183,8 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		btrfs + "allocation/metadata/raid1":   folder,
 		btrfs + "allocation/system/raid1":     folder,
 		btrfs + "exclusive_operation":         "none",
-		"nix/var/nix/profiles/system":         "->system-7-link",
-		"nix/var/nix/profiles/system-7-link":  "->/nix/store/a-server",
+		lastWritten:                           "->/nix/store/a-server",
+		bootRoots + "0-a":                     "->/nix/store/a-server",
 		startedFrom:                           "->/nix/store/a-server",
 		"run/current-system":                  "->/nix/store/a-server",
 		plugged:                               "PARTN=1\nPARTUUID=5d4b",
@@ -1220,6 +1223,7 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		files[array+"sync_action"], files[array+"sync_completed"] = "idle", "none"
 		files[member+"state"], files[member+"slot"] = held[0], held[1]
 		files[member+"bad_blocks"], files[member+"offset"] = "", "2048"
+		files[member+"errors"] = "0"
 	}
 	for device, name := range map[string]string{"1/": "dm-6", "2/": "dm-7"} {
 		files[btrfs+"devices/"+name], files[btrfs+"devinfo/"+device+"missing"] = "", "0"

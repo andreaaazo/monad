@@ -4,7 +4,7 @@
 
 // Package machine reads what the installer must know of the machine.
 //
-//nolint:maintidx // Each fact is read by one explicit function.
+//nolint:maintidx,wrapcheck // Each fact is read by one explicit function, which names what failed.
 package machine
 
 import (
@@ -35,6 +35,7 @@ const (
 	ataPrefix   = "ata-"
 	cloudLabel  = `monad-part2`
 	devices     = "/dev/"
+	columnsFlag = "--output"
 	disksFormat = "look for the disks: %w"
 	gibibyte    = 1 << 30
 	gigabyte    = 1_000_000_000
@@ -79,10 +80,11 @@ type Disk struct {
 }
 
 // Details says what the owner checks before a disk is erased, why the installer does not offer it,
-// and the parts of a server on it.
+// the devices that Linux built on it, and the parts of a server on it.
 type Details struct {
 	Number  string
 	Why     string
+	Built   []string
 	Holds   []string
 	Members []Member
 	Parts   []Part
@@ -129,9 +131,11 @@ type Reader interface {
 
 type device struct {
 	Format      *string   `json:"fstype"`
+	Kind        *string   `json:"parttype"`
 	Label       *string   `json:"partlabel"`
 	Model       *string   `json:"model"`
 	Set         *string   `json:"uuid"`
+	Table       *string   `json:"pttype"`
 	Title       *string   `json:"label"`
 	Transport   *string   `json:"tran"`
 	Vendor      *string   `json:"vendor"`
@@ -217,22 +221,40 @@ func (facts *Facts) Find(link string) (Disk, bool) {
 	return facts.Disks[position], true
 }
 
-// Contents says what the disk holds already, so that a person knows it from an equal one.
-func (disk Disk) Contents() string { //nolint:gocritic // A disk is a value, as its String needs.
+// Holding says, on the line under this name of the disk, what the disk holds now. Every list to
+// choose from says it, and every screen before an erase.
+//
+//nolint:gocritic // A disk is a value, as its String needs.
+func (disk Disk) Holding(name string) string {
+	holds := strings.Join(disk.Holds, ", ")
 	switch {
 	case disk.Monados:
-		return ", holds partitions of a monadOS"
-	case disk.Parted:
-		return ", holds partitions"
+		holds = "a monadOS: " + holds
+	case holds == "" && disk.Parted:
+		holds = "partitions of an unknown kind"
+	case holds == "":
+		holds = "nothing recognized"
 	default:
-		return ""
 	}
+
+	return name + "\n     holds now: " + holds
 }
 
 // Link is the name to write in a host file: one with the serial number of the disk,
 // which no equal disk has, when there is one.
 func (disk Disk) Link() string { //nolint:gocritic // A disk is a value, as its String needs.
 	return disk.Links[0]
+}
+
+// Numbered says, on the line under this name of the disk, its serial number.
+//
+//nolint:gocritic // A disk is a value, as its String needs.
+func (disk Disk) Numbered(name string) string {
+	if disk.Number == "" {
+		return "  " + name
+	}
+
+	return "  " + name + "\n     serial number: " + disk.Number
 }
 
 // Locks says that the disk holds what cannot be read without its key, a part of a set maybe.
@@ -248,9 +270,12 @@ func (details *Details) MayShare(other *Details) bool {
 		other.Locks() && len(details.Members) > 0
 }
 
-// Shares says that both disks are part of one set, which erasing either of them breaks.
+// Shares says that both disks are part of one set, or that one device is built on both: erasing
+// either of them breaks it.
 func (details *Details) Shares(other *Details) bool {
-	return slices.ContainsFunc(details.Members, func(member Member) bool {
+	return slices.ContainsFunc(details.Built, func(built string) bool {
+		return slices.Contains(other.Built, built)
+	}) || slices.ContainsFunc(details.Members, func(member Member) bool {
 		return slices.ContainsFunc(other.Members, func(joined Member) bool {
 			return joined.Set == member.Set
 		})
@@ -267,6 +292,13 @@ func (disk Disk) String() string {
 	return told + ", " + disk.Place
 }
 
+// Told says under this name of the disk all that a person checks before an erase.
+//
+//nolint:gocritic // A disk is a value, as its String needs.
+func (disk Disk) Told(name string) string {
+	return disk.Holding(disk.Numbered(name)) + "\n"
+}
+
 func (facts *Facts) add(
 	found search, candidate *device, identities map[string]identity, members []Member,
 ) {
@@ -279,6 +311,7 @@ func (facts *Facts) add(
 	disk := Disk{
 		Details: &Details{
 			Number:  identities[candidate.Name].number,
+			Built:   builtOn(candidate),
 			Holds:   slices.Compact(heldBy(candidate)),
 			Members: members,
 			Parts:   serverParts(candidate),
@@ -511,36 +544,48 @@ func rank(link string) int {
 	return position
 }
 
-func readDisks(
-	ctx context.Context, programs Reader, facts *Facts, found search,
-) error {
+// listDevices lists what Linux sees, each partition with the type that its table gives it.
+func listDevices(ctx context.Context, programs Reader) ([]*device, error) {
 	printed, runErr := programs.Read(
-		ctx, "", "lsblk", "--json", "--bytes", "--tree", "--output",
-		"NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID",
+		ctx, "", "lsblk", "--json", "--bytes", "--tree", columnsFlag,
+		"NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PTTYPE,PARTTYPE,PARTLABEL,"+
+			"FSTYPE,LABEL,UUID",
 	)
 	if runErr != nil {
-		return fmt.Errorf("list the disks: %w", runErr)
+		return nil, fmt.Errorf("list the disks: %w", runErr)
 	}
 
 	var listed struct {
 		Devices []*device `json:"blockdevices"`
 	}
 	if decodeErr := json.Unmarshal(printed, &listed); decodeErr != nil {
-		return fmt.Errorf("read the list of the disks: %w", decodeErr)
+		return nil, fmt.Errorf("read the list of the disks: %w", decodeErr)
 	}
 
-	groups, groupsErr := groupsOf(ctx, programs, listed.Devices)
+	askTypes(ctx, programs, listed.Devices)
+
+	return listed.Devices, nil
+}
+
+func readDisks(
+	ctx context.Context, programs Reader, facts *Facts, found search,
+) error {
+	listed, listErr := listDevices(ctx, programs)
+	if listErr != nil {
+		return listErr
+	}
+	groups, groupsErr := groupsOf(ctx, programs, listed)
 	if groupsErr != nil {
 		return fmt.Errorf("list the groups of LVM: %w", groupsErr)
 	}
-	identities, identifyErr := identify(ctx, programs, listed.Devices, found.names)
+	identities, identifyErr := identify(ctx, programs, listed, found.names)
 	if identifyErr != nil {
 		return fmt.Errorf("name the disks: %w", identifyErr)
 	}
 
-	isOwn := found.mediumOf(listed.Devices)
-	found.own = namesOf(listed.Devices, identities, isOwn)
-	for _, candidate := range listed.Devices {
+	isOwn := found.mediumOf(listed)
+	found.own = namesOf(listed, identities, isOwn)
+	for _, candidate := range listed {
 		if candidate.Type != wholeDisk || isOwn(candidate) {
 			continue
 		}

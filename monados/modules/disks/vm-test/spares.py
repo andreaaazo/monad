@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import datetime as dt
+import re
 from typing import TYPE_CHECKING
 
 from steps import (
@@ -18,6 +19,7 @@ from steps import (
     RESUME,
     RETURN,
     SPARE,
+    STATUS,
     WAIT,
     WAITING,
     entry,
@@ -25,14 +27,18 @@ from steps import (
     joining,
     members,
     partition,
+    pull,
+    refused,
     unhealthy,
     whole,
+    wiping,
 )
 
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 BEFORE = "/run/before-the-return"
+KEEPS = "/var/lib/monad-disks"
 ROLL = "/var/lib/monad-disks/md_system-roll"
 SLOW = dt.timedelta(seconds=45)
 TOLD = 2
@@ -249,20 +255,39 @@ def tears_a_copy(machine: QemuMachine) -> None:
             f" oflag=direct conv=notrunc {QUIET}"
         )
     starts(machine)
-    holds(machine, "system", data["system"], TWO)
+    holds(machine, "system", data["system"], TAKEN)
     unhealthy(machine, "md_fast does not run")
     machine.fail("grep md_fast /proc/mdstat")
     assemble(machine, "fast", 0)
     machine.execute(f"systemctl restart {RETURN}")
+    says(machine, "integrity-fast-2 comes back to md_fast once")
     holds(machine, "fast", data["fast"], {0: "in_sync"})
-    for name in ("system-3", "fast-2"):
-        machine.succeed(
-            f"journalctl --unit={RETURN}"
-            f" | grep 'integrity-{name} .* it had a place, so it may hold'"
-        )
+    machine.succeed(f"systemctl stop {READ}")
     stop(machine, *CHECKS)
     for array in CHECKS:
         reopen(machine, array, 1)
+
+
+def comes_back_erased(machine: QemuMachine) -> None:
+    held = leg("system", 1)
+    make(machine, "fast", 2, 2)
+    make(machine, "system", 3)
+    stop(machine, *CHECKS)
+    starts(machine)
+    stop(machine, *CHECKS)
+    reopen(machine, "system", 1, reads=False)
+    starts(machine)
+    data = fill(machine, "system")
+    stop(machine, *CHECKS)
+    reopen(machine, "system", 1)
+    machine.succeed(f"mdadm --zero-superblock {held}")
+    starts(machine)
+    holds(machine, "system", data, TWO)
+    machine.succeed(f"echo 'enters integrity-system-1' >> {ROLL}")
+    machine.execute(f"systemctl restart {RETURN}")
+    holds(machine, "system", data, {**TWO, 1: "in_sync"})
+    machine.fail(f"grep enters {ROLL}")
+    stop(machine, *CHECKS)
 
 
 def grows_from_one_disk(machine: QemuMachine) -> None:
@@ -432,6 +457,15 @@ def has_a_later_number(machine: QemuMachine) -> None:
     stop(machine, "system")
 
 
+def took_its_place(used: str, entered: str) -> str:
+    count = "sed -n 's/^ *Events : //p'"
+    return (
+        f"mdadm --examine {entered} | grep 'Device Role : Active device 1'"
+        f" && test $(mdadm --examine {used} | {count})"
+        f" = $(mdadm --examine {entered} | {count})"
+    )
+
+
 def went_past(machine: QemuMachine, held: str) -> int:
     counted, cleared = (
         int(
@@ -457,6 +491,7 @@ def gives_the_number_of_another_away(machine: QemuMachine) -> None:
             f"mdadm /dev/md/system --add-spare {leg('system', 2)}",
         )
         machine.wait_until_succeeds(f"grep -qx recover {state}/sync_action")
+        machine.wait_until_succeeds(took_its_place(held, leg("system", 2)))
         loses_power(machine, 0, 2)
         if (past := went_past(machine, held)) < TOLD:
             message = f"a number was given again in {past} updates of md"
@@ -775,7 +810,96 @@ def joins_no_halves_that_count_alike(machine: QemuMachine) -> None:
     machine.succeed("rm /run/judge")
 
 
-def returned(machine: QemuMachine) -> None:
+def cuts_a_replace_in_its_format(machine: QemuMachine, command: str) -> None:
+    for array in CHECKS:
+        make(machine, array, 3)
+        held = leg(array, 1)
+        machine.succeed(
+            f"mdadm /dev/md/{array} --fail {held} --remove {held}",
+            f"dmsetup remove --retry integrity-{array}-1",
+        )
+        fill(machine, array)
+    machine.succeed(
+        f"mkdir --parents {KEEPS}",
+        "sgdisk --zap-all /dev/disk/by-id/virtio-b",
+        "udevadm settle",
+        wiping(command, "true")
+        + "; pkill -KILL 'monad-disks|integritysetup'; wait $! || true",
+        "dmsetup ls | grep temporary-cryptsetup",
+    )
+
+
+def goes_on_without_a_disk(machine: QemuMachine, command: str) -> None:
+    lost = " && ".join(
+        f"dmsetup wipe_table --noflush integrity-{array}-0"
+        f" && dd if=/dev/urandom of=/dev/md/{array} bs=4K count=1 oflag=direct"
+        f" {QUIET}"
+        for array in CHECKS
+    )
+    machine.succeed(
+        wiping(command, "pgrep integritysetup")
+        + f"; pkill -STOP monad-disks && cp --archive {KEEPS} /run/left"
+        f" && {lost} && pkill -CONT monad-disks && wait $! || test $? -eq 1",
+        f"test ! -e {REPLACES}",
+        "grep --quiet drawn /run/left/replace.json",
+    )
+
+
+def starts_from_the_disk_left_behind(machine: QemuMachine) -> None:
+    for array in CHECKS:
+        stop(machine, array)
+        reopen(machine, array, 0)
+        reopen(machine, array, 2, reads=False)
+    pull(machine, "c")
+    chosen = machine.succeed(
+        f"blkid --match-tag PARTUUID --output value {partition('a', 1)}"
+    ).strip()
+    machine.succeed(
+        "ln --symbolic /run/current-system/sw /run/judge",
+        f"mv {KEEPS} /run/went-on && cp --archive /run/left {KEEPS}",
+        f"echo 'quiet monad.disk={chosen}' >/run/words",
+        "mount --bind /run/words /proc/cmdline",
+    )
+    starts(machine)
+    expect(machine, "system", {0: "in_sync"})
+    machine.succeed(
+        "grep --line-regexp menu /run/monad-disks-start",
+        "umount /proc/cmdline",
+    )
+
+
+def leaves_the_newest_copy(machine: QemuMachine) -> None:
+    disk = "/dev/disk/by-id/virtio-"
+    command = f"monad-disks replace {disk}z {disk}b"
+    cuts_a_replace_in_its_format(machine, command)
+    goes_on_without_a_disk(machine, command)
+    newest = {array: fill(machine, array) for array in CHECKS}
+    starts_from_the_disk_left_behind(machine)
+
+    _, said = machine.execute(STATUS)
+    for typed in re.findall(r"sudo (monad-disks replace \S+ [^ ,]+)", said):
+        machine.execute(typed)
+    refused(machine, f"{command} 2>&1", "was left out of md_system, and may")
+    unhealthy(
+        machine,
+        f"leave {disk}b as it is, connect each disk that is missing, ",
+    )
+    machine.succeed(f"cp /run/left/replace.json {REPLACES}")
+    refused(machine, f"{command} 2>&1", "a set wrote on it since its format")
+
+    machine.execute("mdadm --stop /dev/md_fast")
+    stop(machine, "system")
+    machine.succeed(f"rm --recursive {KEEPS} && mv /run/went-on {KEEPS}")
+    starts(machine)
+    machine.execute("mdadm --stop /dev/md_fast")
+    assemble(machine, "fast", 1)
+    for array in CHECKS:
+        if digest(machine, f"/dev/md/{array}") != newest[array]:
+            message = f"the newest copy of {array} is lost"
+            raise AssertionError(message)
+
+
+def opened(machine: QemuMachine) -> None:
     machine.start()
     machine.wait_for_unit("multi-user.target")
     machine.succeed("modprobe btrfs")
@@ -783,13 +907,22 @@ def returned(machine: QemuMachine) -> None:
     for array, count in (("system", 4), ("fast", 3)):
         for n in range(count):
             open_leg(machine, array, n)
+
+
+def returned(machine: QemuMachine) -> None:
+    opened(machine)
     waits_for_a_slow_disk(machine)
     gives_a_number_again(machine)
     resumes_a_copy(machine)
     tears_a_copy(machine)
+    comes_back_erased(machine)
     grows_from_one_disk(machine)
     keeps_a_cut_copy(machine)
     leaves_the_other_half(machine)
+
+
+def placed(machine: QemuMachine) -> None:
+    opened(machine)
     comes_back_beside_any_number(machine)
     gives_the_number_of_another_away(machine)
     goes_on_from_a_cut_before_a_place(machine)
@@ -799,3 +932,4 @@ def returned(machine: QemuMachine) -> None:
     ends_a_cut_add(machine)
     leaves_the_disk_of_another_server(machine)
     joins_no_halves_that_count_alike(machine)
+    leaves_the_newest_copy(machine)

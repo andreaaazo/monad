@@ -80,6 +80,9 @@ func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device stri
 		Failed: time.Time{}, void: nil, Beside: nil, Drawn: "", New: device, Old: dead, Start: "",
 	}
 	kept := machine.takeover(layout)
+	if kept != nil && errors.Is(kept.void, errNewer) {
+		return refuse(forgotten, kept.void, layout.Resume.Result)
+	}
 	if kept != nil && kept.void == nil && kept.New == device {
 		asked.Start, asked.Drawn, asked.Beside = kept.Start, kept.Drawn, kept.Beside
 	}
@@ -194,14 +197,17 @@ func (host *Host) renewal(
 
 // takesUp readies what a replace that was cut left, and looks again. A disk that it had formatted,
 // which has a start partition, is opened, as what refuses it may be on it. One cut in its format is
-// closed: that is done again, and what it holds is nobody's.
+// closed, once each part of it shows that no set used it since: that format is done again.
 func (host *Host) takesUp(
 	ctx context.Context, machine *server, held *disk, parts []*part, asked *takeover,
 ) (*server, error) {
 	var failure error
 	switch {
 	case held.halfway:
-		if failure = host.release(ctx, held, parts); failure == nil {
+		if failure = host.unused(ctx, machine, held, parts); failure == nil {
+			failure = host.release(ctx, held, parts)
+		}
+		if failure == nil {
 			failure = host.free(ctx, look(host.Files, host.Namer), parts)
 		}
 	case asked.Start != "":

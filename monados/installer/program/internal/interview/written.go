@@ -6,6 +6,7 @@
 package interview
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"slices"
@@ -21,6 +22,9 @@ const (
 	otherKindFormat = "\nThe host file says that %s is of the kind: %s."
 	twiceFormat     = "\nThe host file names %s twice."
 
+	unreadFormat = "read the disks: %w: delete " + serverDisks + " from the host file, and the" +
+		" installer works them out again"
+
 	chooseAgain = "\nChoose the disks again: what the host file says of them is replaced."
 )
 
@@ -30,8 +34,10 @@ func (interview *Interview) fault(current any) (string, error) {
 	if encodeErr != nil {
 		return "", fmt.Errorf("encode the disks: %w", encodeErr)
 	}
-	if decodeErr := json.Unmarshal(written, plan); decodeErr != nil {
-		return "", fmt.Errorf("read the disks: %w", decodeErr)
+	reader := json.NewDecoder(bytes.NewReader(written))
+	reader.DisallowUnknownFields()
+	if decodeErr := reader.Decode(plan); decodeErr != nil {
+		return "", fmt.Errorf(unreadFormat, decodeErr)
 	}
 
 	if len(plan.Disks) == 0 {

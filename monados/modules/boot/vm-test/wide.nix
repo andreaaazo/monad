@@ -169,11 +169,9 @@ in
           facter = ./wide.json;
           recipient = secrets + "/key.pub";
           role.server.disks = {
-            alone = false;
             disks = lib.attrValues disks;
             fastStack = "btrfs";
             partner = null;
-            partnerSize = null;
             inherit (servers) stick;
             systemSize = 512;
           };
@@ -186,57 +184,10 @@ in
         };
       };
 
-      specialisation.second.configuration =
-        { config, ... }:
-        let
-          state = "${config.monad.disks.data.large}/trial";
-
-          secret = config.monad.secrets.values.trial.path;
-        in
-        {
-          imports = [ opensSlowly ];
-
-          monad.secrets.values.trial = {
-            file = secrets + "/trial.sops.json";
-            user = "trial";
-          };
-
-          networking.firewall.allowedTCPPorts = [ 8080 ];
-
-          systemd = {
-            services."trial@" = {
-              after = [ "sops-install-secrets.service" ];
-              unitConfig = {
-                ConditionPathExists = secret;
-                RequiresMountsFor = state;
-              };
-              serviceConfig = {
-                ExecStartPre = "+${lib.getExe' pkgs.coreutils "install"} --directory --mode=0700 --owner=trial ${state}";
-                StandardError = "journal";
-                StandardInput = "socket";
-                User = "trial";
-              };
-              script = ''
-                echo visit >>${state}/visits
-                echo "$(<${secret})"
-                cat ${state}/visits
-              '';
-            };
-            sockets.trial = {
-              listenStreams = [ "8080" ];
-              socketConfig.Accept = true;
-              wantedBy = [ "sockets.target" ];
-            };
-          };
-
-          users = {
-            groups.trial = { };
-            users.trial = {
-              group = "trial";
-              isSystemUser = true;
-            };
-          };
-        };
+      specialisation.second.configuration.imports = [
+        opensSlowly
+        (import ./service.nix "large")
+      ];
 
       virtualisation = {
         bootPartition = null;
