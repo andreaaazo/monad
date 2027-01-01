@@ -455,14 +455,16 @@ def name_what_lacks(said: str) -> None:
         raise AssertionError(message)
 
 
-def check_version(pc: QemuMachine, address: str, version: str) -> None:
+def check_version(
+    pc: QemuMachine, address: str, version: str, asks: str
+) -> None:
     def run(command: str) -> str:
         return pc.succeed(ssh(address, "installed", command, person="alice"))
 
     differ(run("readlink /run/current-system").strip(), version)
     run("readlink /etc/localtime | grep --quiet Europe/Paris")
     differ(
-        run("nixos-version --configuration-revision"),
+        run(asks),
         pc.succeed(f"cat {OWNER}/monad/.git/refs/heads/*"),
     )
     differ(
@@ -505,7 +507,8 @@ def update(
     said = typed(pc, HIDDEN, enters)
     says_next(said)
     tells(said, "\nlogout\n")
-    check_version(pc, address, version)
+    [asks] = written(readme, "Update a Server", words, r"`(nixos-v[^`]*)`")
+    check_version(pc, address, version, asks)
 
 
 def boot(
