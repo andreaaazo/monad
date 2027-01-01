@@ -15,7 +15,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   measured those before: a line goes in once its fault came back in two works, read at their source.
 - 24 have two cases: 23 are written, and one is a case to seed. Two with one case are written by the manager's word, so 25 lines
   in 22 places. Two were said already, one is dropped, 11 wait.
-- A 41st came after the critique, with two cases, and lengthens a line of the checklist: who takes a package away.
+- Two came after the critique, with two cases each: who takes a package away (41) lengthens a line of the checklist, and a day with
+  the gate off (42) is one of `/manager-gestisci`, which a second critic read.
 - Each line with its cases, and each that waits: `source/2027-01-01-more-lines-whose-fault-came-back/lines.md`.
 
 ## How a line was judged

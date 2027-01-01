@@ -143,6 +143,11 @@ stop at their commit, and this one pushes. This permission never covers:
   those that exist. With no check at all, the work stops at its pull request, and the report
   names it. For a one-way door that the user approved, the backup and the test that its plan
   names come before the merge.
+- When the user lets the gate off, this session asks what the gate asked, of each work on its
+  tip, before it enters: the linters, the unit tests, and every test in a machine that the
+  list of CI calls changed, green in CI, or here when the user gave this machine for it. A
+  test that only CI shows is waited for, never left to the run after. Then one run of the
+  default branch judges the works together, and nothing enters until it ends.
 - Red: a chance of the network is run again once; a fault goes back to its session, with
   the log.
 
