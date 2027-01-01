@@ -34,10 +34,7 @@ new version on the disks in use, and formats nothing. `cloud mend` shares its st
 - Then, only when a key leaves, `monad-boot retire` and `nix-env --delete-generations old`
   (`claude_docs/code/modules/boot/retire.md`). Else the menu can still go back.
 - When a key leaves and a disk is out (`away.go`: each one not in use, but one that reads as a spare), the stick of the key
-  gets a new one (`rekey.go`, ADR 0156): that disk, started alone, then asks for the passphrase. Add, write, read back, then
-  drop every other key: with the stick out `nocreat` stops `dd`, which would write memory (trial);
-  after a cut the passphrase opens, and the next run writes the stick again. With no stick here, the screen says what that
-  disk still does.
+  gets a new one (ADR 0156): that disk, started alone, then asks for the passphrase. How: `stick.md`.
 - What stops there says that the server starts, with the older version or the new one: until the retirement the slot that
   started last stays whole.
 - The identity of the server stays; the last screen shows it.
@@ -50,7 +47,7 @@ new version on the disks in use, and formats nothing. `cloud mend` shares its st
 ## Tests
 
 - `repair_test.go`: the order, either disk out, a version or a root missing, each refusal, a fault and a Ctrl+C.
-  `away_test.go`: which disk is out. `rekey_test.go`: the stick pulled out, a cut at each write of the keys.
+  `away_test.go`: which disk is out.
 - `installer-repair` (`claude_docs/code/installer/vm-test.md`): a server of two disks loses one, and a key of its person
   changes: the screen says that it alone leaves, no device. Then four starts: the disk that was away,
   alone, only once the passphrase is typed; the repaired one alone; both; the first alone again. In the last three the new version runs, and the new key alone enters.
