@@ -94,7 +94,8 @@ pkgs.runCommand "test-programs" { } ''
           $0 = substr($0, RSTART + RLENGTH)
         }
       }
-    ' "$page" | grep --only-matching --extended-regexp '[a-z][a-z0-9.+-]*'
+    ' "$page" | sed 's/nixpkgs#[^ ]*//g; s#/[^ ]*##g' |
+      grep --only-matching --extended-regexp '[a-z][a-z0-9.+-]*'
   }
 
   holds() {
@@ -133,7 +134,7 @@ pkgs.runCommand "test-programs" { } ''
   check 'the PATH of monad-disks, for the layout,' ${run} "$disks" \
     < <(grep --only-matching --extended-regexp '"[a-z][a-z0-9.+-]* ' ${layout} | tr --delete '" ')
 
-  check 'the PATH of monad-folder' ${run} "$(path_of ${monad-folder}/bin/monad-folder)" uptime \
+  check 'the PATH of monad-folder' ${run} "$(path_of ${monad-folder}/bin/monad-folder)" sh uptime \
     < <(words ${../modules/folder/program})
 
   check 'the ISO' ${run} ${iso.system.path}/bin < <(words ${../installer/program})

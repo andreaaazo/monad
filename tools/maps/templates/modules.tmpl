@@ -74,18 +74,39 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-     end }}
 {{-     test.Assert (printf "%s pins tools, and no include of Taskfile.yml has taskfile: ./%s: add one" $file $taskfile) (ne $name "") }}
 {{-     range $task, $_ := (file.Read $taskfile | data.YAML).tasks }}
-{{-       if and (has $root.tasks $task) (not (has (coll.Slice "default" "verify") $task)) }}
+{{-       if and (has $root.tasks $task) (not (has (coll.Slice "bootstrap" "default" "verify") $task)) }}
 {{-         test.Assert (printf "no task of Taskfile.yml calls %s:%s: call it from one, such as %s" $name $task $task) (has $calls (printf "%s:%s" $name $task)) }}
 {{-       end }}
 {{-     end }}
-{{-     $nix := file.Exists (path.Join $module "flake.nix") }}
-{{-     $model := ternary "tools/checks" "tools/maps" $nix }}
-{{-     $copies := coll.Slice "bootstrap" "lock" }}
-{{-     if $nix }}{{ $copies = $copies | coll.Append "pinned.bash" }}{{ end }}
-{{-     range $copies }}
-{{-       $copy := path.Join $module "scripts" . }}
-{{-       $same := path.Join $model "scripts" . }}
+{{-     if file.Exists (path.Join $module "flake.nix") }}
+{{-       $copy := path.Join $module "scripts/pinned.bash" }}
+{{-       $same := "tools/checks/scripts/pinned.bash" }}
 {{-       test.Assert (printf "%s is not %s byte for byte: copy it from there" $copy $same) (and (file.Exists $copy) (eq (file.Read $copy) (file.Read $same))) }}
+{{-     end }}
+{{-   end }}
+{{- end }}
+{{- $shared := (file.Read "Taskfile.mise.yml" | data.YAML).tasks }}
+{{- $scripts := dict "bootstrap" "bootstrap --monorepo" "lock" "lock {{.MODULE}}" "lock:check" "lock --check {{.MODULE}}" }}
+{{- range $task, $script := $scripts }}
+{{-   $onFolder := ne $task "bootstrap" }}
+{{-   $held := printf `{"cmds":["{{.SCRIPTS}}/%s"]%s}` $script (ternary `,"requires":{"vars":["MODULE"]}` "" $onFolder) }}
+{{-   $want := printf `{"task":"mise:%s"%s}` $task (ternary `,"vars":{"MODULE":"{{.TASKFILE_DIR}}"}` "" $onFolder) }}
+{{-   $runs := "" }}
+{{-   if has $shared $task }}{{ $runs = index $shared $task | coll.Omit "desc" | data.ToJSON }}{{ end }}
+{{-   test.Assert (printf "%s of Taskfile.mise.yml, which every module runs, is %s, not %s: make it so" $task $runs $held) (eq $runs $held) }}
+{{-   range $module := coll.Prepend "." $roots }}
+{{-     if ne $module "armorer" }}
+{{-       $taskfile := path.Join $module "Taskfile.yml" }}
+{{-       $tasks := (file.Read $taskfile | data.YAML).tasks }}
+{{-       $commands := coll.Slice }}
+{{-       if has $tasks $task }}{{ $commands = (index $tasks $task).cmds }}{{ end }}
+{{-       $same := strings.Contains $want (data.ToJSON $commands) }}
+{{-       range $commands }}
+{{-         $called := "" }}
+{{-         if test.IsKind "map" . }}{{ if has . "task" }}{{ $called = .task }}{{ end }}{{ end }}
+{{-         if not (strings.HasSuffix (printf ":%s" $task) $called) }}{{ $same = false }}{{ end }}
+{{-       end }}
+{{-       test.Assert (printf "%s of %s does not run mise:%s of Taskfile.mise.yml for its own folder, beside tasks of that name alone, so nothing holds the lock of %s: give it the command %s" $task $taskfile $task (path.Join $module "mise.toml") $want) $same }}
 {{-     end }}
 {{-   end }}
 {{- end -}}

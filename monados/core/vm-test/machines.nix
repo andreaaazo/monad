@@ -68,7 +68,10 @@ in
   globalTimeout = 16 * 60;
 
   extraPythonPackages = python: [
-    (python.callPackage ../../tests/python.nix { } [ ../../tests/sizes.py ])
+    (python.callPackage ../../tests/python.nix { } [
+      ../../tests/keyboard.py
+      ../../tests/sizes.py
+    ])
   ];
 
   nodes = { };

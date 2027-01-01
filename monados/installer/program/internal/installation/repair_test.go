@@ -42,8 +42,10 @@ const (
 	unrepaired = "No file of the server was changed. Once the cause is gone, run again:" +
 		" installer repair trial"
 	halfRepaired = `The repair of trial had begun. Its files are whole, and it starts with
-the version from before or with the new one. Once the cause is gone, run again:
+the version from before or with the new one. The password of alice may be the new one already.
+` + stillEnters + `Once the cause is gone, run again:
 installer repair trial`
+	stillEnters = "A key that you took out may still enter, until this command says Done.\n"
 )
 
 func TestRepairReadsTheLastVersionWhileItIsMounted(t *testing.T) {
@@ -572,6 +574,21 @@ func TestRepairIsNotDoneWhenAProgramFailsAfterTheYes(t *testing.T) {
 			strings.Contains(failure, noMemory) || !strings.HasSuffix(failure, halfRepaired) {
 			t.Errorf("when %s fails, Repair() = %q", failing, failure)
 		}
+	}
+}
+
+func TestARepairThatStopsNamesAKeyThatMayEnterOnlyWhenOneLeaves(t *testing.T) {
+	t.Parallel()
+
+	server := mending(t, func(server *owned) { server.fake.failing = "nixos-install" })
+	want := installStep + ": the program failed\n" + strings.Replace(
+		halfRepaired,
+		stillEnters,
+		"",
+		1,
+	)
+	if fmt.Sprint(server.failure) != want || !server.hasPassword() {
+		t.Errorf("Repair() = %q, want %q", server.failure, want)
 	}
 }
 

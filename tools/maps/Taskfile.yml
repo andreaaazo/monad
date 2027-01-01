@@ -2,18 +2,22 @@
 # SPDX-FileCopyrightText: 2026 Andrea Zorzi
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
+includes:
+  mise:
+    internal: true
+    taskfile: ../../Taskfile.mise.yml
 tasks:
   bootstrap:
     cmds:
-      - "{{.SCRIPTS}}/bootstrap"
-    desc: Install the pinned tools
+      - task: mise:bootstrap
+    desc: Install the pinned tools of the root and of every module
   check:
     cmds:
       - task: docs:check
     desc: >-
       Check the maps of CONTRIBUTING.md, the lists of the benchmarks, of the
-      modules and of the types of the commits, the scripts that the modules
-      copy, the relock of Renovate, and the rules of the workflows
+      modules and of the types of the commits, the locks of the modules, the
+      relock of Renovate, and the rules of the workflows
   default:
     cmds:
       - task --list --sort alphanumeric
@@ -28,11 +32,15 @@ tasks:
     desc: Check the maps of CONTRIBUTING.md without changing them
   lock:
     cmds:
-      - "{{.SCRIPTS}}/lock"
+      - task: mise:lock
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
     desc: Lock the dependencies
   lock:check:
     cmds:
-      - "{{.SCRIPTS}}/lock --check"
+      - task: mise:lock:check
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
     desc: Check the lockfile without changing it
   test:
     cmds:

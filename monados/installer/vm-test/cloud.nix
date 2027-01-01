@@ -183,6 +183,7 @@ in
 
   extraPythonPackages = python: [
     (python.callPackage ../../tests/python.nix { } [
+      ../../tests/keyboard.py
       ../../tests/typed.py
       ./steps.py
     ])
