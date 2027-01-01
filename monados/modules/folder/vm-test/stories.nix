@@ -30,11 +30,7 @@ in
   };
 
   testScript = ''
-    machine.succeed(
-        "su --login ${person} --command '"
-        "MONAD_STORIES=1-40 stories -test.parallel ${toString cores} -test.timeout 18m -test.v"
-        ' -test.run "^(TestNoStoryLosesAWord|TestNoThiefStays)$"'
-        "' >&2"
-    )
+    ${builtins.readFile ./stories.py}
+    main(machine, "${person}", ${toString cores})
   '';
 }
