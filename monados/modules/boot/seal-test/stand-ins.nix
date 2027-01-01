@@ -52,6 +52,7 @@ let
         fi
         if [[ -f ''${BAD:-} ]]; then cp --no-preserve=mode -- "$BAD" "$TMPDIR/on-disk"; fi
         if [[ -n ''${SYNCED:-} ]]; then echo "$*" >>"$SYNCED"; fi
+        if [[ -n ''${UNSYNCED:-} && -n $(${lib.getExe' pkgs.findutils "find"} roots -name '?-?' -lname "*/$UNSYNCED") ]]; then exit 1; fi
         ${lib.getExe' pkgs.findutils "find"} "''${@:2}" -type f -printf '%i %T@\n' >>"$TMPDIR/.kept"
         exec ${pkgs.coreutils}/bin/sync "$@"
       '')

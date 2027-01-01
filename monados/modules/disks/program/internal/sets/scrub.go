@@ -27,7 +27,8 @@ const (
 
 // version is the one of what the program writes down, a whole number for ever. A reader of an older
 // version refuses a higher one, so it goes up when a field means something else, or when what an
-// older one would do with the record does harm.
+// older one would do with the record does harm. The new disk of a takeover keeps its name and its
+// meaning for ever too: by it an older program knows which disk to leave out.
 const version = 1
 
 var (

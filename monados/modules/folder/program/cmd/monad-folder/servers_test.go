@@ -15,6 +15,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/data"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
@@ -322,7 +323,10 @@ func TestReadsWhereEachServerIs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	folder := &state{Look: &look.Look{History: kept}, nix: one.given.nix(), of: here}
+	folder := &state{
+		Look: &look.Look{History: kept}, nix: one.given.nix(), of: here,
+		read: make(map[string]*data.Said),
+	}
 	servers, err := folder.servers(t.Context(), "lap")
 	if err != nil {
 		t.Fatal(err)
