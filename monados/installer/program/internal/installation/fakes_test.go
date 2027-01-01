@@ -371,6 +371,7 @@ func installer(fake *programs, human *person, paths Paths) *Installation {
 		Release:      "27.05",
 		Redact:       "report: report",
 		Revision:     "1234",
+		Volume:       "the ISO",
 		Schema: &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
 			"stateVersion": {Kind: schema.Text},
 		}},
