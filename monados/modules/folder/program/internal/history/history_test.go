@@ -441,9 +441,16 @@ func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
 		history.Shared: asksTips,
 	} {
 		file := filepath.Join(device.State, "history", name)
-		asksHarmed(t, file, asks, func() error { return os.Truncate(file, 0) })
-		asksHarmed(t, file, asks, func() error { return os.Chmod(file, 0) })
-		asksHarmed(t, file, asks, func() error { return os.Remove(file) })
+		for told, harms := range map[string]func() error{
+			"Invalid argument":  func() error { return os.Truncate(file, 0) },
+			"Permission denied": func() error { return os.Chmod(file, 0) },
+			"the disk lost it":  func() error { return os.Remove(file) },
+			"or it moves now": func() error {
+				return os.WriteFile(file, []byte(strings.Repeat("0", len(change))+"\n"), 0o600)
+			},
+		} {
+			asksHarmed(t, file, told, asks, harms)
+		}
 	}
 }
 
@@ -606,7 +613,7 @@ func TestGivesAStateAgain(t *testing.T) {
 
 // asksHarmed asks once the file of a name is harmed, which must fail, and again once it is mended.
 func asksHarmed(
-	t *testing.T, file string, asks func(ctx context.Context) error, harms func() error,
+	t *testing.T, file, told string, asks func(ctx context.Context) error, harms func() error,
 ) {
 	t.Helper()
 
@@ -614,8 +621,8 @@ func asksHarmed(
 	if err = errors.Join(err, harms()); err != nil {
 		t.Fatal(err)
 	}
-	if asks(t.Context()) == nil {
-		t.Errorf("%s does not read, and is taken for a name that is not there", file)
+	if err = asks(t.Context()); err == nil || !strings.Contains(err.Error(), told) {
+		t.Errorf("%s does not read, and the answer is not %q: %v", file, told, err)
 	}
 	if err = os.Chmod(file, 0o600); errors.Is(err, fs.ErrNotExist) {
 		err = nil
