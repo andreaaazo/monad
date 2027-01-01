@@ -16,7 +16,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 | `default.nix` | builds a machine, or one per role; `files`: each `tests.nix` and `tests/` |
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
 | `template.nix` | a folder's flake: what it gives |
-| `imports.nix` | outside `flake-modules/`, four production `.nix` alone reach another part or their tests |
+| `imports.nix` | outside `flake-modules/`, four production `.nix` alone reach another part, or their tests |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `copies-test.nix` | each reduced copy of the repo for a machine holds what it needs |
@@ -57,7 +57,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 - A Python test finds in PATH only the `TOOLS` of `flake.lock`, the machine's mise and `nix` (ADR 0182).
 - `../scripts/ci/test_install_mise.py` runs twice, once with the machine's curl,
   `MACHINE_CURL`: before 8.16.0 red in CI, skipped on a PC.
-- CI runs it as two jobs, `test:unit:nix` and `test:unit:programs` (ADR 0175).
+- CI runs it as three jobs, `test:unit:{builds,nix,python}` (ADR 0249).
 - The Go tests of a program run shuffled, in its `test-*` build, with the Go that
   compiles it. By hand, with mise's
   Go: `../tools/checks/scripts/go/test <folder>`.

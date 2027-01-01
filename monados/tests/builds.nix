@@ -5,11 +5,11 @@
 { builds, lib }:
 let
   longest = [
-    "test-monad-disks"
+    "test-monad-folder"
     "test-seal"
+    "test-monad-disks"
     "test-installer"
     "test-monad-guard"
-    "test-monad-folder"
     "cloud"
   ];
 

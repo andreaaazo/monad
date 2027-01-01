@@ -239,9 +239,9 @@ class Trial(unittest.TestCase):
             self.assertLess(time.monotonic(), late)
             time.sleep(0.05)
 
-    def ends(self, status: int, red: set[str], *half: str) -> list[str]:
+    def ends(self, status: int, red: set[str], *share: str) -> list[str]:
         ended = subprocess.run(
-            [self.unit, *half],
+            [self.unit, *share],
             capture_output=True,
             check=False,
             env=self.environment | {"RED": " ".join(red)},
@@ -285,7 +285,7 @@ class Unit(Trial):
         )
 
     def test_a_test_finds_the_pinned_tools_and_no_other_program(self) -> None:
-        self.ends(0, set(), "programs")
+        self.ends(0, set(), "python")
         found = json.loads((self.work / "found").read_text())
         links, *folders = found.pop("PATH").split(":")
         self.assertEqual(Path(links).name, "machine")
@@ -305,20 +305,26 @@ class Unit(Trial):
             },
         )
 
-    def test_the_two_halves_are_every_part_and_share_none(self) -> None:
-        self.assertEqual(self.ends(0, set(), "nix"), sorted(NIX))
-        self.assertNotIn("#lib.builds", (self.work / "asked").read_text())
-        (self.work / "ran").unlink()
-        self.environment["TESTS_OF_NIX"] = 'throw "never listed"'
-        self.assertEqual(
-            self.ends(0, set(), "programs"), sorted(PARTS - {*NIX})
-        )
+    def test_the_three_shares_are_every_part_and_have_none_in_common(
+        self,
+    ) -> None:
+        for share, parts, asks in (
+            ("builds", BUILDS, ["#lib.builds"]),
+            ("nix", [*NIX], ["#lib.tests"]),
+            ("python", SUITES, []),
+        ):
+            with self.subTest(share):
+                self.assertEqual(self.ends(0, set(), share), sorted(parts))
+                asked = (self.work / "asked").read_text()
+                self.assertEqual(re.findall(r" eval .*(#\S+)", asked), asks)
+                for file in ("asked", "ran"):
+                    (self.work / file).unlink()
 
-    def test_a_half_that_is_not_one_is_refused(self) -> None:
-        for halves in (["builds"], ["nix", "programs"], ["nix", "nix"]):
-            with self.subTest(halves):
+    def test_a_share_that_is_not_one_is_refused(self) -> None:
+        for shares in (["programs"], ["nix", "python"], ["nix", "nix"]):
+            with self.subTest(shares):
                 ended = subprocess.run(
-                    [self.unit, *halves],
+                    [self.unit, *shares],
                     capture_output=True,
                     check=False,
                     env=self.environment,
@@ -326,7 +332,7 @@ class Unit(Trial):
                 )
                 self.assertEqual(ended.returncode, 64)
                 self.assertIn(
-                    f"unexpected argument: {halves[-1]}", ended.stderr
+                    f"unexpected argument: {shares[-1]}", ended.stderr
                 )
                 self.assertFalse((self.work / "ran").exists())
 
@@ -485,13 +491,13 @@ done
         immune = "$([[ $part == nix-unit/2 ]] || echo --ignore-signal=TERM)"
         names = " ".join(f"test{number:02} = 1;" for number in range(1, 41))
         self.environment["TESTS_OF_NIX"] = f"{{ audio = {{ {names} }}; }}"
-        for stop, status, child, half in (
+        for stop, status, child, share in (
             (signal.SIGHUP, 129, "sleep 60", ()),
             (signal.SIGINT, 130, f"env {immune} sleep 20", ()),
             (signal.SIGTERM, 143, "sleep 60", ()),
             (signal.SIGTERM, 143, "sleep 60", ("nix",)),
         ):
-            with self.subTest(stop.name, half=half):
+            with self.subTest(stop.name, share=share):
                 pids.write_text("")
                 told.write_text("")
                 (self.work / "during").write_text(
@@ -503,7 +509,7 @@ wait
 """
                 )
                 running = subprocess.Popen(
-                    ["/usr/bin/env", "--default-signal", self.unit, *half],
+                    ["/usr/bin/env", "--default-signal", self.unit, *share],
                     env=self.environment,
                     stderr=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
@@ -563,6 +569,9 @@ fi
         self.assertEqual(named[-1][0], "test-monad-disks")
         for part, _ in named:
             self.assertRegex(said, rf"\nunit: {part}, \d+ s\n{part} speaks\n")
+        self.assertRegex(
+            said, rf"\nunit: {AT_ONCE + 1} parts in \d+ s, the longest: \d+ s "
+        )
 
     def test_a_new_part_runs_with_no_list_to_change(self) -> None:
         self.suite("monados/modules/new")
@@ -586,7 +595,7 @@ fi
 
 class ListOfBuilds(Trial):
     def test_a_red_build_is_told_with_the_fault_its_list_gives(self) -> None:
-        self.ends(1, {"test-disks-cards"}, "programs")
+        self.ends(1, {"test-disks-cards"}, "builds")
         self.assertIn(
             "\nunit: error: test-disks-cards: its fault: whole\n", self.said
         )
@@ -611,6 +620,47 @@ class ListOfBuilds(Trial):
                     self.ends(1, {"lib.builds"}),
                     sorted([*PARTS, "test-wrong"]),
                 )
+
+
+class Times(Trial):
+    def setUp(self) -> None:
+        super().setUp()
+        (self.work / "during").write_text(
+            """case $part in
+  test-installer) sleep 2.2 ;;
+  cloud) sleep 1.1 ;;
+esac
+"""
+        )
+
+    def warned(self, budget: int, actions: str) -> list[str]:
+        text = UNIT.read_text()
+        self.assertIn("\nreadonly BUDGET=600\n", text)
+        text = text.replace("BUDGET=600", f"BUDGET={budget}")
+        self.write("monados/scripts/test/unit", text)
+        self.environment["GITHUB_ACTIONS"] = actions
+        self.ends(1, {"test-installer"}, "builds")
+        (self.work / "ran").unlink()
+        return re.findall(r"^::warning title=.*$", self.told, re.MULTILINE)
+
+    def test_the_longest_parts_are_told_from_the_longest(self) -> None:
+        self.assertEqual(self.warned(600, "true"), [])
+        self.assertRegex(
+            self.told,
+            rf"\nunit: {len(BUILDS)} parts in \d+ s, the longest: "
+            r"[2-9] s test-installer, [1-8] s cloud, \d s test-\S+\n",
+        )
+
+    def test_github_warns_of_a_time_past_the_budget(self) -> None:
+        [warning] = self.warned(1, "true")
+        self.assertRegex(
+            warning,
+            r"They took \d+ s, past their budget of 1: .* the longest, "
+            r"[2-9] s test-installer, [1-8] s cloud, ",
+        )
+
+    def test_a_pc_gets_no_warning(self) -> None:
+        self.assertEqual(self.warned(1, ""), [])
 
 
 class NixTestsAgain(Trial):
