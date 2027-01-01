@@ -13,17 +13,27 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os/exec"
 	"slices"
 	"strings"
+	"syscall"
 )
 
 // Command is a program, with the folder, the words and the environment that each call has.
 type Command struct {
+	// Input is what the program reads, in place of the bytes of a call. It reads an open file
+	// itself, so no other program sees what that holds.
+	Input       io.Reader
 	Name        string
 	Folder      string
 	Environment []string
 	Words       []string
+	// Most is how many bytes of what it prints are kept, or none for all.
+	Most int
+	// Asks says that the program asks the person: their terminal lets only its own group read,
+	// so it stays in ours, and a stop ends it alone.
+	Asks bool
 }
 
 // Answers says whether the program says yes: one that says no exits 1.
@@ -36,26 +46,37 @@ func (command *Command) Answers(ctx context.Context, words ...string) (bool, err
 	return err == nil, err
 }
 
-// Output is what the program prints, given the input.
+// Output is what the program prints, given the input. A stop ends the ones that it started
+// too, or it would wait for them.
 func (command *Command) Output(
 	ctx context.Context,
 	input []byte,
 	words ...string,
 ) ([]byte, error) {
-	var said bytes.Buffer
+	const enough = 64 << 10
+
+	said, printed := bounded{most: enough}, bounded{most: command.Most}
 
 	run := exec.CommandContext(ctx, command.Name, slices.Concat(command.Words, words)...)
 	run.Dir = command.Folder
 	run.Env = command.Environment
 	run.Stderr = &said
+	run.Stdout = &printed
+	if !command.Asks {
+		run.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+		run.Cancel = func() error { return syscall.Kill(-run.Process.Pid, syscall.SIGKILL) }
+	}
 	run.Stdin = bytes.NewReader(input)
+	if command.Input != nil {
+		run.Stdin = command.Input
+	}
 
-	printed, err := run.Output()
+	err := run.Run()
 	if ended, failed := errors.AsType[*exec.ExitError](err); failed {
 		return nil, &EndError{
 			Code:    ended.ExitCode(),
-			Printed: printed,
-			Said:    strings.TrimSpace(said.String()),
+			Printed: printed.kept,
+			Said:    strings.TrimSpace(string(said.kept)),
 			What:    command.Name + " " + strings.Join(words, " "),
 		}
 	}
@@ -63,7 +84,7 @@ func (command *Command) Output(
 		return nil, fmt.Errorf("%s does not start: %w", command.Name, err)
 	}
 
-	return printed, nil
+	return printed.kept, nil
 }
 
 // Text is what the program prints, without the end of its line.
@@ -92,4 +113,22 @@ type EndError struct {
 // Error is what failed, and why, as the program said it.
 func (ended *EndError) Error() string {
 	return fmt.Sprintf("%s: exit status %d: %s", ended.What, ended.Code, ended.Said)
+}
+
+// bounded keeps the first bytes that a program writes, and lets the rest go: who answers it
+// may never end.
+type bounded struct {
+	kept []byte
+	most int
+}
+
+// Write takes them all, as the program expects.
+func (bounded *bounded) Write(content []byte) (int, error) {
+	some := content
+	if left := bounded.most - len(bounded.kept); bounded.most > 0 && len(content) > left {
+		some = content[:left]
+	}
+	bounded.kept = append(bounded.kept, some...)
+
+	return len(content), nil
 }

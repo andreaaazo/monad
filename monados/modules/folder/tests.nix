@@ -71,11 +71,67 @@ in
     expected = {
       agent = "/run/monad-folder-key/agent";
       cache = "/var/cache/monad-folder";
+      carry = {
+        account = "monad-folder";
+        port = 22;
+      };
+      enter = {
+        confined = [
+          "--property=CacheDirectory=monad-folder"
+          "--property=CacheDirectoryMode=0700"
+          "--property=CapabilityBoundingSet="
+          "--property=KillMode=mixed"
+          "--property=LockPersonality=yes"
+          "--property=MemoryMax=2G"
+          "--property=NoNewPrivileges=yes"
+          "--property=OOMPolicy=continue"
+          "--property=PrivateDevices=yes"
+          "--property=PrivateTmp=yes"
+          "--property=ProtectClock=yes"
+          "--property=ProtectControlGroups=yes"
+          "--property=ProtectHome=yes"
+          "--property=ProtectHostname=yes"
+          "--property=ProtectKernelLogs=yes"
+          "--property=ProtectKernelModules=yes"
+          "--property=ProtectKernelTunables=yes"
+          "--property=ProtectSystem=strict"
+          "--property=ReadWritePaths=/persist/monad"
+          "--property=RestrictAddressFamilies=AF_INET"
+          "--property=RestrictAddressFamilies=AF_INET6"
+          "--property=RestrictAddressFamilies=AF_NETLINK"
+          "--property=RestrictAddressFamilies=AF_UNIX"
+          "--property=RestrictNamespaces=yes"
+          "--property=RestrictRealtime=yes"
+          "--property=RestrictSUIDSGID=yes"
+          "--property=RuntimeDirectory=monad-folder"
+          "--property=RuntimeDirectoryPreserve=yes"
+          "--property=StateDirectory=monad-folder"
+          "--property=StateDirectoryMode=0700"
+          "--property=SystemCallArchitectures=native"
+          "--property=SystemCallFilter=@system-service"
+          "--property=User=alice"
+        ];
+        door = {
+          heard = "monad-folder-guests";
+          interface = "monad-folder-in";
+          open = "monad-folder-door";
+          port = 51821;
+          table = "inet nixos-fw";
+        };
+        held = "/run/monad-folder-let-in";
+        key = "/persist/keys/folder_wireguard";
+        wire = {
+          interface = "monad-folder";
+          network = "fd6d:6f6e:6164::/64";
+          port = 51820;
+        };
+      };
       folder = "/persist/monad";
       host = "example";
       kept = "/nix/var/nix/profiles/system";
       meet = null;
       meets = "/run/monad-folder-meets/key";
+      opens = "/run/monad-folder-opens/key";
       person = "alice";
       run = "/run/monad-folder";
       state = "/var/lib/monad-folder";
@@ -108,6 +164,7 @@ in
       };
     expected = {
       after = [
+        "monad-folder-opens.service"
         "monad-folder-key.service"
         "monad-folder-meets.service"
       ];
@@ -338,7 +395,7 @@ in
         allowedTCPPorts = [ ];
         allowedUDPPorts = [ ];
         behind = { };
-        extraInputRules = "";
+        extraInputRules = "ip6 saddr fe80::/10 udp dport @monad-folder-door udp length 100 @th,64,32 0x02000000 socket wildcard 1 accept";
         listens = { };
       };
     in
@@ -351,7 +408,9 @@ in
         alone = closed;
         among = closed // {
           behind.monad-folder = [ 51820 ];
-          extraInputRules = "ip6 saddr fe80::/10 udp dport 51820 socket wildcard 1 accept";
+          extraInputRules = ''
+            ip6 saddr fe80::/10 udp dport 51820 socket wildcard 1 accept
+            ip6 saddr fe80::/10 udp dport @monad-folder-door udp length 100 @th,64,32 0x02000000 socket wildcard 1 accept'';
           listens.monad-folder-hear = {
             socketConfig = {
               Accept = true;
@@ -366,6 +425,43 @@ in
         };
       };
     };
+
+  testCountsWhoAnswersAtADoorThatShutsByItself = {
+    expr =
+      let
+        inherit ((machine { }).config) networking;
+      in
+      lib.hasPrefix ''
+        set monad-folder-door {
+          type inet_service
+          flags timeout
+        }
+
+        set monad-folder-guests {
+          type ipv6_addr
+          size 64
+          flags dynamic, timeout
+          timeout 1m
+        }
+
+        chain monad-folder-guests {
+          type filter hook input priority filter - 1; policy accept;
+          ip6 saddr fe80::/10 udp dport @monad-folder-door udp length 100 @th,64,32 0x02000000 add @monad-folder-guests { ip6 saddr }
+        }
+      '' networking.nftables.tables.nixos-fw.content;
+    expected = true;
+  };
+
+  testGivesTheOwnerTheCommand = {
+    expr =
+      map (command: withoutStore (lib.last (lib.splitString "\nexec " command.text)))
+        (
+          lib.filter (
+            package: lib.getName package == "monad-folder"
+          ) environment.systemPackages
+        );
+    expected = [ "monad-folder /etc/monad-folder.json \"$@\"\n\n" ];
+  };
 
   testTellsTheProgramHowToMeet = {
     expr =
@@ -452,6 +548,7 @@ in
           lib.getAttrs [
             "monad-folder-call"
             "monad-folder-hear@"
+            "monad-folder-opens"
             "monad-folder-visit"
           ] among.systemd.services
         );
@@ -520,6 +617,22 @@ in
           requires = [ "monad-folder-key.service" ];
           unit.CollectMode = "inactive-or-failed";
         };
+        monad-folder-opens = plain // {
+          config = common // {
+            CapabilityBoundingSet = [ "" ];
+            ExecStart = "-monad-folder-opens /persist/keys/folder_age";
+            PrivateNetwork = true;
+            ReadWritePaths = [ "/persist" ];
+            RestrictAddressFamilies = "none";
+            RuntimeDirectory = "monad-folder-opens";
+            RuntimeDirectoryPreserve = true;
+            Type = "oneshot";
+          };
+          unit = {
+            ConditionPathExists = "!/run/monad-folder-opens/key";
+            RequiresMountsFor = [ "/persist/keys/folder_age" ];
+          };
+        };
         monad-folder-visit = plain // {
           after = [
             "monad-folder-call.service"
@@ -574,13 +687,13 @@ in
   };
 
   testAsksForTheRulesOfNftables = {
-    expr = evaluate {
-      settings = {
-        monad.folder.others = true;
-        networking.nftables.enable = lib.mkForce false;
-      };
-    };
-    expectedError.msg = "monad.folder opens its port to the machines of a link alone";
+    expr = evaluate { settings.networking.nftables.enable = lib.mkForce false; };
+    expectedError.msg = "monad.folder opens its ports to the machines of a link alone";
+  };
+
+  testAsksForTheFirewall = {
+    expr = evaluate { settings.networking.firewall.enable = lib.mkForce false; };
+    expectedError.msg = "monad.folder opens its ports to the machines of a link alone";
   };
 
   testAsksForTheFolderWhole = {

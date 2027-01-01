@@ -29,6 +29,8 @@ const (
 	Behind Kind = "behind"
 	// Broken says that a machine does not evaluate with the change.
 	Broken Kind = "broken"
+	// Came says that a device came in lately, and who let it in.
+	Came Kind = "came"
 	// Clash says that two devices wrote the same lines apart.
 	Clash Kind = "conflict"
 	// Exiled says that another device has no place for this machine any more.
@@ -41,6 +43,8 @@ const (
 	Kept Kind = "kept"
 	// Left says that a build left links in the folder, which no other device gets.
 	Left Kind = "left"
+	// Outside says that this device is not in the folder yet, or waits for its first visit.
+	Outside Kind = "outside"
 	// Reading says that another device gave more than one look reads.
 	Reading Kind = "reading"
 	// Refused says that the folder holds what no history may hold.

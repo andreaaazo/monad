@@ -25,6 +25,7 @@ func TestTheWholeProgram(t *testing.T) {
 	system := filepath.Join(device.State, "system")
 	err := errors.Join(os.WriteFile(system, nil, files),
 		os.WriteFile(filepath.Join(device.State, "meets"), []byte(meets+"\n"), files),
+		os.WriteFile(filepath.Join(device.State, "opens"), []byte(opening+"\n"), files),
 		os.Mkdir(filepath.Join(device.State, "index-1"), 0o700))
 	if err != nil {
 		t.Fatal(err)
@@ -35,8 +36,8 @@ func TestTheWholeProgram(t *testing.T) {
 
 	given := settings{
 		Agent: device.Agent, Cache: t.TempDir(), Folder: device.Folder, Host: "desk", Kept: system,
-		Meets: filepath.Join(device.State, "meets"), Person: "alice", Run: t.TempDir(),
-		State: device.State,
+		Meets: filepath.Join(device.State, "meets"), Opens: filepath.Join(device.State, "opens"),
+		Person: "alice", Run: t.TempDir(), State: device.State,
 	}
 	for range 2 {
 		if err = run(t.Context(), []string{write(t, &given), "look"}); err != nil {
@@ -46,6 +47,10 @@ func TestTheWholeProgram(t *testing.T) {
 	subject := device.Git("log", "--format=%an: %s")
 	if subject != "desk: devices/desk.json, flake.nix" {
 		t.Fatalf("the history says %q", subject)
+	}
+	if own := device.Read("devices/desk.json"); !strings.Contains(own, `"meets": "`+meets+`"`) ||
+		!strings.Contains(own, `"opens": "`+opening+`"`) {
+		t.Fatalf("the device says %s", own)
 	}
 	if _, statErr := os.Stat(filepath.Join(device.State, "index-1")); statErr == nil {
 		t.Fatal("what a power cut left is still there")
@@ -61,15 +66,7 @@ func TestTheWholeProgram(t *testing.T) {
 		t.Fatalf("a later look took the lock of the owner's Git away: %v", err)
 	}
 
-	given.Agent = filepath.Join(device.State, "none")
-	if err = run(t.Context(), []string{write(t, &given), "look"}); err == nil {
-		t.Fatal("without its key it says nothing")
-	}
-	said, err := notice.Read(filepath.Join(device.State, "notices.json"))
-	if err != nil || len(said) != 1 || !strings.HasPrefix(said[0].Text,
-		"The folder could not be looked at: ssh-add") {
-		t.Fatalf("the owner reads %v: %v", said, err)
-	}
+	failsWithNoKey(t, &given)
 }
 
 // TestSaysThatALookWasStopped is the last word of the unit, whatever ended the look.
@@ -84,13 +81,13 @@ func TestSaysThatALookWasStopped(t *testing.T) {
 		word, code, status, said string
 		fails                    bool
 	}{
-		{"stopped", "exited", "0", before, false},
-		{"stopped", "exited", "1", before, false},
-		{"stopped", "exited", "2", "The folder could not be looked at: " +
+		{stoppedWord, "exited", "0", before, false},
+		{stoppedWord, "exited", "1", before, false},
+		{stoppedWord, "exited", "2", "The folder could not be looked at: " +
 			"it was stopped before its end: exited, 2", true},
-		{"stopped", "killed", "KILL", "The folder could not be looked at: " +
+		{stoppedWord, "killed", "KILL", "The folder could not be looked at: " +
 			"it was stopped before its end: killed, KILL", true},
-		{"look", "", "", before, true},
+		{lookWord, "", "", before, true},
 	} {
 		t.Setenv("EXIT_STATUS", ended.status)
 		t.Setenv("EXIT_CODE", ended.code)
@@ -98,7 +95,7 @@ func TestSaysThatALookWasStopped(t *testing.T) {
 			t.Fatal(err)
 		}
 		ctx, stop := context.WithCancel(t.Context())
-		if ended.word == "look" {
+		if ended.word == lookWord {
 			stop()
 		}
 		err := run(ctx, []string{write(t, &given), ended.word})
@@ -143,6 +140,21 @@ func TestRefusesOtherWords(t *testing.T) {
 	}
 	if err := run(t.Context(), []string{filepath.Join(t.TempDir(), "none"), "look"}); err == nil {
 		t.Error("with no settings it goes on")
+	}
+}
+
+// failsWithNoKey is a look whose agent is not there.
+func failsWithNoKey(t *testing.T, given *settings) {
+	t.Helper()
+
+	given.Agent = filepath.Join(given.State, "none")
+	if err := run(t.Context(), []string{write(t, given), "look"}); err == nil {
+		t.Fatal("without its key it says nothing")
+	}
+	said, err := notice.Read(filepath.Join(given.State, "notices.json"))
+	if err != nil || len(said) != 1 || !strings.HasPrefix(said[0].Text,
+		"The folder could not be looked at: ssh-add") {
+		t.Fatalf("the owner reads %v: %v", said, err)
 	}
 }
 

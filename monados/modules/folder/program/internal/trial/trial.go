@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -166,6 +167,25 @@ func (device *Device) Settings(name, git string) *history.Settings {
 		Agent: device.Agent, Folder: device.Folder, Git: git, Key: device.Key,
 		Keygen: keygen, Name: name, Place: filepath.Join(device.State, "history"),
 	}
+}
+
+// Shell is what a line answers that the owner types in a shell, in their folder.
+func (device *Device) Shell(line string) string {
+	device.tb.Helper()
+
+	//nolint:gosec // It is the line that a test tries.
+	typed := exec.CommandContext(device.tb.Context(), "sh", "-c", line)
+	typed.Dir = device.Folder
+	typed.Env = slices.Concat(device.typed().Env, []string{
+		"GIT_AUTHOR_EMAIL=owner@example.org", "GIT_AUTHOR_NAME=owner",
+		"GIT_COMMITTER_EMAIL=owner@example.org", "GIT_COMMITTER_NAME=owner",
+	})
+	printed, err := typed.CombinedOutput()
+	if err != nil {
+		device.tb.Fatalf("%s: %v\n%s", line, err, printed)
+	}
+
+	return string(printed)
 }
 
 // Signed says whether the key signed the change.

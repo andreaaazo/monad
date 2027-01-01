@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How two devices of a folder meet
 
-WireGuard outside, SSH inside, each takes and nobody writes on another (ADR 0235). `meet.nix` holds the units, `wire.nix` the name, the
+WireGuard outside, SSH inside, each takes and nobody writes on another (ADR 0235). A device not in yet: `let-in.md`, beside this. `meet.nix` holds the units, `wire.nix` the name, the
 network and the port of the tunnel, `program/internal/tunnel/` who is found, `program/internal/meet/` what is taken.
 
 ## Alone, and with another
@@ -16,7 +16,7 @@ network and the port of the tunnel, `program/internal/tunnel/` who is found, `pr
 - `monad-folder-meets.service` makes `/persist/keys/folder_wireguard`, root's alone, also on a PC alone: the ISO of the next one carries its
   public half, in `devices/`. Root writes it in a folder of its own, where no program of the person puts a link.
 - `devices/<name>.json` holds `meets`, that key, and `person`, the login name: an sshd that is not root lets in its own user alone. Each look
-  names one that does not read, or whose person is not in `people/`.
+  names one that does not read, or whose person is unknown.
 
 ## The way of a visit
 

@@ -44,6 +44,7 @@ const (
 	drafts      = "index-*"
 	fetch       = "fetch"
 	fullName    = "--no-abbrev"
+	hashObject  = "hash-object"
 	indexed     = "index"
 	input       = "--stdin"
 	lists       = "rev-list"
@@ -54,6 +55,7 @@ const (
 	names       = "--name-only"
 	noTags      = "--no-tags"
 	noTrace     = "--no-write-fetch-head"
+	objects     = "objects"
 	oldest      = "--reverse"
 	ordered     = "--topo-order"
 	ours        = 0o600
@@ -66,6 +68,8 @@ const (
 	readable    = 0o644
 	reads       = "read-tree"
 	record      = "commit-tree"
+	shortly     = "--no-patch"
+	shows       = "show"
 	signer      = "who signed a change: %w"
 	store       = "/nix/store/"
 	show        = "cat-file"
@@ -154,8 +158,7 @@ func Open(ctx context.Context, settings *Settings) (*History, error) {
 
 	_, err := os.Stat(filepath.Join(settings.Place, "HEAD"))
 	if errors.Is(err, fs.ErrNotExist) {
-		_, err = history.git.Text(ctx,
-			"init", quiet, "--object-format=sha256", "--initial-branch="+Branch)
+		err = begin(ctx, history.git)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("the history of the folder does not begin: %w", err)
@@ -388,6 +391,12 @@ func asItIs(history string) error {
 	}
 
 	return place.Write(file, []byte(attributes), readable)
+}
+
+func begin(ctx context.Context, git *command.Command) error {
+	_, err := git.Text(ctx, "init", quiet, "--object-format=sha256", "--initial-branch="+Branch)
+
+	return err
 }
 
 func split(printed []byte) []string {
