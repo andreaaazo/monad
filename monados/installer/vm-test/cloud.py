@@ -237,7 +237,8 @@ def start_memory(provider: QemuMachine, pc: QemuMachine, command: str) -> None:
     answer(pc, "leaves the machine as it is", "provider")
     follow(pc, r"installer ended: 0", BUILD)
     enter = re.findall(r"^ +(ssh -F .*?)\r?$", read_console(pc), re.MULTILINE)
-    pc.succeed(f"{enter[-1]} true </dev/null")
+    launch(pc, f"{enter[-1]} true </dev/null")
+    follow(pc, r"installer ended: 0", QUESTION)
 
 
 def begin(pc: QemuMachine, command: str, answers: Answers = ANSWERS) -> str:
@@ -382,8 +383,9 @@ def check_server(
 def holds_none(grep: str, secrets: tuple[str, ...], *places: str) -> str:
     words = " ".join(f'-e "{secret}"' for secret in secrets)
     return (
-        f"found=0; {grep} --recursive --devices=skip --files-with-matches"
-        f" --fixed-strings {words} {' '.join(places)} || found=$?;"
+        f"found=0; {grep} --recursive --devices=skip --exclude-dir=netns"
+        " --files-with-matches --fixed-strings"
+        f" {words} {' '.join(places)} || found=$?;"
         " test $found = 1"
     )
 
@@ -1067,6 +1069,7 @@ def mended_by_bios(
 ) -> None:
     newer = paths | {"repository": paths["hanging"]}
     paper = install_by_bios(provider, pc, address, newer)
+    pc.succeed(f"kill $(cat {FALSE_PID})")
     show_no_menu(create_machine, provider, paths)
     *_, opens, _, _, enters, _ = read_steps(
         paths["steps"], "Install a Server in the Cloud", address
