@@ -80,7 +80,8 @@ func (wire *Wire) Address(public string) netip.Addr {
 
 // Make makes the interface, unless it is there with the key in the file. Half made, it goes
 // away; with another key it takes this one, and keeps its number, which who listens there
-// knows it by. The root is the one of the system.
+// knows it by. The key is the last word: cut before it, all is said again by the next call. The
+// root is the one of the system.
 func (wire *Wire) Make(ctx context.Context, root, file string) error {
 	private, err := os.ReadFile(file)
 	if err != nil {
@@ -90,32 +91,36 @@ func (wire *Wire) Make(ctx context.Context, root, file string) error {
 	if err != nil {
 		return err
 	}
-	public := strings.TrimSpace(string(said))
-	address := []string{
-		"ip", addresses, adds, netip.PrefixFrom(wire.Address(public), wire.Network.Bits()).String(),
-		behind, wire.Interface,
-	}
-	if Up(root, wire.Interface) {
-		return wire.takes(ctx, file, public, address)
-	}
-	err = say(ctx, []string{"ip", card, adds, named, wire.Interface, kind, wireguard})
-	if err != nil {
+	public, kept := strings.TrimSpace(string(said)), Up(root, wire.Interface)
+	if kept {
+		now, showErr := run("wg").Text(ctx, shows, wire.Interface, publicKey)
+		if showErr != nil || now == public {
+			return showErr
+		}
+	} else if err = say(
+		ctx, []string{"ip", card, adds, named, wire.Interface, kind, wireguard},
+	); err != nil {
 		return err
 	}
 	err = say(
 		ctx,
+		[]string{"ip", addresses, "flush", behind, wire.Interface},
+		[]string{
+			"ip", addresses, adds,
+			netip.PrefixFrom(wire.Address(public), wire.Network.Bits()).String(),
+			behind, wire.Interface,
+		},
+		[]string{"ip", card, sets, behind, wire.Interface, "up"},
 		[]string{
 			"wg", sets, wire.Interface, listenPort, strconv.Itoa(wire.Port), privateKey, file,
 		},
-		address,
-		[]string{"ip", card, sets, behind, wire.Interface, "up"},
 	)
-	if err != nil {
+	if err != nil && !kept {
 		return errors.Join(err, say(context.WithoutCancel(ctx),
 			[]string{"ip", card, deletes, behind, wire.Interface}))
 	}
 
-	return nil
+	return err
 }
 
 // add lets the device with that key be heard, wherever it calls from.
@@ -171,17 +176,6 @@ func (wire *Wire) set(ctx context.Context, public string, words ...string) error
 	_, err := run("wg").Text(ctx, append([]string{sets, wire.Interface, who, public}, words...)...)
 
 	return err
-}
-
-// takes gives the interface another key, and the address of that key.
-func (wire *Wire) takes(ctx context.Context, file, public string, address []string) error {
-	now, err := run("wg").Text(ctx, shows, wire.Interface, publicKey)
-	if err != nil || now == public {
-		return err
-	}
-
-	return say(ctx, []string{"wg", sets, wire.Interface, privateKey, file},
-		[]string{"ip", addresses, "flush", behind, wire.Interface}, address)
 }
 
 // turn sends what comes next to all the machines of the link: only the device with that
