@@ -9,6 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
 
+from keyboard import TRACED
 from steps import (
     ANSWERS,
     BOOT,
@@ -59,7 +60,7 @@ KEYS = "/persist/keys/sbctl"
 MICROSOFT = "Microsoft Corporation KEK 2K CA 2023"
 REFUSED = r'"monadOS" from (?:(?!BdsDxe).)*Access Denied'
 SECOND = "/persist/second"
-STATUS = "sudo sbctl status | grep --count 'Secure Boot:.*Enabled'"
+STATUS = "bootctl status | grep --count 'Secure Boot: enabled'"
 SWITCH = "SecureBootEnable"
 SYSTEM = f"path:.#nixosConfigurations.{HOST}.config.system.build.toplevel"
 CODE = (
@@ -193,6 +194,7 @@ def command(
             "-device qemu-xhci",
             f"-device usb-storage,drive=iso,bootindex={int(not stick)}",
             f"-smbios type=11,value={SERIAL_LOGIN}",
+            TRACED,
         )
     )
 
@@ -277,7 +279,8 @@ def build_second(machine: QemuMachine) -> None:
         machine,
         f"sed --in-place 's/Zurich/Rome/' hosts/{HOST}/host.nix;"
         f" system=$(nix build --no-link --print-out-paths {MONAD} {SYSTEM});"
-        " nix copy --no-check-sigs --to /mnt $system;"
+        " nix copy --no-check-sigs --to /mnt $system"
+        " $(readlink --canonicalize $(type -P sbctl));"
         f" echo $system >/mnt{SECOND}",
     )
     reply(machine, "reboot")
@@ -291,7 +294,6 @@ def enter(machine: QemuMachine, typed: str = TYPED) -> None:
 
 def ask_status(machine: QemuMachine) -> None:
     machine.send_console(f'echo "status=[$({STATUS})]"\n')
-    enter(machine)
     read_value(machine, "status", "1")
 
 
@@ -402,7 +404,7 @@ def go_back(machine: QemuMachine) -> None:
         expect(
             machine,
             f"without {kind}",
-            f"sudo sbctl reset --partial {kind}"
+            f"sudo nix run nixpkgs#sbctl -- reset --partial {kind}"
             f" --cert-files {KEYS}/keys/{kind}/{kind}.pem >/dev/null"
             " && echo removed",
             "removed",

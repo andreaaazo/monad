@@ -9,6 +9,7 @@
 package device
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -164,6 +165,10 @@ func (device *Device) Goes() map[string]string {
 		"opens": device.Opens, "signs": device.Signs,
 	}
 }
+
+// Key is what makes a device the one that it is: the key that it signs by, or that of a stick. A
+// server has none.
+func (device *Device) Key() string { return cmp.Or(device.Signs, device.Opens) }
 
 // Same says whether two devices that write have the same keys and the same person.
 func (device *Device) Same(other *Device) bool {

@@ -12,7 +12,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-WITHOUT = {"bootstrap", "lock"}
 TYPED = {
     "copy": "nix run path:.#copy -- [",
     "secrets/owner": "nix run path:.#secrets -- owner [",
@@ -147,14 +146,14 @@ class TakingTheFrame(unittest.TestCase):
             and not file.suffix
             and file.parent.name != "bench"
         }
-        self.assertLess(WITHOUT, scripts)
+        self.assertIn("docs", scripts)
         for name in scripts:
             with self.subTest(name):
                 script = HERE / name
                 start = script.read_text(encoding="utf-8").splitlines()[6]
                 frame = f"/{'../' * name.count('/')}frame.bash"
                 taken = f'source "${{BASH_SOURCE[0]%/*}}{frame}" || exit 69'
-                self.assertEqual(start == taken, name not in WITHOUT)
+                self.assertEqual(start, taken)
                 got, said = self.ends(0, script, "--help")
                 typed = TYPED.get(name, script.name)
                 self.assertTrue(got.startswith(f"Usage: {typed}"), got)

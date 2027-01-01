@@ -52,21 +52,22 @@ let
 
   formatted = disk: config.disko.devices.disk.${diskName disk}.content.partitions;
 
+  parts =
+    disk:
+    lib.sort (a: b: numbers.${a} < numbers.${b}) (lib.attrNames (formatted disk));
+
   table =
     disk:
     lib.concatStringsSep " " (
       [ "--align-end" ]
-      ++
-        map
-          (
-            name:
-            let
-              number = toString numbers.${name};
-              held = (formatted disk).${name};
-            in
-            "--new=${number}:${held.start}:${held.end} --typecode=${number}:${held.type} --change-name=${number}:${held.label}"
-          )
-          (lib.sort (a: b: numbers.${a} < numbers.${b}) (lib.attrNames (formatted disk)))
+      ++ map (
+        name:
+        let
+          number = toString numbers.${name};
+          held = (formatted disk).${name};
+        in
+        "--new=${number}:${held.start}:${held.end} --typecode=${number}:${held.type} --change-name=${number}:${held.label}"
+      ) (parts disk)
     );
 
   unlocked = disk: "--key-file ${keys.${disk.set}} ${partition "data" disk}";
@@ -106,6 +107,7 @@ let
   steps =
     disk:
     [
+      "wipefs --all ${toString (map (name: partition name disk) (parts disk))}"
       "mkfs.vfat ${toString (formatted disk).esp.content.extraArgs} ${partition "esp" disk}"
     ]
     ++ lib.concatMap (set: [

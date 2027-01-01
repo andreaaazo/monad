@@ -13,7 +13,9 @@ makeInitrdNG {
   compressor = "zstd";
   contents = [
     {
-      source = lib.getExe' (callPackage ./. { }) "monad-guard";
+      source = lib.getExe' (callPackage ./. {
+        programs = [ "monad-guard" ];
+      }) "monad-guard";
       target = "/monad-guard";
     }
     {

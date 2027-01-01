@@ -37,7 +37,7 @@ MAKES = """{
   outputs = _: {
     nixosConfigurations = builtins.mapAttrs (name: _: {
       config.system.build.toplevel = let
-        made = import (./hosts + "/${name}/host.nix");
+        made = (import (./hosts + "/${name}/host.nix")).system;
       in if builtins.match "/nix/store/.*" made == null then made
         else builtins.appendContext made { ${made}.path = true; };
     }) (builtins.readDir ./hosts);
@@ -61,6 +61,10 @@ TRUSTING = (
     " -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
 )
 WAIT = 150
+
+
+def data(system: str) -> str:
+    return f'{{ system = "{system}"; }}'
 
 
 class Places(TypedDict):
@@ -91,7 +95,7 @@ class Pc:
             self.writes(f"devices/{name}.json", content)
         self.writes("flake.nix", MAKES)
         self.writes(f"people/{self.person}/person.nix", "{ }")
-        self.writes(f"hosts/{self.name}/host.nix", f'"{system}"')
+        self.writes(f"hosts/{self.name}/host.nix", data(system))
         self.looks(f"ls {FOLDER}/devices/{self.name}.json")
 
     def gives(self) -> str:
@@ -149,7 +153,8 @@ def give_the_server_its_key(server: QemuMachine, person: str) -> None:
         "systemctl reset-failed sshd.service",
         "systemctl restart sshd.service",
         f"install --directory --owner={person} {FOLDER}/hosts/r2d2",
-        f"echo '\"r2d2\"' >{FOLDER}/hosts/r2d2/host.nix",
+        f"echo of-a-stranger >{FOLDER}/hosts/r2d2/host.nix",
+        f"echo age1pq1 >{FOLDER}/hosts/r2d2/key.pub",
         f"echo another >{FOLDER}/hosts/notes",
         f"cp {ENTER} {LET_IN}",
         f"mount --bind {LET_IN} {ENTER}",
@@ -165,7 +170,7 @@ def let_in(server: QemuMachine, pc: Pc) -> None:
 def bring_its_files(desk: Pc, server: QemuMachine, address: str) -> None:
     desk.runs(
         f"cd {FOLDER} && ssh -n {TRUSTING} -i /etc/key {desk.person}@{address}"
-        " monad-files | tar -x devices/r2d2.json hosts/r2d2"
+        " monad-files | tar -x"
     )
     identity = server.succeed(f"cut -d ' ' -f 1,2 {HOST_KEY}.pub")
     expect(
@@ -179,9 +184,10 @@ def bring_its_files(desk: Pc, server: QemuMachine, address: str) -> None:
         [
             *("devices:", "desk.json", "r2d2.json"),
             *("hosts:", "desk", "r2d2"),
-            *("hosts/r2d2:", "host.nix"),
+            *("hosts/r2d2:", "key.pub"),
         ],
     )
+    desk.writes("hosts/r2d2/host.nix", data("r2d2"))
 
 
 def typed(pc: Pc, command: str, *asked: tuple[str, str]) -> str:
@@ -229,7 +235,7 @@ def refuse_who_is_not_in_yet(lap: Pc) -> None:
 
 
 def change(pc: Pc, word: str) -> None:
-    pc.writes(CHOICES, f'"{word}"')
+    pc.writes(CHOICES, data(word))
     pc.looks(f"{HISTORY} grep --quiet {word} {GIVEN}")
     after = pc.gives()
     pc.machine.wait_until_succeeds(
@@ -254,7 +260,7 @@ def lose_the_pcs(desk: Pc, restore: str) -> None:
     if "left on a server." not in said or "may have a newer" in said:
         message = f"the newest folder is not of a server: {said}"
         raise AssertionError(message)
-    expect("it holds", desk.runs(f"cat machines/{CHOICES}"), f'"{CLEAR[1]}"')
+    expect("it holds", desk.runs(f"cat machines/{CHOICES}"), data(CLEAR[1]))
 
 
 def leave_files_and_nothing_else(desk: Pc, address: str) -> None:
@@ -313,7 +319,7 @@ def visit_apart_with_no_login(
 
 
 def packed(bundle: bytes, word: str) -> bytes:
-    content = f'"{word}"'.encode()
+    content = data(word).encode()
     for start, byte in enumerate(bundle):
         if byte != DEFLATED:
             continue
