@@ -66,12 +66,12 @@ ADR 0147.
 
 ## Tests
 
-- `test-seal`: what each disk gets, the serials, a disk out and back, a wrong byte, each cut.
+- `test-seal`: what each disk gets, the serials, a disk out, back, a wrong byte, each cut.
 - `go test`: the guard over a trial; what is written, over what; what `stays` and `status` say.
-- `update-restarted`: a power cut before the restart, then nobody confirms; a panic after the
-  unlock; a start that fails; the disk of the trial dead, then back; confirmed, then a power cut;
-  the command read each time. `update-shut-out`: an old fault, and the second confirmation.
-- By hand, in GRUB with Secure Boot: a trial out of turn; a disk out, back, alone, read only; an older trial; two halves;
+- `update-restarted`: a power cut before the restart, nobody confirms; a panic after the
+  unlock; a start that fails; the disk of the trial loses `tried`, dies, is back; no disk takes `tried`; confirmed, a power
+  cut; the command each time. `update-shut-out`: an old fault, the second confirmation.
+- By hand, GRUB with Secure Boot: a trial out of turn; a disk out, back, alone, read only; an older trial; two halves;
   no `tried`.
 
 ## Open points

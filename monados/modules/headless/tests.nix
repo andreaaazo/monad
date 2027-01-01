@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  cloudHost,
+  example,
   laptop,
   lib,
   machine,
@@ -73,5 +75,69 @@
         webcam = true;
       }
     ];
+  };
+
+  testRunsVirtualMachinesOnAWorkstationAlone = {
+    expr =
+      let
+        ofVirtualMachines = lib.filter (
+          name: lib.hasPrefix "kvm" name || lib.hasPrefix "vhost" name
+        );
+      in
+      lib.mapAttrs
+        (
+          _: host:
+          map
+            (
+              feature:
+              let
+                inherit
+                  ((machine {
+                    inherit host;
+                    cpus = [ { features = [ feature ]; } ];
+                  }).config
+                  )
+                  boot
+                  ;
+              in
+              {
+                asked = ofVirtualMachines boot.kernelModules;
+                refused = ofVirtualMachines boot.blacklistedKernelModules;
+              }
+            )
+            [
+              "svm"
+              "vmx"
+            ]
+        )
+        {
+          cloud = cloudHost { };
+          server = serverHost { };
+          workstation = example;
+        };
+    expected =
+      let
+        onEachProcessor = refused: [
+          {
+            asked = [ "kvm-amd" ];
+            inherit refused;
+          }
+          {
+            asked = [ "kvm-intel" ];
+            inherit refused;
+          }
+        ];
+        never = onEachProcessor [
+          "kvm-amd"
+          "kvm-intel"
+          "vhost_net"
+          "vhost_vsock"
+        ];
+      in
+      {
+        cloud = never;
+        server = never;
+        workstation = onEachProcessor [ ];
+      };
   };
 }
