@@ -41,8 +41,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `execWheelOnly`: the wrapper is `root:wheel`, so an account outside `wheel` cannot run
   it; `wheel` needs its password.
 - One layer lost shows nowhere: `tests.nix` holds each, whole, on every role.
-- `su`, `sg` and `newgrp` have no setuid wrapper: every account could start them as root,
-  and nobody needs them.
+- `su`, `sg`, `newgrp`, `mount` and `umount` have no setuid wrapper: every account could start
+  them as root, and nobody needs them. FUSE calls util-linux's own (pinned source, `common.nix`).
 - A reboot empties the home, but for what the user lists in `monad.persistence.users.<name>`
   (the user decided): `~/.ssh`, on a workstation alone (ADR 0185). The audio and home slices
   add their `~/.local/state`.

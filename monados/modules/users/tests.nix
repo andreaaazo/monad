@@ -124,12 +124,10 @@ in
             setuid = false;
           };
         everywhere = {
-          mount = asRoot;
           newgidmap = withOne "cap_setgid";
           newuidmap = withOne "cap_setuid";
           sudo = ofWheel;
           sudoedit = ofWheel;
-          umount = asRoot;
           unix_chkpwd = asRoot;
         };
       in
