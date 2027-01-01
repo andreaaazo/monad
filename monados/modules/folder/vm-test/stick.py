@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import json
 import shlex
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -22,6 +23,7 @@ FLAKE = """{
 }
 """
 FOLDER = "/persist/monad"
+PLANTED = "machines-2099-01-01-ffffffffffffffff.age"
 OTHER = "hosts/other/host.nix"
 OWN = "hosts/monados/host.nix"
 KEYS = "/mnt/keys"
@@ -157,6 +159,39 @@ def copy_by_itself(owner: Owner, name: str) -> None:
     pull(owner, name)
 
 
+def take_the_folder_back(owner: Owner, name: str) -> None:
+    stick = plug(owner, name)
+    owner.machine.wait_until_succeeds(
+        f"grep --fixed-strings '{COPIED}' {LINES}", timeout=120
+    )
+    owner.machine.succeed(f"mount --options uid={owner.person} {stick} {KEYS}")
+    uuid = owner.machine.succeed(
+        f"lsblk --noheadings --nodeps --output UUID {stick}"
+    )
+    known = f"{FOLDER}/devices/stick-{uuid.strip().lower()}.json"
+    opens = json.loads(owner.run(f"cat {known}"))["opens"]
+    owner.run(
+        "mkdir --parents planted/hosts/thief back && "
+        "echo of a thief >planted/hosts/thief/host.nix && "
+        "tar --create --directory=planted . | "
+        f"age --encrypt --recipient {opens} --output {KEYS}/{PLANTED}"
+    )
+    said = owner.types(f"restore {KEYS}", "~/back")
+    for words in (
+        f"Not taken: {PLANTED}: it holds no history, by which to see",
+        "Your folder is back, as monados changed it on ",
+    ):
+        if words not in said:
+            message = f"the restore says {said}"
+            raise AssertionError(message)
+    held = owner.run(f"ls back/hosts && cat back/{OTHER}")
+    if held.splitlines() != ["monados", "other", f'"of {name}"']:
+        message = f"the folder taken back holds {held}"
+        raise AssertionError(message)
+    owner.machine.succeed(f"rm {KEYS}/{PLANTED}", f"umount {KEYS}")
+    pull(owner, name)
+
+
 def leave_another_stick_alone(owner: Owner) -> None:
     make_stick("other")
     stick = plug(owner, "other")
@@ -201,5 +236,6 @@ def main(machine: QemuMachine, person: str, copy: str) -> None:
     for name, makes in (("fat", "mkfs.vfat"), ("exfat", "mkfs.exfat")):
         introduce(owner, name, makes, copy)
         copy_by_itself(owner, name)
+    take_the_folder_back(owner, "exfat")
     leave_another_stick_alone(owner)
     say_what_stops_the_copy(owner, "fat")

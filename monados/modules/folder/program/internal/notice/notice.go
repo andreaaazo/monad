@@ -94,6 +94,9 @@ func Lines(file string) string {
 	return strings.TrimSuffix(file, ".json") + ".txt"
 }
 
+// Shown is a text as a terminal may print it: nothing in it is obeyed, a line break neither.
+func Shown(text string) string { return strings.Map(printed, text) }
+
 // Write keeps what this look has to say, in place of what the last one had: once for
 // the programs, once for each new terminal, which starts none to read it.
 func Write(file string, notices []Notice) error {
@@ -104,7 +107,7 @@ func Write(file string, notices []Notice) error {
 
 	lines := make([]string, len(notices))
 	for position, said := range notices {
-		lines[position] = strings.Map(printed, said.Text) + "\n"
+		lines[position] = Shown(said.Text) + "\n"
 	}
 
 	return errors.Join(

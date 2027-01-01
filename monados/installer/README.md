@@ -720,16 +720,33 @@ the stick is mounted.
    mkdir ~/machines && cd ~/machines
    ```
 
-3. Take the copy back, by its passphrase. `<date>` is all that follows `machines-` in the name of the newest. What the
-   folder already holds stays as it is. Never take a second copy over it: that brings back each machine and key that you
-   took out. After a wrong passphrase `tar` says `This does not look like a tar archive`, and nothing is written: type it
-   again:
+3. Take your folder back, by the passphrase of the stick. What the new folder already holds stays as it is:
 
    ```bash
-   nix --extra-experimental-features 'nix-command flakes' run nixpkgs#age -- --decrypt --identity <stick>/machines.key.age <stick>/machines-<date>.age | tar --extract --skip-old-files
+   nix --extra-experimental-features 'nix-command flakes' run 'github:andreaaazo/monad/stable?dir=monados#restore' -- <stick>
    ```
 
-   On a PC with monadOS, say that what came back is yours. Until then nothing leaves this folder, and no new copy holds it:
+   It takes the newest copy that a device of yours signed, and says which device changed it last, and on which day: keep
+   that day for step 5. If it lacks a change that your machines kept before the stick was last in, someone took the newer
+   copy away. When two copies changed apart it names both: type it again with the one that you want in place of `<stick>`.
+   Do this once, before you change anything here: over a folder in use it brings back each machine and device that you
+   took out.
+
+   A stick last copied on a PC without monadOS says nothing of who made its copies. The command then stops, and you open the
+   newest one as it is, where `<date>` is all that follows `machines-` in its name. After a wrong passphrase `tar` says
+   `This does not look like a tar archive`, and nothing is written: type it again:
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' run nixpkgs#age -- --decrypt --identity <stick>/machines.key.age <stick>/machines-<date>.age | tar --extract --skip-old-files --exclude='.monad-folder-*'
+   ```
+
+   On a PC with monadOS, take the lost PC out, with its name in place of `<PC>`. If this one has the same name, skip it:
+
+   ```bash
+   rm --force 'devices/<PC>.json'
+   ```
+
+   Then say that what came back is yours. Until then nothing leaves this folder, and no new copy holds it:
 
    ```bash
    git add --force --all . && git commit --message 'my folder is back'
@@ -759,9 +776,10 @@ the stick is mounted.
    ssh <person>@<address> stat --format=%y /nix/var/nix/profiles/system
    ```
 
-   If it is not before the day in the name of the copy, bring the files of the server over those of the copy. Each one
-   that they replace stays beside, with `.~1~` at the end of its name, then `.~2~`: the lowest is the one of the copy. If
-   the copy is newer, go on without this: its changes reach the server with the next update.
+   If it is not before the day of the copy, which step 3 said, or the name of the copy if you used `age`, bring the files of
+   the server over those of the copy. Each one that they replace stays beside, with `.~1~` at the end of its name, then
+   `.~2~`: the lowest is the one of the copy. If the copy is newer, go on without this: its changes reach the server with
+   the next update.
 
    ```bash
    ssh <person>@<address> tar --create --mode=u+w --directory=/etc/monad flake.lock hosts people | tar --extract --backup=numbered --exclude=person.nix flake.lock hosts people
@@ -793,9 +811,9 @@ the stick is mounted.
 7. Do [Update a Server](../README.md#update-a-server) for each. If someone may have the PC, then take away the version
    before, by the two commands that follow **No way back** in [the section above](#update-a-server-without-your-pc). For a
    server that no key of yours enters, see below.
-8. Take the second key off this PC, and [copy the folder](#copy-your-folder-to-a-stick) to the stick again. As long as that
-   speaks of an edit that is not in the copy, do what a new terminal says of it, or wait two minutes if it says nothing,
-   and copy again. Only then delete the older copy:
+8. Take the second key off this PC, and [copy the folder](#copy-your-folder-to-a-stick) to the stick again. It asks the
+   passphrase, since your devices are others now. As long as it speaks of an edit that is not in the copy, do what a new
+   terminal says of it, or wait two minutes if it says nothing, and copy again. Only then delete the older copy:
 
    ```bash
    ssh-add -d ~/server-second; rm ~/server-second

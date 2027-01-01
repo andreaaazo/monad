@@ -19,6 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `internal/device/` | `devices/<name>.json` |
 | `internal/notice/` | `notices.json`, for the owner, and `notices.txt` for a terminal: `?` for a letter that one obeys |
 | `internal/{command,place}/` | how a program runs, with no variable of the shell; a file put in place whole, and the hold |
+| `{cmd,internal}/restore/` | `claude_docs/code/modules/folder/restore.md` |
 | `internal/trial/` | for the tests: a folder, and an agent with a true key |
 
 ## A look
@@ -57,8 +58,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## What others may rely on
 
-- `notices.json`: a list of `kind`, `text`, `files`, written whole at each look. `text` is one line, with what to type if
-  anything, that each new terminal prints.
+- `notices.json`: a list of `kind`, `text`, `files`, written whole at each look. `text` is one line, that each new terminal
+  prints.
 - `devices/<name>.json`: `version` 1. A new field joins it with no new version; an unknown version is refused by name, and the file stays.
 
 ## Open points

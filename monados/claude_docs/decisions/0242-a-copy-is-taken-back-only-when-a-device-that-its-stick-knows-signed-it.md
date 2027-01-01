@@ -39,7 +39,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The files are those of the signed change. The newest copy is the one whose history holds the others: no day is trusted.
 - A stick with no list, or a copy of none of its devices, is refused.
 - Why it wins: driver 1 over the status quo, 2 over a key to keep and a list written again.
-- Details: `claude_docs/code/scripts/copy.md`.
+- Details: `claude_docs/code/modules/folder/restore.md`.
 
 ## Rejected
 
