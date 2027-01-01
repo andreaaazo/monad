@@ -24,6 +24,7 @@ buildGoModule {
   src = ./.;
   vendorHash = null;
   doCheck = false;
+  ldflags = [ "-s" ];
   nativeBuildInputs = [ makeBinaryWrapper ];
   postInstall = ''
     wrapProgram $out/bin/monad-disks --set PATH ${

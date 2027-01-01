@@ -27,7 +27,7 @@ the one of the stick and the recovery passphrase. **One-way**, so the owner type
      passphrase that opened the system first.
 - A slot that opens with either of the two stays, a second one too: another may be of a priority that a start skips.
 - It holds the turn (`turn.md`) until the last key is closed and counted: no other change of the disks runs beside it.
-- From the first slot it ends without its terminal. A step that fails says that the stick opens, and to run it again.
+- From the first slot it ends without its terminal or a reader (`pipe.md`). A step that fails says that the stick opens, and to run it again.
 - `Probe` hides what cryptsetup says of a wrong key, and nothing else.
 - `luksDump` takes no lock: the unit of the monthly try cannot write one, and LUKS checks the sum of the header it reads.
 
