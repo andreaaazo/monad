@@ -23,6 +23,8 @@ import (
 
 const (
 	aStick      = "a stick, which nobody asks a day of"
+	heldAtDay   = "at the day of one that something holds"
+	heldAtYes   = "at the yes of one that something holds"
 	longAgo     = "a day since which nothing changed"
 	newLock     = "a day since which the lock changed"
 	noHistory   = "no history"
@@ -34,7 +36,8 @@ const (
 		"again: sudo monad-folder put-out lap\n"
 )
 
-// unreadEnd is one such story: the owner says yes, then that to which day it asks.
+// unreadEnd is one such story: the owner says yes, then that to which day it asks, also when they
+// type it ahead of a question that nobody reads.
 type unreadEnd struct {
 	story, want, then string
 	asks              []string
@@ -95,6 +98,21 @@ func unreadEnds() []unreadEnd {
 			[]string{yesNow, day},
 		},
 		{
+			heldAtYes, saidToNone + cannotGo + neededBy + "\n" + day[1:] + "\n\nnothing is " +
+				"changed\nit is in: true\nthe tree is approved: false\n",
+			ages,
+			[]string{yesNow},
+		},
+		{
+			heldAtDay, saidToNone + outNow + "To bring its machine back, type in FOLDER: git " +
+				"restore --source=CHANGE~1 --staged --worktree hosts/lap\n" + looking +
+				"\nNothing in your folder changed since 2026-12-30.\n\nnothing can be made of " +
+				"it: " + neededBy + ". Your key stays closed, and no server is updated. Mend it " +
+				"in FOLDER, then type again: sudo monad-folder put-out lap\n" + unseen,
+			ages,
+			[]string{yesNow, day},
+		},
+		{
 			newLock, saidToNone + looking + lockNew + ".\n\nNothing else in your folder " + changed,
 			ages,
 			[]string{yesNow, day},
@@ -128,6 +146,9 @@ func leavesUnread(t *testing.T, story string) (one *departure, name string) {
 		return departs(t, map[string]string{alice: `{ }`, bob: `{ }`, stick: ofStick}), "stick-1"
 	case longAgo:
 		one = departs(t, nil)
+		one.desk.Ages()
+	case heldAtDay, heldAtYes:
+		one = departs(t, map[string]string{"flake.nix": "WITHLAP\n"})
 		one.desk.Ages()
 	case newLock:
 		one, _ = robbed(t, map[string]string{lock: trial.Lock(older, 1798027200)},
@@ -177,8 +198,8 @@ func goesUnread(t *testing.T, story string) {
 	}
 }
 
-// leavesAfter answers each question, and leaves at the last one: it is what comes on the other
-// output.
+// leavesAfter answers each question, and leaves at the last one, with all that is left to answer
+// typed ahead: it is what comes on the other output.
 func leavesAfter(t *testing.T, story string, asks []string, then string) string {
 	t.Helper()
 
@@ -191,14 +212,16 @@ func leavesAfter(t *testing.T, story string, asks []string, then string) string 
 	if err := errors.Join(typeErr, showErr, again.Start()); err != nil {
 		t.Fatal(err)
 	}
+	answers := []string{yes + "\n", then + "\n"}
 	for place, question := range asks {
 		reachesQuestion(t, shows, question)
 		if place == len(asks)-1 {
 			if err := shows.Close(); err != nil {
 				t.Fatal(err)
 			}
+			answers[place] = strings.Join(answers[place:], "")
 		}
-		if _, err := io.WriteString(types, []string{yes, then}[place]+"\n"); err != nil {
+		if _, err := io.WriteString(types, answers[place]); err != nil {
 			t.Fatal(err)
 		}
 	}

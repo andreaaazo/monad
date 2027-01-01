@@ -13,9 +13,11 @@ device out and a server that may still let it in. `cmd/monad-folder/putout.go`, 
 
 - It asks for the signal by `signal.Notify`, so a write fails instead. Why never `signal.Ignore` nor a context of the signal:
   `claude_docs/code/modules/disks/pipe.md`. The same rule, in lines of its own: the two programs share no package (ADR 0170).
-- **A question that nobody reads is a stop**: no tree is approved, no secret opened and no server updated after it.
+- **A question that nobody reads is a stop**: no tree is approved, no secret opened and no server updated after it. One that something holds
+  (`goes.md`) stays in, as the day is asked first.
 - **What was not read is not approved**, where nothing is asked either (`sees`): with a day since which nothing changed, or the lock alone, it
-  says so and goes on. After `never` with nothing that the device wrote it has nothing to say, and goes on.
+  says so and goes on. After `never` with nothing that the device wrote it has nothing to say, and goes on. Why nothing can be made of the
+  tree comes before that stop.
 - What was lost comes again on the errors, before what is left to do, a question by its last line, and it exits 1. With `2>&1 | tee` that goes
   the same way: only `PIPESTATUS` tells.
 - It still tells the other devices that one is out, and gives them the secrets closed by then.
@@ -29,5 +31,5 @@ device out and a server that may still let it in. `cmd/monad-folder/putout.go`, 
 
 ## Tests
 
-- `unread_test.go`: the program again, in a pipe whose reader leaves at each of eight places; each says what is left, and whether the tree was
+- `unread_test.go`: the program again, in a pipe whose reader leaves at each of ten places; each says what is left, and whether the tree was
   approved.
