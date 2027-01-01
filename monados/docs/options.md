@@ -360,7 +360,7 @@ null or (positive integer, meaning >0) *(read only)*
 
 
 
-Whether to enable the desktop, without the settings of the person who uses it\.
+Whether to enable the desktop, without the settings of the person who uses it\. It starts with the login of the first console, which ` monad.home ` sets\.
 
 
 
@@ -894,12 +894,12 @@ string matching the pattern \[0-9a-f]{8}-(\[0-9a-f]{4}-){3}\[0-9a-f]{12}
 
 
 
-Size of the member of the system on each disk, in MiB\. The rest of the disk, after its ESP, holds its data\. With ` fastStack = "md" `, an old disk of the fast data comes back by itself only while 1 GiB of the system is free\.
+Size of the member of the system on each disk, in MiB: 512 is the least tried, and the installer gives 24 GiB or more\. The rest of the disk, after its ESP, holds its data\. With ` fastStack = "md" `, an old disk of the fast data comes back by itself only while 1 GiB of the system is free\.
 
 
 
 *Type:*
-positive integer, meaning >0
+integer of 512 or more
 
 *Declared by:*
  - [modules/disks/options\.nix](../modules/disks/options.nix)
@@ -1593,7 +1593,7 @@ attribute-tagged union with choices: cloud, server, workstation
 
 
 
-Server on a virtual machine of a provider, whole with ` disk ` and ` monad.host.user ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. When the provider stops it for a while its clock falls behind, and is right again in one step, by an estimate within half an hour: no time server alone can move it\. The Internet reaches one port, 22, for the keys of ` monad.host.user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
+Server on a virtual machine of a provider, whole with ` disk ` and ` monad.host.user ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. When the provider stops it for a while its clock falls behind, and is right again in one step, by an estimate within half an hour: no time server alone can move it\. The Internet reaches one port, 22, by key alone: the keys of ` monad.host.user ` enter the machine, and who has one of them, or of ` monad.folder.signers `, enters the account ` monad-folder ` by SFTP, and can only read, write and delete there\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
 
 
 
@@ -1846,12 +1846,12 @@ string matching the pattern \[0-9a-f]{8}-(\[0-9a-f]{4}-){3}\[0-9a-f]{12}
 
 
 
-Size of the member of the system on each disk, in MiB\. The rest of the disk, after its ESP, holds its data\. With ` fastStack = "md" `, an old disk of the fast data comes back by itself only while 1 GiB of the system is free\.
+Size of the member of the system on each disk, in MiB: 512 is the least tried, and the installer gives 24 GiB or more\. The rest of the disk, after its ESP, holds its data\. With ` fastStack = "md" `, an old disk of the fast data comes back by itself only while 1 GiB of the system is free\.
 
 
 
 *Type:*
-positive integer, meaning >0
+integer of 512 or more
 
 *Declared by:*
  - [modules/disks/options\.nix](../modules/disks/options.nix)
@@ -3233,7 +3233,7 @@ string
 
 
 
-Whether to enable the way in from another machine: SSH on port 22, for the person of ` monad.users ` alone and by key alone\. The screen of the machine shows, before any login, what the owner needs to enter the first time: its SSH identity, its addresses and the MAC of each wired card\.
+Whether to enable the way in from another machine: SSH on port 22, by key alone, for the person of ` monad.users `\. With ` monad.folder.carry `, who has a key of ` monad.folder.signers `, or of the person, enters the account ` monad-folder ` by SFTP too, and can only read, write and delete there\. The screen of the machine shows, before any login, what the owner needs to enter the first time: its SSH identity, its addresses and the MAC of each wired card\.
 
 
 

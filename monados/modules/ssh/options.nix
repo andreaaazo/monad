@@ -8,7 +8,7 @@ let
 in
 {
   options.monad.ssh = {
-    enable = lib.mkEnableOption "the way in from another machine: SSH on port 22, for the person of `monad.users` alone and by key alone. The screen of the machine shows, before any login, what the owner needs to enter the first time: its SSH identity, its addresses and the MAC of each wired card";
+    enable = lib.mkEnableOption "the way in from another machine: SSH on port 22, by key alone, for the person of `monad.users`. With `monad.folder.carry`, who has a key of `monad.folder.signers`, or of the person, enters the account `monad-folder` by SFTP too, and can only read, write and delete there. The screen of the machine shows, before any login, what the owner needs to enter the first time: its SSH identity, its addresses and the MAC of each wired card";
     hostKey = lib.mkOption {
       type = types.pathWith {
         absolute = true;
