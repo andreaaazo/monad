@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -42,17 +43,9 @@ const (
 // person or a device, or to let one in. A commit by hand after the last change that was
 // given says yes. A key in such a commit stops everything, the first time too.
 func (look *Look) asks(ctx context.Context, change *change) ([]notice.Notice, error) {
-	held, err := look.History.Holds(ctx, change.tips, private)
-	if err != nil {
-		return nil, err
-	}
-	if len(held) > 0 {
-		return []notice.Notice{{
-			Files: held, Kind: notice.Refused,
-			Text: "A commit by hand holds a private key, so nothing leaves the folder: " +
-				strings.Join(held, ", ") + ". To take your commits back and keep your files, " +
-				"type in it: " + takesBack(change.tips),
-		}}, nil
+	refused, err := look.unfit(ctx, change.tips)
+	if err != nil || len(refused) > 0 {
+		return refused, err
 	}
 	if change.tips.Shared == "" {
 		return nil, nil
@@ -126,8 +119,13 @@ func (look *Look) does(file string) string {
 }
 
 // keys names the private keys in the folder: a history keeps what it once held.
-func (look *Look) keys() ([]notice.Notice, error) {
-	found, err := privates(look.Folder)
+func (look *Look) keys(ctx context.Context) ([]notice.Notice, error) {
+	stays, leftErr := look.History.Left(ctx)
+	if leftErr != nil && !errors.Is(leftErr, history.ErrFile) &&
+		!errors.Is(leftErr, history.ErrMany) {
+		return nil, leftErr
+	}
+	found, err := privates(look.Folder, stays.Large)
 	if err != nil || len(found) == 0 {
 		return nil, err
 	}
@@ -140,15 +138,16 @@ func (look *Look) keys() ([]notice.Notice, error) {
 }
 
 // privates is each file of a folder with a private key. What another device gives is asked the
-// same as what is here, or one file that only this folder finds would stop each later look.
-func privates(folder string) ([]string, error) {
+// same as what is here, or one file that only this folder finds would stop each later look. Some
+// files are not read: those that no device gets, which may be larger than the memory.
+func privates(folder string, aside []string) ([]string, error) {
 	var found []string
 
 	pattern := regexp.MustCompile(`(?m)` + private)
 	err := fs.WalkDir(os.DirFS(folder), ".", func(
 		file string, entry fs.DirEntry, err error,
 	) error {
-		if err != nil || !entry.Type().IsRegular() {
+		if err != nil || !entry.Type().IsRegular() || slices.Contains(aside, file) {
 			return err
 		}
 		content, err := os.ReadFile(filepath.Join(folder, file))
@@ -246,6 +245,26 @@ func takesBack(tips *history.Tips) string {
 	}
 
 	return "git reset " + history.Shared
+}
+
+// unfit says which commit by hand no device may have: one that is too much for the others, or that
+// holds a private key. The first is asked first, as the second reads each file.
+func (look *Look) unfit(ctx context.Context, tips *history.Tips) ([]notice.Notice, error) {
+	heavy, err := look.heavy(ctx, tips)
+	if err != nil || len(heavy) > 0 {
+		return heavy, err
+	}
+	held, err := look.History.Holds(ctx, tips, private)
+	if err != nil || len(held) == 0 {
+		return nil, err
+	}
+
+	return []notice.Notice{{
+		Files: held, Kind: notice.Refused,
+		Text: "A commit by hand holds a private key, so nothing leaves the folder: " +
+			strings.Join(held, ", ") + ". To take your commits back and keep your files, " +
+			"type in it: " + takesBack(tips),
+	}}, nil
 }
 
 // strangers asks of each device that comes in.
