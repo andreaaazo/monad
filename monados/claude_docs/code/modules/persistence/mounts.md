@@ -22,3 +22,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The seconds: `bench:server`, its first command after a restart.
 - Rejected: fewer mounts. What the initrd needs, `/sysroot`, `nix`, `persist`, `run`, the image of `/etc`, `/var/lib/nixos`,
   `/var/log`, `/etc`, `machine-id`, is past five by itself.
+- Rejected: in the running system five readings for each tenth of a second. The wait after the initrd goes, 0.01 s and not 0.7 to 0.9, but
+  it holds `/etc/subgid` and `/etc/subuid` alone, for which nobody waits: the first command after a restart does not move, +0.3 and
+  -0.2 s (CI, two pairs).
