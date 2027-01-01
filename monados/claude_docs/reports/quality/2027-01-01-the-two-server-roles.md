@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Summary
 
 - Of 534 faults seeded, a unit test sees 336, a machine alone 62, other checks 11, **nobody 125**. Of these
-  88 are held in `main`, 5 by works still open, 10 do no harm, 22 are left.
+  92 are held in `main`, 1 by a work still open, 10 do no harm, 22 are left.
 - Two causes: a shared setting compared on the workstation alone; a cloud assumed from the home.
 - 100 of 130 promises are held.
 - Worth the most: what the roles share on each (in), each program called in its `PATH` (in), the cloud on a cloud machine.
@@ -92,14 +92,15 @@ Matrices in `proposals.csv`. Each is a two-way door, undone by a revert.
 - Nix's `layout.json` read by the test of `monad-disks`, each key by its place; the program goes on ignoring a new one.
 - Before, a key renamed on one side: green; after: red, tried on layouts written by hand. 120 lines, S.
 - Runner-up, a schema: one more file, no proof that both follow it.
-- Written: `test/the-layout-read-by-its-program`; eight keys that nobody read are gone.
+- In: #747; eight keys that nobody read are gone.
 
 ### 5. The tests of a server without the workstation
 
 - Five jobs hold the closure of a workstation, NVIDIA's driver too. 15 lines, S.
-- Before: setup and build, 317 s of `installer-repair`; after: read in its pull request, or dropped under a minute.
+- Before: setup and build, 201 to 317 s of each job; after: 168 to 242, some 75 s less, in one run and with the other cuts of the
+  day. Two of the five save under a minute.
 - Runner-up, as it is: nearer to the ISO, which `least` tries.
-- Written: `test/no-workstation-for-a-server`.
+- In: #748.
 
 ## Next
 
@@ -336,7 +337,7 @@ Three minor findings left out.
 | 7 | Accepted: the option is in the matrix, the flag in the text | `out/minute/report.md`, row 8 | `held:` `.claude/skills/qa-analizza/SKILL.md`, "Phase 5" |
 | 8 | Accepted: each named with its state | "Measures" | `work:` the request of this run |
 | 9 | Accepted: both are in "To decide" | ADR 0054, "Revisit when" | `held:` `.claude/skills/revisiona/checklist.md` |
-| 10 | Accepted: 88 in `main`, with S1 of A8 and the two that the benchmark of each role at rest holds; 5 by #605, #702 and #708 | `survivors.csv` | `work:` the count |
+| 10 | Accepted: 88 in `main`, with S1 of A8 and the two that the benchmark of each role at rest holds; 5 by works then open, #732, #702 and #708 | `survivors.csv` | `work:` the count |
 | 11 | Accepted: "refused there alone" | `health.go:193` | `work:` a word left out |
 
 ### Rebuttal
@@ -350,5 +351,5 @@ Read on 2027-01-01:
 - The repo; GitHub Actions and the ruleset of `main`, by `gh api`.
 - nixpkgs `0a961f2b` (its test driver); nix-unit 2.35.1; Go 1.27.5.
 - "Software Engineering at Google", chapters 11, 12, 14, 23, `abseil/abseil.github.io@e9e24835`.
-- Not verified: the trial of proposal 1; the seconds of proposal 5; #631 and #636, red on their last text; the faults only
+- Not verified: the trial of proposal 1; #631 and #636, red on their last text; the faults only
   read.

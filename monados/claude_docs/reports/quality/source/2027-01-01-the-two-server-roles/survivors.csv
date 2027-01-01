@@ -86,7 +86,7 @@ room,room36,cloud,any slice,100 MiB more,the same (S18 is of the cloud too),the 
 room,room37,both,nixpkgs or a default of NixOS that both machines take,100 MiB more on the plain machine too,"less memory, the aim of the work",the benchmark of each role at rest,read
 room,room39,cloud,modules/persistence or core,"/tmp in RAM, by useTmpfs",nothing is stopped for lack of memory (C17),#631,"run W, read for the groups roles and disks: no test names /tmp"
 room,room40,server,modules/disks/program/internal/sets/opening.go:76,"Bavail becomes Bfree, or the room 1<<30 changes",an old disk is read only with 1 GiB of the system free (options.nix:211),open,read
-room,room41,both,roles/benchmark/measures.py:190,the raise dropped,what the benchmark at rest finds past a limit stops the run,#605 (not in main),read
+room,room41,both,roles/benchmark/measures.py:190,the raise dropped,what the benchmark at rest finds past a limit stops the run,#732,read
 ssh,F01,server,modules/network/dns.nix:20,"DNSOverTLS only where the Internet answers (off on the wired server, 'saves 47 ms a name')",DNS over TLS always (modules/network.md; roles/server.nix cost row; user),#636,run
 ssh,F02,server,modules/network/time.nix:29,"minsources 1 on the wired server (fewer servers asked, fewer wakeups)",one operator alone never moves the clock (ADR 0207),#636,run
 ssh,F03,both,modules/ssh/login.nix:24,sshd after and requires network-online.target,"SSH answers after a restart with the router or the cable late (clients.md 'no router'; H3, S12)",#636,run
@@ -112,7 +112,7 @@ start,D13,server,modules/ssh/screen.nix:51,sshd with RequiresMountsFor = the fas
 start,H05,server,internal/sets/start.go doubt,machine.out left out,the same,none: no harm today,run
 start,H06,server,internal/sets/start.go until,"with the clock late, the disks not yet written down are not named",a restart waits for each reason it has (start.md),open,run
 wayback,W01,both,"modules/boot/program/cmd/monad-guard/guard.go:26,28","interval 20 s, brisk held at 100 ms (fewer wakeups)","the guard sees what runs each second, and each 100 ms in a switch (guard.md, The rule; S8)",#633,run
-wayback,W02,both,modules/boot/program/cmd/monad-guard/main.go:38,oom_score_adj 0,memory that runs out spares the guard and its switch (guard.md; way-back.md),#708 (not in main),read
+wayback,W02,both,modules/boot/program/cmd/monad-guard/main.go:38,oom_score_adj 0,memory that runs out spares the guard and its switch (guard.md; way-back.md),#708,read
 wayback,W03,both,modules/boot/program/cmd/monad-guard/main.go:191,"sync waited for, not in the background",forced restart when systemd does not (option minutes/wayBack; guard.md),open,run
 wayback,W04,both,modules/boot/program/cmd/monad-guard/main.go:73,become returns the error: the kernel panics,when the copy does not start the server does (guard.md),open,run
 wayback,W06,both,modules/boot/program/cmd/monad-boot/sessions.go:35,"timeout of systemctl, loginctl, busctl 1 s",a busy server can still confirm (S8),#633,run
@@ -122,5 +122,5 @@ wayback,W11,both,modules/nix/cleanup.nix:26,--keep-since 1h,versions of the last
 wayback,W12,cloud,modules/boot/server.nix:80,RuntimeWatchdogSec = 30s,no timer of ours restarts it (C13),#636,run
 wayback,W28,both,modules/boot/mirror.sh:442,30 s,a write waits 5 minutes for a start that aligns (guard.md),open,read
 wayback,W29,both,modules/boot/seal.sh:528,last sync dropped,a cut leaves no half trial,open,inferred
-wayback,W30,both,modules/boot/grub/server.cfg:203-205,not read back,a disk that does not take tried=1 starts no trial (ADR 0147),#708 (not in main),read
-wayback,W31,both,modules/boot/grub/server.cfg:199,over dropped,"ended on one disk, it never starts from another (ADR 0096, 0147)",#708 (not in main),read
+wayback,W30,both,modules/boot/grub/server.cfg:203-205,not read back,a disk that does not take tried=1 starts no trial (ADR 0147),#708,read
+wayback,W31,both,modules/boot/grub/server.cfg:199,over dropped,"ended on one disk, it never starts from another (ADR 0096, 0147)",#708,read
