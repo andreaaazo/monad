@@ -77,7 +77,7 @@ composition root; with them, how every Nix that does work is the pinned one.
   `git+file://<root>?dir=monados`: a file never added is an error on the PC too, with
   its name. `flake:check` and `test:unit` add `shallow=1`, as CI fetches the last commit only.
 - Each `git+file` of `scripts/` has `exportIgnore=1` (ADR 0159, a test): Nix reads what GitHub's
-  archive holds, without `../armorer/.ai-docs`; a needed file marked is an error, by name.
+  archive holds: not `../armorer/.ai-docs`, `claude_docs/`, `.claude/`; a needed file marked is an error.
 - `flake:check` has an empty store in memory, `dummy://?read-only=false`: the PC's never
   helps it.
 - `nix flake check` reads only the names of `legacyPackages`: `flake:check` evaluates each

@@ -9,12 +9,15 @@
   ...
 }:
 {
-  boot.swraid = {
-    enable = true;
-    mdadmConf = ''
-      AUTO -all
-      PROGRAM ${lib.getExe' pkgs.util-linux "logger"}
-    '';
+  boot = {
+    bcache.enable = false;
+    swraid = {
+      enable = true;
+      mdadmConf = ''
+        AUTO -all
+        PROGRAM ${lib.getExe' pkgs.util-linux "logger"}
+      '';
+    };
   };
 
   hardware = {

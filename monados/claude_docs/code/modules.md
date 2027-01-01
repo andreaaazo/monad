@@ -27,11 +27,11 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 | `folder/` | the folder's history |
 | `graphics/` | the drivers of the graphics cards |
 | `headless/` | nobody at the screen |
-| `health/` | what is wrong, told at the login |
+| `health/` | what is wrong, told at login |
 | `home/` | the settings and programs of the person |
 | `journal/` | a journal on the disk, with its limits |
 | `keyboard/` | the keyboard layout |
-| `memory/` | the compression of the memory |
+| `memory/` | the compression of memory |
 | `network/` | wired and Wi-Fi, DNS, time, firewall, TCP |
 | `nix/` | the cleanup of the store, flakes, the repo, the updates |
 | `persistence/` | what survives a reboot, the read-only `/etc` |
@@ -98,12 +98,12 @@ One for all (the user decided).
   | `network` | `ssh` |
   | `desktop`, `keyboard` | `home` |
   | `nix` | `disks`, `folder` |
-  | `disks` | `nix` |
+  | `disks` | `health`, `nix` |
   | `boot` | `nix` |
 
 - A slice asserts only what it breaks without, or does nothing without; the message names the option to turn on (the user decided, ADR 0068).
 - The rest, but a path, it uses while the other slice is on; its option's description
-  says what is lost, as `audio` and `nix` for `users`.
+  says what is lost, as `audio` for `users`.
 - Every machine uses persistence (the user decided): a slice that empties `/`, or breaks
   when a reboot loses its files, asserts `monad.persistence.enable`. One that only hands it
   folders, as `network`, does not.
@@ -112,7 +112,8 @@ One for all (the user decided).
   (`/persist/monad`).
 - A slice asserts the fact of NixOS it needs, not the slice that gives it:
   `persistence` that resolvconf is off, a time zone set and accounts immutable; `boot`
-  that the ESP is mounted; `nix` that GRUB is the boot loader; `health` that chrony runs.
+  that the ESP is mounted; `nix` that GRUB is the boot loader; `health` that
+  chrony runs with `rtcsync`.
 
 ## `modules/default.nix`
 

@@ -66,9 +66,8 @@ machines (the user decided, ADR 0075): no logic (principle 12). Here they are in
 - On an installed machine the switch is refused (`claude_docs/code/modules/users.md`), since
   nobody could log in: `/var/lib/nixos` keeps the old account on the uid 1000, so userborn
   1.0.1 makes no new one and locks the old one (trial), and `root` is locked.
-- `nh os boot` and `nixos-rebuild` set the profile before the check: their version enters
-  GRUB's menu at the next switch. An older one unlocks the account by its password file
-  (trial).
+- `nh os boot` sets the profile before the check: its version enters GRUB's menu at the next
+  switch. An older one unlocks the account by its password file (trial).
 
 ## vader
 

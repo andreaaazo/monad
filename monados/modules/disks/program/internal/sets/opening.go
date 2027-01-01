@@ -159,7 +159,7 @@ func (run *reading) closes(ctx context.Context) error {
 }
 
 func (host *Host) filled(ctx context.Context, held *volume) error {
-	said, readErr := host.Read(ctx, "", mapper, "status", held.name+replayed)
+	said, readErr := host.Read(ctx, "", mapper, reports, held.name+replayed)
 	if readErr == nil && !strings.Contains(said, "/") {
 		return fmt.Errorf("%w: %d MiB in %s", errFull, held.room/mebibyte, held.store)
 	}

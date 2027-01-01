@@ -65,7 +65,6 @@ let
   alone = server {
     disks = [ (nvme "a") ];
     fastStack = "md";
-    alone = true;
   };
 
   layoutOf =
@@ -79,8 +78,10 @@ let
       (hdd "large" "c")
       (hdd "none" "d")
     ];
-    partner = "/dev/disk/by-id/ata-b";
-    partnerSize = 2600;
+    partner = {
+      device = "/dev/disk/by-id/ata-b";
+      size = 2600;
+    };
     fastStack = "md";
   };
 

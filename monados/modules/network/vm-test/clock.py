@@ -15,10 +15,22 @@ ALONE = dt.timedelta(minutes=1)
 RETRIED = dt.timedelta(minutes=5)
 MENDED = dt.timedelta(minutes=2)
 NAMED = dt.timedelta(minutes=2)
+STEPPED = dt.timedelta(minutes=3)
+ASKED = dt.timedelta(seconds=10)
 RIGHT_SECONDS = 5
+HOUR = 3600
+STARTING = 3
+SLEWN = dt.timedelta(seconds=36)
+FORGED = 3
+STEPS = (
+    "journalctl --boot --unit=chronyd.service --output=cat"
+    " | grep --count 'was stepped by' || true"
+)
 HELD_MIB = 16
 NAME = "timeout 20 resolvectl query --legend=no any.example"
 STATES = "chronyc -c -N selectdata"
+ASKS = "chronyc burst 8/8"
+UPDATED = "chronyc -c tracking | cut --delimiter=, --fields=4"
 CONFIRMED = "timedatectl show --property=NTPSynchronized --value"
 HELD = (
     "awk '/^Pss_Anon:/ {print int($2 / 1024)}'"
@@ -94,8 +106,97 @@ def loses_the_time(server: QemuMachine, date: str) -> None:
     server.succeed("systemctl start chronyd.service")
 
 
+def behind(machine: QemuMachine, internet: QemuMachine) -> float:
+    right, found = (
+        float(each.succeed("date +%s.%N")) for each in (internet, machine)
+    )
+    return right - found
+
+
+def outlives_its_start(machine: QemuMachine) -> None:
+    updates: set[str] = set()
+    ends = time.monotonic() + STEPPED.total_seconds()
+    while len(updates) <= STARTING + 1:
+        if time.monotonic() > ends:
+            message = f"{machine.name} corrected its clock {len(updates)} times"
+            raise AssertionError(message)
+        machine.succeed(ASKS)
+        updates.add(machine.succeed(UPDATED).strip())
+        time.sleep(1)
+
+
+def moves_by_no_one_alone(
+    machines: list[QemuMachine], internet: QemuMachine, others: list[str]
+) -> None:
+    place(internet, "delete", others)
+    internet.succeed("date --set '+1 hour'")
+    for _ in range(ALONE // ASKED):
+        for machine in machines:
+            machine.succeed(ASKS)
+        time.sleep(ASKED.total_seconds())
+    for machine in machines:
+        if abs(lost := behind(machine, internet) - HOUR) > RIGHT_SECONDS:
+            message = f"one server alone moved {machine.name} by {-lost:.1f} s"
+            raise AssertionError(message)
+    place(internet, "add", others)
+
+
+def catches_up(
+    machine: QemuMachine, internet: QemuMachine, within: float = RIGHT_SECONDS
+) -> None:
+    ends = time.monotonic() + STEPPED.total_seconds()
+    while (left := abs(behind(machine, internet))) > within:
+        if time.monotonic() > ends:
+            message = f"{machine.name} is still {left:.1f} s off while it runs"
+            raise AssertionError(message)
+        machine.succeed(ASKS)
+        time.sleep(ASKED.total_seconds())
+
+
+def slews(machine: QemuMachine, internet: QemuMachine) -> None:
+    machine.wait_until_succeeds(
+        f"{ASKS}; sleep 10; {CONFIRMED} | grep --line-regexp no",
+        timeout=STEPPED,
+    )
+    before = behind(machine, internet)
+    time.sleep(SLEWN.total_seconds())
+    after = behind(machine, internet)
+    won = SLEWN.total_seconds() / 12
+    if after < HOUR / 2 or abs(before - after - won) > won / 2:
+        message = f"{machine.name} went from {before:.1f} to {after:.1f} s off"
+        raise AssertionError(message)
+
+
+def slews_what_a_delay_forges(
+    machine: QemuMachine, internet: QemuMachine
+) -> None:
+    before = int(machine.succeed(STEPS))
+    internet.succeed(f"date --set '+{FORGED} seconds'")
+    catches_up(machine, internet, within=1)
+    if (after := int(machine.succeed(STEPS))) != before:
+        message = f"{machine.name} stepped {after - before} times by {FORGED} s"
+        raise AssertionError(message)
+
+
+def loses_an_hour(
+    server: QemuMachine,
+    cloud: QemuMachine,
+    internet: QemuMachine,
+    others: list[str],
+) -> None:
+    for machine in (server, cloud):
+        outlives_its_start(machine)
+    slews_what_a_delay_forges(cloud, internet)
+    moves_by_no_one_alone([server, cloud], internet, others)
+    catches_up(cloud, internet)
+    slews(server, internet)
+    cloud.succeed("date --set '-1 hour'")
+    catches_up(cloud, internet)
+
+
 def main(
     server: QemuMachine,
+    cloud: QemuMachine,
     internet: QemuMachine,
     clocks: dict[str, list[str]],
     resolvers: list[str],
@@ -116,8 +217,13 @@ def main(
     moves_nothing_alone(server, alone)
 
     place(internet, "add", away)
+    cloud.start()
     mends(server, internet, RETRIED)
     holds_little(server)
+    mends(cloud, internet, RETRIED)
+
+    loses_an_hour(server, cloud, internet, away)
+    cloud.crash()
 
     place(internet, "delete", second)
     loses_the_time(server, "2001-01-01")

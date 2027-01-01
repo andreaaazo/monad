@@ -260,11 +260,10 @@ func (look *Look) trades(
 	if err != nil || len(names) > 0 && len(waits) > 0 {
 		return waits, err
 	}
-	stay, came, err := look.takes(ctx)
+	said, came, err := look.brings(ctx, waits)
 	if err != nil {
 		return nil, err
 	}
-	said := slices.Concat(waits, stay)
 	if len(said) > 0 || !same && !came && len(names) == 0 {
 		return said, nil
 	}
@@ -299,11 +298,20 @@ func (look *Look) weigh(
 }
 
 // whole weighs what the folder holds, and names what a build left there. Nothing is given of a
-// folder with what is no plain file.
+// folder with what is no plain file, or that no other device would take.
 func (look *Look) whole(ctx context.Context, tips *history.Tips) ([]notice.Notice, error) {
 	here, err := look.History.Here(ctx)
 	if errors.Is(err, history.ErrFile) {
 		return []notice.Notice{strange(err)}, nil
+	}
+	if err == nil {
+		err = look.History.Weigh(ctx, here)
+	}
+	if errors.Is(err, history.ErrMany) {
+		return []notice.Notice{{
+			Kind: notice.Refused, Text: "Nothing leaves the folder, nor comes: " + err.Error() +
+				". Take out of it what is not of your machines",
+		}}, nil
 	}
 	if err != nil {
 		return nil, err

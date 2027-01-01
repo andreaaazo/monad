@@ -9,7 +9,6 @@ import (
 	"cmp"
 	"context"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -36,16 +35,14 @@ const (
 		" goes on with it now"
 	unformatted = "the replace that gives %s its place stopped before the disk was formatted, " +
 		"and no start goes on with it: " + typing + " does"
+	noReplace   = "no disk can be replaced now"
 	noRoomAlone = "%w: %w: " + typing + " mounts it, and says how to make room"
 	ofReplace   = ": it enters with its replace, as system says"
 	silentPeer  = " gave no answer at the last start"
 	wakesTyped  = ", and starts once the replace that system names is typed"
 )
 
-var (
-	errGarbled = errors.New("what was written down of it does not read")
-	errUnnamed = errors.New("the kernel does not name the start partition of the new disk")
-)
+var errUnnamed = errors.New("the kernel does not name the start partition of the new disk")
 
 // takeover is what a replace writes down of itself, from before a set takes the new disk until it
 // ends well: the disk that it replaces, the new one, and the PARTUUID of its start partition, which
@@ -235,32 +232,89 @@ func (run *renewal) unwatched(ctx context.Context) error {
 	if waitErr := run.yields(ctx, run.layout); waitErr != nil {
 		return refuse("%v", waitErr)
 	}
-	var faults []string
-	for _, held := range run.parts {
-		if held.mount != "" && run.machine.mounted(held.mount) == nil {
-			faults = append(faults, run.atRest(held)...)
-		}
+
+	return run.machine.unwilling(run.dead, run.parts)
+}
+
+// Bars says what of the kernel keeps a replace that was cut from going on. It reads no disk and
+// starts no program, as it is asked each minute, for days while another disk is missing.
+func (host *Host) Bars(layout *Layout) error {
+	machine := look(host.Files, host.Namer)
+	machine.layout = layout
+	kept := machine.takeover(layout)
+	parts := machine.entering(layout, kept)
+	if parts == nil {
+		return nil
 	}
-	if run.machine.failure == nil && len(faults) > 0 {
-		return refuse("no disk can be replaced now:\n  %s", strings.Join(faults, listed))
+	if stayed := machine.stays(layout, kept.Old, kept.New); stayed != nil {
+		return stayed
+	}
+	var faults []string
+	for _, held := range parts {
+		faults = append(faults, machine.unfilled(held)...)
+	}
+	if machine.failure == nil && len(faults) > 0 {
+		return refuse(because, noReplace, strings.Join(faults, listed))
 	}
 
-	return run.machine.failure
+	if waits := machine.waiting(layout); waits != nil {
+		if machine.stopped(layout) != nil {
+			return nil
+		}
+
+		return refuse("%v", machine.says(layout, waits))
+	}
+
+	return machine.unwilling(kept.Old, parts)
+}
+
+// entering gives the parts of the new disk of a replace that a start goes on with, once it is open,
+// and none when only a try says how it stands: that alone opens the disk, or ends with the reason.
+func (machine *server) entering(layout *Layout, kept *takeover) []*part {
+	if machine.failure != nil || !kept.goes() || !kept.Failed.IsZero() {
+		return nil
+	}
+	held, parts, unfit := machine.owner(layout, kept.New)
+	if unfit != nil {
+		return nil
+	}
+	for name := range held.Open {
+		if machine.opened[name] == "" {
+			return nil
+		}
+	}
+
+	return parts
+}
+
+// unwilling says why nobody but a person starts the data at rest of these parts.
+func (machine *server) unwilling(dead string, parts []*part) error {
+	var faults []string
+	for _, held := range parts {
+		if held.mount != "" && machine.mounted(held.mount) == nil {
+			faults = append(faults, machine.atRest(dead, held)...)
+		}
+	}
+	if machine.failure == nil && len(faults) > 0 {
+		return refuse(because, noReplace, strings.Join(faults, listed))
+	}
+
+	return machine.failure
 }
 
 // atRest says why nobody but a person starts data that are at rest. A disk that only wants its
 // place back has nobody who typed anything, so its data are to be in use. An array that the start
 // left stopped is one that it could not judge.
-func (run *renewal) atRest(held *part) []string {
-	if run.dead == nobody {
+func (machine *server) atRest(dead string, held *part) []string {
+	if dead == nobody {
 		return []string{unmounted + held.mount}
 	}
-	faults := run.machine.members(held.peers, "", "", nil)
-	if held.array != "" && !run.machine.runs(held.array) {
+	faults := machine.members(held.peers, "", "", nil)
+	if held.array != "" && !machine.runs(held.array) {
 		faults = append(faults, held.array+" does not run")
 	}
 	for _, peer := range held.peers {
-		if run.machine.silent[peer.Disk] != "" {
+		if machine.silent[peer.Disk] != "" {
 			faults = append(faults, peer.Disk+silentPeer)
 		}
 	}
@@ -363,7 +417,8 @@ func (machine *server) startOf(held *disk) string {
 
 // replacing gives the disk that a replace which did not end brings in.
 func (machine *server) replacing(layout *Layout) string {
-	if kept := machine.takeover(layout); kept != nil && kept.void == nil {
+	if kept := machine.takeover(layout); kept != nil &&
+		(kept.void == nil || errors.Is(kept.void, errNewer)) {
 		return kept.New
 	}
 
@@ -413,9 +468,7 @@ func (machine *server) takeover(layout *Layout) *takeover {
 	kept := &takeover{
 		Failed: time.Time{}, void: nil, Beside: nil, Drawn: "", New: "", Old: "", Start: "",
 	}
-	if json.Unmarshal(said, kept) != nil {
-		kept.void = errGarbled
-
+	if kept.void = decode(said, kept); kept.void != nil {
 		return kept
 	}
 	if kept.Beside == nil {

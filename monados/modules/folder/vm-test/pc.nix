@@ -11,6 +11,7 @@
 number: more: { pkgs, ... }: {
   imports = [
     slices
+    ../../../tests/without-a-role.nix
     more
   ];
 
@@ -21,7 +22,11 @@ number: more: { pkgs, ... }: {
       clients = "anywhere";
       wifi = "saving";
     };
-    nix.enable = true;
+    nix = {
+      enable = true;
+      folder = true;
+      leftovers = true;
+    };
     persistence.enable = true;
     users = {
       enable = true;
@@ -33,26 +38,16 @@ number: more: { pkgs, ... }: {
     pkgs.gitMinimal
     pkgs.wireguard-tools
   ];
-  networking = {
-    interfaces = lib.mkForce { };
-    resolvconf.enable = false;
-  };
-  services = {
-    chrony.enable = lib.mkForce false;
-    userborn.enable = true;
-  };
+  networking.interfaces = lib.mkForce { };
+  services.chrony.enable = lib.mkForce false;
   systemd.network.networks."10-link" = {
     address = [ "192.0.2.${toString number}/24" ];
     gateway = [ far ];
     matchConfig.Name = "eth1";
   };
-  time.timeZone = "UTC";
-  users.users = {
-    root.hashedPassword = lib.mkForce null;
-    ${person} = {
-      hashedPasswordFile = lib.mkForce null;
-      password = "disko";
-    };
+  users.users.${person} = {
+    hashedPasswordFile = lib.mkForce null;
+    password = "disko";
   };
 
   virtualisation = {

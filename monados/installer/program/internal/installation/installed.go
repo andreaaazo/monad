@@ -130,9 +130,11 @@ func (todo *job) mount(ctx context.Context, options, device, target string) erro
 func (todo *job) closeDisk(ctx context.Context) error { return todo.closeFrom(ctx, 0) }
 
 func (todo *job) closeFrom(ctx context.Context, first int) error {
+	uncut := context.WithoutCancel(ctx)
 	var failure error
 	for _, closing := range slices.Backward(todo.opened[first:]) {
-		failure = errors.Join(failure, todo.programs.Run(ctx, closing[0], closing[1:]...))
+		_, closeErr := todo.programs.Read(uncut, "", closing[0], closing[1:]...)
+		failure = errors.Join(failure, closeErr)
 	}
 	todo.opened = todo.opened[:first]
 
