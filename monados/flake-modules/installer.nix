@@ -186,7 +186,9 @@ in
           inherit (config.packages) installer;
         };
 
-        installer = pkgs.callPackage ../installer/program { };
+        installer = pkgs.callPackage ../installer/program {
+          age = pkgs.callPackage ../modules/folder/age.nix { };
+        };
 
         iso = iso.config.system.build.image;
       };

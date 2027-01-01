@@ -3,7 +3,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
-  age,
   btrfs-progs,
   cryptsetup,
   folder ? "/run/monados-cloud",
@@ -23,7 +22,7 @@ in
 writeShellApplication {
   name = "cloud-server";
   runtimeInputs = [
-    age
+    installer.age
     btrfs-progs
     cryptsetup
     gnupg

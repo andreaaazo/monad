@@ -39,7 +39,6 @@ let
     pkgs.mkpasswd
     pkgs.nftables
     pkgs.nix
-    pkgs.nixfmt
     pkgs.nixos-enter
     pkgs.nixos-facter
     pkgs.openssh
@@ -141,7 +140,7 @@ pkgs.runCommand "test-programs" { } ''
   steps 'the ISO' 'The PC Does Not Find Its Disk' ${iso.system.path}/bin nh
 
   check 'the system in the memory of a cloud server' ${run} \
-    "$(path_of ${lib.getExe cloud-server}):${memory.system.path}/bin" git nixfmt \
+    "$(path_of ${lib.getExe cloud-server}):${memory.system.path}/bin" git \
     < <(words ${../installer/program})
 
   steps 'a server' 'Install a Server' ${server.system.path}/bin

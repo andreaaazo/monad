@@ -132,7 +132,6 @@ in
     ];
     expected = [
       "cpio"
-      "nixfmt"
       "openssh"
     ];
   };
@@ -189,7 +188,7 @@ in
     expr =
       lib.all (program: lib.hasInfix "-${program}-" packages.cloud-server.text)
         [
-          "age"
+          "age-without-plugins"
           "btrfs-progs"
           "cryptsetup"
           "gnupg"
@@ -208,6 +207,33 @@ in
       "util-linux"
     ];
     expected = [ ];
+  };
+
+  testLetsTheCopiesOfThePcComeCompressed = {
+    expr = config.services.openssh.settings.Compression or null;
+    expected = null;
+  };
+
+  testStartsFromAnInitrdWithoutTpmNorDrivers = {
+    expr = {
+      inherit (config.boot.initrd) availableKernelModules kernelModules;
+      tpm2 = config.boot.initrd.systemd.tpm2.enable;
+    };
+    expected = {
+      availableKernelModules = [
+        "autofs"
+        "efivarfs"
+        "erofs"
+        "loop"
+        "overlay"
+        "squashfs"
+      ];
+      kernelModules = [
+        "loop"
+        "overlay"
+      ];
+      tpm2 = false;
+    };
   };
 
   testTakesTheStaticAddressesThatTheCommandCarries = {
