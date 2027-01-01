@@ -250,14 +250,14 @@ func (history *History) Deleted(
 	change, file string,
 ) (deleted string, when time.Time, err error) {
 	told, err := history.git.Text(ctx,
-		logs, "-1", "--diff-filter=D", "--format=%H %aI", change, "--", file)
+		logs, "-1", "--diff-filter=D", "--format=%H %at", change, "--", file)
 	if err != nil || told == "" {
 		return "", when, err
 	}
-	deleted, moment, _ := strings.Cut(told, " ")
-	when, err = time.Parse(time.RFC3339, moment)
+	deleted, seconds, _ := strings.Cut(told, " ")
+	since, err := strconv.ParseInt(seconds, 10, 64)
 
-	return deleted, when, err
+	return deleted, time.Unix(since, 0), err
 }
 
 // Draft makes a change that this device does not sign, for itself alone. It has no time, so
@@ -389,15 +389,15 @@ func (history *History) Leave(ctx context.Context) error {
 	return history.move(ctx, "delete "+arriving)
 }
 
-// Strange is the first thing of a state that no Here gives, and why: it is no plain file, or has a
+// Strange is the first thing of a state that no Here gives, and why: it is no plain file, it has a
 // name
-// that Here leaves out, so that no look would show it.
+// that Here leaves out, so that no look would show it, or one that the disk does not take.
 func (history *History) Strange(ctx context.Context, state string) (file string, why, err error) {
-	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", state)
+	entries, err := history.entries(ctx, state)
 	if err != nil {
-		return "", nil, fmt.Errorf(unread, err)
+		return "", nil, err
 	}
-	for _, entry := range split(listed) {
+	for _, entry := range entries {
 		_, file, _ = strings.Cut(entry, "\t")
 		if !strings.HasPrefix(entry, "100") {
 			return file, ErrFile, nil
@@ -405,9 +405,49 @@ func (history *History) Strange(ctx context.Context, state string) (file string,
 		if IsLeft(file) {
 			return file, ErrLeft, nil
 		}
+		if isLong(filepath.Join(history.folder, file)) {
+			return file, ErrLong, nil
+		}
 	}
 
 	return "", nil, nil
+}
+
+// Weigh refuses a state that is far more than a folder, before anything else reads it: a small
+// change
+// may hold one of any size.
+func (history *History) Weigh(ctx context.Context, state string) error {
+	_, err := history.entries(ctx, state)
+
+	return err
+}
+
+// entries is each thing of a state, with its size, or ErrMany.
+func (history *History) entries(ctx context.Context, state string) ([]string, error) {
+	const files, all, room, size = 10_000, 256 << 20, 4 << 20, 3
+
+	git := *history.git
+	git.Ends, git.Most = true, room
+	listed, err := git.Output(ctx, nil, listTree, "-r", "-l", "-z", state)
+	if errors.Is(err, command.ErrMuch) {
+		return nil, ErrMany
+	}
+	if err != nil {
+		return nil, fmt.Errorf(unread, err)
+	}
+	entries, held := split(listed), 0
+	for _, entry := range entries {
+		meta, _, _ := strings.Cut(entry, "\t")
+		has, readErr := strconv.Atoi(strings.Fields(meta)[size])
+		if readErr == nil {
+			held += has
+		}
+	}
+	if len(entries) > files || held > all {
+		return nil, ErrMany
+	}
+
+	return entries, nil
 }
 
 // Moves is each file that differs between two states, those that go first.
@@ -797,4 +837,12 @@ func pairs(file string) (map[string]string, error) {
 	}
 
 	return kept, nil
+}
+
+// isLong says whether the disk takes no file of that name, or no draft beside it.
+func isLong(file string) bool {
+	return max(len(file), len(place.Beside(file))) > place.LongestPath ||
+		slices.ContainsFunc(strings.Split(file, "/"), func(part string) bool {
+			return len(part) > place.Longest
+		})
 }

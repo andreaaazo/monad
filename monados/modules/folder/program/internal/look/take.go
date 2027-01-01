@@ -10,7 +10,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"maps"
 	"slices"
 	"strings"
 
@@ -447,14 +446,16 @@ func (look *Look) takes(ctx context.Context) (stay []notice.Notice, came bool, e
 	if err != nil {
 		return nil, false, err
 	}
-	for _, name := range slices.Sorted(maps.Keys(tips)) {
+	for _, name := range look.inOrder(tips) {
 		said, took, takeErr := look.guarded(ctx, &taking{
 			from: name, some: max(1, look.Limits.Read/len(tips)), tip: tips[name],
 		})
-		if takeErr != nil {
+		stay, came = append(stay, said...), came || took
+		if one, isStay := errors.AsType[*stayError](takeErr); isStay {
+			stay = append(stay, one.notice)
+		} else if takeErr != nil {
 			return nil, false, takeErr
 		}
-		stay, came = append(stay, said...), came || took
 	}
 	known := came
 

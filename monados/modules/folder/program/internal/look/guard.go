@@ -6,10 +6,12 @@
 package look
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -164,7 +166,7 @@ func (look *Look) guarded(
 	}
 	news, err := look.isNew(ctx, tips, taking)
 	if err != nil {
-		return nil, false, err
+		return nil, false, wrong(ctx, taking.from, err)
 	}
 	if news {
 		note, noteErr := look.ended(visit(tips, taking))
@@ -180,21 +182,41 @@ func (look *Look) guarded(
 	}
 	exiled, err := look.exiled(ctx, taking)
 
-	return append(stay, exiled...), came, err
+	return append(stay, exiled...), came, wrong(ctx, taking.from, err)
 }
 
-// isNew says whether a device gave what the folder does not hold.
+// inOrder is the names of who gave something. One over which the last look ended goes after the
+// others:
+// what they say may be that it is out.
+func (look *Look) inOrder(tips map[string]string) []string {
+	note, err := os.ReadFile(filepath.Join(look.Run, dying))
+	isLast := func(name string) int {
+		if err == nil && strings.HasPrefix(string(note), name+" ") {
+			return 1
+		}
+
+		return 0
+	}
+
+	return slices.SortedFunc(maps.Keys(tips), func(one, other string) int {
+		return cmp.Or(cmp.Compare(isLast(one), isLast(other)), cmp.Compare(one, other))
+	})
+}
+
+// isNew says whether a device gave what the folder does not hold, which is then weighed.
 func (look *Look) isNew(
 	ctx context.Context,
 	tips *history.Tips,
 	taking *taking,
 ) (bool, error) {
-	if tips.Shared == "" {
-		return true, nil
+	if tips.Shared != "" {
+		held, err := look.History.Follows(ctx, tips.Shared, taking.tip)
+		if err != nil || held {
+			return false, err
+		}
 	}
-	held, err := look.History.Follows(ctx, tips.Shared, taking.tip)
 
-	return !held, err
+	return true, look.History.Weigh(ctx, taking.tip)
 }
 
 // little takes from a change over which a look ended only who is in, unless one ended even

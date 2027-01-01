@@ -9,6 +9,7 @@
 package place
 
 import (
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -20,6 +21,23 @@ const unwritten = "%s cannot be written: %w"
 
 // Draft is how the name of a file that is not whole yet begins.
 const Draft = ".monad-folder-"
+
+// Longest is how many bytes a disk takes in one name, and LongestPath in a whole one.
+const (
+	Longest     = 255
+	LongestPath = 4095
+)
+
+// Beside is where the new content of a file waits for its place: a name of its own, that every disk
+// which takes the one of the file takes too.
+func Beside(file string) string {
+	name := Draft + filepath.Base(file)
+	if len(name) > Longest {
+		name = Draft + fmt.Sprintf("%x", sha256.Sum256([]byte(name)))
+	}
+
+	return filepath.Join(filepath.Dir(file), name)
+}
 
 // Append adds some text to the end of a file, and waits until the disk has it.
 func Append(file, text string) error {
