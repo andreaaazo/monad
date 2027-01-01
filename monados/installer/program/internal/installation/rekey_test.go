@@ -22,6 +22,57 @@ const onStick = "/dev/disk/by-partuuid/" + stickNumber
 // slots are the keys of the system, by the number of their slot.
 type slots map[string]string
 
+func TestRepairChangesNoKeyButOfTheOneStickWithItsName(t *testing.T) {
+	t.Parallel()
+
+	const (
+		before = "look for the stick of the key: "
+		later  = "give the stick a new key: "
+		two    = "two sticks have the name of the key of this server: leave the one that stays in" +
+			" it, and unplug the other. The one left gets the new key, and the other opens the" +
+			" disks in use no more\n"
+	)
+	plugs := func(server *owned) { server.fake.answers["blkid"] = "/dev/sdb1\n/dev/sdd1\n" }
+	for name, trial := range map[string]struct {
+		change func(server *owned)
+		want   string
+	}{
+		"two from the start": {plugs, before + two + unrepaired},
+		"two, and the one that udev links does not read": {func(server *owned) {
+			plugs(server)
+			server.fake.refusing = "if=" + onStick
+		}, before + two + unrepaired},
+		"a second one while the system is written": {
+			whileWritten(plugs), later + two + halfRepaired,
+		},
+		"none any more": {
+			whileWritten(func(server *owned) {
+				server.fake.refusing, server.fake.failure = "blkid", exitError(noneNamed)
+			}), later + "the stick of the key is out: plug it in again\n" + halfRepaired,
+		},
+	} {
+		server := losing(t, func(server *owned) {
+			server.unplug()
+			trial.change(server)
+		})
+		held := slots{"0": "the lost key", "1": recovery}
+		if fmt.Sprint(server.failure) != trial.want || !maps.Equal(server.fake.slots, held) ||
+			server.ranOne(writeKeyRun+"of=") ||
+			server.hasPassword() != strings.HasPrefix(trial.want, later) {
+			t.Errorf("%s: Repair() = %v, with the keys %q", name, server.failure, server.fake.slots)
+		}
+		server.attempt.checkClosed(t)
+	}
+
+	untold := losing(t, func(server *owned) {
+		server.unplug()
+		server.fake.failing = "blkid"
+	})
+	if !errors.Is(untold.failure, errProgram) || untold.hasPassword() {
+		t.Errorf("nothing says which sticks have the name, and Repair() = %v", untold.failure)
+	}
+}
+
 func TestRepairGivesTheStickANewKeyWhenADiskIsOut(t *testing.T) {
 	t.Parallel()
 
@@ -38,7 +89,7 @@ func TestRepairGivesTheStickANewKeyWhenADiskIsOut(t *testing.T) {
 				" --system /system --no-root-password --no-channel-copy",
 			server.verifies("/boot/esp-0", "monados/a/parameters"),
 			"cryptsetup luksAddKey --batch-mode --key-file - /dev/md/system " + file,
-			writeKeyRun + "of=" + onStick + " iflag=fullblock conv=fsync",
+			writeKeyRun + "of=" + onStick + " iflag=fullblock conv=nocreat,fsync",
 			writeKeyRun + "if=" + onStick + " iflag=direct",
 			"cryptsetup luksDump --dump-json-metadata /dev/md/system",
 			"cryptsetup luksKillSlot --batch-mode --key-file - /dev/md/system 0",
@@ -58,6 +109,11 @@ func TestRepairLeavesTheStickAsItIs(t *testing.T) {
 		server.unplug()
 		server.fake.refusing = "if=" + onStick
 	}
+	changes["no stick has its name"] = func(server *owned) {
+		server.unplug()
+		server.fake.refusing, server.fake.failure = "blkid", exitError(noneNamed)
+		server.fake.isOut = true
+	}
 	for name, change := range changes {
 		server := losing(t, change)
 		held := slots{"0": "the lost key", "1": recovery}
@@ -69,7 +125,8 @@ func TestRepairLeavesTheStickAsItIs(t *testing.T) {
 here, or does not read, so it gets no new key, and that disk can start alone with it: never start
 the server from it alone. It takes this version once it is back beside the others.
 Type repair`)
-		if isTold != (name == "the stick is not here") {
+		isOut := name == "the stick is not here" || name == "no stick has its name"
+		if isTold != isOut {
 			t.Errorf("%s, and Repair() says %q", name, server.human.said)
 		}
 		if name != "no key leaves" && !server.ranOne(enterMenu) {
@@ -113,6 +170,28 @@ func TestRepairWritesAgainAStickThatHoldsHalfAKey(t *testing.T) {
 	}
 
 	server.fake.key, server.fake.loses = "half a key", false
+	again := installer(server.fake, server.human, server.paths).Repair(t.Context(), "trial")
+	if again != nil {
+		t.Fatal(again)
+	}
+	server.checkRekeyed(t)
+}
+
+func TestRepairKeepsEachKeyWhenTheStickIsPulledOutBeforeItsNewOne(t *testing.T) {
+	t.Parallel()
+
+	server := losing(t, func(server *owned) {
+		server.unplug()
+		server.fake.watch = func(run string) {
+			server.fake.isOut = server.fake.isOut || strings.Contains(run, "luksAddKey")
+		}
+	})
+	if !errors.Is(server.failure, errProgram) || len(server.fake.slots) != 3 {
+		t.Errorf("Repair() = %v, with %d keys", server.failure, len(server.fake.slots))
+	}
+	server.checkStillOpens(t, "the stick is pulled out")
+
+	server.fake.isOut, server.fake.watch = false, nil
 	again := installer(server.fake, server.human, server.paths).Repair(t.Context(), "trial")
 	if again != nil {
 		t.Fatal(again)
@@ -232,4 +311,14 @@ func cutAt(t *testing.T, turn int) (cut *owned, stopped string) {
 	})
 
 	return cut, stopped
+}
+
+func whileWritten(change func(server *owned)) func(server *owned) {
+	return func(server *owned) {
+		server.fake.watch = func(run string) {
+			if strings.HasPrefix(run, "nixos-install") {
+				change(server)
+			}
+		}
+	}
 }

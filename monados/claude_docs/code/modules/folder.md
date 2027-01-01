@@ -9,36 +9,38 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 The history of `monad.nix.repository`, the owner's folder, so that their devices can keep it alike (ADR 0234). The design:
 `claude_docs/reports/designs/2026-12-31-the-folder-kept-alike.md`.
 
-Parts, in `claude_docs/code/modules/folder/`: `program.md`, what a look does; `joining.md`, what it takes from another device; `meet.md`,
-how two devices meet; `carry.md`, how a server carries the folder; `let-in.md`, how a new one comes in; `put-out.md`, how one goes out;
-`builds.md`, why none takes the builds of another; `terminal.md`; `stick.md`; `restore.md`.
+Parts, in `claude_docs/code/modules/folder/`: `program.md`, what a look does; `joining.md`, what it takes from another device; `arriving.md`,
+how that gets in; `choosing.md`, what it asks; `meet.md`, how two devices meet; `carry.md`, how a server carries the folder; `let-in.md`, how
+a new one comes in; `put-out.md`, how one goes out; `builds.md`, why none takes the builds of another; `terminal.md`; `stick.md`; `restore.md`.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
-| `options.nix` | the switch; the read-only places of the key and of the state |
-| `key.nix` | the key of the device, and the agent that signs with it |
-| `look.nix` | the look: its unit, when it starts, its settings, the assertions |
+| `options.nix` | the switch; the read-only places of key and state |
+| `key.nix` | the device's key, the agent that signs |
+| `look.nix` | the look: unit, start, settings, assertions |
 | `terminal.nix`, `terminal-test.nix` | what each new terminal says |
-| `tunnel-key.nix`, `meet.nix`, `wire.nix` | how it meets the other devices |
-| `enter.nix`, `guest.nix` | the command of the owner, and how a new device comes in |
+| `tunnel-key.nix`, `meet.nix`, `wire.nix`, `devices.nix` | how it meets the other devices |
+| `enter.nix`, `guest.nix` | the owner's command, and how a new device comes in |
 | `confined.nix` | what no unit may do |
-| `program/` | the program |
+| `age.nix` | `age` and `age-keygen` alone, copied: nixpkgs has no smaller output |
+| `program/` | `program.md` |
 | `tests.nix`, `scripts-test.nix` | the unit tests |
-| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a look killed, a power cut; `folder-meet`, a stranger; `folder-let-in`, a new PC; `folder-put-out`, a lost one; `folder-carry`, a server |
+| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a look killed, a power cut; `folder-meet`, a stranger, a choice; `folder-let-in`, a new PC; `folder-put-out`, a lost one; `folder-carry`, a server |
 
 ## How it works
 
 - `monad.folder.enable`, on for the workstation alone: a server carries it sealed (`carry.md`).
 - `monad-folder.service` looks as the person, whose the folder is, each minute after the last one ended (`OnUnitInactiveSec`, which reads no
-  clock), and when `/nix/var/nix/profiles` changes, so that a change leaves at once after `nh os switch`.
+  clock), and at once after `nh os switch` or an answer of the owner.
 - **It never fails for systemd.** A unit in state `failed` makes the switch exit 4 (`switch-to-configuration-ng`), and nh then does not
   keep the new system (4.5.2, `nixos.rs`). So `ExecStart=-`, no limit of starts on units and sockets, `OOMPolicy=continue`, and nine minutes
   in the program inside the ten of the unit.
 - A switch stops no look (`restartIfChanged`), and a stop kills Nix but lets Git end (`KillMode=mixed`): its locks would stay.
-- It writes in the folder and in `/var/lib/monad-folder`, `0700`, kept through a reboot. It sees no home: what Nix fetches is in
+- It writes in the folder and in `/var/lib/monad-folder`, `0700`, kept through a reboot. What Nix fetches is in
   `/var/cache/monad-folder`, emptied at each start as the home is. The network is open, for the sources of a new lock.
+- **It sees only its folder, and changes no lock**: `sight.md`.
 - systemd makes its three folders, whose parents are root's; only the person follows a name inside.
 - 2 GiB at most, and only when the processor rests: a machine takes 630 MiB and 2.4 s, once the folder changed.
 - `RuntimeDirectoryPreserve`, or the mark of the first look after a start would go at each end, and with it the locks of a Git of the owner.

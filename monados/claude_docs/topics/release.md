@@ -59,7 +59,7 @@ Three speeds, so each new test has its place (the user decided):
   result. Rejected: one matrix for all the long tests.
 - Once it has measured, Measure checks out the latest `main` beside its commit, adds the run
   to the history there and hands on that file, since `main` can have got an entry during the
-  run (ADR 0073). A fault of these steps holds `stable` back, as one of the measure does.
+  run (ADR 0073); a red run too, marked (ADR 0264). A fault of these steps holds `stable` back.
 - Propose has a branch for each commit, `benchmarks/<name>-<commit>`: on one for each
   benchmark, the next result would replace one still open. One that cannot merge waits for
   the owner (`../CONTRIBUTING.md`).
@@ -227,7 +227,7 @@ Three speeds, so each new test has its place (the user decided):
   `stable`; a GitHub App that only writes checks, as the source of `monadOS Gate`; a check on
   each machine, before `nh os switch`, that `stable` is a signed release.
 - After 30 runs in a row with no slice red in monadOS alone, monadOS leaves the slices to
-  the CI of the same commit (the user decided, ADR 0188): 8 by 2026-12-31.
+  the CI of the same commit (the user decided, ADR 0188): 2 by 2027-01-01.
   `/devops-analizza` counts them, first by 2027-01-15.
 - GitHub promises a runner 14 GB of disk; the build and the test take about 20 (not
   verified).

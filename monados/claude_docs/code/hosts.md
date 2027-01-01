@@ -38,7 +38,8 @@ invented; the real ones live in the folder of their owner, in the same form (ADR
 - The person is in `people/` (`claude_docs/code/people.md`; ADR 0075).
 - `name` and `facter` follow from the folder (`claude_docs/code/flake-modules.md`).
 - A program never patches its text (principle 12): the installer rewrites it whole from
-  its value, through `lib.generators.toPretty` and nixfmt, keeping its license header: keys sorted, sets nested.
+  its value, through `lib.generators.toPretty`, keeping its license header: keys sorted, sets nested. It reads the
+  text back first, and writes none that says otherwise. No formatter: real ones are in a folder that none checks.
 - Reinstalling reuses the folder: the installer keeps `host.nix`, completes it, rewrites
   `facter.json`, and makes a new `key.pub`.
 

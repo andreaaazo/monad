@@ -7,6 +7,10 @@ let
   cfg = config.monad.network;
 
   clocks = lib.importJSON ./clocks.json;
+
+  authorities = "/etc/${
+    config.environment.etc."ssl/certs/ca-certificates.crt".target
+  }";
 in
 {
   config = lib.mkIf cfg.enable {
@@ -21,6 +25,10 @@ in
       enableMemoryLocking = false;
       enableNTS = true;
       enableRTCTrimming = false;
+      makestep = lib.mkIf cfg.hosted {
+        threshold = 4;
+        limit = -1;
+      };
       extraConfig = lib.concatLines (
         map (name: "pool ${name} iburst maxntsretry 10 maxsources 1 nts") (
           lib.attrNames clocks
@@ -28,6 +36,8 @@ in
         ++ [
           "minsources 2"
           "nocerttimecheck 1"
+          "nosystemcert"
+          "ntstrustedcerts ${authorities}"
           "rtcsync"
         ]
       );

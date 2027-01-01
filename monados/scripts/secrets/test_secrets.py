@@ -11,6 +11,7 @@ import shlex
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 import unittest
 from functools import cache
@@ -44,6 +45,44 @@ OTHER = """#!/usr/bin/env bash
 [[ " $* " == *' build '* ]] || exit 9
 exec '{nix}' "$@"
 """
+FINDMNT = """#!/usr/bin/env bash
+[[ $* == "--noheadings --nofsroot --output SOURCE,FSTYPE --target "* ]] ||
+  exit 9
+case ${!#} in
+  */stick/ | */folder-of-keys/) found=${STICK} ;;
+  *) found=${PC} ;;
+esac
+[[ -n ${found} ]] && echo "${found}"
+"""
+LSBLK = """#!/usr/bin/env bash
+case $* in
+  "--noheadings --inverse --list --output PATH,TYPE /dev/"*)
+    for part in "${@:6}"; do
+      echo "${part} crypt"
+      case ${part} in
+        /dev/a | /dev/b) printf '/dev/first disk\n/dev/second disk\n' ;;
+        /dev/c) echo "/dev/usb disk" ;;
+        /dev/n) echo "/dev/nameless disk" ;;
+        /dev/loop0) echo "/dev/loop0 loop" ;;
+        /dev/nbd0p1) echo "/dev/nbd0 disk" ;;
+        /dev/ram0 | /dev/zram1) echo "${part} disk" ;;
+        *) exit 1 ;;
+      esac
+    done
+    ;;
+  "--noheadings --nodeps --list --output PATH,MODEL,SIZE /dev/"*)
+    case ${*:6} in
+      "/dev/first /dev/second")
+        printf '/dev/first   A disk  1T\n/dev/second  A disk  1T\n'
+        ;;
+      /dev/usb) echo "/dev/usb     A stick 8G" ;;
+      *) exit 1 ;;
+    esac
+    ;;
+  *) exit 9 ;;
+esac
+"""
+DISKS = {"PC": "/dev/a btrfs", "STICK": "systemd-1 autofs\n/dev/c vfat"}
 UNPINNED = {
     "version": 2,
     "flakes": [
@@ -320,15 +359,18 @@ class SecretsTest(unittest.TestCase):
         others = self.work / "bin"
         others.mkdir()
         bootstrap = OTHER.format(nix=self.nix)
-        for name in ("age", "age-keygen", "jq", "nix", "sops", "sync"):
+        stands = {"findmnt": FINDMNT, "lsblk": LSBLK, "nix": bootstrap}
+        unused = ("age", "age-keygen", "cmp", "jq", "sops", "sync")
+        for name in (*stands, *unused):
             other = others / name
-            other.write_text(bootstrap if name == "nix" else "#!/bin/false\n")
+            other.write_text(stands.get(name, "#!/bin/false\n"))
             other.chmod(0o755)
         nobody = {
             name: value
             for name, value in os.environ.items()
             if not name.startswith("GIT_")
         } | {
+            **DISKS,
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
             "NIX_CONFIG_HOME": str(settings),
@@ -339,7 +381,9 @@ class SecretsTest(unittest.TestCase):
         settled.start()
         self.addCleanup(settled.stop)
         self.folder = Folder(self.work / "folder", start)
-        self.copies = (self.work / "pc.age", self.work / "stick.age")
+        self.stick = self.work / "stick"
+        self.stick.mkdir()
+        self.copies = (self.work / "pc.age", self.stick / "owner.age")
 
     def make_owner(self) -> str:
         status, said = self.folder.owner(*self.copies, answers=(TYPED,) * 3)
@@ -347,12 +391,14 @@ class SecretsTest(unittest.TestCase):
         return self.folder.owner_pub.read_text().strip()
 
     def files_beside(self) -> set[str]:
-        folders = (self.work, self.folder.owner_pub.parent)
+        folders = (self.work, self.stick, self.folder.owner_pub.parent)
         return {str(path) for folder in folders for path in folder.iterdir()}
 
 
 class OwnerTest(SecretsTest):
-    def traced(self, *options: str) -> tuple[int, str]:
+    def traced(
+        self, *options: str, answers: Iterable[str] = (TYPED,) * 3
+    ) -> tuple[int, str]:
         return in_terminal(
             pinned("strace^out") / "bin/strace",
             "--follow-forks",
@@ -361,7 +407,7 @@ class OwnerTest(SecretsTest):
             "owner",
             "alice",
             *self.copies,
-            answers=(TYPED,) * 3,
+            answers=answers,
             cwd=self.folder.path,
         )
 
@@ -385,10 +431,73 @@ class OwnerTest(SecretsTest):
         self.assertEqual(status, 0, said)
         self.assertIn(public, said)
 
+    def test_the_last_words_name_the_disks_of_each_copy(self) -> None:
+        status, said = self.folder.owner(*self.copies, answers=(TYPED,) * 3)
+        self.assertEqual(status, 0, said)
+        first, second = self.copies
+        disks = "/dev/first A disk 1T, /dev/second A disk 1T"
+        self.assertIn(f"  {first}, on {disks}\r\n", said)
+        self.assertIn(f"  {second}, on /dev/usb A stick 8G\r\n", said)
+
+    def test_a_copy_on_what_is_no_disk_has_its_source(self) -> None:
+        with mock.patch.dict(os.environ, {"PC": "rpool/home zfs"}):
+            status, said = self.folder.owner(*self.copies, answers=(TYPED,) * 3)
+        self.assertEqual(status, 0, said)
+        self.assertIn(f"  {self.copies[0]}, on rpool/home\r\n", said)
+
+    def test_two_copies_that_go_together_are_refused(self) -> None:
+        before = self.files_beside()
+        for name, source, status, why in (
+            ("STICK", DISKS["PC"], 73, "both copies are on one disk"),
+            ("STICK", "/dev/b vfat", 73, "both copies are on one disk"),
+            ("PC", "/dev/a:/dev/c bcachefs", 73, "both copies are on one"),
+            ("STICK", "/dev/c:/dev/a bcachefs", 73, "both copies are on one"),
+            ("STICK", "udev devtmpfs", 73, "a copy in the memory of this PC"),
+            ("STICK", "a ramfs", 73, "a copy in the memory of this PC"),
+            ("STICK", "tmpfs tmpfs", 73, "a copy in the memory of this PC"),
+            ("PC", "overlay overlay", 73, "a copy in the memory of this PC"),
+            ("STICK", "/dev/ram0 ext4", 73, "a copy in the memory of this PC"),
+            ("PC", "/dev/zram1 ext4", 73, "a copy in the memory of this PC"),
+            ("STICK", "/dev/loop0 ext4", 69, "no disk is below /dev/loop0"),
+            ("STICK", "/dev/nbd0p1 ext4", 69, "no disk is below /dev/nbd0p1"),
+            ("STICK", "/home/me/.keys fuse.gocryptfs", 69, "fuse.gocryptfs"),
+            ("STICK", "portal fuse.portal", 69, "of type fuse.portal"),
+            ("PC", "home virtiofs", 69, "of type virtiofs"),
+            ("STICK", "/dev/x vfat", 69, "does not tell which disk holds"),
+            ("STICK", "/dev/n vfat", 69, "lsblk, of util-linux, does not name"),
+            ("STICK", "", 69, "findmnt, of util-linux, does not tell the disk"),
+            ("PC", " tmpfs", 69, "findmnt, of util-linux, does not tell what"),
+        ):
+            with (
+                self.subTest(name, source=source),
+                mock.patch.dict(os.environ, {name: source}),
+            ):
+                ended, said = self.folder.owner(
+                    *self.copies, answers=(TYPED,) * 3
+                )
+                self.assertEqual(ended, status, said)
+                self.assertIn(why, said)
+                self.assertNotIn("nter passphrase", said)
+                self.assertEqual(self.files_beside(), before)
+        for first, second in (
+            ("rpool/home zfs", "rpool/keys zfs"),
+            ("nas:/home nfs", "me@nas:keys fuse.sshfs"),
+            ("//NAS/home smb3", "nas:/keys nfs4"),
+            ("//nas/home cifs", "//nas/keys cifs"),
+        ):
+            with (
+                self.subTest(first, second=second),
+                mock.patch.dict(os.environ, {"PC": first, "STICK": second}),
+            ):
+                ended, said = self.folder.owner(
+                    *self.copies, answers=(TYPED,) * 3
+                )
+                self.assertEqual(ended, 73, said)
+                self.assertIn("both copies are on one disk", said)
+
     def test_two_copies_named_from_the_folder_land_beside_it(self) -> None:
         elsewhere = self.work / "elsewhere"
-        for folder in (self.work, elsewhere / "folder"):
-            (folder / "stick").mkdir(parents=True)
+        (elsewhere / "folder/stick").mkdir(parents=True)
         copies = ("../pc.age", "../stick/pc.age")
         status, said = self.folder.secrets(
             "owner",
@@ -406,41 +515,102 @@ class OwnerTest(SecretsTest):
     ) -> None:
         trace = self.work / "trace"
         status, said = self.traced(
-            "--decode-fds=path",
-            "--trace=rename,renameat,renameat2,syncfs",
+            *("--decode-fds=path", "--string-limit=4096"),
+            "--trace=execve,fadvise64,rename,renameat,renameat2,syncfs",
             f"--output={trace}",
         )
         self.assertEqual(status, 0, said)
-        steps = []
-        draft = self.folder.owner_pub.with_name("draft")
-        for call in trace.read_text().splitlines():
-            renamed = re.search(r'\.owner\..*, "([^"]+)"', call)
-            synced = re.search(r"syncfs\(\d+<(.+)>\)\s+= 0$", call)
-            if renamed:
-                steps.append(("written", Path(renamed[1])))
-            if synced:
-                file = re.sub(r"/\.owner\.\w+$", "/draft", synced[1])
-                steps.append(("on disk", Path(file)))
+        steps = [
+            (step, file)
+            for call in trace.read_text().splitlines()
+            for step, pattern in (
+                ("written", r'rename.*/\.owner\..*, "([^"]+)"'),
+                ("on disk", r"syncfs\(\d+<(.+)>\)\s+= 0$"),
+                ("out of memory", r"fadvise64\(\d+<(.+)>, .*DONTNEED\)\s+= 0$"),
+                ("opened", r'execve\(.*"--decrypt", "--", "([^"]+)"'),
+                ("compared", r'execve\(.*/cmp", "--", "[^"]+", "([^"]+)"'),
+            )
+            for file in map(Path, re.findall(pattern, call))
+        ]
+        drafts = dict.fromkeys(
+            file for _, file in steps if file.name.startswith(".owner.")
+        )
+        first, second, public = drafts
+        self.assertEqual(
+            [self.work, self.stick, self.folder.owner_pub.parent],
+            [draft.parent for draft in drafts],
+        )
         self.assertEqual(
             steps,
             [
+                *(("on disk", first), ("out of memory", first)),
+                ("opened", first),
+                *(("on disk", second), ("out of memory", second)),
+                ("compared", second),
                 *(("written", copy) for copy in self.copies),
                 *(("on disk", copy) for copy in self.copies),
-                ("on disk", draft),
+                ("on disk", public),
                 ("written", self.folder.owner_pub),
             ],
         )
         self.assertIn("Unmount a stick before you pull it out", said)
 
     def test_a_copy_that_does_not_reach_its_disk_stops_it(self) -> None:
+        before = self.files_beside()
+        fails = ("--trace=syncfs", "--inject=syncfs:error=EIO")
+        for only, why, left in (
+            ((), "it did not reach its disk", ()),
+            (
+                (f"--trace-path={self.copies[1]}",),
+                "a copy did not reach its disk",
+                self.copies,
+            ),
+        ):
+            with self.subTest(why):
+                status, said = self.traced(*fails, *only, "--output=/dev/null")
+                self.assertEqual(status, 73, said)
+                self.assertIn(why, said)
+                self.assertEqual(
+                    self.files_beside(), before | set(map(str, left))
+                )
+
+    def test_a_copy_that_its_disk_changes_stops_it(self) -> None:
+        before = self.files_beside()
+
+        def changes() -> None:
+            full: list[Path] = []
+            end = time.monotonic() + LIMIT
+            while len(full) < len(self.copies) and time.monotonic() < end:
+                full += [
+                    file
+                    for file in (
+                        *self.work.glob(".owner.*"),
+                        *self.stick.glob(".owner.*"),
+                    )
+                    if file not in full and file.stat().st_size
+                ]
+                time.sleep(0.01)
+            held = full[1].read_bytes()
+            full[1].write_bytes(held[:-1] + bytes([held[-1] ^ 1]))
+
+        meanwhile = threading.Thread(target=changes)
+
+        def answers() -> Iterator[str]:
+            yield TYPED
+            yield TYPED
+            meanwhile.start()
+            yield TYPED
+
         status, said = self.traced(
             "--trace=syncfs",
-            "--inject=syncfs:error=EIO",
+            "--inject=syncfs:delay_enter=3000000:when=1",
             "--output=/dev/null",
+            answers=answers(),
         )
+        meanwhile.join()
         self.assertEqual(status, 73, said)
-        self.assertIn("a copy did not reach its disk", said)
-        self.assertFalse(self.folder.owner_pub.exists())
+        self.assertIn(f"does not give it back: {self.copies[1]}", said)
+        self.assertEqual(self.files_beside(), before)
 
     def test_a_second_run_keeps_every_byte(self) -> None:
         self.make_owner()
@@ -607,7 +777,7 @@ class SyncTest(SecretsTest):
         self.two = self.two.rename(self.folder.people / "bob/two.sops.json")
         status, said = self.folder.owner(
             copy,
-            self.work / "neighbour-2.age",
+            self.stick / "neighbour.age",
             answers=(TYPED,) * 3,
             person="bob",
         )
@@ -871,7 +1041,7 @@ class SyncTest(SecretsTest):
         other_pub = self.folder.owner_pub.read_bytes()
         self.folder.owner_pub.unlink()
         status, said = self.folder.owner(
-            other, self.work / "other-2.age", answers=(TYPED,) * 3
+            other, self.stick / "other.age", answers=(TYPED,) * 3
         )
         self.assertEqual(status, 0, said)
         self.folder.owner_pub.write_bytes(other_pub)

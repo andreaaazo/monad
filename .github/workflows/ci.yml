@@ -21,8 +21,9 @@ jobs:
       queue: max
     continue-on-error: true
     if: >-
-      ${{ !cancelled() && (success() || failure()) && (github.event_name ==
-      'push' || github.event.pull_request.user.type == 'Bot') }}
+      ${{ !cancelled() && (success() || failure() || contains(needs.*.result,
+      'cancelled')) && (github.event_name == 'push' ||
+      github.event.pull_request.user.type == 'Bot') }}
     name: Alert
     needs:
       - gate
@@ -51,6 +52,19 @@ jobs:
           green
         run: scripts/ci/alert
     timeout-minutes: 10
+  builds:
+    name: Test (builds)
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools and nix
+        uses: ./.github/actions/setup
+      - name: Run the builds that test
+        run: task test:unit:builds
+    timeout-minutes: 15
   check:
     name: Checks
     runs-on: ubuntu-26.04
@@ -88,18 +102,22 @@ jobs:
       - name: Check that the histories of the benchmarks lose no entry
         run: task history:check -- --since HEAD^
         working-directory: monados
+      - name: Check that no test in a machine waits for what is no longer said
+        run: task steps:words -- --since HEAD^
+        working-directory: monados
     timeout-minutes: 15
   gate:
     if: ${{ always() }}
     name: Gate
     needs:
+      - builds
       - check
       - commits
       - hosts
       - list
       - lock
       - nix
-      - programs
+      - python
       - slices
     runs-on: ubuntu-26.04
     steps:
@@ -203,8 +221,8 @@ jobs:
       - name: Run the tests in Nix, and those of armorer and of the tools
         run: task test:unit:nix
     timeout-minutes: 15
-  programs:
-    name: Test (programs)
+  python:
+    name: Test (Python)
     runs-on: ubuntu-26.04
     steps:
       - name: Check out the repository
@@ -213,8 +231,8 @@ jobs:
           persist-credentials: false
       - name: Set up the pinned tools and nix
         uses: ./.github/actions/setup
-      - name: Run the builds that test, and every test in Python
-        run: task test:unit:programs
+      - name: Run every test in Python
+        run: task test:unit:python
     timeout-minutes: 15
   slices:
     cache-mode: none

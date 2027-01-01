@@ -3,12 +3,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
-  age,
+  btrfs-progs,
   cryptsetup,
   folder ? "/run/monados-cloud",
   gnupg,
   installer,
   lib,
+  mdadm,
   mkpasswd,
   sbctl,
   writeShellApplication,
@@ -21,9 +22,11 @@ in
 writeShellApplication {
   name = "cloud-server";
   runtimeInputs = [
-    age
+    installer.age
+    btrfs-progs
     cryptsetup
     gnupg
+    mdadm
     mkpasswd
     sbctl
   ];
@@ -34,7 +37,7 @@ writeShellApplication {
       flock "$lock"
     fi
     if [[ ''${1:-} == store ]]; then
-      exec nix-daemon "''${@:2}"
+      exec nix-daemon --extra-substituters "auto?trusted=1" "''${@:2}"
     fi
     exec ${lib.getExe program} "$@"
   '';

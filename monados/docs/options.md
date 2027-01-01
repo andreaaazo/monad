@@ -128,7 +128,7 @@ one of “fast”, “saving”
 
 
 
-Whether to enable the start of the machine: GRUB, signed by keys of the machine kept under monad\.persistence\.root (so monad\.persistence must be on), with one firmware entry monadOS, which finds Windows on another disk while Secure Boot is off, then Plymouth, which asks for the passphrase of the disk\. On a server, by ` server `, the same signed GRUB on each disk, with no Plymouth\.
+Whether to enable the start of the machine: GRUB, signed by keys of the machine kept under monad\.persistence\.root (so monad\.persistence must be on), with one firmware entry monadOS, which finds Windows on another disk while Secure Boot is off, then Plymouth, which asks for the passphrase of the disk\. On a server, by ` server `, the same signed GRUB on each disk, with no Plymouth\. On every machine, no account but root can hold back a switch, and what a power cut or a full start partition left there, as ` FSCK0000.REC `, is deleted before the next one\.
 
 
 
@@ -240,7 +240,7 @@ unsigned integer, meaning >=0
 
 
 
-How many minutes a version may run with no switch writing it on a disk, as ` nh os test ` leaves it, and how many a switch may last\. Past them a process of the version that started, which no switch touches, takes the server back, as ` wayBack ` says\. It never does for the version that started: when that one is broken too, the server stays as it is\. Started from an older entry of the menu, switch to that version before you test another, or the newest comes back\. A switch writes for good the version that started and one written for good since\. It writes on trial one that runs while that process lives, asked by the ` sudo ` of a connection opened from another machine since it runs: type ` nh os test `, then ` nh os switch ` over a new connection, which ` --target-host ` opens by itself\. A root shell already open is refused\. A version on trial starts once, at the next restart, and the one before starts again after it: so type ` sudo systemctl reboot `, then, over a new connection and within these minutes, the ` sudo monad-boot confirm ` that you read as you enter, and it is written for good\. Not confirmed, or when its start does not end within these minutes, panics or loses its power, the version before is back with nobody there\. Only the start goes back, never the data: a service whose format the new version changed may not read what it finds\. Each step ends with the next command, who enters reads it until none is left, and ` sudo monad-boot status ` says it again\. ` nh os boot `, ` nh os rollback ` and ` nixos-rebuild switch ` are refused until it runs, and ` nh os boot --install-bootloader ` writes for good with no check\. A version that does not declare a disk in use is refused too, the one that started included, and the disk named: ` sudo monad-boot without <disk> ` lets the next one written lack it\. When the disks in use do not read, a switch says so and goes on\. A unit that fails with the new version, and did not before, is refused and named; one that failed before does not count, nor does a mount whose disk is missing\. From another machine ` nh ` still ends in error for both, though the version is written, unless you type ` --continue-on-activation-failure `\. ` journalctl --identifier=monad-guard ` says what it did\.
+How many minutes a version may run with no switch writing it on a disk, as ` nh os test ` leaves it, and how many a switch may last\. Past them a process of the version that started, which no switch touches, takes the server back, as ` wayBack ` says, once what a switch or a ` confirm ` is writing on the disks ends, or after as many minutes more\. It never does for the version that started: when that one is broken too, the server stays as it is\. Started from an older entry of the menu, switch to that version before you test another, or the newest comes back\. A switch writes for good the version that started and one written for good since\. It writes on trial one that runs while that process lives, asked by the ` sudo ` of a connection opened from another machine since it runs: type ` nh os test `, then ` nh os switch ` over a new connection, which ` --target-host ` opens by itself\. A root shell already open is refused\. A version on trial starts once, at the next restart, and the one before starts again after it: so type ` sudo systemctl reboot `, then, over a new connection and within these minutes, the ` sudo monad-boot confirm ` that you read as you enter, and it is written for good\. Not confirmed, or when its start does not end within these minutes, panics or loses its power, the version before is back with nobody there\. Only the start goes back, never the data: a service whose format the new version changed may not read what it finds\. Each step ends with the next command, who enters reads it until none is left, and ` sudo monad-boot status ` says it again\. ` nh os boot `, ` nh os rollback ` and ` nixos-rebuild switch ` are refused until it runs, and ` nh os boot --install-bootloader ` writes for good with no check\. A version that does not declare a disk in use is refused too, the one that started included, and the disk named: ` sudo monad-boot without <disk> ` lets the next one written lack it\. When the disks in use do not read, a switch says so and goes on\. A unit that fails with the new version, and did not before, is refused and named; one that failed before does not count, nor does a mount whose disk is missing\. From another machine ` nh ` still ends in error for both, though the version is written, unless you type ` --continue-on-activation-failure `\. ` journalctl --identifier=monad-guard ` says what it did\.
 
 
 
@@ -524,6 +524,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
 
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
+
 
 
 *Type:*
@@ -640,6 +642,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` data `: media, archives and backups, in ` data `\.
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
+
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
 
 
 
@@ -1066,7 +1070,7 @@ true
 
 
 
-Whether to enable the history of ` monad.nix.repository `, the folder of the owner’s machines and people, for the person of ` monad.users `\. Each minute the machine signs what changed there, with a key of its own, and keeps it in Git, with who, when and what: ` git log ` in the folder shows it, and ` git restore --source=<change> . ` brings a state back\. An edit for this machine enters the history once ` nh os switch ` keeps it, one for another machine after a minute\. The folder gets a ` .git ` file, and ` devices/<machine>.json ` with the public half of that key\. A private key in the folder stops it\. Each new terminal says what waits for the person, as an edit that needs ` nh os switch `\. A FAT or exFAT stick that ` nix run path:.#copy ` once made is copied again when it is plugged in\. ` sudo monad-folder let-in ` lets in another machine, on the same network, that an ISO of this folder installed: for some seconds it opens port 51821, in UDP, to who is on a network card of this machine, and it asks its owner to compare one identity on the two screens\. ` sudo monad-folder put-out <name> ` takes a device out of the folder on every machine, as a PC that is lost, a stick or a server: its file, its ` hosts/<name>/ ` and its key in ` sshKeys ` go, whose ` person.nix ` is written again without comments; then it takes the device off the readers of the secrets, with a copy of the key of their owner, and names each value to write anew\.
+Whether to enable the history of ` monad.nix.repository `, the folder of the owner’s machines and people, for the person of ` monad.users `\. Each minute the machine signs what changed there, with a key of its own, and keeps it in Git, with who, when and what: ` git log ` in the folder shows it, and ` git restore --source=<change> . ` brings a state back\. An edit for this machine enters the history once ` nh os switch ` keeps it, one for another machine after a minute\. The folder gets a ` .git ` file, and ` devices/<machine>.json ` with the public half of that key\. A private key in the folder stops it\. Each new terminal says what waits for the person, as an edit that needs ` nh os switch `\. A FAT or exFAT stick that ` nix run path:.#copy ` once made is copied again when it is plugged in\. ` sudo monad-folder let-in ` lets in another machine, on the same network, that an ISO of this folder installed: for some seconds it opens port 51821, in UDP, to who is on a network card of this machine, and it asks its owner to compare one identity on the two screens\. ` sudo monad-folder put-out <name> ` takes a device out of the folder on every machine, as a PC that is lost, a stick or a server: its file, its ` hosts/<name>/ ` and its key in ` sshKeys ` go, whose ` person.nix ` is written again without comments; it asks since which day someone else may have had it, names each file that changed since then, and waits for a yes; then it takes the device off the readers of the secrets, with a copy of the key of their owner, and names each value to write anew, and last it updates each server that the device could enter, where it was before that day\.
 
 
 
@@ -1519,7 +1523,7 @@ Host name: the name of its folder\.
 
 
 *Type:*
-string
+string matching the pattern \[a-z](\[a-z0-9-]{0,61}\[a-z0-9])?
 
 *Declared by:*
  - [contracts/host](../contracts/host)
@@ -1589,7 +1593,7 @@ attribute-tagged union with choices: cloud, server, workstation
 
 
 
-Server on a virtual machine of a provider, whole with ` disk ` and ` monad.host.user ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. The Internet reaches one port, 22, for the keys of ` monad.host.user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
+Server on a virtual machine of a provider, whole with ` disk ` and ` monad.host.user ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. When the provider stops it for a while its clock falls behind, and is right again in one step, by an estimate within half an hour: no time server alone can move it\. The Internet reaches one port, 22, for the keys of ` monad.host.user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
 
 
 
@@ -1631,15 +1635,20 @@ path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which ho
 
 Server at home, whole with ` disks ` and ` monad.host.user ` alone, whatever its hardware\. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
 
-What it costs beside a plain NixOS whose disks have the same encryption and copies, by ` docs/benchmarks/ `; each “up to” is the worst of the runs until December 2026, rounded:
+What it costs, and what each cost pays for\. How much is in ` docs/benchmarks/ `: a page shows one run of its benchmark, not the worst\.
 
- - The programs are written up to 60% slower: they take half the space\.
- - The programs are read up to 40% slower, a large file up to 15%; small reads and writes are up to 20% fewer in a second, small writes, each synced, up to 60%, and a small read alone waits up to twice as long; the processor works up to twice as much for the disks: a damaged block is repaired from its copy, and a disk joins with no new format\.
- - A large file is written up to 75% slower: no block is left half written\.
- - A name looked up after a silence takes 82 ms, not 35: nobody on the network reads it\.
- - A clock an hour off is right after 5 seconds, not 0\.3: nobody on the network can move it\.
+Beside a plain NixOS whose disks have the same encryption and copies (` disks-server.md `):
 
-At rest about 120 MiB more of memory stay in use, for the layers of the disks, the clock and what guards the start: on eight disks, beside a NixOS with SSH alone and no encryption\.
+ - Programs are written slower: they take less space\.
+ - Programs and large files are read slower, small reads and writes are fewer in a second, a small read alone waits longer, and the processor works more for the disks: a damaged block is repaired from its copy, and a disk joins with no new format\.
+ - Large files are written slower: no block is left half written\.
+
+Beside a plain NixOS (` network.md `):
+
+ - A name looked up after a silence takes longer: nobody on the network reads it\.
+ - A clock that is an hour off takes longer to be right, hours when it went wrong while the server ran: no time server alone can move it, and whoever passes for two moves it slowly once the server runs\.
+
+At rest, a server of eight disks keeps more memory in use than a NixOS with SSH alone on one disk, with no encryption and no copy (` server.md `): it holds the layers of the disks, the clock and what guards the start\.
 
 
 
@@ -1980,6 +1989,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
 
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
+
 
 
 *Type:*
@@ -2057,6 +2068,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
 
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
+
 
 
 *Type:*
@@ -2119,7 +2132,7 @@ string matching the pattern \[a-z]{2,}
 
 
 
-What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\. Not set, the Wi-Fi is off\.
+What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\.
 
 
 
@@ -2365,7 +2378,7 @@ true
 
 
 
-Who gets an answer from the ports that the firewall opens, and from a ping: ` wired `, only a machine on a network that a cable of this one reaches, whatever its router lets through, and the Wi-Fi is off, since its way out would let the Internet in; ` anywhere `, the Internet too, and with no ` wifi ` the machine also takes the static addresses of ` /persist/etc/systemd/network/50-provider.network `, which the installer writes\. The console of the machine never depends on it\.
+Who gets an answer from the ports that the firewall opens, and from a ping: ` wired `, only a machine on a network that a cable of this one reaches, whatever its router lets through, and the Wi-Fi is off, since its way out would let the Internet in; ` anywhere `, the Internet too, and with no ` wifi ` the Wi-Fi is off and the machine also takes the static addresses of ` /persist/etc/systemd/network/50-provider.network `, which the installer writes\. The console of the machine never depends on it\.
 
 
 
@@ -2377,11 +2390,35 @@ one of “anywhere”, “wired”
 
 
 
+## monad\.network\.hosted
+
+
+
+Whether a host may stop this machine while it runs, as a provider does to a virtual one: its clock comes back behind by as long as the stop, and for some minutes still counts as right\. The hardware report says that a machine is virtual, never who may stop it\. With it, a clock more than four seconds off is right again in one step whenever two time servers agree\. The date then jumps under the programs that run, nearly always forward, and one that counts on a date that only goes on may be hurt\. Without it the date jumps only when the service starts; later an hour takes half a day\. Whoever holds the network and passes for two time servers, by their keys or by an authority that signs for both, moves the clock at a start, and with this at any time; one time server alone never does\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [modules/network/options\.nix](../modules/network/options.nix)
+
+
+
 ## monad\.network\.wifi
 
 
 
-What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\. Not set, the Wi-Fi is off\.
+What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\.
 
 
 
@@ -2453,7 +2490,7 @@ true
 
 
 
-Whether what no version of the system uses stays in the store after a power cut\. Without it, the first start after one, or after any other end with no shutdown, deletes all of it before Nix answers, what you built or downloaded by hand and never linked included: the cut may have left paths that Nix counts as good and that are gone or empty, and the next update would take them\. With a data disk out, or a version of the system not whole, nothing is deleted and the service ` nix-leftovers ` fails\. Nix answers all the same\.
+Whether what no version of the system uses stays in the store after a power cut\. Without it, the first start after one, or after any other end with no shutdown, deletes all of it before Nix answers, what you built or downloaded by hand and never linked included: the cut may have left paths that Nix counts as good and that are gone or empty, and the next update would take them\. With a data disk out, or a version of the system not whole, nothing is deleted and the service ` nix-leftovers ` fails; the weekly cleanup is skipped until the first week after a start where it ends well\. Nix answers all the same\. Each week only old versions of the system lose their place, not a ` result ` link nor another profile, root’s too; then what nothing keeps is deleted\.
 
 
 
@@ -2888,12 +2925,12 @@ true
 
 
 
-Directories that survive a reboot, bound from the same path under ` monad.persistence.root `, which is ` noexec `, ` nosuid ` and ` nodev `: a directory that holds programs needs a file system of its own\.
+Directories that survive a reboot, outside the homes, bound from the same path under ` monad.persistence.root `, which is ` noexec `, ` nosuid ` and ` nodev `: a directory that holds programs needs a file system of its own\.
 
 
 
 *Type:*
-list of absolute path not in the Nix store
+list of absolute path in its shortest form, not in the Nix store
 
 
 
@@ -2922,12 +2959,12 @@ list of absolute path not in the Nix store
 
 
 
-Files that survive a reboot, bound from the same path under ` monad.persistence.root `\.
+Files that survive a reboot, outside the homes, bound from the same path under ` monad.persistence.root `\.
 
 
 
 *Type:*
-list of absolute path not in the Nix store
+list of absolute path in its shortest form, not in the Nix store
 
 
 
@@ -2951,7 +2988,7 @@ Where the persistent file system is mounted, in the initrd\. The disk layout mou
 
 
 *Type:*
-absolute path not in the Nix store *(read only)*
+absolute path in its shortest form, not in the Nix store *(read only)*
 
 
 
@@ -2970,7 +3007,7 @@ absolute path not in the Nix store *(read only)*
 
 
 
-By login name, what survives a reboot in the home of each user, bound from the same path under ` monad.persistence.root ` and owned by the user\. The rest of the home is lost at every reboot\.
+By login name, what survives a reboot in the home of each user, bound from the same path under ` monad.persistence.root ` and owned by the user\. What holds them there belongs to root, who alone opens it\. The rest of the home is lost at every reboot\.
 
 
 
@@ -3008,7 +3045,7 @@ attribute set of (submodule)
 
 
 
-Directories of the home that survive a reboot, relative to it\.
+Directories of the home that survive a reboot, relative to it, none inside another\.
 
 
 

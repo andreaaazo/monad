@@ -22,7 +22,7 @@ let
   make = pkgs.writeShellApplication {
     name = "monad-folder-opens";
     runtimeInputs = [
-      pkgs.age
+      (pkgs.callPackage ./age.nix { })
       pkgs.coreutils
     ];
     text = ''
@@ -62,26 +62,30 @@ in
             cfg.state
             nix.repository
           ];
-          serviceConfig = import ./confined.nix // {
-            CapabilityBoundingSet = [ "" ];
-            ExecStart = "-${lib.getExe' program "monad-folder"} /etc/monad-folder.json carry";
-            KillMode = "mixed";
-            MemoryMax = "2G";
-            OOMPolicy = "continue";
-            OpenFile = "${key}:opens:read-only,graceful";
-            ReadWritePaths = [ (dirOf asked) ];
-            RestrictAddressFamilies = [
-              "AF_INET"
-              "AF_INET6"
-              "AF_NETLINK"
-              "AF_UNIX"
-            ];
-            StateDirectory = baseNameOf cfg.state;
-            StateDirectoryMode = "0700";
-            TimeoutStartSec = "10min";
-            Type = "oneshot";
-            User = users.name;
-          };
+          serviceConfig =
+            import ./confined.nix
+            // import ./sight.nix { inherit (config) monad; }
+            // {
+              BindReadOnlyPaths = [ nix.repository ];
+              CapabilityBoundingSet = [ "" ];
+              ExecStart = "-${lib.getExe' program "monad-folder"} /etc/monad-folder.json carry";
+              KillMode = "mixed";
+              MemoryMax = "2G";
+              OOMPolicy = "continue";
+              OpenFile = "${key}:opens:read-only,graceful";
+              ReadWritePaths = [ (dirOf asked) ];
+              RestrictAddressFamilies = [
+                "AF_INET"
+                "AF_INET6"
+                "AF_NETLINK"
+                "AF_UNIX"
+              ];
+              StateDirectory = baseNameOf cfg.state;
+              StateDirectoryMode = "0700";
+              TimeoutStartSec = "10min";
+              Type = "oneshot";
+              User = users.name;
+            };
         };
 
         monad-folder = {

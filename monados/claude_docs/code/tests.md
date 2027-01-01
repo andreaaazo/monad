@@ -6,30 +6,32 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # tests
 
-Those in virtual machines: `claude_docs/code/tests/vm.md`.
+Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
-| `builds.nix` | a script runs each `test-*`; each Go module is tested whole, shuffled, by one |
-| `default.nix` | builds a machine, or one per role; lists each `tests.nix` and `tests/` |
+| `builds.nix`, `builds-test.nix` | what `test:unit` builds, six longest first; a `*-test.nix` in no list, or a Go module no build tests whole, is red |
+| `default.nix` | builds a machine, or one per role; `files`: each `tests.nix` and `tests/` |
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
-| `template.nix` | a folder's flake: what it gives |
+| `template.nix`, `test_template.py` | a folder's flake: what it gives |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
-| `copies-test.nix` | each reduced copy of the repo that a test evaluates in a machine holds what it needs |
+| `copies-test.nix` | each reduced copy of the repo for a machine holds what it needs |
 | `evaluated.nix` | `flake:check`'s tests alone, by `nodes.nix`'s rules |
 | `machine.nix` | where `machine` writes its kind, through nixpkgs |
 | `invented.nix` | nobody real (`claude_docs/code/hosts.md`) |
+| `imports.nix` | outside `flake-modules/`, four production `.nix` reach another part or their tests |
 | `keys.nix` | what may weaken a key (ADR 0143) |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
+| `programs-test.nix` | each program that ours call, or `installer/README.md` types, is there |
 | `pieces.nix` | each piece of a test is listed; its steps, each name once: `scripts/test/test_slice.py` |
-| `sizes.*`, `sizes-test.nix` | what a host may weigh, by its role (`claude_docs/code/tests/vm.md`) |
+| `sizes.*`, `sizes-test.nix` | what a host may weigh, by its role (`claude_docs/code/tests/size.md`) |
 | `typed.py`, `typed.exp` | who types a README's commands (`claude_docs/code/modules/boot/remote.md`), or enters a server |
 | `greetings.py`, `greetings-test.nix` | a login whose greeting dies (`claude_docs/code/modules/login.md`) |
 | `limited.nix`, `limited-test.nix`, `limits.nix`, `jobs.json` | the limit of each test in a machine: `claude_docs/code/tests/limits.md` |
-| `python.nix`, `python-test.nix` | a driver's Python files, types checked, a wrong one refused; `test_slice.py`: none missing |
+| `python.nix`, `python-test.nix` | a driver's Python files, types checked; `steps:check` does it with no machine |
 
 - A part's tests live beside it: `tests.nix` or `tests/`, `*-test.nix` with its `*-test/`, `*_test.go`,
   `test_*.py`.
@@ -46,35 +48,34 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 ## Unit tests
 
 - `scripts/test/unit` runs each tracked `test_*.py` but those marked `-check`, `test_refusals.py`,
-  TOML's and those of `../tools/maps/`, builds `BUILDS`, longest first, nix-unit
-  on pieces of `lib.tests` (ADR 0149), four parts at once (ADR 0114).
-- When a piece fails, each Nix test that did not pass runs again once, alone, within 2 GB: a red is
-  one test by itself, wrong or too large (ADR 0179). One that reads whole VMs takes from each
+  TOML's and those of `../tools/maps/`, builds `lib.builds`, nix-unit
+  on pieces of `lib.tests` (ADR 0149), four at once (ADR 0114).
+- A new `*-test.nix` goes in `builds` of `flake-modules/`, with its fault, or in `files` of `tests/default.nix`;
+  a broken one hides no other.
+- When a piece fails, each Nix test not passed runs again once, alone, within 2 GB: a red is
+  one test, wrong or too large (ADR 0179). One that reads whole VMs takes from each
   what it compares, with `deepSeq`, and lets it go: `vms` of `core/tests.nix`.
-- A Python test finds in PATH the `TOOLS` of `flake.lock`, the machine's mise and `nix`, and nothing
-  else (ADR 0182): another is red until listed.
-- `../scripts/ci/test_install_mise.py` runs twice, the second time with the machine's curl,
-  `MACHINE_CURL`: before 8.16.0 it is red in CI, and skipped on a PC, which says the version.
-- CI runs it as two jobs, `test:unit:nix` and `test:unit:programs` (ADR 0175); the PC, whole.
-- The Go tests of a program run once, shuffled, in its `test-*` build, with the Go that
-  compiles it. An unchanged one is not tested again on the PC. By hand, with mise's
-  Go: `../tools/checks/scripts/go/test <folder>`.
+- A Python test finds in PATH only the `TOOLS` of `flake.lock`, the machine's mise and `nix` (ADR 0182).
+- `../scripts/ci/test_install_mise.py` runs twice, once with the machine's curl,
+  `MACHINE_CURL`: before 8.16.0 red in CI, skipped on a PC.
+- CI: three jobs, `test:unit:{builds,nix,python}` (ADR 0249).
+- The Go tests of a program run shuffled, in its `test-*` build, with the Go that
+  compiles it. By hand: `../tools/checks/scripts/go/test <folder>`.
 - One that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore`.
 - `scripts/secrets/`'s types into its own terminal (ADR 0050).
 - A wait is tried on a clock that counts its looks from past every limit (`count(1000).__next__`): from 0, a deadline
-  that forgets now is green; on a short real limit, a process that stops is red with the right code (trial).
+  that forgets now is green; on a short real limit, a stop is red too.
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
-- A Go test that runs a program it wrote is never parallel (`t.Setenv` or
+- A Go test that runs what it wrote is never parallel (`t.Setenv`,
   `//nolint:paralleltest`): another's fork holds it open (golang/go#22315). Unchecked.
 - Four read a pinned source, TLP's, sbctl's, facter's, Linux's, never a module
   (the user decided, ADR 0017, 0107).
 - A refusal: by message. No test of what NixOS does, nor of a setting word for word, unless an
   owner's decision breaks in silence (the user decided).
 - Rejected: `lib.runTests`; a saved layout; coverage.
-- The machine: `tests/{host,server,cloud,person}.nix` and the test's report, not
-  `hosts/` or `people/`.
+- The machine: those of `tests/`, never `hosts/` or `people/`; what roles share, on each (`onEachRole`).
 - No `virtualisation` in the report is neither real, `none`, nor virtual, `kvm` (the user
   decided).
 - `evaluate` returns the toplevel's `type`: assertions only.

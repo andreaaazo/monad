@@ -37,7 +37,7 @@ let
       erofs-utils
       inputs
       installShellFiles
-      (lib.getBin jq)
+      jq.dev
       libcap-text-verifier
       makeShellWrapper
       python3
@@ -162,6 +162,8 @@ let
         chmod u+w "$out/lzma_decompress.img"
         printf "\353\376" | dd of="$out/lzma_decompress.img" conv=notrunc'
   '';
+
+  device = hostPkgs.writeText "desk.json" (builtins.toJSON (import ./device.nix));
 
   person = hostPkgs.writeText "person.nix" (
     lib.generators.toPretty { } { inherit (alice) sshKeys; }
@@ -317,6 +319,7 @@ in
           lib.optional bios hanging
           ++ [
             cloud
+            device
             person
             reference.pkgs.nh
             repository
@@ -340,6 +343,7 @@ in
         inherit (efi) firmware variables;
         inherit
           address6
+          device
           hanging
           person
           repository

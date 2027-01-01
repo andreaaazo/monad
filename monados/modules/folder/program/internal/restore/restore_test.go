@@ -48,6 +48,8 @@ type home struct {
 type stick struct {
 	tb     testing.TB
 	age    string
+	answer string
+	asked  string
 	folder string
 	opens  string
 	secret string
@@ -490,7 +492,7 @@ func TestAsksWhichOfTwoThatChangedApart(t *testing.T) {
 	folder := t.TempDir()
 	stick.folder = filepath.Join(stick.folder, first)
 	stick.takes(folder, "Your folder is back, as bed, which desk let in, changed it on "+today+": "+
-		first+".")
+		first+"."+offline)
 	holds(t, folder, map[string]string{
 		"devices/bed.json": bed.Read("devices/bed.json"), person: "of bed\n",
 		"devices/desk.json": desk.Read("devices/desk.json"), host: "desk 1\n",
@@ -515,16 +517,23 @@ func TestSaysWhyNothingIsTaken(t *testing.T) {
 	write(t, stick.folder, name, "no copy")
 	stick.refuses(restore.ErrStranger, "Not taken: "+name+": ")
 
-	if err := os.Symlink("/etc/passwd", filepath.Join(desk.Folder, "link")); err != nil {
+	gives := func(file string) {
+		desk.Git("add", "--force", file)
+		desk.Git("commit", "--quiet", "--no-gpg-sign", "--message", "a file by hand")
+		desk.Git("-c", "gpg.format=ssh", "-c", "user.signingKey="+desk.Secret(), "commit",
+			"--quiet", "--amend", "--gpg-sign", "--no-edit")
+		desk.Git("update-ref", shared, "HEAD")
+		stick.copies(desk, late)
+	}
+	desk.Write("devices/.monad-folder-x.json", "of nobody\n")
+	gives("devices/.monad-folder-x.json")
+	stick.refuses(history.ErrLeft, "devices/.monad-folder-x.json: ")
+
+	if err := os.Symlink("/etc/passwd", filepath.Join(desk.Folder, "a link")); err != nil {
 		t.Fatal(err)
 	}
-	desk.Git("add", "--force", "link")
-	desk.Git("commit", "--quiet", "--no-gpg-sign", "--message", "a link")
-	desk.Git("-c", "gpg.format=ssh", "-c", "user.signingKey="+desk.Secret(), "commit", "--quiet",
-		"--amend", "--gpg-sign", "--no-edit")
-	desk.Git("update-ref", shared, "HEAD")
-	stick.copies(desk, late)
-	stick.refuses(history.ErrFile, "link: ")
+	gives("a link")
+	stick.refuses(history.ErrFile, "a link: ")
 }
 
 func begin(t *testing.T) (*stick, *home) {

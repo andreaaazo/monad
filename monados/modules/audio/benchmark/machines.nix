@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{
+  lib,
+  ruler,
+  slices,
+  ...
+}:
 let
   person = "alice";
 
@@ -19,7 +24,8 @@ let
           Linux = config.boot.kernelPackages.kernel.version;
           PipeWire = config.services.pipewire.package.version;
           WirePlumber = config.services.pipewire.wireplumber.package.version;
-        };
+        }
+        // ruler ./machines.nix;
       };
       systemPackages = [
         pkgs.pulseaudio
@@ -46,6 +52,7 @@ let
     imports = [
       soundCard
       slices
+      ../../../tests/without-a-role.nix
     ];
 
     monad = {
@@ -60,13 +67,7 @@ let
       };
     };
 
-    networking.resolvconf.enable = false;
-    services.userborn.enable = true;
-    time.timeZone = "UTC";
-    users.users = {
-      root.hashedPassword = lib.mkForce null;
-      ${person}.hashedPasswordFile = lib.mkForce null;
-    };
+    users.users.${person}.hashedPasswordFile = lib.mkForce null;
 
     virtualisation.fileSystems."/persist" = {
       device = "tmpfs";

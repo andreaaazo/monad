@@ -242,9 +242,11 @@ def measure(machine: BaseMachine, mapping: str) -> dict[str, float]:
 
 
 def format_and_measure(
-    machine: BaseMachine, script: str, mapping: str
+    machine: BaseMachine, script: str, mapping: str, device: str
 ) -> dict[str, float]:
-    machine.succeed(f"{script} < /dev/null 2>&1")
+    machine.succeed(
+        f"blkdiscard --force {device}", f"{script} < /dev/null 2>&1"
+    )
     result = measure(machine, mapping)
     machine.succeed(
         "findmnt --raw --noheadings --output TARGET | grep ^/mnt | "
@@ -275,15 +277,15 @@ def prepare(machine: BaseMachine) -> dict[str, Any]:
 
 def run_layouts(machine: BaseMachine, scenarios: Sequence[Scenario]) -> Runs:
     layouts = {
-        scenario[layout]: scenario["mapping"]
+        scenario[layout]: (scenario["mapping"], scenario["device"])
         for scenario in scenarios
         for layout in ("before", "after")
     }
     runs: Runs = {(machine.name, script): [] for script in layouts}
     for _ in range(ROUNDS):
-        for script, mapping in layouts.items():
+        for script, (mapping, device) in layouts.items():
             runs[machine.name, script].append(
-                format_and_measure(machine, script, mapping)
+                format_and_measure(machine, script, mapping, device)
             )
     return runs
 
@@ -392,6 +394,5 @@ def main(driver: Driver, machines: Sequence[BaseMachine]) -> None:
             },
             results=results,
         ),
+        lost_effects(runs, scenarios),
     )
-    if lost := lost_effects(runs, scenarios):
-        raise AssertionError("; ".join(lost))

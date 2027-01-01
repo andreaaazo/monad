@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{
+  lib,
+  ruler,
+  slices,
+  ...
+}:
 let
   encrypted =
     { config, ... }:
@@ -34,7 +39,8 @@ let
           NixOS = lib.version;
           Linux = config.boot.kernelPackages.kernel.version;
           Plymouth = config.boot.plymouth.package.version;
-        };
+        }
+        // ruler ./machines.nix;
       };
 
       virtualisation = {
@@ -64,19 +70,12 @@ in
       imports = [
         encrypted
         slices
+        ../../../tests/without-a-role.nix
       ];
 
       monad = {
         boot.enable = true;
         persistence.enable = true;
-      };
-
-      networking.resolvconf.enable = false;
-      services.userborn.enable = true;
-      time.timeZone = "UTC";
-      users = {
-        mutableUsers = false;
-        users.root.hashedPassword = lib.mkForce null;
       };
 
       virtualisation.fileSystems = {

@@ -17,12 +17,14 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 )
 
 const (
+	diskKey    = "disk"
 	oldRoots   = "nix/var/nix/gcroots/monad-boot"
 	partFolder = "monad"
 	systemLink = "/nix/var/nix/profiles/system"
@@ -39,8 +41,13 @@ Keys that enter from now on:
 %[4]s%[5]sType repair to go on; anything else stops here, and nothing has changed: `
 
 const (
+	deviceText = "a device of your folder: it reaches the sealed copies here, and nothing else"
+	restricted = "restrict "
+)
+
+const (
 	noneText   = "  none\n"
-	unreadText = "  perhaps others: a version from before does not read\n"
+	unreadText = "  perhaps others: not every version from before could be read\n"
 
 	retireText = `The versions from before still let them in, so they leave the disks in use now,
 and a spare one at the next start: the menu cannot go back to them.
@@ -68,6 +75,10 @@ const sealedText = "If you turned Secure Boot off for this stick, turn it on aga
 const movedFormat = `
 If the disks moved to another PC, its firmware lacks their keys. Before the reboot, run:
 installer enroll %s`
+
+const keylessFormat = `
+Neither this ISO nor %[1]s of the server has %[2]s: the new version opens no
+secret, until your folder has that file and you update the server.`
 
 var (
 	errNoFiles = errors.New("neither this ISO nor the disks have the files of this host: build" +
@@ -135,27 +146,24 @@ func (todo *job) readServer(ctx context.Context) error {
 
 func (todo *job) takeHost(context.Context) error {
 	host := path.Join(hostsFolder, todo.host)
+	told := "\nThe files of " + todo.host + " are those of this ISO."
 	_, statErr := todo.repository.Stat(path.Join(host, hostFile))
-	if statErr == nil {
-		return todo.person.Say("\nThe files of " + todo.host + " are those of this ISO.")
-	}
-	if !errors.Is(statErr, fs.ErrNotExist) {
+	if errors.Is(statErr, fs.ErrNotExist) {
+		told = "\nThis ISO has no files of " + todo.host + ": those of its last version are used."
+		if carryErr := todo.takeCarried(); carryErr != nil {
+			return errors.Join(errNoFiles, carryErr)
+		}
+		if _, missErr := todo.repository.Stat(path.Join(host, hostFile)); missErr != nil {
+			return errors.Join(errNoFiles, missErr)
+		}
+	} else if statErr != nil {
 		return statErr
 	}
-
-	if carryErr := todo.takeCarried(); carryErr != nil {
-		return errors.Join(errNoFiles, carryErr)
-	}
-	if _, missErr := todo.repository.Stat(path.Join(host, hostFile)); missErr != nil {
-		return errors.Join(errNoFiles, missErr)
-	}
-	if keyErr := todo.takeKey(path.Join(host, keyFile)); keyErr != nil {
-		return keyErr
+	if sayErr := todo.person.Say(told); sayErr != nil {
+		return sayErr
 	}
 
-	return todo.person.Say(
-		"\nThis ISO has no files of " + todo.host + ": those of its last version are used.",
-	)
+	return todo.takeKey(path.Join(host, keyFile))
 }
 
 // takeCarried takes the files of the host and its secrets, which the last version on the disks was
@@ -192,17 +200,20 @@ func (todo *job) takeLinked(carried fs.FS) fs.WalkDirFunc {
 	}
 }
 
-// takeKey takes the public key that the installation left: the first version was built before it.
+// takeKey takes the public key that the installation left, of the private one beside it: the first
+// version was built before it, and the ISO may hold none, or the one of an installation before.
 func (todo *job) takeKey(name string) error {
-	if _, statErr := todo.repository.Stat(name); !errors.Is(statErr, fs.ErrNotExist) {
-		return statErr
+	left := todo.image.Installed.Repository
+	takeErr := todo.copyFrom(path.Join(left, name), name)
+	if !errors.Is(takeErr, fs.ErrNotExist) {
+		return takeErr
 	}
-	takeErr := todo.copyFrom(path.Join(todo.image.Installed.Repository, name), name)
-	if errors.Is(takeErr, fs.ErrNotExist) {
-		return nil
+	_, statErr := todo.repository.Stat(name)
+	if errors.Is(statErr, fs.ErrNotExist) {
+		return todo.person.Say(fmt.Sprintf(keylessFormat, left, name))
 	}
 
-	return takeErr
+	return statErr
 }
 
 func (todo *job) copyFrom(place, name string) error {
@@ -215,7 +226,7 @@ func (todo *job) copyFrom(place, name string) error {
 		return folderErr
 	}
 
-	return todo.repository.WriteFile(name, content, publicFile)
+	return todo.save(name, content)
 }
 
 func (todo *job) listVersions() ([]string, error) {
@@ -231,6 +242,8 @@ func (todo *job) listVersions() ([]string, error) {
 				return nil, readErr
 			}
 			versions = append(versions, version)
+			disk, _, _ := strings.Cut(filepath.Base(link), "-")
+			todo.rooted = append(todo.rooted, disk)
 		}
 	}
 	slices.Sort(versions)
@@ -263,6 +276,21 @@ func (todo *job) readKeys(ctx context.Context) error {
 	return ctx.Err()
 }
 
+// checkRoots takes a disk whose versions the boot did not name for one with a version that does not
+// read: the folder is not there, a power cut came before the names, or the disk was out.
+func (todo *job) checkRoots(ctx context.Context) {
+	disks := 1
+	if todo.plan.Server != nil {
+		disks = len(todo.plan.Server.Layout.Disks)
+	}
+	for index := range disks {
+		if !slices.Contains(todo.rooted, strconv.Itoa(index)) {
+			todo.log.WarnContext(ctx, "no versions", slog.Int(diskKey, index))
+			todo.isUnread = true
+		}
+	}
+}
+
 func (todo *job) checkPlaces(context.Context) error {
 	if todo.plan.Server == nil {
 		return errNoServer
@@ -282,23 +310,29 @@ func (todo *job) checkPlaces(context.Context) error {
 }
 
 func (todo *job) compareKeys(ctx context.Context) error {
+	todo.checkRoots(ctx)
 	names := slices.Sorted(maps.Keys(todo.plan.Enter))
-	keys := make([]string, 0, len(names))
+	keys := make([]string, 0, len(names)+len(todo.plan.Signers))
 	for _, name := range names {
 		keys = append(keys, todo.plan.Enter[name])
 	}
-	entering, enterErr := todo.fingerprints(ctx, keys)
+	entering, enterErr := todo.fingerprints(ctx, append(keys, todo.plan.Signers...))
 	known, knownErr := todo.fingerprints(ctx, todo.known)
 	if readErr := errors.Join(enterErr, knownErr); readErr != nil {
 		return readErr
 	}
 
-	for position, name := range names {
+	devices := slices.Repeat([]string{deviceText}, len(todo.plan.Signers))
+	for position, name := range slices.Concat(names, devices) {
 		todo.entering = append(todo.entering, "  "+entering[position]+", "+name+"\n")
 	}
-	for _, old := range known {
-		if !slices.Contains(entering, old) {
-			todo.leaving = append(todo.leaving, "  "+old+"\n")
+	for position, old := range known {
+		enters, line := entering, "  "+old+"\n"
+		if !strings.HasPrefix(todo.known[position], restricted) {
+			enters = entering[:len(names)]
+		}
+		if !slices.Contains(enters, old) && !slices.Contains(todo.leaving, line) {
+			todo.leaving = append(todo.leaving, line)
 		}
 	}
 

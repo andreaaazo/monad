@@ -1,0 +1,138 @@
+---
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+cache-mode: none
+concurrency:
+  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ inputs.benchmark }}
+  queue: max
+defaults:
+  run:
+    shell: bash
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 60
+jobs:
+  list:
+    name: List the pairs
+    outputs:
+      pairs: ${{ steps.list.outputs.pairs }}
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository with every branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up the pinned tools of the root
+        uses: ./.github/actions/setup
+        with:
+          modules: false
+          nix: false
+      - env:
+          BASE: ${{ inputs.base }}
+          BENCHMARK: ${{ inputs.benchmark }}
+          HEAD: ${{ inputs.head }}
+          PAIRS: ${{ inputs.pairs }}
+        id: list
+        name: Check both commits and list the pairs
+        run: >-
+          task compare:run -- --list "${BENCHMARK}" "${BASE}" "${HEAD}"
+          "${PAIRS}" >>"${GITHUB_OUTPUT}"
+        working-directory: monados
+    timeout-minutes: 10
+  measure:
+    name: Measure
+    needs: list
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository with every branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up the pinned tools of the root and nix
+        uses: ./.github/actions/setup
+        with:
+          kvm: true
+          modules: false
+      - env:
+          BASE: ${{ inputs.base }}
+          BENCHMARK: ${{ inputs.benchmark }}
+          HEAD: ${{ inputs.head }}
+          PAIR: ${{ matrix.pair }}
+        name: Run the benchmark of both commits
+        run: >-
+          task compare:run -- "${BENCHMARK}" "${BASE}" "${HEAD}" "${PAIR}"
+          "${RUNNER_TEMP}/pair"
+        working-directory: monados
+      - if: ${{ always() }}
+        name: Keep both runs, a red or a lone one too
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          if-no-files-found: warn
+          name: >-
+            ${{ inputs.benchmark }}-pair-${{ matrix.pair }}-${{
+            github.run_attempt }}
+          path: ${{ runner.temp }}/pair
+          retention-days: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        pair: ${{ fromJSON(needs.list.outputs.pairs) }}
+    timeout-minutes: 180
+  table:
+    if: ${{ !cancelled() && needs.list.result == 'success' }}
+    name: Compare
+    needs:
+      - list
+      - measure
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the pinned tools of the root and nix
+        uses: ./.github/actions/setup
+        with:
+          modules: false
+      - name: Take the runs of every pair
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          path: ${{ runner.temp }}/pairs
+          pattern: ${{ inputs.benchmark }}-pair-*
+      - env:
+          PAIRS: ${{ inputs.pairs }}
+        name: Show the table in the summary and in the log
+        run: >-
+          task compare:table -- "${RUNNER_TEMP}/pairs" "${PAIRS}" | tee -a
+          "${GITHUB_STEP_SUMMARY}"
+        working-directory: monados
+    timeout-minutes: 10
+name: monadOS Compare
+"on":
+  workflow_dispatch:
+    inputs:
+      base:
+        description: >-
+          Hash of the commit to compare with, on a branch of this repository
+        required: true
+        type: string
+      benchmark:
+        description: The benchmark to run, as disks-server
+        required: true
+        type: string
+      head:
+        description: Hash of the commit to judge; the one of base measures the noise
+        required: true
+        type: string
+      pairs:
+        default: 6
+        description: How many pairs, each on a runner of its own; under 6 nothing is clear
+        required: true
+        type: number
+permissions:
+  contents: read
+run-name: ${{ inputs.benchmark }}, ${{ inputs.base }} against ${{ inputs.head }}

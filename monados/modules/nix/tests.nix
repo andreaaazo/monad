@@ -38,6 +38,56 @@ in
     expected = true;
   };
 
+  testThrowsAwayEachWeekWhatIsOlderThanTwo = {
+    expr = onEachRole (config: {
+      inherit (config.nix) buildLogRetention;
+      inherit (config.programs.nh) clean;
+    });
+    expected =
+      let
+        keeping = arguments: {
+          buildLogRetention = "14d";
+          clean = {
+            dates = "weekly";
+            enable = true;
+            extraArgs = arguments;
+          };
+        };
+      in
+      {
+        cloud = keeping "--keep 2 --keep-since 14d";
+        server = keeping "--keep 2 --keep-since 14d";
+        workstation = keeping "--keep 3 --keep-since 14d";
+      };
+  };
+
+  testGivesFlakesToTheAdministratorsWithNoListOfNames = {
+    expr = onEachRole (
+      config:
+      lib.getAttrs [
+        "allowed-users"
+        "experimental-features"
+        "flake-registry"
+      ] config.nix.settings
+    );
+    expected =
+      let
+        settings = {
+          allowed-users = [ "@wheel" ];
+          experimental-features = [
+            "flakes"
+            "nix-command"
+          ];
+          flake-registry = "";
+        };
+      in
+      {
+        cloud = settings;
+        server = settings;
+        workstation = settings;
+      };
+  };
+
   testKeepsTheTwoVersionsOfAServer = {
     expr =
       lib.hasInfix "--keep 2 "
@@ -249,6 +299,48 @@ in
         inherit server;
         cloud = server;
         workstation = null;
+      };
+  };
+
+  testCleansEachWeekOnlyOnceTheLeftoversOfACutAreGone = {
+    expr = onEachRole (config: {
+      inherit (config.systemd.services.nh-clean) after requires requisite;
+    });
+    expected =
+      let
+        server = {
+          after = [
+            "multi-user.target"
+            "nix-leftovers.service"
+          ];
+          requires = [ ];
+          requisite = [ "nix-leftovers.service" ];
+        };
+      in
+      {
+        inherit server;
+        cloud = server;
+        workstation = {
+          after = [ "multi-user.target" ];
+          requires = [ ];
+          requisite = [ ];
+        };
+      };
+  };
+
+  testCleansOnAServerTheVersionsOfTheSystemAlone = {
+    expr = onEachRole (
+      config:
+      lib.removePrefix "exec ${lib.getExe config.programs.nh.package} " config.systemd.services.nh-clean.script
+    );
+    expected =
+      let
+        server = "clean profile --keep 2 --keep-since 14d /nix/var/nix/profiles/system";
+      in
+      {
+        inherit server;
+        cloud = server;
+        workstation = "clean all --keep 3 --keep-since 14d";
       };
   };
 

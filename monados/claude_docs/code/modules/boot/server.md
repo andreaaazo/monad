@@ -27,32 +27,32 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 - `monad.boot.versions` is 2, the slots of a disk, read by the Nix slice.
 - The hook, at the installation and each switch, gives every disk one serial: the highest
   found, plus one, or the same when every newest slot holds this version.
-- Then it seals each partition: `image`, `bios`, `entry`, then `slot`, which makes the version start.
+- Then it seals each partition: `clear`, `image`, `bios`, `entry`, then `slot`, which makes the version start.
 - A disk not mounted, whose seal fails, or whose md member is neither `in_sync` nor a free
   spare of a whole array, is named, left out, and loses its firmware entry, or an old GRUB
-  could start first. So one that is out keeps what it starts alone; at an install a partner, still copied, waits for the end of the copy, or for the first start. The switch fails (70) when no disk took it, or a root or an old entry cannot change.
+  could start first; at an install a partner still copied waits for the copy or the first start. The switch fails (70) when no disk took it, or a root or an old entry cannot change.
 - `/nix/var/nix/gcroots/monad-boot` holds a store root for each slot, a dead disk's too, and
   `newest-<serial>`: the last version written, synced before any slot.
+- One run at a time, by `/run/monad-boot-start/lock`, which root alone opens.
 
 ## A disk that returns
 
 - `monad-boot-align-<n>` starts with the mount of its partition: at each boot, and at the
   end of `monad-disks join` or `replace`; a disk plugged in by hand waits for the next.
 - On a version this store did not write, or a partition that does not read, it fails and touches
-  nothing. A switch writes over both, by its rule.
+  nothing. A switch writes over both.
 - With fewer than two signed slots it reads the partition whole, past the cache, before and
   after its wait: on FAT an unread slot looks missing until `ls -l` asks each name (trial).
 - It waits for the md member as a switch wants it, unless the disk is alone.
 - Then it gives the disk its firmware entry and, for what is older, damaged or missing, the
-  files of a disk whose newest slot is the record; with none whole it fails. It never signs. For BIOS: `bios.md`.
+  files of a disk whose newest slot is the record; with none whole it fails. It never signs.
 
 ## A start that fails
 
-- Before the disks open it restarts the server, with no limit, as a panic does, but for a wrong
-  passphrase.
+- Before the disks open it restarts the server, with no limit, but for a wrong passphrase.
 - Then both stop (ADR 0112), but on trial: a udev rule sets `kernel.panic` to 0, and
-  `monad-boot-stopped` says what is missing, and to choose another number: the next entry may be
-  the same version on another disk.
+  `monad-boot-stopped` says what is missing, and to choose another number, as the next
+  entry may be the same version.
 - After the initrd what fails is left out, and `monad-boot-restarts` sets `kernel.panic` to 10
   again, three times in a row at most (ADR 0137): `/var/lib/monad-boot/ended` counts the starts
   ended with no shutdown, by a power cut too, until an hour of work or a shutdown.
@@ -60,7 +60,7 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 ## The menu
 
 - `server.cfg` reads the signed `(*,gpt1)/monados/?/parameters`: the first partition alone.
-  What it lists, and from which disks: `turn.md`.
+  What it lists: `turn.md`.
 - Damaged parameters are not listed; damaged, a kernel or initrd does not load (trial).
 
 ## Tests
@@ -77,6 +77,7 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 ## Open points
 
 - `monad-disks status` does not say which version a disk starts.
+- Units and a guard from before this lock look at the folder of the roots: they see no write of this version.
 - Each panic writes up to 10 KiB in the firmware, until 5 are left (`efi-pstore.c`).
 - A damaged `boot.cfg` falls to its slot `a`, maybe the older (accepted, ADR 0048).
 - A `boot.json` lacking a field leaves every disk out. After some errors GRUB waits 10 s (trial).

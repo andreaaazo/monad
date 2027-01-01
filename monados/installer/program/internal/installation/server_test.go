@@ -66,9 +66,8 @@ Before you turn it off, take a photo of this. Your own computer needs it, once t
 2. Run: ssh alice@ADDRESS
    Answer yes only if it shows the identity above. If it warns that the identification has
    changed, run ssh-keygen -R ADDRESS, then ssh again: it asks, and you compare.
-3. In your folder, the one with flake.nix, run:
-     ssh alice@ADDRESS monad-files | tar -x devices/trial.json hosts/trial
-   Every update of trial is made from these files: never update it before.
+3. Bring its files into your folder, by "Bring the Files of a Server into Your Folder" of
+   installer/README.md. Every update of trial is made from them: never update it before.
 4. Then do "Copy Your Folder to a Stick" of installer/README.md: once your computer is lost, the
    next one starts from that copy.
 
@@ -89,7 +88,7 @@ func TestInstallOfAServerWritesTheStickBeforeItErasesADisk(t *testing.T) {
 		"sfdisk --wipe=always --wipe-partitions=always " + stick,
 		"udevadm settle",
 		"blkid --cache-file /dev/null --output=device --match-token PARTUUID=" + stickNumber,
-		writeKeyRun + "of=" + stick + "-part1 iflag=fullblock conv=fsync",
+		writeKeyRun + "of=" + stick + "-part1 iflag=fullblock conv=nocreat,fsync",
 		writeKeyRun + "if=/dev/disk/by-partuuid/" + stickNumber + " iflag=direct",
 		formatServer,
 		"age-keygen -pq --output " + tried.paths.Target + "/persist/keys/age.txt",
@@ -242,6 +241,7 @@ func TestInstallOfAServerTakesDisksThatShareOnlyWithEachOther(t *testing.T) {
 			`"fstype": "btrfs", "uuid": "1"`)
 		tried.replace("lsblk", `{"fstype": "ntfs", "label": "Windows"}`,
 			`{"fstype": "btrfs", "uuid": "1"}`)
+		tried.partsOf("", 1)
 	})
 	if tried.failure != nil {
 		t.Errorf("Install() = %v", tried.failure)

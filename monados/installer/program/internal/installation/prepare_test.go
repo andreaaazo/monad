@@ -346,6 +346,35 @@ func TestPrepareCompletesAPersonWhoLacksSomething(t *testing.T) {
 	}
 }
 
+func TestPrepareWritesNoFileThatReadsOtherwise(t *testing.T) {
+	t.Parallel()
+
+	for reread, want := range map[string]error{
+		`{"git": {"author": "Alice Ros"}, "keyboards": {"k3": "de"}}`: errOtherText,
+		`{"git": {"author": "Alice Rossi"}}`:                          errOtherText,
+		"no answer":                                                   errProgram,
+	} {
+		fake, human, paths := trial(t)
+		write(t, filepath.Join(carried(paths), hostNix), "the host")
+		write(t, filepath.Join(carried(paths), aliceNix), "# kept\n\nthe person")
+		fake.answers[readNix+"the host"] = `{"role": {"workstation": {}}, "user": "alice"}`
+		fake.answers[readNix+"# kept"] = `{"keyboards": {"k3": "de"}}`
+		human.word = "Alice Rossi"
+		fake.rereads = reread
+		if errors.Is(want, errProgram) {
+			fake.refusing = readNix + writtenText
+		}
+		prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
+		if !errors.Is(prepareErr, want) {
+			t.Errorf("read back as %s, Prepare() = %v, want %v", reread, prepareErr, want)
+		}
+		if content := read(t, filepath.Join(paths.Working, aliceNix)); content !=
+			"# kept\n\nthe person" {
+			t.Errorf("read back as %s, the file of the person is %q", reread, content)
+		}
+	}
+}
+
 func TestPrepareStopsAtAPersonItCannotRead(t *testing.T) {
 	t.Parallel()
 
