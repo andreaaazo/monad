@@ -5,6 +5,7 @@
 {
   hostPkgs,
   lib,
+  ruler,
   slices,
   ...
 }:
@@ -208,7 +209,10 @@ let
           Linux = config.boot.kernelPackages.kernel.version;
           btrfs-progs = pkgs.btrfs-progs.version;
           cryptsetup = pkgs.cryptsetup.version;
-        };
+          "Firefox written" = pkgs.firefox-unwrapped.version;
+          "SuperTuxKart written" = pkgs.supertuxkart.version;
+        }
+        // ruler ./machines.nix;
       };
       systemPackages = [
         pkgs.compsize

@@ -135,3 +135,4 @@ name: monadOS Compare
         type: number
 permissions:
   contents: read
+run-name: ${{ inputs.benchmark }}, ${{ inputs.base }} against ${{ inputs.head }}

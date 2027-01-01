@@ -44,7 +44,8 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
 
 ## What it costs (S19)
 
-The list is in the description of `monad.host.role.server` (`docs/options.md`), as costs. Who said yes:
+The description of `monad.host.role.server` names each with what it pays for, and no number: those are in
+`docs/benchmarks/` (a test), one run a page. Who said yes:
 
 | Cost | Yes |
 | --- | --- |

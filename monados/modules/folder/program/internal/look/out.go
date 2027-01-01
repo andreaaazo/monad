@@ -19,6 +19,7 @@ import (
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/rights"
 )
 
 // Holds is the state that a device goes out of: the last change that the others are given
@@ -112,6 +113,21 @@ func (look *Look) Wrote(ctx context.Context, name string) (bool, error) {
 	return false, err
 }
 
+// ours is the change by which this machine put a device out, or none when another did: that one may
+// hold more.
+func (look *Look) ours(ctx context.Context, name string) (string, error) {
+	out, err := look.Went(ctx, name)
+	if err != nil || out == "" {
+		return "", err
+	}
+	signs, err := look.History.Signs(ctx, []string{out})
+	if err != nil || signs[out] != rights.Fingerprint(look.Own.Signs) {
+		return "", err
+	}
+
+	return out, nil
+}
+
 // Since is the folder as this machine shared it before a time, or none that it knows, and each
 // file that is not as it was then. What the change that put a device out did is no news.
 func (look *Look) Since(
@@ -126,7 +142,7 @@ func (look *Look) Since(
 	if err != nil {
 		return "", nil, err
 	}
-	out, err := look.Went(ctx, name)
+	out, err := look.ours(ctx, name)
 	if err != nil {
 		return "", nil, err
 	}
