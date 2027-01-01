@@ -40,11 +40,17 @@ in
 
     inherit before;
 
-    monados = servers.server sizes (shape [
-      "a"
-      "b"
-      "c"
-    ]);
+    monados = {
+      imports = [
+        (servers.server sizes (shape [
+          "a"
+          "b"
+          "c"
+        ]))
+      ];
+
+      systemd.settings.Manager.DefaultDeviceTimeoutSec = lib.mkForce 90;
+    };
   };
 
   testScript = { nodes, ... }: ''
