@@ -46,7 +46,6 @@ let
 
   layouts = [
     {
-      alone = true;
       disks = [ (disk "fast" "ssd" "a") ];
       fastStack = "md";
     }
@@ -57,8 +56,10 @@ let
         (disk "none" "hdd" "b")
       ];
       fastStack = "md";
-      partner = "/dev/disk/by-id/b";
-      partnerSize = 2048;
+      partner = {
+        device = "/dev/disk/by-id/b";
+        size = 2048;
+      };
     }
     {
       disks = [

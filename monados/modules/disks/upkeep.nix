@@ -14,6 +14,7 @@ let
   inherit (config.monad.disks) server;
 
   inherit (import ./legs.nix { inherit config lib; })
+    alone
     check
     disks
     leg
@@ -118,8 +119,7 @@ in
         assertions = [
           {
             assertion =
-              server.alone
-              || lib.all (swap: lib.hasPrefix "/dev/" swap.device) config.swapDevices;
+              alone || lib.all (swap: lib.hasPrefix "/dev/" swap.device) config.swapDevices;
             message = "monad.disks.server has two disks or more, and swaps to a file: the read before an old disk comes back skips the blocks around it.";
           }
         ];
@@ -171,7 +171,7 @@ in
               };
             };
           }
-          // lib.optionalAttrs (!server.alone) {
+          // lib.optionalAttrs (!alone) {
             ${returning} = {
               description = "Add again the disks that the start left out of their arrays";
               wantedBy = [ "multi-user.target" ];

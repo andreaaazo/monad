@@ -351,12 +351,7 @@ def install_servers(
     hear(machine, "pair is ready in", BUILD)
     differ("luke" in read_console(machine), wanted=False)
 
-    alone = {
-        "alone": True,
-        "disks": pair["disks"][:1],
-        "partner": None,
-        "partnerSize": None,
-    }
+    alone = {"disks": pair["disks"][:1], "partner": None}
     differ(disks_of(machine, "least"), pair | alone)
     differ(disks_of(machine, "pair"), pair)
     check_pair(machine, install_pair(machine))

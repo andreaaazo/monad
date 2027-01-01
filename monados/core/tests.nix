@@ -389,10 +389,12 @@ in
             }
           ];
           fastStack = "md";
-          partner = "/dev/disk/by-id/ata-b";
-          partnerSize = 100000;
+          partner = {
+            device = "/dev/disk/by-id/ata-b";
+            size = 100000;
+          };
         };
-        inherit (vm.monad.disks.server.content) partnerSize systemSize;
+        inherit (vm.monad.disks.server.content) partner systemSize;
         rest =
           disk:
           1024 * lib.toInt (lib.removeSuffix "G" vm.disko.devices.disk.${disk}.imageSize)
@@ -400,8 +402,8 @@ in
           - systemSize;
       in
       {
-        fits = partnerSize < rest "disk-1";
-        holdsTheData = partnerSize >= rest "disk-0";
+        fits = partner.size < rest "disk-1";
+        holdsTheData = partner.size >= rest "disk-0";
       };
     expected = {
       fits = true;

@@ -121,7 +121,6 @@ in
       };
       systemSize = 1536;
       partner = null;
-      partnerSize = null;
     };
   };
 
@@ -283,7 +282,7 @@ in
         layout = layoutOf partnered;
       in
       {
-        inherit (layout) mounts partner partnerSize;
+        inherit (layout) mounts partner;
         sets = namesOf layout.sets;
         disks = map (disk: disk.set) layout.disks;
         partitions = map (disk: disk.partitions.partner or null) layout.disks;
@@ -293,8 +292,10 @@ in
         fast = "/persist/fast";
         large = "/persist/large";
       };
-      partner = "/dev/disk/by-id/ata-b";
-      partnerSize = 2600;
+      partner = {
+        device = "/dev/disk/by-id/ata-b";
+        size = 2600;
+      };
       sets = {
         fast = {
           check = {

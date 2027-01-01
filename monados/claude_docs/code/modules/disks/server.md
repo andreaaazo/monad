@@ -10,14 +10,14 @@ Design: `claude_docs/reports/designs/2026-12-20-the-disks-of-the-server-4.md`.
 
 ## How it works
 
-- `isDefined` of `main` or `server` picks the layout. The `apply` of `server` holds its
-  refusals.
+- `isDefined` of `main` or `server` picks the layout. The `apply` of `server` refuses
+  (ADR 0259).
 - `set` pins the data of a disk: `fast`, of one kind; `large`, two or more; `none`. A lone
   fast disk needs a `partner` of another kind, faster too: a server grows with no
   reformat.
 - Disk `<n>`: `esp-<n>`, 4 GiB, `nofail`, at `/boot/esp-<n>` (`startPartitions`); `system-<n>`, `systemSize`;
   `data-<n>`, the rest, but for the last 64 MiB of a lone fast disk, so that one a few MiB
-  smaller holds its copy (ADR 0130); on the partner also `partner-<n>`, `partnerSize`,
+  smaller holds its copy (ADR 0130); on the partner also `partner-<n>`, `size`,
   fourth, so the numbers stay when it leaves.
 - Every partition is `<device>-part<k>`, not its label (the user decided, ADR 0049).
 - The system: `md_system`, RAID1 over dm-integrity on each disk (`integrity-system-<n>`,

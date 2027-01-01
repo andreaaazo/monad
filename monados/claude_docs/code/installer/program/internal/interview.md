@@ -72,7 +72,8 @@ no server, it would let in who has no key.
 
 - A layout already written is the owner's, and is kept when this machine can hold it. No disk at all,
   or one that is missing, named twice, of another kind than the machine is sure of, or with no room: the screen
-  says which, and all the disks are chosen again, since each one decides what the others hold.
+  says which, and all the disks are chosen again, since each one decides what the others hold. A key that no layout
+  has stops the installer: without the disks in the file it works them out again (ADR 0259).
 
 ## The disks (`server.go`)
 
