@@ -42,6 +42,8 @@ in
       }
     ];
 
+    system.preSwitchChecks.monad-boot-clear = "${lib.getExe seal} clear";
+
     boot.loader = {
       timeout = 2;
       grub = {

@@ -60,6 +60,31 @@
   equal "a switch while another account holds the folder of the roots" "$(slots 0)$(slots 1)" "3:3 2:2 3:3 2:2 "
   equal "who holds the lock of the mirror" "$(stat --format=%a run/lock)" "600"
 
+  left() {
+    mkdir --parents "$1"/{FSCK0001.REC,kernels/folder.tmp,monados}
+    touch "$1"/{FSCK0000.REC{,.sig},FSCK0031.REC,FSCK000.REC,FSCKABCD.REC,monados/FSCK0000.REC,kernels/{a-initrd,b-initrd.tmp,c.tmp.sig}}
+  }
+  remains() {
+    (cd "$1" && find . '(' -name 'FSCK*' -o -path './kernels/*' ')' -printf '%P\n' | LC_ALL=C sort | xargs)
+  }
+  stays="FSCK000.REC FSCK0001.REC FSCKABCD.REC kernels/a-initrd kernels/c.tmp.sig kernels/folder.tmp monados/FSCK0000.REC"
+  disks
+  for n in 0 1; do left "server/$n"; done
+  mirror 3
+  equal "what a power cut left, after a switch" "$(remains server/0), $(remains server/1)" "$stays, $stays"
+  equal "the first step of a disk" "$(grep --max-count=1 '^monad-boot-seal: ' "$TMPDIR/mirror.log")" "monad-boot-seal: clear"
+  disks
+  left server/1
+  align 1
+  equal "what a power cut left, after a start" "$(remains server/1)" "$stays"
+  mkdir pc
+  left pc
+  exits 0 --esp pc clear
+  equal "what a power cut left on a PC, before a switch" "$(remains pc)" "$stays"
+  mkdir bare
+  exits 0 --esp bare clear
+  exits 70 --esp none clear
+
   disks
   SYNCED=$TMPDIR/synced mirror 2
   equal "the same version again" "$(slots 0)$(slots 1)" "2:2 1:1 2:2 1:1 "

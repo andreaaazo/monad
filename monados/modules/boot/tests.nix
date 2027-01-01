@@ -172,6 +172,28 @@ in
     };
   };
 
+  testClearsThePartitionOfAPcBeforeTheKernelsAreCopied = {
+    expr =
+      let
+        clears =
+          changes:
+          let
+            inherit ((machine changes).config.system) preSwitchChecks;
+          in
+          preSwitchChecks.monad-boot-clear or "";
+      in
+      {
+        off = clears { settings.monad.boot.enable = lib.mkForce false; };
+        server = clears (server { });
+        workstation = lib.hasSuffix "/bin/monad-boot-seal clear" (clears { });
+      };
+    expected = {
+      off = "";
+      server = "";
+      workstation = true;
+    };
+  };
+
   testBringsEachDiskInLineWhenItsPartitionIsMounted = {
     expr =
       let
