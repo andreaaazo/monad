@@ -43,6 +43,7 @@ AGENT = "export SSH_AUTH_SOCK=~/agent"
 BEGINS = 3
 FOLDER = "/home/owner/machines"
 KEY = re.compile(r'^ +(\w+) = "(ssh-ed25519 \S+)";$', re.MULTILINE)
+LENDS = "install -m 600 /srv/stick/server-second ~/server-second"
 LOCK = f"{FOLDER}/flake.lock"
 RELEASES = "github:andreaaazo/monad"
 STABLE = "/srv/forge/repos/andreaaazo/monad/commits/stable"
@@ -385,12 +386,15 @@ def bring_the_keys(client: QemuMachine, said: str) -> None:
     client.succeed(f"printf %s {shlex.quote(merged)} >{file}")
 
 
+def after_the_folder(machine: QemuMachine, remote: Remote) -> list[str]:
+    guide = read_guide(remote.guide, machine, "Start Again on a New PC")
+    return guide[guide.index(LENDS) :]
+
+
 def starts_again(
     machine: QemuMachine, client: QemuMachine, remote: Remote
 ) -> None:
-    _, _, *brings, prints, leaves = read_guide(
-        remote.guide, machine, "Start Again on a New PC"
-    )
+    *brings, prints, leaves = after_the_folder(machine, remote)
     *updates, enter, _, _, _ = read(remote.readme, machine)
     client.succeed(
         f"cp --recursive {STICK}/copy {FOLDER}",
