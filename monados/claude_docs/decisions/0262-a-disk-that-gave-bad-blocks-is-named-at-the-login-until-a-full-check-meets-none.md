@@ -36,10 +36,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Decision
 
-- Chosen: C. The set stays whole, exit 0. The login prints one line, whose step is the check by hand; the next month does it
-  alone.
+- Chosen: C. The set stays whole, exit 0. The login prints one line, whose step is the check by hand, as each month.
 - `errors` counts since the last full check, which takes off the older ones; a disk that enters begins at zero, since `mdadm`
-  gives it the count of another.
+  copies that of another.
 - It wins on 1 over A and B, on 3 over B. It loses on 4: that device can stop a disk too.
 - Details: `claude_docs/code/modules/disks/bad-blocks.md`.
 
@@ -59,7 +58,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- | --- |
 | A sector that the disk does not read, met by a check alone | `status` says how many sectors differed | none: an open point |
 | A cut check loses what md wrote again | it keeps the disks that it met | `TestACutCheckKeepsWhatItMet` |
-| A good disk accused | a zero as it enters | `TestAReturnedDiskHasNoErrorsOfAnother` |
+| A good disk accused | that zero | `TestAReturnedDiskHasNoErrorsOfAnother` |
 | A read just before the monthly check, cleared unseen | none | accepted |
 
 ## Confirmation
