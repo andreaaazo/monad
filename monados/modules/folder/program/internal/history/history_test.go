@@ -11,10 +11,12 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"syscall"
 	"testing"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
@@ -643,6 +645,62 @@ func TestGivesAStateAgain(t *testing.T) {
 	changed, err := kept.Changed(t.Context(), first, second)
 	if want := []string{host, person}; err != nil || !slices.Equal(changed, want) {
 		t.Fatalf("%v changed, not %v: %v", changed, want, err)
+	}
+}
+
+// TestTheStateBeforeADay is the last that this machine shared before it, and none after an entry by
+// which its clock went back.
+func TestTheStateBeforeADay(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	changes := make([]string, 0, 4)
+	for _, word := range []string{"one", "two", "three", "four"} {
+		device.Write(person, word+"\n")
+		device.Git("add", "--force", "--all")
+		device.Git(
+			"-c",
+			"user.name=a",
+			"-c",
+			"user.email=a",
+			"commit",
+			"--quiet",
+			"--message",
+			word,
+		)
+		device.Git("update-ref", history.Shared, "HEAD")
+		changes = append(changes, device.Git("rev-parse", "HEAD"))
+	}
+	log := filepath.Join(device.State, "history", "logs", history.Shared)
+	content, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, story := range []struct {
+		stamps, before string
+		isWrong        bool
+	}{
+		{stamps: "1000 1500 4000 5000", before: changes[1]},
+		{stamps: "1000 1000 1999 2000", before: changes[2]},
+		{stamps: "2000 2000 3000 4000"},
+		{stamps: "1000 3000 0500 4000", before: changes[0]},
+		{stamps: "1000 0500 1100 4000", before: changes[0], isWrong: true},
+		{stamps: "9000 1000 1500 5000"},
+	} {
+		lines := slices.Collect(strings.Lines(string(content)))
+		for number, stamp := range strings.Fields(story.stamps) {
+			lines[number] = regexp.MustCompile(`> \d+ `).
+				ReplaceAllString(lines[number], "> "+stamp+" ")
+		}
+		trial.Fill(
+			t,
+			filepath.Dir(log),
+			map[string]string{filepath.Base(log): strings.Join(lines, "")},
+		)
+		found, isWrong, atErr := kept.At(t.Context(), time.Unix(2000, 0))
+		if atErr != nil || found != story.before || isWrong != story.isWrong {
+			t.Errorf("by %s it is %q, %v: %v", story.stamps, found, isWrong, atErr)
+		}
 	}
 }
 

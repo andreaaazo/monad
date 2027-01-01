@@ -177,25 +177,32 @@ func Open(ctx context.Context, settings *Settings) (*History, error) {
 }
 
 // At is the last state that this machine shared before a time, by its own clock and not by what the
-// changes say of theirs, or none when it does not know.
-func (history *History) At(ctx context.Context, then time.Time) (string, error) {
+// changes say of theirs, or none when it does not know. Each state holds all the ones before it: so
+// it goes no further than an entry that is older than the one before, and says that the clock was
+// wrong there.
+func (history *History) At(
+	ctx context.Context,
+	then time.Time,
+) (state string, isWrong bool, err error) {
 	told, err := history.git.Text(ctx, logs, "-g", "--date=unix", "--format=%H %gd", Shared)
 	if err != nil {
-		return "", fmt.Errorf("the log of the history: %w", err)
+		return "", false, fmt.Errorf("the log of the history: %w", err)
 	}
-	for line := range strings.Lines(told) {
+	last := int64(0)
+	for _, line := range slices.Backward(slices.Collect(strings.Lines(told))) {
 		change, selector, _ := strings.Cut(strings.TrimSpace(line), " ")
 		_, when, _ := strings.Cut(selector, "@{")
 		second, unread := strconv.ParseInt(strings.TrimSuffix(when, "}"), 10, 64)
 		if unread != nil {
-			return "", fmt.Errorf(strange, errTold, line)
+			return "", false, fmt.Errorf(strange, errTold, line)
 		}
-		if second < then.Unix() {
-			return change, nil
+		if second < last || second >= then.Unix() {
+			return state, second < last, nil
 		}
+		state, last = change, second
 	}
 
-	return "", nil
+	return state, false, nil
 }
 
 // Changed is the files that differ between two trees or changes.
