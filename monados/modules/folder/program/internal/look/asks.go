@@ -30,6 +30,7 @@ const (
 	// Each machine has one here.
 	machines = "hosts/"
 
+	unread  = "the folder does not read whole: %w"
 	commits = "git commit --all --message '<why>'"
 	writes  = "write"
 
@@ -165,7 +166,7 @@ func privates(folder string, unread []string) ([]string, error) {
 		return err
 	})
 	if err != nil {
-		return nil, fmt.Errorf("the folder does not read whole: %w", err)
+		return nil, fmt.Errorf(unread, err)
 	}
 
 	return found, nil

@@ -118,7 +118,8 @@ func TestTakesNothingOfAStranger(t *testing.T) {
 	thief.gives()
 	first := stick.copies(thief, early)
 	stick.refuses(restore.ErrStranger, "Not taken: "+first+": no device that this stick knows "+
-		"signed it.\n", "run nixpkgs#age -- --decrypt --identity "+
+		"signed it.\n", "run --inputs-from 'github:andreaaazo/monad/stable?dir=monados' "+
+		"nixpkgs#age -- --decrypt --identity "+
 		stick.quoted("machines.key.age")+" "+stick.quoted(first)+" | tar")
 
 	other := live(t, "other")
