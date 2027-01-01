@@ -28,7 +28,8 @@ machine build its microcode, 609 MiB to download for 0.3.
   mistake, never green by mistake.
 - It asks `nix` alone: the tests run with no `nix-store` in their path.
 - Seen red with the microcode as it was, with a compiler back in `monad-disks`, and with a new file that asks for gcc.
-- `kitty`, `mesa` and `xdg-desktop-portal` are copies of what the cache has, made lighter by `modules/lighter.nix`: nothing is compiled for them.
+- `kitty`, `mesa`, `plymouth` and `xdg-desktop-portal` are copies of what the cache has, made lighter by `modules/lighter.nix`: nothing is
+  compiled for them.
 - `CARRIED`, `grub-i386-pc` and `unicode.pf2` are the parts of GRUB and GnuPG that the start calls
   (`claude_docs/code/modules/boot/carried.md`): nothing is compiled, but a new version of both downloads them whole, 58 MiB unpacked.
 - `bluez` is compiled on each workstation for the fixes of security that nixpkgs lacks (`modules/bluetooth/fixes.nix`): it leaves the

@@ -90,12 +90,14 @@
           inherit (pieces tests.boot-server) boot-each-disk boot-halves;
           boot-parts = slice ../modules/boot/vm-test/parts.nix;
           boot-server = slice ../modules/boot/vm-test/server.nix;
+          boot-splash = slice ../modules/boot/vm-test/splash.nix;
           clock = slice ../modules/network/vm-test/clock.nix;
           cloud-bios = cloud true;
           inherit (pieces tests.cloud-bios) cloud-mended;
           cloud-uefi = cloud false;
           desktop = slice ../modules/desktop/vm-test/machines.nix;
           disks = slice ../modules/disks/vm-test/machines.nix;
+          inherit (pieces tests.disks) disks-cleared;
           inherit (pieces tests.disks-read) disks-closed;
           inherit (pieces tests.disks-server) disks-corrupted;
           disks-grown = slice ../modules/disks/vm-test/grown.nix;
@@ -117,6 +119,7 @@
           folder-meet = slice ../modules/folder/vm-test/meet.nix;
           folder-put-out = slice ../modules/folder/vm-test/put-out.nix;
           folder-stick = slice ../modules/folder/vm-test/stick.nix;
+          folder-stories = slice ../modules/folder/vm-test/stories.nix;
           health = slice ../modules/health/vm-test/machines.nix;
           home = slice ../modules/home/vm-test/machines.nix;
           installer-bios = server true;

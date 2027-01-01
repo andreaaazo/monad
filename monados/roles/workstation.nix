@@ -21,7 +21,7 @@ in
       options.role = lib.mkOption {
         type = lib.types.attrTag {
           workstation = lib.mkOption {
-            description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `keyboard` and `wifi` shapes the disks at install: changing one later needs a reinstall. Of the files its person keeps in the home, only those in `~/.ssh` survive a reboot.";
+            description = "Workstation. Every setting but `audio`, `bluetooth`, `desktop`, `keyboard` and `wifi` shapes the disks at install: changing one later needs a reinstall. Of the files its person keeps in the home, only those in `~/.ssh` survive a reboot. The built-in camera of a laptop on Intel's IPU6, as in many from Tiger Lake to Meteor Lake, may not work: monadOS does not set it up.";
             type = lib.types.submodule {
               options = {
                 audio = lib.mkOption { inherit (options.monad.audio.mode) type description; };

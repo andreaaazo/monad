@@ -254,7 +254,10 @@ let
       inherit pkgs;
       seal = seal { timeout = 7; };
     };
-    trial = server + import ./seal-test/trial.nix { inherit lib mirror; };
+    trial =
+      server
+      + import ./seal-test/trial.nix { inherit lib mirror; }
+      + import ./seal-test/cut-write.nix;
     turn = server + import ./seal-test/turn.nix { inherit lib mirror threeDisks; };
   };
 in

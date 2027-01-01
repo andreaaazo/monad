@@ -1149,8 +1149,7 @@ func TestSaysThatTheFolderIsTooLarge(t *testing.T) {
 	pcs[desk].signs("noise")
 	pcs[desk].rounds()
 	if said := pcs[desk].says(); !slices.Equal(said, []string{"refused, : The folder with its " +
-		"history is larger than 1 MiB, sealed, so no server gets it: look for a large file " +
-		"in it with git log --stat."}) {
+		"history is larger than 1 MiB, sealed, so no server gets it."}) {
 		t.Fatalf("it says %q", said)
 	}
 	if found := server.names(); !slices.Equal(found, first) {

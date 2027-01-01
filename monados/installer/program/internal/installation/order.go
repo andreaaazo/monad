@@ -18,7 +18,8 @@ import (
 )
 
 // What a cloud server and its PC agree on: where the PC leaves its order, in the memory of the
-// server, what it may ask, and how a run ends that had begun to write on the disk.
+// server, what it may ask, and how a run ends that had begun to write on the disk, or that could
+// not begin as the server still uses it.
 const (
 	Handover     = "/run/monados-cloud"
 	OrderFile    = "order.json"
@@ -27,6 +28,7 @@ const (
 	UnlockAction = "unlock"
 	MendAction   = "mend"
 	ExitBegun    = 3
+	ExitHeld     = 4
 	Target       = "/mnt"
 
 	sector = 512
@@ -44,6 +46,8 @@ var (
 	// ErrBegun says that a cloud server had begun to write on its disk. In an installation it lost
 	// what it held, and nothing starts from it yet.
 	ErrBegun = errors.New("the server had begun to write on its disk")
+	// ErrHeld says that nothing was erased, as only a restart lets go of a disk to erase.
+	ErrHeld = errors.New("a disk to erase is still in use")
 
 	errOutOfMemory = errors.New("the memory of the server ran out")
 	errSector      = errors.New("monadOS starts only from a disk with sectors of 512 bytes")
@@ -194,7 +198,6 @@ func (todo *job) formatCloud(ctx context.Context) error {
 	if sayErr := todo.person.Say("\nFormatting the disk."); sayErr != nil {
 		return sayErr
 	}
-	todo.isErasing = true
 
-	return todo.programs.Talk(ctx, todo.format)
+	return todo.runFormat(ctx, todo.format)
 }

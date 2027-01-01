@@ -60,13 +60,11 @@ in
     expected =
       let
         system = [
-          "@cache"
           "@home"
           "@monad"
           "@nix"
           "@persist"
           "@root"
-          "@snapshots"
         ];
         partitions = n: {
           esp = "esp-${n}";

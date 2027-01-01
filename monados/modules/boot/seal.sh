@@ -57,8 +57,10 @@ Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
            the dispatcher monados/boot.cfg, when their content or a key changed
            or one of them on the ESP is not as written
   entry    the firmware's entry on the ESP's partition, made when missing
+  whole    nothing changes: it fails when no slot of a serial at or past --serial
+           is whole
   retire   each slot of a serial below --serial leaves the ESP, the trial too;
-           with no whole slot at or past it, none does
+           where whole fails, none does
 With no STEP, those of this machine: ${MONAD_STEPS[*]}.
 At its end, every process of GnuPG stops.
 commit, slot and image read what they check or wrote back from the disk: GRUB
@@ -81,7 +83,7 @@ Options:
   --bootspec FILE  The boot.json that slot and trial copy.
   --base FILE      The boot.json of the version that trial goes back to.
   --serial N       The serial that slot and trial give; default: one more than the
-                   highest slot of the ESP. That retire keeps, with no default.
+                   highest slot of the ESP. whole and retire have no default.
   --label NAME     The name of the firmware's entry; default: monadOS.
 
 Exit status: 0 when every step passed, 1 when the ESP holds a file that is not
@@ -168,7 +170,7 @@ while (($# > 0)); do
       label=${2}
       shift 2
       ;;
-    clear | files | commit | slot | trial | image | entry | retire)
+    clear | files | commit | slot | trial | image | entry | whole | retire)
       steps+=("${1}")
       shift
       ;;
@@ -552,16 +554,21 @@ step_clear() {
   sync --file-system -- "${esp}"
 }
 
-step_retire() {
-  local slot held kept=''
-  ((serial > 0)) || die "${EX_USAGE}" "retire needs --serial"
+step_whole() {
+  local slot held
+  ((serial > 0)) || die "${EX_USAGE}" "whole and retire need --serial"
   for slot in a b; do
     held=$(slot_serial "${slot}")
     if ((held >= serial)) && slot_whole "${slot}"; then
-      kept=${slot}
+      return 0
     fi
   done
-  [[ -n ${kept} ]] || die "${EX_SOFTWARE}" "${esp} holds no whole version from ${serial} on: nothing was retired"
+  die "${EX_SOFTWARE}" "${esp} holds no whole version from ${serial} on"
+}
+
+step_retire() {
+  local slot held
+  step_whole
   for slot in a b trial; do
     held=$(slot_serial "${slot}")
     ((held >= serial)) || remove_slot "${slot}"

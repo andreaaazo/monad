@@ -13,7 +13,7 @@ What a switch may write on a server, by ADRs 0078, 0096 and 0142; what follows i
 | File | What it holds |
 | --- | --- |
 | `hook.nix` | `monad-boot-hook`, which each switch runs |
-| `menu.nix` | `monad-boot`, among the packages of the system |
+| `confirm.nix` | `monad-boot`, and no menu of NixOS |
 | `program/cmd/monad-boot/` | `confirm`: the rule, then `monad-boot-mirror` |
 | `program/cmd/monad-boot/sessions.go`, `faults.go`, `disks.go` | whose `sudo` asks, which units fail, which disks a version lacks |
 | `program/internal/running/` | the lock of the guard, what it saw, `kept`, `waits` |

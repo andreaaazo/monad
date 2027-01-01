@@ -29,6 +29,10 @@ on the page of the provider, and run this before:
 const lostFormat = `If you had not typed %[1]s yet, this run left the disk of the server as it was.
 If you had, what it held is lost, and nothing starts from it yet.` + beginAgain
 
+const heldCloudFormat = "No disk of the server was erased. On the page of the provider, do what" +
+	" monad-disk-clear\nsays above, then run:\n  cloud reach %[3]s %[2]s\n" +
+	"  cloud install %[1]s %[2]s"
+
 const erasedCloudFormat = `What the disk of the server held is lost, and nothing starts from it
 yet.` + beginAgain
 
@@ -80,6 +84,8 @@ func (todo *job) beginOn(server Server) func(ctx context.Context) error {
 		switch {
 		case followErr == nil || errors.Is(followErr, ErrBegun):
 			todo.settleCloud(erasedCloudFormat)
+		case errors.Is(followErr, ErrHeld):
+			todo.settleCloud(heldCloudFormat)
 		case errors.Is(followErr, ErrLost):
 			todo.settleCloud(lostFormat)
 		default:

@@ -142,7 +142,10 @@
               ((machine {
                 host = serverHost { };
                 hardware = laptop;
-                settings.monad.headless.enable = lib.mkForce enable;
+                settings.monad = {
+                  firmware.enable = lib.mkForce false;
+                  headless.enable = lib.mkForce enable;
+                };
               }).config
               )
               boot
@@ -242,5 +245,16 @@
         server = never;
         workstation = onEachProcessor [ ];
       };
+  };
+
+  testKeepsTheCursorOfAServerStill = {
+    expr = onEachRole (
+      config: lib.filter (lib.hasPrefix "vt.") config.boot.kernelParams
+    );
+    expected = {
+      cloud = [ "vt.cur_default=30482" ];
+      server = [ "vt.cur_default=30482" ];
+      workstation = [ ];
+    };
   };
 }

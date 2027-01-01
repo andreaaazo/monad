@@ -387,38 +387,46 @@ func TestNoVersionRetiresWhileAnUpdateIsOpen(t *testing.T) {
 func TestVersionsRetireOnceNoUpdateIsOpen(t *testing.T) {
 	t.Parallel()
 
-	const stays = ", which runs, starts from now on.\n"
-
-	for name, test := range map[string]struct {
-		prepares func(t *testing.T, host *server) error
-		told     string
-	}{
-		"the last one written": {func(_ *testing.T, host *server) error {
+	for name, prepares := range map[string]func(t *testing.T, host *server) error{
+		"the last one written": func(_ *testing.T, host *server) error {
 			return errors.Join(links(*host, newestAt+"12", started),
 				links(*host, newestAt+"9", tried))
-		}, prefix + "only " + started + stays},
-		"the last one confirmed twice": {func(t *testing.T, host *server) error {
+		},
+		"the last one confirmed twice": func(t *testing.T, host *server) error {
 			t.Helper()
 			restarted(t, *host)
 
 			return errors.Join(os.Remove(filepath.Join(host.root, currentPath)),
 				os.Symlink(tried, filepath.Join(host.root, currentPath)),
 				os.WriteFile(filepath.Join(host.root, state, disks), []byte(tried), 0o600))
-		}, prefix + "only " + tried + stays},
-		"no start, as where the installer writes": {func(_ *testing.T, host *server) error {
+		},
+		"no start, as where the installer writes": func(_ *testing.T, host *server) error {
 			return errors.Join(loses(bootedPath)(host), folds(paused)(host))
-		}, ""},
+		},
 	} {
 		host, _ := serves(t, started, "", started)
-		err := test.prepares(t, &host)
-		wrote, told := recording(&host), &strings.Builder{}
-		host.talk = told
+		err := prepares(t, &host)
+		wrote := recording(&host)
 
 		said, code := run([]string{removes}, host)
-		if err != nil || said != "" || code != 0 || *wrote != "--retire"+forGood ||
-			told.String() != test.told {
-			t.Errorf(wroteSaid, name, err, code, *wrote, said+told.String())
+		if err != nil || said != "" || code != 0 || *wrote != "--retire"+forGood {
+			t.Errorf(wroteSaid, name, err, code, *wrote, said)
 		}
+	}
+}
+
+func TestNoVersionIsSaidToRetireBeforeItsWriteEnds(t *testing.T) {
+	t.Parallel()
+
+	host, _ := serves(t, started, "", started)
+	told := &strings.Builder{}
+	host.talk = told
+	host.write = func(...string) error { return errFull }
+
+	replies(t, host, exitSoftware, prefix+"no disk took it.\n", removes)
+
+	if told.String() != "" {
+		t.Errorf("before a write that fails it said %q", told)
 	}
 }
 

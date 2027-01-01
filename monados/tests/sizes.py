@@ -20,10 +20,20 @@ class Size(TypedDict):
     packages: dict[str, int]
 
 
+class Start(TypedDict):
+    beside: int
+    bytes: int
+    host: str
+    microcode: bool
+    room: int
+    versions: int
+
+
 class Weighed(TypedDict):
     name: str
     kept: Size
     contents: list[tuple[str, int]]
+    start: Start
 
 
 def package(name: str) -> str:
@@ -100,6 +110,24 @@ def wrong(weighed: Weighed) -> str:
     return ""
 
 
+def too_large(weighed: Weighed) -> str:
+    start = weighed["start"]
+    held = start["versions"] * start["bytes"] + start["beside"] * MEBIBYTE
+    if held * 2 <= start["room"] * MEBIBYTE:
+        return ""
+    added = ", with Intel's microcode added," if start["microcode"] else ""
+    return (
+        f"the start of {start['host']}{added} takes"
+        f" {start['bytes'] / MEBIBYTE:.1f} MiB. Its start partition holds"
+        f" {start['versions']} at once, beside {start['beside']} MiB of other"
+        f" files: {held / MEBIBYTE:.0f} of {start['room']} MiB, more than"
+        " half. Once it is full no update enters, and no formatted disk gets"
+        " a larger one: the other half is there to leave years to act. Take out"
+        " of the start what it does not need"
+    )
+
+
 def weigh(weighed: str) -> None:
-    if message := wrong(json.loads(Path(weighed).read_text(encoding="utf-8"))):
+    read: Weighed = json.loads(Path(weighed).read_text(encoding="utf-8"))
+    if message := "\n".join(filter(None, (wrong(read), too_large(read)))):
         raise AssertionError(message)
