@@ -124,16 +124,31 @@ func (look *Look) does(file string) string {
 
 // keys names the private keys in the folder: a history keeps what it once held.
 func (look *Look) keys() ([]notice.Notice, error) {
+	found, err := privates(look.Folder)
+	if err != nil || len(found) == 0 {
+		return nil, err
+	}
+
+	return []notice.Notice{{
+		Files: found, Kind: notice.Refused,
+		Text: "A private key is in the folder, so nothing leaves it. Move it out, and make " +
+			"another if no passphrase guards it: " + strings.Join(found, ", "),
+	}}, nil
+}
+
+// privates is each file of a folder with a private key. What another device gives is asked the
+// same as what is here, or one file that only this folder finds would stop each later look.
+func privates(folder string) ([]string, error) {
 	var found []string
 
 	pattern := regexp.MustCompile(`(?m)` + private)
-	err := fs.WalkDir(os.DirFS(look.Folder), ".", func(
+	err := fs.WalkDir(os.DirFS(folder), ".", func(
 		file string, entry fs.DirEntry, err error,
 	) error {
 		if err != nil || !entry.Type().IsRegular() {
 			return err
 		}
-		content, err := os.ReadFile(filepath.Join(look.Folder, file))
+		content, err := os.ReadFile(filepath.Join(folder, file))
 		if pattern.Match(content) {
 			found = append(found, file)
 		}
@@ -143,15 +158,8 @@ func (look *Look) keys() ([]notice.Notice, error) {
 	if err != nil {
 		return nil, fmt.Errorf("the folder does not read whole: %w", err)
 	}
-	if len(found) == 0 {
-		return nil, nil
-	}
 
-	return []notice.Notice{{
-		Files: found, Kind: notice.Refused,
-		Text: "A private key is in the folder, so nothing leaves it. Move it out, and make " +
-			"another if no passphrase guards it: " + strings.Join(found, ", "),
-	}}, nil
+	return found, nil
 }
 
 // onlyCarries says whether a file is of a server, which reads and writes nothing of the
