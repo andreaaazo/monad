@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
@@ -70,6 +71,32 @@ func TestReadsTheFolderAlone(t *testing.T) {
 	}
 	if _, err = os.Stat(filepath.Join(folder, "flake.lock")); err == nil {
 		t.Fatal("it wrote a lock")
+	}
+}
+
+// TestTakesNoDataThatDoesNotReadByItself is the true Nix on a person whom a machine reads, by
+// what its own flake.nix gives them, and nobody else can.
+func TestTakesNoDataThatDoesNotReadByItself(t *testing.T) {
+	t.Parallel()
+
+	folder, nix := t.TempDir(), &judge.Judge{Home: t.TempDir(), Nix: trial.Nix(t)}
+	trial.Fill(t, folder, map[string]string{
+		"flake.nix":               `{ outputs = _: { nixosConfigurations = { }; }; }`,
+		"people/alice/person.nix": `{ sshKeys = import ./keys.nix; }`,
+		"people/alice/keys.nix":   `{ }`,
+	})
+	if made, err := nix.Makes(t.Context(), folder); err != nil || len(made) > 0 {
+		t.Fatalf("it makes %v: %v", made, err)
+	}
+	for keys, why := range map[string]string{
+		"{ lib }: { }": "error: ", "{ lap = 5; }": "it is no data of a machine or of a person: ",
+	} {
+		trial.Fill(t, folder, map[string]string{"people/alice/keys.nix": keys})
+		_, err := nix.Makes(t.Context(), folder)
+		if !errors.Is(err, judge.ErrMachine) ||
+			!strings.HasPrefix(err.Error(), "people/alice/person.nix does not evaluate: "+why) {
+			t.Errorf("with %s it says %v", keys, err)
+		}
 	}
 }
 
@@ -319,13 +346,48 @@ func TestGivesNoVerdictOfANixThatEnds(t *testing.T) {
 
 	for _, end := range []string{"kill -TERM $$", "kill -KILL $$", "exit 2"} {
 		nix, _ := stand(t, end)
-		if _, err := nix.Makes(t.Context(), "/x"); err == nil || errors.Is(err, judge.ErrMachine) {
+		_, err := nix.Makes(t.Context(), "/x")
+		if !judge.IsLater(err) || !errors.Is(err, judge.ErrStopped) ||
+			!strings.Contains(err.Error(), "Nix was stopped") {
 			t.Errorf("%s: %v", end, err)
 		}
 	}
 	missing := &judge.Judge{Nix: filepath.Join(t.TempDir(), "nix")}
 	if _, err := missing.Makes(t.Context(), "/x"); err == nil || errors.Is(err, judge.ErrMachine) {
 		t.Errorf("without Nix: %v", err)
+	}
+}
+
+// TestEachAnswerOfNixHasItsTime is a folder of three machines which each take two thirds of the
+// time
+// of one, as on an old PC: all of it counts. One answer that never ends is refused in its own time,
+// whatever Nix was asked.
+func TestEachAnswerOfNixHasItsTime(t *testing.T) {
+	t.Parallel()
+
+	nix, _ := stand(
+		t,
+		`case "$*" in *attrNames*) echo '["a","b","c"]' ;; *) sleep 2; echo /x ;; esac`,
+	)
+	nix.Wait = 3 * time.Second
+	if made, err := nix.Makes(t.Context(), "/x"); err != nil || len(made) != 3 {
+		t.Errorf("an honest folder makes %v: %v", made, err)
+	}
+	nix, _ = stand(t, `case "$*" in *attrNames*) echo '["a","b"]' ;; *) exec sleep 60 ;; esac`)
+	nix.Wait = time.Second
+	for what, asks := range map[string]func() error{
+		"a":          func() error { return failure(nix.Makes(t.Context(), "/x")) },
+		"b":          func() error { return failure(nix.Enters(t.Context(), "/x", "b")) },
+		"c":          func() error { return failure(nix.Builds(t.Context(), "/x", "c")) },
+		"the folder": func() error { return nix.Renews(t.Context(), "/x", "monad") },
+	} {
+		begun := time.Now()
+		err := asks()
+		if want := what + " cannot be judged now: Nix did not end in 1s"; err == nil ||
+			err.Error() != want || !errors.Is(err, judge.ErrStopped) ||
+			time.Since(begun) > 10*time.Second {
+			t.Errorf("in %s it says %v", time.Since(begun), err)
+		}
 	}
 }
 
@@ -369,3 +431,5 @@ func stand(t *testing.T, story string) (nix *judge.Judge, said func() string) {
 		return string(words)
 	}
 }
+
+func failure[Any any](_ Any, err error) error { return err }

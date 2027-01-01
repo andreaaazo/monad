@@ -106,7 +106,7 @@ func TestInstallLeavesSecureBootOffOnlyOnAYes(t *testing.T) {
 				tried.variables[setupVariable] = "\x00"
 				tried.variables[dbVariable] += entry(t, "Database Key")
 			},
-			"sudo sbctl reset --partial db",
+			"sudo nix run nixpkgs#sbctl -- reset --partial db",
 		},
 		"no key of the maker": {
 			func(tried *attempt) { delete(tried.variables, dbxVariable) },
@@ -147,10 +147,10 @@ func TestInstallStopsOnTheKeysOfAnotherMonadOS(t *testing.T) {
 			tried := install(t, change, answers(true))
 			tried.checkStopped(t)
 			tried.checkSaid(t, []string{
-				"\n  1. If that monadOS still starts, run there:\n" +
-					"       sudo sbctl reset --partial db" +
+				"\n  1. If that monadOS still starts, run there, with the network on:\n" +
+					"       sudo nix run nixpkgs#sbctl -- reset --partial db" +
 					" --cert-files /persist/keys/sbctl/keys/db/db.pem\n",
-				"sudo sbctl reset --partial KEK" +
+				"sudo nix run nixpkgs#sbctl -- reset --partial KEK" +
 					" --cert-files /persist/keys/sbctl/keys/KEK/KEK.pem\n",
 				"\n     Then, in the settings of the firmware," +
 					" delete the Platform Key (PK) alone.\n",

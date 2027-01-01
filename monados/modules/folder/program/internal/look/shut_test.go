@@ -152,10 +152,12 @@ func TestWhoseWordCameInPutsNobodyOut(t *testing.T) {
 func TestTheOldKeyGetsNothing(t *testing.T) {
 	t.Parallel()
 
-	const gave = "desk gave sofa another key, so this machine gives nothing more to the one with " +
-		"the key of before. That leaves the folder here once that change comes in. If you did " +
-		"not install sofa again, put out the one that is not yours: type sudo monad-folder " +
-		"put-out, and its name."
+	const (
+		gave = "desk gave sofa another key, so this machine gives nothing more to the one with " +
+			"the key of before. That leaves the folder here once that change comes in. "
+		mine = "If you did not install sofa again, put out the one that is not yours: type sudo " +
+			"monad-folder put-out, and its name."
+	)
 
 	homes := house(t, "desk", "bed", "sofa")
 	desk, bed, sofa := homes[0], homes[1], homes[2]
@@ -163,8 +165,10 @@ func TestTheOldKeyGetsNothing(t *testing.T) {
 	bed.Write(device.Place("sofa"), old)
 	bed.waits()
 	desk.renews(sofa)
-	for range 2 {
-		if said := says(bed.hears(desk)); !slices.Contains(said, gave) {
+	for _, then := range []string{
+		"", "Until then what it writes may still come in: type no nh os switch before. ",
+	} {
+		if said := says(bed.hears(desk)); !slices.Contains(said, gave+then+mine) {
 			t.Errorf("it says %q", said)
 		}
 		bed.shuts("sofa")

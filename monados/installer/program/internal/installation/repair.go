@@ -60,8 +60,11 @@ menu cannot go back to them.
 const unrepairedFormat = "No file of the server was changed." + retryFormat
 
 const repairingFormat = `The repair of %[1]s had begun. Its files are whole, and it starts with
-the version from before or with the new one. Once the cause is gone, run again:
+the version from before or with the new one. The password of %[2]s may be the new one already.
+%[3]sOnce the cause is gone, run again:
 installer repair %[1]s`
+
+const stillEnterText = "A key that you took out may still enter, until this command says Done.\n"
 
 const repairedFormat = `
 Done. %[1]s starts with the new version. The log of this repair is kept at %[2]s.
@@ -459,7 +462,12 @@ func (todo *job) confirmRepair(ctx context.Context) error {
 	if answer != repairAction {
 		return errStopped
 	}
-	todo.isErasing, todo.state = true, stateError(fmt.Sprintf(repairingFormat, todo.host))
+	enters := ""
+	if todo.retires() {
+		enters = stillEnterText
+	}
+	todo.isErasing = true
+	todo.state = stateError(fmt.Sprintf(repairingFormat, todo.host, todo.plan.Name, enters))
 
 	return nil
 }

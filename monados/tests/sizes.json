@@ -1,6 +1,6 @@
 {
   "cloud": {
-    "mebibytes": 690,
+    "mebibytes": 678,
     "packages": {
       "aws-lc": 10,
       "boost": 16,
@@ -13,15 +13,14 @@
       "initrd-linux": 28,
       "linux": 128,
       "nh": 14,
-      "sbctl": 10,
       "systemd": 49,
-      "the packages under 10 MiB": 248,
+      "the packages under 10 MiB": 246,
       "util-linux": 24,
       "util-linux-minimal": 11
     }
   },
   "server": {
-    "mebibytes": 865,
+    "mebibytes": 853,
     "packages": {
       "aws-lc": 10,
       "boost": 16,
@@ -35,15 +34,14 @@
       "linux": 128,
       "linux-firmware": 156,
       "nh": 14,
-      "sbctl": 10,
       "systemd": 49,
-      "the packages under 10 MiB": 256,
+      "the packages under 10 MiB": 254,
       "util-linux": 24,
       "util-linux-minimal": 11
     }
   },
   "workstation": {
-    "mebibytes": 2696,
+    "mebibytes": 2686,
     "packages": {
       "aws-lc": 10,
       "binutils": 37,
@@ -78,7 +76,6 @@
       "perl": 59,
       "pipewire": 17,
       "python3": 138,
-      "sbctl": 10,
       "source": 211,
       "systemd": 49,
       "the packages under 10 MiB": 642,
