@@ -103,6 +103,31 @@ in
       };
   };
 
+  testKeepsInTheRamOfAServerWhatWasUsedInTheLastSecond = {
+    expr = onEachRole (config: config.systemd.tmpfiles.settings.memory or null);
+    expected =
+      let
+        server."/sys/kernel/mm/lru_gen/min_ttl_ms".w = {
+          age = "-";
+          argument = "1000";
+          group = "-";
+          mode = "-";
+          type = "w";
+          user = "-";
+        };
+      in
+      {
+        inherit server;
+        cloud = server;
+        workstation = null;
+      };
+  };
+
+  testRunsNoSecondKillerThatWatchesNothing = {
+    expr = onEachRole (config: config.systemd.oomd.enable);
+    expected = lib.genAttrs [ "cloud" "server" "workstation" ] (_: false);
+  };
+
   testCompressesByTheAlgorithmThatItsBenchmarkMeasured = {
     expr = onEachRole (config: config.zramSwap.algorithm);
     expected = lib.genAttrs [ "cloud" "server" "workstation" ] (_: "zstd");

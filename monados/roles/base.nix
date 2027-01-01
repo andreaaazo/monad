@@ -13,7 +13,10 @@
   headless.enable = true;
   health.enable = true;
   journal.enable = true;
-  memory.compressed = 16;
+  memory = {
+    compressed = 16;
+    kept = 1000;
+  };
   nix = {
     folder = false;
     leftovers = false;

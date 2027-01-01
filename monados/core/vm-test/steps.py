@@ -154,12 +154,13 @@ SERVICES = {
     "services": (
         (
             "systemctl is-active chronyd.service nix-daemon.socket sshd.service"
-            " systemd-networkd.service systemd-oomd.service"
+            " systemd-networkd.service"
             " systemd-resolved.service fstrim.timer nh-clean.timer"
             " | sort --unique"
         ),
         "active",
     ),
+    "memory-kept-in-use": ("cat /sys/kernel/mm/lru_gen/min_ttl_ms", "1000"),
 }
 PATHS = (
     "all=$(nix-store --query --requisites /run/current-system)"
