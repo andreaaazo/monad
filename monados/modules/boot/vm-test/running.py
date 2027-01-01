@@ -51,6 +51,14 @@ def spared(machine: QemuMachine) -> None:
         raise AssertionError(message)
 
 
+def hears(machine: QemuMachine) -> None:
+    folder = int(machine.succeed("stat --format=%i /run/nixos"))
+    machine.succeed(
+        f"grep --quiet '^inotify .* ino:{folder:x} .* mask:8 '"
+        " /proc/$(pgrep --full '^@monad-guard$')/fdinfo/*"
+    )
+
+
 def first_started(
     installer: QemuMachine, machine: QemuMachine, server: Server
 ) -> str:
@@ -94,6 +102,7 @@ def running(
         "test $(stat --format=%U%a /run/monad-boot-start/lock) = root600",
     )
     spared(machine)
+    hears(machine)
     stays(machine, server.second)
 
     machine.succeed("touch /persist/fault")

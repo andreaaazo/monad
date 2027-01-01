@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The disks of a workstation at the start
 
 Which disks a workstation opens beside another monadOS, what it does without one of its
-own (ADR 0134), and whose its data folders are. The code: `layout.nix`, `missing.nix`.
+own (ADR 0134), and whose its data folders are. The code: `workstation.nix`, `missing.nix`.
 
 ## Which disk opens
 
