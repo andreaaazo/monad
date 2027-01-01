@@ -68,7 +68,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 ## Open points
 
 - No real or corrupt stick tried.
-- By hand a second disk passes, as of a btrfs or a ZFS pool.
+- A second disk of btrfs or ZFS, or a server's second name, passes.
 - A link of a build inside `hosts/` or `people/` keeps the warning.
 - The guide takes the newest copy by its day, which may be of a PC that was behind. A stop between the two renames leaves numbered ones
   alone, and their numbers give no order.
