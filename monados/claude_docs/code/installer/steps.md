@@ -14,7 +14,10 @@ the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The
 
 - What to do, what is seen when it went well, and what nobody can undo.
 - The words of a screen are those of the program that prints them: a unit test holds each to its source and to its
-  sentence in the page.
+  sentence in the page, by the shortest quote. So for the table of "Update a Server" in `README.md`, but for the words of
+  other programs, as Nix.
+- A step that another list, or `cloud`, calls by number is held by a word of it: one put before it turns the test red. A
+  number with no list named by its title, as "go to step 6", is held by nothing.
 - The losses to accept come first (ADR 0231).
 
 - By BIOS the page says only what the screens say too late: the disks to choose, no step for Secure Boot, the start
@@ -54,8 +57,10 @@ the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The
 
 - `test-installer-steps`, in `test:unit`: the block of the processor as it is in the page, on an invented `/sys`: two
   threads, two packages, `psys`, the load only in the second half; then with no counter of watts.
-- `iso` of nix-unit: the words of the screens, the names and the command of the disks, and the commands of the server
-  alone, word for word and in order.
+- `iso` of nix-unit: the words of the screens at home, the names and the command of the disks, and the commands of the
+  server alone, word for word and in order.
+- `steps`, in `installer/tests.nix`, where a new test of the page goes: the words of the cloud, the repair, the key stick
+  and the table, each in its section, and the steps called by number.
 
 ## Open points
 
