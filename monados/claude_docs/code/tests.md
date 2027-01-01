@@ -15,17 +15,18 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 | `builds.nix`, `builds-test.nix` | what `test:unit` builds, six longest first; a `*-test.nix` in no list, or a Go module no build tests whole, is red |
 | `default.nix` | builds a machine, or one per role; `files`: each `tests.nix` and `tests/` |
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
-| `template.nix` | a folder's flake: what it gives |
+| `template.nix` | what a folder's flake gives |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
-| `copies-test.nix` | each reduced copy of the repo that a test evaluates in a machine holds what it needs |
+| `copies-test.nix` | each reduced copy of the repo that a machine evaluates is whole |
 | `evaluated.nix` | `flake:check`'s tests alone, by `nodes.nix`'s rules |
 | `machine.nix` | where `machine` writes its kind, through nixpkgs |
 | `invented.nix` | nobody real (`claude_docs/code/hosts.md`) |
 | `keys.nix` | what may weaken a key (ADR 0143) |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
-| `pieces.nix` | each piece of a test is listed; its steps, each name once: `scripts/test/test_slice.py` |
+| `pieces.nix` | each piece of a test; its steps, each name once: `scripts/test/test_slice.py` |
 | `sizes.*`, `sizes-test.nix` | what a host may weigh, by its role (`claude_docs/code/tests/size.md`) |
+| `recipe.nix` | all that building a program asks for |
 | `typed.py`, `typed.exp` | who types a README's commands (`claude_docs/code/modules/boot/remote.md`), or enters a server |
 | `greetings.py`, `greetings-test.nix` | a login whose greeting dies (`claude_docs/code/modules/login.md`) |
 | `limited.nix`, `limited-test.nix`, `limits.nix`, `jobs.json` | the limit of each test in a machine: `claude_docs/code/tests/limits.md` |

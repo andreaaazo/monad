@@ -627,14 +627,21 @@ in
     expected = true;
   };
 
-  testBuildsTheProgramsOfAServerWithGoAlone = {
+  testBuildsTheGuardWithGoAloneAndWithoutItsTests = {
     expr = {
-      inherit (packages.monad-guard.stdenv) hasCC;
-      tools = map lib.getName packages.monad-guard.nativeBuildInputs;
+      asks = import ../../tests/recipe.nix { inherit lib; } packages.monad-guard;
+      inherit (packages.monad-guard) doCheck;
     };
     expected = {
-      hasCC = false;
-      tools = [ "go" ];
+      asks = [
+        "bash"
+        "default-builder.sh"
+        "go"
+        "program"
+        "source-stdenv.sh"
+        "stdenv-linux-no-cc"
+      ];
+      doCheck = false;
     };
   };
 }

@@ -462,14 +462,15 @@ in
     };
   };
 
-  testBuildsTheProgramsOfAnInstallationWithGoAlone = {
-    expr = {
-      inherit (packages.installer.stdenv) hasCC;
-      tools = map lib.getName packages.installer.nativeBuildInputs;
-    };
-    expected = {
-      hasCC = false;
-      tools = [ "go" ];
-    };
+  testBuildsTheInstallerWithGoAlone = {
+    expr = import ../../tests/recipe.nix { inherit lib; } packages.installer;
+    expected = [
+      "bash"
+      "default-builder.sh"
+      "go"
+      "source"
+      "source-stdenv.sh"
+      "stdenv-linux-no-cc"
+    ];
   };
 }
