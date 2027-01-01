@@ -10,10 +10,14 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
-const stepsFile = "MONAD_DISKS_STEPS"
+const (
+	stepsFile  = "MONAD_DISKS_STEPS"
+	wordsAsked = "MONAD_DISKS_WORDS"
+)
 
 func TestEachStepOutlivesTheReaderOfItsOutput(t *testing.T) {
 	t.Parallel()
@@ -56,6 +60,26 @@ func TestAClosedPipeIsNoFaultOfAWrite(t *testing.T) {
 	}
 	if isFault(nil) {
 		t.Error("isFault(nil) = true, want false")
+	}
+}
+
+func TestOnlyAChangeOutlivesTheReaderOfItsOutput(t *testing.T) {
+	t.Parallel()
+
+	if words := os.Getenv(wordsAsked); words != "" {
+		os.Args = append(os.Args[:1], strings.Fields(words)...)
+		main()
+	}
+
+	for words, want := range map[string]string{
+		"--help": "signal: broken pipe", "status": "signal: broken pipe",
+		"join": "signal: broken pipe", "lets-update": "signal: broken pipe",
+		"join /disk/a": "exit status 77", "return-disks": "exit status 77",
+	} {
+		runErr := readerless(t, wordsAsked+"="+words).Run()
+		if runErr == nil || runErr.Error() != want {
+			t.Errorf("with no reader %s ends with %v, want %s", words, runErr, want)
+		}
 	}
 }
 

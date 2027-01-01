@@ -269,6 +269,7 @@ func main() {
 		log.New(os.Stderr, prefix, 0).Print(failure)
 		os.Exit(exitSoftware)
 	}
+	outlivesItsReader(os.Args[1:])
 	ctx, stop := signal.NotifyContext(
 		context.Background(), os.Interrupt, syscall.SIGHUP, syscall.SIGTERM,
 	)
@@ -278,7 +279,7 @@ func main() {
 	if code > exitStale {
 		output = os.Stderr
 	}
-	if _, writeErr := output.WriteString(text); text != "" && writeErr != nil {
+	if _, writeErr := output.WriteString(text); text != "" && isFault(writeErr) {
 		code = exitSoftware
 	}
 	os.Exit(code)
