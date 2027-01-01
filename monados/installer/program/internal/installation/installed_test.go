@@ -17,6 +17,7 @@ import (
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/firmware/firmwaretest"
+	"github.com/andreaaazo/monad/monados/installer/program/internal/interview"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/terminal"
 )
@@ -174,6 +175,7 @@ func TestPrepareReadsTheQuestionsThatTheISOWrites(t *testing.T) {
 	t.Parallel()
 
 	image, decodeErr := Decode([]byte(`{
+		"choices": {"alice": [{"answers": {"timeZone": "UTC"}, "battery": true}]},
 		"person": {"kind": "group", "fields": {"keyboards": {"kind": "table"}}},
 		"redact": "{ report }: the filter",
 		"schema": {"kind": "group", "fields": {"timeZone": {"kind": "text", "pattern": "UTC"}}}
@@ -182,6 +184,9 @@ func TestPrepareReadsTheQuestionsThatTheISOWrites(t *testing.T) {
 		t.Fatal(decodeErr)
 	}
 	want := &Image{
+		Choices: interview.Choices{
+			"alice": {{Answers: map[string]string{"timeZone": "UTC"}, Battery: true}},
+		},
 		Person: &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
 			"keyboards": {Kind: schema.Table},
 		}},

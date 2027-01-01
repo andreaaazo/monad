@@ -31,7 +31,9 @@ KERNEL = "[   11.605633] iTCO_wdt: Found a ICH9 TCO device (Version=2)\n"
 PATIENCE = dt.timedelta(seconds=20)
 QUESTIONS = ("Answer:", "Press Enter", "Type erase")
 QUESTION = r"role\.disk"
+OTHER = "reference"
 REAL = "alice"
+TAKEN = ("audio", "bluetooth", "desktop", r"keyboard\.layout", "wifi")
 WAITS = ("answer", "follow", "hear")
 
 WRITTEN = {
@@ -204,6 +206,33 @@ def prepare_workstation(command: list[str]) -> None:
         written, log = answer([*command, *more], answers)
         expect(written, WRITTEN)
         expect(log.count("there is nothing with this name"), wanted=2)
+
+
+def take_another_machine(command: list[str]) -> None:
+    taken = [rf"{steps.ROLE}\.{name}" for name in TAKEN] + ["timeZone"]
+    role, _, *others = steps.ANSWERS
+    left = [asked for asked in others if asked[0] not in taken]
+    answers = (
+        role,
+        (steps.USER_TITLE, (OTHER,)),
+        (rf"other machines of {OTHER}", ("audio fast",)),
+        *left,
+    )
+    expect(len(answers), len(steps.ANSWERS) - 5)
+    written, _ = answer([*command, OTHER], answers)
+    workstation = WRITTEN["role"]["workstation"] | {
+        "keyboard": {"layout": "us"},
+        "wifi": "fast",
+    }
+    expect(
+        written,
+        WRITTEN
+        | {
+            "role": {"workstation": workstation},
+            "timeZone": "UTC",
+            "user": OTHER,
+        },
+    )
 
 
 def prepare_server(command: list[str]) -> None:
@@ -508,8 +537,9 @@ def wait_for_one_screen(path: str) -> None:
 if __name__ == "__main__":
     clock = SimpleNamespace(monotonic=time.monotonic, sleep=lambda _: None)
     with mock.patch.object(steps, "time", clock):
-        shell, questions, workstation, server, screens = sys.argv[1:]
+        shell, questions, workstation, server, machine, screens = sys.argv[1:]
         prepare_workstation([questions, workstation])
+        take_another_machine([questions, machine])
         prepare_server([questions, server, REAL])
         choose()
         find_title()

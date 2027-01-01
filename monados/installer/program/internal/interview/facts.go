@@ -196,16 +196,16 @@ func (interview *Interview) user(ctx context.Context, asked *question) (any, err
 		return interview.text(ctx, asked)
 	}
 
-	options := []string{someoneNew}
+	names := make([]string, 0, len(people))
 	for _, person := range people {
-		options = append(options, person.Name)
+		names = append(names, person.Name)
 	}
-	chosen, askErr := interview.person.Choose(ctx, asked.String(), options)
+	chosen, askErr := interview.person.Choose(ctx, asked.String(), append(names, someoneNew))
 	if askErr != nil {
 		return nil, askErr
 	}
-	if chosen > 0 {
-		return options[chosen], nil
+	if chosen < len(names) {
+		return names[chosen], nil
 	}
 
 	return interview.text(ctx, asked)
