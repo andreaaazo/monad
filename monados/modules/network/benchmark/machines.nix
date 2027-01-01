@@ -117,6 +117,12 @@ let
                 dhcpV6Config
                 ;
             };
+            ipv6 = {
+              inherit (config.systemd.network.networks."99-wireless-client-dhcp")
+                ipv6AcceptRAConfig
+                networkConfig
+                ;
+            };
             iwd = config.networking.wireless.iwd.settings;
             resolved = config.services.resolved.settings.Resolve;
             sysctl = tcpSettings config;
