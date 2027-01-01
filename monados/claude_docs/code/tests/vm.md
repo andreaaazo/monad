@@ -52,7 +52,7 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
   - no failed unit, or why; `sudo` asks the password, `/etc` read-only, the firewall, only
     SSH's port;
   - what it leaves out; on a server, its services, greeting, whole sets, mounted start partitions;
-  - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire;
+  - with the desktop: login, keyboard, fonts, Hyprland, kitty, portals, PipeWire;
   - AMD's `abmlevel` at 0 (ADR 0016), no new CI job (the user decided);
   - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept;
   - on a server, a build lost in a cut comes back.
@@ -77,7 +77,6 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
 
 - The report of `vader` is of a virtual machine: a real workstation weighs 430 MiB of firmware
   more, and no limit reads it (ADR 0194).
-- `workstation` was measured one nixpkgs before today's.
 - Listing the changed hosts holds 0.8 GB more, 4.7 (one run): `claude_docs/topics/ci/slices.md`.
 - Only after the merge: a build tool the ISO lacks, by `test:iso` (the user decided).
 - Other slices keep `| grep -q`.
