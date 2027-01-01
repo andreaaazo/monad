@@ -397,7 +397,9 @@ def addresses_of(server: QemuMachine, card: str = "eth1") -> tuple[str, str]:
     server.wait_until_succeeds(
         f"ip -6 address show dev {card} scope global | grep -q mngtmpaddr"
         f" && ! ip address show dev {card} | grep -q tentative"
-        f" && ip -4 address show dev {card} | grep -q inet",
+        f" && ip -4 address show dev {card} | grep -q inet"
+        f" && ip -4 route show dev {card} | grep -q ' via '"
+        f" && ip -6 route show dev {card} | grep -q ' via '",
         timeout=WAIT,
     )
     shown = server.succeed(f"ip address show dev {card} scope global")
