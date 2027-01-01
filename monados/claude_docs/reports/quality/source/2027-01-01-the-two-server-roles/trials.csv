@@ -1,0 +1,6 @@
+fault,where,test,seconds to the red,what the test said
+nothing restarts a server of the cloud after a panic,modules/boot/server.nix,update-cloud-faults,298,the console never said Rebooting in 10 seconds
+the guard is not spared when memory runs out,modules/boot/program/cmd/monad-guard/main.go,update-running,95,memory that runs out may kill the guard: 0
+one disk that says tried is not enough,modules/boot/grub/server.cfg,update-restarted,448,"a trial whose disk lost its word: second from a slot started, not first from a slot"
+SSH waits for a network,modules/ssh/login.nix,ssh,81,sshd.service not up in 60 s with no router
+one copy of the metadata in the cloud,modules/disks/virtual.nix,cloud-uefi,327,"found single/, not dup/"
