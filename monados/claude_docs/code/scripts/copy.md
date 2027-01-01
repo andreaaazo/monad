@@ -60,7 +60,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 
 ## Tests
 
-- `test_copy.py`: the two commands of the guide, then each way they stop, changing nothing.
+- `test_copy.py`: both commands of the guide, and each way they stop, changing nothing.
 - `test_folder.py`: the state, the warning, the app that starts.
 - Tests reset HUP and INT in the child, for `nohup`.
 
