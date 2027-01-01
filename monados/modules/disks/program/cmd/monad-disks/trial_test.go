@@ -55,10 +55,13 @@ const (
 	leftOut    = "integrity-system-4 was left out of md_system, and may hold writes that it " +
 		"lacks: restart, and if it stays out monad-disks status says what to do\n"
 	readable    = "monad-disk-readable /disk/e"
+	readable2   = "monad-disk-readable /disk/e-part2"
+	readable3   = "monad-disk-readable /disk/e-part3"
 	readFast    = "monad-disk-readable /dev/dm-9"
 	readSystem  = "monad-disk-readable /dev/dm-8"
 	relocated   = "Done, had to relocate 3 out of 5 chunks\n"
 	signed1     = "wipefs --noheadings --output TYPE /disk/e-part1"
+	signed2     = "wipefs --noheadings --output TYPE /disk/e-part2"
 	signed3     = "wipefs --noheadings --output TYPE /disk/e-part3"
 	random      = "proc/sys/kernel/random/uuid"
 	signatures  = "wipefs --noheadings --output TYPE /disk/e"

@@ -72,6 +72,9 @@
   roots() {
     find roots -type l -printf '%f:%l ' | sed "s|$store/||g" | tr ' ' '\n' | sort | xargs printf '%s '
   }
+  in_memory() {
+    find roots -type l -newer "$TMPDIR/synced" -printf '%f '
+  }
   kept() {
     sed "s|$store/||" state/kept | tr '\n' ' '
   }

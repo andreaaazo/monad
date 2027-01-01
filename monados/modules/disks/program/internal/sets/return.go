@@ -299,6 +299,7 @@ func (run *returning) entering(ctx context.Context, held *part) bool {
 func (run *returning) every(ctx context.Context, layout *Layout, marked bool) error {
 	disks, stayed := run.doubted(layout), error(nil)
 	heard := run.ask(ctx, slices.Concat(disks...))
+	forgetErr := run.outgrows(ctx, layout, heard)
 	run.wakes(disks)
 	for _, legs := range disks {
 		if !run.tried(ctx, legs, heard) {
@@ -319,7 +320,7 @@ func (run *returning) every(ctx context.Context, layout *Layout, marked bool) er
 		run.Say(each.said, run.rescue(each.after))
 	}
 
-	return stayed
+	return errors.Join(forgetErr, stayed)
 }
 
 func (run *returning) hear(ctx context.Context, name string) *witness {
