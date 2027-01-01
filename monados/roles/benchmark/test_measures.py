@@ -207,7 +207,7 @@ class BySshTest(unittest.TestCase):
             said, "after a restart alice@ours reads the time from acpi_pm"
         )
 
-    def test_a_command_refused_once_is_asked_again_and_timed_alone(
+    def test_a_command_refused_once_is_asked_again_and_its_wait_counts(
         self,
     ) -> None:
         with TemporaryDirectory() as folder:
@@ -228,7 +228,7 @@ class BySshTest(unittest.TestCase):
                 waits = measures.commands(
                     client, str(ssh), {measures.OURS: "alice@ours"}
                 )
-            self.assertLess(waits[measures.OURS][0], 900)
+            self.assertGreater(waits[measures.OURS][0], 1000)
             self.assertEqual(turns.read_text(encoding="utf-8").count("turn"), 2)
 
     def test_each_machine_starts_three_times(self) -> None:

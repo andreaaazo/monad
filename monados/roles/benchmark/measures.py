@@ -170,7 +170,7 @@ def commands(
             begun, ended = map(
                 float,
                 client.succeed(
-                    f"end=$((SECONDS + {ANSWERS})); until begun=$EPOCHREALTIME;"
+                    f"end=$((SECONDS + {ANSWERS})); begun=$EPOCHREALTIME; until"
                     f" timeout {GIVES_UP} {ssh} -n {places[name]} true; do"
                     " ((SECONDS < end)) || exit 1; sleep 1; done;"
                     " echo $begun $EPOCHREALTIME"
