@@ -31,15 +31,19 @@ let
 
   confined = import ./confined.nix;
 
-  ofThePerson = confined // {
-    CapabilityBoundingSet = [ "" ];
-    MemoryMax = "1G";
-    OOMPolicy = "continue";
-    ReadWritePaths = [ (dirOf asked) ];
-    StateDirectory = baseNameOf cfg.state;
-    StateDirectoryMode = "0700";
-    User = users.name;
-  };
+  ofThePerson =
+    confined
+    // import ./sight.nix { inherit (config) monad; }
+    // {
+      BindReadOnlyPaths = [ nix.repository ];
+      CapabilityBoundingSet = [ "" ];
+      MemoryMax = "1G";
+      OOMPolicy = "continue";
+      ReadWritePaths = [ (dirOf asked) ];
+      StateDirectory = baseNameOf cfg.state;
+      StateDirectoryMode = "0700";
+      User = users.name;
+    };
 
 in
 {
