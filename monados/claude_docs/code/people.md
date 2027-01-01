@@ -25,7 +25,7 @@ machines (the user decided, ADR 0075): no logic (principle 12). Here they are in
 
 ## How it works
 
-- `contracts/person/` declares `monad.people`, a map of empty records, and `roles/people.nix`
+- `contracts/person/` declares `monad.people`, a map of records that hold `placeholder` alone, and `roles/people.nix`
   the fields, with the types and descriptions of the home slice: declarations merge.
 - `flake-modules/hosts.nix` gives every host every person, with `_file` set to their
   `person.nix`, so an error names it. A role reads only the person that `user` names: the
