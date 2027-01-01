@@ -10,40 +10,58 @@
   ...
 }:
 let
-  compression =
+  compression = config: {
+    beforeTheDisk = config.boot.zswap.enable;
+    inTheRam = config.zramSwap.enable;
+    onADisk = config.swapDevices != [ ] || config.zramSwap.writebackDevice != null;
+  };
+
+  ofAWorkstation =
     hibernation:
-    let
-      inherit (machine { host = workstation { inherit hibernation; }; }) config;
-    in
-    {
-      beforeTheDisk = config.boot.zswap.enable;
-      inTheRam = config.zramSwap.enable;
-    };
+    compression (machine { host = workstation { inherit hibernation; }; }).config;
 
   mebibyte = 1024 * 1024;
 
-  page = 4096;
+  tenPages = 10 * 4096;
 
-  tableEntry = 16;
+  bytesForTenPages = 192;
 in
 {
   testCompressesBeforeTheSwapFile = {
-    expr = compression true;
+    expr = ofAWorkstation true;
     expected = {
       beforeTheDisk = true;
       inTheRam = false;
+      onADisk = true;
     };
   };
 
   testCompressesInTheRamWithoutASwapFile = {
-    expr = compression false;
+    expr = ofAWorkstation false;
     expected = {
       beforeTheDisk = false;
       inTheRam = true;
+      onADisk = false;
     };
   };
 
-  testKeepsTheTableOfTheCompressionSmallOnAnyServer = {
+  testCompressesInTheRamOfEveryServer = {
+    expr = removeAttrs (onEachRole compression) [ "workstation" ];
+    expected =
+      let
+        server = {
+          beforeTheDisk = false;
+          inTheRam = true;
+          onADisk = false;
+        };
+      in
+      {
+        inherit server;
+        cloud = server;
+      };
+  };
+
+  testKeepsTheTablesOfTheCompressionSmallOnAnyServer = {
     expr = onEachRole (
       { zramSwap, ... }:
       map
@@ -58,7 +76,7 @@ in
               else
                 lib.min compressed (zramSwap.memoryMax / mebibyte);
           in
-          most * tableEntry / page
+          most * bytesForTenPages / tenPages
         )
         [
           2
@@ -69,18 +87,18 @@ in
     expected =
       let
         server = [
-          8
-          64
-          128
+          9
+          76
+          76
         ];
       in
       {
         inherit server;
         cloud = server;
         workstation = [
-          8
-          64
-          4096
+          9
+          76
+          4915
         ];
       };
   };

@@ -47,31 +47,31 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - It holds the people of its owner's folder, what their machines chose (ADR 0237), `iso-<host>` that host too, with the secrets it names (ADR 0196), and the code apart, read by
   `--override-input monad`, at its commit. The references have that commit too: the ISO cannot build another
   `nixos-version`, for lack of `installShellFiles` (trial).
-- No untracked file of the code is in it, nor `../armorer/.ai-docs` (`claude_docs/code/flake.md`). Past
+- No untracked file of the code is in it, nor the folders that leave the archives (`claude_docs/code/flake.md`). Past
   64 MiB of repo no ISO builds and `test:unit` is red, naming the largest folders (ADR 0159).
-- `zstd` 6: 2.4 GiB. A sample of 621 MiB (measured, no benchmark): 11% more to read than `xz`, 0.8 s
+- `zstd` 6: 2.4 GiB. Of 621 MiB (measured, no benchmark): 11% more to read than `xz`, 0.8 s
   of CPU to open, not 7, 1/63 to write. nixpkgs' 19 saves 5%, for 23 times the CPU.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - The ISO holds the system and the format script of each reference, the source of every flake
   input, what makes its home, built again for each person, and the other build tools, by hand:
   `task test:iso` names only the first missing. No compiler: `claude_docs/code/modules/disks/format.md`.
-- What makes its home is the `inputDerivation` of each check and enabled file, which holds
+- What makes its home and `system.path` is the `inputDerivation` of each, which holds
   its builder's cores: another count, another ISO (the user decided).
-- `substitute = true` with no substituter: without it `nixos-install` builds everything
-  again (`nixos-install.sh`).
+- `substitute = true`, or `nixos-install` rebuilds all (`nixos-install.sh`); no substituter, by
+  `mkForce`: nixpkgs adds one.
 - No Wi-Fi (the user decided). `root` has an empty password; no service lets the network in.
-- `hardware.enableAllHardware` brings every disk's drivers. The firmware is all
-  of a PC's (403 MiB): a disk card that needs one shows its disks.
+- `hardware.enableAllHardware` brings every disk's drivers. The firmware is a PC's, 403 MiB: a card
+  that needs one shows its disks.
 - `boot.swraid` brings md's rules, without which a server's format stops at its first array;
-  `AUTO -all` starts none it finds: an old one would hold its disks.
+  `AUTO -all` starts none it finds, and bcache is off: an old set would hold its disks.
 - nixos-facter reports only cards whose driver starts; NixOS drops `nouveau`.
 - It starts by UEFI and BIOS (isolinux). Workaround: `iso-image.nix` puts `syslinux` in the
   system, whose `bin/` needs Perl, refused: `syslinux.nix` keeps `share/`, linked nowhere
   (`pathsToLink`); `../README.md` says until when.
 - Workaround: `mksquashfs` 4.7.5 fails by chance on equal files, 1 ISO
-  in 5 in CI; `squashfs.nix`, for our two images, adds its author's two fixes
-  (trial), as there. Rejected: `-no-duplicates`, larger; `-mem`
-  and `-processors`, only rarer.
+  in 5 in CI; `squashfs.nix`, for our two images, adds its author's fixes
+  (trial). Rejected: `-no-duplicates`, larger; `-mem`
+  and `-processors`, rarer.
 - `services.lvm` stays: without its rules `cryptsetup` waits forever (trial).
 
 ## The test of the ISO
@@ -106,47 +106,46 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `cmd/installer/` | the command, and the ISO's paths |
 | `cmd/cloud/`, `cmd/cloud-server/`, `internal/remote/` | a cloud server |
 | `cmd/questions/` | the interview, for `answers.py`; not on the ISO |
-| `internal/command/` | how it runs and logs another program; Ctrl+C spares what nothing cancels |
+| `internal/command/` | how it runs and logs another program; Ctrl+C spares what nothing cancels: each close, the echo |
 | `internal/firmware/` | the keys the firmware holds |
 | `internal/installation/` | the steps; `nix/`, two expressions |
 | `internal/interview/` | what it asks and tells |
 | `internal/layout/` | what each disk of a server holds |
-| `internal/machine/` | the disks and the parts of the machine |
+| `internal/machine/` | the disks and parts of the machine |
 | `internal/schema/` | the questions, read from the ISO |
-| `internal/terminal/` | how it talks to people |
-| `default.nix` | the package of one `command`, `CGO_ENABLED=0`; `test-installer` tests the whole module |
+| `internal/terminal/` | how it talks |
+| `default.nix` | the package of one `command`, and its `age`; `test-installer` tests it all |
 | `cloud.nix`, `cloud-server.nix` | their packages |
 | `questions.nix` | what ISO and `cloud` ask, by `schema.nix`, from the types of `monad.host` and `monad.people`; the report's filter |
-| `tests.nix` | the unit tests of `schema.nix` and the plan |
+| `tests.nix` | tests of `schema.nix`, the plan, `write.nix`; `typedTwice`: what Go and `boot` or `disks` both type |
 
 - `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
   files are checked; `enroll` adds the keys of an installed one to the firmware; `open` reads a server,
   `repair` writes a new version on it.
   A bad name, or wrong arguments, exit 64; other failures 1.
 - `schema.nix` leaves the role `cloud` out of the ISO, by `elsewhere`.
-- A new option needs its answer in `steps.py` and `answers.py`; an unknown type stops the ISO's
+- A new option needs its answer in `steps.py` and `answers.py`; an unknown type stops the
   evaluation; a new kind goes into `testdata/questions.json`, red until it is asked. `folders` of `questions.nix`
   goes by last name.
 
 What it does (`internal/installation/installation.go`); for a server, also
 `claude_docs/code/installer/program/internal/installation.md`.
 
-1. It copies the ISO's folder to `/root/monad`, once, and works there; `cloud`, in the current one. It refuses a `host.nix` unreadable, with
+1. It copies the ISO's folder to `/root/monad`, once; `cloud`, in the current one. It refuses a `host.nix` unreadable, with
    `placeholder` or a person with it (ADR 0079), or the role `cloud`. `install` drops the host's
    `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with the `redact.nix` in `installer.json`, rewrites `facter.json`, names each field dropped and each change.
-3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and
-   rewrites each only when something is missing or wrong.
+3. It completes `host.nix`, then for a workstation the `person.nix` of its `user`.
 4. It evaluates the host. `prepare` stops here: no key, `key.pub` kept. `install` reads
-   the keys of the firmware (below), then what the disks share (`installation/shared.md`).
+   the keys of the firmware, then what the disks share (`installation/shared.md`).
 5. It builds the system and disko's script in RAM, then checks the room on the
    main disk (`monad.disks.reservedSize`) and every file on the USB stick (`nix store
-   verify`): damaged only by its words (trial).
+   verify`): damaged only by its words.
 6. It loads the host's layout (`console.keyMap`) with `loadkeys`: a passphrase typed
    on the US one fails at first boot.
 7. It asks for the password twice, and stops unless its hash is whole yescrypt;
    only that is written, `/persist/passwords/<name>`.
-8. It reads the disks again, shows each it erases, and goes on only after `erase`.
+8. It reads the disks again, shows each, and goes on only after `erase`.
 9. It runs disko's script, which asks for each disk's passphrase and shows its
    recovery key; checks that `/persist` is mounted, writes the password, the key and the
    boot's keys, copies the folder to `monad.nix.repository` and gives it to the person.
@@ -207,7 +206,7 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
   that Linux is sure of; one already there is kept.
 
 Under `claude_docs/code/installer/program/internal/`: `machine.md`, its facts;
-`interview.md`, what it asks; `remote.md`, `installation/`.
+`interview.md`, what it asks; `remote.md`; `installation/`, `draft.md` each write.
 
 Without the installer, write `host.nix`, run nixos-facter through the filter
 (`claude_docs/code/hosts.md`), load the layout, write the hash of the password, the key
@@ -220,8 +219,8 @@ and the boot's keys, `keys/` at 0o700.
 - Unit tests only: a small disk, a damaged stick.
 - `nixos-install` failing once the start is written: the screen says "is not installed".
 - Untested: a real machine. Black screen: "Options", "No modesetting".
-- Without a network two builds stop: a VirtualBox guest's, a laptop's with the camera
-  `8086:9A19:17AA:508B`.
+- Guests of VirtualBox, Hyper-V, Parallels build what it lacks, compiler first (dry run). The
+  camera `8086:9A19:17AA:508B`: unfree, not evaluated.
 - `nixos-install` hides an activation that fails (`nixos-enter.sh`).
 - No test holds "keep the log" before "say what comes next" (the user decided).
 - Ctrl+C at a passphrase kills cryptsetup before it turns the echo on again (trial).

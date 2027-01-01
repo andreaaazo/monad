@@ -66,10 +66,11 @@ func (installation *Installation) Begin(ctx context.Context, order *Order) error
 	return installation.obey(ctx, order, func(todo *job) []step {
 		return []step{
 			{name: lookStep, run: todo.findPlace},
-			{name: "read both ends of the disk", run: todo.readEnds},
 			{name: readNetworkStep, run: todo.readNetwork},
 			{name: askPasswordStep, run: todo.askLongPassword},
 			{name: "give the passphrase", run: todo.givePassphrase},
+			{name: findAgainStep, run: todo.findPlace},
+			{name: "read both ends of the disk", run: todo.readEnds},
 			{name: confirmStep, run: todo.confirmCloud},
 			todo.still(step{name: "format the disk", run: todo.formatCloud}),
 			{name: checkMountedStep, run: todo.checkMounted},
@@ -120,7 +121,7 @@ func (installation *Installation) obey(
 	if walkErr == nil {
 		return nil
 	}
-	walkErr = errors.Join(walkErr, todo.closeDisk(context.WithoutCancel(ctx)))
+	walkErr = errors.Join(walkErr, todo.closeDisk(ctx))
 	if todo.isErasing {
 		return errors.Join(ErrBegun, walkErr)
 	}

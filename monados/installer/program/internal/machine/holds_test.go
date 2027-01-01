@@ -72,6 +72,25 @@ func TestReadKnowsTheDisksThatHoldPartsOfTheSameData(t *testing.T) {
 			other: `"fstype": "isw_raid_member", "uuid": null`,
 			sets:  [2][]string{{"isw_raid_member "}, {"isw_raid_member "}},
 		},
+		"bcachefs": {
+			one:   `"fstype": "bcachefs", "uuid": "C1"`,
+			other: `"children": [{"fstype": "bcachefs", "uuid": "C2"}]`,
+			sets:  [2][]string{{"bcachefs C1"}, {"bcachefs C2"}},
+		},
+		"bcache and Stratis, whose number is of the disk alone": {
+			one:   `"fstype": "bcache", "uuid": "K1", "children": [{"path": "/dev/bcache0"}]`,
+			other: `"fstype": "stratis", "uuid": "S1"`,
+			sets:  [2][]string{{"bcache "}, {"stratis "}},
+		},
+		"a set on two others": {
+			one: `"fstype": "linux_raid_member", "uuid": "M1", "children": [
+				{"fstype": "btrfs", "uuid": "B1"}]`,
+			other: `"fstype": "linux_raid_member", "uuid": "M2", "children": [
+				{"fstype": "btrfs", "uuid": "B1"}]`,
+			sets: [2][]string{
+				{"linux_raid_member M1", "btrfs B1"}, {"linux_raid_member M2", "btrfs B1"},
+			},
+		},
 		"LVM": {
 			one:   `"fstype": "LVM2_member", "uuid": "V1"`,
 			other: `"children": [{"name": "sdb1", "fstype": "LVM2_member", "uuid": "V2"}]`,
@@ -87,6 +106,49 @@ func TestReadKnowsTheDisksThatHoldPartsOfTheSameData(t *testing.T) {
 				t.Errorf("of %s, disk %d has %q, want %q", held, position, found, sets)
 			}
 		}
+	}
+}
+
+func TestTwoDisksShareTheDeviceThatLinuxBuiltOnBoth(t *testing.T) {
+	t.Parallel()
+
+	const (
+		other  = `"children": [{"path": "/dev/sdb1"}]`
+		shared = `"children": [{"path": "/dev/md0", "children": [{"path": "/dev/mapper/a"}]}]`
+		below  = `"children": [{"path": "/dev/sdb1", "children": [{"path": "/dev/mapper/a"}]}]`
+	)
+	for _, test := range []struct {
+		held [2]string
+		want bool
+	}{
+		{held: [2]string{shared, shared}, want: true},
+		{held: [2]string{shared, below}, want: true},
+		{held: [2]string{shared, other}},
+		{held: [2]string{"", ""}},
+	} {
+		for _, kinds := range [][2]string{
+			{"", ""}, {`"fstype": "btrfs", "uuid": "B1", `, `"fstype": "btrfs", "uuid": "B2", `},
+		} {
+			disks := holding(
+				t, "", strings.TrimSuffix(kinds[0]+test.held[0], ", "),
+				strings.TrimSuffix(kinds[1]+test.held[1], ", "),
+			)
+			if disks[0].Shares(disks[1].Details) != test.want ||
+				disks[1].Shares(disks[0].Details) != test.want {
+				t.Errorf("of %q and %q, they share: %t", kinds, test.held, !test.want)
+			}
+		}
+	}
+}
+
+func TestLockedFilesWithALabelAreLocked(t *testing.T) {
+	t.Parallel()
+
+	disks := holding(
+		t, "", `"fstype": "crypto_LUKS", "label": "MINE"`, `"fstype": "crypto_LUKS"`,
+	)
+	if !disks[0].MayShare(disks[1].Details) || !disks[0].Locks() {
+		t.Errorf("Read() finds no locked files in %q", disks[0].Holds)
 	}
 }
 
@@ -143,6 +205,61 @@ func TestReadNeverOffersTheMediumItStartedFrom(t *testing.T) {
 		if found := holding(t, "", held); len(found) != want {
 			t.Errorf("of %s, Read() found %+v, want %d disks", held, found, want)
 		}
+	}
+}
+
+func TestReadSaysWhyItOffersNoOtherUSBDisk(t *testing.T) {
+	t.Parallel()
+
+	const (
+		beside   = `, {"name": "sdb", "type": "disk", "size": 8000000000`
+		big      = `"tran": "usb", "size": 8000000000`
+		label    = `, "label": "` + isoLabel + `"`
+		small    = `"size": 1073741823`
+		tooSmall = "it is too small: use one of 2 GB or more"
+	)
+	for listed, want := range map[string]string{
+		big + `}` + beside + `, "mountpoints": ["/iso"]}`: "the stick of this ISO has the same" +
+			" name: use one of another brand or model",
+		big + `}` + beside + label + `}`: "the stick of this ISO has the same name: use one of" +
+			" another brand or model",
+		big + `}` + beside + `}`: "another disk here has the same name: unplug that one, or use" +
+			" one of another brand or model",
+		`"tran": "usb", ` + small + `}`:  tooSmall,
+		`"tran": "usb", "size": 0}`:      "",
+		`"tran": "sata", ` + small + `}`: "",
+	} {
+		twin := properties("", "usb-Twin-0:0")
+		facts := look(t, programs{
+			links:   map[string]string{"sda": twin, "sdb": twin},
+			listing: `{"blockdevices": [{"name": "sda", "type": "disk", ` + listed + `]}`,
+		})
+		var why []string
+		for _, disk := range slices.Concat(facts.Small, facts.Unnamed) {
+			if len(facts.Small) > 0 || disk.USB {
+				why = append(why, disk.Why)
+			}
+		}
+		if strings.Join(why, "") != want || len(facts.Disks) != 0 {
+			t.Errorf("of %s, Read() says %q, want %q", listed, why, want)
+		}
+	}
+}
+
+func TestReadOffersAnotherStickWithTheLabelOfTheISO(t *testing.T) {
+	t.Parallel()
+
+	facts := look(t, programs{
+		links: map[string]string{
+			"sda": properties("A1", "usb-Old_A1"), "sdb": properties("B2", "usb-New_B2"),
+		},
+		listing: `{"blockdevices": [
+			{"name": "sda", "type": "disk", "size": 8000000000, "label": "` + isoLabel + `"},
+			{"name": "sdb", "type": "disk", "size": 8000000000, "label": "` + isoLabel + `",
+			 "children": [{"mountpoints": ["/iso"]}]}]}`,
+	})
+	if found := bases(facts.Disks); !slices.Equal(found, []string{"usb-Old_A1"}) {
+		t.Errorf("beside the stick it started from, Read() offers %q", found)
 	}
 }
 

@@ -29,8 +29,10 @@ LET_IN = "/run/let-in"
 MAKES = """{
   outputs = _: {
     nixosConfigurations = builtins.mapAttrs (name: _: {
-      config.system.build.toplevel.outPath =
-        import (./hosts + "/${name}/host.nix");
+      config.system.build.toplevel = let
+        made = import (./hosts + "/${name}/host.nix");
+      in if builtins.match "/nix/store/.*" made == null then made
+        else builtins.appendContext made { ${made}.path = true; };
     }) (builtins.readDir ./hosts);
   };
 }
@@ -173,9 +175,10 @@ def bring_its_files(desk: Pc, server: QemuMachine, address: str) -> None:
     )
 
 
-def typed(pc: Pc, command: str, *asked: str) -> str:
+def typed(pc: Pc, command: str, *asked: tuple[str, str]) -> str:
     steps = "; ".join(
-        f"expect {{{words}}}; send {{{TYPED}}}; send \\r" for words in asked
+        f"expect {{{words}}}; send {{{answer}}}; send \\r"
+        for words, answer in asked
     )
     return pc.runs(
         "expect -c 'set timeout 60; expect_after timeout {exit 9};"
@@ -202,7 +205,7 @@ def copy_on_a_stick(desk: Pc) -> None:
     typed(
         desk,
         f"age --encrypt --passphrase --output {STICK}/machines.key.age key",
-        *("nter passphrase", "onfirm passphrase"),
+        *(("nter passphrase", TYPED), ("onfirm passphrase", TYPED)),
     )
 
 
@@ -233,8 +236,12 @@ def lose_the_pcs(desk: Pc, restore: str) -> None:
         desk,
         'ssh-agent sh -c "ssh-add -q /etc/key && cd machines &&'
         f' {restore} {STICK}"',
-        "nter passphrase",
+        ("nter passphrase", TYPED),
+        ("Anything else takes the copy of the stick: ", "no"),
     )
+    if "Does someone else have a PC of yours, or may they" not in said:
+        message = f"it does not ask who had one: {said}"
+        raise AssertionError(message)
     if "left on a server." not in said or "may have a newer" in said:
         message = f"the newest folder is not of a server: {said}"
         raise AssertionError(message)

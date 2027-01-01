@@ -35,7 +35,7 @@ let
       inherit (iso) config pkgs;
       choices = { };
       data = "/data";
-      installer = null;
+      inherit (packages) installer;
       repository = "/repository";
       inherit (iso._module.args) schema;
     };
@@ -166,6 +166,17 @@ in
     expected = [ "zstd -Xcompression-level 6" ];
   };
 
+  testAsksNoCacheForWhatItLacks = {
+    expr = lib.filter (lib.hasInfix "substitute") (
+      lib.splitString "\n" iso.config.environment.etc."nix/nix.conf".source.text
+    );
+    expected = [
+      "substitute = true"
+      "substituters = "
+      "trusted-substituters = "
+    ];
+  };
+
   testCarriesWhatMakesEachFileAndCheckOfTheHome = {
     expr =
       let
@@ -195,9 +206,12 @@ in
             config = {
               boot.initrd.systemd.contents = { };
               environment.systemPackages = [ ];
-              system.build = {
-                diskoScript = null;
-                toplevel = null;
+              system = {
+                build = {
+                  diskoScript = null;
+                  toplevel = null;
+                };
+                path.inputDerivation = null;
               };
             };
           };
@@ -235,6 +249,7 @@ in
           packages = lib.all (
             package: lib.any (output: carries package.${output}) package.outputs
           ) config.environment.systemPackages;
+          path = carries config.system.path.inputDerivation;
           start = lib.all (content: content.source == null || carries content.source) (
             lib.attrValues config.boot.initrd.systemd.contents
           );
@@ -250,6 +265,7 @@ in
           role = [ role ];
           format = true;
           packages = true;
+          path = true;
           start = true;
           system = true;
         })
@@ -512,9 +528,33 @@ in
     expected = builtins.unsafeDiscardStringContext server.config.boot.initrd.systemd.extraBin.monad-arrays;
   };
 
+  testOpensAServerByTheNameAndTheMountsOfAWorkstation = {
+    expr =
+      let
+        inherit (server.config) disko fileSystems;
+      in
+      {
+        inherit (disko.devices.mdadm.system.content) name;
+        mounts =
+          map
+            (path: {
+              inherit path;
+              inherit (fileSystems.${path}) device;
+              options = lib.concatStringsSep "," fileSystems.${path}.options;
+            })
+            [
+              "/nix"
+              "/persist"
+              "/persist/monad"
+            ];
+      };
+    expected = { inherit (written.installed) mounts name; };
+  };
+
   testSaysWhereAnInstalledMachineKeepsItsKeys = {
     expr = written.installed;
     expected = {
+      key = "/persist/keys/age.txt";
       keys = "/persist/keys/sbctl";
       label = "disk-main-system";
       mounts = [
@@ -528,14 +568,8 @@ in
           options = "x-initrd.mount,noatime,compress=zstd:1,nosuid,nodev,noexec,subvol=@persist";
           path = "/persist";
         }
-        {
-          device = "/dev/mapper/system";
-          options = "noatime,compress=zstd:1,nosuid,nodev,subvol=@monad";
-          path = "/persist/monad";
-        }
       ];
       name = "system";
-      repository = "/persist/monad";
     };
   };
 
@@ -715,6 +749,13 @@ in
             "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub" =
               "There run `ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub`, which prints the line";
           };
+          "modules/folder/program/internal/restore/asks.go" = {
+            "= \"no\"" = "Only after a `no` it takes the one of the server;";
+            "flake update " =
+              "if it then gives a command for `flake.lock`, type it before anything else.";
+            "Does someone else have a PC of yours, or may they have had one since" =
+              "whether someone else has a PC of yours, or may have had one since a day that it names.";
+          };
           "modules/health/greeting.nix" = {
             "clock, space: no fault" =
               "It is well when the first lines say `services, clock, space: no fault`,";
@@ -801,10 +842,27 @@ in
     };
   };
 
+  testHoldsNoDiskOfAnOldCache = {
+    expr = lib.elem "bcache-tools" (
+      map lib.getName (
+        iso.config.services.udev.packages
+        ++ iso.config.boot.initrd.services.udev.packages
+      )
+    );
+    expected = false;
+  };
+
+  testCarriesNoFormatter = {
+    expr = lib.elem "nixfmt" (
+      map lib.getName (program null).environment.systemPackages
+    );
+    expected = false;
+  };
+
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {
-    expr = map (package: package.pname) (
+    expr = map lib.getName (
       lib.subtractLists (program null).environment.systemPackages [
-        iso.pkgs.age
+        packages.installer.age
         iso.pkgs.gnupg
         iso.pkgs.sbctl
       ]

@@ -6,6 +6,7 @@
   evaluate,
   lib,
   machine,
+  packages,
   ...
 }:
 let
@@ -169,6 +170,35 @@ in
       '';
       goesOn = "1";
       elsewhere = false;
+    };
+  };
+
+  testClearsThePartitionOfAPcBeforeTheKernelsAreCopied = {
+    expr =
+      let
+        clears =
+          changes:
+          let
+            inherit ((machine changes).config.system) preSwitchChecks;
+          in
+          preSwitchChecks.monad-boot-clear or "";
+      in
+      {
+        off = clears { settings.monad.boot.enable = lib.mkForce false; };
+        server = clears (server { });
+        workstation = map (
+          line: if lib.hasPrefix "  /nix/store/" line then baseNameOf line else line
+        ) (lib.splitString "\n" (clears { }));
+      };
+    expected = {
+      off = "";
+      server = "";
+      workstation = [
+        "if [[ $2 == switch || $2 == boot ]]; then"
+        "monad-boot-seal clear"
+        "fi"
+        ""
+      ];
     };
   };
 
@@ -399,6 +429,20 @@ in
         "monad.back=restart"
       ];
     };
+  };
+
+  testLocksItsWritesWhereTheGuardLooks = {
+    expr =
+      let
+        inherit ((machine (server { })).config.environment) systemPackages;
+        confirm = lib.findFirst (
+          package: lib.getName package == "monad-boot"
+        ) null systemPackages;
+      in
+      lib.filter (lib.hasInfix "MONAD_LOCK=") (
+        lib.splitString "\n" confirm.mirror.text
+      );
+    expected = [ "MONAD_LOCK=/run/monad-boot-start/lock" ];
   };
 
   testLetsOnlyRootHoldASwitch = {
@@ -649,5 +693,23 @@ in
       package: lib.getName package == "sbctl"
     ) environment.systemPackages;
     expected = true;
+  };
+
+  testBuildsTheGuardWithGoAloneAndWithoutItsTests = {
+    expr = {
+      asks = import ../../tests/recipe.nix { inherit lib; } packages.monad-guard;
+      inherit (packages.monad-guard) doCheck;
+    };
+    expected = {
+      asks = [
+        "bash"
+        "default-builder.sh"
+        "go"
+        "program"
+        "source-stdenv.sh"
+        "stdenv-linux-no-cc"
+      ];
+      doCheck = false;
+    };
   };
 }

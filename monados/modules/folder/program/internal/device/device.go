@@ -15,12 +15,15 @@ import (
 	"net/netip"
 	"regexp"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Folder is where the devices are, in the folder of the owner.
 const Folder = "devices/"
 
 const (
+	about   = "%q: %w"
 	ending  = ".json"
 	version = 1
 )
@@ -32,6 +35,8 @@ var (
 	ErrKey = errors.New("it is no Ed25519 public key")
 	// ErrMeets says that the key by which a device is met is none.
 	ErrMeets = errors.New("it is no public key of WireGuard")
+	// ErrName says that nobody can read, or type, the name of a device.
+	ErrName = errors.New("its name has what no screen shows")
 	// ErrOpens says that what opens for a device is no key.
 	ErrOpens = errors.New("it is no post-quantum key of age")
 	// ErrPerson says that the person of a device is none.
@@ -72,6 +77,9 @@ type Device struct {
 // Read is the device that a file says. A field that it does not know belongs to
 // a later increment of the same version, and changes nothing of these.
 func Read(place string, content []byte) (*Device, error) {
+	if !utf8.ValidString(place) || strings.ContainsFunc(place, isHidden) {
+		return nil, fmt.Errorf(about, place, ErrName)
+	}
 	device := &Device{}
 	if err := json.Unmarshal(content, device); err != nil {
 		return nil, fmt.Errorf("%s does not read: %w", place, err)
@@ -95,7 +103,7 @@ func Read(place string, content []byte) (*Device, error) {
 // CheckMeets says whether a public key of WireGuard is one.
 func CheckMeets(public string) error {
 	if !meets.MatchString(public) {
-		return fmt.Errorf("%q: %w", public, ErrMeets)
+		return fmt.Errorf(about, public, ErrMeets)
 	}
 
 	return nil
@@ -180,3 +188,5 @@ func (device *Device) server() error {
 
 	return nil
 }
+
+func isHidden(letter rune) bool { return !unicode.IsPrint(letter) }

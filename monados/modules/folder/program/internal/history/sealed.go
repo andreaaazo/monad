@@ -104,7 +104,7 @@ func (history *History) adopt(
 ) error {
 	known, err := history.gave(ctx, name, change)
 	if err == nil && !known {
-		err = history.room()
+		err = history.Full()
 	}
 	if err != nil || known {
 		return err
