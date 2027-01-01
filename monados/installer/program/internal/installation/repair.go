@@ -29,9 +29,6 @@ const (
 	partFolder = "monad"
 	systemLink = "/nix/var/nix/profiles/system"
 
-	notAgeKey    = 1
-	onePublicKey = `^age1pq1[0-9a-z]+\n$`
-
 	keysScript = `for file in "$1"/etc/ssh/authorized_keys.d/*; do case $file in` +
 		` *.gid | *.mode | *.uid) ;; *) held=$(<"$file") || exit 1; echo "$held" ;; esac; done`
 )
@@ -79,18 +76,12 @@ const movedFormat = `
 If the disks moved to another PC, its firmware lacks their keys. Before the reboot, run:
 installer enroll %s`
 
-const keylessFormat = `
-The key that opens the secrets of %[1]s, %[2]s on its disks, is missing or
-damaged: the new version opens none. The first update that gives it one stops, and says how to make
-the key again.`
-
 var (
 	errNoFiles = errors.New("neither this ISO nor the disks have the files of this host: build" +
 		" the one of this host, iso-NAME, in the folder that has them")
-	errNoServer  = errors.New("this host is not a server")
-	errOldKeys   = errors.New("ssh-keygen does not read each key")
-	errNotOneKey = errors.New("it is not one key of the kind that the installer makes")
-	errPlace     = errors.New("the host file and the disks do not agree")
+	errNoServer = errors.New("this host is not a server")
+	errOldKeys  = errors.New("ssh-keygen does not read each key")
+	errPlace    = errors.New("the host file and the disks do not agree")
 )
 
 // Repair writes a new version of a server on its disks, and erases none of them.
@@ -111,6 +102,7 @@ func (installation *Installation) Repair(ctx context.Context, host string) error
 			{name: "look for the stick of the key", run: todo.findStick},
 			{name: buildStep, run: todo.build},
 			{name: mountServerStep, run: todo.mountServer},
+			{name: readIdentityStep, run: todo.readIdentity},
 			{name: loadKeysStep, run: todo.loadKeys},
 			{name: askPasswordStep, run: todo.askPassword},
 			{name: confirmRepairStep, run: todo.confirmRepair},
@@ -139,7 +131,7 @@ func (todo *job) readServer(ctx context.Context) error {
 	before := len(todo.opened)
 	for _, run := range []func(ctx context.Context) error{
 		func(ctx context.Context) error { return todo.mountInstalled(ctx, noDiscard) },
-		todo.checkDisk, todo.takeHost, todo.takeKey, todo.readKeys,
+		todo.checkDisk, todo.takeHost, todo.nameKey, todo.readKeys,
 	} {
 		if runErr := run(ctx); runErr != nil {
 			return runErr
@@ -150,22 +142,30 @@ func (todo *job) readServer(ctx context.Context) error {
 }
 
 func (todo *job) takeHost(context.Context) error {
-	host := path.Join(hostsFolder, todo.host)
-	told := "\nThe files of " + todo.host + " are those of this ISO."
-	_, statErr := todo.repository.Stat(path.Join(host, hostFile))
-	if errors.Is(statErr, fs.ErrNotExist) {
-		told = "\nThis ISO has no files of " + todo.host + ": those of its last version are used."
-		if carryErr := todo.takeCarried(); carryErr != nil {
-			return errors.Join(errNoFiles, carryErr)
-		}
-		if _, missErr := todo.repository.Stat(path.Join(host, hostFile)); missErr != nil {
-			return errors.Join(errNoFiles, missErr)
-		}
-	} else if statErr != nil {
+	name := path.Join(hostsFolder, todo.host, hostFile)
+	_, carriedErr := fs.Stat(os.DirFS(todo.image.Data), name)
+	todo.isOfISO = carriedErr == nil
+	_, statErr := todo.repository.Stat(name)
+	switch {
+	case statErr == nil && todo.isOfISO:
+		return todo.person.Say("\nThe files of " + todo.host + " are those of this ISO.")
+	case statErr == nil:
+		return todo.person.Say("\nThis ISO has no files of " + todo.host + ": those that an" +
+			" earlier command left in " + todo.paths.Working + " are used.")
+	case !errors.Is(statErr, fs.ErrNotExist):
 		return statErr
+	default:
+	}
+	if carryErr := todo.takeCarried(); carryErr != nil {
+		return errors.Join(errNoFiles, carryErr)
+	}
+	if _, missErr := todo.repository.Stat(name); missErr != nil {
+		return errors.Join(errNoFiles, missErr)
 	}
 
-	return todo.person.Say(told)
+	return todo.person.Say(
+		"\nThis ISO has no files of " + todo.host + ": those of its last version are used.",
+	)
 }
 
 // takeCarried takes the files of the host and its secrets, which the last version on the disks was
@@ -200,31 +200,6 @@ func (todo *job) takeLinked(carried fs.FS) fs.WalkDirFunc {
 
 		return todo.copyFrom(stored, name)
 	}
-}
-
-// takeKey makes the public key from the private one that the server holds, and from nothing else:
-// the ISO may hold none, or the one of an installation before. With none that reads, the new
-// version names no key, since with a secret that it cannot open it would refuse to be installed.
-func (todo *job) takeKey(ctx context.Context) error {
-	private := todo.image.Installed.Key
-	public, readErr := todo.programs.Read(
-		ctx, "", ageKeygen, "-y", filepath.Join(todo.paths.Target, private),
-	)
-	var ended interface{ ExitCode() int }
-	switch {
-	case readErr == nil && regexp.MustCompile(onePublicKey).Match(public):
-		return todo.save(path.Join(hostsFolder, todo.host, keyFile), public)
-	case readErr == nil:
-		readErr = errNotOneKey
-	case !errors.As(readErr, &ended) || ended.ExitCode() != notAgeKey:
-		return readErr
-	default:
-	}
-	todo.log.WarnContext(ctx, "no key", slog.Any(errorKey, readErr))
-
-	return errors.Join(
-		todo.forgetKey(ctx), todo.person.Say(fmt.Sprintf(keylessFormat, todo.host, private)),
-	)
 }
 
 func (todo *job) copyFrom(place, name string) error {
@@ -450,16 +425,15 @@ func (todo *job) retire(ctx context.Context) error {
 	return nil
 }
 
-func (todo *job) sayRepaired(ctx context.Context) error {
-	if readErr := todo.readIdentity(ctx); readErr != nil {
-		return readErr
-	}
-
+func (todo *job) sayRepaired(context.Context) error {
 	disks := make([]machine.Disk, 0, len(todo.used))
 	for _, one := range todo.used {
 		disks = append(disks, *one.disk)
 	}
-	sealed, moved := "", ""
+	sealed, moved, brings := "", "", ""
+	if todo.isOtherKey {
+		brings = "\n" + bringKeyText
+	}
 	if !todo.facts.BIOS {
 		sealed, moved = sealedText, fmt.Sprintf(movedFormat, todo.host)
 	}
@@ -467,5 +441,5 @@ func (todo *job) sayRepaired(ctx context.Context) error {
 	return todo.person.Say(fmt.Sprintf(
 		repairedFormat, todo.host, todo.plan.Log, todo.plan.Name, todo.identity,
 		todo.order(disks, nil), sealed,
-	) + moved)
+	) + moved + brings)
 }

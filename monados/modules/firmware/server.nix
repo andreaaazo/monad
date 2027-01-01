@@ -16,11 +16,13 @@ let
     ;
 
   inherit (config.hardware.facter) detected report;
+
+  cfg = config.monad.firmware;
 in
 {
   config =
     lib.mkIf
-      (config.monad.firmware.server.enable && detected.virtualisation.none.enable)
+      (cfg.enable && cfg.server.enable && detected.virtualisation.none.enable)
       {
         hardware = {
           cpu = {

@@ -128,6 +128,7 @@ let
 
     withoutThePerson = {
       monad = {
+        desktop.enable = lib.mkForce false;
         folder.enable = lib.mkForce false;
         home.enable = lib.mkForce false;
         users.enable = lib.mkForce false;

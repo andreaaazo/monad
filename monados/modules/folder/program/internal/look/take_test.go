@@ -376,6 +376,65 @@ func TestOnlyWhatFitsIsTaken(t *testing.T) {
 	}
 }
 
+// TestAPutOutIsHeardWhateverComesWithIt is bed, which puts a device out in a change that desk
+// cannot take whole: with a file where a large one of desk is, or without the machine of desk. The
+// device is out on
+// desk at once, and the rest waits.
+func TestAPutOutIsHeardWhateverComesWithIt(t *testing.T) {
+	t.Parallel()
+
+	for what, breaks := range map[string]func(desk, bed *home){
+		"a large file": func(desk, bed *home) {
+			desk.grows(film, 1<<40)
+			bed.Write(film, "small\n")
+		},
+		"no machine": func(_, bed *home) { bed.Delete("hosts/desk") },
+	} {
+		homes := house(t, "desk", "bed", "thief")
+		desk, bed, stolen := homes[0], homes[1], homes[2]
+		breaks(desk, bed)
+		bed.edits(person, "k2 = 2", "k2 = bed")
+		bed.goes()
+		bed.puts(stolen)
+		desk.hears(bed)
+		if desk.is("devices/thief.json") || desk.holds(person, "k2 = bed") {
+			t.Fatalf("%s: the thief is in on desk %v, which holds\n%s", what,
+				desk.is("devices/thief.json"), desk.Read(person))
+		}
+		stolen.edits(person, "k1 = 1", "k1 = thief")
+		stolen.goes()
+		if said := desk.hears(stolen); desk.holds(person, "k1 = thief") {
+			t.Fatalf("%s: desk takes what the thief wrote, and says %+v", what, said)
+		}
+	}
+}
+
+// TestTheWordOfAThiefThatDoesNotFitGoesWithIt is one that breaks a machine on purpose, and by the
+// same
+// change lets a guest in and puts sofa out: once it is out, all that it said is undone.
+func TestTheWordOfAThiefThatDoesNotFitGoesWithIt(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "sofa", "thief")
+	desk, bed, stolen := homes[0], homes[1], homes[3]
+	stolen.Write("devices/guest.json", presents(t, trial.New(t).Key))
+	stolen.Delete("devices/sofa.json")
+	stolen.Write("hosts/bed/host.nix", "BROKEN\n")
+	stolen.tells(bed, stolen.signs(shared))
+	bed.looks()
+	if !bed.is("devices/guest.json") || bed.is("devices/sofa.json") {
+		t.Fatal("bed does not hear the thief: the test tries nothing")
+	}
+	desk.puts(stolen)
+	bed.hears(desk)
+	bed.looks()
+	if bed.is("devices/thief.json") || bed.is("devices/guest.json") ||
+		!bed.is("devices/sofa.json") {
+		t.Fatalf("the thief is in %v, its guest %v, sofa %v", bed.is("devices/thief.json"),
+			bed.is("devices/guest.json"), bed.is("devices/sofa.json"))
+	}
+}
+
 // TestTheSameLineIsAskedAndHoldsNothing is one line written apart: each keeps its own, and
 // both go on.
 func TestTheSameLineIsAskedAndHoldsNothing(t *testing.T) {

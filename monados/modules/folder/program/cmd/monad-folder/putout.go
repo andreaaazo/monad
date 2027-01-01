@@ -216,7 +216,7 @@ func (one *exit) later(open []reader) error {
 // they are, or knows them no more.
 func (one *exit) leaves() error {
 	byHand := one.name + " may still enter them. For each of yours, once it started again, do " +
-		"\"Update a Server\" of README.md"
+		"\"Update a Server\" of README.md, to its last line"
 	if one.since != "" && one.seen.Base == "" {
 		return stop("this machine does not know which servers you had before ", one.since,
 			", so none is updated, and ", byHand)
@@ -380,8 +380,7 @@ func (one *exit) reseals(ctx context.Context) error {
 }
 
 // restarts waits until the servers started again, when someone else may have had the device: a
-// start
-// empties the home of the person there, and what it may have got.
+// start empties the home of the person there, and what it may have got.
 func (one *exit) restarts(ctx context.Context, servers []string) error {
 	if one.since == "" {
 		return nil
@@ -397,7 +396,9 @@ func (one *exit) restarts(ctx context.Context, servers []string) error {
 		"reads it. A restart takes that away, so restart each one, and do not enter it for that.\n",
 	}
 	if house := where[false]; len(house) > 0 {
-		words = append(words, "  By its button: ", strings.Join(house, ", "), ".\n")
+		words = append(words, "  First change the password of your Wi-Fi, or turn it off until ",
+			"they are updated: ", one.name, " knows it, and may enter from there again.\n  Then ",
+			"by its button: ", strings.Join(house, ", "), ".\n")
 	}
 	others := one.unsure()
 	if cloud := where[true]; len(cloud)+len(others) > 0 {
@@ -411,6 +412,8 @@ func (one *exit) restarts(ctx context.Context, servers []string) error {
 		words = append(words, "  Also these, in one of the two ways, if they are yours: ",
 			strings.Join(others, ", "), ".\n")
 	}
+	words = append(words, "One that waited for a restart to end its update has it so, and comes ",
+		"first.\n")
 	word, err := one.asks(ctx, append(words, "Are they on again? Type yes: ")...)
 	if err == nil && word == yes {
 		return nil

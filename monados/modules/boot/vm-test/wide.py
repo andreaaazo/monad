@@ -11,12 +11,15 @@ from steps import (
     PERSISTED,
     PERSON,
     SSH,
+    TRIAL,
     TYPED,
     WRITES,
+    closed,
     expect,
     install_server,
     keep,
     mounted,
+    visit,
 )
 
 if TYPE_CHECKING:
@@ -24,10 +27,8 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 NETWORKS = ("192.0.2", "198.51.100")
-TRIAL = "the value of the trial"
 SETS = ("fast", "large", "system")
 UNSCRUBBED = 3
-DROPPED = 124
 DEVICE_WAIT = 90
 OPENING = 12
 
@@ -63,24 +64,6 @@ def holds_whole(
         raise AssertionError(message)
     machine.fail("journalctl --boot | grep 'is not here, or gives no answer'")
     return addresses
-
-
-def visit(client: QemuMachine, address: str, *wanted: str) -> None:
-    said = client.succeed(
-        f"timeout 20 bash -c 'exec 3<>/dev/tcp/{address}/8080; cat <&3'"
-    )
-    if said.split("\n") != [*wanted, ""]:
-        message = f"the service answers {said!r}, not {wanted}"
-        raise AssertionError(message)
-
-
-def closed(client: QemuMachine, address: str) -> None:
-    code, said = client.execute(
-        f"timeout 5 bash -c 'exec 3<>/dev/tcp/{address}/8080' 2>&1"
-    )
-    if code != DROPPED:
-        message = f"port 8080 of {address} answers with no service: {said}"
-        raise AssertionError(message)
 
 
 def opened_slowly(machine: QemuMachine) -> None:

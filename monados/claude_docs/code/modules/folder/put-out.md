@@ -26,8 +26,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 3. All in one signed change, by `Look.Tells` (`claude_docs/code/modules/folder/let-in.md`), after one yes. A stop after it waits for the change.
 
 - `person.nix` is read by `nix-instantiate`, with `pure-eval`, and written whole by `toPretty` of nixpkgs, whose `lib`, 2.3 MiB, ships: a
-  comment is lost, and the question says so.
-- It refuses this very machine, a person of a server left with no key, and what `Look.Tells` refuses.
+  comment is lost.
+- It refuses this machine, a person of a server left with no key, what `Look.Tells` refuses.
 - Out wins (`claude_docs/code/modules/folder/joining.md`). `Look.Went` names the change that put it out, never a join that carries it.
 - Terminals say for a day who went out, by whose word (`came.md`).
 
@@ -53,13 +53,15 @@ no server is touched, before.
 - Each by the `address` and `identity` of before the day. One that came since, is a server no more, or is elsewhere now, is named and left to the
   steps by hand: with its file back by its number, it is updated where it was.
 - With a day, each server first restarts, by its button or its provider's page: a start empties the home of the person there.
-- Root gives them to `updates` as one word of JSON: that unit has the terminal of the person and a PATH, and no agent, history or git.
-- `nh os test`, then `nh os switch`. nh gives `NH_SSHOPTS` to Nix as it is, so no option holds a space, and wants an IPv6 address in brackets
+- Root gives them to `updates` as one word of JSON: that unit has the person's terminal and a PATH, no agent, history or git.
+- `nh os test`, then `switch`. nh gives `NH_SSHOPTS` to Nix as it is, so no option holds a space; it wants IPv6 in brackets
   (`remote.rs`).
-- Left alone is one that both runs and keeps what the tree makes. One that fails, or that a stop leaves, is named at the end.
-- A closed output, as by `| tee`, is a stop: what it lost comes again at the end, with exit 1 (`2>&1 | tee`: by `PIPESTATUS` alone), but
-  what `updates` printed. A tree with something to show is not given unseen.
-- The owner then restarts it, confirms, and deletes the older versions, which let the lost key in.
+- Three passes: first who has its version already, since a restart begins the only trial of one that waited for it; then `nh` for all the
+  others, as until then each lets the lost key in; then one restart at a time.
+- **A server is done once it keeps that version for good**: `monad-boot stays`, as root, has nothing to say, and the two links name it, since one
+  that went back says nothing too. How the versions before leave is said, never done.
+- At home the lost PC knows the Wi-Fi: its password changes first.
+- An unread output: `unread.md`.
 
 ## Open points
 
