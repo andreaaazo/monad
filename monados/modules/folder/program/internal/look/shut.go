@@ -21,11 +21,16 @@ import (
 // shuts notes who is out by what another device gave, while a commit by hand waits: nothing of that
 // comes into the folder before it, but from now on this machine gives those nothing. So no name
 // and no commit of the owner is touched, and the put-out comes its usual way after. What was read
-// is remembered once it is all worked out, or a fault would pass for nobody at each later look.
+// is remembered once it is all worked out, or a fault would pass for nobody at each later look: so
+// does a check of who signed it that was stopped, which looks like a signature that is not good.
 func (look *Look) shuts(ctx context.Context, tips *history.Tips, taking *taking) error {
 	over := taking.tip + " " + tips.Shared
 	if look.shut.Heard[taking.from] == over {
 		return nil
+	}
+	signs, err := look.History.Signs(ctx, []string{taking.tip})
+	if err != nil || signs[taking.tip] == "" {
+		return err
 	}
 	here, err := look.History.Here(ctx)
 	if err != nil {
