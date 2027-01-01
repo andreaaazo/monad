@@ -474,14 +474,16 @@ write_slot() {
   init=$(bootspec_field init) || exit
   options=$(bootspec_field 'kernelParams | join(" ")')${words} || exit
   next=$(next_serial)
+  grub-editenv "${work}/parameters" create
+  grub-editenv "${work}/parameters" set "parameters=init=${init} ${options}" \
+    "serial=${next}" "timeout=${MONAD_TIMEOUT}" "toplevel=${toplevel}" \
+    || die "${EX_SOFTWARE}" "the start of ${toplevel} does not fit in a block of GRUB, whose 1024 bytes hold the words of its kernel: shorten its boot.kernelParams. Nothing was written in ${folder}"
   remove_slot "${slot}"
   mkdir --parents -- "${folder}"
   sbctl --config "${config}" sign --output "${folder}/kernel" "${kernel}" >/dev/null \
     || die "${EX_SOFTWARE}" "sbctl could not sign ${kernel} into ${folder}"
   cat -- "${initrd}" ${guard:+"${guard}"} >"${folder}/initrd"
-  grub-editenv "${folder}/parameters" create
-  grub-editenv "${folder}/parameters" set "parameters=init=${init} ${options}" \
-    "serial=${next}" "timeout=${MONAD_TIMEOUT}" "toplevel=${toplevel}"
+  cp -- "${work}/parameters" "${folder}/parameters"
   cp -- "${MONAD_GRUB_FILES}/slot.cfg" "${folder}/grub.cfg"
   for file in kernel initrd parameters; do
     sign_gpg "${folder}/${file}"

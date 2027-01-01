@@ -123,6 +123,34 @@ func TestIsLeftNamesWhatHereLeavesOut(t *testing.T) {
 	}
 }
 
+// TestWrittenNamesEachFileAsItIs is a name that Git would write in another way for a terminal.
+func TestWrittenNamesEachFileAsItIs(t *testing.T) {
+	t.Parallel()
+
+	const odd = "devices/o\"d\n\\d\xff.json"
+
+	device, kept := begin(t)
+	device.Write(odd, "one\n")
+	change, err := kept.Record(t.Context(), here(t, kept), "x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	device.Delete(odd)
+	device.Write("devices/plain.json", "two\n")
+	next, err := kept.Record(t.Context(), here(t, kept), "x", change)
+	if err != nil {
+		t.Fatal(err)
+	}
+	written, _, err := kept.Written(t.Context(), "devices/", next)
+	if err != nil || written[change][odd] == "" || len(written[change]) != 1 ||
+		written[next]["devices/plain.json"] == "" || len(written[next]) != 2 {
+		t.Fatalf("it says %q: %v", written, err)
+	}
+	if object, isGone := written[next][odd]; object != "" || !isGone {
+		t.Fatalf("what went is %q, said %v", object, isGone)
+	}
+}
+
 // TestRefusesWhatIsNoPlainFile is a link, a pipe and a clone, which another device could not
 // have.
 func TestRefusesWhatIsNoPlainFile(t *testing.T) {
@@ -448,7 +476,9 @@ func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
 	device, kept := begin(t)
 	change := sign(t, kept, "one")
 	_, err := kept.First(t.Context(), change)
-	err = errors.Join(err, kept.Keep(t.Context(), host, []byte("of the owner\n")))
+	err = errors.Join(err, failure(
+		kept.Keep(t.Context(), history.Aside, host, []byte("of the owner\n")),
+	))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -458,7 +488,7 @@ func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
 	for name, asks := range map[string]func(ctx context.Context) error{
 		"refs/heads/folder": asksTips,
 		history.Aside: func(ctx context.Context) error {
-			return kept.Keep(ctx, person, []byte("of the owner too\n"))
+			return failure(kept.Keep(ctx, history.Aside, person, []byte("of the owner too\n")))
 		},
 		history.Beginning: func(ctx context.Context) error {
 			return failure(kept.First(ctx, change))

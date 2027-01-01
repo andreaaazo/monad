@@ -51,6 +51,7 @@ tasks:
     desc: Install the pinned tools
   check:
     cmds:
+      - task: steps:check
       - for:
           split: "\n"
           var: PROGRAMS
@@ -61,7 +62,8 @@ tasks:
       - task: flake:check
       - task: secrets:check
     desc: >-
-      Check the Go code, docs/options.md, every host and who reads the secrets
+      Check the steps of the tests in a VM, the Go code, docs/options.md, every
+      host and who reads the secrets
     vars: &programs
       PROGRAMS:
         sh: >-
@@ -168,6 +170,16 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/secrets/check"
     desc: Check that no secret of a real person strayed in here
+  steps:check:
+    cmds:
+      - "{{.SCRIPTS}}/steps/check"
+    desc: Check the types of the steps of each test in a VM, without the VM
+  steps:words:
+    cmds:
+      - "{{.SCRIPTS}}/steps/words {{.CLI_ARGS}}"
+    desc: >-
+      Check that no test in a VM waits for a sentence that this work took away
+      since main, or another commit, e.g. task steps:words -- --since HEAD^
   test:
     cmds:
       - task: test:unit
@@ -216,11 +228,14 @@ tasks:
   update:
     cmds:
       - "{{.SCRIPTS}}/update {{.CLI_ARGS}}"
-    desc: Update the flake inputs, e.g. task update -- nixpkgs
+    desc: >-
+      Move nixpkgs, and each other flake input once its release age ended, or
+      take the newest commit of one, e.g. task update -- nixpkgs
   verify:
     cmds:
       - task: check
       - task: history:check
+      - task: steps:words
       - task: lock:check
       - task: test:unit
     desc: Run checks, history and lockfile checks and the unit tests

@@ -16,7 +16,8 @@ which depends on `lib` only.
 | --- | --- |
 | `host/default.nix` | the option `monad.host`, a closed submodule, and the two assertions that read it |
 | `host/redact.nix` | the fields of a report of nixos-facter that may be public, and the filter that keeps only those |
-| `person/default.nix` | the option `monad.people`, and the assertion that reads it |
+| `person/default.nix` | the option `monad.people`, and the assertion on it |
+| `person/whole.nix` | reads it whole, for the ISO too |
 | `{host,person}/tests.nix` | their unit tests (`claude_docs/code/tests.md`) |
 
 ## What the contract holds

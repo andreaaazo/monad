@@ -16,6 +16,7 @@
   onEachRole,
   partnered,
   server,
+  serverWith,
   without,
   workstation,
   ...
@@ -129,9 +130,25 @@ in
     };
   };
 
-  testEmptiesTheRootSubvolume = {
-    expr = lib.hasInfix "root=$top/@root\n" reset-root.script;
-    expected = true;
+  testEmptiesTheRootOfEachRoleAndKeepsTheOneBefore = {
+    expr = onEachRole (
+      config: config.boot.initrd.systemd.services.reset-root.script or null
+    );
+    expected = lib.genAttrs [ "cloud" "server" "workstation" ] (_: ''
+      top=/run/reset-root
+      root=$top/@root
+      previous=$top/@previous
+
+      mount --mkdir --options subvolid=5 -- /dev/mapper/system "$top"
+      trap 'umount -- "$top" && rmdir -- "$top"' EXIT
+
+      if [[ -e $previous ]]; then
+        btrfs subvolume delete --recursive "$previous"
+      fi
+
+      btrfs subvolume create "$previous"
+      mv --exchange --no-target-directory -- "$root" "$previous"
+    '');
   };
 
   testMountsTheHomeInTheInitrd = {
@@ -152,26 +169,45 @@ in
     };
   };
 
-  testKeepsNothingInMemory = {
-    expr =
-      lib.filterAttrs (_: fileSystem: fileSystem.fsType == "tmpfs")
-        (machine { }).config.fileSystems;
-    expected = { };
+  testKeepsInMemoryNoFolderThatAProgramFills = {
+    expr = onEachRole (
+      { fileSystems, systemd, ... }:
+      lib.attrNames (
+        lib.filterAttrs (_: fileSystem: fileSystem.fsType == "tmpfs") fileSystems
+      )
+      ++ map (mount: mount.where) (
+        lib.filter (mount: mount.type == "tmpfs") systemd.mounts
+      )
+    );
+    expected = lib.genAttrs [ "cloud" "server" "workstation" ] (_: [
+      "/run/initramfs"
+      "/run/wrappers"
+    ]);
   };
 
   testMountsTheSubvolumesOfTheSystemWithTheirOptions = {
     expr =
-      map
-        (
-          hibernation:
-          mounts (workstation {
-            inherit hibernation;
-          })
-        )
-        [
-          false
-          true
-        ];
+      let
+        ofItsSystem =
+          host:
+          lib.mapAttrs (
+            _:
+            lib.subtractLists [
+              "ssd"
+              "x-systemd.growfs"
+            ]
+          ) (removeAttrs (mounts host) [ "/persist/fast" ]);
+      in
+      {
+        cloud = ofItsSystem (cloudHost { });
+        hibernating = mounts (workstation {
+          hibernation = true;
+        });
+        server = ofItsSystem (serverWith { });
+        workstation = mounts (workstation {
+          hibernation = false;
+        });
+      };
     expected =
       let
         subvolumes = {
@@ -226,22 +262,21 @@ in
           ];
         };
       in
-      [
-        subvolumes
-        (
-          subvolumes
-          // {
-            "/.swap" = [
-              "noatime"
-              "compress=zstd:1"
-              "nosuid"
-              "nodev"
-              "noexec"
-              "subvol=@swap"
-            ];
-          }
-        )
-      ];
+      {
+        cloud = subvolumes;
+        hibernating = subvolumes // {
+          "/.swap" = [
+            "noatime"
+            "compress=zstd:1"
+            "nosuid"
+            "nodev"
+            "noexec"
+            "subvol=@swap"
+          ];
+        };
+        server = subvolumes;
+        workstation = subvolumes;
+      };
   };
 
   testLetsRootAloneReadEveryBootPartition = {
@@ -302,8 +337,14 @@ in
           withAes = machine { cpus = [ { features = [ "aes" ]; } ]; };
           withoutAes = machine { cpus = [ { features = [ ]; } ]; };
           server = server { };
+          cloud = machine { host = cloudHost { }; };
         };
     expected = {
+      cloud = [
+        "crypto-adiantum"
+        "crypto-nhpoly1305"
+        "crypto-xchacha12"
+      ];
       withAes = [
         "crypto-adiantum"
         "crypto-nhpoly1305"

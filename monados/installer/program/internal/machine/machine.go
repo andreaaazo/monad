@@ -33,10 +33,12 @@ const Medium = "/iso"
 
 const (
 	ataPrefix   = "ata-"
+	cloudLabel  = `monad-part2`
 	devices     = "/dev/"
 	disksFormat = "look for the disks: %w"
 	gibibyte    = 1 << 30
 	gigabyte    = 1_000_000_000
+	homeLabels  = `disk-bulk-bulk|disk-main-system|system-\d+`
 	megabyte    = 1_000_000
 	mmcPrefix   = "mmc-"
 	nvme        = "nvme"
@@ -49,7 +51,8 @@ const (
 // or the one of the kernel, which a restart can change, when it has none. Its claim is the
 // type it states, which an adapter or a card in front of it can state in its place. It
 // holds file systems and parts of sets, whose data other disks with the same set hold too. It is
-// open while something in this machine holds a part of the monadOS on it.
+// open while something in this machine holds a part of the monadOS on it. Cloud says that this
+// monadOS is a server in the cloud.
 type Disk struct {
 	*Details
 
@@ -60,6 +63,7 @@ type Disk struct {
 	Links   []string
 	Sector  uint64
 	Size    uint64
+	Cloud   bool
 	Monados bool
 	Open    bool
 	Parted  bool
@@ -285,6 +289,7 @@ func (facts *Facts) add(
 		Type:   kindOf(candidate, claim),
 		USB:    textOf(candidate.Transport) == "usb",
 	}
+	disk.Cloud = slices.ContainsFunc(candidate.Children, isCloud)
 	disk.Monados = slices.ContainsFunc(candidate.Children, isOurs)
 	disk.Open = slices.ContainsFunc(candidate.Children, isHeld)
 	for _, child := range candidate.Children {
@@ -371,6 +376,8 @@ func identify(
 	return identities, nil
 }
 
+func isCloud(child *device) bool { return textOf(child.Label) == cloudLabel }
+
 func isLasting(link string) bool {
 	name, isName := strings.CutPrefix(link, Links+"/")
 
@@ -394,9 +401,8 @@ func isPlace(link string) bool { return strings.HasPrefix(link, Places+"/") }
 func isHeld(child *device) bool { return isOurs(child) && len(child.Children) > 0 }
 
 func isOurs(child *device) bool {
-	return child.Label != nil &&
-		regexp.MustCompile(`^(disk-main-system|disk-bulk-bulk|system-\d+)$`).
-			MatchString(*child.Label)
+	return isCloud(child) ||
+		regexp.MustCompile("^("+homeLabels+")$").MatchString(textOf(child.Label))
 }
 
 func modelOf(candidate *device) string {
