@@ -73,10 +73,8 @@ let
     lib.attrValues (lib.groupBy (name: keys.${name}) (lib.attrNames keys))
   );
 
-  wrong = lib.attrNames (
-    lib.filterAttrs (
-      _: key: !secretFiles.isKey key || key == secretFiles.trialKey
-    ) keys
+  ofTheTest = lib.attrNames (
+    lib.filterAttrs (_: key: key == secretFiles.trialKey) keys
   );
 
   twice =
@@ -100,8 +98,8 @@ let
       }: each has its own.";
     }
     {
-      assertion = wrong == [ ];
-      message = "monad.secrets: the key of ${lib.concatStringsSep ", " wrong} is not a post-quantum age key, age1pq1, or is the one of the VM test.";
+      assertion = ofTheTest == [ ];
+      message = "monad.secrets: the key of ${lib.concatStringsSep ", " ofTheTest} is the one of the VM test, whose private half is in the repo: give each its own.";
     }
     {
       assertion = unknown == [ ];
