@@ -1,0 +1,176 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx,wrapcheck // As in look.go.
+package look
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
+)
+
+const memory = "looked.json"
+
+// Judge says which machines a folder makes, and which one this machine keeps.
+type Judge interface {
+	Keeps() (string, error)
+	Makes(ctx context.Context, folder string) (map[string]string, error)
+}
+
+// looked is what the last look saw, and what it worked out.
+type looked struct {
+	Judged map[string]*verdict `json:"judged"`
+	Seen   string              `json:"seen"`
+}
+
+// verdict is what a state of the folder makes, or what is wrong with it.
+type verdict struct {
+	Makes map[string]string `json:"makes"`
+	Wrong string            `json:"wrong"`
+}
+
+// behind says whether the folder, which waits for nothing, makes of this machine
+// another system than the one it keeps.
+func (look *Look) behind(ctx context.Context, change *change) ([]notice.Notice, error) {
+	seen, err := look.remember()
+	if err != nil {
+		return nil, err
+	}
+	now, err := look.judged(ctx, seen, change.tips.Shared)
+	if err != nil {
+		return nil, err
+	}
+	keeps, err := look.Judge.Keeps()
+	if err != nil || now.Wrong != "" || now.Makes[look.Host] == keeps {
+		return nil, err
+	}
+
+	return []notice.Notice{{
+		Kind: notice.Behind,
+		Text: "The folder holds a change that this machine does not run yet. Type: nh os switch",
+	}}, nil
+}
+
+// judged is the verdict on a state of the folder, worked out once. Without the network
+// that it needs there is none, and the next look tries again.
+func (look *Look) judged(ctx context.Context, seen *looked, state string) (*verdict, error) {
+	if known := seen.Judged[state]; known != nil {
+		return known, nil
+	}
+	copied, err := os.MkdirTemp(look.State, "judged-*")
+	if err != nil {
+		return nil, fmt.Errorf("a copy of the folder: %w", err)
+	}
+
+	found := &verdict{}
+	if err = look.History.Export(ctx, state, copied); err == nil {
+		found.Makes, err = look.Judge.Makes(ctx, copied)
+	}
+	if errors.Is(err, judge.ErrMachine) {
+		found.Wrong, err = err.Error(), nil
+	}
+	if failed := errors.Join(err, os.RemoveAll(copied)); failed != nil {
+		return nil, failed
+	}
+	seen.Judged[state] = found
+
+	return found, look.keep(seen)
+}
+
+func (look *Look) keep(seen *looked) error {
+	content, err := json.Marshal(seen)
+	if err != nil {
+		return fmt.Errorf("what this look saw: %w", err)
+	}
+
+	return place.Write(filepath.Join(look.State, memory), content, readable)
+}
+
+// leaves says whether the change is ready: this machine keeps what the folder makes of
+// it, or the change makes no other machine of this one.
+func (look *Look) leaves(
+	ctx context.Context,
+	seen *looked,
+	change *change,
+	made string,
+) (bool, error) {
+	keeps, err := look.Judge.Keeps()
+	if err != nil || made == keeps || change.tips.Shared == "" {
+		return made == keeps, err
+	}
+	before, err := look.judged(ctx, seen, change.tips.Shared)
+	if err != nil {
+		return false, err
+	}
+
+	return before.Makes[look.Host] == made, nil
+}
+
+// remember is what the last look saw. One that does not read counts as none: it only
+// costs a look more.
+func (look *Look) remember() (*looked, error) {
+	content, err := os.ReadFile(filepath.Join(look.State, memory))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, fmt.Errorf("what the last look saw: %w", err)
+	}
+
+	seen := &looked{}
+	if json.Unmarshal(content, seen) != nil || seen.Judged == nil {
+		seen.Judged = make(map[string]*verdict)
+	}
+
+	return seen, nil
+}
+
+// still says whether the last look saw the same state, and remembers this one.
+func (look *Look) still(change *change) (bool, error) {
+	seen, err := look.remember()
+	if err != nil || seen.Seen == change.here {
+		return err == nil, err
+	}
+	shared := change.tips.Shared
+
+	return false, look.keep(&looked{
+		Judged: map[string]*verdict{shared: seen.Judged[shared]}, Seen: change.here,
+	})
+}
+
+func (look *Look) waits(
+	ctx context.Context,
+	seen *looked,
+	change *change,
+) ([]notice.Notice, error) {
+	now, err := look.judged(ctx, seen, change.here)
+	if err != nil {
+		return nil, err
+	}
+	made, wrong := now.Makes[look.Host], now.Wrong
+	if made == "" && wrong == "" {
+		wrong = "it has no hosts/" + look.Host + ", which is this machine"
+	}
+	if wrong != "" {
+		return []notice.Notice{{
+			Files: change.files, Kind: notice.Broken,
+			Text: "A change of the folder stays here: " + wrong,
+		}}, nil
+	}
+	leaves, err := look.leaves(ctx, seen, change, made)
+	if err != nil || leaves {
+		return nil, err
+	}
+
+	return []notice.Notice{{
+		Files: change.files, Kind: notice.Waits,
+		Text: "A change of the folder waits here until this machine keeps it. Type: nh os switch",
+	}}, nil
+}

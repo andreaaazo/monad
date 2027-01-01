@@ -23,6 +23,7 @@ readonly -a BUILDS=(
   'test-seal: a cut of the signing of the boot leaves no signed set that starts'
   'test-installer: it does not build, or its tests failed'
   'test-monad-guard: it does not build, or its tests failed'
+  'test-monad-folder: it does not build, or its tests failed'
   'cloud: it does not build'
   'test-cloud-server: a run on a cloud server does not wait for one that still writes there, or waits for none'
   'test-installer-shapes: a layout that the installer works out is refused, or its disks are cut otherwise'

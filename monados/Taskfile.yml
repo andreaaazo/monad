@@ -60,6 +60,9 @@ tasks:
       - task: go:check
         vars:
           MODULE: "{{.GUARD}}"
+      - task: go:check
+        vars:
+          MODULE: "{{.FOLDER}}"
       - task: docs:check
       - task: flake:check
       - task: secrets:check
@@ -98,7 +101,11 @@ tasks:
       - task: go:fmt
         vars:
           MODULE: "{{.GUARD}}"
-    desc: Format the Go code of the installer, the disks and the guard
+      - task: go:fmt
+        vars:
+          MODULE: "{{.FOLDER}}"
+    desc: >-
+      Format the Go code of the installer, the disks, the guard and the folder
   fmt:check:
     cmds:
       - task: go:fmt:check
@@ -110,6 +117,9 @@ tasks:
       - task: go:fmt:check
         vars:
           MODULE: "{{.GUARD}}"
+      - task: go:fmt:check
+        vars:
+          MODULE: "{{.FOLDER}}"
     desc: Check the format of the Go code without changing it
   history:add:
     cmds:
@@ -138,7 +148,10 @@ tasks:
       - task: go:lint
         vars:
           MODULE: "{{.GUARD}}"
-    desc: Lint the Go code of the installer, the disks and the guard
+      - task: go:lint
+        vars:
+          MODULE: "{{.FOLDER}}"
+    desc: Lint the Go code of the installer, the disks, the guard and the folder
   lock:
     cmds:
       - "{{.SCRIPTS}}/lock"
@@ -214,6 +227,7 @@ tasks:
     desc: Run checks, history and lockfile checks and the unit tests
 vars:
   DISKS: "{{.TASKFILE_DIR}}/modules/disks/program"
+  FOLDER: "{{.TASKFILE_DIR}}/modules/folder/program"
   GUARD: "{{.TASKFILE_DIR}}/modules/boot/program"
   INSTALLER: "{{.TASKFILE_DIR}}/installer/program"
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
