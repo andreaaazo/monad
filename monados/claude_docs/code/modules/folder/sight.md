@@ -16,7 +16,8 @@ the program made.
 
 ## How it works
 
-- **No lock changes here** (`--no-update-lock-file`): a `flake.nix` with other inputs than `flake.lock` waits for `nh os switch`.
+- **No lock changes here** (`--no-update-lock-file`): a `flake.nix` with other inputs than `flake.lock` waits for `nh os switch`. But the tree of
+  a put-out (`tree.md`): `nix flake update monad` reads each input that its lock lacks, in this same sight.
 - **That alone is not enough**, with Nix 2.35.6 (trials): it refuses the input only once it read it, and a copy stays in its store, which each
   account reads. A Git repository whose commit is known needs no lock at all (`builtins.fetchGit`).
 - So the unit does not see the places: nothing of `/persist` but the folder, no home, log, stick, secret or shared memory.

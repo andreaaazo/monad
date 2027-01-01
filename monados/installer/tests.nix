@@ -217,6 +217,9 @@ in
                   "Type repair to go on" = "you type `repair`";
                 };
               };
+              Install."installer/program/internal/installation/install.go" = {
+                "leastPassword = 15" = "another of 15 letters and digits";
+              };
               "Install a Server in the Cloud" = {
                 "installer/program/internal/installation/order.go" = {
                   "\nERASED, " = "`ERASED`";
