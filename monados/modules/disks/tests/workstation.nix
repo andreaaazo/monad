@@ -498,6 +498,26 @@ in
     expectedError.msg = "The facter report lists no physical memory";
   };
 
+  testLetsTheKernelHibernate = {
+    expr =
+      lib.elem "nohibernate"
+        (machine { host = workstation { hibernation = true; }; })
+        .config.boot.kernelParams;
+    expected = false;
+  };
+
+  testChecksTheStartPartitionOfEachRole = {
+    expr = onEachRole (
+      config:
+      lib.any (package: lib.getName package == "dosfstools") config.system.fsPackages
+    );
+    expected = {
+      cloud = true;
+      server = true;
+      workstation = true;
+    };
+  };
+
   testRefusesHibernationWithoutMemory = {
     expr = evaluate {
       memoryBytes = 0;

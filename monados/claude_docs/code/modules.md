@@ -27,11 +27,11 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 | `folder/` | the folder's history |
 | `graphics/` | the drivers of the graphics cards |
 | `headless/` | nobody at the screen |
-| `health/` | what is wrong, told at the login |
+| `health/` | what is wrong, told at login |
 | `home/` | the settings and programs of the person |
 | `journal/` | a journal on the disk, with its limits |
 | `keyboard/` | the keyboard layout |
-| `memory/` | the compression of the memory |
+| `memory/` | the compression of memory |
 | `network/` | wired and Wi-Fi, DNS, time, firewall, TCP |
 | `nix/` | the cleanup of the store, flakes, the repo, the updates |
 | `persistence/` | what survives a reboot, the read-only `/etc` |
@@ -112,7 +112,8 @@ One for all (the user decided).
   (`/persist/monad`).
 - A slice asserts the fact of NixOS it needs, not the slice that gives it:
   `persistence` that resolvconf is off, a time zone set and accounts immutable; `boot`
-  that the ESP is mounted; `nix` that GRUB is the boot loader; `health` that chrony runs.
+  that the ESP is mounted; `nix` that GRUB is the boot loader; `health` that
+  chrony runs with `rtcsync`.
 
 ## `modules/default.nix`
 
