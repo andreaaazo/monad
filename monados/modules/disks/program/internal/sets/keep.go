@@ -81,16 +81,23 @@ func (host *Host) KeepDisk(ctx context.Context, layout *Layout, device string) e
 	return keepErr
 }
 
-func (host *Host) consents(ctx context.Context) error {
+// agrees says whether the person typed the word after the question, and not before it.
+func (host *Host) agrees(ctx context.Context, word string) (bool, error) {
 	if emptyErr := host.Empty(); emptyErr != nil {
-		return emptyErr
+		return false, emptyErr
 	}
-	typed, askErr := host.types(ctx, "Type "+erase+" to go on:", echoes)
-	if askErr != nil || strings.TrimSpace(typed) != erase {
+	typed, askErr := host.types(ctx, "Type "+word+" to go on:", echoes)
+
+	return askErr == nil && strings.TrimSpace(typed) == word, nil
+}
+
+func (host *Host) consents(ctx context.Context) error {
+	agreed, unasked := host.agrees(ctx, erase)
+	if unasked == nil && !agreed {
 		return refuse("nothing was erased: %s was not typed", erase)
 	}
 
-	return nil
+	return unasked
 }
 
 func (host *Host) faces(ctx context.Context, asks string) error {
