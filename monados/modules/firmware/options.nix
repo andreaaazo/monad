@@ -4,7 +4,7 @@
 
 { lib, ... }: {
   options.monad.firmware = {
-    enable = lib.mkEnableOption "the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches";
+    enable = lib.mkEnableOption "the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches, or the unfree one of a laptop's camera";
     server.enable = lib.mkEnableOption "the firmware that a server can use, without the rest, on a real machine: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work";
   };
 }

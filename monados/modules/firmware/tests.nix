@@ -4,6 +4,7 @@
 
 {
   inputs,
+  laptop,
   lib,
   machine,
   serverHost,
@@ -85,6 +86,29 @@ in
       (server { })
     ];
     expected = lib.replicate 2 inputs.nixpkgs.legacyPackages.x86_64-linux.microcode-amd.drvPath;
+  };
+
+  testMakesALaptopWhoseCameraAsksForAnUnfreeFirmware = {
+    expr =
+      let
+        inherit
+          ((machine {
+            hardware = laptop;
+            virtualisation = "none";
+          }).config
+          )
+          hardware
+          system
+          ;
+      in
+      {
+        camera = hardware.ipu6.enable;
+        made = lib.hasSuffix ".drv" system.build.toplevel.drvPath;
+      };
+    expected = {
+      camera = false;
+      made = true;
+    };
   };
 
   testLeavesOutOfAServerWhatRadiosAndSoundAsk = {

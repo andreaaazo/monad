@@ -12,6 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema: the two switches |
 | `unused.nix` | the firmware no PC uses, left out |
+| `camera.nix` | what NixOS adds for a laptop's camera, left out |
 | `server.nix` | the firmware a server does not use, left out |
 | `tests.nix` | the unit tests |
 | `drivers-test.nix` | the check that no other driver asks for what a server leaves out |
@@ -20,17 +21,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `monad.firmware.enable`, on for the workstation and the server at home, drops three folders of
   `linux-firmware` that no PC uses: `qcom` (ARM chips and AI cards of Qualcomm), `mellanox` and
-  `mrvl/prestera` (network switches). On linux-firmware 20261124 they are
-  about 380 MiB of 850 once compressed with zstd as NixOS installs them (measured with `du` on
-  2026-12-18), on every machine and in the ISO.
+  `mrvl/prestera` (network switches): about 380 MiB of 850, compressed as NixOS
+  installs them (`du`), everywhere and in the ISO.
 - It is an overlay: facter and NixOS name `pkgs.linux-firmware` in their lists, so
   without it both the whole package and ours would be on the machine. nixpkgs has no
   option to choose a part.
 - `microcode-amd`, the one package of nixpkgs built from it, takes the untouched one, which the cache has built. Else each AMD machine builds
   it: 0.3 MiB, for a C compiler and the whole `linux-firmware`, 609 to download, at each update after a cleanup that brings no new firmware
   (810 before, 201 after, plan of `r2d2`). One that brings it, as each new `stdenv`, downloads it all the same, for our cut.
-- The links that pointed into those folders go too, or the build of the system would
-  find them broken.
+- The links that pointed into those folders go too, or the build finds them broken.
+- `camera.nix` turns off the webcam of `headless.md`, unfree. Rejected: allowing it, as nixpkgs warns
+  that Linux, from 6.16 on, may not suspend with it. The guide and the role say it, not a warning,
+  which the install keeps in its log and each switch repeats.
 
 ## On a server
 
@@ -51,8 +53,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   when one outside its list of folders of radios, TV and sound has it, and when a folder of the list
   has none. Five fake drivers in it, one for each way to ask, must be found, or the search is broken.
   A name changes with the kernel or with `linux-firmware`: each update runs it.
-- It costs the job of the programs in CI the download of the whole `linux-firmware`, 640 MB, in a time
-  not measured; on a PC that has it, 11 s.
+- In CI it downloads the whole `linux-firmware`, 640 MB, in a time not measured; on a PC that has
+  it, 11 s.
 - On Linux 6.18.71, of the drivers that declare a firmware: Wi-Fi and Bluetooth, 61 of 93 lose all of it
   and 7 a part; TV, 19 and 7 of 38; sound, 24 and 2 of 31; the 93 others, nothing (trial).
 - The way out of a server with no card for a cable is a USB adapter: those of Realtek (`rtl8153`,
@@ -62,10 +64,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Setting | When |
 | --- | --- |
-| keeping `qcom` | a PC with a chip of Qualcomm, such as a Snapdragon laptop: monados is for `x86_64` only |
+| keeping `qcom` | a laptop with a chip of Qualcomm: monados is for `x86_64` only |
 
 ## Open points
 
+- That webcam may work through PipeWire without it (pinned outputs): no real one was tried.
 - The check does not see a name that a driver completes at run time in a folder that stays, or with
   none. Today two could fit a file that goes, and neither asks for one: `intel/%s`, the sensors of a
   laptop, and `%s.bin`, a small screen (trial). Nor does it see what a driver built into the kernel

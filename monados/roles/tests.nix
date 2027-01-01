@@ -451,7 +451,6 @@ in
               "systemd-ask-password-plymouth.service"
               "tlp-sleep.service"
               "tlp.service"
-              "v4l2-relayd-ipu6.service"
             ];
           }
         ];

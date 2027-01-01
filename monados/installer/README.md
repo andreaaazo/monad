@@ -18,6 +18,9 @@ version: read them on the branch
 [`stable`](https://github.com/andreaaazo/monad/blob/stable/monados/installer/README.md), or on the tag of a
 [release](https://github.com/andreaaazo/monad/releases).
 
+The built-in camera of a laptop on Intel's IPU6, as in many from Tiger Lake to Meteor Lake, may not work:
+what NixOS adds for it is not free software, and monadOS leaves it out.
+
 ## Install
 
 1. On a PC with Linux on x86_64 and [Nix](https://nixos.org/download), open a terminal in your folder, the one

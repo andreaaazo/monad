@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema: the switch |
 | `devices.nix` | what the hardware report turns on for a person, turned off |
-| `tests.nix` | its unit test, with the switch on and off, on `tests/laptop.nix` |
+| `tests.nix` | its unit test, with the switch on and off, on `tests/laptop.nix`, without `firmware`, which turns the webcam off too |
 
 ## How it works
 
@@ -25,7 +25,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     asks for a module that is not there;
   - a Bluetooth adapter: BlueZ and its service;
   - a fingerprint reader: `fprintd`, asked by `sudo`, `login` and `sshd`;
-  - a webcam on Intel's IPU6: an unfree package, with which the system does not evaluate.
+  - a webcam on Intel's IPU6, today `8086:9A19:17AA:508B` alone: `ipu6-camera-bins` and `ivsc-firmware`,
+    unfree, with which the system does not evaluate. `firmware` turns it off for a workstation.
 - The kernel still loads the driver of each device: the screen of a server shows its console.
 - What is left of the report on a server is kernel modules, firmware, microcode, the cipher of the
   disks, and on a real AMD machine `amd_pstate=active`, which the `passive` of every server undoes. `testMakesTheSameServerOnEveryHardware` of
