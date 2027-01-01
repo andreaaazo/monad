@@ -45,6 +45,7 @@ A thief may give a key of the device another name, and its name to a key of some
 | since the day, or nobody knows since when | now | it stays, and the screen says so |
 
 - A file by which another device has one of the first row is refused: its number takes it back or away.
+- A key of somebody else that no name has any more is named, with how to have it back.
 
 ## The states
 

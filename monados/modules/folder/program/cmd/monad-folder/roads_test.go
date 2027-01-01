@@ -174,6 +174,30 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 			types: "yes\n" + ages + "1\n" + key + "yes\n", lock: newest, opened: true,
 			holds: []string{"secondB"}, lacks: []string{"lapA"},
 		},
+		"the names of two keys changed": {
+			before: map[string]string{
+				alice: `{"sshKeys":{"lap":"ssh lapA","second":"ssh secondB","third":"ssh thirdD"}}`,
+			},
+			files: map[string]string{
+				alice: `{"sshKeys":{"lap":"ssh secondB","second":"ssh lapA","third":"ssh thirdD"}}`,
+			},
+			types: "yes\n" + ages + "yes\n" + key + "yes\n", lock: newest, opened: true,
+			lacks: []string{"lapA", "secondB"}, holds: []string{"thirdD"}, says: []string{
+				"\nThese SSH keys were there before 2026-12-30, and are no more: alice/second. " +
+					"To " +
+					"have one back, type the number of the file of its person.\n",
+			},
+		},
+		"the names of two keys changed, the person back": {
+			before: map[string]string{
+				alice: `{"sshKeys":{"lap":"ssh lapA","second":"ssh secondB","third":"ssh thirdD"}}`,
+			},
+			files: map[string]string{
+				alice: `{"sshKeys":{"lap":"ssh secondB","second":"ssh lapA","third":"ssh thirdD"}}`,
+			},
+			types: "yes\n" + ages + "2\nyes\n" + key + "yes\n", lock: newest, opened: true,
+			lacks: []string{"lapA"}, holds: []string{"secondB", "thirdD"},
+		},
 		"the key of a tablet that came later": {
 			files: map[string]string{
 				alice: `{"sshKeys":{"lap":"ssh tablet","second":"ssh secondB","tab":"ssh tablet"}}`,
@@ -548,23 +572,20 @@ func TestAThiefWhoWroteThousandsHidesNothing(t *testing.T) {
 	}
 }
 
-// TestANameThatIsNoTextGoes is a file that the folder holds since before such names were refused.
+// TestANameThatIsNoTextGoes is a file of the thief that its number takes away, here and on the others.
 //
 //nolint:paralleltest // It sets PATH.
 func TestANameThatIsNoTextGoes(t *testing.T) {
-	const odd = "devices/phone\xff.json"
+	const odd = "phone\xff"
 
-	one := theft(t, nil, nil)
-	one.desk.Write(odd, `{"opens":"age1pq1evil","version":1}`)
-	printed, err := one.puts("lap", "yes\n2026-12-30\nyes\n")
-	if err == nil || !strings.HasPrefix(err.Error(), "nothing can be made of it: "+
-		"devices/phone?.json:"+
-		" its name is no text. ") || !strings.Contains(printed, "\n   2  devices/phone") {
-		t.Fatalf("it says %s: %v", printed, err)
+	one := theft(t, nil, map[string]string{odd: "evil\n"})
+	if one.gives()[odd] == "" {
+		t.Fatal("the others have it not: the test tries nothing")
 	}
-	if _, err = one.puts("lap", "2026-12-30\n2\nyes\nyes\n"); err != nil ||
-		one.gives()[odd] != "" || one.installed()[odd] != "" || len(one.installed()) == 0 {
-		t.Fatalf("the servers get %v: %v", one.installed(), err)
+	printed, err := one.puts("lap", "yes\n2026-12-30\n3\nyes\nyes\n")
+	if err != nil || !strings.Contains(printed, "\n   3  phone") || one.gives()[odd] != "" ||
+		len(one.installed()) == 0 || one.installed()[odd] != "" {
+		t.Fatalf("it says %s: %v\nand the servers get %v", printed, err, one.installed())
 	}
 	if _, err = os.Stat(filepath.Join(one.desk.Folder, odd)); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("it is still in the folder: %v", err)

@@ -242,6 +242,11 @@ func (one *exit) keyed() []string {
 		words = append(words, "These go too, each the same SSH key as one of ", one.name, ": ",
 			strings.Join(goes, ", "), ". What else holds it enters no more.\n")
 	}
+	if missing := one.seen.Missing; len(missing) > 0 {
+		words = append(words, "These SSH keys were there before ", one.since, ", and are no more: ",
+			strings.Join(missing, ", "), ". To have one back, type the number of the file of its ",
+			"person.\n")
+	}
 	if stays := one.seen.Stays; len(stays) > 0 {
 		words = append(words, "These stay, each the same SSH key as one that ", one.name, " had: ",
 			strings.Join(stays, ", "), ". If one is none of yours, have its file back, or type no ",

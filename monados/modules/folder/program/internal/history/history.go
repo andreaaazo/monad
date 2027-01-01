@@ -99,8 +99,6 @@ var (
 	ErrLong = errors.New("no disk here takes so long a name")
 	// ErrMany says that a state is far more than the folder of an owner.
 	ErrMany = errors.New("it holds more than 10000 files and folders, or 256 MiB")
-	// ErrText says that a name is no text: no program could say which file it is.
-	ErrText = errors.New("its name is no text")
 	// ErrOther says that the folder has a history that is not this one.
 	ErrOther = errors.New("this folder already has a Git history of its own: move it away")
 )
