@@ -41,6 +41,9 @@ if TYPE_CHECKING:
 ACTIVATION = "nixos-rebuild-switch-to-configuration.service"
 AGENT = "export SSH_AUTH_SOCK=~/agent"
 BEGINS = 3
+BRINGS_THE_LOCK = r"`(nix [^`]* flake lock [^`]*)`"
+CARRIED = "/etc/monad/flake.lock"
+DELETES_THE_LOCK = r"`(rm flake[^`]*)`"
 FOLDER = "/home/owner/machines"
 KEY = re.compile(r'^ +(\w+) = "(ssh-ed25519 \S+)";$', re.MULTILINE)
 LOCK = f"{FOLDER}/flake.lock"
@@ -57,6 +60,7 @@ class Remote:
     folder: str
     older: str
     newest: str
+    tag: str
     key: str
     public: str
     second: str
@@ -86,6 +90,7 @@ def read(readme: str, machine: QemuMachine, **kind: str) -> list[str]:
         "<host>": "monados",
         "<person>": person,
         "<address>": address,
+        "<tag>": "TAG",
         "<version>": "VERSION",
     }
     return written(readme, "Update a Server", words, **kind)
@@ -227,29 +232,51 @@ def off_while_it_starts(
     )
 
 
-def lose_the_lock(
-    machine: QemuMachine, client: QemuMachine, remote: Remote, *begins: str
+def loses_the_lock(
+    machine: QemuMachine, client: QemuMachine, remote: Remote, *lines: str
 ) -> None:
     client.succeed(f"grep --quiet {remote.newest} {LOCK}")
     kept = client.succeed(f"cat {LOCK}")
     client.succeed(f": >{LOCK}")
-    refused = client.fail(at_the_pc(TYPED, *begins))
+    refused = client.fail(at_the_pc(TYPED, *lines))
     if not re.search(r"Could not parse '\S+/flake\.lock'", refused):
         message = f"the PC does not say that its lock is empty: {refused}"
         raise AssertionError(message)
-    enters, *_ = begins
-    [mends] = read(remote.readme, machine, kind=r"`(scp [^`]*)`")
-    typed(client, TYPED, enters, mends, "test -w flake.lock")
+    [deletes] = read(remote.readme, machine, kind=DELETES_THE_LOCK)
+    enters, *_ = lines
+    typed(client, TYPED, enters, deletes)
+    says_next(typed(client, TYPED, *lines), "nh os switch")
     if client.succeed(f"cat {LOCK}") != kept:
-        message = "the server does not give the lock of the folder back"
+        message = "the first step does not write the lock of the newest again"
+        raise AssertionError(message)
+
+
+def takes_the_release_back(
+    machine: QemuMachine, client: QemuMachine, remote: Remote, enters: str
+) -> None:
+    kept = client.succeed(f"cat {LOCK}")
+    moves = f"sed s/{remote.newest}/{remote.older}/"
+    client.succeed(f"{moves} --in-place {STABLE}")
+    machine.succeed(
+        f"{moves} {CARRIED} >/run/other.lock",
+        f"mount --bind /run/other.lock {CARRIED}",
+        f"grep --quiet {remote.older} {CARRIED}",
+    )
+    [brings] = read(remote.readme, machine, kind=BRINGS_THE_LOCK)
+    moved = f"{moves} --in-place flake.lock"
+    shown = f"grep {remote.older} flake.lock"
+    brings = brings.replace("TAG", remote.tag)
+    typed(client, TYPED, enters, moved, shown, brings)
+    machine.succeed(f"umount {CARRIED}")
+    if client.succeed(f"cat {LOCK}") != kept:
+        message = "the release does not give the lock of its version back"
         raise AssertionError(message)
 
 
 def stays_on_the_lock(
-    machine: QemuMachine, client: QemuMachine, remote: Remote, *lines: str
+    machine: QemuMachine, client: QemuMachine, *lines: str
 ) -> None:
     runs, kept = runs_the_newer(machine), client.succeed(f"cat {LOCK}")
-    client.succeed(f"sed --in-place s/{remote.newest}/{remote.older}/ {STABLE}")
     typed(client, TYPED, *lines)
     if (runs_the_newer(machine), client.succeed(f"cat {LOCK}")) != (runs, kept):
         message = "without --update the server got another release"
@@ -276,13 +303,13 @@ def pc_off(
     second = runs_the_newer(machine)
     goes_back(machine, server, UNWRITTEN.format(second), "first")
     turned_on(machine, client)
-    says_next(typed(client, TYPED, *begins, test), "nh os switch")
+    loses_the_lock(machine, client, remote, *begins, test)
     off_while_it_starts(machine, client, client.crash, *begins, switch)
     turned_on(machine, client)
-    lose_the_lock(machine, client, remote, *begins)
+    takes_the_release_back(machine, client, remote, begins[0])
     says_next(typed(client, TYPED, enter), "sudo systemctl reboot")
     again = test.replace(" --update", "")
-    stays_on_the_lock(machine, client, remote, *begins, again)
+    stays_on_the_lock(machine, client, *begins, again)
 
 
 def read_guide(guide: str, machine: QemuMachine, title: str) -> list[str]:
@@ -360,8 +387,8 @@ def is_alone(
     machine.succeed(
         f"test $(readlink --canonicalize {PROFILE}) = {second}",
         f"test $(ls --directory {PROFILE}-*-link | wc --lines) = 1",
-        "test ! -e /home/alice/monad",
-        f"grep --quiet {remote.newest} /etc/monad/flake.lock",
+        "test ! -e /home/alice/monad && test ! -e /home/alice/.bashrc",
+        f"grep --quiet {remote.newest} {CARRIED}",
     )
     keys = KEY.findall(
         machine.succeed("cat /etc/monad/people/alice/person.nix")
@@ -414,12 +441,13 @@ def starts_again(
         AGENT,
         f"cd {FOLDER}",
         *brings,
-        f"test -w flake.lock && test -w {host} && grep Rome {host}.~1~",
+        f"test -w {host} && grep Rome {host}.~1~",
+        f"cmp flake.lock {STICK}/copy/flake.lock",
     )
     if not re.search(r"^20\d\d-\d\d-\d\d \d\d:", said, re.MULTILINE):
         message = f"the server does not say the day of its version: {said}"
         raise AssertionError(message)
-    carries(machine, client, "flake.lock", host)
+    carries(machine, client, host)
     bring_the_keys(client, said)
     said = typed(client, TYPED, AGENT, enter, prints)
     [public] = re.findall(r"^age1pq1\S+$", said, re.MULTILINE)
@@ -455,9 +483,10 @@ def pc_lost(
 ) -> None:
     set_up(installer, machine, client, server, remote)
     machine.fail("test -e /etc/monad/hosts/monados/key.pub")
-    machine.succeed(f"grep --quiet {remote.older} /etc/monad/flake.lock")
+    machine.succeed(f"grep --quiet {remote.older} {CARRIED}")
     machine.succeed(f"nix-store --load-db <{remote.downloads}/registration")
     lose_the_pc(client, remote)
+    machine.succeed("echo : >/home/alice/.bashrc")
     second = updates_alone(machine, client, server, remote)
     is_alone(machine, client, second, remote)
     take_a_pc(client)

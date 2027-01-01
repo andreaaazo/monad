@@ -737,7 +737,7 @@ of [Update a Server](../README.md#update-a-server).
     ```
 
 If something else happens, the table of [Update a Server](../README.md#when-something-goes-wrong) says what
-it means: where it says step 4 or 5, type step 5 or 6 of here, and where it says the first step or takes
+it means: where it says step 4 or 5, type step 5 or 6 of here, and where it says the first step or brings
 `flake.lock` back, step 3. Once you have your next PC, go on below.
 
 ## Start Again on a New PC
@@ -814,8 +814,12 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
    ```
 
 5. The copy may be older than a server, and still let in a key that you took out since. So do this for each server that
-   answers, but never for one that someone got into, and last for the one that you updated last. See the day of its last
-   version. Answer `yes` only if its screen, or its console, shows the same identity:
+   answers, but never for one that someone got into, and last for the one that you updated last. If someone may have the PC,
+   first restart the server: what the lost key left there goes with the restart. At home turn it off and on by its button. In
+   the cloud, on the page of the provider, let port 22 in from your network alone, then restart it there, and type the
+   passphrase on its console.
+
+   See the day of its last version. Answer `yes` only if its screen, or its console, shows the same identity:
 
    ```bash
    ssh <person>@<address> stat --format=%y /nix/var/nix/profiles/system
@@ -858,19 +862,20 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
 
 ## Bring the Files of a Server into Your Folder
 
-Every update of a server is made from these files. In your folder, on the PC, with the server on:
+Every update of a server is made from the files of its host. In your folder, on the PC, with the server on:
 
 ```bash
-ssh <person>@<address> tar --create --mode=u+w --directory=/etc/monad flake.lock hosts people | tar --extract --backup=numbered --exclude=person.nix flake.lock hosts people
+ssh <person>@<address> tar --create --directory=/etc/monad hosts/<host> | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' 'hosts/<host>/*'
 ```
 
 Each file that they replace stays beside, with `.~1~` at the end of its name, then `.~2~`: the lowest is the one that
 you had. When you see in it a change that the server never got, put it back. Then delete them all.
 
-If your folder has no `devices/<host>.json`, this brings it, with what else is missing there:
+If your folder has no `devices/<host>.json`, this brings it, with what else is missing there. That file holds `address`,
+`identity` and `version` alone: with any other word in it, delete it:
 
 ```bash
-ssh <person>@<address> monad-files | tar --extract --skip-old-files devices/<host>.json hosts/<host>
+ssh <person>@<address> monad-files | tar --extract --wildcards --to-command='test -e "$TAR_FILENAME" || install -D --mode=644 /dev/stdin "$TAR_FILENAME"' devices/<host>.json 'hosts/<host>/*'
 ```
 
 ## If It Was Not Lost
@@ -900,8 +905,9 @@ only [a new start](#start-again-on-a-new-pc).
 3. Connect every disk of the server that still works, turn Secure Boot off as step 2 of
    [Install](#install) says for a repair, start from the stick of the ISO, and run
    `installer repair <name of the host>`, with the recovery passphrase at hand. Before it writes, it
-   lists which keys enter and which no more. If one of those that enter is not yours any more, as
-   after an old copy of your folder, stop, and begin again from step 1.
+   lists which keys enter and which no more. If one of those that enter is not yours any more, as after an old copy of
+   your folder, stop, and begin again from step 1. A device of your folder is a PC of `devices/`: if one is not yours any
+   more, stop too, and take it out first, by step 6 of [Start Again on a New PC](#start-again-on-a-new-pc).
 4. Turn Secure Boot on again, if it was on, and restart. If the new key has a name of its own, write it in
    `~/.ssh/config`, in place of the lost one. If you left `iso`,
    [bring the files of the server into your folder](#bring-the-files-of-a-server-into-your-folder). Then
@@ -961,8 +967,9 @@ the older version in the menu that its console shows. If it shows not even a men
 
 4. Mend it. It asks for the passphrase of the disk and for a new password, and lists which keys enter and which no more.
    If one of those that enter is not yours any more, as after an old copy of your folder, stop, and begin again from
-   step 1. When the addresses of the server are not what `cloud reach` found, it asks which to leave. It writes only
-   after you type `repair`:
+   step 1. A device of your folder is a PC of `devices/`: if one is not yours any more, stop too, and take it out first,
+   by step 6 of [Start Again on a New PC](#start-again-on-a-new-pc). When the addresses of the server are not what
+   `cloud reach` found, it asks which to leave. It writes only after you type `repair`:
 
    ```bash
    cloud mend <host> <address>
@@ -997,7 +1004,7 @@ Then this on the PC, in the folder of your machines. Answer `yes` only if it sho
 replaces stays beside, with `.~1~` at the end of its name:
 
 ```bash
-ssh -o UserKnownHostsFile=/dev/null root@<address> 'chroot /old /nix/var/nix/profiles/system/sw/bin/tar --create --dereference --mode=u+w --exclude="*.?id" --exclude="*.mode" --directory=/nix/var/nix/profiles/system/etc/monad hosts people' | tar --extract --backup=numbered --exclude=person.nix hosts people
+ssh -o UserKnownHostsFile=/dev/null root@<address> 'chroot /old /nix/var/nix/profiles/system/sw/bin/tar --create --dereference --exclude="*.?id" --exclude="*.mode" --directory=/nix/var/nix/profiles/system/etc/monad hosts/<host>' | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' 'hosts/<host>/*'
 ```
 
 Before `cloud reach`, close the disk in the rescue system:

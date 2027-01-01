@@ -4,20 +4,30 @@
 
 """Runs the commands by which the guide brings the files of a server back."""
 
+import io
 import re
 import shlex
+import shutil
 import subprocess
+import tarfile
 import unittest
+from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 GUIDE = Path(__file__).resolve().with_name("README.md")
-BRINGS = "Bring the Files of a Server into Your Folder"
-CARRIED = {
-    "flake.lock": "the lock of the server",
-    "flake.nix": "the flake of the server",
+ON_A_DISK = (
+    "Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start"
+)
+ON_A_SERVER = "Bring the Files of a Server into Your Folder"
+AGAIN = "Start Again on a New PC"
+HOST = {
     "hosts/web/facter.json": "the report of the server",
     "hosts/web/host.nix": "the host of the server",
+}
+CARRIED = HOST | {
+    "flake.lock": "the lock of the server",
+    "flake.nix": "the flake of the server",
     "people/alice/person.nix": "the keys alone",
     "people/alice/wifi.sops.json": "the secret of the server",
 }
@@ -25,10 +35,43 @@ COPIED = {
     "flake.lock": "the lock of the copy",
     "flake.nix": "the flake of the copy",
     "hosts/attic/host.nix": "another host",
+    "hosts/attic/key.pub": "the key of another host",
     "hosts/web/host.nix": "the host of the copy",
+    "people/alice/owner.pub": "the key of the owner",
     "people/alice/person.nix": "the whole person",
     "people/alice/wifi.sops.json": "the secret of the copy",
 }
+SYSTEM = "/nix/var/nix/profiles/system"
+HELD = "/etc/monad"
+ENTERED = [
+    f"cp --recursive --no-preserve=mode --no-target-directory {HELD} ~/monad",
+    f"ssh <person>@<address> tar --create --directory={HELD} hosts/<host>",
+    f"ssh <person>@<address> cat {HELD}/people/<person>/person.nix",
+    " ".join(
+        (
+            "ssh -o UserKnownHostsFile=/dev/null root@<address> 'chroot /old",
+            f"{SYSTEM}/sw/bin/tar --create --dereference",
+            '--exclude="*.?id" --exclude="*.mode"',
+            f"--directory={SYSTEM}{HELD} hosts/<host>'",
+        )
+    ),
+]
+FALSE = (
+    *COPIED,
+    "devices/attic.json",
+    "devices/web.json",
+    "hosts/web/up/flake.lock",
+    "hosts/web/up/hosts/attic/host.nix",
+)
+LINKS = (
+    (),
+    (("hosts/web", tarfile.SYMTYPE, "attic"),),
+    (
+        ("hosts/web/up", tarfile.SYMTYPE, "../.."),
+        ("hosts/web/key.pub", tarfile.SYMTYPE, "../attic/key.pub"),
+    ),
+    (("hosts/web/key.pub", tarfile.LNKTYPE, "hosts/attic/key.pub"),),
+)
 
 
 def written(title: str) -> list[tuple[str, str]]:
@@ -37,7 +80,7 @@ def written(title: str) -> list[tuple[str, str]]:
     for found in re.findall(
         r"^ *(ssh .* \| tar .*)$", section.split("\n## ")[0], re.MULTILINE
     ):
-        sends, takes = found.split(" | ")
+        sends, takes = found.replace("<host>", "web").split(" | ", 1)
         words = shlex.split(sends)
         [server] = [place for place, word in enumerate(words) if "@" in word]
         commands.append((" ".join(words[server + 1 :]), takes))
@@ -59,6 +102,22 @@ def read(folder: Path) -> dict[str, str]:
     }
 
 
+def pack(
+    archive: Path,
+    links: tuple[tuple[str, bytes, str], ...] = (),
+    files: tuple[str, ...] = FALSE,
+) -> None:
+    with tarfile.open(archive, "w") as packed:
+        for name, kind, target in links:
+            link = tarfile.TarInfo(name)
+            link.type, link.linkname = kind, target
+            packed.addfile(link)
+        for name in files:
+            member = tarfile.TarInfo(name)
+            member.size = len(b"false")
+            packed.addfile(member, io.BytesIO(b"false"))
+
+
 class BringTest(unittest.TestCase):
     def setUp(self) -> None:
         work = TemporaryDirectory()
@@ -67,19 +126,19 @@ class BringTest(unittest.TestCase):
         self.folder = Path(work.name, "folder")
         write(self.folder, COPIED)
 
-    def bring(self, sends: str, takes: str) -> None:
+    def bring(self, sends: str, takes: str, ends: int = 0) -> None:
         command = ("bash", "-c", f"set -o pipefail; {sends} | {takes}")
-        subprocess.run(command, check=True, cwd=self.folder)
+        ended = subprocess.run(command, check=False, cwd=self.folder)
+        self.assertEqual(ends, ended.returncode)
 
-    def holds(self, *places: str) -> None:
-        kept = {f"{it}.~1~": COPIED[it] for it in places if it in COPIED}
-        brought = {it: CARRIED[it] for it in places}
-        self.assertEqual(COPIED | brought | kept, read(self.folder))
-        for place in places:
+    def holds_the_host(self) -> None:
+        kept = {f"{it}.~1~": COPIED[it] for it in HOST if it in COPIED}
+        self.assertEqual(COPIED | HOST | kept, read(self.folder))
+        for place in HOST:
             mode = (self.folder / place).stat().st_mode
             self.assertTrue(mode & 0o200, place)
 
-    def test_a_server_gives_its_files_and_the_ones_of_the_copy_stay(
+    def test_a_server_gives_its_host_and_the_files_of_the_copy_stay(
         self,
     ) -> None:
         write(self.server, CARRIED)
@@ -88,15 +147,10 @@ class BringTest(unittest.TestCase):
         self.addCleanup(
             subprocess.run, ["chmod", "-R", "u+w", self.server], check=True
         )
-        (sends, takes), _ = written(BRINGS)
-        self.assertEqual(1, sends.count("/etc/monad"))
-        self.bring(sends.replace("/etc/monad", str(self.server)), takes)
-        self.holds(
-            "flake.lock",
-            "hosts/web/facter.json",
-            "hosts/web/host.nix",
-            "people/alice/wifi.sops.json",
-        )
+        (sends, takes), _ = written(ON_A_SERVER)
+        self.assertEqual(1, sends.count(HELD))
+        self.bring(sends.replace(HELD, str(self.server)), takes)
+        self.holds_the_host()
 
     def test_a_server_gives_what_the_folder_lacks_and_nothing_over_it(
         self,
@@ -107,11 +161,10 @@ class BringTest(unittest.TestCase):
             "hosts/web/key.pub": "the key of the server",
         }
         write(self.server, kept)
-        _, (sends, takes) = written(BRINGS)
+        _, (sends, takes) = written(ON_A_SERVER)
         self.assertEqual("monad-files", sends)
         self.bring(
-            f"tar --create --directory={self.server} devices hosts/web",
-            takes.replace("<host>", "web"),
+            f"tar --create --directory={self.server} devices hosts/web", takes
         )
         lacked = {it: kept[it] for it in kept if it not in COPIED}
         self.assertEqual(COPIED | lacked, read(self.folder))
@@ -127,23 +180,69 @@ class BringTest(unittest.TestCase):
             stored.chmod(0o444)
             for note in ("gid", "mode", "uid"):
                 place.with_name(f"{place.name}.{note}").write_text("+0")
-        [(sends, takes)] = written(
-            "Give a Server in the Cloud a New SSH Key, or Mend One That Does"
-            " Not Start"
-        )
-        system = "/nix/var/nix/profiles/system"
-        self.assertTrue(sends.startswith(f"chroot /old {system}/sw/bin/tar "))
+        [(sends, takes)] = written(ON_A_DISK)
+        self.assertTrue(sends.startswith(f"chroot /old {SYSTEM}/sw/bin/tar "))
         self.bring(
-            sends.replace(f"chroot /old {system}/sw/bin/tar", "tar").replace(
-                f"{system}/etc", f"{self.server}/system/etc"
+            sends.replace(f"chroot /old {SYSTEM}/sw/bin/tar", "tar").replace(
+                f"{SYSTEM}/etc", f"{self.server}/system/etc"
             ),
             takes,
         )
-        self.holds(
-            "hosts/web/facter.json",
-            "hosts/web/host.nix",
-            "people/alice/wifi.sops.json",
-        )
+        self.holds_the_host()
+
+    def test_a_server_writes_the_files_of_no_other(self) -> None:
+        archive = self.server.with_name("archive")
+        others = {
+            name: text
+            for name, text in COPIED.items()
+            if not name.startswith("hosts/web/")
+        }
+        commands = (*written(ON_A_SERVER), *written(ON_A_DISK))
+        for (_, takes), links in product(commands, LINKS):
+            with self.subTest(takes=takes, links=links):
+                shutil.rmtree(self.folder)
+                write(self.folder, others)
+                pack(archive, links)
+                for _ in range(2):
+                    self.bring(f"cat {archive}", takes)
+                own = self.folder / "hosts/web"
+                self.assertEqual("false", (own / "host.nix").read_text())
+                found = [own, *own.rglob("*")]
+                self.assertFalse(any(it.is_symlink() for it in found))
+                self.assertEqual(
+                    {1}, {it.stat().st_nlink for it in found if it.is_file()}
+                )
+                shutil.rmtree(own)
+                (self.folder / "devices/web.json").unlink(missing_ok=True)
+                self.assertEqual(others, read(self.folder))
+
+    def test_a_name_that_leads_to_another_is_refused(self) -> None:
+        archive = self.server.with_name("archive")
+        pack(archive, files=("hosts/web/../attic/host.nix",))
+        for _, takes in (*written(ON_A_SERVER), *written(ON_A_DISK)):
+            with self.subTest(takes=takes):
+                self.bring(f"cat {archive}", takes, ends=2)
+                self.assertEqual(COPIED, read(self.folder))
+
+    def test_only_these_commands_take_files_of_a_server(self) -> None:
+        reads = r"(?:^ *|`)((?:cp|rsync|scp|sftp|ssh) [^`\n|]*[^`\n| ])"
+        found = [
+            command
+            for page in (GUIDE.parents[1] / "README.md", GUIDE)
+            for command in re.findall(
+                reads, page.read_text("utf-8"), re.MULTILINE
+            )
+            if re.search(r"etc/monad|^(?:rsync|scp|sftp) ", command)
+        ]
+        self.assertCountEqual(ENTERED, found)
+
+    def test_a_server_restarts_before_it_is_read_once_the_pc_was_taken(
+        self,
+    ) -> None:
+        guide = GUIDE.read_text("utf-8")
+        steps = guide.split(f"\n## {AGAIN}\n")[1]
+        before, _ = steps.split("ssh <person>@<address>", 1)
+        self.assertIn("what the lost key left there goes with the", before)
 
 
 if __name__ == "__main__":

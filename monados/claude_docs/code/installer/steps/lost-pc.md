@@ -16,7 +16,7 @@ The reserve of ADR 0195, typed on the server, from a computer that the owner tru
 
 - The folder is a copy of `/etc/monad`, whose files are read-only: `--no-preserve=mode`, or Nix cannot write the lock.
   `--no-target-directory`, so that a second copy goes over the first: to begin again, also after a lock
-  left empty by a power cut (ADR 0225), is the same command. The restart takes it away: a server keeps no home.
+  left empty by a power cut, is the same command. The restart takes it away: a server keeps no home.
 - `nh` takes the host from the name of the machine (`get_hostname`, nh 4.5.2).
 - The `person.nix` of a server is written by a program, a key a line, so `sed` takes one out. The owner's may have any form: they
   edit it.
@@ -31,9 +31,9 @@ The reserve of ADR 0195, typed on the server, from a computer that the owner tru
 - The newer wins. `--skip-old-files` keeps what an installation just wrote in `/persist/monad`. Then the day of the last version
   of each server against that of the copy: one not older gives its files.
 - What came back is an edit until a commit by hand: before, no copy holds it.
-- **Never the whole `person.nix` of a server**: it has the keys alone. The owner writes in their own those that the server shows,
-  less the lost one, plus the one of the new PC.
-- Never the files of a server that someone got into.
+- The `person.nix` of a server has the keys alone: the owner writes in their own those that it shows, less the lost one, plus the
+  one of the new PC.
+- Never the files of a server that someone got into. A restart empties the home that the lost key wrote in (`update-alone`).
 - A lost PC with monadOS reads the secrets until the steps of a stolen server take it out.
 - A first version has no `key.pub`, built before the key: one of the copy may be of an installation before. So each server
   prints its own, by an `age` for which it fetches nixpkgs whole (trial).
@@ -43,15 +43,15 @@ The reserve of ADR 0195, typed on the server, from a computer that the owner tru
 
 For a lost PC, a repair from a plain `iso`, an installation whose photo is lost.
 
-- First `/etc/monad`, its last version. `--backup=numbered` keeps what it replaces: a change never sent to a server, which then
-  updated alone, would be lost.
+- **Its host alone**, by `--to-command`, which makes no link (ADR 0257). First `/etc/monad`, its last version. `--backup=numbered` keeps
+  what it replaces, as a change never sent there.
 - Then, for a folder that never had it, `monad-files`: where the server is and, before its first update, its `key.pub`.
-  `--skip-old-files`, since `/persist/monad` of a server stays as installed.
+  Nothing goes over what is there: `/persist/monad` of a server stays as installed.
 
 ## The files on the disk of a cloud server
 
 For a server that does not start, with the copy lost or older than it: the last version holds them in `etc/monad`. Its links
-are absolute, so the `tar` of that same version reads them in a `chroot`, less the person and the notes of mode and owner that
+are absolute, so the `tar` of that same version reads those of the host in a `chroot`, less the notes of mode and owner that
 NixOS puts beside each file (`etc.nix`). The rescue system has another identity at the address of the server: kept in
 `known_hosts`, it would shut the server out after the mend. `installer repair` does the same at home:
 `claude_docs/code/installer/program/internal/installation/repair.md`.
@@ -60,7 +60,7 @@ NixOS puts beside each file (`etc.nix`). The rescue system has another identity 
 
 - An older GRUB is in an older release: the owner names it by its tag, which holds its day, with
   `nix flake lock --override-input`, in a second folder, for that server alone. `flake update` undoes it.
-- Rejected: the lock of an older copy, of any day; the two versions on the disk, both too new
+- Rejected: the lock of an older copy; the two versions on the disk, both too new
   (`claude_docs/code/modules/boot/bios.md`).
 
 ## Tests
@@ -68,12 +68,12 @@ NixOS puts beside each file (`etc.nix`). The rescue system has another identity 
 - `update-alone` types the first three sections, on a server just installed: `claude_docs/code/modules/boot/remote.md`. It makes the
   folder, starts the agent, writes the person, and leaves `monad-files` to `folder-carry`. `test_remote.py` holds what it
   types of the second and third.
-- `scripts/test_copy.py` types the command that opens the copy; `installer/test_lost_pc.py` the three `tar`, on files like those of a
-  server and of a disk.
+- `scripts/test_copy.py` types the command that opens the copy; `installer/test_lost_pc.py` the three `tar`, on true
+  files and on false ones.
 - `cloud-uefi` types the fourth, then mends with those files: `claude_docs/code/installer/vm-test/cloud.md`.
-- `iso` of nix-unit: the commands of the server alone, word for word and in order.
+- `iso` of nix-unit: the commands of the server alone, in order.
 
 ## Open points
 
-- Nothing here ran on a real machine, nor from macOS. With no menu, steps 2 and 3 ran in a virtual machine (`cloud-mended`).
+- Never tried on a real machine, nor from macOS. With no menu, steps 2 and 3 ran in a virtual machine (`cloud-mended`).
 - The person is edited by hand: a lost key left there enters again. The steps show the keys of the server first.
