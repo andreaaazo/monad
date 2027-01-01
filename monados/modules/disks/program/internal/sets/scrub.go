@@ -164,13 +164,13 @@ func (machine *server) present(members []member) bool {
 		!machine.lacks(members)
 }
 
-func (machine *server) reads(set *declared, found *Set, now time.Time) {
+func (machine *server) reads(set *declared, mount string, found *Set, now time.Time) {
 	whole := len(found.Faults) == 0
 	if machine.result(set.Scrub).Lost {
 		lost := "a full scrub met blocks that no copy repairs: restore the files that sudo " +
 			"journalctl --grep=BTRFS names"
-		if machine.complete(set) {
-			lost += ", then scrub it again with sudo systemctl start --no-block " + set.Scrub.Unit
+		if machine.mends(set, mount, now) {
+			lost += ", then, " + fmt.Sprintf(mending, set.Scrub.Unit, mount)
 		}
 		found.Faults = append(found.Faults, lost)
 	}

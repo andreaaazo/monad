@@ -25,6 +25,11 @@ called better or worse.
 The other results are compared only with those of the same processor, through
 their difference from the default of the same run, shown in brackets.
 
+A run out of a limit gets an entry too, when the one before is within them or
+when it differs, and no run is ever compared with it: each stands against the
+last one within the limits. A loss of speed within them is told to nobody:
+monadOS Compare measures one that is suspected.
+
 ### 2026-12-14, `c1e4c3883542`
 
 Measured on `AMD EPYC 9V74 80-Core Processor` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.

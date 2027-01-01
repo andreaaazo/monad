@@ -31,10 +31,14 @@ Menu" of `installer/README.md`, and the table of `claude_docs/code/installer/pro
   tests: the disk is closed.
 - Whole, it ends. The menu comes, the same passphrase opens the disk, `ssh` shows the identity that the PC had said, and
   every service runs.
+- The folder has a device (`device.nix`). Each of the three screens says that it enters and that no key leaves, and the
+  version from before is still there at the end, signed in its slot and in the profile.
 
 ## Its red
 
 - "never said GNU GRUB": the mend left the core that hangs in use.
+- "never said SHA256:", the key of the device: the screen says that it enters no more, or does not name it.
+- "found", with `system-2-link` or the slot `b` alone: the mend took the version from before away.
 - "a GRUB that hangs shows its menu": `hanging` no longer changes what starts.
 
 ## Open points

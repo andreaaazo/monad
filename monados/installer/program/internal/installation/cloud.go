@@ -7,6 +7,7 @@ package installation
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -28,11 +29,16 @@ const cloudAgainFormat = `This run touched no disk of the server: what an earlie
 as it was. Once the cause is gone, run again:
   cloud %s %s %s`
 
+const takenFormat = `%w, and is not the server at %s. Choose another name.
+Only if that machine is gone, or is this one and its address changed, run first:
+  rm --force %s %s`
+
 var (
 	errCode = errors.New("this is the code of monadOS, which is public: run this in the folder of" +
 		" your own machines")
 	errNoFlake = errors.New("run this in the folder that holds hosts/, people/ and flake.nix")
 	errNoRole  = errors.New("this command prepares a server with the role cloud alone")
+	errTaken   = errors.New("another machine has this name")
 )
 
 // Server is the cloud server that the small monadOS in its memory runs.
@@ -133,7 +139,7 @@ func (installation *Installation) forCloud(
 
 func (todo *job) cloudFiles() []step {
 	return []step{
-		{name: checkHostStep, run: todo.checkCloud},
+		{name: checkHostStep, run: todo.checkNew},
 		{name: lookStep, run: todo.readPlaces},
 		{name: writeReportStep, run: todo.writeReport},
 		{name: completeHostStep, run: todo.completeHost},
@@ -157,6 +163,35 @@ func (todo *job) checkCloud(ctx context.Context) error {
 	}
 
 	return todo.checkHost(ctx)
+}
+
+// checkNew stops on a name that the folder gives to a machine at another address too, whose files
+// this one would take the place of. Only an installed server has a key there.
+func (todo *job) checkNew(ctx context.Context) error {
+	if checkErr := todo.checkCloud(ctx); checkErr != nil {
+		return checkErr
+	}
+	address, parseErr := todo.at()
+	if parseErr != nil {
+		return parseErr
+	}
+
+	device := path.Join(devicesFolder, todo.host+".json")
+	key := path.Join(hostsFolder, todo.host, keyFile)
+	content, readErr := todo.repository.ReadFile(device)
+	if errors.Is(readErr, fs.ErrNotExist) {
+		if _, keyErr := todo.repository.Stat(key); errors.Is(keyErr, fs.ErrNotExist) {
+			return nil
+		}
+	} else if readErr != nil {
+		return readErr
+	}
+	var held carrier
+	if json.Unmarshal(content, &held) == nil && held.Address == address.String() {
+		return nil
+	}
+
+	return fmt.Errorf(takenFormat, errTaken, address, device, key)
 }
 
 func (todo *job) readPlaces(ctx context.Context) error {

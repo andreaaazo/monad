@@ -128,7 +128,7 @@ one of “fast”, “saving”
 
 
 
-Whether to enable the start of the machine: GRUB, signed by keys of the machine kept under monad\.persistence\.root (so monad\.persistence must be on), with one firmware entry monadOS, which finds Windows on another disk while Secure Boot is off, then Plymouth, which asks for the passphrase of the disk\. On a server, by ` server `, the same signed GRUB on each disk, with no Plymouth\.
+Whether to enable the start of the machine: GRUB, signed by keys of the machine kept under monad\.persistence\.root (so monad\.persistence must be on), with one firmware entry monadOS, which finds Windows on another disk while Secure Boot is off, then Plymouth, which asks for the passphrase of the disk\. On a server, by ` server `, the same signed GRUB on each disk, with no Plymouth\. On every machine, no account but root can hold back a switch, and what a power cut or a full start partition left there, as ` FSCK0000.REC `, is deleted before the next one\.
 
 
 
@@ -1593,7 +1593,7 @@ attribute-tagged union with choices: cloud, server, workstation
 
 
 
-Server on a virtual machine of a provider, whole with ` disk ` and ` monad.host.user ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. The Internet reaches one port, 22, for the keys of ` monad.host.user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
+Server on a virtual machine of a provider, whole with ` disk ` and ` monad.host.user ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. When the provider stops it for a while its clock falls behind, and is right again in one step, by an estimate within half an hour: no time server alone can move it\. The Internet reaches one port, 22, for the keys of ` monad.host.user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
 
 
 
@@ -1646,7 +1646,7 @@ Beside a plain NixOS whose disks have the same encryption and copies (` disks-se
 Beside a plain NixOS (` network.md `):
 
  - A name looked up after a silence takes longer: nobody on the network reads it\.
- - A clock that is an hour off takes longer to be right: nobody on the network can move it\.
+ - A clock that is an hour off takes longer to be right, hours when it went wrong while the server ran: no time server alone can move it, and whoever passes for two moves it slowly once the server runs\.
 
 At rest, a server of eight disks keeps more memory in use than a NixOS with SSH alone on one disk, with no encryption and no copy (` server.md `): it holds the layers of the disks, the clock and what guards the start\.
 
@@ -2132,7 +2132,7 @@ string matching the pattern \[a-z]{2,}
 
 
 
-What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\. Not set, the Wi-Fi is off\.
+What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\.
 
 
 
@@ -2378,7 +2378,7 @@ true
 
 
 
-Who gets an answer from the ports that the firewall opens, and from a ping: ` wired `, only a machine on a network that a cable of this one reaches, whatever its router lets through, and the Wi-Fi is off, since its way out would let the Internet in; ` anywhere `, the Internet too, and with no ` wifi ` the machine also takes the static addresses of ` /persist/etc/systemd/network/50-provider.network `, which the installer writes\. The console of the machine never depends on it\.
+Who gets an answer from the ports that the firewall opens, and from a ping: ` wired `, only a machine on a network that a cable of this one reaches, whatever its router lets through, and the Wi-Fi is off, since its way out would let the Internet in; ` anywhere `, the Internet too, and with no ` wifi ` the Wi-Fi is off and the machine also takes the static addresses of ` /persist/etc/systemd/network/50-provider.network `, which the installer writes\. The console of the machine never depends on it\.
 
 
 
@@ -2390,11 +2390,35 @@ one of “anywhere”, “wired”
 
 
 
+## monad\.network\.hosted
+
+
+
+Whether a host may stop this machine while it runs, as a provider does to a virtual one: its clock comes back behind by as long as the stop, and for some minutes still counts as right\. The hardware report says that a machine is virtual, never who may stop it\. With it, a clock more than four seconds off is right again in one step whenever two time servers agree\. The date then jumps under the programs that run, nearly always forward, and one that counts on a date that only goes on may be hurt\. Without it the date jumps only when the service starts; later an hour takes half a day\. Whoever holds the network and passes for two time servers, by their keys or by an authority that signs for both, moves the clock at a start, and with this at any time; one time server alone never does\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+*Declared by:*
+ - [modules/network/options\.nix](../modules/network/options.nix)
+
+
+
 ## monad\.network\.wifi
 
 
 
-What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\. Not set, the Wi-Fi is off\.
+What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\.
 
 
 
@@ -2466,7 +2490,7 @@ true
 
 
 
-Whether what no version of the system uses stays in the store after a power cut\. Without it, the first start after one, or after any other end with no shutdown, deletes all of it before Nix answers, what you built or downloaded by hand and never linked included: the cut may have left paths that Nix counts as good and that are gone or empty, and the next update would take them\. With a data disk out, or a version of the system not whole, nothing is deleted and the service ` nix-leftovers ` fails; the weekly cleanup is skipped until the first week after a start where it ends well\. Nix answers all the same\.
+Whether what no version of the system uses stays in the store after a power cut\. Without it, the first start after one, or after any other end with no shutdown, deletes all of it before Nix answers, what you built or downloaded by hand and never linked included: the cut may have left paths that Nix counts as good and that are gone or empty, and the next update would take them\. With a data disk out, or a version of the system not whole, nothing is deleted and the service ` nix-leftovers ` fails; the weekly cleanup is skipped until the first week after a start where it ends well\. Nix answers all the same\. Each week only old versions of the system lose their place, not a ` result ` link nor another profile, root’s too; then what nothing keeps is deleted\.
 
 
 
@@ -2901,12 +2925,12 @@ true
 
 
 
-Directories that survive a reboot, bound from the same path under ` monad.persistence.root `, which is ` noexec `, ` nosuid ` and ` nodev `: a directory that holds programs needs a file system of its own\.
+Directories that survive a reboot, outside the homes, bound from the same path under ` monad.persistence.root `, which is ` noexec `, ` nosuid ` and ` nodev `: a directory that holds programs needs a file system of its own\.
 
 
 
 *Type:*
-list of absolute path not in the Nix store
+list of absolute path in its shortest form, not in the Nix store
 
 
 
@@ -2935,12 +2959,12 @@ list of absolute path not in the Nix store
 
 
 
-Files that survive a reboot, bound from the same path under ` monad.persistence.root `\.
+Files that survive a reboot, outside the homes, bound from the same path under ` monad.persistence.root `\.
 
 
 
 *Type:*
-list of absolute path not in the Nix store
+list of absolute path in its shortest form, not in the Nix store
 
 
 
@@ -2964,7 +2988,7 @@ Where the persistent file system is mounted, in the initrd\. The disk layout mou
 
 
 *Type:*
-absolute path not in the Nix store *(read only)*
+absolute path in its shortest form, not in the Nix store *(read only)*
 
 
 
@@ -2983,7 +3007,7 @@ absolute path not in the Nix store *(read only)*
 
 
 
-By login name, what survives a reboot in the home of each user, bound from the same path under ` monad.persistence.root ` and owned by the user\. The rest of the home is lost at every reboot\.
+By login name, what survives a reboot in the home of each user, bound from the same path under ` monad.persistence.root ` and owned by the user\. What holds them there belongs to root, who alone opens it\. The rest of the home is lost at every reboot\.
 
 
 
@@ -3021,7 +3045,7 @@ attribute set of (submodule)
 
 
 
-Directories of the home that survive a reboot, relative to it\.
+Directories of the home that survive a reboot, relative to it, none inside another\.
 
 
 
