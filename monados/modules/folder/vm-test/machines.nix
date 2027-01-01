@@ -27,7 +27,10 @@ in
     };
 
     environment.systemPackages = [ pkgs.gitMinimal ];
-    networking.resolvconf.enable = false;
+    networking = {
+      nftables.enable = true;
+      resolvconf.enable = false;
+    };
     services.userborn.enable = true;
     system.switch.enable = true;
     time.timeZone = "UTC";
