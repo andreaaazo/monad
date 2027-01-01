@@ -18,7 +18,7 @@ a version that nobody confirms with no restart, by ADR 0151: a restart would wai
 | `program/cmd/monad-guard/guard.go` | `goBack`, `endSwitch`, `opened` |
 | `program/cmd/monad-guard/main.go` | `run`, `inSystem`, `end`: what touches the machine |
 | `program/internal/running/` | `/run/monad-boot/returned`, the version brought back |
-| `vm-test/cloud.nix` | `test:slice`: `update-cloud` |
+| `vm-test/cloud.nix` | `test:slice`: `update-cloud`, `update-cloud-faults` (`wide.md`) |
 | `vm-test/reached.nix` | the PC, and who may enter, of this test and of `parts.nix` |
 
 ## The way back

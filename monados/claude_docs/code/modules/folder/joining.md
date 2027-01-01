@@ -29,7 +29,7 @@ What a look does with `refs/devices/<name>`, the last change of each device (ADR
   itself that it is out is out, whatever else that change is worth. No device believes that of itself.
 - A join is no word on who is in. What it took out by a lie comes back, on either side: each change is made again once,
   at 24 ms, and kept in `history/remade`.
-- **Who is in comes at once**, also when the rest clashes or is not read yet, as a **quote**: a change of `devices/` alone, signed here, with
+- **Who is in comes at once**, also when the rest clashes, cannot come or is not read yet, as a **quote**: a change of `devices/` alone, signed here, with
   the change and the key it comes from. It counts as a change of both, until that one is here, and says no lie that its maker still believes.
   Git gives those words in one line (`unfold`): what goes on over more is of that change alone.
   What counts no more by the change that does not come goes too.

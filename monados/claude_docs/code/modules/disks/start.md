@@ -36,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `start_test.go`: each sentence, whole. `return_test.go`: what is written down, and what ends it. `join_test.go`,
   `replace_test.go`, `keep_test.go`: what is struck.
-- `disks-spares` makes new arrays many times in one start: `make` and `starts` first remove the two files above, or
+- `disks-spares` and `disks-places` make new arrays many times a start: `make` and `starts` first remove the two files above, or
   `status` warns. Each step gives back its disks.
 - `disks-halves`: the warning at six starts in a row, then gone once the two join. `boot-halves`: the others.
 
