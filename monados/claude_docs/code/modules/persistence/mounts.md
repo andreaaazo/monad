@@ -13,8 +13,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - It says 1, systemd's own value, for the running system, which would else have the zero: systemd goes on after the initrd with the
   environment that it has, since NixOS names no init (`execv` in `main.c`). There the limit spares the processor in a storm of mounts.
 - The test of the slice sees both: in the initrd, `/sysroot/run` to `/sysroot/etc` takes less than the second of the limit, 0.3 s in
-  place of 1.1 to 2.0 (trial), by the best of three starts; in the running system a mount waits after eight in a row, by the worst
-  of five tries, since systemd may read several at once. A name that systemd no longer reads, ignored in silence, is red there.
+  place of 1.1 to 2.0 (trial), by the best of three starts; in the running system a mount waits after eight in a row, by the median
+  of five tries, 0.8 s and not 0.02 (trial). A name that systemd no longer reads, ignored in silence, is red there.
 - The seconds: `bench:server`, its first command after a restart.
 - Rejected: fewer mounts. What the initrd needs, `/sysroot`, `nix`, `persist`, `run`, the image of `/etc`, `/var/lib/nixos`,
   `/var/log`, `/etc`, `machine-id`, is past five by itself.

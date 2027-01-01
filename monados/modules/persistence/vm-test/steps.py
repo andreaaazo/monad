@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
+from statistics import median
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -70,7 +71,7 @@ def expect_mounts_held_back_in_the_running_system(machine: QemuMachine) -> None:
     for _ in range(HOLDS):
         before, after = map(float, machine.succeed(IN_A_ROW).split())
         waits.append(after - before)
-    if max(waits) < HELD:
+    if median(waits) < HELD:
         message = (
             "the running system holds no mount back after eight in a row,"
             f" {waits} seconds: what the initrd sets reached it"
