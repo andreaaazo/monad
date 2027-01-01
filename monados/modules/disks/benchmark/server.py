@@ -52,14 +52,15 @@ What else differs from a real server:
   HDD of 4096: plain NixOS encrypts by that size, the larger in a mirror of
   both.
 
-Only the difference has a meaning. Each value is the median of 3 runs, which
-read the large file 3 times each, and a difference counts only when it is at
-least 10% and the 3 runs of a layout are all better or all worse than those of
-the other. When a table would fail, its two layouts are measured twice more: a
-value is then the median of 9 runs, and a difference that of the 3 measures,
-shown beside it, where one not clear is none. The design wants, of one disk, 90%
-of the reads, and 90% of the writes, or 45% where the journal of dm-integrity
-writes each block twice.
+Only the difference has a meaning. With no HDD, each layout runs once before the
+runs that count: a disk in memory is slower when it is new. Each value is the
+median of 3 runs, which read the large file 3 times each, and a difference
+counts only when it is at least 10% and the 3 runs of a layout are all better or
+all worse than those of the other. When a table would fail, its two layouts are
+measured twice more: a value is then the median of 9 runs, and a difference that
+of the 3 measures, shown beside it, where one not clear is none. The design
+wants, of one disk, 90% of the reads, and 90% of the writes, or 45% where the
+journal of dm-integrity writes each block twice.
 
 """
 
