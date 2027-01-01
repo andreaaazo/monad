@@ -33,7 +33,7 @@ By `modules/headless/`, on both servers. What each weighs is measured on the bui
 
 - NixOS lets `su` hand the cookie of a screen to the next user, by `xauth` and five libraries, 1.0 MiB, on a machine with no X11.
   `forwardXAuth` is off for `su` and `su-l`, by `mkForce`, since NixOS sets both.
-- No `/etc/fonts`, 2.7 MiB: what draws text needs `mkForce`.
+- No `/etc/fonts`, 2.7 MiB: fontconfig then finds its DejaVu Sans alone.
 
 ## Virtual machines and containers
 
