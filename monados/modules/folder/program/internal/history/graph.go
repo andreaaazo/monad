@@ -31,6 +31,9 @@ const Met = "refs/devices/"
 // the folder had, and it holds the state that the folder gets.
 const arriving = "refs/monad/arriving"
 
+// offered is what the owner is shown, until they say yes to it or to something else.
+const offered = "refs/monad/offered"
+
 // Beginning is the change by whose state a device knows whom it trusted at its beginning. It
 // never moves: a change that another device gives must not choose whom this one trusts.
 const Beginning = "refs/monad/first"
@@ -406,6 +409,31 @@ func (history *History) Leave(ctx context.Context) error {
 	}
 
 	return history.move(ctx, "delete "+arriving)
+}
+
+// Offer names some states in place of the ones that it named before, or none: their owner may look
+// at them for hours, and what nothing names goes in time.
+func (history *History) Offer(ctx context.Context, states ...string) error {
+	before, err := history.tip(ctx, offered)
+	if err == nil && before != "" {
+		err = history.move(ctx, "delete "+offered)
+	}
+	named := ""
+	for _, state := range slices.DeleteFunc(states, func(state string) bool { return state == "" }) {
+		if err != nil {
+			return err
+		}
+		parents := []string{named}
+		if named == "" {
+			parents = nil
+		}
+		named, err = history.Draft(ctx, state, parents...)
+	}
+	if err != nil || named == "" {
+		return err
+	}
+
+	return history.move(ctx, "update "+offered+" "+named)
 }
 
 // Strange is the first thing of a state that no Here gives, and why: it is no plain file, it has
