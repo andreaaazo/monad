@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
@@ -173,6 +174,98 @@ func TestAFileOfNobodyGoesAfterADay(t *testing.T) {
 		if found := server.names(); len(found) != passed.left || !slices.Contains(found, "notes") {
 			t.Fatalf("after %s more the server holds %v", passed.time, found)
 		}
+	}
+}
+
+// TestAServerKeepsTheFileOfALostHistory is a device that has nothing to put in its place, and
+// one whose folder names no other either.
+func TestAServerKeepsTheFileOfALostHistory(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	before := server.names()
+	one.device.Git("update-ref", "-d", shared)
+	for _, when := range []string{"with no history", "with nobody else"} {
+		for range 3 {
+			one.rounds()
+		}
+		if after := server.names(); !slices.Equal(before, after) {
+			t.Errorf("%s the server had %v, and has %v", when, before, after)
+		}
+		one.saysOnly(when)
+		one.device.Delete(device.Place(lap))
+	}
+}
+
+// TestADeviceThatDoesNotReadMayOpen is the only other one, written by a newer version: what it
+// may open stays.
+func TestADeviceThatDoesNotReadMayOpen(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	before := server.names()
+	one.device.Write(device.Place(lap), `{"version": 99}`)
+	one.signs("lap is newer")
+	for range 2 {
+		one.rounds()
+	}
+	if after := server.names(); !slices.Equal(before, after) {
+		t.Errorf("the server had %v, and has %v", before, after)
+	}
+}
+
+// TestAFileOfAnotherStaysWithALostHistory is a device whose folder no longer names the one that
+// left it: without the history it cannot tell who is out.
+func TestAFileOfAnotherStaysWithALostHistory(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	pcs[lap].rounds()
+	left, one := server.names()[0], pcs[desk]
+	one.device.Git("update-ref", "-d", shared)
+	one.device.Delete(device.Place(lap))
+	for range 3 {
+		one.rounds()
+		one.later(25 * time.Hour)
+	}
+	if !slices.Contains(server.names(), left) {
+		t.Errorf("the server has %v, without the file of lap", server.names())
+	}
+}
+
+// TestAFileOfADeviceThatDoesNotReadStays is what another left, whose own file in the folder is of
+// a newer version: it may hold what that one alone had. The owner reads which file it is, and once
+// that one is out, what it left goes as any other of nobody.
+func TestAFileOfADeviceThatDoesNotReadStays(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap, bed)
+	pcs[lap].rounds()
+	left, one := server.names()[0], pcs[desk]
+	one.device.Write(device.Place(lap), `{"version": 99}`)
+	one.signs("lap is newer")
+	for range 3 {
+		one.rounds()
+		one.later(25 * time.Hour)
+	}
+	if !slices.Contains(server.names(), left) {
+		t.Errorf("the server has %v, without the file of lap", server.names())
+	}
+	said, err := one.by.Meet.Notices(t.Context())
+	if err != nil || !slices.ContainsFunc(said, func(each notice.Notice) bool {
+		return slices.Equal(each.Files, []string{device.Place(lap)})
+	}) {
+		t.Errorf("of the file that does not read it says %v: %v", said, err)
+	}
+	one.device.Delete(device.Place(lap))
+	one.signs("lap is out")
+	one.rounds()
+	if slices.Contains(server.names(), left) {
+		t.Errorf("the server has %v, with the file of a device that is out", server.names())
 	}
 }
 
