@@ -39,7 +39,10 @@ const (
 	Shared = "refs/monad/folder"
 
 	about      = "%s: %w"
+	adds       = "add"
+	again      = "remade"
 	alike      = "--no-renames"
+	allObjects = "--objects"
 	all        = "--all"
 	ancestor   = "--is-ancestor"
 	attributes = "* -text !eol !filter !ident !merge !working-tree-encoding\n*.json -merge\n" +
@@ -50,11 +53,14 @@ const (
 	differ      = "diff-tree"
 	drafts      = "index-*"
 	fetch       = "fetch"
+	forced      = "--force"
 	fullName    = "--no-abbrev"
 	hashObject  = "hash-object"
+	hourAgo     = "1.hour.ago"
 	indexed     = "index"
 	input       = "--stdin"
 	lists       = "rev-list"
+	literally   = "--literal-pathspecs"
 	largest     = "%w, the largest in %s"
 	listTree    = "ls-tree"
 	locked      = ".lock"
@@ -62,6 +68,7 @@ const (
 	logs        = "log"
 	moveName    = "update-ref"
 	names       = "--name-only"
+	noNames     = "--no-object-names"
 	noTags      = "--no-tags"
 	noTrace     = "--no-write-fetch-head"
 	objects     = "objects"
@@ -70,8 +77,10 @@ const (
 	ours        = 0o600
 	owned       = "refs/heads/" + Branch
 	eachRef     = "for-each-ref"
+	packs       = "pack"
 	parse       = "rev-parse"
 	pointer     = ".git"
+	printed     = "--stdout"
 	private     = 0o700
 	quiet       = "--quiet"
 	raw         = "--raw"
@@ -102,6 +111,8 @@ var (
 	ErrLong = errors.New("no disk here takes so long a name")
 	// ErrMany says that a state is far more than the folder of an owner.
 	ErrMany = errors.New("it holds more than 10000 files and folders, or 256 MiB")
+	// ErrPast says the same of a state with all that came before it: each copy holds that too.
+	ErrPast = fmt.Errorf("%w, with what it held before", ErrMany)
 	// ErrOther says that the folder has a history that is not this one.
 	ErrOther = errors.New("this folder already has a Git history of its own: move it away")
 )
@@ -119,6 +130,10 @@ type Left struct {
 	Links []string
 	// Large are the files with which the folder would hold more than the others take.
 	Large []string
+	// Past are the ones of these with which only a copy of all that it ever held would.
+	Past []string
+	// Beside are the files and folders that stay beside another one, which has their place.
+	Beside []string
 }
 
 // LinkError names a link of the folder, which would lead nowhere on another device.
@@ -155,7 +170,8 @@ type History struct {
 	drafts string
 }
 
-// Open is the history of a folder: the first time, it begins.
+// Open is the history of a folder: the first time, it begins. Each Git packs in one thread: each
+// thread takes memory of its own, a machine with more processors starts more, and a unit has 2 GiB.
 func Open(ctx context.Context, settings *Settings) (*History, error) {
 	history := &History{
 		drafts: filepath.Dir(settings.Place),
@@ -180,6 +196,10 @@ func Open(ctx context.Context, settings *Settings) (*History, error) {
 				"gpg.format=ssh",
 				"-c",
 				"gpg.ssh.program=" + settings.Keygen,
+				"-c",
+				"pack.threads=1",
+				"-c",
+				"pack.windowMemory=1g",
 				"-c",
 				"user.email=" + settings.Name,
 				"-c",
@@ -303,7 +323,7 @@ func (history *History) Here(ctx context.Context) (string, error) {
 		return "", err
 	}
 	words := []string{
-		"add", "--force", all, "--",
+		adds, forced, all, "--",
 		".", ":(exclude,top)" + copied, ":(exclude,glob)**/" + place.Draft + "*",
 		":(exclude,glob)**/" + place.Draft + "*/**",
 	}
@@ -334,37 +354,35 @@ func (history *History) Here(ctx context.Context) (string, error) {
 // For the same reason a file that they have is refused once it is too large. What is large is named
 // with each refusal too: nothing else may read it.
 func (history *History) Left(ctx context.Context) (*Left, error) {
-	left := &Left{}
 	links, sizes, strange := history.walked()
-	sum := 0
-	for _, size := range sizes {
-		sum += size
-	}
-	if sizes == nil || len(links) == 0 && sum <= mostBytes {
-		return left, strange
+	beside := history.besides(sizes)
+	sum, most := total(sizes)
+	if len(links) == 0 && sum <= mostBytes && most < heavyBytes {
+		return &Left{Beside: beside}, strange
 	}
 	given, err := history.held(ctx)
 	if err != nil {
-		return left, err
+		return &Left{}, err
 	}
-	left.Large = larger(sizes, sum, given)
-	if strange != nil {
-		return left, strange
+	left := &Left{Beside: beside, Large: larger(sizes, sum, mostBytes, given)}
+	isMany := tooMuch(sizes, given, left.Large)
+	for _, file := range left.Large {
+		delete(sizes, file)
 	}
-	for _, link := range links {
-		if failed := history.ofBuild(link, slices.Collect(maps.Keys(given))); failed != nil {
-			return left, failed
-		}
+	past, outgrows, err := history.outgrown(ctx, sizes, given)
+	left.Large, left.Past = append(left.Large, past...), past
+	if failed := cmp.Or(err, strange); failed != nil {
+		return left, failed
 	}
-	left.Links = links
+	left.Links, err = history.ofBuilds(links, given)
 
-	return left, tooMuch(sizes, given, left.Large)
+	return left, cmp.Or(err, isMany, outgrows)
 }
 
 // Midway says whether the owner is in the middle of a merge, or of the like: what the
 // folder holds then is no state of theirs, and Git counts on its index.
 func (history *History) Midway() (bool, error) {
-	for _, mark := range []string{"MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge"} {
+	for _, mark := range midways() {
 		_, err := os.Stat(filepath.Join(history.place, mark))
 		if err == nil || !errors.Is(err, fs.ErrNotExist) {
 			return err == nil, err
@@ -465,7 +483,7 @@ func (history *History) held(ctx context.Context) (map[string]int, error) {
 // larger is the files to leave out, the largest first, until the rest is no more than the others
 // take.
 // Those that they have come last.
-func larger(sizes map[string]int, sum int, given map[string]int) []string {
+func larger(sizes map[string]int, sum, most int, given map[string]int) []string {
 	var large []string
 	files := slices.SortedFunc(maps.Keys(sizes), func(one, other string) int {
 		_, isGiven := given[one]
@@ -477,7 +495,7 @@ func larger(sizes map[string]int, sum int, given map[string]int) []string {
 		)
 	})
 	for _, file := range files {
-		if sum > mostBytes {
+		if sum > most {
 			large, sum = append(large, file), sum-sizes[file]
 		}
 	}
@@ -501,6 +519,15 @@ func (history *History) ofBuild(link string, given []string) error {
 	return nil
 }
 
+// total is how many bytes some files hold together, and the largest of them.
+func total(sizes map[string]int) (sum, most int) {
+	for _, size := range sizes {
+		sum, most = sum+size, max(most, size)
+	}
+
+	return sum, most
+}
+
 // weight is how many bytes a file gives to a state: none, when a look leaves it out.
 func weight(file string, entry fs.DirEntry) int {
 	state, err := entry.Info()
@@ -509,6 +536,17 @@ func weight(file string, entry fs.DirEntry) int {
 	}
 
 	return int(state.Size())
+}
+
+// ofBuilds are these links, once a build left each of them.
+func (history *History) ofBuilds(links []string, given map[string]int) ([]string, error) {
+	for _, link := range links {
+		if err := history.ofBuild(link, slices.Collect(maps.Keys(given))); err != nil {
+			return nil, err
+		}
+	}
+
+	return links, nil
 }
 
 // point writes in the folder where its history is, as Git reads it: in the folder

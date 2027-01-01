@@ -288,14 +288,19 @@ func (look *Look) joined(
 	return look.join(ctx, held, taking, pick)
 }
 
-// passes is fits, of what is not too much, and has no file in the place of one that is too large
-// to leave here: nothing reads that one, to join or to keep it.
+// passes is fits, of what is not too much, and has no file in the place of one that stays here, as
+// it is too large or a build left it: nothing reads that one, to join or to keep it.
 func (look *Look) passes(ctx context.Context, seen *looked, from string, gift *gift) error {
 	if gift.anyway {
 		return nil
 	}
 	next := gift.state
-	if err := look.History.Weigh(ctx, next); err != nil {
+	err := look.History.Weigh(ctx, next)
+	if errors.Is(err, history.ErrMany) {
+		return stays(from, err.Error()+". Both of you may have added to it: move a large file out "+
+			"of the folder, on the machine that has it")
+	}
+	if err != nil {
 		return err
 	}
 	stays, err := look.History.Left(ctx)
@@ -306,21 +311,43 @@ func (look *Look) passes(ctx context.Context, seen *looked, from string, gift *g
 	if err != nil {
 		return err
 	}
-	for _, large := range stays.Large {
-		if slices.ContainsFunc(files, func(file string) bool {
-			return strings.HasPrefix(file+"/", large+"/") || strings.HasPrefix(large, file+"/")
-		}) {
-			return staysHere(from, large)
-		}
+	if stay := onWhatStays(from, files, stays); stay != nil {
+		return stay
 	}
 
 	return look.fits(ctx, seen, from, next)
 }
 
-// staysHere refuses a change with a file in the place of a large one of here.
-func staysHere(from, large string) error {
-	return stays(from, "it has a file where "+named(large)+
-		" is, which is too large for it. Move that one out of the folder")
+// onWhatStays refuses files of which one has the place of what stays here.
+func onWhatStays(from string, files []string, stays *history.Left) error {
+	for _, one := range stays.Large {
+		if stands(files, one) {
+			return staysHere(from, one, "is too large for it. Move that one out of the folder")
+		}
+	}
+	for _, one := range stays.Links {
+		if stands(files, one) {
+			return staysHere(
+				from,
+				one,
+				"a build of Nix left. Once you need it no more, take it away",
+			)
+		}
+	}
+
+	return nil
+}
+
+// stands says whether one of some files has the place of another, or is in it, or around it.
+func stands(files []string, one string) bool {
+	return slices.ContainsFunc(files, func(file string) bool {
+		return strings.HasPrefix(file+"/", one+"/") || strings.HasPrefix(one, file+"/")
+	})
+}
+
+// staysHere refuses a change with a file in the place of one that no other device gets.
+func staysHere(from, file, why string) error {
+	return stays(from, "it has a file where "+named(file)+" is, which "+why)
 }
 
 // known is the key of each other device in a state, as a signature names it. Two with one

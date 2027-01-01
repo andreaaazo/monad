@@ -35,6 +35,8 @@ const (
 	plain      = 0o644
 	executable = 0o755
 	tries      = 9
+
+	aFolder = "a folder"
 )
 
 var errEdit = errors.New("an edit writes the same lines")
@@ -266,6 +268,36 @@ func (one *landing) drop() error {
 	return err
 }
 
+// empties takes away a folder in the place of the file that holds folders alone: no history has
+// one,
+// so nothing else tells of it. One with anything else in it stays whole.
+func (one *landing) empties() error {
+	var empty []string
+	err := filepath.WalkDir(one.file, func(where string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !entry.IsDir() {
+			empty = nil
+
+			return fs.SkipAll
+		}
+		empty = append(empty, where)
+
+		return nil
+	})
+	if err != nil {
+		return again(err)
+	}
+	for _, folder := range slices.Backward(empty) {
+		if os.Remove(folder) != nil {
+			break
+		}
+	}
+
+	return nil
+}
+
 // holds keeps each edit that was joined and that the file no longer has: a program that still
 // had the old content wrote over it, and nobody has seen it.
 func (one *landing) holds(ctx context.Context) error {
@@ -410,7 +442,7 @@ func (one *landing) mode() fs.FileMode {
 
 // place gives the file its new content, or takes it away.
 func (one *landing) place(ctx context.Context) error {
-	now, err := object(one.file)
+	now, err := one.stands()
 	if err != nil {
 		return err
 	}
@@ -492,6 +524,20 @@ func (one *landing) returns(ctx context.Context, edit []byte) error {
 	}
 
 	return one.blend(ctx, older)
+}
+
+// stands is the object of what is in the place of the file, or none.
+func (one *landing) stands() (string, error) {
+	now, err := object(one.file)
+	if now != aFolder {
+		return now, err
+	}
+	err = one.empties()
+	if err != nil {
+		return "", err
+	}
+
+	return object(one.file)
 }
 
 // steps does one step between two moments at which a test may cut, or write.
@@ -635,7 +681,7 @@ func object(file string) (string, error) {
 	case isGone(err):
 		return "", nil
 	case errors.Is(err, syscall.EISDIR):
-		return "a folder", nil
+		return aFolder, nil
 	default:
 		return "", err
 	}

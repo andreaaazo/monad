@@ -9,6 +9,7 @@ package trial
 
 import (
 	"fmt"
+	"io/fs"
 	"net"
 	"os"
 	"os/exec"
@@ -158,6 +159,24 @@ func (device *Device) Read(place string) string {
 	}
 
 	return string(content)
+}
+
+// Rests lets two hours pass over each object that the history holds.
+func (device *Device) Rests() {
+	device.tb.Helper()
+
+	then := time.Now().Add(-2 * time.Hour)
+	objects := filepath.Join(device.State, past, "objects")
+	err := filepath.WalkDir(objects, func(file string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+
+		return os.Chtimes(file, then, then)
+	})
+	if err != nil {
+		device.tb.Fatal(err)
+	}
 }
 
 // Secret is the file of its private key, for a story that no program of the folder tells.

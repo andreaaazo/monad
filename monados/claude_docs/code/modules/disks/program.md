@@ -15,25 +15,7 @@ Go, in `program/`; `read-disks`: `read.md`; `look`: `look.md`;
   ESP's mount, for any account. btrfs counts a repaired block as lost, so each error is a
   fault until a scrub and a reset, stored by the next write (trial); over md each
   disk in use is named. Exit 3: ADR 0074. Words: `disks/status.md`; legs: `disks/names.md`.
-- Each month `btrfs-scrub@` reads `/` and each set; `record-scrub` keeps the
-  result: btrfs's is root's.
-  - A scrub is full when it exits 0 or 3 (a block with no good copy) with every disk in the
-    btrfs: it exits 0 without one, 3 with one pulled (trial).
-  - A cut one keeps the last date; a power cut, or one by hand, records nothing.
-- A scrub reads one copy of md: each month `monad-disks-md-check@` reads both.
-  `KillMode=mixed`, or a stop kills its `tee` to md (`unit.c`, 262.2).
-  - A check is full when `sync_max` is `max` again, reset at the
-    end (`md.c:9916`), with two disks: a reduced mirror reads nothing.
-  - Copies differ where md drops a TRIM: an HDD (`raid1-10.c:125`). Bad blocks: `disks/bad-blocks.md`.
-  - 64 KiB that no copy reads whole cut every check, and no spare enters until a disk
-    is added or a reboot (`raid1.c:2315`): the journal names the `dd` (trial).
-  - `join` and `replace` refuse during one, and drop its date when they add a copy.
-- Timers elapse together; md sees none below dm-integrity (`md.c:2532`): a slice runs each alone;
-  `After=` waits for no scrub. They have no limit of starts: systemd counts each try of one that
-  waits, and dropped the fifth of five short reads (`service_test_startable`, `service.c`, 262.2).
-  - `monad-disks-asked@` dates the stamp 1970, the read, beginning, now: one waiting at a stop is
-    asked again, one that crashes the machine not. Workaround: its path (`timer.c`).
-  - One that hangs holds the others: told after 35 days.
+- The scrubs and the checks of each month: `disks/upkeep.md`.
 - `sudo monad-disks join <disk>`: a disk declared last and deployed enters its sets. The
   JSON gives its commands, from the hooks' strings and disko's LUKS settings, but
   `extraOpenArgs`.
@@ -53,7 +35,10 @@ Go, in `program/`; `read-disks`: `read.md`; `look`: `look.md`;
   - Last, both mount the new ESP, and say that an older version starts without it, its data
     unmounted (VM).
 - `monad-disks missing-from <version> <known>...`: the disks of the known versions that `<version>` lacks,
-  spares too.
+  spares too. So it reads the `layout.json` of other versions: `missing_test.go` holds its keys, as recorded in 2027. A new
+  form is a new key, beside the old one.
+- `keep` and the status type the name of `boot`'s unit that writes a start partition, by the number of its disk: `roles/tests.nix` holds it
+  to the units of a server.
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in place of a dead one
   and deployed, takes its copies, the data in use. Cut: `disks/resume.md`.
   - The deploy waits 90 s for the new ESP (trial).

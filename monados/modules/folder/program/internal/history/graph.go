@@ -31,6 +31,9 @@ const Met = "refs/devices/"
 // the folder had, and it holds the state that the folder gets.
 const arriving = "refs/monad/arriving"
 
+// offered is what the owner is shown, until they say yes to it or to something else.
+const offered = "refs/monad/offered"
+
 // Beginning is the change by whose state a device knows whom it trusted at its beginning. It
 // never moves: a change that another device gives must not choose whom this one trusts.
 const Beginning = "refs/monad/first"
@@ -185,7 +188,7 @@ func (history *History) Blend(
 ) (joined []byte, whole bool, err error) {
 	const wrong = 128
 
-	words := []string{"merge-file", "--stdout", mine, base, theirs}
+	words := []string{"merge-file", printed, mine, base, theirs}
 	if side != Neither {
 		words = slices.Insert(words, 1, "--"+string(side))
 	}
@@ -406,6 +409,27 @@ func (history *History) Leave(ctx context.Context) error {
 	}
 
 	return history.move(ctx, "delete "+arriving)
+}
+
+// Offer names a state in place of the one that it named before, with others that go with it, or
+// none: their owner may look at them for hours, and what nothing names goes in time.
+func (history *History) Offer(ctx context.Context, states ...string) error {
+	before, err := history.tip(ctx, offered)
+	if err == nil && before != "" {
+		err = history.move(ctx, "delete "+offered)
+	}
+	var named []string
+	for _, state := range states {
+		if err == nil && state != "" {
+			state, err = history.Draft(ctx, state, named...)
+			named = []string{state}
+		}
+	}
+	if err != nil || len(named) == 0 {
+		return err
+	}
+
+	return history.move(ctx, "update "+offered+" "+named[0])
 }
 
 // Strange is the first thing of a state that no Here gives, and why: it is no plain file, it has

@@ -116,8 +116,6 @@ in
     lib.mapAttrs (_: subvolume: {
       inherit (subvolume) mountpoint;
       mountOptions =
-        btrfs disk true
-        ++ lib.optionals subvolume.hardened hardened
-        ++ lib.optional subvolume.noexec "noexec";
+        btrfs disk true ++ hardened ++ lib.optional subvolume.noexec "noexec";
     }) system;
 }

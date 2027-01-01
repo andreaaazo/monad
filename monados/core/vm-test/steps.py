@@ -14,6 +14,8 @@ from pathlib import Path
 from queue import Empty
 from typing import TYPE_CHECKING
 
+from keyboard import TRACED, wait_for_keyboard
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -25,6 +27,7 @@ if TYPE_CHECKING:
 OPTIONS = (
     "-display none"
     " -smbios type=11,value=io.systemd.credential:getty.ttys.serial=ttyS0"
+    f" {TRACED}"
 )
 TYPED = "disko"
 PASSPHRASE = "bdfghijk" * 8
@@ -169,6 +172,15 @@ TERMINAL = {
     "colours-of-the-terminal-of-a-workstation": (
         "TERM=xterm-kitty tput colors",
         "256",
+    ),
+}
+STILL = {
+    "cursor-that-blinks-after-a-change-of-console": (
+        (
+            f"{ROOT} sh -c 'chvt 2;"
+            " cat /sys/class/graphics/fbcon/cursor_blink; chvt 1'"
+        ),
+        "0",
     ),
 }
 LIGHT = {
@@ -475,6 +487,7 @@ def stay_locked(machine: QemuMachine, port: str) -> None:
         time.sleep(1)
     end = time.monotonic() + LOCKED.total_seconds()
     while time.monotonic() < end:
+        wait_for_keyboard(machine)
         machine.send_chars("wrong\n")
         if answers(port):
             message = "SSH answers before the disk is open"
@@ -484,6 +497,7 @@ def stay_locked(machine: QemuMachine, port: str) -> None:
 
 def log_in(machine: QemuMachine, person: str) -> None:
     for _ in range(ATTEMPTS):
+        wait_for_keyboard(machine)
         machine.send_chars(f"{TYPED}\n")
         if hears(machine, "Welcome to NixOS", ATTEMPT):
             break
@@ -521,6 +535,7 @@ def enter(machine: QemuMachine, host: Host) -> tuple[Read, Callable[[], None]]:
 
     def unlock() -> None:
         if host.asks:
+            wait_for_keyboard(machine)
             machine.send_chars(f"{PASSPHRASE}\n")
 
     def get_in() -> None:
@@ -819,7 +834,7 @@ def main(
     }
     always = PROTECTED | RUNNING | home | open_ports(host.ports)
     if host.key:
-        always |= SERVICES | TERMINAL | LIGHT | HEALTH
+        always |= SERVICES | TERMINAL | STILL | LIGHT | HEALTH
     if host.starts:
         always |= DISKS | {
             "start-partitions-not-mounted": (
