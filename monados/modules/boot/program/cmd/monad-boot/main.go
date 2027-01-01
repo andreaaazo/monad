@@ -86,9 +86,10 @@ use cannot be read, a warning says so, and nothing is refused for them.
 
 retire lets only the last version written start from now on: once each disk here holds it, the
 ones before it leave the disks, and leave one that is out when it comes back. It is for a lost
-key, which every version from before still lets in: first write one that does not. While an
-update is open, or after one that did not stay, it is refused: the last version written is then
-the one from before. No way back: nh os rollback fails too, once their generations are gone.
+key, which every version from before still lets in: first write one that does not. It is refused
+while an update is open, after one that did not stay once restarted, and while a version older
+than the last one written runs; else it names the one it keeps, which runs: look that it is the
+one without the key. No way back: nh os rollback fails too, once their generations are gone.
 
 before keeps which units fail, for confirm. Each switch runs it first. While a version is on
 trial it keeps nothing.

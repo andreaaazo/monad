@@ -19,9 +19,10 @@ import (
 )
 
 const (
-	trials  = "nix/var/nix/gcroots/monad-boot/*-trial"
-	serials = "newest-"
-	written = "nix/var/nix/gcroots/monad-boot/" + serials + "*"
+	trials   = "nix/var/nix/gcroots/monad-boot/*-trial"
+	serials  = "newest-"
+	retiring = "--retire"
+	written  = "nix/var/nix/gcroots/monad-boot/" + serials + "*"
 
 	begins = "%s runs, but in minutes the server goes back by itself to the version before. For " +
 		"it to stay, over a new connection from another machine, type:\n  nh os switch"
@@ -37,10 +38,11 @@ const (
 		"this one: its guard died. Update again after it. When the server can restart, type:\n" +
 		"  sudo systemctl reboot"
 	older = "%[1]s runs, but it is not the last version written: the next restart starts %[2]s, " +
-		"if a disk took it. Only for %[1]s to stay instead, sudo monad-boot confirm %[1]s. When " +
-		"the server can restart, type:\n  sudo systemctl reboot"
-	ending = prefix + "nothing was retired: "
-	starts = "%[1]s runs on trial, but in minutes the server goes back by itself to the version " +
+		"if a disk took it. When %[2]s works, restart the server once it can, by sudo systemctl " +
+		"reboot. When it does not, sudo monad-boot confirm %[1]s keeps this one."
+	keeping = prefix + "only %s, which runs, starts from now on.\n"
+	ending  = prefix + "nothing was retired: "
+	starts  = "%[1]s runs on trial, but in minutes the server goes back by itself to the version " +
 		"before it. For it to stay, over a new connection from another machine, type:\n" +
 		"  sudo monad-boot confirm %[1]s"
 	went = "%s did not stay after its restart, and %s runs again. For what the guard saw, type:\n" +
@@ -128,7 +130,17 @@ func (server server) passed(version string) (string, error) {
 }
 
 func (server server) retire() (text string, code int) {
-	word, err := server.unended()
+	_, err := os.Lstat(filepath.Join(server.root, bootedLink))
+	if errors.Is(err, os.ErrNotExist) {
+		return answer(server.write(retiring))
+	}
+
+	version, err := server.current()
+	if err != nil {
+		return answer(err)
+	}
+
+	word, err := server.unended(version)
 	if err != nil {
 		return answer(err)
 	}
@@ -137,7 +149,9 @@ func (server server) retire() (text string, code int) {
 		return ending + word + "\n", exitRefused
 	}
 
-	return answer(server.write("--retire"))
+	_, err = fmt.Fprintf(server.talk, keeping, version)
+
+	return answer(errors.Join(err, server.write(retiring)))
 }
 
 func (server server) settled(version, booted string) (string, error) {
@@ -209,30 +223,20 @@ func (server server) trial(version, booted string, waits []string) (string, erro
 	}
 }
 
-func (server server) unended() (string, error) {
-	_, err := os.Lstat(filepath.Join(server.root, bootedLink))
-	if errors.Is(err, os.ErrNotExist) {
-		return "", nil
-	}
-
-	version, err := server.current()
-	if err != nil {
-		return "", err
-	}
-
-	word, open, err := server.next(version)
-	if err != nil || open {
-		return word, err
-	}
-
+func (server server) unended(version string) (string, error) {
 	booted, err := server.booted()
 	if err != nil {
 		return "", err
 	}
 
 	tried, err := server.gone(booted)
-	if err != nil || tried == "" {
+	if err != nil {
 		return "", err
+	}
+
+	word, open, err := server.next(version)
+	if err != nil || open || tried == "" {
+		return word, err
 	}
 
 	return fmt.Sprintf(spent, tried, version), nil

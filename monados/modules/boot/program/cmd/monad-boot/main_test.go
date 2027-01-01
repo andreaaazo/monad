@@ -59,6 +59,11 @@ const (
 
 	reboots = ". When the server can restart, type:\n  sudo systemctl reboot\n"
 
+	behind = started + " runs, but it is not the last version written: the next restart starts " +
+		tried + ", if a disk took it. When " + tried + " works, restart the server once it can, " +
+		"by sudo systemctl reboot. When it does not, sudo monad-boot confirm " + started +
+		" keeps this one.\n"
+
 	client = "192.0.2.1"
 	own    = "192.0.2.77"
 	disks  = "kept"
@@ -293,16 +298,12 @@ func TestATrialSaysWhatToTypeNext(t *testing.T) {
 func TestAnOlderVersionThatStartedNamesTheLastOneWritten(t *testing.T) {
 	t.Parallel()
 
-	const older = prefix + started + " runs, but it is not the last version written: the next " +
-		"restart starts " + tried + ", if a disk took it. Only for " + started + " to stay " +
-		"instead, sudo monad-boot confirm " + started + reboots
-
 	for _, test := range []struct {
 		written map[string]string
 		want    string
 	}{
-		{map[string]string{newestAt + "12": tried, newestAt + "9": started}, older},
-		{map[string]string{newestAt + "12": tried, triedLink: other}, older},
+		{map[string]string{newestAt + "12": tried, newestAt + "9": started}, prefix + behind},
+		{map[string]string{newestAt + "12": tried, triedLink: other}, prefix + behind},
 		{map[string]string{newestAt + "12": started, newestAt + "9": tried}, ""},
 	} {
 		host, _ := serves(t, started, "", started)
@@ -317,10 +318,6 @@ func TestAnOlderVersionThatStartedNamesTheLastOneWritten(t *testing.T) {
 		replies(t, host, 0, test.want, stay)
 		replies(t, host, 0, cmp.Or(test.want, prefix+started+" stays: nothing is left to type.\n"),
 			shows)
-	}
-
-	if !awaits.MatchString(older) {
-		t.Errorf("no command follows type: %s", older)
 	}
 }
 
@@ -341,10 +338,11 @@ func TestNoVersionRetiresWhileAnUpdateIsOpen(t *testing.T) {
 	t.Parallel()
 
 	for name, test := range map[string]struct {
-		runs, waits, gone, want string
-		trial                   bool
+		runs, waits, gone, newest, want string
+		trial                           bool
 	}{
-		"only tested": {runs: tried, want: tried + undone},
+		"an older one running": {runs: started, newest: tried, want: behind},
+		"only tested":          {runs: tried, want: tried + undone},
 		"its restart to come": {
 			runs: tried, waits: tried, want: tried + " runs, and starts once at the next restart",
 		},
@@ -372,6 +370,10 @@ func TestNoVersionRetiresWhileAnUpdateIsOpen(t *testing.T) {
 			err = errors.Join(err, links(host, triedLink, test.gone))
 		}
 
+		if test.newest != "" {
+			err = errors.Join(err, links(host, newestAt+"12", test.newest))
+		}
+
 		wrote := recording(&host)
 
 		said, code := run([]string{removes}, host)
@@ -385,30 +387,37 @@ func TestNoVersionRetiresWhileAnUpdateIsOpen(t *testing.T) {
 func TestVersionsRetireOnceNoUpdateIsOpen(t *testing.T) {
 	t.Parallel()
 
-	for name, prepares := range map[string]func(t *testing.T, host *server) error{
-		"nothing open": func(*testing.T, *server) error { return nil },
-		"the last one confirmed twice": func(t *testing.T, host *server) error {
+	const stays = ", which runs, starts from now on.\n"
+
+	for name, test := range map[string]struct {
+		prepares func(t *testing.T, host *server) error
+		told     string
+	}{
+		"the last one written": {func(_ *testing.T, host *server) error {
+			return errors.Join(links(*host, newestAt+"12", started),
+				links(*host, newestAt+"9", tried))
+		}, prefix + "only " + started + stays},
+		"the last one confirmed twice": {func(t *testing.T, host *server) error {
 			t.Helper()
 			restarted(t, *host)
 
 			return errors.Join(os.Remove(filepath.Join(host.root, currentPath)),
 				os.Symlink(tried, filepath.Join(host.root, currentPath)),
 				os.WriteFile(filepath.Join(host.root, state, disks), []byte(tried), 0o600))
-		},
-		"an older one started": func(_ *testing.T, host *server) error {
-			return links(*host, newestAt+"12", tried)
-		},
-		"no start, as where the installer writes": func(_ *testing.T, host *server) error {
+		}, prefix + "only " + tried + stays},
+		"no start, as where the installer writes": {func(_ *testing.T, host *server) error {
 			return errors.Join(loses(bootedPath)(host), folds(paused)(host))
-		},
+		}, ""},
 	} {
 		host, _ := serves(t, started, "", started)
-		err := prepares(t, &host)
-		wrote := recording(&host)
+		err := test.prepares(t, &host)
+		wrote, told := recording(&host), &strings.Builder{}
+		host.talk = told
 
 		said, code := run([]string{removes}, host)
-		if err != nil || said != "" || code != 0 || *wrote != "--retire"+forGood {
-			t.Errorf(wroteSaid, name, err, code, *wrote, said)
+		if err != nil || said != "" || code != 0 || *wrote != "--retire"+forGood ||
+			told.String() != test.told {
+			t.Errorf(wroteSaid, name, err, code, *wrote, said+told.String())
 		}
 	}
 }
