@@ -16,7 +16,7 @@ One structure, which five slices write.
 3. **Then the disks**, only the sets that are not whole, the key stick too, in the words of `monad-disks status`: the halves,
    the clock and what is left to read are said there. While 2 says a command, a restart of theirs is
    "after the command above".
-4. **Then the machine**, on both servers: a failed service, a clock nobody confirms, a disk nearly full, each with a
+4. **Then the machine**, on both servers: a failed service, a clock too few servers confirm, a disk nearly full, each with a
    command that only reads (`health.md`).
 5. **A part with no fault says so in one line**, once it was read: `disks: whole`, `services, clock, space: no fault`.
    An answer that fails or takes more than a few seconds, or a greeting that dies, is `not known`, with the command.
