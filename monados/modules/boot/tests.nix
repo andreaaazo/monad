@@ -54,36 +54,60 @@ in
         rule =
           service:
           let
-            inherit (security.pam.services.${service}.rules.session) monad-boot motd;
+            inherit (security.pam.services.${service}.rules.session)
+              monad-boot
+              monad-boot-silent
+              motd
+              ;
           in
+          map
+            (rule: {
+              inherit (rule) control enable;
+              after = rule.order - motd.order;
+              words = map baseNameOf (
+                [ rule.modulePath ] ++ lib.filter (word: !lib.hasPrefix "file=" word) rule.args
+              );
+            })
+            [
+              monad-boot
+              monad-boot-silent
+            ];
+        told = [
           {
-            inherit (monad-boot) args control enable;
-            last = monad-boot.order > motd.order;
-            module = baseNameOf monad-boot.modulePath;
-          };
-        told = {
-          args = [
-            "quiet"
-            "quiet_log"
-            "stdout"
-            "type=open_session"
-            "/run/current-system/sw/bin/monad-boot"
-            "stays"
-          ];
-          control = "optional";
-          enable = true;
-          last = true;
-          module = "pam_exec.so";
-        };
+            after = 10;
+            control = "[success=1 default=ignore]";
+            enable = true;
+            words = [
+              "pam_exec.so"
+              "quiet"
+              "stdout"
+              "type=open_session"
+              "timeout"
+              "--kill-after=1"
+              "3"
+              "monad-boot-greeting"
+            ];
+          }
+          {
+            after = 11;
+            control = "optional";
+            enable = true;
+            words = [ "pam_echo.so" ];
+          }
+        ];
       in
       {
         login = rule "login" == told;
         sshd = rule "sshd" == told;
+        asks =
+          lib.hasInfix "/run/current-system/sw/bin/monad-boot stays"
+            ((machine (server { })).pkgs.callPackage ./greeting.nix { }).text;
         test = lib.trim system.activationScripts.monad-boot;
       };
     expected = {
       login = true;
       sshd = true;
+      asks = true;
       test = ''
         if [[ ''${NIXOS_ACTION-} == test && ! /run/current-system -ef $systemConfig ]]; then
           "$systemConfig/sw/bin/monad-boot" status "$systemConfig" || true
