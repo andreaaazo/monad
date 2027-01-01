@@ -36,7 +36,9 @@ func TestInstallNeverOffersTheStickOfTheISOByItsLabel(t *testing.T) {
 		tried.replace("lsblk", `"model": "Plain"`, `"model": "Plain", "label": "the ISO"`)
 	})
 	if tried.failure != nil || tried.says("Plain") {
-		t.Errorf("Install() = %v, and offers the stick of the ISO: %q", tried.failure, tried.human.said)
+		t.Errorf(
+			"Install() = %v, and offers the stick of the ISO: %q", tried.failure, tried.human.said,
+		)
 	}
 }
 

@@ -83,6 +83,57 @@ PROTECTED = {
         "1",
     ),
 }
+SHIPPED = {
+    "system": {
+        "kmod-static-nodes.service",
+        "systemd-ask-password-console.path",
+        "systemd-ask-password-wall.path",
+        "systemd-ask-password.socket",
+        "systemd-boot-random-seed.service",
+        "systemd-bootctl.socket",
+        "systemd-coredump.socket",
+        "systemd-creds.socket",
+        "systemd-factory-reset-request.service",
+        "systemd-factory-reset.socket",
+        "systemd-hibernate-clear.service",
+        "systemd-hostnamed.socket",
+        "systemd-importd.socket",
+        "systemd-journal-catalog-update.service",
+        "systemd-journal-flush.service",
+        "systemd-journalctl.socket",
+        "systemd-journald-dev-log.socket",
+        "systemd-journald.service",
+        "systemd-journald.socket",
+        "systemd-logind.service",
+        "systemd-machine-id-commit.service",
+        "systemd-machined.socket",
+        "systemd-mute-console.socket",
+        "systemd-pcrlock.socket",
+        "systemd-random-seed.service",
+        "systemd-repart.socket",
+        "systemd-tmpfiles-clean.timer",
+        "systemd-tmpfiles-setup-dev-early.service",
+        "systemd-tmpfiles-setup-dev.service",
+        "systemd-tmpfiles-setup.service",
+        "systemd-tpm2-setup-early.service",
+        "systemd-tpm2-setup.service",
+        "systemd-udev-trigger.service",
+        "systemd-udevd-kernel.socket",
+        "systemd-udevd-varlink.socket",
+        "systemd-udevd.service",
+        "systemd-update-done.service",
+        "systemd-update-utmp.service",
+        "systemd-user-sessions.service",
+    },
+    "user": {
+        "systemd-ask-password.socket",
+        "systemd-importd.socket",
+        "systemd-journalctl.socket",
+        "systemd-machined.socket",
+        "systemd-storage-fs.socket",
+    },
+}
+KINDS = {".path", ".service", ".socket", ".timer"}
 SERVICES = {
     "services": (
         (
@@ -281,6 +332,19 @@ def compare(read: Read, checks: Checks) -> list[str]:
                 difference += f":\n{read(f'{name}-why', REASONS[name])}"
             wrong.append(difference)
     return wrong
+
+
+def name_what_starts(etc: str, declared: dict[str, list[str]]) -> None:
+    wrong = []
+    for manager, named in SHIPPED.items():
+        units = Path(etc, "systemd", manager).glob("*/*")
+        found = {unit.name for unit in units if unit.suffix in KINDS}
+        found -= set(declared[manager])
+        wrong += [f"{name} of the {manager} starts" for name in found - named]
+        wrong += [f"{name} of the {manager} is gone" for name in named - found]
+    if wrong:
+        message = f"no list says so: {', '.join(sorted(wrong))}"
+        raise AssertionError(message)
 
 
 def read_console(machine: QemuMachine) -> str:
