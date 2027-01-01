@@ -29,8 +29,8 @@ const (
 	question = `The newest copy on the stick is %[1]s: %[2]s changed it on %[3]s.
 %[4]s
   %[5]s
-Since %[6]s, may someone else have had a PC of yours, one that you sold or threw away too?
-The stick knows %[7]s. Think also of one that came in later.
+Does someone else have a PC of yours, or may they have had one since %[6]s?
+The stick knows %[7]s. Think also of one that came in later, or that you sold or threw away.
 Type no only if you are sure: then the one of the server is taken, with all that they wrote.
 Anything else takes %[8]s: `
 

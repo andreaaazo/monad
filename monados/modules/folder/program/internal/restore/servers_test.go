@@ -90,9 +90,9 @@ func TestTakesTheStickUnlessThePersonIsSure(t *testing.T) {
 	day := time.Now().Format(time.DateOnly)
 	asked := "The newest copy on the stick is " + name + ": desk changed it on " + day + ".\nA " +
 		"server has a newer one. It changes 7 files:\n  flake.nix\n  flake.lock\n  " + person +
-		"\n  and 4 that the stick lacks\nSince " + day +
-		", may someone else have had a PC of yours, one that you sold or threw away too?\nThe " +
-		"stick knows desk. Think also of one that came in later.\nType no only if you are sure: " +
+		"\n  and 4 that the stick lacks\nDoes someone else have a PC of yours, or may they have " +
+		"had one since " + day + "?\nThe stick knows desk. Think also of one that came in later, " +
+		"or that you sold or threw away.\nType no only if you are sure: " +
 		"then the one of the server is taken, with all that they wrote.\nAnything else takes the " +
 		"copy of the stick: "
 	safe := "Your folder is back, as desk changed it on " + day + ": " + name + ".\n" + stays
@@ -157,7 +157,7 @@ func TestManyFilesHideNone(t *testing.T) {
 	) ||
 		!strings.Contains(
 			stick.asked,
-			"  a/27\n  and 12 more\n  and 1 that the stick lacks\nSince ",
+			"  a/27\n  and 12 more\n  and 1 that the stick lacks\nDoes ",
 		) {
 		t.Errorf("it asks %q", stick.asked)
 	}
@@ -204,7 +204,8 @@ func TestTheDayIsTheOneWhereTheyParted(t *testing.T) {
 		stick := parts(t, day)
 		stick.takes(t.TempDir(), "")
 		if !strings.Contains(stick.asked, "desk changed it on "+today+".") ||
-			!strings.Contains(stick.asked, "\nSince "+since+", may someone") {
+			!strings.Contains(stick.asked, "\nDoes someone else have a PC "+
+				"of yours, or may they have had one since "+since+"?\n") {
 			t.Errorf("by a clock of %s it asks %q", day, stick.asked)
 		}
 	}
@@ -222,7 +223,7 @@ func TestABeginningThatCameInSinceHasNoDay(t *testing.T) {
 	desk.joins(bed, "--allow-unrelated-histories", "--strategy-option=ours")
 	server.holds(desk)
 	stick.takes(t.TempDir(), "")
-	if !strings.Contains(stick.asked, "\nSince the first day, may someone") {
+	if !strings.Contains(stick.asked, "may they have had one since the first day?\n") {
 		t.Errorf("it asks %q", stick.asked)
 	}
 }

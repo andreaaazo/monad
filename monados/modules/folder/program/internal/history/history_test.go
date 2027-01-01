@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -120,6 +121,23 @@ func TestIsLeftNamesWhatHereLeavesOut(t *testing.T) {
 		if slices.Contains(files, name) == history.IsLeft(name) {
 			t.Errorf("%s: a look and IsLeft say otherwise", name)
 		}
+	}
+}
+
+// TestEveryDateIsRead is a change of a year that no clock shows.
+func TestEveryDateIsRead(t *testing.T) {
+	t.Parallel()
+
+	const late = 99_999_999_999_999
+
+	device, kept := begin(t)
+	device.Git("init", "--quiet")
+	device.Git("add", "--force", "--all")
+	device.Git("commit", "--quiet", "--date", "@"+strconv.Itoa(late)+" +0000", "--message", "x")
+	change := device.Git("rev-parse", "HEAD")
+	when, err := kept.When(t.Context(), change)
+	if err != nil || when.Unix() != late {
+		t.Fatalf("it says %v: %v", when, err)
 	}
 }
 
