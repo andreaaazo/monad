@@ -6,6 +6,7 @@
 package sets
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -90,12 +91,12 @@ type witness struct {
 
 // ReturnDisks adds again each disk that the start left out of its array, when all of it
 // answers, when a disk in use shows that it holds nothing of its own, and, for a spare, no copy
-// on it was cut: md copies all of it when it takes a place. One that had a place waits for
-// ReadDisks, which this starts, unless two disks in use are whole; and ReadDisks waits for one
-// that md gives no place yet, and opens the data that waited for one that has it. Any other disk
-// that is out stays as it is, and those that may hold writes of their own are listed for who asks
-// how the sets are. None comes back while a copy of the data waits for an answer, nor when that
-// does not read.
+// on it was cut: md copies all of it when it takes a place. One that had a place, or that a cut
+// caught as it took one, waits for ReadDisks, which this starts, unless two disks in use are whole;
+// and ReadDisks waits for one that md gives no place yet, and opens the data that waited for one
+// that has it. Any other disk that is out stays as it is, and those that may hold writes of their
+// own are listed for who asks how the sets are. None comes back while a copy of the data waits for
+// an answer, nor when that does not read.
 func (host *Host) ReturnDisks(ctx context.Context, layout *Layout) error {
 	leftErr := host.leaves(ctx, layout)
 	run := host.returning(layout, nil)
@@ -166,6 +167,11 @@ func (run *returning) ask(ctx context.Context, legs []*part) map[string]answer {
 	return heard
 }
 
+// awaitsRead says that the disks in use now are not those that were read whole.
+func (run *returning) awaitsRead(array string) bool {
+	return !slices.Equal(run.read[array], run.machine.inUse(array))
+}
+
 func (run *returning) back(
 	ctx context.Context, held *part, heard answer, legs []*part,
 ) error {
@@ -226,11 +232,12 @@ func (run *returning) doubt(
 		return nil, failure
 	}
 	doubt, failure = run.judge(ctx, held, left)
-	if doubt != nil || failure != nil || !left.Spare() {
+	if failure != nil || !left.Spare() || doubt != nil && !errors.Is(doubt, errPending) {
 		return doubt, failure
 	}
+	sign, failure := run.signs(ctx, held, left, said)
 
-	return run.signs(ctx, held, left, said)
+	return cmp.Or(sign, doubt), failure
 }
 
 // doubted gives the legs of each disk to ask: one with a leg out of its array, or one that gave no
@@ -316,12 +323,12 @@ func (run *returning) judge(
 	run.calls(ctx)
 	inside, doubt, failure := run.witnesses(ctx, held, false)
 	_, reason := halves.Return(left, inside, run.rolls[held.array].proves(left))
-	if held.read.Unit == "" || left.Spare() || len(inside) >= twice {
+	if held.read.Unit == "" || len(inside) >= twice || left.Spare() && reason == nil {
 		return run.verdict(left, reason, doubt, failure)
 	}
 	inside, doubt, failure = run.witnesses(ctx, held, true)
 	_, reason = halves.Return(left, inside, run.rolls[held.array].proves(left))
-	if reason == nil && !slices.Equal(run.read[held.array], run.machine.inUse(held.array)) {
+	if reason == nil && run.awaitsRead(held.array) {
 		return errPending, nil
 	}
 
@@ -415,6 +422,16 @@ func (run *returning) marked(ctx context.Context, held *part) (doubt, failure er
 	}
 }
 
+// readFirst holds a disk back until all that the disks in use hold was read, unless two are whole:
+// then md takes a block that does not read from the other.
+func (run *returning) readFirst(array string) error {
+	if len(run.machine.unmarked(array)) < twice && run.awaitsRead(array) {
+		return errPending
+	}
+
+	return nil
+}
+
 func (run *returning) rescue(after string) string {
 	if run.machine.onTrial() {
 		return rescue + ", and " + run.machine.ends("", true)
@@ -448,20 +465,27 @@ func (run *returning) seats(ctx context.Context, held *part) error {
 	return waitErr
 }
 
+// signs says whether a copy on a spare may have been cut. One that a disk in use vouches for holds
+// no write of its own, only maybe the last good copy of a block: it waits for the read as an old
+// disk does, and comes back at once beside two whole disks. So does one cut before its place, when
+// a disk that vouches for it has blocks that it could not write.
 func (run *returning) signs(
 	ctx context.Context, held *part, left *halves.Leg, said map[string]string,
 ) (doubt, failure error) {
-	places := strings.Fields(said["Array State"] + " .")[0]
-	short := strings.Trim(places, present) != "" ||
-		strconv.Itoa(len(places)) != said["Raid Devices"]
-	if short && !run.vouched(held, left) {
+	lacks, known := gaps(said), run.vouched(held, left)
+	if lacks && !known {
 		return errShort, nil
 	}
-	if said["Internal Bitmap"] == "" {
-		return errUnclear, nil
+	doubt, failure = run.traces(ctx, held, said)
+	if failure != nil || !known || held.read.Unit == "" {
+		return doubt, failure
+	}
+	sound, whole := run.machine.unmarked(held.array), run.machine.inUse(held.array)
+	if doubt != nil || lacks && len(sound) < len(whole) {
+		return run.readFirst(held.array), nil
 	}
 
-	return run.marked(ctx, held)
+	return nil, nil
 }
 
 func (run *returning) strays(legs []*part) []*part {
@@ -469,6 +493,18 @@ func (run *returning) strays(legs []*part) []*part {
 		return !run.machine.stray(each) || !run.machine.runs(each.array) ||
 			(run.read != nil && each.read.Unit == "")
 	})
+}
+
+// traces says whether the bitmap of a spare shows a copy on it. One that was cut before mdadm wrote
+// its bitmap shows none.
+func (run *returning) traces(
+	ctx context.Context, held *part, said map[string]string,
+) (doubt, failure error) {
+	if said["Internal Bitmap"] == "" {
+		return errUnclear, nil
+	}
+
+	return run.marked(ctx, held)
 }
 
 // tried keeps a disk out whole when one of its legs is silent, or when it went silent since.
@@ -530,13 +566,19 @@ func (run *returning) verdict(
 }
 
 // vouched says that a disk in use proves that a spare has no write of its own, whatever places it
-// lists. Its bitmap still tells a copy that was cut: that may hold a block that no longer reads.
+// lists. One with blocks that it could not write does so only where a read can show that they hold
+// nothing.
 func (run *returning) vouched(held *part, left *halves.Leg) bool {
 	return slices.ContainsFunc(slices.Concat(held.peers, held.spares), func(peer member) bool {
 		said, entry := run.heard[peer.Name], run.machine.entry(held.array, peer.Name)
+		if said == nil || said.failure != nil || !run.machine.serves(held.array, peer.Name) {
+			return false
+		}
+		if held.read.Unit != "" {
+			return said.leg.Forgiven().Vouches(left)
+		}
 
-		return said != nil && said.failure == nil && run.machine.serves(held.array, peer.Name) &&
-			run.machine.value(entry, badBlocks) == "" && said.leg.Vouches(left)
+		return run.machine.value(entry, badBlocks) == "" && said.leg.Vouches(left)
 	})
 }
 
@@ -643,6 +685,14 @@ func (host *Host) answer(ctx context.Context, words ...string) (string, error) {
 
 func (machine *server) runs(array string) bool {
 	return machine.value(path.Join(arrays, array, "md"), degraded) != ""
+}
+
+// gaps says that a superblock lists a place of its array with no disk in it, or not each place.
+func gaps(said map[string]string) bool {
+	places := strings.Fields(said["Array State"] + " .")[0]
+
+	return strings.Trim(places, present) != "" ||
+		strconv.Itoa(len(places)) != said["Raid Devices"]
 }
 
 func used(name string, reason error) error {
