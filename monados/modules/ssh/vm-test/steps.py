@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 WAIT = dt.timedelta(seconds=60)
+ANSWER = dt.timedelta(seconds=10)
 HOST_KEY = "/persist/keys/ssh_host_ed25519_key"
 TYPED = "trial"
 QUIET = (
@@ -275,7 +276,9 @@ def expect_answers(
     clients: Clients, sources: Sequence[str], server: Sequence[str]
 ) -> None:
     for source, address in zip(sources, server, strict=True):
-        clients.machine.succeed(f"ping -c 1 -W 3 -I {source} {address}")
+        clients.machine.wait_until_succeeds(
+            f"ping -c 1 -W 1 -I {source} {address}", timeout=ANSWER
+        )
         account = f"{clients.person}@{address}"
         expect(source, ssh(clients.machine, source, account), "in")
 
@@ -398,11 +401,46 @@ def expect_only_the_cables(
     expect_only_the_near(clients, here)
 
 
+def expect_only_these_privileges(server: QemuMachine) -> None:
+    programs = "/run/wrappers/bin/"
+    modes = server.succeed(
+        f"find {programs} -type f -printf '%M %f\\n' | sort --key=2"
+    )
+    expected = [
+        "-r-s--x--- sudo",
+        "-r-s--x--- sudoedit",
+        "-r-s--x--x unix_chkpwd",
+    ]
+    expect("the programs with a privilege", modes.splitlines(), expected)
+
+
+def expect_no_virtual_machines(server: QemuMachine, person: str) -> None:
+    load = "modprobe --use-blacklist --show-depends"
+    for module in ("kvm_amd", "kvm_intel", "vhost_net", "vhost_vsock"):
+        loaded = server.succeed(f"{load} {module}")
+        expect(f"what loads for {module}", loaded, "")
+    for device in ("/dev/vhost-net", "/dev/vhost-vsock"):
+        opened = server.fail(
+            f"runuser -u {person} -- bash -c ': <{device}' 2>&1"
+        )
+        said = opened.strip().rpartition(": ")[2]
+        expect(f"to open {device}", said, "No such device")
+    expect("vhost loaded", "vhost" in server.succeed("lsmod"), expected=False)
+
+
+def expect_nothing_unused(server: QemuMachine, person: str) -> None:
+    expect_only_these_privileges(server)
+    expect_no_virtual_machines(server, person)
+
+
 def expect_only_the_person(clients: Clients, server: str) -> None:
     other, person, owner = clients.machine, clients.person, clients.near[0]
-    sudo = f'echo {TYPED} | sudo --stdin --prompt="" id --user'
     account = f"{person}@{server}"
-    expect("who administers", ssh(other, owner, account, sudo), "0")
+    for typed, answer in (("another", "refused"), (TYPED, "0")):
+        sudo = f'echo {typed} | sudo --stdin --prompt="" id --user'
+        asked = f"{sudo} 2>/dev/null || echo refused"
+        found = ssh(other, owner, account, asked)
+        expect(f"who administers with the password {typed}", found, answer)
 
     other.succeed("ssh-keygen -q -t ed25519 -N '' -f /root/another")
     another = other.succeed("cat /root/another.pub").strip()
@@ -593,6 +631,7 @@ def main(server: QemuMachine, clients: Clients) -> None:
 
     expect_only_the_cables(server, clients, here)
     expect_nothing_back_to_a_liar(server, clients)
+    expect_nothing_unused(server, clients.person)
     expect_only_the_person(clients, here[0])
     for address in here:
         expect_one_door(server, other, address)
@@ -605,8 +644,11 @@ def main(server: QemuMachine, clients: Clients) -> None:
 
     server.succeed(SWITCH.format("/specialisation/cloud"))
     here = addresses_of(server)
-    expect_answers(clients, clients.far, here)
-    expect_answers(clients, clients.visitor, clients.card)
+    expect_answers(
+        clients,
+        [*clients.far, *clients.visitor],
+        [*here, *clients.card],
+    )
     expect_refusals(clients, here[0])
     for address in here:
         expect_one_door(server, other, address)

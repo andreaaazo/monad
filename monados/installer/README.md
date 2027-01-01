@@ -903,7 +903,7 @@ Before you use the folder, let Nix read what `devices/<host>.json` now holds. If
 nix --extra-experimental-features nix-command eval --impure --expr 'builtins.attrNames (builtins.fromJSON (builtins.readFile ./devices/<host>.json))'
 ```
 
-If it was updated since its installation, bring those of its last update:
+If it was updated or repaired since its installation, bring those of its last version:
 
 ```bash
 ssh <person>@<address> tar --create --directory=/etc/monad hosts/<host> | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' 'hosts/<host>/*'
@@ -946,9 +946,17 @@ only [a new start](#start-again-on-a-new-pc).
    your folder, stop, and begin again from step 1. A device of your folder is a PC of `devices/`: if one is not yours any
    more, stop too, and take it out first, by step 6 of [Start Again on a New PC](#start-again-on-a-new-pc).
 4. Turn Secure Boot on again, if it was on, and restart. If the new key has a name of its own, write it in
-   `~/.ssh/config`, in place of the lost one. If you left `iso`,
-   [bring the files of the server into your folder](#bring-the-files-of-a-server-into-your-folder). Then
-   [copy the folder](#copy-your-folder-to-a-stick) again. After a lost PC, go on from step 4 of
+   `~/.ssh/config`, in place of the lost one. If you left `iso`, or the last words of step 3 say so,
+   [bring the files of the server into your folder](#bring-the-files-of-a-server-into-your-folder).
+
+   If they said so, and people of your folder have secrets, seal them for the key that came, with a copy of the key of
+   their owner, then do [Update a Server](../README.md#update-a-server):
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync <copy>
+   ```
+
+   Then [copy the folder](#copy-your-folder-to-a-stick) again. After a lost PC, go on from step 4 of
    [Start Again on a New PC](#start-again-on-a-new-pc) for your other servers.
 
 ## Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start

@@ -120,6 +120,12 @@ func run(ctx context.Context, arguments []string, here session, person *screen) 
 		return report(person.stderr, usage, exitUsage)
 	}
 
+	if screenErr := checkScreen(arguments, person.stdout); screenErr != nil {
+		return report(
+			person.stderr, "\ncloud: "+strings.Map(remote.Plain, screenErr.Error())+"\n", exitUsage,
+		)
+	}
+
 	if runErr := work(ctx, arguments, here, person); runErr != nil {
 		return report(
 			person.stderr, "\ncloud: "+strings.Map(remote.Plain, runErr.Error())+"\n", exitFailure,
@@ -127,6 +133,18 @@ func run(ctx context.Context, arguments []string, here session, person *screen) 
 	}
 
 	return exitSuccess
+}
+
+// checkScreen knows which commands show a secret: install the passphrase of the disk, and mend the
+// one that the person types, which the terminal of the server gives back.
+//
+//nolint:wrapcheck // The error says all.
+func checkScreen(arguments []string, output io.Writer) error {
+	if arguments[0] != installAction && arguments[0] != mendAction {
+		return nil
+	}
+
+	return terminal.CheckScreen("cloud "+strings.Join(arguments, " "), output)
 }
 
 //nolint:wrapcheck // Each error of the package says all.
