@@ -397,15 +397,31 @@ in
 
   testLetsOnlyRootHoldASwitch = {
     expr =
-      (machine (server { })).config.systemd.tmpfiles.settings.monad-guard or { };
-    expected."/run/nixos/switch-to-configuration.lock".f = {
-      age = "-";
-      argument = "";
-      group = "-";
-      mode = "0600";
-      type = "f";
-      user = "-";
-    };
+      lib.mapAttrs
+        (_: changes: (machine changes).config.systemd.tmpfiles.settings.monad-switch or { })
+        {
+          off = {
+            settings.monad.boot.enable = lib.mkForce false;
+          };
+          server = server { };
+          workstation = { };
+        };
+    expected =
+      let
+        held."/run/nixos/switch-to-configuration.lock".f = {
+          age = "-";
+          argument = "";
+          group = "-";
+          mode = "0600";
+          type = "f";
+          user = "-";
+        };
+      in
+      {
+        off = { };
+        server = held;
+        workstation = held;
+      };
   };
 
   testRefusesMinutesTheGuardDoesNotRead = {

@@ -21,6 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `image-modules.nix` | the modules inside our GRUB, read by the seal and the VM test |
 | `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg`; `server.cfg`: `claude_docs/code/modules/boot/turn.md` |
 | `splash.nix` | Plymouth |
+| `switch.nix` | the lock of a switch, root's alone |
 | `tests.nix` | the unit tests |
 | `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry`, in eight runs |
 | `vm-test/` | `test:slice`: cuts of an update |
@@ -37,7 +38,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `Windows`, our entry, with Secure Boot off only (`pgp.c` wants a `.sig` beside
   `bootmgfw.efi`).
 - Assertions refuse an unmounted ESP, and one where NixOS does not write GRUB's files
-  (`mirroredBoots`; a second menu beside it, untested, is harmless); the keys need
+  (`mirroredBoots`); the keys need
   persistence on.
 - `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, kept
   out of the initrd; the benchmark holds it.
@@ -94,7 +95,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `test-seal` cuts after every step and before every rename, and checks which version
   starts; each file synced before its rename; damaged files, a wrong byte, other seals or keys,
-  the exit codes; `entry`, with stand-ins. In memory (`/dev/shm`), since each step syncs.
+  the exit codes; `entry`, with stand-ins. In memory, since each step syncs.
 - `test:slice` installs from a second VM beside a clone of the ESP signed by the same
   key; then, Secure Boot on and off: each cut after `sync`, the slot of the higher
   serial, an older version through the submenu (`next_entry`), and on, a stale entry. It
@@ -103,7 +104,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Benchmark
 
-- `task bench:boot`, about 3 minutes: Plymouth as NixOS turns it on against the slice.
+- `task bench:boot`: Plymouth as NixOS turns it on against the slice.
 - The prompt: the screen still for 12 seconds, then changed by a key.
 - The limit, over three starts: a median at least 6 seconds before the default's.
 

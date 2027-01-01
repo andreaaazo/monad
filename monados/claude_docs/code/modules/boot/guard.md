@@ -14,7 +14,7 @@ cloud: `way-back.md`.
 
 | File | What it holds |
 | --- | --- |
-| `guard.nix` | the archive's field in bootspec, `monad.minutes=` on the kernel's line, NixOS's lock |
+| `guard.nix` | the archive's field in bootspec, `monad.minutes=` on the kernel's line |
 | `program/archive.nix` | the archive |
 | `program/cmd/monad-guard/main.go` | what touches the machine: the start, the journal, the restart |
 | `program/cmd/monad-guard/guard.go` | the rule, on a folder that stands for `/proc` |
@@ -53,8 +53,7 @@ cloud: `way-back.md`.
 - The guard reads `/proc/locks` and never tries NixOS's, which would fail a switch: each second,
   and each 100 ms during one, so that `nh os test && nh os switch` finds the version seen.
 - It ignores the turn of a disk that enters (`disks/turn.md`).
-- Only root opens NixOS's lock, 0600 by a tmpfiles line: a switch makes it 0644, and any account could
-  stop each switch and have the guard restart the server (by hand).
+- Only root opens NixOS's lock (`switch.nix`), or an account could have the guard restart the server.
 
 ## Tests
 
