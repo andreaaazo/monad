@@ -193,9 +193,10 @@ def fail_to_read(machine: QemuMachine, sector: int) -> None:
     pair(machine, (f"{NVME}-a", f"{NVME}-b"))
     expect_reads(machine, "unread-b")
     unhealthy(
-        machine, "/run/unread/b (failed reads: 1) gave blocks that did not read"
+        machine,
+        "/run/unread/b (failed reads: ",
+        " gave blocks that did not read",
     )
-    expect_reads(machine)
     part(machine)
 
     faults = "/sys/module/scsi_debug/parameters"

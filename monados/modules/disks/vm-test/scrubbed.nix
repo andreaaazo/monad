@@ -63,7 +63,7 @@ in
 
       virtualisation.qemu.options = [
         (nvme "unread-a" "")
-        (nvme "unread-b" ",inject-error.0.event=read_aio,inject-error.0.errno=5,inject-error.0.sector=${unread},inject-error.0.once=on")
+        (nvme "unread-b" ",inject-error.0.event=none,inject-error.0.iotype=read,inject-error.0.errno=5,inject-error.0.sector=${unread}")
       ];
     };
   };
