@@ -11,6 +11,7 @@
 }:
 let
   passphrase = "/tmp/passphrase";
+  written = lib.mkForce passphrase;
 
   devices = {
     nvme = "/dev/disk/by-id/nvme-benchmark";
@@ -48,7 +49,7 @@ let
   unattended = disk: partition: {
     disko.devices.disk.${disk}.content.partitions.${partition}.content = {
       enrollRecovery = lib.mkForce false;
-      passwordFile = passphrase;
+      passwordFile = written;
     };
   };
 
@@ -222,6 +223,7 @@ let
       systemPackages = [
         pkgs.compsize
         pkgs.cryptsetup
+        pkgs.e2fsprogs
         pkgs.fio
       ];
     };

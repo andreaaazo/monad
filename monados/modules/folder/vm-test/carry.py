@@ -13,7 +13,14 @@ if TYPE_CHECKING:
 
     from test_driver.machine import QemuMachine
 
-CAME = "lap came into your folder, let in by desk. "
+CAME = [
+    f"{who} came into your folder, let in by desk. "
+    for who in (
+        "lap",
+        "r2d2, a server,",
+        "stick-0, a stick that opens its copies,",
+    )
+]
 CARRIED = "/var/lib/monad-folder/sealed"
 CHOICES = "hosts/other/host.nix"
 CLEAR = ("the-first-clear-word", "the-second-clear-word")
@@ -359,8 +366,8 @@ def main(
         f"! grep '\"kind\"' {STATE}/notices.json"
         " | grep --invert-match '\"came\"' >&2"
     )
-    said = desk.says()
-    expect("desk says", [line[: len(CAME)] for line in said], [CAME])
+    said = [line.partition("If you")[0] for line in desk.says()]
+    expect("desk says", said, CAME)
     leave_files_and_nothing_else(desk, places["r2d2"])
     lose_the_pcs(desk, places["restore"])
     read_nothing(desk, server)

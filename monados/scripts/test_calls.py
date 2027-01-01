@@ -225,10 +225,21 @@ class AskingThePinnedNix(unittest.TestCase):
     def test_a_machine_starts_only_where_it_can_run(self) -> None:
         said = self.ends(69, "test/host", OPEN_FILES="2147483647")[1]
         self.assertIn("more open files", said)
+        for mode in (0o400, 0o200):
+            (self.work / "kvm").chmod(mode)
+            with self.subTest(oct(mode)):
+                said = self.ends(69, "run", "vader", UNFETCHED="1")[1]
+                self.assertIn("this user may not use it", said)
         (self.work / "kvm").unlink()
-        for name in ("host", "iso", "slice"):
-            with self.subTest(name):
-                self.assertIn("KVM is off", self.ends(69, f"test/{name}")[1])
+        for call in (
+            ("run", "vader"),
+            ("test/host",),
+            ("test/iso",),
+            ("test/slice",),
+        ):
+            with self.subTest(call):
+                said = self.ends(69, *call, UNFETCHED="1")[1]
+                self.assertIn("KVM is off", said)
         self.assertFalse((self.work / "asked").exists())
         got = self.ends(0, "test/slice", "--list")[0]
         self.assertEqual(got, "slices=one\ntwo\n")

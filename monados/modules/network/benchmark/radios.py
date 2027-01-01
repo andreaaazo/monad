@@ -7,6 +7,7 @@ import json
 import re
 import time
 from dataclasses import dataclass
+from ipaddress import IPv6Interface
 from itertools import pairwise
 from typing import TYPE_CHECKING
 
@@ -42,6 +43,14 @@ class Identity:
     mac: str
     dhcp: set[str]
     link_local: set[str]
+
+    def tells(self, mac: str) -> bool:
+        first, *others = bytes.fromhex(mac.replace(":", ""))
+        told = bytes([first ^ 2, *others[:2], 0xFF, 0xFE, *others[2:]])
+        return any(
+            IPv6Interface(address).packed.startswith(told, 8)
+            for address in self.link_local
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
