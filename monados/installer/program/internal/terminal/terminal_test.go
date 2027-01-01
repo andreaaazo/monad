@@ -10,7 +10,10 @@ import (
 	"context"
 	"errors"
 	"io"
+	"os"
+	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -51,6 +54,49 @@ func (shown *interrupted) echo(ctx context.Context, visible bool) error {
 	shown.cut()
 
 	return first
+}
+
+func TestASecretGoesToATerminalAlone(t *testing.T) {
+	t.Parallel()
+
+	const told = "this command shows a secret, and what it writes now goes to no terminal: a\n" +
+		"file or another program may keep it. Nothing was asked, and nothing has changed. In a" +
+		" terminal\ntype this alone, with no > and no | after it:\n  cloud install trial"
+	screen := open(t, "/dev/ptmx")
+	taken, given, pipeErr := os.Pipe()
+	if pipeErr != nil {
+		t.Fatal(pipeErr)
+	}
+	kept := open(t, filepath.Join(t.TempDir(), "kept"))
+	shut, openErr := os.Open("/dev/ptmx")
+	if failure := errors.Join(openErr, shut.Close()); failure != nil {
+		t.Fatal(failure)
+	}
+	for name, test := range map[string]struct {
+		outputs   []io.Writer
+		isRefused bool
+	}{
+		"a terminal":             {[]io.Writer{screen}, false},
+		"a terminal that closed": {[]io.Writer{shut}, true},
+		"a terminal twice":       {[]io.Writer{screen, screen}, false},
+		"a pipe":                 {[]io.Writer{given}, true},
+		"a file":                 {[]io.Writer{kept}, true},
+		"nothing that is a file": {[]io.Writer{&strings.Builder{}}, true},
+		"nowhere":                {[]io.Writer{open(t, os.DevNull)}, true},
+		"a file first":           {[]io.Writer{kept, screen}, true},
+		"a pipe last":            {[]io.Writer{screen, given}, true},
+	} {
+		refusal := CheckScreen("cloud install trial", test.outputs...)
+		if (refusal != nil) != test.isRefused {
+			t.Errorf("CheckScreen() of %s = %v", name, refusal)
+		}
+		if refusal != nil && refusal.Error() != told {
+			t.Errorf("CheckScreen() of %s says %q, want %q", name, refusal, told)
+		}
+	}
+	if closeErr := errors.Join(taken.Close(), given.Close()); closeErr != nil {
+		t.Fatal(closeErr)
+	}
 }
 
 func TestChooseAsksAgainUntilTheNumberExists(t *testing.T) {
@@ -269,4 +315,21 @@ func notZero(answer string) error {
 
 func silent(context.Context, bool) error {
 	return nil
+}
+
+func open(t *testing.T, name string) *os.File {
+	t.Helper()
+
+	//nolint:gosec // The test names it.
+	file, openErr := os.OpenFile(name, os.O_RDWR|os.O_CREATE|syscall.O_NOCTTY, 0o600)
+	if openErr != nil {
+		t.Fatal(openErr)
+	}
+	t.Cleanup(func() {
+		if closeErr := file.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+
+	return file
 }

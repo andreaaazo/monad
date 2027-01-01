@@ -145,15 +145,13 @@ func (todo *job) takeHost(context.Context) error {
 	name := path.Join(hostsFolder, todo.host, hostFile)
 	_, carriedErr := fs.Stat(os.DirFS(todo.image.Data), name)
 	todo.isOfISO = carriedErr == nil
-	lacks := "\nThis ISO has no files of " + todo.host + ": those "
 	_, statErr := todo.repository.Stat(name)
 	switch {
 	case statErr == nil && todo.isOfISO:
 		return todo.person.Say("\nThe files of " + todo.host + " are those of this ISO.")
 	case statErr == nil:
-		return todo.person.Say(
-			lacks + "that an earlier command left in " + todo.paths.Working + " are used.",
-		)
+		return todo.person.Say("\nThis ISO has no files of " + todo.host + ": those that an" +
+			" earlier command left in " + todo.paths.Working + " are used.")
 	case !errors.Is(statErr, fs.ErrNotExist):
 		return statErr
 	default:
@@ -165,7 +163,9 @@ func (todo *job) takeHost(context.Context) error {
 		return errors.Join(errNoFiles, missErr)
 	}
 
-	return todo.person.Say(lacks + "of its last version are used.")
+	return todo.person.Say(
+		"\nThis ISO has no files of " + todo.host + ": those of its last version are used.",
+	)
 }
 
 // takeCarried takes the files of the host and its secrets, which the last version on the disks was
