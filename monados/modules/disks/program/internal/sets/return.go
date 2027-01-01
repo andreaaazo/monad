@@ -44,8 +44,10 @@ const (
 )
 
 var (
-	errAsked     = errors.New("no disk comes back before look --write has its answer")
-	errHeld      = errors.New("it had a place, so it may hold part of a cut copy")
+	errAsked = errors.New("no disk comes back before look --write has its answer")
+	errHeld  = errors.New("it had a place, so it may hold part of a cut copy")
+	errLater = errors.New("a newer monadOS wrote down the replace that brings it in: " +
+		"monad-disks status says what to do")
 	errNoWhole   = errors.New("no disk in use is a whole copy of its array")
 	errPending   = errors.New("the disks in use were not read yet")
 	errShort     = errors.New("it lists an array not whole, so it may hold part of a cut copy")
@@ -75,6 +77,7 @@ type returning struct {
 	read     map[string][]string
 	listed   map[string]string
 	rolls    map[string]*roll
+	later    string
 	late     []string
 	left     []leaving
 	mute     []string
@@ -128,10 +131,15 @@ func (host *Host) returning(layout *Layout, read map[string][]string) *returning
 	machine.judges, machine.layout = true, layout
 	machine.renewed = machine.replacing(layout)
 	machine.recall(layout, host.Now())
+	later := ""
+	if kept := machine.takeover(layout); kept != nil && errors.Is(kept.void, errNewer) {
+		later = kept.New
+	}
 
 	return &returning{
 		Host: host, machine: machine, aside: make(map[string]string),
-		heard: make(map[string]*witness), held: nil, listed: nil, late: nil, left: nil,
+		heard: make(map[string]*witness), held: nil, listed: nil, late: nil, later: later,
+		left: nil,
 		mute: nil, old: nil, rolls: nil, unplaced: nil, read: read, waits: false,
 	}
 }
@@ -188,7 +196,8 @@ func (run *returning) back(
 		return run.enter(ctx, held)
 	case errors.Is(doubt, errPending):
 		run.old = append(run.old, held)
-	case errors.Is(doubt, errNoWhole), errors.Is(doubt, errUnwritten), errors.Is(doubt, errAsked):
+	case errors.Is(doubt, errNoWhole), errors.Is(doubt, errUnwritten), errors.Is(doubt, errAsked),
+		errors.Is(doubt, errLater):
 		run.Say(stays, doubt)
 	case errors.Is(doubt, errWrote):
 		run.aside[held.Name] = "last written " + heard.said[written]
@@ -290,6 +299,7 @@ func (run *returning) entering(ctx context.Context, held *part) bool {
 func (run *returning) every(ctx context.Context, layout *Layout, marked bool) error {
 	disks, stayed := run.doubted(layout), error(nil)
 	heard := run.ask(ctx, slices.Concat(disks...))
+	forgetErr := run.outgrows(ctx, layout, heard)
 	run.wakes(disks)
 	for _, legs := range disks {
 		if !run.tried(ctx, legs, heard) {
@@ -310,7 +320,7 @@ func (run *returning) every(ctx context.Context, layout *Layout, marked bool) er
 		run.Say(each.said, run.rescue(each.after))
 	}
 
-	return stayed
+	return errors.Join(forgetErr, stayed)
 }
 
 func (run *returning) hear(ctx context.Context, name string) *witness {
@@ -618,8 +628,9 @@ func (run *returning) ways(legs []*part) string {
 	return unopen
 }
 
-// weighs holds back a disk that could come back, while a copy of the data waits for an answer. One
-// that was entering is read even when mdadm finds no superblock on it.
+// weighs holds back a disk that could come back, while a copy of the data waits for an answer, and
+// the one that the replace of a newer version brings in. One that was entering is read even when
+// mdadm finds no superblock on it.
 func (run *returning) weighs(
 	ctx context.Context, held *part, heard answer,
 ) (doubt, failure error) {
@@ -628,13 +639,18 @@ func (run *returning) weighs(
 		return nil, heard.failure
 	}
 	doubt, failure = run.doubt(ctx, held, heard)
-	if run.waits && failure == nil && (doubt == nil || errors.Is(doubt, errPending)) {
+	switch enters := doubt == nil || errors.Is(doubt, errPending); {
+	case failure != nil, errors.Is(doubt, errWrote):
+		return doubt, failure
+	case enters && run.waits:
 		run.held = append(run.held, held.Name)
 
 		return errAsked, nil
+	case run.later == held.Disk:
+		return errLater, nil
+	default:
+		return doubt, nil
 	}
-
-	return doubt, failure
 }
 
 func (run *returning) witnesses(

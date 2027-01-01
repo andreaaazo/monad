@@ -32,7 +32,6 @@ pkgs.writeShellApplication {
     pkgs.gnugrep
     pkgs.gnupg
     pkgs.jq
-    pkgs.sbctl
     pkgs.sbsigntool
     pkgs.util-linux
   ];
