@@ -51,7 +51,7 @@ this page holds its ISO, and its own steps in its notes.
    Wi-Fi and time zone, and whether it has a battery. To install again a machine of the folder, or to repair a server, build
    `iso-<name of the host>` in place of `iso`: it holds the files of that one too.
 2. Write it on a USB stick larger than the ISO, which is erased:
-   `sudo dd if=result/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync`.
+   `sudo dd if=result/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=nocreat,fsync`.
    When the PC to install is the one with your folder, first [copy the folder](#copy-your-folder-to-a-stick) to
    another stick: this one lacks your other machines and your secrets, and the installation erases them. Once
    monadOS starts, step 3 of [Start Again on a New PC](#start-again-on-a-new-pc) brings them back.

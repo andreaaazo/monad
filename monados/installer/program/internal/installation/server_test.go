@@ -89,7 +89,7 @@ func TestInstallOfAServerWritesTheStickBeforeItErasesADisk(t *testing.T) {
 		"sfdisk --wipe=always --wipe-partitions=always " + stick,
 		"udevadm settle",
 		"blkid --cache-file /dev/null --output=device --match-token PARTUUID=" + stickNumber,
-		writeKeyRun + "of=" + stick + "-part1 iflag=fullblock conv=fsync",
+		writeKeyRun + "of=" + stick + "-part1 iflag=fullblock conv=nocreat,fsync",
 		writeKeyRun + "if=/dev/disk/by-partuuid/" + stickNumber + " iflag=direct",
 		formatServer,
 		"age-keygen -pq --output " + tried.paths.Target + "/persist/keys/age.txt",
