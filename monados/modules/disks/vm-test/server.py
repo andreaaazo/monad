@@ -267,6 +267,12 @@ def corrupted(
     ]
     for leg, (other, _) in zip(legs, reversed(legs), strict=True):
         md_leg(machine, leg, other, "/persist/r3", system)
+    answers(
+        machine,
+        UNSCRUBBED,
+        "system: whole, but /dev/disk/by-id/virtio-a and"
+        " /dev/disk/by-id/virtio-b gave blocks that did not read,",
+    )
     btrfs_leg(machine, "a", data_a)
     btrfs_leg(machine, "b", data_b)
     mend(machine, "a: fast-0", "b: fast-1")

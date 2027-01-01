@@ -30,7 +30,7 @@ in plain words what that keeps and what it loses (ADR 0130, 0136, 0138).
   last 64 MiB free (`claude_docs/code/modules/disks/server.md`). Two brands of one size differ
   by a few MiB.
 - The host file gets the result, never the rule: a later rule changes no server.
-- `partnerSize` is the whole of the fast data, to the MiB: `end` counts as `sgdisk` does.
+- The `size` of the partner is the whole of the fast data, to the MiB: `end` counts as `sgdisk` does.
 - `stick` is a new UUID each time.
 
 ## The words (`words.go`)
@@ -56,7 +56,7 @@ in plain words what that keeps and what it loses (ADR 0130, 0136, 0138).
 ## A written layout (`check.go`)
 
 - `Check` takes the layout of a `host.nix` that the owner wrote, or of an earlier run, and says which
-  disk has no room for its part, or that `partnerSize` is under the fast data: the format would
+  disk has no room for its part, or that the `size` of the partner is under the fast data: the format would
   stop on both only once the disks are wiped.
 - A disk keeps 1 GiB for data beside what the layout puts on it, 1 MiB when it waits as `none`.
 

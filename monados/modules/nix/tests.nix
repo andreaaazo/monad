@@ -4,6 +4,7 @@
 
 {
   evaluate,
+  keyed,
   lib,
   machine,
   onEachRole,
@@ -28,6 +29,8 @@ let
     hosts.web = builtins.toFile "host.nix" "{ user = \"bob\"; } # not of eve";
     people.bob = ../../tests/person.nix;
   };
+
+  said = (lib.evalModules { modules = [ ./options.nix ]; }).config.monad.nix;
 in
 {
   testKeepsEveryVersionInTheMenu = {
@@ -126,7 +129,7 @@ in
     expectedError.msg = "monad.nix keeps as many versions as the menu of GRUB shows: use GRUB";
   };
 
-  testLeavesOnlyNhToUpdateAServer = {
+  testLeavesOnlyNhToUpdateAMachine = {
     expr = onEachRole (config: {
       compares = lib.any (
         program: lib.getName program == "dix"
@@ -138,32 +141,20 @@ in
     });
     expected =
       let
-        small = [
-          "nixos-enter"
-          "nixos-install"
-          "nixos-version"
-        ];
-        server = {
-          compares = true;
+        updated = compares: {
+          inherit compares;
           nh = true;
-          tools = small;
+          tools = [
+            "nixos-enter"
+            "nixos-install"
+            "nixos-version"
+          ];
         };
       in
       {
-        inherit server;
-        cloud = server;
-        workstation = {
-          compares = false;
-          nh = true;
-          tools = lib.naturalSort (
-            small
-            ++ [
-              "nixos-build-vms"
-              "nixos-option"
-              "nixos-rebuild"
-            ]
-          );
-        };
+        cloud = updated true;
+        server = updated true;
+        workstation = updated false;
       };
   };
 
@@ -218,6 +209,7 @@ in
             after
             before
             conflicts
+            description
             preStop
             requiredBy
             restartIfChanged
@@ -249,6 +241,7 @@ in
             "shutdown.target"
           ];
           conflicts = [ "shutdown.target" ];
+          description = "Clean the store after a power cut: until it ends well, no cleanup runs and the disk fills";
           needed = [ ];
           ofTheServer = true;
           preStop = ''
@@ -267,21 +260,31 @@ in
               exit 0
             fi
             stop() {
-              nix-store --verify || true
-              echo "nothing is deleted: $1" >&2
+              printf '%s\n' "nothing is deleted: $1" "''${@:2}" >&2
               exit 1
             }
+            nix-store --dump-db >/dev/null \
+              || stop "the database of Nix does not read" "What mends it:" https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole
+            nix-store --verify || true
             for place in /persist/fast; do
               mountpoint --quiet "$place" || {
                 rmdir /run/nix-leftovers
-                stop "$place is not mounted, and may hold what keeps a path"
+                stop "$place is not mounted, and may keep a path"
               }
             done
-            {
-              echo /run/booted-system /run/current-system
-              find /nix/var/nix/gcroots /nix/var/nix/profiles -type l -lname '/nix/store/*'
-            } | xargs nix-store --query --requisites | sort --unique | xargs ls --directory >/dev/null \
-              || stop "a version of the system is not whole on the disk, or Nix does not know it. To mend it, run sudo nix-store --verify --check-contents --repair"
+            kept=$(find /nix/var/nix/profiles /nix/var/nix/gcroots -name auto -prune -o -name per-user -prune -o -type l -lname '/nix/store/*' -print) \
+              || stop "what keeps a version cannot be read"
+            lost=()
+            declare -A seen=()
+            for link in $kept /run/booted-system /run/current-system; do
+              version=$(readlink "$link")
+              [[ -z ''${seen[$version]-} ]] || continue
+              seen[$version]=$link
+              nix-store --query --requisites "$version" | xargs ls --directory >/dev/null \
+                || lost+=("$link")
+            done
+            ((''${#lost[@]} == 0)) \
+              || stop "not whole on the disk, or unknown to Nix" "''${lost[@]}" "What mends it:" https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole
             nix-store --gc --quiet --option keep-derivations false
             nix-store --verify
           '';
@@ -300,6 +303,25 @@ in
         cloud = server;
         workstation = null;
       };
+  };
+
+  testFindsInTheReadmeWhatMendsAVersionThatIsNotWhole = {
+    expr =
+      let
+        steps = lib.last (
+          lib.splitString "\n### A Version That Is Not Whole\n" (
+            builtins.readFile ../../README.md
+          )
+        );
+      in
+      lib.filter (command: !lib.hasInfix "`${command}`" steps) [
+        "sudo mv /nix/var/nix/db /nix/var/nix/db-broken"
+        "sudo nix-store --verify --check-contents --repair"
+        "sudo rm -r /nix/var/nix/db-broken"
+        "sudo systemctl reboot"
+        "sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations <n>"
+      ];
+    expected = [ ];
   };
 
   testCleansEachWeekOnlyOnceTheLeftoversOfACutAreGone = {
@@ -349,29 +371,25 @@ in
       (machine {
         settings.monad.nix = {
           enable = lib.mkForce false;
-          leftovers = false;
+          leftovers = lib.mkForce false;
         };
       }).config.systemd.services
         ? nix-leftovers;
     expected = false;
   };
 
-  testKeepsTheSourcesApartFromTheTools = {
-    expr =
-      map
-        (
-          nix:
-          (machine { settings.monad = { inherit nix; }; })
-          .config.nix.registry.nixpkgs.to.type
-        )
-        [
-          { tools = false; }
-          { sources = false; }
-        ];
-    expected = [
-      "path"
-      "tarball"
-    ];
+  testRefusesAServerOfNixpkgsWithNoCommit = {
+    expr = evaluate {
+      host = import ../../tests/server.nix;
+      person = keyed;
+      settings.system.nixos.revision = lib.mkForce null;
+    };
+    expectedError.msg = "monad.nix leads nixpkgs#.* to its commit on GitHub, and this nixpkgs has none";
+  };
+
+  testTakesAWorkstationOfNixpkgsWithNoCommit = {
+    expr = evaluate { settings.system.nixos.revision = lib.mkForce null; };
+    expected = "derivation";
   };
 
   testLeavesTheRegistryOfNixosWithoutTheSlice = {
@@ -379,52 +397,31 @@ in
       (machine {
         settings.monad.nix = {
           enable = lib.mkForce false;
-          sources = false;
+          folder = lib.mkForce false;
         };
       }).config.nix.registry.nixpkgs.to.type;
     expected = "path";
   };
 
-  testTakesOnlyAWholeCommitAndItsHash = {
+  testTakesOnlyAWholeHash = {
     expr =
       let
-        inherit ((machine { }).options.monad.nix) nixpkgs;
-
-        accepts = option: lib.filter option.type.check;
-
         letters = number: lib.strings.replicate number "a";
       in
-      {
-        narHash = accepts nixpkgs.narHash [
-          ""
-          "sha256-${letters 42}="
-          "sha256-${letters 43}="
-          "sha256-${letters 44}="
-          "sha512-${letters 43}="
-        ];
-        rev = accepts nixpkgs.rev [
-          ""
-          "nixos-unstable"
-          (letters 39)
-          (letters 40)
-          (letters 41)
-          (lib.toUpper (letters 40))
-        ];
-      };
-    expected = {
-      narHash = [ "sha256-${lib.strings.replicate 43 "a"}=" ];
-      rev = [ (lib.strings.replicate 40 "a") ];
-    };
+      lib.filter (machine { }).options.monad.nix.nixpkgs.narHash.type.check [
+        ""
+        "sha256-${letters 42}="
+        "sha256-${letters 43}="
+        "sha256-${letters 44}="
+        "sha512-${letters 43}="
+      ];
+    expected = [ "sha256-${lib.strings.replicate 43 "a"}=" ];
   };
 
   testLeavesTheCommandsOfNixosWithoutTheSlice = {
     expr =
-      (machine {
-        settings.monad.nix = {
-          enable = lib.mkForce false;
-          tools = false;
-        };
-      }).config.system.tools.nixos-rebuild.enable;
+      (machine { settings.monad.nix.enable = lib.mkForce false; })
+      .config.system.tools.nixos-rebuild.enable;
     expected = true;
   };
 
@@ -555,8 +552,17 @@ in
   };
 
   testNeedsEveryRoleToSayWhichFieldsItReads = {
-    expr =
-      (lib.evalModules { modules = [ ./options.nix ]; }).config.monad.nix.part.fields;
+    expr = said.part.fields;
     expectedError.msg = "monad.nix.part.fields' was accessed but has no value defined";
+  };
+
+  testNeedsEveryRoleToSayWhetherItsFolderIsWhole = {
+    expr = said.folder;
+    expectedError.msg = "monad.nix.folder' was accessed but has no value defined";
+  };
+
+  testNeedsEveryRoleToSayWhetherItKeepsTheLeftovers = {
+    expr = said.leftovers;
+    expectedError.msg = "monad.nix.leftovers' was accessed but has no value defined";
   };
 }
