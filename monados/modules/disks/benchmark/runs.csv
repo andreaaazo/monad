@@ -1,49 +1,49 @@
-table,measure,limit from
-One NVMe,programs space,its smallest gain
-One NVMe,programs written,the runs of 2026
-One NVMe,programs read,the runs of 2026
-One NVMe,large write,the runs of 2026
-One NVMe,large read,the runs of 2026
-One NVMe,write cpu,the runs of 2026
-One NVMe,read cpu,the runs of 2026
-One NVMe,random read,the runs of 2026
-One NVMe,random write,the runs of 2026
-One NVMe,latency,the runs of 2026
-One NVMe,synced write,the runs of 2026
-"Two NVMe, the system",programs space,its smallest gain
-"Two NVMe, the system",programs written,the runs of 2026
-"Two NVMe, the system",programs read,the runs of 2026
-"Two NVMe, the system",large write,the runs of 2026
-"Two NVMe, the system",large read,the runs of 2026
-"Two NVMe, the system",write cpu,the runs of 2026
-"Two NVMe, the system",read cpu,the runs of 2026
-"Two NVMe, the system",random read,the runs of 2026
-"Two NVMe, the system",random write,none: no run yet
-"Two NVMe, the system",latency,the runs of 2026
-"Two NVMe, the system",synced write,the runs of 2026
-"Two NVMe, the fast data",large write,none: no run yet
-"Two NVMe, the fast data",large read,the runs of 2026
-"Two NVMe, the fast data",write cpu,its smallest gain
-"Two NVMe, the fast data",read cpu,the runs of 2026
-"Two NVMe, the fast data",random read,none: no run yet
-"Two NVMe, the fast data",random write,none: no run yet
-"Two NVMe, the fast data",latency,none: no run yet
-"Two NVMe, the fast data",synced write,none: no run yet
-"One NVMe and its partner, an HDD",programs space,its smallest gain
-"One NVMe and its partner, an HDD",programs written,the runs of 2026
-"One NVMe and its partner, an HDD",programs read,the runs of 2026
-"One NVMe and its partner, an HDD",large write,the runs of 2026
-"One NVMe and its partner, an HDD",large read,the runs of 2026
-"One NVMe and its partner, an HDD",write cpu,the runs of 2026
-"One NVMe and its partner, an HDD",read cpu,the runs of 2026
-"One NVMe and its partner, an HDD",random read,the runs of 2026
-"One NVMe and its partner, an HDD",random write,none: no run yet
-"One NVMe and its partner, an HDD",latency,the runs of 2026
-"One NVMe and its partner, an HDD",synced write,none: no run yet
-"Three HDDs, the large data",large write,the runs of 2026
-"Three HDDs, the large data",large read,none: no run yet
-"Three HDDs, the large data",write cpu,the runs of 2026
-"Three HDDs, the large data",read cpu,the runs of 2026
-"Three HDDs, the large data",random write,none: no run yet
-"Three HDDs, the large data",latency,none: no run yet
-"Three HDDs, the large data",synced write,none: no run yet
+table,measure,limit from,3716eed7.1 25-17 AMD EPYC 9V74 80-Core Processor plain,3716eed7.1 25-17 AMD EPYC 9V74 80-Core Processor monados,3716eed7.2 25-1 AMD EPYC 7763 64-Core Processor plain,3716eed7.2 25-1 AMD EPYC 7763 64-Core Processor monados,3716eed7.3 25-1 AMD EPYC 7763 64-Core Processor plain,3716eed7.3 25-1 AMD EPYC 7763 64-Core Processor monados,3716eed7.4 25-1 AMD EPYC 7763 64-Core Processor plain,3716eed7.4 25-1 AMD EPYC 7763 64-Core Processor monados,3716eed7.5 25-17 AMD EPYC 9V74 80-Core Processor plain,3716eed7.5 25-17 AMD EPYC 9V74 80-Core Processor monados,3716eed7.6 6-173 Intel(R) Xeon(R) 6975P-C plain,3716eed7.6 6-173 Intel(R) Xeon(R) 6975P-C monados,3716eed7.7 26-2 AMD EPYC 9V45 96-Core Processor plain,3716eed7.7 26-2 AMD EPYC 9V45 96-Core Processor monados,3716eed7.8 25-1 AMD EPYC 7763 64-Core Processor plain,3716eed7.8 25-1 AMD EPYC 7763 64-Core Processor monados,3716eed7.9 25-1 AMD EPYC 7763 64-Core Processor plain,3716eed7.9 25-1 AMD EPYC 7763 64-Core Processor monados,3716eed7.10 6-173 Intel(R) Xeon(R) 6975P-C plain,3716eed7.10 6-173 Intel(R) Xeon(R) 6975P-C monados,3716eed7.11 6-173 Intel(R) Xeon(R) 6973P-C plain,3716eed7.11 6-173 Intel(R) Xeon(R) 6973P-C monados,3716eed7.12 25-17 AMD EPYC 9V74 80-Core Processor plain,3716eed7.12 25-17 AMD EPYC 9V74 80-Core Processor monados
+One NVMe,programs space,its smallest gain,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6
+One NVMe,programs written,the first five runs,667.2,428.1,541.8,384.9,533.2,377.1,523.6,369.7,606.8,437.7,1056,626.9,701.9,519.6,542.9,375.2,537.4,374.1,1067,648,771.4,520.1,657.2,422.6
+One NVMe,programs read,the first five runs,1695,1124,1341,1004,1429,1021,1422,1037,1869,1268,1920,1539,1834,1402,1448,1091,1470,1004,1856,1540,951.1,926.4,1734,1256
+One NVMe,large write,the first five runs,756,604.7,577.8,512.3,556.95,505.85,549.5,501.65,756.85,639.15,1311,1021,734.15,636.75,564.2,501.95,575.75,528.15,1312,993.95,1072,772.7,745.65,600.35
+One NVMe,large read,the first five runs,1615,1422,945.5,888.9,923.4,885.8,911.8,873,1531,1428,1739,1848,1812,1580,942,888.9,925,873.7,1718,1744,953.4,1075,1563,1436
+One NVMe,write cpu,the first five runs,2.385,3.05,3.26,3.52,3.285,3.58,3.28,3.56,2.405,2.865,1.595,2.025,2.51,2.81,3.33,3.625,3.265,3.575,1.625,2.115,2.01,2.76,2.475,3.095
+One NVMe,read cpu,the first five runs,1.39,1.48,2.23,2.11,2.28,2.18,2.26,2.18,1.43,1.44,1.06,1.19,1.33,1.19,2.24,2.14,2.26,2.11,1.07,1.21,1.75,1.93,1.46,1.5
+One NVMe,random read,a decision,68710,42930,50500,32250,49770,32200,48240,31980,67670,46850,77040,83000,82260,51170,48270,32770,49650,32650,75570,82460,65090,68200,62430,44430
+One NVMe,random write,a decision,10240,8442,7194,6255,7225,6365,6999,6305,10360,9241,11830,10240,10980,9801,7220,6413,7407,6456,11130,10810,11540,10670,9753,8390
+One NVMe,latency,the first five runs,40.19,48.9,57.09,70.14,57.09,70.14,56.06,71.17,39.17,47.36,40.19,46.34,39.17,44.29,56.58,71.17,55.55,70.14,43.26,43.78,36.1,38.66,41.22,50.43
+One NVMe,synced write,a decision,1687,1302,1242,1018,1268,1033,1264,1022,1742,1358,2470,1832,1783,1442,1285,1012,1297,1046,2435,1840,2299,1502,1654,1284
+"Two NVMe, the system",programs space,its smallest gain,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6
+"Two NVMe, the system",programs written,the first five runs,591,408.2,501.2,354.8,493.2,341.4,487.8,337.9,624.7,430.3,952.2,574.6,623.5,431,495.9,343.2,504.2,347.5,912,578.4,643.2,444.1,570.7,376.7
+"Two NVMe, the system",programs read,the first five runs,1607,1328,1410,1037,1375,952.4,1265,1087,1634,1347,1888,1626,1656,1547,1380,1085,1418,1093,1844,1610,1167,927,1513,1241
+"Two NVMe, the system",large write,the first five runs,793.05,562,594.2,462.65,599.9,470.6,593.15,459.45,823.2,584.75,1326.5,861,782.45,577.3,606.65,464.8,596.4,476.8,1267,844.9,882.4,599.15,762.55,552.6
+"Two NVMe, the system",large read,a decision,1510,1515,913.5,907,877.5,884.3,901.4,892,1515,1420,1707,2008,1644,1676,896.7,892,910.2,903,1673,1969,1014,1127,1455,1428
+"Two NVMe, the system",write cpu,the first five runs,2.86,4.09,3.685,4.785,3.755,4.81,3.685,4.995,2.695,3.94,1.945,2.93,2.895,3.945,3.725,4.825,3.7,4.755,2.02,3.05,2.68,4.25,2.965,4.16
+"Two NVMe, the system",read cpu,a decision,1.44,1.37,2.27,2.08,2.33,2.2,2.32,2.18,1.44,1.42,1.09,1.18,1.38,1.24,2.32,2.14,2.29,2.12,1.09,1.21,1.71,1.84,1.52,1.47
+"Two NVMe, the system",random read,a decision,59350,45990,46900,30750,43370,30510,46910,30280,63760,46150,74820,82730,63460,49050,47200,30720,42570,30510,74480,81120,67500,67580,56350,43500
+"Two NVMe, the system",random write,"none: no loss at the median, nor 10% on a processor",8883,9884,6551,6755,6570,6232,6244,6258,9285,9840,10650,11250,9178,10050,6545,6263,6660,6936,10650,10750,10560,11220,8738,9100
+"Two NVMe, the system",latency,the first five runs,42.24,47.87,59.14,71.17,57.6,70.14,59.14,70.14,40.7,47.87,41.22,45.82,41.22,46.34,59.14,69.12,59.65,70.14,42.75,46.34,36.61,38.66,42.75,51.46
+"Two NVMe, the system",synced write,the first five runs,1623,1063,1230,839.6,1238,834.5,1226,810.8,1684,1086,2356,1387,1742,1112,1243,807.5,1259,848.5,2311,1359,2089,1062,1532,1035
+"Two NVMe, the fast data",large write,"none: no loss at the median, nor 10% on a processor",645.65,679.95,500.75,546.9,497.8,534.7,485.05,543.75,667.3,690.7,1099,1055.5,645.2,661.05,490.35,543.55,502.35,561.35,1058.5,1042,855.9,880.45,622.7,645.65
+"Two NVMe, the fast data",large read,the first five runs,1595,1561,943.8,943.8,907,911.8,925.9,925.9,1522,1432,1753,1704,1862,1638,927.5,918.4,932.6,943.8,1710,1670,677.7,930.9,1561,1513
+"Two NVMe, the fast data",write cpu,its smallest gain,3.535,2.94,4.765,3.535,4.895,3.565,4.93,3.545,3.525,2.95,2.55,2.315,3.615,2.89,4.875,3.51,4.78,3.5,2.565,2.365,3.295,2.835,3.845,3.105
+"Two NVMe, the fast data",read cpu,a decision,1.4,1.11,2.22,1.67,2.28,1.73,2.29,1.73,1.43,1.17,1.06,1,1.32,0.97,2.27,1.71,2.27,1.67,1.07,1.01,2.5,1.67,1.45,1.16
+"Two NVMe, the fast data",random read,a decision,68080,63560,51520,45180,50860,46770,51340,45200,69060,63520,78270,77560,83180,77620,49320,46300,48180,45190,74430,76430,66380,63710,61580,60690
+"Two NVMe, the fast data",random write,"none: no loss at the median, nor 10% on a processor",8567,8419,6095,5971,6041,6118,5734,6014,8660,8866,9680,9516,9135,9266,6013,6083,6122,6153,9190,9404,9779,9289,7872,8132
+"Two NVMe, the fast data",latency,"none: no loss at the median, nor 10% on a processor",39.68,38.14,54.53,53.5,56.58,53.5,57.09,54.53,38.66,38.14,40.19,41.22,39.17,38.14,56.06,53.5,52.99,54.02,42.75,41.22,36.61,35.07,42.24,39.68
+"Two NVMe, the fast data",synced write,"none: no loss at the median, nor 10% on a processor",1607,1687,1224,1269,1218,1295,1211,1269,1697,1760,2268,2323,1722,1736,1232,1289,1224,1284,2203,2286,2233,2359,1532,1591
+"One NVMe and its partner, an HDD",programs space,its smallest gain,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6,411.3,275.6
+"One NVMe and its partner, an HDD",programs written,a decision,60.01,51.46,113.1,53.33,107.6,62.72,110.4,52.31,84.98,46.67,126.7,68.96,87.62,48.58,106.9,58.04,109,54.27,129.7,60,92.22,59.65,79.75,47.43
+"One NVMe and its partner, an HDD",programs read,the first five runs,1581,1157,1341,1032,1295,1070,1325,1079,1633,1325,1876,1587,1645,1453,1328,1031,1364,1114,1851,1533,954.5,1015,1631,1219
+"One NVMe and its partner, an HDD",large write,the first five runs,147.4,49.76,143.2,54.98,144.1,44.81,142,63.11,146.4,56.66,147.9,66.39,141.7,44.12,143.4,52.92,139.3,61.16,154.8,56.38,148,53.55,145.1,67.84
+"One NVMe and its partner, an HDD",large read,a decision,1407,1480,904.6,933.5,887.3,910.2,904.6,920.9,1508,1486,1649,1756,1610,1636,899,914.3,912.7,911,1628,1858,1017,1199,1422,1418
+"One NVMe and its partner, an HDD",write cpu,the first five runs,2.41,3.98,3.11,4.26,2.93,4.65,2.94,4.43,2.12,3.52,1.69,2.96,2.46,3.64,3.23,4.34,3.19,4.32,1.71,3.05,4.29,7.19,2.28,3.73
+"One NVMe and its partner, an HDD",read cpu,the first five runs,1.11,1.43,1.66,2.11,1.69,2.12,1.67,2.08,1.04,1.41,0.96,1.21,0.99,1.22,1.69,2.1,1.65,2.06,0.96,1.22,1.51,1.68,1.11,1.45
+"One NVMe and its partner, an HDD",random read,the first five runs,57060,45850,40540,32570,42110,31880,41940,33580,55970,47590,74650,81930,62800,50530,44340,33350,43100,32670,75380,83420,72850,76060,54070,44790
+"One NVMe and its partner, an HDD",random write,"none: no loss at the median, nor 10% on a processor",122.8,9450,122.3,6668,122.3,6777,122.3,6762,122.5,9629,122.5,10600,122.3,10150,122.3,6630,122.3,6818,122.5,10530,122.5,9915,122.5,9118
+"One NVMe and its partner, an HDD",latency,the first five runs,38.14,48.9,54.53,70.14,54.53,71.17,54.02,71.17,37.12,47.87,38.66,43.26,37.63,45.31,54.02,69.12,54.53,71.17,37.63,46.85,34.05,39.17,39.68,50.94
+"One NVMe and its partner, an HDD",synced write,"none: no loss at the median, nor 10% on a processor",27.74,43.14,26.43,42.38,27.18,44.23,26.49,42.98,27.32,42.53,27.13,42.98,28.74,43.16,26.43,43.92,26.95,43.24,26.79,42.63,24.12,41.14,27.07,42.8
+"Three HDDs, the large data",large write,the first five runs,93.38,85.82,94.59,66.54,100.2,84.45,96.38,86.48,99.9,70.63,153.7,142.7,90.89,67.57,100.3,101.7,85.94,83.97,139.9,99.27,91.27,87.27,112.6,82.53
+"Three HDDs, the large data",large read,"none: no loss at the median, nor 10% on a processor",185.5,204.3,194.6,204.2,201.1,204.2,200.4,198.7,195.3,201.2,204,201.9,200.6,193,198.6,204.2,202.9,202.8,199.8,194.5,191.1,190.3,195.5,198.9
+"Three HDDs, the large data",write cpu,the first five runs,2.6,2.81,3.19,3.76,3.26,3.37,3.17,3.47,2.49,2.93,1.96,2.05,2.56,2.62,3.22,3.56,3.4,3.26,2.03,2.16,7.86,8.37,2.85,3.03
+"Three HDDs, the large data",read cpu,a decision,0.88,1.31,1.54,1.59,1.55,1.72,1.53,1.89,0.89,0.98,0.94,0.91,0.78,1.06,1.55,1.38,1.33,1.41,0.89,0.99,2,2.11,0.94,0.9
+"Three HDDs, the large data",random write,"none: no loss at the median, nor 10% on a processor",123,122.8,123,122.8,123,122.8,122.8,122.8,123,123,123,117.6,122.8,122.8,122.8,122.8,123,123,122.8,121.1,123,122.7,123,123
+"Three HDDs, the large data",latency,"none: no loss at the median, nor 10% on a processor",8028,8028,8028,8028,8028,8028,8028,8028,8028,8028,8159,8094,8028,8028,8028,8028,8028,8028,8159,8094,8028,8028,8028,8028
+"Three HDDs, the large data",synced write,a decision,40.15,39.65,40.15,39.4,40.23,39.9,40.23,39.73,39.74,39.9,40.98,40.9,39.9,40.23,40.15,39.89,39.73,39.99,40.99,40.98,33.41,31.82,40.23,39.98

@@ -186,7 +186,7 @@ What the layouts share, and the one of a workstation. Its parts:
   recovery one, always argon2. QEMU skips flushes: synced writes alone choose nothing.
 - It fails on programs not compressed, on the fast data no longer written with less CPU, or on a loss off or past its
   limit twice in three measures: that of `OWN_LIMITS` for its generation, else `LIMITS` (ADRs 0113, 0119, 0121).
-  `OWN_LIMITS` started again with that clock (ADR 0274).
+  They started again with that clock (ADR 0274).
 - A generation is `<CPU family>-<model>` of `/proc/cpuinfo`. One not in `OWN_LIMITS` is judged
   only on that space: page and log say so, and the run is neutral (ADR 0153,
   `claude_docs/topics/release.md`). It keeps the artifact `disks-server-not-judged-<generation>`.

@@ -539,7 +539,7 @@ neither `stable` nor the issue of a red. At the third, an issue lists the runs:
 2. Take the `run.json` of the first three that have, in `versions`, the `measures` of the last one, as
    another measured otherwise: `gh run download <run> --name <artifact of the issue>`.
 3. Give each two columns in `runs.csv`, `<8 digits of the commit> <CPU family>-<model>
-   <processor> plain` and `… monados`, with the medians of the samples of Plain NixOS and of
+   <processor> plain` and `… monados`, with `.<pair>` after the digits when a commit has several, and the medians of the samples of Plain NixOS and of
    monados.
 4. `task test:unit` then prints the line to add to `OWN_LIMITS` of `limits.py`, beside that file.
 5. Open a pull request that closes the issue.
