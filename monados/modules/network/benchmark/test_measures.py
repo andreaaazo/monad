@@ -123,6 +123,24 @@ class LostEffectsTest(unittest.TestCase):
                 ),
             ),
             (
+                "next_names",
+                60.0,
+                60.1,
+                (
+                    "Name looked up right after another, median: "
+                    "60.1 ms, limit 60 ms"
+                ),
+            ),
+            (
+                "clocks",
+                11.0,
+                11.1,
+                (
+                    "Clock one hour ahead, right after, median: "
+                    "11.1 s, limit 11 s"
+                ),
+            ),
+            (
                 "uploads",
                 250.0,
                 249.96,

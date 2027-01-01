@@ -1,0 +1,128 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set timeout 60
+lassign $argv commands old new recovers
+set file [open $commands]
+lassign [split [read $file] "\n"] draws lists tries renews changes adds
+
+set well "Command successful."
+set refused "Command failed"
+
+proc fails {why} {
+  puts "\nthe passphrase of the disks: $why"
+  exit 1
+}
+
+proc answers {word} {
+  while {![regexp -- {-echo\M} [exec stty --all --file=$::spawn_out(slave,name)]]} {
+    after 10
+  }
+  send -- "$word\r"
+}
+
+proc types {line words} {
+  send -- "$line\r"
+  expect {
+    -ex "$line\r\n" {}
+    timeout { fails "the terminal does not take: $line" }
+  }
+  set said ""
+  expect {
+    -re {^(.*)ready> $} { append said $expect_out(1,string) }
+    -re {^(.*\n)?[^\n]*Please enter [^\n]*: $} {
+      append said $expect_out(buffer)
+      exp_continue
+    }
+    -re {^.*(: |echo\) )$} {
+      append said $expect_out(buffer)
+      if {![llength $words]} { fails "it asks once more: $line" }
+      set words [lassign $words word]
+      answers $word
+      exp_continue
+    }
+    timeout { fails "it does not end: $line" }
+    eof { fails "the terminal closed at: $line" }
+  }
+  if {[llength $words]} { fails "it does not ask for each word: $line" }
+  return [string map {\r ""} $said]
+}
+
+proc ends {line disk words wanted when} {
+  set said [types [string map [list <disk> $disk] $line] $words]
+  if {[string first $wanted [lindex [split [string trim $said] "\n"] end]] != 0} {
+    fails "$when, $disk does not say: $wanted"
+  }
+  return $said
+}
+
+proc opens {disk word when} {
+  exec printf %s $word >word
+  if {[catch { exec cryptsetup open --test-passphrase --key-file word $disk }]} {
+    fails "$when, $disk does not open with the word that it had"
+  }
+}
+
+spawn -noecho env SYSTEMD_ASK_PASSWORD_KEYRING_TYPE=process TERM=dumb \
+  {PS1=ready> } bash --noediting --norc
+expect -re {ready> $}
+set drawn [string trim [types $draws {}]]
+if {$new eq ""} { set new $drawn }
+set disks [split [string trim [types $lists {}]] "\n"]
+
+proc renews {disk word when} {
+  set said [ends $::renews $disk [list $word] "Wiped slot" $when]
+  if {![regexp {(?:[cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}} $said key]} {
+    fails "$disk shows no recovery key"
+  }
+  return $key
+}
+
+proc slips {disk key} {
+  global adds changes new old refused tries well
+  file copy -force $disk another-way
+  ends $changes another-way [list $key $new $new] $well "with the recovery key as the old one"
+  ends $tries another-way [list $new] $well "then from the paper"
+  ends $tries another-way [list $old] $well "so the old one"
+  ends $changes another-way [list $old $new $new] $well "then with the old one"
+  ends $tries another-way [list $old] $refused "then the old one"
+  ends $tries another-way [list [renews another-way $new "at last"]] $well "with a new recovery key"
+  opens another-way $new "after that recovery key"
+
+  file copy -force $disk another-way
+  ends $changes another-way [list $old "$new, unknown" "$new, unknown"] $well "with an unknown word"
+  ends $tries another-way [list $new] $refused "then from the paper"
+  types [string map {<disk> another-way} $adds] [list $key $new $new]
+  ends $tries another-way [list $new] $well "after the recovery key let it in"
+  opens another-way $key "with its recovery key"
+}
+
+foreach disk $disks {
+  if {$recovers} {
+    if {![file exists $disk.recovery]} { fails "$disk is listed, and is no locked disk" }
+    set file [open $disk.recovery]
+    ends $tries $disk [list [read $file]] $well "with its recovery key"
+    renews $disk $old "the first time"
+    set key [renews $disk $old "once more"]
+    ends $tries $disk [list "$key, misread"] $refused "with a misread recovery key"
+    ends $tries $disk [list $key] $well "with the new recovery key"
+    slips $disk $key
+  }
+  ends $changes $disk [list "$old, mistyped"] $refused "with another old one"
+  ends $changes $disk [list $old $new "$new, mistyped"] $refused "with two new ones"
+  opens $disk $old "after two slips"
+  ends $changes $disk [list $old $new $new] $well "with each word right"
+  ends $changes $disk [list $old] $refused "a second time"
+  ends $changes $disk [list $new "$new, misread" "$new, misread"] $well "with a misread paper"
+  ends $tries $disk [list $new] $refused "with what is on the paper"
+  ends $changes $disk [list "$new, misread" $new $new] $well "with what was typed as the old one"
+  ends $tries $disk [list $new] $well "from the paper"
+  ends $tries $disk [list $old] $refused "at the end, the old one"
+}
+
+foreach {name value} [list drawn $drawn new $new listed [join $disks "\n"]] {
+  set file [open $name w]
+  puts -nonewline $file $value
+  close $file
+}

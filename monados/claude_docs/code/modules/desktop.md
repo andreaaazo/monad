@@ -25,7 +25,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The slice holds only what the system must do (the user decided). What belongs to the
   person goes to the home slice (`claude_docs/code/modules/home.md`). The keys and the look
   are still those of the example of Hyprland: `SUPER+Q` opens kitty, `SUPER+M` exits.
-- The login of the first console is the desktop, which the home runs, and ends with it (ADR 0173).
+- The login of the first console is the desktop, which the home runs and the slice asserts, and ends
+  with it (ADR 0173). Started by a login manager, it would assert that instead.
 - `programs.hyprland` is the module of NixOS, with Hyprland 0.57.2. It brings two portals: Hyprland's, to share the screen, and the GTK one, to choose a file.
 - `portal.nix` leaves the wallpapers out of the GTK portal, and with them gnome-desktop, GTK 4 and
   a voice, 175 MiB (measured): no program sets the wallpaper through it. The machine compiles it when
@@ -39,7 +40,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   file; a flag Meson no longer knows stops the build, `Unknown option` (trial).
 - `extras.nix` took vader from 4034 MiB to 3112, against 2514 without a desktop
   (measured):
-  - the 8 font packages of NixOS (`fonts/packages.nix`). The person sees the font of the
+  - the fonts of NixOS (`fonts/packages.nix`). The person sees the font of the
     home alone (ADR 0064); DejaVu Sans, inside fontconfig, stays the last resort of `root`;
   - the speech synthesis (`speechd`);
   - Xwayland, the X server for old programs. Without the program Hyprland does not start
@@ -62,7 +63,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Setting | When |
 | --- | --- |
 | `programs.hyprland.withUWSM` | to limit the memory or the CPU of each program |
-| `programs.xwayland.enable = true` | a current program that still needs X11, such as Steam: to look at again with the games |
+| `programs.xwayland.enable = true` | a current program that still needs X11, such as Steam |
 
 ## Rejected
 
@@ -70,12 +71,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | One slice for each window manager | two could be on at once; the type of `monad.desktop.compositor` allows one |
 | Hyprland built without X11 (`programs.hyprland.xwayland.enable = false`) | another build, compiled at every update; without the Xwayland program it starts none anyway |
-| Hyprland from its own flake | the development version, with a lock and a cache of its own |
+| Hyprland from its own flake | the development version, with its own lock and cache |
 | Only the package of Hyprland, without the module of NixOS | no portals, so no shared screen |
 
 ## Open points
 
-- Not tested: real hardware, NVIDIA, more monitors; of a shared screen, the window that picks it.
+- Not tested: real hardware, NVIDIA, more monitors; the window that picks a shared screen.
 - A shared screen that stands still sends no frame until something moves (its `Screencopy.cpp`).
 - There is no lock of the screen (the user decided, ADR 0177).
 - A role with this slice and without the audio one still gets PipeWire, with ALSA:
