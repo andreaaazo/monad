@@ -53,6 +53,19 @@ let
       lib.attrValues machine.monad.secrets.values
     );
 
+  meetsAnother =
+    folder: name:
+    let
+      devices = folder + "/devices";
+      names = content: builtins.match ".*\"meets\": \"[^\"].*" content != null;
+    in
+    builtins.pathExists devices
+    && lib.any (file: names (lib.readFile (devices + "/${file}"))) (
+      lib.remove "${name}.json" (
+        lib.filter (lib.hasSuffix ".json") (lib.attrNames (builtins.readDir devices))
+      )
+    );
+
   mkHost =
     folder: name:
     let
@@ -73,6 +86,7 @@ let
           {
             _file = toString ./hosts.nix;
             monad = {
+              folder.others = meetsAnother folder name;
               host = {
                 inherit name;
                 facter = dir + "/facter.json";

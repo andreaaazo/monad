@@ -18,6 +18,8 @@ let
     systemd
     ;
 
+  among = (machine { settings.monad.folder.others = true; }).config;
+
   off = option: { settings.monad.${option}.enable = lib.mkForce false; };
 
   withoutStore =
@@ -72,6 +74,7 @@ in
       folder = "/persist/monad";
       host = "example";
       kept = "/nix/var/nix/profiles/system";
+      meet = null;
       meets = "/run/monad-folder-meets/key";
       person = "alice";
       run = "/run/monad-folder";
@@ -310,6 +313,83 @@ in
     };
   };
 
+  testOpensItsPortOnlyWithAnotherDevice =
+    let
+      opens = config: {
+        inherit (config.networking.firewall)
+          allowedTCPPorts
+          allowedUDPPorts
+          extraInputRules
+          ;
+        behind = lib.mapAttrs (
+          _: card: card.allowedTCPPorts
+        ) config.networking.firewall.interfaces;
+        listens =
+          lib.mapAttrs
+            (_: socket: { inherit (socket) socketConfig startLimitIntervalSec; })
+            (
+              lib.filterAttrs (
+                _: socket:
+                lib.hasInfix "51820" "${toString (socket.socketConfig.ListenStream or "")}"
+              ) config.systemd.sockets
+            );
+      };
+      closed = {
+        allowedTCPPorts = [ ];
+        allowedUDPPorts = [ ];
+        behind = { };
+        extraInputRules = "";
+        listens = { };
+      };
+    in
+    {
+      expr = {
+        alone = opens (machine { }).config;
+        among = opens among;
+      };
+      expected = {
+        alone = closed;
+        among = closed // {
+          behind.monad-folder = [ 51820 ];
+          extraInputRules = "ip6 saddr fe80::/10 udp dport 51820 socket wildcard 1 accept";
+          listens.monad-folder-hear = {
+            socketConfig = {
+              Accept = true;
+              BindIPv6Only = "ipv6-only";
+              BindToDevice = "monad-folder";
+              ListenStream = "[::]:51820";
+              MaxConnections = 8;
+              TriggerLimitIntervalSec = 0;
+            };
+            startLimitIntervalSec = 0;
+          };
+        };
+      };
+    };
+
+  testTellsTheProgramHowToMeet = {
+    expr =
+      let
+        inherit
+          (builtins.fromJSON (
+            builtins.unsafeDiscardStringContext
+              among.environment.etc."monad-folder.json".text
+          ))
+          meet
+          ;
+      in
+      meet // { gives = withoutStore meet.gives; };
+    expected = {
+      called = "/run/monad-folder-call/called.json";
+      gives = "monad-folder /etc/monad-folder.json give";
+      wire = {
+        interface = "monad-folder";
+        network = "fd6d:6f6e:6164::/64";
+        port = 51820;
+      };
+    };
+  };
+
   testMakesTheKeyThatTheOthersMeetWhereRootAloneWrites = {
     expr =
       let
@@ -343,6 +423,164 @@ in
         RequiresMountsFor = [ "/persist/keys/folder_wireguard" ];
       };
     };
+  };
+
+  testMeetsTheOthersWithTheLeastThatEachPartNeeds = {
+    expr =
+      lib.mapAttrs
+        (_: service: {
+          inherit (service)
+            requires
+            restartIfChanged
+            startLimitIntervalSec
+            wants
+            ;
+          after = lib.filter (lib.hasPrefix "monad-") service.after;
+          config = service.serviceConfig // {
+            ExecStart = withoutStore service.serviceConfig.ExecStart;
+          };
+          unit = lib.filterAttrs (
+            name: _:
+            lib.elem name [
+              "CollectMode"
+              "ConditionPathExists"
+              "RequiresMountsFor"
+            ]
+          ) service.unitConfig;
+        })
+        (
+          lib.getAttrs [
+            "monad-folder-call"
+            "monad-folder-hear@"
+            "monad-folder-visit"
+          ] among.systemd.services
+        );
+    expected =
+      let
+        common =
+          removeAttrs confined [
+            "CapabilityBoundingSet"
+            "User"
+          ]
+          // {
+            MemoryDenyWriteExecute = true;
+          };
+        person = common // {
+          CapabilityBoundingSet = [ "" ];
+          MemoryMax = "1G";
+          OOMPolicy = "continue";
+          ReadWritePaths = [ "/run/monad-folder" ];
+          StateDirectory = "monad-folder";
+          StateDirectoryMode = "0700";
+          User = "alice";
+        };
+        plain = {
+          after = [ ];
+          requires = [ ];
+          restartIfChanged = false;
+          startLimitIntervalSec = 0;
+          wants = [ ];
+        };
+      in
+      {
+        monad-folder-call = plain // {
+          config = common // {
+            AmbientCapabilities = [ "CAP_NET_ADMIN" ];
+            CapabilityBoundingSet = [ "CAP_NET_ADMIN" ];
+            ExecStart = "-monad-folder /etc/monad-folder.json call";
+            LoadCredential = "key:/persist/keys/folder_wireguard";
+            RestrictAddressFamilies = [
+              "AF_INET6"
+              "AF_NETLINK"
+              "AF_UNIX"
+            ];
+            RuntimeDirectory = "monad-folder-call";
+            RuntimeDirectoryPreserve = true;
+            TimeoutStartSec = "5min";
+            Type = "oneshot";
+            User = "monad-folder-call";
+          };
+          unit.ConditionPathExists = "/persist/keys/folder_wireguard";
+        };
+        "monad-folder-hear@" = plain // {
+          after = [ "monad-folder-key.service" ];
+          config = person // {
+            ExecStart = "-monad-folder /etc/monad-folder.json hear";
+            PrivateNetwork = true;
+            RestrictAddressFamilies = [
+              "AF_INET6"
+              "AF_UNIX"
+            ];
+            RuntimeDirectory = "monad-folder-hear/%i";
+            RuntimeDirectoryMode = "0700";
+            RuntimeMaxSec = "1h";
+            StandardError = "journal";
+            StandardInput = "socket";
+          };
+          requires = [ "monad-folder-key.service" ];
+          unit.CollectMode = "inactive-or-failed";
+        };
+        monad-folder-visit = plain // {
+          after = [
+            "monad-folder-call.service"
+            "monad-folder-hear.socket"
+            "monad-folder-key.service"
+          ];
+          config = person // {
+            ExecStart = "-monad-folder /etc/monad-folder.json visit";
+            IPAddressAllow = "fd6d:6f6e:6164::/64";
+            IPAddressDeny = "any";
+            LimitFSIZE = "256M";
+            RestrictAddressFamilies = [
+              "AF_INET6"
+              "AF_NETLINK"
+              "AF_UNIX"
+            ];
+            TimeoutStartSec = "10min";
+            Type = "oneshot";
+          };
+          unit.RequiresMountsFor = [
+            "/var/lib/monad-folder"
+            "/persist/monad"
+          ];
+          wants = [
+            "monad-folder-call.service"
+            "monad-folder-hear.socket"
+            "monad-folder-key.service"
+          ];
+        };
+      };
+  };
+
+  testVisitsWhenALookAsksAndLooksAtWhatAVisitBrought = {
+    expr = lib.mapAttrs (_: path: { inherit (path) pathConfig wantedBy; }) (
+      lib.filterAttrs (
+        name: _: lib.hasPrefix "monad-folder-" name
+      ) among.systemd.paths
+    );
+    expected = {
+      monad-folder-news = {
+        pathConfig = {
+          PathChanged = "/var/lib/monad-folder/history/refs/devices";
+          Unit = "monad-folder.service";
+        };
+        wantedBy = [ "paths.target" ];
+      };
+      monad-folder-visit = {
+        pathConfig.PathExists = "/run/monad-folder/meeting.json";
+        wantedBy = [ "paths.target" ];
+      };
+    };
+  };
+
+  testAsksForTheRulesOfNftables = {
+    expr = evaluate {
+      settings = {
+        monad.folder.others = true;
+        networking.nftables.enable = lib.mkForce false;
+      };
+    };
+    expectedError.msg = "monad.folder opens its port to the machines of a link alone";
   };
 
   testAsksForTheFolderWhole = {

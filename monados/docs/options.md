@@ -1134,6 +1134,38 @@ absolute path not in the Nix store *(read only)*
 
 
 
+## monad\.folder\.others
+
+
+
+Whether the folder holds another device that this one meets, which ` lib.machines ` reads in ` devices/ `\. The machine then opens port 51820, in UDP, to who is on a network card of its own, and a stranger there, who may even know its public key, gets no answer\. When a card finds a network it looks for the others, with five packets for each, and asks no name to anybody\. Each device takes by itself what the others signed, through WireGuard, by an SSH that gives the history and nothing else, as the person of ` monad.users `\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
+```
+
+
+
+*Example:*
+
+```nix
+true
+```
+
+*Declared by:*
+ - [modules/folder/options\.nix](../modules/folder/options.nix)
+
+
+
 ## monad\.folder\.state
 
 
@@ -2075,8 +2107,6 @@ string matching the pattern UTC|\[A-Z]\[A-Za-z_]+(/\[A-Z]\[A-Za-z_-]+)+
 
 ## monad\.host\.user
 
-
-
 Person who uses the machine, by the name of their folder in ` people/ `, which is their login name\. Before the first install, change it by renaming the folder too\. An installed machine refuses to switch to another name, with which nobody could log in\.
 
 
@@ -2090,6 +2120,8 @@ name of a folder of people/, which holds their person\.nix, written as people/lu
 
 
 ## monad\.journal\.enable
+
+
 
 Whether to enable a journal that survives a restart, of 1 GiB and 90 days at most\.
 
@@ -2235,7 +2267,7 @@ null
 
 
 
-Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall with no open port, which lets no ICMP redirect in or out\.
+Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall that opens no port but those that another slice asks for, and lets no ICMP redirect in or out\.
 
 
 

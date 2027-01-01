@@ -19,6 +19,12 @@
       defaultText = lib.literalExpression ''"''${config.monad.persistence.root}/keys/folder_ed25519"'';
       description = "Where the private key that signs the changes of this machine is, owned and readable by root alone. The machine makes it when it is missing.";
     };
+    others = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Whether the folder holds another device that this one meets, which `lib.machines` reads in `devices/`. The machine then opens port 51820, in UDP, to who is on a network card of its own, and a stranger there, who may even know its public key, gets no answer. When a card finds a network it looks for the others, with five packets for each, and asks no name to anybody. Each device takes by itself what the others signed, through WireGuard, by an SSH that gives the history and nothing else, as the person of `monad.users`.";
+      example = true;
+    };
     state = lib.mkOption {
       type = lib.types.pathWith {
         absolute = true;

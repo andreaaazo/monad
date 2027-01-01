@@ -159,7 +159,7 @@ WireGuard outside, SSH inside, each PC takes and nobody writes on another.
 | Sealed on a server; signed; in and out; one question | in: 5, 3, 6, 3 |
 | A warning | in: a line in each new terminal, only when there is something to do; what waits here for `nh os switch`, and why, is one |
 | The stick written by itself | in: when it is plugged in, for its own key: the passphrase is typed once, not at each copy |
-| What another PC has built | in, last: harmonia inside the tunnel, trusted by the keys of the workstations, which already change what each runs. A PC that is off costs 1 s with `connect-timeout = 1`, over 40 s without (measured). A server signs nothing |
+| What another PC has built | **out, measured**: 930 MiB take 20 to 31 s from cache.nixos.org, 11 s from a PC when both are on a cable, about the same with one on Wi-Fi; one seen before and now off costs 9 to 14 s and 1622 errors. Back in if Nix forgets a cache that does not answer |
 
 ### What reads a clock
 
@@ -230,7 +230,6 @@ until its clock is right, but can be called. The order of changes, the two looks
 | A unit with `CAP_NET_ADMIN` | to call | its input is keys, checked | Go |
 | sshd in the tunnel, as the person | to give the history | a device put out: refused | VM |
 | An account on each server, SFTP alone | the meeting point | it deletes: the others write again; it fills the disk: put out | VM |
-| A key of a workstation trusted for builds | the last extra | none that it had not | VM |
 
 Not held: a program that runs as the owner can ask the agent to sign, so let in a device, from that PC while it runs. Before, it changed
 that PC alone. Every terminal says it, and `put-out` takes it back. `/security-analizza` after increment 3.
@@ -260,9 +259,9 @@ Data: the folder, with `devices/`. Fixed: the rest.
 | 3 | A server carries it sealed; ADR 0236 | `modules/folder/`, `modules/nix/part.nix`, `roles/base.nix`, `cmd/cloud` | 2 |
 | 4 | A device in, a device out; ADR 0238 | `modules/folder/`, `scripts/secrets/`, `installer/README.md` | 2; the servers of "out", 3 |
 | 5 | The choices of another machine; ADR 0237 | started | - |
-| 8 | What another PC has built; ADR 0240 | `modules/folder/`, `modules/nix/` | 2 |
+| 8 | What another PC has built: **out, measured**, with no code and no ADR | - | - |
 
-- In parallel: 5 now; 6, 7 and 2 once the files of 1 stand, 2 merged after both; then 3, 4 and 8.
+- In parallel: 5 now; 6, 7 and 2 once the files of 1 stand, 2 merged after both; then 3 and 4.
 - ADR 0234 wins on: 0194, "no Git repository" and "the data on one device"; 0195, the whole "on no server" ("Solo i suoi file +
   chiavetta", 16:25 UTC; then "la trasportano senza poterla leggere", 19:32); 0196, "one device writes". 0236 on 0085, whose reason was the
   public repository.
@@ -329,4 +328,4 @@ Asked of `manager-monados`; all as recommended:
   1.4.0; nh 4.5.2, its crates; wireguard-tools 1.0.20260223; Linux 7.0 `drivers/net/wireguard/`.
 - With curl: git-remote-gcrypt 1.5, jj 0.48.0, colmena 0.6.0, their docs at the tag; Syncthing, Radicle, clan, at `main`.
 - Trials of today, a prototype in network namespaces on Linux 7.3.11, Nix 2.34.4: not in a virtual machine, nor on the kernel of monadOS.
-- Not verified: a real Wi-Fi, sshd in the sandbox of systemd, harmonia.
+- Not verified: a real Wi-Fi, sshd in the sandbox of systemd.

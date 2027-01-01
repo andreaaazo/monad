@@ -87,6 +87,39 @@ this PC enters it once `nh os switch` keeps it, one for another machine after a 
 `/persist/monad`: `git log --oneline` lists the changes, each after its `<change>`, and the machine that made each is
 in `git log`. To go back, type `git restore --source=<change> .` there, then `nh os switch`.
 
+Two workstations keep that folder alike by themselves, on the same network or by one cable between them, once
+the older lets the newer in. Build the ISO of the newer on the older, in `/persist/monad`. Two minutes after its
+first start:
+
+1. On the newer, copy its public keys to a USB stick with a file system, not the one of the ISO, then show them:
+
+   ```bash
+   sudo mount --mkdir /dev/disk/by-id/usb-<name>-part1 /mnt && sudo cp /persist/monad/devices/<newer>.json /mnt && sudo umount /mnt
+   ```
+
+   ```bash
+   cat /persist/monad/devices/<newer>.json
+   ```
+
+2. On the older, take them, and go on only when they are the ones that the newer shows:
+
+   ```bash
+   sudo mount --mkdir --options ro /dev/disk/by-id/usb-<name>-part1 /mnt && cp /mnt/<newer>.json /persist/monad/devices/ && sudo umount /mnt
+   ```
+
+   ```bash
+   cat /persist/monad/devices/<newer>.json
+   ```
+
+3. There too, let it in:
+
+   ```bash
+   cd /persist/monad && git add --force devices/<newer>.json && git commit --message "<newer> is mine" && nh os switch
+   ```
+
+From then on a change goes to the other within two minutes: one for the PC where you write it once its `nh os switch`
+is done.
+
 A person lives once in `people/<name>/`, for all their machines, and `<name>` is their login
 name. For their next machine build a new ISO: it offers what their other machines chose, as the
 sound, the keyboard and the time zone, to take at once; an older one asks who they are again. To
