@@ -52,6 +52,15 @@
   equal "a version nobody may refuse" "$(hooked 1)" "0 v3 is written"
 
   disks
+  flock --no-fork roots sleep infinity &
+  while flock --nonblock roots true; do sleep 0.1; done
+  mirror 3
+  align 1
+  kill $!
+  equal "a switch while another account holds the folder of the roots" "$(slots 0)$(slots 1)" "3:3 2:2 3:3 2:2 "
+  equal "who holds the lock of the mirror" "$(stat --format=%a run/lock)" "600"
+
+  disks
   SYNCED=$TMPDIR/synced mirror 2
   equal "the same version again" "$(slots 0)$(slots 1)" "2:2 1:1 2:2 1:1 "
   equal "what a switch puts on the disk first" "$(head --lines=1 "$TMPDIR/synced")" "--file-system -- roots"

@@ -61,7 +61,7 @@ cloud: `way-back.md`.
 - `go test`, on a fake clock: each version and each switch that stays or does not, the 31
   minutes, the numbers of a lock.
 - `test-seal`: the archive, after the initrd; `kept` after a switch, with a disk out, with none.
-- `update-running`, with 1 minute: the lock is root's; a version written stays; one with no
+- `update-running`, with 1 minute: both locks are root's; a version written stays; one with no
   `monad.boot`, only tested, goes back to the last written, once a slow service stopped; that one,
   with a failed service, stays; a power cut in a test. `update-hung`: a test that hangs; a version
   before that does not start: one restart, then it stays stopped.
