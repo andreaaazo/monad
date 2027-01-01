@@ -40,10 +40,10 @@ once on another value. `readFile` keeps a store file's references, which `fromJS
   system is written, so the second disk has no start yet; then at full speed: both partitions end the same.
   The slower disk is `write_mostly`, the one not chosen keeps its first bytes, the passphrase opens both arrays and is
   in no file kept, and the server holds the folder of its own host alone.
-- A second machine starts from those disks and stick, and the owner enters: both arrays whole and the
-  fast data open within 15 minutes, then every service runs, or its log shows. Its screen
-  shows the given identity and MAC, and a login the state of the disks. The `scp` of the installer runs twice, and
-  what it brings holds no MAC, address or serial.
+- A second machine starts from those disks and stick, and the owner enters, by a port the kernel picks, so two
+  runs fit a PC: both arrays whole and the fast data open within 15 minutes, then every service runs. Its screen
+  shows the identity and MAC, and a login the state of the disks. `monad-files`, then `tar`, run twice, and
+  bring no MAC, address or serial.
 - A disk is a sparse file (`detect-zeroes=unmap`): dm-integrity writes 66 GiB of zeros.
 
 ## The pieces
@@ -64,7 +64,7 @@ The same machine and steps (`passthru.pieces`, `PIECE`), each a job: `globalTime
   nothing is enrolled.
 - `machine.crash()`: a power cut, each acknowledged write kept.
 - The second machine's card has no ROM (`romfile=`): with one, the firmware first tries the network.
-- A stick the test plugs (`plug`) can be pulled; a disk dies by `device/remove` of sysfs.
+- A stick of `plug` can be pulled; a disk dies by `device/remove` of sysfs.
 - A server whose fast data stay closed shows the journal of their units.
 - `installer-repair` installs by the steps of `installer-server`, starts the ISO again, since the session that installed
   holds the disks open, and pulls one: `claude_docs/code/installer/program/internal/installation/repair.md`. The
