@@ -90,7 +90,7 @@ func (look *Look) finds(ctx context.Context) (*change, error) {
 	}
 	here, err := look.History.Here(ctx)
 	if errors.Is(err, history.ErrFile) {
-		return nil, &StayError{Why: "in the folder, " + err.Error()}
+		return nil, stayed([]notice.Notice{strange(err)})
 	}
 	if err != nil {
 		return nil, err

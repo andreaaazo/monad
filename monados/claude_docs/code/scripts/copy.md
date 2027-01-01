@@ -27,7 +27,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    one btrfs have two. A place not mounted would take the copy, and silence the warning.
 2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so half
    an edit, or a machine deleted by mistake, never replaces a good copy; and the file of the stick, which joins the history after. An edit
-   left out is said. With none: as it is.
+   left out is said, but for the links of a build. With none: as it is.
 3. Nix gives its state, before the archive: `tar --compare` sees no later file.
 4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file. Both equal: nothing
    is asked, with no terminal, unless a device has another key since. No key: one is made, closed by the passphrase, and opened by it. A key
@@ -46,14 +46,14 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 
 - A stop takes the draft away, and the copies of before stay. One that a pull left goes at the next.
 - Left out: `copied`, the `.git` file, and what a copy taken back left.
-- The programs are the pinned ones, but `findmnt`, `lsblk` and `flock`. `TAR_OPTIONS`, each `GIT_*` and the configuration of Git are not
+- The programs are pinned, but `findmnt`, `lsblk` and `flock`. `TAR_OPTIONS`, each `GIT_*` and the configuration of Git are not
   read.
 - A key is looked for anywhere in a line, `BEGIN AGE ENCRYPTED FILE` at its start alone: each `*.sops.json` holds it.
 
 ## The state
 
 - A hash of `hosts/`, `people/` and `flake.nix`, by `builtins.path`: the names of the three in the store.
-- Not of `flake.lock`, which each update moves: a warning that is always there is not read.
+- Not of `flake.lock`, which each update moves: a warning always there is not read.
 - The warning is on `nixosConfigurations` alone, and changes no `.drv`. With no `copied`, as in the part of a server or a
   folder just taken back, it is silent.
 
@@ -66,8 +66,9 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 
 ## Open points
 
-- No real stick tried, nor one that corrupts.
+- No real stick tried, nor a corrupt one.
 - By hand a second disk passes for one.
+- A link of a build inside `hosts/` or `people/` keeps the warning.
 - The guide takes the newest copy by its day, which may be of a PC that was behind.
-- On a stick with permissions only its user opens it, or `sudo`.
+- On a stick with permissions its user alone opens it, or `sudo`.
 - `nix run nixpkgs#age` is the age of that day.
