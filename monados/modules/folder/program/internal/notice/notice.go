@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"regexp"
 	"strings"
 	"unicode"
 
@@ -28,12 +29,22 @@ const (
 	Behind Kind = "behind"
 	// Broken says that a machine does not evaluate with the change.
 	Broken Kind = "broken"
+	// Clash says that two devices wrote the same lines apart.
+	Clash Kind = "conflict"
+	// Exiled says that another device has no place for this machine any more.
+	Exiled Kind = "exiled"
 	// Failed says that the look itself failed.
 	Failed Kind = "failed"
 	// Gone says that a machine, a person or a device is no longer there.
 	Gone Kind = "gone"
+	// Kept says that a version which gave way to another is held for the owner.
+	Kept Kind = "kept"
+	// Reading says that another device gave more than one look reads.
+	Reading Kind = "reading"
 	// Refused says that the folder holds what no history may hold.
 	Refused Kind = "refused"
+	// Stranger says that nobody here knows who let some devices in.
+	Stranger Kind = "stranger"
 	// Unjudged says that a change needs what only the network has.
 	Unjudged Kind = "unjudged"
 	// Waits says that a change waits until this machine keeps it.
@@ -44,6 +55,8 @@ const (
 	readable = 0o644
 	what     = "what the folder has to say: %w"
 )
+
+var plain = regexp.MustCompile(`^[A-Za-z0-9._/:-]+$`)
 
 // Kind says what a notice is about.
 type Kind string
@@ -98,6 +111,16 @@ func Write(file string, notices []Notice) error {
 		place.Write(file, append(content, '\n'), readable),
 		place.Write(Lines(file), []byte(strings.Join(lines, "")), readable),
 	)
+}
+
+// Typed is a word of a line that the owner copies into a shell, which takes it whole: another
+// device may have chosen it.
+func Typed(word string) string {
+	if plain.MatchString(word) {
+		return word
+	}
+
+	return "'" + strings.ReplaceAll(word, "'", `'\''`) + "'"
 }
 
 // printed takes away what a terminal would obey: a text names files, and holds what Nix

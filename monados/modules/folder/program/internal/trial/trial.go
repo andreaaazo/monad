@@ -11,7 +11,9 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -62,26 +64,6 @@ func New(tb testing.TB) *Device {
 	device.hold()
 
 	return device
-}
-
-// Stand is a program of that name that does what the story, in sh, says. The file that
-// runs is one of this package: one that a test writes may still be open in another one.
-func Stand(tb testing.TB, name, stand, story string) string {
-	tb.Helper()
-
-	folder := tb.TempDir()
-	stand, err := filepath.Abs(stand)
-	if err == nil {
-		err = os.Symlink(stand, filepath.Join(folder, name))
-	}
-	if err == nil {
-		err = os.WriteFile(filepath.Join(folder, "story"), []byte(story), files)
-	}
-	if err != nil {
-		tb.Fatal(err)
-	}
-
-	return filepath.Join(folder, name)
 }
 
 // Delete takes a file or a folder away.
@@ -200,26 +182,45 @@ func (device *Device) hold() {
 	}
 	device.Key = strings.TrimSpace(string(public))
 
+	device.serve()
+	device.Holds(device)
+}
+
+// serve starts the agent of the device. It ends with the test, and with a test that is
+// killed: the kernel ends it with the thread that started it, so that thread waits for it.
+func (device *Device) serve() {
+	device.tb.Helper()
+
+	const tries, pause = 1000, 10 * time.Millisecond
+
 	agent := exec.CommandContext(device.tb.Context(), "ssh-agent", "-D", "-a", device.Agent)
-	if err = agent.Start(); err != nil {
+	agent.SysProcAttr = &syscall.SysProcAttr{Pdeathsig: syscall.SIGKILL}
+	started, ended := make(chan error, 1), make(chan error, 1)
+	go func() {
+		runtime.LockOSThread()
+
+		err := agent.Start()
+		started <- err
+		if err == nil {
+			ended <- agent.Wait()
+		}
+	}()
+	if err := <-started; err != nil {
 		device.tb.Fatal(err)
 	}
 	device.tb.Cleanup(func() {
-		if waitErr := agent.Wait(); waitErr == nil {
+		if err := <-ended; err == nil {
 			device.tb.Error("the agent ended before the test")
 		}
 	})
 
-	const tries, pause = 100, 10 * time.Millisecond
-
 	for range tries {
-		if _, err = os.Stat(device.Agent); err == nil {
-			break
+		if _, err := os.Stat(device.Agent); err == nil {
+			return
 		}
 		time.Sleep(pause)
 	}
-
-	device.Holds(device)
+	device.tb.Fatal("the agent has no socket after ten seconds")
 }
 
 func (device *Device) typed(words ...string) *exec.Cmd {
@@ -229,4 +230,24 @@ func (device *Device) typed(words ...string) *exec.Cmd {
 	git.Env = []string{"GIT_CONFIG_NOSYSTEM=1", "HOME=/var/empty", "PATH=" + os.Getenv("PATH")}
 
 	return git
+}
+
+// Stand is a program of that name that does what the story, in sh, says. The file that
+// runs is one of this package: one that a test writes may still be open in another one.
+func Stand(tb testing.TB, name, stand, story string) string {
+	tb.Helper()
+
+	folder := tb.TempDir()
+	stand, err := filepath.Abs(stand)
+	if err == nil {
+		err = os.Symlink(stand, filepath.Join(folder, name))
+	}
+	if err == nil {
+		err = os.WriteFile(filepath.Join(folder, "story"), []byte(story), files)
+	}
+	if err != nil {
+		tb.Fatal(err)
+	}
+
+	return filepath.Join(folder, name)
 }

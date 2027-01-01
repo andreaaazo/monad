@@ -42,12 +42,23 @@ in
     virtualisation = {
       additionalPaths = [ pkgs.hello ];
       diskImage = null;
-      emptyDiskImages = [ 256 ];
-      fileSystems."/persist" = {
-        autoFormat = true;
-        device = "/dev/vda";
-        fsType = "btrfs";
-        neededForBoot = true;
+      emptyDiskImages = [
+        256
+        256
+      ];
+      fileSystems = {
+        "/persist" = {
+          autoFormat = true;
+          device = "/dev/vda";
+          fsType = "btrfs";
+          neededForBoot = true;
+        };
+        "/persist/monad" = {
+          autoFormat = true;
+          device = "/dev/vdb";
+          fsType = "btrfs";
+          options = [ "commit=300" ];
+        };
       };
       graphics = false;
       memorySize = 2048;

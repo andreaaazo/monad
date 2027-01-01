@@ -5,7 +5,7 @@
 // Package place puts a file in place whole: whoever reads it, after a power cut
 // too, finds the one of before or the new one, never a half.
 //
-//nolint:maintidx // Each step that can fail is one line.
+//nolint:gosec,maintidx // Each step that can fail is one line.
 package place
 
 import (
@@ -16,8 +16,27 @@ import (
 	"path/filepath"
 )
 
+const unwritten = "%s cannot be written: %w"
+
 // Draft is how the name of a file that is not whole yet begins.
 const Draft = ".monad-folder-"
+
+// Append adds some text to the end of a file, and waits until the disk has it.
+func Append(file, text string) error {
+	opened, err := os.OpenFile(file, os.O_APPEND|os.O_CREATE|os.O_WRONLY, ours)
+	if err != nil {
+		return fmt.Errorf(unwritten, file, err)
+	}
+	_, err = opened.WriteString(text)
+	if err == nil {
+		err = opened.Sync()
+	}
+	if err = errors.Join(err, opened.Close()); err != nil {
+		return fmt.Errorf(unwritten, file, err)
+	}
+
+	return nil
+}
 
 // Write puts the content in the file.
 func Write(file string, content []byte, mode fs.FileMode) error {
@@ -32,7 +51,7 @@ func Write(file string, content []byte, mode fs.FileMode) error {
 		}
 	}
 	if err != nil {
-		return fmt.Errorf("%s cannot be written: %w", file, err)
+		return fmt.Errorf(unwritten, file, err)
 	}
 
 	return nil

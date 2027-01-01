@@ -53,11 +53,9 @@ func (history *History) Holds(ctx context.Context, tips *Tips, pattern string) (
 	return slices.Compact(found), nil
 }
 
-// Sign gives the others a state of the folder: first each change that the owner wrote by
-// hand, with their words, then the rest under the subject. It moves both names in one
-// step, and neither when the owner moved theirs since. The index of the owner follows,
-// or nothing moves, and the folder is on the disk before its history says so.
-func (history *History) Sign(
+// Make signs a state of the folder and gives it to nobody yet: first each change that the
+// owner wrote by hand, with their words, then the rest under the subject.
+func (history *History) Make(
 	ctx context.Context,
 	tips *Tips,
 	tree, subject string,
@@ -66,7 +64,20 @@ func (history *History) Sign(
 	if err != nil {
 		return "", err
 	}
-	if last, err = history.rest(ctx, last, tree, subject); err != nil {
+
+	return history.rest(ctx, last, tree, subject)
+}
+
+// Sign gives the others a state of the folder, as Make signs it. It moves both names in one
+// step, and neither when the owner moved theirs since. The index of the owner follows, or
+// nothing moves, and the folder is on the disk before its history says so.
+func (history *History) Sign(
+	ctx context.Context,
+	tips *Tips,
+	tree, subject string,
+) (string, error) {
+	last, err := history.Make(ctx, tips, tree, subject)
+	if err != nil {
 		return "", err
 	}
 
@@ -78,12 +89,12 @@ func (history *History) Sign(
 	moves := fmt.Sprintf("update %s %s %s\nupdate %s %s %s\n",
 		Shared, last, cmp.Or(tips.Shared, none), owned, last, cmp.Or(tips.Own, none))
 	err = history.follow(ctx, last, func(whole context.Context) error {
-		_, moveErr := history.git.Output(whole, []byte(moves), "update-ref", "--stdin")
+		_, moveErr := history.git.Output(whole, []byte(moves), moveName, input)
 
 		return moveErr
 	})
 	if err != nil {
-		return "", fmt.Errorf("a new change is not kept: %w", err)
+		return "", fmt.Errorf(unkept, err)
 	}
 
 	return last, nil
@@ -102,7 +113,7 @@ func (history *History) Tips(ctx context.Context) (*Tips, error) {
 
 	tips := &Tips{Own: own, Shared: shared, Follows: shared == "" || own == shared}
 	if own != "" && !tips.Follows {
-		tips.Follows, err = history.git.Answers(ctx, "merge-base", "--is-ancestor", shared, own)
+		tips.Follows, err = history.git.Answers(ctx, common, ancestor, shared, own)
 	}
 
 	return tips, err
@@ -114,7 +125,7 @@ func (history *History) after(ctx context.Context, tips *Tips) ([]string, error)
 		return nil, nil
 	}
 
-	words := []string{"rev-list", "--reverse", "--topo-order", tips.Own}
+	words := []string{lists, oldest, ordered, tips.Own}
 	if tips.Shared != "" {
 		words = append(words, "^"+tips.Shared)
 	}
@@ -196,7 +207,7 @@ func (history *History) rest(ctx context.Context, last, tree, subject string) (s
 	}
 	change, err := history.git.Text(ctx, words...)
 	if err != nil {
-		return "", fmt.Errorf("a change is not signed: %w", err)
+		return "", fmt.Errorf(unsigned, err)
 	}
 
 	return change, nil
@@ -256,5 +267,5 @@ func (history *History) tip(ctx context.Context, name string) (string, error) {
 		return "", err
 	}
 
-	return history.git.Text(ctx, "rev-parse", verify, name)
+	return history.git.Text(ctx, parse, verify, name)
 }

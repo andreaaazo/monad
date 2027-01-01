@@ -53,9 +53,10 @@ func (command *Command) Output(
 	printed, err := run.Output()
 	if ended, failed := errors.AsType[*exec.ExitError](err); failed {
 		return nil, &EndError{
-			Code: ended.ExitCode(),
-			Said: strings.TrimSpace(said.String()),
-			What: command.Name + " " + strings.Join(words, " "),
+			Code:    ended.ExitCode(),
+			Printed: printed,
+			Said:    strings.TrimSpace(said.String()),
+			What:    command.Name + " " + strings.Join(words, " "),
 		}
 	}
 	if err != nil {
@@ -80,11 +81,12 @@ func (command *Command) With(environment ...string) *Command {
 	return &more
 }
 
-// EndError is the end of a program that failed, with what it said.
+// EndError is the end of a program that failed, with what it said and printed.
 type EndError struct {
-	What string
-	Said string
-	Code int
+	What    string
+	Said    string
+	Printed []byte
+	Code    int
 }
 
 // Error is what failed, and why, as the program said it.

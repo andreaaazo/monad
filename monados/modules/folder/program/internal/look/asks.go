@@ -83,7 +83,8 @@ func (look *Look) comers(after, unsaid []string, mean string) []notice.Notice {
 				Text: "The device " + name + " would " + look.does(
 					file,
 				) + " your folder, so nothing leaves it. " +
-					"If you mean it, type in it: git add --force " + file + " && " + mean +
+					"If you mean it, type in it: git add --force " +
+					notice.Typed(file) + " && " + mean +
 					". If not, delete " + file,
 			})
 		}
@@ -173,7 +174,8 @@ func gone(before, after, unsaid []string, mean string) []notice.Notice {
 		asked = append(asked, notice.Notice{
 			Files: []string{what}, Kind: notice.Gone,
 			Text: what + " is gone, so nothing leaves the folder. To put it back, type in it: " +
-				"git restore --source=" + history.Shared + " --staged --worktree " + what +
+				"git restore --source=" + history.Shared + " --staged --worktree " +
+				notice.Typed(what) +
 				". If you mean it: " + mean,
 		})
 	}

@@ -40,13 +40,21 @@ type verdict struct {
 }
 
 // behind says whether the folder, which waits for nothing, makes of this machine
-// another system than the one it keeps.
-func (look *Look) behind(ctx context.Context, change *change) ([]notice.Notice, error) {
+// another system than the one it keeps. Before the first visit of one of the names there is
+// nothing to compare.
+func (look *Look) behind(ctx context.Context, names []string) ([]notice.Notice, error) {
+	tips, err := look.History.Tips(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if tips.Shared == "" {
+		return alone(names), nil
+	}
 	seen, err := look.remember()
 	if err != nil {
 		return nil, err
 	}
-	now, err := look.judged(ctx, seen, change.tips.Shared)
+	now, err := look.judged(ctx, seen, tips.Shared)
 	if errors.Is(err, judge.ErrFetch) {
 		return nil, nil
 	}

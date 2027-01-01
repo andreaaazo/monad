@@ -644,7 +644,7 @@ func (stand *machines) Makes(ctx context.Context, folder string) (map[string]str
 		for _, file := range []string{"hosts/" + host.Name() + "/host.nix", person, lock} {
 			content, readErr := os.ReadFile(filepath.Join(folder, file))
 			if readErr != nil {
-				return nil, readErr
+				return nil, judge.Wrong(host.Name(), readErr.Error())
 			}
 			parts = append(parts, string(content))
 		}
@@ -765,6 +765,7 @@ func unseen(t *testing.T) *story {
 
 	return &story{device: owner, stand: stand, tb: t, one: &look.Look{
 		Folder: owner.Folder, History: owner.History(t, name, "git"), Host: name, Judge: stand,
-		Key: owner.Key, State: owner.State,
+		Key: owner.Key, Limits: look.Limits{Hold: 50_000, Read: 10_000}, Run: t.TempDir(),
+		State: owner.State,
 	}}
 }

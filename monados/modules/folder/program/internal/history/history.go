@@ -27,26 +27,51 @@ import (
 const (
 	// Branch is the one of the owner.
 	Branch = "folder"
+	// Lock is the file by which a folder names its release.
+	Lock = "flake.lock"
 	// Shared is what the others are given.
 	Shared = "refs/monad/folder"
 
 	about      = "%s: %w"
+	alike      = "--no-renames"
 	all        = "--all"
-	attributes = "* -text !eol !filter !ident !working-tree-encoding\n"
-	differ     = "diff-tree"
-	drafts     = "index-*"
-	indexed    = "index"
-	locked     = ".lock"
-	names      = "--name-only"
-	ours       = 0o600
-	owned      = "refs/heads/" + Branch
-	pointer    = ".git"
-	private    = 0o700
-	quiet      = "--quiet"
-	readable   = 0o644
-	reads      = "read-tree"
-	record     = "commit-tree"
-	verify     = "--verify"
+	ancestor   = "--is-ancestor"
+	attributes = "* -text !eol !filter !ident !working-tree-encoding\n*.json -merge\n" +
+		Lock + " -merge\n"
+	blob        = "blob"
+	common      = "merge-base"
+	differ      = "diff-tree"
+	drafts      = "index-*"
+	fullName    = "--no-abbrev"
+	indexed     = "index"
+	input       = "--stdin"
+	lists       = "rev-list"
+	listTree    = "ls-tree"
+	locked      = ".lock"
+	logs        = "log"
+	moveName    = "update-ref"
+	names       = "--name-only"
+	oldest      = "--reverse"
+	ordered     = "--topo-order"
+	ours        = 0o600
+	owned       = "refs/heads/" + Branch
+	parse       = "rev-parse"
+	pointer     = ".git"
+	private     = 0o700
+	quiet       = "--quiet"
+	raw         = "--raw"
+	readable    = 0o644
+	reads       = "read-tree"
+	record      = "commit-tree"
+	signer      = "who signed a change: %w"
+	show        = "cat-file"
+	strange     = "%w: %s"
+	unkept      = "a new change is not kept: %w"
+	unread      = "the files of the folder: %w"
+	unsigned    = "a change is not signed: %w"
+	verify      = "--verify"
+	withParents = "--parents"
+	writes      = "write-tree"
 )
 
 var (
@@ -135,7 +160,7 @@ func Open(ctx context.Context, settings *Settings) (*History, error) {
 // Changed is the files that differ between two trees or changes.
 func (history *History) Changed(ctx context.Context, from, until string) ([]string, error) {
 	printed, err := history.git.Output(ctx, nil,
-		differ, "-r", "-z", names, "--no-renames", from, until)
+		differ, "-r", "-z", names, alike, from, until)
 	if err != nil {
 		return nil, fmt.Errorf("the changed files: %w", err)
 	}
@@ -149,7 +174,7 @@ func (history *History) Content(ctx context.Context, state, file string) ([]byte
 	if err != nil || !slices.Contains(files, file) {
 		return nil, err
 	}
-	content, err := history.git.Output(ctx, nil, "cat-file", "blob", state+":"+file)
+	content, err := history.git.Output(ctx, nil, show, blob, state+":"+file)
 	if err != nil {
 		return nil, fmt.Errorf(about, file, err)
 	}
@@ -176,9 +201,9 @@ func (history *History) Export(ctx context.Context, state, into string) error {
 
 // Files is each file of a tree or change.
 func (history *History) Files(ctx context.Context, state string) ([]string, error) {
-	printed, err := history.git.Output(ctx, nil, "ls-tree", "-r", "-z", names, state)
+	printed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", names, state)
 	if err != nil {
-		return nil, fmt.Errorf("the files of the folder: %w", err)
+		return nil, fmt.Errorf(unread, err)
 	}
 
 	return split(printed), nil
@@ -198,7 +223,7 @@ func (history *History) Here(ctx context.Context) (string, error) {
 		_, err = git.Text(ctx, "add", "--force", all, "--",
 			".", ":(exclude,top)copied", ":(exclude,glob)**/"+place.Draft+"*")
 		if err == nil {
-			tree, err = git.Text(ctx, "write-tree")
+			tree, err = git.Text(ctx, writes)
 		}
 
 		return err
@@ -310,7 +335,9 @@ func (history *History) point(target string) error {
 }
 
 // asItIs tells Git to change no file on its way in or out, whatever the folder says in a
-// file of its own: the state that is judged is the one that the folder holds.
+// file of its own: the state that is judged is the one that the folder holds. Nor does Git
+// join the lines of what a program writes: two versions of a secret make one that no key
+// opens.
 func asItIs(history string) error {
 	file := filepath.Join(history, "info", "attributes")
 
