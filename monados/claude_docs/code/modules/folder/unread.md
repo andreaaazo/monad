@@ -17,7 +17,7 @@ device out and a server that may still let it in. `cmd/monad-folder/putout.go`, 
   (`goes.md`) stays in, as the day is asked first.
 - **What was not read is not approved**, where nothing is asked either (`sees`): with a day since which nothing changed, or the lock alone, it
   says so and goes on. After `never` with nothing that the device wrote it has nothing to say, and goes on. Why nothing can be made of the
-  tree comes before that stop.
+  tree comes before that stop, when there is no list to read: of a list only the question comes again.
 - What was lost comes again on the errors, before what is left to do, a question by its last line, and it exits 1. With `2>&1 | tee` that goes
   the same way: only `PIPESTATUS` tells.
 - It still tells the other devices that one is out, and gives them the secrets closed by then.
