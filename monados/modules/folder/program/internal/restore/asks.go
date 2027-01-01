@@ -96,7 +96,8 @@ func (taking *taking) trusted(
 	return before, nil
 }
 
-// sure asks, and notes what is left to do with the one of the server.
+// sure asks, and notes what is left to do with the one of the server. It asks of the time since
+// the two parted: the stick may have gone on since, from a PC that nobody else had.
 func (taking *taking) sure(
 	ctx context.Context,
 	before, chosen *copied,
@@ -114,11 +115,18 @@ func (taking *taking) sure(
 	if !isAhead {
 		how = apart
 	}
-	asked, err := taking.words(ctx, before, chosen, how+counted(files), files, instead)
+	parted, err := taking.kept.Parted(ctx, chosen.change, before.change)
 	if err != nil {
 		return false, err
 	}
-	answer, err := taking.Asks(ctx, asked)
+	shown, err := taking.shown(ctx, before, files)
+	if err != nil {
+		return false, err
+	}
+	answer, err := taking.Asks(ctx, fmt.Sprintf(question, before.name, before.by, before.day,
+		how+counted(files), shown, cmp.Or(parted, "their beginning"), strings.Join(
+			slices.Compact(slices.Sorted(maps.Values(taking.known))), ", ",
+		), instead))
 	if err != nil || !strings.EqualFold(strings.TrimSpace(answer), sure) {
 		return false, err
 	}
@@ -130,29 +138,6 @@ func (taking *taking) sure(
 	}
 
 	return true, nil
-}
-
-// words is the question. It asks of the time since the two parted: the stick may have gone on
-// since, from a PC that nobody else had.
-func (taking *taking) words(
-	ctx context.Context,
-	before, chosen *copied,
-	how string,
-	files []string,
-	instead string,
-) (string, error) {
-	parted, err := taking.kept.Parted(ctx, chosen.change, before.change)
-	if err != nil {
-		return "", err
-	}
-	known, err := taking.kept.Files(ctx, before.change)
-	if err != nil {
-		return "", err
-	}
-	names := slices.Compact(slices.Sorted(maps.Values(taking.known)))
-
-	return fmt.Sprintf(question, before.name, before.by, before.day, how, shown(files, known),
-		cmp.Or(parted, "their beginning"), strings.Join(names, ", "), instead), nil
 }
 
 // leftOut notes what a server has, and the copy that is taken lacks.
@@ -195,9 +180,17 @@ func counted(files []string) string {
 // shown is the files as the person reads them: first the one by which root builds each machine, as
 // thousands would push it off the screen. One that the stick lacks is counted alone, since who
 // wrote it chose its name.
-func shown(files, known []string) string {
+func (taking *taking) shown(
+	ctx context.Context,
+	before *copied,
+	files []string,
+) (string, error) {
 	const most = 20
 
+	known, err := taking.kept.Files(ctx, before.change)
+	if err != nil {
+		return "", err
+	}
 	names := slices.DeleteFunc(slices.Clone(files), func(file string) bool {
 		return rank(file) == rank("") && !slices.Contains(known, file)
 	})
@@ -216,7 +209,7 @@ func shown(files, known []string) string {
 		lines = append(lines, "and "+strconv.Itoa(fresh)+" that the stick lacks")
 	}
 
-	return strings.Join(lines, "\n  ")
+	return strings.Join(lines, "\n  "), nil
 }
 
 // called is the name of a device that came in, unless it may be a sentence.

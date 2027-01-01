@@ -39,7 +39,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   names those that the stick has, `flake.nix` first, twenty at most, and counts the others.
 - After a "no" another `flake.lock` asks for `nix flake update monad`: GitHub serves the commit of an open pull request under the name of
   the repository (trial).
-- After the stick's it says what stays on the servers, for how long, and where to put the lost PC out.
+- After the stick's it says what stays on the servers, and for how long.
 - Why it wins: driver 1 over the first and third, 2 over the second.
 - Details: `claude_docs/code/modules/folder/restore.md`.
 
