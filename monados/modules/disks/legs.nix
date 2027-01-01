@@ -98,11 +98,7 @@ let
     set: disk:
     "open ${lib.optionalString (discards disk) "--allow-discards "}${partition (part set disk) disk} ${integrity set disk}";
 
-  journal = set: disk: if set == "fast" && disk.type == "hdd" then 32 else 8;
-
-  formatting =
-    set: disk:
-    "format --batch-mode --journal-size ${toString (journal set disk)}M --sector-size 4096 ${partition (part set disk) disk}";
+  formatting = held: "format --batch-mode --sector-size 4096 ${held}";
 
   opened = set: disk: "/dev/mapper/${integrity set disk}";
 
