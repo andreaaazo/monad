@@ -23,11 +23,11 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 ## The order
 
 1. It refuses all it can before it writes: another folder, monad's own code, a private key in the folder, and a stick that is none:
-   its source, by `findmnt`, starts with `/dev/`, and is neither the one of the folder nor the one of `/`: by device, two subvolumes of
+   its source, by `findmnt`, starts with `/dev/`, and is neither that of the folder nor that of `/`: by device, two subvolumes of
    one btrfs have two. A place not mounted would take the copy, and silence the warning.
 2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so half
    an edit, or a machine deleted by mistake, never replaces a good copy; and the file of the stick, which joins the history after. An edit
-   left out is said. With none: as it is.
+   left out is said, but for the links of a build. With none: as it is.
 3. Nix gives its state, before the archive: `tar --compare` sees no later file.
 4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file. Both equal: nothing
    is asked, with no terminal, unless a device has another key since. No key: one is made, closed by the passphrase, and opened by it. A key
@@ -35,39 +35,39 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    and each copy holds that history: `claude_docs/code/modules/folder/restore.md`. There that file is a commit by hand, under its hold,
    `held`.
 5. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`.
-6. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial, `fincore`): the comparison, by the key of a single
-   use, reads the stick, not the memory.
+6. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial): the comparison, by the key of a single
+   use, reads the stick.
 7. The name `machines-<day>-<change>.age`, with the day of the change, which a restore compares with a server's; with no history, the day of
-   the copy alone. `sync` again.
-8. The copies whose change the history follows go. With no history, those of a day before are named, with their `rm`. Any other may be
-   newer, of a PC not heard yet or of the one that is lost: named apart, to be kept.
-9. The state goes in `copied`, in the folder.
+   the copy alone. `sync` again. One of that day already there first gets 16 digits after the day, a form that `restore` reads, and the
+   newest keeps the day alone. A time would need the same zeros.
+8. The copies whose change the history follows go. With no history, those of the day or before are named, with the `rm` for once the folder
+   holds what they do. Any other may be newer, of a PC not heard yet or lost: named, to be kept.
+9. The state goes in `copied`.
 
 - A stop takes the draft away, and the copies of before stay. One that a pull left goes at the next.
 - Left out: `copied`, the `.git` file, and what a copy taken back left.
-- The programs are the pinned ones, but `findmnt`, `lsblk` and `flock`. `TAR_OPTIONS`, each `GIT_*` and the configuration of Git are not
+- The programs are pinned, but `findmnt`, `lsblk` and `flock`. `TAR_OPTIONS`, each `GIT_*` and the configuration of Git are not
   read.
 - A key is looked for anywhere in a line, `BEGIN AGE ENCRYPTED FILE` at its start alone: each `*.sops.json` holds it.
 
 ## The state
 
 - A hash of `hosts/`, `people/` and `flake.nix`, by `builtins.path`: the names of the three in the store.
-- Not of `flake.lock`, which each update moves: a warning that is always there is not read.
-- The warning is on `nixosConfigurations` alone, and changes no `.drv` (test). With no `copied` it is silent: a server evaluates its own
-  part, which has none, and so does a folder just taken back.
+- Not of `flake.lock`, which each update moves: a warning always there is not read.
+- The warning is on `nixosConfigurations` alone, and changes no `.drv`. With no `copied`, as in the part of a server or a
+  folder just taken back, it is silent.
 
 ## Tests
 
-- `test_copy.py`: the command as the guide gives it, then each way it stops, with the stick and the folder as they were. The
-  command of the guide that opens the copy: whole, a file already there wins, a wrong passphrase writes nothing. The day of a restore, to
-  the next copy.
-- `test_folder.py`: the state, the warning that comes and goes, the app that starts.
-- A test that sends HUP or INT resets them in the child first: under `nohup` it hung.
+- `test_copy.py`: the two commands of the guide, then each way they stop, with the stick and the folder as they were.
+- `test_folder.py`: the state, the warning, the app that starts.
+- A test resets HUP and INT in the child: under `nohup` it hung.
 
 ## Open points
 
-- No real stick tried, nor one that corrupts.
+- No real stick tried, nor a corrupt one.
 - By hand a second disk passes for one.
+- A link of a build inside `hosts/` or `people/` keeps the warning.
 - The guide takes the newest copy by its day, which may be of a PC that was behind.
-- On a stick with permissions only its user opens it, or `sudo`.
+- On a stick with permissions its user alone opens it, or `sudo`.
 - `nix run nixpkgs#age` is the age of that day.

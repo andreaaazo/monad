@@ -162,8 +162,7 @@ the RAM with hibernation. To choose other disks, remove this file:
 				tried.fake.answers["nix eval"], "1048575", "1048576", 1,
 			)
 		},
-		"check the room on the disk: " + errNoDisk.Error() +
-			" /dev/disk/by-id/nvme-gone": func(tried *attempt) {
+		noDisk + "/dev/disk/by-id/nvme-gone": func(tried *attempt) {
 			tried.fake.answers["nix eval"] = strings.ReplaceAll(
 				tried.fake.answers["nix eval"], "nvme-Fast_1", "nvme-gone",
 			)

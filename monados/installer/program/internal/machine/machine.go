@@ -226,6 +226,12 @@ func (details *Details) Locks() bool {
 	})
 }
 
+// MayShare says that locked files of either disk may hide that both are part of one set.
+func (details *Details) MayShare(other *Details) bool {
+	return details.Locks() && (other.Locks() || len(other.Sets) > 0) ||
+		other.Locks() && len(details.Sets) > 0
+}
+
 // Shares says that both disks are part of one set, which erasing either of them breaks.
 func (details *Details) Shares(other *Details) bool {
 	return slices.ContainsFunc(details.Sets, func(set string) bool {

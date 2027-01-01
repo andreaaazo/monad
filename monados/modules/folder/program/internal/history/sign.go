@@ -102,15 +102,11 @@ func (history *History) Sign(
 
 // Tips is where the history is now.
 func (history *History) Tips(ctx context.Context) (*Tips, error) {
-	shared, err := history.tip(ctx, Shared)
+	named, err := history.named(ctx, Shared, owned)
 	if err != nil {
 		return nil, err
 	}
-	own, err := history.tip(ctx, owned)
-	if err != nil {
-		return nil, err
-	}
-
+	own, shared := named[owned], named[Shared]
 	tips := &Tips{Own: own, Shared: shared, Follows: shared == "" || own == shared}
 	if own != "" && !tips.Follows {
 		tips.Follows, err = history.git.Answers(ctx, common, ancestor, shared, own)
@@ -262,10 +258,25 @@ func (history *History) signAgain(
 }
 
 func (history *History) tip(ctx context.Context, name string) (string, error) {
-	there, err := history.git.Answers(ctx, "show-ref", verify, quiet, name)
-	if err != nil || !there {
-		return "", err
+	named, err := history.named(ctx, name)
+
+	return named[name], err
+}
+
+// named is the change that each of some full names has, of those that are there, asked of Git
+// at once.
+func (history *History) named(ctx context.Context, names ...string) (map[string]string, error) {
+	told, err := history.git.Text(ctx,
+		append([]string{eachRef, "--format=%(refname) %(objectname)"}, names...)...)
+	if err != nil {
+		return nil, fmt.Errorf("the names of the history: %w", err)
 	}
 
-	return history.git.Text(ctx, parse, verify, name)
+	named := make(map[string]string, len(names))
+	for line := range strings.Lines(told) {
+		name, change, _ := strings.Cut(strings.TrimSpace(line), " ")
+		named[name] = change
+	}
+
+	return named, nil
 }

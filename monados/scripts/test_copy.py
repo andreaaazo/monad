@@ -316,6 +316,9 @@ class Copying(unittest.TestCase):
         _, said = in_terminal(*shell, answers=(passphrase,), cwd=self.work)
         return set(said.splitlines())
 
+    def kept(self, number: int) -> Path:
+        return self.stick / f"machines-{self.day}-{number:016}.age"
+
     def drafts(self) -> list[Path]:
         return list(self.stick.glob(".machines.*"))
 
@@ -342,7 +345,7 @@ class CopyTest(Copying):
         self.assertEqual(0, status, said)
         self.assertEqual(3, len(PROMPT.findall(said.encode())), said)
         self.assertIn(f"The copy is whole, in:\r\n  {self.today}\r\n", said)
-        self.assertNotIn("older copy", said)
+        self.assertNotIn("older copies", said)
         self.assertNotIn("This stick has", said)
         self.assertNotIn(WAITS, said)
         self.assertEqual({self.today, self.key}, set(self.stick.iterdir()))
@@ -361,20 +364,56 @@ class CopyTest(Copying):
 
     def test_an_older_copy_with_no_change_is_named_to_be_deleted(self) -> None:
         self.write(".monad-folder-history", "of a copy taken back")
-        for month in (1, 2):
-            (self.stick / f"machines-2026-0{month}-01.age").touch()
-        newer = self.stick / "machines-9999-01-01.age"
-        named = self.stick / f"machines-2026-01-01-{'0' * 16}.age"
-        for file in (newer, named):
+        for day in ("01-01", "01-01-0000000000000012", "02-01"):
+            (self.stick / f"machines-2026-{day}.age").touch()
+        others = {
+            self.stick / f"machines-{name}.age"
+            for name in (
+                "9999-01-01",
+                "9999-01-01-0000000000000001",
+                "2026-01-01-1234567890123456",
+                "2026-01-01-00000000000000ff",
+            )
+        }
+        for file in others:
             file.touch()
-        said = self.ends(0, "brings back each key", "--", self.stick)
+        said = self.ends(0, "bring back each key", "--", self.stick)
         self.assertIn("which may be newer. Delete one only", said)
         removes = re.findall(r"^  (rm .*)\r$", said, re.MULTILINE)
         run("bash", "-c", "\n".join(removes))
         self.assertNotIn("./.monad-folder-history", self.opened(self.today))
         self.assertEqual(
-            {self.today, self.key, newer, named}, set(self.stick.iterdir())
+            {self.today, self.key, *others}, set(self.stick.iterdir())
         )
+
+    def test_a_copy_of_the_same_day_stays_and_is_named(self) -> None:
+        self.write("hosts/lost/host.nix", HIDDEN)
+        self.ends(0, "The copy is whole")
+        both = self.today.read_bytes()
+        shutil.rmtree(self.folder / "hosts/lost")
+        for number in (2, 3):
+            self.mark.write_text(STALE, encoding="utf-8")
+            said = self.unasked()
+            self.assertIn(f"The copy is whole, in:\n  {self.today}\n", said)
+            _, named = said.split("each key that you took out since.")
+            wanted = [
+                f"  rm -- {shlex.quote(str(self.kept(one)))}"
+                for one in range(1, number + 1)
+            ]
+            self.assertEqual(wanted, sorted(named.splitlines()[1:]))
+        self.assertEqual("of this morning", self.kept(1).read_text())
+        self.assertEqual(both, self.kept(2).read_bytes())
+        for copy, holds in (
+            (self.today, False),
+            (self.kept(3), False),
+            (self.kept(2), True),
+        ):
+            listed = self.opened(copy)
+            self.assertEqual(holds, "./hosts/lost/host.nix" in listed)
+            self.assertIn("./hosts/web/host.nix", listed)
+        names = [file.name for file in sorted(self.stick.iterdir())]
+        self.assertEqual([self.today.name, self.key.name], names[-2:])
+        self.assertEqual(5, len(names))
 
     def test_a_place_that_is_not_on_a_stick_is_refused(self) -> None:
         for name, source, status, why in (
@@ -613,11 +652,12 @@ class StickTest(Copying):
     def test_each_step_comes_after_the_one_before_is_on_the_stick(self) -> None:
         reads = ["syncfs", "fadvise64", "--decrypt"]
         sealed = [*reads, self.key.name, "syncfs", Path(STICK).name]
-        copied = [*reads, self.today.name, "syncfs", "copied"]
-        for wanted in ([*sealed, *copied], copied):
+        copied = [self.today.name, "syncfs", "copied"]
+        for number, before in ((1, sealed), (2, [])):
             self.mark.write_text(STALE, encoding="utf-8")
             steps = self.traced(lambda by: self.ends(0, "whole", by=by))
-            self.assertEqual(wanted, steps)
+            kept = [*reads, self.kept(number).name, "syncfs"]
+            self.assertEqual([*before, *kept, *copied], steps)
 
 
 class Keeping(Copying):
@@ -676,6 +716,10 @@ class Keeping(Copying):
         )
         self.assertEqual(0, status, said)
 
+    def replace_by_link(self, name: str) -> None:
+        (self.folder / name).unlink()
+        (self.folder / name).symlink_to("/nix/store/gone")
+
     def say_that_it_is_mine(self) -> None:
         guide = (MODULE / "installer/README.md").read_text("utf-8")
         steps = guide.split("\n## Start Again on a New PC\n")[1]
@@ -719,6 +763,15 @@ class HistoryTest(Keeping):
         listed = self.opened(self.copy_of(last))
         self.assertIn("./hosts/web/host.nix", listed)
         self.assertNotIn("./.git", listed)
+
+    def test_a_copy_of_the_same_change_takes_its_place(self) -> None:
+        change = self.begin_history()
+        self.introduce_with_history(change)
+        self.unasked()
+        self.assertEqual(
+            {self.today, self.key, self.copy_of(change)},
+            set(self.stick.iterdir()),
+        )
 
     def test_a_copy_that_breaks_leaves_the_older_one(self) -> None:
         first = self.begin_history()
@@ -797,10 +850,14 @@ class HistoryTest(Keeping):
 
     def test_each_edit_that_waits_is_told(self) -> None:
         self.introduce_with_history(self.begin_history())
+        (self.folder / "hosts/web/résult").symlink_to("/nix/store/gone")
         self.assertNotIn(WAITS, self.unasked())
         for change, told in (
-            (lambda: self.write("flake.lock", "{ }"), "flake.lock. "),
-            (lambda: self.write("notes.txt"), "notes.txt and 1 more. "),
+            (lambda: self.replace_by_link("flake.lock"), "flake.lock. "),
+            (
+                lambda: (self.folder / "notes.txt").symlink_to("/elsewhere"),
+                "notes.txt and 1 more. ",
+            ),
             (lambda: self.write(".monad-folder-half"), "txt and 1 more. "),
             (lambda: (self.folder / "flake.nix").chmod(0o755), "2 more. "),
         ):

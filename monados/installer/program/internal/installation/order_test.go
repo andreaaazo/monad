@@ -170,11 +170,14 @@ func TestBeginTouchesNothingUntilAllIsRight(t *testing.T) {
 			" SSD\x00": func(tried *attempt) {
 			tried.replace("lsblk", `"log-sec": 512, `, "")
 		},
-		lookStep + ": these two hold parts of the same data, and only the first is erased:\n" +
-			"  Fast, 1.0 TB, NVMe SSD\n  disk without a model, 50 GB, SSD or hard disk\nThey were" +
-			" joined by RAID, LVM, btrfs or ZFS, and to erase the first would break what the\n" +
-			"second keeps. If you need nothing of it, take the second off the server, on the page" +
-			" of the provider.": func(tried *attempt) {
+		lookStep + ": " + broken + "  Fast, 1.0 TB, NVMe SSD\n     place: " + serverPlace +
+			"\n     holds now: btrfs\n" + loseAll + "  disk without a model, 50 GB, SSD or hard" +
+			" disk\n     place: /dev/disk/by-path/pci-0000:00:06.0\n     holds now: btrfs\n" +
+			"RAID, LVM, btrfs or ZFS joined them, or one is a whole copy of another. Copy" +
+			" elsewhere first\nwhat you need of those that stay, then take them off the server," +
+			" on the page\nof the provider.": func(
+			tried *attempt,
+		) {
 			tried.replace("lsblk", `"partlabel": "disk-main-ESP"`, `"fstype": "btrfs", "uuid": "1"`)
 			tried.replace("lsblk", `{"blockdevices": [`, `{"blockdevices": [{"name": "vdb",
 				"type": "disk", "size": 50000000000, "mountpoints": [null], "fstype": "btrfs",
