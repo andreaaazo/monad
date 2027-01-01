@@ -176,11 +176,11 @@ What the layouts share, and the one of a workstation. Its parts:
   - large file, the median of three reads, CPU per GiB: the cipher, its sectors
     and queues, `xxhash`.
 - The NVMe is `null_blk`, so the cipher is the limit; `qemu64` has no AES.
-- The NVMe is memory, slow when first written: `disks` empties each before a format (ten rows of 32 in CI were
-  slow, now none); `disks-server` fills it, then runs a round unmeasured.
+- The NVMe is memory, slow when first written: `disks` empties each before a format (ten rows of 32 slow,
+  now none); `disks-server` fills it and, with none held, drops a round: cause unknown.
 - It fails past `LIMITS`, or under `AT_LEAST`: the random writes of a laptop (worst of 76 runs, 1.35), a
   game left whole, which its space hardly tells (simulated).
-- `task bench:disks-server`, 32-99 minutes: the server. An HDD is throttled
+- `task bench:disks-server`, 32-92 minutes. An HDD is throttled
   only while measured, and each LUKS has one quick key, that of the tests:
   `mkForce` drops the recovery one, always argon2. QEMU skips flushes: synced writes alone
   choose nothing. It fails on programs not compressed, or a loss off or past its limit twice in
