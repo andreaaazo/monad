@@ -84,7 +84,10 @@ writeShellApplication {
     done
 
     for step in release close; do
+      declare -A met=()
       while read -r path kind uses; do
+        [[ ! -v met[$path] ]] || continue
+        met[$path]=1
         "$step" "$path" "$kind" "$uses" || refuse "$path is still in use"
       done < <(tac <<<"$found")
     done

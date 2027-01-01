@@ -34,6 +34,8 @@ func TestReadsEachKeyOfTheLayoutThatNixWrites(t *testing.T) {
 	read = slices.DeleteFunc(read, func(key string) bool { return slices.Contains(never, key) })
 	reportBeyond(t, "Nix writes what the program does not read", written, read)
 	reportBeyond(t, "the program reads as empty what no layout of Nix writes", read, written)
+	reportBeyond(t, "another version reads what Nix no longer writes", keysOf(t, []byte(recorded)),
+		written)
 }
 
 func keysOfStack(t *testing.T, folder string) (written, read []string) {
