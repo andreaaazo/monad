@@ -44,11 +44,8 @@ let
 in
 {
   testFollowsTwoServersThatProveWhoTheyAreWhateverTheDate = {
-    expr =
-      let
-        inherit ((machine { }).config) services;
-      in
-      {
+    expr = onEachRole (
+      { services, ... }: {
         inherit (services.chrony)
           enable
           enableNTS
@@ -58,26 +55,35 @@ in
         lines = lib.splitString "\n" (lib.trim services.chrony.extraConfig);
         steps = services.chrony.initstepslew.enabled;
         timesyncd = services.timesyncd.enable;
+      }
+    );
+    expected =
+      let
+        clock = {
+          enable = true;
+          enableNTS = true;
+          extraFlags = [ ];
+          lines = [
+            "pool any.time.nl iburst maxntsretry 10 maxsources 1 nts"
+            "pool nts.netnod.se iburst maxntsretry 10 maxsources 1 nts"
+            "pool ptbtime1.ptb.de iburst maxntsretry 10 maxsources 1 nts"
+            "pool time.cloudflare.com iburst maxntsretry 10 maxsources 1 nts"
+            "minsources 2"
+            "nocerttimecheck 1"
+            "nosystemcert"
+            "ntstrustedcerts /etc/ssl/certs/ca-certificates.crt"
+            "rtcsync"
+          ];
+          servers = [ ];
+          steps = false;
+          timesyncd = false;
+        };
+      in
+      {
+        cloud = clock;
+        server = clock;
+        workstation = clock;
       };
-    expected = {
-      enable = true;
-      enableNTS = true;
-      extraFlags = [ ];
-      lines = [
-        "pool any.time.nl iburst maxntsretry 10 maxsources 1 nts"
-        "pool nts.netnod.se iburst maxntsretry 10 maxsources 1 nts"
-        "pool ptbtime1.ptb.de iburst maxntsretry 10 maxsources 1 nts"
-        "pool time.cloudflare.com iburst maxntsretry 10 maxsources 1 nts"
-        "minsources 2"
-        "nocerttimecheck 1"
-        "nosystemcert"
-        "ntstrustedcerts /etc/ssl/certs/ca-certificates.crt"
-        "rtcsync"
-      ];
-      servers = [ ];
-      steps = false;
-      timesyncd = false;
-    };
   };
 
   testStepsTheClockOfARunningMachineInTheCloudAlone = {
@@ -125,23 +131,33 @@ in
   };
 
   testSendsEveryNameToQuad9OverTls = {
-    expr = { inherit ((machine { }).config.services.resolved) enable settings; };
-    expected = {
-      enable = true;
-      settings.Resolve = {
-        DNS = [
-          "9.9.9.9#dns.quad9.net"
-          "149.112.112.112#dns.quad9.net"
-          "2620:fe::fe#dns.quad9.net"
-          "2620:fe::9#dns.quad9.net"
-        ];
-        DNSOverTLS = true;
-        DNSSEC = false;
-        Domains = [ "~." ];
-        LLMNR = false;
-        MulticastDNS = false;
+    expr = onEachRole (
+      { services, ... }: { inherit (services.resolved) enable settings; }
+    );
+    expected =
+      let
+        resolver = {
+          enable = true;
+          settings.Resolve = {
+            DNS = [
+              "9.9.9.9#dns.quad9.net"
+              "149.112.112.112#dns.quad9.net"
+              "2620:fe::fe#dns.quad9.net"
+              "2620:fe::9#dns.quad9.net"
+            ];
+            DNSOverTLS = true;
+            DNSSEC = false;
+            Domains = [ "~." ];
+            LLMNR = false;
+            MulticastDNS = false;
+          };
+        };
+      in
+      {
+        cloud = resolver;
+        server = resolver;
+        workstation = resolver;
       };
-    };
   };
 
   testLeavesTheMemoryOfTheClockToTheKernel = {
@@ -344,7 +360,9 @@ in
 
   testOpensNoPortButTheOneOfSshOnAServer = {
     expr = onEachRole (config: {
+      inherit (config.networking) enableIPv6;
       inherit (config.networking.firewall)
+        allowPing
         allowedTCPPortRanges
         allowedTCPPorts
         allowedUDPPortRanges
@@ -359,12 +377,14 @@ in
     expected =
       let
         closed = {
+          allowPing = true;
           allowedTCPPortRanges = [ ];
           allowedTCPPorts = [ ];
           allowedUDPPortRanges = [ ];
           allowedUDPPorts = [ ];
           checkReversePath = "loose";
           enable = true;
+          enableIPv6 = true;
           extraInputRules = "";
           interfaces = { };
           trustedInterfaces = [ "lo" ];
