@@ -11,7 +11,7 @@
 }:
 let
   greeting = pkgs.callPackage ./greeting.nix {
-    monad-disks = pkgs.callPackage ./program { programs = [ "monad-disks" ]; };
+    monad-disks = pkgs.callPackage ./program { };
   };
 
   after = 20;

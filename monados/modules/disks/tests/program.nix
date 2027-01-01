@@ -41,16 +41,19 @@
         inherit ((machine { host = serverHost { }; }).config) environment monad;
       in
       {
-        start = baseNameOf monad.disks.arrays;
-        system = lib.concatMap (package: package.subPackages) (
+        start = builtins.match ".*-monad-disks-[0-9]+-(.*)/bin/(.*)" monad.disks.arrays;
+        system = lib.concatMap (package: package.meta.outputsToInstall) (
           lib.filter (
             package: lib.getName package == "monad-disks"
           ) environment.systemPackages
         );
       };
     expected = {
-      start = "monad-arrays";
-      system = [ "cmd/monad-disks" ];
+      start = [
+        "arrays"
+        "monad-arrays"
+      ];
+      system = [ "out" ];
     };
   };
 }

@@ -57,9 +57,7 @@ in
         etc."monad-disks/layout.json" = {
           inherit (environment.etc."monad-disks/layout.json") text;
         };
-        systemPackages = [
-          (pkgs.callPackage ../program { programs = [ "monad-disks" ]; })
-        ];
+        systemPackages = [ (pkgs.callPackage ../program { }) ];
       };
 
       systemd.mounts = [

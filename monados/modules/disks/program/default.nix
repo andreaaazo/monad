@@ -15,25 +15,25 @@
   lvm2,
   makeShellWrapper,
   mdadm,
-  programs ? [ ],
   stdenvNoCC,
   systemd,
   util-linux,
 }:
-let
-  wraps = programs == [ ] || lib.elem "monad-disks" programs;
-in
 buildGoModule.override { stdenv = stdenvNoCC; } {
   pname = "monad-disks";
   version = "1";
   src = ./.;
   vendorHash = null;
-  subPackages = map (program: "cmd/${program}") programs;
   doCheck = false;
   env.CGO_ENABLED = 0;
   ldflags = [ "-s" ];
-  nativeBuildInputs = lib.optional wraps makeShellWrapper;
-  postInstall = lib.optionalString wraps ''
+  nativeBuildInputs = [ makeShellWrapper ];
+  outputs = [
+    "out"
+    "arrays"
+  ];
+  postInstall = ''
+    moveToOutput bin/monad-arrays "$arrays"
     wrapProgram $out/bin/monad-disks --set PATH ${
       lib.makeBinPath [
         bashInteractive
