@@ -18,11 +18,10 @@ const (
 	hangs     = ", which may not end while its disk gives no answer"
 	meanwhile = "mend, or wait for, each other fault that monad-disks status names, or copy " +
 		"the data elsewhere, "
-	onTrial = "first end the update, as a restart now drops the version that runs: sudo " +
+	onTrial = "first end the update, as a restart now may drop the version that runs: sudo " +
 		"monad-boot status names the command to type"
-	profiles = "/nix/var/nix/profiles/"
+	roots    = "nix/var/nix/gcroots/monad-boot"
 	shut     = " is not open"
-	trials   = "nix/var/nix/gcroots/monad-boot"
 	unsettle = "first mend, or wait for, each other fault that monad-disks status names, or " +
 		"copy the data elsewhere, as a restart now may close more of it"
 )
@@ -93,20 +92,11 @@ func (machine *server) excused(name string, held member, missing bool) bool {
 func (machine *server) onTrial() bool {
 	running, _ := machine.target("/run/current-system")
 	started, _ := machine.target("/run/booted-system")
-	if machine.tried(started) {
-		return !slices.ContainsFunc(strings.Fields(machine.value("proc", "cmdline")),
-			func(word string) bool {
-				version, base := strings.CutPrefix(word, "monad.base=")
-
-				return base && path.Base(version) == running
-			})
-	}
-	generation, written := machine.target(profiles + system)
-	if written {
-		generation, _ = machine.target(profiles + generation)
+	if running == started && !strings.Contains(machine.value("proc", "cmdline"), "monad.base=") {
+		return false
 	}
 
-	return running != started && running != generation
+	return !machine.written(running)
 }
 
 func (machine *server) partitioned(held member) bool {
@@ -199,15 +189,6 @@ func (machine *server) settled(missing bool) bool {
 		func(name string) bool { return !machine.rest(name, missing) })
 }
 
-func (machine *server) tried(version string) bool {
-	return machine.exists(trials) &&
-		slices.ContainsFunc(machine.children(trials), func(root fs.DirEntry) bool {
-			held, _ := machine.target(path.Join(trials, root.Name()))
-
-			return strings.HasSuffix(root.Name(), "-trial") && held == version
-		})
-}
-
 func (machine *server) unopened(held member) bool {
 	return machine.carrier(held) == held.Name+shut
 }
@@ -220,4 +201,21 @@ func (machine *server) undecided() bool {
 	return machine.asked != nil && slices.ContainsFunc(sets, func(set declared) bool {
 		return set.Read.Key != "" && machine.runs(set.Array)
 	})
+}
+
+func (machine *server) written(version string) bool {
+	if !machine.exists(roots) {
+		return false
+	}
+	var last, slots []string
+	for _, root := range machine.children(roots) {
+		held, _ := machine.target(path.Join(roots, root.Name()))
+		if kind, name, _ := strings.Cut(root.Name(), "-"); kind == "newest" {
+			last = append(last, held)
+		} else if name == "a" || name == "b" {
+			slots = append(slots, held)
+		}
+	}
+
+	return slices.Equal(last, []string{version}) && slices.Contains(slots, version)
 }

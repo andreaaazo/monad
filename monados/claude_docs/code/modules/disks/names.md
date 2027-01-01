@@ -34,8 +34,11 @@ How `monad-disks` reaches a leg, and what it says of one that no command reaches
   1. the kernel sees no such partition: none, it is a new disk for `join` or `replace`;
   2. the disk was silent at the start: `status` says to ask it again, as a restart may not end while it is mute.
      `return-disks` asks it, with no leg to add too, then says the next step; with no leg to ask, it goes on to 3;
-  3. an update is not over: a restart drops a version only tested, not that of the system profile, or on trial, named by
-     a root, but not the one it goes back to, `monad.base` (`boot/trial.md`). `monad-boot status` gives its command;
+  3. an update is open: `sudo monad-boot status` gives its command. `status`, as nobody, reads the roots
+     (`boot/server.md`), never the profile, which a refused `nh os switch` moves. None is open when what runs is:
+     - the version that started, with no `monad.base` (`boot/trial.md`); when 5 starts another, the login says so;
+     - the last written: the only `newest-<serial>` (two: a failed write), and a slot, `-a` or `-b`. One that waits on
+       trial is open: gone back, then tested, it looks the same;
   4. a fault elsewhere, on any set: mend it, or copy the data elsewhere, since some have no mend, as a bad block on
      the only copy. A btrfs that lost a disk in use closes at a restart;
   5. a restart, once what each one waits for holds, as a silent disk (`start.md`).
@@ -59,9 +62,6 @@ How `monad-disks` reaches a leg, and what it says of one that no command reaches
 - A read error of a disk with no leg to add counts as an answer.
 - A btrfs mounted `degraded` counts its missing disk as another fault.
 - A closed btrfs leg may open by `systemctl start unlock-<name>`: to try in `disks-server`.
-- Only root reads what waits for a restart (`/run/monad-boot`): step 3 misses a `nh os switch` refused at its last step,
-  and another version that the restart starts once. It holds a restart back after `confirm` of the version before a
-  trial.
 - A `join` cut before it formats: the restart opens nothing. Run it again.
 - A disk in use, silent at the start, stays marked until a restart, also once it answers.
 - A disk chosen in the menu and not noted may be chosen again.
