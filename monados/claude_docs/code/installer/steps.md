@@ -7,8 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The steps of a server
 
 "Install a Server" of `installer/README.md`, which the owner follows once, in front of the machine, and "Install a Server in
-the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The day the PC is lost:
-`claude_docs/code/installer/steps/lost-pc.md`.
+the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The PC lost, the
+first real servers: `claude_docs/code/installer/steps/`.
 
 ## What each step says
 

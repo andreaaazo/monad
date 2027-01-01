@@ -18,6 +18,7 @@ func TestWhatADiskSaysIsTextAloneWhereItIsReadToo(t *testing.T) {
 		listProgram:  {`"\u001b\na"`, "\"\ufffd a\""},
 		setsProgram:  {`"\u001b\na"`, "\"\ufffd a\""},
 		linksProgram: {"\x1b\na", "\ufffd\na"},
+		typesProgram: {"\x1b\na", "\ufffd\na"},
 		"mkpasswd":   {"\x1b\na", "\x1b\na"},
 	} {
 		printed, readErr := disks.Read(t.Context(), test.says, program)
