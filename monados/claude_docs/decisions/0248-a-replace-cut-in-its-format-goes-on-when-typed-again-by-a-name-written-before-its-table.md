@@ -41,8 +41,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Typed again, with that PARTUUID on the disk, it closes the disk, and looks at each partition: `vfat` on the
   first, dm-integrity or LUKS on the others, are its own; anything else it refuses, with the `wipefs`. Then it draws the
   table of today with the same PARTUUID, and formats.
-- No start goes on with it: no passphrase is stored. `status` gives the command.
-- Why it wins: 2, at no cost on 1 and 3. It loses on 4. Door: two-way.
+- No start does: no passphrase is stored. `status` gives the command.
+- Why it wins: 2, at a small cost on 1, the files of the second risk. It loses on 4. Door: two-way.
 - Details: `claude_docs/code/modules/disks/resume.md`.
 
 ## Rejected
