@@ -206,9 +206,12 @@ in
             config = {
               boot.initrd.systemd.contents = { };
               environment.systemPackages = [ ];
-              system.build = {
-                diskoScript = null;
-                toplevel = null;
+              system = {
+                build = {
+                  diskoScript = null;
+                  toplevel = null;
+                };
+                path.inputDerivation = null;
               };
             };
           };
@@ -262,6 +265,7 @@ in
           packages = lib.all (
             package: lib.any (output: carries package.${output}) package.outputs
           ) config.environment.systemPackages;
+          path = carries config.system.path.inputDerivation;
           start = lib.all (content: content.source == null || carries content.source) (
             lib.attrValues config.boot.initrd.systemd.contents
           );
@@ -277,6 +281,7 @@ in
           role = [ role ];
           format = true;
           packages = true;
+          path = true;
           start = true;
           system = true;
         })
@@ -537,7 +542,6 @@ in
             [
               "/nix"
               "/persist"
-              "/persist/monad"
             ];
       };
     expected = { inherit (written.installed) mounts name; };

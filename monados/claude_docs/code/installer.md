@@ -56,7 +56,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   input, what makes its home, built again for each person, and the other build tools, by hand:
   `task test:iso` names only the first missing. disko's script, built for each host, needs
   `makeBinaryWrapper` (nixpkgs' `writers/scripts.nix`), and so gcc, 285 MiB.
-- What makes its home is the `inputDerivation` of each check and enabled file, which holds
+- What makes its home and `system.path` is the `inputDerivation` of each, which holds
   its builder's cores: another count, another ISO (the user decided).
 - `substitute = true`, or `nixos-install` rebuilds all (`nixos-install.sh`); no substituter, by
   `mkForce`: nixpkgs adds one.

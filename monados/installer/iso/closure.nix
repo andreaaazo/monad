@@ -20,6 +20,7 @@ let
     [
       config.system.build.diskoScript
       config.system.build.toplevel
+      config.system.path.inputDerivation
     ]
     ++ lib.concatMap installed config.environment.systemPackages
     ++ lib.concatMap (

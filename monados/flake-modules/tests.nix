@@ -58,9 +58,7 @@ in
       test-disk-readable = {
         fault = "a disk that does not read passes for a blank one";
         file = ../modules/disks/readable-test.nix;
-        arguments = {
-          inherit (cloud.system.build) formatScript;
-        };
+        arguments = { inherit (cloud.system.build) formatScript; };
       };
 
       test-disks-arrays = {
