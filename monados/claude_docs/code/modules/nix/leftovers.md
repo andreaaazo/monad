@@ -28,6 +28,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The weekly cleanup runs only while that unit is well: `requisite`, since `requires` starts it again, and a start that
   its condition skips counts as good (trial).
 - No test on the store of its PC turns it on (`tests/nodes.nix`).
+- systemd refuses a sixth start of a unit within 10 seconds (`DEFAULT_START_LIMIT_BURST`, 262.2): `test:host` starts this one
+  some fifteen times, so each start comes after `reset-failed`, which counts from zero; else the faster machine is red.
 
 ## What mends a version
 

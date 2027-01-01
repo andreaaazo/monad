@@ -518,6 +518,22 @@ class Cutting(unittest.TestCase):
             ],
         )
 
+    def test_systemd_refuses_no_start_for_the_ones_before_it(self) -> None:
+        for starts in (steps.break_a_version, steps.mend_a_version):
+            read = mock.Mock(return_value=steps.SILENT)
+            starts(read)
+            again = [
+                call.args[1].partition("systemctl start nix-leftovers")
+                for call in read.call_args_list
+                if "systemctl start nix-leftovers" in call.args[1]
+            ]
+            self.assertGreater(len(again), 1)
+            for before, _, _ in again:
+                with self.subTest(starts=starts.__name__, before=before):
+                    self.assertIn(
+                        "systemctl reset-failed nix-leftovers", before
+                    )
+
     def test_a_host_with_no_way_in_is_not_cut(self) -> None:
         read = mock.Mock()
         host = SimpleNamespace(key="")

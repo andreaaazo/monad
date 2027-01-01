@@ -683,6 +683,7 @@ def mend_a_version(read: Read) -> list[str]:
     def after(*commands: str) -> str:
         begins = (
             "systemctl stop nix-leftovers",
+            "systemctl reset-failed nix-leftovers",
             "rm --recursive --force /run/nix-leftovers /nix/var/nix/flushed",
         )
         done = "; ".join((*begins, *commands, STARTS, STATE))
