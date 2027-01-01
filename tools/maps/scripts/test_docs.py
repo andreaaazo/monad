@@ -201,6 +201,10 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
                 "tee <(task test:unit)",
             )
         ),
+        (
+            {"jobs.check.steps.2.run": "task monados:clocks:check"},
+            "something else runs clocks:check",
+        ),
         ({"jobs.alert.continue-on-error": GONE}, "in [continue-on-error]"),
         ({"jobs.commits.steps.if.if": GONE}, "it has [], and may have [if]"),
         ({"jobs.gate.needs.nix": GONE}, "the gate of ci.yml needs"),
@@ -452,13 +456,36 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         *(
             (edits, "the job check of settings.yml is not the one")
             for edits in (
-                {"jobs.check": GONE, "jobs.alert.needs": []},
+                {"jobs.check": GONE, "jobs.alert.needs.check": GONE},
                 {"jobs.check.env": {"A": "b"}},
                 {"jobs.check.environment.name": "monad-release"},
                 {"jobs.check.steps.+": ANOTHER_STEP},
                 {"jobs.check.steps.-1.env.A": "b"},
                 {"jobs.check.steps.-1.run": "task settings:check"},
                 {"jobs.check.steps.2.with.permission-contents": "write"},
+            )
+        ),
+        *(
+            (edits, "the job clocks of settings.yml is not the one")
+            for edits in (
+                {"jobs.clocks": GONE, "jobs.alert.needs.clocks": GONE},
+                {"jobs.clocks.env": {"A": "b"}},
+                {"jobs.clocks.environment": "monad-settings"},
+                {"jobs.clocks.needs": "check"},
+                {"jobs.clocks.permissions.contents": "write"},
+                {"jobs.clocks.steps.+": ANOTHER_STEP},
+                {"jobs.clocks.steps.-1.run": "true"},
+            )
+        ),
+        ({"jobs.alert.needs.clocks": GONE}, "the alert of settings.yml needs"),
+        *(
+            (edits, "settings.yml does not start each day, by hand and after")
+            for edits in (
+                {"on.push.branches.+": "side"},
+                {"on.push.paths": GONE},
+                {"on.schedule": GONE},
+                {"on.schedule.0.cron": "23 6 1 * *"},
+                {"on.workflow_dispatch": GONE},
             )
         ),
         *(
@@ -569,6 +596,21 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         (
             {"tasks.test:unit:programs.cmds.0": "true"},
             "test:unit:programs of monados/Taskfile.yml is not test:unit",
+        ),
+        *(
+            (edits, "clocks:check of monados/Taskfile.yml does not run")
+            for edits in (
+                {"tasks.clocks:check": GONE},
+                {"tasks.clocks:check.cmds.0": "true"},
+                {"tasks.clocks:check.status": ["true"]},
+            )
+        ),
+        *(
+            (
+                {f"tasks.{name}.cmds.+": {"task": "clocks:check"}},
+                "something else runs clocks:check",
+            )
+            for name in ("check", "verify")
         ),
     ),
 }
