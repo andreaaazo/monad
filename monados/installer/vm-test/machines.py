@@ -106,14 +106,17 @@ UPDATE = (
     ' && echo update: "done"\n'
 )
 
+EDITENV = (
+    "grep --only-matching --max-count=1 '/nix/store/[^:]*-grub-programs/bin'"
+)
 OLDER = (
     "seal=$(nix-store --query --requisites /run/current-system"
     " | grep 'monad-boot-seal$')/bin/monad-boot-seal"
-    " && eval $(grep '^MONAD_GRUB=' $seal)"
+    f" && editenv=$({EDITENV} $seal)/grub-editenv"
     " && menu=$(sed --quiet 's/^submenu \"\\(.*\\)\" .*/\\1/p'"
     " /boot/grub/grub.cfg)"
-    " && $MONAD_GRUB/bin/grub-editenv /boot/grub/grubenv create"
-    " && $MONAD_GRUB/bin/grub-editenv /boot/grub/grubenv"
+    " && $editenv /boot/grub/grubenv create"
+    " && $editenv /boot/grub/grubenv"
     ' set "next_entry=$menu>1"'
     ' && $seal files && sync && echo older: "chosen"\n'
 )

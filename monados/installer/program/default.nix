@@ -6,6 +6,7 @@
   age,
   buildGoModule,
   command ? "installer",
+  gnupg,
   lib,
   stdenvNoCC,
 }:
@@ -27,6 +28,6 @@ buildGoModule.override { stdenv = stdenvNoCC; } {
     "-s"
     "-w"
   ];
-  passthru = { inherit age; };
+  passthru = { inherit age gnupg; };
   meta.mainProgram = command;
 }

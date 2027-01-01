@@ -17,6 +17,7 @@ import (
 	"log"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -112,6 +113,7 @@ func told(line string) (machine, error) {
 		say:     say,
 		restart: func() error { return syscall.Kill(1, reboot) },
 		force:   force,
+		rest:    hang(filepath.Dir(lockFile)).rest,
 		end:     end,
 		run:     run,
 		base:    running.Base(line),

@@ -245,6 +245,15 @@ let
       + import ./seal-test/damage.nix
       + import ./seal-test/keys.nix
       + import ./seal-test/entry.nix { inherit entrySeal lib; };
+    tools = import ./seal-test/tools.nix {
+      bios = import ./bios.nix {
+        inherit lib pkgs;
+        keys = "keys";
+        uefi = "firmware";
+      };
+      inherit pkgs;
+      seal = seal { timeout = 7; };
+    };
     trial =
       server
       + import ./seal-test/trial.nix { inherit lib mirror; }

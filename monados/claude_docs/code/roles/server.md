@@ -73,4 +73,4 @@ Left out, as it answers no threat:
 
 - The spec gives the plain NixOS the encryption and the copies of disko: the gap would then be that of the slices alone,
   not also of LUKS, md and seven more disks, and both limits would say more.
-- `monad-guard` still looks each second: to wait by inotify costs 85 lines in what brings a server back.
+- `monad-guard` still looks each second, beside what the kernel tells it (ADR 0285).

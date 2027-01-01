@@ -29,7 +29,7 @@ plain NixOS. Analysis: `claude_docs/reports/performance/2027-01-01-the-server-at
 | --- | --- | --- | --- |
 | 64 MiB everywhere, status quo | 0 | 680 | – |
 | 8 everywhere | 0 | 224 | a hard disk as partner passes two limits: programs written at 0.27 of plain NixOS, under 0.40, a large file at 0.24, under 0.25 (53183973736) |
-| 8, and 32 on that hard disk's leg of the fast data | 0 | 224 | the large file is cured, the programs are not: 0.69 of today (53196886890) |
+| 8, and 32 on that hard disk's leg of the fast data | 0 | 224 | the large file is cured, the programs are not: 0.35, under 0.40 (53196886890) |
 | **8 on a server with two fast disks or more, any other as today** | 0 | 224 | within the limits, one lowered |
 | A bitmap in its place | a torn block passes | 680 | – |
 
