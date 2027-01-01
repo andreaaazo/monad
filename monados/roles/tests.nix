@@ -504,6 +504,7 @@ in
       inherit (server.monad.boot.server)
         choice
         menu
+        minutes
         partitions
         wayBack
         ;
@@ -515,6 +516,7 @@ in
       followsTheLoad =
         server.boot.kernelPackages.kernel.configfile.structuredConfig.CPU_FREQ_DEFAULT_GOV_SCHEDUTIL.tristate;
       notes = server.monad.disks.startNotes;
+      readsOfAPerson = server.monad.nix.part.fields;
       rests = server.monad.power.server.enable;
       enabled = slicesOf server;
     };
@@ -542,7 +544,9 @@ in
       followsTheLoad = "y";
       keys = keyed.sshKeys;
       menu = 2;
+      minutes = 10;
       name = "alice";
+      readsOfAPerson = [ "sshKeys" ];
       recipient = key;
       rests = true;
       partitions = [
@@ -606,7 +610,12 @@ in
 
   testMakesAWholeCloudServerOfItsSettings = {
     expr = {
-      inherit (cloud.monad.boot.server) menu partitions;
+      inherit (cloud.monad.boot.server)
+        choice
+        menu
+        minutes
+        partitions
+        ;
       inherit (cloud.monad.disks) virtual;
       inherit (cloud.monad.network) clients;
       inherit (cloud.monad.ssh) keys;
@@ -618,19 +627,25 @@ in
       ) cloud.environment.systemPackages;
       lacks = lib.subtractLists (slicesOf cloud) (slicesOf server);
       more = lib.subtractLists (slicesOf server) (slicesOf cloud);
+      notes = cloud.monad.disks.startNotes;
+      readsOfAPerson = cloud.monad.nix.part.fields;
       rests = cloud.monad.power.server.enable;
       networkBeforeTheDiskIsOpen =
         cloud.boot.initrd.network.enable || cloud.boot.initrd.systemd.network.enable;
     };
     expected = {
+      choice = "/run/monad-disks-start";
       entersTheSystem = true;
       clients = "anywhere";
       keys = keyed.sshKeys;
       lacks = [ "firmware" ];
       menu = 30;
+      minutes = 10;
       more = [ ];
       name = "alice";
       networkBeforeTheDiskIsOpen = false;
+      notes = "/run/monad-boot-start/notes";
+      readsOfAPerson = [ "sshKeys" ];
       rests = false;
       partitions = [ "/boot" ];
       type = "derivation";
@@ -768,6 +783,25 @@ in
       agent = false;
       cloudInit = false;
     };
+  };
+
+  testLetsNoWatchdogRestartAServer = {
+    expr =
+      map
+        (
+          config:
+          lib.filterAttrs (
+            name: value: lib.hasInfix "Watchdog" name && value != null
+          ) config.systemd.settings.Manager
+        )
+        [
+          server
+          cloud
+        ];
+    expected = [
+      { }
+      { }
+    ];
   };
 
   testRefusesInTheCloudWhatOnlyTheHomeHas = {

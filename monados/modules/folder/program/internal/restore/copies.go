@@ -49,6 +49,8 @@ type copied struct {
 	signs, by, came string
 	// The keys of the devices that it holds in.
 	keys []string
+	// Left says that a device left it on a server.
+	left bool
 }
 
 // newest is the copy whose history holds the ones of all the others that count.
@@ -57,6 +59,7 @@ func (taking *taking) newest(ctx context.Context, found *found) (*copied, error)
 	if len(ones) == 0 {
 		return nil, fmt.Errorf(after, strings.Join(taking.said, "\n"), ErrStranger)
 	}
+	stick := ones
 	if found.chosen == "" {
 		more, err := taking.more(ctx, ones)
 		if err != nil {
@@ -64,7 +67,25 @@ func (taking *taking) newest(ctx context.Context, found *found) (*copied, error)
 		}
 		ones = more
 	}
-	if ones = taking.changedBy(ones); len(ones) == 0 {
+	newest, err := taking.picked(ctx, ones)
+	if err == nil && newest.left {
+		newest, err = taking.trusted(ctx, stick, newest)
+	}
+	if err == nil {
+		err = taking.leftOut(ctx, newest, ones)
+	}
+	if found.chosen != "" {
+		taking.next = append(taking.next, offline)
+	}
+
+	return newest, err
+}
+
+// picked is the copy whose history holds all the others, among those of the device that the
+// owner named, if they did.
+func (taking *taking) picked(ctx context.Context, ones []*copied) (*copied, error) {
+	ones = taking.changedBy(slices.Clone(ones))
+	if len(ones) == 0 {
 		return nil, fmt.Errorf(after, strings.Join(taking.said, "\n"), ErrOf)
 	}
 	newest, last, err := taking.latest(ctx, ones)
@@ -117,7 +138,7 @@ func (taking *taking) called(
 		return "", err
 	}
 
-	return notice.Shown(entry.Name), nil
+	return called(entry.Name), nil
 }
 
 // counts refuses a copy that no device of the stick signed, and says who did, and when.

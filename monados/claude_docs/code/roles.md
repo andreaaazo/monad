@@ -70,7 +70,7 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
   processor, the PCI devices and their links follow the charger instead
   (`claude_docs/code/modules/power.md`).
 - No option says "has Wi-Fi" or "has Bluetooth": without the hardware the services stay idle.
-  With no `wifi` set, none.
+  A PC with a cable alone states `wifi` too.
 - Rejected: taking `wifi` and `bluetooth` from `battery`, a fact of the machine where
   these are a choice of the person (the user decided); a third value, since each setting
   of a mode is on or off; a daemon that switches them while the machine runs (the user
