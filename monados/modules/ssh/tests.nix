@@ -4,6 +4,7 @@
 
 {
   alice,
+  cloudHost,
   evaluate,
   lib,
   machine,
@@ -34,12 +35,15 @@ let
 
   whole = machine (server { inherit desk laptop; } { });
 
-  inherit (whole.config)
-    services
-    system
-    systemd
-    users
-    ;
+  cloud = machine {
+    host = cloudHost { };
+    person = alice // {
+      sshKeys = { inherit desk laptop; };
+    };
+    virtualisation = "kvm";
+  };
+
+  inherit (whole.config) services system systemd;
 in
 {
   testRefusesAServerThatNamesNobody = {
@@ -212,37 +216,68 @@ in
     };
   };
 
-  testLetsInThePersonOfTheHostAlone = {
-    expr = {
-      inherit (services.openssh) authorizedKeysInHomedir enable generateHostKeys;
-      inherit (services.openssh.settings)
-        AllowUsers
-        KbdInteractiveAuthentication
-        PasswordAuthentication
-        PerSourceMaxStartups
-        ;
-      byNetwork = services.openssh.settings ? PerSourceNetBlockSize;
-      generator = systemd.generators.systemd-ssh-generator;
-      hostKeys = map (key: "${key.type} ${key.path}") services.openssh.hostKeys;
-      keys = lib.filterAttrs (_: keys: keys != [ ]) (
-        lib.mapAttrs (_: user: user.openssh.authorizedKeys.keys) users.users
-      );
+  testLetsInThePersonOfTheHostAlone =
+    let
+      enters =
+        { config, options, ... }:
+        let
+          inherit (config.services) openssh;
+          inherit (config.systemd) generators services;
+        in
+        {
+          inherit (openssh) authorizedKeysInHomedir enable generateHostKeys;
+          inherit (openssh.settings) UsePAM;
+          ours = lib.intersectAttrs (lib.mergeAttrsList (
+            map (set: set.value) (
+              lib.filter (
+                set: lib.hasPrefix "${toString ../..}/" (toString set.file)
+              ) options.services.openssh.settings.definitionsWithLocations
+            )
+          )) openssh.settings;
+          generator = generators.systemd-ssh-generator;
+          hostKeys = map (key: "${key.type} ${key.path}") openssh.hostKeys;
+          keys = lib.filterAttrs (_: keys: keys != [ ]) (
+            lib.mapAttrs (_: user: user.openssh.authorizedKeys.keys) config.users.users
+          );
+          waitsForANetwork = lib.any (lib.hasPrefix "network-online") (
+            lib.concatMap (how: services.sshd.${how}) [
+              "after"
+              "bindsTo"
+              "requires"
+              "requisite"
+              "wants"
+            ]
+          );
+        };
+
+      entered = {
+        UsePAM = true;
+        authorizedKeysInHomedir = false;
+        enable = true;
+        generateHostKeys = false;
+        generator = "/dev/null";
+        hostKeys = [ "ed25519 /persist/keys/ssh_host_ed25519_key" ];
+        keys.alice = [
+          desk
+          laptop
+        ];
+        ours = {
+          AllowUsers = [ "alice" ];
+          KbdInteractiveAuthentication = false;
+          PasswordAuthentication = false;
+          PerSourceMaxStartups = 4;
+        };
+        waitsForANetwork = false;
+      };
+    in
+    {
+      expr = {
+        cloud = enters cloud;
+        server = enters whole;
+      };
+      expected = {
+        cloud = lib.recursiveUpdate entered { ours.PerSourceNetBlockSize = "32:48"; };
+        server = entered;
+      };
     };
-    expected = {
-      AllowUsers = [ "alice" ];
-      KbdInteractiveAuthentication = false;
-      PasswordAuthentication = false;
-      PerSourceMaxStartups = 4;
-      authorizedKeysInHomedir = false;
-      byNetwork = false;
-      enable = true;
-      generateHostKeys = false;
-      generator = "/dev/null";
-      hostKeys = [ "ed25519 /persist/keys/ssh_host_ed25519_key" ];
-      keys.alice = [
-        desk
-        laptop
-      ];
-    };
-  };
 }
