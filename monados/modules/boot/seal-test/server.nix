@@ -37,8 +37,12 @@
     local -r wanted=$1
     local status=0
     shift
+    rm --force "$TMPDIR/.named"
     timeout 60 ${lib.getExe mirror} --roots roots "$@" 2>"$TMPDIR/mirror.log" || status=$?
     equal "the exit status of the mirror for $*" "$status" "$wanted"
+    if ((status == 0)); then
+      equal "what a power cut after the mirror for $* would undo" "$(cat "$TMPDIR/.named" 2>/dev/null)" ""
+    fi
   }
   mirror() {
     run_mirror "''${2:-0}" "$store/v$1"
