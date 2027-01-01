@@ -264,6 +264,29 @@ func TestWhoIsOutGetsNothingWhileNothingIsJudged(t *testing.T) {
 	bed.shuts()
 }
 
+// TestANewMachineSaysThatItCannotJudge is the first meeting with no network: nobody is known yet,
+// so nobody is out, and the line says why nothing comes.
+func TestANewMachineSaysThatItCannotJudge(t *testing.T) {
+	t.Parallel()
+
+	desk := house(t, "desk", "lamp")[0]
+	bed := enter(t, trial.New(t), "bed")
+	desk.Write("hosts/bed/host.nix", "bed\n")
+	desk.lets(bed)
+	desk.keeps()
+	bed.madeFrom(desk)
+	bed.stand.ill = true
+	said := bed.hears(desk)
+	if len(said) != 1 || said[0].Kind != notice.Unjudged {
+		t.Errorf("it says %+v", said)
+	}
+	bed.stand.ill = false
+	bed.looks()
+	if !bed.is(device.Place("lamp")) {
+		t.Error("the folder did not come once it could be judged")
+	}
+}
+
 // TestTheOldKeyGetsNothingBesideAnEdit is the same file written here, and in no commit.
 func TestTheOldKeyGetsNothingBesideAnEdit(t *testing.T) {
 	t.Parallel()

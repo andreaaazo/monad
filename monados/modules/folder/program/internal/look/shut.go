@@ -51,8 +51,12 @@ func (look *Look) shuts(ctx context.Context, tips *history.Tips, taking *taking)
 // parted is why something does not come, or none, once it is noted who is out by it all the same:
 // by what waits, as while nothing can be judged here, and by another key for a device whose file
 // was written here too. Until the owner chooses, the old key may be the one of a stolen machine.
+// Before the first meeting nobody is known.
 func (look *Look) parted(ctx context.Context, taking *taking, gift *gift, why error) error {
 	state := taking.now.tips.Shared
+	if state == "" {
+		return why
+	}
 	if gift != nil && why != nil {
 		state = gift.state
 	}
