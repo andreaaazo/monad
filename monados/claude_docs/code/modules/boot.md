@@ -37,7 +37,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `Windows`, our entry, with Secure Boot off only (`pgp.c` wants a `.sig` beside
   `bootmgfw.efi`).
 - Assertions refuse an unmounted ESP, and one where NixOS does not write GRUB's files
-  (`mirroredBoots`; a second menu beside it, untested, is harmless); the keys need
+  (`mirroredBoots`); the keys need
   persistence on.
 - `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, kept
   out of the initrd; the benchmark holds it.
@@ -59,8 +59,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     differ, GnuPG signs all but the menu;
   - `commit`: checks the signatures of every file `files` signs, then signs the menu;
   - `slot`: a damaged slot, else the one of the lower serial, takes the default version
-    whole and the next serial, in its signed `parameters`; one that holds it whole takes
-    only the serial;
+    whole and the next serial, in its signed `parameters`, a block of GRUB made first: past 1024
+    bytes the slot stays; one that holds it whole takes only the serial;
   - `image`: our GRUB, signed, at `EFI/monados` and the removable path, built each time,
     since equal inputs give equal bytes (trial), and written only when it, `boot.cfg` or
     a key changed, or a copy differs from the hash that ends `EFI/monados/inputs`, as the
@@ -94,7 +94,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `test-seal` cuts after every step and before every rename, and checks which version
   starts; each file synced before its rename; damaged files, a wrong byte, other seals or keys,
-  the exit codes; `entry`, with stand-ins. In memory (`/dev/shm`), since each step syncs.
+  the exit codes; `entry`, with stand-ins. In memory, since each step syncs.
 - `test:slice` installs from a second VM beside a clone of the ESP signed by the same
   key; then, Secure Boot on and off: each cut after `sync`, the slot of the higher
   serial, an older version through the submenu (`next_entry`), and on, a stale entry. It
@@ -103,7 +103,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Benchmark
 
-- `task bench:boot`, about 3 minutes: Plymouth as NixOS turns it on against the slice.
+- `task bench:boot`: Plymouth as NixOS turns it on against the slice.
 - The prompt: the screen still for 12 seconds, then changed by a key.
 - The limit, over three starts: a median at least 6 seconds before the default's.
 

@@ -42,6 +42,7 @@ const (
 		Lock + " -merge\n"
 	blob        = "blob"
 	common      = "merge-base"
+	copied      = "copied"
 	differ      = "diff-tree"
 	drafts      = "index-*"
 	fetch       = "fetch"
@@ -52,6 +53,7 @@ const (
 	lists       = "rev-list"
 	listTree    = "ls-tree"
 	locked      = ".lock"
+	logged      = "logs"
 	logs        = "log"
 	moveName    = "update-ref"
 	names       = "--name-only"
@@ -86,8 +88,11 @@ const (
 )
 
 var (
+	errLost = errors.New("the disk lost it, or it moves now")
 	// ErrFile says that the folder holds what is no plain file.
 	ErrFile = errors.New("it is a link, or a folder with a Git history of its own")
+	// ErrLeft says that a state holds what no device gives.
+	ErrLeft = errors.New("no device gives a file of that name")
 	// ErrOther says that the folder has a history that is not this one.
 	ErrOther = errors.New("this folder already has a Git history of its own: move it away")
 )
@@ -256,7 +261,18 @@ func (history *History) Files(ctx context.Context, state string) ([]string, erro
 	return split(printed), nil
 }
 
-// Here is the tree of what the folder holds now, without what Left names. A folder with
+// IsLeft says whether Here leaves a file out by its name, or by one above it: what the copy on a
+// stick
+// writes, and a file that is not whole yet.
+func IsLeft(file string) bool {
+	parts := strings.Split(file, "/")
+
+	return parts[0] == copied || slices.ContainsFunc(parts, func(part string) bool {
+		return strings.HasPrefix(part, place.Draft)
+	})
+}
+
+// Here is the tree of what the folder holds now, without what Left and IsLeft name. A folder with
 // what is no plain file has none.
 func (history *History) Here(ctx context.Context) (string, error) {
 	left, err := history.Left(ctx)
@@ -265,7 +281,8 @@ func (history *History) Here(ctx context.Context) (string, error) {
 	}
 	words := []string{
 		"add", "--force", all, "--",
-		".", ":(exclude,top)copied", ":(exclude,glob)**/" + place.Draft + "*",
+		".", ":(exclude,top)" + copied, ":(exclude,glob)**/" + place.Draft + "*",
+		":(exclude,glob)**/" + place.Draft + "*/**",
 	}
 	for _, link := range left {
 		words = append(words, ":(exclude,top,literal)"+link)
@@ -350,6 +367,9 @@ func (history *History) Unlock(ctx context.Context) error {
 
 		return walkErr
 	})
+	if err == nil {
+		err = history.unbegun(ctx, left)
+	}
 	for _, file := range left {
 		err = errors.Join(err, os.RemoveAll(file))
 	}
@@ -476,6 +496,39 @@ func begin(ctx context.Context, git *command.Command) error {
 		if err == nil {
 			_, err = git.Text(ctx, append([]string{"config"}, strings.Fields(one)...)...)
 		}
+	}
+
+	return err
+}
+
+// unbegun forgets the log of each name that was cut as it began, before its lock goes: Git writes
+// the log, then the name, and a log alone is the one of a name that the disk lost. A name that
+// does not read is for who asks for it.
+func (history *History) unbegun(ctx context.Context, locks []string) error {
+	var failed error
+
+	for _, lock := range locks {
+		name, isName := strings.CutPrefix(strings.TrimSuffix(lock, locked), history.place+"/refs/")
+		if !isName {
+			continue
+		}
+		if misses, err := history.misses(ctx, "refs/"+name); err == nil && misses {
+			failed = errors.Join(failed, begun(filepath.Join(history.place, logged, "refs", name)))
+		}
+	}
+
+	return failed
+}
+
+// begun takes away a log that tells of no more than one change. A longer one is of a name that
+// was there.
+func begun(log string) error {
+	told, err := os.ReadFile(log)
+	if err == nil && strings.Count(string(told), "\n") <= 1 {
+		err = os.Remove(log)
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
 	}
 
 	return err

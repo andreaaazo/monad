@@ -67,11 +67,11 @@ What starts today still starts (`seal-test/room.nix`). Trials, the real programs
 | a PC, the new kernel | `cannot copy`, `No space left on device` | the signed menu and both slots, as before; but its half copy, `kernels/*.tmp`, stays, and each later update fails too, a smaller one as well, until it is deleted by hand |
 | a PC, the slot | 70, from the seal | the new version starts from the signed menu; the older slot is gone |
 | a server, on trial | 70 | nothing is lost; the half trial stays, and never starts |
-| a server, for good | 70, and that each disk `is missing or failed` | the newest slot starts; the older one is gone from each disk, and `monad-boot-align` fails until the next switch |
+| a server, for good | 70, each disk `failed`, with `No space left on device` above | the newest slot starts; the older one is gone from each disk, and `monad-boot-align` fails until the next switch |
 
 ## Open points
 
-- Nothing measures the room before it writes, and no message of a server names it.
+- Nothing measures the room before it writes: the older version goes first.
 - A larger partition on a formatted PC, in use: btrfs, LUKS and partition 2 shrunk from the end, partition 1 made again
   after them. Tried in a virtual machine up to a clean scrub, not to a start; not on a server, where md and dm-integrity
   hold the end.

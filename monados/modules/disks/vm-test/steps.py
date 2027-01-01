@@ -268,6 +268,16 @@ def unhealthy(machine: QemuMachine, *faults: str) -> None:
     answers(machine, 1, *faults)
 
 
+def mends(machine: QemuMachine, path: str) -> str:
+    _, said = machine.execute(STATUS)
+    step = rf"as root, run (.* --reset {path})(?:,|$)"
+    found = re.search(step, said, re.MULTILINE)
+    if found is None:
+        message = f"no step mends {path}: {said}"
+        raise AssertionError(message)
+    return found[1]
+
+
 def md_leg(
     machine: QemuMachine, leg: tuple[str, str], other: str, path: str, at: int
 ) -> None:

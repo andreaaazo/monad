@@ -367,6 +367,61 @@ in
       };
   };
 
+  testPlansTheDevicesThatReachTheCopiesOnAServer = {
+    expr =
+      let
+        device = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${lib.strings.replicate 43 "B"}";
+        planned =
+          host: settings:
+          let
+            built =
+              (machine {
+                host = import host;
+                settings.monad.folder = {
+                  signers = [ device ];
+                }
+                // settings;
+              }).config;
+            account = built.users.users.monad-folder or null;
+          in
+          {
+            inherit ((plan built)) signers;
+            startsWith = lib.optionals (account != null) (
+              lib.unique (
+                map (
+                  line: lib.head (lib.splitString "ssh-" line)
+                ) account.openssh.authorizedKeys.keys
+              )
+            );
+          };
+      in
+      {
+        cloud = planned ../../tests/cloud.nix { };
+        closed = planned ../../tests/server.nix { carry = lib.mkForce false; };
+        server = planned ../../tests/server.nix { };
+        workstation = planned ../../tests/host.nix { };
+      };
+    expected =
+      let
+        carries = {
+          signers = [
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI${lib.strings.replicate 43 "B"}"
+          ];
+          startsWith = [ "restrict " ];
+        };
+        none = {
+          signers = [ ];
+          startsWith = [ ];
+        };
+      in
+      {
+        cloud = carries;
+        closed = none;
+        server = carries;
+        workstation = none;
+      };
+  };
+
   testPlansHowTheDiskOfACloudIsOpened = {
     expr = removeAttrs (onEachRole (
       config:

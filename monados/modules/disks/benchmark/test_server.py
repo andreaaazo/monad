@@ -245,6 +245,13 @@ class MeasuredAgain(unittest.TestCase):
         )
 
 
+def recorded(
+    _folder: Path, _name: str, _page: str, _run: object, past: list[str]
+) -> None:
+    if past:
+        raise AssertionError("; ".join(past))
+
+
 def stopped(step: Callable[..., None], *given: object) -> str:
     try:
         step(*given)
@@ -389,7 +396,7 @@ def measured_on(
         ),
         mock.patch.object(server, "Run"),
         mock.patch.object(server, "processors", return_value="here"),
-        mock.patch.object(history, "record") as record,
+        mock.patch.object(history, "record", side_effect=recorded) as record,
     ):
         driver = mock.Mock(out_dir=Path(folder))
         stopped_by = stopped(server.measure_server, driver, [mock.Mock()])
@@ -397,7 +404,10 @@ def measured_on(
             (file.name, file.read_text(encoding="utf-8"))
             for file in Path(folder).iterdir()
         ]
-    logged = [call.args[0] for call in driver.logger.log.call_args_list]
+    *logged, where = [call.args[0] for call in driver.logger.log.call_args_list]
+    if where != "here":
+        message = f"the log does not end with where it was measured: {where}"
+        raise ValueError(message)
     return stopped_by, logged, record.call_args.args[2], files
 
 
@@ -468,7 +478,9 @@ class Page(unittest.TestCase):
             mock.patch.object(
                 server, "processors", return_value="here"
             ) as processors,
-            mock.patch.object(history, "record") as record,
+            mock.patch.object(
+                history, "record", side_effect=recorded
+            ) as record,
         ):
             steps = mock.Mock(out_dir=Path(folder))
             steps.attach_mock(processors, "processors")
@@ -485,14 +497,22 @@ class Page(unittest.TestCase):
             [
                 *[mock.call.logger.log(mock.ANY)] * 6,
                 mock.call.processors(run.return_value, steps.out_dir),
+                mock.call.logger.log("here"),
                 mock.call.record(
-                    steps.out_dir, "disks-server", mock.ANY, run.return_value
+                    steps.out_dir,
+                    "disks-server",
+                    mock.ANY,
+                    run.return_value,
+                    said.split("; "),
                 ),
             ],
         )
-        self.assertTrue(said.endswith("; here"))
+        self.assertNotIn("here", said)
         self.assertEqual(
-            [f"- {call.args[0]}" for call in steps.logger.log.call_args_list],
+            [
+                f"- {call.args[0]}"
+                for call in steps.logger.log.call_args_list[:-1]
+            ],
             re.findall(r"^- .*", record.call_args.args[2], re.MULTILINE),
         )
         for title in titles:
@@ -581,15 +601,16 @@ class Page(unittest.TestCase):
                 server.processors(run, Path(folder)),
                 "measured on new, with no result kept",
             )
-            for last, said in (
-                ("new", "measured on new, as the result kept"),
-                ("old", "measured on new, and the result kept on old"),
+            for last, red, said in (
+                ("new", False, "measured on new, as the result kept"),
+                ("red", True, "measured on new, as the result kept"),
+                ("old", False, "measured on new, and the result kept on old"),
             ):
                 other = history.Run(
                     date="",
                     commit="",
                     processor=last,
-                    versions={},
+                    versions={history.RED: "slow"} if red else {},
                     settings={},
                     results={},
                 )
