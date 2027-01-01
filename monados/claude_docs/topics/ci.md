@@ -188,8 +188,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 
 ## Open points
 
-- Test (builds) has no run yet; no split helps its longest build, `test-monad-folder`, 442 to 699 s. Each Test
-  ends with its three longest parts, and past 600 s warns of them on the page of its run (ADR 0249).
+- Test (builds) has no run yet: `test-monad-folder`, started first, took 452 to 699 s. Past 600 s `scripts/test/unit` warns
+  on the page of the run (ADR 0249), without what Test (Nix) runs before it.
 - A `run` can still hide its failure by a flag, or in a script of ours.
 - Not yet seen on GitHub: Time servers. If its runner reaches neither resolver, it is red each morning.
 - `tools/maps` accepts another key or step in the keyless Checks and Lockfiles, and

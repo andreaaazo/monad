@@ -569,6 +569,9 @@ fi
         self.assertEqual(named[-1][0], "test-monad-disks")
         for part, _ in named:
             self.assertRegex(said, rf"\nunit: {part}, \d+ s\n{part} speaks\n")
+        self.assertRegex(
+            said, rf"\nunit: {AT_ONCE + 1} parts in \d+ s, the longest: \d+ s "
+        )
 
     def test_a_new_part_runs_with_no_list_to_change(self) -> None:
         self.suite("monados/modules/new")

@@ -102,13 +102,16 @@ stop() {
     parts[part]="${parts[part]%%:*}: stopped before its end"
     failed=("${part}" "${failed[@]}")
   done
+  if ((${#took[@]} > 0)); then
+    tell_times
+  fi
   show_failed
   exit "${status}"
 }
 
 tell_times() {
   local part times longest
-  times=$(for part in "${!parts[@]}"; do
+  times=$(for part in "${!took[@]}"; do
     printf '%d s %s\n' "${took[part]}" "${parts[part]%%:*}"
   done)
   times=$(sort --numeric-sort --reverse <<<"${times}")
@@ -118,7 +121,7 @@ tell_times() {
   longest=$(printf ', %s' "${ordered[@]:0:3}")
   longest=${longest#, }
 
-  printf '%s: %d parts in %d s, the longest: %s\n' "${PROGRAM_NAME}" "${#parts[@]}" "${SECONDS}" "${longest}"
+  printf '%s: %d parts in %d s, the longest: %s\n' "${PROGRAM_NAME}" "${#took[@]}" "${SECONDS}" "${longest}"
   if [[ ${GITHUB_ACTIONS:-} == true ]] && ((SECONDS > BUDGET)); then
     printf '::warning title=The unit tests near the limit of their job::They took %d s, past their budget of %d: shorten or split the longest, %s\n' \
       "${SECONDS}" "${BUDGET}" "${longest}"
@@ -178,8 +181,8 @@ part, and shows the logs of those that had failed or still ran.
 
 CI runs it in three, each on a machine of its own: builds, nix, the tests in Nix,
 and python. With none of them it runs all three, as a PC does. It ends with the
-three longest parts; in GitHub Actions, past ${BUDGET} s, a warning on the page of the run
-names them, before the limit of the job cuts one.
+three longest parts, stopped too; in GitHub Actions, past ${BUDGET} s, a warning on the page
+of the run names them.
 
 Every test is read as CI reads it: only the files that Git tracks. Run git add
 on a new file first.

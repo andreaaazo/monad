@@ -70,11 +70,11 @@ in
   testTheLongestBuildsStartFirst = {
     expr = map (build: build.name) (lib.take 6 builds);
     expected = [
-      "test-monad-disks"
+      "test-monad-folder"
       "test-seal"
+      "test-monad-disks"
       "test-installer"
       "test-monad-guard"
-      "test-monad-folder"
       "cloud"
     ];
   };
