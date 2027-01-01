@@ -5,30 +5,58 @@
 import subprocess
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 ADD = Path(__file__).resolve().parent / "add"
 
 
-def add(run: str) -> tuple[int, str]:
-    done = subprocess.run(
-        [ADD, "memory", run, "/gone/page.md"],
-        check=False,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-    return done.returncode, done.stderr
-
-
 class Add(unittest.TestCase):
-    def test_a_red_run_is_refused_by_its_name(self) -> None:
-        status, said = add("/gone/run.json.red")
-        self.assertEqual(status, 65)
-        self.assertIn("a red run never enters the history", said)
+    def setUp(self) -> None:
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.there = Path(folder.name)
+        self.left = self.there / "run.json"
 
-    def test_a_green_run_is_not_refused_by_its_name(self) -> None:
-        status, said = add("/gone/run.json")
+    def add(self) -> tuple[int, str]:
+        done = subprocess.run(
+            [ADD, "--to", self.there, "memory", self.left, "/gone/page.md"],
+            check=False,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        return done.returncode, done.stderr
+
+    def write(self, *names: str) -> None:
+        for name in names:
+            file = self.there / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.touch()
+
+    def test_a_run_that_left_nothing_is_named(self) -> None:
+        self.write(
+            "benchmarks/results/memory.jsonl",
+        )
+        status, said = self.add()
         self.assertEqual(status, 66)
-        self.assertIn("readable file not found: /gone/run.json", said)
+        self.assertIn(f"readable file not found: {self.left}\n", said)
+
+    def test_a_green_run_is_taken_before_a_red_one_with_its_own_page(
+        self,
+    ) -> None:
+        self.write(
+            "benchmarks/results/memory.jsonl",
+            "run.json",
+            "run.json.red",
+        )
+        status, said = self.add()
+        self.assertEqual(status, 66)
+        self.assertIn("readable file not found: /gone/page.md", said)
+
+    def test_a_red_run_needs_no_page_of_its_own(self) -> None:
+        self.write("benchmarks/results/memory.jsonl", "run.json.red")
+        status, said = self.add()
+        self.assertEqual(status, 65)
+        self.assertNotIn("not found", said)
 
 
 if __name__ == "__main__":
