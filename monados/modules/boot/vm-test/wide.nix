@@ -47,7 +47,7 @@ let
     h = sas "h";
   };
 
-  sizes = lib.mapAttrs (_: _: 4096) disks;
+  sizes = lib.mapAttrs (_: _: 6144) disks;
 
   drives = lib.imap0 (
     index: name:

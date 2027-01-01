@@ -252,7 +252,7 @@ in
       };
       workstation = {
         mainDisk = "/dev/disk/by-id/nvme-example";
-        reserved = 2048;
+        reserved = 4096;
       };
     };
   };

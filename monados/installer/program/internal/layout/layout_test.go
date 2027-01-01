@@ -52,8 +52,8 @@ func TestWaysAskOnlyForMoreThanATenthOfTheRoom(t *testing.T) {
 	const terabyte = "1000204886016"
 	for written, want := range map[string]string{
 		"nvme " + terabyte + ",ssd 960197124096,hdd 8001563222016":      "disk-0 disk-2",
-		"nvme " + terabyte + ",ssd " + terabyte + ",hdd 1103388230144":  "disk-1",
-		"nvme " + terabyte + ",ssd " + terabyte + ",hdd 1103389278720":  "disk-1 disk-2",
+		"nvme " + terabyte + ",ssd " + terabyte + ",hdd 1103150203392":  "disk-1",
+		"nvme " + terabyte + ",ssd " + terabyte + ",hdd 1103151251968":  "disk-1 disk-2",
 		"nvme " + terabyte + ",ssd 2000398934016,hdd 4000787030016":     "disk-1 disk-2",
 		"nvme " + terabyte + ",hdd 8001563222016":                       "disk-1",
 		"nvme 2000398934016,ssd 500107862016":                           "disk-0",

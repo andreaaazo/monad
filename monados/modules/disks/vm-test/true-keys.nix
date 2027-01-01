@@ -7,10 +7,10 @@ let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
   sizes = {
-    a = 3072;
-    b = 5288;
-    c = 4608;
-    d = 4608;
+    a = 5120;
+    b = 7336;
+    c = 6656;
+    d = 6656;
   };
 
   disk = type: set: serial: {

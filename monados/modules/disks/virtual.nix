@@ -18,7 +18,6 @@ let
       inherit lib aes;
       reader = config.monad.disks.readable;
     })
-    bootSize
     esp
     luks
     readable
@@ -85,7 +84,7 @@ in
             start = {
               label = "monad-part1";
               priority = 1;
-              size = "${toString bootSize}M";
+              size = "1G";
               type = "EF00";
               content = esp (lib.head cfg.startPartitions) [ ];
             };

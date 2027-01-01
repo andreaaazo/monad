@@ -6,7 +6,7 @@
 let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
-  sizes = lib.genAttrs [ "a" "b" ] (_: 3072);
+  sizes = lib.genAttrs [ "a" "b" ] (_: 5120);
 in
 {
   name = "disks-mute";

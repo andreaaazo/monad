@@ -11,7 +11,6 @@ from typing import TypedDict
 MEBIBYTE = 1 << 20
 MARGIN = 0.05
 LISTED = 10
-BESIDE = 300
 SMALL = f"the packages under {LISTED} MiB"
 FILE = "tests/sizes.json"
 
@@ -22,6 +21,7 @@ class Size(TypedDict):
 
 
 class Start(TypedDict):
+    beside: int
     bytes: int
     room: int
     versions: int
@@ -110,16 +110,17 @@ def wrong(weighed: Weighed) -> str:
 
 def too_large(weighed: Weighed) -> str:
     start = weighed["start"]
-    needed = start["versions"] * start["bytes"] + BESIDE * MEBIBYTE
-    if needed <= start["room"] * MEBIBYTE:
+    held = start["versions"] * start["bytes"] + start["beside"] * MEBIBYTE
+    if held * 2 <= start["room"] * MEBIBYTE:
         return ""
     return (
         f"the largest start of a {weighed['name']} takes"
-        f" {start['bytes'] / MEBIBYTE:.1f} MiB. A start partition of"
-        f" {start['room']} MiB must hold {start['versions']} at once, beside"
-        f" {BESIDE} MiB of other files: that is"
-        f" {needed / MEBIBYTE:.0f}. Take out of the start what it does not"
-        " need: a larger partition serves only the disks formatted later"
+        f" {start['bytes'] / MEBIBYTE:.1f} MiB. Its start partition holds"
+        f" {start['versions']} at once, beside {start['beside']} MiB of other"
+        f" files: {held / MEBIBYTE:.0f} of {start['room']} MiB, more than"
+        " half. Once it is full no update enters, and no formatted disk gets"
+        " a larger one: the other half is there to leave years to act. Take out"
+        " of the start what it does not need"
     )
 
 

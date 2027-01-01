@@ -48,7 +48,7 @@ at home, less what only the home has.
   has erased its signatures by then (`claude_docs/code/modules/disks/unread.md`).
 - Only the format reads the place. The start finds the partitions by the labels `monad-part1`
   and `monad-part2` (ADR 0085): the end `-part1` is what the boot slice asks.
-- The start partition is that of every layout (`claude_docs/code/modules/boot/room.md`); the rest is LUKS and btrfs, with the usual
+- A start partition of 1 GiB holds the two versions; the rest is LUKS and btrfs, with the usual
   subvolumes. It grows: `claude_docs/code/modules/disks/growth.md`. Partition 3, for BIOS, is before both.
 - One passphrase opens it, read in `/tmp/recovery` (ADR 0164): the format stops before it
   writes the table when that is not 64 of its letters.

@@ -14,7 +14,7 @@ let
 
   reached = import ./reached.nix { inherit lib; };
 
-  size = 7168;
+  size = 6144;
 
   next = "legacyPackages.x86_64-linux.test-slice.entries.update-cloud.nodes.monados.system.build.next";
 in

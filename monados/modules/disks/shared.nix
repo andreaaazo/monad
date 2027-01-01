@@ -34,7 +34,7 @@ in
     readsFirst
     ;
 
-  bootSize = 2 * 1024;
+  bootSize = 4 * 1024;
 
   recovery = "/tmp/recovery";
 

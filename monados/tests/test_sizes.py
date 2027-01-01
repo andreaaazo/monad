@@ -15,7 +15,12 @@ KEPT: sizes.Size = {
 }
 
 
-START: sizes.Start = {"bytes": 50 << 20, "room": 2048, "versions": 7}
+START: sizes.Start = {
+    "beside": 300,
+    "bytes": 50 << 20,
+    "room": 4096,
+    "versions": 7,
+}
 
 
 def weighed(contents: list[tuple[str, float]]) -> sizes.Weighed:
@@ -159,37 +164,39 @@ class Sizes(unittest.TestCase):
             '    "python3": 138,\n    "the packages under 10 MiB": 24\n  }\n}',
         )
 
-    def test_a_start_fills_its_partition_and_takes_no_byte_past_it(
+    def test_a_start_takes_half_of_its_partition_and_no_byte_past_it(
         self,
     ) -> None:
-        for versions, held in {4: 437 << 20, 7: 261844406}.items():
+        for (beside, room, versions), held in {
+            (7, 1024, 4): 132382720,
+            (300, 4096, 4): 458227712,
+            (300, 4096, 7): 261844406,
+        }.items():
             start: sizes.Start = {
+                "beside": beside,
                 "bytes": held,
-                "room": 2048,
+                "room": room,
                 "versions": versions,
             }
             read = weighed([]) | {"start": start}
-            with self.subTest(versions=versions):
+            with self.subTest(room=room, versions=versions):
                 self.assertEqual(sizes.too_large(read), "")
                 start["bytes"] += 1
                 self.assertTrue(sizes.too_large(read))
 
-    def test_a_red_says_what_the_partition_must_hold(self) -> None:
+    def test_a_red_says_what_the_partition_holds_and_why_half(
+        self,
+    ) -> None:
         self.assertEqual(
             sizes.too_large(
-                weighed([])
-                | {
-                    "start": {
-                        "bytes": 314572800,
-                        "room": 2048,
-                        "versions": 7,
-                    }
-                }
+                weighed([]) | {"start": START | {"bytes": 314572800}}
             ),
-            "the largest start of a server takes 300.0 MiB. A start partition"
-            " of 2048 MiB must hold 7 at once, beside 300 MiB of other files:"
-            " that is 2400. Take out of the start what it does not need: a"
-            " larger partition serves only the disks formatted later",
+            "the largest start of a server takes 300.0 MiB. Its start"
+            " partition holds 7 at once, beside 300 MiB of other files: 2400"
+            " of 4096 MiB, more than half. Once it is full no update enters,"
+            " and no formatted disk gets a larger one: the other half is there"
+            " to leave years to act. Take out of the start what it does not"
+            " need",
         )
 
     def test_a_file_too_heavy_stops_the_test(self) -> None:

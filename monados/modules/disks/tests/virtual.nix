@@ -116,7 +116,7 @@
           code = "EF00";
           label = "monad-part1";
           number = 1;
-          place = "0 +2048M 0";
+          place = "0 +1G 0";
           type = "filesystem";
         };
         system = {

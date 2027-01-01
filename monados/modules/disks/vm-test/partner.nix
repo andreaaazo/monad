@@ -13,11 +13,11 @@ let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
   sizes = {
-    a = 3072;
-    b = 3752;
-    c = 3072;
-    d = 2752;
-    e = 3072;
+    a = 5120;
+    b = 5800;
+    c = 5120;
+    d = 4800;
+    e = 5120;
   };
 
   disk = type: set: serial: {

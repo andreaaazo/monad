@@ -34,7 +34,7 @@ func TestCheckTakesEveryLayoutOnItsOwnDisks(t *testing.T) {
 func TestCheckRefusesADiskWithoutTheRoom(t *testing.T) {
 	t.Parallel()
 
-	const start = 1 + 2<<10 + 24<<10
+	const start = 1 + 4<<10 + 24<<10
 	for name, trial := range map[string]struct {
 		rooms []uint64
 		plan  Layout

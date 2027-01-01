@@ -20,7 +20,7 @@ let
   machine = {
     virtualisation = {
       emptyDiskImages = [
-        (disk "main" 6144)
+        (disk "main" 8192)
         (disk "bulk" 512)
         (disk "old" 64)
       ];
