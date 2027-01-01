@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
+import shlex
 import shutil
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -12,6 +13,7 @@ from steps import (
     ENROLLED,
     PERSISTED,
     PROFILE,
+    SSH,
     TYPED,
     UNWRITTEN,
     account,
@@ -37,21 +39,28 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 ACTIVATION = "nixos-rebuild-switch-to-configuration.service"
+AGENT = "export SSH_AUTH_SOCK=~/agent"
 BEGINS = 3
 FOLDER = "/home/owner/machines"
+KEY = re.compile(r'^ +(\w+) = "(ssh-ed25519 \S+)";$', re.MULTILINE)
 LOCK = f"{FOLDER}/flake.lock"
 RELEASES = "github:andreaaazo/monad"
 STABLE = "/srv/forge/repos/andreaaazo/monad/commits/stable"
+STICK = "/srv/stick"
 
 
 @dataclass(frozen=True)
 class Remote:
     readme: str
+    guide: str
     folder: str
     older: str
     newest: str
     key: str
+    public: str
+    second: str
     tools: str
+    downloads: str
 
 
 def make_folder(client: QemuMachine, remote: Remote) -> None:
@@ -108,12 +117,13 @@ def runs_the_newer(machine: QemuMachine) -> str:
     return machine.succeed("readlink /run/current-system").strip()
 
 
-def carries_the_lock(machine: QemuMachine, client: QemuMachine) -> None:
-    carried = machine.succeed("cat /etc/monad/flake.lock")
-    kept = client.succeed(f"cat {LOCK}")
-    if carried != kept:
-        message = f"the server carries {carried}, and the folder holds {kept}"
-        raise AssertionError(message)
+def carries(machine: QemuMachine, client: QemuMachine, *places: str) -> None:
+    for place in places:
+        carried = machine.succeed(f"cat /etc/monad/{place}")
+        kept = client.succeed(f"cat {FOLDER}/{place}")
+        if carried != kept:
+            message = f"{place} is {carried} on the server, and {kept} here"
+            raise AssertionError(message)
 
 
 def tries_the_newest(
@@ -167,7 +177,7 @@ def by_the_steps(
         message = f"the update does not end: {said}"
         raise AssertionError(message)
     says_next(typed(client, TYPED, enter))
-    carries_the_lock(machine, client)
+    carries(machine, client, "flake.lock")
     holds_its_part(machine.succeed(HELD), "monados", "trial.sops.json")
 
 
@@ -272,3 +282,174 @@ def pc_off(
     says_next(typed(client, TYPED, enter), "sudo systemctl reboot")
     again = test.replace(" --update", "")
     stays_on_the_lock(machine, client, remote, *begins, again)
+
+
+def read_guide(guide: str, machine: QemuMachine, title: str) -> list[str]:
+    person, address = account(machine).split("@")
+    words = {
+        "<date>": "2026-12-31",
+        "<stick>": STICK,
+        "<file of the second key>": f"{STICK}/server-second",
+        "<host>": "monados",
+        "<lost>": "laptop",
+        "<person>": person,
+        "<address>": address,
+        "<version>": "VERSION",
+    }
+    return written(guide, title, words)
+
+
+def lose_the_pc(client: QemuMachine, remote: Remote) -> None:
+    client.succeed(
+        f"install -D --mode=0644 {remote.second} {STICK}/server-second",
+        f"mv {FOLDER} {STICK}/copy",
+        f"rm {STICK}/copy/hosts/monados/key.pub",
+        f"sed --in-place s:Zurich:Rome: {STICK}/copy/hosts/monados/host.nix",
+    )
+    take_a_pc(client)
+
+
+def take_a_pc(client: QemuMachine) -> None:
+    client.succeed(
+        "rm --recursive /home/owner",
+        "install --directory --mode=0700 --owner=owner /home/owner",
+    )
+
+
+def enters_by(machine: QemuMachine, client: QemuMachine, key: str) -> None:
+    client.succeed(
+        f"install --mode=0400 {key} /run/enters",
+        f"{SSH.replace('/etc/key', '/run/enters')} -n {account(machine)} true",
+    )
+
+
+def shuts_out_the_lost(machine: QemuMachine, client: QemuMachine) -> None:
+    refused = client.fail(f"{SSH} -n {account(machine)} true 2>&1")
+    if "Permission denied (publickey)" not in refused:
+        message = f"the lost key is not refused: {refused}"
+        raise AssertionError(message)
+
+
+def updates_alone(
+    machine: QemuMachine, client: QemuMachine, server: Server, remote: Remote
+) -> str:
+    commands = read_guide(
+        remote.guide, machine, "Update a Server without Your PC"
+    )
+    restarts = commands.index("sudo systemctl reboot") + 1
+    said = typed(client, TYPED, *commands[:restarts])
+    says_next(said, "nh os switch", "sudo systemctl reboot")
+    *_, second = re.findall(r"^>>> (/nix/store/\S+)$", said, re.MULTILINE)
+    back(machine, replace(server, second=second), "second", "a trial")
+    left = [it.replace("VERSION", second) for it in commands[restarts:]]
+    account(machine)
+    said = typed(client, TYPED, *left)
+    says_next(said, left[1])
+    if f"{second} is written for good" not in said:
+        message = f"the update without the PC does not end: {said}"
+        raise AssertionError(message)
+    client.fail("test -e /home/owner/server-second")
+    return second
+
+
+def is_alone(
+    machine: QemuMachine, client: QemuMachine, second: str, remote: Remote
+) -> None:
+    machine.succeed(
+        f"test $(readlink --canonicalize {PROFILE}) = {second}",
+        f"test $(ls --directory {PROFILE}-*-link | wc --lines) = 1",
+        "test ! -e /home/alice/monad",
+        f"grep --quiet {remote.newest} /etc/monad/flake.lock",
+    )
+    keys = KEY.findall(
+        machine.succeed("cat /etc/monad/people/alice/person.nix")
+    )
+    if [name for name, _ in keys] != ["second"]:
+        message = f"the server keeps these keys: {keys}"
+        raise AssertionError(message)
+    enters_by(machine, client, remote.second)
+    shuts_out_the_lost(machine, client)
+
+
+def bring_the_keys(client: QemuMachine, said: str) -> None:
+    new = " ".join(
+        client.succeed("cat /home/owner/.ssh/id_ed25519.pub").split()[:2]
+    )
+    keys = (*KEY.findall(said), ("desk", new))
+    lines = "".join(f'    {name} = "{key}";\n' for name, key in keys)
+    file = f"{FOLDER}/people/alice/person.nix"
+    whole = client.succeed(f"cat {file}")
+    merged = re.sub(
+        r"(sshKeys = \{\n)[^}]*", lambda it: it[1] + lines + "  ", whole
+    )
+    client.succeed(f"printf %s {shlex.quote(merged)} >{file}")
+
+
+def starts_again(
+    machine: QemuMachine, client: QemuMachine, remote: Remote
+) -> None:
+    _, _, *brings, prints, leaves = read_guide(
+        remote.guide, machine, "Start Again on a New PC"
+    )
+    *updates, enter, _, _, _ = read(remote.readme, machine)
+    client.succeed(
+        f"cp --recursive {STICK}/copy {FOLDER}",
+        f"chown --recursive owner {FOLDER}",
+        "su --login owner --command 'ssh-agent -a ~/agent' >&2",
+    )
+    host = "hosts/monados/host.nix"
+    said = typed(
+        client,
+        TYPED,
+        AGENT,
+        f"cd {FOLDER}",
+        *brings,
+        f"test -w flake.lock && test -w {host} && grep Rome {host}.~1~",
+    )
+    if not re.search(r"^20\d\d-\d\d-\d\d \d\d:", said, re.MULTILINE):
+        message = f"the server does not say the day of its version: {said}"
+        raise AssertionError(message)
+    carries(machine, client, "flake.lock", host)
+    bring_the_keys(client, said)
+    said = typed(client, TYPED, AGENT, enter, prints)
+    [public] = re.findall(r"^age1pq1\S+$", said, re.MULTILINE)
+    client.succeed(f"echo {public} >{FOLDER}/hosts/monados/key.pub")
+    typed(client, TYPED, AGENT, *updates)
+    typed(client, TYPED, AGENT, leaves)
+
+
+def is_whole_again(
+    machine: QemuMachine, client: QemuMachine, remote: Remote
+) -> None:
+    client.succeed(
+        f"cmp {remote.public} {FOLDER}/hosts/monados/key.pub",
+        f"grep --quiet alice@example.org {FOLDER}/people/alice/person.nix",
+        f"test -e {FOLDER}/hosts/other/host.nix",
+        "test ! -e /home/owner/server-second",
+    )
+    carries(machine, client, "flake.lock", "hosts/monados/key.pub")
+    client.succeed(
+        "su --login owner --command"
+        f" 'ssh -n -o BatchMode=yes {account(machine)} true'"
+    )
+    enters_by(machine, client, remote.second)
+    shuts_out_the_lost(machine, client)
+
+
+def pc_lost(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    client: QemuMachine,
+    server: Server,
+    remote: Remote,
+) -> None:
+    set_up(installer, machine, client, server, remote)
+    machine.fail("test -e /etc/monad/hosts/monados/key.pub")
+    machine.succeed(f"grep --quiet {remote.older} /etc/monad/flake.lock")
+    machine.succeed(f"nix-store --load-db <{remote.downloads}/registration")
+    lose_the_pc(client, remote)
+    second = updates_alone(machine, client, server, remote)
+    is_alone(machine, client, second, remote)
+    take_a_pc(client)
+    starts_again(machine, client, remote)
+    is_whole_again(machine, client, remote)

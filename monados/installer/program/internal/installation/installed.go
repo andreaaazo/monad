@@ -147,12 +147,7 @@ func (todo *job) closeFrom(ctx context.Context, first int) error {
 }
 
 func (todo *job) checkDisk(context.Context) error {
-	folder := filepath.Join(todo.paths.Target, profiles)
-	current, currentErr := os.Readlink(filepath.Join(folder, "system"))
-	if currentErr != nil {
-		return currentErr
-	}
-	system, systemErr := os.Readlink(filepath.Join(folder, current))
+	system, systemErr := todo.lastVersion()
 	if systemErr != nil {
 		return systemErr
 	}
@@ -163,6 +158,17 @@ func (todo *job) checkDisk(context.Context) error {
 	}
 
 	return nil
+}
+
+// lastVersion is the store path of the system that the open disk starts with.
+func (todo *job) lastVersion() (string, error) {
+	folder := filepath.Join(todo.paths.Target, profiles)
+	current, currentErr := os.Readlink(filepath.Join(folder, "system"))
+	if currentErr != nil {
+		return "", currentErr
+	}
+
+	return os.Readlink(filepath.Join(folder, current))
 }
 
 func (todo *job) checkAgain(context.Context) error {
