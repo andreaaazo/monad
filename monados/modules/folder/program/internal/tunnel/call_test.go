@@ -89,6 +89,67 @@ func TestOnePacketFindsWhoIsThere(t *testing.T) {
 	})
 }
 
+// TestAnAnswerBesideTheNextAddressIsHeard is a device whose answer the kernel has once it was read,
+// before the next address: to a packet on another link, to the one after, and to the last.
+func TestAnAnswerBesideTheNextAddressIsHeard(t *testing.T) {
+	t.Parallel()
+
+	for from, test := range map[string]struct {
+		sent  []string
+		links []Link
+	}{
+		"eth0 first":   {[]string{"eth0"}, []Link{cable(), air()}},
+		"wlan0 then":   {[]string{"eth0", "wlan0"}, []Link{cable(), air()}},
+		"eth0 at last": {five(), []Link{cable()}},
+	} {
+		t.Run(from, func(t *testing.T) {
+			tell(t, func(story *story) {
+				story.stand.after = len(test.sent)
+				story.stand.late, _, _ = strings.Cut(from, " ")
+				link, begun := story.stand.late, time.Now()
+				story.sends(story.call([]string{lap}, test.links...), test.sent...)
+				story.finds(link)
+				if took := time.Since(begun); int(took/longest) >= len(test.sent) {
+					story.Fatalf("it heard the answer, and looked on for %v", took)
+				}
+			})
+		})
+	}
+}
+
+// TestWhoCallsAsTheSearchBeginsIsHeard is a device that finds this one before the first packet.
+func TestWhoCallsAsTheSearchBeginsIsHeard(t *testing.T) {
+	tell(t, func(story *story) {
+		begun := time.Now()
+		story.stand.early = lap
+		story.sends(story.call([]string{lap}, cable()))
+		if took := time.Since(begun); took > time.Second {
+			story.Fatalf("it was called, and looked for %v", took)
+		}
+		story.finds("eth0")
+	})
+}
+
+// TestWhoLostItsAddressIsLookedForLater is a device that was heard a minute ago, and that no packet
+// reaches: the kernel sends no greeting while it holds the session.
+func TestWhoLostItsAddressIsLookedForLater(t *testing.T) {
+	tell(t, func(story *story) {
+		story.stand.known[lap] = peer{heard: time.Now().Add(-time.Minute)}
+		story.sends(story.call([]string{lap}, cable()))
+		if here := Remember(story.file).Here; len(here) > 0 {
+			story.Fatalf("it says that %v are here", here)
+		}
+		if Remember(story.file).Unasked([]Link{cable()}, []string{lap}) {
+			story.Fatal("it asks for a look at once")
+		}
+		time.Sleep(alive)
+		if !Remember(story.file).Unasked([]Link{cable()}, []string{lap}) {
+			story.Fatal("it asks for no look once the session is over")
+		}
+		story.sends(story.call([]string{lap}, cable()), five()...)
+	})
+}
+
 // TestWhoWentAwayIsLookedForOnceMore is a device that is off, then one that comes back.
 func TestWhoWentAwayIsLookedForOnceMore(t *testing.T) {
 	tell(t, func(story *story) {
@@ -267,8 +328,11 @@ type kernel struct {
 	known map[string]peer
 	where map[string]string
 	faces map[string]string
+	early string
+	late  string
 	sent  []string
 	drops []string
+	after int
 	lock  sync.Mutex
 }
 
@@ -277,6 +341,9 @@ func (stand *kernel) add(ctx context.Context, public string) error {
 	defer stand.lock.Unlock()
 
 	stand.known[public] = peer{}
+	if public == stand.early {
+		stand.known[public] = peer{heard: time.Now(), link: "eth0"}
+	}
 
 	return ctx.Err()
 }
@@ -332,7 +399,8 @@ func (stand *kernel) sends(public string, attempt int) {
 	const attempts, packet = 18, 148
 
 	one, link := stand.known[public], stand.faces[public]
-	if one.talks() || attempt > attempts {
+	age := time.Since(one.heard)
+	if age >= 0 && age < alive || attempt > attempts {
 		return
 	}
 	one.sent += packet
@@ -352,6 +420,9 @@ func (stand *kernel) turn(ctx context.Context, public, link string) error {
 
 	if ctx.Err() == nil {
 		one := stand.known[public]
+		if stand.late != "" && len(stand.sent) == stand.after {
+			stand.late, one.heard = "", time.Now()
+		}
 		one.link = ""
 		stand.faces[public], stand.known[public] = link, one
 	}
@@ -376,6 +447,18 @@ func (story *story) call(publics []string, links ...Link) []string {
 	}
 
 	return story.stand.sent
+}
+
+// finds wants a device to be here, with the address of that link.
+func (story *story) finds(link string) {
+	story.Helper()
+
+	if one := story.stand.known[lap].link + story.stand.faces[lap]; !strings.HasPrefix(one, link) {
+		story.Fatalf("it answered by %s, and the next packet goes by %q", link, one)
+	}
+	if here := Remember(story.file).Here; !slices.Equal(here, []string{lap}) {
+		story.Fatalf("it says that %v are here", here)
+	}
 }
 
 func (story *story) sends(sent []string, want ...string) {
