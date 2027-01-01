@@ -50,6 +50,7 @@ in
 
   extraPythonPackages = python: [
     (python.callPackage ../../tests/python.nix { } [
+      ../../tests/typed.py
       ./machines.py
       ./server.py
       ./steps.py
