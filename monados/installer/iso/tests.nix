@@ -408,22 +408,19 @@ in
   };
 
   testHoldsNoProgramOfGrubWhichNixpkgsStillBrings = {
-    expr =
-      map
-        (
-          { config, ... }:
-          lib.filter (lib.hasInfix "grub") (
-            map lib.getName config.environment.systemPackages
-          )
-        )
-        [
-          iso
-          (iso.extendModules { modules = [ { disabledModules = [ ./grub.nix ]; } ]; })
-        ];
-    expected = [
-      [ ]
-      [ "grub" ]
-    ];
+    expr = {
+      held = lib.filter (lib.hasInfix "grub") (
+        map lib.getName iso.config.environment.systemPackages
+      );
+      brought = lib.any (
+        { file, value }:
+        lib.hasSuffix "/iso-image.nix" file && lib.elem iso.pkgs.grub2 value
+      ) iso.options.environment.systemPackages.definitionsWithLocations;
+    };
+    expected = {
+      held = [ ];
+      brought = true;
+    };
   };
 
   testCarriesNoInputsThatForgetWhatTheyName = {
