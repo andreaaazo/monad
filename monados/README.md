@@ -416,9 +416,9 @@ On the server:
    `du --human-readable --max-depth=2 /persist/monad`, and delete there what is not yours, links too. If the first of
    the two finds no room, go on, and type it again after step 3.
 2. Type `sudo nix-collect-garbage`: it deletes what no version uses.
-3. If that is not enough, delete what no device of yours left. Each leaves there one sealed copy of your folder, of 256 MiB
-   at most, and of a few when the folder holds no large file: so type this, then again with a smaller number:
-   `sudo find /var/lib/monad-folder/sealed -type f -size +256M -delete`.
+3. If that is not enough, delete what no device of yours left. Each leaves there one sealed copy of your folder, with all
+   that it ever held, of 256 MiB at most: `sudo find /var/lib/monad-folder/sealed -type f -size +256M -delete`. If yours
+   never held 20 MiB in all, type it once more with `+20M`. Go no lower: the rest is step 4.
 4. The rest may hold the only copy of a change. Once a PC of yours has your folder, and what
    [Start Again on a New PC](installer/README.md#start-again-on-a-new-pc) left out of it, you can delete it all:
    `sudo find /var/lib/monad-folder/sealed -type f -delete`.
