@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
@@ -361,8 +362,56 @@ func TestADeviceThatDoesNotReadMayOpen(t *testing.T) {
 	if after := server.names(); !slices.Equal(before, after) {
 		t.Errorf("the server had %v, and has %v", before, after)
 	}
-	if said := strings.Join(one.says(), ""); strings.Contains(said, "nobody else could open it") {
-		t.Errorf("it says %q", said)
+}
+
+// TestAFileOfAnotherStaysWithALostHistory is a device whose folder no longer names the one that
+// left it: without the history it cannot tell who is out.
+func TestAFileOfAnotherStaysWithALostHistory(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	pcs[lap].rounds()
+	left, one := server.names()[0], pcs[desk]
+	one.device.Git("update-ref", "-d", shared)
+	one.device.Delete(device.Place(lap))
+	for range 3 {
+		one.rounds()
+		one.later(25 * time.Hour)
+	}
+	if !slices.Contains(server.names(), left) {
+		t.Errorf("the server has %v, without the file of lap", server.names())
+	}
+}
+
+// TestAFileOfADeviceThatDoesNotReadStays is what another left, whose own file in the folder is of
+// a newer version: it may hold what that one alone had. The owner reads which file it is, and once
+// that one is out, what it left goes as any other of nobody.
+func TestAFileOfADeviceThatDoesNotReadStays(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap, bed)
+	pcs[lap].rounds()
+	left, one := server.names()[0], pcs[desk]
+	one.device.Write(device.Place(lap), `{"version": 99}`)
+	one.signs("lap is newer")
+	for range 3 {
+		one.rounds()
+		one.later(25 * time.Hour)
+	}
+	if !slices.Contains(server.names(), left) {
+		t.Errorf("the server has %v, without the file of lap", server.names())
+	}
+	said, err := one.by.Meet.Notices(t.Context())
+	if err != nil || !slices.ContainsFunc(said, func(each notice.Notice) bool {
+		return slices.Equal(each.Files, []string{device.Place(lap)})
+	}) {
+		t.Errorf("of the file that does not read it says %v: %v", said, err)
+	}
+	one.device.Delete(device.Place(lap))
+	one.signs("lap is out")
+	one.rounds()
+	if slices.Contains(server.names(), left) {
+		t.Errorf("the server has %v, with the file of a device that is out", server.names())
 	}
 }
 
@@ -895,6 +944,68 @@ func TestSealsForWhoIsInTheFolder(t *testing.T) {
 	pcs[desk].rounds()
 	if found := server.names(); len(found) > 0 {
 		t.Fatalf("for nobody it leaves %v", found)
+	}
+}
+
+// TestSealsNothingForWhoIsOutElsewhere is a device that the folder still has here, until it is in
+// again.
+func TestSealsNothingForWhoIsOutElsewhere(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap, bed)
+	for _, names := range [][]string{{bed}, nil} {
+		pcs[desk].shuts(names...)
+		pcs[desk].rounds()
+		isOpen := server.openedBy(pcs[bed].opens())
+		if !server.openedBy(pcs[lap].opens()) || isOpen != (names == nil) {
+			t.Errorf("with %v out the file is not for the others alone", names)
+		}
+	}
+}
+
+// TestAServerKeepsWhatNobodyElseMayOpen is all of them put out elsewhere, maybe by a stolen
+// machine: the server keeps the file that it has.
+func TestAServerKeepsWhatNobodyElseMayOpen(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap, bed)
+	one := pcs[desk]
+	one.rounds()
+	before := server.names()
+	one.shuts(bed, lap)
+	one.device.Write("machine", "desk, changed\n")
+	one.signs("a change")
+	one.later(25 * time.Hour)
+	one.rounds()
+	one.saysOnly("with all of them out")
+	if after := server.names(); !slices.Equal(before, after) {
+		t.Errorf("the server had %v, and has %v", before, after)
+	}
+	if err := os.Remove(filepath.Join(one.device.State, "carried.json")); err != nil {
+		t.Fatal(err)
+	}
+	one.rounds()
+	if after := server.names(); !slices.Equal(before, after) {
+		t.Errorf("once it forgot its file, the server had %v, and has %v", before, after)
+	}
+}
+
+// TestNoRoundWithAListThatDoesNotRead is a list of who gets nothing that a disk tore: no round is
+// asked for, or each look would, and none gives anything.
+func TestNoRoundWithAListThatDoesNotRead(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	if err := os.WriteFile(filepath.Join(one.State, "shut.json"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	err := one.by.Ask(t.Context())
+	if _, missing := os.Stat(filepath.Join(one.Run, "carry.json")); err != nil || missing == nil {
+		t.Errorf("it asks for a round: %v", err)
+	}
+	if err = one.by.Round(t.Context()); err == nil || len(server.names()) > 0 {
+		t.Errorf("it leaves %v: %v", server.names(), err)
 	}
 }
 

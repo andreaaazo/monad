@@ -360,7 +360,7 @@ null or (positive integer, meaning >0) *(read only)*
 
 
 
-Whether to enable the desktop, without the settings of the person who uses it\.
+Whether to enable the desktop, without the settings of the person who uses it\. It starts with the login of the first console, which ` monad.home ` sets\.
 
 
 
@@ -894,12 +894,12 @@ string matching the pattern \[0-9a-f]{8}-(\[0-9a-f]{4}-){3}\[0-9a-f]{12}
 
 
 
-Size of the member of the system on each disk, in MiB\. The rest of the disk, after its ESP, holds its data\. With ` fastStack = "md" `, an old disk of the fast data comes back by itself only while 1 GiB of the system is free\.
+Size of the member of the system on each disk, in MiB: 512 is the least tried, and the installer gives 24 GiB or more\. The rest of the disk, after its ESP, holds its data\. With ` fastStack = "md" `, an old disk of the fast data comes back by itself only while 1 GiB of the system is free\.
 
 
 
 *Type:*
-positive integer, meaning >0
+integer of 512 or more
 
 *Declared by:*
  - [modules/disks/options\.nix](../modules/disks/options.nix)
@@ -1006,7 +1006,7 @@ path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which ho
 
 
 
-Whether to enable the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches\.
+Whether to enable the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches, and without NVIDIA’s 535\.113\.01, which nouveau reads only when its 570\.144 is missing\.
 
 
 
@@ -1038,7 +1038,7 @@ true
 
 
 
-Whether to enable the firmware that a server can use, without the rest, on a real machine: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\.
+Whether to enable the firmware that a server can use, without the rest, on a real machine: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\. It needs ` monad.firmware.enable `\.
 
 
 
@@ -1312,7 +1312,7 @@ boolean
 
 
 
-Whether to enable a machine with nobody at its screen: a monitor, a Bluetooth adapter, a fingerprint reader or a webcam that its hardware report lists turns nothing on\. Their kernel drivers still load\. The kernel loads neither KVM nor vhost, for virtual machines, and ` newuidmap ` and ` newgidmap `, for containers without root, have no privilege\. Who enters from a workstation of monadOS finds its terminal, kitty, known\.
+Whether to enable a machine with nobody at its screen: a monitor, a Bluetooth adapter, a fingerprint reader or a webcam that its hardware report lists turns nothing on, nor do the tools of Hyper-V, VirtualBox or Parallels\. The drivers of Wi-Fi, TV cards and the sound chips of laptops are not there, the others still load, and ` networkctl ` and ` udevadm ` no longer say the maker and the model of a part\. The kernel loads neither KVM nor vhost, for virtual machines, and ` newuidmap ` and ` newgidmap `, for containers without root, have no privilege\. The commands ` host `, ` nc `, ` cpio ` and ` patch ` are not there, and ` su ` hands on no cookie of X11\. Who enters from a workstation of monadOS finds its terminal, kitty, known\.
 
 
 
@@ -1593,7 +1593,7 @@ attribute-tagged union with choices: cloud, server, workstation
 
 
 
-Server on a virtual machine of a provider, whole with ` disk ` and ` monad.host.user ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. When the provider stops it for a while its clock falls behind, and is right again in one step, by an estimate within half an hour: no time server alone can move it\. The Internet reaches one port, 22, for the keys of ` monad.host.user ` alone\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
+Server on a virtual machine of a provider, whole with ` disk ` and ` monad.host.user ` alone: of any provider with a screen console, a start by UEFI or BIOS, addresses by DHCP or static on one network card, a disk on the PCI bus with sectors of 512 bytes and 2 GiB of memory, the least tried\. After every restart, one by the provider too, it stands still and answers nothing until you type the passphrase of its disk on that console\. No update that ` nh os switch ` writes restarts it: a new kernel waits for the restart you choose, when you are at the console\. One that you do not confirm gives way to the one before, with no restart, after the minutes of ` monad.boot.server.minutes `; after a restart they count from the passphrase\. When the provider stops it for a while its clock falls behind, and is right again in one step, by an estimate within half an hour: no time server alone can move it\. The Internet reaches one port, 22, by key alone: the keys of ` monad.host.user ` enter the machine, and who has one of them, or of ` monad.folder.signers `, enters the account ` monad-folder ` by SFTP, and can only read, write and delete there\. A service is a slice of ` modules/ `, which this role turns on in ` roles/cloud.nix `, or ` roles/base.nix ` for the server at home too; it opens its own port, and its data go in ` monad.disks.data.fast `, as at home\.
 
 
 
@@ -1633,7 +1633,7 @@ path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which ho
 
 
 
-Server at home, whole with ` disks ` and ` monad.host.user ` alone, whatever its hardware\. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
+Server at home, whole with ` disks ` and ` monad.host.user ` alone, whatever its hardware\. Its network is a cable: no card or USB adapter for Wi-Fi or TV works, nor most for Bluetooth or sound that ask for a firmware\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
 
 What it costs, and what each cost pays for\. How much is in ` docs/benchmarks/ `: a page shows one run of its benchmark, not the worst\.
 
@@ -1846,12 +1846,12 @@ string matching the pattern \[0-9a-f]{8}-(\[0-9a-f]{4}-){3}\[0-9a-f]{12}
 
 
 
-Size of the member of the system on each disk, in MiB\. The rest of the disk, after its ESP, holds its data\. With ` fastStack = "md" `, an old disk of the fast data comes back by itself only while 1 GiB of the system is free\.
+Size of the member of the system on each disk, in MiB: 512 is the least tried, and the installer gives 24 GiB or more\. The rest of the disk, after its ESP, holds its data\. With ` fastStack = "md" `, an old disk of the fast data comes back by itself only while 1 GiB of the system is free\.
 
 
 
 *Type:*
-positive integer, meaning >0
+integer of 512 or more
 
 *Declared by:*
  - [modules/disks/options\.nix](../modules/disks/options.nix)
@@ -2346,7 +2346,7 @@ null
 
 
 
-Whether to enable the network: wired and Wi-Fi, addresses from DHCP, IPv6 ones for the Internet made without the MAC but in the cloud, and temporary ones too where the Wi-Fi is on, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall that opens no port but those that another slice asks for, and lets no ICMP redirect in or out\.
+Whether to enable the network: wired and Wi-Fi, addresses from DHCP, IPv6 ones for the Internet made without the MAC but in the cloud, and temporary ones too where the Wi-Fi is on, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall that opens no port but those that another slice asks for, and lets no ICMP redirect in or out; without ` systemd-machined `, the registry of containers and virtual machines\.
 
 
 
@@ -3233,7 +3233,7 @@ string
 
 
 
-Whether to enable the way in from another machine: SSH on port 22, for the person of ` monad.users ` alone and by key alone\. The screen of the machine shows, before any login, what the owner needs to enter the first time: its SSH identity, its addresses and the MAC of each wired card\. A login with a terminal says when the last one with a terminal was, and from which address; one with none, as ` ssh HOST COMMAND ` or ` scp `, is in the journal alone\.
+Whether to enable the way in from another machine: SSH on port 22, by key alone, for the person of ` monad.users `\. With ` monad.folder.carry `, who has a key of ` monad.folder.signers `, or of the person, enters the account ` monad-folder ` by SFTP too, and can only read, write and delete there\. The screen of the machine shows, before any login, what the owner needs to enter the first time: its SSH identity, its addresses and the MAC of each wired card\. A login with a terminal says when the last one with a terminal was, and from which address; one with none, as ` ssh HOST COMMAND ` or ` scp `, is in the journal alone\.
 
 
 

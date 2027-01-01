@@ -45,7 +45,7 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 - Code goes to `core/` only when every machine needs it; every other capability is a
   slice, turned on in `roles/` (the user decided): a server is silent, with no
   Bluetooth.
-- The Nix slice is a slice too, even if every store grows (the user decided).
+- Nix is a slice too, even if every store grows (the user decided).
 - What facter turns on by itself reaches a role without the slice: `headless/` turns it
   off on a server.
 
@@ -73,8 +73,8 @@ One for all (the user decided).
 - `vm-test/` tests what only a whole machine shows: `machines.nix` is a NixOS test,
   listed in `flake-modules/vm-tests.nix`, and `steps.py` its steps; more in one folder:
   `claude_docs/code/tests/vm.md`.
-- `benchmark/` measures what the settings gain: `machines.nix` is a NixOS test, listed
-  in `flake-modules/benchmarks.nix`, and `measures.py` what is measured
+- `benchmark/` measures what the settings gain: `machines.nix`, listed
+  in `flake-modules/benchmarks.nix`, and `measures.py`
   (`claude_docs/code/benchmarks.md`).
 - What a slice says to who enters a server: `claude_docs/code/modules/login.md`.
 
@@ -94,8 +94,10 @@ One for all (the user decided).
   | Slice | Used by |
   | --- | --- |
   | `persistence` | `audio`, `bluetooth`, `boot`, `disks`, `folder`, `home`, `journal`, `network`, `nix`, `secrets`, `ssh`, `users` |
-  | `users` | `audio`, `folder`, `home`, `nix`, `ssh` |
+  | `users` | `audio`, `disks`, `folder`, `home`, `nix`, `ssh` |
   | `network` | `ssh` |
+  | `ssh` | `folder` |
+  | `home` | `desktop` |
   | `desktop`, `keyboard` | `home` |
   | `nix` | `disks`, `folder` |
   | `disks` | `health`, `nix` |
@@ -121,8 +123,7 @@ One for all (the user decided).
   line here, its unit tests in `tests/default.nix`, its doc and its line in the table
   above; removing it deletes them.
 - `flake-modules/nixos-modules.nix` exports it as `nixosModules.slices`, which VM
-  tests and benchmarks take without the contract, `core/` or `roles/`
-  (`flake-modules.md`); not `server-wide` (`boot/wide.md`).
+  tests and benchmarks take alone (`flake-modules.md`); not `server-wide` (`boot/wide.md`).
 
 ## Open points
 

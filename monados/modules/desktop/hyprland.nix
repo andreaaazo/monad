@@ -8,6 +8,13 @@ let
 in
 {
   config = lib.mkIf (cfg.enable && cfg.compositor == "hyprland") {
+    assertions = [
+      {
+        assertion = config.monad.home.enable;
+        message = "monad.desktop starts with the login of the person, which monad.home sets: enable monad.home.";
+      }
+    ];
+
     programs.hyprland.enable = true;
   };
 }

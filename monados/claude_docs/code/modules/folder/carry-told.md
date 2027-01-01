@@ -42,9 +42,9 @@ what it saw.
 
 ## What goes from a server
 
-- The own file, only when a newer one takes its place, or when the history says that nobody else can open it. It stays with the history lost, or
-  with a device that this PC does not read, as of a newer version: it may be the last copy.
-- One of a device not in the folder, after a day. A day that begins later than now is of a clock that was ahead, and begins again.
+- Its own file, once a newer one is there, or once nobody else opens it. One of no device, after a day: a day that begins later than now is of a
+  clock that was ahead, and begins again.
+- Neither goes with the history gone, or while a file of `devices/` does not read: it may be the last copy. Until then it takes its room.
 
 ## Open points
 
