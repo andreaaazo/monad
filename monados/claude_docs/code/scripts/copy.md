@@ -16,7 +16,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 | File | What it holds |
 | --- | --- |
 | `scripts/copy` | the command |
-| `scripts/folder.bash` | that the current folder is one of an owner, with no private key in it; the command of the secrets sources it too |
+| `scripts/folder.bash` | that the folder is an owner's, with no private key in it; `settle`, steps 5 and 6; the secrets source it too |
 | `flake-modules/copy.nix` | `copyOf`: the app, the state, and the warning |
 | `scripts/test_copy.py` | real age, on a terminal |
 

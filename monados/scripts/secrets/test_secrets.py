@@ -11,6 +11,7 @@ import shlex
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 import unittest
 from functools import cache
@@ -352,7 +353,9 @@ class SecretsTest(unittest.TestCase):
 
 
 class OwnerTest(SecretsTest):
-    def traced(self, *options: str) -> tuple[int, str]:
+    def traced(
+        self, *options: str, answers: Iterable[str] = (TYPED,) * 3
+    ) -> tuple[int, str]:
         return in_terminal(
             pinned("strace^out") / "bin/strace",
             "--follow-forks",
@@ -361,7 +364,7 @@ class OwnerTest(SecretsTest):
             "owner",
             "alice",
             *self.copies,
-            answers=(TYPED,) * 3,
+            answers=answers,
             cwd=self.folder.path,
         )
 
@@ -406,41 +409,92 @@ class OwnerTest(SecretsTest):
     ) -> None:
         trace = self.work / "trace"
         status, said = self.traced(
-            "--decode-fds=path",
-            "--trace=rename,renameat,renameat2,syncfs",
+            *("--decode-fds=path", "--string-limit=4096"),
+            "--trace=execve,fadvise64,rename,renameat,renameat2,syncfs",
             f"--output={trace}",
         )
         self.assertEqual(status, 0, said)
         steps = []
-        draft = self.folder.owner_pub.with_name("draft")
+        draft = self.work / "draft"
         for call in trace.read_text().splitlines():
-            renamed = re.search(r'\.owner\..*, "([^"]+)"', call)
-            synced = re.search(r"syncfs\(\d+<(.+)>\)\s+= 0$", call)
-            if renamed:
-                steps.append(("written", Path(renamed[1])))
-            if synced:
-                file = re.sub(r"/\.owner\.\w+$", "/draft", synced[1])
-                steps.append(("on disk", Path(file)))
+            for step, pattern in (
+                ("written", r'rename.*/\.owner\..*, "([^"]+)"'),
+                ("on disk", r"syncfs\(\d+<(.+)>\)\s+= 0$"),
+                ("out of memory", r"fadvise64\(\d+<(.+)>, .*DONTNEED\)\s+= 0$"),
+                ("opened", r'execve\(.*"--decrypt", "--", "([^"]+)"'),
+                ("compared", r'execve\(.*"cmp", .*"([^"]+)"\]'),
+            ):
+                for file in re.findall(pattern, call):
+                    name = re.sub(r"/\.owner\.\w+$", "/draft", file)
+                    steps.append((step, Path(name)))
         self.assertEqual(
             steps,
             [
+                *(("on disk", draft), ("out of memory", draft)),
+                ("opened", draft),
+                *(("on disk", draft), ("out of memory", draft)),
+                ("compared", draft),
                 *(("written", copy) for copy in self.copies),
                 *(("on disk", copy) for copy in self.copies),
-                ("on disk", draft),
+                ("on disk", self.folder.owner_pub.with_name("draft")),
                 ("written", self.folder.owner_pub),
             ],
         )
         self.assertIn("Unmount a stick before you pull it out", said)
 
     def test_a_copy_that_does_not_reach_its_disk_stops_it(self) -> None:
+        before = self.files_beside()
+        fails = ("--trace=syncfs", "--inject=syncfs:error=EIO")
+        for only, why, left in (
+            ((), "it did not reach its disk", ()),
+            (
+                (f"--trace-path={self.copies[1]}",),
+                "a copy did not reach its disk",
+                self.copies,
+            ),
+        ):
+            with self.subTest(why):
+                status, said = self.traced(*fails, *only, "--output=/dev/null")
+                self.assertEqual(status, 73, said)
+                self.assertIn(why, said)
+                self.assertEqual(
+                    self.files_beside(), before | set(map(str, left))
+                )
+
+    def test_a_copy_that_its_disk_changes_stops_it(self) -> None:
+        before = self.files_beside()
+
+        def changes() -> None:
+            full: list[Path] = []
+            end = time.monotonic() + LIMIT
+            while len(full) < len(self.copies) and time.monotonic() < end:
+                full += [
+                    file
+                    for file in self.work.glob(".owner.*")
+                    if file not in full and file.stat().st_size
+                ]
+                time.sleep(0.01)
+            held = full[1].read_bytes()
+            full[1].write_bytes(held[:-1] + bytes([held[-1] ^ 1]))
+
+        meanwhile = threading.Thread(target=changes)
+
+        def answers() -> Iterator[str]:
+            yield TYPED
+            yield TYPED
+            meanwhile.start()
+            yield TYPED
+
         status, said = self.traced(
             "--trace=syncfs",
-            "--inject=syncfs:error=EIO",
+            "--inject=syncfs:delay_enter=3000000:when=1",
             "--output=/dev/null",
+            answers=answers(),
         )
+        meanwhile.join()
         self.assertEqual(status, 73, said)
-        self.assertIn("a copy did not reach its disk", said)
-        self.assertFalse(self.folder.owner_pub.exists())
+        self.assertIn(f"does not give it back: {self.copies[1]}", said)
+        self.assertEqual(self.files_beside(), before)
 
     def test_a_second_run_keeps_every_byte(self) -> None:
         self.make_owner()

@@ -158,13 +158,6 @@ name_stick() {
   key=${stick}/machines.key.age
 }
 
-settle() {
-  "${coreutils}/sync" --file-system -- "${1}" \
-    || die "${EX_CANTCREAT}" "it did not reach the stick: ${1}"
-  "${coreutils}/dd" if="${1}" iflag=nocache count=0 status=none \
-    || die "${EX_CANTCREAT}" "it cannot be read back from the stick: ${1}"
-}
-
 put() {
   local -r from=${1}
   local -r to=${2}
@@ -334,7 +327,7 @@ introduce_stick() {
     printf '%s\n' "${identity}" \
       | "${age}/age" --encrypt --passphrase --output "${draft}" \
       || die "${EX_DATAERR}" 'the stick gets no key: the lines above say why'
-    settle "${draft}"
+    settle "${draft}" 'the stick' "${coreutils}"
 
     printf 'Now the passphrase once more, to open the key as the stick keeps it.\n' >&2
     "${age}/age" --decrypt -- "${draft}" >/dev/null \
@@ -497,7 +490,7 @@ main() {
   "${tar}" --create --directory="${given}" --file=- "${left_out[@]}" . \
     | "${age}/age" --encrypt --recipient "${opens}" --recipient "${for_once}" --output "${draft}" \
     || die "${EX_DATAERR}" 'no copy is made: the folder is not read whole, or the stick has no room. The lines above say which'
-  settle "${draft}"
+  settle "${draft}" 'the stick' "${coreutils}"
 
   printf '%s\n' "${once}" \
     | "${age}/age" --decrypt --identity - -- "${draft}" \
