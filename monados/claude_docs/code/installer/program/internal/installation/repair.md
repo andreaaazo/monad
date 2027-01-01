@@ -11,7 +11,7 @@ new version on the disks in use, and formats nothing. `cloud mend` shares its st
 
 ## Before the yes
 
-- It looks at the disks over the layers and opens the chosen ones, as `enroll` does (`opened.md`), by the passphrase.
+- It looks at the disks over the layers, opens the chosen ones, as `enroll` (`opened.md`), by the passphrase.
 - The host files are those of the ISO, else those of the last version written for good (`etc/monad`, its secrets too): the screen
   names it, and says when an earlier command of this start left them. The person is the ISO's: a key from the disks may be the lost one.
 - That version is the highest `newest-<serial>` that a slot root holds too: `mirror.sh` writes it before any slot, and the profile
@@ -33,12 +33,12 @@ new version on the disks in use, and formats nothing. `cloud mend` shares its st
 - `nixos-install` writes the version in the older slot of each disk in use. The read back finds the slot by its `toplevel`,
   as the older one, signed too, would pass for it, and reads it alone: `turn` is not signed, and a damaged older slot is no fault.
 - Then, only when a key leaves, `monad-boot retire` and `nix-env --delete-generations old`
-  (`claude_docs/code/modules/boot/retire.md`). Else the menu can still go back.
+  (`claude_docs/code/modules/boot/retire.md`). Else the menu still goes back.
 - When a key leaves and a disk is out (`away.go`: each one not in use, but one that reads as a spare), the stick of the key
   gets a new one (ADR 0156): that disk, started alone, then asks for the passphrase. How: `stick.md`.
-- What stops there says that the server starts, with the older version or the new one: until the retirement the slot that
-  started last is whole.
-- The identity of the server stays; the last screen shows it.
+- A stop there says that the server starts, with either version (until the retirement the slot that started last is
+  whole), that the password may be new, and a key that leaves still enter.
+- The identity stays; the last screen shows it.
 
 ## Never after an intruder
 
@@ -62,6 +62,6 @@ new version on the disks in use, and formats nothing. `cloud mend` shares its st
 - A disk that is out, with no root: `--delete-generations` frees what it holds, and it may come back `foreign`
   (`compare` of `mirror.sh`), not in line as the screen says.
 - A spare disk here loses the older versions at the next start, by `--align`: its start partition is not mounted.
-- A disk that dies meanwhile is not named.
-- With a full store `nixos-install` stops, and nothing frees it.
+- A disk that dies is not named.
+- A full store stops `nixos-install`; nothing frees it.
 - The sync of the password is not tested.
