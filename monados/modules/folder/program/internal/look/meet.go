@@ -58,7 +58,7 @@ func (look *Look) aside(ctx context.Context, from map[string]string) error {
 	for _, file := range slices.Sorted(maps.Keys(from)) {
 		content, err := look.History.Content(ctx, from[file], file)
 		if err == nil && len(content) > 0 {
-			err = look.History.Keep(ctx, file, content)
+			_, err = look.History.Keep(ctx, history.Aside, file, content)
 		}
 		if err != nil {
 			return err
