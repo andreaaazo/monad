@@ -148,14 +148,14 @@ func (look *Look) keys(ctx context.Context) ([]notice.Notice, error) {
 // privates is each file of a folder with a private key. What another device gives is asked the
 // same as what is here, or one file that only this folder finds would stop each later look. Some
 // files are not read: those that no device gets, which may be larger than the memory.
-func privates(folder string, unread []string) ([]string, error) {
+func privates(folder string, aside []string) ([]string, error) {
 	var found []string
 
 	pattern := regexp.MustCompile(`(?m)` + private)
 	err := fs.WalkDir(os.DirFS(folder), ".", func(
 		file string, entry fs.DirEntry, err error,
 	) error {
-		if err != nil || !entry.Type().IsRegular() || slices.Contains(unread, file) {
+		if err != nil || !entry.Type().IsRegular() || slices.Contains(aside, file) {
 			return err
 		}
 		content, err := os.ReadFile(filepath.Join(folder, file))
