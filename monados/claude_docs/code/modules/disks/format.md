@@ -22,30 +22,18 @@ How disko makes the layout of `claude_docs/code/modules/disks/server.md`.
   was cut halfway: a member with integrity's signature and no md superblock. An array whose
   members hold one is assembled, since disko would create it over them.
 - `--assume-clean`: the format wipes each member.
-- Each array is 64 MiB smaller than its smallest leg, before LUKS and never after: a leg with a larger journal is smaller,
-  and an array with no room refuses it (ADR 0278).
-- To give the partner's leg of `md_fast` 64 MiB, with the server on: `mdadm --fail` and `--remove`, `integritysetup close`,
-  `format` with `--journal-size 64M`, `open`, then the line that `monad-disks` prints for a leg with no superblock
-  (`byHand`, `return.go`); once copied, restart `monad-disks-return`, which writes the roll. `disks-partner` does it.
-  - Until the copy ends the data have one disk. A restart before the add leaves them closed, and says so.
-  - It costs 33 MiB of memory. A disk that replaces this one takes 32 MiB again.
-  - Not for `md_system`: a spare takes the place of a leg that leaves.
-- LUKS over md decrypts a read with no queue of its own (`--perf-no_read_workqueue`), but on an `ssd`, which has none already:
-  dm-integrity answers from a worker, and a second queue only makes a small read wait (benchmark). With AES alone: nothing
-  else was measured. disko writes the flag in the header; `cryptsetup refresh --persistent --allow-discards` takes it away (read, not tried).
 - disko's script brings two things that do nothing here, so a workaround, `script.nix`: disko's own `_scripts`, for
   every role, with other packages:
   - the wrapper of nixpkgs' `writers/scripts.nix` brings gcc, 285 MiB on the ISO (measured), for arguments that
     disko never gives: it takes the shell one;
-  - ZFS brings Python, 155 MiB in the memory of a cloud server (measured): our systems lack its module, so `zpool`
-    fails, and `wipefs` erases its labels (trial: a whole disk, in the cloud).
+  - ZFS brings Python, 155 MiB in the memory of a cloud server (measured): nothing calls it
+    (`claude_docs/code/modules/disks/clear.md`), and `wipefs` erases its labels (trial: a whole disk, in the cloud).
   A unit test is red once disko asks for one of them no more: then take it out.
 
 ## Open points
 
 - Back by another name, as `zfs_2_3`: Python is seen by `test-installer-memory`, a compiler by `test:iso`.
-- No test formats a disk that was in ZFS, since only its `ztest` writes true labels; one on a partition was only read, in
-  `disk-deactivate.jq`.
+- No test formats a disk that was in ZFS, since only its `ztest` writes true labels.
 - A `size` of the partner too small stops the format after the wipe (trial). With a system disk
   dead, `mount` from an ISO stops.
 - After an ISO restart `format` stops, but `mount` puts wrong keys in
