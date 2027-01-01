@@ -63,7 +63,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - **The read does not see** a block that reads but holds old data, as a file newer on the other half: only `look` shows
   it. A block that breaks after the read is lost.
-- The menu does not choose the half of the fast data: mdadm takes the one written most, and the other can be looked at,
+- The menu does not choose the half of the fast data: the start takes the one written most, and the other can be looked at,
   not kept. Two such halves come only from `mdadm --run` by hand (`halves.md`): erased
   only in a trial.
 - After the switch the older slot of that ESP may list a version that is gone, until the next one.

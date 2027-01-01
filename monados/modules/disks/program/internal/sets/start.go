@@ -216,10 +216,12 @@ func (machine *server) reason(set *declared, now time.Time) string {
 	}
 	const says = "sudo journalctl --boot --unit=monad-arrays.service says why"
 	why, known := map[string]string{
-		byHand:    "taken by hand, in the menu",
-		keptWord:  "kept by monad-disks keep",
-		"latest":  "taken as the one written most",
-		"mdadm":   "taken by mdadm, for the start could not judge the disks: " + says,
+		"alone":  "taken as the disks written after it did not start: " + says,
+		byHand:   "taken by hand, in the menu",
+		keptWord: "kept by monad-disks keep",
+		"latest": "taken as the one written most",
+		"mdadm": "taken as mdadm shows it written last, for the start could not judge the disks, " +
+			"or start those it chose: " + says,
 		"version": "taken for the version that the menu started",
 	}[machine.begun.why]
 	if !known {

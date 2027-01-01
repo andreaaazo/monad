@@ -592,6 +592,10 @@ func (host *Host) strike(ctx context.Context, held *part) error {
 		if _, writeErr := host.Run(ctx, content, tee, "/"+ranFile); writeErr != nil {
 			return writeErr
 		}
+	} else if content, struck = without(behindFile, held.Name); struck {
+		if _, writeErr := host.Run(ctx, content, tee, "/"+behindFile); writeErr != nil {
+			return writeErr
+		}
 	}
 	if content, struck := without(strings.TrimPrefix(held.apart, "/"), held.Disk); struck {
 		return host.save(ctx, held.apart, content)
