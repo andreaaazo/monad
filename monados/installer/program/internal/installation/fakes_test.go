@@ -30,6 +30,8 @@ const (
 	aliceNix = "people/alice/person.nix"
 	readNix  = "nix-instantiate --eval --strict --expr "
 
+	writtenText = "{ written = true; }\n"
+
 	machineFolder = "/persist/monad/"
 
 	theCode = "path:/code?dir=monados&rev=1234"
@@ -138,6 +140,8 @@ type programs struct {
 	slots    slots
 	key      string
 	table    string
+	encoded  string
+	rereads  string
 	failing  string
 	hashed   string
 	refusing string
@@ -177,14 +181,16 @@ func (fake *programs) Read(
 	case run == "ssh-keygen -l -f -":
 		return []byte(regexp.MustCompile(`(?m)^(?:restrict )?ssh-ed25519 (\S+)$`).
 			ReplaceAllString(input, "256 SHA256:$1 no comment (ED25519)")), nil
-	case name == "nixfmt":
-		return []byte(input), nil
 	case strings.Contains(run, "--arg-from-stdin report"):
 		public := strings.ReplaceAll(input, serial, "")
 
 		return []byte(`{"public": ` + public + `, "unknown": [` + fake.unknown + `]}`), nil
 	case strings.Contains(run, "--raw"):
-		return []byte("{ written = true; }\n"), nil
+		fake.encoded = arguments[slices.Index(arguments, "host")+1]
+
+		return []byte(writtenText), nil
+	case run == readNix+writtenText+" --json --option pure-eval true":
+		return []byte(cmp.Or(fake.rereads, fake.encoded)), nil
 	}
 
 	return fake.tell(run)

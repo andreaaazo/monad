@@ -52,4 +52,4 @@ nothing.
 
 - Locked files hide a set whose other disks are all unplugged too.
 - Not known: the pools and the dynamic disks of Windows, and VMFS over more disks.
-- A disk under 1 GiB is not listed (`machine.go`): of a set that says its parts, it counts as missing.
+- A disk under 1 GiB that is not USB is not listed (`machine.go`): of a set that says its parts, it counts as missing.
