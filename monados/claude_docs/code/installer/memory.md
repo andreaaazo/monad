@@ -14,8 +14,8 @@ running Linux starts another, starts it in RAM: the disk is free (ADR 0163).
 | File | What it holds |
 | --- | --- |
 | `default.nix` | the modules, three of them of the ISO: network, Nix, `mksquashfs` |
-| `image.nix` | nixpkgs' netboot image, and `system.build.memory`, the four files to send, and `keys`, which `cloud reach` shows |
-| `hardware.nix` | nixos-facter; `lsblk`, `udevadm` and `pvs` are NixOS's |
+| `image.nix` | nixpkgs' netboot image; `system.build.memory`: what is sent, and `keys`, for `cloud reach` |
+| `hardware.nix` | nixos-facter, bcache off; NixOS's `lsblk`, `udevadm`, `pvs` |
 | `login.nix` | who enters, and with which identity it answers |
 | `network.nix` | the network of the provider, and Quad9 for names |
 | `tests.nix`, `size-test.nix` | who enters, in nix-unit; its four files, their size and a static `kexec`, in `test:unit` |
@@ -26,10 +26,12 @@ running Linux starts another, starts it in RAM: the disk is free (ADR 0163).
   Linux may have none, nor its libraries. `kexec-boot` finds it on the `PATH`.
 - `kexec-boot` goes on after a load that failed: run it by `bash -e`. When it works, the ssh that ran it hangs for ever
   (trial): give it `ServerAliveInterval`.
-- 349 MiB, by `zstd` at level 6. Past 450 MiB `test-installer-memory` fails: the installation of a server of 2 GB had
-  480 MiB free at the least (trial).
+- 342 MiB, by `zstd` 6; no TPM nor disk driver in its initrd. Past 450 MiB `test-installer-memory` fails. On 2 GiB
+  at least 501 stay free (trial).
 - Of the tools of the installation it has those that read the hardware, and `nixos-install`; `cloud install` sends the
-  others, 231 MiB. No firmware: virtual cards need none.
+  others, 215 MiB. No firmware: virtual cards need none.
+- Both share 643 MiB with the disk's system. They go there unsigned, their hash compared: `nix store verify` wants
+  `--no-trust`.
 - It speaks on the screen and on `ttyS0`: a provider's console shows one or the other. Its word `gpt` lets `cloud mend`
   see a disk whose table was cut halfway: `claude_docs/code/modules/disks/growth.md`.
 
@@ -38,13 +40,13 @@ running Linux starts another, starts it in RAM: the disk is free (ADR 0163).
 - `flake-modules/installer.nix` gives `inMemory <person> <people>`, a system whose root has the `sshKeys` of that person,
   typed by the contract. With no key, or with invented data (`placeholder`), it does not evaluate.
 - `lib.machines` gives `lib.inMemory.<person>`, that system for each person of an owner's folder: `cloud reach` builds it.
-- No password, no key from the home, no socket of systemd for SSH: as `claude_docs/code/modules/ssh.md`. A dead
-  connection ends within a minute, and with it what it ran.
+- No password, no key from the home, no socket of systemd for SSH (`claude_docs/code/modules/ssh.md`). A dead
+  connection ends within a minute, with what it ran.
 - Its own key is made by the PC, one a run, and never in the Nix store, which everyone reads. It is the system credential
   `ssh.identity`, the file `/.extra/system_credentials/ssh.identity.cred` of a small cpio archive. Without it `sshd` does
   not start.
 - That archive goes **before** the initrd: after it, the kernel drops it for its alignment (trial).
-- It takes ICMP redirects: with a pinned key a moved route can only stop it (ADR 0224).
+- It takes ICMP redirects: with a pinned key they can only stop it (ADR 0224).
 
 ## Its network
 
@@ -67,10 +69,10 @@ Its tests: `claude_docs/code/installer/vm-test/cloud{,-bios}.md`.
 
 ## Open points
 
-- A provider whose DHCP goes by the client's identifier, not by the MAC, may give it another address: not tried.
+- DHCP by the client's identifier, not the MAC, may give another: not tried.
 - A static address on a VLAN card, or by a second table of routes beside a default route of DHCP, reads as none or as
   one of the card below: the owner compares.
 - systemd takes a credential of that name from the firmware too: that machine and its network are the provider's.
-- The lease of a client that marks neither address nor route, as busybox's, looks static: nothing renews it.
+- A lease that marks neither address nor route, as busybox's, looks static: nothing renews it.
 - A second card still asks, by networkd's `99-`: the role is for one.
-- Not tried: a real provider.
+- No real provider tried.

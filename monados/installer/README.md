@@ -75,8 +75,9 @@ version: read them on the branch
    by UEFI alone.
 4. Start the machine from the stick. It types as a US keyboard: for yours first type `loadkeys it`, or `de`, `fr`, `es`.
    Then run `installer install <name of the host>`. It adds the keys of the machine to those of the firmware. When the
-   firmware takes none, it asks whether to leave Secure Boot off. Each disk of a workstation asks for its passphrase,
-   then shows a recovery key, which opens it too: write it on paper.
+   firmware takes none, it asks whether to leave Secure Boot off. On a workstation it suggests a passphrase before it
+   erases the disks, the same for both if there are two: type it, or another of 15 letters and digits or more. Then each
+   disk shows a recovery key, which opens it too: write both on paper.
 
    If it is cut short, start without the stick. If the new monadOS starts, it is whole: for Secure Boot, run
    `installer enroll <name of the host>` from the stick. If the system from before starts, its disks were not erased
@@ -116,8 +117,7 @@ only if they are the same. If the command ends with `nh os switch`, type that on
 nh os switch
 ```
 
-From then on a change goes to the other within three minutes: one for the PC where you write it once its `nh os switch`
-is done.
+From then on a change goes to the other within three minutes.
 
 With a server in the folder the two need not be on together. Each leaves its folder on the server, sealed so that nobody
 there reads it, and takes that of the other, soon after its start. A server lets in only the workstations that it knew
@@ -131,19 +131,14 @@ rename `people/<old>` in your folder, and write the new one as `user` in each of
 in: put the old one back in both places. If one that `nh os boot` made starts all the same,
 restart into an older one. Only a new install takes the new name.
 
-The machines of a fork update from its own `stable`, which nothing there moves. Turn on its workflows once, in the tab
-"Actions". Once CI and monadOS are green on `main`, run `git push origin main:stable`, or on the site of GitHub delete
-`stable`, and make it again from `main`.
-
 ## Copy Your Folder to a Stick
 
 The day the PC is lost, this copy gives the next one all your machines and people. Make the first by hand. From then on
 a PC with monadOS makes it again by itself each time you plug the stick in, and a new terminal says when to take it out:
-do it after each machine that you install or mend, and after each key that you change. Each command on your machines
-says when `hosts/`, `people/` or `flake.nix` changed after the last copy.
+do it after each machine that you install or mend, and after each key that you change.
 
-Take a USB stick with FAT or exFAT that you keep away from the PC, as the one of your second key. On a PC with monadOS
-mount it by hand, with what `ls /dev/disk/by-id/usb-*-part1` shows in place of `<name>`. Then `<stick>` is `/mnt`:
+Take a USB stick with FAT or exFAT that you keep away from the PC. On a PC with monadOS mount it by hand, with what
+`ls /dev/disk/by-id/usb-*-part1` shows in place of `<name>`. Then `<stick>` is `/mnt`:
 
 ```bash
 sudo mount --mkdir --options uid=$(id -u),umask=077,nosuid,nodev,noexec <name> /mnt
@@ -156,10 +151,27 @@ space:
 nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- <stick>
 ```
 
-The first time it gives the stick a key of its own, and asks for the passphrase that guards it: twice, then once more to
-open it. Take the one of your second key, or write a new one on paper: nobody can recover it. Later copies ask nothing.
-If it finds a private key in the folder it stops: move that out. It ends by saying what to do with each other copy that
-it finds, and with an edit that waits. Before you pull out a stick mounted by hand, type `sudo umount /mnt`.
+The first time it gives the stick a key of its own, and asks for the passphrase that guards it. Press Enter: it shows
+ten words. Write them on paper: nobody can recover them. Type them when it asks once more. Later copies ask nothing,
+unless the folder and the stick name two keys: then nothing is written before the passphrase. Before you pull out a
+stick mounted by hand, type `sudo umount /mnt`.
+
+Your second key goes on the same stick, once you entered a server with it. First give it the same words, by
+`ssh-keygen -p -f ~/.ssh/server-second`, then move `server-second` and `server-second.pub` there.
+
+### If That Stick Is Lost
+
+Who finds it can try passphrases, and with the right one read your folder and enter your servers:
+
+1. With a server, make a new second key, as step 4 of [Before the Day](#before-the-day) says, and write it in
+   `person.nix` beside the old one, under another name. On monadOS then type `nh os switch`.
+2. On monadOS type `sudo monad-folder put-out <stick>`, with its name in `devices/`. Answer with the old second key when
+   it asks which one the stick held, and do what it says. On another PC delete its file there and the old key, restart
+   each server as step 5 of [Start Again on a New PC](#start-again-on-a-new-pc) says, then do step 7 of
+   [that section](#start-again-on-a-new-pc), as if someone had the PC.
+3. Copy the folder to another stick, with new words, and move the new key there once it entered each server. If your key
+   of the secrets was on the lost one, see step 2 of "First, in both cases", in
+   [A Server Is Stolen](#a-server-is-stolen-or-someone-got-into-it).
 
 ## Install a Server
 
@@ -230,7 +242,8 @@ These steps replace those of [Install](#install), and call them by number. Read 
 1. Connect the network cable, the screen, the keyboard, the disks of the server and both sticks. Start
    from the stick of the ISO, and type `loadkeys it`, or `de`, `fr`, `es`, for your keyboard: the
    stick types as a US one. Then run `installer prepare <name of the host>`. You choose the name, in
-   small letters, digits and hyphens. It touches no disk, and says at once what the server lacks:
+   small letters, digits and hyphens: one that no folder in `hosts/` on your PC has, unless you install
+   that server again. It touches no disk, and says at once what the server lacks:
    - it shows the numbers of your two keys: they are those of the paper;
    - it says how the disks work together: another way, later, means to install again.
 
@@ -287,8 +300,7 @@ These steps replace those of [Install](#install), and call them by number. Read 
    ssh -F none -o IdentitiesOnly=yes -i ~/.ssh/server-second <you>@<address>
    ```
 
-   Then move `server-second` and `server-second.pub` to the USB stick that you keep away from the PC,
-   [mounted by hand](#copy-your-folder-to-a-stick) on monadOS: with it you still enter the day the PC is lost.
+   It goes on the stick of your folder at step 10.
 4. On the server, type these one at a time:
 
    | Type                 | It is well when you read                                                                       |
@@ -360,8 +372,8 @@ These steps replace those of [Install](#install), and call them by number. Read 
    say `not whole` and which disk is missing. Turn it off again, put the same disk back, turn it on, and wait for
    `disks: whole`. By BIOS, leave a SATA disk in, and each time look at the start order first: the stick of the key may
    have come before the disks.
-10. Bring the files of the server into your folder, as the numbered steps of the photo say, or, with no photo,
-    [these](#bring-the-files-of-a-server-into-your-folder). Then [copy the folder](#copy-your-folder-to-a-stick) to the
+10. [Bring the files of the server into your folder](#bring-the-files-of-a-server-into-your-folder): every update is
+    made from them. Then [copy the folder](#copy-your-folder-to-a-stick) to the
     stick of the second key.
 11. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and
     no line ends with `type:`. The server is ready for your files.
@@ -421,9 +433,9 @@ Where the provider lets in another user than `root`, as `ubuntu`, type `ubuntu@<
 
 1. Ask a second factor for your account at the provider, as an app that shows codes. Find where its page
    lists who entered the account, and what they did.
-2. Make the folder of your machines, one for all of them. It goes into no public repository, and holds no private key
-   and no password, as step 1 of [Install](#install) says. If you have it already, as `/persist/monad` on a PC with
-   monadOS, enter it, and go on from the two SSH keys below:
+2. Make the folder of your machines. It goes into no public repository, and holds no private key and no password, as
+   step 1 of [Install](#install) says. If you have it already, as `/persist/monad` on a PC with monadOS, enter it, and
+   go on from the two SSH keys below:
 
    ```bash
    mkdir ~/machines && cd ~/machines
@@ -445,8 +457,8 @@ Where the provider lets in another user than `root`, as `ubuntu`, type `ubuntu@<
    The second goes beside it, as `sshKeys.second`. If the file is there already, add only the keys to it.
 3. Create the server only now, with your SSH key alone and no password, and open its console: until step 5 ends, whoever
    else enters its Linux can change what starts there. If you doubt a server, delete it and create another.
-4. On the PC, open a terminal in the folder of your machines. Take the newest release of monadOS, which
-   your other machines get at their next update:
+4. On the PC, in the folder of your machines, take the newest release of monadOS, which your other machines get at their
+   next update:
 
    ```bash
    nix --extra-experimental-features 'nix-command flakes' flake update --flake path:.
@@ -495,17 +507,15 @@ Where the provider lets in another user than `root`, as `ubuntu`, type `ubuntu@<
    writes nothing more, type the 64 letters, with no space. Nobody sees them, and a wrong one asks
    again. Letters typed at the menu open a line `grub>`: press Escape, then Enter. If the console
    shows the rescue system, turn that off on the page first, and restart.
-8. If your key has a name of its own, write it in `~/.ssh/config`, which tells it to `ssh` and to each
-   update:
+8. If your key has a name of its own, write it in `~/.ssh/config`:
 
    ```text
    Host <address>
      IdentityFile ~/.ssh/server
    ```
 
-   Then enter the server. Answer `yes` only if you see the identity that step 6 gave, which the console of
-   the server shows too. If `ssh` warns that the identification has changed, run
-   `ssh-keygen -R <address>` first:
+   Then enter the server. Answer `yes` only if you see the identity that step 6 gave. If `ssh` warns that the
+   identification has changed, run `ssh-keygen -R <address>` first:
 
    ```bash
    ssh <person>@<address>
@@ -531,24 +541,34 @@ and you go on from step 7. Otherwise start the rescue system there, and begin ag
    ```
 
    It is well when the first lines say `services, clock, space: no fault`, some minutes after the start. If
-   one names a fault, do what it says before you go on. Then leave, and move `server-second` and
-   `server-second.pub` to that same stick.
-2. Try the way back once, while there is nothing to lose. On the page of the provider start the rescue
-   system with your first key, open its console, and do step 5 again, in a new terminal after step 4: it is
-   well when it ends with a command that enters the small monadOS. Then turn the rescue system off on that
-   page, restart the server, type the 64 letters, and enter.
+   one names a fault, do what it says before you go on. Then leave, and move the second key to the same
+   stick as [the folder](#copy-your-folder-to-a-stick).
+2. Try the way back once. On the page of the provider start the rescue system with your first key, open its console, and
+   do step 5 again, in a new terminal after step 4: it is well when it ends with a command that enters the small
+   monadOS. Then turn the rescue system off on that page, restart the server, type the 64 letters, and enter.
 3. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and no
    line ends with `type:`. The server is ready for your files.
 
 ### From Then On in the Cloud
 
 - Once a week enter, and read the first lines. When they name the clock, do what [From Then On](#from-then-on) says of
-  it.
+  it; when its disk had errors, [this](#the-disk-of-a-server-in-the-cloud-had-errors).
 - When it does not answer, open its console. If it asks for the passphrase after a restart that is not
   yours, type nothing, and first read [this](#a-server-in-the-cloud-restarted-and-not-by-you).
-- The day a release comes, do [Update a Server](../README.md#update-a-server): a hole here is open to the whole
-  Internet.
+- The day a release comes, do [Update a Server](../README.md#update-a-server).
 - When it hangs, restart it from the page of the provider, and write down the day.
+
+## The Disk of a Server in the Cloud Had Errors
+
+1. Enter the server, and type the command that its first lines say. It reads the whole disk. When it ends well, the line
+   is gone at the next login.
+2. When it ends in an error, `sudo journalctl --grep='BTRFS.*path'` names the files that are lost, not all when they are many.
+   Each path starts in the subvolume whose number is its `root`: `sudo btrfs subvolume list /` says which one. `@root`
+   is `/`, `@nix` is `/nix`, `@persist` is `/persist`, and any other a folder below `/persist`.
+3. A file below `/nix/store` comes back by `sudo nix-store --repair-path /nix/store/<name>`. Put any other back from a copy of
+   yours, or delete it: there is no second one here.
+4. Do step 1 again, until it ends well. When errors come back, the disk of the provider is failing: move what you need to
+   another machine, and install the server again.
 
 ## Give a Server in the Cloud a Larger Disk
 
@@ -627,16 +647,15 @@ that it keeps in `/etc/monad`. If the new version fails, it goes back alone to t
 folder and a PC with Linux at hand, do [Start Again on a New PC](#start-again-on-a-new-pc) in place of these steps.
 
 If another PC of yours with monadOS has the folder, do step 1, then type there `sudo monad-folder put-out <lost PC>`,
-and do what it says: it takes the lost PC out of the folder, of your secrets and of each server. You need nothing else
-here.
+and do what it says: it takes the lost PC out of the folder, of your secrets and of each server.
 
 You need your second key, and a computer with Linux or macOS that you trust: it can read the password that you type.
 With no key left, see below, for a server [at home](#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start) or
 [in the cloud](#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start). The words in `<>` are those
 of [Update a Server](../README.md#update-a-server).
 
-1. If someone may have the PC, and the repository in `flake.nix` is yours, first close its sessions, keys and tokens in
-   your settings of GitHub: with them they can change what your servers install.
+1. If someone may have the PC, first do step 1 of [Start Again on a New PC](#start-again-on-a-new-pc), and restart the
+   server as step 5 of [that section](#start-again-on-a-new-pc) says.
 2. Copy the second key to the computer, and enter. Answer `yes` only if the screen of the server shows the
    same identity:
 
@@ -670,17 +689,14 @@ of [Update a Server](../README.md#update-a-server).
    sed --in-place '/ <lost> = /d' people/<person>/person.nix
    ```
 
-   Type the first again: the lost key is gone, and the second one is still there. Until step 9 ends, the lost key may
-   still enter.
-5. Try the newest version. It takes some minutes; you see what changes, and type your password. Near the end the server
-   says that `nh os switch` comes next:
+   Type the first again: the lost key alone is gone. Until step 9 ends, it may still enter.
+5. Try the newest version. It takes some minutes; you see what changes, and type your password:
 
    ```bash
    nh os test --update path:.
    ```
 
-6. Within ten minutes leave, enter again, and say yes: the server takes it only from who entered after the
-   test. It ends with the command that restarts it:
+6. Within ten minutes leave, enter again, and say yes: the server takes it only from who entered after the test:
 
    ```bash
    exit
@@ -754,8 +770,10 @@ step 5 brings the files of each server.
 If another PC of yours with monadOS has the folder, do step 1 alone. Then type there `sudo monad-folder put-out <lost PC>`,
 install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
 
-1. If someone may have the PC, and the repository in `flake.nix` is yours, first close its sessions, keys and tokens in
-   your settings of GitHub. Until step 7 ends on a server, the lost key may still enter it.
+1. If someone may have the PC, first close its sessions, keys and tokens in your settings of GitHub, when the repository
+   in `flake.nix` is yours, and on the page of the provider of a server in the cloud, with a new password there: with
+   them they can change what your servers install and start. Until step 7 ends on a server, the lost key may still enter
+   it.
 2. Make the folder. On a PC with monadOS it is there: enter `/persist/monad` in place of this:
 
    ```bash
@@ -782,20 +800,20 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
 
    Do this once, before you change anything here: over a folder in use it brings back each machine and device that you
    took out. It takes the newest copy of the stick that a device of yours signed, and says which device changed it last,
-   and on which day: keep that day for step 5. If a server has a newer folder, it asks whether someone else may have had a
-   PC of yours since a day that it names. If one was stolen, or you do not know, press Enter: what changed since then is
-   not taken, and no change of a stranger comes back. Only after a `no` it takes the one of the server; if it then gives a
-   command for `flake.lock`, type it before anything else. If the copy lacks a change that your machines kept before the
-   stick was last in, a newer copy was taken off the stick. When two copies changed apart it names both: type it again
-   with the one that you want in place of `<stick>`, or, for one of a server, with the device that changed it after
-   `<stick>`.
+   and on which day: keep that day for step 5. If a server has a newer folder, it asks whether someone else has a PC of
+   yours, or may have had one since a day that it names. If one was stolen, or you do not know, press Enter: what changed
+   since then is not taken, and no change of a stranger comes back. Only after a `no` it takes the one of the server; if
+   it then gives a command for `flake.lock`, type it before anything else. If the copy lacks a change that your machines
+   kept before the stick was last in, a newer copy was taken off the stick. When two copies changed apart it names both:
+   type it again with the one that you want in place of `<stick>`, or, for one of a server, with the device that changed
+   it after `<stick>`.
 
    A stick last copied on a PC without monadOS says nothing of who made its copies. The command then stops, and you open
    the newest one as it is, where `<date>` is all that follows `machines-` in its name: of those of one day, the newest
    has the day alone. If `tar` says `This does not look like a tar archive`, the passphrase was wrong: type it again:
 
    ```bash
-   nix --extra-experimental-features 'nix-command flakes' run nixpkgs#age -- --decrypt --identity <stick>/machines.key.age <stick>/machines-<date>.age | tar --extract --skip-old-files --exclude='.monad-folder-*'
+   nix --extra-experimental-features 'nix-command flakes' run --inputs-from 'github:andreaaazo/monad/stable?dir=monados' nixpkgs#age -- --decrypt --identity <stick>/machines.key.age <stick>/machines-<date>.age | tar --extract --skip-old-files --exclude='.monad-folder-*'
    ```
 
    If the lost PC had monadOS, take it out, with its name in place of `<PC>`. Skip this if the PC in front of you has
@@ -859,8 +877,8 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
    server that no key of yours enters, see below.
 8. If step 3 left changes out, read them first, as it said: after the next copy the stick no longer leads to them. Take the
    second key off this PC, and [copy the folder](#copy-your-folder-to-a-stick) to the stick again. It asks the
-   passphrase, since your devices are others now. As long as it speaks of an edit that is not in the copy, do what a new
-   terminal says of it, or wait two minutes if it says nothing, and copy again. Only then delete the older copy:
+   passphrase, since your devices are others now: type the same words again. Only once it speaks of no edit that waits,
+   delete the older copy:
 
    ```bash
    ssh-add -d ~/server-second; rm ~/server-second
@@ -868,7 +886,24 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
 
 ## Bring the Files of a Server into Your Folder
 
-Every update of a server is made from the files of its host. In your folder, on the PC, with the server on:
+Every update of a server is made from the files of its host. Type these in your folder, on the PC, with the server on.
+Those of its installation come first and those of its last update after, so that the newest end on top.
+
+If you have just installed it, for the first time or again, or your folder has no `devices/<host>.json`, bring those of its
+installation:
+
+```bash
+ssh <person>@<address> monad-files | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' devices/<host>.json 'hosts/<host>/*'
+```
+
+Before you use the folder, let Nix read what `devices/<host>.json` now holds. If it answers anything but
+`[ "address" "identity" "version" ]`, delete the file:
+
+```bash
+nix --extra-experimental-features nix-command eval --impure --expr 'builtins.attrNames (builtins.fromJSON (builtins.readFile ./devices/<host>.json))'
+```
+
+If it was updated since its installation, bring those of its last update:
 
 ```bash
 ssh <person>@<address> tar --create --directory=/etc/monad hosts/<host> | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' 'hosts/<host>/*'
@@ -877,17 +912,8 @@ ssh <person>@<address> tar --create --directory=/etc/monad hosts/<host> | tar --
 Each file that they replace stays beside, with `.~1~` at the end of its name, then `.~2~`: the lowest is the one that
 you had. When you see in it a change that the server never got, put it back. Then delete them all.
 
-If your folder has no `devices/<host>.json`, this brings it, with what else is missing there:
-
-```bash
-ssh <person>@<address> monad-files | tar --extract --wildcards --to-command='test -e "$TAR_FILENAME" || install -D --mode=644 /dev/stdin "$TAR_FILENAME"' devices/<host>.json 'hosts/<host>/*'
-```
-
-Then let Nix read what that file holds. If it answers anything but `[ "address" "identity" "version" ]`, delete the file:
-
-```bash
-nix --extra-experimental-features nix-command eval --impure --expr 'builtins.attrNames (builtins.fromJSON (builtins.readFile ./devices/<host>.json))'
-```
+If they are of another machine with the same name, delete the new files, put those back, and install the new server
+again with a name that no folder in `hosts/` has.
 
 ## If It Was Not Lost
 
@@ -944,10 +970,10 @@ the older version in the menu that its console shows. If it shows not even a men
    `ssh-add <its file>`. With no copy, make the folder and that file by step 2 of
    [Install a Server in the Cloud](#install-a-server-in-the-cloud). If the folder has no `hosts/<host>`, take it from
    the disk after step 2, as the end of this section says.
-2. When a key is lost, first take it out on the page of the provider, give the new one, and let port 22 in
-   from your network alone, where that page has a firewall. Then, in any case, start the rescue system of the
-   server there, and open its console. When you still have the key with which the server was made, and nobody
-   else has it, go on to step 3.
+2. When a key is lost, first do step 1 of [Start Again on a New PC](#start-again-on-a-new-pc), then take the key out on
+   the page of the provider, give the new one, and let port 22 in from your network alone, where that page has a
+   firewall. Then, in any case, start the rescue system of the server there, and open its console. When you still have
+   the key with which the server was made, and nobody else has it, go on to step 3.
 
    The rescue system may let in the lost key, and not the new one: whoever has the lost one could change there what step
    3 starts, and read the passphrase. So at once write the new key there, in place of every other. Answer `yes` only if
@@ -1050,8 +1076,8 @@ needs the one before, until a release has another:
    nix --extra-experimental-features 'nix-command flakes' flake lock --override-input monad 'github:andreaaazo/monad/<tag>?dir=monados' path:.
    ```
 
-   If the PC goes off meanwhile, begin this step again. Never update another machine from this folder: it would go back to
-   older programs, and to the holes closed since.
+   If the PC goes off meanwhile, begin this step again. Never update another machine from this folder: it would go back
+   to older programs.
 3. In the second folder, do steps 2 to 4 of
    [the section above](#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start), with your SSH key as
    it is. At step 4 of the installation leave out `flake update`, which would take the newest release again. Of the last

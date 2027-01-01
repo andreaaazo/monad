@@ -29,8 +29,10 @@ LET_IN = "/run/let-in"
 MAKES = """{
   outputs = _: {
     nixosConfigurations = builtins.mapAttrs (name: _: {
-      config.system.build.toplevel.outPath =
-        import (./hosts + "/${name}/host.nix");
+      config.system.build.toplevel = let
+        made = import (./hosts + "/${name}/host.nix");
+      in if builtins.match "/nix/store/.*" made == null then made
+        else builtins.appendContext made { ${made}.path = true; };
     }) (builtins.readDir ./hosts);
   };
 }
@@ -237,7 +239,7 @@ def lose_the_pcs(desk: Pc, restore: str) -> None:
         ("nter passphrase", TYPED),
         ("Anything else takes the copy of the stick: ", "no"),
     )
-    if "may someone else have had a PC of yours" not in said:
+    if "Does someone else have a PC of yours, or may they" not in said:
         message = f"it does not ask who had one: {said}"
         raise AssertionError(message)
     if "left on a server." not in said or "may have a newer" in said:

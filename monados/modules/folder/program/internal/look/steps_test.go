@@ -14,10 +14,12 @@ import (
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
 
 const (
 	late      = "hosts/bed/late.nix"
+	swapped   = "hosts/bed/swapped"
 	asideSays = "A version of yours gave way to that of another device, and is kept apart: " +
 		person + ". To see it, type in the folder: git show refs/monad/aside:" + person +
 		". To forget it: git update-ref -d refs/monad/aside "
@@ -53,7 +55,7 @@ func (home *home) isCut(t *testing.T, cut int) bool {
 func TestACutAnywhereIsEndedByTheNextLook(t *testing.T) {
 	t.Parallel()
 
-	again := arrives(t)
+	again := arrivesOddly(t)
 	for cut := 1; ; cut++ {
 		desk, bed := again()
 		bed.edits(person, "k5 = 5", "k5 = trying")
@@ -83,7 +85,8 @@ func TestACutAnywhereIsEndedByTheNextLook(t *testing.T) {
 		bed.looks()
 		if bed.Git("rev-parse", shared) != desk.Git("rev-parse", shared) ||
 			!bed.holds(person, "k1 = 9") || !bed.holds(person, "k5 = trying") ||
-			!bed.is(late) || bed.is("hosts/bed/old") || bed.left() != "" {
+			!bed.is(late) || bed.is("hosts/bed/old") || bed.left() != "" ||
+			!bed.holds(swapped, "a file") || !bed.holds(wordy(), "theirs") {
 			t.Fatalf("cut %d: the folder is not whole: %s\n%s", cut, bed.left(), bed.Read(person))
 		}
 	}
@@ -168,16 +171,16 @@ func TestADraftThatDoesNotReadStays(t *testing.T) {
 func TestAFolderInThePlaceOfAFileGoesBack(t *testing.T) {
 	t.Parallel()
 
-	again := arrives(t)
-	for _, place := range []string{person, "hosts/bed/old/notes"} {
+	again := arrivesOddly(t)
+	for _, stands := range []string{person, "hosts/bed/old/notes", swapped} {
 		for moment := 1; ; moment++ {
 			desk, bed := again()
 			desk.tells(bed, shared)
 			steps := 0
 			bed.one.Step = func() error {
 				if steps++; steps == moment {
-					bed.Delete(place)
-					bed.Write(place+"/notes", "mine\n")
+					bed.Delete(stands)
+					bed.Write(stands+"/notes", "mine\n")
 				}
 
 				return nil
@@ -188,8 +191,8 @@ func TestAFolderInThePlaceOfAFileGoesBack(t *testing.T) {
 				break
 			}
 			bed.looks()
-			if !bed.is(place+"/notes") || bed.left() != "" {
-				t.Fatalf("%s, at step %d: it is gone, left %q", place, moment, bed.left())
+			if !bed.is(stands+"/notes") || bed.left() != "" {
+				t.Fatalf("%s, at step %d: it is gone, left %q", stands, moment, bed.left())
 			}
 		}
 	}
@@ -618,14 +621,37 @@ func TestWhatAProgramWritesIsNeverBlended(t *testing.T) {
 	}
 }
 
-// arrives is a change of desk that bed did not hear yet: other words, a new file, and one
-// that goes with its folder. It gives back the two devices as they were then, each time.
+// wordy is a file with a name as long as the disk takes.
+func wordy() string { return "hosts/bed/" + strings.Repeat("n", place.Longest) }
+
+// arrives is a change of desk that bed did not hear yet: other words, a new file, and one that goes
+// with its folder. It gives back the two devices as they were then, each time.
 func arrives(t *testing.T) (again func() (desk, bed *home)) {
+	t.Helper()
+
+	return after(t, func(*home) {}, func(*home) {})
+}
+
+// arrivesOddly is the same change with a name as long as the disk takes, and a file that takes the
+// place of a folder. Each file more is some steps more, so only the tests of the steps pay for it.
+func arrivesOddly(t *testing.T) (again func() (desk, bed *home)) {
+	t.Helper()
+
+	return after(t, func(desk *home) { desk.Write(swapped+"/one", "a note\n") }, func(desk *home) {
+		desk.Write(wordy(), "theirs\n")
+		desk.Delete(swapped)
+		desk.Write(swapped, "a file\n")
+	})
+}
+
+// after is a change of desk, beside what it did before and does then.
+func after(t *testing.T, before, then func(desk *home)) (again func() (desk, bed *home)) {
 	t.Helper()
 
 	homes := house(t, "desk", "bed")
 	desk, bed := homes[0], homes[1]
 	desk.Write("hosts/bed/old/notes", "a note\n")
+	before(desk)
 	desk.keeps()
 	bed.hears(desk)
 	bed.keeps()
@@ -633,6 +659,7 @@ func arrives(t *testing.T) (again func() (desk, bed *home)) {
 	desk.edits(person, "k2 = 2", "k2 = 9")
 	desk.Write(late, "theirs\n")
 	desk.Delete("hosts/bed/old")
+	then(desk)
 	desk.keeps()
 	back := []func(){desk.saved(t), bed.saved(t)}
 

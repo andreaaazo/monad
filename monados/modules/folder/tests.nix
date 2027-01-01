@@ -26,6 +26,32 @@ let
     builtins.unsafeDiscardStringContext environment.etc."monad-folder.json".text
   );
 
+  devices = import ./devices.nix { inherit lib; };
+
+  readsOf = text: {
+    meets = devices.meetsAnother "lap" { "desk.json" = text; };
+    signs = devices.signersOf { "desk.json" = text; };
+  };
+
+  none = {
+    meets = false;
+    signs = [ ];
+  };
+
+  key = lib.head signers;
+
+  opens = "age1pq1" + lib.strings.replicate 1960 "q";
+
+  desk = ''
+    {
+      "meets": "ZGVzayBkZXNrIGRlc2sgZGVzayBkZXNrIGRlc2sgZGU=",
+      "opens": "${opens}",
+      "person": "alice",
+      "signs": "${key}",
+      "version": 1
+    }
+  '';
+
   signers =
     map
       (
@@ -139,6 +165,71 @@ in
       workstation = false;
     };
   };
+
+  testReadsTheFileThatEachProgramWritesOfADevice = {
+    expr = lib.mapAttrs (_: readsOf) {
+      inherit desk;
+      deskOnOneLine = lib.replaceStrings [ "\n  " "\n" ] [ " " " " ] desk;
+      own = builtins.toJSON {
+        signs = key;
+        version = 1;
+      };
+      server = ''
+        {
+          "address": "2001:db8::7",
+          "identity": "${key}",
+          "version": 1
+        }
+      '';
+      stick = ''
+        {
+          "version": 1,
+          "opens": "${opens}",
+          "key": "${lib.strings.replicate 64 "a"}",
+          "lists": ""
+        }
+      '';
+    };
+    expected = {
+      desk = {
+        meets = true;
+        signs = [ key ];
+      };
+      deskOnOneLine = {
+        meets = true;
+        signs = [ key ];
+      };
+      own = {
+        meets = false;
+        signs = [ key ];
+      };
+      server = none;
+      stick = none;
+    };
+  };
+
+  testReadsNoDeviceWhoseFileHasAnotherForm =
+    let
+      deviceWith = more: "{ \"meets\": \"key\", \"signs\": \"${key}\", ${more} }";
+      texts = {
+        comment = deviceWith "/* a word */ \"version\": 1";
+        cut = lib.removeSuffix "}\n" desk;
+        empty = "";
+        escapedName = deviceWith "\"v\\u0065rsion\": 1";
+        escapedValue = deviceWith "\"person\": \"\\u0061lice\"";
+        list = "{ \"version\": [ ${deviceWith "\"version\": 1"} ] }";
+        long = desk + lib.strings.replicate (8192 - lib.stringLength desk) " ";
+        nested = "{ \"version\": ${deviceWith "\"version\": 1"} }";
+        two = desk + desk;
+        twice = deviceWith "\"person\": \"alice\", \"person\":  \"bob\"";
+        twiceAndEmpty = deviceWith "\"person\": \"alice\", \"version\": 1, \"person\": \"\"";
+        twiceOnNewLine = deviceWith "\"person\": \"alice\",\n\"person\":\n\"bob\"";
+      };
+    in
+    {
+      expr = lib.mapAttrs (_: readsOf) texts;
+      expected = lib.mapAttrs (_: _: none) texts;
+    };
 
   testLetsTheDevicesLeaveFilesAndNothingElse = {
     expr = {
@@ -1014,5 +1105,33 @@ in
   testAsksForThePerson = {
     expr = evaluate (off "users");
     expectedError.msg = "monad.folder works as the person of monad.users";
+  };
+
+  testThePathOfTheProgramHoldsWhatItRuns = {
+    expr =
+      map (path: lib.getName (lib.substring 33 (-1) (baseNameOf (dirOf path))))
+        (
+          lib.splitString ":" (
+            lib.last (
+              lib.splitString " " (
+                lib.trim (
+                  builtins.unsafeDiscardStringContext
+                    ((machine { }).pkgs.callPackage ./program { }).postInstall
+                )
+              )
+            )
+          )
+        );
+    expected = [
+      "age-without-plugins"
+      "git-minimal"
+      "iproute2"
+      "nftables"
+      "nix"
+      "openssh"
+      "systemd"
+      "util-linux"
+      "wireguard-tools"
+    ];
   };
 }

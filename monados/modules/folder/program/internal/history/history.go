@@ -31,6 +31,8 @@ const (
 	Branch = "folder"
 	// Lock is the file by which a folder names its release.
 	Lock = "flake.lock"
+	// Monad is the input by which a folder takes monadOS.
+	Monad = "monad"
 	// Shared is what the others are given.
 	Shared = "refs/monad/folder"
 
@@ -38,7 +40,7 @@ const (
 	alike      = "--no-renames"
 	all        = "--all"
 	ancestor   = "--is-ancestor"
-	attributes = "* -text !eol !filter !ident !working-tree-encoding\n*.json -merge\n" +
+	attributes = "* -text !eol !filter !ident !merge !working-tree-encoding\n*.json -merge\n" +
 		Lock + " -merge\n"
 	blob        = "blob"
 	common      = "merge-base"
@@ -93,6 +95,10 @@ var (
 	ErrFile = errors.New("it is a link, or a folder with a Git history of its own")
 	// ErrLeft says that a state holds what no device gives.
 	ErrLeft = errors.New("no device gives a file of that name")
+	// ErrLong says that a state does not fit on a disk.
+	ErrLong = errors.New("no disk here takes so long a name")
+	// ErrMany says that a state is far more than the folder of an owner.
+	ErrMany = errors.New("it holds more than 10000 files and folders, or 256 MiB")
 	// ErrOther says that the folder has a history that is not this one.
 	ErrOther = errors.New("this folder already has a Git history of its own: move it away")
 )

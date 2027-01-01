@@ -6,21 +6,21 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # tests
 
-Those in virtual machines: `claude_docs/code/tests/vm.md`.
+Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
 | `builds.nix`, `builds-test.nix` | what `test:unit` builds, six longest first; a `*-test.nix` in no list, or a Go module no build tests whole, is red |
-| `default.nix` | builds a machine, or one per role; `files`: each `tests.nix` and `tests/` |
+| `default.nix` | a machine per role; `files`: each `tests.nix` and `tests/` |
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
 | `template.nix`, `test_template.py` | a folder's flake: what it gives |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `copies-test.nix` | each reduced copy of the repo for a machine holds what it needs |
 | `evaluated.nix` | `flake:check`'s tests alone, by `nodes.nix`'s rules |
-| `machine.nix` | where `machine` writes its kind, through nixpkgs |
+| `machine.nix`, `machine-test.nix` | builds a machine; where its kind goes |
 | `invented.nix` | nobody real (`claude_docs/code/hosts.md`) |
 | `imports.nix` | outside `flake-modules/`, four production `.nix` reach another part or their tests |
 | `keys.nix` | what may weaken a key (ADR 0143) |
