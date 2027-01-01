@@ -30,7 +30,7 @@ again. The files of a stopped run stay, and the next asks only what is missing.
 ## The installation, on the server (`cloud_install.go`, `order.go`)
 
 The secrets are made where they stay (ADR 0164), so the steps of the ISO run there: `packages.cloud-server`, sent with the
-script of the format into the store in memory, reads its order in `/run/monados-cloud/order.json`.
+format's script, reads its order in `/run/monados-cloud/order.json`.
 
 1. `cloud-server begin`, on the PC's terminal (`ssh -t`): it finds the disk by its place, stops on sectors not of
    512 bytes, or one that stays and shares its data (`shared.md`), reads both ends, asks a password of 15 characters, as a
@@ -44,7 +44,7 @@ script of the format into the store in memory, reads its order in `/run/monados-
 5. The PC says what comes next, restarts the server in two seconds, and once it answers forgets the identity of the
    system in memory.
 
-- No key goes into the provider's firmware, no copy of the repository on the server.
+- No key goes into the provider's firmware, no copy of the repository there.
 - `cloud-server` holds a lock that its children inherit: a second run waits for what a lost first one still does.
 
 ## What it says when it stops
@@ -67,7 +67,8 @@ What runs there, and its words: `remote/inside.md`. Questions and filter come fr
 
 ## Its test
 
-- Go: each refusal, the order, the words of each failure. nix-unit: the roles refused. `test-cloud-server`: the lock.
+- Go: each refusal, the order, the words of each failure; the command itself, which a signal ends with the disk closed.
+  nix-unit: the roles refused. `test-cloud-server`: the lock.
 - `test-installer-letters`: seven layouts have the letters on the same keys.
 - `cloud-uefi`: `claude_docs/code/installer/vm-test/cloud.md`.
 
