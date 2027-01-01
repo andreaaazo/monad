@@ -112,7 +112,10 @@ let
       "7" = "64 letters";
       "10" = "port 22";
     };
-    "Start Again on a New PC"."3" = "#restore' -- <stick>";
+    "Start Again on a New PC" = {
+      "3" = "#restore' -- <stick>";
+      "6" = "`sudo monad-folder put-out <lost PC>`";
+    };
   };
 in
 {
@@ -172,7 +175,10 @@ in
                   "another machine, type:\\n  nh os switch" = "The greeting names `nh os switch`";
                   "another machine, type:\\n\"" = "No line of the greeting ends with `type:`";
                   "guard saw, type:\\n" = "No line of the greeting ends with `type:`";
-                  "instead, type:\\n" = "No line of the greeting ends with `type:`";
+                  "it is not the last version written" =
+                    "The greeting says that an older version runs";
+                  "keeps this one" =
+                    "the `confirm` that the greeting names, which keeps this one";
                   "restart, type:\\n\"" = "No line of the greeting ends with `type:`";
                   "type:\\n  sudo systemctl reboot" =
                     "After `type:` the greeting names another command";

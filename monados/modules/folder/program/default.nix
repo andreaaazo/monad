@@ -29,6 +29,7 @@ buildGoModule {
   nativeCheckInputs = [
     age
     gitMinimal
+    nix
     openssh
     util-linux
   ];
