@@ -115,6 +115,7 @@ let
     network = ../modules/network/tests.nix;
     nix = ../modules/nix/tests.nix;
     nodes = ./nodes-test.nix;
+    people = ../installer/iso/people-test.nix;
     persistence = ../modules/persistence/tests.nix;
     pieces = ./pieces.nix;
     person = ../contracts/person/tests.nix;
@@ -124,6 +125,7 @@ let
     secrets = ../modules/secrets/tests.nix;
     slices = ./slices.nix;
     ssh = ../modules/ssh/tests.nix;
+    steps = ../installer/tests.nix;
     template = ./template.nix;
     users = ../modules/users/tests.nix;
   };
@@ -175,7 +177,10 @@ let
     onEachRole =
       see:
       lib.mapAttrs (_: changes: see (machine changes).config) {
-        cloud.host = import ./cloud.nix;
+        cloud = {
+          host = import ./cloud.nix;
+          virtualisation = "kvm";
+        };
         server.host = import ./server.nix;
         workstation = { };
       };

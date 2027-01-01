@@ -84,7 +84,7 @@ func TestTheOneOfTwoThatTheOwnerNames(t *testing.T) {
 	family.folder = named
 	family.gives("of bed")
 	family.takes(t.TempDir(), "Your folder is back, as bed changed it on "+
-		time.Now().Format(time.DateOnly)+": mine.age.")
+		time.Now().Format(time.DateOnly)+": mine.age."+offline)
 	family.folder = empty
 	family.refuses(restore.ErrStranger, "/machines-2026-01-01.age' | tar")
 }

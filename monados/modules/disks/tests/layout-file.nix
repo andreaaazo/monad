@@ -368,6 +368,130 @@ in
     };
   };
 
+  testCopiesTheSystemAndTheFastDataOnEveryFastDisk = {
+    expr =
+      let
+        three = server {
+          disks = map nvme [
+            "a"
+            "b"
+            "c"
+          ];
+          fastStack = "md";
+        };
+      in
+      {
+        sets =
+          lib.mapAttrs (_: set: map (held: held.name) set.members)
+            (layoutOf three).sets;
+        made = lib.mapAttrsToList (
+          _: disk:
+          map (part: disk.content.partitions.${part}.content.name) [
+            "system"
+            "data"
+          ]
+        ) three.config.disko.devices.disk;
+        opened =
+          lib.length (
+            lib.splitString "\n"
+              three.config.boot.initrd.systemd.contents."/etc/integritytab".text
+          )
+          - 1;
+      };
+    expected = {
+      sets = {
+        fast = [
+          "integrity-fast-0"
+          "integrity-fast-1"
+          "integrity-fast-2"
+        ];
+        system = [
+          "integrity-system-0"
+          "integrity-system-1"
+          "integrity-system-2"
+        ];
+      };
+      made = lib.replicate 3 [
+        "system"
+        "fast"
+      ];
+      opened = 6;
+    };
+  };
+
+  testFormatsADiskThatJoinsAsTheInstallerDoes = {
+    expr =
+      let
+        commands = [
+          "sgdisk --align-end "
+          "mkfs.vfat "
+          "integritysetup format "
+          "cryptsetup -q luksFormat "
+          "cryptsetup luksFormat "
+          "cryptsetup open "
+        ];
+
+        options =
+          text:
+          lib.unique (
+            lib.filter (lib.hasPrefix "--") (
+              lib.concatMap (lib.splitString " ") (
+                lib.filter (
+                  line:
+                  lib.any (command: lib.hasInfix command line) commands
+                  && !lib.hasInfix "--test-passphrase" line
+                ) (lib.splitString "\n" (lib.replaceStrings [ "\\\n" "\"" ] [ " " "" ] text))
+              )
+            )
+          );
+
+        differ =
+          built: n: joined:
+          let
+            installer =
+              options
+                built.config.disko.devices.disk."disk-${toString n}"._create;
+            join = options (
+              lib.concatLines ([ "sgdisk ${joined.table}" ] ++ joined.format)
+            );
+          in
+          {
+            installer = lib.unique (
+              map (option: lib.head (lib.splitString "=" option)) (
+                lib.subtractLists join installer
+              )
+            );
+            join = lib.subtractLists installer join;
+          };
+      in
+      lib.unique (
+        lib.concatMap (built: lib.imap0 (differ built) (layoutOf built).disks) [
+          tiered
+          (server {
+            disks = [
+              (nvme "a")
+              (nvme "b")
+              (hdd "large" "c" // { type = "ssd"; })
+              (hdd "large" "d")
+            ];
+          })
+        ]
+      );
+    expected = [
+      {
+        installer = [
+          "--partition-guid"
+          "--attributes"
+          "--progress-json"
+          "--progress-frequency"
+          "--raw-output"
+          "--unbuffered"
+        ];
+        join = [ ];
+      }
+    ];
+  };
+
   testNamesInTheLayoutTheUnitThatUnlocksEachDisk = {
     expr = lib.mapAttrs (
       _: set: map (member: member.unlock or null) set.members

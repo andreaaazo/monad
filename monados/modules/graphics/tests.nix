@@ -119,6 +119,22 @@ in
     expected = true;
   };
 
+  testRunsARecentNvidiaOnItsOpenModulesAlone = {
+    expr =
+      let
+        inherit (system [ recentNvidia ]) hardware services;
+      in
+      {
+        inherit (hardware.nvidia) nvidiaSettings open;
+        acpid = services.acpid.enable;
+      };
+    expected = {
+      acpid = false;
+      nvidiaSettings = false;
+      open = true;
+    };
+  };
+
   testUsesMesaOnAnOldNvidia = {
     expr = usesTheNvidiaDriver [ oldNvidia ];
     expected = false;
@@ -311,6 +327,62 @@ in
       [ (card "10de" "2200") ]
     ];
     expected = lib.replicate 2 { };
+  };
+
+  testLeavesOutOfMesaTheVulkanDriversOfNoPc = {
+    expr =
+      let
+        system = machine (withCards [ amd ]);
+      in
+      {
+        known = lib.naturalSort system.pkgs.mesa.vulkanDrivers;
+        leftOut =
+          lib.filter
+            (
+              driver:
+              lib.hasInfix " share/vulkan/icd.d/${driver}_icd.x86_64.json" system.config.hardware.graphics.package.buildCommand
+            )
+            [
+              "asahi"
+              "broadcom"
+              "dzn"
+              "freedreno"
+              "gfxstream_vk"
+              "intel"
+              "intel_hasvk"
+              "lvp"
+              "nouveau"
+              "panfrost"
+              "powervr_mesa"
+              "radeon"
+              "virtio"
+            ];
+      };
+    expected = {
+      known = [
+        "amd"
+        "asahi"
+        "broadcom"
+        "freedreno"
+        "gfxstream"
+        "imagination"
+        "intel"
+        "intel_hasvk"
+        "microsoft-experimental"
+        "nouveau"
+        "panfrost"
+        "swrast"
+        "virtio"
+      ];
+      leftOut = [
+        "asahi"
+        "broadcom"
+        "dzn"
+        "freedreno"
+        "panfrost"
+        "powervr_mesa"
+      ];
+    };
   };
 
   testKeepsTheDriverOutOfTheInitrd = {
