@@ -14,8 +14,8 @@ new version on the disks in use, as a switch does, and formats nothing. `cloud m
 - It looks at the disks over the layers and opens the chosen ones, as `enroll` does: `opened.md`. The recovery passphrase is
   asked on the screen, as `open` does.
 - The host files are those of the ISO, else those of the last version on the disks (`etc/monad`, its secrets too): the screen
-  says which. The person is the ISO's alone: a key from the disks may be the lost one. A `key.pub` that the ISO lacks, as after
-  an `install` that stopped, comes from `/persist/monad`, or the screen says that no secret opens.
+  says which. The person is the ISO's alone: a key from the disks may be the lost one. `key.pub` is
+  that of `/persist/monad`, as the ISO may hold an older one, or none after a stopped `install`; with neither, the screen says so.
 - It asks no question of the interview, and keeps `facter.json`. Each disk in use must have in `host.nix` the number that its
   partitions say (`system-<n>`): the start finds its disks by that order.
 - The keys that enter now come from the plan (`enter`). Those that entered are read in each version of the profile and of the

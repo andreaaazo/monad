@@ -193,18 +193,20 @@ func (todo *job) takeLinked(carried fs.FS) fs.WalkDirFunc {
 	}
 }
 
-// takeKey takes the public key that the installation left: the first version was built before it,
-// and an installation that stopped before the erase took the one of the ISO away.
+// takeKey takes the public key that the installation left, of the private one beside it: the first
+// version was built before it, and the ISO may hold none, or the one of an installation before.
 func (todo *job) takeKey(name string) error {
-	if _, statErr := todo.repository.Stat(name); !errors.Is(statErr, fs.ErrNotExist) {
-		return statErr
+	left := todo.image.Installed.Repository
+	takeErr := todo.copyFrom(path.Join(left, name), name)
+	if !errors.Is(takeErr, fs.ErrNotExist) {
+		return takeErr
 	}
-	takeErr := todo.copyFrom(path.Join(todo.image.Installed.Repository, name), name)
-	if errors.Is(takeErr, fs.ErrNotExist) {
-		return todo.person.Say(fmt.Sprintf(keylessFormat, todo.image.Installed.Repository, name))
+	_, statErr := todo.repository.Stat(name)
+	if errors.Is(statErr, fs.ErrNotExist) {
+		return todo.person.Say(fmt.Sprintf(keylessFormat, left, name))
 	}
 
-	return takeErr
+	return statErr
 }
 
 func (todo *job) copyFrom(place, name string) error {
