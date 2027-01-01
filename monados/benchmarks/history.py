@@ -20,11 +20,47 @@ if TYPE_CHECKING:
 CLEAR_PERCENT = 10
 TWO_DECIMALS_BELOW = 10
 
+ALWAYS_IN_THE_RULER = frozenset({"machines", "measures"})
+WRITTEN = " written"
+OLD_RULERS = {
+    "disks": {
+        "383c6d5039c2": {
+            "Firefox written": "162.0",
+            "measures": "383c6d5039c2",
+        },
+        "dca72a4411ff": {"measures": "dca72a4411ff"},
+        "9bd173202ea6": {"Firefox written": "162.0.1"},
+        "31ac12d637fd": {"measures": "31ac12d637fd"},
+        "4557a01fce27": {"Firefox written": "162.0.2"},
+    },
+    "disks-server": {
+        "5163b24fadef": {
+            "Firefox written": "162.0.1",
+            "measures": "5163b24fadef",
+        },
+        "0aa6684370ca": {"measures": "0aa6684370ca"},
+        "4557a01fce27": {"Firefox written": "162.0.2"},
+    },
+    "network": {
+        "383c6d5039c2": {"measures": "383c6d5039c2"},
+        "dca72a4411ff": {"measures": "dca72a4411ff"},
+        "045cf6990d82": {"measures": "045cf6990d82"},
+    },
+    "server": {
+        "7a33665615d3": {"measures": "7a33665615d3"},
+        "d3f26e472cdc": {"measures": "d3f26e472cdc"},
+    },
+}
+RULER_CHANGED = "The ruler changed: nothing here is called better or worse."
+
 INTRODUCTION = """\
 ## History
 
-An entry is added when a setting or the list of the measures changes, or when a
-result that does not depend on the speed of the machine moves by at least 10%.
+An entry is added when a setting, the list of the measures or the ruler changes,
+or when a result that does not depend on the speed of the machine moves by at
+least 10%. The ruler is the code that measures, the machines it runs on with the
+NixOS beside monados, and the programs it writes: when it changes, no result is
+called better or worse.
 The other results are compared only with those of the same processor, through
 their difference from the default of the same run, shown in brackets.
 """
@@ -183,9 +219,29 @@ def settings_changes(before: Run, after: Run) -> list[str]:
     ]
 
 
+def in_the_ruler(tool: str) -> bool:
+    return tool in ALWAYS_IN_THE_RULER or tool.endswith(WRITTEN)
+
+
+def versions_changes(
+    before: Run, after: Run, *, of_the_ruler: bool
+) -> list[str]:
+    return [
+        f"{tool} {change(before.versions.get(tool), after.versions.get(tool))}"
+        for tool in before.versions | after.versions
+        if before.versions.get(tool) != after.versions.get(tool)
+        and in_the_ruler(tool) == of_the_ruler
+    ]
+
+
+def ruler_changes(before: Run, after: Run) -> list[str]:
+    return versions_changes(before, after, of_the_ruler=True)
+
+
 def opens(last: Run, run: Run) -> bool:
     return (
         bool(settings_changes(last, run))
+        or bool(ruler_changes(last, run))
         or set(last.measures()) != set(run.measures())
         or any(
             run.results[title][label].fixed
@@ -210,6 +266,8 @@ def bullets(title: str, items: Sequence[str]) -> list[str]:
 
 
 def results_changes(before: Run, after: Run) -> list[str]:
+    if ruler_changes(before, after):
+        return [RULER_CHANGED, ""]
     rows = []
     for title, label, column in moves(before, after):
         old, new = judged_alike(before, after, title, label)
@@ -232,11 +290,7 @@ def results_changes(before: Run, after: Run) -> list[str]:
 
 
 def entry(before: Run, after: Run) -> list[str]:
-    versions = [
-        f"{tool} {change(before.versions.get(tool), version)}"
-        for tool, version in after.versions.items()
-        if before.versions.get(tool) != version
-    ]
+    versions = versions_changes(before, after, of_the_ruler=False)
     elsewhere = (
         f"Measured on {code(after.processor)} and not on "
         f"{code(before.processor)}: the speeds are not compared."
@@ -245,6 +299,7 @@ def entry(before: Run, after: Run) -> list[str]:
         f"### {after.date}, `{after.commit}`",
         "",
         *[elsewhere, ""] * (after.processor != before.processor),
+        *bullets("Ruler", ruler_changes(before, after)),
         *bullets("Settings", settings_changes(before, after)),
         *bullets("Versions", versions),
         *bullets("New measures", only_in(after, before)),
@@ -296,9 +351,26 @@ def read(line: str) -> Run:
     return Run(**fields)
 
 
-def add(kept: Path, shown_on: Path, page: str, run: Run) -> list[str]:
+def with_old_rulers(name: str, runs: Sequence[Run]) -> list[Run]:
+    known = []
+    ruler: dict[str, str] = {}
+    for run in runs:
+        ruler |= OLD_RULERS.get(name, {}).get(run.commit, {})
+        if run.versions.keys() >= ALWAYS_IN_THE_RULER:
+            ruler = {}
+        known.append(replace(run, versions=run.versions | ruler))
+    return known
+
+
+def entries_of(kept: Path) -> list[Run]:
     lines = kept.read_text(encoding="utf-8").splitlines()
-    entries = [read(line) for line in lines]
+    return with_old_rulers(kept.stem, [read(line) for line in lines])
+
+
+def add(kept: Path, shown_on: Path, page: str, run: Run) -> list[str]:
+    line = written(run)
+    lines = kept.read_text(encoding="utf-8").splitlines()
+    *entries, run = with_old_rulers(kept.stem, [*map(read, lines), run])
     worse = []
     if not entries or opens(entries[-1], run):
         worse = [
@@ -309,12 +381,24 @@ def add(kept: Path, shown_on: Path, page: str, run: Run) -> list[str]:
         ]
         entries.append(run)
         with kept.open("a", encoding="utf-8") as file:
-            file.write(written(run))
+            file.write(line)
     shown_on.write_text(f"{page}\n{history(entries)}", encoding="utf-8")
     return worse
 
 
+def headed(page: str, run: Run) -> str:
+    title, _, rest = page.partition("\n")
+    return (
+        f"{title}\n\nMeasured on {run.date}, at {code(run.commit)}, on"
+        f" {code(run.processor)}.\n{rest}"
+    )
+
+
 def record(directory: Path, name: str, page: str, run: Run) -> None:
+    if missing := ALWAYS_IN_THE_RULER - run.versions.keys():
+        message = f"the versions of {name} miss {' and '.join(sorted(missing))}"
+        raise KeyError(message)
+    page = headed(page, run)
     (directory / f"{name}.run.json").write_text(written(run), encoding="utf-8")
     add(directory / f"{name}.jsonl", directory / f"{name}.md", page, run)
 
@@ -325,7 +409,7 @@ def main() -> None:
         parser.add_argument(name, type=Path)
     given = parser.parse_args()
     page = given.page.read_text(encoding="utf-8")
-    tables, found, _ = page.partition(f"\n{INTRODUCTION}")
+    tables, found, _ = page.partition("\n## History\n")
     if not found:
         parser.error(f"no history in the page: {given.page}")
     run = read(given.run.read_text(encoding="utf-8"))
