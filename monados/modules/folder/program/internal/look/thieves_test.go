@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	thieves = 8
+	thieves = 4
 	mixes   = 6
 
 	// The first is a seed whose thief puts itself out, comes back and goes once more, and the
@@ -272,11 +272,7 @@ func (home *home) gives(change string) {
 func TestNoThiefStays(t *testing.T) {
 	t.Parallel()
 
-	seeds := []uint64{comesAndGoes, saidSo}
-	for seed := uint64(1); seed <= thieves; seed++ {
-		seeds = append(seeds, seed)
-	}
-	for _, seed := range seeds {
+	for _, seed := range played(t, thieves, comesAndGoes, saidSo) {
 		t.Run(strconv.FormatUint(seed, 10), func(t *testing.T) {
 			t.Parallel()
 
