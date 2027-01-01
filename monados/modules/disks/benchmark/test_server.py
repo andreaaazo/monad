@@ -24,6 +24,11 @@ measures = importlib.import_module("measures")
 server = importlib.import_module("server")
 
 SPEED = {"bytes": 209715200, "operations": 120}
+IN_TURN = [
+    *("one", "plain", "ours", "alone"),
+    *("alone", "ours", "plain", "one"),
+    *("one", "plain", "ours", "alone"),
+]
 HELD_AT = "\nHDD is held at 200 MiB/s and 120 operations per second.\n"
 
 
@@ -152,8 +157,8 @@ class MeasuredAgain(unittest.TestCase):
         self.assertEqual(
             measured_again(title, "random write", speeds),
             Taken(
-                order=["one", "plain", "ours", "alone"] * 3
-                + ["plain", "ours"] * 6,
+                order=IN_TURN
+                + ["plain", "ours", "ours", "plain", "plain", "ours"] * 2,
                 samples={f"{name}.fast": run for name, run in speeds.items()},
                 listed=[],
                 against=f"not clear (of {MINUS}19%, not clear, not clear)",
@@ -236,7 +241,7 @@ class MeasuredAgain(unittest.TestCase):
         self.assertEqual(
             taken,
             Taken(
-                order=["one", "plain", "ours", "alone"] * 3,
+                order=IN_TURN,
                 samples={f"{name}.fast": run for name, run in speeds.items()},
                 listed=[(f"{WRITES}{MINUS}20%: it buys space", False)],
                 against=f"{MINUS}20%",
@@ -268,6 +273,19 @@ def throttled(disk: str, speed: int, operations: int) -> str:
 
 
 class Held(unittest.TestCase):
+    def test_a_run_ends_where_the_kernel_wrote_no_memory(self) -> None:
+        machine = mock.Mock()
+        machine.succeed.side_effect = RuntimeError("no memory written")
+        said = ""
+        try:
+            server.start(machine)
+        except RuntimeError as error:
+            said = str(error)
+        self.assertEqual(said, "no memory written")
+        machine.succeed.assert_called_once_with(
+            "dmesg | grep 'early_memtest: # of tests: 1'"
+        )
+
     def test_each_disk_is_free_while_it_is_prepared_and_held_after(
         self,
     ) -> None:

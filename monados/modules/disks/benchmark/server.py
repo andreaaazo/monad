@@ -150,6 +150,7 @@ def format_and_measure(
 def start(machine: QemuMachine) -> dict[str, Any]:
     machine.start()
     machine.wait_for_unit("multi-user.target")
+    machine.succeed("dmesg | grep 'early_memtest: # of tests: 1'")
     data: dict[str, Any] = json.loads(
         machine.succeed("cat /etc/benchmark.json")
     )
@@ -177,8 +178,9 @@ def run_layouts(
         for name, layout in layouts.items()
         for area in layout["areas"]
     }
-    for _ in range(measures.ROUNDS):
-        for name, layout in layouts.items():
+    for turn in range(measures.ROUNDS):
+        in_turn = list(layouts.items())
+        for name, layout in reversed(in_turn) if turn % 2 else in_turn:
             for area, found in format_and_measure(
                 machine, layout, held
             ).items():
