@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
@@ -93,7 +94,8 @@ func TestTakesEachFileOfTheFolder(t *testing.T) {
 	}
 }
 
-// TestRefusesWhatIsNoPlainFile is a link and a clone, which another device could not have.
+// TestRefusesWhatIsNoPlainFile is a link, a pipe and a clone, which another device could not
+// have.
 func TestRefusesWhatIsNoPlainFile(t *testing.T) {
 	t.Parallel()
 
@@ -104,6 +106,14 @@ func TestRefusesWhatIsNoPlainFile(t *testing.T) {
 		t.Fatalf("a link: %v", err)
 	}
 	device.Delete("hosts/desk/facter.json")
+
+	if err = syscall.Mkfifo(filepath.Join(device.Folder, "pipe"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = kept.Here(t.Context()); !errors.Is(err, history.ErrFile) {
+		t.Fatalf("a pipe: %v", err)
+	}
+	device.Delete("pipe")
 
 	device.Write("clone/file", "of another\n")
 	device.Git("init", "--quiet", "clone")
@@ -116,8 +126,8 @@ func TestRefusesWhatIsNoPlainFile(t *testing.T) {
 	here(t, kept)
 }
 
-// TestLeavesOutWhatABuildLeft is the links of Nix, also where the store no longer holds what they
-// name, and in a commit by hand. One beside the store is refused as any other.
+// TestLeavesOutWhatABuildLeft is the links of Nix, which the store may no longer hold, and a
+// commit by hand that took them too.
 func TestLeavesOutWhatABuildLeft(t *testing.T) {
 	t.Parallel()
 
@@ -143,7 +153,13 @@ func TestLeavesOutWhatABuildLeft(t *testing.T) {
 	if found, err := kept.Left(); err != nil || !slices.Equal(found, left) {
 		t.Fatalf("a build left %v, not %v: %v", found, left, err)
 	}
+}
 
+// TestRefusesALinkBesideTheStore is one that no build of Nix leaves.
+func TestRefusesALinkBesideTheStore(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
 	for _, target := range []string{"/nix/store", "/nix/storeroom/a", "../nix/store/a"} {
 		device.Link(target, "beside")
 		_, err := kept.Here(t.Context())

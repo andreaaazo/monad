@@ -676,6 +676,10 @@ class Keeping(Copying):
         )
         self.assertEqual(0, status, said)
 
+    def replace_by_link(self, name: str) -> None:
+        (self.folder / name).unlink()
+        (self.folder / name).symlink_to("/nix/store/gone")
+
     def say_that_it_is_mine(self) -> None:
         guide = (MODULE / "installer/README.md").read_text("utf-8")
         steps = guide.split("\n## Start Again on a New PC\n")[1]
@@ -801,17 +805,16 @@ class HistoryTest(Keeping):
         self.assertNotIn(WAITS, self.unasked())
         for change, told in (
             (lambda: self.replace_by_link("flake.lock"), "flake.lock. "),
-            (lambda: self.write("notes.txt"), "notes.txt and 1 more. "),
+            (
+                lambda: (self.folder / "notes.txt").symlink_to("/elsewhere"),
+                "notes.txt and 1 more. ",
+            ),
             (lambda: self.write(".monad-folder-half"), "txt and 1 more. "),
             (lambda: (self.folder / "flake.nix").chmod(0o755), "2 more. "),
         ):
             change()
             self.mark.write_text(STALE, encoding="utf-8")
             self.assertRegex(self.unasked(), f"{WAITS}.*{re.escape(told)}")
-
-    def replace_by_link(self, name: str) -> None:
-        (self.folder / name).unlink()
-        (self.folder / name).symlink_to("/nix/store/gone")
 
     def test_a_copy_has_the_day_of_its_change(self) -> None:
         self.begin_history()

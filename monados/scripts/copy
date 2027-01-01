@@ -243,15 +243,17 @@ find_edit() {
   listed=$(GIT_INDEX_FILE=${exported}/index "${git}" ls-files --modified --others -- . \
     ':(exclude,top)copied' ':(exclude,glob)**/.monad-folder-*' ":(exclude,top)${device}") \
     || die "${EX_NOINPUT}" 'this folder cannot be compared with its copy: git says why above'
+  [[ -n ${listed} ]] || return 0
 
-  local file
+  local file target
   local -a files=()
   while IFS='' read -r file; do
-    if [[ -z ${file} ]] || { [[ -L ${file} && ! -e ${given}/${file} ]] \
-      && [[ $(readlink -- "${file}") == /nix/store/* ]]; }; then
-      continue
+    target=''
+    if [[ -L ${file} && ! -e ${given}/${file} ]]; then
+      target=$(readlink -- "${file}") \
+        || die "${EX_NOINPUT}" "a link of this folder does not say where it leads: ${file}"
     fi
-    files+=("${file}")
+    [[ ${target} == /nix/store/* ]] || files+=("${file}")
   done <<<"${listed}"
   ((${#files[@]} > 0)) || return 0
 

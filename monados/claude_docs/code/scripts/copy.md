@@ -27,7 +27,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    one btrfs have two. A place not mounted would take the copy, and silence the warning.
 2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so half
    an edit, or a machine deleted by mistake, never replaces a good copy; and the file of the stick, which joins the history after. An edit
-   left out is said, but not a link that a build left. With none: as it is.
+   left out is said, but for the links of a build. With none: as it is.
 3. Nix gives its state, before the archive: `tar --compare` sees no later file.
 4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file. Both equal: nothing
    is asked, with no terminal, unless a device has another key since. No key: one is made, closed by the passphrase, and opened by it. A key
@@ -40,7 +40,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 7. The name `machines-<day>-<change>.age`, with the day of the change, which a restore compares with a server's; with no history, the day of
    the copy alone. `sync` again.
 8. The copies whose change the history follows go. With no history, those of a day before are named, with their `rm`. Any other may be
-   newer, of a PC not heard yet or of the one that is lost: named apart, to be kept.
+   newer, of a PC not heard yet or lost: named, to be kept.
 9. The state goes in `copied`, in the folder.
 
 - A stop takes the draft away, and the copies of before stay. One that a pull left goes at the next.

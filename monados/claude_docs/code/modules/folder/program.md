@@ -28,15 +28,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 1. On another branch than `folder`, on an older state or in the middle of a merge, it does nothing and says so.
 2. It gives back a `flake.lock` that a power cut left empty, and writes `devices/<host>.json` with its own key.
 3. A private key, a link or a clone inside: nothing leaves. The key comes first, or an object of Git would keep it.
-   A link into `/nix/store/` alone is left out and named: a build leaves it where it is typed, and it holds nothing of the owner. By where
-   it leads, as Nix knows its own (2.35.6, `indirect-root-store.cc`), not by its name: `result-man`, or one that leads nowhere any more.
-4. The state of the folder is a tree of Git, by an index of its own: that of the owner stays theirs. `copied` is left out, and a half file.
+   A link into `/nix/store/`, as a build leaves, is left out and named: by its target, as Nix knows its own (`indirect-root-store.cc`).
+4. The state of the folder is a tree of Git, by an index of its own. `copied` is left out, and a half file.
 5. The same as the last change given: nothing, but a word when this machine keeps another system.
 6. Not the state that the look before saw: it may still be on its way.
 7. A private key in a commit by hand stops it, also one that a later commit took away, and before the first change too.
 8. A machine, a person or a device that is gone, or a device that comes, waits for a commit by hand, which says yes. After `git reset` only a
    commit on top of the last change given counts.
-9. Every machine must evaluate, this one among them. Then it leaves when this machine keeps what the folder makes of it, when it changes
+9. Every machine must evaluate. Then it leaves when this machine keeps what the folder makes of it, when it changes
    nothing for this one, or when it is the first.
 10. It signs what it judged: `Tips`, read before the files, is the old value of both names; a commit typed meanwhile waits.
 11. It takes what the other devices gave: `claude_docs/code/modules/folder/joining.md`.
@@ -56,13 +55,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (VM test).
 - `info/attributes` turns off what a `.gitattributes` of the folder would change in a file, or the state judged is not the one it holds.
 - Each call names its configuration, and reads no other; `core.fsync=all`, for a power cut.
-- A cut leaves locks of Git, which would stop every later look: the first look after a start takes them away, by a mark in `/run`. A stop waits
-  for Git to end instead.
+- A cut leaves locks of Git, which would stop every later look: the first look after a start takes them away, by a mark in `/run`.
 
 ## What others may rely on
 
-- `notices.json`: a list of `kind`, `text`, `files`, written whole at each look. `text` is one line, that each new terminal
-  prints.
+- `notices.json`: a list of `kind`, `text`, `files`, written whole at each look.
 - `devices/<name>.json`: `version` 1. A new field joins it with no new version; an unknown version is refused by name, and the file stays.
 
 ## Open points

@@ -519,7 +519,8 @@ func TestWhatABuildLeftStopsNothing(t *testing.T) {
 	story.device.Link("/nix/store/0-monados.iso", "result")
 	story.device.Write(bed, "bed 2\n")
 	for range 2 {
-		story.expect(notice.Left, "A build of Nix left result in the folder"+left+"result", "result")
+		story.expect(notice.Left, "A build of Nix left result in the folder"+left+"result",
+			"result")
 	}
 	story.gives(bed, "bed 2\n")
 	story.device.Link("/nix/store/0-system", "hosts/a b")
