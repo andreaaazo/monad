@@ -285,7 +285,9 @@ samples stay 90 days in the artifact `<name>-run-<attempt>` of that run: `run.js
 
 **monadOS Compare**, started by hand, measures a change before its merge: a benchmark of two
 pushed commits, one after the other on one runner, a runner a pair, the first turned at each
-pair. The same commit twice measures the noise; under six pairs nothing is clear.
+pair. The same commit twice measures the noise; under six pairs nothing is clear. Choose before the
+run the row that matters and the number of pairs: of many rows some look clear by chance, one of the
+plain NixOS above all when the change does not reach it.
 
 ```bash
 gh workflow run monados-compare.yml -f benchmark=boot -f base=<hash> -f head=<hash> -f pairs=6
