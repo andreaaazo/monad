@@ -151,6 +151,7 @@ type job struct {
 	address    string
 	disk       string
 	format     string
+	hidden     string
 	host       string
 	partition  string
 	system     string
@@ -248,7 +249,7 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			}, todo.preparation()...),
 			step{name: checkFirmwareStep, run: todo.checkFirmware},
 			step{name: "choose the USB stick of the key", run: todo.onServer(todo.chooseStick)},
-			step{name: "check what the disks share", run: todo.onServer(todo.checkShared)},
+			step{name: "check what the disks share", run: todo.checkShared},
 			step{name: buildStep, run: todo.build},
 			step{name: "check the room on the disk", run: todo.checkRoom},
 			step{name: "check the USB stick", run: todo.checkStick},

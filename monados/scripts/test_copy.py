@@ -676,6 +676,10 @@ class Keeping(Copying):
         )
         self.assertEqual(0, status, said)
 
+    def replace_by_link(self, name: str) -> None:
+        (self.folder / name).unlink()
+        (self.folder / name).symlink_to("/nix/store/gone")
+
     def say_that_it_is_mine(self) -> None:
         guide = (MODULE / "installer/README.md").read_text("utf-8")
         steps = guide.split("\n## Start Again on a New PC\n")[1]
@@ -797,10 +801,14 @@ class HistoryTest(Keeping):
 
     def test_each_edit_that_waits_is_told(self) -> None:
         self.introduce_with_history(self.begin_history())
+        (self.folder / "hosts/web/résult").symlink_to("/nix/store/gone")
         self.assertNotIn(WAITS, self.unasked())
         for change, told in (
-            (lambda: self.write("flake.lock", "{ }"), "flake.lock. "),
-            (lambda: self.write("notes.txt"), "notes.txt and 1 more. "),
+            (lambda: self.replace_by_link("flake.lock"), "flake.lock. "),
+            (
+                lambda: (self.folder / "notes.txt").symlink_to("/elsewhere"),
+                "notes.txt and 1 more. ",
+            ),
             (lambda: self.write(".monad-folder-half"), "txt and 1 more. "),
             (lambda: (self.folder / "flake.nix").chmod(0o755), "2 more. "),
         ):
