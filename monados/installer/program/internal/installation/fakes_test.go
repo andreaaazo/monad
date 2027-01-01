@@ -166,6 +166,7 @@ type programs struct {
 	keyless  bool
 	loses    bool
 	isOut    bool
+	wears    bool
 }
 
 func (fake *programs) Read(
@@ -245,6 +246,8 @@ func (fake *programs) copies(run, input string) ([]byte, error) {
 		return nil, errProgram
 	case reads:
 		return []byte(*held), nil
+	case fake.wears:
+		*held = strings.Repeat("x", len(input))
 	case !fake.loses:
 		*held = input
 	default:

@@ -5,27 +5,28 @@
 {
   evaluate,
   lib,
-  machine,
+  onEachRole,
   ...
 }:
 {
-  testKeepsTheJournalWithinItsLimits = {
-    expr =
-      (machine { settings.monad.journal.enable = true; })
-      .config.services.journald.settings.Journal;
-    expected = {
-      Audit = "keep";
-      MaxFileSec = "7day";
-      MaxRetentionSec = "90day";
-      SplitMode = "none";
-      Storage = "persistent";
-      SystemMaxUse = "1G";
-    };
-  };
-
-  testLeavesTheJournalOfAWorkstationOnTheDisk = {
-    expr = (machine { }).config.services.journald.settings.Journal;
-    expected.Audit = "keep";
+  testKeepsTheJournalOfAServerWithinItsLimits = {
+    expr = onEachRole (config: config.services.journald.settings.Journal);
+    expected =
+      let
+        server = {
+          Audit = "keep";
+          MaxFileSec = "7day";
+          MaxRetentionSec = "90day";
+          SplitMode = "none";
+          Storage = "persistent";
+          SystemMaxUse = "1G";
+        };
+      in
+      {
+        inherit server;
+        cloud = server;
+        workstation.Audit = "keep";
+      };
   };
 
   testNeedsPersistence = {

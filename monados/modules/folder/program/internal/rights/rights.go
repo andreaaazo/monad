@@ -506,6 +506,15 @@ func (rights *Rights) Who(ctx context.Context, change string) (string, error) {
 	return rights.whose(change), err
 }
 
+// Writer is the name of the device that signed a change, by our state or else by the state of
+// the change itself. It is none for one that is in neither.
+func (rights *Rights) Writer(ctx context.Context, change string) (string, error) {
+	err := rights.sign(ctx, []string{change})
+	key := rights.signed[change]
+
+	return cmp.Or(rights.states[rights.Last].name(key), rights.states[change].name(key)), err
+}
+
 // all is the name of each device that some put-outs come from.
 func (rights *Rights) all(outs []removal) []string {
 	names := make([]string, 0, len(outs))
