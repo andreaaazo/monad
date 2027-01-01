@@ -30,11 +30,10 @@ of the flake, and hold no logic.
 
 - `nixos-modules.nix` says once what monados is made of (the user decided):
   - `nixosModules.slices`: the NixOS modules of disko, home-manager, impermanence and
-    sops-nix, `../modules`, and `monad.folder.copy`: a slice with no host, as in the benchmarks;
+    sops-nix, `../modules`, `lighter` and `monad.folder.copy`: a slice with no host, as in the benchmarks;
   - `nixosModules.default`: `slices`, `../contracts/host`, `../contracts/person`, `../core`,
     `../roles`, and nixpkgs' commit and hash.
-- These four are frameworks, so the composition root wires
-  them, and `inputs` never reaches a module: passed through `specialArgs`, it would let
+- These four are frameworks, wired here, and `inputs` never reaches a module: passed through `specialArgs`, it would let
   any slice reach any input (the user decided).
 - No logic: no shorthand of the role in `mkHost` (the user decided).
 
@@ -44,9 +43,8 @@ of the flake, and hold no logic.
   `flake.nix` is `template/flake.nix` (ADR 0194), and of this repo: one function. One-way:
   others write that line, with `./.` or `self`.
 - It gives `lib.inMemory.<person>` too (`claude_docs/code/installer/memory.md`), `lib.{copy,secrets}`, the apps `copy` and
-  `secrets`, the packages `iso`, `iso-<host>` and `cloud`: its
-  `flake.lock` pins them. Rejected: `--inputs-from`, no lock (trial).
-- `scripts/test_folder.py` starts a folder by `nix flake init` and reads it. The
+  `secrets`, the packages `cloud`, `iso` and `iso-<host>`, no ISO with a wrong person (`claude_docs/code/people.md`): its `flake.lock` pins them. Rejected: `--inputs-from`, no lock (trial).
+- `tests/test_template.py` starts a folder by `nix flake init` and reads it. The
   template has no `flake.lock`: a folder starts from the newest release, and Renovate skips it (its `nix/extract.ts`, 44.257.9).
 - Every directory of `hosts/` and `people/` is a host or a person, with no line here: discovery by
   folder is the point (principle 6). One of the two missing counts as empty, as in a new

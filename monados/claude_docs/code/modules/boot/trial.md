@@ -55,10 +55,10 @@ ADR 0147.
 ## The next command
 
 - `monad-boot stays` prints it, and exits 65: `nh os switch` for a version only tested, the restart
-  for one in `waits`, or once the guard died, `confirm` for one in its trial or for the one running
-  while another waits. With 0 it may name one that did not stay, by its root. `status` tells a
-  person the same.
-- `greeting.nix` runs `stays` as root for who enters; 0 and 65 are answers, else `login.md`. `pam_motd`
+  for one in `waits`, when it or one that stays runs, or once the guard died, `confirm` for one in its trial. With 0 it may name one that did not stay, by its root, or the last one
+  written, by `newest-<serial>`, when an older one runs, with both ways on: who enters knows which works. What undoes
+  the newer one never follows `type:`. `status` tells a person the same.
+- `greeting.nix` runs `stays` as root for who enters; 0 and 65 are answers (`greeting-test.nix`), else `login.md`. `pam_motd`
   reads as that person, who may not open `/run/monad-boot`.
 - The activation of a test runs `status`, `mirror.sh` ends so, and `monad-disks join` and `replace`
   print `stays`, and refuse.
@@ -80,8 +80,6 @@ ADR 0147.
 - A disk out while the trial ran, then left alone, tries it once more; so does one that went out
   before, also once the trial is given up.
 - One tested while another waits for its restart: when it goes back, that one starts on trial.
-- `confirm` typed by hand holds no lock of NixOS: past the minutes a restart
-  cuts its write, while a way back by a switch waits for it.
 - A version from before this, put on trial, stops at a panic from the unlock to its services.
 - A kernel that hangs with no panic stays until a power cut. No watchdog before a
   first hang.

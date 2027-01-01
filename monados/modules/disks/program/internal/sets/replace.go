@@ -64,15 +64,24 @@ type renewal struct {
 
 // Replace gives a blank disk that the layout declares the place of a dead one in each
 // of its sets, and ends once it holds their copies. When one of them holds the disk
-// already, or a replace that was cut had formatted it, it goes on. A btrfs with no room for
-// two copies of all it holds is an error at the end, once its data are back in use.
-// Last, it mounts the start partition of the disk.
+// already, or a replace that was cut had formatted it, it goes on; cut in the format, it formats
+// it again. A btrfs with no room for two copies of all it holds is an error at the end, once its
+// data are back in use. Last, it mounts the start partition of the disk.
 func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device string) error {
-	asked := &takeover{
-		Failed: time.Time{}, void: nil, Beside: nil, New: device, Old: dead, Start: "",
+	machine := look(host.Files, host.Namer)
+	if _, _, unfit := machine.owner(layout, device); unfit != nil {
+		return unfit
 	}
-	if kept := look(host.Files, host.Namer).takeover(layout); kept.goes() && kept.New == device {
-		asked.Start, asked.Beside = kept.Start, kept.Beside
+	if dead != nobody && path.Dir(dead) != path.Dir(device) {
+		return refuse("%s is no name of a disk: give the one that %s takes the place of as the "+
+			"host file named it, %s/NAME", dead, device, path.Dir(device))
+	}
+	asked := &takeover{
+		Failed: time.Time{}, void: nil, Beside: nil, Drawn: "", New: device, Old: dead, Start: "",
+	}
+	kept := machine.takeover(layout)
+	if kept != nil && kept.void == nil && kept.New == device {
+		asked.Start, asked.Drawn, asked.Beside = kept.Start, kept.Drawn, kept.Beside
 	}
 	run, refusal := host.renewal(ctx, layout, asked)
 	if refusal != nil {
@@ -150,30 +159,28 @@ func (host *Host) mates(
 	return kept, when, failure
 }
 
-// renewal gives the replace of a disk once nothing refuses it. A disk that a replace had formatted
-// before it was cut, which has a start partition, is opened first, as what refuses it may be on it.
+// renewal gives the replace of a disk once nothing refuses it.
 func (host *Host) renewal(
 	ctx context.Context, layout *Layout, asked *takeover,
 ) (*renewal, error) {
-	machine, formatted := look(host.Files, host.Namer), asked.Start != ""
+	machine := look(host.Files, host.Namer)
 	held, parts, unfit := machine.owner(layout, asked.New)
 	if unfit != nil {
 		return nil, unfit
 	}
+	held.drawn, held.halfway = asked.Drawn, asked.halfway()
 	if stayed := machine.stays(layout, asked.Old, asked.New); stayed != nil {
 		return nil, stayed
 	}
-	if formatted {
-		if openErr := host.reopens(ctx, machine, held.Open); openErr != nil {
-			return nil, openErr
-		}
-		machine = look(host.Files, host.Namer)
+	machine, leftErr := host.takesUp(ctx, machine, held, parts, asked)
+	if leftErr != nil {
+		return nil, leftErr
 	}
 	if unread := host.strays(ctx, machine, held, parts); unread != nil {
 		return nil, unread
 	}
 	machine.vouched = host.vouches(ctx, layout, asked, parts)
-	taken, refusal := machine.admits(parts, "no disk can be replaced now", machine.unfilled)
+	taken, refusal := machine.admits(parts, noReplace, machine.unfilled)
 	if refusal != nil {
 		return nil, refusal
 	}
@@ -181,8 +188,29 @@ func (host *Host) renewal(
 
 	return &renewal{
 		Host: host, layout: layout, machine: machine, held: held, single: nil, dead: asked.Old,
-		parts: parts, formatted: formatted || taken, unattended: false,
+		parts: parts, formatted: asked.Start != "" || taken, unattended: false,
 	}, nil
+}
+
+// takesUp readies what a replace that was cut left, and looks again. A disk that it had formatted,
+// which has a start partition, is opened, as what refuses it may be on it. One cut in its format is
+// closed: that is done again, and what it holds is nobody's.
+func (host *Host) takesUp(
+	ctx context.Context, machine *server, held *disk, parts []*part, asked *takeover,
+) (*server, error) {
+	var failure error
+	switch {
+	case held.halfway:
+		if failure = host.release(ctx, held, parts); failure == nil {
+			failure = host.free(ctx, look(host.Files, host.Namer), parts)
+		}
+	case asked.Start != "":
+		failure = host.reopens(ctx, machine, held.Open)
+	default:
+		return machine, nil
+	}
+
+	return look(host.Files, host.Namer), failure
 }
 
 func (run *renewal) all(ctx context.Context) error {
@@ -288,8 +316,10 @@ func (run *renewal) every(ctx context.Context, steps ...func(context.Context, *p
 	return run.machine.failure
 }
 
+// evict closes what the dead disk left open. What is on the new one was closed by free.
 func (run *renewal) evict(ctx context.Context, held *part) error {
-	if run.machine.opened[held.Name] == "" {
+	device := run.machine.opened[held.Name]
+	if device == "" || run.machine.rests(device, held.Partition) {
 		return nil
 	}
 	command := unmap(held.Name)
@@ -450,15 +480,24 @@ func (run *renewal) reach(ctx context.Context) error {
 }
 
 // readies formats the disk, or starts what a start left stopped when it is formatted already, then
-// writes the replace down.
+// writes the replace down: just before the table of the disk, and again once it is formatted.
 func (run *renewal) readies(ctx context.Context) error {
-	var readyErr error
 	if run.formatted {
-		readyErr = run.wakes(ctx)
-	} else {
-		readyErr = run.format(ctx, run.machine, run.layout, run.held, func() error {
-			return run.vacate(ctx)
-		})
+		if wakeErr := run.wakes(ctx); wakeErr != nil {
+			return wakeErr
+		}
+
+		return run.notes(ctx)
+	}
+	typed, readyErr := run.divide(ctx, run.machine, run.layout, run.held, func() error {
+		if vacateErr := run.vacate(ctx); vacateErr != nil {
+			return vacateErr
+		}
+
+		return run.begins(ctx)
+	})
+	if readyErr == nil {
+		readyErr = run.format(ctx, run.held, typed)
 	}
 	if readyErr != nil {
 		return readyErr

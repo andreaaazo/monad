@@ -20,15 +20,20 @@ in
             description = ''
               Server at home, whole with `disks` and `monad.host.user` alone, whatever its hardware. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work. A service is a slice of `modules/`, which this role turns on in `roles/server.nix`; its data go in `monad.disks.data`. The example to copy is `hosts/r2d2/host.nix`, without its `placeholder`.
 
-              What it costs beside a plain NixOS whose disks have the same encryption and copies, by `docs/benchmarks/`; each "up to" is the worst of the runs until December 2026, rounded:
+              What it costs, and what each cost pays for. How much is in `docs/benchmarks/`: a page shows one run of its benchmark, not the worst.
 
-              - The programs are written up to 60% slower: they take half the space.
-              - The programs are read up to 40% slower, a large file up to 15%; small reads and writes are up to 20% fewer in a second, small writes, each synced, up to 60%, and a small read alone waits up to twice as long; the processor works up to twice as much for the disks: a damaged block is repaired from its copy, and a disk joins with no new format.
-              - A large file is written up to 75% slower: no block is left half written.
-              - A name looked up after a silence takes 82 ms, not 35: nobody on the network reads it.
-              - A clock an hour off is right after 5 seconds, not 0.3: nobody on the network can move it.
+              Beside a plain NixOS whose disks have the same encryption and copies (`disks-server.md`):
 
-              At rest about 120 MiB more of memory stay in use, for the layers of the disks, the clock and what guards the start: on eight disks, beside a NixOS with SSH alone and no encryption.
+              - Programs are written slower: they take less space.
+              - Programs and large files are read slower, small reads and writes are fewer in a second, a small read alone waits longer, and the processor works more for the disks: a damaged block is repaired from its copy, and a disk joins with no new format.
+              - Large files are written slower: no block is left half written.
+
+              Beside a plain NixOS (`network.md`):
+
+              - A name looked up after a silence takes longer: nobody on the network reads it.
+              - A clock that is an hour off takes longer to be right, hours when it went wrong while the server ran: no time server alone can move it, and whoever passes for two moves it slowly once the server runs.
+
+              At rest, a server of eight disks keeps more memory in use than a NixOS with SSH alone on one disk, with no encryption and no copy (`server.md`): it holds the layers of the disks, the clock and what guards the start.
             '';
             type = lib.types.submodule {
               options = {

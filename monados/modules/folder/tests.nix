@@ -26,6 +26,32 @@ let
     builtins.unsafeDiscardStringContext environment.etc."monad-folder.json".text
   );
 
+  devices = import ./devices.nix { inherit lib; };
+
+  readsOf = text: {
+    meets = devices.meetsAnother "lap" { "desk.json" = text; };
+    signs = devices.signersOf { "desk.json" = text; };
+  };
+
+  none = {
+    meets = false;
+    signs = [ ];
+  };
+
+  key = lib.head signers;
+
+  opens = "age1pq1" + lib.strings.replicate 1960 "q";
+
+  desk = ''
+    {
+      "meets": "ZGVzayBkZXNrIGRlc2sgZGVzayBkZXNrIGRlc2sgZGU=",
+      "opens": "${opens}",
+      "person": "alice",
+      "signs": "${key}",
+      "version": 1
+    }
+  '';
+
   signers =
     map
       (
@@ -103,6 +129,17 @@ let
     SystemCallFilter = [ "@system-service" ];
     User = "alice";
   };
+
+  hidden = [
+    "/dev/pts"
+    "/dev/shm"
+    "/var/log"
+    "-/media"
+    "-/mnt"
+    "-/run/log"
+    "-/run/media"
+    "-/run/secrets.d"
+  ];
 in
 {
   testKeepsTheHistoryOfAWorkstationAlone = {
@@ -128,6 +165,71 @@ in
       workstation = false;
     };
   };
+
+  testReadsTheFileThatEachProgramWritesOfADevice = {
+    expr = lib.mapAttrs (_: readsOf) {
+      inherit desk;
+      deskOnOneLine = lib.replaceStrings [ "\n  " "\n" ] [ " " " " ] desk;
+      own = builtins.toJSON {
+        signs = key;
+        version = 1;
+      };
+      server = ''
+        {
+          "address": "2001:db8::7",
+          "identity": "${key}",
+          "version": 1
+        }
+      '';
+      stick = ''
+        {
+          "version": 1,
+          "opens": "${opens}",
+          "key": "${lib.strings.replicate 64 "a"}",
+          "lists": ""
+        }
+      '';
+    };
+    expected = {
+      desk = {
+        meets = true;
+        signs = [ key ];
+      };
+      deskOnOneLine = {
+        meets = true;
+        signs = [ key ];
+      };
+      own = {
+        meets = false;
+        signs = [ key ];
+      };
+      server = none;
+      stick = none;
+    };
+  };
+
+  testReadsNoDeviceWhoseFileHasAnotherForm =
+    let
+      deviceWith = more: "{ \"meets\": \"key\", \"signs\": \"${key}\", ${more} }";
+      texts = {
+        comment = deviceWith "/* a word */ \"version\": 1";
+        cut = lib.removeSuffix "}\n" desk;
+        empty = "";
+        escapedName = deviceWith "\"v\\u0065rsion\": 1";
+        escapedValue = deviceWith "\"person\": \"\\u0061lice\"";
+        list = "{ \"version\": [ ${deviceWith "\"version\": 1"} ] }";
+        long = desk + lib.strings.replicate (8192 - lib.stringLength desk) " ";
+        nested = "{ \"version\": ${deviceWith "\"version\": 1"} }";
+        two = desk + desk;
+        twice = deviceWith "\"person\": \"alice\", \"person\":  \"bob\"";
+        twiceAndEmpty = deviceWith "\"person\": \"alice\", \"version\": 1, \"person\": \"\"";
+        twiceOnNewLine = deviceWith "\"person\": \"alice\",\n\"person\":\n\"bob\"";
+      };
+    in
+    {
+      expr = lib.mapAttrs (_: readsOf) texts;
+      expected = lib.mapAttrs (_: _: none) texts;
+    };
 
   testLetsTheDevicesLeaveFilesAndNothingElse = {
     expr = {
@@ -252,7 +354,9 @@ in
     expected = {
       after = [ "monad-folder-key.service" ];
       config = confined // {
+        BindReadOnlyPaths = [ "/persist/monad" ];
         ExecStart = "-monad-folder /etc/monad-folder.json carry";
+        InaccessiblePaths = hidden;
         KillMode = "mixed";
         MemoryDenyWriteExecute = true;
         MemoryMax = "2G";
@@ -267,6 +371,8 @@ in
         ];
         StateDirectory = "monad-folder";
         StateDirectoryMode = "0700";
+        PrivatePIDs = true;
+        TemporaryFileSystem = "/persist:ro";
         TimeoutStartSec = "10min";
         Type = "oneshot";
       };
@@ -291,15 +397,25 @@ in
       };
       enter = {
         confined = [
+          "--property=BindPaths=/persist/monad"
           "--property=CacheDirectory=monad-folder"
           "--property=CacheDirectoryMode=0700"
           "--property=CapabilityBoundingSet="
+          "--property=InaccessiblePaths=/dev/pts"
+          "--property=InaccessiblePaths=/dev/shm"
+          "--property=InaccessiblePaths=/var/log"
+          "--property=InaccessiblePaths=-/media"
+          "--property=InaccessiblePaths=-/mnt"
+          "--property=InaccessiblePaths=-/run/log"
+          "--property=InaccessiblePaths=-/run/media"
+          "--property=InaccessiblePaths=-/run/secrets.d"
           "--property=KillMode=mixed"
           "--property=LockPersonality=yes"
           "--property=MemoryMax=2G"
           "--property=NoNewPrivileges=yes"
           "--property=OOMPolicy=continue"
           "--property=PrivateDevices=yes"
+          "--property=PrivatePIDs=yes"
           "--property=PrivateTmp=yes"
           "--property=ProtectClock=yes"
           "--property=ProtectControlGroups=yes"
@@ -323,6 +439,7 @@ in
           "--property=StateDirectoryMode=0700"
           "--property=SystemCallArchitectures=native"
           "--property=SystemCallFilter=@system-service"
+          "--property=TemporaryFileSystem=/persist:ro"
           "--property=User=alice"
         ];
         door = {
@@ -386,12 +503,14 @@ in
       restartIfChanged = false;
       startLimitIntervalSec = 0;
       config = confined // {
+        BindPaths = [ "/persist/monad" ];
         CPUSchedulingPolicy = "idle";
         CacheDirectory = "monad-folder";
         CacheDirectoryMode = "0700";
         ExecStart = "-monad-folder /etc/monad-folder.json look";
         ExecStopPost = "-monad-folder /etc/monad-folder.json stopped";
         IOSchedulingClass = "idle";
+        InaccessiblePaths = hidden;
         KillMode = "mixed";
         MemoryMax = "2G";
         OOMPolicy = "continue";
@@ -406,6 +525,8 @@ in
         RuntimeDirectoryPreserve = true;
         StateDirectory = "monad-folder";
         StateDirectoryMode = "0700";
+        PrivatePIDs = true;
+        TemporaryFileSystem = "/persist:ro";
         TimeoutStartSec = "10min";
         Type = "oneshot";
       };
@@ -421,14 +542,17 @@ in
     expected = true;
   };
 
-  testLooksEachMinuteAndAfterASwitch = {
+  testLooksEachMinuteAndAfterASwitchOrAnAnswer = {
     expr = {
       path = { inherit (systemd.paths.monad-folder) pathConfig wantedBy; };
       timer = { inherit (systemd.timers.monad-folder) timerConfig wantedBy; };
     };
     expected = {
       path = {
-        pathConfig.PathChanged = "/nix/var/nix/profiles";
+        pathConfig.PathChanged = [
+          "/nix/var/nix/profiles"
+          "/var/lib/monad-folder/answer.json"
+        ];
         wantedBy = [ "paths.target" ];
       };
       timer = {
@@ -474,6 +598,7 @@ in
       restartIfChanged = false;
       startLimitIntervalSec = 0;
       config = removeAttrs confined [ "PrivateDevices" ] // {
+        BindPaths = [ "/persist/monad" ];
         CacheDirectory = "monad-folder";
         CacheDirectoryMode = "0700";
         DeviceAllow = [ "/dev/%I rw" ];
@@ -486,6 +611,7 @@ in
         ];
         ExecStartPre = "-+systemd-mount --quiet --collect --fsck=no --owner=alice --options=nosuid,nodev,noexec,umask=0077 /dev/%I /run/media/monad-folder-stick-%i";
         ExecStopPost = "-+systemd-umount /run/media/monad-folder-stick-%i";
+        InaccessiblePaths = lib.remove "-/run/media" hidden;
         MemoryMax = "2G";
         OOMPolicy = "continue";
         ReadWritePaths = [
@@ -501,6 +627,8 @@ in
         ];
         RuntimeDirectory = "monad-folder-stick/%i";
         RuntimeDirectoryMode = "0700";
+        PrivatePIDs = true;
+        TemporaryFileSystem = "/persist:ro";
         Type = "oneshot";
         WorkingDirectory = "/persist/monad";
       };
@@ -597,7 +725,10 @@ in
         ) config.networking.firewall.interfaces;
         listens =
           lib.mapAttrs
-            (_: socket: { inherit (socket) socketConfig startLimitIntervalSec; })
+            (_: socket: {
+              inherit (socket) before socketConfig startLimitIntervalSec;
+              waitedByEachService = socket.unitConfig.DefaultDependencies or true;
+            })
             (
               lib.filterAttrs (
                 _: socket:
@@ -626,6 +757,7 @@ in
             ip6 saddr fe80::/10 udp dport 51820 socket wildcard 1 accept
             ip6 saddr fe80::/10 udp dport @monad-folder-door udp length 100 @th,64,32 0x02000000 socket wildcard 1 accept'';
           listens.monad-folder-hear = {
+            before = [ "shutdown.target" ];
             socketConfig = {
               Accept = true;
               BindIPv6Only = "ipv6-only";
@@ -635,6 +767,7 @@ in
               TriggerLimitIntervalSec = 0;
             };
             startLimitIntervalSec = 0;
+            waitedByEachService = false;
           };
         };
       };
@@ -786,12 +919,16 @@ in
             MemoryDenyWriteExecute = true;
           };
         person = common // {
+          BindReadOnlyPaths = [ "/persist/monad" ];
           CapabilityBoundingSet = [ "" ];
+          InaccessiblePaths = hidden;
           MemoryMax = "1G";
           OOMPolicy = "continue";
           ReadWritePaths = [ "/run/monad-folder" ];
           StateDirectory = "monad-folder";
           StateDirectoryMode = "0700";
+          PrivatePIDs = true;
+          TemporaryFileSystem = "/persist:ro";
           User = "alice";
         };
         plain = {

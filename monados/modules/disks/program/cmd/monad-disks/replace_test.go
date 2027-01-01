@@ -52,6 +52,7 @@ const (
 	restart    = "restart the server and run the replace again"
 	saveDate   = "mv /" + results + "large.json.new /" + results + "large.json"
 	shutFast   = "dmsetup remove --retry integrity-fast-0"
+	shutLarge  = "dmsetup remove --retry large-2"
 	shutRest   = "dmsetup remove --retry integrity-system-2"
 	shutRoot   = "dmsetup remove --retry integrity-system-0"
 	single     = btrfs + "allocation/system/single/total"
@@ -81,11 +82,11 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 	)
 	mirrors := append([]string{
 		readable, signatures, tryFast, trySystem, dropFast, shutFast, dropSystem, shutRoot,
-		nameE, stopE, partitions, "make e",
+		nameE, stopE, partitions, settled, "make e",
 	}, newCopies...)
 	checks := []string{readable, signatures, trySystem, askKey, keyOpens, reach, tryFast}
 	formats := append([]string{
-		nameE, stopE, partitions, "make e", addKey, addSystem,
+		nameE, stopE, partitions, settled, "make e", addKey, addSystem,
 	}, begins()[1:]...)
 	copies := []string{copyLarge, emptied, mirrored, leave, reread}
 	running := slices.Concat(checks, []string{moveLarge, dropRest, shutRest}, formats, copies)
@@ -107,7 +108,7 @@ func TestReplaceGivesTheDiskThePlaceOfTheDeadOne(t *testing.T) {
 		"the fast data that a reboot left closed": {
 			slices.Concat([]string{
 				readable, signatures, tryFast, trySystem, askFast, fmt.Sprintf(goesBack, ""),
-				runFast, tryFast, nameE, stopE, partitions, "make e",
+				runFast, tryFast, nameE, stopE, partitions, settled, "make e",
 			}, newCopies, []string{startFast, bootAgain}), *closed("1024000"),
 		},
 		"a disk of a btrfs, and a spare": {append(running, dropOld), *volume(nil)},
@@ -589,13 +590,20 @@ func TestReplaceRefusesADisk(t *testing.T) {
 		"sys/class/block/dm-6/dm/name": "large-1",
 	})
 	undeclared.layout, undeclared.old = declared, "/disk/b"
+	wordless, nameless, lettered := mirror(nil), mirror(nil), mirror(nil)
+	wordless.old, lettered.old, nameless.asked = "a-disk", "/dev/sda", "replace /disk/a /dev/sde"
 	unnamed.gone = append(unnamed.gone, "sys/class/block/dm-7")
 	unsized := volume(nil)
 	unsized.gone = append(unsized.gone, btrfs+"devinfo/2")
 	unsized.changed[btrfs+"devinfo/4/missing"] = "1"
 	for want, test := range map[string]*trial{
 		"/disk/e is not a disk of this server: declare it, and deploy\n":        undeclared,
+		"/dev/sde is not a disk of this server: declare it, and deploy\n":       nameless,
 		"/disk/b is still declared: declare /disk/e in its place, and deploy\n": again,
+		"a-disk is no name of a disk: give the one that /disk/e takes the place of as the host " +
+			"file named it, /disk/NAME\n": wordless,
+		"/dev/sda is no name of a disk: give the one that /disk/e takes the place of as the host " +
+			"file named it, /disk/NAME\n": lettered,
 		"/disk/a is still in this server: replace takes the place of a disk that is dead and " +
 			"taken out\n": present,
 		"/disk/e is too small: /disk/e-part3 would hold 983 MiB, and the disk it replaces held " +

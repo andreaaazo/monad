@@ -38,10 +38,11 @@ const (
 	alike      = "--no-renames"
 	all        = "--all"
 	ancestor   = "--is-ancestor"
-	attributes = "* -text !eol !filter !ident !working-tree-encoding\n*.json -merge\n" +
+	attributes = "* -text !eol !filter !ident !merge !working-tree-encoding\n*.json -merge\n" +
 		Lock + " -merge\n"
 	blob        = "blob"
 	common      = "merge-base"
+	copied      = "copied"
 	differ      = "diff-tree"
 	drafts      = "index-*"
 	fetch       = "fetch"
@@ -52,6 +53,7 @@ const (
 	lists       = "rev-list"
 	listTree    = "ls-tree"
 	locked      = ".lock"
+	logged      = "logs"
 	logs        = "log"
 	moveName    = "update-ref"
 	names       = "--name-only"
@@ -86,8 +88,15 @@ const (
 )
 
 var (
+	errLost = errors.New("the disk lost it, or it moves now")
 	// ErrFile says that the folder holds what is no plain file.
 	ErrFile = errors.New("it is a link, or a folder with a Git history of its own")
+	// ErrLeft says that a state holds what no device gives.
+	ErrLeft = errors.New("no device gives a file of that name")
+	// ErrLong says that a state does not fit on a disk.
+	ErrLong = errors.New("no disk here takes so long a name")
+	// ErrMany says that a state is far more than the folder of an owner.
+	ErrMany = errors.New("it holds more than 10000 files and folders, or 256 MiB")
 	// ErrOther says that the folder has a history that is not this one.
 	ErrOther = errors.New("this folder already has a Git history of its own: move it away")
 )
@@ -176,25 +185,32 @@ func Open(ctx context.Context, settings *Settings) (*History, error) {
 }
 
 // At is the last state that this machine shared before a time, by its own clock and not by what the
-// changes say of theirs, or none when it does not know.
-func (history *History) At(ctx context.Context, then time.Time) (string, error) {
+// changes say of theirs, or none when it does not know. Each state holds all the ones before it: so
+// it goes no further than an entry that is older than the one before, and says that the clock was
+// wrong there.
+func (history *History) At(
+	ctx context.Context,
+	then time.Time,
+) (state string, isWrong bool, err error) {
 	told, err := history.git.Text(ctx, logs, "-g", "--date=unix", "--format=%H %gd", Shared)
 	if err != nil {
-		return "", fmt.Errorf("the log of the history: %w", err)
+		return "", false, fmt.Errorf("the log of the history: %w", err)
 	}
-	for line := range strings.Lines(told) {
+	last := int64(0)
+	for _, line := range slices.Backward(slices.Collect(strings.Lines(told))) {
 		change, selector, _ := strings.Cut(strings.TrimSpace(line), " ")
 		_, when, _ := strings.Cut(selector, "@{")
 		second, unread := strconv.ParseInt(strings.TrimSuffix(when, "}"), 10, 64)
 		if unread != nil {
-			return "", fmt.Errorf(strange, errTold, line)
+			return "", false, fmt.Errorf(strange, errTold, line)
 		}
-		if second < then.Unix() {
-			return change, nil
+		if second < last || second >= then.Unix() {
+			return state, second < last, nil
 		}
+		state, last = change, second
 	}
 
-	return "", nil
+	return state, false, nil
 }
 
 // Changed is the files that differ between two trees or changes.
@@ -249,7 +265,18 @@ func (history *History) Files(ctx context.Context, state string) ([]string, erro
 	return split(printed), nil
 }
 
-// Here is the tree of what the folder holds now, without what Left names. A folder with
+// IsLeft says whether Here leaves a file out by its name, or by one above it: what the copy on a
+// stick
+// writes, and a file that is not whole yet.
+func IsLeft(file string) bool {
+	parts := strings.Split(file, "/")
+
+	return parts[0] == copied || slices.ContainsFunc(parts, func(part string) bool {
+		return strings.HasPrefix(part, place.Draft)
+	})
+}
+
+// Here is the tree of what the folder holds now, without what Left and IsLeft name. A folder with
 // what is no plain file has none.
 func (history *History) Here(ctx context.Context) (string, error) {
 	left, err := history.Left(ctx)
@@ -258,7 +285,8 @@ func (history *History) Here(ctx context.Context) (string, error) {
 	}
 	words := []string{
 		"add", "--force", all, "--",
-		".", ":(exclude,top)copied", ":(exclude,glob)**/" + place.Draft + "*",
+		".", ":(exclude,top)" + copied, ":(exclude,glob)**/" + place.Draft + "*",
+		":(exclude,glob)**/" + place.Draft + "*/**",
 	}
 	for _, link := range left {
 		words = append(words, ":(exclude,top,literal)"+link)
@@ -343,6 +371,9 @@ func (history *History) Unlock(ctx context.Context) error {
 
 		return walkErr
 	})
+	if err == nil {
+		err = history.unbegun(ctx, left)
+	}
 	for _, file := range left {
 		err = errors.Join(err, os.RemoveAll(file))
 	}
@@ -469,6 +500,39 @@ func begin(ctx context.Context, git *command.Command) error {
 		if err == nil {
 			_, err = git.Text(ctx, append([]string{"config"}, strings.Fields(one)...)...)
 		}
+	}
+
+	return err
+}
+
+// unbegun forgets the log of each name that was cut as it began, before its lock goes: Git writes
+// the log, then the name, and a log alone is the one of a name that the disk lost. A name that
+// does not read is for who asks for it.
+func (history *History) unbegun(ctx context.Context, locks []string) error {
+	var failed error
+
+	for _, lock := range locks {
+		name, isName := strings.CutPrefix(strings.TrimSuffix(lock, locked), history.place+"/refs/")
+		if !isName {
+			continue
+		}
+		if misses, err := history.misses(ctx, "refs/"+name); err == nil && misses {
+			failed = errors.Join(failed, begun(filepath.Join(history.place, logged, "refs", name)))
+		}
+	}
+
+	return failed
+}
+
+// begun takes away a log that tells of no more than one change. A longer one is of a name that
+// was there.
+func begun(log string) error {
+	told, err := os.ReadFile(log)
+	if err == nil && strings.Count(string(told), "\n") <= 1 {
+		err = os.Remove(log)
+	}
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
 	}
 
 	return err

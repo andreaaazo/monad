@@ -25,9 +25,9 @@ at home, less what only the home has.
 - A service is a slice, turned on in `cloud.nix`, or in `base.nix` for both servers. It opens
   its own port; its data go in `monad.disks.data.fast`, `/persist/fast` as at home, here a
   subvolume.
-- It differs from the server at home in six things: the disk, the menu of 30 seconds, for a web
-  console, the way back by a switch, the answers to the whole Internet, no `firmware`, since NixOS puts no
-  `linux-firmware` on a virtual machine, and no `power.server`, since the host rules the processor.
+- Beside the server at home it has another disk, the menu of 30 seconds, for a web console, the way back by a
+  switch, answers to the whole Internet, a clock that steps while it runs (ADR 0269), no `firmware`, which NixOS
+  gives to no virtual machine, and no `power.server`, which the host rules.
 
 ## What the Internet reaches
 
@@ -36,6 +36,8 @@ at home, less what only the home has.
 - Also the answers of NixOS's firewall to `ping`, and to DHCPv6 from the same link.
 - Its static addresses are on its disk, not in the repo: `installer/memory.md`.
 - Nothing before the disk is open: the initrd has no network.
+- Nothing asks the provider for keys, units or a network (a test). If an update brings
+  `systemd-imds`: `systemd.imds=no` in `modules/boot/server.nix`.
 
 ## The disk
 
@@ -80,6 +82,6 @@ at home, less what only the home has.
 - No disk of Hyper-V or Xen.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.
-- No monthly scrub, unlike a server at home with one disk: btrfs mends its metadata, kept
-  twice, as it reads them; rotten data have no copy. Weigh it again with one (ADR 0176).
+- No monthly scrub, though a server at home of one disk has it: a rotten block shows once it
+  is read, and only the trees have a second copy.
 - Not tried: a provider. What its owner accepts: ADR 0231.

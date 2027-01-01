@@ -41,6 +41,7 @@ const (
 	named    = "dm/name"
 	noDisk   = "%s is missing"
 	numbered = "partition"
+	ofDisk   = "-part"
 	piped    = "--key-file=-"
 	patience = 30 * time.Second
 	pause    = 100 * time.Millisecond
@@ -51,6 +52,8 @@ const (
 	start    = "start"
 	table    = "--table"
 	tee      = "tee"
+
+	twoMinutes = "--timeout=120"
 
 	signature  = "\xfc\x4e\x2b\xa9"
 	superblock = 4 * kibibyte
@@ -151,11 +154,10 @@ func (host *Host) Join(ctx context.Context, layout *Layout, device string) error
 		return refusal
 	}
 
-	begins := func() error { return host.stopReading(ctx, layout, parts) }
 	if taken {
-		refusal = begins()
+		refusal = host.stopReading(ctx, layout, parts)
 	} else {
-		refusal = host.format(ctx, machine, layout, held, begins)
+		refusal = host.prepare(ctx, machine, layout, held, parts)
 	}
 	if refusal != nil {
 		return refusal
@@ -262,16 +264,16 @@ func (host *Host) blank(ctx context.Context, machine *server, stick string, held
 	if claimErr := host.claims(device); claimErr != nil {
 		return claimErr
 	}
-	found, searchErr := host.Run(ctx, "", "wipefs", "--noheadings", "--output", "TYPE", device)
+	found, searchErr := host.signed(ctx, machine, held)
 	if searchErr != nil {
 		return refuse("%s cannot be searched: %v", device, searchErr)
 	}
-	if found == "" {
+	if len(found) == 0 {
 		return nil
 	}
 
 	return refuse("%s is not blank, it holds %s: if nothing on it counts, run %s, then try again",
-		device, strings.Join(slices.Compact(strings.Fields(found)), ", "), machine.wipe(device))
+		device, strings.Join(slices.Compact(found), ", "), machine.wipe(device))
 }
 
 func (host *Host) check(ctx context.Context, machine *server, layout *Layout, held *disk) error {
@@ -297,6 +299,41 @@ func (host *Host) claims(device string) error {
 	}
 
 	return nil
+}
+
+// divide gives the disk its partitions, and returns what the person typed for its format. The lock
+// keeps udev from adding them first: sgdisk opens the disk to write and closes it before its table
+// is there, udev then reads the table too, and the kernel names by its PARTUUID only a partition
+// that it read itself.
+func (host *Host) divide(
+	ctx context.Context, machine *server, layout *Layout, held *disk, vacate func() error,
+) (typed string, failure error) {
+	if checkErr := host.check(ctx, machine, layout, held); checkErr != nil {
+		return "", checkErr
+	}
+	typed, askErr := host.ask(ctx, layout, held)
+	if askErr != nil {
+		return "", askErr
+	}
+	if vacateErr := vacate(); vacateErr != nil {
+		return "", vacateErr
+	}
+	if releaseErr := host.release(ctx, held, layout.parts(held)); releaseErr != nil {
+		return "", releaseErr
+	}
+	named := held.divides()
+	if held.drawn != "" {
+		first := held.number(held.Partitions["esp"])
+		named = append(named, "--partition-guid="+first+":"+held.drawn)
+	}
+
+	return typed, host.each(ctx, [][]string{
+		slices.Concat(
+			[]string{udev, "lock", twoMinutes, "--device=" + held.Device, sgdisk},
+			named, []string{held.Device},
+		),
+		{udev, settles, twoMinutes},
+	})
 }
 
 func (host *Host) each(ctx context.Context, commands [][]string) error {
@@ -348,24 +385,9 @@ func (host *Host) foreign(
 		strings.Join(append(steps, machine.wipe(owner.Device)), " && "))
 }
 
-func (host *Host) format(
-	ctx context.Context, machine *server, layout *Layout, held *disk, vacate func() error,
-) error {
-	if checkErr := host.check(ctx, machine, layout, held); checkErr != nil {
-		return checkErr
-	}
-	typed, askErr := host.ask(ctx, layout, held)
-	if askErr != nil {
-		return askErr
-	}
-	if vacateErr := vacate(); vacateErr != nil {
-		return vacateErr
-	}
-	if releaseErr := host.release(ctx, held, layout.parts(held)); releaseErr != nil {
-		return releaseErr
-	}
-	table := sgdisk + " " + held.Table + " " + held.Device
-	for _, command := range slices.Concat([]string{table}, held.Format) {
+// format formats each partition of a disk, and gives the passphrase to the one that takes it.
+func (host *Host) format(ctx context.Context, held *disk, typed string) error {
+	for _, command := range held.Format {
 		if _, formatErr := host.Run(ctx, "", strings.Fields(command)...); formatErr != nil {
 			return formatErr
 		}
@@ -424,9 +446,8 @@ func (host *Host) mark(ctx context.Context, machine *server, held *part, entry s
 func (host *Host) measure(
 	ctx context.Context, machine *server, held *disk, each *part,
 ) (int, error) {
-	number := strings.TrimPrefix(each.Partition, held.Device+"-part")
 	printed, tableErr := host.Run(ctx, "", slices.Concat([]string{sgdisk, "--pretend"},
-		strings.Fields(held.Table), []string{"--info=" + number, held.Device})...)
+		held.divides(), []string{"--info=" + held.number(each.Partition), held.Device})...)
 	if tableErr != nil {
 		return 0, refuse("%s has no room for its partitions: %v", held.Device, tableErr)
 	}
@@ -462,6 +483,20 @@ func (host *Host) move(ctx context.Context, machine *server, held *part, steps [
 
 		return nil
 	})
+}
+
+// prepare divides and formats a disk that joins.
+func (host *Host) prepare(
+	ctx context.Context, machine *server, layout *Layout, held *disk, parts []*part,
+) error {
+	typed, divideErr := host.divide(ctx, machine, layout, held, func() error {
+		return host.stopReading(ctx, layout, parts)
+	})
+	if divideErr != nil {
+		return divideErr
+	}
+
+	return host.format(ctx, held, typed)
 }
 
 func (host *Host) proves(ctx context.Context, layout *Layout) (string, error) {
@@ -517,6 +552,37 @@ func (host *Host) room(ctx context.Context, machine *server, held *disk, each *p
 	}
 
 	return nil
+}
+
+// searches gives the kinds of what is written on a disk, or on one of its partitions.
+func (host *Host) searches(ctx context.Context, device string) ([]string, error) {
+	found, searchErr := host.Run(ctx, "", "wipefs", "--noheadings", "--output", "TYPE", device)
+
+	return strings.Fields(found), searchErr
+}
+
+// signed gives the kinds of what a disk holds. Of one that a replace was formatting as it was cut,
+// it leaves out what that format makes: anything else was put there since.
+func (host *Host) signed(ctx context.Context, machine *server, held *disk) ([]string, error) {
+	if !held.halfway {
+		return host.searches(ctx, held.Device)
+	}
+	var kinds []string
+	for _, partition := range machine.partitions(held.Device) {
+		found, searchErr := host.searches(ctx, partition)
+		if searchErr != nil {
+			return nil, searchErr
+		}
+		made := []string{"DM_integrity", "crypto_LUKS"}
+		if partition == held.Partitions["esp"] {
+			made = []string{"vfat"}
+		}
+		kinds = append(kinds, slices.DeleteFunc(found, func(kind string) bool {
+			return slices.Contains(made, kind)
+		})...)
+	}
+
+	return kinds, nil
 }
 
 func (host *Host) spread(ctx context.Context, machine *server, parts []*part) error {
@@ -804,6 +870,20 @@ func (machine *server) node(name string) (string, error) {
 	return "/dev/" + machine.opened[name], nil
 }
 
+// partitions gives those that the kernel has of a disk, by the names that udev gives them.
+func (machine *server) partitions(device string) []string {
+	name, _ := machine.target(device)
+	var names []string
+	for _, child := range machine.children(path.Join(blocks, name)) {
+		if strings.HasPrefix(child.Name(), name) {
+			number := machine.value(path.Join(blocks, name, child.Name()), numbered)
+			names = append(names, device+ofDisk+number)
+		}
+	}
+
+	return names
+}
+
 func (machine *server) placed(entry string) bool {
 	_, parseErr := strconv.Atoi(machine.value(entry, slot))
 
@@ -888,14 +968,7 @@ func unmap(name string) []string {
 }
 
 func (machine *server) wipe(device string) string {
-	name, _ := machine.target(device)
-	command := []string{"sudo wipefs --all"}
-	for _, child := range machine.children(path.Join(blocks, name)) {
-		if strings.HasPrefix(child.Name(), name) {
-			number := machine.value(path.Join(blocks, name, child.Name()), numbered)
-			command = append(command, device+"-part"+number)
-		}
-	}
-
-	return strings.Join(append(command, device), " ")
+	return strings.Join(slices.Concat(
+		[]string{"sudo wipefs --all"}, machine.partitions(device), []string{device},
+	), " ")
 }

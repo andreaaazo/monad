@@ -41,6 +41,23 @@ func TestKeepsLittleOfWhatNeverEnds(t *testing.T) {
 	}
 }
 
+// TestEndsWhoSaysTooMuch is a program that prints without end, and one that stays within.
+func TestEndsWhoSaysTooMuch(t *testing.T) {
+	t.Parallel()
+
+	ctx, stop := context.WithTimeout(t.Context(), 20*time.Second)
+	defer stop()
+
+	shell := &command.Command{Ends: true, Environment: os.Environ(), Most: 1 << 20, Name: "sh"}
+	if _, err := shell.Output(ctx, nil, "-c", "yes"); !errors.Is(err, command.ErrMuch) {
+		t.Errorf("it says %v", err)
+	}
+	printed, err := shell.Output(ctx, nil, "-c", "head -c 1048576 /dev/zero")
+	if err != nil || len(printed) != 1<<20 {
+		t.Errorf("it keeps %d bytes: %v", len(printed), err)
+	}
+}
+
 // TestAStopEndsWhatItStarted is a program whose child holds its way out.
 func TestAStopEndsWhatItStarted(t *testing.T) {
 	t.Parallel()

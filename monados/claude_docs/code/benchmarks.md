@@ -9,25 +9,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Budget: 1200 words (the user decided, 2026-12-19)
 
 What the benchmarks share: the rules, the shape of a test, the history and its Python
-package. What each measures is in the doc of its slice
-(`claude_docs/code/modules/<slice>.md`); how CI runs them and proposes their results is
-in `claude_docs/topics/release.md`.
+package. What each measures: its slice's doc
+(`claude_docs/code/modules/<slice>.md`); what its green says, and not:
+`claude_docs/code/benchmarks/green.md`; how CI runs them: `claude_docs/topics/release.md`.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
 | `history.py` | when a run opens an entry, and its page |
+| `ruler.nix` | the hashes of the ruler |
 | `compare.py` | two commits side by side (`claude_docs/topics/ci/compare.md`) |
 | `test_<file>.py` | their tests |
-| `tests.nix` | the unit tests that hold every list of the benchmarks to `scripts/bench/` |
+| `tests.nix` | holds every list of the benchmarks to `scripts/bench/` |
 | `results/<name>.jsonl` | the history of one benchmark, generated |
 
 ## What a benchmark is
 
-- It measures what the settings of a slice gain over the default of NixOS or disko, and
-  fails only when one has lost its effect (principle 18). Its numbers move, so it is in
-  neither `task check` nor `task test`.
+- It measures what the settings of a slice gain over NixOS or disko, and
+  fails only when one has lost its effect (principle 18).
 - A measure has a reason: a value of ours changes it, or it is one of the basic measures
   of that hardware (the user decided).
 - A slice has one benchmark, named after it: the Wi-Fi is a part of `network` (the user
@@ -45,9 +45,10 @@ in `claude_docs/topics/release.md`.
 
 ## Adding one
 
-- A new benchmark adds its folder `benchmark/`, its script, its line in the help of
-  `scripts/measure`, its line in `flake-modules/benchmarks.nix`, its task and its line in
-  `bench`, and an empty history; its page comes from its first run in CI.
+- A new benchmark adds its folder `benchmark/`, with `ruler ./<file>.nix` in its versions,
+  its script, its line in the help of `scripts/measure` and in
+  `flake-modules/benchmarks.nix`, its task and its line in `bench`, and an empty history;
+  its page comes from its first run in CI.
 - `scripts/bench/` is the list the others are checked against, by `tests.nix` and
   `../tools/maps/templates/benchmarks.tmpl`: a miss fails `task check`, also in the
   matrix of `../.github/workflows/monados.yml` and the table of `../CONTRIBUTING.md`.
@@ -82,7 +83,7 @@ in `claude_docs/topics/release.md`.
   two would share (pinned source, `test_driver/driver.py`).
 - It copies the history into the folder of the run, where the test adds the new entry and
   writes the page, then installs both back whole; out of a limit it exits 1 and writes
-  only the run, in `FILE.red` of `--run FILE`, which `history:add` refuses.
+  only the run, in `FILE.red` of `--run FILE`.
 - It gives the commit in `BENCHMARK_COMMIT`, from `git describe`, since through `path:`
   the flake has none. Do not commit the entry of a `-dirty` run: CI writes its own.
 
@@ -92,8 +93,9 @@ in `claude_docs/topics/release.md`.
   biome formats `*.json`. Rejected: `github-action-benchmark`, its numbers on a branch
   without their settings.
 - An entry is added only when something happened (the user decided): a setting changed,
-  read by Nix from the evaluated machines; the list of the measures changed; or a `fixed`
-  result moved.
+  read by Nix from the evaluated machines; the list of the measures changed; a `fixed`
+  result moved; or the ruler changed, and then none is better or worse (ADR 0256).
+- The ruler: hashes of what the test reads, by `ruler.nix`, never of nothing, and each version `… written`.
 - A `fixed` result does not depend on speed, as space, fragments, yes and no; it moved when
   the samples of two runs do not overlap and the medians differ by 10%, or by `least`. One
   that starts or stops being `fixed` follows its new rule. The others open no entry: they are
@@ -101,8 +103,9 @@ in `claude_docs/topics/release.md`.
 - The limits of `lost_effects` in each `measures.py` fail the run, and in
   audio, memory and network a default that shows no loss: its probe may have read
   nothing; in `server.py`, a loss off `limits.py` too (ADRs 0113, 0153), twice in three (ADR 0121).
-- Settings and kernel changed together both show, not which moved it.
 - `history:add` adds a run that opens an entry against the last one, and draws the page.
+- A run out of a limit, which its `measures.py` gives to `record`, enters marked with it, and so does the
+  one that comes back; none is compared with a red one (ADR 0264).
 - `history:check`, in Commits, is red when an entry goes, changes or moves, not when one is
   put back between two (ADR 0073).
 
@@ -112,8 +115,7 @@ in `claude_docs/topics/release.md`.
   `stable` needs (the user decided): a result depends on the kernel and the packages
   too.
 - One with no entry yet stays green when it fails (ADR 0092), except at its job's limit:
-  `../scripts/ci/missed-measure` warns, with its log's end in the summary. A first run is thus
-  read by hand, green too.
+  `../scripts/ci/missed-measure` warns, with its log's end in the summary.
 - Rejected: only those of the slices that changed, which misses an update of a dependency
   (the user decided).
 - Measure adds its run to the history of the latest `main`, not of the commit it measured.
@@ -125,5 +127,3 @@ in `claude_docs/topics/release.md`.
 ## Open points
 
 - The 60 lines of a missed measure may hold only its page, not the reason.
-- "Re-run all jobs" may propose the first attempt's entry: one artifact name.
-- `run.json` does not say what its run lost: a red one renamed by hand enters the history.

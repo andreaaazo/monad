@@ -39,8 +39,8 @@ func (inside *Inside) Check(ctx context.Context) error {
 	return found.check()
 }
 
-// Fill copies a system on the new disk of the server. What a public cache holds, the server takes
-// from there.
+// Fill copies a system on the new disk of the server. What its memory holds, or else a public
+// cache, the server takes from there.
 func (inside *Inside) Fill(ctx context.Context, system string) error {
 	return inside.copy(ctx, fmt.Sprintf(diskStore, inside.tools+binary), system)
 }

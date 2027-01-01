@@ -176,6 +176,25 @@ func TestEnrollOpensNoServerItCannotTell(t *testing.T) {
 	}
 }
 
+func TestADiskOfTheCloudBesideAServerIsToldAndLeftAlone(t *testing.T) {
+	t.Parallel()
+
+	for name, command := range map[string]func(t *testing.T, change func(machine *owned)) *owned{
+		"Enroll": serving, "Repair": mending,
+	} {
+		machine := command(t, func(machine *owned) {
+			machine.fake.answers[udevadm+"/dev/sdb"] = "DEVLINKS=/dev/disk/by-id/ata-Mine\n"
+			machine.replace("lsblk", `[`, `[{"name": "sdb", "type": "disk", "size": 9999999999,
+				"children": [{"name": "sdb2", "partlabel": "monad-part2",
+				"fstype": "crypto_LUKS"}]},`)
+		})
+		if machine.failure != nil ||
+			!machine.says("holds now: a monadOS: locked files\n  the USB stick") {
+			t.Errorf("%s() = %v, and says %q", name, machine.failure, machine.human.said)
+		}
+	}
+}
+
 func TestEnrollCallsNoDiskOlderWhenItIsInDoubt(t *testing.T) {
 	t.Parallel()
 

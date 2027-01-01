@@ -141,11 +141,15 @@ type programs struct {
 	failing  string
 	hashed   string
 	refusing string
+	inMemory string
 	unknown  string
 	ran      []string
+	uncut    []string
 	configs  []string
 	keyless  bool
 	loses    bool
+	isOut    bool
+	wears    bool
 }
 
 func (fake *programs) Read(
@@ -165,13 +169,13 @@ func (fake *programs) Read(
 		return nil, failure
 	}
 
-	fake.keep(name, run, input)
+	fake.keep(ctx, name, run, input)
 
 	switch {
-	case strings.HasPrefix(run, writeKeyRun+"if="):
-		return []byte(fake.key), nil
+	case strings.HasPrefix(run, writeKeyRun):
+		return fake.copies(run, input)
 	case run == "ssh-keygen -l -f -":
-		return []byte(regexp.MustCompile(`(?m)^ssh-ed25519 (\S+)$`).
+		return []byte(regexp.MustCompile(`(?m)^(?:restrict )?ssh-ed25519 (\S+)$`).
 			ReplaceAllString(input, "256 SHA256:$1 no comment (ED25519)")), nil
 	case name == "nixfmt":
 		return []byte(input), nil
@@ -213,14 +217,37 @@ func (fake *programs) Talk(ctx context.Context, name string, arguments ...string
 	return fake.format()
 }
 
-func (fake *programs) keep(name, run, input string) {
+// copies is dd on the stick of the key, or on the file that it makes in memory once the stick
+// is out.
+func (fake *programs) copies(run, input string) ([]byte, error) {
+	held, reads := &fake.key, strings.HasPrefix(run, writeKeyRun+"if=")
+	if fake.isOut {
+		held = &fake.inMemory
+	}
 	switch {
-	case name == "mkpasswd":
+	case fake.isOut && *held == "" && (reads || strings.Contains(run, "nocreat")):
+		return nil, errProgram
+	case reads:
+		return []byte(*held), nil
+	case fake.wears:
+		*held = strings.Repeat("x", len(input))
+	case !fake.loses:
+		*held = input
+	default:
+	}
+
+	return nil, nil
+}
+
+func (fake *programs) keep(ctx context.Context, name, run, input string) {
+	if ctx.Done() == nil {
+		fake.uncut = append(fake.uncut, run)
+	}
+	switch name {
+	case "mkpasswd":
 		fake.hashed = input
-	case name == "sfdisk":
+	case "sfdisk":
 		fake.table = input
-	case strings.HasPrefix(run, writeKeyRun+"of=") && !fake.loses:
-		fake.key = input
 	default:
 	}
 }
@@ -273,6 +300,7 @@ type attempt struct {
 	human     *person
 	variables firmwaretest.Variables
 	paths     Paths
+	plan      *plan
 	keys      string
 	wrong     int
 }
@@ -347,6 +375,7 @@ func installer(fake *programs, human *person, paths Paths) *Installation {
 		Release:      "27.05",
 		Redact:       "report: report",
 		Revision:     "1234",
+		Volume:       "the ISO",
 		Schema: &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
 			"stateVersion": {Kind: schema.Text},
 		}},
@@ -473,6 +502,9 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		"nix path-info": `{"info": {"system": {"closureSize": 1048576}}}`,
 		"nixos-facter":  report,
 		"gpgv":          "", "mount": "", "nix store": "", "sysctl": "",
+		"blockdev --setrw": "", "cryptsetup close": "", "dmsetup remove": "", "gpgconf": "",
+		"integritysetup close": "", "losetup --detach": "", "mdadm --stop": "", "rm": "",
+		"umount": "",
 		"udevadm info --query=property --property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT" +
 			" --name=/dev/nvme0n1": "DEVLINKS=/dev/disk/by-id/nvme-Fast_1" +
 			" /dev/disk/by-id/nvme-Fast_1_1\nID_SERIAL_SHORT=1\n",

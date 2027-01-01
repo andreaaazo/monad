@@ -27,6 +27,7 @@ const (
 		"monad-disks stick with its name, one of " + onUSB + "*, which tries it again, and makes " +
 		"a new one of it only when it still does not. When it refuses that one, pull it out, and " +
 		"name another USB stick. sudo journalctl --unit=%s says why, unless stick tried it"
+	settles   = "settle"
 	udev      = "udevadm"
 	unplugged = "it is not plugged in, or does not read: a start asks for the recovery " +
 		"passphrase on the screen of the server. Put it back, or make a new one, as " +
@@ -229,7 +230,7 @@ func (host *Host) writes(ctx context.Context, layout *Layout, device, typed stri
 		{fmt.Sprintf(stickTable, layout.Stick), []string{
 			"sfdisk", "--wipe=always", "--wipe-partitions=always", device,
 		}},
-		{"", []string{udev, "settle"}},
+		{"", []string{udev, settles}},
 		{key, copies("of="+device+"-part1", "conv=nocreat,fsync")},
 	} {
 		if _, writeErr := host.Run(ctx, step.given, step.words...); writeErr != nil {

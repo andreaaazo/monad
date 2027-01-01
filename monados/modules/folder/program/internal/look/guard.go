@@ -6,10 +6,12 @@
 package look
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -183,6 +185,24 @@ func (look *Look) guarded(
 	return append(stay, exiled...), came, err
 }
 
+// inOrder is the names of who gave something. One over which the last look ended goes after the
+// others:
+// what they say may be that it is out.
+func (look *Look) inOrder(tips map[string]string) []string {
+	note, err := os.ReadFile(filepath.Join(look.Run, dying))
+	isLast := func(name string) int {
+		if err == nil && strings.HasPrefix(string(note), name+" ") {
+			return 1
+		}
+
+		return 0
+	}
+
+	return slices.SortedFunc(maps.Keys(tips), func(one, other string) int {
+		return cmp.Or(cmp.Compare(isLast(one), isLast(other)), cmp.Compare(one, other))
+	})
+}
+
 // isNew says whether a device gave what the folder does not hold.
 func (look *Look) isNew(
 	ctx context.Context,
@@ -297,14 +317,17 @@ func (look *Look) piece(
 	return look.partly(ctx, taking, left)
 }
 
-// reads is piece, with a note of it.
+// reads is piece, once what the device gave is weighed, with a note of it.
 func (look *Look) reads(
 	ctx context.Context,
 	tips *history.Tips,
 	taking *taking,
 ) (stay []notice.Notice, came bool, err error) {
-	err = look.noted(ctx, visit(tips, taking), func() (stepErr error) {
-		stay, came, stepErr = look.piece(ctx, tips, taking)
+	err = look.noted(ctx, visit(tips, taking), func() error {
+		stepErr := look.History.Weigh(ctx, taking.tip)
+		if stepErr == nil {
+			stay, came, stepErr = look.piece(ctx, tips, taking)
+		}
 
 		return stepErr
 	})
