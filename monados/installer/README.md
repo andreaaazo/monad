@@ -143,9 +143,10 @@ nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- <stick
 
 The first time it gives the stick a key of its own, and asks for the passphrase that guards it: twice, then once more to
 open it. Take the one of your second key, or write a new one on paper: whoever has the stick and guesses it reads what
-your machines are made of, and nobody can recover it. Later copies ask nothing. If it finds a private key in the folder it
-stops: move that out, since every user of the PC could read it. It ends with the name of the copy, which starts with
-`machines-` and the day, and says what to do with each other copy that it finds, and with an edit that waits.
+your machines are made of, and nobody can recover it. Later copies ask nothing, unless the folder and the stick name two
+keys: then nothing is written before the passphrase. If it finds a private key in the folder it stops: move that out, since
+every user of the PC could read it. It ends with the name of the copy, which starts with `machines-` and the day, and says
+what to do with each other copy that it finds, and with an edit that waits.
 
 When you plug the stick in, wait until a new terminal says to take it out.
 
