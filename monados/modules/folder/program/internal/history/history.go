@@ -39,6 +39,7 @@ const (
 	Shared = "refs/monad/folder"
 
 	about      = "%s: %w"
+	adds       = "add"
 	again      = "remade"
 	alike      = "--no-renames"
 	allObjects = "--objects"
@@ -52,6 +53,7 @@ const (
 	differ      = "diff-tree"
 	drafts      = "index-*"
 	fetch       = "fetch"
+	forced      = "--force"
 	fullName    = "--no-abbrev"
 	hashObject  = "hash-object"
 	hourAgo     = "1.hour.ago"
@@ -313,7 +315,7 @@ func (history *History) Here(ctx context.Context) (string, error) {
 		return "", err
 	}
 	words := []string{
-		"add", "--force", all, "--",
+		adds, forced, all, "--",
 		".", ":(exclude,top)" + copied, ":(exclude,glob)**/" + place.Draft + "*",
 		":(exclude,glob)**/" + place.Draft + "*/**",
 	}

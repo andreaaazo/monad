@@ -87,7 +87,8 @@ func TestWhatTheHistoryHoldsCostsNothing(t *testing.T) {
 	}
 }
 
-// TestALargeFileOfTheOthersKeepsItsVersions is one that bed has, in another version of the same size
+// TestALargeFileOfTheOthersKeepsItsVersions is one that bed has, in another version of the same
+// size
 // beside a new one: with no room for both the new one stays, and with room for none the folder says
 // which it is.
 func TestALargeFileOfTheOthersKeepsItsVersions(t *testing.T) {
@@ -184,7 +185,8 @@ func TestACopyIsWeighedAsItIsPacked(t *testing.T) {
 	}
 }
 
-// TestALineMoreInALargeFileGoes is one that the others have, with no room for it as it is, by an edit and
+// TestALineMoreInALargeFileGoes is one that the others have, with no room for it as it is, by an
+// edit and
 // by a commit: a copy holds the line alone, so it goes.
 func TestALineMoreInALargeFileGoes(t *testing.T) {
 	t.Parallel()
@@ -208,7 +210,27 @@ func TestALineMoreInALargeFileGoes(t *testing.T) {
 	}
 }
 
-// TestAHistoryBegunAgainIsLookedAt is an owner who took the names of a history away, as it was too large:
+// TestNoLargeFileChangesOnceNoCopyCanBeMade is a line more in one that the others have: it stays,
+// with no
+// pack made again for it.
+func TestNoLargeFileChangesOnceNoCopyCanBeMade(t *testing.T) {
+	t.Parallel()
+
+	desk := house(t, "desk", "bed")[0]
+	log := rough(t, 2*mebibyte)
+	desk.Write("log", log)
+	desk.goes()
+	desk.held(300 * mebibyte)
+	desk.Write("log", log+"one line more\n")
+	desk.goes()
+	said := says(desk.looks())
+	if len(said) != 1 || !strings.Contains(said[0], "each version of log stays") {
+		t.Errorf("desk says %q", said)
+	}
+}
+
+// TestAHistoryBegunAgainIsLookedAt is an owner who took the names of a history away, as it was too
+// large:
 // what was known of it says nothing of the new one.
 func TestAHistoryBegunAgainIsLookedAt(t *testing.T) {
 	t.Parallel()
@@ -220,6 +242,7 @@ func TestAHistoryBegunAgainIsLookedAt(t *testing.T) {
 	}
 	desk.Git("update-ref", "-d", shared)
 	desk.Git("update-ref", "-d", "refs/heads/folder")
+	desk.Write("notes", "begun again\n")
 	desk.goes()
 	if said := desk.looks(); len(said) > 0 || !desk.hands(person) {
 		t.Errorf("once it is begun again desk says %+v", said)

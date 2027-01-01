@@ -348,9 +348,21 @@ func TestCountsAgainWhatItDoesNotKnow(t *testing.T) {
 			t.Errorf("after %q it knows %s: %v", known, content, failed)
 		}
 	}
+	trial.Fill(t, place, map[string]string{
+		"past.json": `{"change":"` + change + `","packed":1,"with":"a","whole":1}`,
+	})
+	device.Write("notes", "more\n")
+	sign(t, kept, "two")
+	_, err := kept.IsPast(t.Context())
+	content, readErr := os.ReadFile(filepath.Join(place, "past.json"))
+	if failed := errors.Join(err, readErr); failed != nil ||
+		!strings.Contains(string(content), `"with":""`) {
+		t.Errorf("after one more it knows %s: %v", content, failed)
+	}
 }
 
-// TestAFolderWithNoHistoryYetTakesNoMoreThanACopy is the first look at one with a file that a state may
+// TestAFolderWithNoHistoryYetTakesNoMoreThanACopy is the first look at one with a file that a state
+// may
 // hold and a copy may not: it stays.
 func TestAFolderWithNoHistoryYetTakesNoMoreThanACopy(t *testing.T) {
 	t.Parallel()

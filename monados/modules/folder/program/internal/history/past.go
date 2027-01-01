@@ -34,14 +34,14 @@ const (
 // past is how much all that was given holds, by the change that it was worked out for.
 type past struct {
 	Change string `json:"change"`
+	// With names some objects that are not given yet, and Whole is what that pack holds with them.
+	With string `json:"with"`
 	// Packed is what the one pack of a copy held when it was last made, or none.
 	Packed int `json:"packed"`
 	// Since is what came after that, as Git keeps it: a file that changed a little is there whole
 	// each time, and a pack holds the change alone.
 	Since int `json:"since"`
-	// Whole is what that pack holds with some objects that are not given yet, and With names them.
-	With  string `json:"with"`
-	Whole int    `json:"whole"`
+	Whole int `json:"whole"`
 }
 
 // seen is the object of a large file as it was at a time, so that none reads it each minute. Each
@@ -169,7 +169,8 @@ func (history *History) stands(file string) (seen, error) {
 }
 
 // outgrown is the files to leave out so that a copy of all that the folder ever held stays small
-// enough, and why the ones that the others have cannot be: each version of them is kept. A small one
+// enough, and why the ones that the others have cannot be: each version of them is kept. A small
+// one
 // is never of them, or a folder would take no edit any more.
 func (history *History) outgrown(
 	ctx context.Context,
@@ -194,7 +195,7 @@ func (history *History) outgrown(
 		return nil, nil, err
 	}
 	grown := of(files, slices.Collect(maps.Keys(changed)))
-	holds, err := history.with(ctx, known, changed, known.Change, grown...)
+	holds, err := history.holdsWith(ctx, known, changed, known.Change, grown...)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -224,7 +225,7 @@ func (history *History) outgrows(ctx context.Context, shared, change string) err
 	if err != nil || len(sizes) == 0 {
 		return err
 	}
-	holds, err := history.with(ctx, known, sizes, change)
+	holds, err := history.holdsWith(ctx, known, sizes, change)
 	if err == nil && holds > pastBytes {
 		err = ErrPast
 	}
@@ -255,9 +256,9 @@ func (history *History) against(ctx context.Context, adds ...map[string]int) (*p
 	return known, err
 }
 
-// with is how much a copy holds with some objects too. By their size alone first: a file that
+// holdsWith is how much a copy holds with some objects too. By their size alone first: a file that
 // changed a little is there whole, so when that is too much the pack of them is made, once.
-func (history *History) with(
+func (history *History) holdsWith(
 	ctx context.Context,
 	known *past,
 	adds map[string]int,
@@ -297,7 +298,8 @@ func (history *History) packs(ctx context.Context, known *past) error {
 }
 
 // packed is how large the one pack of a copy is, of a change and all that came before it, with some
-// files of the folder as they are now. It is made in a folder of its own, which goes, so the history
+// files of the folder as they are now. It is made in a folder of its own, which goes, so the
+// history
 // gets nothing; and in one thread, as each takes memory of its own.
 func (history *History) packed(
 	ctx context.Context,
@@ -311,16 +313,18 @@ func (history *History) packed(
 	defer func() { err = errors.Join(err, os.RemoveAll(folder)) }()
 
 	beside := filepath.Join(folder, objects)
-	if err = os.Mkdir(beside, private); err != nil {
+	err = os.Mkdir(beside, private)
+	if err != nil {
 		return 0, err
 	}
 	git := history.git.With(
 		"GIT_ALTERNATE_OBJECT_DIRECTORIES="+filepath.Join(history.place, objects),
-		"GIT_INDEX_FILE="+filepath.Join(folder, indexed), "GIT_OBJECT_DIRECTORY="+beside)
+		"GIT_INDEX_FILE="+filepath.Join(folder, indexed), "GIT_OBJECT_DIRECTORY="+beside,
+	)
 	holds := change + "\n"
 	if len(files) > 0 {
 		var tree string
-		_, err = git.Text(ctx, append([]string{"--literal-pathspecs", "add", "--force", "--"},
+		_, err = git.Text(ctx, append([]string{"--literal-pathspecs", adds, forced, "--"},
 			files...)...)
 		if err == nil {
 			tree, err = git.Text(ctx, writes)
