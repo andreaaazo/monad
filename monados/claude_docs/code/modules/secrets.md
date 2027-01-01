@@ -60,11 +60,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   data key. Both show the end of each key to add, to compare
   with its machine's before the passphrase (the user decided).
 - sops, which reads keys from the home too, starts with no variable but `SOPS_AGE_KEY`.
-- `owner` proves the passphrase, and never overwrites. Both copies are read from their disks (`settle`,
-  `claude_docs/code/scripts/copy.md`): age opens the first, `cmp` compares the second. It publishes with
+- `owner` proves the passphrase, never overwrites. Its copies go on two disks, none in memory, read there
+  (`claude_docs/code/scripts/copy.md`): age opens the first, `cmp` compares the second. It publishes with
   `mv --no-clobber`: `ln` fails on a USB stick's FAT (Linux 7.0, `fs/fat/namei_vfat.c`).
 - The pinned coreutils' `sync` stops on a failed write; uutils' does not (trial).
-- It refuses a copy in a Git repo too: a `.git` that is a file or holds `HEAD` (Git 2.56.1, `setup.c`).
+- It refuses one in a Git repo: a `.git` that is a file or holds `HEAD` (Git 2.56.1, `setup.c`).
 - `sync` renames a draft: `--in-place` cuts the file first (sops 3.13.3, `cmd/sops/main.go`), and no Git
   brings it back.
 - Each evaluation of a machine warns of a reader that left, from the files alone; no `.drv` changes. A
@@ -74,8 +74,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- No consumer yet. The first says how to make a value, and starts its service as `path` says. Its host chooses the file, by text and not by a path, since the installer rewrites `host.nix` (trial).
-- No `sync` opens a file with no machine, given to another person (trial).
+- No consumer yet. The first brings the whole `age`, 16 MiB, says how to make a value, and starts its service as `path` says. Its host chooses the file, by text, not a path, since the installer rewrites `host.nix` (trial).
+- No `sync` opens a file with no machine, given another person (trial).
 - A VM of a host that reads a value needs the test key (`core/vm.nix`).
 - If GitGuardian flags `vm-test/key.txt`: a test credential (the user decided).
 - Not tried: a real stick.
