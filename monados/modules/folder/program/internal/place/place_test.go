@@ -117,7 +117,7 @@ func TestAReleaseLetsTheOthersIn(t *testing.T) {
 	t.Parallel()
 
 	for _, holds := range []func(string) (func() error, error){place.Alone, place.Hold} {
-		file := filepath.Join(t.TempDir(), "held")
+		file := filepath.Join(t.TempDir(), "freed")
 		release, err := holds(file)
 		if err != nil {
 			t.Fatal(err)
