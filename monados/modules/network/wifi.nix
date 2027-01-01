@@ -34,6 +34,10 @@ in
         DUIDType = "link-layer";
         SendHostname = false;
       };
+      networkConfig = {
+        IPv6LinkLocalAddressGenerationMode = "random";
+        IPv6PrivacyExtensions = lib.mkForce true;
+      };
     };
   };
 }

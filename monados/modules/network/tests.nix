@@ -213,6 +213,7 @@ in
       };
     expected = {
       announced = {
+        Token = "prefixstable";
         UseGateway = false;
         UseRedirect = false;
         UseRoutePrefix = false;
@@ -261,13 +262,48 @@ in
   testAnswersAnywhere = {
     expr = answers example;
     expected = {
-      announced = { };
+      announced.Token = "prefixstable";
       asked = null;
       groups = { };
       leased = { };
       routes = [ ];
       routingPolicyRules = [ ];
     };
+  };
+
+  testShowsSitesAnAddressThatDiesOnAWorkstationAlone = {
+    expr = onEachRole (
+      config:
+      lib.mapAttrs (_: network: network.networkConfig) config.systemd.network.networks
+    );
+    expected =
+      let
+        stays = {
+          "99-ethernet-default-dhcp" = {
+            DHCP = "yes";
+            IPv6PrivacyExtensions = false;
+          };
+          "99-wireless-client-dhcp" = {
+            DHCP = "yes";
+            IPv6PrivacyExtensions = "kernel";
+          };
+        };
+      in
+      {
+        cloud = stays;
+        server = stays;
+        workstation = {
+          "99-ethernet-default-dhcp" = {
+            DHCP = "yes";
+            IPv6PrivacyExtensions = true;
+          };
+          "99-wireless-client-dhcp" = {
+            DHCP = "yes";
+            IPv6LinkLocalAddressGenerationMode = "random";
+            IPv6PrivacyExtensions = true;
+          };
+        };
+      };
   };
 
   testKeepsTheWifiToAWorkstation = {

@@ -40,8 +40,10 @@ def by_wifi(
     back_at_worst: float | None = None,
     **connected: Any,  # ruff: ignore[ANN401]  # A field of any type.
 ) -> dict[str, Any]:
-    home = Identity(mac="a", dhcp={"a"}, link_local={"a"})
-    cafe = Identity(mac="b", dhcp={"b"}, link_local={"a"})
+    random = {"fe80::ff:fe00:c/64"}
+    home = Identity(mac="02:00:00:00:00:0a", dhcp={"a"}, link_local=random)
+    cafe = Identity(mac="02:00:00:00:00:0b", dhcp={"b"}, link_local=random)
+    everywhere = replace(home, link_local={"fe80::ff:fe00:a/64"})
     ours = Connected(
         asleep=True,
         hides_name=True,
@@ -59,6 +61,7 @@ def by_wifi(
         hides_name=False,
         hides_mac=False,
         hides_lookups=False,
+        identity=everywhere,
         addresses=[400.0] * 20,
         upload=8.0,
         loaded=[410.0] * 40,
@@ -70,7 +73,7 @@ def by_wifi(
             connected=result,
             back_after_a_minute=28.0,
             back_at_worst=67.0 if name == "fast" else 307.0,
-            elsewhere=home if name == "nixos" else cafe,
+            elsewhere=everywhere if name == "nixos" else cafe,
         )
         for name, result in (("nixos", nixos), ("saving", ours), ("fast", fast))
     }
@@ -206,7 +209,7 @@ class LostEffectsTest(unittest.TestCase):
                 )
             ],
         )
-        unread = Identity(mac="b", dhcp=set(), link_local=set())
+        unread = Identity(mac="02:00:00:00:00:0b", dhcp=set(), link_local=set())
         for found, labels in (
             ({"hides_name": True}, ["Host name hidden from the network"]),
             ({"hides_mac": True}, ["Real MAC hidden from the network"]),
@@ -217,12 +220,13 @@ class LostEffectsTest(unittest.TestCase):
             (
                 {"identity": unread},
                 [
-                    f"Another {what} on another network"
-                    for what in (
-                        "MAC",
-                        "DHCPv6 identifier",
-                        "IPv6 link-local address",
-                    )
+                    "Another MAC on another network",
+                    "Another DHCPv6 identifier on another network",
+                    (
+                        "MAC of the last network hidden in the IPv6 "
+                        "link-local address"
+                    ),
+                    "Another IPv6 link-local address on another network",
                 ],
             ),
         ):
@@ -285,12 +289,23 @@ class LostEffectsTest(unittest.TestCase):
         self.assertEqual(
             lost(
                 by_cable(doubts_impostor=False),
-                by_wifi("saving", asleep=False, hides_mac=False),
+                by_wifi(
+                    "saving",
+                    asleep=False,
+                    hides_mac=False,
+                    identity=Identity(
+                        mac="02:00:00:00:00:0c", dhcp={"a"}, link_local=set()
+                    ),
+                ),
             ),
             [
                 "monados believes a clock without authentication",
                 "power save: {'nixos': True, 'saving': False, 'fast': False}",
                 "saving: Real MAC hidden from the network: no",
+                (
+                    "saving: MAC of the last network hidden in the IPv6 "
+                    "link-local address: no"
+                ),
             ],
         )
 

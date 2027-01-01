@@ -11,23 +11,30 @@ let
       model = "virtio-net-pci";
       network = 1;
       mac = "52:54:00:12:09:01";
+      told = "5054:ff:fe12:901";
     };
     second = {
       model = "e1000e";
       network = 1;
       mac = "52:54:00:12:09:02";
+      told = "5054:ff:fe12:902";
     };
     third = {
       model = "virtio-net-pci";
       network = 2;
       mac = "52:54:00:12:09:03";
+      told = "5054:ff:fe12:903";
     };
   };
 
-  near = address: name: {
+  near = address: prefix: name: {
     address = [ "${address}/24" ];
+    ipv6Prefixes = [ { Prefix = prefix; } ];
     matchConfig.Name = name;
-    networkConfig.DHCPServer = true;
+    networkConfig = {
+      DHCPServer = true;
+      IPv6SendRA = true;
+    };
   };
 in
 {
@@ -43,11 +50,15 @@ in
 
       monad.network = {
         enable = true;
-        clients = "wired";
+        clients = lib.mkDefault "wired";
         wifi = "saving";
       };
 
       services.chrony.enable = lib.mkForce false;
+
+      specialisation.pc.configuration.monad.network.clients = "anywhere";
+
+      system.switch.enable = true;
 
       virtualisation = {
         graphics = false;
@@ -80,8 +91,8 @@ in
             address = [ "${far}/32" ];
             matchConfig.Name = "far";
           };
-          "10-first" = near "192.0.2.1" "eth1";
-          "10-second" = near "198.51.100.1" "eth2";
+          "10-first" = near "192.0.2.1" "2001:db8:1::/64" "eth1";
+          "10-second" = near "198.51.100.1" "2001:db8:2::/64" "eth2";
         };
       };
 
