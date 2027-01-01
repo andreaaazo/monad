@@ -1041,6 +1041,14 @@ class HistoryTest(Keeping):
         listed = self.opened(self.copy_of(change))
         self.assertIn("./.monad-folder-history", listed)
 
+    def test_a_folder_named_as_the_history_stops_the_copy(self) -> None:
+        self.introduce_with_history(self.begin_history())
+        self.write(".monad-folder-history/planted")
+        self.give("a folder of that name")
+        before = held(self.stick)
+        self.assertIn("cannot write: ", self.unasked(status=73))
+        self.assertEqual(before, held(self.stick))
+
     def hold_once(self, content: bytes, size: int) -> str:
         file = self.folder / "once"
         file.write_bytes(content)
@@ -1062,19 +1070,30 @@ class HistoryTest(Keeping):
         for content, size, status in (
             (b"", LARGEST + 1, 65),
             (noise, LARGEST, 65),
+            (noise, LARGEST - (1 << 20), 65),
             (b"", LARGEST, 0),
-            (noise, LARGEST - (1 << 20), 0),
+            (noise, LARGEST - (2 << 20), 0),
         ):
             with self.subTest(size=size, status=status):
                 packs = "0" if content else "1"
                 self.git("config", "core.compression", packs)
-                self.hold_once(content, size)
+                copy = self.copy_of(self.hold_once(content, size))
                 said = self.unasked(status=status)
                 if status:
                     self.assertIn("larger than the 256 MiB that a new", said)
                     self.assertEqual(before, held(self.stick))
+                else:
+                    self.assertLessEqual(copy.stat().st_size, LARGEST)
                 self.assertEqual(status != 0, older.exists())
                 self.git("reset", "--quiet", "--hard", first)
+
+    def test_a_folder_too_large_asks_nothing(self) -> None:
+        self.begin_history()
+        self.hold_once(b"", LARGEST + 1)
+        head = self.git("rev-parse", "HEAD")
+        said = self.refuses(65, "larger than the 256 MiB", answers=())
+        self.assertNotIn("nter passphrase", said)
+        self.assertEqual(head, self.git("rev-parse", "HEAD"))
 
     def test_a_copy_has_the_day_of_its_change(self) -> None:
         self.begin_history()
@@ -1204,9 +1223,34 @@ class DevicesTest(Keeping):
     def test_a_file_of_the_stick_written_again_hides_no_other_key(self) -> None:
         self.introduce_with_history(self.begin_history())
         device = self.folder / STICK
-        device.write_text(json.dumps(json.loads(device.read_text())))
+        held = device.read_text("utf-8")
+        again = ("", held, json.dumps(json.loads(held)))
+        for renewed in (False, True):
+            for written in again:
+                device.write_text(written, "utf-8")
+                self.give("the file of the stick goes, and comes again")
+            if not renewed:
+                self.renews("desk")
+            said = self.unasked(status=66)
+            self.assertIn(f"{RENEWED}: desk. When", said)
+
+    def test_no_side_of_a_merge_hides_another_key(self) -> None:
+        begins = self.begin_history()
+        self.introduce_with_history(begins)
+        tip = self.git("rev-parse", "HEAD")
+        device = (self.folder / STICK).read_bytes()
+        self.git("switch", "--quiet", "--create", "side", begins)
+        (self.folder / STICK).write_bytes(device)
         self.renews("desk")
-        self.assertIn(f"{RENEWED}: desk. When", self.unasked(status=66))
+        side = self.git("rev-parse", "HEAD")
+        for parents in ((side, tip), (tip, side)):
+            with self.subTest(side_first=parents[0] == side):
+                joins = (word for one in parents for word in ("-p", one))
+                both = ("commit-tree", f"{side}^{{tree}}", *joins, "-m", "-")
+                joined = self.git(*both)
+                self.git("switch", "--quiet", "-C", "folder", joined)
+                self.git("update-ref", "refs/monad/folder", joined)
+                self.assertIn(f"{RENEWED}: desk. When", self.unasked(status=66))
 
     def test_a_stick_that_the_history_never_met_is_asked(self) -> None:
         self.introduce_with_history(self.begin_history())

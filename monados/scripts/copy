@@ -9,6 +9,7 @@ source "${BASH_SOURCE[0]%/*}/folder.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/pinned.bash" || exit 69
 
 readonly LARGEST=268435456
+readonly SEALING=1048576
 
 began=''
 change=''
@@ -202,19 +203,20 @@ list_then() {
   listed=()
   [[ -n ${change} ]] || return 0
 
-  local since one signs
-  since=$("${git}" log --reverse --format=%H -S "${sum}" refs/heads/folder -- "${device}") \
+  local met since one signs
+  met=$("${git}" log --full-history --format=%H -S "${sum}" refs/heads/folder -- "${device}") \
     || die "${EX_NOINPUT}" "the history of this folder does not say when it met this stick: ${device}"
-  since=${since%%$'\n'*}
-  if [[ -z ${since} ]]; then
+  if [[ -z ${met} ]]; then
     doubt='the history of this folder does not say when it met this stick.'
     return 0
   fi
-  for one in "${devices[@]}"; do
-    signs=$("${git}" show "${since}:devices/${one##* }.json" 2>/dev/null \
-      | "${jq}" --raw-output '.signs // empty') || continue
-    [[ -z ${signs} ]] || listed+=("# device ${signs} ${one##* }")
-  done
+  while IFS='' read -r since; do
+    for one in "${devices[@]}"; do
+      signs=$("${git}" show "${since}:devices/${one##* }.json" 2>/dev/null \
+        | "${jq}" --raw-output '.signs // empty') || continue
+      [[ -z ${signs} ]] || listed+=("# device ${signs} ${one##* }")
+    done
+  done <<<"${met}"
 }
 
 find_renewed() {
@@ -223,7 +225,8 @@ find_renewed() {
   local one line
   for line in "${listed[@]}"; do
     for one in "${devices[@]}"; do
-      [[ ${one##* } != "${line##* }" || ${one} == "${line}" ]] || renewed+=${renewed:+, }${one##* }
+      [[ ${one##* } != "${line##* }" || ${one} == "${line}" || ", ${renewed}," == *", ${one##* },"* ]] \
+        || renewed+=${renewed:+, }${one##* }
     done
   done
   [[ -z ${renewed} ]] \
@@ -447,18 +450,21 @@ export_change() {
 }
 
 refuse_large() {
+  local -r tar=${1}
   [[ -n ${change} ]] || return 0
 
-  local sizes
+  local sizes packed
   sizes=$("${git}" rev-list --objects --no-object-names "${change}" \
-    | "${git}" cat-file --batch-check='%(objectsize)' \
-    && "${coreutils}/stat" --format=%s -- "${draft}") \
+    | "${git}" cat-file --batch-check='%(objectsize)') \
     || die "${EX_NOINPUT}" 'the history of this folder does not say how large it is'
+  packed=$("${tar}" --create --directory="${exported}" --file=- . | "${coreutils}/wc" --bytes) \
+    || die "${EX_NOINPUT}" 'this folder does not say how large it is'
+  sizes+=$'\n'$((packed + SEALING))
 
   local size
   while IFS='' read -r size; do
     ((size <= LARGEST)) \
-      || die "${EX_DATAERR}" "no copy is made: with its history this folder, or one file of it, is larger than the $((LARGEST >> 20)) MiB that a new PC takes back. Look for a large file with git log --stat"
+      || die "${EX_DATAERR}" "no copy is made: with its history this folder, or one file of it, is larger than the $((LARGEST >> 20)) MiB that a new PC takes back. A file stays in the history once it is deleted: git log --stat names each. The stick keeps the copies from before"
   done <<<"${sizes}"
 }
 
@@ -556,6 +562,7 @@ main() {
   state=$("${nix}" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file "path:${given}#lib.copy.state") \
     || die "${EX_DATAERR}" 'this folder does not evaluate: nix says why above'
   readonly state
+  refuse_large "${tar}"
 
   find_edit
   readonly edit
@@ -568,7 +575,7 @@ main() {
   readonly opens
   if [[ ${given} != . ]]; then
     mkdir --parents -- "${given}/devices"
-    { cp -- "${device}" "${given}/${device}" && mv -- "${exported}/history" "${given}/.monad-folder-history"; } \
+    { cp -- "${device}" "${given}/${device}" && mv --no-target-directory -- "${exported}/history" "${given}/.monad-folder-history"; } \
       || die "${EX_CANTCREAT}" "cannot write: ${given}"
   fi
 
@@ -585,7 +592,6 @@ main() {
   "${tar}" --create --directory="${given}" --file=- "${left_out[@]}" . \
     | "${age}/age" --encrypt --recipient "${opens}" --recipient "${for_once}" --output "${draft}" \
     || die "${EX_DATAERR}" 'no copy is made: the folder is not read whole, or the stick has no room. The lines above say which'
-  refuse_large
   settle "${draft}" 'the stick' "${coreutils}"
 
   printf '%s\n' "${once}" \

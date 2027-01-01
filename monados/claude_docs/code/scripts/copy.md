@@ -29,15 +29,14 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    an edit, or a machine deleted by mistake, replaces no good copy; and the file of the stick, which joins the history after. An edit
    left out is said, but for the links of a build. With none: as it is; one lost, or
    that does not read, stops it.
-3. Nix gives its state, before the archive: `tar --compare` sees no later file. Only then the history joins: what Nix reads, each user
-   reads in the store.
+3. Nix gives its state, before the archive: `tar --compare` sees no later file. The history joins after: what Nix reads, each user reads in
+   the store. Past the 256 MiB that `restore` takes, for the copy or an object, it stops before the key.
 4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file; the stick, in
    `machines.key.sum`, the hash of that half, since any device writes the folder. All equal: nothing is asked, unless a device has another
-   key since. No key: one is made, closed and opened by the passphrase. Else both are written from the key that it opens. With a history the
-   key lists the devices that are in and the change that says so, and each copy holds that history:
+   key since, or the history never met it. No key: one is made, closed and opened by the passphrase. Else both are written from the key that
+   it opens. With a history the key lists the devices that are in and the change that says so, and each copy holds that history:
    `claude_docs/code/modules/folder/restore.md`. That file is a commit by hand, under `held`.
-5. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`. With a history, a
-   copy or an object past the 256 MiB that `restore` takes stops it: a test compares the two numbers.
+5. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`.
 6. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial): the comparison, by the key of a single
    use, reads the stick.
 7. The name `machines-<day>-<change>.age`, with the day of the change, which a restore compares with a server's; with no history, the day of
