@@ -10,6 +10,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path"
 	"slices"
 	"strings"
 
@@ -27,11 +28,6 @@ const (
 const stickQuestion = `
 The USB stick that will open the disks of the server at each start. It stays in the server,
 and is erased whole. Not in this list: the stick of this ISO.
-`
-
-const namelessFormat = `Left out, as no name in ` + machine.Links + ` is theirs alone:
-%sTwo equal sticks share one. Unplug the other or, if it is the stick of this ISO, use one of
-another brand or model.
 `
 
 const againOption = "none of these: I have plugged in another one now"
@@ -56,7 +52,7 @@ func (todo *job) chooseStick(ctx context.Context) error {
 		sticks, options := todo.listSticks()
 
 		position, askErr := todo.person.Choose(
-			ctx, stickQuestion+todo.tellNameless(), append(options, againOption),
+			ctx, stickQuestion+todo.tellLeftOut(), append(options, againOption),
 		)
 		if askErr != nil {
 			return askErr
@@ -76,25 +72,25 @@ func (todo *job) listSticks() (sticks []machine.Disk, options []string) {
 		})
 		if disk.USB && !isChosen {
 			sticks = append(sticks, disk)
-			options = append(options, nameStick(&disk)+disk.Contents())
+			options = append(options, listStick(&disk)+disk.Contents())
 		}
 	}
 
 	return sticks, options
 }
 
-func (todo *job) tellNameless() string {
-	var nameless []string
-	for _, disk := range todo.facts.Unnamed {
+func (todo *job) tellLeftOut() string {
+	var told []string
+	for _, disk := range slices.Concat(todo.facts.Unnamed, todo.facts.Small) {
 		if disk.USB {
-			nameless = append(nameless, "  "+nameStick(&disk)+", "+disk.Link()+"\n")
+			told = append(told, "  "+listStick(&disk)+"\n     "+disk.Why+"\n")
 		}
 	}
-	if len(nameless) == 0 {
+	if len(told) == 0 {
 		return ""
 	}
 
-	return fmt.Sprintf(namelessFormat, strings.Join(nameless, ""))
+	return "Left out:\n" + strings.Join(told, "")
 }
 
 func (todo *job) writeStick(ctx context.Context) error {
@@ -165,6 +161,11 @@ func (todo *job) writeStickKey(ctx context.Context, partition string, key []byte
 	}
 
 	return nil
+}
+
+// listStick tells two equal sticks apart by the name that holds their serial number.
+func listStick(stick *machine.Disk) string {
+	return nameStick(stick) + ", " + path.Base(stick.Link())
 }
 
 func nameStick(stick *machine.Disk) string {

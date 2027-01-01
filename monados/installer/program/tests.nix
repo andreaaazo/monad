@@ -32,6 +32,33 @@ let
 
   inherit (person.fields) git;
 
+  write =
+    value:
+    import ./internal/installation/nix/write.nix {
+      host = builtins.toJSON value;
+      nixpkgs = (machine { }).pkgs.path;
+    };
+
+  answers = {
+    "" = 1;
+    "1x" = true;
+    "a name of two" = null;
+    "in" = "a keyword";
+    a-dash = -3;
+    lines = "first\n\n  second\n";
+    nested = [
+      { none = [ ]; }
+      [ ]
+      { }
+    ];
+    numbers = [
+      1
+      2.5
+    ];
+    one = [ "one" ];
+    signs = "a \"quoted\" \\ \${x} $\${y} ''z ''\${w}\n\ta tab, é, $";
+  };
+
   kinds =
     field:
     [ field.kind ] ++ lib.concatMap kinds (lib.attrValues (field.fields or { }));
@@ -168,6 +195,30 @@ in
       inherit (options.monad.disks) hibernation;
       inherit (options.monad.home.git) author email;
     };
+  };
+
+  testWritesAHostAsNix = {
+    expr = write {
+      role.cloud.disk = "/dev/sda";
+      stateVersion = "26.11";
+      user = "alice";
+    };
+    expected = ''
+      {
+        role = {
+          cloud = {
+            disk = "/dev/sda";
+          };
+        };
+        stateVersion = "26.11";
+        user = "alice";
+      }
+    '';
+  };
+
+  testWritesWhatReadsBackTheSame = {
+    expr = import (builtins.toFile "host.nix" (write answers));
+    expected = answers;
   };
 
   testWritesWhatTheTestOfTheProgramReads = {

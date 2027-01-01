@@ -15,6 +15,7 @@ let
 
   inherit (import ./legs.nix { inherit config lib; })
     alone
+    behind
     check
     disks
     leg
@@ -24,6 +25,7 @@ let
     onBtrfs
     part
     partition
+    ran
     reading
     renewing
     results
@@ -73,7 +75,8 @@ let
     DevicePolicy = "closed";
     ReadWritePaths = [
       "-/run/mdadm"
-      "-/run/monad-disks-ran"
+      "-${behind}"
+      "-${ran}"
     ];
     RestrictAddressFamilies = "AF_UNIX";
   };

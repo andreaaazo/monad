@@ -228,7 +228,7 @@ look. return-disks adds again each disk that the start left out, once a disk in 
 holds nothing of its own, unless it is a spare on which a copy may have been cut. Any other disk
 that is out stays as it is, and it says why. One that is not open waits for a start of the server:
 it says what to do first. resume-replace goes on with a replace that was cut. It never formats nor
-asks, and while something refuses the replace it waits, and tries again each minute.
+asks, and while something refuses the replace it waits, and tries again by itself.
 
 A disk that had a place, whose return copies the disk in use over it, waits for read-disks when
 no two disks in use are whole: it reads each block that the system holds, then those of the fast

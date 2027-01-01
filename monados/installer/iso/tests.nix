@@ -35,7 +35,7 @@ let
       inherit (iso) config pkgs;
       choices = { };
       data = "/data";
-      installer = null;
+      inherit (packages) installer;
       repository = "/repository";
       inherit (iso._module.args) schema;
     };
@@ -711,8 +711,8 @@ in
             "= \"no\"" = "Only after a `no` it takes the one of the server;";
             "flake update " =
               "if it then gives a command for `flake.lock`, type it before anything else.";
-            "may someone else have had a PC of yours" =
-              "whether someone else may have had a PC of yours since a day that it names.";
+            "Does someone else have a PC of yours, or may they have had one since" =
+              "whether someone else has a PC of yours, or may have had one since a day that it names.";
           };
           "modules/health/greeting.nix" = {
             "clock, space: no fault" =
@@ -800,10 +800,17 @@ in
     };
   };
 
+  testCarriesNoFormatter = {
+    expr = lib.elem "nixfmt" (
+      map lib.getName (program null).environment.systemPackages
+    );
+    expected = false;
+  };
+
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {
-    expr = map (package: package.pname) (
+    expr = map lib.getName (
       lib.subtractLists (program null).environment.systemPackages [
-        iso.pkgs.age
+        packages.installer.age
         iso.pkgs.gnupg
         iso.pkgs.sbctl
       ]

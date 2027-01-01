@@ -1145,7 +1145,7 @@ func place(t *testing.T, name, content string) {
 	case placeErr != nil || content == folder:
 		placeErr = errors.Join(os.RemoveAll(name), os.MkdirAll(name, 0o700))
 	case link:
-		placeErr = os.Symlink(target, name)
+		placeErr = errors.Join(os.RemoveAll(name), os.Symlink(target, name))
 	case content == erased:
 		placeErr = os.RemoveAll(name)
 	default:
