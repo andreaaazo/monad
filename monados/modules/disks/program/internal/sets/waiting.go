@@ -22,7 +22,7 @@ const (
 	beside = "The changes stay in the data, as the subvolume look-fast: monad-disks --help says " +
 		"how to reach it"
 	elsewhere = "The disks left did not have the changes when look --write ended: unless one was " +
-		"copied whole since, they are only on a disk that is not here or not open"
+		"copied whole since, they are only on a disk that its array would not start from"
 	held     = ": it comes back once look --write has its answer, as fast says"
 	lastly   = "%s was last written %s"
 	notKnown = "Whether the disks left have the changes is not known: %v"

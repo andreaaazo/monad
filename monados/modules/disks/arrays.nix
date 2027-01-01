@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  behind ? "/run/monad-disks-behind",
   chosen,
   disks,
   fast,
@@ -32,7 +33,7 @@ in
       lib.concatMap (disk: map (leg: "[${leg}]=${disk.device}") disk.legs) disks
     )
   })
-  declare -A array=() asked=() mute=() said=() used=()
+  declare -A array=() asked=() counter=() mute=() said=() stamp=() state=() used=()
 
   say() {
     echo "<3>monad-disks: $1." >>${screen} || true
@@ -75,6 +76,15 @@ in
   kill "$reminder" 2>/dev/null || true
   for leg in "''${legs[@]}"; do
     if [[ ''${said[$leg]:-} =~ Array\ UUID\ :\ ([0-9a-f:]+) ]]; then array[$leg]=''${BASH_REMATCH[1]}; fi
+    if [[ ''${said[$leg]:-} =~ Events\ :\ ([0-9]+) ]]; then counter[$leg]=''${BASH_REMATCH[1]}; fi
+    state[$leg]=""
+    for word in "Array UUID" "Array State"; do
+      if [[ ''${said[$leg]:-} =~ "$word : "([^$'\n']+) ]]; then state[$leg]+="''${BASH_REMATCH[1]};"; fi
+    done
+    stamp[$leg]=''${state[$leg]}
+    for word in "Update Time" Events; do
+      if [[ ''${said[$leg]:-} =~ "$word : "([^$'\n']+) ]]; then stamp[$leg]+="''${BASH_REMATCH[1]};"; fi
+    done
   done
 
   find_placed() {
@@ -99,17 +109,54 @@ in
     fi
   }
 
+  find_alike() {
+    local last=$1 leg
+    alike=()
+    for leg in "$@"; do
+      if ((''${counter[$leg]:-0} > ''${counter[$last]:-0})); then last=$leg; fi
+    done
+    for leg in "$@"; do
+      if [[ ''${stamp[$leg]} == "''${stamp[$last]}" ]]; then alike+=("$leg"); fi
+    done
+  }
+
+  note_behind() {
+    local each gap leg near used
+    read -r -a used <<<"$1"
+    for leg in "''${@:2}"; do
+      near=""
+      for each in "''${used[@]}"; do
+        gap=$((''${counter[$leg]:-0} - ''${counter[$each]:-0}))
+        if [[ $leg == "$each" || ''${state[$leg]} != "''${state[$each]}" ]] || ((''${gap#-} > 1)); then
+          near=""
+          break
+        elif ((gap != 0)); then
+          near=yes
+        fi
+      done
+      if [[ -n $near ]]; then echo "''${leg##*/} ''${disks[$leg]}" >>${behind} || true; fi
+    done
+  }
+
   start_system() {
     mdadm --assemble --run --name=system /dev/md/system "$@"
   }
 
   start_alone() {
-    local leg
-    for leg in "$@"; do
-      if start_system "$leg"; then
-        half=("$leg")
+    local last="" leg left=() rest=("$@")
+    while ((''${#rest[@]} > 0)); do
+      find_alike "''${rest[@]}"
+      last=''${last:-''${counter[''${alike[0]}]:-0}}
+      if start_system "''${alike[0]}"; then
+        half=("''${alike[0]}")
+        if ((''${counter[''${alike[0]}]:-0} < last)); then why=alone; fi
         return
       fi
+      left=()
+      for leg in "''${rest[@]}"; do
+        if [[ $leg != "''${alike[0]}" ]]; then left+=("$leg"); fi
+      done
+      rest=("''${left[@]}")
     done
     return 1
   }
@@ -135,12 +182,21 @@ in
     fi
   }
 
+  judge() {
+    local file
+    answer=""
+    (
+      cd "$RUNTIME_DIRECTORY"
+      timeout --signal=KILL 5 monad-arrays "$@" >answer
+    ) || return 1
+    while read -r file; do answer+=" $file "; done <"$RUNTIME_DIRECTORY/answer"
+  }
+
   choose() {
-    local -A counter=() named=()
-    local answer="" first=0 last=0 leg led="" others=() out=0 picks=() taken=() whole=""
+    local -A named=()
+    local first=0 last=0 leg led="" others=() out=0 picks=() taken=() whole=""
     for leg in "''${system[@]}"; do
-      [[ ''${said[$leg]} =~ Events\ :\ ([0-9]+) ]] || return 1
-      counter[$leg]=''${BASH_REMATCH[1]}
+      [[ -n ''${counter[$leg]:-} ]] || return 1
       if may_start "$leg" "$1"; then
         named[$leg]=yes
         picks+=("''${leg##*/}.md")
@@ -149,11 +205,7 @@ in
         others+=("''${leg##*/}.md")
       fi
     done
-    (
-      cd "$RUNTIME_DIRECTORY"
-      timeout --signal=KILL 5 monad-arrays "''${picks[@]}" -- "''${others[@]}" >answer
-    ) || return 1
-    while read -r leg; do answer+=" $leg "; done <"$RUNTIME_DIRECTORY/answer"
+    judge "''${picks[@]}" -- "''${others[@]}" || return 1
     for leg in "''${system[@]}"; do
       if [[ $answer == *" ''${leg##*/}.md "* ]]; then taken+=("$leg"); fi
     done
@@ -203,11 +255,9 @@ in
   for leg in "''${system[@]}"${
     lib.optionalString (fast != [ ]) " \"\${fast[@]}\""
   }; do
-    [[ ''${said[$leg]} =~ Events\ :\ ([0-9]+) ]] || continue
-    writes=''${BASH_REMATCH[1]}
-    [[ ''${said[$leg]} =~ Update\ Time\ :\ ([^$'\n']+) ]] || continue
+    [[ -n ''${counter[$leg]:-} && ''${said[$leg]} =~ Update\ Time\ :\ ([^$'\n']+) ]] || continue
     wrote=$(date --date="''${BASH_REMATCH[1]}" +%s) || continue
-    echo "''${leg##*/} ''${disks[$leg]} $wrote $writes" >>${ran} || true
+    echo "''${leg##*/} ''${disks[$leg]} $wrote ''${counter[$leg]}" >>${ran} || true
   done
   usual="" picked=""
   read -r -a words <${words} || true
@@ -235,13 +285,19 @@ in
   fi
   if [[ $why == mdadm ]] || ! start_system "''${half[@]}"; then
     why=mdadm unheard=$picked
-    echo "the disks that ran together could not be judged, or did not start: mdadm chooses them" >&2
+    echo "the disks that ran together could not be judged, or did not start: this start takes those that mdadm shows written last by one update, then each alone" >&2
     half=()
     for leg in "''${system[@]}"; do
       if may_start "$leg" ""; then half+=("$leg"); fi
     done
-    start_system "''${half[@]}" || start_alone "''${half[@]}"
+    find_alike "''${half[@]}"
+    if ((''${#alike[@]} > 1)) && start_system "''${alike[@]}"; then
+      half=("''${alike[@]}")
+    else
+      start_alone "''${half[@]}"
+    fi
   fi
+  note_behind "''${half[*]}" "''${system[@]}"
   if [[ -n $unheard ]]; then
     say "the disk chosen in the menu did not start alone: it gives no answer, another disk went on from it, or its data could not be judged. This start chose its disks by itself: if it stops, restart the server"
   fi
@@ -261,6 +317,29 @@ in
     for leg in "''${all_fast[@]}"; do
       if [[ -n ''${mute[''${disks[$leg]}]:-} || ''${array[$leg]:-none} != "''${array[''${mates[0]}]:-}" ]]; then run=(); fi
     done
-    mdadm --assemble "''${run[@]}" --name=fast /dev/md/fast "''${mates[@]}"
+    files=("''${mates[@]##*/}") one="''${array[''${mates[0]}]:-}" together=("''${mates[@]}")
+    for leg in "''${mates[@]}"; do
+      if [[ ''${array[$leg]:-} != "$one" ]]; then one=""; fi
+    done
+    if [[ -n $one ]] && ((''${#mates[@]} > 1)); then
+      together=()
+      if judge "''${files[@]/%/.md}" --; then
+        for leg in "''${mates[@]}"; do
+          if [[ $answer == *" ''${leg##*/}.md "* ]]; then together+=("$leg"); fi
+        done
+      fi
+      if ((''${#together[@]} == 0)); then
+        echo "the fast disks that ran together could not be judged: this start takes those that mdadm shows written last by one update" >&2
+        find_alike "''${mates[@]}"
+        together=("''${alike[@]}")
+      fi
+    fi
+    note_behind "''${together[*]}" "''${mates[@]}"
+    for leg in "''${mates[@]}"; do
+      if [[ " ''${together[*]} " != *" $leg "* ]]; then
+        echo "$leg: nothing shows that it ran to the end with the fast disks that this start uses, so it is left out" >&2
+      fi
+    done
+    mdadm --assemble "''${run[@]}" --name=fast /dev/md/fast "''${together[@]}"
   ''}
 ''
