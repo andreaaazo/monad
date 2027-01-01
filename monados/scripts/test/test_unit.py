@@ -35,35 +35,10 @@ LEFT_OUT = (
 )
 BUILDS = (
     "test-monad-disks",
-    "test-seal",
     "test-installer",
-    "test-monad-guard",
-    "test-monad-folder",
     "cloud",
-    "test-cloud-server",
-    "test-installer-shapes",
-    "test-disks-greeting",
-    "test-folder-scripts",
-    "test-login-greetings",
-    "test-health-greeting",
-    "test-installer-answers",
-    "test-installer-letters",
-    "test-installer-memory",
-    "test-installer-repository",
-    "test-installer-steps",
-    "test-disk-readable",
-    "test-ssh-key",
-    "test-secrets-key",
-    "test-disks-arrays",
-    "test-disks-cards",
-    "test-firmware-drivers",
-    "test-scrub-cancel",
-    "test-limited",
-    "test-python",
-    "test-folder-stick",
-    "test-folder-terminal",
-    "test-sizes",
     "test-users-password",
+    "test-disks-cards",
 )
 TOOLS = (
     "bashInteractive^out",
@@ -80,6 +55,9 @@ TOOLS = (
 )
 STARTED = ("bash", "cat", "env", "grep", "mktemp", "sleep", "timeout", "touch")
 AT_ONCE = 4
+BUILDS_OF_NIX = "".join(
+    f'{{ name = "{name}"; fault = "its fault: whole"; }} ' for name in BUILDS
+)
 TESTS_OF_NIX = """{
   audio = {
     test01 = 1;
@@ -133,8 +111,9 @@ else
 fi
 if [[ $* == *' eval '* ]]; then
   echo "${{0##*/}} ${{*:1:$#-1}}" >>'{work}/asked'
+  [[ $* == *'#lib.builds '* ]] || BUILDS_OF_NIX=${{TESTS_OF_NIX}}
   nix-instantiate --eval --strict --json \\
-    --expr "(${{!#}}) (${{TESTS_OF_NIX}})" | jq --join-output .
+    --expr "(${{!#}}) (${{BUILDS_OF_NIX}})" | jq --join-output .
   exit
 fi
 echo "${{0##*/}} $*" >>'{work}/asked'
@@ -222,6 +201,7 @@ class Trial(unittest.TestCase):
         } | {
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
+            "BUILDS_OF_NIX": f"[ {BUILDS_OF_NIX}]",
             "TESTS_OF_NIX": TESTS_OF_NIX,
             "PATH": f"{self.work}/bin:{os.environ['PATH']}",
             "RED": "",
@@ -259,9 +239,9 @@ class Trial(unittest.TestCase):
             self.assertLess(time.monotonic(), late)
             time.sleep(0.05)
 
-    def ends(self, status: int, red: set[str], *half: str) -> list[str]:
+    def ends(self, status: int, red: set[str], *share: str) -> list[str]:
         ended = subprocess.run(
-            [self.unit, *half],
+            [self.unit, *share],
             capture_output=True,
             check=False,
             env=self.environment | {"RED": " ".join(red)},
@@ -292,6 +272,7 @@ class Unit(Trial):
             sorted(
                 [
                     f"{INPUTS} {flake}",
+                    f"{LIST} {flake}#lib.builds --apply",
                     f"{LIST} {tests} --apply",
                     *(f"{BUILD} {flake}#{build}" for build in BUILDS),
                     *(
@@ -304,7 +285,7 @@ class Unit(Trial):
         )
 
     def test_a_test_finds_the_pinned_tools_and_no_other_program(self) -> None:
-        self.ends(0, set(), "programs")
+        self.ends(0, set(), "python")
         found = json.loads((self.work / "found").read_text())
         links, *folders = found.pop("PATH").split(":")
         self.assertEqual(Path(links).name, "machine")
@@ -324,19 +305,26 @@ class Unit(Trial):
             },
         )
 
-    def test_the_two_halves_are_every_part_and_share_none(self) -> None:
-        self.assertEqual(self.ends(0, set(), "nix"), sorted(NIX))
-        (self.work / "ran").unlink()
-        self.environment["TESTS_OF_NIX"] = 'throw "never listed"'
-        self.assertEqual(
-            self.ends(0, set(), "programs"), sorted(PARTS - {*NIX})
-        )
+    def test_the_three_shares_are_every_part_and_have_none_in_common(
+        self,
+    ) -> None:
+        for share, parts, asks in (
+            ("builds", BUILDS, ["#lib.builds"]),
+            ("nix", [*NIX], ["#lib.tests"]),
+            ("python", SUITES, []),
+        ):
+            with self.subTest(share):
+                self.assertEqual(self.ends(0, set(), share), sorted(parts))
+                asked = (self.work / "asked").read_text()
+                self.assertEqual(re.findall(r" eval .*(#\S+)", asked), asks)
+                for file in ("asked", "ran"):
+                    (self.work / file).unlink()
 
-    def test_a_half_that_is_not_one_is_refused(self) -> None:
-        for halves in (["builds"], ["nix", "programs"], ["nix", "nix"]):
-            with self.subTest(halves):
+    def test_a_share_that_is_not_one_is_refused(self) -> None:
+        for shares in (["programs"], ["nix", "python"], ["nix", "nix"]):
+            with self.subTest(shares):
                 ended = subprocess.run(
-                    [self.unit, *halves],
+                    [self.unit, *shares],
                     capture_output=True,
                     check=False,
                     env=self.environment,
@@ -344,7 +332,7 @@ class Unit(Trial):
                 )
                 self.assertEqual(ended.returncode, 64)
                 self.assertIn(
-                    f"unexpected argument: {halves[-1]}", ended.stderr
+                    f"unexpected argument: {shares[-1]}", ended.stderr
                 )
                 self.assertFalse((self.work / "ran").exists())
 
@@ -503,13 +491,13 @@ done
         immune = "$([[ $part == nix-unit/2 ]] || echo --ignore-signal=TERM)"
         names = " ".join(f"test{number:02} = 1;" for number in range(1, 41))
         self.environment["TESTS_OF_NIX"] = f"{{ audio = {{ {names} }}; }}"
-        for stop, status, child, half in (
+        for stop, status, child, share in (
             (signal.SIGHUP, 129, "sleep 60", ()),
             (signal.SIGINT, 130, f"env {immune} sleep 20", ()),
             (signal.SIGTERM, 143, "sleep 60", ()),
             (signal.SIGTERM, 143, "sleep 60", ("nix",)),
         ):
-            with self.subTest(stop.name, half=half):
+            with self.subTest(stop.name, share=share):
                 pids.write_text("")
                 told.write_text("")
                 (self.work / "during").write_text(
@@ -521,7 +509,7 @@ wait
 """
                 )
                 running = subprocess.Popen(
-                    ["/usr/bin/env", "--default-signal", self.unit, *half],
+                    ["/usr/bin/env", "--default-signal", self.unit, *share],
                     env=self.environment,
                     stderr=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL,
@@ -581,6 +569,9 @@ fi
         self.assertEqual(named[-1][0], "test-monad-disks")
         for part, _ in named:
             self.assertRegex(said, rf"\nunit: {part}, \d+ s\n{part} speaks\n")
+        self.assertRegex(
+            said, rf"\nunit: {AT_ONCE + 1} parts in \d+ s, the longest: \d+ s "
+        )
 
     def test_a_new_part_runs_with_no_list_to_change(self) -> None:
         self.suite("monados/modules/new")
@@ -600,6 +591,76 @@ fi
 
     def test_all_reds_are_named(self) -> None:
         self.assertEqual(self.ends(1, PARTS), sorted([*PARTS, *AGAIN]))
+
+
+class ListOfBuilds(Trial):
+    def test_a_red_build_is_told_with_the_fault_its_list_gives(self) -> None:
+        self.ends(1, {"test-disks-cards"}, "builds")
+        self.assertIn(
+            "\nunit: error: test-disks-cards: its fault: whole\n", self.said
+        )
+
+    def test_with_no_list_of_builds_it_is_red_and_the_rest_runs(self) -> None:
+        for builds in ('throw "broken"', "[ ]"):
+            with self.subTest(builds):
+                (self.work / "ran").unlink(missing_ok=True)
+                self.environment["BUILDS_OF_NIX"] = builds
+                self.assertEqual(
+                    self.ends(1, {"lib.builds"}), sorted(PARTS - {*BUILDS})
+                )
+
+    def test_a_fault_that_is_broken_is_red_and_every_build_runs(self) -> None:
+        for fault in ('fault = abort "broken";', "fault = { }.lost;", ""):
+            with self.subTest(fault):
+                (self.work / "ran").unlink(missing_ok=True)
+                self.environment["BUILDS_OF_NIX"] = (
+                    f'[ {BUILDS_OF_NIX}{{ name = "test-wrong"; {fault} }} ]'
+                )
+                self.assertEqual(
+                    self.ends(1, {"lib.builds"}),
+                    sorted([*PARTS, "test-wrong"]),
+                )
+
+
+class Times(Trial):
+    def setUp(self) -> None:
+        super().setUp()
+        (self.work / "during").write_text(
+            """case $part in
+  test-installer) sleep 2.2 ;;
+  cloud) sleep 1.1 ;;
+esac
+"""
+        )
+
+    def warned(self, budget: int, actions: str) -> list[str]:
+        text = UNIT.read_text()
+        self.assertIn("\nreadonly BUDGET=600\n", text)
+        text = text.replace("BUDGET=600", f"BUDGET={budget}")
+        self.write("monados/scripts/test/unit", text)
+        self.environment["GITHUB_ACTIONS"] = actions
+        self.ends(1, {"test-installer"}, "builds")
+        (self.work / "ran").unlink()
+        return re.findall(r"^::warning title=.*$", self.told, re.MULTILINE)
+
+    def test_the_longest_parts_are_told_from_the_longest(self) -> None:
+        self.assertEqual(self.warned(600, "true"), [])
+        self.assertRegex(
+            self.told,
+            rf"\nunit: {len(BUILDS)} parts in \d+ s, the longest: "
+            r"[2-9] s test-installer, [1-8] s cloud, \d s test-\S+\n",
+        )
+
+    def test_github_warns_of_a_time_past_the_budget(self) -> None:
+        [warning] = self.warned(1, "true")
+        self.assertRegex(
+            warning,
+            r"They took \d+ s, past their budget of 1: .* the longest, "
+            r"[2-9] s test-installer, [1-8] s cloud, ",
+        )
+
+    def test_a_pc_gets_no_warning(self) -> None:
+        self.assertEqual(self.warned(1, ""), [])
 
 
 class NixTestsAgain(Trial):

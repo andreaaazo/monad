@@ -16,9 +16,15 @@ RETRIED = dt.timedelta(minutes=5)
 MENDED = dt.timedelta(minutes=2)
 NAMED = dt.timedelta(minutes=2)
 RIGHT_SECONDS = 5
+HELD_MIB = 16
 NAME = "timeout 20 resolvectl query --legend=no any.example"
 STATES = "chronyc -c -N selectdata"
 CONFIRMED = "timedatectl show --property=NTPSynchronized --value"
+HELD = (
+    "awk '/^Pss_Anon:/ {print int($2 / 1024)}'"
+    " /proc/$(systemctl show --property=MainPID --value chronyd.service)"
+    "/smaps_rollup"
+)
 
 
 def year(machine: QemuMachine) -> int:
@@ -68,6 +74,15 @@ def mends(
     server.wait_until_succeeds(NAME, timeout=NAMED)
 
 
+def holds_little(server: QemuMachine) -> None:
+    if (held := int(server.succeed(HELD))) > HELD_MIB:
+        message = (
+            f"chronyd holds {held} MiB of its own, past {HELD_MIB}: does it"
+            " read the authorities from more than one file?"
+        )
+        raise AssertionError(message)
+
+
 def loses_the_time(server: QemuMachine, date: str) -> None:
     server.succeed(
         "systemctl stop chronyd.service",
@@ -102,6 +117,7 @@ def main(
 
     place(internet, "add", away)
     mends(server, internet, RETRIED)
+    holds_little(server)
 
     place(internet, "delete", second)
     loses_the_time(server, "2001-01-01")
