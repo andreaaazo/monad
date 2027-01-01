@@ -281,6 +281,32 @@ in
     ];
   };
 
+  testCleansEachWeekOnlyOnceTheLeftoversOfACutAreGone = {
+    expr = onEachRole (config: {
+      inherit (config.systemd.services.nh-clean) after requires requisite;
+    });
+    expected =
+      let
+        server = {
+          after = [
+            "multi-user.target"
+            "nix-leftovers.service"
+          ];
+          requires = [ ];
+          requisite = [ "nix-leftovers.service" ];
+        };
+      in
+      {
+        inherit server;
+        cloud = server;
+        workstation = {
+          after = [ "multi-user.target" ];
+          requires = [ ];
+          requisite = [ ];
+        };
+      };
+  };
+
   testLeavesTheLeftoversWithoutTheSlice = {
     expr =
       (machine {

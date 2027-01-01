@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema: the switch, the read-only place of the owner's folder |
 | `cleanup.nix` | what is deleted, when, and what stays |
 | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
-| `leftovers.nix` | what a server deletes after a power cut |
+| `leftovers.nix` | what a server deletes after a power cut: `claude_docs/code/modules/nix/leftovers.md` |
 | `part.nix` | `/etc/monad`, what the machine is built from: `claude_docs/code/modules/nix/part.md` |
 | `repository.nix` | whose the folder is, while the users slice is on |
 | `sources.nix` | where `nixpkgs#…` leads on a server |
@@ -33,42 +33,31 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   direnv links older than 14 days.
 - The number of versions is `monad.boot.versions`, 3, or 2 on a server, so the menu never
   lists a deleted one; what a disk of a server holds beside those is a root of the store.
-  An assertion refuses another boot loader, whose versions it cannot know (null).
-- `buildLogRetention = "14d"`: the collection never deletes the logs of the builds, so
-  `systemd-tmpfiles-clean` deletes those older than 14 days.
+- `buildLogRetention = "14d"`: the collection never deletes the logs of the builds;
+  `systemd-tmpfiles-clean` does.
 - Flakes are on for what is typed by hand; the scripts turn them on themselves. Channels are
   off: they are not pinned.
 - `flake-registry = ""` turns off the list of names Nix downloads: they lead to versions
   nobody pinned, and without a network even `nixpkgs#…` failed (trial).
 - The registry of NixOS stays on, unlike on the ISO: on a workstation `nixpkgs#…` is that of
-  the system, for 209 MiB of sources.
+  the system.
 - `sources = false`, on servers: `nixpkgs#…` and `<nixpkgs>` are the same commit, from GitHub, with
   its hash (ADR 0171). The first use after a start needs network and 1 GiB of memory.
-- `leftovers = false`, on servers (ADR 0208): the first start after a power cut deletes all that
-  has no root, and the paths counted and gone, before Nix answers.
-- A shutdown reads the size and the times of Nix's database, flushes the store, then writes them in
-  `/nix/var/nix/flushed`. A start takes it away, and cleans if they changed.
-- It waits for the data disks: Nix deletes a root whose link leads nowhere (`gc.cc`). It
-  fails until they mount.
-- It deletes only when the version that runs, the one that started and each root are whole, in
-  Nix's database and on the disk: Nix would delete one it does not know. Else it names what
-  mends it. No test on the store of its PC turns it on (`tests/nodes.nix`).
+- `leftovers = false`, on servers: `claude_docs/code/modules/nix/leftovers.md`.
 - `allowed-users = [ "@wheel" ]`: by default every user and service may talk to the
   daemon. Nobody is in `trusted-users`, the same as root.
 - `tools = false`, on servers: no `nixos-rebuild`, `nixos-option`, `nixos-build-vms`,
-  Python, `man`. nh calls none (its source). `dix` instead, by `boot/remote.md`.
+  Python, `man`. nh calls none. `dix` instead, by `boot/remote.md`.
 - Nix writes a `flake.lock` in a repo by Git, of the home slice (`claude_docs/code/modules/home.md`).
 - The owner's folder is in `/persist/monad` (ADR 0196), not in `/etc/nixos`, which is
   read-only. `monad.nix.repository` is read-only: this slice owns the path, and the disk
-  layout mounts `@monad` there, a subvolume of its own from when scripts ran from it.
+  layout mounts `@monad` there.
 - It belongs to the person, with mode `0700`: `systemd-tmpfiles` sets both at every boot,
   because disko creates the subvolume as `root`, whose it stays without the users slice:
-  the cleanup and the updates do not read it. The installer gives the files inside to the
-  person (`claude_docs/code/installer.md`).
+  the cleanup and the updates do not read it.
 - `programs.nh.flake` is that folder, by `path:`: in a Git one Nix hides what is not added. `nh os switch` takes what
   changed in it, `--update` the newest release too: its lock follows `stable`, so releases alone, as the user wanted.
   `folder = false`, on servers, whose folder is their host alone: null, so `nh os switch` alone stops.
-- How `stable` moves is in `claude_docs/topics/release.md`.
 - Nix remembers a branch an hour: `--refresh` asks again.
 
 ## Rejected

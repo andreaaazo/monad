@@ -8,6 +8,7 @@
   devices,
   keys,
   lib,
+  lock,
   notes,
   partitions,
   pkgs,
@@ -62,6 +63,7 @@ pkgs.writeShellApplication {
     MONAD_CHOICE = if choice == null then "" else choice;
     MONAD_DEVICES = devices;
     MONAD_ESPS = partitions;
+    MONAD_LOCK = lock;
     MONAD_NOTES = notes;
     MONAD_SEAL = lib.getExe seal;
     MONAD_STATE = state;
