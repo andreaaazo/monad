@@ -779,14 +779,15 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
    nix --extra-experimental-features 'nix-command flakes' run 'github:andreaaazo/monad/stable?dir=monados#restore' -- <stick>
    ```
 
-   It takes the newest copy of the stick that a device of yours signed, and says which device changed it last, and on
-   which day: keep that day for step 5. If a server has a newer folder, it asks whether someone else may have had a PC of
-   yours since a day that it names. If one was stolen, or you do not know, press Enter: what changed since then is not
-   taken, and no change of a stranger comes back. Only after a `no` it takes the one of the server; if it then gives a
+   Do this once, before you change anything here: over a folder in use it brings back each machine and device that you
+   took out. It takes the newest copy of the stick that a device of yours signed, and says which device changed it last,
+   and on which day: keep that day for step 5. If a server has a newer folder, it asks whether someone else may have had a
+   PC of yours since a day that it names. If one was stolen, or you do not know, press Enter: what changed since then is
+   not taken, and no change of a stranger comes back. Only after a `no` it takes the one of the server; if it then gives a
    command for `flake.lock`, type it before anything else. If the copy lacks a change that your machines kept before the
-   stick was last in, someone took the newer one away. When two copies changed apart it names both: type it again with the
-   one that you want in place of `<stick>`, or, for one of a server, with the device that changed it after `<stick>`. Do
-   this once: over a folder in use it brings back each machine and device that you took out.
+   stick was last in, a newer copy was taken off the stick. When two copies changed apart it names both: type it again
+   with the one that you want in place of `<stick>`, or, for one of a server, with the device that changed it after
+   `<stick>`.
 
    A stick last copied on a PC without monadOS says nothing of who made its copies. The command then stops, and you open
    the newest one as it is, where `<date>` is all that follows `machines-` in its name: of those of one day, the newest
@@ -855,7 +856,8 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
 7. Do [Update a Server](../README.md#update-a-server) for each. If someone may have the PC, then take away the version
    before, by the two commands that follow **No way back** in [the section above](#update-a-server-without-your-pc). For a
    server that no key of yours enters, see below.
-8. Take the second key off this PC, and [copy the folder](#copy-your-folder-to-a-stick) to the stick again. It asks the
+8. If step 3 left changes out, read them first, as it said: after the next copy the stick no longer leads to them. Take the
+   second key off this PC, and [copy the folder](#copy-your-folder-to-a-stick) to the stick again. It asks the
    passphrase, since your devices are others now. As long as it speaks of an edit that is not in the copy, do what a new
    terminal says of it, or wait two minutes if it says nothing, and copy again. Only then delete the older copy:
 
