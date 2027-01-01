@@ -17,7 +17,7 @@ what it compiles: `compile.md`.
 | `modules/nix/tools.nix` | `dix` |
 | `vm-test/remote.nix` | the server, the PC, its folder and its GitHub |
 | `tests/typed.py`, `tests/typed.exp` | who types the commands of a README; what a server may hold of the folder |
-| `vm-test/remote.py` | `by_the_steps`, `pc_off` |
+| `vm-test/remote.py`, `test_remote.py` | `by_the_steps`, `pc_off`; what they type |
 
 ## Where it ends
 
@@ -26,13 +26,15 @@ what it compiles: `compile.md`.
 
 ## The folder
 
-- `flake.lock` is the version. `nh os test --update` moves it to the newest release, by a `nix flake update` that ends
-  before the evaluation (`update.rs`), so the server carries the new one. `switch` makes that version while nothing changes
-  there; the server refuses another.
+- `flake.lock` is the version. `nh os test --update` moves it to the newest release, by a `nix flake update` before the
+  evaluation (`update.rs`), so the server carries it. `switch` makes that version while nothing changes there; the server refuses
+  another.
 - `path:.`: in a Git folder Nix hides what is not added.
-- Nix writes the lock in place, with no sync (`writeFile`, Nix 2.35.6). Left empty by a power cut, it stops every command,
-  `--update` too (trial). `/etc/monad` of a server gives its own back (ADR 0225).
-- A release that did not stay leaves the lock moved: the same `scp`, then `test` with no `--update`.
+- **No lock comes from a server** (ADR 0257).
+- Nix writes it in place, with no sync (`writeFile`, Nix 2.35.6). Empty after a power cut, it stops every command,
+  `--override-input` too (trial): deleted, the first step writes the newest.
+- A release that did not stay leaves it moved. The tag of the one before, which ends with the commit of the server, writes it
+  again; `original` stays `stable`, so `--update` moves on (trial).
 
 ## What nh does
 
@@ -42,7 +44,7 @@ In nh 4.5.2, `nh-remote` and `nh-nixos`:
   `nixos-rebuild-switch-to-configuration`: it outlives the connection.
 - `nh os switch` is three steps, each asked by the PC: the switch, which already writes the trial, the
   profile of the system, then the same write again.
-- It shows what changes by `dix snapshot` on the server: with no `dix` 3, 1.3 MB, a long error.
+- It shows what changes by `dix snapshot` there: with no `dix` 3, a long error.
 - It opens a connection of its own each time, so `confirm.md` accepts the switch.
 
 ## When the PC goes off
@@ -57,7 +59,7 @@ In nh 4.5.2, `nh-remote` and `nh-nixos`:
   turns off `keep-derivations`, which would spare some.
 - One of the server leaves such paths there too: its next start deletes them (`monad.nix.leftovers`,
   ADR 0208, `test:host`).
-- In the last one the profile stays before; a root of the store keeps the new one (`trial.md`).
+- In the last one the profile stays before; a root keeps the new one (`trial.md`).
 - `nh os switch` alone, typed on the server, names no flake (`monad.nix.folder`) and stops: the README
   sends back to the PC.
 
@@ -71,8 +73,8 @@ release:
   the identity, the changes and the profile are the right ones; `/etc/monad` has the folder's lock; no path is another
   host, person or secret.
 - `update-cut`: a power cut of the PC while the server builds, its store flushed first; a shutdown while the version
-  starts, then the server goes back; a power cut while `switch` writes. Then the lock, emptied and taken back; another
-  release comes out, and `test` with no `--update` stays.
+  starts, then the server goes back; the lock, emptied; a power cut while `switch` writes. Then another release comes out, the
+  lock moves, and comes back by the tag; `test` with no `--update` stays.
 - `next.nix` puts the machine of the test, with the part, in place of the one that the real `lib.machines` makes, whose
   role wants real disks. `cloud-uefi` updates a real one.
 - A drop-in of the unit, waiting on a pipe, holds it.
@@ -89,4 +91,4 @@ release:
 
 ## Open points
 
-- Never tried on real machines, nor on a PC without NixOS.
+- Never tried on real machines, nor without NixOS.

@@ -15,9 +15,11 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/rights"
 )
 
 // Holds is the state that a device goes out of: the last change that the others are given
@@ -83,56 +85,89 @@ func (look *Look) Went(ctx context.Context, name string) (string, error) {
 	return "", nil
 }
 
-// Wrote is each file that a device changed and that stays when it goes: who stole it may have
-// written there who else enters, or what a machine installs.
-func (look *Look) Wrote(ctx context.Context, name string) ([]string, error) {
+// Wrote says whether a device could ever sign changes: one that is stolen may say of itself that
+// it never did.
+func (look *Look) Wrote(ctx context.Context, name string) (bool, error) {
 	tips, err := look.History.Tips(ctx)
 	if err != nil || tips.Shared == "" {
-		return nil, err
+		return false, err
 	}
-	keys, err := look.keysOf(ctx, tips.Shared)
-	if err != nil || keys[name] == "" {
-		return nil, err
-	}
-	touched, err := look.touched(ctx, tips.Shared, keys[name])
+	file := device.Place(name)
+	written, _, err := look.History.Written(ctx, file, tips.Shared)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
-	files, err := look.History.Files(ctx, tips.Shared)
-
-	return slices.DeleteFunc(files, func(file string) bool {
-		return !touched[file] || file == device.Place(name) ||
-			strings.HasPrefix(file, "hosts/"+name+"/")
-	}), err
-}
-
-// touched is each file that the changes of a key wrote, up to the last one, also by the word of
-// another that quotes it.
-func (look *Look) touched(ctx context.Context, last, key string) (map[string]bool, error) {
-	walk, err := look.History.Walk(ctx, last)
-	if err != nil {
-		return nil, err
+	var versions []string
+	for _, wrote := range written {
+		if wrote[file] != "" {
+			versions = append(versions, wrote[file])
+		}
 	}
-	changes := make([]string, 0, len(walk))
-	for _, line := range walk {
-		changes = append(changes, line[0])
-	}
-	signs, err := look.History.Signs(ctx, changes)
-	if err != nil {
-		return nil, err
-	}
-	written, quotes, err := look.History.Written(ctx, ":/", last)
-	if err != nil {
-		return nil, err
-	}
-	touched := make(map[string]bool)
-	for _, line := range walk {
-		if err == nil && (signs[line[0]] == key || quotes[line[0]].Key == key) {
-			err = look.own(ctx, line, written[line[0]], touched)
+	contents, err := look.History.Blobs(ctx, versions)
+	for _, content := range contents {
+		if device.Kind(content) == device.Writes {
+			return true, err
 		}
 	}
 
-	return touched, err
+	return false, err
+}
+
+// ours is the change by which this machine put a device out, or none when another did: that one may
+// hold more.
+func (look *Look) ours(ctx context.Context, name string) (string, error) {
+	out, err := look.Went(ctx, name)
+	if err != nil || out == "" {
+		return "", err
+	}
+	signs, err := look.History.Signs(ctx, []string{out})
+	if err != nil || signs[out] != rights.Fingerprint(look.Own.Signs) {
+		return "", err
+	}
+
+	return out, nil
+}
+
+// Past is the folder as this machine shared it before a time.
+type Past struct {
+	// State is that, or none that it knows.
+	State string
+	// Files is each that is not as it was then. What the change that put a device out did is no
+	// news.
+	Files []string
+	// IsWrong says that the clock of this machine went back before then, so there may be more files
+	// than changed since.
+	IsWrong bool
+}
+
+// Since is what changed in the folder since a time, when a device went out.
+func (look *Look) Since(ctx context.Context, then time.Time, name string) (*Past, error) {
+	state, isWrong, err := look.History.At(ctx, then)
+	past := &Past{IsWrong: isWrong, State: state}
+	if err != nil || state == "" {
+		return past, err
+	}
+	here, err := look.History.Here(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out, err := look.ours(ctx, name)
+	if err != nil {
+		return nil, err
+	}
+	past.Files, err = look.History.Changed(ctx, state, here)
+	if err != nil || out == "" {
+		return past, err
+	}
+	first, firstErr := look.History.Changed(ctx, state, out+"~1")
+	later, laterErr := look.History.Changed(ctx, out, here)
+	past.Files = slices.DeleteFunc(past.Files, func(file string) bool {
+		isIts := file == device.Place(name) || strings.HasPrefix(file, "hosts/"+name+"/")
+
+		return !slices.Contains(later, file) && (isIts || !slices.Contains(first, file))
+	})
+
+	return past, errors.Join(firstErr, laterErr)
 }
 
 // own adds the files that a change wrote: of a join, only the ones that none of its parents holds.

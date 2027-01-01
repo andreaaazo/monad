@@ -12,6 +12,7 @@ import (
 	"io/fs"
 	"os"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -333,6 +334,32 @@ func TestEnrollClosesTheDiskWhenItIsInterrupted(t *testing.T) {
 	machine.checkClosed(t, []string{"cryptsetup close opened"})
 }
 
+func TestCtrlCReachesNothingThatCloses(t *testing.T) {
+	t.Parallel()
+
+	closes := regexp.MustCompile(`^(\S+ --setrw|losetup --detach|dmsetup remove|\S+ close` +
+		`|mdadm --stop|umount|rm|gpgconf) `)
+	closings := func(runs []string) []string {
+		return slices.DeleteFunc(slices.Clone(runs), func(run string) bool {
+			return !closes.MatchString(run)
+		})
+	}
+	for name, tried := range map[string]*attempt{
+		"Enroll":  again(t, func(*owned) {}).attempt,
+		"Install": install(t, answers(true)),
+		"Open":    opening(t, func(*attempt) {}),
+		"Repair":  mending(t, func(*owned) {}).attempt,
+		"Unlock": onOwn(
+			t, (*Installation).Unlock, func(server *owned) { server.leftOpen(t) },
+		).attempt,
+	} {
+		ran, uncut := closings(tried.fake.ran), closings(tried.fake.uncut)
+		if len(ran) == 0 || !slices.Equal(ran, uncut) {
+			t.Errorf("%s() closes with %q, and Ctrl+C spares %q", name, ran, uncut)
+		}
+	}
+}
+
 func TestEnrollSaysThatTheDiskIsStillOpen(t *testing.T) {
 	t.Parallel()
 
@@ -505,7 +532,7 @@ func opens(paths Paths) []string {
 	mount := "mount --mkdir --options subvol=@"
 
 	return []string{
-		"lsblk --json --bytes --tree --output NAME,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL," +
+		"lsblk --json --bytes --tree --output NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL," +
 			"MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID",
 		"udevadm info --query=property --property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT" +
 			" --name=/dev/nvme0n1",

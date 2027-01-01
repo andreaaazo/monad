@@ -2,7 +2,13 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ machine, workstation, ... }:
+{
+  lib,
+  machine,
+  onEachRole,
+  workstation,
+  ...
+}:
 let
   fastConnectable =
     bluetooth:
@@ -10,6 +16,26 @@ let
     .config.hardware.bluetooth.settings.General.FastConnectable;
 in
 {
+  testKeepsThePairingsOfAWorkstation = {
+    expr = onEachRole (
+      config: lib.elem "/var/lib/bluetooth" config.monad.persistence.directories
+    );
+    expected = {
+      cloud = false;
+      server = false;
+      workstation = true;
+    };
+  };
+
+  testRunsOnAWorkstationWhoseReportListsNoAdapter = {
+    expr = onEachRole (config: config.hardware.bluetooth.enable);
+    expected = {
+      cloud = false;
+      server = false;
+      workstation = true;
+    };
+  };
+
   testListensOftenWhenFast = {
     expr = fastConnectable "fast";
     expected = true;

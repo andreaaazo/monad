@@ -27,10 +27,18 @@ Versions: Linux 6.18.68, NixOS 27.05.20261216.23bf328, fio 3.42.
 
 ## History
 
-An entry is added when a setting or the list of the measures changes, or when a
-result that does not depend on the speed of the machine moves by at least 10%.
+An entry is added when a setting, the list of the measures or the ruler changes,
+or when a result that does not depend on the speed of the machine moves by at
+least 10%. The ruler is the code that measures, the machines it runs on with the
+NixOS beside monados, and the programs it writes: when it changes, no result is
+called better or worse.
 The other results are compared only with those of the same processor, through
 their difference from the default of the same run, shown in brackets.
+
+A run out of a limit gets an entry too, when the one before is within them or
+when it differs, and no run is ever compared with it: each stands against the
+last one within the limits. A loss of speed within them is told to nobody:
+monadOS Compare measures one that is suspected.
 
 ### 2026-12-19, `0d22db9926dc`
 

@@ -39,12 +39,14 @@ let
     inherit (cfg) keys;
     inherit (config.boot.loader) timeout;
     devices = map (disk: disk.device) disks;
+    lock = "/run/${told}/lock";
     notes = cfg.startNotes;
     turn = "/run/${told}/turn";
   };
 
   confirm = pkgs.writeShellApplication {
     name = "monad-boot";
+    passthru = { inherit mirror; };
     inheritPath = false;
     runtimeInputs = [
       mirror

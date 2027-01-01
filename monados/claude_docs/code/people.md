@@ -36,7 +36,7 @@ machines (the user decided, ADR 0075): no logic (principle 12). Here they are in
 - A missing field fails when a machine that reads it is built, not before: a person who only
   enters a server states no Git. `evaluate` of the tests, which reads the assertions alone,
   does not see it.
-- What is stated is read whole by an assertion, also for a person nobody uses. It reads the
+- What is stated is read whole by an assertion, by `whole.nix`, also for a person nobody uses. It reads the
   definitions, not the value: reading the value would fail on each field left out. An empty
   group counts as a field, or an unknown one would pass.
 
@@ -52,6 +52,9 @@ machines (the user decided, ADR 0075): no logic (principle 12). Here they are in
 - The test of the ISO types `tester` at once, as its folder has nobody. `test:unit` reads that from
   the ISO with Nix, as the installer does, and tries the list with `alice`.
 - It says when a file is new: a mistyped `user` in `host.nix` shows.
+- The ISO of a folder is not built with a wrong person in it: `installer/iso/people.nix` reads each `person.nix` by
+  `whole.nix`, an invented one too, and the name of each folder by the type of `monad.users.name`. A file or a field that is missing
+  passes: the installer asks it, or says who has no key.
 - It reads no other host: the ISO says what the machines of a person chose, for one more to take at once
   (ADR 0237, `claude_docs/code/installer/program/internal/interview.md`).
 - `schema.nix` reads a pattern in the type: `user` replaces the description, where it was.
@@ -79,6 +82,5 @@ machines (the user decided, ADR 0075): no logic (principle 12). Here they are in
 ## Open points
 
 - A mistyped email of the right shape passes: no test knows the right one.
-- A folder whose name cannot be a login (`Rossi`) passes until a host names it.
 - The folder on a workstation, and the stick of its ISO, hold every person: open, for the first machine
   that strangers can reach.

@@ -42,6 +42,7 @@ const (
 	devInfo    = "devinfo"
 	deviceInfo = 0xd000941e
 	deviceOf   = 2
+	mending    = "as root, run systemctl start --wait %s && btrfs device stats --reset %s"
 	maybeGood  = ", one write apart from the disks in use when this server started: a power cut " +
 		"can leave a good disk so, and two disks that ran apart can be so too"
 	exclusive  = "exclusive_operation"
@@ -75,9 +76,9 @@ const (
 	slot       = "slot"
 	syncAction = "sync_action"
 	system     = "system"
-	torn       = "no copy holds some of those blocks, and a file may have lost a piece there: " +
-		"run sudo systemctl start --no-block %s, then this status, which says how to find a " +
-		"lost file. Free space counts too: this line can stay after a scrub that finds none"
+	torn       = "no copy holds some of those blocks, and a file may have lost a piece there"
+	tornHow    = ": %s, then this status, which says how to find a lost file. Free space counts " +
+		"too: this line can stay after a scrub that finds none"
 	unmounted  = "not mounted at "
 	unplaced   = "none"
 	unreadable = " has unreadable blocks"
@@ -131,8 +132,24 @@ type disk struct {
 	Table       string            `json:"table"`
 	Recovery    string            `json:"recovery"`
 	Start       string            `json:"start"`
-	Format      []string          `json:"format"`
-	WriteMostly bool              `json:"writeMostly"`
+	drawn       string
+	Format      []string `json:"format"`
+	WriteMostly bool     `json:"writeMostly"`
+	halfway     bool
+}
+
+// divides gives the words that draw the table of a disk, over the one of a replace that was cut.
+func (held *disk) divides() []string {
+	words := strings.Fields(held.Table)
+	if held.halfway {
+		return append([]string{"--clear"}, words...)
+	}
+
+	return words
+}
+
+func (held *disk) number(partition string) string {
+	return strings.TrimPrefix(partition, held.Device+ofDisk)
 }
 
 type member struct {
@@ -239,11 +256,11 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 	sets := make([]Set, 0, len(layout.Sets))
 	for _, name := range slices.Sorted(maps.Keys(layout.Sets)) {
 		set, mount := layout.Sets[name], layout.mount(name)
-		found := Set{Name: name, Faults: machine.volume(&set, mount), Reads: nil, Fresh: true}
+		found := Set{Name: name, Faults: machine.volume(&set, mount, now), Reads: nil, Fresh: true}
 		if set.Array != "" {
 			found.Faults = slices.Concat(
 				machine.unanswered(&set), machine.halves(layout, name, now),
-				machine.array(&set, mount, now),
+				machine.array(&set, mount, now), machine.above(name, &set, mount, now),
 			)
 		}
 		if name == system {
@@ -251,11 +268,34 @@ func Read(files fs.FS, namer Namer, layout *Layout, now time.Time) ([]Set, error
 				machine.resumes(layout), found.Faults, machine.unstarted(layout.Disks),
 			)
 		}
-		machine.reads(&set, &found, now)
+		machine.reads(&set, mount, &found, now)
 		sets = append(sets, found)
 	}
 
 	return sets, machine.failure
+}
+
+func (machine *server) above(name string, set *declared, mount string, now time.Time) []string {
+	folder := machine.mountedAs([]member{{Name: name, Disk: "", Partition: "", Unlock: ""}})
+	if folder == "" || !machine.runs(set.Array) {
+		return nil
+	}
+	unit := machine.scrubs(set, mount, now)
+	if machine.torn(set, mount, path.Join(arrays, set.Array, "md")+"/dev-", now) != nil {
+		unit = ""
+	}
+	var used []string
+	for _, held := range slices.Concat(set.Members, set.Spares) {
+		if machine.serves(set.Array, held.Name) {
+			used = append(used, held.Disk)
+		}
+	}
+	faults := machine.devices(folder, mount, unit, nil)
+	for place, fault := range faults {
+		faults[place] = strings.Join(used, joint) + ": " + fault
+	}
+
+	return faults
 }
 
 func (machine *server) advise(layout *Layout, device string) string {
@@ -301,7 +341,7 @@ func (machine *server) array(set *declared, mount string, now time.Time) []strin
 		machine.stuck(set, mount), machine.progress(set, mount, now), machine.closed(mount), work,
 		machine.members(machine.awaited(set.Members), entries, set.Return, copies),
 		machine.members(machine.awaited(set.Spares), entries, set.Return, spares),
-		machine.torn(set, mount, entries),
+		machine.torn(set, mount, entries, now),
 	)
 }
 
@@ -403,8 +443,7 @@ func (machine *server) copyFault(folder, name string) string {
 func (machine *server) devices(folder, mount, unit string, members []member) []string {
 	information, mend := path.Join(folder, devInfo), " had errors"
 	if unit != "" {
-		mend += fmt.Sprintf(": as root, run systemctl start --wait %s && btrfs device stats "+
-			"--reset %s", unit, mount)
+		mend += ": " + fmt.Sprintf(mending, unit, mount)
 	}
 	var faults []string
 	for _, entry := range machine.children(information) {
@@ -564,6 +603,11 @@ func (machine *server) mend(unit, device string) string {
 	}
 }
 
+func (machine *server) mends(set *declared, mount string, now time.Time) bool {
+	return machine.complete(set) && machine.closed(mount) == nil &&
+		machine.progress(set, mount, now) == nil
+}
+
 func (machine *server) mounted(mount string) []string {
 	var last []string
 	for line := range strings.Lines(machine.value("proc/self", "mountinfo")) {
@@ -648,6 +692,14 @@ func (machine *server) rests(device, link string) bool {
 	return present && machine.exists(path.Join(blocks, device, slaves, partition))
 }
 
+func (machine *server) scrubs(set *declared, mount string, now time.Time) string {
+	if !machine.mends(set, mount, now) || machine.result(set.Scrub).Lost {
+		return ""
+	}
+
+	return set.Scrub.Unit
+}
+
 func (machine *server) serves(array, name string) bool {
 	return strings.Contains(machine.value(machine.entry(array, name), role), inSync)
 }
@@ -716,7 +768,7 @@ func (machine *server) target(link string) (name string, found bool) {
 	return path.Base(target), machine.found(linkErr)
 }
 
-func (machine *server) torn(set *declared, mount, entries string) []string {
+func (machine *server) torn(set *declared, mount, entries string, now time.Time) []string {
 	var copies [][][2]int
 	for _, each := range slices.Concat(set.Members, set.Spares) {
 		entry := entries + machine.opened[each.Name]
@@ -735,7 +787,11 @@ func (machine *server) torn(set *declared, mount, entries string) []string {
 		return nil
 	}
 
-	return []string{fmt.Sprintf(torn, set.Scrub.Unit)}
+	if !machine.mends(set, mount, now) {
+		return []string{torn}
+	}
+
+	return []string{torn + fmt.Sprintf(tornHow, fmt.Sprintf(mending, set.Scrub.Unit, mount))}
 }
 
 // trailed says why a good disk is copied again: the start found it one update of md apart. A leg
@@ -797,7 +853,7 @@ func (machine *server) value(folder, name string) string {
 	return strings.TrimSpace(string(content))
 }
 
-func (machine *server) volume(set *declared, mount string) []string {
+func (machine *server) volume(set *declared, mount string, now time.Time) []string {
 	folder := machine.mountedAs(set.Members)
 	if folder == "" {
 		return slices.Concat(
@@ -805,14 +861,10 @@ func (machine *server) volume(set *declared, mount string) []string {
 			machine.members(set.Members, "", "", nil),
 		)
 	}
-	unit := set.Scrub.Unit
-	if !machine.complete(set) {
-		unit = ""
-	}
 
 	return slices.Concat(
 		machine.closed(mount), machine.kinds(folder), machine.narrower(folder, set.Metadata),
-		machine.devices(folder, mount, unit, set.Members),
+		machine.devices(folder, mount, machine.scrubs(set, mount, now), set.Members),
 		machine.members(set.Members, folder+legs, "", machine.legFault),
 	)
 }

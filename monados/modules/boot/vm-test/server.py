@@ -4,6 +4,7 @@
 
 import re
 import shutil
+import time
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -419,7 +420,7 @@ def go_on_after_the_other_died(machine: QemuMachine, server: Server) -> None:
     machine.shutdown()
     start(machine)
     runs_from(machine, server, 0, "version")
-    machine.shutdown()
+    wait_for_a_choice(machine, server)
 
 
 def keep_the_disk_chosen(machine: QemuMachine, server: Server) -> None:
@@ -446,6 +447,29 @@ def keep_the_disk_chosen(machine: QemuMachine, server: Server) -> None:
     start(machine)
     in_line(machine, server, 1)
     machine.shutdown()
+
+
+def wait_for_a_choice(machine: QemuMachine, server: Server) -> None:
+    slots = f"{server.partitions[0]}/monados"
+    machine.succeed(
+        f"cp --recursive {slots}/a {slots}/trial",
+        f"{server.editenv} {slots}/trial/tried create",
+        f"for slot in {slots}/{{a,b,trial}};"
+        " do echo X"
+        " | tee --append $slot/{grub.cfg,initrd,kernel,parameters}; done",
+        "sync",
+    )
+    machine.shutdown()
+    machine.start()
+    hear(machine, "GNU GRUB", 60)
+    time.sleep(10)
+    said = machine.get_console_log().rsplit("GNU GRUB", 1)[1]
+    if "Booting" in said or " on trial" in said:
+        message = f"an older half starts alone, the newest damaged: {said}"
+        raise AssertionError(message)
+    machine.send_key("ret")
+    hear(machine, "GNU GRUB", 60)
+    machine.crash()
 
 
 def halves(

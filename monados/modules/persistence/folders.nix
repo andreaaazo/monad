@@ -5,33 +5,14 @@
 { config, lib, ... }:
 let
   cfg = config.monad.persistence;
-
-  create =
-    options: paths:
-    "env --chdir=${cfg.root} mkdir --parents ${options}${
-      lib.escapeShellArgs (map (path: ".${path}") paths)
-    }";
-
-  createHome =
-    name: user:
-    let
-      inherit (config.users.users.${name}) home;
-      subpaths = user.directories ++ user.private;
-    in
-    lib.optionalString (subpaths != [ ]) ''
-      if ! getent passwd ${lib.escapeShellArg name} >/dev/null; then
-        ${create "--mode=0700 " [ home ]}
-        ${create "" (map (subpath: "${home}/${subpath}") subpaths)}
-      fi
-    '';
 in
 {
   config = lib.mkIf cfg.enable {
     system.activationScripts = {
       createPersistentStorageDirs.deps = [ "monad-persistence" ];
-      monad-persistence = lib.concatLines (
-        [ (create "" cfg.directories) ] ++ lib.mapAttrsToList createHome cfg.users
-      );
+      monad-persistence = "env --chdir=${cfg.root} mkdir --parents ${
+        lib.escapeShellArgs (map (path: ".${path}") cfg.directories)
+      }";
     };
   };
 }

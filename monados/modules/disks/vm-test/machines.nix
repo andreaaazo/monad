@@ -57,7 +57,10 @@ in
           ${luks.content.subvolumes.${name}.mountpoint} = {
             device = "/dev/mapper/${luks.name}";
             fsType = luks.content.type;
-            neededForBoot = luks.name == system.name;
+            neededForBoot = lib.elem name [
+              "@root"
+              "@persist"
+            ];
             options = luks.content.subvolumes.${name}.mountOptions ++ [ "subvol=${name}" ];
           };
         };
@@ -66,6 +69,7 @@ in
         imports = [
           machine
           slices
+          ../../../tests/without-a-role.nix
         ];
 
         boot = {
@@ -116,30 +120,26 @@ in
             hibernation = false;
             main = {
               device = "/dev/disk/by-id/virtio-main";
-              holds = [ ];
+              holds = [ "gaming" ];
               type = "ssd";
             };
           };
           persistence.enable = true;
+          users = {
+            enable = true;
+            name = "alice";
+          };
         };
 
-        networking.resolvconf.enable = false;
-        services = {
-          udev.extraRules = labels;
-          userborn.enable = true;
-        };
+        services.udev.extraRules = labels;
         systemd.settings.Manager.DefaultDeviceTimeoutSec = wait;
-        time.timeZone = "UTC";
-        users = {
-          mutableUsers = false;
-          users.root.hashedPassword = lib.mkForce null;
-        };
 
         virtualisation = {
           diskImage = null;
           fileSystems =
             mount system "@root"
             // mount system "@persist"
+            // mount system "@gaming"
             // mount bulk "@data"
             // {
               "/boot" = {

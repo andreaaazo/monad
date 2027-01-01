@@ -120,7 +120,7 @@ func (installation *Installation) obey(
 	if walkErr == nil {
 		return nil
 	}
-	walkErr = errors.Join(walkErr, todo.closeDisk(context.WithoutCancel(ctx)))
+	walkErr = errors.Join(walkErr, todo.closeDisk(ctx))
 	if todo.isErasing {
 		return errors.Join(ErrBegun, walkErr)
 	}
@@ -176,7 +176,7 @@ func (todo *job) findPlace(ctx context.Context) error {
 		}
 	}
 
-	return todo.spare(detachText, tellPlaces)
+	return todo.spare(ctx, detachText, tellPlaces)
 }
 
 func tellPlaces(disks []machine.Disk) string {

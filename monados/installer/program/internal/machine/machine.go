@@ -33,10 +33,12 @@ const Medium = "/iso"
 
 const (
 	ataPrefix   = "ata-"
+	cloudLabel  = `monad-part2`
 	devices     = "/dev/"
 	disksFormat = "look for the disks: %w"
 	gibibyte    = 1 << 30
 	gigabyte    = 1_000_000_000
+	homeLabels  = `disk-bulk-bulk|disk-main-system|system-\d+`
 	megabyte    = 1_000_000
 	mmcPrefix   = "mmc-"
 	nvme        = "nvme"
@@ -49,7 +51,8 @@ const (
 // or the one of the kernel, which a restart can change, when it has none. Its claim is the
 // type it states, which an adapter or a card in front of it can state in its place. It
 // holds file systems and parts of sets, whose data other disks with the same set hold too. It is
-// open while something in this machine holds a part of the monadOS on it.
+// open while something in this machine holds a part of the monadOS on it. Cloud says that this
+// monadOS is a server in the cloud.
 type Disk struct {
 	*Details
 
@@ -60,6 +63,7 @@ type Disk struct {
 	Links   []string
 	Sector  uint64
 	Size    uint64
+	Cloud   bool
 	Monados bool
 	Open    bool
 	Parted  bool
@@ -69,10 +73,10 @@ type Disk struct {
 
 // Details says what the owner checks before a disk is erased, and the parts of a server on it.
 type Details struct {
-	Number string
-	Holds  []string
-	Parts  []Part
-	Sets   []string
+	Number  string
+	Holds   []string
+	Members []Member
+	Parts   []Part
 }
 
 // Partition is a partition that has a label, which other disks may repeat.
@@ -122,6 +126,7 @@ type device struct {
 	Transport   *string   `json:"tran"`
 	Vendor      *string   `json:"vendor"`
 	Name        string    `json:"name"`
+	Path        string    `json:"path"`
 	Type        string    `json:"type"`
 	Children    []*device `json:"children"`
 	Mountpoints []*string `json:"mountpoints"`
@@ -228,14 +233,16 @@ func (details *Details) Locks() bool {
 
 // MayShare says that locked files of either disk may hide that both are part of one set.
 func (details *Details) MayShare(other *Details) bool {
-	return details.Locks() && (other.Locks() || len(other.Sets) > 0) ||
-		other.Locks() && len(details.Sets) > 0
+	return details.Locks() && (other.Locks() || len(other.Members) > 0) ||
+		other.Locks() && len(details.Members) > 0
 }
 
 // Shares says that both disks are part of one set, which erasing either of them breaks.
 func (details *Details) Shares(other *Details) bool {
-	return slices.ContainsFunc(details.Sets, func(set string) bool {
-		return slices.Contains(other.Sets, set)
+	return slices.ContainsFunc(details.Members, func(member Member) bool {
+		return slices.ContainsFunc(other.Members, func(joined Member) bool {
+			return joined.Set == member.Set
+		})
 	})
 }
 
@@ -250,7 +257,7 @@ func (disk Disk) String() string {
 }
 
 func (facts *Facts) add(
-	root fs.FS, candidate *device, identities map[string]identity, sets []string,
+	root fs.FS, candidate *device, identities map[string]identity, members []Member,
 ) {
 	links := ownLinks(candidate.Name, identities)
 	isNamed := len(links) > 0
@@ -260,10 +267,10 @@ func (facts *Facts) add(
 	claim := claimOf(root, candidate.Name)
 	disk := Disk{
 		Details: &Details{
-			Number: identities[candidate.Name].number,
-			Holds:  slices.Compact(heldBy(candidate)),
-			Sets:   sets,
-			Parts:  serverParts(candidate),
+			Number:  identities[candidate.Name].number,
+			Holds:   slices.Compact(heldBy(candidate)),
+			Members: members,
+			Parts:   serverParts(candidate),
 		},
 		Claim:  claim,
 		Links:  links,
@@ -276,6 +283,7 @@ func (facts *Facts) add(
 		Type:   kindOf(candidate, claim),
 		USB:    textOf(candidate.Transport) == "usb",
 	}
+	disk.Cloud = slices.ContainsFunc(candidate.Children, isCloud)
 	disk.Monados = slices.ContainsFunc(candidate.Children, isOurs)
 	disk.Open = slices.ContainsFunc(candidate.Children, isHeld)
 	for _, child := range candidate.Children {
@@ -362,6 +370,8 @@ func identify(
 	return identities, nil
 }
 
+func isCloud(child *device) bool { return textOf(child.Label) == cloudLabel }
+
 func isLasting(link string) bool {
 	name, isName := strings.CutPrefix(link, Links+"/")
 
@@ -385,9 +395,8 @@ func isPlace(link string) bool { return strings.HasPrefix(link, Places+"/") }
 func isHeld(child *device) bool { return isOurs(child) && len(child.Children) > 0 }
 
 func isOurs(child *device) bool {
-	return child.Label != nil &&
-		regexp.MustCompile(`^(disk-main-system|disk-bulk-bulk|system-\d+)$`).
-			MatchString(*child.Label)
+	return isCloud(child) ||
+		regexp.MustCompile("^("+homeLabels+")$").MatchString(textOf(child.Label))
 }
 
 func modelOf(candidate *device) string {
@@ -459,7 +468,7 @@ func readDisks(
 ) error {
 	printed, runErr := programs.Read(
 		ctx, "", "lsblk", "--json", "--bytes", "--tree", "--output",
-		"NAME,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID",
+		"NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID",
 	)
 	if runErr != nil {
 		return fmt.Errorf("list the disks: %w", runErr)
@@ -485,11 +494,11 @@ func readDisks(
 		if candidate.Type != wholeDisk || isMedium(candidate, found.medium) {
 			continue
 		}
-		sets, setsErr := setsOf(candidate, groups)
-		if setsErr != nil {
-			return fmt.Errorf("tell what the disks share: %w", setsErr)
+		members, membersErr := membersOf(candidate, groups)
+		if membersErr != nil {
+			return fmt.Errorf("tell what the disks share: %w", membersErr)
 		}
-		facts.add(found.root, candidate, identities, sets)
+		facts.add(found.root, candidate, identities, members)
 	}
 
 	return nil

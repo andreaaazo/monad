@@ -6,6 +6,7 @@
 package installation
 
 import (
+	"os"
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/layout"
@@ -85,6 +86,10 @@ func here(t *testing.T) map[string]func(server *owned) {
 func (machine *owned) addThird(t *testing.T) {
 	t.Helper()
 
+	linkErr := os.Symlink(oldOne, machine.paths.Target+bootRoots+"/2-a")
+	if linkErr != nil {
+		t.Fatal(linkErr)
+	}
 	machine.decide(t, func(decided *plan) {
 		held := decided.Server.Layout
 		held.Disks = append(

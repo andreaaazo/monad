@@ -24,7 +24,9 @@ installer: not read is never "there is none".
   which no board prints.
 - The brand is the vendor that SCSI gives apart from the model: `ATA` is no brand, and for a
   SATA or NVMe disk the model holds it.
-- A disk is `Open` when a partition of a monadOS on it has a child in `lsblk`: something here holds it.
+- A disk is `Monados` by the label of an encrypted partition: `homeLabels`, or `cloudLabel`, which makes it `Cloud` too.
+  `testKnowsEachDiskOfEachRoleByAPartition` matches both with what each role writes.
+- It is `Open` when such a partition has a child in `lsblk`: something here holds it.
 
 - `ReadPlaces` reads the disks alone, by their names in `/dev/disk/by-path`, of a machine where only programs run,
   by SSH: with none of its files, no disk has a `Claim`.
@@ -34,7 +36,7 @@ installer: not read is never "there is none".
 - `Holds` names each file system and its label, for the screen before the erase. The label is quoted
   as Go does: one with control characters cannot write on that screen. LUKS and dm-integrity are
   "locked files" (`Locks`).
-- `Sets` says which sets of disks it is part of, so that none is broken by erasing one disk: btrfs,
+- `Members` says which sets of disks it is part of, so that none is broken by erasing one disk: btrfs,
   ZFS and RAID by their UUID, LVM by its group, which `pvs` alone knows. One with no UUID, as the RAID
   of a firmware, counts as one set with every other of its kind: rather one refusal too many.
 - A volume of LVM that `pvs` does not name stops the installer.

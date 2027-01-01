@@ -95,9 +95,12 @@ in
 
     systemd = {
       paths.monad-folder = {
-        description = "Look at the owner's folder once this machine keeps another system";
+        description = "Look at the owner's folder once this machine keeps another system, or its owner chose";
         wantedBy = [ "paths.target" ];
-        pathConfig.PathChanged = profiles;
+        pathConfig.PathChanged = [
+          profiles
+          "${cfg.state}/answer.json"
+        ];
       };
 
       services.monad-folder = {
@@ -110,7 +113,8 @@ in
           cfg.state
           nix.repository
         ];
-        serviceConfig = {
+        serviceConfig = import ./sight.nix { inherit (config) monad; } // {
+          BindPaths = [ nix.repository ];
           CPUSchedulingPolicy = "idle";
           CapabilityBoundingSet = [ "" ];
           CacheDirectory = run;

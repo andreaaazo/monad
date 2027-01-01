@@ -35,7 +35,7 @@ yet.` + beginAgain
 const unknownFormat = `%[1]s may be whole on the disk of the server, or not yet: its start is
 written last. To see, restart the server on the page of the provider and open its console there.
 When it asks for a passphrase, %[1]s is installed, and the last one shown opens it: go on from
-step 7 of installer/README.md. This is its identity:
+step 7 of "Install a Server in the Cloud", in installer/README.md. This is its identity:
   %[4]s
 To begin again, do not restart it.` + beginAgain
 
@@ -136,7 +136,7 @@ func (todo *job) takeKeys(ctx context.Context) error {
 		return identityErr
 	}
 
-	if writeErr := todo.repository.WriteFile(name, public, publicFile); writeErr != nil {
+	if writeErr := todo.save(name, public); writeErr != nil {
 		return writeErr
 	}
 
@@ -169,7 +169,5 @@ func (todo *job) writeCarrier(ctx context.Context) error {
 		return folderErr
 	}
 
-	return todo.repository.WriteFile(
-		path.Join(devicesFolder, todo.host+".json"), append(content, '\n'), publicFile,
-	)
+	return todo.save(path.Join(devicesFolder, todo.host+".json"), append(content, '\n'))
 }

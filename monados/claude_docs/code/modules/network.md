@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `tcp.nix` | `bbr` and the send buffer |
 | `time.nix`, `clocks.json` | chrony, its state, and its servers: `claude_docs/code/modules/network/time.md` |
 | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
-| `tests.nix` | unit tests: every opening of the firewall, the DNS, the time |
+| `tests.nix` | unit tests: every opening of the firewall, the DHCP of the cable, the DNS, the time |
 | `vm-test/` | `test:slice`: `network`, a server whose one cable moves between its cards; `clock`, one that lost the time; `internet.nix`, the false Internet, the benchmark's too |
 
 ## How it works
@@ -108,7 +108,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   clock refused, and the privacy of the table; each seen to fail without its rule, but
   three.
 - Those guard no setting: an address, a silence and a name, at twice the worst of 95 runs.
-  Read them again when a green run passes 262, 450 or 150 ms.
+  Read them again when a green run passes 262, 450 or 150 ms. NixOS must be past the others,
+  or its probe may have read nothing.
 - An upload opens no entry: a slower one within its limit shows only if the next has the
   same processor, one in eight.
 - A silence opens one from 150 ms: `fast` alternates 143 and 250, by whether the restarted

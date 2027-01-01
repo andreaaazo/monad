@@ -62,11 +62,11 @@ func (machine programs) Read(
 		return nil, errProgram
 	}
 	run := name + " " + strings.Join(arguments, " ")
-	if run == "pvs --reportformat json --options pv_name,vg_uuid" {
+	if run == "pvs --reportformat json --options pv_name,vg_uuid,vg_name,pv_in_use" {
 		return []byte(machine.volumes), nil
 	}
 	if run == "lsblk --json --bytes --tree"+
-		" --output NAME,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,"+
+		" --output NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,"+
 		"FSTYPE,LABEL,UUID" {
 		return []byte(machine.listing), nil
 	}
@@ -143,6 +143,8 @@ func TestReadKnowsADiskByWhatItHolds(t *testing.T) {
 		`"disk-main-system"`: ", holds partitions of a monadOS",
 		`"disk-bulk-bulk"`:   ", holds partitions of a monadOS",
 		`"system-12"`:        ", holds partitions of a monadOS",
+		`"monad-part2"`:      ", holds partitions of a monadOS",
+		`"monad-part1"`:      ", holds partitions",
 		`"system-a"`:         ", holds partitions",
 		`"a disk-bulk-bulk"`: ", holds partitions",
 		`"Windows"`:          ", holds partitions",
@@ -172,6 +174,7 @@ func TestReadTellsAMonadOSThatSomethingHoldsOpen(t *testing.T) {
 		`"system-0"` + layer:         true,
 		`"disk-main-system"` + layer: true,
 		`"disk-bulk-bulk"` + layer:   true,
+		`"monad-part2"` + layer:      true,
 		`"Windows"` + layer:          false,
 		`"system-0"`:                 false,
 	} {

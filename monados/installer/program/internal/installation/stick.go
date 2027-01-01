@@ -18,6 +18,7 @@ import (
 
 const (
 	keySize    = 4096
+	noneNamed  = 2
 	partitions = "/dev/disk/by-partuuid/"
 
 	stickTable = "label: gpt\nsize=1MiB, uuid=%s, name=monad-key\n"
@@ -26,6 +27,11 @@ const (
 const stickQuestion = `
 The USB stick that will open the disks of the server at each start. It stays in the server,
 and is erased whole. Not in this list: the stick of this ISO.
+`
+
+const namelessFormat = `Left out, as no name in ` + machine.Links + ` is theirs alone:
+%sTwo equal sticks share one. Unplug the other or, if it is the stick of this ISO, use one of
+another brand or model.
 `
 
 const againOption = "none of these: I have plugged in another one now"
@@ -49,7 +55,9 @@ func (todo *job) chooseStick(ctx context.Context) error {
 
 		sticks, options := todo.listSticks()
 
-		position, askErr := todo.person.Choose(ctx, stickQuestion, append(options, againOption))
+		position, askErr := todo.person.Choose(
+			ctx, stickQuestion+todo.tellNameless(), append(options, againOption),
+		)
 		if askErr != nil {
 			return askErr
 		}
@@ -75,6 +83,20 @@ func (todo *job) listSticks() (sticks []machine.Disk, options []string) {
 	return sticks, options
 }
 
+func (todo *job) tellNameless() string {
+	var nameless []string
+	for _, disk := range todo.facts.Unnamed {
+		if disk.USB {
+			nameless = append(nameless, "  "+nameStick(&disk)+", "+disk.Link()+"\n")
+		}
+	}
+	if len(nameless) == 0 {
+		return ""
+	}
+
+	return fmt.Sprintf(namelessFormat, strings.Join(nameless, ""))
+}
+
 func (todo *job) writeStick(ctx context.Context) error {
 	todo.state = stateError(fmt.Sprintf(stickFormat, todo.host))
 
@@ -90,18 +112,29 @@ func (todo *job) writeStick(ctx context.Context) error {
 		return settleErr
 	}
 
-	named, nameErr := todo.programs.Read(
-		ctx, "", "blkid", "--cache-file", "/dev/null", "--output=device",
-		"--match-token", "PARTUUID="+partition,
-	)
-	if nameErr != nil {
-		return nameErr
+	keys, countErr := todo.countKeys(ctx)
+	if countErr != nil {
+		return countErr
 	}
-	if len(strings.Fields(string(named))) > 1 {
+	if keys > 1 {
 		return errOtherKey
 	}
 
 	return todo.writeStickKey(ctx, stick+"-part1", draw(keySize))
+}
+
+// countKeys counts the partitions with the name that a start looks for: udev links one of them.
+func (todo *job) countKeys(ctx context.Context) (int, error) {
+	named, nameErr := todo.programs.Read(
+		ctx, "", "blkid", "--cache-file", "/dev/null", "--output=device",
+		"--match-token", "PARTUUID="+todo.plan.Server.Layout.Stick,
+	)
+	var left interface{ ExitCode() int }
+	if errors.As(nameErr, &left) && left.ExitCode() == noneNamed {
+		return 0, nil
+	}
+
+	return len(strings.Fields(string(named))), nameErr
 }
 
 func (todo *job) readStick(ctx context.Context) ([]byte, error) {
@@ -118,7 +151,7 @@ func (todo *job) copyBlock(ctx context.Context, input string, ends ...string) ([
 
 func (todo *job) writeStickKey(ctx context.Context, partition string, key []byte) error {
 	_, writeErr := todo.copyBlock(
-		ctx, string(key), "of="+partition, "iflag=fullblock", "conv=fsync",
+		ctx, string(key), "of="+partition, "iflag=fullblock", "conv=nocreat,fsync",
 	)
 	if writeErr != nil {
 		return writeErr
