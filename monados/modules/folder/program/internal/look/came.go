@@ -9,7 +9,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io/fs"
 	"maps"
 	"os"
@@ -58,8 +57,9 @@ type newcomer struct {
 // news is what a change made of the file of a device.
 type news struct {
 	last *newcomer
-	past *past
-	file string
+	// What was read since each state.
+	pasts map[string]*past
+	file  string
 	// The change came after one state, and made the next.
 	before, next string
 }
@@ -75,15 +75,12 @@ func (look *Look) came(ctx context.Context, before, next string) error {
 	if err != nil || len(files) == 0 {
 		return err
 	}
-	past, err := look.pastOf(ctx, next)
-	if err != nil {
-		return err
-	}
+	pasts := make(map[string]*past)
 	late := look.lately()
 	for _, file := range files {
 		name := device.Name(file)
 		one, readErr := look.became(ctx, &news{
-			before: before, file: file, last: late[name], next: next, past: past,
+			before: before, file: file, last: late[name], next: next, pasts: pasts,
 		})
 		if readErr != nil {
 			return readErr
@@ -131,8 +128,9 @@ func (look *Look) against(ctx context.Context, news *news) (from string, then []
 	return news.before, then, err
 }
 
-// gone is a device whose file is gone. Its machine comes back as it last was; a server or a
-// stick, with what it said before what is still told.
+// gone is a device whose file is gone. A server or a stick comes back with what it said before
+// what is still told; a machine as it last was, and not at all when its key had changed: who did
+// that may have it.
 func (look *Look) gone(
 	ctx context.Context,
 	news *news,
@@ -144,47 +142,48 @@ func (look *Look) gone(
 		return nil, err
 	}
 	one := &newcomer{Is: kind(last), Looks: told}
-	if one.Is == "" || then == nil {
-		from = news.before
+	if then == nil {
+		from, then = news.before, last
 	}
-	one.Back, err = look.backWith(ctx, news.before, from, device.Name(news.file))
+	if one.Is != "" || len(read(news.file, then).Differs(read(news.file, last))) == 0 {
+		one.Back, err = look.backWith(ctx, news.before, from, device.Name(news.file))
+		if err != nil {
+			return nil, err
+		}
+	}
+	past, err := look.pastSince(ctx, news, news.before)
 	if err != nil {
 		return nil, err
 	}
-	who, err := look.hands(ctx, news, news.before, func(was *device.Device) string {
-		return strconv.FormatBool(was != nil)
-	})
-	if err != nil {
-		return nil, err
-	}
-	one.By = listed(who.by)
+	one.By = listed(past.did(news.file, isThere).by)
 
 	return one, nil
 }
 
-// entered is a device that is there since a state, let in by who wrote its file, and what it is:
-// but by itself.
+// entered is a device that is there since a state, let in by who wrote its file, and each thing
+// that it says: but by itself.
 func (look *Look) entered(
 	ctx context.Context,
 	news *news,
 	from string,
 	now []byte,
 ) (*newcomer, error) {
-	who, err := look.hands(ctx, news, from, func(was *device.Device) string {
-		if was == nil {
-			return ""
-		}
-
-		return fmt.Sprint(was.Goes())
-	})
+	past, err := look.pastSince(ctx, news, from)
 	if err != nil {
 		return nil, err
 	}
-	if len(who.by) > 1 {
-		delete(who.by, device.Name(news.file))
+	lets := past.did(news.file, isThere).by
+	for field, value := range read(news.file, now).Goes() {
+		if value != "" {
+			maps.Copy(lets, past.did(news.file, says(field)).by)
+		}
 	}
+	itself := device.Name(news.file)
+	maps.DeleteFunc(lets, func(told string, _ bool) bool {
+		return len(lets) > 1 && (told == itself || strings.HasPrefix(told, itself+letIn))
+	})
 
-	return &newcomer{By: listed(who.by), From: from, In: true, Is: kind(now), Looks: told}, nil
+	return &newcomer{By: listed(lets), From: from, In: true, Is: kind(now), Looks: told}, nil
 }
 
 // changed is a device with another key, or another place, than in a state, or nothing.
@@ -198,6 +197,10 @@ func (look *Look) changed(
 	if len(fields) == 0 {
 		return nil, nil //nolint:nilnil // Nothing of it that others go by changed.
 	}
+	past, err := look.pastSince(ctx, news, from)
+	if err != nil {
+		return nil, err
+	}
 	one := &newcomer{
 		From: from, In: true, Is: kind(now), Looks: told, What: make(map[string]string),
 		Back: restores + from + inBoth + " " + notice.Typed(news.file) +
@@ -205,16 +208,7 @@ func (look *Look) changed(
 	}
 	others := make(map[string]bool)
 	for _, field := range fields {
-		who, err := look.hands(ctx, news, from, func(was *device.Device) string {
-			if was == nil {
-				return ""
-			}
-
-			return was.Goes()[field]
-		})
-		if err != nil {
-			return nil, err
-		}
+		who := past.did(news.file, says(field))
 		one.What[field] = listed(who.by)
 		maps.Copy(others, who.others)
 		if one.Is == "" && who.mayBe(device.Name(news.file)) {
@@ -226,27 +220,37 @@ func (look *Look) changed(
 	return one, nil
 }
 
-// hands is who made something of the file of a device what it is, since a state.
-func (look *Look) hands(
-	ctx context.Context,
-	news *news,
-	from string,
-	says func(was *device.Device) string,
-) (*hands, error) {
-	walk, err := look.History.Walk(ctx, news.next, "^"+from)
-	if err != nil {
-		return nil, err
+// pastSince is what the changes since a state did, read once.
+func (look *Look) pastSince(ctx context.Context, news *news, from string) (*past, error) {
+	if news.pasts[from] != nil {
+		return news.pasts[from], nil
 	}
-	changes := make([]string, len(walk))
-	for at, line := range walk {
-		changes[at] = line[0]
-	}
+	past, err := look.pastOf(ctx, from, news.next)
+	news.pasts[from] = past
 
-	return news.past.did(ctx, changes, news.file, says)
+	return past, err
 }
 
-// listed is each of some names, in their order.
+// isThere says whether a file holds a device.
+func isThere(one *device.Device) string { return strconv.FormatBool(one != nil) }
+
+// says is what a device says in a field, or nothing.
+func says(field string) func(one *device.Device) string {
+	return func(one *device.Device) string {
+		if one == nil {
+			return ""
+		}
+
+		return one.Goes()[field]
+	}
+}
+
+// listed is each of some names, in their order. A line names somebody, or says that it cannot.
 func listed(names map[string]bool) string {
+	if len(names) == 0 {
+		return stranger
+	}
+
 	return strings.Join(slices.Sorted(maps.Keys(names)), " and ")
 }
 
@@ -416,6 +420,9 @@ func (newcomer *newcomer) says(name string) string {
 	case newcomer.Is != "":
 		return who + " went out of your folder, put out by " + newcomer.By + ": nothing is left " +
 			"on it any more" + means + "type in the folder: " + newcomer.Back
+	case newcomer.Back == "":
+		return who + " went out of your folder, put out by " + newcomer.By + ". It had another " +
+			"key by then, so no line has it back: if you do not mean it, let it in again"
 	default:
 		return who + " went out of your folder, put out by " + newcomer.By + means + "do \"If It " +
 			"Was Not Lost\" of installer/README.md, which begins with this, in the folder: " +

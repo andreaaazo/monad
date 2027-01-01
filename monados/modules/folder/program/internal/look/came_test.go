@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -225,17 +226,136 @@ func TestWhoDidItIsNamedByTheGraph(t *testing.T) {
 		good := bed.Read(beds)
 		evil := strings.Replace(good, "{\n", "{\n  \"opens\": \"age1pq1evil\",\n", 1)
 		does(lap, good, evil).tells(desk, shared)
-		text, isQuote := desk.device(beds), what == "a quote"
+		text, isBoth := desk.device(beds), what == "a quote" || what == "a key of bed"
 		if !strings.HasPrefix(text, "Of bed this changed: opens, by the word of ") ||
-			strings.Contains(text, both) != isQuote || strings.Contains(text, one) == isQuote {
+			strings.Contains(text, both) != isBoth || strings.Contains(text, one) == isBoth {
 			t.Fatalf("%s: desk says %q", what, text)
 		}
-		if !isQuote {
+		if !isBoth {
 			desk.shell(text, "in the folder: ")
 		}
-		if desk.holds(beds, "evil") != isQuote {
+		if desk.holds(beds, "evil") != isBoth {
 			t.Fatalf("%s: the file of bed is\n%s", what, desk.Read(beds))
 		}
+	}
+}
+
+// TestAmongTooManyChangesAnyOneMayBe is a flood of changes, in which a server has another
+// address: each of the other devices may have done it.
+func TestAmongTooManyChangesAnyOneMayBe(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lap", "bed")
+	desk, lap := homes[0], homes[1]
+	identity := trial.New(t).Key
+	desk.fills(map[string]string{mail: carries("192.0.2.7", identity)})
+	lap.hears(desk)
+	desk.goes()
+	desk.unsays()
+	desk.one.Limits.Told = 2
+	for at := range 3 {
+		lap.slips(desk, map[string]string{mail: carries("192.0.2."+strconv.Itoa(at), identity)})
+	}
+	text := desk.device(mail)
+	if !strings.Contains(text, "address, by the word of one of more changes than "+
+		"you make in a day. ") ||
+		!strings.Contains(text, "it, one of bed, lap is in other hands, ") {
+		t.Fatalf("desk says %q", text)
+	}
+}
+
+// TestAJoinThatGoesBackIsNamed is lap, which joins what is now with an older change of desk, of
+// the same day, and so has the older address of a server again.
+func TestAJoinThatGoesBackIsNamed(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lap", "bed")
+	desk, lap, bed := homes[0], homes[1], homes[2]
+	identity := trial.New(t).Key
+	desk.fills(map[string]string{mail: carries("192.0.2.7", identity)})
+	bed.hears(desk)
+	bed.goes()
+	bed.unsays()
+	desk.goes()
+	desk.fills(map[string]string{mail: carries("192.0.2.8", identity)})
+	older := desk.Git("rev-parse", shared)
+	desk.goes()
+	desk.fills(map[string]string{mail: carries("192.0.2.9", identity)})
+	for _, home := range homes[1:] {
+		home.hears(desk)
+		home.goes()
+	}
+	text := bed.device(mail)
+	if !strings.Contains(text, "address, by the word of desk. ") {
+		t.Fatalf("before the join bed says %q", text)
+	}
+	lap.Write(mail, carries("192.0.2.8", identity))
+	lap.tells(bed, lap.signs(shared, older))
+	text = bed.device(mail)
+	if !bed.holds(mail, "192.0.2.8") ||
+		!strings.Contains(text, "address, by the word of desk and lap. ") {
+		t.Fatalf("bed says %q", text)
+	}
+}
+
+// TestAJoinWithAnOlderStateIsNamed is lap, which joins what is now with a state from before a day,
+// and so
+// has the older identity of a server again, and no bed.
+func TestAJoinWithAnOlderStateIsNamed(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lap", "bed")
+	desk, lap := homes[0], homes[1]
+	first, second := carries("192.0.2.7", trial.New(t).Key), carries("192.0.2.7", trial.New(t).Key)
+	beds := device.Place("bed")
+	before := desk.Git("log", "-1", "--diff-filter=A", "--format=%P", shared, "--", beds)
+	desk.fills(map[string]string{mail: first})
+	older := desk.Git("rev-parse", shared)
+	desk.goes()
+	desk.fills(map[string]string{mail: second})
+	lap.hears(desk)
+	lap.goes()
+	desk.unsays()
+	lap.Write(mail, first)
+	lap.Git("update-ref", shared, lap.signs(shared, older))
+	lap.tells(desk, shared)
+	text := desk.device(mail)
+	if desk.Read(mail) != first || !strings.Contains(text, "identity, by the word of lap. ") {
+		t.Fatalf("desk says %q", text)
+	}
+	lap.tells(desk, lap.without("bed", shared, before))
+	text = desk.device(beds)
+	if desk.is(beds) || !strings.HasPrefix(text, "bed went out of your folder, put out by lap. ") {
+		t.Fatalf("desk says %q", text)
+	}
+}
+
+// TestAGuestThatWentIsPutOutByNoLine is one that lap let in, that gave a server another address,
+// and that
+// went, all in one visit: lap alone can be put out.
+func TestAGuestThatWentIsPutOutByNoLine(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lap")
+	desk, lap := homes[0], homes[1]
+	identity := trial.New(t).Key
+	desk.fills(map[string]string{mail: carries("192.0.2.7", identity)})
+	lap.hears(desk)
+	desk.unsays()
+	guest := enter(t, trial.New(t), "cousin")
+	lap.commits(map[string]string{cousin: presents(t, guest.Key)})
+	guest.copies(lap)
+	guest.commits(map[string]string{mail: carries("192.0.2.8", identity)})
+	guest.Delete(cousin)
+	guest.name = "lap"
+	guest.slips(desk, nil)
+	text := desk.device(mail)
+	if !strings.Contains(text, "address, by the word of cousin (let in by lap). ") ||
+		!strings.Contains(
+			text,
+			"it, lap is in other hands, or a program there did it: type: sudo ",
+		) {
+		t.Fatalf("desk says %q", text)
 	}
 }
 
@@ -247,7 +367,7 @@ func TestAKeyOfItsOwnComesBackByNobody(t *testing.T) {
 
 	homes := house(t, "desk", "lap", "bed")
 	desk, lap, bed := homes[0], homes[1], homes[2]
-	own, first := device.Place("lap"), lap.Read(device.Place("lap"))
+	own := device.Place("lap")
 	bed.edits(person, "k4 = 4", "k4 = bed")
 	bed.goes()
 	lap.commits(map[string]string{person: strings.Replace(five, "k4 = 4", "k4 = lap", 1)})
@@ -269,15 +389,32 @@ func TestAKeyOfItsOwnComesBackByNobody(t *testing.T) {
 	desk.goes()
 	desk.puts(lap)
 	text := desk.device(own)
-	if !strings.HasPrefix(text, "lap went out of your folder, put out by desk. ") {
+	if !strings.HasPrefix(
+		text,
+		"lap went out of your folder, put out by "+
+			"desk. It had another key by then, so no line has it back: ",
+	) {
 		t.Fatalf("desk says %q", text)
 	}
+}
+
+// TestAMachineThatWentComesBackByItself is a PC that another put out: the line commits it alone,
+// beside an edit that the owner had staged.
+func TestAMachineThatWentComesBackByItself(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lap", "bed")
+	desk, lap := homes[0], homes[1]
+	own := device.Place("bed")
+	lap.Delete(own)
+	lap.slips(desk, nil)
+	text := desk.device(own)
 	desk.edits(person, "k1 = 1", "k1 = half")
 	desk.Git("add", "--all", "--force")
 	desk.shell(text, "in the folder: ")
 	files := desk.Git("show", "--name-only", "--format=", "HEAD")
-	if desk.Read(own) == first || files != own {
-		t.Fatalf("the line commits %q, and the file is\n%s", files, desk.Read(own))
+	if !desk.is(own) || files != own {
+		t.Fatalf("%s\ncommits %q", text, files)
 	}
 }
 
@@ -317,6 +454,24 @@ func disguises(t *testing.T) map[string]func(lap *home, good, evil string) *home
 	own, beds := device.Place("lap"), device.Place("bed")
 
 	return map[string]func(lap *home, good, evil string) *home{
+		"a key of bed": func(lap *home, _, evil string) *home {
+			next := enter(t, trial.New(t), "bed")
+			lap.commits(map[string]string{beds: presents(t, next.Key)})
+			next.copies(lap)
+			next.name = "lap"
+			next.commits(map[string]string{beds: evil})
+
+			return next
+		},
+		"an older state": func(lap *home, good, evil string) *home {
+			lap.commits(map[string]string{beds: evil})
+			older := lap.Git("rev-parse", shared)
+			lap.commits(map[string]string{beds: good})
+			lap.Write(beds, evil)
+			lap.Git("update-ref", shared, lap.signs(shared, older))
+
+			return lap
+		},
 		"another key": func(lap *home, _, evil string) *home {
 			first, next := lap.Read(own), enter(t, trial.New(t), "lap")
 			lap.commits(map[string]string{own: presents(t, next.Key)})

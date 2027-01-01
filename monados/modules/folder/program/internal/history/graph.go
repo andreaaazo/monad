@@ -881,6 +881,28 @@ func pairs(file string) (map[string]string, error) {
 	return kept, nil
 }
 
+// Under is the object of each plain file of a folder, in a state.
+func (history *History) Under(
+	ctx context.Context,
+	state, folder string,
+) (map[string]string, error) {
+	const object = 2
+
+	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", state, "--", folder)
+	if err != nil {
+		return nil, fmt.Errorf(unread, err)
+	}
+	held := make(map[string]string)
+	for _, entry := range split(listed) {
+		meta, file, _ := strings.Cut(entry, "\t")
+		if strings.HasPrefix(meta, "100") {
+			held[file] = strings.Fields(meta)[object]
+		}
+	}
+
+	return held, nil
+}
+
 // Version is a file of a state, or nil for none.
 func (history *History) Version(ctx context.Context, state, file string) ([]byte, error) {
 	files, err := history.Files(ctx, state)

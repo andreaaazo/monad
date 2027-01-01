@@ -365,7 +365,7 @@ func enter(t *testing.T, one *trial.Device, name string) *home {
 	return &home{Device: one, name: name, stand: stand, tb: t, one: &look.Look{
 		Folder: one.Folder, History: one.History(t, name, "git"), Host: name, Judge: stand,
 		Own:    device.Device{Signs: one.Key},
-		Limits: look.Limits{Hold: 50_000, Read: 10_000}, Run: t.TempDir(),
+		Limits: look.Limits{Hold: 50_000, Read: 10_000, Told: 5_000}, Run: t.TempDir(),
 		State: one.State,
 	}}
 }

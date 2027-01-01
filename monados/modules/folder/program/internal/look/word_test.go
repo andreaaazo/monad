@@ -302,8 +302,8 @@ func TestSaysWhatOfADeviceChanged(t *testing.T) {
 	}
 	said = bed.hears(desk)
 	if len(said) != 2 ||
-		!strings.Contains(said[0].Text, "this changed: address, by the word of desk and "+
-			"lap, identity, by the word of lap. ") ||
+		!strings.Contains(said[0].Text, "this changed: address, by the word of desk, "+
+			"identity, by the word of lap. ") ||
 		!strings.Contains(
 			said[0].Text,
 			"it, one of desk, lap is in other hands, or a program there ",

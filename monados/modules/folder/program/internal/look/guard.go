@@ -42,6 +42,8 @@ const (
 type Limits struct {
 	// Read is how many signatures one look reads, some 5 ms each: the next goes on from there.
 	Read int
+	// Told is how many changes since a state it reads to say who changed a device.
+	Told int
 	// Hold is how many changes of the devices that are in the folder may have, some 1.5 kB of
 	// memory each.
 	Hold int

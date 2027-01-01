@@ -910,7 +910,7 @@ func unseen(t *testing.T) *story {
 	return &story{device: owner, stand: stand, tb: t, one: &look.Look{
 		Folder: owner.Folder, History: owner.History(t, name, "git"), Host: name, Judge: stand,
 		Own:    device.Device{Meets: meets, Person: "alice", Signs: owner.Key},
-		Limits: look.Limits{Hold: 50_000, Read: 10_000}, Run: t.TempDir(),
+		Limits: look.Limits{Hold: 50_000, Read: 10_000, Told: 5_000}, Run: t.TempDir(),
 		State: owner.State,
 	}}
 }
