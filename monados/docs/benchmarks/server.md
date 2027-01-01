@@ -1,5 +1,7 @@
 # Server at rest benchmark
 
+Measured on 2027-01-01, at `b432b72be0e9`, on `AMD EPYC 9V74 80-Core Processor`.
+
 Written by `task bench:server`. A server of eight disks, installed and started
 as the first one will be, with no service, beside a NixOS of the same version
 with SSH alone, on one disk with no encryption and no copy. Both are virtual
@@ -12,14 +14,30 @@ though the kernel does not call them available. Both read the time from the
 processor, as a real machine does: the clock of the other tests is slow to
 read, and counts as work.
 
+Then a third machine enters both by SSH, with the same key: 20 times in
+turn for a command that does nothing, once the first 2 are left out,
+and after each of 3 restarts, trying until it is in. The server opens its
+disks by the key on its stick, so nobody is waited for, and asks for its
+address, which the plain one has fixed. What its firmware and its menu take is
+not counted: the plain one has neither. No limit holds these, nor how often a
+task ran: they are kept until their spread is known.
+
 ## At rest
 
 | Measure | Plain NixOS | monados |
 | --- | --- | --- |
-| Processor, of one core | 0.26 % | 0.40 % |
-| Memory in use | 225 MiB | 344 MiB |
+| Processor, of one core | 0.19 % | 0.26 % |
+| Memory in use | 226 MiB | 350 MiB |
+| Times a task ran | 2576 a minute | 3453 a minute |
 
-Versions: Linux 6.18.71, NixOS 27.05.20261228.c4761e9.
+## By SSH
+
+| Measure | Plain NixOS | monados |
+| --- | --- | --- |
+| A first command, from the start of the kernel | 9.45 s | 20 s |
+| A command, once warm | 142 ms | 258 ms |
+
+Versions: Linux 6.18.71, NixOS 27.05.20261229.0a961f2, machines 3a33e282ad02, measures 5035874ba7bb.
 
 ## History
 
@@ -35,6 +53,31 @@ A run out of a limit gets an entry too, when the one before is within them or
 when it differs, and no run is ever compared with it: each stands against the
 last one within the limits. A loss of speed within them is told to nobody:
 monadOS Compare measures one that is suspected.
+
+### 2027-01-01, `b432b72be0e9`
+
+Measured on `AMD EPYC 9V74 80-Core Processor` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+Ruler:
+
+- measures from `d3f26e472cdc` to `5035874ba7bb`
+- machines set to `3a33e282ad02`
+
+Settings:
+
+- `zramSwap.memoryMax` from `34359738368` to `17179869184`
+
+Versions:
+
+- NixOS from `27.05.20261228.c4761e9` to `27.05.20261229.0a961f2`
+
+New measures:
+
+- At rest: Times a task ran
+- By SSH: A first command, from the start of the kernel
+- By SSH: A command, once warm
+
+The ruler changed: nothing here is called better or worse.
 
 ### 2026-12-30, `d3f26e472cdc`
 
