@@ -166,6 +166,17 @@ in
     expected = [ "zstd -Xcompression-level 6" ];
   };
 
+  testAsksNoCacheForWhatItLacks = {
+    expr = lib.filter (lib.hasInfix "substitute") (
+      lib.splitString "\n" iso.config.environment.etc."nix/nix.conf".source.text
+    );
+    expected = [
+      "substitute = true"
+      "substituters = "
+      "trusted-substituters = "
+    ];
+  };
+
   testCarriesWhatMakesEachFileAndCheckOfTheHome = {
     expr =
       let
@@ -700,8 +711,8 @@ in
             "= \"no\"" = "Only after a `no` it takes the one of the server;";
             "flake update " =
               "if it then gives a command for `flake.lock`, type it before anything else.";
-            "may someone else have had a PC of yours" =
-              "whether someone else may have had a PC of yours since a day that it names.";
+            "Does someone else have a PC of yours, or may they have had one since" =
+              "whether someone else has a PC of yours, or may have had one since a day that it names.";
           };
           "modules/health/greeting.nix" = {
             "clock, space: no fault" =

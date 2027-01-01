@@ -14,7 +14,7 @@ let
 in
 {
   options.monad.boot = {
-    enable = lib.mkEnableOption "the start of the machine: GRUB, signed by keys of the machine kept under monad.persistence.root (so monad.persistence must be on), with one firmware entry monadOS, which finds Windows on another disk while Secure Boot is off, then Plymouth, which asks for the passphrase of the disk. On a server, by `server`, the same signed GRUB on each disk, with no Plymouth. On every machine, no account but root can hold back a switch";
+    enable = lib.mkEnableOption "the start of the machine: GRUB, signed by keys of the machine kept under monad.persistence.root (so monad.persistence must be on), with one firmware entry monadOS, which finds Windows on another disk while Secure Boot is off, then Plymouth, which asks for the passphrase of the disk. On a server, by `server`, the same signed GRUB on each disk, with no Plymouth. On every machine, no account but root can hold back a switch, and what a power cut or a full start partition left there, as `FSCK0000.REC`, is deleted before the next one";
     keys = lib.mkOption {
       type = types.pathWith {
         absolute = true;
