@@ -2,103 +2,68 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+//nolint:godoclint,maintidx // Names and fixtures are the specification.
 package main
 
 import (
+	"bytes"
 	"encoding/json"
-	"maps"
+	"io/fs"
 	"os"
-	"path/filepath"
-	"reflect"
+	"regexp"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/sets"
 )
 
-// written is each key that the layouts of Nix hold, after the name of the type that reads it.
-type written map[string]bool
-
 func TestReadsEachKeyOfTheLayoutThatNixWrites(t *testing.T) {
 	t.Parallel()
+
+	layouts := layoutsOfNix(t)
+	read := make([][]byte, 0, len(layouts))
+	for _, text := range layouts {
+		decoder, layout := json.NewDecoder(bytes.NewReader(text)), sets.Layout{}
+		decoder.DisallowUnknownFields()
+		if decodeErr := decoder.Decode(&layout); decodeErr != nil {
+			t.Errorf("Nix writes what the program does not read: %v in %s", decodeErr, text)
+		}
+		again, encodeErr := json.Marshal(layout)
+		if encodeErr != nil {
+			t.Fatal(encodeErr)
+		}
+		read = append(read, again)
+	}
+
+	key := regexp.MustCompile(`"\w+":`)
+	written := key.FindAllString(string(bytes.Join(layouts, nil)), -1)
+	for _, name := range key.FindAllString(string(bytes.Join(read, nil)), -1) {
+		if !slices.Contains(written, name) {
+			t.Errorf("no layout of Nix writes %s, which the program reads as empty", name)
+		}
+	}
+}
+
+func layoutsOfNix(t *testing.T) [][]byte {
+	t.Helper()
 
 	folder := os.Getenv("LAYOUTS")
 	if folder == "" {
 		t.Skip("LAYOUTS names no folder with the layouts of Nix: the build test-monad-disks does")
 	}
-	files, listErr := filepath.Glob(filepath.Join(folder, "*.json"))
+	files, listErr := fs.Glob(os.DirFS(folder), "*.json")
 	if listErr != nil || len(files) == 0 {
 		t.Fatalf("no layout in %s: %v", folder, listErr)
 	}
 
-	found := written{}
+	layouts := make([][]byte, 0, len(files))
 	for _, file := range files {
-		content, readErr := os.ReadFile(file)
+		text, readErr := fs.ReadFile(os.DirFS(folder), file)
 		if readErr != nil {
 			t.Fatal(readErr)
 		}
-		var layout any
-		if decodeErr := json.Unmarshal(content, &layout); decodeErr != nil {
-			t.Fatalf("%s: %v", file, decodeErr)
-		}
-		found.read(reflect.TypeFor[sets.Layout](), layout)
+		layouts = append(layouts, text)
 	}
 
-	known := written{}
-	known.declare(reflect.TypeFor[sets.Layout]())
-	if unread := found.beyond(known); len(unread) > 0 {
-		t.Errorf("Nix writes what the program does not read: %q", unread)
-	}
-	if missing := known.beyond(found); len(missing) > 0 {
-		t.Errorf("no layout of Nix writes what the program reads, as empty then: %q", missing)
-	}
-}
-
-func (found written) beyond(others written) []string {
-	return slices.DeleteFunc(slices.Sorted(maps.Keys(found)), func(key string) bool {
-		return others[key]
-	})
-}
-
-func (found written) declare(read reflect.Type) {
-	switch read.Kind() {
-	case reflect.Map, reflect.Slice:
-		found.declare(read.Elem())
-	case reflect.Struct:
-		for index := range read.NumField() {
-			field := read.Field(index)
-			if key := field.Tag.Get("json"); key != "" {
-				found[read.Name()+"."+key] = true
-				found.declare(field.Type)
-			}
-		}
-	default:
-	}
-}
-
-func (found written) read(into reflect.Type, value any) {
-	switch held := value.(type) {
-	case []any:
-		for _, one := range held {
-			found.read(into.Elem(), one)
-		}
-	case map[string]any:
-		if into.Kind() == reflect.Map {
-			for _, one := range held {
-				found.read(into.Elem(), one)
-			}
-
-			return
-		}
-		for key, one := range held {
-			found[into.Name()+"."+key] = true
-			for index := range into.NumField() {
-				if field := into.Field(index); strings.EqualFold(field.Tag.Get("json"), key) {
-					found.read(field.Type, one)
-				}
-			}
-		}
-	default:
-	}
+	return layouts
 }
