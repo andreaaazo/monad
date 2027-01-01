@@ -41,8 +41,8 @@ func TestPrepareCloudWritesTheFilesOfTheServerAndBuildsItsSystem(t *testing.T) {
 		"udevadm",
 		"nixos-facter",
 		readNix + "report: report",
-		"nix-instantiate",
-		"nixfmt",
+		readNix + writeExpression,
+		readNix + writtenText,
 		"nix eval --json --no-update-lock-file path:" + paths.Working +
 			"#nixosConfigurations.trial.config",
 		"nix build --no-link --print-out-paths /system.drv^out",
@@ -157,11 +157,11 @@ func TestPrepareCloudSaysWhatToRunAgain(t *testing.T) {
 	t.Parallel()
 
 	for program, step := range map[string]string{
-		"lsblk":        lookStep,
-		"nixos-facter": "write the hardware report",
-		"nixfmt":       "complete the host file",
-		"nix eval":     evaluateStep,
-		"nix build":    buildStep,
+		"lsblk":                   lookStep,
+		"nixos-facter":            "write the hardware report",
+		readNix + writeExpression: "complete the host file",
+		"nix eval":                evaluateStep,
+		"nix build":               buildStep,
 	} {
 		fake, human, paths := onPC(t)
 		fake.failing = program

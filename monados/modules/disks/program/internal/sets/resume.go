@@ -241,23 +241,14 @@ func (run *renewal) unwatched(ctx context.Context) error {
 }
 
 // Bars says what of the kernel keeps a replace that was cut from going on. It reads no disk and
-// starts no program, as it is asked each minute, for days while another disk is missing. Only a try
-// opens the new disk, so it bars none before that.
+// starts no program, as it is asked each minute, for days while another disk is missing.
 func (host *Host) Bars(layout *Layout) error {
 	machine := look(host.Files, host.Namer)
 	machine.layout = layout
 	kept := machine.takeover(layout)
-	if machine.failure != nil || !kept.goes() || !kept.Failed.IsZero() {
+	parts := machine.entering(layout, kept)
+	if parts == nil {
 		return nil
-	}
-	held, parts, unfit := machine.owner(layout, kept.New)
-	if unfit != nil {
-		return nil
-	}
-	for name := range held.Open {
-		if machine.opened[name] == "" {
-			return nil
-		}
 	}
 	if stayed := machine.stays(layout, kept.Old, kept.New); stayed != nil {
 		return stayed
@@ -267,7 +258,7 @@ func (host *Host) Bars(layout *Layout) error {
 		faults = append(faults, machine.unfilled(held)...)
 	}
 	if machine.failure == nil && len(faults) > 0 {
-		return refuse("%s:\n  %s", noReplace, strings.Join(faults, listed))
+		return refuse(because, noReplace, strings.Join(faults, listed))
 	}
 
 	if waits := machine.waiting(layout); waits != nil {
@@ -281,6 +272,25 @@ func (host *Host) Bars(layout *Layout) error {
 	return machine.unwilling(kept.Old, parts)
 }
 
+// entering gives the parts of the new disk of a replace that a start goes on with, once it is open,
+// and none when only a try says how it stands: that alone opens the disk, or ends with the reason.
+func (machine *server) entering(layout *Layout, kept *takeover) []*part {
+	if machine.failure != nil || !kept.goes() || !kept.Failed.IsZero() {
+		return nil
+	}
+	held, parts, unfit := machine.owner(layout, kept.New)
+	if unfit != nil {
+		return nil
+	}
+	for name := range held.Open {
+		if machine.opened[name] == "" {
+			return nil
+		}
+	}
+
+	return parts
+}
+
 // unwilling says why nobody but a person starts the data at rest of these parts.
 func (machine *server) unwilling(dead string, parts []*part) error {
 	var faults []string
@@ -290,7 +300,7 @@ func (machine *server) unwilling(dead string, parts []*part) error {
 		}
 	}
 	if machine.failure == nil && len(faults) > 0 {
-		return refuse("%s:\n  %s", noReplace, strings.Join(faults, listed))
+		return refuse(because, noReplace, strings.Join(faults, listed))
 	}
 
 	return machine.failure
