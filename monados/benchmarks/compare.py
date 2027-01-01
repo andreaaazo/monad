@@ -64,6 +64,13 @@ class Pair:
     builds: dict[Side, str]
     runs: dict[Side, Run]
     red: list[Side]
+    not_judged: list[Side]
+
+    def limits(self) -> str:
+        return ", ".join(
+            [f"{side} out of a limit" for side in self.red]
+            + [f"{side} not judged" for side in self.not_judged]
+        )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -178,8 +185,19 @@ def pair_in(folder: Path) -> Pair:
         elif past.is_file():
             runs[side] = measured(past)
             red.append(side)
+    speeds = {side: folder / f"{side}.json.speed" for side in SIDES}
     said = json.loads((folder / "pair.json").read_text(encoding="utf-8"))
-    return Pair(**said, runs=runs, red=red)
+    return Pair(
+        **said,
+        runs=runs,
+        red=red,
+        not_judged=[
+            side
+            for side, speed in speeds.items()
+            if speed.is_file()
+            and speed.read_text(encoding="utf-8").startswith("not-judged-")
+        ],
+    )
 
 
 def pairs_in(directory: Path) -> list[Pair]:
@@ -241,15 +259,32 @@ def rows(pairs: Sequence[Pair]) -> list[Row]:
     ]
 
 
+def missing_from(pairs: Sequence[Pair], measure: tuple[str, str, str]) -> str:
+    found = []
+    for side in SIDES:
+        numbers = [
+            str(pair.number)
+            for pair in pairs
+            if measure not in set(pair.runs[side].measures())
+        ]
+        if len(numbers) == len(pairs):
+            found.append(f"not in {side}")
+        elif numbers:
+            named = " and ".join(dict.fromkeys(numbers))
+            found.append(f"not in {side} of pair {named}")
+    return ", ".join(found) or "of another unit or direction"
+
+
 def not_compared(pairs: Sequence[Pair], compared: Sequence[Row]) -> list[str]:
     anywhere = {
-        place[:3]
+        measure
         for pair in pairs
         for run in pair.runs.values()
-        for place in places(run)
+        for measure in run.measures()
     }
     return [
-        f"{title}: {label}, {column}"
+        f"{title}: {label}, {column}: "
+        + missing_from(pairs, (title, label, column))
         for title, label, column in sorted(
             anywhere - {row.place[:3] for row in compared}
         )
@@ -267,7 +302,9 @@ def certainty(count: int, moved: int) -> str:
         f"The range holds the true median {1 - known[1]:.0%} of the times."
         " Inconclusive is not equal: it excludes only what is out of the range."
         f" By chance alone about {moved * known[1]:.1f} would look better or"
-        " worse."
+        " worse, often many together: trust the row that you chose before the"
+        " run. Any other is a lead for a second run, and one of the plain NixOS"
+        " a sign of noise, unless the change reaches it."
     )
 
 
@@ -279,6 +316,19 @@ def summary(pairs: Sequence[Pair], compared: Sequence[Row]) -> list[str]:
         certainty(len(pairs), len(compared) - counts["same"]),
         f"Pairs: {len(pairs)}. Measures: {said}.",
     ]
+    if any(pair.red for pair in pairs):
+        red = Counter(side for pair in pairs for side in pair.red)
+        lines.append(
+            f"Out of a limit: base {red['base']} of {len(pairs)}, head"
+            f" {red['head']} of {len(pairs)}. The base.log or head.log of the"
+            " pair says which, above its table."
+        )
+    first = Counter(pair.first for pair in pairs)
+    if abs(first["base"] - first["head"]) > 1:
+        lines.append(
+            f"The order is uneven: base went first in {first['base']} pairs"
+            f" and head in {first['head']}. A difference can come from it."
+        )
     if all(len(set(pair.builds.values())) == 1 for pair in pairs):
         lines.append(
             "Both commits build the same benchmark: any difference is noise."
@@ -288,11 +338,11 @@ def summary(pairs: Sequence[Pair], compared: Sequence[Row]) -> list[str]:
 
 def runs_table(pairs: Sequence[Pair]) -> list[str]:
     return [
-        "| Pair | First | Processor | Kernel | Out of its limits |",
+        "| Pair | First | Processor | Kernel | Limits |",
         "| --- | --- | --- | --- | --- |",
         *(
             f"| {pair.number} | {pair.first} | {pair.runs['base'].processor}"
-            f" | {pair.kernel} | {' and '.join(pair.red)} |"
+            f" | {pair.kernel} | {pair.limits()} |"
             for pair in pairs
         ),
         "",
@@ -322,10 +372,7 @@ def page(pairs: Sequence[Pair], asked: int) -> str:
             *bullets("Ruler", ruler),
             *bullets("Settings", settings_changes(base, head)),
             *bullets("Versions", versions),
-            *bullets(
-                "Not in every run, or not of one unit and direction",
-                not_compared(pairs, compared),
-            ),
+            *bullets("Not compared", not_compared(pairs, compared)),
             *bullets("Asked, and without the runs of both commits", lost),
             "| Measure | Where | Base | Head | Difference | Range | |",
             "| --- | --- | --- | --- | --- | --- | --- |",
