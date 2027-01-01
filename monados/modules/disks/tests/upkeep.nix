@@ -206,6 +206,11 @@
               slices = lib.genAttrs (lib.filter (lib.hasInfix "@") targets.timers.wants) (
                 timer: services.${template timer}.serviceConfig.Slice or null
               );
+              limits = lib.unique (
+                map (timer: services.${template timer}.startLimitIntervalSec) (
+                  lib.filter (lib.hasInfix "@") targets.timers.wants
+                )
+              );
             }
           )
           [
@@ -217,6 +222,7 @@
         map
           (timers: {
             atOnce = 1;
+            limits = [ 0 ];
             slices = lib.genAttrs timers (_: "${reads}.slice");
           })
           [
@@ -345,6 +351,7 @@
         [Unit]
         After=monad-disks-asked@%N.service
         Description=Read both copies of each block of %i
+        StartLimitIntervalSec=0
         Wants=monad-disks-asked@%N.service
         [Service]
         X-RestartIfChanged=false

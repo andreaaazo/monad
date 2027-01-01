@@ -49,6 +49,9 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 
+STARTS_PAST_THE_LIMIT = 6
+
+
 def cut(unit: str) -> str:
     return f" was cut: run sudo systemctl start --no-block {unit}"
 
@@ -126,8 +129,10 @@ def queue_a_check(machine: QemuMachine) -> None:
         f"stat --format=%Y /var/lib/systemd/timers/{stamp} | grep -qx 1",
         timeout=WAIT,
     )
+    again = f"systemctl start --no-block --job-mode=ignore-dependencies {unit}"
     machine.succeed(
-        f"systemctl list-jobs | grep '{unit} *start *waiting' >/dev/null"
+        *[again] * STARTS_PAST_THE_LIMIT,
+        f"systemctl list-jobs | grep '{unit} *start *waiting' >/dev/null",
     )
 
 

@@ -161,6 +161,7 @@ in
                 "${asked}%N.service"
                 "${reading}.service"
               ];
+              startLimitIntervalSec = 0;
               restartIfChanged = false;
               serviceConfig = inTurn // {
                 ExecStop = lib.mkForce "${lib.getExe (pkgs.callPackage ./cancel.nix { })} %f";
@@ -172,6 +173,7 @@ in
               description = "Read both copies of each block of %i";
               wants = [ "${asked}%N.service" ];
               after = [ "${asked}%N.service" ];
+              startLimitIntervalSec = 0;
               restartIfChanged = false;
               serviceConfig =
                 confined

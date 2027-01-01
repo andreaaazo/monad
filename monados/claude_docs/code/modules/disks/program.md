@@ -29,7 +29,8 @@ Go, in `program/`; `read-disks`: `read.md`; `look`: `look.md`;
     is added or a reboot (`raid1.c:2315`): the journal names the `dd` (trial).
   - `join` and `replace` refuse during one, and drop its date when they add a copy.
 - Timers elapse together; md sees none below dm-integrity (`md.c:2532`): a slice runs each alone;
-  `After=` waits for no scrub.
+  `After=` waits for no scrub. They have no limit of starts: systemd counts each try of one that
+  waits, and dropped the fifth of five short reads (`service_test_startable`, `service.c`, 262.2).
   - `monad-disks-asked@` dates the stamp 1970, the read, beginning, now: one waiting at a stop is
     asked again, one that crashes the machine not. Workaround: its path (`timer.c`).
   - One that hangs holds the others: told after 35 days.
