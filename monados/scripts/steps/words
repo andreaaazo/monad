@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
+source "${BASH_SOURCE[0]%/*}/../since.bash" || exit 69
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] [--since REF]
+
+Check that no test in virtual machines waits for a sentence that this work took
+away from monadOS since it left REF: one of four words or more, that the files of
+monadOS said then and no longer say. It starts no machine, and takes a second.
+A sentence wrong from its first day, or a shorter one, is not seen.
+
+Options:
+  --since REF  The branch or the commit to compare with [default: origin/main].
+  -h, --help   Show this help and exit.
+
+Exit status is 1 when a test waits for such a sentence, and 69 when git cannot
+compare.
+EOF
+}
+
+main() {
+  parse_since "$@"
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  readonly git_bin
+
+  find_base "${git_bin}"
+
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH; see https://mise.jdx.dev/getting-started.html'
+  readonly mise_bin
+
+  local python
+  python=$("${mise_bin}" -C "${MODULE_DIR}/../tools/checks" which python3) \
+    || die "${EX_UNAVAILABLE}" 'python3 is not installed: task bootstrap'
+  readonly python
+
+  "${python}" -I -B "${MODULE_DIR}/scripts/steps/words.py" "${git_bin}" "${MODULE_DIR}" "${base}" || exit 1
+}
+
+main "$@"

@@ -458,7 +458,7 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | CI job | Run | Usual fix |
 | --- | --- | --- |
 | Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task generate` in `armorer/` for its generated files, `task annotate` for a license, `git add` for an untracked file. `out of memory`: a limit in `monados/scripts/flake/check` |
-| Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | the title is edited on GitHub, and the checks run again. No signature: [Sign Your Commits](#sign-your-commits). "Lost, changed or moved": "A Result That Cannot Merge", below |
+| Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | the title is edited on GitHub, and the checks run again. No signature: [Sign Your Commits](#sign-your-commits). "Lost, changed or moved": "A Result That Cannot Merge", below. "Nothing says ... any more": `task steps:words` in `monados/` |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
 | Test (builds), in the CI workflow | `task test:unit:builds` | fix the program or the test that the log names last, by what its red means |
 | Test (Nix), in the CI workflow | `task test:unit:nix` | fix the code, or the test when the behaviour changed on purpose. `chrome-headless-shell` not found: `task bootstrap`; "shared libraries": install the one it names. `std::bad_alloc`: the piece of the Nix tests that the log names passed its limit of memory; build fewer machines at once in its tests |

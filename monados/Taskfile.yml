@@ -51,6 +51,7 @@ tasks:
     desc: Install the pinned tools
   check:
     cmds:
+      - task: steps:check
       - task: go:check
         vars:
           MODULE: "{{.INSTALLER}}"
@@ -67,7 +68,8 @@ tasks:
       - task: flake:check
       - task: secrets:check
     desc: >-
-      Check the Go code, docs/options.md, every host and who reads the secrets
+      Check the steps of the tests in a VM, the Go code, docs/options.md, every
+      host and who reads the secrets
   clocks:check:
     cmds:
       - "{{.SCRIPTS}}/clocks/check"
@@ -185,6 +187,16 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/secrets/check"
     desc: Check that no secret of a real person strayed in here
+  steps:check:
+    cmds:
+      - "{{.SCRIPTS}}/steps/check"
+    desc: Check the types of the steps of each test in a VM, without the VM
+  steps:words:
+    cmds:
+      - "{{.SCRIPTS}}/steps/words {{.CLI_ARGS}}"
+    desc: >-
+      Check that no test in a VM waits for a sentence that this work took away
+      since main, or another commit, e.g. task steps:words -- --since HEAD^
   test:
     cmds:
       - task: test:unit
@@ -238,6 +250,7 @@ tasks:
     cmds:
       - task: check
       - task: history:check
+      - task: steps:words
       - task: lock:check
       - task: test:unit
     desc: Run checks, history and lockfile checks and the unit tests

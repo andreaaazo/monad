@@ -15,8 +15,6 @@ SLICE = Path(__file__).resolve().parent / "slice"
 MODULE = Path(__file__).resolve().parents[2]
 CALL = re.compile(r"\b(\w+)\(")
 HEARS = re.compile(r"\.(last_lines|wait_for_console_text)\b")
-GIVEN = re.compile(r"/python\.nix \{ \} \[\s*(\.[^]]*)\]")
-PASTED = re.compile(r"\breadFile (\S+\.py)\b")
 RUN = re.compile(r"\b(testScript|passthru\.pieces)\b")
 READS_THE_DRIVER = re.compile(
     r"""(?:(?<!SSH = \(\n {4})["']|&&|;) ?(?:\w+=\S+ )*"""
@@ -37,11 +35,9 @@ JOBS = {
     ("monados-compare.yml", "Measure"): "pair",
 }
 FILES = sorted(MODULE.glob("**/vm-test/*.py"))
-OURS = {file.stem for file in MODULE.glob("**/*.py")}
-MAKERS = [
+LISTS = "".join(
     it.read_text(encoding="utf-8") for it in MODULE.glob("flake-modules/*.nix")
-]
-LISTS = "".join(MAKERS)
+)
 TESTS = [
     str(test.relative_to(MODULE))
     for test in MODULE.glob("**/vm-test/*.nix")
@@ -192,36 +188,6 @@ def left_on(code: ast.AST) -> set[str]:
     return created & started
 
 
-def imported(code: ast.AST) -> set[str]:
-    names = set()
-    for node in ast.walk(code):
-        match node:
-            case ast.Import(names=found):
-                names |= {it.name for it in found}
-            case ast.ImportFrom(module=str(name)):
-                names.add(name)
-    return names
-
-
-def left_out(test: Path, given: str) -> set[str]:
-    pasted = PASTED.findall(test.read_text(encoding="utf-8"))
-    asks = [
-        imported(ast.parse((test.parent / name).read_text(encoding="utf-8")))
-        for name in (*given.split(), *pasted)
-    ]
-    lists = [
-        *(
-            files
-            for maker in MAKERS
-            if f"../{test.relative_to(MODULE)}" in maker
-            for files in GIVEN.findall(maker)
-        ),
-        given,
-    ]
-    held = {Path(name).stem for name in " ".join(lists).split()}
-    return (OURS & set().union(*asks)) - held
-
-
 def log(took: str, limit: str) -> str:
     return (
         f"\x1b[2m[0.00s]\x1b[0m Test will time out and terminate in {limit}.0"
@@ -237,17 +203,6 @@ def log(took: str, limit: str) -> str:
 
 
 class EachStepRuns(unittest.TestCase):
-    def test_a_driver_is_given_each_module_that_its_own_import(self) -> None:
-        lists = [
-            (test, given)
-            for test in sorted(MODULE.glob("**/*.nix"))
-            for given in GIVEN.findall(test.read_text(encoding="utf-8"))
-        ]
-        self.assertTrue(lists)
-        for test, given in lists:
-            with self.subTest(file=str(test.relative_to(MODULE))):
-                self.assertEqual(left_out(test, given), set())
-
     def test_the_script_of_a_test_reaches_each_step(self) -> None:
         self.assertTrue(FILES)
         for file in FILES:

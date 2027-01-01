@@ -101,6 +101,9 @@ jobs:
       - name: Check that the histories of the benchmarks lose no entry
         run: task history:check -- --since HEAD^
         working-directory: monados
+      - name: Check that no test in a machine waits for what is no longer said
+        run: task steps:words -- --since HEAD^
+        working-directory: monados
     timeout-minutes: 15
   gate:
     if: ${{ always() }}
