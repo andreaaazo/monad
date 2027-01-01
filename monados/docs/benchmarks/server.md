@@ -36,6 +36,38 @@ when it differs, and no run is ever compared with it: each stands against the
 last one within the limits. A loss of speed within them is told to nobody:
 monadOS Compare measures one that is suspected.
 
+### 2027-01-01, `c2b199a6431c`, out of a limit
+
+Limits passed:
+
+- plain NixOS itself works 0.55% of one core, past 0.5%: this runner is too slow to judge the processor, run the job again
+- at rest the processor works 0.77% of one core, and 0.55% on plain NixOS
+
+Measured on `Intel(R) Xeon(R) 6973P-C` and not on `AMD EPYC 7763 64-Core Processor`: the speeds are not compared.
+
+Ruler:
+
+- measures from `d3f26e472cdc` to `1357d1d5e67f`
+- machines set to `aec61ea57e77`
+
+Settings:
+
+- `zramSwap.memoryMax` from `34359738368` to `17179869184`
+
+Versions:
+
+- NixOS from `27.05.20261228.c4761e9` to `27.05.20261229.0a961f2`
+
+New measures:
+
+- At rest: Times a task ran
+- By SSH: A first command, from the start of the kernel
+- By SSH: A command, once warm
+
+The ruler changed: nothing here is called better or worse.
+
+No result moved clearly.
+
 ### 2026-12-30, `d3f26e472cdc`
 
 Measured on `AMD EPYC 7763 64-Core Processor` and not on `AMD EPYC 9V74 80-Core Processor`: the speeds are not compared.
