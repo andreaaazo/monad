@@ -7,6 +7,7 @@
   machine,
   onEachRole,
   packages,
+  workstation,
   ...
 }:
 let
@@ -474,6 +475,50 @@ in
         mounts = [ ];
         network = null;
         password = "/persist/passwords/alice";
+      };
+    };
+  };
+
+  testKnowsEachDiskOfEachRoleByAPartition = {
+    expr =
+      let
+        source = builtins.readFile ./internal/machine/machine.go;
+        labels =
+          name:
+          lib.replaceStrings [ "\\d" ] [ "[0-9]" ] (
+            lib.head (lib.match ".*\t${name} += `([^`]+)`\n.*" source)
+          );
+        known =
+          config:
+          let
+            pattern = labels (
+              if config.monad.host.role ? cloud then "cloudLabel" else "homeLabels"
+            );
+          in
+          lib.mapAttrs (
+            _: disk:
+            lib.filter (label: lib.match pattern label != null) (
+              lib.mapAttrsToList (_: part: part.label) disk.content.partitions
+            )
+          ) config.disko.devices.disk;
+        pair = workstation {
+          disks.bulk = {
+            device = "/dev/disk/by-id/ata-example";
+            holds = [ "data" ];
+            type = "hdd";
+          };
+        };
+      in
+      onEachRole known // { workstation = known (machine { host = pair; }).config; };
+    expected = {
+      cloud.main = [ "monad-part2" ];
+      server = {
+        disk-0 = [ "system-0" ];
+        disk-1 = [ "system-1" ];
+      };
+      workstation = {
+        bulk = [ "disk-bulk-bulk" ];
+        main = [ "disk-main-system" ];
       };
     };
   };
