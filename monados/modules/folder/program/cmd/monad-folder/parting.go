@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/data"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
@@ -51,11 +52,13 @@ type parting struct {
 	Keys []string `json:"keys"`
 	// Went are the keys that are no more since that change.
 	Went []string `json:"went"`
-	// Gave are the files that the device changed and that stay.
-	Gave []string `json:"gave"`
+	// Before is the folder before the day that was asked, or none that this machine knows.
+	Before string `json:"before"`
+	// Changed are the files that are no more as they were then, but by the change of the exit.
+	Changed []string `json:"changed"`
 	// Begun says whether the folder has a history.
 	Begun bool `json:"begun"`
-	// Wrote says whether the device signed changes: each server gave it a door for them.
+	// Wrote says whether the device could ever sign changes: each server gave it a door for them.
 	Wrote bool `json:"wrote"`
 }
 
@@ -63,6 +66,8 @@ type parting struct {
 type leaving struct {
 	Name string   `json:"name"`
 	Keys []string `json:"keys"`
+	// Since is when someone else may have had it, in seconds, or none to ask nothing of then.
+	Since int64 `json:"since"`
 }
 
 // reader is a file of secrets that a key of no reader still opens.
@@ -201,8 +206,8 @@ func (state *state) parts(ctx context.Context, name string) (*parting, error) {
 	if err == nil {
 		err = state.machines(ctx, name, found)
 	}
-	if err == nil {
-		found.Gave, err = state.Wrote(ctx, name)
+	if err == nil && !found.Wrote {
+		found.Wrote, err = state.Wrote(ctx, name)
 	}
 
 	return found, err
@@ -217,11 +222,6 @@ func (state *state) past(ctx context.Context, name string, found *parting) error
 	before := *state
 	before.of = change + "~1"
 	found.Change = change
-	file, err := state.History.Content(ctx, before.of, device.Place(name))
-	if err != nil {
-		return err
-	}
-	found.Wrote = device.Kind(file) == device.Writes
 	found.Went, err = before.keys(ctx)
 	found.Went = slices.DeleteFunc(found.Went, func(key string) bool {
 		return slices.Contains(found.Keys, key)
@@ -287,6 +287,12 @@ func leaves(ctx context.Context, given *settings) error {
 			return err
 		}
 		found.Begun = begun
+		if begun && word.Since != 0 {
+			found.Before, found.Changed, err = state.Since(ctx, time.Unix(word.Since, 0), word.Name)
+		}
+		if err != nil {
+			return err
+		}
 
 		return json.NewEncoder(os.Stdout).Encode(found)
 	})
