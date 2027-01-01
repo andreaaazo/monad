@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
+source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
+
+readonly CLOCKS=modules/network/clocks.json
+readonly -a RESOLVERS=(
+  '9.9.9.9 dns.quad9.net'
+  '1.1.1.1 cloudflare-dns.com'
+)
+
+readonly ROUNDS=3
+readonly PAUSE=30
+readonly PATIENCE=5
+
+readonly HEADER=$';; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: ([A-Z0-9]+), '
+
+# shellcheck disable=SC2016 # A program of jq, whose $ names are its own.
+readonly LISTED='to_entries[] | .key as $name | .value | arrays // error("\($name) has no list")
+  | .[] | "\($name) \(if contains(":") then "AAAA" else "A" end) \(.)"'
+
+usage() {
+  cat <<EOT
+Usage: ${PROGRAM_NAME} [-h | --help]
+
+Check that each address of ${CLOCKS}, by which a machine
+that lost its clock finds the time servers, is still one that the DNS gives for
+its name. An address that the DNS gives and the file does not have is no fault, nor is
+a name with no address there.
+
+It asks ${RESOLVERS[0]#* } over HTTPS, never the resolver of this machine: that of
+monadOS answers with the addresses of this very file. Where that gives no answer, or
+not the address, it asks ${RESOLVERS[1]#* }: an address is gone only when
+both say so, since one can filter a name. It asks up to ${ROUNDS} times, ${PAUSE} seconds apart. It
+changes nothing: a person reads a new address before it enters the file.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 1 when the DNS no longer gives an address, 69 when an answer did
+not come, which says nothing of its address, and 78 when the file holds none.
+EOT
+}
+
+ask() {
+  local -r resolver=${1}
+  local -r name=${2}
+  local -r kind=${3}
+
+  local said
+  said=$(timeout "$((PATIENCE + 1))" "${dig}" -r "@${resolver% *}" +https +tls-ca "+tls-hostname=${resolver#* }" \
+    +tries=1 "+time=${PATIENCE}" +noall +comments +answer -t "${kind}" -q "${name}" 2>&1) || true
+
+  given=''
+  if [[ ! ${said} =~ ^${HEADER} ]]; then
+    status=${said%%$'\n'*}
+    status=${status:-it stopped answering}
+    return
+  fi
+  status=${BASH_REMATCH[1]}
+
+  local found address
+  while read -r _ _ _ found address; do
+    [[ ${found} != "${kind}" || ! ${address} =~ ^[0-9a-f.:]+$ ]] || given+=" ${address}"
+  done <<<"${said}"
+}
+
+main() {
+  take_no_argument "$@"
+
+  use_pinned 'jq^bin' "path:${MODULE_DIR}"
+  local -r jq=${pinned}/bin/jq
+  use_pinned 'bind^dnsutils' "path:${MODULE_DIR}"
+  local -r dig=${pinned}/bin/dig
+
+  local listed
+  listed=$("${jq}" --raw-output "${LISTED}" -- "${MODULE_DIR}/${CLOCKS}") \
+    || die "${EX_CONFIG}" "cannot read the addresses of: ${CLOCKS}"
+  readonly listed
+  [[ -n ${listed} ]] || die "${EX_CONFIG}" "no address to check in: ${CLOCKS}"
+
+  local -a waiting left
+  mapfile -t waiting <<<"${listed}"
+
+  local -A denied=()
+  local round resolver line name kind address status given gone=false
+  for ((round = 1; round <= ROUNDS; round++)); do
+    ((round == 1)) || sleep "${PAUSE}"
+    for resolver in "${RESOLVERS[@]}"; do
+      left=()
+      for line in "${waiting[@]}"; do
+        read -r name kind address <<<"${line}"
+        ask "${resolver}" "${name}" "${kind}"
+        case ${status} in
+          NOERROR | NXDOMAIN)
+            [[ "${given} " != *" ${address} "* ]] || continue
+            if [[ ${denied[${line}]:-${resolver}} != "${resolver}" ]]; then
+              gone=true
+              printf '%s: error: %s is no longer an address of %s: the DNS gives%s. Write in %s one that passes: openssl s_client -connect ADDRESS:4460 -servername %s -verify_hostname %s -verify_return_error -alpn ntske/1 -brief </dev/null\n' \
+                "${PROGRAM_NAME}" "${address}" "${name}" "${given:- none}" "${CLOCKS}" "${name}" "${name}" >&2
+              continue
+            fi
+            denied[${line}]=${resolver}
+            ;;
+
+          *)
+            printf '%s: try %d of %d: no answer from %s for %s %s: %s\n' \
+              "${PROGRAM_NAME}" "${round}" "${ROUNDS}" "${resolver#* }" "${name}" "${kind}" "${status}" >&2
+            ;;
+        esac
+        left+=("${line}")
+      done
+      waiting=("${left[@]}")
+      ((${#waiting[@]} > 0)) || break 2
+    done
+  done
+
+  local said
+  for line in "${waiting[@]}"; do
+    read -r name kind address <<<"${line}"
+    said=''
+    [[ -z ${denied[${line}]:-} ]] || said=" but from ${denied[${line}]#* }, which does not give it"
+    printf '%s: error: no answer for %s in %d tries%s, so whether %s is still its address is not known: leave the file as it is, and ask again later\n' \
+      "${PROGRAM_NAME}" "${name}" "${ROUNDS}" "${said}" "${address}" >&2
+  done
+
+  [[ ${gone} == false ]] || exit 1
+  ((${#waiting[@]} == 0)) || exit "${EX_UNAVAILABLE}"
+  printf 'The DNS still gives each address of %s for its name.\n' "${CLOCKS}"
+}
+
+main "$@"
