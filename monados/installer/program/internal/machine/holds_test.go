@@ -185,10 +185,29 @@ func TestReadAsksTheTableForATypeThatLinuxDoesNotGive(t *testing.T) {
 		if readErr != nil || !slices.Equal(setsIn(facts.Disks[0].Details), test.want) {
 			t.Errorf("of %s with %q, Read() = %+v, %v", test.held, test.types, facts, readErr)
 		}
-		machine.failing = "partx"
-		_, readErr = Read(t.Context(), machine, files(nil), isoLabel)
-		if !strings.Contains(fmt.Sprint(readErr), "ask the table of sda: ") {
-			t.Errorf("of %s with no answer, Read() = %v", test.held, readErr)
+	}
+}
+
+func TestReadGoesOnWhenTheTableOfADiskDoesNotRead(t *testing.T) {
+	t.Parallel()
+
+	const windows = "dynamic disk of Windows"
+	for held, want := range map[string]struct {
+		holds string
+		sets  []string
+	}{
+		"":                                  {holds: windows, sets: []string{windows + " "}},
+		`, "fstype": "ntfs"`:                {holds: windows, sets: []string{windows + " "}},
+		`, "fstype": "btrfs", "uuid": "B1"`: {holds: "btrfs", sets: []string{"btrfs B1"}},
+		`, "fstype": "crypto_LUKS"`:         {holds: "locked files"},
+		`, "fstype": "DM_integrity"`:        {holds: "locked files"},
+	} {
+		machine := listed(`"children": [{"type": "part", "pttype": "dos"` + held + `}]`)
+		machine.types, machine.failing = "0x42\n", "partx"
+		facts, readErr := Read(t.Context(), machine, files(nil), isoLabel)
+		if readErr != nil || !slices.Equal(facts.Disks[0].Holds, []string{want.holds}) ||
+			!slices.Equal(setsIn(facts.Disks[0].Details), want.sets) {
+			t.Errorf("of %q, Read() = %+v, %v, want %+v", held, facts, readErr, want)
 		}
 	}
 }

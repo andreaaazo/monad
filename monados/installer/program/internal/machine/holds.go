@@ -117,12 +117,11 @@ func hasVolume(candidate *device) bool {
 
 // askTypes asks the table of a disk for the type of the partitions that Linux gives none: of a
 // dynamic disk it takes them from the database of Windows, and it cuts one that the disk has no
-// room for.
-func askTypes(ctx context.Context, programs Reader, listed []*device) error {
+// room for. Where the table does not read, each that nothing else tells may be of Windows: a disk
+// that stays stops nothing.
+func askTypes(ctx context.Context, programs Reader, listed []*device) {
 	for _, candidate := range listed {
-		untyped := slices.DeleteFunc(slices.Clone(candidate.Children), func(child *device) bool {
-			return child.Type != "part" || textOf(child.Table) != "dos" || textOf(child.Kind) != ""
-		})
+		untyped := slices.DeleteFunc(slices.Clone(candidate.Children), isTyped)
 		if len(untyped) == 0 {
 			continue
 		}
@@ -130,19 +129,14 @@ func askTypes(ctx context.Context, programs Reader, listed []*device) error {
 			ctx, "", "partx", "--show", "--noheadings", columnsFlag, "TYPE",
 			devices+candidate.Name,
 		)
-		if runErr != nil {
-			return fmt.Errorf("ask the table of %s: %w", candidate.Name, runErr)
-		}
 		kind := typeOfDynamic
-		if !slices.Contains(strings.Fields(string(printed)), kind) {
-			continue
-		}
+		isDynamic := slices.Contains(strings.Fields(string(printed)), kind)
 		for _, child := range untyped {
-			child.Kind = &kind
+			if isDynamic || runErr != nil && isUntold(child) {
+				child.Kind = &kind
+			}
 		}
 	}
-
-	return nil
 }
 
 // formatOf tells the disks that Windows joins by the type of their partitions, as nothing else here
@@ -162,7 +156,7 @@ func formatOf(candidate *device) string {
 func heldBy(candidate *device) []string {
 	var held []string
 	format := formatOf(candidate)
-	if format == "crypto_LUKS" || format == "DM_integrity" {
+	if isLocked(format) {
 		format = lockedFiles
 	}
 	if format != "" {
@@ -188,6 +182,22 @@ func builtOn(candidate *device) []string {
 
 	return built
 }
+
+// isTyped says that nothing is to ask of a device: it has a type, or is no partition of a table of
+// BIOS.
+func isTyped(candidate *device) bool {
+	return candidate.Type != "part" || textOf(candidate.Table) != "dos" ||
+		textOf(candidate.Kind) != ""
+}
+
+// isUntold says that the format of a device tells no set, nor that it may hide one.
+func isUntold(candidate *device) bool {
+	format := textOf(candidate.Format)
+
+	return kindOfSet(format) == "" && !isLocked(format)
+}
+
+func isLocked(format string) bool { return format == "crypto_LUKS" || format == "DM_integrity" }
 
 // kindOfSet is the name that a person knows of a format that spreads its files over disks, and
 // empty for any other format.

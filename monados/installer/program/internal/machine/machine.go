@@ -537,7 +537,9 @@ func listDevices(ctx context.Context, programs Reader) ([]*device, error) {
 		return nil, fmt.Errorf("read the list of the disks: %w", decodeErr)
 	}
 
-	return listed.Devices, askTypes(ctx, programs, listed.Devices)
+	askTypes(ctx, programs, listed.Devices)
+
+	return listed.Devices, nil
 }
 
 func readDisks(

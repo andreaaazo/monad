@@ -22,6 +22,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   table of BIOS the kernel takes the partitions of a dynamic disk from the database of Windows
   (`LDM_PARTITION`), and `lsblk` gives them no type: `partx` reads the table itself (`askTypes`; trial,
   the images of libldm). One that the kernel cuts, on a disk smaller than its table says, has none too.
+  Where the table does not read, each that nothing else tells counts as of Windows: a disk that stays stops nothing.
 - A volume of LVM is found in `pvs` by its UUID, which a whole copy has too: LVM names one of the two.
   `scan_lvs` names that of a virtual machine, in a logical volume. One that `pvs` does not name stops
   the installer.
