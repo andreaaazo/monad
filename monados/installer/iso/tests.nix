@@ -307,6 +307,25 @@ in
         ];
   };
 
+  testCarriesNoCompilerAmongItsBuildTools = {
+    expr =
+      let
+        inherit (reference) pkgs;
+        tools = import ./closure.nix {
+          inherit lib pkgs;
+          sources = [ ];
+        } [ ];
+      in
+      lib.intersectLists (map toString tools) (
+        map toString [
+          pkgs.makeBinaryWrapper
+          pkgs.stdenv
+          pkgs.stdenv.cc
+        ]
+      );
+    expected = [ ];
+  };
+
   testCarriesNoInputsThatForgetWhatTheyName = {
     expr = map (input: input.name) (
       lib.filter (input: input.unsafeDiscardReferences.out or false) carriedInputs
