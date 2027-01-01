@@ -449,6 +449,11 @@ in
       "the key of host alpha is the one of the VM test, whose private half is in the repo"
       { hosts.alpha = host (lib.trim (builtins.readFile ./vm-test/key.pub)) [ ]; };
 
+  testRefusesTheKeyOfTheVmTestInAnOwner =
+    refusal
+      "the key of person alpha is the one of the VM test, whose private half is in the repo"
+      { people.alpha = person ./vm-test/key.pub [ ]; };
+
   testRefusesAnOwnerThatIsNotPostQuantum = refusal "^${notOneKey}" {
     people.alpha = person (stored "owner.pub" "age1pqowner\n") [ ];
   };
@@ -490,6 +495,8 @@ in
   testRefusesAnEmptyKeyOfAMachine = refusesAsKey "";
 
   testRefusesAKeyOfAMachineOfAnotherKind = refusesAsKey "age1trial\n";
+
+  testRefusesACapitalInTheKeyOfAMachine = refusesAsKey "age1pq1triaL\n";
 
   testLeavesTheKeyThatDoesNotReadToItsOwnMachine = {
     expr =

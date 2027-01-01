@@ -389,6 +389,7 @@ func TestRepairNamesNoKeyWhenTheServerHoldsNoneThatReads(t *testing.T) {
 		"it prints nothing":    "\n",
 		"it is of two keys":    ofTheServer + ofTheServer,
 		"it is of other kind":  "age1trial\n",
+		"it has a capital":     "age1pq1triaL\n",
 		"a word stands beside": "age1pq1trial desk\n",
 		"its end is missing":   "age1pq1trial",
 		"it is another half":   other + "\n",
