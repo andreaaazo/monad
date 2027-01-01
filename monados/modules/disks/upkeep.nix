@@ -150,6 +150,8 @@ in
               restartIfChanged = false;
               serviceConfig = confined // {
                 ExecStart = "${lib.getExe' program "monad-disks"} check-array %i";
+                BindPaths = [ "/dev/mapper/control" ];
+                DeviceAllow = [ "/dev/mapper/control rw" ];
                 KillMode = "mixed";
                 PrivateDevices = true;
                 RestrictAddressFamilies = "none";

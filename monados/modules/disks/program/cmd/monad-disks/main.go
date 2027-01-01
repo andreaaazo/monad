@@ -126,7 +126,10 @@ degraded, on one disk and then on the other: once they are together, files of bo
 
 Under each set it says when the monthly scrub of its btrfs last read every block, and, on
 md, when the monthly check last read both copies of each. Where they differed, a bad copy was
-written again from the good one. Two good copies stay as they are, as in free space.
+written again from the good one. Two good copies stay as they are, as in free space. A disk that
+gave a program a block that did not read, or either of them one that was not as it was written, is
+named beside the set, whole all the same, until a full check meets no more. One that the check
+alone could not read at all is only counted there.
 
 keep takes a disk in use, and erases for good what is set aside of the sets where it works, the
 system or the fast data: md copies the disks in use over it. What else is on that disk stays. To
@@ -542,7 +545,7 @@ func status(
 
 	lines := make([]string, 0, len(found))
 	for _, set := range found {
-		verdict := set.Name + ": whole"
+		verdict := set.Name + ": whole" + set.Remark
 		if len(set.Faults) > 0 {
 			code, verdict = exitNotWhole, set.Name+": not whole"
 		} else if code == exitWhole && !set.Fresh {

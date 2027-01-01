@@ -10,19 +10,33 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"path"
+	"slices"
+	"strconv"
+	"strings"
 	"time"
 )
 
 const (
-	endless = "4611686018427387904"
-	syncEnd = "sync_max"
+	endless   = "4611686018427387904"
+	syncEnd   = "sync_max"
+	unmatched = 3
 )
 
 var (
-	errAsleep = errors.New("the array does not run")
-	errUnread = errors.New("the check was cut before it read every block")
+	errAsleep    = errors.New("the array does not run")
+	errUncounted = errors.New("dm-integrity does not say how many blocks did not match")
+	errUnread    = errors.New("the check was cut before it read every block")
 )
+
+// tally is what one leg met: the blocks that md wrote again after a read, and those that
+// dm-integrity refused since it opened, which md does not count when a check meets them.
+type tally struct {
+	entry     string
+	errors    int
+	unmatched int
+}
 
 // CheckArray reads every block of a mirrored array on each of its disks, and keeps when it
 // did, or that it was cut. It waits for what the array is doing.
@@ -32,15 +46,47 @@ func (host *Host) CheckArray(ctx context.Context, layout *Layout, array string) 
 		return refuse("%s is not a mirrored array of this server", array)
 	}
 	machine, folder := look(host.Files, host.Namer), path.Join(arrays, array, "md")
-	sweepErr := host.sweep(ctx, machine, folder)
-	met := machine.count(machine.value(folder, "mismatch_cnt"))
-	if cutErr := cmp.Or(sweepErr, machine.failure); cutErr != nil {
-		return host.cut(context.WithoutCancel(ctx), machine, set.Check, cutErr)
+	before, checkErr := map[string]tally(nil), machine.rested(ctx, folder)
+	if checkErr == nil {
+		before, checkErr = host.tallies(ctx, machine, set)
+	}
+	if checkErr == nil {
+		checkErr = host.sweep(ctx, machine, folder)
+	}
+	after, countErr := before, error(nil)
+	if before != nil {
+		after, countErr = host.tallies(context.WithoutCancel(ctx), machine, set)
+	}
+	met := grown(before, after)
+	differ := machine.count(machine.value(folder, "mismatch_cnt"))
+	if cutErr := cmp.Or(checkErr, countErr, machine.failure); cutErr != nil {
+		return host.cut(context.WithoutCancel(ctx), machine, set.Check, cutErr, met...)
+	}
+	if keepErr := host.keep(ctx, set.Check, &result{
+		Full: host.Now().UTC(), Cut: time.Time{}, Met: met, Mismatches: differ, Lost: false, Keys: 0,
+	}); keepErr != nil {
+		return keepErr
 	}
 
-	return host.keep(ctx, set.Check, &result{
-		Full: host.Now().UTC(), Cut: time.Time{}, Mismatches: met, Lost: false,
-	})
+	return host.forgive(ctx, folder, before, after)
+}
+
+// forgive takes from each leg the errors that it had before a full check, and leaves those since.
+func (host *Host) forgive(
+	ctx context.Context, folder string, before, after map[string]tally,
+) error {
+	for _, leg := range slices.Sorted(maps.Keys(before)) {
+		had := before[leg]
+		if had.errors == 0 {
+			continue
+		}
+		left := strconv.Itoa(max(0, after[leg].errors-had.errors))
+		if orderErr := host.order(ctx, folder, had.entry, left); orderErr != nil {
+			return orderErr
+		}
+	}
+
+	return nil
 }
 
 func (host *Host) order(ctx context.Context, folder, name, value string) error {
@@ -62,9 +108,6 @@ func (host *Host) scan(ctx context.Context, machine *server, folder string) erro
 }
 
 func (host *Host) sweep(ctx context.Context, machine *server, folder string) error {
-	if restErr := machine.rested(ctx, folder); restErr != nil {
-		return restErr
-	}
 	scanErr := host.scan(ctx, machine, folder)
 	if scanErr != nil && machine.value(folder, syncAction) == checking {
 		stopErr := host.order(context.WithoutCancel(ctx), folder, syncAction, idle)
@@ -79,6 +122,45 @@ func (host *Host) sweep(ctx context.Context, machine *server, folder string) err
 	}
 
 	return scanErr
+}
+
+func (host *Host) tallies(
+	ctx context.Context, machine *server, set *declared,
+) (map[string]tally, error) {
+	legs := make(map[string]tally)
+	for _, held := range slices.Concat(set.Members, set.Spares) {
+		if !machine.serves(set.Array, held.Name) {
+			continue
+		}
+		said, askErr := host.Read(ctx, "", mapper, "status", held.Name)
+		if askErr != nil {
+			return nil, askErr
+		}
+		words := strings.Fields(said)
+		if len(words) <= unmatched {
+			return nil, fmt.Errorf("%w: %s", errUncounted, held.Name)
+		}
+		entry := path.Join(path.Base(machine.entry(set.Array, held.Name)), errorsFile)
+		legs[held.on()] = tally{
+			entry:     entry,
+			errors:    machine.errors(set.Array, held),
+			unmatched: machine.count(words[unmatched]),
+		}
+	}
+
+	return legs, machine.failure
+}
+
+// grown gives the legs of which dm-integrity refused more blocks since.
+func grown(before, after map[string]tally) []string {
+	var met []string
+	for _, leg := range slices.Sorted(maps.Keys(before)) {
+		if after[leg].unmatched > before[leg].unmatched {
+			met = append(met, leg)
+		}
+	}
+
+	return met
 }
 
 func (layout *Layout) mirrored(array string) *declared {

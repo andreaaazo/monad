@@ -195,6 +195,11 @@ func (host *Host) add(ctx context.Context, machine *server, held *part) error {
 	if markErr := host.mark(ctx, machine, held, entry); markErr != nil {
 		return markErr
 	}
+	if steps != nil && machine.errors(held.array, held.member) > 0 {
+		if _, zeroErr := host.Run(ctx, "0", tee, "/"+path.Join(entry, errorsFile)); zeroErr != nil {
+			return zeroErr
+		}
+	}
 
 	return host.strike(ctx, held)
 }
