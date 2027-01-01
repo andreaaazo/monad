@@ -57,6 +57,32 @@
   3 image EFI/BOOT/BOOTX64.EFI.new 70 2
   END
 
+  while read -r n step; do
+    full=$(copy "full-$step")
+    rm -- "$full/EFI/monados/inputs"
+    status=0
+    CUTS_SIGNED=yes seal "$first_seal" "$full" "$n" "$step" 2>/dev/null || status=$?
+    if ((status != 70)); then
+      echo "$step, with a full disk that cuts what sbsign writes: exited $status, not 70" >&2
+      exit 1
+    fi
+    expect "$full" 1 "$step, with a full disk that cuts what sbsign writes"
+    for file in EFI/monados/grubx64.efi EFI/BOOT/BOOTX64.EFI kernels/k1x-linux-bzImage; do
+      if ! pe "$full/$file"; then
+        echo "$step, with a full disk that cuts what sbsign writes, left $file with no signature" >&2
+        exit 1
+      fi
+    done
+    if [[ -e $full/monados/b/initrd ]]; then
+      echo "$step, with a full disk that cuts what sbsign writes, went on after the kernel" >&2
+      exit 1
+    fi
+  done <<'END'
+  1 files
+  2 slot
+  1 image
+  END
+
   newest=$(copy newest "$two")
   truncate --size=100 "$newest/monados/b/initrd"
   seal "$first_seal" "$newest" 3 slot

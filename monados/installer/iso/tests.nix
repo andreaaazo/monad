@@ -453,8 +453,8 @@ in
       lib.filter (words: !lib.hasInfix words (builtins.readFile ../README.md)) [
         "cryptsetup open /dev/disk/by-partlabel/${label} ${name}`"
         "mount --mkdir --options ${subvolume} ${root.device} /mnt`"
-        "sbctl reset --partial db --cert-files ${keys}/keys/db/db.pem`"
-        "sbctl reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
+        "sbctl -- reset --partial db --cert-files ${keys}/keys/db/db.pem`"
+        "sbctl -- reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
       ];
     expected = [ ];
   };

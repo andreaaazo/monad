@@ -1,6 +1,6 @@
 {
   "cloud": {
-    "mebibytes": 757,
+    "mebibytes": 745,
     "packages": {
       "aws-lc": 10,
       "boost": 16,
@@ -15,15 +15,14 @@
       "initrd-linux": 28,
       "linux": 161,
       "nh": 14,
-      "sbctl": 10,
       "systemd": 49,
-      "the packages under 10 MiB": 256,
+      "the packages under 10 MiB": 254,
       "util-linux": 24,
       "util-linux-minimal": 11
     }
   },
   "server": {
-    "mebibytes": 981,
+    "mebibytes": 969,
     "packages": {
       "aws-lc": 10,
       "boost": 16,
@@ -39,15 +38,14 @@
       "linux": 161,
       "linux-firmware": 204,
       "nh": 14,
-      "sbctl": 10,
       "systemd": 49,
-      "the packages under 10 MiB": 264,
+      "the packages under 10 MiB": 262,
       "util-linux": 24,
       "util-linux-minimal": 11
     }
   },
   "workstation": {
-    "mebibytes": 3309,
+    "mebibytes": 3299,
     "packages": {
       "age": 23,
       "binutils": 36,
@@ -86,7 +84,6 @@
       "poppler-data": 12,
       "python3": 138,
       "python3.14-setuptools": 11,
-      "sbctl": 10,
       "shader-slang": 74,
       "source": 209,
       "systemd": 49,

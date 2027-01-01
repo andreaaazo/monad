@@ -86,6 +86,22 @@ let
     ];
   };
 
+  cutSigner = pkgs.symlinkJoin {
+    name = "cut-signer";
+    paths = [
+      (pkgs.writeShellScriptBin "sbsign" ''
+        ${lib.getExe' pkgs.sbsigntool "sbsign"} "$@"
+        if [[ -n ''${CUTS_SIGNED:-} ]]; then
+          for argument; do
+            if [[ ''${before:-} == --output ]]; then truncate --size=-4096 "$argument"; fi
+            before=$argument
+          done
+        fi
+      '')
+      pkgs.sbsigntool
+    ];
+  };
+
   twoPartitions = pkgs.symlinkJoin {
     name = "two-partitions";
     paths = [
@@ -173,6 +189,7 @@ let
 in
 {
   inherit
+    cutSigner
     faultyDisk
     firmware
     flip

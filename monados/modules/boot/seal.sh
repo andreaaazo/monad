@@ -33,7 +33,7 @@ Usage: ${PROGRAM_NAME} [-h | --help] [--steps] [--slots] [--on-trial] [--esp DIR
                        [--base FILE] [--serial N] [--label NAME] [STEP...]
 
 Sign what GRUB reads on the ESP, so that at every moment one signed set starts:
-  files    the file system of the store reaches the disk first; sbctl signs each
+  files    the file system of the store reaches the disk first; sbsign signs each
            kernel of kernels/ again from its store path, every other file there
            that differs comes back from it; GnuPG signs every file but the menu
   commit   checks the signatures of every file that files signs, then GnuPG
@@ -178,14 +178,11 @@ readonly esp from keys store bootspec before serial label slots
 readonly gnupg=${keys}/gnupg
 work=$(mktemp --directory)
 readonly work
-readonly config=${work}/sbctl.conf
 stop() {
   gpgconf --homedir "${gnupg}" --kill all >/dev/null 2>&1 || true
   rm --recursive --force -- "${work}"
 }
 trap stop EXIT
-printf 'keydir: %s\nguid: %s\nfiles_db: %s\nbundles_db: %s\n' \
-  "${keys}/keys" "${keys}/GUID" "${keys}/files.json" "${keys}/bundles.json" >"${config}"
 
 sign_gpg() {
   local -r file=${1}
@@ -199,6 +196,19 @@ sign_gpg() {
 signed_gpg() {
   [[ -f ${1}.sig ]] \
     && gpg --homedir "${gnupg}" --batch --ignore-time-conflict --verify -- "${1}.sig" "${1}" >/dev/null 2>&1
+}
+
+sign_pe() {
+  local -r said=${work}/sbsign
+  if ! sbsign --key "${keys}/keys/db/db.key" --cert "${keys}/keys/db/db.pem" --output "${1}" \
+    "${2}" >"${said}" 2>&1; then
+    cat -- "${said}" >&2
+    return 1
+  fi
+  if ! signed_pe "${1}"; then
+    printf '%s: error: %s does not read back as signed: its disk may be full\n' "${PROGRAM_NAME}" "${1}" >&2
+    return 1
+  fi
 }
 
 signed_pe() {
@@ -265,8 +275,8 @@ restore() {
   local source differs=0
   source=$(from_store "${file}") || exit
   if [[ ${file} == *-bzImage ]]; then
-    sbctl --config "${config}" sign --output "${file}.new" "${source}" >/dev/null \
-      || die "${EX_SOFTWARE}" "sbctl could not sign ${source} into ${file}"
+    sign_pe "${file}.new" "${source}" \
+      || die "${EX_SOFTWARE}" "sbsign could not sign ${source} into ${file}"
   else
     cmp --silent -- "${source}" "${file}" || differs=$?
     case ${differs} in
@@ -306,7 +316,7 @@ step_commit() {
   while IFS= read -r -d '' file; do
     reads_signed "${file}" || die "${EX_REFUSED}" "GnuPG has not signed ${file}"
     if [[ ${file} == "${esp}/kernels/"*-bzImage ]]; then
-      signed_pe "${file}" || die "${EX_REFUSED}" "sbctl has not signed ${file}"
+      signed_pe "${file}" || die "${EX_REFUSED}" "sbsign has not signed ${file}"
     fi
   done <"${list}"
   sign_gpg "${menu}"
@@ -476,8 +486,8 @@ write_slot() {
   next=$(next_serial)
   remove_slot "${slot}"
   mkdir --parents -- "${folder}"
-  sbctl --config "${config}" sign --output "${folder}/kernel" "${kernel}" >/dev/null \
-    || die "${EX_SOFTWARE}" "sbctl could not sign ${kernel} into ${folder}"
+  sign_pe "${folder}/kernel" "${kernel}" \
+    || die "${EX_SOFTWARE}" "sbsign could not sign ${kernel} into ${folder}"
   cat -- "${initrd}" ${guard:+"${guard}"} >"${folder}/initrd"
   grub-editenv "${folder}/parameters" create
   grub-editenv "${folder}/parameters" set "parameters=init=${init} ${options}" \
@@ -589,8 +599,8 @@ step_image() {
   mv --force -- "${esp}/monados/boot.cfg.new.sig" "${esp}/monados/boot.cfg.sig"
   sync --file-system -- "${esp}"
   if [[ -z ${from} ]]; then
-    sbctl --config "${config}" sign --output "${ready}" "${image}" >/dev/null \
-      || die "${EX_SOFTWARE}" "sbctl could not sign GRUB's image"
+    sign_pe "${ready}" "${image}" \
+      || die "${EX_SOFTWARE}" "sbsign could not sign GRUB's image"
     signed=$(digest "${ready}")
   fi
   for file in "${esp}/EFI/monados/grubx64.efi" "${esp}/EFI/BOOT/BOOTX64.EFI"; do

@@ -75,7 +75,7 @@ this page holds its ISO, and its own steps in its notes.
    before starts, its disks were not erased yet; if nothing starts, what they held is lost. In
    both cases start from the stick again and run the same command: it begins from the first
    question.
-5. Restart, and run `sudo sbctl status`: it says whether Secure Boot is on. If it is not,
+5. Restart, and run `bootctl status`: its first lines say `Secure Boot: enabled`. If they do not,
    turn it on in the settings of the firmware.
 6. On a server, move the stick of the key to the end of a USB cable, fixed where it stays behind when
    someone takes the server: whoever has both reads every file. Then restart once near its screen: it
@@ -280,7 +280,7 @@ you start. **No way back** marks what nobody can undo.
    | -------------------- | --------------------------------------------------------------------------------------- |
    | `systemctl --failed` | `0 loaded units listed.`                                                                |
    | `chronyc tracking`   | `Leap status     : Normal`. If not, after some minutes too, your network blocks the time |
-   | `sudo sbctl status`  | `Secure Boot:` and `Enabled`. If not, see step 5 of "Install". By BIOS, leave it out    |
+   | `bootctl status`     | `Secure Boot: enabled`. If not, see step 5 of "Install". By BIOS, leave it out          |
 
 5. Read how fast the disks are. First type `lsblk --output PARTLABEL,ROTA | grep system-`: `0` is an SSD,
    `1` a hard disk. When `system-0` has a `1`, put in its place below one with a `0`; with none, go to
@@ -1135,9 +1135,9 @@ the recovery passphrase, writes nothing on those disks, and says how to copy fil
 
 Have the BitLocker recovery key at hand. monadOS then starts with Secure Boot off only.
 
-1. On monadOS, run
-   `sudo sbctl reset --partial db --cert-files /persist/keys/sbctl/keys/db/db.pem`, then
-   `sudo sbctl reset --partial KEK --cert-files /persist/keys/sbctl/keys/KEK/KEK.pem`.
+1. On monadOS, with the network on, run
+   `sudo nix run nixpkgs#sbctl -- reset --partial db --cert-files /persist/keys/sbctl/keys/db/db.pem`, then
+   `sudo nix run nixpkgs#sbctl -- reset --partial KEK --cert-files /persist/keys/sbctl/keys/KEK/KEK.pem`.
    The keys of the maker and of Microsoft stay, and so does the KEK 2023 of Microsoft
    that the installer added where it was missing.
 2. Run `cmp --ignore-initial=4 /sys/firmware/efi/efivars/db{,Default}-*`. If it prints

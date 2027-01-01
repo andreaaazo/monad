@@ -5,6 +5,7 @@
 { lib, pkgs }:
 let
   inherit (import ./seal-test/stand-ins.nix { inherit lib pkgs; })
+    cutSigner
     faultyDisk
     firmware
     flip
@@ -30,6 +31,7 @@ let
         inherit lib;
         pkgs = pkgs // {
           coreutils = faultyDisk;
+          sbsigntool = cutSigner;
         };
       }
       // settings
