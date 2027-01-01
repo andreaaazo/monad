@@ -212,7 +212,7 @@ func (run *returning) dated(ctx context.Context, held *part) (last string, refus
 	heard := run.ask(ctx, []*part{held})[held.Name]
 	doubt, failure := error(nil), heard.failure
 	if failure == nil {
-		doubt, failure = run.doubt(ctx, held, heard.said)
+		doubt, failure = run.doubt(ctx, held, heard)
 	}
 	last = heard.said[written]
 	switch {
