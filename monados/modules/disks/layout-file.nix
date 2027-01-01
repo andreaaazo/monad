@@ -118,16 +118,10 @@ let
     ];
 
   layout = {
-    inherit (server)
-      systemSize
-      partner
-      partnerSize
-      fastStack
-      stick
-      ;
+    inherit (server) stick;
     inherit stickSize;
     disks = map (disk: {
-      inherit (disk) device type set;
+      inherit (disk) device;
       partitions = lib.genAttrs (
         [
           "esp"
