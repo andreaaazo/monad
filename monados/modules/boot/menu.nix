@@ -39,6 +39,7 @@ let
     inherit (cfg) keys;
     inherit (config.boot.loader) timeout;
     devices = map (disk: disk.device) disks;
+    lock = "/run/${told}/lock";
     notes = cfg.startNotes;
     turn = "/run/${told}/turn";
   };

@@ -524,6 +524,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
 
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
+
 
 
 *Type:*
@@ -640,6 +642,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` data `: media, archives and backups, in ` data `\.
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
+
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
 
 
 
@@ -1066,7 +1070,7 @@ true
 
 
 
-Whether to enable the history of ` monad.nix.repository `, the folder of the owner’s machines and people, for the person of ` monad.users `\. Each minute the machine signs what changed there, with a key of its own, and keeps it in Git, with who, when and what: ` git log ` in the folder shows it, and ` git restore --source=<change> . ` brings a state back\. An edit for this machine enters the history once ` nh os switch ` keeps it, one for another machine after a minute\. The folder gets a ` .git ` file, and ` devices/<machine>.json ` with the public half of that key\. A private key in the folder stops it\. Each new terminal says what waits for the person, as an edit that needs ` nh os switch `\. A FAT or exFAT stick that ` nix run path:.#copy ` once made is copied again when it is plugged in\. ` sudo monad-folder let-in ` lets in another machine, on the same network, that an ISO of this folder installed: for some seconds it opens port 51821, in UDP, to who is on a network card of this machine, and it asks its owner to compare one identity on the two screens\. ` sudo monad-folder put-out <name> ` takes a device out of the folder on every machine, as a PC that is lost, a stick or a server: its file, its ` hosts/<name>/ ` and its key in ` sshKeys ` go, whose ` person.nix ` is written again without comments; then it takes the device off the readers of the secrets, with a copy of the key of their owner, and names each value to write anew\.
+Whether to enable the history of ` monad.nix.repository `, the folder of the owner’s machines and people, for the person of ` monad.users `\. Each minute the machine signs what changed there, with a key of its own, and keeps it in Git, with who, when and what: ` git log ` in the folder shows it, and ` git restore --source=<change> . ` brings a state back\. An edit for this machine enters the history once ` nh os switch ` keeps it, one for another machine after a minute\. The folder gets a ` .git ` file, and ` devices/<machine>.json ` with the public half of that key\. A private key in the folder stops it\. Each new terminal says what waits for the person, as an edit that needs ` nh os switch `\. A FAT or exFAT stick that ` nix run path:.#copy ` once made is copied again when it is plugged in\. ` sudo monad-folder let-in ` lets in another machine, on the same network, that an ISO of this folder installed: for some seconds it opens port 51821, in UDP, to who is on a network card of this machine, and it asks its owner to compare one identity on the two screens\. ` sudo monad-folder put-out <name> ` takes a device out of the folder on every machine, as a PC that is lost, a stick or a server: its file, its ` hosts/<name>/ ` and its key in ` sshKeys ` go, whose ` person.nix ` is written again without comments; it asks since which day someone else may have had it, names each file that changed since then, and waits for a yes; then it takes the device off the readers of the secrets, with a copy of the key of their owner, and names each value to write anew\.
 
 
 
@@ -1980,6 +1984,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
 
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
+
 
 
 *Type:*
@@ -2056,6 +2062,8 @@ What the disk holds besides the system, each in a subvolume at ` /persist/<dir> 
  - ` data `: media, archives and backups, in ` data `\.
  - ` gaming `: games, in ` gaming `\.
  - ` vms `: VM images and databases, in ` vms `, without copy-on-write\.
+
+At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without ` monad.users `\.
 
 
 
@@ -2453,7 +2461,7 @@ true
 
 
 
-Whether what no version of the system uses stays in the store after a power cut\. Without it, the first start after one, or after any other end with no shutdown, deletes all of it before Nix answers, what you built or downloaded by hand and never linked included: the cut may have left paths that Nix counts as good and that are gone or empty, and the next update would take them\. With a data disk out, or a version of the system not whole, nothing is deleted and the service ` nix-leftovers ` fails\. Nix answers all the same\.
+Whether what no version of the system uses stays in the store after a power cut\. Without it, the first start after one, or after any other end with no shutdown, deletes all of it before Nix answers, what you built or downloaded by hand and never linked included: the cut may have left paths that Nix counts as good and that are gone or empty, and the next update would take them\. With a data disk out, or a version of the system not whole, nothing is deleted and the service ` nix-leftovers ` fails; the weekly cleanup is skipped until the first week after a start where it ends well\. Nix answers all the same\.
 
 
 

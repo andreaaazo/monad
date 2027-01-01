@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
+source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
+
+directory=''
+asked=''
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] DIRECTORY PAIRS
+
+Print in Markdown what the pairs of runs in DIRECTORY, at any depth, say of the two
+commits: for each measure the median and the spread of each commit, the median of
+the differences inside the pairs, the range that holds the true one, and
+whether it is better, worse, the same in every sample, or inconclusive. The
+pairs are those that task compare:run leaves. PAIRS is how many were asked: the
+ones that did not measure both commits are named.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status is 65 when no pair has the runs of both commits, when a run measured
+nothing, or when the runs of a side are not of one commit.
+EOF
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  ((${#operands[@]} == 2)) \
+    || usage_error "DIRECTORY and PAIRS are needed, not ${#operands[@]} arguments"
+
+  directory=${operands[0]}
+  asked=${operands[1]}
+  [[ ${asked} =~ ^[1-9][0-9]?$ ]] || usage_error 'PAIRS is not a number of pairs'
+}
+
+main() {
+  parse_arguments "$@"
+  readonly directory asked
+
+  [[ -d ${directory} ]] \
+    || die "${EX_NOINPUT}" "directory not found: ${directory}"
+
+  use_pinned 'python3^out' "path:${MODULE_DIR}"
+
+  "${pinned}/bin/python3" -E -s -B "${MODULE_DIR}/benchmarks/compare.py" "${directory}" "${asked}" \
+    || die "${EX_DATAERR}" "the pairs cannot be compared: the error above says why"
+}
+
+main "$@"

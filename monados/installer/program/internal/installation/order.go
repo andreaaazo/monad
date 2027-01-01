@@ -176,7 +176,7 @@ func (todo *job) findPlace(ctx context.Context) error {
 		}
 	}
 
-	return todo.spare(detachText, tellPlaces)
+	return todo.spare(ctx, detachText, tellPlaces)
 }
 
 func tellPlaces(disks []machine.Disk) string {
