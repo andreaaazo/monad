@@ -6,17 +6,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The program of the folder
 
-`modules/folder/program/`, `monad-folder <settings.json> look`: one look at the owner's folder (ADR 0234). Who starts it:
+`modules/folder/program/`. `monad-folder <settings.json> look`: one look at the owner's folder (ADR 0234). Who starts it:
 `claude_docs/code/modules/folder.md`.
 
 | Package | What it holds |
 | --- | --- |
 | `cmd/monad-folder/` | the command; it holds the state for one program at a time, and says a failure as a notice |
 | `internal/look/` | one look: `look.go` its order, `judged.go` whether a change leaves, `asks.go` what the owner must mean |
-| `internal/{rights,arrival}/` | what it takes from another device: `claude_docs/code/modules/folder/joining.md` |
-| `internal/history/` | Git: `history.go` reads and copies states, `sign.go` signs |
+| `internal/history/` | Git: `history.go` reads and copies states, `sign.go` signs, `visit.go` gives and takes |
+| `internal/{rights,arrival}/` | `claude_docs/code/modules/folder/joining.md` |
 | `internal/judge/` | which system each machine of a folder gets, by `nix eval`, and which one this machine keeps |
 | `internal/device/` | `devices/<name>.json` |
+| `internal/{tunnel,meet}/` | two devices meet; not started |
 | `internal/notice/` | `notices.json`, for the owner, and `notices.txt` for a terminal: `?` for a letter that one obeys |
 | `internal/{command,place}/` | how a program runs, with no variable of the shell; a file put in place whole, and the hold |
 | `{cmd,internal}/restore/` | `claude_docs/code/modules/folder/restore.md` |
@@ -52,7 +53,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `syncfs` on the folder comes before the names: else a power cut takes back the files, not the history, and a look then undoes the change
   (VM test).
 - `info/attributes` turns off what a `.gitattributes` of the folder would change in a file, or the state judged is not the one it holds.
-- Each call names its configuration, and reads none of the machine or of the person; `core.fsync=all`, for a power cut.
+- Each call names its configuration, and reads no other; `core.fsync=all`, for a power cut.
 - A cut leaves locks of Git, which would stop every later look: the first look after a start takes them away, by a mark in `/run`. A stop waits
   for Git to end instead.
 
@@ -65,4 +66,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - The pattern of a private key is written twice, here and in `scripts/secrets/secrets`.
-- No test holds `--topo-order`: only a clock that went back shows it. What is synced, `test:slice` cuts right after.
+- No test holds `--topo-order`: only a clock that went back shows it. `test:slice` cuts right after a sync.

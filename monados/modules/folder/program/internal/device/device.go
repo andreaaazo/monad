@@ -27,29 +27,35 @@ const (
 var (
 	// ErrKey says that the key of a device is none.
 	ErrKey = errors.New("it is no Ed25519 public key")
+	// ErrMeets says that the key by which a device is met is none.
+	ErrMeets = errors.New("it is no public key of WireGuard")
 	// ErrOpens says that what opens for a device is no key.
 	ErrOpens = errors.New("it is no post-quantum key of age")
+	// ErrPerson says that the person of a device is none.
+	ErrPerson = errors.New("it is no login name")
 	// ErrVersion says that a newer monadOS wrote the file.
 	ErrVersion = errors.New(
 		"this monadOS does not know its version: update this machine first",
 	)
 
-	key   = regexp.MustCompile(`^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-P][A-Za-z0-9+/]{42}$`)
-	opens = regexp.MustCompile(`^age1pq1[0-9a-z]+$`)
+	meets  = regexp.MustCompile(`^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$`)
+	person = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_-]{0,30}$`)
+	key    = regexp.MustCompile(`^ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI[A-P][A-Za-z0-9+/]{42}$`)
+	opens  = regexp.MustCompile(`^age1pq1[0-9a-z]+$`)
 )
 
 // Device is one that may write the folder, or a stick, which only opens a copy of it.
 type Device struct {
-	// Signs is the public half of the key that signs its changes: a stick has none.
-	Signs string `json:"signs,omitempty"`
+	// Meets is the public half of the key by which the others meet it, or nothing on one
+	// that none meets.
+	Meets string `json:"meets,omitempty"`
 	// Opens is the public half of the key that opens the copies sealed for it, or none.
-	Opens   string `json:"opens,omitempty"`
+	Opens string `json:"opens,omitempty"`
+	// Person is who uses it, as the others enter it.
+	Person string `json:"person,omitempty"`
+	// Signs is the public half of the key that signs its changes: a stick has none.
+	Signs   string `json:"signs,omitempty"`
 	Version int    `json:"version"`
-}
-
-// New is a device that signs with a key.
-func New(signs string) *Device {
-	return &Device{Signs: signs, Version: version}
 }
 
 // Read is the device that a file says. A field that it does not know belongs to
@@ -62,14 +68,22 @@ func Read(place string, content []byte) (*Device, error) {
 	if device.Version != version {
 		return nil, fmt.Errorf("%s has version %d: %w", place, device.Version, ErrVersion)
 	}
-	if device.Opens != "" && !opens.MatchString(device.Opens) {
-		return nil, fmt.Errorf("%s, opens: %w", place, ErrOpens)
-	}
-	if !key.MatchString(device.Signs) && (device.Signs != "" || device.Opens == "") {
-		return nil, fmt.Errorf("%s, signs: %w", place, ErrKey)
+	for _, check := range []func() error{device.keys, device.met} {
+		if err := check(); err != nil {
+			return nil, fmt.Errorf("%s, %w", place, err)
+		}
 	}
 
 	return device, nil
+}
+
+// CheckMeets says whether a public key of WireGuard is one.
+func CheckMeets(public string) error {
+	if !meets.MatchString(public) {
+		return fmt.Errorf("%q: %w", public, ErrMeets)
+	}
+
+	return nil
 }
 
 // Name is the device of a file, or no name when the file is of none.
@@ -90,10 +104,45 @@ func Place(name string) string {
 
 // Content is the file of the device.
 func (device *Device) Content() ([]byte, error) {
+	device.Version = version
 	content, err := json.MarshalIndent(device, "", "  ")
 	if err != nil {
 		return nil, fmt.Errorf("the file of a device: %w", err)
 	}
 
 	return append(content, '\n'), nil
+}
+
+// Same says whether two devices have the same keys and the same person.
+func (device *Device) Same(other *Device) bool {
+	return device.Meets == other.Meets && device.Person == other.Person &&
+		device.Signs == other.Signs
+}
+
+// keys says what is wrong with the keys that sign and open, or nothing. Who is met signs: it
+// enters by that key.
+func (device *Device) keys() error {
+	if device.Opens != "" && !opens.MatchString(device.Opens) {
+		return fmt.Errorf("opens: %w", ErrOpens)
+	}
+	if !key.MatchString(device.Signs) && (device.Signs+device.Meets != "" || device.Opens == "") {
+		return fmt.Errorf("signs: %w", ErrKey)
+	}
+
+	return nil
+}
+
+// met says what is wrong with how the others meet the device, or nothing.
+func (device *Device) met() error {
+	if device.Meets == "" {
+		return nil
+	}
+	if err := CheckMeets(device.Meets); err != nil {
+		return fmt.Errorf("meets: %w", err)
+	}
+	if !person.MatchString(device.Person) {
+		return fmt.Errorf("person: %w", ErrPerson)
+	}
+
+	return nil
 }

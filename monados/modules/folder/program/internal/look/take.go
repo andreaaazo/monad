@@ -316,7 +316,7 @@ func (look *Look) read(ctx context.Context, now *change, other string) (*rights.
 		return nil, err
 	}
 	asked := &rights.Asked{
-		First: first, Last: now.tips.Shared, Own: rights.Fingerprint(look.Key), Tip: other,
+		First: first, Last: now.tips.Shared, Own: rights.Fingerprint(look.Own.Signs), Tip: other,
 	}
 	if asked.Last == "" {
 		if asked.Named, err = look.known(ctx, now.here); err != nil {

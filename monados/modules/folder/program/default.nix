@@ -6,10 +6,12 @@
   age,
   buildGoModule,
   gitMinimal,
+  iproute2,
   lib,
   makeBinaryWrapper,
   nix,
   openssh,
+  wireguard-tools,
 }:
 buildGoModule {
   pname = "monad-folder";
@@ -30,8 +32,10 @@ buildGoModule {
     wrapProgram $out/bin/monad-folder --set PATH ${
       lib.makeBinPath [
         gitMinimal
+        iproute2
         nix
         openssh
+        wireguard-tools
       ]
     }
   '';

@@ -72,6 +72,8 @@ in
       folder = "/persist/monad";
       host = "example";
       kept = "/nix/var/nix/profiles/system";
+      meets = "/run/monad-folder-meets/key";
+      person = "alice";
       run = "/run/monad-folder";
       state = "/var/lib/monad-folder";
     };
@@ -102,7 +104,10 @@ in
         mounts = service.unitConfig.RequiresMountsFor;
       };
     expected = {
-      after = [ "monad-folder-key.service" ];
+      after = [
+        "monad-folder-key.service"
+        "monad-folder-meets.service"
+      ];
       requires = [ "monad-folder-key.service" ];
       restartIfChanged = false;
       startLimitIntervalSec = 0;
@@ -301,6 +306,41 @@ in
         startLimitIntervalSec = 0;
         unneeded = true;
         wantedBy = [ ];
+      };
+    };
+  };
+
+  testMakesTheKeyThatTheOthersMeetWhereRootAloneWrites = {
+    expr =
+      let
+        service = systemd.services.monad-folder-meets;
+      in
+      {
+        inherit (service) restartIfChanged startLimitIntervalSec;
+        config = service.serviceConfig // {
+          ExecStart = withoutStore service.serviceConfig.ExecStart;
+        };
+        unit = lib.getAttrs [
+          "ConditionPathExists"
+          "RequiresMountsFor"
+        ] service.unitConfig;
+      };
+    expected = {
+      config = removeAttrs confined [ "User" ] // {
+        ExecStart = "-monad-folder-meets /persist/keys/folder_wireguard";
+        MemoryDenyWriteExecute = true;
+        PrivateNetwork = true;
+        ReadWritePaths = [ "/persist" ];
+        RestrictAddressFamilies = "none";
+        RuntimeDirectory = "monad-folder-meets";
+        RuntimeDirectoryPreserve = true;
+        Type = "oneshot";
+      };
+      restartIfChanged = false;
+      startLimitIntervalSec = 0;
+      unit = {
+        ConditionPathExists = "!/run/monad-folder-meets/key";
+        RequiresMountsFor = [ "/persist/keys/folder_wireguard" ];
       };
     };
   };

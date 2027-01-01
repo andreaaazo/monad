@@ -43,6 +43,8 @@ const (
 	Reading Kind = "reading"
 	// Refused says that the folder holds what no history may hold.
 	Refused Kind = "refused"
+	// Silent says that another device was not heard for long, or never.
+	Silent Kind = "silent"
 	// Stranger says that nobody here knows who let some devices in.
 	Stranger Kind = "stranger"
 	// Unjudged says that a change needs what only the network has.

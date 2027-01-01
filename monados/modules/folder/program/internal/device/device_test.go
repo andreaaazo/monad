@@ -14,6 +14,8 @@ import (
 
 const (
 	key    = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIME1tQ6XE3Yi7Ai/MDlpOeq4XtNRpQL5tcLXCZ5eJ0MW"
+	meets  = "ZGVzayBkZXNrIGRlc2sgZGVzayBkZXNrIGRlc2sgZGU="
+	rest   = `"signs": "` + key + `", "version": 1 }`
 	sealed = "age1pq1cujr0xzh4dec5vfrpj68"
 )
 
@@ -21,19 +23,26 @@ const (
 func TestReadsADevice(t *testing.T) {
 	t.Parallel()
 
+	stick := `"opens": "` + sealed + `", `
 	for content, want := range map[string]error{
-		`{ "opens": "` + sealed + `", "signs": "` + key + `", "version": 1 }`: nil,
-		`{ "opens": "` + sealed + `", "signs": "x", "version": 1 }`:           device.ErrKey,
-		`{ "opens": "age1abc", "version": 1 }`:                                device.ErrOpens,
-		`{ "opens": "` + sealed + `\n", "version": 1 }`:                       device.ErrOpens,
-		`{ "opens": "age1abc", "signs": "` + key + `", "version": 1 }`:        device.ErrOpens,
-		`{ "signs": "` + key + `", "version": 1 }`:                            nil,
-		`{ "later": true, "signs": "` + key + `", "version": 1 }`:             nil,
-		`{ "signs": "` + key + `", "version": 2 }`:                            device.ErrVersion,
-		`{ "signs": "` + key + `" }`:                                          device.ErrVersion,
-		`{ "signs": "` + key + ` me", "version": 1 }`:                         device.ErrKey,
-		`{ "signs": "ssh-rsa AAAA", "version": 1 }`:                           device.ErrKey,
-		`{ "version": 1 }`: device.ErrKey,
+		`{ "signs": "` + key + `", "version": 1 }`:                 nil,
+		`{ "later": true, "signs": "` + key + `", "version": 1 }`:  nil,
+		`{ "signs": "` + key + `", "version": 2 }`:                 device.ErrVersion,
+		`{ "signs": "` + key + `" }`:                               device.ErrVersion,
+		`{ "signs": "` + key + ` me", "version": 1 }`:              device.ErrKey,
+		`{ "signs": "ssh-rsa AAAA", "version": 1 }`:                device.ErrKey,
+		`{ "version": 1 }`:                                         device.ErrKey,
+		`{ "meets": "` + meets + `", "person": "alice", ` + rest:   nil,
+		`{ "meets": "` + meets + `x", "person": "alice", ` + rest:  device.ErrMeets,
+		`{ "meets": "` + meets + `", "person": "-oalice", ` + rest: device.ErrPerson,
+		`{ "meets": "` + meets + `", "person": "a b", ` + rest:     device.ErrPerson,
+		`{ "meets": "` + meets + `", ` + rest:                      device.ErrPerson,
+		`{ ` + stick + rest:                                        nil,
+		`{ ` + stick + `"signs": "x", "version": 1 }`:              device.ErrKey,
+		`{ ` + stick + `"meets": "` + meets + `", "version": 1 }`:  device.ErrKey,
+		`{ "opens": "age1abc", "version": 1 }`:                     device.ErrOpens,
+		`{ "opens": "` + sealed + `\n", "version": 1 }`:            device.ErrOpens,
+		`{ "opens": "age1abc", ` + rest:                            device.ErrOpens,
 	} {
 		read, err := device.Read("devices/desk.json", []byte(content))
 		if !errors.Is(err, want) || err == nil && read.Signs != key {

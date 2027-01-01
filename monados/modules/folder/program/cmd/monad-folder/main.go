@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Package main keeps the history of the folder of an owner's machines and people.
+// Package main keeps the folder of an owner's machines and people: its history, and the
+// same on each of their devices.
 //
 //nolint:gosec,maintidx,wrapcheck // The names are of this program, and each error says them.
 package main
@@ -22,10 +23,13 @@ import (
 	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/tunnel"
 )
 
 const (
@@ -34,17 +38,17 @@ const (
 	files       = 0o600
 	holds       = 300_000
 	longest     = 9 * time.Minute
-	looks       = "look"
 	nix         = "nix"
 	reads       = 10_000
-	stops       = "stopped"
 )
 
 var (
 	errKey = errors.New("the agent holds no key of this device, or more than one. " +
 		"To see why, type: journalctl --unit monad-folder-key")
 	errStopped = errors.New("it was stopped before its end")
-	errUsage   = errors.New("usage: monad-folder <settings> look|stopped")
+	errUsage   = errors.New(
+		"usage: monad-folder <settings> look | stopped | call | visit | hear | give",
+	)
 )
 
 type settings struct {
@@ -53,8 +57,21 @@ type settings struct {
 	Folder string `json:"folder"`
 	Host   string `json:"host"`
 	Kept   string `json:"kept"`
+	// Meet is how this device meets the others, or nothing when it is alone.
+	Meet *meeting `json:"meet"`
+	// Meets holds the public half of the key by which the others meet it.
+	Meets  string `json:"meets"`
+	Person string `json:"person"`
 	Run    string `json:"run"`
 	State  string `json:"state"`
+}
+
+type meeting struct {
+	// Called is where a call keeps whom it looked for.
+	Called string `json:"called"`
+	// Gives is the command that a device that enters runs.
+	Gives string      `json:"gives"`
+	Wire  tunnel.Wire `json:"wire"`
 }
 
 func main() {
@@ -82,7 +99,13 @@ func main() {
 func run(ctx context.Context, words []string) error {
 	const count = 2
 
-	if len(words) != count || words[1] != looks && words[1] != stops {
+	if len(words) != count {
+		return errUsage
+	}
+	does, known := map[string]func(context.Context, *settings) error{
+		"call": call, "give": give, "hear": hear, "look": looks, "stopped": ends, "visit": visit,
+	}[words[1]]
+	if !known {
 		return errUsage
 	}
 	content, err := os.ReadFile(words[0])
@@ -95,12 +118,12 @@ func run(ctx context.Context, words []string) error {
 		return fmt.Errorf("the settings do not read: %w", err)
 	}
 
-	if words[1] == stops {
-		err = stopped(os.Getenv("EXIT_CODE"), os.Getenv("EXIT_STATUS"))
-	} else if err = once(ctx, &given); errors.Is(ctx.Err(), context.Canceled) {
-		return err
-	}
-	if err != nil {
+	return does(ctx, &given)
+}
+
+// ends says of a look that systemd stopped what it could not say itself.
+func ends(_ context.Context, given *settings) error {
+	if err := stopped(os.Getenv("EXIT_CODE"), os.Getenv("EXIT_STATUS")); err != nil {
 		return look.Fail(given.State, err)
 	}
 
@@ -134,6 +157,26 @@ func key(ctx context.Context, agent string) (string, error) {
 	return words[0] + " " + words[1], nil
 }
 
+// looks is a look at the folder, then the request of a visit, whatever the look says.
+func looks(ctx context.Context, given *settings) error {
+	err := once(ctx, given)
+	if errors.Is(ctx.Err(), context.Canceled) {
+		return err
+	}
+	if err != nil {
+		err = look.Fail(given.State, err)
+	}
+	if given.Meet == nil {
+		return err
+	}
+	one, openErr := given.open(ctx)
+	if openErr != nil {
+		return errors.Join(err, openErr)
+	}
+
+	return errors.Join(err, one.Ask(ctx))
+}
+
 func once(ctx context.Context, given *settings) (err error) {
 	release, err := place.Hold(filepath.Join(given.State, "held"))
 	if err != nil {
@@ -145,10 +188,11 @@ func once(ctx context.Context, given *settings) (err error) {
 	if err != nil {
 		return err
 	}
-	kept, err := history.Open(ctx, &history.Settings{
-		Agent: given.Agent, Folder: given.Folder, Git: "git", Key: signs, Keygen: "ssh-keygen",
-		Name: given.Host, Place: filepath.Join(given.State, "history"),
-	})
+	meets, err := os.ReadFile(given.Meets)
+	if err != nil {
+		return fmt.Errorf("the key that the others meet: %w", err)
+	}
+	kept, err := given.history(ctx, signs)
 	if err != nil {
 		return err
 	}
@@ -156,9 +200,19 @@ func once(ctx context.Context, given *settings) (err error) {
 		return failed
 	}
 
+	var others []notice.Notice
+	if given.Meet != nil {
+		if others, err = given.meet(kept, signs).Notices(ctx); err != nil {
+			return err
+		}
+	}
+
 	return (&look.Look{
-		Folder: given.Folder, History: kept, Host: given.Host, Key: signs, State: given.State,
-		Judge:  &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix},
+		Folder: given.Folder, History: kept, Host: given.Host, Others: others, State: given.State,
+		Judge: &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix},
+		Own: device.Device{
+			Meets: strings.TrimSpace(string(meets)), Person: given.Person, Signs: signs,
+		},
 		Limits: look.Limits{Hold: holds, Read: reads}, Run: given.Run,
 	}).Once(ctx)
 }

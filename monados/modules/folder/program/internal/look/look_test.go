@@ -27,6 +27,7 @@ const (
 	lock  = "flake.lock"
 	held  = "A commit by hand holds a private key, so nothing leaves the folder: " + bed +
 		". To take your commits back and keep your files, type in it: "
+	meets   = "ZGVzayBkZXNrIGRlc2sgZGVzayBkZXNrIGRlc2sgZGU="
 	mean    = "git commit --all --message '<why>'"
 	name    = "desk"
 	own     = "devices/desk.json"
@@ -545,12 +546,18 @@ func TestTheDeviceIsInTheFolder(t *testing.T) {
 	t.Parallel()
 
 	story := begin(t)
-	want := "{\n  \"signs\": \"" + story.device.Key + "\",\n  \"version\": 1\n}\n"
+	want := "{\n  \"meets\": \"" + meets + "\",\n  \"person\": \"alice\",\n  \"signs\": \"" +
+		story.device.Key + "\",\n  \"version\": 1\n}\n"
 	story.gives(own, want)
-	story.device.Write(own, strings.Replace(want, story.device.Key, trial.New(t).Key, 1))
-	story.look()
-	if content := story.device.Read(own); content != want {
-		t.Fatalf("with another key in its file it keeps %s", content)
+	for from, into := range map[string]string{
+		story.device.Key: trial.New(t).Key, meets: strings.ToUpper(meets[:4]) + meets[4:],
+		"alice": "bob",
+	} {
+		story.device.Write(own, strings.Replace(want, from, into, 1))
+		story.look()
+		if content := story.device.Read(own); content != want {
+			t.Fatalf("with another key or person in its file it keeps %s", content)
+		}
 	}
 
 	newer := strings.Replace(want, `"version": 1`, `"version": 2`, 1)
@@ -560,6 +567,21 @@ func TestTheDeviceIsInTheFolder(t *testing.T) {
 	}
 	if content := story.device.Read(own); content != newer {
 		t.Fatalf("a file of a newer version is written over: %s", content)
+	}
+}
+
+// TestSaysWhatThereIsToSayOfTheOthers is a device that is silent, whatever the look finds.
+func TestSaysWhatThereIsToSayOfTheOthers(t *testing.T) {
+	t.Parallel()
+
+	story := begin(t)
+	silent := notice.Notice{Files: []string{guest}, Kind: notice.Silent, Text: "guest is silent"}
+	story.one.Others = []notice.Notice{silent}
+	story.expect(notice.Silent, silent.Text, guest)
+	story.device.Git("switch", "--quiet", "--create", "draft")
+	if said := story.look(); len(said) != 2 || said[0].Kind != notice.Aside ||
+		said[1].Text != silent.Text {
+		t.Fatalf("on a branch it says %+v", said)
 	}
 }
 
@@ -765,7 +787,8 @@ func unseen(t *testing.T) *story {
 
 	return &story{device: owner, stand: stand, tb: t, one: &look.Look{
 		Folder: owner.Folder, History: owner.History(t, name, "git"), Host: name, Judge: stand,
-		Key: owner.Key, Limits: look.Limits{Hold: 50_000, Read: 10_000}, Run: t.TempDir(),
+		Own:    device.Device{Meets: meets, Person: "alice", Signs: owner.Key},
+		Limits: look.Limits{Hold: 50_000, Read: 10_000}, Run: t.TempDir(),
 		State: owner.State,
 	}}
 }

@@ -44,6 +44,8 @@ in
       folder = nix.repository;
       host = config.networking.hostName;
       kept = "${profiles}/system";
+      meets = "/run/monad-folder-meets/key";
+      person = users.name;
       run = "/run/${run}";
       inherit (cfg) state;
     };

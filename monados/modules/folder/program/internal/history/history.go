@@ -42,6 +42,7 @@ const (
 	common      = "merge-base"
 	differ      = "diff-tree"
 	drafts      = "index-*"
+	fetch       = "fetch"
 	fullName    = "--no-abbrev"
 	indexed     = "index"
 	input       = "--stdin"
@@ -51,6 +52,8 @@ const (
 	logs        = "log"
 	moveName    = "update-ref"
 	names       = "--name-only"
+	noTags      = "--no-tags"
+	noTrace     = "--no-write-fetch-head"
 	oldest      = "--reverse"
 	ordered     = "--topo-order"
 	ours        = 0o600
