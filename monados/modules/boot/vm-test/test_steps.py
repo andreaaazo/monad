@@ -2,13 +2,17 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
+import sys
 import unittest
 from collections import UserList
 from contextlib import nullcontext
 from itertools import count
+from pathlib import Path
 from queue import Empty
 from types import SimpleNamespace
 from unittest import mock
+
+sys.path.append(str(Path(__file__).resolve().parents[3] / "tests"))
 
 import steps
 

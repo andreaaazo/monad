@@ -11,6 +11,8 @@ from pathlib import Path
 from queue import Empty
 from typing import TYPE_CHECKING
 
+from typed import at_login
+
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
@@ -287,9 +289,9 @@ def confirmed(machine: QemuMachine, client: QemuMachine, version: str) -> str:
 
 
 def greets(machine: QemuMachine, client: QemuMachine, *wanted: str) -> None:
-    said = client.wait_until_succeeds(
-        f"echo exit | {SSH} -tt {account(machine)} 2>&1", timeout=60
-    )
+    host = account(machine)
+    client.wait_until_succeeds(f"{SSH} -n {host} true", timeout=60)
+    said = client.succeed(at_login(SSH, host, "/run/heard"))
     commands = re.findall(
         r"^  (sudo .*|nh .*)$", said.replace("\r", ""), re.MULTILINE
     )

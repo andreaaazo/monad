@@ -17,6 +17,18 @@ HELD = (
     ' -o -name host.nix -o -name person.nix -o -name "*.sops.*"'
     ' -o -regex "/nix/store/[^/]*-(host|person)[.]nix([.]drv)?"'
 )
+PROMPTED = 60
+
+
+def at_login(ssh: str, host: str, heard: str) -> str:
+    kept = shlex.quote(heard)
+    prompt = f"until grep --quiet '[$] $' {kept}; do sleep 0.1; done"
+    return (
+        f": >{kept}; {{ asked=0;"
+        f" timeout {PROMPTED} sh -c {shlex.quote(prompt)} || asked=$?;"
+        " echo exit; exit $asked; }"
+        f" | TERM=dumb {ssh} -tt {host} | tee {kept}"
+    )
 
 
 def written(

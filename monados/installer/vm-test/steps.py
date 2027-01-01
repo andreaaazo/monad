@@ -300,5 +300,8 @@ def switch(machine: QemuMachine, command: str, state: str) -> None:
         raise AssertionError(message)
 
 
-def greeted(entered: str) -> list[str]:
-    return re.findall(r"^disks: [^,\r\n]*", entered, re.MULTILINE)
+def greets(entered: str, *wanted: str) -> None:
+    told = re.findall(r"^disks: [^,\r\n]*", entered, re.MULTILINE)
+    if told != list(wanted):
+        message = f"who enters reads {told}, not {list(wanted)}: {entered!r}"
+        raise AssertionError(message)
