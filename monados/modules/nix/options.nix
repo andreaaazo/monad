@@ -13,7 +13,7 @@
     leftovers = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Whether what no version of the system uses stays in the store after a power cut. Without it, the first start after one, or after any other end with no shutdown, deletes all of it before Nix answers, what you built or downloaded by hand and never linked included: the cut may have left paths that Nix counts as good and that are gone or empty, and the next update would take them. With a data disk out, or a version of the system not whole, nothing is deleted and the service `nix-leftovers` fails; the weekly cleanup is skipped until the first week after a start where it ends well. Nix answers all the same.";
+      description = "Whether what no version of the system uses stays in the store after a power cut. Without it, the first start after one, or after any other end with no shutdown, deletes all of it before Nix answers, what you built or downloaded by hand and never linked included: the cut may have left paths that Nix counts as good and that are gone or empty, and the next update would take them. With a data disk out, or a version of the system not whole, nothing is deleted and the service `nix-leftovers` fails; the weekly cleanup is skipped until the first week after a start where it ends well. The weekly cleanup then drops versions of the system alone, no `result` link and no profile of a person. Nix answers all the same.";
     };
     nixpkgs = {
       narHash = lib.mkOption {

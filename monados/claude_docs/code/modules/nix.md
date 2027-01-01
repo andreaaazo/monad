@@ -25,20 +25,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## How it works
 
-- `monad.nix.enable`, turned on for every role. A slice and not part of `core/`,
-  even if the store of every machine grows (the user decided; the rule is in
+- `monad.nix.enable`, turned on for every role. A slice and not part of `core/`
+  (the user decided; the rule is in
   `claude_docs/code/modules.md`).
 - Once a week, or at the next boot, `nh clean all` empties the store: it keeps the versions of the last 14
   days, those the menu of GRUB shows and the selected one, and drops the `result` and
-  direnv links older than 14 days.
+  direnv links older than 14 days. On a server `nh clean profile`, the versions alone: root reads nothing that a person
+  writes. `mkForce`: nixpkgs has no option.
 - The number of versions is `monad.boot.versions`, 3, or 2 on a server, so the menu never
   lists a deleted one; what a disk of a server holds beside those is a root of the store.
 - `buildLogRetention = "14d"`: the collection never deletes the logs of the builds;
   `systemd-tmpfiles-clean` does.
-- Flakes are on for what is typed by hand; the scripts turn them on themselves. Channels are
-  off: they are not pinned.
+- Flakes are on for what is typed by hand. Channels are off.
 - `flake-registry = ""` turns off the list of names Nix downloads: they lead to versions
-  nobody pinned, and without a network even `nixpkgs#…` failed (trial).
+  nobody pinned.
 - The registry of NixOS stays on, unlike on the ISO: on a workstation `nixpkgs#…` is that of
   the system.
 - `sources = false`, on servers: `nixpkgs#…` and `<nixpkgs>` are the same commit, from GitHub, with
@@ -58,7 +58,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   daemon. Nobody is in `trusted-users`, the same as root.
 - `tools = false`, on servers: no `nixos-rebuild`, `nixos-option`, `nixos-build-vms`,
   Python, `man`. nh calls none. `dix` instead, by `boot/remote.md`.
-- Nix writes a `flake.lock` in a repo by Git, of the home slice (`claude_docs/code/modules/home.md`).
 - The owner's folder is in `/persist/monad` (ADR 0196), not in `/etc/nixos`, which is
   read-only. `monad.nix.repository` is read-only: this slice owns the path, and the disk
   layout mounts `@monad` there.
@@ -94,5 +93,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Not tested: the real menu of GRUB.
 - After a clean shutdown that unit looks at no disk: with one out the weekly cleanup drops its roots, as on a
   workstation.
+- On a workstation root still reads the profiles of the person each week: a design of its own.
 - The installer still needs the person: without the users slice its plan stops, before the
   erase, on a missing attribute (`installation/nix/plan.nix`).
