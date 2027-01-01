@@ -113,6 +113,7 @@
           folder-carry = slice ../modules/folder/vm-test/carry.nix;
           folder-let-in = slice ../modules/folder/vm-test/let-in.nix;
           folder-meet = slice ../modules/folder/vm-test/meet.nix;
+          folder-put-out = slice ../modules/folder/vm-test/put-out.nix;
           folder-stick = slice ../modules/folder/vm-test/stick.nix;
           health = slice ../modules/health/vm-test/machines.nix;
           home = slice ../modules/home/vm-test/machines.nix;

@@ -147,9 +147,8 @@ func (look *Look) full(ctx context.Context, taking *taking) ([]notice.Notice, er
 	return []notice.Notice{{
 		Kind: notice.Refused, Text: fmt.Sprintf("Nothing more is taken from %s: with it the "+
 			"folder would hold %d changes, more than %d, and %s made %d of them. If you did "+
-			"not, %s is in other hands: put it out. Type in the folder: git rm %s && git "+
-			"commit --message %s", taking.from, count, look.Limits.Hold, name, most, name,
-			notice.Typed(device.Place(name)), notice.Typed(name+" is out")),
+			"not, %s is in other hands. Type: sudo monad-folder put-out %s", taking.from, count,
+			look.Limits.Hold, name, most, name, notice.Typed(name)),
 	}}, nil
 }
 
