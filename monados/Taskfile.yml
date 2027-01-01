@@ -68,6 +68,12 @@ tasks:
       - task: secrets:check
     desc: >-
       Check the Go code, docs/options.md, every host and who reads the secrets
+  clocks:check:
+    cmds:
+      - "{{.SCRIPTS}}/clocks/check"
+    desc: >-
+      Check that the DNS still gives each address of the time servers for its
+      name. CI asks it each day, never on a pull request
   default:
     cmds:
       - task --list --sort alphanumeric
