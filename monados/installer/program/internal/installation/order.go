@@ -120,7 +120,7 @@ func (installation *Installation) obey(
 	if walkErr == nil {
 		return nil
 	}
-	walkErr = errors.Join(walkErr, todo.closeDisk(context.WithoutCancel(ctx)))
+	walkErr = errors.Join(walkErr, todo.closeDisk(ctx))
 	if todo.isErasing {
 		return errors.Join(ErrBegun, walkErr)
 	}
