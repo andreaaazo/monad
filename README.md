@@ -264,13 +264,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >
 > 1. Wait for the lock file maintenance pull request to bring the merge to
 >    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`. It is
->    red, for `testAddsToBluezTheFixesThatItsVersionLacks`, until step 2 is on
->    its branch.
-> 2. Delete `monados/modules/bluetooth/fixes.nix`, its import in `default.nix`
->    next to it, and its two tests in `tests.nix`. Take `bluez` out of
->    `workstation` in `monados/tests/sizes.json`.
-> 3. Check that the VM (hosts) jobs of the CI workflow are green.
-> 4. Delete this note.
+>    red, for `testAddsToBluezTheFixesThatItsVersionLacks`, until step 2 or 3 is
+>    on its branch.
+> 2. With 5.88 some Bluetooth keyboards give no key
+>    ([bluez/bluez#2814](https://github.com/bluez/bluez/issues/2814)). If that
+>    is the version that comes, do not delete `fixes.nix`: put the four commits
+>    that close that issue in place of its own, and `5.89` in place of `5.88`,
+>    there and in `tests.nix`. Stop here until nixpkgs has 5.89.
+> 3. Delete `monados/modules/bluetooth/fixes.nix`, its import in `default.nix`
+>    next to it, and the two tests in `tests.nix` that name BlueZ. Take `bluez`
+>    out of `workstation` in `monados/tests/sizes.json`.
+> 4. Check that the VM (hosts) jobs of the CI workflow are green.
+> 5. Delete this note.
 
 <h1 align="center">
     Monad
