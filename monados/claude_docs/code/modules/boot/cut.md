@@ -33,3 +33,7 @@ What `mirror.sh` leaves when a power cut, a kill or a fault stops it, and who en
 
 - `test-seal`: a switch cut at its second disk, then the start of each; a version that no disk took, in an older slot; each fault of 3 and
   4; a disk signed and left out; one that does not read. After each run that ended, no root that it removed waits for a sync.
+
+## Open points
+
+- A trial whose last sync fails on every disk has its roots and may start, while the switch says that no disk took it (read, not tried).
