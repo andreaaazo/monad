@@ -36,6 +36,8 @@ at home, less what only the home has.
 - Also the answers of NixOS's firewall to `ping`, and to DHCPv6 from the same link.
 - Its static addresses are on its disk, not in the repo: `installer/memory.md`.
 - Nothing before the disk is open: the initrd has no network.
+- Nothing asks the provider for keys, units or a network (a test). If an update brings
+  `systemd-imds`: `systemd.imds=no` in `modules/boot/server.nix`.
 
 ## The disk
 
