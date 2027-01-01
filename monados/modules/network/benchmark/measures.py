@@ -229,6 +229,10 @@ def measures_of(measured: Mapping[str, Result]) -> history.Results:
             "Another DHCPv6 identifier on another network": hidden(
                 lambda r: r.elsewhere.dhcp.isdisjoint(r.connected.identity.dhcp)
             ),
+            "MAC of the last network hidden in the IPv6 link-local "
+            "address": hidden(
+                lambda r: not r.elsewhere.tells(r.connected.identity.mac)
+            ),
             "Another IPv6 link-local address on another network": hidden(
                 lambda r: r.elsewhere.link_local.isdisjoint(
                     r.connected.identity.link_local
