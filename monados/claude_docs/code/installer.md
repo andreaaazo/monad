@@ -114,11 +114,11 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `internal/layout/` | what each disk of a server holds |
 | `internal/machine/` | the disks and the parts of the machine |
 | `internal/schema/` | the questions, read from the ISO |
-| `internal/terminal/` | how it talks to people |
-| `default.nix` | the package of one `command`, `CGO_ENABLED=0`; `test-installer` tests the whole module |
+| `internal/terminal/` | how it talks |
+| `default.nix` | the package of one `command`, and its `age`; `test-installer` tests the whole module |
 | `cloud.nix`, `cloud-server.nix` | their packages |
 | `questions.nix` | what ISO and `cloud` ask, by `schema.nix`, from the types of `monad.host` and `monad.people`; the report's filter |
-| `tests.nix` | the unit tests of `schema.nix` and the plan |
+| `tests.nix` | tests of `schema.nix`, the plan, `write.nix` |
 
 - `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
   files are checked; `enroll` adds the keys of an installed one to the firmware; `open` reads a server,
