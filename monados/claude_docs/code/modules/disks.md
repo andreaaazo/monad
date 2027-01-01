@@ -24,15 +24,15 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/return.md`: which disk that was out may come back;
 - `claude_docs/code/modules/disks/roll.md`: what proves it beside a number that md gives again;
 - `claude_docs/code/modules/disks/read.md`: the read of the disks in use before an old one is written;
-- `claude_docs/code/modules/disks/opening.md`: the same of the fast data, while they stay closed;
+- `claude_docs/code/modules/disks/opening.md`: the same of the closed fast data;
 - `claude_docs/code/modules/disks/progress.md`: how far that read is, and what a lost block asks;
 - `claude_docs/code/modules/disks/look.md`: what a disk that is out holds, seen read only;
 - `claude_docs/code/modules/disks/write.md`: a file of an old disk put back in the closed fast data;
 - `claude_docs/code/modules/disks/unread.md`: a disk that does not read;
-- `claude_docs/code/modules/disks/turn.md`: a disk that enters and an update, one at a time;
+- `claude_docs/code/modules/disks/turn.md`: an entering disk or an update, one at a time;
 - `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs;
-- `claude_docs/code/modules/disks/resume.md`: a replace that a stop cut, and a place that a spare took;
-- `claude_docs/code/modules/disks/growth.md`: the disk of the cloud, enlarged;
+- `claude_docs/code/modules/disks/resume.md`, `records.md`: a replace that a stop cut, and a place that a spare took; the version of each record;
+- `claude_docs/code/modules/disks/growth.md`: the cloud disk, enlarged;
 - `claude_docs/code/modules/disks/benchmark.md`: what each column of `bench:disks-server` guarantees;
 - `claude_docs/code/modules/disks/stick.md`, `close.md`, `try.md`: a new key stick; the older keys; its monthly try.
 

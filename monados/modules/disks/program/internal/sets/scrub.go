@@ -8,6 +8,7 @@ package sets
 import (
 	"context"
 	"encoding/json"
+	"encoding/json/jsontext"
 	"errors"
 	"fmt"
 	"slices"
@@ -24,7 +25,19 @@ const (
 	unhealed  = "3"
 )
 
-var errCut = errors.New("the scrub was cut before it read every block")
+// version is the one of what the program writes down, a whole number for ever. A reader of an older
+// version refuses a higher one, so it goes up when a field means something else, or when what an
+// older one would do with the record does harm.
+const version = 1
+
+var (
+	errCut     = errors.New("the scrub was cut before it read every block")
+	errGarbled = errors.New("what was written down of it does not read")
+	errNewer   = errors.New(
+		"a newer monadOS wrote this down: update this server to that one again, " +
+			"which knows how to go on",
+	)
+)
 
 type job struct {
 	Key    string `json:"key"`
@@ -85,7 +98,33 @@ func (host *Host) keep(ctx context.Context, held job, kept any) error {
 		return fmt.Errorf("encode the result: %w", encodeErr)
 	}
 
+	content, encodeErr = json.Marshal(&struct {
+		Version int            `json:"version"`
+		Fields  jsontext.Value `json:",embed"`
+	}{Version: version, Fields: content})
+	if encodeErr != nil {
+		return fmt.Errorf("encode the version: %w", encodeErr)
+	}
+
 	return host.save(ctx, held.Result, string(content))
+}
+
+// decode reads what keep wrote. One with no version is from before they had one, and means what the
+// first does. One of a newer version gives the fields that are still there, for words alone, and
+// errNewer: nothing goes on from it.
+func decode(said []byte, kept any) error {
+	head := &struct {
+		Version int `json:"version"`
+	}{Version: 0}
+	headErr, keptErr := json.Unmarshal(said, head), json.Unmarshal(said, kept)
+	switch {
+	case head.Version > version:
+		return errNewer
+	case headErr != nil || keptErr != nil:
+		return errGarbled
+	default:
+		return nil
+	}
 }
 
 func (host *Host) save(ctx context.Context, name, content string) error {
@@ -190,9 +229,11 @@ func (machine *server) reads(set *declared, mount string, found *Set, now time.T
 	}
 }
 
+// result gives what the last scrub, check or try met. One of a newer version counts for what it
+// still says: a block that it lost is told.
 func (machine *server) result(held job) *result {
 	kept := &result{}
-	if json.Unmarshal([]byte(machine.value("", held.Result[1:])), kept) != nil {
+	if errors.Is(decode([]byte(machine.value("", held.Result[1:])), kept), errGarbled) {
 		return &result{}
 	}
 
