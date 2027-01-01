@@ -4,11 +4,13 @@
 
 {
   age,
+  btrfs-progs,
   cryptsetup,
   folder ? "/run/monados-cloud",
   gnupg,
   installer,
   lib,
+  mdadm,
   mkpasswd,
   sbctl,
   writeShellApplication,
@@ -22,8 +24,10 @@ writeShellApplication {
   name = "cloud-server";
   runtimeInputs = [
     age
+    btrfs-progs
     cryptsetup
     gnupg
+    mdadm
     mkpasswd
     sbctl
   ];
