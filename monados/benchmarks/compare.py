@@ -9,11 +9,18 @@ import math
 import statistics
 import sys
 from collections import Counter
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NamedTuple
 
-from history import bullets, code, read, settings_changes
+from history import (
+    bullets,
+    code,
+    read,
+    ruler_changes,
+    settings_changes,
+    versions_changes,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -31,6 +38,10 @@ LEAST_WHOLE = 100
 CELLS = """\
 A cell has the median of its runs, with the least and the most; the difference
 is the median of those inside the pairs. The kernel is that of the runner."""
+
+MEASURED_OTHERWISE = """\
+The two commits do not measure alike: what looks better or worse can come from
+the ruler, and not from monados."""
 
 
 class NothingToCompareError(Exception):
@@ -275,10 +286,6 @@ def summary(pairs: Sequence[Pair], compared: Sequence[Row]) -> list[str]:
     return [part for line in lines for part in (line, "")]
 
 
-def versions_as_settings(run: Run) -> Run:
-    return replace(run, settings={"versions": run.versions})
-
-
 def runs_table(pairs: Sequence[Pair]) -> list[str]:
     return [
         "| Pair | First | Processor | Kernel | Out of its limits |",
@@ -304,12 +311,15 @@ def page(pairs: Sequence[Pair], asked: int) -> str:
         message = "the two commits have no measure in common"
         raise NothingToCompareError(message)
     base, head = (pairs[0].runs[side] for side in SIDES)
-    versions = settings_changes(*map(versions_as_settings, (base, head)))
+    ruler = ruler_changes(base, head)
+    versions = versions_changes(base, head, of_the_ruler=False)
     return "\n".join(
         [
             f"## Base {code(base.commit)}, head {code(head.commit)}",
             "",
             *summary(pairs, compared),
+            *[MEASURED_OTHERWISE, ""] * bool(ruler),
+            *bullets("Ruler", ruler),
             *bullets("Settings", settings_changes(base, head)),
             *bullets("Versions", versions),
             *bullets(
