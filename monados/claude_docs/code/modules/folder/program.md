@@ -48,13 +48,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `/var/lib/monad-folder/history`, SHA-256. A `.git` file in the folder names it: inside, `path:` copies it whole into the store (trial).
 - `refs/heads/folder` is the owner's, `refs/monad/folder` what the others are given: signed changes alone. Both move in one step.
-- A commit by hand is made again with its words, author, date and parents, and a signature. After `git reset` or `--amend` it comes after the
-  last change given: a history is only added to.
-- The index of the owner follows, held by its lock while the names move, or nothing moves: `git status` never lies.
-- `syncfs` on the folder comes before the names: else a power cut takes back the files, not the history, and a look then undoes the change.
-- `info/attributes` turns off what a `.gitattributes` of the folder would change in a file, or the state judged is not the one it holds.
-- Each call names its whole configuration; `core.fsync=all`, for a power cut.
-- A cut leaves locks of Git, which would stop every later look: the first look after a start takes them away, by a mark in `/run`.
+- `for-each-ref` leaves out a name that does not read: `show-ref --exists` exits 2 only for a missing one, and
+  one that the disk lost keeps its log (trial). Either stops a look; of a device, its visit alone.
+- A commit by hand is made again, signed, with its words, author, date and parents, after the last one given.
+- The index of the owner follows, held by its lock while the names move: `git status` never lies.
+- `syncfs` on the folder comes before the names, or a power cut takes back the files alone, and a look undoes the change.
+- `info/attributes` turns off each `.gitattributes` of the folder.
+- Each call names its whole configuration, `core.fsync=all` too.
+- A cut leaves locks of Git, and the log of a name that began: the first look after a start takes them away.
 
 ## What others may rely on
 
@@ -65,5 +66,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- The pattern of a private key is written twice, here and in `scripts/secrets/secrets`.
+- The pattern of a private key is written twice, here and in `scripts/folder.bash`.
 - No test holds `--topo-order`, which a clock gone back shows.

@@ -51,23 +51,22 @@ tasks:
     desc: Install the pinned tools
   check:
     cmds:
-      - task: go:check
+      - for:
+          split: "\n"
+          var: PROGRAMS
+        task: go:check
         vars:
-          MODULE: "{{.INSTALLER}}"
-      - task: go:check
-        vars:
-          MODULE: "{{.DISKS}}"
-      - task: go:check
-        vars:
-          MODULE: "{{.GUARD}}"
-      - task: go:check
-        vars:
-          MODULE: "{{.FOLDER}}"
+          MODULE: "{{.TASKFILE_DIR}}/{{dir .ITEM}}"
       - task: docs:check
       - task: flake:check
       - task: secrets:check
     desc: >-
       Check the Go code, docs/options.md, every host and who reads the secrets
+    vars: &programs
+      PROGRAMS:
+        sh: >-
+          git -C "{{.TASKFILE_DIR}}" ls-files --error-unmatch --
+          ':(glob)**/go.mod'
   clocks:check:
     cmds:
       - "{{.SCRIPTS}}/clocks/check"
@@ -104,35 +103,24 @@ tasks:
     desc: Check every host, the ISO and every test, without building them
   fmt:
     cmds:
-      - task: go:fmt
+      - for:
+          split: "\n"
+          var: PROGRAMS
+        task: go:fmt
         vars:
-          MODULE: "{{.INSTALLER}}"
-      - task: go:fmt
-        vars:
-          MODULE: "{{.DISKS}}"
-      - task: go:fmt
-        vars:
-          MODULE: "{{.GUARD}}"
-      - task: go:fmt
-        vars:
-          MODULE: "{{.FOLDER}}"
-    desc: >-
-      Format the Go code of the installer, the disks, the guard and the folder
+          MODULE: "{{.TASKFILE_DIR}}/{{dir .ITEM}}"
+    desc: Format the Go code of every program
+    vars: *programs
   fmt:check:
     cmds:
-      - task: go:fmt:check
+      - for:
+          split: "\n"
+          var: PROGRAMS
+        task: go:fmt:check
         vars:
-          MODULE: "{{.INSTALLER}}"
-      - task: go:fmt:check
-        vars:
-          MODULE: "{{.DISKS}}"
-      - task: go:fmt:check
-        vars:
-          MODULE: "{{.GUARD}}"
-      - task: go:fmt:check
-        vars:
-          MODULE: "{{.FOLDER}}"
+          MODULE: "{{.TASKFILE_DIR}}/{{dir .ITEM}}"
     desc: Check the format of the Go code without changing it
+    vars: *programs
   history:add:
     cmds:
       - "{{.SCRIPTS}}/history/add {{.CLI_ARGS}}"
@@ -151,19 +139,14 @@ tasks:
     desc: Build the ISO here and print its path. It takes long
   lint:
     cmds:
-      - task: go:lint
+      - for:
+          split: "\n"
+          var: PROGRAMS
+        task: go:lint
         vars:
-          MODULE: "{{.INSTALLER}}"
-      - task: go:lint
-        vars:
-          MODULE: "{{.DISKS}}"
-      - task: go:lint
-        vars:
-          MODULE: "{{.GUARD}}"
-      - task: go:lint
-        vars:
-          MODULE: "{{.FOLDER}}"
-    desc: Lint the Go code of the installer, the disks, the guard and the folder
+          MODULE: "{{.TASKFILE_DIR}}/{{dir .ITEM}}"
+    desc: Lint the Go code of every program
+    vars: *programs
   lock:
     cmds:
       - "{{.SCRIPTS}}/lock"
@@ -218,14 +201,18 @@ tasks:
     cmds:
       - "{{.SCRIPTS}}/test/unit"
     desc: Run the unit tests, without a virtual machine
+  test:unit:builds:
+    cmds:
+      - "{{.SCRIPTS}}/test/unit builds"
+    desc: Run the unit tests that are built alone, the programs in Go among them
   test:unit:nix:
     cmds:
       - "{{.SCRIPTS}}/test/unit nix"
     desc: Run the unit tests written in Nix alone
-  test:unit:programs:
+  test:unit:python:
     cmds:
-      - "{{.SCRIPTS}}/test/unit programs"
-    desc: Run the unit tests of the programs and the scripts alone
+      - "{{.SCRIPTS}}/test/unit python"
+    desc: Run the unit tests written in Python alone
   update:
     cmds:
       - "{{.SCRIPTS}}/update {{.CLI_ARGS}}"
@@ -238,9 +225,5 @@ tasks:
       - task: test:unit
     desc: Run checks, history and lockfile checks and the unit tests
 vars:
-  DISKS: "{{.TASKFILE_DIR}}/modules/disks/program"
-  FOLDER: "{{.TASKFILE_DIR}}/modules/folder/program"
-  GUARD: "{{.TASKFILE_DIR}}/modules/boot/program"
-  INSTALLER: "{{.TASKFILE_DIR}}/installer/program"
   SCRIPTS: "{{.TASKFILE_DIR}}/scripts"
 version: "3"

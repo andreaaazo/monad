@@ -17,3 +17,14 @@ check_folder() {
 ${found}
 Move it out, and replace one that no passphrase guards."
 }
+
+settle() {
+  local -r file=${1}
+  local -r place=${2}
+  local -r programs=${3}
+
+  "${programs}/sync" --file-system -- "${file}" \
+    || die 73 "it did not reach ${place}: ${file}"
+  "${programs}/dd" if="${file}" iflag=nocache count=0 status=none \
+    || die 73 "it cannot be read back from ${place}: ${file}"
+}

@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -25,6 +26,7 @@ import (
 const (
 	add     = "ssh-add"
 	keygen  = "ssh-keygen"
+	past    = "history"
 	folders = 0o700
 	files   = 0o600
 )
@@ -66,6 +68,19 @@ func New(tb testing.TB) *Device {
 	device.hold()
 
 	return device
+}
+
+// Ages has the device share all that it did so far in the first second of 1970.
+func (device *Device) Ages() {
+	device.tb.Helper()
+
+	log := filepath.Join(device.State, past, "logs", history.Shared)
+	content, err := os.ReadFile(log)
+	if err != nil {
+		device.tb.Fatal(err)
+	}
+	then := regexp.MustCompile(`> \d+ `).ReplaceAllString(string(content), "> 1 ")
+	Fill(device.tb, filepath.Dir(log), map[string]string{filepath.Base(log): then})
 }
 
 // Delete takes a file or a folder away.
@@ -151,7 +166,7 @@ func (device *Device) Secret() string { return device.secret }
 func (device *Device) Settings(name, git string) *history.Settings {
 	return &history.Settings{
 		Agent: device.Agent, Folder: device.Folder, Git: git, Key: device.Key,
-		Keygen: keygen, Name: name, Place: filepath.Join(device.State, "history"),
+		Keygen: keygen, Name: name, Place: filepath.Join(device.State, past),
 	}
 }
 
@@ -279,6 +294,22 @@ func Fill(tb testing.TB, folder string, contents map[string]string) {
 			tb.Fatal(err)
 		}
 	}
+}
+
+// Nix is the one of this machine, with a store in its memory and nothing of its settings.
+func Nix(tb testing.TB) string {
+	tb.Helper()
+
+	const name = "nix"
+
+	nix, err := exec.LookPath(name)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	apart := tb.TempDir()
+
+	return Stand(tb, name, "../trial/testdata/stand", "NIX_CONF_DIR="+apart+" NIX_STATE_DIR="+
+		apart+" NIX_REMOTE='dummy://?read-only=false' exec "+nix+" \"$@\"\n")
 }
 
 // Stand is a program of that name that does what the story, in sh, says. The file that

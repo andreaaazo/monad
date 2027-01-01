@@ -69,10 +69,10 @@ type Disk struct {
 
 // Details says what the owner checks before a disk is erased, and the parts of a server on it.
 type Details struct {
-	Number string
-	Holds  []string
-	Parts  []Part
-	Sets   []string
+	Number  string
+	Holds   []string
+	Members []Member
+	Parts   []Part
 }
 
 // Partition is a partition that has a label, which other disks may repeat.
@@ -122,6 +122,7 @@ type device struct {
 	Transport   *string   `json:"tran"`
 	Vendor      *string   `json:"vendor"`
 	Name        string    `json:"name"`
+	Path        string    `json:"path"`
 	Type        string    `json:"type"`
 	Children    []*device `json:"children"`
 	Mountpoints []*string `json:"mountpoints"`
@@ -228,14 +229,16 @@ func (details *Details) Locks() bool {
 
 // MayShare says that locked files of either disk may hide that both are part of one set.
 func (details *Details) MayShare(other *Details) bool {
-	return details.Locks() && (other.Locks() || len(other.Sets) > 0) ||
-		other.Locks() && len(details.Sets) > 0
+	return details.Locks() && (other.Locks() || len(other.Members) > 0) ||
+		other.Locks() && len(details.Members) > 0
 }
 
 // Shares says that both disks are part of one set, which erasing either of them breaks.
 func (details *Details) Shares(other *Details) bool {
-	return slices.ContainsFunc(details.Sets, func(set string) bool {
-		return slices.Contains(other.Sets, set)
+	return slices.ContainsFunc(details.Members, func(member Member) bool {
+		return slices.ContainsFunc(other.Members, func(joined Member) bool {
+			return joined.Set == member.Set
+		})
 	})
 }
 
@@ -250,7 +253,7 @@ func (disk Disk) String() string {
 }
 
 func (facts *Facts) add(
-	root fs.FS, candidate *device, identities map[string]identity, sets []string,
+	root fs.FS, candidate *device, identities map[string]identity, members []Member,
 ) {
 	links := ownLinks(candidate.Name, identities)
 	isNamed := len(links) > 0
@@ -260,10 +263,10 @@ func (facts *Facts) add(
 	claim := claimOf(root, candidate.Name)
 	disk := Disk{
 		Details: &Details{
-			Number: identities[candidate.Name].number,
-			Holds:  slices.Compact(heldBy(candidate)),
-			Sets:   sets,
-			Parts:  serverParts(candidate),
+			Number:  identities[candidate.Name].number,
+			Holds:   slices.Compact(heldBy(candidate)),
+			Members: members,
+			Parts:   serverParts(candidate),
 		},
 		Claim:  claim,
 		Links:  links,
@@ -459,7 +462,7 @@ func readDisks(
 ) error {
 	printed, runErr := programs.Read(
 		ctx, "", "lsblk", "--json", "--bytes", "--tree", "--output",
-		"NAME,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID",
+		"NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,FSTYPE,LABEL,UUID",
 	)
 	if runErr != nil {
 		return fmt.Errorf("list the disks: %w", runErr)
@@ -485,11 +488,11 @@ func readDisks(
 		if candidate.Type != wholeDisk || isMedium(candidate, found.medium) {
 			continue
 		}
-		sets, setsErr := setsOf(candidate, groups)
-		if setsErr != nil {
-			return fmt.Errorf("tell what the disks share: %w", setsErr)
+		members, membersErr := membersOf(candidate, groups)
+		if membersErr != nil {
+			return fmt.Errorf("tell what the disks share: %w", membersErr)
 		}
-		facts.add(found.root, candidate, identities, sets)
+		facts.add(found.root, candidate, identities, members)
 	}
 
 	return nil

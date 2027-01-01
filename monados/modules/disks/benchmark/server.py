@@ -289,11 +289,12 @@ def server_page(
 
 def processors(run: Run, directory: Path) -> str:
     here = f"measured on {run.processor}"
-    kept = directory / "disks-server.jsonl"
-    entries = kept.read_text(encoding="utf-8").splitlines()
+    entries = history.within(
+        history.entries_of(directory / "disks-server.jsonl")
+    )
     if not entries:
         return f"{here}, with no result kept"
-    last = history.read(entries[-1]).processor
+    last = entries[-1].processor
     if last == run.processor:
         return f"{here}, as the result kept"
     return f"{here}, and the result kept on {last}"
@@ -322,15 +323,14 @@ def measure_server(driver: Driver, machines: Sequence[QemuMachine]) -> None:
     run = Run(versions=versions, settings=settings, results=results)
     for loss, _ in lost:
         driver.logger.log(loss)
-    where = processors(run, driver.out_dir)
+    driver.logger.log(processors(run, driver.out_dir))
+    (driver.out_dir / "disks-server.speed").write_text(
+        f"{speed_said(generation, results)}\n", encoding="utf-8"
+    )
     history.record(
         driver.out_dir,
         "disks-server",
         server_page(results, [loss for loss, _ in lost], versions, held),
         run,
+        [loss for loss, is_past in lost if is_past],
     )
-    (driver.out_dir / "disks-server.speed").write_text(
-        f"{speed_said(generation, results)}\n", encoding="utf-8"
-    )
-    if past := [loss for loss, is_past in lost if is_past]:
-        raise AssertionError("; ".join([*past, where]))

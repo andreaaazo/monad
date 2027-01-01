@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0175. Two jobs run the unit tests, each one half
 
-- Status: Accepted
+- Status: Superseded by 0249
 - Date: 2026-12-30
 - Area: `ci`, `scripts/test`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated
