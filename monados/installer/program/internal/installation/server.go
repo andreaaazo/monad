@@ -13,7 +13,6 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
-	"slices"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/layout"
@@ -30,12 +29,6 @@ The keyboard you type on, as us, uk, it, de, fr, es or de_CH-latin1: the passwor
 next, and typed as on another keyboard it would be another password.
 Answer: `
 
-const sharedFormat = `%w:
-  %s
-  %s
-They were joined by RAID, LVM, btrfs or ZFS, and to erase the first would break what the
-second keeps. If you need nothing of it, %s`
-
 const lastFormat = `
 ERASED, with every file on it:
 %sBECOMES THE KEY, erased too:
@@ -44,11 +37,6 @@ ERASED, with every file on it:
 %s%s
 The installation asks nothing more: leave the server on until this says Done.
 Type erase to go on; anything else stops here, and nothing has changed: `
-
-const lockedText = `
-Locked files cannot be read from here: a disk to erase holds some, and so does one that is
-not touched. If the two worked together, as in a server, the second loses its files too.
-`
 
 const formatText = `
 Formatting the disks. Some parts are written to their last byte, which takes most of the
@@ -104,9 +92,6 @@ var (
 	errNoIdentity  = errors.New("ssh-keygen shows no identity of it")
 	errNoKeyboard  = errors.New("there is no keyboard with this name")
 	errSmallSystem = errors.New("the system is larger than its part of the disks")
-	errShared      = errors.New(
-		"these two hold parts of the same data, and only the first is erased",
-	)
 )
 
 func (todo *job) onServer(run func(ctx context.Context) error) func(ctx context.Context) error {
@@ -134,44 +119,6 @@ func (todo *job) askKeyboard(ctx context.Context) error {
 	return askErr
 }
 
-func (todo *job) checkShared(context.Context) error {
-	for _, held := range todo.plan.Server.Layout.Disks {
-		disk, findErr := todo.find(held.Device)
-		if findErr != nil {
-			return findErr
-		}
-		todo.erased = append(todo.erased, disk)
-	}
-
-	return todo.spare(
-		append([]machine.Disk{*todo.stick}, todo.erased...),
-		"unplug the second or choose both. "+todo.chooseAgain(),
-	)
-}
-
-// spare tells the disks that stay from the chosen ones, and stops when erasing one of these would
-// break one of those.
-func (todo *job) spare(chosen []machine.Disk, way string) error {
-	for _, other := range slices.Concat(todo.facts.Disks, todo.facts.Unnamed) {
-		if slices.ContainsFunc(chosen, func(disk machine.Disk) bool {
-			return disk.Link() == other.Link()
-		}) {
-			continue
-		}
-		todo.untouched = append(todo.untouched, other)
-		position := slices.IndexFunc(chosen, func(disk machine.Disk) bool {
-			return disk.Shares(other.Details)
-		})
-		if position >= 0 {
-			return fmt.Errorf(
-				sharedFormat, errShared, chosen[position], other, way,
-			)
-		}
-	}
-
-	return nil
-}
-
 func (todo *job) checkSystemRoom(size uint64) error {
 	if room := todo.plan.Server.Layout.SystemSize * mebibyte; size >= room {
 		return fmt.Errorf(
@@ -192,23 +139,13 @@ func (todo *job) confirmServer(ctx context.Context) error {
 			"     becomes: "+plan.Becomes(position)+"\n",
 		)
 	}
-	locked := ""
-	holdsLocked := func(disk machine.Disk) bool { return disk.Locks() }
-	if slices.ContainsFunc(todo.untouched, holdsLocked) &&
-		slices.ContainsFunc(append(todo.erased, *todo.stick), holdsLocked) {
-		locked = lockedText
-	}
-	left := make([]string, 0, len(todo.untouched))
-	for _, disk := range todo.untouched {
-		left = append(left, tell(disk.String(), &disk))
-	}
 
 	return todo.askErase(ctx, fmt.Sprintf(
 		lastFormat,
 		strings.Join(becoming, ""),
 		tell(nameStick(todo.stick), todo.stick),
-		strings.Join(left, ""),
-		locked,
+		tellDisks(todo.untouched),
+		todo.hidden,
 		plan.Ends(todo.erased)+layout.Starts(todo.facts, todo.erased),
 	))
 }

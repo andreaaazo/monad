@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Step | What it does |
 | --- | --- |
 | the stick of the key (`stick.go`) | lists the USB disks, read again at each look; never the ISO's, by `/iso` or its volume label, nor a disk of the layout |
-| what the disks share | stops when a disk to erase, or the stick, holds a part of a btrfs, ZFS, RAID or LVM set that one not chosen holds too; the last screen says when LUKS or dm-integrity hides it |
+| what the disks share | as every role: `installation/shared.md` |
 | the room | the system fits `systemSize` |
 | the keyboard | asks the layout for this session, by the names of kbd, tried by `loadkeys`; a host says none |
 | the recovery passphrase (`passphrase.go`) | shows 8 groups of 8 letters, clears the screen, asks two back; a wrong one shows it again |
@@ -75,4 +75,3 @@ past the cache (what Ctrl+C kills had not started: it runs again), or, with the 
 
 - The passphrase stays in RAM.
 - Ctrl+C in the wait: Go alone.
-- A set whose other disk is unread goes unseen.
