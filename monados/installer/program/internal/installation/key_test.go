@@ -267,6 +267,7 @@ func TestTheFolderTakesNoKeyOfAServerThatIsNotOne(t *testing.T) {
 		} {
 			fake, human, paths := onPC(t)
 			write(t, filepath.Join(paths.Working, hostKey), "age1pq1old\n")
+			write(t, filepath.Join(paths.Working, device), `{"address": "`+serverAddress+`"}`)
 			fake.watch = func(run string) {
 				if strings.HasPrefix(run, "cat ") {
 					fake.answers["cat"] = left
