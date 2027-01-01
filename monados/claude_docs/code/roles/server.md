@@ -24,20 +24,20 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
 
 - `task bench:server`: `modules/boot/vm-test/wide.nix`, installed and started (`start_whole` of `wide.py`), beside a
   plain NixOS ("Open points").
-- Then a third machine enters both by SSH: an empty command, and the first after a restart, from the kernel on, with no
-  firmware and no menu; ours alone opens disks and asks for an address.
+- Then a third machine enters both by SSH: an empty command, and the first after a restart, from the kernel on; ours alone opens
+  disks and asks for an address. `late-card` of `wide.nix` is undone, and a start that waits for a disk is red.
 - These, and how often a task ran, have no limit yet: twice the worst, after thirty runs.
 - Limits: 1% of one core; plain NixOS's and 10%, once 0.2% of a core apart; 256 MiB beyond
   it on any machine, with what zram takes from 16 GiB up (`memory.md`), and 136 here, near the 120 of today, or a fault of 31
   passes. Both miss the journals ("Open points"). From 4 GiB up `MemAvailable` takes 28 more from whoever holds more cache (`show_mem.c`; CI): not in use.
-- Why 0.2: 10% of plain NixOS is 0.02, and the windows of one machine differ by 0.07 (the manager).
+- Why 0.2: 10% of plain NixOS is 0.02, and its windows differ by 0.07.
 - Both read the time from the processor (`tsc`): with the `acpi_pm` of nixpkgs' tests the gap was over
   twice as wide (trial). Without `tsc` the run stops.
 - **It does not see** what a program holds once a name resolves, nor `nix-leftovers`, off where
   the store is the PC's (`tests/nodes.nix`).
 - The processor from `/proc/schedstat`, in nanoseconds: `/proc/stat` misses what is shorter than a tick.
 - The memory in use: `MemTotal` less `MemAvailable` and less the free pages each processor keeps (`count:` of
-  `/proc/zoneinfo`), which neither counts: they moved the plain one by 14 MiB from a start to the next (trial). What UEFI
+  `/proc/zoneinfo`), which neither counts: 14 MiB from a start to the next (trial). What UEFI
   takes, 86 MiB more than BIOS, is in neither.
 
 ## What it costs (S19)
