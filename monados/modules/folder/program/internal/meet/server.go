@@ -8,6 +8,7 @@ package meet
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"net"
 	"os"
@@ -25,6 +26,9 @@ import (
 // still on its way.
 var leaf = regexp.MustCompile(`^([0-9a-f]{32})-([0-9a-f]{64})(\.new)?$`)
 
+// errUnkept is a file that did not come whole from a server that still answers.
+var errUnkept = errors.New("the file is not kept")
+
 // left is a file of another device on a server.
 type left struct{ name, digest, owner string }
 
@@ -36,6 +40,7 @@ func (round *round) serve(ctx context.Context, server *other) error {
 		return err
 	}
 	answer := round.last.answer(server.name)
+	answer.Closed, answer.Missed = false, false
 	answer.lists(names)
 	answer.counts()
 	come, does := round.sort(answer, names)
@@ -171,7 +176,7 @@ func (round *round) take(ctx context.Context, server *other, file *left) error {
 	if _, err = round.sftp(ctx, server, "@get "+file.name+" \""+from+"\""); err != nil {
 		came, statErr := os.Stat(from)
 		if statErr != nil || came.Size() < round.Largest {
-			return err
+			return whose(err)
 		}
 	}
 	when, err := round.unseal(ctx, from, file)
@@ -212,4 +217,14 @@ func (round *round) unseal(ctx context.Context, from string, file *left) (time.T
 	}
 
 	return round.History.Unpack(ctx, file.owner, round.among.signs[file.owner], beside, round.Room)
+}
+
+// whose is why a file did not come: sftp ends with 1 when it cannot write it, or the server does
+// not read it, and with 255 when the server went.
+func whose(err error) error {
+	if ended, is := errors.AsType[*command.EndError](err); is && ended.Code == 1 {
+		return fmt.Errorf("%w: %w", errUnkept, err)
+	}
+
+	return err
 }

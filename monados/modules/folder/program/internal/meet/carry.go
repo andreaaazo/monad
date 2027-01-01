@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"maps"
 	"os"
@@ -269,7 +270,7 @@ func (round *round) visit(ctx context.Context, server *other) {
 	if err != nil {
 		log.Printf(failed, server.name, err)
 	}
-	if err != nil && !unanswered(err) && round.low() != nil {
+	if unkept(err) && round.low() != nil {
 		round.last.Stuck = errLow.Error()
 
 		return
@@ -435,12 +436,10 @@ func within(when time.Time, limit time.Duration) bool {
 	return since >= 0 && since < limit
 }
 
-// unanswered says that a server is off, or lets this machine not in, by the end of sftp: what a
-// full disk stops ends it otherwise.
-func unanswered(err error) bool {
-	const noConnection = 255
+// unkept says that this machine could not write, which alone asks for room: to list and to leave
+// files asks for none, so what fails there is the server.
+func unkept(err error) bool {
+	_, unwritten := errors.AsType[*fs.PathError](err)
 
-	ended, ends := errors.AsType[*command.EndError](err)
-
-	return ends && ended.Code == noConnection
+	return unwritten || errors.Is(err, errUnkept)
 }

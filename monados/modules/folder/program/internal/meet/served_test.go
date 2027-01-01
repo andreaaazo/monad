@@ -251,6 +251,8 @@ type carrier struct {
 	tb   testing.TB
 	at   string
 	does string
+	// once is a server that is off as soon as one came in.
+	once bool
 }
 
 func (server *carrier) closes() {
@@ -357,6 +359,9 @@ func (server *carrier) opens(keys ...string) {
 	go func(door net.Listener) {
 		for comes, closed := door.Accept(); closed == nil; comes, closed = door.Accept() {
 			go func() { log.Println("the server heard:", server.hears(comes)) }()
+			if server.once {
+				server.closes()
+			}
 		}
 	}(server.door)
 }

@@ -280,20 +280,37 @@ func TestAFaultOfThisMachineUsesNoTry(t *testing.T) {
 	}
 }
 
-// TestALowDiskHidesNoServer is a machine with no room left, and a server that is off, then lets
-// it not in: each is told, and the file that waits there keeps its tries.
+// TestALowDiskHidesNoServer is a machine with no room left, and a server that is off, stands
+// still, lets it not in, then keeps nothing: each is told, and the file that waits there keeps its
+// tries. What the disk stops at last is told of the disk alone.
 func TestALowDiskHidesNoServer(t *testing.T) {
 	t.Parallel()
 
+	const never = "silent, devices/r2d2.json: This machine never left the folder on r2d2. Turn it " +
+		"on. If it has another address, or another SSH key since it was installed again, write it " +
+		"in devices/r2d2.json."
+
 	pcs, server := served(t, desk, lap)
 	pcs[lap].rounds()
-	one, mine := pcs[desk], pcs[desk].device.Key
+	one, mine, left := pcs[desk], pcs[desk].device.Key, server.names()[0]
+	one.keeps("carried.json", map[string]any{"servers": map[string]any{
+		r2d2: map[string]any{"counted": time.Now(), "tries": map[string]int{left: 2}},
+	}})
 	one.leaves(0)
 	server.closes()
 	one.rounds()
-	one.saysOnly("of a server that is off", "silent, devices/r2d2.json: This machine never left "+
-		"the folder on r2d2. Turn it on. If it has another address, or another SSH key since it "+
-		"was installed again, write it in devices/r2d2.json.")
+	one.saysOnly("of a server that is off", never)
+	gives := server.does
+	server.does = "sleep 60"
+	server.opens(mine)
+	still, end := context.WithTimeout(t.Context(), 3*time.Second)
+	defer end()
+	if err := one.by.Round(still); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("a round of a server that stands still ends with %v", err)
+	}
+	one.saysOnly("of a server that stands still", never)
+	server.does = gives
+	server.closes()
 	server.opens(pcs[lap].device.Key)
 	for range 4 {
 		one.rounds()
@@ -303,9 +320,50 @@ func TestALowDiskHidesNoServer(t *testing.T) {
 		"lets in, update it: \"Update a Server\" of monados/README.md says how.")
 	server.closes()
 	server.opens(mine)
+	server.lets(".", 0o500)
+	one.rounds()
+	one.saysOnly("of a server that keeps nothing", never)
+	server.lets(".", 0o700)
+	server.lets(left, 0)
+	one.rounds()
+	one.saysOnly("of a file that the disk stops", "failed, : This machine does not take all that "+
+		"the others left on its servers: the disk of this machine is nearly full. Once that is "+
+		"mended, it goes on by itself.")
+	server.lets(left, 0o600)
 	one.rounds()
 	one.took(pcs[lap], "once it is let in")
-	one.saysOnly("once it is let in")
+	one.leaves(8 * mebi)
+	one.rounds()
+	one.saysOnly("once the disk has room")
+}
+
+// TestAServerThatGoesIsNoFullDisk is one that lists its files, then is off: as it was there a
+// moment ago, nothing is told yet.
+func TestAServerThatGoesIsNoFullDisk(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	pcs[lap].rounds()
+	one.leaves(0)
+	server.closes()
+	server.once = true
+	server.opens(one.device.Key)
+	one.rounds()
+	one.saysOnly("of a file that is cut")
+}
+
+// TestADiskWithNoRoomForAFolderIsSaid is one so full that no server is even asked.
+func TestADiskWithNoRoomForAFolderIsSaid(t *testing.T) {
+	pcs, _ := served(t, desk, lap)
+	pcs[desk].rounds()
+	pcs[desk].leaves(0)
+	t.Setenv("TMPDIR", filepath.Join(t.TempDir(), "none"))
+	pcs[desk].rounds()
+	pcs[desk].saysOnly("with no folder", "failed, : This machine does not take all that the "+
+		"others left on its servers: the disk of this machine is nearly full. Once that is "+
+		"mended, it goes on by itself.")
 }
 
 // TestAFullHistoryHearsTheOthers is a device that leaves the same change each day, for more
