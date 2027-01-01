@@ -31,36 +31,42 @@ class LargeFile(unittest.TestCase):
         self.assertEqual(list(speeds), [])
 
 
+MACHINES = ("desktop", "laptop", "hdd", "noAes")
+
+
+def runs_with(writes: float = 1200, space: float = 50) -> measures.Runs:
+    ours = {
+        "programs space": space,
+        "written by reading": 0.0,
+        "image extents": 1.0,
+        "save extents": 50.0,
+        "read cpu": 50.0,
+        "random write": writes,
+    }
+    return {
+        (machine, system): [values]
+        for machine in MACHINES
+        for system, values in {
+            "disko": dict.fromkeys(ours, 1000.0),
+            "monados": ours
+            if machine == "laptop"
+            else ours | {"random write": 1000.0},
+        }.items()
+    }
+
+
 class LostEffects(unittest.TestCase):
     @staticmethod
     def lost(writes: float = 1200, space: float = 50) -> list[str]:
-        ours = {
-            "programs space": space,
-            "written by reading": 0.0,
-            "image extents": 1.0,
-            "save extents": 50.0,
-            "read cpu": 50.0,
-            "random write": writes,
-        }
-        machines = ("desktop", "laptop", "hdd", "noAes")
         return measures.lost_effects(
-            {
-                (machine, system): [values]
-                for machine in machines
-                for system, values in {
-                    "disko": dict.fromkeys(ours, 1000.0),
-                    "monados": ours
-                    if machine == "laptop"
-                    else ours | {"random write": 1000.0},
-                }.items()
-            },
+            runs_with(writes, space),
             {
                 machine: {
                     "machine": machine,
                     "before": "disko",
                     "after": "monados",
                 }
-                for machine in machines
+                for machine in MACHINES
             },
         )
 
@@ -89,4 +95,52 @@ class LostEffects(unittest.TestCase):
                     " 1.19 of the default, at least 1.2"
                 ),
             ],
+        )
+
+
+def told(writes: float) -> str:
+    def prepare(machine: mock.Mock) -> dict[str, object]:
+        scenario = {
+            "after": "monados",
+            "before": "disko",
+            "name": machine.name,
+            "settings": {},
+            "title": machine.name,
+        }
+        return {"scenarios": [scenario], "versions": {}}
+
+    machines = [mock.Mock() for _ in MACHINES]
+    for machine, name in zip(machines, MACHINES, strict=True):
+        machine.name = name
+    with mock.patch.multiple(
+        measures,
+        history=mock.DEFAULT,
+        page=mock.DEFAULT,
+        prepare=prepare,
+        Run=mock.DEFAULT,
+        run_layouts=lambda machine, _scenarios: {
+            place: values
+            for place, values in runs_with(writes).items()
+            if place[0] == machine.name
+        },
+    ) as patched:
+        try:
+            measures.main(mock.Mock(), machines)
+        except AssertionError as error:
+            said = str(error)
+        else:
+            said = "nothing"
+    patched["history"].record.assert_called_once()
+    return said
+
+
+class RedTest(unittest.TestCase):
+    def test_an_effect_that_is_lost_turns_the_benchmark_red_once_recorded(
+        self,
+    ) -> None:
+        self.assertEqual(told(1200), "nothing")
+        self.assertEqual(
+            told(1190),
+            "a laptop no longer writes at random faster:"
+            " 1.19 of the default, at least 1.2",
         )

@@ -3,9 +3,11 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import importlib
+import json
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.append(str(Path(__file__).resolve().parents[3] / "benchmarks"))
 measures = importlib.import_module("measures")
@@ -92,4 +94,80 @@ class KernelFaultsTest(unittest.TestCase):
         self.assertEqual(
             faults(NSNCD, killed=True),
             [MORE + NSNCD, UNSAID],
+        )
+
+
+def results(
+    written: float = 500,
+    *,
+    with_a_disk: float | None = 5,
+    without: float | None = 5,
+) -> dict[str, measures.Result]:
+    return {
+        name: measures.Result(
+            kernel=10,
+            runs={
+                content: measures.Program(written=program, wait=wait)
+                for content in (measures.SHRINKS, "does not shrink")
+            },
+        )
+        for name, program, wait in (
+            ("disk_before", 1000, 5),
+            ("disk_after", written, with_a_disk),
+            ("ram_before", None, None),
+            ("ram_after", None, without),
+        )
+    }
+
+
+class LostEffectsTest(unittest.TestCase):
+    def test_each_effect_that_is_lost_is_named(self) -> None:
+        for found, said in (
+            (results(), []),
+            (
+                results(with_a_disk=None),
+                ["the program is killed with a swap disk"],
+            ),
+            (
+                results(without=None),
+                ["the program is killed again without a swap disk"],
+            ),
+        ):
+            with self.subTest(said=said):
+                self.assertEqual(measures.lost_effects(found), said)
+
+
+def told(written: float) -> str:
+    found = results(written)
+    machines = [mock.Mock() for _ in found]
+    for machine, name in zip(machines, found, strict=True):
+        machine.name = name
+        machine.succeed.return_value = json.dumps(
+            {"settings": {}, "versions": {}}
+        )
+    with mock.patch.multiple(
+        measures,
+        history=mock.DEFAULT,
+        measure=lambda machine: found[machine.name],
+        report=mock.DEFAULT,
+        Run=mock.DEFAULT,
+    ) as patched:
+        try:
+            measures.main(mock.Mock(), machines)
+        except AssertionError as error:
+            said = str(error)
+        else:
+            said = "nothing"
+    patched["history"].record.assert_called_once()
+    return said
+
+
+class RedTest(unittest.TestCase):
+    def test_an_effect_that_is_lost_turns_the_benchmark_red_once_recorded(
+        self,
+    ) -> None:
+        self.assertEqual(told(500), "nothing")
+        self.assertEqual(
+            told(501),
+            "the swap disk is no longer spared: 501 MiB of 1000",
         )
