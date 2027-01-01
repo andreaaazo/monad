@@ -123,9 +123,9 @@ What the root `task check` runs on the whole repo, and why each rule is set so. 
   (`claude_docs/code/benchmarks.md`), the modules, the types of the commits, the labels of
   the issue forms, and the rules of `claude_docs/topics/ci.md`. A failure exits 65 and says what to add.
 - The root `config_roots` and `Taskfile.yml` hold each module git tracks. A root task, of
-  any name, calls each task it shares with the root, but `default` and `verify`.
-- `bootstrap` and `lock` of a module are, byte for byte, those of `../tools/checks/`,
-  `pinned.bash` too, when it has a `flake.nix`, or `../tools/maps/` (ADRs 0111, 0187).
+  any name, calls each task it shares with the root, but `bootstrap`, `default` and `verify`.
+- `bootstrap`, `lock`, `lock:check` of the root and modules but Armorer run those of
+  `../Taskfile.mise.yml` for their folder (ADR 0273). The two `pinned.bash` are equal.
 - Each type of commitlint's `type-enum` has a label in `../.github/settings.json` and a
   category of `../.github/release.yml` with that one label, beside one for `dependencies`
   and, last, one for `*`; its `exclude` names only authors.
