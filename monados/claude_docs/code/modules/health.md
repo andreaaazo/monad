@@ -40,8 +40,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The flag of the kernel, not chrony's: `chronyc tracking` still says `Normal` when no server has answered for days
   (`sources.c`, chrony 4.9). The kernel adds 500 µs a second to the error it was told, and past 16 s nobody confirms the
   time (`timedated.c`, systemd 262.2): 8.9 hours after the last answer.
-- Its line shows the time of the machine, so that a wrong one is seen at once. The command shows the four servers and
-  which was reached: `chronyd` and `systemd-resolved` write nothing of the cause (trial).
+- chronyd clears that flag only with `rtcsync` (`sys_timex.c`), a line of free text that `network` gives: the slice asserts
+  it, or each login would call a right clock wrong for ever. It matches the line as chronyd does (`conf.c`, `cmdparse.c`;
+  trial): any case, any white space around it, no comment and no argument; nixpkgs' own match takes spaces before it alone.
+- Its line shows the time of the machine with its zone, the `timeZone` of the host, so that a wrong one is seen at once, and
+  a right one in UTC is not called wrong. The command shows the four servers and which was reached: `chronyd` and
+  `systemd-resolved` write nothing of the cause (trial).
 - A board that lost the time mends by itself, once two servers answer (`network/time.md`). The owner waits an hour, as long as
   chronyd may take to leave a dead address, then sets the time by hand and restarts it.
 - In the first seconds of a start it is a fault too: the line is true then.

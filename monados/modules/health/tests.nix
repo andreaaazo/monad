@@ -104,4 +104,28 @@ in
     };
     expectedError.msg = "monad.health sends who reads that the clock is wrong to chronyc: enable monad.network";
   };
+
+  testNeedsAClockThatTellsTheKernel = {
+    expr = evaluate {
+      host = serverHost { };
+      person = keyed;
+      settings.services.chrony.extraConfig = lib.mkForce ''
+        minsources 2
+        #rtcsync
+        ! rtcsync
+        rtcsync # why
+        hwtimestamp rtcsync
+      '';
+    };
+    expectedError.msg = "chronyd tells it only with rtcsync: add that line to services.chrony.extraConfig";
+  };
+
+  testTakesTheLineOfTheKernelAsChronydReadsIt = {
+    expr = evaluate {
+      host = serverHost { };
+      person = keyed;
+      settings.services.chrony.extraConfig = lib.mkForce "minsources 2\n\t RtcSync \r\nnocerttimecheck 1\n";
+    };
+    expected = "derivation";
+  };
 }

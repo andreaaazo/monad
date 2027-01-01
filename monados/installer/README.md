@@ -360,8 +360,8 @@ you start. **No way back** marks what nobody can undo.
   say `disks: whole` and `services, clock, space: no fault`.
 - When they name the clock, leave the server on for an hour, with its network: it finds the time by itself. If
   they still do, and the time they show is wrong, type `sudo date --set 'YYYY-MM-DD HH:MM'` with the time of now
-  in it. Then, in any case, `sudo systemctl restart chronyd`, and enter again after a minute: if they still name
-  it, your network blocks the time.
+  in it, in the zone that they show. Then, in any case, `sudo systemctl restart chronyd`, and enter again after
+  a minute: if they still name it, your network blocks the time.
 - Once a month do step 4 of "After" again.
 - When BIOS starts the server, put a new disk in while it runs. If you cannot, first put another disk of
   the server first in the start order: an empty one there stops the start.

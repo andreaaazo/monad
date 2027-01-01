@@ -2119,7 +2119,7 @@ string matching the pattern \[a-z]{2,}
 
 
 
-What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\. Not set, the Wi-Fi is off\.
+What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\.
 
 
 
@@ -2365,7 +2365,7 @@ true
 
 
 
-Who gets an answer from the ports that the firewall opens, and from a ping: ` wired `, only a machine on a network that a cable of this one reaches, whatever its router lets through, and the Wi-Fi is off, since its way out would let the Internet in; ` anywhere `, the Internet too, and with no ` wifi ` the machine also takes the static addresses of ` /persist/etc/systemd/network/50-provider.network `, which the installer writes\. The console of the machine never depends on it\.
+Who gets an answer from the ports that the firewall opens, and from a ping: ` wired `, only a machine on a network that a cable of this one reaches, whatever its router lets through, and the Wi-Fi is off, since its way out would let the Internet in; ` anywhere `, the Internet too, and with no ` wifi ` the Wi-Fi is off and the machine also takes the static addresses of ` /persist/etc/systemd/network/50-provider.network `, which the installer writes\. The console of the machine never depends on it\.
 
 
 
@@ -2381,7 +2381,7 @@ one of “anywhere”, “wired”
 
 
 
-What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\. Not set, the Wi-Fi is off\.
+What the Wi-Fi card favours: ` fast ` keeps it always awake and looks for a lost network at least every minute, ` saving ` lets it sleep between packets and waits up to five minutes\.
 
 
 
