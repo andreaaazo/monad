@@ -49,7 +49,7 @@ this page holds its ISO, and its own steps in its notes.
 2. Write it on a USB stick larger than the ISO, which is erased:
    `sudo dd if=result/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync`.
    When the PC to install is the one with your folder, copy the folder to another disk too: the stick lacks your
-   other machines, and the installation erases them.
+   other machines and your secrets, and the installation erases them.
    Keep the stick: the repairs below start from it. For them, turn Secure Boot off in the firmware,
    with its keys untouched, and on again once you are done: with it on, the firmware refuses the stick.
 3. To have Secure Boot on, before you start from the stick:
@@ -747,7 +747,8 @@ First, in both cases:
    nothing on it.
 2. If they may have come by your PC, do all these steps on another one. In your settings of GitHub, close
    the sessions, the keys and the tokens of that PC: with them they can change what the server installs.
-   If it opened your key of the secrets, that one is lost too: see `task secrets:sync -- --help`.
+   If it opened your key of the secrets, that one is lost too: in the folder of your machines, see
+   `nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync --help`.
 3. Make what the server held worthless where it comes from: a token at its service, your password
    wherever else you use it.
 4. On each PC that entered the server, forget its identity, which they can now show as theirs:
@@ -755,10 +756,11 @@ First, in both cases:
 
 If it was stolen:
 
-1. In a copy of your fork, in `monados/`, run `git rm -r hosts/<name of the host>`, then
-   `task secrets:sync -- <copy>`, with a copy of your key of the secrets: the server reads them no more.
-2. Only then write the new value of each secret in its file, and bring all of it into `stable`. Git keeps
-   the old values, which the server still opens.
+1. Move `hosts/<name of the host>` out of the folder of your machines, and there run
+   `nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync <copy>`, with a copy
+   of your key of the secrets: the server is no longer one of their readers.
+2. Only then write the new value of each secret in its file, and update each machine that reads it. The
+   server still opens the old values, in the files it holds.
 3. Install another server, with a new password. If the old one comes back, do not start it: go on below.
 
 If someone got into it, never run `installer repair` or `cloud mend`, which keep what they may have left there. Until

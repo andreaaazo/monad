@@ -281,8 +281,9 @@ The log of this installation is kept at /persist/installer.log.
 
 After the first login your folder is /persist/monad, with the files of trial. Whenever you want
 the newest release, run: nh os switch --update
-If another PC or disk has your folder too, copy its other hosts to /persist/monad/hosts, and
-from then on change this folder alone.`
+If another PC or disk has your folder too, bring what this one lacks, as your other
+hosts and your secrets, and from then on change this folder alone:
+  cp --recursive --update=none <the other folder>/. /persist/monad`
 	if said := human.said[len(human.said)-1]; said != told {
 		t.Errorf("the last message is %q, want %q", said, told)
 	}

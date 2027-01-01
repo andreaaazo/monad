@@ -8,7 +8,11 @@
       (import ../template/flake.nix).outputs { monad = inputs.self; }
     );
     expected = {
-      lib = [ "inMemory" ];
+      apps = [ "x86_64-linux" ];
+      lib = [
+        "inMemory"
+        "secrets"
+      ];
       nixosConfigurations = [ ];
       packages = [ "x86_64-linux" ];
     };

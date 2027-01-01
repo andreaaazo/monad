@@ -35,8 +35,9 @@ Remove the USB stick and run: reboot
 
 After the first login your folder is /persist/monad, with the files of trial. Whenever you want
 the newest release, run: nh os switch --update
-If another PC or disk has your folder too, copy its other hosts to /persist/monad/hosts, and
-from then on change this folder alone.`
+If another PC or disk has your folder too, bring what this one lacks, as your other
+hosts and your secrets, and from then on change this folder alone:
+  cp --recursive --update=none <the other folder>/. /persist/monad`
 )
 
 const typedTwice = "same\n" + "same\n"

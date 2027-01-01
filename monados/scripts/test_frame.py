@@ -13,6 +13,11 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 WITHOUT = {"bootstrap", "lock"}
+TYPED = {
+    "secrets/owner": "nix run path:.#secrets -- owner [",
+    "secrets/secrets": "nix run path:.#secrets -- [",
+    "secrets/sync": "nix run path:.#secrets -- sync [",
+}
 SCRIPT = """#!/usr/bin/env bash
 source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
 usage() { printf 'Usage: %s\\n' "${PROGRAM_NAME}"; }
@@ -150,7 +155,8 @@ class TakingTheFrame(unittest.TestCase):
                 taken = f'source "${{BASH_SOURCE[0]%/*}}{frame}" || exit 69'
                 self.assertEqual(start == taken, name not in WITHOUT)
                 got, said = self.ends(0, script, "--help")
-                self.assertTrue(got.startswith(f"Usage: {script.name}"), got)
+                typed = TYPED.get(name, script.name)
+                self.assertTrue(got.startswith(f"Usage: {typed}"), got)
                 self.assertEqual(said, "")
                 got, said = self.ends(64, script, "--nope")
                 self.assertEqual(got, "")
