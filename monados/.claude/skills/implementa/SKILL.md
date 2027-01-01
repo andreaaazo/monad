@@ -41,6 +41,8 @@ Hold yourself to this:
   nothing that was not agreed.
 - A test that never failed proves nothing: every new test is seen to fail without the
   change it covers, then to pass with it.
+- A test with several of one kind gives each a value of its own: alike, they hide what one
+  takes from another.
 - A test of a fallback checks which one it falls back to, not only that one starts.
 - Each check that stands before a step with no way back, as an erase or an enrollment,
   has a test for each state that must stop it, one it cannot read included.
@@ -61,6 +63,8 @@ Hold yourself to this:
   whatever it ran.
 - A command the design gives is run once, with its flags, in a scratch copy, as the code
   will run it; one that needs real firmware or hardware is marked not verified.
+- A program that ends with 0 is not yet the state that it was to bring: that state is read
+  back before it is told as done.
 - A step added after a program that rewrites files: know what that program removes or
   replaces before the step runs, and what starts when the step stops halfway.
 - A file written for a program to read is tried in that program, as the code writes it, to
@@ -104,6 +108,10 @@ Hold yourself to this:
   own functions, in its order, each from the images and the console the one before left; the
   handover names each function that no piece ran, and each stand-in: CI is not where its own
   mistakes are found.
+- A new test in a virtual machine that waits for a screen, a key or a power cut is run ten
+  times before it is handed over; any other, twice.
+- A package that leaves the closure of a system is searched among the inputs of what a
+  machine builds from the ISO, before the change ships: a tool may be there by luck.
 - Each test that only CI runs, and that runs code the change edits or reads what it moves,
   lists or prints, is found by a search and named in the handover; that part of it runs
   here first, in such pieces.
@@ -136,6 +144,8 @@ Hold yourself to this:
 - Run the fast checks and the unit tests of "Commands" of `CLAUDE.md`, nothing longer. A part
   of them run alone, as the tests of one slice with no linter and none that reads the whole
   tree, proves only itself: the handover names what it left out.
+- Two works that are each green are compiled and tested joined before both enter; a Go program
+  of a slice is built, not only tested; the whole `flake:check` runs on the tip.
 
 ## Handover
 

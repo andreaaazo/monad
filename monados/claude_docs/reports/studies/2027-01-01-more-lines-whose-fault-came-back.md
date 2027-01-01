@@ -17,6 +17,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   in 22 places. Two were said already, one is dropped, 11 wait.
 - Two came after the critique, with two cases each: who takes a package away (41) lengthens a line of the checklist, and a day with
   the gate off (42) is one of `/manager-gestisci`, which a second critic read.
+- Nine came in the evening, by the manager's word (44 to 52), each written word for word: two have two cases, seven have one. So
+  36 lines are written, of 52.
 - Each line with its cases, and each that waits: `source/2027-01-01-more-lines-whose-fault-came-back/lines.md`.
 
 ## How a line was judged
@@ -34,6 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | a fact that more kinds share (37) | the line on the kind of machine | nothing |
 | a line to type is typed by a test (23) | `/implementa`, the line on a step run around the code | nothing |
 | the parts left out of a check (21); the linters and the tests of the whole tree (40) | `/implementa`, the line that runs the checks | "why each may stay out": the checks stay due whole |
+| a sentence that promises a state (52) | the checklist, "State and data", the line that was there on saved data | nothing: "is saved" and the failed write stay in it |
 | a read whose failure stopped the run is a check (7) | the checklist, the line on a check that is moved | nothing |
 
 - Two were widened to hold both of their cases: what a unit gives (22) names what it may write too, and what a machine still asks of the
@@ -43,12 +46,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | Words before | Words after |
 | --- | --- | --- |
-| the checklist | 2998 | 3513 |
-| `/implementa` | 1822 | 1901 |
+| the checklist | 2998 | 3588 |
+| `/implementa` | 1822 | 2050 |
 | `/progetta` | 2644 | 2699 |
 | `/perf-analizza` | 3151 | 3191 |
 
-- No file has a budget of words for these. The checklist is at 299 lines, the most of a doc.
+- No file has a budget of words for these. The checklist is at 299 lines of 300: its table
+  of the two halves has two rows in place of nine, with the same sections.
 
 ## What is not proved
 

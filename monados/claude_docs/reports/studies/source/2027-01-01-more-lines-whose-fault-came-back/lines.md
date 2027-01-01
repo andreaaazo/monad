@@ -37,6 +37,8 @@ that day.
 | 39 | the checklist, "Security": two readers of a file | study 2027-01-01 base, R3 (#693): Nix reads a device by its text, the program as JSON | incident 2026-12-31 the ISO with someone new, 1: the test read the mark by its text, Nix as Nix |
 | 41 | the checklist, "Dependencies and cost", the line on what a machine builds for itself: a package taken away | #755: #664 took away the one package that held, on the ISO, the tool that builds the list of programs of a workstation: none could be installed with no network | `8d628b475`, on the branch that makes the servers lighter: the ISO held `cpio`, which packs the start of each server, by the workstation alone |
 | 42 | `/manager-gestisci`, "Deliver": a day with the gate off | #664, cured by #755: no workstation could be installed with no network | #713, cured by #756: no server at home could be installed |
+| 48 | `/implementa`, "Write and prove": a package that leaves the closure of a system | #755: #664 took away what held, on the ISO, the tool that builds the list of programs of a workstation | `8d628b475`, on the branch that makes the servers lighter: the two cases of 41, here for who writes the change |
+| 51 | `/implementa`, "Write and prove": two green works are tested joined, a program is built, `flake:check` runs on the tip | #735 and #746, each green alone, red together on `main` | #813: a Go program whose tests passed here and not in the build of Nix; #793, #797 and #799 were red on `main` too |
 
 Two cases to seed for `/revisiona eval`:
 
@@ -49,6 +51,13 @@ Two cases to seed for `/revisiona eval`:
 | --- | --- | --- | --- |
 | 7 | the checklist, "Tests", the line on a check that is moved | review 2026-12-18 changes 8, 2: the new check passes when it reads nothing, where the old `stat` failed | #508, where it is inferred |
 | 24 | the checklist, "Security": a line to type with a name of others | #595, blocking: a file whose name ran as a command | #682: a name could pass for a part of the line, which deceives the eye, not the shell |
+| 44 | `/implementa`, the bar: several of one kind, each with a value of its own | #789: every server of its test had one identity, so none showed that they shared one file and that only the last could be entered | none searched |
+| 45 | `/implementa`, the bar: a program that ends with 0 | #789: a server that had gone back by itself ended with 0, and was told as updated | #818 is near: the words came before the sync (52) |
+| 46 | the checklist, "Tests": each copy of a mirror | #787: a cut that loses what a disk said it had is judged on the ESP, as the other copy of a mirror hides it | none searched |
+| 47 | `/implementa`, "Write and prove": a new test in a machine is run ten times, or twice | #764: the test of the desktop failed 2 times of 20, by two waits of its own | none searched |
+| 49 | the checklist, "State and data": a record on more than one disk | ADR 0281, for #600: the disk that went out still said "in its format" of the disk that had the newest files | none searched |
+| 50 | the checklist, "Start and storage": who used a disk, by what is on it | ADR 0281, "Critique": a first sector that does not read shows no signature, and an old superblock passes for a new one | none searched |
+| 52 | the checklist, "State and data": a sentence that promises a state | #818: "is written for good" came up to 30 seconds before its links were on the disk | none searched |
 
 ## Not written
 

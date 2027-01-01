@@ -19,19 +19,12 @@ line number, which moves at each update; verify it before you cite it, as
 
 At the full level, each of the two critics of a skill gets one half of these sections,
 as this table says; both get the "Scale of gravity" and `claude_docs/principles.md`. A
-new section takes its row here.
+new section takes its place here.
 
-| Section | Half |
+| Half | Sections |
 | --- | --- |
-| Reversibility and blast radius | first |
-| Configuration and composition | first |
-| State and data | first |
-| Start and storage | first |
-| Deployment and update | first |
-| Services | second |
-| Security | second |
-| Dependencies and cost | second |
-| Tests | second |
+| first | Reversibility and blast radius; Configuration and composition; State and data; Start and storage; Deployment and update |
+| second | Services; Security; Dependencies and cost; Tests |
 
 ## Reversibility and blast radius
 
@@ -114,8 +107,11 @@ new section takes its row here.
 - What the change writes, and where: state that must outlive a restart or an update is
   kept where the project keeps it; what is kept and what is not is the choice its doc
   records, and what is kept, logs included, has its retention.
-- A step that tells a person their data is saved says it only once the data has reached
-  its disk, and a failed write stops it.
+- Each sentence that promises a state ("is written", "starts from now on", "is installed", "is
+  saved") comes after the sync that makes it true; a cut in the second after it finds it true,
+  and a failed write stops it.
+- A record kept on more than one disk is tried from the disk that went out while it was true:
+  what it says there is old.
 - A step that puts one copy over another is tried with each of the two as the newer, and
   keeps what it replaces.
 - A write over a file that a person may be editing is tried with an edit at each of its steps.
@@ -146,6 +142,8 @@ new section takes its row here.
 - A step that formats, wipes or enrolls, run again on what is already there, changes
   nothing or stops: name what guards it, and what only the disk or the copy it writes over
   still holds.
+- A check that reads who used a disk by what is on it is tried on a disk with an earlier life,
+  and on one whose first sector does not read.
 - A guard for a device that goes missing is tried with the device dead while the system
   ran, not only absent at its start: what survives records the death, and may start
   without it.
@@ -283,6 +281,8 @@ from one release to the next.
   has our setting, turns it red.
 - A machine of a test smaller than the real one names what grows with size, as a journal, a
   table or a cache, and its limit counts it.
+- A test of what each copy of a mirror holds reads each copy, or a place with no mirror: the
+  good copy, or the resync, hides the bad one.
 - A guard that keeps something closed is tested opening again too, by the step its message
   names.
 - A check that is moved or removed keeps what it proved before, or the change says what
