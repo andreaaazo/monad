@@ -67,8 +67,14 @@ def count_repairs(machine: QemuMachine) -> None:
     if met == before:
         message = "no check read the corrupted block of the partner"
         raise AssertionError(message)
-    answers(machine, 0, f"by {unit}, which met ")
+    gave = (
+        "fast: whole, but /dev/disk/by-id/virtio-b gave blocks that did not"
+        " read, and md wrote them again from the other copy: run sudo "
+    )
+    answers(machine, 0, gave, f"by {unit}, which met ")
+    greets(machine, f"\n{gave}")
     machine.succeed(start(unit))
+    answers(machine, 0, "fast: whole\n")
     if mismatches(machine, leg) != met:
         message = "the check did not write the corrupted block again"
         raise AssertionError(message)

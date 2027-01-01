@@ -208,6 +208,22 @@ in
     };
   };
 
+  testReadsADeviceByWhatItsFieldsHold =
+    let
+      texts = lib.genAttrs [
+        "\"address\": \"\""
+        "\"later\": \"address\""
+        "\"later\":1"
+      ] (more: "{\"meets\":\"key\",\"signs\":\"${key}\",${more},\"version\":1}");
+    in
+    {
+      expr = lib.mapAttrs (_: readsOf) texts;
+      expected = lib.mapAttrs (_: _: {
+        meets = true;
+        signs = [ key ];
+      }) texts;
+    };
+
   testReadsNoDeviceWhoseFileHasAnotherForm =
     let
       deviceWith = more: "{ \"meets\": \"key\", \"signs\": \"${key}\", ${more} }";
@@ -1105,5 +1121,33 @@ in
   testAsksForThePerson = {
     expr = evaluate (off "users");
     expectedError.msg = "monad.folder works as the person of monad.users";
+  };
+
+  testThePathOfTheProgramHoldsWhatItRuns = {
+    expr =
+      map (path: lib.getName (lib.substring 33 (-1) (baseNameOf (dirOf path))))
+        (
+          lib.splitString ":" (
+            lib.last (
+              lib.splitString " " (
+                lib.trim (
+                  builtins.unsafeDiscardStringContext
+                    ((machine { }).pkgs.callPackage ./program { }).postInstall
+                )
+              )
+            )
+          )
+        );
+    expected = [
+      "age-without-plugins"
+      "git-minimal"
+      "iproute2"
+      "nftables"
+      "nix"
+      "openssh"
+      "systemd"
+      "util-linux"
+      "wireguard-tools"
+    ];
   };
 }

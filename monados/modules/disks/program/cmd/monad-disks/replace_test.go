@@ -24,7 +24,7 @@ const (
 	advanced   = "btrfs balance start --force -s /run/monad-disks/large"
 	copyLarge  = "btrfs replace start -B -r 2 /dev/mapper/large-2 /run/monad-disks/large"
 	dropFast   = "mdadm /dev/md_fast --fail /dev/dm-4 --remove /dev/dm-4"
-	dropDate   = "{} | tee /" + results + "large.json.new"
+	dropDate   = `{"version":1} | tee /` + results + "large.json.new"
 	dropOld    = "dmsetup remove --retry large-2-old"
 	dropSystem = "mdadm /dev/md_system --fail /dev/dm-0 --remove /dev/dm-0"
 	emptied    = "btrfs balance start -dusage=0 -musage=0 /run/monad-disks/large"

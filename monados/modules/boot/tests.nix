@@ -7,6 +7,7 @@
   lib,
   machine,
   onEachRole,
+  packages,
   ...
 }:
 let
@@ -717,5 +718,23 @@ in
       package: lib.getName package == "sbctl"
     ) environment.systemPackages;
     expected = true;
+  };
+
+  testBuildsTheGuardWithGoAloneAndWithoutItsTests = {
+    expr = {
+      asks = import ../../tests/recipe.nix { inherit lib; } packages.monad-guard;
+      inherit (packages.monad-guard) doCheck;
+    };
+    expected = {
+      asks = [
+        "bash"
+        "default-builder.sh"
+        "go"
+        "program"
+        "source-stdenv.sh"
+        "stdenv-linux-no-cc"
+      ];
+      doCheck = false;
+    };
   };
 }

@@ -23,7 +23,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `splash.nix` | Plymouth |
 | `switch.nix` | the lock of a switch, root's alone |
 | `tests.nix` | the unit tests |
-| `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry`, in eight runs |
+| `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry` |
 | `vm-test/` | `test:slice`: cuts of an update |
 
 ## How it works
@@ -33,13 +33,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `configurationLimit = 3` (the user decided), `monad.boot.versions` for the Nix slice
   (`claude_docs/code/modules/nix.md`).
 - The kernels go to the ESP, since GRUB cannot read the encrypted disk: 48 MiB
-  per generation for vader (measured).
+  per generation (measured).
 - `timeout = 2`: the menu was the longest wait.
 - `Windows`, with Secure Boot off only (`pgp.c` wants a `.sig` beside
   `bootmgfw.efi`).
 - Assertions refuse an unmounted ESP, and one where NixOS does not write GRUB's files
-  (`mirroredBoots`); the keys need
-  persistence on.
+  (`mirroredBoots`); the keys need persistence on.
 - `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, kept
   out of the initrd; the benchmark holds it.
 - NixOS's themes, until ours is approved. `font` from
@@ -58,7 +57,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - `clear`: what a power cut or a full ESP left, `FSCK<n>.REC`, copies cut halfway; on a PC
     before a switch copies the kernels;
   - `files`: syncs the store again, since Perl ignores the hook's failure; sbctl signs
-    each kernel again from it, other files of `kernels/` come back from it when they
+    each kernel again from it, by its name, other files of `kernels/` come back from it when they
     differ, GnuPG signs all but the menu;
   - `commit`: checks the signatures of every file `files` signs, then signs the menu;
   - `slot`: a damaged slot, else the one of the lower serial, takes the default version

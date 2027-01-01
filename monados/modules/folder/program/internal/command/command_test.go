@@ -58,6 +58,28 @@ func TestEndsWhoSaysTooMuch(t *testing.T) {
 	}
 }
 
+// TestAStopAfterTheEndIsNoFault is a stop at each moment around the end of a program: one that
+// ended by
+// itself has done what it was asked.
+func TestAStopAfterTheEndIsNoFault(t *testing.T) {
+	t.Parallel()
+
+	shell := &command.Command{Environment: os.Environ(), Name: "sh"}
+	begun := time.Now()
+	if _, err := shell.Output(t.Context(), nil, "-c", "exit"); err != nil {
+		t.Fatal(err)
+	}
+	took := time.Since(begun)
+	for try := range 400 {
+		ctx, stop := context.WithTimeout(t.Context(), took*time.Duration(50+try%100)/100)
+		_, err := shell.Output(ctx, nil, "-c", "exit")
+		stop()
+		if errors.Is(err, syscall.ESRCH) {
+			t.Fatalf("after %d tries: %v", try, err)
+		}
+	}
+}
+
 // TestAStopEndsWhatItStarted is a program whose child holds its way out.
 func TestAStopEndsWhatItStarted(t *testing.T) {
 	t.Parallel()
