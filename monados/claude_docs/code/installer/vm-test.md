@@ -72,4 +72,3 @@ The same machine and steps (`passthru.pieces`, `PIECE`), each a job: `globalTime
 
 ## Open points
 
-- `installer-workstation` types blind: `claude_docs/code/tests/vm.md`.

@@ -34,6 +34,8 @@ readonly EX_CONFIG=78
 
 readonly PROGRAM_NAME=${0##*/}
 
+modules=()
+
 on_error() {
   local -r status=${1}
   local -r line=${2}
@@ -48,13 +50,14 @@ trap 'on_error "$?" "${LINENO}" "${BASH_COMMAND}"' ERR
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help]
+Usage: ${PROGRAM_NAME} [-h | --help] [--monorepo]
 
 Install the tools pinned in the root mise configuration, Task among them,
 as recorded in its lock. Run it first on a new machine. The caller's own
 mise configuration is ignored.
 
 Options:
+  --monorepo  Install those of every module too, each from its own lock.
   -h, --help  Show this help and exit.
 
 Exit status: 0 when every tool is installed, 1 when one cannot be.
@@ -81,6 +84,11 @@ parse_arguments() {
       -h | --help)
         usage
         exit 0
+        ;;
+
+      --monorepo)
+        modules=("${1}")
+        shift
         ;;
 
       --)
@@ -122,7 +130,7 @@ main() {
 
   export MISE_IGNORED_CONFIG_PATHS="${XDG_CONFIG_HOME:-${HOME}/.config}/mise:/etc/mise"
 
-  exec "${mise_bin}" -C "${root_dir}" install --locked
+  exec "${mise_bin}" -C "${root_dir}" install --locked "${modules[@]}"
 }
 
 main "$@"

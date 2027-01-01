@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0111. The scripts that the modules copy are held equal by a rule
 
-- Status: Accepted
+- Status: Superseded by 0273
 - Date: 2026-12-25
 - Area: `scripts`, `ci`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated
