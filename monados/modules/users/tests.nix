@@ -61,6 +61,52 @@ in
     };
   };
 
+  testGivesThePersonTheSameAccountOnEachRole = {
+    expr = onEachRole (
+      config:
+      lib.filterAttrs
+        (
+          _: value:
+          !lib.elem value [
+            null
+            false
+            ""
+            [ ]
+            { }
+          ]
+        )
+        (
+          removeAttrs config.users.users.alice [
+            "openssh"
+            "packages"
+            "shell"
+          ]
+        )
+    );
+    expected =
+      let
+        account = {
+          autoSubUidGidRange = true;
+          createHome = true;
+          enable = true;
+          extraGroups = [ "wheel" ];
+          group = "users";
+          hashedPasswordFile = "/persist/passwords/alice";
+          home = "/home/alice";
+          homeMode = "700";
+          isNormalUser = true;
+          name = "alice";
+          uid = 1000;
+          useDefaultShell = true;
+        };
+      in
+      {
+        cloud = account;
+        server = account;
+        workstation = account;
+      };
+  };
+
   testMakesRootOfThePersonAloneWithTheirPassword = {
     expr = onEachRole (config: {
       groups = lib.attrNames (
