@@ -4,6 +4,7 @@
 
 {
   imports = [
+    ./grub.nix
     ./hardware.nix
     ./image.nix
     ./network.nix
