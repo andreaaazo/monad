@@ -129,6 +129,7 @@ func TestInstallCloudSaysWhatTheDiskHoldsWhenItStops(t *testing.T) {
 		)
 		if !errors.Is(installErr, want.failure) || !strings.Contains(told, "\n"+want.state) ||
 			len(others) != 0 ||
+			strings.Contains(strings.Join(human.said, ""), "\nDone. trial") != (step == "leave") ||
 			strings.Contains(told, unsure) != strings.Contains(told, "\n  "+identity+"\n") ||
 			strings.Contains(told, beginsAgain) != strings.Contains(told, reachAgain) {
 			t.Errorf("when %q fails, InstallCloud() = %v, want %q", step, installErr, want.state)

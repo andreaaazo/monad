@@ -23,12 +23,15 @@ from steps import (
     start,
     unhealthy,
 )
+from typed import written
 
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 BROKEN = "empty1.qcow2"
 BY_HAND = "/run/by-hand"
+SEEN = "When Somebody Saw a Password or a Passphrase"
+EACH_MONTH = f", and {TRY} tries it each month\n"
 SHOP = "/dev/disk/by-id/usb-QEMU_QEMU_HARDDISK_shop-0:0"
 WRONG_KEY = 2
 
@@ -121,12 +124,33 @@ def close_older_keys(machine: QemuMachine, recovery: str) -> None:
 def start_alone(machine: QemuMachine) -> None:
     boot(machine)
     healthy(machine)
-    each_month = f", and {TRY} tries it each month\n"
-    answers(machine, UNSCRUBBED, "stick: whole\n", each_month)
+    answers(machine, UNSCRUBBED, "stick: whole\n", EACH_MONTH)
     left = "nothing was written: this stick opens the system already"
     refused(machine, asked(f"stick {SHOP}", "none"), left, 0)
     machine.succeed("rm /var/lib/monad-disks/stick.json", start(TRY))
-    answers(machine, UNSCRUBBED, "stick: whole\n", each_month)
+    answers(machine, UNSCRUBBED, "stick: whole\n", EACH_MONTH)
+
+
+def change_passphrase(machine: QemuMachine, readme: str, old: str) -> str:
+    draws, lists, tries, _, changes = written(
+        readme, SEEN, {"<person>": "alice", "<disk>": "DISK"}
+    )[6:]
+    new = machine.succeed(draws).strip()
+    disks = machine.succeed(f"realpath $({lists}) | sort").split()
+    locked = machine.succeed("realpath /dev/md/system /dev/md/fast | sort")
+    if disks != locked.split():
+        message = f"the steps find {disks}, not {locked}"
+        raise AssertionError(message)
+    for disk in disks:
+        machine.succeed(
+            f"printf '%s\\n' {old} {new} | {changes.replace('DISK', disk)}",
+            f"echo {new} | {tries.replace('DISK', disk)}",
+        )
+        machine.fail(f"echo {old} | {tries.replace('DISK', disk)}")
+    opens(machine, new, "/dev/md/system", "/dev/md/fast")
+    machine.succeed(start(TRY))
+    answers(machine, UNSCRUBBED, "stick: whole\n", EACH_MONTH)
+    return new
 
 
 def try_a_dead_stick(machine: QemuMachine, stick: str) -> None:
@@ -140,11 +164,18 @@ def try_a_dead_stick(machine: QemuMachine, stick: str) -> None:
     greets(machine, "stick: not whole\n  on ")
 
 
+def start_by_passphrase(machine: QemuMachine, passphrase: str) -> None:
+    machine.shutdown()
+    boot(machine, typed=passphrase)
+    opens(machine, passphrase, "/dev/md/system", "/dev/md/fast")
+
+
 def made_again(
     installer: QemuMachine,
     machine: QemuMachine,
     scripts: tuple[str, str],
     stick: str,
+    readme: str,
 ) -> None:
     recovery = install(installer, machine, scripts, stick)
     lose_stick(machine)
@@ -153,4 +184,6 @@ def made_again(
     make_stick(machine, recovery)
     close_older_keys(machine, recovery)
     start_alone(machine)
+    passphrase = change_passphrase(machine, readme, recovery)
     try_a_dead_stick(machine, stick)
+    start_by_passphrase(machine, passphrase)
