@@ -22,6 +22,7 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/question"
 )
 
 const (
@@ -40,6 +41,11 @@ type change struct {
 
 // Look is one look at the folder.
 type Look struct {
+	// Answer is what the owner chose since the last look, and asked what this one asks.
+	answer *question.Answer
+	asked  *question.Question
+	// Outcome is what came of the answer.
+	outcome *question.Outcome
 	// Step is told before each step of an arrival. Only a test sets it.
 	Step func() error
 	// History is the one of the folder.
@@ -60,20 +66,24 @@ type Look struct {
 	Others []notice.Notice
 	// Limits is how much of the changes of others a look takes on.
 	Limits Limits
+	// IsThrough says that this look came to what the others gave.
+	isThrough bool
 }
 
-func (change *change) subject() string {
-	if len(change.files) <= shown {
-		return strings.Join(change.files, ", ")
-	}
+func (change *change) subject() string { return few(change.files) }
 
-	return fmt.Sprintf("%s and %d more",
-		strings.Join(change.files[:shown], ", "), len(change.files)-shown)
-}
-
-// Once looks, and writes what the owner has to know.
+// Once looks, and writes what the owner has to know, and what they have to choose.
 func (look *Look) Once(ctx context.Context) error {
+	answer, err := question.Given(look.State)
+	if err != nil {
+		return err
+	}
+	look.answer, look.asked, look.outcome, look.isThrough = answer, nil, nil, false
 	said, err := look.decide(ctx)
+	if err != nil {
+		return err
+	}
+	open, err := look.concludes()
 	if err != nil {
 		return err
 	}
@@ -87,7 +97,7 @@ func (look *Look) Once(ctx context.Context) error {
 	}
 
 	return notice.Write(filepath.Join(look.State, notices),
-		slices.Concat(said, kept(aside, files), late, look.Others))
+		slices.Concat(said, open, kept(aside, files), late, look.Others))
 }
 
 func (look *Look) compare(

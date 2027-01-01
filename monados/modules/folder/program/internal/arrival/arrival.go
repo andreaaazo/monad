@@ -336,7 +336,9 @@ func (one *landing) keep(ctx context.Context, edit []byte) error {
 		return err
 	}
 
-	return one.History.Keep(ctx, one.File, edit)
+	_, err = one.History.Keep(ctx, history.Aside, one.File, edit)
+
+	return err
 }
 
 // leave takes away what waits beside a file that stays as the owner wrote it.
