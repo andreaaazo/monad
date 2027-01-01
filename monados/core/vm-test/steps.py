@@ -14,6 +14,8 @@ from pathlib import Path
 from queue import Empty
 from typing import TYPE_CHECKING
 
+from keyboard import TRACED, wait_for_keyboard
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -25,6 +27,7 @@ if TYPE_CHECKING:
 OPTIONS = (
     "-display none"
     " -smbios type=11,value=io.systemd.credential:getty.ttys.serial=ttyS0"
+    f" {TRACED}"
 )
 TYPED = "disko"
 PASSPHRASE = "bdfghijk" * 8
@@ -475,6 +478,7 @@ def stay_locked(machine: QemuMachine, port: str) -> None:
         time.sleep(1)
     end = time.monotonic() + LOCKED.total_seconds()
     while time.monotonic() < end:
+        wait_for_keyboard(machine)
         machine.send_chars("wrong\n")
         if answers(port):
             message = "SSH answers before the disk is open"
@@ -484,6 +488,7 @@ def stay_locked(machine: QemuMachine, port: str) -> None:
 
 def log_in(machine: QemuMachine, person: str) -> None:
     for _ in range(ATTEMPTS):
+        wait_for_keyboard(machine)
         machine.send_chars(f"{TYPED}\n")
         if hears(machine, "Welcome to NixOS", ATTEMPT):
             break
@@ -521,6 +526,7 @@ def enter(machine: QemuMachine, host: Host) -> tuple[Read, Callable[[], None]]:
 
     def unlock() -> None:
         if host.asks:
+            wait_for_keyboard(machine)
             machine.send_chars(f"{PASSPHRASE}\n")
 
     def get_in() -> None:
