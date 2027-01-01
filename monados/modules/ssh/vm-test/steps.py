@@ -702,6 +702,20 @@ def expect_a_journal_of_90_days(server: QemuMachine, person: str) -> None:
     server.succeed(f"{read} a-week-later")
 
 
+def expect_open_to_the_internet(server: QemuMachine, clients: Clients) -> None:
+    here = addresses_of(server)
+    expect_answers(clients, clients.far, here)
+    expect_answers(clients, clients.visitor, clients.card)
+    expect_refusals(clients, here[0])
+    source, beside, *_ = clients.crowd
+    expect_in_during_wrong_keys(
+        clients, here[1], source, beside, clients.far[1]
+    )
+    for address in here:
+        expect_one_door(server, clients.machine, address)
+    expect_in_during_a_flood_of_the_internet(clients, here)
+
+
 def main(server: QemuMachine, clients: Clients, readme: str) -> None:
     other = clients.machine
     other.start()
@@ -726,17 +740,7 @@ def main(server: QemuMachine, clients: Clients, readme: str) -> None:
     expect_in_with_no_network(server, clients)
 
     server.succeed(SWITCH.format("/specialisation/cloud"))
-    here = addresses_of(server)
-    expect_answers(clients, clients.far, here)
-    expect_answers(clients, clients.visitor, clients.card)
-    expect_refusals(clients, here[0])
-    source, beside, *_ = clients.crowd
-    expect_in_during_wrong_keys(
-        clients, here[1], source, beside, clients.far[1]
-    )
-    for address in here:
-        expect_one_door(server, other, address)
-    expect_in_during_a_flood_of_the_internet(clients, here)
+    expect_open_to_the_internet(server, clients)
 
     server.succeed(SWITCH.format(""))
     expect_only_the_near(clients, addresses_of(server))
