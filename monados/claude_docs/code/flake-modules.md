@@ -16,7 +16,7 @@ of the flake, and hold no logic.
 | `default.nix` | the files below, by hand |
 | `nixos-modules.nix` | `nixosModules.slices` and `nixosModules.default`: what monados is made of |
 | `hosts.nix` | `lib.machines`, what a folder of machines gives; the machines of this one, with their `checks.<system>.<name>`; `templates.default` |
-| `installer.nix` | `packages.<system>.{installer,cloud}`, `iso`, the builds of the installer; `legacyPackages.<system>.test-iso`; `inMemory`, `isoOf` |
+| `installer.nix` | `packages.<system>.{installer,cloud,cloud-server}`, `iso`, the builds of the installer; `legacyPackages.<system>.test-iso`; `inMemory`, `isoOf` |
 | `docs.nix` | `packages.<system>.docs` |
 | `builds.nix` | `builds`, each built test with its file and fault; from it `lib.builds` and their packages |
 | `benchmarks.nix` | `legacyPackages.<system>.benchmark-<name>`, one for each benchmark |
@@ -33,7 +33,7 @@ of the flake, and hold no logic.
     sops-nix, `../modules`, and `monad.folder.copy`: a slice with no host, as in the benchmarks;
   - `nixosModules.default`: `slices`, `../contracts/host`, `../contracts/person`, `../core`,
     `../roles`, and nixpkgs' commit and hash.
-- disko, home-manager, impermanence and sops-nix are frameworks, so the composition root wires
+- These four are frameworks, so the composition root wires
   them, and `inputs` never reaches a module: passed through `specialArgs`, it would let
   any slice reach any input (the user decided).
 - No logic: no shorthand of the role in `mkHost` (the user decided).
