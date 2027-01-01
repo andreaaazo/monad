@@ -15,11 +15,12 @@ newer one wrote (ADR 0276). `internal/sets/scrub.go`: `keep` writes each, `decod
   not decode. With none it is from before, and means the same.
 - It goes up when a field means something else, or when what an older program would do with the record does harm. A field that an older one
   may ignore leaves it as it is.
+- `version` and the `new` of `replace.json` keep their name and their meaning for ever: by them an older program knows which disk to leave out.
 - The number is one for all the records: the first change of one alone gives each its own, with no change to the files.
 
 | Record | Reader | Of a newer version |
 | --- | --- | --- |
-| `replace.json` | `takeover` | no start goes on with it, and no `replace` begins: it is named, with the update that goes on, then the `rm`. The return leaves its new disk out |
+| `replace.json` | `takeover` | no start goes on with it, and no `replace` begins: it is named, with the update that goes on, then the `rm`. The return adds its new disk to no array (`weighs`) |
 | `look.json` | `waiting` | the copy waits: no disk comes back, and `look --write` opens nothing; with its array stopped, the way on of `write.md` |
 | `<array>-read.json` | `recorded` | none: the read starts again, and meets a lost block again |
 | `<set>.json`, `<array>.json`, `stick.json` | `result` | as it reads: a date may be wrong, a loss is told |

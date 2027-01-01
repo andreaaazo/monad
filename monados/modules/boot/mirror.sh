@@ -201,6 +201,7 @@ root() {
     fi
     ln --symbolic --force --no-dereference -- "${toplevel}" "${roots}/${n}-${slot}"
   done <"${work}/slots"
+  sync --file-system -- "${roots}"
 }
 
 forget_retired() {

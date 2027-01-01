@@ -1,0 +1,36 @@
+commit,fix,code,verdict,killed by,sure (run|read)
+8f53337d,keep the copy of the same day on the stick,Bash,killed,scripts/test_copy.py test_a_copy_of_the_same_day_stays_and_is_named,run
+ca8f28b9,erase no disk whose set holds files on others,Go,killed,installation/shared_test.go:66 (workstation) and :174 (locked files),run
+7376b1bb,the link of a build stops no exchange,"Go, Bash",killed,history_test.go:138; look_test.go:561; take_test.go:53; test_copy.py test_each_edit_that_waits_is_told,run
+a1d19c81,never say an update is over while it waits for a yes,Go,killed,"cmd/monad-boot/main_test.go:58, :244 word for word, :274 by the pattern",read
+79283ce9,no two devices wait for each other for a thief,Go,killed,"look: TestTwoThatWaitForEachOtherGoOn, TestWhoPutsItselfOutTwiceIsNoQuestion",run
+191d94cd,start two disks as one only when one write ended both,"Go, Bash",killed,"halves_test.go:379, :407; replace_test.go:658; main_test.go:765 (twice); return_test.go:187; the start itself by test-disks-arrays","run (Go, and the system in arrays.nix); read (its fast data, arrays-test.nix:574, since the build stops at its first red)"
+e638ca7d,say at login that a greeting died,"Nix, build",killed,"modules/boot/tests.nix:100, disks/tests/upkeep.nix:56, health/tests.nix:44 word for word; test-login-greetings on the real PAM; tests/test_typed.py",run
+9d93f519,no icmp redirect in or out,"Nix, VM",killed,"modules/network/tests.nix:174; VM ssh steps.py:311, :527",run
+649ce6ae,ask a provider's network only for what it gave,Go,killed,"remote/network_test.go:155, :170; VM cloud.py:945",run
+cd7ffcca,the turn of the disks goes on a refusal,Go,partly killed,turn_test.go:50; update_test.go:62; trial_test.go:435. SURVIVED: the unlock in ask() of turn.go before its file closes,run
+1b4debf2,vader is a placeholder,data,killed,"tests/invented.nix:57 (marks), :25 (hash), both written after the fix",read
+cddb2dc0,keep an older flake.lock out of stable,Go text,superseded,the sentence left with ADR 0194 and 0225; the one in its place is at cloud_mend_test.go:63,read
+c3b1c8c7,make the kept folders before the accounts,"Nix, VM",killed,"modules/persistence/tests.nix:215; VM persistence steps.py:53, :69",run
+6f75351f,count the clients of the internet by their /48,"Nix, VM",killed,modules/ssh/tests.nix:147; VM ssh steps.py:432 with the crowd of 8 networks,run
+10067f88,the news of hyprland off the desktop,Nix,killed,"modules/home/tests.nix:275, :306, :319",run
+db4eb756,check the passphrase of a cloud disk before its table,"Nix, build",killed,modules/disks/tests/virtual.nix:229; readable-test.nix (test-disk-readable),run
+7a336656,judge the speed on an ice lake xeon,Python,killed,"benchmark/test_limits.py test_each_limit_is_the_one_its_origin_gives, test_the_first_three_runs_of_a_generation_set_its_limits",run
+cb0d7d35,fetch the pinned nix without a registry,Bash,killed,scripts/test_pinned.py:79; test_unit.py:110; test_nix.py,run
+b59e1215,list the tests without a file their evaluation writes,Bash,killed,scripts/flake/test_check.py test_no_test_reads_what_its_evaluation_would_write,run
+d3eb8a3f,never call older a disk that worked beside a spare,Go,killed,"halves_test.go:468, :493; monad-arrays main_test.go:66, :97; the installer shows the spares: opened_test.go:261",run (disks); run (installer)
+dcb9eca3,open the data of a server with any number of disks,"Nix, VM",killed,modules/disks/tests/start.nix:356; modules/memory/tests.nix:46; VM wide.py:95,run
+08e6b0c7,keep the installer whole in memory without its stick,"Go, VM",partly killed,"main_test.go:146 holds hold(); that execute calls it, only the VM installer-cut-start: server.py:489 and :469",run
+a68228ee,say how to go on when the disks are still open,Go,killed,installation/opened_test.go:347 and :366,run
+"9df0f478, 587c356a, d8d17221",incident boot-halves: a test near its limit is red,test,killed,scripts/test/test_slice.py test_one_that_takes_more_is_told_both_ways_out,run
+644464b9,incident boot-parts: text file busy,test,no test,lint:go alone refuses t.Parallel() beside its directive; a new test that writes a program and starts parallel is seen by nobody (tests.md: Unchecked),read
+8aa462bd,incident cloud-uefi: ssh takes the next line,test,killed,test_slice.py test_no_ssh_reads_the_next_command_of_the_driver,run
+27e52522,incident disks-passphrase: keys typed too early,test,killed,"modules/disks/vm-test/test_machines.py, both. Open: installer-workstation, cloud-uefi, test:host still type before the question",run
+d9ecad98,incident cloud-uefi mute,test,killed,test_cloud.py test_the_end_of_the_installation_is_not_the_one_of_the_entry; tests/limits.nix:41; test-limited,run (test_cloud.py); read
+127a00bc (and the cure of installer-repair),incident installer-repair: an old line taken for a new,test,killed,"installer/vm-test/answers.py reply(), wait_for_one_screen()",run
+73918711,incident install-mise and curl,test,killed,"scripts/ci/test_install_mise.py, twice by test:unit, with the machine's curl",read
+cde03a8b,incident cloud-bios: words cut by SeaBIOS,test,killed,answers.py hear_a_screen_of_the_bios(); modules/disks/vm-test/test_steps.py,run
+de42561d,incident cloud-uefi: where a run begins,test,killed,"answers.py tell_runs_apart(), end()",run
+2d90826d,incident iso-someone-new,test,killed,answers.py prepare_workstation() in test-installer-answers,read
+8388b994,incident three tests of machines,test,killed,test_slice.py test_a_driver_is_given_each_module_that_its_own_import; answers.py wait_for_what_the_repair_says(). The disk c given back in spares.py: only the VM disks-spares,run
+1020fd8f,a clock that waits for its servers is no fault,test,killed,core/vm-test/test_steps.py test_a_clock_that_waits_for_its_servers_is_no_fault,run

@@ -142,33 +142,35 @@ func TestReadPlacesNamesEachDiskByItsPlaceAlone(t *testing.T) {
 	}
 }
 
-func TestReadKnowsADiskByWhatItHolds(t *testing.T) {
+func TestEachDiskSaysWhatItHolds(t *testing.T) {
 	t.Parallel()
 
-	for label, want := range map[string]string{
-		`"disk-main-system"`: ", holds partitions of a monadOS",
-		`"disk-bulk-bulk"`:   ", holds partitions of a monadOS",
-		`"system-12"`:        ", holds partitions of a monadOS",
-		`"monad-part2"`:      ", holds partitions of a monadOS",
-		`"monad-part1"`:      ", holds partitions",
-		`"system-a"`:         ", holds partitions",
-		`"a disk-bulk-bulk"`: ", holds partitions",
-		`"Windows"`:          ", holds partitions",
-		"null":               ", holds partitions",
+	label := func(name string) string { return `"children": [{"partlabel": ` + name + `}]` }
+	for held, want := range map[string]string{
+		`"fstype": "ext4", "label": "PHOTOS"`:                  `ext4 "PHOTOS"`,
+		`"fstype": "crypto_LUKS"`:                              "locked files",
+		`"fstype": "btrfs", "label": "FAMILY", "uuid": "B1"`:   `btrfs "FAMILY"`,
+		`"fstype": "zfs_member", "label": "tank", "uuid": "7"`: `zfs_member "tank"`,
+		`"fstype": null`: "nothing recognized",
+		`"children": [{"fstype": "vfat", "label": "EFI"}, {"fstype": "ntfs"}]`: `vfat "EFI", ntfs`,
+		label(`"disk-main-system"`): "a monadOS: ",
+		label(`"disk-bulk-bulk"`):   "a monadOS: ",
+		label(`"system-12"`):        "a monadOS: ",
+		label(`"monad-part2"`):      "a monadOS: ",
+		label(`"monad-part1"`):      "partitions of an unknown kind",
+		label(`"system-a"`):         "partitions of an unknown kind",
+		label(`"a disk-bulk-bulk"`): "partitions of an unknown kind",
+		label(`"Windows"`):          "partitions of an unknown kind",
+		label("null"):               "partitions of an unknown kind",
 	} {
-		disk := look(t, programs{
-			links: map[string]string{"sda": properties("A1", "ata-Used_A1")},
-			listing: `{"blockdevices": [{"name": "sda", "type": "disk", "size": 1073741824,
-				"children": [{"name": "sda1", "type": "part", "partn": 1, "partlabel": ` +
-				label + `}]}]}`,
-		}).Disks[0]
-		if found := disk.Contents(); found != want {
-			t.Errorf("with the label %s, Contents() = %q, want %q", label, found, want)
+		disk := holding(t, "", held)[0]
+		if found := disk.Holding("Used"); found != "Used\n     holds now: "+want {
+			t.Errorf("of %s, Holding() = %q, want %q", held, found, want)
 		}
-	}
-
-	if found := look(t, desktop()).Disks[1].Contents(); found != "" {
-		t.Errorf("of an empty disk, Contents() = %q", found)
+		told := "  Used\n     serial number: SDA\n     holds now: " + want + "\n"
+		if found := disk.Told("Used"); found != told {
+			t.Errorf("of %s, Told() = %q, want %q", held, found, told)
+		}
 	}
 }
 

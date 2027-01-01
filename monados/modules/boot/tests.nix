@@ -713,11 +713,11 @@ in
     };
   };
 
-  testLetsThePersonRunSbctl = {
+  testLeavesSbctlToTheInstaller = {
     expr = lib.any (
       package: lib.getName package == "sbctl"
     ) environment.systemPackages;
-    expected = true;
+    expected = false;
   };
 
   testBuildsTheGuardWithGoAloneAndWithoutItsTests = {

@@ -53,7 +53,9 @@ let
       config.systemd.package
     ];
     text = ''exec ${
-      lib.getExe' (pkgs.callPackage ./program { }) "monad-boot"
+      lib.getExe' (pkgs.callPackage ./program {
+        programs = [ "monad-boot" ];
+      }) "monad-boot"
     } "$@"'';
   };
 
