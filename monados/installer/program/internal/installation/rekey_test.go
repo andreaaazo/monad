@@ -216,8 +216,11 @@ func TestRepairDropsNoKeyThatItCannotTry(t *testing.T) {
 func (machine *owned) checkStillOpens(t *testing.T, stopped string) {
 	t.Helper()
 
-	const told = "was being\nchanged: if a start asks for the recovery passphrase, type it. Once" +
-		" the cause is gone, run again:\ninstaller repair trial"
+	const told = `
+The new version of trial is whole, with the new password of alice, and the
+stick of the key was being changed: if a start asks for the recovery passphrase, type it.
+` + stillEnters + `Once the cause is gone, run again:
+installer repair trial`
 	if !strings.HasSuffix(fmt.Sprint(machine.failure), told) {
 		t.Errorf("cut at %q, Repair() = %q", stopped, machine.failure)
 	}

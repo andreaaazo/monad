@@ -43,7 +43,10 @@ in
   qemu.forceAccel = true;
 
   extraPythonPackages = python: [
-    (python.callPackage ../../tests/python.nix { } [ ./steps.py ])
+    (python.callPackage ../../tests/python.nix { } [
+      ../../tests/keyboard.py
+      ./steps.py
+    ])
   ];
 
   nodes = { };
