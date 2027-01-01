@@ -291,7 +291,10 @@ in
         restarts = services.panic-on-fail.unitConfig.ConditionPathExists;
         stops = services.monad-boot-stopped.unitConfig.ConditionPathExists;
         console = systemd.enableEmergencyMode;
+        consoleBeforeTheSystem = boot.initrd.systemd.emergencyAccess;
         level = services.monad-boot-stopped.serviceConfig.SyslogLevel;
+        screen = services.monad-boot-stopped.serviceConfig.StandardOutput;
+        says = services.monad-boot-stopped.wantedBy;
       };
     expected = {
       parameters = [
@@ -302,7 +305,10 @@ in
       restarts = "!/dev/mapper/opened";
       stops = "/dev/mapper/opened";
       console = false;
+      consoleBeforeTheSystem = false;
       level = "emerg";
+      screen = "kmsg";
+      says = [ "emergency.target" ];
     };
   };
 
@@ -393,6 +399,20 @@ in
         "monad.back=restart"
       ];
     };
+  };
+
+  testLocksItsWritesWhereTheGuardLooks = {
+    expr =
+      let
+        inherit ((machine (server { })).config.environment) systemPackages;
+        confirm = lib.findFirst (
+          package: lib.getName package == "monad-boot"
+        ) null systemPackages;
+      in
+      lib.filter (lib.hasInfix "MONAD_LOCK=") (
+        lib.splitString "\n" confirm.mirror.text
+      );
+    expected = [ "MONAD_LOCK=/run/monad-boot-start/lock" ];
   };
 
   testLetsOnlyRootHoldASwitch = {
