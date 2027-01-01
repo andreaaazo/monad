@@ -116,7 +116,6 @@
       exit 1
     fi
     equal "a trial cut before $file" "$(starts) $(trials)" "2:2 ''${wanted:+$wanted }"
-    equal "the roots of a trial cut before $file" "$(roots | grep --only-matching '[01]-trial:v3')" "''${wanted:+0-trial:v3}"
     try 3 2
     equal "a trial cut before $file, then again" "$(starts 0) $(starts 1) $(trials)" "$slot:2 $slot:2 $trial:3: $trial:3: "
   done <<'END'

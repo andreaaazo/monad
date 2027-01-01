@@ -97,9 +97,43 @@
   equal "a cut once a version is written for good" "$(in_memory)$(says_last "written for good")" "written for good"
   SYNCED=$TMPDIR/synced run_mirror 0 --trial "$store/v4" "$store/v3"
   equal "a cut once a trial waits" "$(in_memory)$(says_last "starts once")" "starts once"
+  unended="the new version is on the disks, but this did not end, as the error above says: type the same command again"
   UNSYNCED=v4 mirror 4 70
-  equal "roots that do not reach the disk" "$(roots)$(tail --lines=1 state/kept | sed "s|$store/||") $(told)" \
-    "0-a:v3 0-b:v4 0-trial:v4 1-a:v3 1-b:v2 1-trial:v4 newest-3:v3 newest-4:v4 v4 the server may already start the last version written, but roots, which keeps it in the store, did not reach the disk: the error above says why. Mend that, then switch to that version again"
+  equal "roots that do not reach the disk" "$(roots)$(told)" "0-a:v3 0-b:v4 1-a:v3 1-b:v2 newest-3:v3 newest-4:v4 $unended"
+
+  disks
+  UNLINKED=roots/0-trial run_mirror 70 --trial "$store/v3" "$store/v2"
+  equal "a root of a trial that cannot be made" "$(told)" "$unended"
+
+  disks
+  ln --symbolic "$store/v1" roots/CuAbCdEf
+  ln --symbolic "$store/v1" roots/2-a
+  mirror 3
+  equal "the roots, once one was cut as it was made" "$(roots)" "0-a:v3 0-b:v2 1-a:v3 1-b:v2 newest-3:v3 "
+
+  disks
+  UNENDED=server/1/monados/a/grub.cfg.sig ${lib.getExe mirror} --roots roots "$store/v3" 2>"$TMPDIR/mirror.log"
+  equal "a disk signed, whose last sync failed" "$(slots 1)$(roots)" "3:3 2:2 0-a:v3 0-b:v2 1-a:v3 1-b:v2 newest-3:v3 "
+
+  disks
+  rm roots/1-b
+  touch server/1.unmounted
+  mirror 3
+  rm server/1.unmounted
+  equal "the roots of a disk that is not mounted" "$(roots)" "0-a:v3 0-b:v2 1-a:v1 newest-3:v3 "
+
+  disks
+  run_mirror 0 --trial "$store/v3" "$store/v2"
+  chmod --recursive a-w server/1
+  mirror 4
+  chmod --recursive u+w server/1
+  equal "the roots of an old trial on a disk that takes no writes" "$(roots)" "0-a:v4 0-b:v2 1-a:v1 1-b:v2 newest-4:v4 "
+
+  disks
+  chmod 0 server/1/monados
+  mirror 3
+  chmod 700 server/1/monados
+  equal "a disk that does not read, beside one that does" "$(slots 0)$(roots)" "3:3 2:2 0-a:v3 0-b:v2 1-a:v1 1-b:v2 newest-3:v3 "
 
   disks
   echo "faked-system-time 20000101T000000" >"$keys/gnupg/gpg.conf"

@@ -13,10 +13,16 @@ readonly EX_USAGE=64
 readonly EX_SOFTWARE=70
 readonly PROGRAM_NAME=monad-boot-mirror
 
+unended=''
+
 on_error() {
   local -r status=${1}
   local -r line=${2}
   local -r command=${3}
+  if [[ -n ${unended} ]]; then
+    printf '%s: error: %s\n' "${PROGRAM_NAME}" "${unended}" >&2
+    exit "${EX_SOFTWARE}"
+  fi
   printf '%s: error: line %d: command exited with status %d: %s\n' \
     "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
   exit "${EX_SOFTWARE}"
@@ -52,11 +58,11 @@ Options:
                      entry and, for what is older, damaged or missing, the files of
                      another partition with their signatures, and outside its
                      partitions what BIOS loads from that disk. Nothing is signed. Once
-                     it is in line, what a write that was cut left ends: the records of
-                     the versions written before. A version this system does not know
-                     is named, and left alone; so is a partition that cannot be read,
-                     when it shows fewer than two versions. monados/turn on it, a
-                     number, says whose turn a start is:
+                     it is in line, the records of older versions go, which a write
+                     that was cut left. A version this system does not know is named,
+                     and left alone; so is a partition that cannot be read, when it
+                     shows fewer than two versions. monados/turn on it, a number, says
+                     whose turn a start is:
                      GRUB starts the highest. Disks chosen by hand in its menu get one
                      below zero, those that start with another one away the time, and
                      never less than before, as do the disks that monad-disks keep
@@ -194,21 +200,10 @@ try() {
     --bootspec "${trial}/boot.json" --base "${version}/boot.json" trial
 }
 
-took() {
-  install --directory --mode=0700 -- "${MONAD_STATE}"
-  printf '%s\n' "${version}" >>"${MONAD_STATE}/kept"
-  rm --force -- "${MONAD_STATE}/waits"
-}
-
-sync_roots() {
-  sync --file-system -- "${roots}" \
-    || die "${EX_SOFTWARE}" "the server may already start the last version written, but ${roots}, which keeps it in the store, did not reach the disk: the error above says why. Mend that, then switch to that version again"
-}
-
 root() {
   local -r n=${1}
   local slot serial toplevel newest=0
-  "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --slots --on-trial >"${work}/slots"
+  "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --slots ${2:+"${2}"} >"${work}/slots"
   while read -r slot serial toplevel; do
     if [[ ${slot} != trial ]]; then
       ((serial <= newest)) || newest=${serial}
@@ -217,7 +212,7 @@ root() {
     fi
     ln --symbolic --force --no-dereference -- "${toplevel}" "${roots}/${n}-${slot}"
   done <"${work}/slots"
-  sync_roots
+  sync --file-system -- "${roots}"
 }
 
 forget_retired() {
@@ -242,23 +237,29 @@ forget_entries() {
   done <"${work}/entries"
 }
 
-forget_records() {
+forget_older() {
   local file
-  find "${roots}" -mindepth 1 -maxdepth 1 -name 'newest-*' ! -name "newest-${1}" >"${work}/records"
+  find "${roots}" -mindepth 1 -maxdepth 1 -name 'newest-*' ! -name "newest-${1}" >"${work}/older"
+  [[ -s ${work}/older ]] || return 0
   while IFS= read -r file; do
     rm --force -- "${file}"
-  done <"${work}/records"
+  done <"${work}/older"
+  sync --file-system -- "${roots}"
 }
 
 forget_roots() {
   local file name
-  find "${roots}" -mindepth 1 -maxdepth 1 ! -name 'newest-*' >"${work}/roots"
+  find "${roots}" -mindepth 1 -maxdepth 1 >"${work}/roots"
   while IFS= read -r file; do
     name=${file##*/}
-    [[ -n ${MONAD_ESPS[${name%-*}]:-} ]] || rm --force -- "${file}"
+    if [[ ${name} =~ ^(0|[1-9][0-9]*)-(a|b|trial)$ ]]; then
+      [[ -z ${MONAD_ESPS[BASH_REMATCH[1]]:-} ]] || continue
+    elif [[ ${name} == "newest-${serial}" ]]; then
+      continue
+    fi
+    rm --force -- "${file}"
   done <"${work}/roots"
-  forget_records "${serial}"
-  sync_roots
+  sync --file-system -- "${roots}"
 }
 
 compare() {
@@ -492,12 +493,12 @@ align() {
     if [[ ${state} == "in line" ]] \
       && "${MONAD_SEAL}" --esp "${partition}" --from "${MONAD_ESPS[n]}" --label "monadOS ${target}"; then
       forget_retired "${target}"
-      forget_records "${record%% *}"
-      root "${target}"
+      root "${target}" --on-trial
+      forget_older "${record%% *}"
       exit 0
     fi
   done
-  root "${target}"
+  root "${target}" --on-trial
   die "${EX_SOFTWARE}" "disk ${target} lacks a whole copy of ${record#* }, the last version written, or of the one before, and no mounted partition gave one: switch to a new version, by nh os switch --continue-on-activation-failure"
 }
 
@@ -597,9 +598,7 @@ for n in "${!MONAD_ESPS[@]}"; do
     wait "$!" && state=$(<"${work}/held")
   fi
   if [[ ${state} == whole ]] && write "${n}" "${serial}"; then
-    ((${#written[@]} > 0)) || took
     written[n]=true
-    root "${n}"
   elif [[ -z ${state} ]]; then
     later[n]="once md does"
     printf '%s: warning: disk %d is left out: md does not hold the store whole on it, so alone it could not start this version. sudo monad-disks status says how it is.\n' \
@@ -619,15 +618,16 @@ for n in "${!later[@]}"; do
   printf '%s: warning: disk %d: %s, monad-boot-align-%d writes this version there, or says why not.\n' \
     "${PROGRAM_NAME}" "${n}" "${later[n]}" "${n}" >&2
 done
+install --directory --mode=0700 -- "${MONAD_STATE}"
+printf '%s\n' "${version}" >>"${MONAD_STATE}/kept"
+rm --force -- "${MONAD_STATE}/waits"
 
-find "${roots}" -mindepth 1 -maxdepth 1 -name '*-trial' -delete
 tried=()
 if [[ -n ${trial} ]]; then
   for n in "${!written[@]}"; do
     if try "${n}"; then
       tried[n]=true
       printf '%s\n' "${trial}" >"${MONAD_STATE}/waits"
-      root "${n}"
     else
       printf '%s: warning: disk %d holds no trial of %s: when it alone is left, %s starts.\n' \
         "${PROGRAM_NAME}" "${n}" "${trial}" "${version}" >&2
@@ -635,6 +635,13 @@ if [[ -n ${trial} ]]; then
   done
 fi
 
+unended="the new version is on the disks, but this did not end, as the error above says: type the same command again"
+find "${roots}" -mindepth 1 -maxdepth 1 -name '*-trial' -delete
+for n in "${!MONAD_ESPS[@]}"; do
+  if mounted "${n}"; then
+    root "${n}" "${tried[n]:+--on-trial}"
+  fi
+done
 forget_roots
 forget_entries
 if [[ -z ${trial} ]]; then
