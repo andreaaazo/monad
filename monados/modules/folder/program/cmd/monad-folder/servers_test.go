@@ -41,8 +41,13 @@ const (
 		"try it, then to keep it.\n"
 )
 
-// asSSH stands for ssh: vader has the version once nh gave it, and does not answer at first, then has
-// something left to type; back never keeps it, though it has nothing left to type.
+// asStop is the owner who stops the round while a server is asked.
+const asStop = `kill -INT $PPID
+	waits=0
+	while [ $waits -lt 3000000 ]; do waits=$((waits + 1)); done`
+
+// asSSH stands for ssh: vader has the version once nh gave it, and does not answer at first, then
+// has something left to type; back never keeps it, though it has nothing left to type.
 const asSSH = `all=$*
 file=${all#*UserKnownHostsFile=}
 at=$(echo "$all" | grep -o 'alice@[^ ]*')
@@ -50,10 +55,14 @@ echo "knows $at $(cat "${file%% *}")" >>FOLDER/log
 case $all in
 *'192.0.2.1 sudo monad-boot stays')
 	echo again >>FOLDER/said
-	case $(grep -c again FOLDER/said) in 1) exit 255 ;; 2) echo 'monad-boot: type it'; exit 65 ;; esac ;;
+	case $(grep -c again FOLDER/said) in
+	1) exit 255 ;;
+	2) echo 'monad-boot: type it'; exit 65 ;;
+	esac ;;
 *'192.0.2.2 sudo monad-boot stays' | *'192.0.2.6 sudo monad-boot stays') ;;
+*'198.51.100.1 sudo monad-boot stays') STOPS ;;
 *'monad-boot stays') exit 1 ;;
-*192.0.2.2*) echo /new; echo /new ;;
+*192.0.2.2* | *198.51.100.1*) echo /new; echo /new ;;
 *192.0.2.3*) echo first >&2; echo 'no route' >&2; exit 255 ;;
 *192.0.2.8*) echo /new; echo /old ;;
 *192.0.2.1*) if [ -e FOLDER/gave ]; then echo /new; echo /new; else echo /old; echo /old; fi ;;
@@ -68,7 +77,7 @@ echo nh on the terminal
 case "$*" in
 *'switch '*192.0.2.1*) : >FOLDER/gave ;;
 *192.0.2.7*) exit 1 ;;
-*192.0.2.9*) kill -INT $PPID; waits=0; while [ $waits -lt 3000000 ]; do waits=$((waits + 1)); done ;;
+*192.0.2.9*) STOPS ;;
 esac`
 
 // fleet is what the round of the servers finds on the terminal of the person: nh, ssh, Nix, and
@@ -78,9 +87,9 @@ type fleet struct {
 	folder string
 }
 
-// TestEachServerTakesTheVersionOfTheFolder is one that takes it, one that keeps it already, and one
-// of each fault: the round goes on after it. Each has an identity of its own, and no server restarts
-// before all have the version.
+// TestEachServerTakesTheVersionOfTheFolder is one that takes it, one that keeps it already, and
+// one of each fault: the round goes on after it. Each has an identity of its own, and no server
+// restarts before all have the version.
 func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	t.Parallel()
 
@@ -94,23 +103,24 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	cloud, nobody, key := stands("vader", "192.0.2.1"), stands("nobody", "192.0.2.4"),
 		stands("key", "192.0.2.5")
 	cloud.Cloud, nobody.User, key.Identity = true, "", "ssh-ed25519 A\nB"
-	printed, err := one.goes("yes\nyes\nyes\nyes\nyes\n\n", stands("off", "192.0.2.3"), cloud,
+	printed, err := one.goes(strings.Repeat("yes\n", 5)+"\n", stands("off", "192.0.2.3"), cloud,
 		stands("r2d2", "192.0.2.2"), stands("wrong", "-oProxyCommand=x"),
 		stands("zone", "fe80::1%eth0"), key, stands("torn", ""), nobody,
 		stands("strange", "192.0.2.4"), stands("fails", "192.0.2.7"), stands("tried", "192.0.2.8"),
 		stands("back", "192.0.2.6"), stands("six", "2001:db8::1"))
 	twice := takes + "nh on the terminal\nnh on the terminal\n\n"
-	at := func(name, address string) string {
+	tells := func(name, address string) string {
 		return name + strings.Replace(restart, "192.0.2.1", address, 1) + confirm + wait
 	}
 	want := "\nr2d2" + has + "\nr2d2" + good + "\nvader" + twice + "fails" + takes +
 		"nh on the terminal\n\ntried" + twice + "back" + twice + "six" + twice + "vader" +
 		restart + console + confirm + wait + "\nvader does not answer yet, or not as " +
 		"itself.\n" + wait +
-		"monad-boot: type it\n" + wait + "\nvader" + good + "\n" + at("tried", "192.0.2.8") +
-		"\n" + at("back", "192.0.2.6") + "\n" + at("six", "2001:db8::1") +
+		"monad-boot: type it\n" + wait + "\nvader" + good + "\n" + tells("tried", "192.0.2.8") +
+		"\n" + tells("back", "192.0.2.6") + "\n" + tells("six", "2001:db8::1") +
 		"\nNot updated:\n  off: ssh says: no route\n  " + strings.Join(
-		[]string{"wrong", "zone", "key", "torn", "nobody"}, ": "+byHand+"\n  ") + ": " + byHand +
+		[]string{"wrong", "zone", "key", "torn", "nobody"}, ": "+byHand+"\n  ",
+	) + ": " + byHand +
 		"\n  strange: strange does not evaluate: error: none\n  fails: nh os test did not end " +
 		"well, as it says above\n  tried: it does not say whether the version stays: enter it, " +
 		"and do what its greeting says\n  back: it went back to the version before, which lets " +
@@ -146,24 +156,56 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	}
 }
 
-// TestAStopSaysWhichServersAreLeft is one that comes as the second of three takes its version:
-// the first one has it.
+// TestAStopSaysWhichServersAreLeft is one that comes while a server takes its version, and one that
+// comes while a server is asked whether it keeps the one that it has: each says what is true of it,
+// and one that was left before keeps its own reason.
 func TestAStopSaysWhichServersAreLeft(t *testing.T) {
 	t.Parallel()
 
-	one := fleets(t)
-	stands := func(name, address string) *server {
-		return &server{Address: address, Identity: vaderKey, Name: name, User: "alice"}
-	}
-	printed, err := one.goes("yes\nyes\n", stands("vader", "192.0.2.1"), stands("tried", "192.0.2.9"),
-		stands("off", "192.0.2.1"))
-	if err == nil || strings.Contains(printed, "runs it now") || !strings.HasSuffix(printed,
-		"\nNot updated:\n  vader"+notYet+"  tried: you stopped it\n  off: you stopped it\n"+
-			"monad-folder: some servers are not updated\n") {
-		t.Fatalf("it says\n%s: %v", printed, err)
-	}
-	if count := strings.Count(one.told(), "nh os "); count != 3 {
-		t.Errorf("nh runs %d times", count)
+	const stopped = ": you stopped it\n"
+	for name, tried := range map[string]struct {
+		addresses [][2]string
+		left      string
+		runs      int
+	}{
+		"while it takes its version": {
+			addresses: [][2]string{
+				{"vader", "192.0.2.1"},
+				{"gone", "192.0.2.3"},
+				{"r2d2", "192.0.2.2"},
+				{"tried", "192.0.2.9"},
+				{"off", "192.0.2.1"},
+			},
+			left: "  vader" + notYet + "  gone: ssh says: no route\n  tried" + stopped +
+				"  off" + stopped,
+			runs: 3,
+		},
+		"while it is asked": {
+			addresses: [][2]string{{"kept", "198.51.100.1"}, {"off", "192.0.2.1"}},
+			left:      "  kept" + notYet + "  off" + stopped,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			one := fleets(t)
+			servers := make([]*server, 0, len(tried.addresses))
+			for _, stands := range tried.addresses {
+				servers = append(servers, &server{
+					Address: stands[1], Identity: vaderKey, Name: stands[0], User: "alice",
+				})
+			}
+			printed, err := one.goes("yes\n", servers...)
+			if err == nil || strings.Contains(printed, "runs it now") || !strings.HasSuffix(
+				printed,
+				"\nNot updated:\n"+tried.left+"monad-folder: some servers are not updated\n",
+			) {
+				t.Fatalf("it says\n%s: %v", printed, err)
+			}
+			if count := strings.Count(one.told(), "nh os "); count != tried.runs {
+				t.Errorf("nh runs %d times", count)
+			}
+		})
 	}
 }
 
@@ -239,8 +281,8 @@ func fleets(t *testing.T) *fleet {
 	}
 	log := one.folder + "/log"
 	for name, story := range map[string]string{
-		"ssh": strings.ReplaceAll(asSSH, "FOLDER", one.folder),
-		"nh":  strings.ReplaceAll(asNh, "FOLDER", one.folder),
+		"ssh": strings.NewReplacer("FOLDER", one.folder, "STOPS", asStop).Replace(asSSH),
+		"nh":  strings.NewReplacer("FOLDER", one.folder, "STOPS", asStop).Replace(asNh),
 		nix: "[ ! -e " + one.folder + "/broken ] || { echo 'error: why' >&2; exit 1; }\n" +
 			"case \"$*\" in *.strange.*) echo 'error: none' >&2; exit 1 ;; *) echo '[\"/new\"]' " +
 			";; " +

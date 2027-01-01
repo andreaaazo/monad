@@ -636,8 +636,8 @@ func (word *request) takes(
 	}
 }
 
-// knownFirst is each file that differs, first the ones that were there before the day: a person knows
-// those, and a thief may add thousands beside them.
+// knownFirst is each file that differs, first the ones that were there before the day: a person
+// knows those, and a thief may add thousands beside them.
 func (state *state) knownFirst(ctx context.Context, found *offer) ([]string, error) {
 	files, err := state.History.Changed(ctx, found.Base, found.Tree)
 	if err != nil {

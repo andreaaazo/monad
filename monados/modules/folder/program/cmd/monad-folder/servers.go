@@ -29,6 +29,7 @@ const (
 	alias       = "server"
 	keepsNow    = "/nix/var/nix/profiles/system"
 	runsNow     = "/run/current-system"
+	sshCommand  = "ssh"
 	updatesWord = "updates"
 
 	byHand = "the folder has no address of it: do \"Update a Server\" of README.md"
@@ -80,8 +81,8 @@ func (server *server) then() string {
 		"Within ten minutes of its return enter again, and do what the greeting says.\n"
 }
 
-// retires is how the versions of before leave a server, which let in who went out: by hand, as there
-// is no way back.
+// retires is how the versions of before leave a server, which let in who went out: by hand, as
+// there is no way back.
 func retires() string {
 	return "  sudo monad-boot retire\n  sudo nix-env --profile " + keepsNow +
 		" --delete-generations old\n"
@@ -105,22 +106,9 @@ func updates(ctx context.Context, given *settings) error {
 	}
 	defer os.RemoveAll(room) //nolint:errcheck // It holds public keys alone.
 
-	one, left := &round{given: given, hears: bufio.NewReader(os.Stdin), room: room}, make([]string, 0, len(servers))
-	turns := make([]*turn, 0, len(servers))
-	for _, server := range servers {
-		turns = append(turns, one.turn(ctx, server))
-	}
-	for _, pass := range []func(context.Context, *turn) error{one.ends, one.takes, one.settles} {
-		for _, turn := range turns {
-			if turn.why == nil && ctx.Err() == nil {
-				turn.why = pass(ctx, turn)
-			}
-		}
-	}
-	for _, turn := range turns {
-		if ctx.Err() != nil {
-			turn.why = turn.stopped()
-		}
+	one := &round{given: given, hears: bufio.NewReader(os.Stdin), room: room}
+	left := make([]string, 0, len(servers))
+	for _, turn := range one.goes(ctx, servers) {
 		if turn.why != nil {
 			left = append(left, "  "+turn.server.Name+": "+turn.why.Error()+"\n")
 		}
@@ -145,6 +133,19 @@ type turn struct {
 	isGiven bool
 }
 
+// goes takes the server through a pass, unless it is left already.
+func (turn *turn) goes(ctx context.Context, pass func(context.Context, *turn) error) {
+	if turn.why != nil {
+		return
+	}
+	if ctx.Err() == nil {
+		turn.why = pass(ctx, turn)
+	}
+	if ctx.Err() != nil {
+		turn.why = turn.stopped()
+	}
+}
+
 // stopped is why a server is left when the owner stops the round, or nothing for one that is done.
 func (turn *turn) stopped() error {
 	switch {
@@ -157,34 +158,79 @@ func (turn *turn) stopped() error {
 	}
 }
 
-// turn asks a server what it runs, and says what it has to.
-func (round *round) turn(ctx context.Context, server *server) *turn {
-	turn := &turn{server: server}
-	if server.User == "" {
-		turn.why = errors.New(byHand) //nolint:err113 // The words are for the owner.
-
-		return turn
+// asks is before the first pass: what the server gets, and what it runs.
+func (round *round) asks(ctx context.Context, turn *turn) error {
+	var err error
+	if turn.server.User == "" {
+		return errors.New(byHand) //nolint:err113 // The words are for the owner.
 	}
-	turn.makes, turn.why = round.given.judge().Builds(ctx, round.given.tree(), server.Name)
-	if turn.why == nil {
-		turn.ssh, turn.why = round.known(server)
+	turn.makes, err = round.given.judge().Builds(ctx, round.given.tree(), turn.server.Name)
+	if err == nil {
+		turn.ssh, err = round.known(turn.server)
 	}
-	if turn.why == nil {
-		turn.isKept, turn.why = round.keeps(ctx, turn)
+	if err == nil {
+		turn.isKept, err = round.keeps(ctx, turn)
 	}
 
-	return turn
+	return err
+}
+
+// ends is the first pass: a restart began the only trial of a server that waited for it, and the
+// minutes of that pass.
+func (round *round) ends(ctx context.Context, turn *turn) error {
+	if !turn.isKept {
+		return nil
+	}
+	err := tell("\n" + turn.server.Name + " has the version of the folder already. It asks your " +
+		"password there, to say whether it stays.\n")
+	if err != nil {
+		return err
+	}
+
+	return round.stays(ctx, turn)
+}
+
+// goes takes each server as far as it goes: first the ones that have the version already, then the
+// update of all the others, then one restart at a time.
+func (round *round) goes(ctx context.Context, servers []*server) []*turn {
+	turns := make([]*turn, 0, len(servers))
+	for _, server := range servers {
+		turns = append(turns, &turn{server: server})
+	}
+	for _, pass := range []func(context.Context, *turn) error{
+		round.asks, round.ends, round.takes, round.settles,
+	} {
+		for _, turn := range turns {
+			turn.goes(ctx, pass)
+		}
+	}
+
+	return turns
+}
+
+// good is a server with nothing left to type. One that went back by itself says so too, of the
+// version of before: only the one that it got is an end.
+func (round *round) good(ctx context.Context, turn *turn) error {
+	isKept, err := round.keeps(ctx, turn)
+	if err != nil {
+		return err
+	}
+	if !isKept {
+		//nolint:err113 // The words are for the owner.
+		return errors.New("it went back to the version before, which lets in who went out")
+	}
+	turn.isDone = true
+
+	return tell("\n" + turn.server.Name + " keeps the version for good. The one before still " +
+		"lets in who went out. Once all of it works, take that away there:\n" + retires())
 }
 
 // keeps says whether a server runs a version, and has kept it: one that was only tried goes
 // back by itself.
-func (*round) keeps(
-	ctx context.Context,
-	turn *turn,
-) (bool, error) {
+func (*round) keeps(ctx context.Context, turn *turn) (bool, error) {
 	var said bytes.Buffer
 
-	asks := exec.CommandContext(ctx, "ssh", slices.Concat(turn.ssh,
+	asks := exec.CommandContext(ctx, sshCommand, slices.Concat(turn.ssh,
 		[]string{turn.server.at(), "readlink", "--canonicalize", runsNow, keepsNow})...)
 	asks.Stderr = &said
 	printed, err := asks.Output()
@@ -226,14 +272,14 @@ func (round *round) known(server *server) ([]string, error) {
 }
 
 // nh runs a word of nh os for a server, which builds the version itself.
-func (round *round) nh(ctx context.Context, server *server, ssh []string, word string) error {
-	at := server.User + "@" + server.Address
+func (round *round) nh(ctx context.Context, turn *turn, word string) error {
+	server, at := turn.server, turn.server.at()
 	if strings.Contains(server.Address, ":") {
 		at = server.User + "@[" + server.Address + "]"
 	}
 	runs := exec.CommandContext(ctx, "nh", "os", word, "path:"+round.given.tree(),
 		"--hostname", server.Name, "--build-host", at, "--target-host", at)
-	runs.Env = append(os.Environ(), "NH_SSHOPTS="+strings.Join(ssh, " "))
+	runs.Env = append(os.Environ(), "NH_SSHOPTS="+strings.Join(turn.ssh, " "))
 	runs.Stdin, runs.Stdout, runs.Stderr = os.Stdin, os.Stdout, os.Stderr
 	err := runs.Run()
 	if _, ended := errors.AsType[*exec.ExitError](err); ended {
@@ -244,100 +290,28 @@ func (round *round) nh(ctx context.Context, server *server, ssh []string, word s
 	return err
 }
 
-// stays waits until the version of a server is written for good, and says how the ones of before go.
-// What is left to type there is said by the server itself, to root alone: it asks the password.
-func (round *round) stays(ctx context.Context, turn *turn) error {
+// says asks a server whether nothing is left to type there, which it tells to root alone: it asks
+// the password. One that starts does not answer yet.
+func (*round) says(ctx context.Context, turn *turn) (bool, error) {
 	const open, mute = 65, 255
 
-	for {
-		asks := exec.CommandContext(ctx, "ssh", slices.Concat(turn.ssh,
-			[]string{"-t", turn.server.at(), "sudo", "monad-boot", "stays"})...)
-		asks.Stdin, asks.Stdout, asks.Stderr = os.Stdin, os.Stdout, os.Stderr
-		err := asks.Run()
-		ended, isEnded := errors.AsType[*exec.ExitError](err)
-		switch {
-		case err == nil:
-			return round.good(ctx, turn)
-		case isEnded && ended.ExitCode() == open:
-		case isEnded && ended.ExitCode() == mute:
-			if err = tell("\n" + turn.server.Name + " does not answer yet, or not as itself.\n"); err != nil {
-				return err
-			}
-		case isEnded:
-			//nolint:err113 // The words are for the owner.
-			return errors.New("it does not say whether the version stays: enter it, and do what " +
-				"its greeting says")
-		default:
-			return err
-		}
-		if err = round.waits(ctx); err != nil {
-			return err
-		}
-	}
-}
-
-// good is a server with nothing left to type. One that went back by itself says so too, of the version
-// of before: only the one that it got is an end.
-func (round *round) good(ctx context.Context, turn *turn) error {
-	isKept, err := round.keeps(ctx, turn)
-	if err != nil {
-		return err
-	}
-	if !isKept {
+	asks := exec.CommandContext(ctx, sshCommand, slices.Concat(turn.ssh,
+		[]string{"-t", turn.server.at(), "sudo", "monad-boot", "stays"})...)
+	asks.Stdin, asks.Stdout, asks.Stderr = os.Stdin, os.Stdout, os.Stderr
+	err := asks.Run()
+	ended, isEnded := errors.AsType[*exec.ExitError](err)
+	switch {
+	case !isEnded:
+		return err == nil, err
+	case ended.ExitCode() == open:
+		return false, nil
+	case ended.ExitCode() == mute:
+		return false, tell("\n" + turn.server.Name + " does not answer yet, or not as itself.\n")
+	default:
 		//nolint:err113 // The words are for the owner.
-		return errors.New("it went back to the version before, which lets in who went out")
+		return false, errors.New("it does not say whether the version stays: enter it, and do " +
+			"what its greeting says")
 	}
-	turn.isDone = true
-
-	return tell("\n" + turn.server.Name + " keeps the version for good. The one before still lets " +
-		"in who went out. Once all of it works, take that away there:\n" + retires())
-}
-
-// waits is the owner who does on a server what is left, or leaves it.
-func (round *round) waits(ctx context.Context) error {
-	err := tell("\nType yes once its greeting has nothing left to type, or nothing to leave it: ")
-	if err != nil {
-		return err
-	}
-	word, err := typed(ctx, round.hears)
-	if err == nil && word != yes {
-		err = errOpen
-	}
-
-	return err
-}
-
-// ends is the first pass: a restart began the only trial of a server that waited for it, and the
-// minutes of that pass.
-func (round *round) ends(ctx context.Context, turn *turn) error {
-	if !turn.isKept {
-		return nil
-	}
-	err := tell("\n" + turn.server.Name + " has the version of the folder already. It asks your " +
-		"password there, to say whether it stays.\n")
-	if err != nil {
-		return err
-	}
-
-	return round.stays(ctx, turn)
-}
-
-// takes is the second pass: each other server gets its version before any restarts again, since until
-// then it lets in who went out.
-func (round *round) takes(ctx context.Context, turn *turn) error {
-	if turn.isKept {
-		return nil
-	}
-	err := tell("\n" + turn.server.Name + " takes the version that your folder makes now. It asks " +
-		"your password there twice: to try it, then to keep it.\n")
-	for _, word := range []string{"test", "switch"} {
-		if err == nil {
-			err = round.nh(ctx, turn.server, turn.ssh, word)
-		}
-	}
-	turn.isGiven = err == nil
-
-	return err
 }
 
 // settles is the last pass: one server at a time restarts, and is confirmed.
@@ -354,6 +328,55 @@ func (round *round) settles(ctx context.Context, turn *turn) error {
 	}
 
 	return round.stays(ctx, turn)
+}
+
+// stays waits until the version of a server is written for good, and says how the ones of before
+// go.
+func (round *round) stays(ctx context.Context, turn *turn) error {
+	for {
+		isSettled, err := round.says(ctx, turn)
+		if err == nil && isSettled {
+			return round.good(ctx, turn)
+		}
+		if err == nil {
+			err = round.waits(ctx)
+		}
+		if err != nil {
+			return err
+		}
+	}
+}
+
+// takes is the second pass: each other server gets its version before any restarts again, since
+// until then it lets in who went out.
+func (round *round) takes(ctx context.Context, turn *turn) error {
+	if turn.isKept {
+		return nil
+	}
+	err := tell("\n" + turn.server.Name + " takes the version that your folder makes now. It " +
+		"asks your password there twice: to try it, then to keep it.\n")
+	for _, word := range []string{"test", "switch"} {
+		if err == nil {
+			err = round.nh(ctx, turn, word)
+		}
+	}
+	turn.isGiven = err == nil
+
+	return err
+}
+
+// waits is the owner who does on a server what is left, or leaves it.
+func (round *round) waits(ctx context.Context) error {
+	err := tell("\nType yes once its greeting has nothing left to type, or nothing to leave it: ")
+	if err != nil {
+		return err
+	}
+	word, err := typed(ctx, round.hears)
+	if err == nil && word != yes {
+		err = errOpen
+	}
+
+	return err
 }
 
 // judge says which system each machine of a folder gets.
