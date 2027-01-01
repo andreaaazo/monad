@@ -257,12 +257,21 @@ in
         generateHostKeys = false;
         generator = "/dev/null";
         hostKeys = [ "ed25519 /persist/keys/ssh_host_ed25519_key" ];
-        keys.alice = [
-          desk
-          laptop
-        ];
+        keys = {
+          alice = [
+            desk
+            laptop
+          ];
+          monad-folder = [
+            "restrict ${desk}"
+            "restrict ${laptop}"
+          ];
+        };
         ours = {
-          AllowUsers = [ "alice" ];
+          AllowUsers = [
+            "monad-folder"
+            "alice"
+          ];
           KbdInteractiveAuthentication = false;
           PasswordAuthentication = false;
           PerSourceMaxStartups = 4;

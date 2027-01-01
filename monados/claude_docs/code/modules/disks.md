@@ -35,7 +35,8 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/resume.md`, `records.md`: a replace that a stop cut, and a place that a spare took; the version of each record;
 - `claude_docs/code/modules/disks/growth.md`: the cloud disk, enlarged;
 - `claude_docs/code/modules/disks/benchmark.md`: what each column of `bench:disks-server` guarantees;
-- `claude_docs/code/modules/disks/stick.md`, `close.md`, `try.md`: a new key stick; the older keys; its monthly try.
+- `claude_docs/code/modules/disks/stick.md`, `close.md`, `try.md`: a new key stick; the older keys; its monthly try;
+- `claude_docs/code/modules/disks/passphrase.md`: a passphrase that somebody saw.
 
 ## Files
 
@@ -64,6 +65,7 @@ What the layouts share, and the one of a workstation. Its parts:
 | `initrd.nix`, `cards.nix` | the Adiantum modules, loaded on demand; those of disk cards |
 | `root.nix` | `/` emptied at every boot, always |
 | `program/` | `disks/program.md` |
+| `passphrase-test.nix`, `passphrase-test.exp` | `disks/passphrase.md` |
 | `tests/`, `arrays-test.nix` | the unit tests, a file a topic; `hosts.nix` holds the machines they share |
 | `vm-test/` | `machines.nix`: the workstation, on Adiantum with AES in the report; the others: the server, on AES |
 
@@ -143,7 +145,7 @@ What the layouts share, and the one of a workstation. Its parts:
 
 ## The tests of the server
 
-- VM tests, two in `pieces`: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
+- VM tests, some in `pieces`: `server.nix`: a second format, bad blocks, replaces, SYSTEM last or alone;
   `joined.nix`: a second disk, a spare, unread; `grown.nix`: a third, replaced, each
   cut, the version before; `partner.nix`: each mirror lost; `scrubbed.nix`: scrubs, checks, replace;
   `halves.nix`, `spares.nix`, `mute.nix`, `stick.nix`. How they fill a btrfs, and their timing: `disks/room.md`.
