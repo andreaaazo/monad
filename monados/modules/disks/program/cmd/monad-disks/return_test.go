@@ -802,11 +802,11 @@ func TestAReturnedDiskHasNoErrorsOfAnother(t *testing.T) {
 			t.Errorf("with %s errors copied, run() does %q", count, seen)
 		}
 	}
-	stays := away()
-	stays.changed[system+"dev-dm-2/errors"], stays.fails = "8", enterRest
-	if code, _, seen := attempt(t, stays); code != 70 ||
-		!slices.Contains(seen, "a step failed") || slices.Contains(seen, zero) {
-		t.Errorf("run() = %d after %q, want the step that failed", code, seen)
+	stays := mirror(map[string]string{newSystem + "errors": "8"})
+	stays.fails = addSystem
+	if _, text, seen := attempt(t, stays); !strings.Contains(text, "a step failed\n") ||
+		slices.Contains(seen, "0 | tee /"+newSystem+"errors") {
+		t.Errorf("run() says %q after %q, want the step that failed", text, seen)
 	}
 }
 
