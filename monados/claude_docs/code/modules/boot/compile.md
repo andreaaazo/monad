@@ -36,12 +36,26 @@ What no public cache holds, the server compiles (`remote.md`): with the least me
   7 at the most, on a busy PC. The compiler took 35 seconds.
 - It evaluates the repo, so a change to any module runs `update-cloud` again, as `update-remote`.
 
+## What an update downloads only to build
+
+- Nothing of ours is in a public cache, so a server takes the tools that build it, again once the weekly cleanup took
+  them. On `lando`, over three moves of the lock: 73 MiB at a small one, 142 at one that builds `monad-guard`, as a new
+  nixpkgs or a change of it; the system itself takes from 0 to 267 (narinfo and Nix's own dry run).
+- `monad-guard` is built with no C compiler (`stdenvNoCC`), since cgo is off: 79 MiB less, and 332 less to write, each
+  time it is built. The program is the same but for the headers that `strip` rewrote (compared by section). Go stays, 48.
+- So are the programs of `installer/program/`, which a PC builds. Those of the disks and the folder keep gcc, which
+  writes their wrapper (`makeBinaryWrapper`): so a server at home, which builds `monad-disks`, gains nothing yet.
+- Python whole, 54 MiB each time, is for one script of NixOS (`etc-dump`, `etc.nix`), where the minimal one writes the same
+  file: the cure is upstream (NixOS/nixpkgs#529425).
+- The PC does not send what it built: it would need a key worth `root` (ADR 0087).
+- The unit tests hold the whole recipe of both programs (`tests/recipe.nix`): a compiler back by any road is red.
+
 ## Learned from the tools
 
 - `closureInfo` takes with a recipe all that it builds: the whole world. So the PC copies the
   recipes, and only their inputs are registered.
-- `inputDerivation` leaves out the inputs of a recipe with `__structuredAttrs`, as the initrd and
-  `system-path`: a text with its `drvAttrs` names them all.
+- `inputDerivation` leaves out the packages of `system-path`, nested in its `__structuredAttrs`, and refers to nothing for the
+  initrd, which discards its references (`claude_docs/code/installer.md`): a text with its `drvAttrs` names them all.
 - The `pkgs` of a test are read-only, with no overlay: `_module.args.pkgs`, forced, gives our
   programs a `buildGoModule` of another version.
 - A unit of `systemd-run` has no `PATH` of the shell: `--setenv=PATH`, or Nix finds no `ssh`.

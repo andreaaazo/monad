@@ -40,7 +40,6 @@ func TestInsideReadsTheHardwareOfTheServerAndRunsTheRestOnThePC(t *testing.T) {
 		"nixos-facter":         there + "nixos-facter'",
 		"pvs --options a,b":    there + "pvs --options a,b'",
 		"udevadm info --name=": there + "udevadm info --name='",
-		"nixfmt -":             "nixfmt -",
 		"nix-instantiate -":    "nix-instantiate -",
 		"nix eval .#a": "nix --extra-experimental-features nix-command flakes" +
 			" eval .#a",

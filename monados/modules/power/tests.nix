@@ -194,7 +194,10 @@ let
   anIntelDesktop = real {
     host = workstation {
       battery = false;
-      disks.main.type = "ssd";
+      disks.main = {
+        device = "/dev/disk/by-id/disk-example";
+        type = "ssd";
+      };
     };
     cpu = {
       features = [

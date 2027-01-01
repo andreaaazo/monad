@@ -28,6 +28,7 @@ const (
 	interval = time.Second
 	patience = 31 * time.Minute
 	secret   = 0o600
+	seldom   = 30 * time.Second
 
 	disksPattern = rootFolder + "/sys/block/dm-*/dm/uuid"
 	encrypted    = "CRYPT-LUKS"
@@ -48,6 +49,11 @@ const (
 )
 
 var errMinutes = errors.New("the kernel's line holds no " + minutesWord + "<1 or more>")
+
+type glance struct {
+	at   time.Time
+	calm string
+}
 
 type machine struct {
 	say     func(message string)
@@ -192,6 +198,22 @@ func (server *machine) past(since time.Time, free bool) bool {
 	return passed >= 2*server.limit || free && passed >= server.limit
 }
 
+func (server *machine) quiet(last *glance, version, leaves string) bool {
+	if leaves == "" && version == last.calm && time.Since(last.at) < seldom {
+		return true
+	}
+
+	*last = glance{at: time.Now()}
+
+	if server.switching() != "" {
+		return false
+	}
+
+	last.calm = version
+
+	return true
+}
+
 func (server *machine) record(err error) {
 	if err != nil {
 		server.say(fmt.Sprintf("no other version can be written until the next start: %v.", err))
@@ -241,6 +263,7 @@ func (server *machine) switching() string {
 func (server *machine) wait(
 	seen *running.Record, version, stays string,
 ) (why string, held *os.File) {
+	last := glance{}
 	written, rested, pause := time.Now(), time.Now(), interval
 
 	for {
@@ -260,7 +283,7 @@ func (server *machine) wait(
 		since := rested
 		why, pause = "a switch did not end", brisk
 
-		if server.switching() == "" {
+		if server.quiet(&last, version, leaves) {
 			rested, pause = time.Now(), interval
 			since, why = written, leaves
 

@@ -16,8 +16,10 @@ FLAKE = """{
   outputs = _: {
     lib.copy.state = builtins.hashFile "sha256" ./hosts/other/host.nix;
     nixosConfigurations = builtins.mapAttrs (name: _: {
-      config.system.build.toplevel.outPath =
-        import (./hosts + "/${name}/host.nix");
+      config.system.build.toplevel = let
+        made = import (./hosts + "/${name}/host.nix");
+      in if builtins.match "/nix/store/.*" made == null then made
+        else builtins.appendContext made { ${made}.path = true; };
     }) (builtins.readDir ./hosts);
   };
 }
@@ -225,7 +227,7 @@ def say_what_stops_the_copy(owner: Owner, name: str) -> None:
         raise AssertionError(message)
     pull(owner, name)
     owner.run(f"rm {FOLDER}/lost.txt")
-    if "stick" in owner.reads():
+    if "on the stick" in owner.reads():
         message = f"with no stick a terminal says {owner.reads()}"
         raise AssertionError(message)
 

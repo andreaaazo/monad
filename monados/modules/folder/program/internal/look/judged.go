@@ -14,20 +14,26 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
 
-const memory = "looked.json"
+const (
+	copies = "judged-*"
+	memory = "looked.json"
+)
 
 var errKey = errors.New("it holds a private key")
 
 // Judge says which machines a folder makes, and which one this machine keeps.
 type Judge interface {
+	Builds(ctx context.Context, folder, name string) (string, error)
 	Keeps() (string, error)
 	Makes(ctx context.Context, folder string) (map[string]string, error)
+	Renews(ctx context.Context, folder, input string) error
 }
 
 // looked is what the last look saw, and what it worked out.
@@ -39,6 +45,8 @@ type looked struct {
 
 // verdict is what a state of the folder makes, or what is wrong with it.
 type verdict struct {
+	// At is when Nix said it of the folder itself.
+	At    time.Time         `json:"at,omitzero"`
 	Makes map[string]string `json:"makes"`
 	Wrong string            `json:"wrong"`
 }
@@ -58,16 +66,19 @@ func (look *Look) behind(ctx context.Context, names []string) ([]notice.Notice, 
 	if err != nil {
 		return nil, err
 	}
-	now, err := look.judged(ctx, seen, tips.Shared)
-	if errors.Is(err, judge.ErrFetch) {
-		return nil, nil
+	now, err := look.built(ctx, seen)
+	if judge.IsLater(err) {
+		return look.unsure(ctx, seen, err, tips.Shared)
 	}
 	if err != nil {
 		return nil, err
 	}
 	keeps, err := look.Judge.Keeps()
-	if err != nil || now.Wrong != "" {
+	if err != nil {
 		return nil, err
+	}
+	if now.Wrong != "" {
+		return look.falls(ctx, seen, now.Wrong, tips.Shared)
 	}
 	if now.Makes[look.Host] == keeps {
 		return nil, look.keeps(ctx, keeps, tips.Shared)
@@ -86,7 +97,7 @@ func (look *Look) judged(ctx context.Context, seen *looked, state string) (*verd
 	if known := seen.Judged[state]; known != nil {
 		return known, nil
 	}
-	copied, err := os.MkdirTemp(look.State, "judged-*")
+	copied, err := os.MkdirTemp(look.State, copies)
 	if err != nil {
 		return nil, fmt.Errorf("a copy of the folder: %w", err)
 	}
@@ -208,10 +219,10 @@ func (look *Look) waits(
 	change *change,
 ) ([]notice.Notice, error) {
 	now, err := look.judged(ctx, seen, change.here)
-	if errors.Is(err, judge.ErrFetch) {
+	if judge.IsLater(err) {
 		return []notice.Notice{{
 			Files: change.files, Kind: notice.Unjudged,
-			Text: "The change of " + change.subject() + " waits here for the network: " +
+			Text: "The change of " + change.subject() + " waits here until it can be judged: " +
 				err.Error(),
 		}}, nil
 	}

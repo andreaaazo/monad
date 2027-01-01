@@ -12,6 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema: the switch |
 | `devices.nix` | what the hardware report turns on for a person, turned off |
+| `terminal.nix` | the description of kitty, the terminal of our workstation: without it `nano` and `clear` do not start on a server: `unknown terminal` (trial) |
 | `tests.nix` | its unit test, with the switch on and off, on `tests/laptop.nix`, without `firmware`, which turns the webcam off too |
 
 ## How it works

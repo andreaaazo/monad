@@ -24,7 +24,7 @@ const (
 	advanced   = "btrfs balance start --force -s /run/monad-disks/large"
 	copyLarge  = "btrfs replace start -B -r 2 /dev/mapper/large-2 /run/monad-disks/large"
 	dropFast   = "mdadm /dev/md_fast --fail /dev/dm-4 --remove /dev/dm-4"
-	dropDate   = "{} | tee /" + results + "large.json.new"
+	dropDate   = `{"version":1} | tee /` + results + "large.json.new"
 	dropOld    = "dmsetup remove --retry large-2-old"
 	dropSystem = "mdadm /dev/md_system --fail /dev/dm-0 --remove /dev/dm-0"
 	emptied    = "btrfs balance start -dusage=0 -musage=0 /run/monad-disks/large"
@@ -590,13 +590,20 @@ func TestReplaceRefusesADisk(t *testing.T) {
 		"sys/class/block/dm-6/dm/name": "large-1",
 	})
 	undeclared.layout, undeclared.old = declared, "/disk/b"
+	wordless, nameless, lettered := mirror(nil), mirror(nil), mirror(nil)
+	wordless.old, lettered.old, nameless.asked = "a-disk", "/dev/sda", "replace /disk/a /dev/sde"
 	unnamed.gone = append(unnamed.gone, "sys/class/block/dm-7")
 	unsized := volume(nil)
 	unsized.gone = append(unsized.gone, btrfs+"devinfo/2")
 	unsized.changed[btrfs+"devinfo/4/missing"] = "1"
 	for want, test := range map[string]*trial{
 		"/disk/e is not a disk of this server: declare it, and deploy\n":        undeclared,
+		"/dev/sde is not a disk of this server: declare it, and deploy\n":       nameless,
 		"/disk/b is still declared: declare /disk/e in its place, and deploy\n": again,
+		"a-disk is no name of a disk: give the one that /disk/e takes the place of as the host " +
+			"file named it, /disk/NAME\n": wordless,
+		"/dev/sda is no name of a disk: give the one that /disk/e takes the place of as the host " +
+			"file named it, /disk/NAME\n": lettered,
 		"/disk/a is still in this server: replace takes the place of a disk that is dead and " +
 			"taken out\n": present,
 		"/disk/e is too small: /disk/e-part3 would hold 983 MiB, and the disk it replaces held " +

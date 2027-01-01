@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"path"
 	"reflect"
 	"slices"
@@ -45,6 +46,9 @@ var planExpression string
 
 //go:embed nix/write.nix
 var writeExpression string
+
+var errOtherText = errors.New("an answer has signs that Nix does not keep as they are, so the " +
+	"file stays as it was: write another one, in the file or when you are asked, for")
 
 type plan struct {
 	Enter       map[string]string `json:"enter"`
@@ -165,20 +169,20 @@ func (todo *job) complete(
 		return complete, todo.person.Say(name + " is complete.")
 	}
 
-	formatted, formatErr := todo.formatAnswers(ctx, complete)
-	if formatErr != nil {
-		return nil, formatErr
+	answers, encodeErr := todo.encodeAnswers(ctx, complete)
+	if encodeErr != nil {
+		return nil, encodeErr
 	}
 
 	if folderErr := todo.repository.MkdirAll(path.Dir(name), publicFolder); folderErr != nil {
 		return nil, folderErr
 	}
-	content := []byte(header(written) + formatted)
+	content := []byte(header(written) + answers)
 	if writeErr := todo.save(name, content); writeErr != nil {
 		return nil, writeErr
 	}
 
-	return complete, todo.person.Say("\nWrote " + name + ":\n\n" + formatted)
+	return complete, todo.person.Say("\nWrote " + name + ":\n\n" + answers)
 }
 
 func (todo *job) completeHost(ctx context.Context) error {
@@ -232,7 +236,7 @@ func (todo *job) evaluate(ctx context.Context) error {
 	return nil
 }
 
-func (todo *job) formatAnswers(ctx context.Context, answers map[string]any) (string, error) {
+func (todo *job) encodeAnswers(ctx context.Context, answers map[string]any) (string, error) {
 	encoded, encodeErr := json.Marshal(answers)
 	if encodeErr != nil {
 		return "", fmt.Errorf("encode the answers: %w", encodeErr)
@@ -248,14 +252,50 @@ func (todo *job) formatAnswers(ctx context.Context, answers map[string]any) (str
 		return "", fmt.Errorf("write the answers as Nix: %w", printErr)
 	}
 
-	formatted, formatErr := todo.programs.Read(
-		ctx, string(printed), "nixfmt", strictFlag, "--width=80", "--indent=2", "-",
-	)
-	if formatErr != nil {
-		return "", fmt.Errorf("format the answers: %w", formatErr)
+	return string(printed), todo.readBack(ctx, string(printed), encoded)
+}
+
+func (todo *job) readBack(ctx context.Context, text string, answers []byte) error {
+	var given, read map[string]any
+	if decodeErr := json.Unmarshal(answers, &given); decodeErr != nil {
+		return fmt.Errorf("decode the answers: %w", decodeErr)
+	}
+	if readErr := todo.readNix(ctx, &read, "", expression(text)); readErr != nil {
+		return fmt.Errorf("read the answers back: %w", readErr)
+	}
+	if place := unlike("", given, read); place != "" {
+		return fmt.Errorf(aboutFormat, errOtherText, strings.TrimPrefix(place, "."))
 	}
 
-	return string(formatted), nil
+	return nil
+}
+
+func unlike(place string, given, read any) string {
+	ours, areOurs := given.(map[string]any)
+	theirs, areTheirs := read.(map[string]any)
+	if !areOurs || !areTheirs {
+		if reflect.DeepEqual(given, read) {
+			return ""
+		}
+
+		return place
+	}
+
+	names := slices.Collect(maps.Keys(ours))
+	names = slices.AppendSeq(names, maps.Keys(theirs))
+	slices.Sort(names)
+	for _, name := range names {
+		mine, isOurs := ours[name]
+		other, isTheirs := theirs[name]
+		if isOurs != isTheirs {
+			return place + "." + name
+		}
+		if found := unlike(place+"."+name, mine, other); found != "" {
+			return found
+		}
+	}
+
+	return ""
 }
 
 func (todo *job) listFolders(parent string) ([]string, error) {
