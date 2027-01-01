@@ -23,7 +23,7 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 
 - The provider is a NixOS with cloud-init, UEFI, 2 GiB and one virtio SCSI disk. Its panel gave it the owner's key, one of
   its own, a password and a script. The PC gives one address by DHCP, tied to the MAC.
-- The real `cloud` runs on the PC, in the folder that the guide's first commands make: the test adds the person, and
+- The real `cloud` runs on the PC, in the folder that the guide's first commands make: the test adds person and PC,
   puts the path of the code in place of GitHub. The PC has no other network. It builds by `installer/iso/closure.nix`.
   An impostor first: it answers with another identity, `reach` stops, nobody logged in. Then another
   name typed, and nothing is sent. The command it prints enters.
