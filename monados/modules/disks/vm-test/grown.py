@@ -7,13 +7,14 @@ from typing import TYPE_CHECKING
 from steps import (
     FAST,
     RENEWED,
+    REPLACES,
+    RESUME,
     STOPPED,
     WAIT,
     aside,
     boot,
     crowd,
     degrade,
-    ends_whole,
     expect,
     filling,
     healthy,
@@ -29,6 +30,22 @@ from steps import (
 
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
+
+
+def goes_on_with_a_closed_leg(machine: QemuMachine) -> None:
+    disk = "/dev/disk/by-id/virtio-"
+    start = machine.succeed(
+        f"blkid --match-tag PARTUUID --output value {disk}c-part1"
+    ).strip()
+    machine.succeed(
+        f"umount {FAST}",
+        "systemctl stop unlock-fast-2.service",
+        f"""echo '{{"new":"{disk}c","old":"{disk}z","start":"{start}"}}'"""
+        f" > {REPLACES}",
+        f"systemctl start {RESUME}",
+    )
+    machine.wait_until_succeeds(f"test ! -e {REPLACES}", timeout=WAIT)
+    healthy(machine)
 
 
 def resume(machine: QemuMachine, recovery: str) -> None:
@@ -50,12 +67,20 @@ def resume(machine: QemuMachine, recovery: str) -> None:
     )
     machine.crash()
     boot(machine, fast=False)
-    for leg in ("fast-0", "fast-1", "fast-2"):
-        machine.wait_until_succeeds(f"test -e /dev/mapper/{leg}", timeout=WAIT)
-    machine.succeed(
-        ends_whole(command), "dmesg | grep 'continuing dev_replace' >/dev/null"
-    )
     healthy(machine)
+    machine.succeed(
+        "dmesg | grep 'continuing dev_replace' >/dev/null",
+        f"test ! -e {REPLACES}",
+    )
+    order = machine.succeed(
+        f"journalctl --boot --output=cat --unit={RESUME}"
+        " --unit=persist-fast.mount | grep --only-matching --extended-regexp"
+        f" 'umount /run/monad-disks/fast|Mounted {FAST}'"
+    )
+    if order.index("Mounted") < order.rindex("umount"):
+        message = f"the data opened before their copies ended: {order}"
+        raise AssertionError(message)
+    goes_on_with_a_closed_leg(machine)
 
 
 def header(machine: QemuMachine, serial: str) -> str:
