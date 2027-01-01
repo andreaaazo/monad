@@ -561,6 +561,8 @@ steps:
     run: task lint:title
   - run: task history:check -- --since HEAD^
     working-directory: monados
+  - run: task steps:words -- --since HEAD^
+    working-directory: monados
 `) }}
 {{- template "held" (coll.Slice "monados-benchmarks.yml" "measure" $keeps `
 env:
