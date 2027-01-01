@@ -44,7 +44,7 @@ pkgs.runCommand "test-health-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     services=$'services: not known, for systemd did not answer. To look, run systemctl --failed\n'
     clock=$'clock: not known, for systemd did not answer. To look, run timedatectl\n'
     space=$'space: not known, for a file system did not answer. To look, run df --human-readable\n'
-    wrong="clock: NOW, which no time server confirms. To see them, run chronyc -N sources -a -v"$'\n'
+    wrong="clock: NOW, which too few time servers confirm. To see them, run chronyc -N sources -a -v"$'\n'
     export SERVICES CLOCK SPACE
 
     given() {
