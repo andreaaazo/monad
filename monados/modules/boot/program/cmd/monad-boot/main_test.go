@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strings"
@@ -54,7 +55,7 @@ const (
 	left = tried + " did not stay after its restart, and " + started + " runs again. For what " +
 		"the guard saw, type:\n  sudo journalctl --identifier=monad-guard\n"
 	undone = " runs, but in minutes the server goes back by itself to the version before. For it " +
-		"to stay, type, over a new connection from another machine:\n  nh os switch\n"
+		"to stay, over a new connection from another machine, type:\n  nh os switch\n"
 
 	client = "192.0.2.1"
 	own    = "192.0.2.77"
@@ -86,7 +87,10 @@ const (
 		`"UnixUserID":{"type":"u","data":0},"UnixGroupIDs":{"type":"au","data":[0,1]}}]}`
 )
 
-var errFull = errors.New("no disk took it")
+var (
+	awaits  = regexp.MustCompile(`^monad-boot: [^\n]* type:\n {2}[^\n]+\n$`)
+	errFull = errors.New("no disk took it")
+)
 
 func TestTheDisksTakeOnlyAVersionThatTheServerMayKeep(t *testing.T) {
 	t.Parallel()
@@ -229,6 +233,7 @@ func TestATrialSaysWhatToTypeNext(t *testing.T) {
 		trial                         bool
 		code                          int
 	}{
+		"before its switch": {tried, "", "", tried + undone, tried, false, 65},
 		"before its restart": {
 			tried, started, tried, tried + " runs, and starts once at the next restart, on " +
 				"trial: after that the version before it starts. When the server can restart, " +
@@ -236,8 +241,9 @@ func TestATrialSaysWhatToTypeNext(t *testing.T) {
 		},
 		"after its restart": {
 			tried, "", "", tried + " runs on trial, but in minutes the server goes back by " +
-				"itself to the version before it. For it to stay, type, over a new connection " +
-				"from another machine:\n  sudo monad-boot confirm " + tried + "\n", tried, true, 65,
+				"itself to the version before it. For it to stay, over a new connection from " +
+				"another machine, type:\n  sudo monad-boot confirm " + tried + "\n",
+			tried, true, 65,
 		},
 		"after its restart, with no guard": {tried, "", "", lone, "", true, 65},
 		"before its switch, with no guard": {tried, "", "", lone, "", false, 65},
@@ -264,6 +270,10 @@ func TestATrialSaysWhatToTypeNext(t *testing.T) {
 
 		if test.next != "" {
 			test.next = prefix + test.next
+
+			if said, _ := run([]string{stay}, host); !awaits.MatchString(said) {
+				t.Errorf("the line before the command does not end with type: %s", said)
+			}
 		}
 
 		settles := cmp.Or(test.next, prefix+test.runs+" stays: nothing is left to type.\n")
