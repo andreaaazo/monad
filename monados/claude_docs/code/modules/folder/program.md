@@ -30,7 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 3. A private key, a link or a clone inside: nothing leaves. The key comes first, or an object of Git would keep it.
    A link into `/nix/store/`, as of a build, is left out and named, by target, as Nix does (`indirect-root-store.cc`); not in the place
    of a file that the others have.
-4. The state of the folder is a tree of Git, by an index of its own. `copied` is left out, and a half file.
+4. The state of the folder is a tree of Git, by its own index. `copied` is left out, and a half file, `.monad-folder-*`.
 5. The same as the last change given: nothing, but a word when this machine keeps another.
 6. Not the state that the look before saw: it may still be on its way.
 7. A private key in a commit by hand stops it, also one taken away since, and before the first change.

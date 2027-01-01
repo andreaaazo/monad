@@ -183,12 +183,15 @@ func (terminal *Terminal) ask(
 }
 
 func (terminal *Terminal) hidden(ctx context.Context, question string) (string, error) {
+	uncut := context.WithoutCancel(ctx)
 	if hideErr := terminal.echo(ctx, false); hideErr != nil {
-		return "", fmt.Errorf("hide what is typed: %w", hideErr)
+		return "", errors.Join(
+			fmt.Errorf("hide what is typed: %w", hideErr), terminal.echo(uncut, true),
+		)
 	}
 
 	secret, readErr := terminal.read(ctx, question)
-	showErr := terminal.echo(context.WithoutCancel(ctx), true)
+	showErr := terminal.echo(uncut, true)
 
 	return secret, errors.Join(readErr, showErr, terminal.Say(""))
 }

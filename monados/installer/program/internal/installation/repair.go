@@ -219,7 +219,7 @@ func (todo *job) copyFrom(place, name string) error {
 		return folderErr
 	}
 
-	return todo.repository.WriteFile(name, content, publicFile)
+	return todo.save(name, content)
 }
 
 func (todo *job) listVersions() ([]string, error) {
