@@ -20,7 +20,7 @@ const (
 	trials = "nix/var/nix/gcroots/monad-boot/*-trial"
 
 	begins = "%s runs, but in minutes the server goes back by itself to the version before. For " +
-		"it to stay, type, over a new connection from another machine:\n  nh os switch"
+		"it to stay, over a new connection from another machine, type:\n  nh os switch"
 	comes = "%s runs, and starts once at the next restart, on trial: after that the version " +
 		"before it starts. When the server can restart, type:\n  sudo systemctl reboot"
 	leaves = "%[1]s runs, but the next restart starts %[2]s, once, on trial. For %[1]s to stay " +
@@ -29,7 +29,7 @@ const (
 		"this one: its guard died. Update again after it. When the server can restart, type:\n" +
 		"  sudo systemctl reboot"
 	starts = "%[1]s runs on trial, but in minutes the server goes back by itself to the version " +
-		"before it. For it to stay, type, over a new connection from another machine:\n" +
+		"before it. For it to stay, over a new connection from another machine, type:\n" +
 		"  sudo monad-boot confirm %[1]s"
 	went = "%s did not stay after its restart, and %s runs again. For what the guard saw, type:\n" +
 		"  sudo journalctl --identifier=monad-guard"

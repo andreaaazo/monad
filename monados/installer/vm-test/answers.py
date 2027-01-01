@@ -5,6 +5,7 @@
 import ast
 import datetime as dt
 import importlib
+import inspect
 import json
 import os
 import pty
@@ -21,6 +22,7 @@ from typing import TYPE_CHECKING
 from unittest import mock
 
 import least
+import server
 import steps
 
 if TYPE_CHECKING:
@@ -500,24 +502,28 @@ def tell_runs_apart() -> None:
         expect(stop(well), "found ['0'], not ['1']")
 
 
-def repeated(script: str, screens: str, names: ModuleType) -> list[str]:
-    parts = re.split(rf"(?<=\n)(?={'|'.join(QUESTIONS)})", screens)
-    waited = set()
+def waited(script: str, names: ModuleType) -> list[str]:
+    found = set()
     for node in ast.walk(ast.parse(script)):
         match node:
             case ast.Call(
                 func=ast.Name(step) | ast.Attribute(attr=step),
                 args=[_, ast.Constant(str(words)), *_],
             ) if step in WAITS:
-                waited.add(words)
+                found.add(words)
             case ast.Call(
                 func=ast.Name(step) | ast.Attribute(attr=step),
                 args=[_, ast.Name(name) | ast.Attribute(attr=name), *_],
             ) if step in WAITS and name.isupper():
-                waited.add((vars(steps) | vars(names))[name])
+                found.add((vars(steps) | vars(names))[name])
+    return sorted(found)
+
+
+def repeated(script: str, screens: str, names: ModuleType) -> list[str]:
+    parts = re.split(rf"(?<=\n)(?={'|'.join(QUESTIONS)})", screens)
     return [
         words
-        for words in sorted(waited)
+        for words in waited(script, names)
         if [bool(re.search(words, part)) for part in parts].count(True) > 1
     ]
 
@@ -557,10 +563,30 @@ def wait_for_one_screen(path: str) -> None:
         expect(len(re.findall(steps.DONE, last)), 1)
 
 
+def not_of_one_file(script: str, folder: str) -> list[str]:
+    texts = [
+        file.read_text(encoding="utf-8").replace("%[1]s", "pair")
+        for file in Path(folder).glob("*.go")
+    ]
+    return [
+        words
+        for words in waited(script, server)
+        if [bool(re.search(words, text)) for text in texts].count(True) != 1
+    ]
+
+
+def wait_for_what_the_repair_says(folder: str) -> None:
+    script = inspect.getsource(server.repair_alone)
+    expect(not_of_one_file(script, folder), [])
+    for words in ("those on its disks are used", "SPDX-License-Identifier"):
+        script = f'follow(machine, "{words}", BUILD)'
+        expect(not_of_one_file(script, folder), [words])
+
+
 if __name__ == "__main__":
     clock = SimpleNamespace(monotonic=time.monotonic, sleep=lambda _: None)
     with mock.patch.object(steps, "time", clock):
-        shell, questions, image, machine, screens = sys.argv[1:]
+        shell, questions, image, machine, screens, said = sys.argv[1:]
         prepare_workstation([questions, image])
         take_another_machine([questions, machine])
         prepare_server([questions, image, REAL])
@@ -578,6 +604,7 @@ if __name__ == "__main__":
         power_off(screens)
         take_whole(shell)
         wait_for_one_screen(screens)
+        wait_for_what_the_repair_says(said)
         with mock.patch.object(steps, "LIST", dt.timedelta()):
             refuse("low")
             refuse("twice")

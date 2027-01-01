@@ -62,7 +62,7 @@ func TestSticksAreNoDevicesToHear(t *testing.T) {
 	desk.means("sofa is lost")
 	desk.keeps()
 	for _, home := range []*home{bed, desk, bed} {
-		if said := home.hears(desk, bed, sofa); len(said) > 0 {
+		if said := others(home.hears(desk, bed, sofa)); len(said) > 0 {
 			t.Fatalf("%s says %+v", home.name, said)
 		}
 	}
@@ -175,6 +175,67 @@ func TestAStrangerIsNotHeard(t *testing.T) {
 			!unsigned && len(said) > 0 || !alike(desk, bed) {
 			t.Errorf("%s: %+v", what, said)
 		}
+	}
+}
+
+const (
+	opens  = `{ "opens": "age1pq1qqqq", "version": 1 }`
+	server = `{ "address": "192.0.2.7", "identity": ` +
+		`"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIME1tQ6XE3Yi7Ai/MDlpOeq4XtNRpQL5tcLXCZ5eJ0MW", ` +
+		`"version": 1 }`
+)
+
+// TestAFolderWithNoHistoryAwaitsNoServer is a new PC whose folder names a server and a stick:
+// neither ever visits it, so it begins its own history. One that it cannot read it awaits.
+func TestAFolderWithNoHistoryAwaitsNoServer(t *testing.T) {
+	t.Parallel()
+
+	for file, awaits := range map[string]bool{
+		"devices/r2d2.json": false, "devices/stick-0.json": false, "devices/new.json": true,
+	} {
+		story := begin(t)
+		story.device.Git("update-ref", "-d", shared)
+		story.device.Git("update-ref", "-d", "refs/heads/folder")
+		content := map[string]string{
+			"devices/r2d2.json": server, "devices/stick-0.json": opens,
+			"devices/new.json": `{ "version": 2 }`,
+		}[file]
+		story.device.Write(file, content)
+		story.look()
+		said := story.look()
+		begun := story.device.Git("for-each-ref", shared) != ""
+		if begun == awaits || (len(said) > 0) != awaits {
+			t.Errorf("with %s it begins a history: %v, and says %v", file, begun, said)
+		}
+	}
+}
+
+// TestWhoSignsNothingStopsNoChange is two servers and two sticks, which have no key to sign
+// with: they come and go as any file, and are not one device with two names.
+func TestWhoSignsNothingStopsNoChange(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	for file, content := range map[string]string{
+		"devices/r2d2.json": server, "devices/stick-0.json": opens, "devices/stick-1.json": opens,
+		"devices/web.json": strings.Replace(server, "192.0.2.7", "192.0.2.8", 1),
+	} {
+		desk.Write(file, content)
+	}
+	desk.means("two servers and two sticks")
+	desk.keeps()
+	bed.hears(desk)
+	if !alike(desk, bed) || !bed.is("devices/web.json") {
+		t.Fatal("the servers and the sticks did not arrive")
+	}
+	bed.keeps()
+	bed.Delete("devices/r2d2.json")
+	bed.means("a server less")
+	bed.keeps()
+	desk.hears(bed)
+	if !alike(desk, bed) || desk.is("devices/r2d2.json") {
+		t.Fatal("a server that goes does not go everywhere")
 	}
 }
 

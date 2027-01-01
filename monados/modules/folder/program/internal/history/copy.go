@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
 )
 
 // ErrLarge says that a copy holds something that no folder of machines holds.
@@ -36,13 +38,13 @@ func (history *History) Copied(
 		return "", err
 	}
 
-	return change, history.bounded(ctx, change, largest)
+	return change, bounded(ctx, history.git, change, largest)
 }
 
 // bounded refuses a change with an object that would fill the memory once it is read: a
 // small bundle can hold one of any size.
-func (history *History) bounded(ctx context.Context, change string, largest int64) error {
-	objects, err := history.git.Output(
+func bounded(ctx context.Context, git *command.Command, change string, largest int64) error {
+	objects, err := git.Output(
 		ctx,
 		nil,
 		"rev-list",
@@ -53,7 +55,7 @@ func (history *History) bounded(ctx context.Context, change string, largest int6
 	if err != nil {
 		return fmt.Errorf(unread, err)
 	}
-	sizes, err := history.git.Output(ctx, objects, show, "--batch-check=%(objectsize)")
+	sizes, err := git.Output(ctx, objects, show, "--batch-check=%(objectsize)")
 	if err != nil {
 		return fmt.Errorf(unread, err)
 	}

@@ -21,17 +21,30 @@ import (
 )
 
 const (
-	adds      = "add"
-	allowed   = "allowed-ips"
-	behind    = "dev"
-	card      = "link"
-	endpoint  = "endpoint"
-	everyone  = "[ff02::1%%%s]:%d"
-	keepalive = "persistent-keepalive"
-	nowhere   = "[::1]:9"
-	remove    = "remove"
-	sets      = "set"
-	who       = "peer"
+	addresses  = "address"
+	adds       = "add"
+	allowed    = "allowed-ips"
+	behind     = "dev"
+	card       = "link"
+	deletes    = "delete"
+	endpoint   = "endpoint"
+	everyone   = "[ff02::1%%%s]:%d"
+	keepalive  = "persistent-keepalive"
+	listenPort = "listen-port"
+	named      = "name"
+	nft        = "nft"
+	nowhere    = "[::1]:9"
+	privateKey = "private-key"
+	publicKey  = "public-key"
+	remove     = "remove"
+	sets       = "set"
+	shows      = "show"
+	who        = "peer"
+	wireguard  = "wireguard"
+	wordMuch   = "much"
+	wordMute   = "mute"
+	wordNobody = "nobody"
+	wordOther  = "other"
 )
 
 // Wire is the interface of WireGuard that the devices of an owner meet through.
@@ -47,6 +60,7 @@ type Wire struct {
 // peer is what the kernel knows of another device.
 type peer struct {
 	heard time.Time
+	at    string
 	link  string
 	sent  int64
 }
@@ -64,34 +78,41 @@ func (wire *Wire) Address(public string) netip.Addr {
 	return netip.AddrFrom16(address)
 }
 
-// Make makes the interface, unless it is there, with the key in the file and nobody to talk
-// to. Half made, it goes away. The root is the one of the system.
+// Make makes the interface, unless it is there with the key in the file. Half made, it goes
+// away; with another key it takes this one, and keeps its number, which who listens there
+// knows it by. The root is the one of the system.
 func (wire *Wire) Make(ctx context.Context, root, file string) error {
-	if Up(root, wire.Interface) {
-		return nil
-	}
 	private, err := os.ReadFile(file)
 	if err != nil {
 		return fmt.Errorf("the key of the tunnel: %w", err)
 	}
-	public, err := run("wg").Output(ctx, private, "pubkey")
+	said, err := run("wg").Output(ctx, private, "pubkey")
 	if err != nil {
 		return err
 	}
-	own := wire.Address(strings.TrimSpace(string(public)))
-	address := netip.PrefixFrom(own, wire.Network.Bits()).String()
-	for _, words := range [][]string{
-		{"ip", card, adds, "name", wire.Interface, kind, "wireguard"},
-		{"wg", sets, wire.Interface, "listen-port", strconv.Itoa(wire.Port), "private-key", file},
-		{"ip", "address", adds, address, behind, wire.Interface},
-		{"ip", card, sets, behind, wire.Interface, "up"},
-	} {
-		if _, err = run(words[0]).Text(ctx, words[1:]...); err != nil {
-			undo := context.WithoutCancel(ctx)
-			_, undone := run("ip").Text(undo, card, "delete", behind, wire.Interface)
-
-			return errors.Join(err, undone)
-		}
+	public := strings.TrimSpace(string(said))
+	address := []string{
+		"ip", addresses, adds, netip.PrefixFrom(wire.Address(public), wire.Network.Bits()).String(),
+		behind, wire.Interface,
+	}
+	if Up(root, wire.Interface) {
+		return wire.takes(ctx, file, public, address)
+	}
+	err = say(ctx, []string{"ip", card, adds, named, wire.Interface, kind, wireguard})
+	if err != nil {
+		return err
+	}
+	err = say(
+		ctx,
+		[]string{
+			"wg", sets, wire.Interface, listenPort, strconv.Itoa(wire.Port), privateKey, file,
+		},
+		address,
+		[]string{"ip", card, sets, behind, wire.Interface, "up"},
+	)
+	if err != nil {
+		return errors.Join(err, say(context.WithoutCancel(ctx),
+			[]string{"ip", card, deletes, behind, wire.Interface}))
 	}
 
 	return nil
@@ -106,6 +127,17 @@ func (wire *Wire) drop(ctx context.Context, public string) error {
 	return wire.set(ctx, public, remove)
 }
 
+// say runs each program with its words, until one fails.
+func say(ctx context.Context, programs ...[]string) error {
+	for _, words := range programs {
+		if _, err := run(words[0]).Text(ctx, words[1:]...); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 // knock makes the kernel look for the device: it does as it learns of a peer to keep
 // alive, and then repeats by itself.
 func (wire *Wire) knock(ctx context.Context, public string) error {
@@ -116,7 +148,7 @@ func (wire *Wire) knock(ctx context.Context, public string) error {
 
 // peers is what the kernel knows of each device, by its key.
 func (wire *Wire) peers(ctx context.Context) (map[string]peer, error) {
-	listed, err := run("wg").Text(ctx, "show", wire.Interface, "dump")
+	listed, err := run("wg").Text(ctx, shows, wire.Interface, "dump")
 	if err != nil {
 		return nil, err
 	}
@@ -139,6 +171,17 @@ func (wire *Wire) set(ctx context.Context, public string, words ...string) error
 	_, err := run("wg").Text(ctx, append([]string{sets, wire.Interface, who, public}, words...)...)
 
 	return err
+}
+
+// takes gives the interface another key, and the address of that key.
+func (wire *Wire) takes(ctx context.Context, file, public string, address []string) error {
+	now, err := run("wg").Text(ctx, shows, wire.Interface, publicKey)
+	if err != nil || now == public {
+		return err
+	}
+
+	return say(ctx, []string{"wg", sets, wire.Interface, privateKey, file},
+		[]string{"ip", addresses, "flush", behind, wire.Interface}, address)
 }
 
 // turn sends what comes next to all the machines of the link: only the device with that
@@ -171,7 +214,7 @@ func listedAs(words []string) peer {
 	}
 	address, addressErr := netip.ParseAddrPort(words[from])
 	if addressErr == nil && !address.Addr().IsMulticast() {
-		one.link = address.Addr().Zone()
+		one.at, one.link = address.Addr().WithZone("").String(), address.Addr().Zone()
 	}
 
 	return one

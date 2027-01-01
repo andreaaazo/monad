@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -138,7 +139,7 @@ func (home *home) keeps() {
 
 	home.switches()
 	home.looks()
-	if said := home.looks(); len(said) > 0 {
+	if said := others(home.looks()); len(said) > 0 {
 		home.tb.Fatalf("%s: after the switch it says %+v", home.name, said)
 	}
 }
@@ -273,6 +274,11 @@ func (home *home) saves(words ...string) {
 	home.Write(person, strings.NewReplacer(words...).Replace(five))
 }
 
+// shell types what stands at the end of a text, as an owner who copies it.
+func (home *home) shell(text, before string) string {
+	return home.Shell(text[strings.Index(text, before)+len(before):])
+}
+
 // signs makes a change of what the folder holds, whatever the looks would say of it.
 func (home *home) signs(parents ...string) string {
 	home.tb.Helper()
@@ -317,6 +323,25 @@ func (home *home) types(said []notice.Notice) {
 	home.Git(strings.Fields(line)...)
 }
 
+// without is a change with these parents that takes a device and its machine out of the folder.
+func (home *home) without(name string, parents ...string) string {
+	home.tb.Helper()
+
+	tree := home.Git("ls-tree", shared)
+	for folder, entry := range map[string]string{"devices": name + ".json", "hosts": name} {
+		var left []string
+		for line := range strings.Lines(home.Git("ls-tree", shared+":"+folder)) {
+			if !strings.HasSuffix(strings.TrimSpace(line), "\t"+entry) {
+				left = append(left, strings.TrimSpace(line))
+			}
+		}
+		tree = strings.Replace(tree, home.Git("rev-parse", shared+":"+folder),
+			home.mktree(strings.Join(left, "\n")), 1)
+	}
+
+	return home.recorded(home.mktree(tree), parents...)
+}
+
 // alike says whether two devices hold the same folder, and the same history of it.
 func alike(one, other *home) bool {
 	return one.Git("rev-parse", shared) == other.Git("rev-parse", shared) &&
@@ -325,6 +350,11 @@ func alike(one, other *home) bool {
 
 // crowd is where one of many devices that nobody owns is.
 func crowd(place int) string { return device.Place("g" + strconv.Itoa(place)) }
+
+// others is what a look says beyond who came in and who went.
+func others(said []notice.Notice) []notice.Notice {
+	return slices.DeleteFunc(said, func(one notice.Notice) bool { return one.Kind == notice.Came })
+}
 
 // enter gives a device its looks.
 func enter(t *testing.T, one *trial.Device, name string) *home {
@@ -367,9 +397,17 @@ func house(t *testing.T, names ...string) []*home {
 	}
 	for _, home := range homes {
 		home.keeps()
+		known(home.Device)
 	}
 
 	return homes
+}
+
+// known is a day after the devices came in: no look says it any more.
+func known(one *trial.Device) {
+	if err := os.RemoveAll(filepath.Join(one.State, "came.json")); err != nil {
+		panic(err)
+	}
 }
 
 // presents is the file of a device.

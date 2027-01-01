@@ -11,13 +11,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Package | What it holds |
 | --- | --- |
-| `cmd/monad-folder/` | the command; it holds the state for one program at a time, and says a failure as a notice |
-| `internal/look/` | one look: `look.go` its order, `judged.go` whether a change leaves, `asks.go` what the owner must mean |
-| `internal/history/` | Git: `history.go` reads and copies states, `sign.go` signs, `visit.go` gives and takes |
+| `cmd/monad-folder/` | one program at a time, and a failure said as a notice |
+| `internal/look/` | one look: `look.go` its order, `judged.go` whether a change leaves, `asks.go` what the owner must mean; `word.go`, `came.go`: `let-in.md` |
+| `internal/history/` | Git: `history.go` reads and copies states, `sign.go` signs, `visit.go` gives and takes, `sealed.go` packs |
 | `internal/{rights,arrival}/` | `claude_docs/code/modules/folder/joining.md` |
 | `internal/judge/` | which system each machine of a folder gets, by `nix eval`, and which one this machine keeps |
-| `internal/device/` | `devices/<name>.json` |
-| `internal/{tunnel,meet}/` | `claude_docs/code/modules/folder/meet.md` |
+| `internal/{device,data}/` | `devices/<name>.json`, `*.nix` |
+| `internal/{tunnel,meet}/` | `claude_docs/code/modules/folder/meet.md`; `carry.md` |
 | `internal/notice/` | `notices.json`, for the owner, and `notices.txt` for a terminal: `?` for a letter that one obeys |
 | `internal/{command,place}/` | how a program runs, with no variable of the shell; a file put in place whole, and the hold |
 | `{cmd,internal}/restore/` | `claude_docs/code/modules/folder/restore.md` |
@@ -31,7 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 4. The state of the folder is a tree of Git, by an index of its own: that of the owner stays theirs. `copied` is left out, and a half file.
 5. The same as the last change given: nothing, but a word when this machine keeps another system.
 6. Not the state that the look before saw: it may still be on its way.
-7. A private key in a commit by hand stops it, also one that a later commit took away, and before the first change too.
+7. A private key in a commit by hand stops it, also one taken away since, and before the first change.
 8. A machine, a person or a device that is gone, or a device that comes, waits for a commit by hand, which says yes. After `git reset` only a
    commit on top of the last change given counts.
 9. Every machine must evaluate, this one among them. Then it leaves when this machine keeps what the folder makes of it, when it changes
@@ -41,7 +41,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - A verdict is kept in `looked.json` by the name of the state, so a folder that waits costs no evaluation. Only an exit 1 of Nix is one: else
   the next look asks again.
-- `--read-only`: 2.4 s for a machine, not 3.3, and 630 MiB (measured), so one process for each.
+- `--read-only`: 2.4 s for a machine, not 3.3, and 630 MiB (measured): one process each.
 
 ## The history
 
@@ -53,17 +53,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `syncfs` on the folder comes before the names: else a power cut takes back the files, not the history, and a look then undoes the change
   (VM test).
 - `info/attributes` turns off what a `.gitattributes` of the folder would change in a file, or the state judged is not the one it holds.
-- Each call names its configuration, and reads no other; `core.fsync=all`, for a power cut.
+- Each call names its whole configuration; `core.fsync=all`, for a power cut.
 - A cut leaves locks of Git, which would stop every later look: the first look after a start takes them away, by a mark in `/run`. A stop waits
-  for Git to end instead.
+  for Git.
 
 ## What others may rely on
 
-- `notices.json`: a list of `kind`, `text`, `files`, written whole at each look. `text` is one line, that each new terminal
-  prints.
-- `devices/<name>.json`: `version` 1. A new field joins it with no new version; an unknown version is refused by name, and the file stays.
+- `notices.json`: a list of `kind`, `text`, one line, and `files`, written whole at each look. A name in what to type goes
+  through `notice.Typed`: another device chose it.
+- `devices/<name>.json`, version 1: `signs`, `meets`, `person`, `opens` of a workstation, `opens` of a stick, `address`, `identity` of a
+  server. A new field joins it; an unknown version is refused by name, and the file stays.
 
 ## Open points
 
 - The pattern of a private key is written twice, here and in `scripts/secrets/secrets`.
-- No test holds `--topo-order`: only a clock that went back shows it. `test:slice` cuts right after a sync.
+- No test holds `--topo-order`, which a clock gone back shows.
