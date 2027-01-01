@@ -6,8 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # scripts and tasks
 
-The tasks of monados (`Taskfile.yml`), their scripts (`scripts/`), and the tool mise
-pins. The release scripts are in `claude_docs/topics/release.md`.
+Tasks (`Taskfile.yml`), scripts (`scripts/`), and the tool that mise pins here.
 
 ## The names of the tasks
 
@@ -36,7 +35,8 @@ pins. The release scripts are in `claude_docs/topics/release.md`.
 | `update -- [input…]` | moves every input of `flake.lock`, or those named |
 | `history:add`, `history:check` | add a run to the history of a benchmark, or check that no entry is lost (`claude_docs/code/benchmarks.md`) |
 | `compare:run`, `compare:table` | compare two commits (`claude_docs/topics/ci/compare.md`) |
-| `verify` | `check`, `history:check`, `lock:check` and `test:unit` |
+| `steps:check`, `steps:words` | `claude_docs/code/tests/vm.md` |
+| `verify` | `check`, `history:check`, `steps:words`, `lock:check` and `test:unit` |
 | `test:unit` and its parts, `test:slice -- [<test>]`, `test:host -- [<host>]`, `test:iso` | the unit tests, those in virtual machines (`claude_docs/code/tests.md`); `test` runs the four; `test:changed` and `--list`, none (`claude_docs/topics/ci/slices.md`) |
 | `secrets:check` | refuses a secret that strays in (`claude_docs/code/modules/secrets.md`) |
 | `run -- <host>` | installs a host in a virtual machine and starts it (`claude_docs/code/core.md`) |
@@ -68,12 +68,12 @@ pins. The release scripts are in `claude_docs/topics/release.md`.
 
 - A script sources `scripts/frame.bash` (ADR 0174): the start, `die`, steps to call. Sourced, it closes the shell. Copy `scripts/docs`. Without it:
   `bootstrap`, `lock`, `bench/`.
-- `scripts/folder.bash` serves an owner's folder (`claude_docs/code/scripts/copy.md`).
+- `scripts/folder.bash` serves an owner's folder (`claude_docs/code/scripts/copy.md`); `since.bash` finds where a work began.
 - Nix is the pinned one, by `scripts/pinned.bash` (`claude_docs/code/flake.md`); mise runs with
   `MISE_IGNORED_CONFIG_PATHS`, against the global configuration.
 - A `--check` mode changes nothing, prints a unified diff and exits 1 on a difference.
 - The exit codes are those of `sysexits.h`; 1 means a check or a test failed.
-- A script carries its license after its first line; shfmt and shellcheck check it.
+- A script carries its license after its first line.
 
 ## mise
 

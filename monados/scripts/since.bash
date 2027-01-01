@@ -31,14 +31,15 @@ parse_since() {
 
 find_base() {
   local -r git_bin=${1}
+  local -r here=${BASH_SOURCE[0]%/*}
 
   local commit
-  commit=$("${git_bin}" -C "${MODULE_DIR}" rev-parse --verify --quiet --end-of-options "${since}^{commit}") \
-    || die "${EX_UNAVAILABLE}" "no such commit here: ${since}"
+  commit=$("${git_bin}" -C "${here}" rev-parse --verify --quiet --end-of-options "${since}^{commit}") \
+    || die 69 "no such commit here: ${since}"
   readonly commit
 
-  base=$("${git_bin}" -C "${MODULE_DIR}" merge-base "${commit}" HEAD) \
-    || die "${EX_UNAVAILABLE}" "this work and ${since} have no commit in common here"
+  base=$("${git_bin}" -C "${here}" merge-base "${commit}" HEAD) \
+    || die 69 "this work and ${since} have no commit in common here"
   # shellcheck disable=SC2034 # The scripts that source this file read it.
   readonly base
 }

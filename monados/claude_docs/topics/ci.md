@@ -31,8 +31,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   (`claude_docs/topics/release.md`); monadOS Compare, Labels, Renovate and Settings, in their parts.
 - Their map is in "How CI Works" of `../CONTRIBUTING.md`, drawn by `../tools/maps/`.
 - CI runs the tasks of the root `task verify` in six jobs: Checks, Commits, Lockfiles
-  and each Test. Commits has the whole history, so it also runs `history:check` against the commit
-  before (ADR 0073); and `task lint:title` (ADR 0184).
+  and each Test. Commits has the whole history, so it also runs `history:check` and `steps:words` against the commit
+  before (ADRs 0073, 0260); and `task lint:title` (ADR 0184).
 - An edit of a pull request runs CI again and lints its title; a `Gate` skipped there
   would cover a red
   (`claude_docs/reports/devops/2026-12-27-an-edit-of-a-pull-request-runs-all-of-ci-again.md`).

@@ -22,6 +22,14 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`. What a ho
 - Outside Nix builds, which may lack `/dev/kvm`; `claude_docs/code/tests/limits.md` keeps
   the log; past nine tenths `slice --room` fails: cut waits.
 
+## Before a machine
+
+- `steps:check`, first in `check`: `ty` on the Python of each driver and on the script it pastes, in 6 s; those of
+  the ISO and the benchmarks too, which no pull request builds (ADR 0260).
+- `steps:words`, in `verify` and in Commits: a work takes from monadOS no sentence of four words or more that a
+  step waits for. It misses a shorter one, and one wrong from its first day. A text that only names a case of a
+  step is a false alarm, one in 547 commits: write it otherwise.
+
 ## The driver and the machines
 
 - The driver reads the console by line, so a prompt shows late: wait for
