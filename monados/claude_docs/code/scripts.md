@@ -6,15 +6,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # scripts and tasks
 
-The tasks of monados (`Taskfile.yml`), their scripts (`scripts/`), and the tool mise
-pins. The release scripts are in `claude_docs/topics/release.md`.
+Tasks (`Taskfile.yml`), scripts (`scripts/`), the tool mise pins.
 
 ## The names of the tasks
 
 - A name says one thing, the same in the root and in every module, and the root runs the
   task of that name in each module that has it (the user decided).
 - The short name runs all of its parts: `test` each `test:<kind>`, `bench` each
-  `bench:<name>`, so a new part is added there.
+  `bench:<name>`, so a part is added there.
 - A kind is named after what it tests, not after how long it takes (the user decided).
   Rejected: `test:fast` and `test:long`; `iso:test` for every test in a virtual machine.
 - `x:check` checks `x` and changes nothing; `check` runs each `<thing>:check` of the
@@ -33,10 +32,11 @@ pins. The release scripts are in `claude_docs/topics/release.md`.
 | `docs`, `docs:check` | write or check `docs/options.md` (`claude_docs/code/docs.md`) |
 | `flake:check` | evaluates every host, package and test (`claude_docs/code/flake.md`) |
 | `lock`, `lock:check` | bring `mise.lock` and `flake.lock` in line, moving no pin, or check it |
-| `update -- [input…]` | moves every input of `flake.lock`, or those named |
+| `update -- [input…]` | moves each input old enough, or those named |
 | `history:add`, `history:check` | add a run to the history of a benchmark, or check that no entry is lost (`claude_docs/code/benchmarks.md`) |
 | `compare:run`, `compare:table` | compare two commits (`claude_docs/topics/ci/compare.md`) |
-| `verify` | `check`, `history:check`, `lock:check` and `test:unit` |
+| `steps:check`, `steps:words` | `claude_docs/code/tests/vm.md` |
+| `verify` | `check`, `history:check`, `steps:words`, `lock:check` and `test:unit` |
 | `test:unit` and its parts, `test:slice -- [<test>]`, `test:host -- [<host>]`, `test:iso` | the unit tests, those in virtual machines (`claude_docs/code/tests.md`); `test` runs the four; `test:changed` and `--list`, none (`claude_docs/topics/ci/slices.md`) |
 | `secrets:check` | refuses a secret that strays in (`claude_docs/code/modules/secrets.md`) |
 | `run -- <host>` | installs a host in a virtual machine and starts it (`claude_docs/code/core.md`) |
@@ -55,7 +55,7 @@ pins. The release scripts are in `claude_docs/topics/release.md`.
 - Only in the root: `claude_docs/topics/ci.md`, `claude_docs/topics/ci/github.md`.
 - `update` checks each input against the root inputs of `flake.lock`: the
   pinned Nix only warns about an unknown input and exits 0 (trial).
-- It reads the lock with `nix-instantiate`: `nix eval` applies no `--argstr`.
+- It reads by `nix eval`: Renovate's container has no `jq`.
 
 ## From a task to a script
 
@@ -70,7 +70,7 @@ pins. The release scripts are in `claude_docs/topics/release.md`.
 
 - A script sources `scripts/frame.bash` (ADR 0174): the start, `die`, steps to call. Sourced, it closes the shell. Copy `scripts/docs`. Without it:
   `bootstrap`, `lock`, `bench/`.
-- `scripts/folder.bash` serves an owner's folder (`claude_docs/code/scripts/copy.md`).
+- `scripts/folder.bash` serves an owner's folder (`claude_docs/code/scripts/copy.md`); `since.bash`, where a work began.
 - Nix is the pinned one, by `scripts/pinned.bash` (`claude_docs/code/flake.md`); mise runs with
   `MISE_IGNORED_CONFIG_PATHS`, against the global configuration.
 - A `--check` prints a unified diff, and exits 1 on one.

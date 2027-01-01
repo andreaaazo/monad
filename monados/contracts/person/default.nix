@@ -2,22 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{
-  config,
-  lib,
-  options,
-  ...
-}:
-let
-  read =
-    path: value:
-    (if value == { } then builtins.seq else builtins.deepSeq)
-      (lib.getAttrFromPath path config.monad.people)
-      true;
-
-  readWhole = lib.mapAttrsRecursiveCond (value: value != { }) read;
-in
-{
+{ lib, options, ... }: {
   options.monad.people = lib.mkOption {
     type = lib.types.attrsOf (
       lib.types.submodule {
@@ -33,7 +18,10 @@ in
 
   config.assertions = [
     {
-      assertion = builtins.deepSeq (map readWhole options.monad.people.definitions) true;
+      assertion = import ./whole.nix {
+        inherit lib;
+        inherit (options.monad) people;
+      };
       message = "The data of the people are not valid.";
     }
   ];
