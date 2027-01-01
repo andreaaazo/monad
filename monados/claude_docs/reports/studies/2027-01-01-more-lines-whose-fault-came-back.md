@@ -17,8 +17,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   in 22 places. Two were said already, one is dropped, 11 wait.
 - Two came after the critique, with two cases each: who takes a package away (41) lengthens a line of the checklist, and a day with
   the gate off (42) is one of `/manager-gestisci`, which a second critic read.
-- Nine came in the evening, by the manager's word (44 to 52): one has two cases, eight have one. Eight are written word for word,
-  and 52 joins a line that was there. So 36 lines are written, of 52. A third critic read them.
+- Nine came in the evening, by the manager's word (44 to 52): one has two cases, eight have one. Six are written word for word,
+  47 and 51 as the third critic asked, and 52 joins a line that was there. So 36 lines are written, of 52. A third critic read them.
 - Each line with its cases, and each that waits: `source/2027-01-01-more-lines-whose-fault-came-back/lines.md`.
 
 ## How a line was judged
@@ -47,7 +47,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | Words before | Words after |
 | --- | --- | --- |
 | the checklist | 2998 | 3588 |
-| `/implementa` | 1822 | 2050 |
+| `/implementa` | 1822 | 2054 |
 | `/progetta` | 2644 | 2699 |
 | `/perf-analizza` | 3151 | 3191 |
 
@@ -162,12 +162,12 @@ Cite `924fdc482` in row 26, since #590's body shows only the guard. With 9 and 3
 ### The third critique, of lines 44 to 52
 
 - Level: normal. Critic: the same agent, started apart.
-- Count: 7 findings: 4 accepted, 1 rejected, 2 to decide. Cost: 104794 tokens, 2 minutes.
+- Count: 7 findings: 6 accepted, 1 rejected, 0 to decide. Cost: 104794 tokens, 2 minutes.
 
 | # | Finding, shortened | Gravity | Verdict |
 | --- | --- | --- | --- |
-| 1 | ten runs of a test in a machine cannot be done where only CI runs such tests | important | to decide, the manager session: the words are its own |
-| 2 | "two works joined" reaches who has one work, not `/manager-gestisci`, which has both | important | to decide, the same |
+| 1 | ten runs of a test in a machine cannot be done where only CI runs such tests | important | accepted: where this machine is not given, the handover names the runs |
+| 2 | "two works joined" reaches who has one work, not `/manager-gestisci`, which has both | important | accepted: that part is in `/manager-gestisci`, "Deliver" |
 | 3 | 51 has one case for each of its parts, not two | minor | accepted |
 | 4 | 52 is not word for word | minor | accepted |
 | 5 | who approved the nine is not said | minor | accepted |

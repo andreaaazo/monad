@@ -56,7 +56,7 @@ Two cases to seed for `/revisiona eval`:
 | 47 | `/implementa`, "Write and prove": a new test in a machine is run ten times, or twice | #764: the test of the desktop failed 2 times of 20, by two waits of its own | none searched |
 | 49 | the checklist, "State and data": a record on more than one disk | ADR 0281, for #600: the disk that went out still said "in its format" of the disk that had the newest files | none searched |
 | 50 | the checklist, "Start and storage": who used a disk, by what is on it | ADR 0281, "Critique": a first sector that does not read shows no signature, and an old superblock passes for a new one | none searched |
-| 51 | `/implementa`, "Write and prove": two green works tested joined; a program built; `flake:check` on the tip | one for each of its parts, by their cures: #811 (#735 and #746, each green alone, gave one name twice); #816 (the tests of #813 passed by hand, not in the build of Nix); #804 (a warning in #793 stopped `flake:check`) | none searched |
+| 51 | `/manager-gestisci`, "Deliver": two green works tested joined; `/implementa`, "Write and prove": a program built; `flake:check` on the tip | one for each of its parts, by their cures: #811 (#735 and #746, each green alone, gave one name twice); #816 (the tests of #813 passed by hand, not in the build of Nix); #804 (a warning in #793 stopped `flake:check`) | none searched |
 | 52 | the checklist, "State and data": a sentence that promises a state | #818: "is written for good" came up to 30 seconds before its links were on the disk | none searched |
 
 ## Not written

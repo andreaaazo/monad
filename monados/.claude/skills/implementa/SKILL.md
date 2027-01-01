@@ -109,7 +109,8 @@ Hold yourself to this:
   handover names each function that no piece ran, and each stand-in: CI is not where its own
   mistakes are found.
 - A new test in a virtual machine that waits for a screen, a key or a power cut is run ten
-  times before it is handed over; any other, twice.
+  times before it is handed over; any other, twice: here when the user gave this machine for
+  it, else the handover names the runs left to CI.
 - A package that leaves the closure of a system is searched among the inputs of what a
   machine builds from the ISO, before the change ships: a tool may be there by luck.
 - Each test that only CI runs, and that runs code the change edits or reads what it moves,
@@ -144,8 +145,7 @@ Hold yourself to this:
 - Run the fast checks and the unit tests of "Commands" of `CLAUDE.md`, nothing longer. A part
   of them run alone, as the tests of one slice with no linter and none that reads the whole
   tree, proves only itself: the handover names what it left out.
-- Two works that are each green are compiled and tested joined before both enter; a Go program
-  of a slice is built, not only tested; the whole `flake:check` runs on the tip.
+- A Go program of a slice is built, not only tested; the whole `flake:check` runs on the tip.
 
 ## Handover
 
