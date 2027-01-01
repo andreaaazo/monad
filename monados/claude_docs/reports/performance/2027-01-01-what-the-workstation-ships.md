@@ -103,7 +103,7 @@ revert, effort S; each lowers `tests/sizes.json`. The choice between the ways to
 ## Already the best
 
 - PipeWire: both portals and WirePlumber hold the original, so a copy saves nothing.
-- The GTK portal built here: 175 MiB for 11 s.
+- The GTK portal built here: 175 MiB at rest, for 11 s, 82 to download and 353 of tools until the cleanup.
 
 ## To decide
 

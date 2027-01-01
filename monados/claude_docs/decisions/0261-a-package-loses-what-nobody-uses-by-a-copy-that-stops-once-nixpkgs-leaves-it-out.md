@@ -72,4 +72,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Consequences
 
-- An update holds 455 MiB more until the weekly cleanup, and downloads as much as before; kitty alone holds 9 more than it saves.
+- An update holds 455 MiB more until the weekly cleanup, and downloads as before; kitty holds 9 more than it saves.
