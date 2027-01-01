@@ -75,9 +75,7 @@ in
           }) (lib.attrNames sizes);
           systemSize = 512;
           partner = null;
-          partnerSize = null;
           fastStack = "btrfs";
-          alone = false;
         })
         machine
         {

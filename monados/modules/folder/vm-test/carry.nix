@@ -73,7 +73,11 @@ let
         clients = "anywhere";
         wifi = "saving";
       };
-      nix.enable = true;
+      nix = {
+        enable = true;
+        folder = true;
+        leftovers = true;
+      };
     };
 
     environment = {
@@ -113,6 +117,7 @@ in
         nix = {
           enable = true;
           folder = false;
+          leftovers = true;
           part.fields = [ "sshKeys" ];
         };
         ssh = {

@@ -65,8 +65,6 @@ let
             enable = true;
             server = {
               partner = null;
-              partnerSize = null;
-              alone = false;
               fastStack = "md";
               inherit stick systemSize;
             }
@@ -83,7 +81,6 @@ let
 
   alone = monados {
     disks = [ (used "nvme" "fast" nvme) ];
-    alone = true;
   } [ "system" "fast" ] [ ];
 
   pair = monados {
@@ -93,8 +90,10 @@ let
 
   mixed = monados {
     disks = [ (used "nvme" "fast" nvme) ] ++ map (used "hdd" "large") hdds;
-    partner = device partner;
-    inherit partnerSize;
+    partner = {
+      device = device partner;
+      size = partnerSize;
+    };
   } [ "system" "fast" ] [ "disk-1" "disk-2" "disk-3" ];
 
   plain = devices: machine [ { disko = { inherit devices; }; } ];

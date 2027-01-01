@@ -15,13 +15,17 @@ in
     type = lib.types.submodule {
       options = {
         name = lib.mkOption {
-          type = lib.types.uniq lib.types.str;
+          type = lib.types.uniq (lib.types.strMatching "[a-z]([a-z0-9-]{0,61}[a-z0-9])?");
           description = "Host name: the name of its folder.";
         };
         stateVersion = lib.mkOption {
-          type = lib.types.addCheck lib.types.str (lib.versionAtLeast release) // {
-            description = "NixOS release not newer than the pinned nixpkgs, ${release}";
-          };
+          type =
+            lib.types.addCheck (lib.types.strMatching "[0-9]{2}[.](05|11)") (
+              lib.versionAtLeast release
+            )
+            // {
+              description = "NixOS release not newer than the pinned nixpkgs, ${release}";
+            };
           description = "NixOS release of the first install. Never change it.";
         };
         timeZone = lib.mkOption {

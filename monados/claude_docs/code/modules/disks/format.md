@@ -25,7 +25,7 @@ How disko makes the layout of `claude_docs/code/modules/disks/server.md`.
 
 ## Open points
 
-- A `partnerSize` too small stops the format after the wipe (trial). With a system disk
+- A `size` of the partner too small stops the format after the wipe (trial). With a system disk
   dead, `mount` from an ISO stops.
 - After an ISO restart `format` stops, but `mount` puts wrong keys in
   `/persist/keys`; the passphrase opens them.
