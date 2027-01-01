@@ -31,7 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - userborn reads the hash of the password at every boot from `passwords/<name>` under
   `monad.persistence.root`, so the slice asserts the persistence slice. A switch reads it
   only when it changes the unit of userborn.
-- "Somebody Saw My Password" of `README.md` changes it, typed by the VM test of `ssh`, cut on both
+- "Somebody Saw My Password" of `installer/README.md` changes it, typed by the VM test of `ssh`, cut on both
   sides of the rename, on a console. `grep` compares: for `cmp` two empty texts are equal. The command line,
   which every account reads, holds only the salt. A restart of userborn takes along only the
   mounts of `/etc/subuid` and `/etc/subgid` (`userborn.nix`).

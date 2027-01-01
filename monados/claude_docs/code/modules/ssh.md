@@ -17,7 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `limits.nix` | how many connections still logging in one source may hold, and what a source is |
 | `key.nix`, `key-test.nix` | the check and what it says; its test |
 | `tests.nix` | unit tests: each refusal, and every value |
-| `vm-test/` | a server, and a machine as every client; also what only a whole server shows of `network`, `awake`, `journal`, `users`; `test_steps.py`: each `README.md` command on a seen secret has a test |
+| `vm-test/` | a server, and a machine as every client; also what only a whole server shows of `network`, `awake`, `journal`, `users`; `test_steps.py`: each `installer/README.md` command on a seen secret has a test |
 
 ## How it works
 

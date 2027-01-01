@@ -9,9 +9,13 @@
   workstation,
 }:
 let
-  steps = lib.last (
-    lib.splitString "\n### Somebody Saw the Passphrase of the Disks\n" (
-      builtins.readFile ../../README.md
+  steps = lib.head (
+    lib.splitString "\n## " (
+      lib.last (
+        lib.splitString "\n### Somebody Saw the Passphrase of the Disks\n" (
+          builtins.readFile ../../installer/README.md
+        )
+      )
     )
   );
 

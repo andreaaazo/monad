@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # A passphrase that somebody saw
 
-"Somebody Saw the Passphrase of the Disks" of `README.md`: the steps, with no program of ours.
+"Somebody Saw the Passphrase of the Disks" of `installer/README.md`: the steps, with no program of ours.
 
 ## How it works
 

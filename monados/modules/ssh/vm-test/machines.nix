@@ -220,7 +220,7 @@ in
         Clients(other, "${person}", **${builtins.toJSON addresses}),
         "${
           builtins.path {
-            path = ../../../README.md;
+            path = ../../../installer/README.md;
             name = "README.md";
           }
         }",

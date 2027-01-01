@@ -70,7 +70,7 @@ in
         "${servers.stick}",
         "${
           builtins.path {
-            path = ../../../README.md;
+            path = ../../../installer/README.md;
             name = "README.md";
           }
         }",

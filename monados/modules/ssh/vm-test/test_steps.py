@@ -11,7 +11,7 @@ sys.path.append(str(Path(__file__).resolve().parents[3] / "tests"))
 
 import steps
 
-README = Path(__file__).resolve().parents[3] / "README.md"
+README = Path(__file__).resolve().parents[3] / "installer/README.md"
 PAGE = README.read_text(encoding="utf-8")
 MADE_UP = "\n```bash\nsudo made-up\n```\n"
 HEADINGS = (

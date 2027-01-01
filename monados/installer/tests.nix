@@ -241,6 +241,15 @@ in
                   "= \"open\"" = "`installer open`";
                 };
               };
+              "Somebody Saw the Passphrase of the Disks" = {
+                "installer/program/internal/installation/install.go" = {
+                  "leastPassword = 15" = "15 letters and digits or more";
+                };
+                "installer/program/internal/installation/passphrase.go" = {
+                  "use letters with no accent, digits and spaces alone" =
+                    "use letters with no accent, digits and spaces alone";
+                };
+              };
               "The Key Stick of a Server Breaks or Is Lost" = {
                 "modules/disks/program/cmd/monad-disks/main.go" = {
                   "monad-disks stick <USB stick>" = "`sudo monad-disks stick <name>`";
