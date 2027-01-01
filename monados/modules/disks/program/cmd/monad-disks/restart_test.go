@@ -17,20 +17,28 @@ import (
 )
 
 const (
-	keeps = "first end the update, as a restart now drops the version that runs: sudo " +
+	keeps = "first end the update, as a restart now may drop the version that runs: sudo " +
 		"monad-boot status names the command to type"
-	keepFirst = " is not open: " + keeps
+	typed     = ". Type any restart that it names only once "
+	keepFirst = " is not open: " + keeps + mayHang
+	mayHang   = ". A restart may not end while /disk/d gives no answer"
+	anyOther  = "each other fault that monad-disks status names is mended or over, or the data " +
+		"are copied elsewhere"
+	connects  = "each disk that is missing is connected, unless it is dead"
+	answering = "/disk/%s gives an answer again: until then it does not end"
 	mendFirst = " is not open: " + settles
 	meanwhile = "then mend, or wait for, each other fault that monad-disks status names, or " +
 		"copy the data elsewhere, "
-	cmdline    = "proc/cmdline"
-	onceHeard  = ", but only once /disk/%s gives an answer again: until then it does not end"
-	shutSpare  = "sys/class/block/dm-3/"
-	silentStep = " is not open, for its disk gave no answer at the last start: run sudo " +
+	bootRoots   = "nix/var/nix/gcroots/monad-boot/"
+	lastWritten = bootRoots + "newest-9"
+	onceHeard   = ", but only once /disk/%s gives an answer again: until then it does not end"
+	shutSpare   = "sys/class/block/dm-3/"
+	newVersion  = "->/nix/store/new"
+	silentStep  = " is not open, for its disk gave no answer at the last start: run sudo " +
 		"systemctl restart monad-disks-return.service; if it stays out, sudo journalctl " +
 		"--unit=monad-disks-return.service says why"
 	startedFrom = "run/booted-system"
-	trialRoot   = "nix/var/nix/gcroots/monad-boot/1-trial"
+	trialRoot   = bootRoots + "1-trial"
 	trialRuns   = "run/current-system"
 )
 
@@ -74,12 +82,20 @@ func TestStatusSaysWhatOpensALegAgain(t *testing.T) {
 			},
 			gone: []string{system + "dev-dm-1/"}, want: reopens + onceRight,
 		},
+		"to start one on trial once the clock is right": {
+			files: map[string]string{
+				layout: noting(""), notesFile: "clock 1861920000",
+				asideDisks: "integrity-system-1" + wroteOn,
+				trialRoot:  newVersion, trialRuns: newVersion,
+			},
+			gone: []string{system + "dev-dm-1/"}, want: keepOnce("the clock is right"),
+		},
 		"to ask a silent disk again first": {
 			files: map[string]string{silentDisks: "/disk/d used"},
 			want:  silentStep,
 		},
 		"to ask it again, before a version on trial": {
-			files: map[string]string{silentDisks: "/disk/d used", trialRuns: "->/nix/store/new"},
+			files: map[string]string{silentDisks: "/disk/d used", trialRuns: newVersion},
 			want:  silentStep,
 		},
 		"a restart, once a silent disk out of its array answers": {
@@ -149,6 +165,16 @@ func TestReturnSaysWhatOnlyAStartOpens(t *testing.T) {
 		}, []string{
 			"integrity-system-2" + reopens,
 			"integrity-system-3" + reopens + fmt.Sprintf(onceHeard, "c"),
+		}},
+		"of a silent disk with no leg to ask, while an update is open": {func(test *trial) {
+			test.layout = disks
+			test.gone = []string{
+				system + "dev-dm-2/", "sys/class/block/dm-2/", system + "dev-dm-3/", shutSpare,
+			}
+			test.changed[silentDisks], test.changed[trialRuns] = "/disk/c used", newVersion
+		}, []string{
+			"integrity-system-2 is not open: " + keeps + strings.Replace(mayHang, "/d ", "/c ", 1),
+			"integrity-system-3" + keepOnce(fmt.Sprintf(answering, "c")),
 		}},
 		"of a disk whose other leg stays out": {func(test *trial) {
 			test.gone = slices.Concat(shutLeg, []string{fast + "dev-dm-5/"})
@@ -362,7 +388,7 @@ func TestReadLeavesToTheReturnADiskThatIsNotOpen(t *testing.T) {
 	read.gone = append(read.gone, "sys/class/block/dm-4/")
 	joins(t, read, 0, "", slices.Concat(begins, reads, enters))
 	alone := toRead()
-	alone.changed[trialRuns] = "->/nix/store/new"
+	alone.changed[trialRuns] = newVersion
 	alone.prints[raw+"1"+block] = written(ourArray, 1, idle, 1, idle, idle)
 	code, text, seen := attempt(t, alone)
 	if code != 0 || !slices.ContainsFunc(seen, func(line string) bool {
@@ -380,16 +406,28 @@ func TestReturnKeepsAVersionOnTrialBeforeARestart(t *testing.T) {
 	returns(t, map[string]returned{
 		"for a disk that may hold the last writes": {func(test *trial) {
 			wasIn(test)
-			test.changed[trialRuns] = "->/nix/store/new"
+			test.changed[trialRuns] = newVersion
 			test.prints[raw+"1"+block] = written(ourArray, 1, idle, 1, idle, idle)
 		}, []string{
 			backs + "5", backs + "1", raw + "1" + block, raw + "0" + block,
 			"integrity-system-1 stays out of md_system, as it is: it had a place, and may hold " +
 				"writes that the disks in use lack" + alone, "integrity-system-1" + noted,
 		}},
+		"for one beside a copy of another array, and a silent disk": {func(test *trial) {
+			wasIn(test)
+			test.changed[trialRuns], test.changed[silentDisks] = newVersion, "/disk/d used"
+			test.changed[fast+"dev-dm-4/state"] = "spare"
+			test.prints[raw+"1"+block] = written(ourArray, 1, idle, 1, idle, idle)
+		}, []string{
+			backs + "5", backs + "1", raw + "1" + block, raw + "0" + block,
+			"integrity-system-1 stays out of md_system, as it is: it had a place, and may hold " +
+				"writes that the disks in use lack" + alone + typed + anyOther + ", and " +
+				fmt.Sprintf(answering, "d"),
+			"integrity-system-1" + noted,
+		}},
 		"for a spare in doubt, with no command that erases it": {func(test *trial) {
 			test.gone = []string{system + "dev-dm-2/"}
-			test.changed[trialRuns] = "->/nix/store/new"
+			test.changed[trialRuns] = newVersion
 			test.prints[first[1]] = written(ourArray, 2, idle, idle, idle, idle)
 		}, slices.Concat(first, whole, []string{
 			out2 + "no disk in use shows that it holds nothing of its own" + alone,
@@ -584,6 +622,10 @@ func TestStatusSendsToNoOtherDiskWhileACopyWaits(t *testing.T) {
 	}
 }
 
+func keepOnce(waits ...string) string {
+	return " is not open: " + keeps + typed + strings.Join(waits, ", and ") + mayHang
+}
+
 func lookable(layout string) string {
 	return withLook(strings.Replace(
 		layout, `"array": "md_fast"`, `"read": {"key": "/keys/fast"}, "array": "md_fast"`, 1,
@@ -621,67 +663,177 @@ func steps() map[string]step {
 			files: map[string]string{layout: disks, "proc/self/mountinfo": without("/boot/esp-1")},
 			want:  reopens,
 		},
-		"a restart, once a disk holds the version that runs": {
+		"a restart, once the version on trial is confirmed": {
 			files: map[string]string{
-				trialRoot:                            "->/nix/store/new",
-				trialRuns:                            "->/nix/store/new",
-				"nix/var/nix/profiles/system-7-link": "->/nix/store/new",
+				lastWritten: newVersion, bootRoots + "0-b": newVersion,
+				startedFrom: newVersion, trialRuns: newVersion,
 			},
 			want: reopens,
 		},
-		"a restart, with another version for the next start": {
-			files: map[string]string{"nix/var/nix/profiles/system-7-link": "->/nix/store/new"},
+		"a restart, with what runs recorded again by a write that no disk took": {
+			files: map[string]string{bootRoots + "newest-10": "->/nix/store/a-server"},
 			want:  reopens,
 		},
-		"a restart, with another version that did not stay": {
-			files: map[string]string{trialRoot: "->/nix/store/new"}, want: reopens,
-		},
-		"a restart, with the version that started written for good": {
+		"a restart, with the last version written tested over an older one": {
 			files: map[string]string{
-				"nix/var/nix/gcroots/monad-boot/0-a": "->/nix/store/a-server",
+				lastWritten: newVersion, bootRoots + "0-b": newVersion, trialRuns: newVersion,
 			},
 			want: reopens,
+		},
+		"a restart, with another version that waits on trial, or did not stay": {
+			files: map[string]string{trialRoot: newVersion}, want: reopens,
 		},
 		"a restart, back on the version before the one on trial": {
 			files: map[string]string{
-				cmdline:   "quiet monad.base=/nix/store/a-server panic=1",
-				trialRoot: "->/nix/store/new", startedFrom: "->/nix/store/new",
+				trialRoot: newVersion, startedFrom: newVersion,
 			},
 			want: reopens,
 		},
+		"a restart, once the version before the one on trial is confirmed": {
+			files: map[string]string{
+				startedFrom:                          newVersion,
+				"nix/var/nix/profiles/system":        "->system-7-link",
+				"nix/var/nix/profiles/system-7-link": newVersion,
+			},
+			want: reopens,
+		},
+		"a restart, with no root of the start": {gone: []string{bootRoots}, want: reopens},
+		"a restart, with no record of the last version written": {
+			gone: []string{lastWritten}, want: reopens,
+		},
+		"to keep an older version, started from the menu": {
+			files: map[string]string{lastWritten: newVersion, bootRoots + "0-b": newVersion},
+			want:  keepFirst,
+		},
+		"to keep an older version, started from the menu, which no disk took again": {
+			files: map[string]string{
+				lastWritten: newVersion, bootRoots + "0-b": newVersion,
+				bootRoots + "newest-10": "->/nix/store/a-server",
+			},
+			want: keepFirst,
+		},
+		"to keep the version before one that no disk took": {
+			files: map[string]string{bootRoots + "newest-10": newVersion}, want: keepFirst,
+		},
+		"to end a confirmation that was cut once a disk took it": {
+			files: map[string]string{
+				bootRoots + "newest-10": newVersion, bootRoots + "0-b": newVersion,
+				startedFrom: newVersion, trialRuns: newVersion,
+			},
+			want: keepFirst,
+		},
+		"to start one on trial once a copy is mended": {
+			files: map[string]string{
+				trialRoot: newVersion, trialRuns: newVersion,
+				system + "dev-dm-0/bad_blocks": "8 16",
+			},
+			want: keepOnce(anyOther),
+		},
+		"to start one on trial once a disk is connected": {
+			files: map[string]string{trialRoot: newVersion, trialRuns: newVersion},
+			gone:  []string{"disk/a"}, want: keepOnce(connects),
+		},
+		"to start one on trial once a disk is connected, and a copy is mended": {
+			files: map[string]string{
+				trialRoot: newVersion, trialRuns: newVersion,
+				fast + "dev-dm-5/bad_blocks": "8 16",
+			},
+			gone: []string{"disk/a"}, want: keepOnce(connects, anyOther),
+		},
+		"to start one on trial once a silent disk answers": {
+			files: map[string]string{
+				trialRoot: newVersion, trialRuns: newVersion, silentDisks: "/disk/a used",
+			},
+			want: keepOnce(fmt.Sprintf(answering, "a")),
+		},
+		"to start one on trial once a copy on a silent disk is mended": {
+			files: map[string]string{
+				trialRoot: newVersion, trialRuns: newVersion, silentDisks: "/disk/a used",
+				system + "dev-dm-0/bad_blocks": "8 16",
+			},
+			want: keepOnce(anyOther, fmt.Sprintf(answering, "a")),
+		},
+		"to keep a version tested": {
+			files: map[string]string{trialRuns: newVersion}, want: keepFirst,
+		},
+		"to keep one that a refused switch left as the profile": {
+			files: map[string]string{
+				trialRuns:                            newVersion,
+				"nix/var/nix/profiles/system":        "->system-7-link",
+				"nix/var/nix/profiles/system-7-link": newVersion,
+			},
+			want: keepFirst,
+		},
+		"to keep the one of the older slot, tested": {
+			files: map[string]string{bootRoots + "0-b": newVersion, trialRuns: newVersion},
+			want:  keepFirst,
+		},
+		"to keep one that no disk took": {
+			files: map[string]string{bootRoots + "newest-10": newVersion, trialRuns: newVersion},
+			want:  keepFirst,
+		},
+		"to keep one that no disk took but on trial, the only one recorded": {
+			files: map[string]string{
+				lastWritten: newVersion, trialRoot: newVersion, trialRuns: newVersion,
+			},
+			want: keepFirst,
+		},
+		"to keep the one of the older slot, which no disk took again": {
+			files: map[string]string{
+				bootRoots + "newest-10": newVersion, bootRoots + "0-b": newVersion,
+				trialRuns: newVersion,
+			},
+			want: keepFirst,
+		},
+		"to start one that waits on trial, or to keep it, tested again": {
+			files: map[string]string{trialRoot: newVersion, trialRuns: newVersion},
+			want:  keepFirst,
+		},
+		"to confirm a version that started on trial": {
+			files: map[string]string{
+				trialRoot: newVersion, startedFrom: newVersion,
+				trialRuns: newVersion,
+			},
+			want: keepFirst,
+		},
+		"to confirm it again, once no disk took it": {
+			files: map[string]string{
+				trialRoot: newVersion, startedFrom: newVersion,
+				trialRuns: newVersion, bootRoots + "newest-10": newVersion,
+			},
+			want: keepFirst,
+		},
 		"to keep another one, tested over a trial": {
 			files: map[string]string{
-				cmdline:   "monad.base=/nix/store/old other=/nix/store/a-server",
-				trialRoot: "->/nix/store/new", startedFrom: "->/nix/store/new",
+				trialRoot: newVersion, startedFrom: newVersion,
+				trialRuns: "->/nix/store/third",
 			},
 			want: keepFirst,
 		},
 		"to keep the version before, once the one on trial was confirmed": {
 			files: map[string]string{
-				cmdline: "monad.base=/nix/store/a-server", startedFrom: "->/nix/store/new",
-				"nix/var/nix/profiles/system-7-link": "->/nix/store/new",
+				lastWritten: newVersion, bootRoots + "0-b": newVersion,
+				startedFrom: newVersion,
 			},
 			want: keepFirst,
 		},
-		"to confirm a version that started on trial": {
-			files: map[string]string{trialRoot: "->/nix/store/a-server"}, want: keepFirst,
+		"to keep one, with no root of the start": {
+			files: map[string]string{trialRuns: newVersion}, gone: []string{bootRoots},
+			want: keepFirst,
+		},
+		"to keep one, with no record of the last version written": {
+			files: map[string]string{bootRoots + "0-b": newVersion, trialRuns: newVersion},
+			gone:  []string{lastWritten}, want: keepFirst,
 		},
 		"a restart, once a silent disk in use answers": {
 			files: map[string]string{silentDisks: "/disk/a used"},
 			want:  reopens + fmt.Sprintf(onceHeard, "a"),
 		},
-		"to keep a version on trial": {
-			files: map[string]string{trialRuns: "->/nix/store/new"}, want: keepFirst,
-		},
-		"to keep one, with no version on a disk": {
-			files: map[string]string{trialRuns: "->/nix/store/new"},
-			gone:  []string{"nix/var/nix/profiles/"}, want: keepFirst,
-		},
 		"to keep one, before the other faults": {
 			files: map[string]string{
-				trialRuns: "->/nix/store/new", system + "dev-dm-0/bad_blocks": "8 16",
+				trialRuns: newVersion, system + "dev-dm-0/bad_blocks": "8 16",
 			},
-			want: keepFirst,
+			want: keepOnce(anyOther),
 		},
 		"to mend a copy first": {
 			files: map[string]string{system + "dev-dm-0/bad_blocks": "8 16"}, want: mendFirst,
