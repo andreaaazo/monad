@@ -46,7 +46,7 @@ which depends on `lib` only.
   exist is caught when the toplevel is built (`claude_docs/code/core.md`).
 - `placeholder` marks invented data, of a person too: the installer refuses it (ADR 0079).
 - `role` is an `attrTag` with no variant: each role adds its own.
-- `recipient` (ADR 0028): `null` in `tests/default.nix` and `installer/iso/reference.nix`;
+- `recipient` (ADR 0028): `null` in `tests/machine.nix` and `installer/iso/reference.nix`;
   its `nullOr` drops its empty value, so a forgetful giver fails (`lib/modules.nix`,
   tested).
 
