@@ -221,7 +221,7 @@ in
       {
         encryption = map (
           layout:
-          map (place: lib.drop 3 (lib.elemAt layout.disks place).format) [
+          map (place: lib.drop 4 (lib.elemAt layout.disks place).format) [
             2
             4
           ]
