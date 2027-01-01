@@ -132,7 +132,6 @@ in
     ];
     expected = [
       "cpio"
-      "nixfmt"
       "openssh"
     ];
   };

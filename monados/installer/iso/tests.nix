@@ -800,6 +800,13 @@ in
     };
   };
 
+  testCarriesNoFormatter = {
+    expr = lib.elem "nixfmt" (
+      map lib.getName (program null).environment.systemPackages
+    );
+    expected = false;
+  };
+
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {
     expr = map lib.getName (
       lib.subtractLists (program null).environment.systemPackages [
