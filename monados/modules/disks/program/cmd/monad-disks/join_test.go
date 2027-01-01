@@ -222,7 +222,7 @@ func TestOnlyADiskThatEntersAsksForATrial(t *testing.T) {
 
 	for words, want := range map[string]bool{
 		"join /disk/e": true, "replace /disk/b /disk/e": true, "check-array md_fast": false,
-		"record-scrub /persist/fast 0": false, "return-disks": false,
+		"record-scrub /persist/fast 0": false, "return-disks": false, "end-check md_fast": false,
 	} {
 		for name, files := range map[string]map[string]string{
 			"a program": {boots: ""}, "what cannot be read": {path.Dir(path.Dir(boots)): ""},

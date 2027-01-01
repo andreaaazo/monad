@@ -99,9 +99,15 @@ func named(folder, number string) string {
 	}
 
 	program, arguments, _ := strings.Cut(string(typed), "\x00")
-	words := program[strings.LastIndexByte(program, '/')+1:] + " " + arguments
+	program = program[strings.LastIndexByte(program, '/')+1:]
+	if strings.HasPrefix(program, ".") {
+		if hidden, isWrapped := strings.CutSuffix(program, "-wrapped"); isWrapped {
+			program = hidden[1:]
+		}
+	}
+	words := strings.TrimSpace(strings.Map(printed, program+" "+arguments))
 
-	return fmt.Sprintf("process %s (%s)", number, strings.TrimSpace(strings.Map(printed, words)))
+	return fmt.Sprintf("process %s (%s)", number, words)
 }
 
 func printed(letter rune) rune {
