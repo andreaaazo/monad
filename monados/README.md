@@ -453,8 +453,9 @@ before of a disk opens with the old one for ever, and an SSD may keep a trace th
 server in the cloud, whose disk others can copy, do not change it: copy your files out,
 [install another](installer/README.md#install-a-server-in-the-cloud), then delete the old one with each copy of its disk.
 
-1. Write the new one on paper. For a workstation take 15 characters or more, or the first 20 letters of what this prints,
-   without the hyphens. For a server take it whole, as its programs want that form:
+1. Write the new one on paper. For a workstation use letters with no accent, digits and spaces alone, since a start may not
+   take the other keys: 15 letters and digits or more, or the first 20 letters of what this prints, without the hyphens.
+   For a server take it whole, as its programs want that form:
 
    ```bash
    head -c 4096 /dev/urandom | tr -dc cbdefghijklnrtuv | head -c 64 | fold -w 8 | paste -sd -
@@ -494,6 +495,5 @@ server in the cloud, whose disk others can copy, do not change it: copy your fil
    takes the recovery key, then the new one. The old one says `No key available`: if it opens, do step 4 again with it,
    then make a new recovery key as in step 3.
 
-6. Type `exit`, or close the terminal: it may still show what is on your paper.
-
-On its own screen a server types as a US keyboard: the hyphen is the key after the 0. Its stick still opens it.
+6. Type `exit`, or close the terminal: it may still show what is on your paper. The stick of a server still opens it. On
+   its own screen a server types as a US keyboard: the hyphen is the key after the 0.
