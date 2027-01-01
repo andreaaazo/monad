@@ -39,8 +39,8 @@ Keys that enter from now on:
 %[4]s%[5]sType repair to go on; anything else stops here, and nothing has changed: `
 
 const (
-	deviceText = "a device of your folder: it only leaves it here, sealed"
-	onlyLeaves = "restrict "
+	deviceText = "a device of your folder: it reaches the sealed copies here, and nothing else"
+	restricted = "restrict "
 )
 
 const (
@@ -308,7 +308,7 @@ func (todo *job) compareKeys(ctx context.Context) error {
 	}
 	for position, old := range known {
 		enters, line := entering, "  "+old+"\n"
-		if !strings.HasPrefix(todo.known[position], onlyLeaves) {
+		if !strings.HasPrefix(todo.known[position], restricted) {
 			enters = entering[:len(names)]
 		}
 		if !slices.Contains(enters, old) && !slices.Contains(todo.leaving, line) {

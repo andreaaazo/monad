@@ -592,16 +592,16 @@ type carrying struct {
 
 func devices() map[string]carrying {
 	const (
-		inFolder = ", a device of your folder: it only leaves it here, sealed\n"
-		leaving  = "Keys that enter no more:\n"
-		menu     = "\nThe versions from before still let them in"
+		reaches = ", a device of your folder: it reaches the sealed copies here, and nothing else\n"
+		leaving = "Keys that enter no more:\n"
+		menu    = "\nThe versions from before still let them in"
 	)
 	device := []string{keyOf("D")}
 
 	return map[string]carrying{
 		"nothing changed": {
 			device, linesOf("", "K") + linesOf("restrict ", "D", "K"),
-			[]string{shownOf("D") + inFolder + leaving + noneText + "Type repair"},
+			[]string{shownOf("D") + reaches + leaving + noneText + "Type repair"},
 			false,
 		},
 		"a device is out of the folder": {
@@ -611,7 +611,7 @@ func devices() map[string]carrying {
 		},
 		"a key is lost, and a device stays": {
 			device, linesOf("", "K", "L") + linesOf("restrict ", "D", "K", "L"),
-			[]string{shownOf("D") + inFolder + leaving + shownOf("L") + menu},
+			[]string{shownOf("D") + reaches + leaving + shownOf("L") + menu},
 			true,
 		},
 		"a device has a key of the person": {
@@ -619,13 +619,13 @@ func devices() map[string]carrying {
 			linesOf("", "K") + linesOf("restrict ", "K"),
 			[]string{
 				shownOf("K") + ", desk\n",
-				shownOf("K") + inFolder + leaving + noneText + "Type repair",
+				shownOf("K") + reaches + leaving + noneText + "Type repair",
 			},
 			false,
 		},
 		"a device has no more the key of the person": {
 			device, linesOf("", "D", "K") + linesOf("restrict ", "D", "K"),
-			[]string{shownOf("D") + inFolder + leaving + shownOf("D") + menu},
+			[]string{shownOf("D") + reaches + leaving + shownOf("D") + menu},
 			true,
 		},
 	}
