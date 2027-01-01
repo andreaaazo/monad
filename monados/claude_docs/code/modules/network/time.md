@@ -21,7 +21,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   not 11 (trial); it asks them only for what the file lacks (`verify-high.c`).
 - An operator whose authority the file lacks is lost; while two are left only the journal says it (trial). With fewer a server's
   greeting does, a workstation never. Netnod and PTB share Let's Encrypt.
-- The clock of the board stays in UTC, set by the kernel every 11 minutes (`rtcsync`, which refuses NixOS's `enableRTCTrimming`).
+- The board's clock stays in UTC, set by the kernel every 11 minutes (`rtcsync`, asserted by `health`, refuses NixOS's
+  `enableRTCTrimming`).
 - `/var/lib/chrony` (`roles/tests.nix`) keeps the drift and the NTS cookies: the next boot skips the key exchange.
 - With no way to a server chrony tries again after 28 seconds, then doubling, to an hour.
 

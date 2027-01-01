@@ -12,7 +12,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Installs any workstation or server at home of monados, new or not, without a network. It refuses, before it touches a
 disk, a server in the cloud, which [your PC installs](#install-a-server-in-the-cloud), and a host whose `host.nix`, or
-the `person.nix` of its person, says `placeholder`: its data are invented. These steps are for the ISO of the same
+the `person.nix` of its person, says `placeholder`: its data are invented. It lacks the programs of a virtual
+machine of VirtualBox, Hyper-V or Parallels: do not install one from it. These steps are for the ISO of the same
 version: read them on the branch
 [`stable`](https://github.com/andreaaazo/monad/blob/stable/monados/installer/README.md), or on the tag of a
 [release](https://github.com/andreaaazo/monad/releases).
@@ -373,8 +374,8 @@ These steps replace those of [Install](#install), and call them by number. Read 
   when they say `disks: whole` and `services, clock, space: no fault`.
 - When they name the clock, leave the server on for an hour, with its network: it finds the time by itself. If
   they still do, and the time they show is wrong, type `sudo date --set 'YYYY-MM-DD HH:MM'` with the time of now
-  in it. Then, in any case, `sudo systemctl restart chronyd`, and enter again after a minute: if they still name
-  it, your network blocks the time.
+  in it, in the zone that they show. Then, in any case, `sudo systemctl restart chronyd`, and enter again after
+  a minute: if they still name it, your network blocks the time.
 - Once a month do step 4 of [After](#after-before-any-file-of-yours) again.
 - When BIOS starts the server, put a new disk in while it runs. If you cannot, first put another disk of
   the server first in the start order: an empty one there stops the start.
