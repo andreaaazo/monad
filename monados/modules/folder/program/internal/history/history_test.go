@@ -897,11 +897,14 @@ func TestNothingGoesWhileTheOwnerIsAtWork(t *testing.T) {
 	swells(t, device, device.Git("hash-object", "film"))
 	device.Rests()
 	for _, holds := range []string{
-		"index.lock", "next-index-7.lock", "MERGE_HEAD", "worktrees/other/index.lock",
+		"index.lock", "next-index-7.lock", "MERGE_HEAD", "MERGE_AUTOSTASH",
+		"rebase-apply/autostash",
+		"worktrees/other/index.lock", "worktrees/other/MERGE_HEAD",
 	} {
 		place := filepath.Join(device.State, "history")
 		trial.Fill(t, place, map[string]string{holds: ""})
-		err := errors.Join(kept.Full(t.Context()), os.Remove(filepath.Join(place, holds)))
+		first, _, _ := strings.Cut(holds, "/")
+		err := errors.Join(kept.Full(t.Context()), os.RemoveAll(filepath.Join(place, first)))
 		if !errors.Is(err, history.ErrFull) {
 			t.Errorf("with %s: %v", holds, err)
 		}

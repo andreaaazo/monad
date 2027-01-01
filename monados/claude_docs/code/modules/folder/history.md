@@ -19,9 +19,10 @@ What `internal/history/` of `program.md` keeps, and how no cut of power or of a 
 - Each call names its whole configuration, `core.fsync=all` too.
 - A cut leaves locks of Git, and the log of a name that began: the first look after a start takes them away.
 - **What nothing names goes once the history holds 1 GiB**: each look keeps the folder as it finds it, so each state of a file that grows is an
-  object that no name holds. `Full` calls `git prune` for what is an hour old, when a device gives something and when a look finds the folder
-  changed. It spares names, logs and the index, and does nothing while a lock is there, as `git commit --all` holds one until its owner wrote the
-  words, or amid a merge.
+  object that no name holds. `Full` calls `git prune` for what is an hour old, when a look finds the folder changed. It spares names, logs and the
+  index, and does nothing while a lock is there, as `git commit --all` holds one until its owner wrote the words, or amid a merge.
+- **Only who holds the folder clears it** (`held`): Git lists once what nothing names, and a look may name one of those at its end, hours after it was
+  made. A visit and a round of the servers ask `Takes`, which clears nothing while another program holds it.
 - All that a look needs it names, or makes again: its tests pass with a prune of everything at each look (trial). `remade` trusts what it finds, and a
   prune that is cut leaves half of a change: so it goes first. What a put-out shows has the name `refs/monad/offered` until the yes.
 - `git gc`, which a commit by hand starts past some 6,700 objects, packs apart what nothing names, and a prune leaves each pack as it is: `git repack

@@ -367,7 +367,7 @@ func (history *History) Left(ctx context.Context) (*Left, error) {
 // Midway says whether the owner is in the middle of a merge, or of the like: what the
 // folder holds then is no state of theirs, and Git counts on its index.
 func (history *History) Midway() (bool, error) {
-	for _, mark := range []string{"MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge"} {
+	for _, mark := range midways() {
 		_, err := os.Stat(filepath.Join(history.place, mark))
 		if err == nil || !errors.Is(err, fs.ErrNotExist) {
 			return err == nil, err

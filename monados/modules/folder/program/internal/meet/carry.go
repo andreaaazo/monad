@@ -290,7 +290,7 @@ func (carrier *Carrier) lacks(ctx context.Context) error {
 	if err := carrier.keyed(ctx); err != nil {
 		return err
 	}
-	if err := carrier.History.Full(ctx); err != nil {
+	if err := carrier.History.Takes(ctx); err != nil {
 		return err
 	}
 

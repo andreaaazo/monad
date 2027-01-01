@@ -19,6 +19,10 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
 
+// Held is the file that a look, and a command that changes the folder, keeps to itself beside the
+// history.
+const Held = "held"
+
 // ErrFull says that a history takes no more: what a device sends, joined or not, stays.
 var ErrFull = errors.New("the history of the folder holds 1 GiB: it takes no more")
 
@@ -66,7 +70,7 @@ func (history *History) Take(ctx context.Context, name, address, ssh string) (er
 	if err != nil {
 		return fmt.Errorf("the half of a visit: %w", err)
 	}
-	if fullErr := history.Full(ctx); fullErr != nil {
+	if fullErr := history.Takes(ctx); fullErr != nil {
 		return fullErr
 	}
 	_, err = history.git.With("GIT_SSH_COMMAND="+ssh, "GIT_SSH_VARIANT=ssh").
@@ -85,15 +89,38 @@ func fetches(way, from, name, into string) []string {
 }
 
 // Full is ErrFull once the history may take no more, also without what nothing names. One that
-// cannot be cleared, as with a name that does not read, is full all the same, and says why.
+// cannot be cleared, as with a name that does not read, is full all the same, and says why. Who
+// asks
+// holds the folder.
 func (history *History) Full(ctx context.Context) error {
+	return history.fills(ctx, history.clears)
+}
+
+// Takes is Full for who does not hold the folder. While another program does, as a look that names
+// at
+// its end what it made, nothing goes: that one clears it.
+func (history *History) Takes(ctx context.Context) error {
+	return history.fills(ctx, func(ctx context.Context) error {
+		release, err := place.Alone(filepath.Join(history.drafts, Held))
+		if errors.Is(err, place.ErrHeld) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+
+		return errors.Join(history.clears(ctx), release())
+	})
+}
+
+func (history *History) fills(ctx context.Context, clears func(ctx context.Context) error) error {
 	const most = 1 << 30
 
 	held, err := history.weighs()
 	if err != nil || held < most {
 		return err
 	}
-	failed := history.clears(ctx)
+	failed := clears(ctx)
 	held, err = history.weighs()
 	if err != nil || held < most {
 		return err
@@ -128,14 +155,18 @@ func (history *History) clears(ctx context.Context) error {
 	return nil
 }
 
-// isAtWork says whether the owner types a commit, here or in a worktree of theirs, or is amid a
-// merge.
+// isAtWork says whether the owner types a commit, or is amid a merge or the like, here or in a
+// worktree of theirs.
 func (history *History) isAtWork() (bool, error) {
-	here, err := filepath.Glob(filepath.Join(history.place, "*"+locked))
-	elsewhere, otherErr := filepath.Glob(filepath.Join(history.place, "worktrees", "*", "*"+locked))
-	midway, midErr := history.Midway()
+	for _, mark := range append(midways(), "*"+locked, "MERGE_AUTOSTASH", "rebase-apply") {
+		here, err := filepath.Glob(filepath.Join(history.place, mark))
+		elsewhere, otherErr := filepath.Glob(filepath.Join(history.place, "worktrees", "*", mark))
+		if err = errors.Join(err, otherErr); err != nil || len(here)+len(elsewhere) > 0 {
+			return err == nil, err
+		}
+	}
 
-	return midway || len(here)+len(elsewhere) > 0, errors.Join(err, otherErr, midErr)
+	return false, nil
 }
 
 // unpacks takes apart the pack in which Git puts what nothing names, as after many commits by hand:
@@ -170,4 +201,9 @@ func (history *History) weighs() (held int64, err error) {
 	})
 
 	return held, err
+}
+
+// midways is what Git leaves in a history amid a merge, or the like.
+func midways() []string {
+	return []string{"MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge"}
 }
