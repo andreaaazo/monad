@@ -421,14 +421,17 @@ in
     expected = true;
   };
 
-  testLooksEachMinuteAndAfterASwitch = {
+  testLooksEachMinuteAndAfterASwitchOrAnAnswer = {
     expr = {
       path = { inherit (systemd.paths.monad-folder) pathConfig wantedBy; };
       timer = { inherit (systemd.timers.monad-folder) timerConfig wantedBy; };
     };
     expected = {
       path = {
-        pathConfig.PathChanged = "/nix/var/nix/profiles";
+        pathConfig.PathChanged = [
+          "/nix/var/nix/profiles"
+          "/var/lib/monad-folder/answer.json"
+        ];
         wantedBy = [ "paths.target" ];
       };
       timer = {

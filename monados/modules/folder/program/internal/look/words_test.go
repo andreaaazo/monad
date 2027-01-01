@@ -165,7 +165,7 @@ func TestAQuoteThatPutsOutIsAQuestion(t *testing.T) {
 			}
 			sofa.hears(one)
 			sofa.goes()
-			if said := sofa.hears(other); !slices.Contains(says(said), question) {
+			if said := sofa.hears(other); !slices.Contains(says(said), question+choosing) {
 				t.Errorf("of %s, late %v: it says %+v", quoted, late, said)
 			}
 		}

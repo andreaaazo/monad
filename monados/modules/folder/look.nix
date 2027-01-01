@@ -95,9 +95,12 @@ in
 
     systemd = {
       paths.monad-folder = {
-        description = "Look at the owner's folder once this machine keeps another system";
+        description = "Look at the owner's folder once this machine keeps another system, or its owner chose";
         wantedBy = [ "paths.target" ];
-        pathConfig.PathChanged = profiles;
+        pathConfig.PathChanged = [
+          profiles
+          "${cfg.state}/answer.json"
+        ];
       };
 
       services.monad-folder = {

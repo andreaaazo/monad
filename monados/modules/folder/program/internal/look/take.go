@@ -12,7 +12,6 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/arrival"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
@@ -27,14 +26,21 @@ var errTwice = errors.New("another device has the same key")
 // stayError is a change of another device that is not taken, with the reason that the owner
 // reads.
 type stayError struct {
-	why    string
+	why string
+	// Comes is what it says of the answer of the owner, when it is not that the version does not
+	// fit.
+	comes  string
 	notice notice.Notice
 }
 
 // taking is one change of another device on its way into the folder, and how many of those
 // that it holds this look may read.
 type taking struct {
-	now  *change
+	now *change
+	// Side is whose version stays, once the owner said so.
+	side history.Side
+	// Back is what to say of the version that gives way to it.
+	back string
 	from string
 	tip  string
 	some int
@@ -59,11 +65,13 @@ func (look *Look) arrival() *arrival.Arrival {
 	}
 }
 
-// both is ours and the pick together, each without what does not count beside the other.
+// both is ours and the pick together, each without what does not count beside the other. On the
+// lines that both wrote a side stays, or it is a ClashError.
 func (look *Look) both(
 	ctx context.Context,
 	held *rights.Rights,
-	last, pick, subject string,
+	side history.Side,
+	pick, subject string,
 ) (*gift, error) {
 	ours, err := held.Ours(ctx, pick)
 	if err != nil {
@@ -73,15 +81,15 @@ func (look *Look) both(
 	if err != nil {
 		return nil, err
 	}
-	tree, err := look.History.Join(ctx, ours, theirs, history.Neither)
+	tree, err := look.History.Join(ctx, ours, theirs, side)
 	if err != nil {
 		return nil, err
 	}
 
 	return &gift{
-		parents: []string{last, pick}, state: tree,
+		parents: []string{held.Last, pick}, state: tree,
 		signs: func(ctx context.Context) (string, error) {
-			return look.History.Record(ctx, tree, subject, last, pick)
+			return look.History.Record(ctx, tree, subject, held.Last, pick)
 		},
 	}, nil
 }
@@ -96,7 +104,10 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 	if stay := look.fits(ctx, seen, taking.from, gift.state); stay != nil {
 		return wrong(ctx, taking.from, stay)
 	}
-	gets, err := look.under(ctx, taking.now, gift)
+	gets, err := look.under(ctx, taking, gift)
+	if err == nil {
+		err = look.gaveUp(ctx, taking, gift)
+	}
 	if err != nil {
 		return err
 	}
@@ -105,6 +116,10 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 		return err
 	}
 	if stopped := look.arrival().Bring(ctx, change, taking.now.here, gets); stopped != nil {
+		if _, isClash := errors.AsType[*history.ClashError](stopped); isClash {
+			return fmt.Errorf("%w: %w", errTyped, stopped)
+		}
+
 		return stopped
 	}
 	if failed := look.came(ctx, taking.now.tips.Shared, change); failed != nil {
@@ -118,6 +133,13 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 	return look.keep(&looked{
 		Judged: map[string]*verdict{change: seen.Judged[gift.state]}, Seen: here,
 	})
+}
+
+// comes is what came of the side that the owner chose, when they chose one.
+func (look *Look) comes(taking *taking, says string) {
+	if taking.side != history.Neither {
+		look.outcome.Says = says
+	}
 }
 
 // fits refuses a change with which a machine does not evaluate, that has not this machine,
@@ -185,7 +207,7 @@ func (look *Look) join(
 	taking *taking,
 	pick string,
 ) (*gift, error) {
-	gift, err := look.both(ctx, held, taking.now.tips.Shared, pick, "joined with "+taking.from)
+	gift, err := look.both(ctx, held, taking.side, pick, "joined with "+taking.from)
 	if _, isClash := errors.AsType[*history.ClashError](err); !isClash {
 		return gift, err
 	}
@@ -413,10 +435,16 @@ func (look *Look) step(ctx context.Context, taking *taking, next nexts) (bool, e
 		return false, wrong(ctx, taking.from, err)
 	}
 
-	return true, look.bring(ctx, taking, gift)
+	if err = look.bring(ctx, taking, gift); errors.Is(err, errTyped) {
+		err = typed(taking.from, err)
+	}
+
+	return true, err
 }
 
-// take brings in the newest change that counts, then again with what it now knows.
+// take brings in the newest change that counts, then again with what it now knows. A question
+// that the owner answered since the last look is settled on the way, or asked again when what
+// they chose cannot come.
 func (look *Look) take(
 	ctx context.Context,
 	taking *taking,
@@ -424,18 +452,27 @@ func (look *Look) take(
 ) (stay []notice.Notice, came bool, err error) {
 	for {
 		took, stepErr := look.step(ctx, taking, next)
-		if stays, isStay := errors.AsType[*stayError](stepErr); isStay {
-			return []notice.Notice{stays.notice}, came, nil
-		}
-		if stepErr != nil {
-			stay, err = said(taking.from, stepErr)
+		goesOn := taking.side != history.Neither
+		stays, isStay := errors.AsType[*stayError](stepErr)
+		switch {
+		case isStay:
+			stay = append(stay, stays.notice)
+			look.comes(taking, cmp.Or(stays.comes, unfit))
+		case stepErr != nil:
+			settled, asked, askErr := look.settles(ctx, taking, stepErr)
+			if settled {
+				continue
+			}
 
-			return stay, came, err
+			return append(stay, asked...), came, askErr
+		default:
+			goesOn, came = took, came || took
+			look.comes(taking, map[bool]string{true: "Done. " + taking.back, false: moved}[took])
 		}
-		if !took {
-			return nil, came, nil
+		if !goesOn {
+			return stay, came, nil
 		}
-		came = true
+		taking.side = history.Neither
 	}
 }
 
@@ -455,6 +492,7 @@ func (look *Look) takes(ctx context.Context) (stay []notice.Notice, came bool, e
 		}
 		stay, came = append(stay, said...), came || took
 	}
+	look.isThrough = true
 	known := came
 
 	return slices.DeleteFunc(stay, func(one notice.Notice) bool {
@@ -484,7 +522,8 @@ func (look *Look) twins(ctx context.Context, one, other string) (bool, error) {
 }
 
 // under is what the folder holds once it has a gift under the edit of the owner.
-func (look *Look) under(ctx context.Context, now *change, gift *gift) (string, error) {
+func (look *Look) under(ctx context.Context, taking *taking, gift *gift) (string, error) {
+	now := taking.now
 	if len(now.files) == 0 || now.tips.Shared == "" {
 		return gift.state, nil
 	}
@@ -499,7 +538,7 @@ func (look *Look) under(ctx context.Context, now *change, gift *gift) (string, e
 		}
 	}
 
-	return look.History.Join(ctx, edit, comes, history.Neither)
+	return look.History.Join(ctx, edit, comes, taking.side)
 }
 
 func either(one, other string) string {
@@ -523,22 +562,6 @@ func given(change string) *gift {
 
 func refused(kind notice.Kind, from, why string) notice.Notice {
 	return notice.Notice{Kind: kind, Text: "A change of " + from + " is not taken yet: " + why}
-}
-
-// said is what the owner reads of two devices that do not agree.
-func said(from string, err error) ([]notice.Notice, error) {
-	if clash, isClash := errors.AsType[*history.ClashError](err); isClash {
-		return []notice.Notice{{
-			Files: clash.Files, Kind: notice.Clash,
-			Text: fmt.Sprintf("This machine and %s changed the same lines apart, in %s. "+
-				"Each keeps its own", from, strings.Join(clash.Files, ", ")),
-		}}, nil
-	}
-	if rival, isRival := errors.AsType[*rights.RivalError](err); isRival {
-		return []notice.Notice{{Kind: notice.Clash, Text: rival.Error()}}, nil
-	}
-
-	return nil, err
 }
 
 func stays(kind notice.Kind, from, why string) error {
