@@ -14,7 +14,8 @@ new version on the disks in use, as a switch does, and formats nothing. `cloud m
 - It looks at the disks over the layers and opens the chosen ones, as `enroll` does: `opened.md`. The recovery passphrase is
   asked on the screen, as `open` does.
 - The host files are those of the ISO, else those of the last version on the disks (`etc/monad`, its secrets too): the screen
-  says which. The person is the ISO's alone: a key from the disks may be the lost one.
+  says which. The person is the ISO's alone: a key from the disks may be the lost one. `key.pub` is
+  that of `/persist/monad`, as the ISO may hold an older one, or none after a stopped `install`; with neither, the screen says so.
 - It asks no question of the interview, and keeps `facter.json`. Each disk in use must have in `host.nix` the number that its
   partitions say (`system-<n>`): the start finds its disks by that order.
 - The keys that enter now come from the plan (`enter`). Those that entered are read in each version of the profile and of the
@@ -33,7 +34,8 @@ new version on the disks in use, as a switch does, and formats nothing. `cloud m
   (`claude_docs/code/modules/boot/retire.md`). With no key out, the menu can still go back.
 - When a key leaves and a disk is out (`away.go`: each one not in use, but one that reads as a spare), the stick of the key
   gets a new one (`rekey.go`, ADR 0156): that disk, started alone, then asks for the passphrase. Add, write, read back, then
-  drop every other key: a cut leaves what is on the stick and the passphrase, and the next run writes the stick again. With
+  drop every other key: with the stick pulled out `dd` stops (`nocreat`), where it would write memory
+  (trial); a cut leaves what is on the stick and the passphrase, and the next run writes the stick again. With
   no stick here, the screen says what that disk still does.
 - What stops there says that the server starts, with the version from before or the new one: each step before the retirement
   leaves the slot of the version that started last whole.
@@ -47,11 +49,10 @@ new version on the disks in use, as a switch does, and formats nothing. `cloud m
 ## Tests
 
 - `repair_test.go`: the order, either disk out, a version that does not read, each refusal before the yes, a fault at each step.
-  `away_test.go`: which disk is out. `rekey_test.go`: a cut at each write of the keys, then the next run, on keys that the
-  fake server keeps by slot.
+  `away_test.go`: which disk is out. `rekey_test.go`: the stick pulled out, a cut at each write of the keys.
 - `installer-repair` (`claude_docs/code/installer/vm-test.md`): a server of two disks loses one, and a key of its person
-  changes. In a new start of the ISO the repair runs as typed. Then four starts: the disk that was away,
-  alone, which does not start in 3 minutes, and does once the passphrase is typed; the repaired one alone; both; and the one
+  changes. In a new start the repair runs as typed. Then four starts: the disk that was away,
+  alone, which starts only once the passphrase is typed; the repaired one alone; both; the one
   that was away, alone again. In the last three the new version runs, the new key enters and the old one is refused.
 - A server asks for its passphrase on its screen only: its serial console shows nothing, nor does the journal
   that its person reads (trials). A start with a disk away takes 80 to 120 s.
@@ -62,5 +63,4 @@ new version on the disks in use, as a switch does, and formats nothing. `cloud m
 - A disk that dies during the repair is not named: the cause says the program that failed.
 - With a full store `nixos-install` stops for lack of room, and nothing frees it.
 - The sync of the password is not tested.
-- `/persist/monad` of a server stays as installed: a first version alone needs its `key.pub`.
-- A new blank disk joins later, from the server that runs: `monad-disks replace`.
+- A new blank disk joins later: `monad-disks replace`.
