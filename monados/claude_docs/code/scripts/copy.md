@@ -24,7 +24,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 
 1. It refuses before it writes: another folder, monad's own code, a private key in the folder, and a stick that is none:
    its source, by `findmnt`, starts with `/dev/`, and no disk below it, by `lsblk --inverse`, is below the folder or `/`, so a partition of the
-   PC's is none. A disk not told, as below an image file, stops it; zram is memory. A place not mounted would
+   PC's is none. Only a disk, ZFS and a server count: another, as an image file, stops it. One not mounted would
    silence the warning.
 2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so half
    an edit, or a machine deleted by mistake, replaces no good copy; and the file of the stick, which joins the history after. An edit
