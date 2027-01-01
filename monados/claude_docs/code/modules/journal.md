@@ -12,6 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema: the switch |
 | `limits.nix` | where the journal is, how much and how long it keeps |
+| `logins.nix` | no other record of who enters |
 | `tests.nix` | its unit tests |
 
 ## How it works
@@ -32,3 +33,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   days. The person of the machine still reads it all: they are in `wheel`.
 - Each login is there, also one with no terminal, which `Last login` does not show (`login/last.md`):
   `journalctl --identifier=sshd-session --grep=Accepted`.
+
+## No other record of who enters
+
+- A server keeps no `/var/log/wtmp` nor `/var/log/btmp` (decided by the manager session, on the user's
+  delegation, 2027-01-01). systemd's `var.conf` makes both, and nothing ends them there; sshd adds each
+  unknown name it is asked for to `btmp`.
+- With no file nobody writes them: not sshd (`loginrec.c`, 10.6p2), nor systemd, which takes a missing
+  `wtmp` as turned off (`utmp-wtmp.c`, 262.2). Lost: what `last` and `lastb` say. Nothing else reads them.
+- `r` removes those of an older version, at a start and at a switch. It does not keep the path, so `L?`
+  does: of two files that name one path the first by name wins (`tmpfiles.d(5)`). It would link to
+  `/usr/share/factory`, which NixOS does not have, so it makes nothing. Price: two notices of a
+  `Duplicate line` at each start (trial, 262.2).
+- `/var/log/lastlog` stays: one line for each account, for sshd's `Last login` (`login/last.md`).
+- A workstation keeps both: no sshd writes there, and NixOS's logrotate turns them.
+- Tests: nix-unit, the two lines on each server. `ssh`, `test:slice`: a restart takes away those made by
+  hand, and a refused name makes none.
+
+| Rejected | Why not |
+| --- | --- |
+| `environment.etc."tmpfiles.d/var.conf"`, ours | its other lines, `/var/log` and the last login among them, are then ours to follow |
+| logrotate | one more program and a timer, for a record that nobody reads |

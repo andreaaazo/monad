@@ -29,6 +29,33 @@
       };
   };
 
+  testKeepsNoOtherRecordOfWhoEnters = {
+    expr = onEachRole (
+      config:
+      lib.mapAttrs (_: lib.attrNames) (
+        config.systemd.tmpfiles.settings.monad-journal or { }
+      )
+    );
+    expected =
+      let
+        none = {
+          "/var/log/btmp" = [
+            "L?"
+            "r"
+          ];
+          "/var/log/wtmp" = [
+            "L?"
+            "r"
+          ];
+        };
+      in
+      {
+        cloud = none;
+        server = none;
+        workstation = { };
+      };
+  };
+
   testNeedsPersistence = {
     expr = evaluate {
       settings.monad = {

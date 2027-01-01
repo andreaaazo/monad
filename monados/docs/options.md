@@ -2202,7 +2202,7 @@ name of a folder of people/, which holds their person\.nix, written as people/lu
 
 
 
-Whether to enable a journal that survives a restart, of 1 GiB and 90 days at most\.
+Whether to enable a journal that survives a restart, of 1 GiB and 90 days at most, and no other record of who entered or was refused: ` last ` and ` lastb ` find none\.
 
 
 
