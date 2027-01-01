@@ -14,11 +14,23 @@ import (
 	"path"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/rights"
 )
+
+// Parting is the word of its owner that a device goes out.
+type Parting struct {
+	// Files are the ones that change then, with no content for one that goes.
+	Files map[string][]byte
+	Name  string
+	// Anyway says that someone else may have had it. Then it goes whatever the folder makes without
+	// it, as they may have written just that.
+	Anyway bool
+}
 
 // Holds is the state that a device goes out of: the last change that the others are given
 // or, in a folder with no history yet, what it holds now.
@@ -34,22 +46,19 @@ func (look *Look) Holds(ctx context.Context) (state string, begun bool, err erro
 	return now.tips.Shared, true, nil
 }
 
-// PutsOut puts a device out, with what these files get, and none for one that goes. It is the
-// change that says so, or none in a folder with no history yet: that one only loses them.
-func (look *Look) PutsOut(
-	ctx context.Context,
-	name string,
-	files map[string][]byte,
-) (string, error) {
+// PutsOut puts a device out. It is the change that says so, or none in a folder with no history
+// yet: that one only loses its files.
+func (look *Look) PutsOut(ctx context.Context, out *Parting) (string, error) {
 	now, err := look.finds(ctx)
 	if err != nil {
 		return "", err
 	}
 	if now.tips.Shared == "" {
-		return "", look.clears(ctx, now.here, files)
+		return "", parted(look.putsOutAlone(ctx, now.here, out))
 	}
-	if failed := look.Tells(ctx, files, look.Host+" puts "+name+" out"); failed != nil {
-		return "", failed
+	err = look.writes(ctx, now, out.Files, look.Host+" puts "+out.Name+" out", out.Anyway)
+	if err != nil {
+		return "", parted(err)
 	}
 	tips, err := look.History.Tips(ctx)
 	if err != nil {
@@ -57,6 +66,31 @@ func (look *Look) PutsOut(
 	}
 
 	return tips.Shared, nil
+}
+
+// putsOutAlone is the same for a folder with no history yet.
+func (look *Look) putsOutAlone(ctx context.Context, here string, out *Parting) error {
+	if !out.Anyway {
+		if err := look.stand(ctx, here, out.Files); err != nil {
+			return err
+		}
+	}
+
+	return look.clears(ctx, here, out.Files)
+}
+
+// parted is explained, for a put-out: a switch would build what the one that goes may have
+// written.
+func parted(err error) error {
+	if clash, isClash := errors.AsType[*history.ClashError](err); isClash &&
+		!slices.ContainsFunc(clash.Files, isDevice) {
+		return &StayError{Why: "you are writing in " + strings.Join(clash.Files, ", ") +
+			" too, and no switch before this may keep it, as it would build what is in your " +
+			"folder now. Copy your words elsewhere, take them back with git restore, and type " +
+			"this again"}
+	}
+
+	return explained(err)
 }
 
 // Went is the change that put a device out, or none for one that is in, or never was. One with
@@ -239,24 +273,14 @@ func (look *Look) lost(ctx context.Context, file string, changes ...string) (str
 // clears takes the files out of the folder itself. The one of the device goes last: after a
 // cut the same word finds it, and ends the work.
 func (look *Look) clears(ctx context.Context, here string, files map[string][]byte) error {
-	seen, err := look.remember()
-	if err != nil {
-		return err
-	}
-	gets, err := look.History.With(ctx, here, files)
-	if err != nil {
-		return err
-	}
-	if err = look.fits(ctx, seen, look.Host, gets); err != nil {
-		return explained(err)
-	}
 	written := maps.Clone(files)
 	maps.DeleteFunc(written, func(_ string, content []byte) bool { return content == nil })
-	if gets, err = look.History.With(ctx, here, written); err != nil {
-		return err
+	gets, err := look.History.With(ctx, here, written)
+	if err == nil {
+		err = look.arrival().Alone(ctx, here, gets)
 	}
-	if err = look.arrival().Alone(ctx, here, gets); err != nil {
-		return explained(err)
+	if err != nil {
+		return err
 	}
 	maps.DeleteFunc(files, func(_ string, content []byte) bool { return content != nil })
 	for _, file := range slices.Backward(slices.Sorted(maps.Keys(files))) {
@@ -285,4 +309,18 @@ func (look *Look) drops(file string) error {
 	}
 
 	return nil
+}
+
+// stand is why a folder with no history cannot be one with these files, or nothing.
+func (look *Look) stand(ctx context.Context, here string, files map[string][]byte) error {
+	seen, err := look.remember()
+	if err != nil {
+		return err
+	}
+	gets, err := look.History.With(ctx, here, files)
+	if err != nil {
+		return err
+	}
+
+	return look.fits(ctx, seen, look.Host, gets)
 }

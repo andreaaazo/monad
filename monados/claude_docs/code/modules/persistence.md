@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema |
 | `state.nix` | what always survives, the bind mounts, the refused paths, the root where nothing is mounted |
-| `etc.nix` | the read-only `/etc`, the assertions on what it needs, and the machine id |
+| `etc.nix` | the read-only `/etc`, the assertions on what it needs, the machine id, no wait between mounts: `persistence/mounts.md` |
 | `folders.nix` | the workaround for the folders of the system |
 | `home.nix` | the folders of a home: owners, binds, what is refused |
 | `crashes.nix` | what a crash leaves |
@@ -40,15 +40,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `/etc/machine-id` is bound by a mount in the initrd, from a file that is `uninitialized`
   until `systemd-machine-id-commit.service` ends: a reboot before it changes the id
   (trial).
-- impermanence cannot bind it: its `touch` fails on a read-only `/etc`.
+- impermanence cannot: its `touch` fails on a read-only `/etc`.
 - `directories` refuses a path in `/etc`, where the mount unit fails (trial), in
   `/nix` or under the root, which already survive.
 - A read-only `/etc` needs `systemd-resolved`, a fixed `time.timeZone` and
   `users.mutableUsers = false` (pinned source, `etc-overlay-immutable.nix`). The slice
   asserts them: others own them.
-- A bind mount keeps the flags of its source, so a directory bound from `@persist`
-  is `noexec`, `nosuid` and `nodev`; the directories of a home come from `@home`, which
-  is not `noexec`.
+- A bind mount keeps the flags of its source: a directory from `@persist` is `noexec`, `nosuid` and `nodev`; those of a home,
+  from `@home`, are not `noexec`.
 - A workaround, by principle 8: impermanence names the owner of a new directory in `chown`, in
   an activation script; `userborn.service` creates the accounts later. In the chroot of an
   installation and in the initrd of a first boot each `chown` failed, `root:root` too. So

@@ -26,7 +26,7 @@ let
     options
     ;
 
-  inherit (config) monad networking;
+  inherit (config) monad;
 
   person = monad.users.name;
 
@@ -68,7 +68,10 @@ in
   globalTimeout = 16 * 60;
 
   extraPythonPackages = python: [
-    (python.callPackage ../../tests/python.nix { } [ ../../tests/sizes.py ])
+    (python.callPackage ../../tests/python.nix { } [
+      ../../tests/keyboard.py
+      ../../tests/sizes.py
+    ])
   ];
 
   nodes = { };
@@ -80,7 +83,7 @@ in
         create_machine,
         Host(
             command="${lib.getExe config.system.build.vm} -m ${memory}",
-            name="${networking.hostName}",
+            name="${monad.host.name}",
             person="${person}",
             kept="${kept}",
             ports="${lib.optionalString monad.ssh.enable "22"}",

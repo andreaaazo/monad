@@ -203,16 +203,21 @@ func (look *Look) outlive(ctx context.Context) error {
 	return nil
 }
 
-// shutting is the line of a device that gets nothing.
+// shutting is the line of a device that gets nothing. While a commit by hand waits nothing comes of
+// anybody; while the word alone cannot come, what the device writes does.
 func shutting(name string, out *place.Out) notice.Notice {
 	who := strings.Join(slices.Sorted(maps.Keys(out.By)), ", ")
+	until := ""
+	if slices.Contains(slices.Collect(maps.Values(out.By)), "") {
+		until = "Until then what it writes may still come in: type no nh os switch before. "
+	}
 	text := who + " put " + name + " out of your folder, so this machine gives it nothing more. " +
-		"It leaves the folder here once that change comes in. If " + name + " is yours, put out " +
-		"the one that is not"
+		"It leaves the folder here once that change comes in. " + until + "If " + name +
+		" is yours, put out the one that is not"
 	if out.Anew {
 		text = who + " gave " + name + " another key, so this machine gives nothing more to the " +
 			"one with the key of before. That leaves the folder here once that change comes in. " +
-			"If you did not install " + name + " again, put out the one that is not yours"
+			until + "If you did not install " + name + " again, put out the one that is not yours"
 	}
 
 	return notice.Notice{

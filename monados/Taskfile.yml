@@ -6,6 +6,9 @@ includes:
   go:
     internal: true
     taskfile: ../tools/checks/Taskfile.go.yml
+  mise:
+    internal: true
+    taskfile: ../Taskfile.mise.yml
 tasks:
   bench:
     cmds:
@@ -47,8 +50,8 @@ tasks:
     desc: Measure a server at rest, write the result. Long, so CI runs it
   bootstrap:
     cmds:
-      - "{{.SCRIPTS}}/bootstrap"
-    desc: Install the pinned tools
+      - task: mise:bootstrap
+    desc: Install the pinned tools of the root and of every module
   check:
     cmds:
       - task: steps:check
@@ -151,11 +154,15 @@ tasks:
     vars: *programs
   lock:
     cmds:
-      - "{{.SCRIPTS}}/lock"
+      - task: mise:lock
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
     desc: Lock the flake inputs and the pinned tools
   lock:check:
     cmds:
-      - "{{.SCRIPTS}}/lock --check"
+      - task: mise:lock:check
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
     desc: Check the lockfiles without changing them
   release:publish:
     cmds:

@@ -66,7 +66,6 @@ CUTS = (("GNU GRUB", 0), ("GNU GRUB", 12), ("Welcome to NixOS", 0))
 LINKS = "/dev/disk/by-id"
 LOST = r"SHA256:dvIRknqyjjIuB\+lGouUaT4x\+VncAYZFI15UvWXtIYIc"
 OTHER = "nvme-QEMU_NVMe_Ctrl_other_1"
-PORT = 2222
 PRIVATE_FACTS = r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}|10\.0\.2\.\d+|\"serial\""
 QUICK = "QEMU NVMe Ctrl, 42 GB, NVMe SSD, nvme-QEMU_NVMe_Ctrl_quick_1"
 SLOWED = 20000
@@ -238,11 +237,19 @@ def make_server(
     return create_machine(
         f"{paths['emulator']} -machine q35,accel=kvm{firmware} -smp 2 -m 4096"
         f" {paths['disks'].replace('file=', f'{image}={folder}/')}"
-        f" -netdev user,id=lan,hostfwd=tcp:127.0.0.1:{PORT}-:22"
+        " -netdev user,id=lan,hostfwd=tcp:127.0.0.1:0-:22"
         " -device e1000e,netdev=lan,romfile="
         f" -smbios type=11,value={SERIAL_LOGIN}",
         name="installed",
     )
+
+
+def way_in(installed: QemuMachine, ssh: str) -> tuple[str, ...]:
+    ports = re.findall(
+        r"HOST_FORWARD\S*\s+\S+\s+127\.0\.0\.1\s+(\d+)",
+        installed.send_monitor_command("info usernet"),
+    )
+    return (ssh, "-p", ports[-1])
 
 
 def enter_server(
@@ -253,9 +260,10 @@ def enter_server(
     then: Callable[..., None] | None = None,
 ) -> None:
     with running(installed):
+        ssh = way_in(installed, paths["ssh"])
         hear(installed, "Welcome to NixOS", BOOT)
         for run, wanted in served.items():
-            found = enter_pair(paths["ssh"], installer.state_dir / "key", run)
+            found = enter_pair(ssh, installer.state_dir / "key", run)
             differ(found, wanted)
         if then:
             then(installer, installed, paths)
@@ -265,11 +273,11 @@ def follow_last_screen(
     installer: QemuMachine, installed: QemuMachine, paths: dict[str, str]
 ) -> None:
     said = read_console(installer)
-    key = installer.state_dir / "key"
-    read_greeting(paths["ssh"], key)
+    ssh, key = way_in(installed, paths["ssh"]), installer.state_dir / "key"
+    read_greeting(ssh, key)
     sent = re.findall(r'by "(Bring [^"]+)" of\s', said)
     differ(sent[-1:], ["Bring the Files of a Server into Your Folder"])
-    bring_files(paths["ssh"], key)
+    bring_files(ssh, key)
 
     facts = r"identity of pair: (SHA256:\S{43})\s+network card \S+: (MAC \S+)"
     shown = read_console(installed)
@@ -277,8 +285,8 @@ def follow_last_screen(
     differ([fact for fact in told if fact not in shown], [])
 
 
-def read_greeting(ssh: str, key: Path) -> None:
-    trusting = shlex.join((ssh, "-i", str(key), "-p", str(PORT), *TRUSTING))
+def read_greeting(ssh: tuple[str, ...], key: Path) -> None:
+    trusting = shlex.join((*ssh, "-i", str(key), *TRUSTING))
     heard = str(key.with_name("heard"))
     enters = at_login(trusting, "alice@127.0.0.1", heard)
     run = ("bash", "-o", "pipefail", "-c", enters)
@@ -291,15 +299,15 @@ def read_greeting(ssh: str, key: Path) -> None:
         raise AssertionError(message)
 
 
-def bring_files(ssh: str, key: Path) -> None:
+def bring_files(ssh: tuple[str, ...], key: Path) -> None:
     folder = key.with_name("folder")
     folder.mkdir()
     made = "tar --create --directory=/etc/monad hosts/pair"
     for gives in ("monad-files", made) * 2:
         given = subprocess.run(  # ruff: ignore[S603]  # The test writes it.
             (
-                *(ssh, "-i", str(key), "-p", str(PORT)),
-                *(*TRUSTING, "alice@127.0.0.1", gives),
+                *(*ssh, "-i", str(key), *TRUSTING),
+                *("alice@127.0.0.1", gives),
             ),
             check=True,
             stdout=subprocess.PIPE,
@@ -323,13 +331,13 @@ def bring_files(ssh: str, key: Path) -> None:
     differ(told, [])
 
 
-def enter_pair(ssh: str, key: Path, run: str) -> str:
+def enter_pair(ssh: tuple[str, ...], key: Path, run: str) -> str:
     end = time.monotonic() + QUESTION.total_seconds()
     while True:
         done = subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
             (
-                *(ssh, "-i", str(key), "-p", str(PORT)),
-                *(*TRUSTING, "alice@127.0.0.1", run),
+                *(*ssh, "-i", str(key), *TRUSTING),
+                *("alice@127.0.0.1", run),
             ),
             check=False,
             input="",
@@ -669,10 +677,10 @@ def repair_with_a_disk_out(
     return re.findall(r"version are used:\s+(\S+)", read_run(machine))
 
 
-def refuse(ssh: str, key: Path) -> None:
+def refuse(ssh: tuple[str, ...], key: Path) -> None:
     done = subprocess.run(  # ruff: ignore[S603]  # The test writes them all.
         (
-            *(ssh, "-i", str(key), "-p", str(PORT), "-o", "BatchMode=yes"),
+            *(*ssh, "-i", str(key), "-o", "BatchMode=yes"),
             *("-o", "IdentitiesOnly=yes", *TRUSTING, "alice@127.0.0.1", "id"),
         ),
         check=False,
@@ -717,11 +725,9 @@ def start_repaired(
     versions = []
 
     def then(*_: object) -> None:
-        refuse(paths["ssh"], older)
-        key = installer.state_dir / "key"
-        versions.append(
-            enter_pair(paths["ssh"], key, "readlink /run/current-system")
-        )
+        ssh, key = way_in(installed, paths["ssh"]), installer.state_dir / "key"
+        refuse(ssh, older)
+        versions.append(enter_pair(ssh, key, "readlink /run/current-system"))
 
     enter_server(installer, installed, paths, served, then)
     return versions[0]

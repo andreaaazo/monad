@@ -41,6 +41,11 @@ type meeting struct {
 	ours   string
 	theirs string
 	side   Side
+	// Like is a change that somebody made of the two. Of a place that is a file on one side and a
+	// folder on the other, the side that it took has all.
+	like string
+	// Beside says that both stay, one by another name, as nobody is there to choose.
+	beside bool
 }
 
 // open is a version of a file that Git did not join: of the base, of ours or of theirs.
@@ -49,6 +54,18 @@ type open struct {
 	object string
 	stage  string
 	file   string
+	// Made is the name that Git made up for a file which stands where the other side has a folder,
+	// or none.
+	made string
+}
+
+// settled is a joined tree, with what is still open there: the side of each file, and of each place
+// that one side has whole.
+type settled struct {
+	sides  map[string]Side
+	places map[string]Side
+	tree   string
+	opened []open
 }
 
 // node is one input of a lock: what it takes from others, and what it is.
@@ -158,7 +175,7 @@ func (again *remade) one(ctx context.Context, change string) error {
 		return nil
 	}
 	if again.gone[change] {
-		onto, err := again.together(ctx, left)
+		onto, err := again.together(ctx, left, "")
 		again.now[change] = onto
 
 		return err
@@ -171,7 +188,7 @@ func (again *remade) one(ctx context.Context, change string) error {
 	if again.now[change] = again.kept.made[name]; again.now[change] != "" {
 		return nil
 	}
-	onto, err := again.together(ctx, left)
+	onto, err := again.together(ctx, left, change)
 	if err != nil {
 		return err
 	}
@@ -182,13 +199,13 @@ func (again *remade) one(ctx context.Context, change string) error {
 	return errors.Join(err, again.kept.keep(name, again.now[change]))
 }
 
-// together is some changes in one, worked out once.
-func (again *remade) together(ctx context.Context, changes []string) (string, error) {
-	name := strings.Join(changes, " ")
+// together is some changes in one, as a change that was made of them, worked out once.
+func (again *remade) together(ctx context.Context, changes []string, like string) (string, error) {
+	name := strings.Join(slices.Concat(changes, []string{like}), " ")
 	if one, known := again.joined[name]; known {
 		return one, nil
 	}
-	one, err := again.history.gather(ctx, changes)
+	one, err := again.history.gather(ctx, changes, like)
 	again.joined[name] = one
 
 	return one, err
@@ -259,7 +276,9 @@ func (history *History) Join(
 
 // Less is a state without what went from one change to the other, but where the state says more.
 func (history *History) Less(ctx context.Context, state, from, until string) (string, error) {
-	return history.meet(ctx, &meeting{base: from, ours: state, side: Ours, theirs: until})
+	return history.meet(ctx, &meeting{
+		base: from, beside: true, ours: state, side: Ours, theirs: until,
+	})
 }
 
 // Without is a change made again with nothing that the void ones did: each of the others
@@ -285,12 +304,12 @@ func (history *History) again(ctx context.Context, one *rewrite) (string, error)
 	if one.onto == "" {
 		return one.change, nil
 	}
-	base, err := history.gather(ctx, one.from)
+	base, err := history.gather(ctx, one.from, one.change)
 	if err != nil {
 		return "", err
 	}
 	tree, err := history.meet(ctx,
-		&meeting{base: base, ours: one.onto, side: Theirs, theirs: one.change})
+		&meeting{base: base, beside: true, ours: one.onto, side: Theirs, theirs: one.change})
 	if err != nil {
 		return "", err
 	}
@@ -298,9 +317,13 @@ func (history *History) again(ctx context.Context, one *rewrite) (string, error)
 	return history.Draft(ctx, tree, one.left...)
 }
 
-// gather is the join that Git alone makes of the parents of a change: what of them has no
-// common state with the first says nothing.
-func (history *History) gather(ctx context.Context, parents []string) (string, error) {
+// gather is the join that Git alone makes of the parents of a change, as far as that goes like the
+// change: what of them has no common state with the first says nothing.
+func (history *History) gather(
+	ctx context.Context,
+	parents []string,
+	like string,
+) (string, error) {
 	if len(parents) == 0 {
 		return "", nil
 	}
@@ -313,7 +336,9 @@ func (history *History) gather(ctx context.Context, parents []string) (string, e
 		if !common {
 			continue
 		}
-		tree, err := history.Join(ctx, one, other, Ours)
+		tree, err := history.meet(ctx, &meeting{
+			beside: like == "", like: like, ours: one, side: Ours, theirs: other,
+		})
 		if err != nil {
 			return "", err
 		}
@@ -325,14 +350,25 @@ func (history *History) gather(ctx context.Context, parents []string) (string, e
 	return one, nil
 }
 
+// meet is two states in one. A place that is a file on one side and a folder on the other is one
+// question, and one side has all of it, or both stay.
 func (history *History) meet(ctx context.Context, meeting *meeting) (string, error) {
 	tree, opened, err := history.merge(ctx, meeting, Neither)
-	if err != nil || len(opened) == 0 {
+	if err != nil {
+		return "", err
+	}
+	places, err := history.places(ctx, meeting, opened)
+	if err != nil || len(opened)+len(places) == 0 {
 		return tree, err
 	}
 	sides, clash := history.sides(ctx, opened)
+	clash = slices.AppendSeq(slices.DeleteFunc(clash, func(file string) bool {
+		_, isIn := within(places, file)
+
+		return isIn
+	}), slices.Values(slices.Sorted(maps.Keys(places))))
 	if len(clash) == 0 {
-		return history.settle(ctx, tree, opened, sides)
+		return history.settle(ctx, meeting, &settled{opened: opened, sides: sides, tree: tree})
 	}
 	if meeting.side == Neither {
 		return "", &ClashError{Files: clash, Theirs: meeting.theirs}
@@ -345,10 +381,12 @@ func (history *History) meet(ctx context.Context, meeting *meeting) (string, err
 	for _, file := range clash {
 		sides[file] = meeting.side
 	}
-
-	return history.settle(ctx, tree, append(slices.DeleteFunc(opened, func(one open) bool {
+	opened = append(slices.DeleteFunc(opened, func(one open) bool {
 		return slices.Contains(clash, one.file)
-	}), left...), sides)
+	}), left...)
+
+	return history.settle(ctx, meeting,
+		&settled{opened: opened, places: places, sides: sides, tree: tree})
 }
 
 // merge is what Git makes of a meeting, and the files that it leaves open.
@@ -382,7 +420,11 @@ func (history *History) merge(
 		if len(read) != parts {
 			return "", nil, fmt.Errorf(strange, errTold, line)
 		}
-		opened = append(opened, open{file: file, mode: read[0], object: read[1], stage: read[2]})
+		one := open{file: meeting.place(file), mode: read[0], object: read[1], stage: read[2]}
+		if one.file != file {
+			one.made = file
+		}
+		opened = append(opened, one)
 	}
 
 	return told[0], opened, nil
@@ -424,7 +466,7 @@ func (history *History) release(
 
 // remade is what was made again and is still there: Git clears what nothing names, in time.
 func (history *History) remade(ctx context.Context) (*kept, error) {
-	kept := &kept{file: filepath.Join(history.place, "remade"), made: make(map[string]string)}
+	kept := &kept{file: filepath.Join(history.place, again), made: make(map[string]string)}
 	made, err := pairs(kept.file)
 	if err != nil || len(made) == 0 {
 		return kept, err
@@ -478,25 +520,35 @@ func (history *History) rule(ctx context.Context, opened []open, file string) Si
 	return Neither
 }
 
-// settle gives each open file the version of its side, or none when that side has none.
+// settle is a joined tree with the version of each file of the side that stays, and each place
+// whole.
 func (history *History) settle(
 	ctx context.Context,
-	tree string,
-	opened []open,
-	sides map[string]Side,
+	meeting *meeting,
+	now *settled,
 ) (string, error) {
 	stages := map[Side]string{Neither: "", Ours: "2", Theirs: "3"}
-	entries := make([]string, 0, len(opened)+len(sides))
-	for _, one := range opened {
-		entries = append(entries, gone(len(tree), one.file))
+	entries := make([]string, 0, len(now.opened)+len(now.sides))
+	for _, one := range now.opened {
+		entries = append(entries, gone(len(now.tree), cmp.Or(one.made, one.file)))
 	}
-	for _, one := range opened {
-		if one.stage == stages[sides[one.file]] {
+	for _, one := range now.opened {
+		if one.made == "" && one.stage == stages[now.sides[one.file]] {
 			entries = append(entries, one.mode+" "+one.object+"\t"+one.file)
 		}
 	}
+	whole, err := history.whole(ctx, meeting, now)
+	if err != nil {
+		return "", err
+	}
+	tree, err := history.edit(ctx, now.tree, append(entries, whole...))
+	if err != nil || meeting.base == "" {
+		return tree, err
+	}
 
-	return history.edit(ctx, tree, entries)
+	return history.returns(ctx, meeting, tree, slices.DeleteFunc(now.opened, func(one open) bool {
+		return one.made == "" || one.stage == "1"
+	}))
 }
 
 // sides is the side of each open file that no owner has to choose, and the others.

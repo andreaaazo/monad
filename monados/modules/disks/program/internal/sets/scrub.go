@@ -27,7 +27,8 @@ const (
 
 // version is the one of what the program writes down, a whole number for ever. A reader of an older
 // version refuses a higher one, so it goes up when a field means something else, or when what an
-// older one would do with the record does harm.
+// older one would do with the record does harm. The new disk of a takeover keeps its name and its
+// meaning for ever too: by it an older program knows which disk to leave out.
 const version = 1
 
 var (
@@ -46,12 +47,15 @@ type job struct {
 }
 
 type result struct {
-	Full       time.Time `json:"full,omitzero"`
-	Cut        time.Time `json:"cut,omitzero"`
-	Met        []string  `json:"met,omitempty"`
-	Keys       int       `json:"keys,omitzero"`
-	Mismatches int       `json:"mismatches,omitzero"`
-	Lost       bool      `json:"lost,omitzero"`
+	Full time.Time `json:"full,omitzero"`
+	Cut  time.Time `json:"cut,omitzero"`
+	// Fails is how many reads each leg failed, and Deaf says that the kernel did not say them.
+	Fails      map[string]int `json:"fails,omitempty"`
+	Met        []string       `json:"met,omitempty"`
+	Keys       int            `json:"keys,omitzero"`
+	Mismatches int            `json:"mismatches,omitzero"`
+	Lost       bool           `json:"lost,omitzero"`
+	Deaf       bool           `json:"deaf,omitzero"`
 }
 
 // RecordScrub keeps when the scrub of the btrfs at mount read every block, or that it was
@@ -78,11 +82,13 @@ func (host *Host) RecordScrub(ctx context.Context, layout *Layout, mount, ended 
 }
 
 func (host *Host) cut(
-	ctx context.Context, machine *server, held job, reason error, met ...string,
+	ctx context.Context, machine *server, held job, reason error, before ...found,
 ) error {
 	kept := machine.result(held)
 	kept.Cut = host.Now().UTC()
-	kept.Met = slices.Compact(slices.Sorted(slices.Values(slices.Concat(kept.Met, met))))
+	for _, each := range before {
+		kept.add(each)
+	}
 
 	return errors.Join(reason, host.keep(ctx, held, kept))
 }
@@ -140,6 +146,12 @@ func (host *Host) save(ctx context.Context, name, content string) error {
 	}
 
 	return host.each(ctx, [][]string{{"mv", draft, name}, {flush, onVolume, name}})
+}
+
+// add is what a check that was cut found: md wrote it again already, so the next one finds none.
+func (kept *result) add(cut found) {
+	kept.Met = slices.Compact(slices.Sorted(slices.Values(slices.Concat(kept.Met, cut.met))))
+	kept.Fails, kept.Deaf = sum(kept.Fails, cut.fails), kept.Deaf || cut.deaf
 }
 
 func (kept *result) says(kind, unit string, now time.Time) (line, step string) {

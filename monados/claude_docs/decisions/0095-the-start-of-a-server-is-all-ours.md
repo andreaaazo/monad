@@ -72,5 +72,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Revisit when
 
-- The user does not confirm it: the menu in memory respects both ADRs. Going back costs `menu.nix` and
+- The user does not confirm it: the menu in memory respects both ADRs. Going back costs `confirm.nix` and
   `grub/server.cfg`, about 120 lines with their tests.

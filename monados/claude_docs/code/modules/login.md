@@ -23,14 +23,14 @@ One structure, which five slices write.
 6. **Each line has one owner**: a slice writes its part alone, in this order. A new warning on the disks goes into
    `monad-disks status`, any other into `health`.
 
-Why: ADRs 0150, 0206, 0262.
+Why: ADRs 0150, 0206, 0262. What they cost: `login/cost.md`.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
 | `modules/ssh/screen.nix` | 1: two files of `/run/issue.d` written while it runs, one of `/etc/issue.d` |
-| `modules/boot/{menu,greeting,greeting-test}.nix` | 2: the PAM rules of `login` and `sshd`, 10 after `motd` |
+| `modules/boot/{login,greeting,greeting-test}.nix` | 2: the PAM rules of `login` and `sshd`, 10 after `motd` |
 | `modules/disks/login.nix` | 3: the same, 20 after it |
 | `modules/disks/greeting.nix`, `greeting-test.nix` | what the rule runs; each of its answers, with programs that lie or hang |
 | `modules/health/` | 4: the same, 30 after it |

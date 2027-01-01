@@ -39,6 +39,7 @@ const (
 	Shared = "refs/monad/folder"
 
 	about      = "%s: %w"
+	again      = "remade"
 	alike      = "--no-renames"
 	all        = "--all"
 	ancestor   = "--is-ancestor"
@@ -52,6 +53,7 @@ const (
 	fetch       = "fetch"
 	fullName    = "--no-abbrev"
 	hashObject  = "hash-object"
+	hourAgo     = "1.hour.ago"
 	indexed     = "index"
 	input       = "--stdin"
 	lists       = "rev-list"
@@ -70,6 +72,7 @@ const (
 	ours        = 0o600
 	owned       = "refs/heads/" + Branch
 	eachRef     = "for-each-ref"
+	packs       = "pack"
 	parse       = "rev-parse"
 	pointer     = ".git"
 	private     = 0o700
@@ -119,6 +122,8 @@ type Left struct {
 	Links []string
 	// Large are the files with which the folder would hold more than the others take.
 	Large []string
+	// Beside are the files and folders that stay beside another one, which has their place.
+	Beside []string
 }
 
 // LinkError names a link of the folder, which would lead nowhere on another device.
@@ -334,8 +339,8 @@ func (history *History) Here(ctx context.Context) (string, error) {
 // For the same reason a file that they have is refused once it is too large. What is large is named
 // with each refusal too: nothing else may read it.
 func (history *History) Left(ctx context.Context) (*Left, error) {
-	left := &Left{}
 	links, sizes, strange := history.walked()
+	left := &Left{Beside: history.besides(sizes)}
 	sum := 0
 	for _, size := range sizes {
 		sum += size
@@ -364,7 +369,7 @@ func (history *History) Left(ctx context.Context) (*Left, error) {
 // Midway says whether the owner is in the middle of a merge, or of the like: what the
 // folder holds then is no state of theirs, and Git counts on its index.
 func (history *History) Midway() (bool, error) {
-	for _, mark := range []string{"MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge"} {
+	for _, mark := range midways() {
 		_, err := os.Stat(filepath.Join(history.place, mark))
 		if err == nil || !errors.Is(err, fs.ErrNotExist) {
 			return err == nil, err

@@ -18,6 +18,8 @@ import (
 const (
 	byNewer = "a newer monadOS wrote this down: update this server to that one again, which " +
 		"knows how to go on"
+	byLater = "a newer monadOS wrote down the replace that brings it in: monad-disks status says " +
+		"what to do"
 	newerCut   = noneGoesOn + byNewer + forgetIt
 	newerCopy  = "the changes that look --write made wait for an answer: " + byNewer
 	newerWaits = newerCopy + ". Until then no disk comes back"
@@ -118,6 +120,72 @@ func TestTheDiskOfANewerReplaceIsLeftToIt(t *testing.T) {
 	}
 }
 
+// TestTheDiskOfANewerReplaceEntersNoArray is a disk that the rule lets back, at once or after the
+// read of the disks in use, and one that it leaves to a command typed by hand.
+func TestTheDiskOfANewerReplaceEntersNoArray(t *testing.T) {
+	t.Parallel()
+
+	const (
+		system = "integrity-system-0 stays out of md_system, as it is: "
+		fast   = "integrity-fast-0 stays out of md_fast, as it is: "
+	)
+	for name, test := range map[string]struct {
+		leg, enters string
+	}{
+		"a spare": {ofLeg(3, "8", 0, 0, idle, idle), "--add-spare /dev/dm-"},
+		"one that had a place": {
+			ofLeg(0, "8", 0, 1), "systemctl start --no-block monad-disks-read.service",
+		},
+		"a spare that nothing proves": {
+			ofLeg(3, "8", idle, idle, 1, idle), "sudo mdadm /dev/md_",
+		},
+	} {
+		for record, goes := range map[string]bool{cutA: true, ofNewer(cutA): false} {
+			code, text, seen := attempt(t, backWith(record, test.leg))
+			held := slices.Contains(seen, system+byLater) && slices.Contains(seen, fast+byLater)
+			enters := strings.Contains(strings.Join(seen, "\n"), test.enters)
+			if code != 0 || enters != goes || held == goes {
+				t.Errorf("run() on %s of %s = %d, %q after %q", name, record, code, text, seen)
+			}
+		}
+	}
+}
+
+func TestAHalfOfANewerReplaceIsStillSetAside(t *testing.T) {
+	t.Parallel()
+
+	_, text, seen := attempt(t, backWith(ofNewer(cutA), ofLeg(3, "8", idle, idle, idle, 0)))
+	if said := strings.Join(seen, "\n"); strings.Contains(said, byLater) ||
+		!strings.Contains(said, "integrity-system-0 last written Sun Dec 20 08:02:11 2026\n") {
+		t.Errorf("run() = %q after %q, want the half set aside", text, seen)
+	}
+}
+
+func TestTheReadGivesNoPlaceToTheDiskOfANewerReplace(t *testing.T) {
+	t.Parallel()
+
+	for record, goes := range map[string]bool{cutA: true, ofNewer(cutA): false} {
+		read := backWith(record, ofLeg(3, "8", 0, 0, idle, idle))
+		read.asked = readName
+		code, text, seen := attempt(t, read)
+		if slices.Contains(seen, addSystem) != goes {
+			t.Errorf("run() on %s = %d, %q after %q", record, code, text, seen)
+		}
+	}
+}
+
+func TestACopyThatWaitsHoldsTheDiskOfANewerReplaceToo(t *testing.T) {
+	t.Parallel()
+
+	waits := backWith(ofNewer(cutA), ofLeg(3, "8", 0, 0, idle, idle))
+	waits.layout, waits.changed[keptLook] = lookable(waits.layout), written12
+	_, text, seen := attempt(t, waits)
+	if said := strings.Join(seen, "\n"); strings.Contains(said, byLater) ||
+		!strings.Contains(said, "no disk comes back before look --write has its answer") {
+		t.Errorf("run() = %q after %q, want the copy first", text, seen)
+	}
+}
+
 func TestACutScrubKeepsTheLossOfANewerRecord(t *testing.T) {
 	t.Parallel()
 
@@ -151,4 +219,19 @@ func TestAStoppedArrayGivesAWayOutOfANewerRecord(t *testing.T) {
 // ofNewer is a record that a later version of the program wrote.
 func ofNewer(record string) string {
 	return strings.Replace(versioned(record), `"version":1`, `"version":2`, 1)
+}
+
+// backWith gives a server whose new disk shows this superblock in both arrays, beside a whole disk.
+func backWith(record, leg string) *trial {
+	back := restarted(record)
+	back.asked, back.layout = returnName, withReads(back.layout)
+	for _, device := range []string{"8", "9"} {
+		back.changed["dev/dm-"+device] = strings.Repeat("\x00", 4096) + leg
+		back.prints[backs+device], back.prints[bits+device] = superblock, untouched
+		back.prints[raw+device+block] = leg
+	}
+	back.prints[raw+"1"+block] = ofLeg(1, "1", 0, 1)
+	back.prints[raw+"5"+block] = ofLeg(1, "5", 0, 1)
+
+	return back
 }

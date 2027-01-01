@@ -15,6 +15,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/data"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
@@ -201,16 +202,15 @@ func TestAServerIsShutBeforeItsUpdate(t *testing.T) {
 			t.Parallel()
 
 			home := t.TempDir()
-			account := "../.." + home + "/place"
-			trial.Fill(t, home, map[string]string{"place/sealed/copy": "the last"})
-			ran, ends := runsAt(t, home, account, map[string]string{
+			trial.Fill(t, home, map[string]string{"monad-folder/sealed/copy": "the last"})
+			ran, ends := runsAt(t, home, map[string]string{
 				"chmod": tried.chmod, "pkill": tried.pkill, "sleep": "0",
 			})
-			want := "chmod g+w /var/lib/" + account + "\nsleep 1\npkill -KILL -u " + account + "\n"
+			want := "chmod g+w " + home + "/monad-folder\nsleep 1\npkill -KILL -u monad-folder\n"
 			if ran != want || ends != tried.ends {
 				t.Errorf("it ends with %d, and runs\n%s", ends, ran)
 			}
-			held, err := os.ReadFile(home + "/place/sealed/copy")
+			held, err := os.ReadFile(home + "/monad-folder/sealed/copy")
 			if err != nil || string(held) != "the last" {
 				t.Errorf("the copy is %s: %v", held, err)
 			}
@@ -222,13 +222,7 @@ func TestAServerIsShutBeforeItsUpdate(t *testing.T) {
 func TestAServerWithNoAccountHasNothingToShut(t *testing.T) {
 	t.Parallel()
 
-	home := t.TempDir()
-	ran, ends := runsAt(
-		t,
-		home,
-		"../.."+home+"/none",
-		map[string]string{"chmod": "0", "pkill": "0"},
-	)
+	ran, ends := runsAt(t, t.TempDir(), map[string]string{"chmod": "0", "pkill": "0"})
 	if ran != "" || ends != 0 {
 		t.Errorf("it ends with %d, and runs\n%s", ends, ran)
 	}
@@ -329,7 +323,10 @@ func TestReadsWhereEachServerIs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	folder := &state{Look: &look.Look{History: kept}, nix: one.given.nix(), of: here}
+	folder := &state{
+		Look: &look.Look{History: kept}, nix: one.given.nix(), of: here,
+		read: make(map[string]*data.Said),
+	}
 	servers, err := folder.servers(t.Context(), "lap")
 	if err != nil {
 		t.Fatal(err)
@@ -407,15 +404,16 @@ func (one *fleet) goes(types string, servers ...*server) (string, error) {
 	return string(printed), err
 }
 
-// runsAt runs the step for an account whose folder is this one, with programs that end as they are
-// told: what it ran, and how it ended.
-func runsAt(
-	t *testing.T,
-	home, account string,
-	tools map[string]string,
-) (ran string, ends int) {
+// runsAt runs the step with this folder in place of /var/lib, which a build has not, and programs
+// that end as they are told: what it ran, and how it ended.
+func runsAt(t *testing.T, home string, tools map[string]string) (ran string, ends int) {
 	t.Helper()
 
+	step := fmt.Sprintf(shut, "monad-folder")
+	if strings.Count(step, "/var/lib/") != 1 {
+		t.Fatalf("the step names its folder another way:\n%s", step)
+	}
+	step = strings.Replace(step, "/var/lib/", home+"/", 1)
 	trial.Fill(t, home, map[string]string{"log": ""})
 	for tool, code := range tools {
 		trial.Fill(t, home, map[string]string{
@@ -426,7 +424,7 @@ func runsAt(
 			t.Fatal(err)
 		}
 	}
-	runs := exec.CommandContext(t.Context(), "sh", "-c", fmt.Sprintf(shut, account))
+	runs := exec.CommandContext(t.Context(), "sh", "-c", step)
 	runs.Env = []string{"PATH=" + home + "/bin:" + os.Getenv("PATH")}
 	said, err := runs.CombinedOutput()
 	if runs.ProcessState == nil || len(said) > 0 {

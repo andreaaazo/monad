@@ -16,8 +16,8 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 | --- | --- |
 | `server.nix` | the assertions; what a failed start does |
 | `restarts.nix` | `monad-boot-restarts` |
-| `menu.nix` | no menu of NixOS, `monad-boot-align-<n>` for each disk |
-| `mirror.nix`, `mirror.sh` | what the hook runs; with `--align`, the unit |
+| `align.nix` | `monad-boot-align-<n>` for each disk |
+| `mirror-of-host.nix`, `mirror.nix`, `mirror.sh` | what the hook runs; with `--align`, the unit |
 | `grub/server.cfg` | the menu |
 | `unused.nix` | `left-out.md` |
 | `vm-test/{server,parts}.nix` | `test:slice`: `boot-each-disk`, `boot-halves`, `boot-server`, `boot-parts` |
@@ -28,13 +28,13 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 - `monad.boot.versions` is 2, the slots of a disk, read by the Nix slice.
 - The hook, at the installation and each switch, gives every disk one serial: the highest
   found, plus one, or the same when every newest slot holds this version.
-- Then it seals each partition: `clear`, `image`, `bios`, `entry`, then `slot`, which makes the version start.
+- It seals each: `clear`, `image`, `bios`, `entry`, then `slot`, which makes the version start.
 - A disk not mounted, whose seal fails, or whose md member is neither `in_sync` nor a free
   spare of a whole array, is named, left out, and loses its firmware entry, or an old GRUB
   could start first; at an install a partner still copied waits for the copy or the first start. The switch fails (70) when no disk took it, or a root or an old entry cannot change.
 - `/nix/var/nix/gcroots/monad-boot` holds a store root for each slot, a dead disk's too, and
-  `newest-<serial>`: the last version written, synced before any slot.
-- One run at a time, by `/run/monad-boot-start/lock`, which root alone opens.
+  `newest-<serial>`: the last version written, synced before any slot; the roots, before it says so.
+- One run at a time, by `/run/monad-boot-start/lock`, for root alone.
 
 ## A disk that returns
 
@@ -60,8 +60,7 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 
 ## The menu
 
-- `server.cfg` reads the signed `(*,gpt1)/monados/?/parameters`: the first partition alone.
-  What it lists: `turn.md`.
+- `server.cfg` reads the signed `(*,gpt1)/monados/?/parameters`: the first partition alone (`turn.md`).
 - Damaged parameters are not listed; damaged, a kernel or initrd does not load (trial).
 
 ## Tests

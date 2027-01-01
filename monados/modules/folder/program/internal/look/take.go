@@ -35,6 +35,8 @@ type stayError struct {
 	// fit.
 	comes  string
 	notice notice.Notice
+	// Ended says that Nix did not come to its end over what it is about.
+	ended bool
 }
 
 // taking is one change of another device on its way into the folder, and how many of those
@@ -63,6 +65,8 @@ type gift struct {
 	parents []string
 	// Whole says that the state holds what the owner is writing too, as they approved it.
 	whole bool
+	// Anyway says that the owner wants it whatever the folder makes of it then.
+	anyway bool
 }
 
 // nexts is how a look finds what the folder gets from another device, or nothing.
@@ -116,7 +120,7 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 	if err != nil {
 		return err
 	}
-	if stay := look.passes(ctx, seen, taking.from, gift.state); stay != nil {
+	if stay := look.passes(ctx, seen, taking.from, gift); stay != nil {
 		return wrong(ctx, taking.from, stay)
 	}
 	gets, err := look.under(ctx, taking, gift)
@@ -172,27 +176,34 @@ func (look *Look) fits(ctx context.Context, seen *looked, from, next string) err
 		return err
 	}
 	if why != nil {
-		return stays(notice.Broken, from, strange+": "+why.Error())
+		return stays(from, strange+": "+why.Error())
 	}
 	keys, err := look.known(ctx, next)
 	if err == nil && len(keys) >= rights.Most {
 		err = rights.ErrMany
 	}
 	if err != nil {
-		return stays(notice.Broken, from, err.Error())
+		return stays(from, err.Error())
 	}
-	made, err := look.judged(ctx, seen, next)
+	made, err := look.soon(ctx, seen, from, next)
 	if judge.IsLater(err) {
-		return stays(notice.Unjudged, from, err.Error())
+		return &stayError{
+			ended: errors.Is(
+				err,
+				judge.ErrStopped,
+			),
+			notice: refused(notice.Unjudged, from, err.Error()),
+			why:    err.Error(),
+		}
 	}
 	if err != nil {
 		return err
 	}
 	if made.Wrong != "" {
-		return stays(notice.Broken, from, made.Wrong)
+		return stays(from, made.Wrong)
 	}
 	if made.Makes[look.Host] == "" {
-		return stays(notice.Broken, from, "it has no machine "+look.Host)
+		return stays(from, "it has no machine "+look.Host)
 	}
 
 	return nil
@@ -277,9 +288,13 @@ func (look *Look) joined(
 	return look.join(ctx, held, taking, pick)
 }
 
-// passes is fits, of what is not too much, and has no file in the place of one that is too large to
-// leave here: nothing reads that one, to join or to keep it.
-func (look *Look) passes(ctx context.Context, seen *looked, from, next string) error {
+// passes is fits, of what is not too much, and has no file in the place of one that stays here, as
+// it is too large or a build left it: nothing reads that one, to join or to keep it.
+func (look *Look) passes(ctx context.Context, seen *looked, from string, gift *gift) error {
+	if gift.anyway {
+		return nil
+	}
+	next := gift.state
 	if err := look.History.Weigh(ctx, next); err != nil {
 		return err
 	}
@@ -291,21 +306,34 @@ func (look *Look) passes(ctx context.Context, seen *looked, from, next string) e
 	if err != nil {
 		return err
 	}
-	for _, large := range stays.Large {
-		if slices.ContainsFunc(files, func(file string) bool {
-			return strings.HasPrefix(file+"/", large+"/") || strings.HasPrefix(large, file+"/")
-		}) {
-			return staysHere(from, large)
+	for _, one := range stays.Large {
+		if stands(files, one) {
+			return staysHere(from, one, "is too large for it. Move that one out of the folder")
+		}
+	}
+	for _, one := range stays.Links {
+		if stands(files, one) {
+			return staysHere(
+				from,
+				one,
+				"a build of Nix left. Once you need it no more, take it away",
+			)
 		}
 	}
 
 	return look.fits(ctx, seen, from, next)
 }
 
-// staysHere refuses a change with a file in the place of a large one of here.
-func staysHere(from, large string) error {
-	return stays(notice.Broken, from, "it has a file where "+named(large)+
-		" is, which is too large for it. Move that one out of the folder")
+// stands says whether one of some files has the place of another, or is in it, or around it.
+func stands(files []string, one string) bool {
+	return slices.ContainsFunc(files, func(file string) bool {
+		return strings.HasPrefix(file+"/", one+"/") || strings.HasPrefix(one, file+"/")
+	})
+}
+
+// staysHere refuses a change with a file in the place of one that no other device gets.
+func staysHere(from, file, why string) error {
+	return stays(from, "it has a file where "+named(file)+" is, which "+why)
 }
 
 // known is the key of each other device in a state, as a signature names it. Two with one
@@ -671,8 +699,8 @@ func refused(kind notice.Kind, from, why string) notice.Notice {
 	return notice.Notice{Kind: kind, Text: "A change of " + from + " is not taken yet: " + why}
 }
 
-func stays(kind notice.Kind, from, why string) error {
-	return &stayError{why: why, notice: refused(kind, from, why)}
+func stays(from, why string) error {
+	return &stayError{why: why, notice: refused(notice.Broken, from, why)}
 }
 
 // wrong is what the owner reads of a change that this program cannot work out: it is of the
@@ -686,5 +714,5 @@ func wrong(ctx context.Context, from string, err error) error {
 		return err
 	}
 
-	return stays(notice.Broken, from, err.Error())
+	return stays(from, err.Error())
 }

@@ -5,7 +5,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
-source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
 
 readonly ROOT_DIR=${MODULE_DIR%/*}
 
@@ -124,17 +123,24 @@ main() {
 
   local -r tag=monados-${version}
 
-  use_pinned 'gh^out' "path:${MODULE_DIR}"
-  local -r gh=${pinned}
+  local mise_bin
+  mise_bin=$(type -P mise) \
+    || die "${EX_UNAVAILABLE}" 'mise executable not found in PATH'
+  readonly mise_bin
+
+  local gh_bin
+  gh_bin=$("${mise_bin}" -C "${ROOT_DIR}" which gh) \
+    || die "${EX_UNAVAILABLE}" "gh is not pinned or not installed for: ${ROOT_DIR}"
+  readonly gh_bin
 
   cd -- "${ROOT_DIR}"
 
   local repository
-  repository=$("${gh}/bin/gh" repo view --json nameWithOwner --jq .nameWithOwner)
+  repository=$("${gh_bin}" repo view --json nameWithOwner --jq .nameWithOwner)
   readonly repository
 
   local published
-  published=$("${gh}/bin/gh" api --jq ".[].ref | select(. == \"refs/tags/${tag}\")" \
+  published=$("${gh_bin}" api --jq ".[].ref | select(. == \"refs/tags/${tag}\")" \
     "repos/${repository}/git/matching-refs/tags/${tag}")
   readonly published
 
@@ -142,23 +148,23 @@ main() {
     printf '%s exists already: the release is not made again.\n' "${tag}"
   else
     local made
-    made=$("${gh}/bin/gh" release create --target "${commit}" --title "${tag}" --generate-notes \
+    made=$("${gh_bin}" release create --target "${commit}" --title "${tag}" --generate-notes \
       --notes "To install a machine with this version: <https://github.com/${repository}/blob/${tag}/${STEPS}>." \
       -- "${tag}" 2>&1) \
-      || explain_refusal "${gh}/bin/gh" "${repository}" "${commit}" "${tag}" "${made}"
+      || explain_refusal "${gh_bin}" "${repository}" "${commit}" "${tag}" "${made}"
     readonly made
     printf '%s\n' "${made}"
   fi
 
   local immutable
-  immutable=$("${gh}/bin/gh" release view --json isImmutable --jq .isImmutable -- "${tag}") \
+  immutable=$("${gh_bin}" release view --json isImmutable --jq .isImmutable -- "${tag}") \
     || die "${EX_DATAERR}" "gh release view finds no release for the tag ${tag}, or GitHub did not answer: start monadOS Release again, and if it fails the same way, delete that tag, made with no release: set the ruleset all-tags to Disabled first, and to Active again after"
   readonly immutable
 
   [[ ${immutable} == true ]] \
     || die "${EX_CONFIG}" "${tag} is published, but not signed: turn on the immutable releases in the settings of ${repository}, and delete it"
 
-  move_channel "${gh}/bin/gh" "${repository}" "${commit}"
+  move_channel "${gh_bin}" "${repository}" "${commit}"
 }
 
 main "$@"
