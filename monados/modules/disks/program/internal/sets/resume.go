@@ -34,7 +34,7 @@ const (
 		"itself, and sudo journalctl --unit=%s says how it goes. If none runs, " + typing +
 		" goes on with it now"
 	unformatted = "the replace that gives %s its place stopped before the disk was formatted, " +
-		"and no start goes on with it: " + typing + " does"
+		"and no start goes on with it: " + typing + " does, unless a set used it since"
 	noReplace   = "no disk can be replaced now"
 	noRoomAlone = "%w: %w: " + typing + " mounts it, and says how to make room"
 	ofReplace   = ": it enters with its replace, as system says"

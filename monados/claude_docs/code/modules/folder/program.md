@@ -16,12 +16,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `internal/history/` | Git: `history.go` reads and copies states, `sign.go` signs, `visit.go` gives and takes, `sealed.go` packs; `history.md` |
 | `internal/{rights,arrival}/` | `claude_docs/code/modules/folder/joining.md` |
 | `internal/judge/` | which system each machine of a folder gets, by `nix eval`, and which one this machine keeps |
-| `internal/{device,data}/` | `devices/<name>.json`, `*.nix` |
+| `internal/{device,data}/` | `devices/<name>.json`; `host.nix`, `person.nix`, read by the flake `read.nix`, put in a copy for a moment: `pure-eval` takes no other place |
 | `internal/{tunnel,meet}/` | `claude_docs/code/modules/folder/meet.md`; `carry.md` |
 | `internal/notice/` | `notices.json`, for the owner, and `notices.txt` for a terminal: `?` for a letter that one obeys |
 | `internal/{command,place}/` | how a program runs, with no variable of the shell; a file put in place whole, and the hold |
 | `{cmd,internal}/restore/` | `claude_docs/code/modules/folder/restore.md` |
-| `internal/trial/` | for the tests: a folder, and an agent with a true key. On a disk they take 2.4 times as long |
+| `internal/trial/` | for the tests: a folder, and an agent with a true key. On a disk they take 2.4 times as long. The build runs them, with no `/var/lib`: `go test` alone is not enough |
 
 ## A look
 
@@ -37,7 +37,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 7. A private key in a commit by hand stops it, also one taken away since, and before the first change.
 8. A machine, a person or a device that is gone, or a device that comes, waits for a commit by hand, which says yes. After `git reset` only a
    commit on top of the last change given counts.
-9. Every machine must evaluate. Then it leaves when this machine keeps what the folder makes of it, when it changes nothing
+9. Every machine must evaluate, and each `host.nix` and `person.nix` read by itself, pure, with what it imports: a put-out asks them who enters.
+   Then it leaves when this machine keeps what the folder makes of it, when it changes nothing
    for this one, or when it is the first.
 10. It signs what it judged: `Tips`, read before the files, is the old value of both names; a commit typed meanwhile waits.
 11. It takes what the other devices gave: `claude_docs/code/modules/folder/joining.md`.

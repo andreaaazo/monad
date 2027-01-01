@@ -64,10 +64,11 @@ in
           enableNTS = true;
           extraFlags = [ ];
           lines = [
-            "pool any.time.nl iburst maxntsretry 10 maxsources 1 nts"
-            "pool nts.netnod.se iburst maxntsretry 10 maxsources 1 nts"
-            "pool ptbtime1.ptb.de iburst maxntsretry 10 maxsources 1 nts"
-            "pool time.cloudflare.com iburst maxntsretry 10 maxsources 1 nts"
+            "pool any.time.nl iburst maxdelay 1 maxntsretry 10 maxsources 1 maxunreach 1 nts"
+            "pool nts.netnod.se iburst maxdelay 1 maxntsretry 10 maxsources 1 maxunreach 1 nts"
+            "pool ptbtime1.ptb.de iburst maxdelay 1 maxntsretry 10 maxsources 1 maxunreach 1 nts"
+            "pool time.cloudflare.com iburst maxdelay 1 maxntsretry 10 maxsources 1 maxunreach 1 nts"
+            "maxdrift 500"
             "minsources 2"
             "nocerttimecheck 1"
             "nosystemcert"
@@ -102,7 +103,7 @@ in
         cloud = {
           enable = true;
           limit = -1;
-          threshold = 4;
+          threshold = 30;
         };
         server = atAStart;
         workstation = atAStart;

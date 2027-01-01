@@ -21,25 +21,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## What goes
 
-1. `devices/<name>.json`, and `hosts/<name>/`: the screen gives the `git restore` that brings that back.
-2. Its key in `sshKeys`: the one with its name, else the owner is asked, again after an empty answer.
-3. All in one signed change, by `Look.Tells` (`claude_docs/code/modules/folder/let-in.md`), after one yes. A stop after it waits for the change.
-
-- `person.nix` is read by `nix-instantiate`, with `pure-eval`, and written whole by `toPretty` of nixpkgs, whose `lib`, 2.3 MiB, ships: a
-  comment is lost, and the question says so.
-- It refuses this machine, a person of a server left with no key, what `Look.Tells` refuses.
-- Out wins (`claude_docs/code/modules/folder/joining.md`). `Look.Went` names the change that put it out, never a join that carries it.
-- Terminals say for a day who went out, by whose word (`came.md`).
+`goes.md`: the device, its machine and its key, in one signed change, after one yes.
 
 ## What the rest works on
 
 Then the owner agrees on one tree: `tree.md`. Each device gets it, and the secrets and the servers work on a copy of it. Nothing is opened, and
 no server is touched, before.
-
-## A folder with no history yet
-
-- The only PC is lost, and a new one has its folder from the stick: the look waits for a first visit, and names this command. The file of the
-  device goes last: after a cut the same word finds it. Then the history begins.
 
 ## The secrets
 
@@ -49,7 +36,8 @@ no server is touched, before.
 
 ## The servers
 
-`servers.md`: each is shut, updated and followed until it keeps a version without the key.
+`servers.md`: each is shut, updated and followed until it keeps a version without the key. The `sh` of the first runs there, by ssh:
+`test-programs` knows that the PATH of `monad-folder` has none.
 
 ## Open points
 

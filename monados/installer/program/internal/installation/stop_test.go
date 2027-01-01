@@ -207,19 +207,41 @@ func TestInstallErasesTheDisksOnlyAfterTheWholeWord(t *testing.T) {
 	}
 }
 
-func TestInstallNamesEveryDiskThatItErases(t *testing.T) {
+func TestAWorkstationSaysWhatEachDiskHoldsBeforeTheErase(t *testing.T) {
 	t.Parallel()
 
-	tried := install(t, hasTwoDisks)
-	asked := `
-Everything on these disks will be lost:
-  Fast, 1.0 TB, NVMe SSD, holds partitions
-    /dev/disk/by-id/nvme-Fast_1
-  Large, 2.1 TB, SSD, SATA port 2 of controller 00:17.0, holds partitions of a monadOS
-    /dev/disk/by-id/scsi-2
-Type erase to go on, anything else to stop: `
-	if tried.failure != nil || !slices.Contains(tried.human.said, asked) {
-		t.Errorf("Install() = %v, after %q, want %q", tried.failure, tried.human.said, asked)
+	const fast = "  Fast, 1.0 TB, NVMe SSD\n     /dev/disk/by-id/nvme-Fast_1\n" +
+		"     serial number: 1\n     holds now: "
+	for held, trial := range map[string]struct {
+		change func(tried *attempt)
+		beside string
+	}{
+		`ext4 "PHOTOS"`:      {change: holds(`"fstype": "ext4", "label": "PHOTOS"`)},
+		"locked files":       {change: holds(behindLUKS)},
+		"nothing recognized": {change: holds(`"fstype": null`)},
+		`btrfs "FAMILY"`: {
+			change: func(tried *attempt) {
+				holds(ofTheSet)(tried)
+				beside(t, ofTheSet, "")(tried)
+				chooseBoth(tried)
+			},
+			beside: "  Twin, 2.0 TB, SSD or hard disk\n     " + twinLink +
+				"\n     serial number: SDY\n     holds now: btrfs \"FAMILY\"\n",
+		},
+		"partitions of an unknown kind": {
+			change: hasTwoDisks,
+			beside: "  Large, 2.1 TB, SSD, SATA port 2 of controller 00:17.0\n" +
+				"     /dev/disk/by-id/scsi-2\n     holds now: a monadOS: \n",
+		},
+	} {
+		tried := install(t, trial.change)
+		asked := "\nEverything on these disks will be lost:\n" + fast + held + "\n" + trial.beside +
+			"Type erase to go on, anything else to stop: "
+		if tried.failure != nil || tried.lastQuestion() != asked {
+			t.Errorf(
+				"of %s, Install() = %v, and asks %q", held, tried.failure, tried.lastQuestion(),
+			)
+		}
 	}
 }
 

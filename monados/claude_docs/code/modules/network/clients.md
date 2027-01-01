@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The wired cards are the group 1 of the kernel, given by networkd to each card it configures as
   wired: a tunnel or a bridge stays in group 0.
 - With `wired` the Wi-Fi is off (`wifi.nix`): its default route would go to the main table, where
-  the whole Internet would then look near, also by the cable (trial, any card with such a route).
+  the whole Internet would look near, also by the cable (trial, any card with such a route).
 - The question is a lookup (`fib`) marked 1. A rule of networkd (`ip rule`, 32767) sends each
   packet without that mark to table 100, where the default route is; the question stops at the
   main table, where only the networks of the cards are.
@@ -39,12 +39,12 @@ Never locked out; each line is a step of the VM test.
 - Two cables in one network: in by each. So the question does not name the card: Linux looks at
   one route of a network, and the other cable would be silent.
 - One cable in any card, also moved while it runs, and two cables in two networks.
-- After forged "Packet Too Big" messages about the PC of the owner itself, IPv4 and IPv6.
+- After forged "Packet Too Big" messages about the owner's PC, IPv4 and IPv6.
 - After a switch that changes the firewall, and one from `anywhere` to `wired`; by IPv6
   within a second, when its routes come back (trial).
 - With the cable out: the console asks name and password.
-- With no router, so no address given: from a PC on the same cable, `ping ff02::1%<card>` shows
-  the server, and `ssh <person>@<fe80 address>%<card>` enters.
+- With no router, even at a start, within 60 seconds: from a PC on the same
+  cable, `ping ff02::1%<card>` shows the server, and `ssh <person>@<fe80 address>%<card>` enters.
 
 ## Who feigns an address of the house
 
