@@ -5,6 +5,7 @@
 {
   config,
   lib,
+  options,
   pkgs,
   ...
 }:
@@ -18,6 +19,16 @@ let
   };
 
   types = lib.unique (map (fileSystem: fileSystem.fsType) onDisks);
+
+  ofEachDisk = lib.groupBy (fileSystem: toString fileSystem.device) (
+    lib.filter (fileSystem: fileSystem.fsType == "btrfs") onDisks
+  );
+
+  disks = lib.optionals (!options.monad.disks.server.isDefined) (
+    map (held: lib.head (lib.naturalSort (map (each: each.mountPoint) held))) (
+      lib.attrValues ofEachDisk
+    )
+  );
 
   after = 30;
 
@@ -59,7 +70,8 @@ in
               "8"
               (lib.getExe greeting)
               (lib.concatStringsSep "," types)
-            ];
+            ]
+            ++ disks;
           };
           monad-health-silent = {
             order = order + 1;

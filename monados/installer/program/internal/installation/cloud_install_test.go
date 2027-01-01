@@ -48,7 +48,7 @@ func TestInstallCloudGoesFromTheQuestionsToTheRestart(t *testing.T) {
 	}
 
 	checkRuns(t, fake.ran, []string{
-		"server check", "lsblk", "udevadm", "nixos-facter", "nixfmt", "nix eval",
+		"server check", "lsblk", "udevadm", "nixos-facter", "nix eval",
 		"nix build", "nix build", "server give /format", "server begin",
 		"cat /run/monados-cloud/hosts/trial/key.pub",
 		"ssh-keygen -l -f /mnt/persist/keys/ssh_host_ed25519_key",
