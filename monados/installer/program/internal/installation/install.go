@@ -272,7 +272,7 @@ func (todo *job) confirm(ctx context.Context) error {
 		if findErr != nil {
 			return findErr
 		}
-		lines = append(lines, "  "+disk.String()+disk.Contents()+"\n    "+link+"\n")
+		lines = append(lines, disk.Told(disk.String()+"\n     "+link))
 	}
 
 	return todo.askErase(
