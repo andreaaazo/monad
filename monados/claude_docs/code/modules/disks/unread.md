@@ -23,8 +23,9 @@ Decision: ADR 0118.
 
 ## Who runs it
 
-- `join`, `replace` and `stick`: on the disk, before they claim it and before `wipefs` or `sfdisk`; on a leg that is
-  open and out of its array, before they look for its superblock.
+- `join`, `replace` and `stick`: on the disk, before they claim it and before `wipefs` or `sfdisk`; on each partition of a
+  disk cut in its format, before its `wipefs` is believed; on a leg that is open and out of its array, before they look
+  for its superblock.
 - Each disk of every layout, on every declared disk: a format, which writes one disk after
   the other, stops before the first when one does not read.
 - Then each hook before a choice of disko, on the place it writes: `isLuks` before `luksFormat`,

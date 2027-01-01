@@ -13,9 +13,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Context
 
-ADR 0253 gives each leg, the part of an array on one disk, a journal of 8 MiB. Two of its lines change here: an array
-refuses a leg with a larger journal; so the size waits for the user before the first server. A real hard disk as partner
-may want more: the simulated one writes a large file at 0.57 of the speed with 64 MiB, and counts no seeks.
+ADR 0253 gives each leg, the part of an array on one disk, a journal of 8 MiB, and 32 to the fast data on a hard disk. A
+leg with a larger journal is smaller, and its array refuses it. And a real hard disk may want yet another size: the
+simulated one counts no seeks.
 
 ## Drivers
 
@@ -28,14 +28,14 @@ may want more: the simulated one writes a large file at 0.57 of the speed with 6
 | Option | 1 | 2 | 3 |
 | --- | --- | --- | --- |
 | Status quo: the array fills its legs | btrfs, LUKS, then the array made smaller by hand; out of order it cuts the data (not tried) | 8 MiB a leg | nothing |
-| **64 MiB left in each leg** | one leg at a time, by hand, server on | the same; a leg given 64 takes the role past 256 from three disks, one given 32 from seven (computed) | one function at the format, 64 MiB of each array |
-| 32 MiB of journal now, for a hard disk as partner | up to 32 | past 256 from seven disks (computed) | a size for each kind |
+| **64 MiB left in each leg** | one leg at a time, by hand, server on | the same; a leg given 64 takes the role past 256 from three disks (computed) | one function at the format, 64 MiB of each array |
+| 24 MiB left, what 32 needs | never past 32 | the same | the same function |
 
 ## Decision
 
-- Chosen: 64 MiB left, and 8 MiB of journal on every leg, as 0253.
-- Why it wins: 1. A larger journal on the partner's leg gives the speed back: 0.89 with 32, 1.00 with 64 (run
-  53160985859, six runs). It loses on 3, for a few lines.
+- Chosen: 64 MiB left.
+- Why it wins: 1. The partner's leg on a hard disk writes a large file at 0.89 of today with 32 MiB, and at 1.00 with 64
+  (run 53160985859, six runs). It loses on 3, for a few lines.
 - Details: `claude_docs/code/modules/disks/format.md`.
 
 ## Rejected
@@ -43,7 +43,7 @@ may want more: the simulated one writes a large file at 0.57 of the speed with 6
 | Option | Loses on | Evidence | Would win if |
 | --- | --- | --- | --- |
 | Status quo | 1 | three layers to shrink, in order | – |
-| 32 now | 2 | past 256 MiB from seven disks; its speed under the 0.90 set before | a real hard disk loses more than the model |
+| 24 | 1 | a real hard disk could ask for more, and not have it | 40 MiB of an array mattered |
 
 ## Risks
 
@@ -64,8 +64,8 @@ may want more: the simulated one writes a large file at 0.57 of the speed with 6
 
 ## Consequences
 
-- No confirmation of the size is waited for before the first server.
-- A replaced partner takes 8 MiB again.
+- No confirmation of the sizes is waited for before the first server.
+- A disk that replaces one takes the size of 0253 again.
 
 ## Revisit when
 

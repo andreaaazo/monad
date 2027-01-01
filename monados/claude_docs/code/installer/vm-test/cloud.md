@@ -26,17 +26,18 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 - The real `cloud` runs on the PC, in the folder that the guide's first commands make: the test adds person and PC,
   puts the path of the code in place of GitHub. The PC has no other network. It builds by `installer/iso/closure.nix`.
   An impostor first: it answers with another identity, `reach` stops, nobody logged in. Then another
-  name typed, and nothing is sent. The command it prints enters.
+  name typed, and nothing is sent.
 - The system in memory runs whole, sees the disk and does not mount it, and has 1 GiB left. ssh accepts its new identity
   alone; it refuses the panel's key and offers no password; a port that listens, but for SSH's, does not answer.
 - The power goes: that Linux comes back whole.
-- The commands of `installer/README.md`, word for word, on a terminal of the PC, the key, with a name of its own, in an agent. The cable of the PC comes out in the copy: the command says that the disk is lost, and, typed again, waits
+- The commands of `installer/README.md` on a terminal of the PC, the key, with a name of its own, in an agent. The cable of the PC comes out in the copy: the command says that the disk is lost, and, typed again, waits
   for a first run that holds the lock, then ends in "Done".
 - From the memory to the lost key a false router speaks beside the PC (`answer_falsely`): `reach` asks for IPv4
   alone, and the server takes its address only when told to (`hear_the_router`).
-- The server restarts by itself. On a machine with its disk, the panel's still attached, the last passphrase
-  opens it. `ssh` shows the identity that the PC had said. The second key enters alone. The disk has one passphrase; the
-  panel's key and script do nothing; no secret is on the two disks, in the log, or in the store of the PC.
+- The server restarts. On a machine with its disk, the panel's still attached, the last passphrase
+  opens it. `ssh` shows the identity that the PC had said. The second key enters alone. The disk has one passphrase, the
+  header that `SEAL` states and two copies of its metadata; the panel's key and script do nothing; no secret, private
+  key of the server or word of a file there is on the two disks, in the log, or in the store of the PC.
 - It mounts the Nix store of the PC, so a `kexec` that is not static would start here: `size-test.nix` sees that.
 - From `cloud reach` to "Done", cut included, 30 minutes at most (spec): no slow network.
 
@@ -62,7 +63,3 @@ reads. Under test: `claude_docs/code/installer/memory.md`, `program/internal/ins
 - The memory refuses the lost key. After `cloud mend` the same passphrase opens the server. The new key and password
   serve; the lost one is refused, even after `nh os rollback`, which finds no version from before.
 - The PC cannot build an image in memory: `cloud.nix` builds one for each key.
-
-## Open points
-
-- The update and the lost key, in a row: only in CI.

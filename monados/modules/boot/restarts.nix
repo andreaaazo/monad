@@ -33,7 +33,9 @@ in
       serviceConfig = {
         Type = "exec";
         ExecStart = "${
-          lib.getExe' (pkgs.callPackage ./program { }) "monad-boot"
+          lib.getExe' (pkgs.callPackage ./program {
+            programs = [ "monad-boot" ];
+          }) "monad-boot"
         } restarts";
         RemainAfterExit = true;
         CapabilityBoundingSet = "";

@@ -22,14 +22,18 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 JOURNAL = "journal_sectors:16072"
+ON_A_HARD_DISK = "integrity-fast-1"
 READ_INLINE = "no_read_workqueue"
 
 
 def light(machine: QemuMachine) -> None:
     legs = machine.succeed("dmsetup table --target integrity").splitlines()
-    heavy = [leg for leg in legs if JOURNAL not in leg]
-    if not legs or heavy:
-        message = f"each leg has a journal of 8 MiB, but {heavy} of {legs}"
+    larger = [leg.partition(":")[0] for leg in legs if JOURNAL not in leg]
+    if larger != [ON_A_HARD_DISK]:
+        message = (
+            "each leg has a journal of 8 MiB, but the fast data on the hard"
+            f" disk: {larger} of {legs}"
+        )
         raise AssertionError(message)
     inline = sorted(
         line.partition(":")[0]

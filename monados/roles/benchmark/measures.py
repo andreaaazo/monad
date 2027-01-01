@@ -43,6 +43,7 @@ SECTORS = 2048
 
 PROCESSOR_LIMIT = 1
 PROCESSOR_LEAST = 0.2
+PROCESSOR_SLOW = 0.5
 MEMORY_LIMIT = 105
 ANY_MACHINE_LIMIT = 256
 ZRAM_TABLES = 19.2 / 4096
@@ -285,6 +286,13 @@ def past_limits(
         past.append(
             f"at rest the processor works {worked.median(OURS):.2f}% of one"
             f" core, and {worked.median(PLAIN):.2f}% on plain NixOS"
+        )
+    if past and worked.median(PLAIN) > PROCESSOR_SLOW:
+        past.insert(
+            0,
+            f"plain NixOS itself works {worked.median(PLAIN):.2f}% of one core,"
+            f" past {PROCESSOR_SLOW}%: this runner is too slow to judge the"
+            " processor, run the job again",
         )
     beyond = used.median(OURS) - used.median(PLAIN)
     if beyond - journals > MEMORY_LIMIT:

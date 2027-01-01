@@ -102,7 +102,7 @@ let
           exit 1
         }
       else
-        ${integritysetup} ${formatting held} --progress-json --progress-frequency 30 > >(${lib.getExe pkgs.jq} --raw-output --unbuffered '${progress}')
+        ${integritysetup} ${formatting set disk} --progress-json --progress-frequency 30 > >(${lib.getExe pkgs.jq} --raw-output --unbuffered '${progress}')
         ${open set disk}
       fi
     '';

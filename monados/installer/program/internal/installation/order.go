@@ -184,7 +184,7 @@ func (todo *job) findPlace(ctx context.Context) error {
 func tellPlaces(disks []machine.Disk) string {
 	told := make([]string, 0, len(disks))
 	for _, disk := range disks {
-		told = append(told, tell(disk.String()+"\n     place: "+disk.Link(), &disk))
+		told = append(told, disk.Told(disk.String()+"\n     place: "+disk.Link()))
 	}
 
 	return strings.Join(told, "")

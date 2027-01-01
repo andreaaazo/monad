@@ -28,7 +28,7 @@ How disko makes the layout of `claude_docs/code/modules/disks/server.md`.
   `format` with `--journal-size 64M`, `open`, then the line that `monad-disks` prints for a leg with no superblock
   (`byHand`, `return.go`); once copied, restart `monad-disks-return`, which writes the roll. `disks-partner` does it.
   - Until the copy ends the data have one disk. A restart before the add leaves them closed, and says so.
-  - It costs 57 MiB of memory. A disk that replaces this one takes 8 MiB again.
+  - It costs 33 MiB of memory. A disk that replaces this one takes 32 MiB again.
   - Not for `md_system`: a spare takes the place of a leg that leaves.
 - LUKS over md decrypts a read with no queue of its own (`--perf-no_read_workqueue`), but on an `ssd`, which has none already:
   dm-integrity answers from a worker, and a second queue only makes a small read wait (benchmark). With AES alone: nothing
