@@ -90,6 +90,7 @@
           inherit (pieces tests.boot-server) boot-each-disk boot-halves;
           boot-parts = slice ../modules/boot/vm-test/parts.nix;
           boot-server = slice ../modules/boot/vm-test/server.nix;
+          clock = slice ../modules/network/vm-test/clock.nix;
           cloud-bios = cloud true;
           inherit (pieces tests.cloud-bios) cloud-mended;
           cloud-uefi = cloud false;
