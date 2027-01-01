@@ -59,15 +59,18 @@ DISKS = {
     "NAME": f"{UUID} vfat",
 }
 LSBLK = """#!/usr/bin/env bash
+shopt -s extglob
 case $* in
   "--noheadings --nodeps --output UUID,FSTYPE /dev/c")
     [[ -n ${NAME} ]] && echo "${NAME}"
     ;;
-  "--noheadings --inverse --list --output PATH,TYPE /dev/"[a-d])
+  "--noheadings --inverse --list --output PATH,TYPE /dev/"@([a-d]|loop0|zram1))
     echo "${!#} part"
     case ${!#} in
       /dev/a | /dev/d) printf '/dev/first disk\n/dev/second disk\n' ;;
       /dev/b) echo "/dev/third disk" ;;
+      /dev/loop0) echo "/dev/loop0 loop" ;;
+      /dev/zram1) echo "/dev/zram1 disk" ;;
       *) echo "/dev/usb disk" ;;
     esac
     ;;
@@ -434,6 +437,8 @@ class CopyTest(Copying):
         for name, source, status, why in (
             ("STICK", "tmpfs tmpfs", 73, "on a disk of this PC, or in its"),
             ("STICK", "/dev/d vfat", 73, "on a disk of this PC, or in its"),
+            ("STICK", "/dev/zram1 vfat", 73, "on a disk of this PC, or in its"),
+            ("STICK", "/dev/loop0 vfat", 69, "no disk is below /dev/loop0"),
             ("STICK", "/dev/e vfat", 69, "lsblk, of util-linux, does not tell"),
             ("STICK", DISKS["OWN"], 73, "on a disk of this PC, or in its"),
             ("STICK", DISKS["ROOT"], 73, "on a disk of this PC, or in its"),

@@ -49,9 +49,10 @@ FINDMNT = """#!/usr/bin/env bash
 [[ $* == "--noheadings --nofsroot --output SOURCE,FSTYPE --target "* ]] ||
   exit 9
 case ${!#} in
-  */stick/ | */folder-of-keys/) echo "${STICK}" ;;
-  *) echo "${PC}" ;;
+  */stick/ | */folder-of-keys/) found=${STICK} ;;
+  *) found=${PC} ;;
 esac
+[[ -n ${found} ]] && echo "${found}"
 """
 LSBLK = """#!/usr/bin/env bash
 case $* in
@@ -61,6 +62,9 @@ case $* in
       case ${part} in
         /dev/a | /dev/b) printf '/dev/first disk\n/dev/second disk\n' ;;
         /dev/c) echo "/dev/usb disk" ;;
+        /dev/n) echo "/dev/nameless disk" ;;
+        /dev/loop0) echo "/dev/loop0 loop" ;;
+        /dev/ram0 | /dev/zram1) echo "${part} disk" ;;
         *) exit 1 ;;
       esac
     done
@@ -446,9 +450,16 @@ class OwnerTest(SecretsTest):
             ("STICK", DISKS["PC"], 73, "both copies are on one disk"),
             ("STICK", "/dev/b vfat", 73, "both copies are on one disk"),
             ("PC", "/dev/a:/dev/c bcachefs", 73, "both copies are on one"),
+            ("STICK", "udev devtmpfs", 73, "a copy in the memory of this PC"),
+            ("STICK", "a ramfs", 73, "a copy in the memory of this PC"),
             ("STICK", "tmpfs tmpfs", 73, "a copy in the memory of this PC"),
             ("PC", "overlay overlay", 73, "a copy in the memory of this PC"),
-            ("STICK", "/dev/x vfat", 69, "lsblk, of util-linux, does not"),
+            ("STICK", "/dev/ram0 ext4", 73, "a copy in the memory of this PC"),
+            ("PC", "/dev/zram1 ext4", 73, "a copy in the memory of this PC"),
+            ("STICK", "/dev/loop0 ext4", 69, "no disk is below /dev/loop0"),
+            ("STICK", "/home/me/.keys fuse.gocryptfs", 69, "another name"),
+            ("STICK", "/dev/x vfat", 69, "does not tell which disk holds"),
+            ("STICK", "/dev/n vfat", 69, "lsblk, of util-linux, does not name"),
             ("STICK", "", 69, "findmnt, of util-linux, does not tell"),
         ):
             with (
@@ -462,11 +473,20 @@ class OwnerTest(SecretsTest):
                 self.assertIn(why, said)
                 self.assertNotIn("nter passphrase", said)
                 self.assertEqual(self.files_beside(), before)
-        pool = {"PC": "rpool/home zfs", "STICK": "rpool/keys zfs"}
-        with mock.patch.dict(os.environ, pool):
-            ended, said = self.folder.owner(*self.copies, answers=(TYPED,) * 3)
-            self.assertEqual(ended, 73, said)
-            self.assertIn("both copies are on one disk", said)
+        for first, second in (
+            ("rpool/home zfs", "rpool/keys zfs"),
+            ("nas:/home nfs4", "nas:/keys nfs4"),
+            ("//nas/home cifs", "//nas/keys cifs"),
+        ):
+            with (
+                self.subTest(first, second=second),
+                mock.patch.dict(os.environ, {"PC": first, "STICK": second}),
+            ):
+                ended, said = self.folder.owner(
+                    *self.copies, answers=(TYPED,) * 3
+                )
+                self.assertEqual(ended, 73, said)
+                self.assertIn("both copies are on one disk", said)
 
     def test_two_copies_named_from_the_folder_land_beside_it(self) -> None:
         elsewhere = self.work / "elsewhere"

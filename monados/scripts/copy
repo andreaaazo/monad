@@ -140,7 +140,7 @@ find_stick() {
   local place
   for place in "${here}" /; do
     find_shared "${place}" "${of_stick[@]}"
-    [[ ${partition} == /dev/* && -z ${shared} ]] \
+    [[ ${partition} == /dev/* && ${#of_stick[@]} -gt 0 && -z ${shared} ]] \
       || die "${EX_CANTCREAT}" "this place is on a disk of this PC, or in its memory: mount the stick, and name the folder where it is, not ${named}"
   done
 }

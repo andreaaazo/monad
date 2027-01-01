@@ -60,7 +60,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   data key. Both show the end of each key to add, to compare
   with its machine's before the passphrase (the user decided).
 - sops, which reads keys from the home too, starts with no variable but `SOPS_AGE_KEY`.
-- `owner` proves the passphrase, and never overwrites. Its copies go on two disks, none in memory, and are read there
+- `owner` proves the passphrase, and never overwrites. Its copies go on two disks, none in memory, read there
   (`claude_docs/code/scripts/copy.md`): age opens the first, `cmp` compares the second. It publishes with
   `mv --no-clobber`: `ln` fails on a USB stick's FAT (Linux 7.0, `fs/fat/namei_vfat.c`).
 - The pinned coreutils' `sync` stops on a failed write; uutils' does not (trial).

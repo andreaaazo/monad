@@ -29,18 +29,13 @@ settle() {
     || die 73 "it cannot be read back from ${place}: ${file}"
 }
 
-source=''
-disks=()
-shared=''
-
 find_disks() {
   local -r place=${1}
-  local found kind path
+  local found kind path known=''
 
   found=$(findmnt --noheadings --nofsroot --output SOURCE,FSTYPE --target "${place}") \
     || die 69 "findmnt, of util-linux, does not tell the disk of: ${place}"
   read -r source kind <<<"${found##*$'\n'}"
-  [[ -n ${kind} ]] || die 69 "findmnt, of util-linux, does not tell the disk of: ${place}"
 
   disks=()
   if [[ ${source} == /dev/* ]]; then
@@ -49,11 +44,18 @@ find_disks() {
     found=$(lsblk --noheadings --inverse --list --output PATH,TYPE "${parts[@]}") \
       || die 69 "lsblk, of util-linux, does not tell which disk holds: ${source}"
     while read -r path kind; do
-      [[ ${kind} != disk ]] || disks+=("${path}")
+      [[ ${kind} == disk ]] || continue
+      known=${path}
+      [[ ${path} == /dev/?(z)ram+([0-9]) ]] || disks+=("${path}")
     done <<<"${found}"
-    ((${#disks[@]} > 0)) || disks=("${parts[@]}")
-  elif [[ ${kind} != @(overlay|ramfs|rootfs|squashfs|tmpfs) ]]; then
-    disks=("${source%%/*}")
+    [[ -n ${known} ]] || die 69 "no disk is below ${source}, which holds ${place}: a file mounted as one is on a disk that it does not tell"
+  elif [[ ${source} == //* ]]; then
+    found=${source#//}
+    disks=("${found%%/*}")
+  elif [[ ${source} == /* ]]; then
+    die 69 "${place} is the folder ${source} under another name, on a disk that it does not tell"
+  elif [[ ${kind} != @(devtmpfs|overlay|ramfs|tmpfs) ]]; then
+    disks=("${source%%[:/]*}")
   fi
 }
 
