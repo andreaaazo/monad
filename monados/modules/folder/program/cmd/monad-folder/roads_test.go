@@ -570,6 +570,52 @@ func TestALookThatSignsMeanwhileChangesNothing(t *testing.T) {
 	}
 }
 
+// TestAQuestionWaitsForItsOwner is a list that the owner reads for hours, while a file grows in the
+// folder until the history is full and clears what nothing names: the tree that they read stays,
+// and
+// goes with their yes.
+//
+//nolint:paralleltest // It sets PATH.
+func TestAQuestionWaitsForItsOwner(t *testing.T) {
+	one := theft(t, nil, nil)
+	object := func(name string) string {
+		return filepath.Join(one.desk.State, "history", "objects", name[:2], name[2:])
+	}
+	part, tree := "", ""
+	var printed bytes.Buffer
+	one.given.names = []string{"lap"}
+	err := one.given.expels(t.Context(), bufio.NewReaderSize(&typist{
+		first: func() {
+			tree = one.desk.Git("rev-parse", "refs/monad/offered^{tree}")
+			for _, words := range []string{"a part\n", "another\n"} {
+				one.desk.Write("download", words)
+				if err := run(t.Context(), []string{one.given.file, "look"}); err != nil {
+					t.Error(err)
+				}
+				if part != "" {
+					continue
+				}
+				part = one.desk.Git("hash-object", "download")
+				err := errors.Join(os.Chmod(object(part), 0o600), os.Truncate(object(part), 1<<30))
+				if err != nil {
+					t.Error(err)
+				}
+				one.desk.Rests()
+			}
+			one.desk.Delete("download")
+		}, lines: []string{yes, "2026-12-30", "", yes},
+	}, 16), &printed)
+	if _, gone := os.Lstat(object(part)); !errors.Is(gone, os.ErrNotExist) {
+		t.Fatalf("no look cleared the history: the test tries nothing: %v", gone)
+	}
+	if err != nil || one.desk.Git("rev-parse", given+"^{tree}") != tree {
+		t.Fatalf("it says %s: %v", printed.String(), err)
+	}
+	if left := one.desk.Git("for-each-ref", "refs/monad/offered"); left != "" {
+		t.Errorf("once it is given it keeps its name: %s", left)
+	}
+}
+
 // TestWhatIsClosedStaysClosed is an owner who stops at the key of the second person: the secrets of
 // the first are closed on each device.
 //

@@ -424,7 +424,7 @@ func (history *History) release(
 
 // remade is what was made again and is still there: Git clears what nothing names, in time.
 func (history *History) remade(ctx context.Context) (*kept, error) {
-	kept := &kept{file: filepath.Join(history.place, "remade"), made: make(map[string]string)}
+	kept := &kept{file: filepath.Join(history.place, again), made: make(map[string]string)}
 	made, err := pairs(kept.file)
 	if err != nil || len(made) == 0 {
 		return kept, err
