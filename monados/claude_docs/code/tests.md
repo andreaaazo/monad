@@ -57,10 +57,9 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 - A Python test finds in PATH only the `TOOLS` of `flake.lock`, the machine's mise and `nix` (ADR 0182).
 - `../scripts/ci/test_install_mise.py` runs twice, once with the machine's curl,
   `MACHINE_CURL`: before 8.16.0 red in CI, skipped on a PC.
-- CI runs it as three jobs, `test:unit:{builds,nix,python}` (ADR 0249).
+- CI: three jobs, `test:unit:{builds,nix,python}` (ADR 0249).
 - The Go tests of a program run shuffled, in its `test-*` build, with the Go that
-  compiles it. By hand, with mise's
-  Go: `../tools/checks/scripts/go/test <folder>`.
+  compiles it. By hand: `../tools/checks/scripts/go/test <folder>`.
 - One that runs Git drops each `GIT_*` and sets `GIT_CONFIG_GLOBAL`,
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore`.
 - `scripts/secrets/`'s types into its own terminal (ADR 0050).
@@ -75,7 +74,7 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 - A refusal: by message. No test of what NixOS does, nor of a setting word for word, unless an
   owner's decision breaks in silence (the user decided).
 - Rejected: `lib.runTests`; a saved layout; coverage.
-- The machine: those of `tests/`, never `hosts/` or `people/`.
+- The machine: those of `tests/`, never `hosts/` or `people/`; what roles share, on each (`onEachRole`).
 - No `virtualisation` in the report is neither real, `none`, nor virtual, `kvm` (the user
   decided).
 - `evaluate` returns the toplevel's `type`: assertions only.
