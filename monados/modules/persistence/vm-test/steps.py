@@ -3,13 +3,19 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
+from statistics import median
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
+A_SECOND = 0.9
 ACTIVATED = (
     "journalctl --boot --unit=initrd-nixos-activation.service --output=cat"
+)
+BEGUN = (
+    "journalctl --boot={} --output=short-monotonic"
+    r" --grep='Mounting /sysroot/(run|etc)\.\.\.'"
 )
 CLOSED = "root:root 700"
 COLLECTING = "systemctl list-units --no-legend 'systemd-coredump@*' | grep ."
@@ -20,7 +26,15 @@ CRASHES = (
     r" 'token-in-the-[a-z]+|\(\S+\) of user [0-9]+ terminated.*/[A-Z]+'"
 )
 FAILED = 4
+HELD = 0.3
+HOLDS = 5
 IDENTITY = "cat /etc/machine-id"
+IN_A_ROW = (
+    "for each in {1..8}; do"
+    " mount --mkdir --types tmpfs trial /run/trial/$each; sleep 0.02; done;"
+    " begun=$EPOCHREALTIME; systemd-mount --quiet --tmpfs /run/trial/held;"
+    " echo $begun $EPOCHREALTIME; umount /run/trial/*"
+)
 INSTALLED = "nixos-enter --root {} --system {} --command true 2>&1"
 MEMORIES = "find / /var/lib/systemd/coredump -maxdepth 1 -type f -name '*core*'"
 SWITCH = "/run/current-system/bin/switch-to-configuration test"
@@ -39,6 +53,30 @@ def expect_home_of(machine: QemuMachine, person: str, when: str) -> None:
         if owner != person:
             message = f"{path} belongs to {owner} {when}, not to {person}"
             raise AssertionError(message)
+
+
+def expect_no_wait_in_the_initrd(machine: QemuMachine, *boots: int) -> None:
+    waits = []
+    for boot in boots:
+        said = machine.succeed(BEGUN.format(boot))
+        before, after = re.findall(r"(?m)^\[ *([\d.]+)\]", said)
+        waits.append(float(after) - float(before))
+    if min(waits) > A_SECOND:
+        message = f"the initrd waits between two mounts: {waits} seconds"
+        raise AssertionError(message)
+
+
+def expect_mounts_held_back_in_the_running_system(machine: QemuMachine) -> None:
+    waits = []
+    for _ in range(HOLDS):
+        before, after = map(float, machine.succeed(IN_A_ROW).split())
+        waits.append(after - before)
+    if median(waits) < HELD:
+        message = (
+            "the running system holds no mount back after eight in a row,"
+            f" {waits} seconds: what the initrd sets reached it"
+        )
+        raise AssertionError(message)
 
 
 def expect_folders(machine: QemuMachine, owners: dict[str, str]) -> None:
@@ -122,6 +160,14 @@ def expect_after_a_reboot(machine: QemuMachine, *directories: str) -> None:
         raise AssertionError(message)
 
 
+def expect_after_the_last_reboot(machine: QemuMachine, person: str) -> None:
+    machine.shutdown()
+    start(machine)
+    expect_home_of(machine, person, "after the last reboot")
+    machine.succeed(f"test -e /home/{person}/.local/state/kept")
+    expect_no_wait_in_the_initrd(machine, 0, -1, -2)
+
+
 def expect_a_missing_folder_to_be_named(
     machine: QemuMachine, folder: str
 ) -> None:
@@ -137,6 +183,7 @@ def main(
     machine: QemuMachine, directory: str, person: str, private: str
 ) -> None:
     start(machine)
+    expect_mounts_held_back_in_the_running_system(machine)
     expect_home_of(machine, person, "at the first boot")
     said = machine.succeed(ACTIVATED)
     if "running activation script" not in said:
@@ -184,9 +231,6 @@ def main(
         expect_folders(machine, closed)
 
     expect_a_missing_folder_to_be_named(machine, f"{home}/.local/state")
-    machine.shutdown()
-    start(machine)
-    expect_home_of(machine, person, "after the last reboot")
-    machine.succeed(f"test -e {home}/.local/state/kept")
+    expect_after_the_last_reboot(machine, person)
 
     expect_an_installation(machine, directory)

@@ -766,6 +766,10 @@ of [Update a Server](../README.md#update-a-server).
    sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old
    ```
 
+   The first names the disks that start only this version. One that it leaves out follows once the server starts with it,
+   unless `systemctl --failed` names its `monad-boot-align`. Any other disk that was ever in the server may still let the
+   lost key in: never start the server from it.
+
 10. Leave, and take the key off the computer:
 
     ```bash

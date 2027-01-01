@@ -19,13 +19,16 @@ from steps import (
     BOOT,
     BUILD,
     CHECKS,
+    DATUM,
     DEVICE,
     DONE,
     ENDED,
     LAST,
     NOTHING,
     QUESTION,
+    READS_KEYS,
     SERIAL_LOGIN,
+    TYPED,
     answer,
     choose,
     differ,
@@ -35,11 +38,13 @@ from steps import (
     hear,
     interview,
     keep_passphrase,
+    keys_in,
     launch,
     read_console,
     read_run,
     reply,
     running,
+    search,
     serve,
     stops,
     switch,
@@ -103,6 +108,11 @@ SERVED = {
     CHECKS["log"]: "root 600",
     CHECKS["repository"]: "alice 700",
 }
+
+LEAVES_A_FILE = (
+    f"echo {TYPED} | sudo --stdin --prompt= sh -c"
+    f" 'echo {DATUM} | tee /persist/fast/datum >/persist/datum && sync'"
+)
 
 ALIGNED = (
     f'timeout {COPIED} sh -c \'while systemctl is-active "monad-boot-align-*";'
@@ -375,10 +385,15 @@ def install_servers(
     alone = {"disks": pair["disks"][:1], "partner": None}
     differ(disks_of(machine, "least"), pair | alone)
     differ(disks_of(machine, "pair"), pair)
-    check_pair(machine, install_pair(machine))
+    passphrase = install_pair(machine)
+    check_pair(machine, passphrase)
+    keys = keys_in(machine.succeed(f"{READS_KEYS} /mnt/persist/keys"))
     machine.shutdown()
     installed = make_server(machine, create_machine, paths)
-    enter_server(machine, installed, paths, SERVED, follow_last_screen)
+    served = SERVED | {LEAVES_A_FILE: ""}
+    enter_server(machine, installed, paths, served, follow_last_screen)
+    images = (machine.state_dir / name for name in sizes if name != "stick")
+    search(images, (DATUM, passphrase, *keys))
 
 
 def install_by_bios(

@@ -78,7 +78,7 @@ Three speeds, so each new test has its place (the user decided):
   back, security fixes included, until "Re-run failed jobs".
 - A run that started always ends, and of the merges that come meanwhile only the last one
   waits (the user decided): stopping a run at each merge could leave no commit green. A
-  run takes 46-85 minutes.
+  run takes 50-110 minutes.
 - VM (hosts) and VM (slices) run through `../scripts/ci/raise-open-files 524288`, with
   `sudo`: `virtiofsd` keeps open every file of the store it has read, more than the 65536
   of a runner: 185,000 when `installer-workstation` checks its stick (`find` on what it
@@ -101,13 +101,14 @@ Three speeds, so each new test has its place (the user decided):
 - Rejected: the jobs of the release inside monadOS; `release-please` or
   `semantic-release`, for a program others depend on.
 - It runs on Sunday at 20:17 and on Monday at 08:17, Europe/Zurich, and by hand: the
-  schedule of GitHub drops runs. Monday chooses as Sunday does.
+  schedule of GitHub drops runs. Monday chooses as Sunday.
 - Choose, only on `main` of `andreaaazo/monad`, runs `scripts/release/choose`: the last
   commit of `main` green in both CI and monadOS, among their last 200 runs of a push, whose
   `Speed judged` passed, or `Speed past the common limits` with no `disks-server` red
   since (ADRs 0153, 0160).
 - Only of a push: `--branch main` also takes the pull request of a fork's `main` (trial),
   and nothing after `choose` would stop its release.
+- It asks three times what GitHub does not answer.
 - A commit red, running or not tested does not keep back the one before. When `stable` is
   there, Publish is skipped; when no commit is green, or each one after `stable` waits for
   its speed, Choose fails: known within a week.
@@ -121,15 +122,15 @@ Three speeds, so each new test has its place (the user decided):
   "Re-run failed jobs" proves it, for 30 days.
 - `tools/maps` compares its trigger, jobs, keys, step and environment with what they must
   be, Choose and Publish whole, started only by the schedule or by hand.
-- One release at a time, by the concurrency group of the workflow; a merge meanwhile
-  changes nothing, since the commit is already chosen.
+- One release at a time, by the concurrency group of the workflow: a merge
+  changes nothing.
 - Publish checks out the chosen commit, and runs `task release:publish` with the token of
   `monad-release`, from its environment.
 - `release:publish` does not ask whether the commit is green: only `choose` does before the
   release, and the ruleset `stable-branch` before `stable` moves.
-- It creates the release with the `gh` of the pinned nixpkgs, in one call, since it holds
-  no file (pinned source, `create.go`). The tag is named after the date in UTC and the
-  commit: `monados-20261214.7e15659d58b2`.
+- It creates the release in one call, with no file (pinned source, `create.go`), by the `gh` of the
+  root `mise.toml`: no Nix beside the key. The tag is named after the date in
+  UTC and the commit: `monados-20261214.7e15659d58b2`.
 - When that tag exists, the release is not made again, and only `stable` moves. A tag with
   no release fails, as when GitHub does not answer: start again before deleting anything.
 - Without Workflows write, GitHub answers 403 to a commit with a workflow `main` no longer
@@ -149,7 +150,7 @@ Three speeds, so each new test has its place (the user decided):
 - GitHub writes what changed since the last release (`--generate-notes`), below our link
   to `installer/README.md` at the tag (ADR 0067). No test holds that the page is there.
 - `../.github/release.yml` leaves out the pull requests of `monad-bench[bot]` and those of
-  armorer, which no machine gets (52 lines of 190 on 2026-12-29), and groups
+  armorer, which no machine gets, and groups
   the others by type: one category for each type of commitlint (the user decided, one for
   each type), then `dependencies`, chores without that label, and "Other changes".
 - GitHub groups by labels, which Labels sets

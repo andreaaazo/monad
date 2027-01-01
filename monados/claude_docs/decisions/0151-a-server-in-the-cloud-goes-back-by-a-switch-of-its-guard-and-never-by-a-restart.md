@@ -42,7 +42,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - In a trial the minutes count once a disk of LUKS is open. With no system by their end, it restarts:
   nothing runs that a switch could mend.
 - It wins on drivers 1 and 2, and loses on 3.
-- Details: `claude_docs/code/modules/boot/way-back.md`.
+- Details: `claude_docs/code/modules/boot/way-back.md`, which narrows that version to the last that also ran, and
+  that the guard did not leave.
 
 ## Rejected
 

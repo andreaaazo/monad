@@ -855,6 +855,109 @@ func TestTheStateBeforeADay(t *testing.T) {
 	}
 }
 
+// TestWhatNothingNamesFillsNoHistory is a file that grew while the looks went by: each state of it
+// is as an object of Git that no name holds, and together they are more than the history takes. An
+// hour later they go, and what a name, a log or the index of the owner holds stays.
+func TestWhatNothingNamesFillsNoHistory(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	first := sign(t, kept, "one")
+	device.Write(person, "alice 2\n")
+	device.Git("add", "--force", person)
+	chosen := device.Git("rev-parse", ":"+person)
+	device.Write("film", "half of it\n")
+	here(t, kept)
+	passing := device.Git("hash-object", "film")
+	device.Delete("film")
+	swells(t, device, passing)
+	if err := kept.Full(t.Context()); !errors.Is(err, history.ErrFull) {
+		t.Fatalf("what is younger than an hour goes, or the history has room: %v", err)
+	}
+	device.Rests()
+	if err := kept.Full(t.Context()); err != nil {
+		t.Fatalf("an hour later: %v", err)
+	}
+	for object, stays := range map[string]bool{first: true, chosen: true, passing: false} {
+		if has, err := kept.Has(t.Context(), object); err != nil || has != stays {
+			t.Errorf("%s is there: %v, %v", object, has, err)
+		}
+	}
+}
+
+// TestNothingGoesWhileTheOwnerIsAtWork is the lock that Git holds while they write the words of a
+// commit, and a merge that they did not end: what they chose is in no index that Git would spare.
+func TestNothingGoesWhileTheOwnerIsAtWork(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	device.Write("film", "half of it\n")
+	here(t, kept)
+	swells(t, device, device.Git("hash-object", "film"))
+	device.Rests()
+	for _, holds := range []string{
+		"index.lock", "next-index-7.lock", "MERGE_HEAD", "MERGE_AUTOSTASH",
+		"rebase-apply/autostash",
+		"worktrees/other/index.lock", "worktrees/other/MERGE_HEAD",
+	} {
+		place := filepath.Join(device.State, "history")
+		trial.Fill(t, place, map[string]string{holds: ""})
+		first, _, _ := strings.Cut(holds, "/")
+		err := errors.Join(kept.Full(t.Context()), os.RemoveAll(filepath.Join(place, first)))
+		if !errors.Is(err, history.ErrFull) {
+			t.Errorf("with %s: %v", holds, err)
+		}
+	}
+}
+
+// TestWhatGitPackedGoesToo is a history with so many objects that a commit by hand has Git pack
+// them, and what nothing names apart: hours later that pack goes as well, and a name keeps its own.
+func TestWhatGitPackedGoesToo(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	first := sign(t, kept, "one")
+	passing := packs(t, device)
+	device.Write("film", "half of it\n")
+	here(t, kept)
+	swells(t, device, device.Git("hash-object", "film"))
+	device.Rests()
+	if err := kept.Full(t.Context()); err != nil {
+		t.Fatalf("hours later: %v", err)
+	}
+	for object, stays := range map[string]bool{first: true, passing: false} {
+		if has, err := kept.Has(t.Context(), object); err != nil || has != stays {
+			t.Errorf("%s is there: %v, %v", object, has, err)
+		}
+	}
+	if left := apart(t, device); len(left) != 0 {
+		t.Errorf("the pack stays: %v", left)
+	}
+}
+
+// TestAHistoryThatCannotBeClearedIsFull is one with a name of another device that does not read: it
+// says both, and what it made again before goes, as a stop amid the work may leave a half of it.
+func TestAHistoryThatCannotBeClearedIsFull(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	device.Write("film", "half of it\n")
+	here(t, kept)
+	swells(t, device, device.Git("hash-object", "film"))
+	device.Rests()
+	place := filepath.Join(device.State, "history")
+	trial.Fill(t, place, map[string]string{"refs/devices/lap": "", "remade": "a b\n"})
+	err := kept.Full(t.Context())
+	if !errors.Is(err, history.ErrFull) || !strings.Contains(err.Error(), "what nothing names") {
+		t.Errorf("it says %v", err)
+	}
+	if _, left := os.Lstat(filepath.Join(place, "remade")); !errors.Is(left, fs.ErrNotExist) {
+		t.Errorf("what was made again stays: %v", left)
+	}
+}
+
 // asksHarmed asks once the file of a name is harmed, which must fail, and again once it is mended.
 func asksHarmed(
 	t *testing.T, file, told string, asks func(ctx context.Context) error, harms func() error,
@@ -889,6 +992,20 @@ func cutsAt(place, name, told string) error {
 	return errors.Join(err, os.WriteFile(filepath.Join(place, "logs", name), []byte(told), 0o600))
 }
 
+// apart is each pack of what nothing names.
+func apart(t *testing.T, device *trial.Device) []string {
+	t.Helper()
+
+	packs, err := filepath.Glob(
+		filepath.Join(device.State, "history", "objects", "pack", "*.mtimes"),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return packs
+}
+
 func begin(t *testing.T) (*trial.Device, *history.History) {
 	t.Helper()
 
@@ -903,6 +1020,16 @@ func begin(t *testing.T) (*trial.Device, *history.History) {
 }
 
 func failure[Any any](_ Any, err error) error { return err }
+
+// swells makes an object of the history as large as the history may be.
+func swells(t *testing.T, device *trial.Device, object string) {
+	t.Helper()
+
+	file := filepath.Join(device.State, "history", "objects", object[:2], object[2:])
+	if err := errors.Join(os.Chmod(file, 0o600), os.Truncate(file, 1<<30)); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func here(t *testing.T, kept *history.History) string {
 	t.Helper()
@@ -919,6 +1046,30 @@ func open(t *testing.T, device *trial.Device) (*history.History, error) {
 	t.Helper()
 
 	return history.Open(t.Context(), device.Settings("desk", "git"))
+}
+
+// packs has Git pack some thousands of objects that nothing names, and is one of them.
+func packs(t *testing.T, device *trial.Device) string {
+	t.Helper()
+
+	const many = 12_000
+
+	folder, states := t.TempDir(), make(map[string]string, many)
+	words := append(make([]string, 0, 2+many), "hash-object", "-w")
+	for number := range many {
+		name := strconv.Itoa(number)
+		states[name] = name + " of a file that grew\n"
+		words = append(words, filepath.Join(folder, name))
+	}
+	trial.Fill(t, folder, states)
+	passing := strings.Fields(device.Git(words...))[0]
+	device.Git("-c", "maintenance.autoDetach=false", "-c", "gc.autoDetach=false", "commit",
+		"--quiet", "--allow-empty", "--message", "by hand")
+	if len(apart(t, device)) != 1 {
+		t.Fatal("Git packs nothing apart: the test tries nothing")
+	}
+
+	return passing
 }
 
 func sign(t *testing.T, kept *history.History, subject string) string {
