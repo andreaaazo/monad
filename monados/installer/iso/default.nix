@@ -13,5 +13,6 @@
     ./recovery.nix
     ./session.nix
     ./squashfs.nix
+    ./syslinux.nix
   ];
 }

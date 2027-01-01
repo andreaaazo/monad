@@ -52,6 +52,17 @@
           reference = offline.cloud;
         } ../installer/vm-test/cloud.nix;
 
+      server =
+        bios:
+        driver (
+          offline
+          // {
+            inherit bios choose;
+            inherit (self'.packages) installer;
+            inherit (config.flake.nixosModules) slices;
+          }
+        ) ../installer/vm-test/server.nix;
+
       tests = self'.legacyPackages.test-slice.entries;
 
       pieces =
@@ -100,19 +111,13 @@
           disks-true-keys = slice ../modules/disks/vm-test/true-keys.nix;
           health = slice ../modules/health/vm-test/machines.nix;
           home = slice ../modules/home/vm-test/machines.nix;
+          installer-bios = server true;
           inherit (pieces tests.installer-server)
             installer-cut
             installer-cut-start
             installer-repair
             ;
-          installer-server = driver (
-            offline
-            // {
-              inherit choose;
-              inherit (self'.packages) installer;
-              inherit (config.flake.nixosModules) slices;
-            }
-          ) ../installer/vm-test/server.nix;
+          installer-server = server false;
           installer-workstation = driver (
             offline // { inherit (self'.packages) installer; }
           ) ../installer/vm-test/workstation.nix;

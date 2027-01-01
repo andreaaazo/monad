@@ -33,6 +33,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `reference.json` | their hardware, read as the `facter.json` of a host |
 | `session.nix` | `root`, logged in |
 | `squashfs.nix` | the workaround for `mksquashfs` |
+| `syslinux.nix` | the start by BIOS, without Perl |
 | `tests.nix` | unit tests |
 
 ## The ISO
@@ -47,8 +48,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - No untracked file of the code is in it, nor `../armorer/.ai-docs` (`claude_docs/code/flake.md`). Past
   64 MiB of repo no ISO builds and `test:unit` is red, naming the largest folders (ADR 0159).
 - `zstd` 6: 2.4 GiB. A sample of 621 MiB (measured, no benchmark): 11% more to read than `xz`, 0.8 s
-  of CPU to open, not 7, 1/63 to write. `xz` was for a 2 GiB release (ADR 0066); nixpkgs' 19 saves
-  5%, for 23 times the CPU.
+  of CPU to open, not 7, 1/63 to write. nixpkgs' 19 saves 5%, for 23 times the CPU.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - The ISO holds the system and the format script of each reference, the source of every flake
   input, what makes its home, built again for each person, and the other build tools, by hand:
@@ -64,25 +64,25 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `boot.swraid` brings md's rules, without which a server's format stops at its first array;
   `AUTO -all` starts none it finds: an old one would hold its disks.
 - nixos-facter reports only cards whose driver starts; NixOS drops `nouveau`.
-- Workaround (principle 8): `system.build.image` is the ISO of NixOS rebuilt with
-  `usbBootable`, under a `mkForce`: `makeUsbBootable` needs `makeBiosBootable`, whose
-  Perl the perlless profile refuses (`iso-image.nix`), until that works.
-- Workaround (principle 8): `mksquashfs` 4.7.5 fails by chance on equal files, 1 ISO
+- It starts by UEFI and BIOS (isolinux). Workaround: `iso-image.nix` puts `syslinux` in the
+  system, whose `bin/` needs Perl, refused: `syslinux.nix` keeps `share/`, linked nowhere
+  (`pathsToLink`); `../README.md` says until when.
+- Workaround: `mksquashfs` 4.7.5 fails by chance on equal files, 1 ISO
   in 5 in CI; `squashfs.nix`, for our two images, adds its author's two fixes
-  (trial); `../README.md` says until when. Rejected: `-no-duplicates`, larger; `-mem`
+  (trial), as there. Rejected: `-no-duplicates`, larger; `-mem`
   and `-processors`, only rarer.
 - `services.lvm` stays: without its rules `cryptsetup` waits forever (trial).
 
 ## The test of the ISO
 
 - `task test:iso`: the real ISO, from a virtual USB stick, with 4 GiB of RAM,
-  no network card, an NVMe and a rotating disk.
+  no network card, an NVMe and a rotating disk. By BIOS first: `claude_docs/code/installer/vm-test/bios.md`.
 - It refuses wrong answers, stops before the erase on `no`, builds `hosts.nix`, with cards its
   machine lacks, is interrupted while copying the system, installs again, checks the result.
 - Its firmware, as shipped, lacks PK and KEK 2023. It checks, Secure Boot on, the
   keys, their backup, an update and an older version; the repair with it off; the way
   back, after which the firmware refuses monadOS; `installer enroll`, which undoes it.
-- Workaround (principle 8): `enosys` refuses `io_uring` to its QEMU, which can sleep past
+- Workaround: `enosys` refuses `io_uring` to its QEMU, which can sleep past
   a finished read of any disk but virtio (QEMU #4581). Each start checks it;
   `../README.md` says until when. Rejected: `uringSupport = false`: it builds QEMU.
 - It never types ahead: sudo-rs and cryptsetup drop it (`claude_docs/code/tests/vm.md`).

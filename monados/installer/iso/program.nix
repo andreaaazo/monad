@@ -91,5 +91,8 @@ in
     were not erased yet: an old server then asks for its old recovery passphrase. If nothing
     starts, what the disks held is lost. To install, start from this USB stick again and run the
     same command: it begins from the first question.
+
+    On a PC that starts by BIOS, first put its disks before any USB stick in its start order. If
+    nothing starts then, run first: installer repair <its name>, which erases nothing.
   '';
 }

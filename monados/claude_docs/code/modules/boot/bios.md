@@ -53,8 +53,8 @@ The menu, the slots and the keys: `claude_docs/code/modules/boot/server.md`.
 ## Tests
 
 - `test-seal`, part `bios`, on plain files. In its other parts each disk has 4096-byte sectors.
-- `boot-each-disk`, last: installed by UEFI, then by BIOS; the newest version on a disk hidden from it; a blank disk
-  joined, then alone; the first with no ESP.
+- `boot-each-disk`: installed by UEFI, then by BIOS (`installer-bios`: reversed); the newest version on a disk
+  hidden from it; a blank disk joined, then alone; the first with no ESP.
 - `cloud-bios` (`claude_docs/code/installer/vm-test/cloud-bios.md`) alone sees `pgp` missing from the core.
 - nix-unit: the unit's devices, in each role.
 - `install_server` of `vm-test/steps.py`: what begins before sector 2048, on each kind.

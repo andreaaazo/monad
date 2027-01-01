@@ -34,6 +34,7 @@ from steps import (
     keep_passphrase,
     launch,
     read_console,
+    read_run,
     reply,
     running,
     serve,
@@ -52,6 +53,11 @@ UNREACHED = 255
 
 ASKS_ALONE = dt.timedelta(minutes=3)
 
+BIOS_SAYS = (
+    "Many PCs that do so have UEFI too",
+    "By BIOS this PC may start the server from disk 1 alone",
+    r"put before any USB stick:\s+QEMU HARDDISK, 40 GB",
+)
 COPIED = 900
 CUTS = (("GNU GRUB", 0), ("GNU GRUB", 12), ("Welcome to NixOS", 0))
 LINKS = "/dev/disk/by-id"
@@ -66,8 +72,12 @@ TRUSTING = (
     *("-o", "StrictHostKeyChecking=no"),
     *("-o", "UserKnownHostsFile=/dev/null"),
 )
+UNLOCKED = "Start from this USB stick again"
 UNPLUGGED = "This one stopped answering"
+UNPROTECTED = "read all that the server opens"
 USB = "QEMU_QEMU_HARDDISK"
+
+STARTED_BY = "test -d /sys/firmware/efi && echo UEFI || echo BIOS"
 
 SERVED = {
     f"timeout {COPIED} sh -c 'until [ $(grep --count UU /proc/mdstat) = 2 ]"
@@ -115,10 +125,15 @@ def check_mark(machine: QemuMachine, disk: str) -> None:
     differ(line, "kept\n")
 
 
-def reach_erase(machine: QemuMachine, host: str, answers: Answers = ()) -> str:
+def reach_erase(
+    machine: QemuMachine,
+    host: str,
+    answers: Answers = (),
+    warned: str = UNLOCKED,
+) -> str:
     launch(machine, f"installer install {host}")
     interview(machine, answers)
-    answer(machine, "Start from this USB stick again", "y", BUILD)
+    answer(machine, warned, "y", BUILD)
     follow(machine, STICK, QUESTION)
     reply(machine, choose(machine, STICK, ("QEMU HARDDISK",)))
     answer(machine, "it would be another password", "us", BUILD)
@@ -137,10 +152,12 @@ def slow_copies(machine: QemuMachine) -> None:
     )
 
 
-def install_pair(machine: QemuMachine, answers: Answers = ()) -> str:
+def install_pair(
+    machine: QemuMachine, answers: Answers = (), warned: str = UNLOCKED
+) -> str:
     mark(machine, OTHER)
     slow_copies(machine)
-    passphrase = reach_erase(machine, "pair", answers)
+    passphrase = reach_erase(machine, "pair", answers, warned)
     reply(machine, "erase")
     follow(machine, "disk 1 is left out", BUILD)
     follow(machine, "still copying one disk to the other", BUILD)
@@ -188,6 +205,7 @@ def make_server(
     create_machine: Callable[..., QemuMachine],
     paths: dict[str, str],
     *,
+    bios: bool = False,
     keep: bool = True,
 ) -> QemuMachine:
     folder = installer.state_dir
@@ -196,10 +214,14 @@ def make_server(
         (folder / name).chmod(0o600)
     flash = "-drive if=pflash,format=raw,unit"
     image = "file" if keep else "snapshot=on,file.locking=off,file"
-    return create_machine(
-        f"{paths['emulator']} -machine q35,accel=kvm -smp 2 -m 4096"
-        f" {flash}=0,readonly=on,file={paths['firmware']}"
+    firmware = (
+        ",graphics=off"
+        if bios
+        else f" {flash}=0,readonly=on,file={paths['firmware']}"
         f" {flash}=1,{image}={folder}/variables"
+    )
+    return create_machine(
+        f"{paths['emulator']} -machine q35,accel=kvm{firmware} -smp 2 -m 4096"
         f" {paths['disks'].replace('file=', f'{image}={folder}/')}"
         f" -netdev user,id=lan,hostfwd=tcp:127.0.0.1:{PORT}-:22"
         " -device e1000e,netdev=lan,romfile="
@@ -330,6 +352,34 @@ def install_servers(
     machine.shutdown()
     installed = make_server(machine, create_machine, paths)
     enter_server(machine, installed, paths, SERVED, follow_last_screen)
+
+
+def install_by_bios(
+    machine: QemuMachine,
+    create_machine: Callable[..., QemuMachine],
+    sizes: dict[str, int],
+    paths: dict[str, str],
+) -> None:
+    make_disks(machine, sizes)
+    machine.start()
+    follow(machine, "Welcome to NixOS", BOOT)
+    time.sleep(1)
+    install_pair(machine, serve((QUICK, SLOW)), UNPROTECTED)
+    said = read_run(machine)
+    differ([words for words in BIOS_SAYS if not re.search(words, said)], [])
+    machine.shutdown()
+
+    whole = make_server(machine, create_machine, paths, bios=True)
+    enter_server(machine, whole, paths, SERVED | {STARTED_BY: "BIOS"})
+
+    quick = " -device nvme,drive=quick,serial=quick"
+    here = paths | {"disks": paths["disks"].replace(quick, "")}
+    alone = make_server(machine, create_machine, here, bios=True, keep=False)
+    gone = f"test -e {LINKS}/nvme-QEMU_NVMe_Ctrl_quick_1 || echo gone"
+    enter_server(machine, alone, paths, {CHECKS["host"]: "pair", gone: "gone"})
+
+    moved = make_server(machine, create_machine, paths)
+    enter_server(machine, moved, paths, SERVED | {STARTED_BY: "UEFI"})
 
 
 def written(machine: QemuMachine, disk: str) -> int:
