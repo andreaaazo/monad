@@ -159,7 +159,8 @@ put_number() {
 stamp_of() {
   local size sum
   size=$(stat --format=%s -- "${1}/core")
-  sum=$(cat -- "${1}/code" "${1}/core" | sha256sum)
+  cat -- "${1}/code" "${1}/core" >"${1}/both"
+  sum=$(sha256sum -- "${1}/both")
   printf '%s %s' "${size}" "${sum%% *}"
 }
 
@@ -169,19 +170,24 @@ take_bytes() {
 
 read_core() {
   local -r folder=${2}
-  local device stamp first next
+  local device stamp first next held
+  whole=
   device=$(disk_of "${1}") || exit
   stamp=$(cat -- "${1}/${MONAD_STAMP}" 2>/dev/null) || return 0
   [[ ${stamp} =~ ^[1-9][0-9]{4,5}\ [0-9a-f]{64}$ ]] && ((${stamp% *} <= HALF * SECTOR)) || return 0
   dd if="${device}" iflag=nocache count=0 status=none 2>/dev/null || return 0
   take_bytes "${device}" 0 "${CODE}" "${folder}/code" || return 0
   first=$(number "${folder}/code" 92 8)
+  ((first == GAP || first == GAP + HALF)) || return 0
   take_bytes "${device}" "$((first * SECTOR))" "${stamp% *}" "${folder}/core" || return 0
   next=$(number "${folder}/core" 500 8)
   ((next == first + 1)) || return 0
   put_number "${folder}/code" 92 0
   put_number "${folder}/core" 500 0
-  [[ $(stamp_of "${folder}") != "${stamp}" ]] || printf '%s' "${stamp}"
+  held=$(stamp_of "${folder}")
+  if [[ ${held} == "${stamp}" ]]; then
+    whole=${stamp}
+  fi
 }
 
 build_core() {
@@ -248,15 +254,16 @@ readonly disk
 starts_by_bios || exit 0
 check_gap
 mkdir -- "${work}/here" "${work}/new"
-here=$(read_core "${esp}" "${work}/here") || exit
+read_core "${esp}" "${work}/here"
+here=${whole}
 if [[ ${from} == "${esp}" ]]; then
   [[ -n ${here} ]] || die "${EX_SOFTWARE}" "what BIOS loads from ${disk} is not whole, and no other disk gives it: the next switch writes it"
   exit 0
 fi
 wanted=
 if [[ -n ${from} ]]; then
-  wanted=$(read_core "${from}" "${work}/new") || exit
-  wanted=${wanted:-${here}}
+  read_core "${from}" "${work}/new"
+  wanted=${whole:-${here}}
 fi
 if [[ -z ${wanted} ]]; then
   build_core "${work}/new"
