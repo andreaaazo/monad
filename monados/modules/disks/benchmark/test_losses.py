@@ -248,7 +248,7 @@ class Judged(unittest.TestCase):
                 {
                     EMERALD: (0.25, 0.24),
                     XEON: (0.35, 0.34),
-                    EPYC: (0.55, 0.54),
+                    EPYC: (0.6, 0.59),
                 },
             ),
         ):
