@@ -50,7 +50,7 @@ let
     ) folders
     ++ lib.filter (
       path: lib.any (home: inside home path || inside path home) homes
-    ) (cfg.directories ++ cfg.files);
+    ) cfg.directories;
 in
 {
   config = lib.mkIf cfg.enable {

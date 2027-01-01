@@ -86,10 +86,10 @@ Exit status: 0 when the copy is whole on the stick, 65 when the folder holds a
 key, does not evaluate, or is not what the copy gives back, or the passphrase
 does not open the key of the stick, 66 when the current folder is not yours, or it
 or its history cannot be read, or it does not know the stick, or the stick does
-not confirm the key that it names, and no terminal can ask, 69 when findmnt or
-lsblk does not tell what STICK is, 73 when STICK is not on a stick, or STICK or the
-folder cannot be written. A copy that is not whole is taken away, and the ones from
-before stay.
+not confirm the key that it names, and no terminal can ask, 69 when nothing tells
+which disk holds STICK or the folder, 73 when STICK is not on a stick, or STICK or
+the folder cannot be written. A copy that is not whole is taken away, and the ones
+from before stay.
 EOF
 }
 

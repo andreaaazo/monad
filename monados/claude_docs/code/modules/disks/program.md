@@ -24,7 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `KillMode=mixed`, or a stop kills its `tee` to md (`unit.c`, 262.2).
   - A check is full when `sync_max` is `max` again, reset at the
     end (`md.c:9916`), with two disks: a reduced mirror reads nothing.
-  - Copies differ where md drops a TRIM: an HDD (`raid1-10.c:125`).
+  - Copies differ where md drops a TRIM: an HDD (`raid1-10.c:125`). Bad blocks: `disks/bad-blocks.md`.
   - 64 KiB that no copy reads whole cut every check, and no spare enters until a disk
     is added or a reboot (`raid1.c:2315`): the journal names the `dd` (trial).
   - `join` and `replace` refuse during one, and drop its date when they add a copy.
@@ -38,7 +38,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     is open as `sgdisk` reads the table (trial).
   - On btrfs: LUKS, the passphrase, `device add`, then two balances, data first: with
     no room it stops there (trial).
-  - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. A mount resumes a cut one.
+  - A canceled balance exits 0 (`cmds/balance.c`): `join` wants its `Done`. A mount resumes one.
   - For 90 s from the start, systemd waits to check and mount the new ESP, and unlock a btrfs disk. `join` and
     `replace` stop each just before the table, or `fsck` writes beside `mkfs` (CI).
   - Cut, it leaves devices open, the ESP mounted at the next start. The next closes them, then asks
