@@ -73,7 +73,7 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 - `boot-parts`: four wrong passphrases; a disk and a service that fail; the person logs in
   on another board, with no screen; a start that fails before the unlock, and after, the
   version or `/nix` missing; a panic at each start: three restarts, then it stops.
-- nix-unit: what it turns off, the assertions, the kernel's line.
+- nix-unit: what it turns off, the assertions, unit and kernel's line.
 
 ## Open points
 
