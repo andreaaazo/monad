@@ -85,7 +85,7 @@ RELEASE = "github:andreaaazo/monad/stable?dir=monados"
 SERVER = "52:54:00:12:01:02"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
 SILENT = dt.timedelta(seconds=45)
-SLOW = "tc qdisc add dev eth1 root tbf rate 2mbit burst 32k latency 1s"
+SLOW = "tc qdisc add dev eth1 root tbf rate 600kbit burst 32k latency 1s"
 UNLOCKS = 12
 WAITS = dt.timedelta(seconds=20)
 

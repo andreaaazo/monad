@@ -18,22 +18,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `server.nix`, `menu.nix`, `mirror.*`, `hook.nix` | `claude_docs/code/modules/boot/server.md` |
 | `guard.nix`, `program/` | `claude_docs/code/modules/boot/guard.md`, `way-back.md` |
 | `seal.nix`, `seal.sh` | the seal, which signs what GRUB reads |
+| `grub.nix`, `gnupg.nix` | `claude_docs/code/modules/boot/carried.md` |
 | `image-modules.nix` | the modules inside our GRUB, read by the seal and the VM test |
 | `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg`; `server.cfg`: `claude_docs/code/modules/boot/turn.md` |
 | `splash.nix` | Plymouth |
 | `switch.nix` | the lock of a switch, root's alone |
 | `tests.nix` | the unit tests |
-| `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry`, in eight runs |
+| `seal-test.nix`, `seal-test/` | each cut of the seal, nine runs |
 | `vm-test/` | `test:slice`: cuts of an update |
 
 ## How it works
 
 - GRUB by UEFI, a server's by BIOS too (`boot/bios.md`); Plymouth after the choice
-  (the user decided), prompt included.
+  (the user decided).
 - `configurationLimit = 3` (the user decided), `monad.boot.versions` for the Nix slice
   (`claude_docs/code/modules/nix.md`).
 - The kernels go to the ESP, since GRUB cannot read the encrypted disk: 48 MiB
-  per generation for vader.
+  per generation.
 - `timeout = 2`: the menu was the longest wait (trial).
 - `Windows`, our entry, with Secure Boot off only (`pgp.c` wants a `.sig` beside
   `bootmgfw.efi`).
@@ -42,8 +43,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   persistence on.
 - `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, kept
   out of the initrd; the benchmark holds it.
-- NixOS's themes, until our look is approved. `font` from
-  our GRUB: NixOS's adds 36 MiB.
+- NixOS's themes, until our look is approved. `font`: NixOS's
+  adds 36 MiB.
 
 ## The seal
 
@@ -104,7 +105,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Benchmark
 
 - `task bench:boot`: Plymouth as NixOS turns it on against the slice.
-- The prompt: the screen still for 12 seconds, then changed by a key.
+- The prompt: the screen still for 12 seconds, then a key.
 - The limit, over three starts: a median 6 seconds before the default's.
 
 ## Rejected

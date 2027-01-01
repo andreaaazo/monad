@@ -9,33 +9,48 @@
   uefi,
 }:
 let
-  platform = pkgs.runCommand "grub-i386-pc" { } ''
-    mkdir "$out"
-    cd ${pkgs.grub2}/lib/grub/i386-pc
-    cp *.mod {boot,diskboot,kernel,lzma_decompress}.img moddep.lst "$out"
-  '';
+  grub = import ./grub.nix { inherit lib pkgs; };
 
-  modules = lib.filter (name: !(lib.hasPrefix "efi" name)) (
-    import ./image-modules.nix
-  );
+  modules =
+    lib.filter (name: !(lib.hasPrefix "efi" name)) (import ./image-modules.nix)
+    ++ [ "biosdisk" ];
+
+  platform = grub.platform {
+    format = "i386-pc";
+    from = pkgs.grub2;
+    images = [
+      "boot.img"
+      "diskboot.img"
+      "kernel.img"
+      "lzma_decompress.img"
+    ];
+    inherit modules;
+  };
 
   stamp = "EFI/monados/bios";
 in
 pkgs.writeShellApplication {
   name = "monad-boot-bios";
-  passthru = { inherit stamp uefi; };
+  passthru = {
+    inherit
+      modules
+      platform
+      stamp
+      uefi
+      ;
+  };
   inheritPath = false;
   runtimeInputs = [
     pkgs.coreutils
     pkgs.diffutils
-    pkgs.grub2_efi
+    grub.programs
     pkgs.util-linux
   ];
   runtimeEnv = {
     MONAD_EARLY = "${./bios.cfg}";
     MONAD_KEYS = keys;
-    MONAD_MODULES = modules ++ [ "biosdisk" ];
-    MONAD_PLATFORM = "${platform}";
+    MONAD_MODULES = modules;
+    MONAD_PLATFORM = platform;
     MONAD_STAMP = stamp;
     MONAD_UEFI = uefi;
   };

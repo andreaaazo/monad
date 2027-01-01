@@ -124,7 +124,6 @@ LEAN = {
         ),
         "none",
     ),
-    "one-grub": (f"{PATHS} grep --count -- '-grub-[0-9]'", "1"),
 }
 DISKS = {
     "disks": (

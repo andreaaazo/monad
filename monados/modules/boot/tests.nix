@@ -519,7 +519,8 @@ in
       let
         inherit (machine { }) config pkgs;
       in
-      config.boot.loader.grub.font == "${pkgs.grub2_efi}/share/grub/unicode.pf2";
+      config.boot.loader.grub.font
+      == "${(import ./grub.nix { inherit lib pkgs; }).font}";
     expected = true;
   };
 

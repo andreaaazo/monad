@@ -43,6 +43,7 @@ the firmware, on a newer nixpkgs where it was 1207 (`nix path-info --closure-siz
 | `nixos-rebuild`, `nixos-option`, `nixos-build-vms` (`modules/nix/tools.nix`) | 12, and Python | the three commands: `nh os switch`, `nh os rollback` |
 | The sources of nixpkgs (`modules/nix/sources.nix`, ADR 0171) | 209 | `nix run nixpkgs#…` with no network |
 | Python: those tools, and the end of a scrub (`modules/disks/cancel.nix`) | 138 | nothing: `python3` was never a command there |
+| GRUB and GnuPG but for what the seal calls, sbctl, the guard outside its archive | 65 | `sbctl`, `gpg` and `grub-*`, typed by hand |
 | Firmware (`claude_docs/code/modules/firmware.md`); 204 stay | 226 | most cards for Wi-Fi, Bluetooth, sound or TV that ask for one |
 
 - `man` came with `nixos-option`, never as a command: no page was installed.
