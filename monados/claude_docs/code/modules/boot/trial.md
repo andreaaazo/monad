@@ -55,9 +55,8 @@ ADR 0147.
 ## The next command
 
 - `monad-boot stays` prints it, and exits 65: `nh os switch` for a version only tested, the restart
-  for one in `waits`, or once the guard died, `confirm` for one in its trial or for the one running
-  while another waits. With 0 it may name one that did not stay, by its root. `status` tells a
-  person the same.
+  for one in `waits`, whatever runs, or once the guard died, `confirm` for one in its trial. With 0 it may name one that did not stay, by its root, or the restart,
+  when one older than `newest-<serial>` runs. What undoes the newer one never follows `type:`. `status` tells a person the same.
 - `greeting.nix` runs `stays` as root for who enters; 0 and 65 are answers, else `login.md`. `pam_motd`
   reads as that person, who may not open `/run/monad-boot`.
 - The activation of a test runs `status`, `mirror.sh` ends so, and `monad-disks join` and `replace`
