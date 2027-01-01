@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema |
 | `keys.nix` | the keys |
 | `loader.nix` | GRUB as NixOS writes it, the entries, the hooks of the seal, the assertions |
-| `server.nix`, `menu.nix`, `mirror.*`, `hook.nix` | `claude_docs/code/modules/boot/server.md` |
+| `server.nix`, `menu.nix`, `mirror.*`, `hook.nix`, `unused.nix` | `claude_docs/code/modules/boot/server.md` |
 | `guard.nix`, `program/` | `claude_docs/code/modules/boot/guard.md`, `way-back.md` |
 | `seal.nix`, `seal.sh` | the seal, which signs what GRUB reads |
 | `image-modules.nix` | the modules inside our GRUB, read by the seal and the VM test |
@@ -42,7 +42,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   persistence on.
 - `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, kept
   out of the initrd; the benchmark holds it.
-- NixOS's themes, until our look is approved. `font` from
+- NixOS's themes, until ours is approved. `font` from
   our GRUB: NixOS's adds 36 MiB.
 
 ## The seal
