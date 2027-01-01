@@ -243,6 +243,68 @@ func TestALargeFileStaysHere(t *testing.T) {
 	}
 }
 
+// TestALargeFileGivesWayToNobody is one where another device has a small one: what that device
+// gives
+// is refused by name, and nothing reads the large one. Once it is moved, all comes.
+func TestALargeFileGivesWayToNobody(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	desk.grows(film, 1<<40)
+	bed.Write(film, "small\n")
+	bed.edits(person, "k2 = 2", "k2 = bed")
+	bed.goes()
+	for range 2 {
+		said := desk.hears(bed)
+		if len(said) != 2 || desk.holds(person, "k2 = bed") || !strings.HasPrefix(
+			said[0].Text,
+			"A change of bed is not taken yet: it has a file where 'people/alice/a film.mkv' is, ",
+		) {
+			t.Fatalf("desk says %+v", said)
+		}
+	}
+	desk.Delete(film)
+	desk.looks()
+	desk.looks()
+	if !desk.holds(film, "small") || !desk.holds(person, "k2 = bed") {
+		t.Fatal("with the large one moved, nothing comes")
+	}
+}
+
+// TestNoMeetingSignsALargeFile is a new PC whose owner made a commit of a film before it met
+// another:
+// it says so, and the film is in the history of nobody.
+func TestNoMeetingSignsALargeFile(t *testing.T) {
+	t.Parallel()
+
+	desk := house(t, "desk", "bed")[0]
+	sofa := enter(t, trial.New(t), "sofa")
+	sofa.madeFrom(desk)
+	sofa.grows(film, 1<<28)
+	sofa.means("a film")
+	sofa.looks()
+	said := sofa.hears(desk)
+	if len(said) == 0 || !strings.Contains(said[0].Text, ", the largest in "+film+". ") ||
+		sofa.Git("for-each-ref", shared) != "" {
+		t.Fatalf("sofa says %+v, and shares %q", said, sofa.Git("for-each-ref", shared))
+	}
+}
+
+// TestALargeFileBesideACloneIsNotRead is one in a folder that is refused for another reason.
+func TestALargeFileBesideACloneIsNotRead(t *testing.T) {
+	t.Parallel()
+
+	desk := house(t, "desk")[0]
+	desk.grows(film, 1<<40)
+	desk.Write("people/alice/a clone/.git/HEAD", "x")
+	said := desk.looks()
+	if len(said) != 1 ||
+		!strings.HasPrefix(said[0].Text, "Nothing leaves the folder. In it, people/alice/a clone") {
+		t.Fatalf("desk says %+v", said)
+	}
+}
+
 // TestALargeFileOfTheOthersIsRefused is one that they have, and that grew: without it they would
 // lose
 // it, so nothing leaves.
@@ -255,7 +317,7 @@ func TestALargeFileOfTheOthersIsRefused(t *testing.T) {
 	if len(said) != 1 ||
 		!strings.HasPrefix(said[0].Text, "Nothing leaves the folder, nor comes: it "+
 			"holds more than ") ||
-		!strings.Contains(said[0].Text, ", the largest in "+person+". ") {
+		!strings.Contains(said[0].Text, ": "+person+" grew here. ") {
 		t.Fatalf("with a large file that bed has desk says %+v", said)
 	}
 	desk.Git("restore", "--source="+shared, person)

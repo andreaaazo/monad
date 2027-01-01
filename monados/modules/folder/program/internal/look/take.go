@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/arrival"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
@@ -271,13 +272,35 @@ func (look *Look) joined(
 	return look.join(ctx, held, taking, pick)
 }
 
-// passes is fits, of what is not too much.
+// passes is fits, of what is not too much, and has no file in the place of one that is too large to
+// leave here: nothing reads that one, to join or to keep it.
 func (look *Look) passes(ctx context.Context, seen *looked, from, next string) error {
 	if err := look.History.Weigh(ctx, next); err != nil {
 		return err
 	}
+	stays, err := look.History.Left(ctx)
+	if err != nil {
+		return err
+	}
+	files, err := look.History.Files(ctx, next)
+	if err != nil {
+		return err
+	}
+	for _, large := range stays.Large {
+		if slices.ContainsFunc(files, func(file string) bool {
+			return strings.HasPrefix(file+"/", large+"/") || strings.HasPrefix(large, file+"/")
+		}) {
+			return staysHere(from, large)
+		}
+	}
 
 	return look.fits(ctx, seen, from, next)
+}
+
+// staysHere refuses a change with a file in the place of a large one of here.
+func staysHere(from, large string) error {
+	return stays(notice.Broken, from, "it has a file where "+named(large)+
+		" is, which is too large for it. Move that one out of the folder")
 }
 
 // known is the key of each other device in a state, as a signature names it. Two with one

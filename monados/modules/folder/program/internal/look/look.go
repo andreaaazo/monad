@@ -249,10 +249,6 @@ func (look *Look) ready(ctx context.Context, change *change) ([]notice.Notice, e
 	if err != nil || len(asked) > 0 {
 		return asked, err
 	}
-	heavy, err := look.heavy(ctx, change.tips)
-	if err != nil || len(heavy) > 0 {
-		return heavy, err
-	}
 
 	return look.waits(ctx, seen, change)
 }
@@ -332,7 +328,7 @@ func (look *Look) whole(ctx context.Context, tips *history.Tips) ([]notice.Notic
 	if errors.Is(err, history.ErrMany) {
 		return []notice.Notice{{
 			Kind: notice.Refused, Text: "Nothing leaves the folder, nor comes: " + err.Error() +
-				". Take out of it what is not of your machines",
+				". Make that small again, or move out of the folder what is not of your machines",
 		}}, nil
 	}
 	if err != nil {

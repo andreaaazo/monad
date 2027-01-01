@@ -239,25 +239,51 @@ func TestLeavesOutWhatIsLargeAndNew(t *testing.T) {
 	device, kept := begin(t)
 	sign(t, kept, "one")
 	for file, size := range map[string]int64{
-		"a film": 100 << 20, "a longer film": 150 << 20, "copied": 1 << 40, "notes": 10 << 20,
-		host: 120 << 20,
+		"a film": 100, "a longer film": 150, "copied": 1 << 20, host: 100, "notes": 10,
 	} {
-		device.Write(file, "")
-		if err := os.Truncate(filepath.Join(device.Folder, file), size); err != nil {
-			t.Fatal(err)
+		grows(t, device, file, size)
+	}
+	for size, want := range map[int64][]string{
+		100: {"a longer film"}, 240: {"a longer film", "a film"},
+	} {
+		grows(t, device, host, size)
+		left, err := kept.Left(t.Context())
+		if err != nil || !slices.Equal(left.Large, want) {
+			t.Fatalf(
+				"beside %d MiB of the others it leaves out %+v, not %v: %v",
+				size,
+				left,
+				want,
+				err,
+			)
 		}
 	}
-	left, err := kept.Left(t.Context())
-	if err != nil || !slices.Equal(left.Large, []string{"a longer film"}) {
-		t.Fatalf("it leaves out %+v: %v", left, err)
+}
+
+// TestSaysWhatMakesAFolderTooLarge is one that the others have and that grew, beside a larger one
+// that
+// did not, and then a hundred new ones.
+func TestSaysWhatMakesAFolderTooLarge(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	grows(t, device, person, 150)
+	sign(t, kept, "one")
+	refuses := func(why string) {
+		t.Helper()
+
+		_, err := kept.Left(t.Context())
+		if !errors.Is(err, history.ErrMany) || !strings.HasSuffix(err.Error(), why) {
+			t.Fatalf("it says %v, not %q", err, why)
+		}
 	}
-	if err = os.Truncate(filepath.Join(device.Folder, host), 240<<20); err != nil {
-		t.Fatal(err)
+	grows(t, device, host, 110)
+	refuses(": " + host + " grew here")
+	grows(t, device, host, 1)
+	for at := range 101 {
+		grows(t, device, "photos/"+strconv.Itoa(at), 110)
 	}
-	left, err = kept.Left(t.Context())
-	if err != nil || !slices.Equal(left.Large, []string{"a longer film", "a film"}) {
-		t.Fatalf("beside a large one of the others it leaves out %+v: %v", left, err)
-	}
+	refuses(", the largest in photos")
 }
 
 // TestRefusesALinkBesideTheStore is one that no build of Nix leaves.
@@ -915,4 +941,14 @@ func tips(t *testing.T, kept *history.History) *history.Tips {
 	}
 
 	return now
+}
+
+// grows makes a file of so many MiB, of which the disk keeps none.
+func grows(t *testing.T, device *trial.Device, file string, size int64) {
+	t.Helper()
+
+	device.Write(file, "")
+	if err := os.Truncate(filepath.Join(device.Folder, file), size<<20); err != nil {
+		t.Fatal(err)
+	}
 }

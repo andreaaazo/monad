@@ -328,36 +328,36 @@ func (history *History) Here(ctx context.Context) (string, error) {
 }
 
 // Left is what Here leaves out. Any thing that is no plain file is refused, but a link into the
-// store of Nix, and so is one in the place of what the others have: left out, it would take that
-// from them. For the same reason a file that they have is refused once it is too large, and named
-// all the same.
+// store of
+// Nix, and so is one in the place of what the others have: left out, it would take that from them.
+// For the same reason a file that they have is refused once it is too large. What is large is named
+// with each refusal too: nothing else may read it.
 func (history *History) Left(ctx context.Context) (*Left, error) {
 	left := &Left{}
-	links, sizes, err := history.walked()
+	links, sizes, strange := history.walked()
 	sum := 0
 	for _, size := range sizes {
 		sum += size
 	}
-	if err != nil || len(links) == 0 && sum <= mostBytes {
-		return left, err
+	if sizes == nil || len(links) == 0 && sum <= mostBytes {
+		return left, strange
 	}
 	given, err := history.held(ctx)
 	if err != nil {
 		return left, err
 	}
-	isGiven := func(file string) bool { return slices.Contains(given, file) }
-	left.Large = larger(sizes, sum, isGiven)
+	left.Large = larger(sizes, sum, given)
+	if strange != nil {
+		return left, strange
+	}
 	for _, link := range links {
-		if failed := history.ofBuild(link, given); failed != nil {
+		if failed := history.ofBuild(link, slices.Collect(maps.Keys(given))); failed != nil {
 			return left, failed
 		}
 	}
 	left.Links = links
-	if at := slices.IndexFunc(left.Large, isGiven); at >= 0 {
-		return left, fmt.Errorf(largest, ErrMany, left.Large[at])
-	}
 
-	return left, nil
+	return left, tooMuch(sizes, given, left.Large)
 }
 
 // Midway says whether the owner is in the middle of a merge, or of the like: what the
@@ -437,25 +437,43 @@ func (err *LinkError) Error() string { return err.File + ": it is a link" }
 // Unwrap is that a link is no plain file.
 func (*LinkError) Unwrap() error { return ErrFile }
 
-// held is each file that the others have.
-func (history *History) held(ctx context.Context) ([]string, error) {
+// held is how many bytes each file holds that the others have, as far as this device gave it.
+func (history *History) held(ctx context.Context) (map[string]int, error) {
+	const size = 3
+
 	shared, err := history.tip(ctx, Shared)
 	if err != nil || shared == "" {
 		return nil, err
 	}
+	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-l", "-z", shared)
+	if err != nil {
+		return nil, fmt.Errorf(unread, err)
+	}
+	held := make(map[string]int)
+	for _, entry := range split(listed) {
+		meta, file, _ := strings.Cut(entry, "\t")
+		held[file], err = strconv.Atoi(strings.Fields(meta)[size])
+		if err != nil {
+			return nil, fmt.Errorf(strange, errTold, entry)
+		}
+	}
 
-	return history.Files(ctx, shared)
+	return held, nil
 }
 
 // larger is the files to leave out, the largest first, until the rest is no more than the others
-// take. Those that they have come last.
-func larger(sizes map[string]int, sum int, isGiven func(file string) bool) []string {
+// take.
+// Those that they have come last.
+func larger(sizes map[string]int, sum int, given map[string]int) []string {
 	var large []string
 	files := slices.SortedFunc(maps.Keys(sizes), func(one, other string) int {
-		return cmp.Or(cmp.Compare(sizes[other], sizes[one]), cmp.Compare(one, other))
-	})
-	slices.SortStableFunc(files, func(one, other string) int {
-		return strings.Compare(strconv.FormatBool(isGiven(one)), strconv.FormatBool(isGiven(other)))
+		_, isGiven := given[one]
+		_, isOther := given[other]
+
+		return cmp.Or(
+			strings.Compare(strconv.FormatBool(isGiven), strconv.FormatBool(isOther)),
+			cmp.Compare(sizes[other], sizes[one]), cmp.Compare(one, other),
+		)
 	})
 	for _, file := range files {
 		if sum > mostBytes {
@@ -559,13 +577,13 @@ func (history *History) unbegun(ctx context.Context, locks []string) error {
 	return failed
 }
 
-// walked is each link of the folder, and how many bytes each file holds. A thing that is neither,
-// nor a
-// folder, is refused.
-func (history *History) walked() (links []string, sizes map[string]int, err error) {
+// walked is each link of the folder, and how many bytes each file holds. With them is the first
+// thing
+// that is neither, nor a folder, which is refused: what comes after it is walked all the same.
+func (history *History) walked() (links []string, sizes map[string]int, strange error) {
 	sizes = make(map[string]int)
 
-	err = fs.WalkDir(os.DirFS(history.folder), ".", func(
+	err := fs.WalkDir(os.DirFS(history.folder), ".", func(
 		file string, entry fs.DirEntry, err error,
 	) error {
 		switch {
@@ -575,15 +593,18 @@ func (history *History) walked() (links []string, sizes map[string]int, err erro
 			links = append(links, file)
 		case path.Base(file) == pointer && file != pointer,
 			!entry.IsDir() && !entry.Type().IsRegular():
-			return fmt.Errorf(about, file, ErrFile)
+			strange = cmp.Or(strange, fmt.Errorf(about, file, ErrFile))
 		default:
 			sizes[file] = weight(file, entry)
 		}
 
 		return nil
 	})
+	if err != nil {
+		return nil, nil, err
+	}
 
-	return links, sizes, err
+	return links, sizes, strange
 }
 
 // begun takes away a log that tells of no more than one change. A longer one is of a name that
@@ -602,4 +623,29 @@ func begun(log string) error {
 
 func split(printed []byte) []string {
 	return strings.FieldsFunc(string(printed), func(letter rune) bool { return letter == 0 })
+}
+
+// tooMuch says why a folder cannot leave without some files: the others have one of them, and then
+// it
+// is the one that grew here the most, or they are many.
+func tooMuch(sizes, given map[string]int, large []string) error {
+	const apart = 100
+
+	isGiven := func(file string) bool {
+		_, is := given[file]
+
+		return is
+	}
+	if slices.ContainsFunc(large, isGiven) {
+		most := slices.MaxFunc(slices.Collect(maps.Keys(given)), func(one, other string) int {
+			return cmp.Compare(sizes[one]-given[one], sizes[other]-given[other])
+		})
+
+		return fmt.Errorf("%w: %s grew here", ErrMany, most)
+	}
+	if len(large) > apart {
+		return fmt.Errorf(largest, ErrMany, path.Dir(large[0]))
+	}
+
+	return nil
 }
