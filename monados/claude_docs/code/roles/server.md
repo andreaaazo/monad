@@ -24,7 +24,7 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
 
 - `task bench:server`: `modules/boot/vm-test/wide.nix`, installed and started (`start_whole` of `wide.py`), beside a
   plain NixOS; the only benchmark of the whole role.
-- The plain one has no encryption and no copy, where the spec gives it those of disko: stricter for us, and simple.
+- The plain one has no encryption and no copy, where the spec gives it those of disko.
 - Limits: 1% of one core; plain NixOS's and 10%, once the two are apart and by 0.2% of a core at least; 256 MiB beyond
   it on any machine, so 136 here: the table of zram takes 8 MiB at 2 GiB, and 128 from 32 GiB up. They miss 25 more of
   `swapon`, and the journals ("Open points").
@@ -34,12 +34,10 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
   the gap was over twice as wide with it (trial). Without `tsc` the run stops.
 - **It does not see** what a program holds once a name resolves, as 31 MiB of chronyd until #538, nor `nix-leftovers`, off where
   the store is the PC's (`tests/nodes.nix`).
-- The processor from `/proc/schedstat`: the time each processor ran a task, in nanoseconds. `/proc/stat` misses
-  what is shorter than a tick.
+- The processor from `/proc/schedstat`, in nanoseconds: `/proc/stat` misses what is shorter than a tick.
 - The memory in use: `MemTotal` less `MemAvailable` and less the free pages each processor keeps (`count:` of
   `/proc/zoneinfo`), which neither counts: they moved the plain one by 14 MiB from a start to the next (trial). What the
-  firmware takes is in neither: UEFI leaves the server 86 MiB less than the BIOS of the plain one (their kernels' first
-  lines).
+  firmware takes is in neither: UEFI leaves the server 86 MiB less than the BIOS of the plain one.
 
 ## What it costs (S19)
 
@@ -50,7 +48,7 @@ The description of `monad.host.role.server` names each with what it pays for, an
 | --- | --- |
 | names over TLS, 82 ms after a silence and not 35 | the user (`claude_docs/code/modules/network.md`) |
 | slower disks, a small read that waits twice as long among them | the user (ADR 0231), not each number |
-| the clock right after 5.2 s and not 0.3, by NTS | waits for the user |
+| the clock right 5.2 s after a start, not 0.3; an hour lost while it runs, in half a day (ADR 0269) | waits for the user |
 | about 120 MiB more in use at rest | waits for the user |
 
 ## What it does not stop

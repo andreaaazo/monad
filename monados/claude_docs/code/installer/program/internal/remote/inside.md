@@ -11,11 +11,14 @@ hardware of a machine reads those of a server, once `cloud reach` has started th
 
 - `lsblk`, `udevadm`, `pvs` and `nixos-facter` run in the system in memory, as its root, by the identity that `reach`
   kept: a lost connection or another identity says to run `reach` again.
-- The rest runs on the PC. `nix` is the PC's, with flakes turned on for that command; `nixfmt` comes with ours.
+- The rest runs on the PC. `nix` is the PC's, with flakes turned on for that command.
 - `cat` and `ssh-keygen` run there too, for the two public things that the installation reads back.
 - What the installation does there is in `install.go`. The person works on the server through `ssh -t`, and the PC keeps
-  none of what passes. The copies are `nix copy` to `ssh-ng://`, unsigned, since root enters: to the store in memory, then,
-  by `remote-program` and `remote-store`, to that of the new disk, through the command that holds the lock.
+  none of what passes. The copies are `nix copy` to `ssh-ng://`, compressed, and unsigned, since root enters: to the store in
+  memory, then, by `remote-program` and `remote-store`, to that of the new disk, through the command that holds the lock.
+  It adds the store in memory to the sources of the disk, as `nixos-install` does: Nix takes the lowest `priority` first, 0
+  there and 40 of cache.nixos.org (pinned source, `store-registration.cc`), and compares each hash as it writes
+  (`local-store.cc`).
 - What the server prints is data: read up to 1 MiB, never run, and made text of one line before anything uses it
   (`plain.go`), by `cloud-server` too (`PlainDisks`). The model of a disk can hold what clears a screen, writes the clipboard, or passes for a choice of a menu.
 
