@@ -69,6 +69,10 @@ in
 
   qemu.forceAccel = true;
 
+  extraPythonPackages = python: [
+    (python.callPackage ../../../tests/python.nix { } [ ../../../tests/typed.py ])
+  ];
+
   nodes = {
     server =
       { pkgs, ... }:
@@ -83,6 +87,7 @@ in
 
         monad = {
           awake.enable = true;
+          headless.enable = true;
           journal.enable = true;
           network = {
             enable = true;

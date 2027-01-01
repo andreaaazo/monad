@@ -448,6 +448,10 @@ of a clone until the next reboot: `nh os test --override-input monad 'git+file:/
 the clone>?dir=monados'`; a new file counts only after `git add`. A fix that cannot wait for Sunday: merge it, wait
 for monadOS to be green, then start monadOS Release from the Actions tab.
 
+The machines of a fork update from its own `stable`, which nothing there moves. Turn on its workflows once, in the
+Actions tab. Once CI and monadOS are green on `main`, run `git push origin main:stable`, or on GitHub delete `stable`,
+and make it again from `main`.
+
 ## When a Check Fails
 
 A job fails where its task fails: run that task locally. A job that holds a key only CI

@@ -115,6 +115,18 @@ func run(
 		return report(stderr, usage, exitUsage)
 	}
 
+	if arguments[0] == installAction {
+		typed := "installer " + strings.Join(arguments, " ")
+		if screenErr := terminal.CheckScreen(typed, stdout, stderr); screenErr != nil {
+			seen := stderr
+			if terminal.CheckScreen(typed, stdout) == nil {
+				seen = stdout
+			}
+
+			return report(seen, "\ninstaller: "+screenErr.Error()+"\n", exitUsage)
+		}
+	}
+
 	runErr := execute(ctx, arguments, stdin, stdout, stderr)
 	if runErr == nil {
 		return exitSuccess

@@ -2,11 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{
-  config,
-  lib,
-  pkgs,
-}:
+{ config, lib }:
 let
   inherit (config.monad.disks) server;
 
@@ -49,10 +45,7 @@ in
           };
         };
       };
-    imageBuilder = {
-      extraRootModules = [ "btrfs" ];
-      qemu = "${lib.getExe pkgs.qemu_kvm} -machine accel=kvm:tcg -cpu max -smp 4";
-    };
+    imageBuilder.extraRootModules = [ "btrfs" ];
   };
 
   monad.disks.server = lib.mkForce (

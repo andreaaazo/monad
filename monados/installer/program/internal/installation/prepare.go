@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"path"
 	"reflect"
 	"slices"
@@ -47,7 +48,7 @@ var planExpression string
 var writeExpression string
 
 var errOtherText = errors.New("an answer has signs that Nix does not keep as they are, so the " +
-	"file stays as it was: run this again, and give it without them")
+	"file stays as it was: write another one, in the file or when you are asked, for")
 
 type plan struct {
 	Enter       map[string]string `json:"enter"`
@@ -254,22 +255,47 @@ func (todo *job) encodeAnswers(ctx context.Context, answers map[string]any) (str
 	return string(printed), todo.readBack(ctx, string(printed), encoded)
 }
 
-// readBack stops on a text that Nix would not read as the answers it was made of: it would take the
-// place of a file that a person may have written.
 func (todo *job) readBack(ctx context.Context, text string, answers []byte) error {
-	var read map[string]any
+	var given, read map[string]any
+	if decodeErr := json.Unmarshal(answers, &given); decodeErr != nil {
+		return fmt.Errorf("decode the answers: %w", decodeErr)
+	}
 	if readErr := todo.readNix(ctx, &read, "", expression(text)); readErr != nil {
 		return fmt.Errorf("read the answers back: %w", readErr)
 	}
-	again, encodeErr := json.Marshal(read)
-	if encodeErr != nil {
-		return fmt.Errorf("encode the answers again: %w", encodeErr)
-	}
-	if !bytes.Equal(again, answers) {
-		return errOtherText
+	if place := unlike("", given, read); place != "" {
+		return fmt.Errorf(aboutFormat, errOtherText, strings.TrimPrefix(place, "."))
 	}
 
 	return nil
+}
+
+func unlike(place string, given, read any) string {
+	ours, areOurs := given.(map[string]any)
+	theirs, areTheirs := read.(map[string]any)
+	if !areOurs || !areTheirs {
+		if reflect.DeepEqual(given, read) {
+			return ""
+		}
+
+		return place
+	}
+
+	names := slices.Collect(maps.Keys(ours))
+	names = slices.AppendSeq(names, maps.Keys(theirs))
+	slices.Sort(names)
+	for _, name := range names {
+		mine, isOurs := ours[name]
+		other, isTheirs := theirs[name]
+		if isOurs != isTheirs {
+			return place + "." + name
+		}
+		if found := unlike(place+"."+name, mine, other); found != "" {
+			return found
+		}
+	}
+
+	return ""
 }
 
 func (todo *job) listFolders(parent string) ([]string, error) {

@@ -92,8 +92,7 @@ main() {
 
   local -r results_dir=${MODULE_DIR}/benchmarks/results
 
-  [[ -r /dev/kvm && -w /dev/kvm ]] \
-    || die "${EX_UNAVAILABLE}" '/dev/kvm is not readable and writable: KVM is off, or this user may not use it'
+  need_kvm
 
   [[ -f ${results_dir}/${benchmark}.jsonl && -r ${results_dir}/${benchmark}.jsonl ]] \
     || die "${EX_CONFIG}" "readable history not found: ${results_dir}/${benchmark}.jsonl"

@@ -36,7 +36,7 @@ let
 
   password = "disko";
 
-  passphrase = lib.strings.replicate 8 "bdfghijk";
+  passphrase = if isVirtual then lib.strings.replicate 8 "bdfghijk" else password;
 
   hashedPassword =
     pkgs.runCommandLocal "vm-password" { nativeBuildInputs = [ pkgs.mkpasswd ]; }
@@ -67,7 +67,9 @@ let
     fi
   '';
 
-  passphraseCopy = lib.optionalString isVirtual "--pre-format-files ${pkgs.writeText "vm-passphrase" passphrase} ${lib.escapeShellArg disks.main.content.partitions.system.content.passwordFile}";
+  passphraseCopy =
+    lib.optionalString (!isServer)
+      "--pre-format-files ${pkgs.writeText "vm-passphrase" passphrase} ${lib.escapeShellArg disks.main.content.partitions.system.content.passwordFile}";
 
   bootKeysCopy = lib.optionalString boot.enable "--post-format-files \"$state/keys\" ${lib.escapeShellArg boot.keys}";
 
@@ -109,13 +111,14 @@ let
             extraPostVM = ''
               mv efivars.fd "$out"
             '';
+            qemu = "${lib.getExe pkgs.qemu_kvm} -machine accel=kvm -cpu max -smp 4";
           };
         };
         boot.initrd.services.udev.rules = lib.mkIf (!isServer) diskNames;
         services.udev.extraRules = diskNames;
       }
     ]
-    ++ lib.optional isServer (import ./vm-server.nix { inherit config lib pkgs; });
+    ++ lib.optional isServer (import ./vm-server.nix { inherit config lib; });
   };
 in
 {
@@ -172,7 +175,7 @@ in
       printf '%s\n' ${lib.escapeShellArg notice} >&2
 
       exec qemu-system-x86_64 \
-        -machine q35,accel=kvm:tcg \
+        -machine q35,accel=kvm \
         -cpu max \
         -smp 4 \
         -m 4G \

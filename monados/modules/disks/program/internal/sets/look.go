@@ -16,6 +16,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/halves"
 )
 
 const (
@@ -162,13 +164,34 @@ func (host *Host) leaves(ctx context.Context, layout *Layout) error {
 	return stopErr
 }
 
+// located gives what mdadm says of the place of the data on a leg, and, when the superblock of the
+// leg was erased, what it says of a disk in use: mdadm takes that place from one as it adds a leg.
+func (host *Host) located(
+	ctx context.Context, machine *server, held *part,
+) (said map[string]string, failure error) {
+	said, failure = host.examine(ctx, machine, held.Name, mdadm, examines)
+	used := machine.inUse(held.array)
+	if failure == nil || errors.Is(failure, errSilent) || len(used) == 0 {
+		return said, failure
+	}
+	node, movedErr := machine.node(held.Name)
+	if movedErr != nil {
+		return nil, movedErr
+	}
+	if _, readErr := host.superblock(ctx, node); !errors.Is(readErr, halves.ErrErased) {
+		return nil, failure
+	}
+
+	return host.examine(ctx, machine, used[0], mdadm, examines)
+}
+
 // parts gives the data of a leg that is out of its array, a device that holds the leg for itself
 // alone: md refuses it meanwhile.
 func (host *Host) parts(
 	ctx context.Context, layout *Layout, held *part, room int,
 ) (*volume, error) {
 	machine := look(host.Files, host.Namer)
-	said, readErr := host.examine(ctx, machine, held.Name, mdadm, examines)
+	said, readErr := host.located(ctx, machine, held)
 	if readErr != nil {
 		return nil, readErr
 	}
