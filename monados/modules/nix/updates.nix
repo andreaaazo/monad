@@ -7,7 +7,7 @@ let
   cfg = config.monad.nix;
 in
 {
-  config = lib.mkIf cfg.enable {
-    programs.nh.flake = "github:${cfg.origin}/stable?dir=monados";
+  config = lib.mkIf (cfg.enable && cfg.folder) {
+    programs.nh.flake = "path:${cfg.repository}";
   };
 }

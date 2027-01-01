@@ -229,11 +229,6 @@ in
     };
   };
 
-  testTiesTheCopyToTheRepositoryOfTheHost = {
-    expr = (plan config).origin;
-    expected = "https://github.com/rossi/hosts.git";
-  };
-
   testPutsTheLogAtTheRootOfThePersistence = {
     expr = (plan config).log;
     expected = "/persist/installer.log";

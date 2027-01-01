@@ -6,6 +6,7 @@
   config,
   inMemory,
   inputs,
+  isoOf,
   lib,
   ...
 }:
@@ -85,16 +86,25 @@ let
   machines =
     folder:
     let
+      hosts = namesIn (folder + "/hosts");
       people = peopleOf folder;
+      imageOf =
+        hosts:
+        (isoOf (import ../installer/iso/data.nix { inherit folder hosts lib; }))
+        .config.system.build.image;
     in
     {
       lib.inMemory = lib.mapAttrs (
         person: _: (inMemory person people).config.system.build.memory
       ) people;
-      nixosConfigurations = lib.genAttrs (namesIn (folder + "/hosts")) (
-        mkHost folder
+      nixosConfigurations = lib.genAttrs hosts (mkHost folder);
+      packages.x86_64-linux = {
+        inherit (config.flake.packages.x86_64-linux) cloud;
+        iso = imageOf [ ];
+      }
+      // lib.listToAttrs (
+        map (host: lib.nameValuePair "iso-${host}" (imageOf [ host ])) hosts
       );
-      packages.x86_64-linux = { inherit (config.flake.packages.x86_64-linux) cloud; };
     };
 in
 {
