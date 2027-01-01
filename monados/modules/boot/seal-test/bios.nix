@@ -171,9 +171,9 @@
     equal "$why" "$(said) $(held 0)" "$words $before"
   }
   taken() {
-    echo "part-0-1 begins at sector $1 of disk-0, where the core of GRUB goes, and is not of type EF02. Mounting it again does not help: only a new installation of that disk makes the room."
+    echo "part-0-1 begins at sector $1 of disk-0, where the core of GRUB goes, and is not of type EF02. Only a new installation of that disk makes the room."
   }
-  older="Mounting the disk again does not help: restart, choose the older version in the menu, and update from there with the flake.lock of that version."
+  older="Restart, choose the older version in the menu, and update from there with the flake.lock of that version."
   fields="GRUB keeps where its core is in other bytes than this program knows. $older"
   refuses "a partition at the start of the gap" ${first} "$(taken 34)" "part-0-1 34 $esp"
   refuses "a partition in its last sector" ${first} "$(taken 2047)" "part-0-1 2047 $esp"

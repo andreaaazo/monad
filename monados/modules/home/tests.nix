@@ -254,6 +254,24 @@ in
     };
   };
 
+  testLeavesTheCompilerOfShadersOutOfKitty = {
+    expr =
+      let
+        inherit ((homeOf { }).programs.kitty) enable package;
+      in
+      {
+        inherit enable;
+        leftOut = lib.filter (name: lib.hasInfix "-${name}-" package.buildCommand) [
+          "imagemagick"
+          "shader-slang"
+        ];
+      };
+    expected = {
+      enable = true;
+      leftOut = [ "shader-slang" ];
+    };
+  };
+
   testGivesEachKeyboardItsLayout = {
     expr = hyprlandSettings {
       monad.home.keyboards = lib.mkForce {

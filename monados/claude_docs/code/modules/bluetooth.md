@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema |
 | `adapter.nix` | BlueZ, its pairings, and how often the adapter listens |
-| `tests.nix` | the unit tests of both modes |
+| `tests.nix` | the unit tests of both modes and of the pairings |
 
 ## How it works
 
@@ -38,8 +38,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   not discoverable, pairable only while a program such as `bluetoothctl` handles the
   request, `JustWorksRepairing = never`, `ClassicBondedOnly = true`, `DebugKeys = false`.
 - No test in a VM: it tested BlueZ, compiled again at every run of CI. What is ours is the
-  mode, which a unit test covers, and the directory of the pairings, kept by the
-  persistence slice, which has its own VM test.
+  mode and the directory of the pairings, a unit test for each; the persistence slice,
+  which keeps that directory, has its own VM test.
 - Verified once by booting a VM with an emulated adapter (`btvirt` of BlueZ): a pairing
   as the person without `sudo` that survives a reboot, both modes read back from the
   adapter, no failed unit.

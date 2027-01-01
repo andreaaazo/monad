@@ -31,7 +31,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 | `typed.py`, `typed.exp` | who types a README's commands (`claude_docs/code/modules/boot/remote.md`), or enters a server |
 | `greetings.py`, `greetings-test.nix` | a login whose greeting dies (`claude_docs/code/modules/login.md`) |
 | `limited.nix`, `limited-test.nix`, `limits.nix`, `jobs.json` | the limit of each test in a machine: `claude_docs/code/tests/limits.md` |
-| `python.nix`, `python-test.nix` | a driver's Python files, types checked, a wrong one refused; `test_slice.py`: none missing |
+| `python.nix`, `python-test.nix` | a driver's Python files, types checked; `steps:check` does it with no machine |
 
 - A part's tests live beside it: `tests.nix` or `tests/`, `*-test.nix` with its `*-test/`, `*_test.go`,
   `test_*.py`.
