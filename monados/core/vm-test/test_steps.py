@@ -247,6 +247,7 @@ class Locked(unittest.TestCase):
 
 PROTECTED = (
     "firewall",
+    "registry-of-machines",
     "sudo-without-password",
     "write-in-etc",
 )
