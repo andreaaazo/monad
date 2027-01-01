@@ -21,6 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `image-modules.nix` | the modules inside our GRUB, read by the seal and the VM test |
 | `grub/` | `early.cfg`, inside our image; `boot.cfg`, which picks a menu; `slot.cfg`; `server.cfg`: `claude_docs/code/modules/boot/turn.md` |
 | `splash.nix` | Plymouth |
+| `switch.nix` | the lock of a switch, root's alone |
 | `tests.nix` | the unit tests |
 | `seal-test.nix`, `seal-test/` | every cut of the seal, and `entry`, in eight runs |
 | `vm-test/` | `test:slice`: cuts of an update |
@@ -37,7 +38,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `Windows`, our entry, with Secure Boot off only (`pgp.c` wants a `.sig` beside
   `bootmgfw.efi`).
 - Assertions refuse an unmounted ESP, and one where NixOS does not write GRUB's files
-  (`mirroredBoots`; a second menu beside it, untested, is harmless); the keys need
+  (`mirroredBoots`); the keys need
   persistence on.
 - `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, kept
   out of the initrd; the benchmark holds it.
@@ -59,16 +60,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     differ, GnuPG signs all but the menu;
   - `commit`: checks the signatures of every file `files` signs, then signs the menu;
   - `slot`: a damaged slot, else the one of the lower serial, takes the default version
-    whole and the next serial, in its signed `parameters`; one that holds it whole takes
-    only the serial;
+    whole and the next serial, in its signed `parameters`, a block of GRUB made first: past 1024
+    bytes the slot stays; one that holds it whole takes only the serial;
   - `image`: our GRUB, signed, at `EFI/monados` and the removable path, built each time,
     since equal inputs give equal bytes (trial), and written only when it, `boot.cfg` or
     a key changed, or a copy differs from the hash that ends `EFI/monados/inputs`, as the
     installer checks;
   - `entry`: one entry `monadOS`, on the ESP's partition, when `canTouchEfiVariables`;
     `lsblk` asks blkid, since `nixos-install` hides udev's database.
-- `commit`, `slot` and `image` read back from the disk, the cached pages dropped
-  (`dd iflag=nocache`): kernels before the menu is signed, GRUB before it replaces
+- `commit`, `slot` and `image` read back from the disk, the cached pages dropped: kernels before the menu is signed, GRUB before it replaces
   the old one; a menu or slot that reads wrong loses its signature: another set starts, the
   switch fails.
 - The image holds `early.cfg`, the GnuPG key, `--disable-shim-lock` and the command line
@@ -88,8 +88,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Why GRUB
 
-- Its look (the user decided): `theme.txt` places every element, one icon per entry, any
-  font, transparent images (trial); it animates only the countdown, so Plymouth does.
+- Its look (the user decided): `theme.txt` places every element, transparent images (trial); it animates only the countdown, so Plymouth does.
 
 ## Tests
 
@@ -129,4 +128,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (trial).
 - While the menu is unsigned, a damaged newest slot starts nothing (trial). A cut between
   the renames of `boot.cfg` and its signature starts slot `a`, maybe the older.
-- Not tested: real hardware, firmware with no next entry, NVIDIA, Windows.
+- Not tested: hardware, firmware with no next entry, NVIDIA, Windows.

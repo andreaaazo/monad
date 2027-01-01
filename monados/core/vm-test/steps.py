@@ -119,7 +119,8 @@ LEAN = {
     "desktop-left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-(gnome-desktop|sbctl)-[0-9]' || echo none; }"
+            " -- '-(flatpak|geoclue|gnome-desktop|modemmanager|sbctl"
+            "|shader-slang|umockdev)-[0-9]' || echo none; }"
         ),
         "none",
     ),
@@ -197,6 +198,16 @@ DESKTOP = {
             60, 'hyprctl --instance 0 clients | grep --quiet "class: kitty"'
         ),
         "0",
+    ),
+    "portal": (
+        (
+            "for each in FileChooser:version ScreenCast:AvailableSourceTypes;"
+            " do busctl --user get-property org.freedesktop.portal.Desktop"
+            " /org/freedesktop/portal/desktop"
+            " org.freedesktop.portal.${each%:*} ${each#*:} >/dev/null 2>&1"
+            " || echo $each; done"
+        ),
+        "",
     ),
     "sound-server": (
         (

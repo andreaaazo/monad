@@ -31,15 +31,19 @@ let
 
   confined = import ./confined.nix;
 
-  ofThePerson = confined // {
-    CapabilityBoundingSet = [ "" ];
-    MemoryMax = "1G";
-    OOMPolicy = "continue";
-    ReadWritePaths = [ (dirOf asked) ];
-    StateDirectory = baseNameOf cfg.state;
-    StateDirectoryMode = "0700";
-    User = users.name;
-  };
+  ofThePerson =
+    confined
+    // import ./sight.nix { inherit (config) monad; }
+    // {
+      BindReadOnlyPaths = [ nix.repository ];
+      CapabilityBoundingSet = [ "" ];
+      MemoryMax = "1G";
+      OOMPolicy = "continue";
+      ReadWritePaths = [ (dirOf asked) ];
+      StateDirectory = baseNameOf cfg.state;
+      StateDirectoryMode = "0700";
+      User = users.name;
+    };
 
 in
 {
@@ -149,7 +153,12 @@ in
 
       sockets.monad-folder-hear = {
         description = "The door for the other devices of the folder, in the tunnel alone";
+        after = [ "sysinit.target" ];
+        before = [ "shutdown.target" ];
+        conflicts = [ "shutdown.target" ];
+        requires = [ "sysinit.target" ];
         startLimitIntervalSec = 0;
+        unitConfig.DefaultDependencies = false;
         socketConfig = {
           Accept = true;
           BindIPv6Only = "ipv6-only";

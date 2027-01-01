@@ -99,7 +99,7 @@ func TestAPCGoesOutOnAYes(t *testing.T) {
 		"nix-instantiate --eval --strict --json --option pure-eval true --expr " + workers + "\n",
 		" --argstr lib /the/lib --argstr value {\"sshKeys\":{}}\n",
 		"nix --extra-experimental-features nix-command flakes eval --read-only " +
-			"--no-write-lock-file --no-eval-cache --json path:" + one.desk.Folder +
+			"--no-update-lock-file --no-eval-cache --json path:" + one.desk.Folder +
 			"#lib.secrets.plan\n",
 	} {
 		if !strings.Contains(one.told(""), asked) {
@@ -446,6 +446,30 @@ func TestServersStartAgainBeforeAPassword(t *testing.T) {
 		if err != nil || said.String() != story.want {
 			t.Errorf("it says %s: %v", said.String(), err)
 		}
+	}
+}
+
+// TestSaysThatTheClockWasWrong is a machine whose clock went back once: it goes by the state before
+// that, and says why there is more.
+//
+//nolint:paralleltest // It sets PATH.
+func TestSaysThatTheClockWasWrong(t *testing.T) {
+	one := departs(t, nil)
+	one.desk.Ages()
+	log := filepath.Join(one.desk.State, "history", "logs", given)
+	content, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	trial.Fill(t, filepath.Dir(log), map[string]string{
+		filepath.Base(log): strings.Replace(string(content), "> 1 ", "> 2 ", 1),
+	})
+	first := one.desk.Git("rev-list", "--max-parents=0", given)
+	printed, err := one.puts("lap", "yes\n2026-12-30\nno\n")
+	if err == nil || !strings.Contains(printed, "git diff --text "+first[:shortest]) ||
+		!strings.HasSuffix(printed, "The clock of this machine was wrong once before that day, so "+
+			"more may be listed than changed since.\nIs it all as you want it? Type yes: ") {
+		t.Fatalf("it says\n%s: %v", printed, err)
 	}
 }
 
