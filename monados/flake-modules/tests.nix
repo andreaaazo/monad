@@ -95,7 +95,7 @@
       };
 
       test-health-greeting = {
-        fault = "who enters a server does not read which service failed, that its clock is wrong or that a disk is nearly full, or waits for one that hangs";
+        fault = "who enters a server does not read which service failed, that its clock is wrong, that a disk is nearly full, closed or rotten, or waits for one that hangs";
         file = ../modules/health/greeting-test.nix;
       };
 

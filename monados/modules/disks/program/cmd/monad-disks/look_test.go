@@ -373,6 +373,22 @@ func TestLookNeedsRootAndADisk(t *testing.T) {
 	}
 }
 
+func TestOpenDiskFindsTheDataOfADiskWhoseSuperblockWasErased(t *testing.T) {
+	t.Parallel()
+
+	for left, opened := range map[string]bool{
+		strings.Repeat("\x00", 8192): true, "no superblock": false,
+	} {
+		test := toLook("open-disk 256 /disk/b")
+		test.fails, test.prints[raw+"1"+block] = header+"1", left
+		test.prints[header+"0"] = places
+		code, text, seen := attempt(t, test)
+		if slices.Contains(seen, holdSystem) != opened {
+			t.Errorf("run() = %d, %q, %q, want the old system opened: %t", code, text, seen, opened)
+		}
+	}
+}
+
 func unlooked(test *trial) map[string]string {
 	gone := make(map[string]string)
 	for name := range test.changed {
