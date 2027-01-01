@@ -37,9 +37,9 @@ cards or Windows may not start. To have Secure Boot on:
 const formerFormat = `
 The firmware of this PC holds the keys of another monadOS, and only the disk of that
 monadOS can take them out one by one. To have Secure Boot on:
-  1. If that monadOS still starts, run there:
-       sudo sbctl reset --partial db --cert-files %[3]s/keys/db/db.pem
-       sudo sbctl reset --partial KEK --cert-files %[3]s/keys/KEK/KEK.pem
+  1. If that monadOS still starts, run there, with the network on:
+       sudo nix run nixpkgs#sbctl -- reset --partial db --cert-files %[3]s/keys/db/db.pem
+       sudo nix run nixpkgs#sbctl -- reset --partial KEK --cert-files %[3]s/keys/KEK/KEK.pem
      Then, in the settings of the firmware, delete the Platform Key (PK) alone.
   2. Only if it no longer starts, restore the factory keys in those settings, then delete
      the PK alone. The factory keys drop each key and each revoked program that an update

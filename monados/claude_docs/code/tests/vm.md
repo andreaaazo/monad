@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tests in virtual machines
 
-All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`. What a host may weigh: `claude_docs/code/tests/size.md`.
+In CI alone (ADR 0001). Others: `claude_docs/code/tests.md`. What a host may weigh: `claude_docs/code/tests/size.md`.
 
 ## The jobs
 
@@ -60,13 +60,13 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`. What a ho
 - After `mkfs`, `mount` names the type: udev is late (util-linux #4527).
 - `test:host`, on `task run`'s machine:
   - no failed unit, or why; `sudo` asks the password, `/etc` read-only, the firewall, no
-    registry of machines, only SSH's port;
+    registry of machines, only SSH's port, kernel guards;
   - what it leaves out; what of systemd starts; on a server, its services, greeting, whole sets, mounted start partitions;
   - with the desktop: login, keyboard, fonts, Hyprland, kitty, portals, PipeWire;
   - AMD's `abmlevel` at 0 (ADR 0016), no new CI job (the user decided);
   - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept;
-  - on a server, a build lost in a cut comes back.
-- The passphrase in US layout: QEMU sends key positions.
+  - on a server, after a cut: `/` empty, a lost build back.
+- Passphrase in US layout: QEMU sends key positions.
 - No real card.
 
 ## Open points

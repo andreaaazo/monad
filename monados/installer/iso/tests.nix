@@ -757,8 +757,8 @@ in
         ) kept
       )
       ++ lacks "Take the Keys of monadOS Out of the Firmware" [
-        "sbctl reset --partial db --cert-files ${keys}/keys/db/db.pem`"
-        "sbctl reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
+        "sbctl -- reset --partial db --cert-files ${keys}/keys/db/db.pem`"
+        "sbctl -- reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
       ];
     expected = [ ];
   };
@@ -972,6 +972,8 @@ in
       [
         "install -m 600 <file of the second key> ~/server-second"
         enter
+        "sudo chmod g+w /var/lib/monad-folder"
+        "sudo pkill --signal KILL --uid monad-folder || true"
         "cp --recursive --no-preserve=mode --no-target-directory /etc/monad ~/monad"
         "cd ~/monad"
         "rm --recursive --force devices"
