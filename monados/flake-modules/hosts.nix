@@ -53,6 +53,8 @@ let
       lib.attrValues machine.monad.secrets.values
     );
 
+  isLeft = lib.hasPrefix ".monad-folder-";
+
   devicesOf =
     folder:
     let
@@ -60,7 +62,9 @@ let
     in
     lib.optionalAttrs (builtins.pathExists devices) (
       lib.mapAttrs (file: _: lib.readFile (devices + "/${file}")) (
-        lib.filterAttrs (file: _: lib.hasSuffix ".json" file) (builtins.readDir devices)
+        lib.filterAttrs (
+          file: _: builtins.match "(.+)[.]json" file != null && !isLeft file
+        ) (builtins.readDir devices)
       )
     );
 
