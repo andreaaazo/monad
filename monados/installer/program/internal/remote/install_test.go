@@ -18,7 +18,8 @@ import (
 
 const (
 	enoughFacts = "architecture=x86_64\nmemory=2015000\ndisk=83886080\nfirmware=uefi\n" +
-		"sealed=0\nclosed=0\nlockdown=[none]\naddresses=[]\nroutes=[]\nroutes6=[]\n"
+		"sealed=0\nclosed=0\nlockdown=[none]\naddresses=[{\"address\":\"" + mac +
+		"\",\"addr_info\":[" + leased + "]}]\nroutes=[]\nroutes6=[]\n"
 	copying = " nix --extra-experimental-features nix-command flakes copy --no-check-sigs" +
 		" --substitute-on-destination --to ssh-ng://root@"
 )
