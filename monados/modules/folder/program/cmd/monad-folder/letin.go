@@ -53,8 +53,10 @@ var (
 	errNo      = errors.New(differ)
 	errSlept   = errors.New("this machine slept meanwhile: type this again")
 	errStopped = errors.New("stopped: nothing is changed")
-	errTwice   = errors.New("another let-in is open on this machine: answer it, or end it")
-	errRoot    = errors.New("it needs root: type sudo monad-folder let-in")
+	errTwice   = errors.New(
+		"another let-in or put-out is open on this machine: answer it, or end it",
+	)
+	errRoot = errors.New("it needs root: type sudo monad-folder let-in")
 )
 
 // standing is what root knows of the folder, which it never reads itself.

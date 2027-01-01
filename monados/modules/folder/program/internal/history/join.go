@@ -51,14 +51,18 @@ type open struct {
 	file   string
 }
 
-// node is one input of a lock: what it takes from others, and when it was made.
+// node is one input of a lock: what it takes from others, and what it is.
 type node struct {
 	Inputs map[string]any `json:"inputs"`
-	Locked made           `json:"locked"`
+	Locked Release        `json:"locked"`
 }
 
-type made struct {
-	LastModified int64 `json:"lastModified"`
+// Release is the monadOS that a lock names.
+type Release struct {
+	// Revision is its commit.
+	Revision string `json:"rev"`
+	// Made is when that was made, in seconds.
+	Made int64 `json:"lastModified"`
 }
 
 // Out is the changes that who made a join took out, and that count after all.
@@ -406,22 +410,16 @@ func (history *History) release(
 	ctx context.Context,
 	object string,
 ) (made int64, inputs []string) {
-	var lock struct {
-		Nodes map[string]node `json:"nodes"`
-		Root  string          `json:"root"`
-	}
-
 	content, err := history.Blob(ctx, object)
-	if err != nil || json.Unmarshal(content, &lock) != nil {
+	if err != nil {
 		return 0, nil
 	}
-	takes := lock.Nodes[lock.Root].Inputs
-	name, isName := takes["monad"].(string)
-	if !isName {
+	names, inputs := Released(content)
+	if names == nil {
 		return 0, nil
 	}
 
-	return lock.Nodes[name].Locked.LastModified, slices.Sorted(maps.Keys(takes))
+	return names.Made, inputs
 }
 
 // remade is what was made again and is still there: Git clears what nothing names, in time.
@@ -518,6 +516,26 @@ func (history *History) sides(
 	}
 
 	return sides, clash
+}
+
+// Released is the monadOS that a lock names, or none, and the inputs that it locks.
+func Released(content []byte) (names *Release, inputs []string) {
+	var lock struct {
+		Nodes map[string]node `json:"nodes"`
+		Root  string          `json:"root"`
+	}
+
+	if json.Unmarshal(content, &lock) != nil {
+		return nil, nil
+	}
+	takes := lock.Nodes[lock.Root].Inputs
+	name, isName := takes[Monad].(string)
+	if !isName {
+		return nil, nil
+	}
+	locked := lock.Nodes[name].Locked
+
+	return &locked, slices.Sorted(maps.Keys(takes))
 }
 
 func digest(words []string) string {

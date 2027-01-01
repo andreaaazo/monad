@@ -65,13 +65,7 @@ in
       disks = [
         {
           device = "/dev/disk/by-id/nvme-a";
-          type = "nvme";
-          set = "fast";
-          partitions = {
-            esp = "/dev/disk/by-id/nvme-a-part1";
-            system = "/dev/disk/by-id/nvme-a-part2";
-            data = "/dev/disk/by-id/nvme-a-part3";
-          };
+          partitions.esp = "/dev/disk/by-id/nvme-a-part1";
           table = "--align-end --new=1:0:+4096M --typecode=1:EF00 --change-name=1:esp-0 --new=2:0:+1536M --typecode=2:8300 --change-name=2:system-0 --new=3:0:-64M --typecode=3:8300 --change-name=3:data-0";
           format = [
             "mkfs.vfat -F 32 /dev/disk/by-id/nvme-a-part1"
@@ -89,7 +83,6 @@ in
           writeMostly = false;
         }
       ];
-      fastStack = "md";
       mounts.fast = "/persist/fast";
       apart = "/var/lib/monad-disks/apart";
       notes = "/run/monad-boot-start/notes";
@@ -118,8 +111,6 @@ in
         unit = "monad-disks-try-stick.service";
         result = "/var/lib/monad-disks/stick.json";
       };
-      systemSize = 1536;
-      partner = null;
     };
   };
 
@@ -279,19 +270,13 @@ in
         layout = layoutOf partnered;
       in
       {
-        inherit (layout) mounts partner;
+        inherit (layout) mounts;
         sets = namesOf layout.sets;
-        disks = map (disk: disk.set) layout.disks;
-        partitions = map (disk: disk.partitions.partner or null) layout.disks;
       };
     expected = {
       mounts = {
         fast = "/persist/fast";
         large = "/persist/large";
-      };
-      partner = {
-        device = "/dev/disk/by-id/ata-b";
-        size = 2600;
       };
       sets = {
         fast = {
@@ -353,18 +338,6 @@ in
           roll = "/var/lib/monad-disks/md_system-roll";
         };
       };
-      disks = [
-        "fast"
-        "large"
-        "large"
-        "none"
-      ];
-      partitions = [
-        null
-        "/dev/disk/by-id/ata-b-part4"
-        null
-        null
-      ];
     };
   };
 

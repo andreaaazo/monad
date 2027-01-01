@@ -19,7 +19,7 @@ What every machine needs, with no option.
 | `vm.nix` | `system.build.vm`, the machine of `task run` and `task test:host` |
 | `vm-server.nix`, `vm-names.nix` | what it changes in a server; the names of its disks |
 | `true-keys.nix` | refuses a format that weakens a key (ADR 0143) |
-| `tests.nix` | its unit tests |
+| `tests.nix`, `identity-test.nix` | its unit tests |
 | `vm-test/` | `test:host`: `machines.nix` and `steps.py` (`claude_docs/code/tests/vm.md`) |
 
 ## The profiles
@@ -44,7 +44,8 @@ What every machine needs, with no option.
 - `hardware.nix` points NixOS at `monad.host.facter`, which it reads itself
   (`claude_docs/code/hosts.md`).
 - A time zone that does not exist (`Europe/Zurigo`) is caught by a derivation of
-  `system.checks`: only a build sees `tzdata`, so `test:host` is the first that does.
+  `system.checks` (`test-time-zone`): only a build sees `tzdata`, so `test:host` is the
+  first that does.
 
 ## The virtual machine
 
@@ -60,6 +61,7 @@ What every machine needs, with no option.
   second start wait for the first.
 - QEMU runs with `-snapshot`: what the VM writes survives a reboot, not a stop: each start
   is a first boot.
+- QEMU starts and installs on KVM alone, or nixpkgs would emulate in silence; `scripts/run` refuses first.
 - The install runs as the user, not as a Nix build (`diskoImages`), which may lack
   `/dev/kvm` and would leave its disks in the store.
 - For the image, disko makes each `device` `/dev/vda`, `/dev/vdb`…, by order of name
@@ -69,9 +71,8 @@ What every machine needs, with no option.
   none, as at the install. The cloud's are systemd's.
 - Three workarounds (principle 8) rest on internals of disko: that rule, held by the unit
   tests, and two whose change stops the command.
-- `testMode`, marked internal, gives LUKS the password `disko` without asking; the supported
-  way, another key in its settings, is not the layout of the machine. The cloud's reads a file,
-  given by `--pre-format-files`.
+- `testMode`, marked internal, shows a recovery key and waits for nobody. The passphrase of a workstation or of the
+  cloud is in the file that its layout reads, given by `--pre-format-files`.
 - `efivars.fd`, of disko's build, stays with the disks: it has the entry of the boot.
 - With the boot slice, it makes throwaway boot keys once, in `keys/` beside the
   disks, which disko copies to `monad.boot.keys`: the VM signs its boot as a machine does.
@@ -86,5 +87,4 @@ What every machine needs, with no option.
 
 ## Open points
 
-- Without KVM, `task run` falls back to emulation (`accel=kvm:tcg`), slowly and in
-  silence (principle 11): `scripts/run` does not check `/dev/kvm`.
+- None.
