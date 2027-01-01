@@ -56,3 +56,29 @@ class ReferenceTest(unittest.TestCase):
             machine.succeed.call_args,
             mock.call("systemctl is-active busy", "systemctl stop busy"),
         )
+
+
+class PageTest(unittest.TestCase):
+    def test_a_card_that_never_sleeps_is_awake_and_waits_no_time(self) -> None:
+        found = measures.measures_of(
+            {
+                name: measures.Result(
+                    ready=True, waits=waits, wakeups=0, busy_wait=1
+                )
+                for name, waits in (
+                    ("nixos", [60.0, 62.0, 0]),
+                    ("saving", [61.0]),
+                    ("fast", [0, 0, 0]),
+                )
+            }
+        )
+        rows = measures.page(found, {}).splitlines()
+        self.assertEqual(
+            [row for row in rows if row.startswith("| Wait for the card")],
+            [
+                (
+                    "| Wait for the card after a silence, median"
+                    " | 60 ms | 61 ms | awake |"
+                )
+            ],
+        )
