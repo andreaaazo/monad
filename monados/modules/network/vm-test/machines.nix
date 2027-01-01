@@ -97,7 +97,7 @@ in
   };
 
   testScript = ''
-    ${builtins.readFile ./steps.py}
+    ${builtins.readFile ./machines.py}
     main(server, other, "${far}", ${builtins.toJSON cards})
   '';
 }
