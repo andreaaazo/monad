@@ -9,8 +9,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 `Inside` (`inside.go`) stands where the installer expects the machine it runs on: the code that reads the disks and the
 hardware of a machine reads those of a server, once `cloud reach` has started the system in memory there.
 
-- `lsblk`, `udevadm`, `pvs` and `nixos-facter` run in the system in memory, as its root, by the identity that `reach`
-  kept: a lost connection or another identity says to run `reach` again.
+- `lsblk`, `udevadm`, `pvs`, `partx` and `nixos-facter` run in the system in memory, as its root, by the identity that
+  `reach` kept: a lost connection or another identity says to run `reach` again. They pass through a shell with no quotes:
+  each word is one that it leaves as it is, as the tests of `internal/machine` ask.
 - The rest runs on the PC. `nix` is the PC's, with flakes turned on for that command.
 - `cat` and `ssh-keygen` run there too, for the two public things that the installation reads back.
 - What the installation does there is in `install.go`. The person works on the server through `ssh -t`, and the PC keeps
@@ -25,5 +26,5 @@ hardware of a machine reads those of a server, once `cloud reach` has started th
 ## Its test
 
 - Go: what goes by ssh and what stays on the PC, the words of each failure, and hostile words in each program's output.
-- nix-unit: `testHoldsTheProgramsThatReadTheHardware` keeps the four programs in the system in memory; `cloud-uefi` has
+- nix-unit: `testHoldsTheProgramsThatReadTheHardware` keeps these programs in the system in memory; `cloud-uefi` has
   them answer from there.
