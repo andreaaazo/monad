@@ -540,7 +540,7 @@ non-empty (list of (one of “ai”, “data”, “gaming”, “vms”)), each
 
 
 
-Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
+Kind of disk: ` nvme `, as each disk whose name starts with ` nvme- `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
 
 
 
@@ -659,7 +659,7 @@ list of (one of “ai”, “data”, “gaming”, “vms”), each at most onc
 
 
 
-Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
+Kind of disk: ` nvme `, as each disk whose name starts with ` nvme- `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
 
 
 
@@ -712,7 +712,7 @@ positive integer, meaning >0 *(read only)*
 
 
 
-Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\. Who enters reads which of them are not whole, and that the key stick is gone or did not open the system when it was last tried\. ` monad-disks status `, for any account, says the same, when the stick last opened the system, and whether each of them is whole, names the disk that is not, or whose start partition is not mounted, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies\. When disks ran one without the other, it says which of them this start took, why, when each was last written, and how to look at the others\. ` sudo monad-disks keep <disk> `, for a disk in use, then erases for good what was set aside of its sets: it first reads, for hours on a large disk, all that the disks in use hold, stops when a file does not read, and erases once ` erase ` is typed\. ` sudo monad-disks join <disk> ` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it\. It makes no new set\. ` sudo monad-disks replace <old> <new> ` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted\. When the server stops in the middle, its next start goes on with the copies by itself, once the new disk is formatted; before that, the same command formats it again\. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error\. Both say how to make room\. A disk that was away while another one ran comes back by itself, to its place too when a spare took it, once every block that the system in use holds was read: ` monad-disks status ` says how much is left\. When a block does not read, its copy of the system stays out, as it may be the last good one, and ` monad-disks status ` says how to put the file back: leave the disk connected, as its fast data may be in use\. So a server of two disks or more takes no swap file\. ` join ` and ` replace ` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, ` replace ` may ask to try again in a minute\. While one of them, ` keep ` or ` stick ` runs, no update starts, but one to a monadOS from before this check, and neither starts during an update: the second stops at once and names the first\. A monadOS from before the disk was declared, from the start menu, starts without it and may leave the data of its sets unmounted: they are still there, and come back once the newer one starts again\. ` nh os rollback ` and ` nh os switch ` refuse to write one, as ` monad.boot.server ` says\.
+Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\. Who enters reads which of them are not whole, which disk of a whole one gave blocks that did not read since the last monthly check began, and that the key stick is gone or did not open the system when it was last tried\. ` monad-disks status `, for any account, says the same, when the stick last opened the system, and whether each of them is whole, names the disk that is not, or whose start partition is not mounted, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies\. When disks ran one without the other, it says which of them this start took, why, when each was last written, and how to look at the others\. ` sudo monad-disks keep <disk> `, for a disk in use, then erases for good what was set aside of its sets: it first reads, for hours on a large disk, all that the disks in use hold, stops when a file does not read, and erases once ` erase ` is typed\. ` sudo monad-disks join <disk> ` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it\. It makes no new set\. ` sudo monad-disks replace <old> <new> ` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted\. When the server stops in the middle, its next start goes on with the copies by itself, once the new disk is formatted; before that, the same command formats it again\. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error\. Both say how to make room\. A disk that was away while another one ran comes back by itself, to its place too when a spare took it, once every block that the system in use holds was read: ` monad-disks status ` says how much is left\. When a block does not read, its copy of the system stays out, as it may be the last good one, and ` monad-disks status ` says how to put the file back: leave the disk connected, as its fast data may be in use\. So a server of two disks or more takes no swap file\. ` join ` and ` replace ` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, ` replace ` may ask to try again in a minute\. While one of them, ` keep ` or ` stick ` runs, no update starts, but one to a monadOS from before this check, and neither starts during an update: the second stops at once and names the first\. A monadOS from before the disk was declared, from the start menu, starts without it and may leave the data of its sets unmounted: they are still there, and come back once the newer one starts again\. ` nh os rollback ` and ` nh os switch ` refuse to write one, as ` monad.boot.server ` says\.
 
 
 
@@ -724,27 +724,11 @@ submodule
 
 
 
-## monad\.disks\.server\.alone
-
-
-
-Whether the server has one disk, whose death loses everything: true for one disk, refused for two or more\.
-
-
-
-*Type:*
-boolean
-
-*Declared by:*
- - [modules/disks/options\.nix](../modules/disks/options.nix)
-
-
-
 ## monad\.disks\.server\.disks
 
 
 
-The disks, in their order at format: disk ` <n> ` holds the partitions ` esp-<n> `, ` system-<n> ` and ` data-<n> `, and the partner ` partner-<n> `\. A new disk is added at the end\.
+The disks, in their order at format: disk ` <n> ` holds the partitions ` esp-<n> `, ` system-<n> ` and ` data-<n> `, and the partner ` partner-<n> `\. A new disk is added at the end\. With one disk alone, its death loses everything\.
 
 
 
@@ -806,7 +790,7 @@ one of “fast”, “large”, “none”
 
 
 
-Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
+Kind of disk: ` nvme `, as each disk whose name starts with ` nvme- `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
 
 
 
@@ -838,12 +822,28 @@ one of “md”, “btrfs”
 
 
 
-Path of the disk that mirrors a lone ` fast ` disk, for the system and the fast data, or ` null `\. It is of another kind and out of ` fast `: each write waits for both, and reads come from the faster of the two\.
+Disk that mirrors a lone ` fast ` disk, for the system and the fast data, or ` null `\. Each write waits for both, and reads come from the faster of the two\.
 
 
 
 *Type:*
-null or path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui\., nvme-uuid\., wwn-), which equal disks can share
+null or (submodule)
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.disks\.server\.partner\.device
+
+
+
+Path of the partner, as in ` disks `, where it is out of ` fast ` and of another kind\.
+
+
+
+*Type:*
+path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui\., nvme-uuid\., wwn-), which equal disks can share
 
 
 
@@ -858,16 +858,16 @@ null or path of a whole disk in /dev/disk/by-id, not of a partition, and not by 
 
 
 
-## monad\.disks\.server\.partnerSize
+## monad\.disks\.server\.partner\.size
 
 
 
-Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB, or ` null ` without a partner\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
+Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
 
 
 
 *Type:*
-null or (positive integer, meaning >0)
+positive integer, meaning >0
 
 *Declared by:*
  - [modules/disks/options\.nix](../modules/disks/options.nix)
@@ -1344,7 +1344,7 @@ true
 
 
 
-Whether to enable the state of a machine that nobody watches, told to who enters by SSH or on its screen: each failed service, a clock that too few time servers have confirmed since the start or for nine hours, each file system with less than a tenth of its room left, and the command that says more\. With no fault it says so in one line\.
+Whether to enable the state of a machine that nobody watches, told to who enters by SSH or on its screen: each failed service and what it is for, a clock that too few time servers have confirmed since the start or for nine hours, each file system with less than a tenth of its room left, and the command that says more\. With no fault it says so in one line\.
 
 
 
@@ -1523,7 +1523,7 @@ Host name: the name of its folder\.
 
 
 *Type:*
-string
+string matching the pattern \[a-z](\[a-z0-9-]{0,61}\[a-z0-9])?
 
 *Declared by:*
  - [contracts/host](../contracts/host)
@@ -1664,7 +1664,7 @@ submodule
 
 
 
-Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\. Who enters reads which of them are not whole, and that the key stick is gone or did not open the system when it was last tried\. ` monad-disks status `, for any account, says the same, when the stick last opened the system, and whether each of them is whole, names the disk that is not, or whose start partition is not mounted, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies\. When disks ran one without the other, it says which of them this start took, why, when each was last written, and how to look at the others\. ` sudo monad-disks keep <disk> `, for a disk in use, then erases for good what was set aside of its sets: it first reads, for hours on a large disk, all that the disks in use hold, stops when a file does not read, and erases once ` erase ` is typed\. ` sudo monad-disks join <disk> ` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it\. It makes no new set\. ` sudo monad-disks replace <old> <new> ` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted\. When the server stops in the middle, its next start goes on with the copies by itself, once the new disk is formatted; before that, the same command formats it again\. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error\. Both say how to make room\. A disk that was away while another one ran comes back by itself, to its place too when a spare took it, once every block that the system in use holds was read: ` monad-disks status ` says how much is left\. When a block does not read, its copy of the system stays out, as it may be the last good one, and ` monad-disks status ` says how to put the file back: leave the disk connected, as its fast data may be in use\. So a server of two disks or more takes no swap file\. ` join ` and ` replace ` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, ` replace ` may ask to try again in a minute\. While one of them, ` keep ` or ` stick ` runs, no update starts, but one to a monadOS from before this check, and neither starts during an update: the second stops at once and names the first\. A monadOS from before the disk was declared, from the start menu, starts without it and may leave the data of its sets unmounted: they are still there, and come back once the newer one starts again\. ` nh os rollback ` and ` nh os switch ` refuse to write one, as ` monad.boot.server ` says\.
+Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data\. Not with ` main `\. Who enters reads which of them are not whole, which disk of a whole one gave blocks that did not read since the last monthly check began, and that the key stick is gone or did not open the system when it was last tried\. ` monad-disks status `, for any account, says the same, when the stick last opened the system, and whether each of them is whole, names the disk that is not, or whose start partition is not mounted, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies\. When disks ran one without the other, it says which of them this start took, why, when each was last written, and how to look at the others\. ` sudo monad-disks keep <disk> `, for a disk in use, then erases for good what was set aside of its sets: it first reads, for hours on a large disk, all that the disks in use hold, stops when a file does not read, and erases once ` erase ` is typed\. ` sudo monad-disks join <disk> ` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it\. It makes no new set\. ` sudo monad-disks replace <old> <new> ` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted\. When the server stops in the middle, its next start goes on with the copies by itself, once the new disk is formatted; before that, the same command formats it again\. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error\. Both say how to make room\. A disk that was away while another one ran comes back by itself, to its place too when a spare took it, once every block that the system in use holds was read: ` monad-disks status ` says how much is left\. When a block does not read, its copy of the system stays out, as it may be the last good one, and ` monad-disks status ` says how to put the file back: leave the disk connected, as its fast data may be in use\. So a server of two disks or more takes no swap file\. ` join ` and ` replace ` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, ` replace ` may ask to try again in a minute\. While one of them, ` keep ` or ` stick ` runs, no update starts, but one to a monadOS from before this check, and neither starts during an update: the second stops at once and names the first\. A monadOS from before the disk was declared, from the start menu, starts without it and may leave the data of its sets unmounted: they are still there, and come back once the newer one starts again\. ` nh os rollback ` and ` nh os switch ` refuse to write one, as ` monad.boot.server ` says\.
 
 
 
@@ -1676,27 +1676,11 @@ submodule
 
 
 
-## monad\.host\.role\.server\.disks\.alone
-
-
-
-Whether the server has one disk, whose death loses everything: true for one disk, refused for two or more\.
-
-
-
-*Type:*
-boolean
-
-*Declared by:*
- - [modules/disks/options\.nix](../modules/disks/options.nix)
-
-
-
 ## monad\.host\.role\.server\.disks\.disks
 
 
 
-The disks, in their order at format: disk ` <n> ` holds the partitions ` esp-<n> `, ` system-<n> ` and ` data-<n> `, and the partner ` partner-<n> `\. A new disk is added at the end\.
+The disks, in their order at format: disk ` <n> ` holds the partitions ` esp-<n> `, ` system-<n> ` and ` data-<n> `, and the partner ` partner-<n> `\. A new disk is added at the end\. With one disk alone, its death loses everything\.
 
 
 
@@ -1758,7 +1742,7 @@ one of “fast”, “large”, “none”
 
 
 
-Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
+Kind of disk: ` nvme `, as each disk whose name starts with ` nvme- `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
 
 
 
@@ -1790,12 +1774,28 @@ one of “md”, “btrfs”
 
 
 
-Path of the disk that mirrors a lone ` fast ` disk, for the system and the fast data, or ` null `\. It is of another kind and out of ` fast `: each write waits for both, and reads come from the faster of the two\.
+Disk that mirrors a lone ` fast ` disk, for the system and the fast data, or ` null `\. Each write waits for both, and reads come from the faster of the two\.
 
 
 
 *Type:*
-null or path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui\., nvme-uuid\., wwn-), which equal disks can share
+null or (submodule)
+
+*Declared by:*
+ - [modules/disks/options\.nix](../modules/disks/options.nix)
+
+
+
+## monad\.host\.role\.server\.disks\.partner\.device
+
+
+
+Path of the partner, as in ` disks `, where it is out of ` fast ` and of another kind\.
+
+
+
+*Type:*
+path of a whole disk in /dev/disk/by-id, not of a partition, and not by the number of its maker (nvme-eui\., nvme-uuid\., wwn-), which equal disks can share
 
 
 
@@ -1810,16 +1810,16 @@ null or path of a whole disk in /dev/disk/by-id, not of a partition, and not by 
 
 
 
-## monad\.host\.role\.server\.disks\.partnerSize
+## monad\.host\.role\.server\.disks\.partner\.size
 
 
 
-Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB, or ` null ` without a partner\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
+Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
 
 
 
 *Type:*
-null or (positive integer, meaning >0)
+positive integer, meaning >0
 
 *Declared by:*
  - [modules/disks/options\.nix](../modules/disks/options.nix)
@@ -2005,7 +2005,7 @@ non-empty (list of (one of “ai”, “data”, “gaming”, “vms”)), each
 
 
 
-Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
+Kind of disk: ` nvme `, as each disk whose name starts with ` nvme- `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
 
 
 
@@ -2084,7 +2084,7 @@ list of (one of “ai”, “data”, “gaming”, “vms”), each at most onc
 
 
 
-Kind of disk: ` nvme `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
+Kind of disk: ` nvme `, as each disk whose name starts with ` nvme- `; ` ssd ` for a SATA or USB SSD or eMMC; ` hdd ` for a rotational disk\.
 
 
 
@@ -2434,7 +2434,7 @@ one of “fast”, “saving”
 
 
 
-Whether to enable the upkeep of Nix: a weekly cleanup, which keeps the versions in the menu of GRUB and the recent ones, and the flake commands\.
+Whether to enable the upkeep of Nix: a weekly cleanup, which keeps the versions in the menu of GRUB and the recent ones, and the flake commands\. nh updates the machine: ` nixos-rebuild `, ` nixos-option ` and ` nixos-build-vms ` are not on it\.
 
 
 
@@ -2466,20 +2466,12 @@ true
 
 
 
-Whether ` monad.nix.repository ` holds the whole folder of the owner, with its ` flake.nix `: ` nh os switch --update ` then brings this machine to the newest release\. Without it the machine keeps there the files of its own host alone, ` nh os switch ` has no folder to read, and another PC updates it\.
+Whether ` monad.nix.repository ` holds the whole folder of the owner, with its ` flake.nix `: ` nh os switch --update ` then brings this machine to the newest release, and the sources of nixpkgs, 209 MiB, stay on it, where ` nixpkgs#<program> ` and ` <nixpkgs> ` find them with no network\. Without it the machine keeps there the files of its own host alone, ` nh os switch ` has no folder to read, and another PC updates it: nh on that PC runs ` dix ` here to show what an update changes\. The same names then lead to the same commit on GitHub: the first use after a start needs the network and 1 GiB of memory\.
 
 
 
 *Type:*
 boolean
-
-
-
-*Default:*
-
-```nix
-true
-```
 
 *Declared by:*
  - [modules/nix/options\.nix](../modules/nix/options.nix)
@@ -2497,14 +2489,6 @@ Whether what no version of the system uses stays in the store after a power cut\
 *Type:*
 boolean
 
-
-
-*Default:*
-
-```nix
-true
-```
-
 *Declared by:*
  - [modules/nix/options\.nix](../modules/nix/options.nix)
 
@@ -2514,7 +2498,7 @@ true
 
 
 
-Hash of the sources of nixpkgs that this system is built from\. Without ` monad.nix.sources `, Nix refuses a download that differs from it\.
+Hash of the sources of nixpkgs that this system is built from\. Without ` monad.nix.folder `, Nix refuses a download that differs from it\.
 
 
 
@@ -2527,30 +2511,6 @@ string matching the pattern sha256-\[A-Za-z0-9+/]{43}=
 
 ```nix
 "sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU="
-```
-
-*Declared by:*
- - [modules/nix/options\.nix](../modules/nix/options.nix)
-
-
-
-## monad\.nix\.nixpkgs\.rev
-
-
-
-Commit of ` NixOS/nixpkgs ` that this system is built from\.
-
-
-
-*Type:*
-string matching the pattern \[0-9a-f]{40}
-
-
-
-*Example:*
-
-```nix
-"23bf3288d87fd6d46b0f2ef6e7050b770839f5d6"
 ```
 
 *Declared by:*
@@ -2736,54 +2696,6 @@ absolute path not in the Nix store *(read only)*
 
 
 
-## monad\.nix\.sources
-
-
-
-Whether the sources of nixpkgs, 209 MiB, stay on the machine, where ` nixpkgs#<program> ` and ` <nixpkgs> ` find them with no network\. Without them the same names lead to the same commit on GitHub: the first use after a start needs the network and 1 GiB of memory\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-true
-```
-
-*Declared by:*
- - [modules/nix/options\.nix](../modules/nix/options.nix)
-
-
-
-## monad\.nix\.tools
-
-
-
-Whether ` nixos-rebuild `, ` nixos-option ` and ` nixos-build-vms ` stay beside nh, which updates the machine without them\. They add Python and ` man `, 150 MiB on a server\. Without them the machine gets ` dix `: nh on another machine runs it here to show what an update changes\.
-
-
-
-*Type:*
-boolean
-
-
-
-*Default:*
-
-```nix
-true
-```
-
-*Declared by:*
- - [modules/nix/options\.nix](../modules/nix/options.nix)
-
-
-
 ## monad\.people
 
 
@@ -2893,7 +2805,7 @@ attribute set of string matching the pattern ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAA
 
 
 
-Whether to enable the state that survives a reboot, with ` / ` empty at every boot and ` /etc ` read-only\.
+Whether to enable the state that survives a reboot, with ` / ` empty at every boot and ` /etc ` read-only; the entry of a crash in the journal holds the name of the program, with no stack trace\.
 
 
 
@@ -2948,30 +2860,6 @@ list of absolute path in its shortest form, not in the Nix store
 [
   "/var/lib/iwd"
 ]
-```
-
-*Declared by:*
- - [modules/persistence/options\.nix](../modules/persistence/options.nix)
-
-
-
-## monad\.persistence\.files
-
-
-
-Files that survive a reboot, outside the homes, bound from the same path under ` monad.persistence.root `\.
-
-
-
-*Type:*
-list of absolute path in its shortest form, not in the Nix store
-
-
-
-*Default:*
-
-```nix
-[ ]
 ```
 
 *Declared by:*

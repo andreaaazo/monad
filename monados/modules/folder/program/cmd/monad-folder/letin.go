@@ -35,7 +35,9 @@ const (
 		"a cable. Nothing is changed"
 	nobody = "no new machine answers. Two minutes after its first start its terminals say that " +
 		"it waits to be let in: if it does, put both on the same network. A Wi-Fi may keep its " +
-		"machines apart: then join them with a cable. Nothing is changed"
+		"machines apart: then join them with a cable. If its terminals name a device that you " +
+		"put out, type there: sudo monad-folder put-out <name>, then restart it. If it still " +
+		"does not answer, build its ISO again here, and install it again. Nothing is changed"
 	two = "more than one machine answers as the new one: turn the others off, and type this " +
 		"again. With no other there, someone on this network answers in its place: join the two " +
 		"with a cable. Nothing is changed"
