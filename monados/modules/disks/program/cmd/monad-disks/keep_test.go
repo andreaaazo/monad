@@ -149,7 +149,7 @@ func TestKeepRefusesADiskThatIsNotInUseBesideAnother(t *testing.T) {
 			test.asked, test.gone = "keep /disk/b", []string{fast + "dev-dm-5/"}
 			test.changed[asideDisks] = "integrity-fast-1" + wroteOn
 		}, "/disk/b is set aside, and this server runs from the others: the menu chooses the " +
-			"system alone, and mdadm took the fast data of the disks written most; sudo " +
+			"system alone, and the start took the fast data of the disks written most; sudo " +
 			"monad-disks look /disk/b shows them"},
 		"a disk that works in no array": {func(test *trial) {
 			unpaired(test)

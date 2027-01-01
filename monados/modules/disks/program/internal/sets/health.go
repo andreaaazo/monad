@@ -31,6 +31,7 @@ const (
 		"monad-disks --help says how"
 	allocation = "allocation"
 	asideFile  = "run/monad-disks-return/aside"
+	behindFile = "run/monad-disks-behind"
 	barred     = "they stay closed while one of their disks is set aside"
 	blocks     = "sys/class/block"
 	checking   = "check"
@@ -41,7 +42,10 @@ const (
 	devInfo    = "devinfo"
 	deviceInfo = 0xd000941e
 	deviceOf   = 2
+	maybeGood  = ", one write apart from the disks in use when this server started: a power cut " +
+		"can leave a good disk so, and two disks that ran apart can be so too"
 	exclusive  = "exclusive_operation"
+	faulty     = "faulty"
 	idle       = "idle"
 	inSync     = "in_sync"
 	layoutFile = "etc/monad-disks/layout.json"
@@ -59,6 +63,8 @@ const (
 	pair       = "raid1"
 	partly     = "used"
 	oneCopy    = " has one copy of what a missing disk did not get"
+	oneApart   = "; this start found it one write apart from the disks in use, as a power cut " +
+		"can leave a good disk, so it has to be copied again"
 	processes  = "proc"
 	raidDisks  = "raid_disks"
 	role       = "state"
@@ -154,6 +160,7 @@ type server struct {
 	reread   map[string]string
 	answered map[string]*witness
 	renewed  string
+	behindAt []string
 	vouched  []string
 	begun    beginning
 	judges   bool
@@ -430,6 +437,16 @@ func (machine *server) divides(legs []member) bool {
 	})
 }
 
+// eitherWay says that a disk set aside may be a good one, that a cut left behind. It may be a half
+// as well: mdadm, whose words the start wrote down, prints no number of a leg.
+func (machine *server) eitherWay(held *member) string {
+	if _, never := machine.begun.knew(held); never && machine.trails(held) {
+		return maybeGood
+	}
+
+	return ""
+}
+
 func (machine *server) exists(name string) bool {
 	_, statErr := fs.Lstat(machine.files, name)
 
@@ -451,10 +468,8 @@ func (machine *server) halves(layout *Layout, name string, now time.Time) []stri
 	for _, held := range slices.Concat(set.Members, set.Spares) {
 		if last := machine.aside[held.Name]; last != "" {
 			steps = append(steps, "leave "+held.Disk+machine.advise(layout, held.Disk))
-			left = append(
-				left,
-				"set aside: "+held.Disk+", "+last+machine.listed(layout, held.Disk),
-			)
+			last += machine.eitherWay(&held) + machine.listed(layout, held.Disk)
+			left = append(left, "set aside: "+held.Disk+", "+last)
 		} else if machine.serves(set.Array, held.Name) {
 			used = append(used, held.Disk)
 		}
@@ -520,6 +535,7 @@ func (machine *server) members(
 			if unit != "" && machine.value(entry, role) == "" {
 				fault += cmp.Or(machine.reread[held.Name], machine.mend(unit, held.Disk))
 			}
+			fault += machine.trailed(entry, &held)
 		}
 		if fault != "" {
 			faults = append(faults, held.Disk+": "+fault)
@@ -722,6 +738,26 @@ func (machine *server) torn(set *declared, mount, entries string) []string {
 	return []string{fmt.Sprintf(torn, set.Scrub.Unit)}
 }
 
+// trailed says why a good disk is copied again: the start found it one update of md apart. A leg
+// that entered its array since, and left it, is out for another reason.
+func (machine *server) trailed(entry string, held *member) string {
+	if !machine.trails(held) {
+		return ""
+	}
+	state := machine.value(entry, role)
+	_, never := machine.begun.knew(held)
+	if state == "" && never || state != "" && broken(state) == "" &&
+		!strings.Contains(state, inSync) && machine.value(entry, slot) != unplaced {
+		return oneApart
+	}
+
+	return ""
+}
+
+func (machine *server) trails(held *member) bool {
+	return slices.Contains(machine.behindAt, held.Name+" "+held.Disk)
+}
+
 func (machine *server) unread(entry string) [][2]int {
 	var ranges [][2]int
 	begins := machine.value(entry, "offset")
@@ -817,7 +853,7 @@ func broken(state string) string {
 	switch {
 	case state == "":
 		return " is not in its array"
-	case strings.Contains(state, "faulty"):
+	case strings.Contains(state, faulty):
 		return " is faulty"
 	default:
 		return ""
@@ -840,6 +876,7 @@ func look(files fs.FS, namer Namer) *server {
 		reread:   make(map[string]string),
 		answered: make(map[string]*witness),
 	}
+	machine.behindAt = strings.Split(machine.value("", behindFile), "\n")
 	for line := range strings.Lines(machine.value("", asideFile)) {
 		name, last, _ := strings.Cut(strings.TrimSpace(line), " ")
 		machine.aside[name] = last
