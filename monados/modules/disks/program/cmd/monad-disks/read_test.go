@@ -698,7 +698,7 @@ func scrubber(step sets.Runner, met sets.Met) sets.Scrubber {
 func (test *trial) names(others sets.Namer) sets.Namer {
 	return func(mount, device string) (name string, size int) {
 		name, size = others(mount, device)
-		if name != "device 1" {
+		if device != "1" || size != 0 {
 			return name, size
 		}
 

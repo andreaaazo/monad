@@ -123,6 +123,34 @@ func TestIsLeftNamesWhatHereLeavesOut(t *testing.T) {
 	}
 }
 
+// TestWrittenNamesEachFileAsItIs is a name that Git would write in another way for a terminal.
+func TestWrittenNamesEachFileAsItIs(t *testing.T) {
+	t.Parallel()
+
+	const odd = "devices/o\"d\n\\d\xff.json"
+
+	device, kept := begin(t)
+	device.Write(odd, "one\n")
+	change, err := kept.Record(t.Context(), here(t, kept), "x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	device.Delete(odd)
+	device.Write("devices/plain.json", "two\n")
+	next, err := kept.Record(t.Context(), here(t, kept), "x", change)
+	if err != nil {
+		t.Fatal(err)
+	}
+	written, _, err := kept.Written(t.Context(), "devices/", next)
+	if err != nil || written[change][odd] == "" || len(written[change]) != 1 ||
+		written[next]["devices/plain.json"] == "" || len(written[next]) != 2 {
+		t.Fatalf("it says %q: %v", written, err)
+	}
+	if object, isGone := written[next][odd]; object != "" || !isGone {
+		t.Fatalf("what went is %q, said %v", object, isGone)
+	}
+}
+
 // TestRefusesWhatIsNoPlainFile is a link, a pipe and a clone, which another device could not
 // have.
 func TestRefusesWhatIsNoPlainFile(t *testing.T) {
