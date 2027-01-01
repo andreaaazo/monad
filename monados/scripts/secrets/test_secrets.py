@@ -414,29 +414,36 @@ class OwnerTest(SecretsTest):
             f"--output={trace}",
         )
         self.assertEqual(status, 0, said)
-        steps = []
-        draft = self.work / "draft"
-        for call in trace.read_text().splitlines():
+        steps = [
+            (step, file)
+            for call in trace.read_text().splitlines()
             for step, pattern in (
                 ("written", r'rename.*/\.owner\..*, "([^"]+)"'),
                 ("on disk", r"syncfs\(\d+<(.+)>\)\s+= 0$"),
                 ("out of memory", r"fadvise64\(\d+<(.+)>, .*DONTNEED\)\s+= 0$"),
                 ("opened", r'execve\(.*"--decrypt", "--", "([^"]+)"'),
-                ("compared", r'execve\(.*"cmp", .*"([^"]+)"\]'),
-            ):
-                for file in re.findall(pattern, call):
-                    name = re.sub(r"/\.owner\.\w+$", "/draft", file)
-                    steps.append((step, Path(name)))
+                ("compared", r'execve\(.*"cmp", "--", "[^"]+", "([^"]+)"'),
+            )
+            for file in map(Path, re.findall(pattern, call))
+        ]
+        drafts = dict.fromkeys(
+            file for _, file in steps if file.name.startswith(".owner.")
+        )
+        first, second, public = drafts
+        self.assertEqual(
+            [self.work, self.work, self.folder.owner_pub.parent],
+            [draft.parent for draft in drafts],
+        )
         self.assertEqual(
             steps,
             [
-                *(("on disk", draft), ("out of memory", draft)),
-                ("opened", draft),
-                *(("on disk", draft), ("out of memory", draft)),
-                ("compared", draft),
+                *(("on disk", first), ("out of memory", first)),
+                ("opened", first),
+                *(("on disk", second), ("out of memory", second)),
+                ("compared", second),
                 *(("written", copy) for copy in self.copies),
                 *(("on disk", copy) for copy in self.copies),
-                ("on disk", self.folder.owner_pub.with_name("draft")),
+                ("on disk", public),
                 ("written", self.folder.owner_pub),
             ],
         )
