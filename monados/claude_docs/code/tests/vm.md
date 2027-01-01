@@ -61,7 +61,7 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`. What a ho
   - no failed unit, or why; `sudo` asks the password, `/etc` read-only, the firewall, only
     SSH's port;
   - what it leaves out; on a server, its services, greeting, whole sets, mounted start partitions;
-  - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire;
+  - with the desktop: login, keyboard, fonts, Hyprland, kitty, portals, PipeWire;
   - AMD's `abmlevel` at 0 (ADR 0016), no new CI job (the user decided);
   - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept;
   - on a server, a build lost in a cut comes back.

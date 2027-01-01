@@ -30,7 +30,7 @@ of the flake, and hold no logic.
 
 - `nixos-modules.nix` says once what monados is made of (the user decided):
   - `nixosModules.slices`: the NixOS modules of disko, home-manager, impermanence and
-    sops-nix, `../modules`, and `monad.folder.copy`: a slice with no host, as in the benchmarks;
+    sops-nix, `../modules`, `lighter` and `monad.folder.copy`: a slice with no host, as in the benchmarks;
   - `nixosModules.default`: `slices`, `../contracts/host`, `../contracts/person`, `../core`,
     `../roles`, and nixpkgs' commit and hash.
 - These four are frameworks, wired here, and `inputs` never reaches a module: passed through `specialArgs`, it would let
