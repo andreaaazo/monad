@@ -15,13 +15,14 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 | `builds.nix`, `builds-test.nix` | what `test:unit` builds, six longest first; a `*-test.nix` in no list, or a Go module no build tests whole, is red |
 | `default.nix` | builds a machine, or one per role; `files`: each `tests.nix` and `tests/` |
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
-| `template.nix` | a folder's flake: what it gives |
+| `template.nix`, `test_template.py` | a folder's flake: what it gives |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
-| `copies-test.nix` | each reduced copy of the repo that a test evaluates in a machine holds what it needs |
+| `copies-test.nix` | each reduced copy of the repo for a machine holds what it needs |
 | `evaluated.nix` | `flake:check`'s tests alone, by `nodes.nix`'s rules |
 | `machine.nix` | where `machine` writes its kind, through nixpkgs |
 | `invented.nix` | nobody real (`claude_docs/code/hosts.md`) |
+| `imports.nix` | outside `flake-modules/`, four production `.nix` reach another part or their tests |
 | `keys.nix` | what may weaken a key (ADR 0143) |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
 | `pieces.nix` | each piece of a test is listed; its steps, each name once: `scripts/test/test_slice.py` |
@@ -29,7 +30,7 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 | `typed.py`, `typed.exp` | who types a README's commands (`claude_docs/code/modules/boot/remote.md`), or enters a server |
 | `greetings.py`, `greetings-test.nix` | a login whose greeting dies (`claude_docs/code/modules/login.md`) |
 | `limited.nix`, `limited-test.nix`, `limits.nix`, `jobs.json` | the limit of each test in a machine: `claude_docs/code/tests/limits.md` |
-| `python.nix`, `python-test.nix` | a driver's Python files, types checked, a wrong one refused; `test_slice.py`: none missing |
+| `python.nix`, `python-test.nix` | a driver's Python files, types checked; `steps:check` does it with no machine |
 
 - A part's tests live beside it: `tests.nix` or `tests/`, `*-test.nix` with its `*-test/`, `*_test.go`,
   `test_*.py`.
@@ -51,11 +52,11 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 - A new `*-test.nix` goes in `builds` of `flake-modules/`, with its fault, or in `files` of `tests/default.nix`;
   a broken one hides no other.
 - When a piece fails, each Nix test not passed runs again once, alone, within 2 GB: a red is
-  one test by itself, wrong or too large (ADR 0179). One that reads whole VMs takes from each
+  one test, wrong or too large (ADR 0179). One that reads whole VMs takes from each
   what it compares, with `deepSeq`, and lets it go: `vms` of `core/tests.nix`.
 - A Python test finds in PATH only the `TOOLS` of `flake.lock`, the machine's mise and `nix` (ADR 0182).
 - `../scripts/ci/test_install_mise.py` runs twice, once with the machine's curl,
-  `MACHINE_CURL`: before 8.16.0 it is red in CI, and skipped on a PC, with its version.
+  `MACHINE_CURL`: before 8.16.0 red in CI, skipped on a PC.
 - CI runs it as three jobs, `test:unit:{builds,nix,python}` (ADR 0249).
 - The Go tests of a program run shuffled, in its `test-*` build, with the Go that
   compiles it. By hand, with mise's
@@ -64,7 +65,7 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore`.
 - `scripts/secrets/`'s types into its own terminal (ADR 0050).
 - A wait is tried on a clock that counts its looks from past every limit (`count(1000).__next__`): from 0, a deadline
-  that forgets now is green; on a short real limit, a process that stops is red with the right code (trial).
+  that forgets now is green; on a short real limit, a process that stops is red with the right code.
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
 - A Go test that runs what it wrote is never parallel (`t.Setenv` or

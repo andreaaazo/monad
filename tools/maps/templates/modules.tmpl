@@ -9,15 +9,61 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{- range $roots }}
 {{-   test.Assert (printf "config_roots of mise.toml lists %s, where git tracks no mise.toml: take it out" .) (has $files (path.Join . "mise.toml")) }}
 {{- end }}
+{{- $taskfiles := strings.Split "\n" (include "taskfiles") }}
+{{- $path := `^\{\{\.TASKFILE_DIR\}\}(/[\w.-]+)*$` }}
+{{- $word := `[\w./:-]+|\{\{\.[A-Z_]+\}\}|"\$\{[A-Z_]+:[?-][\w ]*\}"` }}
+{{- $script := printf `^\{\{\.SCRIPTS\}\}(/[\w-]+)+( (%s))*$` $word }}
+{{- $suite := `^"\$\(mise -C "\{\{\.SCRIPTS\}\}" which python3\)" -I -B -m unittest discover --start-directory "\{\{\.SCRIPTS\}\}(/[\w-]+)*"$` }}
+{{- $listing := `{"PROGRAMS":{"sh":"git -C \"{{.TASKFILE_DIR}}\" ls-files --error-unmatch -- ':(glob)**/go.mod'"}}` }}
+{{- $loop := `{"for":{"split":"\n","var":"PROGRAMS"},"vars":{"MODULE":"{{.TASKFILE_DIR}}/{{dir .ITEM}}"}}` }}
+{{- range $file := $taskfiles }}
+{{-   $taskfile := file.Read $file | data.YAML }}
+{{-   $loose := coll.Slice }}
+{{-   range $key, $_ := coll.Omit "includes" "tasks" "vars" "version" $taskfile }}{{ $loose = $loose | coll.Append (printf "%s at the top" $key) }}{{ end }}
+{{-   if has $taskfile "includes" }}
+{{-     range $name, $include := $taskfile.includes }}
+{{-       $held := false }}
+{{-       if test.IsKind "map" $include }}{{ $held = and (eq (len (coll.Omit "internal" "taskfile" $include)) 0) (has $taskfiles (path.Join (path.Dir $file) (conv.ToString (index $include "taskfile")))) }}{{ end }}
+{{-       if not $held }}{{ $loose = $loose | coll.Append (printf "the include %s" $name) }}{{ end }}
+{{-     end }}
+{{-   end }}
+{{-   if has $taskfile "vars" }}
+{{-     range $name, $var := $taskfile.vars }}
+{{-       if not (regexp.Match (ternary `^\{\{\.TASKFILE_DIR\}\}/scripts$` $path (eq $name "SCRIPTS")) (conv.ToString $var)) }}{{ $loose = $loose | coll.Append (printf "the var %s" $name) }}{{ end }}
+{{-     end }}
+{{-   end }}
+{{-   range $name, $written := $taskfile.tasks }}
+{{-     $task := dict }}
+{{-     if test.IsKind "map" $written }}{{ $task = $written }}{{ end }}
+{{-     $listed := eq (index $task "vars" | data.ToJSON) $listing }}
+{{-     range $key, $value := coll.Omit "cmds" "desc" "interactive" "requires" "silent" $task }}
+{{-       if not (or (and (eq $key "dir") (eq (conv.ToString $value) "{{.ROOT_DIR}}")) (and (eq $key "vars") $listed)) }}{{ $loose = $loose | coll.Append (printf "%s of %s" $key $name) }}{{ end }}
+{{-     end }}
+{{-     $commands := coll.Slice }}
+{{-     if has $task "cmds" }}{{ $commands = $task.cmds }}{{ end }}
+{{-     if eq (len $commands) 0 }}{{ $loose = $loose | coll.Append (printf "no command of %s" $name) }}{{ end }}
+{{-     range $i, $command := $commands }}
+{{-       $held := false }}
+{{-       if test.IsKind "string" $command }}
+{{-         $held = or (regexp.Match $script $command) (regexp.Match $suite $command) (and (eq $name "default") (eq $command "task --list --sort alphanumeric")) }}
+{{-       else if has $command "for" }}
+{{-         $held = and $listed (has $command "task") (eq (coll.Omit "task" $command | data.ToJSON) $loop) }}
+{{-       else if has $command "task" }}
+{{-         $held = and (eq (len (coll.Omit "task" "vars" $command)) 0) (not (regexp.Match `(^|:)default$` (conv.ToString $command.task))) }}
+{{-         if has $command "vars" }}{{ range $key, $value := $command.vars }}{{ if not (and (eq $key "MODULE") (regexp.Match $path (conv.ToString $value))) }}{{ $held = false }}{{ end }}{{ end }}{{ end }}
+{{-       end }}
+{{-       if not $held }}{{ $loose = $loose | coll.Append (printf "command %d of %s" (add $i 1) $name) }}{{ end }}
+{{-     end }}
+{{-   end }}
+{{-   test.Assert (printf "%s can turn a task green with nothing run, or lose its failure, by [%s]: write it as the rest, or add its form to tools/maps/templates/modules.tmpl. At the top go includes, tasks, vars and version; an include has internal and the taskfile of one that git tracks; a var is a path from TASKFILE_DIR, and SCRIPTS its scripts; a task has cmds, desc, dir for ROOT_DIR alone, interactive, requires and silent; a command is one script of SCRIPTS with plain words, its tests by the pinned Python, or a task but default, with a path as MODULE; and the loop over PROGRAMS is that of monados/Taskfile.yml" $file (join $loose ", ")) (eq (len $loose) 0) }}
+{{- end }}
 {{- $root := ds "root" }}
 {{- $calls := coll.Slice }}
 {{- range $root.tasks }}
 {{-   range .cmds }}{{ if test.IsKind "map" . }}{{ if has . "task" }}{{ $calls = $calls | coll.Append .task }}{{ end }}{{ end }}{{ end }}
 {{- end }}
-{{- range strings.Split "\n" (include "taskfiles") }}
-{{-   test.Assert (printf "%s has an ignore_error, which turns a red task green: take it away" .) (not (strings.Contains "ignore_error" (file.Read .))) }}
-{{- end }}
 {{- range $file := $files }}
+{{-   test.Assert (printf "%s sets a variable of Task, such as TASK_DRY, which turns every task green with nothing run: take it out" $file) (not (strings.Contains "TASK_" (file.Read $file))) }}
 {{-   if ne $file "mise.toml" }}
 {{-     $module := path.Dir $file }}
 {{-     $taskfile := path.Join $module "Taskfile.yml" }}

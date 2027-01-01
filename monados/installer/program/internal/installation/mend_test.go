@@ -330,6 +330,26 @@ func TestMendWritesTheNewVersionAndRetiresTheOlderOnes(t *testing.T) {
 	}
 }
 
+func TestUnlockAndMendCountADeviceOfTheFolderAsNoLostKey(t *testing.T) {
+	t.Parallel()
+
+	for name, trial := range devices() {
+		change := func(server *owned) {
+			server.holdsKeys(oldOne, trial.held)
+			server.plan.Signers = trial.signers
+		}
+		unlocked, mended := onOwn(t, (*Installation).Unlock, change),
+			onOwn(t, (*Installation).Mend, change)
+		if failure := errors.Join(unlocked.failure, mended.failure); failure != nil {
+			t.Fatal(failure)
+		}
+		unlocked.checkSaid(t, trial.said)
+		if mended.ranOne(enterMenu) != trial.retires {
+			t.Errorf("%s, and Mend() ran %q", name, mended.fake.ran)
+		}
+	}
+}
+
 func TestMendRetiresNothingWhenTheNewVersionDoesNotRead(t *testing.T) {
 	t.Parallel()
 

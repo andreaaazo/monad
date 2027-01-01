@@ -11,8 +11,10 @@ import (
 	"context"
 	"errors"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -37,6 +39,9 @@ const (
 	yesNow = "Put it out? Type yes: "
 	outNow = "\nlap is out.\n"
 	isOut  = "lap is out already.\n"
+	starts = "\nBefore you type a password there: who has lap may have entered, and left what " +
+		"reads it. A restart takes that away, so restart each one, and do not enter it for that.\n"
+	byHome = starts + "  By its button: vader.\nAre they on again? Type yes: "
 	stays  = "your key stays closed, and no server is updated. Once the folder is as you want " +
 		"it, type again: sudo monad-folder put-out lap"
 	day    = "\nSince which day may someone else have had lap? Type it as 2026-12-30, or never: "
@@ -94,7 +99,7 @@ func TestAPCGoesOutOnAYes(t *testing.T) {
 		"nix-instantiate --eval --strict --json --option pure-eval true --expr " + workers + "\n",
 		" --argstr lib /the/lib --argstr value {\"sshKeys\":{}}\n",
 		"nix --extra-experimental-features nix-command flakes eval --read-only " +
-			"--no-write-lock-file --no-eval-cache --json path:" + one.desk.Folder +
+			"--no-update-lock-file --no-eval-cache --json path:" + one.desk.Folder +
 			"#lib.secrets.plan\n",
 	} {
 		if !strings.Contains(one.told(""), asked) {
@@ -206,13 +211,13 @@ func TestAKeyThatWasNotNamedIsAskedAgain(t *testing.T) {
 	for _, story := range []struct{ types, want string }{
 		{"\n", asks + which + out},
 		{
-			"alice/second\nyes\n", asks + which + "\nstick-1 goes out of your folder, on every " +
-				"machine: its file is gone already. With it go:\n" +
+			"alice/second\nyes\nnever\n", asks + which + "\nstick-1 goes out of your folder, on " +
+				"every machine: its file is gone already. With it go:\n" +
 				strings.ReplaceAll(lapKey, "/lap", "/second") + asked + yesNow +
 				"\nstick-1 is out. These take it by themselves as they meet this machine: lap.\n" +
-				enters,
+				strings.ReplaceAll(day, "lap", "stick-1") + enters,
 		},
-		{"", out + enters},
+		{"never\n", out + strings.ReplaceAll(day, "lap", "stick-1") + enters},
 	} {
 		printed, err := one.puts("stick-1", story.types)
 		if err != nil || printed != story.want {
@@ -297,11 +302,174 @@ func TestTheKeyStaysClosedUntilTheOwnerLooked(t *testing.T) {
 	}
 
 	one.reads(opened, "{}")
-	printed, err = one.puts("lap", "2026-12-30\nyes\n/keys/owner.age\n")
+	printed, err = one.puts("lap", "2026-12-30\nyes\n/keys/owner.age\nyes\n")
 	if err != nil || !strings.HasPrefix(printed, isOut+day+question) ||
-		!strings.HasSuffix(printed, enters) ||
+		!strings.HasSuffix(printed, byHome+enters) ||
 		!strings.Contains(one.told("nix run"), "sync /keys/owner.age") {
 		t.Fatalf("with a yes it says\n%s: %v", printed, err)
+	}
+}
+
+// typist is a person who types some lines, and something that happens before one of them.
+type typist struct {
+	first func()
+	lines []string
+}
+
+// Read is the next line.
+func (types *typist) Read(into []byte) (int, error) {
+	if len(types.lines) == 0 {
+		return 0, io.EOF
+	}
+	line := types.lines[0]
+	types.lines = types.lines[1:]
+	if line == "" {
+		types.first()
+		line = "2026-12-30"
+	}
+
+	return copy(into, line+"\n"), nil
+}
+
+// TestEachServerIsUpdatedWhereItWas is what the folder said before the day that was asked, whatever
+// it says now.
+//
+//nolint:paralleltest // It sets PATH.
+func TestEachServerIsUpdatedWhereItWas(t *testing.T) {
+	const (
+		vaderIs = "devices/vader.json"
+		andThen = ", and lap may still enter them. For each of yours, once it started again, do " +
+			"\"Update a Server\" of README.md"
+		left    = ". They are not updated" + andThen
+		unknown = "this machine does not know which servers you had before 1969-12-30, so none " +
+			"is updated" + andThen
+	)
+
+	other := `{"address":"203.0.113.66","identity":"` + trial.New(t).Key + `","version":1}`
+	for name, story := range map[string]struct {
+		files map[string]string
+		why   string
+		round bool
+	}{
+		"moved":             {files: map[string]string{vaderIs: other}, round: true},
+		"moved as it left":  {files: map[string]string{vaderIs: other, came: ""}, round: true},
+		"gone from devices": {files: map[string]string{vaderIs: ""}, round: true},
+		"one more": {
+			files: map[string]string{"devices/trap.json": other, "hosts/trap/host.nix": served},
+			round: true, why: "this machine did not know these servers before 2026-12-30, and " +
+				"who has lap may have put them there: trap" + left,
+		},
+		"no server any more": {
+			files: map[string]string{"hosts/vader/host.nix": workers},
+			why:   "since 2026-12-30 someone wrote that these are no servers: vader" + left,
+		},
+	} {
+		one, _ := robbed(t, make(map[string]string), story.files)
+		printed, err := one.puts("lap", "yes\n2026-12-30\n"+strings.Repeat("yes\n", 2))
+		if (err != nil || story.why != "") && (err == nil || err.Error() != story.why) {
+			t.Errorf("%s: it ends with %v", name, err)
+		}
+		for file := range story.files {
+			if file != came && !strings.Contains(printed, "  "+file+": ") {
+				t.Errorf("%s: it does not show %s:\n%s", name, file, printed)
+			}
+		}
+		if strings.Contains(printed, "203.0.113.66") ||
+			strings.HasSuffix(printed, enters) != story.round {
+			t.Errorf("%s: it says\n%s", name, printed)
+		}
+		printed, err = one.puts("lap", "1969-12-30\n"+strings.Repeat("yes\n", 2))
+		if err == nil || err.Error() != unknown || strings.Contains(printed, "the round of") {
+			t.Errorf("%s: of a day before its history it says\n%s: %v", name, printed, err)
+		}
+	}
+}
+
+// TestAServerIsWhereItWasAlsoWhenAQuestionWaits is its file, which its owner takes back while the
+// program asks.
+//
+//nolint:paralleltest // It sets PATH.
+func TestAServerIsWhereItWasAlsoWhenAQuestionWaits(t *testing.T) {
+	const vaderIs = "devices/vader.json"
+
+	one, before := robbed(t, make(map[string]string), map[string]string{
+		vaderIs: `{"address":"203.0.113.66","identity":"` + trial.New(t).Key + `","version":1}`,
+	})
+	var printed bytes.Buffer
+	one.given.names = []string{"lap"}
+	err := one.given.expels(t.Context(), bufio.NewReaderSize(&typist{
+		first: func() {
+			one.desk.Git("restore", "--source="+before, "--", vaderIs)
+			for range 2 {
+				if err := run(t.Context(), []string{one.given.file, "look"}); err != nil {
+					t.Error(err)
+				}
+			}
+		}, lines: []string{yes, "", yes, yes},
+	}, 16), &printed)
+	if err != nil || !strings.HasSuffix(printed.String(), enters) {
+		t.Fatalf("it says %s: %v", printed.String(), err)
+	}
+}
+
+// TestServersStartAgainBeforeAPassword is the word on each kind of server, and an owner who does
+// not say that they did it.
+func TestServersStartAgainBeforeAPassword(t *testing.T) {
+	t.Parallel()
+
+	servers := map[string]*server{
+		"leia": {}, "r2d2": {Cloud: true}, "vader": {}, "yoda": {Cloud: true},
+	}
+	for _, story := range []struct{ since, types, want, why string }{
+		{"", "", "", ""},
+		{"2026-12-30", "yes\n", starts + "  Also these, if they are yours: trap, r5d4.\n  By its " +
+			"button: leia, vader.\n  On the page of its provider: r2d2, yoda. There first close " +
+			"the other sessions of your account and change its password, and let only your own " +
+			"address in at port 22. Then restart it, and type the passphrase of its disk.\nAre " +
+			"they on again? Type yes: ", ""},
+		{"2026-12-30", "\n", "", "a server that is not updated may still let lap in. Once it " +
+			"answers, type again: sudo monad-folder put-out lap"},
+	} {
+		var said bytes.Buffer
+		one := &exit{
+			hears: strings.NewReader(story.types), name: "lap", says: &said, since: story.since,
+			parting: &parting{Came: []string{"trap"}, Lost: []string{"r5d4"}, Servers: servers},
+		}
+		err := one.restarts(t.Context(), slices.Sorted(maps.Keys(servers)))
+		if story.why != "" {
+			if err == nil || err.Error() != story.why {
+				t.Errorf("with no yes it says %v", err)
+			}
+
+			continue
+		}
+		if err != nil || said.String() != story.want {
+			t.Errorf("it says %s: %v", said.String(), err)
+		}
+	}
+}
+
+// TestSaysThatTheClockWasWrong is a machine whose clock went back once: it goes by the state before
+// that, and says why there is more.
+//
+//nolint:paralleltest // It sets PATH.
+func TestSaysThatTheClockWasWrong(t *testing.T) {
+	one := departs(t, nil)
+	one.desk.Ages()
+	log := filepath.Join(one.desk.State, "history", "logs", given)
+	content, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	trial.Fill(t, filepath.Dir(log), map[string]string{
+		filepath.Base(log): strings.Replace(string(content), "> 1 ", "> 2 ", 1),
+	})
+	first := one.desk.Git("rev-list", "--max-parents=0", given)
+	printed, err := one.puts("lap", "yes\n2026-12-30\nno\n")
+	if err == nil || !strings.Contains(printed, "git diff --text "+first[:shortest]) ||
+		!strings.HasSuffix(printed, "The clock of this machine was wrong once before that day, so "+
+			"more may be listed than changed since.\nIs it all as you want it? Type yes: ") {
+		t.Fatalf("it says\n%s: %v", printed, err)
 	}
 }
 
@@ -311,10 +479,10 @@ func TestTheKeyStaysClosedUntilTheOwnerLooked(t *testing.T) {
 func TestNothingChangedSinceThatDay(t *testing.T) {
 	one := departs(t, nil)
 	one.desk.Ages()
-	printed, err := one.puts("lap", "yes\n2026-12-30\n")
+	printed, err := one.puts("lap", "yes\n2026-12-30\nyes\n")
 	if err != nil || !strings.HasSuffix(printed, outNow+printed[strings.Index(printed,
 		"To bring"):strings.Index(printed, day)]+day+"\nNothing in your folder changed since "+
-		"2026-12-30.\n"+enters) {
+		"2026-12-30.\n"+byHome+enters) {
 		t.Fatalf("it says\n%s: %v", printed, err)
 	}
 }
@@ -456,14 +624,15 @@ func TestAFolderWithNoHistoryLosesTheDevice(t *testing.T) {
 //nolint:paralleltest // It sets PATH.
 func TestAMachineWithNoFileOfItsOwnGoesToo(t *testing.T) {
 	one := departs(t, map[string]string{"hosts/old/host.nix": workers, bob: `{ }`})
-	printed, err := one.puts("old", "alice/second\nyes\n")
+	printed, err := one.puts("old", "alice/second\nyes\nnever\n")
 	if err != nil ||
 		!strings.Contains(printed, "\nold goes out of your folder, on every machine: a "+
 			"machine that never wrote the folder. With it go:\n  hosts/old\n"+
 			strings.ReplaceAll(lapKey, "/lap", "/second")+asked+yesNow+"\nold is out.") {
 		t.Fatalf("it says %s: %v", printed, err)
 	}
-	if printed, err = one.puts("old", ""); err != nil || printed != "old is out already.\n"+enters {
+	if printed, err = one.puts("old", "never\n"); err != nil || printed != "old is out already.\n"+
+		strings.ReplaceAll(day, "lap", "old")+enters {
 		t.Fatalf("typed again it says %s: %v", printed, err)
 	}
 }
