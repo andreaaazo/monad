@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Summary
 
 - Of 534 faults seeded, a unit test sees 336, a machine alone 62, other checks 11, **nobody 125**. Of these
-  92 are held in `main`, 1 by a work still open, 10 do no harm, 22 are left.
+  93 are held in `main`, 10 do no harm, 22 are left.
 - Two causes: a shared setting compared on the workstation alone; a cloud assumed from the home.
 - 100 of 130 promises are held.
 - Worth the most: what the roles share on each (in), each program called in its `PATH` (in), the cloud on a cloud machine.
@@ -68,13 +68,13 @@ Matrices in `proposals.csv`. Each is a two-way door, undone by a revert.
 ### 1. The cloud's promises on a cloud machine
 
 - A panic, no key, no `sudo`, a service with its port, a dead mount, wrong keys from a `/48`, two copies of the metadata.
-- Before: four promises of S8, S9 and S12 never tried there; of eight faults seeded, by reading, one red in a machine
-  (`disks-read`), two by chance, five green. Expected after: each red by its own assertion; the trial has not run.
+- Before, by reading alone: four promises of S8, S9 and S12 never tried there; of eight faults, one red in a machine, two by
+  chance, five green. No run shows those five green.
+- After: each of the five, seeded alone, is red by its own words (`trials.csv`).
 - 520 lines, 14 minutes of machine, M.
-- Runner-up, the unit tests of proposal 2 alone: five of the eight, none of the four promises. Steps in the jobs of today: one
-  of 18 minutes (ADR 0140).
-- Wrong if a job of the trial is green, or red for another's fault.
-- Written: #702 and #708.
+- Runner-up, the unit tests of proposal 2: five of the eight, none of the four promises. Steps in the jobs of today: one of 18
+  minutes (ADR 0140).
+- In: #702 and #708.
 
 ### 2. What the roles share, on each role
 
@@ -98,7 +98,7 @@ Matrices in `proposals.csv`. Each is a two-way door, undone by a revert.
 
 - Five jobs hold the closure of a workstation, NVIDIA's driver too. 15 lines, S.
 - Before: setup and build, 201 to 317 s of each job; after: 168 to 242, some 75 s less, in one run and with the other cuts of the
-  day. Two of the five save under a minute.
+  day; two of the five save under a minute.
 - Runner-up, as it is: nearer to the ISO, which `least` tries.
 - In: #748.
 
@@ -340,6 +340,11 @@ Three minor findings left out.
 | 10 | Accepted: 88 in `main`, with S1 of A8 and the two that the benchmark of each role at rest holds; 5 by works then open, #732, #702 and #708 | `survivors.csv` | `work:` the count |
 | 11 | Accepted: "refused there alone" | `health.go:193` | `work:` a word left out |
 
+### Trials
+
+The five faults of proposal 1, in `trials.csv`: each alone in a copy of the code, with the new tests, on the PC. Left out:
+`disks-read`, red before this work; the panics not synced and the old root with subvolumes, red before by chance.
+
 ### Rebuttal
 
 None: nothing blocking, and nothing rejected.
@@ -351,5 +356,4 @@ Read on 2027-01-01:
 - The repo; GitHub Actions and the ruleset of `main`, by `gh api`.
 - nixpkgs `0a961f2b` (its test driver); nix-unit 2.35.1; Go 1.27.5.
 - "Software Engineering at Google", chapters 11, 12, 14, 23, `abseil/abseil.github.io@e9e24835`.
-- Not verified: the trial of proposal 1; #631 and #636, red on their last text; the faults only
-  read.
+- Not verified: the tests of before on the five faults; #631 and #636, red on their last text; the faults only read.

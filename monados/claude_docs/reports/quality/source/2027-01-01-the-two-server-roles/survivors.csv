@@ -58,7 +58,7 @@ persistence,P29,both,modules/disks/root.nix:28,"boot.tmp.useTmpfs = true, fewer 
 roles,R2,both,core/profiles.nix:11,userborn.importLegacyState = false left out,no import of the accounts of old Perl,none: no harm today,run
 roles,R6,both,core/identity.nix:19-27,the check time-zone-exists left out,a time zone that does not exist is refused,open,run
 roles,N1,both,nixpkgs boot.initrd.systemd.emergencyAccess (false),true,"no shell for who did not log in (S12, G3)",#631,run
-roles,N2,both,"nixpkgs boot.kernel.sysctl, kernel config","kptr_restrict, dmesg_restrict, ptrace_scope, unprivileged BPF at 0",the kernel hides its pointers and its log (core.md),#702 (not in main),run
+roles,N2,both,"nixpkgs boot.kernel.sysctl, kernel config","kptr_restrict, dmesg_restrict, ptrace_scope, unprivileged BPF at 0",the kernel hides its pointers and its log (core.md),#702,run
 roles,N3,both,boot.kernelParams,mitigations=off,the guards of the processor stay on,#631,run
 roles,N4,both,nixpkgs zramSwap.algorithm (zstd),lzo-rle,idle memory compressed to a third; the cloud builds in 2 GiB (C17),#631,run
 roles,N8,both,"nixpkgs nix.settings.require-sigs, sandbox (true)",false,what the cache sends is signed,#631,run
