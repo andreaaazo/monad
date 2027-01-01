@@ -74,15 +74,14 @@ let
       );
 
   means = {
+    "A Server in the Cloud Restarted, and Not by You" = {
+      "2" = "whoever may be there";
+      "3" = "never type the passphrase";
+    };
     "After, before Any File of Yours"."4" = "`systemctl --failed`";
     "Before the Day" = {
       "4" = "~/.ssh/server-second";
       "5" = "`people/<you>/person.nix`";
-    };
-    "First, in both cases" = {
-      "2" = "by your PC";
-      "3" = "a token at its service";
-      "4" = "`ssh-keygen -R <address>`";
     };
     "Give a Server a New SSH Key, or Mend One That Does Not Start" = {
       "1" = "`people/<you>/person.nix`";
@@ -113,7 +112,10 @@ let
       "10" = "port 22";
     };
     "Start Again on a New PC" = {
+      "1" = "your settings of GitHub";
+      "2" = "mkdir ~/machines";
       "3" = "#restore' -- <stick>";
+      "4" = "ssh-keygen -t ed25519";
       "6" = "`sudo monad-folder put-out <lost PC>`";
     };
   };
