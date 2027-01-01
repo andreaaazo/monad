@@ -13,7 +13,7 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 | `server.nix` | on a server: the account, what the machine carries of `devices/`, the command `monad-files` |
 | `carry.nix` | on a PC: the key that opens, the round |
 | `door.nix` | the account and the port |
-| `program/internal/meet/` | `carry.go` the round, `server.go` one server, `seal.go` the file, `gather.go` what a restore asks |
+| `program/internal/meet/` | `carry.go` the round, `far.go` when, `server.go` one server, `seal.go` the file, `gather.go` what a restore asks |
 | `program/internal/history/sealed.go` | a history in a file |
 
 ## On a server
@@ -34,8 +34,7 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 
 ## A round
 
-1. The look asks for one, in `/run/monad-folder/carry.json`: a change, a device that comes or goes, a start, ten minutes. With no way to one
-   nothing leaves.
+1. The look asks for one, in `/run/monad-folder/carry.json`, when a server is due: `carry-when.md`.
 2. The file: a `git bundle` under a note, a change that this device signs over the last one. age seals it for the `opens` of every other
    device and stick. A new one each day says that it is there.
 3. Its name is a hash of the key, then of the file: one listing says what is new, with no name.

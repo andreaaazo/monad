@@ -373,7 +373,6 @@ in
             "systemd-networkd-wait-online.service"
             "systemd-networkd.service"
             "systemd-networkd.socket"
-            "systemd-pcrextend.socket"
             "systemd-pstore.service"
             "systemd-resolved.service"
             "systemd-sysctl.service"
@@ -454,6 +453,7 @@ in
               "prepare-kexec.service"
               "systemd-ask-password-plymouth.path"
               "systemd-ask-password-plymouth.service"
+              "systemd-pcrextend.socket"
               "tlp-sleep.service"
               "tlp.service"
             ];
