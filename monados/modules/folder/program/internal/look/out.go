@@ -47,8 +47,8 @@ func (look *Look) Holds(ctx context.Context) (state string, begun bool, err erro
 }
 
 // PutsOut puts a device out. It is the change that says so, or none in a folder with no history
-// yet: that one only loses its files. What it gave last is let go: of one that went already, by the
-// word of another, no change says it, and the question on those two would never end.
+// yet: that one only loses its files. Of one that went already, by the word of another, no change
+// says it: what it gave last is let go, or the question on those two would never end.
 func (look *Look) PutsOut(ctx context.Context, out *Parting) (string, error) {
 	now, err := look.finds(ctx)
 	if err != nil {
@@ -61,7 +61,7 @@ func (look *Look) PutsOut(ctx context.Context, out *Parting) (string, error) {
 	if err != nil {
 		return "", parted(err)
 	}
-	err = look.letsGo(ctx, out.Name)
+	err = look.letsGo(ctx, now.tips, out.Name)
 	if err != nil {
 		return "", err
 	}
@@ -98,8 +98,13 @@ func parted(err error) error {
 	return explained(err)
 }
 
-// letsGo lets go of what a device gave last: nothing of it counts any more.
-func (look *Look) letsGo(ctx context.Context, name string) error {
+// letsGo lets go of what a device gave last, when it was out already and no commit by hand waits.
+// Else it may hold what others wrote, and nobody else brought here: that is still to come in.
+func (look *Look) letsGo(ctx context.Context, tips *history.Tips, name string) error {
+	files, err := look.History.Files(ctx, tips.Shared)
+	if err != nil || tips.Own != tips.Shared || slices.Contains(files, device.Place(name)) {
+		return err
+	}
 	given, err := look.History.Others(ctx)
 	if err != nil || given[name] == "" {
 		return err

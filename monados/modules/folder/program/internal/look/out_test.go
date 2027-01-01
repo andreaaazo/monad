@@ -127,6 +127,51 @@ func TestAPutOutEndsTheQuestionOfTwo(t *testing.T) {
 	}
 }
 
+// TestAPutOutLosesNoWorkOfOthers is a device that alone brought what another wrote, and whom that
+// one put out, and none of it came yet: as a commit by hand waits, or as nothing can be judged.
+// Both come later, though the owner puts out the one that brought them, in the folder still or out.
+func TestAPutOutLosesNoWorkOfOthers(t *testing.T) {
+	t.Parallel()
+
+	for _, story := range []struct{ isOut, waits bool }{
+		{false, true}, {true, true}, {false, false},
+	} {
+		homes := house(t, "desk", "bed", "lamp", "sofa", "thief")
+		desk, bed, lamp, sofa, thief := homes[0], homes[1], homes[2], homes[3], homes[4]
+		lamp.edits(person, "k3 = 3", "k3 = lamp")
+		lamp.puts(thief)
+		sofa.hears(lamp)
+		sofa.keeps()
+		if story.isOut {
+			desk.puts(sofa)
+			bed.hears(desk)
+			bed.keeps()
+		}
+		if story.waits {
+			bed.waits()
+		}
+		bed.stand.ill = !story.waits
+		bed.hears(sofa)
+		_, err := bed.one.PutsOut(t.Context(), &look.Parting{
+			Anyway: true,
+			Files:  map[string][]byte{device.Place("sofa"): nil, "hosts/sofa/host.nix": nil},
+			Name:   "sofa",
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		bed.stand.ill = false
+		bed.goes()
+		bed.goes()
+		if bed.is(device.Place("sofa")) || bed.is(device.Place("thief")) ||
+			!bed.holds(person, "k3 = lamp") {
+			t.Errorf("%+v: sofa is in %v, the thief %v, what lamp wrote %v", story,
+				bed.is(device.Place("sofa")), bed.is(device.Place("thief")),
+				bed.holds(person, "k3 = lamp"))
+		}
+	}
+}
+
 // TestWentIsOfADeviceThatIsOut is one that is in, one that came back, and one that never was.
 func TestWentIsOfADeviceThatIsOut(t *testing.T) {
 	t.Parallel()
