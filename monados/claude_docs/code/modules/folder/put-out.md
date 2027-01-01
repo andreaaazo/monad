@@ -26,7 +26,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - A thief may have written a `key.pub`, which says who reads the secrets. So before a key or a server it asks since which day someone else may
   have had a PC or its SSH key, and wants a yes on each file that changed since, by the log of `refs/monad/folder` here. Never by who wrote it: a
-  thief changes key, or lets in another.
+  thief changes key, or lets in another. That log goes by the clock of this PC: nothing after an entry older than the one before it is taken for
+  the state of then, and the screen says so.
 - `person.nix` is read by `nix-instantiate`, with `pure-eval`, and written whole by `toPretty` of nixpkgs, whose `lib`, 2.3 MiB, ships: a
   comment is lost, and the question says so.
 - It refuses this very machine, a person of a server left with no key, and what `Look.Tells` refuses.
@@ -66,5 +67,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - `folder-put-out` builds on its server a stand-in around a real activation.
-- A key that only the agent of the owner holds does not enter from the unit: ssh reads `~/.ssh` alone there.
-- The lost device put out a PC, and the owner puts it out on one that had heard that: the PC stays out (trial).
+- A key that only the agent of the owner holds does not enter: ssh reads `~/.ssh` alone in the unit.
+- A clock that was behind, but not behind the last entry, no rule on that log sees.

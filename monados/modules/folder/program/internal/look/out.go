@@ -128,36 +128,46 @@ func (look *Look) ours(ctx context.Context, name string) (string, error) {
 	return out, nil
 }
 
-// Since is the folder as this machine shared it before a time, or none that it knows, and each
-// file that is not as it was then. What the change that put a device out did is no news.
-func (look *Look) Since(
-	ctx context.Context,
-	then time.Time,
-	name string,
-) (before string, files []string, err error) {
-	if before, err = look.History.At(ctx, then); err != nil || before == "" {
-		return "", nil, err
+// Past is the folder as this machine shared it before a time.
+type Past struct {
+	// State is that, or none that it knows.
+	State string
+	// Files is each that is not as it was then. What the change that put a device out did is no
+	// news.
+	Files []string
+	// IsWrong says that the clock of this machine went back before then, so there may be more files
+	// than changed since.
+	IsWrong bool
+}
+
+// Since is what changed in the folder since a time, when a device went out.
+func (look *Look) Since(ctx context.Context, then time.Time, name string) (*Past, error) {
+	state, isWrong, err := look.History.At(ctx, then)
+	past := &Past{IsWrong: isWrong, State: state}
+	if err != nil || state == "" {
+		return past, err
 	}
 	here, err := look.History.Here(ctx)
 	if err != nil {
-		return "", nil, err
+		return nil, err
 	}
 	out, err := look.ours(ctx, name)
 	if err != nil {
-		return "", nil, err
+		return nil, err
 	}
-	files, err = look.History.Changed(ctx, before, here)
+	past.Files, err = look.History.Changed(ctx, state, here)
 	if err != nil || out == "" {
-		return before, files, err
+		return past, err
 	}
-	first, firstErr := look.History.Changed(ctx, before, out+"~1")
+	first, firstErr := look.History.Changed(ctx, state, out+"~1")
 	later, laterErr := look.History.Changed(ctx, out, here)
-
-	return before, slices.DeleteFunc(files, func(file string) bool {
+	past.Files = slices.DeleteFunc(past.Files, func(file string) bool {
 		isIts := file == device.Place(name) || strings.HasPrefix(file, "hosts/"+name+"/")
 
 		return !slices.Contains(later, file) && (isIts || !slices.Contains(first, file))
-	}), errors.Join(firstErr, laterErr)
+	})
+
+	return past, errors.Join(firstErr, laterErr)
 }
 
 // own adds the files that a change wrote: of a join, only the ones that none of its parents holds.
