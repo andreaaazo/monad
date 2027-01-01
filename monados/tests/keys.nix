@@ -58,6 +58,7 @@ in
       "./modules/disks/program/cmd/monad-disks/trial_test.go"
       "./modules/disks/program/internal/sets/stick.go"
       "./modules/disks/tests/layout-file.nix"
+      "./modules/disks/vm-test/cleared.py"
       "./modules/disks/vm-test/joined.py"
       "./modules/disks/vm-test/quick-keys.nix"
       "./modules/disks/vm-test/stick.py"
