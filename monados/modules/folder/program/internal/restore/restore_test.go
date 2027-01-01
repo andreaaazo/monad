@@ -326,7 +326,7 @@ func TestReadsNothingLargerThanItMust(t *testing.T) {
 	if err := errors.Join(os.WriteFile(big, nil, files), os.Truncate(big, 257<<20)); err != nil {
 		t.Fatal(err)
 	}
-	stranger.gives()
+	stranger.forces("devices/big.json")
 	large := stick.copies(stranger, late, "--exclude=./devices/big.json")
 	stick.takes(t.TempDir(), "Not taken: "+large+": it is larger than a copy can be.\n"+
 		"Your folder is back, as desk changed it on "+time.Now().Format(time.DateOnly)+": "+
@@ -518,22 +518,16 @@ func TestSaysWhyNothingIsTaken(t *testing.T) {
 	write(t, stick.folder, name, "no copy")
 	stick.refuses(restore.ErrStranger, "Not taken: "+name+": ")
 
-	gives := func(file string) {
-		desk.Git("add", "--force", file)
-		desk.Git("commit", "--quiet", "--no-gpg-sign", "--message", "a file by hand")
-		desk.Git("-c", "gpg.format=ssh", "-c", "user.signingKey="+desk.Secret(), "commit",
-			"--quiet", "--amend", "--gpg-sign", "--no-edit")
-		desk.Git("update-ref", shared, "HEAD")
-		stick.copies(desk, late)
-	}
 	desk.Write("devices/.monad-folder-x.json", "of nobody\n")
-	gives("devices/.monad-folder-x.json")
+	desk.forces("devices/.monad-folder-x.json")
+	stick.copies(desk, late)
 	stick.refuses(history.ErrLeft, "devices/.monad-folder-x.json: ")
 
 	if err := os.Symlink("/etc/passwd", filepath.Join(desk.Folder, "a link")); err != nil {
 		t.Fatal(err)
 	}
-	gives("a link")
+	desk.forces("a link")
+	stick.copies(desk, late)
 	stick.refuses(history.ErrFile, "a link: ")
 }
 
