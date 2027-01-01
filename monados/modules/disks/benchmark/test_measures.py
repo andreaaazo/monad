@@ -90,3 +90,38 @@ class LostEffects(unittest.TestCase):
                 ),
             ],
         )
+
+
+class Rounds(unittest.TestCase):
+    def test_each_layout_is_formatted_on_an_emptied_disk(self) -> None:
+        steps: list[str] = []
+        machine = mock.Mock()
+        machine.succeed.side_effect = lambda *said: steps.extend(said)
+        scenarios = [
+            {
+                "after": f"/monados-{disk}",
+                "before": "/disko",
+                "device": f"/dev/{disk}",
+                "mapping": "system",
+            }
+            for disk in ("nvme", "nvme", "hdd")
+        ]
+        scenarios[2]["before"] = "/disko-hdd"
+        with mock.patch.object(measures, "measure", return_value={}):
+            runs = measures.run_layouts(machine, scenarios)
+        formats = [
+            step.removesuffix(" < /dev/null 2>&1")
+            for step in steps
+            if "blkdiscard" in step or "/dev/null" in step
+        ]
+        self.assertEqual(
+            formats,
+            [
+                *("blkdiscard --force /dev/nvme", "/disko"),
+                *("blkdiscard --force /dev/nvme", "/monados-nvme"),
+                *("blkdiscard --force /dev/hdd", "/disko-hdd"),
+                *("blkdiscard --force /dev/hdd", "/monados-hdd"),
+            ]
+            * 3,
+        )
+        self.assertEqual({len(found) for found in runs.values()}, {3})
