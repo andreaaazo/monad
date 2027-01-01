@@ -349,6 +349,19 @@ func TestOnlyWhatFitsIsTaken(t *testing.T) {
 	refuses(notice.Broken, "A change of desk is not taken yet: people/link: it is a link, or a "+
 		"folder with a Git history of its own")
 
+	for _, file := range []string{
+		"copied", "copied/flake.nix", "devices/.monad-folder-x.json",
+		"hosts/.monad-folder-x/host.nix",
+	} {
+		desk.Git("update-index", "--add", "--cacheinfo", "100644,"+object+","+file)
+		desk.tells(bed, desk.recorded(desk.Git("write-tree"), before))
+		desk.Git("read-tree", "HEAD")
+		refuses(
+			notice.Broken,
+			"A change of desk is not taken yet: "+file+": no device gives a file of that name",
+		)
+	}
+
 	desk.edits(person, "k1 = 1", "k1 = 9")
 	desk.keeps()
 	desk.tells(bed, shared)
