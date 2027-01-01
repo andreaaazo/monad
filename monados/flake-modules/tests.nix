@@ -58,9 +58,7 @@ in
       test-disk-readable = {
         fault = "a disk that does not read passes for a blank one";
         file = ../modules/disks/readable-test.nix;
-        arguments = {
-          inherit (cloud.system.build) formatScript;
-        };
+        arguments = { inherit (cloud.system.build) formatScript; };
       };
 
       test-disks-arrays = {
@@ -141,6 +139,24 @@ in
         build = self'.packages.monad-disks.overrideAttrs {
           checkFlags = [ "-shuffle=on" ];
           doCheck = true;
+          preCheck = "export LAYOUTS=${
+            pkgs.linkFarm "layouts" (
+              lib.mapAttrs'
+                (
+                  name: server:
+                  lib.nameValuePair "${name}/etc/monad-disks/layout.json" (
+                    pkgs.writeText "${name}.json" (
+                      builtins.unsafeDiscardStringContext
+                        server.config.environment.etc."monad-disks/layout.json".text
+                    )
+                  )
+                )
+                {
+                  btrfs = config.flake.nixosConfigurations.r2d2;
+                  md = offline.server;
+                }
+            )
+          }";
         };
       };
 
