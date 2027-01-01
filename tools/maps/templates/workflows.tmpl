@@ -95,7 +95,7 @@ hosts of ci.yml:
   because: a host that the pull request does not change is not installed
   hides: if
 judged of monados.yml:
-  because: a run that left a speed not judged, or past the common limits, closes no issue, and a skipped job is what says so
+  because: a run that left a speed not judged, or past the common limits, closes no issue, and a skipped job is what says so; beside another benchmark that is red it still runs
   hides: job if
 limits of monados.yml:
   because: a count that fails does not hold stable, and only a run that left a speed not judged counts
@@ -174,7 +174,7 @@ steps:
     run: exit 1
 ` }}
 {{- $judged := data.YAML `
-if: ${{ needs.benchmark.outputs.speed == 'disks-server-judged' }}
+if: ${{ !cancelled() && needs.benchmark.outputs.speed == 'disks-server-judged' }}
 name: Speed judged
 needs:
   - benchmark
@@ -183,7 +183,7 @@ steps:
 ` }}
 {{- $past := data.YAML `
 continue-on-error: true
-if: ${{ needs.benchmark.outputs.speed == 'disks-server-judged-past-common' }}
+if: ${{ !cancelled() && needs.benchmark.outputs.speed == 'disks-server-judged-past-common' }}
 name: Speed past the common limits
 needs:
   - benchmark
@@ -192,7 +192,7 @@ steps:
 ` }}
 {{- $limits := data.YAML `
 continue-on-error: true
-if: ${{ contains(needs.benchmark.outputs.speed, '-not-judged-') }}
+if: ${{ !cancelled() && contains(needs.benchmark.outputs.speed, '-not-judged-') }}
 name: Ask for limits
 needs:
   - benchmark
