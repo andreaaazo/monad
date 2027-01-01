@@ -131,29 +131,24 @@ func askLVM(ctx context.Context, programs Reader, member *Member) (answer, error
 		return answer{}, nil
 	}
 	told, askErr := askPVS(
-		ctx, programs, "pv_name,pv_uuid,pv_count,pv_missing,pv_device_id",
-		"--select", "vg_uuid="+group,
+		ctx, programs, "pv_uuid,pv_count,pv_missing,pv_device_id", "--select", "vg_uuid="+group,
 	)
 	if askErr != nil {
 		return answer{}, askErr
 	}
 
-	var disks []string
-	position := -1
-	for place := range told {
-		listed := &told[place]
-		if listed.Name == member.Device {
-			position = place
-		}
-		if listed.Missing != "" && listed.Disk != "" {
-			disks = append(disks, listed.Disk)
-		}
-	}
+	position := slices.IndexFunc(told, func(listed volume) bool {
+		return listed.Part == member.Part
+	})
 	if position < 0 {
 		return answer{}, errNoParts
 	}
-	said, countErr := answerOf(told[position].Part, told[position].Count)
-	said.disks = disks
+	said, countErr := answerOf(member.Part, told[position].Count)
+	for _, listed := range told {
+		if listed.Missing != "" && listed.Disk != "" {
+			said.disks = append(said.disks, listed.Disk)
+		}
+	}
 
 	return said, countErr
 }

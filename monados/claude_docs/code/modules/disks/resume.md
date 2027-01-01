@@ -69,7 +69,7 @@ It waits for all the data of the disk to be in use.
 
 - `resume_test.go`: a cut and a failure at each step, from each state; each refusal and record. `record_test.go`: the
   stories. nix-unit: the unit. `disks-closed`: a cut in the format, a partition held open.
-- `disks-grown`: a power cut in the btrfs copy, the data last. `disks-joined`: a closed leg. `disks-spares`: a disk with no
+- `disks-grown`: a power cut in the btrfs copy, the data last. `disks-joined`: a closed leg. `disks-places`: a disk with no
   place yet. `disks-partner`: a place given back.
 
 ## Open points

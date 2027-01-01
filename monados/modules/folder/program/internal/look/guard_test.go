@@ -78,7 +78,7 @@ func TestAFolderThatIsFullEmptiesOnceTheThiefIsOut(t *testing.T) {
 	count := bed.gets("refs/devices/desk", shared)
 	theirs := bed.gets("--committer=thief", "refs/devices/desk")
 	for range 2 {
-		said := bed.looks()
+		said := others(bed.looks())
 		if !slices.Equal(says(said), []string{fmt.Sprintf("Nothing more is taken from desk: with "+
 			"it the folder would hold %d changes, more than 30, and thief made %d of them. If you "+
 			"did not, thief is in other hands. Type: sudo monad-folder put-out thief",
@@ -139,9 +139,8 @@ func TestALookThatEndedNamesWhatItRead(t *testing.T) {
 	}
 }
 
-// TestWhoEndedALookGoesLast is a device that gives something new again after a look ended over it:
-// what
-// another says is taken first.
+// TestWhoEndedALookGoesLast is a device that gives something new again after a look ended over
+// it: what another says is taken first.
 func TestWhoEndedALookGoesLast(t *testing.T) {
 	t.Parallel()
 

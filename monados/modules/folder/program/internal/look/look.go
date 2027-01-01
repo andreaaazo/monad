@@ -79,6 +79,12 @@ func (look *Look) Once(ctx context.Context) error {
 		return err
 	}
 	look.answer, look.asked, look.outcome, look.isThrough = answer, nil, nil, false
+	if _, unheard := os.Stat(filepath.Join(look.State, heard)); errors.Is(unheard, fs.ErrNotExist) {
+		err = look.hears(ctx)
+		if err != nil {
+			return err
+		}
+	}
 	said, err := look.decide(ctx)
 	if err != nil {
 		return err
@@ -87,7 +93,11 @@ func (look *Look) Once(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	late, err := look.newcomers()
+	err = look.hears(ctx)
+	if err != nil {
+		return err
+	}
+	late, err := look.newcomers(ctx)
 	if err != nil {
 		return err
 	}
@@ -137,7 +147,7 @@ func (look *Look) decide(ctx context.Context) ([]notice.Notice, error) {
 	if failed := errors.Join(look.end(ctx, tips), look.present()); failed != nil {
 		return nil, failed
 	}
-	held, err := look.keys()
+	held, err := look.keys(ctx)
 	if err != nil || len(held) > 0 {
 		return held, err
 	}
@@ -171,9 +181,9 @@ func (look *Look) gives(ctx context.Context, change *change) ([]notice.Notice, e
 	if err != nil || len(waits) > 0 {
 		return waits, err
 	}
-	signed, err := look.History.Sign(ctx, change.tips, change.here, change.subject())
+	_, err = look.History.Sign(ctx, change.tips, change.here, change.subject())
 	if err == nil {
-		return nil, look.came(ctx, change.tips.Shared, signed)
+		return nil, nil
 	}
 	if now, readErr := look.History.Tips(ctx); readErr == nil && *now != *change.tips {
 		return nil, nil
@@ -198,6 +208,21 @@ func (look *Look) heal(ctx context.Context, tips *history.Tips) error {
 	}
 
 	return place.Write(file, content, readable)
+}
+
+// heavy says which commit by hand no other device would take, and how to have the files without it.
+func (look *Look) heavy(ctx context.Context, tips *history.Tips) ([]notice.Notice, error) {
+	change, why, err := look.History.Heavy(ctx, tips)
+	if err != nil || change == "" {
+		return nil, err
+	}
+
+	return []notice.Notice{{
+		Kind: notice.Refused, Text: "Nothing leaves the folder: of your commits by hand, " +
+			change[:brief] + " would stay with each of your devices for good, and " +
+			why.Error() + ". To have your files as they are, and none of those commits, type in " +
+			"the folder: " + takesBack(tips),
+	}}, nil
 }
 
 // present writes the file of this device, unless it is there with these keys.
@@ -237,6 +262,9 @@ func (look *Look) ready(ctx context.Context, change *change) ([]notice.Notice, e
 
 	return look.waits(ctx, seen, change)
 }
+
+// brief is how much of the name of a change a person reads.
+const brief = 12
 
 // trades gives the others what is ready here, unless the folder waits for one of the names,
 // then takes what they gave.
@@ -310,19 +338,19 @@ func (look *Look) whole(ctx context.Context, tips *history.Tips) ([]notice.Notic
 	if errors.Is(err, history.ErrMany) {
 		return []notice.Notice{{
 			Kind: notice.Refused, Text: "Nothing leaves the folder, nor comes: " + err.Error() +
-				". Take out of it what is not of your machines",
+				". Make that small again, or move out of the folder what is not of your machines",
 		}}, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	links, err := look.History.Left(ctx)
+	stays, err := look.History.Left(ctx)
 	if err != nil {
 		return nil, err
 	}
 	said, err := look.weigh(ctx, tips, here)
 
-	return append(said, left(links)...), err
+	return slices.Concat(said, left(stays.Links), large(stays.Large)), err
 }
 
 // Fail says, in place of what the last look had to say, that this one failed.
@@ -368,6 +396,24 @@ func kept(aside string, files []string) []notice.Notice {
 		Files: files, Kind: notice.Kept,
 		Text: text + "git update-ref -d " + history.Aside + " " + aside,
 	}}
+}
+
+// large names the files that stay here, as with them no other device would take the folder.
+func large(files []string) []notice.Notice {
+	if len(files) == 0 {
+		return nil
+	}
+
+	return []notice.Notice{
+		{
+			Files: files,
+			Kind:  notice.Left,
+			Text: "With " + few(
+				files,
+			) + " the folder would hold more than 256 MiB, and no other device " +
+				"would take it: that stays here, and the rest goes on. Move it out of the folder",
+		},
+	}
 }
 
 // left names the links that a build left in the folder, which stay here.

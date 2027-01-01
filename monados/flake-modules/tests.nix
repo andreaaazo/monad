@@ -76,6 +76,15 @@ in
         file = ../modules/disks/greeting-test.nix;
       };
 
+      test-disks-passphrase = {
+        fault = "the steps that change the passphrase of the disks leave one that the old opens, or that the new does not";
+        file = ../modules/disks/passphrase-test.nix;
+        arguments = {
+          server = config.flake.nixosConfigurations.r2d2;
+          workstation = config.flake.nixosConfigurations.vader;
+        };
+      };
+
       test-firmware-drivers = {
         fault = "a driver of a cable, a disk or a screen asks for a firmware that a server leaves out";
         file = ../modules/firmware/drivers-test.nix;
@@ -102,6 +111,24 @@ in
       test-folder-terminal = {
         fault = "a new terminal does not say what waits in the folder, or starts a program for it";
         file = ../modules/folder/terminal-test.nix;
+      };
+
+      test-headless-drivers = {
+        fault = "a server loses a driver that it can use, or one that another needs";
+        file = ../modules/headless/drivers-test.nix;
+        arguments = {
+          inherit (inputs.nixpkgs.lib) nixosSystem;
+          inherit (config.flake.nixosModules) slices;
+        };
+      };
+
+      test-headless-names = {
+        fault = "udev on a server knows less of a part than elsewhere, beyond the name of its maker and model";
+        file = ../modules/headless/names-test.nix;
+        arguments = {
+          inherit (inputs.nixpkgs.lib) nixosSystem;
+          inherit (config.flake.nixosModules) slices;
+        };
       };
 
       test-health-greeting = {
