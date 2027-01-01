@@ -14,6 +14,7 @@ import (
 	"path"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -25,6 +26,14 @@ const (
 	behindHash = `"children": [{"fstype": "DM_integrity"}]`
 	twinLink   = "/dev/disk/by-id/ata-SDY"
 
+	groupAsked = "pvs --reportformat json --options pv_name,pv_uuid,pv_count,pv_missing," +
+		"pv_device_id --select vg_uuid="
+	groupsAsked = "pvs --reportformat json --options pv_name,vg_uuid,vg_name,pv_in_use"
+
+	notHere = "\nA disk to erase was part of a set, and other disks of that set may be missing" +
+		" here:\n"
+	stopHere = "Those that are not connected, or do not read, can lose every file too. If you" +
+		" need one of these\nfiles, stop here, connect every disk, and copy it first.\n"
 	broken   = "a disk to erase was joined to others, which stay:\nTO ERASE:\n"
 	loseAll  = "NOT ERASED, but can lose every file:\n"
 	firstSet = "  Fast, 1.0 TB, NVMe SSD\n     serial number: 1\n     holds now: btrfs \"FAMILY\"\n"
@@ -118,6 +127,88 @@ func TestInstallErasesADiskThatSharesWithNoneThatStays(t *testing.T) {
 		if tried := install(t, changes...); tried.failure != nil || !tried.ranOne("/format") {
 			t.Errorf("with %s, Install() = %v", name, tried.failure)
 		}
+	}
+}
+
+func TestEveryRoleCountsThePartsOfASetThatAreNotHere(t *testing.T) {
+	t.Parallel()
+
+	for set, held := range map[string]string{
+		`btrfs "FAMILY"`:       ofTheSet,
+		`RAID "nas:store"`:     `"fstype": "linux_raid_member", "label": "nas:store", "uuid": "M1"`,
+		`LVM "things"`:         `"fstype": "LVM2_member", "uuid": "V1"`,
+		`ZFS "tank"`:           `"fstype": "zfs_member", "label": "tank", "uuid": "7"`,
+		`RAID "of a firmware"`: `"fstype": "isw_raid_member", "label": "of a firmware"`,
+	} {
+		for parts, told := range map[int]string{
+			1: "", 2: "1 of its 2 parts is missing", 4: "3 of its 4 parts are missing",
+		} {
+			switch {
+			case strings.HasPrefix(set, "ZFS") || strings.Contains(set, "firmware"):
+				told = notHere + "  " + set + ": it does not say how many parts it has\n" + stopHere
+			case told != "":
+				told = notHere + "  " + set + ": " + told + "\n" + stopHere
+			default:
+			}
+			for role, run := range everyRole() {
+				run(t, holds(held), beside(t, "", ""), func(tried *attempt) {
+					tried.partsOf("/dev/nvme0n1", parts)
+				}).checkMissing(t, role+", "+set, told)
+			}
+		}
+	}
+}
+
+func TestInstallSaysBothWhatIsMissingAndWhatIsLocked(t *testing.T) {
+	t.Parallel()
+
+	install(t, holds(ofTheSet), beside(t, behindLUKS, ""), func(tried *attempt) {
+		tried.partsOf("/dev/nvme0n1", 2)
+	}).checkMissing(t, "workstation", notHere+"  btrfs \"FAMILY\": 1 of its 2 parts is missing\n"+
+		stopHere+lockedAway+"  Twin, ")
+}
+
+func TestInstallNamesTheMissingDisksThatTheSetNames(t *testing.T) {
+	t.Parallel()
+
+	install(t, holds(`"fstype": "LVM2_member", "uuid": "V1"`), func(tried *attempt) {
+		tried.fake.answers[groupsAsked] = `{"report": [{"pv": [{"pv_name": "/dev/nvme0n1",
+			"vg_uuid": "G1", "vg_name": "things", "pv_in_use": "used"}]}]}`
+		tried.fake.answers[groupAsked+"G1"] = `{"report": [{"pv": [
+			{"pv_name": "/dev/nvme0n1", "pv_uuid": "V1", "pv_count": "4", "pv_device_id": "S0"},
+			{"pv_name": "[unknown]", "pv_missing": "missing", "pv_device_id": ""},
+			{"pv_name": "[unknown]", "pv_missing": "missing", "pv_device_id": "S1"},
+			{"pv_name": "[unknown]", "pv_missing": "missing", "pv_device_id": "S2"}
+		]}]}`
+	}).checkMissing(t, "workstation", notHere+
+		"  LVM \"things\": 3 of its 4 parts are missing, S1, S2\n"+stopHere)
+}
+
+func TestInstallCountsAmongThePartsThoseOfEveryDiskToErase(t *testing.T) {
+	t.Parallel()
+
+	for parts, told := range map[int]string{
+		2: "",
+		3: notHere + "  btrfs \"FAMILY\": 1 of its 3 parts is missing\n" + stopHere,
+	} {
+		install(t, holds(ofTheSet), beside(t, ofTheSet, ""), chooseBoth, func(tried *attempt) {
+			tried.partsOf("/dev/nvme0n1", parts)
+			tried.partsOf("/dev/sdy", parts)
+		}).checkMissing(t, "workstation, both", told)
+	}
+}
+
+func TestNoRoleErasesADiskThatDoesNotSayHowManyPartsItsSetHas(t *testing.T) {
+	t.Parallel()
+
+	for role, run := range everyRole() {
+		tried := run(t, holds(ofTheSet), func(tried *attempt) { tried.fake.failing = "btrfs " })
+		if told := "ask /dev/nvme0n1 of its set: read its btrfs: "; !errors.Is(
+			tried.failure, errProgram,
+		) || !strings.Contains(tried.failure.Error(), told) {
+			t.Errorf("for a %s, it says %v, want %q", role, tried.failure, told)
+		}
+		tried.checkWhole(t)
 	}
 }
 
@@ -281,10 +372,28 @@ func holds(content string) func(tried *attempt) {
 				return device["name"] == "nvme0n1"
 			})]
 			delete(first, "children")
+			first["path"] = "/dev/nvme0n1"
 			maps.Copy(first, deviceOf(content))
 
 			return listed
 		})
+		tried.partsOf("/dev/nvme0n1", 1)
+	}
+}
+
+// partsOf makes a disk say that its btrfs, RAID or group of LVM has so many parts.
+func (tried *attempt) partsOf(device string, parts int) {
+	for ask, told := range map[string]string{
+		"btrfs inspect-internal dump-super " + device: "num_devices\t\tPARTS\n" +
+			"dev_item.uuid\t\tDEVICE\n",
+		"mdadm --examine " + device: "   Raid Devices : PARTS\n" +
+			"   Device Role : Active device 0\n",
+		groupAsked + "G1": `{"report": [{"pv": [
+			{"pv_name": "DEVICE", "pv_uuid": "V1", "pv_count": "PARTS"}]}]}`,
+	} {
+		tried.fake.answers[ask] = strings.NewReplacer(
+			"PARTS", strconv.Itoa(parts), "DEVICE", device,
+		).Replace(told)
 	}
 }
 
@@ -295,17 +404,24 @@ func beside(t *testing.T, contents ...string) func(tried *attempt) {
 	return func(tried *attempt) {
 		plugIn(tried.system(t), path.Base(twinLink))
 		for position, name := range []string{"sdy", "sdz"} {
-			added := deviceOf(`"name": "` + name + `", "type": "disk", "size": 2000398934016,
-				"model": "Twin", ` + cmp.Or(contents[position], `"fstype": null`))
+			tried.partsOf("/dev/"+name, 1)
+			added := deviceOf(
+				`"name": "` + name + `", "path": "/dev/` + name + `", "type": "disk",
+				"size": 2000398934016,
+				"model": "Twin", ` + cmp.Or(
+					contents[position],
+					`"fstype": null`,
+				),
+			)
 			tried.relist(func(listed []map[string]any) []map[string]any {
 				return append(listed, added)
 			})
 		}
 		tried.fake.answers[udevadm+"/dev/sdy"] = "DEVLINKS=" + twinLink + "\nID_SERIAL_SHORT=SDY\n"
 		tried.fake.answers[udevadm+"/dev/sdz"] = "DEVLINKS=\nID_SERIAL_SHORT=SDZ\n"
-		tried.fake.answers["pvs"] = `{"report": [{"pv": [
-			{"pv_name": "/dev/nvme0n1", "vg_uuid": "G1"},
-			{"pv_name": "/dev/sdy1", "vg_uuid": "G1"}
+		tried.fake.answers[groupsAsked] = `{"report": [{"pv": [
+			{"pv_name": "/dev/nvme0n1", "vg_uuid": "G1", "vg_name": "things"},
+			{"pv_name": "/dev/sdy1", "vg_uuid": "G1", "vg_name": "things"}
 		]}]}`
 	}
 }
@@ -348,6 +464,16 @@ func (tried *attempt) lastQuestion() string {
 	}
 
 	return regexp.MustCompile(` {5}place: .*\n`).ReplaceAllString(asked[len(asked)-1], "")
+}
+
+func (tried *attempt) checkMissing(t *testing.T, where, told string) {
+	t.Helper()
+
+	asked := tried.lastQuestion()
+	if tried.failure != nil || !strings.Contains(asked, told) ||
+		strings.Contains(asked, notHere) != (told != "") {
+		t.Errorf("for a %s, it ends in %v, and asks %q, want %q", where, tried.failure, asked, told)
+	}
 }
 
 func (tried *attempt) checkWhole(t *testing.T) {
