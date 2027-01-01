@@ -5,6 +5,7 @@
 """Tests the copy of an owner's folder on a stick, and how it comes back."""
 
 import datetime as dt
+import fcntl
 import hashlib
 import json
 import os
@@ -42,6 +43,8 @@ UUID = "1A2B-3C4D"
 WITHOUT = "this folder does not know the key of this stick"
 STICK = "devices/stick-1a2b-3c4d.json"
 LARGE = "x" * (1 << 20)
+WAITS = "This folder holds an edit that is not in the copy: "
+ATTRIBUTES = "* -text !eol !filter !ident !working-tree-encoding\n"
 ONLY_BUILDS = """#!/usr/bin/env bash
 [[ " $* " == *' build '* ]] || exit 9
 exec '{}' "$@"
@@ -79,7 +82,8 @@ FLAKE_MODULES = """{ copyOf, ... }: {
 """
 STEPS = re.compile(
     r"(?:(syncfs|fadvise64(?=.*DONTNEED))\(\d+<[^>]*/a stick/"
-    r'|rename.*, "[^"]*(machines[^"]*|stick-[^"]*|copied)").*= 0$'
+    r'|rename.*, "[^"]*(machines[^"]*|stick-[^"]*|copied)"'
+    r'|unlink.*"[^"]*(machines-[^"]*)").*= 0$'
     r'|execve\(.*"(--decrypt)"',
     re.MULTILINE,
 )
@@ -192,6 +196,9 @@ class Copying(unittest.TestCase):
 
         self.nix, self.path = str(shutil.which("nix")), os.environ["PATH"]
         (self.work / "temporary").mkdir()
+        config = self.work / "of the owner/git/config"
+        config.parent.mkdir(parents=True)
+        config.write_text("no configuration")
         others = self.work / "bin"
         others.mkdir()
         for name in ("age", "nix", "sync", "tar"):
@@ -206,7 +213,9 @@ class Copying(unittest.TestCase):
             {
                 **DISKS,
                 "PATH": f"{others}:{self.path}",
+                "GIT_DIR": str(self.work / "none"),
                 "TMPDIR": str(self.work / "temporary"),
+                "XDG_CONFIG_HOME": str(self.work / "of the owner"),
                 "TAR_OPTIONS": "--exclude=hosts",
             },
         )
@@ -290,7 +299,7 @@ class Copying(unittest.TestCase):
         by = (
             *(pinned("strace^out") / "bin/strace", "--follow-forks"),
             "--decode-fds=path",
-            "--trace=/^rename,execve,fadvise64,syncfs",
+            "--trace=/^(rename|unlink),execve,fadvise64,syncfs",
             f"--output={trace}",
         )
         copies(by=by)
@@ -332,6 +341,7 @@ class CopyTest(Copying):
         self.assertEqual(3, len(PROMPT.findall(said.encode())), said)
         self.assertIn(f"The copy is whole, in:\r\n  {self.today}\r\n", said)
         self.assertNotIn("older copy", said)
+        self.assertNotIn(WAITS, said)
         self.assertEqual({self.today, self.key}, set(self.stick.iterdir()))
         for file in (self.today, self.key):
             sealed = file.read_bytes()
@@ -349,10 +359,17 @@ class CopyTest(Copying):
     def test_an_older_copy_with_no_change_is_named_to_be_deleted(self) -> None:
         for month in (1, 2):
             (self.stick / f"machines-2026-0{month}-01.age").touch()
+        newer = self.stick / "machines-9999-01-01.age"
+        named = self.stick / f"machines-2026-01-01-{'0' * 16}.age"
+        for file in (newer, named):
+            file.touch()
         said = self.ends(0, "brings back each key", "--", self.stick)
+        self.assertIn("which may be newer. Delete one only", said)
         removes = re.findall(r"^  (rm .*)\r$", said, re.MULTILINE)
         run("bash", "-c", "\n".join(removes))
-        self.assertEqual({self.today, self.key}, set(self.stick.iterdir()))
+        self.assertEqual(
+            {self.today, self.key, newer, named}, set(self.stick.iterdir())
+        )
 
     def test_a_place_that_is_not_on_a_stick_is_refused(self) -> None:
         for name, source, status, why in (
@@ -596,6 +613,242 @@ class StickTest(Copying):
             self.mark.write_text(STALE, encoding="utf-8")
             steps = self.traced(lambda by: self.ends(0, "whole", by=by))
             self.assertEqual(wanted, steps)
+
+
+class HistoryTest(Copying):
+    def git(self, *arguments: str | Path) -> str:
+        who = ("-c", "user.name=alice", "-c", "user.email=alice@example.org")
+        env = ("env", "--unset=GIT_DIR", "GIT_CONFIG_GLOBAL=/dev/null")
+        git = (*env, pinned("gitMinimal") / "bin/git")
+        return run(*git, *who, *arguments, cwd=self.folder).strip()
+
+    def begin_history(self) -> str:
+        history = self.work / "state/history"
+        history.parent.mkdir()
+        begins = ("--quiet", "--object-format=sha256", "--bare")
+        named = ("--initial-branch=folder", history)
+        self.git("init", *begins, *named)
+        self.git("--git-dir", history, "config", "core.bare", "false")
+        (history / "info/attributes").write_text(ATTRIBUTES)
+        self.write(".git", f"gitdir: {history}\n")
+        return self.give("the first")
+
+    def give(self, subject: str) -> str:
+        self.git("add", "--force", "--all", "--", ".", ":(exclude,top)copied")
+        self.git("commit", "--quiet", "--allow-empty", "--message", subject)
+        self.git("update-ref", "refs/monad/folder", "HEAD")
+        return self.git("rev-parse", "HEAD")
+
+    def copy_of(self, change: str, day: str | None = None) -> Path:
+        name = f"machines-{day or self.day}-{change[:16]}.age"
+        return self.stick / name
+
+    def introduce_with_history(self, change: str) -> None:
+        self.ends(0, "The copy is whole")
+        self.copy_of(change).write_text("of this morning")
+        self.mark.write_text(STALE, encoding="utf-8")
+
+    def test_only_the_copies_that_the_history_follows_go(self) -> None:
+        first = self.begin_history()
+        self.ends(0, "The copy is whole")
+        second = self.give("the second")
+        self.write("hosts/web/host.nix", HIDDEN * 2)
+        last = self.give("the last")
+        ahead = self.git(
+            "commit-tree", "-p", last, "-m", "-", f"{last}^{{tree}}"
+        )
+        self.copy_of(first).rename(self.copy_of(first, "2026-01-01"))
+        gone = [self.copy_of(second, "2026-01-02")]
+        stay = [
+            self.today,
+            self.stick / f"machines-2026-01-03-{'0' * 16}.age",
+            self.copy_of(ahead, "2026-01-04"),
+        ]
+        for file in (*gone, *stay, self.stick / ".machines.cutbefore0"):
+            file.touch()
+        said = self.unasked()
+        self.assertEqual(
+            {*stay, self.copy_of(last), self.key}, set(self.stick.iterdir())
+        )
+        _, unknown = said.split("copies, which may be newer. Delete one only")
+        for file in stay:
+            self.assertIn(f"\n  {shlex.quote(str(file))}\n", unknown)
+        self.assertNotIn("rm --", said)
+        self.assertNotIn(WAITS, said)
+        listed = self.opened(self.copy_of(last))
+        self.assertIn("./hosts/web/host.nix", listed)
+        self.assertNotIn("./.git", listed)
+
+    def test_a_copy_that_breaks_leaves_the_older_one(self) -> None:
+        first = self.begin_history()
+        self.introduce_with_history(first)
+        self.give("the second")
+        before = held(self.stick)
+        by = (
+            *(pinned("strace^out") / "bin/strace", "--follow-forks"),
+            *("--inject=syncfs:error=EIO", f"--output={os.devnull}"),
+        )
+        self.unasked(by=by, status=73)
+        self.assertEqual(before, held(self.stick))
+
+    def test_the_older_copy_is_gone_from_the_stick_before_the_mark(
+        self,
+    ) -> None:
+        first = self.begin_history()
+        self.introduce_with_history(first)
+        last = self.give("the second")
+        steps = self.traced(self.unasked)
+        reads = ["syncfs", "fadvise64", "--decrypt"]
+        put = [self.copy_of(last).name, "syncfs"]
+        gone = [self.copy_of(first).name, "syncfs"]
+        self.assertEqual([*reads, *put, *gone, "copied"], steps)
+
+    def test_an_older_copy_that_stays_is_told(self) -> None:
+        self.introduce_with_history(self.begin_history())
+        (self.copy_of(self.give("the second"), "2026-01-01") / "x").mkdir(
+            parents=True
+        )
+        said = self.unasked(status=73)
+        self.assertIn("but the older ones stay on the stick", said)
+
+    def test_an_edit_that_waits_replaces_nothing(self) -> None:
+        change = self.begin_history()
+        self.introduce_with_history(change)
+        (self.folder / "hosts/new").rmdir()
+        kept = self.state()
+        shutil.rmtree(self.folder / "hosts")
+        self.write("people/alice/person.nix", "half an edit")
+        self.write(".gitattributes", "* export-ignore text eol=crlf\n")
+        self.assertIn(f"{WAITS}.gitattributes and ", self.unasked())
+        self.assertEqual(kept, self.mark.read_text("utf-8"))
+        self.assertNotEqual(kept, self.state())
+        listed = self.opened(self.copy_of(change))
+        self.assertIn("./hosts/web/host.nix", listed)
+        self.assertNotIn("./.gitattributes", listed)
+
+    def test_a_folder_taken_back_is_in_the_next_copy(self) -> None:
+        change = self.begin_history()
+        self.introduce_with_history(change)
+        self.unasked()
+        old = self.copy_of("lost", "2026-01-01")
+        self.copy_of(change).rename(old)
+        self.lose_the_folder()
+        self.write("hosts/new/host.nix")
+        self.begin_history()
+
+        self.take_back(old)
+        self.assertIn(f"{WAITS}hosts/web/host.nix and ", self.unasked())
+        self.mark.write_text(STALE, encoding="utf-8")
+        self.say_that_it_is_mine()
+        said = self.unasked()
+        self.assertNotIn(WAITS, said)
+        self.assertIn(str(old), said)
+        change = self.git("rev-parse", "refs/monad/folder")
+        self.assertLessEqual(
+            {"./hosts/new/host.nix", "./hosts/web/host.nix", f"./{STICK}"},
+            self.opened(self.copy_of(change)),
+        )
+
+    def lose_the_folder(self) -> None:
+        for name in ("devices", "hosts", "people"):
+            shutil.rmtree(self.folder / name)
+        (self.folder / ".git").unlink()
+        shutil.rmtree(self.work / "state")
+
+    def take_back(self, old: Path) -> None:
+        age, tar = pinned("age") / "bin/age", pinned("gnutar") / "bin/tar"
+        opens = (age, "--decrypt", "--identity", self.key, old)
+        takes = f"TAR_OPTIONS= {tar} --extract --skip-old-files"
+        shell = f"{shlex.join(map(str, opens))} | {takes}"
+        status, said = in_terminal(
+            *("bash", "-c", shell), answers=(TYPED,), cwd=self.folder
+        )
+        self.assertEqual(0, status, said)
+
+    def say_that_it_is_mine(self) -> None:
+        guide = (MODULE / "installer/README.md").read_text("utf-8")
+        steps = guide.split("\n## Start Again on a New PC\n")[1]
+        [typed] = re.findall(r"^ *(git add .*)$", steps, re.MULTILINE)
+        self.git("config", "user.name", "alice")
+        self.git("config", "user.email", "alice@example.org")
+        git = pinned("gitMinimal") / "bin"
+        shell = f"unset GIT_DIR; export GIT_CONFIG_GLOBAL=/dev/null PATH={git}"
+        run("bash", "-c", f"{shell}; {typed}", cwd=self.folder)
+        self.git("update-ref", "refs/monad/folder", "HEAD")
+
+    def test_each_edit_that_waits_is_told(self) -> None:
+        self.introduce_with_history(self.begin_history())
+        self.assertNotIn(WAITS, self.unasked())
+        for change, told in (
+            (lambda: self.write("flake.lock", "{ }"), "flake.lock. "),
+            (lambda: self.write("notes.txt"), "notes.txt and 1 more. "),
+            (lambda: self.write(".monad-folder-half"), "txt and 1 more. "),
+            (lambda: (self.folder / "flake.nix").chmod(0o755), "2 more. "),
+        ):
+            change()
+            self.mark.write_text(STALE, encoding="utf-8")
+            self.assertRegex(self.unasked(), f"{WAITS}.*{re.escape(told)}")
+
+    def test_a_copy_has_the_day_of_its_change(self) -> None:
+        self.begin_history()
+        with mock.patch.dict(
+            os.environ, {"GIT_COMMITTER_DATE": "2026-02-03T12:00:00+0100"}
+        ):
+            change = self.give("of another day")
+        self.ends(0, "The copy is whole")
+        self.assertTrue(self.copy_of(change, "2026-02-03").exists())
+        self.assertFalse(self.copy_of(change).exists())
+
+    def test_the_history_keeps_the_stick_as_a_change_by_hand(self) -> None:
+        change = self.begin_history()
+        self.write("hosts/web/host.nix", "half an edit")
+        self.git("add", "--force", "hosts/web/host.nix")
+        self.ends(0, "The copy is whole")
+        self.assertIn(f"./{STICK}", self.opened(self.copy_of(change)))
+        shown = ("show", "--format=%P %s", "--name-only", "HEAD")
+        words = "Let the stick of the copy open this folder"
+        self.assertEqual(f"{change} {words}\n\n{STICK}", self.git(*shown))
+        self.assertEqual(change, self.git("rev-parse", "refs/monad/folder"))
+        left = self.git("status", "--short", "--", "hosts")
+        self.assertEqual("M  hosts/web/host.nix", left)
+
+        (self.folder / STICK).unlink()
+        self.mark.write_text(STALE, encoding="utf-8")
+        self.ends(0, "The copy is whole", answers=(TYPED,))
+        self.assertEqual(f"{change} {words}\n\n{STICK}", self.git(*shown))
+
+    def test_a_draft_of_the_folder_takes_no_new_stick(self) -> None:
+        change = self.begin_history()
+        for leaves in (("-c", "draft"), ("--detach", "folder")):
+            with self.subTest(leaves):
+                self.git("switch", "--quiet", *leaves)
+                said = self.refuses(65, "git switch folder", answers=())
+                self.assertNotIn("nter passphrase", said)
+                self.git("switch", "--quiet", "folder")
+        self.introduce_with_history(change)
+        self.git("switch", "--quiet", "-c", "another")
+        self.unasked()
+        self.assertIn("./flake.nix", self.opened(self.copy_of(change)))
+
+    def test_a_new_stick_waits_for_the_history_too(self) -> None:
+        self.begin_history()
+        held = (self.work / "state/held").open("w")
+        self.addCleanup(held.close)
+        early: list[bool] = []
+
+        def release() -> None:
+            early.append((self.folder / STICK).exists())
+            fcntl.flock(held, fcntl.LOCK_UN)
+
+        later = threading.Timer(5, release)
+
+        def hold() -> None:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            later.start()
+
+        self.ends(0, "The copy is whole", answers=(TYPED, TYPED, hold))
+        later.join()
+        self.assertEqual([False], early)
 
 
 if __name__ == "__main__":
