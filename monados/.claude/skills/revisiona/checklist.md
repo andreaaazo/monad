@@ -19,19 +19,12 @@ line number, which moves at each update; verify it before you cite it, as
 
 At the full level, each of the two critics of a skill gets one half of these sections,
 as this table says; both get the "Scale of gravity" and `claude_docs/principles.md`. A
-new section takes its row here.
+new section takes its place here.
 
-| Section | Half |
+| Half | Sections |
 | --- | --- |
-| Reversibility and blast radius | first |
-| Configuration and composition | first |
-| State and data | first |
-| Start and storage | first |
-| Deployment and update | first |
-| Services | second |
-| Security | second |
-| Dependencies and cost | second |
-| Tests | second |
+| first | Reversibility and blast radius; Configuration and composition; State and data; Start and storage; Deployment and update |
+| second | Services; Security; Dependencies and cost; Tests |
 
 ## Reversibility and blast radius
 
@@ -50,6 +43,8 @@ new section takes its row here.
   program refuses, never one that works.
 - A "Revisit when" of an ADR in force that the work, or what it measured, makes true is put
   to the user, with what the decision costs now.
+- A mitigation that another work brings, not yet in the default branch, is a prerequisite of
+  the increment that leans on it, never of its docs alone.
 - One change, one increment: a diff that holds two steps that could ship apart, each
   green and reverted alone, is split into one pull request each, so a revert takes back
   one step and a reviewer holds one idea; so is one past 1000 changed lines, tests
@@ -112,10 +107,16 @@ new section takes its row here.
 - What the change writes, and where: state that must outlive a restart or an update is
   kept where the project keeps it; what is kept and what is not is the choice its doc
   records, and what is kept, logs included, has its retention.
-- A step that tells a person their data is saved says it only once the data has reached
-  its disk, and a failed write stops it.
+- Each sentence that promises a state ("is written", "starts from now on", "is installed", "is
+  saved") comes after the sync that makes it true; a cut in the second after it finds it true,
+  and a failed write stops it.
+- A record kept on more than one disk is tried from the disk that went out while it was true:
+  what it says there is old.
 - A step that puts one copy over another is tried with each of the two as the newer, and
   keeps what it replaces.
+- A write over a file that a person may be editing is tried with an edit at each of its steps.
+- What a rule leaves out of a state that is given or kept is tried where that state already
+  holds it: left out, it reads as deleted.
 - A record that a later run or a message trusts, as a place, a count or a note: read at its
   source what it holds when it is written, and void it once what it describes changes.
 - A command that calls a state whole reads each way in which it is not, or its help names
@@ -141,6 +142,8 @@ new section takes its row here.
 - A step that formats, wipes or enrolls, run again on what is already there, changes
   nothing or stops: name what guards it, and what only the disk or the copy it writes over
   still holds.
+- A check that reads who used a disk by what is on it is tried on a disk with an earlier life,
+  and on one whose first sector does not read.
 - A guard for a device that goes missing is tried with the device dead while the system
   ran, not only absent at its start: what survives records the death, and may start
   without it.
@@ -149,6 +152,8 @@ new section takes its row here.
   back in another order.
 - A limit or a wait inside another ends first, its stops included, with its own message: say
   what happens between the two, and stop a trial there.
+- A part that one kind of machine needs and every machine runs: say what its failure stops on
+  the others, and test it there.
 
 ## Deployment and update
 
@@ -182,6 +187,11 @@ from one release to the next.
   exit 0, and what it depends on killed, closed or mute.
 - A job that a timer starts is judged against each command that works on the same resource,
   started while it runs: which one waits, stops or is refused, and the test that shows it.
+- A program that waits for another to end before it acts reads its whole rule again at the
+  end, and holds what it waited on until it has acted: what began meanwhile is neither cut
+  nor judged by the old look.
+- A rule that waits for more than one answer, as two servers that agree, is tried with one
+  fault that takes them all: redundancy counts only what fails apart.
 - A port is opened only on purpose.
 
 ## Security
@@ -189,11 +199,26 @@ from one release to the next.
 - Each surface the change adds answers a need and a threat, by principle 16.
 - Revoking a reader of data encrypted with a shared key rotates that key, or says what the
   reader can still open: the history it saw, and each value written after.
+- A revocation is tried with a member that has not heard of it, with the revoked one acting
+  first, and with a copy or a version from before it brought back: the steps say which one
+  wins, and a test shows that what was revoked stays out.
 - A secret never enters a place that others can read: the repository, a build artifact,
   an image, the logs.
 - Input from outside (a request, a file, a message) is validated where it enters and
   encoded where it is used; every action checks who may do it, where the user cannot
   bypass the check.
+- What another device or server wrote is hostile until a person says yes: name each program
+  that reads, evaluates or follows it before that yes, its user, its network, and what else
+  it can read. After it too, each date, name, size, count and kind of entry in it is tried at
+  its limits: it stops no work of another, and ends as a line on who wrote it.
+- Two readers of the same file, as a program and a configuration, read it by the same rule:
+  one file is tried that each reads in another way.
+- What root hands over, by a path, a socket or a file, goes through no folder that another
+  user owns or writes.
+- A line that the owner is told to type, with a name that another device or person chose,
+  quotes it for the shell, and is tried with one that holds a command.
+- What a machine still asks of the network once it has what it needs, as an address or a
+  pinned source, is named, with who may answer.
 - A step where a person lets in a key, an account or a reader, or erases a disk or a stick,
   shows which one before it asks, so that they can compare it with its source; it is tried
   with two that share a name.
@@ -215,7 +240,8 @@ from one release to the next.
   costs, and whether a cached artifact exists.
 - A file or a check that a machine builds for itself names the programs that make it, and
   each place that builds it without a network holds them all: read every one, not only the
-  first that fails.
+  first that fails. A change that takes a package away reads them again, since it may be all
+  that held one there, and is green on the test that builds there.
 - What ships grows with each dependency added: name what it pulls in.
 - A change that relies on how a dependency behaves today holds after the update of it
   that the project already waits for (an open pull request named in its docs or its
@@ -240,7 +266,8 @@ from one release to the next.
   not see.
 - A test of what a machine gets runs on the kind of machine it is for, a real one when it
   is for real hardware, and on each form of the opposite of each fact the code reads: "not
-  only recent cards" is both no such card and an old one.
+  only recent cards" is both no such card and an old one. A fact that more kinds share is
+  compared on each: compared on one, the others lose it unseen.
 - A test that sends a command outside the machine it tests, as to the monitor of QEMU,
   asserts its answer: dropped, a refusal shows only as a timeout.
 - A rule the change sets for later work, such as how a fixture is built, is written into
@@ -250,10 +277,17 @@ from one release to the next.
   cannot tell them apart, so it asks who set the value, or uses another one.
 - A fixture, a stand-in or a random story holds every state the real one can bring, each
   kind of line included, and those that the code drops: no test sees what it leaves out.
+- A measure asserts its reference too: a probe that reads nothing, or a default that already
+  has our setting, turns it red.
+- A machine of a test smaller than the real one names what grows with size, as a journal, a
+  table or a cache, and its limit counts it.
+- A test of what each copy of a mirror holds reads each copy, or a place with no mirror: the
+  good copy, or the resync, hides the bad one.
 - A guard that keeps something closed is tested opening again too, by the step its message
   names.
 - A check that is moved or removed keeps what it proved before, or the change says what
-  it gives up and where else it is proved.
+  it gives up and where else it is proved: a read whose failure stopped the run is such a
+  check.
 - A test that replaces a step of what it tests (a key, an enrollment, a mount) proves
   nothing of that step: the report names each step it replaces.
 - A test in a virtual machine fixes what the timing of its machine would decide, as the
