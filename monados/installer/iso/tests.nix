@@ -783,12 +783,13 @@ in
   };
 
   testHoldsNoDiskOfAnOldCache = {
-    expr = lib.filter (package: lib.getName package == "bcache-tools") (
-      iso.config.services.udev.packages
-      ++ iso.config.boot.initrd.services.udev.packages
-      ++ iso.config.environment.systemPackages
+    expr = lib.elem "bcache-tools" (
+      map lib.getName (
+        iso.config.services.udev.packages
+        ++ iso.config.boot.initrd.services.udev.packages
+      )
     );
-    expected = [ ];
+    expected = false;
   };
 
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {

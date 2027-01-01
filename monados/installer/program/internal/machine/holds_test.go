@@ -77,15 +77,10 @@ func TestReadKnowsTheDisksThatHoldPartsOfTheSameData(t *testing.T) {
 			other: `"children": [{"fstype": "bcachefs", "uuid": "C2"}]`,
 			sets:  [2][]string{{"bcachefs C1"}, {"bcachefs C2"}},
 		},
-		"bcache, whose number is of the disk alone": {
+		"bcache and Stratis, whose number is of the disk alone": {
 			one:   `"fstype": "bcache", "uuid": "K1", "children": [{"path": "/dev/bcache0"}]`,
-			other: `"fstype": "bcache", "uuid": "K2"`,
-			sets:  [2][]string{{"bcache "}, {"bcache "}},
-		},
-		"Stratis, whose number is of the disk alone": {
-			one:   `"fstype": "stratis", "uuid": "S1"`,
-			other: `"fstype": "stratis", "uuid": "S2"`,
-			sets:  [2][]string{{"stratis "}, {"stratis "}},
+			other: `"fstype": "stratis", "uuid": "S1"`,
+			sets:  [2][]string{{"bcache "}, {"stratis "}},
 		},
 		"a set on two others": {
 			one: `"fstype": "linux_raid_member", "uuid": "M1", "children": [

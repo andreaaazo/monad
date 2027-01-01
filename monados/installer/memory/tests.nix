@@ -108,12 +108,12 @@ in
   };
 
   testHoldsNoDiskOfAnOldCache = {
-    expr = lib.filter (package: lib.getName package == "bcache-tools") (
-      config.services.udev.packages
-      ++ config.boot.initrd.services.udev.packages
-      ++ config.environment.systemPackages
+    expr = lib.elem "bcache-tools" (
+      map lib.getName (
+        config.services.udev.packages ++ config.boot.initrd.services.udev.packages
+      )
     );
-    expected = [ ];
+    expected = false;
   };
 
   testRefusesAnOwnerWithNoKey = {

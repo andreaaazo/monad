@@ -407,7 +407,8 @@ func atThePassphrase(change func(tried *attempt)) func(tried *attempt) {
 		tried.human.types = func(question string) string {
 			var group int
 			if _, scanErr := fmt.Sscanf(question, groupFormat, &group); scanErr == nil {
-				if asked++; asked == 2 {
+				asked++
+				if asked == 2 {
 					change(tried)
 				}
 			}
