@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 WAIT = dt.timedelta(seconds=60)
+ANSWER = dt.timedelta(seconds=10)
 HOST_KEY = "/persist/keys/ssh_host_ed25519_key"
 TYPED = "trial"
 QUIET = (
@@ -242,7 +243,9 @@ def expect_answers(
     clients: Clients, sources: Sequence[str], server: Sequence[str]
 ) -> None:
     for source, address in zip(sources, server, strict=True):
-        clients.machine.succeed(f"ping -c 1 -W 3 -I {source} {address}")
+        clients.machine.wait_until_succeeds(
+            f"ping -c 1 -W 1 -I {source} {address}", timeout=ANSWER
+        )
         account = f"{clients.person}@{address}"
         expect(source, ssh(clients.machine, source, account), "in")
 
