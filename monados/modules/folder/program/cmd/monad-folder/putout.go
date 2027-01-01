@@ -75,7 +75,8 @@ func (given *settings) expels(
 	if len(given.names) > 0 {
 		one.name = given.names[0]
 	}
-	if err = one.tells(ctx, leavesWord, &leaving{Name: one.name}, one.parting); err != nil {
+	err = one.tells(ctx, leavesWord, &leaving{Name: one.name}, one.parting)
+	if err != nil {
 		return err
 	}
 	switch {

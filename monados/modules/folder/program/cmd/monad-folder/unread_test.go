@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:gosec,maintidx // Names and fixtures.
+//nolint:goconst,gosec,maintidx // Names and fixtures.
 package main
 
 import (
@@ -24,8 +24,8 @@ const (
 	nowThese    = "\nNow the servers that may still let it in: vader.\n"
 	secrets     = "secrets"
 	unreadStory = "MONAD_FOLDER_UNREAD"
-	updateIt    = "a server that is not updated may still let lap in. Once it answers, type again: " +
-		"sudo monad-folder put-out lap\n"
+	updateIt    = "a server that is not updated may still let lap in. Once it answers, type " +
+		"again: sudo monad-folder put-out lap\n"
 )
 
 // TestWhatNobodyReadIsTheLastWord is put-out with its output in a pipe whose reader goes, at each
@@ -51,15 +51,16 @@ func TestWhatNobodyReadIsTheLastWord(t *testing.T) {
 		},
 		{"at the day", saidToNone + nowThese + "\n" + updateIt + told, []string{yesNow, day}},
 		{
-			noHistory, saidToNone + "\nIt may still enter vader, until you do \"Update a Server\" of " +
-				"README.md for each.\n\n" + told, []string{yesNow, day},
+			noHistory, saidToNone + "\nIt may still enter vader, until you do \"Update a " +
+				"Server\" of README.md for each.\n\n" + told, []string{yesNow, day},
 		},
 		{
 			secrets, saidToNone + "\nA key that is out still opens these secrets. Whoever has it " +
 				"keeps what it could read, so once it is off write a new value for each:\n  " +
-				secret + ": home, work\n" + nowThese + "\na key that is out still opens the secrets " +
-				"of people/alice/owner.pub. To take it off, type in FOLDER: nix run path:.#secrets " +
-				"-- sync <copy of the key>\n" + updateIt + told, []string{yesNow, day},
+				secret + ": home, work\n" + nowThese + "\na key that is out still opens the " +
+				"secrets of people/alice/owner.pub. To take it off, type in FOLDER: nix run " +
+				"path:.#secrets -- sync <copy of the key>\n" + updateIt + told,
+			[]string{yesNow, day},
 		},
 	} {
 		if said := leavesAfter(t, test.story, test.asks); said != test.want {
@@ -72,7 +73,7 @@ func TestWhatNobodyReadIsTheLastWord(t *testing.T) {
 func goesUnread(t *testing.T, story string) {
 	t.Helper()
 
-	changed := map[string]string{}
+	changed := make(map[string]string)
 	if story == secrets {
 		changed = map[string]string{
 			alice: `{ }`, bob: `{ }`,
@@ -101,10 +102,13 @@ func goesUnread(t *testing.T, story string) {
 		change = one.desk.Git("rev-parse", given)[:12]
 	}
 	_, isOut := os.Stat(filepath.Join(one.desk.Folder, came))
-	fmt.Fprintf(os.Stderr, "%s\n%s%slap is in: %t\n", strings.NewReplacer(
+	_, sayErr := fmt.Fprintf(os.Stderr, "%s\n%s%slap is in: %t\n", strings.NewReplacer(
 		one.desk.Folder, "FOLDER", change, "CHANGE",
 	).Replace(fmt.Sprint(err)), one.told("systemctl "),
 		one.told("systemd-run --quiet --collect --wait --pty"), isOut == nil)
+	if sayErr != nil {
+		t.Fatal(sayErr)
+	}
 }
 
 // leavesAfter answers each question, and leaves at the last one: it is what comes on the other
