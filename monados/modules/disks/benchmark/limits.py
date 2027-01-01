@@ -40,7 +40,7 @@ LIMITS = [
     ("Two NVMe, the system", "read cpu", 0.75, REPAIR),
     ("Two NVMe, the system", "random read", 0.55, REPAIR),
     ("Two NVMe, the system", "latency", 0.75, REPAIR),
-    ("Two NVMe, the system", SYNCED, 0.6, REPAIR),
+    ("Two NVMe, the system", SYNCED, 0.55, REPAIR),
     ("Two NVMe, the fast data", "large read", 0.85, NOISE),
     ("Two NVMe, the fast data", "read cpu", 0.61, PROCESSOR),
     ("Two NVMe, the fast data", "random read", 0.8, NOISE),

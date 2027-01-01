@@ -70,6 +70,7 @@ DECIDED = {
     ("Two NVMe, the system", "large read"): 0.65,
     ("Two NVMe, the system", "read cpu"): 0.75,
     ("Two NVMe, the system", "random read"): 0.55,
+    ("Two NVMe, the system", limits.SYNCED): 0.55,
     ("Two NVMe, the fast data", "read cpu"): 0.61,
     ("Two NVMe, the fast data", "random read"): 0.8,
     ("One NVMe and its partner, an HDD", "programs written"): 0.4,
@@ -339,7 +340,7 @@ class WhereEachLimitComesFrom(unittest.TestCase):
             (
                 two,
                 limits.SYNCED,
-                {1: (0, 0), 1.3: (24, 0), 1.6: (25, 2), 2: (25, 7)},
+                {1: (0, 0), 1.3: (12, 0), 1.6: (25, 2), 2: (25, 7)},
             ),
         ):
             less = limits.ALL_MEASURES[key][2] == "less"
