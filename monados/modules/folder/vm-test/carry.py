@@ -319,7 +319,7 @@ def visit_apart_with_no_login(
 
 
 def packed(bundle: bytes, word: str) -> bytes:
-    content = f'"{word}"'.encode()
+    content = data(word).encode()
     for start, byte in enumerate(bundle):
         if byte != DEFLATED:
             continue
