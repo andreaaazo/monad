@@ -39,6 +39,7 @@ const (
 	Shared = "refs/monad/folder"
 
 	about      = "%s: %w"
+	again      = "remade"
 	alike      = "--no-renames"
 	all        = "--all"
 	ancestor   = "--is-ancestor"
@@ -52,6 +53,7 @@ const (
 	fetch       = "fetch"
 	fullName    = "--no-abbrev"
 	hashObject  = "hash-object"
+	hourAgo     = "1.hour.ago"
 	indexed     = "index"
 	input       = "--stdin"
 	lists       = "rev-list"
@@ -70,6 +72,7 @@ const (
 	ours        = 0o600
 	owned       = "refs/heads/" + Branch
 	eachRef     = "for-each-ref"
+	packs       = "pack"
 	parse       = "rev-parse"
 	pointer     = ".git"
 	private     = 0o700

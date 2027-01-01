@@ -59,7 +59,7 @@ func (history *History) Take(ctx context.Context, name, address, ssh string) (er
 	}
 	defer func() { err = errors.Join(err, release()) }()
 
-	halves, err := filepath.Glob(filepath.Join(history.place, objects, "pack", "tmp_pack_*"))
+	halves, err := filepath.Glob(filepath.Join(history.place, objects, packs, "tmp_pack_*"))
 	for _, half := range halves {
 		err = errors.Join(err, os.Remove(half))
 	}
@@ -84,41 +84,72 @@ func fetches(way, from, name, into string) []string {
 	}
 }
 
-// Full is ErrFull once the history may take no more, also without what nothing names.
+// Full is ErrFull once the history may take no more, also without what nothing names. One that
+// cannot be cleared, as with a name that does not read, is full all the same, and says why.
 func (history *History) Full(ctx context.Context) error {
 	const most = 1 << 30
 
 	held, err := history.weighs()
-	if err == nil && held >= most {
-		if err = history.clears(ctx); err == nil {
-			held, err = history.weighs()
-		}
+	if err != nil || held < most {
+		return err
 	}
-	if err == nil && held >= most {
-		return ErrFull
+	failed := history.clears(ctx)
+	held, err = history.weighs()
+	if err != nil || held < most {
+		return err
 	}
 
-	return err
+	return errors.Join(ErrFull, failed)
 }
 
 // clears takes away what no name, log or index holds, as each state of a file that grew while the
 // looks went by. What is younger than an hour stays: a program may be about to name it. So does all
 // of it while the owner types a commit, or is amid a merge: what they chose has no name yet.
+//
+// A stop leaves half of it: a change that is there may lack its files. Who makes one again writes
+// them too, but not remade, which trusts what it finds: so that goes first.
 func (history *History) clears(ctx context.Context) error {
-	held, err := filepath.Glob(filepath.Join(history.place, "*"+locked))
-	if err != nil {
+	isAtWork, err := history.isAtWork()
+	if err != nil || isAtWork {
 		return err
 	}
-	midway, err := history.Midway()
-	if err != nil || midway || len(held) > 0 {
+	err = os.Remove(filepath.Join(history.place, again))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	_, err = history.git.Text(ctx, "prune", "--expire=1.hour.ago")
+	err = history.unpacks(ctx)
+	if err == nil {
+		_, err = history.git.Text(ctx, "prune", "--expire="+hourAgo)
+	}
 	if err != nil {
 		return fmt.Errorf("what nothing names in the history: %w", err)
 	}
 
 	return nil
+}
+
+// isAtWork says whether the owner types a commit, here or in a worktree of theirs, or is amid a
+// merge.
+func (history *History) isAtWork() (bool, error) {
+	here, err := filepath.Glob(filepath.Join(history.place, "*"+locked))
+	elsewhere, otherErr := filepath.Glob(filepath.Join(history.place, "worktrees", "*", "*"+locked))
+	midway, midErr := history.Midway()
+
+	return midway || len(here)+len(elsewhere) > 0, errors.Join(err, otherErr, midErr)
+}
+
+// unpacks takes apart the pack in which Git puts what nothing names, as after many commits by hand:
+// a prune leaves each pack as it is. A large file goes into the new one as it is, as a look has not
+// the memory to compare two.
+func (history *History) unpacks(ctx context.Context) error {
+	apart, err := filepath.Glob(filepath.Join(history.place, objects, packs, "*.mtimes"))
+	if err != nil || len(apart) == 0 {
+		return err
+	}
+	_, err = history.git.Text(ctx, "-c", "core.bigFileThreshold=1m", "repack", quiet, "-A", "-d",
+		"--unpack-unreachable="+hourAgo)
+
+	return err
 }
 
 // weighs is how many bytes the history holds. What goes meanwhile, as a draft of Git, weighs

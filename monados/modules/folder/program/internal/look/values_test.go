@@ -149,6 +149,79 @@ func TestAFileThatGrowsFillsNoHistory(t *testing.T) {
 	}
 }
 
+// TestAHarmedNameStopsNoLookOfAFullHistory is the name of another device that the disk lost, while
+// a file grows: the history cannot be cleared, and each look goes on.
+func TestAHarmedNameStopsNoLookOfAFullHistory(t *testing.T) {
+	t.Parallel()
+
+	desk := house(t, "desk")[0]
+	desk.Write("download", "a part of it\n")
+	desk.looks()
+	part := desk.Git("hash-object", "download")
+	file := filepath.Join(desk.State, "history", "objects", part[:2], part[2:])
+	if err := errors.Join(os.Chmod(file, 0o600), os.Truncate(file, 1<<30)); err != nil {
+		t.Fatal(err)
+	}
+	trial.Fill(t, filepath.Join(desk.State, "history"), map[string]string{"refs/devices/lap": ""})
+	for _, words := range []string{"one\n", "two\n"} {
+		desk.Write("download", words)
+		desk.looks()
+	}
+}
+
+// TestAClearingThatIsCutStopsNoJoin is a put-out with a question open, and a PC that stops while
+// Git
+// takes away what nothing names: of what was made again a part is there without its files.
+func TestAClearingThatIsCutStopsNoJoin(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "thief")
+	desk, bed, stolen := homes[0], homes[1], homes[2]
+	stolen.edits(person, "k2 = 2", "k2 = evil")
+	stolen.edits(person, "k3 = 3", "k3 = evil")
+	stolen.keeps()
+	bed.hears(stolen)
+	bed.keeps()
+	bed.edits(person, "k2 = evil", "k2 = mine")
+	bed.edits(person, "k4 = 4", "k4 = bed")
+	bed.keeps()
+	desk.edits(person, "k4 = 4", "k4 = desk")
+	desk.puts(stolen)
+	bed.hears(desk)
+	for _, home := range []*home{desk, bed} {
+		home.cuts()
+	}
+	bed.edits(person, "k4 = bed", "k4 = desk")
+	bed.keeps()
+	desk.hears(bed)
+	bed.hears(desk)
+	if !alike(desk, bed) || !desk.holds(person, "k2 = mine") {
+		t.Errorf("they are not alike, and bed says %.700v", bed.looks())
+	}
+}
+
+// cuts is a clearing of the history that ends once each tree that nothing names is gone, and
+// nothing
+// else yet.
+func (home *home) cuts() {
+	home.tb.Helper()
+
+	history := filepath.Join(home.State, "history")
+	err := os.Remove(filepath.Join(history, "remade"))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		home.tb.Fatal(err)
+	}
+	for line := range strings.Lines(home.Git("prune", "--dry-run", "--expire=now")) {
+		name, kind, _ := strings.Cut(strings.TrimSpace(line), " ")
+		if kind != "tree" {
+			continue
+		}
+		if err = os.Remove(filepath.Join(history, "objects", name[:2], name[2:])); err != nil {
+			home.tb.Fatal(err)
+		}
+	}
+}
+
 // TestTheChangeThatCountsIsWeighedToo is a flood of folders by a device that is in, under a light
 // change
 // of a stranger: what counts is the one below, and no part of it is read.

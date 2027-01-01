@@ -20,11 +20,13 @@ What `internal/history/` of `program.md` keeps, and how no cut of power or of a 
 - A cut leaves locks of Git, and the log of a name that began: the first look after a start takes them away.
 - **What nothing names goes once the history holds 1 GiB**: each look keeps the folder as it finds it, so each state of a file that grows is an
   object that no name holds. `Full` calls `git prune` for what is an hour old, when a device gives something and when a look finds the folder
-  changed. It spares names, logs, and the index, and does nothing while a lock is there, as `git commit --all` holds one until its owner wrote the
-  words, or amid a merge. All that a look needs it names, or makes again: its tests pass with a prune of everything at each look (trial). What a put-out shows has the name
-  `refs/monad/offered` until the yes, as its owner may read for hours.
+  changed. It spares names, logs and the index, and does nothing while a lock is there, as `git commit --all` holds one until its owner wrote the
+  words, or amid a merge.
+- All that a look needs it names, or makes again: its tests pass with a prune of everything at each look (trial). `remade` trusts what it finds, and a
+  prune that is cut leaves half of a change: so it goes first. What a put-out shows has the name `refs/monad/offered` until the yes.
+- `git gc`, which a commit by hand starts past some 6,700 objects, packs apart what nothing names, and a prune leaves each pack as it is: `git repack
+  -A --unpack-unreachable` takes that one apart.
 
 ## Open points
 
 - A file that grows for an hour leaves at most sixty states of 256 MiB on the disk until then.
-- `git gc`, which a commit by hand starts past 6,700 objects, packs what nothing names for two weeks: `git prune` leaves a pack as it is.

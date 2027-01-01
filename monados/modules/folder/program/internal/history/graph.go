@@ -411,29 +411,25 @@ func (history *History) Leave(ctx context.Context) error {
 	return history.move(ctx, "delete "+arriving)
 }
 
-// Offer names some states in place of the ones that it named before, or none: their owner may look
-// at them for hours, and what nothing names goes in time.
+// Offer names a state in place of the one that it named before, with others that go with it, or
+// none: their owner may look at them for hours, and what nothing names goes in time.
 func (history *History) Offer(ctx context.Context, states ...string) error {
 	before, err := history.tip(ctx, offered)
 	if err == nil && before != "" {
 		err = history.move(ctx, "delete "+offered)
 	}
-	named := ""
-	for _, state := range slices.DeleteFunc(states, func(state string) bool { return state == "" }) {
-		if err != nil {
-			return err
+	var named []string
+	for _, state := range states {
+		if err == nil && state != "" {
+			state, err = history.Draft(ctx, state, named...)
+			named = []string{state}
 		}
-		parents := []string{named}
-		if named == "" {
-			parents = nil
-		}
-		named, err = history.Draft(ctx, state, parents...)
 	}
-	if err != nil || named == "" {
+	if err != nil || len(named) == 0 {
 		return err
 	}
 
-	return history.move(ctx, "update "+offered+" "+named)
+	return history.move(ctx, "update "+offered+" "+named[0])
 }
 
 // Strange is the first thing of a state that no Here gives, and why: it is no plain file, it has
