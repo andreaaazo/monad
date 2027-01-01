@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2026 Andrea Zorzi
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# 0260. Two checks read the steps of the machine tests before a machine runs
+# 0271. Two checks read the steps of the machine tests before a machine runs
 
 - Status: Accepted
 - Date: 2027-01-01
