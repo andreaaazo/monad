@@ -73,7 +73,7 @@ in
           pkgs.pipewire
         ];
         text = ''
-          ${lib.getExe' pkgs.gst_all_1.gstreamer.bin "gst-launch-1.0"} --quiet \
+          ${lib.getExe' pkgs.gst_all_1.gstreamer.bin "gst-launch-1.0"} \
             pipewiresrc path="$1" num-buffers=3 ! videoconvert ! pngenc snapshot=true ! filesink location="$2"
         '';
       })
