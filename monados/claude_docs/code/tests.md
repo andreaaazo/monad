@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # tests
 
-Those in virtual machines: `claude_docs/code/tests/vm.md`.
+Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 
 ## Files
 

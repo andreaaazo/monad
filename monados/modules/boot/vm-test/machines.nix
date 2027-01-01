@@ -59,6 +59,7 @@ in
       imports = [
         machine
         slices
+        ../../../tests/without-a-role.nix
       ];
 
       monad = {
@@ -66,15 +67,8 @@ in
         persistence.enable = true;
       };
 
-      networking.resolvconf.enable = false;
-      services.userborn.enable = true;
       specialisation.second.configuration.boot.initrd.kernelModules = [ "loop" ];
       system.switch.enable = true;
-      time.timeZone = "UTC";
-      users = {
-        mutableUsers = false;
-        users.root.hashedPassword = lib.mkForce null;
-      };
 
       virtualisation = {
         efi.keepVariables = false;
