@@ -4,8 +4,12 @@
 
 {
   imports = [
+    ./commands.nix
     ./devices.nix
+    ./drivers.nix
+    ./names.nix
     ./options.nix
     ./terminal.nix
+    ./x11.nix
   ];
 }

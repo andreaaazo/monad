@@ -1006,7 +1006,7 @@ path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which ho
 
 
 
-Whether to enable the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches\.
+Whether to enable the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches, and without NVIDIA’s 535\.113\.01, which nouveau reads only when its 570\.144 is missing\.
 
 
 
@@ -1038,7 +1038,7 @@ true
 
 
 
-Whether to enable the firmware that a server can use, without the rest, on a real machine: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\.
+Whether to enable the firmware that a server can use, without the rest, on a real machine: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\. It needs ` monad.firmware.enable `\.
 
 
 
@@ -1312,7 +1312,7 @@ boolean
 
 
 
-Whether to enable a machine with nobody at its screen: a monitor, a Bluetooth adapter, a fingerprint reader or a webcam that its hardware report lists turns nothing on\. Their kernel drivers still load\. Who enters from a workstation of monadOS finds its terminal, kitty, known\.
+Whether to enable a machine with nobody at its screen: a monitor, a Bluetooth adapter, a fingerprint reader or a webcam that its hardware report lists turns nothing on, nor do the tools of Hyper-V, VirtualBox or Parallels\. The drivers of Wi-Fi, TV cards and the sound chips of laptops are not there, the others still load, and ` networkctl ` and ` udevadm ` no longer say the maker and the model of a part\. The commands ` host `, ` nc `, ` cpio ` and ` patch ` are not there, and ` su ` hands on no cookie of X11\. Who enters from a workstation of monadOS finds its terminal, kitty, known\.
 
 
 
@@ -1633,7 +1633,7 @@ path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which ho
 
 
 
-Server at home, whole with ` disks ` and ` monad.host.user ` alone, whatever its hardware\. Its network is a cable: most cards and USB adapters for Wi-Fi, Bluetooth, sound or TV that ask for a firmware do not work\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
+Server at home, whole with ` disks ` and ` monad.host.user ` alone, whatever its hardware\. Its network is a cable: no card or USB adapter for Wi-Fi or TV works, nor most for Bluetooth or sound that ask for a firmware\. A service is a slice of ` modules/ `, which this role turns on in ` roles/server.nix `; its data go in ` monad.disks.data `\. The example to copy is ` hosts/r2d2/host.nix `, without its ` placeholder `\.
 
 What it costs, and what each cost pays for\. How much is in ` docs/benchmarks/ `: a page shows one run of its benchmark, not the worst\.
 

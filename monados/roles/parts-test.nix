@@ -162,6 +162,15 @@ in
         "usb_storage"
         "uas"
       ];
+      "./modules/disks/virtual.nix" = [
+        "virtio_blk"
+        "virtio_pci"
+        "virtio_scsi"
+      ];
+      "./modules/firmware/options.nix" = [
+        "nvidia"
+        "nouveau"
+      ];
       "./modules/firmware/server.nix" = [
         "amd.updatemicrocode"
         "intel.updatemicrocode"
@@ -169,7 +178,10 @@ in
         "mediatek"
       ];
       "./modules/firmware/unused.nix" = [
+        "mediatek/mt8"
         "mellanox"
+        "nvidia/"
+        "nvidia/tegra"
         "microcode-amd"
         "prev.microcode-amd.override"
       ];

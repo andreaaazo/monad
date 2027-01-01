@@ -94,6 +94,24 @@
         file = ../modules/folder/terminal-test.nix;
       };
 
+      test-headless-drivers = {
+        fault = "a server loses a driver that it can use, or one that another needs";
+        file = ../modules/headless/drivers-test.nix;
+        arguments = {
+          inherit (inputs.nixpkgs.lib) nixosSystem;
+          inherit (config.flake.nixosModules) slices;
+        };
+      };
+
+      test-headless-names = {
+        fault = "udev on a server knows less of a part than elsewhere, beyond the name of its maker and model";
+        file = ../modules/headless/names-test.nix;
+        arguments = {
+          inherit (inputs.nixpkgs.lib) nixosSystem;
+          inherit (config.flake.nixosModules) slices;
+        };
+      };
+
       test-health-greeting = {
         fault = "who enters a server does not read which service failed, that its clock is wrong, that a disk is nearly full, closed or rotten, or waits for one that hangs";
         file = ../modules/health/greeting-test.nix;
