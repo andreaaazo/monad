@@ -23,6 +23,7 @@ OURS = {
     "lando": {"monad-guard"},
     "r2d2": {"linux-firmware", "monad-disks", "monad-guard"},
     "vader": {
+        "bluez",
         "kitty",
         "mesa",
         "monad-folder",

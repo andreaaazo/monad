@@ -26,6 +26,8 @@ machine build its microcode, 609 MiB to download for 0.3.
 - Seen red with the microcode as it was, on `r2d2` alone.
 - `kitty`, `mesa` and `xdg-desktop-portal` are copies of what the cache has, made lighter by `modules/lighter.nix`: nothing is compiled for them.
   The test named them the day they came in.
+- `bluez` is compiled on each workstation for the fixes of security that nixpkgs lacks (`modules/bluetooth/fixes.nix`): it leaves the
+  list with them.
 
 ## Not seen
 
