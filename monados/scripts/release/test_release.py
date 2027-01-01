@@ -495,6 +495,22 @@ class AskTest(ChoiceTest):
                     self.assertEqual(found, f"commit={GREEN}\n")
                     self.assertEqual(self.slept(), ["5"])
 
+    def test_only_the_runs_that_can_change_the_answer_are_read(self) -> None:
+        self.github.refs["heads/stable"] = SIDE
+        self.github.attempts = {GREEN: ("past",), RED: ("not judged",)}
+        for speed, read in (("judged", [4]), ("past", [4, 2, 1, 5])):
+            with self.subTest(speed=speed):
+                self.github.asked.clear()
+                self.github.attempts[GREEN] = (speed,)
+                self.github.attempts[UNCHECKED] = ("not judged",)
+                self.assertEqual(self.ends("choose", 0), f"commit={GREEN}\n")
+                runs = [
+                    int(path.split("/")[3])
+                    for path in self.github.asked
+                    if path.endswith("/jobs")
+                ]
+                self.assertEqual(runs, read)
+
     def test_a_question_with_no_end_is_cut_and_asked_again(self) -> None:
         cut = self.work / "bin/timeout"
         cut.write_text(f'#!/bin/sh\necho "$1" >>{self.work}/cut\nexit 124\n')
@@ -638,6 +654,36 @@ class ChooseTest(ChoiceTest):
             with self.subTest(stable=stable):
                 self.github.refs["heads/stable"] = stable
                 self.assertEqual(self.ends("choose", 0), f"commit={NEWEST}\n")
+
+    def history(self, told: str) -> list[str]:
+        ends = [run.split("-") for run in told.split()]
+        commits = [str(place) * 40 for place in range(len(ends))]
+        self.github.refs["heads/stable"] = commits[-1]
+        self.github.attempts = {
+            commit: (speed,)
+            for commit, (_, speed) in zip(commits, ends, strict=True)
+        }
+        self.github.runs["monados.yml"] = [
+            finished(commit, conclusion=end)
+            for commit, (end, _) in zip(commits, ends, strict=True)
+        ]
+        self.github.runs["ci.yml"] = [finished(commit) for commit in commits]
+        return commits
+
+    def test_only_the_nearest_red_or_judged_run_counts(self) -> None:
+        for told, chosen in (
+            ("failure-judged success-past failure-red success-past", None),
+            ("failure-judged failure-red success-past", None),
+            ("success-past failure-red failure-judged success-past", 3),
+            ("failure-red failure-judged success-past", 2),
+        ):
+            with self.subTest(told=told):
+                commits = self.history(f"{told} success-judged")
+                found = self.ends("choose", 69 if chosen is None else 0)
+                self.assertEqual(
+                    found,
+                    "" if chosen is None else f"commit={commits[chosen]}\n",
+                )
 
     def test_stable_behind_a_red_that_no_run_took_away_is_said(self) -> None:
         self.newest()
