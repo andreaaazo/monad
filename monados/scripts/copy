@@ -12,12 +12,14 @@ began=''
 change=''
 device=''
 devices=()
+doubt=''
 draft=''
 edit=''
 exported=''
 filesystem=''
 given=.
 git=''
+half=''
 key=''
 left_out=(--exclude=./copied '--exclude=./.monad-folder-*')
 listed=()
@@ -27,6 +29,7 @@ older=()
 opens=''
 others=()
 partition=''
+proof=''
 renewed=''
 replaced=()
 stick=''
@@ -59,9 +62,11 @@ or the system, or in its memory, is refused.
 The first copy gives the stick a key of its own, machines.key.age, and asks the
 passphrase that guards it: twice, then once more to open it, read back from the
 stick. Left empty, one is made and shown: write it down, since nothing recovers
-it. The folder keeps the public half, in devices/, so each later copy asks
-nothing, and needs no terminal: it is encrypted for that key, then read back from
-the stick, opened and compared with the folder.
+it. The folder keeps the public half, in devices/, and the stick the hash of it,
+machines.key.sum. While the two agree, each later copy asks nothing, and needs no
+terminal: it is encrypted for that key, then read back from the stick, opened and
+compared with the folder. Once they do not, nothing is written before the
+passphrase.
 
 A private key in that folder is refused: with the passphrase of the stick,
 whoever finds it must not enter a machine or read a secret.
@@ -80,10 +85,11 @@ Options:
 Exit status: 0 when the copy is whole on the stick, 65 when the folder holds a
 key, does not evaluate, or is not what the copy gives back, or the passphrase
 does not open the key of the stick, 66 when the current folder is not yours, or it
-or its history cannot be read, or it does not know the stick and no terminal can
-ask, 69 when findmnt or lsblk does not tell what STICK is, 73 when STICK is not on
-a stick, or STICK or the folder cannot be written. A copy that is not whole is
-taken away, and the ones from before stay.
+or its history cannot be read, or it does not know the stick, or the stick does
+not confirm the key that it names, and no terminal can ask, 69 when findmnt or
+lsblk does not tell what STICK is, 73 when STICK is not on a stick, or STICK or the
+folder cannot be written. A copy that is not whole is taken away, and the ones from
+before stay.
 EOF
 }
 
@@ -157,6 +163,7 @@ name_stick() {
 
   device=devices/stick-${uuid,,}.json
   key=${stick}/machines.key.age
+  proof=${stick}/machines.key.sum
 }
 
 put() {
@@ -178,6 +185,12 @@ read_sum() {
   sum=$("${coreutils}/sha256sum" <"${key}") \
     || die "${EX_CANTCREAT}" "the key of the stick cannot be read: ${key}"
   sum=${sum%% *}
+}
+
+read_half() {
+  half=$(printf '%s\n' "${1}" | "${coreutils}/sha256sum") \
+    || die "${EX_SOFTWARE}" 'sha256sum gives no hash of the public half of the key'
+  half=${half%% *}
 }
 
 list_then() {
@@ -211,7 +224,7 @@ find_renewed() {
 find_known() {
   [[ -e ${device} ]] || return 0
 
-  local said
+  local kept='' said
   said=$("${jq}" --raw-output '.version, .opens, .key, .lists' "${device}") \
     || die "${EX_DATAERR}" "the file of the stick does not read: ${device}"
 
@@ -221,6 +234,12 @@ find_known() {
     || die "${EX_DATAERR}" "a newer monad wrote ${device}: update this folder first"
 
   if [[ -e ${key} ]]; then
+    read_half "${fields[1]}"
+    [[ ! -f ${proof} ]] || kept=$("${coreutils}/head" --bytes=65 -- "${proof}") || kept=''
+    if [[ ${kept} != "${half}" ]]; then
+      doubt="this stick does not confirm the key that ${device} names for it.${change:+ If a device of yours is lost, sold or in other hands, put it out first: sudo monad-folder put-out NAME.}"
+      return 0
+    fi
     read_sum
     if [[ ${sum} == "${fields[2]}" && $'\n'${began}$'\n' == *$'\n'"${fields[3]-}"$'\n'* ]]; then
       list_then
@@ -300,13 +319,14 @@ introduce_stick() {
   fi
 
   if ! { : </dev/tty; } 2>/dev/null; then
-    die "${EX_NOINPUT}" "${renewed:-this folder does not know the key of this stick, and no terminal can ask its passphrase here.} Copy once in a terminal, by the passphrase of the stick: nix run path:.#copy -- STICK"
+    die "${EX_NOINPUT}" "${doubt:-${renewed:-this folder does not know the key of this stick, and no terminal can ask its passphrase here.}} Copy once in a terminal, by the passphrase of the stick: cd ${PWD@Q} && ${0} STICK"
   fi
 
   local identity
 
   if [[ -e ${key} ]]; then
-    printf 'This folder does not know the key of this stick. Type its passphrase.\n' >&2
+    doubt=${doubt:-this folder does not know the key of this stick.}
+    printf '%s Type the passphrase of the stick.\n' "${doubt^}" >&2
     identity=$("${age}/age" --decrypt -- "${key}") \
       || die "${EX_DATAERR}" "the passphrase does not open ${key}, or the stick did not keep it. To give the stick another key, delete that file: then nothing opens the copies made before"
   else
@@ -353,6 +373,11 @@ introduce_stick() {
 
   opens=$(printf '%s\n' "${identity}" | "${age}/age-keygen" -y) \
     || die "${EX_DATAERR}" "it holds no key of age: ${key}"
+  read_half "${opens}"
+  draft_on_stick
+  printf '%s\n' "${half}" >"${draft}" \
+    || die "${EX_CANTCREAT}" "cannot write: ${proof}"
+  put "${draft}" "${proof}"
 }
 
 keep_stick() {
@@ -469,7 +494,7 @@ main() {
   fi
   find_stick
   name_stick
-  readonly device filesystem key partition stick
+  readonly device filesystem key partition proof stick
 
   unset TAR_OPTIONS "${!GIT_@}"
   export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null

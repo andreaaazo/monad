@@ -159,6 +159,7 @@ func TestInstallCloudChangesThePublicKeyOnlyAfterTheErase(t *testing.T) {
 	} {
 		fake, human, paths := onPC(t)
 		write(t, filepath.Join(paths.Working, hostKey), "the old key")
+		write(t, filepath.Join(paths.Working, device), `{"address": "`+serverAddress+`"}`)
 		_, installErr := installing(t, fake, human, paths, map[string]error{failing: errServer})
 		kept := read(t, filepath.Join(paths.Working, hostKey))
 		if installErr == nil || kept != want {

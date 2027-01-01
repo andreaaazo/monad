@@ -34,9 +34,9 @@ installer repair %[1]s`
 
 var (
 	errKeyOut  = errors.New("the stick of the key is out: plug it in again")
-	errTwoKeys = errors.New("two sticks have the name of the key of this server: leave the one that" +
-		" stays in it, and unplug the other. The one left gets the new key, and the other opens the" +
-		" disks in use no more")
+	errTwoKeys = errors.New("two sticks have the name of the key of this server: leave the one" +
+		" that stays in it, and unplug the other. The one left gets the new key, and the other" +
+		" opens the disks in use no more")
 )
 
 func (todo *job) findStick(ctx context.Context) error {
