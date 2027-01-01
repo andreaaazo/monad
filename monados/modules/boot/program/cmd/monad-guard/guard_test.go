@@ -34,9 +34,9 @@ const (
 	kmsgPath    = "1/root/dev/kmsg"
 	lockPath    = "1/root/run/nixos/switch-to-configuration.lock"
 	locksPath   = "locks"
-	rootsPath   = "1/root/nix/var/nix/gcroots/monad-boot"
 	runningPath = "1/root/run/current-system"
 	waitsPath   = "1/root/run/monad-boot/waits"
+	writePath   = "1/root/run/monad-boot-start/lock"
 
 	day      = 24 * time.Hour
 	forced   = "systemd did not restart the server in 31m0s: it restarts now."
@@ -155,6 +155,72 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 			at:  day + 10*time.Minute,
 			why: third + unwritten,
 		},
+		"confirmed by a write that ends past its last minute, then a third one tested": {
+			events: []event{
+				{runs(second), time.Minute},
+				{confirms(second, 5*time.Minute), 10*time.Minute + 50*time.Second},
+				{runs(third), day},
+			},
+			at:  day + 10*time.Minute,
+			why: third + unwritten,
+		},
+		"undone by hand while another is written, then tested again": {
+			events: []event{
+				{runs(second), time.Minute},
+				{confirms(third, 5*time.Minute), 10*time.Minute + 50*time.Second},
+				{runs(before), 15 * time.Minute},
+				{runs(second), day},
+			},
+			at:  day + 10*time.Minute,
+			why: second + unwritten,
+		},
+		"confirmed by a write that ends past its last minute, while a switch begins": {
+			events: []event{
+				{runs(second), time.Minute},
+				{confirms(second, 5*time.Minute), 10*time.Minute + 50*time.Second},
+				{switches, 15*time.Minute + 45*time.Second},
+				{ends, 17 * time.Minute},
+				{runs(third), day},
+			},
+			at:  day + 10*time.Minute,
+			why: third + unwritten,
+		},
+		"written past its last minute, with a third one tested over it": {
+			events: []event{
+				{runs(second), time.Minute},
+				{confirms(second, 5*time.Minute), 10*time.Minute + 50*time.Second},
+				{runs(third), 15 * time.Minute},
+			},
+			at:  25 * time.Minute,
+			why: third + unwritten,
+		},
+		"left while a write never ends": {
+			events: []event{
+				{runs(second), time.Minute},
+				{confirms(second, 30*time.Minute), 2 * time.Minute},
+			},
+			at:  21 * time.Minute,
+			why: second + unwritten,
+		},
+		"a switch that dies while its write goes on, then a third one tested": {
+			events: []event{
+				{switches, time.Minute},
+				{confirms(second, 3*time.Minute), 10*time.Minute + 50*time.Second},
+				{ends, 13 * time.Minute},
+				{runs(second), 13 * time.Minute},
+				{runs(third), day},
+			},
+			at:  day + 10*time.Minute,
+			why: third + unwritten,
+		},
+		"a switch still at work, once its write ends past its last minute": {
+			events: []event{
+				{switches, time.Minute},
+				{confirms(second, 3*time.Minute), 10*time.Minute + 50*time.Second},
+			},
+			at:  13*time.Minute + 50*time.Second,
+			why: hung,
+		},
 		"its link lost while it runs": {
 			events: []event{{runs(second), time.Minute}, {loses(runningPath), 2 * time.Minute}},
 			at:     11 * time.Minute,
@@ -238,6 +304,32 @@ func TestATrialGoesBackUnlessItIsConfirmed(t *testing.T) {
 			})
 		})
 	}
+}
+
+func TestNoWriteBeginsOnceTheServerRestarts(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		server, _, asked := trial(t, "")
+		write(t, server.proc, filepath.Dir(writePath)+"/turn", "")
+		happen(t, server, asked.begun, []event{{runs(before), 0}, {runs(second), time.Minute}})
+		time.Sleep(20 * time.Minute)
+		runtime.GC()
+
+		lock, err := os.OpenInRoot(server.proc, writePath)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		file, err := lock.Stat()
+		taken := syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
+
+		err = errors.Join(err, lock.Close())
+		if err != nil || file.Mode() != 0o600 || !errors.Is(taken, syscall.EWOULDBLOCK) {
+			t.Errorf("a write may begin after %s: %v, %v, %v", asked.after, err, file.Mode(), taken)
+		}
+
+		time.Sleep(time.Hour)
+	})
 }
 
 func TestAVersionRunsSinceItsSwitchEnds(t *testing.T) {
@@ -388,6 +480,17 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 			ways:   []way{{to: before, at: 11 * time.Minute}},
 			said:   []string{started, hung + back + before + stops, again},
 		},
+		"a switch still at work, once its late write ends": {
+			events: []event{
+				{runs(before), 0},
+				{switches, time.Minute},
+				{confirms(second, 3*time.Minute), 10*time.Minute + 50*time.Second},
+			},
+			ways: []way{{to: second, at: 13*time.Minute + 50*time.Second}},
+			said: []string{
+				started, hung + back + second + stops, second + " runs again.",
+			},
+		},
 		"a switch that nobody can end": {
 			events: []event{{runs(before), 0}, {switches, time.Minute}, {ends, 15 * time.Minute}},
 			ways: []way{
@@ -434,7 +537,7 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 			events: []event{
 				{runs(before), 0},
 				{runs(second), time.Minute},
-				{confirms(before, later), 2 * time.Minute},
+				{confirms(before, 30*time.Minute), 2 * time.Minute},
 			},
 			ways: []way{{to: before, at: 21 * time.Minute}},
 			said: []string{started, left(second, before), again},
@@ -769,26 +872,26 @@ func confirms(version string, lasts time.Duration) func(*testing.T, string) {
 	return func(t *testing.T, proc string) {
 		t.Helper()
 
-		folder := filepath.Join(proc, rootsPath)
+		write(t, proc, writePath, "")
 
-		err := os.MkdirAll(folder, private)
+		lock, err := os.OpenInRoot(proc, writePath)
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		roots, err := os.OpenInRoot(proc, rootsPath)
+		err = syscall.Flock(int(lock.Fd()), syscall.LOCK_EX)
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		err = syscall.Flock(int(roots.Fd()), syscall.LOCK_EX)
-		time.Sleep(lasts)
-		write(t, proc, keptPath, version+"\n")
+		time.AfterFunc(lasts, func() {
+			writes(version+"\n")(t, proc)
 
-		err = errors.Join(err, roots.Close())
-		if err != nil {
-			t.Fatal(err)
-		}
+			closed := lock.Close()
+			if closed != nil {
+				t.Error(closed)
+			}
+		})
 	}
 }
 

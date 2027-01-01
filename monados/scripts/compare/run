@@ -25,9 +25,9 @@ Usage: ${PROGRAM_NAME} [-h | --help] BENCHMARK BASE HEAD PAIR DIRECTORY
 
 Run BENCHMARK of the commits BASE and HEAD on this machine, one after the other:
 BASE first when the number PAIR is odd, HEAD first when it is even. Each runs as
-its own commit has it, from a clone, after both are built. BASE and HEAD may be
-the same: their differences are then the noise. It needs KVM, and twice the time
-of the benchmark.
+its own commit has it, from a clone, after both are built in that order and
+written to the disk. BASE and HEAD may be the same: their differences are then
+the noise. It needs KVM, and twice the time of the benchmark.
 
 BENCHMARK is the name of a package benchmark-BENCHMARK with a history in
 benchmarks/results/, an empty one too, in both commits. BASE and HEAD are hashes,
@@ -175,13 +175,14 @@ main() {
   local -r nix_bin=${pinned}/bin/nix
 
   use_work_dir
-  build "${nix_bin}" base
-  build "${nix_bin}" head
-  readonly builds
-
   local -a order=(base head)
   ((number % 2 == 1)) || order=(head base)
   readonly order
+
+  build "${nix_bin}" "${order[0]}"
+  build "${nix_bin}" "${order[1]}"
+  readonly builds
+  sync --file-system -- "${to}"
 
   local kernel
   kernel=$(uname --kernel-release)
