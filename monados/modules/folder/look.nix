@@ -19,6 +19,26 @@ let
 
   does = word: "${lib.getExe' program "monad-folder"} /etc/${settings} ${word}";
 
+  asTheLook = lib.concatLists (
+    lib.mapAttrsToList
+      (
+        name: value:
+        map (one: "--property=${name}=${if one == true then "yes" else toString one}") (
+          lib.toList value
+        )
+      )
+      (
+        removeAttrs config.systemd.services.monad-folder.serviceConfig [
+          "CPUSchedulingPolicy"
+          "ExecStart"
+          "ExecStopPost"
+          "IOSchedulingClass"
+          "TimeoutStartSec"
+          "Type"
+        ]
+      )
+  );
+
   profiles = "/nix/var/nix/profiles";
 
   run = "monad-folder";
@@ -43,6 +63,13 @@ in
     environment.etc.${settings}.text = builtins.toJSON {
       agent = config.systemd.services.monad-folder-key.environment.SSH_AUTH_SOCK;
       cache = "/var/cache/${run}";
+      enter = {
+        confined = asTheLook;
+        door = import ./guest.nix;
+        held = "/run/monad-folder-let-in";
+        key = "${dirOf cfg.key}/folder_wireguard";
+        wire = import ./wire.nix;
+      };
       folder = nix.repository;
       host = config.networking.hostName;
       kept = "${profiles}/system";

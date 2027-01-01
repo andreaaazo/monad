@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Package | What it holds |
 | --- | --- |
 | `cmd/monad-folder/` | the command; it holds the state for one program at a time, and says a failure as a notice |
-| `internal/look/` | one look: `look.go` its order, `judged.go` whether a change leaves, `asks.go` what the owner must mean |
+| `internal/look/` | one look: `look.go` its order, `judged.go` whether a change leaves, `asks.go` what the owner must mean; `word.go`, `came.go`: `let-in.md`, beside this |
 | `internal/history/` | Git: `history.go` reads and copies states, `sign.go` signs, `visit.go` gives and takes |
 | `internal/{rights,arrival}/` | `claude_docs/code/modules/folder/joining.md` |
 | `internal/judge/` | which system each machine of a folder gets, by `nix eval`, and which one this machine keeps |

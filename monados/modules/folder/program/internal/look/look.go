@@ -77,15 +77,17 @@ func (look *Look) Once(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	late, err := look.newcomers()
+	if err != nil {
+		return err
+	}
 	aside, files, err := look.History.Kept(ctx)
 	if err != nil {
 		return err
 	}
 
-	return notice.Write(
-		filepath.Join(look.State, notices),
-		slices.Concat(said, kept(aside, files), look.Others),
-	)
+	return notice.Write(filepath.Join(look.State, notices),
+		slices.Concat(said, kept(aside, files), late, look.Others))
 }
 
 func (look *Look) compare(
@@ -161,14 +163,16 @@ func (look *Look) end(ctx context.Context, tips *history.Tips) error {
 	return err
 }
 
-// gives signs the state of the folder for the others, or says what it waits for.
+// gives signs the state of the folder for the others, or says what it waits for. A commit
+// that the owner typed meanwhile is for the next look to judge.
 func (look *Look) gives(ctx context.Context, change *change) ([]notice.Notice, error) {
 	waits, err := look.ready(ctx, change)
 	if err != nil || len(waits) > 0 {
 		return waits, err
 	}
-	if _, err = look.History.Sign(ctx, change.tips, change.here, change.subject()); err == nil {
-		return nil, nil
+	signed, err := look.History.Sign(ctx, change.tips, change.here, change.subject())
+	if err == nil {
+		return nil, look.came(ctx, change.tips.Shared, signed)
 	}
 	if now, readErr := look.History.Tips(ctx); readErr == nil && *now != *change.tips {
 		return nil, nil

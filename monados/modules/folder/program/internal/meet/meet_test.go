@@ -48,7 +48,11 @@ const (
 // TestMain is also the program behind a door: it becomes sshd, then Git.
 func TestMain(m *testing.M) {
 	if role := os.Getenv("ROLE"); role != "" {
-		log.Fatal(play(context.Background(), role))
+		if err := play(context.Background(), role); err != nil {
+			log.Fatal(err)
+		}
+
+		return
 	}
 	m.Run()
 }
@@ -277,6 +281,7 @@ func TestSaysWhyNothingComes(t *testing.T) {
 		"a last room":             {func(desk, _ *pc) { desk.holds(1<<30 - 1<<20) }, ""},
 		"no history yet": {func(_, lap *pc) {
 			lap.device.Git("update-ref", "-d", shared)
+			trial.Fill(lap.tb, lap.device.State, map[string]string{"let-in": ""})
 		}, ""},
 		"no answer": {func(_, lap *pc) { lap.mute.Store(true) }, ""},
 		"a key put out": {func(desk, lap *pc) {
@@ -912,10 +917,8 @@ func listen(tb testing.TB, address string) net.Listener {
 
 // never is what the owner of desk reads of a device that it never heard.
 func never(name string) string {
-	return "This machine has never heard " + name + ". If " + name + " does not have " +
-		"devices/desk.json in its folder yet, bring it there. Otherwise turn it on, on the same " +
-		"network: a Wi-Fi may keep its machines apart, so if they still do not hear each other, " +
-		"join them with a cable."
+	return "This machine has never heard " + name + ". Turn it on, on the same network, and type " +
+		"here: sudo monad-folder let-in"
 }
 
 func person(tb testing.TB) string {

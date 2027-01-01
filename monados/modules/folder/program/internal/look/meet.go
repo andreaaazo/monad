@@ -17,6 +17,8 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 )
 
+const orElse = " or "
+
 // arriving is a machine that comes to a history, and which version of each of its files
 // stays: its own of itself, and of what the history never had. A version that the history
 // once held is an older copy, and undoes nothing.
@@ -155,7 +157,7 @@ func alone(names []string) []notice.Notice {
 
 	return []notice.Notice{{
 		Kind: notice.Waits, Text: "The folder waits for the first visit of " +
-			strings.Join(names, " or ") + ", and gives nothing before. If one is gone for good, " +
+			strings.Join(names, orElse) + ", and gives nothing before. If one is gone for good, " +
 			"delete its file in devices/",
 	}}
 }
