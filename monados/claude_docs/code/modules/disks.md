@@ -78,9 +78,11 @@ What the layouts share, and the one of a workstation. Its parts:
 - No option of the slice has a default (the user decided). `declared` in `options.nix`
   drops `emptyValue` and wraps `substSubModules`, or a missing list or `nullOr` would be
   read as `[ ]` or `null` in silence.
+- NixOS rebuilds a submodule by `substSubModules`, which drops an `addCheck` on it in silence: `checked` keeps it (trial).
 - `type` and `battery` are settings, which the installer reads from the machine
   (`claude_docs/code/installer.md`): the pinned nixos-facter does not report them (the
   user decided).
+- A `type` that the name of the disk denies, as `hdd` under `nvme-…`, is refused, by the `apply` of `type` (ADR 0259).
 - A check that `disko --flake` must see is a type or an `apply`, never a NixOS assertion
   (the user decided): it builds no toplevel (`cli.nix`).
 - Each kind of `holds` has a subvolume, on the bulk disk `nofail`: `ai` `@models`,

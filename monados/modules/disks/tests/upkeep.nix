@@ -537,7 +537,6 @@
             host = serverWith {
               disks = [ (nvme "a") ] ++ lib.optional (!alone) (nvme "b");
               fastStack = "md";
-              inherit alone;
             };
             person = keyed;
             settings.swapDevices = [ { inherit device; } ];
