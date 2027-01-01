@@ -29,6 +29,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/look.md`: what a disk that is out holds, seen read only;
 - `claude_docs/code/modules/disks/write.md`: a file of an old disk put back in the closed fast data;
 - `claude_docs/code/modules/disks/unread.md`: a disk that does not read;
+- `claude_docs/code/modules/disks/bad-blocks.md`: a disk of a mirror that gives bad blocks, both copies good;
 - `claude_docs/code/modules/disks/turn.md`: a disk that enters and an update, one at a time;
 - `claude_docs/code/modules/disks/room.md`: the room that a replace needs on btrfs;
 - `claude_docs/code/modules/disks/resume.md`: a replace that a stop cut, and a place that a spare took;
