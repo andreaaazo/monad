@@ -18,8 +18,6 @@
     folder = false;
     leftovers = false;
     part.fields = [ "sshKeys" ];
-    sources = false;
-    tools = false;
   };
   ssh = {
     enable = true;

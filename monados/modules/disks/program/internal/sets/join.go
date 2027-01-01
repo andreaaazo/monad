@@ -25,6 +25,7 @@ import (
 const (
 	arrays   = "sys/block"
 	asker    = "systemd-ask-password"
+	because  = "%s:\n  %s"
 	btrfs    = "btrfs"
 	checked  = " is being checked: wait, or run sudo mdadm --action=idle /dev/"
 	creates  = "create"
@@ -36,6 +37,7 @@ const (
 	listed   = "\n  "
 	mapped   = "/dev/mapper/"
 	mapper   = "dmsetup"
+	reports  = "status"
 	mdadm    = "mdadm"
 	mebibyte = 1 << 20
 	named    = "dm/name"
@@ -473,8 +475,7 @@ func (host *Host) move(ctx context.Context, machine *server, held *part, steps [
 		return nil
 	}
 	names, array := []string{held.Name}, "/dev/"+held.array
-
-	return host.enrolls(ctx, machine, held, func() error {
+	moveErr := host.enrolls(ctx, machine, held, func() error {
 		for _, step := range steps {
 			if stepErr := host.touch(ctx, machine, names, mdadm, array, step); stepErr != nil {
 				return stepErr
@@ -483,6 +484,11 @@ func (host *Host) move(ctx context.Context, machine *server, held *part, steps [
 
 		return nil
 	})
+	if moveErr != nil || machine.errors(held.array, held.member) == 0 {
+		return moveErr
+	}
+
+	return host.order(ctx, machine.entry(held.array, held.Name), errorsFile, "0")
 }
 
 // prepare divides and formats a disk that joins.
@@ -741,7 +747,7 @@ func (machine *server) admits(
 		}
 	}
 	if machine.failure == nil && len(faults) > 0 {
-		return taken, refuse("%s:\n  %s", outcome, strings.Join(faults, listed))
+		return taken, refuse(because, outcome, strings.Join(faults, listed))
 	}
 
 	return taken, machine.failure
