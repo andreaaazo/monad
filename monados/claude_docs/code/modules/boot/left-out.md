@@ -28,16 +28,16 @@ What NixOS gives every machine and a server of monadOS has no use for, in `unuse
 
 ## What they weigh
 
-In MiB, both hosts built with the three and without, 2027-01-01 (`nix path-info --closure-size`, and the file of the
-initrd, which the closure holds):
+In MiB, both hosts built without and with the four cuts below, 2027-01-01 (`nix path-info --closure-size`, and the file
+of the initrd, which the closure holds):
 
 | | `lando` | `r2d2` |
 | --- | --- | --- |
 | The initrd | 28.2, then 24.6 | 39.8, then 36.2 |
-| The closure | 759.4, then 755.7 | 983.2, then 979.5 |
+| The closure | 759.3, then 752.9 | 983.0, then 976.7 |
 
-Alone, each takes off the initrd of `lando`: the TPM 2.9, D-Bus 0.4, bcache (`modules/disks/unused.nix`) 0.3. Not measured:
-the time of a start.
+Alone, off the initrd of `lando`: the TPM 2.9, D-Bus 0.4, bcache (`modules/disks/unused.nix`) 0.3. The fonts
+(`modules/headless/devices.nix`), off its closure alone: 2.7. Not measured: the time of a start.
 
 ## kexec
 
