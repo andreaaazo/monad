@@ -109,7 +109,7 @@ func (history *History) free(ctx context.Context, name string, states ...string)
 	free := name
 	for number := 1; ; number++ {
 		told, err := history.git.Text(ctx, slices.Concat(
-			[]string{"--literal-pathspecs", lists, "-1", "--full-history"}, states,
+			[]string{literally, lists, "-1", "--full-history"}, states,
 			[]string{"--", free},
 		)...)
 		if err != nil {

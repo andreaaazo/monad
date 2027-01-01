@@ -989,7 +989,7 @@ in
           BindReadOnlyPaths = [ "/persist/monad" ];
           CapabilityBoundingSet = [ "" ];
           InaccessiblePaths = hidden;
-          MemoryMax = "1G";
+          MemoryMax = "2G";
           OOMPolicy = "continue";
           ReadWritePaths = [ "/run/monad-folder" ];
           StateDirectory = "monad-folder";

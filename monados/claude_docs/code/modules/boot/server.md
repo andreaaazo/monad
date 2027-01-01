@@ -24,16 +24,16 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 
 ## How it works
 
-- `server.partitions`, set, turns NixOS's menu and Plymouth off.
+- `server.partitions` turns off NixOS's menu and Plymouth.
 - `monad.boot.versions` is 2, the slots of a disk, read by the Nix slice.
-- The hook, at the installation and each switch, gives every disk one serial: the highest
-  found, plus one, or the same when every newest slot holds this version.
-- It seals each: `clear`, `image`, `bios`, `entry`, then `slot`, which makes the version start.
+- The hook, at the installation and at a switch, gives every disk one serial: the highest
+  found, plus one, or the same when each newest slot holds it.
+- It seals each: `clear`, `image`, `bios`, `entry`, then `slot`, which starts the version.
 - A disk not mounted, whose seal fails, or whose md member is neither `in_sync` nor a free
   spare of a whole array, is named, left out, and loses its firmware entry, or an old GRUB
   could start first; at an install a partner still copied waits for the copy or the first start. The switch fails (70) when no disk took it, or a root or an old entry cannot change.
 - `/nix/var/nix/gcroots/monad-boot` holds a store root for each slot, a dead disk's too, and
-  `newest-<serial>`: the last version written, synced before any slot; the roots, before it says so.
+  `newest-<serial>`: the last version written, synced before any slot; the roots, before it says so. A cut: `cut.md`.
 - One run at a time, by `/run/monad-boot-start/lock`, for root alone.
 
 ## A disk that returns
@@ -61,7 +61,7 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 ## The menu
 
 - `server.cfg` reads the signed `(*,gpt1)/monados/?/parameters`: the first partition alone (`turn.md`).
-- Damaged parameters are not listed; damaged, a kernel or initrd does not load (trial).
+- Damaged parameters are not listed; a damaged kernel or initrd does not load.
 
 ## Tests
 
