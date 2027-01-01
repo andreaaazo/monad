@@ -28,7 +28,7 @@ What `internal/history/` of `program.md` keeps, and how no cut of power or of a 
   - By hand: the stick has the history up to its last copy, which `restore` takes (`restore.md`). Before the next round, in ten minutes, the
     server still has the last one: turn off the network first. The key of the stick opens it with `age`, and Git reads the bundle.
   - Tried and given up: a record of which change each file holds. It is in the same folder, so it goes with the history; it forgets a file that
-    a server which was off never got; and with both files there, a restore may take the older one in silence, by its date.
+    a server which was off never got; and with the old file and the new one on a server, a restore may take the old one in silence, by its date.
   - Two ways. (a) The record made strict, for each server, and a restore that asks between two histories. (b), recommended: the PC seals its file
     for itself too, and takes its history back from the server before it begins one. Then there is never a second history.
   - To settle for (b): what a thief with that PC could open; how long a look waits for a server that is off; the word by which the owner begins

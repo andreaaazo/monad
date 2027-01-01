@@ -412,10 +412,11 @@ func TestACheckCountsTheReadsThatADiskFails(t *testing.T) {
 			head + "6/6   #P:8\n" + ofB + others + lastB,
 			full + `,"fails":{"integrity-fast-1 /disk/b":2}}`,
 		},
-		"of none":                      {head + "4/4   #P:8\n" + others, full + "}"},
-		"in words that it cannot read": {ofB + aFailure + "8,16 R\n", deaf},
-		"with a sector that is none":   {ofB + aFailure + "8,16 R () many + 8\n", deaf},
-		"of more than the kernel kept": {head + "1/90000   #P:8\n" + ofB, deaf},
+		"of none":                         {head + "4/4   #P:8\n" + others, full + "}"},
+		"in words that it cannot read":    {ofB + aFailure + "8,16 R\n", deaf},
+		"with a sector that is none":      {ofB + aFailure + "8,16 R () many + 8\n", deaf},
+		"with a count of it that is none": {head + "some/4   #P:8\n" + ofB, deaf},
+		"of more than the kernel kept":    {head + "1/90000   #P:8\n" + ofB, deaf},
 		"of a disk that is none here": {
 			ofB + aFailure + "259,7 R () 4000128 + 8 none,0,0 [-61]\n", deaf,
 		},
@@ -470,7 +471,11 @@ func TestACheckGoesOnWithAKernelThatSaysNothing(t *testing.T) {
 	ends := reading(nil)
 	ends.fails = earCloses
 	ends.effects[begin][ear+"trace"] = aFailure + "8,16 R () 4000128 + 8\n"
-	keepsOf(t, ends, 0, `{"full":"2026-12-24T12:00:00Z","fails":{"integrity-fast-1 /disk/b":1}}`)
+	seen := keepsOf(t, ends, 0,
+		`{"full":"2026-12-24T12:00:00Z","fails":{"integrity-fast-1 /disk/b":1}}`)
+	if !slices.Contains(seen, "a step failed") {
+		t.Errorf("run() does %q, and says not that the folder stays", seen)
+	}
 }
 
 // TestACutCheckTakesBackNoDeafness is one that hears, after a full one that did not.

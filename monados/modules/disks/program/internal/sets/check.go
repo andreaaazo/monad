@@ -198,17 +198,17 @@ func (host *Host) tallies(
 	return legs, machine.failure
 }
 
-// sum adds up how often each leg failed. A check that could not hear takes back no name.
-func sum(some, more map[string]int) map[string]int {
-	all := maps.Clone(some)
-	for leg, times := range more {
-		if all == nil {
-			all = make(map[string]int)
-		}
-		all[leg] += times
+// sum adds to how often each leg failed what came before. A check that could not hear takes back no
+// name.
+func sum(failed, before map[string]int) map[string]int {
+	if failed == nil {
+		failed = make(map[string]int)
+	}
+	for leg, times := range before {
+		failed[leg] += times
 	}
 
-	return all
+	return failed
 }
 
 // grown gives the legs of which dm-integrity refused more blocks since.

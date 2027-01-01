@@ -19,8 +19,13 @@ How the owner learns that a disk of a mirror rots, while both copies are good (A
 - **The event**: `listen.go` has the kernel write in `/sys/kernel/tracing/instances/monad-disks-<array>`, a folder of that check alone, from
   before the read until after it, and counts each read that failed in the partition of a leg, as `fails` of the result. It names the disk
   by number and the first sector of the request, on SATA, SAS, USB and NVMe alike. A check that is cut adds what it heard.
-- **A kernel that does not say it** stops no check: the result has `deaf`, and `status` says that no disk could be named, never `whole` alone.
-- The unit alone sees that folder: the others of the disks have it hidden. Once the unit ends, killed too, `ExecStopPost` takes it away.
+- **What the kernel does not say** is written as `deaf`, and stops no check: a folder that does not open, words that changed, lines that it
+  dropped, a disk with a number that is none here. `status` then says that no disk could be named, never `whole` alone. A deaf check takes
+  back no name: that is for one that hears.
+- **Killed**, a check would leave md mending what nobody hears. `ExecStopPost` runs `end-check`, which stops md, keeps what was heard as of a
+  check that was cut, and closes the folder.
+- After a check that was cut, `status` does not say that md wrote the blocks again: where no copy reads, it did not (`halves.md`).
+- Of the tracing of the kernel the unit writes in `instances` alone, and the other confined units of the disks see none of it.
 - `errors` counts since the last full check: at its end the check takes off those that it found as it began. It reads both once md is at
   rest, so that a disk just copied is among them.
 - A disk that enters gets a zero: `mdadm --add-spare` copies the superblock of another one, its count too (`Manage.c`, 4.6).
@@ -42,7 +47,7 @@ How the owner learns that a disk of a mirror rots, while both copies are good (A
 
 ## Open points
 
-- `fails` counts requests, not sectors: md asks for 64 KiB at once. Past a thousand lines for a processor the kernel drops the oldest.
-- An NVMe disk with more paths gives its events to a path, whose number may not be that of the disk. Not tried.
+- `fails` counts requests, not sectors: md asks for 64 KiB at once.
+- An NVMe disk with more paths gives its events to a path, whose number may not be that of the disk: then it is `deaf`. Not tried.
 - A disk added by hand with `mdadm` keeps the count that it copied, until a full check.
 - Bad in both arrays, a disk has a step in each.
