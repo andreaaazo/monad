@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+"""Runs the command by which the guide brings the files of a server back."""
+
+import re
+import shlex
+import subprocess
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+GUIDE = Path(__file__).resolve().parents[1] / "installer/README.md"
+CARRIED = {
+    "flake.lock": "the lock of the server",
+    "flake.nix": "the flake of the server",
+    "hosts/web/facter.json": "the report of the server",
+    "hosts/web/host.nix": "the host of the server",
+    "people/alice/person.nix": "the keys alone",
+    "people/alice/wifi.sops.json": "the secret of the server",
+}
+COPIED = {
+    "flake.lock": "the lock of the copy",
+    "flake.nix": "the flake of the copy",
+    "hosts/attic/host.nix": "another host",
+    "hosts/web/host.nix": "the host of the copy",
+    "people/alice/person.nix": "the whole person",
+    "people/alice/wifi.sops.json": "the secret of the copy",
+}
+
+
+def written(title: str) -> tuple[str, str]:
+    section = GUIDE.read_text("utf-8").split(f"\n## {title}\n")[1]
+    [found] = re.findall(
+        r"^ *(ssh .* \| tar .*)$", section.split("\n## ")[0], re.MULTILINE
+    )
+    sends, takes = found.split(" | ")
+    words = shlex.split(sends)
+    [server] = [place for place, word in enumerate(words) if "@" in word]
+    return " ".join(words[server + 1 :]), takes
+
+
+def write(folder: Path, files: dict[str, str]) -> None:
+    for name, text in files.items():
+        file = folder / name
+        file.parent.mkdir(exist_ok=True, parents=True)
+        file.write_text(text, "utf-8")
+
+
+def read(folder: Path) -> dict[str, str]:
+    return {
+        str(file.relative_to(folder)): file.read_text("utf-8")
+        for file in folder.rglob("*")
+        if file.is_file()
+    }
+
+
+class BringTest(unittest.TestCase):
+    def setUp(self) -> None:
+        work = TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.server = Path(work.name, "server")
+        self.folder = Path(work.name, "folder")
+        write(self.folder, COPIED)
+
+    def bring(self, sends: str, takes: str) -> None:
+        command = ("bash", "-c", f"set -o pipefail; {sends} | {takes}")
+        subprocess.run(command, check=True, cwd=self.folder)
+
+    def holds(self, *places: str) -> None:
+        kept = {f"{it}.~1~": COPIED[it] for it in places if it in COPIED}
+        brought = {it: CARRIED[it] for it in places}
+        self.assertEqual(COPIED | brought | kept, read(self.folder))
+        for place in places:
+            mode = (self.folder / place).stat().st_mode
+            self.assertTrue(mode & 0o200, place)
+
+    def test_a_server_gives_its_files_and_the_ones_of_the_copy_stay(
+        self,
+    ) -> None:
+        write(self.server, CARRIED)
+        for file in self.server.rglob("*"):
+            file.chmod(0o555 if file.is_dir() else 0o444)
+        self.addCleanup(
+            subprocess.run, ["chmod", "-R", "u+w", self.server], check=True
+        )
+        sends, takes = written("Start Again on a New PC")
+        self.assertEqual(1, sends.count("/etc/monad"))
+        self.bring(sends.replace("/etc/monad", str(self.server)), takes)
+        self.holds(
+            "flake.lock",
+            "hosts/web/facter.json",
+            "hosts/web/host.nix",
+            "people/alice/wifi.sops.json",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

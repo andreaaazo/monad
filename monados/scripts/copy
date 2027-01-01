@@ -1,0 +1,200 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+source "${BASH_SOURCE[0]%/*}/frame.bash" || exit 69
+source "${BASH_SOURCE[0]%/*}/folder.bash" || exit 69
+source "${BASH_SOURCE[0]%/*}/pinned.bash" || exit 69
+
+draft=''
+mark=''
+older=()
+stick=''
+
+cleanup() {
+  local file
+  for file in "${draft}" "${mark}"; do
+    [[ -z ${file} ]] || rm -f -- "${file}"
+  done
+}
+
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+usage() {
+  cat <<EOF
+Usage: nix run path:.#copy -- [-h | --help] STICK
+
+Copy the folder of your machines, whole, into one file on a USB stick that you
+keep away from this PC: machines-DATE.age, encrypted with a passphrase. With it
+another PC goes on from where this one was. Run it in that folder, the one with
+flake.nix. STICK is the folder where the stick is mounted: a place on the disk of
+this PC that holds that folder or the system, or in its memory, is refused.
+
+The passphrase is asked twice, then once more to open the copy, read back from
+the stick, and compare it with the folder. Left empty, one is made and shown: write it down, since nothing
+recovers it.
+
+A private key in that folder is refused: with the passphrase of the copy, whoever
+finds the stick must not enter a machine or read a secret.
+
+The file copied then keeps, in the folder, what it held: once hosts/, people/ or
+flake.nix are others, each command on its machines says that they changed after
+the last copy.
+
+Options:
+  -h, --help  Show this help and exit.
+
+Exit status: 0 when the copy is whole on the stick, 65 when the folder holds a
+key, does not evaluate, or is not what the copy gives back, 66 when the current
+folder is not yours or cannot be read, 69 when findmnt does not tell where STICK
+is, 73 when STICK is not on a stick, or STICK or the folder cannot be written. A
+copy that is not whole is taken away, and the ones from before stay.
+EOF
+}
+
+parse_arguments() {
+  local -a names=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --)
+        shift
+        names+=("$@")
+        break
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        names+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  if ((${#names[@]} != 1)); then
+    usage_error "the folder of one stick is needed, found ${#names[@]} arguments"
+  fi
+
+  stick=${names[0]}
+}
+
+find_stick() {
+  local -r named=${stick}
+  local here
+
+  stick=$(cd -- "${named}" && pwd -P) \
+    || die "${EX_CANTCREAT}" "no folder of a stick: ${named}"
+  stick=${stick%/}
+  here=$(pwd -P)
+
+  if [[ ${stick}/ == "${here%/}/"* ]]; then
+    die "${EX_CANTCREAT}" "a copy stays out of the folder of your machines: ${named}"
+  fi
+
+  local place found
+  local -a disks=()
+  for place in "${stick}/" "${here}" /; do
+    found=$(findmnt --noheadings --nofsroot --output SOURCE --target "${place}") \
+      || die "${EX_UNAVAILABLE}" "findmnt, of util-linux, does not tell the disk of: ${place}"
+    disks+=("${found##*$'\n'}")
+  done
+
+  if [[ ${disks[0]} != /dev/* || ${disks[0]} == "${disks[1]}" || ${disks[0]} == "${disks[2]}" ]]; then
+    die "${EX_CANTCREAT}" "this place is on a disk of this PC, or in its memory: mount the stick, and name the folder where it is, not ${named}"
+  fi
+}
+
+find_older() {
+  local -r copy=${1}
+  local file
+
+  set +o noglob
+  for file in "${stick}"/machines-*.age; do
+    if [[ -e ${file} && ${file} != "${copy}" ]]; then
+      older+=("${file}")
+    fi
+  done
+  set -o noglob
+}
+
+main() {
+  parse_arguments "$@"
+  check_folder
+  if [[ ! -w . ]]; then
+    die "${EX_CANTCREAT}" "this folder cannot be written, and it keeps what the last copy held: ${PWD}"
+  fi
+  find_stick
+  readonly stick
+
+  local copy
+  printf -v copy '%s/machines-%(%F)T.age' "${stick}" -1
+  readonly copy
+  find_older "${copy}"
+  readonly older
+
+  unset TAR_OPTIONS
+
+  local -r tools="path:${MODULE_DIR}"
+  use_pinned 'nix^out' "${tools}"
+  local -r nix=${pinned}/bin/nix
+  use_pinned 'age' "${tools}"
+  local -r age=${pinned}/bin/age
+  use_pinned 'coreutils' "${tools}"
+  local -r coreutils=${pinned}/bin
+  use_pinned 'gnutar' "${tools}"
+  local -r tar=${pinned}/bin/tar
+
+  local state
+  state=$("${nix}" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file 'path:.#lib.copy.state') \
+    || die "${EX_DATAERR}" 'this folder does not evaluate: nix says why above'
+  readonly state
+
+  draft=$(mktemp -- "${stick}/.machines.XXXXXXXXXX") \
+    || die "${EX_CANTCREAT}" "the stick cannot be written: ${stick}"
+
+  "${tar}" --create --file=- --exclude=./copied . \
+    | "${age}" --encrypt --passphrase --output "${draft}" \
+    || die "${EX_DATAERR}" 'no copy is made: the folder is not read whole, or the stick has no room. The lines above say which'
+
+  "${coreutils}/sync" --file-system -- "${draft}" \
+    || die "${EX_CANTCREAT}" "the copy did not reach the stick: ${stick}"
+  "${coreutils}/dd" if="${draft}" iflag=nocache count=0 status=none \
+    || die "${EX_CANTCREAT}" "the copy cannot be read back from the stick: ${stick}"
+
+  printf 'Now the passphrase once more, to open the copy and compare it with the folder.\n' >&2
+  "${age}" --decrypt -- "${draft}" \
+    | "${tar}" --compare --file=- \
+    || die "${EX_DATAERR}" 'no copy is made: the passphrase does not open it, the stick did not keep it, or a file changed meanwhile. The lines above say which'
+
+  mv --force --no-target-directory -- "${draft}" "${copy}" \
+    || die "${EX_CANTCREAT}" "cannot write: ${copy}"
+  "${coreutils}/sync" --file-system -- "${copy}" \
+    || die "${EX_CANTCREAT}" "the copy may not have reached the stick: ${copy}"
+
+  {
+    mark=$(mktemp -- .copied.XXXXXXXXXX) \
+      && printf '%s\n' "${state}" >"${mark}" \
+      && mv --force --no-target-directory -- "${mark}" copied
+  } || die "${EX_CANTCREAT}" "the copy is whole, in ${copy}, but this folder cannot keep what it held"
+
+  printf 'The copy is whole, in:\n  %s\nUnmount the stick before you pull it out.\n' "${copy}"
+  if ((${#older[@]} > 0)); then
+    printf 'An older copy brings back each key that you took out since. Delete them:\n'
+    printf '  rm -- %s\n' "${older[@]@Q}"
+  fi
+}
+
+main "$@"
