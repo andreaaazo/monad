@@ -33,6 +33,8 @@ const (
 	Branch = "folder"
 	// Lock is the file by which a folder names its release.
 	Lock = "flake.lock"
+	// Monad is the input by which a folder takes monadOS.
+	Monad = "monad"
 	// Shared is what the others are given.
 	Shared = "refs/monad/folder"
 

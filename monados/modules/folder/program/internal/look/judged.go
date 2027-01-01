@@ -21,7 +21,10 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
 
-const memory = "looked.json"
+const (
+	copies = "judged-*"
+	memory = "looked.json"
+)
 
 var errKey = errors.New("it holds a private key")
 
@@ -30,6 +33,7 @@ type Judge interface {
 	Builds(ctx context.Context, folder, name string) (string, error)
 	Keeps() (string, error)
 	Makes(ctx context.Context, folder string) (map[string]string, error)
+	Renews(ctx context.Context, folder, input string) error
 }
 
 // looked is what the last look saw, and what it worked out.
@@ -93,7 +97,7 @@ func (look *Look) judged(ctx context.Context, seen *looked, state string) (*verd
 	if known := seen.Judged[state]; known != nil {
 		return known, nil
 	}
-	copied, err := os.MkdirTemp(look.State, "judged-*")
+	copied, err := os.MkdirTemp(look.State, copies)
 	if err != nil {
 		return nil, fmt.Errorf("a copy of the folder: %w", err)
 	}
