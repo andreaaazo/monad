@@ -291,7 +291,7 @@ non-empty (list of absolute path not in the Nix store)
 
 
 
-How the server leaves a version that nobody confirms within ` minutes `\. ` restart ` restarts it into the newest version on its disks, and forces it when systemd does not in 31 minutes\. ` switch ` is for a server whose restart waits for a person, as one that asks for a passphrase: the last version written for good since the start, or else the one that started, or the one before a trial, runs again in place of the other, and nothing restarts\. The kernel of the version left stays until you restart the server\. A switch that lasts longer is killed first\. A way back that does not reach its end is tried again after as many minutes, never by a restart\. A version on trial has these minutes to start, from the moment its encrypted disk opens, and as many to be confirmed, from when it runs\. When no system runs by the end of the first, the server restarts, since nothing is there to switch\.
+How the server leaves a version that nobody confirms within ` minutes `\. ` restart ` restarts it into the newest version on its disks, and forces it when systemd does not in 31 minutes\. ` switch ` is for a server whose restart waits for a person, as one that asks for a passphrase: of the versions that ran since the start and were not left this way, the last one written for good, or else the one that started, or the one before a trial, runs again in place of the other, and nothing restarts\. The next restart starts the last one written, even if it never ran\. The kernel of the version left stays until you restart the server\. A switch that lasts longer is killed first\. A way back that does not reach its end is tried again after as many minutes, never by a restart\. A version on trial has these minutes to start, from the moment its encrypted disk opens, and as many to be confirmed, from when it runs\. When no system runs by the end of the first, the server restarts, since nothing is there to switch\.
 
 
 
@@ -862,7 +862,7 @@ path of a whole disk in /dev/disk/by-id, not of a partition, and not by the numb
 
 
 
-Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB\. It is at least that of ` data-<n> ` on the fast disk, or the format may stop\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
+Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
 
 
 
@@ -1814,7 +1814,7 @@ path of a whole disk in /dev/disk/by-id, not of a partition, and not by the numb
 
 
 
-Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB\. It is at least that of ` data-<n> ` on the fast disk, or the format may stop\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
+Size of ` partner-<n> `, the copy of the fast data on the partner, in MiB\. It is at least that of ` data-<n> ` on the fast disk, or the format stops\. The rest of the partner is its own ` data-<n> `\. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy\.
 
 
 
