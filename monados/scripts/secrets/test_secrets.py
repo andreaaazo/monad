@@ -46,7 +46,8 @@ OTHER = """#!/usr/bin/env bash
 exec '{nix}' "$@"
 """
 FINDMNT = """#!/usr/bin/env bash
-[[ $* == "--noheadings --nofsroot --output SOURCE,FSTYPE --target "* ]] || exit 9
+[[ $* == "--noheadings --nofsroot --output SOURCE,FSTYPE --target "* ]] ||
+  exit 9
 case ${!#} in
   */stick/ | */folder-of-keys/) echo "${STICK}" ;;
   *) echo "${PC}" ;;
@@ -64,11 +65,14 @@ case $* in
       esac
     done
     ;;
-  "--noheadings --nodeps --list --output PATH,MODEL,SIZE /dev/first /dev/second")
-    printf '/dev/first   A disk  1T\n/dev/second  A disk  1T\n'
-    ;;
-  "--noheadings --nodeps --list --output PATH,MODEL,SIZE /dev/usb")
-    echo "/dev/usb     A stick 8G"
+  "--noheadings --nodeps --list --output PATH,MODEL,SIZE /dev/"*)
+    case ${*:6} in
+      "/dev/first /dev/second")
+        printf '/dev/first   A disk  1T\n/dev/second  A disk  1T\n'
+        ;;
+      /dev/usb) echo "/dev/usb     A stick 8G" ;;
+      *) exit 1 ;;
+    esac
     ;;
   *) exit 9 ;;
 esac

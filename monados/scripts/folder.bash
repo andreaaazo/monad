@@ -31,6 +31,7 @@ settle() {
 
 source=''
 disks=()
+shared=''
 
 find_disks() {
   local -r place=${1}
@@ -56,17 +57,17 @@ find_disks() {
   fi
 }
 
-shares_disk() {
+find_shared() {
   local -r place=${1}
   shift
 
+  shared=''
   find_disks "${place}"
   local mine theirs
   for theirs in "$@"; do
     for mine in "${disks[@]}"; do
-      [[ ${mine} != "${theirs}" ]] || return 0
+      # shellcheck disable=SC2034 # The scripts that source this file read it.
+      [[ ${mine} != "${theirs}" ]] || shared=${mine}
     done
   done
-
-  return 1
 }

@@ -75,7 +75,8 @@ case $* in
 esac
 """
 FINDMNT = """#!/usr/bin/env bash
-[[ $* == "--noheadings --nofsroot --output SOURCE,FSTYPE --target "* ]] || exit 9
+[[ $* == "--noheadings --nofsroot --output SOURCE,FSTYPE --target "* ]] ||
+  exit 9
 case ${!#} in
   /) echo "${ROOT}" ;;
   */folder) echo "${OWN}" ;;

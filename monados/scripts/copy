@@ -137,9 +137,12 @@ find_stick() {
   find_disks "${stick}/"
   partition=${source}
   local -ra of_stick=("${disks[@]}")
-  if [[ ${partition} != /dev/* ]] || shares_disk "${here}" "${of_stick[@]}" || shares_disk / "${of_stick[@]}"; then
-    die "${EX_CANTCREAT}" "this place is on a disk of this PC, or in its memory: mount the stick, and name the folder where it is, not ${named}"
-  fi
+  local place
+  for place in "${here}" /; do
+    find_shared "${place}" "${of_stick[@]}"
+    [[ ${partition} == /dev/* && -z ${shared} ]] \
+      || die "${EX_CANTCREAT}" "this place is on a disk of this PC, or in its memory: mount the stick, and name the folder where it is, not ${named}"
+  done
 }
 
 name_stick() {
