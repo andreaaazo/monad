@@ -13,15 +13,15 @@ One structure, which five slices write.
    who has not entered, nor again after the login.
 2. **After the login, first the command to type**: `monad-boot stays`, or nothing. Before it, a restart that a disk
    asks for loses the version.
-3. **Then the disks**, only the sets that are not whole, the key stick too, in the words of `monad-disks status`: the halves,
-   the clock and what is left to read are said there. While 2 says a command, a restart of theirs is
+3. **Then the disks**, only the sets that are not whole, the key stick too, in the words of `monad-disks status`, with the halves and
+   the clock. While 2 says a command, a restart of theirs is
    "after the command above".
-4. **Then the machine**, on both servers: a failed service, a clock too few servers confirm, a disk nearly full, each with a
-   command that only reads (`health.md`).
+4. **Then the machine**, on both servers: a failed service, a clock too few servers confirm, a disk nearly full, in the cloud
+   read-only or with errors, each with its command (`health.md`).
 5. **A part with no fault says so in one line**, once it was read: `disks: whole`, `services, clock, space: no fault`.
    An answer that fails or takes more than a few seconds, or a greeting that dies, is `not known`, with the command.
 6. **Each line has one owner**: a slice writes its part alone, in this order. A new warning on the disks goes into
-   `monad-disks status`, one on the machine into `health`.
+   `monad-disks status`, one on the machine, or the cloud's, into `health`.
 
 Why: ADRs 0150, 0206.
 

@@ -16,6 +16,7 @@ let
     '';
 
   greeting = pkgs.callPackage ./greeting.nix {
+    mounts = "./mountinfo";
     systemd = pkgs.symlinkJoin {
       name = "systemd";
       paths = [
@@ -34,6 +35,7 @@ let
         '')
       ];
     };
+    volumes = "./btrfs";
   };
 in
 pkgs.runCommand "test-health-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
@@ -44,6 +46,7 @@ pkgs.runCommand "test-health-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     services=$'services: not known, for systemd did not answer. To look, run systemctl --failed\n'
     clock=$'clock: not known, for systemd did not answer. To look, run timedatectl\n'
     space=$'space: not known, for a file system did not answer. To look, run df --human-readable\n'
+    disks=()
     wrong="clock: NOW CET, which too few time servers confirm. To see them, run chronyc -N sources -a -v"$'\n'
     export SERVICES CLOCK SPACE TZ=CET-1
 
@@ -59,7 +62,7 @@ pkgs.runCommand "test-health-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
       local after before said
       rm --force asked-*
       before=$(date '+%F %R')
-      said=$(timeout 7 ${lib.getExe greeting} btrfs,vfat 2>&1 && echo ended) || said+=" and it exits $?"
+      said=$(timeout 7 ${lib.getExe greeting} btrfs,vfat "''${disks[@]}" 2>&1 && echo ended) || said+=" and it exits $?"
       after=$(date '+%F %R')
       said=''${said//clock: $before /clock: NOW }
       said=''${said//clock: $after /clock: NOW }
@@ -133,6 +136,57 @@ pkgs.runCommand "test-health-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
       echo "a program that hangs outlives the greeting" >&2
       exit 1
     fi
+
+    errors() {
+      mkdir --parents "btrfs/$1/devices/$2" "btrfs/$1/devinfo/1"
+      printf '%s\n' "write_errs 0" "read_errs $3" "flush_errs 0" "corruption_errs $4" "generation_errs 0" \
+        >"btrfs/$1/devinfo/1/error_stats"
+    }
+    mounted() {
+      printf '%s\n' >mountinfo \
+        "21 1 0:20 / $1 rw - tmpfs tmpfs rw" \
+        "30 21 0:28 /@root $1 rw,noatime shared:2 master:1 - btrfs $PWD/mapper/system $2" \
+        "31 30 0:28 /@nix /nix ro,noatime shared:3 - btrfs $PWD/mapper/system $2" \
+        "32 30 0:40 / /mnt/stick ro - btrfs $PWD/stick ro,ssd" \
+        "33 30 0:41 / /data rw - btrfs $PWD/data rw,ssd"
+    }
+    mends() {
+      echo "disk: $1 had errors. To mend it, run sudo btrfs scrub start -B $1 && sudo btrfs device stats --reset $1; when it ends in an error, sudo journalctl --grep=BTRFS names the files that are lost: do \"The Disk of a Server in the Cloud Had Errors\" of installer/README.md"
+    }
+    closed=$'disk: / is read-only, so nothing new is kept and no command above ends well. To read why, run sudo dmesg --level=emerg,alert,crit,err; then restart the server, at its console\n'
+    unread=$'disk: not known, for the kernel counts no errors of /. To look, run sudo btrfs device stats /\n'
+    sound
+    mkdir mapper
+    ln --symbolic ../dm-0 mapper/system
+    mounted / rw,ssd
+    disks=(/)
+    errors stick stick 7 7
+    says "a disk of which the kernel counts nothing" "$unread"
+    errors system dm-0 0 0
+    says "a disk with no error, beside one that nobody declared" "$well"
+    errors system dm-0 0 10
+    says "a disk that gave blocks that do not match" "$(mends /)"$'\n'
+    disks=()
+    says "a disk with errors that another slice tells" "$well"
+    disks=(/)
+    errors system dm-0 2 0
+    SPACE="hangs|"
+    says "a disk that did not read, and no answer on the room" "$space$(mends /)"$'\n'
+    sound
+    echo invalid >btrfs/system/devinfo/1/error_stats
+    says "a disk whose errors the kernel cannot count" "$(mends /)"$'\n'
+    for options in ro ro,ssd; do
+      mounted / "$options"
+      says "a disk that went read-only after an error, by $options" "$closed"
+    done
+    mounted /other rw,ssd
+    says "a disk that is not mounted" "$unread"
+    mounted / rw,ssd
+    errors system dm-0 0 0
+    errors data data 1 0
+    disks=(/data /)
+    says "two disks, the first alone with errors" "$(mends /data)"$'\n'
+    disks=()
 
     given "stuck|" "0|no" "0|/dev/system 1000 50 /"
     says "services that are stuck, and the other two" "$services''${wrong}space: / has 5% left. $fills /"$'\n'
