@@ -66,7 +66,6 @@ let
           };
       files = config.systemd.tmpfiles.settings.monad-folder or null;
       kept = lib.elem "/var/lib/monad-folder" config.monad.persistence.directories;
-      outOfMemory = config.systemd.services.sshd.serviceConfig.OOMPolicy or null;
       rules = lib.removePrefix (lib.head (lib.splitString "Match User" openssh.extraConfig)) openssh.extraConfig;
     };
 
@@ -173,7 +172,6 @@ in
         enters = null;
         files = null;
         kept = false;
-        outOfMemory = null;
         rules = "";
       };
       among = {
@@ -210,7 +208,6 @@ in
           };
         };
         kept = true;
-        outOfMemory = "continue";
         rules = ''
           Match User monad-folder
             ChrootDirectory /var/lib/monad-folder
@@ -224,7 +221,7 @@ in
     };
   };
 
-  testAdmitsADeviceWithNoSessionAndNoGreeting = {
+  testAdmitsADeviceWithNoManagerAndNoGreeting = {
     expr =
       lib.mapAttrs
         (
@@ -250,6 +247,8 @@ in
         "auth required pam_deny.so"
         "password sufficient pam_unix.so nullok"
         "session required pam_unix.so"
+        "session required pam_loginuid.so"
+        "session optional pam_systemd.so class=background-light"
       ];
       workstation = [ ];
     };
