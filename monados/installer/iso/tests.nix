@@ -645,7 +645,6 @@ in
             [
               "/nix"
               "/persist"
-              "/persist/monad"
             ];
       };
     expected = { inherit (written.installed) mounts name; };
