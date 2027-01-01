@@ -159,7 +159,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"defaults": GONE}, "with bash alone"),
         ({"concurrency": GONE}, "sets no concurrency"),
         ({"concurrency.cancel-in-progress": True}, "in [concurrency of the"),
-        ({"env": WITH_A_KEY}, "check of ci.yml writes or holds a key"),
+        ({"env": WITH_A_KEY}, "builds of ci.yml writes or holds a key"),
         ({"env": GONE}, "ci.yml lets a git fetch that gets no data"),
         (
             {"jobs.check.steps.2.env": {"GIT_HTTP_LOW_SPEED_TIME": 0}},
@@ -224,11 +224,15 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
         (
             {"jobs.nix": GONE, "jobs.gate.needs.nix": GONE},
-            "the job nix of ci.yml is not the one that runs its half",
+            "the job nix of ci.yml is not the one that runs its part",
         ),
         (
-            {"jobs.programs.steps.2.run": "task test:unit:nix"},
-            "the job programs of ci.yml is not the one that runs its half",
+            {"jobs.python.steps.2.run": "task test:unit:nix"},
+            "the job python of ci.yml is not the one that runs its part",
+        ),
+        (
+            {"jobs.builds": GONE, "jobs.gate.needs.builds": GONE},
+            "the job builds of ci.yml is not the one that runs its part",
         ),
         (
             {"jobs.list": GONE, "jobs.gate.needs.list": GONE},
@@ -300,6 +304,45 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"jobs.propose.if": "needs.a"}, "reads needs in its own if"),
         ({"jobs.propose.steps.0.if": GONE}, "does not test the entry"),
         ({"jobs.propose": GONE}, "name the job propose of monados-benchmarks"),
+    ),
+    ".github/workflows/monados-compare.yml": (
+        *(
+            (edits, "monados-compare.yml runs commits that nobody reviewed")
+            for edits in (
+                {"on.workflow_run": {"workflows": ["CI"]}},
+                {"permissions.actions": "read"},
+                {"concurrency.group": "monadOS"},
+                {"concurrency.cancel-in-progress": True},
+                {"concurrency.queue": GONE},
+                {
+                    "jobs.new": {
+                        "name": "Compare",
+                        "runs-on": "ubuntu-26.04",
+                        "steps": [ANOTHER_STEP],
+                        "timeout-minutes": 5,
+                    }
+                },
+            )
+        ),
+        *(
+            (
+                {f"jobs.{job}.{path}": value},
+                f"the job {job} of monados-compare.yml is not the one",
+            )
+            for job, path, value in (
+                ("list", "env", WITH_A_KEY),
+                ("list", "steps.-1.run", "task ${{ inputs.benchmark }}"),
+                ("measure", "environment", "monad-bench"),
+                ("measure", "permissions", {"contents": "write"}),
+                ("measure", "steps.-1.with.retention-days", 1),
+                ("measure", "strategy.fail-fast", True),
+                ("table", "steps.-1.run", "true"),
+            )
+        ),
+        (
+            {"jobs.measure.steps.2.continue-on-error": True},
+            "the job measure of monados-compare.yml can hide",
+        ),
     ),
     ".github/workflows/monados-release-token.yml": (
         (GONE, "no workflow monados-release-token.yml"),
@@ -529,8 +572,10 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             for edits in (
                 {"tasks.test:unit.cmds.+": {"task": "maps:docs"}},
                 {"tasks.test:unit:nix.cmds.0": GONE},
-                {"tasks.test:unit:programs.cmds.+": {"task": "maps:test"}},
-                {"tasks.test:unit:programs.if": "false"},
+                {"tasks.test:unit:builds.cmds.+": {"task": "maps:test"}},
+                {"tasks.test:unit:builds.if": "false"},
+                {"tasks.test:unit:python": GONE},
+                {"tasks.test:unit:python.if": "false"},
             )
         ),
     ),
@@ -594,8 +639,12 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"tasks.bench:new": {}}, "the benchmarks of the tasks bench:<name>"),
         ({"tasks.bench.cmds.0": GONE}, "the benchmarks of the task bench of"),
         (
-            {"tasks.test:unit:programs.cmds.0": "true"},
-            "test:unit:programs of monados/Taskfile.yml is not test:unit",
+            {"tasks.test:unit:builds.cmds.0": "true"},
+            "test:unit:builds of monados/Taskfile.yml is not test:unit",
+        ),
+        (
+            {"tasks.test:unit:python.cmds.0": "true"},
+            "test:unit:python of monados/Taskfile.yml is not test:unit",
         ),
         *(
             (edits, "clocks:check of monados/Taskfile.yml does not run")
