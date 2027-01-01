@@ -37,7 +37,7 @@ call by which a running Linux starts another, starts it, and it lives in RAM, so
 
 - `flake-modules/installer.nix` gives `inMemory <person> <people>`, a system whose root has the `sshKeys` of that person,
   typed by the contract. With no key, or with invented data (`placeholder`), it does not evaluate.
-- `lib.inMemory.<person>` is that system for each folder of `people/`: `cloud reach` builds it.
+- `lib.machines` gives `lib.inMemory.<person>`, that system for each person of an owner's folder: `cloud reach` builds it.
 - No password, no key from the home, no socket of systemd for SSH: as `claude_docs/code/modules/ssh.md`. A dead
   connection ends within a minute, and with it what it ran.
 - Its own key is made by the PC, one a run, and never in the Nix store, which everyone reads. It is the system credential

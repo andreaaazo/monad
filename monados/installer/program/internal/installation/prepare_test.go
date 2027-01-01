@@ -89,8 +89,8 @@ func TestPrepareKeepsAHostThatIsRight(t *testing.T) {
 	said := strings.Join(human.said, "\n")
 	for _, change := range []string{
 		"- cpu: Slow", "- disk: Old", "+ cpu: New", "+ disk: Fast",
-		"Left out of facter.json, because contracts/host/redact.nix does not know them: " +
-			"owner, wwid. Judge each there.",
+		"Left out of facter.json, because monadOS does not know whether they name the machine: " +
+			"owner, wwid. Judge each in contracts/host/redact.nix of its code.",
 		"+ camera: its name is left out on purpose, as it can hold a serial number; " +
 			"its ids are [0bda 5689]",
 		"+ usb: its name is left out on purpose, as it can hold a serial number; its ids are []",

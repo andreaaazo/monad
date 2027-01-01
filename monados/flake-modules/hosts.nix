@@ -4,6 +4,7 @@
 
 {
   config,
+  inMemory,
   inputs,
   lib,
   ...
@@ -81,15 +82,22 @@ let
       ++ lib.attrValues (peopleOf folder);
     };
 
-  machines = folder: {
-    nixosConfigurations = lib.genAttrs (namesIn (folder + "/hosts")) (
-      mkHost folder
-    );
-  };
+  machines =
+    folder:
+    let
+      people = peopleOf folder;
+    in
+    {
+      lib.inMemory = lib.mapAttrs (
+        person: _: (inMemory person people).config.system.build.memory
+      ) people;
+      nixosConfigurations = lib.genAttrs (namesIn (folder + "/hosts")) (
+        mkHost folder
+      );
+      packages.x86_64-linux = { inherit (config.flake.packages.x86_64-linux) cloud; };
+    };
 in
 {
-  _module.args.people = peopleOf ../.;
-
   flake = {
     lib = { inherit machines; };
     inherit (machines ../.) nixosConfigurations;
