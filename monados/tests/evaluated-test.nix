@@ -14,7 +14,9 @@ let
       boot.kernelParams = [ ];
       environment.extraOutputsToInstall = [ "man" ];
       services = { };
+      systemd.services = { };
       virtualisation = {
+        mountHostNixStore = true;
         useBootLoader = false;
         useEFIBoot = false;
       };

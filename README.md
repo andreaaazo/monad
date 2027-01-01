@@ -214,6 +214,49 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > 4. Check that the ISO job of the monadOS workflow is green.
 > 5. Delete this note.
 
+> [!IMPORTANT]
+> **Priority: let Nix put its builds on the disk before it counts them, then
+> delete this note.**
+>
+> Nix registers a path that it built before the files of that path are on the
+> disk. A power cut during an update then leaves paths that Nix counts as valid
+> and that are gone or empty, and the next update takes them as they are. The
+> setting `fsync-store-paths` covers only what is copied or downloaded: so in
+> 2.35.6, the version of monados, in 2.36.1 and on `master` on 2026-12-31. So
+> `monados/modules/nix/leftovers.nix` makes a server delete, at the first start
+> after a power cut, all that no version of the system uses. A search on
+> 2026-12-31 found no issue about the builds alone. The one about every path is
+> [NixOS/nix#1218](https://github.com/NixOS/nix/issues/1218), still open, and
+> in [NixOS/nix#7126](https://github.com/NixOS/nix/pull/7126), which added the
+> setting, a maintainer asks for the builds too. Check them until a release of
+> Nix covers the builds, then:
+>
+> 1. Wait for the lock file maintenance pull request to bring that release to
+>    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`.
+> 2. Check at the tag of that release that the builds are covered: in 2.36.1,
+>    `registerOutputs` of `src/libstore/build/derivation-builder-impl.cc` calls
+>    `registerValidPaths` with no `recursiveSync` before it.
+> 3. On a server, time an update to a new nixpkgs as it is, then again with
+>    `nix.settings.fsync-store-paths = true` in its version from before. If it
+>    takes over a quarter longer, stop here: keep `leftovers.nix`, and write
+>    the times in this note.
+> 4. In `monados/modules/nix/`, delete `leftovers.nix`, its import in
+>    `default.nix`, and its two tests in `tests.nix`. In `options.nix`, put an
+>    option that turns on `fsync-store-paths` in place of `leftovers`, and set
+>    it in `monados/roles/base.nix`. Take `nix-leftovers.service` out of
+>    `monados/roles/tests.nix`, its rule out of `monados/tests/nodes.nix` and
+>    `nodes-test.nix` next to it, and `nix.leftovers` out of
+>    `monados/modules/boot/vm-test/wide.nix`.
+> 5. In `monados/core/vm-test/steps.py`, remove `lose_the_data`,
+>    `break_a_version` and, from `cut_an_update`, the checks `cleanup` and
+>    `counted-and-not-there`; do the same in `test_steps.py` next to it.
+>    `built-again` then shows that a cut leaves no path counted and gone.
+> 6. In `monados/README.md`, remove the row "The first command that uses Nix on
+>    the server says nothing for a while", and run `task docs` in `monados/`.
+> 7. Check that the VM (hosts) jobs of the CI workflow are green.
+> 8. Once each server runs that version, type `sudo rm /nix/var/nix/flushed` on
+>    it, then delete this note.
+
 <h1 align="center">
     Monad
    <br>

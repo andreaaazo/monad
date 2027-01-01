@@ -129,5 +129,116 @@ class Comparing(unittest.TestCase):
         read.assert_called_once_with("failed-units", "count")
 
 
+class Cutting(unittest.TestCase):
+    host = SimpleNamespace(asks=True, key="key", kept="/persist/fast")
+
+    def test_a_disk_is_kept_locked_once(self) -> None:
+        with mock.patch.multiple(
+            steps,
+            answers=mock.Mock(return_value=True),
+            forward_ssh=mock.DEFAULT,
+            over_ssh=mock.DEFAULT,
+            stay_locked=mock.DEFAULT,
+            wait_for_a_start=mock.Mock(side_effect=["a", "b", "c"]),
+        ) as patched:
+            _, get_in = steps.enter(mock.Mock(), self.host)
+            for _ in range(3):
+                get_in()
+        patched["stay_locked"].assert_called_once()
+
+    def test_a_server_that_reads_nothing_is_wrong_in_each_check(self) -> None:
+        read = mock.Mock(return_value=steps.SILENT)
+        wrong = steps.cut_an_update(read, mock.Mock(), self.host)
+        self.assertEqual(
+            [difference.split(" is ")[0] for difference in wrong],
+            [
+                "nothing-written-for-five-minutes",
+                "after a power cut, built-again",
+                "after a power cut, counted-and-not-there",
+                "after a power cut, cleanup",
+                "after a power cut, rooted-by-hand",
+                "after a power cut, paths-of-the-versions",
+                "after a power cut, system-state",
+                "after a power cut, failed-units",
+            ],
+        )
+
+    def test_a_server_that_loses_its_data_is_read(self) -> None:
+        read = mock.Mock(return_value=steps.SILENT)
+        self.assertEqual(
+            [
+                difference.split(" is ")[0]
+                for difference in steps.lose_the_data(read, self.host)
+            ],
+            [
+                "with no data disk, cleanup",
+                "with no data disk, nix-answers",
+                "with no data disk, rooted-by-hand",
+                "with no data disk, cleanup-once-it-is-back",
+                "with no data disk, rooted-once-it-is-back",
+                "with no data disk, cleanup-in-the-same-start",
+            ],
+        )
+
+    def test_a_server_with_a_broken_version_is_read(self) -> None:
+        read = mock.Mock(return_value=steps.SILENT)
+        self.assertEqual(
+            [
+                difference.split(" is ")[0]
+                for difference in steps.break_a_version(read)
+            ],
+            [
+                f"with {what} not whole, {check}"
+                for what in (
+                    "the version that runs",
+                    "the version that started",
+                    "a version of the menu",
+                    "a path of a version",
+                    "the database",
+                )
+                for check in ("cleanup", "spare", "the-next-update")
+            ],
+        )
+
+    def test_a_host_with_no_way_in_is_not_cut(self) -> None:
+        read = mock.Mock()
+        host = SimpleNamespace(key="")
+        self.assertEqual(steps.cut_a_server(read, mock.Mock(), host), [])
+        read.assert_not_called()
+
+    def test_each_step_of_a_cut_tells_what_it_broke(self) -> None:
+        with mock.patch.multiple(
+            steps,
+            cut_an_update=mock.Mock(return_value=["a path"]),
+            break_a_version=mock.Mock(return_value=["a version"]),
+            lose_the_data=mock.Mock(return_value=["a root"]),
+        ):
+            told = steps.cut_a_server(mock.Mock(), mock.Mock(), self.host)
+        self.assertEqual(told, ["a path", "a root", "a version"])
+
+    def test_what_the_cut_broke_ends_the_test(self) -> None:
+        host = steps.Host(
+            *("run", "vm", "alice", "/persist/fast", "22", ""),
+            desktop=False,
+            key="key",
+            ssh="ssh",
+            memory=2048,
+            asks=True,
+        )
+        with mock.patch.multiple(
+            steps,
+            compare=mock.Mock(return_value=[]),
+            cut_a_server=mock.Mock(return_value=["a path is gone"]),
+            enter=mock.Mock(return_value=(mock.Mock(), mock.Mock())),
+        ):
+            try:
+                steps.main(mock.Mock(), host)
+            except AssertionError as refusal:
+                told = str(refusal)
+            else:
+                told = "nothing"
+        self.assertEqual(told, "a path is gone")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -54,14 +54,15 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
   - what it leaves out; on a server, its services, greeting, whole sets, mounted start partitions;
   - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire;
   - AMD's `abmlevel` at 0 (ADR 0016), no new CI job (the user decided);
-  - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept.
+  - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept;
+  - on a server, a build lost in a cut comes back.
 - The passphrase in US layout: QEMU sends key positions.
-- No Wi-Fi, Bluetooth or real card.
+- No real card.
 
 ## The size
 
 - `test:host` ends with the weight of each host, its whole closure: red past 5% more than its role in
-  `tests/sizes.json`; it says what grew and gives the entry to write.
+  `tests/sizes.json`; it says what grew, and the entry to write.
 - By role, not by host (the manager session decided, for the user, 2026-12-30): a new host has its limit at once. The
   heaviest gives it; a role with none does not evaluate.
 - 5% (decided likewise): 10% let the 212 MiB that `vader` lost come back
@@ -70,7 +71,7 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
 - Not seen: less than 5%, 165 MiB on a workstation, what only the ISO holds, as the NVIDIA drivers and gcc.
 - A lighter system writes its size.
 - The ISO: no limit (ADR 0066; the user decided, 2026-12-31).
-- Rejected: a round limit set by hand, 1700 MiB for a server of 1279; a history of the sizes, which stops nothing.
+- Rejected: a round limit set by hand, 1700 MiB for a server of 1279; a history.
 
 ## Open points
 

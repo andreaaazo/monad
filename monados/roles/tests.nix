@@ -472,6 +472,7 @@ in
         "monad-disks-read.service"
         "monad-disks-replace.service"
         "monad-disks-return.service"
+        "nix-leftovers.service"
         "systemd-cryptsetup@fast.service"
         "timers.target"
         "unlock-fast-.service"

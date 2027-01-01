@@ -13,10 +13,12 @@ let
     };
     environment.extraOutputsToInstall = [ ];
     services.udev.extraRules = "";
+    systemd.services = { };
     virtualisation = {
       allInterfaces.card.name = "eth1";
       efi.keepVariables = true;
       fileSystems."/".device = "/dev/vda";
+      mountHostNixStore = true;
       useBootLoader = false;
       useDefaultFilesystems = true;
       useEFIBoot = false;
@@ -79,6 +81,26 @@ in
   testNoMachineInstallsDocumentation = {
     expr = found desktop { environment.extraOutputsToInstall = [ "man" ]; };
     expected = [ "its machine one installs documentation" ];
+  };
+
+  testNoMachineDeletesTheStoreOfThePc = {
+    expr =
+      map
+        (
+          mountHostNixStore:
+          found server {
+            systemd.services.nix-leftovers = { };
+            virtualisation = { inherit mountHostNixStore; };
+          }
+        )
+        [
+          true
+          false
+        ];
+    expected = [
+      [ "its machine one deletes at its start the store of the PC" ]
+      [ ]
+    ];
   };
 
   testNoMachineBuildsAnImageOfItsSystem = {

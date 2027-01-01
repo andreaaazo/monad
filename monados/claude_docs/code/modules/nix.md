@@ -13,8 +13,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `options.nix` | the schema: the switch, the read-only place of the owner's folder |
-| `cleanup.nix` | what is deleted, when, and what stays; the assertion that GRUB is the boot loader |
+| `cleanup.nix` | what is deleted, when, and what stays |
 | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
+| `leftovers.nix` | what a server deletes after a power cut |
 | `part.nix` | `/etc/monad`, what the machine is built from: `claude_docs/code/modules/nix/part.md` |
 | `repository.nix` | whose the folder is, while the users slice is on |
 | `sources.nix` | where `nixpkgs#…` leads on a server |
@@ -27,34 +28,36 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `monad.nix.enable`, turned on for every role. A slice and not part of `core/`,
   even if the store of every machine grows (the user decided; the rule is in
   `claude_docs/code/modules.md`).
-- Once a week `nh clean all` empties the store: it keeps the versions of the last 14
+- Once a week, or at the next boot, `nh clean all` empties the store: it keeps the versions of the last 14
   days, those the menu of GRUB shows and the selected one, and drops the `result` and
   direnv links older than 14 days.
 - The number of versions is `monad.boot.versions`, 3, or 2 on a server, so the menu never
   lists a deleted one; what a disk of a server holds beside those is a root of the store.
   An assertion refuses another boot loader, whose versions it cannot know (null).
-- A test covers the number given to nh.
-- A collection missed with the machine off runs at the next boot: the timer is
-  `Persistent`, and the persistence slice keeps its date.
 - `buildLogRetention = "14d"`: the collection never deletes the logs of the builds, so
   `systemd-tmpfiles-clean` deletes those older than 14 days.
-- Flakes are on for the commands typed by hand; the scripts and `nixos-rebuild` turn them
-  on themselves. Channels are off: they are not pinned.
+- Flakes are on for what is typed by hand; the scripts turn them on themselves. Channels are
+  off: they are not pinned.
 - `flake-registry = ""` turns off the list of names Nix downloads: they lead to versions
-  nobody pinned, and without a network even `nixpkgs#…` failed (trial). Any other flake
-  is written in full: `github:nix-community/home-manager`.
-- The registry of NixOS stays on, unlike on the ISO: on a workstation `nixpkgs#…` uses the
-  nixpkgs of the system, for 209 MiB of sources (measured).
+  nobody pinned, and without a network even `nixpkgs#…` failed (trial).
+- The registry of NixOS stays on, unlike on the ISO: on a workstation `nixpkgs#…` is that of
+  the system, for 209 MiB of sources.
 - `sources = false`, on servers: `nixpkgs#…` and `<nixpkgs>` are the same commit, from GitHub, with
   its hash (ADR 0171). The first use after a start needs network and 1 GiB of memory.
-- `allowed-users = [ "@wheel" ]`: by default every user and service may talk to the Nix
-  daemon. Nobody is in `trusted-users`, which is the same as root.
+- `leftovers = false`, on servers (ADR 0208): the first start after a power cut deletes all that
+  has no root, and the paths counted and gone, before Nix answers.
+- A shutdown reads the size and the times of Nix's database, flushes the store, then writes them in
+  `/nix/var/nix/flushed`. A start takes it away, and cleans if they changed.
+- It waits for the data disks: Nix deletes a root whose link leads nowhere (`gc.cc`). It
+  fails until they mount.
+- It deletes only when the version that runs, the one that started and each root are whole, in
+  Nix's database and on the disk: Nix would delete one it does not know. Else it names what
+  mends it. No test on the store of its PC turns it on (`tests/nodes.nix`).
+- `allowed-users = [ "@wheel" ]`: by default every user and service may talk to the
+  daemon. Nobody is in `trusted-users`, the same as root.
 - `tools = false`, on servers: no `nixos-rebuild`, `nixos-option`, `nixos-build-vms`,
   Python, `man`. nh calls none (its source). `dix` instead, by `boot/remote.md`.
-- `nh os switch` shows what changes between two versions, and with
-  `--ask` waits for a yes; it works as a user in `wheel`, through sudo-rs (trial).
-- Nix calls Git to write a `flake.lock` in a repo: Git is in the home slice
-  (`claude_docs/code/modules/home.md`).
+- Nix writes a `flake.lock` in a repo by Git, of the home slice (`claude_docs/code/modules/home.md`).
 - The owner's folder is in `/persist/monad` (ADR 0196), not in `/etc/nixos`, which is
   read-only. `monad.nix.repository` is read-only: this slice owns the path, and the disk
   layout mounts `@monad` there, a subvolume of its own from when scripts ran from it.
@@ -66,8 +69,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   changed in it, `--update` the newest release too: its lock follows `stable`, so releases alone, as the user wanted.
   `folder = false`, on servers, whose folder is their host alone: null, so `nh os switch` alone stops.
 - How `stable` moves is in `claude_docs/topics/release.md`.
-- Nix remembers for an hour where the branch was (`tarball-ttl`): `--refresh` asks
-  again.
+- Nix remembers a branch an hour: `--refresh` asks again.
 
 ## Rejected
 

@@ -10,6 +10,11 @@
       default = true;
       description = "Whether `monad.nix.repository` holds the whole folder of the owner, with its `flake.nix`: `nh os switch --update` then brings this machine to the newest release. Without it the machine keeps there the files of its own host alone, `nh os switch` has no folder to read, and another PC updates it.";
     };
+    leftovers = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether what no version of the system uses stays in the store after a power cut. Without it, the first start after one, or after any other end with no shutdown, deletes all of it before Nix answers, what you built or downloaded by hand and never linked included: the cut may have left paths that Nix counts as good and that are gone or empty, and the next update would take them. With a data disk out, or a version of the system not whole, nothing is deleted and the service `nix-leftovers` fails. Nix answers all the same.";
+    };
     nixpkgs = {
       narHash = lib.mkOption {
         type = lib.types.strMatching "sha256-[A-Za-z0-9+/]{43}=";

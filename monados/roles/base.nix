@@ -15,6 +15,7 @@
   memory.compressed = 32;
   nix = {
     folder = false;
+    leftovers = false;
     part.fields = [ "sshKeys" ];
     sources = false;
     tools = false;

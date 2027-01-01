@@ -163,6 +163,7 @@ in
       hardware.facter.report = lib.mkForce (lib.importJSON ./wide.json);
 
       monad = {
+        nix.leftovers = lib.mkForce true;
         host = {
           name = "wide";
           facter = ./wide.json;

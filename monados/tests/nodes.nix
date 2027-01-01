@@ -22,6 +22,10 @@ let
       virtualisation.useBootLoader && virtualisation.useDefaultFilesystems
       || virtualisation.useEFIBoot && virtualisation.efi.keepVariables;
 
+    "deletes at its start the store of the PC" =
+      { systemd, virtualisation, ... }:
+      virtualisation.mountHostNixStore && systemd.services ? nix-leftovers;
+
     "installs documentation" =
       { environment, ... }: environment.extraOutputsToInstall != [ ];
 
