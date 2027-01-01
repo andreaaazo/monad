@@ -355,6 +355,13 @@ in
     git = { inherit (alice.git) author; };
   };
 
+  testGivesThePersonTheGitThatTheStepsType = {
+    expr =
+      lib.any (package: lib.getName package == "git-minimal")
+        (homeOf { }).home.packages;
+    expected = true;
+  };
+
   testSignsTheCommitsAsThePersonSays = {
     expr = (homeOf { }).xdg.configFile."git/config".text;
     expected = ''
