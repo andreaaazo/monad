@@ -373,7 +373,6 @@ in
             "systemd-networkd-wait-online.service"
             "systemd-networkd.service"
             "systemd-networkd.socket"
-            "systemd-oomd.service"
             "systemd-pstore.service"
             "systemd-resolved.service"
             "systemd-sysctl.service"

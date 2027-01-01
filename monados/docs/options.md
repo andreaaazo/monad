@@ -2290,7 +2290,7 @@ string matching the pattern \[a-z]{2,}
 
 
 
-Whether to enable the compression of the memory left idle when the RAM fills up, before it goes to the swap file, or in the RAM on a machine without one\.
+Whether to enable the compression of the memory left idle when the RAM fills up, before it goes to the swap file, or in the RAM on a machine without one; without ` systemd-oomd `, which NixOS runs and gives nothing to watch, so the kernel alone ends a program when the memory is over\.
 
 
 
@@ -2335,6 +2335,30 @@ null or (positive integer, meaning >0)
 
 ```nix
 null
+```
+
+*Declared by:*
+ - [modules/memory/options\.nix](../modules/memory/options.nix)
+
+
+
+## monad\.memory\.endsThrashing
+
+
+
+Whether the kernel ends the program that holds the most memory once all that it could throw away was used in the last second, and not only once nothing is left to throw away\. What that program had not saved is lost\. Without it a program that takes memory without end makes the kernel read the files in use again and again from the disk, and on one hard disk nobody got in for 68 and 103 seconds, where with it they waited for 31 and 40\.
+
+
+
+*Type:*
+boolean
+
+
+
+*Default:*
+
+```nix
+false
 ```
 
 *Declared by:*
