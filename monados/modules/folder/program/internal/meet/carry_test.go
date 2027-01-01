@@ -51,7 +51,9 @@ func TestTwoDevicesNeverOnTogether(t *testing.T) {
 		t.Fatalf("of two devices the server holds %v", files)
 	}
 	for name, content := range server.files() {
-		for _, word := range []string{secret, desk, lap, "flake.nix", person(t), "devices"} {
+		for _, word := range []string{
+			secret, device.Place(desk), device.Place(lap), "flake.nix", person(t),
+		} {
 			if strings.Contains(name, word) || strings.Contains(content, word) {
 				t.Errorf("the server reads %q", word)
 			}

@@ -34,8 +34,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   (`claude_docs/code/modules/nix.md`).
 - The kernels go to the ESP, since GRUB cannot read the encrypted disk: its room is in
   `claude_docs/code/modules/boot/room.md`.
-- `timeout = 2`: the menu was the longest wait (trial).
-- `Windows`, our entry, with Secure Boot off only (`pgp.c` wants a `.sig` beside
+- `timeout = 2`: the menu was the longest wait.
+- `Windows`, with Secure Boot off only (`pgp.c` wants a `.sig` beside
   `bootmgfw.efi`).
 - Assertions refuse an unmounted ESP, and one where NixOS does not write GRUB's files
   (`mirroredBoots`); the keys need
@@ -55,6 +55,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - NixOS deletes every unlisted file of `/boot/kernels`, signatures too, before any hook
   (`install-grub.pl:671-675`).
 - Its steps, each synced; a file is written beside and renamed, a slot signed last:
+  - `clear`: what a power cut or a full ESP left, `FSCK<n>.REC`, copies cut halfway; on a PC
+    before a switch copies the kernels;
   - `files`: syncs the store again, since Perl ignores the hook's failure; sbctl signs
     each kernel again from it, other files of `kernels/` come back from it when they
     differ, GnuPG signs all but the menu;
@@ -63,14 +65,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     whole and the next serial, in its signed `parameters`, a block of GRUB made first: past 1024
     bytes the slot stays; one that holds it whole takes only the serial;
   - `image`: our GRUB, signed, at `EFI/monados` and the removable path, built each time,
-    since equal inputs give equal bytes (trial), and written only when it, `boot.cfg` or
+    since equal inputs give equal bytes, and written only when it, `boot.cfg` or
     a key changed, or a copy differs from the hash that ends `EFI/monados/inputs`, as the
     installer checks;
   - `entry`: one entry `monadOS`, on the ESP's partition, when `canTouchEfiVariables`;
     `lsblk` asks blkid, since `nixos-install` hides udev's database.
-- `commit`, `slot` and `image` read back from the disk, the cached pages dropped: kernels before the menu is signed, GRUB before it replaces
-  the old one; a menu or slot that reads wrong loses its signature: another set starts, the
-  switch fails.
+- `commit`, `slot` and `image` read back from the disk, the cached pages dropped:
+  kernels before the menu is signed, GRUB before it replaces the old one; a menu or slot
+  that reads wrong loses its signature: another set starts, the switch fails.
 - The image holds `early.cfg`, the GnuPG key, `--disable-shim-lock` and the command line
   (ADR 0048). `early.cfg` runs in GRUB's core parser, which knows no comment and
   no `if`, on the disk GRUB started from (`kern/main.c:119-223`): it reads
@@ -103,7 +105,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Benchmark
 
 - `task bench:boot`: Plymouth as NixOS turns it on against the slice.
-- The prompt: the screen still for 12 seconds, then changed by a key.
 - The limit, over three starts: a median at least 6 seconds before the default's.
 
 ## Rejected
@@ -122,7 +123,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - `grub-reboot` with Secure Boot on: GRUB refuses the unsigned `grubenv` until the next
-  rebuild (inferred, a non-goal). After a signed `next_entry` the default starts next
+  rebuild (inferred). After a signed `next_entry` the default starts next
   (trial).
 - While the menu is unsigned, a damaged newest slot starts nothing (trial). A cut between
   the renames of `boot.cfg` and its signature starts slot `a`, maybe the older.

@@ -69,7 +69,7 @@ What starts today still starts (trials, the real programs in a small `/boot`):
 
 | Where the room ends | What the switch says | What is left |
 | --- | --- | --- |
-| a PC, the new kernel | `cannot copy`, `No space left on device` | the signed menu and both slots; its half copy, `kernels/*.tmp`, stops each later update until it is deleted by hand |
+| a PC, the new kernel | `cannot copy`, `No space left on device` | the signed menu and both slots; the next switch takes its half copy away (`clear`; read) |
 | a PC, the slot | 70, from the seal | the new version starts from the signed menu; the older slot is gone |
 | a server, on trial | 70 | nothing is lost; the half trial stays, and never starts |
 | a server, for good | 70, each disk `failed`, with `No space left on device` above | the newest slot starts; the older one is gone from each disk, and `monad-boot-align` fails until the next switch |

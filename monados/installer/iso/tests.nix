@@ -73,6 +73,20 @@ let
       )
     );
 
+  readBy =
+    struct:
+    let
+      source = builtins.readFile ../program/internal/installation/image.go;
+      after = lib.last (lib.splitString "\ntype ${struct} struct {\n" source);
+    in
+    lib.sort lib.lessThan (
+      lib.concatLists (
+        lib.filter lib.isList (
+          builtins.split "json:\"([^\",]+)" (lib.head (lib.splitString "\n}\n" after))
+        )
+      )
+    );
+
   pathsOf =
     path: field:
     if field ? fields then
@@ -150,6 +164,17 @@ in
         builtins.unsafeDiscardStringContext squashfsCommand
       );
     expected = [ "zstd -Xcompression-level 6" ];
+  };
+
+  testAsksNoCacheForWhatItLacks = {
+    expr = lib.filter (lib.hasInfix "substitute") (
+      lib.splitString "\n" iso.config.environment.etc."nix/nix.conf".source.text
+    );
+    expected = [
+      "substitute = true"
+      "substituters = "
+      "trusted-substituters = "
+    ];
   };
 
   testCarriesWhatMakesEachFileAndCheckOfTheHome = {
@@ -336,6 +361,69 @@ in
   testNamesTheStickItStartedFrom = {
     expr = written.volume;
     expected = iso.config.isoImage.volumeID;
+  };
+
+  testWritesEachNameThatTheProgramReadsAndNoOther = {
+    expr = {
+      image = lib.attrNames written;
+      installed = lib.attrNames written.installed;
+      mounts = lib.unique (map lib.attrNames written.installed.mounts);
+    };
+    expected = {
+      image = readBy "Image";
+      installed = readBy "Installed";
+      mounts = [ (readBy "Mount") ];
+    };
+  };
+
+  testLetsNobodyInByTheNetwork = {
+    expr =
+      let
+        inherit (iso.config)
+          boot
+          networking
+          services
+          systemd
+          ;
+      in
+      {
+        firewall = {
+          inherit (networking.firewall)
+            allowedTCPPortRanges
+            allowedTCPPorts
+            allowedUDPPortRanges
+            allowedUDPPorts
+            enable
+            extraInputRules
+            interfaces
+            trustedInterfaces
+            ;
+        };
+        initrd = boot.initrd.network.enable;
+        sockets = lib.attrNames systemd.sockets;
+        sshd = services.openssh.enable;
+      };
+    expected = {
+      firewall = {
+        allowedTCPPortRanges = [ ];
+        allowedTCPPorts = [ ];
+        allowedUDPPortRanges = [ ];
+        allowedUDPPorts = [ ];
+        enable = true;
+        extraInputRules = "";
+        interfaces = { };
+        trustedInterfaces = [ "lo" ];
+      };
+      initrd = false;
+      sockets = [
+        "nix-daemon"
+        "systemd-journald-audit"
+        "systemd-networkd"
+        "systemd-networkd-varlink-metrics"
+        "systemd-pcrextend"
+      ];
+      sshd = false;
+    };
   };
 
   testStartsFromAUsbStickByBiosAndByUefi = {
@@ -618,6 +706,13 @@ in
               "start the rescue system on the page of the provider, and log in on its console by the password";
             "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub" =
               "There run `ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub`, which prints the line";
+          };
+          "modules/folder/program/internal/restore/asks.go" = {
+            "= \"no\"" = "Only after a `no` it takes the one of the server;";
+            "flake update " =
+              "if it then gives a command for `flake.lock`, type it before anything else.";
+            "Does someone else have a PC of yours, or may they have had one since" =
+              "whether someone else has a PC of yours, or may have had one since a day that it names.";
           };
           "modules/health/greeting.nix" = {
             "clock, space: no fault" =
