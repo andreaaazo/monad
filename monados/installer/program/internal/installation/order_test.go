@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -310,8 +311,9 @@ func TestBeginStopsWhenTheFormatMountedNothing(t *testing.T) {
 	tried := onCloud(t, (*Installation).Begin, func(tried *attempt) {
 		tried.system(t)[mountTable] = &fstest.MapFile{}
 	})
+	_, statErr := os.Stat(tried.paths.Target + "/persist/passwords/alice")
 	if !errors.Is(tried.failure, ErrBegun) || !errors.Is(tried.failure, errNotMounted) ||
-		tried.ranOne(ageKeygen) {
+		tried.ranOne(ageKeygen) || !errors.Is(statErr, fs.ErrNotExist) {
 		t.Errorf("Begin() = %v, after %q", tried.failure, tried.fake.ran)
 	}
 }

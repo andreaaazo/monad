@@ -13,18 +13,21 @@
   gptfdisk,
   lib,
   lvm2,
-  makeBinaryWrapper,
+  makeShellWrapper,
   mdadm,
+  stdenvNoCC,
   systemd,
   util-linux,
 }:
-buildGoModule {
+buildGoModule.override { stdenv = stdenvNoCC; } {
   pname = "monad-disks";
   version = "1";
   src = ./.;
   vendorHash = null;
   doCheck = false;
-  nativeBuildInputs = [ makeBinaryWrapper ];
+  env.CGO_ENABLED = 0;
+  ldflags = [ "-s" ];
+  nativeBuildInputs = [ makeShellWrapper ];
   postInstall = ''
     wrapProgram $out/bin/monad-disks --set PATH ${
       lib.makeBinPath [

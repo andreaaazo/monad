@@ -476,6 +476,17 @@ func TestRepairIsNotDoneWhenAProgramFailsAfterTheYes(t *testing.T) {
 	}
 }
 
+func TestRepairIsNotDoneBeforeItsLogIsKept(t *testing.T) {
+	t.Parallel()
+
+	server := mending(t, func(server *owned) {
+		server.decide(t, func(decided *plan) { decided.Log = "/persist/gone/installer.log" })
+	})
+	if !errors.Is(server.failure, fs.ErrNotExist) || server.says("\nDone.") {
+		t.Errorf("Repair() = %v, after %q", server.failure, server.human.said)
+	}
+}
+
 func TestRepairClosesTheServerAtEachFault(t *testing.T) {
 	t.Parallel()
 
