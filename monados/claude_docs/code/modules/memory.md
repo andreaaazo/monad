@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | What it holds |
 | --- | --- |
-| `options.nix` | the schema: the switch, `compressed` and `kept` |
+| `options.nix` | the schema: the switch, `compressed` and `endsThrashing` |
 | `compression.nix` | zswap on a machine with a swap file, zram on one without |
 | `runaway.nix` | what ends a program that takes memory without end |
 | `tests.nix` | its unit tests |
@@ -37,10 +37,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## A program that takes memory without end
 
-- `kept`, 1000 on both servers (ADR 0280), is `min_ttl_ms` of the multi-gen LRU: what was used in the last second stays, or the
-  kernel ends the largest program at once, not after a minute of files thrown away and read again.
-- systemd-tmpfiles writes it, silent when the file is missing: `test:host` reads it. `systemd-oomd`, which had nothing to
-  watch, is off.
+- `endsThrashing`, on @@WHERE@@ (ADR 0280), is `min_ttl_ms` of the multi-gen LRU: it keeps no page, but the kernel kills the largest
+  program once all it could throw away was used in the last second, not after a minute of files read again.
+- systemd-tmpfiles writes it, silent when the file is missing: `test:host` reads it. A version without it leaves the value until the
+  next start. `systemd-oomd`, which had nothing to watch, is off.
 
 ## Benchmark
 
@@ -66,8 +66,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - No limit on the wait without a swap disk: set it from its first ten runs, twice the worst. Nor on data that do not
   shrink, whose writes move too much.
 - The p99 falls to 0.46 where the whole work takes 0.91: the sum of the waits, with a true clock, once a choice leans on it.
-- A leak still shuts the owner out for 31 and 40 s on a hard disk (ADR 0252 wants 20). `kept` has no measure in the cloud, and no
-  benchmark.
+- A leak still shuts the owner out for 31 to 50 s on a hard disk (ADR 0252 wants 20). No benchmark holds the gain.
 - Untested: real hardware.
 - The shell timeout never fires in CI, but on a silent socket (trial).
 - Not proven: why the program at times takes 50 seconds to exit once killed.
