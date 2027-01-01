@@ -11,9 +11,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Summary
 
-- At rest the role, never measured before, holds 31 MiB more than an equal NixOS, and 57 this morning.
-- In one pair, from beside the server, SSH always answered, in 0.87 s at worst under a build.
-- An update of our programs downloads 79 MiB less (#640); a start is 1.5 s shorter (#845).
+- At rest the role, never measured before, holds 30 MiB more than an equal NixOS, and 58 this morning.
+- SSH always answered: within 1.35 s under work, 5 s on a disk of 300 operations a second. A login got 5% slower.
+- An update of our programs downloads 79 MiB less, 142 of 220 (#640); a start is 1.5 s shorter (#845).
 - Worth doing: 1.
 
 ## Environment and method
@@ -33,28 +33,27 @@ Medians; too few samples for a tail.
 
 | Path | Before | After | Equal | Pairs |
 | --- | --- | --- | --- | --- |
-| Memory at rest, MiB | 286.5 | 260.1 | 229 | 1 |
-| Processor at rest, % | 0.27 | 0.23 | 0.20 | 1 |
-| Worst login, build, one processor shared, s | 0.87 | – | 0.45 | 1 |
-| Left beside a job of 1300 MiB, MiB | 78-83 | – | 138-161 | 1 |
+| Memory at rest, MiB | 287 | 259 | 229 | 6 |
+| Processor at rest, % | 0.29 | 0.23 | 0.20 | 6 |
+| Login, ms | 180 | 195 | 137 | 6 |
+| Worst login, half a processor, s | 1.25 | 1.35 | 0.69 | 6 |
+| The same, disk of 300 operations, s | 5.2 | 3.4 | 5.5-6.4 | 1 |
+| Left by an update and a job of 1300 MiB, MiB | 117 | 152 | 172 | 6 |
+| Memory at rest, of 4 GiB, MiB | 377 | 350 | 309 | 3 |
 | Power to passphrase, 30 s of menu left out, s | 5.4 | 5.3 | 4.5 | 3 |
 | Passphrase to SSH, #845, s | 9.1 | 7.5 | 12.5 | 1 |
-| Downloaded only to build, MiB | 73-220 | 73-142 | – | exact |
-| Size, MiB | 759 | 678, `main` | 933 | exact |
 
-- A login, 157 ms, did not change; from 200 ms away, 1.6 s in both.
+- Under a build the login is slower in 32 pairs of 33. The suspect, not isolated: the disk check of #740, two programs each time.
 - Not measured: a whole `nh os switch`, a first login, the SFTP of `monad-folder`, a provider.
 
 ## Profiles
 
-- The 31 MiB: resolved 9, zram's table 8, the guard 7, chronyd 7, networkd 2, less 2 of timesyncd.
-- The start: 0.8 s more before the kernel, by our signed GRUB; why, not isolated.
+- The 30 MiB: resolved 9, zram's table 8, the guard 7, chronyd 7.
+- The start: 0.8 s more, in our signed GRUB; why, not isolated.
 
 ## Scorecard
 
-- 1 Latency, 2 Throughput, 3 Efficiency: 1, by hand.
-- 4 Start: 2, held on the slice. 5 Size: 3.
-- 8 Guard: 2, its memory has no limit.
+- 1 Latency, 2 Throughput, 3 Efficiency: 1, by hand. 4 Start: 2. 5 Size: 3. 8 Guard: 2, no limit on its memory.
 - 6, 7, 9: not applicable, no database, client or provider yet.
 
 ## Proposals
@@ -70,33 +69,26 @@ Weights: gain 3, security, readability, characteristics 2, effort 1.
 | Status quo: `bench:server`, 136 over plain | ours | after the merge | 0 |
 | The same, and an absolute limit | ours, NixOS's | after | 0 |
 | **In `test:host`** | ours, NixOS's | before | 3.3 |
-| `bench:cloud`, rest alone | ours | after | 15 |
 
-- Runner-up, an absolute limit in `bench:server`: free. It loses because `main` is already red when it speaks, as today for six runs.
-- Limit: the worst of six readings there, and 7 MiB. 260 is of another machine.
+- Runner-up, an absolute limit in `bench:server`: free, but `main` is already red when it speaks, as today for six runs.
+- Limit: the worst of six readings there, and 7 MiB. They say 270: the kernel holds more there, with four processors.
 - Two-way, S: `core/vm-test/`, `tests/rest.py`.
-
-### 2. Python, upstream
-
-- Each update takes it, 54 MiB, for one script of NixOS; the minimal one writes the same bytes: a comment for NixOS/nixpkgs#529425 is
-  ready.
 
 ## Next
 
-- What is not measured, on the first real server.
+- The disk check with no program; what is not measured, on the first real server.
 
 ## Already the best, or left
 
-- Builds that give way: a busy service keeps 80% of its work, not 49, but an update ends 3.5 times later (two builds), or never: for
-  when there is a service.
+- Builds that give way: a busy service keeps 80% of its work, not 49, but an update ends 3.5 times later (two builds), or never.
 - No queues for the encryption: small writes +8 and +4%, the rule asked 10; synced ones −38 to −51% in 4 of 12 machines.
 - A PC that sends what it built: a key worth `root` (ADR 0087).
+- Python, 54 MiB each update for one script: NixOS/nixpkgs#529425 rewrites it; no comment from here (the user).
 - GRUB's 0.8 s and the menu: once a restart, with a person there.
 
 ## To decide
 
 - 1: build it? Recommended. Yes (the manager session, for the user).
-- 2: send the comment? Recommended. Open.
 
 ## Independent critique
 

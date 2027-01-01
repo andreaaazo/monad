@@ -6,28 +6,31 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Rows of the cloud server, from monados-perf-cloud, 2027-01-01 16:40
 
-Machine of every CI row: role `cloud` whole, 2 GiB, 2 processors, UEFI, one virtio SCSI disk of 40 GiB, the runner's Internet. The processor differs by run, so no row is compared across runs: 53146641731 EPYC 9V74, 53155857561 and 53146648635 EPYC 9V45, 53155863671 EPYC 7763, 53173814395 Xeon 6975P-C; the logs of 53173818721 and 53171790747 do not say it.
-"Before" is main at 465466c9 with the trial on top (cda36b22). "After" is today's main, 0fece583, with the same trial (e13f0078): no run yet, so every "after" is open.
+Machine of every CI row: role `cloud` whole, 2 GiB, 2 processors, UEFI, one virtio SCSI disk of 40 GiB, the runner's Internet. The processor of the runner differs by run and by pair (EPYC 7763, 9V45, 9V74; Xeon 6973P-C, 6975P-C, 8573C), so a pair is compared with itself alone; the logs of 53173818721 and 53171790747 do not say it.
+"Before" is main at 465466c9 with the trial on top (49fef830). "After" is main at 0fece583, with #598, #640, #738, #752 and #740, and the same trial (4b037181).
 Reference B: NixOS of the same version, LUKS2 with the same key work, btrfs, SSH by key, nftables. It lacks: an empty root, the signed GRUB and its guard, DNS over TLS, NTS, zram, compression, xxhash, LUKS sectors of 4096, the greeting. Reference C: the same on ext4 in clear.
 
 ## Proven in CI
 
-Rows that say "one pair" are signs until the six pairs; the start and the queues are claims.
+Rows with six pairs are claims; those that say "one pair" are signs.
 
-Run 53173814395 (cloud), one pair, base 63f5ba2d (on 465466c9), head 635bd7b3 (on 0fece583, with #598, #640, #738, #752); the head red for its ruler alone. Six pairs are asked for. It replaces 53146641731, which says the same of the "before".
+Run 53190121447 (cloud), six pairs, green, on five models of processor. Medians of the pairs, the range in brackets.
 
-| Scenario | Before | After | Reference B, C | Change | Uncertainty | Residual cost | Guarantee kept | Proof |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Memory in use at rest | 286.5 MiB | 260.1 | 229; 221 | -26 MiB, -9% | one pair; within a half 1 MiB, B against itself 0.5 | +31 on B, +39 on C: resolved 9, zram's table 8, guard and restarts 7, chronyd 7, networkd 2 | NTS, DNS over TLS, compressed swap, the way back | 53173814395 |
-| Processor at rest, of one core | 0.27% | 0.23% | 0.20; 0.19 | -0.04 | one pair; windows 0.21-0.24 after | +0.03 | the guard | the same |
-| Switches of task a second | 125 | 77 | 53-54; 52-53 | -38% | one pair; windows 77-78 after | +24 | the guard, each 30 s at rest | the same |
-| A login, warm | 166 ms | 157 | 131-141; 135-141 | none to claim | one pair, 25 each, 152-175 | +20 to 25: the greetings | who enters reads the state | the same |
-| A login after 15 s of pause | 288 ms | 280 | 248-262; 244-253 | none to claim | one pair, 5 each, 265-311 | +25 to 30 | the same | the same |
-| Worst login while the update downloads, alone; beside a busy job | 0.30; 0.45 s | 0.33; 0.40 | 0.19; 0.27 | none | one pair, 3 downloads each | +0.1 to 0.2 | none refused, none over 1 s, from beside the server: from 200 ms away each takes 1.6 s and more | the same |
-| Memory left at the least while it downloads | 1.2 GiB | 1.2 | 1.2-1.3 | none | one pair | none | nobody killed | the same |
-| Written to the disk by a download of 759 MiB | 435 MiB | 376 | 652-763; 791-878 | none to claim | one pair, 358-501 | none: 40% less than B, by the compression | - | the same |
-| A login from far: 50 ms and 200 ms of round trip, before the cures (53155863671) | 0.46 and 1.64 s | open | 0.44 and 1.65 | - | one pair, 12 each | none: some 7.5 round trips, as in B; the handshake of TCP is not in it | - | 53155863671 |
-| Processor of Nix for that download | 4.0 s | 3.9 | 4.1-4.4; 3.3-3.4 | none | one pair | none | - | the same |
+| Scenario | Before | After | Reference B, C | Change, in how many pairs | Residual cost | Guarantee kept |
+| --- | --- | --- | --- | --- | --- | --- |
+| Memory in use at rest, MiB | 287.1 [287-288] | 259.4 [258-260] | 229.1, B again 229.0; 218.8 | -28, -10%: 6 of 6. B against itself 0.3% | +30 on B, +41 on C: resolved 9, zram's table 8, guard and restarts 7, chronyd 7, networkd 2 | NTS, DNS over TLS, compressed swap, the way back |
+| Processor at rest, % of one core | 0.29 [0.25-0.30] | 0.23 [0.21-0.31] | 0.20, 0.19; 0.20 | -16% at the median: 5 of 6, and +24% in the one where B has +19% | +0.03 | the guard |
+| Switches of task a second | 126 [117-133] | 79 [78-84] | 53; 53 | -37%: 6 of 6 | +26 | the guard, each 30 s at rest |
+| A login, idle, warm, ms | 180 [162-196] | 195 [166-205] | 138, 136; 141 | SLOWER, +5% at the median: 5 of 6; B 1 of 6 | +58: the greetings | who enters reads the state |
+| A login after 15 s of pause, ms | 336 | 350 | 274, 285; 275 | SLOWER, +3%: 6 of 6; B 4 of 6 | +65 | the same |
+| A login under a build and a busy job, ms | 318 | 331 | 217, 217 | SLOWER, +5%: 6 of 6; B 3 of 6 | +114 | the same |
+| Worst login, in any work, s | 0.61 | 0.92 | 1.06; 0.56 | no claim: the worst of a pair moves by half | - | 1584 logins of ours, none refused, none over 1 s |
+| Least memory available, an update beside a busy job, MiB | 929 | 967 | 988, 987; 1075 | +5%: 6 of 6 | 20 less | nobody killed |
+| The same, a build beside a busy job, MiB | 1045 | 1096 | 1117, 1105 | +5%: 6 of 6 | 9 to 21 less | the same |
+| One build, alone; beside a busy job, s | 14.4; 28.9 | 14.9; 30.0 | 14.2; 29.4 | none | none | - |
+| Work left to the job, beside an update; a build, % | 67; 50 | 64; 49 | 72; 51 | none to claim | some 7 beside an update, compression | - |
+
+A login from far, one pair, 12 each (53155863671): 50 ms of round trip 0.46 s, B 0.44; 200 ms 1.64 s, B 1.65: some 7.5 round trips in both.
 
 The time of the download is no figure: 4 to 40 s in every system, the processor idle from 11 to 94%: it waits for the host that serves it. Ours also waits for its disk, 0.8 to 1.5 s in all, and B 0.02 to 0.06: seen, not explained.
 
@@ -52,17 +55,8 @@ Run 53171790747 (cloud-tune), six pairs of one commit, 1cc16e23, green outside a
 
 Verdict: left as it is.
 
-Runs 53155857561 (cloud) and 53155863671 (cloud-host), one pair each, commit 35e82378, before #598; red for the download alone, which is thrown away. A build with an empty cache (`go build net/http`) beside a job that takes every processor, holds 256 MiB and syncs 50 writes a second; a login every 2 s. Reference B only. Say "one pair" beside each.
+The first pairs under load (53155857561, 53155863671) are replaced by "Six pairs under load".
 
-| Scenario | Before | After | Reference B | Change | Uncertainty | Residual cost | Guarantee kept | Proof |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Worst login under it, 2 processors | 0.32-0.42 s | open | 0.23-0.28 | – | one pair; 6 builds, 2 halves each run | +0.1 s: the greetings | SSH answers, none refused, none over 1 s | 53155857561, 53155863671 |
-| The same, one processor | 0.41 and 0.43 s | open | 0.23, 0.24 | – | one pair | +0.2 | the same | 53155863671 |
-| The same, one processor of the host shared by two (53-55% stolen) | 0.76 and 0.87 s | open | 0.45, 0.43 | – | one pair | +0.3 to 0.4 | the same | 53155863671 |
-| The same, the job holds 1300 MiB | 0.42 and 0.44 s | open | 0.26, 0.26 | – | one pair | +0.2 | the same | 53155863671 |
-| Memory left at the least, the job holds 1300 MiB | 78 and 83 MiB, 38-44 in zram | open | 138, 161 | – | one pair | 60-80 less | nobody killed, here and in B | 53155863671 |
-| Work left to the job while it builds | 47-50%, one processor 62% | open | 49-53%, 64% | – | one pair | none beyond B | – | both |
-| Time of the build beside the job | 23-27 s in one run, 35-36 in the other; one processor 110 | open | 23-27, 34-36; 107-108 | – | one pair, two models of processor: never compare across runs | within 5% of B | – | both |
 
 No run needed, exact:
 
@@ -74,13 +68,56 @@ No run needed, exact:
 
 The data and scripts of the last two: ~/.claude/jobs/6a4a6bed/tmp/update-cost/. On AMD and Intel alike: no firmware and no microcode in the cloud (lando is an AMD guest; Intel read in `facter/firmware.nix`, not evaluated).
 
+## Six pairs under load, three at 4 GiB
+
+53190126073 (cloud-host) and 53190130175 (cloud-four), base 49fef830, head 4b037181. Medians of the pairs; "up" and "down": in how many pairs ours moved that way. Nobody killed; of 2902 logins of ours in cloud-host none refused, 8 over 1 s.
+
+| Measure | Ours before | Ours after | Equal, both | Pairs |
+| --- | --- | --- | --- | --- |
+| 4 GiB: memory in use at rest, MiB | 376.9 | 349.7 | 309; minimal 300 | 3 of 3 down, 7% |
+| 4 GiB: switches of task a second | 123 | 79 | 53 | 3 of 3 down |
+| 4 GiB: processor at rest, % | 0.26 | 0.25 | 0.17-0.21 | -16, +13, -13: no claim |
+| A login, idle, 2 processors, ms | 175 | 181 | 136 | 5 of 6 up; over the five profiles 22 of 27, median +2.9%; equal 9 of 27 |
+| A login under a build and a busy job, ms | 305 | 324 | 222, 214 | 6 of 6 up; over the five 26 of 27, median +4.9%; equal 15 of 27 |
+| The worst login, 2 processors, s | 0.50 | 0.49 | 0.34 | all works |
+| The worst login, two processors on one of the host, s | 1.25 | 1.35 | 0.69 | all works |
+| The worst login, beside a job of 1300 MiB, s | 1.10 | 0.67 | 0.44 | all works |
+| A job of 1300 MiB and an update: least memory available, MiB | 117 | 152 | 169, 176 | 5 of 6 up |
+| The same: most in zram, MiB | 27.5 | 6.9 | 0 | 6 of 6 down |
+| A job of 1300 MiB and a build: least memory available, MiB | 117 | 110 | 117, 134 | 3 up, 3 down: no claim |
+| The same: most in zram, MiB | 71 | 37 | 0 | 6 of 6 down |
+| One build beside a busy job, two processors on one of the host, s | 67.8 | 63.8 | 59, 61 | 6 of 6 down or equal |
+| Work left to a busy job beside a build, % | 48-62 | 48-61 | 50-64 | no claim |
+
+- A login got slower, by some 5% under load. Read and not isolated: the disk check that #740 added to the greeting starts two programs at each login. Told to who has the greetings.
+- With the six pairs of cloud, a login under a build is slower in 32 pairs of 33.
+
+## Slow disks and a narrow network
+
+One pair each, one sample a cell, so signs: 53190134306 (Xeon 8573C) and 53190139078. Each cell: ours before, ours after; the equal NixOS in the base, in the head. Nobody killed, no login refused, in any.
+
+| Scenario | Ours | Equal | Reading |
+| --- | --- | --- | --- |
+| 300 operations and 25 MiB a second: worst login, update beside a busy job, s | 5.2, 3.4 | 5.5, 6.4 | SSH answers, and slowly, on both |
+| The same, build beside a busy job, s | 2.9, 3.1 | 2.0, 1.9 | ours later |
+| The same, a build alone, s | 0.9, 1.2 | 0.7, 0.8 | - |
+| The same: download of the 759 MiB, s | 32.9, 31.1 | 43.9, 40.8 | ours sooner: compressed, it writes about half |
+| The same: one build, s | 24.9, 25.0 | 31.5, 29.8 | ours sooner |
+| The same: work left to the job beside the update, % | 79, 78 | 88, 88 | compressing takes processor |
+| 1 ms further away: worst login, update beside a busy job, s | 0.49, 0.47 | 0.26, 0.29 | - |
+| 1 ms further away: one build, s | 17.7, 17.8 | 17.3, 17.1 | no difference |
+| 3000 operations, 125 MiB a second: worst login, the same, s | 0.91, 1.10 | 1.07, 0.26 | one sample each, no reading |
+| 100 Mbit a second: download, s | 30.3, 31.2 | 30.2, 30.2 | the network decides |
+| 100 Mbit a second: work left to the job, % | 73, 73 | 79, 79 | the same cost |
+
+- At 3000 operations the large reads gave 55 to 60 MiB a second, not the 125 of the limit, in every machine: the run is red for it. The two are alike, so they compare; the profile is slower than its name.
+- The clock of ours runs 0.2 to 0.6% fast for some minutes after a start, in the head alone: it starts 1 to 1.5 s behind, and since ADR 0282 it is led back and not stepped. No figure here moves by more than that.
+
 ## Open, and where it comes from
 
 - A whole `nh os switch` timed: never; the trial times a download and a build, not the initrd, the 300 small recipes, the signing and the switch.
 - The first login after a start, and the SFTP of `monad-folder`: no measure.
 - What an update downloads, counted again after #793.
-- The six pairs of cloud and cloud-host, on base 49fef830 and head 4b037181: asked for.
-- 4 GiB (cloud-four), a disk 1 ms away or held at 3000 operations (cloud-disk), at 300, and 100 Mbit (cloud-slow): asked for, never run.
 - The wait for the mounts after the passphrase, 1.9 s of the 8.5: cured by #845, of monados-perf-base. One pair of 5 starts each (53178929479, EPYC 9V74): passphrase to SSH 9.06 to 7.52 s, power to the end of a command 15.28 to 13.86, without the menu; the equal NixOS 12.5 to 13.0 on both sides.
 
 ## Still to measure at a provider
@@ -100,6 +137,16 @@ The data and scripts of the last two: ~/.claude/jobs/6a4a6bed/tmp/update-cost/. 
 
 - "Written at rest" and "programs at rest" of 53146641731: both depend on the uptime at which they are read, and B differs from itself by twice (monados-bench-reader).
 - The first round, 53136157064 and 53136163221: no figure, the trial stood at the passphrase.
+
+## The readings of `test:host`, `lando`, in use at rest
+
+A machine of 4 processors and 2 GiB, 180 s after the first login, nobody in. The limit: the worst of six, and 7.
+Not to be set beside the 260.1 above: that machine has 2 processors, no virtio graphics card, no sound card, and is of 0fece583. The 10 MiB are the kernel's: in reading 2 its `Slab` is 65 MiB against 55.5, and what no kind names some 6 more, while `AnonPages`, the programs', is 25 against 32, since nobody is logged in. Whether the processors or the cards ask for it is not isolated.
+
+| # | MiB | Job | The test, of 960 s |
+| --- | --- | --- | --- |
+| 1 | 270.2 | 164725068771 | 724 |
+| 2 | 268.8 | 164743058175 | 731 |
 
 ## Measures worth keeping as a benchmark of the project
 
