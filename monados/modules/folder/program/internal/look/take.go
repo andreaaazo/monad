@@ -391,6 +391,22 @@ func (look *Look) next(ctx context.Context, taking *taking) (*gift, error) {
 	return look.joined(ctx, held, taking, pick)
 }
 
+// outs is what we heed of a change that cannot come whole, as one with which a machine does not
+// evaluate: who is in by it, and who is not. Who put a device out is heard whatever else they
+// wrote.
+func (look *Look) outs(ctx context.Context, taking *taking) (*gift, error) {
+	held, err := look.read(ctx, taking.now, taking.tip)
+	if err != nil {
+		return nil, err
+	}
+	pick, _, err := look.pick(ctx, held)
+	if err != nil || pick == "" || held.Last == "" {
+		return nil, err
+	}
+
+	return look.heeds(ctx, held, taking, pick)
+}
+
 // pick is the change to take, or none when there is none, and whether it waits until its maker
 // hears who is out.
 func (look *Look) pick(
@@ -521,6 +537,22 @@ func (look *Look) take(
 		}
 		taking.side = history.Neither
 	}
+}
+
+// taken is take of all that a device gave. When that cannot come whole, who is out by it is out
+// here
+// all the same.
+func (look *Look) taken(
+	ctx context.Context,
+	taking *taking,
+) (stay []notice.Notice, came bool, err error) {
+	stay, came, err = look.take(ctx, taking, look.next)
+	if err != nil || len(stay) == 0 {
+		return stay, came, err
+	}
+	_, heard, err := look.take(ctx, taking, look.outs)
+
+	return stay, came || heard, err
 }
 
 // takes brings in what each other device gave, and says whether something came. One question of
