@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
@@ -93,20 +94,26 @@ func TestTakesEachFileOfTheFolder(t *testing.T) {
 	}
 }
 
-// TestRefusesWhatIsNoPlainFile is a link and a clone, which another device could not have.
+// TestRefusesWhatIsNoPlainFile is a link, a pipe and a clone, which another device could not
+// have.
 func TestRefusesWhatIsNoPlainFile(t *testing.T) {
 	t.Parallel()
 
 	device, kept := begin(t)
-	link := filepath.Join(device.Folder, filepath.Dir(host), "facter.json")
-	if err := os.Symlink("/etc/passwd", link); err != nil {
-		t.Fatal(err)
-	}
+	device.Link("/etc/passwd", "hosts/desk/facter.json")
 	_, err := kept.Here(t.Context())
 	if !errors.Is(err, history.ErrFile) || !strings.Contains(err.Error(), "facter.json") {
 		t.Fatalf("a link: %v", err)
 	}
 	device.Delete("hosts/desk/facter.json")
+
+	if err = syscall.Mkfifo(filepath.Join(device.Folder, "pipe"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = kept.Here(t.Context()); !errors.Is(err, history.ErrFile) {
+		t.Fatalf("a pipe: %v", err)
+	}
+	device.Delete("pipe")
 
 	device.Write("clone/file", "of another\n")
 	device.Git("init", "--quiet", "clone")
@@ -117,6 +124,51 @@ func TestRefusesWhatIsNoPlainFile(t *testing.T) {
 	}
 	device.Delete("clone")
 	here(t, kept)
+}
+
+// TestLeavesOutWhatABuildLeft is the links of Nix, which the store may no longer hold, and a
+// commit by hand that took them too.
+func TestLeavesOutWhatABuildLeft(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	before := here(t, kept)
+	left := []string{"hosts/desk/result-man", "res[u]lt *", "result"}
+	for _, link := range left {
+		device.Link("/nix/store/0-monados.iso", link)
+	}
+	for _, file := range []string{"hosts/desk/result", "result of mine"} {
+		device.Write(file, "of the owner\n")
+	}
+	tree := here(t, kept)
+	device.Git("add", "--force", "--all")
+	device.Git("commit", "--quiet", "--message", "all of it")
+	last := sign(t, kept, "the rest")
+	for _, state := range []string{tree, last} {
+		added, err := kept.Changed(t.Context(), before, state)
+		if err != nil || !slices.Equal(added, []string{"hosts/desk/result", "result of mine"}) {
+			t.Fatalf("the others are given %v: %v", added, err)
+		}
+	}
+	if found, err := kept.Left(t.Context()); err != nil || !slices.Equal(found, left) {
+		t.Fatalf("a build left %v, not %v: %v", found, left, err)
+	}
+}
+
+// TestRefusesALinkBesideTheStore is one that no build of Nix leaves.
+func TestRefusesALinkBesideTheStore(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	for _, target := range []string{"/nix/store", "/nix/storeroom/a", "../nix/store/a"} {
+		device.Link(target, "beside")
+		_, err := kept.Here(t.Context())
+		link, isLink := errors.AsType[*history.LinkError](err)
+		if !isLink || link.File != "beside" || !errors.Is(err, history.ErrFile) {
+			t.Fatalf("a link to %s: %v", target, err)
+		}
+		device.Delete("beside")
+	}
 }
 
 // TestKeepsTheWordsOfTheOwner is what they wrote by hand, on a branch too.
