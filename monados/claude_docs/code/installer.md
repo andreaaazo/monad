@@ -25,12 +25,13 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `nix.nix` | Nix with flakes and no registry |
 | `offline.nix` | the references, by `closure.nix` |
 | `choices{,-test}.nix` | what the machines of each person chose |
+| `people{,-test}.nix` | stops on a wrong person |
 | `data.nix` | what of the owner's folder is in it; one with no lock is refused |
 | `program.nix` | the installer, `/etc/installer.json`, what it must know, `/etc/installer.md`, the steps |
 | `recovery.nix` | what a repair opens the disks with, and types |
-| `reference.nix` | the machine whose system is in the ISO; no module of it |
+| `reference.nix` | the machine whose system it holds |
 | `repository.nix`, `repository-test.nix` | its copy of the repo |
-| `server.nix` | the same for a server, with an array of each kind |
+| `server.nix` | the same, a server with every array |
 | `reference.json` | their hardware, read as the `facter.json` of a host |
 | `session.nix` | `root`, logged in |
 | `squashfs.nix` | the workaround for `mksquashfs` |

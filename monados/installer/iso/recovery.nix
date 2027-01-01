@@ -10,4 +10,5 @@
     pkgs.less
     pkgs.nano
   ];
+  system.tools.nixos-install.enable = true;
 }

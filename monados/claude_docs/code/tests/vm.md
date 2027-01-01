@@ -22,6 +22,15 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`. What a ho
 - Outside Nix builds, which may lack `/dev/kvm`; `claude_docs/code/tests/limits.md` keeps
   the log; past nine tenths `slice --room` fails: cut waits.
 
+## Before a machine
+
+- `steps:check`, first in `check`: `ty` on the Python files that each driver pastes or is given, in 6 s; of the ISO
+  and the benchmarks too, which no pull request builds (ADR 0271). Python inside a Nix file: the build of its driver.
+- `steps:words`, in `verify` and in Commits: a work takes from monadOS no four words in a row that a step waits for.
+  A sign or a number ends the row: the source often makes them, and joining them gave false alarms (trial). It
+  misses a shorter row, and one wrong from its first day. One false alarm in 822 commits, the name of a case: write
+  it otherwise.
+
 ## The driver and the machines
 
 - The driver reads the console by line, so a prompt shows late: wait for
@@ -52,7 +61,7 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`. What a ho
   - no failed unit, or why; `sudo` asks the password, `/etc` read-only, the firewall, only
     SSH's port;
   - what it leaves out; on a server, its services, greeting, whole sets, mounted start partitions;
-  - with the desktop: login, keyboard, fonts, Hyprland, kitty, PipeWire;
+  - with the desktop: login, keyboard, fonts, Hyprland, kitty, portals, PipeWire;
   - AMD's `abmlevel` at 0 (ADR 0016), no new CI job (the user decided);
   - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept;
   - on a server, a build lost in a cut comes back.
