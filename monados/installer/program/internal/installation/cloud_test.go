@@ -286,6 +286,7 @@ func notOwned() map[string]unowned {
 
 func clouds(fake *programs, human *person, paths Paths) *Installation {
 	started := installer(fake, human, paths)
+	started.image.Code = ""
 	started.image.Schema = &schema.Field{Kind: schema.Group, Fields: map[string]*schema.Field{
 		"role": {Kind: schema.Variant, NotYet: []string{"server"}, Fields: map[string]*schema.Field{
 			"cloud": {Kind: schema.Group, Fields: map[string]*schema.Field{

@@ -30,6 +30,8 @@ SAYS = """machines: builtins.mapAttrs (_: machine: {
   person = machine.config.monad.nix.part.people;
   revision = machine.config.system.configurationRevision;
 }) machines"""
+ISOS = """packages: builtins.mapAttrs (_: iso: iso.drvPath)
+  (removeAttrs packages [ "cloud" ])"""
 BUILDS = "machine: machine.config.system.build.toplevel.drvPath"
 RECIPE = "package: package.drvPath"
 MAKES = """machine: let inherit (machine.config.environment) etc; in {
@@ -271,9 +273,24 @@ class FolderTest(Folder):
         self.add_person("bob")
         self.assertEqual(before, self.reads(BUILDS, ".web"))
 
+    def test_an_iso_holds_the_people_and_its_own_host_alone(self) -> None:
+        def isos() -> dict[str, str]:
+            asked = self.ask(ISOS, of="packages.x86_64-linux")
+            return dict(json.loads(asked.stdout))
+
+        self.add_host("web")
+        self.add_person("alice")
+        before = isos()
+        self.assertEqual({"iso", "iso-web"}, set(before))
+        self.add_host("attic")
+        after = isos()
+        self.assertEqual(before, {name: after[name] for name in before})
+        self.assertEqual({"iso", "iso-attic", "iso-web"}, set(after))
+        self.assertEqual(3, len(set(after.values())))
+
     def test_the_folder_gives_the_command_of_the_cloud(self) -> None:
         output = "packages.x86_64-linux"
-        self.assertEqual(["cloud"], self.reads(NAMES, of=output))
+        self.assertEqual(["cloud", "iso"], self.reads(NAMES, of=output))
         self.assertEqual(
             self.run_in(
                 MODULE,
