@@ -107,6 +107,7 @@ type declared struct {
 	Array    string   `json:"array"`
 	Metadata string   `json:"metadata"`
 	Return   string   `json:"return"`
+	Roll     string   `json:"roll"`
 	Check    job      `json:"check"`
 	Read     job      `json:"read"`
 	Scrub    job      `json:"scrub"`
@@ -138,17 +139,18 @@ type Namer func(mount, device string) (name string, size int)
 type judge func(entry, name string) string
 
 type server struct {
-	failure error
-	files   fs.FS
-	layout  *Layout
-	namer   Namer
-	aside   map[string]string
-	opened  map[string]string
-	silent  map[string]string
-	asked   *draft
-	reread  map[string]string
-	begun   beginning
-	judges  bool
+	failure  error
+	files    fs.FS
+	layout   *Layout
+	namer    Namer
+	aside    map[string]string
+	opened   map[string]string
+	silent   map[string]string
+	asked    *draft
+	reread   map[string]string
+	answered map[string]*witness
+	begun    beginning
+	judges   bool
 }
 
 // Declared reads the layout that the configuration wrote.
@@ -820,12 +822,13 @@ func clean(stats string) bool {
 
 func look(files fs.FS, namer Namer) *server {
 	machine := &server{
-		files:  files,
-		namer:  namer,
-		aside:  make(map[string]string),
-		opened: make(map[string]string),
-		silent: make(map[string]string),
-		reread: make(map[string]string),
+		files:    files,
+		namer:    namer,
+		aside:    make(map[string]string),
+		opened:   make(map[string]string),
+		silent:   make(map[string]string),
+		reread:   make(map[string]string),
+		answered: make(map[string]*witness),
 	}
 	for line := range strings.Lines(machine.value("", asideFile)) {
 		name, last, _ := strings.Cut(strings.TrimSpace(line), " ")

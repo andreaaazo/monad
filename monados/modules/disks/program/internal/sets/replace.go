@@ -68,7 +68,7 @@ func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device stri
 	if stayed := machine.stays(layout, dead, device); stayed != nil {
 		return stayed
 	}
-	if unread := host.strays(ctx, machine, parts); unread != nil {
+	if unread := host.strays(ctx, machine, held, parts); unread != nil {
 		return unread
 	}
 	taken, refusal := machine.admits(parts, "no disk can be replaced now", machine.unfilled)
