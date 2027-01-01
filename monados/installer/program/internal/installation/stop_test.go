@@ -28,7 +28,7 @@ const (
 The erase of the disks had started: what they held may be lost.
 trial is not installed. Once the cause is gone, run again: installer install trial
 It finds the files of this host in WORKING, until this machine turns off.
-Of the recovery keys, only those that the last run shows open its disks.`
+Only the passphrase and the recovery keys of the last run open its disks.`
 	leftWhole = `
 trial is installed, and starts from its disks.
 Remove the USB stick and run: reboot
@@ -40,7 +40,7 @@ hosts and your secrets, and from then on change this folder alone:
   cp --recursive --update=none <the other folder>/. /persist/monad`
 )
 
-const typedTwice = "same\n" + "same\n"
+const typedTwice = "same\n" + "same\n" + ownPassphrase + "\n" + ownPassphrase + "\n"
 
 type fault struct {
 	at    string
@@ -210,13 +210,7 @@ func TestInstallErasesTheDisksOnlyAfterTheWholeWord(t *testing.T) {
 func TestInstallNamesEveryDiskThatItErases(t *testing.T) {
 	t.Parallel()
 
-	tried := install(t, func(tried *attempt) {
-		tried.addOldDisk("DEVLINKS=/dev/disk/by-id/scsi-2\nID_PATH=pci-0000:00:17.0-ata-2.0")
-		tried.fake.answers["nix eval"] = strings.Replace(
-			tried.fake.answers["nix eval"], `["/dev/disk/by-id/nvme-Fast_1"`,
-			`["/dev/disk/by-id/nvme-Fast_1","/dev/disk/by-id/scsi-2"`, 1,
-		)
-	})
+	tried := install(t, hasTwoDisks)
 	asked := `
 Everything on these disks will be lost:
   Fast, 1.0 TB, NVMe SSD, holds partitions
@@ -526,6 +520,14 @@ func (tried *attempt) checkLeft(t *testing.T, stop *fault) {
 	if kept := statErr == nil; stop.at != "" && errors.Is(tried.failure, ErrLogKept) != kept {
 		t.Errorf("%q failed, the log is kept: %t, and Install() = %q", stop.at, kept, tried.failure)
 	}
+}
+
+func hasTwoDisks(tried *attempt) {
+	tried.addOldDisk("DEVLINKS=/dev/disk/by-id/scsi-2\nID_PATH=pci-0000:00:17.0-ata-2.0")
+	tried.replace(
+		"nix eval", `["/dev/disk/by-id/nvme-Fast_1"`,
+		`["/dev/disk/by-id/nvme-Fast_1","/dev/disk/by-id/scsi-2"`,
+	)
 }
 
 func (tried *attempt) left(stopped string) string {
