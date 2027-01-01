@@ -59,9 +59,9 @@ const (
 		"nothing for none: "
 )
 
-// standing stands for Nix: the lock that a network gives, a folder that does not evaluate but with the
+// asNix stands for Nix: the lock that a network gives, a folder that does not evaluate but with the
 // lock of a thief, and a server that lets in each key of its files.
-const standing = `case "$*" in
+const asNix = `case "$*" in
 *attrNames*) echo '["desk"]' ;;
 *lib.secrets.plan) [ ! -e PLAN.slow ] || sleep 1; cat PLAN ;;
 run*) mv PLAN.next PLAN; [ ! -e PLAN.sealed ] || cp PLAN.sealed TREE/SECRET ;;
@@ -836,7 +836,7 @@ func departs(t *testing.T, files map[string]string) *departure {
 			"while [ \"${1#--}\" != \"$1\" ]; do shift; done\nexec \"$@\"",
 		"nix-instantiate": "for last; do :; done\nprintf '%s' \"$last\"",
 		nix: strings.NewReplacer("PLAN", leaves.plan, "TREE", one.given.tree(), "SECRET", secret,
-			"KEPT", one.given.Kept).Replace(standing),
+			"KEPT", one.given.Kept).Replace(asNix),
 	} {
 		stand := trial.Stand(t, name, "../../internal/trial/testdata/stand",
 			"echo \"${0##*/} $*\" >>"+one.log+"\n"+story+"\n")
