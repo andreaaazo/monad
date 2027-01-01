@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Network: who gets an answer
 
 `clients.nix`, the part of `claude_docs/code/modules/network.md` on who the machine answers
-(ADR 0100). Its VM tests are those of this slice and of SSH (`claude_docs/code/modules/ssh.md`).
+(ADR 0100). Its VM tests: this slice's and SSH's (`claude_docs/code/modules/ssh.md`).
 
 ## How it works
 
@@ -17,7 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   card that is not wired, or whose source has only the default route. So it covers a ping and
   every port, also one opened later.
 - What it never drops: the loopback, the answers to what the machine asked, and the messages IPv6
-  needs to find a neighbour, which conntrack does not track. The console has no network at all.
+  needs to find a neighbour, which conntrack does not track. The console has no network.
 - The wired cards are the group 1 of the kernel, given by networkd to each card it configures as
   wired: a tunnel or a bridge stays in group 0.
 - With `wired` the Wi-Fi is off (`wifi.nix`): its default route would go to the main table, where
@@ -40,8 +40,9 @@ Never locked out; each line is a step of the VM test.
   one route of a network, and the other cable would be silent.
 - One cable in any card, also moved while it runs, and two cables in two networks.
 - After forged "Packet Too Big" messages about the PC of the owner itself, IPv4 and IPv6.
-- After a switch that changes the firewall, and one from `anywhere` to `wired`.
-- With the cable out: the console asks name and password as ever.
+- After a switch that changes the firewall, and one from `anywhere` to `wired`; by IPv6
+  within a second, when its routes come back (trial).
+- With the cable out: the console asks name and password.
 - With no router, so no address given: from a PC on the same cable, `ping ff02::1%<card>` shows
   the server, and `ssh <person>@<fe80 address>%<card>` enters.
 
@@ -53,11 +54,11 @@ Never locked out; each line is a step of the VM test.
 - By another wired network of the same server: the packet passes, but each answer leaves by the
   true network, to the true owner of the address, and nothing comes back to who feigns it (VM
   test). So no connection opens, and no limit of sshd counts it. Who is there may enter with their
-  own address anyway.
+  own address.
 - So a service that acts on one UDP packet, with no answer, is not protected there. None does
   today: with chrony, resolved and DHCPv6 on, `ss` shows off the loopback only TCP 22 and
   UDP 546, the DHCPv6 client. It opens when the router asks for DHCPv6, one for each card, and
-  drops what does not hold the number of its own request (`sd-dhcp6-client.c`).
+  drops what lacks the number of its own request (`sd-dhcp6-client.c`).
 
 ## Open points
 
