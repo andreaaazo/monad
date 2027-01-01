@@ -544,7 +544,8 @@ in
         [
           "' flake init --template 'github:andreaaazo/monad/stable?dir=monados'\n"
           "' flake update --flake path:.\n"
-          "' build 'path:.#iso'\n"
+          "' build --out-link ~/monados-iso 'path:.#iso'\n"
+          "`sudo dd if=$HOME/monados-iso/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync`."
           "`iso-<name of the host>` in place of `iso`"
           "`installer install <name of the host>`."
           "`installer enroll <name of the host>`, which"

@@ -123,6 +123,15 @@ func (device *Device) Holds(other *Device) {
 	}
 }
 
+// Link puts a link in the folder, whatever is where it leads.
+func (device *Device) Link(target, place string) {
+	device.tb.Helper()
+
+	if err := os.Symlink(target, filepath.Join(device.Folder, place)); err != nil {
+		device.tb.Fatal(err)
+	}
+}
+
 // Read is a file of the folder.
 func (device *Device) Read(place string) string {
 	device.tb.Helper()
