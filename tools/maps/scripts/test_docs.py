@@ -301,6 +301,45 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"jobs.propose.steps.0.if": GONE}, "does not test the entry"),
         ({"jobs.propose": GONE}, "name the job propose of monados-benchmarks"),
     ),
+    ".github/workflows/monados-compare.yml": (
+        *(
+            (edits, "monados-compare.yml runs commits that nobody reviewed")
+            for edits in (
+                {"on.workflow_run": {"workflows": ["CI"]}},
+                {"permissions.actions": "read"},
+                {"concurrency.group": "monadOS"},
+                {"concurrency.cancel-in-progress": True},
+                {"concurrency.queue": GONE},
+                {
+                    "jobs.new": {
+                        "name": "Compare",
+                        "runs-on": "ubuntu-26.04",
+                        "steps": [ANOTHER_STEP],
+                        "timeout-minutes": 5,
+                    }
+                },
+            )
+        ),
+        *(
+            (
+                {f"jobs.{job}.{path}": value},
+                f"the job {job} of monados-compare.yml is not the one",
+            )
+            for job, path, value in (
+                ("list", "env", WITH_A_KEY),
+                ("list", "steps.-1.run", "task ${{ inputs.benchmark }}"),
+                ("measure", "environment", "monad-bench"),
+                ("measure", "permissions", {"contents": "write"}),
+                ("measure", "steps.-1.with.retention-days", 1),
+                ("measure", "strategy.fail-fast", True),
+                ("table", "steps.-1.run", "true"),
+            )
+        ),
+        (
+            {"jobs.measure.steps.2.continue-on-error": True},
+            "the job measure of monados-compare.yml can hide",
+        ),
+    ),
     ".github/workflows/monados-release-token.yml": (
         (GONE, "no workflow monados-release-token.yml"),
         ({"on.push.paths.0": GONE}, "after each merge that changes"),
