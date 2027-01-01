@@ -14,6 +14,7 @@ let
   inherit (config.monad.disks) server;
 
   inherit (import ./legs.nix { inherit config lib; })
+    alone
     check
     diskName
     disks
@@ -169,10 +170,8 @@ let
     apart = "/var/lib/${results}/apart";
     notes = config.monad.disks.startNotes;
   }
-  // lib.optionalAttrs (md && !server.alone) {
-    look = "/var/lib/${results}/look.json";
-  }
-  // lib.optionalAttrs (!server.alone) {
+  // lib.optionalAttrs (md && !alone) { look = "/var/lib/${results}/look.json"; }
+  // lib.optionalAttrs (!alone) {
     resume = {
       unit = "${renewing}.service";
       result = "/var/lib/${results}/replace.json";

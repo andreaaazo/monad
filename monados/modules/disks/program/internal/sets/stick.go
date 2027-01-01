@@ -199,7 +199,7 @@ func (host *Host) marks(ctx context.Context, layout *Layout, failure error) erro
 	if unkept == nil {
 		unkept = host.keep(ctx, layout.Try, &result{
 			Full: host.Now().UTC(), Cut: time.Time{}, Mismatches: 0, Lost: false,
-			Keys: len(slots),
+			Keys: len(slots), Met: nil,
 		})
 	}
 	if unkept != nil {

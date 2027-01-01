@@ -162,8 +162,8 @@ LEAN = {
     "desktop-left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-(flatpak|geoclue|gnome-desktop|modemmanager|shader-slang"
-            "|umockdev)-[0-9]' || echo none; }"
+            " -- '-(flatpak|geoclue|gnome-desktop|man-db|modemmanager"
+            "|shader-slang|umockdev)-[0-9]' || echo none; }"
         ),
         "none",
     ),
@@ -496,11 +496,17 @@ def enter(machine: QemuMachine, host: Host) -> tuple[Read, Callable[[], None]]:
     return read, get_in
 
 
-def builds(name: str) -> str:
+def recipe(name: str, says: str) -> str:
     return (
-        "nix build --print-out-paths --expr 'derivation {"
-        f' name = "{name}"; system = "x86_64-linux"; builder = "/bin/sh";'
-        f""" args = [ "-c" "echo {name} >$out" ]; }}'"""
+        f'derivation {{ name = "{name}"; system = "x86_64-linux";'
+        f' builder = "/bin/sh"; args = [ "-c" "echo {says} >$out" ]; }}'
+    )
+
+
+def builds(name: str, *uses: str) -> str:
+    used = "".join(f" ${{{recipe(each, each)}}}" for each in uses)
+    return (
+        f"nix build --print-out-paths --expr '{recipe(name, f'{name}{used}')}'"
     )
 
 
@@ -651,6 +657,93 @@ def break_a_version(read: Read) -> list[str]:
     return wrong
 
 
+AUTO = "/nix/var/nix/gcroots/auto/asked"
+KEEPS = "/nix/var/nix/gcroots/whole"
+OLDER = "/nix/var/nix/profiles/system-0-link"
+WIDE = r"'.\{80\}'"
+REPAIR = "nix-store --verify --check-contents --repair"
+FORGET = "nix-env --profile /nix/var/nix/profiles/system --delete-generations 0"
+STARTS = "systemctl start nix-leftovers.service 2>/dev/null"
+STATE = "systemctl is-active nix-leftovers.service"
+
+
+def mend_a_version(read: Read) -> list[str]:
+    build = f"{builds('whole', 'part')} --no-link"
+    whole = read("whole", build)
+    part = read("part", f"{builds('part')} --no-link")
+
+    def after(*commands: str) -> str:
+        begins = (
+            "systemctl stop nix-leftovers",
+            "rm --recursive --force /run/nix-leftovers /nix/var/nix/flushed",
+        )
+        done = "; ".join((*begins, *commands, STARTS, STATE))
+        return f"{ROOT} sh -c '{done}'"
+
+    def without(path: str) -> str:
+        return (
+            f"{WRITABLE},rw /nix/store; rm --force {path};"
+            f" {WRITABLE},ro /nix/store"
+        )
+
+    told = (
+        f"{ROOT} journalctl --unit=nix-leftovers.service --lines=20"
+        " --output=cat | tac | sed '/^nothing is deleted/q'"
+    )
+
+    def says(line: str) -> str:
+        return f"{told} | grep --count --line-regexp '{line}'"
+
+    return compare(
+        read,
+        {
+            "rooted": (after(f"{BACK} {whole} {KEEPS}"), "active"),
+            "with-no-part": (after(without(part)), "failed"),
+            "names-the-part": (says(KEEPS), "1"),
+            "sent-again": (build, whole),
+            "repaired": (after(f"{REPAIR} 2>/dev/null"), "active"),
+            "with-the-part-back": (f"cat {part}", "part"),
+            "with-no-whole": (after(without(whole)), "failed"),
+            "names-the-whole": (says(KEEPS), "1"),
+            "whole-sent-again": (build, whole),
+            "with-the-whole-back": (after(), "active"),
+            "with-a-root-of-nothing": (after(f"{GONE} {AUTO}"), "active"),
+            "with-an-older-version-lost": (after(f"{GONE} {OLDER}"), "failed"),
+            "names-the-older": (says(OLDER), "1"),
+            "wider-than-a-terminal": (
+                f"{told} | grep --invert-match https | grep --count {WIDE}",
+                "0",
+            ),
+            "with-the-older-given-up": (
+                after(f"{FORGET} 2>/dev/null"),
+                "active",
+            ),
+            "weekly-cleanup": (WEEKLY, "0"),
+            "with-no-database": (
+                after(
+                    f"cp --archive {DATABASE} {DATABASE}-kept",
+                    f"rm --force {DATABASE}/db.sqlite-*",
+                    "dd if=/dev/urandom bs=4096 seek=1 count=40 conv=notrunc"
+                    f" of={DATABASE}/db.sqlite status=none",
+                ),
+                "failed",
+            ),
+            "names-the-database": (
+                says(".*the database of Nix does not read"),
+                "1",
+            ),
+            "with-the-database-back": (
+                after(
+                    f"rm --recursive {DATABASE}",
+                    f"mv {DATABASE}-kept {DATABASE}",
+                    f"rm {KEEPS}",
+                ),
+                "active",
+            ),
+        },
+    )
+
+
 def cut_a_server(
     read: Read, get_in: Callable[[], None], host: Host
 ) -> list[str]:
@@ -660,6 +753,7 @@ def cut_a_server(
         *cut_an_update(read, get_in, host),
         *lose_the_data(read, host),
         *break_a_version(read),
+        *mend_a_version(read),
     ]
 
 
