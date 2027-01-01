@@ -7,6 +7,8 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from typed import at_login
+
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
@@ -20,6 +22,7 @@ QUIET = (
     " -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
 )
 SWITCH = "/run/booted-system{}/bin/switch-to-configuration test 2>&1"
+OTHER_RECORDS = "ls /var/log/btmp || ls /var/log/wtmp"
 CABLES = {"eth1": "virtio-net-pci.1", "eth3": "second"}
 HELD = 200
 HELD_BY_ONE = 4
@@ -219,6 +222,35 @@ def expect_on_the_screen(
     server.succeed("ip link delete dummy0")
     cards = [f"network-eth{card}.issue" for card in range(4)]
     expect("written for the screen", written, ["identity.issue", *cards])
+
+
+def last_login(clients: Clients, source: str, address: str) -> list[str]:
+    account = f"{clients.person}@{address}"
+    way = f"{QUIET} -i /etc/key -b {source} {account}"
+    said = clients.machine.succeed(at_login("ssh", way, "/run/heard"))
+    return re.findall(r"Last login: .* from (\S+)", said)
+
+
+def expect_one_record_of_who_enters(
+    server: QemuMachine, clients: Clients, address: str
+) -> tuple[str, str]:
+    first, second = clients.near[0], clients.holder
+    last_login(clients, first, address)
+    printed_by_ssh(clients.machine, first, f"nobody-here@{address}")
+    server.fail(OTHER_RECORDS)
+    server.succeed("journalctl --sync")
+    server.shutdown()
+    server.start()
+    server.wait_for_unit("multi-user.target", timeout=WAIT)
+    here = addresses_of(server)
+    expect("the last login", last_login(clients, second, here[0]), [first])
+    expect("the next", last_login(clients, first, here[0]), [second])
+    for said in ("Invalid user nobody-here", "Accepted publickey for"):
+        server.succeed(
+            f"journalctl --boot=-1 --quiet --grep '{said}.* from {first}'"
+        )
+    server.fail(OTHER_RECORDS)
+    return here
 
 
 def addresses_of(server: QemuMachine, card: str = "eth1") -> tuple[str, str]:
@@ -556,6 +588,7 @@ def main(server: QemuMachine, clients: Clients) -> None:
     here = addresses_of(server)
     expect_the_same_machine(server, other, here[0], identity)
     expect_on_the_screen(server, here, identity)
+    here = expect_one_record_of_who_enters(server, clients, here[0])
 
     expect_only_the_cables(server, clients, here)
     expect_nothing_back_to_a_liar(server, clients)

@@ -5,6 +5,7 @@
 {
   imports = [
     ./identity.nix
+    ./last-login.nix
     ./limits.nix
     ./login.nix
     ./options.nix

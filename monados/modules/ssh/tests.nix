@@ -8,6 +8,7 @@
   evaluate,
   lib,
   machine,
+  onEachRole,
   serverHost,
   ...
 }:
@@ -214,6 +215,30 @@ in
       ends = true;
       elsewhere = [ "issue" ];
     };
+  };
+
+  testLeavesTheLastLoginToSsh = {
+    expr = onEachRole (
+      { security, systemd, ... }: {
+        console = security.pam.services.login.lastlog.enable;
+        takesItAway = systemd.services ? lastlog2-import;
+      }
+    );
+    expected =
+      let
+        left = {
+          console = false;
+          takesItAway = false;
+        };
+      in
+      {
+        cloud = left;
+        server = left;
+        workstation = {
+          console = true;
+          takesItAway = true;
+        };
+      };
   };
 
   testLetsInThePersonOfTheHostAlone =
