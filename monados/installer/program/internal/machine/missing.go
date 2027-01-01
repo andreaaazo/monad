@@ -90,16 +90,7 @@ func (known *pieces) add(said answer) {
 }
 
 func (member *Member) name() string {
-	kind := "RAID"
-	switch member.Format {
-	case partOfBtrfs:
-		kind = partOfBtrfs
-	case partOfPool:
-		kind = "ZFS"
-	case volumeOfLVM:
-		kind = "LVM"
-	default:
-	}
+	kind := kindOfSet(member.Format)
 	if member.Title == "" {
 		return kind
 	}
