@@ -559,13 +559,9 @@ in
             aligns = lib.filter (lib.hasPrefix "monad-boot-align") (
               lib.attrNames systemd.services
             );
-            greets =
-              lib.concatMap
-                (service: ours (lib.attrNames security.pam.services.${service}.rules.session))
-                [
-                  "login"
-                  "sshd"
-                ];
+            greets = lib.concatMap (service: ours (lib.attrNames service.rules.session)) (
+              lib.attrValues security.pam.services
+            );
             tells = ours (lib.attrNames system.activationScripts);
           }
         )
