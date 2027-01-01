@@ -21,7 +21,7 @@ of the flake, and hold no logic.
 | `benchmarks.nix` | `legacyPackages.<system>.benchmark-<name>`, one for each benchmark |
 | `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0158) |
 | `lib.nix` | the option `flake.lib`: flake-parts merges no output it does not declare |
-| `secrets.nix` | `lib.secrets.plan`, who owns, enters and leaves each secret |
+| `secrets.nix` | `secretsOf`: the app `secrets`, and `lib.secrets.plan`, who reads each |
 | `tests.nix` | `lib.tests`, `lib.evaluated`, `test-disk-readable`, `test-disks-{arrays,cards,greeting}`, `test-monad-{disks,guard}`, `test-installer-{shapes,steps}`, `test-limited`, `test-python`, `test-scrub-cancel`, `test-seal`, `test-secrets-key`, `test-sizes`, `test-ssh-key`, `test-users-password`, `monad-disks`, `monad-guard`, the unit tests |
 
 ## One list of modules
@@ -41,16 +41,15 @@ of the flake, and hold no logic.
 
 - `lib.machines <folder>` gives the `nixosConfigurations` of the folder of an owner, whose
   `flake.nix` is `template/flake.nix` (ADR 0194), and of this repo: one function. One-way:
-  others write that line and paths.
-- It gives `lib.inMemory.<person>` too (`claude_docs/code/installer/memory.md`), and in `packages.x86_64-linux` `iso`,
-  `iso-<host>` and `cloud`: its
-  `flake.lock` pins the command and what it builds. Rejected: `--inputs-from path:. monad#cloud`, with no
-  lock (trial).
+  others write that line and paths, with `./.` or `self`.
+- It gives `lib.inMemory.<person>` too (`claude_docs/code/installer/memory.md`), `lib.secrets`, the app `secrets`, and
+  the packages `iso`, `iso-<host>` and `cloud`: its
+  `flake.lock` pins them. Rejected: `--inputs-from`, with no lock (trial).
 - `scripts/test_folder.py` starts a folder by `nix flake init` and reads it. The
   template has no `flake.lock`: a folder starts from the newest release, and Renovate skips it (its `nix/extract.ts`, 44.257.9).
-- Every directory of `hosts/` and `people/` is a host or a person, with no line here: a discovery by
-  folder is its point (principle 6). One of the two missing counts as empty, as in a new
-  folder. The other discovery: `secrets.nix`, every `*.sops.json` of monados.
+- Every directory of `hosts/` and `people/` is a host or a person, with no line here: discovery by
+  folder is the point (principle 6). One of the two missing counts as empty, as in a new
+  folder. The other: `secrets.nix`, every `*.sops.json`.
 - `mkHost` builds each from `nixosModules.default`, every person
   (`claude_docs/code/people.md`) and two data modules. The first is
   `hosts/<name>/host.nix` as `monad.host`, with that path as `_file`, so an error names it. The second sets

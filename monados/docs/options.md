@@ -2365,7 +2365,7 @@ null or (list of string)
 
 
 
-Files that this machine is built from, by their place in the folder of its owner\. ` /etc/monad ` holds them at the same place, as they are, to update the machine from there when that folder is lost\. Every user of the machine reads them: name no secret, and nothing of another machine\.
+Files that this machine is built from, by their place in the folder of its owner\. ` /etc/monad ` holds them at the same place, as they are, to update the machine from there when that folder is lost\. Every user of the machine reads them: name no secret in clear, and nothing of another machine\.
 
 
 
@@ -2938,7 +2938,7 @@ true
 
 
 
-Whether to enable the secrets of the repo, encrypted with sops, which this machine decrypts with its own age key\.
+Whether to enable the secrets of the people in the folder of the owner, encrypted with sops, which this machine decrypts with its own age key\.
 
 
 
@@ -3034,7 +3034,7 @@ attribute set of (submodule)
 
 
 
-The file of the repo, encrypted with sops as JSON, that holds the value under its name\. It lies in the folder of a person in ` people/ `, whose ` owner.pub ` says who owns it\.
+The file, encrypted with sops as JSON, that holds the value under its name\. It lies in the folder of a person in ` people/ `, whose ` owner.pub ` says who owns it\.
 
 
 
