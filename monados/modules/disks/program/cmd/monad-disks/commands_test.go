@@ -9,7 +9,9 @@ import (
 	"context"
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strconv"
 	"strings"
 	"syscall"
@@ -107,6 +109,33 @@ func TestAReadSaysNothingUnlessItFails(t *testing.T) {
 	}
 	if _, runErr := quiet(shut)(t.Context(), "", "false"); !errors.Is(runErr, os.ErrClosed) {
 		t.Errorf("quiet() = %v, want the write that failed", runErr)
+	}
+}
+
+func TestAReadHidesWhatACommandSaysOnlyWhenItsStatusIsAnAnswer(t *testing.T) {
+	t.Parallel()
+
+	for exit, want := range map[string]string{
+		"2": "", "1": "monad-disks: sh -c echo said >&2; exit 1\nsaid\n",
+	} {
+		output := &strings.Builder{}
+		_, runErr := quiet(output, 2)(t.Context(), "", "sh", "-c", "echo said >&2; exit "+exit)
+		ended := &exec.ExitError{}
+		if output.String() != want || !errors.As(runErr, &ended) ||
+			strconv.Itoa(ended.ExitCode()) != exit {
+			t.Errorf("quiet() = %v and says %q, want exit %s and %q", runErr, output, exit, want)
+		}
+	}
+}
+
+func TestTheProgramLacksNoPartOfItsServer(t *testing.T) {
+	t.Parallel()
+
+	host := reflect.ValueOf(thisServer()).Elem()
+	for place := range host.NumField() {
+		if host.Field(place).IsNil() {
+			t.Errorf("the server has no %s", host.Type().Field(place).Name)
+		}
 	}
 }
 

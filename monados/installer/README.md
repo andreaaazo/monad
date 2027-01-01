@@ -975,8 +975,13 @@ start: type it. If it stops before it asks, pull the stick out, and start it aga
 2. On the server, find its name with `ls /dev/disk/by-id/usb-*`, the one that does not end with
    `-part` and a number, and run `sudo monad-disks stick <name>`, with the recovery passphrase at
    hand.
-3. Leave the new stick there, and restart once near the screen of the server: it asks nothing.
-4. Destroy the old stick: it still opens the disks of the server. So does one that was lost.
+3. Last, it shows how many older keys still open the server. Type `close`, above all when the old
+   stick was lost. **No way back**: no older stick, nor a copy of one, opens the disks in use any
+   more, and only the new one and the recovery passphrase do. If you did not type it, run the same
+   command again.
+4. Leave the new stick there, and restart once near the screen of the server: it asks nothing.
+5. Destroy the old stick: it may still open a spare disk, and one that was out of the server when you
+   typed `close`. If you never typed it, it opens them all.
 
 ## A Server Is Stolen, or Someone Got Into It
 

@@ -2,10 +2,11 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Names and fixtures are the specification.
+//nolint:funlen,goconst,godoclint,maintidx // Names and fixtures are the specification.
 package main
 
 import (
+	"fmt"
 	"io/fs"
 	"slices"
 	"strings"
@@ -15,8 +16,11 @@ import (
 
 const (
 	eachMonth = ", and " + tryUnit + " tries it each month"
-	opened1   = "it opened the system on "
-	stickGap  = "it is not plugged in, or does not read: a start asks for the recovery " +
+	moreKeys  = " keys open it, and this stick and the recovery passphrase need two: sudo " +
+		"monad-disks stick with the name of this stick, one of /dev/disk/by-id/usb-*, says " +
+		"whether the others are older ones, and closes those once you type it"
+	opened1  = "it opened the system on "
+	stickGap = "it is not plugged in, or does not read: a start asks for the recovery " +
 		"passphrase on the screen of the server. Put it back, or make a new one, as " +
 		"monad-disks --help says"
 	tryNow    = ": run sudo systemctl start --no-block " + tryUnit
@@ -51,6 +55,26 @@ func TestStatusSaysWhetherTheKeyStickOpensTheSystem(t *testing.T) {
 			"whole\n  " + opened1 + "2027-02-01" + old + tryNow, 3,
 		},
 		"never": {"", "", "whole\n  no try of its key yet" + tryNow, 3},
+		"lately, and with it the passphrase alone": {
+			`{"full": "2026-12-01T12:00:00Z", "keys": 2}`, "",
+			"whole\n  " + opened1 + "2026-12-01" + eachMonth, 0,
+		},
+		"lately, as an older one": {
+			`{"full": "2026-12-01T12:00:00Z", "keys": 3}`, "",
+			"whole\n  " + opened1 + "2026-12-01" + eachMonth + "\n  3" + moreKeys, 0,
+		},
+		"too long ago, as two older ones": {
+			`{"full": "2026-11-19T11:59:00Z", "keys": 4}`, "",
+			"whole\n  " + opened1 + "2026-11-19" + old + tryNow + "\n  4" + moreKeys, 3,
+		},
+		"no more, but older ones may": {
+			`{"full": "2026-12-01T12:00:00Z", "cut": "2026-12-20T12:00:00Z", "keys": 3}`, "",
+			stickDead("2026-12-20"), 1,
+		},
+		"but is gone, and older ones open it": {
+			`{"full": "2026-12-01T12:00:00Z", "keys": 3}`, erased,
+			"not whole\n  " + stickGap, 1,
+		},
 		"no more": {
 			`{"full": "2026-12-01T12:00:00Z", "cut": "2026-12-20T12:00:00Z"}`, "",
 			stickDead("2026-12-20"), 1,
@@ -112,7 +136,16 @@ func TestTryStickKeepsWhetherItOpensTheSystem(t *testing.T) {
 	}{
 		"it does, whatever has the turn": {
 			func(test *trial) { test.holder = holder }, "",
-			append([]string{unitTry}, keptTry()...), 0,
+			append([]string{unitTry}, keptTry(2)...), 0,
+		},
+		"it does, as an older one": {
+			func(test *trial) { test.slots[0] = "older" }, "",
+			append([]string{unitTry}, keptTry(3)...), 0,
+		},
+		"it does, and how many do is not known": {
+			func(test *trial) { test.fails = dumpsKeys }, unlearned,
+			[]string{unitTry, dumpsKeys},
+			70,
 		},
 		"it does not": {
 			func(test *trial) { test.fails = unitTry }, "monad-disks: a step failed\n",
@@ -133,17 +166,19 @@ func TestTryStickKeepsWhetherItOpensTheSystem(t *testing.T) {
 			"monad-disks: read the kernel: read " + plugged + ": is a directory\n", nil, 70,
 		},
 		"it does, and nothing can be kept": {
-			func(test *trial) { test.fails = keptTry()[0] },
-			"monad-disks: the stick opens the system, but monad-disks status does not know it: " +
-				"a step failed\n",
-			[]string{unitTry, keptTry()[0]},
+			func(test *trial) { test.fails = keptTry(2)[1] }, unlearned,
+			append([]string{unitTry}, keptTry(2)[:2]...),
 			70,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			tried := &trial{asked: "try-stick", layout: declared, changed: make(map[string]string)}
+			tried := &trial{
+				asked: "try-stick", layout: declared, changed: make(map[string]string),
+				prints: map[string]string{readStick: "key"},
+				slots:  map[int]string{1: "typed", 2: "key"},
+			}
 			test.change(tried)
 			code, text, seen := attempt(t, tried)
 			if code != test.code || text != test.text || !slices.Equal(seen, test.want) {
@@ -159,10 +194,25 @@ func TestStickSaysWhenStatusDoesNotLearnOfIt(t *testing.T) {
 
 	for _, uevent := range []string{"", "PARTN=1\nPARTUUID=5d4b"} {
 		made := blankStick()
-		made.changed["sys/class/block/sdg1/uevent"], made.fails = uevent, keptTry()[0]
-		if code, text, _ := attempt(t, made); code != 70 || text != unlearned {
-			t.Errorf("run() = %d, %q, want 70, %q", code, text, unlearned)
+		made.changed["sys/class/block/sdg1/uevent"], made.fails = uevent, keptTry(3)[1]
+		if uevent != "" {
+			made.slots[4] = "key"
 		}
+		code, text, _ := attempt(t, made)
+		if code != 70 || text != unlearned || made.slots[0] != "older" {
+			t.Errorf("run() = %d, %q, %v, want 70, %q", code, text, made.slots, unlearned)
+		}
+	}
+}
+
+func TestStickSaysWhenStatusDoesNotLearnThatTheOlderKeysAreClosed(t *testing.T) {
+	t.Parallel()
+
+	made := olderStick()
+	made.fails = keptTry(2)[1]
+	code, text, _ := attempt(t, made)
+	if code != 70 || text != unlearned || len(made.slots) != 2 {
+		t.Errorf("run() = %d, %q, and leaves %v, want 70, %q", code, text, made.slots, unlearned)
 	}
 }
 
@@ -180,8 +230,10 @@ func deadTry() []string {
 	return writes(`{"full":"2026-12-01T12:00:00Z","cut":"2026-12-24T12:00:00Z"}`, tryFile)
 }
 
-func keptTry() []string {
-	return writes(`{"full":"2026-12-24T12:00:00Z"}`, tryFile)
+func keptTry(keys int) []string {
+	kept := fmt.Sprintf(`{"full":"2026-12-24T12:00:00Z","keys":%d}`, keys)
+
+	return append([]string{dumpsKeys}, writes(kept, tryFile)...)
 }
 
 func stickDead(date string) string {
