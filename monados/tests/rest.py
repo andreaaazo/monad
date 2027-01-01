@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 LEAST = 2048
-LIMIT = 267
+LIMIT = 277
 SETTLES = 180
 SPARE = 20
 PAGE = 4

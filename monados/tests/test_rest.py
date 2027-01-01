@@ -43,7 +43,7 @@ SAID = f"""{MEMORY}{SPARE}programs:
 USED = (2007652 - 1736704 - 4 * 1117) / 1024
 BEFORE = SAID.replace("1736704", "1709670")
 TOLD = (
-    "at rest {} MiB of memory are in use, 267 at most. In MiB, by kind:"
+    "at rest {} MiB of memory are in use, 277 at most. In MiB, by kind:"
     " AnonPages 32, Shmem 7, Slab 56, PageTables 3, KernelStack 2, Percpu 1;"
     " the largest programs: chronyd 37, systemd-journal 11, systemd-resolve 9,"
     " systemd 7, (sd-pam) of one 5."
