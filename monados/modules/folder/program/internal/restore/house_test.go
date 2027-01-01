@@ -107,11 +107,16 @@ func (stick *stick) seals(folder, name string, words ...string) {
 	}
 }
 
-func (stick *stick) take(folder string) (string, error) {
-	said, err := restore.Take(stick.tb.Context(), &restore.Settings{
-		Age: stick.age, Folder: folder, From: stick.folder, Git: "git",
+// asks is what a restore into a folder is given.
+func (stick *stick) asks(folder string) *restore.Settings {
+	return &restore.Settings{
+		Age: stick.age, Agent: "none", Folder: folder, From: stick.folder, Git: "git",
 		Keygen: "ssh-keygen",
-	})
+	}
+}
+
+func (stick *stick) take(folder string) (string, error) {
+	said, err := restore.Take(stick.tb.Context(), stick.asks(folder))
 
 	return strings.Join(said, "\n"), err
 }

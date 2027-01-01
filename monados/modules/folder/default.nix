@@ -10,6 +10,7 @@
     ./look.nix
     ./meet.nix
     ./options.nix
+    ./server.nix
     ./stick.nix
     ./terminal.nix
     ./tunnel-key.nix

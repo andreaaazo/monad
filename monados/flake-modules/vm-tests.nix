@@ -110,6 +110,7 @@
           disks-stick = slice ../modules/disks/vm-test/stick.nix;
           disks-true-keys = slice ../modules/disks/vm-test/true-keys.nix;
           folder = slice ../modules/folder/vm-test/machines.nix;
+          folder-carry = slice ../modules/folder/vm-test/carry.nix;
           folder-let-in = slice ../modules/folder/vm-test/let-in.nix;
           folder-meet = slice ../modules/folder/vm-test/meet.nix;
           folder-stick = slice ../modules/folder/vm-test/stick.nix;
