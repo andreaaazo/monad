@@ -66,6 +66,7 @@ in
 
       services.chrony = {
         enableNTS = lib.mkForce false;
+        extraConfig = lib.mkForce "rtcsync";
         servers = lib.mkForce [ clock ];
       };
 
