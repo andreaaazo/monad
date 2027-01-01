@@ -97,29 +97,24 @@ def expect_a_site_to_see(
 
 
 def expect_the_wifi_to_hide(server: QemuMachine) -> None:
+    hidden = f"{KERNEL}/wlan*/use_tempaddr"
+    join = "iwctl --passphrase correct-horse station wlan0 connect cafe"
+    held = "ip -6 -oneline address show dev wlan0 scope link"
     server.succeed(
         f"echo 0 >{KERNEL}/default/use_tempaddr",
         "modprobe mac80211_hwsim radios=2",
     )
-    server.wait_until_succeeds(
-        f"test $(grep --line-regexp 2 {KERNEL}/wlan*/use_tempaddr | wc --lines)"
-        " -eq 2",
-        timeout=WAIT,
-    )
-    shown = server.succeed("basename --multiple /sys/class/net/wlan*")
-    near, station = shown.split()
-    server.succeed(
-        f"iwctl device {near} set-property Mode ap",
-        f"iwctl ap {near} start cafe correct-horse",
-    )
-    server.wait_until_succeeds(
-        f"iwctl station {station} scan; sleep 2; iwctl --passphrase"
-        f" correct-horse station {station} connect cafe",
-        timeout=WAIT,
-    )
-    held = f"ip -6 -oneline address show dev {station} scope link"
-    server.wait_until_succeeds(f"{held} | grep fe80", timeout=WAIT)
-    server.fail(f"{held} | grep --invert-match stable-privacy")
+    for ready in (
+        f"test $(grep --line-regexp 2 {hidden} | wc --lines) -eq 2",
+        "iwctl device wlan1 set-property Mode ap",
+        "iwctl ap wlan1 start cafe correct-horse",
+        f"iwctl station wlan0 scan; sleep 2; {join}",
+        f"{held} | grep fe80",
+    ):
+        server.wait_until_succeeds(ready, timeout=WAIT)
+    lines = server.succeed(held).splitlines()
+    found = ["stable-privacy" in line for line in lines]
+    expect("the one link-local address, drawn and not a MAC", found, [True])
 
 
 def main(

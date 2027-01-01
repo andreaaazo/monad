@@ -54,6 +54,9 @@ in
         wifi = "saving";
       };
 
+      networking.wireless.iwd.settings.DriverQuirks.DefaultInterface =
+        "mac80211_hwsim";
+
       services.chrony.enable = lib.mkForce false;
 
       specialisation.pc.configuration.monad.network.clients = "anywhere";
