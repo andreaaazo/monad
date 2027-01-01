@@ -8,10 +8,15 @@ source "${BASH_SOURCE[0]%/*}/frame.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/folder.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/pinned.bash" || exit 69
 
+device=''
 draft=''
+key=''
 mark=''
 older=()
+opens=''
+partition=''
 stick=''
+sum=''
 
 cleanup() {
   local file
@@ -30,17 +35,20 @@ usage() {
 Usage: nix run path:.#copy -- [-h | --help] STICK
 
 Copy the folder of your machines, whole, into one file on a USB stick that you
-keep away from this PC: machines-DATE.age, encrypted with a passphrase. With it
-another PC goes on from where this one was. Run it in that folder, the one with
-flake.nix. STICK is the folder where the stick is mounted: a place on the disk of
-this PC that holds that folder or the system, or in its memory, is refused.
+keep away from this PC: machines-DATE.age. With it another PC goes on from where
+this one was. Run it in that folder, the one with flake.nix. STICK is the folder
+where the stick is mounted: a place on the disk of this PC that holds that folder
+or the system, or in its memory, is refused.
 
-The passphrase is asked twice, then once more to open the copy, read back from
-the stick, and compare it with the folder. Left empty, one is made and shown: write it down, since nothing
-recovers it.
+The first copy gives the stick a key of its own, machines.key.age, and asks the
+passphrase that guards it: twice, then once more to open it, read back from the
+stick. Left empty, one is made and shown: write it down, since nothing recovers
+it. The folder keeps the public half, in devices/, so each later copy asks
+nothing, and needs no terminal: it is encrypted for that key, then read back from
+the stick, opened and compared with the folder.
 
-A private key in that folder is refused: with the passphrase of the copy, whoever
-finds the stick must not enter a machine or read a secret.
+A private key in that folder is refused: with the passphrase of the stick,
+whoever finds it must not enter a machine or read a secret.
 
 The file copied then keeps, in the folder, what it held: once hosts/, people/ or
 flake.nix are others, each command on its machines says that they changed after
@@ -50,10 +58,12 @@ Options:
   -h, --help  Show this help and exit.
 
 Exit status: 0 when the copy is whole on the stick, 65 when the folder holds a
-key, does not evaluate, or is not what the copy gives back, 66 when the current
-folder is not yours or cannot be read, 69 when findmnt does not tell where STICK
-is, 73 when STICK is not on a stick, or STICK or the folder cannot be written. A
-copy that is not whole is taken away, and the ones from before stay.
+key, does not evaluate, or is not what the copy gives back, or the passphrase
+does not open the key of the stick, 66 when the current folder is not yours or
+cannot be read, or does not know the stick and no terminal can ask, 69 when
+findmnt or lsblk does not tell what STICK is, 73 when STICK is not on a stick, or
+STICK or the folder cannot be written. A copy that is not whole is taken away,
+and the ones from before stay.
 EOF
 }
 
@@ -115,6 +125,109 @@ find_stick() {
   if [[ ${disks[0]} != /dev/* || ${disks[0]} == "${disks[1]}" || ${disks[0]} == "${disks[2]}" ]]; then
     die "${EX_CANTCREAT}" "this place is on a disk of this PC, or in its memory: mount the stick, and name the folder where it is, not ${named}"
   fi
+  partition=${disks[0]}
+}
+
+name_stick() {
+  local uuid
+  uuid=$(lsblk --noheadings --nodeps --output UUID "${partition}") \
+    || die "${EX_UNAVAILABLE}" "lsblk, of util-linux, does not tell the name of: ${partition}"
+
+  [[ ${uuid} =~ ^[0-9A-Za-z-]+$ ]] \
+    || die "${EX_UNAVAILABLE}" "lsblk, of util-linux, finds no UUID on: ${partition}"
+
+  device=devices/stick-${uuid,,}.json
+  key=${stick}/machines.key.age
+}
+
+settle() {
+  "${coreutils}/sync" --file-system -- "${1}" \
+    || die "${EX_CANTCREAT}" "it did not reach the stick: ${1}"
+  "${coreutils}/dd" if="${1}" iflag=nocache count=0 status=none \
+    || die "${EX_CANTCREAT}" "it cannot be read back from the stick: ${1}"
+}
+
+put() {
+  local -r from=${1}
+  local -r to=${2}
+
+  mv --force --no-target-directory -- "${from}" "${to}" \
+    || die "${EX_CANTCREAT}" "cannot write: ${to}"
+  "${coreutils}/sync" --file-system -- "${to}" \
+    || die "${EX_CANTCREAT}" "it may not have reached the stick: ${to}"
+}
+
+draft_on_stick() {
+  draft=$(mktemp -- "${stick}/.machines.XXXXXXXXXX") \
+    || die "${EX_CANTCREAT}" "the stick cannot be written: ${stick}"
+}
+
+read_sum() {
+  sum=$("${coreutils}/sha256sum" <"${key}") \
+    || die "${EX_CANTCREAT}" "the key of the stick cannot be read: ${key}"
+  sum=${sum%% *}
+}
+
+find_known() {
+  [[ -e ${device} ]] || return 0
+
+  local said
+  said=$("${jq}" --raw-output '.version, .opens, .key' "${device}") \
+    || die "${EX_DATAERR}" "the file of the stick does not read: ${device}"
+
+  local -a fields
+  mapfile -t fields <<<"${said}"
+  [[ ${fields[0]} == 1 ]] \
+    || die "${EX_DATAERR}" "a newer monad wrote ${device}: update this folder first"
+
+  if [[ -e ${key} ]]; then
+    read_sum
+    if [[ ${sum} == "${fields[2]}" ]]; then
+      opens=${fields[1]}
+    fi
+  fi
+}
+
+introduce_stick() {
+  { : </dev/tty; } 2>/dev/null \
+    || die "${EX_NOINPUT}" 'this folder does not know the key of this stick, and no terminal can ask its passphrase here. Copy once in a terminal: nix run path:.#copy -- STICK'
+
+  local identity
+
+  if [[ -e ${key} ]]; then
+    printf 'This folder does not know the key of this stick. Type its passphrase.\n' >&2
+    identity=$("${age}/age" --decrypt -- "${key}") \
+      || die "${EX_DATAERR}" "the passphrase does not open ${key}, or the stick did not keep it. To give the stick another key, delete that file: then nothing opens the copies made before"
+  else
+    identity=$("${age}/age-keygen" -pq 2>/dev/null) \
+      || die "${EX_SOFTWARE}" 'age-keygen makes no key'
+
+    draft_on_stick
+    printf 'This stick gets a key of its own. Choose the passphrase that guards it.\n' >&2
+    printf '%s\n' "${identity}" \
+      | "${age}/age" --encrypt --passphrase --output "${draft}" \
+      || die "${EX_DATAERR}" 'the stick gets no key: the lines above say why'
+    settle "${draft}"
+
+    printf 'Now the passphrase once more, to open the key as the stick keeps it.\n' >&2
+    "${age}/age" --decrypt -- "${draft}" >/dev/null \
+      || die "${EX_DATAERR}" 'the stick gets no key: the passphrase does not open it, or the stick did not keep it'
+    put "${draft}" "${key}"
+  fi
+
+  opens=$(printf '%s\n' "${identity}" | "${age}/age-keygen" -y) \
+    || die "${EX_DATAERR}" "it holds no key of age: ${key}"
+}
+
+keep_stick() {
+  read_sum
+  {
+    mkdir --parents -- devices \
+      && mark=$(mktemp -- devices/.stick.XXXXXXXXXX) \
+      && printf '%s\n' "${opens}" "${sum}" \
+      | "${jq}" --raw-input --slurp 'split("\n") | {version: 1, opens: .[0], key: .[1]}' >"${mark}" \
+      && mv --force --no-target-directory -- "${mark}" "${device}"
+  } || die "${EX_CANTCREAT}" "this folder cannot keep the public half of the key: ${device}"
 }
 
 find_older() {
@@ -122,6 +235,7 @@ find_older() {
   local file
 
   set +o noglob
+  rm --force -- "${stick}"/.machines.??????????
   for file in "${stick}"/machines-*.age; do
     if [[ -e ${file} && ${file} != "${copy}" ]]; then
       older+=("${file}")
@@ -137,13 +251,8 @@ main() {
     die "${EX_CANTCREAT}" "this folder cannot be written, and it keeps what the last copy held: ${PWD}"
   fi
   find_stick
-  readonly stick
-
-  local copy
-  printf -v copy '%s/machines-%(%F)T.age' "${stick}" -1
-  readonly copy
-  find_older "${copy}"
-  readonly older
+  name_stick
+  readonly device key partition stick
 
   unset TAR_OPTIONS
 
@@ -151,38 +260,50 @@ main() {
   use_pinned 'nix^out' "${tools}"
   local -r nix=${pinned}/bin/nix
   use_pinned 'age' "${tools}"
-  local -r age=${pinned}/bin/age
+  readonly age=${pinned}/bin
   use_pinned 'coreutils' "${tools}"
-  local -r coreutils=${pinned}/bin
+  readonly coreutils=${pinned}/bin
   use_pinned 'gnutar' "${tools}"
   local -r tar=${pinned}/bin/tar
+  use_pinned 'jq^bin' "${tools}"
+  readonly jq=${pinned}/bin/jq
+
+  local copy
+  printf -v copy '%s/machines-%(%F)T.age' "${stick}" -1
+  readonly copy
 
   local state
   state=$("${nix}" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file 'path:.#lib.copy.state') \
     || die "${EX_DATAERR}" 'this folder does not evaluate: nix says why above'
   readonly state
 
-  draft=$(mktemp -- "${stick}/.machines.XXXXXXXXXX") \
-    || die "${EX_CANTCREAT}" "the stick cannot be written: ${stick}"
+  find_known
+  if [[ -z ${opens} ]]; then
+    introduce_stick
+    keep_stick
+  fi
+  readonly opens
 
+  find_older "${copy}"
+  readonly older
+
+  local once for_once
+  once=$("${age}/age-keygen" -pq 2>/dev/null) || die "${EX_SOFTWARE}" 'age-keygen makes no key'
+  for_once=$(printf '%s\n' "${once}" | "${age}/age-keygen" -y) \
+    || die "${EX_SOFTWARE}" 'age-keygen does not read its own key'
+  readonly once for_once
+
+  draft_on_stick
   "${tar}" --create --file=- --exclude=./copied . \
-    | "${age}" --encrypt --passphrase --output "${draft}" \
+    | "${age}/age" --encrypt --recipient "${opens}" --recipient "${for_once}" --output "${draft}" \
     || die "${EX_DATAERR}" 'no copy is made: the folder is not read whole, or the stick has no room. The lines above say which'
+  settle "${draft}"
 
-  "${coreutils}/sync" --file-system -- "${draft}" \
-    || die "${EX_CANTCREAT}" "the copy did not reach the stick: ${stick}"
-  "${coreutils}/dd" if="${draft}" iflag=nocache count=0 status=none \
-    || die "${EX_CANTCREAT}" "the copy cannot be read back from the stick: ${stick}"
-
-  printf 'Now the passphrase once more, to open the copy and compare it with the folder.\n' >&2
-  "${age}" --decrypt -- "${draft}" \
+  printf '%s\n' "${once}" \
+    | "${age}/age" --decrypt --identity - -- "${draft}" \
     | "${tar}" --compare --file=- \
-    || die "${EX_DATAERR}" 'no copy is made: the passphrase does not open it, the stick did not keep it, or a file changed meanwhile. The lines above say which'
-
-  mv --force --no-target-directory -- "${draft}" "${copy}" \
-    || die "${EX_CANTCREAT}" "cannot write: ${copy}"
-  "${coreutils}/sync" --file-system -- "${copy}" \
-    || die "${EX_CANTCREAT}" "the copy may not have reached the stick: ${copy}"
+    || die "${EX_DATAERR}" 'no copy is made: the stick did not keep it, or a file changed meanwhile. The lines above say which'
+  put "${draft}" "${copy}"
 
   {
     mark=$(mktemp -- .copied.XXXXXXXXXX) \

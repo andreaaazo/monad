@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The copy of the folder on a stick
 
-`nix run path:.#copy -- <stick>`, in the folder of an owner (ADRs 0195, 0227): `scripts/copy`, given by `lib.machines`. The owner's
+`nix run path:.#copy -- <stick>`, in the folder of an owner (ADRs 0195, 0227, 0239): `scripts/copy`, given by `lib.machines`. The owner's
 steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back:
 `claude_docs/code/installer/steps/lost-pc.md`.
 
@@ -22,38 +22,43 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 ## The order
 
 1. It refuses all it can before it writes: another folder, monad's own code, a private key in the folder, and a stick that is none:
-   its source, by `findmnt`, starts with `/dev/`, and is neither the one of the folder nor the one of `/`. By source and not by
-   device: two subvolumes of one btrfs have two. A place not mounted would take the copy, and silence the warning.
-   With a key inside, whoever guesses the passphrase would enter each server.
-2. Nix gives the state of the folder: before the archive, since `tar --compare` does not see a file that comes after.
-3. `tar` to `age --encrypt --passphrase`, in a draft on the stick, then `sync --file-system`.
-4. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial, `fincore`): the comparison reads the stick, not
-   the memory. The draft is opened by the passphrase typed again.
-5. The name `machines-<day>.age`, and `sync` again. One of the same day goes only now.
-6. The state goes in `copied`, in the folder.
+   its source, by `findmnt`, starts with `/dev/`, and is neither the one of the folder nor the one of `/`: by device, two subvolumes of
+   one btrfs have two. A place not mounted would take the copy, and silence the warning.
+2. Nix gives the state of the folder, before the archive: `tar --compare` sees no later file.
+3. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file. Both there and
+   equal: nothing is asked, and no terminal is needed. No key: one is made, closed by the passphrase, read back and opened by it. A key
+   not known here: the passphrase gives its public half.
+4. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`.
+5. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial, `fincore`): the comparison, by the key of a single
+   use, reads the stick, not the memory.
+6. The name `machines-<day>.age`, and `sync` again. One of the same day goes only now.
+7. Every other copy is named, with its `rm`.
+8. The state goes in `copied`, in the folder.
 
-- A stop at any point takes the draft away, and the copies of before stay.
-- The programs are the pinned ones, but `findmnt`. `TAR_OPTIONS` is unset: it could leave files out without a word.
-- A key is looked for anywhere in a line, but `BEGIN AGE ENCRYPTED FILE` at its start alone: every `*.sops.json` holds it inside one.
+- A stop takes the draft away, and the copies of before stay. One that a pull left goes at the next.
+- Left out: `copied`.
+- The programs are the pinned ones, but `findmnt` and `lsblk`. `TAR_OPTIONS` is unset: it could leave files out without a word.
+- A key is looked for anywhere in a line, `BEGIN AGE ENCRYPTED FILE` at its start alone: each `*.sops.json` holds it.
 
 ## The state
 
 - A hash of `hosts/`, `people/` and `flake.nix`, by `builtins.path`: the names of the three in the store.
-- Not of `flake.lock`, which each update moves: a warning that is always there is not read. The copy holds it.
+- Not of `flake.lock`, which each update moves: a warning that is always there is not read.
 - The warning is on `nixosConfigurations` alone, and changes no `.drv` (test). With no `copied` it is silent: a server evaluates its own
-  part, which has none, and so does a folder just taken back, since the copy leaves `copied` out.
+  part, which has none, and so does a folder just taken back.
 
 ## Tests
 
 - `test_copy.py`: the command as the guide gives it, then each way it stops, with the stick and the folder as they were. The
   command of the guide that opens the copy: whole, a file already there wins, a wrong passphrase writes nothing.
 - `test_folder.py`: the state, the warning that comes and goes, the app that starts.
-- A test that sends HUP or INT resets them in the child first: under `nohup` they are ignored, and it hung.
+- A test that sends HUP or INT resets them in the child first: under `nohup` it hung.
 
 ## Open points
 
-- No real stick tried, nor FAT or exFAT, nor one that corrupts: the test holds the order alone, and a stand-in answers for `findmnt`.
-- A second disk of the PC passes for a stick.
-- On a stick with permissions the copy is of the user of the old PC alone: another one opens it by `sudo`.
-- A copy left inside the folder, or a note that quotes a key, is refused as "a key".
-- `nix run nixpkgs#age`, which opens it, takes the age of that day: the test uses the pinned one.
+- No real stick tried, nor one that corrupts.
+- A copy proves no author: who has the public half and the stick can leave one of their own (ADR 0239).
+- By hand, a second disk passes for a stick.
+- The guide takes the newest copy by its day, which may be of a PC that was behind.
+- On a stick with permissions only its user opens it, or `sudo`.
+- `nix run nixpkgs#age` is the age of that day.

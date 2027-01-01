@@ -23,6 +23,7 @@ import (
 
 const (
 	commits = "git commit --all --message '<why>'"
+	writes  = "write"
 
 	// It is how the file of a private key looks: of age, of SSH, of PuTTY, of TLS.
 	private = `^(age-encryption\.org/v1|-----BEGIN AGE ENCRYPTED FILE-----|` +
@@ -77,8 +78,11 @@ func (look *Look) comers(after, unsaid []string, mean string) []notice.Notice {
 		name := device.Name(file)
 		if name != "" && name != look.Host && slices.Contains(after, file) {
 			asked = append(asked, notice.Notice{
-				Files: []string{file}, Kind: notice.Refused,
-				Text: "The device " + name + " would write your folder, so nothing leaves it. " +
+				Files: []string{file},
+				Kind:  notice.Refused,
+				Text: "The device " + name + " would " + look.does(
+					file,
+				) + " your folder, so nothing leaves it. " +
 					"If you mean it, type in it: git add --force " + file + " && " + mean +
 					". If not, delete " + file,
 			})
@@ -86,6 +90,19 @@ func (look *Look) comers(after, unsaid []string, mean string) []notice.Notice {
 	}
 
 	return asked
+}
+
+// does is what the device of a file may do with the folder.
+func (look *Look) does(file string) string {
+	content, err := os.ReadFile(filepath.Join(look.Folder, file))
+	if err != nil {
+		return writes
+	}
+	if comes, readErr := device.Read(file, content); readErr == nil && comes.Signs == "" {
+		return "open"
+	}
+
+	return writes
 }
 
 // keys names the private keys in the folder: a history keeps what it once held.
