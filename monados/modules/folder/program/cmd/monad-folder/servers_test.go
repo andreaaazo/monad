@@ -105,7 +105,8 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	}
 	want := "\nr2d2" + has + "\nr2d2" + good + "\nvader" + twice + "fails" + takes +
 		"nh on the terminal\n\ntried" + twice + "back" + twice + "six" + twice + "vader" +
-		restart + console + confirm + wait + "\nvader does not answer yet.\n" + wait +
+		restart + console + confirm + wait + "\nvader does not answer yet, or not as " +
+		"itself.\n" + wait +
 		"monad-boot: type it\n" + wait + "\nvader" + good + "\n" + at("tried", "192.0.2.8") +
 		"\n" + at("back", "192.0.2.6") + "\n" + at("six", "2001:db8::1") +
 		"\nNot updated:\n  off: ssh says: no route\n  " + strings.Join(

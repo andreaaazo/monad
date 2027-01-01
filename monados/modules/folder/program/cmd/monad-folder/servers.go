@@ -260,7 +260,7 @@ func (round *round) stays(ctx context.Context, turn *turn) error {
 			return round.good(ctx, turn)
 		case isEnded && ended.ExitCode() == open:
 		case isEnded && ended.ExitCode() == mute:
-			if err = tell("\n" + turn.server.Name + " does not answer yet.\n"); err != nil {
+			if err = tell("\n" + turn.server.Name + " does not answer yet, or not as itself.\n"); err != nil {
 				return err
 			}
 		case isEnded:
