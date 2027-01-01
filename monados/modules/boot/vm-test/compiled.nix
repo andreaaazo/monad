@@ -11,7 +11,9 @@
 }:
 let
   programs = lib.makeScope pkgs.newScope (_: {
-    buildGoModule = program: pkgs.buildGoModule (program // { version = "next"; });
+    buildGoModule.override =
+      changed: program:
+      pkgs.buildGoModule.override changed (program // { version = "next"; });
   });
 
   next = extendModules {

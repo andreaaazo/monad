@@ -789,4 +789,16 @@ in
       };
     };
   };
+
+  testBuildsTheInstallerWithGoAlone = {
+    expr = import ../../tests/recipe.nix { inherit lib; } packages.installer;
+    expected = [
+      "bash"
+      "default-builder.sh"
+      "go"
+      "source"
+      "source-stdenv.sh"
+      "stdenv-linux-no-cc"
+    ];
+  };
 }
