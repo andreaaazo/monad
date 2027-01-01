@@ -112,12 +112,8 @@ func TestWhoLetItInIsNotItself(t *testing.T) {
 	lap.copies(desk)
 	content := strings.Replace(lap.Read(own), "{\n", "{\n  \"opens\": \"age1pq1abc\",\n", 1)
 	lap.slips(bed, map[string]string{own: content})
-	if text := bed.device(
-		own,
-	); !strings.HasPrefix(
-		text,
-		"lap came into your folder, let in by desk. ",
-	) ||
+	text := bed.device(own)
+	if !strings.HasPrefix(text, "lap came into your folder, let in by desk. ") ||
 		bed.Read(own) != content {
 		t.Fatalf("bed says %q of\n%s", text, bed.Read(own))
 	}
