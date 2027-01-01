@@ -30,7 +30,7 @@ func (plan *Layout) after() string {
 	}
 
 	return " Then the server fills the copy by itself,\nfor about " +
-		inWords((plan.SystemSize+*plan.PartnerSize)/slowest) +
+		inWords((plan.SystemSize+plan.Partner.Size)/slowest) +
 		": until it ends, a disk that dies can take data with it."
 }
 
@@ -39,7 +39,7 @@ func (plan *Layout) time() string {
 	for position, held := range plan.Disks {
 		written := plan.SystemSize
 		if plan.isPartner(held) {
-			written += *plan.PartnerSize
+			written += plan.Partner.Size
 		}
 		if plan.isLone(held) {
 			written += plan.rooms[position]

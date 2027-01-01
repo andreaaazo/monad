@@ -49,6 +49,18 @@ let
     "hdd"
   ];
 
+  kindOf =
+    device:
+    lib.mkOption {
+      type = diskType;
+      apply =
+        type:
+        lib.throwIf (lib.hasPrefix "/dev/disk/by-id/nvme-" device && type != "nvme")
+          "The type of ${device} is ${type} in host.nix, and its name says that it is an NVMe disk: write nvme, or the name of the right disk."
+          type;
+      description = "Kind of disk: `nvme`, as each disk whose name starts with `nvme-`; `ssd` for a SATA or USB SSD or eMMC; `hdd` for a rotational disk.";
+    };
+
   kind = types.enum [
     "ai"
     "data"
@@ -59,64 +71,108 @@ let
   disk =
     holds:
     declared (
-      types.submodule {
+      types.submodule (
+        { config, ... }: {
+          options = {
+            device = lib.mkOption {
+              type = wholeDisk;
+              description = "Path of the whole disk in `/dev/disk/by-id`, by its name with the model and the serial number, if it has one.";
+              example = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNJ0X000000X";
+            };
+            type = kindOf config.device;
+            holds = lib.mkOption {
+              type = declared (eachOnce holds);
+              description = ''
+                What the disk holds besides the system, each in a subvolume at `/persist/<dir>`, or `/persist/bulk/<dir>` on the bulk disk:
+
+                - `ai`: local models, in `models`.
+                - `data`: media, archives and backups, in `data`.
+                - `gaming`: games, in `gaming`.
+                - `vms`: VM images and databases, in `vms`, without copy-on-write.
+
+                At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without `monad.users`.
+              '';
+            };
+          };
+        }
+      )
+    );
+  serverDisk = declared (
+    types.submodule (
+      { config, ... }: {
         options = {
           device = lib.mkOption {
             type = wholeDisk;
             description = "Path of the whole disk in `/dev/disk/by-id`, by its name with the model and the serial number, if it has one.";
             example = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNJ0X000000X";
           };
-          type = lib.mkOption {
-            type = diskType;
-            description = "Kind of disk: `nvme`; `ssd` for a SATA or USB SSD or eMMC; `hdd` for a rotational disk.";
-          };
-          holds = lib.mkOption {
-            type = declared (eachOnce holds);
+          type = kindOf config.device;
+          set = lib.mkOption {
+            type = types.enum [
+              "fast"
+              "large"
+              "none"
+            ];
             description = ''
-              What the disk holds besides the system, each in a subvolume at `/persist/<dir>`, or `/persist/bulk/<dir>` on the bulk disk:
+              Which data the partition `data-<n>` of the disk holds:
 
-              - `ai`: local models, in `models`.
-              - `data`: media, archives and backups, in `data`.
-              - `gaming`: games, in `gaming`.
-              - `vms`: VM images and databases, in `vms`, without copy-on-write.
+              - `fast`: services, builds and games, at `/persist/fast`. Disks of one kind: the fastest at format, or one slower and larger, whose partner is faster.
+              - `large`: archives, at `/persist/large`, on two disks or more. Each block has two copies: the space is half of the disks, or the sum of the others when one is larger than all of them.
+              - `none`: nothing, until a second disk makes the large data with it.
 
-              At each start every folder, not what is in it, is given to the person who uses the machine, or left as it is without `monad.users`.
+              The system is mirrored on the `fast` disks and on the partner. Every other disk holds a spare of it, which takes the place of a disk that dies.
             '';
           };
         };
       }
-    );
-  serverDisk = declared (
-    types.submodule {
-      options = {
-        device = lib.mkOption {
-          type = wholeDisk;
-          description = "Path of the whole disk in `/dev/disk/by-id`, by its name with the model and the serial number, if it has one.";
-          example = "/dev/disk/by-id/nvme-Samsung_SSD_990_PRO_2TB_S7KHNJ0X000000X";
-        };
-        type = lib.mkOption {
-          type = diskType;
-          description = "Kind of disk: `nvme`; `ssd` for a SATA or USB SSD or eMMC; `hdd` for a rotational disk.";
-        };
-        set = lib.mkOption {
-          type = types.enum [
-            "fast"
-            "large"
-            "none"
-          ];
-          description = ''
-            Which data the partition `data-<n>` of the disk holds:
-
-            - `fast`: services, builds and games, at `/persist/fast`. Disks of one kind: the fastest at format, or one slower and larger, whose partner is faster.
-            - `large`: archives, at `/persist/large`, on two disks or more. Each block has two copies: the space is half of the disks, or the sum of the others when one is larger than all of them.
-            - `none`: nothing, until a second disk makes the large data with it.
-
-            The system is mirrored on the `fast` disks and on the partner. Every other disk holds a spare of it, which takes the place of a disk that dies.
-          '';
-        };
-      };
-    }
+    )
   );
+
+  checked =
+    check: type:
+    types.addCheck type check
+    // {
+      substSubModules = modules: checked check (type.substSubModules modules);
+    };
+
+  isWrittenOnce =
+    server:
+    let
+      pair = "{ device = \"/dev/disk/by-id/…\"; size = <MiB>; }";
+    in
+    lib.foldr
+      (
+        old: lib.throwIf old.when "In the disks of the server in host.nix, ${old.cure}."
+      )
+      true
+      [
+        {
+          when = server ? alone;
+          cure = "delete alone: their list says it";
+        }
+        {
+          when = server ? partnerSize;
+          cure = "delete partnerSize: partner holds it, as ${pair}, or is null";
+        }
+        {
+          when = lib.isString (server.partner or null);
+          cure = "write partner as ${pair}: the disk, and the size of its copy";
+        }
+      ];
+
+  partner = types.submodule {
+    options = {
+      device = lib.mkOption {
+        type = wholeDisk;
+        description = "Path of the partner, as in `disks`, where it is out of `fast` and of another kind.";
+        example = "/dev/disk/by-id/ata-WDC_WD40EFPX-68C6CN0_WD-WX12D3000000";
+      };
+      size = lib.mkOption {
+        type = types.ints.positive;
+        description = "Size of `partner-<n>`, the copy of the fast data on the partner, in MiB. It is at least that of `data-<n>` on the fast disk, or the format stops. The rest of the partner is its own `data-<n>`. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy.";
+      };
+    };
+  };
 
   refuse =
     server:
@@ -126,7 +182,7 @@ let
       fast = inSet "fast";
       kinds = lib.unique (map (disk: disk.type) fast);
       mirrors = lib.any (
-        disk: disk.device == server.partner && !lib.elem disk.type kinds
+        disk: disk.device == server.partner.device && !lib.elem disk.type kinds
       ) server.disks;
     in
     lib.foldr (check: value: lib.throwIf check.when check.message value) server [
@@ -135,16 +191,8 @@ let
         message = "monad.disks.server and monad.disks.main are two layouts: set one of them.";
       }
       {
-        when = server.alone && count != 1;
-        message = "monad.disks.server.alone is true for one disk, and the server lists ${toString count}.";
-      }
-      {
-        when = !server.alone && count == 1;
-        message = "monad.disks.server lists one disk: set alone to true, which states that its death loses everything.";
-      }
-      {
-        when = server.alone && server.fastStack != "md";
-        message = "monad.disks.server.fastStack is md on a server alone, so that a second disk can join its data.";
+        when = count == 1 && server.fastStack != "md";
+        message = "monad.disks.server.fastStack is md on a server of one disk, so that a second can join its data.";
       }
       {
         when = !lib.allUnique (map (disk: disk.device) server.disks);
@@ -175,10 +223,6 @@ let
         message = "monad.disks.server.partner is not one of its disks out of the fast set, of another kind than the fast one.";
       }
       {
-        when = (server.partner == null) != (server.partnerSize == null);
-        message = "monad.disks.server states partner and partnerSize together, or both null.";
-      }
-      {
         when = server.partner != null && server.fastStack != "md";
         message = "monad.disks.server.fastStack is md with a partner, which btrfs would read from as much as from the fast disk.";
       }
@@ -202,45 +246,38 @@ in
     };
     server = lib.mkOption {
       type = declared (
-        types.submodule {
-          options = {
-            disks = lib.mkOption {
-              type = declared (types.nonEmptyListOf serverDisk);
-              description = "The disks, in their order at format: disk `<n>` holds the partitions `esp-<n>`, `system-<n>` and `data-<n>`, and the partner `partner-<n>`. A new disk is added at the end.";
+        checked isWrittenOnce (
+          types.submodule {
+            options = {
+              disks = lib.mkOption {
+                type = declared (types.nonEmptyListOf serverDisk);
+                description = "The disks, in their order at format: disk `<n>` holds the partitions `esp-<n>`, `system-<n>` and `data-<n>`, and the partner `partner-<n>`. A new disk is added at the end. With one disk alone, its death loses everything.";
+              };
+              systemSize = lib.mkOption {
+                type = types.ints.positive;
+                description = "Size of the member of the system on each disk, in MiB. The rest of the disk, after its ESP, holds its data. With `fastStack = \"md\"`, an old disk of the fast data comes back by itself only while 1 GiB of the system is free.";
+              };
+              partner = lib.mkOption {
+                type = declared (types.nullOr partner);
+                description = "Disk that mirrors a lone `fast` disk, for the system and the fast data, or `null`. Each write waits for both, and reads come from the faster of the two.";
+              };
+              fastStack = lib.mkOption {
+                type = types.enum [
+                  "md"
+                  "btrfs"
+                ];
+                description = "How the fast data were formatted, which a disk that joins keeps: `md`, RAID1 over dm-integrity under LUKS and btrfs; `btrfs`, RAID1 of btrfs over LUKS on each disk.";
+              };
+              stick = lib.mkOption {
+                type = types.strMatching "[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}";
+                description = "PARTUUID of the GPT partition of the USB stick whose first 4096 bytes unlock the system. Without the stick, the boot asks for the recovery passphrase. Each month the server tries the stick, without a write, and `monad-disks status` says when it is gone or does not open. When it breaks, `sudo monad-disks stick <USB stick>`, on the server in use, makes another one with this same name: it asks the recovery passphrase, and erases the stick once `erase` is typed. Then it says how many older keys still open the system, and closes them once `close` is typed: from then on only this stick and the recovery passphrase open the disks in use, with no way back. Without that word the older sticks still open them, and the same command, with the new stick, asks again.";
+              };
             };
-            systemSize = lib.mkOption {
-              type = types.ints.positive;
-              description = "Size of the member of the system on each disk, in MiB. The rest of the disk, after its ESP, holds its data. With `fastStack = \"md\"`, an old disk of the fast data comes back by itself only while 1 GiB of the system is free.";
-            };
-            partner = lib.mkOption {
-              type = declared (types.nullOr wholeDisk);
-              description = "Path of the disk that mirrors a lone `fast` disk, for the system and the fast data, or `null`. It is of another kind and out of `fast`: each write waits for both, and reads come from the faster of the two.";
-              example = "/dev/disk/by-id/ata-WDC_WD40EFPX-68C6CN0_WD-WX12D3000000";
-            };
-            partnerSize = lib.mkOption {
-              type = declared (types.nullOr types.ints.positive);
-              description = "Size of `partner-<n>`, the copy of the fast data on the partner, in MiB, or `null` without a partner. It is at least that of `data-<n>` on the fast disk, or the format stops. The rest of the partner is its own `data-<n>`. The fast disk leaves its last 64 MiB free, so a disk of the same size, or a few MiB smaller, holds the copy.";
-            };
-            fastStack = lib.mkOption {
-              type = types.enum [
-                "md"
-                "btrfs"
-              ];
-              description = "How the fast data were formatted, which a disk that joins keeps: `md`, RAID1 over dm-integrity under LUKS and btrfs; `btrfs`, RAID1 of btrfs over LUKS on each disk.";
-            };
-            alone = lib.mkOption {
-              type = types.bool;
-              description = "Whether the server has one disk, whose death loses everything: true for one disk, refused for two or more.";
-            };
-            stick = lib.mkOption {
-              type = types.strMatching "[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}";
-              description = "PARTUUID of the GPT partition of the USB stick whose first 4096 bytes unlock the system. Without the stick, the boot asks for the recovery passphrase. Each month the server tries the stick, without a write, and `monad-disks status` says when it is gone or does not open. When it breaks, `sudo monad-disks stick <USB stick>`, on the server in use, makes another one with this same name: it asks the recovery passphrase, and erases the stick once `erase` is typed. Then it says how many older keys still open the system, and closes them once `close` is typed: from then on only this stick and the recovery passphrase open the disks in use, with no way back. Without that word the older sticks still open them, and the same command, with the new stick, asks again.";
-            };
-          };
-        }
+          }
+        )
       );
       apply = refuse;
-      description = "Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data. Not with `main`. Who enters reads which of them are not whole, and that the key stick is gone or did not open the system when it was last tried. `monad-disks status`, for any account, says the same, when the stick last opened the system, and whether each of them is whole, names the disk that is not, or whose start partition is not mounted, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies. When disks ran one without the other, it says which of them this start took, why, when each was last written, and how to look at the others. `sudo monad-disks keep <disk>`, for a disk in use, then erases for good what was set aside of its sets: it first reads, for hours on a large disk, all that the disks in use hold, stops when a file does not read, and erases once `erase` is typed. `sudo monad-disks join <disk>` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it. It makes no new set. `sudo monad-disks replace <old> <new>` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted. When the server stops in the middle, its next start goes on with the copies by itself, once the new disk is formatted; before that, the same command formats it again. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error. Both say how to make room. A disk that was away while another one ran comes back by itself, to its place too when a spare took it, once every block that the system in use holds was read: `monad-disks status` says how much is left. When a block does not read, its copy of the system stays out, as it may be the last good one, and `monad-disks status` says how to put the file back: leave the disk connected, as its fast data may be in use. So a server of two disks or more takes no swap file. `join` and `replace` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, `replace` may ask to try again in a minute. While one of them, `keep` or `stick` runs, no update starts, but one to a monadOS from before this check, and neither starts during an update: the second stops at once and names the first. A monadOS from before the disk was declared, from the start menu, starts without it and may leave the data of its sets unmounted: they are still there, and come back once the newer one starts again. `nh os rollback` and `nh os switch` refuse to write one, as `monad.boot.server` says.";
+      description = "Disks of a server: the system on md RAID1 over dm-integrity, the fast data, and the large data. Not with `main`. Who enters reads which of them are not whole, which disk of a whole one gave blocks that did not read since the last monthly check began, and that the key stick is gone or did not open the system when it was last tried. `monad-disks status`, for any account, says the same, when the stick last opened the system, and whether each of them is whole, names the disk that is not, or whose start partition is not mounted, and says when the monthly scrub last read its btrfs whole and, on md, when the monthly check last read both copies. When disks ran one without the other, it says which of them this start took, why, when each was last written, and how to look at the others. `sudo monad-disks keep <disk>`, for a disk in use, then erases for good what was set aside of its sets: it first reads, for hours on a large disk, all that the disks in use hold, stops when a file does not read, and erases once `erase` is typed. `sudo monad-disks join <disk>` formats a blank disk, declared and deployed before, and adds it to its sets, in use; for one of a btrfs set it asks the recovery passphrase and spreads the data on it. It makes no new set. `sudo monad-disks replace <old> <new>` gives a blank disk, declared in the place of a dead one and deployed, the copies that the dead one held; the data stay in use, or come back if a reboot left them unmounted. When the server stops in the middle, its next start goes on with the copies by itself, once the new disk is formatted; before that, the same command formats it again. A btrfs with no room for the copy stops it; one with no room for two copies of all it holds keeps the new disk and gives the data back, but it ends in error. Both say how to make room. A disk that was away while another one ran comes back by itself, to its place too when a spare took it, once every block that the system in use holds was read: `monad-disks status` says how much is left. When a block does not read, its copy of the system stays out, as it may be the last good one, and `monad-disks status` says how to put the file back: leave the disk connected, as its fast data may be in use. So a server of two disks or more takes no swap file. `join` and `replace` end by mounting the start partition of the disk, or in error when it does not mount; right after a start, `replace` may ask to try again in a minute. While one of them, `keep` or `stick` runs, no update starts, but one to a monadOS from before this check, and neither starts during an update: the second stops at once and names the first. A monadOS from before the disk was declared, from the start menu, starts without it and may leave the data of its sets unmounted: they are still there, and come back once the newer one starts again. `nh os rollback` and `nh os switch` refuse to write one, as `monad.boot.server` says.";
     };
     virtual = lib.mkOption {
       type = place;
