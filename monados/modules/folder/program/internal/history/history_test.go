@@ -350,6 +350,22 @@ func TestCountsAgainWhatItDoesNotKnow(t *testing.T) {
 	}
 }
 
+// TestAFolderWithNoHistoryYetTakesNoMoreThanACopy is the first look at one with a file that a state may
+// hold and a copy may not: it stays.
+func TestAFolderWithNoHistoryYetTakesNoMoreThanACopy(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	device.Write("film", "")
+	if err := os.Truncate(filepath.Join(device.Folder, "film"), 256<<20-1000); err != nil {
+		t.Fatal(err)
+	}
+	left, err := kept.Left(t.Context())
+	if err != nil || !slices.Equal(left.Large, []string{"film"}) {
+		t.Errorf("there stays %+v: %v", left, err)
+	}
+}
+
 // TestRefusesALinkBesideTheStore is one that no build of Nix leaves.
 func TestRefusesALinkBesideTheStore(t *testing.T) {
 	t.Parallel()

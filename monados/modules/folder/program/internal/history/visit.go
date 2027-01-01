@@ -57,9 +57,6 @@ func (history *History) Has(ctx context.Context, change string) (bool, error) {
 // the words that reach it. Cut in the middle, it changes nothing: the next one clears the
 // half that came. One runs at a time.
 func (history *History) Take(ctx context.Context, name, address, ssh string) (err error) {
-	if fullErr := history.Takes(ctx); fullErr != nil {
-		return fullErr
-	}
 	release, err := place.Hold(filepath.Join(history.place, taking))
 	if err != nil {
 		return err
@@ -72,6 +69,9 @@ func (history *History) Take(ctx context.Context, name, address, ssh string) (er
 	}
 	if err != nil {
 		return fmt.Errorf("the half of a visit: %w", err)
+	}
+	if fullErr := history.Takes(ctx); fullErr != nil {
+		return fullErr
 	}
 	_, err = history.git.With("GIT_SSH_COMMAND="+ssh, "GIT_SSH_VARIANT=ssh").
 		Text(ctx, fetches("ssh", address, Shared, Met+name)...)
@@ -131,20 +131,11 @@ func (history *History) fills(ctx context.Context, clears func(ctx context.Conte
 
 // clears takes away what no name, log or index holds, as each state of a file that grew while the
 // looks went by. What is younger than an hour stays: a program may be about to name it. So does all
-// of it while the owner types a commit, or is amid a merge, and while a device gives something.
+// of it while the owner types a commit, or is amid a merge: what they chose has no name yet.
 //
 // A stop leaves half of it: a change that is there may lack its files. Who makes one again writes
 // them too, but not remade, which trusts what it finds: so that goes first.
-func (history *History) clears(ctx context.Context) (err error) {
-	release, err := place.Alone(filepath.Join(history.place, taking))
-	if errors.Is(err, place.ErrHeld) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	defer func() { err = errors.Join(err, release()) }()
-
+func (history *History) clears(ctx context.Context) error {
 	isAtWork, err := history.isAtWork()
 	if err != nil || isAtWork {
 		return err

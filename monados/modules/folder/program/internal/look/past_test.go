@@ -87,29 +87,29 @@ func TestWhatTheHistoryHoldsCostsNothing(t *testing.T) {
 	}
 }
 
-// TestALargeFileOfTheOthersKeepsItsVersions is one that bed has, in another version of the same
-// size
+// TestALargeFileOfTheOthersKeepsItsVersions is one that bed has, in another version of the same size
 // beside a new one: with no room for both the new one stays, and with room for none the folder says
 // which it is.
 func TestALargeFileOfTheOthersKeepsItsVersions(t *testing.T) {
 	t.Parallel()
 
-	for held, want := range map[int]string{
-		250 * mebibyte: "With video the folder would hold more than ",
-		253 * mebibyte: "Nothing leaves the folder, nor comes: it holds more than 10000 files " +
+	for isFull, want := range map[bool]string{
+		false: "With video the folder would hold more than ",
+		true: "Nothing leaves the folder, nor comes: it holds more than 10000 files " +
 			"and folders, or 256 MiB, with what it held before: each version of disk.img stays. ",
 	} {
 		desk := house(t, "desk", "bed")[0]
 		desk.Write("disk.img", rough(t, 4*mebibyte))
 		desk.goes()
-		desk.held(held)
+		desk.held(250 * mebibyte)
 		desk.Write("disk.img", rough(t, 4*mebibyte))
 		desk.Write("video", rough(t, 5*mebibyte))
-		desk.goes()
-		desk.held(held + 4*mebibyte)
+		if isFull {
+			desk.full("disk.img")
+		}
 		said := says(desk.looks())
-		if len(said) != 1 || !strings.HasPrefix(said[0], want) || desk.hands("video") {
-			t.Errorf("after %d MiB desk says %q", held>>20, said)
+		if len(said) != 1 || !strings.HasPrefix(said[0], want) {
+			t.Errorf("full %v: desk says %q", isFull, said)
 		}
 	}
 }
@@ -146,8 +146,8 @@ func TestACommitOfWhatStaysHereIsTakenBack(t *testing.T) {
 	if !strings.Contains(desk.Git("show", shared+":"+person), "k1 = desk") {
 		t.Fatalf("a word is held back: %+v", desk.looks())
 	}
-	desk.held(253 * mebibyte)
 	desk.Write("video", rough(t, 5*mebibyte))
+	desk.full("video")
 	desk.means("a video")
 	desk.goes()
 	said := says(desk.looks())
@@ -165,22 +165,64 @@ func TestACopyIsWeighedAsItIsPacked(t *testing.T) {
 	t.Parallel()
 
 	desk := house(t, "desk", "bed")[0]
-	desk.weighs("since", 300*mebibyte)
+	desk.knows(map[string]any{"since": 300 * mebibyte})
 	if said := desk.looks(); len(said) > 0 {
 		t.Errorf("with no video it says %+v", said)
 	}
-	desk.weighs("since", 254*mebibyte)
+	desk.knows(map[string]any{"since": 254 * mebibyte})
 	desk.Write("video", rough(t, 5*mebibyte))
 	desk.goes()
 	if said := desk.looks(); !desk.hands("video") || len(said) > 0 {
 		t.Fatalf("it says %+v", said)
 	}
-	desk.weighs("since", 254*mebibyte)
+	desk.knows(map[string]any{"since": 254 * mebibyte})
 	desk.looks()
 	place := filepath.Join(desk.State, "history", "past.json")
 	known, err := os.ReadFile(place)
 	if err != nil || !strings.Contains(string(known), strconv.Itoa(254*mebibyte)) {
 		t.Errorf("a look at rest makes a pack: %s, %v", known, err)
+	}
+}
+
+// TestALineMoreInALargeFileGoes is one that the others have, with no room for it as it is, by an edit and
+// by a commit: a copy holds the line alone, so it goes.
+func TestALineMoreInALargeFileGoes(t *testing.T) {
+	t.Parallel()
+
+	for _, isByHand := range []bool{false, true} {
+		desk := house(t, "desk", "bed")[0]
+		log := rough(t, 2*mebibyte)
+		desk.Write("log", log)
+		desk.goes()
+		desk.held(254 * mebibyte)
+		desk.Write("log", log+"one line more\n")
+		if isByHand {
+			desk.means("one line more")
+		}
+		desk.goes()
+		said := desk.looks()
+		if given := desk.Git("show", shared+":log"); len(said) > 0 ||
+			!strings.HasSuffix(given, "one line more") {
+			t.Errorf("by hand %v: desk says %+v", isByHand, said)
+		}
+	}
+}
+
+// TestAHistoryBegunAgainIsLookedAt is an owner who took the names of a history away, as it was too large:
+// what was known of it says nothing of the new one.
+func TestAHistoryBegunAgainIsLookedAt(t *testing.T) {
+	t.Parallel()
+
+	desk := house(t, "desk")[0]
+	desk.held(300 * mebibyte)
+	if said := desk.looks(); len(said) != 1 {
+		t.Fatalf("desk says %+v", said)
+	}
+	desk.Git("update-ref", "-d", shared)
+	desk.Git("update-ref", "-d", "refs/heads/folder")
+	desk.goes()
+	if said := desk.looks(); len(said) > 0 || !desk.hands(person) {
+		t.Errorf("once it is begun again desk says %+v", said)
 	}
 }
 
@@ -224,8 +266,10 @@ func TestAFileThatKeepsItsTimeIsReadAgain(t *testing.T) {
 		if err := os.Chtimes(filepath.Join(desk.Folder, "disk.img"), then, then); err != nil {
 			t.Fatal(err)
 		}
+		if desk.hands("disk.img") {
+			desk.full("disk.img")
+		}
 		desk.goes()
-		desk.held(254 * mebibyte)
 	}
 	said := says(desk.looks())
 	if len(said) != 1 || !strings.Contains(said[0], "each version of disk.img stays") {
@@ -296,16 +340,24 @@ func (home *home) hands(file string) bool {
 func (home *home) held(size int) {
 	home.tb.Helper()
 
-	home.weighs("packed", size)
+	home.knows(map[string]any{"packed": size})
 }
 
-// weighs writes what this home knows of all that it gave.
-func (home *home) weighs(what string, size int) {
+// full writes that a copy has no room for a file as it is now.
+func (home *home) full(file string) {
 	home.tb.Helper()
 
-	content, err := json.Marshal(
-		map[string]any{"change": home.Git("rev-parse", shared), what: size},
-	)
+	home.knows(map[string]any{
+		"packed": 254 * mebibyte, "whole": 258 * mebibyte, "with": home.Git("hash-object", file),
+	})
+}
+
+// knows writes what this home knows of all that it gave.
+func (home *home) knows(known map[string]any) {
+	home.tb.Helper()
+
+	known["change"] = home.Git("rev-parse", shared)
+	content, err := json.Marshal(known)
 	if err != nil {
 		home.tb.Fatal(err)
 	}
