@@ -45,7 +45,4 @@ What reads it: `claude_docs/code/modules/secrets.md`.
 - `key_test.go`, both ways: each state of the folder and of the key of the server.
 - `installer-repair`: the version carries the key of the server, which its folder no longer names; `cloud-uefi`: the folder names
   another key before the mend, and the right one after it.
-
-## Open points
-
-- At home, the last words are tried in Go alone. Their command: `installer/test_lost_pc.py`.
+- The command that the last words at home send to: `installer/test_lost_pc.py`, never after a repair on a machine.
