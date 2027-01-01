@@ -121,7 +121,7 @@
           server-wide = slice ../modules/boot/vm-test/wide.nix;
           ssh = slice ../modules/ssh/vm-test/machines.nix;
           update-cloud = slice ../modules/boot/vm-test/cloud.nix;
-          inherit (pieces tests.update-remote) update-cut;
+          inherit (pieces tests.update-remote) update-alone update-cut;
           inherit (pieces tests.update-running) update-hung;
           inherit (pieces tests.update-shut-out) update-restarted;
           update-remote = slice ../modules/boot/vm-test/remote.nix;
