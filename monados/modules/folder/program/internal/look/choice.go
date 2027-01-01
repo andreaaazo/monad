@@ -118,7 +118,7 @@ func (look *Look) askWhat(
 	}
 	one.Notice.Text = one.What + ". Each keeps its own until you choose. Type: " + choose
 	if slices.ContainsFunc(files, func(file string) bool {
-		return slices.Contains(taking.now.files, file)
+		return len(history.Under(taking.now.files, file)) > 0
 	}) {
 		one.What = theirs.name + " changed the lines that you are changing here, in " + where
 		one.Notice.Text = one.What + ". Yours stay until you choose. Type: " + choose
@@ -189,21 +189,36 @@ func (look *Look) gaveUp(ctx context.Context, taking *taking, gift *gift) error 
 	if !isClash {
 		return err
 	}
-	for _, file := range clash.Files {
-		content, readErr := look.History.Content(ctx, taking.now.here, file)
-		if readErr != nil {
-			return readErr
-		}
-		if content == nil {
-			continue
-		}
-		name, keepErr := look.History.Keep(ctx, history.Aside, file, content)
-		if keepErr != nil {
-			return keepErr
-		}
-		taking.back = "To see what you had written here, type in your folder: " +
-			see(history.Aside, name)
+	held, err := look.History.Files(ctx, taking.now.here)
+	if err != nil {
+		return err
 	}
+	lost := slices.DeleteFunc(slices.Clone(taking.now.files), func(file string) bool {
+		return !slices.Contains(held, file) || !slices.ContainsFunc(clash.Files,
+			func(place string) bool { return len(history.Under([]string{file}, place)) > 0 })
+	})
+	for _, file := range lost {
+		err = look.apart(ctx, taking, file)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// apart keeps a file as the owner was writing it, and what to say of it.
+func (look *Look) apart(ctx context.Context, taking *taking, file string) error {
+	content, err := look.History.Content(ctx, taking.now.here, file)
+	if err != nil {
+		return err
+	}
+	name, err := look.History.Keep(ctx, history.Aside, file, content)
+	if err != nil {
+		return err
+	}
+	taking.back = "To see what you had written here, type in your folder: " +
+		see(history.Aside, name)
 
 	return nil
 }
@@ -246,7 +261,7 @@ func (look *Look) partings(
 		}
 		ways[side] = "The version that gave way was without " + few(files) + "."
 		for _, file := range files {
-			if slices.Contains(held, file) {
+			if len(history.Under(held, file)) > 0 {
 				ways[side] = "To see the version that gave way, type in your folder: " +
 					see(change, file)
 
