@@ -66,7 +66,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   `AUTO -all` starts none it finds, and bcache is off: an old set would hold its disks.
 - nixos-facter reports only cards whose driver starts; NixOS drops `nouveau`.
 - It starts by UEFI and BIOS (isolinux). Workarounds: `iso-image.nix` puts in the system `syslinux`, whose
-  `bin/` needs Perl, refused (`syslinux.nix`; `../README.md` says until when), and i386's GRUB, uncalled
+  `bin/` needs Perl, refused (`syslinux.nix`; `../README.md` says until when), and i386's GRUB
   (`grub.nix`; a unit test says until when).
 - Workaround: `mksquashfs` 4.7.5 fails by chance on equal files, 1 ISO
   in 5 in CI; `squashfs.nix`, for our two images, adds its author's fixes
