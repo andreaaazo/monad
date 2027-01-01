@@ -11,6 +11,7 @@ import (
 	"errors"
 	"maps"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -52,19 +53,23 @@ type programs struct {
 	links   map[string]string
 	failing string
 	listing string
+	types   string
 	volumes string
 }
 
 func (machine programs) Read(
 	_ context.Context, _, name string, arguments ...string,
 ) ([]byte, error) {
-	if name == machine.failing {
+	if name == machine.failing || !keepsWords(arguments) {
 		return nil, errProgram
 	}
 	run := name + " " + strings.Join(arguments, " ")
-	if run == `pvs --all --config devices{scan_lvs=1 preferred_names=["^/dev/mapper/"]}`+
-		" --reportformat json --options pv_name,pv_uuid,vg_uuid,vg_name,pv_in_use" {
+	if run == "pvs --config devices/scan_lvs=1 --reportformat json"+
+		" --options pv_uuid,vg_uuid,vg_name,pv_in_use" {
 		return []byte(machine.volumes), nil
+	}
+	if run == "partx --show --noheadings --output TYPE /dev/sda" {
+		return []byte(machine.types), nil
 	}
 	if run == "lsblk --json --bytes --tree"+
 		" --output NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PTTYPE,PARTTYPE,"+
@@ -540,4 +545,11 @@ func show(disks []Disk) []string {
 	}
 
 	return shown
+}
+
+// keepsWords says that a shell takes each word as it is, as the one between the PC and a server.
+func keepsWords(words []string) bool {
+	return !slices.ContainsFunc(words, func(word string) bool {
+		return !regexp.MustCompile(`^[A-Za-z0-9_./:,=+-]+$`).MatchString(word)
+	})
 }

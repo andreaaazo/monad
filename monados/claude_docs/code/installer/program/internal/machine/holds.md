@@ -20,6 +20,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   of Windows count as one set with every other of their kind: rather one refusal too many.
 - Windows is told by the type of a partition (`formatOf`): Storage Spaces, or a dynamic disk. With a
   table of BIOS the kernel takes the partitions of a dynamic disk from the database of Windows
-  (`LDM_PARTITION`), and they have no type: that absence tells it (trial, the images of libldm).
-- `pvs --all` names a whole copy of a volume too, and `scan_lvs` the volume of a virtual machine in a
-  logical one. One that LVM cannot read has no UUID there: it stops the installer, as one not named.
+  (`LDM_PARTITION`), and `lsblk` gives them no type: `partx` reads the table itself (`askTypes`; trial,
+  the images of libldm). One that the kernel cuts, on a disk smaller than its table says, has none too.
+- A volume of LVM is found in `pvs` by its UUID, which a whole copy has too: LVM names one of the two.
+  `scan_lvs` names that of a virtual machine, in a logical volume. One that `pvs` does not name stops
+  the installer.
+
+## Open points
+
+- A disk of a virtual machine with a table of its own, in a logical volume or a file, is not read: nothing
+  says that its sets reach another disk.

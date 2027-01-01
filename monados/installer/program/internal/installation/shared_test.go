@@ -27,17 +27,15 @@ const (
 	onCache    = `"children": [{"name": "bcache0", "path": "/dev/bcache0", "fstype": "ext4"}]`
 	twinLink   = "/dev/disk/by-id/ata-SDY"
 
-	askedOfLVM = `pvs --all --config devices{scan_lvs=1 preferred_names=["^/dev/mapper/"]}` +
-		" --reportformat json --options "
-	groupAsked = askedOfLVM + "pv_name,pv_uuid,pv_count,pv_duplicate,pv_missing,pv_device_id" +
-		" --select vg_uuid="
-	groupsAsked = askedOfLVM + "pv_name,pv_uuid,vg_uuid,vg_name,pv_in_use"
+	askedOfLVM  = "pvs --config devices/scan_lvs=1 --reportformat json --options "
+	groupAsked  = askedOfLVM + "pv_uuid,pv_count,pv_missing,pv_device_id --select vg_uuid="
+	groupsAsked = askedOfLVM + "pv_uuid,vg_uuid,vg_name,pv_in_use"
 	onGuest     = `"children": [{"name": "GUEST", "path": "/dev/mapper/GUEST", "type": "lvm",
-		"fstype": "LVM2_member", "uuid": "V8"}]`
+		"fstype": "LVM2_member", "uuid": "VGUEST"}]`
 	inSpaces = `"children": [{"path": "/dev/PART", "type": "part", "pttype": "gpt",
 		"parttype": "e75caf8f-f680-4cee-afa3-b001e56efc2d"}]`
 	onDynamic = `"children": [{"path": "/dev/PART", "type": "part", "pttype": "dos",
-		"fstype": "ntfs", "label": "D", "uuid": "1"}]`
+		"parttype": "0x42", "fstype": "ntfs", "label": "D", "uuid": "1"}]`
 
 	notHere = "\nA disk to erase was part of a set, and other disks of that set may be missing" +
 		" here:\n"
@@ -55,59 +53,7 @@ const (
 func TestNoRoleErasesADiskOfASetThatOthersHoldToo(t *testing.T) {
 	t.Parallel()
 
-	for kind, held := range map[string][2]string{
-		"btrfs": {ofTheSet, `"children": [{"path": "/dev/sdy1", ` + ofTheSet + `}]`},
-		"RAID": {
-			`"children": [{"path": "/dev/nvme0n1p1", "fstype": "linux_raid_member", "uuid": "M1"}]`,
-			`"fstype": "linux_raid_member", "uuid": "M1"`,
-		},
-		"the RAID of a firmware": {
-			`"fstype": "isw_raid_member"`, `"fstype": "isw_raid_member", "uuid": null`,
-		},
-		"LVM": {
-			`"fstype": "LVM2_member", "uuid": "V1"`,
-			`"children": [
-				{"name": "sdy1", "path": "/dev/sdy1", "fstype": "LVM2_member", "uuid": "V2"}]`,
-		},
-		"ZFS": {
-			`"children": [{"path": "/dev/nvme0n1p1", "fstype": "zfs_member", "uuid": "7"}]`,
-			`"fstype": "zfs_member", "uuid": "7"`,
-		},
-		"bcachefs": {
-			`"fstype": "bcachefs", "uuid": "C1"`,
-			`"children": [{"path": "/dev/sdy1", "fstype": "bcachefs", "uuid": "C1"}]`,
-		},
-		"bcache, put together": {
-			`"fstype": "bcache", "uuid": "K1", ` + onCache,
-			`"children": [{"path": "/dev/sdy1", "fstype": "bcache", "uuid": "K2", ` +
-				onCache + `}]`,
-		},
-		"bcache, not put together": {
-			`"fstype": "bcache", "uuid": "K1"`, `"fstype": "bcache", "uuid": "K2"`,
-		},
-		"Stratis": {
-			`"fstype": "stratis", "uuid": "S1"`, `"fstype": "stratis", "uuid": "S2"`,
-		},
-		"a whole copy of a disk of LVM": {
-			`"fstype": "LVM2_member", "uuid": "V1"`, `"fstype": "LVM2_member", "uuid": "V1"`,
-		},
-		"the LVM of a virtual machine": {
-			strings.ReplaceAll(onGuest, "GUEST", "fedora-guest"),
-			strings.ReplaceAll(onGuest, "GUEST", "second-guest"),
-		},
-		"Storage Spaces": {
-			strings.Replace(inSpaces, "PART", "nvme0n1p1", 1),
-			strings.Replace(inSpaces, "PART", "sdy1", 1),
-		},
-		"dynamic disks": {
-			strings.Replace(onDynamic, "PART", "nvme0n1p1", 1),
-			strings.Replace(onDynamic, "PART", "sdy1", 1),
-		},
-		"a kind that nobody knows": {
-			`"fstype": "new_member", "uuid": "N1", ` + onCache,
-			`"fstype": "new_member", "uuid": "N2", ` + onCache,
-		},
-	} {
+	for kind, held := range twoOfASet() {
 		for role, run := range everyRole() {
 			tried := run(t, holds(held[0]), beside(t, held[1], held[1]))
 			failure := fmt.Sprint(tried.failure)
@@ -197,14 +143,14 @@ func TestEveryRoleCountsThePartsOfASetThatAreNotHere(t *testing.T) {
 
 	for set, held := range map[string]string{
 		`btrfs "FAMILY"`:              ofTheSet,
-		`RAID "nas:store"`:            `"fstype": "linux_raid_member", "label": "nas:store", "uuid": "M1"`,
+		`RAID "nas"`:                  `"fstype": "linux_raid_member", "label": "nas", "uuid": "M1"`,
 		`LVM "things"`:                `"fstype": "LVM2_member", "uuid": "V1"`,
 		`ZFS "tank"`:                  `"fstype": "zfs_member", "label": "tank", "uuid": "7"`,
 		`RAID "of a firmware"`:        `"fstype": "isw_raid_member", "label": "of a firmware"`,
 		`bcachefs "pool"`:             `"fstype": "bcachefs", "label": "pool", "uuid": "C1"`,
 		`bcache "slow"`:               `"fstype": "bcache", "label": "slow", "uuid": "K1"`,
 		"stratis":                     `"fstype": "stratis", "uuid": "S1"`,
-		`VMFS "store"`:                `"fstype": "VMFS_volume_member", "label": "store", "uuid": "F1"`,
+		`VMFS "store"`:                `"fstype": "VMFS_volume_member", "label": "store", "uuid": "1"`,
 		"Storage Spaces of Windows":   inSpaces,
 		`dynamic disk of Windows "D"`: onDynamic,
 	} {
@@ -212,7 +158,7 @@ func TestEveryRoleCountsThePartsOfASetThatAreNotHere(t *testing.T) {
 			1: "", 2: "1 of its 2 parts is missing", 4: "3 of its 4 parts are missing",
 		} {
 			switch {
-			case regexp.MustCompile("^ZFS|firmware|^bcache|^stratis|^VMFS|Windows").MatchString(set):
+			case regexp.MustCompile("ZFS|firmware|bcache|stratis|VMFS|Windows").MatchString(set):
 				told = notHere + "  " + set + ": it does not say how many parts it has\n" + stopHere
 			case told != "":
 				told = notHere + "  " + set + ": " + told + "\n" + stopHere
@@ -240,13 +186,13 @@ func TestInstallNamesTheMissingDisksThatTheSetNames(t *testing.T) {
 	t.Parallel()
 
 	install(t, holds(`"fstype": "LVM2_member", "uuid": "V1"`), func(tried *attempt) {
-		tried.fake.answers[groupsAsked] = `{"report": [{"pv": [{"pv_name": "/dev/nvme0n1",
+		tried.fake.answers[groupsAsked] = `{"report": [{"pv": [{
 			"pv_uuid": "V1", "vg_uuid": "G1", "vg_name": "things", "pv_in_use": "used"}]}]}`
 		tried.fake.answers[groupAsked+"G1"] = `{"report": [{"pv": [
-			{"pv_name": "/dev/nvme0n1", "pv_uuid": "V1", "pv_count": "4", "pv_device_id": "S0"},
-			{"pv_name": "[unknown]", "pv_missing": "missing", "pv_device_id": ""},
-			{"pv_name": "[unknown]", "pv_missing": "missing", "pv_device_id": "S1"},
-			{"pv_name": "[unknown]", "pv_missing": "missing", "pv_device_id": "S2"}
+			{"pv_uuid": "V2", "pv_count": "0", "pv_missing": "missing", "pv_device_id": ""},
+			{"pv_uuid": "V1", "pv_count": "4", "pv_device_id": "S0"},
+			{"pv_uuid": "V3", "pv_count": "0", "pv_missing": "missing", "pv_device_id": "S1"},
+			{"pv_uuid": "V4", "pv_count": "0", "pv_missing": "missing", "pv_device_id": "S2"}
 		]}]}`
 	}).checkMissing(t, "workstation", notHere+
 		"  LVM \"things\": 3 of its 4 parts are missing, S1, S2\n"+stopHere)
@@ -462,6 +408,64 @@ func atThePassphrase(change func(tried *attempt)) func(tried *attempt) {
 	}
 }
 
+// twoOfASet is what each kind of set leaves on two of its disks.
+func twoOfASet() map[string][2]string {
+	return map[string][2]string{
+		"btrfs": {ofTheSet, `"children": [{"path": "/dev/sdy1", ` + ofTheSet + `}]`},
+		"RAID": {
+			`"children": [{"path": "/dev/nvme0n1p1", "fstype": "linux_raid_member",
+				"uuid": "M1"}]`,
+			`"fstype": "linux_raid_member", "uuid": "M1"`,
+		},
+		"the RAID of a firmware": {
+			`"fstype": "isw_raid_member"`, `"fstype": "isw_raid_member", "uuid": null`,
+		},
+		"LVM": {
+			`"fstype": "LVM2_member", "uuid": "V1"`,
+			`"children": [{"name": "sdy1", "path": "/dev/sdy1", "fstype": "LVM2_member",
+				"uuid": "V2"}]`,
+		},
+		"ZFS": {
+			`"children": [{"path": "/dev/nvme0n1p1", "fstype": "zfs_member", "uuid": "7"}]`,
+			`"fstype": "zfs_member", "uuid": "7"`,
+		},
+		"bcachefs": {
+			`"fstype": "bcachefs", "uuid": "C1"`,
+			`"children": [{"path": "/dev/sdy1", "fstype": "bcachefs", "uuid": "C1"}]`,
+		},
+		"bcache, put together": {
+			`"fstype": "bcache", "uuid": "K1", ` + onCache,
+			`"children": [{"path": "/dev/sdy1", "fstype": "bcache", "uuid": "K2", ` +
+				onCache + `}]`,
+		},
+		"bcache, not put together": {
+			`"fstype": "bcache", "uuid": "K1"`, `"fstype": "bcache", "uuid": "K2"`,
+		},
+		"Stratis": {
+			`"fstype": "stratis", "uuid": "S1"`, `"fstype": "stratis", "uuid": "S2"`,
+		},
+		"a whole copy of a disk of LVM": {
+			`"fstype": "LVM2_member", "uuid": "V1"`, `"fstype": "LVM2_member", "uuid": "V1"`,
+		},
+		"the LVM of a virtual machine": {
+			strings.ReplaceAll(onGuest, "GUEST", "fedora-guest"),
+			strings.ReplaceAll(onGuest, "GUEST", "second-guest"),
+		},
+		"Storage Spaces": {
+			strings.Replace(inSpaces, "PART", "nvme0n1p1", 1),
+			strings.Replace(inSpaces, "PART", "sdy1", 1),
+		},
+		"dynamic disks": {
+			strings.Replace(onDynamic, "PART", "nvme0n1p1", 1),
+			strings.Replace(onDynamic, "PART", "sdy1", 1),
+		},
+		"a kind that nobody knows": {
+			`"fstype": "new_member", "uuid": "N1", ` + onCache,
+			`"fstype": "new_member", "uuid": "N2", ` + onCache,
+		},
+	}
+}
+
 func everyRole() map[string]func(t *testing.T, changes ...func(tried *attempt)) *attempt {
 	return map[string]func(t *testing.T, changes ...func(tried *attempt)) *attempt{
 		"workstation": install,
@@ -499,7 +503,7 @@ func (tried *attempt) partsOf(device string, parts int) {
 		"mdadm --examine " + device: "   Raid Devices : PARTS\n" +
 			"   Device Role : Active device 0\n",
 		groupAsked + "G1": `{"report": [{"pv": [
-			{"pv_name": "DEVICE", "pv_uuid": "V1", "pv_count": "PARTS"}]}]}`,
+			{"pv_uuid": "V1", "pv_count": "PARTS"}]}]}`,
 	} {
 		tried.fake.answers[ask] = strings.NewReplacer(
 			"PARTS", strconv.Itoa(parts), "DEVICE", device,
@@ -530,12 +534,10 @@ func beside(t *testing.T, contents ...string) func(tried *attempt) {
 		tried.fake.answers[udevadm+"/dev/sdy"] = "DEVLINKS=" + twinLink + "\nID_SERIAL_SHORT=SDY\n"
 		tried.fake.answers[udevadm+"/dev/sdz"] = "DEVLINKS=\nID_SERIAL_SHORT=SDZ\n"
 		tried.fake.answers[groupsAsked] = `{"report": [{"pv": [
-			{"pv_name": "/dev/nvme0n1", "pv_uuid": "V1", "vg_uuid": "G1", "vg_name": "things"},
-			{"pv_name": "/dev/sdy1", "pv_uuid": "V2", "vg_uuid": "G1", "vg_name": "things"},
-			{"pv_name": "/dev/sdy", "pv_uuid": "V1", "vg_uuid": "G1", "vg_name": "things"},
-			{"pv_name": "/dev/sdz", "pv_uuid": "V1", "vg_uuid": "G1", "vg_name": "things"},
-			{"pv_name": "/dev/mapper/fedora-guest", "pv_uuid": "V8", "vg_uuid": "G8"},
-			{"pv_name": "/dev/mapper/second-guest", "pv_uuid": "V9", "vg_uuid": "G8"}
+			{"pv_uuid": "V1", "vg_uuid": "G1", "vg_name": "things"},
+			{"pv_uuid": "V2", "vg_uuid": "G1", "vg_name": "things"},
+			{"pv_uuid": "Vfedora-guest", "vg_uuid": "G8"},
+			{"pv_uuid": "Vsecond-guest", "vg_uuid": "G8"}
 		]}]}`
 	}
 }

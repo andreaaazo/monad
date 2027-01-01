@@ -34,7 +34,7 @@ nothing.
 | --- | --- | --- |
 | btrfs | `num_devices`, by `btrfs inspect-internal dump-super` (btrfs-progs 7.3, `print-tree.c`) | `dev_item.uuid`: a whole copy counts once |
 | RAID of Linux | `Raid Devices`, by `mdadm --examine` (mdadm 4.6, `super1.c`, `super0.c`) | `Device Role`, or the line `this` of metadata 0.90: `--export` tells neither. A spare or a replacement is no part, and alone it loses nothing; a journal is no part |
-| LVM | `pv_count`, by `pvs` of the whole group (LVM 2.03.41, `columns.h`), 0 on one of two copies | `pv_uuid` |
+| LVM | `pv_count`, by `pvs` of the whole group (LVM 2.03.41, `columns.h`) | `pv_uuid`, the same on a whole copy |
 | ZFS, bcachefs, bcache, Stratis, VMFS, the disks of Windows, the RAID of a firmware, a volume in use with no group written on it (`pv_in_use`) | nobody here | the question says that the set does not say it |
 
 - It names the missing disks when the set does: LVM alone, by `pv_device_id`, written when the group was made with a file
