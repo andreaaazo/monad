@@ -15,7 +15,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 | `builds.nix`, `builds-test.nix` | what `test:unit` builds, six longest first; a `*-test.nix` in no list, or a Go module no build tests whole, is red |
 | `default.nix` | builds a machine, or one per role; `files`: each `tests.nix` and `tests/` |
 | `{host,server,cloud,person}.nix`, `laptop.nix` | each role, `alice`, a laptop's report |
-| `template.nix` | a folder's flake: what it gives |
+| `template.nix`, `test_template.py` | a folder's flake: what it gives |
 | `slices.nix` | an off slice sets nothing outside `monad` |
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `copies-test.nix` | each reduced copy of the repo for a machine holds what it needs |
