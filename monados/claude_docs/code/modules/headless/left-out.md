@@ -26,7 +26,8 @@ By `modules/headless/`, on both servers. What each weighs is measured on the bui
 - `commands.nix` declares `environment.corePackages` again, with an `apply` alone that filters by name, as `core/true-keys.nix` does for
   disko. Rejected: `mkForce` with a list, which drops in silence what three modules of NixOS put there, OpenSSH among them.
 - `coreutils-full` gives its place to the `coreutils` that every program there has already, with the same commands: 12.6 MiB, 10.7 of them
-  translations. Lost: a `sha256sum` typed by hand reads 0.3 GB in a second, not 2.2 (measured); no step types one on a file.
+  translations. Lost: a `sha256sum` typed by hand reads 0.3 GB in a second, not 2.2 (measured); no step types one on a
+  file, and the step that loads each thread with one wants the load alone.
 
 ## X11 in `su`
 
@@ -40,8 +41,8 @@ By `modules/headless/`, on both servers. What each weighs is measured on the bui
 - Those of sound cards (`sound/hda`), Bluetooth and UVC webcams stay, for the power: a part with no driver is never put to sleep
   (`pci-driver.c`; `power-management.rst` of USB; Linux 6.18.71), and these put theirs (not measured). A Wi-Fi or TV card stays awake, as
   most did, having lost their firmware; an old one that needs none, as `ath9k`, no longer works.
-- **Each change of the list of `drivers.nix` makes every server download the whole package again, 128 MiB**: wait for one worth it, or for a new
-  kernel. KVM's drivers, 0.7 MiB, go then.
+- **A change of the list of `drivers.nix` makes every server download the whole package again, 128 MiB**, once the cleanup took it: wait for one
+  worth it, for a new kernel or a new `stdenv`. KVM's drivers, 0.7 MiB, go then.
 - The gain is at rest alone: at a new kernel the server downloads the whole package too, and the cut copy shares its blocks on
   btrfs, so it takes no room beside it until the cleanup (measured).
 - `system.modulesTree` is an internal option of NixOS: nothing else leaves out a driver without building the kernel. By `mkForce`, it

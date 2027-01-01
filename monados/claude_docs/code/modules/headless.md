@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `devices.nix` | what the hardware report turns on for a person, turned off |
 | `terminal.nix` | the description of kitty, the terminal of our workstation: without it `nano` and `clear` do not start on a server: `unknown terminal` (trial) |
 | `names.nix`, `names-test.nix` | the names of makers in udev's database, left out; `test-headless-names`, in `test:unit` |
-| `commands.nix` | NixOS's commands, less four that nobody calls |
+| `commands.nix` | NixOS's commands, less four that nobody calls, with one `coreutils` |
 | `x11.nix` | `su` hands on no cookie of X11 |
 | `drivers.nix`, `drivers-test.nix` | the kernel's drivers that no server uses, left out; `test-headless-drivers`, in `test:unit` |
 | `tests.nix` | its unit test, with the switch on and off, on `tests/laptop.nix` |
