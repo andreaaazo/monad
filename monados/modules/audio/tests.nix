@@ -49,9 +49,7 @@ in
         inherit
           (machine {
             host = workstation { audio = "fast"; };
-            settings = lib.recursiveUpdate withoutThePerson {
-              monad.desktop.enable = lib.mkForce false;
-            };
+            settings = withoutThePerson;
           })
           config
           ;

@@ -6,5 +6,9 @@
   environment.systemPackages = [
     pkgs.btrfs-progs
     pkgs.cryptsetup
+    pkgs.kbd
+    pkgs.less
+    pkgs.nano
   ];
+  system.tools.nixos-install.enable = true;
 }

@@ -640,10 +640,13 @@ def mend(
     rescued.wait_for_unit("cloud-final.service")
     give_the_new_key(rescued, pc, address, gives, looks)
     lose_the_key(rescued, pc, by_hand, paper)
+    named = f"{FOLDER}/hosts/web/key.pub"
+    pc.succeed(f"mv {named} /root/named && echo age1pq1another >{named}")
     start_memory(rescued, pc, reaches)
     check_refusal(pc, ssh(address, "memory", "true"), "publickey")
     ask_to_repair(pc, mends, paper, "leave the disk now")
     end_repair(rescued, pc)
+    pc.succeed(f"cmp {named} /root/named")
 
 
 def check_mended(
@@ -658,6 +661,8 @@ def check_mended(
     state = pc.succeed(entry("systemctl is-system-running --wait"))
     differ(state.strip(), "running")
     check_refusal(pc, entry("true", "/etc/owner"), "publickey")
+    carried = entry("cat /etc/monad/hosts/web/key.pub")
+    pc.succeed(f"{carried} | cmp - {FOLDER}/hosts/web/key.pub")
     sudo = f"echo {NEWER} | sudo --stdin --prompt= "
     slots = pc.succeed(entry(f"{sudo}find /boot/monados -name grub.cfg.sig"))
     differ(len(slots.splitlines()), 1)

@@ -11,9 +11,23 @@ machines:
 let
   installed =
     package:
-    map (output: package.${output}) (
-      package.meta.outputsToInstall or [ package.outputName ]
-    );
+    if package.outputSpecified or false then
+      [ package ]
+    else
+      map (output: package.${output}) (
+        package.meta.outputsToInstall or [ package.outputName ]
+      );
+
+  withoutItsStart =
+    machine:
+    machine.extendModules {
+      modules = [
+        {
+          _file = toString ./closure.nix;
+          system.build.initialRamdisk = lib.mkForce pkgs.emptyDirectory;
+        }
+      ];
+    };
 
   keepingReferences =
     initrd:
@@ -23,12 +37,15 @@ let
     };
 
   systemOf =
-    { config, ... }:
+    machine:
+    let
+      inherit (withoutItsStart machine) config;
+    in
     [
       config.system.build.diskoScript
       config.system.build.toplevel
       config.system.path.inputDerivation
-      (keepingReferences config.system.build.initialRamdisk).inputDerivation
+      (keepingReferences machine.config.system.build.initialRamdisk).inputDerivation
     ]
     ++ lib.concatMap installed config.environment.systemPackages
     ++ lib.concatMap (
@@ -48,7 +65,6 @@ lib.concatMap systemOf machines
   pkgs.libxslt.bin
   pkgs.lklWithFirewall.lib
   pkgs.lndir
-  pkgs.makeBinaryWrapper
   pkgs.makeShellWrapper
   pkgs.microcode-amd
   pkgs.microcode-intel
