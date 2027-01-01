@@ -18,6 +18,8 @@ in
           "hyperv_keyboard"
         ];
 
+    fonts.fontconfig.enable = false;
+
     hardware.facter.detected = {
       bluetooth.enable = false;
       camera.ipu6.enable = false;
