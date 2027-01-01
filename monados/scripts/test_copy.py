@@ -60,17 +60,33 @@ ONLY_BUILDS = """#!/usr/bin/env bash
 exec '{}' "$@"
 """
 DISKS = {
-    "ROOT": "/dev/a",
-    "OWN": "/dev/b",
-    "STICK": "systemd-1\n/dev/c",
+    "ROOT": "/dev/a btrfs",
+    "OWN": "/dev/b ext4",
+    "STICK": "systemd-1 autofs\n/dev/c vfat",
     "NAME": f"{UUID} vfat",
 }
 LSBLK = """#!/usr/bin/env bash
-[[ $* == "--noheadings --nodeps --output UUID,FSTYPE /dev/c" ]] || exit 9
-[[ -n ${NAME} ]] && echo "${NAME}"
+shopt -s extglob
+case $* in
+  "--noheadings --nodeps --output UUID,FSTYPE /dev/c")
+    [[ -n ${NAME} ]] && echo "${NAME}"
+    ;;
+  "--noheadings --inverse --list --output PATH,TYPE /dev/"@([a-d]|loop0|zram1))
+    echo "${!#} part"
+    case ${!#} in
+      /dev/a | /dev/d) printf '/dev/first disk\n/dev/second disk\n' ;;
+      /dev/b) echo "/dev/third disk" ;;
+      /dev/loop0) echo "/dev/loop0 loop" ;;
+      /dev/zram1) echo "/dev/zram1 disk" ;;
+      *) echo "/dev/usb disk" ;;
+    esac
+    ;;
+  *) exit 9 ;;
+esac
 """
 FINDMNT = """#!/usr/bin/env bash
-[[ $* == "--noheadings --nofsroot --output SOURCE --target "* ]] || exit 9
+[[ $* == "--noheadings --nofsroot --output SOURCE,FSTYPE --target "* ]] ||
+  exit 9
 case ${!#} in
   /) echo "${ROOT}" ;;
   */folder) echo "${OWN}" ;;
@@ -452,7 +468,12 @@ class CopyTest(Copying):
 
     def test_a_place_that_is_not_on_a_stick_is_refused(self) -> None:
         for name, source, status, why in (
-            ("STICK", "tmpfs", 73, "on a disk of this PC, or in its memory"),
+            ("STICK", "tmpfs tmpfs", 73, "on a disk of this PC, or in its"),
+            ("STICK", "/dev/d vfat", 73, "on a disk of this PC, or in its"),
+            ("STICK", "/dev/zram1 vfat", 73, "on a disk of this PC, or in its"),
+            ("STICK", "nas:/keys nfs4", 73, "on a disk of this PC, or in its"),
+            ("STICK", "/dev/loop0 vfat", 69, "no disk is below /dev/loop0"),
+            ("STICK", "/dev/e vfat", 69, "lsblk, of util-linux, does not tell"),
             ("STICK", DISKS["OWN"], 73, "on a disk of this PC, or in its"),
             ("STICK", DISKS["ROOT"], 73, "on a disk of this PC, or in its"),
             ("STICK", "", 69, "findmnt, of util-linux, does not tell the disk"),
