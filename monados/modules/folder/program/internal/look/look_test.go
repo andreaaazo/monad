@@ -43,9 +43,11 @@ func TestAChangeForThisMachineLeavesOnceItKeepsIt(t *testing.T) {
 	story.device.Write(person, changed)
 	story.look()
 	story.expect(notice.Waits,
-		"A change of the folder waits here until this machine keeps it. Type: nh os switch", person)
+		"The change of "+person+" waits here until this machine keeps it. Type: nh os switch",
+		person)
 	story.expect(notice.Waits,
-		"A change of the folder waits here until this machine keeps it. Type: nh os switch", person)
+		"The change of "+person+" waits here until this machine keeps it. Type: nh os switch",
+		person)
 	story.gives(person, started)
 
 	story.stand.switches()
@@ -85,7 +87,8 @@ func TestAChangeByHandWaitsToo(t *testing.T) {
 	story.device.Git("commit", "--quiet", "--all", "--message", "a reason")
 	story.look()
 	story.expect(notice.Waits,
-		"A change of the folder waits here until this machine keeps it. Type: nh os switch", person)
+		"The change of "+person+" waits here until this machine keeps it. Type: nh os switch",
+		person)
 	story.gives(person, started)
 	story.stand.switches()
 	story.quiet()
@@ -105,7 +108,7 @@ func TestAWrongChangeNeverLeaves(t *testing.T) {
 	asked := story.stand.asked
 	for range 3 {
 		story.expect(notice.Broken,
-			"A change of the folder stays here: bed does not evaluate: why", bed)
+			"The change of "+bed+" stays here: bed does not evaluate: why", bed)
 	}
 	if story.stand.asked != asked+1 {
 		t.Fatalf("the same folder was evaluated %d times", story.stand.asked-asked)
@@ -126,7 +129,7 @@ func TestWithoutANetworkItTriesAgain(t *testing.T) {
 	story.look()
 	story.stand.offline = true
 	for range 2 {
-		story.expect(notice.Unjudged, "A change of the folder waits here for the network: "+
+		story.expect(notice.Unjudged, "The change of "+bed+" waits here for the network: "+
 			"cannot be judged without a network", bed)
 	}
 	story.gives(bed, "bed 1\n")
@@ -305,6 +308,22 @@ func TestTheFirstStateIsTheOneOfTheMachine(t *testing.T) {
 	story.gives(person, started)
 }
 
+// TestAHistoryThatDoesNotMoveIsAFailure is one that another Git holds, with nothing typed.
+func TestAHistoryThatDoesNotMoveIsAFailure(t *testing.T) {
+	t.Parallel()
+
+	story := begin(t)
+	story.device.Write(bed, "bed 2\n")
+	story.look()
+	held := filepath.Join(story.device.State, "history", "index.lock")
+	if err := os.WriteFile(held, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := story.one.Once(t.Context()); err == nil {
+		t.Fatal("it says nothing of a change that it could not give")
+	}
+}
+
 // TestACommitWhileItLooksWaitsForTheNext is one that nobody judged.
 func TestACommitWhileItLooksWaitsForTheNext(t *testing.T) {
 	t.Parallel()
@@ -317,9 +336,7 @@ func TestACommitWhileItLooksWaitsForTheNext(t *testing.T) {
 		story.device.Write(person, changed)
 		story.device.Git("commit", "--quiet", "--all", "--message", "meanwhile")
 	}
-	if err := story.one.Once(t.Context()); err == nil {
-		t.Fatal("it gave what it did not judge")
-	}
+	story.quiet()
 	story.gives(bed, "bed 1\n")
 	story.gives(person, started)
 	story.look()
@@ -350,9 +367,7 @@ esac
 `
 	story.one.History = story.device.History(t, name,
 		trial.Stand(t, "git", "../trial/testdata/stand", git))
-	if err := story.one.Once(t.Context()); err == nil {
-		t.Fatal("it gave what it did not judge")
-	}
+	story.quiet()
 	story.gives(person, started)
 	story.look()
 	if said := story.look(); len(said) != 1 || said[0].Kind != notice.Waits {
@@ -439,7 +454,7 @@ func TestAStateThatWentWrongHoldsBackNoCure(t *testing.T) {
 	story.look()
 	story.expect(
 		notice.Broken,
-		"A change of the folder stays here: bed does not evaluate: why",
+		"The change of "+bed+" stays here: bed does not evaluate: why",
 		bed,
 	)
 	story.stand.kept = "of before"
@@ -458,8 +473,12 @@ func TestAFolderWithoutThisMachineStaysHere(t *testing.T) {
 	story.device.Delete("hosts/desk")
 	story.look()
 	files := []string{".gitignore", own, lock, "flake.nix", bed, person, "people/bob/person.nix"}
-	story.expect(notice.Broken, "A change of the folder stays here: it has no hosts/desk, "+
-		"which is this machine", files...)
+	story.expect(
+		notice.Broken,
+		"The change of .gitignore, "+own+", "+lock+" and 4 more stays here: it has no hosts/desk, "+
+			"which is this machine",
+		files...,
+	)
 }
 
 // TestALinkNeverLeaves is a file that another device could not have.

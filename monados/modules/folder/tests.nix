@@ -10,7 +10,12 @@
   ...
 }:
 let
-  inherit ((machine { }).config) environment monad systemd;
+  inherit ((machine { }).config)
+    environment
+    monad
+    programs
+    systemd
+    ;
 
   off = option: { settings.monad.${option}.enable = lib.mkForce false; };
 
@@ -88,9 +93,11 @@ in
           restartIfChanged
           startLimitIntervalSec
           ;
-        config = service.serviceConfig // {
-          ExecStart = withoutStore service.serviceConfig.ExecStart;
-        };
+        config =
+          service.serviceConfig
+          // lib.genAttrs [ "ExecStart" "ExecStopPost" ] (
+            name: withoutStore service.serviceConfig.${name}
+          );
         mounts = service.unitConfig.RequiresMountsFor;
       };
     expected = {
@@ -103,6 +110,7 @@ in
         CacheDirectory = "monad-folder";
         CacheDirectoryMode = "0700";
         ExecStart = "-monad-folder /etc/monad-folder.json look";
+        ExecStopPost = "-monad-folder /etc/monad-folder.json stopped";
         IOSchedulingClass = "idle";
         KillMode = "mixed";
         MemoryMax = "2G";
@@ -126,6 +134,11 @@ in
         "/persist/monad"
       ];
     };
+  };
+
+  testSaysInEachNewTerminalWhatWaits = {
+    expr = lib.hasInfix "/var/lib/monad-folder/notices.txt" programs.bash.interactiveShellInit;
+    expected = true;
   };
 
   testLooksEachMinuteAndAfterASwitch = {
