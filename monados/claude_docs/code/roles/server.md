@@ -26,8 +26,8 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
   plain NixOS.
 - The plain one has no encryption and no copy: "Open points".
 - Limits: 1% of one core; plain NixOS's and 10%, once they are apart by 0.2% of a core at least; 256 MiB beyond
-  it on any machine, with what zram takes from 16 GiB up (`memory.md`), and 136 here, near the 120 of today, or a fault of 31
-  passes. Both miss the journals ("Open points"). From 4 GiB up `MemAvailable` takes 28 more from whoever holds more cache (`show_mem.c`; CI): not in use.
+  it on any machine, with what zram takes from 16 GiB up (`memory.md`), and 105 here without the journals of the disks,
+  read from the machine: 136 less the 31 they took, or a fault of 31 passes. From 4 GiB up `MemAvailable` takes 28 more from whoever holds more cache (`show_mem.c`; CI): not in use.
 - Why 0.2: 10% of plain NixOS is 0.02, and the windows of one machine differ by 0.07 (the manager, by delegation).
 - Both read the time from the processor (`tsc`), as a real machine: nixpkgs gives its tests `acpi_pm`, slow to read, and
   the gap was over twice as wide with it (trial). Without `tsc` the run stops.
@@ -72,7 +72,5 @@ Left out, as it answers no threat:
 
 - The spec gives the plain NixOS the encryption and the copies of disko: the gap would then be that of the slices alone,
   not also of LUKS, md and seven more disks, and both limits would say more.
-- The journals of dm-integrity stay in RAM: 4 MiB a disk in the test, 64 on a real one (its source). The format fixes
-  their size: chosen before the first server.
 - `monad-guard` still makes 15 of the cloud server's 50 wakeups a second (trial, an older guard): fewer take inotify,
   85 lines more in what brings a server back: not worth it.

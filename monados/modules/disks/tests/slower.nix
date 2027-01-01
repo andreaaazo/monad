@@ -80,7 +80,7 @@
               exit 1
             }
           else
-            integritysetup format --batch-mode --sector-size 4096 ${part} --progress-json --progress-frequency 30 > >(jq --raw-output --unbuffered '"\(.device): \(100 * (.device_bytes | tonumber) / (.device_size | tonumber) | floor)% written, \((.eta_ms | tonumber) / 60000 | ceil) minutes left"')
+            integritysetup format --batch-mode --journal-size 8M --sector-size 4096 ${part} --progress-json --progress-frequency 30 > >(jq --raw-output --unbuffered '"\(.device): \(100 * (.device_bytes | tonumber) / (.device_size | tonumber) | floor)% written, \((.eta_ms | tonumber) / 60000 | ceil) minutes left"')
             integritysetup open ${part} ${name}
           fi
         '';

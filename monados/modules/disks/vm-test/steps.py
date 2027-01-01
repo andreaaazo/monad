@@ -176,7 +176,10 @@ def partitions(
 def member(serial: str, number: int, name: str) -> tuple[str, str]:
     device = partition(serial, number)
     return (
-        f"integritysetup format --batch-mode --sector-size 4096 {device}",
+        (
+            "integritysetup format --batch-mode --journal-size 8M"
+            f" --sector-size 4096 {device}"
+        ),
         f"integritysetup open --allow-discards {device} {name}",
     )
 

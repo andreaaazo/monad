@@ -174,6 +174,7 @@ let
       set,
       disk,
       content,
+      extraOpenArgs ? [ ],
     }:
     let
       base = luks {
@@ -193,7 +194,12 @@ let
       initrdUnlock = false;
       enrollRecovery = false;
       additionalKeyFiles = [ recovery ];
+      inherit extraOpenArgs;
     };
+
+  overMirror = lib.optional (
+    aes && kind.type != "ssd"
+  ) "--perf-no_read_workqueue";
 
   systemdWaits = 90;
 
@@ -258,6 +264,7 @@ let
           "x-systemd.device-timeout=150"
         ];
       };
+      extraOpenArgs = overMirror;
       enrollRecovery = false;
       additionalKeyFiles = [ recovery ];
       postCreateHook = ''
@@ -372,6 +379,7 @@ in
               set = "fast";
               disk = kind;
               content = filesystem "fast" [ ];
+              extraOpenArgs = overMirror;
             });
           };
         };

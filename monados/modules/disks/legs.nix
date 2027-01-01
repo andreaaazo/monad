@@ -98,7 +98,8 @@ let
     set: disk:
     "open ${lib.optionalString (discards disk) "--allow-discards "}${partition (part set disk) disk} ${integrity set disk}";
 
-  formatting = held: "format --batch-mode --sector-size 4096 ${held}";
+  formatting =
+    held: "format --batch-mode --journal-size 8M --sector-size 4096 ${held}";
 
   opened = set: disk: "/dev/mapper/${integrity set disk}";
 

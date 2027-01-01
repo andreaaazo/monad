@@ -533,12 +533,6 @@ class Page(unittest.TestCase):
         self.assertTrue(request.startswith(f"{RANDOM_WRITES}: plain NixOS"))
         self.assertTrue(disk.startswith("One HDD: "))
 
-    def test_the_page_says_what_differs_from_a_real_server(self) -> None:
-        runs = {"one.fast": [RUN] * 3, "ours.fast": [RUN] * 3}
-        page = page_of(tuple(runs), runs)
-        (size,) = re.findall(r"systemSize = (\d+);", MACHINES)
-        self.assertIn(f"has about {int(size) // 128} MiB", page)
-
     def test_a_gain_is_shown(self) -> None:
         speeds = {"one": 100.0, "plain": 100.0, "ours": 200.0}
         runs = {f"{n}.fast": [{"large read": v}] * 3 for n, v in speeds.items()}

@@ -22,6 +22,10 @@ How disko makes the layout of `claude_docs/code/modules/disks/server.md`.
   was cut halfway: a member with integrity's signature and no md superblock. An array whose
   members hold one is assembled, since disko would create it over them.
 - `--assume-clean`: the format wipes each member.
+- One size of journal for every leg: a leg with a larger one is smaller, and its array refuses it.
+- LUKS over md decrypts a read with no queue of its own (`--perf-no_read_workqueue`), but on an `ssd`, which has none already:
+  dm-integrity answers from a worker, and a second queue only makes a small read wait (benchmark). With AES alone: nothing
+  else was measured. disko writes the flag in the header; `cryptsetup refresh --persistent` takes it away (read, not tried).
 
 ## Open points
 

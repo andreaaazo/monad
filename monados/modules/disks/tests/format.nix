@@ -228,7 +228,7 @@ in
               exit 1
             }
           else
-            integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/nvme-b-part2 --progress-json --progress-frequency 30 > >(jq --raw-output --unbuffered '"\(.device): \(100 * (.device_bytes | tonumber) / (.device_size | tonumber) | floor)% written, \((.eta_ms | tonumber) / 60000 | ceil) minutes left"')
+            integritysetup format --batch-mode --journal-size 8M --sector-size 4096 /dev/disk/by-id/nvme-b-part2 --progress-json --progress-frequency 30 > >(jq --raw-output --unbuffered '"\(.device): \(100 * (.device_bytes | tonumber) / (.device_size | tonumber) | floor)% written, \((.eta_ms | tonumber) / 60000 | ceil) minutes left"')
             integritysetup open --allow-discards /dev/disk/by-id/nvme-b-part2 integrity-system-1
           fi
         '';
@@ -293,6 +293,38 @@ in
       options = false;
       chattr = false;
     });
+  };
+
+  testReadsWithNoQueueOfItsOwnOnlyOverAMirror = {
+    expr =
+      let
+        queues =
+          machine:
+          let
+            inherit (machine.config.disko) devices;
+            encrypted =
+              lib.mapAttrs (_: array: array.content) devices.mdadm
+              // lib.mapAttrs (_: disk: disk.content.partitions.data.content) devices.disk;
+          in
+          lib.mapAttrs (_: luks: luks.extraOpenArgs) (
+            lib.filterAttrs (_: content: content.type or null == "luks") encrypted
+          );
+      in
+      {
+        pair = queues (server { });
+        alone = queues alone;
+      };
+    expected = {
+      pair = {
+        system = [ "--perf-no_read_workqueue" ];
+        disk-0 = [ ];
+        disk-1 = [ ];
+      };
+      alone = {
+        system = [ "--perf-no_read_workqueue" ];
+        fast = [ "--perf-no_read_workqueue" ];
+      };
+    };
   };
 
   testFormatsWhatAServerNeeds = {
