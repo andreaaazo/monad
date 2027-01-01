@@ -108,7 +108,8 @@ LIGHT = {
     "left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-((llvm|man-db|mesa|python3)-[0-9]|kitty-[0-9.]+$|source$)'"
+            " -- '-((llvm|man-db|mesa|python3)-[0-9]|source$"
+            "|kitty-[0-9.]+(-(kitten|shell_integration))?$)'"
             " || echo none; }"
         ),
         "none",
