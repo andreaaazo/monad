@@ -16,7 +16,7 @@ The installer in virtual machines, and its answers. ISO:
 | `folder.nix`, `device.nix` | a folder: template, least lock, given files; its PC |
 | `node.nix` | the machine of both slices: the ISO's modules, no image, the code; `machines`, whose closures |
 | `workstation.nix`, `workstation.py` | `installer-workstation` |
-| `server.nix`, `server.py`, `pair.json` | `installer-server`, its layout; `installer-bios`: `claude_docs/code/installer/vm-test/bios.md` |
+| `server.nix`, `server.py`, `pair.json` | `installer-server`, its layout; `installer-bios`: `claude_docs/code/installer/vm-test/{server,bios}.md` |
 | `machines.nix`, `machines.py`, `hosts.nix` | `task test:iso`: the workstation |
 | `least.nix`, `least.py` | its server: `claude_docs/code/installer/vm-test/least.md` |
 | `emulator.nix` | their QEMU |
@@ -30,25 +30,9 @@ before it and fails once the installer ended; waits with none between read on. A
 on, the group asked twice (`N` there), nor the other screens: the repair's Go must hold its words. `expect` stops at
 once on another value. `readFile` keeps a store file's references, which `fromJSON` refuses (trial).
 
-## installer-server
-
-- The least server: 2 threads with no AES, 4 GiB, a SATA SSD of 40 GB, a wired card
-  with nothing behind it; an NVMe disk; one never chosen.
-- `installer prepare` runs twice, for one disk and both, up to a `host.nix` that evaluates,
-  equal to `pair.json`; nobody invented offered.
-- `installer install` answers every screen, the passphrase read from it. md copies at 20 MB/s at most until the
-  system is written, so the second disk has no start yet; then at full speed: both partitions end the same.
-  The slower disk is `write_mostly`, the one not chosen keeps its first bytes, the passphrase opens both arrays and is
-  in no file kept, and the server holds the folder of its own host alone.
-- A second machine starts from those disks and stick, and the owner enters, by a port the kernel picks, so two
-  runs fit a PC: both arrays whole and the fast data open within 15 minutes, then every service runs. Its screen
-  shows the identity and MAC, and a login the state of the disks. `monad-files`, then `tar`, run twice, and
-  bring no MAC, address or serial.
-- A disk is a sparse file (`detect-zeroes=unmap`): dm-integrity writes 66 GiB of zeros.
-
 ## The pieces
 
-The same machine and steps (`passthru.pieces`, `PIECE`), each a job: `globalTimeout` 40 minutes, under its 60.
+The machine and steps of `installer-server` (`passthru.pieces`, `PIECE`), each a job: `globalTimeout` 40 minutes, under its 60.
 
 - `installer-cut` installs to two equal NVMe disks, the third kept: the power goes with the first one formatted, and the
   same command ends in a server that starts. From those disks in the format, or while the system is copied, nothing
