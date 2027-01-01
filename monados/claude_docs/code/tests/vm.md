@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tests in virtual machines
 
-In CI alone (ADR 0001). Others: `claude_docs/code/tests.md`. What a host may weigh: `claude_docs/code/tests/size.md`.
+In CI alone (ADR 0001). Others: `claude_docs/code/tests.md`. What a host may weigh: `claude_docs/code/tests/size.md`; hold at
+rest: `claude_docs/code/tests/rest.md`.
 
 ## The jobs
 
