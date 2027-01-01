@@ -549,7 +549,9 @@ commit does not hide it.
 | `tools/maps/` | the maps of this page, and the checks of the benchmark lists, of the modules, of Renovate's relock and of the rules of CI | run `task docs`, and look at the maps on GitHub; a new rule comes with a fault it refuses, in `scripts/test_docs.py` |
 
 - **Versions** are pinned, and Renovate updates them. One changed by hand: run
-  `task lock` and commit the lockfiles with it.
+  `task lock` and commit the lockfiles with it. For a security fix in an input of
+  `monados/flake.nix` that cannot wait for its release age, run `task update -- <input>` in
+  `monados/`, and name the input and the fix in the title.
 - **Licenses**: every file has an SPDX header. `task annotate` adds the missing ones,
   in a `.license` file beside a file that cannot hold a comment. A new generated file
   goes in [`REUSE.toml`](REUSE.toml) first: a header inside it would be lost.

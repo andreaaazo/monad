@@ -21,13 +21,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > 2. In `.github/renovate.json`, remove the rule for `tools/*/mise.toml` with
 >    the `postUpgradeTasks`: updates then run Renovate's own `mise lock` of the
 >    tools that changed. In the same change, delete
->    `tools/maps/templates/relock.tmpl` and every mention of the relock in
+>    `tools/maps/templates/relock.tmpl`, but what it says of
+>    `monados/flake.lock`, and every mention of the relock in
 >    `tools/maps/` and `CONTRIBUTING.md`.
 > 3. Turn lock file maintenance back on for every manager: set the top-level
 >    `lockFileMaintenance.enabled` to `true` and drop the override under `nix`,
 >    so one pull request, twice a day, runs `mise lock --bump` and
 >    `nix flake update`.
-> 4. Remove `RENOVATE_ALLOWED_COMMANDS` from `.github/workflows/renovate.yml`.
+> 4. In `.github/workflows/renovate.yml`, leave only `monados/scripts/update` in
+>    `RENOVATE_ALLOWED_COMMANDS`.
 > 5. Update the descriptions of the Renovate rules that mention these steps.
 > 6. Check that an update and a lock file maintenance pull request lock the
 >    PyPI tools and merge on their own, then delete this note.

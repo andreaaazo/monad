@@ -103,7 +103,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   access; a key for each job, since `main` still writes every key; no cache, 50 seconds
   more a job.
 - The pinned `actions/cache` does not read the mode: GitHub always refuses it, and it logs
-  one warning, `Failed to restore: ... cache read denied`, then goes on.
+  `Failed to restore: ... cache read denied`, then goes on.
 
 ## Which job holds which key
 
@@ -114,7 +114,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 | each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs, their logs, and `issues: write` |
 | Label the pull requests (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write` |
 | Propose the result (monadOS Benchmarks) | the token of `monad-bench`: contents and pull requests |
-| Renovate | the token of `monad-deps`, workflows write among its permissions |
+| Renovate | the token of `monad-deps`, workflows write among its permissions; the `GITHUB_TOKEN`, read only |
 | Compare (Settings) | the token of `monad-settings`, which only reads |
 | Publish (monadOS Release) | the token of `monad-release`: contents write |
 | Take the token (monadOS Release Token) | the same, which the action revokes when the job ends |

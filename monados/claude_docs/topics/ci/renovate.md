@@ -20,21 +20,18 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
   replace one that waits. `tools/maps` holds the triggers, the group and the whole
   job, but its name, runner, timeout and versions.
 - Rejected: the hosted app of Mend, which runs only "a limited set of approved
-  `postUpgradeTasks` commands", so `mise lock --bump` would likely fail, and gives a third
-  party write access to the repo.
+  `postUpgradeTasks` commands", and gives a third party write access to the repo.
 - It acts with the token of `monad-deps`, from the environment of the same name
   (`claude_docs/topics/ci/github.md`). The variable `RENOVATE_LIVE` turns the dry run off;
   it is `true` in `../.github/settings.json`.
-- The engine is the image `renovate/renovate` of Docker Hub, pinned by tag and digest.
-  Renovate updates it as any image, after 7 days: its Docker
-  datasource dates a release only on Docker Hub, from `tag_last_pushed`
-  (`lib/modules/datasource/docker/index.ts` at 44.257.9), and with the default
-  `minimumReleaseAgeBehaviour`, `timestamp-required`, an update without a date, as on
-  `ghcr.io`, the default of the action, never ripens. Runners of GitHub are not subject to
-  the pull limits of Docker Hub (`data/reusables/actions/jobs/dockerhub-ratelimit-ghr.md`
-  of `github/docs`). Rejected: `minimumReleaseAgeBehaviour: timestamp-optional`, which
-  lifts the release age on the dependency that holds `workflows: write`; the input
-  `renovate-version` alone, from `ghcr.io` with no digest.
+- The engine is the image `renovate/renovate` of Docker Hub, pinned by tag and digest, and
+  updated after 7 days: its datasource dates a tag only there, from `tag_last_pushed`
+  (`lib/modules/datasource/docker/index.ts` at 44.257.9), and by the default
+  `timestamp-required` one without a date, as on `ghcr.io`, the default of the action, never
+  ripens. Runners of GitHub have no pull limit there
+  (`data/reusables/actions/jobs/dockerhub-ratelimit-ghr.md` of `github/docs`). Rejected:
+  `timestamp-optional`, which lifts the release age on what holds `workflows: write`; the
+  input `renovate-version` alone, from `ghcr.io` with no digest.
 
 ## What it proposes
 
@@ -44,10 +41,9 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
   configuration, and two that the manager `mise` leaves alone: in
   `../tools/checks/mise.toml` the schemas of mise and Ruff, in `../armorer/mise.toml` the
   browser that tests its style sheet. Its versions
-  come from a list of Google (`customDatasources`), Stable of Chrome for Testing.
-- It waits 7 days before a new version of a tool or an action. The lock file
-  maintenance of the flakes runs at every run: `nixos-unstable` is already
-  tested. The `mise.lock` files need none: every tool update relocks them.
+  come from the Stable of Chrome for Testing (`customDatasources`).
+- It waits 7 days before a new version of a tool or an action. The `mise.lock` files need
+  no refresh: every tool update relocks them.
 - That browser has no wait either: an exception to invariant 3 of ADR 0023 (the user
   decided on 2026-12-23). Its list has no dates, so with a release age its update stays
   pending for ever (tried with 44.257.9).
@@ -57,20 +53,30 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
 - Five groups: every tool in one pull request, majors included; that browser apart, so
   that its red holds back no other tool, and the library that drives it, `chromedp`, apart
   too, since it is before version 1; the actions apart, since they change CI
-  itself; `renovate.yml` apart, since CI lints that file on the pull request but Renovate
-  runs from it only on `main`, at once, so one that breaks is reverted.
+  itself; `renovate.yml` apart, since only `main` runs it, so one that breaks is reverted.
 - Of a `go.mod` it proposes the modules that our code imports. One marked `// indirect` is
-  never proposed: it moves when a module that asks for it does (seen on the Dependency
-  Dashboard on 2026-12-29). `cdproto`, the types of the protocol of `chromedp`, comes out
+  never proposed: it moves when a module that asks for it does (seen on
+  2026-12-29). `cdproto`, the types of the protocol of `chromedp`, comes out
   almost every day: it is off, and moves with `chromedp`, since an update runs
-  `go get -t ./...` (`lib/modules/manager/gomod/artifacts.ts` at 44.257.9; the same command
-  took it to the version that a newer `chromedp` asks for, tried in a copy).
-- It leaves the `go` line of a `go.mod` alone, its default: Go is
-  pinned once, by mise, and the `go` line says the language, `go 1.27`; bumped, it can ask
-  a newer Go than mise pins.
-  Rejected: one group for both, two places for one version.
+  `go get -t ./...` (`lib/modules/manager/gomod/artifacts.ts` at 44.257.9; tried in a
+  copy).
+- It leaves the `go` line of a `go.mod` alone, its default: it says the language, `go 1.27`;
+  bumped, it can ask a newer Go than mise, its one pin.
 - Its commits are `chore(deps): …`, with the label `dependencies`, by which the notes of a
   release group them (`claude_docs/topics/release.md`).
+
+## The flakes
+
+- At every run it refreshes `../tools/checks/flake.lock`, whose one input is nixpkgs, with no
+  release age: Hydra built its channel (ADR 0251). When that moves, `scripts/update` moves
+  `flake.lock`: nixpkgs too, each other input to its head of 7 days before, by the pushes that
+  GitHub dated.
+- Renovate never writes `flake.lock` (`enabled: false`): it takes each head, and commits it even
+  when a later command fails or puts it back (trial, its code).
+- The container has no pinned Nix: the script runs Renovate's. It asks GitHub with the
+  `GITHUB_TOKEN`: with none, 60 requests an hour.
+- When an age is not read nothing moves, a comment says why, and Checks is red, since
+  `../tools/checks` has the newer nixpkgs: `alert` opens its issue.
 
 ## How it merges
 
@@ -92,15 +98,10 @@ How Renovate keeps every pin of the repo up to date: `../.github/renovate.json` 
 ## Open points
 
 - Not yet seen: the relock in the pull requests of the browser, `renovate/test-browser`, and
-  of the schemas. Dry runs gave both branches.
-- Not yet seen: the `sender` of an auto-merge. Were it `ghost`, as GitHub allows,
-  `gh run list --workflow renovate.yml --event push` would show every run `skipped`.
+  of the schemas (dry runs gave both branches); `scripts/update` in the container.
 - From 17 to 22 December 2026 GitHub started the hourly cron 5.4 hours apart on average. Over
   3, the next step is a systemd timer on the homelab: no such machine yet.
 - When a PyPI tool moves, `renovate/artifacts` is red: Renovate's own `mise lock` runs
   before `postUpgradeTasks` installs `uv` and relocks. No ruleset requires it (#167).
-- Renovate 45 is not yet proposed: on 2026-12-18 issue #5 holds it as pending, though 45.15.x
-  was older than 7 days. Whether Docker Hub dates a tag pushed again as new: not verified.
-- #335 waits for `nixos-unstable` with NixOS/nixpkgs#607347. The manager session looks each
-  day: red on 2026-12-30, or a grave fix before, starts action 3 of
-  `claude_docs/reports/incidents/2026-12-26-ci-red-on-pr-335.md`.
+- Renovate 45 is not yet proposed: issue #5 held it on 2026-12-18, when 45.15.x was older
+  than 7 days, and on 2027-01-01. Whether Docker Hub dates a tag pushed again as new: not verified.

@@ -20,6 +20,7 @@ READ = (
     "tools/maps",
     ":(glob)**/.mise/locks/**",
     ":(glob)**/Taskfile*.yml",
+    ":(glob)**/flake.lock",
     ":(glob)**/flake.nix",
     ":(glob)**/mise.lock",
     ":(glob)**/mise.toml",
@@ -41,6 +42,7 @@ INSTALL = "../scripts/ci/raise-open-files 524288 -- task test:host"
 FEW_FILES = {"jobs.slices.steps.2.run": 'task test:slice -- "${SLICE}"'}
 WITH_A_KEY = {"KEY": "${{ secrets.KEY }}"}
 RELOCK = "packageRules.postUpgradeTasks.postUpgradeTasks"
+MOVE = "packageRules.schedule"
 RELEASED = "jobs.publish.steps.0.with.ref"
 IMAGE = "jobs.renovate.steps.-1.with.renovate-image"
 ALLOWED = "jobs.renovate.steps.-1.env.RENOVATE_ALLOWED_COMMANDS"
@@ -136,6 +138,24 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         (
             {f"{RELOCK}.commands.0": GONE},
             "do not relock the root and every module",
+        ),
+        *(
+            (edits, "monados/flake.lock can reach main with no release age")
+            for edits in (
+                {"packageRules.-2": GONE},
+                {"packageRules.-2.enabled": GONE},
+                {"packageRules.-2.matchManagers.+": "mise"},
+                {"packageRules.+": {"matchFileNames": ["monados/flake.nix"]}},
+                {"packageRules.+": {"matchManagers": ["nix"]}},
+                {f"{MOVE}.postUpgradeTasks": GONE},
+                {f"{MOVE}.postUpgradeTasks.commands.0": "true"},
+                {f"{MOVE}.postUpgradeTasks.fileFilters.0": "**"},
+                {f"{MOVE}.postUpgradeTasks.installTools": {}},
+            )
+        ),
+        (
+            {"packageRules.+": {"enabled": True}},
+            "give monados/flake.lock back to Renovate",
         ),
     ),
     ".github/settings.json": (
@@ -502,6 +522,10 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             {"jobs.renovate.steps.-1.env.RENOVATE_ALLOWED_COMMANDS": "[]"},
             "Renovate may not run",
         ),
+        (
+            {ALLOWED: '["^env MISE_SAFE=1 mise "]'},
+            "Renovate may not run monados/scripts/update --nix-in-path",
+        ),
     ),
     ".github/workflows/settings.yml": (
         ({"jobs.alert": GONE}, "settings.yml runs on main or on a schedule"),
@@ -633,6 +657,16 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         (
             {"PRODUCTS='armorer monados'": "PRODUCTS='armorer monados repo'"},
             "the labels armorer, repo and no other",
+        ),
+    ),
+    "tools/checks/flake.lock": (
+        (
+            {"nodes.root.inputs.disko": "disko"},
+            "with no release age, which only nixpkgs may do",
+        ),
+        (
+            {"nodes.nixpkgs.locked.lastModified": 9999999999},
+            "holds a newer nixpkgs than monados/flake.lock",
         ),
     ),
     "tools/commits/scripts/bootstrap": (

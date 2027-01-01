@@ -33,7 +33,7 @@ pins. The release scripts are in `claude_docs/topics/release.md`.
 | `docs`, `docs:check` | write or check `docs/options.md` (`claude_docs/code/docs.md`) |
 | `flake:check` | evaluates every host, package and test (`claude_docs/code/flake.md`) |
 | `lock`, `lock:check` | bring `mise.lock` and `flake.lock` in line, moving no pin, or check it |
-| `update -- [input…]` | moves every input of `flake.lock`, or those named |
+| `update -- [input…]` | moves each input old enough, or those named |
 | `history:add`, `history:check` | add a run to the history of a benchmark, or check that no entry is lost (`claude_docs/code/benchmarks.md`) |
 | `compare:run`, `compare:table` | compare two commits (`claude_docs/topics/ci/compare.md`) |
 | `verify` | `check`, `history:check`, `lock:check` and `test:unit` |
@@ -53,7 +53,7 @@ pins. The release scripts are in `claude_docs/topics/release.md`.
 - Only in the root: `claude_docs/topics/ci.md`, `claude_docs/topics/ci/github.md`.
 - `update` checks each input against the root inputs of `flake.lock`: the
   pinned Nix only warns about an unknown input and exits 0 (trial).
-- It reads the lock with `nix-instantiate`: `nix eval` applies no `--argstr`.
+- It reads by `nix eval`: Renovate's container has no `jq`.
 
 ## From a task to a script
 

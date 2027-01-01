@@ -196,14 +196,36 @@
       }
     },
     {
-      "description": "Refresh the flake.lock of every flake on every run: GitHub starts the cron late or not at all, so no hour window. The mise locks need none: every tool update relocks them. It has no release age, so the checks are left to GitHub.",
+      "description": "Refresh tools/checks/flake.lock on every run: GitHub starts the cron late or not at all, so no hour window. It holds nixpkgs alone, which has no release age: its channel moves only once Hydra built it. When it moves, a script brings monados/flake.lock along, and holds the other inputs to the minimumReleaseAge at the top of this file. The mise locks need none: every tool update relocks them.",
       "ignoreTests": true,
       "matchUpdateTypes": [
         "lockFileMaintenance"
       ],
       "minimumReleaseAge": null,
+      "postUpgradeTasks": {
+        "commands": [
+          "monados/scripts/update --nix-in-path"
+        ],
+        "executionMode": "branch",
+        "fileFilters": [
+          "monados/flake.lock"
+        ],
+        "installTools": {
+          "nix": {}
+        }
+      },
       "schedule": [
         "at any time"
+      ]
+    },
+    {
+      "description": "Leave monados/flake.lock to that script alone. Renovate itself takes the newest commit of every input, and commits it even when the script fails or puts the file back as it was.",
+      "enabled": false,
+      "matchFileNames": [
+        "monados/flake.nix"
+      ],
+      "matchManagers": [
+        "nix"
       ]
     },
     {
