@@ -104,7 +104,6 @@ in
           journal.enable = true;
           nix = {
             enable = true;
-            origin = "alice/monad";
             tools = false;
           };
           secrets = {
