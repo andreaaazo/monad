@@ -31,10 +31,11 @@ as it was. Once the cause is gone, run again:
 
 const trackedFormat = `Git sees the files of the host now. Until you add them, git commit leaves
 them out and git stash refuses:
-  git -C .. add %s`
+  git add %s`
 
 var (
 	errNoCloud = errors.New("this version of monadOS installs no cloud server yet")
+	errNoFlake = errors.New("run this in the folder that holds hosts/, people/ and flake.nix")
 	errNoRole  = errors.New("this command prepares a server with the role cloud alone")
 )
 
@@ -99,6 +100,9 @@ func (installation *Installation) forCloud(
 		return fmt.Errorf(rootFormat, openErr)
 	}
 	defer func() { err = errors.Join(err, repository.Close()) }()
+	if _, statErr := repository.Stat(flakeFile); statErr != nil {
+		return errors.Join(errNoFlake, statErr)
+	}
 
 	there := *installation
 	there.paths.Target = Target
