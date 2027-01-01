@@ -36,7 +36,7 @@ type (
 		outdated                  bool
 		log                       bitmap
 		name                      string
-		next                      int
+		next, ran                 int
 		roll                      roll
 		before, super             super
 	}
@@ -56,8 +56,9 @@ type (
 	story struct {
 		ask                     rule
 		chained, marred         bool
-		back, left              int
-		dice                    *rand.Rand
+		back, left, run         int
+		clock                   uint64
+		clocks, dice            *rand.Rand
 		disks, graves, legs     []*disk
 		confirmed, events, turn uint64
 		drawn                   uint64
@@ -70,6 +71,7 @@ type (
 	super struct {
 		marks                 bool
 		cleared, events, turn uint64
+		second                uint64
 		places                uint16
 		roles                 [listed]uint16
 		seat                  seat
@@ -136,12 +138,13 @@ func (s *story) assemble(first *disk) {
 		s.tellf("md finds the bitmap of %v older than its superblock", first)
 		s.log = bitmap{cleared: s.events, marks: ^uint64(0)}
 	}
+	s.clock, s.run = []uint64{0, s.clock + 100}[min(1, s.clocks.IntN(4))], s.run+1
 	for _, each := range s.disks {
 		same := each.super.turn == first.super.turn
 		alike := each.super.events == first.super.events && each.super.roles == first.super.roles
 		each.here = each.here && (same || !alike || each.kind == idle)
 		if each.here && same && each.kind != idle {
-			each.outdated, each.super.cleared = false, s.log.cleared
+			each.outdated, each.ran, each.super.cleared = false, s.run, s.log.cleared
 			s.legs = append(s.legs, each)
 		}
 	}
@@ -354,6 +357,9 @@ func (s *story) read() []*disk {
 }
 
 func (s *story) settle(joined ...*disk) {
+	for _, each := range joined {
+		each.ran = s.run
+	}
 	s.legs = append(s.legs, joined...)
 	s.update()
 	s.fill()
@@ -414,9 +420,12 @@ func (s *story) update() { s.updates(forced) }
 func (s *story) updates(change int) {
 	cut := s.toss(32)
 	s.counts(change)
-	s.turn++
+	s.clock, s.turn = s.clock+s.clocks.Uint64N(2), s.turn+1
 	s.log.marks = []uint64{0, s.log.marks}[min(1, s.short())]
-	written := super{cleared: s.log.cleared, events: s.events, places: s.places, turn: s.turn}
+	written := super{
+		cleared: s.log.cleared, events: s.events, places: s.places, turn: s.turn,
+		second: s.clock,
+	}
 	for _, each := range s.legs {
 		written.roles[each.number] = each.place
 	}
@@ -488,7 +497,7 @@ func (b *super) bytes() []byte {
 		{152, b.seat.offset},
 		{160, uint64(b.seat.number)},
 		{168, b.seat.identity},
-		{192, b.turn},
+		{192, b.second},
 		{200, b.events},
 		{216, listed << 32},
 		{4096, 4<<32 | 0x6d746962},
@@ -515,8 +524,7 @@ func TestNoStoryLosesAWrite(t *testing.T) {
 		name := fmt.Sprintf("%d disks, %d places", shape[0], shape[1])
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			joined := map[[2]uint16][]uint64{{4, 3}: {816, 4755}}
-			keepsEachWrite(t, shape, stories, play, joined[shape]...)
+			keepsEachWrite(t, shape, stories, play)
 		})
 		t.Run(name+", bad blocks", func(t *testing.T) {
 			t.Parallel()
@@ -549,21 +557,14 @@ func consult(left *disk, inside []*disk, named []uint64) ([]string, error) {
 
 func keepsEachWrite(
 	t *testing.T, shape [2]uint16, seeds uint64,
-	tell func([2]uint16, uint64, rule, func(string, ...any)) *story, joined ...uint64,
+	tell func([2]uint16, uint64, rule, func(string, ...any)) *story,
 ) {
 	t.Helper()
 	var back, left int
 	for seed := range seeds {
 		tale := tell(shape, seed, consult, func(string, ...any) {})
 		found := newStart(tale)
-		chosen := found.choose()
-		if slices.Contains(joined, seed) {
-			if chosen == "" {
-				t.Errorf("seed %d: no start joins its halves now: it is no exception", seed)
-			}
-			chosen = ""
-		}
-		tale.fault = cmp.Or(tale.fault, chosen, found.newest())
+		tale.fault = cmp.Or(tale.fault, found.choose(), found.newest(), found.pairs())
 		if tale.fault != "" {
 			tell(shape, seed, consult, t.Logf)
 			t.Fatalf("seed %d: %s", seed, tale.fault)
@@ -574,16 +575,15 @@ func keepsEachWrite(
 }
 
 func mar(shape [2]uint16, seed uint64, ask rule, tellf func(string, ...any)) *story {
-	dice := rand.New(rand.NewPCG(seed, seed))
-
-	return playOn(&story{ask: ask, marred: true, dice: dice, tellf: tellf}, shape)
+	return playOn(&story{ask: ask, marred: true, tellf: tellf}, shape, seed)
 }
 
 func play(shape [2]uint16, seed uint64, ask rule, tellf func(string, ...any)) *story {
-	return playOn(&story{ask: ask, dice: rand.New(rand.NewPCG(seed, seed)), tellf: tellf}, shape)
+	return playOn(&story{ask: ask, tellf: tellf}, shape, seed)
 }
 
-func playOn(tale *story, shape [2]uint16) *story {
+func playOn(tale *story, shape [2]uint16, seed uint64) *story {
+	tale.dice, tale.clocks = rand.New(rand.NewPCG(seed, seed)), rand.New(rand.NewPCG(seed, 2))
 	first := super{cleared: 10 * tale.dice.Uint64N(2), events: 10, places: shape[1]}
 	copy(first.roles[:first.places], []uint16{1, 2, 3})
 	for number := range shape[0] {

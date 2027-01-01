@@ -161,7 +161,8 @@ and stops with the session: run it again, and it goes on. So does the next start
 by itself, once <new> is formatted: status says so, and when it cannot. At its end it reads the
 sets as status does. A btrfs with no room for the copy stops it. One with no room for two copies
 of all it holds keeps the new disk and gives the data back, but ends in error. Both say how to
-make room.
+make room. Change a dead battery of the board before a disk: from then on, a start tells by the
+time of their last write which disks ran together.
 
 Both start from a deploy that fails, on the start partition of a disk still blank: type nh
 os test, then, over a new connection from another machine, nh os switch, then restart, and

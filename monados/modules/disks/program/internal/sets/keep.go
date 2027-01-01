@@ -20,8 +20,8 @@ const (
 	apartLook  = "; sudo monad-disks look %s shows its files" + fromMenu
 	bootID     = "sys/kernel/random/boot_id"
 	erase      = "erase"
-	fastLook   = ": the menu chooses the system alone, and mdadm took the fast data of the disks " +
-		"written most; sudo monad-disks look %s shows them"
+	fastLook   = ": the menu chooses the system alone, and the start took the fast data of the " +
+		"disks written most; sudo monad-disks look %s shows them"
 	fromMenu = ". To keep it instead, restart, take the last line of the menu, Files missing or " +
 		"old? Start from one disk, and run this again from there"
 	halfway = "%w\nit stopped halfway: while monad-disks status shows what is set aside, run " +
