@@ -32,9 +32,11 @@ const (
 	exitFailure = 1
 	exitUsage   = 64
 	files       = 0o600
+	holds       = 300_000
 	longest     = 9 * time.Minute
 	looks       = "look"
 	nix         = "nix"
+	reads       = 10_000
 	stops       = "stopped"
 )
 
@@ -156,7 +158,8 @@ func once(ctx context.Context, given *settings) (err error) {
 
 	return (&look.Look{
 		Folder: given.Folder, History: kept, Host: given.Host, Key: signs, State: given.State,
-		Judge: &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix},
+		Judge:  &judge.Judge{Home: given.Cache, Kept: given.Kept, Nix: nix},
+		Limits: look.Limits{Hold: holds, Read: reads}, Run: given.Run,
 	}).Once(ctx)
 }
 

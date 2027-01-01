@@ -64,6 +64,9 @@ class Owner:
             f"systemctl show --property=ActiveState {UNIT} | grep activating",
             timeout=60,
         )
+        self.machine.wait_until_fails(
+            "systemctl is-active --quiet monad-folder-key.service", timeout=60
+        )
         self.machine.succeed(f"systemctl start {UNIT}")
 
     def notices(self) -> list[str]:
@@ -248,6 +251,43 @@ def fail_beside_a_switch(owner: Owner) -> None:
     owner.look()
 
 
+def expect_away(owner: Owner) -> None:
+    held = owner.run(f"cat {FOLDER}/{OTHER}")
+    if held != '"away"' or owner.git("status --porcelain"):
+        message = f"the folder holds {held}, and says {owner.notices()}"
+        raise AssertionError(message)
+    owner.expect_given(OTHER, '"away"')
+
+
+def take_from_another(owner: Owner, system: str) -> None:
+    owner.run(
+        f"git config --global user.name {owner.person} && "
+        f"git config --global user.email {owner.person}@example.org && "
+        "ssh-keygen -q -t ed25519 -N '' -C '' -f away"
+    )
+    device = {"signs": owner.run("cat away.pub"), "version": 1}
+    owner.write("devices/away.json", json.dumps(device))
+    owner.git("add --force devices/away.json")
+    owner.git("commit --quiet --message 'a device of mine'")
+    owner.look()
+    owner.look()
+    owner.run(
+        f"git clone --quiet --branch folder {STATE}/history elsewhere && "
+        f"printf %s '\"away\"' >elsewhere/{OTHER} && "
+        "git -C elsewhere -c gpg.format=ssh -c user.signingKey=$HOME/away "
+        "-c user.name=away -c user.email=away "
+        "commit --quiet --all --gpg-sign --message 'from another device'"
+    )
+    owner.git("fetch --quiet $HOME/elsewhere folder:refs/devices/away")
+    owner.machine.succeed("sync")
+    owner.look()
+    cut_the_power(owner, system)
+    expect_away(owner)
+    owner.look()
+    owner.look()
+    expect_away(owner)
+
+
 def cut_the_power(owner: Owner, system: str) -> None:
     owner.machine.crash()
     owner.machine.start()
@@ -298,6 +338,7 @@ def main(machine: QemuMachine, person: str, system: str) -> None:
     kill_a_look(owner)
     look_without_the_key(owner)
     look_by_itself(owner)
+    take_from_another(owner, system)
     fail_beside_a_switch(owner)
     cut_after_a_change(owner, system)
     cut_with_git_at_work(owner, system)

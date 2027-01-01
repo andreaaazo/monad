@@ -7,9 +7,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Folder
 
 The history of `monad.nix.repository`, the owner's folder, so that their devices can keep it alike (ADR 0234). The design:
-`claude_docs/reports/designs/2026-12-31-the-folder-kept-alike.md`. Today one workstation keeps its own; no other device takes it yet.
+`claude_docs/reports/designs/2026-12-31-the-folder-kept-alike.md`. Today one workstation keeps its own; nothing fetches that of another yet.
 
-Parts: `claude_docs/code/modules/folder/program.md`, what a look does; `claude_docs/code/modules/folder/terminal.md`.
+Parts: `claude_docs/code/modules/folder/program.md`, what a look does; `claude_docs/code/modules/folder/joining.md`, what it takes from
+another device; `claude_docs/code/modules/folder/terminal.md`.
 
 ## Files
 
@@ -21,7 +22,7 @@ Parts: `claude_docs/code/modules/folder/program.md`, what a look does; `claude_d
 | `terminal.nix`, `terminal-test.nix` | what each new terminal says |
 | `program/` | the program |
 | `tests.nix` | the unit tests: each unit whole |
-| `vm-test/` | `test:slice`: the key closed to the person, a switch, a terminal, a look killed, a power cut |
+| `vm-test/` | `test:slice`: the key closed to the person, a switch, a terminal, a look killed, a change of another device, a power cut |
 
 ## How it works
 

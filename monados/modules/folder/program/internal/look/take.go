@@ -1,0 +1,497 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:maintidx,wrapcheck // As in look.go.
+package look
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/arrival"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/rights"
+)
+
+var errTwice = errors.New("another device has the same key")
+
+// stayError is a change of another device that is not taken, with the reason that the owner
+// reads.
+type stayError struct{ notice notice.Notice }
+
+// taking is one change of another device on its way into the folder, and how many of those
+// that it holds this look may read.
+type taking struct {
+	now  *change
+	from string
+	tip  string
+	some int
+}
+
+// gift is a state that the folder may get, and what signs it once it is taken: nothing, for
+// a change that another device signed.
+type gift struct {
+	signs   func(ctx context.Context) (string, error)
+	state   string
+	parents []string
+}
+
+// nexts is how a look finds what the folder gets from another device, or nothing.
+type nexts func(ctx context.Context, taking *taking) (*gift, error)
+
+func (stays *stayError) Error() string { return stays.notice.Text }
+
+func (look *Look) arrival() *arrival.Arrival {
+	return &arrival.Arrival{
+		Folder: look.Folder, History: look.History, State: look.State, Step: look.Step,
+	}
+}
+
+// both is ours and the pick together, each without what does not count beside the other.
+func (look *Look) both(
+	ctx context.Context,
+	held *rights.Rights,
+	last, pick, subject string,
+) (*gift, error) {
+	ours, err := held.Ours(ctx, pick)
+	if err != nil {
+		return nil, err
+	}
+	theirs, err := held.Theirs(ctx, pick)
+	if err != nil {
+		return nil, err
+	}
+	tree, err := look.History.Join(ctx, ours, theirs, history.Neither)
+	if err != nil {
+		return nil, err
+	}
+
+	return &gift{
+		parents: []string{last, pick}, state: tree,
+		signs: func(ctx context.Context) (string, error) {
+			return look.History.Record(ctx, tree, subject, last, pick)
+		},
+	}, nil
+}
+
+// bring judges what a gift makes of the machines, then signs it and lets it into the folder,
+// under what the owner is writing. One that does not fit is judged once, not at each look.
+func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
+	seen, err := look.remember()
+	if err != nil {
+		return err
+	}
+	if stay := look.fits(ctx, seen, taking.from, gift.state); stay != nil {
+		return wrong(ctx, taking.from, stay)
+	}
+	gets, err := look.under(ctx, taking.now, gift)
+	if err != nil {
+		return err
+	}
+	change, err := gift.signs(ctx)
+	if err != nil {
+		return err
+	}
+	if stopped := look.arrival().Bring(ctx, change, taking.now.here, gets); stopped != nil {
+		return stopped
+	}
+	here, err := look.History.Here(ctx)
+	if err != nil {
+		return err
+	}
+
+	return look.keep(&looked{
+		Judged: map[string]*verdict{change: seen.Judged[gift.state]}, Seen: here,
+	})
+}
+
+// fits refuses a change with which a machine does not evaluate, that has not this machine,
+// that a newer monadOS wrote, with more devices than a person has, or with a link, which no
+// device may give.
+func (look *Look) fits(ctx context.Context, seen *looked, from, next string) error {
+	links, err := look.History.Links(ctx, next)
+	if err != nil {
+		return err
+	}
+	if len(links) > 0 {
+		return stays(notice.Broken, from, links[0]+": "+history.ErrFile.Error())
+	}
+	keys, err := look.known(ctx, next)
+	if err == nil && len(keys) >= rights.Most {
+		err = rights.ErrMany
+	}
+	if err != nil {
+		return stays(notice.Broken, from, err.Error())
+	}
+	made, err := look.judged(ctx, seen, next)
+	if errors.Is(err, judge.ErrFetch) {
+		return stays(notice.Unjudged, from, err.Error())
+	}
+	if err != nil {
+		return err
+	}
+	if made.Wrong != "" {
+		return stays(notice.Broken, from, made.Wrong)
+	}
+	if made.Makes[look.Host] == "" {
+		return stays(notice.Broken, from, "it has no machine "+look.Host)
+	}
+
+	return nil
+}
+
+// join is ours and the pick together. A clash holds back all but one thing: who is in by the
+// pick, and who is not, is so here at once.
+func (look *Look) join(
+	ctx context.Context,
+	held *rights.Rights,
+	taking *taking,
+	pick string,
+) (*gift, error) {
+	gift, err := look.both(ctx, held, taking.now.tips.Shared, pick, "joined with "+taking.from)
+	if _, isClash := errors.AsType[*history.ClashError](err); !isClash {
+		return gift, err
+	}
+	says, saysErr := look.quotes(ctx, held, taking, history.Quote{
+		Change: pick, Key: held.Signer(pick),
+	})
+	if saysErr != nil {
+		return nil, saysErr
+	}
+	less, lessErr := look.less(ctx, held, pick, says)
+	if less != nil || lessErr != nil {
+		return less, lessErr
+	}
+
+	return nil, err
+}
+
+// joined is what the folder gets: the change of the other device when it holds all of ours,
+// and nothing that a thief took out is missing there, or a join of the two. Two devices that made
+// the same of the same agree on one of their
+// changes, by its name.
+func (look *Look) joined(
+	ctx context.Context,
+	held *rights.Rights,
+	taking *taking,
+	pick string,
+) (*gift, error) {
+	last := taking.now.tips.Shared
+	if last == "" {
+		return look.meets(ctx, taking.now, pick)
+	}
+	follows, err := look.History.Follows(ctx, pick, last)
+	if err != nil {
+		return nil, err
+	}
+	if follows {
+		var theirs string
+		if theirs, err = held.Theirs(ctx, pick); err != nil || theirs == pick {
+			return given(pick), err
+		}
+
+		return look.join(ctx, held, taking, pick)
+	}
+	twins, err := look.twins(ctx, last, pick)
+	if err != nil {
+		return nil, err
+	}
+	if twins {
+		return given(either(last, pick)), nil
+	}
+
+	return look.join(ctx, held, taking, pick)
+}
+
+// known is the key of each other device in a state, as a signature names it. Two with one
+// key are one that would stay when the other is put out.
+func (look *Look) known(ctx context.Context, state string) ([]string, error) {
+	files, err := look.History.Files(ctx, state)
+	if err != nil {
+		return nil, err
+	}
+
+	names := look.others(files)
+	keys := make([]string, 0, len(names))
+	for _, name := range names {
+		content, readErr := look.History.Content(ctx, state, device.Place(name))
+		if readErr != nil {
+			return nil, readErr
+		}
+		one, readErr := device.Read(device.Place(name), content)
+		if readErr != nil {
+			return nil, readErr
+		}
+		key := rights.Fingerprint(one.Signs)
+		if slices.Contains(keys, key) {
+			return nil, fmt.Errorf("%s: %w", device.Place(name), errTwice)
+		}
+		keys = append(keys, key)
+	}
+
+	return keys, nil
+}
+
+// less is a gift, or ours when there is none, without what counts no more by a change that
+// clashes: that one is read whole, and what it took out does not come. It is none when that
+// makes no difference.
+func (look *Look) less(
+	ctx context.Context,
+	held *rights.Rights,
+	pick string,
+	says *gift,
+) (*gift, error) {
+	left, err := held.Fallen(ctx, pick)
+	if err != nil || left == held.Last {
+		return says, err
+	}
+	state, parents := held.Last, []string{held.Last}
+	if says != nil {
+		parents = says.parents
+		if state, err = look.History.Draft(ctx, says.state, parents...); err != nil {
+			return nil, err
+		}
+	}
+	tree, err := look.History.Less(ctx, state, held.Last, left)
+	if err != nil {
+		return nil, err
+	}
+	more, err := look.History.Changed(ctx, state, tree)
+	if err != nil || len(more) == 0 {
+		return says, err
+	}
+
+	return &gift{parents: parents, state: tree, signs: func(ctx context.Context) (string, error) {
+		return look.History.Record(ctx, tree, "without what counts no more", parents...)
+	}}, nil
+}
+
+// next is what the folder gets from another device, or nothing.
+func (look *Look) next(ctx context.Context, taking *taking) (*gift, error) {
+	held, err := look.read(ctx, taking.now, taking.tip)
+	if err != nil {
+		return nil, err
+	}
+	pick, err := look.pick(ctx, held)
+	if err != nil {
+		return nil, err
+	}
+	if pick == "" {
+		return nil, strangers(taking, held.Strangers())
+	}
+
+	return look.joined(ctx, held, taking, pick)
+}
+
+// pick is the change to take, or none when there is none, or when its maker has first to
+// hear who is out.
+func (look *Look) pick(ctx context.Context, held *rights.Rights) (string, error) {
+	pick, err := held.Pick(ctx)
+	if err == nil && pick != "" {
+		var late bool
+		if late, err = held.Late(ctx, pick); late {
+			pick = ""
+		}
+	}
+	if rival, isRival := errors.AsType[*rights.RivalError](err); isRival &&
+		slices.Contains([]string{rival.Ours, rival.Theirs}, look.Host) {
+		return "", nil
+	}
+
+	return pick, err
+}
+
+// read is the rights by what we hold and by another change. At the first meeting we trust each
+// device that the folder names.
+func (look *Look) read(ctx context.Context, now *change, other string) (*rights.Rights, error) {
+	first, err := look.History.First(ctx, now.tips.Shared)
+	if err != nil {
+		return nil, err
+	}
+	asked := &rights.Asked{
+		First: first, Last: now.tips.Shared, Own: rights.Fingerprint(look.Key), Tip: other,
+	}
+	if asked.Last == "" {
+		if asked.Named, err = look.known(ctx, now.here); err != nil {
+			return nil, err
+		}
+	}
+
+	return rights.Read(ctx, look.History, asked)
+}
+
+// step brings in one change, and says whether there may be more. A commit by hand that the
+// machine does not keep yet goes first: nothing comes over it.
+func (look *Look) step(ctx context.Context, taking *taking, next nexts) (bool, error) {
+	tips, err := look.History.Tips(ctx)
+	if err != nil || tips.Shared != "" && tips.Own != tips.Shared {
+		return false, err
+	}
+	here, err := look.History.Here(ctx)
+	if err != nil {
+		return false, err
+	}
+	now, err := look.compare(ctx, tips, here)
+	if err != nil {
+		return false, err
+	}
+	taking.now = now
+
+	gift, err := next(ctx, taking)
+	if err != nil || gift == nil {
+		return false, wrong(ctx, taking.from, err)
+	}
+
+	return true, look.bring(ctx, taking, gift)
+}
+
+// take brings in the newest change that counts, then again with what it now knows.
+func (look *Look) take(
+	ctx context.Context,
+	taking *taking,
+	next nexts,
+) (stay []notice.Notice, came bool, err error) {
+	for {
+		took, stepErr := look.step(ctx, taking, next)
+		if stays, isStay := errors.AsType[*stayError](stepErr); isStay {
+			return []notice.Notice{stays.notice}, came, nil
+		}
+		if stepErr != nil {
+			stay, err = said(taking.from, stepErr)
+
+			return stay, came, err
+		}
+		if !took {
+			return nil, came, nil
+		}
+		came = true
+	}
+}
+
+// takes brings in what each other device gave, and says whether something came. One question of
+// strangers is for all, and it is none once one device is known.
+func (look *Look) takes(ctx context.Context) (stay []notice.Notice, came bool, err error) {
+	tips, err := look.History.Others(ctx)
+	if err != nil {
+		return nil, false, err
+	}
+	for _, name := range slices.Sorted(maps.Keys(tips)) {
+		said, took, takeErr := look.guarded(ctx, &taking{
+			from: name, some: max(1, look.Limits.Read/len(tips)), tip: tips[name],
+		})
+		if takeErr != nil {
+			return nil, false, takeErr
+		}
+		stay, came = append(stay, said...), came || took
+	}
+	known := came
+
+	return slices.DeleteFunc(stay, func(one notice.Notice) bool {
+		asks := one.Kind == notice.Stranger
+		isMore := asks && known
+		known = known || asks
+
+		return isMore
+	}), came, nil
+}
+
+// twins says whether two devices made the same of the same: one of the two is enough.
+func (look *Look) twins(ctx context.Context, one, other string) (bool, error) {
+	of, err := look.History.Changed(ctx, one, other)
+	if err != nil || len(of) > 0 {
+		return false, err
+	}
+	parents, err := look.History.Parents(ctx, one)
+	if err != nil {
+		return false, err
+	}
+	others, err := look.History.Parents(ctx, other)
+	slices.Sort(parents)
+	slices.Sort(others)
+
+	return err == nil && slices.Equal(parents, others), err
+}
+
+// under is what the folder holds once it has a gift under the edit of the owner.
+func (look *Look) under(ctx context.Context, now *change, gift *gift) (string, error) {
+	if len(now.files) == 0 || now.tips.Shared == "" {
+		return gift.state, nil
+	}
+	edit, err := look.History.Draft(ctx, now.here, now.tips.Shared)
+	if err != nil {
+		return "", err
+	}
+	comes := gift.state
+	if len(gift.parents) > 0 {
+		if comes, err = look.History.Draft(ctx, gift.state, gift.parents...); err != nil {
+			return "", err
+		}
+	}
+
+	return look.History.Join(ctx, edit, comes, history.Neither)
+}
+
+func either(one, other string) string {
+	if cmp.Less(one, other) {
+		return ""
+	}
+
+	return other
+}
+
+// given is a change that is signed already, or nothing for none.
+func given(change string) *gift {
+	if change == "" {
+		return nil
+	}
+
+	return &gift{
+		signs: func(context.Context) (string, error) { return change, nil }, state: change,
+	}
+}
+
+func refused(kind notice.Kind, from, why string) notice.Notice {
+	return notice.Notice{Kind: kind, Text: "A change of " + from + " is not taken yet: " + why}
+}
+
+// said is what the owner reads of two devices that do not agree.
+func said(from string, err error) ([]notice.Notice, error) {
+	if clash, isClash := errors.AsType[*history.ClashError](err); isClash {
+		return []notice.Notice{{
+			Files: clash.Files, Kind: notice.Clash,
+			Text: fmt.Sprintf("This machine and %s changed the same lines apart, in %s. "+
+				"Each keeps its own", from, strings.Join(clash.Files, ", ")),
+		}}, nil
+	}
+	if rival, isRival := errors.AsType[*rights.RivalError](err); isRival {
+		return []notice.Notice{{Kind: notice.Clash, Text: rival.Error()}}, nil
+	}
+
+	return nil, err
+}
+
+func stays(kind notice.Kind, from, why string) error {
+	return &stayError{notice: refused(kind, from, why)}
+}
+
+// wrong is what the owner reads of a change that this program cannot work out: it is of the
+// device that gave it, and holds back nothing else.
+func wrong(ctx context.Context, from string, err error) error {
+	_, isClash := errors.AsType[*history.ClashError](err)
+	_, isRival := errors.AsType[*rights.RivalError](err)
+	_, isStay := errors.AsType[*stayError](err)
+	if err == nil || ctx.Err() != nil || isClash || isRival || isStay {
+		return err
+	}
+
+	return stays(notice.Broken, from, err.Error())
+}

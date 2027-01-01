@@ -13,6 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `cmd/monad-folder/` | the command; it holds the state for one program at a time, and says a failure as a notice |
 | `internal/look/` | one look: `look.go` its order, `judged.go` whether a change leaves, `asks.go` what the owner must mean |
+| `internal/{rights,arrival}/` | what it takes from another device: `claude_docs/code/modules/folder/joining.md` |
 | `internal/history/` | Git: `history.go` reads and copies states, `sign.go` signs |
 | `internal/judge/` | which system each machine of a folder gets, by `nix eval`, and which one this machine keeps |
 | `internal/device/` | `devices/<name>.json` |
@@ -34,6 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 9. Every machine must evaluate, this one among them. Then it leaves when this machine keeps what the folder makes of it, when it changes
    nothing for this one, or when it is the first.
 10. It signs what it judged: `Tips`, read before the files, is the old value of both names; a commit typed meanwhile waits.
+11. It takes what the other devices gave: `claude_docs/code/modules/folder/joining.md`.
 
 - A verdict is kept in `looked.json` by the name of the state, so a folder that waits costs no evaluation. Only an exit 1 of Nix is one: else
   the next look asks again.

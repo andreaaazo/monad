@@ -7,6 +7,7 @@ package notice_test
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
 
@@ -32,6 +33,27 @@ func TestATerminalPrintsOneLineForEachNotice(t *testing.T) {
 		lines, err := os.ReadFile(filepath.Join(filepath.Dir(file), "notices.txt"))
 		if err != nil || string(lines) != want {
 			t.Errorf("a terminal prints %q, not %q: %v", lines, want, err)
+		}
+	}
+}
+
+// TestAShellTakesANameWhole is one that a device chose so that its owner types more than they
+// read.
+func TestAShellTakesANameWhole(t *testing.T) {
+	t.Parallel()
+
+	for word, quoted := range map[string]bool{
+		"desk-1.a_b": false, "devices/desk.json": false, "a;id": true, "$(id) `id`": true,
+		"": true, "it's": true, "a\nid": true,
+	} {
+		typed := notice.Typed(word)
+		if (typed != word) != quoted {
+			t.Errorf("%q is typed %s", word, typed)
+		}
+		//nolint:gosec // The words are of this test.
+		read, err := exec.CommandContext(t.Context(), "sh", "-c", "printf %s "+typed).Output()
+		if err != nil || string(read) != word {
+			t.Errorf("a shell reads %q, not %q: %v", read, word, err)
 		}
 	}
 }

@@ -15,6 +15,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
@@ -25,7 +26,6 @@ import (
 
 const (
 	folders  = 0o755
-	lock     = "flake.lock"
 	notices  = "notices.json"
 	readable = 0o644
 	shown    = 3
@@ -38,6 +38,28 @@ type change struct {
 	files []string
 }
 
+// Look is one look at the folder.
+type Look struct {
+	// Step is told before each step of an arrival. Only a test sets it.
+	Step func() error
+	// History is the one of the folder.
+	History *history.History
+	// Judge evaluates it.
+	Judge Judge
+	// Folder is the one of the owner.
+	Folder string
+	// State is where the program keeps what it saw and has to say.
+	State string
+	// Run is where it notes what it is doing: a start of the machine empties it.
+	Run string
+	// Host is this machine.
+	Host string
+	// Key is the public half of the key that signs.
+	Key string
+	// Limits is how much of the changes of others a look takes on.
+	Limits Limits
+}
+
 func (change *change) subject() string {
 	if len(change.files) <= shown {
 		return strings.Join(change.files, ", ")
@@ -47,30 +69,18 @@ func (change *change) subject() string {
 		strings.Join(change.files[:shown], ", "), len(change.files)-shown)
 }
 
-// Look is one look at the folder.
-type Look struct {
-	// History is the one of the folder.
-	History *history.History
-	// Judge evaluates it.
-	Judge Judge
-	// Folder is the one of the owner.
-	Folder string
-	// State is where the program keeps what it saw and has to say.
-	State string
-	// Host is this machine.
-	Host string
-	// Key is the public half of the key that signs.
-	Key string
-}
-
 // Once looks, and writes what the owner has to know.
 func (look *Look) Once(ctx context.Context) error {
 	said, err := look.decide(ctx)
 	if err != nil {
 		return err
 	}
+	aside, files, err := look.History.Kept(ctx)
+	if err != nil {
+		return err
+	}
 
-	return notice.Write(filepath.Join(look.State, notices), said)
+	return notice.Write(filepath.Join(look.State, notices), append(said, kept(aside, files)...))
 }
 
 func (look *Look) compare(
@@ -107,7 +117,7 @@ func (look *Look) decide(ctx context.Context) ([]notice.Notice, error) {
 	if err != nil {
 		return nil, err
 	}
-	if failed := errors.Join(look.heal(ctx, tips), look.present()); failed != nil {
+	if failed := errors.Join(look.end(ctx, tips), look.present()); failed != nil {
 		return nil, failed
 	}
 	held, err := look.keys()
@@ -127,9 +137,44 @@ func (look *Look) decide(ctx context.Context) ([]notice.Notice, error) {
 	return look.weigh(ctx, tips, here)
 }
 
+// end gives the folder back whole after a cut: a lock, and an arrival. An edit on the lines
+// of what was arriving stops that one: this look takes it up again.
+func (look *Look) end(ctx context.Context, tips *history.Tips) error {
+	err := look.heal(ctx, tips)
+	if err != nil {
+		return err
+	}
+	err = look.arrival().End(ctx)
+	if _, isClash := errors.AsType[*history.ClashError](err); err != nil && !isClash {
+		return err
+	}
+	now, err := look.History.Tips(ctx)
+	if err == nil {
+		*tips = *now
+	}
+
+	return err
+}
+
+// gives signs the state of the folder for the others, or says what it waits for.
+func (look *Look) gives(ctx context.Context, change *change) ([]notice.Notice, error) {
+	waits, err := look.ready(ctx, change)
+	if err != nil || len(waits) > 0 {
+		return waits, err
+	}
+	if _, err = look.History.Sign(ctx, change.tips, change.here, change.subject()); err == nil {
+		return nil, nil
+	}
+	if now, readErr := look.History.Tips(ctx); readErr == nil && *now != *change.tips {
+		return nil, nil
+	}
+
+	return nil, err
+}
+
 // heal gives back the lock that a power cut left empty: Nix writes it in place.
 func (look *Look) heal(ctx context.Context, tips *history.Tips) error {
-	file := filepath.Join(look.Folder, lock)
+	file := filepath.Join(look.Folder, history.Lock)
 	state, err := os.Stat(file)
 	if err != nil || state.Size() > 0 {
 		return nil //nolint:nilerr // Without a lock, the evaluation says it.
@@ -137,7 +182,7 @@ func (look *Look) heal(ctx context.Context, tips *history.Tips) error {
 	if tips.Shared == "" {
 		return nil
 	}
-	content, err := look.History.Content(ctx, tips.Shared, lock)
+	content, err := look.History.Content(ctx, tips.Shared, history.Lock)
 	if err != nil || len(content) == 0 {
 		return err
 	}
@@ -183,9 +228,42 @@ func (look *Look) ready(ctx context.Context, change *change) ([]notice.Notice, e
 	return look.waits(ctx, seen, change)
 }
 
-// weigh decides on the state of the folder: it leaves, or it waits for something. A
-// state that the last look did not see may still be on its way, and a commit that the
-// owner typed meanwhile is for the next one to judge.
+// trades gives the others what is ready here, unless the folder waits for one of the names,
+// then takes what they gave.
+func (look *Look) trades(
+	ctx context.Context,
+	change *change,
+	names []string,
+) ([]notice.Notice, error) {
+	var (
+		err   error
+		waits []notice.Notice
+	)
+	same := len(change.files) == 0 && change.tips.Own == change.tips.Shared
+	switch {
+	case len(names) > 0:
+		waits, err = look.asks(ctx, change)
+	case !same:
+		waits, err = look.gives(ctx, change)
+	default:
+	}
+	if err != nil || len(names) > 0 && len(waits) > 0 {
+		return waits, err
+	}
+	stay, came, err := look.takes(ctx)
+	if err != nil {
+		return nil, err
+	}
+	said := slices.Concat(waits, stay)
+	if len(said) > 0 || !same && !came && len(names) == 0 {
+		return said, nil
+	}
+
+	return look.behind(ctx, names)
+}
+
+// weigh decides on the state of the folder. One that the last look did not see may still
+// be on its way: nothing moves. A commit that the owner typed meanwhile is for the next one.
 func (look *Look) weigh(
 	ctx context.Context,
 	tips *history.Tips,
@@ -195,28 +273,19 @@ func (look *Look) weigh(
 	if err != nil {
 		return nil, err
 	}
+	names, err := look.awaited(ctx, change)
+	if err != nil {
+		return nil, err
+	}
 	still, err := look.still(change)
 	if err != nil {
 		return nil, err
 	}
-	if len(change.files) == 0 && change.tips.Own == change.tips.Shared {
-		return look.behind(ctx, change)
-	}
-	if !still {
-		return nil, nil
-	}
-	waits, err := look.ready(ctx, change)
-	if err != nil || len(waits) > 0 {
-		return waits, err
-	}
-	if _, err = look.History.Sign(ctx, change.tips, here, change.subject()); err == nil {
-		return nil, nil
-	}
-	if now, readErr := look.History.Tips(ctx); readErr == nil && *now != *change.tips {
-		return nil, nil
+	if !still && (len(change.files) > 0 || tips.Own != tips.Shared) {
+		return alone(names), nil
 	}
 
-	return nil, err
+	return look.trades(ctx, change, names)
 }
 
 // Fail says, in place of what the last look had to say, that this one failed.
@@ -241,4 +310,25 @@ func aside(branch string, midway bool) []notice.Notice {
 	}
 
 	return []notice.Notice{{Kind: notice.Aside, Text: text + back}}
+}
+
+// kept says where the versions are that gave way to others, and that nobody else has.
+func kept(aside string, files []string) []notice.Notice {
+	if len(files) == 0 {
+		return nil
+	}
+	text := "A version of yours gave way to that of another device, and is kept apart: " +
+		files[0] + ". To see it, type in the folder: git show " +
+		notice.Typed(history.Aside+":"+files[0]) +
+		". To forget it: "
+	if len(files) > 1 {
+		text = "Versions of yours gave way to others, and are kept apart: " +
+			strings.Join(files, ", ") + ". To see one, type in the folder: git show " +
+			history.Aside + ":<its name>. To forget them all: "
+	}
+
+	return []notice.Notice{{
+		Files: files, Kind: notice.Kept,
+		Text: text + "git update-ref -d " + history.Aside + " " + aside,
+	}}
 }
