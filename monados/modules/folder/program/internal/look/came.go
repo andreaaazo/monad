@@ -430,7 +430,8 @@ func (newcomer *newcomer) says(name, host string) string {
 		return who + " came into your folder, let in by " + newcomer.By + means + out
 	case newcomer.Back == "":
 		return who + " went out of your folder, put out by " + newcomer.By + ". It came, or got " +
-			"its key, in the last day, so no line has it back: if you do not mean it, let it in again"
+			"its key, in the last day, so no line has it back: if you do not mean it, let it in " +
+			"again"
 	case newcomer.Is != "":
 		return who + " went out of your folder, put out by " + newcomer.By + ": nothing is left " +
 			"on it any more" + means + "type in the folder: " + newcomer.Back
