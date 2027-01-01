@@ -60,8 +60,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     differ, GnuPG signs all but the menu;
   - `commit`: checks the signatures of every file `files` signs, then signs the menu;
   - `slot`: a damaged slot, else the one of the lower serial, takes the default version
-    whole and the next serial, in its signed `parameters`; one that holds it whole takes
-    only the serial;
+    whole and the next serial, in its signed `parameters`, a block of GRUB made first: past 1024
+    bytes the slot stays; one that holds it whole takes only the serial;
   - `image`: our GRUB, signed, at `EFI/monados` and the removable path, built each time,
     since equal inputs give equal bytes (trial), and written only when it, `boot.cfg` or
     a key changed, or a copy differs from the hash that ends `EFI/monados/inputs`, as the
