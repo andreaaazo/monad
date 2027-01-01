@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `account.nix` | `root` and the person, and the assertion that the persistence slice is on |
 | `privileges.nix` | `sudo`, the setuid wrappers, empty passwords refused |
 | `password.nix`, `password-test.nix` | the check of the password before a switch; its test |
-| `tests.nix` | unit tests: the name, what the slice needs and wires, each privilege |
+| `tests.nix` | unit tests: the name, the account, what the slice needs and wires, each privilege |
 
 ## How it works
 
@@ -31,7 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `monad.persistence.root`, so the slice asserts the persistence slice. A switch reads it
   only when it changes the unit of userborn.
 - "Somebody Saw My Password" of `README.md` changes it, typed by the VM test of `ssh`, cut on both
-  sides of the rename. `grep` compares: for `cmp` two empty texts are equal. The command line,
+  sides of the rename, on a console. `grep` compares: for `cmp` two empty texts are equal. The command line,
   which every account reads, holds only the salt. A restart of userborn takes along only the
   mounts of `/etc/subuid` and `/etc/subgid` (`userborn.nix`).
 - A switch is refused while that file holds no hash, as after a change of name
@@ -43,7 +43,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `sudo` is sudo-rs, with the same command and rules (the user decided).
   `execWheelOnly`: the wrapper is `root:wheel`, so nobody outside `wheel` runs
   it; `wheel` needs its password.
-- One layer lost shows nowhere: `tests.nix` holds each on every role.
+- One layer lost shows nowhere: `tests.nix` holds each.
 - `su`, `sg`, `newgrp`, `mount` and `umount` have no setuid wrapper: every account could start
   them as root, and nobody needs them. FUSE calls util-linux's own (pinned source, `common.nix`).
 - A reboot empties the home, but for what the user lists in `monad.persistence.users.<name>`

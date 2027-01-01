@@ -368,11 +368,12 @@ A server in the cloud goes back with no restart. Its button is on the page of th
 | The PC goes off, or the network falls                                     | The server needs no PC to go back. Enter it, and read the greeting, as below.                                                                                                                                                                                                                                                                                 |
 | Your PC is lost, or broken                                                | With the copy of your folder and another PC, [start again there](installer/README.md#start-again-on-a-new-pc). Until then enter with your second key from any computer: [the server updates itself](installer/README.md#update-a-server-without-your-pc).                                                                                                     |
 | After a power cut the PC says `file is not a database` or `file is empty` | Nix lost what it had just written. On the PC type `rm -rf ~/.cache/nix`, then `sudo -i nix-collect-garbage --option keep-derivations false`, and start again from the first step.                                                                                                                                                                             |
-| After a power cut the PC says `Could not parse` and names `flake.lock`    | The file is empty. Do not delete it, unless you have no server yet: take back the one of the version that the server runs. In the folder type `scp <person>@<address>:/etc/monad/flake.lock flake.lock`, then, when a line of the greeting of the server ends with `type:`, do what it says; else start again from the first step.                            |
+| After a power cut the PC says `Could not parse` and names `flake.lock`    | The file is empty. In the folder type `rm flake.lock`, then start again from the first step, which writes it with the newest version.                                                                                                                                                                                                                         |
 | The first command that uses Nix on the server says nothing for a while    | After a power cut the server first deletes what no version uses, which the cut may have left half written: some seconds, some minutes with a hard disk or a disk that is out. Wait: it goes on by itself.                                                                                                                                                     |
 | The greeting names `nh os switch`                                         | The new version runs, and waits for your first yes: leave the server, and type step 5 on the PC, whole; in a new terminal, steps 1 and 2 first. Never those three words alone: on a PC with monadOS they update the PC.                                                                                                                                       |
-| The greeting says that a version did not stay                             | A part of it failed, or your yes came late: the server runs the one before. The command of the greeting shows why. To try again, start from the first step, which takes the newest version. To send only what you changed in the folder, on the version that works, first take back its `flake.lock` by the `scp` above, then leave `--update` out of step 4. |
+| The greeting says that a version did not stay                             | A part of it failed, or your yes came late: the server runs the one before. The command of the greeting shows why. To try again, start from the first step, which takes the newest version. To send only what you changed in the folder, on the version that works, bring `flake.lock` back to it. Type on the server `nixos-version --configuration-revision`. On a PC with monadOS where it prints the same, type in the folder `git restore flake.lock`. Else find on the page of the [releases](https://github.com/andreaaazo/monad/releases) the `<tag>` that ends with the first 12 letters of the answer, and type in the folder `nix --extra-experimental-features 'nix-command flakes' flake lock --override-input monad 'github:andreaaazo/monad/<tag>?dir=monados' path:.`. A fork has no releases: write there its address and, once the list of its commits shows it, the whole answer as `<tag>`. Then do the steps, with no `--update` in step 4. |
 | After `type:` the greeting names another command with `sudo`              | It is the next step: type it on the server.                                                                                                                                                                                                                                                                                                                   |
+| The greeting says that an older version runs                              | The newer one did not start, or this one was chosen in the menu. The next restart starts the newer one again: if it does not work, type the `confirm` that the greeting names, which keeps this one.                                                                                                                                                          |
 | No line of the greeting ends with `type:`                                 | Nothing is left to do. If the update was not over, start again from the first step.                                                                                                                                                                                                                                                                           |
 | A line of the greeting says `run` and a command                           | It is not of the update: a disk, a service or the clock has a fault, and the command shows or mends it.                                                                                                                                                                                                                                                       |
 | A command ends with an error                                              | Its last lines say why. Enter the server, and do what the greeting says: the server refuses a version that broke a part of it, names that part, and goes back alone.                                                                                                                                                                                          |
@@ -385,17 +386,23 @@ A server in the cloud goes back with no restart. Its button is on the page of th
 
 A machine has two: the password, for its screen and for `sudo`, and the passphrase of its disks. Change the
 one that they saw, on each machine where you use it. If they may have used it already, a new one does not put them
-out: read [this](installer/README.md#a-server-is-stolen-or-someone-got-into-it) first.
+out: for a server first read [this](installer/README.md#a-server-is-stolen-or-someone-got-into-it); from a workstation
+copy your files out, and [install it](installer/README.md#install) again.
+
+On a workstation do all of it on a text console, by Ctrl+Alt+F2, where you log in: its keys type as at each start, which
+in the desktop they may not. Ctrl+Alt+F1 brings the desktop back.
 
 ### Somebody Saw My Password
 
 You need the old password. If you forgot it, a server takes a new one
 [at home](installer/README.md#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start) or
 [in the cloud](installer/README.md#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start) in
-another way. In each command put your login name on that machine in place of `<person>`; `passwd` cannot do this.
+another way. Start a workstation from the stick of the ISO, with Secure Boot off, and load the layout of its
+keys, as `loadkeys it` does. Type `cryptsetup open /dev/disk/by-partlabel/disk-main-system system`, then
+`mount --mkdir --options subvol=@persist /dev/mapper/system /mnt`. Do steps 2 to 4 in `/mnt/passwords`, and restart.
 
-1. Open a terminal on the machine: for a server, enter it from your PC by `ssh <person>@<address>`. Become `root`,
-   by the old password. Leave this terminal open until the last step: while it is, no mistake shuts you out:
+1. For a server, enter it from your PC by `ssh <person>@<address>`. `<person>` is your login name on that machine. Become
+   `root`, by the old password, and leave this terminal open until the last step: while it is, no mistake shuts you out:
 
    ```bash
    sudo -i
@@ -408,16 +415,17 @@ another way. In each command put your login name on that machine in place of `<p
    ```
 
 3. Write the new password beside the old one. You do not see it as you type. For a server in the cloud take 15
-   characters or more, since its console is a page of the Internet, where nothing stops who guesses:
+   characters or more, which nothing here checks: its console is a page of the Internet, where nothing stops who guesses.
+   On its own screen a server types as a US keyboard: of yours, only the keys of `bcdefghijklnrtuv` are surely the same:
 
    ```bash
-   mkpasswd --method=yescrypt > <person>.new
+   mkpasswd -m yescrypt > .new
    ```
 
 4. Type it again. Only the same one takes the place of the old. If the last line is not `written`, go back to step 3:
 
    ```bash
-   mkpasswd --salt="$(cut -d'$' -f1-4 <person>.new)" | grep -qxFf <person>.new && sync <person>.new && mv <person>.new <person> && sync . && echo written
+   mkpasswd -S "$(cut -d$ -f1-4 .new)" | grep -qxFf .new && sync .new && mv .new <person> && sync . && echo written
    ```
 
 5. Until now the machine takes the old one. Make it take the new, with no restart:
@@ -426,14 +434,14 @@ another way. In each command put your login name on that machine in place of `<p
    systemctl restart userborn
    ```
 
-6. Open a second terminal on the machine, as in step 1, and try the new password there. It is well when the command
-   takes it and says nothing more. If it does not take it, go back to step 3, in the first terminal:
+6. Try it in a second terminal: on a workstation press Ctrl+Alt+F3, and log in; enter a server again. Then type this,
+   which takes the new one and says nothing more. If it is refused, go back to step 3, in the first terminal:
 
    ```bash
    sudo -k true
    ```
 
-7. Only now close both terminals.
+7. Only now type `exit` in both, until they close.
 
 If the machine goes off or the connection falls before the end, one of the two passwords works, never none: begin again
 from step 1 with it.
@@ -441,52 +449,51 @@ from step 1 with it.
 ### Somebody Saw the Passphrase of the Disks
 
 It is the one that a workstation asks at each start, and that a server at home asks when its stick is gone. A copy made
-before of a disk opens with the old one for ever. So for a server in the cloud, whose disk others can copy, do not change
-it: copy your files out, [install another](installer/README.md#install-a-server-in-the-cloud), then delete the old one with
-each copy of its disk.
+before of a disk opens with the old one for ever, and an SSD may keep a trace that who takes it apart can read. So for a
+server in the cloud, whose disk others can copy, do not change it: copy your files out,
+[install another](installer/README.md#install-a-server-in-the-cloud), then delete the old one with each copy of its disk.
 
-Each disk holds it by itself: one that you leave out still opens with the old one. Do these steps on the machine, in one
-terminal. You can stop after each: every disk then opens with the old one, the new one or both.
-
-1. List what it opens: on a workstation one line for each disk, on a server one for the system and more for the data.
-   A disk that is out is not there, and keeps the old one: do all this again once it is back:
-
-   ```bash
-   disks=$(sudo blkid --match-token TYPE=crypto_LUKS --output device) && echo "$disks"
-   ```
-
-2. Write the new one on paper. For a server this makes it, since its programs take only 8 groups of 8 of these letters:
+1. Write the new one on paper. For a workstation use letters with no accent, digits and spaces alone, since a start may not
+   take the other keys: 15 letters and digits or more, or the first 20 letters of what this prints, without the hyphens.
+   For a server take it whole, as its programs want that form:
 
    ```bash
    head -c 4096 /dev/urandom | tr -dc cbdefghijklnrtuv | head -c 64 | fold -w 8 | paste -sd -
    ```
 
-3. Add it. For each disk type the old one, then the new one twice, on a server with its hyphens:
+2. List the disks that it opens. Each line is a `<disk>` of the next steps, and one that you leave out still opens with the
+   old one. So does one that is out: do all this again once it is back:
 
    ```bash
-   for disk in $disks; do echo "$disk"; sudo cryptsetup luksAddKey "$disk"; done
+   sudo blkid -t TYPE=crypto_LUKS -o device
    ```
 
-4. Take the old one away. Type the new one from your paper, then the old one for each disk that the new one opens. If a disk
-   of the list is not named, go back to step 3 for it:
+3. See that you have another way in, for the slip that nobody finds. On a server `monad-disks status` says `stick: whole`; if
+   not, first make [another](installer/README.md#the-key-stick-of-a-server-breaks-or-is-lost). On a workstation each disk
+   has a recovery key: type it from its paper, with the hyphens. It is well when it ends with `Command successful.`
 
    ```bash
-   read -rsp 'New passphrase: ' new; echo; for disk in $disks; do echo "$new" | sudo cryptsetup open --test-passphrase "$disk" && echo "$disk" && sudo cryptsetup luksRemoveKey "$disk"; done
+   sudo cryptsetup -v open --test-passphrase -T 1 <disk>
    ```
 
-5. Try the old one. It is well when it says `No key available with this passphrase` once for each disk of the list. For
-   one that `still opens`, do step 4 again:
+   If it is not, or if they saw that paper, this makes a new one, by the passphrase, and the old one opens the disk no
+   more. Write it on paper, and try it as above. Do not go on without one that opens:
 
    ```bash
-   read -rsp 'Old passphrase: ' old; echo; for disk in $disks; do echo "$old" | sudo cryptsetup open --test-passphrase "$disk" && echo "$disk still opens"; done
+   sudo systemd-cryptenroll --wipe-slot=recovery --recovery-key <disk>
    ```
 
-A workstation has a recovery key too, another one for each disk. If they saw that paper, do step 1, then this: it takes
-the passphrase, and makes new ones, to write on paper, each with its disk. The old ones then open nothing:
+4. For each disk type the old one, which is the passphrase that they saw and never the recovery key, then the new one
+   twice: on a server paste it from step 1. A power cut leaves a disk that one of the two opens:
 
-```bash
-for disk in $disks; do sudo systemd-cryptenroll --wipe-slot=recovery --recovery-key "$disk"; done
-```
+   ```bash
+   sudo cryptsetup -v luksChangeKey <disk>
+   ```
 
-The stick of a server still opens it: for one that they may have copied, see
-[its steps](installer/README.md#the-key-stick-of-a-server-breaks-or-is-lost).
+5. For each disk try both by the first command of step 3. The new one, from your paper, ends with `Command successful.` If
+   not, do step 4 again with what you typed there as the old one; if you do not know it, `sudo cryptsetup luksAddKey <disk>`
+   takes the recovery key, then the new one. The old one says `No key available`: if it opens, do step 4 again with it,
+   then make a new recovery key as in step 3.
+
+6. Type `exit`, or close the terminal: it may still show what is on your paper. The stick of a server still opens it. On
+   its own screen a server types as a US keyboard: the hyphen is the key after the 0.

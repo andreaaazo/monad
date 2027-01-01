@@ -27,21 +27,22 @@ network and the port of the tunnel, `program/internal/tunnel/` who is found, `pr
    takes keys of the right form alone.
 4. `monad-folder-visit.service`, the person, takes `refs/monad/folder` of each that was found into `refs/devices/<name>`, by `git fetch`. It
    talks to the tunnel alone (`IPAddressDeny`), so it can ask no name. 1 GiB of memory, 256 MiB a file and 1 GiB of history hold a device turned bad.
-5. The other hears it at `monad-folder-hear.socket`, bound to the tunnel: one sshd for each visit, as the person, with no network of its
-   own. When the visitor has a change that this one never saw, it is visited back. A visit back asks for none, so no two go on for ever.
+5. The other hears it at `monad-folder-hear.socket`, bound to the tunnel and out of `sockets.target`, or a switch stands 300 s (CI): the
+   call, which makes the tunnel, comes after that. One sshd for each visit, as the person, with no network. When the visitor has a change that this one never saw, it is visited back. A visit back asks for none, so no two go on for ever.
 6. `monad-folder-news.path` starts a look when something came: one after each visit ran without end (VM).
 
 No unit ends `failed` (`claude_docs/code/modules/folder.md`).
 
 ## Who is found
 
-- A packet goes to `ff02::1`, all the machines of the link: the right one answers, in 13 ms, from its own address (trial).
+- A packet goes to `ff02::1`, all the machines of the link: the right one answers, in 13 ms (trial).
 - Five packets when a card finds a network, spread among the cards, the cables first; two where it was last heard. The kernel repeats one each
   5.2 to 5.7 s (trial): the call counts them, and only changes their address. So 23 s where nobody is.
+- The call reads the kernel after each address that it gives: who answered before that gets back the link of its packet.
 - Then its address is `[::1]:9`, so nothing leaves. A peer is never removed and added: the kernel would forget which of its packets are old,
   and answer a stranger who recorded one (trial).
 - `/run/monad-folder-call/called.json`: who is here, and who was looked for, by card and by how many times it found a network
-  (`carrier_up_count`, with the number of the card: a USB one starts again from 1).
+  (`carrier_up_count`, with the number of the card).
 - A device heard less than three minutes ago is left alone, or a new search cuts what it is taking for 26 s (trial).
 - The address in the tunnel comes from the SHA-256 of the public key: WireGuard lets no other device have it.
 - The rule of the port asks for a socket (`socket wildcard`): before the first call the kernel would answer "port unreachable".
@@ -50,7 +51,7 @@ No unit ends `failed` (`claude_docs/code/modules/folder.md`).
 
 - `ForceCommand` for every key: `git upload-pack`, with every name but `refs/monad/folder` hidden. sshd passes on no `GIT_PROTOCOL`, so Git
   speaks version 0, which refuses a draft even to who knows its hash; version 2 gives it (`upload-pack.c`).
-- The keys that enter are written at each visit, so a device put out is refused at the next.
+- The keys that enter are written at each visit.
 - The host key is the one of the device, held by the agent. `StrictModes=no`: systemd makes the folder of those keys for that visit.
 - `mlkem768x25519-sha256` alone, so what is recorded today stays closed.
 - A cut changes no name; the next visit deletes its `tmp_pack_*`.

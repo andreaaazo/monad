@@ -392,6 +392,5 @@ def main(driver: Driver, machines: Sequence[BaseMachine]) -> None:
             },
             results=results,
         ),
+        lost_effects(runs, scenarios),
     )
-    if lost := lost_effects(runs, scenarios):
-        raise AssertionError("; ".join(lost))

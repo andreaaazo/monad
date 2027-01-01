@@ -73,6 +73,8 @@ let
 
   older = builtins.hashString "sha1" newest;
 
+  tag = "monados-20261231.${lib.substring 0 12 newest}";
+
   lock = builtins.toJSON {
     nodes = {
       monad =
@@ -119,7 +121,8 @@ let
     mkdir --parents "$out/repos/andreaaazo/monad/commits" "$out/andreaaazo/monad/archive" \
       "$out/NixOS/nixpkgs/archive"
     echo '{"sha":"${newest}","commit":{"tree":{"sha":"${newest}"}}}' \
-      >"$out/repos/andreaaazo/monad/commits/stable"
+      | tee "$out/repos/andreaaazo/monad/commits/stable" \
+      >"$out/repos/andreaaazo/monad/commits/${tag}"
     tar --create --gzip --file "$out/andreaaazo/monad/archive/${newest}.tar.gz" \
       --directory ${repository} --transform 's|^[.]|monad|' .
     ln --symbolic ${newest}.tar.gz "$out/andreaaazo/monad/archive/${older}.tar.gz"
@@ -328,6 +331,7 @@ in
           folder="${folder}",
           older="${older}",
           newest="${newest}",
+          tag="${tag}",
           key="${../../secrets/vm-test/key.txt}",
           public="${../../secrets/vm-test/key.pub}",
           second="${second}",

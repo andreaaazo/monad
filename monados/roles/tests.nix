@@ -33,7 +33,10 @@ let
 
   server = built { settings.monad.host.recipient = lib.mkForce key; };
 
-  cloud = built { host = cloudHost { }; };
+  cloud = built {
+    host = cloudHost { };
+    virtualisation = "kvm";
+  };
 
   slicesOf =
     config:
@@ -219,6 +222,8 @@ in
       inherit (server.monad.secrets) recipient;
       inherit (server.monad.users) name;
       disks = server.monad.disks.server;
+      followsTheLoad =
+        server.boot.kernelPackages.kernel.configfile.structuredConfig.CPU_FREQ_DEFAULT_GOV_SCHEDUTIL.tristate;
       notes = server.monad.disks.startNotes;
       rests = server.monad.power.server.enable;
       enabled = slicesOf server;
@@ -244,6 +249,7 @@ in
         "ssh"
         "users"
       ];
+      followsTheLoad = "y";
       keys = keyed.sshKeys;
       menu = 2;
       name = "alice";
@@ -340,6 +346,137 @@ in
       type = "derivation";
       virtual = "/dev/disk/by-path/pci-0000:00:05.0-scsi-0:0:0:0";
       waysBack = [ "monad.back=switch" ];
+    };
+  };
+
+  testGivesBothServersWhatTheirStartTakesFromNixOS = {
+    expr =
+      map
+        (
+          {
+            boot,
+            console,
+            fileSystems,
+            services,
+            systemd,
+            ...
+          }:
+          {
+            asksOnItsScreen = console.enable && services.getty.enable;
+            closedScreens = lib.filter (
+              name:
+              (lib.hasPrefix "autovt@" name || lib.hasPrefix "getty@" name)
+              && !systemd.services.${name}.enable
+            ) (lib.attrNames systemd.services);
+            keyboards = lib.intersectLists [
+              "atkbd"
+              "hid_generic"
+              "i8042"
+              "usbhid"
+              "xhci_pci"
+            ] boot.initrd.availableKernelModules;
+            otherConsoles = lib.filter (lib.hasPrefix "console=") boot.kernelParams;
+            otherWaits = lib.intersectLists [
+              "DefaultDeviceTimeoutSec"
+              "DefaultTimeoutStartSec"
+            ] (lib.attrNames systemd.settings.Manager);
+            restarts = {
+              running = systemd.services ? monad-boot-restarts;
+              starting = lib.filter (lib.hasInfix "panic") boot.kernelParams;
+            };
+            tells = boot.consoleLogLevel;
+            unchecked = lib.attrNames (
+              lib.filterAttrs (
+                _: fileSystem: fileSystem.fsType == "vfat" && fileSystem.noCheck
+              ) fileSystems
+            );
+          }
+        )
+        [
+          cloud
+          server
+        ];
+    expected = lib.replicate 2 {
+      asksOnItsScreen = true;
+      closedScreens = [ ];
+      keyboards = [
+        "atkbd"
+        "hid_generic"
+        "i8042"
+        "usbhid"
+        "xhci_pci"
+      ];
+      otherConsoles = [ ];
+      otherWaits = [ ];
+      restarts = {
+        running = true;
+        starting = [
+          "boot.panic_on_fail"
+          "panic=10"
+        ];
+      };
+      tells = 4;
+      unchecked = [ ];
+    };
+  };
+
+  testKeepsOnBothServersTheDefencesOfNixOS = {
+    expr =
+      map
+        ({ boot, nix, ... }: {
+          inherit (nix.settings) require-sigs sandbox;
+          weakened = lib.filter (lib.hasPrefix "mitigations=") boot.kernelParams;
+        })
+        [
+          cloud
+          server
+        ];
+    expected = lib.replicate 2 {
+      require-sigs = true;
+      sandbox = true;
+      weakened = [ ];
+    };
+  };
+
+  testShowsOnTheScreenOfBothServersWhoTheyAre = {
+    expr =
+      map
+        ({ environment, systemd, ... }: {
+          address = environment.etc ? "issue.d/addresses.issue";
+          identity = systemd.services.sshd.serviceConfig ? ExecStartPost;
+        })
+        [
+          cloud
+          server
+        ];
+    expected = lib.replicate 2 {
+      address = true;
+      identity = true;
+    };
+  };
+
+  testLetsWhoEntersAServerInWithItsDataClosed = {
+    expr =
+      lib.filter
+        (name: lib.hasInfix "persist/fast" server.systemd.units."${name}.service".text)
+        [
+          "dbus-broker"
+          "sshd"
+          "systemd-logind"
+          "systemd-networkd"
+          "systemd-user-sessions"
+        ];
+    expected = [ ];
+  };
+
+  testLetsThePanelOfAProviderChangeNothing = {
+    expr = {
+      agent = cloud.services.qemuGuest.enable;
+      cloudInit = cloud.services.cloud-init.enable;
+    };
+    expected = {
+      agent = false;
+      cloudInit = false;
     };
   };
 
@@ -523,6 +660,51 @@ in
       files = [ ];
       users = [ ];
     };
+  };
+
+  testAsksAProviderForNoKeyUnitOrNetwork = {
+    expr = lib.mapAttrs (
+      _: config:
+      let
+        start = config.boot.initrd.systemd;
+
+        upstream = units: lib.splitString " " units.source.buildCommand;
+      in
+      lib.mapAttrs
+        (
+          _: names:
+          lib.unique (
+            lib.filter (
+              name:
+              lib.hasPrefix "systemd-imds" name
+              || lib.elem name [
+                "systemd-fstab-generator"
+                "systemd-journald.socket"
+              ]
+            ) names
+          )
+        )
+        {
+          startHolds = map (path: baseNameOf "${path.source}") start.storePaths;
+          startUnits =
+            lib.attrNames start.units ++ upstream start.contents."/etc/systemd/system";
+          units =
+            lib.attrNames config.systemd.units
+            ++ upstream config.environment.etc."systemd/system";
+        }
+    ) { inherit cloud server; };
+    expected =
+      let
+        withoutTheProvider = {
+          startHolds = [ "systemd-fstab-generator" ];
+          startUnits = [ "systemd-journald.socket" ];
+          units = [ "systemd-journald.socket" ];
+        };
+      in
+      {
+        cloud = withoutTheProvider;
+        server = withoutTheProvider;
+      };
   };
 
   testOpensTheseSocketsOnAServer = {
