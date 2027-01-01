@@ -677,6 +677,11 @@ class FolderTest(Folder):
         self.refuses(
             "`monad.people.bob.shoes' does not exist", "/people/bob/person.nix"
         )
+        self.add_person("bob", '{ sshKeys.laptop = "ssh-rsa AAAAB3Nza"; }')
+        asked = self.ask(RECIPE, ".iso", of="packages.x86_64-linux", status=1)
+        said = asked.stderr
+        self.assertIn("If it says sshKeys, write there ssh-ed25519 ", said)
+        self.assertIn('/people/bob/person.nix\': "ssh-rsa AAAAB3Nza"', said)
 
 
 class CopyTest(Folder):
