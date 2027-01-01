@@ -21,7 +21,6 @@ let
     formatting
     inSet
     integrity
-    isPartner
     keys
     large
     leg
@@ -122,14 +121,7 @@ let
     inherit stickSize;
     disks = map (disk: {
       inherit (disk) device;
-      partitions = lib.genAttrs (
-        [
-          "esp"
-          "system"
-          "data"
-        ]
-        ++ lib.optional (isPartner disk) "partner"
-      ) (part: partition part disk);
+      partitions.esp = partition "esp" disk;
       table = table disk;
       format = steps disk;
       open = opens disk;

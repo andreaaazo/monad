@@ -6,11 +6,10 @@
 package main
 
 import (
-	"bytes"
 	"encoding/json"
 	"io/fs"
 	"os"
-	"regexp"
+	"path/filepath"
 	"slices"
 	"testing"
 
@@ -20,50 +19,84 @@ import (
 func TestReadsEachKeyOfTheLayoutThatNixWrites(t *testing.T) {
 	t.Parallel()
 
-	layouts := layoutsOfNix(t)
-	read := make([][]byte, 0, len(layouts))
-	for _, text := range layouts {
-		decoder, layout := json.NewDecoder(bytes.NewReader(text)), sets.Layout{}
-		decoder.DisallowUnknownFields()
-		if decodeErr := decoder.Decode(&layout); decodeErr != nil {
-			t.Errorf("Nix writes what the program does not read: %v in %s", decodeErr, text)
-		}
-		again, encodeErr := json.Marshal(layout)
-		if encodeErr != nil {
-			t.Fatal(encodeErr)
-		}
-		read = append(read, again)
+	folder := os.Getenv("LAYOUTS")
+	if folder == "" && os.Getenv("NIX_BUILD_TOP") == "" {
+		t.Skip("LAYOUTS names no folder with the layouts of Nix: the build test-monad-disks does")
 	}
 
-	key := regexp.MustCompile(`"\w+":`)
-	written := key.FindAllString(string(bytes.Join(layouts, nil)), -1)
-	for _, name := range key.FindAllString(string(bytes.Join(read, nil)), -1) {
-		if !slices.Contains(written, name) {
-			t.Errorf("no layout of Nix writes %s, which the program reads as empty", name)
+	btrfs, readOnBtrfs := keysOfStack(t, filepath.Join(folder, "btrfs"))
+	onMD, readOnMD := keysOfStack(t, filepath.Join(folder, "md"))
+	written, read := slices.Concat(btrfs, onMD), slices.Concat(readOnBtrfs, readOnMD)
+	never := []string{
+		".resume.key", ".sets.*.check.key", ".sets.*.scrub.key", ".sets.*.spares.unlock",
+		".try.key",
+	}
+	read = slices.DeleteFunc(read, func(key string) bool { return slices.Contains(never, key) })
+	reportBeyond(t, "Nix writes what the program does not read", written, read)
+	reportBeyond(t, "the program reads as empty what no layout of Nix writes", read, written)
+}
+
+func keysOfStack(t *testing.T, folder string) (written, read []string) {
+	t.Helper()
+
+	text, readErr := fs.ReadFile(os.DirFS(folder), layout)
+	if readErr != nil {
+		t.Fatal(readErr)
+	}
+	declared, declareErr := sets.Declared(os.DirFS(folder))
+	if declareErr != nil {
+		t.Fatal(declareErr)
+	}
+	for name := range declared.Mounts {
+		if _, held := declared.Sets[name]; !held {
+			t.Errorf("%s: %s is mounted, and is no set", folder, name)
+		}
+	}
+	again, encodeErr := json.Marshal(declared)
+	if encodeErr != nil {
+		t.Fatal(encodeErr)
+	}
+
+	return keysOf(t, text), keysOf(t, again)
+}
+
+func reportBeyond(t *testing.T, fault string, keys, others []string) {
+	t.Helper()
+
+	for _, key := range slices.Compact(slices.Sorted(slices.Values(keys))) {
+		if !slices.Contains(others, key) {
+			t.Errorf("%s: %s", fault, key)
 		}
 	}
 }
 
-func layoutsOfNix(t *testing.T) [][]byte {
+func keysOf(t *testing.T, text []byte) []string {
 	t.Helper()
 
-	folder := os.Getenv("LAYOUTS")
-	if folder == "" {
-		t.Skip("LAYOUTS names no folder with the layouts of Nix: the build test-monad-disks does")
-	}
-	files, listErr := fs.Glob(os.DirFS(folder), "*.json")
-	if listErr != nil || len(files) == 0 {
-		t.Fatalf("no layout in %s: %v", folder, listErr)
+	var value any
+	if decodeErr := json.Unmarshal(text, &value); decodeErr != nil {
+		t.Fatal(decodeErr)
 	}
 
-	layouts := make([][]byte, 0, len(files))
-	for _, file := range files {
-		text, readErr := fs.ReadFile(os.DirFS(folder), file)
-		if readErr != nil {
-			t.Fatal(readErr)
+	return keysUnder("", value)
+}
+
+func keysUnder(path string, value any) []string {
+	var found []string
+	switch held := value.(type) {
+	case []any:
+		for _, one := range held {
+			found = append(found, keysUnder(path, one)...)
 		}
-		layouts = append(layouts, text)
+	case map[string]any:
+		for name, one := range held {
+			if path == ".sets" {
+				name = "*"
+			}
+			found = append(append(found, path+"."+name), keysUnder(path+"."+name, one)...)
+		}
+	default:
 	}
 
-	return layouts
+	return found
 }

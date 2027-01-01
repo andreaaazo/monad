@@ -399,7 +399,7 @@ func (kept *takeover) halfway() bool {
 
 // startOf gives the PARTUUID of the start partition of a disk.
 func (machine *server) startOf(held *disk) string {
-	partition, _ := machine.target(held.Partitions["esp"])
+	partition, _ := machine.target(held.Partitions.ESP)
 	for line := range strings.Lines(machine.called(partition, uevent)) {
 		if name, found := strings.CutPrefix(strings.TrimSpace(line), "PARTUUID="); found {
 			return name

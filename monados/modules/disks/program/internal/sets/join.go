@@ -323,7 +323,7 @@ func (host *Host) divide(
 	}
 	named := held.divides()
 	if held.drawn != "" {
-		first := held.number(held.Partitions["esp"])
+		first := held.number(held.Partitions.ESP)
 		named = append(named, "--partition-guid="+first+":"+held.drawn)
 	}
 
@@ -523,7 +523,7 @@ func (host *Host) reads(ctx context.Context, device string) error {
 // format, each would work on one of them.
 func (host *Host) release(ctx context.Context, held *disk, parts []*part) error {
 	checks, nameErr := host.Read(ctx, "", "systemd-escape", "--path",
-		"--template=systemd-fsck@.service", held.Partitions["esp"])
+		"--template=systemd-fsck@.service", held.Partitions.ESP)
 	if nameErr != nil {
 		return nameErr
 	}
@@ -574,7 +574,7 @@ func (host *Host) signed(ctx context.Context, machine *server, held *disk) ([]st
 			return nil, searchErr
 		}
 		made := []string{"DM_integrity", "crypto_LUKS"}
-		if partition == held.Partitions["esp"] {
+		if partition == held.Partitions.ESP {
 			made = []string{"vfat"}
 		}
 		kinds = append(kinds, slices.DeleteFunc(found, func(kind string) bool {

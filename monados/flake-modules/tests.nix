@@ -136,7 +136,7 @@
               lib.mapAttrs'
                 (
                   name: server:
-                  lib.nameValuePair "${name}.json" (
+                  lib.nameValuePair "${name}/etc/monad-disks/layout.json" (
                     pkgs.writeText "${name}.json" (
                       builtins.unsafeDiscardStringContext
                         server.config.environment.etc."monad-disks/layout.json".text
