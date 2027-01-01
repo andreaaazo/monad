@@ -214,6 +214,7 @@ class Telling(Pairs):
         self.pair(6, **both)
         self.assertIn("the true median 97% of the times", self.page())
         self.assertIn("about 0.0 would look better", self.page())
+        self.assertIn("shows the noise of this very comparison", self.page())
         self.assertNotIn(noise, self.page())
 
     def test_what_differs_beside_the_results_is_named(self) -> None:

@@ -303,8 +303,8 @@ def certainty(count: int, moved: int) -> str:
         " Inconclusive is not equal: it excludes only what is out of the range."
         f" By chance alone about {moved * known[1]:.1f} would look better or"
         " worse, often many together: trust the row that you chose before the"
-        " run. Any other is a lead for a second run, and one of the plain NixOS"
-        " a sign of noise, unless the change reaches it."
+        " run. Any other is a lead for a second run. The plain NixOS, when the"
+        " change does not reach it, shows the noise of this very comparison."
     )
 
 
