@@ -22,16 +22,16 @@ of the flake, and hold no logic.
 | `vm-tests.nix` | `legacyPackages.<system>.test-slice` and `test-host` (ADR 0158) |
 | `lib.nix` | the option `flake.lib`: flake-parts merges no output not declared |
 | `secrets.nix` | `secretsOf`: the app `secrets`, and `lib.secrets.plan`, who reads each |
-| `copy.nix` | `copyOf`: the app `copy` (`claude_docs/code/scripts/copy.md`) |
-| `tests.nix` | `lib.tests`, `lib.evaluated`, `test-disk-readable`, `test-disks-{arrays,cards,greeting}`, `test-folder-terminal`, `test-health-greeting`, `test-monad-{disks,folder,guard}`, `test-installer-{shapes,steps}`, `test-limited`, `test-python`, `test-scrub-cancel`, `test-seal`, `test-secrets-key`, `test-sizes`, `test-ssh-key`, `test-users-password`, `monad-disks`, `monad-folder`, `monad-guard`, the unit tests |
+| `copy.nix` | `copyOf`: the app `copy`, and `copyOn`, with a machine's tools (`claude_docs/code/scripts/copy.md`) |
+| `tests.nix` | `lib.tests`, `lib.evaluated`, `test-disk-readable`, `test-disks-{arrays,cards,greeting}`, `test-folder-{stick,terminal}`, `test-health-greeting`, `test-monad-{disks,folder,guard}`, `test-installer-{shapes,steps}`, `test-limited`, `test-python`, `test-scrub-cancel`, `test-seal`, `test-secrets-key`, `test-sizes`, `test-ssh-key`, `test-users-password`, `monad-disks`, `monad-folder`, `monad-guard`, the unit tests |
 
 ## One list of modules
 
 - `nixos-modules.nix` says once what monados is made of (the user decided):
   - `nixosModules.slices`: the NixOS modules of disko, home-manager, impermanence and
-    sops-nix, and `../modules`: a slice with no host, as in the benchmarks;
+    sops-nix, `../modules`, and `monad.folder.copy`: a slice with no host, as in the benchmarks;
   - `nixosModules.default`: `slices`, `../contracts/host`, `../contracts/person`, `../core`,
-    `../roles`, and nixpkgs' commit and hash. Every machine is made of it.
+    `../roles`, and nixpkgs' commit and hash.
 - disko, home-manager, impermanence and sops-nix are frameworks, so the composition root wires
   them, and `inputs` never reaches a module: passed through `specialArgs`, it would let
   any slice reach any input (the user decided).
@@ -41,7 +41,7 @@ of the flake, and hold no logic.
 
 - `lib.machines <folder>` gives the `nixosConfigurations` of the folder of an owner, whose
   `flake.nix` is `template/flake.nix` (ADR 0194), and of this repo: one function. One-way:
-  others write that line and paths, with `./.` or `self`.
+  others write that line, with `./.` or `self`.
 - It gives `lib.inMemory.<person>` too (`claude_docs/code/installer/memory.md`), `lib.{copy,secrets}`, the apps `copy` and
   `secrets`, and the packages `iso`, `iso-<host>` and `cloud`: its
   `flake.lock` pins them. Rejected: `--inputs-from`, with no lock (trial).

@@ -42,7 +42,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - It holds the last change given, and is named by it. An older copy goes only when that change follows it.
 - Only FAT and exFAT, with a UUID that the folder knows.
 - Why it wins: driver 1 over the command and the key of the PC, 2 over the passphrase on the PC.
-- Details: `claude_docs/code/scripts/copy.md`.
+- Details: `claude_docs/code/modules/folder/stick.md`, `claude_docs/code/scripts/copy.md`.
 
 ## Rejected
 
@@ -63,7 +63,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Confirmation
 
-- `scripts/test_copy.py`.
+- `scripts/test_copy.py`; `folder-stick`, in CI.
 
 ## Critique
 

@@ -53,10 +53,10 @@ DISKS = {
     "ROOT": "/dev/a",
     "OWN": "/dev/b",
     "STICK": "systemd-1\n/dev/c",
-    "NAME": UUID,
+    "NAME": f"{UUID} vfat",
 }
 LSBLK = """#!/usr/bin/env bash
-[[ $* == "--noheadings --nodeps --output UUID /dev/c" ]] || exit 9
+[[ $* == "--noheadings --nodeps --output UUID,FSTYPE /dev/c" ]] || exit 9
 [[ -n ${NAME} ]] && echo "${NAME}"
 """
 FINDMNT = """#!/usr/bin/env bash
@@ -341,6 +341,7 @@ class CopyTest(Copying):
         self.assertEqual(3, len(PROMPT.findall(said.encode())), said)
         self.assertIn(f"The copy is whole, in:\r\n  {self.today}\r\n", said)
         self.assertNotIn("older copy", said)
+        self.assertNotIn("This stick has", said)
         self.assertNotIn(WAITS, said)
         self.assertEqual({self.today, self.key}, set(self.stick.iterdir()))
         for file in (self.today, self.key):
@@ -377,9 +378,9 @@ class CopyTest(Copying):
             ("STICK", DISKS["OWN"], 73, "on a disk of this PC, or in its"),
             ("STICK", DISKS["ROOT"], 73, "on a disk of this PC, or in its"),
             ("STICK", "", 69, "findmnt, of util-linux, does not tell the disk"),
-            ("NAME", " ", 69, "lsblk, of util-linux, finds no UUID on"),
+            ("NAME", " vfat", 69, "lsblk, of util-linux, finds no UUID on"),
             ("NAME", "", 69, "lsblk, of util-linux, does not tell the name"),
-            ("NAME", "../a", 69, "lsblk, of util-linux, finds no UUID"),
+            ("NAME", "../a vfat", 69, "lsblk, of util-linux, finds no UUID"),
         ):
             with (
                 self.subTest(source),
@@ -849,6 +850,15 @@ class HistoryTest(Copying):
         self.ends(0, "The copy is whole", answers=(TYPED, TYPED, hold))
         later.join()
         self.assertEqual([False], early)
+
+    def test_a_stick_that_is_not_copied_by_itself_says_so(self) -> None:
+        self.begin_history()
+        with mock.patch.dict(os.environ, {"NAME": f"{UUID} ext4"}):
+            self.ends(0, "This stick has ext4, so plugged in it is not copied")
+        with mock.patch.dict(os.environ, {"NAME": f"{UUID} exfat"}):
+            self.mark.write_text(STALE, encoding="utf-8")
+            said = self.ends(0, "The copy is whole", answers=())
+        self.assertNotIn("This stick has", said)
 
 
 if __name__ == "__main__":
