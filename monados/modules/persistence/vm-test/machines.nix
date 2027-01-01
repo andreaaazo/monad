@@ -2,8 +2,14 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{
+  lib,
+  pkgs,
+  slices,
+  ...
+}:
 let
+  crasher = pkgs.writeShellScriptBin "crasher" ''kill -SEGV "$$"'';
   directory = "/var/lib/trial";
   file = "/var/lib/seed/kept";
   person = "alice";
@@ -32,6 +38,14 @@ in
     networking.resolvconf.enable = false;
     services.userborn.enable = true;
     system.switch.enable = true;
+    systemd.services."crasher@" = {
+      environment.TOKEN = "token-in-the-environment";
+      serviceConfig = {
+        ExecStart = "${lib.getExe crasher} token-in-the-arguments";
+        Type = "oneshot";
+        User = "%i";
+      };
+    };
     time.timeZone = "UTC";
     users = {
       mutableUsers = false;

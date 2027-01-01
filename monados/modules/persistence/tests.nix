@@ -78,24 +78,34 @@ in
     });
   };
 
-  testKeepsNothingOfACrashedProgram = {
+  testKeepsOnlyTheNameOfACrashedProgram = {
     expr = onEachRole (config: {
       inherit (config.systemd.coredump) enable;
       inherit (config.systemd.coredump.settings) Coredump;
       pattern = config.boot.kernel.sysctl."kernel.core_pattern" or null;
+      units = lib.genAttrs [ "systemd-coredump@" "systemd-coredumpd" ] (
+        unit: config.systemd.services.${unit}.serviceConfig or null
+      );
     });
     expected =
       let
-        nothing = {
-          Coredump.Storage = "none";
+        name = {
+          Coredump = {
+            ProcessSizeMax = 0;
+            Storage = "none";
+          };
           enable = true;
           pattern = null;
+          units = {
+            "systemd-coredump@".TemporaryFileSystem = "/run/systemd/journal:ro";
+            systemd-coredumpd.TemporaryFileSystem = "/run/systemd/journal:ro";
+          };
         };
       in
       {
-        cloud = nothing;
-        server = nothing;
-        workstation = nothing;
+        cloud = name;
+        server = name;
+        workstation = name;
       };
   };
 
