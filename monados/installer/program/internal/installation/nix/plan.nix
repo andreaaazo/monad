@@ -9,7 +9,7 @@ let
 
   inherit (config.boot.loader) grub;
 
-  inherit (config.monad) boot;
+  inherit (config.monad) boot folder;
 
   inherit (config.monad.host) role;
 
@@ -89,6 +89,7 @@ in
       }
     else
       null;
+  signers = if folder.carry then folder.signers else [ ];
   starts =
     if !boot.enable then
       [ ]

@@ -121,15 +121,16 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 }
 
 // fits refuses a change with which a machine does not evaluate, that has not this machine,
-// that a newer monadOS wrote, with more devices than a person has, or with a link, which no
+// that a newer monadOS wrote, with more devices than a person has, or with a link or a name, which
+// no
 // device may give.
 func (look *Look) fits(ctx context.Context, seen *looked, from, next string) error {
-	links, err := look.History.Links(ctx, next)
+	strange, why, err := look.History.Strange(ctx, next)
 	if err != nil {
 		return err
 	}
-	if len(links) > 0 {
-		return stays(notice.Broken, from, links[0]+": "+history.ErrFile.Error())
+	if why != nil {
+		return stays(notice.Broken, from, strange+": "+why.Error())
 	}
 	keys, err := look.known(ctx, next)
 	if err == nil && len(keys) >= rights.Most {

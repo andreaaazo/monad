@@ -31,6 +31,7 @@ What a look does with `refs/devices/<name>`, the last change of each device (ADR
   at 24 ms, and kept in `history/remade`.
 - **Who is in comes at once**, also when the rest clashes or is not read yet, as a **quote**: a change of `devices/` alone, signed here, with
   the change and the key it comes from. It counts as a change of both, until that one is here, and says no lie that its maker still believes.
+  Git gives those words in one line (`unfold`): what goes on over more is of that change alone.
   What counts no more by the change that does not come goes too.
 - A change whose maker has not heard yet waits, as one that clashes. Who is out elsewhere says so, with the line.
 
@@ -48,7 +49,8 @@ What a look does with `refs/devices/<name>`, the last change of each device (ADR
 - By lines, but `*.json` and `flake.lock` whole: no key opens two versions of a secret joined by lines (trial).
 - `flake.lock`: the newer release, by `lastModified` of `monad`, when both went forward with the same inputs. Else, as on
   the same lines, each keeps its own.
-- It must fit: no link, no newer `devices/`, no key twice, every machine evaluates.
+- It must fit: no link, no name that a look leaves out (`history.IsLeft`), as nobody would be shown that file, no private key, no newer
+  `devices/`, no key twice, every machine evaluates. `flake-modules/hosts.nix` reads `devices/` by the same names.
 
 ## An arrival
 
