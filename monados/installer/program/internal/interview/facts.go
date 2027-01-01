@@ -17,7 +17,7 @@ import (
 	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
-// Fields whose answer is a fact of the machine, of the ISO or of the repository.
+// Fields whose answer is a fact of the machine, of the ISO or of the folder.
 const (
 	batteryField    = "battery"
 	deviceField     = "device"
@@ -38,8 +38,8 @@ A hard disk spins: its label gives a speed, as 5400 or 7200 RPM, and you can hea
 has nothing that moves.
 `
 
-	serialNotice = "The host file gets the name of the disk, which holds its serial number," +
-		" and the repository is public."
+	serialNotice = "The host file gets the name of the disk, which holds its serial number:" +
+		" never make that file public."
 )
 
 func (interview *Interview) battery(ctx context.Context, asked *question) (any, error) {

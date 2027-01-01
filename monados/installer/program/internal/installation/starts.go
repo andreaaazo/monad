@@ -44,7 +44,7 @@ func (todo *job) readStarts(ctx context.Context) error {
 
 		return nil
 	}
-	todo.settle(fmt.Sprintf(wholeFormat, todo.host, todo.plan.Repository, revisionSetting))
+	todo.settle(fmt.Sprintf(wholeFormat, todo.host, todo.plan.Repository))
 
 	return nil
 }

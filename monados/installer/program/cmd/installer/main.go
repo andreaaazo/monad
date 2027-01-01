@@ -162,7 +162,7 @@ func execute(
 		Log:     logFile,
 		System:  os.DirFS("/"),
 		Target:  "/mnt",
-		Working: "/root/monad/monados",
+		Working: "/root/monad",
 	}, person, programs, log)
 
 	action, host := choose(installer, arguments[0]), strings.Join(arguments[1:], "")

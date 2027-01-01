@@ -19,12 +19,13 @@ type Image struct {
 	Person       *schema.Field     `json:"person"`
 	Schema       *schema.Field     `json:"schema"`
 	Arrays       string            `json:"arrays"`
+	Code         string            `json:"code"`
+	Data         string            `json:"data"`
 	KeyMap       string            `json:"keyMap"`
 	MicrosoftKEK string            `json:"microsoftKek"`
 	Nixpkgs      string            `json:"nixpkgs"`
 	Redact       string            `json:"redact"`
 	Release      string            `json:"release"`
-	Repository   string            `json:"repository"`
 	Revision     string            `json:"revision"`
 	Volume       string            `json:"volume"`
 }

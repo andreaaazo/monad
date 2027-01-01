@@ -69,7 +69,6 @@ in
       config.environment.etc."systemd/network/50-provider.network".source
     else
       null;
-  origin = "https://github.com/${config.monad.nix.origin}.git";
   password = person.hashedPasswordFile;
   persistence = config.monad.persistence.root;
   readable = "${config.monad.disks.readable}/bin/monad-disk-readable";

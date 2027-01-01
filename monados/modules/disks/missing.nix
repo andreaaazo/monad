@@ -17,6 +17,8 @@ let
 
   section = "The PC Does Not Find Its Disk";
 
+  steps = "https://github.com/andreaaazo/monad/blob/stable/monados/installer/README.md";
+
   nameMain = pkgs.writeShellScript "name-the-missing-disk" ''
     if [[ ! -e ${disk.main.content.partitions.system.device} ]]; then
       printf '\n%s\n' \
@@ -88,7 +90,7 @@ in
                   "The data disk is not mounted: ${cfg.bulk.device}" \
                   "Until it is, nothing can be saved in its folders: ${toString folders}" \
                   "Connect it the same way as before, and restart. If that does not help, read" \
-                  "\"${section}\" in ${config.monad.nix.repository}/monados/installer/README.md." |
+                  "\"${section}\" in ${steps}" |
                   tee ${notice} >&2
                 exit 1
               '';
