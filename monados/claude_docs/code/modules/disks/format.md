@@ -22,8 +22,7 @@ How disko makes the layout of `claude_docs/code/modules/disks/server.md`.
   was cut halfway: a member with integrity's signature and no md superblock. An array whose
   members hold one is assembled, since disko would create it over them.
 - `--assume-clean`: the format wipes each member.
-- The journal of a leg is 8 MiB on an NVMe, on a spare and with two fast disks (`light`, ADR 0287); else the kernel's own, 64
-  on a real disk. Programs are written on the system: its leg on a partner counts as much as that of the fast data.
+- The journal of a leg is 8 MiB on an NVMe and on a spare (`light`, ADR 0287); else the kernel's own, 64 on a real disk. Programs are written on the system: its leg on a partner counts as much as that of the fast data.
 - Each array is 64 MiB smaller than its smallest leg, before LUKS and never after: a leg with a larger journal is smaller,
   and an array with no room refuses it (ADR 0278).
 - To give the partner's leg of `md_fast` 64 MiB, with the server on: `mdadm --fail` and `--remove`, `integritysetup close`,

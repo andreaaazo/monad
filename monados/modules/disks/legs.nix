@@ -98,8 +98,7 @@ let
     set: disk:
     "open ${lib.optionalString (discards disk) "--allow-discards "}${partition (part set disk) disk} ${integrity set disk}";
 
-  light =
-    disk: lib.length fast > 1 || disk.type == "nvme" || !lib.elem disk active;
+  light = disk: disk.type == "nvme" || !lib.elem disk active;
 
   formatting =
     set: disk:

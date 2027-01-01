@@ -93,11 +93,11 @@ in
         queue = false;
       };
       ssds = {
-        journals = lib.replicate 2 eight;
+        journals = lib.replicate 2 ofTheKernel;
         queue = true;
       };
       hdds = {
-        journals = lib.replicate 2 eight;
+        journals = lib.replicate 2 ofTheKernel;
         queue = true;
       };
       nvmeBesideHdd = {

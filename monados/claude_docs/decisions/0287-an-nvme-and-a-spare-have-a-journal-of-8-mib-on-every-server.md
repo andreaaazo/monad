@@ -15,14 +15,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Context
 
 dm-integrity keeps in RAM the journal of each leg, the part of an array on one disk: 64 MiB by the kernel. ADR 0253 gave 8
-only with two fast disks, since a hard disk as partner wrote programs a third slower. It says that no table measures the
+with two fast disks alone, of any kind, since a hard disk as partner wrote programs a third slower. It says that no table measures the
 system there: **false**, "One NVMe and its partner, an HDD" writes the programs on it. Its trial of 32 MiB had left that leg
 at 8. A lone disk has one leg: its size changes only by installing again.
 
 ## Drivers
 
 1. Resilient: no block half written (0 of 40 cuts at 8).
-2. Fast: 0.90 of today or more, set before the trial; what no run measured stays.
+2. Fast: 0.90 of 64 or more, set before the trial; what no run measured stays as before 0253.
 3. Lightweight: 256 MiB for the role (S18).
 
 ## Options
@@ -40,15 +40,14 @@ A lone NVMe: **8** writes a large file at 0.98 (0.95) and synced at 0.97 (0.65; 
 
 ## Decision
 
-- Chosen: 8 MiB on every NVMe, every spare, and with two fast disks. A hard disk or an SSD that is the partner, or fast
-  alone, keeps the kernel's.
+- Chosen: 8 MiB on every NVMe and every spare. A hard disk or an SSD in use keeps the kernel's.
 - Why it wins: on 2, only the hard disk's size counts. It loses on 3 to 8 and 32, by 68 MiB.
 - With an NVMe in use, the encryption above a mirror has no read queue.
 - Details: `claude_docs/code/modules/disks/format.md`.
 
 ## Rejected
 
-- Status quo: loses on 3. 8 and 8, 8 and 32: on 2; they would win if S18 weighed more than a fifth of the speed.
+- Status quo: loses on 3. 8 and 8, 8 and 32: on 2.
 
 ## Risks
 
@@ -63,15 +62,15 @@ A lone NVMe: **8** writes a large file at 0.98 (0.95) and synced at 0.97 (0.65; 
 
 ## Critique
 
-- "Hard disks alone go back to 676 MiB", "SSDs change unmeasured": accepted, neither does.
+- "Hard disks alone take 676 MiB, unsaid", "SSDs change unmeasured": accepted, said below and undone.
 
 ## Consequences
 
-- **S18 stays broken with a partner**, by 10 MiB with two disks, 98 with eight.
+- **S18 stays broken with a partner**, by 10 MiB with two disks, 98 with eight; and by eight fast hard disks or SSDs, 676 MiB
+  as before 0253, which had not measured them.
 - A lone NVMe reads a large file at 0.92, and a small read waits 0.83 of before (53183973736, twelve pairs).
 - A disk that becomes the partner gets its size, as it joins only blank.
 
 ## Revisit when
 
-- Two hard disks at 8 write programs under 0.90 of 64: never measured.
-- 56 MiB on the partner holds 0.90: with two disks it fits S18.
+- `layers-slow` shows 0.90 for two hard disks at 8, or for 56 on the partner, which fits S18 with two disks.
