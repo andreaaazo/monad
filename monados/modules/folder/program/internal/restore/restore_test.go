@@ -27,8 +27,9 @@ const (
 	late   = "2026-01-09"
 	person = "people/alice/person.nix"
 	shared = "refs/monad/folder"
-	stand  = `case "$*" in
-"--decrypt -- "*) cat "$3" ;;
+	stand  = `group() { cut -d ' ' -f 5 "/proc/$1/stat"; }
+case "$*" in
+"--decrypt -- "*) [ "$(group $$)" = "$(group "$PPID")" ] && cat "$3" ;;
 *) exec age "$@" ;;
 esac
 `

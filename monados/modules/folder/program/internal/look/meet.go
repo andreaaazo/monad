@@ -68,7 +68,8 @@ func (look *Look) aside(ctx context.Context, from map[string]string) error {
 	return nil
 }
 
-// awaited is each other device that a folder with no history names.
+// awaited is each other device that a folder with no history names, and that has one to give: a
+// server and a stick sign nothing. One that does not read may have it.
 func (look *Look) awaited(ctx context.Context, change *change) ([]string, error) {
 	if change.tips.Shared != "" {
 		return nil, nil

@@ -32,6 +32,7 @@ import (
 const (
 	anew     = time.Hour
 	asked    = "meeting.json"
+	because  = "%s: %w"
 	largest  = 64 << 10
 	long     = 7 * 24 * time.Hour
 	private  = 0o600
@@ -97,6 +98,13 @@ type among struct {
 	// The tip is the last change that they are given, or nothing before the first.
 	tip    string
 	others []other
+	// Servers only carry the folder, sealed.
+	servers []other
+	// Opens are the keys of the others that open what is sealed for them.
+	opens []string
+	// Marks names each other device that writes, by the mark of its key, and signs is that key,
+	// by its name.
+	marks, signs map[string]string
 	// Wrong is what the owner has to know of them.
 	wrong []notice.Notice
 }
@@ -108,20 +116,12 @@ type other struct {
 	name string
 }
 
-// Begin takes what was asked, so that what is asked from now on starts another visit. A
-// request that stays would start one at once, for ever: then it waits a minute.
+// Begin takes what was asked, so that what is asked from now on starts another visit.
 func Begin(ctx context.Context, run string) (*Meeting, error) {
 	file := filepath.Join(run, asked)
 	meeting, err := Asked(file)
-	if removeErr := os.Remove(file); removeErr != nil && !errors.Is(removeErr, fs.ErrNotExist) {
-		select {
-		case <-ctx.Done():
-		case <-time.After(time.Minute):
-		}
-		err = errors.Join(err, removeErr)
-	}
 
-	return meeting, err
+	return meeting, errors.Join(err, done(ctx, file))
 }
 
 // Asked reads what was asked. Who reads it may have rights that the person who wrote it
@@ -173,7 +173,7 @@ func (meet *Meet) Notices(ctx context.Context) ([]notice.Notice, error) {
 	if err != nil {
 		return nil, err
 	}
-	last, said := meet.remember(), among.wrong
+	last, said := meet.heard(), among.wrong
 	if last.Closed && len(among.others) > 0 {
 		return append(said, notice.Notice{
 			Kind: notice.Failed,
@@ -208,7 +208,9 @@ func (meet *Meet) among(ctx context.Context) (*among, error) {
 	if err != nil {
 		return nil, err
 	}
-	found := &among{tip: tips.Shared}
+	found := &among{
+		marks: make(map[string]string), signs: make(map[string]string), tip: tips.Shared,
+	}
 	if state := tips.Shared; state != "" {
 		return found, meet.read(ctx, state, found)
 	}
@@ -218,6 +220,18 @@ func (meet *Meet) among(ctx context.Context) (*among, error) {
 	}
 
 	return found, meet.read(ctx, here, found)
+}
+
+// heard is what the last visits found, with the devices that a server brought since.
+func (meet *Meet) heard() *visits {
+	last := meet.remember()
+	for name, left := range meet.recall().Heard {
+		if left.After(last.Heard[name]) {
+			last.Heard[name] = left
+		}
+	}
+
+	return last
 }
 
 // read adds each other device of a state of the folder.
@@ -238,7 +252,7 @@ func (meet *Meet) read(ctx context.Context, state string, found *among) error {
 		one, wrong := judge(files, file, name, content)
 		found.wrong = append(found.wrong, wrong...)
 		if one != nil {
-			found.others = append(found.others, other{Device: one, name: name})
+			found.add(other{Device: one, name: name})
 		}
 	}
 
@@ -279,6 +293,22 @@ func (meet *Meet) waiting() bool {
 	return !errors.Is(err, fs.ErrNotExist)
 }
 
+// add takes a device for what each of its keys says that it does.
+func (among *among) add(one other) {
+	if one.Address != "" {
+		among.servers = append(among.servers, one)
+	}
+	if one.Meets != "" {
+		among.others = append(among.others, one)
+	}
+	if one.Opens != "" {
+		among.opens = append(among.opens, one.Opens)
+	}
+	if one.Signs != "" {
+		among.marks[mark(one.Signs)], among.signs[one.name] = one.name, one.Signs
+	}
+}
+
 // keys are the ones by which the others are met.
 func (among *among) keys() []string {
 	peers := make([]string, 0, len(among.others))
@@ -300,10 +330,10 @@ func judge(
 	switch {
 	case err != nil:
 		return nil, silent(file, "This machine cannot meet "+name+": "+err.Error())
-	case one.Meets == "":
-		return nil, nil
 	case !machine.MatchString(name):
 		return nil, silent(file, "This machine cannot meet "+name+": no machine has such a name")
+	case one.Meets == "":
+		return one, nil
 	case !slices.Contains(files, "people/"+one.Person+"/person.nix"):
 		return one, silent(file, "This machine meets "+name+", but "+file+" says that "+
 			one.Person+" uses it, who is not in people/")
@@ -312,10 +342,25 @@ func judge(
 	}
 }
 
+// done takes away the file of a request, so that the next one starts its unit again. One that
+// stays would start it at once, for ever: then it waits a minute.
+func done(ctx context.Context, file string) error {
+	err := os.Remove(file)
+	if err == nil || errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	select {
+	case <-ctx.Done():
+	case <-time.After(time.Minute):
+	}
+
+	return err
+}
+
 func write(file string, what any) error {
 	content, err := json.Marshal(what)
 	if err != nil {
-		return fmt.Errorf("%s: %w", file, err)
+		return fmt.Errorf(because, file, err)
 	}
 
 	return place.Write(file, content, readable)

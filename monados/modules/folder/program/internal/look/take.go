@@ -235,7 +235,7 @@ func (look *Look) joined(
 }
 
 // known is the key of each other device in a state, as a signature names it. Two with one
-// key are one that would stay when the other is put out.
+// key are one that would stay when the other is put out; a server and a stick have none.
 func (look *Look) known(ctx context.Context, state string) ([]string, error) {
 	names, err := look.signers(ctx, state)
 	if err != nil {
@@ -252,6 +252,9 @@ func (look *Look) known(ctx context.Context, state string) ([]string, error) {
 			return nil, readErr
 		}
 		key := rights.Fingerprint(one.Signs)
+		if key == "" {
+			continue
+		}
 		if slices.Contains(keys, key) {
 			return nil, fmt.Errorf("%s: %w", device.Place(name), errTwice)
 		}
