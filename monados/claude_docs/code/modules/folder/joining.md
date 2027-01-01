@@ -31,6 +31,7 @@ What a look does with `refs/devices/<name>`, the last change of each device (ADR
   at 24 ms, and kept in `history/remade`.
 - **Who is in comes at once**, also when the rest clashes or is not read yet, as a **quote**: a change of `devices/` alone, signed here, with
   the change and the key it comes from. It counts as a change of both, until that one is here, and says no lie that its maker still believes.
+  Git gives those words in one line (`unfold`): what goes on over more is of that change alone.
   What counts no more by the change that does not come goes too.
 - A change whose maker has not heard yet waits, as one that clashes. Who is out elsewhere says so, with the line.
 

@@ -12,5 +12,6 @@
     ./restarts.nix
     ./server.nix
     ./splash.nix
+    ./switch.nix
   ];
 }

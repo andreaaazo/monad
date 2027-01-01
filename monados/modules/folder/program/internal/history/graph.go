@@ -665,40 +665,33 @@ func (history *History) Written(
 ) (written map[string]map[string]string, quotes Quotes, err error) {
 	const mark, mode, object, parts = "change ", 1, 3, 5
 
-	told, err := history.git.Text(ctx, slices.Concat([]string{
-		"-c",
-		"core.quotePath=false",
-		logs,
-		"--full-history",
-		"--diff-merges=first-parent",
-		raw,
-		fullName,
-		alike,
-		"--format=" + mark + "%H %(trailers:key=" + quoted + ",valueonly,separator=%x20)",
+	told, err := history.git.Output(ctx, nil, slices.Concat([]string{
+		logs, "-z", "--full-history", "--diff-merges=first-parent", raw, fullName, alike,
+		"--format=" + mark + "%H %(trailers:key=" + quoted + ",valueonly,unfold,separator=%x20)",
 	}, changes, []string{"--", folder})...)
 	if err != nil {
 		return nil, nil, fmt.Errorf("what changed in %s: %w", folder, err)
 	}
 
 	written, quotes = make(map[string]map[string]string), make(Quotes)
-	change := ""
-	for line := range strings.Lines(told) {
-		line = strings.TrimSpace(line)
-		if named, begins := strings.CutPrefix(line, mark); begins {
+	change, wrote := "", []string(nil)
+	for _, word := range split(told) {
+		if len(wrote) == parts {
+			written[change][word] = ""
+			if strings.HasPrefix(wrote[mode], "100") {
+				written[change][word] = wrote[object]
+			}
+			wrote = nil
+
+			continue
+		}
+		if named, begins := strings.CutPrefix(word, mark); begins {
 			change = quotes.add(named)
 			written[change] = make(map[string]string)
 
 			continue
 		}
-		meta, file, _ := strings.Cut(line, "\t")
-		words := strings.Fields(meta)
-		if len(words) != parts {
-			continue
-		}
-		written[change][file] = ""
-		if strings.HasPrefix(words[mode], "100") {
-			written[change][file] = words[object]
-		}
+		wrote = strings.Fields(word)
 	}
 
 	return written, quotes, nil
