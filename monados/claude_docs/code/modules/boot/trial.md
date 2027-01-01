@@ -58,7 +58,7 @@ ADR 0147.
   for one in `waits`, or once the guard died, `confirm` for one in its trial or for the one running
   while another waits. With 0 it may name one that did not stay, by its root. `status` tells a
   person the same.
-- `greeting.nix` runs `stays` as root for who enters; 0 and 65 are answers, else `login.md`. `pam_motd`
+- `greeting.nix` runs `stays` as root for who enters; 0 and 65 are answers (`greeting-test.nix`), else `login.md`. `pam_motd`
   reads as that person, who may not open `/run/monad-boot`.
 - The activation of a test runs `status`, `mirror.sh` ends so, and `monad-disks join` and `replace`
   print `stays`, and refuse.

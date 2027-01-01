@@ -36,6 +36,11 @@
 
   perSystem = { pkgs, self', ... }: {
     builds = {
+      test-boot-greeting = {
+        fault = "who enters a server reads that the greeting failed when monad-boot answered it, or not when it failed";
+        file = ../modules/boot/greeting-test.nix;
+      };
+
       test-disk-readable = {
         fault = "a disk that does not read passes for a blank one";
         file = ../modules/disks/readable-test.nix;
