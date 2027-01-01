@@ -29,7 +29,12 @@ if {"update" in $steps} {
   answers {password for [^\n]*:} $password
   expect -re {Activating configuration}
   answers {password for [^\n]*:} $password
+  answers {nothing to leave it: $} yes
+  answers {password for [^\n]*:} $password
+  answers {nothing to leave it: $} yes
+  answers {password for [^\n]*:} $password
 }
+if {"kept" in $steps} { answers {password for [^\n]*:} $password }
 expect {
   timeout { exit 1 }
   eof {}

@@ -23,14 +23,17 @@ import (
 )
 
 const (
-	apply  = "--apply"
-	inJSON = "--json"
-	output = "nixosConfigurations"
-	whole  = "the folder"
+	apply   = "--apply"
+	because = "%s %w: %s"
+	inJSON  = "--json"
+	never   = "false"
+	option  = "--option"
+	output  = "nixosConfigurations"
+	enters  = "builtins.mapAttrs (_: user: user.openssh.authorizedKeys.keys " +
+		"++ map builtins.readFile user.openssh.authorizedKeys.keyFiles)"
 	system = ".config.system.build.toplevel"
 	users  = ".config.users.users"
-	enters = "builtins.mapAttrs (_: user: user.openssh.authorizedKeys.keys " +
-		"++ map builtins.readFile user.openssh.authorizedKeys.keyFiles)"
+	whole  = "the folder"
 )
 
 // Unlocked is why a folder whose inputs are not those of its lock does not evaluate.
@@ -53,6 +56,33 @@ type Judge struct {
 	Kept string
 	// Home is where Nix keeps what it fetched.
 	Home string
+}
+
+// Builds is the system that nh would build of a machine of a folder. What that machine says of
+// itself is what a flake.nix wrote, which may name one system and build another: so Nix gets the
+// words of nh, and says what it would build, and builds nothing, for the evaluation neither.
+func (judge *Judge) Builds(ctx context.Context, folder, name string) (string, error) {
+	printed, err := judge.asks("build", "--dry-run", "--no-link",
+		option, "allow-import-from-derivation", never, option, "substitute", never,
+	).Output(ctx, nil, inJSON, "path:"+folder+"#"+output+"."+name+system)
+	if err != nil {
+		return "", explain(name, err)
+	}
+	var (
+		paths []string
+		built []struct {
+			Outputs map[string]string `json:"outputs"`
+		}
+	)
+	if json.Unmarshal(printed, &paths) == nil && len(paths) == 1 {
+		return paths[0], nil
+	}
+	if json.Unmarshal(printed, &built) == nil && len(built) == 1 && len(built[0].Outputs) == 1 &&
+		built[0].Outputs["out"] != "" {
+		return built[0].Outputs["out"], nil
+	}
+
+	return "", Wrong(name, "it is no one system")
 }
 
 // Enters is each public key of SSH that a machine of a folder lets in, by the account that it
@@ -115,33 +145,6 @@ func (judge *Judge) Makes(ctx context.Context, folder string) (map[string]string
 	return systems, nil
 }
 
-// Builds is the system that nh would build of a machine of a folder. What that machine says of
-// itself is what a flake.nix wrote, which may name one system and build another: so Nix gets the
-// words of nh, and says what it would build, and builds nothing, for the evaluation neither.
-func (judge *Judge) Builds(ctx context.Context, folder, name string) (string, error) {
-	printed, err := judge.asks("build", "--dry-run", "--no-link",
-		"--option", "allow-import-from-derivation", "false", "--option", "substitute", "false",
-	).Output(ctx, nil, inJSON, "path:"+folder+"#"+output+"."+name+system)
-	if err != nil {
-		return "", explain(name, err)
-	}
-	var (
-		paths []string
-		built []struct {
-			Outputs map[string]string `json:"outputs"`
-		}
-	)
-	if json.Unmarshal(printed, &paths) == nil && len(paths) == 1 {
-		return paths[0], nil
-	}
-	if json.Unmarshal(printed, &built) == nil && len(built) == 1 && len(built[0].Outputs) == 1 &&
-		built[0].Outputs["out"] != "" {
-		return built[0].Outputs["out"], nil
-	}
-
-	return "", Wrong(name, "it is no one system")
-}
-
 // Renews moves an input of a folder, with all that it brings, to the newest at its address. Nix
 // gets a home for this alone: with no network it would give the newest that it heard of there
 // before, and call it the newest.
@@ -165,9 +168,6 @@ func (judge *Judge) asks(words ...string) *command.Command {
 	return judge.at(judge.Home, append(words, "--no-update-lock-file", "--no-eval-cache")...)
 }
 
-// evaluates is Nix that says what a folder makes, and writes nothing.
-func (judge *Judge) evaluates() *command.Command { return judge.asks("eval", "--read-only") }
-
 // at is Nix with a home, and with nothing of the shell that started this program.
 func (judge *Judge) at(home string, words ...string) *command.Command {
 	return &command.Command{
@@ -179,13 +179,16 @@ func (judge *Judge) at(home string, words ...string) *command.Command {
 	}
 }
 
+// evaluates is Nix that says what a folder makes, and writes nothing.
+func (judge *Judge) evaluates() *command.Command { return judge.asks("eval", "--read-only") }
+
 // IsLater says whether an error is no word on the folder, so that it is asked again. A flake.nix
 // may say the same by itself: then it is not taken, and stops nothing else.
 func IsLater(err error) bool { return errors.Is(err, ErrFetch) || errors.Is(err, ErrLater) }
 
 // Wrong is a machine, or the folder, that does not evaluate, and why.
 func Wrong(what, why string) error {
-	return fmt.Errorf("%s %w: %s", what, ErrMachine, why)
+	return fmt.Errorf(because, what, ErrMachine, why)
 }
 
 // explain tells a fault of the folder from what says nothing of it: a fetch with no
@@ -202,7 +205,7 @@ func explain(what string, err error) error {
 		"Cannot allocate memory",
 	} {
 		if strings.Contains(why, words) {
-			return fmt.Errorf("%s %w: %s", what, ErrLater, why)
+			return fmt.Errorf(because, what, ErrLater, why)
 		}
 	}
 	for _, words := range []string{

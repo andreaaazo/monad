@@ -53,11 +53,13 @@ no server is touched, before.
 - Each by the `address` and `identity` of before the day. One that came since, is a server no more, or is elsewhere now, is named and left to the
   steps by hand: with its file back by its number, it is updated where it was.
 - With a day, each server first restarts, by its button or its provider's page: a start empties the home of the person there.
-- Root gives them to `updates` as one word of JSON: that unit has the terminal of the person and a PATH, and no agent, history or git.
-- `nh os test`, then `nh os switch`. nh gives `NH_SSHOPTS` to Nix as it is, so no option holds a space, and wants an IPv6 address in brackets
+- Root gives them to `updates` as one word of JSON: that unit has the person's terminal and a PATH, no agent, history or git.
+- `nh os test`, then `nh os switch`. nh gives `NH_SSHOPTS` to Nix as it is, so no option holds a space; it wants IPv6 in brackets
   (`remote.rs`).
-- Left alone is one that both runs and keeps what the tree makes. One that fails, or that a Ctrl-C leaves, is named at the end.
-- The owner then restarts it, confirms, and deletes the older versions, which let the lost key in.
+- First the ones that have their version already, since a restart begins the only trial of one that waited for it; then one at a time.
+- **A server is done once its version is written for good**: until `monad-boot stays`, as root, says so, put-out waits, or names it as not
+  updated. Then it says how the versions before leave, which let the lost key in: by hand, as there is no way back.
+- At home who has the PC knows the Wi-Fi: its password changes first, or the lost key enters again before the update.
 
 ## Open points
 

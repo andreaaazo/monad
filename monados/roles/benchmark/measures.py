@@ -35,10 +35,10 @@ TRUE_CLOCK = f"echo tsc >{CLOCK}; grep --quiet --line-regexp tsc {CLOCK}"
 
 PROCESSOR_LIMIT = 1
 PROCESSOR_LEAST = 0.2
-MEMORY_LIMIT = 256
-ZRAM_TABLE = 16 / 4096
-MOST_ZRAM, THIS_ZRAM = 32768, 2048
-TABLE_GROWS = (MOST_ZRAM - THIS_ZRAM) * ZRAM_TABLE
+MEMORY_LIMIT = 136
+ANY_MACHINE_LIMIT = 256
+ZRAM_TABLES = 19.2 / 4096
+THIS_ZRAM = 2048
 
 INTRODUCTION = f"""\
 # Server at rest benchmark
@@ -149,7 +149,7 @@ def report(measures: Mapping[str, Measure], versions: Mapping[str, str]) -> str:
     )
 
 
-def past_limits(measures: Mapping[str, Measure]) -> list[str]:
+def past_limits(measures: Mapping[str, Measure], most_zram: float) -> list[str]:
     worked, used = measures[PROCESSOR], measures[MEMORY]
     past = []
     if worked.median(OURS) > PROCESSOR_LIMIT:
@@ -165,11 +165,17 @@ def past_limits(measures: Mapping[str, Measure]) -> list[str]:
             f" core, and {worked.median(PLAIN):.2f}% on plain NixOS"
         )
     beyond = used.median(OURS) - used.median(PLAIN)
-    if beyond > MEMORY_LIMIT - TABLE_GROWS:
+    if beyond > MEMORY_LIMIT:
+        past.append(
+            f"at rest {beyond:.0f} MiB more than plain NixOS are in use, past"
+            f" {MEMORY_LIMIT}"
+        )
+    tables_grow = (most_zram - THIS_ZRAM) * ZRAM_TABLES
+    if beyond + tables_grow > ANY_MACHINE_LIMIT:
         past.append(
             f"at rest {beyond:.0f} MiB more than plain NixOS are in use, and"
-            f" {TABLE_GROWS:.0f} more on a machine with 32 GiB: past"
-            f" {MEMORY_LIMIT}"
+            f" {tables_grow:.0f} more on a machine with"
+            f" {most_zram / 1024:.0f} GiB: past {ANY_MACHINE_LIMIT}"
         )
     return past
 
@@ -186,5 +192,7 @@ def at_rest(driver: Driver, plain: QemuMachine, ours: QemuMachine) -> None:
             settings={TITLE: described["settings"]},
             results={TITLE: measures},
         ),
-        past_limits(measures),
+        past_limits(
+            measures, described["settings"]["zramSwap"]["memoryMax"] / 2**20
+        ),
     )

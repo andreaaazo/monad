@@ -206,9 +206,12 @@ in
             config = {
               boot.initrd.systemd.contents = { };
               environment.systemPackages = [ ];
-              system.build = {
-                diskoScript = null;
-                toplevel = null;
+              system = {
+                build = {
+                  diskoScript = null;
+                  toplevel = null;
+                };
+                path.inputDerivation = null;
               };
             };
           };
@@ -246,6 +249,7 @@ in
           packages = lib.all (
             package: lib.any (output: carries package.${output}) package.outputs
           ) config.environment.systemPackages;
+          path = carries config.system.path.inputDerivation;
           start = lib.all (content: content.source == null || carries content.source) (
             lib.attrValues config.boot.initrd.systemd.contents
           );
@@ -261,6 +265,7 @@ in
           role = [ role ];
           format = true;
           packages = true;
+          path = true;
           start = true;
           system = true;
         })
@@ -521,7 +526,6 @@ in
             [
               "/nix"
               "/persist"
-              "/persist/monad"
             ];
       };
     expected = { inherit (written.installed) mounts name; };
@@ -530,6 +534,7 @@ in
   testSaysWhereAnInstalledMachineKeepsItsKeys = {
     expr = written.installed;
     expected = {
+      key = "/persist/keys/age.txt";
       keys = "/persist/keys/sbctl";
       label = "disk-main-system";
       mounts = [
@@ -543,14 +548,8 @@ in
           options = "x-initrd.mount,noatime,compress=zstd:1,nosuid,nodev,noexec,subvol=@persist";
           path = "/persist";
         }
-        {
-          device = "/dev/mapper/system";
-          options = "noatime,compress=zstd:1,nosuid,nodev,subvol=@monad";
-          path = "/persist/monad";
-        }
       ];
       name = "system";
-      repository = "/persist/monad";
     };
   };
 

@@ -6,8 +6,8 @@
 package sets
 
 import (
+	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -23,6 +23,7 @@ const (
 		"how to reach it"
 	elsewhere = "The disks left did not have the changes when look --write ended: unless one was " +
 		"copied whole since, they are only on a disk that its array would not start from"
+	byNewer  = "%w that look --write made wait for an answer: %w"
 	held     = ": it comes back once look --write has its answer, as fast says"
 	lastly   = "%s was last written %s"
 	notKnown = "Whether the disks left have the changes is not known: %v"
@@ -38,6 +39,7 @@ const (
 
 var (
 	errUnsaid = errors.New("the last look --write did not note which had them at its end")
+	errUntold = errors.New("only the newer monadOS reads which had them")
 	errWaits  = errors.New("the changes")
 )
 
@@ -45,6 +47,7 @@ var (
 // makes the copy the data, or removes it. Its disks are the ones in use once the last look synced
 // the copy, so each holds all of it; it names none while the copy may still change.
 type draft struct {
+	unread error
 	Began  time.Time `json:"began"`
 	Device string    `json:"device"`
 	Disks  []string  `json:"disks"`
@@ -84,6 +87,8 @@ func (host *Host) yields(ctx context.Context, layout *Layout) error {
 // loses says whether a disk left holds the copy.
 func (kept *draft) loses(left []string, failure error) string {
 	switch {
+	case errors.Is(kept.unread, errNewer):
+		return fmt.Sprintf(notKnown, errUntold)
 	case len(kept.Disks) == 0:
 		return fmt.Sprintf(notKnown, errUnsaid)
 	case slices.ContainsFunc(left, func(name string) bool {
@@ -98,6 +103,14 @@ func (kept *draft) loses(left []string, failure error) string {
 }
 
 func (kept *draft) says(stopped *declared) error {
+	if errors.Is(kept.unread, errNewer) {
+		newer := fmt.Errorf(byNewer, errWaits, kept.unread)
+		if stopped == nil {
+			return fmt.Errorf("%w. Until then no disk comes back", newer)
+		}
+
+		return newer
+	}
 	made, takes := kept.Began.Format(time.DateOnly), "take a room that was not measured"
 	if kept.Takes > 0 {
 		takes = fmt.Sprintf("take %d MiB", kept.Takes)
@@ -158,10 +171,11 @@ func (machine *server) waiting(layout *Layout) *draft {
 	if !machine.found(readErr) {
 		return nil
 	}
-	kept := &draft{Began: time.Time{}, Device: "", Disks: nil, Used: 0, Takes: 0}
-	if json.Unmarshal(said, kept) != nil {
-		kept.Began, kept.Device, kept.Disks = time.Time{}, "<disk>", nil
+	kept := &draft{Began: time.Time{}, Device: "", Disks: nil, Used: 0, Takes: 0, unread: nil}
+	if kept.unread = decode(said, kept); errors.Is(kept.unread, errGarbled) {
+		kept.Began, kept.Device, kept.Disks = time.Time{}, "", nil
 	}
+	kept.Device = cmp.Or(kept.Device, "<disk>")
 
 	return kept
 }

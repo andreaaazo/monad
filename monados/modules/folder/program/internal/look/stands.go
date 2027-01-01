@@ -23,12 +23,12 @@ import (
 
 const inPlace = "here "
 
-// stands is what nh would build of this machine from the folder itself, and not what a copy of a
+// built is what nh would build of this machine from the folder itself, and not what a copy of a
 // state says that it is: the folder alone has its .git, what a build or a copy left there, an
 // empty folder and the time of each file. A flake.nix can ask for any of them, and be one machine
 // in the copy and another here. It is worked out once for each folder that it was, and what is
 // wrong once more after an hour: it may have been of this machine.
-func (look *Look) stands(ctx context.Context, seen *looked) (*verdict, error) {
+func (look *Look) built(ctx context.Context, seen *looked) (*verdict, error) {
 	now, err := printed(look.Folder)
 	if err != nil {
 		return nil, err
@@ -57,8 +57,7 @@ func (look *Look) stands(ctx context.Context, seen *looked) (*verdict, error) {
 
 // unsure is a machine that Nix cannot judge now. With nothing new since the last switch there is
 // nothing to say. Else it is said: a flake.nix may make Nix fail here alone, by words of its own,
-// and
-// then the switch brings what nobody was told of.
+// and then the switch brings what nobody was told of.
 func (look *Look) unsure(
 	ctx context.Context,
 	seen *looked,
@@ -121,20 +120,20 @@ func printed(folder string) (string, error) {
 		if err != nil {
 			return err
 		}
-		is, err := entry.Info()
+		info, err := entry.Info()
 		if errors.Is(err, fs.ErrNotExist) {
 			return nil
 		}
 		if err != nil {
 			return err
 		}
-		_, err = fmt.Fprintf(sum, "%s\x00%s\x00%d\x00%d\x00", place, is.Mode(), is.Size(),
-			is.ModTime().UnixNano())
+		_, err = fmt.Fprintf(sum, "%s\x00%s\x00%d\x00%d\x00", place, info.Mode(), info.Size(),
+			info.ModTime().UnixNano())
 
 		return err
 	})
 	if err != nil {
-		return "", fmt.Errorf("the folder does not read whole: %w", err)
+		return "", fmt.Errorf(unread, err)
 	}
 
 	return inPlace + hex.EncodeToString(sum.Sum(nil)), nil
