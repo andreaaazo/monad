@@ -47,7 +47,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - It holds the people of its owner's folder, what their machines chose (ADR 0237), `iso-<host>` that host too, with the secrets it names (ADR 0196), and the code apart, read by
   `--override-input monad`, at its commit. The references have that commit too: the ISO cannot build another
   `nixos-version`, for lack of `installShellFiles` (trial).
-- No untracked file of the code is in it, nor `../armorer/.ai-docs` (`claude_docs/code/flake.md`). Past
+- No untracked file of the code is in it, nor the folders that leave the archives (`claude_docs/code/flake.md`). Past
   64 MiB of repo no ISO builds and `test:unit` is red, naming the largest folders (ADR 0159).
 - `zstd` 6: 2.4 GiB. Of 621 MiB (measured, no benchmark): 11% more to read than `xz`, 0.8 s
   of CPU to open, not 7, 1/63 to write. nixpkgs' 19 saves 5%, for 23 times the CPU.
@@ -107,7 +107,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `cmd/installer/` | the command, and the ISO's paths |
 | `cmd/cloud/`, `cmd/cloud-server/`, `internal/remote/` | a cloud server |
 | `cmd/questions/` | the interview, for `answers.py`; not on the ISO |
-| `internal/command/` | how it runs and logs another program; Ctrl+C spares what nothing cancels |
+| `internal/command/` | how it runs and logs another program; Ctrl+C spares what nothing cancels: each close, the echo |
 | `internal/firmware/` | the keys the firmware holds |
 | `internal/installation/` | the steps; `nix/`, two expressions |
 | `internal/interview/` | what it asks and tells |
@@ -136,8 +136,7 @@ What it does (`internal/installation/installation.go`); for a server, also
    `placeholder` or a person with it (ADR 0079), or the role `cloud`. `install` drops the host's
    `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with the `redact.nix` in `installer.json`, rewrites `facter.json`, names each field dropped and each change.
-3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and
-   rewrites each only when something is missing or wrong.
+3. It completes `host.nix`, then for a workstation the `person.nix` of its `user` (below).
 4. It evaluates the host. `prepare` stops here: no key, `key.pub` kept. `install` reads
    the keys of the firmware (below), then what the disks share (`installation/shared.md`).
 5. It builds the system and disko's script in RAM, then checks the room on the
@@ -208,7 +207,7 @@ How it treats `host.nix`, and the person (`claude_docs/code/people.md`):
   that Linux is sure of; one already there is kept.
 
 Under `claude_docs/code/installer/program/internal/`: `machine.md`, its facts;
-`interview.md`, what it asks; `remote.md`, `installation/`.
+`interview.md`, what it asks; `remote.md`; `installation/`, `draft.md` each write.
 
 Without the installer, write `host.nix`, run nixos-facter through the filter
 (`claude_docs/code/hosts.md`), load the layout, write the hash of the password, the key

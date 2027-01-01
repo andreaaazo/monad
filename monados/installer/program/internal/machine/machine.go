@@ -59,7 +59,7 @@ const (
 // type it states, which an adapter or a card in front of it can state in its place. It
 // holds file systems and parts of sets, whose data other disks with the same set hold too. It is
 // open while something in this machine holds a part of the monadOS on it. Cloud says that this
-// monadOS is a server in the cloud, and why the reason for which the installer does not offer it.
+// monadOS is a server in the cloud.
 type Disk struct {
 	*Details
 
@@ -67,7 +67,6 @@ type Disk struct {
 	Model   string
 	Place   string
 	Type    string
-	Why     string
 	Links   []string
 	Sector  uint64
 	Size    uint64
@@ -79,9 +78,11 @@ type Disk struct {
 	USB     bool
 }
 
-// Details says what the owner checks before a disk is erased, and the parts of a server on it.
+// Details says what the owner checks before a disk is erased, why the installer does not offer it,
+// and the parts of a server on it.
 type Details struct {
 	Number  string
+	Why     string
 	Holds   []string
 	Members []Member
 	Parts   []Part

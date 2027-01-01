@@ -29,6 +29,7 @@ func TestMendCloudAsksNoQuestionOfTheHostAndErasesNothing(t *testing.T) {
 	t.Parallel()
 
 	fake, human, paths := onPC(t)
+	write(t, filepath.Join(paths.Working, device), `{"address": "192.0.2.3"}`)
 	server, mendErr := mendingFrom(t, fake, human, paths, nil)
 	if mendErr != nil {
 		t.Fatal(mendErr)

@@ -61,7 +61,8 @@ func (interview *Interview) refuse(
 	if !hasFolder {
 		return nil
 	}
-	if _, statErr := os.Stat(filepath.Join(folder, typed)); statErr != nil {
+	found, statErr := os.Stat(filepath.Join(folder, typed))
+	if statErr != nil || !found.Mode().IsRegular() {
 		return errUnknown
 	}
 

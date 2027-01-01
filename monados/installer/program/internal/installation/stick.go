@@ -80,17 +80,17 @@ func (todo *job) listSticks() (sticks []machine.Disk, options []string) {
 }
 
 func (todo *job) tellLeftOut() string {
-	told := ""
+	var told []string
 	for _, disk := range slices.Concat(todo.facts.Unnamed, todo.facts.Small) {
 		if disk.USB {
-			told += "  " + listStick(&disk) + "\n     " + disk.Why + "\n"
+			told = append(told, "  "+listStick(&disk)+"\n     "+disk.Why+"\n")
 		}
 	}
-	if told == "" {
+	if len(told) == 0 {
 		return ""
 	}
 
-	return "Left out:\n" + told
+	return "Left out:\n" + strings.Join(told, "")
 }
 
 func (todo *job) writeStick(ctx context.Context) error {

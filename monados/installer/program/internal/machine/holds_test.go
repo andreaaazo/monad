@@ -157,12 +157,12 @@ func TestReadSaysWhyItOffersNoOtherUSBDisk(t *testing.T) {
 		tooSmall = "it is too small: use one of 2 GB or more"
 	)
 	for listed, want := range map[string]string{
-		big + `}` + beside + `, "mountpoints": ["/iso"]}`: "the stick of this ISO has the same name:" +
-			" use one of another brand or model",
+		big + `}` + beside + `, "mountpoints": ["/iso"]}`: "the stick of this ISO has the same" +
+			" name: use one of another brand or model",
 		big + `}` + beside + label + `}`: "the stick of this ISO has the same name: use one of" +
 			" another brand or model",
-		big + `}` + beside + `}`: "another disk here has the same name: unplug that one, or use one" +
-			" of another brand or model",
+		big + `}` + beside + `}`: "another disk here has the same name: unplug that one, or use" +
+			" one of another brand or model",
 		`"tran": "usb", ` + small + `}`:  tooSmall,
 		`"tran": "usb", "size": 0}`:      "",
 		`"tran": "sata", ` + small + `}`: "",
@@ -172,13 +172,13 @@ func TestReadSaysWhyItOffersNoOtherUSBDisk(t *testing.T) {
 			links:   map[string]string{"sda": twin, "sdb": twin},
 			listing: `{"blockdevices": [{"name": "sda", "type": "disk", ` + listed + `]}`,
 		})
-		why := ""
+		var why []string
 		for _, disk := range slices.Concat(facts.Small, facts.Unnamed) {
 			if len(facts.Small) > 0 || disk.USB {
-				why += disk.Why
+				why = append(why, disk.Why)
 			}
 		}
-		if why != want || len(facts.Disks) != 0 {
+		if strings.Join(why, "") != want || len(facts.Disks) != 0 {
 			t.Errorf("of %s, Read() says %q, want %q", listed, why, want)
 		}
 	}

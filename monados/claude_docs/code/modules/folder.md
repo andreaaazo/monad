@@ -21,10 +21,10 @@ in; `put-out.md`, how one goes out; `builds.md`, why none takes the builds of an
 | `key.nix` | the key of the device, and the agent that signs with it |
 | `look.nix` | the look: its unit, when it starts, its settings, the assertions |
 | `terminal.nix`, `terminal-test.nix` | what each new terminal says |
-| `tunnel-key.nix`, `meet.nix`, `wire.nix` | how it meets the other devices |
+| `tunnel-key.nix`, `meet.nix`, `wire.nix`, `devices.nix` | how it meets the other devices |
 | `enter.nix`, `guest.nix` | the command of the owner, and how a new device comes in |
 | `confined.nix` | what no unit may do |
-| `program/` | the program |
+| `program/` | `program.md` |
 | `tests.nix`, `scripts-test.nix` | the unit tests |
 | `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a look killed, a power cut; `folder-meet`, a stranger, a choice; `folder-let-in`, a new PC; `folder-put-out`, a lost one; `folder-carry`, a server |
 

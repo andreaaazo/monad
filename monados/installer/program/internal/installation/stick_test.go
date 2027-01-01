@@ -36,7 +36,9 @@ func TestInstallNeverOffersTheStickOfTheISOByItsLabel(t *testing.T) {
 		tried.replace("lsblk", `"model": "Plain"`, `"model": "Plain", "label": "the ISO"`)
 	})
 	if tried.failure != nil || tried.says("Plain") {
-		t.Errorf("Install() = %v, and offers the stick of the ISO: %q", tried.failure, tried.human.said)
+		t.Errorf(
+			"Install() = %v, and offers the stick of the ISO: %q", tried.failure, tried.human.said,
+		)
 	}
 }
 
@@ -69,14 +71,16 @@ func TestInstallLeavesAloneAStickThatIsTooSmall(t *testing.T) {
 		t.Errorf("Install() = %v, and offers %q", tried.failure, tried.human.offered)
 	}
 	tried.checkSaid(t, []string{
-		"Left out:\n  Plain, 900 MB, on USB, usb-Plain-0:0\n     it is too small: use one of 2 GB or" +
-			" more\nSanDisk",
+		"Left out:\n  Plain, 900 MB, on USB, usb-Plain-0:0\n     it is too small: use one of 2 GB" +
+			" or more\nSanDisk",
 		"  Plain, 900 MB, SSD or hard disk, on USB\n     holds now: nothing recognized\n" +
 			"  the USB stick of this ISO",
 	})
 
 	joined := serve(t, small(`, "fstype": "btrfs", "uuid": "1"`), func(tried *attempt) {
-		tried.replace("lsblk", `"fstype": "ntfs", "label": "Windows"`, `"fstype": "btrfs", "uuid": "1"`)
+		tried.replace(
+			"lsblk", `"fstype": "ntfs", "label": "Windows"`, `"fstype": "btrfs", "uuid": "1"`,
+		)
 	})
 	if !errors.Is(joined.failure, errShared) ||
 		!strings.Contains(fmt.Sprint(joined.failure), "  Plain, 900 MB, ") {
@@ -89,8 +93,8 @@ func TestInstallSaysWhichSticksItCannotOffer(t *testing.T) {
 
 	asked := ""
 	tried := serve(t, func(tried *attempt) {
-		tried.replace("lsblk", `{"blockdevices": [`, `{"blockdevices": [{"name": "sde", "type": "disk",
-			"size": 32000000000, "children": [{"mountpoints": ["/iso"]}]},`)
+		tried.replace("lsblk", `{"blockdevices": [`, `{"blockdevices": [{"name": "sde",
+			"type": "disk", "size": 32000000000, "children": [{"mountpoints": ["/iso"]}]},`)
 		for name, link := range map[string]string{
 			"sdb": "usb-Twin-0:0", "sdd": "usb-Films-0:0", "sde": "usb-Twin-0:0",
 		} {
@@ -158,7 +162,8 @@ func TestInstallOffersOnlyTheSticksThatCanBecomeTheKey(t *testing.T) {
 		t.Fatal(tried.failure)
 	}
 
-	again := "\nPlain, 16 GB, on USB, usb-Plain-0:0\nnone of these: I have plugged in another one now"
+	again := "\nPlain, 16 GB, on USB, usb-Plain-0:0\n" +
+		"none of these: I have plugged in another one now"
 	for _, offered := range []string{
 		"SanDisk Ultra, 32 GB, on USB, ata-SDB, holds partitions" + again,
 		"SanDisk New, 32 GB, on USB, ata-SDB, holds partitions" + again,
