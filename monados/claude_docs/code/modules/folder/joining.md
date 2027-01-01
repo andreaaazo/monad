@@ -69,3 +69,4 @@ they had no file. What gives way goes aside.
 - A program that holds a file open past an arrival writes in one that is gone; an editor that saves old content wins.
 - Guests that a thief lets in and out may in hours end each look, by name: put it out on each PC.
 - A device let in again under a question goes out with the answer: it says so.
+- The suite plays a few random stories. Hundreds, by hand: `MONAD_STORIES=1001-1600 go test ./internal/look -run 'NoStory|NoThief' -timeout 1h`.

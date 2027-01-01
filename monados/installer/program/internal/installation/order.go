@@ -146,7 +146,7 @@ func (todo *job) confirmCloud(ctx context.Context) error {
 		left = "NOT TOUCHED:\n" + left
 	}
 
-	question := fmt.Sprintf(lastCloudFormat, tellPlaces(todo.erased), todo.host, left)
+	question := fmt.Sprintf(lastCloudFormat, tellPlaces(todo.erased), todo.host, left+todo.hidden)
 	answer, askErr := todo.person.Text(ctx, question, func(string) error { return nil })
 	if askErr != nil {
 		return askErr
@@ -162,11 +162,10 @@ func (todo *job) findPlace(ctx context.Context) error {
 	if readErr := todo.readPlaces(ctx); readErr != nil {
 		return readErr
 	}
-	for _, link := range todo.plan.Disks {
-		disk, findErr := todo.find(link)
-		if findErr != nil {
-			return findErr
-		}
+	if chooseErr := todo.choose(todo.plan.Disks); chooseErr != nil {
+		return chooseErr
+	}
+	for _, disk := range todo.erased {
 		if disk.Size < layout.Least {
 			return fmt.Errorf(
 				"%w: %s, and it takes %s", errSmallDisk, disk, machine.Amount(layout.Least),
@@ -175,12 +174,9 @@ func (todo *job) findPlace(ctx context.Context) error {
 		if disk.Sector != sector {
 			return fmt.Errorf("%w: %s", errSector, disk)
 		}
-		todo.erased = append(todo.erased, disk)
 	}
 
-	return todo.spare(
-		todo.erased, "take the second off the server, on the page of the provider.",
-	)
+	return todo.spare(detachText, tellPlaces)
 }
 
 func tellPlaces(disks []machine.Disk) string {

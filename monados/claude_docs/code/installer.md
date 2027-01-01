@@ -138,15 +138,15 @@ What it does (`internal/installation/installation.go`); for a server, also
 3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and
    rewrites each only when something is missing or wrong.
 4. It evaluates the host. `prepare` stops here: no key, `key.pub` kept. `install` reads
-   the keys of the firmware (below).
+   the keys of the firmware (below), then what the disks share (`installation/shared.md`).
 5. It builds the system and disko's script in RAM, then checks the room on the
    main disk (`monad.disks.reservedSize`) and every file on the USB stick (`nix store
    verify`): damaged only by its words (trial).
 6. It loads the host's layout (`console.keyMap`) with `loadkeys`: a passphrase typed
    on the US one fails at first boot.
-7. It asks for the password twice, and stops unless its hash is a whole yescrypt one;
+7. It asks for the password twice, and stops unless its hash is whole yescrypt;
    only that is written, `/persist/passwords/<name>`.
-8. It reads the disks again, shows each it erases, and goes on only after the word `erase`.
+8. It reads the disks again, shows each it erases, and goes on only after `erase`.
 9. It runs disko's script, which asks for each disk's passphrase and shows its
    recovery key; checks that `/persist` is mounted, writes the password, the key and the
    boot's keys, copies the folder to `monad.nix.repository` and gives it to the person.
