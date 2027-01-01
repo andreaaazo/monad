@@ -90,7 +90,7 @@ func (look *Look) judged(ctx context.Context, seen *looked, state string) (*verd
 	if err = look.History.Export(ctx, state, copied); err == nil {
 		found.Makes, err = look.makes(ctx, copied)
 	}
-	if errors.Is(err, judge.ErrMachine) || errors.Is(err, errKey) {
+	if errors.Is(err, judge.ErrMachine) || errors.Is(err, errKey) || errors.Is(err, fs.ErrInvalid) {
 		found.Wrong, err = err.Error(), nil
 	}
 	if failed := errors.Join(err, os.RemoveAll(copied)); failed != nil {
