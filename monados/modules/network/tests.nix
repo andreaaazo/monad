@@ -41,8 +41,7 @@ in
 {
   testFollowsTwoServersThatProveWhoTheyAreWhateverTheDate = {
     expr = onEachRole (
-      { services, ... }:
-      {
+      { services, ... }: {
         inherit (services.chrony)
           enable
           enableNTS

@@ -37,11 +37,7 @@ let
 
   cloud = machine (server { inherit desk laptop; } { host = cloudHost { }; });
 
-  inherit (whole.config)
-    services
-    system
-    systemd
-    ;
+  inherit (whole.config) services system systemd;
 in
 {
   testRefusesAServerThatNamesNobody = {
