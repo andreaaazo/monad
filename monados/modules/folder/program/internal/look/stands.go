@@ -41,7 +41,8 @@ func (look *Look) stands(ctx context.Context, seen *looked) (*verdict, error) {
 	builds, err := look.Judge.Builds(ctx, look.Folder, look.Host)
 	found.Makes = map[string]string{look.Host: builds}
 	if errors.Is(err, judge.ErrMachine) {
-		found.Wrong, err = err.Error(), nil
+		found.Wrong = err.Error()
+		err = nil
 	}
 	if err != nil {
 		return nil, err
