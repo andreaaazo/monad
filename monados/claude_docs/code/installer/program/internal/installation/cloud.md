@@ -35,7 +35,7 @@ format's script, reads its order in `/run/monados-cloud/order.json`.
 
 1. `cloud-server begin`, on the PC's terminal (`ssh -t`): it finds the disk by its place, stops on sectors not of
    512 bytes, or one that stays and shares its data (`shared.md`), asks a password of 15 characters, as a
-   web console stops no guess (not at home: the user decided, 2026-12-31), shows the 64 letters and asks two groups. It
+   web console stops no guess (not at home: the user decided, 2026-12-31), shows the 64 letters and asks two. It
    finds the disk again and reads both ends. The last screen names what goes, and takes the host's name.
 2. It formats, writes the password, the key of the machine, the identity and the boot's keys. The PC reads back
    two public things: `key.pub`, which replaces that of the host only now, and the identity, which it writes with the address in
