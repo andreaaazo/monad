@@ -151,7 +151,7 @@ func (todo *job) complete(
 	asking := interview.New(
 		todo.person, todo.facts, todo.image.Release, todo.image.Folders,
 		interview.Others{
-			Hosts: todo.hostsOf, People: people,
+			People: people,
 			Real: func(ctx context.Context) ([]interview.Person, error) {
 				return todo.realPeople(ctx, people)
 			},
@@ -256,31 +256,6 @@ func (todo *job) formatAnswers(ctx context.Context, answers map[string]any) (str
 	}
 
 	return string(formatted), nil
-}
-
-func (todo *job) hostsOf(ctx context.Context, user string) ([]interview.Host, error) {
-	names, listErr := todo.listFolders(hostsFolder)
-	if listErr != nil {
-		return nil, listErr
-	}
-
-	hosts := make([]interview.Host, 0, len(names))
-	for _, name := range names {
-		host, _, readErr := todo.readFile(ctx, path.Join(hostsFolder, name, hostFile))
-		if errors.Is(readErr, fs.ErrNotExist) {
-			continue
-		}
-		if readErr != nil {
-			return nil, readErr
-		}
-
-		repository := textOf(host, "repository")
-		if repository != "" && textOf(host, userSetting) == user {
-			hosts = append(hosts, interview.Host{Name: name, Repository: repository})
-		}
-	}
-
-	return hosts, nil
 }
 
 func (todo *job) listFolders(parent string) ([]string, error) {

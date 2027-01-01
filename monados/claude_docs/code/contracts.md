@@ -24,8 +24,8 @@ which depends on `lib` only.
   (the user decided): `name`, `facter`, `placeholder`, `recipient`, `stateVersion`,
   `timeZone` and `role`. Every option has a description, and the submodule is closed: a host file that
   sets anything else fails ("The option `monad.host.desktop' does not exist", a test).
-- `user` and `repository`, which every host has too, come from `roles/host.nix`: their types
-  are those of slices, which this layer may not read (ADR 0193).
+- `user`, which every host has too, comes from `roles/host.nix`: its type is the one of a slice, which this
+  layer may not read (ADR 0193).
 - The disks, whose form differs, and every other choice of one role are its settings
   (`claude_docs/code/roles.md`; the user decided for the disks).
 - There is no `system`: the facter module of NixOS sets `nixpkgs.hostPlatform` with
