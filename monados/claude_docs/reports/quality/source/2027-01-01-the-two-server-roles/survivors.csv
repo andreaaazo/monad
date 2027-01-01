@@ -1,0 +1,125 @@
+area,id,role,where,fault,promise,closed_by,sure
+capacity,P01,server,modules/boot/keys.nix:34,sbctl in the PATH of a workstation alone,"who owns the server reads Secure Boot and takes the keys out (installer/README.md, After step 4, Take the Keys)",#679,read
+capacity,P02,server,modules/headless/devices.nix,environment.corePackages written by hand without diffutils: no cmp,"take the keys out of the firmware (installer/README.md, step 2)",#679,read
+capacity,P04,both,modules/headless/devices.nix,"system.fsPackages without dosfstools: systemd-fsck says that fsck.vfat does not exist, and goes on",the start partition is checked after a cut (modules/disks/shared.nix),#679,read
+capacity,P08,ISO,installer/iso/session.nix,programs.nano.enable = false,write the new name of a disk (installer/README.md:595),#679,read
+capacity,P09,ISO,installer/iso/session.nix,corePackages without less,"read the steps on the stick (installer/iso/program.nix:84, the screen of a PC without its disk)",#679,read
+capacity,P20,workstation,modules/bluetooth/adapter.nix,hardware.bluetooth.enable out,"Bluetooth, with pairings that stay (modules/bluetooth/options.nix:7)",#679,read
+capacity,P21,workstation,"any hardening, here modules/desktop/extras.nix","security.protectKernelImage = true: nohibernate, which claude_docs/code/core.md:38 says is left out",hibernation (modules/disks/options.nix:284),#679,read
+capacity,P23,workstation,modules/home/git.nix,"package = null, since monad-folder has its own git","git log, git restore (installer/README.md:86-88)",#679,read
+capacity,P25,both,nixpkgs nh.nix:97,nix out of the path of nh-clean.service,the store is cleaned each week,#609,read
+capacity,P26,workstation,modules/boot/splash.nix,plymouth.enable out,a splash before the passphrase,open,read
+capacity,P27,workstation,programs.hyprland of NixOS,"the portal does not start, or has no ScreenCast",share the screen (claude_docs/code/modules/desktop.md:31),#664,read
+capacity,P28,workstation,modules/home/options.nix:8,nh os rollback fails on a workstation,go back from a desktop that does not start,open,read
+capacity,P29,workstation,NixOS default,programs.nano.enable = false: no editor at all,write the new name of the data disk in host.nix (installer/README.md:580-582),open,read
+capacity,P30,server,registry of nixpkgs,fio comes from the network,measure the disks on the day (installer/README.md:283),open,read
+cloud,C14,cloud,modules/disks/virtual.nix:118,"services.qemuGuest on, as the images of the providers have it: root for the panel",C6: nothing set in the panel has effect,#631,run
+cloud,C16,both,modules/disks/virtual.nix:62,"usbhid and hid_generic out of the first stage, to make it smaller","C8, H3: the passphrase is typed on the console",#631,run
+cloud,C17,both,modules/headless/devices.nix:8,"getty@tty1 and autovt@ off, as nixpkgs' profiles/headless.nix does","FAQ, README 'the console alone' : who is shut out logs in on the console",#631,run
+cloud,C18,cloud,modules/boot/server.nix:73-76,panic=10 and boot.panic_on_fail only with wayBack restart ('nothing of ours restarts the cloud'),"S12, C9, C13: a panic, or a start that fails before the unlock, restarts",#631,run
+cloud,C19,cloud,modules/boot/restarts.nix:22,monad-boot-restarts only with wayBack restart,"S12, C13: a panic of a running server restarts it",#631,run
+cloud,C20,cloud,modules/ssh/screen.nix:41,shown only when clients are wired,"S3, and installer/README.md:627 and :807: the console shows the identity",#631,run
+cloud,C22,both,modules/memory/compression.nix:16,"zram off where memory.compressed is set, as both roles do",C17: 2 GiB build an update,#636,"run (agent room, N1)"
+cloud,C23,both,installer/program/internal/installation/passphrase.go:22,"i and l left out, alike on paper: 14 letters, 243 bits",C14: 256 bits,open,read
+cloud,C32,cloud,installer/README.md:408,the step left out,"C15, C19: the steps ask a second factor first",open,read
+copies,C06,cloud,modules/disks/virtual.nix:37,"-m single (""the provider copies the disk already"")","the same, on the one disk of the cloud, whose metadata have no other copy",#631,"run (disks), read (no VM test names DUP)"
+copies,C08,server,modules/disks/server.nix:336,"alignment = 8192 (blocks of 4 MiB) on the partition of the system: disko obeys, the table of layout.json does not","the same, for the partition table",#631,"run (disks), read (vm)"
+copies,C14,server,modules/disks/start.nix:157,mdmonitor.enable = false (it wakes up to look),"the events of md are in the journal (disks/server.md, PROGRAM logger)",none: no harm today,"run (disks), read (vm)"
+damage,S2,server,modules/disks/upkeep.nix:37 (nixpkgs btrfs.nix),"Persistent of btrfs-scrub@.timer forced to false, for fewer writes at a start","R10, a server that was off on the first of the month",#631,run
+damage,S13b,server,pkgs.btrfs-progs,btrfs gives another code than 3 for a block with no copy,"the same, by the true btrfs",#661,read
+damage,S34,server,modules/disks/start.nix:86,"mdmonitor off, which wakes each minute",md says its events in the journal,none: no harm today,run
+damage,C1,cloud,modules/disks/virtual.nix:118,"nodatacow on /, for a database on a virtual disk: no checksum on the whole btrfs, its first mount decides","README: a corrupted block is never returned, R3: else an error",#631,run
+damage,C2,cloud,modules/disks/virtual.nix:37,"-m single, for fewer writes",one rotten block of the trees has a second copy,#631,run
+damage,C3,cloud,modules/disks/shared.nix:105 by virtual.nix:37,--csum dropped for the cloud: crc32c,checksums by xxhash,#631,run
+encryption,E01,cloud,modules/disks/virtual.nix:107,"extraFormatArgs + ""--key-size 256"": AES-128","only the passphrase opens the disk, AES-XTS of 512 bits as at home (cloud spec C7, disks.md ""luks"")",#631,run
+encryption,E02,cloud,modules/disks/virtual.nix:107,"extraOpenArgs = [ ""--allow-discards"" ]: disko opens with --persistent, so the flag stays in the header for good","a copy of the disk does not tell which space was freed (C18, K8, README.md:125)",#631,run
+encryption,E04,cloud,modules/disks/virtual.nix:70,"boot.initrd.systemd.contents.""/etc/cryptsetup-keys.d/system.key"", which systemd-cryptsetup tries by itself",no key in the start (C7),open,run
+encryption,E05,cloud,modules/memory/compression.nix:15,zramSwap.writebackDevice on a partition outside LUKS,"memory never reaches the disk in clear (README.md ""ZRAM Swap"", C7)",#636,run
+encryption,E06,server,modules/memory/compression.nix:13,swapDevices = a partition outside LUKS,"a disk taken out reads as noise (README.md ""Server disks"")",#636,run
+installer,G01,server,installer/program/internal/installation/stick.go:67,a chosen disk is known by its first name alone,never a chosen disk as the stick (H5),#656 and #671,run
+installer,R1,server,installer/program/internal/installation/repair.go:272,a disk of the host is known by its first name alone,"a right host is repaired, and a wrong one named (H13)",#656 and #671,run
+installer,NC3,cloud,roles/cloud.nix:36 (base.nix:20),part.fields null in the cloud: name and e-mail of the person in /etc/monad,"the server holds only what its host declares (S13, C7)",#636,run
+installer,G02,server,installer/program/internal/installation/prepare.go:306,the label of the ISO is no longer given to machine.Read,never the stick of the ISO (H5),#656 and #671,run
+installer,G11,server,installer/program/internal/installation/open.go:179,the screen is cleared only once the passphrase opened,the passphrase does not stay on the screen,#656 and #671,run
+installer,A24,server,installer/program/internal/installation/opened.go:150,an open disk with no name of its own is not seen,nothing opens while another holds the disks,#656 and #671,run
+installer,E2,server,installer/program/internal/installation/installation.go:260,"the ends of the disks read after the word erase, still before a write",a fact is refused before the question (H4),none: no harm today,run
+installer,S1,server,installer/program/internal/installation/shared.go:41,the disks taken in the order of the names of Nix: wrong from the 11th,"each disk in its place, 12 disks too",none: no harm today,run
+installer,NC1,cloud,roles/cloud.nix:39 (base.nix:8),choice null in the cloud,base of both roles,#636,run
+installer,NC2,cloud,roles/cloud.nix:42 (base.nix:11),startNotes null in the cloud,base of both roles,#636,run
+installer,R30,server,installer/program/internal/installation/installation.go:319,closeDisk with the cancelled context,Ctrl+C in a repair closes the disks,#656 and #671,peer G24
+installer,R31,server,installer/program/internal/installation/install.go:500,written.Sync() left out,a cut leaves the old password or the new (ADR 0156),open,peer G9
+persistence,P08,cloud,modules/network/time.nix:13,/var/lib/chrony kept with clients = wired alone: the drift and the NTS cookies of the cloud are lost at each restart,S6 (cloud spec: S1 to S14 hold here too): the kept paths are a list,#686,run
+persistence,P09,cloud,modules/boot/restarts.nix:19,/var/lib/monad-boot kept with wayBack = restart alone,"ADR 0137 and shut-out: what failed before a version, and how many starts a panic ended, outlive a restart",#686,run
+persistence,P15,server,modules/disks/server.nix:246,"`commit=300` on @root, @nix, @persist of the home server, fewer wakeups",the system mounts as measured (30 s of btrfs at most unsynced),#631,run
+persistence,P24,both,roles/base.nix:20,"part.fields = null, one line less",ADR 0195: on a server only the sshKeys of the person,#636,run
+persistence,P26,both,modules/health/login.nix:26,a unit with StateDirectory = monad-health and no kept path,"the state of each service outlives the restart (persistence.md: ""a slice adds its own"")",#686,run
+persistence,P29,both,modules/disks/root.nix:28,"boot.tmp.useTmpfs = true, fewer writes","`/tmp` is on the disk (user decided, disks.md:104)",#631,run
+roles,R2,both,core/profiles.nix:11,userborn.importLegacyState = false left out,no import of the accounts of old Perl,none: no harm today,run
+roles,R6,both,core/identity.nix:19-27,the check time-zone-exists left out,a time zone that does not exist is refused,open,run
+roles,N1,both,nixpkgs boot.initrd.systemd.emergencyAccess (false),true,"no shell for who did not log in (S12, G3)",#631,run
+roles,N2,both,"nixpkgs boot.kernel.sysctl, kernel config","kptr_restrict, dmesg_restrict, ptrace_scope, unprivileged BPF at 0",the kernel hides its pointers and its log (core.md),#702 (not in main),run
+roles,N3,both,boot.kernelParams,mitigations=off,the guards of the processor stay on,#631,run
+roles,N4,both,nixpkgs zramSwap.algorithm (zstd),lzo-rle,idle memory compressed to a third; the cloud builds in 2 GiB (C17),#631,run
+roles,N8,both,"nixpkgs nix.settings.require-sigs, sandbox (true)",false,what the cache sends is signed,#631,run
+roles,N12,server,nixpkgs networking.enableIPv6 (true),false in roles/server.nix,"reached by IPv6 (S1, H12)",open,run
+roles,N13,both,nixpkgs services.openssh.enableRecommendedAlgorithms (true),false,"post-quantum exchange first (server.md, why no list of algorithms is ours)",none: no harm today,inferred
+roles,N14,server,nixpkgs kernel: CPU_FREQ_DEFAULT_GOV_SCHEDUTIL,"a kernel with the governor performance, as linuxPackages_xanmod",at rest nothing of the kernel holds the processor up (S17),#631,inferred
+roles,Q2,cloud,roles/cloud.nix,one path more in monad.persistence.directories,"one list of kept paths (S6, any server)",#686,run
+roles,Q3,cloud,roles/cloud.nix,console.enable and services.getty.enable = false: nobody at its screen,"the screen asks who enters (H6; C8, C10)",#631,run
+roles,Q7,both,boot.kernel.sysctl,"vm.dirty_writeback_centisecs and dirty_expire_centisecs = 6000, for fewer wakeups",what a power cut loses,open,run
+roles,Q9,both,nixpkgs systemd-tmpfiles-clean.timer,"off, for fewer wakeups",a server does not fill /tmp,open,run
+roles,X2,both,contracts/host/default.nix:62,filtered.unknown == [ ] left out,a field nobody judged is refused (ADR 0107),none: no harm today,run
+room,room01,both,modules/nix/cleanup.nix:26,--keep-since 14d becomes 0h,"the cleanup keeps the versions and links of the last 14 days (claude_docs/code/modules/nix.md, How it works)",#654,"run N1 (61 tests), W (79)"
+room,room02,both,modules/nix/cleanup.nix:24-27,"dates = yearly, for fewer wakeups","the store is emptied once a week, or at the next boot (nix.md)",#654,"run N1, W"
+room,room03,both,modules/nix/cleanup.nix:22,"buildLogRetention dropped, so never deleted",logs of the builds older than 14 days go (nix.md),#654,"run N1, W"
+room,room08,both,modules/memory/compression.nix:16,"zram off when compressed is set, as both servers do","idle memory is compressed in the RAM where there is no swap (modules/memory.md, ADR 0019)",#636,"run N1, W"
+room,room23,cloud,installer/memory/hardware.nix:5,90 MiB more of programs,the system in memory leaves a 2 GB server room to format (installer/memory.md: 480 MiB free at the least),open,"read, the margin measured"
+room,room24,both,any slice: environment.systemPackages,a program of a few MiB,"S6: one program more is red, by a list","open: the names of the programs, after the cuts","run N1, W, margins measured"
+room,room25,both,any slice,a package of 30 MiB with its own name in the closure,"S6, as above",#608,run (python)
+room,room26,both,any slice: systemd.timers,a timer each minute,"nothing it does not use (README), and S18 for the rest",#686,"run N1, W"
+room,room28,cloud,modules/disks/virtual.nix,"the same, in a file of the cloud alone, on loopback","S6, S5",#686,"run W (79 tests), read for the groups roles and disks, and red by the new test"
+room,room29,both,any slice: systemd.services,a daemon with no socket unit that listens on loopback or a Unix socket,"S6, S5",#686,"run N1, W (the service, what it listens on, read)"
+room,room31,both,nixpkgs brings units of systemd itself,"21 sockets start today, as importd, machined, bootctl, factory-reset, and the list names 6",S6,#686,read in the built systems
+room,room34,cloud,roles/cloud.nix,"the same, in the cloud alone","S6, S13",#686,"run N1, W"
+room,room36,cloud,any slice,100 MiB more,the same (S18 is of the cloud too),the benchmark of each role at rest,read
+room,room37,both,nixpkgs or a default of NixOS that both machines take,100 MiB more on the plain machine too,"less memory, the aim of the work",the benchmark of each role at rest,read
+room,room39,cloud,modules/persistence or core,"/tmp in RAM, by useTmpfs",nothing is stopped for lack of memory (C17),#631,"run W, read for the groups roles and disks: no test names /tmp"
+room,room40,server,modules/disks/program/internal/sets/opening.go:76,"Bavail becomes Bfree, or the room 1<<30 changes",an old disk is read only with 1 GiB of the system free (options.nix:211),open,read
+room,room41,both,roles/benchmark/measures.py:190,the raise dropped,what the benchmark at rest finds past a limit stops the run,#605 (not in main),read
+ssh,F01,server,modules/network/dns.nix:20,"DNSOverTLS only where the Internet answers (off on the wired server, 'saves 47 ms a name')",DNS over TLS always (modules/network.md; roles/server.nix cost row; user),#636,run
+ssh,F02,server,modules/network/time.nix:29,"minsources 1 on the wired server (fewer servers asked, fewer wakeups)",one operator alone never moves the clock (ADR 0207),#636,run
+ssh,F03,both,modules/ssh/login.nix:24,sshd after and requires network-online.target,"SSH answers after a restart with the router or the cable late (clients.md 'no router'; H3, S12)",#636,run
+ssh,F04,both,modules/ssh/login.nix:27,LoginGraceTime 10 (frees the slots sooner): who types the passphrase of the key is cut,S1: the owner enters with one of their keys,#636,run
+ssh,F05,both,modules/ssh/login.nix:27,MaxAuthTries 2: an agent with two other keys first is refused,S1: one of their keys enters,#636,"run unit, VM inferred"
+ssh,F06,server,modules/network/addresses.nix:27-28,SendHostname dropped for DHCPv4 and DHCPv6,"the cable does not send the host name (modules/network.md, 'Nor does the cable')",#654,run
+start,S01,both,modules/boot/seal.sh:489,the sync of a slot's files before its menu is signed left out,"a switch says ""written for good"" only once the version is on the disk (seal.sh usage, boot.md ""each synced"")",#633,run
+start,S02,server,modules/boot/seal.sh:446,the sync after a copied slot takes its name left out,a disk back in line keeps what it took (ADR 0095),#633,run
+start,S03,both,"modules/boot/seal.sh:443,464",the sync after the signature of an old slot goes left out,"no signed set loses its signature half erased (boot.md ""a file is written beside and renamed"")",none: no harm today,run
+start,S04,both,"modules/boot/seal.sh:578,590,602,606",the syncs after a rename of the image step left out,the GRUB of a switch is on the disk when it ends,none: no harm today,run
+start,S05,server,modules/boot/mirror.sh:393,the sync after monados/turn takes its name left out,"a start by hand lasts one start, the half that went on goes on (ADR 0144)",#633,run
+start,S06,server,modules/boot/mirror.sh:502,the sync of the floor left out,a retired version never starts again (retire.md),#633,run
+start,S15,server,modules/boot/grub/server.cfg:114-118,"the loop on $slots left out, ""the while below tries them all""",GRUB goes on by itself to the version before of the same half (turn.md),open,read
+start,S16,both,modules/boot/grub/server.cfg:129,the last exit left out,GRUB never starts a kernel with no initrd (turn.md),open,read
+start,P01,both,modules/boot/server.nix:51,"StandardOutput = ""kmsg"" left out","a stopped start says why on the screen (ADR 0112, server.md ""says what is missing"")",#631,run
+start,D01,both,modules/headless/devices.nix,"systemd.settings.Manager.DefaultDeviceTimeoutSec = ""15s""","the data of slow disks mount, 90 s for each device (server.nix:198 reckons with it)",#631,run
+start,D02,server,modules/headless/devices.nix,"boot.consoleLogLevel = mkDefault 3: the kernel prints only below 3, the start writes at 3","after 5 s the screen names the disk it waits for, ""Leave the server on"" (ADR 0124, mute.md)",#631,run
+start,D03,both,modules/headless/devices.nix,usbhid and hid_generic taken out of the initrd,"without the stick, or in the cloud, the passphrase is typed (H3, C8)",#631,run
+start,D04,both,modules/headless/devices.nix,noCheck = true on the start partitions,after a power cut the start partition is checked (not written down),#631,run
+start,D05,both,modules/disks/root.nix:57,mv --exchange replaced by two renames,"there is always a root, whenever the power goes (disks.md ""swaps it, so there is always a root"")",#631,run
+start,D06,cloud,modules/disks/initrd.nix:6,left out of the cloud,a disk keeps its cipher: Adiantum in every initrd (disks.md),#631,run
+start,D13,server,modules/ssh/screen.nix:51,sshd with RequiresMountsFor = the fast data,SSH answers with a dead data mount and a failed service (S12),#631,run
+start,H05,server,internal/sets/start.go doubt,machine.out left out,the same,none: no harm today,run
+start,H06,server,internal/sets/start.go until,"with the clock late, the disks not yet written down are not named",a restart waits for each reason it has (start.md),open,run
+wayback,W01,both,"modules/boot/program/cmd/monad-guard/guard.go:26,28","interval 20 s, brisk held at 100 ms (fewer wakeups)","the guard sees what runs each second, and each 100 ms in a switch (guard.md, The rule; S8)",#633,run
+wayback,W02,both,modules/boot/program/cmd/monad-guard/main.go:38,oom_score_adj 0,memory that runs out spares the guard and its switch (guard.md; way-back.md),#708 (not in main),read
+wayback,W03,both,modules/boot/program/cmd/monad-guard/main.go:191,"sync waited for, not in the background",forced restart when systemd does not (option minutes/wayBack; guard.md),open,run
+wayback,W04,both,modules/boot/program/cmd/monad-guard/main.go:73,become returns the error: the kernel panics,when the copy does not start the server does (guard.md),open,run
+wayback,W06,both,modules/boot/program/cmd/monad-boot/sessions.go:35,"timeout of systemctl, loginctl, busctl 1 s",a busy server can still confirm (S8),#633,run
+wayback,W08,both,roles/base.nix:8,the role passes minutes = 60,"10 minutes (S8; README 380, 381)",#636,run
+wayback,W10,both,modules/nix/cleanup.nix:25,dates = monthly,each week (option nix.enable),#654,run
+wayback,W11,both,modules/nix/cleanup.nix:26,--keep-since 1h,versions of the last 14 days stay (nix.md),#654,run
+wayback,W12,cloud,modules/boot/server.nix:80,RuntimeWatchdogSec = 30s,no timer of ours restarts it (C13),#636,run
+wayback,W28,both,modules/boot/mirror.sh:442,30 s,a write waits 5 minutes for a start that aligns (guard.md),open,read
+wayback,W29,both,modules/boot/seal.sh:528,last sync dropped,a cut leaves no half trial,open,inferred
+wayback,W30,both,modules/boot/grub/server.cfg:203-205,not read back,a disk that does not take tried=1 starts no trial (ADR 0147),#708 (not in main),read
+wayback,W31,both,modules/boot/grub/server.cfg:199,over dropped,"ended on one disk, it never starts from another (ADR 0096, 0147)",#708 (not in main),read

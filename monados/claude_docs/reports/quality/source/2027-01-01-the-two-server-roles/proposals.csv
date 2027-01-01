@@ -1,0 +1,16 @@
+proposal,option,faults caught (40),time to feedback (15),determinism (15),upkeep (10),essential only (10),effort (10),total of 300,evidence
+1 the cloud on a cloud machine,the unit tests of proposal 2 alone,1,3,3,2,3,3,210,"they hold five of the eight faults of the trial by their words, and none of four promises: sudo or key broken, a service with its port, a dead mount, a panic"
+1 the cloud on a cloud machine,steps in the jobs of today alone,2,1,2,3,3,2,205,"all eight faults are seen; update-cloud would take the four promises in 18 minutes, past the 15 of ADR 0140"
+1 the cloud on a cloud machine,"**those steps, and a job for the four promises**",3,1,2,2,3,1,225,test/promises-of-the-cloud and test/faults-of-the-cloud
+2 what the roles share on each,as it is,0,3,3,3,3,3,180,survivors.csv: 66 rows
+2 what the roles share on each,**each fact on each role**,3,3,3,2,3,2,280,365 tests green on the joined tree
+2 what the roles share on each,one machine of each role,2,1,1,2,2,1,160,8 minutes each; test:host sees neither a slower clock nor a smaller wait
+3 two checks before a merge,"as it is, each branch up to date (the rule in force; lifted for windows by the user)",3,0,2,3,3,3,240,"seven of nine breaks, at 38 minutes a merge: lifted, it sees none"
+3 two checks before a merge,"**types of each driver and words waited for, beside it**",3,2,3,3,3,2,275,"three of nine in 6 s, with the gate off too; one false alarm in 547 commits"
+3 two checks before a merge,one run of CI on the sum of the works of a window,3,1,2,3,3,2,245,"the same seven of nine with one run: taken by the manager as its way of working, no code"
+4 what one program writes read by the other,as it is,0,3,3,3,3,3,180,each side types its own copy; a renamed key shows only in a machine
+4 what one program writes read by the other,**the layout of Nix read whole in the test of the program**,3,3,3,3,3,2,290,"the program itself goes on ignoring a new field, as its design wants"
+4 what one program writes read by the other,a schema of both,2,3,3,1,1,1,200,"one more file to keep, and no proof that either side follows it"
+5 a server's tests without the workstation,as it is,3,1,3,3,1,3,250,installer-repair last in 14 of 14 pull requests
+5 a server's tests without the workstation,**the closure of a server alone**,3,2,3,3,3,2,275,not measured yet
+5 a server's tests without the workstation,a disk image made once for all,2,3,1,1,2,1,180,a file between two jobs; gives back 4.6 minutes at most

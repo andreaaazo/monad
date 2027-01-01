@@ -1,0 +1,131 @@
+id,promise,role,test file:line,level,verdict (held|partly|missing),why
+S1a,The person of the host enters by one of their keys from another machine and administers with their password,home,modules/ssh/vm-test/steps.py:372; modules/boot/vm-test/wide.py:43,vm,held,"sudo id -u = 0 over SSH from a client; wide.py on the whole role, two networks"
+S1b,same,cloud,modules/ssh/vm-test/steps.py:575; installer/vm-test/cloud.py:371,vm,held,"ssh slice in its cloud specialisation, then the machine installed by the README, with sudo"
+S1c,"Refused: any password, root, another person, another key, a key put in the home",both,modules/ssh/vm-test/steps.py:390; modules/ssh/vm-test/steps.py:395; installer/vm-test/cloud.py:379,vm,held,the server offers publickey alone; :576 repeats it in the cloud specialisation; the home role itself is read only by installer server.py:633
+S2,"A host that names nobody, or a person with no key, is an error that names it",both,modules/ssh/tests.nix:47; :56; :61; :69,unit,held,"by the message; on serverHost alone, the cloud goes by the same slice"
+S3a,The identity shown at the first connection is the one given at the installation,home,installer/vm-test/server.py:265,vm,held,the fingerprint printed by the installer is on the screen of the installed server
+S3b,same,cloud,installer/vm-test/cloud.py:351,vm,held,
+S3c,Restarts and updates keep it; a missing one is never remade alone,both,modules/ssh/vm-test/steps.py:186; modules/ssh/vm-test/steps.py:162; modules/ssh/vm-test/steps.py:168; modules/boot/vm-test/remote.py:438,vm,held,BatchMode ssh after an update fails on another identity
+S4a,"Wrong attempts, or held connections, from one address: the owner enters from another, 8 of 8",home,modules/ssh/vm-test/steps.py:432 (TRIES=8 at :26),vm,held,both floods at :438 and :447
+S4b,same,cloud,modules/ssh/vm-test/steps.py:432 by :461,vm,partly,"only the held connections are flooded in the cloud specialisation; the flood of WRONG ATTEMPTS runs at home alone, where PerSourcePenalties counts by address and not by /48 (modules/ssh/limits.nix)"
+S4c,The cloud counts IPv6 by /64,cloud,modules/ssh/tests.nix:147,unit,held,"changed: /48 since 6f75351f, which no ADR says; the crowd of 8 networks of one /48 at machines.nix is the VM proof"
+S5a,"One port answers from the network, and SSH listens nowhere else; IPv4 and IPv6",both,modules/ssh/vm-test/steps.py:405; modules/ssh/vm-test/steps.py:406; modules/ssh/vm-test/steps.py:412; core/vm-test/steps.py:247,vm,held,"ss for TCP and UDP, nmap of every TCP port; the second on r2d2 and lando. No look at vsock: unit modules/ssh/tests.nix:240"
+S6a,"No Wi-Fi, Bluetooth, sound, splash or desktop",both,modules/network/tests.nix:284; modules/headless/tests.nix:46; modules/boot/tests.nix:45; roles/tests.nix:231,unit,held,on serverHost; the cloud by the list of slices at roles/tests.nix:310
+S6b,"A list holds its size: 1500 MiB at home, 950 in the cloud",both,tests/sizes.py:62 (host job),vm,held,"changed: 981 and 757 MiB kept in tests/sizes.json, +5%. No assertion knows 1500 and 950: whoever writes a heavier entry passes them"
+S6c,"A list holds its sockets and its kept paths, and one more fails",home,roles/tests.nix:484; roles/tests.nix:505,unit,held,
+S6d,same,cloud,-,-,missing,both lists read the server at home alone; a socket or a kept folder that only roles/cloud.nix adds passes (run: gaps)
+S6e,A list holds its programs with raised privileges,both,modules/users/tests.nix:135,unit,held,"all three roles, each attribute"
+S6f,Its host is asked nothing about them,both,roles/tests.nix:188,unit,held,
+S7a,"The owner names a version from the PC, the PC evaluates, the server builds and runs it, also after a restart",home,modules/boot/vm-test/remote.py:152; modules/boot/vm-test/remote.py:171; modules/boot/vm-test/remote.py:177,vm,held,typed from README.md; changed: the lock of the folder is the version (ADR 0225)
+S7b,same,cloud,installer/vm-test/cloud.py:459; :501,vm,held,by UEFI and by BIOS
+S7c,The PC lost: the server evaluates alone by the written way,home,modules/boot/vm-test/remote.py:350; modules/boot/vm-test/remote.py:361,vm,held,"changed: from /etc/monad (ADR 0195), nixpkgs from the archive (ADR 0171)"
+S7d,same,cloud,-,-,missing,"pc_lost runs on the server at home alone; the same commands, but a build and an evaluation in 2 GiB were never tried together"
+S8a,"Home: not confirmed, the version before is back alone, and the owner enters",home,modules/boot/vm-test/shut-out.py:212 to steps.py goes_back; :213,vm,held,"network, key and sudo broken, each in turn"
+S8b,Within 10 minutes,both,modules/boot/tests.nix:392,unit,partly,"the default of the option alone: neither roles/tests.nix:209 nor :288 reads the minutes, so a role that sets 2 passes; the VMs run with 1 and 5"
+S8c,Two yes: a restart before the second starts the version before,home,modules/boot/vm-test/shut-out.py:154; :160; :116; :132,vm,held,"power cut before each yes, a dead disk, a panic, a start that stops"
+S8d,Confirmed only by an administrator over a new connection from another machine,both,modules/boot/vm-test/shut-out.py:40; modules/boot/program/cmd/monad-boot/main_test.go:159,vm+unit,held,
+S8e,"Cloud: back with no restart, minutes from the unlock",cloud,modules/boot/vm-test/cloud.py:82; modules/boot/vm-test/cloud.py:78; modules/boot/vm-test/cloud.py:179,vm,held,"waits minutes+20 s locked, then the trial still runs"
+S8f,"Cloud faults: sudo broken, the key lost",cloud,-,-,partly,only the cable and a hanging switch are broken in the cloud; key and sudo at home alone
+S8g,"The journal says that it went back, and why",both,modules/boot/vm-test/steps.py goes_back journal --grep; modules/boot/vm-test/cloud.py:68,vm,held,
+S9a,"A service with state, a secret and a port survives a restart; removed, its port is closed",home,modules/boot/vm-test/wide.py:72; modules/boot/vm-test/wide.py:81,vm,held,"the secret first, then a line for each visit"
+S9b,"same (also the role description: a service opens its own port, its data in data.fast)",cloud,-,-,missing,no test turns a service on in the cloud; the path of its data is compared at modules/disks/tests/workstation.nix:471
+S10,"A placeholder starts in CI, the installer refuses it before it asks; no real one in the repo",both,installer/program/internal/installation/host_test.go:51; tests/invented.nix:57,unit,held,r2d2 and lando start in core/vm-test; changed by ADR 0194
+S11,Lid closed or sleep key: it answers,both,modules/ssh/vm-test/steps.py:474; :476; :478,vm,held,SSH is used again after it
+S12a,"A disk or a service that fails at the start holds nothing, and the owner enters",home,modules/boot/vm-test/parts.py:69; modules/boot/vm-test/parts.py:87,vm,held,"the same version, with both faults, is then entered by SSH"
+S12b,same,cloud,-,-,missing,only the home machine has the two faults
+S12c,"A panic, or a start that fails before the unlock, restarts; a wrong passphrase never does",home,modules/boot/vm-test/parts.py:61; modules/boot/vm-test/parts.py:133; modules/boot/vm-test/parts.py:43,vm,held,"changed: until the disks are open, and three in a row (ADR 0112, 0137)"
+S12d,"same; C13: one that a fault stopped restarts, then waits as C8",cloud,core/vm-test/steps.py:215 for the wrong passphrases,vm,partly,"no cloud machine panics, nor fails before the unlock: that it comes back to the question is seen by nobody (modules/boot/tests.nix:274 and :312 read the server at home)"
+S13a,"Just installed: no folder of another host, no secret not its own, the store included",home,installer/vm-test/server.py:195; scripts/test_folder.py:654,vm+unit,held,the store by the closure of a server of a folder
+S13b,"Once updated, and with the PC lost",both,modules/boot/vm-test/remote.py:182; installer/vm-test/cloud.py:469; modules/boot/vm-test/remote.py:363,vm,held,changed: the last step of ADR 0195
+S14a,The journal survives a restart,both,modules/ssh/vm-test/steps.py:182; modules/boot/vm-test/cloud.py:108,vm,held,
+S14b,At most 90 days,both,modules/ssh/vm-test/steps.py:546,vm,held,"the line of 90 days before is gone, the one a week later stays"
+S14c,At most 1 GiB,both,modules/journal/tests.nix:22,unit,held,the setting SystemMaxUse alone; no VM fills it
+M1,Owner in within 2 minutes of an unattended restart; 3 with a disk out (success metrics),home,-,-,missing,"core/vm-test/steps.py:335 tries 60 times of up to 5 s each: a start of five minutes is green; the others wait BOOT, 5 minutes"
+H1a,Any one disk out: it starts,home,modules/boot/vm-test/server.py:132; :202,vm,held,"each of two disks, UEFI with Secure Boot, and by BIOS at :565"
+H1b,and S1 holds,home,installer/vm-test/server.py:391; installer/vm-test/server.py:711,vm,held,SSH with either disk out
+H1c,A disk that replaced another can begin the start,home,modules/boot/vm-test/server.py:226,vm,held,
+H2,"One disk dead, an update: every living disk starts it, and the one left out is named",home,modules/boot/vm-test/server.py:106; modules/boot/vm-test/server.py:175; modules/boot/seal-test/mirror.nix:71,vm+unit,held,two disks; that each of three takes it is at mirror.nix:87
+H3a,"Nobody there, the power comes back: S1 holds and the data are mounted",home,core/vm-test/steps.py:457; modules/boot/vm-test/wide.py:56,vm,held,"after echo b; wide after an ordered restart, 8 disks"
+H3b,Without the stick: after four wrong passphrases the right one opens,home,modules/boot/vm-test/parts.py:43,vm,held,"four wrong, the fifth opens"
+H4a,"Disks of any count and kind, no network: it installs",home,installer/vm-test/server.py:361; installer/vm-test/least.py:90; installer/program/shapes-test.nix; installer/program/internal/layout/layout_test.go:27,vm+unit,held,1 and 2 disks installed; the other shapes evaluated
+H4b,or names the fact before it erases,home,installer/program/internal/installation/server_test.go:228; :231; installer/program/internal/installation/shared_test.go:37,unit,held,
+H5,A stick the owner chooses becomes the key; that of the ISO and a chosen disk are never offered,home,installer/vm-test/server.py:139; installer/program/internal/installation/stick_test.go:41,vm+unit,held,
+H6,"Its screen shows identity, address and card",home,installer/vm-test/server.py:265; modules/ssh/vm-test/steps.py:209,vm,held,
+H7,The files of the host reach the PC by the last message,home,installer/vm-test/server.py:259; :302; :310,vm,held,"changed: the folder of the owner, no pull request (ADR 0194)"
+H8,Secure Boot on: H1 to H3,home,modules/boot/vm-test/server.py:255,vm,held,read once for boot-server and boot-each-disk; boot-parts copies the keys and never reads that it is on
+H9a,"The steps of installer/README.md, followed: S1 holds",home,installer/iso/tests.nix:541; :558; modules/boot/vm-test/remote.py:342,unit+vm,partly,"update without the PC and start again are typed from the README; the installation is not: server.py types its own commands, and the README is only searched for words"
+H10,A disk dead: who logs in reads it,home,modules/disks/vm-test/scrubbed.py:131; installer/vm-test/server.py:276,vm,held,
+H11,The firmware lost the keys: installer enroll adds them on a server,home,installer/program/internal/installation/opened_test.go:37; installer/program/internal/installation/installed_test.go:75,unit,held,"with fakes; the VM enrolls a server only where the firmware takes no key (server.py:583, the firmware was not changed)"
+H12,Who is not on its cables gets no answer,home,modules/ssh/vm-test/steps.py:254; :259; modules/network/vm-test/machines.py:54,vm,held,"IPv4 and IPv6, forged addresses too"
+H13a,"ISO, passphrase and steps: system and data open, a new key enters, the lost one does not",home,installer/vm-test/server.py:739; :633; :711,vm,held,"one disk dead; with none dead only unit, repair_test.go:42"
+H13b,and the password is set again,home,installer/program/internal/installation/repair_test.go:64,unit,partly,"the VM types the same password again and never runs sudo after the repair; the cloud does, cloud.py:655"
+S15a,No part of a machine is named by the two roles,both,roles/parts-test.nix:131,unit,held,
+S15b,Two reports give systems that differ only in the allowed,home,roles/tests.nix:358,unit,held,
+S15c,same,cloud,-,-,missing,"a cloud host is evaluated on one report; AMD or Intel, 1 card or 2, is never compared"
+S16,"A monitor, a card, Bluetooth, a webcam in the report add nothing",home,"modules/headless/tests.nix:46; roles/tests.nix:358 (laptop, virtual)",unit,held,
+S17,"Nothing holds the processor at its speed at rest, nothing caps it",home,modules/power/tests.nix:580; installer/README.md H20,unit,held,the settings; the effect is read by a person (H20)
+S18a,"At rest 1% of one core at most, and plain NixOS's plus 10%; 256 MiB beyond it on any machine",home,roles/benchmark/measures.py:155; :160; :168,bench,held,0.40% and 119 MiB today; red past 136 MiB at 2 GiB. After a merge only
+S18b,same,cloud,-,-,missing,"no benchmark and no VM reads the cloud at rest: memory and wakeups may grow, or a saving be lost, unseen; only its size on disk is held"
+S19a,No measure of the disks 10% worse than plain NixOS but those of the list,home,modules/disks/benchmark/losses.py:127; server.py:336,bench,held,per generation of processor (ADR 0153)
+S19b,nor the names and the clock,both,modules/network/benchmark/measures.py:45,bench,partly,"the name has a limit, 200 ms for a promise of 82; the time the clock takes to mend has none"
+H14a,"Out of the range it stops, and names at once every fact missing",home,installer/program/internal/interview/server_test.go:239,unit,held,"2 threads, 4 GB, 40 GB, a wired card"
+H14b,"At the least memory an update that builds what the cache lacks ends, and S1 holds meanwhile",home,modules/boot/vm-test/remote.py:152,vm,partly,"a server of 4 GiB builds an update with no cache (remote.nix:197, :249), but neither our Go programs nor the first stage, which compiles() of the cloud does, and nobody reads oom_kill or enters meanwhile"
+H15,"Two cards: any cable, moved, or two networks",home,modules/network/vm-test/machines.py:54; :65; modules/boot/vm-test/wide.py:53,vm,held,"ping for the moved cable, SSH with sudo for the two networks"
+H16,"The graphics card taken out: it starts, S1 holds",home,installer/vm-test/least.py:44,vm,held,
+H17a,"Other processor, board, disk card, network card, old report: S1, data mounted",home,modules/boot/vm-test/parts.py:78; :85; :87,vm,held,
+H17b,then with the new report deployed,home,modules/disks/tests/workstation.nix:294,unit,partly,the cipher stays for every processor; no machine deploys the new report and starts
+H18,A PC that starts by BIOS alone,home,installer/vm-test/server.py:385; :381,vm,held,"installed, and with a disk out at :391"
+H19,"Three machines at each merge: Least, Common, Wide",home,installer/vm-test/least.py:90; core/vm-test/steps.py:668; modules/boot/vm-test/wide.py:148,vm,held,Least only after the merge
+H20,"The steps that read idle, speed and watts",home,installer/steps-test.nix:94,unit,held,"the lines of the README run on a false /sys: at rest and under load, state by state, MHz and watts"
+C1,"Refused by name: what only the home has, the stick, a second disk",cloud,roles/tests.nix:325,unit,held,"the stick; a second disk by the closed submodule, not tried"
+C2a,"UEFI with virtio SCSI and DHCP, BIOS with virtio block, no serial, static IPv4 and IPv6 with a gateway outside: installed, updated",cloud,installer/vm-test/cloud.py:818; :937; :843; :459,vm,held,
+C2b,No virtual disk is taken for a spinning one,cloud,installer/vm-test/cloud.py:820; modules/disks/tests/virtual.nix:131,vm+unit,held,
+C3,"The written steps from the PC, no ISO, no stick",cloud,installer/vm-test/cloud.py:709 (commands of README); :354,vm,held,
+C4,"Less memory or disk, another architecture: stops before it writes, names it",cloud,installer/program/internal/remote/needs_test.go:43; :67,unit,held,2048 MiB less what Linux keeps; 40000 MB
+C5,"The identity of the provider's Linux, and of what takes its place, checked before anything is sent",cloud,installer/vm-test/cloud.py:129; :130; :151; installer/program/internal/remote/remote_test.go:93,vm+unit,held,
+C6,"A password, a key, a script of the panel: no effect after the restart",cloud,installer/vm-test/cloud.py:377; :380,vm,held,
+C7,"A copy of the disk, read elsewhere, shows no data, key or password",cloud,installer/vm-test/cloud.py:737; modules/disks/tests/virtual.nix:133,vm+unit,partly,"grep of the raw disk for the passwords and the passphrases alone: no file of data, no private key of the machine is looked for"
+C8,"The passphrase on the console, after four wrong ones, no limit, no port meanwhile",cloud,core/vm-test/steps.py:215; :362; roles/tests.nix:314,vm,held,"over 90 s and 4 wrong, port 22 closed for 180 s; on lando"
+C9a,In its second trial a restart starts the one before,cloud,modules/boot/vm-test/cloud.py:199,vm,held,
+C9b,"Once confirmed, the one before is picked in the menu",cloud,installer/vm-test/cloud.py:982,vm,held,by BIOS
+C9c,The menu waits 30 seconds,cloud,roles/tests.nix:311,unit,held,"the wait measured is that of the home machine, server.py:177"
+C10,"From another Linux, by the steps: a new key enters, the lost one no more",cloud,installer/vm-test/cloud.py:654; :663; :657,vm,held,nh os rollback refused too
+C11,"At each merge, two machines and a false panel show all of it but C15 and C19",cloud,installer/vm-test/cloud.nix:171; installer/vm-test/cloud.py:702; :949,vm,held,"with update-cloud for C9 and C17; C7, C13 and S12 as their rows say"
+C19,"No real machine before its conditions, which open the steps",cloud,installer/README.md,-,-,"a yes of the user, no test can hold it"
+C12,"The address of the machine, and a disk by its number, refused",cloud,roles/tests.nix:330; :339,unit,held,
+C13,"An update, its way back or a timer never restarts a machine that works",cloud,modules/boot/vm-test/cloud.py:82,vm,partly,"the way back, by the boot id; no test refuses a timer or a setting that restarts (no list of timers; nixpkgs' autoUpgrade would pass)"
+C14a,Letters on the same key everywhere,cloud,installer/program/letters-test.nix; modules/disks/tests/virtual.nix:229,unit,held,"64 letters, before the table"
+C14b,As strong as 256 bits,cloud,installer/program/internal/installation/order_test.go:132; installer/program/internal/installation/passphrase_test.go:49,unit,held,64 of 16 letters; 9 different ones at least
+C15,The steps ask for a second factor; the passphrase is used nowhere else,cloud,installer/README.md:408,-,missing,no test reads the sentence
+C16,A disk enlarged: after a restart the space is there,cloud,installer/vm-test/cloud.py:788; :790,vm,held,"45 GB, 44 GiB seen"
+C17,"2 GiB: the update that builds what the cache lacks is killed by nothing, and S1 holds meanwhile",cloud,modules/boot/vm-test/cloud.py:136; :140; :142,vm,held,"no cache, someone enters every 2 s, oom_kill 0"
+C18,A copy does not tell which space was freed,cloud,modules/disks/tests/virtual.nix:94; :175,unit,held,the settings; no image is read after a deletion
+Q1,Installs within 30 minutes,cloud,installer/vm-test/cloud.py:306,vm,held,"UEFI, one cut included, on the cable of the test"
+Q2,"Asks the passphrase within 60 seconds, the menu included",cloud,modules/boot/vm-test/cloud.py:199 by hear,vm,held,UEFI
+R1,"Every count and kind of disk: laid out, or refused by its fact",home,installer/program/internal/layout/layout_test.go:42; installer/program/internal/layout/check_test.go:34,unit,held,"VM with 1, 2, 3 and 8"
+R2,One disk pulled under writes: no synced write lost; a new disk restores with no stop,home,modules/disks/vm-test/steps.py:331; modules/disks/vm-test/server.py:155; :158,vm,held,"200 writes, same mount"
+R3a,A block changed on one disk: right data,home,modules/disks/vm-test/server.py:80; :85; modules/disks/vm-test/steps.py:295,vm,held,
+R3b,else an error: one disk alone,both,-,-,missing,"no machine of one disk, home or cloud, reads a damaged block: that it gives an error and not the wrong bytes is assumed of btrfs and dm-integrity; checksums turned off are refused at home (modules/disks/tests/format.nix:274) and for the data of the cloud (virtual.nix:98), not for its /"
+R4,Data mounted with nobody there; a disk read elsewhere is noise,home,modules/boot/vm-test/wide.py:56; modules/disks/tests/start.nix:190,vm+unit,partly,"no image of a home server is searched for clear text, as cloud.py:737 does for the cloud's"
+R5,"A disk added while it runs joins, no loss",home,modules/disks/vm-test/grown.py:180; :183,vm,held,
+R6,"Mixed kinds: builds and services on the fastest, archives on the largest",home,modules/disks/tests/slower.nix:256; modules/disks/vm-test/partner.py:70,unit+vm,held,
+R7,"One command names the disk, the repair and the last full check, data mounted or not",home,modules/disks/vm-test/server.py:101; :203; modules/disks/vm-test/scrubbed.py:195,vm,held,
+R8,"A dead disk, a reboot: reachable, the data closed until the owner acts",home,modules/disks/vm-test/server.py:202,vm,held,
+R10,Every block read and checked each month,home,modules/disks/vm-test/scrubbed.py:189; modules/disks/tests/upkeep.nix:157; :289,vm+unit,partly,"md by its timer, compared; the period of the btrfs scrub is the default of nixpkgs and no unit test reads it: quarterly survives (run: gaps); the VM sees it only when 40 days later no quarter began"
+R11,99.9% a month,home,-,-,-,taken back by ADR 0176 until the first service
+RM1,"README Server: back alone after a power cut, from any of its disks",home,core/vm-test/steps.py:457; modules/boot/vm-test/server.py:132,vm,held,
+RM2,"README Server: all of its hardware under load, next to nothing at rest, each measured",home,roles/benchmark/measures.py:155; modules/disks/benchmark/losses.py:127,bench,held,the processor under load is read only by a person
+RM3,README Server disks: a corrupted block is never returned,home,see R3,vm,partly,R3b
+RM4,"README Cloud: from its first start one port, to the keys of the host",cloud,core/vm-test/steps.py:247; installer/vm-test/cloud.py:380,vm,held,
+RM5,README Mount Options: in the cloud no discard,cloud,modules/disks/tests/virtual.nix:94,unit,held,
+RM6,README ZRAM: no swap on the disk of a server,both,modules/memory/tests.nix:38; modules/disks/tests/upkeep.nix:517,unit,held,
+RM7,"README Update: each step and its greeting, step 5 refuses what was not tried",both,modules/boot/vm-test/remote.py:147; modules/boot/vm-test/running.py:71; installer/vm-test/cloud.py:493,vm,held,typed from the file
+RM8,README Update: the empty flake.lock comes back from the server,home,modules/boot/vm-test/remote.py:237; :243,vm,held,
+RM9,"README Update: 'file is not a database': rm ~/.cache/nix, nix-collect-garbage",both,-,-,missing,the command is in no test: a typed mistake in it stays
+RM10,"README Update: after the restart wait an hour, a version that does not work gives way",home,modules/boot/program/cmd/monad-guard/guard_test.go:81,unit,partly,the minutes and the 31 of patience are compared; that their sum stays within the hour by nobody
+RM11,README Update: the first command waits while the server deletes what a cut left,both,core/vm-test/steps.py:466,vm,held,both hosts
+RD1,"roles/server.nix: what it costs, in numbers (60, 40, 15, 20, 60, 75%, twice)",home,modules/disks/benchmark/limits.py:31,bench,partly,"the limits let more pass than the text says: programs read 55% (40 said), large read 30% (15), synced writes 75% on two generations (60), programs in 1.25 times less space (half). Nothing compares the two"
+RD2,"roles/server.nix: a name after a silence 82 ms, a clock right after 5 s",home,modules/network/benchmark/measures.py:45,bench,partly,200 ms; the clock has no limit
+RD3,roles/server.nix: about 120 MiB more at rest on eight disks,home,roles/benchmark/measures.py:168,bench,held,red past 136
+RD4,roles/server.nix: whole with disks and user alone,home,roles/tests.nix:209; :342,unit,held,
+RD5,roles/cloud.nix: whole with disk and user alone; stands still until the passphrase; no update restarts it; one port,cloud,roles/tests.nix:288; core/vm-test/steps.py:362; modules/boot/vm-test/cloud.py:82; core/vm-test/steps.py:247,unit+vm,held,
