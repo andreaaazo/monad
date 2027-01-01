@@ -13,7 +13,7 @@ The last set, `stick`, is no disk: `try.md`.
 
 ## The order
 
-- From the top: any warning on the start (`start.md`); what became of the files, for a reader who does not know mirrors;
+- From the top: under the system, a replace that did not end (`resume.md`); any warning on the start (`start.md`); what became of the files;
   what to do, or what the server does alone and until when; then the disks, one a line. A fault that has only a disk to name has no first two.
 - *In use*: a disk that works. *Set aside*: one that stays out until a person chooses, never one that comes back alone.
 - **No line says to take out a disk that another set may need**: only one whose every leg is set aside, or, once it
