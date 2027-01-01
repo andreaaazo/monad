@@ -37,7 +37,7 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
 - Wait by `hear`, `hears` in `core`: `test_slice.py` refuses the driver's method. The
   kernel cuts sentences: `core` and `installer` drop its lines; `boot` and `disks`, whose journald stamps alike
   (`test-instrumentation.nix`), read past. SeaBIOS too (`claude_docs/code/installer/vm-test/cloud-bios.md`): only
-  `installer` drops its codes. Untested: a BIOS in `boot`, a word in `get_console_log`.
+  `installer` drops its codes. `boot` hears nothing by BIOS. Untested: `get_console_log`.
 - On tty1, as `home` does (trial): `dmesg --console-off`, or the kernel writes after `login: `; settle udev and restart
   `systemd-vconsole-setup` before `loadkeys`, or a late card undoes it.
 - The driver sets `-e` and `pipefail`: a background loop ends at a failure;

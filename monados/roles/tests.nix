@@ -257,9 +257,37 @@ in
     };
   };
 
+  testLetsAStartWriteItsOwnDiskAloneAndNoneInTheCloud = {
+    expr =
+      map
+        (
+          { systemd, ... }:
+          map (name: systemd.services.${name}.serviceConfig.DeviceAllow) (
+            lib.filter (lib.hasPrefix "monad-boot-align-") (lib.attrNames systemd.services)
+          )
+        )
+        [
+          server
+          cloud
+        ];
+    expected = [
+      [
+        [
+          "block-* r"
+          "/dev/disk/by-id/nvme-a rw"
+        ]
+        [
+          "block-* r"
+          "/dev/disk/by-id/nvme-b rw"
+        ]
+      ]
+      [ [ "block-* r" ] ]
+    ];
+  };
+
   testMakesAWholeCloudServerOfItsSettings = {
     expr = {
-      inherit (cloud.monad.boot.server) bios menu partitions;
+      inherit (cloud.monad.boot.server) menu partitions;
       inherit (cloud.monad.disks) virtual;
       inherit (cloud.monad.network) clients;
       inherit (cloud.monad.ssh) keys;
@@ -276,7 +304,6 @@ in
         cloud.boot.initrd.network.enable || cloud.boot.initrd.systemd.network.enable;
     };
     expected = {
-      bios = true;
       entersTheSystem = true;
       clients = "anywhere";
       keys = keyed.sshKeys;

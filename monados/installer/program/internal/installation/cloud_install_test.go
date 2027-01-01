@@ -14,8 +14,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
 const (
@@ -141,18 +139,6 @@ func TestInstallCloudGoesNoFurtherThanAnError(t *testing.T) {
 
 		return installErr
 	})
-}
-
-func TestInstallCloudRefusesTheRoleUntilItIsInstalled(t *testing.T) {
-	t.Parallel()
-
-	fake, human, paths := onPC(t)
-	started := clouds(fake, human, paths)
-	started.image.Schema.Fields["role"] = &schema.Field{NotYet: []string{cloudRole}}
-	installErr := started.InstallCloud(t.Context(), "trial", serverAddress, &there{fake: fake})
-	if !errors.Is(installErr, errNoCloud) || fake.ran != nil || human.said != nil {
-		t.Errorf("InstallCloud() = %v, after %q", installErr, fake.ran)
-	}
 }
 
 func TestInstallCloudChangesThePublicKeyOnlyAfterTheErase(t *testing.T) {

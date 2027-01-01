@@ -115,23 +115,6 @@ in
     };
   };
 
-  testWritesTheStartByBIOSWhereItIsAskedAlone = {
-    expr =
-      let
-        hook =
-          changes: (machine (server changes)).config.boot.loader.external.installHook;
-        before = hook { };
-      in
-      map (bios: hook { monad.boot.server = { inherit bios; }; } == before) [
-        false
-        true
-      ];
-    expected = [
-      true
-      false
-    ];
-  };
-
   testAsksTheVersionThatStartedWhichOneTheDisksTake = {
     expr =
       let
@@ -245,7 +228,10 @@ in
       wantedBy = [ "boot-esp\\x2d1.mount" ];
       serviceConfig = {
         CapabilityBoundingSet = [ "CAP_LINUX_IMMUTABLE" ];
-        DeviceAllow = [ "block-* r" ];
+        DeviceAllow = [
+          "block-* r"
+          "/dev/disk/by-id/esp-1 rw"
+        ];
         DevicePolicy = "closed";
         ExecStart = "monad-boot-mirror --align /boot/esp-1";
         InaccessiblePaths = [
@@ -544,10 +530,22 @@ in
   };
 
   testGivesTheCoreParserOnlyCommandsItRuns = {
-    expr = lib.filter (line: lib.hasPrefix "#" line || lib.hasPrefix "if " line) (
-      lib.splitString "\n" (builtins.readFile ./grub/early.cfg)
-    );
-    expected = [ ];
+    expr =
+      map
+        (
+          file:
+          lib.filter (line: lib.match "(configfile|exit|set )[^;#]*" line == null) (
+            lib.splitString "\n" (lib.trim (builtins.readFile file))
+          )
+        )
+        [
+          ./bios.cfg
+          ./grub/early.cfg
+        ];
+    expected = [
+      [ ]
+      [ ]
+    ];
   };
 
   testLeavesRootOnTheDiskGRUBStartedFrom = {

@@ -68,7 +68,7 @@ in
         boot = {
           enable = true;
           server = {
-            menu = 1;
+            menu = 30;
             minutes = 1;
             partitions = config.monad.disks.startPartitions;
             wayBack = "switch";

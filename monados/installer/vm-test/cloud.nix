@@ -4,7 +4,9 @@
 
 {
   bios,
+  choose,
   cloud,
+  config,
   hostPkgs,
   inMemory,
   lib,
@@ -13,13 +15,6 @@
   ...
 }:
 let
-  opened = cloud.override {
-    schema = import ../program/schema.nix {
-      inherit lib;
-      notYet = [ "server" ];
-    };
-  };
-
   closure = import ../iso/closure.nix {
     inherit lib sources;
     inherit (reference) pkgs;
@@ -131,32 +126,41 @@ let
         genisoimage -joliet -rock -volid cidata -output "$out" *-*
       '';
 
-  alice = import ../../tests/person.nix // {
-    sshKeys.laptop = lib.removeSuffix " snakeoil" keys.snakeOilEd25519PublicKey;
-  };
+  public =
+    key:
+    lib.concatStringsSep " " (
+      lib.take 2 (lib.splitString " " (builtins.readFile (key + ".pub")))
+    );
 
   found = hostPkgs.path + "/nixos/tests/initrd-network-ssh/id_ed25519";
 
-  mended = alice // {
-    sshKeys.laptop = lib.concatStringsSep " " (
-      lib.take 2 (lib.splitString " " (builtins.readFile (found + ".pub")))
-    );
+  second = hostPkgs.path + "/nixos/tests/initrd-network-ssh/ssh_host_ed25519_key";
+
+  alice = import ../../tests/person.nix // {
+    sshKeys = {
+      laptop = lib.removeSuffix " snakeoil" keys.snakeOilEd25519PublicKey;
+      second = public second;
+    };
   };
+
+  mended = lib.recursiveUpdate alice { sshKeys.laptop = public found; };
 
   memoryOf =
     person:
     (inMemory "alice" { alice.monad.people.alice = person; })
     .config.system.build.memory;
 
-  repository = hostPkgs.runCommand "repository" { } ''
-    cp --recursive --no-preserve=mode ${
-      lib.fileset.toSource {
-        root = ../../.;
-        fileset = import ./cloud-copied.nix { inherit lib; };
-      }
-    } "$out"
-    substituteInPlace "$out/installer/program/schema.nix" \
-      --replace-fail ${lib.escapeShellArg "    \"cloud\"\n"} ""
+  repository = lib.fileset.toSource {
+    root = ../../.;
+    fileset = import ./cloud-copied.nix { inherit lib; };
+  };
+
+  hanging = hostPkgs.runCommand "hanging" { } ''
+    cp --recursive --no-preserve=mode ${repository} "$out"
+    substituteInPlace "$out/modules/boot/bios.nix" \
+      --replace-fail 'moddep.lst "$out"' 'moddep.lst "$out"
+        chmod u+w "$out/lzma_decompress.img"
+        printf "\353\376" | dd of="$out/lzma_decompress.img" conv=notrunc'
   '';
 
   person = hostPkgs.writeText "person.nix" (
@@ -165,6 +169,15 @@ let
 in
 {
   name = if bios then "cloud-bios" else "cloud-uefi";
+
+  passthru.pieces =
+    if bios then
+      {
+        cloud-bios = "by_bios(*given)";
+        cloud-mended = "mended_by_bios(*given)";
+      }
+    else
+      { cloud-uefi = "from_the_pc(*given)"; };
 
   extraPythonPackages = python: [
     (python.callPackage ../../tests/python.nix { } [
@@ -223,6 +236,7 @@ in
             mode = "0400";
             source = found;
           };
+          "found.pub".source = found + ".pub";
           owner = {
             mode = "0400";
             source = keys.snakeOilEd25519PrivateKey;
@@ -230,6 +244,10 @@ in
           panel = {
             mode = "0400";
             source = keys.snakeOilPrivateKey;
+          };
+          second = {
+            mode = "0400";
+            source = second;
           };
           typed.source = ../../tests/typed.exp;
         };
@@ -295,16 +313,18 @@ in
       users.users.owner.isNormalUser = true;
 
       virtualisation = {
-        additionalPaths = [
-          opened
-          person
-          reference.pkgs.nh
-          repository
-          tools
-          (memoryOf alice)
-          (memoryOf mended)
-        ]
-        ++ closure [ reference ];
+        additionalPaths =
+          lib.optional bios hanging
+          ++ [
+            cloud
+            person
+            reference.pkgs.nh
+            repository
+            tools
+            (memoryOf alice)
+            (memoryOf mended)
+          ]
+          ++ closure [ reference ];
         cores = 2;
         diskSize = 4096;
         memorySize = 3072;
@@ -320,11 +340,12 @@ in
         inherit (efi) firmware variables;
         inherit
           address6
+          hanging
           person
           repository
           tools
           ;
-        cloud = lib.getExe opened;
+        cloud = lib.getExe cloud;
         disks = toString disks;
         emulator = "${hostPkgs.qemu_test}/bin/qemu-system-x86_64";
         images = "${hostPkgs.qemu_test}/bin/qemu-img";
@@ -335,10 +356,11 @@ in
           name = "README.md";
         }}";
       };
-      given = ''create_machine, provider, pc, "${address}", ${builtins.toJSON paths}'';
     in
     ''
       ${builtins.readFile ./cloud.py}
-      ${if bios then "by_bios(${given})" else "from_the_pc(${given})"}
+      paths = ${builtins.toJSON paths}
+      given = (create_machine, provider, pc, "${address}", paths)
+      ${choose config}
     '';
 }

@@ -72,7 +72,8 @@ with hosts/, people/ and flake.nix; look runs anywhere.
   ADDRESS  the IP address of the server
 
 It asks for the SSH identity that the console of the provider shows, and enters no other machine.
-Before it stops a Linux, it asks for the name of its machine.
+Before it stops a Linux, it asks for the name of its machine. On one server only one look or reach
+works at a time, and what stands still there for 2 minutes is left.
 `
 )
 

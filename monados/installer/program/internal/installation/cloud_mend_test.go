@@ -12,8 +12,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-
-	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
 const (
@@ -132,9 +130,6 @@ func TestMendCloudTakesAnInstalledCloudServerAlone(t *testing.T) {
 	t.Parallel()
 
 	for told, change := range map[string]func(started *Installation, fake *programs){
-		errNoCloud.Error(): func(started *Installation, _ *programs) {
-			started.image.Schema.Fields["role"] = &schema.Field{NotYet: []string{cloudRole}}
-		},
 		"this folder has no such host: run this in the one that has it, or first take its files" +
 			" from the disk of the server, by the last steps of the section of" +
 			" installer/README.md that sent you here. It has no " + hostNix: func(

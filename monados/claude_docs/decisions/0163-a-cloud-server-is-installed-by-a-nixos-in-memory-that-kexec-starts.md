@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # 0163. A cloud server is installed by a NixOS in memory, which our installer starts by kexec
 
-- Status: Accepted
+- Status: Accepted (0231)
 - Date: 2026-12-30
 - Area: `installer`
 - Decided by: the session `manager-sessioni-claude`, which the user delegated; **the first real machine, to be confirmed by the

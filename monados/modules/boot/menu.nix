@@ -13,7 +13,7 @@
 let
   cfg = config.monad.boot;
 
-  inherit (cfg.server) bios choice partitions;
+  inherit (cfg.server) choice partitions;
 
   told = baseNameOf (dirOf cfg.startNotes);
 
@@ -31,7 +31,6 @@ let
 
   mirror = import ./mirror.nix {
     inherit
-      bios
       choice
       lib
       partitions
@@ -70,7 +69,12 @@ let
         Type = "exec";
         ExecStart = "${lib.getExe mirror} --align ${partition}";
         CapabilityBoundingSet = [ "CAP_LINUX_IMMUTABLE" ];
-        DeviceAllow = [ "block-* r" ];
+        DeviceAllow = [
+          "block-* r"
+        ]
+        ++
+          lib.optional (lib.length partitions > 1)
+            "${lib.removeSuffix "-part1" config.fileSystems.${partition}.device} rw";
         DevicePolicy = "closed";
         InaccessiblePaths = map (key: "${cfg.keys}/${key}") [
           "gnupg/private-keys-v1.d"

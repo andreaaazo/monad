@@ -52,10 +52,26 @@ let
           exit
         fi
         if [[ -n ''${BAD:-} && $* == "if=$BAD iflag=nocache count=0 "* ]] && cmp --silent "$BAD" "$TMPDIR/on-disk"; then
-          ${lib.getExe flip} "$BAD" 100
+          ${lib.getExe flip} "$BAD" "''${BAD_AT:-100}"
         fi
         exec ${pkgs.coreutils}/bin/dd "$@"
       '')
+    ]
+    ++
+      map
+        (
+          program:
+          pkgs.writeShellScriptBin program ''
+            if ${pkgs.coreutils}/bin/rm "$TMPDIR/${program}.fails" 2>/dev/null; then exit 1; fi
+            exec ${pkgs.coreutils}/bin/${program} "$@"
+          ''
+        )
+        [
+          "od"
+          "sha256sum"
+          "stat"
+        ]
+    ++ [
       (pkgs.writeShellScriptBin "ls" ''
         if [[ $* == "-l --recursive -- server/"? && -e ''${!#}.read ]]; then
           ${pkgs.coreutils}/bin/mv "''${!#}.read" "''${!#}/monados/a/grub.cfg.sig"
@@ -81,6 +97,23 @@ let
       (pkgs.writeShellScriptBin "lsblk" ''
         part=''${!#}
         case "$*" in
+          "--noheadings --nodeps --output LOG-SEC -- disk-"?)
+            if [[ -e $part.sectors ]]; then
+              cat "$part.sectors"
+            elif [[ -e $part ]]; then
+              echo "    512"
+            else
+              echo "   4096"
+            fi
+            ;;
+          "--noheadings --list --paths --output PATH,START -- disk-"?) cut --delimiter=' ' --fields=1,2 "$part.partitions" ;;
+          "--properties-by blkid --noheadings --nodeps --output PARTTYPE -- part-"*)
+            while read -r path _ type; do
+              if [[ $path != "$part" ]]; then continue; fi
+              if [[ $type == unread ]]; then exit 1; fi
+              echo "$type"
+            done <"disk-''${part:5:1}.partitions"
+            ;;
           *" --inverse "*" /dev/part-roots") printf '%s\n' dm-9 md_system dm-0 disk-0 ;;
           *" --inverse "*" /dev/dm-"*) [[ ! -e unlisted-''${part##*/} ]] && printf '%s\n' "dm-''${part##*-}" "part-''${part##*-}" "disk-''${part##*-}" ;;
           *" --output PKNAME "*) [[ ! -e gone-''${part##*/} ]] && echo "disk-''${part##*-}" ;;
@@ -103,20 +136,6 @@ let
           *) echo ;;
         esac
       '')
-    ];
-  };
-
-  biosPartition = pkgs.symlinkJoin {
-    name = "bios-partition";
-    paths = [
-      (pkgs.writeShellScriptBin "lsblk" ''
-        case "$*" in
-          "--noheadings --nodeps --paths --output PKNAME -- /dev/part-0") echo disk ;;
-          "--properties-by blkid --noheadings --list --paths --bytes --output PATH,START,SIZE,PARTTYPE -- disk") cat partitions ;;
-          *) exec ${lib.getExe' twoPartitions "lsblk"} "$@" ;;
-        esac
-      '')
-      twoPartitions
     ];
   };
 
@@ -154,7 +173,6 @@ let
 in
 {
   inherit
-    biosPartition
     faultyDisk
     firmware
     flip

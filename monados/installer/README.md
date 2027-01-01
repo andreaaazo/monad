@@ -7,12 +7,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Installer
 
 > [!WARNING]
-> Install no server for now, at home or in the cloud: their steps below are not whole yet, and the installer refuses
-> both. Your machines and people live in a folder of your own PC: never bring a real one into this public
+> Install no server at home for now: its steps below are not whole yet, and the installer refuses it. Your machines and people live in a folder of your own PC: never bring a real one into this public
 > repository, not even by the `--force` that Git suggests.
 
 Installs any workstation of monados, new or not, without a network. It refuses, before it
-touches a disk, a server, which it cannot install yet, and a host whose `host.nix`, or the
+touches a disk, a server at home, which it cannot install yet, one in the cloud, which
+[your PC installs](#install-a-server-in-the-cloud), and a host whose `host.nix`, or the
 `person.nix` of its person, says `placeholder`: its data are invented. These steps are for the
 ISO of the same version: read them on the branch
 [`stable`](https://github.com/andreaaazo/monad/blob/stable/monados/installer/README.md), or on
@@ -324,8 +324,8 @@ you start. **No way back** marks what nobody can undo.
 
 ## Install a Server in the Cloud
 
-Not yet: `cloud` refuses to install one until a security review has passed its role, and the owner
-of this repository has said yes to what follows. Say yes to it yourself before you pay for a server:
+Read these steps to the end before you start. **No way back** marks what nobody can undo. Know what
+you accept, and stop here if one is too much:
 
 - After each restart, also one that the provider makes, the server answers nobody until you type the
   64 letters of its passphrase on its console, on the page of the provider.
@@ -336,12 +336,22 @@ of this repository has said yes to what follows. Say yes to it yourself before y
 - The server has one disk. If the provider loses it, or you lose the passphrase, every file on it is
   gone: keep nothing there that is nowhere else.
 - The provider takes its price until you delete the server.
+- The disk stays divided as the installation does it, to start by BIOS and by UEFI: another way means to
+  install again. Made larger, it never gets smaller again.
+- It never calls you: that something failed, or that it waits for its passphrase, you see only when you
+  enter, or cannot.
+- Everyone on the Internet reaches its port 22. Only your keys enter, but many attackers at once can leave
+  you the console alone.
+- You update it, the day a release comes. An update that goes back takes back the programs, not your data.
+- Nobody has tried a real provider yet: only virtual machines made like theirs.
 
-You need no ISO and no stick, but a PC with an Intel or AMD processor, Linux and
-[Nix](https://nixos.org/download), and your SSH key on it. The server is a virtual one of any provider,
-on x86_64, with 2 GB of memory, 40 GB of disk, a start by UEFI or BIOS, one network card, its addresses
-by DHCP or static, and a console on the page of the provider. One with a second card that leads to the
-Internet is refused. In each command, put your own words in place of these:
+You need no ISO, but a PC with an Intel or AMD processor, Linux and [Nix](https://nixos.org/download), your
+SSH key on it, and a USB stick that you keep away from it. The server is a virtual one of any provider,
+on x86_64, with 40 GB of disk, a start by UEFI or BIOS, one network card, and its addresses by DHCP or
+static. Take 4 GB of memory: 2 GB are the least, and nobody has tried the update to a whole new NixOS on
+them. The page of the provider must have a console and a rescue system: a cut installation, a lost key and
+a start that fails are mended from there. A server with a second card that leads to the Internet is
+refused. In each command, put your own words in place of these:
 
 | Word        | What it is                                                              |
 | ----------- | ----------------------------------------------------------------------- |
@@ -371,8 +381,8 @@ Internet is refused. In each command, put your own words in place of these:
    ```
 
    If the file is there already, add only that key to it. Write a second one too, as
-   `sshKeys.second`, made as step 4 of [Before the Day](#before-the-day) says, and move its two files to
-   a USB stick away from the PC: with it you still enter the day the PC is lost.
+   `sshKeys.second`, made as step 4 of [Before the Day](#before-the-day) says: with it you still enter the
+   day the PC is lost. It stays on the PC until you have [tried it](#try-it-before-any-file-of-yours).
 3. Create the server only now, with your SSH key alone and no password, and open its console. Until
    step 5 ends, whoever has another key or a password of its Linux can change what starts there. If you
    doubt a server, delete it and create another: never mend it.
@@ -393,16 +403,21 @@ Internet is refused. In each command, put your own words in place of these:
    ```
 
    When your key has a passphrase, or a name of its own as `~/.ssh/server`, run `ssh-add <its file>`
-   too: the command finds no other.
+   too: the command finds no other. If it finds no agent, type `eval "$(ssh-agent)"` before it.
 
-5. Start a small monadOS in the memory of the server. It first says whether the server is enough, and
-   asks for the identity that its console shows. No disk is touched. After `static` and `gateway` it
-   shows the addresses that the server will keep, or `none` with DHCP; after `leaves`, what the network
-   gives and the server will not use; after `asks`, what it will still take from DHCP or the routers.
-   Compare them with the page of the provider, and stop by Ctrl+C if they differ, or if DHCP gives there
-   an address that `asks` does not name: the server would never renew it. Then, or if the Linux of the
-   provider does not let it start, start the rescue system on the page of the provider, and type it
-   again:
+5. Start a small monadOS in the memory of the server. No disk is touched. It first asks for the
+   identity that the console of the server shows: a line with `SHA256:` and `(ED25519)`, printed at its
+   first start. When it is gone, start the rescue system on the page of the provider, and log in on its
+   console by the password that the page or the console shows, or, where the console shows a menu, choose
+   its shell. There run `ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub`, which prints the line: the
+   command below then works on the rescue system.
+
+   Next it says whether the server is enough. After `static` and `gateway` it shows the addresses that the
+   server will keep, or `none` with DHCP; after `leaves`, what the network gives and the server will not
+   use; after `asks`, what it will still take from DHCP or the routers. Compare them with the page of the
+   provider, and stop by Ctrl+C if they differ, or if DHCP gives there an address that `asks` does not
+   name: the server would never renew it. Then, or if the Linux of the provider does not let it start,
+   start the rescue system on the page of the provider, and type it again:
 
    ```bash
    cloud reach <person> <address>
@@ -411,8 +426,9 @@ Internet is refused. In each command, put your own words in place of these:
 6. Install. It asks what is missing, and builds the system on the PC. Then it shows the passphrase:
    write it on paper, and use it for nothing else. **No way back**: it is never shown again, and
    nothing else opens the disk. Read the last screen, then type the name of the server, you and nobody
-   else. **No way back**: what the disk under `ERASED` held is gone. A long step says each minute that
-   it goes on; Ctrl+C stops it, and says what the disk holds:
+   else. **No way back**: what the disk under `ERASED` held is gone, and the disk stays divided to start
+   by BIOS and by UEFI. A long step says each minute that it goes on; Ctrl+C stops it, and says what the
+   disk holds:
 
    ```bash
    cloud install <host> <address>
@@ -422,7 +438,15 @@ Internet is refused. In each command, put your own words in place of these:
    writes nothing more, type the 64 letters, with no space. Nobody sees them, and a wrong one asks
    again. Letters typed at the menu open a line `grub>`: press Escape, then Enter. If the console
    shows the rescue system, turn that off on the page first, and restart.
-8. Enter the server. Answer `yes` only if you see the identity that step 6 gave, which the console of
+8. If your key has a name of its own, write it in `~/.ssh/config`, which tells it to `ssh` and to each
+   update: what `ssh-add` did ends with your session:
+
+   ```text
+   Host <address>
+     IdentityFile ~/.ssh/server
+   ```
+
+   Then enter the server. Answer `yes` only if you see the identity that step 6 gave, which the console of
    the server shows too. If `ssh` warns that the identification has changed, run
    `ssh-keygen -R <address>` first:
 
@@ -430,9 +454,8 @@ Internet is refused. In each command, put your own words in place of these:
    ssh <person>@<address>
    ```
 
-9. Leave the server, and [copy your folder](#copy-your-folder-to-a-stick) to the stick of the second key: with the PC
-   lost, nothing else mends this server. From then on, do [Update a Server](../README.md#update-a-server) the day a release
-   comes: here a hole is open to the whole Internet, not only to the devices of your home.
+9. Leave the server, and [copy your folder](#copy-your-folder-to-a-stick) to a USB stick that you keep away
+   from the PC: every update is made from the folder, and with the PC lost nothing else mends this server.
 10. If you like, and the provider has a firewall on its page, let port 22 in only from the networks you
     use, and let out all that the server starts, which its updates need. A scan of the Internet then
     finds nothing. From another network, or once your own gets a new address, `ssh` does not enter until
@@ -444,8 +467,34 @@ say so: restart the server from the page of the provider. When its console asks 
 server is installed: the last one shown before you typed its name opens it, and you go on from step 7.
 Otherwise start the rescue system there, and begin again from step 4.
 
-If one day the console asks for the passphrase after a restart that is not yours, type nothing, and
-read [this](#a-server-in-the-cloud-restarted-and-not-by-you) first.
+### Try It, before Any File of Yours
+
+1. Enter from the PC with the second key alone:
+
+   ```bash
+   ssh -F none -o IdentitiesOnly=yes -i ~/.ssh/server-second <person>@<address>
+   ```
+
+   It is well when the first lines say `services, clock, space: no fault`, some minutes after the start. If
+   one names a fault, do what it says before you go on. Then leave, and move `server-second` and
+   `server-second.pub` to that same stick.
+2. Try the way back once, while there is nothing to lose. On the page of the provider start the rescue
+   system with your first key, open its console, and do step 5 again, in a new terminal after step 4: it is
+   well when it ends with a command that enters the small monadOS. Then turn the rescue system off on that
+   page, restart the server, type the 64 letters, and enter.
+3. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and no
+   line ends with `type:`. The server is ready for your files.
+
+### From Then On in the Cloud
+
+- Once a week enter, and read the first lines: nothing else tells you that a service failed, that the disk
+  is nearly full or that the clock is wrong. When they name the clock, do what
+  [From Then On](#from-then-on) says of it.
+- When it does not answer, open its console. If it asks for the passphrase after a restart that is not
+  yours, type nothing, and first read [this](#a-server-in-the-cloud-restarted-and-not-by-you).
+- The day a release comes, do [Update a Server](../README.md#update-a-server): here a hole is open to the
+  whole Internet, not only to the devices of your home.
+- When it hangs, restart it from the page of the provider, and write down the day.
 
 ## Give a Server in the Cloud a Larger Disk
 
@@ -737,7 +786,8 @@ key still enters, a lost PC wants only [a new start](#start-again-on-a-new-pc).
    `installer repair <name of the host>`, with the recovery passphrase at hand. Before it writes, it
    lists which keys enter and which no more. A folder taken back from an old copy may still hold a key that you
    had taken out: if one of those that enter is not yours any more, stop, and begin again from step 1.
-4. Turn Secure Boot on again, and restart. Then [copy your folder](#copy-your-folder-to-a-stick) again.
+4. Turn Secure Boot on again, and restart. If the new key has a name of its own, write it in `~/.ssh/config`,
+   in place of the lost one. Then [copy your folder](#copy-your-folder-to-a-stick) again.
 
 ## Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start
 
@@ -755,10 +805,34 @@ that its console shows. If it shows not even a menu, do
 
 1. On a PC, in the folder of your machines, [taken back from its copy](#start-again-on-a-new-pc) if the PC is lost: in
    `people/<person>/person.nix`, take the lost key out of `sshKeys` and write the new one, made by
-   `ssh-keygen -t ed25519`. With no copy, make the folder and that file by step 2 of "Install a Server in the Cloud". If
-   the folder has no `hosts/<host>`, take it from the disk after step 2, as the end of this section says.
-2. On the page of the provider take the lost key out, give the new one, and start the rescue system of
-   the server. Open its console.
+   `ssh-keygen -t ed25519`; when that has a name of its own, run `ssh-add <its file>`. With no copy, make the folder and
+   that file by step 2 of "Install a Server in the Cloud". If the folder has no `hosts/<host>`, take it from the disk
+   after step 2, as the end of this section says.
+2. When a key is lost, first take it out on the page of the provider, give the new one, and let port 22 in
+   from your network alone, where that page has a firewall. Then, in any case, start the rescue system of the
+   server there, and open its console. When you still have the key with which the server was made, and nobody
+   else has it, go on to step 3.
+
+   The rescue system may let in the keys with which the server was made, the lost one too, and not the new
+   one: whoever has the lost key could change there what step 3 starts, and read the passphrase. So at once
+   write the new key there, in place of every other. Answer `yes` only if you see the identity of that
+   console, read as step 5 of "Install a Server in the Cloud" says, and type the password that the page or
+   the console shows:
+
+   ```bash
+   cat <new key>.pub | ssh -o UserKnownHostsFile=/dev/null -o PubkeyAuthentication=no root@<address> 'install -D -m 600 /dev/stdin /root/.ssh/authorized_keys'
+   ```
+
+   On that console see who entered. It is well when there is one line, your own of a moment ago. With another
+   one, start the rescue system anew, and begin this step again:
+
+   ```bash
+   journalctl --boot --grep=Accepted
+   ```
+
+   With no firewall, someone who has the key may still have been faster, and have hidden it. If you fear
+   that, do not mend the server: delete it, and install another.
+
 3. Do step 4 of "Install a Server in the Cloud", then start the small monadOS in the memory of the
    server. It asks for the identity that the console shows, now that of the rescue system:
 
@@ -775,7 +849,8 @@ that its console shows. If it shows not even a menu, do
    cloud mend <host> <address>
    ```
 
-5. Do what its last words say.
+5. Do what its last words say. If the new key has a name of its own, write it in `~/.ssh/config` before you
+   enter, in place of the lost one.
 6. On the page of the provider, delete every copy of the disk made before step 4: one put back lets
    the lost key in again. If you ever need one, mend the server again after it.
 
@@ -812,6 +887,9 @@ umount /mnt /old/nix; cryptsetup close system
 ```
 
 ## A Server in the Cloud Shows Not Even a Menu
+
+**Only steps 2 and 3 were tried, and on a virtual machine alone.** When no file is on the server alone, delete it and install
+another: it is quicker.
 
 The menu is of GRUB, the program that starts first. An update can bring one that does not start on the
 machines of your provider. The server then needs the one before, until a release has another:
