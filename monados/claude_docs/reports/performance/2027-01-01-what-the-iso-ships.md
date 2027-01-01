@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Summary
 
-- The store of the ISO was 6020 MiB: 1 and 2 take 444, some 212 of the image (computed).
+- 1 and 2 take 230 MiB of the image, 10%, and 602 of its store unpacked (CI).
 - Not seen before: two built initrds, 104 of the image, and static libraries, 159, of which LLVM's 79 left since (#664).
 - Worth the most: 1, 2.
 
@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Sizes: NAR; in the image, `mksquashfs` with the options of the ISO, each set of paths alone.
 - Need: a store database with only what the ISO holds, ten hosts unlike its references, one thing out at a time.
 - Proof, in machines with no network, with 1 and with both: ten hosts built, a workstation and a server installed.
-- CI, `iso` of monadOS Compare, one pair: a size is the same on each runner; no time is compared.
+- CI, `iso` of monadOS Compare, one pair: a size is the same on each runner; times are not compared.
 
 ## Budgets, read or proposed
 
@@ -28,25 +28,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Baseline
 
-| CI | Before | After 1, 2 |
+| Run 53164750986 | Before | After 1, 2 |
 | --- | --- | --- |
-| The image, MiB | CI | CI |
-| Its store, compressed, MiB | CI | CI |
-| Unpacked, MiB; paths | CI | CI |
-| Ten hosts built, s each | 11 to 21 | CI |
-| Least memory free of 4 GiB, MiB | 1629 | CI |
+| The image, MiB | 2268 | 2038 |
+| Unpacked, MiB; paths | 5485; 1497 | 4883; 1474 |
+| Ten hosts built, s each | 10 to 17 | 10 to 18 |
+| Least memory free of 4 GiB, MiB | 1616 | 1568 |
 
 ## Profiles
 
-Of the image, MiB: firmware 400, NVIDIA's driver 339, LLVM 140, kernel modules 131, a font 124, the initrds 104,
-gcc 91. Each build tool: `source/2027-01-01-what-the-iso-ships/entries.md`.
+Of the image, MiB: firmware 400, NVIDIA's driver 339, LLVM 140, the initrds 104, gcc 91. Each build tool: `source/2027-01-01-what-the-iso-ships/entries.md`.
 
 ## Scorecard
 
 | Dimension | Level | Before | Evidence |
 | --- | --- | --- | --- |
-| 1, 2, 4 | 1 | – | times by `test:iso`, no budget |
-| 3 Efficiency | 1 | 1 | by hand |
+| 1 to 4 | 1 | 3: 1 | by hand, no budget |
 | 5 Size | 1 | 1 | no limit: user's decision |
 | 8 Guard | 1 | – | contents by tests, sizes by hand |
 
@@ -54,8 +51,8 @@ gcc 91. Each build tool: `source/2027-01-01-what-the-iso-ships/entries.md`.
 
 ## Proposals
 
-Weights: gain 3, security 2, characteristics 2, effort 1; matrix in `entries.md`. All two-way, S, in `main` (#778, #779, #660);
-way back: revert.
+Weights: gain 3, security 2, characteristics 2, effort 1; matrix in `entries.md`. All two-way, S, in
+`main` (#778, #779, #660); way back: revert.
 
 ### 1. The format of the disks with no compiler and no ZFS
 
@@ -68,8 +65,8 @@ way back: revert.
 
 ### 2. The references without what nobody takes
 
-- -147 unpacked, 117 in the image: two initrds, each with the name of its host; the GRUB of i386, which nothing starts;
-  outputs that no system chose.
+- -147 unpacked, 117 in the image: two initrds, each with its host's name; the GRUB of i386, which nothing starts;
+  outputs that no system chose. In CI 157 more: a server takes only the `terminfo` of kitty, and all of it came.
 - An empty initrd 19, build inputs alone 13, as it is 11.
 - Runner-up's case: nothing unused. But a host would build all it shares with a reference.
 - Cost: references evaluated twice. Risk: a host that asks for one stops before the erase.
@@ -83,8 +80,8 @@ way back: revert.
 
 ## Next
 
-- This folder out of the archives, by `export-ignore`: 5 unpacked; a download 7.29 to 5.21 MB.
 - The `iso` benchmark in `main`: it is on a trial branch.
+- Least memory free: 1603 to 1629 in three runs before, 1568 in one after. To measure again.
 - With a cable it asks NixOS's time servers.
 - Upstream: Python's static library, 42.5 of the image: `/etc` is written by that Python, so no copy; its own initrd
   twice, 29.6.
