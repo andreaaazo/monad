@@ -33,7 +33,6 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
   one machine alone differ by 0.07. It still sees 0.2% more, almost what plain NixOS takes whole.
 - Both read the time from the processor (`tsc`), as a real machine: nixpkgs gives its tests `acpi_pm`, slow to read, and
   the gap was over twice as wide with it (trial). The five processors seen in CI have `tsc`; without it the run stops.
-- It starts once the server is whole, so both rest from the same moment.
 - The processor from `/proc/schedstat`: the time each processor ran a task, in nanoseconds. `/proc/stat` counts by the
   tick, and misses what is shorter.
 - The memory in use: `MemTotal` less `MemAvailable` and less the free pages each processor keeps (`count:` of
@@ -43,7 +42,8 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
 
 ## What it costs (S19)
 
-The list is in the description of `monad.host.role.server` (`docs/options.md`), as costs. Who said yes:
+The description of `monad.host.role.server` names each with what it pays for, and no number: those are in
+`docs/benchmarks/` (a test), one run a page. Who said yes:
 
 | Cost | Yes |
 | --- | --- |

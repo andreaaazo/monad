@@ -164,8 +164,10 @@ you start. **No way back** marks what nobody can undo.
      is lost, until you keep a copy elsewhere;
    - it never calls you: you read that a disk died when you enter. It updates only when you do it, and
      after some faults it stays off until you go there;
-   - it is slower than a plain NixOS, and two equal disks hold what one does. The numbers are in
-     [`docs/options.md`](../docs/options.md), under `monad.host.role.server`.
+   - it is slower than a plain NixOS, and two equal disks hold what one does. For what, it is under
+     `monad.host.role.server` in [`docs/options.md`](../docs/options.md); how much, in the pages on its
+     [disks](../docs/benchmarks/disks-server.md), its [network](../docs/benchmarks/network.md) and its
+     [rest](../docs/benchmarks/server.md): each shows one run, not the worst.
 2. Copy elsewhere every file of the disks that you give to the server. Unplug those disks, and open
    some files from the copy.
 3. Put together:
