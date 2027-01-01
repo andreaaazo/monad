@@ -22,6 +22,10 @@ let
 
   among = (machine { settings.monad.folder.others = true; }).config;
 
+  told = builtins.fromJSON (
+    builtins.unsafeDiscardStringContext environment.etc."monad-folder.json".text
+  );
+
   signers =
     map
       (
@@ -277,7 +281,7 @@ in
   };
 
   testTellsTheProgramWhereEverythingIs = {
-    expr = builtins.fromJSON environment.etc."monad-folder.json".text;
+    expr = removeAttrs told [ "lib" ];
     expected = {
       agent = "/run/monad-folder-key/agent";
       cache = "/var/cache/monad-folder";
@@ -662,6 +666,15 @@ in
     expected = true;
   };
 
+  testGivesTheServersTheProgramsOfTheirUpdate = {
+    expr = lib.subtractLists (map lib.getName environment.systemPackages) [
+      "nh"
+      "nix"
+      "openssh"
+    ];
+    expected = [ ];
+  };
+
   testGivesTheOwnerTheCommand = {
     expr =
       map (command: withoutStore (lib.last (lib.splitString "\nexec " command.text)))
@@ -898,6 +911,30 @@ in
         wantedBy = [ "paths.target" ];
       };
     };
+  };
+
+  testWritesAPersonAsNixWithTheLibraryItShips = {
+    expr = import ./program/internal/data/write.nix {
+      inherit (told) lib;
+      value = builtins.toJSON {
+        git.author = "Al \${x} \"q\"";
+        keyboards = { };
+        placeholder = true;
+        sshKeys."the desk" = "ssh-ed25519 AAAA";
+      };
+    };
+    expected = ''
+      {
+        git = {
+          author = "Al \''${x} \"q\"";
+        };
+        keyboards = { };
+        placeholder = true;
+        sshKeys = {
+          "the desk" = "ssh-ed25519 AAAA";
+        };
+      }
+    '';
   };
 
   testAsksForTheRulesOfNftables = {

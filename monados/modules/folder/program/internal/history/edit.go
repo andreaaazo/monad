@@ -12,7 +12,7 @@ import (
 	"strings"
 )
 
-// With is a state where each file holds that content.
+// With is a state where each file holds that content, or is gone when it has none.
 func (history *History) With(
 	ctx context.Context,
 	state string,
@@ -22,6 +22,11 @@ func (history *History) With(
 
 	entries := make([]string, 0, len(files))
 	for _, file := range slices.Sorted(maps.Keys(files)) {
+		if files[file] == nil {
+			entries = append(entries, gone(len(state), file))
+
+			continue
+		}
 		object, err := history.git.Output(ctx, files[file], hashObject, "-w", input)
 		if err != nil {
 			return "", err
