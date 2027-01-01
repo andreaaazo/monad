@@ -57,6 +57,11 @@ usage_error() {
   exit "${EX_USAGE}"
 }
 
+need_kvm() {
+  [[ -r /dev/kvm && -w /dev/kvm ]] \
+    || die "${EX_UNAVAILABLE}" '/dev/kvm is not readable and writable: KVM is off, or this user may not use it'
+}
+
 use_work_dir() {
   trap '[[ -z ${work_dir} ]] || rm -rf -- "${work_dir:?}"' EXIT
   trap 'exit 129' HUP
