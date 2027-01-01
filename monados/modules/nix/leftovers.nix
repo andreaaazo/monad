@@ -74,7 +74,7 @@ in
         lost=()
         declare -A seen=()
         for link in $kept /run/booted-system /run/current-system; do
-          version=$(readlink --canonicalize "$link")
+          version=$(readlink "$link")
           [[ -z ''${seen[$version]-} ]] || continue
           seen[$version]=$link
           nix-store --query --requisites "$version" | xargs ls --directory >/dev/null \

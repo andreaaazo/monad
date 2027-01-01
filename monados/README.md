@@ -384,7 +384,8 @@ A server in the cloud goes back with no restart. Its button is on the page of th
 
 ### A Version That Is Not Whole
 
-On the server, `systemctl status nix-leftovers` names it. Go in this order:
+On the server, `systemctl status nix-leftovers` names it; where a line ends with `>`, press the right arrow. Go in this
+order:
 
 1. Only if it says that the database of Nix does not read: on the server type
    `sudo mv /nix/var/nix/db /nix/var/nix/db-broken`, and no other command of Nix, which would take the system for
