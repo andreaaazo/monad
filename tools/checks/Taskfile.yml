@@ -2,6 +2,10 @@
 # SPDX-FileCopyrightText: 2026 Andrea Zorzi
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
+includes:
+  mise:
+    internal: true
+    taskfile: ../../Taskfile.mise.yml
 tasks:
   bash:check:
     cmds:
@@ -25,8 +29,8 @@ tasks:
     dir: "{{.ROOT_DIR}}"
   bootstrap:
     cmds:
-      - "{{.SCRIPTS}}/bootstrap"
-    desc: Install the pinned tools
+      - task: mise:bootstrap
+    desc: Install the pinned tools of the root and of every module
     dir: "{{.ROOT_DIR}}"
   check:
     cmds:
@@ -139,12 +143,16 @@ tasks:
     desc: Run all linters
   lock:
     cmds:
-      - "{{.SCRIPTS}}/lock"
+      - task: mise:lock
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
     desc: Lock the dependencies
     dir: "{{.ROOT_DIR}}"
   lock:check:
     cmds:
-      - "{{.SCRIPTS}}/lock --check"
+      - task: mise:lock:check
+        vars:
+          MODULE: "{{.TASKFILE_DIR}}"
     desc: Check the lockfile without changing it
     dir: "{{.ROOT_DIR}}"
   nix:check:
