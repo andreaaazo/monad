@@ -258,6 +258,26 @@ func TestACutLeavesTheRestToTheSameWord(t *testing.T) {
 	}
 }
 
+// TestAKeyOfAnotherDeviceHoldsBackNoPutOut is a device that gives a file with a private key, which
+// would stop each later look, and goes out after.
+func TestAKeyOfAnotherDeviceHoldsBackNoPutOut(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "sofa")
+	desk, bed, sofa := homes[0], homes[1], homes[2]
+	sofa.Write("notes/a", "\x00\n-----BEGIN PRIVATE KEY-----\n")
+	sofa.tells(bed, sofa.signs(shared))
+	said := bed.looks()
+	if len(said) != 1 || bed.is("notes/a") || !strings.Contains(said[0].Text, "sofa") ||
+		!strings.HasSuffix(said[0].Text, "it holds a private key: notes/a") {
+		t.Fatalf("bed says %+v", said)
+	}
+	desk.puts(sofa)
+	if said = bed.hears(desk); bed.is("devices/sofa.json") {
+		t.Fatalf("sofa is still in, and bed says %+v", said)
+	}
+}
+
 // loss is what the word of the owner takes away: a device, its machine, and a key.
 func loss() map[string][]byte {
 	return map[string][]byte{lost: nil, lostHost: nil, person: []byte("alice, without its key\n")}
