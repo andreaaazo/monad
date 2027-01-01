@@ -6,6 +6,7 @@
 let
   trueKeys = {
     disks = [ "monados" ];
+    disks-cleared = [ "monados" ];
     disks-true-keys = [ "monados" ];
   };
 

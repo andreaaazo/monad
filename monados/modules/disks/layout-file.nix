@@ -111,7 +111,7 @@ let
       "mkfs.vfat ${toString (formatted disk).esp.content.extraArgs} ${partition "esp" disk}"
     ]
     ++ lib.concatMap (set: [
-      "integritysetup ${formatting set disk}"
+      "integritysetup ${formatting (partition (part set disk) disk)}"
       (opens disk).${integrity set disk}
     ]) (setsOf disk)
     ++ lib.optionals (onBtrfs disk) [
