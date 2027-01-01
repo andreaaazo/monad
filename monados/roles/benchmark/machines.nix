@@ -6,6 +6,7 @@
   hostPkgs,
   lib,
   module,
+  ruler,
   ...
 }:
 let
@@ -22,7 +23,8 @@ let
       versions = {
         NixOS = lib.version;
         Linux = config.boot.kernelPackages.kernel.version;
-      };
+      }
+      // ruler ./machines.nix;
     };
   };
 in
