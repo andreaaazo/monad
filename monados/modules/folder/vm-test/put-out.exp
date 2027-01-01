@@ -25,6 +25,10 @@ if {"never" in $steps} {
   if {"back" in $steps} { answers {as 1 3-5: $} 1 }
   answers {on again\? Type yes: $} yes
 }
+if {"full" in $steps} {
+  answers {Password: $} $password
+  answers {password for [^\n]*:} $password
+}
 if {"update" in $steps} {
   answers {Password: $} $password
   answers {password for [^\n]*:} $password

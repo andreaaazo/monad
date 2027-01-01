@@ -670,10 +670,10 @@ of [Update a Server](../README.md#update-a-server).
    ```
 
 3. To begin again, also after a power cut, start from here. If someone may have the PC, first let no device leave files on
-   the server, until its next version or restart. If the first says `No such file`, go on:
+   the server, until it starts again. If the first says `No such file`, go on:
 
    ```bash
-   sudo chown root: /var/lib/monad-folder/sealed
+   sudo chmod g+w /var/lib/monad-folder
    ```
 
    ```bash
@@ -871,7 +871,7 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
    ```
 
    If someone may have the PC, enter the server, and type the first two commands of step 3 of
-   [the section above](#update-a-server-without-your-pc): no device leaves files there until its update.
+   [the section above](#update-a-server-without-your-pc): no device leaves files there until it starts again.
 
    If it is not before the day of the copy, which step 3 said, or the name of the copy if you used `age`,
    [bring the files of the server](#bring-the-files-of-a-server-into-your-folder) over those of the copy. If the copy is

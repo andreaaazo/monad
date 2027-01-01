@@ -60,11 +60,8 @@ const (
 	where  = `"address":"192.0.2.1","identity":"` + vaderKey + `"`
 	vader  = `[{` + where + `,"name":"vader","user":"alice","cloud":false}]`
 	enters = "\nNow the servers that may still let it in: vader.\nthe round of " + vader + "\n"
-	// Entered is the same round, with the day since which someone else may have entered.
-	entered = "\nNow the servers that may still let it in: vader.\nthe round of [{" + where +
-		`,"name":"vader","user":"alice","since":"2026-12-30","cloud":false}]` + "\n"
-	asked = "Then each server that it may enter is updated, by your password there: vader\n"
-	which = " held:\n  alice/lap\n  alice/second\n  bob/lap\nType the one that it held, or " +
+	asked  = "Then each server that it may enter is updated, by your password there: vader\n"
+	which  = " held:\n  alice/lap\n  alice/second\n  bob/lap\nType the one that it held, or " +
 		"nothing for none: "
 )
 
@@ -353,7 +350,7 @@ func TestTheKeyStaysClosedUntilTheOwnerLooked(t *testing.T) {
 	one.reads(opened, "{}")
 	printed, err = one.puts("lap", "2026-12-30\nyes\n/keys/owner.age\nyes\n")
 	if err != nil || !strings.HasPrefix(printed, isOut+day+looking+question) ||
-		!strings.HasSuffix(printed, byHome+entered) ||
+		!strings.HasSuffix(printed, byHome+enters) ||
 		!strings.Contains(one.told("nix run"), "sync /keys/owner.age") {
 		t.Fatalf("with a yes it says\n%s: %v", printed, err)
 	}
@@ -449,7 +446,7 @@ func TestEachServerIsUpdatedWhereItWas(t *testing.T) {
 			}
 		}
 		if story.shows != "" && !strings.Contains(printed, "\n"+story.shows+which) ||
-			strings.HasSuffix(printed, entered) != story.round {
+			strings.HasSuffix(printed, enters) != story.round {
 			t.Errorf("%s: it says\n%s", name, printed)
 		}
 		if story.back && !strings.Contains(one.gives()[vaderIs], "192.0.2.1") {
@@ -487,7 +484,7 @@ func TestAFolderThatChangesAtAQuestionIsShownAgain(t *testing.T) {
 	}, 16), &printed)
 	if err != nil || !strings.HasSuffix(printed.String(), "\nYour folder changed while you were "+
 		"reading: look again.\n"+looking+"\nNothing in your folder changed since 2026-12-30.\n"+
-		byHome+entered) {
+		byHome+enters) {
 		t.Fatalf("it says %s: %v", printed.String(), err)
 	}
 }
@@ -572,7 +569,7 @@ func TestNothingChangedSinceThatDay(t *testing.T) {
 	if err != nil || !strings.HasSuffix(printed, outNow+printed[strings.Index(printed,
 		"To bring"):strings.Index(printed, day)]+day+looking+"\nNothing in your folder changed "+
 		"since "+
-		"2026-12-30.\n"+byHome+entered) {
+		"2026-12-30.\n"+byHome+enters) {
 		t.Fatalf("it says\n%s: %v", printed, err)
 	}
 }

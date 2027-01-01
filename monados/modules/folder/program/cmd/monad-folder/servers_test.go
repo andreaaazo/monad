@@ -12,10 +12,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
@@ -39,8 +37,8 @@ const (
 	has = " has the version of the folder already. It asks your password there, to say whether " +
 		"it " +
 		"stays.\n"
-	shuts = " first takes no more files from any device, until it is updated. It asks your " +
-		"password there.\n"
+	shuts = " first takes no more files from any device, until it starts again. It asks " +
+		"your password there.\n"
 	notYet = ": its version is not confirmed: a restart may bring back the one before\n"
 	takes  = " takes the version that your folder makes now. It asks your password there twice: " +
 		"to " +
@@ -147,9 +145,9 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 		tells("six", "2001:db8::1")
 	hand := strings.Join([]string{"wrong", "zone", "key", "torn", "nobody"}, ": "+byHand+"\n  ")
 	want += "\nNot updated:\n  off: ssh says: no route\n  " + hand + ": " + byHand +
-		"\n  strange: strange does not evaluate: error: none\n  held: it still takes files " +
-		"from who went out, as it says above\n  fails: nh os test did not end well, as it " +
-		"says above: \"When Something Goes Wrong\" of README.md says what to do\n  tried: it " +
+		"\n  strange: strange does not evaluate: error: none\n  held: it may still take " +
+		"files from who went out, as it says above: " + wrong + "\n  fails: nh os test did not end well, as it " +
+		"says above: " + wrong + "\n  tried: it " +
 		"does not say whether the version stays: enter it, and do what its greeting says\n  " +
 		"back: it went back to the version before, which lets in who went out\n  six" + notYet +
 		"monad-folder: some servers are not updated\n"
@@ -185,34 +183,38 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 }
 
 // TestAServerIsShutBeforeItsUpdate is the step that root types there, run on a folder of this test:
-// it is taken from the account first, and what came since the second goes, while what was there
-// stays, as the newest folder of who has no other may be that. With no day nothing goes.
+// nobody enters any more, then who is in it ends, and nothing that is there goes.
 func TestAServerIsShutBeforeItsUpdate(t *testing.T) {
 	t.Parallel()
 
 	for name, tried := range map[string]struct {
-		since func(time.Time) []string
-		left  string
+		chmod string
 		pkill string
+		ran   string
 		ends  int
 	}{
-		"since a day": {left: "before", pkill: "exit 1", since: fromNow},
-		"never": {
-			left: "before since", pkill: "exit 0", since: func(time.Time) []string { return nil },
-		},
-		"with who is in it still there": {
-			ends: 1, left: "before since", pkill: "exit 3", since: fromNow,
-		},
+		"with who is in it":        {chmod: "0", ends: 0, pkill: "0", ran: "chmod pkill"},
+		"with nobody in it":        {chmod: "0", ends: 0, pkill: "1", ran: "chmod pkill"},
+		"with who stays in it":     {chmod: "0", ends: 1, pkill: "3", ran: "chmod pkill"},
+		"with a disk that is full": {chmod: "5", ends: 5, pkill: "0", ran: "chmod"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
 			home := t.TempDir()
-			left, done, ends := shutsThere(t, home, tried.pkill, tried.since)
-			place := "../.." + home
-			want := "chown root: /var/lib/" + place + "/sealed\npkill -KILL -u " + place + "\n"
-			if left != tried.left || done != want || ends != tried.ends {
-				t.Errorf("it ends with %d, leaves %s and does %s", ends, left, done)
+			trial.Fill(t, home, map[string]string{"place/sealed/copy": "the last"})
+			ran, ends := runsAt(t, home, "../.."+home+"/place", map[string]string{
+				"chmod": tried.chmod, "pkill": tried.pkill,
+			})
+			for _, tool := range strings.Fields(tried.ran) {
+				ran = strings.Replace(ran, map[string]string{
+					"chmod": "chmod g+w /var/lib/../.." + home + "/place\n",
+					"pkill": "pkill -KILL -u ../.." + home + "/place\n",
+				}[tool], "", 1)
+			}
+			held, err := os.ReadFile(home + "/place/sealed/copy")
+			if ran != "" || ends != tried.ends || err != nil || string(held) != "the last" {
+				t.Errorf("it ends with %d, and runs too\n%s: %s, %v", ends, ran, held, err)
 			}
 		})
 	}
@@ -222,30 +224,15 @@ func TestAServerIsShutBeforeItsUpdate(t *testing.T) {
 func TestAServerWithNoAccountHasNothingToShut(t *testing.T) {
 	t.Parallel()
 
-	said, err := exec.CommandContext(t.Context(), "sh", "-c",
-		fmt.Sprintf(shut, "../.."+t.TempDir()), "sh", "1").CombinedOutput()
-	if err != nil || len(said) != 0 {
-		t.Errorf("it says %s: %v", said, err)
-	}
-}
-
-// TestTheDayIsTold is a server whose files since a day go.
-func TestTheDayIsTold(t *testing.T) {
-	t.Parallel()
-
-	one := fleets(t)
-	day := time.Date(2026, time.December, 31, 0, 0, 0, 0, time.Now().Location())
-	printed, err := one.goes("", &server{
-		Address: "192.0.2.7", Identity: vaderKey, Name: "fails", Since: "2026-12-31", User: "alice",
-	})
-	if err == nil ||
-		!strings.HasPrefix(printed, "\nfails first takes no more files from any device, "+
-			"until it is updated, and deletes what came since 2026-12-31: the devices that are in "+
-			"leave theirs again. It asks your password there.\n") {
-		t.Fatalf("it says %s: %v", printed, err)
-	}
-	if !strings.Contains(one.told(), " sh @"+strconv.FormatInt(day.Unix(), 10)+"\n") {
-		t.Errorf("ssh is told\n%s", one.told())
+	home := t.TempDir()
+	ran, ends := runsAt(
+		t,
+		home,
+		"../.."+home+"/none",
+		map[string]string{"chmod": "0", "pkill": "0"},
+	)
+	if ran != "" || ends != 0 {
+		t.Errorf("it ends with %d, and runs\n%s", ends, ran)
 	}
 }
 
@@ -422,48 +409,32 @@ func (one *fleet) goes(types string, servers ...*server) (string, error) {
 	return string(printed), err
 }
 
-// fromNow is the day as the step is told it: a second.
-func fromNow(now time.Time) []string { return []string{"@" + strconv.FormatInt(now.Unix(), 10)} }
-
-// shutsThere runs the step on a folder with a file of before this second and one of after: what it
-// leaves, what it does as root, and how it ends.
-func shutsThere(
-	t *testing.T,
-	home, pkill string,
-	since func(time.Time) []string,
-) (left, done string, ends int) {
+// runsAt runs the step for an account whose folder is this one, with programs that end as they are
+// told: what it ran, and how it ended.
+func runsAt(t *testing.T, home, account string, tools map[string]string) (string, int) {
 	t.Helper()
 
-	log := home + "/log"
-	trial.Fill(t, home, map[string]string{"sealed/before": ""})
-	for tool, ending := range map[string]string{"chown": "exit 0", "pkill": pkill} {
-		story := "#!/bin/sh\necho \"" + tool + " $*\" >>" + log + "\n" + ending + "\n"
-		trial.Fill(t, home, map[string]string{"bin/" + tool: story})
+	trial.Fill(t, home, map[string]string{"log": ""})
+	for tool, ends := range tools {
+		trial.Fill(t, home, map[string]string{
+			"bin/" + tool: "#!/bin/sh\necho \"" + tool + " $*\" >>" + home + "/log\nexit " + ends + "\n",
+		})
 		if err := os.Chmod(home+"/bin/"+tool, 0o700); err != nil {
 			t.Fatal(err)
 		}
 	}
-	time.Sleep(time.Until(time.Now().Truncate(time.Second).Add(time.Second)))
-	words := append([]string{"-c", fmt.Sprintf(shut, "../.."+home), "sh"}, since(time.Now())...)
-	trial.Fill(t, home, map[string]string{"sealed/since": ""})
-	runs := exec.CommandContext(t.Context(), "sh", words...)
+	runs := exec.CommandContext(t.Context(), "sh", "-c", fmt.Sprintf(shut, account))
 	runs.Env = []string{"PATH=" + home + "/bin:" + os.Getenv("PATH")}
-	if said, err := runs.CombinedOutput(); runs.ProcessState == nil || len(said) > 0 {
+	said, err := runs.CombinedOutput()
+	if runs.ProcessState == nil || len(said) > 0 {
 		t.Fatalf("it says %s: %v", said, err)
 	}
-	files, err := filepath.Glob(home + "/sealed/*")
-	if err != nil {
-		t.Fatal(err)
-	}
-	for at, file := range files {
-		files[at] = filepath.Base(file)
-	}
-	told, err := os.ReadFile(log)
+	ran, err := os.ReadFile(home + "/log")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	return strings.Join(files, " "), string(told), runs.ProcessState.ExitCode()
+	return string(ran), runs.ProcessState.ExitCode()
 }
 
 // told is each line that a program was called with.

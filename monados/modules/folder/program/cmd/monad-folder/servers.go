@@ -21,7 +21,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 )
@@ -33,17 +32,15 @@ const (
 	sshCommand  = "ssh"
 	updatesWord = "updates"
 
-	// Shut takes from the account by which who enters leaves files on a server the folder of those,
-	// ends whoever is in it, and deletes what came there since a second, or nothing for none: this
-	// machine has the folder that they hold. The clock is the one of the server, which no file
-	// sets.
-	// The next version gives the folder back.
-	shut = `place=/var/lib/%[1]s/sealed
+	// Shut lets nobody into the account by which the devices leave their copies on a server, and
+	// ends who is in it: sshd enters no ChrootDirectory that a group may write in. A start of the
+	// server opens it again, to who its version lets in.
+	shut = `place=/var/lib/%[1]s
 [ -d "$place" ] || exit 0
-chown root: "$place" || exit
-pkill -KILL -u %[1]s || [ $? = 1 ] || exit
-[ $# = 0 ] || find "$place" -type f -newerct "$1" -delete`
+chmod g+w "$place" || exit
+pkill -KILL -u %[1]s || [ $? = 1 ]`
 
+	wrong  = "\"When Something Goes Wrong\" of README.md says what to do"
 	byHand = "the folder has no address of it: do \"Update a Server\" of README.md"
 )
 
@@ -61,8 +58,6 @@ type server struct {
 	Identity string `json:"identity"`
 	Name     string `json:"name"`
 	User     string `json:"user"`
-	// Since is the day from which someone else may have entered it, or none.
-	Since string `json:"since,omitempty"`
 	// Cloud says that its start waits for a passphrase, on the page of its provider.
 	Cloud bool `json:"cloud"`
 }
@@ -308,10 +303,7 @@ func (round *round) nh(ctx context.Context, turn *turn, word string) error {
 	err := runs.Run()
 	if _, ended := errors.AsType[*exec.ExitError](err); ended {
 		//nolint:err113 // The words are for the owner.
-		return errors.New(
-			"nh os " + word + " did not end well, as it says above: \"When Something " +
-				"Goes Wrong\" of README.md says what to do",
-		)
+		return errors.New("nh os " + word + " did not end well, as it says above: " + wrong)
 	}
 
 	return err
@@ -354,34 +346,20 @@ func (round *round) settles(ctx context.Context, turn *turn) error {
 	return round.stays(ctx, turn)
 }
 
-// shuts is before any server is updated: until its next version no device leaves files there.
+// shuts is before any server is updated: until it starts again no device leaves files there.
 func (round *round) shuts(ctx context.Context, turn *turn) error {
 	if turn.isKept {
 		return nil
 	}
-	what, words := "", []string{
-		"sh", "-c", "'" + fmt.Sprintf(shut, round.given.Carry.Account) + "'", "sh",
-	}
-	if since := turn.server.Since; since != "" {
-		day, err := time.ParseInLocation(time.DateOnly, since, time.Now().Location())
-		if err != nil {
-			return err
-		}
-		what = ", and deletes what came since " + since + ": the devices that are in leave " +
-			"theirs again"
-		words = append(words, "@"+strconv.FormatInt(day.Unix(), 10))
-	}
-	err := tell(
-		"\n" + turn.server.Name + " first takes no more files from any device, until it is " +
-			"updated" + what + ". It asks your password there.\n",
-	)
+	err := tell("\n" + turn.server.Name + " first takes no more files from any device, until it " +
+		"starts again. It asks your password there.\n")
 	if err != nil {
 		return err
 	}
-	err = turn.root(ctx, words...)
+	err = turn.root(ctx, "sh", "-c", "'"+fmt.Sprintf(shut, round.given.Carry.Account)+"'")
 	if _, ended := errors.AsType[*exec.ExitError](err); ended {
 		//nolint:err113 // The words are for the owner.
-		return errors.New("it still takes files from who went out, as it says above")
+		return errors.New("it may still take files from who went out, as it says above: " + wrong)
 	}
 
 	return err

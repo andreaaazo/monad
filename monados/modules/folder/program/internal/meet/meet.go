@@ -333,6 +333,11 @@ func (among *among) keys() []string {
 	return peers
 }
 
+// knows says that these are all the devices of the folder. Without its history this one cannot
+// tell, nor while the file of another does not read, as one of a newer version: then no file on a
+// server is of nobody.
+func (among *among) knows() bool { return among.tip != "" && len(among.wrong) == 0 }
+
 // judge is the device of a file, unless none can meet it, and what to say of it.
 func judge(
 	files []string,

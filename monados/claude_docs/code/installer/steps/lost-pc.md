@@ -15,8 +15,7 @@ The reserve of ADR 0195, typed on the server, from a computer that the owner tru
 
 - The folder is a copy of `/etc/monad`, whose files are read-only: `--no-preserve=mode`, or Nix cannot write the lock.
   `--no-target-directory`, so that to begin again is the same command. The restart takes it away.
-- First the account of the sealed copies is shut (`claude_docs/code/modules/folder/servers.md`), and nothing deleted: the newest copy of the
-  folder may be there, in the last file of the lost PC too.
+- First the account of the sealed copies is shut, and nothing deleted (`claude_docs/code/modules/folder/servers.md`).
 - `nh` takes the host from the name of the machine (`get_hostname`, nh 4.5.2).
 - The `person.nix` of a server is written by a program, a key a line, so `sed` takes one out. The owner edits theirs.
 - `devices/` goes whole, as it names nobody. The next update brings back who is in.
@@ -46,7 +45,7 @@ For an installation, a lost PC, a repair from a plain `iso`.
 - **Its host alone**, by `--to-command`, which makes no link (ADR 0257). `--backup=numbered` keeps what it replaces, as a change
   never sent there, or a machine of the same name.
 - First `monad-files`: where the server is, and its `key.pub`, which the first version lacks. All else from `/etc/monad`, which root owns:
-  `/persist/monad` is of whoever enters as the person. By name, as older servers give all of it.
+  `/persist/monad` is the person's. By name, whatever version the server runs.
 
 ## The files on the disk of a cloud server
 

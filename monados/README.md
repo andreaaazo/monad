@@ -410,10 +410,13 @@ order:
 
 On the server:
 
-1. Type `sudo nix-collect-garbage`: it deletes what no version uses.
-2. If someone may have a PC of yours, type `du --human-readable --max-depth=2 /persist/monad`, and delete there what is not
-   yours.
-3. Only once a PC of yours has your folder, or step 3 of
-   [Start Again on a New PC](installer/README.md#start-again-on-a-new-pc) took it, delete its sealed copies. Your devices
-   leave them again: `sudo find /var/lib/monad-folder/sealed -type f -delete`.
+1. If someone may have a PC of yours, restart it twice: each start puts what was in your home there aside, and deletes what
+   the start before put aside. Then shut it, by the first two commands of step 3 of
+   [Update a Server without Your PC](installer/README.md#update-a-server-without-your-pc), type
+   `du --human-readable --max-depth=2 /persist/monad`, and delete there what is not yours, links too.
+2. Type `sudo nix-collect-garbage`: it deletes what no version uses.
+3. If that is not enough, type `sudo ls -l --human-readable -S /var/lib/monad-folder/sealed`. Each of your devices leaves
+   there one sealed copy of your folder, of 256 MiB at most: with `sudo rm` delete the larger ones, which are not theirs.
+   Another may be the only copy of a change, so delete those only once a PC of yours has your folder, and what
+   [Start Again on a New PC](installer/README.md#start-again-on-a-new-pc) left out of it.
 4. Type again the step that said it.

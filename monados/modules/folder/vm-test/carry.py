@@ -183,6 +183,7 @@ def bring_its_files(desk: Pc, server: QemuMachine, address: str) -> None:
             *("hosts/r2d2:", "key.pub"),
         ],
     )
+    desk.writes("hosts/r2d2/host.nix", '"r2d2"')
 
 
 def typed(pc: Pc, command: str, *asked: tuple[str, str]) -> str:

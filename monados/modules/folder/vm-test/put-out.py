@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 FILLED, STOLEN = "2026-12-29", "2026-12-31"
 AGAIN = "Once it answers, type again: sudo monad-folder put-out lap"
+CLOSED = 255
 ENTERS = "/etc/ssh/authorized_keys.d"
 GONE = "/run/before"
 GOOD = "vader keeps the version for good."
@@ -28,7 +29,8 @@ PROGRAMS = "/run/current-system/sw/bin"
 RELEASES = ("/srv/monad", "/srv/other")
 RUNS = "vader runs it now."
 SEALED = "/var/lib/monad-folder/sealed"
-SHUT = "vader first takes no more files from any device, until it is updated"
+SHUT = "vader first takes no more files from any device, until it starts again."
+STOPPED = "nh os test did not end well, as it says above"
 TREE = "/var/cache/monad-folder/tree"
 WENT = "lap went out of your folder, put out by desk."
 WORD = "disko"
@@ -211,21 +213,12 @@ def lose_the_device(desk: Pc) -> None:
         raise AssertionError(message)
 
 
-def leaves(server: QemuMachine, script: str, *how: str) -> None:
-    server.succeed(
-        f"systemd-run {' '.join(how)} --uid=monad-folder"
-        f" --setenv=PATH={PROGRAMS} {PROGRAMS}/sh -c {shlex.quote(script)}"
-    )
-
-
 def fill_the_disk(server: QemuMachine) -> None:
-    server.succeed(f"date --set '{FILLED} 12:00'")
-    leaves(server, f"echo old >{SEALED}/kept", "--wait")
-    server.succeed(f"date --set '{STOLEN} 12:00'")
-    leaves(
-        server,
-        f"while :; do cat /dev/zero >>{SEALED}/lap; sleep 1; done",
-        "--collect --unit=fills",
+    writes = f"while :; do cat /dev/zero >>{SEALED}/lap; sleep 1; done"
+    server.succeed(
+        f"echo old >{SEALED}/kept",
+        "systemd-run --collect --unit=fills --uid=monad-folder"
+        f" --setenv=PATH={PROGRAMS} {PROGRAMS}/sh -c {shlex.quote(writes)}",
     )
     server.wait_until_succeeds(
         "journalctl --unit=fills.service | grep 'No space left on device'",
@@ -233,20 +226,34 @@ def fill_the_disk(server: QemuMachine) -> None:
     )
 
 
-def has_room_again(server: QemuMachine) -> None:
+def enter_the_account(desk: Pc, address: str) -> int:
+    command = (
+        "sftp -b /dev/null -o StrictHostKeyChecking=no"
+        f" -o UserKnownHostsFile=/dev/null monad-folder@{address}"
+    )
+    code, _ = desk.machine.execute(
+        f"runuser --login {desk.person} --command {shlex.quote(command)}"
+    )
+    return code
+
+
+def shut_a_server_whose_disk_is_full(
+    desk: Pc, server: QemuMachine, address: str
+) -> None:
+    expect("sftp ends with", enter_the_account(desk, address), 0)
+    fill_the_disk(server)
+    says(types(desk, "full"), 1, OUT, SHUT, STOPPED, AGAIN)
+    expect("sftp ends with", enter_the_account(desk, address), CLOSED)
     server.fail("systemctl is-active fills.service")
-    left = server.succeed(f"ls {SEALED}").split()
-    expect("what stays of the copies", left, ["kept"])
-    owner = server.succeed(f"stat --format=%U {SEALED}").strip()
-    expect("who leaves them now", owner, "monad-folder")
+    held = server.succeed(f"ls {SEALED}").split()
+    expect("the files that are left", held, ["kept", "lap"])
+    server.succeed(f"rm {SEALED}/lap")
 
 
 def update_the_server(
     desk: Pc, server: QemuMachine, keys: dict[str, str]
 ) -> None:
-    fill_the_disk(server)
     says(types(desk, "update"), 0, OUT, SHUT, RUNS, LEFT, GOOD)
-    has_room_again(server)
     expect("who enters", lets_in(server, desk.person, keys), {"desk"})
     runs, kept = server.succeed(
         f"readlink --canonicalize /run/current-system {SYSTEM}"
@@ -280,6 +287,9 @@ def main(
     steal(desk, keys)
     leave_a_server_that_is_another(desk, server, keys)
     lose_the_device(desk)
+    shut_a_server_whose_disk_is_full(desk, server, address)
     update_the_server(desk, server, keys)
+    server.succeed("systemd-tmpfiles --create")
+    expect("sftp ends with", enter_the_account(desk, address), 0)
     for machine in (desk.machine, server):
         expect("failed", machine.succeed("systemctl --failed --quiet"), "")

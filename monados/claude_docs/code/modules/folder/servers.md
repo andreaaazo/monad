@@ -20,11 +20,11 @@ The last step of `put-out.md`, by `cmd/monad-folder/servers.go`, as the person o
 
 ## In this order
 
-- **Before any update each server is shut** (`shut`, by root): `sealed/` goes to root, who is in it is ended, and with a day what came since goes,
-  by the server's clock. A full disk refuses the version that takes the key out, and the lost key may fill it. A start or a switch gives the folder
-  back (`tmpfiles`), the devices their copies.
-- It also enters as the person, who writes in `/persist/monad` and the store: the Wi-Fi, port 22 and the restart hold that, and
-  "A Full Disk" of `README.md` frees it, by hand, as those files may be the owner's.
+- **First each server is shut** (`shut`, by root), before any update: `chmod g+w` on the folder of the account, in which `sshd` then opens no
+  session (`ChrootDirectory` of `sshd_config`), and who is in it ends. Until the server starts, when `tmpfiles` gives the mode back, or at the first
+  switch since a start. Nothing is asked of who holds a key that goes.
+- **Nothing is deleted**, by the command or by a guide: a copy may be the last one of a change. A disk that is full stops the update, and "A Full Disk"
+  of `README.md` frees it by hand, for good, as the door is shut. What the person's own key reaches is held by the Wi-Fi, port 22 and the restart.
 - Then who has its version already, since a restart begins the only trial of one that waited for it; `nh` for all the others; one restart at a
   time.
 - **A server is done once it keeps that version for good**: `monad-boot stays`, as root, has nothing to say, and the two links name it, since one
@@ -35,9 +35,9 @@ The last step of `put-out.md`, by `cmd/monad-folder/servers.go`, as the person o
 
 | Option | Why not |
 | --- | --- |
-| A quota on `sealed/` | it costs at rest, and the person writes elsewhere too |
-| Each copy deleted, at any day | a device that is off may have left there alone what it changed |
-| The same in the guides with no PC | the newest copy of the folder is there: they shut, and delete nothing |
+| A quota on `sealed/` | it costs at rest, and holds one door of two |
+| `sealed/` given to root | who enters after it waits inside, and writes once the next version gives it back |
+| What came since the day deleted | nobody checks that this PC took it: the last change of a device may go |
 
 ## Open points
 
