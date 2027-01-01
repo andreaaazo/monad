@@ -55,6 +55,7 @@ let
       blocks = "blocks";
       choice = "choice";
       devices = map (partition: "${partition}/monados") partitions;
+      lock = "run/lock";
       notes = "notes";
       keys = "keys";
       pkgs = pkgs // {
@@ -108,6 +109,7 @@ let
         blocks = "blocks";
         choice = "choice";
         devices = map (partition: "${partition}/monados") partitions;
+        lock = "run/lock";
         notes = "notes";
         keys = "keys";
         pkgs = onBios;
