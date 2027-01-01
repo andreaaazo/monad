@@ -15,7 +15,7 @@ let
 
   inherit (cfg.server) partitions;
 
-  inherit (import ./server-mirror.nix { inherit config lib pkgs; }) mirror told;
+  inherit (import ./mirror-of-host.nix { inherit config lib pkgs; }) mirror told;
 
   mount = partition: "${utils.escapeSystemdPath partition}.mount";
 

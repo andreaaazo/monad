@@ -12,7 +12,7 @@
 let
   cfg = config.monad.boot;
 
-  inherit (import ./server-mirror.nix { inherit config lib pkgs; }) disks mirror;
+  inherit (import ./mirror-of-host.nix { inherit config lib pkgs; }) disks mirror;
 
   confirm = pkgs.writeShellApplication {
     name = "monad-boot";
