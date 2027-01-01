@@ -72,7 +72,7 @@ func (todo *job) listSticks() (sticks []machine.Disk, options []string) {
 		})
 		if disk.USB && !isChosen {
 			sticks = append(sticks, disk)
-			options = append(options, listStick(&disk)+disk.Contents())
+			options = append(options, disk.Holding(listStick(&disk)))
 		}
 	}
 

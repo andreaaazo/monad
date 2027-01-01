@@ -149,7 +149,7 @@ func tellMissing(lacks []machine.Lack) string {
 func tellDisks(disks []machine.Disk) string {
 	told := make([]string, 0, len(disks))
 	for _, disk := range disks {
-		told = append(told, tell(disk.String(), &disk))
+		told = append(told, disk.Told(disk.String()))
 	}
 
 	return strings.Join(told, "")
