@@ -23,7 +23,10 @@ in
   qemu.forceAccel = true;
 
   nodes.monados = {
-    imports = [ slices ];
+    imports = [
+      slices
+      ../../../tests/without-a-role.nix
+    ];
 
     monad.persistence = {
       enable = true;
@@ -35,8 +38,6 @@ in
       };
     };
 
-    networking.resolvconf.enable = false;
-    services.userborn.enable = true;
     system.switch.enable = true;
     systemd.services."crasher@" = {
       environment.TOKEN = "token-in-the-environment";
@@ -46,14 +47,7 @@ in
         User = "%i";
       };
     };
-    time.timeZone = "UTC";
-    users = {
-      mutableUsers = false;
-      users = {
-        root.hashedPassword = lib.mkForce null;
-        ${person}.isNormalUser = true;
-      };
-    };
+    users.users.${person}.isNormalUser = true;
 
     virtualisation = {
       diskImage = null;
