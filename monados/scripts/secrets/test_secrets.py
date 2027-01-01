@@ -450,6 +450,7 @@ class OwnerTest(SecretsTest):
             ("STICK", DISKS["PC"], 73, "both copies are on one disk"),
             ("STICK", "/dev/b vfat", 73, "both copies are on one disk"),
             ("PC", "/dev/a:/dev/c bcachefs", 73, "both copies are on one"),
+            ("STICK", "/dev/c:/dev/a bcachefs", 73, "both copies are on one"),
             ("STICK", "udev devtmpfs", 73, "a copy in the memory of this PC"),
             ("STICK", "a ramfs", 73, "a copy in the memory of this PC"),
             ("STICK", "tmpfs tmpfs", 73, "a copy in the memory of this PC"),
@@ -460,7 +461,8 @@ class OwnerTest(SecretsTest):
             ("STICK", "/home/me/.keys fuse.gocryptfs", 69, "another name"),
             ("STICK", "/dev/x vfat", 69, "does not tell which disk holds"),
             ("STICK", "/dev/n vfat", 69, "lsblk, of util-linux, does not name"),
-            ("STICK", "", 69, "findmnt, of util-linux, does not tell"),
+            ("STICK", "", 69, "findmnt, of util-linux, does not tell the disk"),
+            ("PC", " tmpfs", 69, "findmnt, of util-linux, does not tell what"),
         ):
             with (
                 self.subTest(name, source=source),

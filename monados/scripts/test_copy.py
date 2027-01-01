@@ -458,6 +458,7 @@ class CopyTest(Copying):
             ("STICK", "tmpfs tmpfs", 73, "on a disk of this PC, or in its"),
             ("STICK", "/dev/d vfat", 73, "on a disk of this PC, or in its"),
             ("STICK", "/dev/zram1 vfat", 73, "on a disk of this PC, or in its"),
+            ("STICK", "nas:/keys nfs4", 73, "on a disk of this PC, or in its"),
             ("STICK", "/dev/loop0 vfat", 69, "no disk is below /dev/loop0"),
             ("STICK", "/dev/e vfat", 69, "lsblk, of util-linux, does not tell"),
             ("STICK", DISKS["OWN"], 73, "on a disk of this PC, or in its"),

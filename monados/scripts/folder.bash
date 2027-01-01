@@ -36,6 +36,7 @@ find_disks() {
   found=$(findmnt --noheadings --nofsroot --output SOURCE,FSTYPE --target "${place}") \
     || die 69 "findmnt, of util-linux, does not tell the disk of: ${place}"
   read -r source kind <<<"${found##*$'\n'}"
+  [[ -n ${kind} ]] || die 69 "findmnt, of util-linux, does not tell what holds: ${place}"
 
   disks=()
   if [[ ${source} == /dev/* ]]; then
