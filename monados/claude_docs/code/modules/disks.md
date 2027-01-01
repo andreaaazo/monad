@@ -49,6 +49,7 @@ What the layouts share, and the one of a workstation. Its parts:
 | `virtual.nix` | the layout of the cloud: `claude_docs/code/roles/cloud.md` |
 | `readable.nix`, `readable-test.nix` | `disks/unread.md` |
 | `answers.nix` | `disks/mute.md` |
+| `script.nix` | the format script, without the compiler and ZFS that disko asks for: `disks/format.md` |
 | `cancel.nix`, `cancel-test.nix` | the end of a scrub, in Bash: that of nixpkgs brings Python, 138 MiB |
 | `server.nix` | `disks/server.md`: the layout of `monad.disks.server` |
 | `layout-file.nix` | `layout.json`, what `monad-disks` reads of that layout, and the program itself |

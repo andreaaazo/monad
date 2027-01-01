@@ -39,7 +39,6 @@ lib.concatMap systemOf machines
   pkgs.libxslt.bin
   pkgs.lklWithFirewall.lib
   pkgs.lndir
-  pkgs.makeBinaryWrapper
   pkgs.makeShellWrapper
   pkgs.microcode-amd
   pkgs.microcode-intel

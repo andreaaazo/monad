@@ -53,8 +53,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - The ISO holds the system and the format script of each reference, the source of every flake
   input, what makes its home, built again for each person, and the other build tools, by hand:
-  `task test:iso` names only the first missing. disko's script, built for each host, needs
-  `makeBinaryWrapper` (nixpkgs' `writers/scripts.nix`), and so gcc, 285 MiB.
+  `task test:iso` names only the first missing. No compiler: `claude_docs/code/modules/disks/format.md`.
 - What makes its home is the `inputDerivation` of each check and enabled file, which holds
   its builder's cores: another count, another ISO (the user decided).
 - `substitute = true` with no substituter: without it `nixos-install` builds everything
@@ -79,7 +78,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `task test:iso`: the real ISO, from a virtual USB stick, with 4 GiB of RAM,
   no network card, an NVMe and a rotating disk. By BIOS first: `claude_docs/code/installer/vm-test/bios.md`; last a
   server: `claude_docs/code/installer/vm-test/least.md`.
-- It refuses wrong answers, stops before the erase on `no`, builds `hosts.nix`, with cards its
+- It refuses wrong answers, stops before the erase on `no`, finds no compiler in its store, builds `hosts.nix`, with cards its
   machine lacks, is interrupted while copying the system, installs again, checks the result.
 - Its firmware, as shipped, lacks PK and KEK 2023. It checks, Secure Boot on, the
   keys, their backup, an update and an older version; the repair with it off; the way

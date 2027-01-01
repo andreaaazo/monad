@@ -245,6 +245,25 @@ in
         ];
   };
 
+  testCarriesNoCompilerAmongItsBuildTools = {
+    expr =
+      let
+        inherit (reference) pkgs;
+        tools = import ./closure.nix {
+          inherit lib pkgs;
+          sources = [ ];
+        } [ ];
+      in
+      lib.intersectLists (map toString tools) (
+        map toString [
+          pkgs.makeBinaryWrapper
+          pkgs.stdenv
+          pkgs.stdenv.cc
+        ]
+      );
+    expected = [ ];
+  };
+
   testShowsTheDisksOfEveryCardThatAServerKnows = {
     expr = {
       firmware = map (pack: pack.outPath) iso.config.hardware.firmware.paths;
