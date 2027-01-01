@@ -227,13 +227,13 @@ in
         {
           inherit (openssh) authorizedKeysInHomedir enable generateHostKeys;
           inherit (openssh.settings) UsePAM;
-          ours = lib.mergeAttrsList (
+          ours = lib.intersectAttrs (lib.mergeAttrsList (
             map (set: set.value) (
               lib.filter (
                 set: lib.hasPrefix "${toString ../..}/" (toString set.file)
               ) options.services.openssh.settings.definitionsWithLocations
             )
-          );
+          )) openssh.settings;
           generator = generators.systemd-ssh-generator;
           hostKeys = map (key: "${key.type} ${key.path}") openssh.hostKeys;
           keys = lib.filterAttrs (_: keys: keys != [ ]) (
