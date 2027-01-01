@@ -9,6 +9,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -110,6 +111,31 @@ func TestAloneWaitsForNobody(t *testing.T) {
 	}
 }
 
+// TestAReleaseLetsTheOthersIn is one while another program has the same open file, as each one that
+// starts has for a moment.
+func TestAReleaseLetsTheOthersIn(t *testing.T) {
+	t.Parallel()
+
+	for _, holds := range []func(string) (func() error, error){place.Alone, place.Hold} {
+		file := filepath.Join(t.TempDir(), "held")
+		release, err := holds(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		also := again(t, file)
+		if err = release(); err != nil {
+			t.Fatal(err)
+		}
+		release, err = place.Alone(file)
+		if err != nil {
+			t.Fatalf("once released it is held: %v", err)
+		}
+		if err = errors.Join(release(), syscall.Close(also)); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 // TestFitsIsWhatTheDiskTakes is a file in a folder as deep as the disk takes, and a little more:
 // what fits is written, with what waits beside it.
 func TestFitsIsWhatTheDiskTakes(t *testing.T) {
@@ -163,4 +189,32 @@ func try(t *testing.T, file string) error {
 	}()
 
 	return syscall.Flock(int(other.Fd()), syscall.LOCK_SH|syscall.LOCK_NB)
+}
+
+// again is the file that this program has open, once more, as a program that it starts gets it.
+func again(t *testing.T, file string) int {
+	t.Helper()
+
+	const opened = "/proc/self/fd"
+
+	all, err := os.ReadDir(opened)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, one := range all {
+		target, readErr := os.Readlink(opened + "/" + one.Name())
+		number, numberErr := strconv.Atoi(one.Name())
+		if readErr != nil || numberErr != nil || target != file {
+			continue
+		}
+		also, dupErr := syscall.Dup(number)
+		if dupErr != nil {
+			t.Fatal(dupErr)
+		}
+
+		return also
+	}
+	t.Fatalf("%s is not open", file)
+
+	return 0
 }
