@@ -219,27 +219,31 @@ in
               exit 0
             fi
             stop() {
-              echo "nothing is deleted: $1" >&2
+              printf '%s\n' "nothing is deleted: $1" "''${@:2}" >&2
               exit 1
             }
             nix-store --dump-db >/dev/null \
-              || stop "the database of Nix does not read. What mends it: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole"
+              || stop "the database of Nix does not read" "What mends it:" https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole
             nix-store --verify || true
             for place in /persist/fast; do
               mountpoint --quiet "$place" || {
                 rmdir /run/nix-leftovers
-                stop "$place is not mounted, and may hold what keeps a path"
+                stop "$place is not mounted, and may keep a path"
               }
             done
-            kept=$(find /nix/var/nix/gcroots /nix/var/nix/profiles -name auto -prune -o -name per-user -prune -o -type l -lname '/nix/store/*' -print) \
+            kept=$(find /nix/var/nix/profiles /nix/var/nix/gcroots -name auto -prune -o -name per-user -prune -o -type l -lname '/nix/store/*' -print) \
               || stop "what keeps a version cannot be read"
             lost=()
-            for version in /run/booted-system /run/current-system $kept; do
+            declare -A seen=()
+            for link in $kept /run/booted-system /run/current-system; do
+              version=$(readlink --canonicalize "$link")
+              [[ -z ''${seen[$version]-} ]] || continue
+              seen[$version]=$link
               nix-store --query --requisites "$version" | xargs ls --directory >/dev/null \
-                || lost+=("$version")
+                || lost+=("$link")
             done
             ((''${#lost[@]} == 0)) \
-              || stop "not whole on the disk, or unknown to Nix: ''${lost[*]}. What mends it: https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole"
+              || stop "not whole on the disk, or unknown to Nix" "''${lost[@]}" "What mends it:" https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole
             nix-store --gc --quiet --option keep-derivations false
             nix-store --verify
           '';
@@ -272,6 +276,7 @@ in
       lib.filter (command: !lib.hasInfix "`${command}`" steps) [
         "sudo mv /nix/var/nix/db /nix/var/nix/db-broken"
         "sudo nix-store --verify --check-contents --repair"
+        "sudo rm -r /nix/var/nix/db-broken"
         "sudo systemctl reboot"
         "sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations <n>"
       ];

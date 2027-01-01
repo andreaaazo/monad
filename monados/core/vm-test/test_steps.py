@@ -239,6 +239,7 @@ class Cutting(unittest.TestCase):
                 "with-a-root-of-nothing",
                 "with-an-older-version-lost",
                 "names-the-older",
+                "wider-than-a-terminal",
                 "with-the-older-given-up",
                 "weekly-cleanup",
                 "with-no-database",

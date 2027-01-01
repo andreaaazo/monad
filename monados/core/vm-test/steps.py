@@ -607,28 +607,35 @@ def mend_a_version(read: Read) -> list[str]:
             f" {WRITABLE},ro /nix/store"
         )
 
-    def says(words: str) -> str:
-        return (
-            f"{ROOT} journalctl --unit=nix-leftovers.service --lines=5"
-            f" --output=cat | grep --count '{words}'"
-        )
+    told = (
+        f"{ROOT} journalctl --unit=nix-leftovers.service --lines=20"
+        " --output=cat | tac | sed '/^nothing is deleted/q'"
+    )
+
+    def says(line: str) -> str:
+        return f"{told} | grep --count --line-regexp '{line}'"
 
     return compare(
         read,
         {
             "rooted": (after(f"{BACK} {whole} {KEEPS}"), "active"),
             "with-no-part": (after(without(part)), "failed"),
-            "names-the-part": (says(f"unknown to Nix: {KEEPS}[.]"), "1"),
+            "names-the-part": (says(KEEPS), "1"),
             "sent-again": (build, whole),
             "repaired": (after(f"{REPAIR} 2>/dev/null"), "active"),
             "with-the-part-back": (f"cat {part}", "part"),
             "with-no-whole": (after(without(whole)), "failed"),
-            "names-the-whole": (says(f"unknown to Nix: {KEEPS}[.]"), "1"),
+            "names-the-whole": (says(KEEPS), "1"),
             "whole-sent-again": (build, whole),
             "with-the-whole-back": (after(), "active"),
             "with-a-root-of-nothing": (after(f"{GONE} {AUTO}"), "active"),
             "with-an-older-version-lost": (after(f"{GONE} {OLDER}"), "failed"),
-            "names-the-older": (says(f"unknown to Nix: {OLDER}[.]"), "1"),
+            "names-the-older": (says(OLDER), "1"),
+            "wider-than-a-terminal": (
+                f"{told} | grep --invert-match https | awk 'length > 79'"
+                " | wc --lines",
+                "0",
+            ),
             "with-the-older-given-up": (
                 after(f"{FORGET} 2>/dev/null"),
                 "active",
@@ -643,7 +650,10 @@ def mend_a_version(read: Read) -> list[str]:
                 ),
                 "failed",
             ),
-            "names-the-database": (says("of Nix does not read[.]"), "1"),
+            "names-the-database": (
+                says(".*the database of Nix does not read"),
+                "1",
+            ),
             "with-the-database-back": (
                 after(
                     f"rm --recursive {DATABASE}",

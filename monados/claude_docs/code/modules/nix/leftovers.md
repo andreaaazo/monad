@@ -17,7 +17,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Before it deletes it asks, and a no stops it: does the whole database read, by `--dump-db` (of 115 pages damaged one
   at a time it saw each that broke a query, and `--check-validity` one; trial); is each data disk mounted, since Nix
   deletes a root whose link leads nowhere (`gc.cc`); is each version whole, in the database and on the disk, since Nix
-  would delete one it does not know. It names each that is not.
+  would delete one it does not know. It names each that is not, once, by its
+  link of the profile when it has one: a line each, under 80 letters, since `systemctl status` cuts at the terminal.
 - The versions are the one that started, the one that runs, and each direct link of `gcroots` and `profiles`. Not those
   in `auto`, where anyone may ask a root for a path that is not there (`daemon.cc`), nor in `per-user`, root's own: Nix
   still keeps what a good one holds (`gc.cc`).
@@ -36,16 +37,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- | --- | --- |
 | a path that another uses | only from a cache or a recipe, which the cleanup deletes | no: Nix counts it as there | yes |
 | the version itself | no, and it exits 0: it walks the database alone (`verifyAllValidPaths`) | yes | yes |
-| the database | the same | yes, once the old one is moved away | yes |
+| the database | the same | yes, once the old one is moved away | yes, with the server off |
 
-An older version is given up: its generation by hand, its slot by the next update.
-
-Rejected: to ask again at each switch. It then ends in error while a version stays lost, and `nh os switch` stops before
-the profile (`nixos.rs`).
+An older version is given up: its generation by hand, its slot by the next update. Why: ADR 0257.
 
 ## Open points
 
 - After a clean shutdown that unit looks at no disk: with one out the weekly cleanup drops its roots, as on a
   workstation.
 - The version sent again by `nh` is not tried on a server that lost one: in `test:host` a build of the same recipe stands
-  for it. Nor an update that takes the slot of a lost version.
+  for it. Nor an update that takes the slot of a lost version, nor the repair of the installer with the database moved
+  away.
