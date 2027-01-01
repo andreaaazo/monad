@@ -244,12 +244,18 @@ func (one *carries) took(other *carries, when string) {
 }
 
 const (
+	broken = " Its disk may be failing: enter it, and read its first lines. If they say nothing, " +
+		"someone may be in with the key of a device that you lost: put each of those out, with: " +
+		"sudo monad-folder put-out <its name>"
 	neverLeft = "silent, devices/r2d2.json: This machine never left the folder on r2d2. Turn " +
 		"it on. If it has another address, or another SSH key since it was installed again, " +
 		"write it in devices/r2d2.json."
 	letsNotIn = "silent, devices/r2d2.json: r2d2 does not let this machine in yet, so it " +
 		"carries the folder for the others alone. From a machine that it lets in, update it: " +
 		"\"Update a Server\" of monados/README.md says how."
+	keepsNone = "silent, devices/r2d2.json: r2d2 lets this machine in and does not write its file, " +
+		"so it has an older one or none. Its disk may be full: enter it, and type: " +
+		"df --human-readable /persist"
 	nearlyFull = "failed, : This machine does not take all that the others left on its servers: " +
 		"the disk of this machine is nearly full. Once that is mended, it goes on by itself."
 )
@@ -562,7 +568,7 @@ func faults() map[string]fault {
 		"a server that keeps nothing": {func(one *carries, server *carrier, _ string) {
 			server.lets(".", 0o500)
 			one.rounds()
-		}, neverLeft},
+		}, keepsNone},
 		"a file that the server does not give": {
 			func(one *carries, server *carrier, left string) {
 				one.leaves(8 * mebi)

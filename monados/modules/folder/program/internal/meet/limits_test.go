@@ -11,7 +11,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 
@@ -85,18 +84,25 @@ func TestGivesLittleRoom(t *testing.T) {
 	}
 }
 
-// TestSaysWhichServerTakesNothing is one that lets this device in, and takes no file, as with a
-// full disk.
-func TestSaysWhichServerTakesNothing(t *testing.T) {
+// TestAServerThatWritesNothingStillGives is one that lets this device in and takes no file, as
+// with a full disk: it is said at once, and what the others left there comes all the same.
+func TestAServerThatWritesNothingStillGives(t *testing.T) {
 	t.Parallel()
 
 	pcs, server := served(t, desk, lap)
+	pcs[lap].rounds()
+	one, gives := pcs[desk], server.does
 	server.does = "internal-sftp -R -d " + server.Folder
-	pcs[desk].rounds()
-	if said := pcs[desk].says(); len(said) != 1 ||
-		!strings.Contains(said[0], "This machine never left the folder on r2d2.") {
-		t.Fatalf("it says %q", said)
-	}
+	one.rounds()
+	one.took(pcs[lap], "of a server that writes nothing")
+	one.saysOnly("of a server that writes nothing", keepsNone)
+	server.closes()
+	one.rounds()
+	one.saysOnly("once it is off", neverLeft)
+	server.does = gives
+	server.opens(one.device.Key)
+	one.rounds()
+	one.saysOnly("once it writes")
 }
 
 // TestLeavesAFilePastItsLimit is a whole one of another device, larger than this one takes: the

@@ -29,6 +29,9 @@ import (
 
 const (
 	again  = 10 * time.Minute
+	broken = " Its disk may be failing: enter it, and read its first lines. If they say nothing, " +
+		"someone may be in with the key of a device that you lost: put each of those out, with: " +
+		"sudo monad-folder put-out <its name>"
 	day    = 24 * time.Hour
 	rounds = "carried.json"
 	// Since is there once a round began after the start of the machine, which empties its folder.
@@ -111,9 +114,18 @@ type answer struct {
 	// fault may be one of this machine, so none is left for ever.
 	Tries   map[string]int `json:"tries"`
 	Counted time.Time      `json:"counted"`
+	// Spoiled is since when a file is there with another content than its name says.
+	Spoiled map[string]time.Time `json:"spoiled"`
+	// Kept is the file that it last took from this device, Losses how often in a row it had it no
+	// more at the next round, and Lost since when.
+	Kept   string    `json:"kept"`
+	Lost   time.Time `json:"lost"`
+	Losses int       `json:"losses"`
 	// Closed says that it knows no key of this device.
 	Closed bool `json:"closed"`
 	Missed bool `json:"missed"`
+	// Refused says that it lets this device in, and does not write its file.
+	Refused bool `json:"refused"`
 }
 
 // Ask asks for a round of the servers when there is a need for one: a change that they do
@@ -150,6 +162,9 @@ func (carrier *Carrier) Notices(ctx context.Context) ([]notice.Notice, error) {
 	for _, server := range among.servers {
 		text := last.Servers[server.name].text(server.name)
 		if text != "" {
+			said = append(said, silent(device.Place(server.name), text)...)
+		}
+		for _, text = range last.Servers[server.name].spoils(server.name, among.marks) {
 			said = append(said, silent(device.Place(server.name), text)...)
 		}
 	}
@@ -322,6 +337,9 @@ func (last *carried) answer(name string) *answer {
 	if found.Tries == nil {
 		found.Tries = make(map[string]int)
 	}
+	if found.Spoiled == nil {
+		found.Spoiled = make(map[string]time.Time)
+	}
 
 	return found
 }
@@ -366,14 +384,25 @@ func (answer *answer) counts() {
 	}
 }
 
-// lists drops what is known of the files that a server no longer has.
+// lists drops what is known of the files that a server no longer has, and counts how often in a
+// row it lost the one of this device. Another one that does not know this device yet takes it
+// away too, but once a day.
 func (answer *answer) lists(names []string) {
-	maps.DeleteFunc(answer.Strange, func(name string, _ time.Time) bool {
-		return !slices.Contains(names, name)
-	})
+	gone := func(name string, _ time.Time) bool { return !slices.Contains(names, name) }
+	maps.DeleteFunc(answer.Strange, gone)
+	maps.DeleteFunc(answer.Spoiled, gone)
 	maps.DeleteFunc(answer.Tries, func(name string, _ int) bool {
 		return !slices.Contains(names, name)
 	})
+	if answer.Kept == "" || slices.Contains(names, answer.Kept) {
+		answer.Losses = 0
+
+		return
+	}
+	if answer.Losses == 0 {
+		answer.Lost = time.Now()
+	}
+	answer.Losses++
 }
 
 // settle notes how a round found a server.
@@ -386,13 +415,42 @@ func (answer *answer) settle(err error) {
 	}
 }
 
+// spoils is what the owner has to do about the files that a server spoiled, one for each device.
+func (answer *answer) spoils(name string, marks map[string]string) []string {
+	if answer == nil {
+		return nil
+	}
+	since := make(map[string]time.Time)
+	for file, when := range answer.Spoiled {
+		owner := marks[leaf.FindStringSubmatch(file)[1]]
+		if first, known := since[owner]; owner != "" && (!known || when.Before(first)) {
+			since[owner] = when
+		}
+	}
+	said := make([]string, 0, len(since))
+	for _, owner := range slices.Sorted(maps.Keys(since)) {
+		said = append(said, "What "+owner+" left on "+name+" is not whole there, since "+
+			since[owner].Format(time.DateOnly)+", so this machine does not take it."+broken)
+	}
+
+	return said
+}
+
 // text is what the owner has to do about a server, or nothing.
 func (answer *answer) text(name string) string {
 	cure := " Turn it on. If it has another address, or another SSH key since it was installed " +
 		"again, write it in " + device.Place(name) + "."
 
 	switch {
-	case answer == nil || !answer.Missed:
+	case answer == nil:
+		return ""
+	case answer.Missed && answer.Refused:
+		return name + " lets this machine in and does not write its file, so it has an older one " +
+			"or none. Its disk may be full: enter it, and type: df --human-readable /persist"
+	case answer.Losses > 1:
+		return name + " takes the file of this machine, and has it no more the next time, since " +
+			answer.Lost.Format(time.DateOnly) + "." + broken
+	case !answer.Missed:
 		return ""
 	case answer.Closed:
 		return name + " does not let this machine in yet, so it carries the folder for the " +

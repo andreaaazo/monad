@@ -176,6 +176,174 @@ func TestAFileOfNobodyGoesAfterADay(t *testing.T) {
 	}
 }
 
+// TestAClockThatWentBackDeletesNothing is a file of nobody that a clock ahead had seen first: it
+// has its day all the same.
+func TestAClockThatWentBackDeletesNothing(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	strange := strings.Repeat("0", 32) + "-" + strings.Repeat("0", 64)
+	server.Write(strange, "")
+	for _, passed := range []struct {
+		time  time.Duration
+		stays bool
+	}{{-2 * time.Hour, true}, {23 * time.Hour, true}, {2 * time.Hour, false}} {
+		pcs[desk].rounds()
+		pcs[desk].later(passed.time)
+		pcs[desk].rounds()
+		if slices.Contains(server.names(), strange) != passed.stays {
+			t.Fatalf("after %s more the server holds %v", passed.time, server.names())
+		}
+	}
+}
+
+// TestAServerKeepsTheFileOfALostHistory is a device that has nothing to put in its place.
+func TestAServerKeepsTheFileOfALostHistory(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	before := server.names()
+	one.device.Git("update-ref", "-d", shared)
+	for range 3 {
+		one.rounds()
+	}
+	if after := server.names(); !slices.Equal(before, after) {
+		t.Errorf("the server had %v, and has %v", before, after)
+	}
+	one.saysOnly("with no history")
+}
+
+// TestSaysWhichServerLosesTheFile is one that takes each file, and has it no more at the next
+// round: once may be a server installed again. A file that this device replaces is not lost.
+func TestSaysWhichServerLosesTheFile(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	one.device.Write("machine", "desk, changed\n")
+	one.signs("a change")
+	for range 2 {
+		one.rounds()
+	}
+	one.saysOnly("of a file that it replaced")
+	server.empties()
+	one.rounds()
+	one.saysOnly("of one file lost")
+	one.later(25 * time.Hour)
+	since := time.Now().Add(-25 * time.Hour).Format(time.DateOnly)
+	server.empties()
+	one.rounds()
+	one.saysOnly("of each file lost", "silent, devices/r2d2.json: r2d2 takes the file of this "+
+		"machine, and has it no more the next time, since "+since+"."+broken)
+	one.rounds()
+	one.saysOnly("once it keeps one")
+	server.empties()
+	one.rounds()
+	one.saysOnly("of one file lost later")
+}
+
+// TestALoneDeviceLosesNothing is one that takes its own file away, as nobody else opens it.
+func TestALoneDeviceLosesNothing(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.rounds()
+	one.device.Delete(device.Place(lap))
+	one.signs("desk is alone")
+	for range 4 {
+		one.rounds()
+	}
+	if said := one.says(); len(server.names()) > 0 || len(said) != 1 ||
+		!strings.Contains(said[0], "No server gets the folder") {
+		t.Errorf("the server has %v, and desk says %q", server.names(), said)
+	}
+}
+
+// TestSaysWhichServerSpoilsAFile is what another device left, with another content than its name
+// says: the server is to blame, once its tries end, until the file is whole or gone.
+func TestSaysWhichServerSpoilsAFile(t *testing.T) {
+	t.Parallel()
+
+	for mends, mended := range map[string]func(server *carrier, name, whole string){
+		"once it is whole": func(server *carrier, name, whole string) { server.Write(name, whole) },
+		"once it is gone":  func(server *carrier, name, _ string) { server.Delete(name) },
+	} {
+		t.Run(mends, func(t *testing.T) {
+			t.Parallel()
+
+			pcs, server := served(t, desk, lap)
+			pcs[lap].rounds()
+			one, name := pcs[desk], server.names()[0]
+			whole := server.Read(name)
+			server.Write(name, "noise")
+			for range 2 {
+				one.rounds()
+			}
+			one.saysOnly("while it tries")
+			one.rounds()
+			one.later(25 * time.Hour)
+			since := time.Now().Add(-25 * time.Hour).Format(time.DateOnly)
+			for range 4 {
+				one.saysOnly("of a spoiled file", "silent, devices/r2d2.json: What lap left on "+
+					"r2d2 is not whole there, since "+since+", so this machine does not take it."+
+					broken)
+				one.rounds()
+			}
+			mended(server, name, whole)
+			one.later(25 * time.Hour)
+			one.rounds()
+			one.saysOnly(mends)
+		})
+	}
+}
+
+// TestBlamesNoServerForAFileThatItKept is one that comes as it was left and does not open, as
+// one sealed before this device was in, one past the limit, and a spoiled one that a fault of
+// this machine may explain.
+func TestBlamesNoServerForAFileThatItKept(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		leaves func(one, lap *carries, server *carrier) string
+		says   []string
+	}{
+		"a file for another device": {func(_, lap *carries, _ *carrier) string {
+			return lap.sealsFor(lap, "pack")
+		}, nil},
+		"a file past the limit": {func(_, _ *carries, _ *carrier) string {
+			return strings.Repeat("0", 2*mebi+1)
+		}, nil},
+		"a wrong file on a full disk": {func(one, _ *carries, _ *carrier) string {
+			one.leaves(0)
+
+			return ""
+		}, []string{nearlyFull}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			pcs, server := served(t, desk, lap)
+			pcs[lap].rounds()
+			one, left := pcs[desk], server.names()[0]
+			server.empties()
+			content := test.leaves(one, pcs[lap], server)
+			place := left[:33] + digest(content)
+			if content == "" {
+				place = left
+			}
+			server.Write(place, content)
+			for range 4 {
+				one.rounds()
+			}
+			one.saysOnly("of "+name, test.says...)
+		})
+	}
+}
+
 // TestAFileThatDoesNotOpenIsTriedAgain is a wrong file under a right name, then the right one:
 // three times, and three more a day later.
 func TestAFileThatDoesNotOpenIsTriedAgain(t *testing.T) {
@@ -190,7 +358,6 @@ func TestAFileThatDoesNotOpenIsTriedAgain(t *testing.T) {
 		for range lost {
 			pcs[desk].rounds()
 		}
-		pcs[desk].saysOnly("of a wrong file")
 		server.Write(name, whole)
 		pcs[desk].later(23 * time.Hour)
 		pcs[desk].rounds()

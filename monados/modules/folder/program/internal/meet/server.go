@@ -22,32 +22,45 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
 )
 
+// tries is how often a day a file that does not open is asked for.
+const tries = 3
+
 // leaf is the name of a file on a server: whose it is, what it holds, and whether it is
 // still on its way.
 var leaf = regexp.MustCompile(`^([0-9a-f]{32})-([0-9a-f]{64})(\.new)?$`)
 
-// errUnkept is a file that did not come whole from a server that still answers.
-var errUnkept = errors.New("the file is not kept")
+var (
+	// errUnkept is a file that did not come whole from a server that still answers.
+	errUnkept = errors.New("the file is not kept")
+	errWide   = errors.New("the file is larger than any that a device leaves")
+)
 
 // left is a file of another device on a server.
 type left struct{ name, digest, owner string }
 
 // serve is one server: this device leaves its file there unless it is there, takes away
-// what it left before and what no device of the folder left, then takes what is new.
+// what it left before and what no device of the folder left, then takes what is new, also from
+// one that writes nothing.
 func (round *round) serve(ctx context.Context, server *other) error {
+	answer := round.last.answer(server.name)
+	answer.Refused = false
 	names, err := round.list(ctx, server)
 	if err != nil {
 		return err
 	}
-	answer := round.last.answer(server.name)
 	answer.Missed = false
 	answer.lists(names)
 	answer.counts()
 	come, does := round.sort(answer, names)
 	if len(does) > 0 {
-		if _, err = round.sftp(ctx, server, does...); err != nil {
-			return err
-		}
+		_, err = round.sftp(ctx, server, does...)
+	}
+	answer.Refused = errors.Is(whose(err), errUnkept)
+	if err != nil && !answer.Refused {
+		return err
+	}
+	if err == nil {
+		answer.Kept = round.last.Name
 	}
 	for _, file := range come {
 		err = errors.Join(err, round.take(ctx, server, &file))
@@ -106,24 +119,26 @@ func (round *round) sort(answer *answer, names []string) (come []left, does []st
 
 // stale says whether a file that no other device of the folder left has to go: an older one of
 // this device, once a newer one takes its place or nobody is there to open it, and one that
-// was strange for a day.
+// was strange for a day. A day that begins later than now is of a clock that was ahead.
 func (round *round) stale(answer *answer, name, owner string) bool {
 	if owner == mark(round.Key) {
-		return name != round.last.Name && (round.last.Name != "" || round.last.Tried == "")
+		alone := round.among.tip != "" && len(round.among.opens) == 0
+
+		return name != round.last.Name && (round.last.Name != "" || alone)
 	}
 	from, known := answer.Strange[name]
-	if !known {
+	if !known || from.After(time.Now()) {
 		answer.Strange[name] = time.Now()
+
+		return false
 	}
 
-	return known && !within(from, day)
+	return !within(from, day)
 }
 
 // wants says whether a file is still to take: a few times a day from each server that has it,
 // until one gives it whole.
 func (round *round) wants(answer *answer, name string) bool {
-	const tries = 3
-
 	_, done := round.last.Done[name]
 
 	return !done && answer.Tries[name] < tries
@@ -178,12 +193,15 @@ func (round *round) take(ctx context.Context, server *other, file *left) error {
 		if statErr != nil || came.Size() < round.Largest {
 			return whose(err)
 		}
+
+		return round.blames(ctx, server, file, errWide)
 	}
 	when, err := round.unseal(ctx, from, file)
 	if err != nil {
 		return round.blames(ctx, server, file, err)
 	}
 	round.last.Done[file.name] = time.Now()
+	delete(round.last.answer(server.name).Spoiled, file.name)
 	if now := time.Now(); when.After(now) {
 		when = now
 	}
@@ -195,16 +213,24 @@ func (round *round) take(ctx context.Context, server *other, file *left) error {
 }
 
 // blames counts a try of a file that did not open, and notes what this machine lacks, which
-// gives it back. A machine that is turned off blames nobody; a file that takes all the time of
+// gives it back. With nothing lacking, a server that has another content than it was left is to
+// blame, after the last try: one that does not open as it was left may be for other devices. A machine that is turned off blames nobody; a file that takes all the time of
 // a server is to blame, or none after it would ever come.
 func (round *round) blames(ctx context.Context, server *other, file *left, err error) error {
 	if errors.Is(ctx.Err(), context.Canceled) {
 		return ctx.Err()
 	}
 	log.Printf(failed, file.name+", of "+file.owner, err)
-	round.last.answer(server.name).Tries[file.name]++
+	answer := round.last.answer(server.name)
+	answer.Tries[file.name]++
 	if fault := round.lacks(ctx); fault != nil {
 		round.last.Stuck = fault.Error()
+
+		return ctx.Err()
+	}
+	if _, known := answer.Spoiled[file.name]; !known && errors.Is(err, errCut) &&
+		answer.Tries[file.name] >= tries {
+		answer.Spoiled[file.name] = time.Now()
 	}
 
 	return ctx.Err()
