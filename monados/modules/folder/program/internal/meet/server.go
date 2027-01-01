@@ -40,7 +40,7 @@ func (round *round) serve(ctx context.Context, server *other) error {
 		return err
 	}
 	answer := round.last.answer(server.name)
-	answer.Closed, answer.Missed = false, false
+	answer.Missed = false
 	answer.lists(names)
 	answer.counts()
 	come, does := round.sort(answer, names)

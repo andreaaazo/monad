@@ -243,7 +243,8 @@ func (one *carries) took(other *carries, when string) {
 	}
 }
 
-// carrier is a server: a folder behind an sshd, with a door that the others know.
+// carrier is a server: a folder behind an sshd, with a door that the others know. One that is
+// there once is off as soon as somebody came in.
 type carrier struct {
 	*trial.Device
 
@@ -251,7 +252,6 @@ type carrier struct {
 	tb   testing.TB
 	at   string
 	does string
-	// once is a server that is off as soon as one came in.
 	once bool
 }
 
@@ -284,6 +284,9 @@ func (server *carrier) files() map[string]string {
 
 // hears is the sshd that answers one that comes.
 func (server *carrier) hears(comes net.Conn) error {
+	if server.once {
+		server.closes()
+	}
 	socket, is := comes.(*net.TCPConn)
 	if !is {
 		return errSocket
@@ -359,9 +362,6 @@ func (server *carrier) opens(keys ...string) {
 	go func(door net.Listener) {
 		for comes, closed := door.Accept(); closed == nil; comes, closed = door.Accept() {
 			go func() { log.Println("the server heard:", server.hears(comes)) }()
-			if server.once {
-				server.closes()
-			}
 		}
 	}(server.door)
 }

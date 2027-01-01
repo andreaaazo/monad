@@ -44,7 +44,7 @@ Each workstation leaves its history on each server, sealed for the others, and t
 5. Each new file is taken. One that does not open has three tries a day from each server. When this PC lacks something, the owner reads it, and
    each file has its tries again once mended. Facts say it, never a program's words, which who left the file may choose: a
    key, room in the history, 1 GiB on the disk.
-6. A server off, or that refuses, is told with any disk: `sftp` ends with 255, and with 1 for a full one (trial). One that
+6. What fails is the server's, but a file that `sftp` cannot write: it ends with 1 then, with 255 when one goes (trial). One that
    stands still has its share of nine minutes; one that floods, 256 names of devices, 256 of nobody, 1 MiB.
 
 ## A taking, in order
