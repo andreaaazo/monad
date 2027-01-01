@@ -155,12 +155,13 @@ SERVICES = {
     "services": (
         (
             "systemctl is-active chronyd.service nix-daemon.socket sshd.service"
-            " systemd-networkd.service systemd-oomd.service"
+            " systemd-networkd.service"
             " systemd-resolved.service fstrim.timer nh-clean.timer"
             " | sort --unique"
         ),
         "active",
     ),
+    "thrashing-ends": ("cat /sys/kernel/mm/lru_gen/min_ttl_ms", "1000"),
 }
 PATHS = (
     "all=$(nix-store --query --requisites /run/current-system)"
@@ -204,7 +205,7 @@ LEAN = {
         (
             f"{PATHS} {{ grep --extended-regexp"
             " -- '-(flatpak|geoclue|gnome-desktop|grub|man-db|modemmanager"
-            "|sbctl|shader-slang|umockdev)-[0-9]' || echo none; }"
+            "|ostree|sbctl|shader-slang|umockdev)-[0-9]' || echo none; }"
         ),
         "none",
     ),

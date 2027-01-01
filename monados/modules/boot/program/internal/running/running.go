@@ -40,6 +40,10 @@ const (
 // ErrAlone says that no guard watches the version that runs.
 var ErrAlone = errors.New("the guard of the start does not run")
 
+// ErrUnseen says that the guard lives and has not looked yet: it does as it starts, or once the
+// switch that runs has ended.
+var ErrUnseen = errors.New("the guard of the start has not looked yet")
+
 // Record is the file that says the guard lives, as long as it is open, and what it sees.
 type Record struct {
 	file *os.File
@@ -212,6 +216,10 @@ func Watched(root string) (version string, since time.Duration, failure error) {
 
 	if err != nil {
 		return "", 0, err
+	}
+
+	if len(text) == 0 {
+		return "", 0, ErrUnseen
 	}
 
 	lines := strings.Split(strings.TrimSpace(string(text)), "\n")

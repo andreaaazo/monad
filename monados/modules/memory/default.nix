@@ -6,5 +6,6 @@
   imports = [
     ./compression.nix
     ./options.nix
+    ./runaway.nix
   ];
 }

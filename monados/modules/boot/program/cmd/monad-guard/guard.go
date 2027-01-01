@@ -321,6 +321,10 @@ func (server *machine) watch() {
 
 	defer runtime.KeepAlive(seen)
 
+	if server.switching() == "" {
+		server.record(seen.See(first))
+	}
+
 	for {
 		why, lock := server.wait(seen, first, stays)
 		if !server.inPlace {
