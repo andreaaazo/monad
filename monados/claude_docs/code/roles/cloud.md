@@ -19,7 +19,7 @@ A server on a virtual machine of any provider with a screen console (ADR 0083).
 
 ## How it works
 
-- `disk`, beside what every role has, makes the whole machine (tests). The submodule is closed: a
+- `disk`, beside what every role has, makes the whole machine. The submodule is closed: a
   stick, a second disk or an address is refused by name.
 - A service is a slice, turned on in `cloud.nix`, or in `base.nix` for both servers. It opens
   its own port; its data go in `monad.disks.data.fast`, `/persist/fast` as at home, here a
@@ -30,9 +30,10 @@ A server on a virtual machine of any provider with a screen console (ADR 0083).
 
 ## What the Internet reaches
 
-- One port, TCP 22: OpenSSH takes the keys of the person alone, and
-  counts who fails by network (`claude_docs/code/modules/ssh.md`). No UDP port.
-- Also the answers of NixOS's firewall to `ping`, and to DHCPv6 from the same link.
+- TCP 22 alone, by key: the person, and the folder's devices by SFTP in a closed folder
+  (`claude_docs/code/modules/folder/carry.md`); who fails is counted by network
+  (`claude_docs/code/modules/ssh.md`).
+- Also what the firewall answers to `ping`, and to DHCPv6 from the same link.
 - Its static addresses are on its disk alone: `installer/memory.md`.
 - Nothing before the disk is open: the initrd has no network.
 - Nothing asks the provider for keys, units or a network (a test). If an update brings

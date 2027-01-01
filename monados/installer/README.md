@@ -363,7 +363,8 @@ These steps replace those of [Install](#install), and call them by number. Read 
    is well when, at rest, the last state is deeper than `C1` and `C1E` and has 90% or more, and under load the speed is
    at least the base one that the maker gives. With no deeper state, look for "C-states" in the settings of the
    firmware. Otherwise go on. When the watts are below zero, read again.
-7. Do step 6 of [Install](#install): the stick goes to the end of its cable.
+7. Do step 6 of [Install](#install): the stick goes to the end of its cable. The first server that you ever install has more
+   to say: [measure it](first-servers.md#at-home) here, before you go on.
 8. Pull the power cord, and plug it in again. It is well when, some minutes later, you enter, and the
    first lines say `disks: whole`.
 9. With two disks or more, try the loss of one: a single disk, once, and never with your files there. A power cut may
@@ -545,7 +546,8 @@ and you go on from step 7. Otherwise start the rescue system there, and begin ag
    stick as [the folder](#copy-your-folder-to-a-stick).
 2. Try the way back once. On the page of the provider start the rescue system with your first key, open its console, and
    do step 5 again, in a new terminal after step 4: it is well when it ends with a command that enters the small
-   monadOS. Then turn the rescue system off on that page, restart the server, type the 64 letters, and enter.
+   monadOS. Then turn the rescue system off on that page, restart the server, type the 64 letters, and enter. The first
+   one that you ever rent has more to say: [measure it](first-servers.md#in-the-cloud) here, before you go on.
 3. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and no
    line ends with `type:`. The server is ready for your files.
 
@@ -903,7 +905,7 @@ Before you use the folder, let Nix read what `devices/<host>.json` now holds. If
 nix --extra-experimental-features nix-command eval --impure --expr 'builtins.attrNames (builtins.fromJSON (builtins.readFile ./devices/<host>.json))'
 ```
 
-If it was updated since its installation, bring those of its last update:
+If it was updated or repaired since its installation, bring those of its last version:
 
 ```bash
 ssh <person>@<address> tar --create --directory=/etc/monad hosts/<host> | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' 'hosts/<host>/*'
@@ -946,9 +948,17 @@ only [a new start](#start-again-on-a-new-pc).
    your folder, stop, and begin again from step 1. A device of your folder is a PC of `devices/`: if one is not yours any
    more, stop too, and take it out first, by step 6 of [Start Again on a New PC](#start-again-on-a-new-pc).
 4. Turn Secure Boot on again, if it was on, and restart. If the new key has a name of its own, write it in
-   `~/.ssh/config`, in place of the lost one. If you left `iso`,
-   [bring the files of the server into your folder](#bring-the-files-of-a-server-into-your-folder). Then
-   [copy the folder](#copy-your-folder-to-a-stick) again. After a lost PC, go on from step 4 of
+   `~/.ssh/config`, in place of the lost one. If you left `iso`, or the last words of step 3 say so,
+   [bring the files of the server into your folder](#bring-the-files-of-a-server-into-your-folder).
+
+   If they said so, and people of your folder have secrets, seal them for the key that came, with a copy of the key of
+   their owner, then do [Update a Server](../README.md#update-a-server):
+
+   ```bash
+   nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync <copy>
+   ```
+
+   Then [copy the folder](#copy-your-folder-to-a-stick) again. After a lost PC, go on from step 4 of
    [Start Again on a New PC](#start-again-on-a-new-pc) for your other servers.
 
 ## Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start
