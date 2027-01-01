@@ -32,13 +32,14 @@ func TestJoinGivesTheDiskToEachSet(t *testing.T) {
 	newFastCopy := []string{addFast, markFast, growFast}
 	newSystemCopy := append(unchecked("md_system"), addSystem, markSystem, growSystem)
 	mirrors := slices.Concat([]string{
-		readable, signatures, tryFast, trySystem, nameE, stopE, partitions, "make e",
+		readable, signatures, tryFast, trySystem, nameE, stopE, partitions, settled, "make e",
 	}, unchecked("md_fast"), newFastCopy, newSystemCopy)
 	gives(t, map[string]*gift{
 		"a copy of the system and of the fast data": {mirrors, trial{layout: copied()}},
 		"a spare of the system": {
 			[]string{
-				readable, signatures, trySystem, nameE, stopE, partitions, "make e", addSystem,
+				readable, signatures, trySystem, nameE, stopE, partitions, settled, "make e",
+				addSystem,
 			},
 			trial{layout: spare()},
 		},
@@ -93,7 +94,8 @@ func TestJoinStrikesWhatWasWrittenDownOfTheDisk(t *testing.T) {
 		"once it entered each array": {
 			slices.Concat(
 				[]string{
-					readable, signatures, tryFast, trySystem, nameE, stopE, partitions, "make e",
+					readable, signatures, tryFast, trySystem, nameE, stopE, partitions, settled,
+					"make e",
 				},
 				unchecked("md_fast"), []string{addFast, markFast}, strikes(wroteA+wroteE),
 				[]string{growFast}, unchecked("md_system"), []string{addSystem, markSystem},
@@ -416,7 +418,9 @@ func TestJoinSaysWhenTheDiskStaysASpare(t *testing.T) {
 	t.Parallel()
 
 	added := slices.Concat(
-		[]string{readable, signatures, tryFast, trySystem, nameE, stopE, partitions, "make e"},
+		[]string{
+			readable, signatures, tryFast, trySystem, nameE, stopE, partitions, settled, "make e",
+		},
 		unchecked("md_fast"), []string{addFast, markFast},
 	)
 	synctest.Test(t, func(t *testing.T) {
@@ -461,7 +465,7 @@ func TestJoinStopsOnWhatItCannotRead(t *testing.T) {
 	}}, 70, "monad-disks: read the kernel: read sys/class/block/dm-10/dm/name: is a directory\n"+
 		warning,
 		[]string{
-			readable, signatures, trySystem, nameE, stopE, partitions, "make e", addSystem,
+			readable, signatures, trySystem, nameE, stopE, partitions, settled, "make e", addSystem,
 		})
 }
 
@@ -472,15 +476,15 @@ func TestJoinSpreadsABtrfsOnTheDisk(t *testing.T) {
 		"a spare of the system, and a disk of a btrfs": {
 			[]string{
 				readable, signatures, trySystem, askKey, keyOpens, nameE, stopLarge,
-				partitions, "make e", addKey, addLarge, addSystem, spreadData, convert,
+				partitions, settled, "make e", addKey, addLarge, addSystem, spreadData, convert,
 			},
 			trial{layout: spread()},
 		},
 		"a disk of a btrfs that a join cut before the sets left open": {
 			[]string{
 				readSystem, closeSystem, closeLarge, readable, signatures, trySystem, askKey,
-				keyOpens, nameE, stopLarge, partitions, "make e", addKey, addLarge, addSystem,
-				spreadData, convert,
+				keyOpens, nameE, stopLarge, partitions, settled, "make e", addKey, addLarge,
+				addSystem, spreadData, convert,
 			},
 			trial{layout: spread(), changed: unlocked(nil)},
 		},

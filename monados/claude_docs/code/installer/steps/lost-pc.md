@@ -60,7 +60,7 @@ NixOS puts beside each file (`etc.nix`). The rescue system has another identity 
 
 - `update-alone` types the first two sections, on a server just installed: `claude_docs/code/modules/boot/remote.md`. It makes the
   folder, starts the agent and writes the person itself. `test_remote.py` holds what it types of the second.
-- `scripts/test_copy.py` types the command that opens the copy; `scripts/test_lost_pc.py` the two `tar`, on files like those of a
+- `scripts/test_copy.py` types the command that opens the copy; `installer/test_lost_pc.py` the two `tar`, on files like those of a
   server and of a disk, a secret too.
 - `cloud-uefi` types the third, then mends with those files: `claude_docs/code/installer/vm-test/cloud.md`.
 - `iso` of nix-unit: the commands of the server alone, word for word and in order.
