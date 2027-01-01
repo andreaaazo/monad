@@ -63,11 +63,12 @@ of the flake, and hold no logic.
   is `null`, so `task run` does not reinstall each time.
 - `checks.<system>.<name>` lists every host here as its toplevel. `nix flake check` alone asks
   each `nixosConfigurations` only for the `type` of its toplevel, which checks the
-  assertions and not the warnings (`checkAssertWarn config.assertions [ ]`, `top-level.nix`); a check
+  assertions and not the warnings (`checkAssertWarn`, `top-level.nix`); a check
   evaluates the derivation, warnings and deeper errors too.
 
 ## The other outputs
 
+- `<system>`: the first of `systems`.
 - `installer.nix` evaluates the two reference machines, `nixosModules.default` with
   `reference.nix` or `server.nix` of `installer/iso/`. `isoOf` hands the ISO their systems, the program, the
   folder (`data.nix`), the choices (`choices.nix`), the code (`repository.nix`), the store paths of each input but `self`,
@@ -81,7 +82,7 @@ of the flake, and hold no logic.
   `test-host` one for every host here (`claude_docs/code/tests/vm.md`).
 - `vm-tests.nix` and `benchmarks.nix` turn off the documentation of the packages, not
   `man-db`: one that does not build would stop the test (`tests/nodes.nix`).
-- `tests.nix` sets `lib.tests` from `tests/`, with `nixosModules.default` and the
+- `tests.nix` sets `lib.tests` from `tests/`, with `tests/machine.nix` and the
   flake's packages, which `benchmarks/tests.nix` and `tests/nodes-test.nix` read. They are under `lib` because `nix flake check`
   knows that output, and warns about an output `tests` (trial).
 
