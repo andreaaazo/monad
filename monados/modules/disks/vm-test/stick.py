@@ -30,6 +30,7 @@ if TYPE_CHECKING:
 
 BROKEN = "empty1.qcow2"
 BY_HAND = "/run/by-hand"
+SEEN = "When Somebody Saw a Password or a Passphrase"
 EACH_MONTH = f", and {TRY} tries it each month\n"
 SHOP = "/dev/disk/by-id/usb-QEMU_QEMU_HARDDISK_shop-0:0"
 WRONG_KEY = 2
@@ -131,26 +132,23 @@ def start_alone(machine: QemuMachine) -> None:
 
 
 def change_passphrase(machine: QemuMachine, readme: str, old: str) -> str:
-    section = "When Somebody Saw a Password or a Passphrase"
-    lists, draws, adds, removes, tries, _ = written(
-        readme, section, {"<person>": "alice"}
+    draws, lists, changes, tries, _ = written(
+        readme, SEEN, {"<person>": "alice", "<disk>": "DISK"}
     )[6:]
     new = machine.succeed(draws).strip()
-    machine.succeed(
-        f"{lists} >/run/listed",
-        "test $(wc --lines </run/listed) = 2",
-        f"printf '{old}\\n{new}\\n%.0s' 1 2 >/run/typed",
-        f"{lists}; {adds} </run/typed",
-        f"{lists}; echo {old} | {{ {tries}; }} >/run/before",
-        "sed 's/$/ still opens/' /run/listed | diff - <(sed 1d /run/before)",
-        f"printf '%s\\n' {new} {old} {old} >/run/typed",
-        f"{lists}; {{ {removes}; }} </run/typed",
-        f"{lists}; echo {old} | {{ {tries}; }} >/run/after 2>&1 || true",
-        "test $(grep --count '^No key available' /run/after) = 2",
-        "! grep 'still opens' /run/after",
-        start(TRY),
-    )
-    opens(machine, new, *machine.succeed("cat /run/listed").split())
+    disks = machine.succeed(f"realpath $({lists}) | sort").split()
+    locked = machine.succeed("realpath /dev/md/system /dev/md/fast | sort")
+    if disks != locked.split():
+        message = f"the steps find {disks}, not {locked}"
+        raise AssertionError(message)
+    for disk in disks:
+        machine.succeed(
+            f"printf '%s\\n' {old} {new} | {changes.replace('DISK', disk)}",
+            f"echo {new} | {tries.replace('DISK', disk)}",
+        )
+        machine.fail(f"echo {old} | {tries.replace('DISK', disk)}")
+    opens(machine, new, "/dev/md/system", "/dev/md/fast")
+    machine.succeed(start(TRY))
     answers(machine, UNSCRUBBED, "stick: whole\n", EACH_MONTH)
     return new
 

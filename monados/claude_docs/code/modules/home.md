@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `shell.nix` | bash, which gives the programs the variables set here |
 | `terminal.nix` | kitty |
 | `tests.nix` | the unit tests |
-| `vm-test/` | the layouts of three keyboards, how the login ends |
+| `vm-test/` | the layouts of three keyboards, the keys to a text console, how the login ends |
 
 ## How it works
 

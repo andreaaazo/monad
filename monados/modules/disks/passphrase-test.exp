@@ -3,9 +3,17 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 set timeout 60
-lassign $argv commands old new
+lassign $argv commands old new recovers
 set file [open $commands]
-lassign [split [read $file] "\n"] lists draws adds removes tries renews
+lassign [split [read $file] "\n"] draws lists changes tries renews
+
+set well "Command successful."
+set refused "Command failed"
+
+proc fails {why} {
+  puts "\nthe passphrase of the disks: $why"
+  exit 1
+}
 
 proc answers {word} {
   while {![regexp -- {-echo\M} [exec stty --all --file=$::spawn_out(slave,name)]]} {
@@ -14,44 +22,76 @@ proc answers {word} {
   send -- "$word\r"
 }
 
-proc types {line words name} {
+proc types {line words} {
   send -- "$line\r"
   expect {
     -ex "$line\r\n" {}
-    timeout { exit 1 }
+    timeout { fails "the terminal does not take: $line" }
   }
   set said ""
   expect {
     -re {^(.*)ready> $} { append said $expect_out(1,string) }
     -re {^.*(: |echo\) )$} {
       append said $expect_out(buffer)
+      if {![llength $words]} { fails "it asks once more: $line" }
       set words [lassign $words word]
       answers $word
       exp_continue
     }
-    timeout { exit 1 }
-    eof { exit 1 }
+    timeout { fails "it does not end: $line" }
+    eof { fails "the terminal closed at: $line" }
   }
-  set kept [open $name w]
-  puts -nonewline $kept [string map {\r ""} $said]
-  close $kept
+  if {[llength $words]} { fails "it does not ask for each word: $line" }
+  return [string map {\r ""} $said]
 }
 
-spawn -noecho env TERM=dumb {PS1=ready> } bash --noediting --norc
-expect -re {ready> $}
-types $lists {} listed
-set disks [exec wc --lines <listed]
-if {$new eq ""} {
-  types $draws {} drawn
-  set file [open drawn]
-  gets $file new
+proc ends {line disk words wanted when} {
+  set said [types [string map [list <disk> $disk] $line] $words]
+  if {[string first $wanted [lindex [split [string trim $said] "\n"] end]] != 0} {
+    fails "$when, $disk does not say: $wanted"
+  }
+  return $said
 }
-set file [open new w]
-puts -nonewline $file $new
-close $file
-types $adds [concat {*}[lrepeat $disks [list $old $new $new]]] added
-types $removes [list "$new, misread" {*}[lrepeat $disks $old]] misread
-types $tries [list $old] before
-types $removes [list $new {*}[lrepeat $disks $old]] removed
-types $tries [list $old] by-old
-if {[file exists recovery]} { types $renews [lrepeat $disks $new] renewed }
+
+proc opens {disk word when} {
+  exec printf %s $word >word
+  if {[catch { exec cryptsetup open --test-passphrase --key-file word $disk }]} {
+    fails "$when, $disk does not open with the word that it had"
+  }
+}
+
+spawn -noecho env SYSTEMD_ASK_PASSWORD_KEYRING_TYPE=process TERM=dumb \
+  {PS1=ready> } bash --noediting --norc
+expect -re {ready> $}
+set drawn [string trim [types $draws {}]]
+if {$new eq ""} { set new $drawn }
+set disks [split [string trim [types $lists {}]] "\n"]
+
+foreach disk $disks {
+  ends $changes $disk [list "$old, mistyped"] $refused "with another old one"
+  ends $changes $disk [list $old $new "$new, mistyped"] $refused "with two new ones"
+  opens $disk $old "after two slips"
+  ends $changes $disk [list $old $new $new] $well "with each word right"
+  ends $changes $disk [list $old] $refused "a second time"
+  ends $changes $disk [list $new "$new, misread" "$new, misread"] $well "with a misread paper"
+  ends $tries $disk [lrepeat 3 $new] $refused "with what is on the paper"
+  ends $changes $disk [list "$new, misread" $new $new] $well "with what was typed as the old one"
+  ends $tries $disk [list $new] $well "from the paper"
+  if {$recovers} {
+    foreach time {first second} {
+      set said [ends $renews $disk [list $new] "Wiped slot" "the $time time"]
+      if {![regexp {(?:[cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}} $said key]} {
+        fails "$disk shows no recovery key"
+      }
+      ends $tries $disk [lrepeat 3 "$key, misread"] $refused "with a misread recovery key"
+      opens $disk $new "after a misread recovery key"
+    }
+    ends $tries $disk [list $key] $well "with the new recovery key"
+  }
+}
+
+foreach {name value} [list drawn $drawn new $new listed [join $disks "\n"]] {
+  set file [open $name w]
+  puts -nonewline $file $value
+  close $file
+}

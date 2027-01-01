@@ -27,10 +27,10 @@ let
 
   tools = [
     (pkgs.writeShellScriptBin "blkid" ''
-      exec ${lib.getExe' pkgs.util-linux "blkid"} --cache-file /dev/null "$@" images/*
+      exec ${lib.getExe' pkgs.util-linux "blkid"} -c /dev/null "$@" images/*
     '')
     (pkgs.writeShellScriptBin "cryptsetup" ''
-      [[ $1 != luksAddKey ]] || set -- "$@" ${quick}
+      [[ " $* " != *' luksChangeKey '* ]] || set -- "$@" ${quick}
       exec ${cryptsetup} "$@"
     '')
     (pkgs.writeShellScriptBin "sudo" ''exec "$@"'')
@@ -64,25 +64,27 @@ let
       new,
       old,
     }:
+    let
+      luks = locked machine;
+    in
     ''
       cd "$(mktemp --directory)"
       mkdir images
       ${lib.getExe' pkgs.util-linux "mkswap"} --size 1M --file images/swap >/dev/null
       printf %s ${lib.escapeShellArg old} >old
       head --bytes=64 /dev/urandom >key
-      ${lib.concatMapStrings make (locked machine)}
-      expect ${./passphrase-test.exp} ${commands} ${lib.escapeShellArg old} ${lib.escapeShellArg new} >said \
-        || fail 'a command does not end'
+      ${lib.concatMapStrings make luks}
+      count >before
+      expect ${./passphrase-test.exp} ${commands} ${lib.escapeShellArg old} ${lib.escapeShellArg new} \
+        ${lib.boolToString (lib.any (each: each.enrollRecovery) luks)}
       changed ${toString names}
     '';
 in
 pkgs.runCommand "test-disks-passphrase" { nativeBuildInputs = tools; } ''
   set -o errexit -o nounset -o pipefail
-  form='([cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}'
 
   fail() {
-    printf 'the passphrase of the disks: %s; they said:\n' "$1" >&2
-    cat said >&2
+    printf 'the passphrase of the disks: %s\n' "$1" >&2
     exit 1
   }
 
@@ -96,8 +98,17 @@ pkgs.runCommand "test-disks-passphrase" { nativeBuildInputs = tools; } ''
       echo "$name" >>keyed
     fi
     if [[ $has_recovery == true ]]; then
-      systemd-cryptenroll --recovery-key --unlock-key-file=old "$name" 2>/dev/null >>recovery
+      systemd-cryptenroll --recovery-key --unlock-key-file=old "$name" 2>/dev/null \
+        | tr --delete '\n' >"$name.recovery"
     fi
+  }
+
+  count() {
+    local name
+    for name in images/*; do
+      [[ $name == *swap || $name == *.recovery ]] \
+        || ${cryptsetup} luksDump "$name" | grep --count '^  [0-9]*: luks2$'
+    done
   }
 
   opens() {
@@ -105,29 +116,20 @@ pkgs.runCommand "test-disks-passphrase" { nativeBuildInputs = tools; } ''
   }
 
   changed() {
-    local name number=0
-    printf 'images/%s\n' "$@" | cmp --silent - listed || fail 'not each disk is listed alone'
-    sed 's/$/ still opens/' listed | cmp --silent - <(sed 1d before) \
-      || fail 'the old one leaves a disk that the new one did not open'
-    ! grep ' still opens$' by-old || fail 'a disk is said to open with the old one'
-    [[ $(grep --count '^No key available with this passphrase' by-old) == "$#" ]] \
-      || fail 'the last try does not name each disk'
-    while read -r name; do
+    local name
+    [[ $(<listed) == "$(printf 'images/%s\n' "$@")" ]] || fail 'not each disk is listed alone'
+    grep --extended-regexp --line-regexp --quiet '([cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}' drawn \
+      || fail 'the new one of a server has another form'
+    for name in $(<listed); do
       opens new "$name" || fail "$name does not open with the new one"
       ! opens old "$name" || fail "$name still opens with the old one"
-    done <listed
+      [[ ! -e $name.recovery ]] || ! opens "$name.recovery" "$name" \
+        || fail "$name opens with its old recovery key"
+    done
     while read -r name; do
       opens key "$name" || fail "$name lost its key"
     done <keyed
-    [[ -e recovery ]] || return 0
-    grep --only-matching --extended-regexp "$form" renewed >renewals || fail 'no recovery key is shown'
-    while read -r name; do
-      ((++number))
-      sed --quiet "$number{p;q}" renewals | tr --delete '\n' >paper
-      opens paper "$name" || fail "$name does not open with its new recovery key"
-      sed --quiet "$number{p;q}" recovery | tr --delete '\n' >paper
-      ! opens paper "$name" || fail "$name opens with its old recovery key"
-    done <listed
+    [[ $(count) == "$(<before)" ]] || fail 'a disk has more keys than before, or fewer'
   }
 
   ${layout {
@@ -137,7 +139,7 @@ pkgs.runCommand "test-disks-passphrase" { nativeBuildInputs = tools; } ''
       "system"
     ];
     new = "a longer word, with 'quotes' and $";
-    old = "a word";
+    old = "a word, and a space after it ";
   }}
   ${layout {
     machine = server;
@@ -149,6 +151,5 @@ pkgs.runCommand "test-disks-passphrase" { nativeBuildInputs = tools; } ''
     new = "";
     old = "cbdefghi-jklnrtuv-cbdefghi-jklnrtuv-cbdefghi-jklnrtuv-cbdefghi-jklnrtuv";
   }}
-  grep --extended-regexp --line-regexp --quiet "$form" new || fail 'the new one has another form'
   touch "$out"
 ''

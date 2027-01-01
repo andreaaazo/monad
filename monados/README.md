@@ -385,14 +385,17 @@ A server in the cloud goes back with no restart. Its button is on the page of th
 
 A machine has two: the password, for its screen and for `sudo`, and the passphrase of its disks. Change the
 one that they saw, on each machine where you use it. If they may have used it already, a new one does not put them
-out: read [this](installer/README.md#a-server-is-stolen-or-someone-got-into-it) first.
+out: for a server first read [this](installer/README.md#a-server-is-stolen-or-someone-got-into-it); from a workstation
+copy your files out, and [install it](installer/README.md#install) again.
 
 ### Somebody Saw My Password
 
 You need the old password. If you forgot it, a server takes a new one
 [at home](installer/README.md#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start) or
 [in the cloud](installer/README.md#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start) in
-another way. In each command put your login name on that machine in place of `<person>`; `passwd` cannot do this.
+another way; of a workstation [open the disk](installer/README.md#a-machine-with-secure-boot-on-does-not-start) from the
+stick of the ISO, do steps 2 to 4 in `/mnt/passwords`, and restart. In each command put your login name on that machine in
+place of `<person>`; `passwd` cannot do this.
 
 1. Open a terminal on the machine: for a server, enter it from your PC by `ssh <person>@<address>`. Become `root`,
    by the old password. Leave this terminal open until the last step: while it is, no mistake shuts you out:
@@ -408,7 +411,8 @@ another way. In each command put your login name on that machine in place of `<p
    ```
 
 3. Write the new password beside the old one. You do not see it as you type. For a server in the cloud take 15
-   characters or more, since its console is a page of the Internet, where nothing stops who guesses:
+   characters or more, which nothing here checks: its console is a page of the Internet, where nothing stops who guesses.
+   On its own screen a server types as a US keyboard: of yours, only the keys of `bcdefghijklnrtuv` are surely the same:
 
    ```bash
    mkpasswd --method=yescrypt > <person>.new
@@ -426,14 +430,15 @@ another way. In each command put your login name on that machine in place of `<p
    systemctl restart userborn
    ```
 
-6. Open a second terminal on the machine, as in step 1, and try the new password there. It is well when the command
-   takes it and says nothing more. If it does not take it, go back to step 3, in the first terminal:
+6. Try it. On a workstation press Ctrl+Alt+F2, and log in there: the keys type as at each start, which in the desktop they
+   may not. For a server enter it again, in a second terminal. Then type this, which takes the new one and says nothing
+   more. If it is refused, go back to step 3, in the first terminal, with a word whose keys are the same in both places:
 
    ```bash
    sudo -k true
    ```
 
-7. Only now close both terminals.
+7. Only now close both terminals. Ctrl+Alt+F1 brings the desktop back.
 
 If the machine goes off or the connection falls before the end, one of the two passwords works, never none: begin again
 from step 1 with it.
@@ -441,52 +446,51 @@ from step 1 with it.
 ### Somebody Saw the Passphrase of the Disks
 
 It is the one that a workstation asks at each start, and that a server at home asks when its stick is gone. A copy made
-before of a disk opens with the old one for ever. So for a server in the cloud, whose disk others can copy, do not change
-it: copy your files out, [install another](installer/README.md#install-a-server-in-the-cloud), then delete the old one with
-each copy of its disk.
+before of a disk opens with the old one for ever, and an SSD may keep a trace that who takes it apart can read. So for a
+server in the cloud, whose disk others can copy, do not change it: copy your files out,
+[install another](installer/README.md#install-a-server-in-the-cloud), then delete the old one with each copy of its disk.
 
-Each disk holds it by itself: one that you leave out still opens with the old one. Do these steps on the machine, in one
-terminal. You can stop after each: every disk then opens with the old one, the new one or both.
+Each disk holds it by itself: one that you leave out still opens with the old one.
 
-1. List what it opens: on a workstation one line for each disk, on a server one for the system and more for the data.
-   A disk that is out is not there, and keeps the old one: do all this again once it is back:
-
-   ```bash
-   disks=$(sudo blkid --match-token TYPE=crypto_LUKS --output device) && echo "$disks"
-   ```
-
-2. Write the new one on paper. For a server this makes it, since its programs take only 8 groups of 8 of these letters:
+1. Write the new one on paper. For a workstation take 15 characters or more, or the first 20 letters of what this prints,
+   without the hyphens. For a server take it whole, as its programs want that form:
 
    ```bash
    head -c 4096 /dev/urandom | tr -dc cbdefghijklnrtuv | head -c 64 | fold -w 8 | paste -sd -
    ```
 
-3. Add it. For each disk type the old one, then the new one twice, on a server with its hyphens:
+2. On a workstation press Ctrl+Alt+F2, log in, and do the rest there: the keys type as at the start, which in the desktop
+   they may not. Enter a server from your PC. List the disks that it opens: each line is a `<disk>` of the next steps. One
+   that is out is not there, and keeps the old one: do all this again once it is back:
 
    ```bash
-   for disk in $disks; do echo "$disk"; sudo cryptsetup luksAddKey "$disk"; done
+   sudo blkid -t TYPE=crypto_LUKS -o device
    ```
 
-4. Take the old one away. Type the new one from your paper, then the old one for each disk that the new one opens. If a disk
-   of the list is not named, go back to step 3 for it:
+3. For each disk put the new one in the place of the old. It asks the old one, then the new one twice, on a server with
+   its hyphens. The disk always opens with one of the two, also after a power cut. It is well when it ends with
+   `Command successful.` With `No key available` you mistyped the old one, or that disk has the new one already:
 
    ```bash
-   read -rsp 'New passphrase: ' new; echo; for disk in $disks; do echo "$new" | sudo cryptsetup open --test-passphrase "$disk" && echo "$disk" && sudo cryptsetup luksRemoveKey "$disk"; done
+   sudo cryptsetup -v luksChangeKey <disk>
    ```
 
-5. Try the old one. It is well when it says `No key available with this passphrase` once for each disk of the list. For
-   one that `still opens`, do step 4 again:
+4. For each disk of the list try the new one, as it is on your paper: it is well when it ends with `Command successful.` If
+   it does not, you typed something else in step 3: do step 3 again for that disk, with what you typed there as the old one:
 
    ```bash
-   read -rsp 'Old passphrase: ' old; echo; for disk in $disks; do echo "$old" | sudo cryptsetup open --test-passphrase "$disk" && echo "$disk still opens"; done
+   sudo cryptsetup -v open --test-passphrase <disk>
    ```
 
-A workstation has a recovery key too, another one for each disk. If they saw that paper, do step 1, then this: it takes
-the passphrase, and makes new ones, to write on paper, each with its disk. The old ones then open nothing:
+5. A workstation has a recovery key too, another one for each disk. Only if they saw that paper, for each disk: this takes
+   the passphrase, shows a new one, and the old one opens the disk no more. Write it on paper, then do step 4 with it, with
+   its hyphens. If it does not open, do this again: the passphrase still opens the disk:
 
-```bash
-for disk in $disks; do sudo systemd-cryptenroll --wipe-slot=recovery --recovery-key "$disk"; done
-```
+   ```bash
+   sudo systemd-cryptenroll --wipe-slot=recovery --recovery-key <disk>
+   ```
 
-The stick of a server still opens it: for one that they may have copied, see
-[its steps](installer/README.md#the-key-stick-of-a-server-breaks-or-is-lost).
+6. Close the terminals, which may still show what is on your paper. Ctrl+Alt+F1 brings the desktop back.
+
+On its own screen a server types as a US keyboard: the hyphen is the key after the 0. Its stick still opens it: for one that
+they may have copied, see [its steps](installer/README.md#the-key-stick-of-a-server-breaks-or-is-lost).
