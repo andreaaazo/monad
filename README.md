@@ -252,6 +252,31 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > 8. Once each server runs that version, type `sudo rm /nix/var/nix/flushed` on
 >    it, then delete this note.
 
+> [!IMPORTANT]
+> **Priority: move monados back to the BlueZ of nixpkgs, then delete this
+> note.**
+>
+> The BlueZ of nixpkgs, 5.87, lacks fixes of security flaws that its authors
+> released in 5.88, so `monados/modules/bluetooth/fixes.nix` adds them, and
+> each PC compiles it. It stops doing it by itself with 5.88. The update is
+> [NixOS/nixpkgs#591835](https://github.com/NixOS/nixpkgs/pull/591835). Check
+> it until it is merged, then:
+>
+> 1. Wait for the lock file maintenance pull request to bring the merge to
+>    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`. It is
+>    red, for `testAddsToBluezTheFixesThatItsVersionLacks`, until step 2 or 3 is
+>    on its branch.
+> 2. With 5.88 some Bluetooth keyboards give no key
+>    ([bluez/bluez#2814](https://github.com/bluez/bluez/issues/2814)). If that
+>    is the version that comes, do not delete `fixes.nix`: put the four commits
+>    that close that issue in place of its own, and `5.89` in place of `5.88`,
+>    there and in `tests.nix`. Stop here until nixpkgs has 5.89.
+> 3. Delete `monados/modules/bluetooth/fixes.nix`, its import in `default.nix`
+>    next to it, and the two tests in `tests.nix` that name BlueZ. Take `bluez`
+>    out of `workstation` in `monados/tests/sizes.json`.
+> 4. Check that the VM (hosts) jobs of the CI workflow are green.
+> 5. Delete this note.
+
 <h1 align="center">
     Monad
    <br>

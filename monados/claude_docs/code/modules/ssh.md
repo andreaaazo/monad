@@ -16,8 +16,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `screen.nix` | what its own screen shows: `claude_docs/code/modules/login.md` |
 | `limits.nix` | how many connections still logging in one source may hold, and what a source is |
 | `key.nix`, `key-test.nix` | the check and what it says; its test, with no virtual machine |
-| `tests.nix` | unit tests: what the types and the assertions refuse, and every value |
-| `vm-test/` | a server and a machine that plays every client, in CI; also what only a whole server shows of `network`, `awake`, `journal` |
+| `tests.nix` | unit tests: what the types and assertions refuse, and every value |
+| `vm-test/` | a server and a machine that plays every client, in CI; also what only a whole server shows of `network`, `awake`, `journal`, `users` |
 
 ## How it works
 

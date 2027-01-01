@@ -5,7 +5,7 @@
 import re
 import shutil
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -15,19 +15,27 @@ from steps import (
     FAULTS,
     HUNG,
     PERSISTED,
+    PERSON,
     QUERY,
+    REBOOTS,
     SSH,
+    TRIAL,
     UNWRITTEN,
+    WRITES,
     account,
+    closed,
     confirmed,
     enter,
     expect,
+    failed_in_part,
     greets,
     hear,
     install_server,
     keep,
     on_trial,
+    panic,
     special,
+    visit,
 )
 
 if TYPE_CHECKING:
@@ -84,6 +92,23 @@ def same_start(machine: QemuMachine, began: str) -> None:
         raise AssertionError(message)
 
 
+def rented(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    client: QemuMachine,
+    server: Server,
+    *prepared: str,
+) -> None:
+    keys, _ = install_server(
+        installer, server, *PERSISTED, *prepared, first=CORE
+    )
+    keep(installer.state_dir, machine.state_dir)
+    shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
+    client.start()
+    machine.start(allow_reboot=True)
+    unlocks(machine, server, "first", "a server just installed")
+
+
 def cloud(
     installer: QemuMachine,
     machine: QemuMachine,
@@ -91,12 +116,7 @@ def cloud(
     server: Server,
     build: Build,
 ) -> None:
-    keys, _ = install_server(installer, server, *PERSISTED, first=CORE)
-    keep(installer.state_dir, machine.state_dir)
-    shutil.copyfile(keys / Path(ENROLLED).name, machine.efi_vars_path)
-    client.start()
-    machine.start(allow_reboot=True)
-    unlocks(machine, server, "first", "a server just installed")
+    rented(installer, machine, client, server)
     compiles(machine, client, server, build)
     left_in_place(machine, client, server)
     tried_in_place(machine, client, server)
@@ -142,20 +162,28 @@ def compiles(
     machine.succeed("grep --line-regexp 'oom_kill 0' /proc/vmstat")
 
 
+def shut_out_in_place(
+    machine: QemuMachine, client: QemuMachine, server: Server, *faults: str
+) -> None:
+    began = machine.succeed(START_ID)
+    for fault in faults:
+        entry = enter(machine, client)
+        broken = special(machine, server, fault)
+        machine.succeed(f"{broken}/bin/switch-to-configuration test")
+        said = client.fail(entry.format("id") + " 2>&1")
+        if FAULTS[fault] not in said:
+            message = f"a server with no {fault} refuses otherwise: {said}"
+            raise AssertionError(message)
+        in_place(machine, server, UNWRITTEN.format(broken))
+    enter(machine, client)
+    same_start(machine, began)
+
+
 def left_in_place(
     machine: QemuMachine, client: QemuMachine, server: Server
 ) -> None:
+    shut_out_in_place(machine, client, server, "cable")
     began = machine.succeed(START_ID)
-    cable = special(machine, server, "cable")
-    enter(machine, client)
-    person = account(machine)
-    machine.succeed(f"{cable}/bin/switch-to-configuration test")
-    said = client.fail(f"{SSH} -n {person} true 2>&1")
-    if FAULTS["cable"] not in said:
-        message = f"the server without its cable refuses otherwise: {said}"
-        raise AssertionError(message)
-    in_place(machine, server, UNWRITTEN.format(cable))
-    enter(machine, client)
     hangs = special(machine, server, "hangs")
     machine.succeed(
         f"systemd-run --unit=update {hangs}/bin/switch-to-configuration test",
@@ -198,3 +226,54 @@ def ends_by_hand(
     machine.start(allow_reboot=True)
     unlocks(machine, server, "second", "a trial that nobody unlocked", 60)
     greets(machine, client, "sudo journalctl --identifier=monad-guard")
+
+
+def panics_closed(
+    machine: QemuMachine, client: QemuMachine, server: Server
+) -> None:
+    on_trial(machine, client, special(machine, server, "panics"))
+    machine.reboot()
+    hear(machine, REBOOTS, 90)
+    unlocks(machine, server, "first", "a panic before the passphrase")
+    greets(machine, client, "sudo journalctl --identifier=monad-guard")
+
+
+def address_of(machine: QemuMachine, client: QemuMachine) -> str:
+    enter(machine, client)
+    return account(machine).removeprefix(f"{PERSON}@")
+
+
+def serves(machine: QemuMachine, client: QemuMachine, server: Server) -> None:
+    closed(client, address_of(machine, client))
+    version = special(machine, server, "service")
+    serving = replace(server, second=version)
+    machine.succeed(WRITES.format(version), "sync")
+    machine.reboot()
+    unlocks(machine, serving, "second", "a version with a service")
+    failed_in_part(machine)
+    visit(client, address_of(machine, client), TRIAL, "visit")
+    machine.succeed("sync")
+    panic(machine, REBOOTS)
+    unlocks(machine, serving, "second", "a panic of a server that runs")
+    visit(client, address_of(machine, client), TRIAL, "visit", "visit")
+    machine.succeed(f"{server.first}/bin/switch-to-configuration test")
+    closed(client, address_of(machine, client))
+
+
+def faulty(
+    installer: QemuMachine,
+    machine: QemuMachine,
+    client: QemuMachine,
+    server: Server,
+    key: str,
+) -> None:
+    rented(
+        installer,
+        machine,
+        client,
+        server,
+        f"install -m 0400 {key} /persist/keys/age.txt",
+    )
+    shut_out_in_place(machine, client, server, "key", "sudo")
+    panics_closed(machine, client, server)
+    serves(machine, client, server)

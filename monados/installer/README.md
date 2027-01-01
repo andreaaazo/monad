@@ -1140,7 +1140,7 @@ First, in both cases:
    the folder of your machines, see
    `nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync --help`.
 3. Make what the server held worthless where it comes from: a token at its service, your password
-   wherever else you use it.
+   wherever else you use it, as on [your other machines](../README.md#when-somebody-saw-a-password-or-a-passphrase).
 4. On each PC that entered the server, forget its identity, which they can now show as theirs:
    `ssh-keygen -R <address>`.
 

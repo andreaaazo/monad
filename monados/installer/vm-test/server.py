@@ -83,10 +83,21 @@ USB = "QEMU_QEMU_HARDDISK"
 
 STARTED_BY = "test -d /sys/firmware/efi && echo UEFI || echo BIOS"
 
+OPENS_FAST = " ".join(
+    f"--unit={unit}"
+    for unit in (
+        "monad-arrays",
+        "monad-disks-return",
+        "monad-disks-read",
+        "systemd-cryptsetup@fast",
+    )
+)
+
 SERVED = {
     f"timeout {COPIED} sh -c 'until [ $(grep --count UU /proc/mdstat) = 2 ]"
     " && findmnt /persist/fast; do sleep 1; done' >/dev/null && echo whole"
-    " || monad-disks status || true": "whole",
+    f" || {{ monad-disks status; journalctl --no-pager {OPENS_FAST}; }}"
+    " || true": "whole",
     CHECKS["state"]: "running",
     CHECKS["failed"]: "0",
     CHECKS["host"]: "pair",

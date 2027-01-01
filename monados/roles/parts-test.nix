@@ -141,6 +141,11 @@ in
         "usb_storage"
         "uas"
       ];
+      "./modules/disks/virtual.nix" = [
+        "virtio_blk"
+        "virtio_pci"
+        "virtio_scsi"
+      ];
       "./modules/firmware/server.nix" = [
         "amd.updatemicrocode"
         "intel.updatemicrocode"

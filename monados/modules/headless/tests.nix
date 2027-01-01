@@ -6,10 +6,27 @@
   laptop,
   lib,
   machine,
+  onEachRole,
   serverHost,
   ...
 }:
 {
+  testKnowsTheTerminalOfTheWorkstationAndBringsNoneOfIt = {
+    expr = onEachRole (
+      config:
+      map (package: package.outputName) (
+        lib.filter (
+          package: lib.getName package == "kitty"
+        ) config.environment.systemPackages
+      )
+    );
+    expected = {
+      cloud = [ "terminfo" ];
+      server = [ "terminfo" ];
+      workstation = [ ];
+    };
+  };
+
   testTurnsNothingOnForAPerson = {
     expr =
       map

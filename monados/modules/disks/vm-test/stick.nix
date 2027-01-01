@@ -15,7 +15,12 @@ in
 
   qemu.forceAccel = true;
 
-  extraPythonPackages = servers.steps;
+  extraPythonPackages = python: [
+    (python.callPackage ../../../tests/python.nix { } [
+      ../../../tests/typed.py
+      ./steps.py
+    ])
+  ];
 
   nodes = {
     installer = servers.installer sizes;
@@ -65,6 +70,12 @@ in
             "${nodes.monados.system.build.formatScript}",
         ),
         "${servers.stick}",
+        "${
+          builtins.path {
+            path = ../../../README.md;
+            name = "README.md";
+          }
+        }",
     )
   '';
 }

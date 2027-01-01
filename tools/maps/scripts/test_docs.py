@@ -24,8 +24,6 @@ READ = (
     ":(glob)**/flake.nix",
     ":(glob)**/mise.lock",
     ":(glob)**/mise.toml",
-    ":(glob)**/scripts/bootstrap",
-    ":(glob)**/scripts/lock",
     ":(glob)**/scripts/pinned.bash",
 )
 CONFIG = "commits.json"
@@ -56,10 +54,41 @@ SUITE = (
     '"$(mise -C "{{.SCRIPTS}}" which python3)" -I -B -m unittest discover'
     ' --start-directory "{{.SCRIPTS}}"'
 )
+OWN = {"MODULE": "{{.TASKFILE_DIR}}"}
+ANOTHER = {"MODULE": "{{.TASKFILE_DIR}}/../maps"}
+UNHELD = (
+    ("bootstrap", ({"task": "fmt"},)),
+    ("lock", ({"task": "mise:lock:check", "vars": OWN},)),
+    (
+        "lock:check",
+        (
+            {"task": "mise:lock", "vars": OWN},
+            {"task": "mise:lock:check", "vars": ANOTHER},
+            {"task": "mise:lock:check"},
+            LOCK,
+        ),
+    ),
+)
 TYPES = (
     *("build", "chore", "ci", "docs", "feat", "fix"),
     *("perf", "refactor", "revert", "style", "test"),
 )
+
+
+def unheld(taskfile: str) -> tuple[tuple[Edits, str], ...]:
+    why = "{0} of {1} does not run mise:{0} of Taskfile.mise"
+    return (
+        *(
+            ({f"tasks.{task}.cmds.0": command}, why.format(task, taskfile))
+            for task, commands in UNHELD
+            for command in commands
+        ),
+        (
+            {"tasks.lock:check.cmds.+": {"task": "mise:lock", "vars": OWN}},
+            why.format("lock:check", taskfile),
+        ),
+    )
+
 
 BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     ".git/index": ((GONE, "git tracks no mise.toml at the root"),),
@@ -635,6 +664,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"| Benchmark (boot) /": "| Boot /"}, "the table of failures"),
     ),
     "Taskfile.yml": (
+        *unheld("Taskfile.yml"),
         ({"includes.armorer": GONE}, "no include of Taskfile.yml"),
         *(
             (edits, f"lose its failure, by [{what}]")
@@ -708,12 +738,6 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"rules.type-enum": GONE}, "has no rule type-enum"),
         ({"rules.type-enum.2": []}, "lists no type"),
     ),
-    "armorer/scripts/lock": (
-        (
-            {"readonly EX_USAGE=64": "readonly EX_USAGE=65"},
-            "armorer/scripts/lock is not tools/maps/scripts/lock byte for byte",
-        ),
-    ),
     "mise.toml": (
         ({'"armorer",': ""}, "does not list armorer"),
         ({'"armorer",': '"armorer", "gone",'}, "where git tracks no mise.toml"),
@@ -729,6 +753,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ),
     ),
     "tools/checks/Taskfile.yml": (
+        *unheld("tools/checks/Taskfile.yml"),
         *(
             (
                 {"tasks.refusals:check.cmds.0": command},
@@ -737,18 +762,31 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             for command in (f"! {SUITE}", f"{SUITE} || true")
         ),
     ),
-    "monados/scripts/lock": (
-        (
-            {"readonly EX_USAGE=64": "readonly EX_USAGE=65"},
-            "monados/scripts/lock is not tools/checks/scripts/lock byte",
-        ),
-    ),
     "monados/scripts/pinned.bash": (
         (
             {"readonly TRIES=3": "readonly TRIES=1"},
             "monados/scripts/pinned.bash is not tools/checks/scripts/pinned",
         ),
         (GONE, "monados/scripts/pinned.bash is not tools/checks/scripts/"),
+    ),
+    "tools/commits/Taskfile.yml": unheld("tools/commits/Taskfile.yml"),
+    "tools/maps/Taskfile.yml": (
+        *unheld("tools/maps/Taskfile.yml"),
+        ({"tasks.lock:check": GONE}, "does not run mise:lock:check of Task"),
+    ),
+    "Taskfile.mise.yml": tuple(
+        (edits, f"{task} of Taskfile.mise.yml, which every module runs, is")
+        for task, edits in (
+            ("bootstrap", {"tasks.bootstrap.cmds.0": "{{.SCRIPTS}}/bootstrap"}),
+            ("lock", {"tasks.lock.cmds.0": LOCK}),
+            (
+                "lock:check",
+                {"tasks.lock:check.cmds.0": "{{.SCRIPTS}}/lock {{.MODULE}}"},
+            ),
+            ("lock:check", {"tasks.lock:check.cmds.0": LOCK}),
+            ("lock:check", {"tasks.lock:check.requires": GONE}),
+            ("lock:check", {"tasks.lock:check": GONE}),
+        )
     ),
     "scripts/ci/label": (
         (
@@ -774,16 +812,8 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             "holds a newer nixpkgs than monados/flake.lock",
         ),
     ),
-    "tools/commits/scripts/bootstrap": (
-        (
-            {"readonly EX_USAGE=64": "readonly EX_USAGE=65"},
-            "tools/commits/scripts/bootstrap is not tools/maps/scripts/boot",
-        ),
-    ),
-    "tools/commits/scripts/lock": (
-        (GONE, "tools/commits/scripts/lock is not tools/maps/scripts/lock"),
-    ),
     "monados/Taskfile.yml": (
+        *unheld("monados/Taskfile.yml"),
         ({"tasks.bench:new": {}}, "the benchmarks of the tasks bench:<name>"),
         ({"tasks.bench.cmds.0": GONE}, "the benchmarks of the task bench of"),
         (
