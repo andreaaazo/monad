@@ -351,6 +351,14 @@ func TestAStartLeavesOutADiskThatNoReplaceGaveAPlace(t *testing.T) {
 	waitsAMinute(t, spare, notNow+strings.Replace(
 		strings.TrimSuffix(leftOutSystem(), "\n"), "system-0", "system-2", 1,
 	))
+	ofNobody := unplaced()
+	ofNobody.changed[keptCut] = strings.Replace(
+		ofNobody.changed[keptCut], "/disk/a", "/dev/disk/by-id/none", 1,
+	)
+	waitsAMinute(t, ofNobody, notNow+strings.NewReplacer(
+		"system-0", "fast-0", "md_system", "md_fast",
+	).Replace(leftOutSystem())+"  "+
+		strings.TrimSuffix(leftOutSystem(), "\n"))
 }
 
 func TestReplaceTypedAgainTakesInOnlyTheDiskOfItsRecord(t *testing.T) {
@@ -366,6 +374,97 @@ func TestReplaceTypedAgainTakesInOnlyTheDiskOfItsRecord(t *testing.T) {
 			!strings.HasSuffix(text, "\n  "+leftOutSystem()) || slices.Contains(seen, addFast) {
 			t.Errorf("run() = %d, %q after %q, want the disk left out", code, text, seen)
 		}
+	}
+}
+
+func TestAStartGivesADiskItsPlaceOnlyWithItsDataInUse(t *testing.T) {
+	t.Parallel()
+
+	ofNobody := strings.Replace(cutA, "/disk/a", "/dev/disk/by-id/none", 1)
+	waitsAMinute(t, restarted(ofNobody), notNow+"not mounted at /persist/fast")
+
+	back := resumable(spared(), ofNobody)
+	maps.Copy(back.changed, opened(map[string]string{
+		"sys/class/block/dm-0/dm/name": "", "sys/class/block/dm-4/dm/name": "",
+		"sys/class/block/dm-8/dm/name": "integrity-system-0",
+		"sys/class/block/dm-9/dm/name": "integrity-fast-0",
+		newFast + "state":              "in_sync", newFast + "slot": "0", fast + "degraded": "0",
+		newSystem + "state": "spare", newSystem + "slot": "none",
+	}))
+	code, text, seen := attempt(t, back)
+	want := slices.Concat(
+		[]string{raw + "1" + block, raw + "2" + block},
+		writes(besides(ofNobody, `"md_system":["`+identity1+`","`+identity2+`"]`), "/"+keptCut),
+		unchecked("md_system"), []string{
+			strings.Replace(takeRest, "dm-2", "dm-8", 1), addSystem, swapSpare, takeRest,
+			enterRest, markRest, reload, mountE, forgetsCut,
+		},
+	)
+	if code != 0 || text != "" || !slices.Equal(seen, want) {
+		t.Errorf("run() = %d, %q after %q, want %q", code, text, seen, want)
+	}
+}
+
+func TestADiskBackAsASpareAsksForThePlaceThatOneTook(t *testing.T) {
+	t.Parallel()
+
+	const (
+		claim = `{"new":"/disk/b","old":"/dev/disk/by-id/none","start":"b1"}`
+		says  = "integrity-system-1 is a spare of md_system, as a spare took its place: " +
+			"monad-disks-replace.service gives it back"
+		starts = "systemctl start --no-block monad-disks-replace.service"
+	)
+	asks := append(writes(claim, "/"+keptCut), says, starts)
+	copying := map[string]string{
+		system + "degraded": "1", system + "sync_action": "recover",
+		system + "dev-dm-2/state": "spare",
+	}
+	for name, test := range map[string]struct {
+		change func(test *trial)
+		want   []string
+		code   int
+	}{
+		"once the spare is whole": {func(*trial) {}, asks, 0},
+		"while md copies the spare": {func(test *trial) {
+			maps.Copy(test.changed, copying)
+		}, asks, 0},
+		"in a place of its own": {func(test *trial) {
+			test.effects[enterOld][system+"dev-dm-1/slot"] = "1"
+		}, nil, 0},
+		"that no declared spare took": {func(test *trial) {
+			test.changed[system+"dev-dm-2/slot"] = "none"
+		}, nil, 0},
+		"while a replace that was cut waits": {func(test *trial) {
+			test.changed[keptCut] = cutC
+		}, nil, 0},
+		"after it failed": {func(test *trial) { test.changed[keptCut] = failedA }, nil, 0},
+		"on a server that writes none down": {func(test *trial) {
+			test.layout = strings.Replace(test.layout, `"resume"`, `"none"`, 1)
+		}, nil, 0},
+		"on a system that takes no writes": {func(test *trial) {
+			test.fails = asks[0]
+		}, asks[:1], 70},
+		"and the start of the unit fails": {func(test *trial) { test.fails = starts }, asks, 70},
+		"with no name of its own": {func(test *trial) {
+			test.changed["sys/class/block/sdb1/uevent"] = "PARTN=1"
+		}, nil, 70},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			back := returnsAsASpare()
+			test.change(back)
+			synctest.Test(t, func(t *testing.T) {
+				code, text, seen := attempt(t, back)
+				asked := slices.DeleteFunc(slices.Clone(seen), func(line string) bool {
+					return !strings.Contains(line, keptCut) && line != says && line != starts
+				})
+				if code != test.code || !slices.Contains(seen, enterOld) ||
+					!slices.Equal(asked, test.want) {
+					t.Errorf("run() = %d, %q asks by %q, want %q", code, text, asked, test.want)
+				}
+			})
+		})
 	}
 }
 
@@ -772,6 +871,24 @@ func resumable(test *trial, record string) *trial {
 		if test.prints[raw+device+block] == "" {
 			test.prints[raw+device+block] = ofLeg(2, device, idle, idle, 1, idle)
 		}
+	}
+
+	return test
+}
+
+// returnsAsASpare gives a server whose /disk/b is back, and whose first spare has its place.
+func returnsAsASpare() *trial {
+	test := resumable(away(), erased)
+	wasIn(test)
+	test.asked = returnName
+	test.layout = strings.Replace(test.layout, `{"device": "/disk/b"`, `{"device": "/disk/b",
+		"partitions": {"esp": "/disk/b-part1"}`, 1)
+	maps.Copy(test.changed, map[string]string{
+		system + "degraded": "0", system + "dev-dm-2/state": "in_sync,write_mostly",
+		system + "dev-dm-2/slot": "1", "sys/class/block/sdb1/uevent": "PARTN=1\nPARTUUID=b1",
+	})
+	test.effects[enterOld] = map[string]string{
+		system + "dev-dm-1/state": "spare", system + "dev-dm-1/slot": "none",
 	}
 
 	return test
