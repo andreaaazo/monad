@@ -400,7 +400,8 @@ class CopyTest(Copying):
                 f"  rm -- {shlex.quote(str(self.kept(one)))}"
                 for one in range(1, number + 1)
             ]
-            self.assertEqual(wanted, sorted(named.splitlines()[1:]))
+            removes = re.findall(r"^  rm -- .*$", named, re.MULTILINE)
+            self.assertEqual(wanted, sorted(removes))
         self.assertEqual("of this morning", self.kept(1).read_text())
         self.assertEqual(both, self.kept(2).read_bytes())
         for copy, holds in (
@@ -617,7 +618,7 @@ class StickTest(Copying):
         meanwhile.start()
         said = self.unasked(by=by, status=65)
         meanwhile.join()
-        self.assertIn("Size differs", said)
+        self.assertRegex(said, r"host\.nix: (Size|Mod time) differs")
         self.assertIn("no copy is made", said)
         self.assertEqual(before, held(self.stick))
 
