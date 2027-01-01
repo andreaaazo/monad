@@ -221,6 +221,9 @@ def off_while_it_starts(
     off()
     machine.succeed(f"{state}activating", ": >/run/off")
     machine.wait_until_succeeds(f"{state}inactive", timeout=150)
+    machine.succeed(
+        f"rm --recursive {folder} /run/off", "systemctl daemon-reload"
+    )
 
 
 def lose_the_lock(
