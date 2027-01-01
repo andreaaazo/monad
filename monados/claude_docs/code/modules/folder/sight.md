@@ -16,10 +16,11 @@ the program made.
 
 ## How it works
 
-- **No lock changes here** (`--no-update-lock-file`): an input that `flake.lock` does not hold waits for `nh os switch`.
+- **No lock changes here** (`--no-update-lock-file`): a `flake.nix` with other inputs than `flake.lock` waits for `nh os switch`.
 - **That alone is not enough**, with Nix 2.35.6 (trials): it refuses the input only once it read it, and a copy stays in its store, which each
   account reads. A Git repository whose commit is known needs no lock at all (`builtins.fetchGit`).
 - So the unit does not see the places: nothing of `/persist` but the folder, no home, log, stick, secret or shared memory.
+- No terminal either: `PrivateDevices` leaves `/dev/pts`, and a file there is what the person types (trial).
 - `PrivatePIDs`: `/proc/<number>/root` of any program of the person leads to all that the unit hides. The program is the first process there,
   and what it leaves on ends with it.
 - The stick sees `/run/media`, where its own is. Who only reads the folder gets it read only (`BindReadOnlyPaths`).
@@ -27,6 +28,8 @@ the program made.
 
 ## Open points
 
+- `updates`, at the end of `put-out`, evaluates on the terminal of the owner, with nothing hidden: `nh` does the same right after.
+- The stick sees any other stick that is mounted meanwhile.
 - It hides a list of places. What stays, named one by one, would hold a new place too.
 - A Git repository hidden in the folder is opened by Git, which Nix starts. With Git 2.56.1 nothing of its configuration ran: hooks,
   `core.fsmonitor`, `core.pager`, `core.sshCommand`, `core.alternateRefsCommand`, `uploadpack.packObjectsHook`, a promisor remote.

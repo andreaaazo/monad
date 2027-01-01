@@ -94,14 +94,14 @@ in `claude_docs/topics/release.md`.
 - An entry is added only when something happened (the user decided): a setting changed,
   read by Nix from the evaluated machines; the list of the measures changed; or a `fixed`
   result moved.
-- A `fixed` result does not depend on speed, as space, fragments, the timers of iwd, yes
-  and no; it moved when the samples of two runs do not overlap and the medians differ by
-  10%, or by `least`. One that starts or stops being `fixed` is compared by its new rule.
-- The other results never open an entry: they are compared with the default of the same
-  run, and only with a run on the same processor (trial).
-- The limits of `lost_effects` in each `measures.py` fail the run; in `server.py`,
-  a loss off `limits.py` too (ADRs 0113, 0153), twice in three (ADR 0121).
-- Settings and kernel changed together both show, not which one moved a result.
+- A `fixed` result does not depend on speed, as space, fragments, yes and no; it moved when
+  the samples of two runs do not overlap and the medians differ by 10%, or by `least`. One
+  that starts or stops being `fixed` follows its new rule. The others open no entry: they are
+  compared with the default of their run, on one processor (trial).
+- The limits of `lost_effects` in each `measures.py` fail the run, and in
+  audio, memory and network a default that shows no loss: its probe may have read
+  nothing; in `server.py`, a loss off `limits.py` too (ADRs 0113, 0153), twice in three (ADR 0121).
+- Settings and kernel changed together both show, not which moved it.
 - `history:add` adds a run that opens an entry against the last one, and draws the page.
 - `history:check`, in Commits, is red when an entry goes, changes or moves, not when one is
   put back between two (ADR 0073).

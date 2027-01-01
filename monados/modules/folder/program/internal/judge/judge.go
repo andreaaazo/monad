@@ -28,6 +28,9 @@ const (
 	system = ".config.system.build.toplevel.outPath"
 )
 
+// Unlocked is why a folder whose inputs are not those of its lock does not evaluate.
+const Unlocked = "flake.lock does not match flake.nix"
+
 var (
 	// ErrFetch says that Nix lacks what the folder names, and cannot fetch it now.
 	ErrFetch = errors.New("cannot be judged without a network")
@@ -112,8 +115,7 @@ func explain(what string, err error) error {
 	}
 
 	if strings.Contains(ended.Said, "requires lock file changes") {
-		return Wrong(whole, "flake.nix names an input that flake.lock does not hold, and "+
-			"nh os switch adds it")
+		return Wrong(whole, Unlocked)
 	}
 
 	return Wrong(what, reason(ended.Said))

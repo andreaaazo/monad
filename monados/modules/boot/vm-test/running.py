@@ -10,6 +10,7 @@ from steps import (
     ENROLLED,
     HUNG,
     REFUSED,
+    ROOTS,
     UNWRITTEN,
     WRITES,
     goes_back,
@@ -75,7 +76,12 @@ def running(
         f"test $(stat --format=%U%a {LOCK}) = root600",
     )
     switch(machine, server.second, "test")
-    machine.succeed(WRITES.format(server.second))
+    machine.succeed(
+        f"systemd-run --uid=nobody flock {ROOTS} sleep infinity",
+        f"until ! flock --nonblock {ROOTS} true; do sleep .1; done",
+        WRITES.format(server.second),
+        "test $(stat --format=%U%a /run/monad-boot-start/lock) = root600",
+    )
     stays(machine, server.second)
 
     machine.succeed("touch /persist/fault")

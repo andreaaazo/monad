@@ -4,6 +4,7 @@
 
 { monad }: {
   InaccessiblePaths = [
+    "/dev/pts"
     "/dev/shm"
     "/var/log"
     "-/media"

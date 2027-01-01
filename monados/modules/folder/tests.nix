@@ -105,6 +105,7 @@ let
   };
 
   hidden = [
+    "/dev/pts"
     "/dev/shm"
     "/var/log"
     "-/media"
@@ -309,6 +310,7 @@ in
           "--property=CacheDirectory=monad-folder"
           "--property=CacheDirectoryMode=0700"
           "--property=CapabilityBoundingSet="
+          "--property=InaccessiblePaths=/dev/pts"
           "--property=InaccessiblePaths=/dev/shm"
           "--property=InaccessiblePaths=/var/log"
           "--property=InaccessiblePaths=-/media"

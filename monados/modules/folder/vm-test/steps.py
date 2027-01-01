@@ -157,10 +157,16 @@ def expect_its_folder_alone(owner: Owner) -> None:
     ).strip()
     places["process"] = f"/proc/{beside}/root{places['home']}"
     settings = json.loads(owner.machine.succeed("cat /etc/monad-folder.json"))
-    held = shlex.join(settings["enter"]["confined"])
-    sees = f"systemd-run --quiet --wait --pipe {held} {PROGRAMS}"
+    held = settings["enter"]["confined"]
+    sees = f"systemd-run --quiet --wait --pipe {shlex.join(held)} {PROGRAMS}"
+    hides = [
+        line.split("=", 2)[2].removeprefix("-")
+        for line in held
+        if line.startswith("--property=InaccessiblePaths=")
+    ]
+    owner.machine.succeed(f"mkdir --parents {' '.join(hides)}")
     owner.machine.succeed(f"{sees}/test -w {FOLDER}/flake.nix")
-    for place in (*places.values(), "/persist/passwords", "/var/log"):
+    for place in (*places.values(), *hides, "/persist/passwords"):
         owner.machine.succeed(f"ls {place}")
         owner.machine.fail(f"{sees}/ls {place}")
     for name, place in places.items():

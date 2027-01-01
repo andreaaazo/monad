@@ -61,8 +61,7 @@ func TestReadsTheFolderAlone(t *testing.T) {
 	}
 	nix := &judge.Judge{Home: t.TempDir(), Nix: trial.Nix(t)}
 	made, err := nix.Makes(t.Context(), folder)
-	const want = "the folder does not evaluate: flake.nix names an input that flake.lock " +
-		"does not hold, and nh os switch adds it"
+	const want = "the folder does not evaluate: flake.lock does not match flake.nix"
 	if !errors.Is(err, judge.ErrMachine) || err.Error() != want {
 		t.Fatalf("it makes %v, and says %v", made, err)
 	}

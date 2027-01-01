@@ -13,6 +13,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
@@ -176,6 +177,9 @@ func (look *Look) waits(
 	made, wrong := now.Makes[look.Host], now.Wrong
 	if made == "" && wrong == "" {
 		wrong = "it has no hosts/" + look.Host + ", which is this machine"
+	}
+	if strings.HasSuffix(wrong, judge.Unlocked) {
+		wrong += ". Once it is as you want it, type: nh os switch"
 	}
 	if wrong != "" {
 		return []notice.Notice{{
