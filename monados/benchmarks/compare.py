@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Literal, NamedTuple
 
 from history import (
+    RED,
     bullets,
     code,
     read,
@@ -320,8 +321,8 @@ def summary(pairs: Sequence[Pair], compared: Sequence[Row]) -> list[str]:
         red = Counter(side for pair in pairs for side in pair.red)
         lines.append(
             f"Out of a limit: base {red['base']} of {len(pairs)}, head"
-            f" {red['head']} of {len(pairs)}. The base.log or head.log of the"
-            " pair says which, above its table."
+            f" {red['head']} of {len(pairs)}. Each log says which, above its"
+            " table; the last of each commit, below."
         )
     first = Counter(pair.first for pair in pairs)
     if abs(first["base"] - first["head"]) > 1:
@@ -349,6 +350,18 @@ def runs_table(pairs: Sequence[Pair]) -> list[str]:
     ]
 
 
+def passed(pairs: Sequence[Pair], side: Side) -> list[str]:
+    said = [
+        pair.runs[side].versions[RED]
+        for pair in pairs
+        if RED in pair.runs[side].versions
+    ]
+    return bullets(
+        f"Limits that the last red {side} passed",
+        said[-1].split("; ") if said else [],
+    )
+
+
 def page(pairs: Sequence[Pair], asked: int) -> str:
     compared = rows(pairs)
     measured_pairs = {pair.number for pair in pairs}
@@ -370,6 +383,7 @@ def page(pairs: Sequence[Pair], asked: int) -> str:
             *summary(pairs, compared),
             *[MEASURED_OTHERWISE, ""] * bool(ruler),
             *bullets("Ruler", ruler),
+            *(line for side in SIDES for line in passed(pairs, side)),
             *bullets("Settings", settings_changes(base, head)),
             *bullets("Versions", versions),
             *bullets("Not compared", not_compared(pairs, compared)),

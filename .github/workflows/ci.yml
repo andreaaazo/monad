@@ -21,8 +21,9 @@ jobs:
       queue: max
     continue-on-error: true
     if: >-
-      ${{ !cancelled() && (success() || failure()) && (github.event_name ==
-      'push' || github.event.pull_request.user.type == 'Bot') }}
+      ${{ !cancelled() && (success() || failure() || contains(needs.*.result,
+      'cancelled')) && (github.event_name == 'push' ||
+      github.event.pull_request.user.type == 'Bot') }}
     name: Alert
     needs:
       - gate
@@ -100,6 +101,9 @@ jobs:
         run: task lint:title
       - name: Check that the histories of the benchmarks lose no entry
         run: task history:check -- --since HEAD^
+        working-directory: monados
+      - name: Check that no test in a machine waits for what is no longer said
+        run: task steps:words -- --since HEAD^
         working-directory: monados
     timeout-minutes: 15
   gate:

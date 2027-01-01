@@ -11,6 +11,8 @@ in
 
   globalTimeout = 5 * 60;
 
+  node.pkgsReadOnly = false;
+
   qemu.forceAccel = true;
 
   nodes.monados = {

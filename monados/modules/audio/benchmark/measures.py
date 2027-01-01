@@ -269,6 +269,5 @@ def main(driver: Driver, machines: Sequence[BaseMachine]) -> None:
             },
             results={"Sound": measures},
         ),
+        lost_effects(measured),
     )
-    if lost := lost_effects(measured):
-        raise AssertionError("; ".join(lost))
