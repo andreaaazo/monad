@@ -47,6 +47,9 @@ in
     monados = {
       imports = [ measured ];
 
+      boot.initrd.systemd.services.late-card.script =
+        lib.mkForce "modprobe megaraid_sas";
+
       specialisation = lib.mkForce { };
     };
 
