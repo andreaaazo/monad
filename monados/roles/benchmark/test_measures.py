@@ -3,9 +3,12 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import importlib
+import json
+import os
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import mock
 
 sys.path.append(str(Path(__file__).resolve().parents[2] / "benchmarks"))
@@ -137,3 +140,46 @@ class PastLimitsTest(unittest.TestCase):
             ],
             [[], [MORE_ON_A_LARGER_MACHINE]],
         )
+
+
+class RedTest(unittest.TestCase):
+    def test_a_server_past_a_limit_turns_the_benchmark_red_once_recorded(
+        self,
+    ) -> None:
+        plain, ours = mock.Mock(), mock.Mock()
+        ours.succeed.return_value = json.dumps(
+            {
+                "settings": {"zramSwap": {"memoryMax": CAP * 2**20}},
+                "versions": dict.fromkeys(
+                    measures.history.ALWAYS_IN_THE_RULER, "1"
+                ),
+            }
+        )
+        said = {}
+        for more in (136, 137):
+            readings = {
+                measures.PLAIN: rested([0.5], 200),
+                measures.OURS: rested([0.5], 200 + more),
+            }
+            with (
+                TemporaryDirectory() as folder,
+                mock.patch.object(
+                    measures, "rest", return_value=readings
+                ) as rest,
+                mock.patch.dict(os.environ, BENCHMARK_COMMIT="0" * 40),
+            ):
+                kept = Path(folder, "server.jsonl")
+                kept.touch()
+                try:
+                    measures.at_rest(
+                        mock.Mock(out_dir=Path(folder)), plain, ours
+                    )
+                except AssertionError as error:
+                    said[more] = str(error)
+                self.assertEqual(
+                    len(kept.read_text(encoding="utf-8").splitlines()), 1
+                )
+                rest.assert_called_once_with(
+                    {measures.PLAIN: plain, measures.OURS: ours}
+                )
+        self.assertEqual(said, {137: MORE_MEMORY})
