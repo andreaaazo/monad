@@ -9,6 +9,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"testing"
 
@@ -106,6 +107,45 @@ func TestAloneWaitsForNobody(t *testing.T) {
 	}
 	if _, err = place.Alone(t.TempDir()); err == nil || errors.Is(err, place.ErrHeld) {
 		t.Fatalf("a folder is held: %v", err)
+	}
+}
+
+// TestFitsIsWhatTheDiskTakes is a file in a folder as deep as the disk takes, and a little more:
+// what fits is written, with what waits beside it.
+func TestFitsIsWhatTheDiskTakes(t *testing.T) {
+	t.Parallel()
+
+	const most = 4095
+
+	top := t.TempDir()
+	for _, name := range []string{"x", strings.Repeat("n", 100), strings.Repeat("n", 250)} {
+		for length := most - 40; length <= most+1; length++ {
+			folder := top
+			for left := length - len(top) - len("/") - len(name); left > 0; {
+				part := min(left-1, 200)
+				if left-1-part == 1 {
+					part--
+				}
+				folder = filepath.Join(folder, strings.Repeat("d", part))
+				left -= part + 1
+			}
+			file := filepath.Join(folder, name)
+			err := os.MkdirAll(folder, 0o700)
+			for _, one := range []string{place.Beside(file), file} {
+				err = errors.Join(err, place.Write(one, nil, 0o600))
+			}
+			if len(file) != length || place.Fits(file) && err != nil {
+				t.Fatalf("%d bytes, not %d, end in %d: %v", len(file), length, len(name), err)
+			}
+			if length == most-40 && !place.Fits(file) && len(name) < 200 {
+				t.Fatalf("%d bytes that end in %d do not fit", length, len(name))
+			}
+		}
+	}
+	for length, want := range map[int]bool{place.Longest: true, place.Longest + 1: false} {
+		if place.Fits("/a/"+strings.Repeat("n", length)) != want {
+			t.Errorf("a name of %d bytes fits: %v", length, !want)
+		}
 	}
 }
 

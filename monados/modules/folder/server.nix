@@ -31,7 +31,7 @@ let
     ];
     text = ''
       if [[ -z ''${SSH_CONNECTION-} ]]; then
-        echo "monad-files: error: type it from the PC with your folder, as: ssh ADDRESS monad-files | tar -x devices/${hostName}.json hosts/${hostName}" >&2
+        echo "monad-files: error: type it from the PC with your folder, by 'Bring the Files of a Server into Your Folder' of installer/README.md" >&2
         exit 1
       fi
       read -r _ _ address _ <<<"$SSH_CONNECTION"
@@ -95,12 +95,20 @@ in
           persistence.directories = [ place ];
         };
 
+        security.pam.services.${account} = {
+          rules.session.systemd.settings.class = "background-light";
+          setEnvironment = false;
+          startSession = true;
+          unixAuth = false;
+        };
+
         services.openssh = {
           extraConfig = lib.mkAfter ''
             Match User ${account}
               ChrootDirectory ${place}
               DisableForwarding yes
               ForceCommand internal-sftp -d /sealed -p close,fstat,fsync,limits,lstat,open,opendir,posix-rename,read,readdir,realpath,remove,stat,write
+              PAMServiceName ${account}
               PermitTTY no
             Match all
           '';

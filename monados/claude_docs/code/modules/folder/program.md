@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Package | What it holds |
 | --- | --- |
 | `cmd/monad-folder/` | one program at a time, and a failure said as a notice |
-| `internal/look/` | one look: `look.go` its order, `judged.go` whether a change leaves, `asks.go` what the owner must mean; `word.go`, `came.go`: `let-in.md` |
+| `internal/look/` | one look: `look.go` its order, `judged.go` whether a change leaves, `asks.go` what the owner must mean; `word.go`: `let-in.md`; `came.go`, `hands.go`: `came.md` |
 | `internal/history/` | Git: `history.go` reads and copies states, `sign.go` signs, `visit.go` gives and takes, `sealed.go` packs |
 | `internal/{rights,arrival}/` | `claude_docs/code/modules/folder/joining.md` |
 | `internal/judge/` | which system each machine of a folder gets, by `nix eval`, and which one this machine keeps |
@@ -30,7 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 3. A private key, a link or a clone inside: nothing leaves. The key comes first, or an object of Git would keep it.
    A link into `/nix/store/`, as of a build, is left out and named, by target, as Nix does (`indirect-root-store.cc`); not in the place
    of a file that the others have.
-4. The state of the folder is a tree of Git, by an index of its own. `copied` is left out, and a half file.
+4. The state of the folder is a tree of Git, by its own index. `copied` is left out, and a half file, `.monad-folder-*`.
 5. The same as the last change given: nothing, but a word when this machine keeps another.
 6. Not the state that the look before saw: it may still be on its way.
 7. A private key in a commit by hand stops it, also one taken away since, and before the first change.
@@ -62,7 +62,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `notices.json`: a list of `kind`, `text`, one line, and `files`, written whole at each look. A name in what to type goes
   through `notice.Typed`: another device chose it.
 - `devices/<name>.json`, version 1: `signs`, `meets`, `person`, `opens` of a workstation, `opens` of a stick, `address`, `identity` of a
-  server. A new field joins it; an unknown version is refused by name, and the file stays.
+  server. A new field joins it, flat: `meet.md`. An unknown version is refused by name.
 
 ## Open points
 

@@ -37,9 +37,7 @@ in
           ];
           systemSize = 512;
           partner = null;
-          partnerSize = null;
           fastStack = "md";
-          alone = true;
         })
       ];
 
@@ -72,7 +70,7 @@ in
         "${servers.stick}",
         "${
           builtins.path {
-            path = ../../../README.md;
+            path = ../../../installer/README.md;
             name = "README.md";
           }
         }",

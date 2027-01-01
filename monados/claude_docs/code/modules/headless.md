@@ -11,7 +11,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | File | What it holds |
 | --- | --- |
 | `options.nix` | the schema: the switch |
+| `virtualisation.nix` | what runs virtual machines and containers, turned off |
 | `devices.nix` | what the hardware report turns on for a person, turned off |
+| `terminal.nix` | the description of kitty, the terminal of our workstation: without it `nano` and `clear` do not start on a server: `unknown terminal` (trial) |
 | `tests.nix` | its unit test, with the switch on and off, on `tests/laptop.nix` |
 
 ## How it works
@@ -31,6 +33,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   disks, and on a real AMD machine `amd_pstate=active`, which the `passive` of every server undoes. `testMakesTheSameServerOnEveryHardware` of
   `roles/tests.nix` compares four machines, a guest of KVM among them: units, programs, `/etc`,
   and the units, modules and parameters of the start. Its list names all that may differ.
+- No server runs a virtual machine, and udev opens `/dev/kvm`, `/dev/vhost-net` and `/dev/vhost-vsock` to every account
+  (`50-udev-default.rules` of systemd). facter asks for KVM with no switch (`virtualisation.nix`), udev loads it, and who
+  opens the other two loads them: `boot.blacklistedKernelModules` stops all three (trial), not root by hand. A running
+  server keeps them until its next start. In the cloud KVM loads where the provider nests.
+- On Intel go `kvm`, `kvm_intel` and `irqbypass`, 1.8 MiB (`lsmod`, VM); on AMD, as `r2d2`, `kvm_amd` (not tried).
+- `newuidmap` and `newgidmap` have no capability: only containers without root use it, and a Nix daemon that is
+  not root, where ours is (`nix-daemon.nix`). Who keeps one: `modules/users/tests.nix`, by role; the VM test
+  of `ssh`.
+- A slice that runs either on a server takes its line out of `virtualisation.nix`.
 
 ## The weight of a server
 

@@ -11,6 +11,7 @@
 }:
 let
   passphrase = "/tmp/passphrase";
+  written = lib.mkForce passphrase;
 
   devices = {
     nvme = "/dev/disk/by-id/nvme-benchmark";
@@ -48,7 +49,7 @@ let
   unattended = disk: partition: {
     disko.devices.disk.${disk}.content.partitions.${partition}.content = {
       enrollRecovery = lib.mkForce false;
-      passwordFile = passphrase;
+      passwordFile = written;
     };
   };
 
@@ -148,6 +149,7 @@ let
   scenarios = {
     desktop = {
       title = "Desktop, NVMe";
+      device = devices.nvme;
       mapping = "system";
       before = systemDisk "nvme";
     }
@@ -155,6 +157,7 @@ let
 
     laptop = {
       title = "Laptop, NVMe";
+      device = devices.nvme;
       mapping = "system";
       before = systemDisk "nvme";
     }
@@ -165,6 +168,7 @@ let
 
     ssd = {
       title = "SATA SSD";
+      device = devices.ssd;
       mapping = "system";
       before = systemDisk "ssd";
     }
@@ -172,6 +176,7 @@ let
 
     hdd = {
       title = "HDD as the second disk";
+      device = devices.hdd;
       mapping = "bulk";
       before = diskoDefault {
         type = "hdd";
@@ -186,6 +191,7 @@ let
 
     noAes = {
       title = "CPU without AES, NVMe";
+      device = devices.nvme;
       mapping = "system";
       before = systemDisk "nvme";
     }
@@ -217,6 +223,7 @@ let
       systemPackages = [
         pkgs.compsize
         pkgs.cryptsetup
+        pkgs.e2fsprogs
         pkgs.fio
       ];
     };

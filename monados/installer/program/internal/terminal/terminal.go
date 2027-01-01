@@ -16,9 +16,16 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"syscall"
+	"unsafe"
 )
 
 const writeFailure = "write on the terminal: %w"
+
+const noScreenFormat = `this command shows a secret, and what it writes now goes to no terminal: a
+file or another program may keep it. Nothing was asked, and nothing has changed. In a terminal
+type this alone, with no > and no | after it:
+  %s`
 
 var (
 	errDifferent  = errors.New("the two are different")
@@ -26,6 +33,10 @@ var (
 	errNotANumber = errors.New("type one of the numbers")
 	errNotYesOrNo = errors.New("type y or n")
 )
+
+type noScreenError string
+
+func (command noScreenError) Error() string { return fmt.Sprintf(noScreenFormat, string(command)) }
 
 // Echo turns on and off what the terminal shows while the person types.
 type Echo func(ctx context.Context, visible bool) error
@@ -45,6 +56,19 @@ type line struct {
 // New returns a Terminal.
 func New(input io.Reader, output io.Writer, echo Echo) *Terminal {
 	return &Terminal{echo: echo, input: bufio.NewReader(input), output: output}
+}
+
+// CheckScreen refuses a command that shows a secret when one of the outputs where that goes is no
+// terminal. It comes before all that the command does.
+func CheckScreen(command string, outputs ...io.Writer) error {
+	for _, output := range outputs {
+		file, isFile := output.(interface{ Fd() uintptr })
+		if !isFile || !isTerminal(file.Fd()) {
+			return noScreenError(command)
+		}
+	}
+
+	return nil
 }
 
 // Choose asks for one of the options, and returns its position.
@@ -183,12 +207,15 @@ func (terminal *Terminal) ask(
 }
 
 func (terminal *Terminal) hidden(ctx context.Context, question string) (string, error) {
+	uncut := context.WithoutCancel(ctx)
 	if hideErr := terminal.echo(ctx, false); hideErr != nil {
-		return "", fmt.Errorf("hide what is typed: %w", hideErr)
+		return "", errors.Join(
+			fmt.Errorf("hide what is typed: %w", hideErr), terminal.echo(uncut, true),
+		)
 	}
 
 	secret, readErr := terminal.read(ctx, question)
-	showErr := terminal.echo(context.WithoutCancel(ctx), true)
+	showErr := terminal.echo(uncut, true)
 
 	return secret, errors.Join(readErr, showErr, terminal.Say(""))
 }
@@ -225,6 +252,16 @@ func compare(secret, repeated string) error {
 	default:
 		return nil
 	}
+}
+
+func isTerminal(file uintptr) bool {
+	var settings syscall.Termios
+	//nolint:dogsled,gosec // Only the error counts, and the settings have room for what it writes.
+	_, _, failure := syscall.Syscall(
+		syscall.SYS_IOCTL, file, syscall.TCGETS, uintptr(unsafe.Pointer(&settings)),
+	)
+
+	return failure == 0
 }
 
 func menu(options []string) string {

@@ -4,14 +4,25 @@
 
 { lib, onEachRole, ... }:
 let
-  slices =
-    let
-      on = onEachRole (
-        config:
-        lib.attrNames (lib.filterAttrs (_: slice: slice.enable or false) config.monad)
-      );
-    in
-    lib.unique (on.server ++ on.cloud);
+  roles = onEachRole (config: config.monad);
+
+  isOn =
+    value:
+    (builtins.tryEval (
+      lib.elem true [
+        value
+        (value.enable or false)
+      ]
+    )).value;
+
+  slices = lib.attrNames (
+    lib.filterAttrs (_: lib.any (slice: lib.any isOn (lib.attrValues slice))) (
+      lib.zipAttrs [
+        roles.cloud
+        roles.server
+      ]
+    )
+  );
 
   read =
     file:
@@ -37,14 +48,24 @@ let
       "vm-test"
     ];
 
-  files = lib.remove ../modules/disks/cards.nix (
+  ofTheWorkstation = [
+    ../modules/folder/carry.nix
+    ../modules/folder/look.nix
+    ../modules/folder/meet.nix
+    ../modules/folder/stick.nix
+    ../modules/power/governor.nix
+    ../modules/power/pci.nix
+    ../modules/power/profiles.nix
+    ../modules/power/sata.nix
+  ];
+
+  files = lib.subtractLists ([ ../modules/disks/cards.nix ] ++ ofTheWorkstation) (
     lib.filter read (
       [
         ./base.nix
         ./cloud.nix
         ./host.nix
         ./server.nix
-        ../modules/power/server.nix
       ]
       ++ lib.concatMap (
         slice: lib.filesystem.listFilesRecursive (../modules + "/${slice}")
@@ -152,9 +173,28 @@ in
         "microcode-amd"
         "prev.microcode-amd.override"
       ];
+      "./modules/headless/virtualisation.nix" = [
+        "kvm-amd"
+        "kvm-intel"
+      ];
       "./modules/memory/compression.nix" = [ "memorymax" ];
       "./modules/power/server.nix" = [ "amd_pstate" ];
     };
+  };
+
+  testReadsEachSliceThatAServerTurnsOnInPart = {
+    expr = lib.subtractLists slices [
+      "folder"
+      "power"
+    ];
+    expected = [ ];
+  };
+
+  testLeavesOutOnlyTheFilesOfAWorkstationThatNameAPart = {
+    expr = map (lib.path.removePrefix ../modules) (
+      lib.filter (file: named (lib.readFile file) == [ ]) ofTheWorkstation
+    );
+    expected = [ ];
   };
 
   testReadsEachKindOfCodeOfAServer = {

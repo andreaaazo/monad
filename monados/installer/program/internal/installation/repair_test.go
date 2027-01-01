@@ -43,6 +43,38 @@ the version from before or with the new one. Once the cause is gone, run again:
 installer repair trial`
 )
 
+func TestRepairReadsTheLastVersionWhileItIsMounted(t *testing.T) {
+	t.Parallel()
+
+	server := mending(t, func(server *owned) {
+		lacking()(t, server)
+		nix := server.paths.Target + "/nix"
+		server.fake.watch = func(run string) {
+			if run != "umount "+nix {
+				return
+			}
+			if hideErr := os.Rename(nix, nix+".unmounted"); hideErr != nil {
+				t.Error(hideErr)
+			}
+		}
+	})
+	if server.failure != nil {
+		t.Errorf("Repair() = %v", server.failure)
+	}
+}
+
+func TestRepairKnowsADiskOfTheHostByEachOfItsNames(t *testing.T) {
+	t.Parallel()
+
+	const slow = "/dev/disk/by-id/ata-Slow_1"
+	server := mending(t, func(server *owned) {
+		server.replace(udevadm+"/dev/sda", slow, slow+"_longer "+slow)
+	})
+	if server.failure != nil {
+		t.Errorf("Repair() = %v", server.failure)
+	}
+}
+
 func TestRepairWritesANewVersionAndErasesNothing(t *testing.T) {
 	t.Parallel()
 
@@ -64,13 +96,13 @@ func TestRepairWritesANewVersionAndErasesNothing(t *testing.T) {
 		"mount --mkdir --options subvol=@root,nodiscard /dev/mapper/system " + target,
 		mountStart + "ata-Slow_1-part1 " + target + "/boot/esp-0",
 		mountStart + "nvme-Quick_2-part1 " + target + "/boot/esp-1",
+		"ssh-keygen -l -f " + target + "/persist/keys/ssh_host_ed25519_key",
 		"loadkeys it",
 		"mkpasswd --method=yescrypt --stdin",
 		"nixos-install --root " + target + " --system /system --no-root-password --no-channel-copy",
 		"sysctl --write vm.drop_caches=3",
 		server.verifies("/boot/esp-0", "monados/a/parameters"),
 		server.verifies("/boot/esp-1", "monados/a/parameters"),
-		"ssh-keygen -l -f " + target + "/persist/keys/ssh_host_ed25519_key",
 		"umount " + target + "/boot/esp-1",
 		"umount " + target,
 		"cryptsetup close opened",
@@ -324,75 +356,34 @@ func TestRepairStopsBeforeItWrites(t *testing.T) {
 func TestRepairTakesTheFilesThatTheISOLacksFromTheLastVersion(t *testing.T) {
 	t.Parallel()
 
-	const ofTheVersion, ofTheInstallation = partOfTrial + hostKey, "/persist/monad/" + hostKey
-	for key, change := range map[string]func(t *testing.T, server *owned){
-		"from the installation": lacking(),
-		"from the last version": lacking(ofTheInstallation),
-		"":                      lacking(ofTheVersion, ofTheInstallation),
-	} {
-		server := mending(t, func(server *owned) {
-			write(t, carried(server.paths)+"/people/alice/person.nix", "from the ISO")
-			change(t, server)
-		})
-		if server.failure != nil {
-			t.Fatal(server.failure)
-		}
-		want := map[string]string{
-			"hosts/trial/facter.json": "from the last version",
-			"hosts/trial/host.nix":    "from the last version",
-			"people/alice/person.nix": "from the ISO",
-			"people/alice/wifi.sops":  "from the last version",
-		}
-		if key != "" {
-			want["hosts/trial/key.pub"] = key
-		}
-		got := make(map[string]string)
-		for name := range want {
-			got[name] = read(t, server.paths.Working+"/"+name)
-		}
-		names := append(
-			under("hosts/trial/", filesIn(t, server.paths.Working+"/hosts/trial")),
-			under("people/alice/", filesIn(t, server.paths.Working+"/people/alice"))...,
-		)
-		if !maps.Equal(got, want) || !slices.Equal(names, slices.Sorted(maps.Keys(want))) {
-			t.Errorf("Repair() works on %q, of %q, want %q", got, names, want)
-		}
-		server.checkSaid(
-			t, []string{"\nThis ISO has no files of trial: those of its last version are used."},
-		)
-		server.checkKey(t, "the ISO has no host", key)
+	server := mending(t, func(server *owned) {
+		write(t, carried(server.paths)+"/people/alice/person.nix", "from the ISO")
+		lacking()(t, server)
+	})
+	if server.failure != nil {
+		t.Fatal(server.failure)
 	}
-}
-
-func TestRepairTakesTheKeyOfTheInstallationBeforeTheOneOfTheISO(t *testing.T) {
-	t.Parallel()
-
-	const installed, ofTheVersion = "/persist/monad/" + hostKey, "from the last version"
-	for name, trial := range map[string]struct {
-		change func(t *testing.T, server *owned)
-		want   string
-	}{
-		"the ISO has another":  {iso(hostKey), "from the installation"},
-		"the ISO lacks it":     {func(*testing.T, *owned) {}, "from the installation"},
-		"no version reads":     {lackingHere(oldOne), "from the installation"},
-		"an install forgot it": {forgetting, "from the installation"},
-		"neither has it":       {lackingHere(installed), ""},
-		"only the ISO has it": {func(t *testing.T, server *owned) {
-			t.Helper()
-			iso(hostKey)(t, server)
-			lackingHere(installed)(t, server)
-		}, "from the ISO"},
-	} {
-		server := mending(t, func(server *owned) { trial.change(t, server) })
-		if server.failure != nil {
-			t.Fatalf("%s, and Repair() = %v", name, server.failure)
-		}
-		if host := read(t, server.paths.Working+"/hosts/trial/host.nix"); host == ofTheVersion {
-			t.Errorf("%s, and Repair() takes the host of the disks", name)
-		}
-		server.checkSaid(t, []string{"\nThe files of trial are those of this ISO."})
-		server.checkKey(t, name, trial.want)
+	want := map[string]string{
+		"hosts/trial/facter.json": "from the last version",
+		"hosts/trial/host.nix":    "from the last version",
+		"hosts/trial/key.pub":     ofTheServer,
+		"people/alice/person.nix": "from the ISO",
+		"people/alice/wifi.sops":  "from the last version",
 	}
+	got := make(map[string]string)
+	for name := range want {
+		got[name] = read(t, server.paths.Working+"/"+name)
+	}
+	names := append(
+		under("hosts/trial/", filesIn(t, server.paths.Working+"/hosts/trial")),
+		under("people/alice/", filesIn(t, server.paths.Working+"/people/alice"))...,
+	)
+	if !maps.Equal(got, want) || !slices.Equal(names, slices.Sorted(maps.Keys(want))) {
+		t.Errorf("Repair() works on %q, of %q, want %q", got, names, want)
+	}
+	server.checkSaid(
+		t, []string{"\nThis ISO has no files of trial: those of its last version are used."},
+	)
 }
 
 func TestRepairReadsBackTheSlotOfTheVersionItWrote(t *testing.T) {
@@ -472,7 +463,7 @@ func TestAPasswordWithNoRoomLeavesTheOlderOne(t *testing.T) {
 func TestRepairIsNotDoneWhenAProgramFailsAfterTheYes(t *testing.T) {
 	t.Parallel()
 
-	for _, failing := range []string{"nixos-install", "nixos-enter", "ssh-keygen -l -f /"} {
+	for _, failing := range []string{"nixos-install", "nixos-enter"} {
 		server := mending(t, func(server *owned) {
 			server.lets(oldOne, "L")
 			server.fake.failing, server.fake.failure = failing, syscall.ENOSPC
@@ -707,29 +698,6 @@ func linkVersions(t *testing.T, roots string) {
 	}
 }
 
-func (machine *owned) checkKey(t *testing.T, name, want string) {
-	t.Helper()
-
-	got := ""
-	if slices.Contains(filesIn(t, machine.paths.Working+"/hosts/trial"), keyFile) {
-		got = read(t, machine.paths.Working+"/"+hostKey)
-	}
-	isTold := slices.Contains(machine.human.said, `
-Neither this ISO nor /persist/monad of the server has hosts/trial/key.pub: the new version opens no
-secret, until your folder has that file and you update the server.`)
-	if got != want || isTold != (want == "") {
-		t.Errorf("%s: Repair() has the key %q, want %q, and said %q", name, got, want,
-			machine.human.said)
-	}
-}
-
-func iso(name string) func(t *testing.T, server *owned) {
-	return func(t *testing.T, server *owned) {
-		t.Helper()
-		write(t, carried(server.paths)+"/"+name, "from the ISO")
-	}
-}
-
 func lackingHere(place string) func(t *testing.T, server *owned) {
 	return func(t *testing.T, server *owned) {
 		t.Helper()
@@ -741,7 +709,7 @@ func lackingHere(place string) func(t *testing.T, server *owned) {
 func forgetting(t *testing.T, server *owned) {
 	t.Helper()
 
-	iso(hostKey)(t, server)
+	keyOfTheISO(t, server)
 	human := &person{word: "no"}
 	stopped := installer(server.fake, human, server.paths).Install(t.Context(), "trial")
 	_, statErr := os.Stat(server.paths.Working + "/" + hostKey)
@@ -810,10 +778,12 @@ func mendingUntil(ctx context.Context, t *testing.T, change func(server *owned))
 			write(t, target+start+"/monados/b/kernel", "cut short")
 		}
 		write(t, carried(server.paths)+"/hosts/trial/host.nix", "from the ISO")
+		write(t, carried(server.paths)+"/"+hostKey, ofTheServer)
 		linkPart(t, target)
 		server.fake.answers["chroot"] = keyOf("K") + "\n"
 		server.fake.answers["loadkeys"], server.fake.answers[writeKeyRun] = "", ""
 		server.fake.answers["nix-instantiate"] = `{"role": {"server": {}}}`
+		server.fake.answers["blkid"] = "/dev/sdd1\n"
 		server.fake.answers["ssh-keygen -l"] = "256 " + identity + " no comment (ED25519)\n"
 		partner := "/dev/disk/by-id/nvme-Quick_2"
 		server.decide(t, func(decided *plan) {
@@ -836,10 +806,13 @@ func mendingUntil(ctx context.Context, t *testing.T, change func(server *owned))
 				},
 			}
 			decided.Server = &serverPlan{
-				Layout: &layout.Layout{Partner: &partner, Disks: []layout.Disk{
-					{Device: "/dev/disk/by-id/ata-Slow_1", Set: "fast"},
-					{Device: partner, Set: "none"},
-				}},
+				Layout: &layout.Layout{
+					Partner: &layout.Partner{Device: partner},
+					Disks: []layout.Disk{
+						{Device: "/dev/disk/by-id/ata-Slow_1", Set: "fast"},
+						{Device: partner, Set: "none"},
+					},
+				},
 			}
 		})
 		server.human.types = answering(recovery, "it", "repair")

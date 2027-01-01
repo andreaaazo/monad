@@ -85,7 +85,7 @@ RELEASE = "github:andreaaazo/monad/stable?dir=monados"
 SERVER = "52:54:00:12:01:02"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
 SILENT = dt.timedelta(seconds=45)
-SLOW = "tc qdisc add dev eth1 root tbf rate 2mbit burst 32k latency 1s"
+SLOW = "tc qdisc add dev eth1 root tbf rate 320kbit burst 32k latency 1s"
 UNLOCKS = 12
 WAITS = dt.timedelta(seconds=20)
 
@@ -640,10 +640,13 @@ def mend(
     rescued.wait_for_unit("cloud-final.service")
     give_the_new_key(rescued, pc, address, gives, looks)
     lose_the_key(rescued, pc, by_hand, paper)
+    named = f"{FOLDER}/hosts/web/key.pub"
+    pc.succeed(f"mv {named} /root/named && echo age1pq1another >{named}")
     start_memory(rescued, pc, reaches)
     check_refusal(pc, ssh(address, "memory", "true"), "publickey")
     ask_to_repair(pc, mends, paper, "leave the disk now")
     end_repair(rescued, pc)
+    pc.succeed(f"cmp {named} /root/named")
 
 
 def check_mended(
@@ -658,6 +661,8 @@ def check_mended(
     state = pc.succeed(entry("systemctl is-system-running --wait"))
     differ(state.strip(), "running")
     check_refusal(pc, entry("true", "/etc/owner"), "publickey")
+    carried = entry("cat /etc/monad/hosts/web/key.pub")
+    pc.succeed(f"{carried} | cmp - {FOLDER}/hosts/web/key.pub")
     sudo = f"echo {NEWER} | sudo --stdin --prompt= "
     slots = pc.succeed(entry(f"{sudo}find /boot/monados -name grub.cfg.sig"))
     differ(len(slots.splitlines()), 1)
@@ -1038,13 +1043,15 @@ def cut_the_copy(
     pc.succeed(SLOW)
     reply(pc, "repair")
     copied = "ls --directory /mnt/nix/store/*-grub-i386-pc | grep --count grub"
-    pc.wait_until_succeeds(
-        ssh(address, "memory", f"test $({copied}) = 2"), BUILD
-    )
+    halfway = f"until test $({copied}) = 2; do sleep 0.1; done"
+    pc.wait_until_succeeds(ssh(address, "memory", halfway), BUILD)
     pc.block()
     stops(pc, "The repair of web may have begun", command)
     pc.unblock()
     pc.succeed("tc qdisc delete dev eth1 root")
+    pc.wait_until_succeeds(ssh(address, "memory", "true"), COMES_UP)
+    systems = "ls --directory /mnt/nix/store/*-nixos-system-web-* | wc --lines"
+    differ(pc.succeed(ssh(address, "memory", systems)).strip(), "1")
 
 
 def cut_the_last_step(

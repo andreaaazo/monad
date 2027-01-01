@@ -25,14 +25,15 @@ at home, less what only the home has.
 - A service is a slice, turned on in `cloud.nix`, or in `base.nix` for both servers. It opens
   its own port; its data go in `monad.disks.data.fast`, `/persist/fast` as at home, here a
   subvolume.
-- It differs from the server at home in six things: the disk, the menu of 30 seconds, for a web
-  console, the way back by a switch, the answers to the whole Internet, no `firmware`, since NixOS puts no
-  `linux-firmware` on a virtual machine, and no `power.server`, since the host rules the processor.
+- Beside the server at home it has another disk, the menu of 30 seconds, for a web console, the way back by a
+  switch, answers to the whole Internet, a clock that steps while it runs (ADR 0269), no `firmware`, which NixOS
+  gives to no virtual machine, and no `power.server`, which the host rules.
 
 ## What the Internet reaches
 
-- One port, TCP 22, by which the owner works: OpenSSH takes the keys of the person alone, and
-  counts who fails by network (`claude_docs/code/modules/ssh.md`). No UDP port.
+- TCP 22 alone, by key: the person, and the folder's devices by SFTP in a closed folder
+  (`claude_docs/code/modules/folder/carry.md`); who fails is counted by network
+  (`claude_docs/code/modules/ssh.md`).
 - Also the answers of NixOS's firewall to `ping`, and to DHCPv6 from the same link.
 - Its static addresses are on its disk, not in the repo: `installer/memory.md`.
 - Nothing before the disk is open: the initrd has no network.
@@ -82,6 +83,6 @@ at home, less what only the home has.
 - No disk of Hyper-V or Xen.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.
-- No monthly scrub, though a server at home of one disk has it: a rotten block shows once it
-  is read, and only the trees have a second copy.
+- No monthly scrub, though a server at home of one disk has it: a rotten block shows at
+  login once read (`health/disk.md`); only the trees have two copies.
 - Not tried: a provider. What its owner accepts: ADR 0231.

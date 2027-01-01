@@ -17,6 +17,7 @@ let
     step:
     lib.elem step [
       "benchmark"
+      "benchmarks"
       "tests"
       "tests.nix"
     ]
@@ -63,7 +64,13 @@ let
       pieces = stepsOf word;
       isMadeOfPieces =
         word == ".."
-        || lib.length pieces > 1 && (lib.elem ".." pieces || isOfATest pieces);
+        ||
+          lib.length pieces > 1
+          && (lib.elem ".." pieces || isOfATest pieces && !isAFolder);
+      isAFolder = lib.elem (lib.last pieces) [
+        ""
+        "."
+      ];
     in
     if lib.hasPrefix "./" word || lib.hasPrefix "../" word then
       if lib.hasInfix "$" word then
@@ -108,8 +115,10 @@ in
 
   testEachWayOutOfAPartIsNamed = {
     expr = crossings {
+      "benchmarks/ruler.nix" = "root = ../.;";
       "contracts/host/default.nix" = "import ../person";
-      "core/default.nix" = "imports = [ ./vm.nix ../modules/boot ];";
+      "core/default.nix" =
+        "imports = [ ./vm.nix ../modules/boot ../benchmarks/a.nix ];";
       "flake-modules/hosts.nix" = "import ../modules/boot";
       "hosts/r2d2/host.nix" = "import ../vader/host.nix";
       "modules/audio/default.nix" =
@@ -117,7 +126,7 @@ in
       "modules/audio/made.nix" =
         "[ ../\${name}/x.nix (./. + \"/../boot\") x/../../boot \"..\" ./benchmark (./. + \"/vm-test/key.pub\") tests/a.nix ]";
       "modules/audio/own.nix" =
-        "{ lib, ... }: [ ./sound.nix \"\${../audio/report.nix}\" ./. ./a/../b.nix (./. + \"/a/b.nix\") \"cd $out/.. https://a.b/... tests\" ]";
+        "{ lib, ... }: [ ./sound.nix \"\${../audio/report.nix}\" ./. ./a/../b.nix (./. + \"/a/b.nix\") \"cd $out/.. https://a.b/... tests, below vm-test/ or tests/.\" ]";
       "modules/audio/program/default.nix" =
         "callPackage ../report.nix { } ../../disks ../../../../..";
       "modules/audio/sound-test.nix" = "import ../boot";
@@ -128,7 +137,10 @@ in
     };
     expected = {
       "contracts/host/default.nix" = [ "./contracts/person" ];
-      "core/default.nix" = [ "./modules/boot" ];
+      "core/default.nix" = [
+        "./modules/boot"
+        "./benchmarks/a.nix"
+      ];
       "hosts/r2d2/host.nix" = [ "./hosts/vader/host.nix" ];
       "modules/audio/default.nix" = [
         "./modules/boot/loader.nix"

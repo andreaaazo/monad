@@ -6,7 +6,9 @@
 package installation
 
 import (
+	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"maps"
 	"os"
@@ -19,6 +21,8 @@ import (
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/interview"
+	"github.com/andreaaazo/monad/monados/installer/program/internal/layout"
+	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 	"github.com/andreaaazo/monad/monados/installer/program/internal/schema"
 )
 
@@ -346,6 +350,104 @@ func TestPrepareCompletesAPersonWhoLacksSomething(t *testing.T) {
 	}
 }
 
+func TestTheAnswersOfEachKindOfHostReadBackTheSame(t *testing.T) {
+	t.Parallel()
+
+	quick, slow := madeDisk("nvme", "quick", 500), madeDisk("ssd", "slow", 120)
+	bulk, other := madeDisk("hdd", "bulk", 8000), madeDisk("hdd", "other", 8000)
+	kinds := map[string]map[string]any{
+		"cloud": {"role": map[string]any{"cloud": map[string]any{"disk": serverPlace}}},
+		"workstation": {"role": map[string]any{"workstation": map[string]any{
+			"battery": nil, "disks": map[string]any{"bulk": nil, "main": map[string]any{
+				"device": quick.Link(), "holds": []string{"vms"},
+			}}, "hibernation": true, "wifi": make([]any, 0),
+		}}, "timeZone": "Europe/Zurich", "user": "alice"},
+		"person": {"git": map[string]any{"author": "Al \"q\" ${x}", "email": "a@b.c"}},
+	}
+	for name, disks := range map[string][]machine.Disk{
+		"one disk": {slow}, "a fast one and a slow one": {quick, slow},
+		"a fast one and a large one": {quick, bulk}, "two large ones": {bulk, other},
+		"four": {quick, slow, bulk, other},
+	} {
+		for number, way := range layout.Ways(disks) {
+			kinds[fmt.Sprintf("%s, %d", name, number)] = map[string]any{
+				"role":     map[string]any{"server": map[string]any{"disks": way}},
+				"timeZone": "Europe/Zurich", "user": "alice",
+			}
+		}
+	}
+
+	for name, answers := range kinds {
+		fake, human, paths := trial(t)
+		todo := &job{Installation: workstations(fake, human, paths)}
+		if text, encodeErr := todo.encodeAnswers(t.Context(), answers); encodeErr != nil ||
+			text != writtenText {
+			t.Errorf("of %s, encodeAnswers() = %q, %v", name, text, encodeErr)
+		}
+	}
+}
+
+func TestTheAnswerThatNixReadsOtherwiseIsNamed(t *testing.T) {
+	t.Parallel()
+
+	answers := map[string]any{"role": map[string]any{"server": map[string]any{
+		"disks": layout.Ways([]machine.Disk{madeDisk("ssd", "slow", 120)})[0],
+	}}, "user": "alice"}
+	encoded, encodeErr := json.Marshal(answers)
+	if encodeErr != nil {
+		t.Fatal(encodeErr)
+	}
+	for before, change := range map[string][2]string{
+		`"set":"fast"`:    {`"set":"none"`, "role.server.disks.disks"},
+		`"partner":null,`: {"", "role.server.disks.partner"},
+		`"user":"alice"`:  {`"user":"alice","new":1`, "new"},
+		`"systemSize":24576`: {
+			`"systemSize":24577`, "role.server.disks.systemSize",
+		},
+	} {
+		fake, human, paths := trial(t)
+		fake.rereads = strings.Replace(string(encoded), before, change[0], 1)
+		if fake.rereads == string(encoded) {
+			t.Fatalf("no %s in %s", before, encoded)
+		}
+		todo := &job{Installation: workstations(fake, human, paths)}
+		_, otherErr := todo.encodeAnswers(t.Context(), answers)
+		if !errors.Is(otherErr, errOtherText) ||
+			!strings.HasSuffix(otherErr.Error(), " asked, for "+change[1]) {
+			t.Errorf("with %q, encodeAnswers() = %v, want %s named", change[0], otherErr, change[1])
+		}
+	}
+}
+
+func TestPrepareWritesNoFileThatReadsOtherwise(t *testing.T) {
+	t.Parallel()
+
+	for reread, want := range map[string]error{
+		`{"git": {"author": "Alice Ros"}, "keyboards": {"k3": "de"}}`: errOtherText,
+		`{"git": {"author": "Alice Rossi"}}`:                          errOtherText,
+		"no answer":                                                   errProgram,
+	} {
+		fake, human, paths := trial(t)
+		write(t, filepath.Join(carried(paths), hostNix), "the host")
+		write(t, filepath.Join(carried(paths), aliceNix), "# kept\n\nthe person")
+		fake.answers[readNix+"the host"] = `{"role": {"workstation": {}}, "user": "alice"}`
+		fake.answers[readNix+"# kept"] = `{"keyboards": {"k3": "de"}}`
+		human.word = "Alice Rossi"
+		fake.rereads = reread
+		if errors.Is(want, errProgram) {
+			fake.refusing = readNix + writtenText
+		}
+		prepareErr := workstations(fake, human, paths).Prepare(t.Context(), "trial")
+		if !errors.Is(prepareErr, want) {
+			t.Errorf("read back as %s, Prepare() = %v, want %v", reread, prepareErr, want)
+		}
+		if content := read(t, filepath.Join(paths.Working, aliceNix)); content !=
+			"# kept\n\nthe person" {
+			t.Errorf("read back as %s, the file of the person is %q", reread, content)
+		}
+	}
+}
+
 func TestPrepareStopsAtAPersonItCannotRead(t *testing.T) {
 	t.Parallel()
 
@@ -444,4 +546,11 @@ func openRoot(t *testing.T, folder string) *os.Root {
 
 func theLast(_ string, options []string) int {
 	return len(options) - 1
+}
+
+func madeDisk(kind, name string, gigabytes uint64) machine.Disk {
+	return machine.Disk{
+		Details: &machine.Details{}, Type: kind, Sector: sector, Size: gigabytes * 1_000_000_000,
+		Links: []string{"/dev/disk/by-id/" + name},
+	}
 }

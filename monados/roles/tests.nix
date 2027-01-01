@@ -12,6 +12,7 @@
   machine,
   onEachRole,
   serverHost,
+  workstation,
   ...
 }:
 let
@@ -49,7 +50,6 @@ let
 
   layouts = [
     {
-      alone = true;
       disks = [ (disk "fast" "ssd" "a") ];
       fastStack = "md";
     }
@@ -60,8 +60,10 @@ let
         (disk "none" "hdd" "b")
       ];
       fastStack = "md";
-      partner = "/dev/disk/by-id/b";
-      partnerSize = 2048;
+      partner = {
+        device = "/dev/disk/by-id/b";
+        size = 2048;
+      };
     }
     {
       disks = [
@@ -120,6 +122,121 @@ let
     lib.deepSeq read read
   ) layouts;
 
+  kinds = [
+    "path"
+    "service"
+    "socket"
+    "timer"
+  ];
+
+  starts =
+    { targets, units, ... }:
+    lib.filter (name: lib.any (kind: lib.hasSuffix ".${kind}" name) kinds) (
+      lib.attrNames (
+        lib.filterAttrs (
+          name: unit:
+          unit.enable
+          && (
+            !lib.hasSuffix ".service" name
+            || unit.wantedBy ++ unit.requiredBy ++ unit.upheldBy != [ ]
+          )
+        ) units
+      )
+      ++ lib.concatMap (target: target.wants ++ target.requires) (
+        lib.attrValues targets
+      )
+    );
+
+  startsAtHome =
+    home:
+    lib.concatMap (
+      kind:
+      map (name: "${name}.${kind}") (
+        lib.attrNames (
+          lib.filterAttrs (_: unit: unit ? Install) home.systemd.user."${kind}s"
+        )
+      )
+    ) kinds;
+
+  sorted = names: lib.naturalSort (lib.unique names);
+
+  paths = map (kept: kept.dirPath or kept.filePath);
+
+  acts = config: {
+    homes = lib.mapAttrs (
+      _: user: sorted user.directories
+    ) config.monad.persistence.users;
+    kept = lib.mapAttrs (_: kept: {
+      directories = sorted (paths kept.directories);
+      files = paths kept.files;
+      users = lib.attrNames kept.users;
+    }) config.environment.persistence;
+    lost =
+      let
+        kept = lib.concatMap (kept: paths kept.directories) (
+          lib.attrValues config.environment.persistence
+        );
+      in
+      lib.filter
+        (state: !lib.any (path: lib.hasPrefix "${path}/" "/var/lib/${state}/") kept)
+        (
+          lib.concatMap (
+            service:
+            lib.concatMap (lib.splitString " ") (
+              lib.toList (service.serviceConfig.StateDirectory or [ ])
+            )
+          ) (lib.attrValues config.systemd.services)
+        );
+    starts = {
+      forThePerson = sorted (
+        starts config.systemd.user
+        ++ lib.concatMap startsAtHome (
+          lib.attrValues (config.home-manager.users or { })
+        )
+      );
+      forTheSystem = sorted (starts config.systemd);
+    };
+  };
+
+  withDevices = {
+    person = keyed;
+    settings.monad.folder.signers = lib.attrValues keyed.sshKeys;
+  };
+
+  whole =
+    lib.mapAttrs
+      (
+        _: changes:
+        let
+          read = acts (machine changes).config;
+        in
+        lib.deepSeq read read
+      )
+      {
+        cloud = withDevices // {
+          host = cloudHost { };
+          virtualisation = "kvm";
+        };
+        server = withDevices // {
+          host = serverHost { };
+          virtualisation = "none";
+        };
+        workstation = {
+          hardware = laptop;
+          host = workstation {
+            battery = true;
+            disks.bulk = {
+              device = "/dev/disk/by-id/ata-example";
+              holds = [ "data" ];
+              type = "hdd";
+            };
+            hibernation = true;
+          };
+          settings.monad.folder.others = true;
+          virtualisation = "none";
+        };
+      };
+
   processors =
     vendor: count: features:
     lib.genList (_: {
@@ -154,18 +271,191 @@ in
   };
 
   testKeepsTheSshFolderOnAWorkstationAlone = {
-    expr = onEachRole (config: config.monad.persistence.users);
+    expr = onEachRole (
+      config: lib.mapAttrs (_: user: user.private) config.monad.persistence.users
+    );
     expected = {
       cloud = { };
       server = { };
-      workstation.alice = {
-        directories = [
-          ".local/state/wireplumber"
-          ".local/state/home-manager"
-        ];
-        private = [ ".ssh" ];
-      };
+      workstation.alice = [ ".ssh" ];
     };
+  };
+
+  testKeepsThesePathsOnEachRole = {
+    expr = lib.mapAttrs (_: role: { inherit (role) homes kept; }) whole;
+    expected =
+      let
+        keeps = own: {
+          homes = { };
+          kept."/persist" = {
+            directories = lib.naturalSort (
+              [
+                "/var/lib/chrony"
+                "/var/lib/monad-folder"
+                "/var/lib/nixos"
+                "/var/lib/systemd"
+                "/var/log"
+              ]
+              ++ own
+            );
+            files = [ ];
+            users = [ ];
+          };
+        };
+      in
+      {
+        cloud = keeps [ "/var/lib/monad-boot" ];
+        server = keeps [
+          "/var/lib/btrfs"
+          "/var/lib/monad-boot"
+          "/var/lib/monad-disks"
+        ];
+        workstation =
+          keeps [
+            "/var/lib/bluetooth"
+            "/var/lib/iwd"
+          ]
+          // {
+            homes.alice = [
+              ".local/state/home-manager"
+              ".local/state/wireplumber"
+            ];
+          };
+      };
+  };
+
+  testKeepsWhatEachServiceWritesButTheRadiosOfTlp = {
+    expr = lib.mapAttrs (_: role: role.lost) whole;
+    expected = {
+      cloud = [ ];
+      server = [ ];
+      workstation = [ "tlp" ];
+    };
+  };
+
+  testStartsTheseUnitsOnEachRole = {
+    expr = lib.mapAttrs (_: role: role.starts) whole;
+    expected =
+      let
+        joined = lib.zipAttrsWith (_: names: lib.naturalSort (lib.concatLists names));
+
+        every = {
+          forThePerson = [
+            "dbus.socket"
+            "nixos-activation.service"
+            "systemd-tmpfiles-clean.timer"
+            "systemd-tmpfiles-setup.service"
+          ];
+          forTheSystem = [
+            "autovt@tty1.service"
+            "chronyd.service"
+            "fstrim.timer"
+            "generate-shutdown-ramfs.service"
+            "linger-users.service"
+            "nftables.service"
+            "nh-clean.timer"
+            "nix-daemon.socket"
+            "nscd.service"
+            "post-boot.service"
+            "reload-systemd-vconsole-setup.service"
+            "sleep-actions.service"
+            "suid-sgid-wrappers.service"
+            "systemd-coredumpd.service"
+            "systemd-journald-audit.socket"
+            "systemd-modules-load.service"
+            "systemd-networkd-varlink-metrics.socket"
+            "systemd-networkd-wait-online.service"
+            "systemd-networkd.service"
+            "systemd-networkd.socket"
+            "systemd-oomd.service"
+            "systemd-pcrextend.socket"
+            "systemd-pstore.service"
+            "systemd-resolved.service"
+            "systemd-sysctl.service"
+            "systemd-tmpfiles-resetup.service"
+            "userborn.service"
+          ];
+        };
+
+        servers.forTheSystem = [
+          "monad-boot-align-0.service"
+          "monad-boot-restarts.service"
+          "nix-leftovers.service"
+          "sshd-vsock.socket"
+          "sshd.service"
+        ];
+      in
+      {
+        cloud = joined [
+          every
+          servers
+        ];
+        server = joined [
+          every
+          servers
+          {
+            forTheSystem = [
+              "btrfs-scrub@-.timer"
+              "btrfs-scrub@.timer"
+              "btrfs-scrub@persist-fast.timer"
+              "monad-boot-align-1.service"
+              "monad-disks-md-check@.timer"
+              "monad-disks-md-check@md_system.timer"
+              "monad-disks-replace.service"
+              "monad-disks-return.service"
+              "monad-disks-try-stick.timer"
+              "unlock-fast-0.service"
+              "unlock-fast-1.service"
+            ];
+          }
+        ];
+        workstation = joined [
+          every
+          {
+            forThePerson = [
+              "pipewire-pulse.socket"
+              "pipewire.service"
+              "pipewire.socket"
+              "wireplumber.service"
+            ];
+            forTheSystem = [
+              "bind-kept-folders.service"
+              "bluetooth.service"
+              "home-manager-alice.service"
+              "iwd.service"
+              "lock-data-folders.service"
+              "monad-folder-carry.path"
+              "monad-folder-hear.socket"
+              "monad-folder-key.socket"
+              "monad-folder-news.path"
+              "monad-folder-visit.path"
+              "monad-folder.path"
+              "monad-folder.timer"
+              "nixos-sysfs@.path"
+              "nixos-sysfs@sys-module-zswap-parameters-accept_threshold_percent.path"
+              "nixos-sysfs@sys-module-zswap-parameters-compressor.path"
+              "nixos-sysfs@sys-module-zswap-parameters-enabled.path"
+              "nixos-sysfs@sys-module-zswap-parameters-max_pool_percent.path"
+              "nixos-sysfs@sys-module-zswap-parameters-shrinker_enabled.path"
+              "nvidia-powerd.service"
+              "plymouth-halt.service"
+              "plymouth-kexec.service"
+              "plymouth-poweroff.service"
+              "plymouth-quit-wait.service"
+              "plymouth-quit.service"
+              "plymouth-read-write.service"
+              "plymouth-reboot.service"
+              "polkit-agent-helper.socket"
+              "prepare-kexec.service"
+              "systemd-ask-password-plymouth.path"
+              "systemd-ask-password-plymouth.service"
+              "tlp-sleep.service"
+              "tlp.service"
+              "v4l2-relayd-ipu6.service"
+            ];
+          }
+        ];
+      };
   };
 
   testTurnsTheseSlicesOnForEveryRole = {
@@ -675,27 +965,6 @@ in
     };
   };
 
-  testKeepsThesePathsOfAServer = {
-    expr = lib.mapAttrs (_: kept: {
-      directories = map (directory: directory.dirPath) kept.directories;
-      files = map (file: file.filePath) kept.files;
-      users = lib.attrNames kept.users;
-    }) server.environment.persistence;
-    expected."/persist" = {
-      directories = [
-        "/var/lib/nixos"
-        "/var/lib/systemd"
-        "/var/log"
-        "/var/lib/chrony"
-        "/var/lib/btrfs"
-        "/var/lib/monad-disks"
-        "/var/lib/monad-boot"
-      ];
-      files = [ ];
-      users = [ ];
-    };
-  };
-
   testAsksAProviderForNoKeyUnitOrNetwork = {
     expr = lib.mapAttrs (
       _: config:
@@ -739,17 +1008,5 @@ in
         cloud = withoutTheProvider;
         server = withoutTheProvider;
       };
-  };
-
-  testOpensTheseSocketsOnAServer = {
-    expr = lib.attrNames server.systemd.sockets;
-    expected = [
-      "nix-daemon"
-      "sshd-vsock"
-      "systemd-journald-audit"
-      "systemd-networkd"
-      "systemd-networkd-varlink-metrics"
-      "systemd-pcrextend"
-    ];
   };
 }

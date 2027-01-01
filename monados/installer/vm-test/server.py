@@ -83,10 +83,21 @@ USB = "QEMU_QEMU_HARDDISK"
 
 STARTED_BY = "test -d /sys/firmware/efi && echo UEFI || echo BIOS"
 
+OPENS_FAST = " ".join(
+    f"--unit={unit}"
+    for unit in (
+        "monad-arrays",
+        "monad-disks-return",
+        "monad-disks-read",
+        "systemd-cryptsetup@fast",
+    )
+)
+
 SERVED = {
     f"timeout {COPIED} sh -c 'until [ $(grep --count UU /proc/mdstat) = 2 ]"
     " && findmnt /persist/fast; do sleep 1; done' >/dev/null && echo whole"
-    " || monad-disks status || true": "whole",
+    f" || {{ monad-disks status; journalctl --no-pager {OPENS_FAST}; }}"
+    " || true": "whole",
     CHECKS["state"]: "running",
     CHECKS["failed"]: "0",
     CHECKS["host"]: "pair",
@@ -256,10 +267,9 @@ def follow_last_screen(
     said = read_console(installer)
     key = installer.state_dir / "key"
     read_greeting(paths["ssh"], key)
-    step = r"\s+ssh alice@ADDRESS (.+) \| tar -x (\S+) (\S+)\s"
-    gives, *names = re.findall(step, said)[-1]
-    differ(names, ["devices/pair.json", "hosts/pair"])
-    bring_files(paths["ssh"], key, gives)
+    sent = re.findall(r'by "(Bring [^"]+)" of\s', said)
+    differ(sent[-1:], ["Bring the Files of a Server into Your Folder"])
+    bring_files(paths["ssh"], key)
 
     facts = r"identity of pair: (SHA256:\S{43})\s+network card \S+: (MAC \S+)"
     shown = read_console(installed)
@@ -281,14 +291,14 @@ def read_greeting(ssh: str, key: Path) -> None:
         raise AssertionError(message)
 
 
-def bring_files(ssh: str, key: Path, gives: str) -> None:
+def bring_files(ssh: str, key: Path) -> None:
     folder = key.with_name("folder")
     folder.mkdir()
     for _ in range(2):
         given = subprocess.run(  # ruff: ignore[S603]  # The test writes it.
             (
                 *(ssh, "-i", str(key), "-p", str(PORT)),
-                *(*TRUSTING, "alice@127.0.0.1", gives),
+                *(*TRUSTING, "alice@127.0.0.1", "monad-files"),
             ),
             check=True,
             stdout=subprocess.PIPE,
@@ -353,12 +363,7 @@ def install_servers(
     hear(machine, "pair is ready in", BUILD)
     differ("luke" in read_console(machine), wanted=False)
 
-    alone = {
-        "alone": True,
-        "disks": pair["disks"][:1],
-        "partner": None,
-        "partnerSize": None,
-    }
+    alone = {"disks": pair["disks"][:1], "partner": None}
     differ(disks_of(machine, "least"), pair | alone)
     differ(disks_of(machine, "pair"), pair)
     check_pair(machine, install_pair(machine))
@@ -467,7 +472,8 @@ def refuse_lock(machine: QemuMachine) -> None:
         "prepare pair",
         "repair pair",
     ):
-        said = machine.fail(f"{unlocked} {action} 2>&1 </dev/null")
+        command = f"script --quiet --return --command '{unlocked} {action}'"
+        said = machine.fail(f"{command} /dev/null </dev/null")
         differ(re.findall(refused, said), [refused])
 
 
@@ -606,6 +612,14 @@ def change_key(machine: QemuMachine, paths: dict[str, str]) -> str:
     return str(newer)
 
 
+def leave_another_key(machine: QemuMachine) -> str:
+    public = machine.succeed("age-keygen -y /mnt/persist/keys/age.txt")
+    machine.succeed(
+        "echo age1pq1another >/mnt/persist/monad/hosts/pair/key.pub && sync"
+    )
+    return public.strip()
+
+
 def repair_alone(machine: QemuMachine, passphrase: str) -> None:
     launch(machine, "installer repair pair")
     answer(machine, "connect it, and start again", "y")
@@ -694,6 +708,7 @@ def repair_pair(
     time.sleep(1)
     answers = serve((QUICK, SLOW))
     passphrase = install_pair(machine, answers)
+    public = leave_another_key(machine)
     machine.shutdown()
 
     machine.start()
@@ -706,8 +721,9 @@ def repair_pair(
 
     quick = " -device nvme,drive=quick,serial=quick"
     slow = " -device ide-hd,drive=slow,bus=sata.0,serial=slow,rotation_rate=1"
-    host = {CHECKS["host"]: "pair"}
-    whole = SERVED | {ALIGNED: "in line"}
+    named = {"cat /etc/monad/hosts/pair/key.pub": public}
+    host = {CHECKS["host"]: "pair"} | named
+    whole = SERVED | host | {ALIGNED: "in line"}
     ask_alone(machine, create_machine, paths, slow, passphrase)
     repaired = start_repaired(machine, create_machine, paths, quick, host)
     for gone, served in (("", whole), (slow, host)):

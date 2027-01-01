@@ -6,6 +6,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -52,7 +53,8 @@ const (
 	luks      = "CRYPT-LUKS2-0"
 	partly    = " runs, but its switch did not end: "
 	tries     = ". The server tries again in 10m0s."
-	restarts  = " in 10m0s: the server restarts into the newest version on its disks."
+	restarts  = " in 10m0s" + anew
+	anew      = ": the server restarts into the newest version on its disks."
 	unwritten = " runs, and no switch wrote it on a disk"
 )
 
@@ -82,9 +84,9 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 	t.Parallel()
 
 	for name, test := range map[string]struct {
-		why    string
-		events []event
-		at     time.Duration
+		why, took string
+		events    []event
+		at        time.Duration
 	}{
 		"tested and left": {
 			events: []event{{runs(second), time.Minute}},
@@ -199,8 +201,9 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 				{runs(second), time.Minute},
 				{confirms(second, 30*time.Minute), 2 * time.Minute},
 			},
-			at:  21 * time.Minute,
-			why: second + unwritten,
+			at:   21 * time.Minute,
+			why:  second + unwritten,
+			took: " in 20m0s",
 		},
 		"a switch that dies while its write goes on, then a third one tested": {
 			events: []event{
@@ -218,8 +221,9 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 				{switches, time.Minute},
 				{confirms(second, 3*time.Minute), 10*time.Minute + 50*time.Second},
 			},
-			at:  13*time.Minute + 50*time.Second,
-			why: hung,
+			at:   13*time.Minute + 50*time.Second,
+			why:  hung,
+			took: " in 12m0s",
 		},
 		"its link lost while it runs": {
 			events: []event{{runs(second), time.Minute}, {loses(runningPath), 2 * time.Minute}},
@@ -232,6 +236,17 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 			},
 			at:  day + 10*time.Minute,
 			why: hung,
+		},
+		"switched to again just before its last minute ends": {
+			events: []event{
+				{runs(second), time.Minute},
+				{switches, 5 * time.Minute},
+				{ends, 5*time.Minute + 10*time.Second},
+				{switches, 10*time.Minute + 50*time.Second},
+				{ends, 12 * time.Minute},
+			},
+			at:  12 * time.Minute,
+			why: second + unwritten,
 		},
 		"a test that hangs": {
 			events: []event{{switches, time.Minute}, {runs(second), 2 * time.Minute}},
@@ -256,7 +271,9 @@ func TestTheServerGoesBackOnceFromAVersionNoSwitchWrote(t *testing.T) {
 					t.Errorf("restarted after %s, not %s", asked, test.at)
 				}
 
-				if !slices.Equal(said, []string{started, test.why + restarts, forced}) {
+				if !slices.Equal(said, []string{
+					started, test.why + cmp.Or(test.took, " in 10m0s") + anew, forced,
+				}) {
 					t.Errorf(itSaid, said)
 				}
 			})
@@ -329,6 +346,159 @@ func TestNoWriteBeginsOnceTheServerRestarts(t *testing.T) {
 		}
 
 		time.Sleep(time.Hour)
+	})
+}
+
+func TestNoWriteBeginsUntilTheSwitchThatHangsIsEnded(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		server, _, asked := trial(t, "")
+		server.inPlace = true
+		write(t, server.proc, writePath, "")
+
+		taken, after := syscall.EINVAL, syscall.EINVAL
+		server.end = func(string) error {
+			taken = locks(t, server.proc)
+			ends(t, server.proc)
+
+			return nil
+		}
+		server.run = func(string, time.Duration) error {
+			after = locks(t, server.proc)
+
+			runtime.Goexit()
+
+			return nil
+		}
+
+		happen(t, server, asked.begun, []event{{runs(before), 0}, {switches, time.Minute}})
+		time.Sleep(25 * time.Minute)
+		synctest.Wait()
+
+		if taken != syscall.EWOULDBLOCK || after != 0 {
+			t.Errorf("a write begins while a switch is ended, or waits for a way back: %v, %v",
+				taken, after)
+		}
+	})
+}
+
+func TestTheGuardReadsWhatTheDisksTookWithTheirLockInHand(t *testing.T) {
+	t.Parallel()
+
+	server := &machine{proc: t.TempDir(), limit: interval}
+	runs(second)(t, server.proc)
+	write(t, server.proc, writePath, "")
+	write(t, server.proc, waitsPath, "")
+
+	kept := filepath.Join(server.proc, keptPath)
+	seen, err := running.Hold(filepath.Join(server.proc, rootFolder))
+
+	err = errors.Join(err, syscall.Mkfifo(kept, 0o600))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	read := make(chan syscall.Errno, 1)
+
+	go func() {
+		//nolint:gosec // The file is one of the fixture.
+		reader, openErr := os.OpenFile(kept, os.O_WRONLY, 0)
+		taken := locks(t, server.proc)
+
+		openErr = errors.Join(openErr, reader.Close())
+		if openErr != nil {
+			t.Error(openErr)
+		}
+
+		read <- taken
+	}()
+
+	_, held := server.wait(seen, second, before)
+
+	taken, after := <-read, locks(t, server.proc)
+	if taken != syscall.EWOULDBLOCK || after != syscall.EWOULDBLOCK {
+		t.Errorf("a write may end after the guard read what the disks took: %v, %v", taken, after)
+	}
+
+	err = held.Close()
+	if err != nil {
+		t.Error(err)
+	}
+}
+
+func TestASwitchThatHangsIsSeenAtTheNextLookAtTheLocks(t *testing.T) {
+	t.Parallel()
+
+	begins := time.Minute + 2*time.Second
+
+	for name, test := range map[string]struct {
+		events      []event
+		least, most time.Duration
+	}{
+		"before its version runs": {least: 25 * time.Second, most: 31 * time.Second},
+		"after its version runs": {
+			events: []event{{runs(second), begins + 18*time.Second}},
+			least:  15 * time.Second,
+			most:   20 * time.Second,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				events := append([]event{{runs(before), 0}, {switches, begins}}, test.events...)
+
+				_, asked := watched(t, "", events, nil)
+
+				late := asked - begins - 10*time.Minute
+				if late < test.least || late > test.most {
+					t.Errorf("restarted %s past the minutes of a switch", late)
+				}
+			})
+		})
+	}
+}
+
+func TestTheLocksOfAServerAtRestAreReadTwiceAMinute(t *testing.T) {
+	t.Parallel()
+
+	for name, version := range map[string]string{"started": before, "written since": second} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			synctest.Test(t, func(t *testing.T) {
+				var heard, looks int
+
+				watched(t, "", []event{
+					{runs(before), 0},
+					{writes(second + "\n"), time.Second},
+					{switches, 2 * time.Second},
+					{runs(version), 3 * time.Second},
+					{ends, 4 * time.Second},
+					{hears(&heard), time.Minute},
+					{counts(&heard, &looks), 11 * time.Minute},
+					{runs(third), 12 * time.Minute},
+				}, nil)
+
+				if looks < 19 || looks > 21 {
+					t.Errorf("at rest the locks are read %d times in 10 minutes, not 20", looks)
+				}
+			})
+		})
+	}
+}
+
+func TestAVersionThatTheDisksTookRunsSinceItsSwitchEndsToo(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		watched(t, "", []event{
+			{runs(before), 0},
+			{writes(second + "\n"), 2 * time.Second},
+			{switches, time.Minute + 2*time.Second},
+			{runs(second), time.Minute + 5*time.Second},
+			{sees(before), time.Minute + 10*time.Second},
+			{ends, time.Minute + 20*time.Second},
+			{sees(second), time.Minute + 20*time.Second + 200*time.Millisecond},
+			{runs(third), time.Hour},
+		}, nil)
 	})
 }
 
@@ -439,6 +609,7 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 	)
 
 	left := func(why, version string) string { return why + unwritten + back + version + stops }
+	took := func(said, passed string) string { return strings.Replace(said, "10m", passed, 1) }
 
 	for name, test := range map[string]struct {
 		base   string
@@ -488,7 +659,8 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 			},
 			ways: []way{{to: second, at: 13*time.Minute + 50*time.Second}},
 			said: []string{
-				started, hung + back + second + stops, second + " runs again.",
+				started, hung + took(back, "12m") + second + stops,
+				second + " runs again.",
 			},
 		},
 		"a switch that nobody can end": {
@@ -540,7 +712,7 @@ func TestTheServerGoesBackInPlaceEachTime(t *testing.T) {
 				{confirms(before, 30*time.Minute), 2 * time.Minute},
 			},
 			ways: []way{{to: before, at: 21 * time.Minute}},
-			said: []string{started, left(second, before), again},
+			said: []string{started, took(left(second, before), "20m"), again},
 		},
 		"a switch whose process is not to be killed": {
 			events: []event{{runs(before), 0}, {switches, time.Minute}, {ends, 15 * time.Minute}},
@@ -868,6 +1040,27 @@ func switchesRoot(t *testing.T, proc string) {
 	}
 }
 
+func locks(t *testing.T, proc string) syscall.Errno {
+	t.Helper()
+
+	lock, err := os.OpenInRoot(proc, writePath)
+	if err != nil {
+		t.Error(err)
+
+		return syscall.ENOENT
+	}
+
+	taken := syscall.Errno(0)
+	errors.As(syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB), &taken)
+
+	err = lock.Close()
+	if err != nil {
+		t.Error(err)
+	}
+
+	return taken
+}
+
 func confirms(version string, lasts time.Duration) func(*testing.T, string) {
 	return func(t *testing.T, proc string) {
 		t.Helper()
@@ -977,6 +1170,40 @@ func switches(t *testing.T, proc string) {
 
 	write(t, proc, locksPath, fmt.Sprintf("%s2: FLOCK  ADVISORY  WRITE 812 %02x:%02x:%d 0 EOF\n",
 		noSwitch, file.Dev>>8, file.Dev&0xff, file.Ino))
+}
+
+func hears(heard *int) func(*testing.T, string) {
+	return func(t *testing.T, proc string) {
+		t.Helper()
+
+		var err error
+
+		*heard, err = syscall.InotifyInit1(syscall.IN_NONBLOCK | syscall.IN_CLOEXEC)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		_, err = syscall.InotifyAddWatch(*heard, filepath.Join(proc, locksPath),
+			syscall.IN_OPEN|syscall.IN_CLOSE_NOWRITE)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func counts(heard, looks *int) func(*testing.T, string) {
+	return func(t *testing.T, _ string) {
+		t.Helper()
+
+		size, err := syscall.Read(*heard, make([]byte, 3600*syscall.SizeofInotifyEvent))
+
+		err = errors.Join(err, syscall.Close(*heard))
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		*looks = size / syscall.SizeofInotifyEvent / 2
+	}
 }
 
 func ends(t *testing.T, proc string) {

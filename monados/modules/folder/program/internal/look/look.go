@@ -79,6 +79,12 @@ func (look *Look) Once(ctx context.Context) error {
 		return err
 	}
 	look.answer, look.asked, look.outcome, look.isThrough = answer, nil, nil, false
+	if _, unheard := os.Stat(filepath.Join(look.State, heard)); errors.Is(unheard, fs.ErrNotExist) {
+		err = look.hears(ctx)
+		if err != nil {
+			return err
+		}
+	}
 	said, err := look.decide(ctx)
 	if err != nil {
 		return err
@@ -87,7 +93,11 @@ func (look *Look) Once(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	late, err := look.newcomers()
+	err = look.hears(ctx)
+	if err != nil {
+		return err
+	}
+	late, err := look.newcomers(ctx)
 	if err != nil {
 		return err
 	}
@@ -171,9 +181,9 @@ func (look *Look) gives(ctx context.Context, change *change) ([]notice.Notice, e
 	if err != nil || len(waits) > 0 {
 		return waits, err
 	}
-	signed, err := look.History.Sign(ctx, change.tips, change.here, change.subject())
+	_, err = look.History.Sign(ctx, change.tips, change.here, change.subject())
 	if err == nil {
-		return nil, look.came(ctx, change.tips.Shared, signed)
+		return nil, nil
 	}
 	if now, readErr := look.History.Tips(ctx); readErr == nil && *now != *change.tips {
 		return nil, nil
@@ -260,11 +270,10 @@ func (look *Look) trades(
 	if err != nil || len(names) > 0 && len(waits) > 0 {
 		return waits, err
 	}
-	stay, came, err := look.takes(ctx)
+	said, came, err := look.brings(ctx, waits)
 	if err != nil {
 		return nil, err
 	}
-	said := slices.Concat(waits, stay)
 	if len(said) > 0 || !same && !came && len(names) == 0 {
 		return said, nil
 	}
@@ -299,11 +308,20 @@ func (look *Look) weigh(
 }
 
 // whole weighs what the folder holds, and names what a build left there. Nothing is given of a
-// folder with what is no plain file.
+// folder with what is no plain file, or that no other device would take.
 func (look *Look) whole(ctx context.Context, tips *history.Tips) ([]notice.Notice, error) {
 	here, err := look.History.Here(ctx)
 	if errors.Is(err, history.ErrFile) {
 		return []notice.Notice{strange(err)}, nil
+	}
+	if err == nil {
+		err = look.History.Weigh(ctx, here)
+	}
+	if errors.Is(err, history.ErrMany) {
+		return []notice.Notice{{
+			Kind: notice.Refused, Text: "Nothing leaves the folder, nor comes: " + err.Error() +
+				". Take out of it what is not of your machines",
+		}}, nil
 	}
 	if err != nil {
 		return nil, err

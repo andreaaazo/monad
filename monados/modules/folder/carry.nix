@@ -22,7 +22,7 @@ let
   make = pkgs.writeShellApplication {
     name = "monad-folder-opens";
     runtimeInputs = [
-      pkgs.age
+      (pkgs.callPackage ./age.nix { })
       pkgs.coreutils
     ];
     text = ''

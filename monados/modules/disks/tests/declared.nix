@@ -5,6 +5,7 @@
 {
   alone,
   cloudHost,
+  disks,
   evaluate,
   hdd,
   lib,
@@ -46,23 +47,117 @@ in
     expectedError.msg = "monad.disks.server and monad.disks.main are two layouts";
   };
 
-  testKeepsAloneForOneDisk = {
-    expr = (server { alone = true; }).config.disko.devices;
-    expectedError.msg = "monad.disks.server.alone is true for one disk, and the server lists 2";
+  testSaysToDeleteTheAnswerThatTheListOfTheDisksGives = {
+    expr = refused { alone = false; };
+    expectedError.msg = "^In the disks of the server in host.nix, delete alone: their list says it.$";
   };
 
-  testStatesThatOneDiskIsAlone = {
-    expr = (server { disks = [ (nvme "a") ]; }).config.disko.devices;
-    expectedError.msg = "monad.disks.server lists one disk: set alone to true";
+  testSaysToDeleteTheSizeOfACopyOutOfItsPartner = {
+    expr = refused { partnerSize = null; };
+    expectedError.msg = "^In the disks of the server in host.nix, delete partnerSize: partner holds it, as \\{ device = \"/dev/disk/by-id/…\"; size = <MiB>; }, or is null.$";
   };
 
-  testKeepsTheDataOfAServerAloneOnMd = {
+  testSaysHowToWriteAPartner = {
+    expr = refused { partner = "/dev/disk/by-id/ata-b"; };
+    expectedError.msg = "^In the disks of the server in host.nix, write partner as \\{ device = \"/dev/disk/by-id/…\"; size = <MiB>; }: the disk, and the size of its copy.$";
+  };
+
+  testRefusesAKeyThatTheDisksNeverHad = {
+    expr = refused { lonely = true; };
+    expectedError.msg = "The option `monad.host.role.server.disks.lonely' does not exist";
+  };
+
+  testKeepsTheDataOfAServerOfOneDiskOnMd = {
+    expr = refused { disks = [ (nvme "a") ]; };
+    expectedError.msg = "monad.disks.server.fastStack is md on a server of one disk";
+  };
+
+  testNamesTheDiskWhoseNameIsOfAnotherKind = {
+    expr = refused {
+      disks = [
+        (nvme "a")
+        (nvme "b" // { type = "ssd"; })
+      ];
+    };
+    expectedError.msg = "The type of /dev/disk/by-id/nvme-b is ssd in host.nix, and its name says that it is an NVMe disk: write nvme";
+  };
+
+  testReadsTheKindOfAnNvmeInItsName = {
     expr =
-      (server {
-        disks = [ (nvme "a") ];
-        alone = true;
-      }).config.disko.devices;
-    expectedError.msg = "monad.disks.server.fastStack is md on a server alone";
+      let
+        takes = built: (builtins.tryEval (builtins.deepSeq built true)).success;
+        kinds = [
+          "nvme"
+          "ssd"
+          "hdd"
+        ];
+        named =
+          name:
+          lib.genAttrs kinds (type: {
+            device = "/dev/disk/by-id/${name}";
+            inherit type;
+          });
+        onEach = built: name: lib.mapAttrs (_: disk: takes (built disk)) (named name);
+        places = {
+          ofAServer =
+            disk:
+            (server {
+              disks = [ (disk // { set = "fast"; }) ];
+              fastStack = "md";
+            }).config.monad.disks.server.disks;
+          main =
+            disk:
+            (machine {
+              host = disks {
+                main = disk // {
+                  holds = [ ];
+                };
+              };
+            }).config.monad.disks.main;
+          bulk =
+            disk:
+            (machine {
+              host = disks {
+                bulk = disk // {
+                  holds = [ "data" ];
+                };
+              };
+            }).config.monad.disks.bulk;
+        };
+      in
+      lib.mapAttrs (
+        _: built: lib.genAttrs [ "nvme-tried" "ata-nvme-tried" ] (onEach built)
+      ) places;
+    expected =
+      let
+        each = {
+          nvme-tried = {
+            nvme = true;
+            ssd = false;
+            hdd = false;
+          };
+          ata-nvme-tried = {
+            nvme = true;
+            ssd = true;
+            hdd = true;
+          };
+        };
+      in
+      {
+        ofAServer = each;
+        main = each;
+        bulk = each;
+      };
+  };
+
+  testRefusesASystemTooSmallToFormat = {
+    expr = (server { systemSize = 511; }).config.monad.disks.server.systemSize;
+    expectedError.msg = "systemSize' is not of type `integer of 512 or more'";
+  };
+
+  testTakesTheSmallestSystemThatFormats = {
+    expr = (server { systemSize = 512; }).config.monad.disks.server.systemSize;
+    expected = 512;
   };
 
   testRefusesADiskTwiceOnAServer = {
@@ -125,8 +220,10 @@ in
         (nvme "b")
         (hdd "none" "c")
       ];
-      partner = "/dev/disk/by-id/ata-c";
-      partnerSize = 2600;
+      partner = {
+        device = "/dev/disk/by-id/ata-c";
+        size = 2600;
+      };
       fastStack = "md";
     };
     expectedError.msg = "monad.disks.server.partner mirrors a lone disk of the fast set, which has 2";
@@ -140,8 +237,11 @@ in
           (builtins.tryEval (
             builtins.deepSeq
               (server {
-                inherit disks partner;
-                partnerSize = 2600;
+                inherit disks;
+                partner = {
+                  device = partner;
+                  size = 2600;
+                };
                 fastStack = "md";
               }).config.monad.disks.server
               true
@@ -194,20 +294,16 @@ in
   };
 
   testStatesThePartnerWithItsSize = {
-    expr = refused {
-      disks = [
-        (nvme "a")
-        (hdd "none" "b")
-      ];
-      partner = "/dev/disk/by-id/ata-b";
-      fastStack = "md";
-    };
-    expectedError.msg = "monad.disks.server states partner and partnerSize together";
-  };
-
-  testRefusesTheSizeOfNoPartner = {
-    expr = refused { partnerSize = 2600; };
-    expectedError.msg = "monad.disks.server states partner and partnerSize together";
+    expr =
+      (server {
+        disks = [
+          (nvme "a")
+          (hdd "none" "b")
+        ];
+        partner.device = "/dev/disk/by-id/ata-b";
+        fastStack = "md";
+      }).config.monad.disks.server.partner.size;
+    expectedError.msg = "monad.host.role.server.disks.partner.size' was accessed but has no value defined";
   };
 
   testKeepsTheDataOfAPartnerOnMd = {
@@ -216,8 +312,10 @@ in
         (nvme "a")
         (hdd "none" "b")
       ];
-      partner = "/dev/disk/by-id/ata-b";
-      partnerSize = 2600;
+      partner = {
+        device = "/dev/disk/by-id/ata-b";
+        size = 2600;
+      };
     };
     expectedError.msg = "monad.disks.server.fastStack is md with a partner";
   };
