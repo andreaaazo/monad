@@ -350,42 +350,6 @@ func TestALargeFileOfTheOthersIsRefused(t *testing.T) {
 	}
 }
 
-// TestEachVersionOfAFileCounts is a folder that held much before, and a file that is large only
-// with
-// that: new it stays here, with the reason; by a commit it is taken back; and while the history of
-// both is large already, all goes on.
-func TestEachVersionOfAFileCounts(t *testing.T) {
-	t.Parallel()
-
-	homes := house(t, "desk", "bed")
-	desk, bed := homes[0], homes[1]
-	desk.held(254)
-	desk.Write("video", strings.Repeat("v", 3<<20))
-	desk.edits(person, "k1 = 1", "k1 = desk")
-	desk.goes()
-	said := desk.looks()
-	if len(said) != 1 || said[0].Kind != notice.Left || said[0].Text != "With video the folder "+
-		"would hold more than 256 MiB, with each version that it held before, and no other device "+
-		"would take it: that stays here, and the rest goes on. Move it out of the folder" {
-		t.Fatalf("desk says %+v", said)
-	}
-	desk.held(300)
-	desk.goes()
-	bed.hears(desk)
-	if !bed.is("video") || !bed.holds(person, "k1 = desk") {
-		t.Fatalf("with a history that is large already it stays here: %+v", desk.looks())
-	}
-}
-
-// held writes that what this home gave holds so many MiB, as Git keeps it.
-func (home *home) held(size int) {
-	home.tb.Helper()
-
-	trial.Fill(home.tb, filepath.Join(home.State, "history"), map[string]string{
-		"past": home.Git("rev-parse", shared) + " " + strconv.Itoa(size<<20),
-	})
-}
-
 // TestACommitOfALargeFileIsTakenBack is one that the owner made by hand: nothing leaves until the
 // line that they type takes it back, and the history of no device has the film.
 func TestACommitOfALargeFileIsTakenBack(t *testing.T) {

@@ -158,25 +158,6 @@ func (history *History) Heavy(ctx context.Context, tips *Tips) (change string, w
 	return "", nil, nil
 }
 
-// outgrows is ErrPast for a change by which the history holds more than a copy of it may, unless it
-// did before: then no change is to blame.
-func (history *History) outgrows(ctx context.Context, shared, change string) error {
-	past, err := history.past(ctx)
-	if err != nil || past > mostBytes {
-		return err
-	}
-	changes := []string{change}
-	if shared != "" {
-		changes = append(changes, "^"+shared)
-	}
-	more, err := history.used(ctx, changes...)
-	if err == nil && past+more > mostBytes {
-		return ErrPast
-	}
-
-	return err
-}
-
 // byHand signs again what the owner wrote after the last change that was given. When
 // they took that one away, as by git commit --amend, theirs come after it: a history is
 // only added to.

@@ -116,17 +116,20 @@ const (
 	mostBytes = 256 << 20
 )
 
-// heavyBytes is from where a file is large enough to be left out for what the history holds.
-const heavyBytes = 1 << 20
-
 // Left is what Here leaves out of the folder, and no other device gets.
 type Left struct {
 	// Links are the ones into the store of Nix, as a build leaves one where it is typed.
 	Links []string
 	// Large are the files with which the folder would hold more than the others take.
 	Large []string
-	// IsPast says that it would only with what it held before, which stays in each copy.
-	IsPast bool
+	// Past are the ones of these with which only a copy of all that it ever held would.
+	Past []string
+}
+
+// giving is a file as the others have it.
+type giving struct {
+	object string
+	size   int
 }
 
 // LinkError names a link of the folder, which would lead nowhere on another device.
@@ -343,33 +346,27 @@ func (history *History) Here(ctx context.Context) (string, error) {
 // with each refusal too: nothing else may read it.
 func (history *History) Left(ctx context.Context) (*Left, error) {
 	links, sizes, strange := history.walked()
-	if sizes == nil {
-		return &Left{}, strange
-	}
-	past, err := history.past(ctx)
-	if err != nil {
-		return &Left{}, err
-	}
-	sum := total(sizes)
-	if len(links) == 0 && past+sum <= mostBytes {
+	sum, most := total(sizes)
+	if len(links) == 0 && sum <= mostBytes && most < heavyBytes {
 		return &Left{}, strange
 	}
 	given, err := history.held(ctx)
 	if err != nil {
 		return &Left{}, err
 	}
-	left := &Left{Large: larger(sizes, sum, given)}
+	left := &Left{Large: larger(sizes, sum, mostBytes, given)}
 	isMany := tooMuch(sizes, given, left.Large)
-	if len(left.Large) == 0 && past <= mostBytes {
-		left.Large, isMany, err = history.outgrown(ctx, sizes, past, given)
-		left.IsPast = len(left.Large) > 0
+	for _, file := range left.Large {
+		delete(sizes, file)
 	}
+	past, outgrows, err := history.outgrown(ctx, sizes, given)
+	left.Large, left.Past = append(left.Large, past...), past
 	if failed := cmp.Or(err, strange); failed != nil {
 		return left, failed
 	}
 	left.Links, err = history.ofBuilds(links, given)
 
-	return left, cmp.Or(err, isMany)
+	return left, cmp.Or(err, isMany, outgrows)
 }
 
 // Midway says whether the owner is in the middle of a merge, or of the like: what the
@@ -449,9 +446,9 @@ func (err *LinkError) Error() string { return err.File + ": it is a link" }
 // Unwrap is that a link is no plain file.
 func (*LinkError) Unwrap() error { return ErrFile }
 
-// held is how many bytes each file holds that the others have, as far as this device gave it.
-func (history *History) held(ctx context.Context) (map[string]int, error) {
-	const size = 3
+// held is each file that the others have, as far as this device gave it.
+func (history *History) held(ctx context.Context) (map[string]giving, error) {
+	const object, size = 2, 3
 
 	shared, err := history.tip(ctx, Shared)
 	if err != nil || shared == "" {
@@ -461,13 +458,15 @@ func (history *History) held(ctx context.Context) (map[string]int, error) {
 	if err != nil {
 		return nil, fmt.Errorf(unread, err)
 	}
-	held := make(map[string]int)
+	held := make(map[string]giving)
 	for _, entry := range split(listed) {
 		meta, file, _ := strings.Cut(entry, "\t")
-		held[file], err = strconv.Atoi(strings.Fields(meta)[size])
-		if err != nil {
+		words := strings.Fields(meta)
+		count, countErr := strconv.Atoi(words[size])
+		if countErr != nil {
 			return nil, fmt.Errorf(strange, errTold, entry)
 		}
+		held[file] = giving{object: words[object], size: count}
 	}
 
 	return held, nil
@@ -476,7 +475,7 @@ func (history *History) held(ctx context.Context) (map[string]int, error) {
 // larger is the files to leave out, the largest first, until the rest is no more than the others
 // take.
 // Those that they have come last.
-func larger(sizes map[string]int, sum int, given map[string]int) []string {
+func larger(sizes map[string]int, sum, most int, given map[string]giving) []string {
 	var large []string
 	files := slices.SortedFunc(maps.Keys(sizes), func(one, other string) int {
 		_, isGiven := given[one]
@@ -488,49 +487,12 @@ func larger(sizes map[string]int, sum int, given map[string]int) []string {
 		)
 	})
 	for _, file := range files {
-		if sum > mostBytes {
+		if sum > most {
 			large, sum = append(large, file), sum-sizes[file]
 		}
 	}
 
 	return large
-}
-
-// isAsGiven says whether a file holds what the others have of it.
-func (history *History) isAsGiven(ctx context.Context, file string) (bool, error) {
-	has, err := history.git.Text(ctx, hashObject, "--", filepath.Join(history.folder, file))
-	if err != nil {
-		return false, fmt.Errorf(about, file, err)
-	}
-	gives, err := history.git.Text(ctx, parse, Shared+":"+file)
-
-	return has == gives, err
-}
-
-// news is the sizes of what the history holds not yet. A file as large as the one that was given is
-// read only when it would matter.
-func (history *History) news(
-	ctx context.Context,
-	sizes map[string]int,
-	past int,
-	given map[string]int,
-) (map[string]int, error) {
-	news := make(map[string]int)
-	for file, size := range sizes {
-		had, isGiven := given[file]
-		isSame := isGiven && had == size
-		if isSame && size >= heavyBytes && past+size > mostBytes {
-			var err error
-			if isSame, err = history.isAsGiven(ctx, file); err != nil {
-				return nil, err
-			}
-		}
-		if !isSame {
-			news[file] = size
-		}
-	}
-
-	return news, nil
 }
 
 // ofBuild refuses a link that no build left, and one in the place of what was given.
@@ -549,14 +511,13 @@ func (history *History) ofBuild(link string, given []string) error {
 	return nil
 }
 
-// total is how many bytes some files hold together.
-func total(sizes map[string]int) int {
-	sum := 0
+// total is how many bytes some files hold together, and the largest of them.
+func total(sizes map[string]int) (sum, most int) {
 	for _, size := range sizes {
-		sum += size
+		sum, most = sum+size, max(most, size)
 	}
 
-	return sum
+	return sum, most
 }
 
 // weight is how many bytes a file gives to a state: none, when a look leaves it out.
@@ -570,7 +531,7 @@ func weight(file string, entry fs.DirEntry) int {
 }
 
 // ofBuilds are these links, once a build left each of them.
-func (history *History) ofBuilds(links []string, given map[string]int) ([]string, error) {
+func (history *History) ofBuilds(links []string, given map[string]giving) ([]string, error) {
 	for _, link := range links {
 		if err := history.ofBuild(link, slices.Collect(maps.Keys(given))); err != nil {
 			return nil, err
@@ -578,63 +539,6 @@ func (history *History) ofBuilds(links []string, given map[string]int) ([]string
 	}
 
 	return links, nil
-}
-
-// outgrown is the files to leave out so that a copy of all that the folder ever held stays small
-// enough, and why one that the others have cannot be: each version of it is kept. A small one is
-// never of them: what is not of a large file goes on, whatever it makes of the copies.
-func (history *History) outgrown(
-	ctx context.Context,
-	sizes map[string]int,
-	past int,
-	given map[string]int,
-) (large []string, why, err error) {
-	heavy, err := history.news(ctx, sizes, past, given)
-	if err != nil {
-		return nil, nil, err
-	}
-	sum := past + total(heavy)
-	maps.DeleteFunc(heavy, func(_ string, size int) bool { return size < heavyBytes })
-	large = larger(heavy, sum, given)
-	for _, file := range large {
-		if _, isGiven := given[file]; isGiven {
-			return large, fmt.Errorf("%w: it keeps each version of %s", ErrPast, file), nil
-		}
-	}
-
-	return large, tooMuch(heavy, nil, large), nil
-}
-
-// past is how many bytes all that the others were given holds, as Git keeps it: no copy is larger.
-// It is worked out once for each change that they get, by what that one added.
-func (history *History) past(ctx context.Context) (int, error) {
-	shared, err := history.tip(ctx, Shared)
-	if err != nil || shared == "" {
-		return 0, err
-	}
-	file := filepath.Join(history.place, "past")
-	change, before := "", 0
-	known, err := os.ReadFile(file)
-	if err == nil {
-		name, bytes, _ := strings.Cut(string(known), " ")
-		if count, unread := strconv.Atoi(bytes); unread == nil {
-			change, before = name, count
-		}
-	}
-	if change == shared {
-		return before, nil
-	}
-	count, err := history.used(ctx, shared, "^"+change)
-	if change == "" || err != nil {
-		before = 0
-		count, err = history.used(ctx, shared)
-	}
-	if err != nil {
-		return 0, err
-	}
-	count += before
-
-	return count, place.Write(file, []byte(shared+" "+strconv.Itoa(count)), ours)
 }
 
 // point writes in the folder where its history is, as Git reads it: in the folder
@@ -704,21 +608,6 @@ func (history *History) unbegun(ctx context.Context, locks []string) error {
 	return failed
 }
 
-// used is how many bytes a change holds, with all that came before it, or after another one.
-func (history *History) used(ctx context.Context, changes ...string) (int, error) {
-	words := append([]string{lists, allObjects, "--disk-usage"}, changes...)
-	told, err := history.git.Text(ctx, words...)
-	if err != nil {
-		return 0, fmt.Errorf("how large the history is: %w", err)
-	}
-	count, err := strconv.Atoi(told)
-	if err != nil {
-		return 0, fmt.Errorf(strange, errTold, told)
-	}
-
-	return count, nil
-}
-
 // walked is each link of the folder, and how many bytes each file holds. With them is the first
 // thing
 // that is neither, nor a folder, which is refused: what comes after it is walked all the same.
@@ -770,7 +659,7 @@ func split(printed []byte) []string {
 // tooMuch says why a folder cannot leave without some files: the others have one of them, and then
 // it
 // is the one that grew here the most, or they are many.
-func tooMuch(sizes, given map[string]int, large []string) error {
+func tooMuch(sizes map[string]int, given map[string]giving, large []string) error {
 	const apart = 100
 
 	isGiven := func(file string) bool {
@@ -780,7 +669,7 @@ func tooMuch(sizes, given map[string]int, large []string) error {
 	}
 	if slices.ContainsFunc(large, isGiven) {
 		most := slices.MaxFunc(slices.Collect(maps.Keys(given)), func(one, other string) int {
-			return cmp.Compare(sizes[one]-given[one], sizes[other]-given[other])
+			return cmp.Compare(sizes[one]-given[one].size, sizes[other]-given[other].size)
 		})
 
 		return fmt.Errorf("%w: %s grew here", ErrMany, most)

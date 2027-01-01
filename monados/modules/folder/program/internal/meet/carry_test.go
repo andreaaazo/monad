@@ -850,9 +850,7 @@ func TestSaysThatTheFolderIsTooLarge(t *testing.T) {
 	pcs[desk].signs("noise")
 	pcs[desk].rounds()
 	if said := pcs[desk].says(); !slices.Equal(said, []string{"refused, : The folder with its " +
-		"history is larger than 1 MiB, sealed, so no server gets it, nor a stick or a new PC. " +
-		"Your PCs keep it alike all the same. A file stays in the history once it is deleted, so " +
-		"only a history begun again is small."}) {
+		"history is larger than 1 MiB, sealed, so no server gets it."}) {
 		t.Fatalf("it says %q", said)
 	}
 	if found := server.names(); !slices.Equal(found, first) {

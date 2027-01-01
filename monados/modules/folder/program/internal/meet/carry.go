@@ -170,9 +170,7 @@ func (carrier *Carrier) Notices(ctx context.Context) ([]notice.Notice, error) {
 	}
 	if last.Large {
 		said = append(said, notice.Notice{Kind: notice.Refused, Text: fmt.Sprintf(
-			"The folder with its history is larger than %d MiB, sealed, so no server gets it, "+
-				"nor a stick or a new PC. Your PCs keep it alike all the same. A file stays in "+
-				"the history once it is deleted, so only a history begun again is small.",
+			"The folder with its history is larger than %d MiB, sealed, so no server gets it.",
 			carrier.Largest/mebibyte,
 		)})
 	}

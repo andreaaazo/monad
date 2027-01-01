@@ -461,7 +461,7 @@ refuse_large() {
   local size
   while IFS='' read -r size; do
     ((size <= LARGEST)) \
-      || die "${EX_DATAERR}" "no copy is made: with its history this folder, or one file of it, is larger than the $((LARGEST >> 20)) MiB that a new PC takes back. A file stays in the history once it is deleted: git log --stat names each, and only a history begun again is small. The stick keeps the copies from before"
+      || die "${EX_DATAERR}" "no copy is made: with its history this folder, or one file of it, is larger than the $((LARGEST >> 20)) MiB that a new PC takes back. A file stays in the history once it is deleted: git log --stat names each, and only a history begun again on all of your PCs is small. The stick keeps the copies from before"
   done <<<"${sizes}"
 }
 
