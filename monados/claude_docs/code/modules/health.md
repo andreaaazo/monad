@@ -57,6 +57,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
+- After its host stopped a machine, `clock` says no fault while the clock is behind, until chrony believes the new answers: 6 to
+  30 minutes, an estimate (`network/paused.md`).
 - A unit that starts again within milliseconds is seen only while it waits.
 - After a dead disk it also names the units that failed with it, which `disks` has said.
 - A disk that hangs for real is not tried: the test hangs the program.
