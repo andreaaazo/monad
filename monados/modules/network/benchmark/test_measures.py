@@ -192,6 +192,95 @@ class LostEffectsTest(unittest.TestCase):
             ["fast: Lost network found again, worst case: 90.1 s, limit 90 s"],
         )
 
+    def test_a_probe_that_nixos_passes_read_nothing(self) -> None:
+        cable = by_cable()
+        cable["cable-nixos"] = replace(
+            cable["cable-nixos"], doubts_impostor=True
+        )
+        self.assertEqual(
+            lost(cable, by_wifi()),
+            [
+                (
+                    "NixOS doubts the false clock too: nobody told one, or"
+                    " NixOS has our setting now"
+                )
+            ],
+        )
+        unread = Identity(mac="b", dhcp=set(), link_local=set())
+        for found, labels in (
+            ({"hides_name": True}, ["Host name hidden from the network"]),
+            ({"hides_mac": True}, ["Real MAC hidden from the network"]),
+            (
+                {"hides_lookups": True},
+                ["Names looked up hidden from the network"],
+            ),
+            (
+                {"identity": unread},
+                [
+                    f"Another {what} on another network"
+                    for what in (
+                        "MAC",
+                        "DHCPv6 identifier",
+                        "IPv6 link-local address",
+                    )
+                ],
+            ),
+        ):
+            with self.subTest(labels=labels):
+                self.assertEqual(
+                    lost(by_cable(), by_wifi("nixos", **found)),
+                    [
+                        f"nixos: {label}: yes too: the probe read nothing, or"
+                        " NixOS has our setting now"
+                        for label in labels
+                    ],
+                )
+
+    def test_nixos_is_past_each_limit_that_guards_a_setting(self) -> None:
+        cable = by_cable()
+        cable["cable-nixos"] = replace(cable["cable-nixos"], uploads=[250.0])
+        under_load = (
+            "Wait of a packet during an upload on the slow line, median"
+        )
+        for found, label, limit in (
+            (
+                lost(cable, by_wifi()),
+                "Upload to a far server, median",
+                "250 Mbit/s",
+            ),
+            (
+                lost(by_cable(), by_wifi("nixos", upload=50.0)),
+                "Upload on the lossy line",
+                "50 Mbit/s",
+            ),
+            (
+                lost(by_cable(), by_wifi("nixos", loaded=[150.0])),
+                under_load,
+                "150 ms",
+            ),
+            (
+                lost(by_cable(), by_wifi("nixos", latencies=[10.0])),
+                "Wait of a packet, 95 of 100 under",
+                "10 ms",
+            ),
+            (
+                lost(by_cable(), by_wifi("nixos", back_at_worst=90.0)),
+                "Lost network found again, worst case",
+                "90 s",
+            ),
+        ):
+            with self.subTest(label=label):
+                self.assertEqual(
+                    found,
+                    [
+                        (
+                            f"nixos: {label}: {limit}, within the limit too:"
+                            " the probe read nothing, or NixOS has our"
+                            " setting now"
+                        )
+                    ],
+                )
+
     def test_what_is_no_number(self) -> None:
         self.assertEqual(
             lost(
