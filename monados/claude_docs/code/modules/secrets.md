@@ -36,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `monad.secrets.values.<name>` declares a secret, JSON, 0o400, only when its
   file lists the key at `recipient`, which `roles/host.nix` passes from `monad.host.recipient`.
 - No `key.pub` declares nothing; another key warns. One that is not one line `age1pq1` stops its machine and `sync`,
-  and no other machine, as such an `owner.pub` stops `sync`: the error names the file alone.
+  no other machine; such an `owner.pub`, `sync`. The error names the file alone.
 - The assertions read each file: its names, each value `ENC[AES256_GCM,`, each key `age1pq1`, no other
   reader: mistakes, not forgery.
 - Only `vm-test/trial.sops.json` may list the key of `vm-test/key.txt`, which is public.
@@ -60,8 +60,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `sync --check` fails unless the plan is empty; `sync <copy>` gives the files of that owner alone a new
   data key. Both show the end of each key to add, to compare with its machine's (the user decided).
 - sops, which reads keys from the home too, starts with no variable but `SOPS_AGE_KEY`.
-- `owner` proves the passphrase, and never overwrites. Both copies are read from their disks (`settle`,
-  `claude_docs/code/scripts/copy.md`): age opens the first, `cmp` compares the second. It publishes with
+- `owner` proves the passphrase, and never overwrites. Its copies go on two disks, none in memory, read there
+  (`claude_docs/code/scripts/copy.md`): age opens the first, `cmp` compares the second. It publishes with
   `mv --no-clobber`: `ln` fails on a USB stick's FAT (Linux 7.0, `fs/fat/namei_vfat.c`).
 - The pinned `sync` stops on a failed write (trial).
 - It refuses a copy in a Git repo too: a `.git` file, or one with `HEAD` (Git 2.56.1, `setup.c`).
@@ -69,12 +69,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   brings it back.
 - Each evaluation of a machine warns of a reader that left, from the files alone; no `.drv` changes. A
   machine's own part lacks the others' keys, and `owner.pub`, without which nothing is judged.
-- Its loss: `sync --help`, run by the Python test.
+- Its loss: `sync --help`, run by a test.
 - `task secrets:check` refuses each `*.sops.json` and `owner.pub` in this repo.
 
 ## Open points
 
-- No consumer yet. The first says how to make a value, and starts its service as `path` says. Its host picks the file, by text and not by a path, since the installer rewrites `host.nix` (trial).
-- No `sync` opens a file with no machine, given to another person (trial).
+- No consumer yet. The first brings the whole `age`, 16 MiB, says how to make a value, and starts its service as `path` says. Its host chooses the file by text, not a path: the installer rewrites `host.nix` (trial).
+- No `sync` opens a file with no machine, given another person (trial).
 - A VM of a host that reads a value needs the test key (`core/vm.nix`).
 - If GitGuardian flags `vm-test/key.txt`: a test credential (the user decided). A real stick: not tried.

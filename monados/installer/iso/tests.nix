@@ -35,7 +35,7 @@ let
       inherit (iso) config pkgs;
       choices = { };
       data = "/data";
-      installer = null;
+      inherit (packages) installer;
       repository = "/repository";
       inherit (iso._module.args) schema;
     };
@@ -164,6 +164,17 @@ in
         builtins.unsafeDiscardStringContext squashfsCommand
       );
     expected = [ "zstd -Xcompression-level 6" ];
+  };
+
+  testAsksNoCacheForWhatItLacks = {
+    expr = lib.filter (lib.hasInfix "substitute") (
+      lib.splitString "\n" iso.config.environment.etc."nix/nix.conf".source.text
+    );
+    expected = [
+      "substitute = true"
+      "substituters = "
+      "trusted-substituters = "
+    ];
   };
 
   testCarriesWhatMakesEachFileAndCheckOfTheHome = {
@@ -493,6 +504,29 @@ in
     expected = builtins.unsafeDiscardStringContext server.config.boot.initrd.systemd.extraBin.monad-arrays;
   };
 
+  testOpensAServerByTheNameAndTheMountsOfAWorkstation = {
+    expr =
+      let
+        inherit (server.config) disko fileSystems;
+      in
+      {
+        inherit (disko.devices.mdadm.system.content) name;
+        mounts =
+          map
+            (path: {
+              inherit path;
+              inherit (fileSystems.${path}) device;
+              options = lib.concatStringsSep "," fileSystems.${path}.options;
+            })
+            [
+              "/nix"
+              "/persist"
+              "/persist/monad"
+            ];
+      };
+    expected = { inherit (written.installed) mounts name; };
+  };
+
   testSaysWhereAnInstalledMachineKeepsItsKeys = {
     expr = written.installed;
     expected = {
@@ -691,6 +725,13 @@ in
             "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub" =
               "There run `ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub`, which prints the line";
           };
+          "modules/folder/program/internal/restore/asks.go" = {
+            "= \"no\"" = "Only after a `no` it takes the one of the server;";
+            "flake update " =
+              "if it then gives a command for `flake.lock`, type it before anything else.";
+            "Does someone else have a PC of yours, or may they have had one since" =
+              "whether someone else has a PC of yours, or may have had one since a day that it names.";
+          };
           "modules/health/greeting.nix" = {
             "clock, space: no fault" =
               "It is well when the first lines say `services, clock, space: no fault`,";
@@ -777,10 +818,17 @@ in
     };
   };
 
+  testCarriesNoFormatter = {
+    expr = lib.elem "nixfmt" (
+      map lib.getName (program null).environment.systemPackages
+    );
+    expected = false;
+  };
+
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {
-    expr = map (package: package.pname) (
+    expr = map lib.getName (
       lib.subtractLists (program null).environment.systemPackages [
-        iso.pkgs.age
+        packages.installer.age
         iso.pkgs.gnupg
         iso.pkgs.sbctl
       ]

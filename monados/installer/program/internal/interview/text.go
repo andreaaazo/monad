@@ -23,7 +23,7 @@ func (interview *Interview) text(ctx context.Context, asked *question) (any, err
 	question := asked.String()
 	likely, isLikely := interview.likely[asked.path]
 	if isLikely {
-		question += fmt.Sprintf(likelyFormat, likely)
+		question += fmt.Sprintf(likelyFormat, likely) + interview.unlike(asked.path)
 	}
 	answer, askErr := interview.person.Text(
 		ctx, question+"Answer: ",
@@ -61,7 +61,8 @@ func (interview *Interview) refuse(
 	if !hasFolder {
 		return nil
 	}
-	if _, statErr := os.Stat(filepath.Join(folder, typed)); statErr != nil {
+	found, statErr := os.Stat(filepath.Join(folder, typed))
+	if statErr != nil || !found.Mode().IsRegular() {
 		return errUnknown
 	}
 

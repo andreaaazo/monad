@@ -213,9 +213,7 @@ func (todo *job) takeKey(ctx context.Context) error {
 	var ended interface{ ExitCode() int }
 	switch {
 	case readErr == nil && regexp.MustCompile(onePublicKey).Match(public):
-		return todo.repository.WriteFile(
-			path.Join(hostsFolder, todo.host, keyFile), public, publicFile,
-		)
+		return todo.save(path.Join(hostsFolder, todo.host, keyFile), public)
 	case readErr == nil:
 		readErr = errNotOneKey
 	case !errors.As(readErr, &ended) || ended.ExitCode() != notAgeKey:
@@ -239,7 +237,7 @@ func (todo *job) copyFrom(place, name string) error {
 		return folderErr
 	}
 
-	return todo.repository.WriteFile(name, content, publicFile)
+	return todo.save(name, content)
 }
 
 func (todo *job) listVersions() ([]string, error) {
