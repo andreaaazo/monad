@@ -109,6 +109,30 @@ in
       };
   };
 
+  testStartsNoKernelAroundTheGuardOfAServer = {
+    expr = onEachRole (config: {
+      command = lib.elem "kexec-tools" (
+        map lib.getName config.environment.systemPackages
+      );
+      loads = config.systemd.services ? prepare-kexec;
+    });
+    expected =
+      let
+        none = {
+          command = false;
+          loads = false;
+        };
+      in
+      {
+        cloud = none;
+        server = none;
+        workstation = {
+          command = true;
+          loads = true;
+        };
+      };
+  };
+
   testTellsWhoEntersWhatIsLeftToType = {
     expr =
       let
@@ -231,6 +255,35 @@ in
       '';
       goesOn = "1";
       elsewhere = false;
+    };
+  };
+
+  testClearsThePartitionOfAPcBeforeTheKernelsAreCopied = {
+    expr =
+      let
+        clears =
+          changes:
+          let
+            inherit ((machine changes).config.system) preSwitchChecks;
+          in
+          preSwitchChecks.monad-boot-clear or "";
+      in
+      {
+        off = clears { settings.monad.boot.enable = lib.mkForce false; };
+        server = clears (server { });
+        workstation = map (
+          line: if lib.hasPrefix "  /nix/store/" line then baseNameOf line else line
+        ) (lib.splitString "\n" (clears { }));
+      };
+    expected = {
+      off = "";
+      server = "";
+      workstation = [
+        "if [[ $2 == switch || $2 == boot ]]; then"
+        "monad-boot-seal clear"
+        "fi"
+        ""
+      ];
     };
   };
 
