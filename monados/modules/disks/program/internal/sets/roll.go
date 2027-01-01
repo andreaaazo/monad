@@ -23,6 +23,7 @@ import (
 )
 
 const (
+	entering  = "enters"
 	entry     = "dev-"
 	lastWhole = "since"
 	twoBlocks = "count=2"
@@ -31,7 +32,9 @@ const (
 
 var errNameless = errors.New("the kernel gives it no name")
 
+// roll names the legs that an array has, and those that an add was giving it, which are not in yet.
 type roll struct {
+	enters  []string
 	shared  writes
 	names   []halves.Identity
 	since   uint64
@@ -48,7 +51,7 @@ type inmate struct {
 // one: first without the others that are out, whose number md may then give to another, last with
 // the new one. Until then it names the one that enters as it did before, or an add that fails would
 // leave it with no proof: the add draws another identity. A cut between the two leaves a leg in use
-// that the roll lacks.
+// that the roll lacks, or one whose superblock mdadm erased: so the first also says which enters.
 func (host *Host) enrolls(
 	ctx context.Context, machine *server, held *part, add func() error,
 ) error {
@@ -64,6 +67,7 @@ func (host *Host) enrolls(
 	}
 	before, first := parsed(machine.value("", held.roll[1:])), drawn(inside)
 	first.since, first.shared, first.reduced = before.since, before.shared, before.reduced
+	first.enters = append(before.without(held.Name).waiting(inside), held.Name)
 	old, blank := host.superblock(ctx, node)
 	if blank == nil && slices.Contains(before.names, old.Identity()) {
 		first.names = append(first.names, old.Identity())
@@ -79,9 +83,12 @@ func (host *Host) enrolls(
 		return readErr
 	}
 	entered := &witness{leg: fresh, failure: nil}
-	inside, machine.answered[path.Base(node)] = append(inside, inmate{witness: entered}), entered
+	inside = append(inside, inmate{witness: entered, array: held.array, name: held.Name})
+	machine.answered[path.Base(node)] = entered
+	last := drawn(inside)
+	last.enters = before.waiting(inside)
 
-	return host.save(ctx, held.roll, drawn(inside).spelled())
+	return host.save(ctx, held.roll, last.spelled())
 }
 
 // inmates asks all at once, and once in a run, each leg that the arrays have now. The names are
@@ -130,7 +137,7 @@ func (run *returning) calls(ctx context.Context) {
 	if run.rolls != nil {
 		return
 	}
-	run.rolls = make(map[string]roll)
+	run.rolls = make(map[string]*roll)
 	found := run.inmates(ctx, run.machine, slices.Sorted(maps.Keys(run.kept()))...)
 	for array, text := range run.kept() {
 		if now := run.machine.renews(array, parsed(text), found); now.names != nil {
@@ -152,8 +159,8 @@ func (run *returning) enrolled(ctx context.Context) error {
 	for _, name := range slices.Sorted(maps.Keys(run.machine.layout.Sets)) {
 		set := run.machine.layout.Sets[name]
 		now, known := run.rolls[set.Array]
-		if text := now.spelled(); known && text != run.kept()[set.Array] {
-			failure = errors.Join(failure, run.save(ctx, set.Roll, text))
+		if known && now.spelled() != run.kept()[set.Array] {
+			failure = errors.Join(failure, run.save(ctx, set.Roll, now.spelled()))
 		}
 	}
 
@@ -176,14 +183,15 @@ func (run *returning) kept() map[string]string {
 }
 
 // renews gives the roll of an array by the legs that it has now, and none when one does not read.
-func (machine *server) renews(array string, before roll, found []inmate) roll {
+func (machine *server) renews(array string, before *roll, found []inmate) *roll {
 	inside := slices.DeleteFunc(slices.Clone(found), func(each inmate) bool {
 		return each.array != array
 	})
 	now := drawn(inside)
 	if len(now.names) < len(inside) {
-		return roll{names: nil, since: 0, shared: writes{}, reduced: false}
+		return &roll{enters: nil, names: nil, since: 0, shared: writes{}, reduced: false}
 	}
+	now.enters = before.waiting(inside)
 	if machine.value(path.Join(arrays, array, "md"), degraded) == "0" {
 		return now
 	}
@@ -238,7 +246,7 @@ func (machine *server) seated(array string) []string {
 }
 
 // holds says that a roll of before still names whoever was with the legs that the array has now.
-func (kept roll) holds(now roll) bool {
+func (kept *roll) holds(now *roll) bool {
 	lacks := slices.ContainsFunc(now.names, func(each halves.Identity) bool {
 		return !slices.Contains(kept.names, each)
 	})
@@ -248,15 +256,16 @@ func (kept roll) holds(now roll) bool {
 
 // proves gives the legs that the roll names, for one that is out: none when that one was not in the
 // last write that those in use may share with it.
-func (kept roll) proves(left *halves.Leg) []halves.Identity {
-	if !kept.shared.last.IsZero() && !left.Alongside(kept.shared.last.Unix(), kept.shared.count) {
+func (kept *roll) proves(left *halves.Leg) []halves.Identity {
+	if kept == nil || !kept.shared.last.IsZero() &&
+		!left.Alongside(kept.shared.last.Unix(), kept.shared.count) {
 		return nil
 	}
 
 	return kept.names
 }
 
-func (kept roll) spelled() string {
+func (kept *roll) spelled() string {
 	lines := make([]string, 0, len(kept.names))
 	for _, each := range kept.names {
 		lines = append(lines, hex.EncodeToString(each[:])+"\n")
@@ -269,12 +278,32 @@ func (kept roll) spelled() string {
 		}
 		lines = append(lines, fmt.Sprintln(line...))
 	}
+	for _, name := range slices.Sorted(slices.Values(kept.enters)) {
+		lines = append(lines, fmt.Sprintln(entering, name))
+	}
 
 	return strings.Join(lines, "")
 }
 
-func drawn(inside []inmate) roll {
-	var now roll
+// waiting gives the legs that were entering and that the array does not have yet.
+func (kept *roll) waiting(inside []inmate) []string {
+	return slices.DeleteFunc(slices.Clone(kept.enters), func(name string) bool {
+		return slices.ContainsFunc(inside, func(each inmate) bool { return each.name == name })
+	})
+}
+
+// without gives what the roll still says once a leg entered: who else was entering, and no more who
+// the array had, as md may have given one of their numbers to that leg.
+func (kept *roll) without(name string) *roll {
+	return &roll{
+		enters: slices.DeleteFunc(slices.Clone(kept.enters), func(other string) bool {
+			return other == name
+		}), names: nil, since: 0, shared: writes{}, reduced: false,
+	}
+}
+
+func drawn(inside []inmate) *roll {
+	now := &roll{enters: nil, names: nil, since: 0, shared: writes{}, reduced: false}
 	for _, each := range inside {
 		if each.failure == nil {
 			now.names = append(now.names, each.leg.Identity())
@@ -293,8 +322,8 @@ func moment(inside []inmate) uint64 {
 	return last
 }
 
-func parsed(text string) roll {
-	var kept roll
+func parsed(text string) *roll {
+	kept := &roll{enters: nil, names: nil, since: 0, shared: writes{}, reduced: false}
 	for line := range strings.Lines(text) {
 		words := strings.Fields(line)
 		each, unclear := hex.DecodeString(strings.Join(words, " "))
@@ -302,6 +331,8 @@ func parsed(text string) roll {
 		case len(words) > 1 && words[0] == lastWhole:
 			kept.since, kept.shared = lastOf(words[1:])
 			kept.reduced = true
+		case len(words) == twice && words[0] == entering:
+			kept.enters = append(kept.enters, words[1])
 		case unclear == nil && len(each) == len(halves.Identity{}):
 			kept.names = append(kept.names, halves.Identity(each))
 		default:

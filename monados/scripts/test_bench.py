@@ -187,6 +187,15 @@ class KeepingTheRun(unittest.TestCase):
         self.assertEqual(found, 70)
         self.assertIn("nix cannot build the audio benchmark", said)
 
+    def test_a_benchmark_starts_only_with_kvm(self) -> None:
+        (self.work / "kept").mkdir()
+        (self.work / "kvm").unlink()
+        for name in ("store/bin/nix", "store/nix^out/bin/nix"):
+            self.write(name, "#!/usr/bin/env bash\nexit 1\n")
+        found, said = self.bench("audio", status=0, run="run")
+        self.assertEqual(found, 69)
+        self.assertIn("KVM is off", said)
+
     def test_the_help_says_what_each_benchmark_measures(self) -> None:
         help_text = subprocess.run(
             [HERE / "measure", "--help"],

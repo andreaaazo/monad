@@ -57,21 +57,11 @@ func (look *Look) notOut(
 	state string,
 	names, outs []string,
 ) ([]string, error) {
-	files, err := look.History.Files(ctx, state)
-	if err != nil {
-		return nil, err
-	}
-	keys, err := look.known(ctx, state)
-	if err != nil {
-		return nil, err
-	}
-	for place, name := range look.others(files) {
-		if slices.Contains(outs, keys[place]) {
-			names = slices.DeleteFunc(names, func(one string) bool { return one == name })
-		}
-	}
+	keys, err := look.keysOf(ctx, state)
 
-	return names, nil
+	return slices.DeleteFunc(names, func(name string) bool {
+		return keys[name] != "" && slices.Contains(outs, keys[name])
+	}), err
 }
 
 // quoted is ours with a quote that says a state, after a change. One that was made before is
