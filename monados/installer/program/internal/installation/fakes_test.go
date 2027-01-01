@@ -144,6 +144,7 @@ type programs struct {
 	inMemory string
 	unknown  string
 	ran      []string
+	uncut    []string
 	configs  []string
 	keyless  bool
 	loses    bool
@@ -168,7 +169,7 @@ func (fake *programs) Read(
 		return nil, failure
 	}
 
-	fake.keep(name, input)
+	fake.keep(ctx, name, run, input)
 
 	switch {
 	case strings.HasPrefix(run, writeKeyRun):
@@ -238,7 +239,10 @@ func (fake *programs) copies(run, input string) ([]byte, error) {
 	return nil, nil
 }
 
-func (fake *programs) keep(name, input string) {
+func (fake *programs) keep(ctx context.Context, name, run, input string) {
+	if ctx.Done() == nil {
+		fake.uncut = append(fake.uncut, run)
+	}
 	switch name {
 	case "mkpasswd":
 		fake.hashed = input
@@ -497,6 +501,9 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		"nix path-info": `{"info": {"system": {"closureSize": 1048576}}}`,
 		"nixos-facter":  report,
 		"gpgv":          "", "mount": "", "nix store": "", "sysctl": "",
+		"blockdev --setrw": "", "cryptsetup close": "", "dmsetup remove": "", "gpgconf": "",
+		"integritysetup close": "", "losetup --detach": "", "mdadm --stop": "", "rm": "",
+		"umount": "",
 		"udevadm info --query=property --property=DEVLINKS,ID_PATH,ID_SERIAL_SHORT" +
 			" --name=/dev/nvme0n1": "DEVLINKS=/dev/disk/by-id/nvme-Fast_1" +
 			" /dev/disk/by-id/nvme-Fast_1_1\nID_SERIAL_SHORT=1\n",
