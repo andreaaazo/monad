@@ -48,8 +48,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `monad-disks missing-from <version> <known>...`, for `boot/confirm.md`: the disks in use of the known
   versions, spares too, that `<version>` lacks.
 - `sudo monad-disks replace <old> <new>`: a blank disk, declared in place of a dead one
-  and deployed, takes its copies, the data in use. Cut, it goes on; its end
-  outlives the terminal, Ctrl+C too.
+  and deployed, takes its copies, the data in use. Cut, it goes on, by itself at a start
+  (`disks/resume.md`).
   - The deploy waits 90 s for the new ESP (trial).
   - It refuses as `join` does; also `<old>` there or declared, a btrfs that misses a second
     disk, whose place it could take, and, unmounted, one not open.
