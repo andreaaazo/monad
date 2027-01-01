@@ -31,6 +31,8 @@ const (
 	Branch = "folder"
 	// Lock is the file by which a folder names its release.
 	Lock = "flake.lock"
+	// Monad is the input by which a folder takes monadOS.
+	Monad = "monad"
 	// Shared is what the others are given.
 	Shared = "refs/monad/folder"
 
@@ -266,8 +268,7 @@ func (history *History) Files(ctx context.Context, state string) ([]string, erro
 }
 
 // IsLeft says whether Here leaves a file out by its name, or by one above it: what the copy on a
-// stick
-// writes, and a file that is not whole yet.
+// stick writes, and a file that is not whole yet.
 func IsLeft(file string) bool {
 	parts := strings.Split(file, "/")
 
