@@ -56,12 +56,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Tests
 
 - `test-disks-passphrase`, in `test:unit`: on images of each LUKS that `vader` and `r2d2` declare, the steps and each slip,
-  typed in a terminal, the last two on a copy. Stand-ins: `blkid` looks at the images, `sudo` is nothing, a new slot is pbkdf2. `cryptsetup`
-  drops what comes before it turns the echo off: the script waits for that.
+  typed in a terminal, two on a copy. Stand-ins: `blkid` looks at the images, `sudo` is nothing, a new slot is
+  pbkdf2, and `/run/systemd`, without which `systemd-cryptenroll` ends before it asks, is a folder of the build
+  (`libredirect`). `cryptsetup` drops what comes before its echo is off: the script waits.
 - `disks-stick`: on md, with the real ones but no terminal; then `status` counts the same keys, and the server starts by the
   new passphrase.
 
 ## Open points
 
-- Not tried: a real disk; the real `sudo` and `cryptsetup` together on a terminal; a start with the new passphrase on a
+- Not tried: a real disk; the real `sudo` and `cryptsetup` on a terminal; a start with the new passphrase on a
   workstation.
