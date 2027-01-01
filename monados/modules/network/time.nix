@@ -26,7 +26,7 @@ in
       enableNTS = true;
       enableRTCTrimming = false;
       makestep = lib.mkIf cfg.hosted {
-        threshold = 4;
+        threshold = 30;
         limit = -1;
       };
       extraConfig = lib.concatLines (

@@ -107,7 +107,7 @@ let
       "2" = "`sudo dd if=";
       "3" = "Setup Mode";
       "4" = "`installer install <name of the host>`";
-      "5" = "`sudo sbctl status`";
+      "5" = "`bootctl status`";
       "6" = "stick of the key";
     };
     "Install a Server in the Cloud" = {
@@ -130,6 +130,7 @@ let
       "2" = "first-servers.md#in-the-cloud";
       "3" = "Make one update";
     };
+    "Update a Server without Your PC"."3" = "sudo chmod g+w /var/lib/monad-folder";
   };
 in
 {

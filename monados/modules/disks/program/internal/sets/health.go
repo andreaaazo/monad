@@ -441,7 +441,7 @@ func (machine *server) closed(mount string) []string {
 func (machine *server) connect(after string) string {
 	step := machine.regroup(true)
 	switch {
-	case step == onTrial, step == firstLook:
+	case step == firstLook:
 		return step
 	case machine.asked != nil:
 		return step + after

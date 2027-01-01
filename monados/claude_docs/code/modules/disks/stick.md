@@ -23,10 +23,11 @@ alone breaks or is lost, it makes another, on the server in use. Design:
   6. `luksAddKey` takes the key from the stick itself: no file holds it;
   7. the system opens with the words of a start (`Layout.key`, which `look` uses too).
 - The key goes on the stick before it goes in LUKS: a stick that lies changes nothing on the disks, and a cut leaves a stick
-  that opens nothing, which the next run writes again. The other order, that of `rekey.go` in the installer, would leave a
-  slot whose key nobody has.
+  that opens nothing, which the next run writes again. The other order would leave a slot whose key nobody has. It holds
+  because the older stick, if there, still opens the disks meanwhile: `installer repair` rewrites the stick in use, so it
+  adds the key first (ADR 0156).
 - `--new-keyfile-size 4096`: with the whole partition as key, a start, which reads 4096 bytes, would not open (trial).
-- From the first write it ends without its terminal, Ctrl+C too.
+- From the first write it ends without its terminal or a reader (`pipe.md`), Ctrl+C too.
 - Then it asks to close the older keys: `close.md`.
 - The header is in the array, so md copies it on each disk in use. A disk that is out keeps the older one, and `keep`,
   which may bring it back, says to run `stick` again.

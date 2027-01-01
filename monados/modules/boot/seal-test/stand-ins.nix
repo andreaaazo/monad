@@ -52,6 +52,7 @@ let
         fi
         if [[ -f ''${BAD:-} ]]; then cp --no-preserve=mode -- "$BAD" "$TMPDIR/on-disk"; fi
         if [[ -n ''${SYNCED:-} ]]; then echo "$*" >>"$SYNCED"; fi
+        if [[ -n ''${UNSYNCED:-} && -n $(${lib.getExe' pkgs.findutils "find"} roots -name '?-?' -lname "*/$UNSYNCED") ]]; then exit 1; fi
         ${lib.getExe' pkgs.findutils "find"} "''${@:2}" -type f -printf '%i %T@\n' >>"$TMPDIR/.kept"
         exec ${pkgs.coreutils}/bin/sync "$@"
       '')
@@ -94,6 +95,22 @@ let
         exec ${pkgs.coreutils}/bin/sleep 0.1
       '')
       pkgs.coreutils
+    ];
+  };
+
+  cutSigner = pkgs.symlinkJoin {
+    name = "cut-signer";
+    paths = [
+      (pkgs.writeShellScriptBin "sbsign" ''
+        ${lib.getExe' pkgs.sbsigntool "sbsign"} "$@"
+        if [[ -n ''${CUTS_SIGNED:-} ]]; then
+          for argument; do
+            if [[ ''${before:-} == --output ]]; then truncate --size=-4096 "$argument"; fi
+            before=$argument
+          done
+        fi
+      '')
+      pkgs.sbsigntool
     ];
   };
 
@@ -202,6 +219,7 @@ let
 in
 {
   inherit
+    cutSigner
     faultyDisk
     firmware
     flip

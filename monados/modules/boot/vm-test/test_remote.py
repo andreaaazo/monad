@@ -20,6 +20,10 @@ LOCKS = (
     "nix --extra-experimental-features 'nix-command flakes' flake lock"
     " --override-input monad"
 )
+DAY = (
+    'find /nix/var/nix/profiles -lname "$(readlink /run/current-system)"'
+    ' -printf "%TF\\n" | sort | tail -n 1'
+)
 PRINTS = "age-keygen -y /persist/keys/age.txt"
 RELEASE = "andreaaazo/monad/TAG?dir=monados"
 SENDS = f"ssh {SERVER} tar --create --directory=/etc/monad hosts/monados"
@@ -49,7 +53,7 @@ class Typing(unittest.TestCase):
                 "install -m 600 /srv/stick/server-second ~/server-second",
                 "ssh-add ~/server-second",
                 "ssh-keygen -t ed25519",
-                f"ssh {SERVER} stat --format=%y /nix/var/nix/profiles/system",
+                f"ssh {SERVER} '{DAY}'",
                 f"{SENDS} | {TAKES} --to-command='{WRITES}' 'hosts/monados/*'",
                 f"ssh {SERVER} cat /etc/monad/people/alice/person.nix",
                 f"sudo nix shell nixpkgs#age --command {PRINTS}",
