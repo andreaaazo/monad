@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 # 0252. Under any load a server lets its owner in, to read and act, within 20 seconds
 
 - Status: Accepted

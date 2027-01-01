@@ -612,7 +612,7 @@ def expect_in_once_every_session_ends(
         " --replace=PID grep --quiet '/user[.]slice/' /proc/PID/cgroup",
         timeout=WAIT,
     )
-    server.succeed(f"loginctl terminate-user {person}")
+    server.succeed("systemctl stop user.slice")
     other.wait_until_succeeds("! systemctl is-active held", timeout=WAIT)
     expect("who enters next", ssh(other, owner, account), "in")
 

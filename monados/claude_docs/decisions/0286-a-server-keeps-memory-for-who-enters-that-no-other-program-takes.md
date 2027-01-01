@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 # 0286. A server keeps memory for who enters, that no other program takes
 
 - Status: Accepted

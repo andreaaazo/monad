@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Andrea Zorzi
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 # 0280. The kernel of a server kills once all it could throw away was used in the last second
 
 - Status: Accepted

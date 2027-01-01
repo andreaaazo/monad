@@ -170,13 +170,15 @@ SERVICES = {
             " user.slice/memory.min entry.slice/memory.min"
             " entry.slice/*.service/memory.min | tr --delete '\\n'"
         ),
-        "init.scope/memory.min:33554432"
-        "user.slice/memory.min:100663296"
-        "entry.slice/memory.min:100663296"
-        "entry.slice/dbus-broker.service/memory.min:16777216"
-        "entry.slice/sshd.service/memory.min:33554432"
-        "entry.slice/systemd-journald.service/memory.min:33554432"
-        "entry.slice/systemd-logind.service/memory.min:16777216",
+        (
+            "init.scope/memory.min:33554432"
+            "user.slice/memory.min:100663296"
+            "entry.slice/memory.min:100663296"
+            "entry.slice/dbus-broker.service/memory.min:16777216"
+            "entry.slice/sshd.service/memory.min:33554432"
+            "entry.slice/systemd-journald.service/memory.min:33554432"
+            "entry.slice/systemd-logind.service/memory.min:16777216"
+        ),
     ),
 }
 PATHS = (
