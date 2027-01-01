@@ -48,7 +48,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   of CPU to open, not 7, 1/63 to write. nixpkgs' 19 saves 5%, for 23 times the CPU.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - The ISO holds the system and the format script of each reference, the source of every flake
-  input, and the tools that build, some by hand. disko's script, built for each host, needs `makeBinaryWrapper`, and so gcc, 285 MiB.
+  input, and the tools that build, some by hand. No compiler: `claude_docs/code/modules/disks/format.md`.
 - A name leaves that list only when a host that differs from the reference asks for nothing else.
 - What makes its home, `system.path` and the initrd is the `inputDerivation` of each, which holds
   its builder's cores: another count, another ISO (the user decided).
@@ -78,7 +78,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `task test:iso`: the real ISO, from a virtual USB stick, with 4 GiB of RAM,
   no network card, an NVMe and a rotating disk. By BIOS first: `claude_docs/code/installer/vm-test/bios.md`; last a
   server: `claude_docs/code/installer/vm-test/least.md`.
-- It refuses wrong answers, stops before the erase on `no`, builds `hosts.nix`, with cards its
+- It refuses wrong answers, stops before the erase on `no`, finds no compiler in its store, builds `hosts.nix`, with cards its
   machine lacks, is interrupted while copying the system, installs again, checks the result.
 - Its firmware, as shipped, lacks PK and KEK 2023. It checks, Secure Boot on, the
   keys, their backup, an update and an older version; the repair with it off; the way
