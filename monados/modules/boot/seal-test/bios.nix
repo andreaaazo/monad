@@ -101,6 +101,11 @@
   written=$(held 0)
   bios 0 ${first} --esp server/0
   equal "the same GRUB again" "$(<"$SYNCED")$(held 0)" "$written"
+  for program in od sha256sum stat; do
+    touch "$program.fails"
+    bios 70 ${first} --esp server/0
+    equal "a whole core that $program fails to read" "$(<"$SYNCED")$(held 0) $(find "$program.fails" 2>/dev/null)" "$written "
+  done
   dd if=/dev/zero of=disk-0 bs=1 seek=462 count=16 conv=notrunc status=none
   BAD=disk-0 BAD_AT=470 bios 70 ${first} --esp server/0
   equal "an active entry that does not read back" "$(said)" "disk-0 does not read back as written"
@@ -135,6 +140,12 @@
   equal "a stamp that is no stamp, what it runs" "$(find ran 2>/dev/null)" ""
   WHOLE=true BAD=disk-0 BAD_AT=$((34 * 512 + 4096)) bios 0 ${first} --esp server/0
   starts_from "a half that is damaged on the disk alone, past the cache" 0 1
+  bios 0 ${first} --esp server/0
+
+  flip disk-0 95
+  bios 0 ${first} --esp server/0
+  starts_from "a first sector that names one past the end of the disk" 0 0
+  flip disk-0 300
   bios 0 ${first} --esp server/0
 
   old="$(half 0 1) $(piece disk-0 0 1 | sum)"
@@ -202,6 +213,10 @@
   fresh 0 1
   bios 0 ${first} --esp server/0
   source=$(held 0)
+  before=$(held 1)
+  touch od.fails
+  bios 70 ${second} --esp server/1 --from server/0
+  equal "the core of another disk that fails to read" "$(<"$SYNCED")$(held 1)" "$before"
   bios 0 ${second} --esp server/1 --from server/0
   starts_from "the core of another disk" 1 0
   equal "the core of another disk" "$(<server/1/EFI/monados/bios) $(held 0)" "$(<server/0/EFI/monados/bios) $source"
