@@ -41,7 +41,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - A canceled balance exits 0 (`cmds/balance.c`), so `join` wants its `Done`. A mount resumes a cut one.
   - For 90 s from the start, systemd waits to check and mount the new ESP, and unlock a btrfs disk. `join` and
     `replace` stop each just before the table, or `fsck` writes beside `mkfs` (CI).
-  - Cut, it leaves devices open, and the ESP mounted at the next start. The next one closes them, then asks
+  - Cut, it leaves devices open, the ESP mounted at the next start. The next closes them, then asks
     `umount` and `wipefs`, partitions first: an old superblock returns.
   - A member not grown is added again.
   - Last, both mount the new ESP, and say that an older version starts without it, its data

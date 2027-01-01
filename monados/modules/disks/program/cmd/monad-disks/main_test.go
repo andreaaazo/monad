@@ -913,7 +913,8 @@ func TestStatusNamesTheDisksOfEachErrorOnAnArray(t *testing.T) {
 		return files
 	}
 	readOnly := sealed("/persist/fast", "/", "/persist/large")
-	alone := `{"mounts": {"fast": "/persist/fast"}, "stick": "5d4b", "sets": {
+	alone := `{"mounts": {"fast": "/persist/fast"}, "stick": "5d4b",
+		"apart": "/var/lib/monad-disks/apart", "sets": {
 		"fast": {"scrub": {"unit": "btrfs-scrub@persist-fast.service",
 			"result": "/var/lib/monad-disks/fast.json"}, "array": "md_fast", "members": [
 			{"name": "integrity-fast-0", "disk": "/disk/a", "partition": "/disk/a-part3"}]},
