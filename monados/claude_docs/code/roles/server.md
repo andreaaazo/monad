@@ -28,8 +28,8 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
   disks and asks for an address. `late-card` of `wide.nix` is undone, and a start that waits for a disk is red.
 - These, and how often a task ran, have no limit yet: twice the worst, after thirty runs.
 - Limits: 1% of one core; plain NixOS's and 10%, once 0.2% of a core apart; 256 MiB beyond
-  it on any machine, with what zram takes from 16 GiB up (`memory.md`), and 136 here, near the 120 of today, or a fault of 31
-  passes. Both miss the journals ("Open points"). From 4 GiB up `MemAvailable` takes 28 more from whoever holds more cache (`show_mem.c`; CI): not in use.
+  it on any machine, with what zram takes from 16 GiB up (`memory.md`), and 105 here without the journals of the disks,
+  read from the machine: 136 less the 31 they took, or a fault of 31 passes. From 4 GiB up `MemAvailable` takes 28 more from whoever holds more cache (`show_mem.c`; CI): not in use.
 - Why 0.2: plain NixOS's windows differ by 0.07. It has 0.19 to 0.30: past 0.5 a red names a slow runner.
 - Both read the time by `tsc`: with the `acpi_pm` of nixpkgs' tests the gap was twice as wide (trial).
 - **It does not see** what a program holds once a name resolves, nor `nix-leftovers`, off where
@@ -49,7 +49,7 @@ The description of `monad.host.role.server` names each with what it pays for, an
 | names over TLS, 82 ms after a silence and not 35 | the user (`claude_docs/code/modules/network.md`) |
 | slower disks, a small read that waits twice as long among them | the user (ADR 0231), not each number |
 | the clock right 5.2 s after a start, not 0.3; an hour lost while it runs, in half a day (ADR 0269) | waits for the user |
-| about 120 MiB more in use, 190 with 32 GiB (computed) | waits for the user |
+| about 160 MiB more in use, 228 with 32 GiB, up to 267 with a hard disk as partner (computed) | waits for the user |
 
 ## What it does not stop
 
@@ -73,6 +73,4 @@ Left out, as it answers no threat:
 
 - The spec gives the plain NixOS the encryption and the copies of disko: the gap would then be that of the slices alone,
   not also of LUKS, md and seven more disks, and both limits would say more.
-- The journals of dm-integrity stay in RAM: 4 MiB a disk in the test, 64 on a real one (its source). The format fixes
-  their size: chosen before the first server.
 - `monad-guard` still looks each second: to wait by inotify costs 85 lines in what brings a server back.
