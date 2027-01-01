@@ -24,10 +24,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Start, 2027-01-01 | MiB |
 | --- | --- |
-| `lando`, the cloud | 42.3 |
-| a PC with an Intel processor | 63.8 |
+| `lando`, the cloud | 42.4 |
+| a PC with an Intel processor | 58.9 |
 | a server with an Intel processor | 69.6 |
-| the largest PC: Intel, and the driver and firmware of every disk card | 73.9 |
+| the largest PC: Intel, and the driver and firmware of every disk card | 69.1 |
 
 - An NVIDIA card adds no module to the initrd (evaluated).
 
@@ -43,12 +43,13 @@ In MiB, from the cache of NixOS:
 
 Two paces, a year:
 
-- The whole start, between two dates: 13 to 18%. Today's end is a bracket, as the start of 22.11 was not built again.
+- The whole start, between two dates: 13 to 18%. Today's end is a bracket, with the splash of
+  NixOS, 5 MiB more than ours.
 - Kernel and microcode alone, about half of a start, since July 2024: 27%.
 
 | Years until full | At once, MiB | Of | At 13 to 18% | At 27% |
 | --- | --- | --- | --- | --- |
-| the largest PC | 817 | 4 GiB | 12 to 16 | 8 |
+| the largest PC | 783 | 4 GiB | 12 to 16 | 8 |
 | a server with Intel | 578 | 4 GiB | 16 to 21 | 11 |
 | the cloud | 176 | 1 GiB | 11 to 14 | 7 |
 | a server with Intel | 578 | 2 GiB | 11 to 15 | 8 |

@@ -25,7 +25,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Options
 
-The largest PC needs 817 MiB at once. A whole start grew by 13 to 18% a year, its kernel and microcode alone by 27%
+The largest PC needs 783 MiB at once. A whole start grew by 13 to 18% a year, its kernel and microcode alone by 27%
 (measured).
 
 | Size on every layout | Years until that PC fills it, at 13 to 18%, at 27% | Data of a server's disk of 40 GB | One-way |
@@ -39,7 +39,7 @@ The largest PC needs 817 MiB at once. A whole start grew by 13 to 18% a year, it
 ## Decision
 
 1. The sizes stay.
-2. 1 GiB is enough in the cloud: it holds four versions of 42.3 MiB, 176 in all, and fills in 11 to 14 years, or 7.
+2. 1 GiB is enough in the cloud: it holds four versions of 42.4 MiB, 176 in all, and fills in 11 to 14 years, or 7.
 3. `@cache` and `@snapshots` go.
 4. `test:host` is red once what a start partition holds at once passes half of it.
 
