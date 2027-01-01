@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
+import tempfile
 import unittest
 from collections import UserList
 from contextlib import nullcontext
@@ -129,6 +130,55 @@ class Comparing(unittest.TestCase):
             ["failed-units is 2, not 0"],
         )
         read.assert_called_once_with("failed-units", "count")
+
+
+class Starting(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.etc = Path(folder.name)
+        for manager, names in steps.SHIPPED.items():
+            for name in names:
+                self.start(f"{manager}/sockets.target.wants/{name}")
+        self.start("system/multi-user.target.wants/sshd.service")
+        self.start("system/multi-user.target.wants/remote-fs.target")
+        self.start("system/sshd.service.d/overrides.conf")
+        self.start("system/by-hand.socket")
+
+    def start(self, unit: str) -> None:
+        path = self.etc / "systemd" / unit
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+
+    def told(self) -> str:
+        try:
+            steps.name_what_starts(
+                str(self.etc), {"system": ["sshd.service"], "user": []}
+            )
+        except AssertionError as refusal:
+            return str(refusal)
+        return "nothing"
+
+    def test_what_systemd_ships_and_the_host_declares_says_nothing(
+        self,
+    ) -> None:
+        self.assertEqual(self.told(), "nothing")
+
+    def test_what_starts_or_goes_with_no_list_that_says_so_is_named(
+        self,
+    ) -> None:
+        self.start("user/timers.target.wants/extra.timer")
+        self.start("system/paths.target.requires/extra.path")
+        gone = "sockets.target.wants/systemd-importd.socket"
+        (self.etc / "systemd/system" / gone).unlink()
+        self.assertEqual(
+            self.told(),
+            (
+                "no list says so: extra.path of the system starts,"
+                " extra.timer of the user starts,"
+                " systemd-importd.socket of the system is gone"
+            ),
+        )
 
 
 class Greeting(unittest.TestCase):
