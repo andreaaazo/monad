@@ -32,8 +32,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   a voice, 175 MiB (measured): no program sets the wallpaper through it. The machine compiles it when
   its inputs change, in 11 s, with 353 MiB of tools until the cleanup, 82 to download, not 63
   (measured). It sets the whole list, by `mkForce`: a unit test fails when NixOS brings another.
-- It copies the portal itself without flatpak, geoclue and umockdev, which only a variable of its
-  wrapper names, and none of its programs reads: ModemManager and a second systemd go too, 118 MiB
+- It copies the portal itself without flatpak, ostree, geoclue and umockdev, which only a variable of its
+  wrapper names, none of its programs: ModemManager, GnuPG and a second systemd go too, 139 MiB
   at rest, none of download (measured). A copy, with `lighter` (ADR 0261), by an overlay: NixOS has no option for
   this package. The GTK portal stays on the whole one, so it compiles no more often.
 - When that portal no longer takes or builds with gnome-desktop, the evaluation stops, naming the

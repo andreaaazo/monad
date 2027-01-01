@@ -25,8 +25,10 @@ FLAGS = (
     "--flake-registry",
     "",
 )
+CARRIED = {"gnupg-programs", "grub-programs", "grub-x86_64-efi"}
 OURS = {
     "lando": {
+        *CARRIED,
         "closure-info",
         "etc-dump",
         "etc-metadata.erofs",
@@ -37,6 +39,7 @@ OURS = {
         "persistence-create-directories",
     },
     "r2d2": {
+        *CARRIED,
         "closure-info",
         "etc-dump",
         "etc-metadata.erofs",
@@ -50,6 +53,7 @@ OURS = {
         "persistence-create-directories",
     },
     "vader": {
+        *CARRIED,
         "age-without-plugins",
         "bluez",
         "etc-dump",
@@ -67,6 +71,7 @@ OURS = {
         "persistence-create-directories",
         "plymouth",
         "security-wrapper-fusermount3-x86_64-unknown-linux-musl",
+        "unicode.pf2",
         "xdg-desktop-portal",
         "xdg-desktop-portal-gtk",
         "xkb-console-keymap",
@@ -78,6 +83,7 @@ TOOLS = {
         "composefs^dev",
         "cpio",
         "erofs-utils",
+        "gnupg",
         "go",
         "grub",
         "jq^dev",
@@ -93,6 +99,7 @@ TOOLS = {
         "composefs^dev",
         "cpio",
         "erofs-utils",
+        "gnupg",
         "go",
         "gptfdisk",
         "grub",

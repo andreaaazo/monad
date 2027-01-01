@@ -55,7 +55,7 @@ pkgs.writeShellApplication {
     pkgs.coreutils
     efibootmgr
     pkgs.findutils
-    pkgs.grub2_efi
+    (import ./grub.nix { inherit lib pkgs; }).programs
     pkgs.jq
     pkgs.util-linux
   ];

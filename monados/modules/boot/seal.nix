@@ -15,22 +15,28 @@
   timeout,
 }:
 let
-  grub = pkgs.grub2_efi;
+  grub = import ./grub.nix { inherit lib pkgs; };
 
   modules = import ./image-modules.nix;
+
+  platform = grub.platform {
+    format = "x86_64-efi";
+    images = [ "kernel.img" ];
+    inherit modules;
+  };
 in
 pkgs.writeShellApplication {
   name = "monad-boot-seal";
-  passthru = { inherit grub; };
+  passthru = { inherit grub modules platform; };
   inheritPath = false;
   runtimeInputs = [
-    grub
     pkgs.coreutils
     pkgs.diffutils
     efibootmgr
     pkgs.findutils
     pkgs.gnugrep
-    pkgs.gnupg
+    (pkgs.callPackage ./gnupg.nix { })
+    grub.programs
     pkgs.jq
     pkgs.sbsigntool
     pkgs.util-linux
@@ -39,7 +45,7 @@ pkgs.writeShellApplication {
     MONAD_DISPATCHER = dispatcher;
     MONAD_ESP = esp;
     MONAD_KEYS = keys;
-    MONAD_GRUB = "${grub}";
+    MONAD_GRUB = platform;
     MONAD_GRUB_FILES = "${./grub}";
     MONAD_GRUB_MODULES = lib.concatStringsSep " " modules;
     MONAD_GUARDED = lib.boolToString guarded;

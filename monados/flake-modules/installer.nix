@@ -196,6 +196,7 @@ in
 
         installer = pkgs.callPackage ../installer/program {
           age = pkgs.callPackage ../modules/folder/age.nix { };
+          gnupg = pkgs.callPackage ../modules/boot/gnupg.nix { };
         };
 
         iso = iso.config.system.build.image;

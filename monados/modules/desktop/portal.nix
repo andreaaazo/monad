@@ -40,6 +40,7 @@ in
           unused = [
             prev.flatpak
             prev.geoclue2
+            prev.ostree
             prev.umockdev.out
           ];
         };
