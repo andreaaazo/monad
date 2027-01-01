@@ -21,12 +21,13 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 | `copies-test.nix` | each reduced copy of the repo that a test evaluates in a machine holds what it needs |
 | `evaluated.nix` | `flake:check`'s tests alone, by `nodes.nix`'s rules |
 | `machine.nix` | where `machine` writes its kind, through nixpkgs |
-| `invented.nix` | hosts and people stay invented (`claude_docs/code/hosts.md`) |
+| `invented.nix` | nobody real (`claude_docs/code/hosts.md`) |
 | `keys.nix` | what may weaken a key (ADR 0143) |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
 | `pieces.nix` | each piece of a test is listed; its steps, each name once: `scripts/test/test_slice.py` |
 | `sizes.*`, `sizes-test.nix` | what a host may weigh, by its role (`claude_docs/code/tests/vm.md`) |
-| `typed.py`, `typed.exp` | who types a README's commands in a machine (`claude_docs/code/modules/boot/remote.md`) |
+| `typed.py`, `typed.exp` | who types a README's commands (`claude_docs/code/modules/boot/remote.md`), or enters a server |
+| `greetings.py`, `greetings-test.nix` | a login whose greeting dies (`claude_docs/code/modules/login.md`) |
 | `limited.nix`, `limited-test.nix`, `limits.nix`, `jobs.json` | the limit of each test in a machine: `claude_docs/code/tests/limits.md` |
 | `python.nix`, `python-test.nix` | Python files as a driver's package, types checked; that a wrong one is refused |
 
@@ -51,7 +52,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
   one test by itself, wrong or too large (ADR 0179). One that reads whole VMs takes from each
   what it compares, with `deepSeq`, and lets it go: `vms` of `core/tests.nix`.
 - A Python test finds in PATH the `TOOLS` of `flake.lock`, the machine's mise and `nix`, and nothing
-  else (ADR 0182): one that starts another program is red until the list has it.
+  else (ADR 0182): another is red until listed.
 - `../scripts/ci/test_install_mise.py` runs twice, the second time with the machine's curl,
   `MACHINE_CURL`: before 8.16.0 it is red in CI, and skipped on a PC, which says the version.
 - CI runs it as two jobs, `test:unit:nix` and `test:unit:programs` (ADR 0175); the PC, whole.
@@ -71,7 +72,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
   (the user decided, ADR 0017, 0107).
 - A refusal: by message. No test of what NixOS does, nor of a setting word for word, unless an
   owner's decision breaks in silence (the user decided).
-- Rejected: `lib.runTests`, no message; a saved layout; coverage.
+- Rejected: `lib.runTests`; a saved layout; coverage.
 - The machine: `tests/{host,server,cloud,person}.nix` and the test's report, not
   `hosts/` or `people/`.
 - No `virtualisation` in the report is neither real, `none`, nor virtual, `kvm` (the user
