@@ -253,6 +253,9 @@ func (host *Host) drops(ctx context.Context, layout *Layout, held *volume) error
 // copy that waits comes first, with the way to go on without its answer.
 func (host *Host) unwritable(ctx context.Context, layout *Layout) error {
 	machine := look(host.Files, host.Namer)
+	if kept := machine.waiting(layout); kept != nil && errors.Is(kept.unread, errNewer) {
+		return host.yields(ctx, layout)
+	}
 	_, refusal := machine.alone(layout)
 	if machine.stopped(layout) == nil {
 		return refusal

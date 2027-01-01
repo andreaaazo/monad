@@ -29,7 +29,7 @@ What a look does with `refs/devices/<name>`, the last change of each device (ADR
   itself that it is out is out, whatever else that change is worth. No device believes that of itself.
 - A join is no word on who is in. What it took out by a lie comes back, on either side: each change is made again once,
   at 24 ms, and kept in `history/remade`.
-- **Who is in comes at once**, also when the rest clashes or is not read yet, as a **quote**: a change of `devices/` alone, signed here, with
+- **Who is in comes at once**, also when the rest clashes, cannot come or is not read yet, as a **quote**: a change of `devices/` alone, signed here, with
   the change and the key it comes from. It counts as a change of both, until that one is here, and says no lie that its maker still believes.
   Git gives those words in one line (`unfold`): what goes on over more is of that change alone.
   What counts no more by the change that does not come goes too.
@@ -65,4 +65,5 @@ they had no file. What gives way goes aside.
 
 - Only the last state of a device is weighed, not each before it. Guests that a thief lets in and out may in hours end each look, by name: put it out on each PC.
 - A device let in again under a question goes out with the answer: it says so.
-- The suite plays a few random stories. Hundreds, by hand: `MONAD_STORIES=1001-1600 go test ./internal/look -run 'NoStory|NoThief' -timeout 1h`.
+- The suite plays five random stories, and those that once failed. Who changes what counts, a join or an arrival plays a thousand by hand, in
+  parts at once: `MONAD_STORIES=1001-1600 go test ./internal/look -run 'NoStory|NoThief' -timeout 1h`. No story has a time of its own.

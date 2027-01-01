@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Who was in an array, and until when
 
-What lets a disk back beside one with a number above 1, which md may have given to another (ADRs 0204, 0226; the rule:
+What lets a disk back beside one with a number above 1, which md may have given to another (ADRs 0204, 0226, 0270; the rule:
 `return.md`; words: `halves.md`).
 
 ## A disk that had a place
@@ -30,7 +30,8 @@ again with other disks, may stand at one count: only the roll tells them apart.
 
 - `add` writes it before `--add-spare`, without the other legs that are out, and after it, with the new identity: so
   `join`, `replace`, `keep` and the return all do. When the first write fails, nothing is added. It still names the leg
-  that enters when it did before, or an add that fails would take its proof away.
+  that enters when it did before, or an add that fails would take its proof away. Its last line, `enters <leg>`, lets
+  back a leg whose superblock mdadm just erased, after the read.
 - `return-disks` writes it again when the array is whole, or has a leg that it lacks, as after a cut between the two.
 - **`since`**: at a reduced start it also keeps `Events Cleared` of the legs in use, 0 too. Moved at the next one, the
   array was whole meanwhile with a leg that no roll has, by hand or an older version: the roll starts again.
@@ -44,29 +45,28 @@ again with other disks, may stand at one count: only the roll tells them apart.
 ## A spare
 
 It stays out when a copy on it may have been cut (ADR 0129): it lists a free place (`R`: held twice), or its bitmap is not
-all marked, as `mdadm` writes it (`write_bitmap1`) until md writes its own (`md_start_sync`). So does a new disk
-cut before its place.
+all marked, as `mdadm` writes it (`write_bitmap1`) until md writes its own, just before the superblock with the place
+(`md_update_sb`).
 
 - The free place does not count when a whole leg in use vouches (`Vouches`): its number is 0 or 1, never given again, and
   the spare lists it.
-- The bitmap always counts: part of a copy may be the last good one of a block that the disk in use no longer reads
-  (`read.md`).
-- Beside later numbers alone both signs hold, and the journal gives the command. That one update wrote both, by its second and
-  count, proves nothing: two halves whose clocks restart may share both (ADR 0226).
+- Beside such a leg the bitmap, or none yet, only asks for the read first (`read.md`; ADR 0263): a cut copy may hold the
+  last good block. So do blocks that the leg in use could not write.
+- Beside later numbers alone both signs hold, and the journal gives the command (ADR 0226).
 
 ## Tests
 
 - `halves_test.go`: each fact at its edge, 2 past refused, which no story tells from 1; one second and count.
   `cut_test.go`: without any one fact, the raised moment too, its own story loses a write.
 - `roll_test.go`: when it is written, what voids it, a cut around an add; a cut spare.
-- `disks-spares`: a second return; a cut before the place; a number given to another, where the limit and the raised
+- `disks-places`: a second return; a cut before the place; a number given to another, where the limit and the raised
   moment each hold the disk out: a wrong limit alone stays green (VM).
 
 ## Open points
 
 - `since` guards from the first reduced start on: a disk added by hand, whole and gone in the very run in which the old
-  disk left, is not seen (accepted: no story lost by it).
+  disk left, is not seen (accepted).
 - The roll of `md_fast` is in the system, maybe of another half: a loss wants the adds on both halves of the fast data
   missed there, at one count (accepted, ADR 0204).
 - The first old disk that enters voids a second one, which waits for `keep`.
-- Not tried: a real disk, dm-integrity under these cuts.
+- Not tried: a real disk.

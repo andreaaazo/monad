@@ -54,6 +54,7 @@ let
     (lib.makeBinPath [
       pkgs.chrony
       pkgs.coreutils
+      pkgs.curl
       pkgs.diffutils
       pkgs.gawk
       pkgs.gnugrep
@@ -80,6 +81,7 @@ pkgs.runCommand "test-programs" { } ''
       grep --only-matching --extended-regexp '"[a-z][a-z0-9.+-]*"' | tr --delete '"'
   }
 
+  page=${../installer/README.md}
   code() {
     awk -v from="## $1" '
       /^## / { on = $0 == from; next }
@@ -92,7 +94,7 @@ pkgs.runCommand "test-programs" { } ''
           $0 = substr($0, RSTART + RLENGTH)
         }
       }
-    ' ${../installer/README.md} | grep --only-matching --extended-regexp '[a-z][a-z0-9.+-]*'
+    ' "$page" | grep --only-matching --extended-regexp '[a-z][a-z0-9.+-]*'
   }
 
   holds() {
@@ -134,13 +136,13 @@ pkgs.runCommand "test-programs" { } ''
   check 'the PATH of monad-folder' ${run} "$(path_of ${monad-folder}/bin/monad-folder)" uptime \
     < <(words ${../modules/folder/program})
 
-  check 'the ISO' ${run} ${iso.system.path}/bin git < <(words ${../installer/program})
+  check 'the ISO' ${run} ${iso.system.path}/bin < <(words ${../installer/program})
   check 'the help of the ISO' ${typed} ${iso.system.path}/bin < <(tr ' ' '\n' <${help})
   steps 'the ISO' 'A Machine with Secure Boot On Does Not Start' ${iso.system.path}/bin git
   steps 'the ISO' 'The PC Does Not Find Its Disk' ${iso.system.path}/bin nh
 
   check 'the system in the memory of a cloud server' ${run} \
-    "$(path_of ${lib.getExe cloud-server}):${memory.system.path}/bin" git \
+    "$(path_of ${lib.getExe cloud-server}):${memory.system.path}/bin" \
     < <(words ${../installer/program})
 
   steps 'a server' 'Install a Server' ${server.system.path}/bin
@@ -148,6 +150,9 @@ pkgs.runCommand "test-programs" { } ''
   steps 'a server' 'Take the Keys of monadOS Out of the Firmware' ${server.system.path}/bin
   steps 'a cloud server' 'Give a Server in the Cloud a Larger Disk' ${cloud.system.path}/bin
   steps 'a cloud server' 'Update a Server without Your PC' ${cloud.system.path}/bin
+  page=${../installer/first-servers.md}
+  steps 'a server' 'At Home' ${server.system.path}/bin
+  steps 'a cloud server' 'In the Cloud' ${cloud.system.path}/bin
 
   printf '%s' "$wrong" >&2
   [[ -z $wrong ]]

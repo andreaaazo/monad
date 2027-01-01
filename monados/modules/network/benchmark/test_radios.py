@@ -34,6 +34,15 @@ def failure(*uploads: str) -> str:
     return ""
 
 
+def counted(packets: int) -> str:
+    return (
+        "table inet asked {\n\tchain in_clear {\n"
+        "\t\ttype filter hook prerouting priority raw; policy accept;\n"
+        "\t\tmeta l4proto { tcp, udp } th dport 53 counter packets"
+        f" {packets} bytes {57 * packets}\n\t}}\n}}\n"
+    )
+
+
 def reply(time: float) -> str:
     return (
         f"[{time:.6f}] 64 bytes from 10.1.0.42: "
@@ -45,6 +54,20 @@ def unreachable(time: float) -> str:
     return (
         f"[{time:.6f}] From 10.1.0.1 icmp_seq=1 Destination Host Unreachable\n"
     )
+
+
+class Asking:
+    name = "nixos"
+
+    def __init__(self, packets: int, *, seen: int) -> None:
+        self.packets = packets
+        self.seen = seen
+
+    def succeed(self, command: str) -> str:
+        if "/dev/udp/10.2.0.2/53" in command:
+            self.packets += self.seen
+            return ""
+        return counted(self.packets) if " nft list " in command else ""
 
 
 class Uploading:
@@ -135,6 +158,18 @@ class LongestSilenceTest(unittest.TestCase):
         self.assertEqual(machine.logged, ["silences: [4250, 4250, 4250]"])
 
 
+class IdentityTest(unittest.TestCase):
+    def test_an_address_tells_the_mac_it_was_made_from_alone(self) -> None:
+        held = radios.Identity(
+            mac="52:54:00:12:09:03",
+            dhcp=set(),
+            link_local={"fe80::1/64", "fe80::5054:ff:fe12:903/64"},
+        )
+        self.assertTrue(held.tells("52:54:00:12:09:03"))
+        self.assertFalse(held.tells("52:54:00:12:09:02"))
+        self.assertFalse(held.tells("50:54:00:12:09:03"))
+
+
 class LoadedLatenciesTest(unittest.TestCase):
     def setUp(self) -> None:
         patched = mock.patch.object(radios, "time")
@@ -164,6 +199,49 @@ class LoadedLatenciesTest(unittest.TestCase):
         self.assertEqual(
             failure(CONNECTED, RUNNING), f"nixos never uploaded: {CONNECTED}"
         )
+
+
+class Identities(unittest.TestCase):
+    def test_a_machine_that_asks_nothing_has_no_identifier(self) -> None:
+        for log, told in (
+            ("1310720 DHCPSOLICIT(network) 00:01:aa", ""),
+            (
+                "1310720 DHCPDISCOVER(network) 02:00",
+                "nixos asked no address by DHCPv6",
+            ),
+        ):
+            machine = mock.Mock(succeed=mock.Mock(return_value=log))
+            machine.name = "nixos"
+            said = ""
+            with self.subTest(log=log):
+                try:
+                    found = radios.identity(machine)
+                except AssertionError as error:
+                    said = str(error)
+                else:
+                    self.assertEqual(found.dhcp, {"00:01:aa"})
+                self.assertEqual(said, told)
+
+
+class NamesInClear(unittest.TestCase):
+    def test_a_name_asked_of_any_server_is_not_hidden(self) -> None:
+        for before, hidden in ((0, True), (12, False)):
+            with self.subTest(before=before):
+                self.assertEqual(
+                    radios.hides_lookups(Asking(before, seen=1)), hidden
+                )
+
+    def test_a_count_that_misses_another_server_fails(self) -> None:
+        for before in (0, 12):
+            said = ""
+            with self.subTest(before=before):
+                try:
+                    radios.hides_lookups(Asking(before, seen=0))
+                except AssertionError as error:
+                    said = str(error)
+                self.assertEqual(
+                    said, "nixos: a name asked of 10.2.0.2 is not counted"
+                )
 
 
 if __name__ == "__main__":

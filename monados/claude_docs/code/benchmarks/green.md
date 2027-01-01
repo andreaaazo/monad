@@ -16,10 +16,10 @@ Read it before you lean on a number; who changes a benchmark rewrites its row. A
 | --- | --- | --- | --- | --- | --- |
 | `audio` | a workstation | A: PipeWire alone. NixOS has `rtkit` too, with Hyprland | 136% | the sound goes before busy programs; `fast` keeps the card awake | how long a sound waits: the 0 of `fast` is the card seen open |
 | `boot` | a workstation | A: Plymouth on, which NixOS leaves off | 7% | Plymouth waits for no driver | anything of a disk, GRUB, the firmware or a server: a unit of the test asks |
-| `disks` | a workstation | B; `@vms` has no checksums, the default has | 14% | zstd, `noatime`, `+C`, `autodefrag`, Adiantum and the queue of a laptop work | that the sector, `xxhash`, the queues of a SATA SSD or no compression on `@gaming` do: lost, it stays green |
+| `disks` | a workstation | B; `@vms` has no checksums, the default has | 14% | zstd, none of it on `@gaming`, `noatime`, `+C`, `autodefrag`, Adiantum and the queue of a laptop work | that the sector, `xxhash` or the queues of a SATA SSD do (its random writes: 1.04 to 1.37 of the default): lost, it stays green |
 | `disks-server` | a server at home | one table B, the others less (`claude_docs/code/modules/disks/benchmark.md`) | 18% | the programs are compressed; no loss is past its limit | that a gain is kept; the speed on a processor with no limits |
 | `memory` | both servers without a swap disk, a workstation with one | A, clean | 27% | zram keeps alive what is killed without it; zswap spares the disk | any wait, and zstd against lz4: the data of fio shrink alike |
-| `network` | by cable a cloud machine, and a server at home but for its `clients` | C | 43% | `tcp_wmem`, `bbr`, the power save, the scans and the privacy work | that the names leave encrypted: it reads the log of the near DNS alone |
+| `network` | by cable a cloud machine, and a server at home but for its `clients` | C | 43% | `tcp_wmem`, `bbr`, the power save, the scans and the privacy work; no name leaves by port 53 | that a name asked later, or by another port, is hidden |
 | `server` | a server at home at rest | C: plain also lacks clocks, DNS over TLS and swap | 25% | no work of 0.15% of a core was added, and its memory is within the limit | the memory of a real one (`claude_docs/code/roles/server.md`) |
 
 ## What no benchmark measures
@@ -37,14 +37,13 @@ Read it before you lean on a number; who changes a benchmark rewrites its row. A
 - `--direct=1` writes through the cache on btrfs with checksums, one at a time whatever `--iodepth` says
   (`fs/btrfs/direct-io.c`, `io_uring/opdef.c`, Linux 6.18).
 - The wait of fio, `clat`, starts once the request is given: what a disk in memory does in that call is left out.
-- The first round of a layout can be a warm-up: of ours in `disks`, of ours on one NVMe and of plain's system in
-  `disks-server`. The median hides it or shows it by chance.
+- The first round of a layout can be a warm-up: of ours on one NVMe and of plain's system in `disks-server`. The median
+  hides it or shows it by chance.
 - A disk of 512-byte blocks gives the default LUKS sectors of 512; one of 4096, ours.
 
 ## What the history does not tell
 
 - A loss of speed: only a `fixed` result opens an entry, so three times slower within the limits leaves no trace (trial).
-- A red run: it is refused, and the page keeps the numbers of the last green entry.
 - A page is one run on one processor; some differences change with it, as the large write of a laptop.
 
 ## Green with no measure

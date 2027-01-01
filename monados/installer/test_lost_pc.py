@@ -20,10 +20,11 @@ ON_A_DISK = (
     "Give a Server in the Cloud a New SSH Key, or Mend One That Does Not Start"
 )
 ON_A_SERVER = "Bring the Files of a Server into Your Folder"
-SCREEN = GUIDE.with_name("program").joinpath(
-    "internal/installation/testdata/server.txt"
-)
+PROGRAM = GUIDE.with_name("program") / "internal/installation"
+SCREEN = PROGRAM / "testdata/server.txt"
 AGAIN = "Start Again on a New PC"
+ALONE = "Update a Server without Your PC"
+STICK = "If That Stick Is Lost"
 HOST = {
     "hosts/web/facter.json": "the report of the server",
     "hosts/web/host.nix": "the host of the server",
@@ -206,6 +207,10 @@ class BringTest(unittest.TestCase):
             r'"([^"]+)" of\s+installer/README\.md', SCREEN.read_text("utf-8")
         )
         self.assertEqual([ON_A_SERVER, "Copy Your Folder to a Stick"], named)
+        self.assertIn(
+            f'do "{ON_A_SERVER}" of\ninstaller/README.md',
+            (PROGRAM / "key.go").read_text("utf-8"),
+        )
         for name in named:
             self.assertIn(f"\n## {name}\n", guide)
 
@@ -291,9 +296,17 @@ class BringTest(unittest.TestCase):
         self,
     ) -> None:
         guide = GUIDE.read_text("utf-8")
-        steps = guide.split(f"\n## {AGAIN}\n")[1]
-        before, _ = steps.split("ssh <person>@<address>", 1)
-        self.assertIn("what the lost key left there goes with the", before)
+        for title, restarts in (
+            (AGAIN, "what the lost key left there goes with the"),
+            (ALONE, "restart the server as step 5"),
+            (STICK, "restart each server as step 5"),
+        ):
+            with self.subTest(title):
+                _, steps = re.split(f"\n##+ {title}\n", guide)
+                before, _ = re.split(
+                    r"ssh .*<person>@<address>", steps, maxsplit=1
+                )
+                self.assertIn(restarts, " ".join(before.split()))
 
 
 if __name__ == "__main__":

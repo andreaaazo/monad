@@ -170,8 +170,6 @@ in
             setuid = false;
           };
         everywhere = {
-          newgidmap = withOne "cap_setgid";
-          newuidmap = withOne "cap_setuid";
           sudo = ofWheel;
           sudoedit = ofWheel;
           unix_chkpwd = asRoot;
@@ -182,6 +180,8 @@ in
         server = everywhere;
         workstation = everywhere // {
           fusermount3 = asRoot;
+          newgidmap = withOne "cap_setgid";
+          newuidmap = withOne "cap_setuid";
         };
       };
   };
@@ -210,6 +210,27 @@ in
         cloud = nobody;
         server = nobody;
         workstation = nobody;
+      };
+  };
+
+  testTakesTheLastLoginAwayFromNobody = {
+    expr = onEachRole (
+      { security, systemd, ... }: {
+        console = security.pam.services.login.lastlog.enable;
+        takesItAway = systemd.services ? lastlog2-import;
+      }
+    );
+    expected =
+      let
+        left = {
+          console = false;
+          takesItAway = false;
+        };
+      in
+      {
+        cloud = left;
+        server = left;
+        workstation = left;
       };
   };
 

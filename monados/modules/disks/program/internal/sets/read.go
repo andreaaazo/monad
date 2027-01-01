@@ -8,7 +8,6 @@ package sets
 import (
 	"cmp"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"path"
@@ -414,7 +413,7 @@ func (run *returning) reading(held *part, moves chan<- string) *reading {
 func (machine *server) recorded(held job, used []string, now time.Time) *record {
 	found := &record{}
 	content := machine.value("", held.Result[1:])
-	if json.Unmarshal([]byte(content), found) != nil || !slices.Equal(found.Disks, used) ||
+	if decode([]byte(content), found) != nil || !slices.Equal(found.Disks, used) ||
 		now.Before(found.Began) {
 		return nil
 	}

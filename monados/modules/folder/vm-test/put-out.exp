@@ -4,7 +4,8 @@
 
 set timeout 200
 set password [lindex $argv 0]
-set steps [lrange $argv 1 end]
+set day [lindex $argv 1]
+set steps [lrange $argv 2 end]
 
 proc answers {question answer} {
   expect {
@@ -15,13 +16,25 @@ proc answers {question answer} {
 }
 
 spawn -noecho monad-folder put-out lap
-if {"yes" in $steps} { answers {Type yes: $} yes }
-answers {or never: $} never
+if {"yes" in $steps} { answers {Put it out\? Type yes: $} yes }
+if {"never" in $steps} {
+  answers {or never: $} never
+  answers {want it\? Type yes: $} yes
+} else {
+  answers {or never: $} $day
+  if {"back" in $steps} { answers {as 1 3-5: $} 1 }
+  answers {on again\? Type yes: $} yes
+}
 if {"update" in $steps} {
   answers {password for [^\n]*:} $password
   expect -re {Activating configuration}
   answers {password for [^\n]*:} $password
+  answers {nothing to leave it: $} yes
+  answers {Password: $} $password
+  answers {nothing to leave it: $} yes
+  answers {Password: $} $password
 }
+if {"kept" in $steps} { answers {Password: $} $password }
 expect {
   timeout { exit 1 }
   eof {}

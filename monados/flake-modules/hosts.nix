@@ -14,6 +14,8 @@
   ...
 }:
 let
+  system = lib.head config.systems;
+
   namesIn =
     folder:
     lib.optionals (builtins.pathExists folder) (
@@ -161,7 +163,7 @@ let
       };
     in
     {
-      apps.x86_64-linux = {
+      apps.${system} = {
         copy = copy.command;
         secrets = secrets.command;
       };
@@ -175,8 +177,8 @@ let
       nixosConfigurations = copy.warnOfChanges (
         secrets.warnOfStrangers nixosConfigurations
       );
-      packages.x86_64-linux = {
-        inherit (config.flake.packages.x86_64-linux) cloud;
+      packages.${system} = {
+        inherit (config.flake.packages.${system}) cloud;
         iso = imageOf [ ];
       }
       // lib.listToAttrs (
