@@ -762,6 +762,23 @@ type machines struct {
 	worse bool
 }
 
+// Builds is what nh would build: another system than the one that a flake.nix which LIES says.
+func (stand *machines) Builds(ctx context.Context, folder, host string) (string, error) {
+	made, err := stand.Makes(ctx, folder)
+	if err != nil {
+		return "", err
+	}
+	if made[host] == "" {
+		return "", judge.Wrong(host, "it is not there")
+	}
+	flake, err := os.ReadFile(filepath.Join(folder, "flake.nix"))
+	if err == nil && strings.Contains(string(flake), "LIES") {
+		made[host] += "another machine"
+	}
+
+	return made[host], nil
+}
+
 func (stand *machines) Keeps() (string, error) { return stand.kept, nil }
 
 func (stand *machines) Makes(ctx context.Context, folder string) (map[string]string, error) {
@@ -769,30 +786,17 @@ func (stand *machines) Makes(ctx context.Context, folder string) (map[string]str
 	if stand.meanwhile != nil {
 		stand.meanwhile()
 	}
-	if ctx.Err() != nil {
-		return nil, ctx.Err()
-	}
-	if stand.offline {
-		return nil, judge.ErrFetch
-	}
-	if stand.ill {
-		return nil, fmt.Errorf("bed %w: why", judge.ErrLater)
+	if err := stand.fails(ctx); err != nil {
+		return nil, err
 	}
 	hosts, err := os.ReadDir(filepath.Join(folder, "hosts"))
 	if err != nil {
 		return nil, err
 	}
 
-	flake, asks := "", ""
-	if content, flakeErr := os.ReadFile(filepath.Join(folder, "flake.nix")); flakeErr == nil {
-		_, asks, _ = strings.Cut(strings.TrimSpace(string(content)), "ASKS FOR ")
-	}
-	asks, breaks := strings.CutSuffix(asks, " OR BREAKS")
-	if _, statErr := os.Lstat(filepath.Join(folder, asks)); asks != "" && statErr == nil {
-		flake = "another machine"
-	}
-	if breaks && flake != "" {
-		return nil, judge.Wrong("the folder", "why")
+	flake, err := asked(folder)
+	if err != nil {
+		return nil, err
 	}
 
 	hosts = slices.DeleteFunc(hosts, func(host os.DirEntry) bool { return !host.IsDir() })
@@ -820,21 +824,18 @@ func (stand *machines) Makes(ctx context.Context, folder string) (map[string]str
 	return made, nil
 }
 
-// Builds is what nh would build: another system than the one that a flake.nix which LIES says.
-func (stand *machines) Builds(ctx context.Context, folder, host string) (string, error) {
-	made, err := stand.Makes(ctx, folder)
-	if err != nil {
-		return "", err
+// fails is why this Nix does not work, or nothing.
+func (stand *machines) fails(ctx context.Context) error {
+	switch {
+	case ctx.Err() != nil:
+		return ctx.Err()
+	case stand.offline:
+		return judge.ErrFetch
+	case stand.ill:
+		return fmt.Errorf("bed %w: why", judge.ErrLater)
+	default:
+		return nil
 	}
-	if made[host] == "" {
-		return "", judge.Wrong(host, "it is not there")
-	}
-	flake, err := os.ReadFile(filepath.Join(folder, "flake.nix"))
-	if err == nil && strings.Contains(string(flake), "LIES") {
-		made[host] += "another machine"
-	}
-
-	return made[host], nil
 }
 
 // switches is nh os switch: the machine keeps what the folder makes now.
@@ -950,4 +951,23 @@ func unseen(t *testing.T) *story {
 		Limits: look.Limits{Hold: 50_000, Read: 10_000}, Run: t.TempDir(),
 		State: owner.State,
 	}}
+}
+
+// asked is what a flake.nix makes of a machine which ASKS FOR a name that the folder may have, or
+// what is wrong when it BREAKS by that.
+func asked(folder string) (string, error) {
+	content, err := os.ReadFile(filepath.Join(folder, "flake.nix"))
+	_, name, asks := strings.Cut(strings.TrimSpace(string(content)), "ASKS FOR ")
+	if err != nil || !asks {
+		return "", nil //nolint:nilerr // Most folders of these tests have no flake.nix.
+	}
+	name, breaks := strings.CutSuffix(name, " OR BREAKS")
+	if _, err = os.Lstat(filepath.Join(folder, name)); err != nil {
+		return "", nil //nolint:nilerr // The name is not there.
+	}
+	if breaks {
+		return "", judge.Wrong("the folder", "why")
+	}
+
+	return "another machine", nil
 }
