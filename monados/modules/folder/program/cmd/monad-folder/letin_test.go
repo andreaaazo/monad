@@ -58,14 +58,17 @@ func TestMain(m *testing.M) {
 	}
 }
 
-// yesThen is a person who types yes, and stops the program a moment later.
-type yesThen func()
+// thenStops is a person who types a word, and stops the program a moment later.
+type thenStops struct {
+	stop func()
+	word string
+}
 
-// Read is that yes.
-func (stop yesThen) Read(into []byte) (int, error) {
-	time.AfterFunc(10*time.Millisecond, stop)
+// Read is that word.
+func (types thenStops) Read(into []byte) (int, error) {
+	time.AfterFunc(10*time.Millisecond, types.stop)
 
-	return copy(into, "yes\n"), nil
+	return copy(into, types.word+"\n"), nil
 }
 
 // entry is one let-in: a desk with a history, and what is behind its door.
@@ -322,7 +325,7 @@ func TestAStopAfterTheYesWaitsForTheChange(t *testing.T) {
 	said := presents(t, one.lap("lap"))
 	one.answers(gave(said), gave(said))
 	ctx, stop := context.WithCancel(t.Context())
-	err := one.given.enters(ctx, yesThen(stop), io.Discard)
+	err := one.given.enters(ctx, thenStops{stop, yes}, io.Discard)
 	if err == nil || err.Error() != "lap is in, but it did not hear it: leave it on, and type "+
 		"this again" {
 		t.Fatalf("it says %v", err)
