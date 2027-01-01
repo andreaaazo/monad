@@ -18,10 +18,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `firewall.nix` | nftables |
 | `clients.nix` | who gets an answer: `claude_docs/code/modules/network/clients.md` |
 | `tcp.nix` | `bbr` and the send buffer |
-| `time.nix`, `clocks.json` | chrony, its state, and its servers: `claude_docs/code/modules/network/time.md` |
+| `time.nix`, `clocks.json` | chrony, its state, and its servers: `claude_docs/code/modules/network/time.md`, and `paused.md` beside it |
 | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
 | `tests.nix` | unit tests: every opening of the firewall, the DHCP of the cable, IPv6, the DNS, the time |
-| `vm-test/` | `test:slice`: `network`, a server whose one cable moves between its cards, then a PC; `clock`, one that lost the time; `internet.nix`, the false Internet, the benchmark's too |
+| `vm-test/` | `test:slice`: `network`, a server whose one cable moves between its cards, then a PC; `clock`, one that lost the time, and two that lose an hour; `internet.nix`, the false Internet, the benchmark's too |
 
 ## How it works
 
@@ -53,11 +53,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   restart gives the same (VM test `ssh`), a new installation, card or name of it another: tell it to the router and
   `devices/<server>.json`.
 - By Wi-Fi too: iwd goes on with the MAC it cannot change (`netdev_mac_change_failed`, 3.12). In a namespace, with a
-  MAC for each network, each got its own address, the same on coming back.
+  MAC for each network, each had its own address, also coming back.
 - Not in a provider's file, whose page names the EUI-64 address.
-- Temporary addresses, new each day: `yes` where iwd is on, a PC, whose sites see them; `no` on a server, whose screen
+- Temporary addresses, new each day: `yes` where iwd is on, a PC; `no` on a server, whose screen
   and `devices/` would hold one that dies (ADR 0255). By DHCPv6 alone there is none.
-- networkd writes them on each card, forced over the `kernel` of nixpkgs: with it a card keeps what
+- networkd writes them on each card, over the `kernel` of nixpkgs, with which a card keeps what
   `net.ipv6.conf.default.use_tempaddr` held when created, 0 before `systemd-sysctl`, 2 after (trial).
 - By cable the link-local address keeps the MAC. By Wi-Fi it is `random`, another at each start; set on a
   network, the old one stays until the card goes down (trial).
@@ -162,7 +162,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- A real Wi-Fi card, an IPv6 address by Wi-Fi and the login page of a public network are not tested.
+- A real Wi-Fi card, IPv6 by it and the login page of a public network are not tested.
 - The battery `saving` gains and the latency of `fast` need a real card: the simulated one
   sleeps between packets, which a real driver may not do.
 - A PC with no `wifi`, which no role allows, is a server.
