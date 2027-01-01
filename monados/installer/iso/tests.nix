@@ -545,7 +545,7 @@ in
           "' flake init --template 'github:andreaaazo/monad/stable?dir=monados'\n"
           "' flake update --flake path:.\n"
           "' build --out-link ~/monados-iso 'path:.#iso'\n"
-          "`sudo dd if=$HOME/monados-iso/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=fsync`."
+          "`sudo dd if=$HOME/monados-iso/iso/<file>.iso of=/dev/disk/by-id/usb-<name> bs=4M conv=nocreat,fsync`."
           "`iso-<name of the host>` in place of `iso`"
           "`installer install <name of the host>`."
           "`installer enroll <name of the host>`, which"
@@ -671,6 +671,21 @@ in
         "exit"
         "rm ~/server-second"
       ];
+  };
+
+  testHoldsTheProgramsThatAskASetForItsParts = {
+    expr = {
+      btrfs =
+        lib.elem iso.pkgs.btrfs-progs
+          (import ./recovery.nix { inherit (iso) pkgs; }).environment.systemPackages;
+      lvm = iso.config.services.lvm.enable;
+      raid = iso.config.boot.swraid.enable;
+    };
+    expected = {
+      btrfs = true;
+      lvm = true;
+      raid = true;
+    };
   };
 
   testCarriesTheProgramsThatMakeAndEnrollTheKeys = {

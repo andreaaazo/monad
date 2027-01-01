@@ -9,6 +9,7 @@ import unittest
 from contextlib import redirect_stdout
 from dataclasses import replace
 from io import StringIO
+from itertools import pairwise
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -17,6 +18,7 @@ from unittest import mock
 import history
 from history import Measure, Run
 
+RESULTS = Path(__file__).resolve().parent / "results"
 SETTINGS: dict[str, Any] = {
     "saving": {"iwd": {"General": {"Address": "network"}}, "mount": ["a"]},
     "fast": {"iwd": {"General": {"Address": "network"}}, "mount": ["a"]},
@@ -44,7 +46,7 @@ def run(**measures: Measure) -> Run:
         date="2026-12-13",
         commit="5127031",
         processor="EPYC",
-        versions={"Linux": "6.18.67"},
+        versions={"Linux": "6.18.67", "machines": "a", "measures": "a"},
         settings=SETTINGS,
         results={"Network": measures},
     )
@@ -124,6 +126,114 @@ class Opening(unittest.TestCase):
         two = run(lost=wait(307, 67), copy=speed([100], [200]))
         self.assertTrue(history.opens(one, two))
         self.assertTrue(history.opens(two, one))
+
+
+class Ruling(unittest.TestCase):
+    def test_a_changed_ruler_opens_an_entry_with_no_verdict(self) -> None:
+        last = run(lost=wait(307, 67), copy=speed([100], [200]))
+        now = run(lost=wait(307, 307), copy=speed([100], [90]))
+        for tool, said in (
+            ("measures", "measures from `a` to `b`"),
+            ("machines", "machines from `a` to `b`"),
+            ("Firefox written", "Firefox written set to `b`"),
+        ):
+            with self.subTest(tool):
+                after = replace(now, versions={**last.versions, tool: "b"})
+                self.assertTrue(
+                    history.opens(last, replace(last, versions=after.versions))
+                )
+                text = "\n".join(history.entry(last, after))
+                self.assertIn(f"Ruler:\n\n- {said}\n", text)
+                self.assertIn(history.RULER_CHANGED, text)
+                self.assertNotIn("Versions:", text)
+                for verdict in ("| better |", "| worse |", "No result moved"):
+                    self.assertNotIn(verdict, text)
+
+    def test_a_changed_version_of_a_tool_opens_nothing(self) -> None:
+        last = run(lost=wait(307, 67))
+        after = replace(last, versions={**last.versions, "Linux": "6.18.68"})
+        self.assertFalse(history.opens(last, after))
+        self.assertIn(
+            "- Linux from `6.18.67` to `6.18.68`", history.entry(last, after)
+        )
+
+    def test_a_ruler_that_is_no_longer_said_is_a_changed_one(self) -> None:
+        last = run(lost=wait(307, 67))
+        silent = replace(last, versions={"Linux": "6.18.67"})
+        self.assertEqual(
+            sorted(history.ruler_changes(last, silent)),
+            ["machines no longer `a`", "measures no longer `a`"],
+        )
+
+    def test_the_old_entries_that_changed_the_ruler_give_no_verdict(
+        self,
+    ) -> None:
+        changed = {
+            "disks": ["dca72a44", "9bd17320", "31ac12d6", "4557a01f"],
+            "disks-server": ["0aa66843", "4557a01f"],
+            "network": ["dca72a44", "045cf699"],
+            "server": ["d3f26e47"],
+        }
+        for kept in RESULTS.glob("*.jsonl"):
+            with self.subTest(kept.stem):
+                entries = [
+                    entry
+                    for entry in history.entries_of(kept)
+                    if entry.date < "2027-01-01"
+                ]
+                self.assertEqual(
+                    [
+                        after.commit[:8]
+                        for before, after in pairwise(entries)
+                        if history.RULER_CHANGED in history.entry(before, after)
+                    ],
+                    changed.get(kept.stem, []),
+                )
+
+    def test_an_old_entry_says_which_program_it_wrote(self) -> None:
+        said = [
+            text
+            for before, after in pairwise(
+                history.entries_of(RESULTS / "disks.jsonl")
+            )
+            for text in history.ruler_changes(before, after)
+            if "Firefox" in text
+        ]
+        self.assertEqual(
+            said[:2],
+            [
+                "Firefox written from `162.0` to `162.0.1`",
+                "Firefox written from `162.0.1` to `162.0.2`",
+            ],
+        )
+
+    def test_a_run_from_before_the_ruler_is_compared_by_the_old_one(
+        self,
+    ) -> None:
+        old = replace(
+            run(lost=wait(307, 67)), versions={}, commit="d3f26e472cdc"
+        )
+        with TemporaryDirectory() as folder:
+            kept, page = Path(folder) / "server.jsonl", Path(folder) / "page"
+            kept.write_text(history.written(old))
+            waiting = replace(old, commit="427d62cdda15")
+            history.add(kept, page, "", waiting)
+            self.assertEqual(kept.read_text(), history.written(old))
+            moved = replace(waiting, results=run(lost=wait(307, 307)).results)
+            worse = history.add(kept, page, "", moved)
+            self.assertEqual(
+                kept.read_text(), history.written(old) + history.written(moved)
+            )
+        self.assertEqual(len(worse), 1)
+
+    def test_the_first_entry_that_says_its_ruler_ends_the_old_one(self) -> None:
+        with TemporaryDirectory() as folder:
+            kept = Path(folder) / "server.jsonl"
+            old = replace(run(), versions={}, commit="d3f26e472cdc")
+            kept.write_text(history.written(old) + history.written(run()))
+            first, second = history.entries_of(kept)
+        self.assertEqual(first.versions, {"measures": "d3f26e472cdc"})
+        self.assertEqual(second.versions, run().versions)
 
 
 class Describing(unittest.TestCase):
@@ -239,6 +349,29 @@ class Recording(unittest.TestCase):
         history.record(self.directory, "wifi", "# Page\n", result)
         return (self.directory / "wifi.md").read_text()
 
+    def test_the_page_says_first_when_where_and_on_what_it_was_measured(
+        self,
+    ) -> None:
+        self.assertTrue(
+            self.record(run()).startswith(
+                "# Page\n\nMeasured on 2026-12-13, at `5127031`, on `EPYC`.\n"
+            )
+        )
+
+    def test_a_run_that_does_not_say_its_ruler_is_refused(self) -> None:
+        for known, missed in (
+            ({"measures": "a"}, "machines"),
+            ({"Linux": "6.18.67"}, "machines and measures"),
+        ):
+            with self.subTest(missed):
+                said = ""
+                try:
+                    self.record(replace(run(), versions=known))
+                except KeyError as error:
+                    said = str(error)
+                self.assertIn(f"the versions of wifi miss {missed}", said)
+        self.assertEqual(self.kept.read_text(), "")
+
     def test_a_repeated_run_keeps_one_entry(self) -> None:
         self.record(run(lost=wait(307, 67)))
         first = self.kept.read_text()
@@ -325,8 +458,28 @@ class Adding(unittest.TestCase):
         self.assertEqual(self.add(97), [67, 37, 97])
         self.assertEqual(self.page.read_text().count("### 2026-12-13"), 3)
         self.assertTrue(
-            self.page.read_text().startswith("# Page\n\n## History")
+            self.page.read_text().startswith(
+                "# Page\n\nMeasured on 2026-12-13, at `5127031`, on `EPYC`."
+                "\n\n## History"
+            )
         )
+
+    def test_a_page_with_another_introduction_is_read(self) -> None:
+        self.main_has(67)
+        with mock.patch.object(history, "INTRODUCTION", "## History\n\nOld.\n"):
+            self.add(97)
+        self.assertIn("## History\n\nOld.", self.page.read_text())
+        arguments = [
+            "history.py",
+            str(self.kept),
+            str(self.page),
+            str(self.module / "measured/wifi.run.json"),
+            str(self.page),
+        ]
+        with mock.patch.object(sys, "argv", arguments):
+            history.main()
+        self.assertNotIn("Old.", self.page.read_text())
+        self.assertEqual(self.page.read_text().count("## History"), 1)
 
     def test_a_run_like_the_last_entry_of_main_opens_nothing(self) -> None:
         self.main_has(67, 37)

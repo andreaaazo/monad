@@ -190,8 +190,10 @@ in
       lib.all (program: lib.hasInfix "-${program}-" packages.cloud-server.text)
         [
           "age"
+          "btrfs-progs"
           "cryptsetup"
           "gnupg"
+          "mdadm"
           "mkpasswd"
           "sbctl"
         ];

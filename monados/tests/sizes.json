@@ -49,6 +49,7 @@
   "workstation": {
     "mebibytes": 3309,
     "packages": {
+      "age": 23,
       "binutils": 36,
       "boost": 16,
       "coreutils-full": 13,
