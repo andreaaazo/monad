@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/question"
 )
@@ -95,7 +96,7 @@ func TestStopsWhileALookWorks(t *testing.T) {
 
 	state := t.TempDir()
 	asks(t, state, one("x"))
-	release, err := place.Hold(filepath.Join(state, heldFile))
+	release, err := place.Hold(filepath.Join(state, history.Held))
 	if err != nil {
 		t.Fatal(err)
 	}
