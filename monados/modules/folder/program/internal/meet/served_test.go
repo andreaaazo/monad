@@ -28,6 +28,7 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
@@ -48,8 +49,8 @@ type carries struct {
 func (one *carries) beside(first *carrier) *carrier {
 	one.tb.Helper()
 
-	place := netip.MustParseAddrPort(first.at)
-	next := netip.AddrPortFrom(place.Addr().Next(), place.Port())
+	where := netip.MustParseAddrPort(first.at)
+	next := netip.AddrPortFrom(where.Addr().Next(), where.Port())
 	other := &carrier{Device: trial.New(one.tb), at: next.String(), tb: one.tb}
 	other.does = "internal-sftp -d " + other.Folder
 	other.opens(one.device.Key)
@@ -232,6 +233,21 @@ func (one *carries) sealsFor(other *carries, what string) string {
 
 	return output(one.tb, exec.CommandContext(one.tb.Context(),
 		"age", "--encrypt", "--recipient", other.public(), pack))
+}
+
+// shuts are those that another device put out, and that the folder still has here.
+func (one *carries) shuts(names ...string) {
+	one.tb.Helper()
+
+	shuts := make(place.Shut)
+	for _, name := range names {
+		shuts[name] = &place.Out{
+			By: map[string]string{r2d2: ""}, File: one.device.Read(device.Place(name)),
+		}
+	}
+	if err := shuts.Keep(one.device.State); err != nil {
+		one.tb.Fatal(err)
+	}
 }
 
 // took is this device with the last change of another one.
