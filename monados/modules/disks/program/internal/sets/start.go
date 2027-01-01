@@ -18,6 +18,7 @@ import (
 )
 
 const (
+	also  = ", and "
 	anew  = "sudo systemctl restart monad-disks-return.service"
 	alone = "it is for this time alone: the next start goes back to the other disks, and may " +
 		"call this one newer"
@@ -292,7 +293,16 @@ func (machine *server) restart(own string) string {
 }
 
 func (machine *server) until(own string) string {
-	waits := []string(nil)
+	waits := machine.waits(own)
+	if waits == nil {
+		return ""
+	}
+
+	return ", but only once " + strings.Join(waits, also)
+}
+
+func (machine *server) waits(own string) []string {
+	var waits []string
 	silent := slices.DeleteFunc(slices.Sorted(maps.Keys(machine.silent)), func(device string) bool {
 		return device == own
 	})
@@ -306,11 +316,8 @@ func (machine *server) until(own string) string {
 		waits = append(waits, strings.Join(silent, joint)+
 			" gives an answer again: until then it does not end")
 	}
-	if waits == nil {
-		return ""
-	}
 
-	return ", but only once " + strings.Join(waits, ", and ")
+	return waits
 }
 
 func (machine *server) parted(set *declared, held *member) parting {

@@ -4,7 +4,7 @@
 
 { lib, ... }: {
   options.monad.network = {
-    enable = lib.mkEnableOption "the network: wired and Wi-Fi, addresses from DHCP, IPv6 ones for the Internet made without the MAC but in the cloud, and temporary ones too where the Wi-Fi is on, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall that opens no port but those that another slice asks for, and lets no ICMP redirect in or out";
+    enable = lib.mkEnableOption "the network: wired and Wi-Fi, addresses from DHCP, IPv6 ones for the Internet made without the MAC but in the cloud, and temporary ones too where the Wi-Fi is on, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall that opens no port but those that another slice asks for, and lets no ICMP redirect in or out; without `systemd-machined`, the registry of containers and virtual machines";
     clients = lib.mkOption {
       type = lib.types.enum [
         "anywhere"

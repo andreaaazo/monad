@@ -52,6 +52,7 @@ ON_VIRTIO = tuple(
 COMES_UP = dt.timedelta(minutes=3)
 CONFIG = r"\n +((?:Host|IdentityFile) [^\n]*)"
 COPIED = 100
+DATUM = "a-datum-of-the-owner"
 DOOR = 2222
 ENDS = {
     "last-lba: 83886046": "last-lba: 94371806",
@@ -66,6 +67,14 @@ FALSE_LEASES = (
 FALSE_LOG = "/run/false.log"
 FALSE_PID = "/run/false.pid"
 INSTALLED = dt.timedelta(minutes=30)
+KEYS = (
+    "/KEK.key:",
+    "/PK.key:",
+    "/age.txt:",
+    "/db.key:",
+    "/private-keys-v1.d/",
+    "/ssh_host_ed25519_key:",
+)
 LEFT = 1024 << 10
 LOCK = "/run/monados-cloud/lock"
 MAKES = 2
@@ -82,6 +91,14 @@ NEWER = "typed-after-the-loss"
 NONE_LEAVES = rf"{DEVICE}\s*Keys that enter no more:\s+none"
 OWNER = "/home/owner"
 RELEASE = "github:andreaaazo/monad/stable?dir=monados"
+SEAL = [
+    ("Flags", "(no flags)"),
+    ("cipher", "aes-xts-plain64"),
+    ("sector", "4096 [bytes]"),
+    ("Key", "512 bits"),
+    ("PBKDF", "argon2id"),
+]
+SEALED = r"^\s*(Flags|cipher|sector|Key|PBKDF):\s+(.+)$"
 SERVER = "52:54:00:12:01:02"
 SHOWN = "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub"
 SILENT = dt.timedelta(seconds=45)
@@ -375,6 +392,9 @@ def check_server(
         f"{sudo}cryptsetup luksDump /dev/disk/by-partlabel/monad-part2"
     )
     differ(len(re.findall(r"^  \d+: luks2$", dumped, re.MULTILINE)), 1)
+    differ(re.findall(SEALED, dumped, re.MULTILINE), SEAL)
+    copies = run("cd /sys/fs/btrfs/*/allocation/metadata && echo */")
+    differ(copies.strip(), "dup/")
     run(f"{sudo}grep --quiet step /persist/installer.log")
     run(holds_none(f"{sudo}grep", secrets, "/persist/installer.log"))
     run(f"! {sudo}test -e /root/ran-by-the-panel")
@@ -404,6 +424,21 @@ def search(images: list[Path], secrets: tuple[str, ...]) -> None:
             check=False,
         )
         differ((image.name, found.returncode), (image.name, 1))
+
+
+def keep_sealed(pc: QemuMachine, address: str) -> tuple[str, ...]:
+    as_root(pc, address, f'sh -c "echo {DATUM} >/persist/fast/datum && sync"')
+    held = as_root(
+        pc,
+        address,
+        "grep --recursive --text --only-matching --extended-regexp"
+        ' --include="*.key" --include=age.txt --include=ssh_host_ed25519_key'
+        ' "[[:alnum:]+/=-]{60,}" /persist/keys',
+    )
+    tells(held, *KEYS)
+    lines = (line.partition(":") for line in held.splitlines())
+    last = {file: word for file, _, word in lines}
+    return DATUM, *last.values()
 
 
 def give_tools(pc: QemuMachine, address: str, tools: str) -> None:
@@ -543,6 +578,7 @@ def read_steps(readme: str, title: str, address: str) -> list[str]:
         "<host>": "web",
         "<new key>": FOUND,
         "<person>": "alice",
+        "<version>": "VERSION",
     }
     return written(readme, title, words)
 
@@ -599,7 +635,7 @@ def take_the_files(pc: QemuMachine, takes: str) -> None:
 def lose_the_key(
     rescued: QemuMachine, pc: QemuMachine, by_hand: list[str], paper: str
 ) -> None:
-    opens, mounts, shows, takes, closes = by_hand
+    opens, mounts, shows, names, takes, closes = by_hand
     rescued.succeed(
         f"echo -n {paper.replace(' ', '')} | {opens}",
         mounts,
@@ -607,7 +643,8 @@ def lose_the_key(
         "test -d /mnt/@fast",
         shows,
     )
-    take_the_files(pc, takes)
+    version = rescued.succeed(names).strip()
+    take_the_files(pc, takes.replace("VERSION", version))
     rescued.succeed(closes)
     found = " ".join(pc.succeed(f"cat {FOUND}.pub").split()[:2])
     person = f"{FOLDER}/people/alice/person.nix"
@@ -730,6 +767,7 @@ def from_the_pc(
         enter(pc, enters)
         pc.succeed(f"{tries} true </dev/null")
         check_server(pc, address, secrets)
+        secrets = (*secrets, *keep_sealed(pc, address))
         pc.succeed(holds_none("grep", secrets, "/nix/.rw-store", "/run"))
         change_folder(pc, paths["repository"], paths["steps"], address)
         give_tools(pc, address, paths["tools"])

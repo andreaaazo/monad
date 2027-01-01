@@ -40,6 +40,13 @@ It speaks on the output that is a terminal, when one is.
 - The tests in virtual machines type on a console or on a pseudo-terminal, as a person does; what reads the output through a pipe
   wraps the command in `script` (`refuse_lock`).
 
+## When who reads the output goes
+
+- Ctrl+C in `installer repair | tee log` ends `tee` too, and Go ends a program at a line that nobody reads (SIGPIPE): it left the
+  disks open and the agent of the keys running, with no last word. `outliveWhoReadsIt` makes that line an error as any other: the step
+  stops, the disks close, and the words go to stderr.
+- `cloud` has it not: at a lost line it ends, or it would go on unseen in `ssh -t`.
+
 ## Open points
 
 - The stick pulled while `closeFrom` (`internal/installation/installed.go`) closes the disks goes unnamed: it never asks

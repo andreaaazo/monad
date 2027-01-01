@@ -1102,7 +1102,7 @@ true
 
 
 
-Whether to enable the part of a server in keeping the folder of its owner alike on their devices: each leaves there its own copy, sealed for the others, and takes theirs, so two PCs that are never on together stay alike, and a copy is away from home\. The server cannot read a copy, nor make one\. Who has a key of ` monad.folder.signers `, or of ` monad.ssh.keys `, enters the account ` monad-folder ` by SFTP, on the port of ` monad.ssh `, and can only read, write and delete there: no shell, no other folder, no way on to another machine\. A device that was stolen can delete the copies, or fill the disk, until this server is updated without its key; the others leave theirs again\. The command ` monad-files `, typed over SSH, gives the files that this server adds to the folder: those of its host, and where it is\.
+Whether to enable the part of a server in keeping the folder of its owner alike on their devices: each leaves there its own copy, sealed for the others, and takes theirs, so two PCs that are never on together stay alike, and a copy is away from home\. The server cannot read a copy, nor make one\. Who has a key of ` monad.folder.signers `, or of ` monad.ssh.keys `, enters the account ` monad-folder ` by SFTP, on the port of ` monad.ssh `, and can only read, write and delete there: no shell, no other folder, no way on to another machine\. A device that was stolen can delete the copies, or fill the disk, until ` sudo monad-folder put-out ` shuts that account and updates this server without its key; the others leave theirs again\. The command ` monad-files `, typed over SSH, gives what this server alone knows: where it is, and the public half of its key\.
 
 
 
@@ -2346,7 +2346,7 @@ null
 
 
 
-Whether to enable the network: wired and Wi-Fi, addresses from DHCP, IPv6 ones for the Internet made without the MAC but in the cloud, and temporary ones too where the Wi-Fi is on, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall that opens no port but those that another slice asks for, and lets no ICMP redirect in or out\.
+Whether to enable the network: wired and Wi-Fi, addresses from DHCP, IPv6 ones for the Internet made without the MAC but in the cloud, and temporary ones too where the Wi-Fi is on, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall that opens no port but those that another slice asks for, and lets no ICMP redirect in or out; without ` systemd-machined `, the registry of containers and virtual machines\.
 
 
 
