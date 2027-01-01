@@ -31,8 +31,8 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   (`claude_docs/topics/release.md`); monadOS Compare, Labels, Renovate and Settings, in their parts.
 - Their map is in "How CI Works" of `../CONTRIBUTING.md`, drawn by `../tools/maps/`.
 - CI runs the tasks of the root `task verify` in six jobs: Checks, Commits, Lockfiles
-  and each Test. Commits has the whole history, so it also runs `history:check` against the commit
-  before (ADR 0073); and `task lint:title` (ADR 0184).
+  and each Test. Commits has the whole history, so it runs `history:check` and `steps:words` against the commit
+  before (ADRs 0073, 0271), and `lint:title` (ADR 0184).
 - An edit of a pull request runs CI again and lints its title; a `Gate` skipped there
   would cover a red
   (`claude_docs/reports/devops/2026-12-27-an-edit-of-a-pull-request-runs-all-of-ci-again.md`).
@@ -104,7 +104,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   access; a key for each job, since `main` still writes every key; no cache, 50 seconds
   more a job.
 - The pinned `actions/cache` does not read the mode: GitHub always refuses it, and it logs
-  one warning, `Failed to restore: ... cache read denied`, then goes on.
+  `Failed to restore: ... cache read denied`, then goes on.
 
 ## Which job holds which key
 
@@ -115,7 +115,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 | each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs, their logs, and `issues: write` |
 | Label the pull requests (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write` |
 | Propose the result (monadOS Benchmarks) | the token of `monad-bench`: contents and pull requests |
-| Renovate | the token of `monad-deps`, workflows write among its permissions |
+| Renovate | the token of `monad-deps`, workflows write among its permissions; the `GITHUB_TOKEN`, read only |
 | Compare (Settings) | the token of `monad-settings`, which only reads |
 | Publish (monadOS Release) | the token of `monad-release`: contents write |
 | Take the token (monadOS Release Token) | the same, which the action revokes when the job ends |
