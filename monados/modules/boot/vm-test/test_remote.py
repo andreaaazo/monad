@@ -12,33 +12,61 @@ sys.path.append(str(Path(__file__).resolve().parents[3] / "tests"))
 
 import remote
 
-GUIDE = Path(__file__).resolve().parents[3] / "installer/README.md"
+MODULE = Path(__file__).resolve().parents[3]
+SERVER = "alice@192.0.2.1"
+FILES = "flake.lock hosts people"
+BUILDS = f"--hostname monados --build-host {SERVER} --target-host {SERVER}"
+FEATURES = "extra-experimental-features = nix-command flakes"
+PRINTS = "age-keygen -y /persist/keys/age.txt"
+SENDS = f"ssh {SERVER} tar --create --mode=u+w --directory=/etc/monad {FILES}"
+TAKES = f"tar --extract --backup=numbered --exclude=person.nix {FILES}"
 
 
-class StartingAgain(unittest.TestCase):
+class Typing(unittest.TestCase):
+    def setUp(self) -> None:
+        self.machine = mock.Mock()
+        self.machine.wait_until_succeeds.return_value = "192.0.2.1\n"
+
     def test_a_new_pc_types_no_step_that_its_machine_cannot_do(self) -> None:
-        machine = mock.Mock()
-        machine.wait_until_succeeds.return_value = "192.0.2.1\n"
-        given = SimpleNamespace(guide=str(GUIDE))
-        steps = remote.after_the_folder(machine, given)
+        guide = str(MODULE / "installer/README.md")
+        given = SimpleNamespace(guide=guide)
+        steps = remote.after_the_folder(self.machine, given)
         whole = remote.read_guide(
-            given.guide, machine, "Start Again on a New PC"
+            guide, self.machine, "Start Again on a New PC"
         )
         self.assertEqual(
             [step.split()[0] for step in whole if step not in steps],
             ["mkdir", "nix", "nix", "rm", "git"],
         )
         self.assertEqual(
-            [" ".join(step.split()[:4]) for step in steps],
+            steps,
             [
-                "install -m 600 /srv/stick/server-second",
+                "install -m 600 /srv/stick/server-second ~/server-second",
                 "ssh-add ~/server-second",
                 "ssh-keygen -t ed25519",
-                "ssh alice@192.0.2.1 stat --format=%y",
-                "ssh alice@192.0.2.1 tar --create",
-                "ssh alice@192.0.2.1 cat /etc/monad/people/alice/person.nix",
-                "sudo nix shell nixpkgs#age",
-                "ssh-add -d ~/server-second; rm",
+                f"ssh {SERVER} stat --format=%y /nix/var/nix/profiles/system",
+                f"{SENDS} | {TAKES}",
+                f"ssh {SERVER} cat /etc/monad/people/alice/person.nix",
+                f"sudo nix shell nixpkgs#age --command {PRINTS}",
+                "ssh-add -d ~/server-second; rm ~/server-second",
+            ],
+        )
+
+    def test_a_pc_updates_a_server_by_steps_that_its_machine_can_do(
+        self,
+    ) -> None:
+        self.assertEqual(
+            remote.read(str(MODULE / "README.md"), self.machine),
+            [
+                "cd /home/owner/machines",
+                f"export NIX_CONFIG='{FEATURES}'",
+                "nix shell 'path:.#nixosConfigurations.monados.pkgs.nh'",
+                f"nh os test --update path:. {BUILDS}",
+                f"nh os switch path:. {BUILDS}",
+                f"ssh {SERVER}",
+                "sudo systemctl reboot",
+                f"ssh {SERVER}",
+                "sudo monad-boot confirm VERSION",
             ],
         )
 
