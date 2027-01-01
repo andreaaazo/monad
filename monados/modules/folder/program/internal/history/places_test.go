@@ -89,9 +89,11 @@ func TestTwoAnswersThatWhoIsOutJoinedBothStay(t *testing.T) {
 
 	from := meets(t, map[string]string{"k": "k\n"})
 	asFile := map[string]string{"hosts": "one\n"}
-	asFolder := map[string]string{"hosts/a": "a\n", "hosts~folder": "of the owner\n"}
+	asFolder := map[string]string{"hosts/a": "a\n"}
 	file, folder := from.makes(asFile), from.makes(asFolder)
 	one, other := from.makes(asFile, file, folder), from.makes(asFolder, folder, file)
+	asFolder["hosts~folder"] = "of the owner\n"
+	other = from.makes(asFolder, other)
 	for _, tree := range []map[string]string{asFile, asFolder} {
 		void := from.makes(tree, one, other)
 		later := maps.Clone(tree)
