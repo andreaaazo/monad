@@ -22,9 +22,20 @@ How disko makes the layout of `claude_docs/code/modules/disks/server.md`.
   was cut halfway: a member with integrity's signature and no md superblock. An array whose
   members hold one is assembled, since disko would create it over them.
 - `--assume-clean`: the format wipes each member.
+- disko's script brings two things that do nothing here, so a workaround, `script.nix`: disko's own `_scripts`, for
+  every role, with other packages:
+  - the wrapper of nixpkgs' `writers/scripts.nix` brings gcc, 285 MiB on the ISO (measured), for arguments that
+    disko never gives: it takes the shell one;
+  - ZFS brings Python, 155 MiB in the memory of a cloud server (measured): our systems lack its module, so `zpool`
+    fails, and `wipefs` erases its labels (trial: a whole disk, in the cloud).
+  A unit test is red once disko asks for one of them no more: then take it out.
 
 ## Open points
 
+- Python back in the script by another name, as `zfs_2_3`: no test sees it until one limits all that a cloud server
+  holds in memory. A compiler: `test:iso`.
+- No test formats a disk that was in ZFS, since only its `ztest` writes true labels; one on a partition was only read, in
+  `disk-deactivate.jq`.
 - A `size` of the partner too small stops the format after the wipe (trial). With a system disk
   dead, `mount` from an ISO stops.
 - After an ISO restart `format` stops, but `mount` puts wrong keys in
