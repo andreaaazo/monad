@@ -35,6 +35,7 @@ that day.
 | 35 | `/perf-analizza`, "Phase 3": the five largest packages | performance 2027-01-01 what the workstation ships (#664): 493 MiB of LLVM and Mesa | performance 2027-01-01 what was chosen, 1: files of GRUB and GnuPG that no server uses |
 | 37 | the same, the kind of machine: a fact that more share | #636: many settings compared on a workstation alone | #668: a lock given to root on servers, not on the workstation |
 | 39 | the checklist, "Security": two readers of a file | study 2027-01-01 base, R3 (#693): Nix reads a device by its text, the program as JSON | incident 2026-12-31 the ISO with someone new, 1: the test read the mark by its text, Nix as Nix |
+| 41 | the checklist, "Dependencies and cost", the line on what a machine builds for itself: a package taken away | #755: #664 took away the one package that held, on the ISO, the tool that builds the list of programs of a workstation: none could be installed with no network | `8d628b475`, on the branch that makes the servers lighter: the ISO held `cpio`, which packs the start of each server, by the workstation alone |
 
 Two cases to seed for `/revisiona eval`:
 

@@ -15,6 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   measured those before: a line goes in once its fault came back in two works, read at their source.
 - 24 have two cases: 23 are written, and one is a case to seed. Two with one case are written by the manager's word, so 25 lines
   in 22 places. Two were said already, one is dropped, 11 wait.
+- A 41st came after the critique, with two cases, and lengthens a line of the checklist: who takes a package away.
 - Each line with its cases, and each that waits: `source/2027-01-01-more-lines-whose-fault-came-back/lines.md`.
 
 ## How a line was judged
@@ -41,12 +42,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | File | Words before | Words after |
 | --- | --- | --- |
-| the checklist | 2998 | 3485 |
+| the checklist | 2998 | 3513 |
 | `/implementa` | 1822 | 1901 |
 | `/progetta` | 2644 | 2699 |
 | `/perf-analizza` | 3151 | 3191 |
 
-- No file has a budget of words for these. The checklist is at 298 lines, under the 300 of a doc.
+- No file has a budget of words for these. The checklist is at 299 lines, the most of a doc.
 
 ## What is not proved
 

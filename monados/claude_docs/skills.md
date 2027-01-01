@@ -109,7 +109,7 @@ When the run stops on "not ready", the next step is what unblocks it.
 | `/consegna` | 6 | 1 | 0 | 2026-12-31: 90 of 284 pull requests spoke of an "owner"; a line |
 | all, by the length of what they write | 1 | 0 | 0 | 2026-12-19: reports averaged 4200 words: "Limits" of `claude_docs/README.md` |
 | `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
-| `/implementa` | 1 | 49 | 0 | 2027-01-01: #685, red in tests that read the tree; a line |
+| `/implementa` | 1 | 51 | 0 | 2027-01-01: #713 refused each server at home, as its stand-in for Nix gave back its input; cured |
 | `/sre-indaga` | 0 | 1 | 0 | 2026-12-30: its cure broke three tests; tested |
 | `/progetta` | 0 | 3 | 0 | 2027-01-01: ADR 0226 refused what the read already made safe; a line |
 | `/devops-analizza` | 1 | 1 | 0 | 2026-12-26: Checks measured in minutes, not memory; a limit, no line |

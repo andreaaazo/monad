@@ -242,7 +242,8 @@ from one release to the next.
   costs, and whether a cached artifact exists.
 - A file or a check that a machine builds for itself names the programs that make it, and
   each place that builds it without a network holds them all: read every one, not only the
-  first that fails.
+  first that fails. A change that takes a package away reads them again, since it may be all
+  that held one there, and is green on the test that builds there.
 - What ships grows with each dependency added: name what it pulls in.
 - A change that relies on how a dependency behaves today holds after the update of it
   that the project already waits for (an open pull request named in its docs or its
