@@ -68,8 +68,7 @@ func TestNothingGoesWhileADeviceGives(t *testing.T) {
 }
 
 // TestTheHalfOfAVisitTakesNoRoom is what came of a large one that was cut in the middle: the next
-// one
-// takes it away before it asks for room.
+// one takes it away before it asks for room.
 func TestTheHalfOfAVisitTakesNoRoom(t *testing.T) {
 	t.Parallel()
 
@@ -81,10 +80,8 @@ func TestTheHalfOfAVisitTakesNoRoom(t *testing.T) {
 		t.Fatal(err)
 	}
 	asked := gives(t.Context(), kept)
-	if _, err := os.Stat(
-		half,
-	); errors.Is(asked, history.ErrFull) ||
-		!errors.Is(err, fs.ErrNotExist) {
+	_, err := os.Stat(half)
+	if errors.Is(asked, history.ErrFull) || !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("the next visit is told %v, and of the half: %v", asked, err)
 	}
 }
