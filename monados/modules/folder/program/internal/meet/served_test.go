@@ -129,6 +129,11 @@ func (one *carries) later(passed time.Duration) {
 	one.keeps(file, ago(last, passed))
 }
 
+// leaves is a disk with that many bytes left.
+func (one *carries) leaves(bytes int64) {
+	one.by.Free = func(string) (int64, error) { return bytes, nil }
+}
+
 // leavesAhead leaves on the server what this device gives, sealed for desk under a note of
 // that much later.
 func (one *carries) leavesAhead(ahead time.Duration) {
@@ -187,6 +192,15 @@ func (one *carries) says() []string {
 	return texts
 }
 
+// saysOnly is all that the owner reads of the servers.
+func (one *carries) saysOnly(when string, wanted ...string) {
+	one.tb.Helper()
+
+	if said := one.says(); !slices.Equal(said, wanted) {
+		one.tb.Errorf("%s it says %q, not %q", when, said, wanted)
+	}
+}
+
 // sealsFor is a file that this device makes by hand for another one: a pack as it should
 // be, noise, the history without a note, or a small one that opens to 300 MiB.
 func (one *carries) sealsFor(other *carries, what string) string {
@@ -218,6 +232,15 @@ func (one *carries) sealsFor(other *carries, what string) string {
 
 	return output(one.tb, exec.CommandContext(one.tb.Context(),
 		"age", "--encrypt", "--recipient", other.public(), pack))
+}
+
+// took is this device with the last change of another one.
+func (one *carries) took(other *carries, when string) {
+	one.tb.Helper()
+
+	if tip := one.has(other.part.Name); tip != other.gives() {
+		one.tb.Errorf("%s it has %q of %s", when, tip, other.part.Name)
+	}
 }
 
 // carrier is a server: a folder behind an sshd, with a door that the others know.
@@ -273,6 +296,15 @@ func (server *carrier) hears(comes net.Conn) error {
 	hear.Stdin, hear.Stdout = file, file
 
 	return errors.Join(hear.Run(), file.Close(), comes.Close())
+}
+
+// lets is who may read a file that is there.
+func (server *carrier) lets(name string, mode os.FileMode) {
+	server.tb.Helper()
+
+	if err := os.Chmod(filepath.Join(server.Folder, name), mode); err != nil {
+		server.tb.Fatal(err)
+	}
 }
 
 func (server *carrier) names() []string {
@@ -388,6 +420,7 @@ func served(t *testing.T, names ...string) (map[string]*carries, *carrier) {
 				Account: person(t),
 				Port:    int(netip.MustParseAddrPort(there.at).Port()),
 			},
+			Free:    func(string) (int64, error) { return 8 * mebi, nil },
 			Largest: 2 * mebi,
 			Meet:    one.Meet,
 			Way:     func(_ context.Context, to string) bool { return to == address },
@@ -410,6 +443,47 @@ func served(t *testing.T, names ...string) (map[string]*carries, *carrier) {
 	t.Cleanup(there.closes)
 
 	return pcs, there
+}
+
+// endsAt is a round that ends once a file is there, which it takes away: by a stop, or for want
+// of time.
+func endsAt(t *testing.T, file string, why error) context.Context {
+	t.Helper()
+
+	ends := &ending{Context: t.Context(), done: make(chan struct{}), why: why}
+	go func() {
+		for t.Context().Err() == nil {
+			if os.Remove(file) == nil {
+				close(ends.done)
+
+				return
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+	}()
+
+	return ends
+}
+
+// ending is a context that ends for a reason of its own.
+type ending struct {
+	context.Context //nolint:containedctx // It is one.
+
+	done chan struct{}
+	why  error
+}
+
+// Done is closed at its end.
+func (ends *ending) Done() <-chan struct{} { return ends.done }
+
+// Err is why it ended.
+func (ends *ending) Err() error {
+	select {
+	case <-ends.done:
+		return ends.why
+	default:
+		return nil
+	}
 }
 
 // serves becomes the sshd of a server, as its settings make it, with no root to change.
