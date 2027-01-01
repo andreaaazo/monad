@@ -57,6 +57,7 @@ func TestMendCloudAsksNoQuestionOfTheHostAndErasesNothing(t *testing.T) {
 		"\n  identity of trial: " + identity + "\n", "Run: ssh alice@" + serverAddress + "\n",
 		"leave the menu that it shows\n   first. When it asks",
 		"3. Keep this folder, with what you changed", "from an older copy of it lets a lost key in",
+		"4. Copy it again to the stick", "delete the older copies there", toTheStick,
 	} {
 		if said := human.said[len(human.said)-1]; !strings.Contains(said, told) {
 			t.Errorf("MendCloud() does not end with %q:\n%s", told, said)
