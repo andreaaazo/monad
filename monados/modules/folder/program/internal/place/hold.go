@@ -17,6 +17,27 @@ const (
 	ours = 0o600
 )
 
+// ErrHeld says that another program holds the file.
+var ErrHeld = errors.New("another program holds it")
+
+// Alone keeps every other program that asks for the same out until the release, or the end of
+// this one. It does not wait: one that is there already is ErrHeld.
+func Alone(file string) (release func() error, err error) {
+	held, err := os.OpenFile(file, os.O_CREATE|os.O_RDWR, ours)
+	if err != nil {
+		return nil, err //nolint:wrapcheck // It names the file.
+	}
+	err = syscall.Flock(int(held.Fd()), syscall.LOCK_EX|syscall.LOCK_NB)
+	if errors.Is(err, syscall.EWOULDBLOCK) {
+		err = ErrHeld
+	}
+	if err != nil {
+		return nil, errors.Join(err, held.Close())
+	}
+
+	return held.Close, nil
+}
+
 // Hold waits until no other program of the folder works, then keeps the others waiting
 // until the end of this one, or the release.
 func Hold(file string) (release func() error, err error) {

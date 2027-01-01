@@ -52,6 +52,7 @@ func TestInstallCloudGoesFromTheQuestionsToTheRestart(t *testing.T) {
 		"nix build", "nix build", "server give /format", "server begin",
 		"cat /run/monados-cloud/hosts/trial/key.pub",
 		"ssh-keygen -l -f /mnt/persist/keys/ssh_host_ed25519_key",
+		"ssh-keygen -y -f /mnt/persist/keys/ssh_host_ed25519_key",
 		"server fill /system", "server finish", "server leave",
 	})
 	if server.order.Host != "trial" || server.order.System != "/system" ||
@@ -60,6 +61,15 @@ func TestInstallCloudGoesFromTheQuestionsToTheRestart(t *testing.T) {
 	}
 	if public := read(t, filepath.Join(paths.Working, hostKey)); public != publicKey {
 		t.Errorf("the folder gets the public key %q", public)
+	}
+	if carrier := read(t, filepath.Join(paths.Working, "devices", "trial.json")); carrier !=
+		`{
+  "address": "`+serverAddress+`",
+  "identity": "ssh-ed25519 AAAA",
+  "version": 1
+}
+` {
+		t.Errorf("the devices find the server by %s", carrier)
 	}
 	for _, told := range []string{
 		"\nDone. trial is installed, and restarts now.", "kept there, in /persist/installer.log.",
@@ -180,6 +190,7 @@ func installing(
 
 	fake.answers["cat"] = publicKey
 	fake.answers["ssh-keygen -l"] = "256 " + identity + " no comment (ED25519)\n"
+	fake.answers["ssh-keygen -y"] = "ssh-ed25519 AAAA\n"
 	server := &there{fake: fake, fails: fails}
 
 	return server, clouds(fake, human, paths).InstallCloud(

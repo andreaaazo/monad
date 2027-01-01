@@ -85,10 +85,19 @@ func TestMakesTheTunnelOnceAndWhole(t *testing.T) {
 		!strings.HasSuffix(said(), "\nip link delete dev monad-folder\n") {
 		t.Fatalf("half a tunnel stays: %v, after\n%s", err, said())
 	}
-	before := said()
 	trial.Fill(t, folder, map[string]string{"sys/class/net/monad-folder/type": ""})
-	if err := one.Make(t.Context(), folder, key); err != nil || said() != before {
-		t.Fatalf("it makes the tunnel again: %v", err)
+	const asks = "wg pubkey\nwg show monad-folder public-key\n"
+	for now, want := range map[string]string{
+		lap: asks,
+		bed: asks + "wg set monad-folder private-key " + key +
+			"\nip address flush dev monad-folder\n" +
+			"ip address add " + address + "/64 dev monad-folder\n",
+	} {
+		said = stand(t, "case \"$1\" in pubkey) read -r key; echo \"$key\" ;; show) echo "+now+
+			" ;; esac")
+		if err := one.Make(t.Context(), folder, key); err != nil || said() != want {
+			t.Fatalf("with the key %s there it tells\n%s\nand not\n%s: %v", now, said(), want, err)
+		}
 	}
 }
 
@@ -119,7 +128,10 @@ func TestReadsWhoTheKernelHears(t *testing.T) {
 	}
 	want := map[string]peer{
 		"bmV3": {}, bed: {sent: 148},
-		lap: {heard: time.Unix(1798748558, 0), link: "eth0", sent: 356},
+		lap: {
+			at: "fe80::15:1aff:fe70:ab1b", heard: time.Unix(1798748558, 0), link: "eth0",
+			sent: 356,
+		},
 	}
 	if !maps.Equal(known, want) {
 		t.Fatalf("it reads %+v", known)
@@ -146,7 +158,7 @@ func stand(t *testing.T, story string) (said func() string) {
 	t.Helper()
 
 	log := filepath.Join(t.TempDir(), "log")
-	for _, name := range []string{"ip", "wg"} {
+	for _, name := range []string{"ip", "nft", "wg"} {
 		file := trial.Stand(t, name, "../trial/testdata/stand",
 			"echo \"${0##*/} $*\" >>"+log+"\n"+story+"\n")
 		t.Setenv("PATH", filepath.Dir(file)+":"+os.Getenv("PATH"))

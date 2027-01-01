@@ -27,8 +27,9 @@ const (
 	late   = "2026-01-09"
 	person = "people/alice/person.nix"
 	shared = "refs/monad/folder"
-	stand  = `case "$*" in
-"--decrypt -- "*) cat "$3" ;;
+	stand  = `group() { cut -d ' ' -f 5 "/proc/$1/stat"; }
+case "$*" in
+"--decrypt -- "*) [ "$(group $$)" = "$(group "$PPID")" ] && cat "$3" ;;
 *) exec age "$@" ;;
 esac
 `
@@ -590,14 +591,14 @@ func live(tb testing.TB, name string) *home {
 	return &home{TB: tb, Device: one, kept: one.History(tb, name, "git"), name: name}
 }
 
-func write(t *testing.T, folder, name, content string) {
-	t.Helper()
+func write(tb testing.TB, folder, name, content string) {
+	tb.Helper()
 
 	file := filepath.Join(folder, name)
 	if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 	if err := os.WriteFile(file, []byte(content), files); err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 }

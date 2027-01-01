@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The day the PC is lost
 
-Four sections of `installer/README.md`: the server alone, the new PC, the files taken from the disk of a cloud server, the
+Four sections of `installer/README.md`: the server alone, the new PC, the files on the disk of a cloud server, the
 server with no menu. The copy that they start from: `claude_docs/code/scripts/copy.md`. What each machine carries:
 `claude_docs/code/modules/nix/part.md`.
 
@@ -25,7 +25,7 @@ The reserve of ADR 0195, typed on the server, from a computer that the owner tru
 - The version before still lets the lost key in, and comes back by itself: `monad-boot retire`, then the generations, as
   `installer repair` does (`claude_docs/code/modules/boot/retire.md`). Only when someone may have the PC: it leaves nothing to
   go back to.
-- It fetches the public code of monad, which the weekly cleanup takes away.
+- It fetches the code of monad, which the weekly cleanup takes away.
 
 ## The new PC
 

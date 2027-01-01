@@ -47,7 +47,7 @@ func TestAClashHoldsBackNoPutOut(t *testing.T) {
 		!bed.holds(person, "k4 = bed") {
 		t.Fatalf("it is still in: %v, %+v\n%s", bed.is(thief), said, bed.Read(person))
 	}
-	if len(said) != 1 || said[0].Kind != notice.Clash {
+	if said = others(said); len(said) != 1 || said[0].Kind != notice.Clash {
 		t.Fatalf("the question is gone: %+v", said)
 	}
 	stolen.edits(person, "k5 = 5", "k5 = later")
@@ -55,7 +55,7 @@ func TestAClashHoldsBackNoPutOut(t *testing.T) {
 	if bed.hears(stolen); bed.holds(person, "later") {
 		t.Fatal("it still writes")
 	}
-	if said = desk.hears(bed); len(said) != 1 || said[0].Kind != notice.Clash {
+	if said = others(desk.hears(bed)); len(said) != 1 || said[0].Kind != notice.Clash {
 		t.Fatalf("the one that put it out is not asked: %+v", said)
 	}
 	bed.edits(person, "k4 = bed", "k4 = desk")
@@ -189,13 +189,13 @@ func TestADeviceThatIsOutIsNoRival(t *testing.T) {
 	bed.keeps()
 	stolen.edits(person, "k2 = 2", "k2 = evil")
 	stolen.keeps()
-	if said := bed.hears(stolen); len(said) > 0 || bed.holds(person, "evil") {
+	if said := others(bed.hears(stolen)); len(said) > 0 || bed.holds(person, "evil") {
 		t.Fatalf("it says %+v", said)
 	}
 
 	bed.puts(desk)
 	stolen.puts(desk)
-	if said := bed.hears(stolen); len(said) > 0 {
+	if said := others(bed.hears(stolen)); len(said) > 0 {
 		t.Fatalf("by a device that is out itself, it says %+v", said)
 	}
 }
@@ -246,7 +246,8 @@ func TestADeviceWaitsForOneThatHasNotHeard(t *testing.T) {
 	bed.keeps()
 	bed.edits(person, "k4 = 4", "k4 = 44")
 	bed.keeps()
-	if said := desk.hears(bed); len(said) > 0 || desk.holds(person, "evil") || desk.is(thief) {
+	said := others(desk.hears(bed))
+	if len(said) > 0 || desk.holds(person, "evil") || desk.is(thief) {
 		t.Fatalf("it took it: %+v", said)
 	}
 	bed.hears(desk)
@@ -566,7 +567,7 @@ func TestAQuestionIsAskedOfWhoeverBringsIt(t *testing.T) {
 	sofa.keeps()
 	sofa.edits(person, "k3 = 3", "k3 = sofa")
 	sofa.keeps()
-	said := bed.hears(sofa)
+	said := others(bed.hears(sofa))
 	if bed.holds(person, "k3 = sofa") || len(said) != 1 || said[0].Kind != notice.Clash ||
 		said[0].Text != "thief and desk put each other out" {
 		t.Fatalf("it says %+v", said)
@@ -967,13 +968,13 @@ func TestTwoThatPutEachOtherOutAreAsked(t *testing.T) {
 	stolen.puts(desk)
 	bed.hears(stolen)
 	bed.keeps()
-	said := bed.hears(desk)
+	said := others(bed.hears(desk))
 	if len(said) != 1 || said[0].Kind != notice.Clash ||
 		said[0].Text != "thief and desk put each other out" {
 		t.Fatalf("it says %+v", said)
 	}
 	for _, pair := range [][2]*home{{desk, stolen}, {stolen, desk}} {
-		said = pair[0].hears(pair[1])
+		said = others(pair[0].hears(pair[1]))
 		if len(said) > 0 || pair[0].is("devices/"+pair[1].name+".json") {
 			t.Fatalf("%s is asked of itself: %+v", pair[0].name, said)
 		}
@@ -1045,7 +1046,7 @@ func TestWhoIsInComesThroughAClash(t *testing.T) {
 	lamp.edits(person, "k4 = 4", "k4 = lamp")
 	lamp.keeps()
 	for range 2 {
-		said := lamp.hears(desk)
+		said := others(lamp.hears(desk))
 		if len(said) != 1 || said[0].Kind != notice.Clash || lamp.is(thief) ||
 			!lamp.is("devices/bed.json") || !lamp.holds(person, "k4 = lamp") {
 			t.Fatalf("the thief is in %v, bed %v: %+v", lamp.is(thief),

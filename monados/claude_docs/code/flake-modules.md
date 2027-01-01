@@ -43,8 +43,8 @@ of the flake, and hold no logic.
   `flake.nix` is `template/flake.nix` (ADR 0194), and of this repo: one function. One-way:
   others write that line, with `./.` or `self`.
 - It gives `lib.inMemory.<person>` too (`claude_docs/code/installer/memory.md`), `lib.{copy,secrets}`, the apps `copy` and
-  `secrets`, and the packages `iso`, `iso-<host>` and `cloud`: its
-  `flake.lock` pins them. Rejected: `--inputs-from`, with no lock (trial).
+  `secrets`, the packages `iso`, `iso-<host>` and `cloud`: its
+  `flake.lock` pins them. Rejected: `--inputs-from`, no lock (trial).
 - `scripts/test_folder.py` starts a folder by `nix flake init` and reads it. The
   template has no `flake.lock`: a folder starts from the newest release, and Renovate skips it (its `nix/extract.ts`, 44.257.9).
 - Every directory of `hosts/` and `people/` is a host or a person, with no line here: discovery by
