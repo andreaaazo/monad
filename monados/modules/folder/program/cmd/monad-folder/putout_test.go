@@ -420,22 +420,29 @@ func TestServersStartAgainBeforeAPassword(t *testing.T) {
 	servers := map[string]*server{
 		"leia": {}, "r2d2": {Cloud: true}, "vader": {}, "yoda": {Cloud: true},
 	}
-	for _, story := range []struct{ since, types, want, why string }{
-		{"", "", "", ""},
-		{"2026-12-30", "yes\n", starts + "  Also these, if they are yours: trap, r5d4.\n  By its " +
-			"button: leia, vader.\n  On the page of its provider: r2d2, yoda. There first close " +
-			"the other sessions of your account and change its password, and let only your own " +
-			"address in at port 22. Then restart it, and type the passphrase of its disk.\nAre " +
-			"they on again? Type yes: ", ""},
+	const account = ". There first close the other sessions of your account, take out each key and " +
+		"token that is not yours, change its password, and let only your own address in at port " +
+		"22. Then restart it, and type the passphrase of its disk.\n  Also these, in one of the " +
+		"two ways, if they are yours: trap, r5d4.\nAre they on again? Type yes: "
+	all := slices.Sorted(maps.Keys(servers))
+	for _, story := range []struct {
+		since, types, want, why string
+		knows                   []string
+	}{
+		{"", "", "", "", all},
+		{"2026-12-30", "yes\n", starts + "  By its button: leia, vader.\n  On the page of its " +
+			"provider: r2d2, yoda" + account, "", all},
+		{"2026-12-30", "yes\n", starts + "  On the page of its provider: one in the cloud" +
+			account, "", nil},
 		{"2026-12-30", "\n", "", "a server that is not updated may still let lap in. Once it " +
-			"answers, type again: sudo monad-folder put-out lap"},
+			"answers, type again: sudo monad-folder put-out lap", all},
 	} {
 		var said bytes.Buffer
 		one := &exit{
 			hears: strings.NewReader(story.types), name: "lap", says: &said, since: story.since,
 			parting: &parting{Came: []string{"trap"}, Lost: []string{"r5d4"}, Servers: servers},
 		}
-		err := one.restarts(t.Context(), slices.Sorted(maps.Keys(servers)))
+		err := one.restarts(t.Context(), story.knows)
 		if story.why != "" {
 			if err == nil || err.Error() != story.why {
 				t.Errorf("with no yes it says %v", err)

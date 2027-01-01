@@ -31,8 +31,9 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    that does not read, stops it, or the stick's key would lose its devices.
 3. Nix gives its state, before the archive: `tar --compare` sees no later file.
 4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file. Both equal: nothing
-   is asked, with no terminal, unless a device has another key since. No key: one is made, closed by the passphrase, and opened by it. A key
-   not known here: the passphrase gives its public half. With a history the key lists the devices that are in and the change that says so,
+   is asked, with no terminal, unless a device has another key since. No key: one is made, closed by the passphrase, and opened by it;
+   left empty, age makes ten words. A key not known here: the passphrase gives its public half. With a history the key lists
+   the devices that are in and the change that says so,
    and each copy holds that history: `claude_docs/code/modules/folder/restore.md`. There that file is a commit by hand, under its hold,
    `held`.
 5. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`.
@@ -40,7 +41,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    use, reads the stick.
 7. The name `machines-<day>-<change>.age`, with the day of the change, which a restore compares with a server's; with no history, the day of
    the copy alone. `sync` again. One of that day already there first gets 16 digits after the day, a form that `restore` reads, and the
-   newest keeps the day alone. A time would need the same zeros.
+   newest keeps the day alone.
 8. The copies whose change the history follows go. With no history, those of the day or before are named, with the `rm` for once the folder
    holds what they do. Any other may be newer, of a PC not heard yet or lost: named, to be kept.
 9. The state goes in `copied`.
