@@ -21,9 +21,9 @@ let
   };
 in
 {
-  testRefusesAFileInEtc = {
-    expr = evaluate { settings.monad.persistence.files = [ "/etc/adjtime" ]; };
-    expectedError.msg = "monad.persistence cannot bind /etc/adjtime";
+  testRefusesADirectoryInEtc = {
+    expr = directory "/etc/iwd";
+    expectedError.msg = "monad.persistence cannot bind /etc/iwd";
   };
 
   testRefusesTheNixStore = {
@@ -164,11 +164,6 @@ in
   testRefusesAPathThatGoesBack = {
     expr = directory "/home/bob/../alice/trial";
     expectedError.msg = "monad.persistence.directories.*is not of type .absolute path in its shortest form";
-  };
-
-  testRefusesAFileOfTheSystemInAHome = {
-    expr = evaluate { settings.monad.persistence.files = [ "/home/alice/trial" ]; };
-    expectedError.msg = "monad.persistence cannot bind /home/alice/trial: list";
   };
 
   testAcceptsDirectoriesSideBySideWhoseNamesStartAlike = {
@@ -326,10 +321,9 @@ in
         (machine {
           settings = {
             monad.persistence = {
-              directories = lib.mkForce [ "/var/lib/a trial" ];
-              files = [
+              directories = lib.mkForce [
+                "/var/lib/a trial"
                 "/kept"
-                "/srv/seed/kept"
               ];
             };
           };
@@ -349,7 +343,7 @@ in
           "groups"
           "monad-persistence"
         ];
-        step = "env --chdir=/persist mkdir --parents './var/lib/a trial' ./ ./srv/seed";
+        step = "env --chdir=/persist mkdir --parents './var/lib/a trial' ./kept";
       };
     };
 }

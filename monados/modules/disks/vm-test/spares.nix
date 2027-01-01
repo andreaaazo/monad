@@ -39,9 +39,7 @@ in
               ++ [ (disk "none" "hdd" "d") ];
             systemSize = 512;
             partner = null;
-            partnerSize = null;
             fastStack = "md";
-            alone = false;
           })
         ];
       };
