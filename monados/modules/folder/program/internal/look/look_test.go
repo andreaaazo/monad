@@ -99,6 +99,26 @@ func TestAChangeByHandWaitsToo(t *testing.T) {
 	}
 }
 
+// TestOnlyItsOwnerLocksAnInput is a change whose inputs are not those of its lock: by hand here,
+// where a switch locks them, and of another device, where nothing typed here does.
+func TestOnlyItsOwnerLocksAnInput(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed")
+	desk, bed := homes[0], homes[1]
+	desk.Write(lock, "UNLOCKED\n")
+	desk.looks()
+	const why = "the folder does not evaluate: flake.lock does not match flake.nix"
+	if said := desk.looks(); len(said) != 1 || said[0].Text != "The change of "+lock+
+		" stays here: "+why+". Once it is as you want it, type: nh os switch" {
+		t.Errorf("desk says %+v", said)
+	}
+	desk.tells(bed, desk.signs(shared))
+	if said := bed.looks(); len(said) != 1 || !strings.HasSuffix(said[0].Text, why) {
+		t.Errorf("bed says %+v", said)
+	}
+}
+
 // TestAWrongChangeNeverLeaves is one with which a machine, any machine, does not evaluate.
 func TestAWrongChangeNeverLeaves(t *testing.T) {
 	t.Parallel()
@@ -767,6 +787,9 @@ func (stand *machines) Makes(ctx context.Context, folder string) (map[string]str
 			parts = append(parts, string(content))
 		}
 		system := strings.Join(parts, "")
+		if strings.Contains(system, "UNLOCKED") {
+			return nil, judge.Wrong("the folder", judge.Unlocked)
+		}
 		wrong := stand.worse && host.Name() == "bed" && !strings.Contains(system, "GOOD")
 		if wrong || strings.Contains(system, "BROKEN") {
 			return nil, judge.Wrong(host.Name(), "why")
