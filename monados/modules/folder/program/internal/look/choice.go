@@ -109,18 +109,18 @@ func (look *Look) askWhat(
 		return nil, err
 	}
 
-	named := few(files)
+	where := few(files)
 	one := &question.Question{
 		Difference: difference, ID: call(difference), Kind: question.Clash,
 		Versions: [2]string{ours.says() + ", as this machine has it", theirs.says()},
-		What:     ours.name + " and " + theirs.name + " changed the same lines apart, in " + named,
+		What:     ours.name + " and " + theirs.name + " changed the same lines apart, in " + where,
 		Notice:   notice.Notice{Files: files, Kind: notice.Clash},
 	}
 	one.Notice.Text = one.What + ". Each keeps its own until you choose. Type: " + choose
 	if slices.ContainsFunc(files, func(file string) bool {
 		return slices.Contains(taking.now.files, file)
 	}) {
-		one.What = theirs.name + " changed the lines that you are changing here, in " + named
+		one.What = theirs.name + " changed the lines that you are changing here, in " + where
 		one.Notice.Text = one.What + ". Yours stay until you choose. Type: " + choose
 		one.Versions[0] = "what you wrote here, and this machine does not keep yet"
 	}
@@ -310,11 +310,27 @@ func call(difference string) string {
 
 // few names the first files, and how many more there are.
 func few(files []string) string {
+	names := make([]string, min(len(files), shown))
+	for position := range names {
+		names[position] = named(files[position])
+	}
 	if len(files) <= shown {
-		return strings.Join(files, ", ")
+		return strings.Join(names, ", ")
 	}
 
-	return fmt.Sprintf("%s and %d more", strings.Join(files[:shown], ", "), len(files)-shown)
+	return fmt.Sprintf("%s and %d more", strings.Join(names, ", "), len(files)-shown)
+}
+
+// named is a file in a line that the owner reads. Another device may have named it as a part of
+// that line: a name with more than letters stands apart, and a long one ends early.
+func named(file string) string {
+	const longest = 80
+
+	if letters := []rune(file); len(letters) > longest {
+		file = string(letters[:longest]) + "…"
+	}
+
+	return notice.Typed(file)
 }
 
 // see is what to type to read a file of a change. Another device may have named the file: one
