@@ -27,6 +27,8 @@ its output or its errors would kill the program by SIGPIPE, between two steps th
 - It ends with the code of what it did: a write that fails for another reason, as a full disk, still gives 70.
 - `status`, `missing-from`, `lets-update`, `--help` and a wrong word change nothing, and keep the signal:
   `status | head -1` ends at once, with nothing on the screen.
+- The package wraps it in a shell that ends in `exec`, so the program itself gets the signal. Built, with no reader, `status`
+  dies of it, and `record-scrub` takes its three steps, leaves its record and exits 0 (trial).
 
 ## Tests
 
