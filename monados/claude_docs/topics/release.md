@@ -68,7 +68,7 @@ Three speeds, so each new test has its place (the user decided):
 - So `../scripts/ci/auto-merge` updates it for 25 minutes; the gate and the next run
   wait too, even for a red one.
 - It closes the result while a pull request of a person is up to date (ADR 0154): the next
-  run opens it again if it still differs. Its line is lost: 8 of the last 11.
+  run opens it again if it still differs.
 - When `main` moves again before Propose, `history:check` turns the pull request red.
 - `monadOS Gate` is green only when all the others are (the user decided): one name says
   that a commit can be published (`claude_docs/topics/ci.md`, "The gates"). It stops no
@@ -81,8 +81,7 @@ Three speeds, so each new test has its place (the user decided):
   run takes 50-110 minutes.
 - VM (hosts) and VM (slices) run through `../scripts/ci/raise-open-files 524288`, with
   `sudo`: `virtiofsd` keeps open every file of the store it has read, more than the 65536
-  of a runner: 185,000 when `installer-workstation` checks its stick (`find` on what it
-  checks). `test:host` refuses a lower limit.
+  of a runner. `test:host` refuses a lower limit.
 
 ## The ISO
 
@@ -108,7 +107,8 @@ Three speeds, so each new test has its place (the user decided):
   since (ADRs 0153, 0160).
 - Only of a push: `--branch main` also takes the pull request of a fork's `main` (trial),
   and nothing after `choose` would stop its release.
-- It asks three times what GitHub does not answer.
+- It asks three times what GitHub does not answer, and reads the jobs of a run, a cancelled one too,
+  only when they can change the answer (compared with reading all, on each history of four runs).
 - A commit red, running or not tested does not keep back the one before. When `stable` is
   there, Publish is skipped; when no commit is green, or each one after `stable` waits for
   its speed, Choose fails: known within a week.
@@ -220,9 +220,8 @@ Three speeds, so each new test has its place (the user decided):
 - A key of `monad-release` renewed, or a permission taken away from its installation,
   changes no file, so monadOS Release Token does not run: the next release shows it, or
   "Re-run all jobs" on its last run, within 30 days.
-- GitHub would refuse the last green commit 22% of the time from 2026-12-14 to 2026-12-26,
-  8% if any branch counts (replayed). No automatic way: each gives one more job a key that
-  writes (the manager session, for the user).
+- GitHub would refuse the last green commit 22% of the time from 2026-12-14 to 2026-12-26
+  (replayed). No automatic way: each gives one more job a key that writes (the manager session, for the user).
 - Before Workflows write for `monad-release`, a design by `/progetta` at the full level (the
   user decided). Its candidates, not weighed: a rule "Require deployments to succeed" on
   `stable`; a GitHub App that only writes checks, as the source of `monadOS Gate`; a check on
