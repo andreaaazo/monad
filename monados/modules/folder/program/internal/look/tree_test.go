@@ -23,8 +23,7 @@ const (
 )
 
 // TestALockThatSomeoneElseMayHaveWrittenCountsForNothing is each lock of before, with a network,
-// with
-// none, and with a release of which no machine can be made.
+// with none, and with a release of which no machine can be made.
 func TestALockThatSomeoneElseMayHaveWrittenCountsForNothing(t *testing.T) {
 	t.Parallel()
 
@@ -41,7 +40,7 @@ func TestALockThatSomeoneElseMayHaveWrittenCountsForNothing(t *testing.T) {
 		},
 		"no machine": {
 			trusted: before, newest: broken, on: before, lock: before,
-			revision: "aaaa", late: "bed does not evaluate: why",
+			revision: "aaaa", late: `Nix says of it: "bed does not evaluate: why"`,
 		},
 		"no input": {
 			trusted: before, newest: `{"nodes":{"root":{}},"root":"root"}`, on: before,
