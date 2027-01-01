@@ -7,6 +7,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/andreaaazo/monad/monados/modules/disks/program/internal/sets"
@@ -22,9 +23,9 @@ const (
 	waiting = "no disk can enter now: %s runs. Wait for its end, then type this command again"
 )
 
-// alone runs a change while nothing else changes the disks.
+// alone runs a change while nothing else changes the disks, and lets the turn go at its end.
 func alone(host *sets.Host, enter func() error) error {
-	holder, takeErr := host.Take()
+	letGo, holder, takeErr := host.Take()
 	if takeErr != nil {
 		return fmt.Errorf("find whether an update runs: %w", takeErr)
 	}
@@ -32,7 +33,7 @@ func alone(host *sets.Host, enter func() error) error {
 		return sets.RefusalError(fmt.Sprintf(waiting, holder))
 	}
 
-	return enter()
+	return errors.Join(enter(), letGo())
 }
 
 func enters(ctx context.Context, host *sets.Host, enter func() error) error {
