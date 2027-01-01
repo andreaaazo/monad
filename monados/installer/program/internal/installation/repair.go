@@ -39,6 +39,11 @@ Keys that enter from now on:
 %[4]s%[5]sType repair to go on; anything else stops here, and nothing has changed: `
 
 const (
+	deviceText = "a device of your folder: it only leaves it here, sealed"
+	onlyLeaves = "restrict "
+)
+
+const (
 	noneText   = "  none\n"
 	unreadText = "  perhaps others: a version from before does not read\n"
 
@@ -287,22 +292,27 @@ func (todo *job) checkPlaces(context.Context) error {
 
 func (todo *job) compareKeys(ctx context.Context) error {
 	names := slices.Sorted(maps.Keys(todo.plan.Enter))
-	keys := make([]string, 0, len(names))
+	keys := make([]string, 0, len(names)+len(todo.plan.Signers))
 	for _, name := range names {
 		keys = append(keys, todo.plan.Enter[name])
 	}
-	entering, enterErr := todo.fingerprints(ctx, keys)
+	entering, enterErr := todo.fingerprints(ctx, append(keys, todo.plan.Signers...))
 	known, knownErr := todo.fingerprints(ctx, todo.known)
 	if readErr := errors.Join(enterErr, knownErr); readErr != nil {
 		return readErr
 	}
 
-	for position, name := range names {
+	devices := slices.Repeat([]string{deviceText}, len(todo.plan.Signers))
+	for position, name := range slices.Concat(names, devices) {
 		todo.entering = append(todo.entering, "  "+entering[position]+", "+name+"\n")
 	}
-	for _, old := range known {
-		if !slices.Contains(entering, old) {
-			todo.leaving = append(todo.leaving, "  "+old+"\n")
+	for position, old := range known {
+		enters, line := entering, "  "+old+"\n"
+		if !strings.HasPrefix(todo.known[position], onlyLeaves) {
+			enters = entering[:len(names)]
+		}
+		if !slices.Contains(enters, old) && !slices.Contains(todo.leaving, line) {
+			todo.leaving = append(todo.leaving, line)
 		}
 	}
 

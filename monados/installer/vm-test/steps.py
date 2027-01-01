@@ -52,6 +52,10 @@ ANSWERS: Answers = (
 
 BEGAN = r"installer began: \d+"
 CUTS = r"\x1b\[\d+;\d+H|\[ *\d+\.\d{6}\] .*\n?"
+DEVICE = (
+    "SHA256:WRE99XH6SRTlRZsgTU/LfHYH5KykP74kIsHHC1oQ7Q8, a device of your"
+    " folder: it only leaves it here, sealed"
+)
 DONE = r"Done\. (The log of this installation|Remove the USB stick)"
 ENDED = r"installer ended: (\d+)"
 GROUP = r"From your paper, group (\d) of the passphrase"

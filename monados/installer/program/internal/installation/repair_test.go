@@ -163,6 +163,26 @@ func TestRepairLetsNoVersionStartThatLetsALostKeyIn(t *testing.T) {
 	}
 }
 
+func TestRepairCountsADeviceOfTheFolderAsNoLostKey(t *testing.T) {
+	t.Parallel()
+
+	for name, trial := range devices() {
+		server := losing(t, func(server *owned) {
+			server.holdsKeys(oldOne, trial.held)
+			server.decide(t, func(decided *plan) { decided.Signers = trial.signers })
+			server.unplug()
+		})
+		if server.failure != nil {
+			t.Fatal(server.failure)
+		}
+		server.checkSaid(t, trial.said)
+		if server.ranOne(enterMenu) != trial.retires ||
+			server.ranOne(writeKeyRun+"of=") != trial.retires {
+			t.Errorf("%s, and Repair() ran %q", name, server.fake.ran)
+		}
+	}
+}
+
 func TestTheKeysOfAVersionAreReadByItsShell(t *testing.T) {
 	t.Parallel()
 
@@ -447,6 +467,15 @@ func TestRepairClosesTheServerAtEachFault(t *testing.T) {
 
 func keyOf(letter string) string { return "ssh-ed25519 " + strings.Repeat(letter, 43) }
 
+func linesOf(options string, letters ...string) string {
+	lines := make([]string, 0, len(letters))
+	for _, letter := range letters {
+		lines = append(lines, options+keyOf(letter)+"\n")
+	}
+
+	return strings.Join(lines, "")
+}
+
 func shownOf(letter string) string { return "  SHA256:" + strings.Repeat(letter, 43) }
 
 func (machine *owned) hasPassword() bool {
@@ -456,15 +485,15 @@ func (machine *owned) hasPassword() bool {
 }
 
 func (machine *owned) lets(version string, letters ...string) {
-	keys := make([]string, 0, len(letters))
-	for _, letter := range letters {
-		keys = append(keys, keyOf(letter)+"\n")
-	}
+	machine.holdsKeys(version, linesOf("", letters...))
+}
+
+func (machine *owned) holdsKeys(version, keys string) {
 	delete(machine.fake.answers, "chroot")
 	for _, each := range []string{oldOne, otherOne, thirdOne, triedOne} {
 		machine.fake.answers["chroot "+machine.paths.Target+" "+each] = keyOf("K") + "\n"
 	}
-	machine.fake.answers["chroot "+machine.paths.Target+" "+version] = strings.Join(keys, "")
+	machine.fake.answers["chroot "+machine.paths.Target+" "+version] = keys
 }
 
 func (machine *owned) decide(t *testing.T, change func(decided *plan)) {
@@ -550,6 +579,54 @@ func losses() map[string]loss {
 				server.lets(thirdOne, "L")
 				server.fake.failing = "chroot " + server.paths.Target + " " + oldOne
 			}, "no more:\n" + shownOf("L") + "\n" + unreadText + menu, 2,
+		},
+	}
+}
+
+type carrying struct {
+	signers []string
+	held    string
+	said    []string
+	retires bool
+}
+
+func devices() map[string]carrying {
+	const (
+		inFolder = ", a device of your folder: it only leaves it here, sealed\n"
+		leaving  = "Keys that enter no more:\n"
+		menu     = "\nThe versions from before still let them in"
+	)
+	device := []string{keyOf("D")}
+
+	return map[string]carrying{
+		"nothing changed": {
+			device, linesOf("", "K") + linesOf("restrict ", "D", "K"),
+			[]string{shownOf("D") + inFolder + leaving + noneText + "Type repair"},
+			false,
+		},
+		"a device is out of the folder": {
+			nil, linesOf("", "K") + linesOf("restrict ", "D", "K"),
+			[]string{"\n" + leaving + shownOf("D") + menu},
+			true,
+		},
+		"a key is lost, and a device stays": {
+			device, linesOf("", "K", "L") + linesOf("restrict ", "D", "K", "L"),
+			[]string{shownOf("D") + inFolder + leaving + shownOf("L") + menu},
+			true,
+		},
+		"a device has a key of the person": {
+			[]string{keyOf("K")},
+			linesOf("", "K") + linesOf("restrict ", "K"),
+			[]string{
+				shownOf("K") + ", desk\n",
+				shownOf("K") + inFolder + leaving + noneText + "Type repair",
+			},
+			false,
+		},
+		"a device has no more the key of the person": {
+			device, linesOf("", "D", "K") + linesOf("restrict ", "D", "K"),
+			[]string{shownOf("D") + inFolder + leaving + shownOf("D") + menu},
+			true,
 		},
 	}
 }
