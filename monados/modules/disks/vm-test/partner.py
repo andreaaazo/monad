@@ -11,6 +11,9 @@ from steps import (
     LOGS,
     PULLED,
     QUIET,
+    READ,
+    REPLACES,
+    RETURN,
     SMALL,
     SPARE,
     TIMER,
@@ -30,6 +33,7 @@ from steps import (
     md_leg,
     member,
     members,
+    node,
     opens,
     partition,
     partitions,
@@ -110,6 +114,27 @@ def refill(machine: QemuMachine) -> None:
     healthy(machine)
 
 
+def give_back_the_place(machine: QemuMachine) -> None:
+    leg = node(machine, "integrity-system-0")
+    machine.succeed(f"mdadm /dev/md/system --fail {leg}")
+    whole(machine, "system")
+    machine.succeed(
+        f"mdadm /dev/md/system --remove {leg}",
+        "echo away > /persist/away",
+        "sync /persist/away",
+    )
+    machine.shutdown()
+
+    boot(machine)
+    healthy(machine)
+    expect(machine, "system", {**MIRRORED, 2: SPARE, 3: SPARE})
+    machine.succeed(
+        f"journalctl --boot --unit={RETURN} --unit={READ}"
+        " | grep 'as a spare took its place' >/dev/null",
+        f"test ! -e {REPLACES}",
+    )
+
+
 def lose_fast(machine: QemuMachine) -> None:
     pull_under_writes(machine, "a", LOGS)
     whole(machine, "system")
@@ -175,6 +200,7 @@ def partnered(
     )
     for leg, (other, _), at in zip(legs, reversed(legs), places, strict=True):
         md_leg(machine, leg, other, f"{FAST}/r3", at)
+    give_back_the_place(machine)
     lose_fast(machine)
 
 
