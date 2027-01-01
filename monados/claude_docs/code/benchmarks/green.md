@@ -37,14 +37,13 @@ Read it before you lean on a number; who changes a benchmark rewrites its row. A
 - `--direct=1` writes through the cache on btrfs with checksums, one at a time whatever `--iodepth` says
   (`fs/btrfs/direct-io.c`, `io_uring/opdef.c`, Linux 6.18).
 - The wait of fio, `clat`, starts once the request is given: what a disk in memory does in that call is left out.
-- The first round of a layout can be a warm-up: of ours in `disks`, of ours on one NVMe and of plain's system in
-  `disks-server`. The median hides it or shows it by chance.
+- The first round of a layout can be a warm-up: of ours on one NVMe and of plain's system in `disks-server`. The median
+  hides it or shows it by chance.
 - A disk of 512-byte blocks gives the default LUKS sectors of 512; one of 4096, ours.
 
 ## What the history does not tell
 
 - A loss of speed: only a `fixed` result opens an entry, so three times slower within the limits leaves no trace (trial).
-- A red run: it is refused, and the page keeps the numbers of the last green entry.
 - A page is one run on one processor; some differences change with it, as the large write of a laptop.
 
 ## Green with no measure
