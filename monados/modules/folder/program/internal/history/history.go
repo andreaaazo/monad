@@ -52,6 +52,7 @@ const (
 	lists       = "rev-list"
 	listTree    = "ls-tree"
 	locked      = ".lock"
+	logged      = "logs"
 	logs        = "log"
 	moveName    = "update-ref"
 	names       = "--name-only"
@@ -497,7 +498,7 @@ func (history *History) unbegun(ctx context.Context, locks []string) error {
 			continue
 		}
 		if misses, err := history.misses(ctx, "refs/"+name); err == nil && misses {
-			failed = errors.Join(failed, begun(filepath.Join(history.place, "logs", "refs", name)))
+			failed = errors.Join(failed, begun(filepath.Join(history.place, logged, "refs", name)))
 		}
 	}
 

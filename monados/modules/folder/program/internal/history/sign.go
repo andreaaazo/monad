@@ -10,6 +10,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -291,14 +292,16 @@ func (history *History) named(ctx context.Context, names ...string) (map[string]
 }
 
 // lacks fails unless a full name was never there, or Git took it away: Git lists none that it
-// cannot read, and one that the disk lost leaves its log. Either would begin again.
+// cannot read, and one that the disk lost leaves its log. Either would begin again. An empty log
+// is of a name that never was: Git found no room for its first line.
 func (history *History) lacks(ctx context.Context, name string) error {
 	misses, err := history.misses(ctx, name)
 	if misses {
-		var had bool
-		if had, err = history.git.Answers(ctx, "reflog", "exists", name); err == nil && !had {
+		log, unread := os.Stat(filepath.Join(history.place, logged, name))
+		if errors.Is(unread, fs.ErrNotExist) || unread == nil && log.Size() == 0 {
 			return nil
 		}
+		err = unread
 	}
 	if err == nil {
 		err = errLost

@@ -498,6 +498,28 @@ func TestANameCutAsItBeganIsMissing(t *testing.T) {
 	device.Git("reflog", "exists", "refs/heads/folder")
 }
 
+// TestANameWithNoRoomToBeginIsMissing is a disk that was full as an arrival began: Git takes its
+// lock away, and leaves the log that it could not write.
+func TestANameWithNoRoomToBeginIsMissing(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	log := filepath.Join(device.State, "history", "logs", arriving)
+	if err := os.WriteFile(log, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if comes, err := kept.Arriving(t.Context()); comes != nil || err != nil {
+		t.Fatalf("an arrival that had no room is %v: %v", comes, err)
+	}
+	if err := os.WriteFile(log, []byte("a change\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := kept.Arriving(t.Context()); err == nil {
+		t.Fatal("an arrival that the disk lost is taken for none")
+	}
+}
+
 // TestTheLocksGoAfterTheLogs is a second cut, or an error, while the locks go: what is left of
 // them must still say which name began.
 func TestTheLocksGoAfterTheLogs(t *testing.T) {
