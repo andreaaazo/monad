@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # A replace that was cut
 
-How a start goes on with a `replace` that a stop of the server cut (ADR 0205): `resume.go`, twice in `program/`, and the unit `monad-disks-replace` of `upkeep.nix`. *Leg*: `halves.md`.
+How a start goes on with a `replace` that a stop of the server cut (ADR 0205), and gives a disk back the place that a spare
+took: `resume.go`, twice in `program/`, and the unit `monad-disks-replace` of `upkeep.nix`. *Leg*: `halves.md`.
 
 ## The record
 
@@ -48,6 +49,12 @@ numbers above 1 no rule lets it back. The unit, or who types the command again, 
 md ends a write only once each disk that it lists knows of one that left: so the new one holds nothing that they lack. In
 2000000 stories 119819 enter with no look at the bitmap, none with the only copy of a write; by numbers, 56 in 500000.
 
+## A place that a spare took
+
+An old disk back while a declared spare holds its place is a spare too. The return then writes a record with
+`/dev/disk/by-id/none` as the old disk, unless one is there, and starts the unit: md copies the disk, then lets the spare go.
+As nobody typed anything, it waits until all the data of the disk are in use, and mounts none.
+
 ## The unit
 
 - After the return, the read of `read.md`, which it would stop, each `unlock-*` and each mount of the data, which could open
@@ -62,7 +69,7 @@ md ends a write only once each disk that it lists knows of one that left: so the
 - `resume_test.go`: a cut and a failure at each step, from each state; each refusal, record and doubt. `record_test.go`: the
   stories. nix-unit: the unit, whole.
 - `disks-grown`: a power cut in the btrfs copy, the data last. `disks-joined`: a closed leg. `disks-spares`: a disk with no
-  place yet.
+  place yet. `disks-partner`: a place given back.
 
 ## Open points
 
