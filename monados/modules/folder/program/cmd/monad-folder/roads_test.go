@@ -310,6 +310,11 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 				"\nNothing can be made of it so: nobody would enter vader any more\n",
 			},
 		},
+		"a key that is a word of each other one": {
+			files: map[string]string{ghost: `{"sshKeys":{"lap":"x ssh"}}`},
+			types: "yes\n" + ages + "yes\n" + key + "yes\n", lock: newest, opened: true,
+			holds: []string{"secondB"}, lacks: []string{"lapA"},
+		},
 		"a server of somebody else": {
 			files: map[string]string{
 				ghost: `{"sshKeys":{"lap":"ssh ghostG"}}`, "hosts/zed/host.nix": ofGhost,
@@ -840,6 +845,27 @@ func TestANixThatTheKernelEndsIsAReason(t *testing.T) {
 			len(one.installed()) == 0 {
 			t.Errorf("%s: typed again it says %s: %v", file, printed, err)
 		}
+	}
+}
+
+// TestTheKeyOfAPersonIsNotOfTheDevice is a thief who wrote that the PC signs by the other key of
+// its
+// owner, whose public half is in the folder: that one stays, and a server that it enters is whole.
+//
+//nolint:paralleltest // It sets PATH.
+func TestTheKeyOfAPersonIsNotOfTheDevice(t *testing.T) {
+	second := trial.New(t).Key
+	file, err := (&device.Device{Meets: lap, Person: "alice", Signs: second}).Content()
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys := `{"sshKeys":{"lap":"ssh lapA","second":"` + second + `"}}`
+	one := theft(t, map[string]string{alice: keys},
+		map[string]string{alice: keys, came: string(file)})
+	trial.Fill(t, filepath.Dir(one.plan), map[string]string{"plan.enters": second + " of alice"})
+	printed, err := one.puts("lap", "yes\n2026-12-30\n1\nyes\n")
+	if err != nil || !strings.Contains(one.installed()[alice], second) {
+		t.Fatalf("it says %s: %v", printed, err)
 	}
 }
 

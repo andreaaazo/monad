@@ -613,9 +613,6 @@ func (state *state) named(
 	word *request,
 	found *offer,
 ) error {
-	isIts := func(name string) bool {
-		return slices.Contains(word.Keys, name) || name == owner(name)+"/"+word.went.name
-	}
 	then, err := oldest.enterers(ctx)
 	if err != nil {
 		return err
@@ -630,14 +627,24 @@ func (state *state) named(
 	}
 	for _, each := range []held{then, late, now} {
 		for key, names := range each {
-			if slices.ContainsFunc(names, isIts) {
-				word.takes(key, then, now, isIts, found)
+			if slices.ContainsFunc(names, word.isIts) {
+				word.takes(key, then, now, word.isIts, found)
 			}
 		}
 	}
 	found.Goes, found.Stays = alone(found.Goes), alone(found.Stays)
 
 	return nil
+}
+
+// isIts says whether a name is of a key of SSH that the device had.
+func (word *request) isIts(name string) bool {
+	return slices.Contains(word.Keys, name) || name == owner(name)+"/"+word.went.name
+}
+
+// isOfAnother says whether one of these names is of a key that the device had not.
+func (word *request) isOfAnother(names []string) bool {
+	return slices.ContainsFunc(names, func(name string) bool { return !word.isIts(name) })
 }
 
 // keeps says whether a key that the file of the device ever said is its own, and notes who has
@@ -768,10 +775,15 @@ func (state *state) signed(
 	if err != nil {
 		return err
 	}
+	people, err := oldest.enterers(ctx)
+	if err != nil {
+		return err
+	}
 	for _, content := range said {
 		signs, others := device.Keys(content)
 		for _, key := range append(others, signs) {
-			isIts := word.keeps(key, then[key], now[key], found)
+			isIts := !word.isOfAnother(people[bare(key)]) &&
+				word.keeps(key, then[key], now[key], found)
 			if isIts && key == signs {
 				word.went.signers = append(word.went.signers, key)
 			}
@@ -892,11 +904,22 @@ func (server *server) moves(now *server) string {
 }
 
 // isLetIn says whether a key is among the ones that a server lets in, whatever stands before it
-// there.
+// there. Only what follows a kind of key is one: who stole a device may have given it a key that is
+// the kind, or the comment, of each other one.
 func isLetIn(enter []string, key string) bool {
-	return slices.ContainsFunc(enter, func(one string) bool {
-		return slices.Contains(strings.Fields(one), bare(key))
-	})
+	for _, words := range enter {
+		kind := ""
+		for word := range strings.FieldsSeq(words) {
+			isKey := strings.HasPrefix(kind, "ssh") || strings.HasPrefix(kind, "ecdsa-") ||
+				strings.HasPrefix(kind, "sk-")
+			if isKey && word == bare(key) {
+				return true
+			}
+			kind = word
+		}
+	}
+
+	return false
 }
 
 // alone is some names in order, each once.

@@ -107,6 +107,7 @@ run*) mv PLAN.next PLAN; [ ! -e PLAN.sealed ] || cp PLAN.sealed TREE/SECRET ;;
 	for last; do :; done
 	cp PLAN.lock "${last#path:}/flake.lock" ;;
 *users.users*)
+	[ ! -e PLAN.enters ] || { echo "{\"alice\":[\"$(cat PLAN.enters)\"]}"; exit; }
 	cd TREE
 	alice=$(cat people/alice/*.nix hosts/*/*.nix | grep -o 'ssh [A-Za-z]*' | sed 's/.*/"&"/')
 	monad=$(grep -o -h 'ssh-ed25519 [^"]*' devices/*.json | sed 's/.*/"&"/')
