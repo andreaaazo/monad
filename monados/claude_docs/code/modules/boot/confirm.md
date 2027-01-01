@@ -30,7 +30,7 @@ What a switch may write on a server, by ADRs 0078, 0096 and 0142; what follows i
 | any that lacks a disk in use | refused (65), the disk named, unless `without` names it |
 | the version that started, not on trial, or one in `kept` | written for good, with no guard too: the way back by hand |
 | one that runs, the guard alive, asked by the `sudo` of a new connection from another machine | written on trial, or for good if it started on trial |
-| the same, asked by anything else, or with a unit that broke with it | refused (65) |
+| the same, asked by anything else, before the guard looked, or with a unit it broke | refused (65) |
 | one that runs, once the guard died | refused (65): nothing would take the server back |
 | one that does not run | refused (65), before anything is activated |
 
