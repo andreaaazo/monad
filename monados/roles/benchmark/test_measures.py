@@ -34,11 +34,16 @@ HugePages_Total:       0
 MORE_WORK = (
     "at rest the processor works 0.60% of one core, and 0.40% on plain NixOS"
 )
+LEGS = "journal_sectors:16072\n" * 8
+HELD = 8 * 16072 / 2048
+MORE_MEMORY = (
+    "at rest 168 MiB more than plain NixOS are in use, 63 of them the journals"
+    " of the disks: the rest is past 105"
+)
 SLOW = (
     "plain NixOS itself works 1.15% of one core, past 0.5%: this runner is too"
     " slow to judge the processor, run the job again"
 )
-MORE_MEMORY = "at rest 137 MiB more than plain NixOS are in use, past 136"
 MORE_ON_A_LARGER_MACHINE = (
     "at rest 113 MiB more than plain NixOS are in use, and 144 more on a"
     " machine with 32 GiB: past 256"
@@ -120,6 +125,14 @@ class RestTest(unittest.TestCase):
             machine.succeed.mock_calls,
             [mock.call(measures.TRUE_CLOCK)] + [mock.call(measures.READ)] * 5,
         )
+
+
+class JournalsTest(unittest.TestCase):
+    def test_the_journals_of_every_leg_count(self) -> None:
+        machine = mock.Mock()
+        machine.succeed.return_value = LEGS
+        self.assertEqual(measures.journals(machine), HELD)
+        machine.succeed.assert_called_once_with(measures.JOURNALS)
 
 
 class BySshTest(unittest.TestCase):
@@ -270,19 +283,21 @@ class BySshTest(unittest.TestCase):
 class PastLimitsTest(unittest.TestCase):
     def test_a_server_that_rests_as_plain_nixos_passes(self) -> None:
         self.assertEqual(
-            measures.past_limits(found([0.4, 0.5], [0.4, 0.6], 136), CAP), []
+            measures.past_limits(found([0.4, 0.5], [0.4, 0.6], 167), CAP, HELD),
+            [],
         )
 
     def test_a_server_that_rests_more_passes(self) -> None:
         self.assertEqual(
-            measures.past_limits(found([0.8, 0.9], [0.4, 0.5], -9), CAP), []
+            measures.past_limits(found([0.8, 0.9], [0.4, 0.5], -9), CAP, HELD),
+            [],
         )
 
     def test_a_core_kept_at_work_fails_though_plain_nixos_does_too(
         self,
     ) -> None:
         self.assertEqual(
-            measures.past_limits(found([1.1, 1.2], [1.1, 1.2]), CAP),
+            measures.past_limits(found([1.1, 1.2], [1.1, 1.2]), CAP, HELD),
             [
                 SLOW,
                 "at rest the processor works 1.15% of one core, past 1%",
@@ -290,39 +305,41 @@ class PastLimitsTest(unittest.TestCase):
         )
 
     def test_a_slow_runner_is_named_and_the_red_stays(self) -> None:
-        said = measures.past_limits(found([0.75], [1.13]), CAP)
+        said = measures.past_limits(found([0.75], [1.13]), CAP, HELD)
         self.assertIn("this runner is too slow", said[0])
         self.assertEqual(len(said), 3)
 
     def test_a_runner_as_fast_as_the_others_is_not_named(self) -> None:
         for ours in (0.8, 1.1):
-            said = measures.past_limits(found([0.5], [ours]), CAP)
+            said = measures.past_limits(found([0.5], [ours]), CAP, HELD)
             self.assertNotIn("runner", " ".join(said))
 
     def test_a_slow_runner_alone_is_no_red(self) -> None:
-        self.assertEqual(measures.past_limits(found([0.75], [0.85]), CAP), [])
+        self.assertEqual(
+            measures.past_limits(found([0.75], [0.85]), CAP, HELD), []
+        )
 
     def test_more_work_than_plain_nixos_fails_once_clear(self) -> None:
         self.assertEqual(
-            measures.past_limits(found([0.4, 0.4], [0.6, 0.6]), CAP),
+            measures.past_limits(found([0.4, 0.4], [0.6, 0.6]), CAP, HELD),
             [MORE_WORK],
         )
 
     def test_less_than_a_fifth_of_a_percent_more_is_not_clear(self) -> None:
         self.assertEqual(
-            measures.past_limits(found([0.2, 0.2], [0.39, 0.39]), CAP), []
+            measures.past_limits(found([0.2, 0.2], [0.39, 0.39]), CAP, HELD), []
         )
 
     def test_more_memory_than_the_servers_of_today_fails(self) -> None:
         self.assertEqual(
-            measures.past_limits(found([0.5], [0.5], 137), CAP),
+            measures.past_limits(found([0.5], [0.5], 168), CAP, HELD),
             [MORE_MEMORY],
         )
 
     def test_the_tables_of_zram_of_a_larger_machine_count(self) -> None:
         self.assertEqual(
             [
-                measures.past_limits(found([0.5], [0.5], more), 2 * CAP)
+                measures.past_limits(found([0.5], [0.5], more), 2 * CAP, HELD)
                 for more in (112, 113)
             ],
             [[], [MORE_ON_A_LARGER_MACHINE]],
@@ -335,16 +352,19 @@ class RedTest(unittest.TestCase):
     ) -> None:
         plain, ours, client = mock.Mock(), mock.Mock(), mock.Mock()
         places = {measures.PLAIN: "alice@plain", measures.OURS: "alice@ours"}
-        ours.succeed.return_value = json.dumps(
-            {
-                "settings": {"zramSwap": {"memoryMax": CAP * 2**20}},
-                "versions": dict.fromkeys(
-                    measures.history.ALWAYS_IN_THE_RULER, "1"
-                ),
-            }
-        )
+        ours.succeed.side_effect = {
+            measures.JOURNALS: LEGS,
+            "cat /etc/benchmark.json": json.dumps(
+                {
+                    "settings": {"zramSwap": {"memoryMax": CAP * 2**20}},
+                    "versions": dict.fromkeys(
+                        measures.history.ALWAYS_IN_THE_RULER, "1"
+                    ),
+                }
+            ),
+        }.__getitem__
         said = {}
-        for more in (136, 137):
+        for more in (167, 168):
             readings = {
                 measures.PLAIN: rested([0.5], 200),
                 measures.OURS: rested([0.5], 200 + more),
@@ -392,4 +412,4 @@ class RedTest(unittest.TestCase):
                 rest.assert_called_once_with(
                     {measures.PLAIN: plain, measures.OURS: ours}
                 )
-        self.assertEqual(said, {137: MORE_MEMORY})
+        self.assertEqual(said, {168: MORE_MEMORY})

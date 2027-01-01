@@ -70,9 +70,9 @@ in
           format = [
             "wipefs --all /dev/disk/by-id/nvme-a-part1 /dev/disk/by-id/nvme-a-part2 /dev/disk/by-id/nvme-a-part3"
             "mkfs.vfat -F 32 /dev/disk/by-id/nvme-a-part1"
-            "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/nvme-a-part3"
+            "integritysetup format --batch-mode --journal-size 8M --sector-size 4096 /dev/disk/by-id/nvme-a-part3"
             "integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part3 integrity-fast-0"
-            "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/nvme-a-part2"
+            "integritysetup format --batch-mode --journal-size 8M --sector-size 4096 /dev/disk/by-id/nvme-a-part2"
             "integritysetup open --allow-discards /dev/disk/by-id/nvme-a-part2 integrity-system-0"
           ];
           open = {
@@ -170,9 +170,9 @@ in
       format = [
         "wipefs --all /dev/disk/by-id/ata-b-part1 /dev/disk/by-id/ata-b-part2 /dev/disk/by-id/ata-b-part3 /dev/disk/by-id/ata-b-part4"
         "mkfs.vfat -F 32 /dev/disk/by-id/ata-b-part1"
-        "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/ata-b-part4"
+        "integritysetup format --batch-mode --journal-size 32M --sector-size 4096 /dev/disk/by-id/ata-b-part4"
         "integritysetup open /dev/disk/by-id/ata-b-part4 integrity-fast-1"
-        "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/ata-b-part2"
+        "integritysetup format --batch-mode --journal-size 8M --sector-size 4096 /dev/disk/by-id/ata-b-part2"
         "integritysetup open /dev/disk/by-id/ata-b-part2 integrity-system-1"
         "cryptsetup luksFormat --batch-mode --sector-size 4096 --luks2-metadata-size 64k --key-file /persist/keys/large.key /dev/disk/by-id/ata-b-part3"
         "cryptsetup open --persistent --key-file /persist/keys/large.key /dev/disk/by-id/ata-b-part3 large-1"
@@ -188,7 +188,7 @@ in
         format = [
           "wipefs --all /dev/disk/by-id/ata-d-part1 /dev/disk/by-id/ata-d-part2 /dev/disk/by-id/ata-d-part3"
           "mkfs.vfat -F 32 /dev/disk/by-id/ata-d-part1"
-          "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/ata-d-part2"
+          "integritysetup format --batch-mode --journal-size 8M --sector-size 4096 /dev/disk/by-id/ata-d-part2"
           "integritysetup open /dev/disk/by-id/ata-d-part2 integrity-system-3"
         ];
         open.integrity-system-3 = "integritysetup open /dev/disk/by-id/ata-d-part2 integrity-system-3";
