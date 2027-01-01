@@ -32,13 +32,16 @@ may have written just that, so **the day is asked first**.
   others judge the last state alone, so they never take the first by itself.
 - Until the second, the others keep the device in and take what it writes: each screen of this command says so, and to type no switch there.
 - The words of Nix may be the thief's: one line, cut, as a quote.
-- Nix has three minutes for each answer, half a minute to read the data, and then as much for all the files one by one: what never ends is a
-  reason that the owner reads.
+- Nix has three minutes for each answer. What never ends, or what the kernel ends for want of memory, is a reason that the owner reads.
 
 ## The data
 
 - `data.Nix.Read` reads each `host.nix` and `person.nix` as a machine does: by its place, `pure-eval`, with what it imports. `read.nix` is a flake put
   for a moment in a copy of the folder, as nothing else gives a pure evaluation a folder to read.
+- All are read at once, in half a minute; only when that fails one by one, in as much again: each gets a second first, and who did not end twice
+  that, so a file that never ends hides no other.
+- What a file says may hang on another one. So the tree loses the keys that went again after each choice of the owner (`cleans`), and is refused
+  while a person holds one.
 - One that is no set, or that has a number where a key or a name goes, does not read. `judge.Makes` refuses a state with one, so no PC signs or takes
   it: who enters is asked of these files.
 
