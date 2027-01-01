@@ -152,6 +152,17 @@ in
     expected = [ "zstd -Xcompression-level 6" ];
   };
 
+  testAsksNoCacheForWhatItLacks = {
+    expr = lib.filter (lib.hasInfix "substitute") (
+      lib.splitString "\n" iso.config.environment.etc."nix/nix.conf".source.text
+    );
+    expected = [
+      "substitute = true"
+      "substituters = "
+      "trusted-substituters = "
+    ];
+  };
+
   testCarriesWhatMakesEachFileAndCheckOfTheHome = {
     expr =
       let

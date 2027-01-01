@@ -48,7 +48,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   `nixos-version`, for lack of `installShellFiles` (trial).
 - No untracked file of the code is in it, nor `../armorer/.ai-docs` (`claude_docs/code/flake.md`). Past
   64 MiB of repo no ISO builds and `test:unit` is red, naming the largest folders (ADR 0159).
-- `zstd` 6: 2.4 GiB. A sample of 621 MiB (measured, no benchmark): 11% more to read than `xz`, 0.8 s
+- `zstd` 6: 2.4 GiB. Of 621 MiB (measured, no benchmark): 11% more to read than `xz`, 0.8 s
   of CPU to open, not 7, 1/63 to write. nixpkgs' 19 saves 5%, for 23 times the CPU.
 - `reference.json` is no `builtins.toFile`: `flake:check` cannot read it unbuilt.
 - The ISO holds the system and the format script of each reference, the source of every flake
@@ -57,11 +57,11 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   `makeBinaryWrapper` (nixpkgs' `writers/scripts.nix`), and so gcc, 285 MiB.
 - What makes its home is the `inputDerivation` of each check and enabled file, which holds
   its builder's cores: another count, another ISO (the user decided).
-- `substitute = true` with no substituter: without it `nixos-install` builds everything
-  again (`nixos-install.sh`).
+- `substitute = true`, or `nixos-install` rebuilds all (`nixos-install.sh`); no substituter, by
+  `mkForce`: nixpkgs adds its cache.
 - No Wi-Fi (the user decided). `root` has an empty password; no service lets the network in.
-- `hardware.enableAllHardware` brings the drivers of every disk. The firmware is all
-  of a PC's (403 MiB): a disk card that needs one shows its disks.
+- `hardware.enableAllHardware` brings every disk's drivers. The firmware is a PC's, 403 MiB: a card
+  that needs one shows its disks.
 - `boot.swraid` brings md's rules, without which a server's format stops at its first array;
   `AUTO -all` starts none it finds: an old one would hold its disks.
 - nixos-facter reports only cards whose driver starts; NixOS drops `nouveau`.
@@ -220,8 +220,8 @@ and the boot's keys, `keys/` at 0o700.
 - Unit tests only: a small disk, a damaged stick.
 - `nixos-install` failing once the start is written: the screen says "is not installed".
 - Untested: a real machine. Black screen: "Options", "No modesetting".
-- Without a network two builds stop: a VirtualBox guest's, and a laptop's with the camera
-  `8086:9A19:17AA:508B`.
+- Guests of VirtualBox, Hyper-V, Parallels build what it lacks, the compiler first (dry run). The
+  camera `8086:9A19:17AA:508B`: unfree, not evaluated.
 - `nixos-install` hides an activation that fails (`nixos-enter.sh`).
 - No test holds "keep the log" before "say what comes next" (the user decided).
 - Ctrl+C at a passphrase kills cryptsetup before it turns the echo on again (trial).
