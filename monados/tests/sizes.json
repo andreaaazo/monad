@@ -1,6 +1,6 @@
 {
   "cloud": {
-    "mebibytes": 671,
+    "mebibytes": 660,
     "packages": {
       "aws-lc": 10,
       "boost": 16,
@@ -11,7 +11,7 @@
       "grub": 39,
       "icu4c": 40,
       "initrd-linux": 25,
-      "linux": 128,
+      "linux": 116,
       "nh": 14,
       "systemd": 49,
       "the packages under 10 MiB": 243,
@@ -20,7 +20,7 @@
     }
   },
   "server": {
-    "mebibytes": 846,
+    "mebibytes": 834,
     "packages": {
       "aws-lc": 10,
       "boost": 16,
@@ -31,7 +31,7 @@
       "grub": 39,
       "icu4c": 40,
       "initrd-linux": 36,
-      "linux": 128,
+      "linux": 116,
       "linux-firmware": 156,
       "nh": 14,
       "systemd": 49,

@@ -44,7 +44,10 @@ const (
 	deviceInfo = 0xd000941e
 	deviceOf   = 2
 	mending    = "as root, run systemctl start --wait %s && btrfs device stats --reset %s"
-	gaveBad    = " gave blocks that did not read, and md wrote them again from the other copy"
+	gaveBad    = " gave blocks that did not read"
+	wroteAgain = ", and md wrote them again from the other copy"
+	unsaid     = "the kernel did not say which disk fails to read"
+	readWhy    = ": sudo journalctl --unit %s says why"
 	checkAgain = ": run sudo systemctl start --no-block %s, and this line goes once it meets no " +
 		"more; if it comes back, have a new disk ready, as that one may be about to die"
 	maybeGood = ", one write apart from the disks in use when this server started: a power cut " +
@@ -64,7 +67,9 @@ const (
 	missing = "missing"
 	never   = "never mount them by hand with the option degraded: on one disk, then on the " +
 		"other, it loses files of both"
+	sectorsOf  = "size"
 	mountPoint = 4
+	deviceNo   = "dev"
 	pair       = "raid1"
 	partly     = "used"
 	oneCopy    = " has one copy of what a missing disk did not get"
@@ -711,14 +716,26 @@ func (machine *server) offers(layout *Layout, used []string) []string {
 }
 
 func (machine *server) remarks(set *declared, found *Set) {
-	disks := strings.Join(machine.spoiled(set), joint)
-	switch {
-	case disks == "":
-	case found.Faults == nil:
-		found.Remark = ", but " + disks + gaveBad + fmt.Sprintf(checkAgain, set.Check.Unit)
-	default:
-		found.Faults = append(found.Faults, disks+gaveBad)
+	if set.Check.Unit == "" {
+		return
 	}
+	last, disks := machine.result(set.Check), strings.Join(machine.spoiled(set), joint)
+	said, step := disks+gaveBad+wroteAgain, fmt.Sprintf(checkAgain, set.Check.Unit)
+	switch {
+	case disks != "" && !last.Cut.IsZero():
+		said, step = disks+gaveBad, ""
+	case disks != "":
+	case last.Deaf:
+		said, step = unsaid, fmt.Sprintf(readWhy, set.Check.Unit)
+	default:
+		return
+	}
+	if found.Faults != nil {
+		found.Faults = append(found.Faults, said)
+
+		return
+	}
+	found.Remark = ", but " + said + step
 }
 
 func (machine *server) remember(readErr error) {
@@ -790,7 +807,9 @@ func (machine *server) spoiled(set *declared) []string {
 		if !machine.serves(set.Array, held.Name) {
 			continue
 		}
-		if machine.errors(set.Array, held) > 0 || slices.Contains(kept.Met, held.on()) {
+		if times := kept.Fails[held.on()]; times > 0 {
+			disks = append(disks, fmt.Sprintf("%s (failed reads: %d)", held.Disk, times))
+		} else if machine.errors(set.Array, held) > 0 || slices.Contains(kept.Met, held.on()) {
 			disks = append(disks, held.Disk)
 		}
 	}
@@ -803,7 +822,7 @@ func (machine *server) startsFrom(held *disk) bool {
 	partition, present := machine.target(held.Partitions.ESP)
 
 	return present && len(mount) > 0 &&
-		mount[deviceOf] == machine.value(path.Join(blocks, partition), "dev")
+		mount[deviceOf] == machine.value(path.Join(blocks, partition), deviceNo)
 }
 
 func (machine *server) stuck(set *declared, mount string) []string {

@@ -33,8 +33,8 @@ of the initrd, which the closure holds):
 
 | | `lando` | `r2d2` |
 | --- | --- | --- |
-| The initrd | 28.2, then 24.6 | 39.8, then 36.2 |
-| The closure | 677.5, then 671.1 | 852.3, then 845.9 |
+| The initrd | 28.2, then 24.6 | 39.7, then 36.1 |
+| The closure | 666.0, then 659.6 | 840.7, then 834.3 |
 
 Alone, off the initrd of `lando`: the TPM 2.9, D-Bus 0.4, bcache (`modules/disks/unused.nix`) 0.3. `/etc/fonts`
 (`modules/headless/devices.nix`), off its closure alone: 2.7; fontconfig then finds its DejaVu Sans alone. Not measured:

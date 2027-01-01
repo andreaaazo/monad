@@ -221,14 +221,12 @@ class ReleaseTest(unittest.TestCase):
         shutil.copytree(
             MODULE / "scripts/release", self.module / "scripts/release"
         )
-        for file in (
-            "flake.lock",
-            "flake.nix",
-            "scripts/frame.bash",
-            "scripts/pinned.bash",
-        ):
-            shutil.copy(MODULE / file, self.module / file)
-        programs = (pinned("gh^out"), pinned("gitMinimal"))
+        shutil.copy(
+            MODULE / "scripts/frame.bash", self.module / "scripts/frame.bash"
+        )
+        for file in ("mise.lock", "mise.toml"):
+            shutil.copy(MODULE.parent / file, self.module.parent / file)
+        gh = run("mise", "-C", MODULE.parent, "which", "gh").strip()
         self.environment = {
             name: value
             for name, value in os.environ.items()
@@ -242,9 +240,11 @@ class ReleaseTest(unittest.TestCase):
             "GIT_COMMITTER_DATE": LATE,
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
+            "MISE_TRUSTED_CONFIG_PATHS": str(self.work),
             "PATH": ":".join(
                 (
-                    *(f"{program}/bin" for program in programs),
+                    str(Path(gh).parent),
+                    f"{pinned('gitMinimal')}/bin",
                     os.environ["PATH"],
                 )
             ),
@@ -275,7 +275,7 @@ class ReleaseTest(unittest.TestCase):
 
     def refuse(self, program: str) -> None:
         other = self.work / "bin" / program
-        other.parent.mkdir()
+        other.parent.mkdir(exist_ok=True)
         other.write_text(f"#!/bin/sh\necho not this {program} >&2\nexit 9\n")
         other.chmod(0o755)
         path = self.environment["PATH"]
@@ -305,6 +305,7 @@ class PublishTest(ReleaseTest):
     def setUp(self) -> None:
         super().setUp()
         self.refuse("gh")
+        self.refuse("nix")
 
     def was_published(self) -> None:
         self.github.refs[f"tags/{TAG}"] = COMMIT
@@ -418,6 +419,11 @@ class PublishTest(ReleaseTest):
         self.github.refused = "/git/refs/heads/stable"
         self.ends("publish", 69, "the machines stay on the release before")
         self.assertEqual(self.github.written, [RELEASE, MOVE])
+
+    def test_no_gh_of_the_root_asks_nothing(self) -> None:
+        (self.module.parent / "mise.toml").unlink()
+        self.ends("publish", 69, "gh is not pinned or not installed for: ")
+        self.assertEqual(self.github.asked, [])
 
     def test_no_token_asks_nothing(self) -> None:
         self.environment["GH_TOKEN"] = ""

@@ -11,6 +11,7 @@ defaults:
   run:
     shell: bash
 env:
+  GH_TELEMETRY: false
   GIT_HTTP_LOW_SPEED_LIMIT: 1000
   GIT_HTTP_LOW_SPEED_TIME: 60
 jobs:
@@ -81,7 +82,7 @@ jobs:
       fail-fast: false
       matrix:
         pair: ${{ fromJSON(needs.list.outputs.pairs) }}
-    timeout-minutes: 180
+    timeout-minutes: 215
   table:
     if: ${{ !cancelled() && needs.list.result == 'success' }}
     name: Compare

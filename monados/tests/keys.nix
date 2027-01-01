@@ -49,6 +49,7 @@ in
       "./installer/program/internal/installation/rekey.go"
       "./installer/program/internal/installation/rekey_test.go"
       "./installer/vm-test/node.nix"
+      "./modules/boot/vm-test/splash.nix"
       "./modules/boot/vm-test/wide.nix"
       "./modules/disks/layout-file.nix"
       "./modules/disks/passphrase-test.nix"

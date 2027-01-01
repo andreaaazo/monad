@@ -152,7 +152,10 @@ and CI does not give is "not measured", with the job that would measure it.
 - Each critical path at two input sizes at least, taken from production, a spec or the
   design characteristics, with how its time and memory grow: a path quadratic in its
   input is found here, not by its users.
-- The size of what ships, as the release builds it, and the weight of each dependency.
+- The size of what ships, as the release builds it, and the weight of each dependency. Each
+  of the five largest packages is opened and read by kind of file: what no program of the
+  system loads, as static archives or drivers with no module in its kernel, is a candidate,
+  whatever its output is called.
 - Then a profile of the top paths, those farthest from their budget or with the largest
   share of the time: where the time goes on the CPU, what is allocated and kept, and what
   waits on I/O or a lock, each with its profiler and how it samples.
