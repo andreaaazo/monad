@@ -45,6 +45,7 @@ ZRAM_TABLES = 19.2 / 4096
 THIS_ZRAM = 2048
 
 BOOT = "/proc/sys/kernel/random/boot_id"
+WAITED = "dmesg | grep --fixed-strings 'monad-disks: waiting up to'"
 ANSWERS = 180
 STALLS = 5
 GIVES_UP = 30
@@ -200,6 +201,7 @@ def first_command(
     if clock != "tsc":
         message = f"after a restart {place} reads the time from {clock}"
         raise AssertionError(message)
+    machine.fail(WAITED)
     return float(uptime)
 
 
