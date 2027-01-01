@@ -118,7 +118,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `default.nix` | the package of one `command`, and its `age`; `test-installer` tests the whole module |
 | `cloud.nix`, `cloud-server.nix` | their packages |
 | `questions.nix` | what ISO and `cloud` ask, by `schema.nix`, from the types of `monad.host` and `monad.people`; the report's filter |
-| `tests.nix` | the unit tests of `schema.nix` and the plan |
+| `tests.nix` | tests of `schema.nix`, the plan, `write.nix` |
 
 - `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
   files are checked; `enroll` adds the keys of an installed one to the firmware; `open` reads a server,
