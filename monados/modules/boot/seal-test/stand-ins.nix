@@ -209,15 +209,21 @@ let
 
   otherGrub =
     name: change:
-    pkgs.runCommand "grub-${name}" { nativeBuildInputs = [ flip ]; } ''
-      mkdir --parents "$out/lib/grub"
-      cp --recursive --no-preserve=mode ${pkgs.grub2}/lib/grub/i386-pc "$out/lib/grub"
-      cd "$out/lib/grub/i386-pc"
-      ${change}
-    '';
+    pkgs.runCommand "grub-${name}"
+      {
+        inherit (pkgs.grub2) version;
+        nativeBuildInputs = [ flip ];
+      }
+      ''
+        mkdir --parents "$out/lib/grub"
+        cp --recursive --no-preserve=mode ${pkgs.grub2}/lib/grub/i386-pc "$out/lib/grub"
+        cd "$out/lib/grub/i386-pc"
+        ${change}
+      '';
 
   largeCore = pkgs.symlinkJoin {
     name = "large-core";
+    inherit (pkgs.grub2_efi) version;
     paths = [
       (pkgs.writeShellScriptBin "grub-mkimage" ''
         ${lib.getExe' pkgs.grub2_efi "grub-mkimage"} "$@"

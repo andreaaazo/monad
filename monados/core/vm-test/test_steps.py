@@ -295,7 +295,6 @@ ALWAYS = {
 ONCE = {
     "workstation": (
         "desktop-left-out",
-        "one-grub",
         "fonts-not-of-the-person",
         "default-fonts",
         "keyboard-layout",
