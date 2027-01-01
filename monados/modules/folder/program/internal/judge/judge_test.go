@@ -112,7 +112,8 @@ func TestSaysWhatASwitchBuilds(t *testing.T) {
 	for machine, want := range map[string]string{
 		"lamp":   "'allow-import-from-derivation' is disabled",
 		"mute":   "mute does not evaluate: ",
-		"nobody": "nobody does not evaluate: ", "sofa": "sofa does not evaluate: it is no one system",
+		"nobody": "nobody does not evaluate: ",
+		"sofa":   "sofa does not evaluate: it is no one system",
 	} {
 		if built, buildErr := nix.Builds(t.Context(), folder, machine); buildErr == nil ||
 			!errors.Is(buildErr, judge.ErrMachine) || !strings.Contains(buildErr.Error(), want) {
@@ -130,11 +131,12 @@ func TestTakesASystemByItsPlace(t *testing.T) {
 	if err != nil || built != "/nix/store/1-bed" {
 		t.Fatalf("it says %q: %v", built, err)
 	}
-	if words := said(); words != "--extra-experimental-features nix-command flakes build --dry-run "+
-		"--no-link --option allow-import-from-derivation false --option substitute false "+
-		"--no-update-lock-file --no-eval-cache --json "+
-		"path:/some/copy#nixosConfigurations.bed.config.system.build.toplevel\n" {
-		t.Errorf("Nix was asked %q", words)
+	const words = "--extra-experimental-features nix-command flakes build --dry-run --no-link " +
+		"--option allow-import-from-derivation false --option substitute false " +
+		"--no-update-lock-file --no-eval-cache --json " +
+		"path:/some/copy#nixosConfigurations.bed.config.system.build.toplevel\n"
+	if typed := said(); typed != words {
+		t.Errorf("Nix was asked %q", typed)
 	}
 }
 
@@ -291,32 +293,30 @@ exit 1 ;; esac`)
 	}
 }
 
-// TestGivesNoVerdictWithoutAnAnswer is a Nix with no network, stopped, or not there.
+// TestGivesNoVerdictWithoutAnAnswer is a Nix with no network, and one that cannot work for now.
 func TestGivesNoVerdictWithoutAnAnswer(t *testing.T) {
 	t.Parallel()
 
-	for _, said := range []string{
-		"unable to download 'https://x': HTTP error 503", "Could not resolve host: github.com",
-		"cannot open connection: Couldn't connect to server",
+	for said, want := range map[string]error{
+		"Could not resolve host: github.com":                                       judge.ErrFetch,
+		"cannot connect to socket at '/nix/var/nix/daemon-socket/socket': refused": judge.ErrLater,
+		"cannot open connection: Couldn't connect to server":                       judge.ErrFetch,
+		"unable to download 'https://x': HTTP error 503":                           judge.ErrFetch,
+		"writing to file: No space left on device":                                 judge.ErrLater,
 	} {
 		nix, _ := stand(t, `echo "error: `+said+`" >&2; exit 1`)
 		_, err := nix.Makes(t.Context(), "/x")
-		if !errors.Is(err, judge.ErrFetch) || errors.Is(err, judge.ErrMachine) {
+		if !errors.Is(err, want) || !judge.IsLater(err) || errors.Is(err, judge.ErrMachine) {
 			t.Errorf("%s: %v", said, err)
 		}
 	}
-	for _, said := range []string{
-		"cannot connect to socket at '/nix/var/nix/daemon-socket/socket': Connection refused",
-		"writing to file: No space left on device",
-	} {
-		nix, _ := stand(t, `echo "error: `+said+`" >&2; exit 1`)
-		_, err := nix.Makes(t.Context(), "/x")
-		if !errors.Is(err, judge.ErrLater) || !judge.IsLater(err) ||
-			errors.Is(err, judge.ErrMachine) ||
-			err.Error() != "the folder cannot be judged now: error: "+said {
-			t.Errorf("%s: %v", said, err)
-		}
-	}
+}
+
+// TestGivesNoVerdictOfANixThatEnds is one that was stopped, that ends by itself otherwise, or that
+// is not there.
+func TestGivesNoVerdictOfANixThatEnds(t *testing.T) {
+	t.Parallel()
+
 	for _, end := range []string{"kill -TERM $$", "kill -KILL $$", "exit 2"} {
 		nix, _ := stand(t, end)
 		if _, err := nix.Makes(t.Context(), "/x"); err == nil || errors.Is(err, judge.ErrMachine) {

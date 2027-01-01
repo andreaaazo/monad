@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 One structure, which five slices write.
 
-1. **On its own screen, before a login**: who it is and how to reach it, no more: the identity of its
+1. **On its own screen, before a login**: who it is and how to reach it: the identity of its
    SSH, its addresses, the number of each network card. Never in the banner of `ssh`, which shows it to
    who has not entered, nor again after the login.
 2. **After the login, first the command to type**: `monad-boot stays`, or nothing. Before it, a restart that a disk
@@ -16,12 +16,12 @@ One structure, which five slices write.
 3. **Then the disks**, only the sets that are not whole, the key stick too, and a disk that gave bad blocks, in the words of
    `monad-disks status`, halves and clock. While 2 says a command, a restart of theirs is
    "after the command above".
-4. **Then the machine**, on both servers: a failed service, a clock too few servers confirm, a disk nearly full, each with a
-   command that only reads (`health.md`).
+4. **Then the machine**, on both servers: a failed service, a clock too few servers confirm, a disk nearly full, in the
+   cloud read-only or with errors, each with its command (`health.md`).
 5. **A part with no fault says so in one line**, once it was read: `disks: whole`, `services, clock, space: no fault`.
    An answer that fails or takes more than a few seconds, or a greeting that dies, is `not known`, with the command.
 6. **Each line has one owner**: a slice writes its part alone, in this order. A new warning on the disks goes into
-   `monad-disks status`, one on the machine into `health`.
+   `monad-disks status`, any other into `health`.
 
 Why: ADRs 0150, 0206, 0262.
 

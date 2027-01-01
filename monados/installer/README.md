@@ -551,11 +551,23 @@ and you go on from step 7. Otherwise start the rescue system there, and begin ag
 ### From Then On in the Cloud
 
 - Once a week enter, and read the first lines. When they name the clock, do what [From Then On](#from-then-on) says of
-  it.
+  it; when its disk had errors, [this](#the-disk-of-a-server-in-the-cloud-had-errors).
 - When it does not answer, open its console. If it asks for the passphrase after a restart that is not
   yours, type nothing, and first read [this](#a-server-in-the-cloud-restarted-and-not-by-you).
 - The day a release comes, do [Update a Server](../README.md#update-a-server).
 - When it hangs, restart it from the page of the provider, and write down the day.
+
+## The Disk of a Server in the Cloud Had Errors
+
+1. Enter the server, and type the command that its first lines say. It reads the whole disk. When it ends well, the line
+   is gone at the next login.
+2. When it ends in an error, `sudo journalctl --grep='BTRFS.*path'` names the files that are lost, not all when they are many.
+   Each path starts in the subvolume whose number is its `root`: `sudo btrfs subvolume list /` says which one. `@root`
+   is `/`, `@nix` is `/nix`, `@persist` is `/persist`, and any other a folder below `/persist`.
+3. A file below `/nix/store` comes back by `sudo nix-store --repair-path /nix/store/<name>`. Put any other back from a copy of
+   yours, or delete it: there is no second one here.
+4. Do step 1 again, until it ends well. When errors come back, the disk of the provider is failing: move what you need to
+   another machine, and install the server again.
 
 ## Give a Server in the Cloud a Larger Disk
 

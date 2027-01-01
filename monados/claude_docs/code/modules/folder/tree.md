@@ -45,7 +45,7 @@ A thief may give a key of the device another name, and its name to a key of some
 | since the day, or nobody knows since when | now | it stays, and the screen says so |
 
 - A file by which another device has one of the first row is refused: its number takes it back or away.
-- A key of somebody else that no name has any more is named, with how to have it back.
+- A key of somebody else that no name has any more is named.
 
 ## The states
 
@@ -63,4 +63,4 @@ A thief may give a key of the device another name, and its name to a key of some
 
 - Typed again with no network, the lock goes back to the one of before, also when the first time took the newest: nothing says who wrote it.
 - The tree stays in the cache until the next start.
-- A secret that comes while the owner types their key is not in the tree: the next put-out asks for it.
+- A secret that comes meanwhile waits for the next put-out.

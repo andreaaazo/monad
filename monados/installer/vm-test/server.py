@@ -611,6 +611,14 @@ def change_key(machine: QemuMachine, paths: dict[str, str]) -> str:
     return str(newer)
 
 
+def leave_another_key(machine: QemuMachine) -> str:
+    public = machine.succeed("age-keygen -y /mnt/persist/keys/age.txt")
+    machine.succeed(
+        "echo age1pq1another >/mnt/persist/monad/hosts/pair/key.pub && sync"
+    )
+    return public.strip()
+
+
 def repair_alone(machine: QemuMachine, passphrase: str) -> None:
     launch(machine, "installer repair pair")
     answer(machine, "connect it, and start again", "y")
@@ -699,6 +707,7 @@ def repair_pair(
     time.sleep(1)
     answers = serve((QUICK, SLOW))
     passphrase = install_pair(machine, answers)
+    public = leave_another_key(machine)
     machine.shutdown()
 
     machine.start()
@@ -711,8 +720,9 @@ def repair_pair(
 
     quick = " -device nvme,drive=quick,serial=quick"
     slow = " -device ide-hd,drive=slow,bus=sata.0,serial=slow,rotation_rate=1"
-    host = {CHECKS["host"]: "pair"}
-    whole = SERVED | {ALIGNED: "in line"}
+    named = {"cat /etc/monad/hosts/pair/key.pub": public}
+    host = {CHECKS["host"]: "pair"} | named
+    whole = SERVED | host | {ALIGNED: "in line"}
     ask_alone(machine, create_machine, paths, slow, passphrase)
     repaired = start_repaired(machine, create_machine, paths, quick, host)
     for gone, served in (("", whole), (slow, host)):
