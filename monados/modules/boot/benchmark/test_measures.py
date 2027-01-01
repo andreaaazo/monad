@@ -13,6 +13,13 @@ sys.path.append(str(Path(__file__).resolve().parents[3] / "benchmarks"))
 measures = importlib.import_module("measures")
 
 
+def recorded(
+    _folder: object, _name: str, _page: object, _run: object, past: list[str]
+) -> None:
+    if past:
+        raise AssertionError("".join(past))
+
+
 class Lost(unittest.TestCase):
     def test_the_passphrase_is_asked_six_seconds_earlier(self) -> None:
         self.assertEqual(
@@ -40,7 +47,8 @@ class Lost(unittest.TestCase):
                 history=mock.DEFAULT,
                 page=mock.DEFAULT,
                 Run=mock.DEFAULT,
-            ):
+            ) as fakes:
+                fakes["history"].record.side_effect = recorded
                 try:
                     measures.main(
                         mock.Mock(),

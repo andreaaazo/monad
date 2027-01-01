@@ -37,6 +37,7 @@ Tree = dict | list
 FAILED = "${{ failure() }}"
 JUDGED = "${{ needs.benchmark.outputs.speed == 'disks-server-judged' }}"
 NOT_JUDGED = "${{ contains(needs.benchmark.outputs.speed, '-not-judged-') }}"
+WITHIN = "steps.run.outcome == 'success'"
 INSTALL = "../scripts/ci/raise-open-files 524288 -- task test:host"
 FEW_FILES = {"jobs.slices.steps.2.run": 'task test:slice -- "${SLICE}"'}
 WITH_A_KEY = {"KEY": "${{ secrets.KEY }}"}
@@ -46,6 +47,13 @@ IMAGE = "jobs.renovate.steps.-1.with.renovate-image"
 ALLOWED = "jobs.renovate.steps.-1.env.RENOVATE_ALLOWED_COMMANDS"
 ANY_COMMAND = '["^env MISE_SAFE=1 mise ", "."]'
 ANOTHER_STEP = {"run": "true"}
+UNREPORTED = "${{ !cancelled() && (success() || failure()) }}"
+LOCK = "{{.SCRIPTS}}/lock --check"
+PROGRAM = "{{.TASKFILE_DIR}}/../a-b/program_1.2"
+SUITE = (
+    '"$(mise -C "{{.SCRIPTS}}" which python3)" -I -B -m unittest discover'
+    ' --start-directory "{{.SCRIPTS}}"'
+)
 TYPES = (
     *("build", "chore", "ci", "docs", "feat", "fix"),
     *("perf", "refactor", "revert", "style", "test"),
@@ -196,11 +204,31 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
                 "echo $(task test:unit)",
                 "echo `task test:unit`",
                 "trap 'exit 0' EXIT\ntask test:unit",
-                "task --dry test:unit",
                 "task test:unit &",
                 "task test:unit || true",
                 "task test:unit; true",
                 "tee <(task test:unit)",
+            )
+        ),
+        *(
+            ({"jobs.check.steps.2.run": run}, "it has [task with more than")
+            for run in (
+                "TASK_DRY=1 task test:unit",
+                "task --dry test:unit",
+                "task test:unit -n",
+                "task test:unit 'lint' --list",
+                'task test:unit "--dry"',
+                'task "--list"',
+            )
+        ),
+        *(
+            (edits, "ci.yml does not run on every pull request into main, on")
+            for edits in (
+                {"on.pull_request.types.3": GONE},
+                {"on.pull_request.paths-ignore": ["docs/**"]},
+                {"on.pull_request.branches.+": "side"},
+                {"on.push.paths": ["monados/**"]},
+                {"on.workflow_dispatch": {}},
             )
         ),
         (
@@ -302,7 +330,19 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             {"jobs.measure.steps.3.run": 'a | tee "${RUNNER_TEMP}/run.log"'},
             "does not keep its whole log",
         ),
+        *(
+            (
+                {f"jobs.measure.steps.{step}.if": WITHIN},
+                "the job measure of",
+            )
+            for step in (7, 8, 9, 11)
+        ),
+        ({"jobs.measure.steps.11.with.overwrite": GONE}, "the job measure of"),
         ({"jobs.propose.needs": GONE}, "the job propose of"),
+        (
+            {"jobs.propose.if": "github.repository == 'andreaaazo/monad'"},
+            "the job propose of",
+        ),
         ({"jobs.propose.if": "needs.a"}, "reads needs in its own if"),
         ({"jobs.propose.steps.0.if": GONE}, "does not test the entry"),
         ({"jobs.propose": GONE}, "name the job propose of monados-benchmarks"),
@@ -333,7 +373,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
             )
             for job, path, value in (
                 ("list", "env", WITH_A_KEY),
-                ("list", "steps.-1.run", "task ${{ inputs.benchmark }}"),
+                ("list", "steps.-1.run", "task a -- ${{ inputs.benchmark }}"),
                 ("measure", "environment", "monad-bench"),
                 ("measure", "permissions", {"contents": "write"}),
                 ("measure", "steps.-1.with.retention-days", 1),
@@ -548,6 +588,7 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
                 ("env", "env", {"BASH_ENV": "x"}),
                 ("env", "env", None),
                 ("if", "if", "${{ always() }}"),
+                ("if", "if", UNREPORTED),
                 ("permissions", "permissions.contents", "write"),
                 ("permissions", "permissions.issues", "read"),
                 ("steps", "steps.+", {"run": "true"}),
@@ -571,20 +612,71 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     ),
     "Taskfile.yml": (
         ({"includes.armorer": GONE}, "no include of Taskfile.yml"),
-        (
-            {"tasks.check.ignore_error": True},
-            "Taskfile.yml has an ignore_error",
+        *(
+            (edits, f"lose its failure, by [{what}]")
+            for what, edits in (
+                ("set at the top", {"set": ["pipefail"]}),
+                ("the include armorer", {"includes.armorer.optional": True}),
+                ("the include armorer", {"includes.armorer": "./armorer"}),
+                (
+                    "the include armorer",
+                    {"includes.armorer.taskfile": "./armorer/tasks.yml"},
+                ),
+                ("the var NEW", {"vars.NEW": "true {{.TASKFILE_DIR}}/a"}),
+                ("the var NEW", {"vars.NEW": f"{PROGRAM} || true"}),
+                ("the var SCRIPTS", {"vars.SCRIPTS": PROGRAM}),
+                ("the var SCRIPTS", {"vars.SCRIPTS": {"sh": "echo true"}}),
+                ("ignore_error of check", {"tasks.check.ignore_error": True}),
+                ("if of check", {"tasks.check.if": "false"}),
+                ("platforms of check", {"tasks.check.platforms": ["windows"]}),
+                ("status of check", {"tasks.check.status": ["true"]}),
+                ("dir of check", {"tasks.check.dir": "armorer"}),
+                ("vars of check", {"tasks.check.vars": {"SCRIPTS": "true"}}),
+                ("no command of check", {"tasks.check": "true"}),
+                ("no command of check", {"tasks.check.cmds": []}),
+                ("no command of check", {"tasks.check.cmds": GONE}),
+            )
         ),
-        ({"tasks.lint.cmds": []}, "no task of Taskfile.yml calls armorer:lint"),
+        *(
+            (
+                {"tasks.lock:check.cmds.0": command},
+                "lose its failure, by [command 1 of lock:check]",
+            )
+            for command in (
+                "true",
+                f"! {LOCK}",
+                f"{LOCK} &",
+                f"{LOCK} || true",
+                f"{LOCK}; true",
+                f"{LOCK} | cat",
+                f"{LOCK}\ntrue",
+                f"{LOCK} >/dev/null",
+                f"{LOCK} $(false)",
+                f"{LOCK} `false`",
+                f'{LOCK} "${{A:-$(false)}}"',
+                "task --list --sort alphanumeric",
+                {"cmd": LOCK, "ignore_error": True},
+                {"defer": {"task": "checks:lock:check"}},
+                {"task": "default"},
+                {"task": "checks:default"},
+                {"task": "checks:lock:check", "if": "false"},
+                {"task": "checks:lock:check", "vars": {"MODULE": "true"}},
+                {"task": "checks:lock:check", "vars": {"SCRIPTS": PROGRAM}},
+            )
+        ),
+        (
+            {"tasks.lint.cmds.1": GONE},
+            "no task of Taskfile.yml calls armorer:lint",
+        ),
         *(
             (edits, "do not run, between them, what test:unit does")
             for edits in (
                 {"tasks.test:unit.cmds.+": {"task": "maps:docs"}},
                 {"tasks.test:unit:nix.cmds.0": GONE},
                 {"tasks.test:unit:builds.cmds.+": {"task": "maps:test"}},
-                {"tasks.test:unit:builds.if": "false"},
+                {"tasks.test:unit:builds.silent": True},
                 {"tasks.test:unit:python": GONE},
-                {"tasks.test:unit:python.if": "false"},
+                {"tasks.test:unit:python.silent": True},
             )
         ),
     ),
@@ -601,11 +693,24 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
     "mise.toml": (
         ({'"armorer",': ""}, "does not list armorer"),
         ({'"armorer",': '"armorer", "gone",'}, "where git tracks no mise.toml"),
+        (
+            {"[settings]": '[env]\nTASK_DRY = "1"\n\n[settings]'},
+            "mise.toml sets a variable of Task, such as TASK_DRY",
+        ),
     ),
     "tools/checks/Taskfile.go.yml": (
         (
             {"tasks.check.ignore_error": True},
-            "tools/checks/Taskfile.go.yml has an ignore_error",
+            "tools/checks/Taskfile.go.yml can turn a task green",
+        ),
+    ),
+    "tools/checks/Taskfile.yml": (
+        *(
+            (
+                {"tasks.refusals:check.cmds.0": command},
+                "lose its failure, by [command 1 of refusals:check]",
+            )
+            for command in (f"! {SUITE}", f"{SUITE} || true")
         ),
     ),
     "monados/scripts/lock": (
@@ -648,19 +753,33 @@ BREACHES: dict[str, tuple[tuple[Edits, str], ...]] = {
         ({"tasks.bench:new": {}}, "the benchmarks of the tasks bench:<name>"),
         ({"tasks.bench.cmds.0": GONE}, "the benchmarks of the task bench of"),
         (
-            {"tasks.test:unit:builds.cmds.0": "true"},
+            {"tasks.test:unit:builds.cmds.0": LOCK},
             "test:unit:builds of monados/Taskfile.yml is not test:unit",
         ),
         (
-            {"tasks.test:unit:python.cmds.0": "true"},
+            {"tasks.test:unit:python.cmds.0": LOCK},
             "test:unit:python of monados/Taskfile.yml is not test:unit",
+        ),
+        *(
+            (edits, f"lose its failure, by [{what}]")
+            for what, edits in (
+                ("command 1 of lint", {"tasks.lint.cmds.0.for": []}),
+                ("command 1 of lint", {"tasks.lint.cmds.0.for.var": "GONE"}),
+                ("command 1 of lint", {"tasks.lint.cmds.0.vars": GONE}),
+                ("command 1 of lint", {"tasks.lint.cmds.0.task": GONE}),
+                ("command 1 of lint", {"tasks.lint.vars": GONE}),
+                (
+                    "vars of lint, command 1 of lint",
+                    {"tasks.lint.vars.PROGRAMS.sh": "git ls-files"},
+                ),
+            )
         ),
         *(
             (edits, "clocks:check of monados/Taskfile.yml does not run")
             for edits in (
                 {"tasks.clocks:check": GONE},
-                {"tasks.clocks:check.cmds.0": "true"},
-                {"tasks.clocks:check.status": ["true"]},
+                {"tasks.clocks:check.cmds.0": LOCK},
+                {"tasks.clocks:check.silent": True},
             )
         ),
         *(
@@ -825,6 +944,29 @@ class Docs(unittest.TestCase):
             },
         )
         self.assertEqual(status, 0, said)
+
+    def test_a_new_task_like_the_others_passes(self) -> None:
+        said = '"${WHY:?say why}" "${HOW:-}"'
+        status, told = self.broken(
+            "monados/Taskfile.yml",
+            {
+                "tasks.new": {
+                    "cmds": [
+                        f"{{{{.SCRIPTS}}}}/new/it --a-b ./c_1 {said}",
+                        "{{.SCRIPTS}}/new {{.CLI_ARGS}} .",
+                        f'{SUITE[:-1]}/new"',
+                        {"task": "go:test", "vars": {"MODULE": PROGRAM}},
+                    ],
+                    "desc": "Do it",
+                    "dir": "{{.ROOT_DIR}}",
+                    "interactive": True,
+                    "requires": {"vars": ["MODULE"]},
+                    "silent": True,
+                },
+                "vars.NEW": PROGRAM,
+            },
+        )
+        self.assertEqual(status, 0, told)
 
     def test_what_an_update_of_renovate_moves_passes(self) -> None:
         moved = "0" * 40
