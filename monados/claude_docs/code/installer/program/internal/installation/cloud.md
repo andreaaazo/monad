@@ -24,13 +24,13 @@ disk of the server and installs the host. The owner's steps: `installer/README.m
    folder into the Nix store, which every user of the PC reads: no key goes in it. It changes no `flake.lock`: the
    guide's `nix flake update` wrote it, so a new server never starts from an old release. Then the system and the format script are built on the PC.
 
-`install` first asks what `look` does. Each failure up to here says that no disk was touched, and what to
-run. The files of a stopped run stay, and the next asks only what is missing.
+`install` first asks what `look` does. Each failure up to here says that no disk was touched, and what to run
+again. The files of a stopped run stay, and the next asks only what is missing.
 
 ## The installation, on the server (`cloud_install.go`, `order.go`)
 
-The secrets are made where they stay (ADR 0164), so the ISO's steps run there: `packages.cloud-server`, sent with the
-script of the format into the store in memory, reads its order in `/run/monados-cloud/order.json`.
+The secrets are made where they stay (ADR 0164), so the steps of the ISO run there: `packages.cloud-server`, sent with the
+format's script, reads its order in `/run/monados-cloud/order.json`.
 
 1. `cloud-server begin`, on the PC's terminal (`ssh -t`): it finds the disk by its place, stops on sectors not of
    512 bytes, or one that stays and shares its data (`shared.md`), reads both ends, asks a password of 15 characters, as a
@@ -39,13 +39,13 @@ script of the format into the store in memory, reads its order in `/run/monados-
 2. It formats, writes the password, the key of the machine, the identity and the boot's keys. The PC reads back
    two public things: `key.pub`, which replaces that of the host only now, and the identity, which it writes with the address in
    `devices/<host>.json`: `cloud mend` too.
-3. The system goes into the new disk's store: each path from the server's memory, else from the public cache,
-   else from the PC.
+3. The PC copies the system into the new disk's store: what its memory or the public cache holds, the server takes
+   from there.
 4. `cloud-server finish`: `nixos-install`, which writes the start last (ADR 0130), the start read back, the log kept.
 5. The PC says what comes next, restarts the server in two seconds, and once it answers forgets the identity of the
    system in memory.
 
-- No key goes into the provider's firmware, no copy of the repository on the server.
+- No key goes into the provider's firmware, no copy of the repository there.
 - `cloud-server` holds a lock that its children inherit: a second run waits for what a lost first one still does.
 
 ## What it says when it stops
@@ -68,8 +68,8 @@ What runs there, and its words: `remote/inside.md`. Questions and filter come fr
 
 ## Its test
 
-- Go: each refusal, the order, the words of each failure. nix-unit: the roles refused. `test-cloud-server`: the lock, what the
-  disk takes.
+- Go: each refusal, the order, the words of each failure; the command itself, which a signal ends with the disk closed.
+  nix-unit: the roles refused. `test-cloud-server`: lock and disk.
 - `test-installer-letters`: seven layouts have the letters on the same keys.
 - `cloud-uefi`: `claude_docs/code/installer/vm-test/cloud.md`.
 
