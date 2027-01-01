@@ -26,6 +26,7 @@ const (
 	message    = "echo a message >&2; "
 	readFormat = "Read() = %q, %v"
 	sawFormat  = "the person saw %q"
+	search     = "PATH"
 	secret     = "recovery-key"
 	shell      = "sh"
 	typed      = "typed"
@@ -194,17 +195,28 @@ func TestTalkKeepsNoSecret(t *testing.T) {
 }
 
 func TestEchoTurnsOffWhatThePersonTypes(t *testing.T) {
-	folder := t.TempDir()
-	//nolint:gosec // The runner runs it.
-	writeErr := os.WriteFile(filepath.Join(folder, "stty"), []byte("#!/bin/sh\necho $@\n"), 0o700)
-	if writeErr != nil {
-		t.Fatal(writeErr)
-	}
-	t.Setenv("PATH", folder)
+	t.Setenv(search, standIn(t, "echo $@"))
 	runner, screen, _ := trial(t)
 	echoErr := errors.Join(runner.Echo(t.Context(), false), runner.Echo(t.Context(), true))
 	if echoErr != nil || screen.String() != "-echo\necho\n" {
 		t.Errorf("Echo() = %v, and ran stty with %q", echoErr, screen)
+	}
+}
+
+func TestEchoComesBackWhenCtrlCKillsStty(t *testing.T) {
+	folder := standIn(t, `[ -e "$0.ran" ] && echo "$@" && exit; : >"$0.ran"; kill -INT $$`)
+	t.Setenv(search, folder)
+	for want, ctx := range map[string]context.Context{
+		"": t.Context(), "echo\n": context.WithoutCancel(t.Context()),
+	} {
+		runner, screen, _ := trial(t)
+		echoErr := runner.Echo(ctx, true)
+		if (echoErr == nil) != (want != "") || screen.String() != want {
+			t.Errorf("Echo() = %v, and ran stty with %q, want %q", echoErr, screen, want)
+		}
+		if removeErr := os.Remove(filepath.Join(folder, "stty.ran")); removeErr != nil {
+			t.Error(removeErr)
+		}
 	}
 }
 
@@ -242,6 +254,21 @@ func codeOf(failure error) int {
 	}
 
 	return ended.ExitCode()
+}
+
+func standIn(t *testing.T, script string) string {
+	t.Helper()
+
+	folder := t.TempDir()
+	//nolint:gosec // The runner runs it.
+	writeErr := os.WriteFile(
+		filepath.Join(folder, "stty"), []byte("#!/bin/sh\n"+script+"\n"), 0o700,
+	)
+	if writeErr != nil {
+		t.Fatal(writeErr)
+	}
+
+	return folder
 }
 
 func trial(t *testing.T) (*Runner, *strings.Builder, func() string) {

@@ -27,7 +27,7 @@ new version on the disks in use, and formats nothing. `cloud mend` shares its st
 
 ## After the yes
 
-- The password goes beside the old one, synced, then takes its name: a power cut leaves one or the other.
+- A power cut leaves the new password or the old one: `draft.md`.
 - `nixos-install` writes the version in the older slot of each disk in use. The read back finds the slot by its `toplevel`,
   as the older one, signed too, would pass for it, and reads it alone: `turn` is not signed, and a damaged older slot is no
   fault of the new version.
