@@ -189,12 +189,8 @@ func (look *Look) gaveUp(ctx context.Context, taking *taking, gift *gift) error 
 	if !isClash {
 		return err
 	}
-	held, err := look.History.Files(ctx, taking.now.here)
-	if err != nil {
-		return err
-	}
 	for _, place := range clash.Files {
-		for _, file := range history.Under(held, place) {
+		for _, file := range history.Under(taking.now.files, place) {
 			err = look.apart(ctx, taking, file)
 			if err != nil {
 				return err
@@ -208,7 +204,7 @@ func (look *Look) gaveUp(ctx context.Context, taking *taking, gift *gift) error 
 // apart keeps a file as the owner was writing it, and what to say of it.
 func (look *Look) apart(ctx context.Context, taking *taking, file string) error {
 	content, err := look.History.Content(ctx, taking.now.here, file)
-	if err != nil {
+	if err != nil || content == nil {
 		return err
 	}
 	name, err := look.History.Keep(ctx, history.Aside, file, content)

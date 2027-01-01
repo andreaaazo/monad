@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -328,14 +329,24 @@ func (history *History) gather(ctx context.Context, parents []string) (string, e
 	return one, nil
 }
 
+// meet is two states in one. Of a place that is a file on one side and a folder on the other, one of
+// the two has all in a join. In a history that is made again both stay, the file by the name that Git
+// makes up: what the owner never chose between is not to go.
 func (history *History) meet(ctx context.Context, meeting *meeting) (string, error) {
 	tree, opened, err := history.merge(ctx, meeting, Neither)
-	if err != nil || len(opened) == 0 {
+	if err != nil {
+		return "", err
+	}
+	places, err := history.places(ctx, meeting, opened)
+	if err != nil || len(opened)+len(places) == 0 {
 		return tree, err
 	}
 	sides, clash := history.sides(ctx, opened)
+	clash = slices.AppendSeq(slices.DeleteFunc(clash, func(file string) bool {
+		return isIn(places, file)
+	}), slices.Values(slices.Sorted(maps.Keys(places))))
 	if len(clash) == 0 {
-		return history.settle(ctx, meeting, tree, opened, sides)
+		return history.settle(ctx, tree, opened, sides)
 	}
 	if meeting.side == Neither {
 		return "", &ClashError{Files: clash, Theirs: meeting.theirs}
@@ -348,10 +359,14 @@ func (history *History) meet(ctx context.Context, meeting *meeting) (string, err
 	for _, file := range clash {
 		sides[file] = meeting.side
 	}
-
-	return history.settle(ctx, meeting, tree, append(slices.DeleteFunc(opened, func(one open) bool {
+	tree, err = history.settle(ctx, tree, append(slices.DeleteFunc(opened, func(one open) bool {
 		return slices.Contains(clash, one.file)
 	}), left...), sides)
+	if err != nil || len(places) == 0 {
+		return tree, err
+	}
+
+	return history.whole(ctx, meeting, tree, left, places)
 }
 
 // merge is what Git makes of a meeting, and the files that it leaves open.
@@ -485,12 +500,10 @@ func (history *History) rule(ctx context.Context, opened []open, file string) Si
 	return Neither
 }
 
-// settle is a joined tree with the version of each file of the side that stays. Where one side has
-// a
-// file and the other a folder, the side that stays has the whole place.
+// settle is a joined tree with the version of each file of the side that stays. What stands beside a
+// folder is as Git put it.
 func (history *History) settle(
 	ctx context.Context,
-	meeting *meeting,
 	tree string,
 	opened []open,
 	sides map[string]Side,
@@ -498,22 +511,14 @@ func (history *History) settle(
 	stages := map[Side]string{Neither: "", Ours: "2", Theirs: "3"}
 	entries := make([]string, 0, len(opened)+len(sides))
 	for _, one := range opened {
-		entries = append(entries, gone(len(tree), cmp.Or(one.made, one.file)))
+		if one.made == "" {
+			entries = append(entries, gone(len(tree), one.file))
+		}
 	}
 	for _, one := range opened {
 		if one.stage == stages[sides[one.file]] && one.made == "" {
 			entries = append(entries, one.mode+" "+one.object+"\t"+one.file)
 		}
-	}
-	for _, one := range opened {
-		if one.made == "" {
-			continue
-		}
-		whole, err := history.whole(ctx, meeting, tree, one.file, sides[one.file])
-		if err != nil {
-			return "", err
-		}
-		entries = append(entries, whole...)
 	}
 
 	return history.edit(ctx, tree, entries)
@@ -529,56 +534,125 @@ func (history *History) sides(
 		if _, known := sides[one.file]; known {
 			continue
 		}
-		sides[one.file] = Neither
-		if one.made == "" {
-			sides[one.file] = history.rule(ctx, opened, one.file)
-		}
+		sides[one.file] = history.rule(ctx, opened, one.file)
 		if sides[one.file] == Neither {
 			clash = append(clash, one.file)
-		}
-	}
-
-	for _, one := range opened {
-		if one.made != "" {
-			clash = append(slices.DeleteFunc(clash, func(file string) bool {
-				return len(Under([]string{file}, one.file)) > 0
-			}), one.file)
 		}
 	}
 
 	return sides, clash
 }
 
-// whole is a place of a joined tree as one side has it, a file or a folder, and nothing else there.
+// places is each place that is a file on one side and a folder on the other, which the owner chooses
+// whole. Two answers, each the other way, leave Git both in what they come from, and there the file
+// that one of them has is new: it would take the folder of the other with no question.
+func (history *History) places(
+	ctx context.Context,
+	meeting *meeting,
+	opened []open,
+) (map[string]bool, error) {
+	places := make(map[string]bool)
+	if meeting.base != "" {
+		return places, nil
+	}
+	for _, one := range opened {
+		if one.made != "" {
+			places[one.file] = true
+		}
+	}
+	bases, err := history.git.Text(ctx, common, "--all", meeting.ours, meeting.theirs)
+	if ended, failed := errors.AsType[*command.EndError](err); failed && ended.Code == 1 {
+		return places, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("where two changes come from: %w", err)
+	}
+	from := strings.Fields(bases)
+	if len(from) == 1 {
+		return places, nil
+	}
+	now, err := history.split(ctx, meeting.ours, meeting.theirs)
+	if err != nil || len(now) == 0 {
+		return places, err
+	}
+	before, err := history.split(ctx, from...)
+	maps.DeleteFunc(now, func(place string, _ bool) bool { return !before[place] })
+	maps.Copy(places, now)
+
+	return places, err
+}
+
+// split is each place that is a file in one of some states, and a folder in another.
+func (history *History) split(ctx context.Context, states ...string) (map[string]bool, error) {
+	files, folders := make(map[string]bool), make(map[string]bool)
+	for _, state := range states {
+		held, err := history.Files(ctx, state)
+		if err != nil {
+			return nil, err
+		}
+		for _, file := range held {
+			files[file] = true
+			for folder := path.Dir(file); folder != "." && !folders[folder]; {
+				folders[folder] = true
+				folder = path.Dir(folder)
+			}
+		}
+	}
+	maps.DeleteFunc(files, func(file string, _ bool) bool { return !folders[file] })
+
+	return files, nil
+}
+
+// whole is a joined tree with some places as the side that stays has them, a file or a folder, and
+// nothing else there.
 func (history *History) whole(
 	ctx context.Context,
 	meeting *meeting,
-	tree, where string,
-	side Side,
-) ([]string, error) {
-	held, err := history.Files(ctx, tree)
-	if err != nil {
-		return nil, err
-	}
+	tree string,
+	opened []open,
+	places map[string]bool,
+) (string, error) {
 	state := meeting.ours
-	if side == Theirs {
+	if meeting.side == Theirs {
 		state = meeting.theirs
 	}
-	has, err := history.Files(ctx, state)
+	held, err := history.Files(ctx, tree)
 	if err != nil {
-		return nil, err
+		return "", err
 	}
-	entries := make([]string, 0, len(held))
-	for _, file := range append(Under(held, where), Under(has, where)...) {
-		entries = append(entries, gone(len(tree), file))
-	}
-	listed, err := history.git.Output(ctx, nil, "--literal-pathspecs", listTree, "-r", "-z",
-		"--format=%(objectmode) %(objectname)%x09%(path)", state, "--", where)
+	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", state)
 	if err != nil {
-		return nil, fmt.Errorf(unread, err)
+		return "", fmt.Errorf(unread, err)
+	}
+	var entries []string
+	for _, one := range opened {
+		if one.made != "" {
+			entries = append(entries, gone(len(tree), one.made))
+		}
+	}
+	for _, file := range held {
+		if isIn(places, file) {
+			entries = append(entries, gone(len(tree), file))
+		}
+	}
+	for _, entry := range split(listed) {
+		if _, file, _ := strings.Cut(entry, "\t"); isIn(places, file) {
+			entries = append(entries, entry)
+		}
 	}
 
-	return append(entries, split(listed)...), nil
+	return history.edit(ctx, tree, entries)
+}
+
+// isIn says whether a file is one of some places, or in one.
+func isIn(places map[string]bool, file string) bool {
+	for ; file != "."; file = path.Dir(file) {
+		if places[file] {
+			return true
+		}
+	}
+
+	return false
 }
 
 // Released is the monadOS that a lock names, or none, and the inputs that it locks.
