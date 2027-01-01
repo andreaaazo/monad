@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
 	"slices"
 	"strings"
@@ -69,7 +70,7 @@ func (command *Command) Output(
 	run.Stdout = &printed
 	if !command.Asks {
 		run.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-		run.Cancel = func() error { return syscall.Kill(-run.Process.Pid, syscall.SIGKILL) }
+		run.Cancel = func() error { return stop(run.Process.Pid) }
 	}
 	run.Stdin = bytes.NewReader(input)
 	if command.Input != nil {
@@ -146,4 +147,15 @@ func (bounded *bounded) Write(content []byte) (int, error) {
 	bounded.kept = append(bounded.kept, some...)
 
 	return len(content), nil
+}
+
+// stop ends a program and the ones that it started. One that ended by itself at that moment is no
+// fault.
+func stop(program int) error {
+	err := syscall.Kill(-program, syscall.SIGKILL)
+	if errors.Is(err, syscall.ESRCH) {
+		return os.ErrProcessDone
+	}
+
+	return err
 }
