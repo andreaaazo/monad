@@ -83,8 +83,9 @@ func TestStatusSaysThatASetLostBlocks(t *testing.T) {
 	says(t, server(t, files, results+"fast.json", results+"system.json"), 1,
 		"fast: whole\n  "+never+fastScrub+fastRead+"large: not whole\n  a "+
 			"full scrub met blocks that no copy repairs: restore the files that sudo journalctl "+
-			"--grep=BTRFS names, then scrub it again with sudo systemctl start --no-block "+
-			largeScrub+"\n  last full scrub 2026-12-01 by "+largeScrub+"\nsystem: whole\n  "+
+			"--grep=BTRFS names, then, as root, run systemctl start --wait "+
+			largeScrub+" && btrfs device stats --reset /persist/large\n  last full scrub "+
+			"2026-12-01 by "+largeScrub+"\nsystem: whole\n  "+
 			never+systemScrub+systemRead)
 	files[results+"fast.json"] = folder
 	says(t, server(t, files), 70,

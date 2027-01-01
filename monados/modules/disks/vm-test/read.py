@@ -29,11 +29,13 @@ from steps import (
     healthy,
     install,
     limit,
+    mends,
     partition,
     pull,
     pull_under_writes,
     replacing,
     run_apart,
+    start,
     unhealthy,
     until,
     whole,
@@ -286,6 +288,8 @@ def read_first(
         message = "a start wrote on the disk that it left out"
         raise AssertionError(message)
 
+    machine.fail(start(SCRUBS["/"]))
+    unhealthy(machine, "a full scrub met blocks that no copy repairs")
     machine.succeed(
         asked(LOOK, "'cp old/system/@persist/kept /persist/kept; exit'"), "sync"
     )
@@ -296,6 +300,11 @@ def read_first(
     machine.succeed(f"systemctl start {READ}")
     whole(machine, "system")
     expect(machine, "system", dict.fromkeys(range(2), "in_sync"))
+    machine.succeed(mends(machine, "/"))
+    _, said = machine.execute(STATUS)
+    if "had errors" in said or "a full scrub met" in said:
+        message = f"the step that mends the system leaves its errors: {said}"
+        raise AssertionError(message)
     machine.shutdown()
 
     aside(machine, PULLED)
