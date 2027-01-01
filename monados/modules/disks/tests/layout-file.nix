@@ -72,7 +72,7 @@ in
             system = "/dev/disk/by-id/nvme-a-part2";
             data = "/dev/disk/by-id/nvme-a-part3";
           };
-          table = "--align-end --new=1:0:+4096M --typecode=1:EF00 --change-name=1:esp-0 --new=2:0:+1536M --typecode=2:8300 --change-name=2:system-0 --new=3:0:-64M --typecode=3:8300 --change-name=3:data-0";
+          table = "--align-end --new=1:0:+2048M --typecode=1:EF00 --change-name=1:esp-0 --new=2:0:+1536M --typecode=2:8300 --change-name=2:system-0 --new=3:0:-64M --typecode=3:8300 --change-name=3:data-0";
           format = [
             "mkfs.vfat -F 32 /dev/disk/by-id/nvme-a-part1"
             "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/nvme-a-part3"
@@ -175,7 +175,7 @@ in
       };
     };
     expected = {
-      table = "--align-end --new=1:0:+4096M --typecode=1:EF00 --change-name=1:esp-1 --new=2:0:+1536M --typecode=2:8300 --change-name=2:system-1 --new=3:0:-2600M --typecode=3:8300 --change-name=3:data-1 --new=4:0:-0 --typecode=4:8300 --change-name=4:partner-1";
+      table = "--align-end --new=1:0:+2048M --typecode=1:EF00 --change-name=1:esp-1 --new=2:0:+1536M --typecode=2:8300 --change-name=2:system-1 --new=3:0:-2600M --typecode=3:8300 --change-name=3:data-1 --new=4:0:-0 --typecode=4:8300 --change-name=4:partner-1";
       format = [
         "mkfs.vfat -F 32 /dev/disk/by-id/ata-b-part1"
         "integritysetup format --batch-mode --sector-size 4096 /dev/disk/by-id/ata-b-part4"

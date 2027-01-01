@@ -15,8 +15,12 @@ KEPT: sizes.Size = {
 }
 
 
+START: sizes.Start = {"bytes": 50 << 20, "room": 2048, "versions": 7}
+
+
 def weighed(contents: list[tuple[str, float]]) -> sizes.Weighed:
     return {
+        "start": START,
         "name": "server",
         "kept": KEPT,
         "contents": [(name, int(held * 1048576)) for name, held in contents],
@@ -155,15 +159,52 @@ class Sizes(unittest.TestCase):
             '    "python3": 138,\n    "the packages under 10 MiB": 24\n  }\n}',
         )
 
+    def test_a_start_fills_its_partition_and_takes_no_byte_past_it(
+        self,
+    ) -> None:
+        for versions, held in {4: 437 << 20, 7: 261844406}.items():
+            start: sizes.Start = {
+                "bytes": held,
+                "room": 2048,
+                "versions": versions,
+            }
+            read = weighed([]) | {"start": start}
+            with self.subTest(versions=versions):
+                self.assertEqual(sizes.too_large(read), "")
+                start["bytes"] += 1
+                self.assertTrue(sizes.too_large(read))
+
+    def test_a_red_says_what_the_partition_must_hold(self) -> None:
+        self.assertEqual(
+            sizes.too_large(
+                weighed([])
+                | {
+                    "start": {
+                        "bytes": 314572800,
+                        "room": 2048,
+                        "versions": 7,
+                    }
+                }
+            ),
+            "the largest start of a server takes 300.0 MiB. A start partition"
+            " of 2048 MiB must hold 7 at once, beside 300 MiB of other files:"
+            " that is 2400. Take out of the start what it does not need: a"
+            " larger partition serves only the disks formatted later",
+        )
+
     def test_a_file_too_heavy_stops_the_test(self) -> None:
         with TemporaryDirectory() as folder:
             file = Path(folder, "weighed.json")
-            for held, message in {
-                210: "",
-                230: "server weighs 230 MiB, 15%",
+            for (held, started), message in {
+                (210, 50): "",
+                (230, 50): "server weighs 230 MiB, 15%",
+                (210, 300): "the largest start of a server takes 300.0 MiB",
             }.items():
                 file.write_text(
-                    json.dumps(weighed([("linux-6.18", held)])),
+                    json.dumps(
+                        weighed([("linux-6.18", held)])
+                        | {"start": START | {"bytes": started << 20}}
+                    ),
                     encoding="utf-8",
                 )
                 said = ""
@@ -171,5 +212,5 @@ class Sizes(unittest.TestCase):
                     sizes.weigh(str(file))
                 except AssertionError as error:
                     said = str(error)
-                with self.subTest(held=held):
+                with self.subTest(held=held, started=started):
                     self.assertEqual(said[: len(message) or None], message)

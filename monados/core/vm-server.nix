@@ -12,7 +12,7 @@ let
 
   gib = {
     data = 4;
-    start = 4;
+    start = 2;
     system = 4;
   };
 in

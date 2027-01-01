@@ -45,7 +45,7 @@ const (
 	smallDisk   = 128_000_000_000
 	smallSystem = 24 << 10
 	spared      = 64
-	startPart   = 4 << 10
+	startPart   = 2 << 10
 	systemSize  = 64 << 10
 	tenths      = 10
 )

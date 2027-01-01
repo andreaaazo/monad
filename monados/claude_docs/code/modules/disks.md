@@ -34,6 +34,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/resume.md`: a replace that a stop cut, and a place that a spare took;
 - `claude_docs/code/modules/disks/growth.md`: the disk of the cloud, enlarged;
 - `claude_docs/code/modules/disks/benchmark.md`: what each column of `bench:disks-server` guarantees;
+- `claude_docs/code/modules/disks/subvolumes.md`: a subvolume that joins or leaves a formatted disk;
 - `claude_docs/code/modules/disks/stick.md`, `close.md`, `try.md`: a new key stick; the older keys; its monthly try.
 
 ## Files
@@ -54,7 +55,7 @@ What the layouts share, and the one of a workstation. Its parts:
 | `layout-file.nix` | `layout.json`, what `monad-disks` reads of that layout, and the program itself |
 | `upkeep.nix` | the monthly scrubs, checks and tries, disks added again at a start, the read of those in use, a cut replace, the check before an update |
 | `start.nix`, `arrays.nix` | `disks/server.md`: how it opens: its initrd, `mdadm.conf`, crypttab, the units that unlock |
-| `system.nix` | the subvolumes of the system, with their mount points, `hardened` and `noexec` |
+| `system.nix` | the subvolumes of the system, with their mount points and `noexec`; each is `nosuid` and `nodev` |
 | `home.nix` | `@home` mounted in the initrd, always |
 | `login.nix`, `greeting.nix`, `greeting-test.nix` | the state of a server's disks, to who enters: `claude_docs/code/modules/login.md` |
 | `crypttab.nix` | the bulk disk in `/etc/crypttab` |
@@ -70,7 +71,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - One layout, built from the settings of the host, not a base plus deltas, every value
   chosen by benchmark (the user decided): `docs/benchmarks/disks.md`.
 - The layout mounts `@persist` at `monad.persistence.root`,
-  `@home` and `@cache` below it, and `@monad` at `monad.nix.repository`, of the Nix slice.
+  `@home` below it, and `@monad` at `monad.nix.repository`, of the Nix slice.
 - `root.nix` and `home.nix` find the mount points of `system.nix` in
   `config.fileSystems`, not in `disko.devices`.
 - `home.nix` sets `neededForBoot` on `@home`: impermanence creates the directories of a

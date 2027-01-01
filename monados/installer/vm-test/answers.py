@@ -105,7 +105,7 @@ SERVED = {
                 ],
                 "fastStack": "md",
                 "partner": "/dev/disk/by-id/ata-QEMU_HARDDISK_QM00001",
-                "partnerSize": 884172,
+                "partnerSize": 886220,
                 "systemSize": 65536,
             },
         }

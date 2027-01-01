@@ -54,7 +54,7 @@ COPIED = 100
 DOOR = 2222
 ENDS = {
     "last-lba: 83886046": "last-lba: 94371806",
-    "size=    81784832": "size=    92270592",
+    "size=    79687680": "size=    90173440",
 }
 ENTERED = "journalctl --boot --grep='Accepted publickey'"
 FALSE_LEASES = (

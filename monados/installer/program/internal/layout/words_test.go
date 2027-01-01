@@ -16,7 +16,7 @@ const (
 	lonelyWords = `Disk 1: Model, 1.0 TB, SSD, disk-0
   the system and the fast data
 
-Room for the fast data, such as services: 927 GB
+Room for the fast data, such as services: 929 GB
 
 If this disk dies, everything on it is lost: keep a copy of the data elsewhere.
 
@@ -29,10 +29,10 @@ Disk 2: Model, 4.0 TB, hard disk, disk-1
 Disk 3: Model, 4.0 TB, hard disk, disk-2
   a spare for the system, and archives
 
-Room for the fast data, such as services: 927 GB
+Room for the fast data, such as services: 929 GB
 They are read at the speed of the NVMe SSD, and saved at that of the hard disk.
 Room for the archives, such as photos and films: 3.0 TB
-Not used: 927 GB of disk 3, as no other disk has the room for its copy
+Not used: 929 GB of disk 3, as no other disk has the room for its copy
 
 If one disk dies, any of them, nothing is lost and the server goes on. After a restart
 the data of that disk stay closed until you replace it.
@@ -46,13 +46,13 @@ The format takes about 3 hours. Then the server fills the copy by itself,
 for about 3 hours: until it ends, a disk that dies can take data with it.`
 
 	fastChoice = `: the fast data are saved at the speed of the SSD
-     Room for the fast data, such as services: 887 GB
+     Room for the fast data, such as services: 889 GB
      Room for the archives, such as photos and films: 40 GB
      Not used: 7.8 TB`
 
 	roomyChoice = `: the fast data are saved at the speed of the hard disk
-     Room for the fast data, such as services: 927 GB
-     Room for the archives, such as photos and films: 887 GB
+     Room for the fast data, such as services: 929 GB
+     Room for the archives, such as photos and films: 889 GB
      Not used: 6.1 TB`
 )
 
@@ -65,9 +65,9 @@ func TestChoicesSayWhatEachWayGives(t *testing.T) {
 		t.Errorf("Choices() = %q, want %q", told, want)
 	}
 
-	const nearHalf = 1927191478784
+	const nearHalf = 1929338962432
 	for size, want := range map[int]string{
-		nearHalf: "Fast, recommended", 1927192527360: "More room, recommended",
+		nearHalf: "Fast, recommended", 1929340011008: "More room, recommended",
 	} {
 		choices := beside(t, size)
 		if !slices.ContainsFunc(choices, func(choice string) bool {
@@ -100,7 +100,7 @@ func TestWordsCountTheRoomAndTheDeathsOfOtherSets(t *testing.T) {
 
 	for written, want := range map[string][]string{
 		"ssd 1000204886016,nvme 1000204886016": {
-			"927 GB\nThey are read at the speed of the NVMe SSD," +
+			"929 GB\nThey are read at the speed of the NVMe SSD," +
 				" and saved at that of the SSD.\n\nIf",
 			"until you replace it.\nIf a second",
 			"lost:\n  the system and the fast data, if they are disks 1 and 2\nTwo",
@@ -124,7 +124,7 @@ func TestWordsCountTheRoomAndTheDeathsOfOtherSets(t *testing.T) {
 		"nvme 1000204886016,nvme 2000398934016,hdd 4000787030016,hdd 8001563222016," +
 			"hdd 16000900661248": {
 			"disk-2\n  a spare for the system, and archives\n",
-			"services: 927 GB\n" + archivesRoom + "11.8 TB\nNot used: 1.0 TB of disk 2, as",
+			"services: 929 GB\n" + archivesRoom + "11.8 TB\nNot used: 1.0 TB of disk 2, as",
 			"until you replace it.\nA spare takes",
 			"lost:\n  the fast data, if they are disks 1 and 2\n" +
 				"  the archives, if they are two of disks 3, 4 and 5\nTwo",

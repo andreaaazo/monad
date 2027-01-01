@@ -427,7 +427,7 @@ in
         rest =
           disk:
           1024 * lib.toInt (lib.removeSuffix "G" vm.disko.devices.disk.${disk}.imageSize)
-          - 4096
+          - 2048
           - systemSize;
       in
       {

@@ -14,6 +14,6 @@
   ],
   "fastStack": "md",
   "partner": "/dev/disk/by-id/nvme-QEMU_NVMe_Ctrl_quick_1",
-  "partnerSize": 9409,
+  "partnerSize": 11457,
   "systemSize": 24576
 }

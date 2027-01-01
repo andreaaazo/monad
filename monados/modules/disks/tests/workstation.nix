@@ -211,19 +211,6 @@ in
             "nodev"
             "subvol=@monad"
           ];
-          "/persist/cache" = [
-            "noatime"
-            "compress=zstd:1"
-            "subvol=@cache"
-          ];
-          "/.snapshots" = [
-            "noatime"
-            "compress=zstd:1"
-            "nosuid"
-            "nodev"
-            "noexec"
-            "subvol=@snapshots"
-          ];
         };
       in
       [
@@ -447,8 +434,8 @@ in
       true
     ];
     expected = [
-      4096
-      4100
+      2048
+      2052
     ];
   };
 

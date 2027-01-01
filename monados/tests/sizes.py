@@ -11,6 +11,7 @@ from typing import TypedDict
 MEBIBYTE = 1 << 20
 MARGIN = 0.05
 LISTED = 10
+BESIDE = 300
 SMALL = f"the packages under {LISTED} MiB"
 FILE = "tests/sizes.json"
 
@@ -20,10 +21,17 @@ class Size(TypedDict):
     packages: dict[str, int]
 
 
+class Start(TypedDict):
+    bytes: int
+    room: int
+    versions: int
+
+
 class Weighed(TypedDict):
     name: str
     kept: Size
     contents: list[tuple[str, int]]
+    start: Start
 
 
 def package(name: str) -> str:
@@ -100,6 +108,22 @@ def wrong(weighed: Weighed) -> str:
     return ""
 
 
+def too_large(weighed: Weighed) -> str:
+    start = weighed["start"]
+    needed = start["versions"] * start["bytes"] + BESIDE * MEBIBYTE
+    if needed <= start["room"] * MEBIBYTE:
+        return ""
+    return (
+        f"the largest start of a {weighed['name']} takes"
+        f" {start['bytes'] / MEBIBYTE:.1f} MiB. A start partition of"
+        f" {start['room']} MiB must hold {start['versions']} at once, beside"
+        f" {BESIDE} MiB of other files: that is"
+        f" {needed / MEBIBYTE:.0f}. Take out of the start what it does not"
+        " need: a larger partition serves only the disks formatted later"
+    )
+
+
 def weigh(weighed: str) -> None:
-    if message := wrong(json.loads(Path(weighed).read_text(encoding="utf-8"))):
+    read: Weighed = json.loads(Path(weighed).read_text(encoding="utf-8"))
+    if message := "\n".join(filter(None, (wrong(read), too_large(read)))):
         raise AssertionError(message)

@@ -72,7 +72,7 @@ let
         (toString (lib.head shape))
         (lib.elemAt disk 1)
         held.table
-        (toString ([ 4096 ] ++ lib.tail settings ++ lib.drop 3 disk))
+        (toString ([ 2048 ] ++ lib.tail settings ++ lib.drop 3 disk))
       ]
     ) disks made;
 in

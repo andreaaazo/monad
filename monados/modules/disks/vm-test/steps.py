@@ -165,7 +165,7 @@ def partitions(
 ) -> None:
     machine.succeed(
         "sgdisk --align-end"
-        f" --new=1:0:+4096M --typecode=1:EF00 --change-name=1:esp-{n}"
+        f" --new=1:0:+2048M --typecode=1:EF00 --change-name=1:esp-{n}"
         f" --new=2:0:+{system}M --change-name=2:system-{n}"
         f" --new=3:0:0 --change-name=3:data-{n}"
         f" /dev/disk/by-id/virtio-{serial}",

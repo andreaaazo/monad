@@ -6,7 +6,7 @@
 let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
-  sizes.a = 5120;
+  sizes.a = 3072;
 in
 {
   name = "disks-stick";

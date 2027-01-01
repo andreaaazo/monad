@@ -23,6 +23,7 @@ What a host may weigh: `tests/sizes.{nix,py,json}`.
 - Not seen: under 5%, a package of less, or one listed that grows; what only the ISO holds, as the NVIDIA drivers and gcc.
 - Red too when a host weighs over 5% less: until the new size is written, what it lost could come back unseen.
 - The ISO: no limit (ADR 0066; the user decided, 2026-12-31).
+- It weighs the largest start of the role too, against the start partition: `claude_docs/code/modules/boot/room.md`.
 - Rejected: a round limit set by hand, 1700 MiB for a server of 1279; a history.
 
 ## Open points

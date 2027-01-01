@@ -241,7 +241,10 @@ let
       + import ./seal-test/damage.nix
       + import ./seal-test/keys.nix
       + import ./seal-test/entry.nix { inherit entrySeal lib; };
-    trial = server + import ./seal-test/trial.nix { inherit lib mirror; };
+    trial =
+      server
+      + import ./seal-test/trial.nix { inherit lib mirror; }
+      + import ./seal-test/room.nix;
     turn = server + import ./seal-test/turn.nix { inherit lib mirror threeDisks; };
   };
 in

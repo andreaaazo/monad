@@ -52,7 +52,7 @@ func TestCompleteWorksOutTheDisksOfAServer(t *testing.T) {
 		t.Fatal(encodeErr)
 	}
 	stick := strings.Split(string(written), `"stick":"`)[1][:36]
-	want := `{"partner":"/dev/disk/by-id/scsi-2","partnerSize":884172,"fastStack":"md",` +
+	want := `{"partner":"/dev/disk/by-id/scsi-2","partnerSize":886220,"fastStack":"md",` +
 		`"stick":"` + stick + `","disks":[` +
 		`{"device":"/dev/disk/by-id/nvme-Fast_SERIAL_1","set":"fast","type":"nvme"},` +
 		`{"device":"/dev/disk/by-id/scsi-2","set":"none","type":"hdd"}],` +

@@ -13,7 +13,7 @@
 let
   servers = import ../../disks/vm-test/server-nodes.nix { inherit lib slices; };
 
-  sizes = lib.genAttrs [ "a" "b" ] (_: 6144);
+  sizes = lib.genAttrs [ "a" "b" ] (_: 4096);
 
   another = import ./another.nix { pkgs = hostPkgs; };
 
