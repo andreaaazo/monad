@@ -75,3 +75,5 @@ past the cache (what Ctrl+C kills had not started: it runs again), or, with the 
 
 - The passphrase stays in RAM.
 - Ctrl+C in the wait: Go alone.
+- The boot's keys are made here and in `core/vm.nix`. One maker, of `boot`: 45 lines away, 35 more. To weigh once `sbsign` signs.
+- A superblock is read here (`internal/mirror`) and in `disks`. One reader: 77 away, 100 more.
