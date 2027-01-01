@@ -28,6 +28,7 @@ SYSTEM = 1536
 SMALL = 512
 FULL = 16
 ROOM = 1024
+LARGEST_JOURNAL = 65 * 1024
 LOG = ("/persist/r2", f"{FAST}/r2")
 LOGS = (*LOG, f"{LARGE}/r2")
 SPARE = "write_mostly,spare"
@@ -176,7 +177,10 @@ def partitions(
 def member(serial: str, number: int, name: str) -> tuple[str, str]:
     device = partition(serial, number)
     return (
-        f"integritysetup format --batch-mode --sector-size 4096 {device}",
+        (
+            "integritysetup format --batch-mode --journal-size 8M"
+            f" --sector-size 4096 {device}"
+        ),
         f"integritysetup open --allow-discards {device} {name}",
     )
 
@@ -464,6 +468,30 @@ def expect(machine: QemuMachine, array: str, roles: dict[int, str]) -> None:
     found = members(machine, array)
     if found != expected:
         message = f"{array} holds {found}, not {expected}"
+        raise AssertionError(message)
+
+
+def room_for_a_journal(machine: QemuMachine, array: str, leg: int) -> int:
+    name = f"integrity-{array}-{leg}"
+    said = machine.succeed(
+        f"md=/sys/class/block/$(basename $(realpath /dev/md/{array}))/md;"
+        f" dm=$(basename $(realpath /dev/mapper/{name}));"
+        " cat /sys/class/block/$dm/size $md/dev-$dm/offset $md/component_size;"
+        f" dmsetup table {name} | sed 's/.*journal_sectors:\\([0-9]*\\).*/\\1/'"
+    )
+    size, offset, used, journal = (int(line) for line in said.split())
+    return (size - offset + journal) // 2 - used
+
+
+def roomy(machine: QemuMachine) -> None:
+    short = [
+        (array, leg, room)
+        for array in ("system", "fast")
+        for leg in (0, 1)
+        if (room := room_for_a_journal(machine, array, leg)) < LARGEST_JOURNAL
+    ]
+    if short:
+        message = f"each leg can have a journal of 64 MiB, in KiB: {short}"
         raise AssertionError(message)
 
 
