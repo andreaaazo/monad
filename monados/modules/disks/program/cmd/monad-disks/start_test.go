@@ -149,8 +149,14 @@ func TestStatusSaysWhichHalfRunsAndWhy(t *testing.T) {
 		},
 		"the disk that mdadm took": {
 			files: map[string]string{whyFile: "mdadm"},
-			want: explained + look + usedA + "taken by mdadm, for the start could not judge the " +
-				"disks: sudo journalctl --boot --unit=monad-arrays.service says why\n" + leftB,
+			want: explained + look + usedA + "taken as mdadm shows it written last, for the " +
+				"start could not judge the disks, or start those it chose: sudo journalctl " +
+				"--boot --unit=monad-arrays.service says why\n" + leftB,
+		},
+		"an older disk, once the others did not start": {
+			files: map[string]string{whyFile: "alone"},
+			want: explained + look + usedA + "taken as the disks written after it did not " +
+				"start: sudo journalctl --boot --unit=monad-arrays.service says why\n" + leftB,
 		},
 		"a start that did not say why, nor when": {
 			files: map[string]string{

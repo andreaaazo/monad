@@ -195,9 +195,7 @@ func vouches(left *disk, inside []*disk) bool {
 
 func chain(shape [2]uint16, seed uint64, by guard, sum *toll) *story {
 	looks := rand.New(rand.NewPCG(seed, 1))
-	tale := &story{
-		chained: true, dice: rand.New(rand.NewPCG(seed, seed)), tellf: func(string, ...any) {},
-	}
+	tale := &story{chained: true, tellf: func(string, ...any) {}}
 	tale.ask = func(left *disk, inside []*disk, named []uint64) ([]string, error) {
 		stays, heard := by.weighs(left, inside, looks.IntN(4) == 0)
 		if stays {
@@ -219,5 +217,5 @@ func chain(shape [2]uint16, seed uint64, by guard, sum *toll) *story {
 		return options, reason
 	}
 
-	return playOn(tale, shape)
+	return playOn(tale, shape, seed)
 }

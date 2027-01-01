@@ -330,7 +330,7 @@ func TestAStartTakesTheHalfThatWroteLastOfTheDisksNamed(t *testing.T) {
 		},
 		"one in line with a part of the others": {
 			"12", []block{
-				three(0, "0 1 2").at(4), three(1, "0 1 2").at(5), three(2, "- 1 2").at(6),
+				three(0, "0 1 2").at(5), three(1, "0 1 2").at(6), three(2, "0 1 2").at(6),
 			}, 2,
 		},
 	} {
@@ -346,6 +346,66 @@ func TestAStartTakesTheHalfThatWroteLastOfTheDisksNamed(t *testing.T) {
 				t.Errorf("Choose() = %q, want %q", got, test.want)
 			}
 		})
+	}
+}
+
+func TestAStartJoinsByANumberThatMdGivesAgainOnlyWhatOneUpdateWrote(t *testing.T) {
+	t.Parallel()
+
+	zero, one := leg(0, "0 1").on(7).at(5), leg(1, "0 1").on(7).at(5)
+	first, third := leg(0, "0 - 1").on(7).at(5), leg(2, "0 - 1").on(7).at(5)
+	second, fourth := leg(2, "- - 0 1").on(7).at(5), leg(3, "- - 0 1").on(7).at(5)
+
+	for name, test := range map[string]struct {
+		want string
+		pair [2]block
+	}{
+		"one update":              {"01", [2]block{second, fourth}},
+		"another second":          {"0", [2]block{second, fourth.on(8)}},
+		"another disk beside one": {"0", [2]block{second, leg(3, "- - 0 1 -").like(fourth)}},
+		"a disk that left one":    {"0", [2]block{second, leg(3, "x - 0 1").like(fourth)}},
+		"one apart":               {"1", [2]block{second, fourth.at(6)}},
+
+		"one number given once":    {"01", [2]block{first, third}},
+		"the same, another second": {"0", [2]block{first, third.on(8)}},
+		"the same, one apart":      {"1", [2]block{first, third.at(6)}},
+
+		"numbers given once, another second": {"01", [2]block{zero, one.on(8)}},
+		"numbers given once, one apart":      {"10", [2]block{zero, one.at(6)}},
+	} {
+		found := []*halves.Leg{read(t, test.pair[0].bytes()), read(t, test.pair[1].bytes())}
+		together, reason := halves.Choose(found, found)
+		if got := said(together, found, reason); got != test.want {
+			t.Errorf("%s: Choose() = %q, want %q", name, got, test.want)
+		}
+	}
+}
+
+func TestTwoHalvesThatPassForOneStartApart(t *testing.T) {
+	t.Parallel()
+
+	for told, story := range map[string]struct {
+		by    func(one, two *super) bool
+		seed  uint64
+		shape [2]uint16
+	}{
+		"the second of the last update": {func(one, two *super) bool {
+			return one.events == two.events && one.roles == two.roles
+		}, 22564, [2]uint16{4, 2}},
+		"the counter of the last update": {func(one, two *super) bool {
+			return one.events != two.events
+		}, 6128, [2]uint16{4, 2}},
+		"the same, beside a number given once": {func(one, two *super) bool {
+			return one.events != two.events && min(one.seat.number, two.seat.number) < 2
+		}, 23188, [2]uint16{4, 3}},
+	} {
+		tale := play(story.shape, story.seed, consult, func(string, ...any) {})
+		passes := slices.ContainsFunc(tale.twins(), func(twins [2]*super) bool {
+			return story.by(twins[0], twins[1])
+		})
+		if fault := newStart(tale).pairs(); fault != "" || !passes {
+			t.Errorf("%s: two halves pass for one: %t, joined: %q", told, passes, fault)
+		}
 	}
 }
 
