@@ -392,19 +392,18 @@ func aside(branch string, midway bool) []notice.Notice {
 }
 
 // beside names each file, or folder, that had one name with a folder, or a file, once the device
-// that
-// chose between them is out.
+// that chose between them is out.
 func beside(names []string) []notice.Notice {
-	const text = "%s and %s had one name, one as a file and one as a folder, and the device that " +
-		"chose between them is out. Keep what you need, then delete the second or give it another " +
-		"name"
+	const text = "%s and %s had one name, one as a file and one as a folder, and the device " +
+		"that chose between them is out. Keep what you need, then delete the second or give it " +
+		"another name"
 
 	said := make([]notice.Notice, 0, len(names))
 	for _, name := range names {
-		place := name[:strings.LastIndex(name, "~")]
+		first := name[:strings.LastIndex(name, "~")]
 		said = append(said, notice.Notice{
-			Files: []string{place, name}, Kind: notice.Kept,
-			Text: fmt.Sprintf(text, named(place), named(name)),
+			Files: []string{first, name}, Kind: notice.Kept,
+			Text: fmt.Sprintf(text, named(first), named(name)),
 		})
 	}
 

@@ -139,9 +139,9 @@ func TestWhatWasThereFirstHasItsPlaceAgain(t *testing.T) {
 		if held := desk.notes(); held != want || !alike(desk, bed) {
 			t.Errorf("it was a file %v: desk holds %q, as bed %v", wasFile, held, alike(desk, bed))
 		}
-		line := "notes and '" + beside + "' had one name, one as a file and one as a folder, and the " +
-			"device that chose between them is out. Keep what you need, then delete the second or " +
-			"give it another name"
+		line := "notes and '" + beside + "' had one name, one as a file and one as a folder, and " +
+			"the device that chose between them is out. Keep what you need, then delete the " +
+			"second or give it another name"
 		if !slices.Contains(says(said), line) || !slices.Contains(says(desk.looks()), line) {
 			t.Errorf("it was a file %v: bed says %q", wasFile, says(said))
 		}

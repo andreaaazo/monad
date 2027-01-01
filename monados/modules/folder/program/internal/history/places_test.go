@@ -42,7 +42,9 @@ func TestAFileInThePlaceOfAFolderIsOneSideWhole(t *testing.T) {
 func TestWhatWasThereFirstHasItsPlaceAgain(t *testing.T) {
 	t.Parallel()
 
-	for _, taken := range []string{"", "hosts~folder", "hosts~folder/a", "hosts~file", "hosts~file/a"} {
+	for _, taken := range []string{
+		"", "hosts~folder", "hosts~folder/a", "hosts~file", "hosts~file/a",
+	} {
 		with := func(files map[string]string) map[string]string {
 			files["k"] = "k\n"
 			if taken != "" {
@@ -87,7 +89,7 @@ func TestTwoAnswersThatWhoIsOutJoinedBothStay(t *testing.T) {
 
 	from := meets(t, map[string]string{"k": "k\n"})
 	asFile := map[string]string{"hosts": "one\n"}
-	asFolder := map[string]string{"hosts/a": "a\n"}
+	asFolder := map[string]string{"hosts/a": "a\n", "hosts~folder": "of the owner\n"}
 	file, folder := from.makes(asFile), from.makes(asFolder)
 	one, other := from.makes(asFile, file, folder), from.makes(asFolder, folder, file)
 	for _, tree := range []map[string]string{asFile, asFolder} {
@@ -95,7 +97,11 @@ func TestTwoAnswersThatWhoIsOutJoinedBothStay(t *testing.T) {
 		later := maps.Clone(tree)
 		later["more"] = "more\n"
 		from.is(from.without(from.makes(later, void), void), map[string]string{
-			"hosts": "one\n", "hosts~folder/a": "a\n", "k": "k\n", "more": "more\n",
+			"hosts":            "one\n",
+			"hosts~folder_1/a": "a\n",
+			"hosts~folder":     "of the owner\n",
+			"k":                "k\n",
+			"more":             "more\n",
 		})
 	}
 }

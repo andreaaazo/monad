@@ -18,7 +18,7 @@ import (
 )
 
 // beside is the name of a file, or of a folder, that stays beside another one which has its place.
-var beside = regexp.MustCompile(`^(.+)~(file|folder)(_[0-9]+)?$`)
+var beside = regexp.MustCompile(`^(.+)~(file|folder)(_\d+)?$`)
 
 // places is the side of each place that is a file on one side and a folder on the other.
 func (history *History) places(
@@ -232,31 +232,6 @@ func (history *History) returns(
 	return history.edit(ctx, tree, entries)
 }
 
-// aside is each of these entries that is a place, or in one, under the first name beside it that is
-// free among some files.
-func aside(entries []string, where string, held []string) []string {
-	free := func(form string) string {
-		name := where + form
-		for number := 1; len(Under(held, name)) > 0; number++ {
-			name = fmt.Sprintf("%s%s_%d", where, form, number)
-		}
-
-		return name
-	}
-	asFile, asFolder := free("~file"), free("~folder")
-	var moved []string
-	for _, entry := range entries {
-		meta, file, _ := strings.Cut(entry, "\t")
-		if inside, isIn := strings.CutPrefix(file, where+"/"); isIn {
-			moved = append(moved, meta+"\t"+asFolder+"/"+inside)
-		} else if file == where {
-			moved = append(moved, meta+"\t"+asFile)
-		}
-	}
-
-	return moved
-}
-
 // placed is what a state holds in each place that its side has.
 func (history *History) placed(
 	ctx context.Context,
@@ -282,6 +257,31 @@ func Under(files []string, name string) []string {
 	return slices.DeleteFunc(slices.Clone(files), func(file string) bool {
 		return file != name && !strings.HasPrefix(file, name+"/")
 	})
+}
+
+// aside is each of these entries that is a place, or in one, under the first name beside it that is
+// free among some files.
+func aside(entries []string, where string, held []string) []string {
+	free := func(form string) string {
+		name := where + form
+		for number := 1; len(Under(held, name)) > 0; number++ {
+			name = fmt.Sprintf("%s%s_%d", where, form, number)
+		}
+
+		return name
+	}
+	asFile, asFolder := free("~file"), free("~folder")
+	var moved []string
+	for _, entry := range entries {
+		meta, file, _ := strings.Cut(entry, "\t")
+		if inside, isIn := strings.CutPrefix(file, where+"/"); isIn {
+			moved = append(moved, meta+"\t"+asFolder+"/"+inside)
+		} else if file == where {
+			moved = append(moved, meta+"\t"+asFile)
+		}
+	}
+
+	return moved
 }
 
 // place is where a file is, of which Git may have made up the name: with a folder in its place on
