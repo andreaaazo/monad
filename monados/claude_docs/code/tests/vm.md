@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tests in virtual machines
 
-In CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`. What a host may weigh: `claude_docs/code/tests/size.md`.
+In CI alone (ADR 0001). Others: `claude_docs/code/tests.md`. What a host may weigh: `claude_docs/code/tests/size.md`.
 
 ## The jobs
 
@@ -66,7 +66,7 @@ In CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`. What a host m
   - AMD's `abmlevel` at 0 (ADR 0016), no new CI job (the user decided);
   - after a reboot: the same, `/` and home empty, `machine-id` and what persists kept;
   - on a server, after a cut: `/` empty, a lost build back.
-- The passphrase in US layout: QEMU sends key positions.
+- Passphrase in US layout: QEMU sends key positions.
 - No real card.
 
 ## Open points
