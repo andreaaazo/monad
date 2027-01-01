@@ -60,6 +60,7 @@ const (
 	indexed     = "index"
 	input       = "--stdin"
 	lists       = "rev-list"
+	literally   = "--literal-pathspecs"
 	largest     = "%w, the largest in %s"
 	listTree    = "ls-tree"
 	locked      = ".lock"

@@ -311,6 +311,15 @@ func (look *Look) passes(ctx context.Context, seen *looked, from string, gift *g
 	if err != nil {
 		return err
 	}
+	if stay := inPlace(from, files, stays); stay != nil {
+		return stay
+	}
+
+	return look.fits(ctx, seen, from, next)
+}
+
+// inPlace refuses files of which one has the place of what stays here.
+func inPlace(from string, files []string, stays *history.Left) error {
 	for _, one := range stays.Large {
 		if stands(files, one) {
 			return staysHere(from, one, "is too large for it. Move that one out of the folder")
@@ -326,7 +335,7 @@ func (look *Look) passes(ctx context.Context, seen *looked, from string, gift *g
 		}
 	}
 
-	return look.fits(ctx, seen, from, next)
+	return nil
 }
 
 // stands says whether one of some files has the place of another, or is in it, or around it.

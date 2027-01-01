@@ -290,7 +290,7 @@ func (history *History) packed(
 			"GIT_INDEX_FILE="+filepath.Join(folder, indexed), "GIT_OBJECT_DIRECTORY="+folder,
 		)
 		_, err = git.Text(ctx,
-			append([]string{"--literal-pathspecs", adds, forced, "--"}, files...)...)
+			append([]string{literally, adds, forced, "--"}, files...)...)
 		if err != nil {
 			return 0, fmt.Errorf(unweighed, err)
 		}
