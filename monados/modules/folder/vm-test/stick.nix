@@ -34,7 +34,10 @@ in
       pkgs.gitMinimal
       (pkgs.callPackage ../program/restore.nix { })
     ];
-    networking.resolvconf.enable = false;
+    networking = {
+      nftables.enable = true;
+      resolvconf.enable = false;
+    };
     services.userborn.enable = true;
     time.timeZone = "UTC";
     users.users = {
