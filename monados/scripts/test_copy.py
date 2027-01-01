@@ -752,6 +752,15 @@ class HistoryTest(Keeping):
         self.assertIn("./hosts/web/host.nix", listed)
         self.assertNotIn("./.git", listed)
 
+    def test_a_copy_of_the_same_change_takes_its_place(self) -> None:
+        change = self.begin_history()
+        self.introduce_with_history(change)
+        self.unasked()
+        self.assertEqual(
+            {self.today, self.key, self.copy_of(change)},
+            set(self.stick.iterdir()),
+        )
+
     def test_a_copy_that_breaks_leaves_the_older_one(self) -> None:
         first = self.begin_history()
         self.introduce_with_history(first)
