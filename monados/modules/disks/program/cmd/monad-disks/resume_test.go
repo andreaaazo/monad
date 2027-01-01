@@ -289,6 +289,29 @@ func TestReplaceCutInTheFormatLeavesABtrfsThatTookTheDiskSince(t *testing.T) {
 	}
 }
 
+func TestReplaceCutInTheFormatLeavesAnArrayOnADiskOfABtrfs(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range map[string]struct {
+		signed, kinds, head, part string
+	}{
+		"in the part of the btrfs, beside an old signature": {
+			signed3, "DM_integrity\ncrypto_LUKS\n", head9, "3",
+		},
+		"in the part of the btrfs, with no signature": {signed3, "", head9, "3"},
+		"in its own part, under a signature of LUKS":  {signed2, "crypto_LUKS\n", head8, "2"},
+	} {
+		cut := halted(cutVolume(drawnC))
+		cut.prints[test.signed] = test.kinds
+		cut.prints[test.head] = leg(mark) + strings.Repeat("\x00", 128<<10-len(leg(mark)))
+		code, text, seen := attempt(t, cut)
+		if code != 65 || slices.Contains(seen, drawnAgain) ||
+			!strings.Contains(text, "/disk/e-part"+test.part+": a set wrote on it since") {
+			t.Errorf("run() with one %s = %d, %q after %q", name, code, text, seen)
+		}
+	}
+}
+
 func TestReplaceCutInTheFormatOpensNoPartThatHoldsAnotherKind(t *testing.T) {
 	t.Parallel()
 
@@ -1173,6 +1196,13 @@ func usedSince() map[string]struct {
 		"an array, whose superblock mdadm then erased": {func(cut *trial) {
 			cut.prints[head8] = holds(8192, "bitm")
 		}, "2: " + used, both, before[:4]},
+		"an array, beside an old signature of LUKS": {func(cut *trial) {
+			cut.prints[signed2] = "DM_integrity\ncrypto_LUKS\n"
+			cut.prints[head8] = holds(4096, mark)
+		}, "2: " + used, both, before[:4]},
+		"an array, under a signature of LUKS alone": {func(cut *trial) {
+			cut.prints[signed3], cut.prints[head9] = "crypto_LUKS\n", holds(4096, mark)
+		}, "3: " + used, both, before},
 		"an array, in its last block read": {func(cut *trial) {
 			cut.prints[head8] = holds(len(zeros)-1, "x")
 		}, "2: " + used, both, before[:4]},

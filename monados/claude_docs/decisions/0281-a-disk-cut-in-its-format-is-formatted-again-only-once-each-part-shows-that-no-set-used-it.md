@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Context
 
-- It wins on a line of ADR 0248: with its PARTUUID on the disk, `vfat`, dm-integrity and LUKS "are its own".
+- It wins on a line of ADR 0248: `vfat`, dm-integrity and LUKS "are its own".
 - Each disk in use has its copy of the record. One that goes out during the format keeps it; the others fill the new disk, then
   die. After a start from that one, `status` named the `replace` that erased the newest copy.
 - "Never lose data" (the user).
@@ -37,10 +37,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Decision
 
-- Before it closes anything, `replace` reads each partition but the start one. One with a signature, or open, must hold 128 KiB of
-  zeros, as `integritysetup` leaves them, or a LUKS no btrfs. Else it refuses.
+- Before it closes anything, `replace` reads each partition but the first. One with a signature, or open, must hold, by
+  its declaration, 128 KiB of zeros, as `integritysetup` leaves them, or a LUKS with no btrfs. Else it refuses.
 - The format first erases the signatures of its partitions: a superblock seen later is of a set, not of an older life.
-- So `return-disks`, which reads them at each start, removes the record once the new disk shows one: `status` names no `replace`.
+- `return-disks`, which reads them at each start, removes the record once the new disk shows one: `status` names no `replace`.
 - It wins on 1 and 3, loses on 4. Door: two-way.
 - Details: `claude_docs/code/modules/disks/resume.md`.
 

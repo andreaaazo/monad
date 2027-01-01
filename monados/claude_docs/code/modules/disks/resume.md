@@ -18,9 +18,9 @@ was beside it (below).
   it, and removes the record at a good end, never with one copy left of a part. The last `replace` writes over it.
 - Of a disk gone, not declared or with another PARTUUID, or that does not read, it does nothing: `status` names it, with the `rm`.
 - **Cut in the format** (ADRs 0248, 0281): typed again, it formats the disk with no `wipefs`; no start does.
-  - A disk that went out meanwhile keeps this record, while the others fill the new one. So each part must read and, when
-    signed, open as the format leaves it: 128 KiB of zeros, or a LUKS with no btrfs (`unused.go`).
-  - `return-disks` removes the record once the new disk shows a superblock: the format first erases the old ones.
+  - A disk that went out meanwhile keeps this record; the others fill the new one. So each part must read and, when
+    signed, open as its format leaves it: 128 KiB of zeros, or, if of a btrfs, a LUKS with none (`unused.go`).
+  - `return-disks` removes the record once the new disk shows a superblock: the format erases old ones.
 
 ## What the unit does
 

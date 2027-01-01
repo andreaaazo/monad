@@ -76,14 +76,14 @@ func (host *Host) vacant(
 	if openErr != nil {
 		return fmt.Errorf("it does not open: %w", openErr)
 	}
+	blank := blankOf(parts, partition, kinds)
 	machine := look(host.Files, host.Namer)
 	for _, name := range open {
 		head, readErr := host.head(ctx, machine, name)
 		if readErr != nil {
 			return fmt.Errorf(noRead, readErr)
 		}
-		btrfsIn := strings.HasPrefix(head[btrfsAt:], btrfsMagic)
-		if btrfsIn || !slices.Contains(kinds, ofLUKS) && strings.Trim(head, "\x00") != "" {
+		if !blank(head) {
 			return errUsed
 		}
 	}
@@ -147,6 +147,19 @@ func (run *returning) outgrows(
 	_, dropErr := run.Run(ctx, "", remove, force, layout.Resume.Result)
 
 	return dropErr
+}
+
+// blankOf gives what the format leaves in a partition, by what this is declared for, as an old
+// signature can stay beside the new one: zeros, or a LUKS with no btrfs.
+func blankOf(parts []*part, partition string, kinds []string) func(head string) bool {
+	ofBtrfs := slices.ContainsFunc(parts, func(held *part) bool {
+		return held.Partition == partition && held.array == ""
+	})
+	if ofBtrfs && slices.Contains(kinds, ofLUKS) && !slices.Contains(kinds, ofIntegrity) {
+		return func(head string) bool { return !strings.HasPrefix(head[btrfsAt:], btrfsMagic) }
+	}
+
+	return func(head string) bool { return strings.Trim(head, "\x00") == "" }
 }
 
 // givesUp gives the commands that give up all that a disk holds.
