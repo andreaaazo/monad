@@ -47,7 +47,7 @@ type Look struct {
 	// Outcome is what came of the answer.
 	outcome *question.Outcome
 	// Shut is who another device put out, while a commit by hand waits.
-	shut place.Shut
+	shut *place.Shut
 	// Unread is why the list of those did not read, and so nobody got anything until this look.
 	unread error
 	// Step is told before each step of an arrival. Only a test sets it.

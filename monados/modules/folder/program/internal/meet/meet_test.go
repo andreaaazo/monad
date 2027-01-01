@@ -191,7 +191,8 @@ func TestWhoIsPutOutElsewhereIsHeardAlone(t *testing.T) {
 	t.Parallel()
 
 	pcs := house(t, desk, lap, bed)
-	shuts := place.Shut{lap: {By: map[string]string{bed: ""}, Key: pcs[desk].keyOf(lap)}}
+	shuts := place.NewShut()
+	shuts.Outs[lap] = &place.Out{By: []string{bed}, Key: pcs[desk].keyOf(lap)}
 	if err := shuts.Keep(pcs[desk].State); err != nil {
 		t.Fatal(err)
 	}
@@ -201,7 +202,7 @@ func TestWhoIsPutOutElsewhereIsHeardAlone(t *testing.T) {
 		t.Fatalf("lap has %q of desk, which has %q of lap and %q of bed", pcs[lap].has(desk),
 			pcs[desk].has(lap), pcs[desk].has(bed))
 	}
-	shuts[lap].Key = "another"
+	shuts.Outs[lap].Key = "another"
 	if err := shuts.Keep(pcs[desk].State); err != nil {
 		t.Fatal(err)
 	}
@@ -236,14 +237,17 @@ func TestWhoIsNotLetInIsVisitedMoreOften(t *testing.T) {
 
 	one := house(t, desk, lap)[desk]
 	one.visits()
-	out := &place.Out{By: map[string]string{bed: ""}, Key: one.keyOf(lap)}
-	for _, shuts := range []place.Shut{nil, {lap: out}} {
+	shuts := place.NewShut()
+	for _, isShut := range []bool{false, true} {
+		if isShut {
+			shuts.Outs[lap] = &place.Out{By: []string{bed}, Key: one.keyOf(lap)}
+		}
 		if err := shuts.Keep(one.State); err != nil {
 			t.Fatal(err)
 		}
 		one.visited(11*time.Minute, nil)
-		if err := one.Ask(t.Context()); err != nil || (one.asks() != nil) != (shuts != nil) {
-			t.Errorf("with %v out it asks for %v: %v", shuts, one.asks(), err)
+		if err := one.Ask(t.Context()); err != nil || (one.asks() != nil) != isShut {
+			t.Errorf("with lap out, %v, it asks for %v: %v", isShut, one.asks(), err)
 		}
 	}
 }

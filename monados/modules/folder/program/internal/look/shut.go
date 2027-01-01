@@ -20,12 +20,11 @@ import (
 
 // shuts notes who is out by what another device gave, while a commit by hand waits: nothing of that
 // comes into the folder before it, but from now on this machine gives those nothing. So no name
-// and no commit of the owner is touched, and the put-out comes its usual way after.
+// and no commit of the owner is touched, and the put-out comes its usual way after. What was read
+// is remembered once it is all worked out, or a fault would pass for nobody at each later look.
 func (look *Look) shuts(ctx context.Context, tips *history.Tips, taking *taking) error {
 	over := taking.tip + " " + tips.Shared
-	if slices.ContainsFunc(slices.Collect(maps.Values(look.shut)), func(out *place.Out) bool {
-		return out.By[taking.from] == over
-	}) {
+	if look.shut.Heard[taking.from] == over {
 		return nil
 	}
 	here, err := look.History.Here(ctx)
@@ -39,13 +38,19 @@ func (look *Look) shuts(ctx context.Context, tips *history.Tips, taking *taking)
 	if err != nil {
 		return wrong(ctx, taking.from, err)
 	}
-	look.forgets(taking.says)
 	state := tips.Shared
 	if word != nil {
 		state = word.state
 	}
+	outs, err := look.believed(ctx, taking, state)
+	if err != nil {
+		return err
+	}
+	look.shut.Forgets(taking.says)
+	look.lists(taking.from, outs)
+	look.shut.Heard[taking.from] = over
 
-	return look.believes(ctx, taking, state, over)
+	return nil
 }
 
 // parted is why something does not come, or none, once it is noted who is out by it all the same:
@@ -60,52 +65,52 @@ func (look *Look) parted(ctx context.Context, taking *taking, gift *gift, why er
 	if gift != nil && why != nil {
 		state = gift.state
 	}
-	failed := look.believes(ctx, taking, state, "")
-	if failed != nil {
-		return failed
+	outs, err := look.believed(ctx, taking, state)
+	if err != nil {
+		return err
 	}
+	look.lists(taking.from, outs)
+	delete(look.shut.Heard, taking.from)
 
 	return why
 }
 
-// believes notes who is out by a word that waits: who is not in a state that it makes, and who has
+// believed is who is out by a word that waits: who is not in a state that it makes, and who has
 // another key in it, though that file does not come.
-func (look *Look) believes(ctx context.Context, taking *taking, state, over string) error {
+func (look *Look) believed(
+	ctx context.Context,
+	taking *taking,
+	state string,
+) (map[string]*place.Out, error) {
 	shared := taking.now.tips.Shared
 	outs, err := look.absent(ctx, shared, state)
+	if err != nil || len(taking.apart) == 0 {
+		return outs, err
+	}
+	theirs, err := look.absent(ctx, shared, taking.tip)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	if len(taking.apart) > 0 {
-		theirs, readErr := look.absent(ctx, shared, taking.tip)
-		if readErr != nil {
-			return readErr
-		}
-		maps.DeleteFunc(theirs, func(name string, _ *place.Out) bool {
-			return !slices.Contains(taking.apart, device.Place(name))
-		})
-		maps.Copy(outs, theirs)
-	}
-	for name, out := range outs {
-		out.By = make(map[string]string)
-		if known := look.shut[name]; known != nil {
-			out.Anew = out.Anew && known.Anew
-			maps.Copy(out.By, known.By)
-		}
-		out.By[taking.from] = over
-		look.shut[name] = out
-	}
+	maps.DeleteFunc(theirs, func(name string, _ *place.Out) bool {
+		return !slices.Contains(taking.apart, device.Place(name))
+	})
+	maps.Copy(outs, theirs)
 
-	return nil
+	return outs, nil
 }
 
-// forgets drops what some said, as their word is heard again or counts no more.
-func (look *Look) forgets(whose func(by string) bool) {
-	maps.DeleteFunc(look.shut, func(_ string, out *place.Out) bool {
-		maps.DeleteFunc(out.By, func(by, _ string) bool { return whose(by) })
-
-		return len(out.By) == 0
-	})
+// lists adds who is out by the word of a device.
+func (look *Look) lists(by string, outs map[string]*place.Out) {
+	for name, out := range outs {
+		out.By = []string{by}
+		if known := look.shut.Outs[name]; known != nil {
+			out.Anew = out.Anew && known.Anew
+			out.By = append(out.By, known.By...)
+		}
+		slices.Sort(out.By)
+		out.By = slices.Compact(out.By)
+		look.shut.Outs[name] = out
+	}
 }
 
 // absent is each other device of a state that is not in the next, or has another key there.
@@ -164,12 +169,12 @@ func keyOf(file string, content []byte) string {
 // machine, only the owner knows: each is believed in this alone, as it ends with the commit, and
 // this machine goes on hearing them all. A look that did not come to the others knows nothing new.
 func (look *Look) closes(ctx context.Context) ([]notice.Notice, error) {
-	if len(look.shut) > 0 {
+	if len(look.shut.Outs) > 0 {
 		if err := look.outlive(ctx); err != nil {
 			return nil, err
 		}
 	}
-	said := make([]notice.Notice, 0, 1+len(look.shut))
+	said := make([]notice.Notice, 0, 1+len(look.shut.Outs))
 	if look.unread != nil {
 		said = append(said, notice.Notice{
 			Kind: notice.Failed,
@@ -178,8 +183,8 @@ func (look *Look) closes(ctx context.Context) ([]notice.Notice, error) {
 				"this line stays, another one says what stops the look.",
 		})
 	}
-	for _, name := range slices.Sorted(maps.Keys(look.shut)) {
-		said = append(said, shutting(name, look.shut[name]))
+	for _, name := range slices.Sorted(maps.Keys(look.shut.Outs)) {
+		said = append(said, shutting(name, look.shut.Outs[name], look.shut.Heard))
 	}
 	if !look.isThrough {
 		return said, nil
@@ -198,17 +203,19 @@ func (look *Look) outlive(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	look.forgets(func(by string) bool { return !slices.Contains(files, device.Place(by)) })
+	look.shut.Forgets(func(by string) bool {
+		return !slices.Contains(files, device.Place(by))
+	})
 
 	return nil
 }
 
 // shutting is the line of a device that gets nothing. While a commit by hand waits nothing comes of
-// anybody; while the word alone cannot come, what the device writes does.
-func shutting(name string, out *place.Out) notice.Notice {
-	who := strings.Join(slices.Sorted(maps.Keys(out.By)), ", ")
-	until := ""
-	if slices.Contains(slices.Collect(maps.Values(out.By)), "") {
+// anybody; while a word alone cannot come, which is not one that was heard over a commit, what the
+// device writes does.
+func shutting(name string, out *place.Out, heard map[string]string) notice.Notice {
+	who, until := strings.Join(out.By, ", "), ""
+	if slices.ContainsFunc(out.By, func(by string) bool { return heard[by] == "" }) {
 		until = "Until then what it writes may still come in: type no nh os switch before. "
 	}
 	text := who + " put " + name + " out of your folder, so this machine gives it nothing more. " +
@@ -228,11 +235,11 @@ func shutting(name string, out *place.Out) notice.Notice {
 
 // shutsOf is who got nothing until now, and why that does not read: then it is nobody, and the
 // words of the others say it again.
-func shutsOf(state string) (shuts place.Shut, unread error) {
-	shuts, unread = place.Shuts(state)
+func shutsOf(state string) (shut *place.Shut, unread error) {
+	shut, unread = place.Shuts(state)
 	if unread != nil {
-		return make(place.Shut), unread
+		return place.NewShut(), unread
 	}
 
-	return shuts, nil
+	return shut, nil
 }

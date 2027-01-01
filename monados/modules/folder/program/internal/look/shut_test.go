@@ -6,9 +6,13 @@
 package look_test
 
 import (
+	"errors"
+	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -144,6 +148,9 @@ func TestWhoseWordCameInPutsNobodyOut(t *testing.T) {
 	}
 	bed.goes()
 	bed.shuts()
+	if _, err := os.Lstat(filepath.Join(bed.State, "shut.json")); err == nil {
+		t.Error("it keeps a list of nobody")
+	}
 }
 
 // TestTheOldKeyGetsNothing is a stolen device whose name was given to a new one, while its file was
@@ -241,6 +248,7 @@ func TestTheOldKeyGetsNothingUnderAnotherQuestion(t *testing.T) {
 	if asked := bed.asked(); asked == nil || !slices.Equal(asked.Notice.Files, []string{person}) {
 		t.Fatalf("it asks %+v: the test tries nothing", asked)
 	}
+	bed.looks()
 	bed.shuts("sofa")
 	bed.Delete(device.Place("sofa"))
 	bed.means("it is stolen")
@@ -365,9 +373,82 @@ func TestAChoiceEndsWhatTheOldKeyLost(t *testing.T) {
 	}
 }
 
-// TestALookWithNothingNewLeavesNothing is the same put-out a minute later: the history holds no
-// more than before.
+// TestAFaultOfGitIsNotRemembered is a look over a put-out in which one call of Git fails, among
+// the last ones, where it works out who is out: the next look works that out again.
+func TestAFaultOfGitIsNotRemembered(t *testing.T) {
+	t.Parallel()
+
+	const last, step = 30, 3
+
+	git, err := exec.LookPath("git")
+	if err != nil {
+		t.Fatal(err)
+	}
+	box := t.TempDir()
+	count, fails := filepath.Join(box, "count"), filepath.Join(box, "fails")
+	stand := trial.Stand(t, "git", "../trial/testdata/stand", `
+if [ -e '`+fails+`' ]; then
+	echo >>'`+count+`'
+	[ "$(wc -l <'`+count+`')" != "$(cat '`+fails+`')" ] || exit 128
+fi
+exec '`+git+`' "$@"
+`)
+	homes := house(t, "desk", "bed", "sofa")
+	desk, bed, sofa := homes[0], homes[1], homes[2]
+	bed.waits()
+	desk.puts(sofa)
+	desk.tells(bed, shared)
+	bed.one.History = bed.History(t, "bed", stand)
+	again := bed.saved(t)
+	looksWith := func(fault int) (calls int) {
+		again()
+		trial.Fill(t, box, map[string]string{"count": "", "fails": strconv.Itoa(fault)})
+		if err = bed.one.Once(t.Context()); err != nil {
+			t.Logf("with a fault in the call %d the look ends: %v", fault, err)
+		}
+		made, readErr := fs.ReadFile(os.DirFS(box), "count")
+		if err = errors.Join(readErr, os.Remove(fails)); err != nil {
+			t.Fatal(err)
+		}
+
+		return len(made)
+	}
+	calls := looksWith(0)
+	for fault := calls - last; fault <= calls; fault += step {
+		looksWith(fault)
+		bed.looks()
+		bed.shuts("sofa")
+	}
+}
+
+// TestALookWithNothingNewLeavesNothing is a word that waits, a minute later: whether it lets
+// somebody in or puts somebody out, the history holds no more than before.
 func TestALookWithNothingNewLeavesNothing(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "sofa")
+	desk, bed, sofa := homes[0], homes[1], homes[2]
+	bed.waits()
+	desk.lets(enter(t, trial.New(t), "lamp"))
+	desk.keeps()
+	for _, out := range [][]string{nil, {"sofa"}} {
+		bed.hears(desk)
+		before := bed.Git("count-objects")
+		time.Sleep(1100 * time.Millisecond) // A change made in the same second has the same name.
+		bed.looks()
+		if after := bed.Git("count-objects"); after != before {
+			t.Errorf("with %v out the history had %s, and has %s", out, before, after)
+		}
+		bed.shuts(out...)
+		if out == nil {
+			desk.puts(sofa)
+		}
+	}
+}
+
+// TestAWordThatDoesNotReadChangesNothing is a change whose devices hold what is no file: a line
+// names it, and who was out still is.
+func TestAWordThatDoesNotReadChangesNothing(t *testing.T) {
 	t.Parallel()
 
 	homes := house(t, "desk", "bed", "sofa")
@@ -375,11 +456,16 @@ func TestALookWithNothingNewLeavesNothing(t *testing.T) {
 	bed.waits()
 	desk.puts(sofa)
 	bed.hears(desk)
-	before := bed.Git("count-objects")
-	time.Sleep(1100 * time.Millisecond) // A change made in the same second has the same name.
-	bed.looks()
-	if after := bed.Git("count-objects"); after != before {
-		t.Errorf("the history had %s, and has %s", before, after)
+	devices := desk.Git("rev-parse", shared+":devices")
+	link := desk.mktree(desk.Git("ls-tree", devices) + "\n160000 commit " +
+		desk.Git("rev-parse", shared) + "\tlamp.json")
+	whole := strings.Replace(desk.Git("ls-tree", shared), devices, link, 1)
+	desk.tells(bed, desk.recorded(desk.mktree(whole), shared))
+	said := bed.looks()
+	if !slices.ContainsFunc(said, func(one notice.Notice) bool {
+		return one.Kind == notice.Broken
+	}) {
+		t.Errorf("it says %+v", said)
 	}
 	bed.shuts("sofa")
 }
@@ -415,7 +501,11 @@ func TestAPutOutThatCannotComeStillShuts(t *testing.T) {
 	bed.Git("reset", "--quiet", "--hard", shared)
 	bed.stand.ill = true
 	bed.looks()
-	bed.looks()
+	if said := says(bed.looks()); !slices.ContainsFunc(said, func(text string) bool {
+		return strings.Contains(text, "type no nh os switch before")
+	}) {
+		t.Errorf("once no commit waits it says %q", said)
+	}
 	bed.shuts("sofa")
 	bed.stand.ill = false
 	bed.looks()
@@ -470,7 +560,10 @@ func TestALookThatHearsNobodyForgetsNobody(t *testing.T) {
 		t.Errorf("on another branch it says %+v", said)
 	}
 	bed.shuts("sofa")
-	for _, torn := range []string{"", "null", `{"sofa":null}`, `{"sofa":{"by":{},"file":""}}`} {
+	for _, torn := range []string{
+		"", "null", `{"sofa":{"by":{},"key":"k"}}`, `{"heard":{}}`, `{"outs":{}}`,
+		`{"heard":{},"outs":{"sofa":null}}`, `{"heard":{},"outs":{"sofa":{"by":["desk"]}}}`,
+	} {
 		err := os.WriteFile(filepath.Join(bed.State, "shut.json"), []byte(torn), 0o600)
 		if err != nil {
 			t.Fatal(err)
@@ -518,21 +611,21 @@ func (home *home) rewritten(other *home) string {
 func (home *home) shuts(names ...string) {
 	home.tb.Helper()
 
-	shuts, err := place.Shuts(home.State)
+	shut, err := place.Shuts(home.State)
 	if err != nil {
 		home.tb.Fatal(err)
 	}
-	if _, err = os.Lstat(filepath.Join(home.State, "shut.json")); len(names) == 0 && err == nil {
-		home.tb.Errorf("%s writes a list of nobody", home.name)
-	}
-	if len(shuts) != len(names) {
-		home.tb.Errorf("%s gives nothing to %d devices, not to %v", home.name, len(shuts), names)
+	if len(shut.Outs) != len(names) {
+		home.tb.Errorf("%s gives nothing to %v, not to %v", home.name, shut.Outs, names)
 	}
 	for _, name := range names {
 		file := device.Place(name)
 		one, readErr := device.Read(file, []byte(home.Git("show", shared+":"+file)))
-		if readErr != nil || !shuts.Has(name, one.Key()) {
-			home.tb.Errorf("%s: of %s it keeps %+v: %v", home.name, name, shuts[name], readErr)
+		if readErr != nil || !shut.Has(name, one.Key()) {
+			home.tb.Fatalf("%s: of %s it keeps %+v: %v", home.name, name, shut.Outs[name], readErr)
+		}
+		if by := shut.Outs[name].By; len(slices.Compact(slices.Clone(by))) != len(by) {
+			home.tb.Errorf("%s: of %s it says twice who put it out: %v", home.name, name, by)
 		}
 	}
 }
