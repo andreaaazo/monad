@@ -59,7 +59,7 @@ func (round *round) serve(ctx context.Context, server *other) error {
 	}
 	answer.Refused = errors.Is(whose(err), errUnkept)
 	if err == nil {
-		answer.took(round.last.Name)
+		answer.Kept = round.last.Name
 	}
 	for _, file := range come {
 		if takeErr := round.take(ctx, server, &file); unkept(takeErr) {

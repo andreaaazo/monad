@@ -336,6 +336,11 @@ func TestLeavesOnlyAWholeFile(t *testing.T) {
 			if err := spoils(file); err != nil {
 				t.Fatal(err)
 			}
+			before := server.names()
+			pcs[lap].rounds()
+			if after := server.names(); !slices.Equal(before, after) {
+				t.Errorf("a server that has it whole had %v, and has %v", before, after)
+			}
 			server.empties()
 			pcs[lap].rounds()
 			pcs[lap].saysOnly("of its own file")

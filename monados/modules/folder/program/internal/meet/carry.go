@@ -495,14 +495,6 @@ func (answer *answer) text(name string) string {
 	}
 }
 
-// took notes what a server took from this device, or that there is nothing to take.
-func (answer *answer) took(name string) {
-	answer.Kept = name
-	if name == "" {
-		answer.Losses = 0
-	}
-}
-
 // share is the time of one of the servers that are left: one that stands still takes none of
 // the others.
 func share(ctx context.Context, left int) (part context.Context, end context.CancelFunc) {
