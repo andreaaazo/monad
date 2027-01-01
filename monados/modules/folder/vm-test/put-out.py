@@ -16,9 +16,11 @@ FILLED, STOLEN = "2026-12-29", "2026-12-31"
 AGAIN = "Once it answers, type again: sudo monad-folder put-out lap"
 ENTERS = "/etc/ssh/authorized_keys.d"
 GONE = "/run/before"
+GOOD = "vader keeps the version for good."
 HOST_KEY = "/persist/keys/ssh_host_ed25519_key"
 KEEPS = "vader has the version of the folder already."
 LAP = ("devices/lap.json", "hosts/lap/host.nix")
+LEFT = "monad-boot: type what is left"
 LOCK = "flake.lock"
 NEWEST = "it holds the newest monadOS, "
 OUT = "lap is out already."
@@ -209,13 +211,20 @@ def lose_the_device(desk: Pc) -> None:
 def update_the_server(
     desk: Pc, server: QemuMachine, keys: dict[str, str]
 ) -> None:
-    says(types(desk, "update"), 0, OUT, RUNS)
+    says(types(desk, "update"), 0, OUT, RUNS, LEFT, GOOD)
     expect("who enters", lets_in(server, desk.person, keys), {"desk"})
     runs, kept = server.succeed(
         f"readlink --canonicalize /run/current-system {SYSTEM}"
     ).split()
     expect("the version that vader keeps", kept, runs)
-    says(types(desk, "never"), 0, OUT, "lap wrote these itself", KEEPS)
+    says(
+        types(desk, "never", "kept"),
+        0,
+        OUT,
+        "lap wrote these itself",
+        KEEPS,
+        GOOD,
+    )
 
 
 def written(keys: dict[str, str]) -> str:
