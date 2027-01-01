@@ -36,7 +36,7 @@ who fetches it, `meet.md`; how its files get into the folder, `arriving.md`; the
 - **While a commit by hand waits nothing comes**, but who a change puts out gets nothing from here at once: the door and the seal leave it
   out. It is still heard, every ten minutes, as the word may be of a thief: one that was heard alone would win. So each word is believed in
   this alone, until it comes in, and a line says it. When nobody is left to open it, a server keeps the file that it has. When `shut.json`,
-  which holds them, does not read, nobody gets anything until a look writes it again.
+  which holds them, does not read, nobody gets anything until a look writes it again, and a line says so.
 - **A name with another key is another device**: the old key gets nothing from the word on, as who is put out, also while the two files of
   `devices/` clash and the owner has not chosen, or while nothing can be judged here.
 

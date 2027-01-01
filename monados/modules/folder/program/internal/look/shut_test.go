@@ -287,6 +287,42 @@ func TestANewMachineSaysThatItCannotJudge(t *testing.T) {
 	}
 }
 
+// TestANameThatGotNothingBeforeShutsNobody is the name of a server, or of a device that this
+// monadOS does not read, which another one gave to a device: who had it got nothing that opens, so
+// nobody is on the list, and it reads.
+func TestANameThatGotNothingBeforeShutsNobody(t *testing.T) {
+	t.Parallel()
+
+	const vader = "devices/vader.json"
+
+	homes := house(t, "desk", "bed")
+	server, err := (&device.Device{Address: "192.0.2.3", Identity: homes[0].Key}).Content()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, file := range map[string]string{
+		"a server": string(server), "a newer one": `{ "version": 2 }` + "\n",
+	} {
+		homes = house(t, "desk", "bed")
+		desk, bed := homes[0], homes[1]
+		bed.Write(vader, file)
+		bed.means(name)
+		bed.keeps()
+		desk.Write(vader, presents(t, trial.New(t).Key))
+		desk.means("a device")
+		desk.keeps()
+		for _, waits := range []bool{false, true} {
+			if waits {
+				bed.waits()
+			}
+			bed.stand.ill = !waits
+			bed.hears(desk)
+			bed.looks()
+			bed.shuts()
+		}
+	}
+}
+
 // TestTheOldKeyGetsNothingBesideAnEdit is the same file written here, and in no commit.
 func TestTheOldKeyGetsNothingBesideAnEdit(t *testing.T) {
 	t.Parallel()
@@ -416,6 +452,10 @@ func TestAStickIsShutAndAServerIsNot(t *testing.T) {
 func TestALookThatHearsNobodyForgetsNobody(t *testing.T) {
 	t.Parallel()
 
+	const unread = "This machine could not read who was put out elsewhere, so until now it gave " +
+		"the folder to nobody. It works that out again once a look hears the others: if this " +
+		"line stays, another one says what stops the look."
+
 	homes := house(t, "desk", "bed", "sofa")
 	desk, bed, sofa := homes[0], homes[1], homes[2]
 	bed.waits()
@@ -431,14 +471,16 @@ func TestALookThatHearsNobodyForgetsNobody(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		bed.looks()
-		if _, err = place.Shuts(bed.State); err == nil {
-			t.Errorf("%q passes for nobody", torn)
+		said := says(bed.looks())
+		if _, err = place.Shuts(bed.State); err == nil || !slices.Contains(said, unread) {
+			t.Errorf("%q passes for nobody, or it says %q", torn, said)
 		}
 	}
 	bed.Git("switch", "--quiet", "-")
 	bed.looks()
-	bed.looks()
+	if said := says(bed.looks()); slices.Contains(said, unread) {
+		t.Errorf("once the list is written again it says %q", said)
+	}
 	bed.shuts("sofa")
 }
 

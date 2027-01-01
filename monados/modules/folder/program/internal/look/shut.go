@@ -143,7 +143,7 @@ func (look *Look) misses(ctx context.Context, state, next, file string) (*place.
 	content, readErr := look.History.Content(ctx, state, file)
 	left, leftErr := look.History.Content(ctx, next, file)
 	key, other := keyOf(file, content), keyOf(file, left)
-	if key == other || left != nil && other == "" {
+	if key == "" || key == other || left != nil && other == "" {
 		return nil, errors.Join(readErr, leftErr)
 	}
 
@@ -169,7 +169,15 @@ func (look *Look) closes(ctx context.Context) ([]notice.Notice, error) {
 			return nil, err
 		}
 	}
-	said := make([]notice.Notice, 0, len(look.shut))
+	said := make([]notice.Notice, 0, 1+len(look.shut))
+	if look.unread != nil {
+		said = append(said, notice.Notice{
+			Kind: notice.Failed,
+			Text: "This machine could not read who was put out elsewhere, so until now it gave " +
+				"the folder to nobody. It works that out again once a look hears the others: if " +
+				"this line stays, another one says what stops the look.",
+		})
+	}
 	for _, name := range slices.Sorted(maps.Keys(look.shut)) {
 		said = append(said, shutting(name, look.shut[name]))
 	}
@@ -213,13 +221,13 @@ func shutting(name string, out *place.Out) notice.Notice {
 	}
 }
 
-// shutsOf is who got nothing until now. What does not read is nobody: the words of the others say
-// it again.
-func shutsOf(state string) place.Shut {
-	shuts, err := place.Shuts(state)
-	if err != nil {
-		return make(place.Shut)
+// shutsOf is who got nothing until now, and why that does not read: then it is nobody, and the
+// words of the others say it again.
+func shutsOf(state string) (shuts place.Shut, unread error) {
+	shuts, unread = place.Shuts(state)
+	if unread != nil {
+		return make(place.Shut), unread
 	}
 
-	return shuts
+	return shuts, nil
 }
