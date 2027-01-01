@@ -30,6 +30,7 @@ in
   imports = [ ../iso ];
 
   disabledModules = [
+    ../iso/grub.nix
     ../iso/squashfs.nix
     ../iso/syslinux.nix
   ];
