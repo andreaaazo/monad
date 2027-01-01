@@ -82,6 +82,7 @@ in
           path = [
             pkgs.mdadm
             (pkgs.callPackage ../answers.nix { })
+            "/run/judge"
           ];
         };
       }
