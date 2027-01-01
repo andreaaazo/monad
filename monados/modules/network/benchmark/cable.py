@@ -27,7 +27,7 @@ UPLOAD_SECONDS = 8
 CLOCK = {"cable-nixos": "systemd-timesyncd", "cable-monados": "chronyd"}
 
 ASK_NAMES = """\
-import socket, sys, time
+import encodings.idna, socket, sys, time
 for name in sys.argv[1:]:
     start = time.monotonic()
     socket.getaddrinfo(name, 443, socket.AF_INET)

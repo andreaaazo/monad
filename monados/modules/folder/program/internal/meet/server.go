@@ -109,7 +109,8 @@ func (round *round) sort(answer *answer, names []string) (come []left, does []st
 // was strange for a day.
 func (round *round) stale(answer *answer, name, owner string) bool {
 	if owner == mark(round.Key) {
-		return name != round.last.Name && (round.last.Name != "" || round.last.Tried == "")
+		return !round.among.keeps() && name != round.last.Name &&
+			(round.last.Name != "" || round.last.Tried == "")
 	}
 	from, known := answer.Strange[name]
 	if !known {
