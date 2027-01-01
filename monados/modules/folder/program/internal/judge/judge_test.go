@@ -29,13 +29,44 @@ func TestAsksNixForEachMachine(t *testing.T) {
 		t.Fatalf("the machines are %v, not %v: %v", made, want, err)
 	}
 	const always = "--extra-experimental-features nix-command flakes eval --read-only " +
-		"--no-write-lock-file --no-eval-cache "
+		"--no-update-lock-file --no-eval-cache "
 	system := ".config.system.build.toplevel.outPath\n"
 	words := always + "--json path:/some/copy#nixosConfigurations --apply builtins.attrNames\n" +
 		always + "--raw path:/some/copy#nixosConfigurations.bed" + system +
 		always + "--raw path:/some/copy#nixosConfigurations.desk" + system
 	if typed := said(); typed != words {
 		t.Fatalf("Nix was asked\n%s\nnot\n%s", typed, words)
+	}
+}
+
+// TestReadsTheFolderAlone is the true Nix on a folder that names another one, which its lock
+// does not hold.
+func TestReadsTheFolderAlone(t *testing.T) {
+	t.Parallel()
+
+	other, folder := t.TempDir(), t.TempDir()
+	flake := `{
+  inputs.seen = { url = "path:` + other + `"; flake = false; };
+  outputs = { seen, ... }: {
+    nixosConfigurations.bed.config.system.build.toplevel.outPath =
+      builtins.readFile (seen + "/said");
+  };
+}`
+	err := errors.Join(
+		os.WriteFile(filepath.Join(other, "said"), []byte("read"), 0o600),
+		os.WriteFile(filepath.Join(folder, "flake.nix"), []byte(flake), 0o600),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nix := &judge.Judge{Home: t.TempDir(), Nix: trial.Nix(t)}
+	made, err := nix.Makes(t.Context(), folder)
+	const want = "the folder does not evaluate: flake.lock does not match flake.nix"
+	if !errors.Is(err, judge.ErrMachine) || err.Error() != want {
+		t.Fatalf("it makes %v, and says %v", made, err)
+	}
+	if _, err = os.Stat(filepath.Join(folder, "flake.lock")); err == nil {
+		t.Fatal("it wrote a lock")
 	}
 }
 
