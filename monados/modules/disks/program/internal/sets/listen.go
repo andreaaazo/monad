@@ -68,7 +68,8 @@ func (host *Host) listened(
 	return failed, deaf, sweepErr
 }
 
-// listens has the kernel write in a folder of this check alone, after one that was killed.
+// listens has the kernel write in a folder of this check alone, after one that was killed. A
+// kernel that does not write leaves no folder, which is the mark of a check that was killed.
 func (host *Host) listens(ctx context.Context, machine *server, ear string) error {
 	if machine.exists(ear) {
 		if _, clearErr := host.Run(ctx, "", rmdir, "/"+ear); clearErr != nil {
@@ -78,11 +79,16 @@ func (host *Host) listens(ctx context.Context, machine *server, ear string) erro
 	if _, makeErr := host.Run(ctx, "", "mkdir", "/"+ear); makeErr != nil {
 		return makeErr
 	}
-	if roomErr := host.order(ctx, ear, "buffer_size_kb", little); roomErr != nil {
-		return roomErr
+	deaf := host.order(ctx, ear, "buffer_size_kb", little)
+	if deaf == nil {
+		deaf = host.order(ctx, ear, "events/block/"+failing+"/enable", "1")
 	}
+	if deaf == nil {
+		return nil
+	}
+	_, endErr := host.Run(context.WithoutCancel(ctx), "", rmdir, "/"+ear)
 
-	return host.order(ctx, ear, "events/block/"+failing+"/enable", "1")
+	return errors.Join(deaf, endErr)
 }
 
 // hears counts what the kernel wrote of each leg, and has it write no more. What it did not say,
