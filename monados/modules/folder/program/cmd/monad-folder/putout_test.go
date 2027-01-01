@@ -13,12 +13,10 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
-	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
@@ -38,6 +36,10 @@ const (
 		"without comments\n"
 	yesNow = "Put it out? Type yes: "
 	outNow = "\nlap is out.\n"
+	isOut  = "lap is out already.\n"
+	stays  = "your key stays closed, and no server is updated. Once the folder is as you want " +
+		"it, type again: sudo monad-folder put-out lap"
+	day    = "\nSince which day may someone else have had lap? Type it as 2026-12-30, or never: "
 	where  = `"address":"192.0.2.1","identity":"` + vaderKey + `"`
 	vader  = `[{` + where + `,"name":"vader","user":"alice","cloud":false}]`
 	enters = "\nNow the servers that may still let it in: vader.\nthe round of " + vader + "\n"
@@ -68,11 +70,11 @@ func (stop ending) Read([]byte) (int, error) {
 //nolint:paralleltest // It sets PATH.
 func TestAPCGoesOutOnAYes(t *testing.T) {
 	one := departs(t, nil)
-	printed, err := one.puts("lap", "yes\n")
+	printed, err := one.puts("lap", "yes\nnever\n")
 	change := one.desk.Git("rev-parse", given)
 	back := "git restore --source=" + change[:12] + "~1 --staged --worktree hosts/lap"
 	want := shown + lapKey + strings.ReplaceAll(lapKey, "alice", "bob") + asked + yesNow + outNow +
-		"To bring its machine back, type in " + one.desk.Folder + ": " + back + "\n" + enters
+		"To bring its machine back, type in " + one.desk.Folder + ": " + back + "\n" + day + enters
 	if err != nil || printed != want {
 		t.Fatalf("it says\n%s\nand not\n%s: %v", printed, want, err)
 	}
@@ -99,7 +101,7 @@ func TestAPCGoesOutOnAYes(t *testing.T) {
 			t.Errorf("Nix is not asked\n%s\nbut\n%s", asked, one.told(""))
 		}
 	}
-	one.says("", "lap is out already.\n"+enters)
+	one.says("never\n", isOut+day+enters)
 
 	one.desk.Git(strings.Fields(back)[1:]...)
 	if one.desk.Read(hostLap) != workers {
@@ -161,12 +163,12 @@ func TestAsksWhichKeyADeviceHeld(t *testing.T) {
 		},
 		{
 			"bed", `{"signs":"ssh-ed25519 A","version":2}`, "a machine that writes the folder",
-			"", asked, enters,
+			"", asked, strings.ReplaceAll(day, "lap", "bed") + enters,
 		},
 		{"torn", `{"signs":`, "a file that does not read", "", "", ""},
 	} {
 		one := departs(t, map[string]string{"devices/" + story.name + ".json": story.file})
-		printed, err := one.puts(story.name, story.types+"\nyes\n")
+		printed, err := one.puts(story.name, story.types+"\nyes\nnever\n")
 		for _, want := range []string{
 			"\nThe folder does not say which SSH key " + story.name + which + "\n" + story.name +
 				" goes out of your folder, on every machine: " + story.what + ". With it go:\n  " +
@@ -219,61 +221,101 @@ func TestAKeyThatWasNotNamedIsAskedAgain(t *testing.T) {
 	}
 }
 
-// TestAStopAfterTheYesPutsItOutAllTheSame is one that comes as the folder changes: it says what
-// is left.
+// TestAStopAfterTheYesPutsItOutAllTheSame is one that comes as the folder changes, then one as the
+// secrets are read: each says what is left.
 //
 //nolint:paralleltest // It sets PATH.
 func TestAStopAfterTheYesPutsItOutAllTheSame(t *testing.T) {
 	one := departs(t, nil)
-	ctx, stop := context.WithCancel(t.Context())
+	trial.Fill(t, filepath.Dir(one.plan), map[string]string{"plan.slow": ""})
 	one.given.names = []string{"lap"}
-	err := one.given.expels(ctx, yesThen(stop), io.Discard)
-	if err == nil || err.Error() != "you stopped it: its key may still open secrets. Type "+
-		"again: sudo monad-folder put-out lap\na server that is not updated may still let lap "+
-		"in. Once it answers, type again: sudo monad-folder put-out lap" {
-		t.Fatalf("it says %v", err)
-	}
-	if one.desk.Git("ls-tree", "--name-only", given, came) != "" {
-		t.Fatal("lap is still in")
-	}
-	one.says("", "lap is out already.\n"+enters)
-}
-
-// TestTheOwnerSeesWhatADeviceGave is one that wrote all that the folder holds.
-//
-//nolint:paralleltest // It sets PATH.
-func TestTheOwnerSeesWhatADeviceGave(t *testing.T) {
-	one := departs(t, nil)
-	err := one.given.holding(t.Context(), func(held *look.Look) error {
-		folder := &state{Look: held, nix: one.given.nix(), of: given}
-		found, err := folder.parts(t.Context(), "desk")
-		if err == nil && !slices.Equal(found.Gave, []string{
-			came, "devices/vader.json", "flake.nix", hostLap, "hosts/lap/key.pub",
-			"hosts/vader/host.nix", alice, bob,
-		}) {
-			t.Errorf("desk gave %q", found.Gave)
+	for _, story := range []struct{ word, want string }{
+		{yes, stays},
+		{"never", "you stopped it: its key may still open secrets. Type again: sudo " +
+			"monad-folder put-out lap\na server that is not updated may still let lap in. Once " +
+			"it answers, type again: sudo monad-folder put-out lap"},
+	} {
+		ctx, stop := context.WithCancel(t.Context())
+		err := one.given.expels(ctx, thenStops{stop, story.word}, io.Discard)
+		if err == nil || err.Error() != story.want {
+			t.Fatalf("after %s it says %v", story.word, err)
 		}
-
-		return err
-	})
-	if err != nil {
+		if one.desk.Git("ls-tree", "--name-only", given, came) != "" {
+			t.Fatal("lap is still in")
+		}
+	}
+	if err := os.Remove(one.plan + ".slow"); err != nil {
 		t.Fatal(err)
 	}
+	one.says("never\n", isOut+day+enters)
 }
 
-// TestSaysWhatTheDeviceWroteLast is what stays, and lets others in.
-func TestSaysWhatTheDeviceWroteLast(t *testing.T) {
-	t.Parallel()
+// TestTheKeyStaysClosedUntilTheOwnerLooked is a thief who wrote that their own key opens the
+// secrets of a server, took a file away, and said of their PC that it is a stick.
+//
+//nolint:paralleltest // It sets PATH.
+func TestTheKeyStaysClosedUntilTheOwnerLooked(t *testing.T) {
+	const (
+		reader = "hosts/vader/key.pub"
+		opened = `{"` + secret + `":{"add":{"host vader":"age1pq1thief"},"owner":{"file":` +
+			`"people/alice/owner.pub","key":"age1"},"remove":["age1pq1lap"]}}`
+		wanted = "Is it all as you want it? Type yes: "
+	)
 
-	one := &exit{name: "lap", parting: &parting{
-		Begun: true, Devices: map[string]string{"lap": device.Writes},
-		Files: []string{came}, Gave: []string{"devices/evil.json", alice},
-	}}
-	want := "\nlap goes out of your folder, on every machine: a machine that writes the folder. " +
-		"With it go:\n  devices/lap.json\nIt changed these too, which stay. If someone else may " +
-		"have had it, look at them before you say yes: devices/evil.json, people/alice/person.nix\n"
-	if said := one.shows(nil); said != want {
-		t.Fatalf("it says\n%s\nand not\n%s", said, want)
+	one, before := robbed(t, map[string]string{
+		reader: "age1pq1vader\n", "door.nix": "{ }\n",
+		secret: `{"work":"ENC[1]","sops":{"mac":"ENC[3]"}}`,
+	}, map[string]string{
+		came: ofStick, "door.nix": "", "flake.nix": "evil\n", "no\ttes\n": "\n",
+		reader: "age1pq1thief\n", alice: `{"sshKeys":{"lap":"A","thief":"T"}}`,
+	})
+	one.desk.Write("mine", "2\n")
+	question := "\nChanged in your folder since 2026-12-30, by whoever:\n  " + reader +
+		": opens secrets\n  " + alice + ": comes in\n  door.nix: may be installed\n" +
+		"  flake.nix: may be installed\n  mine: may be installed\n  no tes : may be installed\n" +
+		"To see how, type in " + one.desk.Folder + ": git diff --text " + before +
+		"\nTo have one back: git restore --source=" + before + " -- <file>\n" + wanted
+
+	one.reads(opened)
+	for number, words := range []string{
+		"yes\n2026-12-30\nno\n", "2026-12-30\n", "yes\n", "9999-12-30\nyes\n", "",
+	} {
+		printed, err := one.puts("lap", words)
+		if err == nil || err.Error() != stays ||
+			number < 2 && !strings.HasSuffix(printed, day+question) ||
+			one.told("systemd-run --quiet --collect --wait --pty") != "" {
+			t.Fatalf("the word %d says\n%s: %v\nand runs %s", number, printed, err, one.told(""))
+		}
+	}
+	if err := one.stops("lap"); err == nil || err.Error() != stays {
+		t.Fatalf("stopped there it says %v", err)
+	}
+	printed, err := one.puts("lap", "1969-12-30\n")
+	if err == nil || err.Error() != stays || printed != isOut+day+"\nThis machine does not know "+
+		"how your folder was before 1969-12-30: look at each file of it.\n"+wanted {
+		t.Fatalf("of a day before its history it says\n%s: %v", printed, err)
+	}
+
+	one.reads(opened, "{}")
+	printed, err = one.puts("lap", "2026-12-30\nyes\n/keys/owner.age\n")
+	if err != nil || !strings.HasPrefix(printed, isOut+day+question) ||
+		!strings.HasSuffix(printed, enters) ||
+		!strings.Contains(one.told("nix run"), "sync /keys/owner.age") {
+		t.Fatalf("with a yes it says\n%s: %v", printed, err)
+	}
+}
+
+// TestNothingChangedSinceThatDay is a PC that is lost, and wrote nothing since.
+//
+//nolint:paralleltest // It sets PATH.
+func TestNothingChangedSinceThatDay(t *testing.T) {
+	one := departs(t, nil)
+	one.desk.Ages()
+	printed, err := one.puts("lap", "yes\n2026-12-30\n")
+	if err != nil || !strings.HasSuffix(printed, outNow+printed[strings.Index(printed,
+		"To bring"):strings.Index(printed, day)]+day+"\nNothing in your folder changed since "+
+		"2026-12-30.\n"+enters) {
+		t.Fatalf("it says\n%s: %v", printed, err)
 	}
 }
 
@@ -289,9 +331,12 @@ func TestADeviceThatWentByHandLeavesNothing(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	one.says("yes\n", "\nlap goes out of your folder, on every machine: its file is gone already. "+
-		"With it go:\n"+lapKey+asked+yesNow+outNow+enters)
-	one.says("", "lap is out already.\n"+enters)
+	one.says(
+		"yes\nnever\n",
+		"\nlap goes out of your folder, on every machine: its file is gone already. "+
+			"With it go:\n"+lapKey+asked+yesNow+outNow+day+enters,
+	)
+	one.says("never\n", isOut+day+enters)
 }
 
 // TestAMachineLeftBehindByHandGoes is one whose file alone its owner took away.
@@ -306,7 +351,7 @@ func TestAMachineLeftBehindByHandGoes(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	printed, err := one.puts("lap", "yes\n")
+	printed, err := one.puts("lap", "yes\nnever\n")
 	if err != nil || !strings.Contains(printed, ": its file is gone already. With it go:\n"+
 		"  hosts/lap\n"+lapKey) || one.desk.Git("ls-tree", "--name-only", given, hostLap) != "" {
 		t.Fatalf("it says %s: %v", printed, err)
@@ -337,7 +382,7 @@ func TestTheSecretsGetTheReadersThatStay(t *testing.T) {
 	later := "a key that is out still opens the secrets of people/alice/owner.pub. To take it " +
 		"off, type in " + one.desk.Folder + ": nix run path:.#secrets -- sync <copy of the key>"
 	one.reads(opened)
-	printed, err := one.puts("lap", "yes\n")
+	printed, err := one.puts("lap", "yes\nnever\n")
 	if err == nil || err.Error() != later || !strings.HasSuffix(printed, values+place+enters) {
 		t.Fatalf("it says\n%s: %v", printed, err)
 	}
@@ -346,9 +391,9 @@ func TestTheSecretsGetTheReadersThatStay(t *testing.T) {
 	}
 
 	one.reads(opened, opened, closed)
-	printed, err = one.puts("lap", "/keys/wrong.age\n")
+	printed, err = one.puts("lap", "never\n/keys/wrong.age\n")
 	if err == nil || err.Error() != later ||
-		printed != "lap is out already.\n"+values+place+enters {
+		printed != isOut+day+values+place+enters {
 		t.Fatalf("with a wrong key it says\n%s: %v", printed, err)
 	}
 	pty := "systemd-run --quiet --collect --wait --pty --service-type=exec --uid=alice " +
@@ -359,19 +404,15 @@ func TestTheSecretsGetTheReadersThatStay(t *testing.T) {
 		t.Fatalf("it runs %q", ran)
 	}
 	one.reads(opened, closed)
-	one.says("/keys/owner.age\n", "lap is out already.\n"+values+place+"\nIt opens them no "+
+	one.says("never\n/keys/owner.age\n", isOut+day+values+place+"\nIt opens them no "+
 		"more. Now write the new values, and update the machines that read them.\n"+enters)
-	one.says("", "lap is out already.\n"+enters)
+	one.says("never\n", isOut+day+enters)
 
 	one.reads(opened)
-	if err = one.stops("lap"); err == nil || err.Error() != later+"\na server that is not updated "+
-		"may still let lap in. Once it answers, type again: sudo monad-folder put-out lap" {
-		t.Fatalf("stopped after the device is out it says %v", err)
-	}
 	if err = os.Remove(one.plan); err != nil {
 		t.Fatal(err)
 	}
-	_, err = one.puts("lap", "")
+	_, err = one.puts("lap", "never\n")
 	if err == nil || !strings.HasPrefix(err.Error(), "the folder does not say who reads its "+
 		"secrets: cat: ") {
 		t.Fatalf("with no plan it says %v", err)
@@ -389,9 +430,11 @@ func TestAFolderWithNoHistoryLosesTheDevice(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	one.says("yes\n", shown+lapKey+strings.ReplaceAll(lapKey, "alice", "bob")+
+	one.says("yes\n2026-12-30\nyes\n", shown+lapKey+strings.ReplaceAll(lapKey, "alice", "bob")+
 		"This folder has no history yet: only your stick still has them.\n"+yesNow+
-		"\nlap is out. The history of the folder begins in some minutes.\n"+
+		"\nlap is out. The history of the folder begins in some minutes.\n"+day+
+		"\nThis machine does not know how your folder was before 2026-12-30: look at each file "+
+		"of it.\nIs it all as you want it? Type yes: "+
 		"\nIt may still enter vader, until you do \"Update a Server\" of README.md for each.\n")
 	for range 2 {
 		if err = run(t.Context(), []string{one.given.file, "look"}); err != nil {
@@ -432,7 +475,7 @@ func TestAMachineWithNoFileOfItsOwnGoesToo(t *testing.T) {
 func TestAServerThatIsLeftIsSaid(t *testing.T) {
 	one := departs(t, map[string]string{stick: ofStick})
 	trial.Fill(t, filepath.Dir(one.plan), map[string]string{"plan.left": ""})
-	printed, err := one.puts("lap", "yes\n")
+	printed, err := one.puts("lap", "yes\nnever\n")
 	if err == nil || err.Error() != "a server that is not updated may still let lap in. Once it "+
 		"answers, type again: sudo monad-folder put-out lap" ||
 		!strings.HasSuffix(printed, enters) {
@@ -441,7 +484,7 @@ func TestAServerThatIsLeftIsSaid(t *testing.T) {
 	if err = os.Remove(one.plan + ".left"); err != nil {
 		t.Fatal(err)
 	}
-	one.says("", "lap is out already.\n"+enters)
+	one.says("never\n", isOut+day+enters)
 	if printed, err = one.puts("stick-1", "\nyes\n"); err != nil ||
 		strings.Contains(printed, "vader") {
 		t.Fatalf("for a stick it says %s, %v", printed, err)
@@ -509,9 +552,9 @@ func departs(t *testing.T, files map[string]string) *departure {
 			"[ ! -e " + leaves.plan + ".left ] || exit 1; exit ;; esac\n" +
 			"while [ \"${1#--}\" != \"$1\" ]; do shift; done\nexec \"$@\"",
 		"nix-instantiate": "for last; do :; done\nprintf '%s' \"$last\"",
-		nix: "case \"$*\" in *attrNames*) echo '[\"desk\"]' ;; *lib.secrets.plan) cat " +
-			leaves.plan + " ;; run*) mv " + leaves.plan + ".next " + leaves.plan +
-			" ;; *) echo " + one.given.Kept + " ;; esac",
+		nix: "case \"$*\" in *attrNames*) echo '[\"desk\"]' ;; *lib.secrets.plan) " +
+			"[ ! -e " + leaves.plan + ".slow ] || sleep 1; cat " + leaves.plan + " ;; run*) mv " +
+			leaves.plan + ".next " + leaves.plan + " ;; *) echo " + one.given.Kept + " ;; esac",
 	} {
 		stand := trial.Stand(t, name, "../../internal/trial/testdata/stand",
 			"echo \"${0##*/} $*\" >>"+one.log+"\n"+story+"\n")
@@ -583,6 +626,49 @@ func (one *departure) says(types, want string) {
 	if err != nil || printed != want {
 		one.t.Fatalf("it says\n%s\nand not\n%s: %v", printed, want, err)
 	}
+}
+
+// robbed is a put-out of a PC whose thief then changed some files, which this one took, with the
+// state of before.
+func robbed(t *testing.T, before, files map[string]string) (one *departure, then string) {
+	t.Helper()
+
+	stolen := trial.New(t)
+	file, err := (&device.Device{Meets: lap, Person: "alice", Signs: stolen.Key}).Content()
+	if err != nil {
+		t.Fatal(err)
+	}
+	before[came] = string(file)
+	one = departs(t, before)
+	one.desk.Ages()
+	then = one.desk.Git("rev-parse", given)
+	kept := stolen.History(t, "lap", "git")
+	stolen.Git("fetch", "--quiet", "--update-head-ok", one.desk.State+"/history",
+		given+":"+given, given+":refs/heads/folder")
+	stolen.Git("reset", "--quiet", "--hard")
+	for name, content := range files {
+		stolen.Write(name, content)
+		if content == "" {
+			stolen.Delete(name)
+		}
+	}
+	here, err := kept.Here(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	change, err := kept.Record(t.Context(), here, "by hand", given)
+	if err != nil {
+		t.Fatal(err)
+	}
+	one.desk.Git("fetch", "--quiet", stolen.State+"/history", "+"+change+":refs/devices/lap")
+	if err = run(t.Context(), []string{one.given.file, "look"}); err != nil {
+		t.Fatal(err)
+	}
+	if one.desk.Git("rev-parse", given) != change {
+		t.Fatal("this machine did not take it: the test tries nothing")
+	}
+
+	return one, then[:shortest]
 }
 
 // stops is put-out until its first question, where the owner stops it.

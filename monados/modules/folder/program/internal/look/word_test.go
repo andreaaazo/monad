@@ -368,10 +368,6 @@ func TestSaysWhoseWordAQuoteIs(t *testing.T) {
 	if !lap.holds(person, "k1 = lap") {
 		t.Fatal("nothing clashes: the test tries no quote")
 	}
-	wrote, err := lap.one.Wrote(t.Context(), "bed")
-	if err != nil || !slices.Contains(wrote, "devices/lamp.json") {
-		t.Fatalf("lap says that bed wrote %q: %v", wrote, err)
-	}
 }
 
 // TestOnlyNewKeysAreSaid is a device whose person changes, then one whose keys a commit by
