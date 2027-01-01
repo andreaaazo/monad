@@ -15,8 +15,8 @@ new version on the disks in use, as a switch does, and formats nothing. `cloud m
 - The host files are those of the ISO, else those of the last version on the disks (`etc/monad`, its secrets too): the screen
   says which. The person is the ISO's alone: a key from the disks may be the lost one.
 - `key.pub` is made from the private key of the server alone (`age-keygen -y`): the ISO may hold an older one. With none that
-  reads, the screen says so and the version names none: else `monad-secrets-key` would refuse it in `nixos-install`, after the
-  yes.
+  reads (exit 1), the screen says so and the version names none: else `monad-secrets-key` would refuse it in `nixos-install`,
+  after the yes.
 - It asks no question of the interview, and keeps `facter.json`. Each disk in use must have in `host.nix` the number that its
   partitions say (`system-<n>`): the start finds its disks by that order.
 - The keys that enter now come from the plan: `enter`, the person's, and `signers`, the devices of the folder, which enter

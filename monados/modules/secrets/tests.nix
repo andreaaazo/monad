@@ -491,14 +491,35 @@ in
 
   testRefusesAKeyOfAMachineOfAnotherKind = refusesAsKey "age1trial\n";
 
-  testRefusesAFileThatIsNotOneKeyBeforeItJudgesTheReaders = {
-    expr = import ./strangers.nix {
-      inherit lib;
-      keys = [ (stored "key.pub" "AGE-SECRET-KEY-PQ-1TRIAL\n") ];
-      people.alpha = person owner [ (sealed "values" [ "age1pq1owner" ]) ];
-      root = builtins.storeDir;
-    } null;
-    expectedError.msg = "^${notOneKey}";
+  testLeavesTheKeyThatDoesNotReadToItsOwnMachine = {
+    expr =
+      let
+        good = stored "key.pub" "age1pq1alpha\n";
+        cut = stored "key.pub" "age1p";
+        secret = sealed "values" [
+          "age1pq1owner"
+          "age1pq1alpha"
+        ];
+        judged =
+          owner: keys:
+          import ./strangers.nix {
+            inherit keys lib;
+            people.alpha = person owner [ secret ];
+            root = builtins.storeDir;
+          } "no one is stopped";
+      in
+      [
+        (judged owner [
+          good
+          cut
+        ])
+        (judged owner [
+          cut
+          good
+        ])
+        (judged (stored "owner.pub" "age1p") [ good ])
+      ];
+    expected = lib.replicate 3 "no one is stopped";
   };
 
   testTakesTheKeyOfAMachineThatReadsNoSecret = {

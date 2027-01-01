@@ -27,6 +27,7 @@ const (
 	partFolder = "monad"
 	systemLink = "/nix/var/nix/profiles/system"
 
+	notAgeKey    = 1
 	onePublicKey = `^age1pq1[0-9a-z]+\n$`
 
 	keysScript = `for file in "$1"/etc/ssh/authorized_keys.d/*; do case $file in` +
@@ -207,16 +208,17 @@ func (todo *job) takeKey(ctx context.Context) error {
 	public, readErr := todo.programs.Read(
 		ctx, "", ageKeygen, "-y", filepath.Join(todo.paths.Target, private),
 	)
-	if ctx.Err() != nil {
-		return ctx.Err()
-	}
-	if readErr == nil && !regexp.MustCompile(onePublicKey).Match(public) {
-		readErr = errNotOneKey
-	}
-	if readErr == nil {
+	var ended interface{ ExitCode() int }
+	switch {
+	case readErr == nil && regexp.MustCompile(onePublicKey).Match(public):
 		return todo.repository.WriteFile(
 			path.Join(hostsFolder, todo.host, keyFile), public, publicFile,
 		)
+	case readErr == nil:
+		readErr = errNotOneKey
+	case !errors.As(readErr, &ended) || ended.ExitCode() != notAgeKey:
+		return readErr
+	default:
 	}
 	todo.log.WarnContext(ctx, "no key", slog.Any(errorKey, readErr))
 

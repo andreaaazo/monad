@@ -20,6 +20,8 @@ let
 
   heldIn = file: lib.trim (builtins.readFile file);
 
+  holdsKey = file: builtins.pathExists file && isKey (heldIn file);
+
   checkKey = file: {
     assertion = isKey (heldIn file);
     message = "monad.secrets: ${toString file} is not one line with one public post-quantum age key, age1pq1: write there what age-keygen -y prints of the key it stands for.";
@@ -39,6 +41,7 @@ in
 {
   inherit
     checkKey
+    holdsKey
     read
     readKey
     recipients

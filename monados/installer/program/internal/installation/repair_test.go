@@ -6,7 +6,6 @@
 package installation
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -357,7 +356,7 @@ func TestRepairNamesNoKeyWhenTheServerHoldsNoneThatReads(t *testing.T) {
 				return
 			}
 			lacking()(t, server)
-			server.fake.failing = "age-keygen -y"
+			server.fake.failing, server.fake.failure = "age-keygen -y", exitError(1)
 		})
 		if server.failure != nil || server.says(other) {
 			t.Errorf("%s, and Repair() = %v, said %q", name, server.failure, server.human.said)
@@ -366,23 +365,22 @@ func TestRepairNamesNoKeyWhenTheServerHoldsNoneThatReads(t *testing.T) {
 	}
 }
 
-func TestRepairSaysNothingOfAKeyWhenItIsStopped(t *testing.T) {
+func TestRepairStopsWhenNothingSaysWhetherTheKeyReads(t *testing.T) {
 	t.Parallel()
 
-	server := mending(t, func(*owned) {})
-	ctx, cancel := context.WithCancel(t.Context())
-	defer cancel()
-	server.fake.failing = "age-keygen -y"
-	server.fake.watch = func(run string) {
-		if strings.HasPrefix(run, server.fake.failing) {
-			cancel()
+	for name, failure := range map[string]error{
+		"age-keygen does not start": errProgram, "age-keygen is killed": exitError(-1),
+	} {
+		server := mending(t, func(server *owned) {
+			iso(hostKey)(t, server)
+			server.fake.failing, server.fake.failure = "age-keygen -y", failure
+		})
+		if !errors.Is(server.failure, failure) ||
+			!strings.HasSuffix(fmt.Sprint(server.failure), unrepaired) || server.hasPassword() {
+			t.Errorf("%s, and Repair() = %v", name, server.failure)
 		}
+		server.checkKey(t, name, "from the ISO")
 	}
-	failure := installer(server.fake, server.human, server.paths).Repair(ctx, "trial")
-	if !errors.Is(failure, context.Canceled) {
-		t.Errorf("Repair() = %v, want %v", failure, context.Canceled)
-	}
-	server.checkKey(t, "the repair is stopped", ofTheServer)
 }
 
 func TestRepairReadsBackTheSlotOfTheVersionItWrote(t *testing.T) {
