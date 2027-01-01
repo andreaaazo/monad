@@ -976,7 +976,7 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		system + "dev-dm-3/": {"write_mostly,spare", "none"},
 	} {
 		array, _, _ := strings.Cut(member, "dev-")
-		files[array+"degraded"], files[array+"raid_disks"] = "0", "2"
+		files[array+"degraded"], files[array+"raid_disks"], files[array+"uuid"] = "0", "2", ours
 		files[array+"sync_action"], files[array+"sync_completed"] = "idle", "none"
 		files[member+"state"], files[member+"slot"] = held[0], held[1]
 		files[member+"bad_blocks"], files[member+"offset"] = "", "2048"

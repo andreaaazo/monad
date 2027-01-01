@@ -9,6 +9,7 @@ import (
 	"compress/flate"
 	"encoding/base64"
 	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -39,13 +40,18 @@ const (
 		"EwCkbBKBgFo2AUjIJRMApGwSgYBSMCAAA="
 )
 
+type fact func(left, held *disk, named []uint64) bool
+
 type block struct {
 	array    string
 	places   string
 	counter  uint64
+	moment   uint64
 	features uint32
 	number   uint32
+	second   uint32
 	size     uint32
+	name     byte
 }
 
 func TestALegComesBackOnlyWithNothingOfItsOwn(t *testing.T) {
@@ -110,12 +116,158 @@ func TestALegComesBackOnlyWithNothingOfItsOwn(t *testing.T) {
 			for _, held := range test.inside {
 				inside = append(inside, read(t, held.bytes()))
 			}
-			found, reason := halves.Return(read(t, test.left.bytes()), inside)
+			found, reason := halves.Return(read(t, test.left.bytes()), inside, nil)
 			if reason != nil {
 				found += reason.Error()
 			}
 			if found != test.want {
 				t.Errorf("Return() = %q, want %q", found, test.want)
+			}
+		})
+	}
+}
+
+func TestALegWithAPlaceComesBackByTheMomentThatItSharesAndTheRecord(t *testing.T) {
+	t.Parallel()
+
+	left := leg(0, "0 - 1").called('l').at(10).since(9)
+	held := leg(2, "- - 1").called('h').at(40).since(10)
+	const names = "hl"
+
+	for name, test := range map[string]struct {
+		want       string
+		named      string
+		left, held block
+	}{
+		"merely old, one update past the moment": {anew, names, left, held},
+		"merely old, at the moment":              {anew, names, left.since(10), held},
+		"two updates past it, where a number may be given again": {
+			apart, names, left.since(8), held,
+		},
+		"far past it":                {apart, names, left.at(1 << 40), held.since(1 << 39)},
+		"a counter below its moment": {apart, names, left.since(11), held.since(11)},
+
+		"the moment of the disk in use at its own":        {anew, names, left, held.since(9)},
+		"the moment of the disk in use before its own":    {apart, names, left, held.since(8)},
+		"the disk in use whole again since, by one write": {apart, names, left, held.since(11)},
+
+		"no record":                     {apart, "", left, held},
+		"the record of the others":      {apart, "h", left, held},
+		"named as it was before an add": {apart, "hL", left, held},
+
+		"its bitmap not read":                 {apart, names, left.since(0), held},
+		"the bitmap of the other not read":    {apart, names, left, held.since(0)},
+		"no bitmap, by its features":          {apart, names, left.with(0), held},
+		"no bitmap, by those of the other":    {apart, names, left, held.with(0)},
+		"it does not list the one in use":     {apart, names, leg(0, "0 - -").like(left), held},
+		"it lists the one in use as faulty":   {apart, names, leg(0, "0 - x").like(left), held},
+		"it lists it in another place":        {apart, names, leg(0, "0 - 0").like(left), held},
+		"it lists none so far":                {apart, names, leg(0, "0").like(left), held},
+		"it lists only its own number":        {apart, names, leg(2, "- - 1").like(left), held},
+		"an array of another size":            {apart, names, left, three(2, "- - 1").like(held)},
+		"it is a spare":                       {apart, names, leg(3, "- - - -").like(left), held},
+		"it is a copy that was cut":           {apart, names, left.with(3), held},
+		"it is faulty":                        {apart, names, leg(0, "x - 1").like(left), held},
+		"it could not write some blocks":      {anew, names, left.with(9), held},
+		"the other could not":                 {stranger, names, left, held.with(9)},
+		"the other is a copy not finished":    {stranger, names, left, held.with(3)},
+		"the other is a spare":                {stranger, names, left, leg(2, "- - -").like(held)},
+		"the other is of another array":       {stranger, names, left, held.in("hers")},
+		"the other has a place past the last": {stranger, names, left, leg(2, "- - 2").like(held)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			named := make([]halves.Identity, 0, len(test.named))
+			for _, name := range []byte(test.named) {
+				named = append(named, halves.Identity{name})
+			}
+			inside := []*halves.Leg{read(t, test.held.bytes())}
+			found, reason := halves.Return(read(t, test.left.bytes()), inside, named)
+			if reason != nil {
+				found += reason.Error()
+			}
+			if found != test.want {
+				t.Errorf("Return() = %q, want %q", found, test.want)
+			}
+		})
+	}
+}
+
+func TestABitmapThatIsNotThatOfItsLegProvesNothing(t *testing.T) {
+	t.Parallel()
+
+	left := changed(leg(0, "0 - 1").called('l').at(1).since(1).bytes(), 4128, 0)
+	held := leg(2, "- - 1").called('h').at(40).since(1).bytes()
+	named := []halves.Identity{{'l'}}
+	returns := func(left, held []byte) string {
+		option, reason := halves.Return(read(t, left), []*halves.Leg{read(t, held)}, named)
+
+		return option + fmt.Sprint(reason)
+	}
+	if found := returns(left, held); found != anew+"<nil>" {
+		t.Errorf("Return() = %q", found)
+	}
+	for name, change := range strange() {
+		if found := returns(change(left), held); found != apart {
+			t.Errorf("%s, of the one that is out: Return() = %q", name, found)
+		}
+		if found := returns(left, change(held)); found != apart {
+			t.Errorf("%s, of the one in use: Return() = %q", name, found)
+		}
+	}
+}
+
+func TestABitmapGivesTheLastWholeMomentOfItsLeg(t *testing.T) {
+	t.Parallel()
+
+	held := leg(1, "0 1").at(40).since(38).bytes()
+	if moment := read(t, held).Moment(); moment != 38 {
+		t.Errorf("Moment() = %d, want 38", moment)
+	}
+	for name, change := range strange() {
+		if moment := read(t, change(held)).Moment(); moment != 0 {
+			t.Errorf("%s: Moment() = %d, want none", name, moment)
+		}
+	}
+}
+
+func TestADiskInUseVouchesForASpareByANumberThatMdGivesOnce(t *testing.T) {
+	t.Parallel()
+
+	first, spare := leg(0, "0 - - -"), leg(3, "0 - - -")
+
+	for name, test := range map[string]struct {
+		held, spare block
+		want        bool
+	}{
+		"number 0":                           {first, spare, true},
+		"number 1":                           {leg(1, "- 1 - -"), leg(3, "0 1 - -"), true},
+		"number 1, in the place of number 0": {leg(1, "- 0 - -"), leg(3, "x 0 - -"), true},
+		"number 2":                           {leg(2, "- - 1 -"), leg(3, "- - 1 -"), false},
+		"number 0, which it does not list":   {first, leg(3, "- 1 - -"), false},
+		"number 0, which it calls faulty":    {first, leg(3, "x 1 - -"), false},
+		"number 0, in a place too far":       {first, leg(3, "2 1 - -"), false},
+
+		"not a spare":      {first, leg(3, "0 - - 1"), false},
+		"a faulty one":     {first, leg(3, "0 - - x"), false},
+		"a copy cut":       {first, leg(3, "0 - - 1").with(3), false},
+		"of another array": {first, spare.in("theirs"), false},
+		"of another size":  {first, three(3, "0 - - -"), false},
+
+		"a copy not finished":  {first.with(3), spare, false},
+		"blocks that it lacks": {first.with(9), spare, false},
+		"another spare":        {leg(1, "0 - - -"), leg(3, "0 1 - -"), false},
+
+		"two halves last written at one second and one count, as each clock was lost": {
+			three(3, "- 1 - 0 -").at(45).on(3), three(4, "- - - 0 -").at(45).on(3), false,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			if read(t, test.held.bytes()).Vouches(read(t, test.spare.bytes())) != test.want {
+				t.Errorf("Vouches() = %t, want %t", !test.want, test.want)
 			}
 		})
 	}
@@ -287,13 +439,55 @@ func TestReadsACutCopyThatMdWrote(t *testing.T) {
 	t.Parallel()
 
 	content := inflate(t, cutCopy)
-	option, reason := halves.Return(read(t, content), []*halves.Leg{read(t, content)})
+	option, reason := halves.Return(read(t, content), []*halves.Leg{read(t, content)}, nil)
 	if !errors.Is(reason, halves.ErrStranger) || option != "" {
 		t.Errorf("beside itself: %q, %v", option, reason)
 	}
 	source := []*halves.Leg{read(t, changed(changed(content, 160, 0), 8, 1))}
-	if option, reason = halves.Return(read(t, content), source); option != anew {
+	if option, reason = halves.Return(read(t, content), source, nil); option != anew {
 		t.Errorf("beside its source: %q, %v", option, reason)
+	}
+}
+
+func TestReadsTheIdentityThatMdadmDrew(t *testing.T) {
+	t.Parallel()
+
+	for packed, want := range map[string]string{
+		cutCopy:      "18a1b91d3b48e6b35057e20ecf6aa68b",
+		wentOn:       "4ffa6d601f372b09736340533fb5efbc",
+		wentAlone:    "fd873caf744b970397cc12cdfafada4e",
+		tookItsPlace: "28a3ccd1fa6ddc3b9593654fed6a5358",
+	} {
+		if found := read(t, inflate(t, packed)).Identity(); hex.EncodeToString(found[:]) != want {
+			t.Errorf("Identity() = %x, want %s", found, want)
+		}
+	}
+}
+
+func TestTwoLegsShareAWriteByItsSecondAndItsCount(t *testing.T) {
+	t.Parallel()
+
+	const second, count = 1798608800, 22
+	written := inflate(t, tookItsPlace)
+	for name, test := range map[string]struct {
+		content []byte
+		second  int64
+		count   uint64
+		want    bool
+	}{
+		"the same":               {written, second, count, true},
+		"with parts of a second": {changed(written, 196, 0xffffff00), second, count, true},
+		"far in the future":      {changed(written, 196, 1), 1<<32 + second, count, true},
+		"a second before":        {written, second - 1, count, false},
+		"a second after":         {written, second + 1, count, false},
+		"once less":              {written, second, count - 1, false},
+		"once more":              {written, second, count + 1, false},
+		"no second known":        {changed(written, 192, 0), 0, count, false},
+	} {
+		if alongside := read(t, test.content).Alongside(test.second, test.count); alongside !=
+			test.want {
+			t.Errorf("%s: Alongside() = %t, want %t", name, alongside, test.want)
+		}
 	}
 }
 
@@ -305,6 +499,9 @@ func TestReadsNoSuperblockThatItCannotJudge(t *testing.T) {
 	for name, content := range map[string][]byte{
 		"none":                {},
 		"cut short":           sound[:4095],
+		"one byte more":       append(sound[:4096:4096], 0),
+		"a bitmap cut short":  append(sound[:4096:4096], make([]byte, 4095)...),
+		"more than a bitmap":  append(sound[:4096:4096], make([]byte, 4097)...),
 		"blank":               make([]byte, 4096),
 		"another magic":       changed(sound, 0, 0),
 		"another version":     changed(sound, 4, 0),
@@ -330,7 +527,7 @@ func TestTheStoriesTellAWrongAnswer(t *testing.T) {
 		shape [2]uint16
 	}{
 		"any disk that is out":   {always, [2]uint16{2, 2}},
-		"--re-add, with a spare": {instead("--re-add"), [2]uint16{3, 2}},
+		"--re-add, with a spare": {again, [2]uint16{3, 2}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -351,14 +548,15 @@ func TestTheRuleKeepsWhatAWrongOneLoses(t *testing.T) {
 
 	quiet := func(string, ...any) {}
 	for name, story := range map[string]struct {
+		ask   rule
 		seed  uint64
 		shape [2]uint16
 	}{
-		"one disk, then two, then three": {6352, [2]uint16{3, 1}},
-		"its place taken by a spare":     {93, [2]uint16{3, 2}},
-		"its place taken, of four disks": {747, [2]uint16{4, 3}},
+		"--re-add, of one disk, then two, then three": {again, 2132, [2]uint16{3, 1}},
+		"--re-add, its place taken by a spare":        {again, 134, [2]uint16{3, 2}},
+		"--re-add, its place taken, of four disks":    {again, 51, [2]uint16{4, 3}},
 	} {
-		lost := play(story.shape, story.seed, instead("--re-add"), quiet).fault
+		lost := play(story.shape, story.seed, story.ask, quiet).fault
 		kept := play(story.shape, story.seed, consult, quiet)
 		if lost == "" || kept.fault != "" || kept.places != 3 || kept.back == 0 {
 			t.Errorf("%s: %q, %q, %d places", name, lost, kept.fault, kept.places)
@@ -385,16 +583,24 @@ func (held block) at(counter uint64) block {
 }
 
 func (held block) bytes() []byte {
-	content := make([]byte, 4096)
+	content := make([]byte, 8192)
 	places := strings.Fields(held.places)
 	copy(content[16:32], held.array)
+	content[168] = held.name
 	for at, value := range map[int]uint32{
-		0: 0xa92b4efc, 4: 1, 8: held.features, 72: 1, 92: held.size, 160: held.number,
+		0: 0xa92b4efc, 4: 1, 8: held.features, 72: 1, 92: held.size, 96: 8, 160: held.number,
+		192: held.second,
 		220: uint32(len(places)), //nolint:gosec // A fixture has few places.
 	} {
 		binary.LittleEndian.PutUint32(content[at:], value)
 	}
 	binary.LittleEndian.PutUint64(content[200:], held.counter)
+	binary.LittleEndian.PutUint32(content[4096:], 0x6d746962)
+	copy(content[4104:4120], held.array)
+	binary.LittleEndian.PutUint64(content[4128:], held.moment)
+	if held.moment == 0 {
+		content = content[:4096]
+	}
 	for number, place := range places {
 		role := map[string]uint16{"-": 0xffff, "x": 0xfffe}[place]
 		if role == 0 {
@@ -406,8 +612,32 @@ func (held block) bytes() []byte {
 	return signed(content)
 }
 
+func (held block) called(name byte) block {
+	held.name = name
+
+	return held
+}
+
 func (held block) in(array string) block {
 	held.array = array
+
+	return held
+}
+
+func (held block) like(other block) block {
+	other.number, other.places, other.size = held.number, held.places, held.size
+
+	return other
+}
+
+func (held block) on(second uint32) block {
+	held.second = second
+
+	return held
+}
+
+func (held block) since(moment uint64) block {
+	held.moment = moment
 
 	return held
 }
@@ -418,7 +648,16 @@ func (held block) with(features uint32) block {
 	return held
 }
 
-func always(*disk, []*disk) ([]string, error) { return []string{halves.Anew}, nil }
+func again(left *disk, inside []*disk, named []uint64) ([]string, error) {
+	options, reason := consult(left, inside, named)
+	if reason != nil {
+		return nil, reason
+	}
+
+	return append([]string{"--re-add"}, options...), nil
+}
+
+func always(*disk, []*disk, []uint64) ([]string, error) { return []string{halves.Anew}, nil }
 
 func changed(content []byte, at int, value uint32) []byte {
 	content = slices.Clone(content)
@@ -428,30 +667,54 @@ func changed(content []byte, at int, value uint32) []byte {
 }
 
 func counting(owns *int) rule {
-	given := make(map[*disk]uint64)
-
-	return func(left *disk, inside []*disk) ([]string, error) {
-		options, reason := consult(left, inside)
+	return func(left *disk, inside []*disk, named []uint64) ([]string, error) {
+		options, reason := consult(left, inside, named)
 		if reason == nil {
 			source := slices.IndexFunc(inside, func(each *disk) bool { return each.kind == whole })
-			if left.data&^inside[source].data&^given[left] != 0 {
+			if left.data&^inside[source].data&^left.stale != 0 {
 				*owns++
 			}
-			given[left] = left.data
 		}
 
 		return options, reason
 	}
 }
 
-func instead(option string) rule {
-	return func(left *disk, inside []*disk) ([]string, error) {
-		options, reason := consult(left, inside)
-		if reason != nil {
-			return nil, reason
+func facts() map[string]fact {
+	return map[string]fact{
+		"the record": func(left, _ *disk, named []uint64) bool {
+			return slices.Contains(named, left.super.seat.identity)
+		},
+		"the limit": func(left, _ *disk, _ []uint64) bool {
+			return left.super.events <= left.super.cleared+1
+		},
+		"the place that it lists": func(left, held *disk, _ []uint64) bool {
+			return left.super.roles[held.super.seat.number] == held.super.seat.place
+		},
+		"the moment that it shares": func(left, held *disk, _ []uint64) bool {
+			return left.super.cleared <= held.super.cleared &&
+				held.super.cleared <= left.super.events
+		},
+	}
+}
+
+func without(dropped string) rule {
+	return func(left *disk, inside []*disk, named []uint64) ([]string, error) {
+		options, reason := consult(left, inside, named)
+		if reason == nil || left.super.seat.kind != whole || !slices.ContainsFunc(inside,
+			func(held *disk) bool {
+				proven := held.super.seat.kind == whole && !held.super.marks &&
+					held.super.places == left.super.places && held.number != left.number
+				for name, holds := range facts() {
+					proven = proven && (name == dropped || holds(left, held, named))
+				}
+
+				return proven
+			}) {
+			return options, reason
 		}
 
-		return append([]string{option}, options...), nil
+		return []string{anew}, nil
 	}
 }
 
@@ -493,6 +756,20 @@ func signed(content []byte) []byte {
 	binary.LittleEndian.PutUint32(content[216:], uint32(sum)+uint32(sum>>32))
 
 	return content
+}
+
+func strange() map[string]func(content []byte) []byte {
+	return map[string]func(content []byte) []byte{
+		"another magic":    func(content []byte) []byte { return changed(content, 4096, 0) },
+		"another array":    func(content []byte) []byte { return changed(content, 4104, 0) },
+		"in another place": func(content []byte) []byte { return changed(content, 96, 16) },
+		"before its leg":   func(content []byte) []byte { return changed(content, 96, 1<<32-8) },
+		"no feature":       func(content []byte) []byte { return changed(content, 8, 0) },
+		"nothing after it": func(content []byte) []byte { return content[:4096] },
+		"zeros after it": func(content []byte) []byte {
+			return slices.Concat(content[:4096], make([]byte, 4096))
+		},
+	}
 }
 
 func three(number uint32, places string) block {
