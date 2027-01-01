@@ -48,7 +48,7 @@ What a look does with `refs/devices/<name>`, the last change of each device (ADR
 - `git merge-tree`, with no renames: a copied machine would get the changes of the first.
 - By lines, but `*.json` and `flake.lock` whole: no key opens two versions of a secret joined by lines (trial).
 - `flake.lock`: the newer release, by `lastModified` of `monad`, when both went forward with the same inputs. Else, as on
-  the same lines, each keeps its own.
+  the same lines, each keeps its own: `choosing.md`.
 - It must fit: no link, no name that a look leaves out (`history.IsLeft`), as nobody would be shown that file, no private key, no newer
   `devices/`, no key twice, every machine evaluates. `flake-modules/hosts.nix` reads `devices/` by the same names.
 

@@ -17,12 +17,14 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 )
 
 const (
+	diskKey    = "disk"
 	oldRoots   = "nix/var/nix/gcroots/monad-boot"
 	partFolder = "monad"
 	systemLink = "/nix/var/nix/profiles/system"
@@ -45,7 +47,7 @@ const (
 
 const (
 	noneText   = "  none\n"
-	unreadText = "  perhaps others: a version from before does not read\n"
+	unreadText = "  perhaps others: not every version from before could be read\n"
 
 	retireText = `The versions from before still let them in, so they leave the disks in use now,
 and a spare one at the next start: the menu cannot go back to them.
@@ -224,7 +226,7 @@ func (todo *job) copyFrom(place, name string) error {
 		return folderErr
 	}
 
-	return todo.repository.WriteFile(name, content, publicFile)
+	return todo.save(name, content)
 }
 
 func (todo *job) listVersions() ([]string, error) {
@@ -240,6 +242,8 @@ func (todo *job) listVersions() ([]string, error) {
 				return nil, readErr
 			}
 			versions = append(versions, version)
+			disk, _, _ := strings.Cut(filepath.Base(link), "-")
+			todo.rooted = append(todo.rooted, disk)
 		}
 	}
 	slices.Sort(versions)
@@ -272,6 +276,21 @@ func (todo *job) readKeys(ctx context.Context) error {
 	return ctx.Err()
 }
 
+// checkRoots takes a disk whose versions the boot did not name for one with a version that does not
+// read: the folder is not there, a power cut came before the names, or the disk was out.
+func (todo *job) checkRoots(ctx context.Context) {
+	disks := 1
+	if todo.plan.Server != nil {
+		disks = len(todo.plan.Server.Layout.Disks)
+	}
+	for index := range disks {
+		if !slices.Contains(todo.rooted, strconv.Itoa(index)) {
+			todo.log.WarnContext(ctx, "no versions", slog.Int(diskKey, index))
+			todo.isUnread = true
+		}
+	}
+}
+
 func (todo *job) checkPlaces(context.Context) error {
 	if todo.plan.Server == nil {
 		return errNoServer
@@ -291,6 +310,7 @@ func (todo *job) checkPlaces(context.Context) error {
 }
 
 func (todo *job) compareKeys(ctx context.Context) error {
+	todo.checkRoots(ctx)
 	names := slices.Sorted(maps.Keys(todo.plan.Enter))
 	keys := make([]string, 0, len(names)+len(todo.plan.Signers))
 	for _, name := range names {
