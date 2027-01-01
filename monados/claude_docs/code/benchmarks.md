@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Budget: 1200 words (the user decided, 2026-12-19)
 
 What the benchmarks share: the rules, the shape of a test, the history and its Python
-package. What each one measures is in the doc of its slice
+package. What each measures is in the doc of its slice
 (`claude_docs/code/modules/<slice>.md`); how CI runs them and proposes their results is
 in `claude_docs/topics/release.md`.
 
@@ -17,8 +17,9 @@ in `claude_docs/topics/release.md`.
 
 | File | What it holds |
 | --- | --- |
-| `history.py` | when a run opens an entry, and the page with its history |
-| `test_history.py` | its tests |
+| `history.py` | when a run opens an entry, and its page |
+| `compare.py` | two commits side by side (`claude_docs/topics/ci/compare.md`) |
+| `test_<file>.py` | their tests |
 | `tests.nix` | the unit tests that hold every list of the benchmarks to `scripts/bench/` |
 | `results/<name>.jsonl` | the history of one benchmark, generated |
 
@@ -107,7 +108,7 @@ in `claude_docs/topics/release.md`.
 
 ## In CI
 
-- The seven run in each run of monadOS, at once, never by hand, and are part of the green
+- The seven run in each run of monadOS, at once, and are part of the green
   `stable` needs (the user decided): a result depends on the kernel and the packages
   too.
 - One with no entry yet stays green when it fails (ADR 0092), except at its job's limit:
