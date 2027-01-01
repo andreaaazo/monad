@@ -185,9 +185,11 @@ class Cutting(unittest.TestCase):
             ],
             [
                 "with no data disk, cleanup",
+                "with no data disk, weekly-cleanup",
                 "with no data disk, nix-answers",
                 "with no data disk, rooted-by-hand",
                 "with no data disk, cleanup-once-it-is-back",
+                "with no data disk, weekly-cleanup-once-it-is-back",
                 "with no data disk, rooted-once-it-is-back",
                 "with no data disk, cleanup-in-the-same-start",
             ],
@@ -209,7 +211,12 @@ class Cutting(unittest.TestCase):
                     "a path of a version",
                     "the database",
                 )
-                for check in ("cleanup", "spare", "the-next-update")
+                for check in (
+                    "cleanup",
+                    "weekly-cleanup",
+                    "spare",
+                    "the-next-update",
+                )
             ],
         )
 

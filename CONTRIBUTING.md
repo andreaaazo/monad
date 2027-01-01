@@ -300,6 +300,7 @@ days in the artifact `<benchmark>-pair-<pair>-<attempt>`. It changes no history.
 flowchart TD
     subgraph ci ["CI: every pull request, after a merge"]
         ci_alert["Alert"]
+        ci_builds["Test (builds)<br/>task test:unit:builds"]
         ci_check["Checks<br/>task check"]
         ci_commits["Commits<br/>task lint:commits<br/>task lint:title<br/>task history:check"]
         ci_gate["Gate"]
@@ -307,25 +308,27 @@ flowchart TD
         ci_list["List the hosts and the slices<br/>task test:changed"]
         ci_lock["Lockfiles<br/>task lock:check"]
         ci_nix["Test (Nix)<br/>task test:unit:nix"]
-        ci_programs["Test (programs)<br/>task test:unit:programs"]
+        ci_python["Test (Python)<br/>task test:unit:python"]
         ci_slices["VM (slices)<br/>task test:slice"]
     end
     ci_gate --> ci_alert
+    pr --> ci_builds
     pr --> ci_check
     pr --> ci_commits
+    ci_builds --> ci_gate
     ci_check --> ci_gate
     ci_commits --> ci_gate
     ci_hosts --> ci_gate
     ci_list --> ci_gate
     ci_lock --> ci_gate
     ci_nix --> ci_gate
-    ci_programs --> ci_gate
+    ci_python --> ci_gate
     ci_slices --> ci_gate
     ci_list --> ci_hosts
     pr --> ci_list
     pr --> ci_lock
     pr --> ci_nix
-    pr --> ci_programs
+    pr --> ci_python
     ci_list --> ci_slices
 
     subgraph labels ["Labels: after a merge, every hour at minute 11"]
@@ -455,8 +458,9 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | Checks, in the CI workflow | `task check` | `task fmt` for formatting, `task docs` for `monados/docs/options.md` or a map, `task generate` in `armorer/` for its generated files, `task annotate` for a license, `git add` for an untracked file. `out of memory`: a limit in `monados/scripts/flake/check` |
 | Commits, in the CI workflow | `task lint:commits`, `PR_TITLE='<title>' task lint:title`, and `task history:check` in `monados/` | the title is edited on GitHub, and the checks run again. No signature: [Sign Your Commits](#sign-your-commits). "Lost, changed or moved": "A Result That Cannot Merge", below |
 | Lockfiles, in the CI workflow | `task lock:check` | `task lock`, then commit the lockfiles |
+| Test (builds), in the CI workflow | `task test:unit:builds` | fix the program or the test that the log names last, by what its red means |
 | Test (Nix), in the CI workflow | `task test:unit:nix` | fix the code, or the test when the behaviour changed on purpose. `chrome-headless-shell` not found: `task bootstrap`; "shared libraries": install the one it names. `std::bad_alloc`: the piece of the Nix tests that the log names passed its limit of memory; build fewer machines at once in its tests |
-| Test (programs), in the CI workflow | `task test:unit:programs` | fix the program or the script that the log names last, or its test when the behaviour changed on purpose |
+| Test (Python), in the CI workflow | `task test:unit:python` | fix the script, or its test when the behaviour changed on purpose |
 | List the hosts and the slices, in the CI workflow | `task test:changed -- upstream/main` in `monados/` | the flake does not evaluate: `task check` says where. nix killed: the memory of the runner ran out, so lower `GROUP_SIZE` in `monados/scripts/test/changed` |
 | VM (hosts), in the CI workflow | `task test:host -- <host>` in `monados/`, with the host in the name of the job | the message names each failed check; an install that stopped prints its log |
 | VM (slices), in the CI workflow | `task test:slice -- <slice>` in `monados/`, with the slice in the name of the job | the message names what the slice lost |

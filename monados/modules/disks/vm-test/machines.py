@@ -39,6 +39,8 @@ LABELS = {
     "disk-bulk-bulk": ("bulk-part1", OPENED.format("bulk")),
 }
 DATA = "/persist/bulk/data"
+GAMES = "/persist/gaming"
+MOUNTS = "persist-bulk-data.mount persist-gaming.mount"
 NOTICE = f"The data disk is not mounted: {BY_ID}-bulk"
 NOT_FOUND = f"monadOS does not find its disk: {BY_ID}-main"
 
@@ -113,6 +115,21 @@ def data_disk(machine: QemuMachine, *, out: bool) -> None:
         raise AssertionError(message)
 
 
+def the_person_writes(machine: QemuMachine) -> None:
+    machine.succeed(
+        *(
+            f"runuser --user alice -- mktemp --tmpdir={folder}"
+            for folder in (DATA, GAMES)
+        ),
+        f'test "$(stat --format=%U {DATA}/kept {GAMES}/kept | uniq)" = root',
+    )
+
+
+def give_to_root(machine: QemuMachine) -> None:
+    machine.succeed(f"chown root:root {DATA} {GAMES}")
+    machine.fail(f"runuser --user alice -- touch {DATA}/refused")
+
+
 def name_the_main_disk(machine: QemuMachine) -> None:
     machine.shutdown()
     (machine.state_dir / MAIN).unlink()
@@ -129,7 +146,12 @@ def main(
     machine.succeed(f"cryptsetup status system | grep --fixed-strings {CIPHER}")
     data_disk(machine, out=False)
     opens_its_own(machine)
-    machine.succeed(f"touch {KEPT} {DATA}/kept {' '.join(LOST)}")
+    machine.succeed(f"touch {KEPT} {DATA}/kept {GAMES}/kept {' '.join(LOST)}")
+    the_person_writes(machine)
+    give_to_root(machine)
+    machine.succeed(f"systemctl reload {MOUNTS}")
+    the_person_writes(machine)
+    give_to_root(machine)
 
     restart(machine, BULK, SPARE)
     data_disk(machine, out=True)
@@ -151,6 +173,7 @@ def main(
     restart(machine, SPARE, BULK)
     data_disk(machine, out=False)
     expect(machine, found=True, path=f"{DATA}/kept", otherwise="left its disk")
+    the_person_writes(machine)
     for path in LOST:
         expect(
             machine,

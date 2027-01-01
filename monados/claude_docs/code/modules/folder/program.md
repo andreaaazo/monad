@@ -65,5 +65,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- The pattern of a private key is written twice, here and in `scripts/secrets/secrets`.
+- The pattern of a private key is written twice, here and in `scripts/folder.bash`.
 - No test holds `--topo-order`, which a clock gone back shows.
