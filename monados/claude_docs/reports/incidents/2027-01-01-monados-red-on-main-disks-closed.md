@@ -8,19 +8,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - Skill: /sre-indaga
 - Commit: `1020fd8f`, red; read and cured on `08ce6bd3`.
-- Severity: SEV 2: `monadOS Gate` is red on `main`, by this among others; no system was hurt.
+- Severity: SEV 2: `monadOS Gate` is red on `main`, by this among others; no system hurt.
 
 ## Summary
 
 - `monad-disks replace` formatted the new disk, then stopped: "the kernel does not name the start partition of the new disk".
   The program is wrong: on a true server no copy starts.
 - `udev` adds the partitions of a new table before `sgdisk` does, without their PARTUUID. On a slow machine they stay so.
-- Cured by the lock that `udev` respects; and a `replace` stopped in its format goes on when typed again.
+- Cured by the lock that `udev` respects; a `replace` stopped in its format goes on when typed again.
 
 ## Impact
 
-Red in one run of three. On a server the data stay in use, in one copy, until the owner types the `wipefs` it asks, and
-`replace` again.
+Red in one run of three. On a server the data stay in use, in one copy, until the owner wipes the disk by hand.
 
 ## Way back
 
@@ -72,20 +71,20 @@ person's data; 4, small.
 - A loses on 2, D on 1: both. C, the runner-up, wins if a program took no lock.
 - Searched: systemd names this lock for who divides a disk (`BLOCK_DEVICE_LOCKING.md`). Refused on 2026-12-27 around the
   whole format, as `mkfs` needs the link of `udev`; here it holds `sgdisk` alone.
-- Door: two-way. An older version takes the new record as void.
-- Replayed: the kernel names each partition, and the copies start.
+- Door: two-way.
+- Replayed: each partition has its name, the copies start.
 
 Actions, one commit: 1, A, for `join` too; 2, D; 3, the tests.
 
 ## Regression test
 
 - `disks-closed`: a program opens the first partition at once; `replace` is killed in the format, and typed again.
-  In a machine on the PC an earlier cut of it, by the name that `sgdisk` draws, ended whole; as it is now, only CI shows it.
-- Go: the lock; the record before the table; each step of the second run, failed; what was put on the disk since.
+  An earlier form ended whole in a machine; this one only CI shows.
+- Go: the lock; the record before the table; each step of the second run; what was put on the disk since.
 
 ## Lessons
 
-- Luck: a test that looks for something else saw it.
+- Luck: a test of something else saw it.
 
 ## Independent critique
 
@@ -217,4 +216,4 @@ Accepted: the ADR says so.
 - systemd 262.2: `udev-watch.c`, `reread-partition-table.c`, `udevadm-lock.c`. Linux 6.18.71: `block/partitions/core.c`.
   gptfdisk 1.0.10: `gpt.cc`, `diskio-unix.cc`.
 - Trial in a machine on the PC: sixteen tables, eight with the lock; a partition held open in three, without it.
-- Not verified: the last form of `disks-closed`, and a true disk.
+- Not verified: a true disk.
