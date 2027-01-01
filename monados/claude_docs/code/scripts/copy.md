@@ -16,15 +16,16 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 | File | What it holds |
 | --- | --- |
 | `scripts/copy` | the command |
-| `scripts/folder.bash` | that the folder is an owner's, with no private key in it; `settle`, steps 5 and 6; the secrets source it too |
+| `scripts/folder.bash` | that the folder is an owner's, with no private key in it; `find_disks`, `settle`; the secrets source it too |
 | `flake-modules/copy.nix` | `copyOf`: the app, the state, and the warning |
 | `scripts/test_copy.py` | real age, on a terminal |
 
 ## The order
 
 1. It refuses before it writes: another folder, monad's own code, a private key in the folder, and a stick that is none:
-   its source, by `findmnt`, starts with `/dev/`, and is neither that of the folder nor that of `/`: by device, two subvolumes of
-   one btrfs have two. A place not mounted would take the copy, and silence the warning.
+   its source, by `findmnt`, starts with `/dev/`, and no disk below it, by `lsblk --inverse`, is below the folder or `/`, so a partition of the
+   PC's is none. A disk not told, as below an image file, stops it; zram is memory. A place not mounted would
+   silence the warning.
 2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so half
    an edit, or a machine deleted by mistake, replaces no good copy; and the file of the stick, which joins the history after. An edit
    left out is said, but for the links of a build. With none: as it is; one lost, or
@@ -40,9 +41,9 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    use, reads the stick.
 7. The name `machines-<day>-<change>.age`, with the day of the change, which a restore compares with a server's; with no history, the day of
    the copy alone. `sync` again. One already there first gets 16 digits after the day, a form that `restore` reads, and the
-   newest keeps the day alone. A time would need the same zeros.
+   newest keeps the day alone.
 8. The copies whose change the history follows go. With no history, those of the day or before are named, with the `rm` for once the folder
-   holds what they do. Any other may be newer, of a PC not heard yet or lost: named, to be kept.
+   holds what they do. Any other may be newer, of a PC not heard yet: named, kept.
 9. The state goes in `copied`.
 
 - A stop, or the next copy, takes the draft away: older copies stay.
@@ -60,14 +61,14 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 
 ## Tests
 
-- `test_copy.py`: both commands of the guide, and each way they stop, changing nothing.
+- `test_copy.py`: both commands of the guide, and each way they stop.
 - `tests/test_template.py`: the state, the warning, the app that starts.
 - Tests reset HUP and INT in the child, for `nohup`.
 
 ## Open points
 
-- No real stick tried, nor a corrupt one.
-- By hand a second disk passes for one.
+- No real or corrupt stick tried.
+- By hand a second disk passes, as of a btrfs or a ZFS pool.
 - A link of a build inside `hosts/` or `people/` keeps the warning.
 - The guide takes the newest copy by its day, which may be of a PC that was behind. A stop between the two renames leaves numbered ones
   alone, and their numbers give no order.

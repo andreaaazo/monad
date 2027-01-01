@@ -37,6 +37,7 @@ func (round *round) serve(ctx context.Context, server *other) error {
 	}
 	answer := round.last.answer(server.name)
 	answer.lists(names)
+	answer.counts()
 	come, does := round.sort(answer, names)
 	if len(does) > 0 {
 		if _, err = round.sftp(ctx, server, does...); err != nil {
@@ -113,8 +114,8 @@ func (round *round) stale(answer *answer, name, owner string) bool {
 	return known && !within(from, day)
 }
 
-// wants says whether a file is still to take: a few times from each server that has it, until
-// one gives it whole.
+// wants says whether a file is still to take: a few times a day from each server that has it,
+// until one gives it whole.
 func (round *round) wants(answer *answer, name string) bool {
 	const tries = 3
 
@@ -158,7 +159,7 @@ func (round *round) sftp(ctx context.Context, server *other, lines ...string) (s
 }
 
 // take is one file of another device. One that does not open, or is too large, is asked for
-// a few times: a device that changes, or a day later, leaves another.
+// a few times a day.
 func (round *round) take(ctx context.Context, server *other, file *left) error {
 	room, err := os.MkdirTemp("", "take-*")
 	if err != nil {
@@ -173,12 +174,9 @@ func (round *round) take(ctx context.Context, server *other, file *left) error {
 			return err
 		}
 	}
-	round.last.answer(server.name).Tries[file.name]++
 	when, err := round.unseal(ctx, from, file)
 	if err != nil {
-		log.Printf(failed, file.name+", of "+file.owner, err)
-
-		return ctx.Err()
+		return round.blames(ctx, server, file, err)
 	}
 	round.last.Done[file.name] = time.Now()
 	if now := time.Now(); when.After(now) {
@@ -189,6 +187,22 @@ func (round *round) take(ctx context.Context, server *other, file *left) error {
 	}
 
 	return nil
+}
+
+// blames counts a try of a file that did not open, and notes what this machine lacks, which
+// gives it back. A machine that is turned off blames nobody; a file that takes all the time of
+// a server is to blame, or none after it would ever come.
+func (round *round) blames(ctx context.Context, server *other, file *left, err error) error {
+	if errors.Is(ctx.Err(), context.Canceled) {
+		return ctx.Err()
+	}
+	log.Printf(failed, file.name+", of "+file.owner, err)
+	round.last.answer(server.name).Tries[file.name]++
+	if fault := round.lacks(ctx); fault != nil {
+		round.last.Stuck = fault.Error()
+	}
+
+	return ctx.Err()
 }
 
 func (round *round) unseal(ctx context.Context, from string, file *left) (time.Time, error) {
