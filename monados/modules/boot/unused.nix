@@ -13,6 +13,13 @@ let
 in
 {
   config = lib.mkIf (cfg.enable && options.monad.boot.server.isDefined) {
-    boot.kexec.enable = false;
+    boot = {
+      initrd.systemd = {
+        dbus.enable = false;
+        tpm2.enable = false;
+      };
+      kexec.enable = false;
+    };
+    systemd.tpm2.enable = false;
   };
 }
