@@ -47,12 +47,16 @@
 
       boot = {
         initrd = {
-          kernelModules = [ "dm-crypt" ];
+          luks.forceLuksSupportInInitrd = true;
           systemd = {
             services.opened = {
               requiredBy = [ "sysroot.mount" ];
               before = [ "sysroot.mount" ];
-              after = [ "systemd-vconsole-setup.service" ];
+              after = [
+                "dev-vda.device"
+                "plymouth-start.service"
+              ];
+              requires = [ "dev-vda.device" ];
               unitConfig.DefaultDependencies = false;
               serviceConfig = {
                 Type = "oneshot";
