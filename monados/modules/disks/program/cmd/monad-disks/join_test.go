@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst,godoclint,maintidx // Names and fixtures are the specification.
+//nolint:funlen,goconst,godoclint,maintidx // Names and fixtures are the specification.
 package main
 
 import (
@@ -343,6 +343,73 @@ func TestJoinRefusesALegLeftOut(t *testing.T) {
 		left.fails = readSystem
 		joins(t, left, 65, "monad-disks: "+unreadLeg, []string{readSystem})
 	}
+}
+
+func TestADiskOfAnotherArrayHasItsWholeStep(t *testing.T) {
+	t.Parallel()
+
+	const (
+		other   = "6f757273-2c20-616c-6c20-6f662069742f"
+		foreign = "/disk/e is not blank, it ran in another array than md_system: if nothing on " +
+			"it counts, run sudo dmsetup remove --retry "
+		names = "integrity-fast-4 integrity-system-4 && "
+		wipes = "sudo wipefs --all /disk/e-part1 /disk/e, then try again\n"
+		stays = "no disk can join now:\n  "
+		reads = "read | mdadm --examine /dev/dm-"
+		hers  = "     Array UUID : 6f757273:2c20616c:6c206f66:2069742f\n"
+		mine  = "     Array UUID : 6f757273:2c20616c:6c206f66:2069742e\n"
+	)
+	both := stays + strings.NewReplacer("system-4", "fast-4", "md_system", "md_fast").
+		Replace(leftOut) + "  " + leftOut
+	for want, tests := range map[string]map[string]trial{
+		foreign + names + wipes: {
+			"both parts": {changed: map[string]string{fast + "uuid": other}},
+			"beside fast data closed": {
+				gone:   []string{fast + "uuid"},
+				prints: map[string]string{reads + "4": hers, reads + "9": mine},
+			},
+			"with one never used": {changed: map[string]string{"dev/dm-9": leg("none")}},
+		},
+		foreign + names + "sudo umount /boot/esp-4 && " + wipes: {
+			"that is mounted": {
+				changed: startsFromE("8:65"), gone: []string{fast + "uuid"},
+				prints: map[string]string{reads + "4": hers, reads + "9": mine},
+			},
+		},
+		foreign + "integrity-system-4 && " + wipes: {
+			"with one not open": {changed: map[string]string{"sys/class/block/dm-9/dm/name": ""}},
+		},
+		both: {
+			"not one left out":            {changed: map[string]string{system + "uuid": ours}},
+			"not one half of this server": {},
+			"not one of who knows which":  {gone: []string{fast + "uuid"}},
+			"not one of the fast data of this server, closed": {
+				gone:   []string{fast + "uuid"},
+				prints: map[string]string{reads + "4": mine},
+			},
+		},
+		stays + leftOut: {
+			"not one with fast data in use": {changed: map[string]string{
+				fast + "uuid": other, newFast + "state": "in_sync", newFast + "slot": "2",
+			}},
+		},
+	} {
+		for name, test := range tests {
+			t.Run(name, func(t *testing.T) {
+				t.Parallel()
+
+				files := opened(startsFromE("8:9"))
+				files["dev/dm-8"], files["dev/dm-9"] = leg(mark), leg(mark)
+				files[system+"uuid"] = other
+				maps.Copy(files, test.changed)
+				test.changed = files
+				refuses(t, &test, 65, want)
+			})
+		}
+	}
+	joins(t, &trial{changed: opened(map[string]string{
+		"dev/dm-8": leg(mark), "dev/dm-9": leg(""), system + "uuid": other,
+	})}, 70, "monad-disks: read the kernel: unexpected EOF\n", []string{readFast, readSystem})
 }
 
 func TestJoinSaysWhenTheDiskStaysASpare(t *testing.T) {

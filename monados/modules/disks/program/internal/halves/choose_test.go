@@ -20,7 +20,7 @@ type start struct {
 func newStart(tale *story) *start {
 	made := &start{disks: make(map[*halves.Leg]*disk)}
 	for _, each := range slices.Concat(tale.disks, tale.graves) {
-		leg, err := halves.Read(each.super.bytes())
+		leg, err := halves.Read(each.super.bytes()[:4096])
 		if err != nil {
 			panic(err)
 		}
@@ -102,7 +102,7 @@ func (made *start) newest() string {
 		}
 	}
 	for _, leg := range made.found {
-		own := made.disks[leg].data &^ held
+		own := made.disks[leg].data &^ made.disks[leg].stale &^ held
 		if slices.Contains(newest, leg) {
 			own &^= holes
 		}

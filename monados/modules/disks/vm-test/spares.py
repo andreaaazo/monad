@@ -13,12 +13,14 @@ from steps import (
     QUIET,
     RAN,
     READ,
+    REFUSED,
     RETURN,
     SPARE,
     WAIT,
     WAITING,
     entry,
     expect,
+    joining,
     members,
     partition,
     unhealthy,
@@ -28,7 +30,10 @@ from steps import (
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
+BEFORE = "/run/before-the-return"
+ROLL = "/var/lib/monad-disks/md_system-roll"
 SLOW = dt.timedelta(seconds=45)
+TOLD = 2
 STRAYED = f" is not in its array: run sudo systemctl restart {RETURN}"
 
 BARRED = "  they stay closed while one of their disks is set aside\n"
@@ -95,6 +100,7 @@ def stop(machine: QemuMachine, *arrays: str) -> None:
 def make(machine: QemuMachine, array: str, places: int, *spares: int) -> None:
     held = legs(array, *range(places))
     machine.succeed(
+        f"systemctl stop {READ}",
         f"for leg in /dev/mapper/integrity-{array}-*; do"
         " blkdiscard --force --zeroout $leg; done",
         f"rm --force {APART}",
@@ -107,9 +113,20 @@ def make(machine: QemuMachine, array: str, places: int, *spares: int) -> None:
 
 def starts(machine: QemuMachine, verb: str = "restart") -> int:
     machine.execute(f"rm --force {RAN}; systemctl {verb} monad-arrays")
+    machine.succeed(
+        "journalctl --lines=1 --show-cursor"
+        f" | sed -n 's/^-- cursor: //p' >{BEFORE}"
+    )
     code, _ = machine.execute(f"systemctl restart {RETURN}")
     machine.succeed("udevadm settle")
     return code
+
+
+def says(machine: QemuMachine, words: str) -> None:
+    machine.succeed(
+        f'journalctl --unit={RETURN} --after-cursor="$(<{BEFORE})"'
+        f" | grep '{words}'"
+    )
 
 
 def holds(
@@ -352,6 +369,126 @@ def leaves_the_other_half(machine: QemuMachine) -> None:
     stop(machine, *CHECKS)
 
 
+def takes_out(machine: QemuMachine, n: int) -> str:
+    reopen(machine, "system", n, reads=False)
+    starts(machine)
+    data = fill(machine, "system")
+    stop(machine, *CHECKS)
+    reopen(machine, "system", n)
+    starts(machine)
+    return data
+
+
+def comes_back_beside_any_number(machine: QemuMachine) -> None:
+    every = dict.fromkeys(range(3), "in_sync")
+    make(machine, "system", 3)
+    make(machine, "fast", 2, 2)
+    fill(machine, "system")
+    stop(machine, *CHECKS)
+    starts(machine)
+    stop(machine, *CHECKS)
+    for n in every:
+        data = takes_out(machine, n)
+        whole(machine, "system")
+        holds(machine, "system", data, every)
+        fill(machine, "system")
+        stop(machine, *CHECKS)
+    machine.succeed(f"rm {ROLL}")
+    data = takes_out(machine, 0)
+    holds(machine, "system", data, {1: "in_sync", 2: "in_sync"})
+    says(machine, "integrity-system-0 .* it had a place, and may hold")
+    stop(machine, *CHECKS)
+
+
+def loses_power(machine: QemuMachine, *numbers: int) -> None:
+    machine.succeed(
+        *(f"dmsetup wipe_table --noflush integrity-system-{n}" for n in numbers)
+    )
+    stop(machine, "system")
+    reopen(machine, "system", *numbers)
+
+
+def has_a_later_number(machine: QemuMachine) -> None:
+    make(machine, "fast", 2, 2)
+    make(machine, "system", 2)
+    stop(machine, *CHECKS)
+    assemble(machine, "system", 0)
+    machine.succeed(f"mdadm /dev/md/system --add-spare {leg('system', 1)}")
+    whole(machine, "system")
+    fill(machine, "system")
+    stop(machine, "system")
+
+
+def went_past(machine: QemuMachine, held: str) -> int:
+    counted, cleared = (
+        int(
+            machine.succeed(f"mdadm {what} {held} | sed -n 's/^ *{name} : //p'")
+        )
+        for what, name in (
+            ("--examine", "Events"),
+            ("--examine-bitmap", "Events Cleared"),
+        )
+    )
+    return counted - cleared
+
+
+def gives_the_number_of_another_away(machine: QemuMachine) -> None:
+    state, held = "/sys/block/md_system/md", leg("system", 0)
+    for _ in range(3):
+        has_a_later_number(machine)
+        starts(machine)
+        stop(machine, *CHECKS)
+        assemble(machine, "system", 0)
+        machine.succeed(
+            f"echo 1 | tee {state}/sync_speed_min {state}/sync_speed_max",
+            f"mdadm /dev/md/system --add-spare {leg('system', 2)}",
+        )
+        machine.wait_until_succeeds(f"grep -qx recover {state}/sync_action")
+        loses_power(machine, 0, 2)
+        if (past := went_past(machine, held)) < TOLD:
+            message = f"a number was given again in {past} updates of md"
+            raise AssertionError(message)
+    left = digest(machine, held)
+    for n in (0, 2):
+        reopen(machine, "system", n, reads=False)
+    for _ in range(3):
+        starts(machine)
+        data = fill(machine, "system")
+        stop(machine, *CHECKS)
+    reopen(machine, "system", 0, 2)
+    starts(machine)
+    holds(machine, "system", data, {1: "in_sync"})
+    says(machine, "integrity-system-0 .* it had a place, and may hold")
+    if digest(machine, held) != left:
+        message = "the start wrote over a disk that went on alone"
+        raise AssertionError(message)
+    stop(machine, *CHECKS)
+
+
+def goes_on_from_a_cut_before_a_place(machine: QemuMachine) -> None:
+    state, fresh = "/sys/block/md_system/md", leg("system", 2)
+    for n, back in ((0, {2: "in_sync"}), (1, {})):
+        has_a_later_number(machine)
+        assemble(machine, "system", n)
+        data = fill(machine, "system")
+        machine.wait_until_succeeds(f"grep -qx clean {state}/array_state")
+        machine.succeed(
+            f"echo frozen > {state}/sync_action",
+            f"mdadm /dev/md/system --add-spare {fresh}",
+        )
+        loses_power(machine, n, 2)
+        machine.succeed(
+            f"mdadm --examine {fresh} | grep 'Device Role : spare'",
+            f"mdadm --examine {fresh} | grep 'Array State : [.]*A[.]* '",
+        )
+        reopen(machine, "system", 1 - n, reads=False)
+        starts(machine)
+        holds(machine, "system", data, {n: "in_sync", **back})
+        stop(machine, *CHECKS)
+        reopen(machine, "system", 1 - n)
+    says(machine, "integrity-system-2 .* lists an array not whole.*--add-spare")
+
+
 def waits_for_a_place(machine: QemuMachine) -> None:
     state = "/sys/block/md_fast/md"
     make(machine, "fast", 3)
@@ -393,6 +530,98 @@ def says_that_the_return_hangs(machine: QemuMachine) -> None:
     stop(machine, *CHECKS)
 
 
+def ends_a_cut_add(machine: QemuMachine) -> None:
+    state, fresh = "/sys/block/md_fast/md", leg("fast", 1)
+    make(machine, "system", 2)
+    make(machine, "fast", 2)
+    stop(machine, *CHECKS)
+    assemble(machine, "fast", 0)
+    data = fill(machine, "fast")
+    machine.succeed(
+        f"echo frozen > {state}/sync_action",
+        f"mdadm /dev/md/fast --add-spare {fresh}",
+        f"dd if={fresh} of=/run/fresh bs=4096 skip=1 count=2 iflag=direct"
+        f" {QUIET}",
+        f"echo idle > {state}/sync_action",
+    )
+    whole(machine, "fast")
+    machine.succeed(f"mdadm /dev/md/fast --add-spare {leg('fast', 2)}")
+    stop(machine, "fast")
+    machine.succeed(
+        f"dd if=/run/fresh of={fresh} bs=4096 seek=1 count=2 oflag=direct"
+        f" conv=notrunc {QUIET}",
+        f"mdadm --examine {leg('fast', 0)} | grep 'Array State : AA '",
+        f"mdadm --examine {fresh} | grep 'Device Role : spare'",
+    )
+    starts(machine)
+    whole(machine, "fast")
+    holds(machine, "fast", data, {0: "in_sync", 1: "in_sync", 2: "spare"})
+    stop(machine, *CHECKS)
+
+
+def ran_elsewhere(machine: QemuMachine, array: str, n: int) -> str:
+    machine.succeed(
+        f"mdadm --create /dev/md/{array} --run --force --name={array}"
+        " --homehost=any --level=1 --raid-devices=2 --assume-clean"
+        f" --bitmap=internal --bitmap-chunk=1M {leg(array, n)} missing"
+    )
+    for _ in range(10):
+        stop(machine, array)
+        assemble(machine, array, n)
+        machine.succeed(
+            f"dd if=/dev/urandom of=/dev/md/{array} bs=4K count=1"
+            f" oflag=direct {QUIET}"
+        )
+    stop(machine, array)
+    newer, older = (
+        f"$(mdadm --examine {leg(array, each)} | sed -n 's/^ *Events : //p')"
+        for each in (n, 0)
+    )
+    machine.succeed(f"test {newer} -gt {older}")
+    return digest(machine, leg(array, n))
+
+
+def leaves_the_disk_of_another_server(machine: QemuMachine) -> None:
+    data, left = {}, {}
+    for array in CHECKS:
+        make(machine, array, 2)
+        data[array] = fill(machine, array)
+        stop(machine, array)
+        left[array] = ran_elsewhere(machine, array, 2)
+    version = ",".join(
+        machine.succeed(
+            f"blkid --match-tag PARTUUID --output value {partition(serial, 1)}"
+        ).strip()
+        for serial in "ab"
+    )
+    machine.succeed(
+        f"echo 'quiet monad.disks={version}' >/run/words",
+        "mount --bind /run/words /proc/cmdline",
+    )
+    starts(machine)
+    for array in CHECKS:
+        holds(machine, array, data[array], dict.fromkeys(range(2), "in_sync"))
+        if digest(machine, leg(array, 2)) != left[array]:
+            message = f"the start wrote on the {array} of another server"
+            raise AssertionError(message)
+    machine.succeed(
+        "umount /proc/cmdline",
+        "journalctl --unit=monad-arrays"
+        " | grep 'fast-2 is on a disk whose system is of another array'",
+    )
+    code, said = machine.execute(joining("c", "none"))
+    counts = "it ran in another array than md_system: if nothing on it counts"
+    _, found, step = said.partition(f"{counts}, run ")
+    if code != REFUSED or not found:
+        message = f"join takes the disk of another server: {code}, {said}"
+        raise AssertionError(message)
+    machine.succeed(
+        step.partition(", then try again")[0].replace("sudo ", ""),
+        'test -z "$(wipefs --noheadings /dev/disk/by-id/virtio-c)"',
+    )
+    stop(machine, *CHECKS)
+
+
 def returned(machine: QemuMachine) -> None:
     machine.start()
     machine.wait_for_unit("multi-user.target")
@@ -415,5 +644,10 @@ def returned(machine: QemuMachine) -> None:
     grows_from_one_disk(machine)
     keeps_a_cut_copy(machine)
     leaves_the_other_half(machine)
+    comes_back_beside_any_number(machine)
+    gives_the_number_of_another_away(machine)
+    goes_on_from_a_cut_before_a_place(machine)
     waits_for_a_place(machine)
     says_that_the_return_hangs(machine)
+    ends_a_cut_add(machine)
+    leaves_the_disk_of_another_server(machine)
