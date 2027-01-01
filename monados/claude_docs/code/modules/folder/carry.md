@@ -34,16 +34,15 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 
 ## A round
 
-1. The look asks for one, in `/run/monad-folder/carry.json`: a change, a device that comes or goes, a start, or ten minutes. With no way to one
+1. The look asks for one, in `/run/monad-folder/carry.json`: a change, a device that comes or goes, a start, ten minutes. With no way to one
    nothing leaves.
-2. The file: a `git bundle` under a note, a change that this device signs over the last one. age seals it for the `opens` of every other
-   device and stick. A new one each day says that it is there.
-3. Its name is a hash of the key, then of the file: one listing says what is new, with no name.
-4. It goes up under another name, synced, then renamed; then older ones go. Its last one goes only when its history says that no
-   other opens it, and each device file reads. One of a device not in the folder goes after a day: it may be new.
-5. Each new file is taken. One that does not open has three tries a day from each server. When this PC lacks something, the owner reads it, and
-   each file has its tries again once mended. Facts say it, never a program's words, which who left the file may choose: a
-   key, room in the history, 1 GiB on the disk.
+2. The file: a `git bundle` under a note, a change signed over the last one. age seals it for the `opens` of every other
+   device and stick. A new one each day says: it is there.
+3. Its name is a hash of the key, then of the file: a listing tells what is new.
+4. It goes up under another name, synced, then renamed; then older ones go. Its last one goes once nobody else opens it, one of no device after
+   a day; neither, as it may be the last copy, with the history gone or while a file of `devices/` does not read.
+5. Each new file is taken. One that does not open has three tries a day from each server. What this PC lacks, a
+   key, room in the history or 1 GiB on the disk, is told from facts, never by a program's words; once mended, each has its tries again.
 6. What fails is the server's, but a file that `sftp` cannot write: it ends with 1 then, with 255 when one goes (trial). One that
    stands still has its share of nine minutes; one that floods, 256 names of devices, 256 of nobody, 1 MiB.
 
@@ -74,8 +73,8 @@ The key of the stick opens what the servers hold: `Gather` takes each file as ab
 
 | Option | Why not |
 | --- | --- |
-| `LoadCredential` | each program of the person reads it while the round runs |
-| Steps by hand | they check no signature |
+| `LoadCredential` | the person's programs read it during the round |
+| Steps by hand | no signature checked |
 
 ## Open points
 

@@ -309,12 +309,6 @@ func (among *among) add(one other) {
 	}
 }
 
-// alone says that nobody else can open what this device leaves. Without its history this device
-// does not know, and a device that does not read here, as of a newer version, may open it.
-func (among *among) alone() bool {
-	return among.tip != "" && len(among.opens) == 0 && len(among.wrong) == 0
-}
-
 // keys are the ones by which the others are met.
 func (among *among) keys() []string {
 	peers := make([]string, 0, len(among.others))
@@ -325,6 +319,11 @@ func (among *among) keys() []string {
 
 	return peers
 }
+
+// knows says that these are all the devices of the folder. Without its history this one cannot
+// tell, nor while the file of another does not read, as one of a newer version: then no file on a
+// server is of nobody.
+func (among *among) knows() bool { return among.tip != "" && len(among.wrong) == 0 }
 
 // judge is the device of a file, unless none can meet it, and what to say of it.
 func judge(

@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
@@ -215,8 +216,56 @@ func TestADeviceThatDoesNotReadMayOpen(t *testing.T) {
 	if after := server.names(); !slices.Equal(before, after) {
 		t.Errorf("the server had %v, and has %v", before, after)
 	}
-	if said := strings.Join(one.says(), ""); strings.Contains(said, "nobody else could open it") {
-		t.Errorf("it says %q", said)
+}
+
+// TestAFileOfAnotherStaysWithALostHistory is a device whose folder no longer names the one that
+// left it: without the history it cannot tell who is out.
+func TestAFileOfAnotherStaysWithALostHistory(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	pcs[lap].rounds()
+	left, one := server.names()[0], pcs[desk]
+	one.device.Git("update-ref", "-d", shared)
+	one.device.Delete(device.Place(lap))
+	for range 3 {
+		one.rounds()
+		one.later(25 * time.Hour)
+	}
+	if !slices.Contains(server.names(), left) {
+		t.Errorf("the server has %v, without the file of lap", server.names())
+	}
+}
+
+// TestAFileOfADeviceThatDoesNotReadStays is what another left, whose own file in the folder is of
+// a newer version: it may hold what that one alone had. The owner reads which file it is, and once
+// that one is out, what it left goes as any other of nobody.
+func TestAFileOfADeviceThatDoesNotReadStays(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap, bed)
+	pcs[lap].rounds()
+	left, one := server.names()[0], pcs[desk]
+	one.device.Write(device.Place(lap), `{"version": 99}`)
+	one.signs("lap is newer")
+	for range 3 {
+		one.rounds()
+		one.later(25 * time.Hour)
+	}
+	if !slices.Contains(server.names(), left) {
+		t.Errorf("the server has %v, without the file of lap", server.names())
+	}
+	said, err := one.by.Meet.Notices(t.Context())
+	if err != nil || !slices.ContainsFunc(said, func(each notice.Notice) bool {
+		return slices.Equal(each.Files, []string{device.Place(lap)})
+	}) {
+		t.Errorf("of the file that does not read it says %v: %v", said, err)
+	}
+	one.device.Delete(device.Place(lap))
+	one.signs("lap is out")
+	one.rounds()
+	if slices.Contains(server.names(), left) {
+		t.Errorf("the server has %v, with the file of a device that is out", server.names())
 	}
 }
 

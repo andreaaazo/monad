@@ -157,7 +157,7 @@ func (carrier *Carrier) Notices(ctx context.Context) ([]notice.Notice, error) {
 		last.Stuck = ""
 	}
 	said = append(said, last.stops()...)
-	if len(among.servers) > 0 && among.alone() {
+	if len(among.servers) > 0 && among.tip != "" && len(among.opens) == 0 {
 		said = append(said, notice.Notice{
 			Kind: notice.Silent,
 			Text: "No server gets the folder, since nobody else could open it. Copy it to a " +
