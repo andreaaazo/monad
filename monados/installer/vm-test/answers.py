@@ -404,6 +404,19 @@ def greet() -> None:
         expect(repr(said) in told, wanted=True)
 
 
+def unlock() -> None:
+    console = prints("login\nWelcome to NixOS")
+    typed: list[str] = []
+    console.send_chars = typed.append
+
+    def wait(_: SimpleNamespace) -> None:
+        typed.append("once it is there")
+
+    with mock.patch.object(steps, "wait_for_keyboard", wait):
+        steps.unlock(console)
+    expect(typed, ["once it is there", f"{steps.OPENS_THE_DISK}\n"])
+
+
 def fail(shell: str) -> None:
     for state, told in {
         "running": "running\n",
@@ -600,6 +613,7 @@ if __name__ == "__main__":
         hear_a_screen_of_the_bios()
         reply()
         greet()
+        unlock()
         fail(shell)
         end()
         launch(shell)
