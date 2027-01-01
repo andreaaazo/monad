@@ -12,6 +12,7 @@ from steps import (
     STOPPED,
     WAIT,
     aside,
+    at_rest,
     boot,
     crowd,
     degrade,
@@ -33,6 +34,7 @@ if TYPE_CHECKING:
 
 
 def goes_on_with_a_closed_leg(machine: QemuMachine) -> None:
+    at_rest(machine)
     disk = "/dev/disk/by-id/virtio-"
     start = machine.succeed(
         f"blkid --match-tag PARTUUID --output value {disk}c-part1"
