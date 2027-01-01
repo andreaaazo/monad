@@ -16,7 +16,7 @@ at home, less what only the home has.
 | `roles/cloud.nix` | its setting, `disk`, and what differs from the server at home |
 | `roles/base.nix` | what only the two servers share |
 | `modules/disks/virtual.nix` | the layout of its one disk |
-| `hosts/lando/` | the placeholder, the example to copy; its report is written by hand after a real one of QEMU |
+| `hosts/lando/` | the example to copy; its report follows a real one of QEMU |
 
 ## How it works
 
@@ -36,6 +36,8 @@ at home, less what only the home has.
 - Also the answers of NixOS's firewall to `ping`, and to DHCPv6 from the same link.
 - Its static addresses are on its disk, not in the repo: `installer/memory.md`.
 - Nothing before the disk is open: the initrd has no network.
+- Nothing asks the provider for keys, units or a network (a test). If an update brings
+  `systemd-imds`: `systemd.imds=no` in `modules/boot/server.nix`.
 
 ## The disk
 
@@ -47,8 +49,8 @@ at home, less what only the home has.
 - Only the format reads the place. The start finds the partitions by the labels `monad-part1`
   and `monad-part2` (ADR 0085): the end `-part1` is what the boot slice asks.
 - The initrd holds the drivers of both virtio disks: a provider may move the server between them.
-- A start partition of 1 GiB holds the two versions; the rest is LUKS and btrfs, with the usual
-  subvolumes. It grows: `claude_docs/code/modules/disks/growth.md`. Partition 3, for BIOS, is before both.
+- A start partition of 1 GiB holds the two versions; the rest is LUKS and btrfs.
+  It grows: `claude_docs/code/modules/disks/growth.md`. Partition 3, for BIOS, is before both.
 - One passphrase opens it, read in `/tmp/recovery` (ADR 0164): the format stops before it
   writes the table when that is not 64 of its letters.
 - LUKS lets no discard through, so btrfs sends none, and the weekly `fstrim` skips it: only
@@ -71,9 +73,8 @@ at home, less what only the home has.
 - `core/vm.nix` gives it a disk on virtio SCSI and not the drivers of `qemu-guest.nix`: it
   starts as at a provider.
 - `test:host` starts it with 2 GiB, the least of its spec, then restarts it: wrong passphrases
-  for more than the 90 seconds that systemd waits for a device, with SSH silent; then the
-  right one, SSH, and the services as before.
-- The test of the ssh slice, open to the Internet: the key enters from far; a scan of every port, a
+  for more than the 90 seconds of systemd, with SSH silent; then the right one.
+- The test of the ssh slice: the key enters from far; a scan of every port, a
   password, another key and root come from its own cable.
 
 ## Open points
@@ -81,6 +82,6 @@ at home, less what only the home has.
 - No disk of Hyper-V or Xen.
 - A copy of the disk attached beside it has the same labels: the start may open either
   (inferred). Detach it before a restart.
-- No monthly scrub, as on every machine of one disk: no second copy would mend a rotten
-  block.
+- No monthly scrub, though a server at home of one disk has it: a rotten block shows once it
+  is read, and only the trees have a second copy.
 - Not tried: a provider, a start on virtio's other disk. What its owner accepts: ADR 0231.
