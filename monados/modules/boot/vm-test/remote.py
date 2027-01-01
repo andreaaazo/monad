@@ -420,7 +420,7 @@ def after_the_folder(machine: QemuMachine, remote: Remote) -> list[str]:
         remote.guide, machine, "Bring the Files of a Server into Your Folder"
     )
     steps = [it for it in guide if not it.startswith(MAKES_THE_FOLDER)]
-    place = next(at for at, step in enumerate(steps, 1) if " stat " in step)
+    place = next(at for at, step in enumerate(steps, 1) if " 'find " in step)
     return [*steps[:place], brings, *steps[place:]]
 
 
@@ -444,7 +444,7 @@ def starts_again(
         f"test -w {host} && grep Rome {host}.~1~",
         f"cmp flake.lock {STICK}/copy/flake.lock",
     )
-    if not re.search(r"^20\d\d-\d\d-\d\d \d\d:", said, re.MULTILINE):
+    if not re.search(r"^20\d\d-\d\d-\d\d$", said, re.MULTILINE):
         message = f"the server does not say the day of its version: {said}"
         raise AssertionError(message)
     carries(machine, client, host)

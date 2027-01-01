@@ -82,6 +82,13 @@ PROTECTED = {
         ),
         "1",
     ),
+    "registry-of-machines": (
+        (
+            "busctl call org.freedesktop.machine1 /org/freedesktop/machine1"
+            " org.freedesktop.DBus.Peer Ping >/dev/null 2>&1; echo $?"
+        ),
+        "1",
+    ),
 }
 SHIPPED = {
     "system": {
@@ -106,7 +113,6 @@ SHIPPED = {
         "systemd-journald.socket",
         "systemd-logind.service",
         "systemd-machine-id-commit.service",
-        "systemd-machined.socket",
         "systemd-mute-console.socket",
         "systemd-pcrlock.socket",
         "systemd-random-seed.service",
@@ -689,6 +695,7 @@ def mend_a_version(read: Read) -> list[str]:
     def after(*commands: str) -> str:
         begins = (
             "systemctl stop nix-leftovers",
+            "systemctl reset-failed nix-leftovers",
             "rm --recursive --force /run/nix-leftovers /nix/var/nix/flushed",
         )
         done = "; ".join((*begins, *commands, STARTS, STATE))
@@ -701,8 +708,9 @@ def mend_a_version(read: Read) -> list[str]:
         )
 
     told = (
-        f"{ROOT} journalctl --unit=nix-leftovers.service --lines=20"
-        " --output=cat | tac | sed '/^nothing is deleted/q'"
+        f"{ROOT} journalctl --lines=20 --output=cat"
+        " _SYSTEMD_UNIT=nix-leftovers.service"
+        " | tac | sed '/^nothing is deleted/q'"
     )
 
     def says(line: str) -> str:

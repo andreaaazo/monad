@@ -130,6 +130,7 @@ let
       "2" = "first-servers.md#in-the-cloud";
       "3" = "Make one update";
     };
+    "Update a Server without Your PC"."3" = "sudo chmod g+w /var/lib/monad-folder";
   };
 in
 {
