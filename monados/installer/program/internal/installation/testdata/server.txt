@@ -12,8 +12,10 @@ The firmware is in Setup Mode: at the end it takes the keys of this machine, bes
 
 The USB stick that will open the disks of the server at each start. It stays in the server,
 and is erased whole. Not in this list: the stick of this ISO.
-SanDisk Ultra, 32 GB, on USB, ata-SDB, holds partitions
+SanDisk Ultra, 32 GB, on USB, ata-SDB
+     holds now: vfat "PHOTOS"
 Plain, 16 GB, on USB, usb-Plain-0:0
+     holds now: nothing recognized
 none of these: I have plugged in another one now
 
 Building trial.
