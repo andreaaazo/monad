@@ -780,6 +780,7 @@ in
         repair = import ./recovery.nix { inherit (iso) pkgs; };
       in
       {
+        imported = lib.elem ./recovery.nix (import ./.).imports;
         install = repair.system.tools.nixos-install.enable;
         missing = lib.subtractLists repair.environment.systemPackages [
           iso.pkgs.btrfs-progs
@@ -792,6 +793,7 @@ in
         raid = iso.config.boot.swraid.enable;
       };
     expected = {
+      imported = true;
       install = true;
       missing = [ ];
       lvm = true;
