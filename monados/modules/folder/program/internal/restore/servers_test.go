@@ -1,0 +1,247 @@
+// SPDX-FileCopyrightText: 2026 Andrea Zorzi
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//nolint:goconst,gosec,maintidx,paralleltest // Each test has an environment of its own.
+package restore_test
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/restore"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
+)
+
+const (
+	entered = `case "$*" in
+*" sftp "*" sftp://"*"192.0.2.8"*) echo "ssh: it is off" >&2; exit 255 ;;
+*" sftp "*" sftp://"*"192.0.2.6"*) exit 255 ;;
+*" sftp "*)
+  case "$*" in *"192.0.2.9"*) SERVER=$SECOND ;; esac
+  while read -r does name into; do
+    case $does in
+      @ls) ls "$SERVER" ;;
+      @get) into=${into#?}; cp "$SERVER/$name" "${into%?}" ;;
+      *) echo "it says $does" >&2; exit 1 ;;
+    esac
+  done
+  ;;
+*) while [ "$1" != -- ]; do shift; done; shift; exec "$@" ;;
+esac
+`
+	where = `{ "address": "192.0.2.7", "identity": ` +
+		`"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIME1tQ6XE3Yi7Ai/MDlpOeq4XtNRpQL5tcLXCZ5eJ0MW", ` +
+		`"version": 1 }`
+)
+
+// server is one that the folder of a device names, by a stand-in for the way in: which
+// commands it takes, and how sshd answers, the tests of a round say.
+type server struct {
+	stick  *stick
+	folder string
+}
+
+// TestTakesTheNewestFromAServer is a change that left the lost PC after the stick was last in:
+// one command finds it, by what the copy of the stick says.
+func TestTakesTheNewestFromAServer(t *testing.T) {
+	stick, desk, server := served(t)
+	stick.copies(desk, early)
+	desk.Write(person, "alice 2\n")
+	desk.gives()
+	server.holds(desk)
+	folder, today := t.TempDir(), time.Now().Format(time.DateOnly)
+	stick.takes(folder, "Your folder is back, as desk changed it on "+today+
+		": what desk left on a server.")
+	if content, err := os.ReadFile(filepath.Join(folder, person)); err != nil ||
+		string(content) != "alice 2\n" {
+		t.Fatalf("it took %q: %v", content, err)
+	}
+}
+
+// TestAServerThatIsOffOnlyAddsALine is one that gives nothing, one that says nothing,
+// one that has an older change, and one that a stranger wrote on.
+func TestAServerThatIsOffOnlyAddsALine(t *testing.T) {
+	stick, desk, server := served(t)
+	server.holds(desk)
+	desk.Write("devices/bb8.json", strings.Replace(where, "192.0.2.7", "192.0.2.8", 1))
+	desk.Write("devices/c3po.json", strings.Replace(where, "192.0.2.7", "192.0.2.6", 1))
+	desk.gives()
+	name := stick.copies(desk, early)
+	thief := live(t, "thief")
+	thief.follows(desk)
+	thief.Write(person, "evil\n")
+	thief.gives()
+	server.holds(thief)
+	today := time.Now().Format(time.DateOnly)
+	stick.takes(t.TempDir(), "The server bb8 may have a newer one, which it did not give: ssh: it "+
+		"is off.\nThe server c3po may have a newer one, which it did not give: exit status 255.\n"+
+		"Your folder is back, as desk changed it on "+today+": "+name+".")
+}
+
+// TestAsksNoServerThatIsGone is one that only an older copy of the stick names.
+func TestAsksNoServerThatIsGone(t *testing.T) {
+	stick, desk, _ := served(t)
+	desk.Write("devices/bb8.json", strings.Replace(where, "192.0.2.7", "192.0.2.8", 1))
+	desk.gives()
+	stick.copies(desk, early)
+	desk.Delete("devices/bb8.json")
+	desk.gives()
+	name := stick.copies(desk, late)
+	stick.takes(t.TempDir(), "Your folder is back, as desk changed it on "+
+		time.Now().Format(time.DateOnly)+": "+name+".")
+}
+
+// TestAsksAgainByWhatAServerGave is a device that came in after the stick was last in, and left
+// the newest change on a server that the stick never knew: what the lost PC left on the first
+// one names both.
+func TestAsksAgainByWhatAServerGave(t *testing.T) {
+	stick, desk, first := served(t)
+	stick.copies(desk, early)
+	second := &server{folder: t.TempDir(), stick: stick}
+	t.Setenv("SECOND", second.folder)
+	desk.Write("devices/k2so.json", strings.Replace(where, "192.0.2.7", "192.0.2.9", 1))
+	bed := live(t, "bed")
+	desk.lets(bed)
+	first.holds(desk)
+	bed.follows(desk)
+	bed.Write(person, "newest\n")
+	bed.gives()
+	second.holds(bed)
+	folder := t.TempDir()
+	stick.takes(folder, "Your folder is back, as bed, which desk let in, changed it on "+
+		time.Now().Format(time.DateOnly)+": what bed left on a server.")
+	if content, err := os.ReadFile(filepath.Join(folder, person)); err != nil ||
+		string(content) != "newest\n" {
+		t.Errorf("it took %q: %v", content, err)
+	}
+}
+
+// TestAServerCountsAfterTheFirstPCWasSold is a change on a server that counts by the list of the
+// stick alone: who let in the one that made it was sold before.
+func TestAServerCountsAfterTheFirstPCWasSold(t *testing.T) {
+	stick, desk, server := served(t)
+	bed, sofa := live(t, "bed"), live(t, "sofa")
+	desk.presents(bed)
+	desk.lets(sofa)
+	bed.follows(desk)
+	bed.Delete("devices/desk.json")
+	bed.gives()
+	sofa.follows(bed)
+	stick.closes(bed, sofa)
+	stick.copies(bed, early)
+	sofa.Write(person, "newest\n")
+	sofa.gives()
+	server.holds(sofa)
+	folder := t.TempDir()
+	stick.takes(folder, "Your folder is back, as sofa changed it on "+
+		time.Now().Format(time.DateOnly)+": what sofa left on a server.")
+	if content, err := os.ReadFile(filepath.Join(folder, person)); err != nil ||
+		string(content) != "newest\n" {
+		t.Errorf("it took %q: %v", content, err)
+	}
+}
+
+// TestSaysWhatDoesNotOpen is a file that a server spoiled: the copy of the stick is older.
+func TestSaysWhatDoesNotOpen(t *testing.T) {
+	stick, desk, server := served(t)
+	name := stick.copies(desk, early)
+	desk.Write(person, "newest\n")
+	desk.gives()
+	server.holds(desk)
+	held, err := filepath.Glob(filepath.Join(server.folder, "*"))
+	if err == nil {
+		err = os.WriteFile(held[0], []byte("spoiled"), files)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	stick.takes(t.TempDir(), "The server r2d2 may have a newer one, which it did not give: what "+
+		"desk left there does not open.\nYour folder is back, as desk changed it on "+
+		time.Now().Format(time.DateOnly)+": "+name+".")
+}
+
+// TestTheOwnerChoosesBetweenAStickAndAServer is two that changed apart: by the name of a
+// device, or by the file of a copy, for which no server is asked.
+func TestTheOwnerChoosesBetweenAStickAndAServer(t *testing.T) {
+	stick, desk, server := served(t)
+	bed := live(t, "bed")
+	desk.lets(bed)
+	bed.follows(desk)
+	bed.Write(person, "of bed\n")
+	bed.gives()
+	server.holds(bed)
+	desk.Write(person, "of desk\n")
+	desk.gives()
+	name := stick.copies(desk, early)
+	stick.refuses(restore.ErrApart, "what bed left on a server: bed, which desk let in, changed it",
+		name+": desk changed it", "with the device that changed it after the stick")
+
+	given := stick.asks(t.TempDir())
+	for of, want := range map[string]string{"bed": "of bed\n", "desk": "of desk\n"} {
+		given.Folder, given.Of = t.TempDir(), of
+		if _, err := restore.Take(t.Context(), given); err != nil {
+			t.Fatal(err)
+		}
+		holds(t, given.Folder, map[string]string{
+			"devices/bed.json": desk.Read("devices/bed.json"), person: want,
+			"devices/desk.json": desk.Read("devices/desk.json"), "devices/r2d2.json": where,
+			host: desk.Read(host),
+		})
+	}
+	given.Folder, given.Of = t.TempDir(), "sofa"
+	if _, err := restore.Take(t.Context(), given); err == nil ||
+		!strings.Contains(err.Error(), restore.ErrOf.Error()) {
+		t.Errorf("of a device that changed none it says %v", err)
+	}
+	given.Of, given.From = "", filepath.Join(stick.folder, name)
+	if said, err := restore.Take(t.Context(), given); err != nil || len(said) != 1 ||
+		!strings.HasSuffix(said[0], ": "+name+".") {
+		t.Errorf("of one copy it says %q: %v", said, err)
+	}
+}
+
+// holds leaves there what a device gives, sealed for the stick.
+func (server *server) holds(home *home) {
+	home.Helper()
+
+	folder := home.TempDir()
+	pack, sealed := filepath.Join(folder, "pack"), filepath.Join(folder, "sealed")
+	if err := home.kept.Pack(home.Context(), home.Git("rev-parse", shared), pack); err != nil {
+		home.Fatal(err)
+	}
+	seals := exec.CommandContext(home.Context(), "age", "--encrypt", "--recipient",
+		server.stick.opens, "--output", sealed, pack)
+	if said, err := seals.CombinedOutput(); err != nil {
+		home.Fatalf("%v\n%s", err, said)
+	}
+	content, err := os.ReadFile(sealed)
+	if err != nil {
+		home.Fatal(err)
+	}
+	key, held := sha256.Sum256([]byte(home.Key)), sha256.Sum256(content)
+	write(home.TB, server.folder, hex.EncodeToString(key[:])[:32]+"-"+hex.EncodeToString(held[:]),
+		string(content))
+}
+
+// served is a stick, a device whose folder names a server, and that server.
+func served(t *testing.T) (*stick, *home, *server) {
+	t.Helper()
+
+	stick, desk := begin(t)
+	stick.closes(desk)
+	desk.Write("devices/r2d2.json", where)
+	desk.gives()
+	there := &server{folder: t.TempDir(), stick: stick}
+	stand := trial.Stand(t, "prlimit", "../trial/testdata/stand", entered)
+	t.Setenv("PATH", filepath.Dir(stand)+":"+os.Getenv("PATH"))
+	t.Setenv("SERVER", there.folder)
+
+	return stick, desk, there
+}

@@ -74,6 +74,7 @@ in
       folder = nix.repository;
       host = config.networking.hostName;
       kept = "${profiles}/system";
+      lib = "${pkgs.path + "/lib"}";
       meet =
         if cfg.others then
           {

@@ -36,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## The last words (`reach`)
 
 - Each ending with a server that starts gives its identity, the MAC of each wired
-  card, and the `scp` that brings the host's files to the owner's folder.
+  card, and the command that brings the host's files to the owner's folder: `claude_docs/code/modules/folder/carry.md`.
 - No address: the installed server gets another.
 
 ## The copy between two disks (`copies.go`)

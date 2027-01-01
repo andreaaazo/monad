@@ -10,8 +10,8 @@ The history of `monad.nix.repository`, the owner's folder, so that their devices
 `claude_docs/reports/designs/2026-12-31-the-folder-kept-alike.md`.
 
 Parts, in `claude_docs/code/modules/folder/`: `program.md`, what a look does; `joining.md`, what it takes from another device; `meet.md`,
-how two devices meet; `carry.md`, how a server carries the folder; `let-in.md`, how a new one comes in; `builds.md`, why none takes the
-builds of another; `terminal.md`; `stick.md`; `restore.md`.
+how two devices meet; `carry.md`, how a server carries the folder; `let-in.md`, how a new one comes in; `put-out.md`, how one goes out;
+`builds.md`, why none takes the builds of another; `terminal.md`; `stick.md`; `restore.md`.
 
 ## Files
 
@@ -26,11 +26,11 @@ builds of another; `terminal.md`; `stick.md`; `restore.md`.
 | `confined.nix` | what no unit may do |
 | `program/` | the program |
 | `tests.nix`, `scripts-test.nix` | the unit tests |
-| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a look killed, a power cut; `folder-meet`, a stranger; `folder-let-in`, a new PC |
+| `vm-test/` | `test:slice`: `folder`, the key closed to the person, a switch, a terminal, a look killed, a power cut; `folder-meet`, a stranger; `folder-let-in`, a new PC; `folder-put-out`, a lost one; `folder-carry`, a server |
 
 ## How it works
 
-- `monad.folder.enable`, on for the workstation alone: a server has no whole folder.
+- `monad.folder.enable`, on for the workstation alone: a server carries it sealed (`carry.md`).
 - `monad-folder.service` looks as the person, whose the folder is, each minute after the last one ended (`OnUnitInactiveSec`, which reads no
   clock), and when `/nix/var/nix/profiles` changes, so that a change leaves at once after `nh os switch`.
 - **It never fails for systemd.** A unit in state `failed` makes the switch exit 4 (`switch-to-configuration-ng`), and nh then does not

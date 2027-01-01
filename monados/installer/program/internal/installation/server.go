@@ -10,7 +10,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -55,8 +54,7 @@ Before you turn it off, take a photo of this. Your own computer needs it, once t
    Answer yes only if it shows the identity above. If it warns that the identification has
    changed, run ssh-keygen -R ADDRESS, then ssh again: it asks, and you compare.
 3. In your folder, the one with flake.nix, run:
-     mkdir -p hosts
-     scp -r %[4]s@ADDRESS:%[5]s hosts/
+     ssh %[4]s@ADDRESS monad-files | tar -x devices/%[1]s.json hosts/%[1]s
    Every update of %[1]s is made from these files: never update it before.
 4. Then do "Copy Your Folder to a Stick" of installer/README.md: once your computer is lost, the
    next one starts from that copy.
@@ -171,7 +169,6 @@ func (todo *job) reach() string {
 
 	return fmt.Sprintf(
 		reachFormat, todo.host, todo.identity, strings.Join(cards, ""), todo.plan.Name,
-		path.Join(todo.plan.Repository, hostsFolder, todo.host),
 	) + todo.order(todo.written())
 }
 

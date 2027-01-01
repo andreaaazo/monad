@@ -6,14 +6,31 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # How a server carries the folder
 
-Each workstation leaves its history on each server, sealed for the others, and takes theirs. The server reads none of it (ADR 0236). No unit starts a round yet, and no server lets a PC in.
+Each workstation leaves its history on each server, sealed for the others, and takes theirs. The server reads none of it (ADR 0236).
 
 | Part | What it holds |
 | --- | --- |
-| `carry.nix` | the key that opens |
+| `server.nix` | on a server: the account, what the machine carries of `devices/`, the command `monad-files` |
+| `carry.nix` | on a PC: the key that opens, the round |
 | `door.nix` | the account and the port, for both |
-| `program/internal/meet/` | `carry.go` the round, `server.go` one server, `seal.go` the file |
+| `program/internal/meet/` | `carry.go` the round, `server.go` one server, `seal.go` the file, `gather.go` what a restore asks |
 | `program/internal/history/sealed.go` | a history in one file, and back |
+
+## On a server
+
+- `monad.folder.carry`, on by `roles/base.nix`. With no device there is no account.
+- The account `monad-folder` has SFTP alone, by the `sshd` that is there, in a chroot: no link, no shell, no forward. It enters by the Ed25519
+  half of each device, and by the keys of the person, who has more there already.
+- `monad.folder.signers`: those halves alone, sorted, which `lib.machines` reads in `devices/`. The part of the server
+  holds each in `devices/<number>.json`: no name, no key to seal, none of the tunnel.
+- A new device enters, and one that went out does not, from its next update.
+
+## How a PC finds it
+
+- `devices/<server>.json`: `address`, a number, and `identity`, its SSH key. It comes with no question, unless it takes the place of a device, or
+  holds one thing more, which Nix might read and the program does not.
+- `cloud install` and `cloud mend` write it. At home `monad-files` gives it with the files of the host, by the address of who enters (`SSH_CONNECTION`). The
+  `tar` on the PC names what it takes: a server writes no other file there.
 
 ## A round
 
@@ -43,6 +60,12 @@ Each workstation leaves its history on each server, sealed for the others, and t
 - `/persist/keys/folder_age`: `monad-folder-opens.service`, root, makes it and shows its public half in a folder of its own: in one of the
   person, a link of theirs would lead root elsewhere.
 - systemd hands it to the round already open (`OpenFile`), which gives it to age alone, as its input (Go test).
+- On the server the folder of the account is in one of root, and no unit of root reads inside.
+
+## The PC is lost
+
+The key of the stick opens what the servers hold: `Gather` finds them in a state of the folder, takes each file as above, and gives the last
+change of each device to `restore` (`claude_docs/code/modules/folder/restore.md`).
 
 ## Rejected
 

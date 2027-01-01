@@ -15,6 +15,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -38,21 +39,21 @@ const (
 func TestMain(m *testing.M) {
 	const words = 3
 
-	if len(os.Args) != words || os.Args[2] != "seek" && os.Args[2] != "stands" &&
-		os.Args[2] != "admit" {
+	if len(os.Args) < words || !slices.Contains([]string{
+		"seek", "stands", "admit", leavesWord, putsWord, readersWord, updatesWord,
+	}, os.Args[2]) {
 		m.Run()
+
+		return
+	}
+	if os.Args[2] != "seek" {
+		main()
 
 		return
 	}
 	log.SetFlags(0)
 	log.SetPrefix(prefix)
-	var err error
-	if os.Args[2] == "seek" {
-		err = behind(os.Getenv("DOOR"))
-	} else {
-		err = run(context.Background(), os.Args[1:])
-	}
-	if err != nil {
+	if err := behind(os.Getenv("DOOR")); err != nil {
 		log.Fatal(err)
 	}
 }

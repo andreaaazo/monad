@@ -147,14 +147,19 @@ func (meet *Meet) answer(ctx context.Context, change string) error {
 	return write(filepath.Join(meet.Run, asked), &Meeting{Back: true, Peers: among.keys()})
 }
 
-// enters is the words for ssh with which this device enters another one that is known.
+// enters is the words for ssh with which this device enters another one that is known. One
+// that has no key yet shows those of its person.
 func (meet *Meet) enters(known, own string) []string {
-	return options(
+	shows := []string{"IdentityAgent=" + meet.Agent}
+	if meet.Key != "" {
+		shows = append(shows, "IdentitiesOnly=yes", "IdentityFile="+own)
+	}
+
+	return options(append(shows,
 		"BatchMode=yes", "ConnectTimeout=5", "GlobalKnownHostsFile=none", "HostKeyAlias="+them,
-		"IdentitiesOnly=yes", "IdentityAgent="+meet.Agent, "IdentityFile="+own, "LogLevel=ERROR",
-		"ServerAliveCountMax=3", "ServerAliveInterval=2", "StrictHostKeyChecking=yes",
-		"UpdateHostKeys=no", "UserKnownHostsFile="+known,
-	)
+		"LogLevel=ERROR", "ServerAliveCountMax=3", "ServerAliveInterval=2",
+		"StrictHostKeyChecking=yes", "UpdateHostKeys=no", "UserKnownHostsFile="+known,
+	)...)
 }
 
 // keep writes in a folder the keys that are known there, and the one of this device.

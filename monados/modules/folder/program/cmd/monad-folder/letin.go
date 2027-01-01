@@ -177,9 +177,7 @@ func (one *entrance) asks(ctx context.Context, comes *device.Named) error {
 
 // ends starts a look, which tells the others, and says what is left to do.
 func (one *entrance) ends(ctx context.Context, comes *device.Named) error {
-	_, err := one.given.runs(ctx, nil, "systemctl", "start", "--no-block",
-		"monad-folder.service")
-	if err != nil {
+	if err := one.given.starts(ctx); err != nil {
 		return err
 	}
 	then := "The two folders become one in some minutes."
@@ -187,7 +185,7 @@ func (one *entrance) ends(ctx context.Context, comes *device.Named) error {
 		then = "This machine opens its door to it at its next version. Type now, without sudo: " +
 			"nh os switch"
 	}
-	_, err = fmt.Fprintf(one.says, "\n%s is in. %s\n", comes.Name, then)
+	_, err := fmt.Fprintf(one.says, "\n%s is in. %s\n", comes.Name, then)
 
 	return err
 }
@@ -313,14 +311,14 @@ func (given *settings) asPerson(ctx context.Context, word string, input []byte) 
 		return nil, err
 	}
 
-	words := slices.Concat([]string{
-		"--quiet", "--collect", "--wait", "--pipe", "--service-type=exec", "--job-mode=replace",
+	words := slices.Concat(unit("--pipe"), []string{
+		"--job-mode=replace",
 		"--setenv=PATH",
 		"--property=Requires=monad-folder-key.service",
 		"--property=After=monad-folder-key.service",
 	}, given.Enter.Confined, []string{self, given.file, word})
 
-	return given.runs(ctx, input, "systemd-run", words...)
+	return given.runs(ctx, input, runsUnit, words...)
 }
 
 // runs is what a program prints; what it says goes to the owner as it is. The keys Ctrl and C
