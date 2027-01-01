@@ -417,6 +417,9 @@ func (look *Look) pick(
 ) (pick string, waits bool, err error) {
 	pick, err = held.Pick(ctx)
 	if err == nil && pick != "" {
+		err = look.History.Weigh(ctx, pick)
+	}
+	if err == nil && pick != "" {
 		waits, err = held.Late(ctx, pick)
 	}
 	if rival, isRival := errors.AsType[*rights.RivalError](err); isRival &&

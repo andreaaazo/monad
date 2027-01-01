@@ -43,7 +43,7 @@ const (
 // person or a device, or to let one in. A commit by hand after the last change that was
 // given says yes. A key in such a commit stops everything, the first time too.
 func (look *Look) asks(ctx context.Context, change *change) ([]notice.Notice, error) {
-	refused, err := look.refuses(ctx, change.tips)
+	refused, err := look.unfit(ctx, change.tips)
 	if err != nil || len(refused) > 0 {
 		return refused, err
 	}
@@ -247,10 +247,9 @@ func takesBack(tips *history.Tips) string {
 	return "git reset " + history.Shared
 }
 
-// refuses says which commit by hand no device may have: one that is too much for the others, or
-// that
+// unfit says which commit by hand no device may have: one that is too much for the others, or that
 // holds a private key. The first is asked first, as the second reads each file.
-func (look *Look) refuses(ctx context.Context, tips *history.Tips) ([]notice.Notice, error) {
+func (look *Look) unfit(ctx context.Context, tips *history.Tips) ([]notice.Notice, error) {
 	heavy, err := look.heavy(ctx, tips)
 	if err != nil || len(heavy) > 0 {
 		return heavy, err

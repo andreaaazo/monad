@@ -409,6 +409,32 @@ func TestAPutOutIsHeardWhateverComesWithIt(t *testing.T) {
 	}
 }
 
+// TestTheWordOfAThiefThatDoesNotFitGoesWithIt is one that breaks a machine on purpose, and by the
+// same
+// change lets a guest in and puts sofa out: once it is out, all that it said is undone.
+func TestTheWordOfAThiefThatDoesNotFitGoesWithIt(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "sofa", "thief")
+	desk, bed, stolen := homes[0], homes[1], homes[3]
+	stolen.Write("devices/guest.json", presents(t, trial.New(t).Key))
+	stolen.Delete("devices/sofa.json")
+	stolen.Write("hosts/bed/host.nix", "BROKEN\n")
+	stolen.tells(bed, stolen.signs(shared))
+	bed.looks()
+	if !bed.is("devices/guest.json") || bed.is("devices/sofa.json") {
+		t.Fatal("bed does not hear the thief: the test tries nothing")
+	}
+	desk.puts(stolen)
+	bed.hears(desk)
+	bed.looks()
+	if bed.is("devices/thief.json") || bed.is("devices/guest.json") ||
+		!bed.is("devices/sofa.json") {
+		t.Fatalf("the thief is in %v, its guest %v, sofa %v", bed.is("devices/thief.json"),
+			bed.is("devices/guest.json"), bed.is("devices/sofa.json"))
+	}
+}
+
 // TestTheSameLineIsAskedAndHoldsNothing is one line written apart: each keeps its own, and
 // both go on.
 func TestTheSameLineIsAskedAndHoldsNothing(t *testing.T) {

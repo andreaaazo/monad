@@ -6,6 +6,7 @@
 package look_test
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -13,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
@@ -112,6 +114,32 @@ func TestOneBadValueStopsNoLook(t *testing.T) {
 				t.Fatalf("bed does not hear desk: %.900v", said)
 			}
 		})
+	}
+}
+
+// TestTheChangeThatCountsIsWeighedToo is a flood of folders by a device that is in, under a light
+// change
+// of a stranger: what counts is the one below, and no part of it is read.
+func TestTheChangeThatCountsIsWeighedToo(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "a-thief")
+	bed, stolen := homes[1], homes[2]
+	light := stolen.Git("rev-parse", shared+"^{tree}")
+	empty := stolen.Git("hash-object", "-t", "tree", "-w", "/dev/null")
+	heavy := stolen.holding(9, "040000 tree "+empty)
+	stranger := enter(t, trial.New(t), "a-thief")
+	stranger.copies(stolen)
+	stranger.Git("fetch", "--quiet", stolen.State+"/history", heavy+":refs/heads/heavy")
+	stranger.tells(bed, stranger.recorded(light, heavy))
+	ctx, stop := context.WithTimeout(t.Context(), 20*time.Second)
+	defer stop()
+	if err := bed.one.Once(ctx); err != nil {
+		t.Fatalf("the look does not end by itself: %v", err)
+	}
+	if said := bed.looks(); len(said) != 1 ||
+		!strings.Contains(said[0].Text, "10000 files and folders") {
+		t.Fatalf("bed says %+v", said)
 	}
 }
 
