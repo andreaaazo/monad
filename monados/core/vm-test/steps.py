@@ -115,6 +115,10 @@ LEAN = {
     "one-grub": (f"{PATHS} grep --count -- '-grub-[0-9]'", "1"),
 }
 DISKS = {
+    "program-of-the-start-in-the-system": (
+        "test -e /run/current-system/sw/bin/monad-arrays; echo $?",
+        "1",
+    ),
     "disks": (
         (
             f"{ROOT} monad-disks status"

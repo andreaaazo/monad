@@ -267,7 +267,9 @@ in
     arrays = lib.mkOption {
       type = types.path;
       readOnly = true;
-      default = lib.getExe' (pkgs.callPackage ./program { }) "monad-arrays";
+      default = lib.getExe' (pkgs.callPackage ./program {
+        programs = [ "monad-arrays" ];
+      }) "monad-arrays";
       defaultText = lib.literalMD "`monad-arrays` of `modules/disks/program`";
       description = "The program that says which copies of an array may start together, by the superblock of each, and refuses when one of them may hold what the others lack. The start of a server asks it, and so does the installer before it opens the disks of one.";
     };

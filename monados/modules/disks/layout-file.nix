@@ -48,7 +48,7 @@ let
     trying
     ;
 
-  program = pkgs.callPackage ./program { };
+  program = pkgs.callPackage ./program { programs = [ "monad-disks" ]; };
 
   formatted = disk: config.disko.devices.disk.${diskName disk}.content.partitions;
 

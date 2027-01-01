@@ -31,7 +31,7 @@ let
     trying
     ;
 
-  program = pkgs.callPackage ./program { };
+  program = pkgs.callPackage ./program { programs = [ "monad-disks" ]; };
 
   monthly = {
     OnCalendar = "monthly";
