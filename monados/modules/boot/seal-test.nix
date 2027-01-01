@@ -257,7 +257,8 @@ let
     trial =
       server
       + import ./seal-test/trial.nix { inherit lib mirror; }
-      + import ./seal-test/cut-write.nix;
+      + import ./seal-test/cut-write.nix
+      + import ./seal-test/room.nix;
     turn = server + import ./seal-test/turn.nix { inherit lib mirror threeDisks; };
   };
 in

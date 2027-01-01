@@ -10,6 +10,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"syscall"
 	"testing"
@@ -86,6 +87,24 @@ func TestTheGuardIsSeenAsLongAsItLives(t *testing.T) {
 	}
 
 	alone(t, root)
+}
+
+func TestAGuardThatHasNotLookedYetIsNoGuardThatDied(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+
+	guard, err := Hold(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	version, since, err := Watched(root)
+	if version != "" || since != 0 || !errors.Is(err, ErrUnseen) {
+		t.Errorf("before it looks: %q since %s, %v", version, since, err)
+	}
+
+	runtime.KeepAlive(guard)
 }
 
 func TestEachVersionSeenIsKnownWithNoRecordToo(t *testing.T) {

@@ -43,6 +43,8 @@ const (
 		"service that nobody waits for, the server itself and a tunnel that ends on it do not " +
 		"count: with no other machine, nh os boot --install-bootloader writes with no check. " +
 		"Otherwise the server goes back alone"
+	early = "%w: %w: it does within a second, or once the update that runs has ended. Then type " +
+		"the same command again, over a new connection from another machine"
 	breaks = "%w: with %s these units fail, and before it they did not: %s. See why with " +
 		"systemctl status. If this version broke them, mend it and update again. If not, as " +
 		"when a disk dies now, type systemctl reset-failed, then the same command again. " +
@@ -301,6 +303,10 @@ func (server server) proved(version string) error {
 	seen, since, err := running.Watched(server.root)
 	if errors.Is(err, running.ErrAlone) {
 		return fmt.Errorf(alone, errRefused, err, version)
+	}
+
+	if errors.Is(err, running.ErrUnseen) {
+		return fmt.Errorf(early, errRefused, err)
 	}
 
 	if err != nil {

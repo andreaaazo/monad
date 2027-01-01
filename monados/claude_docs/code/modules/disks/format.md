@@ -22,6 +22,17 @@ How disko makes the layout of `claude_docs/code/modules/disks/server.md`.
   was cut halfway: a member with integrity's signature and no md superblock. An array whose
   members hold one is assembled, since disko would create it over them.
 - `--assume-clean`: the format wipes each member.
+- Each array is 64 MiB smaller than its smallest leg, before LUKS and never after: a leg with a larger journal is smaller,
+  and an array with no room refuses it (ADR 0278).
+- To give the partner's leg of `md_fast` 64 MiB, with the server on: `mdadm --fail` and `--remove`, `integritysetup close`,
+  `format` with `--journal-size 64M`, `open`, then the line that `monad-disks` prints for a leg with no superblock
+  (`byHand`, `return.go`); once copied, restart `monad-disks-return`, which writes the roll. `disks-partner` does it.
+  - Until the copy ends the data have one disk. A restart before the add leaves them closed, and says so.
+  - A disk that replaces this one takes the size of its server again (ADR 0253).
+  - Not for `md_system`: a spare takes the place of a leg that leaves.
+- With two fast disks LUKS over md decrypts a read with no queue of its own (`--perf-no_read_workqueue`), but on an `ssd`, which has none already:
+  dm-integrity answers from a worker, and a second queue only makes a small read wait (benchmark). With AES alone: nothing
+  else was measured. disko writes the flag in the header; `cryptsetup refresh --persistent --allow-discards` takes it away (read, not tried).
 - disko's script brings two things that do nothing here, so a workaround, `script.nix`: disko's own `_scripts`, for
   every role, with other packages:
   - the wrapper of nixpkgs' `writers/scripts.nix` brings gcc, 285 MiB on the ISO (measured), for arguments that

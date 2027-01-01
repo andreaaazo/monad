@@ -27,7 +27,7 @@ the wrong cause. A part of `claude_docs/code/modules/disks.md`.
 ## What the tables cannot say
 
 - Which setting costs what: in each table several move at once.
-- The speed of a real system: its partition is 2560 MiB here, so the journal is 20 MiB and not 64
+- The speed of a real system: its partition is 2560 MiB here, so a journal is 20 MiB and not 64, but on two NVMe
   (`claude_docs/code/modules/disks/server.md`).
 - What write-mostly gains: the NVMe in memory answers at once, so md reads from it in plain too.
 - The random reads of three HDDs, so they are not measured: btrfs picks a copy by the number of the process (`volumes.c`), and fio
