@@ -2,12 +2,13 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:goconst // Test names and fixtures are the executable specification.
+//nolint:goconst,godoclint,maintidx // Test names and fixtures are the executable specification.
 package installation
 
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -32,7 +33,7 @@ names the one of the server.`
 Your folder needs the public key of this server before the next update, as this ISO had another one,
 or none. Once it has started, do "Bring the Files of a Server into Your Folder" of
 installer/README.md, then seal the secrets for that key, as the last step of its repair says.`
-	sealTheSecrets = `lets a lost key in again.
+	sealAgain = `lets a lost key in again.
    Its public key of the secrets of trial was another one, or none, and now is right. If the folder
    has secrets, seal them for it before step 4, with a copy of the key of their owner for COPY, and
    update trial after:
@@ -206,22 +207,13 @@ func TestUnlockStopsBeforeTheYesOnAKeyThatNoVersionCanHave(t *testing.T) {
 func TestMendCloudBuildsTheVersionAgainForTheKeyOfTheServer(t *testing.T) {
 	t.Parallel()
 
-	for name, named := range map[string]string{"another": "age1pq1old\n", "none": ""} {
+	for name, change := range map[string]func(place string){
+		"another": func(place string) { write(t, place, "age1pq1old\n") },
+		"none":    func(string) {},
+	} {
 		fake, human, paths := onPC(t)
-		if named != "" {
-			write(t, filepath.Join(paths.Working, hostKey), named)
-		}
-		fake.watch = func(run string) {
-			if run == "server unlock" {
-				fake.answers["nix build"] = "/again\n"
-			}
-		}
-		fake.answers["nix build"] = "/before\n"
-		for run := range fake.answers {
-			if strings.HasPrefix(run, "nix build ") {
-				delete(fake.answers, run)
-			}
-		}
+		change(filepath.Join(paths.Working, hostKey))
+		buildsAgain(fake)
 		server, mendErr := mendingFrom(t, fake, human, paths, nil)
 		if mendErr != nil {
 			t.Fatal(mendErr)
@@ -233,7 +225,7 @@ func TestMendCloudBuildsTheVersionAgainForTheKeyOfTheServer(t *testing.T) {
 		})
 		if held := read(t, filepath.Join(paths.Working, hostKey)); held != publicKey ||
 			server.order.System != "/again" ||
-			!strings.Contains(human.said[len(human.said)-1], sealTheSecrets) {
+			!strings.Contains(human.said[len(human.said)-1], sealAgain) {
 			t.Errorf("%s: the folder has %q, the order is %+v, and the end says %q",
 				name, held, server.order, human.said)
 		}
@@ -259,25 +251,17 @@ func TestMendCloudTellsTheServerTheKeyOfTheFolder(t *testing.T) {
 func TestTheFolderTakesNoKeyOfAServerThatIsNotOne(t *testing.T) {
 	t.Parallel()
 
-	for name, run := range map[string]func(
-		t *testing.T, fake *programs, human *person, paths Paths, fails map[string]error,
-	) (*there, error){"InstallCloud": installing, "MendCloud": mendingFrom} {
-		for _, left := range []string{
-			"", "two\nlines\n", publicKey + publicKey, longKey(mostBytes + 1),
-		} {
-			fake, human, paths := onPC(t)
-			write(t, filepath.Join(paths.Working, hostKey), "age1pq1old\n")
-			write(t, filepath.Join(paths.Working, device), `{"address": "`+serverAddress+`"}`)
-			fake.watch = func(run string) {
-				if strings.HasPrefix(run, "cat ") {
-					fake.answers["cat"] = left
-				}
-			}
-			_, runErr := run(t, fake, human, paths, nil)
-			held := read(t, filepath.Join(paths.Working, hostKey))
-			if !errors.Is(runErr, errNotOneKey) || held != "age1pq1old\n" {
-				t.Errorf("%s() = %v on %q, and the folder has %q", name, runErr, left, held)
-			}
+	const old = "age1pq1old\n"
+	for _, left := range []string{
+		"", "two\nlines\n", publicKey + publicKey, longKey(mostBytes + 1),
+	} {
+		if held, runErr := leaving(t, installing, left); held != old ||
+			!errors.Is(runErr, errNotOneKey) {
+			t.Errorf("InstallCloud() = %v on %q, and the folder has %q", runErr, left, held)
+		}
+		if held, runErr := leaving(t, mendingFrom, left); held != old ||
+			!errors.Is(runErr, errNotOneKey) {
+			t.Errorf("MendCloud() = %v on %q, and the folder has %q", runErr, left, held)
 		}
 	}
 }
@@ -285,15 +269,8 @@ func TestTheFolderTakesNoKeyOfAServerThatIsNotOne(t *testing.T) {
 func TestTheFolderTakesTheLongestKeyOfAServer(t *testing.T) {
 	t.Parallel()
 
-	fake, human, paths := onPC(t)
-	fake.watch = func(run string) {
-		if strings.HasPrefix(run, "cat ") {
-			fake.answers["cat"] = longKey(mostBytes)
-		}
-	}
-	_, mendErr := mendingFrom(t, fake, human, paths, nil)
-	if held := read(t, filepath.Join(paths.Working, hostKey)); mendErr != nil ||
-		held != longKey(mostBytes) {
+	held, mendErr := leaving(t, mendingFrom, longKey(mostBytes))
+	if mendErr != nil || held != longKey(mostBytes) {
 		t.Errorf("MendCloud() = %v, and the folder has %d bytes", mendErr, len(held))
 	}
 }
@@ -301,24 +278,37 @@ func TestTheFolderTakesTheLongestKeyOfAServer(t *testing.T) {
 func TestMendCloudStopsOnAFileOfTheFolderThatIsNotOneKey(t *testing.T) {
 	t.Parallel()
 
-	const wrong = "read the public key in the folder: hosts/trial/key.pub of this folder is not one" +
-		" public key: delete it, and run this again. The\nright one comes from the server\n"
-	for name, change := range map[string]func(place string){
-		"read the public key in the folder: read ": func(place string) {
-			write(t, filepath.Join(place, "is"), "a folder")
-		},
-		wrong:          func(place string) { write(t, place, "") },
-		wrong + "This": func(place string) { write(t, place, "age1pq1one\nage1pq1two\n") },
+	const (
+		step  = "read the public key in the folder: "
+		wrong = step + "hosts/trial/key.pub of this folder is not one public key: delete it, and" +
+			" run this again. The\nright one comes from the server\nThis run touched no disk"
+	)
+	for _, trial := range []struct{ file, holds, told string }{
+		{"/is", "a folder", step + "read hosts/trial/key.pub: is a directory"},
+		{"", "", wrong},
+		{"", "age1pq1one\nage1pq1two\n", wrong},
 	} {
 		fake, human, paths := onPC(t)
-		change(filepath.Join(paths.Working, hostKey))
+		write(t, filepath.Join(paths.Working, hostKey)+trial.file, trial.holds)
 		_, mendErr := mendingFrom(t, fake, human, paths, nil)
-		if !strings.Contains(fmt.Sprint(mendErr), name) ||
+		if !strings.Contains(fmt.Sprint(mendErr), trial.told) ||
 			slices.ContainsFunc(fake.ran, func(run string) bool {
 				return strings.HasPrefix(run, "nix eval")
 			}) {
-			t.Errorf("MendCloud() = %v, want %q, after %q", mendErr, name, fake.ran)
+			t.Errorf("MendCloud() = %v, want %q, after %q", mendErr, trial.told, fake.ran)
 		}
+	}
+}
+
+func TestRepairStopsBeforeTheYesWhenTheIdentityDoesNotRead(t *testing.T) {
+	t.Parallel()
+
+	server := mending(t, func(server *owned) { server.fake.failing = "ssh-keygen -l -f /" })
+	failure := fmt.Sprint(server.failure)
+	if !strings.Contains(failure, "read the identity of the server: the program failed") ||
+		!strings.HasSuffix(failure, unrepaired) || server.says("Type repair") ||
+		server.ranOne("nixos-install") || server.hasPassword() {
+		t.Errorf("Repair() = %q, after %q", failure, server.fake.ran)
 	}
 }
 
@@ -348,6 +338,41 @@ func (machine *owned) checkKey(t *testing.T, name, want string) {
 		t.Errorf("%s: Repair() has the key %q, want %q, and said %q", name, got, want,
 			machine.human.said)
 	}
+}
+
+// buildsAgain gives another system once the disk of the server is open.
+func buildsAgain(fake *programs) {
+	maps.DeleteFunc(fake.answers, func(run, _ string) bool {
+		return strings.HasPrefix(run, "nix build ")
+	})
+	fake.answers["nix build"] = "/before\n"
+	fake.watch = func(run string) {
+		if run == "server unlock" {
+			fake.answers["nix build"] = "/again\n"
+		}
+	}
+}
+
+type onServer func(
+	t *testing.T, fake *programs, human *person, paths Paths, fails map[string]error,
+) (*there, error)
+
+// leaving runs against a server that leaves this as its public key, and gives what the folder,
+// which had another, holds after.
+func leaving(t *testing.T, run onServer, public string) (string, error) {
+	t.Helper()
+
+	fake, human, paths := onPC(t)
+	write(t, filepath.Join(paths.Working, hostKey), "age1pq1old\n")
+	write(t, filepath.Join(paths.Working, device), `{"address": "`+serverAddress+`"}`)
+	fake.watch = func(ran string) {
+		if strings.HasPrefix(ran, "cat ") {
+			fake.answers["cat"] = public
+		}
+	}
+	_, runErr := run(t, fake, human, paths, nil)
+
+	return read(t, filepath.Join(paths.Working, hostKey)), runErr
 }
 
 func longKey(size int) string {

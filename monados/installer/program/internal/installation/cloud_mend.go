@@ -35,8 +35,8 @@ Done. %[1]s has the new version, and restarts now. The log of this repair is kep
 2. Run: ssh %[3]s@%[2]s
    Answer yes only if it shows the identity above.
 3. Keep this folder, with what you changed for the repair: the next update of %[1]s takes it from
-   here. An update from an older copy of it lets a lost key in again.
-%[6]s4. Copy it again to the stick that you keep away from this PC, and delete the older copies there.
+   here. An update from an older copy of it lets a lost key in again.%[6]s
+4. Copy it again to the stick that you keep away from this PC, and delete the older copies there.
    With where the stick is mounted for STICK, run:
      nix --extra-experimental-features 'nix-command flakes' run path:.#copy -- STICK
 `

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//nolint:wrapcheck // Each step says what it does; work names the step that failed.
+//nolint:maintidx,wrapcheck // Each step stays explicit; work names the step that failed.
 package installation
 
 import (
@@ -33,11 +33,11 @@ Your folder needs the public key of this server before the next update, as this 
 or none. Once it has started, do "Bring the Files of a Server into Your Folder" of
 installer/README.md, then seal the secrets for that key, as the last step of its repair says.`
 
-const sealFormat = `   Its public key of the secrets of %[1]s was another one, or none, and now is right. If the folder
+const sealFormat = `
+   Its public key of the secrets of %[1]s was another one, or none, and now is right. If the folder
    has secrets, seal them for it before step 4, with a copy of the key of their owner for COPY, and
    update %[1]s after:
-     nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync COPY
-`
+     nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync COPY`
 
 const keylessFormat = `
 The key that opens the secrets of %[1]s, %[2]s on its disks, is missing or

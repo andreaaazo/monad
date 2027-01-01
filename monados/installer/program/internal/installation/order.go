@@ -50,8 +50,8 @@ var (
 	errSmallDisk   = errors.New("the disk is too small for monadOS")
 )
 
-// Order is what the PC has a cloud server do on itself: the host, its plan, what the PC built of it,
-// and the public key that the host has in the folder of its owner.
+// Order is what the PC has a cloud server do on itself: the host, its plan, what the PC built of
+// it, and the public key that the host has in the folder of its owner.
 type Order struct {
 	Plan   *plan  `json:"plan"`
 	Format string `json:"format"`

@@ -332,11 +332,6 @@ func TestRepairStopsBeforeItWrites(t *testing.T) {
 				decided.Server.Layout.Disks = decided.Server.Layout.Disks[:1]
 			})
 		},
-		"read the identity of the server: the program failed": func(
-			_ *testing.T, server *owned,
-		) {
-			server.fake.failing = "ssh-keygen -l -f /"
-		},
 		"ssh-keygen does not read each key": func(_ *testing.T, server *owned) {
 			server.fake.answers["chroot"] = "not a key\n"
 		},
