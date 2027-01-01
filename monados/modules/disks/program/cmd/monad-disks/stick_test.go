@@ -225,7 +225,7 @@ func TestStickWritesNothingWhenAStepBeforeFails(t *testing.T) {
 	typed.fails = untyped
 	for want, test := range map[string]*trial{
 		"read the kernel: read sys/class/block/sdf1/uevent: is a directory": unread,
-		"a step failed": typed,
+		"nothing was erased: a step failed":                                 typed,
 	} {
 		if code := unwritten(t, test, want); code != 70 {
 			t.Errorf("run() = %d with %q, want 70", code, want)

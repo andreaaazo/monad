@@ -285,12 +285,6 @@ func main() {
 	os.Exit(code)
 }
 
-func ask(terminal io.Reader, output io.Writer) sets.Asker {
-	return func(ctx context.Context, words ...string) (string, error) {
-		return execute(ctx, terminal, output, words)
-	}
-}
-
 func change(ctx context.Context, host *sets.Host, words []string) (text string, code int) {
 	layout, layoutErr := sets.Declared(host.Files)
 	if layoutErr != nil {
@@ -556,6 +550,8 @@ func status(
 }
 
 func thisServer() *sets.Host {
+	said := &heard{Writer: os.Stderr}
+
 	return &sets.Host{
 		Files:   os.DirFS(root),
 		Namer:   sets.NameDevice,
@@ -563,15 +559,15 @@ func thisServer() *sets.Host {
 		Compare: sets.Compare,
 		Empty:   func() error { return sets.Empty(os.Stdin) },
 		Hide:    sets.Hide,
-		Ask:     ask(os.Stdin, os.Stderr),
+		Ask:     said.ask(os.Stdin),
 		Hand:    hand(os.Stdin, os.Stdout, os.Stderr),
 		Now:     time.Now,
-		Probe:   quiet(os.Stderr, sets.WrongKey),
-		Read:    quiet(os.Stderr),
-		Run:     command(os.Stderr),
+		Probe:   quiet(said, sets.WrongKey),
+		Read:    quiet(said),
+		Run:     command(said),
 		Scrub:   sets.ScrubPart,
 		Self:    os.Executable,
-		Say:     log.New(os.Stderr, prefix, 0).Print,
+		Say:     log.New(said, prefix, 0).Print,
 		Disks:   func() (string, error) { return turn.Disks(root) },
 		Take:    func() (func() error, string, error) { return turn.Take(root) },
 	}

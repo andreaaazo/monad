@@ -21,7 +21,7 @@ the one of the stick and the recovery passphrase. **One-way**, so the owner type
   3. it says how many keys are left, in which slots, what stops opening the disks and that there is no way back; then the
      disks that hold no copy in use, spares too, whose older header still opens with those keys;
   4. `close`, typed after the question. With anything else, or a session that ended, it keeps them, says so, and exits 0,
-     as the stick opens;
+     as the stick opens. Once a line it said was lost it asks nothing, and exits 65 (`pipe.md`);
   5. `luksKillSlot` for each, with the passphrase: it never drops the slot of the key that it is given, but drops that of
      the stick, and any slot when it is given nothing (`verify_keyslot`, cryptsetup 2.8.9; trial). Hence 2, and a
      passphrase that opened the system first.

@@ -19,6 +19,11 @@ its output or its errors would kill the program by SIGPIPE, between two steps th
   (trial).
 - Never by `signal.Ignore`: each program it starts would ignore it too (trial). Never by `signal.NotifyContext`: a command
   that closes its input early raises it as well, and would stop the whole change (trial).
+- **With a line lost it asks nothing.** `systemd-ask-password` writes on the terminal itself, so `Type erase to go on:`
+  would stand there alone, with no disk named (trial). Each output but the terminal of `look` goes through `heard`, which
+  remembers that a write failed; `ask` writes its own line, then refuses (65): nothing is erased, no key closes. So it
+  holds for a passphrase and for `look --write` too.
+- Left is an instant: a reader that goes once the line of the question is written. The warnings were written before it.
 - It ends with the code of what it did: a write that fails for another reason, as a full disk, still gives 70.
 - `status`, `missing-from`, `lets-update`, `--help` and a wrong word change nothing, and keep the signal:
   `status | head -1` ends at once, with nothing on the screen.
@@ -27,8 +32,11 @@ its output or its errors would kill the program by SIGPIPE, between two steps th
 
 - `pipe_test.go` runs the program again with both outputs in a pipe whose reader is gone: every step is taken, a program
   that it starts still dies of the signal, a command that reads ends by it, and a full disk is still a fault.
+- The questions: none once a line was lost, by each way to say one, also when a reader comes back; `keep`, `stick` and the
+  older keys then change nothing.
 
 ## Open points
 
-- A session with no terminal says only by its pipe that it ended: there a `join` goes on to its end (inferred).
+- A session with no terminal says only by its pipe that it ended: there a `join` goes on to its end (inferred), and the
+  help says that it stops with the session.
 - Not tried: through `sudo`.

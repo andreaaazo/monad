@@ -181,7 +181,7 @@ func (host *Host) renews(
 	}
 	ctx = context.WithoutCancel(ctx)
 	if cutErr := host.cut(ctx, &server{files: host.Files}, layout.Try, nil); cutErr != nil {
-		return "", fmt.Errorf("nothing was erased: %w", cutErr)
+		return "", fmt.Errorf(unerased, cutErr)
 	}
 	if unwritten := host.writes(ctx, layout, device, typed); unwritten != nil {
 		return "", fmt.Errorf(unmade, unwritten, device)
