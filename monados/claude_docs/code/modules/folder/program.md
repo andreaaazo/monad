@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `cmd/monad-folder/` | one program at a time, and a failure said as a notice |
 | `internal/look/` | one look: `look.go` its order, `judged.go` whether a change leaves, `asks.go` what the owner must mean; `word.go`: `let-in.md`; `came.go`, `hands.go`: `came.md` |
-| `internal/history/` | Git: `history.go` reads and copies states, `sign.go` signs, `visit.go` gives and takes, `sealed.go` packs; `history.md` |
+| `internal/history/` | Git: `history.go` reads and copies states, `sign.go` signs, `visit.go` gives and takes, `sealed.go` packs; `history.md`. `past.go` weighs a copy; `copy.md` |
 | `internal/{rights,arrival}/` | `claude_docs/code/modules/folder/joining.md` |
 | `internal/judge/` | which system each machine of a folder gets, by `nix eval`, and which one this machine keeps |
 | `internal/{device,data}/` | `devices/<name>.json`; `host.nix`, `person.nix`, read by the flake `read.nix`, put in a copy for a moment: `pure-eval` takes no other place |
@@ -30,7 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 3. A private key, a link or a clone inside: nothing leaves. The key comes first, or an object of Git would keep it.
    A link into `/nix/store/`, as of a build, is left out and named, by target, as Nix does (`indirect-root-store.cc`); not in the place
    of a file that the others have. So are the largest new files past 256 MiB in all, unread: no copy takes more, and a history keeps what it
-   once held, so each version that was given counts too (`history.md`). A commit by hand with one is refused, with the line that takes it back. A change with a file in its place waits until it is moved.
+   once held, so each version that was given counts too (`copy.md`). A commit by hand with one is refused, with the line that takes it back. A change with a file in its place waits until it is moved.
 4. The state of the folder is a tree of Git, by its own index. `copied` is left out, and a half file, `.monad-folder-*`.
 5. The same as the last change given: nothing, but a word when this machine keeps another.
 6. Not the state that the look before saw: it may still be on its way.
