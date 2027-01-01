@@ -53,3 +53,4 @@ nothing.
 - Locked files hide a set whose other disks are all unplugged too.
 - Not tried: a true disk of Storage Spaces, and of VMFS, whose UUID its parts share (vmfs-tools, `vmfs_lvm.c`).
 - A disk under 1 GiB that is not USB is not listed (`machine.go`): of a set that says its parts, it counts as missing.
+- disko releases no Stratis pool in use, which would hold its disk: no system of the installer starts one.
