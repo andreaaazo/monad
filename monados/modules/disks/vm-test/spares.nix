@@ -12,7 +12,9 @@
 let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
-  sizes = lib.genAttrs [ "a" "b" "c" "d" ] (_: 256);
+  sizes = lib.genAttrs [ "a" "b" "c" "d" ] (_: 256) // {
+    b = 4864;
+  };
 
   disk = set: type: serial: {
     device = "/dev/disk/by-id/virtio-${serial}";

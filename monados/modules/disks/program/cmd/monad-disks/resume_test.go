@@ -41,8 +41,11 @@ const (
 	notNow       = "no disk can be replaced now:\n  "
 	stoppedShort = "stopped before its end: the next start goes on with it"
 	waitsAlone   = "it waits, and tries again by itself: "
+	head8        = "read | dd if=/dev/dm-8 bs=131072 count=1 iflag=direct status=none"
+	head9        = "read | dd if=/dev/dm-9 bs=131072 count=1 iflag=direct status=none"
 	halfDone     = "the replace that gives /disk/e its place stopped before the disk was " +
-		"formatted, and no start goes on with it: sudo monad-disks replace /disk/a /disk/e does"
+		"formatted, and no start goes on with it: sudo monad-disks replace /disk/a /disk/e does, " +
+		"unless a set used it since"
 	eachStart = "the replace that gives /disk/e its place has not ended: each start goes on " +
 		"with it by itself, and sudo journalctl --unit=monad-disks-replace.service says how it " +
 		"goes. If none runs, sudo monad-disks replace /disk/a /disk/e goes on with it now"
@@ -223,16 +226,126 @@ func TestReplaceCutInTheFormatLeavesWhatWasPutOnTheDiskSince(t *testing.T) {
 		{"DM_integrity", "", "DM_integrity"},
 	} {
 		for _, cut := range cutInTheFormat() {
-			cut.trial.changed["sys/class/block/sde/sde3/partition"] = "3"
+			cut.trial.prints[head9] = strings.Repeat("\x00", 128<<10)
 			cut.trial.prints[signed1] = strings.Repeat(test.first+"\n", 2)
 			cut.trial.prints[signed3] = strings.Repeat(test.third+"\n", 2)
 			code, text, seen := attempt(t, &cut.trial)
 			told := "/disk/e is not blank, it holds " + test.holds + ": if nothing on it counts, " +
-				"run sudo wipefs --all /disk/e-part1 /disk/e-part3 /disk/e, then try again"
+				"run sudo wipefs --all /disk/e-part1 /disk/e-part2 /disk/e-part3 /disk/e, then " +
+				"try again"
 			if formats := slices.Contains(seen, drawnAgain); formats != (test.holds == "") ||
 				!formats && (code != 65 || !strings.Contains(text, told)) {
 				t.Errorf("run() = %d, %q after %q with %q", code, text, seen, test)
 			}
+		}
+	}
+}
+
+func TestReplaceCutInTheFormatLeavesADiskThatASetMayHaveUsedSince(t *testing.T) {
+	t.Parallel()
+
+	for name, test := range usedSince() {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			cut := halted(restarted(drawnA))
+			test.change(cut)
+			closes := strings.Replace("sudo dmsetup remove --retry "+test.open+" && ",
+				"sudo dmsetup remove --retry  && ", "", 1)
+			partitions := "/disk/e-part1 /disk/e-part2 /disk/e-part3 "
+			if cut.changed["sys/class/block/sde/sde4/partition"] != "" {
+				partitions += "/disk/e-part4 "
+			}
+			code, text, seen := attempt(t, cut)
+			want := "monad-disks: /disk/e may hold files that no other disk has: /disk/e-part" +
+				test.told + ". First do what monad-disks status says of it, then restart. Only " +
+				"if status still names this replace, and nothing on the disk counts, run " +
+				closes + "sudo umount /boot/esp-4 && sudo wipefs --all " + partitions +
+				"/disk/e, then try again\n"
+			if code != 65 || text != want || !slices.Equal(seen, test.want) {
+				t.Errorf("run() = %d, %q after %q, want %q after %q", code, text, seen, want,
+					test.want)
+			}
+		})
+	}
+}
+
+func TestReplaceCutInTheFormatLeavesABtrfsThatTookTheDiskSince(t *testing.T) {
+	t.Parallel()
+
+	for _, magic := range []struct {
+		at      int
+		refuses bool
+	}{{64<<10 + 63, false}, {64<<10 + 64, true}} {
+		cut := halted(cutVolume(drawnC))
+		noise := cut.prints[head9]
+		cut.prints[head9] = noise[:magic.at] + "_BHRfS_M" + noise[magic.at+8:]
+		code, text, seen := attempt(t, cut)
+		refused := code == 65 && !slices.Contains(seen, drawnAgain) &&
+			strings.Contains(text, "/disk/e-part3: a set wrote on it since")
+		if refused != magic.refuses || !refused && code != 0 {
+			t.Errorf("run() = %d, %q after %q with a btrfs at %d", code, text, seen, magic.at)
+		}
+	}
+}
+
+func TestReplaceCutInTheFormatOpensNoPartThatHoldsAnotherKind(t *testing.T) {
+	t.Parallel()
+
+	cut := halted(restarted(drawnA))
+	cut.changed["sys/class/block/dm-9/dm/name"], cut.prints[signed3] = "", "ext4\n"
+	code, text, seen := attempt(t, cut)
+	if code != 65 || slices.Contains(seen, openFast) ||
+		!strings.Contains(text, "/disk/e is not blank, it holds ext4: ") {
+		t.Errorf("run() = %d, %q after %q, want what the disk holds", code, text, seen)
+	}
+}
+
+func TestReplaceCutInTheFormatStopsWhenThePartsAreNotKnown(t *testing.T) {
+	t.Parallel()
+
+	cut := halted(restarted(drawnA))
+	cut.changed["sys/class/block/sde/sde3/partition"] = folder
+	code, text, seen := attempt(t, cut)
+	if code != 70 || slices.Contains(seen, nameE) || !strings.HasPrefix(text, "monad-disks: read "+
+		"the kernel: read sys/class/block/sde/sde3/partition: is a directory\n") {
+		t.Errorf("run() = %d, %q after %q, want no step on the disk", code, text, seen)
+	}
+}
+
+func TestReplaceCutInTheFormatWaitsForNoDiskThatIsMute(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
+		mute := halted(restarted(drawnA))
+		mute.hangs = head8
+		began := time.Now()
+		code, text, seen := attempt(t, mute)
+		if took := time.Since(began); code != 65 || took != 15*time.Second ||
+			!strings.Contains(text, "/disk/e-part2: it does not read: it gave no answer in 15s") {
+			t.Errorf("run() = %d, %q after %q in %v", code, text, seen, took)
+		}
+	})
+}
+
+func TestReplaceCutInTheFormatGoesOnWithWhatTheFormatDidNotReach(t *testing.T) {
+	t.Parallel()
+
+	const name = "sys/class/block/dm-9/dm/name"
+	for state, test := range map[string]struct {
+		change func(cut *trial)
+		opens  bool
+	}{
+		"not reached":         {func(cut *trial) { cut.prints[signed3] = "" }, false},
+		"closed by a restart": {func(*trial) {}, true},
+	} {
+		cut := halted(restarted(drawnA))
+		cut.changed[name] = ""
+		cut.effects[openFast] = map[string]string{name: "integrity-fast-0"}
+		test.change(cut)
+		if code, text, seen := attempt(t, cut); code != 0 ||
+			slices.Contains(seen, openFast) != test.opens || !slices.Contains(seen, drawnAgain) {
+			t.Errorf("run() = %d, %q after %q with a part %s", code, text, seen, state)
 		}
 	}
 }
@@ -912,6 +1025,205 @@ func TestReturnLeavesTheNewDiskToItsReplace(t *testing.T) {
 	}
 }
 
+func TestReturnForgetsAReplaceWhoseDiskASetUsedSince(t *testing.T) {
+	t.Parallel()
+
+	const goes = "/disk/e was used since the replace that was formatting it was written down " +
+		"here: no replace formats it again"
+	for name, test := range map[string]struct {
+		change func(test *trial)
+		want   []string
+		code   int
+	}{
+		"in every array": {func(*trial) {}, []string{goes, forgetsCut}, 0},
+		"as a spare": {func(test *trial) {
+			test.prints[backs+"8"], test.prints[backs+"9"] = superblock, superblock
+		}, []string{goes, forgetsCut}, 0},
+		"in an array that does not run": {func(test *trial) {
+			test.prints[backs+"8"], test.fails = "", backs+"8"
+		}, []string{goes, forgetsCut}, 70},
+		"with a part that no set took yet": {func(test *trial) {
+			maps.Copy(test.changed, restarted(drawnA).changed)
+			test.gone = slices.DeleteFunc(test.gone, func(name string) bool { return name == fast })
+			test.fails, test.changed["dev/dm-9"] = backs+"9", leg("none")
+		}, []string{goes, forgetsCut}, 70},
+		"and says so when it cannot": {func(test *trial) {
+			test.fails = forgetsCut
+		}, []string{goes, forgetsCut}, 70},
+		"not one that is in its format": {func(test *trial) {
+			test.fails, test.changed["dev/dm-8"] = backs+"8\n"+backs+"9", leg("none")
+		}, nil, 0},
+		"not one that has its format": {func(test *trial) {
+			test.changed[keptCut] = cutA
+		}, nil, 0},
+		"not one of a newer version": {func(test *trial) {
+			test.changed[keptCut] = ofNewer(drawnA)
+		}, nil, 0},
+		"not one formatted since": {func(test *trial) {
+			test.changed[identityE] = "PARTUUID=e0"
+		}, nil, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			left := leftBehind()
+			test.change(left)
+			code, text, seen := attempt(t, left)
+			said := slices.DeleteFunc(slices.Clone(seen), func(line string) bool {
+				return line != goes && !strings.Contains(line, keptCut)
+			})
+			judged := slices.ContainsFunc(seen, func(line string) bool {
+				return strings.HasPrefix(line, "integrity-system-0 ")
+			})
+			enters := strings.Contains(strings.Join(seen, "\n"), "it enters with its replace")
+			if code != test.code || !slices.Equal(said, test.want) || !judged ||
+				enters && test.want != nil {
+				t.Errorf("run() = %d, %q after %q, want %d, %q", code, text, seen, test.code,
+					test.want)
+			}
+		})
+	}
+}
+
+func TestReturnKeepsAReplaceWhoseDiskNoSetUsedSince(t *testing.T) {
+	t.Parallel()
+
+	beside, ofBtrfs := withThird(restarted(drawnA)), cutVolume(drawnC)
+	beside.prints[backs+"10"] = superblock
+	for asks, test := range map[string]*trial{backs + "10": beside, backs + "8": ofBtrfs} {
+		test.asked, test.fails = returnName, backs+"8\n"+backs+"9"
+		code, text, seen := attempt(t, test)
+		if !slices.Contains(seen, asks) || slices.Contains(seen, forgetsCut) {
+			t.Errorf("run() = %d, %q after %q, want the record to stay", code, text, seen)
+		}
+	}
+}
+
+func TestReturnNamesBothARecordThatStaysAndADiskThatDoes(t *testing.T) {
+	t.Parallel()
+
+	left := leftBehind()
+	left.fails = forgetsCut + "\n" + backs + "8"
+	code, text, seen := attempt(t, left)
+	if code != 70 ||
+		text != "monad-disks: a step failed\na disk stays out for a failure, which is "+
+			"named above\n" {
+		t.Errorf("run() = %d, %q after %q, want both failures", code, text, seen)
+	}
+}
+
+func TestStatusNamesNoReplaceOfADiskThatASetUsedSince(t *testing.T) {
+	t.Parallel()
+
+	left := leftBehind()
+	left.asked, left.changed[keptCut] = "status", erased
+	left.changed[asideDisks] = "integrity-system-0" + strings.TrimSuffix(wroteOn, "\n")
+	left.changed["run/monad-disks-start"] = "menu"
+	left.changed["proc/self/mountinfo"] += starts
+	code, text, _ := attempt(t, left)
+	want := "fast: not whole\n  not mounted at /persist/fast\n  md_fast does not run" + allBack +
+		settles + "\nlarge: not whole\n  /disk/c: the disk is missing\nsystem: not whole\n" +
+		"  this start runs from the disk chosen in the menu: its files may not be the newest\n" +
+		"  it is not noted on each of its start partitions, so the next start may run from it " +
+		"again: sudo journalctl --boot --unit='monad-boot-align-*' says why\n" +
+		"  what is written now stays on this disk: copy what you need to another machine before " +
+		"you restart" + kept + "  leave /disk/e" + together +
+		"  in use: /disk/b; when it was last written is not known; taken by hand, in the menu\n" +
+		"  set aside: /disk/e," + wroteOn + "  md_system misses 1 of its 2 disks\n" +
+		"  /disk/c: the disk is missing\n"
+	if code != 1 || text != want {
+		t.Errorf("status = %d, %q, want %q", code, text, want)
+	}
+}
+
+// usedSince gives each state of a disk that stops its format, with what is open on it then.
+//
+//nolint:funlen // A table of states.
+func usedSince() map[string]struct {
+	change     func(cut *trial)
+	told, open string
+	want       []string
+} {
+	const (
+		used    = "a set wrote on it since its format was cut"
+		both    = "integrity-fast-0 integrity-system-0"
+		alone   = "integrity-system-0"
+		signed4 = "wipefs --noheadings --output TYPE /disk/e-part4"
+		named   = "sys/class/block/dm-9/dm/name"
+	)
+	zeros := strings.Repeat("\x00", 128<<10)
+	holds := func(at int, words string) string { return zeros[:at] + words + zeros[at+len(words):] }
+	before := []string{readable, readable2, signed2, head8, readable3, signed3, head9}
+	opens := slices.Insert(slices.Clone(before), 6, openFast)
+
+	return map[string]struct {
+		change     func(cut *trial)
+		told, open string
+		want       []string
+	}{
+		"every array": {func(cut *trial) {
+			cut.prints[head8], cut.prints[head9] = holds(4096, mark), holds(4096, mark)
+		}, "2: " + used, both, before[:4]},
+		"the system alone": {func(cut *trial) {
+			cut.prints[head8] = holds(4096, mark)
+		}, "2: " + used, both, before[:4]},
+		"the fast data alone": {func(cut *trial) {
+			cut.prints[head9] = holds(4096, mark)
+		}, "3: " + used, both, before},
+		"an array, whose superblock mdadm then erased": {func(cut *trial) {
+			cut.prints[head8] = holds(8192, "bitm")
+		}, "2: " + used, both, before[:4]},
+		"an array, in its last block read": {func(cut *trial) {
+			cut.prints[head8] = holds(len(zeros)-1, "x")
+		}, "2: " + used, both, before[:4]},
+		"a part that does not read": {func(cut *trial) {
+			cut.fails = head8
+		}, "2: it does not read: a step failed", both, before[:4]},
+		"a part that reads short": {func(cut *trial) {
+			cut.prints[head8] = zeros[1:]
+		}, "2: it does not read: unexpected EOF", both, before[:4]},
+		"a part that is closed, and whose signature does not read": {func(cut *trial) {
+			cut.changed[named], cut.prints[signed3], cut.fails = "", "", readable3
+		}, "3: it does not read: a step failed", alone, before[:5]},
+		"a part that cannot be searched": {func(cut *trial) {
+			cut.fails = signed2
+		}, "2: a step failed", both, before[:3]},
+		"a part that opens, and was used": {func(cut *trial) {
+			cut.changed[named] = ""
+			cut.effects[openFast] = map[string]string{named: "integrity-fast-0"}
+			cut.prints[head9] = holds(4096, mark)
+		}, "3: " + used, both, opens},
+		"a part that does not open": {func(cut *trial) {
+			cut.changed[named], cut.fails = "", openFast
+		}, "3: it does not open: a step failed", alone, opens[:7]},
+		"the first part, with none open": {func(cut *trial) {
+			cut.changed[named], cut.changed["sys/class/block/dm-8/dm/name"] = "", ""
+			cut.fails = openSystem
+		}, "2: it does not open: a step failed", "", append(before[:3:3], openSystem)},
+		"a part beside what the kernel does not say": {
+			func(cut *trial) {
+				cut.effects[signed2] = map[string]string{"sys/class/block/dm-12/dm/name": folder}
+			}, "2: read the kernel: read sys/class/block/dm-12/dm/name: is a directory", both,
+			before[:4],
+		},
+		"a part that opens as no device": {func(cut *trial) {
+			cut.changed[named] = ""
+		}, "3: it does not read: integrity-fast-0" + moved, alone, opens[:7]},
+		"a part that no set declares": {func(cut *trial) {
+			cut.changed["sys/class/block/sde/sde4/partition"] = "4"
+			cut.prints[signed4] = "crypto_LUKS\n"
+		}, "4: it does not open: no set of this server declares it", both, append(
+			slices.Clone(before), "monad-disk-readable /disk/e-part4", signed4,
+		)},
+		"a part that its format still holds": {func(cut *trial) {
+			cut.changed[named], cut.prints[head9] = "temporary-cryptsetup-7", holds(4096, mark)
+		}, "3: " + used, alone + " temporary-cryptsetup-7", before},
+		"a part with no signature, still open": {func(cut *trial) {
+			cut.prints[signed3], cut.prints[head9] = "", holds(4096, mark)
+		}, "3: " + used, both, before},
+	}
+}
+
 // cuts gives a server for each place where a stop can have cut its replace.
 func cuts() map[string]*gift {
 	begins, ends := goesOnWithMirror()
@@ -1059,14 +1371,47 @@ func cutInTheFormat() map[string]*gift {
 	return map[string]*gift{
 		"of two arrays": {slices.Concat(
 			[]string{
-				nameE, stopE, shutFast, shutRoot, readable, signed1, againFast, againSystem,
+				readable,
+				readable2,
+				signed2,
+				head8,
+				readable3,
+				signed3,
+				head9,
+				nameE,
+				stopE,
+				shutFast,
+				shutRoot,
+				readable,
+				signed1,
+				signed2,
+				signed3,
+				againFast,
+				againSystem,
 			},
 			writes(drawnA, "/"+keptCut), []string{nameE, stopE, drawnAgain, settled, "make e"},
 			writes(cutA, "/"+keptCut),
 		), *halted(restarted(drawnA))},
 		"of a btrfs": {slices.Concat(
 			[]string{
-				nameE, lets, shutRest, readable, signed1, againSystem, askKey, keyOpens, reach,
+				readable,
+				readable2,
+				signed2,
+				head8,
+				readable3,
+				signed3,
+				head9,
+				nameE,
+				lets,
+				shutRest,
+				readable,
+				signed1,
+				signed2,
+				signed3,
+				againSystem,
+				askKey,
+				keyOpens,
+				reach,
 				againFast,
 			},
 			writes(drawnC, "/"+keptCut),
@@ -1092,12 +1437,21 @@ func failsIn(t *testing.T, test *gift, place int) {
 	}
 }
 
-// halted gives the same server, stopped in the format of its disk: each leg is open, and its start
-// partition is mounted.
+// halted gives the same server, stopped in the format of its disk: each leg is open, as the format
+// leaves it, and its start partition is mounted.
 func halted(test *trial) *trial {
 	test.asked = ""
 	test.changed["sys/class/block/sde1/dev"] = "8:4"
-	test.changed["sys/class/block/sde/sde1/partition"] = "1"
+	for _, number := range []string{"1", "2", "3"} {
+		test.changed["sys/class/block/sde/sde"+number+"/partition"] = number
+	}
+	zeros := strings.Repeat("\x00", 128<<10)
+	maps.Copy(test.prints, map[string]string{
+		signed2: "DM_integrity\n", signed3: "DM_integrity\n", head8: zeros, head9: zeros,
+	})
+	if strings.Contains(test.layout, `"large-2", "disk": "/disk/e"`) {
+		test.prints[signed3], test.prints[head9] = "crypto_LUKS\n", strings.Repeat("\x5a", 128<<10)
+	}
 	test.changed["proc/self/mountinfo"] = whole()
 	test.effects[stopE] = map[string]string{
 		"proc/self/mountinfo": strings.Split(whole(), "34 21 ")[0],
@@ -1107,6 +1461,21 @@ func halted(test *trial) *trial {
 		shutFast: "dm-9", shutRoot: "dm-8", shutLarge: "dm-9", shutRest: "dm-8",
 	} {
 		test.effects[line] = map[string]string{"sys/class/block/" + device + "/dm/name": ""}
+	}
+
+	return test
+}
+
+// leftBehind gives a server that started from a disk which went out during the format of a replace:
+// the new disk has the files written since, and the one that went on with it is missing.
+func leftBehind() *trial {
+	test := atRest(drawnA)
+	test.asked = returnName
+	test.gone = append(test.gone, "disk/c", "sys/class/block/sdc")
+	test.changed["dev/dm-8"], test.changed["dev/dm-9"] = leg(mark), leg(mark)
+	for _, device := range []string{"8", "9"} {
+		test.prints[backs+device] = strings.Replace(superblock, "spare", active, 1)
+		test.prints[raw+device+block] = ofLeg(3, device, idle, idle, idle, 0)
 	}
 
 	return test
