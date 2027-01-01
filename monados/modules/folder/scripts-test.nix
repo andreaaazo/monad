@@ -22,7 +22,7 @@ let
       server.environment.systemPackages
   );
 in
-pkgs.runCommand "test-folder-scripts" { nativeBuildInputs = [ pkgs.age ]; } ''
+pkgs.runCommand "test-folder-scripts" { } ''
   fail() {
     printf 'monad-folder: %s\n' "$1" >&2
     exit 1
@@ -34,7 +34,7 @@ pkgs.runCommand "test-folder-scripts" { nativeBuildInputs = [ pkgs.age ]; } ''
   ${opens} "$PWD/persist/keys/folder_age"
   [[ $(stat --format=%a persist/keys persist/keys/folder_age run/key | paste --serial --delimiters=' ') == '700 600 644' ]] \
     || fail 'others read the key that opens, or cannot read its public half'
-  [[ $(<run/key) == age1pq1* && $(<run/key) == "$(age-keygen -y persist/keys/folder_age)" ]] \
+  [[ $(<run/key) == age1pq1* && $(<run/key) == "$(${lib.getExe' pkgs.age "age-keygen"} -y persist/keys/folder_age)" ]] \
     || fail 'the public half is of another key'
   cp persist/keys/folder_age first
   ${opens} "$PWD/persist/keys/folder_age"
