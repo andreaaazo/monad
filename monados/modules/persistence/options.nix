@@ -41,11 +41,6 @@ in
       description = "Directories that survive a reboot, outside the homes, bound from the same path under `monad.persistence.root`, which is `noexec`, `nosuid` and `nodev`: a directory that holds programs needs a file system of its own.";
       example = [ "/var/lib/iwd" ];
     };
-    files = lib.mkOption {
-      type = types.listOf path;
-      default = [ ];
-      description = "Files that survive a reboot, outside the homes, bound from the same path under `monad.persistence.root`.";
-    };
     users = lib.mkOption {
       type = types.attrsOf (
         types.submodule {

@@ -41,7 +41,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   until `systemd-machine-id-commit.service` ends: a reboot before it changes the id
   (trial).
 - impermanence cannot bind it: its `touch` fails on a read-only `/etc`.
-- `directories` and `files` refuse a path in `/etc`, where the mount unit fails (trial), in
+- `directories` refuses a path in `/etc`, where the mount unit fails (trial), in
   `/nix` or under the root, which already survive.
 - A read-only `/etc` needs `systemd-resolved`, a fixed `time.timeZone` and
   `users.mutableUsers = false` (pinned source, `etc-overlay-immutable.nix`). The slice
@@ -75,7 +75,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A switch runs it again when its unit changed, by the list or nixpkgs, or failed. Until then a
   folder taken from the list stays bound, and nothing says that one the person moved took its
   bind along.
-- Refused: a kept folder inside another; a path of `directories` or `files` that is, holds or is
+- Refused: a kept folder inside another; a path of `directories` that is, holds or is
   in a home; `home.persistence`, which impermanence adds to home-manager, and which failed (trial).
 
 ## Rejected

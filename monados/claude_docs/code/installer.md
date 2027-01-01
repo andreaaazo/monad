@@ -112,41 +112,41 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `internal/installation/` | the steps; `nix/`, two expressions |
 | `internal/interview/` | what it asks and tells |
 | `internal/layout/` | what each disk of a server holds |
-| `internal/machine/` | the disks and the parts of the machine |
+| `internal/machine/` | the disks and parts of the machine |
 | `internal/schema/` | the questions, read from the ISO |
-| `internal/terminal/` | how it talks to people |
-| `default.nix` | the package of one `command`, `CGO_ENABLED=0`; `test-installer` tests the whole module |
+| `internal/terminal/` | how it talks |
+| `default.nix` | the package of one `command`, and its `age`; `test-installer` tests it all |
 | `cloud.nix`, `cloud-server.nix` | their packages |
 | `questions.nix` | what ISO and `cloud` ask, by `schema.nix`, from the types of `monad.host` and `monad.people`; the report's filter |
-| `tests.nix` | the unit tests of `schema.nix` and the plan |
+| `tests.nix` | tests of `schema.nix`, the plan, `write.nix`; `typedTwice`: what Go and `boot` or `disks` both type |
 
 - `installer install <host>` takes a new host or one in the repo; `prepare` stops once its
   files are checked; `enroll` adds the keys of an installed one to the firmware; `open` reads a server,
   `repair` writes a new version on it.
   A bad name, or wrong arguments, exit 64; other failures 1.
 - `schema.nix` leaves the role `cloud` out of the ISO, by `elsewhere`.
-- A new option needs its answer in `steps.py` and `answers.py`; an unknown type stops the ISO's
+- A new option needs its answer in `steps.py` and `answers.py`; an unknown type stops the
   evaluation; a new kind goes into `testdata/questions.json`, red until it is asked. `folders` of `questions.nix`
   goes by last name.
 
 What it does (`internal/installation/installation.go`); for a server, also
 `claude_docs/code/installer/program/internal/installation.md`.
 
-1. It copies the ISO's folder to `/root/monad`, once, and works there; `cloud`, in the current one. It refuses a `host.nix` unreadable, with
+1. It copies the ISO's folder to `/root/monad`, once; `cloud`, in the current one. It refuses a `host.nix` unreadable, with
    `placeholder` or a person with it (ADR 0079), or the role `cloud`. `install` drops the host's
    `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with the `redact.nix` in `installer.json`, rewrites `facter.json`, names each field dropped and each change.
-3. It completes `host.nix`, then for a workstation the `person.nix` of its `user` (below).
+3. It completes `host.nix`, then for a workstation the `person.nix` of its `user`.
 4. It evaluates the host. `prepare` stops here: no key, `key.pub` kept. `install` reads
-   the keys of the firmware (below), then what the disks share (`installation/shared.md`).
+   the keys of the firmware, then what the disks share (`installation/shared.md`).
 5. It builds the system and disko's script in RAM, then checks the room on the
    main disk (`monad.disks.reservedSize`) and every file on the USB stick (`nix store
-   verify`): damaged only by its words (trial).
+   verify`): damaged only by its words.
 6. It loads the host's layout (`console.keyMap`) with `loadkeys`: a passphrase typed
    on the US one fails at first boot.
 7. It asks for the password twice, and stops unless its hash is whole yescrypt;
    only that is written, `/persist/passwords/<name>`.
-8. It reads the disks again, shows each it erases, and goes on only after `erase`.
+8. It reads the disks again, shows each, and goes on only after `erase`.
 9. It runs disko's script, which asks for each disk's passphrase and shows its
    recovery key; checks that `/persist` is mounted, writes the password, the key and the
    boot's keys, copies the folder to `monad.nix.repository` and gives it to the person.

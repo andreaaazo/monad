@@ -32,15 +32,15 @@ which depends on `lib` only.
   (`claude_docs/code/roles.md`; the user decided for the disks).
 - There is no `system`: the facter module of NixOS sets `nixpkgs.hostPlatform` with
   `mkDefault` from the report.
+- `name` has the form `installation.go` takes (ADR 0268).
 - `name`, `facter` and `recipient` come from the folder, by `flake-modules/hosts.nix`, all
   `lib.types.uniq`, so a host file that sets them fails, even with the
   same value ("is defined multiple times", a test): `str` and `path` alone accept equal
   definitions from two files without a word. Each field has one owner, and `uniq`
   enforces it.
-- `stateVersion` is the release of the first install, so its type refuses one newer than
-  `lib.trivial.release` of the pinned nixpkgs (27.05 on 2026-12-18); NixOS checks its
-  format only. It is a type, since home-manager reads the value too, and its error came
-  first.
+- `stateVersion` is the release of the first install, so its type refuses what is none
+  (`26.04`), or newer than `lib.trivial.release`. It is a type, since home-manager reads it
+  too, and its error came first.
 - `timeZone` is here because every machine has one, a server too (the user decided). Its
   type, `UTC` or `Area/City`, refuses a name that cannot be a zone (`Zurich`, a test); a well-formed one that does not
   exist is caught when the toplevel is built (`claude_docs/code/core.md`).

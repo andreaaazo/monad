@@ -148,6 +148,7 @@ let
   scenarios = {
     desktop = {
       title = "Desktop, NVMe";
+      device = devices.nvme;
       mapping = "system";
       before = systemDisk "nvme";
     }
@@ -155,6 +156,7 @@ let
 
     laptop = {
       title = "Laptop, NVMe";
+      device = devices.nvme;
       mapping = "system";
       before = systemDisk "nvme";
     }
@@ -165,6 +167,7 @@ let
 
     ssd = {
       title = "SATA SSD";
+      device = devices.ssd;
       mapping = "system";
       before = systemDisk "ssd";
     }
@@ -172,6 +175,7 @@ let
 
     hdd = {
       title = "HDD as the second disk";
+      device = devices.hdd;
       mapping = "bulk";
       before = diskoDefault {
         type = "hdd";
@@ -186,6 +190,7 @@ let
 
     noAes = {
       title = "CPU without AES, NVMe";
+      device = devices.nvme;
       mapping = "system";
       before = systemDisk "nvme";
     }

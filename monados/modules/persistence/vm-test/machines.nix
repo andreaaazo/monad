@@ -11,7 +11,6 @@
 let
   crasher = pkgs.writeShellScriptBin "crasher" ''kill -SEGV "$$"'';
   directory = "/var/lib/trial";
-  file = "/var/lib/seed/kept";
   person = "alice";
   private = ".ssh";
 in
@@ -31,7 +30,6 @@ in
     monad.persistence = {
       enable = true;
       directories = [ directory ];
-      files = [ file ];
       users.${person} = {
         directories = [ ".local/state" ];
         private = [ private ];

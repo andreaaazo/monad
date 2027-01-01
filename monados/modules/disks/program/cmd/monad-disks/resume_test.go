@@ -398,28 +398,37 @@ func TestAReplaceThatWaitsLeavesTheDisksAtRest(t *testing.T) {
 		if tries := times(seen, readFast); tries < 24 || tries > 30 {
 			t.Errorf("run() = %q, and reads a disk that does not read %d times a day", text, tries)
 		}
+	})
+}
 
+func TestAReplaceThatWaitsTriesSoonOnceTheKernelRefusedIt(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
 		work := filepath.Join(t.TempDir(), "sync_action")
 		place(t, work, "idle")
-		for after, now := range map[time.Duration]string{
-			64 * time.Minute: "resync", 69*time.Minute + 30*time.Second: "idle",
-		} {
-			time.AfterFunc(after, func() { place(t, work, now) })
-		}
-		unread = restarted(cutA)
+		time.AfterFunc(64*time.Minute, func() { place(t, work, "resync") })
+		time.AfterFunc(69*time.Minute+30*time.Second, func() { place(t, work, "idle") })
+		unread := restarted(cutA)
 		unread.changed[system+"sync_action"] = "->" + work
 		unread.fails, unread.leaves = readFast, 71*time.Minute+30*time.Second
-		_, text, seen = attempt(t, unread)
+		_, text, seen := attempt(t, unread)
 		if tries := times(seen, readFast); tries != 9 {
 			t.Errorf("run() = %q after %d reads, want seven in an hour, and two once md rests",
 				text, tries)
 		}
+	})
+}
 
+func TestAReplaceThatWaitsAsksTheKernelEachMinute(t *testing.T) {
+	t.Parallel()
+
+	synctest.Test(t, func(t *testing.T) {
 		back := restarted(cutA)
 		back.effects[asksTrial] = map[string]string{"disk/a": "->../dev/sda"}
 		back.later, back.late = map[string]string{"disk/a": erased}, 90*time.Second
 		back.changed[boots], back.leaves = "", 150*time.Second
-		_, text, seen = attempt(t, back)
+		_, text, seen := attempt(t, back)
 		if tries := times(seen, asksTrial); tries != 4 {
 			t.Errorf("run() = %q after %q, not a minute after the disk went out", text, seen)
 		}
@@ -459,17 +468,18 @@ func TestAReplaceThatWaitsOpensTheNewDiskOnce(t *testing.T) {
 
 			return test
 		}
-		_, text, seen := attempt(t, shut())
-		if want := []string{
+		code, text, seen := attempt(t, shut())
+		want := []string{
 			openFast, openSystem, readFast, readSystem,
 			waitsAlone + notNow + "/disk/c: the disk is missing", stoppedShort,
-		}; !slices.Equal(seen, want) {
-			t.Errorf("run() = %q after %q, want %q", text, seen, want)
+		}
+		if code != 0 || !slices.Equal(seen, want) {
+			t.Errorf("run() = %d, %q after %q, want %q", code, text, seen, want)
 		}
 
 		broken := shut()
 		broken.fails = openFast
-		if code, text, seen := attempt(t, broken); code != 70 ||
+		if code, text, seen = attempt(t, broken); code != 70 ||
 			!strings.Contains(strings.Join(seen, ""), saysFailed) {
 			t.Errorf("run() = %d, %q after %q, want the failure in the record", code, text, seen)
 		}
@@ -629,11 +639,15 @@ func TestAStartGivesADiskItsPlaceOnlyWithItsDataInUse(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		back := resumable(spared(), ofNobody)
 		maps.Copy(back.changed, opened(map[string]string{
-			"sys/class/block/dm-0/dm/name": "", "sys/class/block/dm-4/dm/name": "",
+			"sys/class/block/dm-0/dm/name": "",
+			"sys/class/block/dm-4/dm/name": "",
 			"sys/class/block/dm-8/dm/name": "integrity-system-0",
 			"sys/class/block/dm-9/dm/name": "integrity-fast-0",
-			newFast + "state":              "in_sync", newFast + "slot": "0", fast + "degraded": "0",
-			newSystem + "state": "spare", newSystem + "slot": "none",
+			newFast + "state":              "in_sync",
+			newFast + "slot":               "0",
+			fast + "degraded":              "0",
+			newSystem + "state":            "spare",
+			newSystem + "slot":             "none",
 		}))
 		code, text, seen := attempt(t, back)
 		want := slices.Concat(

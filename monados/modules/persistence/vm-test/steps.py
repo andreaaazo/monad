@@ -59,11 +59,7 @@ def expect_activation(said: str, *failures: str) -> None:
 def expect_an_installation(machine: QemuMachine, directory: str) -> None:
     kept = f"persist{directory}"
     system = machine.succeed("readlink /run/current-system").strip()
-    failures = (
-        "monad-persistence",
-        "createPersistentStorageDirs",
-        "persist-files",
-    )
+    failures = ("monad-persistence", "createPersistentStorageDirs")
     for root, make, failed in (
         ("/new", "mkdir persist", ()),
         ("/again", f"mkdir --parents {kept} && chmod 750 {kept}", ()),
@@ -156,7 +152,6 @@ def main(
             "/persist/var": root,
             "/persist/var/lib": root,
             f"/persist{directory}": root,
-            "/persist/var/lib/seed": root,
             "/persist/home": root,
             state: f"{own} 755",
         },

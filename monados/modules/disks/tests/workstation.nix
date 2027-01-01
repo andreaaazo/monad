@@ -421,7 +421,10 @@ in
         luks = system {
           host = workstation {
             battery = true;
-            disks.main = { inherit type; };
+            disks.main = {
+              device = "/dev/disk/by-id/${type}-example";
+              inherit type;
+            };
           };
         };
       in
@@ -456,6 +459,7 @@ in
         (
           type:
           lib.hasInfix "/@models\" compression none" (hook {
+            device = "/dev/disk/by-id/${type}-example";
             inherit type;
             holds = [ "ai" ];
           })
