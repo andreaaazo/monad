@@ -222,9 +222,16 @@ def choose_on_one(desk: Pc, lap: Pc) -> None:
     lap.machine.unblock()
     for pc in (desk, lap):
         pc.machine.wait_until_succeeds(asks, timeout=WAIT)
-        expect("each keeps its own", pc.runs(f"cat {FOLDER}/{CHOICES}"), f'"{pc.name}"')
+        holds = pc.runs(f"cat {FOLDER}/{CHOICES}")
+        expect("each keeps its own", holds, f'"{pc.name}"')
     shown = lap.runs(f"echo 2 | {CHOOSE}")
-    for part in ('-"lap"', '+"desk"', "  1) lap, on ", "  2) desk, on ", "Done. "):
+    for part in (
+        '-"lap"',
+        '+"desk"',
+        "  1) lap, on ",
+        "  2) desk, on ",
+        "Done. ",
+    ):
         expect(f"{part} in {shown}", part in shown, wanted=True)
     alike(desk, lap, CHOICES, '"desk"')
     for pc in (desk, lap):
