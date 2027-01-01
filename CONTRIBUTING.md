@@ -235,7 +235,7 @@ A change reaches the machines through three workflows:
 1. **CI**: every pull request, about 9 minutes, or about 15 when it changes a slice with
    tests in virtual machines, or nixpkgs: it then runs those tests. Only its `Gate` can
    block a merge.
-2. **monadOS**: after a merge that changes more than `armorer/`, about 45 minutes, up to 85
+2. **monadOS**: after a merge that changes more than `armorer/`, about 50 minutes, up to 110
    when `disks-server` measures a loss again. In virtual machines it tests the slices, the
    hosts and an installation from the ISO, and runs the benchmarks. Nothing is published
    unless `monadOS Gate` is green.

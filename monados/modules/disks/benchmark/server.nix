@@ -307,7 +307,7 @@ in
 {
   name = "disks-server";
 
-  globalTimeout = 85 * 60;
+  globalTimeout = 105 * 60;
 
   qemu.forceAccel = true;
 

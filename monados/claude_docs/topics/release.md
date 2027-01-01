@@ -78,7 +78,7 @@ Three speeds, so each new test has its place (the user decided):
   back, security fixes included, until "Re-run failed jobs".
 - A run that started always ends, and of the merges that come meanwhile only the last one
   waits (the user decided): stopping a run at each merge could leave no commit green. A
-  run takes 46-85 minutes.
+  run takes 50-110 minutes.
 - VM (hosts) and VM (slices) run through `../scripts/ci/raise-open-files 524288`, with
   `sudo`: `virtiofsd` keeps open every file of the store it has read, more than the 65536
   of a runner: 185,000 when `installer-workstation` checks its stick (`find` on what it
