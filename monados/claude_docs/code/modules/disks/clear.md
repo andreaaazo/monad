@@ -17,7 +17,8 @@ Why: ADR 0284. The format itself: `claude_docs/code/modules/disks/format.md`.
   1. it shows every disk, for the log;
   2. it refuses a device that is on a disk that stays too;
   3. it frees what stands on the disks from swap and mounts, then closes it, children first: `dmsetup remove`, `mdadm --stop`.
-     A btrfs of more disks is mounted by one, and holds all;
+     A btrfs of more disks is mounted by one, and holds all. `lsblk --raw` prints an array under each of its disks
+     (util-linux 2.42.4, `lsblk.c`), so the list read from its end has children first; each is released and closed once;
   4. it looks again, and refuses what is open or used, and a name of the layout that another disk has, as `format` would write
      there;
   5. it claims each disk, by a table of the device mapper that never starts: the kernel refuses it while a part is held. That
@@ -42,9 +43,11 @@ Why: ADR 0284. The format itself: `claude_docs/code/modules/disks/format.md`.
 
 - `disks-cleared`: a group `data` on a disk that stays, beside `data_`, `_data`, `data.`, `data+`, `my_data`; two groups of one
   name; a `dd` copy; all that can stand; each refusal. Red with disko's program from the first.
-- `test-disk-clear`: a wipe that fails does not end with 117. `erase_test.go`: what each end says.
+- `test-disk-clear`: a wipe that fails does not end with 117; a swap met under two disks is turned off once. `erase_test.go`:
+  what each end says.
 
 ## Open points
 
+- The key stick could be written once the disks are known to be free: today a refusal costs the key that it held.
 - A disk whose table alone was wiped by hand: its old parts are not seen, and the new table shows them again. An old LUKS at the
   same place is not formatted, and its opening fails after the erase began. The same command typed again cures it (read).

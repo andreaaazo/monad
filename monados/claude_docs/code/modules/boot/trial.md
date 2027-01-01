@@ -61,8 +61,8 @@ ADR 0147.
 - `greeting.nix` runs `stays` as root for who enters; 0 and 65 are answers (`greeting-test.nix`), else `login.md`. `pam_motd`
   reads as that person, who may not open `/run/monad-boot`.
 - The activation of a test runs `status`, `mirror.sh` ends so, and `monad-disks join` and `replace`
-  print `stays`, and refuse.
-- Not the guard: roots are on the disks, and one that hangs would stop it.
+  print `stays`, and refuse. `monad-folder` asks it of any version.
+- Not the guard: a disk that hangs would stop it.
 
 ## Tests
 
