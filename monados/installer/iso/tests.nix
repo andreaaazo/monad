@@ -790,6 +790,7 @@ in
         enter
         "cp --recursive --no-preserve=mode --no-target-directory /etc/monad ~/monad"
         "cd ~/monad"
+        "rm --recursive --force devices"
         "cat people/<person>/person.nix"
         "sed --in-place '/ <lost> = /d' people/<person>/person.nix"
         "nh os test --update path:."

@@ -678,8 +678,14 @@ of [Update a Server](../README.md#update-a-server).
    cd ~/monad
    ```
 
-4. If someone may have the PC, take its key out. The first command shows the name of each key, to write in place of
-   `<lost>` in the second:
+4. If someone may have the PC, take its keys out. The server lets each of your devices leave files there, and knows them
+   by a number alone, so all go; an update from a PC with your folder lets in again those that are in it:
+
+   ```bash
+   rm --recursive --force devices
+   ```
+
+   The next command shows the name of each SSH key, to write in place of `<lost>` in the one after it:
 
    ```bash
    cat people/<person>/person.nix
@@ -689,7 +695,7 @@ of [Update a Server](../README.md#update-a-server).
    sed --in-place '/ <lost> = /d' people/<person>/person.nix
    ```
 
-   Type the first again: the lost key alone is gone. Until step 9 ends, it may still enter.
+   Type `cat` again: the lost key alone is gone. Until step 9 ends, it may still enter.
 5. Try the newest version. It takes some minutes; you see what changes, and type your password:
 
    ```bash
@@ -752,6 +758,9 @@ of [Update a Server](../README.md#update-a-server).
     ```bash
     rm ~/server-second
     ```
+
+If someone may have the PC, your folder still lets it in, and so does the next update from a PC: before that one, take it
+out of the folder, by [Start Again on a New PC](#start-again-on-a-new-pc).
 
 If something else happens, the table of [Update a Server](../README.md#when-something-goes-wrong) says what
 it means: where it says step 4 or 5, type step 5 or 6 of here, and where it says the first step or brings

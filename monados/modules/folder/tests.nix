@@ -240,14 +240,12 @@ in
           })).config;
       among = carries (machine (server { })).config;
     };
-    expected = {
-      alone = {
-        allows = [ "alice" ];
+    expected = rec {
+      alone = among // {
         contents = { };
-        enters = null;
-        files = null;
-        kept = false;
-        rules = "";
+        enters = among.enters // {
+          keys = [ "restrict ${keyed.sshKeys.laptop}" ];
+        };
       };
       among = {
         allows = [
