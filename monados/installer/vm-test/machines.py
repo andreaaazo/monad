@@ -239,12 +239,13 @@ def build_others(machine: QemuMachine) -> None:
     work(
         machine,
         "mount --mkdir --types erofs /dev/sr0 /run/hosts;"
-        " cp --recursive /run/hosts/. hosts;"
+        " cp --recursive /run/hosts/. hosts; mkdir devices;"
+        """ echo '{ "meets": "key", "version": 1 }' >devices/other.json;"""
         " for host in $(ls /run/hosts); do"
         f" nix build --no-link {MONAD}"
         " path:.#nixosConfigurations.$host.config.system.build."
         "{toplevel,diskoScript};"
-        " rm --recursive hosts/$host; done",
+        " rm --recursive hosts/$host; done; rm --recursive devices",
     )
 
 
