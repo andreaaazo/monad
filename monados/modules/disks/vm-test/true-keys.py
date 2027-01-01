@@ -21,6 +21,29 @@ from steps import (
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
+JOURNAL = "journal_sectors:16072"
+ON_A_HARD_DISK = "integrity-fast-1"
+READ_INLINE = "no_read_workqueue"
+
+
+def light(machine: QemuMachine) -> None:
+    legs = machine.succeed("dmsetup table --target integrity").splitlines()
+    larger = [leg.partition(":")[0] for leg in legs if JOURNAL not in leg]
+    if larger != [ON_A_HARD_DISK]:
+        message = (
+            "each leg has a journal of 8 MiB, but the fast data on the hard"
+            f" disk: {larger} of {legs}"
+        )
+        raise AssertionError(message)
+    inline = sorted(
+        line.partition(":")[0]
+        for line in machine.succeed("dmsetup table --target crypt").splitlines()
+        if READ_INLINE in line
+    )
+    if inline != ["fast", "system"]:
+        message = f"only what lies on a mirror reads with no queue: {inline}"
+        raise AssertionError(message)
+
 
 def true_keys(
     installer: QemuMachine,
@@ -31,6 +54,7 @@ def true_keys(
     recovery = install(installer, machine, scripts, stick)
 
     boot_whole(machine)
+    light(machine)
     pull_under_writes(machine, "c", LOGS)
     declare(machine, "c", "d")
     machine.succeed(ends_whole(replacing("c", "d", recovery)))

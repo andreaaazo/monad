@@ -60,6 +60,11 @@ the leg back, or why it stays out. It writes on no disk; `return-disks` does, fo
 - `disks-places`: a second return, a number given to another, a cut before the place. `disks-halves`: an old disk in both
   arrays.
 
+## Weighed and left
+
+- All the spares in one `--add-spare`, with one roll before and one after: the unit runs 3.2 s with six, but who enters
+  waits for it 0.3-0.8 s of 26 (CI, one pair), and the roll decides which old disk comes back.
+
 ## Open points
 
 - Closed: a half, or a disk that nothing proves old, waits for `keep`.

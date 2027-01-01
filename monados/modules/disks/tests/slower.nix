@@ -70,7 +70,7 @@
       };
     expected =
       let
-        format = part: name: ''
+        format = part: name: journal: ''
           monad-disk-readable ${part}
           signature=$(head -c 7 ${part})
           if [ "$signature" = integrt ]; then
@@ -80,7 +80,7 @@
               exit 1
             }
           else
-            integritysetup format --batch-mode --sector-size 4096 ${part} --progress-json --progress-frequency 30 > >(jq --raw-output --unbuffered '"\(.device): \(100 * (.device_bytes | tonumber) / (.device_size | tonumber) | floor)% written, \((.eta_ms | tonumber) / 60000 | ceil) minutes left"')
+            integritysetup format --batch-mode --journal-size ${journal} --sector-size 4096 ${part} --progress-json --progress-frequency 30 > >(jq --raw-output --unbuffered '"\(.device): \(100 * (.device_bytes | tonumber) / (.device_size | tonumber) | floor)% written, \((.eta_ms | tonumber) / 60000 | ceil) minutes left"')
             integritysetup open ${part} ${name}
           fi
         '';
@@ -94,10 +94,10 @@
       lib.mapAttrs (_: script) {
         fast = "";
         partner = ''
-          ${format "/dev/disk/by-id/ata-b-part2" "integrity-system-1"}
-          ${format "/dev/disk/by-id/ata-b-part4" "integrity-fast-1"}
+          ${format "/dev/disk/by-id/ata-b-part2" "integrity-system-1" "8M"}
+          ${format "/dev/disk/by-id/ata-b-part4" "integrity-fast-1" "32M"}
         '';
-        spare = format "/dev/disk/by-id/ata-d-part2" "integrity-system-3";
+        spare = format "/dev/disk/by-id/ata-d-part2" "integrity-system-3" "8M";
         array = ''
           if [ ! -e /dev/md/fast ]; then
             monad-disk-readable /dev/mapper/integrity-fast-0 /dev/mapper/integrity-fast-1

@@ -1202,6 +1202,7 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		files[block+"dm/name"], files[block+"slaves/"+partition] = name, ""
 		files["disk/"+partition[2:3]+"-part"+partition[3:]] = "->../dev/" + partition
 		files["sys/class/block/"+partition+"/size"] = "2048000"
+		files["sys/class/block/"+partition+"/start"] = partition[3:] + "000000"
 		files["sys/class/block/"+partition[:3]+"/"+partition+"/partition"] = partition[3:]
 		files["dev/mapper/"+name] = fmt.Sprintf("->../dm-%d", device)
 	}
@@ -1209,6 +1210,7 @@ func tree(t *testing.T, changed map[string]string, gone ...string) string {
 		files["disk/"+disk] = "->../dev/sd" + disk
 		files["disk/"+disk+"-part1"] = "->../dev/sd" + disk + "1"
 		files["sys/class/block/sd"+disk+"1/dev"] = fmt.Sprintf("8:%d", number)
+		files["sys/class/block/sd"+disk+"/dev"] = fmt.Sprintf("8:%d", 16*number)
 	}
 	for member, held := range map[string][2]string{
 		fast + "dev-dm-4/":   {"in_sync", "0"},
