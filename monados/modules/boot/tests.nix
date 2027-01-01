@@ -23,6 +23,35 @@ let
   };
 in
 {
+  testWritesTheSplashWithTheFontItsSmallPluginReads = {
+    expr =
+      let
+        inherit (boot.initrd.systemd) contents;
+      in
+      {
+        leavesPangoOut = lib.hasInfix "label-pango.so" boot.plymouth.package.buildCommand;
+        reads = map (kind: contents."/usr/share/fonts/Plymouth${kind}.ttf".source) [
+          ""
+          "-monospace"
+        ];
+        unread = map (name: contents.${name}.enable) [
+          "/etc/fonts/fonts.conf"
+          "/etc/plymouth/fonts"
+        ];
+      };
+    expected = {
+      leavesPangoOut = true;
+      reads = [
+        boot.plymouth.font
+        boot.plymouth.font
+      ];
+      unread = [
+        false
+        false
+      ];
+    };
+  };
+
   testStartsAServerWithNothingOfNixOSsMenu = {
     expr =
       let
