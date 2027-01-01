@@ -38,7 +38,7 @@ func TestRepairGivesTheStickANewKeyWhenADiskIsOut(t *testing.T) {
 				" --system /system --no-root-password --no-channel-copy",
 			server.verifies("/boot/esp-0", "monados/a/parameters"),
 			"cryptsetup luksAddKey --batch-mode --key-file - /dev/md/system " + file,
-			writeKeyRun + "of=" + onStick + " iflag=fullblock conv=fsync",
+			writeKeyRun + "of=" + onStick + " iflag=fullblock conv=nocreat,fsync",
 			writeKeyRun + "if=" + onStick + " iflag=direct",
 			"cryptsetup luksDump --dump-json-metadata /dev/md/system",
 			"cryptsetup luksKillSlot --batch-mode --key-file - /dev/md/system 0",
@@ -113,6 +113,28 @@ func TestRepairWritesAgainAStickThatHoldsHalfAKey(t *testing.T) {
 	}
 
 	server.fake.key, server.fake.loses = "half a key", false
+	again := installer(server.fake, server.human, server.paths).Repair(t.Context(), "trial")
+	if again != nil {
+		t.Fatal(again)
+	}
+	server.checkRekeyed(t)
+}
+
+func TestRepairKeepsEachKeyWhenTheStickIsPulledOutBeforeItsNewOne(t *testing.T) {
+	t.Parallel()
+
+	server := losing(t, func(server *owned) {
+		server.unplug()
+		server.fake.watch = func(run string) {
+			server.fake.isOut = server.fake.isOut || strings.Contains(run, "luksAddKey")
+		}
+	})
+	if !errors.Is(server.failure, errProgram) || len(server.fake.slots) != 3 {
+		t.Errorf("Repair() = %v, with %d keys", server.failure, len(server.fake.slots))
+	}
+	server.checkStillOpens(t, "the stick is pulled out")
+
+	server.fake.isOut, server.fake.watch = false, nil
 	again := installer(server.fake, server.human, server.paths).Repair(t.Context(), "trial")
 	if again != nil {
 		t.Fatal(again)
