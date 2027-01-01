@@ -28,7 +28,7 @@ const (
 	goesOn = noAnswer + "When a dead disk keeps you from it, a replace goes on without the " +
 		"answer, and without a restart. %s. md_fast starts from the disks left: integrity-fast-1 " +
 		"was last written Sun Dec 20 08:02:11 2026. What was written after, if anything, is only " +
-		"on a disk that is not here or not open, and lost if it is dead. Each old disk that " +
+		"on a disk that it does not start from, and lost if that one is dead. Each old disk that " +
 		"comes back is written over. Then: sudo rm /" + keptLook + ", and run the replace\n"
 	oneDisk   = `["integrity-fast-0"]`
 	written12 = `{"began":"2026-12-24T12:00:00Z","device":"/disk/b",` +
@@ -186,7 +186,7 @@ func TestACopyOnAStoppedArraySaysTheWayOut(t *testing.T) {
 			"says how to reach it"
 		notKnown = "Whether the disks left have the changes is not known: "
 		lost     = "The disks left did not have the changes when look --write ended: unless one " +
-			"was copied whole since, they are only on a disk that is not here or not open"
+			"was copied whole since, they are only on a disk that its array would not start from"
 		unsaid = notKnown + "the last look --write did not note which had them at its end"
 	)
 	for want, change := range map[string]func(test *trial){
