@@ -145,7 +145,7 @@ func attempt(t *testing.T, test *trial) (code int, text string, seen []string) {
 	t.Helper()
 
 	root := machine(t, test)
-	ctx, cancel := context.WithTimeout(t.Context(), cmp.Or(test.leaves, 24*time.Hour))
+	ctx, cancel := context.WithTimeout(t.Context(), cmp.Or(test.leaves, 3*time.Hour))
 	defer cancel()
 	becomes(t, root, test.later, test.late)
 	effects, prints, lock := outcomes(test), printed(test), &sync.Mutex{}
