@@ -25,7 +25,7 @@ const (
 	anyOther  = "each other fault that monad-disks status names is mended or over, or the data " +
 		"are copied elsewhere"
 	connects  = "each disk that is missing is connected, unless it is dead"
-	heard     = "/disk/%s gives an answer again: until then it does not end"
+	answering = "/disk/%s gives an answer again: until then it does not end"
 	mendFirst = " is not open: " + settles
 	meanwhile = "then mend, or wait for, each other fault that monad-disks status names, or " +
 		"copy the data elsewhere, "
@@ -174,7 +174,7 @@ func TestReturnSaysWhatOnlyAStartOpens(t *testing.T) {
 			test.changed[silentDisks], test.changed[trialRuns] = "/disk/c used", newVersion
 		}, []string{
 			"integrity-system-2 is not open: " + keeps + strings.Replace(mayHang, "/d ", "/c ", 1),
-			"integrity-system-3" + keepOnce(fmt.Sprintf(heard, "c")),
+			"integrity-system-3" + keepOnce(fmt.Sprintf(answering, "c")),
 		}},
 		"of a disk whose other leg stays out": {func(test *trial) {
 			test.gone = slices.Concat(shutLeg, []string{fast + "dev-dm-5/"})
@@ -422,7 +422,7 @@ func TestReturnKeepsAVersionOnTrialBeforeARestart(t *testing.T) {
 			backs + "5", backs + "1", raw + "1" + block, raw + "0" + block,
 			"integrity-system-1 stays out of md_system, as it is: it had a place, and may hold " +
 				"writes that the disks in use lack" + alone + typed + anyOther + ", and " +
-				fmt.Sprintf(heard, "d"),
+				fmt.Sprintf(answering, "d"),
 			"integrity-system-1" + noted,
 		}},
 		"for a spare in doubt, with no command that erases it": {func(test *trial) {
@@ -744,14 +744,14 @@ func steps() map[string]step {
 			files: map[string]string{
 				trialRoot: newVersion, trialRuns: newVersion, silentDisks: "/disk/a used",
 			},
-			want: keepOnce(fmt.Sprintf(heard, "a")),
+			want: keepOnce(fmt.Sprintf(answering, "a")),
 		},
 		"to start one on trial once a copy on a silent disk is mended": {
 			files: map[string]string{
 				trialRoot: newVersion, trialRuns: newVersion, silentDisks: "/disk/a used",
 				system + "dev-dm-0/bad_blocks": "8 16",
 			},
-			want: keepOnce(anyOther, fmt.Sprintf(heard, "a")),
+			want: keepOnce(anyOther, fmt.Sprintf(answering, "a")),
 		},
 		"to keep a version tested": {
 			files: map[string]string{trialRuns: newVersion}, want: keepFirst,
