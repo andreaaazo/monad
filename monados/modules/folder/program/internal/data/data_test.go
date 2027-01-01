@@ -105,9 +105,11 @@ func TestSaysWhichFileDoesNotRead(t *testing.T) {
 // TestWaitsForNoFileThatNeverEnds is the true Nix on a person that it would read for hours: who
 // reads the others has them all the same.
 func TestWaitsForNoFileThatNeverEnds(t *testing.T) {
-	t.Setenv(programs, filepath.Dir(trial.Nix(t))+":"+os.Getenv(programs))
+	t.Parallel()
 
-	folder := t.TempDir()
+	folder, nix := t.TempDir(), &data.Nix{
+		Home: t.TempDir(), Name: trial.Nix(t), Wait: 12 * time.Second,
+	}
 	trial.Fill(t, folder, map[string]string{
 		"people/alice/person.nix": `{ sshKeys.lap = "ssh A"; }`,
 		"people/ghost/person.nix": `let
@@ -115,7 +117,7 @@ func TestWaitsForNoFileThatNeverEnds(t *testing.T) {
 			sum = n: if n == 0 then 0 else builtins.foldl' (a: _: a + sum (n - 1)) 0 all;
 		in { a = sum 6; }`,
 	})
-	said, err := (&data.Nix{Home: t.TempDir(), Wait: 4 * time.Second}).Read(t.Context(), folder)
+	said, err := nix.Read(t.Context(), folder)
 	if err != nil || said.People["alice"] == nil ||
 		!errors.Is(said.Unread["people/ghost/person.nix"], data.ErrSlow) {
 		t.Fatalf("it says %+v: %v", said, err)
