@@ -18,10 +18,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `firewall.nix` | nftables |
 | `clients.nix` | who gets an answer: `claude_docs/code/modules/network/clients.md` |
 | `tcp.nix` | `bbr` and the send buffer |
-| `time.nix`, `clocks.json` | chrony, its state, and its servers: `claude_docs/code/modules/network/time.md` |
+| `time.nix`, `clocks.json` | chrony, its state, and its servers: `claude_docs/code/modules/network/time.md`, and `paused.md` beside it |
 | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
 | `tests.nix` | unit tests: every opening of the firewall, the DHCP of the cable, the DNS, the time |
-| `vm-test/` | `test:slice`: `network`, a server whose one cable moves between its cards; `clock`, one that lost the time; `internet.nix`, the false Internet, the benchmark's too |
+| `vm-test/` | `test:slice`: `network`, a server whose one cable moves between its cards; `clock`, one that lost the time, and two that lose an hour; `internet.nix`, the false Internet, the benchmark's too |
 
 ## How it works
 
