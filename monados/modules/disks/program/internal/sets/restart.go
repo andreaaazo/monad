@@ -69,6 +69,26 @@ func (machine *server) copied(set *declared, held member) bool {
 	return machine.copyFault(entry, held.Name) == ""
 }
 
+func (machine *server) ends(own string, short bool) string {
+	var waits []string
+	if short {
+		waits = append(waits, "each disk that is missing is connected, unless it is dead")
+	}
+	if !machine.settled(short) {
+		waits = append(waits, "each other fault that monad-disks status names is mended or over, "+
+			"or the data are copied elsewhere")
+	}
+	if own != "" {
+		waits = append(waits, own+" gives an answer")
+	}
+	waits = append(waits, machine.waits(own)...)
+	if waits == nil {
+		return onTrial
+	}
+
+	return onTrial + ". Type any restart that it names only once " + strings.Join(waits, also)
+}
+
 func (machine *server) excused(name string, held member, missing bool) bool {
 	set := machine.layout.Sets[name]
 	_, present := machine.target(held.Disk)
@@ -91,12 +111,15 @@ func (machine *server) excused(name string, held member, missing bool) bool {
 
 func (machine *server) onTrial() bool {
 	running, _ := machine.target("/run/current-system")
-	started, _ := machine.target("/run/booted-system")
-	if running == started && !strings.Contains(machine.value("proc", "cmdline"), "monad.base=") {
-		return false
+	last, slots := machine.written()
+	if last == nil {
+		started, _ := machine.target("/run/booted-system")
+
+		return running != started
 	}
 
-	return !machine.written(running)
+	return !slices.Equal(slices.Compact(last), []string{running}) ||
+		!slices.Contains(slots, running)
 }
 
 func (machine *server) partitioned(held member) bool {
@@ -118,7 +141,7 @@ func (machine *server) regroup(short bool) string {
 	case machine.undecided():
 		return firstLook
 	case machine.onTrial():
-		return onTrial
+		return machine.ends("", short)
 	case short && settled:
 		return plug + machine.restart("")
 	case short:
@@ -161,7 +184,7 @@ func (machine *server) rest(name string, missing bool) bool {
 func (machine *server) restarts(own string) string {
 	switch {
 	case machine.onTrial():
-		return onTrial
+		return machine.ends(own, false)
 	case !machine.settled(false):
 		return unsettle
 	case own == "":
@@ -203,11 +226,10 @@ func (machine *server) undecided() bool {
 	})
 }
 
-func (machine *server) written(version string) bool {
+func (machine *server) written() (last, slots []string) {
 	if !machine.exists(roots) {
-		return false
+		return nil, nil
 	}
-	var last, slots []string
 	for _, root := range machine.children(roots) {
 		held, _ := machine.target(path.Join(roots, root.Name()))
 		if kind, name, _ := strings.Cut(root.Name(), "-"); kind == "newest" {
@@ -217,5 +239,5 @@ func (machine *server) written(version string) bool {
 		}
 	}
 
-	return slices.Equal(last, []string{version}) && slices.Contains(slots, version)
+	return last, slots
 }
