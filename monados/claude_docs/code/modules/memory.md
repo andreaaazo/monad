@@ -37,8 +37,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## A program that takes memory without end
 
-- `endsThrashing`, on @@WHERE@@ (ADR 0280), is `min_ttl_ms` of the multi-gen LRU: it keeps no page, but the kernel kills the largest
-  program once all it could throw away was used in the last second, not after a minute of files read again.
+- `endsThrashing`, on the servers (ADR 0280), is `min_ttl_ms` of the multi-gen LRU: it keeps no page, but the kernel kills the largest
+  program once all it could throw away was used in the last second.
 - systemd-tmpfiles writes it, silent when the file is missing: `test:host` reads it. A version without it leaves the value until the
   next start. `systemd-oomd`, which had nothing to watch, is off.
 
@@ -66,7 +66,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - No limit on the wait without a swap disk: set it from its first ten runs, twice the worst. Nor on data that do not
   shrink, whose writes move too much.
 - The p99 falls to 0.46 where the whole work takes 0.91: the sum of the waits, with a true clock, once a choice leans on it.
-- A leak still shuts the owner out for 31 to 50 s on a hard disk (ADR 0252 wants 20). No benchmark holds the gain.
+- A leak still shuts the owner out for 31 to 52 s on a hard disk (ADR 0252 wants 20). No benchmark holds the gain.
 - Untested: real hardware.
 - The shell timeout never fires in CI, but on a silent socket (trial).
 - Not proven: why the program at times takes 50 seconds to exit once killed.
