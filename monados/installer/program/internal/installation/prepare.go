@@ -48,7 +48,7 @@ var planExpression string
 var writeExpression string
 
 var errOtherText = errors.New("an answer has signs that Nix does not keep as they are, so the " +
-	"file stays as it was: run this again, and give another one for")
+	"file stays as it was: write another one, in the file or when you are asked, for")
 
 type plan struct {
 	Enter       map[string]string `json:"enter"`
@@ -255,10 +255,6 @@ func (todo *job) encodeAnswers(ctx context.Context, answers map[string]any) (str
 	return string(printed), todo.readBack(ctx, string(printed), encoded)
 }
 
-// readBack stops on a text that Nix would not read as the answers it was made of: it would take the
-// place of a file that a person may have written. It compares what they say, since Nix puts the
-// names
-// of a set in an order of its own.
 func (todo *job) readBack(ctx context.Context, text string, answers []byte) error {
 	var given, read map[string]any
 	if decodeErr := json.Unmarshal(answers, &given); decodeErr != nil {
@@ -274,7 +270,6 @@ func (todo *job) readBack(ctx context.Context, text string, answers []byte) erro
 	return nil
 }
 
-// unlike names the first answer that one of the two does not say as the other, or nothing.
 func unlike(place string, given, read any) string {
 	ours, areOurs := given.(map[string]any)
 	theirs, areTheirs := read.(map[string]any)

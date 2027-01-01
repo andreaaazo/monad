@@ -350,9 +350,6 @@ func TestPrepareCompletesAPersonWhoLacksSomething(t *testing.T) {
 	}
 }
 
-// The layout of a server is the one answer that Go writes in an order that is not that of the
-// names,
-// which Nix gives back in order.
 func TestTheAnswersOfEachKindOfHostReadBackTheSame(t *testing.T) {
 	t.Parallel()
 
@@ -416,7 +413,7 @@ func TestTheAnswerThatNixReadsOtherwiseIsNamed(t *testing.T) {
 		todo := &job{Installation: workstations(fake, human, paths)}
 		_, otherErr := todo.encodeAnswers(t.Context(), answers)
 		if !errors.Is(otherErr, errOtherText) ||
-			!strings.HasSuffix(otherErr.Error(), "another one for "+change[1]) {
+			!strings.HasSuffix(otherErr.Error(), " asked, for "+change[1]) {
 			t.Errorf("with %q, encodeAnswers() = %v, want %s named", change[0], otherErr, change[1])
 		}
 	}

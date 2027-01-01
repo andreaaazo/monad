@@ -290,7 +290,6 @@ func (fake *programs) record(run string) error {
 	return fake.stop.next(run)
 }
 
-// reread answers as Nix does, which puts the names of each set in order.
 func (fake *programs) reread() ([]byte, error) {
 	var read any
 	decodeErr := json.Unmarshal([]byte(cmp.Or(fake.rereads, fake.encoded)), &read)
