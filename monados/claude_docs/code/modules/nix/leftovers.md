@@ -39,7 +39,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | the version itself | no, and it exits 0: it walks the database alone (`verifyAllValidPaths`) | yes | yes |
 | the database | the same | yes, once the old one is moved away | yes, with the server off |
 
-An older version is given up: its generation by hand, its slot by the next update. Why: ADR 0275.
+An older version is given up: its generation by hand, its slot by the next update. Why: ADR 0277.
 
 ## Open points
 
