@@ -298,7 +298,7 @@ func (look *Look) whole(ctx context.Context, tips *history.Tips) ([]notice.Notic
 	if err != nil {
 		return nil, err
 	}
-	links, err := look.History.Left()
+	links, err := look.History.Left(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -376,9 +376,14 @@ func strange(err error) notice.Notice {
 		Kind: notice.Refused, Text: "Nothing leaves the folder. In it, " + err.Error(),
 	}
 	if link, isLink := errors.AsType[*history.LinkError](err); isLink {
+		does := "delete it: type in the folder: rm "
+		if link.Given {
+			does = "take back what was there: type in the folder: git restore --source=" +
+				history.Shared + " --staged --worktree "
+		}
 		said.Files = []string{link.File}
-		said.Text += ". Put the file that it names in its place, or delete it: type in the " +
-			"folder: rm " + notice.Typed(link.File)
+		said.Text += ". Put the file that it names in its place, or " + does +
+			notice.Typed(link.File)
 	}
 
 	return said

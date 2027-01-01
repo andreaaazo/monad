@@ -801,7 +801,7 @@ class HistoryTest(Keeping):
 
     def test_each_edit_that_waits_is_told(self) -> None:
         self.introduce_with_history(self.begin_history())
-        (self.folder / "hosts/web/result-man").symlink_to("/nix/store/gone")
+        (self.folder / "hosts/web/résult").symlink_to("/nix/store/gone")
         self.assertNotIn(WAITS, self.unasked())
         for change, told in (
             (lambda: self.replace_by_link("flake.lock"), "flake.lock. "),

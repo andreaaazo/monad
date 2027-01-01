@@ -36,23 +36,23 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    `held`.
 5. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`.
 6. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial, `fincore`): the comparison, by the key of a single
-   use, reads the stick, not the memory.
+   use, reads the stick.
 7. The name `machines-<day>-<change>.age`, with the day of the change, which a restore compares with a server's; with no history, the day of
    the copy alone. `sync` again.
-8. The copies whose change the history follows go. With no history, those of a day before are named, with their `rm`. Any other may be
+8. The copies whose change the history follows go. With no history, those of before are named, with their `rm`. Any other may be
    newer, of a PC not heard yet or lost: named, to be kept.
 9. The state goes in `copied`, in the folder.
 
 - A stop takes the draft away, and the copies of before stay. One that a pull left goes at the next.
 - Left out: `copied`, the `.git` file, and what a copy taken back left.
-- The programs are the pinned ones, but `findmnt`, `lsblk` and `flock`. `TAR_OPTIONS`, each `GIT_*` and the configuration of Git are not
+- The programs are pinned, but `findmnt`, `lsblk` and `flock`. `TAR_OPTIONS`, each `GIT_*` and the configuration of Git are not
   read.
 - A key is looked for anywhere in a line, `BEGIN AGE ENCRYPTED FILE` at its start alone: each `*.sops.json` holds it.
 
 ## The state
 
 - A hash of `hosts/`, `people/` and `flake.nix`, by `builtins.path`: the names of the three in the store.
-- Not of `flake.lock`, which each update moves: a warning that is always there is not read.
+- Not of `flake.lock`, which each update moves: a warning always there is not read.
 - The warning is on `nixosConfigurations` alone, and changes no `.drv` (test). With no `copied` it is silent: a server evaluates its own
   part, which has none, and so does a folder just taken back.
 
@@ -62,12 +62,13 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
   command of the guide that opens the copy: whole, a file already there wins, a wrong passphrase writes nothing. The day of a restore, to
   the next copy.
 - `test_folder.py`: the state, the warning that comes and goes, the app that starts.
-- A test that sends HUP or INT resets them in the child first: under `nohup` it hung.
+- Tests reset HUP and INT in the child first: under `nohup` they hung.
 
 ## Open points
 
-- No real stick tried, nor one that corrupts.
+- No real stick tried, nor a corrupt one.
 - By hand a second disk passes for one.
+- A link of a build inside `hosts/` or `people/` keeps the warning.
 - The guide takes the newest copy by its day, which may be of a PC that was behind.
-- On a stick with permissions only its user opens it, or `sudo`.
+- On a stick with permissions its user alone opens it, or `sudo`.
 - `nix run nixpkgs#age` is the age of that day.

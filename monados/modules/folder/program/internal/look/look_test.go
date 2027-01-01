@@ -573,6 +573,35 @@ func TestWhatABuildLeftStopsNothing(t *testing.T) {
 	story.quiet()
 }
 
+// TestALinkTakesNoFileFromTheOthers is a file that they have, and a folder, once a link into the
+// store stands in its place.
+func TestALinkTakesNoFileFromTheOthers(t *testing.T) {
+	t.Parallel()
+
+	const note = "notes/list"
+
+	story := begin(t)
+	story.device.Write(note, "one\n")
+	story.look()
+	story.quiet()
+	for _, place := range []string{note, "notes"} {
+		story.device.Delete(place)
+		story.device.Link("/nix/store/0-list", place)
+		back := "git restore --source=refs/monad/folder --staged --worktree " + place
+		for range 2 {
+			story.expect(notice.Refused, "Nothing leaves the folder. In it, "+place+": it is a "+
+				"link. Put the file that it names in its place, or take back what was there: "+
+				"type in the folder: "+back, place)
+		}
+		story.gives(note, "one\n")
+		story.device.Git(strings.Fields(back)[1:]...)
+		story.quiet()
+		if content := story.device.Read(note); content != "one\n" {
+			t.Fatalf("it holds %q again", content)
+		}
+	}
+}
+
 // TestABranchOfItsOwnerHoldsEverything is a trial for another machine, and an older state.
 func TestABranchOfItsOwnerHoldsEverything(t *testing.T) {
 	t.Parallel()

@@ -240,7 +240,7 @@ find_edit() {
   [[ -n ${change} ]] || return 0
 
   local listed
-  listed=$(GIT_INDEX_FILE=${exported}/index "${git}" ls-files --modified --others -- . \
+  listed=$(GIT_INDEX_FILE=${exported}/index "${git}" -c core.quotePath=false ls-files --modified --others -- . \
     ':(exclude,top)copied' ':(exclude,glob)**/.monad-folder-*' ":(exclude,top)${device}") \
     || die "${EX_NOINPUT}" 'this folder cannot be compared with its copy: git says why above'
   [[ -n ${listed} ]] || return 0

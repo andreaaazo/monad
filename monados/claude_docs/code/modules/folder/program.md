@@ -28,7 +28,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 1. On another branch than `folder`, an older state or amid a merge, it does nothing and says so.
 2. It gives back a `flake.lock` that a power cut left empty, and writes `devices/<host>.json` with its own key.
 3. A private key, a link or a clone inside: nothing leaves. The key comes first, or an object of Git would keep it.
-   A link into `/nix/store/`, as of a build, is left out and named: by its target, as Nix knows its own (`indirect-root-store.cc`).
+   A link into `/nix/store/`, as of a build, is left out and named, by target, as Nix does (`indirect-root-store.cc`); not in the place
+   of a file that the others have.
 4. The state of the folder is a tree of Git, by an index of its own. `copied` is left out, and a half file.
 5. The same as the last change given: nothing, but a word when this machine keeps another.
 6. Not the state that the look before saw: it may still be on its way.
@@ -40,8 +41,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 10. It signs what it judged: `Tips`, read before the files, is the old value of both names; a commit typed meanwhile waits.
 11. It takes what the other devices gave: `claude_docs/code/modules/folder/joining.md`.
 
-- A verdict is kept in `looked.json` by the name of the state, so a folder that waits costs no evaluation. Only an exit 1 of Nix is one: else
-  the next look asks again.
+- A verdict is kept in `looked.json` by the name of the state, so a folder that waits costs no evaluation. Only an exit 1 of Nix is one.
 - `--read-only`: 2.4 s for a machine, not 3.3, and 630 MiB (measured): one process each.
 
 ## The history
@@ -51,8 +51,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A commit by hand is made again with its words, author, date and parents, and a signature. After `git reset` or `--amend` it comes after the
   last change given: a history is only added to.
 - The index of the owner follows, held by its lock while the names move, or nothing moves: `git status` never lies.
-- `syncfs` on the folder comes before the names: else a power cut takes back the files, not the history, and a look then undoes the change
-  (VM test).
+- `syncfs` on the folder comes before the names: else a power cut takes back the files, not the history, and a look then undoes the change.
 - `info/attributes` turns off what a `.gitattributes` of the folder would change in a file, or the state judged is not the one it holds.
 - Each call names its whole configuration; `core.fsync=all`, for a power cut.
 - A cut leaves locks of Git, which would stop every later look: the first look after a start takes them away, by a mark in `/run`.
