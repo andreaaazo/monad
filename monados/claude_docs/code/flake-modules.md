@@ -46,7 +46,7 @@ of the flake, and hold no logic.
 - It gives `lib.inMemory.<person>` too (`claude_docs/code/installer/memory.md`), `lib.{copy,secrets}`, the apps `copy` and
   `secrets`, the packages `iso`, `iso-<host>` and `cloud`: its
   `flake.lock` pins them. Rejected: `--inputs-from`, no lock (trial).
-- `scripts/test_folder.py` starts a folder by `nix flake init` and reads it. The
+- `tests/test_template.py` starts a folder by `nix flake init` and reads it. The
   template has no `flake.lock`: a folder starts from the newest release, and Renovate skips it (its `nix/extract.ts`, 44.257.9).
 - Every directory of `hosts/` and `people/` is a host or a person, with no line here: discovery by
   folder is the point (principle 6). One of the two missing counts as empty, as in a new

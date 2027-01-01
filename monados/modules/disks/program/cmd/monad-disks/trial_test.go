@@ -45,23 +45,32 @@ const (
 	newLarge   = btrfs + "devices/dm-9"
 	mountE     = "systemctl start /boot/esp-4"
 	reload     = "systemctl daemon-reload"
-	partitions = "sgdisk --new=2 /disk/e"
+	partitions = divides + "--new=2 /disk/e"
+	settled    = "udevadm settle --timeout=120"
+	drawn      = divides + "--new=2 --partition-guid=1:e1 /disk/e"
+	drawnAgain = divides + "--clear --new=2 --partition-guid=1:e1 /disk/e"
+	divides    = "udevadm lock --timeout=120 --device=/disk/e sgdisk "
 	mark       = "\xfc\x4e\x2b\xa9\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00ours, all of it."
 	ours       = "6f757273-2c20-616c-6c20-6f662069742e"
 	leftOut    = "integrity-system-4 was left out of md_system, and may hold writes that it " +
 		"lacks: restart, and if it stays out monad-disks status says what to do\n"
-	readable   = "monad-disk-readable /disk/e"
-	readFast   = "monad-disk-readable /dev/dm-9"
-	readSystem = "monad-disk-readable /dev/dm-8"
-	relocated  = "Done, had to relocate 3 out of 5 chunks\n"
-	signatures = "wipefs --noheadings --output TYPE /disk/e"
-	stopE      = "systemctl stop /boot/esp-4 systemd-fsck@e.service"
-	spreadData = "btrfs balance start -d /persist/large"
-	asksTrial  = "read | /run/booted-system/sw/bin/monad-boot stays"
-	takeFast   = "mdadm /dev/md_fast --remove /dev/dm-9"
-	tryFast    = "sgdisk --pretend --new=2 --info=3 /disk/e"
-	trySystem  = "sgdisk --pretend --new=2 --info=2 /disk/e"
-	unreadLeg  = "/disk/e-part2, of md_system, cannot be read, and nothing was written to it: " +
+	readable    = "monad-disk-readable /disk/e"
+	readFast    = "monad-disk-readable /dev/dm-9"
+	readSystem  = "monad-disk-readable /dev/dm-8"
+	relocated   = "Done, had to relocate 3 out of 5 chunks\n"
+	signed1     = "wipefs --noheadings --output TYPE /disk/e-part1"
+	signed3     = "wipefs --noheadings --output TYPE /disk/e-part3"
+	random      = "proc/sys/kernel/random/uuid"
+	signatures  = "wipefs --noheadings --output TYPE /disk/e"
+	stopE       = "systemctl stop /boot/esp-4 systemd-fsck@e.service"
+	spreadData  = "btrfs balance start -d /persist/large"
+	asksTrial   = "read | /run/booted-system/sw/bin/monad-boot stays"
+	takeFast    = "mdadm /dev/md_fast --remove /dev/dm-9"
+	tryFast     = "sgdisk --pretend --new=2 --info=3 /disk/e"
+	trySystem   = "sgdisk --pretend --new=2 --info=2 /disk/e"
+	againFast   = "sgdisk --pretend --clear --new=2 --info=3 /disk/e"
+	againSystem = "sgdisk --pretend --clear --new=2 --info=2 /disk/e"
+	unreadLeg   = "/disk/e-part2, of md_system, cannot be read, and nothing was written to it: " +
 		"a step failed\n"
 	toFinish = "\nthis run has ended its copies, but the start partition of the new disk is " +
 		"not mounted: run sudo systemctl daemon-reload && sudo " + mountE + "\n" +
@@ -479,10 +488,11 @@ func printed(test *trial) map[string]string {
 		spreadData: relocated,
 		tryFast:    largest,
 		trySystem:  largest,
-		emptied:    relocated,
-		mirrored:   relocated,
-		advanced:   relocated,
-		listed:     chunks("Metadata", "Data", "System"),
+		againFast:  largest, againSystem: largest,
+		emptied:  relocated,
+		mirrored: relocated,
+		advanced: relocated,
+		listed:   chunks("Metadata", "Data", "System"),
 	}
 	maps.Copy(prints, test.prints)
 
@@ -497,6 +507,7 @@ func machine(t *testing.T, test *trial) string {
 		"dev/disk/by-partuuid/5d4b": "->../../sdf1",
 		"disk/e-part2":              "->../dev/sde2", "disk/e-part3": "->../dev/sde3",
 		"sys/class/block/sde/queue/logical_block_size": "4096",
+		random: "e1",
 	}
 	if test.layout == "" {
 		files[layout] = copied()

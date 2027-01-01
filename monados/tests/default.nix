@@ -101,6 +101,7 @@ let
     headless = ../modules/headless/tests.nix;
     health = ../modules/health/tests.nix;
     home = ../modules/home/tests.nix;
+    imports = ./imports.nix;
     inMemory = ../installer/memory/tests.nix;
     installer = ../installer/program/tests.nix;
     invented = ./invented.nix;
