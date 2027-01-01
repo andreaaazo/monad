@@ -136,7 +136,7 @@ func (todo *job) takeKeys(ctx context.Context) error {
 		return identityErr
 	}
 
-	if writeErr := todo.repository.WriteFile(name, public, publicFile); writeErr != nil {
+	if writeErr := todo.save(name, public); writeErr != nil {
 		return writeErr
 	}
 
@@ -169,7 +169,5 @@ func (todo *job) writeCarrier(ctx context.Context) error {
 		return folderErr
 	}
 
-	return todo.repository.WriteFile(
-		path.Join(devicesFolder, todo.host+".json"), append(content, '\n'), publicFile,
-	)
+	return todo.save(path.Join(devicesFolder, todo.host+".json"), append(content, '\n'))
 }

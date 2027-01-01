@@ -95,6 +95,7 @@ func TestCompleteOffersEachSetThatFitsOnceTheMostAlikeFirst(t *testing.T) {
 			sets: []Choice{with(home(), layoutField, "zz"), away()}, want: []string{awayLine},
 		},
 		"a zone gone":                 {sets: []Choice{with(home(), "timeZone", "Mars/Here")}},
+		"a zone that is a folder":     {sets: []Choice{with(home(), "timeZone", "America/Knox")}},
 		"neither a choice nor a text": {sets: []Choice{with(home(), powerField, "true")}},
 	} {
 		asked, offered := "other", trial.want
@@ -233,7 +234,7 @@ func choosing(t *testing.T, human *person, battery bool, sets ...Choice) *Interv
 	t.Helper()
 
 	folder := t.TempDir()
-	for _, name := range []string{"ch", "us", "UTC", "Europe/Zurich"} {
+	for _, name := range []string{"ch", "us", "UTC", "Europe/Zurich", "America/Knox/Here"} {
 		file := filepath.Join(folder, name)
 		if folderErr := os.MkdirAll(filepath.Dir(file), 0o700); folderErr != nil {
 			t.Fatal(folderErr)
