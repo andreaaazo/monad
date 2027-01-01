@@ -8,6 +8,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"context"
 	"errors"
 	"io"
@@ -49,7 +50,7 @@ const (
 	newest  = "bbbbbbbbbbbbbbbbbbbb"
 	wanted  = "Is it all as you want it? Type yes: "
 	orBack  = "Is it all as you want it? Type yes, or the numbers of those to have back as they " +
-		"were, as 1 3: "
+		"were, as 1 3-5: "
 	where  = `"address":"192.0.2.1","identity":"` + vaderKey + `"`
 	vader  = `[{` + where + `,"name":"vader","user":"alice","cloud":false}]`
 	enters = "\nNow the servers that may still let it in: vader.\nthe round of " + vader + "\n"
@@ -57,6 +58,31 @@ const (
 	which  = " held:\n  alice/lap\n  alice/second\n  bob/lap\nType the one that it held, or " +
 		"nothing for none: "
 )
+
+// standing stands for Nix: the lock that a network gives, a folder that does not evaluate but with the
+// lock of a thief, and a server that lets in each key of its files.
+const standing = `case "$*" in
+*attrNames*) echo '["desk"]' ;;
+*lib.secrets.plan) [ ! -e PLAN.slow ] || sleep 1; cat PLAN ;;
+run*) mv PLAN.next PLAN; [ ! -e PLAN.sealed ] || cp PLAN.sealed TREE/SECRET ;;
+*'flake update'*)
+	[ -e PLAN.lock ] || { echo 'error: unable to download' >&2; exit 1; }
+	for last; do :; done
+	cp PLAN.lock "${last#path:}/flake.lock" ;;
+*users.users*)
+	cd TREE
+	alice=$(cat people/alice/*.nix hosts/*/*.nix | grep -o 'ssh [A-Za-z]*' | sed 's/.*/"&"/')
+	monad=$(grep -o -h 'ssh-ed25519 [^"]*' devices/*.json | sed 's/.*/"&"/')
+	echo "{\"alice\":[$(echo "$alice" | paste -s -d ,)],\"monad-folder\":[$(echo "$monad" |
+		paste -s -d ,)]}" ;;
+*)
+	for last; do :; done
+	folder=${last#path:}
+	folder=${folder%%#*}
+	! grep -q -r BROKEN "$folder" || grep -q eeee "$folder/flake.lock" ||
+		{ echo 'error: why' >&2; exit 1; }
+	echo KEPT ;;
+esac`
 
 // departure is one put-out: a desk whose folder holds a PC, a stick, a server and two people.
 type departure struct {
@@ -282,21 +308,21 @@ func TestTheKeyStaysClosedUntilTheOwnerLooked(t *testing.T) {
 		alice:  `{"sshKeys":{"lap":"ssh lapA","second":"ssh secondB","thief":"ssh thiefT"}}`,
 	})
 	one.desk.Write("mine", "2\n")
-	question := "\nChanged in your folder since 2026-12-30, by whoever:\n   1  " + reader +
-		": opens secrets\n   2  " + alice + ": comes in\n   3  door.nix: may be installed\n" +
-		"   4  flake.nix: may be installed\n   5  mine: may be installed. Only this machine has " +
-		"it " +
-		"so\n   6  no tes : may be installed\nTo see how, type in another terminal, in " +
-		one.desk.Folder + ": git diff --text "
+	question := "\nChanged in your folder since 2026-12-30, by whoever:\n   1  flake.nix: whose " +
+		"code " +
+		"your machines run\n   2  " + reader + ": opens secrets\n   3  " + alice +
+		": comes in\n   4  door.nix: may be installed\n   5  mine: may be installed. Only this " +
+		"machine has it so\n   6  no tes : may be installed\nTo see how, type in another " +
+		"terminal, in " + one.desk.Folder + ": git diff --text "
 
 	one.reads(opened)
 	for number, words := range []string{
 		"yes\n2026-12-30\nno\n", "2026-12-30\n", "2026-12-30\n7\n", "2026-12-30\n0\n",
-		"2026-12-30\n1 x\n", "yes\n", "9999-12-30\nyes\n", "",
+		"2026-12-30\n1 x\n", "2026-12-30\n3-7\n", "2026-12-30\n3-2\n", "yes\n", "9999-12-30\nyes\n", "",
 	} {
 		printed, err := one.puts("lap", words)
 		if err == nil || err.Error() != stays || one.told("systemd-run --quiet --collect --wait "+
-			"--pty") != "" || number < 5 && (!strings.Contains(printed, day+looking+question) ||
+			"--pty") != "" || number < 7 && (!strings.Contains(printed, day+looking+question) ||
 			!strings.HasSuffix(printed, orBack)) {
 			t.Fatalf("the word %d says\n%s: %v\nand runs %s", number, printed, err, one.told(""))
 		}
@@ -306,7 +332,7 @@ func TestTheKeyStaysClosedUntilTheOwnerLooked(t *testing.T) {
 	}
 	printed, err := one.puts("lap", "2026-12-30\nno\n")
 	_, line, _ := strings.Cut(printed, one.desk.Folder+": git ")
-	line, _, _ = strings.Cut(line, "\n")
+	line, _, _ = strings.Cut(line, " | less -+R -U\n")
 	line = strings.Replace(line, "--text", "--name-only", 1)
 	shows := one.desk.Git(append([]string{"-c", "core.quotePath=false"},
 		strings.Fields(line)...)...)
@@ -326,6 +352,8 @@ func TestTheKeyStaysClosedUntilTheOwnerLooked(t *testing.T) {
 // typist is a person who types some lines, and something that happens before one of them.
 type typist struct {
 	first func()
+	// Says is what they type then, or yes.
+	says  string
 	lines []string
 }
 
@@ -338,7 +366,7 @@ func (types *typist) Read(into []byte) (int, error) {
 	types.lines = types.lines[1:]
 	if line == "" {
 		types.first()
-		line = yes
+		line = cmp.Or(types.says, yes)
 	}
 
 	return copy(into, line+"\n"), nil
@@ -807,20 +835,8 @@ func departs(t *testing.T, files map[string]string) *departure {
 			"[ ! -e " + leaves.plan + ".left ] || exit 1; exit ;; esac\n" +
 			"while [ \"${1#--}\" != \"$1\" ]; do shift; done\nexec \"$@\"",
 		"nix-instantiate": "for last; do :; done\nprintf '%s' \"$last\"",
-		nix: "case \"$*\" in *attrNames*) echo '[\"desk\"]' ;; *lib.secrets.plan) " +
-			"[ ! -e " + leaves.plan + ".slow ] || sleep 1; cat " + leaves.plan + " ;; run*) mv " +
-			leaves.plan + ".next " + leaves.plan + "; [ ! -e " + leaves.plan + ".sealed ] || cp " +
-			leaves.plan + ".sealed " + one.given.tree() + "/" + secret + " ;; *'flake update'*) " +
-			"[ -e " + leaves.plan + ".lock ] || { echo 'error: unable to download' >&2; exit 1; " +
-			"}; " +
-			"for last; do :; done; cp " + leaves.plan + ".lock \"${last#path:}/flake.lock\" ;; " +
-			"*users.users*) cd " + one.given.tree() + "; printf '[\"%s\"]' \"$(cat " +
-			"people/*/*.nix " +
-			"hosts/*/*.nix devices/*.json | tr '\"{}[]:,;=\\n' ' ')\" ;; *) for last; do :; " +
-			"done; " +
-			"folder=${last#path:}; folder=${folder%%#*}; ! grep -q -r BROKEN \"$folder\" || " +
-			"grep -q eeee \"$folder/flake.lock\" || { echo 'error: why' >&2; " +
-			"exit 1; }; echo " + one.given.Kept + " ;; esac",
+		nix: strings.NewReplacer("PLAN", leaves.plan, "TREE", one.given.tree(), "SECRET", secret,
+			"KEPT", one.given.Kept).Replace(standing),
 	} {
 		stand := trial.Stand(t, name, "../../internal/trial/testdata/stand",
 			"echo \"${0##*/} $*\" >>"+one.log+"\n"+story+"\n")
@@ -954,7 +970,9 @@ func robbed(t *testing.T, before, files map[string]string) (one *departure, then
 	t.Helper()
 
 	stolen := trial.New(t)
-	file, err := (&device.Device{Meets: lap, Person: "alice", Signs: stolen.Key}).Content()
+	file, err := (&device.Device{
+		Meets: lap, Opens: "age1pq1lap", Person: "alice", Signs: stolen.Key,
+	}).Content()
 	if err != nil {
 		t.Fatal(err)
 	}

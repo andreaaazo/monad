@@ -20,18 +20,31 @@ installed is one tree**, by its name in Git.
 | a day before the history | the same | each file |
 | never | the last shared change | each file that the device wrote |
 
-- From both sides, the tree and the folder of before, goes what went: the files of the device and its keys, by name and **by value**, the
-  names that a key had before the theft too.
-- The owner types yes, or **numbers**: those files come back as they were, without what went, and a new one goes. Each answer makes another tree.
-- The list is of trees, not of the disk: a name that a look leaves out is in it.
-- `flake.lock` is never in the list with a day: changed, or with no lock of before, it is made again on the lock of before, by `nix flake update
-  monad`. With no network, or when a machine cannot be made with the newest, it is the one of before; the screen gives commit and day. With
+- With a day it starts from the folder as it is, or what the owner mends by hand would not be in it until `nh os switch`, which builds as root
+  what nobody approved yet.
+- The list comes from Git, not from the disk: what decides most first, `flake.nix` at its top, twenty of each kind, then how many.
+- The owner types yes, or **numbers**, `1 3-500`: those files come back as they were, and a new one goes. Each answer makes another tree. What only
+  this machine had of them goes in `refs/monad/aside`.
+- `flake.lock` is never in the list with a day: changed, or with none of before, it is made again on the one of before, by `nix flake update
+  monad`. With no network, or when no machine can be made with the newest, it is the one of before; the screen gives commit and day. With
   neither, all stays closed.
 - Nix gets a home of its own for that: with no network it gives the newest that it heard before, and exits 0 (trial).
-- A yes counts when every machine evaluates, no other device holds a key that went, and no server would let one in: that is asked of the
-  evaluated `users.users` of each, whichever file says it.
-- Then the tree is signed and every device gets it. When the folder is another one by then, it is shown again.
-- The copy in `/var/cache/monad-folder/tree` is what the rest works on.
+- A yes counts when every machine evaluates, and no server lets in a key that went, or nobody of its own person: that is asked of its evaluated
+  `users.users`, whichever file says it.
+- Then the tree is signed and every device gets it. When the folder is another one by then, it is shown again, with whose change came.
+- The copy in `/var/cache/monad-folder/tree` is what the rest works on. One put-out or let-in at a time.
+
+## Whose a key is
+
+A thief may give a key of the device another name, and its name to a key of somebody else. An SSH key is its second word alone.
+
+| The device had it | Another name has it | Then |
+| --- | --- | --- |
+| before the day | now, or before too | it goes by each name, from what comes back too; the screen names them |
+| since the day | before it | it is of the other: only the name of the device goes |
+| since the day, or nobody knows since when | now | it stays, and the screen says so |
+
+- A file by which another device has one of the first row is refused: its number takes it back or away.
 
 ## The states
 
@@ -49,4 +62,4 @@ installed is one tree**, by its name in Git.
 
 - Typed again with no network, the lock goes back to the one of before, also when the first time took the newest: nothing says who wrote it.
 - The tree stays in the cache until the next start.
-- A key of SSH that had another name also before the day is not known as one of the device: its person is in the list all the same.
+- A secret that comes while the owner types their key is not in the tree: the next put-out asks for it.

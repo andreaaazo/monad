@@ -103,31 +103,22 @@ func (look *Look) Renews(ctx context.Context, state string, trusted []byte) (*Re
 		trusted = nil
 	}
 	newest, err := look.newest(ctx, state, trusted)
+	late := reason(err)
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
-	if old == nil && err != nil {
-		return &Renewed{Late: err.Error()}, nil
+	if old == nil && late != "" {
+		return &Renewed{Late: late}, nil
 	}
-	if old == nil {
-		return newest, nil
+	if old != nil && late == "" {
+		late, err = look.Refuses(ctx, newest.State)
 	}
-	late, err := look.why(ctx, newest, err)
-	if err != nil || late == "" {
+	if late == "" {
 		return newest, err
 	}
 	state, err = look.History.With(ctx, state, map[string][]byte{history.Lock: trusted})
 
 	return &Renewed{Late: late, Release: old, State: state}, err
-}
-
-// why is why the newest release is not taken, or nothing.
-func (look *Look) why(ctx context.Context, newest *Renewed, failed error) (string, error) {
-	if failed != nil {
-		return failed.Error(), nil
-	}
-
-	return look.Refuses(ctx, newest.State)
 }
 
 // Becomes makes the folder a state that its owner approved, and gives it to the others.
@@ -233,4 +224,13 @@ func (look *Look) Copy(ctx context.Context, state, into string) error {
 	}
 
 	return err
+}
+
+// reason is what an error says, or nothing for none.
+func reason(err error) string {
+	if err == nil {
+		return ""
+	}
+
+	return err.Error()
 }

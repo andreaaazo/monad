@@ -29,6 +29,7 @@ func TestALockThatSomeoneElseMayHaveWrittenCountsForNothing(t *testing.T) {
 	t.Parallel()
 
 	before, newest := trial.Lock("aaaa", 1), trial.Lock("bbbb", 2)
+	broken := trial.Lock("BROKEN", 2)
 	for name, story := range map[string]struct {
 		trusted, newest, on, lock, revision, late string
 		offline                                   bool
@@ -39,16 +40,21 @@ func TestALockThatSomeoneElseMayHaveWrittenCountsForNothing(t *testing.T) {
 			late: noLine,
 		},
 		"no machine": {
-			trusted: before, newest: trial.Lock("BROKEN", 2), on: before, lock: before,
+			trusted: before, newest: broken, on: before, lock: before,
 			revision: "aaaa", late: "bed does not evaluate: why",
 		},
 		"no input": {
-			trusted: before, newest: `{"nodes":{"root":{}},"root":"root"}`, on: before, lock: before,
+			trusted: before, newest: `{"nodes":{"root":{}},"root":"root"}`, on: before,
+			lock:     before,
 			revision: "aaaa", late: "flake.nix takes no input named monad",
 		},
-		"none before":               {newest: newest, lock: newest, revision: "bbbb"},
-		"one of no monadOS before":  {trusted: "{}", newest: newest, lock: newest, revision: "bbbb"},
-		"none before, no machine":   {newest: trial.Lock("BROKEN", 2), lock: trial.Lock("BROKEN", 2), revision: "BROKEN"},
+		"none before": {newest: newest, lock: newest, revision: "bbbb"},
+		"one of no monadOS before": {
+			trusted: "{}", newest: newest, lock: newest, revision: "bbbb",
+		},
+		"none before, no machine": {
+			newest: broken, lock: broken, revision: "BROKEN",
+		},
 		"none before, and no input": {late: "flake.nix takes no input named monad"},
 		"none before, no network":   {newest: newest, offline: true, late: noLine},
 	} {

@@ -177,7 +177,7 @@ func (state *state) loses(
 		maps.DeleteFunc(held, func(key string, public any) bool {
 			is, isText := public.(string)
 
-			return slices.Contains(names, name+"/"+key) || isText && slices.Contains(publics, is)
+			return slices.Contains(names, name+"/"+key) || isText && slices.Contains(publics, bare(is))
 		})
 		if len(held) == count {
 			return nil
@@ -333,15 +333,7 @@ func puts(ctx context.Context, given *settings) error {
 	word := &leaving{}
 
 	return given.hearing(ctx, word, func(state *state, _ bool) error {
-		keys, err := state.keys(ctx)
-		if err != nil {
-			return err
-		}
-		publics := make([]string, 0, len(word.Keys))
-		for _, name := range word.Keys {
-			publics = append(publics, keys[name])
-		}
-		files, err := state.lacks(ctx, word.Name, word.Keys, publics)
+		files, err := state.lacks(ctx, word.Name, word.Keys, nil)
 		if err != nil {
 			return err
 		}

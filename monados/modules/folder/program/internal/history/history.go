@@ -95,6 +95,8 @@ var (
 	ErrFile = errors.New("it is a link, or a folder with a Git history of its own")
 	// ErrLeft says that a state holds what no device gives.
 	ErrLeft = errors.New("no device gives a file of that name")
+	// ErrText says that a name is no text: no program could say which file it is.
+	ErrText = errors.New("its name is no text")
 	// ErrOther says that the folder has a history that is not this one.
 	ErrOther = errors.New("this folder already has a Git history of its own: move it away")
 )

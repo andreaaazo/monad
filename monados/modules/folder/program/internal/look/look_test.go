@@ -753,14 +753,14 @@ type machines struct {
 	meanwhile func()
 	folder    string
 	kept      string
-	asked     int
-	offline   bool
-	// Worse is a Nix for which only a file that says GOOD still evaluates.
-	worse bool
 	// Newest is the lock with the newest release, or none when no input takes it.
 	newest string
 	// On is the lock that it was asked to make newer.
-	on string
+	on      string
+	asked   int
+	offline bool
+	// Worse is a Nix for which only a file that says GOOD still evaluates.
+	worse bool
 }
 
 func (stand *machines) Keeps() (string, error) { return stand.kept, nil }

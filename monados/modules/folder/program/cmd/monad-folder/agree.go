@@ -49,7 +49,7 @@ func (one *exit) settles(ctx context.Context) error {
 		if err = one.shown(ctx, word); err != nil {
 			return one.stays(err)
 		}
-		isGiven, err = one.approves(ctx)
+		isGiven, err = one.approves(ctx, word)
 	}
 	one.Servers = one.seen.Servers
 
@@ -58,15 +58,23 @@ func (one *exit) settles(ctx context.Context) error {
 
 // approves makes the tree that the owner saw the folder of each device, unless the folder is not
 // the one that they saw any more.
-func (one *exit) approves(ctx context.Context) (isGiven bool, err error) {
+func (one *exit) approves(ctx context.Context, word *asking) (isGiven bool, err error) {
+	said := &answer{}
 	err = one.tells(context.WithoutCancel(ctx), approvesWord, &approval{
-		Ground: one.seen.Ground, Name: one.name, Tree: one.seen.Tree, Whole: one.since != "",
-	}, &isGiven)
-	if err == nil && !isGiven {
+		Ground: one.seen.Ground, Back: word.Back, Name: one.name, Tree: one.seen.Tree,
+		Whole: one.since != "",
+	}, said)
+	switch {
+	case err != nil || said.IsGiven:
+	case len(said.By) == 0:
 		err = one.prints("\nYour folder changed while you were reading: look again.\n")
+	default:
+		err = one.prints("\nYour folder changed while you were reading, by ",
+			strings.Join(said.By, ", "), ": look again. What may be in other hands goes out first: ",
+			"type no, then sudo monad-folder put-out <name>.\n")
 	}
 
-	return isGiven, err
+	return said.IsGiven, err
 }
 
 // day asks since when it may have been of someone else. It is zero for never.
@@ -88,7 +96,7 @@ func (one *exit) day(ctx context.Context) (time.Time, error) {
 // another one.
 func (one *exit) shown(ctx context.Context, word *asking) error {
 	err := one.offers(ctx, word)
-	for err == nil && len(one.seen.Changed) > 0 {
+	for err == nil && len(one.seen.Changed)+len(one.seen.Goes)+len(one.seen.Stays) > 0 {
 		typed, failed := one.asks(ctx, one.lists()...)
 		if failed != nil {
 			return failed
@@ -177,17 +185,12 @@ func (one *exit) same() []string {
 func (one *exit) lists() []string {
 	seen := one.seen
 	words := append(one.renewed(), one.heads()...)
-	for at, file := range one.ordered() {
-		words = append(words, fmt.Sprintf("%4d  ", at+1), notice.Shown(file), decides(file))
-		if slices.Contains(seen.Mine, file) {
-			words = append(words, ". Only this machine has it so")
-		}
-		words = append(words, "\n")
-	}
+	words = append(words, one.files()...)
 	if seen.WentBack {
 		words = append(words, "The clock of this machine was wrong once before that day, so more ",
 			"may be listed than changed since.\n")
 	}
+	words = append(words, one.keyed()...)
 	for _, server := range seen.Moved {
 		words = append(words, server.How, ". If that is not your work, have its file in devices/ ",
 			"back. Else it is left to you.\n")
@@ -200,14 +203,16 @@ func (one *exit) lists() []string {
 	}
 
 	return append(words, "To see how, type in another terminal, in ", one.given.Folder,
-		": git diff --text ", seen.Base[:shortest], " ", seen.Tree[:shortest],
+		": git diff --text ", seen.Base[:shortest], " ", seen.Tree[:shortest], look.Less,
 		"\nIs it all as you want it? Type yes, or the numbers of those to have back as they were, ",
-		"as 1 3: ")
+		"as 1 3-5: ")
 }
 
 // heads says what the list is of.
 func (one *exit) heads() []string {
 	switch {
+	case len(one.seen.Changed) == 0:
+		return []string{"\n"}
 	case one.since == "":
 		return []string{
 			"\n", one.name, " wrote these itself, and they stay. If one may be of someone else, ",
@@ -223,31 +228,85 @@ func (one *exit) heads() []string {
 	}
 }
 
-// ordered is each file of the list, at its number.
-func (one *exit) ordered() []string {
-	files := make([]string, 0, len(one.seen.Changed))
-	for _, does := range []string{opensThem, holdsThem, comesIn, isCode, isBuilt} {
-		for _, file := range one.seen.Changed {
-			if decides(file) == does {
-				files = append(files, file)
+// keyed names each key of SSH that the owner did not, and that the device had as well.
+func (one *exit) keyed() []string {
+	var words []string
+	if goes := one.seen.Goes; len(goes) > 0 {
+		words = append(words, "These go too, each the same SSH key as one of ", one.name, ": ",
+			strings.Join(goes, ", "), ". What else holds it enters no more.\n")
+	}
+	if stays := one.seen.Stays; len(stays) > 0 {
+		words = append(words, "These stay, each the same SSH key as one that ", one.name, " had: ",
+			strings.Join(stays, ", "), ". If one is none of yours, have its file back, or type no ",
+			"and take it out.\n")
+	}
+
+	return words
+}
+
+// files is each file of the list at its number. A thief may have written thousands: of each kind the
+// first ones are enough to ask.
+func (one *exit) files() []string {
+	const most = 20
+
+	words, at := []string(nil), 0
+	for _, does := range kinds() {
+		files := one.ofKind(does)
+		for place, file := range files {
+			if at++; place < most {
+				words = append(words, fmt.Sprintf("%4d  ", at), notice.Shown(file), does,
+					one.marks(file), "\n")
 			}
+		}
+		if len(files) > most {
+			words = append(words, fmt.Sprintf("      and %d more, up to %d%s\n",
+				len(files)-most, at, does))
 		}
 	}
 
-	return files
+	return words
+}
+
+// marks says more of a file of the list.
+func (one *exit) marks(file string) string {
+	said := ""
+	if slices.Contains(one.seen.Mine, file) {
+		said += ". Only this machine has it so"
+	}
+	if slices.Contains(one.seen.Holders, file) {
+		said += ". It holds a key that " + one.name + " had"
+	}
+
+	return said
+}
+
+// ofKind is each file of the list that does one thing.
+func (one *exit) ofKind(does string) []string {
+	return slices.DeleteFunc(slices.Clone([]string(one.seen.Changed)), func(file string) bool {
+		return decides(file) != does
+	})
 }
 
 // picks is the file of each number that the owner typed, or none when they typed anything else.
 func (one *exit) picks(typed string) []string {
-	files, picked := one.ordered(), []string(nil)
+	var files, picked []string
+	for _, does := range kinds() {
+		files = append(files, one.ofKind(does)...)
+	}
 	for word := range strings.FieldsFuncSeq(typed, func(letter rune) bool {
 		return letter == ' ' || letter == ','
 	}) {
-		at, err := strconv.Atoi(word)
-		if err != nil || one.seen.Base == "" || at < 1 || at > len(files) {
+		first, last, isRange := strings.Cut(word, "-")
+		if !isRange {
+			last = first
+		}
+		from, err := strconv.Atoi(first)
+		until, lastErr := strconv.Atoi(last)
+		if errors.Join(err, lastErr) != nil || one.seen.Base == "" || from < 1 || until < from ||
+			until > len(files) {
 			return nil
 		}
-		picked = append(picked, files[at-1])
+		picked = append(picked, files[from-1:until]...)
 	}
 
 	return picked
@@ -309,11 +368,16 @@ func (one *exit) unsure() []string {
 	return names
 }
 
+// kinds are what a file decides, what decides most first.
+func kinds() []string { return []string{isCode, opensThem, holdsThem, comesIn, isBuilt} }
+
 // decides is what a file of the folder decides, for who looks at what a thief may have written.
 func decides(file string) string {
 	isHost, isPerson := strings.HasPrefix(file, hosts), strings.HasPrefix(file, people)
 
 	switch {
+	case file == history.Lock, file == "flake.nix":
+		return isCode
 	case isHost && strings.HasSuffix(file, "/key.pub"),
 		isPerson && strings.HasSuffix(file, "/owner.pub"):
 		return opensThem
@@ -321,8 +385,6 @@ func decides(file string) string {
 		return holdsThem
 	case strings.HasPrefix(file, device.Folder), isPerson && strings.HasSuffix(file, person):
 		return comesIn
-	case file == history.Lock:
-		return isCode
 	default:
 		return isBuilt
 	}

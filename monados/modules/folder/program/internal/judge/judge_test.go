@@ -83,7 +83,9 @@ func TestMovesOneInputToItsNewest(t *testing.T) {
 		trial.Fill(t, root, map[string]string{name + "/flake.nix": "{\n  inputs = { " + inputs +
 			" };\n  outputs = _: { is = \"" + is + "\"; };\n}\n"})
 	}
-	input := func(name string) string { return name + ".url = \"path:" + root + "/" + name + "\"; " }
+	input := func(name string) string {
+		return name + ".url = \"path:" + root + "/" + name + "\"; "
+	}
 	hashes := func() map[string]string {
 		t.Helper()
 
@@ -180,8 +182,10 @@ func TestTellsWhoEntersAMachine(t *testing.T) {
   };
 }`})
 	keys, err := nix.Enters(t.Context(), folder, "vader")
-	want := []string{"ssh-ed25519 A", "ssh-ed25519 C\n", "restrict ssh-ed25519 B"}
-	if err != nil || !slices.Equal(keys, want) {
+	want := map[string][]string{
+		"alice": {"ssh-ed25519 A", "ssh-ed25519 C\n"}, "monad": {"restrict ssh-ed25519 B"},
+	}
+	if err != nil || !maps.EqualFunc(keys, want, slices.Equal) {
 		t.Fatalf("it lets in %q: %v", keys, err)
 	}
 	if _, err = nix.Enters(t.Context(), folder, "leia"); !errors.Is(err, judge.ErrMachine) {

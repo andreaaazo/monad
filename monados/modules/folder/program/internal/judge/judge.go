@@ -29,8 +29,8 @@ const (
 	whole  = "the folder"
 	system = ".config.system.build.toplevel.outPath"
 	users  = ".config.users.users"
-	enters = "users: builtins.concatMap (user: user.openssh.authorizedKeys.keys " +
-		"++ map builtins.readFile user.openssh.authorizedKeys.keyFiles) (builtins.attrValues users)"
+	enters = "builtins.mapAttrs (_: user: user.openssh.authorizedKeys.keys " +
+		"++ map builtins.readFile user.openssh.authorizedKeys.keyFiles)"
 )
 
 // Unlocked is why a folder whose inputs are not those of its lock does not evaluate.
@@ -53,8 +53,11 @@ type Judge struct {
 	Home string
 }
 
-// Enters is each public key of SSH that a machine of a folder lets in, whoever it lets in by it.
-func (judge *Judge) Enters(ctx context.Context, folder, machine string) ([]string, error) {
+// Enters is each public key of SSH that a machine of a folder lets in, by the account that it enters.
+func (judge *Judge) Enters(
+	ctx context.Context,
+	folder, machine string,
+) (map[string][]string, error) {
 	nix := judge.evaluates()
 	told, err := nix.Output(ctx, nil, inJSON, "path:"+folder+"#"+output+"."+machine+users,
 		apply, enters)
@@ -62,7 +65,7 @@ func (judge *Judge) Enters(ctx context.Context, folder, machine string) ([]strin
 		return nil, explain(machine, err)
 	}
 
-	var keys []string
+	keys := make(map[string][]string)
 	if err = json.Unmarshal(told, &keys); err != nil {
 		return nil, fmt.Errorf("who enters %s: %w", machine, err)
 	}

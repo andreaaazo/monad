@@ -19,6 +19,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
@@ -408,9 +409,8 @@ func (history *History) Leave(ctx context.Context) error {
 	return history.move(ctx, "delete "+arriving)
 }
 
-// Strange is the first thing of a state that no Here gives, and why: it is no plain file, or has a
-// name
-// that Here leaves out, so that no look would show it.
+// Strange is the first thing of a state that no device may give, and why: it is no plain file, or has
+// a name that Here leaves out, so that no look would show it, or one that is no text.
 func (history *History) Strange(ctx context.Context, state string) (file string, why, err error) {
 	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", state)
 	if err != nil {
@@ -423,6 +423,9 @@ func (history *History) Strange(ctx context.Context, state string) (file string,
 		}
 		if IsLeft(file) {
 			return file, ErrLeft, nil
+		}
+		if !utf8.ValidString(file) {
+			return strings.ToValidUTF8(file, "?"), ErrText, nil
 		}
 	}
 

@@ -26,8 +26,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 | Option | Secure | Essential | Resilient |
 | --- | --- | --- | --- |
-| Status quo: a list, Git by hand, the folder | each step reads it again | a lock to judge | yes |
-| One more check at each step | what was thought of | the same | yes |
+| Status quo | each step reads the folder again | a lock to judge | yes |
 | **One tree that the program makes** | one thing to get right | yes, or numbers | the same tree again |
 | The folder of before, whole | yes | no question | work is lost |
 
@@ -63,7 +62,6 @@ keeps another input as written there (trial); on the one of before, only the rel
 | --- | --- | --- |
 | The newest release reaches each server that day | one at a time, on trial | `update-remote` |
 | Nix calls an old answer the newest | a home of its own | Go test |
-| A yes to what nobody read | none | |
 
 ## Confirmation
 
@@ -71,7 +69,8 @@ keeps another input as written there (trial); on the one of before, only the rel
 
 ## Critique
 
-- PENDING: two critics read it next.
+- Two critics, 5 and 6 findings, 3 blocking, all taken. The strongest: a key went by what it was, so a thief could write the owner's own there.
+  Now the folder of before says whose it is.
 
 ## Consequences
 

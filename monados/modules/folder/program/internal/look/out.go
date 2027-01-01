@@ -83,6 +83,33 @@ func (look *Look) Went(ctx context.Context, name string) (string, error) {
 	return "", nil
 }
 
+// Givers is each other device that signed what came in since a change, by its name.
+func (look *Look) Givers(ctx context.Context, since, until string) ([]string, error) {
+	if since == "" || since == until {
+		return nil, nil
+	}
+	walk, err := look.History.Walk(ctx, until, "^"+since)
+	if err != nil {
+		return nil, err
+	}
+	changes := make([]string, 0, len(walk))
+	for _, line := range walk {
+		changes = append(changes, line[0])
+	}
+	signs, err := look.History.Signs(ctx, changes)
+	if err != nil {
+		return nil, err
+	}
+	now, then, err := look.keysOfBoth(ctx, until, since)
+	givers := make(map[string]bool)
+	for _, key := range signs {
+		givers[whose(key, now, then)] = true
+	}
+	delete(givers, look.Host)
+
+	return slices.Sorted(maps.Keys(givers)), err
+}
+
 // Versions is each one that the history holds of the file of a device: one that is stolen may say
 // of
 // itself what it was not.
@@ -110,16 +137,38 @@ func (look *Look) Versions(ctx context.Context, name string) ([][]byte, error) {
 // Touched is each file of a state that the changes of these keys wrote, also by the word of
 // another that quotes one.
 func (look *Look) Touched(ctx context.Context, state string, keys []string) ([]string, error) {
+	tips, err := look.History.Tips(ctx)
+	if err != nil || tips.Shared == "" || len(keys) == 0 {
+		return nil, err
+	}
+	walk, err := look.signed(ctx, tips.Shared, keys)
+	if err != nil {
+		return nil, err
+	}
+	written, _, err := look.History.Written(ctx, ":/", tips.Shared)
+	if err != nil {
+		return nil, err
+	}
+	touched := make(map[string]bool)
+	for _, line := range walk {
+		if err = look.own(ctx, line, written[line[0]], touched); err != nil {
+			return nil, err
+		}
+	}
+	files, err := look.History.Files(ctx, state)
+
+	return slices.DeleteFunc(files, func(file string) bool { return !touched[file] }), err
+}
+
+// signed is each change up to a last one that one of these keys signed, or that quotes one of them,
+// with its parents.
+func (look *Look) signed(ctx context.Context, last string, keys []string) ([][]string, error) {
 	names := make(map[string]bool)
 	for _, key := range keys {
 		names[rights.Fingerprint(key)] = true
 	}
 	delete(names, "")
-	tips, err := look.History.Tips(ctx)
-	if err != nil || tips.Shared == "" || len(names) == 0 {
-		return nil, err
-	}
-	walk, err := look.History.Walk(ctx, tips.Shared)
+	walk, err := look.History.Walk(ctx, last)
 	if err != nil {
 		return nil, err
 	}
@@ -131,22 +180,11 @@ func (look *Look) Touched(ctx context.Context, state string, keys []string) ([]s
 	if err != nil {
 		return nil, err
 	}
-	written, quotes, err := look.History.Written(ctx, ":/", tips.Shared)
-	if err != nil {
-		return nil, err
-	}
-	touched := make(map[string]bool)
-	for _, line := range walk {
-		if err == nil && (names[signs[line[0]]] || names[quotes[line[0]].Key]) {
-			err = look.own(ctx, line, written[line[0]], touched)
-		}
-	}
-	if err != nil {
-		return nil, err
-	}
-	files, err := look.History.Files(ctx, state)
+	_, quotes, err := look.History.Written(ctx, ":/", last)
 
-	return slices.DeleteFunc(files, func(file string) bool { return !touched[file] }), err
+	return slices.DeleteFunc(walk, func(line []string) bool {
+		return !names[signs[line[0]]] && !names[quotes[line[0]].Key]
+	}), err
 }
 
 // own adds the files that a change wrote: of a join, only the ones that none of its parents holds.

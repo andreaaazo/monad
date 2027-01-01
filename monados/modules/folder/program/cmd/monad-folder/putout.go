@@ -21,6 +21,7 @@ import (
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
 
 const (
@@ -57,7 +58,20 @@ func putOut(ctx context.Context, given *settings) error {
 }
 
 // expels goes on from where the last time stopped: what is done already is not asked.
-func (given *settings) expels(ctx context.Context, hears io.Reader, says io.Writer) error {
+func (given *settings) expels(
+	ctx context.Context,
+	hears io.Reader,
+	says io.Writer,
+) (err error) {
+	release, err := place.Alone(given.Enter.Held)
+	if errors.Is(err, place.ErrHeld) {
+		return errTwice
+	}
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, release()) }()
+
 	one := &exit{given: given, hears: hears, parting: &parting{}, says: says, seen: &offer{}}
 	if len(given.names) > 0 {
 		one.name = given.names[0]
@@ -73,7 +87,7 @@ func (given *settings) expels(ctx context.Context, hears io.Reader, says io.Writ
 	default:
 	}
 
-	err := one.out(ctx)
+	err = one.out(ctx)
 	if errors.Is(err, context.Canceled) {
 		return errStopped
 	}
@@ -316,9 +330,18 @@ func (one *exit) puts(ctx context.Context) error {
 	return one.given.starts(ctx)
 }
 
-// reseals gives each device the secrets that are closed by now: a stop takes back none of them.
+// reseals gives each device the secrets that are closed by now: a stop takes back none of them. One
+// that changed meanwhile, as by a new value, stays as it is.
 func (one *exit) reseals(ctx context.Context) error {
-	return one.tells(context.WithoutCancel(ctx), resealsWord, &leaving{Name: one.name}, new(bool))
+	var newer paths
+	err := one.tells(context.WithoutCancel(ctx), resealsWord,
+		&approval{Name: one.name, Tree: one.seen.Tree}, &newer)
+	if err != nil || len(newer) == 0 {
+		return err
+	}
+
+	return one.prints("\nThese changed meanwhile, and stay as they are now: ",
+		strings.Join(newer, ", "), ".\n")
 }
 
 // restarts waits until the servers started again, when someone else may have had the device: a
@@ -455,7 +478,7 @@ func (one *exit) syncsAll(ctx context.Context, open []reader) error {
 		return err
 	}
 	for _, owner := range ownersOf(open) {
-		if err := one.syncs(ctx, owner); err != nil {
+		if err = one.syncs(ctx, owner); err != nil {
 			return err
 		}
 	}
