@@ -4,13 +4,17 @@
 
 {
   imports = [
+    ./align.nix
+    ./confirm.nix
     ./guard.nix
     ./keys.nix
     ./loader.nix
-    ./menu.nix
+    ./login.nix
     ./options.nix
     ./restarts.nix
     ./server.nix
     ./splash.nix
+    ./switch.nix
+    ./unused.nix
   ];
 }

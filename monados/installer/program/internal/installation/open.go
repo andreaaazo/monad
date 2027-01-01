@@ -81,7 +81,7 @@ var (
 func (installation *Installation) Open(ctx context.Context) (err error) {
 	todo := &job{Installation: installation, action: openAction, state: openState}
 	defer func() {
-		err = errors.Join(err, todo.closeDisk(context.WithoutCancel(ctx)))
+		err = errors.Join(err, todo.closeDisk(ctx))
 	}()
 
 	return todo.follow(ctx, []step{

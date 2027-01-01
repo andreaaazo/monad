@@ -5,6 +5,7 @@
 {
   config,
   lib,
+  options,
   pkgs,
   ...
 }:
@@ -19,7 +20,22 @@ let
 
   types = lib.unique (map (fileSystem: fileSystem.fsType) onDisks);
 
+  ofEachDisk = lib.groupBy (fileSystem: toString fileSystem.device) (
+    lib.filter (fileSystem: fileSystem.fsType == "btrfs") onDisks
+  );
+
+  disks = lib.optionals (!options.monad.disks.server.isDefined) (
+    map (held: lib.head (lib.naturalSort (map (each: each.mountPoint) held))) (
+      lib.attrValues ofEachDisk
+    )
+  );
+
   after = 30;
+
+  tellsTheKernel = lib.any (
+    line:
+    builtins.match "[[:space:]]*rtcsync[[:space:]]*" (lib.toLower line) != null
+  ) (lib.splitString "\n" config.services.chrony.extraConfig);
 in
 {
   config = lib.mkIf config.monad.health.enable {
@@ -27,6 +43,10 @@ in
       {
         assertion = config.services.chrony.enable;
         message = "monad.health sends who reads that the clock is wrong to chronyc: enable monad.network.";
+      }
+      {
+        assertion = !config.services.chrony.enable || tellsTheKernel;
+        message = "monad.health asks the kernel whether the clock is right, and chronyd tells it only with rtcsync: add that line to services.chrony.extraConfig, and set services.chrony.enableRTCTrimming = false.";
       }
     ];
 
@@ -50,7 +70,8 @@ in
               "8"
               (lib.getExe greeting)
               (lib.concatStringsSep "," types)
-            ];
+            ]
+            ++ disks;
           };
           monad-health-silent = {
             order = order + 1;

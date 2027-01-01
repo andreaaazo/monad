@@ -15,10 +15,10 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/data"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
 )
 
@@ -29,6 +29,7 @@ const (
 	readersWord = "readers"
 
 	hosts   = "hosts/"
+	inJSON  = ".json"
 	machine = "/host.nix"
 	people  = "people/"
 	person  = "/person.nix"
@@ -42,39 +43,49 @@ type parting struct {
 	Devices map[string]string `json:"devices"`
 	// Servers is each server that stays, by its name.
 	Servers map[string]*server `json:"servers"`
-	// Came are the servers that this machine did not know before the day that was asked. The others
-	// are as they were then.
-	Came []string `json:"came"`
-	// Lost are the ones of then that are no more servers in the folder.
-	Lost []string `json:"lost"`
 	// Host is this machine.
 	Host string `json:"host"`
 	// Change is the one by which the device went out already, or none.
 	Change string `json:"change"`
+	// Wrong is why a file of data does not read, or nothing: who has the device may have written
+	// it.
+	Wrong string `json:"wrong"`
 	// Files are the ones of the device that are still there.
 	Files []string `json:"files"`
 	// Keys are the ones of every person.
 	Keys []string `json:"keys"`
 	// Went are the keys that are no more since that change.
 	Went []string `json:"went"`
-	// Before is the folder before the day that was asked, or none that this machine knows.
-	Before string `json:"before"`
-	// Changed are the files that are no more as they were then, but by the change of the exit.
-	Changed []string `json:"changed"`
-	// WentBack says that the clock of this machine did, before that day.
-	WentBack bool `json:"wentBack"`
 	// Begun says whether the folder has a history.
 	Begun bool `json:"begun"`
 	// Wrote says whether the device could ever sign changes: each server gave it a door for them.
 	Wrote bool `json:"wrote"`
+	// Alone says that the device is out here alone: nothing can be made of the folder since, so
+	// the others did not take that.
+	Alone bool `json:"alone"`
 }
 
 // leaving is the word of the owner: a device, and the keys of SSH that go with it.
 type leaving struct {
 	Name string   `json:"name"`
 	Keys []string `json:"keys"`
-	// Since is when someone else may have had it, in seconds, or none to ask nothing of then.
-	Since int64 `json:"since"`
+}
+
+// going is that word as the folder gets it.
+type going struct {
+	leaving
+
+	// Anyway says that the device goes whatever the folder makes without it.
+	Anyway bool `json:"anyway"`
+}
+
+// left is what became of that word: the change by which the device is out, or why the folder
+// makes nothing without it.
+type left struct {
+	Change string `json:"change"`
+	Wrong  string `json:"wrong"`
+	// Later says that Nix could not say, as with no network.
+	Later bool `json:"later"`
 }
 
 // reader is a file of secrets that a key of no reader still opens.
@@ -91,7 +102,9 @@ type state struct {
 	*look.Look
 
 	nix *data.Nix
-	of  string
+	// Read is what the data of each state say: a put-out asks the same ones again and again.
+	read map[string]*data.Said
+	of   string
 }
 
 // each gives a program every file with that place and end, by what stands between the two.
@@ -122,6 +135,22 @@ func (state *state) each(
 	return nil
 }
 
+// enterable is who enters the machines, which ones, and what does not read of that.
+func (state *state) enterable(ctx context.Context, but string, found *parting) error {
+	keys, err := state.keys(ctx)
+	if err != nil {
+		return err
+	}
+	found.Keys = slices.Sorted(maps.Keys(keys))
+	found.Servers, err = state.servers(ctx, but)
+	if err != nil {
+		return err
+	}
+	found.Wrong, err = state.unread(ctx)
+
+	return err
+}
+
 // goes is each file of a device: its own, and those of its machine.
 func (state *state) goes(ctx context.Context, name string) ([]string, error) {
 	files, err := state.History.Files(ctx, state.of)
@@ -131,50 +160,69 @@ func (state *state) goes(ctx context.Context, name string) ([]string, error) {
 	}), err
 }
 
-// keys is each key of SSH.
-func (state *state) keys(ctx context.Context) ([]string, error) {
-	var keys []string
-
-	err := state.each(ctx, people, person, func(name string, content []byte) error {
-		var says struct {
-			Keys map[string]string `json:"sshKeys"`
+// keys is each key of SSH, by its name.
+func (state *state) keys(ctx context.Context) (map[string]string, error) {
+	said, err := state.says(ctx)
+	if err != nil {
+		return nil, err
+	}
+	keys := make(map[string]string)
+	for name, person := range said.People {
+		for key, public := range person.Keys {
+			keys[name+"/"+key] = public
 		}
-		err := state.nix.Read(ctx, content, &says)
-		for _, key := range slices.Sorted(maps.Keys(says.Keys)) {
-			keys = append(keys, name+"/"+key)
-		}
+	}
 
-		return err
-	})
-
-	return keys, err
+	return keys, nil
 }
 
-// loses is the file of each person who has one of the keys, written again without it.
-func (state *state) loses(ctx context.Context, keys []string) (map[string][]byte, error) {
-	files := make(map[string][]byte)
-
-	err := state.each(ctx, people, person, func(name string, content []byte) error {
-		if !slices.ContainsFunc(keys, func(key string) bool { return owner(key) == name }) {
-			return nil
-		}
-		says, held := make(map[string]any), make(map[string]any)
-		if err := state.nix.Read(ctx, content, &says); err != nil {
-			return err
-		}
-		if all, isSet := says[sshKeys].(map[string]any); isSet {
-			held = all
-		}
-		maps.DeleteFunc(held, func(key string, _ any) bool {
-			return slices.Contains(keys, name+"/"+key)
-		})
-		written, err := state.nix.Write(ctx, says)
-		files[people+name+person] = written
-
-		return err
-	})
+// lacks is what changes in a state once a device is out of it with its keys: its files go, and the
+// person of each key gets another one.
+func (state *state) lacks(
+	ctx context.Context,
+	name string,
+	keys, publics []string,
+) (map[string][]byte, error) {
+	files, err := state.loses(ctx, keys, publics)
+	if err != nil {
+		return nil, err
+	}
+	gone, err := state.goes(ctx, name)
+	for _, file := range gone {
+		files[file] = nil
+	}
 
 	return files, err
+}
+
+// loses is the file of each person who has one of the keys, written again without it. One is known
+// by its name and by what it is: under another name it would still let in who holds it.
+func (state *state) loses(
+	ctx context.Context,
+	names, publics []string,
+) (map[string][]byte, error) {
+	said, err := state.says(ctx)
+	if err != nil {
+		return nil, err
+	}
+	files := make(map[string][]byte)
+	for name, one := range said.People {
+		left := maps.Clone(one.Keys)
+		maps.DeleteFunc(left, func(key, public string) bool {
+			return slices.Contains(names, name+"/"+key) || slices.Contains(publics, bare(public))
+		})
+		if len(left) == len(one.Keys) {
+			continue
+		}
+		whole := maps.Clone(one.Whole)
+		whole[sshKeys] = left
+		files[people+name+person], err = state.nix.Write(ctx, whole)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	return files, nil
 }
 
 // machines adds each machine that has no file of its own in devices/, as one installed before
@@ -192,7 +240,7 @@ func (state *state) machines(ctx context.Context, goes string, found *parting) e
 // parts is what the folder says of a device that goes out.
 func (state *state) parts(ctx context.Context, name string) (*parting, error) {
 	found := &parting{Devices: make(map[string]string), Host: state.Host}
-	err := state.each(ctx, device.Folder, ".json", func(name string, content []byte) error {
+	err := state.each(ctx, device.Folder, inJSON, func(name string, content []byte) error {
 		found.Devices[name] = device.Kind(content)
 
 		return nil
@@ -201,10 +249,7 @@ func (state *state) parts(ctx context.Context, name string) (*parting, error) {
 		found.Files, err = state.goes(ctx, name)
 	}
 	if err == nil {
-		found.Keys, err = state.keys(ctx)
-	}
-	if err == nil {
-		found.Servers, err = state.servers(ctx, name)
+		err = state.enterable(ctx, name, found)
 	}
 	found.Wrote = found.Devices[name] == device.Writes
 	if err == nil && found.Devices[name] == "" {
@@ -214,7 +259,10 @@ func (state *state) parts(ctx context.Context, name string) (*parting, error) {
 		err = state.machines(ctx, name, found)
 	}
 	if err == nil && !found.Wrote {
-		found.Wrote, err = state.Wrote(ctx, name)
+		said, saidErr := state.Versions(ctx, name)
+		found.Wrote, err = slices.ContainsFunc(said, func(content []byte) bool {
+			return device.Kind(content) == device.Writes
+		}), saidErr
 	}
 
 	return found, err
@@ -229,74 +277,88 @@ func (state *state) past(ctx context.Context, name string, found *parting) error
 	before := *state
 	before.of = change + "~1"
 	found.Change = change
-	found.Went, err = before.keys(ctx)
-	found.Went = slices.DeleteFunc(found.Went, func(key string) bool {
+	keys, err := before.keys(ctx)
+	if err != nil {
+		return err
+	}
+	found.Went = slices.DeleteFunc(slices.Sorted(maps.Keys(keys)), func(key string) bool {
 		return slices.Contains(found.Keys, key)
 	})
+	stays, err := state.Refuses(ctx, state.of)
+	found.Alone = stays != nil && stays.IsWrong
 
 	return err
 }
 
+// says is what the files of data of the state say.
+func (state *state) says(ctx context.Context) (said *data.Said, err error) {
+	known := state.read[state.of]
+	if known != nil {
+		return known, nil
+	}
+	copied, err := os.MkdirTemp("", "reads-")
+	if err != nil {
+		return nil, err
+	}
+	defer func() { err = errors.Join(err, os.RemoveAll(copied)) }()
+
+	err = state.History.Export(ctx, state.of, copied)
+	if err != nil {
+		return nil, err
+	}
+	said, err = state.nix.Read(ctx, copied)
+	if err == nil {
+		state.read[state.of] = said
+	}
+
+	return said, err
+}
+
 // servers is each server but one. A file that does not read gives no address.
 func (state *state) servers(ctx context.Context, but string) (map[string]*server, error) {
+	said, err := state.says(ctx)
+	if err != nil {
+		return nil, err
+	}
 	servers := make(map[string]*server)
-
-	err := state.each(ctx, hosts, machine, func(name string, content []byte) error {
-		var says struct {
-			Role map[string]any `json:"role"`
-			User string         `json:"user"`
+	for name, host := range said.Hosts {
+		if host.Role["workstation"] != nil || name == but {
+			continue
 		}
-		err := state.nix.Read(ctx, content, &says)
-		if says.Role["workstation"] != nil || name == but {
-			return err
+		file, readErr := state.History.Content(ctx, state.of, device.Place(name))
+		if readErr != nil {
+			return nil, readErr
 		}
-		file, fileErr := state.History.Content(ctx, state.of, device.Place(name))
 		found := &server{}
 		if json.Unmarshal(file, found) != nil {
 			found = &server{}
 		}
-		found.Name, found.User, found.Cloud = name, says.User, says.Role["cloud"] != nil
+		found.Name, found.User, found.Cloud = name, host.User, host.Role["cloud"] != nil
 		servers[name] = found
+	}
 
-		return errors.Join(err, fileErr)
-	})
-
-	return servers, err
+	return servers, nil
 }
 
-// then takes the servers as they were before the day that was asked.
-func (state *state) then(ctx context.Context, but string, found *parting) error {
-	then, before := make(map[string]*server), *state
-	if before.of = found.Before; before.of != "" {
-		var err error
-		if then, err = before.servers(ctx, but); err != nil {
-			return err
-		}
+// unread is why a file of data of the state does not read, or nothing.
+func (state *state) unread(ctx context.Context) (string, error) {
+	said, err := state.says(ctx)
+	if err != nil {
+		return "", err
 	}
-	for name := range found.Servers {
-		if then[name] == nil {
-			found.Came = append(found.Came, name)
-		}
+	for _, file := range slices.Sorted(maps.Keys(said.Unread)) {
+		return judge.Unread(file, said.Unread[file]).Error(), nil
 	}
-	for name := range then {
-		if found.Servers[name] == nil {
-			found.Lost = append(found.Lost, name)
-			delete(then, name)
-		}
-	}
-	slices.Sort(found.Came)
-	slices.Sort(found.Lost)
-	found.Servers = then
 
-	return nil
+	return "", nil
 }
 
 // hearing reads what root says, and does it in the state that a device goes out of.
 func (given *settings) hearing(
 	ctx context.Context,
-	does func(state *state, begun bool, word *leaving) error,
+	word any,
+	does func(state *state, begun bool) error,
 ) error {
-	word := &leaving{}
 	if err := json.NewDecoder(os.Stdin).Decode(word); err != nil {
 		return err
 	}
@@ -307,31 +369,30 @@ func (given *settings) hearing(
 			return err
 		}
 
-		return does(&state{Look: one, nix: given.nix(), of: held}, begun, word)
+		return does(&state{
+			Look: one, nix: given.nix(), of: held, read: make(map[string]*data.Said),
+		}, begun)
 	})
 }
 
-func (given *settings) nix() *data.Nix { return &data.Nix{Home: given.Cache, Lib: given.Lib} }
+// tree is where the state that the owner approved is: the secrets and the servers work on that, and
+// not on what the folder holds by then.
+func (given *settings) tree() string { return filepath.Join(given.Cache, "tree") }
+
+func (given *settings) nix() *data.Nix {
+	return &data.Nix{Home: given.Cache, Lib: given.Lib, Wait: reading}
+}
 
 // leaves says what goes with a device.
 func leaves(ctx context.Context, given *settings) error {
-	return given.hearing(ctx, func(state *state, begun bool, word *leaving) error {
+	word := &leaving{}
+
+	return given.hearing(ctx, word, func(state *state, begun bool) error {
 		found, err := state.parts(ctx, word.Name)
 		if err != nil {
 			return err
 		}
 		found.Begun = begun
-		if begun && word.Since != 0 {
-			past, pastErr := state.Since(ctx, time.Unix(word.Since, 0), word.Name)
-			if pastErr != nil {
-				return pastErr
-			}
-			found.Before, found.Changed, found.WentBack = past.State, past.Files, past.IsWrong
-			err = state.then(ctx, word.Name, found)
-		}
-		if err != nil {
-			return err
-		}
 
 		return json.NewEncoder(os.Stdout).Encode(found)
 	})
@@ -344,31 +405,33 @@ func owner(key string) string {
 
 // puts is the word by which a device goes out: it says by which change.
 func puts(ctx context.Context, given *settings) error {
-	return given.hearing(ctx, func(state *state, _ bool, word *leaving) error {
-		files, err := state.loses(ctx, word.Keys)
+	word := &going{}
+
+	return given.hearing(ctx, word, func(state *state, _ bool) error {
+		files, err := state.lacks(ctx, word.Name, word.Keys, nil)
 		if err != nil {
 			return err
 		}
-		goes, err := state.goes(ctx, word.Name)
-		if err != nil {
-			return err
+		found := &left{}
+		found.Change, err = state.PutsOut(ctx, &look.Parting{
+			Anyway: word.Anyway, Files: files, Name: word.Name,
+		})
+		stays, isStay := errors.AsType[*look.StayError](err)
+		if isStay && (stays.IsWrong || stays.IsLater) {
+			found.Later, found.Wrong, err = stays.IsLater, stays.Why, nil
 		}
-		for _, file := range goes {
-			files[file] = nil
-		}
-		change, err := state.PutsOut(ctx, word.Name, files)
 		if err != nil {
 			return err
 		}
 
-		return json.NewEncoder(os.Stdout).Encode(change)
+		return json.NewEncoder(os.Stdout).Encode(found)
 	})
 }
 
 // readers says which secrets of the folder a key of no reader still opens.
 func readers(ctx context.Context, given *settings) error {
 	return given.holding(ctx, func(*look.Look) error {
-		unread, err := given.nix().Unread(ctx, given.Folder)
+		unread, err := given.nix().Unread(ctx, given.tree())
 		if err != nil {
 			return fmt.Errorf("the folder does not say who reads its secrets: %w", err)
 		}
@@ -377,7 +440,7 @@ func readers(ctx context.Context, given *settings) error {
 			if len(unread[file].Remove) == 0 {
 				continue
 			}
-			values, valuesErr := valuesOf(filepath.Join(given.Folder, file))
+			values, valuesErr := valuesOf(filepath.Join(given.tree(), file))
 			if valuesErr != nil {
 				return valuesErr
 			}

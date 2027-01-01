@@ -10,25 +10,32 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"path"
 	"slices"
 	"strings"
 )
 
 const (
-	lockedFiles = "locked files"
-	partOfBtrfs = "btrfs"
-	partOfPool  = "zfs_member"
-	partOfRAID  = "linux_raid_member"
-	titleFormat = " %q"
-	volumeOfLVM = "LVM2_member"
+	dynamicDisk    = "dynamic disk of Windows"
+	lockedFiles    = "locked files"
+	partOfBcache   = "bcache"
+	partOfBcachefs = "bcachefs"
+	partOfBtrfs    = "btrfs"
+	partOfPool     = "zfs_member"
+	partOfRAID     = "linux_raid_member"
+	partOfStratis  = "stratis"
+	partOfVMFS     = "VMFS_volume_member"
+	storageSpaces  = "Storage Spaces of Windows"
+	titleFormat    = " %q"
+	typeOfDynamic  = "0x42"
+	volumeOfLVM    = "LVM2_member"
 )
 
-// Member is a part of a set of disks, as a RAID: its device, its format, its set, which the other
-// parts name too, and the name that a person gave the set.
+// Member is a part of a set of disks, as a RAID: its device, its format, its own number, its set,
+// which the other parts name too, and the name that a person gave the set.
 type Member struct {
 	Device string
 	Format string
+	Part   string
 	Set    string
 	Title  string
 }
@@ -47,13 +54,14 @@ type volume struct {
 	Group   string `json:"vg_uuid"`      //nolint:tagliatelle // LVM names it so.
 	InUse   string `json:"pv_in_use"`    //nolint:tagliatelle // LVM names it so.
 	Missing string `json:"pv_missing"`   //nolint:tagliatelle // LVM names it so.
-	Name    string `json:"pv_name"`      //nolint:tagliatelle // LVM names it so.
 	Part    string `json:"pv_uuid"`      //nolint:tagliatelle // LVM names it so.
 	Title   string `json:"vg_name"`      //nolint:tagliatelle // LVM names it so.
 }
 
 var errNoGroup = errors.New("pvs says nothing of")
 
+// groupsOf finds the group of each volume by the number of the volume: LVM names one of two whole
+// copies alone, and both have it.
 func groupsOf(
 	ctx context.Context, programs Reader, listed []*device,
 ) (map[string]volume, error) {
@@ -62,7 +70,7 @@ func groupsOf(
 		return groups, nil
 	}
 
-	told, askErr := askPVS(ctx, programs, "pv_name,vg_uuid,vg_name,pv_in_use")
+	told, askErr := askPVS(ctx, programs, "pv_uuid,vg_uuid,vg_name,pv_in_use")
 	if askErr != nil {
 		return nil, askErr
 	}
@@ -72,18 +80,20 @@ func groupsOf(
 		if listed.Group == "" {
 			listed.Title = ""
 		}
-		groups[path.Base(listed.Name)] = listed
+		groups[listed.Part] = listed
 	}
 
 	return groups, nil
 }
 
+// askPVS asks for the volumes of a virtual machine too, which are inside a logical one. A shell
+// leaves each word as it is: the PC asks a server through one.
 func askPVS(
 	ctx context.Context, programs Reader, asked ...string,
 ) ([]volume, error) {
-	printed, runErr := programs.Read(
-		ctx, "", "pvs", append([]string{"--reportformat", "json", "--options"}, asked...)...,
-	)
+	printed, runErr := programs.Read(ctx, "", "pvs", append([]string{
+		"--config", "devices/scan_lvs=1", "--reportformat", "json", "--options",
+	}, asked...)...)
 	if runErr != nil {
 		return nil, fmt.Errorf("ask pvs: %w", runErr)
 	}
@@ -105,10 +115,48 @@ func hasVolume(candidate *device) bool {
 		slices.ContainsFunc(candidate.Children, hasVolume)
 }
 
+// askTypes asks the table of a disk for the type of the partitions that Linux gives none: of a
+// dynamic disk it takes them from the database of Windows, and it cuts one that the disk has no
+// room for. Where the table does not read, each that nothing else tells may be of Windows: a disk
+// that stays stops nothing.
+func askTypes(ctx context.Context, programs Reader, listed []*device) {
+	for _, candidate := range listed {
+		untyped := slices.DeleteFunc(slices.Clone(candidate.Children), isTyped)
+		if len(untyped) == 0 {
+			continue
+		}
+		printed, runErr := programs.Read(
+			ctx, "", "partx", "--show", "--noheadings", columnsFlag, "TYPE",
+			devices+candidate.Name,
+		)
+		kind := typeOfDynamic
+		isDynamic := slices.Contains(strings.Fields(string(printed)), kind)
+		for _, child := range untyped {
+			if isDynamic || runErr != nil && isUntold(child) {
+				child.Kind = &kind
+			}
+		}
+	}
+}
+
+// formatOf tells the disks that Windows joins by the type of their partitions, as nothing else here
+// knows them.
+func formatOf(candidate *device) string {
+	switch textOf(candidate.Kind) {
+	case typeOfDynamic,
+		"5808c8aa-7e8f-42e0-85d2-e1e90434cfb3", "af9b60a0-1431-4f62-bc68-3311714a69ad":
+		return dynamicDisk
+	case "e75caf8f-f680-4cee-afa3-b001e56efc2d":
+		return storageSpaces
+	default:
+		return textOf(candidate.Format)
+	}
+}
+
 func heldBy(candidate *device) []string {
 	var held []string
-	format := textOf(candidate.Format)
-	if format == "crypto_LUKS" || format == "DM_integrity" {
+	format := formatOf(candidate)
+	if isLocked(format) {
 		format = lockedFiles
 	}
 	if format != "" {
@@ -124,13 +172,71 @@ func heldBy(candidate *device) []string {
 	return held
 }
 
+// builtOn tells every device that Linux shows on this one. One that it shows on two disks holds
+// the files of both, whatever joined them.
+func builtOn(candidate *device) []string {
+	var built []string
+	for _, child := range candidate.Children {
+		built = append(append(built, child.Path), builtOn(child)...)
+	}
+
+	return built
+}
+
+// isTyped says that nothing is to ask of a device: it has a type, or is no partition of a table of
+// BIOS.
+func isTyped(candidate *device) bool {
+	return candidate.Type != "part" || textOf(candidate.Table) != "dos" ||
+		textOf(candidate.Kind) != ""
+}
+
+// isUntold says that the format of a device tells no set, nor that it may hide one.
+func isUntold(candidate *device) bool {
+	format := textOf(candidate.Format)
+
+	return kindOfSet(format) == "" && !isLocked(format)
+}
+
+func isLocked(format string) bool { return format == "crypto_LUKS" || format == "DM_integrity" }
+
+// kindOfSet is the name that a person knows of a format that spreads its files over disks, and
+// empty for any other format.
+func kindOfSet(format string) string {
+	switch format {
+	case dynamicDisk, partOfBcache, partOfBcachefs, partOfBtrfs, partOfStratis, storageSpaces:
+		return format
+	case partOfPool:
+		return "ZFS"
+	case partOfVMFS:
+		return "VMFS"
+	case volumeOfLVM:
+		return "LVM"
+	default:
+	}
+	if strings.HasSuffix(format, "_raid_member") {
+		return "RAID"
+	}
+
+	return ""
+}
+
+// numberOf is what every part of a set says of it, and no other set does. Each disk of bcache, of
+// Stratis and of Windows says none here, and may be of one set with any other of its kind.
+func numberOf(candidate *device) string {
+	switch formatOf(candidate) {
+	case dynamicDisk, partOfBcache, partOfStratis, storageSpaces:
+		return ""
+	default:
+		return textOf(candidate.Set)
+	}
+}
+
 func membersOf(candidate *device, groups map[string]volume) ([]Member, error) {
 	var members []Member
-	format, set, title := textOf(candidate.Format), textOf(candidate.Set), textOf(candidate.Title)
-	isMember := slices.Contains([]string{partOfBtrfs, partOfPool}, format) ||
-		strings.HasSuffix(format, "_raid_member")
+	format, set, title := formatOf(candidate), numberOf(candidate), textOf(candidate.Title)
+	isMember := kindOfSet(format) != ""
 	if format == volumeOfLVM {
-		listed, isKnown := groups[candidate.Name]
+		listed, isKnown := groups[textOf(candidate.Set)]
 		if !isKnown {
 			return nil, fmt.Errorf("%w %s", errNoGroup, candidate.Name)
 		}
@@ -139,7 +245,8 @@ func membersOf(candidate *device, groups map[string]volume) ([]Member, error) {
 	}
 	if isMember {
 		members = append(members, Member{
-			Device: candidate.Path, Format: format, Set: format + " " + set, Title: title,
+			Device: candidate.Path, Format: format, Part: textOf(candidate.Set),
+			Set: format + " " + set, Title: title,
 		})
 	}
 	for _, child := range candidate.Children {

@@ -8,6 +8,7 @@ package sets
 import (
 	"context"
 	"encoding/json"
+	"encoding/json/jsontext"
 	"errors"
 	"fmt"
 	"slices"
@@ -24,7 +25,20 @@ const (
 	unhealed  = "3"
 )
 
-var errCut = errors.New("the scrub was cut before it read every block")
+// version is the one of what the program writes down, a whole number for ever. A reader of an older
+// version refuses a higher one, so it goes up when a field means something else, or when what an
+// older one would do with the record does harm. The new disk of a takeover keeps its name and its
+// meaning for ever too: by it an older program knows which disk to leave out.
+const version = 1
+
+var (
+	errCut     = errors.New("the scrub was cut before it read every block")
+	errGarbled = errors.New("what was written down of it does not read")
+	errNewer   = errors.New(
+		"a newer monadOS wrote this down: update this server to that one again, " +
+			"which knows how to go on",
+	)
+)
 
 type job struct {
 	Key    string `json:"key"`
@@ -33,11 +47,15 @@ type job struct {
 }
 
 type result struct {
-	Full       time.Time `json:"full,omitzero"`
-	Cut        time.Time `json:"cut,omitzero"`
-	Keys       int       `json:"keys,omitzero"`
-	Mismatches int       `json:"mismatches,omitzero"`
-	Lost       bool      `json:"lost,omitzero"`
+	Full time.Time `json:"full,omitzero"`
+	Cut  time.Time `json:"cut,omitzero"`
+	// Fails is how many reads each leg failed, and Deaf says that the kernel did not say them.
+	Fails      map[string]int `json:"fails,omitempty"`
+	Met        []string       `json:"met,omitempty"`
+	Keys       int            `json:"keys,omitzero"`
+	Mismatches int            `json:"mismatches,omitzero"`
+	Lost       bool           `json:"lost,omitzero"`
+	Deaf       bool           `json:"deaf,omitzero"`
 }
 
 // RecordScrub keeps when the scrub of the btrfs at mount read every block, or that it was
@@ -59,12 +77,18 @@ func (host *Host) RecordScrub(ctx context.Context, layout *Layout, mount, ended 
 
 	return host.keep(ctx, set.Scrub, &result{
 		Full: host.Now().UTC(), Cut: time.Time{}, Mismatches: 0, Lost: ended == unhealed, Keys: 0,
+		Met: nil,
 	})
 }
 
-func (host *Host) cut(ctx context.Context, machine *server, held job, reason error) error {
+func (host *Host) cut(
+	ctx context.Context, machine *server, held job, reason error, before ...found,
+) error {
 	kept := machine.result(held)
 	kept.Cut = host.Now().UTC()
+	for _, each := range before {
+		kept.add(each)
+	}
 
 	return errors.Join(reason, host.keep(ctx, held, kept))
 }
@@ -85,7 +109,34 @@ func (host *Host) keep(ctx context.Context, held job, kept any) error {
 		return fmt.Errorf("encode the result: %w", encodeErr)
 	}
 
+	//nolint:govet,revive // The version comes first, and Go 1.27 embeds the fields of the record.
+	content, encodeErr = json.Marshal(&struct {
+		Version int            `json:"version"`
+		Fields  jsontext.Value `json:",embed"`
+	}{Version: version, Fields: content})
+	if encodeErr != nil {
+		return fmt.Errorf("encode the version: %w", encodeErr)
+	}
+
 	return host.save(ctx, held.Result, string(content))
+}
+
+// decode reads what keep wrote. One with no version is from before they had one, and means what the
+// first does. One of a newer version gives the fields that are still there, for words alone, and
+// errNewer: nothing goes on from it.
+func decode(said []byte, kept any) error {
+	head := &struct {
+		Version int `json:"version"`
+	}{Version: 0}
+	headErr, keptErr := json.Unmarshal(said, head), json.Unmarshal(said, kept)
+	switch {
+	case head.Version > version:
+		return errNewer
+	case headErr != nil || keptErr != nil:
+		return errGarbled
+	default:
+		return nil
+	}
 }
 
 func (host *Host) save(ctx context.Context, name, content string) error {
@@ -95,6 +146,12 @@ func (host *Host) save(ctx context.Context, name, content string) error {
 	}
 
 	return host.each(ctx, [][]string{{"mv", draft, name}, {flush, onVolume, name}})
+}
+
+// add is what a check that was cut found: md wrote it again already, so the next one finds none.
+func (kept *result) add(cut found) {
+	kept.Met = slices.Compact(slices.Sorted(slices.Values(slices.Concat(kept.Met, cut.met))))
+	kept.Fails, kept.Deaf = sum(kept.Fails, cut.fails), kept.Deaf || cut.deaf
 }
 
 func (kept *result) says(kind, unit string, now time.Time) (line, step string) {
@@ -190,9 +247,11 @@ func (machine *server) reads(set *declared, mount string, found *Set, now time.T
 	}
 }
 
+// result gives what the last scrub, check or try met. One of a newer version counts for what it
+// still says: a block that it lost is told.
 func (machine *server) result(held job) *result {
 	kept := &result{}
-	if json.Unmarshal([]byte(machine.value("", held.Result[1:])), kept) != nil {
+	if errors.Is(decode([]byte(machine.value("", held.Result[1:])), kept), errGarbled) {
 		return &result{}
 	}
 

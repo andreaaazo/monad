@@ -60,10 +60,80 @@
   equal "a switch while another account holds the folder of the roots" "$(slots 0)$(slots 1)" "3:3 2:2 3:3 2:2 "
   equal "who holds the lock of the mirror" "$(stat --format=%a run/lock)" "600"
 
+  left() {
+    mkdir --parents "$1"/{FSCK0001.REC,kernels/folder.tmp,monados/new,EFI/{monados,BOOT}}
+    touch "$1"/{FSCK0000.REC{,.sig},FSCK0031.REC,FSCK000.REC,FSCKABCD.REC,monados/{FSCK0000.REC,new/kernel},EFI/{monados/grubx64,BOOT/BOOTX64}.efi.new,kernels/{a-initrd,b-initrd.tmp,c.tmp.sig,d-bzImage.new,d-bzImage.sig.new}}
+    mv "$1/EFI/BOOT/BOOTX64.efi.new" "$1/EFI/BOOT/BOOTX64.EFI.new"
+  }
+  remains() {
+    (cd "$1" && find . '(' -name 'FSCK*' -o -path './kernels/*' -o -name '*.new' -o -path './monados/new*' ')' -printf '%P\n' | LC_ALL=C sort | xargs)
+  }
+  stays="FSCK000.REC FSCK0001.REC FSCKABCD.REC kernels/a-initrd kernels/c.tmp.sig kernels/folder.tmp monados/FSCK0000.REC"
+  disks
+  for n in 0 1; do left "server/$n"; done
+  mirror 3
+  equal "what a power cut left, after a switch" "$(remains server/0), $(remains server/1)" "$stays, $stays"
+  equal "the first step of a disk" "$(grep --max-count=1 '^monad-boot-seal: ' "$TMPDIR/mirror.log")" "monad-boot-seal: clear"
+  disks
+  left server/1
+  align 1
+  equal "what a power cut left, after a start" "$(remains server/1)" "$stays"
+  mkdir pc
+  left pc
+  exits 0 --esp pc clear
+  equal "what a power cut left on a PC, before a switch" "$(remains pc)" "$stays"
+  mkdir bare
+  exits 0 --esp bare clear
+  exits 70 --esp none clear
+
   disks
   SYNCED=$TMPDIR/synced mirror 2
   equal "the same version again" "$(slots 0)$(slots 1)" "2:2 1:1 2:2 1:1 "
   equal "what a switch puts on the disk first" "$(head --lines=1 "$TMPDIR/synced")" "--file-system -- roots"
+  says_last() {
+    [[ ! $TMPDIR/mirror.log -nt $TMPDIR/synced ]] || tail --lines=2 "$TMPDIR/mirror.log" | grep --only-matching "$1"
+  }
+  SYNCED=$TMPDIR/synced mirror 3
+  equal "a cut once a version is written for good" "$(in_memory)$(says_last "written for good")" "written for good"
+  SYNCED=$TMPDIR/synced run_mirror 0 --trial "$store/v4" "$store/v3"
+  equal "a cut once a trial waits" "$(in_memory)$(says_last "starts once")" "starts once"
+  unended="the new version is on the disks, but this did not end, as the error above says: type the same command again"
+  UNSYNCED=v4 mirror 4 70
+  equal "roots that do not reach the disk" "$(roots)$(told)" "0-a:v3 0-b:v4 1-a:v3 1-b:v2 newest-3:v3 newest-4:v4 $unended"
+
+  disks
+  UNLINKED=roots/0-trial run_mirror 70 --trial "$store/v3" "$store/v2"
+  equal "a root of a trial that cannot be made" "$(told)" "$unended"
+
+  disks
+  ln --symbolic "$store/v1" roots/CuAbCdEf
+  ln --symbolic "$store/v1" roots/2-a
+  mirror 3
+  equal "the roots, once one was cut as it was made" "$(roots)" "0-a:v3 0-b:v2 1-a:v3 1-b:v2 newest-3:v3 "
+
+  disks
+  UNENDED=server/1/monados/a/grub.cfg.sig ${lib.getExe mirror} --roots roots "$store/v3" 2>"$TMPDIR/mirror.log"
+  equal "a disk signed, whose last sync failed" "$(slots 1)$(roots)" "3:3 2:2 0-a:v3 0-b:v2 1-a:v3 1-b:v2 newest-3:v3 "
+
+  disks
+  rm roots/1-b
+  touch server/1.unmounted
+  mirror 3
+  rm server/1.unmounted
+  equal "the roots of a disk that is not mounted" "$(roots)" "0-a:v3 0-b:v2 1-a:v1 newest-3:v3 "
+
+  disks
+  run_mirror 0 --trial "$store/v3" "$store/v2"
+  chmod --recursive a-w server/1
+  mirror 4
+  chmod --recursive u+w server/1
+  equal "the roots of an old trial on a disk that takes no writes" "$(roots)" "0-a:v4 0-b:v2 1-a:v1 1-b:v2 newest-4:v4 "
+
+  disks
+  chmod 0 server/1/monados
+  mirror 3
+  chmod 700 server/1/monados
+  equal "a disk that does not read, beside one that does" "$(slots 0)$(roots)" "3:3 2:2 0-a:v3 0-b:v2 1-a:v1 1-b:v2 newest-3:v3 "
 
   disks
   echo "faked-system-time 20000101T000000" >"$keys/gnupg/gpg.conf"

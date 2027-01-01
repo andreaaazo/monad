@@ -45,7 +45,7 @@ func TestCommandsReachTheMachine(t *testing.T) {
 		t.Errorf("command() = %v, want the program asked to end", runErr)
 	}
 	output.Reset()
-	typed, askErr := ask(strings.NewReader("typed"), output)(t.Context(), "cat")
+	typed, askErr := (&heard{Writer: output}).ask(strings.NewReader("typed"))(t.Context(), "cat")
 	if typed != "typed" || askErr != nil || output.String() != "monad-disks: cat\n" {
 		t.Errorf("ask() = %q, %v and says %q, want what is typed", typed, askErr, output)
 	}

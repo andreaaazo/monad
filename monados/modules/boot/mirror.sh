@@ -13,10 +13,16 @@ readonly EX_USAGE=64
 readonly EX_SOFTWARE=70
 readonly PROGRAM_NAME=monad-boot-mirror
 
+unended=''
+
 on_error() {
   local -r status=${1}
   local -r line=${2}
   local -r command=${3}
+  if [[ -n ${unended} ]]; then
+    printf '%s: error: %s\n' "${PROGRAM_NAME}" "${unended}" >&2
+    exit "${EX_SOFTWARE}"
+  fi
   printf '%s: error: line %d: command exited with status %d: %s\n' \
     "${PROGRAM_NAME}" "${line}" "${status}" "${command}" >&2
   exit "${EX_SOFTWARE}"
@@ -51,10 +57,12 @@ Options:
                      or at once when it is the only one and on no md: give it its
                      entry and, for what is older, damaged or missing, the files of
                      another partition with their signatures, and outside its
-                     partitions what BIOS loads from that disk. Nothing is signed. A
-                     version this system does not know is named, and left alone; so
-                     is a partition that cannot be read, when it shows fewer than two
-                     versions. monados/turn on it, a number, says whose turn a start is:
+                     partitions what BIOS loads from that disk. Nothing is signed. Once
+                     it is in line, the records of older versions go, which a write
+                     that was cut left. A version this system does not know is named,
+                     and left alone; so is a partition that cannot be read, when it
+                     shows fewer than two versions. monados/turn on it, a number, says
+                     whose turn a start is:
                      GRUB starts the highest. Disks chosen by hand in its menu get one
                      below zero, those that start with another one away the time, and
                      never less than before, as do the disks that monad-disks keep
@@ -62,13 +70,16 @@ Options:
                      right. ${MONAD_NOTES} says what the status of the disks tells of
                      this start.
   --retire           Let only the last version written start from now on: each one
-                     before it leaves the partitions here, once all of them hold the
-                     last one whole, and those of a disk that is out as --align
-                     brings it back. Their turn becomes the highest.
+                     before it leaves the partitions that hold the last one whole, and
+                     any other as --align brings it in line. Their turn becomes the
+                     highest. Each disk is named: those that start the last version
+                     alone, and one left out, for it is not mounted, its copy of the
+                     store is not whole, it does not hold that version whole, or it
+                     failed. Any other disk of this server may still start an older one.
 
 Exit status: 0 when at least one partition holds VERSION, and TRIED, or PARTITION is in line,
-64 for a wrong argument, 70 when none does, PARTITION stays out of line or a program
-it runs fails.
+or each disk that holds the last version starts it alone, 64 for a wrong argument, 70 when none
+does, PARTITION stays out of line or a program it runs fails.
 EOF
 }
 
@@ -192,7 +203,7 @@ try() {
 root() {
   local -r n=${1}
   local slot serial toplevel newest=0
-  "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --slots --on-trial >"${work}/slots"
+  "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --slots ${2:+"${2}"} >"${work}/slots"
   while read -r slot serial toplevel; do
     if [[ ${slot} != trial ]]; then
       ((serial <= newest)) || newest=${serial}
@@ -201,6 +212,7 @@ root() {
     fi
     ln --symbolic --force --no-dereference -- "${toplevel}" "${roots}/${n}-${slot}"
   done <"${work}/slots"
+  sync --file-system -- "${roots}"
 }
 
 forget_retired() {
@@ -225,17 +237,29 @@ forget_entries() {
   done <"${work}/entries"
 }
 
+forget_older() {
+  local file
+  find "${roots}" -mindepth 1 -maxdepth 1 -name 'newest-*' ! -name "newest-${1}" >"${work}/older"
+  [[ -s ${work}/older ]] || return 0
+  while IFS= read -r file; do
+    rm --force -- "${file}"
+  done <"${work}/older"
+  sync --file-system -- "${roots}"
+}
+
 forget_roots() {
   local file name
   find "${roots}" -mindepth 1 -maxdepth 1 >"${work}/roots"
   while IFS= read -r file; do
     name=${file##*/}
-    case ${name} in
-      "newest-${serial}") ;;
-      newest-*) rm --force -- "${file}" ;;
-      *) [[ -n ${MONAD_ESPS[${name%-*}]:-} ]] || rm --force -- "${file}" ;;
-    esac
+    if [[ ${name} =~ ^(0|[1-9][0-9]*)-(a|b|trial)$ ]]; then
+      [[ -z ${MONAD_ESPS[BASH_REMATCH[1]]:-} ]] || continue
+    elif [[ ${name} == "newest-${serial}" ]]; then
+      continue
+    fi
+    rm --force -- "${file}"
   done <"${work}/roots"
+  sync --file-system -- "${roots}"
 }
 
 compare() {
@@ -469,28 +493,47 @@ align() {
     if [[ ${state} == "in line" ]] \
       && "${MONAD_SEAL}" --esp "${partition}" --from "${MONAD_ESPS[n]}" --label "monadOS ${target}"; then
       forget_retired "${target}"
-      root "${target}"
+      root "${target}" --on-trial
+      forget_older "${record%% *}"
       exit 0
     fi
   done
-  root "${target}"
+  root "${target}" --on-trial
   die "${EX_SOFTWARE}" "disk ${target} lacks a whole copy of ${record#* }, the last version written, or of the one before, and no mounted partition gave one: switch to a new version, by nh os switch --continue-on-activation-failure"
 }
 
+retire_from() {
+  write_turn "${1}" "${2}"
+  forget_retired "${1}"
+  sync --file-system -- "${MONAD_ESPS[${1}]}"
+  sync --file-system -- "${roots}"
+}
+
 retire() {
-  local n record state turn others here=()
+  local n record state turn others list='' status=0 here=() out=() later=()
   record=$(last_written)
   [[ -n ${record} ]] || die "${EX_SOFTWARE}" "${roots} does not say which version was written last: switch to one"
   for n in "${!MONAD_ESPS[@]}"; do
-    mounted "${n}" || continue
+    if ! mounted "${n}"; then
+      out[n]="${MONAD_DEVICES[n]}, for ${MONAD_ESPS[n]}, is not mounted"
+      later[n]="Once it is connected and the server restarts"
+      continue
+    fi
     state=$(holds_store "${n}")
-    [[ ${state} == whole ]] || continue
+    if [[ ${state} != whole ]]; then
+      out[n]="md does not hold the store whole on it, as sudo monad-disks status says"
+      later[n]="Once md does, at the next start if not before"
+      continue
+    fi
     state=$(compare "${n}" "${record}")
-    [[ ${state} == "in line" ]] \
-      || die "${EX_SOFTWARE}" "nothing was retired: disk ${n} does not hold ${record#* }, the last version written, yet"
+    if [[ ${state} != "in line" ]] || ! "${MONAD_SEAL}" --esp "${MONAD_ESPS[n]}" --serial "${record%% *}" whole; then
+      out[n]="it does not hold ${record#* } whole"
+      later[n]="At the next start"
+      continue
+    fi
     here+=("${n}")
   done
-  ((${#here[@]} > 0)) || die "${EX_SOFTWARE}" "no disk here holds ${record#* }, the last version written: nothing was retired"
+  ((${#here[@]} > 0)) || die "${EX_SOFTWARE}" "no disk here holds ${record#* }, the last version written, whole: nothing was retired. Switch to a new version, then type this again"
   turn=$(highest_turn whole)
   others=$(highest_turn '')
   if ((turn < others)); then turn=${others}; fi
@@ -501,9 +544,23 @@ retire() {
   mv --force -- "${roots}-floor.new" "${roots}-floor"
   sync --file-system -- "${roots}"
   for n in "${here[@]}"; do
-    write_turn "${n}" "${turn}"
-    forget_retired "${n}"
+    retire_from "${n}" "${turn}" &
+    if wait "$!"; then
+      list+="${list:+ and }disk ${n}"
+    else
+      status=${EX_SOFTWARE}
+      out[n]="it failed, and the error above says why"
+      later[n]="At the next start"
+    fi
   done
+  for n in "${!out[@]}"; do
+    printf '%s: warning: disk %d is left out: %s. %s, monad-boot-align-%d takes the older versions from it, or systemctl --failed names it. If the disk is lost for good, put a new one in its place: monad-disks --help says how.\n' \
+      "${PROGRAM_NAME}" "${n}" "${out[n]}" "${later[n]}" "${n}" >&2
+  done
+  [[ -z ${list} ]] \
+    || printf '%s: from now on only %s starts from %s. Any other disk that was ever in this server may still start an older version: never start the server from it.\n' \
+      "${PROGRAM_NAME}" "${record#* }" "${list}" >&2
+  exit "${status}"
 }
 
 mkdir --parents -- "${roots}" "${MONAD_LOCK%/*}"
@@ -519,7 +576,6 @@ if [[ -f ${MONAD_CHOICE} ]]; then
 fi
 if [[ -n ${retiring} ]]; then
   retire
-  exit 0
 fi
 while [[ -n ${partition} ]]; do
   align
@@ -579,9 +635,12 @@ if [[ -n ${trial} ]]; then
   done
 fi
 
+unended="the new version is on the disks, but this did not end, as the error above says: type the same command again"
 find "${roots}" -mindepth 1 -maxdepth 1 -name '*-trial' -delete
-for n in "${!written[@]}"; do
-  root "${n}"
+for n in "${!MONAD_ESPS[@]}"; do
+  if mounted "${n}"; then
+    root "${n}" "${written[n]:+${trial:+--on-trial}}"
+  fi
 done
 forget_roots
 forget_entries

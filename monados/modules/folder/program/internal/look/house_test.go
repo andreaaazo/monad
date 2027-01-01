@@ -295,11 +295,11 @@ func (home *home) signs(parents ...string) string {
 func (home *home) switches() {
 	home.tb.Helper()
 
-	made, err := home.stand.Makes(home.tb.Context(), home.Folder)
+	kept, err := home.stand.Builds(home.tb.Context(), home.Folder, home.name)
 	if err != nil {
 		home.tb.Fatal(err)
 	}
-	home.stand.kept = made[home.name]
+	home.stand.kept = kept
 }
 
 // tells gives a change to another device, whatever the first device gives the others.
@@ -365,7 +365,7 @@ func enter(t *testing.T, one *trial.Device, name string) *home {
 	return &home{Device: one, name: name, stand: stand, tb: t, one: &look.Look{
 		Folder: one.Folder, History: one.History(t, name, "git"), Host: name, Judge: stand,
 		Own:    device.Device{Signs: one.Key},
-		Limits: look.Limits{Hold: 50_000, Read: 10_000}, Run: t.TempDir(),
+		Limits: look.Limits{Hold: 50_000, Read: 10_000, Told: 5_000}, Run: t.TempDir(),
 		State: one.State,
 	}}
 }

@@ -282,7 +282,7 @@ steps:
 {{-       end }}
 {{-     end }}
 {{-   end }}
-{{-   test.Assert (printf "%s lets a git fetch that gets no data from GitHub hold its job for minutes: make its env GIT_HTTP_LOW_SPEED_LIMIT: 1000 and GIT_HTTP_LOW_SPEED_TIME: 60, and nothing else, and name neither in a job" $file) (and (eq (index $workflow "env" | data.ToJSON) `{"GIT_HTTP_LOW_SPEED_LIMIT":1000,"GIT_HTTP_LOW_SPEED_TIME":60}`) (not (strings.Contains "GIT_HTTP_LOW_SPEED" (data.ToJSON $workflow.jobs)))) }}
+{{-   test.Assert (printf "%s lets a git fetch that gets no data from GitHub hold its job for minutes, or gh send GitHub what it runs beside a token: make its env GH_TELEMETRY: false, GIT_HTTP_LOW_SPEED_LIMIT: 1000 and GIT_HTTP_LOW_SPEED_TIME: 60, and nothing else, and name none in a job" $file) (and (eq (index $workflow "env" | data.ToJSON) `{"GH_TELEMETRY":false,"GIT_HTTP_LOW_SPEED_LIMIT":1000,"GIT_HTTP_LOW_SPEED_TIME":60}`) (not (regexp.Match `GH_TELEMETRY|GIT_HTTP_LOW_SPEED` (data.ToJSON $workflow.jobs)))) }}
 {{-   if has $workflow.jobs "gate" }}
 {{-     template "needs" (coll.Slice (printf "the gate of %s" $file) (coll.Flatten (coll.Slice $workflow.jobs.gate.needs)) $others) }}
 {{-     $steps := coll.Slice }}
@@ -398,6 +398,7 @@ steps:
   - uses: ./.github/actions/setup
     with:
       modules: false
+      nix: false
   - id: app
     uses: actions/create-github-app-token
     with:
@@ -458,9 +459,11 @@ steps:
       RENOVATE_ALLOWED_COMMANDS: >-
         ["^env MISE_SAFE=1 mise -C tools/checks install --locked uv$", "^env
         MISE_SAFE=1 mise -C (\\.|armorer|monados|tools/[a-z][a-z0-9-]*)
-        lock( --bump)?$"]
+        lock( --bump)?$", "^monados/scripts/update --nix-in-path$"]
       RENOVATE_BINARY_SOURCE: install
       RENOVATE_CONSTRAINTS: ${{ steps.mise.outputs.constraints }}
+      RENOVATE_CUSTOM_ENV_VARIABLES: >-
+        {"GITHUB_READ_TOKEN": "${{ github.token }}"}
       RENOVATE_DRY_RUN: ${{ vars.RENOVATE_LIVE == 'true' && 'null' || 'full' }}
       RENOVATE_ONBOARDING: "false"
       RENOVATE_PLATFORM: github

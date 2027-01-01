@@ -26,7 +26,7 @@ func (carrier *Carrier) Gather(
 	state string,
 ) (gave, missed map[string]string, err error) {
 	among := &among{marks: make(map[string]string), signs: make(map[string]string)}
-	if readErr := carrier.read(ctx, state, among); readErr != nil {
+	if readErr := carrier.read(ctx, state, nil, among); readErr != nil {
 		return nil, nil, readErr
 	}
 	gave, missed = make(map[string]string), make(map[string]string)
@@ -70,6 +70,9 @@ func (round *round) each(ctx context.Context, server *other) error {
 		failed := round.take(ctx, server, &file)
 		if _, opened := round.last.Done[file.name]; failed == nil && !opened {
 			failed = fmt.Errorf("what %s left there %w", file.owner, errShut)
+			if fault := round.lacks(ctx); fault != nil {
+				failed = fmt.Errorf("%w, since %w", failed, fault)
+			}
 		}
 		if err == nil {
 			err = failed

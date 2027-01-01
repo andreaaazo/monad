@@ -134,6 +134,30 @@ func (history *History) after(ctx context.Context, tips *Tips) ([]string, error)
 	return strings.Fields(listed), nil
 }
 
+// Heavy is the first change by hand that holds more than the others take, by itself or with all
+// that
+// came before it, and what it holds, or none: signed, it would stay in the history of each of them.
+func (history *History) Heavy(ctx context.Context, tips *Tips) (change string, why, err error) {
+	changes, err := history.after(ctx, tips)
+	if err != nil {
+		return "", nil, err
+	}
+	for _, one := range changes {
+		why = history.Weigh(ctx, one)
+		if why == nil {
+			why = history.outgrows(ctx, tips.Shared, one)
+		}
+		if errors.Is(why, ErrMany) {
+			return one, why, nil
+		}
+		if why != nil {
+			return "", nil, why
+		}
+	}
+
+	return "", nil, nil
+}
+
 // byHand signs again what the owner wrote after the last change that was given. When
 // they took that one away, as by git commit --amend, theirs come after it: a history is
 // only added to.
@@ -239,7 +263,7 @@ func (history *History) signAgain(
 	const parts = 5
 
 	said, err := history.git.Output(ctx, nil,
-		shows, shortly, "--format=%an%n%ae%n%aI%n%T %P%n%B", change)
+		shows, shortly, "--date=raw", "--format=%an%n%ae%n@%ad%n%T %P%n%B", change)
 	if err != nil {
 		return "", fmt.Errorf("a change by hand: %w", err)
 	}

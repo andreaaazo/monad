@@ -8,7 +8,7 @@
   inputs,
   isoOf,
   lib,
-  module,
+  machine,
   nixosSystem,
   offline,
   packages,
@@ -17,67 +17,6 @@ let
   example = import ./host.nix;
 
   alice = import ./person.nix;
-
-  machine =
-    {
-      host ? example,
-      person ? alice,
-      cpus ? [ { features = [ "aes" ]; } ],
-      memoryBytes ? 1073741824,
-      hardware ? { },
-      virtualisation ? null,
-      settings ? { },
-    }:
-    nixosSystem {
-      modules = [
-        module
-        {
-          _file = toString ./default.nix;
-          monad.host = {
-            name = "example";
-            recipient = null;
-            facter = builtins.toFile "facter.json" (
-              builtins.toJSON (
-                {
-                  version = 1;
-                  system = "x86_64-linux";
-                  hardware = {
-                    cpu = cpus;
-                    graphics_card = [
-                      {
-                        vendor.hex = "1002";
-                        device.value = 29631;
-                      }
-                    ];
-                    memory = [
-                      {
-                        resources = [
-                          {
-                            type = "phys_mem";
-                            range = memoryBytes;
-                          }
-                        ];
-                      }
-                    ];
-                  }
-                  // hardware;
-                }
-                // lib.optionalAttrs (virtualisation != null) { inherit virtualisation; }
-              )
-            );
-          };
-        }
-        {
-          _file = toString ./host.nix;
-          monad.host = host;
-        }
-        {
-          _file = toString ./person.nix;
-          monad.people.alice = person;
-        }
-        settings
-      ];
-    };
 
   files = {
     audio = ../modules/audio/tests.nix;
@@ -110,11 +49,12 @@ let
     keyboard = ../modules/keyboard/tests.nix;
     keys = ./keys.nix;
     limits = ./limits.nix;
-    machine = ./machine.nix;
+    machine = ./machine-test.nix;
     memory = ../modules/memory/tests.nix;
     network = ../modules/network/tests.nix;
     nix = ../modules/nix/tests.nix;
     nodes = ./nodes-test.nix;
+    people = ../installer/iso/people-test.nix;
     persistence = ../modules/persistence/tests.nix;
     pieces = ./pieces.nix;
     person = ../contracts/person/tests.nix;
@@ -124,6 +64,7 @@ let
     secrets = ../modules/secrets/tests.nix;
     slices = ./slices.nix;
     ssh = ../modules/ssh/tests.nix;
+    steps = ../installer/tests.nix;
     template = ./template.nix;
     users = ../modules/users/tests.nix;
   };
@@ -175,7 +116,10 @@ let
     onEachRole =
       see:
       lib.mapAttrs (_: changes: see (machine changes).config) {
-        cloud.host = import ./cloud.nix;
+        cloud = {
+          host = import ./cloud.nix;
+          virtualisation = "kvm";
+        };
         server.host = import ./server.nix;
         workstation = { };
       };
@@ -184,6 +128,7 @@ let
 
     withoutThePerson = {
       monad = {
+        desktop.enable = lib.mkForce false;
         folder.enable = lib.mkForce false;
         home.enable = lib.mkForce false;
         users.enable = lib.mkForce false;

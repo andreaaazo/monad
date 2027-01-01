@@ -26,13 +26,13 @@ Tasks (`Taskfile.yml`), scripts (`scripts/`), the tool mise pins.
 
 | Task | What it does |
 | --- | --- |
-| `bootstrap` | installs the tools of `mise.toml` and of the root one, from their locks |
+| `bootstrap` | installs the tools of every `mise.toml`, from their locks (ADR 0273) |
 | `check`, `fmt`, `fmt:check`, `lint` | the Go checks of each `go.mod` Git tracks, red with none |
 | `clocks:check` | asks the DNS for the time servers (`claude_docs/topics/ci.md`) |
 | `docs`, `docs:check` | write or check `docs/options.md` (`claude_docs/code/docs.md`) |
 | `flake:check` | evaluates every host, package and test (`claude_docs/code/flake.md`) |
-| `lock`, `lock:check` | bring `mise.lock` and `flake.lock` in line, moving no pin, or check it |
-| `update -- [input…]` | moves every input of `flake.lock`, or those named |
+| `lock`, `lock:check` | bring `mise.lock` and `flake.lock` in line, moving no pin, or check it, by `../scripts/lock` |
+| `update -- [input…]` | moves each input old enough, or those named |
 | `history:add`, `history:check` | add a run to the history of a benchmark, or check that no entry is lost (`claude_docs/code/benchmarks.md`) |
 | `compare:run`, `compare:table` | compare two commits (`claude_docs/topics/ci/compare.md`) |
 | `steps:check`, `steps:words` | `claude_docs/code/tests/vm.md` |
@@ -55,21 +55,21 @@ Tasks (`Taskfile.yml`), scripts (`scripts/`), the tool mise pins.
 - Only in the root: `claude_docs/topics/ci.md`, `claude_docs/topics/ci/github.md`.
 - `update` checks each input against the root inputs of `flake.lock`: the
   pinned Nix only warns about an unknown input and exits 0 (trial).
-- It reads the lock with `nix-instantiate`: `nix eval` applies no `--argstr`.
+- It reads by `nix eval`: Renovate's container has no `jq`.
 
 ## From a task to a script
 
 - The path of a script follows its task: `test:host` is `scripts/test/host`, and `x:check`
-  is `scripts/x --check` when one script does both, as `docs` and `lock`. `scripts/secrets/`
+  is `scripts/x --check` when one script does both, as `docs`. `scripts/secrets/`
   and `scripts/copy` run in an owner's folder (ADRs 0223, 0227).
 - A script has a test beside it, in Python, when it asks on a terminal, writes what no
   revert brings back (ADR 0050), can refuse a merge (ADR 0073) or can fail with every job
-  green (ADR 0106). `scripts/test_calls.py` runs nine whole.
+  green (ADR 0106). `scripts/test_calls.py` runs eight whole.
 
 ## The template of a script
 
 - A script sources `scripts/frame.bash` (ADR 0174): the start, `die`, steps to call. Sourced, it closes the shell. Copy `scripts/docs`. Without it:
-  `bootstrap`, `lock`, `bench/`.
+  `bench/`.
 - `scripts/folder.bash` serves an owner's folder (`claude_docs/code/scripts/copy.md`); `since.bash`, where a work began.
 - Nix is the pinned one, by `scripts/pinned.bash` (`claude_docs/code/flake.md`); mise runs with
   `MISE_IGNORED_CONFIG_PATHS`, against the global configuration.

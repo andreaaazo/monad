@@ -57,21 +57,11 @@ func (look *Look) notOut(
 	state string,
 	names, outs []string,
 ) ([]string, error) {
-	files, err := look.History.Files(ctx, state)
-	if err != nil {
-		return nil, err
-	}
-	keys, err := look.known(ctx, state)
-	if err != nil {
-		return nil, err
-	}
-	for place, name := range look.others(files) {
-		if slices.Contains(outs, keys[place]) {
-			names = slices.DeleteFunc(names, func(one string) bool { return one == name })
-		}
-	}
+	keys, err := look.keysOf(ctx, state)
 
-	return names, nil
+	return slices.DeleteFunc(names, func(name string) bool {
+		return keys[name] != "" && slices.Contains(outs, keys[name])
+	}), err
 }
 
 // quoted is ours with a quote that says a state, after a change. One that was made before is
@@ -91,7 +81,7 @@ func (look *Look) quoted(
 	if err != nil {
 		return nil, err
 	}
-	gift, err := look.both(ctx, held, held.Last, change, "joined with "+says)
+	gift, err := look.both(ctx, held, history.Neither, change, "joined with "+says)
 	if err != nil || !held.HasQuoted(hearing.quote.Change) {
 		return gift, err
 	}
@@ -124,7 +114,8 @@ func (look *Look) quotes(
 	if err != nil {
 		return nil, err
 	}
-	tree, err := look.whoIsIn(ctx, held.Last, from, state, names)
+	tree, apart, err := look.whoIsIn(ctx, held.Last, from, state, names)
+	taking.apart = append(taking.apart, apart...)
 	if err != nil || tree == "" {
 		return nil, err
 	}
@@ -165,16 +156,17 @@ func (look *Look) said(
 }
 
 // whoIsIn is a state with some devices of another one, or none when it says nothing that the
-// change before it did not. A device that both wrote stays as ours has it.
+// change before it did not. A device that both wrote stays as ours has it, and is named apart.
 func (look *Look) whoIsIn(
 	ctx context.Context,
 	last, from, other string,
 	names []string,
-) (string, error) {
+) (tree string, apart []string, err error) {
 	for {
-		tree, err := look.withDevices(ctx, last, from, other, names)
+		tree, err = look.withDevices(ctx, last, from, other, names)
 		clash, isClash := errors.AsType[*history.ClashError](err)
 		if isClash {
+			apart = append(apart, clash.Files...)
 			names = slices.DeleteFunc(names, func(name string) bool {
 				return slices.Contains(clash.Files, device.Place(name))
 			})
@@ -182,14 +174,14 @@ func (look *Look) whoIsIn(
 			continue
 		}
 		if err != nil {
-			return "", err
+			return "", apart, err
 		}
-		more, err := look.History.Changed(ctx, from, tree)
-		if err != nil || len(more) == 0 {
-			return "", err
+		more, changedErr := look.History.Changed(ctx, from, tree)
+		if changedErr != nil || len(more) == 0 {
+			return "", apart, changedErr
 		}
 
-		return tree, nil
+		return tree, apart, nil
 	}
 }
 

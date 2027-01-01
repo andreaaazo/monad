@@ -57,6 +57,29 @@ func TestADeviceThatBothWroteStays(t *testing.T) {
 	}
 }
 
+// TestAQuoteGoesPastAServerAndAStick is a clash in a folder that holds one of each, which sign
+// nothing:
+// who is out by the other side is out at once.
+func TestAQuoteGoesPastAServerAndAStick(t *testing.T) {
+	t.Parallel()
+
+	homes := apart(t, "sofa")
+	desk, lamp, sofa := homes[0], homes[1], homes[3]
+	for _, home := range []*home{desk, lamp} {
+		home.Write("devices/a-server.json", `{ "address": "192.0.2.7", "identity": "`+desk.Key+
+			`", "version": 1 }`+"\n")
+		home.Write("devices/z-stick.json", `{ "opens": "age1pq1abc", "version": 1 }`+"\n")
+		home.means("a server and a stick")
+		home.goes()
+	}
+	desk.puts(sofa)
+	lamp.hears(desk)
+	if lamp.is("devices/sofa.json") || lamp.holds(person, "k4 = desk") {
+		t.Fatalf("sofa is in on lamp: %v, which holds\n%s", lamp.is("devices/sofa.json"),
+			lamp.Read(person))
+	}
+}
+
 // TestAQuoteComesAfterTheLast is desk, which puts bed out and lets it in again: lamp hears
 // both, one after the other.
 func TestAQuoteComesAfterTheLast(t *testing.T) {
@@ -165,7 +188,7 @@ func TestAQuoteThatPutsOutIsAQuestion(t *testing.T) {
 			}
 			sofa.hears(one)
 			sofa.goes()
-			if said := sofa.hears(other); !slices.Contains(says(said), question) {
+			if said := sofa.hears(other); !slices.Contains(says(said), question+choosing) {
 				t.Errorf("of %s, late %v: it says %+v", quoted, late, said)
 			}
 		}
@@ -429,6 +452,64 @@ func TestAForgedQuoteComesWithNobody(t *testing.T) {
 	}
 	if !alike(desk, bed) || !desk.holds(person, "k1 = bed") {
 		t.Fatal("they do not meet")
+	}
+}
+
+// forges is a change of what the folder holds, whose words say that an older one wrote a file of
+// it.
+func (home *home) forges(older, file string) string {
+	home.tb.Helper()
+
+	tree := home.Git("rev-parse", home.signs(shared)+"^{tree}")
+	object := home.Git("rev-parse", tree+":"+file)
+	change, err := home.one.History.Record(
+		home.tb.Context(),
+		tree,
+		"x\n\nQuotes: x\n change "+older+
+			"\n :000000 100644 "+strings.Repeat("0", len(object))+" "+object+" A\t"+file,
+		shared,
+	)
+	if err != nil {
+		home.tb.Fatal(err)
+	}
+
+	return change
+}
+
+// TestAForgedLineIsOfNobody is a thief whose change says, in words that go on over lines as Git
+// prints them, that an older change of desk let a friend in. Once the thief is out, what the friend
+// wrote goes too.
+func TestAForgedLineIsOfNobody(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "thief")
+	desk, bed, stolen := homes[0], homes[1], homes[2]
+	desk.edits(person, "k1 = 1", "k1 = desk")
+	desk.goes()
+	for _, home := range []*home{bed, stolen} {
+		home.hears(desk)
+		home.goes()
+	}
+	one := enter(t, trial.New(t), "friend")
+	stolen.Write(friend, presents(t, one.Key))
+	change := stolen.forges(desk.Git("rev-parse", shared), friend)
+	stolen.Git("update-ref", shared, change)
+	one.copies(stolen)
+	one.Write("hosts/bed/host.nix", "evil\n")
+	one.tells(bed, one.signs(shared))
+	stolen.tells(bed, change)
+	bed.looks()
+	bed.goes()
+	if !bed.is(friend) || !bed.holds("hosts/bed/host.nix", "evil") {
+		t.Fatal("bed does not hear the two: the test tries nothing")
+	}
+	desk.puts(stolen)
+	bed.hears(desk)
+	bed.goes()
+	bed.looks()
+	if bed.is(thief) || bed.is(friend) || bed.holds("hosts/bed/host.nix", "evil") {
+		t.Fatalf("the thief is in %v, the friend %v, its line %v", bed.is(thief), bed.is(friend),
+			bed.holds("hosts/bed/host.nix", "evil"))
 	}
 }
 

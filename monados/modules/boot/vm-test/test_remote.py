@@ -14,12 +14,21 @@ import remote
 
 MODULE = Path(__file__).resolve().parents[3]
 SERVER = "alice@192.0.2.1"
-FILES = "flake.lock hosts people"
 BUILDS = f"--hostname monados --build-host {SERVER} --target-host {SERVER}"
 FEATURES = "extra-experimental-features = nix-command flakes"
+LOCKS = (
+    "nix --extra-experimental-features 'nix-command flakes' flake lock"
+    " --override-input monad"
+)
+DAY = (
+    'find /nix/var/nix/profiles -lname "$(readlink /run/current-system)"'
+    ' -printf "%TF\\n" | sort | tail -n 1'
+)
 PRINTS = "age-keygen -y /persist/keys/age.txt"
-SENDS = f"ssh {SERVER} tar --create --mode=u+w --directory=/etc/monad {FILES}"
-TAKES = f"tar --extract --backup=numbered --exclude=person.nix {FILES}"
+RELEASE = "andreaaazo/monad/TAG?dir=monados"
+SENDS = f"ssh {SERVER} tar --create --directory=/etc/monad hosts/monados"
+TAKES = "tar --extract --wildcards"
+WRITES = 'install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"'
 
 
 class Typing(unittest.TestCase):
@@ -44,8 +53,8 @@ class Typing(unittest.TestCase):
                 "install -m 600 /srv/stick/server-second ~/server-second",
                 "ssh-add ~/server-second",
                 "ssh-keygen -t ed25519",
-                f"ssh {SERVER} stat --format=%y /nix/var/nix/profiles/system",
-                f"{SENDS} | {TAKES}",
+                f"ssh {SERVER} '{DAY}'",
+                f"{SENDS} | {TAKES} --to-command='{WRITES}' 'hosts/monados/*'",
                 f"ssh {SERVER} cat /etc/monad/people/alice/person.nix",
                 f"sudo nix shell nixpkgs#age --command {PRINTS}",
                 "ssh-add -d ~/server-second; rm ~/server-second",
@@ -69,6 +78,17 @@ class Typing(unittest.TestCase):
                 "sudo monad-boot confirm VERSION",
             ],
         )
+
+    def test_a_pc_takes_no_lock_from_a_server(self) -> None:
+        readme = str(MODULE / "README.md")
+        for kind, typed in (
+            (remote.DELETES_THE_LOCK, "rm flake.lock"),
+            (remote.BRINGS_THE_LOCK, f"{LOCKS} 'github:{RELEASE}' path:."),
+        ):
+            with self.subTest(typed=typed):
+                self.assertEqual(
+                    [typed], remote.read(readme, self.machine, kind=kind)
+                )
 
 
 if __name__ == "__main__":

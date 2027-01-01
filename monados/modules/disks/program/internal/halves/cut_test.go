@@ -16,9 +16,9 @@ import (
 
 type (
 	guard struct {
-		ask           rule
-		tells         sign
-		hears, trusts bool
+		ask                 rule
+		tells               sign
+		hears, trusts, past bool
 	}
 	sign func(left *disk, blind bool) bool
 	toll struct{ back, lost, placed, gone, heard, wronged int }
@@ -130,10 +130,26 @@ func TestEachFactOfALegWithAPlaceKeepsAWrite(t *testing.T) {
 func TestNoWordOfADiskInUseBringsBackASpareWithAWriteOfItsOwn(t *testing.T) {
 	t.Parallel()
 
-	sum := chains(stories/8, guard{ask: consult, tells: both, hears: true})
-	t.Logf("%+v", sum)
-	if sum.heard < stories/8 || sum.wronged+sum.placed != 0 || sum.lost > 3 {
-		t.Errorf("%+v, want spares that a cut copy keeps out let back, none with its own", sum)
+	marks := guard{ask: consult, tells: both, hears: true}
+	past := marks
+	past.past = true
+	for name, test := range map[string]struct {
+		by    guard
+		least int
+	}{
+		"with a bitmap all marked":      {marks, stories / 8},
+		"whatever its bitmap says, too": {past, stories / 4},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			sum := chains(stories/8, test.by)
+			t.Logf("%+v", sum)
+			if sum.heard < test.least || sum.wronged+sum.placed != 0 || sum.lost > 3 {
+				t.Errorf("%+v, want spares that a cut copy keeps out let back, none with its own",
+					sum)
+			}
+		})
 	}
 }
 
@@ -153,7 +169,7 @@ func (by guard) weighs(left *disk, inside []*disk, blind bool) (stays bool, hear
 	switch {
 	case !by.tells(left, blind):
 		return false, 0
-	case by.hears && !marked(left, blind) && vouches(left, inside):
+	case by.hears && (by.past || !marked(left, blind)) && vouches(left, inside):
 		return false, 1
 	default:
 		return true, 0

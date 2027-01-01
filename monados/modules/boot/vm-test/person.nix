@@ -10,6 +10,6 @@
   keyboards = { };
   sshKeys = {
     laptop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDPQXmEVMVLmeFRyafKMVWgPDkv8/uRBTwmcEDatZzMD";
-    second = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHdi/pd44RiH/+r7BGloK7uZ+d/H+voYiTRMaeGGqVjP";
+    second = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIM/0zPqqXF1CoDiiauBs6VWzFIY40Imy2Nb3Oqq5qOUg";
   };
 }

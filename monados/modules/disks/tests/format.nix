@@ -60,13 +60,11 @@ in
     expected =
       let
         system = [
-          "@cache"
           "@home"
           "@monad"
           "@nix"
           "@persist"
           "@root"
-          "@snapshots"
         ];
         partitions = n: {
           esp = "esp-${n}";
@@ -267,23 +265,32 @@ in
 
   testKeepsCopyOnWriteOnAServer = {
     expr =
-      let
-        inherit ((server { }).config) fileSystems disko;
-      in
-      {
-        options = lib.any (
-          fileSystem:
-          lib.elem "nodatacow" fileSystem.options
-          || lib.elem "nodatasum" fileSystem.options
-        ) (lib.attrValues fileSystems);
-        chattr = lib.any (disk: lib.hasInfix "chattr" disk._create) (
-          lib.attrValues disko.devices.disk
-        );
-      };
-    expected = {
+      lib.mapAttrs
+        (
+          _: built:
+          let
+            inherit (built.config) fileSystems disko;
+          in
+          {
+            options = lib.any (
+              fileSystem:
+              lib.elem "nodatacow" fileSystem.options
+              || lib.elem "nodatasum" fileSystem.options
+            ) (lib.attrValues fileSystems);
+            chattr = lib.any (disk: lib.hasInfix "chattr" disk._create) (
+              lib.attrValues disko.devices.disk
+            );
+          }
+        )
+        {
+          inherit alone partnered;
+          cloud = machine { host = cloudHost { }; };
+          pair = server { };
+        };
+    expected = lib.genAttrs [ "alone" "cloud" "pair" "partnered" ] (_: {
       options = false;
       chattr = false;
-    };
+    });
   };
 
   testFormatsWhatAServerNeeds = {
@@ -297,7 +304,9 @@ in
       in
       {
         levels = map (array: array.level) arrays;
-        flags = lib.unique (map (array: array.extraArgs) arrays);
+        flags = lib.unique (
+          map (array: { inherit (array) extraArgs metadata; }) arrays
+        );
         members = map (member: { inherit (member) name device; }) [
           devices.disk.disk-1.content.partitions.system.content
           aloneDevices.disk.disk-0.content.partitions.system.content
@@ -361,10 +370,13 @@ in
           1
         ];
         flags = [
-          [
-            "--assume-clean"
-            "--bitmap=internal"
-          ]
+          {
+            extraArgs = [
+              "--assume-clean"
+              "--bitmap=internal"
+            ];
+            metadata = "default";
+          }
         ];
         members = [
           {

@@ -21,13 +21,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > 2. In `.github/renovate.json`, remove the rule for `tools/*/mise.toml` with
 >    the `postUpgradeTasks`: updates then run Renovate's own `mise lock` of the
 >    tools that changed. In the same change, delete
->    `tools/maps/templates/relock.tmpl` and every mention of the relock in
+>    `tools/maps/templates/relock.tmpl`, but what it says of
+>    `monados/flake.lock`, and every mention of the relock in
 >    `tools/maps/` and `CONTRIBUTING.md`.
 > 3. Turn lock file maintenance back on for every manager: set the top-level
 >    `lockFileMaintenance.enabled` to `true` and drop the override under `nix`,
 >    so one pull request, twice a day, runs `mise lock --bump` and
 >    `nix flake update`.
-> 4. Remove `RENOVATE_ALLOWED_COMMANDS` from `.github/workflows/renovate.yml`.
+> 4. In `.github/workflows/renovate.yml`, leave only `monados/scripts/update` in
+>    `RENOVATE_ALLOWED_COMMANDS`.
 > 5. Update the descriptions of the Renovate rules that mention these steps.
 > 6. Check that an update and a lock file maintenance pull request lock the
 >    PyPI tools and merge on their own, then delete this note.
@@ -234,21 +236,50 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 >    takes over a quarter longer, stop here: keep `leftovers.nix`, and write
 >    the times in this note.
 > 4. In `monados/modules/nix/`, delete `leftovers.nix`, its import in
->    `default.nix`, and its two tests in `tests.nix`. In `options.nix`, put an
+>    `default.nix`, and the four tests in `tests.nix` whose names say leftovers
+>    or a version that is not whole. In `cleanup.nix`, remove what waits for it,
+>    and give the command of a server the new option. In `options.nix`, put an
 >    option that turns on `fsync-store-paths` in place of `leftovers`, and set
 >    it in `monados/roles/base.nix`. Take `nix-leftovers.service` out of
 >    `monados/roles/tests.nix`, its rule out of `monados/tests/nodes.nix` and
 >    `nodes-test.nix` next to it, and `nix.leftovers` out of
 >    `monados/modules/boot/vm-test/wide.nix`.
 > 5. In `monados/core/vm-test/steps.py`, remove `lose_the_data`,
->    `break_a_version` and, from `cut_an_update`, the checks `cleanup` and
+>    `break_a_version`, `mend_a_version` and, from `cut_an_update`, the checks `cleanup` and
 >    `counted-and-not-there`; do the same in `test_steps.py` next to it.
 >    `built-again` then shows that a cut leaves no path counted and gone.
-> 6. In `monados/README.md`, remove the row "The first command that uses Nix on
->    the server says nothing for a while", and run `task docs` in `monados/`.
+> 6. In `monados/README.md`, remove the rows "The first command that uses Nix on
+>    the server says nothing for a while" and "The greeting names
+>    `nix-leftovers.service`", and the section "A Version That Is Not Whole".
+>    Run `task docs` in `monados/`.
 > 7. Check that the VM (hosts) jobs of the CI workflow are green.
 > 8. Once each server runs that version, type `sudo rm /nix/var/nix/flushed` on
 >    it, then delete this note.
+
+> [!IMPORTANT]
+> **Priority: move monados back to the BlueZ of nixpkgs, then delete this
+> note.**
+>
+> The BlueZ of nixpkgs, 5.87, lacks fixes of security flaws that its authors
+> released in 5.88, so `monados/modules/bluetooth/fixes.nix` adds them, and
+> each PC compiles it. It stops doing it by itself with 5.88. The update is
+> [NixOS/nixpkgs#591835](https://github.com/NixOS/nixpkgs/pull/591835). Check
+> it until it is merged, then:
+>
+> 1. Wait for the lock file maintenance pull request to bring the merge to
+>    `monados/flake.lock`, or run `task update -- nixpkgs` in `monados/`. It is
+>    red, for `testAddsToBluezTheFixesThatItsVersionLacks`, until step 2 or 3 is
+>    on its branch.
+> 2. With 5.88 some Bluetooth keyboards give no key
+>    ([bluez/bluez#2814](https://github.com/bluez/bluez/issues/2814)). If that
+>    is the version that comes, do not delete `fixes.nix`: put the four commits
+>    that close that issue in place of its own, and `5.89` in place of `5.88`,
+>    there and in `tests.nix`. Stop here until nixpkgs has 5.89.
+> 3. Delete `monados/modules/bluetooth/fixes.nix`, its import in `default.nix`
+>    next to it, and the two tests in `tests.nix` that name BlueZ. Take `bluez`
+>    out of `workstation` in `monados/tests/sizes.json`.
+> 4. Check that the VM (hosts) jobs of the CI workflow are green.
+> 5. Delete this note.
 
 <h1 align="center">
     Monad

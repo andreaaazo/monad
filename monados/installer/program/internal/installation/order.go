@@ -18,7 +18,8 @@ import (
 )
 
 // What a cloud server and its PC agree on: where the PC leaves its order, in the memory of the
-// server, what it may ask, and how a run ends that had begun to write on the disk.
+// server, what it may ask, and how a run ends that had begun to write on the disk, or that could
+// not begin as the server still uses it.
 const (
 	Handover     = "/run/monados-cloud"
 	OrderFile    = "order.json"
@@ -27,6 +28,7 @@ const (
 	UnlockAction = "unlock"
 	MendAction   = "mend"
 	ExitBegun    = 3
+	ExitHeld     = 4
 	Target       = "/mnt"
 
 	sector = 512
@@ -44,18 +46,21 @@ var (
 	// ErrBegun says that a cloud server had begun to write on its disk. In an installation it lost
 	// what it held, and nothing starts from it yet.
 	ErrBegun = errors.New("the server had begun to write on its disk")
+	// ErrHeld says that nothing was erased, as only a restart lets go of a disk to erase.
+	ErrHeld = errors.New("a disk to erase is still in use")
 
 	errOutOfMemory = errors.New("the memory of the server ran out")
 	errSector      = errors.New("monadOS starts only from a disk with sectors of 512 bytes")
 	errSmallDisk   = errors.New("the disk is too small for monadOS")
 )
 
-// Order is what the PC has a cloud server do on itself: the host, its plan, and what the PC built
-// of it.
+// Order is what the PC has a cloud server do on itself: the host, its plan, what the PC built of
+// it, and the public key that the host has in the folder of its owner.
 type Order struct {
 	Plan   *plan  `json:"plan"`
 	Format string `json:"format"`
 	Host   string `json:"host"`
+	Named  string `json:"named"`
 	System string `json:"system"`
 }
 
@@ -66,10 +71,11 @@ func (installation *Installation) Begin(ctx context.Context, order *Order) error
 	return installation.obey(ctx, order, func(todo *job) []step {
 		return []step{
 			{name: lookStep, run: todo.findPlace},
-			{name: "read both ends of the disk", run: todo.readEnds},
 			{name: readNetworkStep, run: todo.readNetwork},
 			{name: askPasswordStep, run: todo.askLongPassword},
 			{name: "give the passphrase", run: todo.givePassphrase},
+			{name: findAgainStep, run: todo.findPlace},
+			{name: "read both ends of the disk", run: todo.readEnds},
 			{name: confirmStep, run: todo.confirmCloud},
 			todo.still(step{name: "format the disk", run: todo.formatCloud}),
 			{name: checkMountedStep, run: todo.checkMounted},
@@ -110,7 +116,7 @@ func (installation *Installation) obey(
 
 	todo := &job{
 		Installation: installation, format: order.Format, host: order.Host, plan: order.Plan,
-		repository: repository, system: order.System,
+		named: order.Named, repository: repository, system: order.System,
 	}
 	todo.killed = todo.countKilled(ctx)
 	walkErr := todo.walk(ctx, steps(todo))
@@ -120,7 +126,7 @@ func (installation *Installation) obey(
 	if walkErr == nil {
 		return nil
 	}
-	walkErr = errors.Join(walkErr, todo.closeDisk(context.WithoutCancel(ctx)))
+	walkErr = errors.Join(walkErr, todo.closeDisk(ctx))
 	if todo.isErasing {
 		return errors.Join(ErrBegun, walkErr)
 	}
@@ -182,7 +188,7 @@ func (todo *job) findPlace(ctx context.Context) error {
 func tellPlaces(disks []machine.Disk) string {
 	told := make([]string, 0, len(disks))
 	for _, disk := range disks {
-		told = append(told, tell(disk.String()+"\n     place: "+disk.Link(), &disk))
+		told = append(told, disk.Told(disk.String()+"\n     place: "+disk.Link()))
 	}
 
 	return strings.Join(told, "")
@@ -192,7 +198,6 @@ func (todo *job) formatCloud(ctx context.Context) error {
 	if sayErr := todo.person.Say("\nFormatting the disk."); sayErr != nil {
 		return sayErr
 	}
-	todo.isErasing = true
 
-	return todo.programs.Talk(ctx, todo.format)
+	return todo.runFormat(ctx, todo.format)
 }

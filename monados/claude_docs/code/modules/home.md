@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `shell.nix` | bash, which gives the programs the variables set here |
 | `terminal.nix` | kitty |
 | `tests.nix` | the unit tests |
-| `vm-test/` | the layouts of three keyboards, how the login ends |
+| `vm-test/` | the layouts of three keyboards, the keys to a text console, how the login ends |
 
 ## How it works
 
@@ -46,6 +46,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   and hides the DejaVu Sans of fontconfig (ADR 0064), together: kitty needs one (trial).
 - Git is here, not in the Nix slice (the user decided): a machine rebuilds without it;
   `sudo` finds it through the `PATH` of the person.
+- `terminal.nix` copies kitty without the compiler of its shaders, 74 MiB, which only `custom_shaders`
+  needs (`kitty/shaders/slang.py`), with `lighter` (ADR 0261).
 - `programs.bash.enable`: home-manager passes `home.sessionVariables` only through the
   files of a shell it manages (trial).
 - `.local/state/home-manager` is kept through `monad.persistence.users`: it says which
@@ -136,8 +138,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The three tests of the line see only their fixtures: the home alone, and two hosts
   with opposite audio, battery, Bluetooth, bulk disk, hibernation, list of keyboards (empty
   or not) and Wi-Fi.
-- Not seen: a home set by another slice only for a keyboard layout, a kind of main disk,
-  what a disk holds, a piece of hardware, or two choices those hosts do not combine.
+- Not seen: a home set by another slice for what those hosts do not combine.
 - Nor one set by the server role, which turns no home on: the day it does adds a server to
   those hosts.
 - No person lists a keyboard yet: every one has the layout of the machine.

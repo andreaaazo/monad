@@ -43,7 +43,6 @@ let
         // {
           "@fast" = {
             mountpoint = cfg.data.fast;
-            hardened = true;
             noexec = false;
           };
         }
@@ -60,14 +59,21 @@ in
 {
   config = lib.mkIf (cfg.enable && options.monad.disks.virtual.isDefined) {
     boot = {
-      initrd.systemd = {
-        repart = {
-          enable = true;
-          inherit (config.boot.initrd.luks.devices.system) device;
-          discard = false;
-          extraArgs = [ "--grain-size=1M" ];
+      initrd = {
+        availableKernelModules = [
+          "virtio_blk"
+          "virtio_pci"
+          "virtio_scsi"
+        ];
+        systemd = {
+          repart = {
+            enable = true;
+            inherit (config.boot.initrd.luks.devices.system) device;
+            discard = false;
+            extraArgs = [ "--grain-size=1M" ];
+          };
+          services.systemd-repart.before = [ "systemd-cryptsetup@system.service" ];
         };
-        services.systemd-repart.before = [ "systemd-cryptsetup@system.service" ];
       };
       kernelParams = [ "gpt" ];
     };

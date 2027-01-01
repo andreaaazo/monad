@@ -11,6 +11,7 @@ import (
 	"errors"
 	"maps"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -52,22 +53,27 @@ type programs struct {
 	links   map[string]string
 	failing string
 	listing string
+	types   string
 	volumes string
 }
 
 func (machine programs) Read(
 	_ context.Context, _, name string, arguments ...string,
 ) ([]byte, error) {
-	if name == machine.failing {
+	if name == machine.failing || !keepsWords(arguments) {
 		return nil, errProgram
 	}
 	run := name + " " + strings.Join(arguments, " ")
-	if run == "pvs --reportformat json --options pv_name,vg_uuid,vg_name,pv_in_use" {
+	if run == "pvs --config devices/scan_lvs=1 --reportformat json"+
+		" --options pv_uuid,vg_uuid,vg_name,pv_in_use" {
 		return []byte(machine.volumes), nil
 	}
+	if run == "partx --show --noheadings --output TYPE /dev/sda" {
+		return []byte(machine.types), nil
+	}
 	if run == "lsblk --json --bytes --tree"+
-		" --output NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PARTLABEL,"+
-		"FSTYPE,LABEL,UUID" {
+		" --output NAME,PATH,TYPE,TRAN,SIZE,LOG-SEC,VENDOR,MODEL,MOUNTPOINTS,PTTYPE,PARTTYPE,"+
+		"PARTLABEL,FSTYPE,LABEL,UUID" {
 		return []byte(machine.listing), nil
 	}
 
@@ -136,31 +142,35 @@ func TestReadPlacesNamesEachDiskByItsPlaceAlone(t *testing.T) {
 	}
 }
 
-func TestReadKnowsADiskByWhatItHolds(t *testing.T) {
+func TestEachDiskSaysWhatItHolds(t *testing.T) {
 	t.Parallel()
 
-	for label, want := range map[string]string{
-		`"disk-main-system"`: ", holds partitions of a monadOS",
-		`"disk-bulk-bulk"`:   ", holds partitions of a monadOS",
-		`"system-12"`:        ", holds partitions of a monadOS",
-		`"system-a"`:         ", holds partitions",
-		`"a disk-bulk-bulk"`: ", holds partitions",
-		`"Windows"`:          ", holds partitions",
-		"null":               ", holds partitions",
+	label := func(name string) string { return `"children": [{"partlabel": ` + name + `}]` }
+	for held, want := range map[string]string{
+		`"fstype": "ext4", "label": "PHOTOS"`:                  `ext4 "PHOTOS"`,
+		`"fstype": "crypto_LUKS"`:                              "locked files",
+		`"fstype": "btrfs", "label": "FAMILY", "uuid": "B1"`:   `btrfs "FAMILY"`,
+		`"fstype": "zfs_member", "label": "tank", "uuid": "7"`: `zfs_member "tank"`,
+		`"fstype": null`: "nothing recognized",
+		`"children": [{"fstype": "vfat", "label": "EFI"}, {"fstype": "ntfs"}]`: `vfat "EFI", ntfs`,
+		label(`"disk-main-system"`): "a monadOS: ",
+		label(`"disk-bulk-bulk"`):   "a monadOS: ",
+		label(`"system-12"`):        "a monadOS: ",
+		label(`"monad-part2"`):      "a monadOS: ",
+		label(`"monad-part1"`):      "partitions of an unknown kind",
+		label(`"system-a"`):         "partitions of an unknown kind",
+		label(`"a disk-bulk-bulk"`): "partitions of an unknown kind",
+		label(`"Windows"`):          "partitions of an unknown kind",
+		label("null"):               "partitions of an unknown kind",
 	} {
-		disk := look(t, programs{
-			links: map[string]string{"sda": properties("A1", "ata-Used_A1")},
-			listing: `{"blockdevices": [{"name": "sda", "type": "disk", "size": 1073741824,
-				"children": [{"name": "sda1", "type": "part", "partn": 1, "partlabel": ` +
-				label + `}]}]}`,
-		}).Disks[0]
-		if found := disk.Contents(); found != want {
-			t.Errorf("with the label %s, Contents() = %q, want %q", label, found, want)
+		disk := holding(t, "", held)[0]
+		if found := disk.Holding("Used"); found != "Used\n     holds now: "+want {
+			t.Errorf("of %s, Holding() = %q, want %q", held, found, want)
 		}
-	}
-
-	if found := look(t, desktop()).Disks[1].Contents(); found != "" {
-		t.Errorf("of an empty disk, Contents() = %q", found)
+		told := "  Used\n     serial number: SDA\n     holds now: " + want + "\n"
+		if found := disk.Told("Used"); found != told {
+			t.Errorf("of %s, Told() = %q, want %q", held, found, told)
+		}
 	}
 }
 
@@ -172,6 +182,7 @@ func TestReadTellsAMonadOSThatSomethingHoldsOpen(t *testing.T) {
 		`"system-0"` + layer:         true,
 		`"disk-main-system"` + layer: true,
 		`"disk-bulk-bulk"` + layer:   true,
+		`"monad-part2"` + layer:      true,
 		`"Windows"` + layer:          false,
 		`"system-0"`:                 false,
 	} {
@@ -536,4 +547,11 @@ func show(disks []Disk) []string {
 	}
 
 	return shown
+}
+
+// keepsWords says that a shell takes each word as it is, as the one between the PC and a server.
+func keepsWords(words []string) bool {
+	return !slices.ContainsFunc(words, func(word string) bool {
+		return !regexp.MustCompile(`^[A-Za-z0-9_./:,=+-]+$`).MatchString(word)
+	})
 }

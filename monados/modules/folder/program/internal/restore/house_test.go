@@ -6,10 +6,12 @@
 package restore_test
 
 import (
+	"context"
 	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
@@ -21,6 +23,16 @@ func (home *home) follows(other *home) {
 	home.Git("fetch", "--quiet", "--update-head-ok", other.State+"/history",
 		"+"+shared+":"+shared, "+"+shared+":refs/heads/folder")
 	home.Git("reset", "--quiet", "--hard")
+}
+
+// joins is a device that met another: one change holds what both did.
+func (home *home) joins(other *home, words ...string) {
+	home.Git("fetch", "--quiet", other.State+"/history", shared+":refs/devices/"+other.name)
+	home.Git(slices.Concat([]string{
+		"-c", "gpg.format=ssh", "-c", "user.signingKey=" + home.Secret(), "merge", "--quiet",
+		"--gpg-sign", "--message", "a join", "refs/devices/" + other.name,
+	}, words)...)
+	home.Git("update-ref", shared, "HEAD")
 }
 
 // gives signs what the folder holds now.
@@ -37,6 +49,23 @@ func (home *home) gives() {
 	if err != nil {
 		home.Fatal(err)
 	}
+}
+
+// forces signs a file by hand, whatever a look would say of it.
+func (home *home) forces(file string) {
+	home.Git("add", "--force", file)
+	home.Git("commit", "--quiet", "--no-gpg-sign", "--message", "a file by hand")
+	home.Git("-c", "gpg.format=ssh", "-c", "user.signingKey="+home.Secret(), "commit",
+		"--quiet", "--amend", "--gpg-sign", "--no-edit")
+	home.Git("update-ref", shared, "HEAD")
+}
+
+// signedOn signs the last change again, as on another day.
+func (home *home) signedOn(day string) {
+	home.Shell("GIT_COMMITTER_DATE=" + day + "T12:00:00 git -c gpg.format=ssh " +
+		"-c user.signingKey=" + home.Secret() + " commit --quiet --amend --gpg-sign --no-edit " +
+		"--date=" + day + "T12:00:00")
+	home.Git("update-ref", shared, "HEAD")
 }
 
 // lets is the owner who lets another device in.
@@ -107,11 +136,16 @@ func (stick *stick) seals(folder, name string, words ...string) {
 	}
 }
 
-// asks is what a restore into a folder is given.
+// asks is what a restore into a folder is given. On a terminal the person is sure.
 func (stick *stick) asks(folder string) *restore.Settings {
 	return &restore.Settings{
 		Age: stick.age, Agent: "none", Folder: folder, From: stick.folder, Git: "git",
 		Keygen: "ssh-keygen",
+		Asks: func(_ context.Context, question string) (string, error) {
+			stick.asked = question
+
+			return stick.answer, nil
+		},
 	}
 }
 

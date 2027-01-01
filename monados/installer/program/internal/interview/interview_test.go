@@ -28,6 +28,7 @@ Is this disk a hard disk or an SSD? Linux cannot be sure: a USB adapter or a dis
 answer in the place of the disk.
   Slow, 0 MB, SSD or hard disk, `
 	kindEnd = `
+     holds now: nothing recognized
 A hard disk spins: its label gives a speed, as 5400 or 7200 RPM, and you can hear it. An SSD
 has nothing that moves.
 `
@@ -457,7 +458,9 @@ func TestCompleteNeverTakesTheTwinOfADiskThatIsUnplugged(t *testing.T) {
 	asking.facts.Disks[0].Monados = true
 
 	_, askErr := asking.Complete(t.Context(), host(), answers())
-	offered := []string{"Fast, 0 MB, NVMe SSD, nvme-Fast_TWIN_1, holds partitions of a monadOS"}
+	offered := []string{
+		"Fast, 0 MB, NVMe SSD, nvme-Fast_TWIN_1\n     holds now: a monadOS: ext4 \"PHOTOS\"",
+	}
 	if !errors.Is(askErr, errAsked) || len(human.said) != 1 ||
 		!strings.Contains(human.said[0], mainLink) || !slices.Equal(human.offered[:1], offered) {
 		t.Errorf("Complete() = %v, said %q, offered %q", askErr, human.said, human.offered)
@@ -489,9 +492,9 @@ Left out, as no name in /dev/disk/by-id is theirs alone:
   Twin, 0 MB, SSD, /dev/sda
 `
 	offered := []string{
-		"Fast, 0 MB, NVMe SSD, nvme-Fast_SERIAL_1",
+		"Fast, 0 MB, NVMe SSD, nvme-Fast_SERIAL_1\n     holds now: ext4 \"PHOTOS\"",
 		"Slow, 0 MB, hard disk, scsi-2 (without the serial number of the disk itself:" +
-			" another one in its place can have this name)",
+			" another one in its place can have this name)\n     holds now: nothing recognized",
 	}
 	if human.menu != menu || !slices.Equal(human.offered, offered) {
 		t.Errorf("Complete() asked %q %q, want %q %q", human.menu, human.offered, menu, offered)
@@ -504,6 +507,7 @@ func TestCompleteRefusesATextThatCannotBe(t *testing.T) {
 	for zone, want := range map[string]error{
 		"zurich":        errPattern,
 		"Europe/Zurigo": errUnknown,
+		"America/Knox":  errUnknown,
 		"../etc/passwd": errPattern,
 	} {
 		current := answers()
@@ -720,14 +724,22 @@ func interviewer(t *testing.T, human *person) *Interview {
 	if folderErr := os.Mkdir(filepath.Join(zones, "Europe"), 0o700); folderErr != nil {
 		t.Fatal(folderErr)
 	}
+	if folderErr := os.MkdirAll(filepath.Join(zones, "America", "Knox"), 0o700); folderErr != nil {
+		t.Fatal(folderErr)
+	}
 	zone := filepath.Join(zones, "Europe", "Zurich")
 	if writeErr := os.WriteFile(zone, nil, 0o600); writeErr != nil {
 		t.Fatal(writeErr)
 	}
 
 	return New(human, &machine.Facts{Disks: []machine.Disk{
-		{Links: []string{mainLink, otherLink}, Model: "Fast", Serial: true, Type: "nvme"},
-		{Links: []string{bulkLink}, Model: "Slow", Type: "hdd"},
+		{
+			Details: &machine.Details{Holds: []string{`ext4 "PHOTOS"`}},
+			Links:   []string{mainLink, otherLink}, Model: "Fast", Serial: true, Type: "nvme",
+		},
+		{
+			Details: &machine.Details{}, Links: []string{bulkLink}, Model: "Slow", Type: "hdd",
+		},
 	}}, "27.05", map[string]string{"timeZone": zones}, Others{})
 }
 

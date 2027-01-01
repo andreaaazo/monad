@@ -6,10 +6,14 @@
 package terminal
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"io"
+	"os"
+	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 )
 
@@ -19,6 +23,12 @@ var errBroken = errors.New("the terminal is broken")
 
 type failing struct {
 	turn int
+}
+
+type interrupted struct {
+	cut       func()
+	hidden    error
+	isVisible bool
 }
 
 func (broken *failing) Write(content []byte) (int, error) {
@@ -32,6 +42,61 @@ func (broken *failing) next() error {
 	}
 
 	return nil
+}
+
+func (shown *interrupted) echo(ctx context.Context, visible bool) error {
+	if ctx.Err() != nil {
+		return errBroken
+	}
+	shown.isVisible = visible
+	first := shown.hidden
+	shown.hidden = nil
+	shown.cut()
+
+	return first
+}
+
+func TestASecretGoesToATerminalAlone(t *testing.T) {
+	t.Parallel()
+
+	const told = "this command shows a secret, and what it writes now goes to no terminal: a\n" +
+		"file or another program may keep it. Nothing was asked, and nothing has changed. In a" +
+		" terminal\ntype this alone, with no > and no | after it:\n  cloud install trial"
+	screen := open(t, "/dev/ptmx")
+	taken, given, pipeErr := os.Pipe()
+	if pipeErr != nil {
+		t.Fatal(pipeErr)
+	}
+	kept := open(t, filepath.Join(t.TempDir(), "kept"))
+	shut, openErr := os.Open("/dev/ptmx")
+	if failure := errors.Join(openErr, shut.Close()); failure != nil {
+		t.Fatal(failure)
+	}
+	for name, test := range map[string]struct {
+		outputs   []io.Writer
+		isRefused bool
+	}{
+		"a terminal":             {[]io.Writer{screen}, false},
+		"a terminal that closed": {[]io.Writer{shut}, true},
+		"a terminal twice":       {[]io.Writer{screen, screen}, false},
+		"a pipe":                 {[]io.Writer{given}, true},
+		"a file":                 {[]io.Writer{kept}, true},
+		"nothing that is a file": {[]io.Writer{&strings.Builder{}}, true},
+		"nowhere":                {[]io.Writer{open(t, os.DevNull)}, true},
+		"a file first":           {[]io.Writer{kept, screen}, true},
+		"a pipe last":            {[]io.Writer{screen, given}, true},
+	} {
+		refusal := CheckScreen("cloud install trial", test.outputs...)
+		if (refusal != nil) != test.isRefused {
+			t.Errorf("CheckScreen() of %s = %v", name, refusal)
+		}
+		if refusal != nil && refusal.Error() != told {
+			t.Errorf("CheckScreen() of %s says %q, want %q", name, refusal, told)
+		}
+	}
+	if closeErr := errors.Join(taken.Close(), given.Close()); closeErr != nil {
+		t.Fatal(closeErr)
+	}
 }
 
 func TestChooseAsksAgainUntilTheNumberExists(t *testing.T) {
@@ -63,11 +128,16 @@ func TestChooseSomeAsksForAtLeastOne(t *testing.T) {
 func TestConfirmTakesOnlyYesOrNo(t *testing.T) {
 	t.Parallel()
 
-	person := New(strings.NewReader("maybe\nY\n"), io.Discard, silent)
-
-	confirmed, askErr := person.Confirm(t.Context(), "Sure")
-	if askErr != nil || !confirmed {
-		t.Fatalf("Confirm() = %t, %v; want true", confirmed, askErr)
+	var screen strings.Builder
+	person := New(strings.NewReader("maybe\n\nn\nY\n"), &screen, silent)
+	for _, want := range []bool{false, true} {
+		confirmed, askErr := person.Confirm(t.Context(), "Sure")
+		if askErr != nil || confirmed != want {
+			t.Fatalf("Confirm() = %t, %v; want %t", confirmed, askErr, want)
+		}
+	}
+	if refused := strings.Count(screen.String(), errNotYesOrNo.Error()); refused != 2 {
+		t.Errorf("Confirm() refused %d answers, want 2", refused)
 	}
 }
 
@@ -146,6 +216,33 @@ func TestSecretIsTypedTwiceAndHidden(t *testing.T) {
 	}
 }
 
+func TestCtrlCWhileASecretIsTypedGivesTheEchoBack(t *testing.T) {
+	t.Parallel()
+
+	never, writer := io.Pipe()
+	t.Cleanup(func() {
+		if closeErr := writer.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	isShown := true
+	echo := func(ctx context.Context, visible bool) error {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		isShown = visible
+		cancel()
+
+		return nil
+	}
+	_, askErr := New(never, io.Discard, echo).Secret(ctx, "Password")
+	if !errors.Is(askErr, context.Canceled) || !isShown {
+		t.Errorf("Secret() = %v, and the terminal shows what is typed: %t", askErr, isShown)
+	}
+}
+
 func TestASecretThatIsNotTypedWholeIsNone(t *testing.T) {
 	t.Parallel()
 
@@ -182,6 +279,22 @@ func TestASecretIsNoneWhenTheTerminalFails(t *testing.T) {
 	}
 }
 
+func TestASecretThatIsInterruptedLeavesTheTerminalShown(t *testing.T) {
+	t.Parallel()
+
+	for name, hidden := range map[string]error{"as it waits": nil, "as it hides": errBroken} {
+		ctx, cut := context.WithCancel(t.Context())
+		input, typing := io.Pipe()
+		shown := &interrupted{cut: cut, hidden: hidden}
+		secret, askErr := New(input, io.Discard, shown.echo).Secret(ctx, "Password")
+		closeErr := typing.Close()
+		if !shown.isVisible || secret != "" || closeErr != nil ||
+			!errors.Is(askErr, cmp.Or(hidden, context.Canceled)) {
+			t.Errorf("%s: Secret() = %q, %v; shown: %t", name, secret, askErr, shown.isVisible)
+		}
+	}
+}
+
 func TestAnAnswerThatCannotBeRefusedIsNotTaken(t *testing.T) {
 	t.Parallel()
 
@@ -202,4 +315,21 @@ func notZero(answer string) error {
 
 func silent(context.Context, bool) error {
 	return nil
+}
+
+func open(t *testing.T, name string) *os.File {
+	t.Helper()
+
+	//nolint:gosec // The test names it.
+	file, openErr := os.OpenFile(name, os.O_RDWR|os.O_CREATE|syscall.O_NOCTTY, 0o600)
+	if openErr != nil {
+		t.Fatal(openErr)
+	}
+	t.Cleanup(func() {
+		if closeErr := file.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+
+	return file
 }

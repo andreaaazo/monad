@@ -16,14 +16,17 @@ AWAITS = (
 )
 CALLED = "/run/monad-folder-call/called.json"
 CHOICES = "hosts/other/host.nix"
+CHOOSE = "monad-folder choose"
 FOLDER = "/persist/monad"
 GIVEN = "refs/monad/folder"
 LINK = "eth1"
 MAKES = """{
   outputs = _: {
     nixosConfigurations = builtins.mapAttrs (name: _: {
-      config.system.build.toplevel.outPath =
-        import (./hosts + "/${name}/host.nix");
+      config.system.build.toplevel = let
+        made = (import (./hosts + "/${name}/host.nix")).system;
+      in if builtins.match "/nix/store/.*" made == null then made
+        else builtins.appendContext made { ${made}.path = true; };
     }) (builtins.readDir ./hosts);
   };
 }
@@ -35,6 +38,10 @@ NEVER = (
 SYSTEM = "/nix/var/nix/profiles/system"
 VISITS = "/var/lib/monad-folder"
 WAIT = 150
+
+
+def data(system: str) -> str:
+    return f'{{ system = "{system}"; }}'
 
 
 class Wire(TypedDict):
@@ -82,9 +89,10 @@ def alike(one: Pc, other: Pc, place: str, content: str) -> None:
             f"grep --fixed-strings {shlex.quote(content)} {FOLDER}/{place}",
             timeout=WAIT,
         )
+    reads = f"git -C {FOLDER} rev-parse --quiet --verify {GIVEN} || true"
     for _ in range(WAIT):
-        given = {pc.git(f"rev-parse {GIVEN}") for pc in (one, other)}
-        if len(given) == 1:
+        given = {pc.runs(reads) for pc in (one, other)}
+        if len(given) == 1 and "" not in given:
             break
         one.machine.sleep(1)
     else:
@@ -105,7 +113,7 @@ def begin(pc: Pc, **files: str) -> None:
     pc.writes("flake.nix", MAKES)
     pc.writes(".gitignore", "*\n")
     pc.writes(f"people/{pc.person}/person.nix", "{ }")
-    pc.writes(f"hosts/{pc.name}/host.nix", f'"{system}"')
+    pc.writes(f"hosts/{pc.name}/host.nix", data(system))
     pc.looks()
 
 
@@ -139,7 +147,7 @@ def introduce(desk: Pc, lap: Pc, stranger: QemuMachine) -> None:
         f"tcpdump -i {LINK} -U -w {CAUGHT} >/dev/null 2>&1 &", "sleep 1"
     )
     begin(desk)
-    desk.writes(CHOICES, '"one"')
+    desk.writes(CHOICES, data("one"))
     desk.looks()
     begin(lap, desk=desk.runs(f"cat {FOLDER}/devices/desk.json"))
     expect("lap says", lap.says()[:1], [AWAITS])
@@ -156,7 +164,7 @@ def call_where_nobody_answers(desk: Pc, stranger: QemuMachine) -> None:
         f"grep 'never heard' {VISITS}/notices.json", timeout=WAIT
     )
     expect("desk says", desk.says()[1:], [NEVER])
-    desk.writes(CHOICES, '"two"')
+    desk.writes(CHOICES, data("two"))
     desk.looks()
     desk.machine.wait_until_succeeds(
         f"grep $(git --git-dir={VISITS}/history rev-parse {GIVEN})"
@@ -169,7 +177,7 @@ def call_where_nobody_answers(desk: Pc, stranger: QemuMachine) -> None:
 
 def come(desk: Pc, lap: Pc) -> None:
     lap.machine.unblock()
-    alike(desk, lap, CHOICES, '"two"')
+    alike(desk, lap, CHOICES, data("two"))
     desk.machine.wait_until_fails(
         f"grep 'never heard' {VISITS}/notices.json", timeout=WAIT
     )
@@ -190,9 +198,9 @@ def fall_silent(desk: Pc, lap: Pc) -> None:
 
 
 def change_the_address(desk: Pc, lap: Pc) -> None:
-    desk.writes(CHOICES, '"changed"')
+    desk.writes(CHOICES, data("changed"))
     desk.looks()
-    alike(desk, lap, CHOICES, '"changed"')
+    alike(desk, lap, CHOICES, data("changed"))
     before = lap.address()
     lap.machine.succeed(
         f"ip link set dev {LINK} down",
@@ -203,13 +211,41 @@ def change_the_address(desk: Pc, lap: Pc) -> None:
     if before == after:
         message = f"lap is still at {after}"
         raise AssertionError(message)
-    lap.writes(CHOICES, '"three"')
+    lap.writes(CHOICES, data("three"))
     lap.looks()
-    alike(desk, lap, CHOICES, '"three"')
+    alike(desk, lap, CHOICES, data("three"))
     seen = desk.machine.succeed("wg show monad-folder endpoints")
     if after not in seen:
         message = f"desk sees lap at {seen}"
         raise AssertionError(message)
+
+
+def choose_on_one(desk: Pc, lap: Pc) -> None:
+    asks = f"grep '{CHOOSE}' {VISITS}/notices.txt"
+    lap.machine.block()
+    for pc in (desk, lap):
+        pc.writes(CHOICES, data(pc.name))
+        pc.looks()
+    lap.machine.unblock()
+    for pc in (desk, lap):
+        pc.machine.wait_until_succeeds(asks, timeout=WAIT)
+        holds = pc.runs(f"cat {FOLDER}/{CHOICES}")
+        expect("each keeps its own", holds, data(pc.name))
+    shown = lap.runs(f"echo 2 | {CHOOSE}")
+    for part in (
+        f"-{data('lap')}",
+        f"+{data('desk')}",
+        "  1) lap, on ",
+        "  2) desk, on ",
+        "Done. ",
+    ):
+        expect(f"{part} in {shown}", part in shown, wanted=True)
+    alike(desk, lap, CHOICES, data("desk"))
+    for pc in (desk, lap):
+        pc.machine.wait_until_fails(asks, timeout=WAIT)
+        expect("asked again", pc.runs(CHOOSE), "There is nothing to choose.")
+    gone = shown.rsplit("folder: ", 1)[1]
+    expect("what gave way", lap.runs(f"cd {FOLDER} && {gone}"), data("lap"))
 
 
 def give_the_folder_alone(desk: Pc, lap: Pc, wire: Wire) -> None:
@@ -322,6 +358,7 @@ def main(
     come(desk, lap)
     fall_silent(desk, lap)
     change_the_address(desk, lap)
+    choose_on_one(desk, lap)
     give_the_folder_alone(desk, lap, wire)
     cut_the_cable(desk, lap)
     answer_no_stranger(desk, lap, stranger, wire)

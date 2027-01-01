@@ -14,6 +14,8 @@ let
   inherit (config.monad.disks) server;
 
   inherit (import ./legs.nix { inherit config lib; })
+    alone
+    behind
     check
     disks
     leg
@@ -23,6 +25,7 @@ let
     onBtrfs
     part
     partition
+    ran
     reading
     renewing
     results
@@ -39,10 +42,30 @@ let
     Persistent = true;
   };
 
+  oneAtATime = "system-${utils.escapeSystemdPath "monad-disks-reads"}";
+
+  asked = "monad-disks-asked@";
+
+  stamps = "/var/lib/systemd/timers";
+
+  inTurn = {
+    ExecStartPre =
+      map (program: "${lib.getExe' pkgs.coreutils program} ${stamps}/stamp-%N.timer")
+        [
+          "touch"
+          "sync"
+        ];
+    Slice = "${oneAtATime}.slice";
+  };
+
   confined = {
     Type = "oneshot";
     StateDirectory = results;
     CapabilityBoundingSet = [ "CAP_SYS_ADMIN" ];
+    InaccessiblePaths = [
+      "-/sys/kernel/debug"
+      "-/sys/kernel/tracing"
+    ];
     LockPersonality = true;
     MemoryDenyWriteExecute = true;
     NoNewPrivileges = true;
@@ -72,7 +95,8 @@ let
     DevicePolicy = "closed";
     ReadWritePaths = [
       "-/run/mdadm"
-      "-/run/monad-disks-ran"
+      "-${behind}"
+      "-${ran}"
     ];
     RestrictAddressFamilies = "AF_UNIX";
   };
@@ -118,8 +142,7 @@ in
         assertions = [
           {
             assertion =
-              server.alone
-              || lib.all (swap: lib.hasPrefix "/dev/" swap.device) config.swapDevices;
+              alone || lib.all (swap: lib.hasPrefix "/dev/" swap.device) config.swapDevices;
             message = "monad.disks.server has two disks or more, and swaps to a file: the read before an old disk comes back skips the blocks around it.";
           }
         ];
@@ -131,15 +154,21 @@ in
 
         services.btrfs.autoScrub = {
           enable = true;
+          limit = lib.mkDefault "200M";
           fileSystems = [ "/" ] ++ lib.attrValues mounts;
         };
 
         systemd = {
           services = {
             "btrfs-scrub@" = {
-              after = [ "${reading}.service" ];
+              wants = [ "${asked}%N.service" ];
+              after = [
+                "${asked}%N.service"
+                "${reading}.service"
+              ];
+              startLimitIntervalSec = 0;
               restartIfChanged = false;
-              serviceConfig = {
+              serviceConfig = inTurn // {
                 ExecStop = lib.mkForce "${lib.getExe (pkgs.callPackage ./cancel.nix { })} %f";
                 ExecStopPost = "${lib.getExe' program "monad-disks"} record-scrub %f \${EXIT_STATUS}";
                 StateDirectory = [ results ];
@@ -147,11 +176,37 @@ in
             };
             ${check} = {
               description = "Read both copies of each block of %i";
+              wants = [ "${asked}%N.service" ];
+              after = [ "${asked}%N.service" ];
+              startLimitIntervalSec = 0;
+              restartIfChanged = false;
+              serviceConfig =
+                confined
+                // inTurn
+                // {
+                  ExecStart = "${lib.getExe' program "monad-disks"} check-array %i";
+                  ExecStopPost = "${lib.getExe' program "monad-disks"} end-check %i";
+                  BindPaths = [ "/dev/mapper/control" ];
+                  DeviceAllow = [ "/dev/mapper/control rw" ];
+                  InaccessiblePaths = [ "-/sys/kernel/debug" ];
+                  KillMode = "mixed";
+                  PrivateDevices = true;
+                  ReadOnlyPaths = [ "-/sys/kernel/tracing" ];
+                  ReadWritePaths = [
+                    "-/sys/kernel/tracing/instances"
+                    stamps
+                  ];
+                  RestrictAddressFamilies = "none";
+                };
+            };
+            ${asked} = {
+              description = "Have %i asked for again at the next start, unless it begins before";
               restartIfChanged = false;
               serviceConfig = confined // {
-                ExecStart = "${lib.getExe' program "monad-disks"} check-array %i";
-                KillMode = "mixed";
+                ExecStart = "${lib.getExe' pkgs.coreutils "touch"} --date=@1 ${stamps}/stamp-%i.timer";
+                CapabilityBoundingSet = "";
                 PrivateDevices = true;
+                ReadWritePaths = stamps;
                 RestrictAddressFamilies = "none";
               };
             };
@@ -171,7 +226,7 @@ in
               };
             };
           }
-          // lib.optionalAttrs (!server.alone) {
+          // lib.optionalAttrs (!alone) {
             ${returning} = {
               description = "Add again the disks that the start left out of their arrays";
               wantedBy = [ "multi-user.target" ];
@@ -212,6 +267,10 @@ in
                 ExecStart = "${lib.getExe' program "monad-disks"} resume-replace";
               };
             };
+          };
+          slices.${oneAtATime} = {
+            description = "Monthly reads of whole disks, one at a time";
+            sliceConfig.ConcurrencySoftMax = 1;
           };
           timers = {
             ${check} = {

@@ -9,10 +9,13 @@
   inputs,
   isoOf,
   lib,
+  offline,
   secretsOf,
   ...
 }:
 let
+  system = lib.head config.systems;
+
   namesIn =
     folder:
     lib.optionals (builtins.pathExists folder) (
@@ -68,25 +71,10 @@ let
       )
     );
 
-  meetsAnother =
-    folder: name:
-    lib.any (device: builtins.match ".*\"meets\": \"[^\"].*" device != null) (
-      lib.attrValues (removeAttrs (devicesOf folder) [ "${name}.json" ])
-    );
-
-  signersOf =
-    folder:
-    let
-      isServer = lib.hasInfix "\"address\"";
-      signs = builtins.match ".*\"signs\": ?\"(ssh-ed25519 [A-Za-z0-9+/]+)\".*";
-    in
-    lib.sort lib.lessThan (
-      lib.unique (
-        lib.concatMap (device: lib.defaultTo [ ] (signs device)) (
-          lib.filter (device: !isServer device) (lib.attrValues (devicesOf folder))
-        )
-      )
-    );
+  inherit (import ../modules/folder/devices.nix { inherit lib; })
+    meetsAnother
+    signersOf
+    ;
 
   mkHost =
     folder: name:
@@ -109,8 +97,8 @@ let
             _file = toString ./hosts.nix;
             monad = {
               folder = {
-                others = meetsAnother folder name;
-                signers = signersOf folder;
+                others = meetsAnother name (devicesOf folder);
+                signers = signersOf (devicesOf folder);
               };
               host = {
                 inherit name;
@@ -147,21 +135,27 @@ let
       };
       imageOf =
         hosts:
-        (isoOf {
-          inherit choices;
-          data = import ../installer/iso/data.nix {
-            folder = path;
-            inherit hosts lib;
-            secrets = lib.concatMap (
-              host: secretsReadBy folder nixosConfigurations.${host}.config
-            ) hosts;
-          };
-        }).config.system.build.image;
+        refuseWrongPeople
+          (isoOf {
+            inherit choices;
+            data = import ../installer/iso/data.nix {
+              folder = path;
+              inherit hosts lib;
+              secrets = lib.concatMap (
+                host: secretsReadBy folder nixosConfigurations.${host}.config
+              ) hosts;
+            };
+          }).config.system.build.image;
       nixosConfigurations = lib.genAttrs hosts (mkHost folder);
       path =
         (lib.path.splitRoot ./.).root
         + builtins.unsafeDiscardStringContext (toString folder);
       people = peopleOf folder;
+      refuseWrongPeople = import ../installer/iso/people.nix {
+        inherit lib people;
+        inherit (offline.reference) options;
+        readWhole = import ../contracts/person/whole.nix;
+      };
       secrets = secretsOf {
         folder = path;
         hosts = nixosConfigurations;
@@ -169,7 +163,7 @@ let
       };
     in
     {
-      apps.x86_64-linux = {
+      apps.${system} = {
         copy = copy.command;
         secrets = secrets.command;
       };
@@ -183,8 +177,8 @@ let
       nixosConfigurations = copy.warnOfChanges (
         secrets.warnOfStrangers nixosConfigurations
       );
-      packages.x86_64-linux = {
-        inherit (config.flake.packages.x86_64-linux) cloud;
+      packages.${system} = {
+        inherit (config.flake.packages.${system}) cloud;
         iso = imageOf [ ];
       }
       // lib.listToAttrs (

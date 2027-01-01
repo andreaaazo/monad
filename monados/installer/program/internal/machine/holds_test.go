@@ -49,8 +49,8 @@ func TestReadFindsThePartsOfAServer(t *testing.T) {
 func TestReadKnowsTheDisksThatHoldPartsOfTheSameData(t *testing.T) {
 	t.Parallel()
 
-	const volumes = `{"report": [{"pv": [{"pv_name": "/dev/sda", "vg_uuid": "G1"},
-		{"pv_name": "/dev/sdb1", "vg_uuid": "G1"}, {"pv_name": "/dev/sdc", "vg_uuid": ""}]}]}`
+	const volumes = `{"report": [{"pv": [{"pv_uuid": "V1", "vg_uuid": "G1"},
+		{"pv_uuid": "V2", "vg_uuid": "G1"}]}]}`
 	for held, want := range map[string]struct {
 		one, other string
 		sets       [2][]string
@@ -72,6 +72,25 @@ func TestReadKnowsTheDisksThatHoldPartsOfTheSameData(t *testing.T) {
 			other: `"fstype": "isw_raid_member", "uuid": null`,
 			sets:  [2][]string{{"isw_raid_member "}, {"isw_raid_member "}},
 		},
+		"bcachefs": {
+			one:   `"fstype": "bcachefs", "uuid": "C1"`,
+			other: `"children": [{"fstype": "bcachefs", "uuid": "C2"}]`,
+			sets:  [2][]string{{"bcachefs C1"}, {"bcachefs C2"}},
+		},
+		"bcache and Stratis, whose number is of the disk alone": {
+			one:   `"fstype": "bcache", "uuid": "K1", "children": [{"path": "/dev/bcache0"}]`,
+			other: `"fstype": "stratis", "uuid": "S1"`,
+			sets:  [2][]string{{"bcache "}, {"stratis "}},
+		},
+		"a set on two others": {
+			one: `"fstype": "linux_raid_member", "uuid": "M1", "children": [
+				{"fstype": "btrfs", "uuid": "B1"}]`,
+			other: `"fstype": "linux_raid_member", "uuid": "M2", "children": [
+				{"fstype": "btrfs", "uuid": "B1"}]`,
+			sets: [2][]string{
+				{"linux_raid_member M1", "btrfs B1"}, {"linux_raid_member M2", "btrfs B1"},
+			},
+		},
 		"LVM": {
 			one:   `"fstype": "LVM2_member", "uuid": "V1"`,
 			other: `"children": [{"name": "sdb1", "fstype": "LVM2_member", "uuid": "V2"}]`,
@@ -90,16 +109,185 @@ func TestReadKnowsTheDisksThatHoldPartsOfTheSameData(t *testing.T) {
 	}
 }
 
+func TestReadKnowsTheDisksThatWindowsJoins(t *testing.T) {
+	t.Parallel()
+
+	const (
+		dynamic  = "dynamic disk of Windows"
+		ofSpaces = "Storage Spaces of Windows"
+		partOf   = `"children": [{"path": "/dev/sda1", "type": "part", `
+	)
+	for held, want := range map[string]struct {
+		holds string
+		sets  []string
+	}{
+		partOf + `"pttype": "dos", "parttype": "0x42", "label": "D", "uuid": "1"}]`: {
+			holds: dynamic + ` "D"`, sets: []string{dynamic + " "},
+		},
+		partOf + `"pttype": "dos", "parttype": "0x42"}]`: {
+			holds: dynamic, sets: []string{dynamic + " "},
+		},
+		partOf + `"pttype": "gpt", "parttype": "5808c8aa-7e8f-42e0-85d2-e1e90434cfb3"},
+			{"type": "part", "pttype": "gpt", "parttype": "e3c9e316-0b5c-4db8-817d-f92df00215ae"},
+			{"type": "part", "pttype": "gpt", "parttype": "af9b60a0-1431-4f62-bc68-3311714a69ad"}
+			]`: {holds: dynamic, sets: []string{dynamic + " ", dynamic + " "}},
+		partOf + `"pttype": "gpt", "parttype": "e75caf8f-f680-4cee-afa3-b001e56efc2d"}]`: {
+			holds: ofSpaces, sets: []string{ofSpaces + " "},
+		},
+		partOf + `"pttype": "dos", "parttype": "0x7", "fstype": "ntfs"}]`: {holds: "ntfs"},
+		partOf + `"pttype": "gpt", "parttype": null, "fstype": "ntfs"}]`:  {holds: "ntfs"},
+		`"pttype": "dos", "fstype": "ext4"`:                               {holds: "ext4"},
+		`"fstype": "VMFS_volume_member", "uuid": "F1"`: {
+			holds: "VMFS_volume_member", sets: []string{"VMFS_volume_member F1"},
+		},
+	} {
+		disk := holding(t, "", held)[0]
+		if !slices.Equal(disk.Holds, []string{want.holds}) ||
+			!slices.Equal(setsIn(disk.Details), want.sets) {
+			t.Errorf(
+				"of %s, Read() found %q in %q, want %+v",
+				held,
+				disk.Holds,
+				setsIn(disk.Details),
+				want,
+			)
+		}
+	}
+}
+
+func TestReadAsksTheTableForATypeThatLinuxDoesNotGive(t *testing.T) {
+	t.Parallel()
+
+	const (
+		btrfs = `"children": [{"type": "part", "pttype": "dos", "fstype": "btrfs", "uuid": "B1"}]`
+		ntfs  = `"children": [{"type": "part", "pttype": "dos", "fstype": "ntfs"}]`
+		both  = `"children": [{"type": "part", "pttype": "dos"},
+			{"type": "part", "pttype": "dos"}]`
+		typed = `"children": [{"type": "part", "pttype": "dos", "parttype": "0x7"},
+			{"type": "part", "pttype": "dos"}]`
+	)
+	for _, test := range []struct {
+		held, types string
+		want        []string
+	}{
+		{held: ntfs, types: "0x42\n", want: []string{"dynamic disk of Windows "}},
+		{held: ntfs, types: "0x7\n0x42\n", want: []string{"dynamic disk of Windows "}},
+		{held: typed, types: "0x7\n0x42\n", want: []string{"dynamic disk of Windows "}},
+		{held: both, types: "0x42\n", want: []string{
+			"dynamic disk of Windows ", "dynamic disk of Windows ",
+		}},
+		{held: ntfs, types: "0x7\n0x420\n"},
+		{held: btrfs, types: "0x83\n", want: []string{"btrfs B1"}},
+	} {
+		machine := listed(test.held)
+		machine.types = test.types
+		facts, readErr := Read(t.Context(), machine, files(nil), isoLabel)
+		if readErr != nil || !slices.Equal(setsIn(facts.Disks[0].Details), test.want) {
+			t.Errorf("of %s with %q, Read() = %+v, %v", test.held, test.types, facts, readErr)
+		}
+	}
+}
+
+func TestReadGoesOnWhenTheTableOfADiskDoesNotRead(t *testing.T) {
+	t.Parallel()
+
+	const windows = "dynamic disk of Windows"
+	for held, want := range map[string]struct {
+		holds string
+		sets  []string
+	}{
+		"":                                  {holds: windows, sets: []string{windows + " "}},
+		`, "fstype": "ntfs"`:                {holds: windows, sets: []string{windows + " "}},
+		`, "fstype": "btrfs", "uuid": "B1"`: {holds: "btrfs", sets: []string{"btrfs B1"}},
+		`, "fstype": "crypto_LUKS"`:         {holds: "locked files"},
+		`, "fstype": "DM_integrity"`:        {holds: "locked files"},
+	} {
+		machine := listed(`"children": [{"type": "part", "pttype": "dos"` + held + `}]`)
+		machine.types, machine.failing = "0x42\n", "partx"
+		facts, readErr := Read(t.Context(), machine, files(nil), isoLabel)
+		if readErr != nil || !slices.Equal(facts.Disks[0].Holds, []string{want.holds}) ||
+			!slices.Equal(setsIn(facts.Disks[0].Details), want.sets) {
+			t.Errorf("of %q, Read() = %+v, %v, want %+v", held, facts, readErr, want)
+		}
+	}
+}
+
+func TestReadKnowsTheGroupOfACopyAndOfTheVolumeOfAMachine(t *testing.T) {
+	t.Parallel()
+
+	const volumes = `{"report": [{"pv": [
+		{"pv_uuid": "V1", "vg_uuid": "G1"}, {"pv_uuid": "V9", "vg_uuid": "G9"}]}]}`
+	disks := holding(
+		t, volumes, `"fstype": "LVM2_member", "uuid": "V1", "children": [{"name": "fedora-guest",
+			"path": "/dev/mapper/fedora-guest", "fstype": "LVM2_member", "uuid": "V9"}]`,
+		`"fstype": "LVM2_member", "uuid": "V1"`,
+	)
+	for position, want := range [][]string{
+		{"LVM2_member G1", "LVM2_member G9"}, {"LVM2_member G1"},
+	} {
+		if found := setsIn(disks[position].Details); !slices.Equal(found, want) {
+			t.Errorf("disk %d is of %q, want %q", position, found, want)
+		}
+	}
+}
+
+func TestTwoDisksShareTheDeviceThatLinuxBuiltOnBoth(t *testing.T) {
+	t.Parallel()
+
+	const (
+		other  = `"children": [{"path": "/dev/sdb1"}]`
+		shared = `"children": [{"path": "/dev/md0", "children": [{"path": "/dev/mapper/a"}]}]`
+		below  = `"children": [{"path": "/dev/sdb1", "children": [{"path": "/dev/mapper/a"}]}]`
+	)
+	for _, test := range []struct {
+		held [2]string
+		want bool
+	}{
+		{held: [2]string{shared, shared}, want: true},
+		{held: [2]string{shared, below}, want: true},
+		{held: [2]string{shared, other}},
+		{held: [2]string{"", ""}},
+	} {
+		for _, kinds := range [][2]string{
+			{"", ""}, {`"fstype": "btrfs", "uuid": "B1", `, `"fstype": "btrfs", "uuid": "B2", `},
+		} {
+			disks := holding(
+				t, "", strings.TrimSuffix(kinds[0]+test.held[0], ", "),
+				strings.TrimSuffix(kinds[1]+test.held[1], ", "),
+			)
+			if disks[0].Shares(disks[1].Details) != test.want ||
+				disks[1].Shares(disks[0].Details) != test.want {
+				t.Errorf("of %q and %q, they share: %t", kinds, test.held, !test.want)
+			}
+		}
+	}
+}
+
+func TestLockedFilesWithALabelAreLocked(t *testing.T) {
+	t.Parallel()
+
+	disks := holding(
+		t, "", `"fstype": "crypto_LUKS", "label": "MINE"`, `"fstype": "crypto_LUKS"`,
+	)
+	if !disks[0].MayShare(disks[1].Details) || !disks[0].Locks() {
+		t.Errorf("Read() finds no locked files in %q", disks[0].Holds)
+	}
+}
+
 func TestReadTakesAVolumeOfNoGroupForASetOnlyInUse(t *testing.T) {
 	t.Parallel()
 
-	const volumes = `{"report": [{"pv": [{"pv_name": "/dev/sda", "vg_uuid": ""},
-		{"pv_name": "/dev/sdb", "vg_uuid": "", "vg_name": "[unknown]", "pv_in_use": "used"}]}]}`
+	const volumes = `{"report": [{"pv": [
+		{"pv_uuid": "V1", "vg_uuid": ""},
+		{"pv_uuid": "V2", "vg_uuid": "", "vg_name": "[unknown]",
+			"pv_in_use": "used"}]}]}`
 	disks := holding(
-		t, volumes, `"path": "/dev/sda", "fstype": "LVM2_member"`,
-		`"path": "/dev/sdb", "fstype": "LVM2_member"`,
+		t, volumes, `"path": "/dev/sda", "fstype": "LVM2_member", "uuid": "V1"`,
+		`"path": "/dev/sdb", "fstype": "LVM2_member", "uuid": "V2"`,
 	)
-	want := []Member{{Device: "/dev/sdb", Format: "LVM2_member", Set: "LVM2_member "}}
+	want := []Member{{
+		Device: "/dev/sdb", Format: "LVM2_member", Part: "V2", Set: "LVM2_member ",
+	}}
 	if len(disks[0].Members) != 0 || !slices.Equal(disks[0].Holds, []string{"LVM2_member"}) ||
 		!slices.Equal(disks[1].Members, want) {
 		t.Errorf("Read() finds %+v and %+v, want no set and %+v", disks[0], disks[1], want)
@@ -110,11 +298,14 @@ func TestReadFailsOnAVolumeWhoseGroupItCannotTell(t *testing.T) {
 	t.Parallel()
 
 	for told, change := range map[string]func(machine *programs){
+		errNoGroup.Error() + " sda1": func(machine *programs) {
+			machine.volumes = `{"report": [{"pv": [{"pv_uuid": "V2"}]}]}`
+		},
 		"ask pvs":                func(machine *programs) { machine.failing = "pvs" },
 		"read the answer of pvs": func(machine *programs) { machine.volumes = `{"report": [` },
 		errNoGroup.Error():       func(machine *programs) { machine.volumes = `{"report": []}` },
 	} {
-		machine := listed(`"children": [{"name": "sda1", "fstype": "LVM2_member"}]`)
+		machine := listed(`"children": [{"name": "sda1", "fstype": "LVM2_member", "uuid": "V1"}]`)
 		change(&machine)
 		_, readErr := Read(t.Context(), machine, files(nil), isoLabel)
 		if !strings.Contains(fmt.Sprint(readErr), told) {
@@ -143,6 +334,61 @@ func TestReadNeverOffersTheMediumItStartedFrom(t *testing.T) {
 		if found := holding(t, "", held); len(found) != want {
 			t.Errorf("of %s, Read() found %+v, want %d disks", held, found, want)
 		}
+	}
+}
+
+func TestReadSaysWhyItOffersNoOtherUSBDisk(t *testing.T) {
+	t.Parallel()
+
+	const (
+		beside   = `, {"name": "sdb", "type": "disk", "size": 8000000000`
+		big      = `"tran": "usb", "size": 8000000000`
+		label    = `, "label": "` + isoLabel + `"`
+		small    = `"size": 1073741823`
+		tooSmall = "it is too small: use one of 2 GB or more"
+	)
+	for listed, want := range map[string]string{
+		big + `}` + beside + `, "mountpoints": ["/iso"]}`: "the stick of this ISO has the same" +
+			" name: use one of another brand or model",
+		big + `}` + beside + label + `}`: "the stick of this ISO has the same name: use one of" +
+			" another brand or model",
+		big + `}` + beside + `}`: "another disk here has the same name: unplug that one, or use" +
+			" one of another brand or model",
+		`"tran": "usb", ` + small + `}`:  tooSmall,
+		`"tran": "usb", "size": 0}`:      "",
+		`"tran": "sata", ` + small + `}`: "",
+	} {
+		twin := properties("", "usb-Twin-0:0")
+		facts := look(t, programs{
+			links:   map[string]string{"sda": twin, "sdb": twin},
+			listing: `{"blockdevices": [{"name": "sda", "type": "disk", ` + listed + `]}`,
+		})
+		var why []string
+		for _, disk := range slices.Concat(facts.Small, facts.Unnamed) {
+			if len(facts.Small) > 0 || disk.USB {
+				why = append(why, disk.Why)
+			}
+		}
+		if strings.Join(why, "") != want || len(facts.Disks) != 0 {
+			t.Errorf("of %s, Read() says %q, want %q", listed, why, want)
+		}
+	}
+}
+
+func TestReadOffersAnotherStickWithTheLabelOfTheISO(t *testing.T) {
+	t.Parallel()
+
+	facts := look(t, programs{
+		links: map[string]string{
+			"sda": properties("A1", "usb-Old_A1"), "sdb": properties("B2", "usb-New_B2"),
+		},
+		listing: `{"blockdevices": [
+			{"name": "sda", "type": "disk", "size": 8000000000, "label": "` + isoLabel + `"},
+			{"name": "sdb", "type": "disk", "size": 8000000000, "label": "` + isoLabel + `",
+			 "children": [{"mountpoints": ["/iso"]}]}]}`,
+	})
+	if found := bases(facts.Disks); !slices.Equal(found, []string{"usb-Old_A1"}) {
+		t.Errorf("beside the stick it started from, Read() offers %q", found)
 	}
 }
 

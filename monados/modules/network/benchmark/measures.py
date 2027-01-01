@@ -36,8 +36,13 @@ NAME_AFTER_SILENCE = (
     f"Name looked up after {PAUSE_SECONDS} s of silence, median"
 )
 
+NEXT_NAME = "Name looked up right after another, median"
+WRONG_CLOCK = "Clock one hour ahead, right after, median"
+
 LIMITS = (
     ("Cable", NAME_AFTER_SILENCE, 200, ("cable-monados",)),
+    ("Cable", NEXT_NAME, 60, ("cable-monados",)),
+    ("Cable", WRONG_CLOCK, 11, ("cable-monados",)),
     ("Cable", "Upload to a far server, median", 250, ("cable-monados",)),
     ("Speed", "Wait of a packet, 95 of 100 under", 10, ("fast",)),
     (
@@ -69,6 +74,8 @@ LIMITS = (
 
 GUARD_NO_SETTING = {
     NAME_AFTER_SILENCE,
+    NEXT_NAME,
+    WRONG_CLOCK,
     "From connecting to an address, median",
     "Silence while moving to another access point, median",
 }
@@ -121,12 +128,8 @@ def wired_measures(measured: Mapping[str, Wired]) -> dict[str, Measure]:
         NAME_AFTER_SILENCE: measure(
             "ms", "less", lambda r: r.first_names, least=20
         ),
-        "Name looked up right after another, median": measure(
-            "ms", "less", lambda r: r.next_names, least=20
-        ),
-        "Clock one hour ahead, right after, median": measure(
-            "s", "less", lambda r: r.clocks, least=5
-        ),
+        NEXT_NAME: measure("ms", "less", lambda r: r.next_names, least=20),
+        WRONG_CLOCK: measure("s", "less", lambda r: r.clocks, least=5),
         "False clock on the network refused": measure(
             "", "more", lambda r: [r.doubts_impostor]
         ),
@@ -228,6 +231,10 @@ def measures_of(measured: Mapping[str, Result]) -> history.Results:
             ),
             "Another DHCPv6 identifier on another network": hidden(
                 lambda r: r.elsewhere.dhcp.isdisjoint(r.connected.identity.dhcp)
+            ),
+            "MAC of the last network hidden in the IPv6 link-local "
+            "address": hidden(
+                lambda r: not r.elsewhere.tells(r.connected.identity.mac)
             ),
             "Another IPv6 link-local address on another network": hidden(
                 lambda r: r.elsewhere.link_local.isdisjoint(

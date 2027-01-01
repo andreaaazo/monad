@@ -6,6 +6,8 @@
 let
   person = "alice";
 
+  greeted = "/run/greeted";
+
   addresses = {
     desk = "192.0.2.1";
     lap = "192.0.2.2";
@@ -18,7 +20,10 @@ let
     pkgs: lib.removeSuffix " snakeoil" (keys pkgs).snakeOilEd25519PublicKey;
 
   common = { config, ... }: {
-    imports = [ slices ];
+    imports = [
+      slices
+      ../../../tests/without-a-role.nix
+    ];
 
     monad = {
       network.enable = true;
@@ -31,24 +36,16 @@ let
 
     networking = {
       interfaces = lib.mkForce { };
-      resolvconf.enable = false;
       wireless.iwd.enable = lib.mkForce false;
     };
-    services = {
-      chrony.enable = lib.mkForce false;
-      userborn.enable = true;
-    };
+    services.chrony.enable = lib.mkForce false;
     systemd.network.networks."20-wire" = {
       address = [ "${addresses.${config.networking.hostName}}/24" ];
       matchConfig.Name = "eth1";
     };
-    time.timeZone = "UTC";
-    users.users = {
-      root.hashedPassword = lib.mkForce null;
-      ${person} = {
-        hashedPasswordFile = lib.mkForce null;
-        password = "disko";
-      };
+    users.users.${person} = {
+      hashedPasswordFile = lib.mkForce null;
+      password = "disko";
     };
 
     virtualisation = {
@@ -78,7 +75,11 @@ let
         clients = "anywhere";
         wifi = "saving";
       };
-      nix.enable = true;
+      nix = {
+        enable = true;
+        folder = true;
+        leftovers = true;
+      };
     };
 
     environment = {
@@ -106,7 +107,7 @@ in
     desk = pc;
     lap = pc;
 
-    r2d2 = { pkgs, ... }: {
+    r2d2 = { config, pkgs, ... }: {
       imports = [ common ];
 
       monad = {
@@ -118,12 +119,23 @@ in
         nix = {
           enable = true;
           folder = false;
+          leftovers = true;
           part.fields = [ "sshKeys" ];
         };
         ssh = {
           enable = true;
           keys.trial = public pkgs;
         };
+      };
+
+      security.pam.services.sshd.rules.session.greets = {
+        args = [
+          "type=open_session"
+          "${pkgs.writeShellScript "greets" ''echo "$PAM_USER" >>${greeted}''}"
+        ];
+        control = "required";
+        modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
+        order = config.security.pam.services.sshd.rules.session.motd.order + 10;
       };
     };
   };
@@ -134,6 +146,7 @@ in
       builtins.toJSON (
         addresses
         // {
+          inherit greeted;
           restore = lib.getExe (
             nodes.desk.nixpkgs.pkgs.callPackage ../program/restore.nix { }
           );

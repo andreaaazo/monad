@@ -90,11 +90,14 @@
           inherit (pieces tests.boot-server) boot-each-disk boot-halves;
           boot-parts = slice ../modules/boot/vm-test/parts.nix;
           boot-server = slice ../modules/boot/vm-test/server.nix;
+          boot-splash = slice ../modules/boot/vm-test/splash.nix;
           clock = slice ../modules/network/vm-test/clock.nix;
           cloud-bios = cloud true;
           inherit (pieces tests.cloud-bios) cloud-mended;
           cloud-uefi = cloud false;
+          desktop = slice ../modules/desktop/vm-test/machines.nix;
           disks = slice ../modules/disks/vm-test/machines.nix;
+          inherit (pieces tests.disks) disks-cleared;
           inherit (pieces tests.disks-read) disks-closed;
           inherit (pieces tests.disks-server) disks-corrupted;
           disks-grown = slice ../modules/disks/vm-test/grown.nix;
@@ -106,6 +109,7 @@
           disks-read = slice ../modules/disks/vm-test/read.nix;
           disks-scrubbed = slice ../modules/disks/vm-test/scrubbed.nix;
           disks-server = slice ../modules/disks/vm-test/server.nix;
+          inherit (pieces tests.disks-spares) disks-places;
           disks-spares = slice ../modules/disks/vm-test/spares.nix;
           disks-stick = slice ../modules/disks/vm-test/stick.nix;
           disks-true-keys = slice ../modules/disks/vm-test/true-keys.nix;
@@ -115,6 +119,7 @@
           folder-meet = slice ../modules/folder/vm-test/meet.nix;
           folder-put-out = slice ../modules/folder/vm-test/put-out.nix;
           folder-stick = slice ../modules/folder/vm-test/stick.nix;
+          folder-stories = slice ../modules/folder/vm-test/stories.nix;
           health = slice ../modules/health/vm-test/machines.nix;
           home = slice ../modules/home/vm-test/machines.nix;
           installer-bios = server true;
@@ -134,6 +139,7 @@
           server-wide = slice ../modules/boot/vm-test/wide.nix;
           ssh = slice ../modules/ssh/vm-test/machines.nix;
           update-cloud = slice ../modules/boot/vm-test/cloud.nix;
+          inherit (pieces tests.update-cloud) update-cloud-faults;
           inherit (pieces tests.update-remote) update-alone update-cut;
           inherit (pieces tests.update-running) update-hung;
           inherit (pieces tests.update-shut-out) update-restarted;

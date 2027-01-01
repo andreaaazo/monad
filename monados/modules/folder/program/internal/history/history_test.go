@@ -7,12 +7,15 @@ package history_test
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/json"
 	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -123,6 +126,51 @@ func TestIsLeftNamesWhatHereLeavesOut(t *testing.T) {
 	}
 }
 
+// TestEveryDateIsRead is a change of a year that no clock shows.
+func TestEveryDateIsRead(t *testing.T) {
+	t.Parallel()
+
+	const late = 99_999_999_999_999
+
+	device, kept := begin(t)
+	device.Git("init", "--quiet")
+	device.Git("add", "--force", "--all")
+	device.Git("commit", "--quiet", "--date", "@"+strconv.Itoa(late)+" +0000", "--message", "x")
+	change := device.Git("rev-parse", "HEAD")
+	when, err := kept.When(t.Context(), change)
+	if err != nil || when.Unix() != late {
+		t.Fatalf("it says %v: %v", when, err)
+	}
+}
+
+// TestWrittenNamesEachFileAsItIs is a name that Git would write in another way for a terminal.
+func TestWrittenNamesEachFileAsItIs(t *testing.T) {
+	t.Parallel()
+
+	const odd = "devices/o\"d\n\\d\xff.json"
+
+	device, kept := begin(t)
+	device.Write(odd, "one\n")
+	change, err := kept.Record(t.Context(), here(t, kept), "x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	device.Delete(odd)
+	device.Write("devices/plain.json", "two\n")
+	next, err := kept.Record(t.Context(), here(t, kept), "x", change)
+	if err != nil {
+		t.Fatal(err)
+	}
+	written, _, err := kept.Written(t.Context(), "devices/", next)
+	if err != nil || written[change][odd] == "" || len(written[change]) != 1 ||
+		written[next]["devices/plain.json"] == "" || len(written[next]) != 2 {
+		t.Fatalf("it says %q: %v", written, err)
+	}
+	if object, isGone := written[next][odd]; object != "" || !isGone {
+		t.Fatalf("what went is %q, said %v", object, isGone)
+	}
+}
+
 // TestRefusesWhatIsNoPlainFile is a link, a pipe and a clone, which another device could not
 // have.
 func TestRefusesWhatIsNoPlainFile(t *testing.T) {
@@ -179,8 +227,193 @@ func TestLeavesOutWhatABuildLeft(t *testing.T) {
 			t.Fatalf("the others are given %v: %v", added, err)
 		}
 	}
-	if found, err := kept.Left(t.Context()); err != nil || !slices.Equal(found, left) {
+	if found, err := kept.Left(t.Context()); err != nil || !slices.Equal(found.Links, left) {
 		t.Fatalf("a build left %v, not %v: %v", found, left, err)
+	}
+}
+
+// TestLeavesOutWhatIsLargeAndNew is a folder that holds too much: what stays here is the largest
+// that
+// the others do not have, and no more than it takes.
+func TestLeavesOutWhatIsLargeAndNew(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	for file, size := range map[string]int64{
+		"a film": 100, "a longer film": 150, "copied": 1 << 20, host: 100, "notes": 10,
+	} {
+		grows(t, device, file, size)
+	}
+	for size, want := range map[int64][]string{
+		100: {"a longer film"}, 240: {"a longer film", "a film"},
+	} {
+		grows(t, device, host, size)
+		left, err := kept.Left(t.Context())
+		if err != nil || !slices.Equal(left.Large, want) {
+			t.Fatalf(
+				"beside %d MiB of the others it leaves out %+v, not %v: %v",
+				size,
+				left,
+				want,
+				err,
+			)
+		}
+	}
+}
+
+// TestSaysWhatMakesAFolderTooLarge is one that the others have and that grew, beside a larger one
+// that
+// did not, and then a hundred new ones.
+func TestSaysWhatMakesAFolderTooLarge(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	grows(t, device, person, 150)
+	sign(t, kept, "one")
+	refuses := func(why string) {
+		t.Helper()
+
+		_, err := kept.Left(t.Context())
+		if !errors.Is(err, history.ErrMany) || !strings.HasSuffix(err.Error(), why) {
+			t.Fatalf("it says %v, not %q", err, why)
+		}
+	}
+	grows(t, device, host, 110)
+	refuses(": " + host + " grew here")
+	grows(t, device, host, 1)
+	for at := range 101 {
+		grows(t, device, "photos/"+strconv.Itoa(at), 110)
+	}
+	refuses(", the largest in photos")
+}
+
+// TestCountsWhatTheHistoryHolds is a file that nothing makes smaller, given in two versions and
+// then
+// deleted: both count, and each change adds what it brought.
+func TestCountsWhatTheHistoryHolds(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	before := 0
+	for version, isNew := range []bool{true, true, false} {
+		device.Delete("noise")
+		if isNew {
+			device.Write("noise", noise(t))
+		}
+		change := sign(t, kept, "version "+strconv.Itoa(version))
+		_, err := kept.IsPast(t.Context())
+		content, readErr := os.ReadFile(filepath.Join(device.State, "history", "past.json"))
+		var known struct {
+			Change string `json:"change"`
+			Kept   int    `json:"since"`
+		}
+		failed := errors.Join(err, readErr, json.Unmarshal(content, &known))
+		if failed != nil || known.Change != change {
+			t.Fatalf("after %s it knows %s: %v", change, content, failed)
+		}
+		count := known.Kept
+		if grew := count - before; grew < 1 || isNew != (grew > 2<<20) {
+			t.Errorf("version %d adds %d bytes", version, grew)
+		}
+		before = count
+	}
+}
+
+// TestCountsAgainWhatItDoesNotKnow is what was known of a change that is not here, of one that the
+// history no longer goes on from, or of none that reads: all of it is counted.
+func TestCountsAgainWhatItDoesNotKnow(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	device.Write("noise", noise(t))
+	change := sign(t, kept, "one")
+	other := device.Git("commit-tree", "-m", "another", change+"^{tree}")
+	place := filepath.Join(device.State, "history")
+	for _, known := range []string{
+		`{"change":"` + strings.Repeat("a", 64) + `","since":1}`,
+		`{"change":"` + other + `","since":1}`, "", "{}", "torn {",
+	} {
+		trial.Fill(t, place, map[string]string{"past.json": known})
+		if _, err := kept.IsPast(t.Context()); err != nil {
+			t.Errorf("after %q: %v", known, err)
+		}
+		content, err := os.ReadFile(filepath.Join(place, "past.json"))
+		var now struct {
+			Change string `json:"change"`
+			Kept   int    `json:"since"`
+		}
+		if failed := errors.Join(err, json.Unmarshal(content, &now)); failed != nil ||
+			now.Change != change || now.Kept < 2<<20 {
+			t.Errorf("after %q it knows %s: %v", known, content, failed)
+		}
+	}
+	trial.Fill(t, place, map[string]string{
+		"past.json": `{"change":"` + change + `","packed":1,"with":{"a":1}}`,
+	})
+	device.Write("notes", "more\n")
+	sign(t, kept, "two")
+	_, err := kept.IsPast(t.Context())
+	content, readErr := os.ReadFile(filepath.Join(place, "past.json"))
+	if failed := errors.Join(err, readErr); failed != nil ||
+		!strings.Contains(string(content), `"with":null`) {
+		t.Errorf("after one more it knows %s: %v", content, failed)
+	}
+}
+
+// TestWhatWaitsIsWeighedOnce is two commits by hand of one large file that the others have, near
+// the
+// limit: what the pack holds with each set of their objects is kept, until there are many.
+func TestWhatWaitsIsWeighedOnce(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	device.Write("log", noise(t))
+	change := sign(t, kept, "one")
+	with := make([]string, 0, 30)
+	for at := range cap(with) {
+		with = append(with, strconv.Quote(strconv.Itoa(at))+":1")
+	}
+	trial.Fill(t, filepath.Join(device.State, "history"), map[string]string{
+		"past.json": `{"change":"` + change + `","packed":266338304,"with":{` +
+			strings.Join(with, ",") + `}}`,
+	})
+	for _, subject := range []string{"two", "three"} {
+		device.Write("log", noise(t))
+		device.Git("add", "--force", "log")
+		device.Git("commit", "--quiet", "--message", subject)
+	}
+	_, leftErr := kept.Left(t.Context())
+	_, why, err := kept.Heavy(t.Context(), tips(t, kept))
+	content, readErr := os.ReadFile(filepath.Join(device.State, "history", "past.json"))
+	var known struct {
+		With map[string]int `json:"with"`
+	}
+	failed := errors.Join(leftErr, why, err, readErr, json.Unmarshal(content, &known))
+	if failed != nil || len(known.With) != 3 {
+		t.Fatalf("it knows %s: %v", content, failed)
+	}
+	for objects, size := range known.With {
+		if most := (len(strings.Fields(objects)) + 1) * 2 << 20; size < most || size > most+10_000 {
+			t.Errorf("with %s the pack holds %d bytes", objects, size)
+		}
+	}
+}
+
+// TestAFolderWithNoHistoryYetTakesNoMoreThanACopy is the first look at one with a file that a state
+// may
+// hold and a copy may not: it stays.
+func TestAFolderWithNoHistoryYetTakesNoMoreThanACopy(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	device.Write("film", "")
+	if err := os.Truncate(filepath.Join(device.Folder, "film"), 256<<20-1000); err != nil {
+		t.Fatal(err)
+	}
+	left, err := kept.Left(t.Context())
+	if err != nil || !slices.Equal(left.Large, []string{"film"}) {
+		t.Errorf("there stays %+v: %v", left, err)
 	}
 }
 
@@ -382,7 +615,8 @@ func TestGitObeysNobodyElse(t *testing.T) {
 	}
 	place := filepath.Join(device.State, "history")
 	want := "-c core.autocrlf=false -c core.fsync=all -c core.hooksPath=/dev/null " +
-		"-c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c user.email=desk -c user.name=desk " +
+		"-c gpg.format=ssh -c gpg.ssh.program=ssh-keygen -c pack.threads=1 " +
+		"-c pack.windowMemory=1g -c user.email=desk -c user.name=desk " +
 		"-c user.signingKey=key::" + device.Key + " branch --show-current\n" +
 		device.Folder + "\n" +
 		"GIT_ATTR_NOSYSTEM=1\nGIT_CONFIG_GLOBAL=/dev/null\nGIT_CONFIG_SYSTEM=/dev/null\n" +
@@ -448,7 +682,9 @@ func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
 	device, kept := begin(t)
 	change := sign(t, kept, "one")
 	_, err := kept.First(t.Context(), change)
-	err = errors.Join(err, kept.Keep(t.Context(), host, []byte("of the owner\n")))
+	err = errors.Join(err, failure(
+		kept.Keep(t.Context(), history.Aside, host, []byte("of the owner\n")),
+	))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -458,7 +694,7 @@ func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
 	for name, asks := range map[string]func(ctx context.Context) error{
 		"refs/heads/folder": asksTips,
 		history.Aside: func(ctx context.Context) error {
-			return kept.Keep(ctx, person, []byte("of the owner too\n"))
+			return failure(kept.Keep(ctx, history.Aside, person, []byte("of the owner too\n")))
 		},
 		history.Beginning: func(ctx context.Context) error {
 			return failure(kept.First(ctx, change))
@@ -751,6 +987,109 @@ func TestTheStateBeforeADay(t *testing.T) {
 	}
 }
 
+// TestWhatNothingNamesFillsNoHistory is a file that grew while the looks went by: each state of it
+// is as an object of Git that no name holds, and together they are more than the history takes. An
+// hour later they go, and what a name, a log or the index of the owner holds stays.
+func TestWhatNothingNamesFillsNoHistory(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	first := sign(t, kept, "one")
+	device.Write(person, "alice 2\n")
+	device.Git("add", "--force", person)
+	chosen := device.Git("rev-parse", ":"+person)
+	device.Write("film", "half of it\n")
+	here(t, kept)
+	passing := device.Git("hash-object", "film")
+	device.Delete("film")
+	swells(t, device, passing)
+	if err := kept.Full(t.Context()); !errors.Is(err, history.ErrFull) {
+		t.Fatalf("what is younger than an hour goes, or the history has room: %v", err)
+	}
+	device.Rests()
+	if err := kept.Full(t.Context()); err != nil {
+		t.Fatalf("an hour later: %v", err)
+	}
+	for object, stays := range map[string]bool{first: true, chosen: true, passing: false} {
+		if has, err := kept.Has(t.Context(), object); err != nil || has != stays {
+			t.Errorf("%s is there: %v, %v", object, has, err)
+		}
+	}
+}
+
+// TestNothingGoesWhileTheOwnerIsAtWork is the lock that Git holds while they write the words of a
+// commit, and a merge that they did not end: what they chose is in no index that Git would spare.
+func TestNothingGoesWhileTheOwnerIsAtWork(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	device.Write("film", "half of it\n")
+	here(t, kept)
+	swells(t, device, device.Git("hash-object", "film"))
+	device.Rests()
+	for _, holds := range []string{
+		"index.lock", "next-index-7.lock", "MERGE_HEAD", "MERGE_AUTOSTASH",
+		"rebase-apply/autostash",
+		"worktrees/other/index.lock", "worktrees/other/MERGE_HEAD",
+	} {
+		place := filepath.Join(device.State, "history")
+		trial.Fill(t, place, map[string]string{holds: ""})
+		first, _, _ := strings.Cut(holds, "/")
+		err := errors.Join(kept.Full(t.Context()), os.RemoveAll(filepath.Join(place, first)))
+		if !errors.Is(err, history.ErrFull) {
+			t.Errorf("with %s: %v", holds, err)
+		}
+	}
+}
+
+// TestWhatGitPackedGoesToo is a history with so many objects that a commit by hand has Git pack
+// them, and what nothing names apart: hours later that pack goes as well, and a name keeps its own.
+func TestWhatGitPackedGoesToo(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	first := sign(t, kept, "one")
+	passing := packs(t, device)
+	device.Write("film", "half of it\n")
+	here(t, kept)
+	swells(t, device, device.Git("hash-object", "film"))
+	device.Rests()
+	if err := kept.Full(t.Context()); err != nil {
+		t.Fatalf("hours later: %v", err)
+	}
+	for object, stays := range map[string]bool{first: true, passing: false} {
+		if has, err := kept.Has(t.Context(), object); err != nil || has != stays {
+			t.Errorf("%s is there: %v, %v", object, has, err)
+		}
+	}
+	if left := apart(t, device); len(left) != 0 {
+		t.Errorf("the pack stays: %v", left)
+	}
+}
+
+// TestAHistoryThatCannotBeClearedIsFull is one with a name of another device that does not read: it
+// says both, and what it made again before goes, as a stop amid the work may leave a half of it.
+func TestAHistoryThatCannotBeClearedIsFull(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	device.Write("film", "half of it\n")
+	here(t, kept)
+	swells(t, device, device.Git("hash-object", "film"))
+	device.Rests()
+	place := filepath.Join(device.State, "history")
+	trial.Fill(t, place, map[string]string{"refs/devices/lap": "", "remade": "a b\n"})
+	err := kept.Full(t.Context())
+	if !errors.Is(err, history.ErrFull) || !strings.Contains(err.Error(), "what nothing names") {
+		t.Errorf("it says %v", err)
+	}
+	if _, left := os.Lstat(filepath.Join(place, "remade")); !errors.Is(left, fs.ErrNotExist) {
+		t.Errorf("what was made again stays: %v", left)
+	}
+}
+
 // asksHarmed asks once the file of a name is harmed, which must fail, and again once it is mended.
 func asksHarmed(
 	t *testing.T, file, told string, asks func(ctx context.Context) error, harms func() error,
@@ -785,6 +1124,20 @@ func cutsAt(place, name, told string) error {
 	return errors.Join(err, os.WriteFile(filepath.Join(place, "logs", name), []byte(told), 0o600))
 }
 
+// apart is each pack of what nothing names.
+func apart(t *testing.T, device *trial.Device) []string {
+	t.Helper()
+
+	packs, err := filepath.Glob(
+		filepath.Join(device.State, "history", "objects", "pack", "*.mtimes"),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return packs
+}
+
 func begin(t *testing.T) (*trial.Device, *history.History) {
 	t.Helper()
 
@@ -800,6 +1153,16 @@ func begin(t *testing.T) (*trial.Device, *history.History) {
 
 func failure[Any any](_ Any, err error) error { return err }
 
+// swells makes an object of the history as large as the history may be.
+func swells(t *testing.T, device *trial.Device, object string) {
+	t.Helper()
+
+	file := filepath.Join(device.State, "history", "objects", object[:2], object[2:])
+	if err := errors.Join(os.Chmod(file, 0o600), os.Truncate(file, 1<<30)); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func here(t *testing.T, kept *history.History) string {
 	t.Helper()
 
@@ -811,10 +1174,46 @@ func here(t *testing.T, kept *history.History) string {
 	return tree
 }
 
+// noise is 2 MiB that nothing makes smaller.
+func noise(t *testing.T) string {
+	t.Helper()
+
+	made := make([]byte, 2<<20)
+	if _, err := rand.Read(made); err != nil {
+		t.Fatal(err)
+	}
+
+	return string(made)
+}
+
 func open(t *testing.T, device *trial.Device) (*history.History, error) {
 	t.Helper()
 
 	return history.Open(t.Context(), device.Settings("desk", "git"))
+}
+
+// packs has Git pack some thousands of objects that nothing names, and is one of them.
+func packs(t *testing.T, device *trial.Device) string {
+	t.Helper()
+
+	const many = 12_000
+
+	folder, states := t.TempDir(), make(map[string]string, many)
+	words := append(make([]string, 0, 2+many), "hash-object", "-w")
+	for number := range many {
+		name := strconv.Itoa(number)
+		states[name] = name + " of a file that grew\n"
+		words = append(words, filepath.Join(folder, name))
+	}
+	trial.Fill(t, folder, states)
+	passing := strings.Fields(device.Git(words...))[0]
+	device.Git("-c", "maintenance.autoDetach=false", "-c", "gc.autoDetach=false", "commit",
+		"--quiet", "--allow-empty", "--message", "by hand")
+	if len(apart(t, device)) != 1 {
+		t.Fatal("Git packs nothing apart: the test tries nothing")
+	}
+
+	return passing
 }
 
 func sign(t *testing.T, kept *history.History, subject string) string {
@@ -837,4 +1236,14 @@ func tips(t *testing.T, kept *history.History) *history.Tips {
 	}
 
 	return now
+}
+
+// grows makes a file of so many MiB, of which the disk keeps none.
+func grows(t *testing.T, device *trial.Device, file string, size int64) {
+	t.Helper()
+
+	device.Write(file, "")
+	if err := os.Truncate(filepath.Join(device.Folder, file), size<<20); err != nil {
+		t.Fatal(err)
+	}
 }

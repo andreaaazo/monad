@@ -48,7 +48,7 @@ func TestInstallCloudGoesFromTheQuestionsToTheRestart(t *testing.T) {
 	}
 
 	checkRuns(t, fake.ran, []string{
-		"server check", "lsblk", "udevadm", "nixos-facter", "nixfmt", "nix eval",
+		"server check", "lsblk", "udevadm", "nixos-facter", "nix eval",
 		"nix build", "nix build", "server give /format", "server begin",
 		"cat /run/monados-cloud/hosts/trial/key.pub",
 		"ssh-keygen -l -f /mnt/persist/keys/ssh_host_ed25519_key",
@@ -93,6 +93,9 @@ func TestInstallCloudSaysWhatTheDiskHoldsWhenItStops(t *testing.T) {
 		untouched = touchedNone + "  cloud install trial " + serverAddress
 		unsure    = "trial may be whole on the disk of the server, or not yet: its start is\n" +
 			"written last. To see, restart the server on the page of the provider"
+		held = "No disk of the server was erased. On the page of the provider, do what" +
+			" monad-disk-clear\nsays above, then run:\n  cloud reach alice " + serverAddress +
+			"\n  cloud install trial " + serverAddress
 		doubt = "If you had not typed trial yet, this run left the disk of the server as it was." +
 			"\nIf you had, what it held is lost, and nothing starts from it yet." + beginsAgain
 	)
@@ -106,6 +109,7 @@ func TestInstallCloudSaysWhatTheDiskHoldsWhenItStops(t *testing.T) {
 		"begin":     {errServer, untouched},
 		"begin ":    {ErrBegun, erasedThere},
 		"begin  ":   {ErrLost, doubt},
+		"begin   ":  {ErrHeld, held},
 		"cat":       {errProgram, erasedThere},
 		"ssh":       {errProgram, erasedThere},
 		"fill":      {errServer, erasedThere},
@@ -122,15 +126,17 @@ func TestInstallCloudSaysWhatTheDiskHoldsWhenItStops(t *testing.T) {
 		_, installErr := installing(t, fake, human, paths, fails)
 		told := fmt.Sprint(installErr)
 		others := slices.DeleteFunc(
-			[]string{untouched, erasedThere, doubt, unsure},
+			[]string{untouched, erasedThere, doubt, held, unsure},
 			func(state string) bool {
 				return state == want.state || !strings.Contains(told, state)
 			},
 		)
 		if !errors.Is(installErr, want.failure) || !strings.Contains(told, "\n"+want.state) ||
 			len(others) != 0 ||
+			strings.Contains(strings.Join(human.said, ""), "\nDone. trial") != (step == "leave") ||
 			strings.Contains(told, unsure) != strings.Contains(told, "\n  "+identity+"\n") ||
-			strings.Contains(told, beginsAgain) != strings.Contains(told, reachAgain) {
+			strings.Count(told, reachAgain) !=
+				strings.Count(told, beginsAgain)+strings.Count(told, held) {
 			t.Errorf("when %q fails, InstallCloud() = %v, want %q", step, installErr, want.state)
 		}
 	}
@@ -159,6 +165,7 @@ func TestInstallCloudChangesThePublicKeyOnlyAfterTheErase(t *testing.T) {
 	} {
 		fake, human, paths := onPC(t)
 		write(t, filepath.Join(paths.Working, hostKey), "the old key")
+		write(t, filepath.Join(paths.Working, device), `{"address": "`+serverAddress+`"}`)
 		_, installErr := installing(t, fake, human, paths, map[string]error{failing: errServer})
 		kept := read(t, filepath.Join(paths.Working, hostKey))
 		if installErr == nil || kept != want {

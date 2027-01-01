@@ -35,6 +35,8 @@ const (
 	plain      = 0o644
 	executable = 0o755
 	tries      = 9
+
+	aFolder = "a folder"
 )
 
 var errEdit = errors.New("an edit writes the same lines")
@@ -110,8 +112,9 @@ func (arrival *Arrival) End(ctx context.Context) error {
 }
 
 // land brings each file from one state to another, and names those that the owner wrote
-// meanwhile. What came out of each place goes at the end alone, read once more: a program
-// that opened the file before may still be writing there.
+// meanwhile. What came out of each place goes at the end alone, read once more: a program that
+// opened the file before may still be writing there. A folder that gives its place to a file
+// goes before that one comes.
 func (arrival *Arrival) land(ctx context.Context, from, until string) ([]string, error) {
 	moves, err := arrival.History.Moves(ctx, from, until)
 	if err != nil {
@@ -123,19 +126,23 @@ func (arrival *Arrival) land(ctx context.Context, from, until string) ([]string,
 		file := filepath.Join(arrival.Folder, move.File)
 		landed = append(landed, &landing{
 			Arrival: arrival, Move: &move, file: file,
-			draft: filepath.Join(filepath.Dir(file), place.Draft+filepath.Base(file)),
+			draft: place.Beside(file),
 		})
 	}
-	placed, err := each(ctx, landed, (*landing).place)
-	if err != nil {
-		return nil, err
-	}
-	closed, err := each(ctx, landed, (*landing).close)
-	if err != nil {
-		return nil, err
+	var clash []string
+	for _, part := range parted(landed) {
+		for _, does := range []func(*landing, context.Context) error{
+			(*landing).place, (*landing).close,
+		} {
+			met, failed := each(ctx, part, does)
+			if failed != nil {
+				return nil, failed
+			}
+			clash = append(clash, met...)
+		}
 	}
 
-	return slices.Concat(placed, closed), arrival.step()
+	return clash, arrival.step()
 }
 
 func (arrival *Arrival) step() error {
@@ -149,7 +156,7 @@ func (arrival *Arrival) step() error {
 // aside is what a cut left beside the file: it may be an edit that nobody has read.
 func (one *landing) aside() ([][]byte, error) {
 	content, err := os.ReadFile(one.draft)
-	if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) {
+	if isGone(err) {
 		return nil, nil
 	}
 	if err != nil {
@@ -200,7 +207,7 @@ func (one *landing) came(ctx context.Context) error {
 	}
 	out, err := os.ReadFile(one.draft)
 	switch {
-	case errors.Is(err, fs.ErrNotExist):
+	case isGone(err):
 		return nil
 	case errors.Is(err, syscall.EISDIR):
 		gives := place.Swap
@@ -229,7 +236,7 @@ func (one *landing) came(ctx context.Context) error {
 func (one *landing) close(ctx context.Context) error {
 	for range tries {
 		out, err := os.ReadFile(one.draft)
-		if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) {
+		if isGone(err) {
 			return nil
 		}
 		if err != nil {
@@ -251,7 +258,7 @@ func (one *landing) close(ctx context.Context) error {
 // empty.
 func (one *landing) drop() error {
 	err := os.Remove(one.draft)
-	if errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR) {
+	if isGone(err) {
 		err = nil
 	}
 	if err == nil && one.To == "" {
@@ -259,6 +266,36 @@ func (one *landing) drop() error {
 	}
 
 	return err
+}
+
+// empties takes away a folder in the place of the file that holds folders alone: no history has
+// one,
+// so nothing else tells of it. One with anything else in it stays whole.
+func (one *landing) empties() error {
+	var empty []string
+	err := filepath.WalkDir(one.file, func(where string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if !entry.IsDir() {
+			empty = nil
+
+			return fs.SkipAll
+		}
+		empty = append(empty, where)
+
+		return nil
+	})
+	if err != nil {
+		return again(err)
+	}
+	for _, folder := range slices.Backward(empty) {
+		if os.Remove(folder) != nil {
+			break
+		}
+	}
+
+	return nil
 }
 
 // holds keeps each edit that was joined and that the file no longer has: a program that still
@@ -330,7 +367,9 @@ func (one *landing) keep(ctx context.Context, edit []byte) error {
 		return err
 	}
 
-	return one.History.Keep(ctx, one.File, edit)
+	_, err = one.History.Keep(ctx, history.Aside, one.File, edit)
+
+	return err
 }
 
 // leave takes away what waits beside a file that stays as the owner wrote it.
@@ -403,7 +442,7 @@ func (one *landing) mode() fs.FileMode {
 
 // place gives the file its new content, or takes it away.
 func (one *landing) place(ctx context.Context) error {
-	now, err := object(one.file)
+	now, err := one.stands()
 	if err != nil {
 		return err
 	}
@@ -485,6 +524,20 @@ func (one *landing) returns(ctx context.Context, edit []byte) error {
 	}
 
 	return one.blend(ctx, older)
+}
+
+// stands is the object of what is in the place of the file, or none.
+func (one *landing) stands() (string, error) {
+	now, err := object(one.file)
+	if now != aFolder {
+		return now, err
+	}
+	err = one.empties()
+	if err != nil {
+		return "", err
+	}
+
+	return object(one.file)
 }
 
 // steps does one step between two moments at which a test may cut, or write.
@@ -590,6 +643,28 @@ func each(
 	return clash, nil
 }
 
+// parted is the files of a folder whose place another file takes, then all the others.
+func parted(landed []*landing) [][]*landing {
+	comes := make(map[string]bool)
+	for _, one := range landed {
+		comes[one.File] = one.To != ""
+	}
+	var first, others []*landing
+	for _, one := range landed {
+		folder := path.Dir(one.File)
+		for folder != "." && !comes[folder] {
+			folder = path.Dir(folder)
+		}
+		if one.To == "" && folder != "." {
+			first = append(first, one)
+		} else {
+			others = append(others, one)
+		}
+	}
+
+	return [][]*landing{first, others}
+}
+
 // name is the object that Git makes of a content.
 func name(content []byte) string {
 	sum := sha256.Sum256(append(fmt.Appendf(nil, "blob %d\x00", len(content)), content...))
@@ -603,11 +678,16 @@ func object(file string) (string, error) {
 	switch {
 	case err == nil:
 		return name(content), nil
-	case errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR):
+	case isGone(err):
 		return "", nil
 	case errors.Is(err, syscall.EISDIR):
-		return "a folder", nil
+		return aFolder, nil
 	default:
 		return "", err
 	}
+}
+
+// isGone says that there is no file, nor the folder that it was in.
+func isGone(err error) bool {
+	return errors.Is(err, fs.ErrNotExist) || errors.Is(err, syscall.ENOTDIR)
 }

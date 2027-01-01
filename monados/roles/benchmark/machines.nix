@@ -15,7 +15,13 @@ let
     slices = module;
   };
 
+  reached = import ../../modules/boot/vm-test/reached.nix { inherit lib; };
+
+  plainAddress = "192.0.2.250";
+
   measured = { config, ... }: {
+    boot.kernelParams = lib.mkAfter [ "clocksource=tsc" ];
+
     environment.etc."benchmark.json".text = builtins.toJSON {
       settings.zramSwap = {
         inherit (config.zramSwap) enable memoryMax memoryPercent;
@@ -33,17 +39,41 @@ in
 
   name = lib.mkForce "server";
 
+  extraPythonPackages = python: [
+    (python.callPackage ../../tests/python.nix { } [ ../../benchmarks/clock.py ])
+  ];
+
   nodes = {
     monados = {
       imports = [ measured ];
 
+      boot.initrd.systemd.services.late-card.script =
+        lib.mkForce "modprobe megaraid_sas";
+
       specialisation = lib.mkForce { };
     };
 
-    nixos = {
+    client.systemd.network.networks."10-cable".dhcpServerConfig = {
+      PoolOffset = 10;
+      PoolSize = 100;
+    };
+
+    nixos = { pkgs, ... }: {
       imports = [ measured ];
 
+      networking.interfaces.eth1.ipv4.addresses = lib.mkForce [
+        {
+          address = plainAddress;
+          prefixLength = 24;
+        }
+      ];
+
       services.openssh.enable = true;
+
+      users.users.alice = {
+        isNormalUser = true;
+        openssh.authorizedKeys.keys = lib.attrValues (reached.keys pkgs);
+      };
 
       virtualisation = {
         cores = 4;
@@ -67,16 +97,22 @@ in
         inherit (servers) stick;
       }}
       ${builtins.readFile ./measures.py}
-      start_whole(
+      ours, *_ = start_whole(
           installer,
           monados,
           client,
           server,
           "${../../modules/secrets/vm-test}/key.txt",
       )
-      nixos.start()
+      nixos.start(allow_reboot=True)
       nixos.wait_for_unit("multi-user.target")
-      at_rest(driver, nixos, monados)
+      at_rest(
+          driver,
+          {PLAIN: nixos, OURS: monados},
+          client,
+          SSH,
+          {PLAIN: f"{PERSON}@${plainAddress}", OURS: f"{PERSON}@{ours}"},
+      )
     ''
   );
 }

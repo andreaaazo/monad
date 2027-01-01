@@ -28,13 +28,28 @@ went out if you changed it since, or with a copy of the stick as it is now: dest
 other key opens the disks in use any more.
 `
 
-const rekeyingFormat = `The new version of %[1]s is whole, and the stick of the key was being
-changed: if a start asks for the recovery passphrase, type it. Once the cause is gone, run again:
+const rekeyingFormat = `The new version of %[1]s is whole, with the new password of %[2]s, and the
+stick of the key was being changed: if a start asks for the recovery passphrase, type it.
+` + stillEnterText + `Once the cause is gone, run again:
 installer repair %[1]s`
+
+var (
+	errKeyOut  = errors.New("the stick of the key is out: plug it in again")
+	errTwoKeys = errors.New("two sticks have the name of the key of this server: leave the one" +
+		" that stays in it, and unplug the other. The one left gets the new key, and the other" +
+		" opens the disks in use no more")
+)
 
 func (todo *job) findStick(ctx context.Context) error {
 	if len(todo.listAway()) == 0 || !todo.retires() {
 		return nil
+	}
+	keys, countErr := todo.countKeys(ctx)
+	if countErr != nil {
+		return countErr
+	}
+	if keys > 1 {
+		return errTwoKeys
 	}
 	_, readErr := todo.readStick(ctx)
 	if readErr != nil {
@@ -49,7 +64,16 @@ func (todo *job) rekey(ctx context.Context) error {
 	if !todo.isRekeying {
 		return nil
 	}
-	todo.state = stateError(fmt.Sprintf(rekeyingFormat, todo.host))
+	switch keys, countErr := todo.countKeys(ctx); {
+	case countErr != nil:
+		return countErr
+	case keys == 0:
+		return errKeyOut
+	case keys > 1:
+		return errTwoKeys
+	default:
+	}
+	todo.state = stateError(fmt.Sprintf(rekeyingFormat, todo.host, todo.plan.Name))
 
 	key, stick := draw(keySize), partitions+todo.plan.Server.Layout.Stick
 	if addErr := todo.addKey(ctx, key); addErr != nil {

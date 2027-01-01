@@ -2,9 +2,16 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{
+  choose,
+  config,
+  lib,
+  slices,
+  ...
+}:
 let
   passphrase = "/tmp/passphrase";
+  written = lib.mkForce passphrase;
 
   disk = serial: size: {
     inherit size;
@@ -22,7 +29,7 @@ let
       emptyDiskImages = [
         (disk "main" 8192)
         (disk "bulk" 512)
-        (disk "old" 64)
+        (disk "old" 256)
       ];
       graphics = false;
       restrictNetwork = true;
@@ -32,6 +39,10 @@ let
 in
 {
   name = "disks";
+  passthru.pieces = {
+    disks = "main(installer, monados, script, passphrase)";
+    disks-cleared = "cleared(installer, script, passphrase)";
+  };
 
   globalTimeout = 15 * 60;
 
@@ -40,10 +51,16 @@ in
   extraPythonPackages = (import ./server-nodes.nix { inherit lib slices; }).steps;
 
   nodes = {
-    installer = {
+    installer = { pkgs, ... }: {
       imports = [ machine ];
 
       boot.supportedFilesystems = [ "btrfs" ];
+
+      environment.systemPackages = [
+        pkgs.bcache-tools
+        pkgs.cryptsetup
+        pkgs.mdadm
+      ];
     };
 
     monados =
@@ -69,6 +86,7 @@ in
         imports = [
           machine
           slices
+          ../../../tests/without-a-role.nix
         ];
 
         boot = {
@@ -90,11 +108,11 @@ in
               "--cipher"
               "xchacha12,aes-adiantum-plain64"
             ];
-            passwordFile = passphrase;
+            passwordFile = written;
           };
           bulk.content.partitions.bulk.content = {
             enrollRecovery = lib.mkForce false;
-            passwordFile = passphrase;
+            passwordFile = written;
           };
         };
 
@@ -130,17 +148,8 @@ in
           };
         };
 
-        networking.resolvconf.enable = false;
-        services = {
-          udev.extraRules = labels;
-          userborn.enable = true;
-        };
+        services.udev.extraRules = labels;
         systemd.settings.Manager.DefaultDeviceTimeoutSec = wait;
-        time.timeZone = "UTC";
-        users = {
-          mutableUsers = false;
-          users.root.hashedPassword = lib.mkForce null;
-        };
 
         virtualisation = {
           diskImage = null;
@@ -162,11 +171,9 @@ in
 
   testScript = { nodes, ... }: ''
     ${builtins.readFile ./machines.py}
-    main(
-        installer,
-        monados,
-        "${nodes.monados.system.build.diskoScript}",
-        "${passphrase}",
-    )
+    ${builtins.readFile ./cleared.py}
+    script = "${nodes.monados.system.build.diskoScript}"
+    passphrase = "${passphrase}"
+    ${choose config}
   '';
 }

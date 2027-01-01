@@ -118,11 +118,11 @@ func (plan *Layout) kept(set string) uint64 {
 }
 
 func (plan *Layout) isPartner(held Disk) bool {
-	return plan.Partner != nil && held.Device == *plan.Partner
+	return plan.Partner != nil && held.Device == plan.Partner.Device
 }
 
 func (plan *Layout) isWasteful() bool {
-	total := *plan.PartnerSize
+	total := plan.Partner.Size
 	for _, room := range plan.rooms {
 		total += room
 	}
@@ -135,7 +135,7 @@ func (plan *Layout) isMirrored(set string) bool {
 }
 
 func (plan *Layout) losses() string {
-	if plan.Alone {
+	if plan.isAlone() {
 		return aloneWords
 	}
 

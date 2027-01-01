@@ -53,13 +53,12 @@ in
         revision = lib.defaultTo "" revision;
         installed = {
           inherit (monad.boot) keys;
-          inherit (monad.nix) repository;
+          key = monad.secrets.keyFile;
           inherit (system) label;
           inherit (system.content) name;
           mounts = map mount [
             "/nix"
             monad.persistence.root
-            monad.nix.repository
           ];
         };
         microsoftKek = import ./microsoft-kek.nix { inherit pkgs; };
@@ -68,16 +67,17 @@ in
     );
     systemPackages = [
       installer
-      pkgs.age
+      installer.age
       pkgs.gnupg
       pkgs.mkpasswd
-      pkgs.nixfmt
       pkgs.nixos-facter
       pkgs.sbctl
     ];
   };
 
   services.getty.helpLine = lib.mkForce ''
+    This USB stick types as a "${config.console.keyMap}" keyboard. For yours: loadkeys it, or de, fr, es
+
     To install this machine: installer install <name of the host>
     To prepare its files only: installer prepare <name of the host>
     To add its keys to the firmware, once installed: installer enroll <name of the host>

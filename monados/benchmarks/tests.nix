@@ -32,10 +32,16 @@ in
         "python.nix"
       ];
       measures = [
+        "clock.py"
         "measures.py"
         "server.py"
       ];
     };
+  };
+
+  testTheClockIsInTheRulerOfTheServerAtRestToo = {
+    expr = lib.elem "clock.py" (read ../roles/benchmark/machines.nix).measures;
+    expected = true;
   };
 
   testTheRulerFollowsATestToAnotherAndHoldsNothingThatMonadosShips = {
@@ -57,10 +63,36 @@ in
         "reached.nix"
         "server-nodes.nix"
         "server-script.nix"
+        "service.nix"
         "wide.json"
         "wide.nix"
+        "without-a-role.nix"
       ];
     };
+  };
+
+  testARulerThatWouldHoldNothingIsRefused = {
+    expr = ruler.hashes ../modules/disks/vm-test/quick-keys.nix;
+    expectedError.msg = "modules/disks/vm-test/quick-keys.nix names no file of its measures";
+  };
+
+  testAFolderBelowTheOneOfABenchmarkIsInItsRuler = {
+    expr = map ruler.kind [
+      ../roles/benchmark/load/load.py
+      ../roles/benchmark/load/load.nix
+      ../roles/benchmark/load/limits.py
+      ../modules/boot/vm-test/steps.py
+      ../modules/boot/loader.nix
+      ../roles/benchmark
+    ];
+    expected = [
+      "measures"
+      "machines"
+      null
+      null
+      null
+      null
+    ];
   };
 
   testEachPartOfTheRulerHasAHashOfItsOwn = {

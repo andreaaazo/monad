@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  choose,
+  config,
   hostPkgs,
   lib,
   slices,
@@ -12,7 +14,14 @@
 let
   servers = import ../../disks/vm-test/server-nodes.nix { inherit lib slices; };
 
+  faults = import ./faults.nix {
+    inherit lib;
+    pkgs = hostPkgs;
+  };
+
   reached = import ./reached.nix { inherit lib; };
+
+  secrets = ../../secrets/vm-test;
 
   size = 6144;
 
@@ -20,6 +29,10 @@ let
 in
 {
   name = "update-cloud";
+  passthru.pieces = {
+    update-cloud = "cloud(installer, monados, client, server, build)";
+    update-cloud-faults = ''faulty(installer, monados, client, server, "${secrets}/key.txt")'';
+  };
 
   globalTimeout = 30 * 60;
 
@@ -52,7 +65,7 @@ in
       };
     };
 
-    monados = { config, pkgs, ... }: {
+    monados = { config, options, ... }: {
       imports = [
         (servers.cloud size)
         ./compiled.nix
@@ -78,29 +91,42 @@ in
         memory.enable = true;
         nix = {
           enable = true;
-          tools = false;
+          folder = false;
+          leftovers = true;
         };
       };
 
-      specialisation = {
-        cable.configuration.systemd.services.cable = {
-          wantedBy = [ "multi-user.target" ];
-          serviceConfig = {
-            ExecStart = "${lib.getExe' pkgs.iproute2 "ip"} link set cable down";
-            ExecStop = "${lib.getExe' pkgs.iproute2 "ip"} link set cable up";
-            RemainAfterExit = true;
-            Type = "oneshot";
-          };
-        };
+      specialisation = faults.shutOut // {
         hangs.configuration.systemd.services.hangs = {
           wantedBy = [ "multi-user.target" ];
           serviceConfig = {
-            ExecStart = "${lib.getExe' pkgs.coreutils "sleep"} infinity";
+            ExecStart = "${lib.getExe' hostPkgs.coreutils "sleep"} infinity";
             TimeoutStartSec = "infinity";
             Type = "oneshot";
           };
         };
+        panics.configuration.boot = {
+          kernelParams = lib.mkForce (faults.ownWords options);
+          initrd.systemd.services.panics = {
+            before = [ "systemd-cryptsetup@system.service" ];
+            onFailure = [ "emergency.target" ];
+            requiredBy = [ "systemd-cryptsetup@system.service" ];
+            script = "exit 1";
+            serviceConfig.Type = "oneshot";
+            unitConfig.DefaultDependencies = false;
+          };
+        };
         second.configuration.boot.initrd.kernelModules = [ "loop" ];
+        service.configuration = {
+          imports = [
+            faults.inPart
+            (import ./service.nix "fast")
+          ];
+          monad.secrets = {
+            enable = true;
+            recipient = secrets + "/key.pub";
+          };
+        };
       };
 
       virtualisation = {
@@ -154,6 +180,6 @@ in
         flake="path:${import ./source.nix { inherit lib; }}#${next}",
         tools="${nodes.monados.system.build.tools}",
     )
-    cloud(installer, monados, client, server, build)
+    ${choose config}
   '';
 }

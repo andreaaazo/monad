@@ -6,7 +6,6 @@
   role = {
     server = {
       disks = {
-        alone = false;
         disks = [
           {
             device = "/dev/disk/by-id/nvme-a";
@@ -21,7 +20,6 @@
         ];
         fastStack = "btrfs";
         partner = null;
-        partnerSize = null;
         stick = "5d4b1808-be76-774d-88af-03c4c3a41761";
         systemSize = 1536;
       };

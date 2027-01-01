@@ -75,10 +75,8 @@ in
   recovery =
     if role ? server then
       builtins.head mdadm.system.content.additionalKeyFiles
-    else if role ? cloud then
-      system.content.passwordFile
     else
-      null;
+      system.content.passwordFile;
   repository = config.monad.nix.repository;
   reserved = onMain config.monad.disks.reservedSize;
   server =

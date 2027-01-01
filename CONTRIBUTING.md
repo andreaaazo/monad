@@ -235,7 +235,7 @@ A change reaches the machines through three workflows:
 1. **CI**: every pull request, about 9 minutes, or about 15 when it changes a slice with
    tests in virtual machines, or nixpkgs: it then runs those tests. Only its `Gate` can
    block a merge.
-2. **monadOS**: after a merge that changes more than `armorer/`, about 45 minutes, up to 85
+2. **monadOS**: after a merge that changes more than `armorer/`, about 50 minutes, up to 110
    when `disks-server` measures a loss again. In virtual machines it tests the slices, the
    hosts and an installation from the ISO, and runs the benchmarks. Nothing is published
    unless `monadOS Gate` is green.
@@ -448,6 +448,10 @@ of a clone until the next reboot: `nh os test --override-input monad 'git+file:/
 the clone>?dir=monados'`; a new file counts only after `git add`. A fix that cannot wait for Sunday: merge it, wait
 for monadOS to be green, then start monadOS Release from the Actions tab.
 
+The machines of a fork update from its own `stable`, which nothing there moves. Turn on its workflows once, in the
+Actions tab. Once CI and monadOS are green on `main`, run `git push origin main:stable`, or on GitHub delete `stable`,
+and make it again from `main`.
+
 ## When a Check Fails
 
 A job fails where its task fails: run that task locally. A job that holds a key only CI
@@ -484,7 +488,7 @@ job but the gates and the alerts needs a row here, or `task check` fails.
 | Speed past the common limits, in the monadOS workflow | nothing: it only tells that `disks-server` lost more than the common limits, within those of its processor | it turns nothing red. The run closes no issue, and moves `stable` only with no red of `disks-server` since the last Speed judged |
 | Ask for limits, in the monadOS workflow | its log | it turns nothing red, and the next run that is not judged asks again. The issue it opens: "A Processor with No Limits", below |
 | Benchmark (…) / Propose the result, in the monadOS workflow | its log | only the benchmark page lacks the result; monadOS should stay green (not verified). "Still open": "A Result That Cannot Merge", below |
-| Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS with its speed judged: re-run or fix the red one, then start monadOS Release by hand. "`stable` stays behind": every green commit after it waits for a run that judges its speed, or that takes away a red of `disks-server`: cure that red first. Then, on the run it names, re-run only Benchmark (disks-server) / Measure |
+| Choose the last green commit, in the monadOS Release workflow | `monados/scripts/release/choose`, with `gh` logged in: it only reads | no commit of `main` is green in CI and monadOS with its speed judged: re-run or fix the red one, then start monadOS Release by hand. "GitHub did not answer": only start it again. "`stable` stays behind": every green commit after it waits for a run that judges its speed, or that takes away a red of `disks-server`: cure that red first. Then, on the run it names, re-run only Benchmark (disks-server) / Measure |
 | Publish the release and move stable, in the monadOS Release workflow | its log | token refused: accept the permission waiting where `monad-release` is installed. "`main` no longer holds these": wait for a newer green commit. Once fixed, start monadOS Release by hand |
 | Take the token of monad-release, in the monadOS Release Token workflow | its log | permission not granted: accept it where `monad-release` is installed, after adding it to the App if none waits. Refused key: renew it in its environment |
 | List the pairs, in the monadOS Compare workflow | `task compare:run -- --list <benchmark> <base> <head> <pairs>` in `monados/` | the message names the input to correct. "No commit of this clone": push the branch that holds it, and start it again |
@@ -529,11 +533,13 @@ GitHub picks the processor of each run. On one whose generation has fewer than t
 neither `stable` nor the issue of a red. At the third, an issue lists the runs:
 
 1. Wait until a later commit of `main` is green with Speed judged green, and no monadOS
-   issue is open: a slowdown merged while these ran would set their limits.
-2. Take the `run.json` of the first three:
-   `gh run download <run> --name <artifact of the issue>`.
+   issue is open: a slowdown merged while these ran would set their limits. While `runs.csv`
+   holds no run, none is judged: start monadOS Compare instead, with one commit as both, take each
+   `base.json` and `head.json`, and write in `LIMITS` too what they give, as the tests of step 4 ask.
+2. Take the `run.json` of the first three that have, in `versions`, the `measures` of the last one, as
+   another measured otherwise: `gh run download <run> --name <artifact of the issue>`.
 3. Give each two columns in `runs.csv`, `<8 digits of the commit> <CPU family>-<model>
-   <processor> plain` and `… monados`, with the medians of the samples of Plain NixOS and of
+   <processor> plain` and `… monados`, with `.<pair>` after the digits when a commit has several, and the medians of the samples of Plain NixOS and of
    monados.
 4. `task test:unit` then prints the line to add to `OWN_LIMITS` of `limits.py`, beside that file.
 5. Open a pull request that closes the issue.
@@ -552,7 +558,9 @@ commit does not hide it.
 | `tools/maps/` | the maps of this page, and the checks of the benchmark lists, of the modules, of Renovate's relock and of the rules of CI | run `task docs`, and look at the maps on GitHub; a new rule comes with a fault it refuses, in `scripts/test_docs.py` |
 
 - **Versions** are pinned, and Renovate updates them. One changed by hand: run
-  `task lock` and commit the lockfiles with it.
+  `task lock` and commit the lockfiles with it. For a security fix in an input of
+  `monados/flake.nix` that cannot wait for its release age, run `task update -- <input>` in
+  `monados/`, and name the input and the fix in the title.
 - **Licenses**: every file has an SPDX header. `task annotate` adds the missing ones,
   in a `.license` file beside a file that cannot hold a comment. A new generated file
   goes in [`REUSE.toml`](REUSE.toml) first: a header inside it would be lost.

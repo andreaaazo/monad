@@ -19,11 +19,15 @@ let
       private = lib.mkForce [ ];
     };
   };
+
+  limitsOfMounts = lib.filterAttrs (
+    name: _: lib.hasPrefix "SYSTEMD_DEFAULT_MOUNT_RATE_LIMIT_" name
+  );
 in
 {
-  testRefusesAFileInEtc = {
-    expr = evaluate { settings.monad.persistence.files = [ "/etc/adjtime" ]; };
-    expectedError.msg = "monad.persistence cannot bind /etc/adjtime";
+  testRefusesADirectoryInEtc = {
+    expr = directory "/etc/iwd";
+    expectedError.msg = "monad.persistence cannot bind /etc/iwd";
   };
 
   testRefusesTheNixStore = {
@@ -70,24 +74,56 @@ in
     expectedError.msg = "create their lock files";
   };
 
-  testKeepsNothingOfACrashedProgram = {
+  testLetsNobodyWriteInTheEtcOfAnyRole = {
+    expr = onEachRole (config: config.system.etc.overlay);
+    expected = lib.genAttrs [ "cloud" "server" "workstation" ] (_: {
+      enable = true;
+      mutable = false;
+    });
+  };
+
+  testHoldsMountsBackInTheRunningSystemAlone = {
+    expr = onEachRole (
+      config:
+      map (systemd: limitsOfMounts systemd.managerEnvironment) [
+        config.boot.initrd.systemd
+        config.systemd
+      ]
+    );
+    expected = lib.genAttrs [ "cloud" "server" "workstation" ] (_: [
+      { SYSTEMD_DEFAULT_MOUNT_RATE_LIMIT_INTERVAL_SEC = "0"; }
+      { SYSTEMD_DEFAULT_MOUNT_RATE_LIMIT_INTERVAL_SEC = "1"; }
+    ]);
+  };
+
+  testKeepsOnlyTheNameOfACrashedProgram = {
     expr = onEachRole (config: {
       inherit (config.systemd.coredump) enable;
       inherit (config.systemd.coredump.settings) Coredump;
       pattern = config.boot.kernel.sysctl."kernel.core_pattern" or null;
+      units = lib.genAttrs [ "systemd-coredump@" "systemd-coredumpd" ] (
+        unit: config.systemd.services.${unit}.serviceConfig or null
+      );
     });
     expected =
       let
-        nothing = {
-          Coredump.Storage = "none";
+        name = {
+          Coredump = {
+            ProcessSizeMax = 0;
+            Storage = "none";
+          };
           enable = true;
           pattern = null;
+          units = {
+            "systemd-coredump@".TemporaryFileSystem = "/run/systemd/journal:ro";
+            systemd-coredumpd.TemporaryFileSystem = "/run/systemd/journal:ro";
+          };
         };
       in
       {
-        cloud = nothing;
-        server = nothing;
-        workstation = nothing;
+        cloud = name;
+        server = name;
+        workstation = name;
       };
   };
 
@@ -156,11 +192,6 @@ in
   testRefusesAPathThatGoesBack = {
     expr = directory "/home/bob/../alice/trial";
     expectedError.msg = "monad.persistence.directories.*is not of type .absolute path in its shortest form";
-  };
-
-  testRefusesAFileOfTheSystemInAHome = {
-    expr = evaluate { settings.monad.persistence.files = [ "/home/alice/trial" ]; };
-    expectedError.msg = "monad.persistence cannot bind /home/alice/trial: list";
   };
 
   testAcceptsDirectoriesSideBySideWhoseNamesStartAlike = {
@@ -318,10 +349,9 @@ in
         (machine {
           settings = {
             monad.persistence = {
-              directories = lib.mkForce [ "/var/lib/a trial" ];
-              files = [
+              directories = lib.mkForce [
+                "/var/lib/a trial"
                 "/kept"
-                "/srv/seed/kept"
               ];
             };
           };
@@ -341,7 +371,7 @@ in
           "groups"
           "monad-persistence"
         ];
-        step = "env --chdir=/persist mkdir --parents './var/lib/a trial' ./ ./srv/seed";
+        step = "env --chdir=/persist mkdir --parents './var/lib/a trial' ./kept";
       };
     };
 }

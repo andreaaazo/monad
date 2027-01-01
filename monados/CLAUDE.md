@@ -118,7 +118,7 @@ turns out useless: a fact the PC cannot read, and a gain measured on the common 
 | `roles/` | a role turns slices on and passes them its settings; a host has exactly one |
 | `hosts/<name>/` | the data of one invented machine: `host.nix`, `facter.json` and `key.pub`; no real one enters the repository (ADR 0194) |
 | `people/<name>/` | the data of one invented person, once for all their machines: `person.nix`, and their `*.sops.json` with their `owner.pub`; the name is their login |
-| `installer/` | the offline ISO in `iso/`, the system that installs a cloud server in `memory/`, the Go program in `program/`, their test in `vm-test/`, the steps in `README.md` |
+| `installer/` | the offline ISO in `iso/`, the system that installs a cloud server in `memory/`, the Go program in `program/`, their test in `vm-test/`, the steps in `README.md` and `first-servers.md` |
 | `docs/` | what a person reads, all generated: `options.md` and the pages of the benchmarks |
 | `benchmarks/` | what the benchmarks share, and their histories in `results/`, written by CI |
 | `template/` | the `flake.nix` that starts the folder of an owner, with their real machines and people |

@@ -17,12 +17,14 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 )
 
 const (
+	diskKey    = "disk"
 	oldRoots   = "nix/var/nix/gcroots/monad-boot"
 	partFolder = "monad"
 	systemLink = "/nix/var/nix/profiles/system"
@@ -45,7 +47,7 @@ const (
 
 const (
 	noneText   = "  none\n"
-	unreadText = "  perhaps others: a version from before does not read\n"
+	unreadText = "  perhaps others: not every version from before could be read\n"
 
 	retireText = `The versions from before still let them in, so they leave the disks in use now,
 and a spare one at the next start: the menu cannot go back to them.
@@ -58,8 +60,11 @@ menu cannot go back to them.
 const unrepairedFormat = "No file of the server was changed." + retryFormat
 
 const repairingFormat = `The repair of %[1]s had begun. Its files are whole, and it starts with
-the version from before or with the new one. Once the cause is gone, run again:
+the version from before or with the new one. The password of %[2]s may be the new one already.
+%[3]sOnce the cause is gone, run again:
 installer repair %[1]s`
+
+const stillEnterText = "A key that you took out may still enter, until this command says Done.\n"
 
 const repairedFormat = `
 Done. %[1]s starts with the new version. The log of this repair is kept at %[2]s.
@@ -74,16 +79,15 @@ const movedFormat = `
 If the disks moved to another PC, its firmware lacks their keys. Before the reboot, run:
 installer enroll %s`
 
-const keylessFormat = `
-Neither this ISO nor %[1]s of the server has %[2]s: the new version opens no
-secret, until your folder has that file and you update the server.`
-
 var (
 	errNoFiles = errors.New("neither this ISO nor the disks have the files of this host: build" +
 		" the one of this host, iso-NAME, in the folder that has them")
 	errNoServer = errors.New("this host is not a server")
-	errOldKeys  = errors.New("ssh-keygen does not read each key")
-	errPlace    = errors.New("the host file and the disks do not agree")
+	errNoStart  = errors.New("the disks do not say which version was written for good, so the" +
+		" files of none are taken. With no such folder, start the server once without this USB" +
+		" stick, which may note it, then run this again")
+	errOldKeys = errors.New("ssh-keygen does not read each key")
+	errPlace   = errors.New("the host file and the disks do not agree")
 )
 
 // Repair writes a new version of a server on its disks, and erases none of them.
@@ -104,6 +108,7 @@ func (installation *Installation) Repair(ctx context.Context, host string) error
 			{name: "look for the stick of the key", run: todo.findStick},
 			{name: buildStep, run: todo.build},
 			{name: mountServerStep, run: todo.mountServer},
+			{name: readIdentityStep, run: todo.readIdentity},
 			{name: loadKeysStep, run: todo.loadKeys},
 			{name: askPasswordStep, run: todo.askPassword},
 			{name: confirmRepairStep, run: todo.confirmRepair},
@@ -132,7 +137,7 @@ func (todo *job) readServer(ctx context.Context) error {
 	before := len(todo.opened)
 	for _, run := range []func(ctx context.Context) error{
 		func(ctx context.Context) error { return todo.mountInstalled(ctx, noDiscard) },
-		todo.checkDisk, todo.takeHost, todo.readKeys,
+		todo.checkDisk, todo.takeHost, todo.nameKey, todo.readKeys,
 	} {
 		if runErr := run(ctx); runErr != nil {
 			return runErr
@@ -143,35 +148,104 @@ func (todo *job) readServer(ctx context.Context) error {
 }
 
 func (todo *job) takeHost(context.Context) error {
-	host := path.Join(hostsFolder, todo.host)
-	told := "\nThe files of " + todo.host + " are those of this ISO."
-	_, statErr := todo.repository.Stat(path.Join(host, hostFile))
-	if errors.Is(statErr, fs.ErrNotExist) {
-		told = "\nThis ISO has no files of " + todo.host + ": those of its last version are used."
-		if carryErr := todo.takeCarried(); carryErr != nil {
-			return errors.Join(errNoFiles, carryErr)
-		}
-		if _, missErr := todo.repository.Stat(path.Join(host, hostFile)); missErr != nil {
-			return errors.Join(errNoFiles, missErr)
-		}
-	} else if statErr != nil {
+	name := path.Join(hostsFolder, todo.host, hostFile)
+	_, carriedErr := fs.Stat(os.DirFS(todo.image.Data), name)
+	todo.isOfISO = carriedErr == nil
+	_, statErr := todo.repository.Stat(name)
+	switch {
+	case statErr == nil && todo.isOfISO:
+		return todo.person.Say("\nThe files of " + todo.host + " are those of this ISO.")
+	case statErr == nil:
+		return todo.person.Say("\nThis ISO has no files of " + todo.host + ": those that an" +
+			" earlier command left in " + todo.paths.Working + " are used.")
+	case !errors.Is(statErr, fs.ErrNotExist):
 		return statErr
+	default:
 	}
-	if sayErr := todo.person.Say(told); sayErr != nil {
-		return sayErr
-	}
-
-	return todo.takeKey(path.Join(host, keyFile))
-}
-
-// takeCarried takes the files of the host and its secrets, which the last version on the disks was
-// made of. NixOS links each one, beside plain notes of its mode and owner. The person stays the one
-// of the ISO: the version may still let in the key that was lost.
-func (todo *job) takeCarried() error {
 	version, versionErr := todo.lastVersion()
 	if versionErr != nil {
-		return versionErr
+		return errors.Join(errNoFiles, versionErr)
 	}
+	if carryErr := todo.takeCarried(version); carryErr != nil {
+		return errors.Join(errNoFiles, carryErr)
+	}
+	if _, missErr := todo.repository.Stat(name); missErr != nil {
+		return errors.Join(errNoFiles, missErr)
+	}
+
+	return todo.person.Say(
+		"\nThis ISO has no files of " + todo.host +
+			": those of its last version are used:\n  " + version,
+	)
+}
+
+// lastVersion is the store path of the last system that the boot wrote for good on a disk. It notes
+// one before it writes it, and the profile may hold one that was tried and given up: neither counts
+// alone.
+func (todo *job) lastVersion() (string, error) {
+	roots, readErr := todo.readRoots()
+	if readErr != nil {
+		return "", readErr
+	}
+
+	notes, parseErr := readNotes(roots)
+	if parseErr != nil {
+		return "", parseErr
+	}
+	for _, serial := range slices.Backward(slices.Sorted(maps.Keys(notes))) {
+		for name, version := range roots {
+			_, slot, _ := strings.Cut(name, "-")
+			if version == notes[serial] && (slot == "a" || slot == "b") {
+				return version, nil
+			}
+		}
+	}
+
+	return "", errNoStart
+}
+
+func readNotes(roots map[string]string) (map[uint64]string, error) {
+	notes := make(map[uint64]string)
+	for name, version := range roots {
+		number, isNote := strings.CutPrefix(name, "newest-")
+		if !isNote {
+			continue
+		}
+		serial, parseErr := strconv.ParseUint(number, 10, 64)
+		if parseErr != nil {
+			return nil, parseErr
+		}
+		notes[serial] = version
+	}
+
+	return notes, nil
+}
+
+func (todo *job) readRoots() (map[string]string, error) {
+	folder := filepath.Join(todo.paths.Target, oldRoots)
+	links, listErr := os.ReadDir(folder)
+	if errors.Is(listErr, fs.ErrNotExist) {
+		return nil, errNoStart
+	}
+	if listErr != nil {
+		return nil, listErr
+	}
+	roots := make(map[string]string, len(links))
+	for _, link := range links {
+		version, linkErr := os.Readlink(filepath.Join(folder, link.Name()))
+		if linkErr != nil {
+			return nil, linkErr
+		}
+		roots[link.Name()] = version
+	}
+
+	return roots, nil
+}
+
+// takeCarried takes the files of the host and its secrets, which a version on the disks was made
+// of. NixOS links each one, beside plain notes of its mode and owner. The person stays the one
+// of the ISO: the version may still let in the key that was lost.
+func (todo *job) takeCarried(version string) error {
 	etc, etcErr := os.Readlink(filepath.Join(todo.paths.Target, version, "etc"))
 	if etcErr != nil {
 		return etcErr
@@ -198,24 +272,8 @@ func (todo *job) takeLinked(carried fs.FS) fs.WalkDirFunc {
 	}
 }
 
-// takeKey takes the public key that the installation left, of the private one beside it: the first
-// version was built before it, and the ISO may hold none, or the one of an installation before.
-func (todo *job) takeKey(name string) error {
-	left := todo.image.Installed.Repository
-	takeErr := todo.copyFrom(path.Join(left, name), name)
-	if !errors.Is(takeErr, fs.ErrNotExist) {
-		return takeErr
-	}
-	_, statErr := todo.repository.Stat(name)
-	if errors.Is(statErr, fs.ErrNotExist) {
-		return todo.person.Say(fmt.Sprintf(keylessFormat, left, name))
-	}
-
-	return statErr
-}
-
 func (todo *job) copyFrom(place, name string) error {
-	//nolint:gosec // The place is one that the last version, or the ISO, gives.
+	//nolint:gosec // The place is one that the last version gives.
 	content, readErr := os.ReadFile(filepath.Join(todo.paths.Target, place))
 	if readErr != nil {
 		return readErr
@@ -224,7 +282,7 @@ func (todo *job) copyFrom(place, name string) error {
 		return folderErr
 	}
 
-	return todo.repository.WriteFile(name, content, publicFile)
+	return todo.save(name, content)
 }
 
 func (todo *job) listVersions() ([]string, error) {
@@ -240,6 +298,8 @@ func (todo *job) listVersions() ([]string, error) {
 				return nil, readErr
 			}
 			versions = append(versions, version)
+			disk, _, _ := strings.Cut(filepath.Base(link), "-")
+			todo.rooted = append(todo.rooted, disk)
 		}
 	}
 	slices.Sort(versions)
@@ -272,6 +332,21 @@ func (todo *job) readKeys(ctx context.Context) error {
 	return ctx.Err()
 }
 
+// checkRoots takes a disk whose versions the boot did not name for one with a version that does not
+// read: the folder is not there, a power cut came before the names, or the disk was out.
+func (todo *job) checkRoots(ctx context.Context) {
+	disks := 1
+	if todo.plan.Server != nil {
+		disks = len(todo.plan.Server.Layout.Disks)
+	}
+	for index := range disks {
+		if !slices.Contains(todo.rooted, strconv.Itoa(index)) {
+			todo.log.WarnContext(ctx, "no versions", slog.Int(diskKey, index))
+			todo.isUnread = true
+		}
+	}
+}
+
 func (todo *job) checkPlaces(context.Context) error {
 	if todo.plan.Server == nil {
 		return errNoServer
@@ -291,6 +366,7 @@ func (todo *job) checkPlaces(context.Context) error {
 }
 
 func (todo *job) compareKeys(ctx context.Context) error {
+	todo.checkRoots(ctx)
 	names := slices.Sorted(maps.Keys(todo.plan.Enter))
 	keys := make([]string, 0, len(names)+len(todo.plan.Signers))
 	for _, name := range names {
@@ -386,7 +462,12 @@ func (todo *job) confirmRepair(ctx context.Context) error {
 	if answer != repairAction {
 		return errStopped
 	}
-	todo.isErasing, todo.state = true, stateError(fmt.Sprintf(repairingFormat, todo.host))
+	enters := ""
+	if todo.retires() {
+		enters = stillEnterText
+	}
+	todo.isErasing = true
+	todo.state = stateError(fmt.Sprintf(repairingFormat, todo.host, todo.plan.Name, enters))
 
 	return nil
 }
@@ -419,16 +500,15 @@ func (todo *job) retire(ctx context.Context) error {
 	return nil
 }
 
-func (todo *job) sayRepaired(ctx context.Context) error {
-	if readErr := todo.readIdentity(ctx); readErr != nil {
-		return readErr
-	}
-
+func (todo *job) sayRepaired(context.Context) error {
 	disks := make([]machine.Disk, 0, len(todo.used))
 	for _, one := range todo.used {
 		disks = append(disks, *one.disk)
 	}
-	sealed, moved := "", ""
+	sealed, moved, brings := "", "", ""
+	if todo.isOtherKey {
+		brings = "\n" + bringKeyText
+	}
 	if !todo.facts.BIOS {
 		sealed, moved = sealedText, fmt.Sprintf(movedFormat, todo.host)
 	}
@@ -436,5 +516,5 @@ func (todo *job) sayRepaired(ctx context.Context) error {
 	return todo.person.Say(fmt.Sprintf(
 		repairedFormat, todo.host, todo.plan.Log, todo.plan.Name, todo.identity,
 		todo.order(disks, nil), sealed,
-	) + moved)
+	) + moved + brings)
 }

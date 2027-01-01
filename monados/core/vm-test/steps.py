@@ -14,6 +14,8 @@ from pathlib import Path
 from queue import Empty
 from typing import TYPE_CHECKING
 
+from keyboard import TRACED, wait_for_keyboard
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -25,6 +27,7 @@ if TYPE_CHECKING:
 OPTIONS = (
     "-display none"
     " -smbios type=11,value=io.systemd.credential:getty.ttys.serial=ttyS0"
+    f" {TRACED}"
 )
 TYPED = "disko"
 PASSPHRASE = "bdfghijk" * 8
@@ -66,6 +69,9 @@ RUNNING = {
 REASONS = {
     "system-state": "systemctl status --all --failed --lines=30 --no-pager",
 }
+LOST = {
+    "files-lost": ("ls /trial ~/trial 2>/dev/null | wc --lines", "0"),
+}
 PROTECTED = {
     "sudo-without-password": (
         "sudo --non-interactive true 2>/dev/null; echo $?",
@@ -82,7 +88,71 @@ PROTECTED = {
         ),
         "1",
     ),
+    "guards-of-the-kernel": (
+        (
+            "echo $(cat /proc/sys/kernel/{kptr,dmesg}_restrict;"
+            " grep --count mitigations=off /proc/cmdline)"
+        ),
+        "1 1 0",
+    ),
+    "registry-of-machines": (
+        (
+            "busctl call org.freedesktop.machine1 /org/freedesktop/machine1"
+            " org.freedesktop.DBus.Peer Ping >/dev/null 2>&1; echo $?"
+        ),
+        "1",
+    ),
 }
+SHIPPED = {
+    "system": {
+        "kmod-static-nodes.service",
+        "systemd-ask-password-console.path",
+        "systemd-ask-password-wall.path",
+        "systemd-ask-password.socket",
+        "systemd-boot-random-seed.service",
+        "systemd-bootctl.socket",
+        "systemd-coredump.socket",
+        "systemd-creds.socket",
+        "systemd-factory-reset-request.service",
+        "systemd-factory-reset.socket",
+        "systemd-hibernate-clear.service",
+        "systemd-hostnamed.socket",
+        "systemd-importd.socket",
+        "systemd-journal-catalog-update.service",
+        "systemd-journal-flush.service",
+        "systemd-journalctl.socket",
+        "systemd-journald-dev-log.socket",
+        "systemd-journald.service",
+        "systemd-journald.socket",
+        "systemd-logind.service",
+        "systemd-machine-id-commit.service",
+        "systemd-mute-console.socket",
+        "systemd-pcrlock.socket",
+        "systemd-random-seed.service",
+        "systemd-repart.socket",
+        "systemd-tmpfiles-clean.timer",
+        "systemd-tmpfiles-setup-dev-early.service",
+        "systemd-tmpfiles-setup-dev.service",
+        "systemd-tmpfiles-setup.service",
+        "systemd-tpm2-setup-early.service",
+        "systemd-tpm2-setup.service",
+        "systemd-udev-trigger.service",
+        "systemd-udevd-kernel.socket",
+        "systemd-udevd-varlink.socket",
+        "systemd-udevd.service",
+        "systemd-update-done.service",
+        "systemd-update-utmp.service",
+        "systemd-user-sessions.service",
+    },
+    "user": {
+        "systemd-ask-password.socket",
+        "systemd-importd.socket",
+        "systemd-journalctl.socket",
+        "systemd-machined.socket",
+        "systemd-storage-fs.socket",
+    },
+}
+KINDS = {".path", ".service", ".socket", ".timer"}
 SERVICES = {
     "services": (
         (
@@ -98,18 +168,46 @@ PATHS = (
     "all=$(nix-store --query --requisites /run/current-system)"
     r""" && printf '%s\n' "$all" |"""
 )
+TERMINAL = {
+    "colours-of-the-terminal-of-a-workstation": (
+        "TERM=xterm-kitty tput colors",
+        "256",
+    ),
+}
+STILL = {
+    "cursor-that-blinks-after-a-change-of-console": (
+        (
+            f"{ROOT} sh -c 'chvt 2;"
+            " cat /sys/class/graphics/fbcon/cursor_blink; chvt 1'"
+        ),
+        "0",
+    ),
+}
 LIGHT = {
     "left-out": (
         (
             f"{PATHS} {{ grep --extended-regexp"
-            " -- '-((llvm|man-db|mesa|python3)-[0-9]|source$)' || echo none; }"
+            " -- '-((llvm|man-db|mesa|python3|sbctl)-[0-9]|source$"
+            "|kitty-[0-9.]+(-(kitten|shell_integration))?$)'"
+            " || echo none; }"
+        ),
+        "none",
+    ),
+    "guard-in-its-archive-alone": (
+        (
+            f"{PATHS} sed 's|$|/bin/monad-guard|'"
+            " | { xargs ls 2>/dev/null || echo none; }"
         ),
         "none",
     ),
 }
 LEAN = {
     "desktop-left-out": (
-        f"{PATHS} {{ grep -- '-gnome-desktop-[0-9]' || echo none; }}",
+        (
+            f"{PATHS} {{ grep --extended-regexp"
+            " -- '-(flatpak|geoclue|gnome-desktop|man-db|modemmanager|sbctl"
+            "|shader-slang|umockdev)-[0-9]' || echo none; }"
+        ),
         "none",
     ),
     "one-grub": (f"{PATHS} grep --count -- '-grub-[0-9]'", "1"),
@@ -133,8 +231,8 @@ HEALTH = {
             f'{ROOT} sh -c "echo exit | script --quiet'
             " --command 'login -f $USER' /dev/null\" 2>/dev/null"
             " | tr --delete '\\r' | grep --extended-regexp"
-            " '^(services|clock|space)[:,]' | sed 's/^clock: .* which too few"
-            " time servers confirm[.].*/services, clock, space: no fault/'"
+            " '^(services|clock|space|disk)[:,]' | sed 's/^clock: .* which too"
+            " few time servers confirm[.].*/services, clock, space: no fault/'"
         ),
         "services, clock, space: no fault",
     ),
@@ -186,6 +284,16 @@ DESKTOP = {
             60, 'hyprctl --instance 0 clients | grep --quiet "class: kitty"'
         ),
         "0",
+    ),
+    "portal": (
+        (
+            "for each in FileChooser:version ScreenCast:AvailableSourceTypes;"
+            " do busctl --user get-property org.freedesktop.portal.Desktop"
+            " /org/freedesktop/portal/desktop"
+            " org.freedesktop.portal.${each%:*} ${each#*:} >/dev/null 2>&1"
+            " || echo $each; done"
+        ),
+        "",
     ),
     "sound-server": (
         (
@@ -249,6 +357,15 @@ def open_ports(ports: str) -> Checks:
     }
 
 
+def writes(kept: str) -> Checks:
+    return {
+        "files-written": (
+            f"touch ~/trial && {ROOT} touch /trial {kept}/trial; echo $?",
+            "0",
+        ),
+    }
+
+
 def compare(read: Read, checks: Checks) -> list[str]:
     wrong = []
     for name, (command, expected) in checks.items():
@@ -259,6 +376,19 @@ def compare(read: Read, checks: Checks) -> list[str]:
                 difference += f":\n{read(f'{name}-why', REASONS[name])}"
             wrong.append(difference)
     return wrong
+
+
+def name_what_starts(etc: str, declared: dict[str, list[str]]) -> None:
+    wrong = []
+    for manager, named in SHIPPED.items():
+        units = Path(etc, "systemd", manager).glob("*/*")
+        found = {unit.name for unit in units if unit.suffix in KINDS}
+        found -= set(declared[manager])
+        wrong += [f"{name} of the {manager} starts" for name in found - named]
+        wrong += [f"{name} of the {manager} is gone" for name in named - found]
+    if wrong:
+        message = f"no list says so: {', '.join(sorted(wrong))}"
+        raise AssertionError(message)
 
 
 def read_console(machine: QemuMachine) -> str:
@@ -357,6 +487,7 @@ def stay_locked(machine: QemuMachine, port: str) -> None:
         time.sleep(1)
     end = time.monotonic() + LOCKED.total_seconds()
     while time.monotonic() < end:
+        wait_for_keyboard(machine)
         machine.send_chars("wrong\n")
         if answers(port):
             message = "SSH answers before the disk is open"
@@ -366,6 +497,7 @@ def stay_locked(machine: QemuMachine, port: str) -> None:
 
 def log_in(machine: QemuMachine, person: str) -> None:
     for _ in range(ATTEMPTS):
+        wait_for_keyboard(machine)
         machine.send_chars(f"{TYPED}\n")
         if hears(machine, "Welcome to NixOS", ATTEMPT):
             break
@@ -403,6 +535,7 @@ def enter(machine: QemuMachine, host: Host) -> tuple[Read, Callable[[], None]]:
 
     def unlock() -> None:
         if host.asks:
+            wait_for_keyboard(machine)
             machine.send_chars(f"{PASSPHRASE}\n")
 
     def get_in() -> None:
@@ -418,11 +551,17 @@ def enter(machine: QemuMachine, host: Host) -> tuple[Read, Callable[[], None]]:
     return read, get_in
 
 
-def builds(name: str) -> str:
+def recipe(name: str, says: str) -> str:
     return (
-        "nix build --print-out-paths --expr 'derivation {"
-        f' name = "{name}"; system = "x86_64-linux"; builder = "/bin/sh";'
-        f""" args = [ "-c" "echo {name} >$out" ]; }}'"""
+        f'derivation {{ name = "{name}"; system = "x86_64-linux";'
+        f' builder = "/bin/sh"; args = [ "-c" "echo {says} >$out" ]; }}'
+    )
+
+
+def builds(name: str, *uses: str) -> str:
+    used = "".join(f" ${{{recipe(each, each)}}}" for each in uses)
+    return (
+        f"nix build --print-out-paths --expr '{recipe(name, f'{name}{used}')}'"
     )
 
 
@@ -442,7 +581,7 @@ def cut_an_update(
             f" | sort --unique >{listed}'"
         ),
     )
-    wrong = compare(read, UNWRITTEN)
+    wrong = compare(read, writes(host.kept) | UNWRITTEN)
     build = f"{builds('left')} --no-link"
     left = read("left", build)
     read("cut", CUT)
@@ -468,7 +607,7 @@ def cut_an_update(
     }
     return wrong + [
         f"after a power cut, {difference}"
-        for difference in compare(read, after | RUNNING)
+        for difference in compare(read, LOST | after | RUNNING)
     ]
 
 
@@ -573,6 +712,95 @@ def break_a_version(read: Read) -> list[str]:
     return wrong
 
 
+AUTO = "/nix/var/nix/gcroots/auto/asked"
+KEEPS = "/nix/var/nix/gcroots/whole"
+OLDER = "/nix/var/nix/profiles/system-0-link"
+WIDE = r"'.\{80\}'"
+REPAIR = "nix-store --verify --check-contents --repair"
+FORGET = "nix-env --profile /nix/var/nix/profiles/system --delete-generations 0"
+STARTS = "systemctl start nix-leftovers.service 2>/dev/null"
+STATE = "systemctl is-active nix-leftovers.service"
+
+
+def mend_a_version(read: Read) -> list[str]:
+    build = f"{builds('whole', 'part')} --no-link"
+    whole = read("whole", build)
+    part = read("part", f"{builds('part')} --no-link")
+
+    def after(*commands: str) -> str:
+        begins = (
+            "systemctl stop nix-leftovers",
+            "systemctl reset-failed nix-leftovers",
+            "rm --recursive --force /run/nix-leftovers /nix/var/nix/flushed",
+        )
+        done = "; ".join((*begins, *commands, STARTS, STATE))
+        return f"{ROOT} sh -c '{done}'"
+
+    def without(path: str) -> str:
+        return (
+            f"{WRITABLE},rw /nix/store; rm --force {path};"
+            f" {WRITABLE},ro /nix/store"
+        )
+
+    told = (
+        f"{ROOT} journalctl --lines=20 --output=cat"
+        " _SYSTEMD_UNIT=nix-leftovers.service"
+        " | tac | sed '/^nothing is deleted/q'"
+    )
+
+    def says(line: str) -> str:
+        return f"{told} | grep --count --line-regexp '{line}'"
+
+    return compare(
+        read,
+        {
+            "rooted": (after(f"{BACK} {whole} {KEEPS}"), "active"),
+            "with-no-part": (after(without(part)), "failed"),
+            "names-the-part": (says(KEEPS), "1"),
+            "sent-again": (build, whole),
+            "repaired": (after(f"{REPAIR} 2>/dev/null"), "active"),
+            "with-the-part-back": (f"cat {part}", "part"),
+            "with-no-whole": (after(without(whole)), "failed"),
+            "names-the-whole": (says(KEEPS), "1"),
+            "whole-sent-again": (build, whole),
+            "with-the-whole-back": (after(), "active"),
+            "with-a-root-of-nothing": (after(f"{GONE} {AUTO}"), "active"),
+            "with-an-older-version-lost": (after(f"{GONE} {OLDER}"), "failed"),
+            "names-the-older": (says(OLDER), "1"),
+            "wider-than-a-terminal": (
+                f"{told} | grep --invert-match https | grep --count {WIDE}",
+                "0",
+            ),
+            "with-the-older-given-up": (
+                after(f"{FORGET} 2>/dev/null"),
+                "active",
+            ),
+            "weekly-cleanup": (WEEKLY, "0"),
+            "with-no-database": (
+                after(
+                    f"cp --archive {DATABASE} {DATABASE}-kept",
+                    f"rm --force {DATABASE}/db.sqlite-*",
+                    "dd if=/dev/urandom bs=4096 seek=1 count=40 conv=notrunc"
+                    f" of={DATABASE}/db.sqlite status=none",
+                ),
+                "failed",
+            ),
+            "names-the-database": (
+                says(".*the database of Nix does not read"),
+                "1",
+            ),
+            "with-the-database-back": (
+                after(
+                    f"rm --recursive {DATABASE}",
+                    f"mv {DATABASE}-kept {DATABASE}",
+                    f"rm {KEEPS}",
+                ),
+                "active",
+            ),
+        },
+    )
+
+
 def cut_a_server(
     read: Read, get_in: Callable[[], None], host: Host
 ) -> list[str]:
@@ -582,6 +810,7 @@ def cut_a_server(
         *cut_an_update(read, get_in, host),
         *lose_the_data(read, host),
         *break_a_version(read),
+        *mend_a_version(read),
     ]
 
 
@@ -603,15 +832,9 @@ def main(
             "1",
         ),
     }
-    marks = {
-        "files-written": (
-            f"touch ~/trial && {ROOT} touch /trial {host.kept}/trial; echo $?",
-            "0",
-        ),
-    }
     always = PROTECTED | RUNNING | home | open_ports(host.ports)
     if host.key:
-        always |= SERVICES | LIGHT | HEALTH
+        always |= SERVICES | TERMINAL | STILL | LIGHT | HEALTH
     if host.starts:
         always |= DISKS | {
             "start-partitions-not-mounted": (
@@ -637,7 +860,7 @@ def main(
                 for difference in compare(read, open_ports(host.ports))
             ]
             wrong += compare(read, DRIVER)
-        wrong += compare(read, marks)
+        wrong += compare(read, writes(host.kept))
         identity, spare = (
             read("machine-id", "cat /etc/machine-id"),
             read("spare", f"{builds('spare')} --no-link") if host.key else "",
@@ -646,7 +869,6 @@ def main(
         read("reboot", f"{ROOT} systemd-run --on-active=2 systemctl reboot")
         get_in()
         after = {
-            "files-lost": ("ls /trial ~/trial 2>/dev/null | wc --lines", "0"),
             "files-kept": (
                 f"{ROOT} ls {host.kept}/trial | wc --lines",
                 "1",
@@ -664,7 +886,7 @@ def main(
         }
         wrong += [
             f"after a reboot, {difference}"
-            for difference in compare(read, always | after)
+            for difference in compare(read, always | LOST | after)
         ]
         wrong += cut_a_server(read, get_in, host)
     finally:

@@ -18,7 +18,7 @@ ADR 0147.
 | `grub/server.cfg` | when it starts |
 | `program/cmd/monad-guard/`, `monad-boot/` | what ends it |
 | `program/cmd/monad-boot/next.go` | the next command to type |
-| `menu.nix` | who enters reads it, and who tests a version |
+| `login.nix`, `confirm.nix` | who enters, who tests a version |
 | `vm-test/shut-out.nix` | `test:slice`: `update-restarted`, `update-shut-out` |
 
 ## On each EFI partition
@@ -58,20 +58,20 @@ ADR 0147.
   for one in `waits`, when it or one that stays runs, or once the guard died, `confirm` for one in its trial. With 0 it may name one that did not stay, by its root, or the last one
   written, by `newest-<serial>`, when an older one runs, with both ways on: who enters knows which works. What undoes
   the newer one never follows `type:`. `status` tells a person the same.
-- `greeting.nix` runs `stays` as root for who enters; 0 and 65 are answers, else `login.md`. `pam_motd`
+- `greeting.nix` runs `stays` as root for who enters; 0 and 65 are answers (`greeting-test.nix`), else `login.md`. `pam_motd`
   reads as that person, who may not open `/run/monad-boot`.
 - The activation of a test runs `status`, `mirror.sh` ends so, and `monad-disks join` and `replace`
-  print `stays`, and refuse.
-- Not the guard: roots are on the disks, and one that hangs would stop it.
+  print `stays`, and refuse. `monad-folder` asks it of any version.
+- Not the guard: a disk that hangs would stop it.
 
 ## Tests
 
-- `test-seal`: what each disk gets, the serials, a disk out and back, a wrong byte, each cut.
+- `test-seal`: what each disk gets, the serials, a disk out, back, a wrong byte, each cut.
 - `go test`: the guard over a trial; what is written, over what; what `stays` and `status` say.
-- `update-restarted`: a power cut before the restart, then nobody confirms; a panic after the
-  unlock; a start that fails; the disk of the trial dead, then back; confirmed, then a power cut;
-  the command read each time. `update-shut-out`: an old fault, and the second confirmation.
-- By hand, in GRUB with Secure Boot: a trial out of turn; a disk out, back, alone, read only; an older trial; two halves;
+- `update-restarted`: a power cut before the restart, nobody confirms; a panic after the
+  unlock; a start that fails; the disk of the trial loses `tried`, dies, is back; no disk takes `tried`; confirmed, a power
+  cut; the command each time. `update-shut-out`: an old fault, the second confirmation.
+- By hand, GRUB with Secure Boot: a trial out of turn; a disk out, back, alone, read only; an older trial; two halves;
   no `tried`.
 
 ## Open points

@@ -27,6 +27,7 @@ const (
 var (
 	errAsked  = errors.New("ssh failed: exit status 1")
 	errBroken = errors.New("ssh failed: exit status 3")
+	errKept   = errors.New("ssh failed: exit status 4")
 	errGone   = errors.New("ssh failed: exit status 255")
 	errPanic  = errors.New("ssh failed: exit status 2")
 	errThere  = errors.New("ssh failed: exit status 255\nno route")
@@ -36,14 +37,14 @@ func TestTheInstallationGoesToTheSystemInMemoryAlone(t *testing.T) {
 	t.Parallel()
 
 	enters := "ssh " + strictly + " root@" + address + " sh -c '"
-	copies := "env NIX_SSHOPTS=" + strictly + copying + address
+	copies := "env NIX_SSHOPTS=" + strictly + copying + address + "?compress=true"
 	for want, act := range map[string]func(inside *Inside) error{
 		enters + "umask 077 && mkdir -p /run/monados-cloud" +
 			" && cat >/run/monados-cloud/order.json'\n" +
 			copies + " /format /tools": func(inside *Inside) error {
 			return inside.Give(t.Context(), []byte("the order"), "/format")
 		},
-		copies + "?remote-program=/tools/bin/cloud-server%20store" +
+		copies + "&remote-program=/tools/bin/cloud-server%20store" +
 			"&remote-store=local%3Froot%3D/mnt /system": func(inside *Inside) error {
 			return inside.Fill(t.Context(), "/system")
 		},
@@ -73,7 +74,7 @@ func TestTheSystemGoesToAnAddressOfIPv6(t *testing.T) {
 
 	here := &pc{}
 	copyErr := within(t, here, "2001:db8::7").Fill(t.Context(), "/system")
-	if copyErr != nil || !strings.Contains(here.ran[0], " ssh-ng://root@[2001:db8::7]?remote") {
+	if copyErr != nil || !strings.Contains(here.ran[0], " ssh-ng://root@[2001:db8::7]?compress") {
 		t.Errorf("Fill() = %v, after %q", copyErr, here.ran)
 	}
 }
@@ -82,14 +83,23 @@ func TestFollowSaysWhetherTheEraseBegan(t *testing.T) {
 	t.Parallel()
 
 	for fails, want := range map[error][2]bool{
-		nil: {}, errAsked: {}, errBroken: {true, false},
+		nil: {}, errAsked: {}, errBroken: {true, false}, errKept: {},
 		errGone: {false, true}, errPanic: {false, true},
 	} {
 		followErr := within(t, &pc{fails: fails}, address).Follow(t.Context(), "begin")
 		if errors.Is(followErr, installation.ErrBegun) != want[0] ||
-			errors.Is(followErr, installation.ErrLost) != want[1] || !errors.Is(followErr, fails) {
+			errors.Is(followErr, installation.ErrLost) != want[1] ||
+			errors.Is(followErr, installation.ErrHeld) != errors.Is(fails, errKept) ||
+			!errors.Is(followErr, fails) {
 			t.Errorf("of %v, Follow() = %v", fails, followErr)
 		}
+	}
+	if !strings.HasSuffix(toldHeld, " 4") || installation.ExitHeld != 4 {
+		t.Errorf(
+			"the server ends with %d, and the PC waits for %q",
+			installation.ExitHeld,
+			toldHeld,
+		)
 	}
 	if !strings.HasSuffix(toldErased, " 3") || installation.ExitBegun != 3 {
 		t.Errorf(

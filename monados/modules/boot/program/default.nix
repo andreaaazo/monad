@@ -2,12 +2,17 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ buildGoModule }:
-buildGoModule {
+{
+  buildGoModule,
+  programs ? [ ],
+  stdenvNoCC,
+}:
+buildGoModule.override { stdenv = stdenvNoCC; } {
   pname = "monad-guard";
   version = "1";
   src = ./.;
   vendorHash = null;
+  subPackages = map (program: "cmd/${program}") programs;
   doCheck = false;
   env.CGO_ENABLED = 0;
   ldflags = [ "-s" ];

@@ -6,6 +6,8 @@
   evaluate,
   lib,
   machine,
+  onEachRole,
+  packages,
   ...
 }:
 let
@@ -21,6 +23,35 @@ let
   };
 in
 {
+  testWritesTheSplashWithTheFontItsSmallPluginReads = {
+    expr =
+      let
+        inherit (boot.initrd.systemd) contents;
+      in
+      {
+        leavesPangoOut = lib.hasInfix "label-pango.so" boot.plymouth.package.buildCommand;
+        reads = map (kind: contents."/usr/share/fonts/Plymouth${kind}.ttf".source) [
+          ""
+          "-monospace"
+        ];
+        unread = map (name: contents.${name}.enable) [
+          "/etc/fonts/fonts.conf"
+          "/etc/plymouth/fonts"
+        ];
+      };
+    expected = {
+      leavesPangoOut = true;
+      reads = [
+        boot.plymouth.font
+        boot.plymouth.font
+      ];
+      unread = [
+        false
+        false
+      ];
+    };
+  };
+
   testStartsAServerWithNothingOfNixOSsMenu = {
     expr =
       let
@@ -45,6 +76,30 @@ in
       plymouth = false;
       timeout = 30;
     };
+  };
+
+  testStartsNoKernelAroundTheGuardOfAServer = {
+    expr = onEachRole (config: {
+      command = lib.elem "kexec-tools" (
+        map lib.getName config.environment.systemPackages
+      );
+      loads = config.systemd.services ? prepare-kexec;
+    });
+    expected =
+      let
+        none = {
+          command = false;
+          loads = false;
+        };
+      in
+      {
+        cloud = none;
+        server = none;
+        workstation = {
+          command = true;
+          loads = true;
+        };
+      };
   };
 
   testTellsWhoEntersWhatIsLeftToType = {
@@ -172,6 +227,35 @@ in
     };
   };
 
+  testClearsThePartitionOfAPcBeforeTheKernelsAreCopied = {
+    expr =
+      let
+        clears =
+          changes:
+          let
+            inherit ((machine changes).config.system) preSwitchChecks;
+          in
+          preSwitchChecks.monad-boot-clear or "";
+      in
+      {
+        off = clears { settings.monad.boot.enable = lib.mkForce false; };
+        server = clears (server { });
+        workstation = map (
+          line: if lib.hasPrefix "  /nix/store/" line then baseNameOf line else line
+        ) (lib.splitString "\n" (clears { }));
+      };
+    expected = {
+      off = "";
+      server = "";
+      workstation = [
+        "if [[ $2 == switch || $2 == boot ]]; then"
+        "monad-boot-seal clear"
+        "fi"
+        ""
+      ];
+    };
+  };
+
   testBringsEachDiskInLineWhenItsPartitionIsMounted = {
     expr =
       let
@@ -291,7 +375,10 @@ in
         restarts = services.panic-on-fail.unitConfig.ConditionPathExists;
         stops = services.monad-boot-stopped.unitConfig.ConditionPathExists;
         console = systemd.enableEmergencyMode;
+        consoleBeforeTheSystem = boot.initrd.systemd.emergencyAccess;
         level = services.monad-boot-stopped.serviceConfig.SyslogLevel;
+        screen = services.monad-boot-stopped.serviceConfig.StandardOutput;
+        says = services.monad-boot-stopped.wantedBy;
       };
     expected = {
       parameters = [
@@ -302,7 +389,10 @@ in
       restarts = "!/dev/mapper/opened";
       stops = "/dev/mapper/opened";
       console = false;
+      consoleBeforeTheSystem = false;
       level = "emerg";
+      screen = "kmsg";
+      says = [ "emergency.target" ];
     };
   };
 
@@ -395,17 +485,50 @@ in
     };
   };
 
+  testLocksItsWritesWhereTheGuardLooks = {
+    expr =
+      let
+        inherit ((machine (server { })).config.environment) systemPackages;
+        confirm = lib.findFirst (
+          package: lib.getName package == "monad-boot"
+        ) null systemPackages;
+      in
+      lib.filter (lib.hasInfix "MONAD_LOCK=") (
+        lib.splitString "\n" confirm.mirror.text
+      );
+    expected = [ "MONAD_LOCK=/run/monad-boot-start/lock" ];
+  };
+
   testLetsOnlyRootHoldASwitch = {
     expr =
-      (machine (server { })).config.systemd.tmpfiles.settings.monad-guard or { };
-    expected."/run/nixos/switch-to-configuration.lock".f = {
-      age = "-";
-      argument = "";
-      group = "-";
-      mode = "0600";
-      type = "f";
-      user = "-";
-    };
+      lib.mapAttrs
+        (
+          _: changes:
+          (machine changes).config.systemd.tmpfiles.settings.monad-switch or { }
+        )
+        {
+          off = {
+            settings.monad.boot.enable = lib.mkForce false;
+          };
+          server = server { };
+          workstation = { };
+        };
+    expected =
+      let
+        held."/run/nixos/switch-to-configuration.lock".f = {
+          age = "-";
+          argument = "";
+          group = "-";
+          mode = "0600";
+          type = "f";
+          user = "-";
+        };
+      in
+      {
+        off = { };
+        server = held;
+        workstation = held;
+      };
   };
 
   testRefusesMinutesTheGuardDoesNotRead = {
@@ -449,6 +572,66 @@ in
       guarded = false;
       timeout = false;
       versions = false;
+    };
+  };
+
+  testGivesNothingOfAServerToAnyOtherMachine = {
+    expr =
+      lib.mapAttrs
+        (
+          _: changes:
+          let
+            inherit ((machine changes).config) security system systemd;
+            ours = lib.filter (lib.hasPrefix "monad-boot");
+          in
+          {
+            aligns = lib.filter (lib.hasPrefix "monad-boot-align") (
+              lib.attrNames systemd.services
+            );
+            greets = lib.concatMap (service: ours (lib.attrNames service.rules.session)) (
+              lib.attrValues security.pam.services
+            );
+            tells = ours (lib.attrNames system.activationScripts);
+          }
+        )
+        {
+          off = server { monad.boot.enable = lib.mkForce false; };
+          workstation = { };
+        };
+    expected =
+      let
+        none = {
+          aligns = [ ];
+          greets = [ ];
+          tells = [ ];
+        };
+      in
+      {
+        off = none;
+        workstation = none;
+      };
+  };
+
+  testWritesTheWordsThatAnotherVersionReadsAtItsStart = {
+    expr =
+      let
+        menu = lib.readFile ./grub/server.cfg;
+        given =
+          name:
+          map lib.head (
+            lib.filter lib.isList (lib.split "set ${name}=\"([^\"]+)\"" menu)
+          );
+      in
+      {
+        disks = given "disks";
+        word = given "word";
+      };
+    expected = {
+      disks = [ "$disks,$disk" ];
+      word = [
+        "monad.disks=$usual monad.disk=$2"
+        "monad.disks=$disks"
+      ];
     };
   };
 
@@ -619,10 +802,28 @@ in
     };
   };
 
-  testLetsThePersonRunSbctl = {
+  testLeavesSbctlToTheInstaller = {
     expr = lib.any (
       package: lib.getName package == "sbctl"
     ) environment.systemPackages;
-    expected = true;
+    expected = false;
+  };
+
+  testBuildsTheGuardWithGoAloneAndWithoutItsTests = {
+    expr = {
+      asks = import ../../tests/recipe.nix { inherit lib; } packages.monad-guard;
+      inherit (packages.monad-guard) doCheck;
+    };
+    expected = {
+      asks = [
+        "bash"
+        "default-builder.sh"
+        "go"
+        "program"
+        "source-stdenv.sh"
+        "stdenv-linux-no-cc"
+      ];
+      doCheck = false;
+    };
   };
 }

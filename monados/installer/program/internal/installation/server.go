@@ -53,9 +53,8 @@ Before you turn it off, take a photo of this. Your own computer needs it, once t
 2. Run: ssh %[4]s@ADDRESS
    Answer yes only if it shows the identity above. If it warns that the identification has
    changed, run ssh-keygen -R ADDRESS, then ssh again: it asks, and you compare.
-3. In your folder, the one with flake.nix, run:
-     ssh %[4]s@ADDRESS monad-files | tar -x devices/%[1]s.json hosts/%[1]s
-   Every update of %[1]s is made from these files: never update it before.
+3. Bring its files into your folder, by "Bring the Files of a Server into Your Folder" of
+   installer/README.md. Every update of %[1]s is made from them: never update it before.
 4. Then do "Copy Your Folder to a Stick" of installer/README.md: once your computer is lost, the
    next one starts from that copy.
 
@@ -133,7 +132,7 @@ func (todo *job) confirmServer(ctx context.Context) error {
 	becoming := make([]string, 0, len(todo.erased))
 	for position, disk := range todo.erased {
 		becoming = append(
-			becoming, tell(fmt.Sprintf("Disk %d: %s", position+1, disk), &disk),
+			becoming, disk.Told(fmt.Sprintf("Disk %d: %s", position+1, disk)),
 			"     becomes: "+plan.Becomes(position)+"\n",
 		)
 	}
@@ -141,7 +140,7 @@ func (todo *job) confirmServer(ctx context.Context) error {
 	return todo.askErase(ctx, fmt.Sprintf(
 		lastFormat,
 		strings.Join(becoming, ""),
-		tell(nameStick(todo.stick), todo.stick),
+		todo.stick.Told(nameStick(todo.stick)),
 		tellDisks(todo.untouched),
 		todo.hidden,
 		plan.Ends(todo.erased)+layout.Starts(todo.facts, todo.erased),
@@ -208,28 +207,4 @@ func (todo *job) readIdentity(ctx context.Context) error {
 	}
 
 	return nil
-}
-
-func number(name string, disk *machine.Disk) string {
-	if disk.Number == "" {
-		return "  " + name
-	}
-
-	return "  " + name + "\n     serial number: " + disk.Number
-}
-
-func tell(name string, disk *machine.Disk) string {
-	told := number(name, disk) + "\n"
-	holds := strings.Join(disk.Holds, ", ")
-	switch {
-	case disk.Monados:
-		holds = "a monadOS: " + holds
-	case holds == "" && disk.Parted:
-		holds = "partitions of an unknown kind"
-	case holds == "":
-		holds = "nothing recognized"
-	default:
-	}
-
-	return told + "     holds now: " + holds + "\n"
 }

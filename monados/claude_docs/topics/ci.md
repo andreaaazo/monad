@@ -74,9 +74,10 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - mise is installed by `../scripts/ci/install-mise`, pinned by version and sha256, and the
   cache keyed by `../scripts/ci/cache-key` (the user decided): `jdx/mise-action` is not
   proposed again.
-- A download of mise that fails or stands still is tried up to six times more.
+- A failed or stalled download of mise is tried up to six times more.
 - A checkout that, once connected, gets under 1,000 bytes a second for 60 seconds is tried
-  up to twice more, by the `env` that `tools/maps` wants in each workflow.
+  up to twice more, by the `env` that `tools/maps` wants in each workflow. It also turns off
+  the telemetry of `gh`.
 - Five kinds of job run no setup: the gates, which run only `exit 1`; Take the token,
   which runs one action; Renovate, which runs its image; Choose and Propose, which run the
   `gh` of the runner, which moves with the image. Rejected (the manager session, for the
@@ -85,7 +86,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - What only one workflow does stays there, not in an action (the user
   decided): the setup is the one action, since every job needs it.
 - Every checkout passes `persist-credentials: false`, so no later step finds the token in
-  `.git/config` (zizmor's audit `artipacked`).
+  `.git/config`.
 
 ## The cache
 
@@ -98,13 +99,12 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
   now gone (job 163210722271), against 20 to restore. Rejected: a larger, paid cache.
 - A job that writes or holds a key, tests slices or hosts, or is in monadOS reads none:
   `cache-mode: none` takes it from its token, or a tool planted there by a job on `main`
-  would run beside the key, or turn green what `stable` takes (ADR 0057). Its setup takes 8
-  seconds, not 25.
+  would run beside the key, or turn green what `stable` takes (ADR 0057).
 - Rejected: an input of the setup that skips the restore, since the token keeps its
   access; a key for each job, since `main` still writes every key; no cache, 50 seconds
   more a job.
 - The pinned `actions/cache` does not read the mode: GitHub always refuses it, and it logs
-  one warning, `Failed to restore: ... cache read denied`, then goes on.
+  `Failed to restore: ... cache read denied`, then goes on.
 
 ## Which job holds which key
 
@@ -115,7 +115,7 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 | each `alert` | the `GITHUB_TOKEN`, with `actions: read` for the failed jobs, their logs, and `issues: write` |
 | Label the pull requests (Labels) | the `GITHUB_TOKEN`, with `pull-requests: write` |
 | Propose the result (monadOS Benchmarks) | the token of `monad-bench`: contents and pull requests |
-| Renovate | the token of `monad-deps`, workflows write among its permissions |
+| Renovate | the token of `monad-deps`, workflows write among its permissions; the `GITHUB_TOKEN`, read only |
 | Compare (Settings) | the token of `monad-settings`, which only reads |
 | Publish (monadOS Release) | the token of `monad-release`: contents write |
 | Take the token (monadOS Release Token) | the same, which the action revokes when the job ends |
@@ -133,11 +133,10 @@ From a merge to the machines, monadOS and monadOS Release: `claude_docs/topics/r
 - Any code in a job can read its key: a runner of GitHub has passwordless `sudo`
   (`github-hosted-runners.md` and `secure-use.md` of `github/docs`). So each job that
   writes or holds a key passes `modules: false`.
-- Beside its key run only mise, the `task`, `gh` and `jq` of the root, and, for Publish,
-  Nix. Renovate, Propose and Take the token run no setup: the code of others beside their
-  keys is the job itself.
-- Publish runs the setup action of the commit it publishes, so a change to the setup
-  reaches Publish only with the first release of a commit that holds it.
+- Beside its key run only mise and the `task`, `gh` and `jq` of the root. Renovate, Propose
+  and Take the token run no setup: the code of others beside their keys is the job itself.
+- Publish runs the setup action and the script of the commit it publishes, under the workflow of
+  `main`: one that takes away what an older script needs merges right after a release.
 
 ## Built to last
 

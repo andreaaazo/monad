@@ -100,7 +100,12 @@ class Answer(BaseHTTPRequestHandler):
         asked = urlsplit(self.path)
         path = asked.path.removeprefix(f"/repos/{NAME}")
         self.server.asked.append(path)
-        if path == "/graphql":
+        fault = self.server.faults.pop(0) if self.server.faults else 0
+        if fault is None:
+            return
+        if fault:
+            status, found = fault, {"message": "A fault of the trial"}
+        elif path == "/graphql":
             repository = {"nameWithOwner": NAME, "release": None}
             status, found = 200, {"data": {"repository": repository}}
         elif self.command == "GET":
@@ -133,6 +138,7 @@ class GitHub(UnixStreamServer):
         self.runs: dict[str, list[dict[str, str]]] = {}
         self.attempts: dict[str, tuple[str, ...]] = {}
         self.silent = ""
+        self.faults: list[int | None] = []
 
     @override
     def handle_error(self, request: object, client_address: object) -> None:
@@ -221,14 +227,12 @@ class ReleaseTest(unittest.TestCase):
         shutil.copytree(
             MODULE / "scripts/release", self.module / "scripts/release"
         )
-        for file in (
-            "flake.lock",
-            "flake.nix",
-            "scripts/frame.bash",
-            "scripts/pinned.bash",
-        ):
-            shutil.copy(MODULE / file, self.module / file)
-        programs = (pinned("gh^out"), pinned("gitMinimal"))
+        shutil.copy(
+            MODULE / "scripts/frame.bash", self.module / "scripts/frame.bash"
+        )
+        for file in ("mise.lock", "mise.toml"):
+            shutil.copy(MODULE.parent / file, self.module.parent / file)
+        gh = run("mise", "-C", MODULE.parent, "which", "gh").strip()
         self.environment = {
             name: value
             for name, value in os.environ.items()
@@ -242,9 +246,11 @@ class ReleaseTest(unittest.TestCase):
             "GIT_COMMITTER_DATE": LATE,
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
+            "MISE_TRUSTED_CONFIG_PATHS": str(self.work),
             "PATH": ":".join(
                 (
-                    *(f"{program}/bin" for program in programs),
+                    str(Path(gh).parent),
+                    f"{pinned('gitMinimal')}/bin",
                     os.environ["PATH"],
                 )
             ),
@@ -275,7 +281,7 @@ class ReleaseTest(unittest.TestCase):
 
     def refuse(self, program: str) -> None:
         other = self.work / "bin" / program
-        other.parent.mkdir()
+        other.parent.mkdir(exist_ok=True)
         other.write_text(f"#!/bin/sh\necho not this {program} >&2\nexit 9\n")
         other.chmod(0o755)
         path = self.environment["PATH"]
@@ -305,6 +311,7 @@ class PublishTest(ReleaseTest):
     def setUp(self) -> None:
         super().setUp()
         self.refuse("gh")
+        self.refuse("nix")
 
     def was_published(self) -> None:
         self.github.refs[f"tags/{TAG}"] = COMMIT
@@ -419,6 +426,11 @@ class PublishTest(ReleaseTest):
         self.ends("publish", 69, "the machines stay on the release before")
         self.assertEqual(self.github.written, [RELEASE, MOVE])
 
+    def test_no_gh_of_the_root_asks_nothing(self) -> None:
+        (self.module.parent / "mise.toml").unlink()
+        self.ends("publish", 69, "gh is not pinned or not installed for: ")
+        self.assertEqual(self.github.asked, [])
+
     def test_no_token_asks_nothing(self) -> None:
         self.environment["GH_TOKEN"] = ""
         self.ends("publish", 78, "GH_TOKEN is missing")
@@ -427,10 +439,13 @@ class PublishTest(ReleaseTest):
         self.assertEqual(self.github.asked, [])
 
 
-class ChooseTest(ReleaseTest):
+class ChoiceTest(ReleaseTest):
     def setUp(self) -> None:
         super().setUp()
         self.refuse("nix")
+        sleep = self.work / "bin/sleep"
+        sleep.write_text(f'#!/bin/sh\necho "$1" >>{self.work}/slept\n')
+        sleep.chmod(0o755)
         self.github.runs = {
             "ci.yml": [
                 finished(SIDE, branch="side"),
@@ -450,6 +465,72 @@ class ChooseTest(ReleaseTest):
             ],
         }
 
+    def slept(self) -> list[str]:
+        log = self.work / "slept"
+        return log.read_text().split() if log.exists() else []
+
+
+class AskTest(ChoiceTest):
+    def test_a_run_that_github_does_not_show_stops_it(self) -> None:
+        self.github.silent = GREEN
+        said = (
+            "try 3 of 3 for the jobs of the run 4: gh: Server Error (HTTP 500)",
+            "GitHub did not answer for the jobs of the run 4, so which ",
+            "is not known: start monadOS Release again",
+        )
+        self.assertEqual(self.ends("choose", 69, *said), "")
+        self.assertNotIn("no commit of main", self.said)
+        self.assertEqual(self.slept(), ["5", "5"])
+
+    def test_each_question_that_github_drops_is_asked_again(self) -> None:
+        self.ends("choose", 0)
+        questions = len(self.github.asked)
+        for before in range(questions):
+            for fault in (502, None):
+                with self.subTest(before=before, fault=fault):
+                    self.github.asked.clear()
+                    (self.work / "slept").unlink(missing_ok=True)
+                    self.github.faults = [0] * before + [fault]
+                    found = self.ends("choose", 0, "try 1 of 3 for the ")
+                    self.assertEqual(found, f"commit={GREEN}\n")
+                    self.assertEqual(self.slept(), ["5"])
+
+    def test_only_the_runs_that_can_change_the_answer_are_read(self) -> None:
+        self.github.refs["heads/stable"] = SIDE
+        self.github.attempts = {GREEN: ("past",), RED: ("not judged",)}
+        for speed, read in (("judged", [4]), ("past", [4, 2, 1, 5])):
+            with self.subTest(speed=speed):
+                self.github.asked.clear()
+                self.github.attempts[GREEN] = (speed,)
+                self.github.attempts[UNCHECKED] = ("not judged",)
+                self.assertEqual(self.ends("choose", 0), f"commit={GREEN}\n")
+                runs = [
+                    int(path.split("/")[3])
+                    for path in self.github.asked
+                    if path.endswith("/jobs")
+                ]
+                self.assertEqual(runs, read)
+
+    def test_a_question_with_no_end_is_cut_and_asked_again(self) -> None:
+        cut = self.work / "bin/timeout"
+        cut.write_text(f'#!/bin/sh\necho "$1" >>{self.work}/cut\nexit 124\n')
+        cut.chmod(0o755)
+        said = "try 3 of 3 for the runs of ci.yml: no answer within 60 s"
+        self.assertEqual(self.ends("choose", 69, said, "did not answer"), "")
+        self.assertEqual((self.work / "cut").read_text().split(), ["60"] * 3)
+
+    def test_what_github_refuses_is_not_asked_again(self) -> None:
+        for refusal in (401, 403, 404, 429):
+            with self.subTest(refusal=refusal):
+                self.github.asked.clear()
+                self.github.faults = [refusal]
+                said = "GitHub refused the runs of ci.yml, and its answer is"
+                self.assertEqual(self.ends("choose", 69, said), "")
+                self.assertEqual(len(self.github.asked), 1)
+                self.assertEqual(self.slept(), [])
+
+
+class ChooseTest(ChoiceTest):
     def newest(self, newest: str = "success", red: str = "failure") -> None:
         self.github.runs["ci.yml"][1] = finished(NEWEST)
         self.github.runs["monados.yml"][1] = finished(NEWEST, conclusion=newest)
@@ -574,6 +655,36 @@ class ChooseTest(ReleaseTest):
                 self.github.refs["heads/stable"] = stable
                 self.assertEqual(self.ends("choose", 0), f"commit={NEWEST}\n")
 
+    def history(self, told: str) -> list[str]:
+        ends = [run.split("-") for run in told.split()]
+        commits = [str(place) * 40 for place in range(len(ends))]
+        self.github.refs["heads/stable"] = commits[-1]
+        self.github.attempts = {
+            commit: (speed,)
+            for commit, (_, speed) in zip(commits, ends, strict=True)
+        }
+        self.github.runs["monados.yml"] = [
+            finished(commit, conclusion=end)
+            for commit, (end, _) in zip(commits, ends, strict=True)
+        ]
+        self.github.runs["ci.yml"] = [finished(commit) for commit in commits]
+        return commits
+
+    def test_only_the_nearest_red_or_judged_run_counts(self) -> None:
+        for told, chosen in (
+            ("failure-judged success-past failure-red success-past", None),
+            ("failure-judged failure-red success-past", None),
+            ("success-past failure-red failure-judged success-past", 3),
+            ("failure-red failure-judged success-past", 2),
+        ):
+            with self.subTest(told=told):
+                commits = self.history(f"{told} success-judged")
+                found = self.ends("choose", 69 if chosen is None else 0)
+                self.assertEqual(
+                    found,
+                    "" if chosen is None else f"commit={commits[chosen]}\n",
+                )
+
     def test_stable_behind_a_red_that_no_run_took_away_is_said(self) -> None:
         self.newest()
         for newest, red, green in (
@@ -596,10 +707,6 @@ class ChooseTest(ReleaseTest):
         self.speeds(red="red")
         said = "stable is already on the last green"
         self.assertEqual(self.ends("choose", 0, said), "")
-
-    def test_a_run_that_github_does_not_show_stops_it(self) -> None:
-        self.github.silent = GREEN
-        self.assertEqual(self.ends("choose", 70, "exited with status"), "")
 
     def test_no_green_commit_stops_it(self) -> None:
         for runs in ([finished(RED, conclusion="failure")], []):

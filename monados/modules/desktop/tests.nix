@@ -35,6 +35,11 @@ in
     };
   };
 
+  testNeedsTheLoginOfThePerson = {
+    expr = evaluate { settings.monad.home.enable = lib.mkForce false; };
+    expectedError.msg = "monad.desktop starts with the login of the person, which monad.home sets: enable monad.home";
+  };
+
   testBuildsThePortalWithoutTheWallpapers = {
     expr =
       let
@@ -76,6 +81,38 @@ in
           ];
           gnome = false;
         }
+      ];
+    };
+  };
+
+  testLeavesOutOfThePortalWhatItNeverUses = {
+    expr =
+      let
+        system = machine { };
+        inherit (system.pkgs) xdg-desktop-portal;
+        gtk = lib.findFirst (
+          portal: lib.getName portal == "xdg-desktop-portal-gtk"
+        ) null system.config.xdg.portal.extraPortals;
+      in
+      {
+        gtkIsBuiltOnTheWholeOne = lib.elem xdg-desktop-portal.whole.outPath (
+          map toString gtk.buildInputs
+        );
+        leftOut =
+          lib.filter (name: lib.hasInfix "-${name}-" xdg-desktop-portal.buildCommand)
+            [
+              "flatpak"
+              "geoclue"
+              "pipewire"
+              "umockdev"
+            ];
+      };
+    expected = {
+      gtkIsBuiltOnTheWholeOne = true;
+      leftOut = [
+        "flatpak"
+        "geoclue"
+        "umockdev"
       ];
     };
   };
