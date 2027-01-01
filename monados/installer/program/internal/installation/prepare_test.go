@@ -363,7 +363,7 @@ func TestTheAnswersOfEachKindOfHostReadBackTheSame(t *testing.T) {
 		"workstation": {"role": map[string]any{"workstation": map[string]any{
 			"battery": nil, "disks": map[string]any{"bulk": nil, "main": map[string]any{
 				"device": quick.Link(), "holds": []string{"vms"},
-			}}, "hibernation": true, "wifi": []any{},
+			}}, "hibernation": true, "wifi": make([]any, 0),
 		}}, "timeZone": "Europe/Zurich", "user": "alice"},
 		"person": {"git": map[string]any{"author": "Al \"q\" ${x}", "email": "a@b.c"}},
 	}
@@ -416,16 +416,9 @@ func TestTheAnswerThatNixReadsOtherwiseIsNamed(t *testing.T) {
 		todo := &job{Installation: workstations(fake, human, paths)}
 		_, otherErr := todo.encodeAnswers(t.Context(), answers)
 		if !errors.Is(otherErr, errOtherText) ||
-			!strings.HasSuffix(otherErr.Error(), ": "+change[1]) {
+			!strings.HasSuffix(otherErr.Error(), "another one for "+change[1]) {
 			t.Errorf("with %q, encodeAnswers() = %v, want %s named", change[0], otherErr, change[1])
 		}
-	}
-}
-
-func madeDisk(kind, name string, gigabytes uint64) machine.Disk {
-	return machine.Disk{
-		Details: &machine.Details{}, Type: kind, Sector: sector, Size: gigabytes * 1_000_000_000,
-		Links: []string{"/dev/disk/by-id/" + name},
 	}
 }
 
@@ -556,4 +549,11 @@ func openRoot(t *testing.T, folder string) *os.Root {
 
 func theLast(_ string, options []string) int {
 	return len(options) - 1
+}
+
+func madeDisk(kind, name string, gigabytes uint64) machine.Disk {
+	return machine.Disk{
+		Details: &machine.Details{}, Type: kind, Sector: sector, Size: gigabytes * 1_000_000_000,
+		Links: []string{"/dev/disk/by-id/" + name},
+	}
 }

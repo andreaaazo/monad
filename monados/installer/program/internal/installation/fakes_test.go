@@ -271,18 +271,6 @@ func (fake *programs) keepConfig(name string, arguments []string) error {
 	return nil
 }
 
-// reread answers as Nix does, which puts the names of each set in order.
-func (fake *programs) reread() ([]byte, error) {
-	var read any
-	if decodeErr := json.Unmarshal(
-		[]byte(cmp.Or(fake.rereads, fake.encoded)), &read,
-	); decodeErr != nil {
-		return nil, decodeErr
-	}
-
-	return json.Marshal(read)
-}
-
 func (fake *programs) record(run string) error {
 	fake.ran = append(fake.ran, run)
 	if fake.watch != nil {
@@ -300,6 +288,17 @@ func (fake *programs) record(run string) error {
 	}
 
 	return fake.stop.next(run)
+}
+
+// reread answers as Nix does, which puts the names of each set in order.
+func (fake *programs) reread() ([]byte, error) {
+	var read any
+	decodeErr := json.Unmarshal([]byte(cmp.Or(fake.rereads, fake.encoded)), &read)
+	if decodeErr != nil {
+		return nil, decodeErr
+	}
+
+	return json.Marshal(read)
 }
 
 func (fake *programs) tell(run string) ([]byte, error) {

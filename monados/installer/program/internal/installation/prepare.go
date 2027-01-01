@@ -48,7 +48,7 @@ var planExpression string
 var writeExpression string
 
 var errOtherText = errors.New("an answer has signs that Nix does not keep as they are, so the " +
-	"file stays as it was: run this again, and give it without them")
+	"file stays as it was: run this again, and give another one for")
 
 type plan struct {
 	Enter       map[string]string `json:"enter"`
@@ -268,7 +268,7 @@ func (todo *job) readBack(ctx context.Context, text string, answers []byte) erro
 		return fmt.Errorf("read the answers back: %w", readErr)
 	}
 	if place := unlike("", given, read); place != "" {
-		return fmt.Errorf("%w: %s", errOtherText, strings.TrimPrefix(place, "."))
+		return fmt.Errorf(aboutFormat, errOtherText, strings.TrimPrefix(place, "."))
 	}
 
 	return nil
