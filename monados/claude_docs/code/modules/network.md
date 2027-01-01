@@ -16,17 +16,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `addresses.nix` | systemd-networkd and DHCP |
 | `dns.nix` | systemd-resolved and Quad9 |
 | `firewall.nix` | nftables |
-| `machines.nix` | no registry of containers and virtual machines |
+| `machines.nix` | `claude_docs/code/modules/network/machines.md` |
 | `clients.nix` | who gets an answer: `claude_docs/code/modules/network/clients.md` |
 | `tcp.nix` | `bbr` and the send buffer |
 | `time.nix`, `clocks.json` | chrony, its state, and its servers: `claude_docs/code/modules/network/time.md`, and `paused.md` beside it |
 | `wifi.nix` | iwd, its state, the privacy and the speed of the Wi-Fi |
-| `tests.nix` | unit tests: every opening of the firewall, the DHCP of the cable, the DNS, the registry, the time |
-| `vm-test/` | `test:slice`: `network`, a server whose one cable moves between its cards; `clock`, one that lost the time, and two that lose an hour; `internet.nix`, the false Internet, the benchmark's too |
+| `tests.nix` | unit tests: every opening of the firewall, the DHCP of the cable, IPv6, the DNS, the time |
+| `vm-test/` | `test:slice`: `network`, a server whose one cable moves between its cards, then a PC; `clock`, one that lost the time, and two that lose an hour; `internet.nix`, the false Internet, the benchmark's too |
 
 ## How it works
 
-- `monad.network.enable`, turned on for every role.
+- `monad.network.enable`, on for every role.
 - Addresses: systemd-networkd owns the addresses and the routes of the cable and the
   Wi-Fi; NetworkManager is about 80 MiB more. Its state is in `/var/lib/systemd`, which
   persistence keeps; `networking.useDHCP` stays on.
@@ -38,7 +38,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Wi-Fi: iwd. `wheel` controls it through D-Bus (`iwctl`), without `sudo` or polkit
   (pinned source, `iwd-dbus.conf`); without a Wi-Fi card the service stays idle. It is off
   where only the wire answers, or `wifi` is unset (`clients.md`).
-- The passwords of the networks are in `/var/lib/iwd`, kept through
+- The networks' passwords are in `/var/lib/iwd`, kept through
   `monad.persistence.directories`.
 - `AddressRandomization = "network"`: the MAC is derived from the name of the network
   and the real address (`iwd.config(5)`), so it is hidden, and the same at each
@@ -49,6 +49,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `Anonymize` acts on DHCPv4 only: `SendHostname = false` and `DUIDType = "link-layer"`
   keep the host name out of DHCPv6, and give each network another DUID.
 - Nor does the cable send the host name (trial).
+- IPv6: `Token = "prefixstable"` makes the address of each network from its prefix, the name and the MAC of the card, and
+  the `machine-id` (`networkd-address-generation.c`, 262.2). The default, EUI-64, holds the MAC; this does not. A
+  restart gives the same (VM test `ssh`), a new installation, card or name of it another: tell it to the router and
+  `devices/<server>.json`.
+- By Wi-Fi too: iwd goes on with the MAC it cannot change (`netdev_mac_change_failed`, 3.12). In a namespace, with a
+  MAC for each network, each had its own address, also coming back.
+- Not in a provider's file, whose page names the EUI-64 address.
+- Temporary addresses, new each day: `yes` where iwd is on, a PC; `no` on a server, whose screen
+  and `devices/` would hold one that dies (ADR 0255). By DHCPv6 alone there is none.
+- networkd writes them on each card, over the `kernel` of nixpkgs, with which a card keeps what
+  `net.ipv6.conf.default.use_tempaddr` held when created, 0 before `systemd-sysctl`, 2 after (trial).
+- By cable the link-local address keeps the MAC. By Wi-Fi it is `random`, another at each start; set on a
+  network, the old one stays until the card goes down (trial).
 - `wifi = "fast"` sets two things, which `saving` leaves to their default:
   `PowerSaveDisable = "*"`, so the card never sleeps, and
   `MaximumPeriodicScanInterval = 60`, against 300.
@@ -62,14 +75,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `resolvectl revert <interface>`: `resolvectl domain <interface> '~.'` and `resolvectl
   dnsovertls <interface> no`.
 - LLMNR and mDNS are off (the user decided): with them resolved listens on every interface.
-  Names in `.local`, such as printers, do not resolve.
-- No registry of containers and virtual machines (`machines.nix`): no role has either, and `systemd-machined` is a daemon
-  of root with a socket open to every account. Its service, its socket and its alias are not in the system; the file by
-  which D-Bus starts it stays, and starts nothing (`org.freedesktop.machine1.service`).
-- A slice with containers edits `machines.nix`: `suppressedSystemUnits` only merges, and wins over every other definition,
-  so a unit of that name that the slice defines would go with no word (`systemd.nix`).
-- `nh os switch` stops it at once (`switch-to-configuration-ng`, `X-StopOnRemoval`; read); its socket file stays until the
-  next start, and nobody answers there (trial). The person's own manager keeps its own: NixOS has no option for it.
+  Names in `.local`, as printers, do not resolve.
 - Time: chrony, by two operators of four that prove who they are: `claude_docs/code/modules/network/time.md`.
 - Firewall: nftables, no port but those of `ssh` and `folder`; `ping` gets an answer; no ICMP redirect passes (ADR 0224).
 - TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem`, 4 by default; both act only on
@@ -101,7 +107,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | lost network, worst case | `MaximumPeriodicScanInterval` |
   | host name, MAC, DHCPv6 identifier | `Anonymize`, `SendHostname`, `AddressRandomization`, `DUIDType` |
   | names looked up | Quad9 over TLS |
-  | IPv6 link-local address | none yet: an open point below |
+  | MAC of the last network in the link-local address | `IPv6LinkLocalAddressGenerationMode` |
+  | another link-local address on another network | none yet: an open point below |
   | time to get an address, network away for a minute, moving to another access point | the basic measures of a Wi-Fi |
 
 - The signal of an access point is `rx_rssi` in the debugfs of its radio. After each
@@ -152,20 +159,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `tcp_rmem` at 16 MiB | it lowers the maximum: the kernel already set about 30 MiB in a VM |
 | `rmem_max` and `wmem_max` at 16 MiB | they bound only the programs that set their own buffer, and none here does |
 | `checkReversePath = "strict"` | it can drop valid traffic with the cable and the Wi-Fi both up |
-| systemd built without `systemd-machined` (`withMachined`) | each machine compiles systemd at each update |
-| `enable = false` on its service | it masks that unit, and leaves the socket and the alias |
-| A rule of polkit for `systemd-machined` | it keeps a daemon that nobody uses |
 | Refusing `ping` | it hides little and makes a fault harder to find |
 
 ## Open points
 
-- A real Wi-Fi card, IPv6 and the login page of a public network are not tested.
+- A real Wi-Fi card, IPv6 by it and the login page of a public network are not tested.
 - The battery `saving` gains and the latency of `fast` need a real card: the simulated one
   sleeps between packets, which a real driver may not do.
-- The IPv6 link-local address keeps the MAC of the network before: iwd changes the MAC
-  with the card on, and the kernel does not compute the address again (trial);
-  `IPv6LinkLocalAddressGenerationMode = "random"` only adds one.
-- The VPN slice is not started: the provider is not chosen, and its key needs a place
+- A PC with no `wifi`, which no role allows, is a server.
+- By Wi-Fi the link-local address is the same on each network until a restart: no mode gives another (trial). On a card
+  outside `mac80211`, as Broadcom's, `eui64` did: iwd turns it off for a new MAC.
+- The VPN slice is not started: no provider is chosen, and its key needs a place
   outside the repo.
 - From 150 ms, a silence 100 ms longer opens an entry in 15 runs of 100 (simulated). After
   20 green runs, count from `monados/` the pairs that open one: when 100 opens no more

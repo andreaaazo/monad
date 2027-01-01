@@ -55,6 +55,8 @@ type gift struct {
 	signs   func(ctx context.Context) (string, error)
 	state   string
 	parents []string
+	// Whole says that the state holds what the owner is writing too, as they approved it.
+	whole bool
 }
 
 // nexts is how a look finds what the folder gets from another device, or nothing.
@@ -551,7 +553,7 @@ func (look *Look) twins(ctx context.Context, one, other string) (bool, error) {
 // under is what the folder holds once it has a gift under the edit of the owner.
 func (look *Look) under(ctx context.Context, taking *taking, gift *gift) (string, error) {
 	now := taking.now
-	if len(now.files) == 0 || now.tips.Shared == "" {
+	if gift.whole || len(now.files) == 0 || now.tips.Shared == "" {
 		return gift.state, nil
 	}
 	edit, err := look.History.Draft(ctx, now.here, now.tips.Shared)

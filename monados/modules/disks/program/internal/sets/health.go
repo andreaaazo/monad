@@ -132,7 +132,7 @@ type declared struct {
 }
 
 type disk struct {
-	Partitions  map[string]string `json:"partitions"`
+	Partitions  partitions        `json:"partitions"`
 	Open        map[string]string `json:"open"`
 	Device      string            `json:"device"`
 	Table       string            `json:"table"`
@@ -156,6 +156,10 @@ func (held *disk) divides() []string {
 
 func (held *disk) number(partition string) string {
 	return strings.TrimPrefix(partition, held.Device+ofDisk)
+}
+
+type partitions struct {
+	ESP string `json:"esp"`
 }
 
 type member struct {
@@ -796,7 +800,7 @@ func (machine *server) spoiled(set *declared) []string {
 
 func (machine *server) startsFrom(held *disk) bool {
 	mount := machine.mounted(held.Start)
-	partition, present := machine.target(held.Partitions["esp"])
+	partition, present := machine.target(held.Partitions.ESP)
 
 	return present && len(mount) > 0 &&
 		mount[deviceOf] == machine.value(path.Join(blocks, partition), "dev")
