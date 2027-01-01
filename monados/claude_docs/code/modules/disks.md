@@ -94,8 +94,8 @@ What the layouts share, and the one of a workstation. Its parts:
 - `compress=` holds for the whole file system, so a kind not to compress gets `btrfs
   property set … compression none` in the `postCreateHook` (`properties`), and `@vms`
   `chattr +C`.
-- `luks`: LUKS2, `--sector-size 4096`, `--luks2-metadata-size 64k`, a recovery key
-  (`enrollRecovery`), but on the cloud (`claude_docs/code/roles/cloud.md`). Without AES both disks use Adiantum (`--cipher
+- `luks`: LUKS2, `--sector-size 4096`, `--luks2-metadata-size 64k`, the passphrase of the installer
+  (`claude_docs/code/installer/program/internal/installation/passphrase.md`), a recovery key (`enrollRecovery`), but on the cloud (`claude_docs/code/roles/cloud.md`). Without AES both disks use Adiantum (`--cipher
   xchacha12,aes-adiantum-plain64`).
 - The dm-crypt queues: an `ssd` with AES bypasses both (`bypassWorkqueues`),
   being slower than the CPU; an `nvme` with AES on a battery only the write queue

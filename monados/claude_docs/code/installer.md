@@ -144,10 +144,10 @@ What it does (`internal/installation/installation.go`); for a server, also
 6. It loads the host's layout (`console.keyMap`) with `loadkeys`: a passphrase typed
    on the US one fails at first boot.
 7. It asks for the password twice, and stops unless its hash is whole yescrypt;
-   only that is written, `/persist/passwords/<name>`.
-8. It reads the disks again, shows each, and goes on only after `erase`.
-9. It runs disko's script, which asks for each disk's passphrase and shows its
-   recovery key; checks that `/persist` is mounted, writes the password, the key and the
+   only that is written, `/persist/passwords/<name>`. Then a workstation's passphrase:
+   `installation/passphrase.md`.
+8. It reads the disks again, shows each it erases, and goes on only after `erase`.
+9. It runs disko's script, which shows each disk's recovery key; checks that `/persist` is mounted, writes the password, the key and the
    boot's keys, copies the folder to `monad.nix.repository` and gives it to the person.
 10. `nixos-install --system` writes the start last: cut before, nothing starts, and the
     same command begins again (ADR 0130).
@@ -162,8 +162,7 @@ What it does (`internal/installation/installation.go`); for a server, also
 - An error stops it: only log and last words follow a key not enrolled.
 - It says what the disks hold and what to run (`stateError`). Disko's script first closes what
   was left open.
-- The log is `/var/log/installer.log` on the ISO, for `root` only, without the password and
-  what disko's script prints, the recovery keys.
+- The log is `/var/log/installer.log` on the ISO, for `root` only, without the password, the passphrase and the recovery keys.
 - A finished installation copies it to `/persist/installer.log`, 0o600, of `root`, in no folder, whose mode impermanence copies onto the root (ADR 0011).
 
 How it treats the firmware, on a host with the boot slice (ADRs 0025, 0046, 0052, 0061, 0062):
@@ -209,7 +208,7 @@ Under `claude_docs/code/installer/program/internal/`: `machine.md`, its facts;
 `interview.md`, what it asks; `remote.md`; `installation/`, `draft.md` each write.
 
 Without the installer, write `host.nix`, run nixos-facter through the filter
-(`claude_docs/code/hosts.md`), load the layout, write the hash of the password, the key
+(`claude_docs/code/hosts.md`), load the layout, write the passphrase, the hash of the password, the key
 and the boot's keys, `keys/` at 0o700.
 
 ## Open points
