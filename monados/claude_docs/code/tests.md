@@ -20,7 +20,7 @@ Virtual machines, `without-a-role.nix`: `claude_docs/code/tests/vm.md`.
 | `changed.nix` | which slices and hosts a commit changes (`claude_docs/topics/ci/slices.md`) |
 | `copies-test.nix` | each reduced copy of the repo for a machine holds what it needs |
 | `evaluated.nix` | `flake:check`'s tests alone, by `nodes.nix`'s rules |
-| `machine.nix`, `machine-test.nix` | builds a machine; where its kind goes |
+| `machine.nix`, `facter.json`, `machine-test.nix` | builds a machine; its kind |
 | `invented.nix` | nobody real (`claude_docs/code/hosts.md`) |
 | `imports.nix` | outside `flake-modules/`, four production `.nix` reach another part or their tests |
 | `keys.nix` | what may weaken a key (ADR 0143) |

@@ -20,7 +20,8 @@ part of `claude_docs/topics/ci.md`; all of them, after a merge: `claude_docs/top
 - Both sides are evaluated at once, 3 groups of at most 5 names at a time: whole, they
   take 18 GB of a runner's 16. `GC_INITIAL_HEAP_SIZE` frees no memory before 4 GB.
 - `--read-only` writes nothing to the store, so no test reads back what `builtins.toFile`
-  wrote: `flake:check` refuses it. Rejected: a store in memory, 0.8 GB more, and slower.
+  wrote: `flake:check` refuses it, in a build of `flake-modules/tests.nix` too, so the usual report of a test
+  machine is `tests/facter.json`. Rejected: a store in memory, 0.8 GB more, and slower.
 - A time of the PC does not hold for a runner: this list takes 62 s there, and 70 on
   runners (median).
 - ADR 0158 costs a runner 23 to 27 s (median).

@@ -104,7 +104,7 @@ func TestADeviceNeverBelievesThatItIsOut(t *testing.T) {
 			"two. If that is wrong, type in the folder of thief: git restore --source="+
 			stolen.Git("log", "-1", "--format=%H", shared, "--", "devices/bed.json")+
 			"^ --staged --worktree devices/bed.json hosts/bed && git commit --message "+
-			"'bed is mine'") {
+			"'bed is mine' -- devices/bed.json hosts/bed") {
 		t.Fatalf("it says %+v", said)
 	}
 	bed.goes()
@@ -1108,7 +1108,8 @@ func TestWhoIsOutSaysWhatLetsItIn(t *testing.T) {
 		"^ --staged --worktree devices/bed.json hosts/bed"
 	said := bed.hears(desk)
 	if len(said) == 0 || !strings.HasSuffix(said[len(said)-1].Text,
-		"type in the folder of desk: "+line+" && git commit --message 'bed is mine'") {
+		"type in the folder of desk: "+line+" && git commit --message 'bed is mine' -- "+
+			"devices/bed.json hosts/bed") {
 		t.Fatalf("it does not say %q: %+v", line, said)
 	}
 
