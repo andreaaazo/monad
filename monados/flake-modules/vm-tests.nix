@@ -107,6 +107,7 @@
           disks-read = slice ../modules/disks/vm-test/read.nix;
           disks-scrubbed = slice ../modules/disks/vm-test/scrubbed.nix;
           disks-server = slice ../modules/disks/vm-test/server.nix;
+          inherit (pieces tests.disks-spares) disks-places;
           disks-spares = slice ../modules/disks/vm-test/spares.nix;
           disks-stick = slice ../modules/disks/vm-test/stick.nix;
           disks-true-keys = slice ../modules/disks/vm-test/true-keys.nix;
