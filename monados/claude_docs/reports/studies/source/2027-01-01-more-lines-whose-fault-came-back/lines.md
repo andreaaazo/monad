@@ -38,7 +38,7 @@ that day.
 | 41 | the checklist, "Dependencies and cost", the line on what a machine builds for itself: a package taken away | #755: #664 took away the one package that held, on the ISO, the tool that builds the list of programs of a workstation: none could be installed with no network | `8d628b475`, on the branch that makes the servers lighter: the ISO held `cpio`, which packs the start of each server, by the workstation alone |
 | 42 | `/manager-gestisci`, "Deliver": a day with the gate off | #664, cured by #755: no workstation could be installed with no network | #713, cured by #756: no server at home could be installed |
 | 48 | `/implementa`, "Write and prove": a package that leaves the closure of a system | #755: #664 took away what held, on the ISO, the tool that builds the list of programs of a workstation | `8d628b475`, on the branch that makes the servers lighter: the two cases of 41, here for who writes the change |
-| 51 | `/implementa`, "Write and prove": two green works are tested joined, a program is built, `flake:check` runs on the tip | #735 and #746, each green alone, red together on `main` | #813: a Go program whose tests passed here and not in the build of Nix; #793, #797 and #799 were red on `main` too |
+| 51 | `/implementa`, "Write and prove": two green works are tested joined, a program is built, `flake:check` runs on the tip | #735 and #746, each green alone: together they gave one name twice, and the tests of `monad-disks` did not compile (#811) | #813: a Go program whose tests passed by hand and not in the build of Nix (#816) |
 
 Two cases to seed for `/revisiona eval`:
 
