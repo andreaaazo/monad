@@ -421,7 +421,7 @@ func TestAReplaceThatWaitsLeavesTheDisksAtRest(t *testing.T) {
 		back.changed[boots], back.leaves = "", 150*time.Second
 		_, text, seen = attempt(t, back)
 		if tries := times(seen, asksTrial); tries != 4 {
-			t.Errorf("run() = %q after %q, and not within a minute of the disk taken out", text, seen)
+			t.Errorf("run() = %q after %q, not a minute after the disk went out", text, seen)
 		}
 	})
 }

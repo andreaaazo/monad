@@ -73,8 +73,8 @@ func (host *Host) Replace(ctx context.Context, layout *Layout, dead, device stri
 		return unfit
 	}
 	if dead != nobody && path.Dir(dead) != path.Dir(device) {
-		return refuse("%s is no name of a disk: give the one that %s takes the place of as the host "+
-			"file named it, %s/NAME", dead, device, path.Dir(device))
+		return refuse("%s is no name of a disk: give the one that %s takes the place of as the "+
+			"host file named it, %s/NAME", dead, device, path.Dir(device))
 	}
 	asked := &takeover{
 		Failed: time.Time{}, void: nil, Beside: nil, Drawn: "", New: device, Old: dead, Start: "",
