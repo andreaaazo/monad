@@ -27,7 +27,7 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 - `monad.boot.versions` is 2, the slots of a disk, read by the Nix slice.
 - The hook, at the installation and each switch, gives every disk one serial: the highest
   found, plus one, or the same when every newest slot holds this version.
-- Then it seals each partition: `image`, `bios`, `entry`, then `slot`, which makes the version start.
+- Then it seals each partition: `clear`, `image`, `bios`, `entry`, then `slot`, which makes the version start.
 - A disk not mounted, whose seal fails, or whose md member is neither `in_sync` nor a free
   spare of a whole array, is named, left out, and loses its firmware entry, or an old GRUB
   could start first; at an install a partner still copied waits for the copy or the first start. The switch fails (70) when no disk took it, or a root or an old entry cannot change.

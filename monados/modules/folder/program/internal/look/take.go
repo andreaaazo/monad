@@ -10,7 +10,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"maps"
 	"slices"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/arrival"
@@ -22,6 +21,10 @@ import (
 )
 
 var errTwice = errors.New("another device has the same key")
+
+// haltError is a fault of this machine while it brings something in: nothing goes on over that. Any
+// other one, over what a device gave, is of that device, and the look goes on to the next.
+type haltError struct{ why error }
 
 // stayError is a change of another device that is not taken, with the reason that the owner
 // reads.
@@ -60,6 +63,10 @@ type gift struct {
 type nexts func(ctx context.Context, taking *taking) (*gift, error)
 
 func (stays *stayError) Error() string { return stays.notice.Text }
+
+func (halt *haltError) Error() string { return halt.why.Error() }
+
+func (halt *haltError) Unwrap() error { return halt.why }
 
 func (look *Look) arrival() *arrival.Arrival {
 	return &arrival.Arrival{
@@ -103,7 +110,7 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 	if err != nil {
 		return err
 	}
-	if stay := look.fits(ctx, seen, taking.from, gift.state); stay != nil {
+	if stay := look.passes(ctx, seen, taking.from, gift.state); stay != nil {
 		return wrong(ctx, taking.from, stay)
 	}
 	gets, err := look.under(ctx, taking, gift)
@@ -115,26 +122,33 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 	}
 	change, err := gift.signs(ctx)
 	if err != nil {
-		return err
+		return halts(err)
 	}
 	if stopped := look.arrival().Bring(ctx, change, taking.now.here, gets); stopped != nil {
 		if _, isClash := errors.AsType[*history.ClashError](stopped); isClash {
 			return fmt.Errorf("%w: %w", errTyped, stopped)
 		}
 
-		return stopped
+		return halts(stopped)
 	}
-	if failed := look.came(ctx, taking.now.tips.Shared, change); failed != nil {
-		return failed
-	}
+	failed := look.came(ctx, taking.now.tips.Shared, change)
 	here, err := look.History.Here(ctx)
-	if err != nil {
-		return err
+	if err = errors.Join(failed, err); err != nil {
+		return halts(err)
 	}
 
-	return look.keep(&looked{
+	return halts(look.keep(&looked{
 		Judged: map[string]*verdict{change: seen.Judged[gift.state]}, Seen: here,
-	})
+	}))
+}
+
+// halts is an error once the folder began to change, or nothing.
+func halts(err error) error {
+	if err == nil {
+		return nil
+	}
+
+	return &haltError{err}
 }
 
 // comes is what came of the side that the owner chose, when they chose one.
@@ -257,6 +271,15 @@ func (look *Look) joined(
 	}
 
 	return look.join(ctx, held, taking, pick)
+}
+
+// passes is fits, of what is not too much.
+func (look *Look) passes(ctx context.Context, seen *looked, from, next string) error {
+	if err := look.History.Weigh(ctx, next); err != nil {
+		return err
+	}
+
+	return look.fits(ctx, seen, from, next)
 }
 
 // known is the key of each other device in a state, as a signature names it. Two with one
@@ -486,14 +509,17 @@ func (look *Look) takes(ctx context.Context) (stay []notice.Notice, came bool, e
 	if err != nil {
 		return nil, false, err
 	}
-	for _, name := range slices.Sorted(maps.Keys(tips)) {
+	for _, name := range look.inOrder(tips) {
 		said, took, takeErr := look.guarded(ctx, &taking{
 			from: name, some: max(1, look.Limits.Read/len(tips)), tip: tips[name],
 		})
-		if takeErr != nil {
+		stay, came = append(stay, said...), came || took
+		takeErr = wrong(ctx, name, takeErr)
+		if one, isStay := errors.AsType[*stayError](takeErr); isStay {
+			stay = append(stay, one.notice)
+		} else if takeErr != nil {
 			return nil, false, takeErr
 		}
-		stay, came = append(stay, said...), came || took
 	}
 	look.isThrough = true
 	known := came
@@ -577,7 +603,8 @@ func wrong(ctx context.Context, from string, err error) error {
 	_, isClash := errors.AsType[*history.ClashError](err)
 	_, isRival := errors.AsType[*rights.RivalError](err)
 	_, isStay := errors.AsType[*stayError](err)
-	if err == nil || ctx.Err() != nil || isClash || isRival || isStay {
+	_, isHalt := errors.AsType[*haltError](err)
+	if err == nil || ctx.Err() != nil || isClash || isHalt || isRival || isStay {
 		return err
 	}
 

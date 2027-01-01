@@ -14,5 +14,6 @@ lib.fileset.toSource {
     ../../../modules
     ../../../roles
     ../../../tests/limited.nix
+    ../../../tests/without-a-role.nix
   ];
 }

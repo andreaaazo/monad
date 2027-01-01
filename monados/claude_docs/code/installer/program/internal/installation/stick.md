@@ -10,10 +10,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Which stick
 
-- The question lists the USB disks, read again at each look; never the ISO's, by `/iso` or its volume label, nor a disk of
-  the layout.
-- Two equal sticks with no serial number share their one name in `/dev/disk/by-id` (read): neither is offered, and the
-  question says why. With its twin out, a stick has that name for itself.
+- The question lists the USB disks, read again at each look, each with its name in `/dev/disk/by-id`, which tells two equal
+  ones apart; never the one of the ISO (`machine.md`), nor a disk of the layout.
+- Any other left out has its reason there (`Why` of `internal/machine`), and is under NOT TOUCHED on the last screen: one
+  under 1 GiB, one whose name another has too. Two equal sticks with no serial number share their name (read); with its twin
+  out, a stick has it for itself. The ISO's twin has words of its own: who pulls the ISO out stops the installer.
 
 ## The first key
 
@@ -41,4 +42,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
-- A stick under 1 GiB is not listed, and nothing says so.
+- Two equal sticks were never tried on a real PC.
+- With the ISO in memory, two sticks with its label are both left out, and nothing says so: which is its own is not known.
+- A stick that says 0 bytes, as a broken one, is taken for the empty slot of a card reader, and is not named.

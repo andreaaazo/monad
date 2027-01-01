@@ -14,6 +14,8 @@ let
   inherit (config.monad.disks) server;
 
   inherit (import ./legs.nix { inherit config lib; })
+    alone
+    behind
     check
     disks
     leg
@@ -23,6 +25,7 @@ let
     onBtrfs
     part
     partition
+    ran
     reading
     renewing
     results
@@ -72,7 +75,8 @@ let
     DevicePolicy = "closed";
     ReadWritePaths = [
       "-/run/mdadm"
-      "-/run/monad-disks-ran"
+      "-${behind}"
+      "-${ran}"
     ];
     RestrictAddressFamilies = "AF_UNIX";
   };
@@ -118,8 +122,7 @@ in
         assertions = [
           {
             assertion =
-              server.alone
-              || lib.all (swap: lib.hasPrefix "/dev/" swap.device) config.swapDevices;
+              alone || lib.all (swap: lib.hasPrefix "/dev/" swap.device) config.swapDevices;
             message = "monad.disks.server has two disks or more, and swaps to a file: the read before an old disk comes back skips the blocks around it.";
           }
         ];
@@ -150,6 +153,8 @@ in
               restartIfChanged = false;
               serviceConfig = confined // {
                 ExecStart = "${lib.getExe' program "monad-disks"} check-array %i";
+                BindPaths = [ "/dev/mapper/control" ];
+                DeviceAllow = [ "/dev/mapper/control rw" ];
                 KillMode = "mixed";
                 PrivateDevices = true;
                 RestrictAddressFamilies = "none";
@@ -171,7 +176,7 @@ in
               };
             };
           }
-          // lib.optionalAttrs (!server.alone) {
+          // lib.optionalAttrs (!alone) {
             ${returning} = {
               description = "Add again the disks that the start left out of their arrays";
               wantedBy = [ "multi-user.target" ];

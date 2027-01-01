@@ -253,12 +253,12 @@ func (history *History) Deleted(
 	change, file string,
 ) (deleted string, when time.Time, err error) {
 	told, err := history.git.Text(ctx,
-		logs, "-1", "--diff-filter=D", "--format=%H %aI", change, "--", file)
+		logs, "-1", "--diff-filter=D", "--format=%H %at", change, "--", file)
 	if err != nil || told == "" {
 		return "", when, err
 	}
-	deleted, moment, _ := strings.Cut(told, " ")
-	when, err = time.Parse(time.RFC3339, moment)
+	deleted, seconds, _ := strings.Cut(told, " ")
+	when, err = moment(seconds)
 
 	return deleted, when, err
 }
@@ -410,7 +410,8 @@ func (history *History) Leave(ctx context.Context) error {
 }
 
 // Strange is the first thing of a state that no device may give, and why: it is no plain file, or has
-// a name that Here leaves out, so that no look would show it, or one that is no text.
+// a name that Here leaves out, so that no look would show it, one that the disk does not take, or one
+// that is no text.
 func (history *History) Strange(ctx context.Context, state string) (file string, why, err error) {
 	listed, err := history.git.Output(ctx, nil, listTree, "-r", "-z", state)
 	if err != nil {
@@ -418,18 +419,49 @@ func (history *History) Strange(ctx context.Context, state string) (file string,
 	}
 	for _, entry := range split(listed) {
 		_, file, _ = strings.Cut(entry, "\t")
-		if !strings.HasPrefix(entry, "100") {
+		switch {
+		case !strings.HasPrefix(entry, "100"):
 			return file, ErrFile, nil
-		}
-		if IsLeft(file) {
+		case IsLeft(file):
 			return file, ErrLeft, nil
-		}
-		if !utf8.ValidString(file) {
+		case !place.Fits(filepath.Join(history.folder, file)):
+			return file, ErrLong, nil
+		case !utf8.ValidString(file):
 			return strings.ToValidUTF8(file, "?"), ErrText, nil
+		default:
 		}
 	}
 
 	return "", nil, nil
+}
+
+// Weigh refuses a state that is far more than a folder, before anything else reads it: a small
+// change
+// may hold one of any size, also in folders with no file.
+func (history *History) Weigh(ctx context.Context, state string) error {
+	const all, held, room, size = 10_000, 256 << 20, 4 << 20, 3
+
+	git := *history.git
+	git.Ends, git.Most = true, room
+	listed, err := git.Output(ctx, nil, listTree, "-r", "-t", "-l", "-z", state)
+	if errors.Is(err, command.ErrMuch) {
+		return ErrMany
+	}
+	if err != nil {
+		return fmt.Errorf(unread, err)
+	}
+	entries, sum := split(listed), 0
+	for _, entry := range entries {
+		meta, _, _ := strings.Cut(entry, "\t")
+		if has, readErr := strconv.Atoi(strings.Fields(meta)[size]); readErr == nil {
+			sum += has
+		}
+	}
+	if len(entries) > all || sum > held {
+		return ErrMany
+	}
+
+	return nil
 }
 
 // Moves is each file that differs between two states, those that go first.
@@ -639,12 +671,12 @@ func (history *History) Walk(ctx context.Context, changes ...string) ([][]string
 
 // When is the moment at which a change was written.
 func (history *History) When(ctx context.Context, change string) (time.Time, error) {
-	told, err := history.git.Text(ctx, logs, "-1", "--format=%aI", change)
+	told, err := history.git.Text(ctx, logs, "-1", "--format=%at", change)
 	if err != nil {
 		return time.Time{}, fmt.Errorf("when it was written: %w", err)
 	}
 
-	return time.Parse(time.RFC3339, told)
+	return moment(told)
 }
 
 // Written is each object that a change put under a folder, by file, against its first
@@ -697,7 +729,7 @@ func (history *History) Wrote(
 	side, other string,
 	files []string,
 ) (change string, when time.Time, err error) {
-	const written = "%H %aI"
+	const written = "%H %at"
 
 	for _, how := range []string{"--dense", fullHistory} {
 		told, logErr := history.git.With("GIT_LITERAL_PATHSPECS=1").Text(ctx, slices.Concat(
@@ -708,8 +740,8 @@ func (history *History) Wrote(
 			return "", when, fmt.Errorf("who wrote it: %w", logErr)
 		}
 		if told != "" {
-			wrote, moment, _ := strings.Cut(told, " ")
-			when, err = time.Parse(time.RFC3339, moment)
+			wrote, seconds, _ := strings.Cut(told, " ")
+			when, err = moment(seconds)
 
 			return wrote, when, err
 		}
@@ -851,4 +883,11 @@ func pairs(file string) (map[string]string, error) {
 	}
 
 	return kept, nil
+}
+
+// moment is a time of Git. Read as a number, it has no year that is too far.
+func moment(seconds string) (time.Time, error) {
+	since, err := strconv.ParseInt(seconds, 10, 64)
+
+	return time.Unix(since, 0), err
 }
