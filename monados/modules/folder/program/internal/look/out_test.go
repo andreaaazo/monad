@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
@@ -43,7 +44,7 @@ func TestADevicePutOutByItsOwnerStaysOut(t *testing.T) {
 			acts()
 		}
 		desk.Write("notes", "half a word\n")
-		change, err := desk.one.PutsOut(t.Context(), "lost", loss())
+		change, err := desk.one.PutsOut(t.Context(), parts(loss(), false))
 		if err != nil || desk.Git("log", "-1", "--format=%H %an: %s", shared) !=
 			change+" desk: desk puts lost out" {
 			t.Fatalf("it goes out by %s: %v", change, err)
@@ -88,7 +89,7 @@ func TestWentIsOfADeviceThatIsOut(t *testing.T) {
 	}
 	went("lost", "")
 	went("friend", "")
-	change, err := desk.one.PutsOut(t.Context(), "lost", loss())
+	change, err := desk.one.PutsOut(t.Context(), parts(loss(), false))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -130,7 +131,7 @@ func TestADeviceDoesNotHideThatItWrote(t *testing.T) {
 		t.Fatal("desk does not take it: the test tries nothing")
 	}
 	wrote("lost", "", "age1pq1lost", gone.Key)
-	if _, err := desk.one.PutsOut(t.Context(), "lost", loss()); err != nil {
+	if _, err := desk.one.PutsOut(t.Context(), parts(loss(), false)); err != nil {
 		t.Fatal(err)
 	}
 	wrote("lost", "", "age1pq1lost", gone.Key)
@@ -153,7 +154,7 @@ func TestAPutOutThatCannotBeChangesNothing(t *testing.T) {
 			desk := makes(t)
 			does(desk)
 			before := desk.all()
-			_, err := desk.one.PutsOut(t.Context(), "lost", loss())
+			_, err := desk.one.PutsOut(t.Context(), parts(loss(), false))
 			if stays, isStay := errors.AsType[*look.StayError](err); !isStay ||
 				!strings.Contains(stays.Why, want) {
 				t.Errorf("wanted %q, it says %v", want, err)
@@ -166,10 +167,85 @@ func TestAPutOutThatCannotBeChangesNothing(t *testing.T) {
 
 	desk := three(t)
 	desk.edits(person, "k1 = 1", "k1 = 10")
-	_, err := desk.one.PutsOut(t.Context(), "lost", loss())
+	_, err := desk.one.PutsOut(t.Context(), parts(loss(), false))
 	if err == nil || !strings.HasPrefix(err.Error(), "you are writing in "+person+" too") ||
 		!desk.is(lost) || !desk.holds(person, "k1 = 10") {
 		t.Errorf("under an edit of the same file it says %v", err)
+	}
+}
+
+// TestOnceItWasOfSomeoneElseADeviceGoesAnyway is each thing that a thief may have written to
+// stay, with a history and without: the word that someone else had it changes what the other did
+// not.
+func TestOnceItWasOfSomeoneElseADeviceGoesAnyway(t *testing.T) {
+	t.Parallel()
+
+	for _, makes := range []func(t *testing.T) *home{three, newcomer} {
+		for want, does := range map[string]func(nix *machines){
+			"the folder does not evaluate: " + lost + " is needed": func(nix *machines) {
+				nix.needs = lost
+			},
+			"cannot be judged without a network": func(nix *machines) { nix.offline = true },
+			"bed cannot be judged now: why":      func(nix *machines) { nix.ill = true },
+			"the folder cannot be judged now: Nix did not end in 200ms": func(nix *machines) {
+				nix.endless = true
+			},
+		} {
+			desk := makes(t)
+			desk.one.Limits.Wait = 200 * time.Millisecond
+			does(desk.stand)
+			_, err := desk.one.PutsOut(t.Context(), parts(loss(), false))
+			stays, isStay := errors.AsType[*look.StayError](err)
+			if !isStay || !stays.IsWrong || stays.Why != want || !desk.is(lost) {
+				t.Errorf("wanted %q, it says %v", want, err)
+			}
+			_, err = desk.one.PutsOut(t.Context(), parts(loss(), true))
+			if err != nil || desk.is(lost) || desk.is(lostHost) ||
+				!desk.holds(person, "without its key") {
+				t.Errorf("%q: it stays in: %v", want, err)
+			}
+		}
+	}
+}
+
+// TestTheOthersTakeAPutOutWithTheFolderThatItsOwnerChose is a thief whose flake.nix needs their
+// PC, on the two others. The word of the first is nothing that bed can run, so bed takes it with
+// the folder that the owner says yes to.
+func TestTheOthersTakeAPutOutWithTheFolderThatItsOwnerChose(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "lost")
+	desk, bed, gone := homes[0], homes[1], homes[2]
+	gone.Write("flake.nix", "NEEDS "+lost+"\n")
+	change := gone.signs(shared)
+	for _, home := range []*home{desk, bed} {
+		gone.tells(home, change)
+		home.looks()
+	}
+	if _, err := desk.one.PutsOut(t.Context(), parts(loss(), true)); err != nil {
+		t.Fatal(err)
+	}
+	bed.hears(desk)
+	if !bed.is(lost) || !bed.holds("flake.nix", "NEEDS") {
+		t.Fatal("bed takes a folder of which nothing can be made")
+	}
+	ground, err := desk.one.Ground(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	tree, err := desk.one.History.With(t.Context(), ground.Here,
+		map[string][]byte{"flake.nix": []byte("{ }\n")})
+	if err == nil {
+		err = desk.one.Becomes(t.Context(), &look.Approval{
+			Ground: *ground, State: tree, Subject: "desk keeps the folder", Whole: true,
+		})
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	said := bed.hears(desk)
+	if bed.is(lost) || bed.is(lostHost) || bed.holds("flake.nix", "NEEDS") {
+		t.Fatalf("bed holds %s and says %+v", bed.Git("ls-tree", "-r", "--name-only", shared), said)
 	}
 }
 
@@ -192,13 +268,13 @@ func TestACutLeavesTheRestToTheSameWord(t *testing.T) {
 
 			return nil
 		}
-		_, err := desk.one.PutsOut(t.Context(), "lost", loss())
+		_, err := desk.one.PutsOut(t.Context(), parts(loss(), false))
 		desk.one.Step = nil
 		if whole = err == nil; !whole {
 			if !errors.Is(err, errCut) || !desk.is(lost) {
 				t.Fatalf("cut at %d, the next word finds no device: %v", cut, err)
 			}
-			_, err = desk.one.PutsOut(t.Context(), "lost", loss())
+			_, err = desk.one.PutsOut(t.Context(), parts(loss(), false))
 		}
 		if files := strings.Join(slices.Sorted(maps.Keys(desk.all())), " "); err != nil ||
 			files != left || desk.is("hosts/lost") {
@@ -217,7 +293,7 @@ func TestACutLeavesTheRestToTheSameWord(t *testing.T) {
 
 		return nil
 	}
-	_, err := desk.one.PutsOut(t.Context(), "lost", files)
+	_, err := desk.one.PutsOut(t.Context(), parts(files, false))
 	if err == nil || !desk.holds(person, "k1 = 10") || desk.Read(aaron) != "aaron\n" ||
 		!desk.is(lost) || !desk.is(lostHost) || desk.left() != "" {
 		t.Fatalf("an edit at that moment leaves %v: %v", desk.all(), err)
@@ -225,7 +301,8 @@ func TestACutLeavesTheRestToTheSameWord(t *testing.T) {
 }
 
 // TestAFileOfAnotherDeviceHoldsBackNoPutOut is a device that gives a file which would stop each
-// later look, as one with a private key or in a folder whose name is no text, and goes out after.
+// later look, as one with a private key or in a folder whose name is no text, and goes out
+// after.
 func TestAFileOfAnotherDeviceHoldsBackNoPutOut(t *testing.T) {
 	t.Parallel()
 
@@ -264,12 +341,18 @@ func TestAFileOfAnotherDeviceHoldsBackNoPutOut(t *testing.T) {
 	}
 }
 
+// parts is the word that puts the lost one out with these files.
+func parts(files map[string][]byte, anyway bool) *look.Parting {
+	return &look.Parting{Anyway: anyway, Files: files, Name: "lost"}
+}
+
 // loss is what the word of the owner takes away: a device, its machine, and a key.
 func loss() map[string][]byte {
 	return map[string][]byte{lost: nil, lostHost: nil, person: []byte("alice, without its key\n")}
 }
 
-// all is each file of the folder that is of its owner: a cut leaves drafts, which no state holds.
+// all is each file of the folder that is of its owner: a cut leaves drafts, which no state
+// holds.
 func (home *home) all() map[string]string {
 	home.tb.Helper()
 

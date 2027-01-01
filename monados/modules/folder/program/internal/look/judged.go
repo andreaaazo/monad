@@ -117,6 +117,41 @@ func (look *Look) judged(ctx context.Context, seen *looked, state string) (*verd
 	return found, look.keep(seen)
 }
 
+// soon is the verdict on a state, in time for the owner who waits for it at a command of this
+// machine: someone else may have written what never ends.
+func (look *Look) soon(
+	ctx context.Context,
+	seen *looked,
+	from, state string,
+) (made *verdict, err error) {
+	if from != look.Host {
+		return look.judged(ctx, seen, state)
+	}
+	err = look.Within(ctx, func(ctx context.Context) (failed error) {
+		made, failed = look.judged(ctx, seen, state)
+
+		return failed
+	})
+
+	return made, err
+}
+
+// Within does something that Nix may never end, and says so once it took too long.
+func (look *Look) Within(ctx context.Context, does func(ctx context.Context) error) error {
+	if look.Limits.Wait == 0 {
+		return does(ctx)
+	}
+	limited, end := context.WithTimeout(ctx, look.Limits.Wait)
+	defer end()
+
+	err := does(limited)
+	if err != nil && ctx.Err() == nil && limited.Err() != nil {
+		return fmt.Errorf("the folder %w: Nix did not end in %s", judge.ErrLater, look.Limits.Wait)
+	}
+
+	return err
+}
+
 // makes is what a copy of the folder makes. One with a private key makes nothing.
 func (look *Look) makes(ctx context.Context, copied string) (map[string]string, error) {
 	held, err := privates(copied, nil)

@@ -19,6 +19,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
@@ -33,6 +34,9 @@ const (
 	asWas    = ". Nothing is changed"
 	programs = "/run/current-system/sw/bin"
 	shortest = 12
+
+	thenAgain = ", then type again: sudo monad-folder put-out "
+	unchanged = "nothing is changed"
 )
 
 // exit is a device on its way out.
@@ -45,7 +49,9 @@ type exit struct {
 	says  io.Writer
 	hears io.Reader
 	name  string
-	// Since is the day from which someone else may have had it.
+	// From is the day from which someone else may have had it, once its owner was asked before
+	// it went, and since is that day as they type it, or nothing for never.
+	from  time.Time
 	since string
 }
 
@@ -150,6 +156,28 @@ func (one *exit) closes(ctx context.Context) error {
 		"machines that read them.\n")
 }
 
+// doubts asks for the day when nothing can be made of the folder without the device: who had it
+// may have written just that. With no day nothing is changed, as the owner mends what is their
+// own.
+func (one *exit) doubts(ctx context.Context) error {
+	err := one.prints("\nWithout ", one.name, " nothing can be made of your folder: ", one.Wrong,
+		"\nWho has it may have written that.\n")
+	if err != nil {
+		return err
+	}
+	day, err := one.day(ctx)
+	if errors.Is(err, context.Canceled) || errors.Is(err, errStopped) {
+		return errors.New(unchanged)
+	}
+	if err == nil && day.IsZero() {
+		err = stop("nothing can be made of your folder without ", one.name, ": ", one.Wrong, asWas,
+			". Mend it in ", one.given.Folder, thenAgain, notice.Typed(one.name))
+	}
+	one.from = day
+
+	return err
+}
+
 // ends closes the secrets and updates the servers. The folder says for whom they are closed and
 // what a server gets, so first the owner agrees on all of it.
 func (one *exit) ends(ctx context.Context) error {
@@ -158,6 +186,23 @@ func (one *exit) ends(ctx context.Context) error {
 	}
 
 	return errors.Join(one.closes(ctx), one.updates(ctx))
+}
+
+// goes has the device out after the yes, and asks for the day first when nothing can be made of
+// the folder without it.
+func (one *exit) goes(ctx context.Context) (err error) {
+	if one.Wrong == "" {
+		err = one.puts(context.WithoutCancel(ctx), false)
+	}
+	if err != nil || one.Wrong == "" {
+		return err
+	}
+	err = one.doubts(ctx)
+	if err != nil {
+		return err
+	}
+
+	return one.puts(context.WithoutCancel(ctx), true)
 }
 
 // held is the key of SSH that goes with a device after which none is named: its owner says it.
@@ -303,11 +348,11 @@ func (one *exit) out(ctx context.Context) error {
 		return err
 	}
 	if word != yes {
-		return errors.New("nothing is changed")
+		return errors.New(unchanged)
 	}
 	one.Went = keys
 
-	return one.puts(context.WithoutCancel(ctx))
+	return one.goes(ctx)
 }
 
 // own is each key of SSH with the name of the device.
@@ -324,13 +369,21 @@ func (one *exit) prints(words ...string) error {
 	return err
 }
 
-// puts gives the word of the owner, says what it did, and tells the others. A stop waits for
-// its end: what the owner reads next is true.
-func (one *exit) puts(ctx context.Context) error {
-	err := one.tells(ctx, putsWord, &leaving{Keys: one.Went, Name: one.name}, &one.Change)
-	if err == nil {
-		err = one.prints(one.then())
+// puts gives the word of the owner, says what it did, and tells the others. A stop waits for its
+// end: what the owner reads next is true. It changes nothing when it finds what is wrong with
+// the folder that is left, unless the device goes anyway.
+func (one *exit) puts(ctx context.Context, anyway bool) error {
+	found := &left{}
+	err := one.tells(ctx, putsWord, &going{
+		Anyway: anyway, Keys: one.Went, Name: one.name,
+	}, found)
+	if err != nil || found.Wrong != "" {
+		one.Wrong = found.Wrong
+
+		return err
 	}
+	one.Change = found.Change
+	err = one.prints(one.then())
 	if err != nil {
 		return err
 	}
@@ -338,8 +391,8 @@ func (one *exit) puts(ctx context.Context) error {
 	return one.given.starts(ctx)
 }
 
-// reseals gives each device the secrets that are closed by now: a stop takes back none of them. One
-// that changed meanwhile, as by a new value, stays as it is.
+// reseals gives each device the secrets that are closed by now: a stop takes back none of them.
+// One that changed meanwhile, as by a new value, stays as it is.
 func (one *exit) reseals(ctx context.Context) error {
 	var newer paths
 	err := one.tells(context.WithoutCancel(ctx), resealsWord,
@@ -535,6 +588,8 @@ func (one *exit) then() string {
 			". Type this there too, or put that one out here if it is gone as well.\n"
 	case !one.Begun:
 		return gone + ". The history of the folder begins in some minutes.\n"
+	case others != "" && one.Wrong != "":
+		gone += " here. These take it with the folder that you choose now: " + others
 	case others != "":
 		gone += ". These take it by themselves as they meet this machine: " + others
 	default:

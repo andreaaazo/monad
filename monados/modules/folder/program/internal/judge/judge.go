@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -20,6 +21,7 @@ import (
 	"strings"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/data"
 )
 
 const (
@@ -118,8 +120,12 @@ func (judge *Judge) Keeps() (string, error) {
 
 // Makes is the system of each machine of a folder. They are evaluated one at a time, as
 // each takes hundreds of MiB. Nix reads what the lock of the folder holds and nothing more: an
-// input that it lacks may be any place of this machine.
+// input that it lacks may be any place of this machine. The data of each machine and person must
+// read by themselves too: a put-out asks them who enters.
 func (judge *Judge) Makes(ctx context.Context, folder string) (map[string]string, error) {
+	if err := judge.reads(ctx, folder); err != nil {
+		return nil, err
+	}
 	nix := judge.evaluates()
 	flake := "path:" + folder + "#" + output
 
@@ -182,6 +188,19 @@ func (judge *Judge) at(home string, words ...string) *command.Command {
 // evaluates is Nix that says what a folder makes, and writes nothing.
 func (judge *Judge) evaluates() *command.Command { return judge.asks("eval", "--read-only") }
 
+// reads is why a file of data of a folder does not read, or nothing.
+func (judge *Judge) reads(ctx context.Context, folder string) error {
+	said, err := (&data.Nix{Home: judge.Home, Name: judge.Nix}).Read(ctx, folder)
+	if err != nil {
+		return err
+	}
+	for _, file := range slices.Sorted(maps.Keys(said.Unread)) {
+		return explain(file, said.Unread[file])
+	}
+
+	return nil
+}
+
 // IsLater says whether an error is no word on the folder, so that it is asked again. A flake.nix
 // may say the same by itself: then it is not taken, and stops nothing else.
 func IsLater(err error) bool { return errors.Is(err, ErrFetch) || errors.Is(err, ErrLater) }
@@ -191,9 +210,9 @@ func Wrong(what, why string) error {
 	return fmt.Errorf(because, what, ErrMachine, why)
 }
 
-// explain tells a fault of the folder from what says nothing of it: a fetch with no
-// network, or a Nix that was stopped, or that ran out of memory. It looks at the last error alone:
-// what Nix says before it may be a word of the folder.
+// explain tells a fault of the folder from what says nothing of it: a fetch with no network, or
+// a Nix that was stopped, or that ran out of memory. It looks at the last error alone: what Nix
+// says before it may be a word of the folder.
 func explain(what string, err error) error {
 	ended, failed := errors.AsType[*command.EndError](err)
 	if !failed || ended.Code != 1 {

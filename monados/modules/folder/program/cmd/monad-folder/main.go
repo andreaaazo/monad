@@ -43,6 +43,7 @@ const (
 	holds       = 300_000
 	letsIn      = "let-in"
 	longest     = 9 * time.Minute
+	slowest     = 3 * time.Minute
 	lookWord    = "look"
 	nix         = "nix"
 	prefix      = "monad-folder: "
@@ -161,7 +162,7 @@ func run(ctx context.Context, words []string) error {
 	}
 
 	given.apart, given.file, given.root = tunnel.Private(), words[0], root
-	if !slices.Contains([]string{chooseWord, letsIn, putsOut, updatesWord}, words[1]) {
+	if !slices.Contains([]string{chooseWord, letsIn, offersWord, putsOut, updatesWord}, words[1]) {
 		limited, end := context.WithTimeout(ctx, longest)
 		defer end()
 
@@ -279,7 +280,7 @@ func (given *settings) holding(
 	return does(&look.Look{
 		Folder: given.Folder, History: kept, Host: given.Host, Own: own, State: given.State,
 		Judge:  given.judge(),
-		Limits: look.Limits{Hold: holds, Read: reads, Told: traces}, Run: given.Run,
+		Limits: look.Limits{Hold: holds, Read: reads, Told: traces, Wait: slowest}, Run: given.Run,
 	})
 }
 

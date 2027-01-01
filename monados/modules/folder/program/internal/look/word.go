@@ -17,7 +17,11 @@ import (
 )
 
 // StayError is why the folder takes no word of its owner now, as they read it.
-type StayError struct{ Why string }
+type StayError struct {
+	Why string
+	// IsWrong says that it is for what Nix makes of the folder.
+	IsWrong bool
+}
 
 // Error is why, as the owner reads it.
 func (stays *StayError) Error() string { return stays.Why }
@@ -41,6 +45,18 @@ func (look *Look) Tells(ctx context.Context, files map[string][]byte, subject st
 	if err != nil {
 		return err
 	}
+
+	return explained(look.writes(ctx, now, files, subject, false))
+}
+
+// writes is Tells in a folder that is found, and anyway is that of a gift.
+func (look *Look) writes(
+	ctx context.Context,
+	now *change,
+	files map[string][]byte,
+	subject string,
+	anyway bool,
+) error {
 	tree, err := look.History.With(ctx, now.tips.Shared, files)
 	if err != nil {
 		return err
@@ -49,20 +65,19 @@ func (look *Look) Tells(ctx context.Context, files map[string][]byte, subject st
 	if err != nil || len(changed) == 0 {
 		return err
 	}
-	err = look.bring(ctx, &taking{from: look.Host, now: now}, &gift{
-		parents: []string{now.tips.Shared}, state: tree,
+
+	return look.bring(ctx, &taking{from: look.Host, now: now}, &gift{
+		anyway: anyway, parents: []string{now.tips.Shared}, state: tree,
 		signs: func(ctx context.Context) (string, error) {
 			return look.History.Record(ctx, tree, subject, now.tips.Shared)
 		},
 	})
-
-	return explained(err)
 }
 
 // clashed says what to do of an edit in the files that a word of the owner writes too. The
 // file of a device is written by nobody by hand: one that is there waits for a word itself.
 func clashed(files []string) string {
-	if slices.ContainsFunc(files, func(file string) bool { return device.Name(file) != "" }) {
+	if slices.ContainsFunc(files, isDevice) {
 		return "the folder holds " + strings.Join(files, ", ") + " with other keys, which nobody " +
 			"let in: delete it, and type this again"
 	}
@@ -70,6 +85,8 @@ func clashed(files []string) string {
 	return "you are writing in " + strings.Join(files, ", ") +
 		" too: keep that edit by nh os switch, or take it back, and type this again"
 }
+
+func isDevice(file string) bool { return device.Name(file) != "" }
 
 // now is the folder as a word of its owner finds it, once the others are given it.
 func (look *Look) now(ctx context.Context) (*change, error) {
@@ -149,7 +166,11 @@ func (look *Look) unborn(ctx context.Context, now *change) error {
 // explained is why a word changes nothing, as the owner reads it.
 func explained(err error) error {
 	if stays, isStay := errors.AsType[*stayError](err); isStay {
-		return &StayError{Why: stays.why}
+		kind := stays.notice.Kind
+
+		return &StayError{
+			IsWrong: kind == notice.Broken || kind == notice.Unjudged, Why: stays.why,
+		}
 	}
 	if clash, isClash := errors.AsType[*history.ClashError](err); isClash {
 		return &StayError{Why: clashed(clash.Files)}

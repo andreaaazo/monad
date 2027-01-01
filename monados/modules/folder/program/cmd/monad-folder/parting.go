@@ -18,6 +18,7 @@ import (
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/data"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/device"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/judge"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
 )
 
@@ -46,6 +47,9 @@ type parting struct {
 	Host string `json:"host"`
 	// Change is the one by which the device went out already, or none.
 	Change string `json:"change"`
+	// Wrong is why a file of data does not read, or nothing: who has the device may have written
+	// it.
+	Wrong string `json:"wrong"`
 	// Files are the ones of the device that are still there.
 	Files []string `json:"files"`
 	// Keys are the ones of every person.
@@ -54,7 +58,8 @@ type parting struct {
 	Went []string `json:"went"`
 	// Begun says whether the folder has a history.
 	Begun bool `json:"begun"`
-	// Wrote says whether the device could ever sign changes: each server gave it a door for them.
+	// Wrote says whether the device could ever sign changes: each server gave it a door for
+	// them.
 	Wrote bool `json:"wrote"`
 }
 
@@ -62,6 +67,21 @@ type parting struct {
 type leaving struct {
 	Name string   `json:"name"`
 	Keys []string `json:"keys"`
+}
+
+// going is that word as the folder gets it.
+type going struct {
+	leaving
+
+	// Anyway says that the device goes whatever the folder makes without it.
+	Anyway bool `json:"anyway"`
+}
+
+// left is what became of that word: the change by which the device is out, or why the folder
+// makes nothing without it.
+type left struct {
+	Change string `json:"change"`
+	Wrong  string `json:"wrong"`
 }
 
 // reader is a file of secrets that a key of no reader still opens.
@@ -78,7 +98,33 @@ type state struct {
 	*look.Look
 
 	nix *data.Nix
-	of  string
+	// Read is what the data of each state say: a put-out asks the same ones again and again.
+	read map[string]*data.Said
+	of   string
+}
+
+// data gives a program what each file with that place and end says, by what stands between the
+// two. One that does not read says nothing: no state with such a one is approved.
+func (state *state) data(
+	ctx context.Context,
+	place, ends string,
+	does func(name string, content []byte) error,
+) error {
+	said, err := state.says(ctx)
+	if err != nil {
+		return err
+	}
+	for _, file := range slices.Sorted(maps.Keys(said.Says)) {
+		name, isOne := strings.CutPrefix(file, place)
+		if !isOne {
+			continue
+		}
+		if err = does(strings.TrimSuffix(name, ends), said.Says[file]); err != nil {
+			return fmt.Errorf(about, file, err)
+		}
+	}
+
+	return nil
 }
 
 // each gives a program every file with that place and end, by what stands between the two.
@@ -122,11 +168,11 @@ func (state *state) goes(ctx context.Context, name string) ([]string, error) {
 func (state *state) keys(ctx context.Context) (map[string]string, error) {
 	keys := make(map[string]string)
 
-	err := state.each(ctx, people, person, func(name string, content []byte) error {
+	err := state.data(ctx, people, person, func(name string, content []byte) error {
 		var says struct {
 			Keys map[string]string `json:"sshKeys"`
 		}
-		err := state.nix.Read(ctx, content, &says)
+		err := json.Unmarshal(content, &says)
 		for key, public := range says.Keys {
 			keys[name+"/"+key] = public
 		}
@@ -137,8 +183,8 @@ func (state *state) keys(ctx context.Context) (map[string]string, error) {
 	return keys, err
 }
 
-// lacks is what changes in a state once a device is out of it with its keys: its files go, and the
-// person of each key gets another one.
+// lacks is what changes in a state once a device is out of it with its keys: its files go, and
+// the person of each key gets another one.
 func (state *state) lacks(
 	ctx context.Context,
 	name string,
@@ -156,17 +202,17 @@ func (state *state) lacks(
 	return files, err
 }
 
-// loses is the file of each person who has one of the keys, written again without it. One is known
-// by its name and by what it is: under another name it would still let in who holds it.
+// loses is the file of each person who has one of the keys, written again without it. One is
+// known by its name and by what it is: under another name it would still let in who holds it.
 func (state *state) loses(
 	ctx context.Context,
 	names, publics []string,
 ) (map[string][]byte, error) {
 	files := make(map[string][]byte)
 
-	err := state.each(ctx, people, person, func(name string, content []byte) error {
+	err := state.data(ctx, people, person, func(name string, content []byte) error {
 		says := make(map[string]any)
-		if err := state.nix.Read(ctx, content, &says); err != nil {
+		if err := json.Unmarshal(content, &says); err != nil {
 			return err
 		}
 		held, isSet := says[sshKeys].(map[string]any)
@@ -222,6 +268,9 @@ func (state *state) parts(ctx context.Context, name string) (*parting, error) {
 	if err == nil {
 		found.Servers, err = state.servers(ctx, name)
 	}
+	if err == nil {
+		found.Wrong, err = state.unread(ctx)
+	}
 	found.Wrote = found.Devices[name] == device.Writes
 	if err == nil && found.Devices[name] == "" {
 		err = state.past(ctx, name, found)
@@ -256,16 +305,45 @@ func (state *state) past(ctx context.Context, name string, found *parting) error
 	return err
 }
 
+// says is what the files of data of the state say.
+func (state *state) says(ctx context.Context) (said *data.Said, err error) {
+	known := state.read[state.of]
+	if known != nil {
+		return known, nil
+	}
+	copied, err := os.MkdirTemp(state.State, "reads-")
+	if err != nil {
+		return nil, err
+	}
+	defer func() { err = errors.Join(err, os.RemoveAll(copied)) }()
+
+	err = state.History.Export(ctx, state.of, copied)
+	if err != nil {
+		return nil, err
+	}
+	err = state.Within(ctx, func(ctx context.Context) (failed error) {
+		said, failed = state.nix.Read(ctx, copied)
+
+		return failed
+	})
+	if err != nil {
+		return nil, err
+	}
+	state.read[state.of] = said
+
+	return said, nil
+}
+
 // servers is each server but one. A file that does not read gives no address.
 func (state *state) servers(ctx context.Context, but string) (map[string]*server, error) {
 	servers := make(map[string]*server)
 
-	err := state.each(ctx, hosts, machine, func(name string, content []byte) error {
+	err := state.data(ctx, hosts, machine, func(name string, content []byte) error {
 		var says struct {
 			Role map[string]any `json:"role"`
 			User string         `json:"user"`
 		}
-		err := state.nix.Read(ctx, content, &says)
+		err := json.Unmarshal(content, &says)
 		if says.Role["workstation"] != nil || name == but {
 			return err
 		}
@@ -281,6 +359,19 @@ func (state *state) servers(ctx context.Context, but string) (map[string]*server
 	})
 
 	return servers, err
+}
+
+// unread is why a file of data of the state does not read, or nothing.
+func (state *state) unread(ctx context.Context) (string, error) {
+	said, err := state.says(ctx)
+	if err != nil {
+		return "", err
+	}
+	for _, file := range slices.Sorted(maps.Keys(said.Unread)) {
+		return judge.Wrong(file, data.Spoken(said.Unread[file]).Error()).Error(), nil
+	}
+
+	return "", nil
 }
 
 // hearing reads what root says, and does it in the state that a device goes out of.
@@ -299,12 +390,14 @@ func (given *settings) hearing(
 			return err
 		}
 
-		return does(&state{Look: one, nix: given.nix(), of: held}, begun)
+		return does(&state{
+			Look: one, nix: given.nix(), of: held, read: make(map[string]*data.Said),
+		}, begun)
 	})
 }
 
-// tree is where the state that the owner approved is: the secrets and the servers work on that, and
-// not on what the folder holds by then.
+// tree is where the state that the owner approved is: the secrets and the servers work on that,
+// and not on what the folder holds by then.
 func (given *settings) tree() string { return filepath.Join(given.Cache, "tree") }
 
 func (given *settings) nix() *data.Nix { return &data.Nix{Home: given.Cache, Lib: given.Lib} }
@@ -331,19 +424,25 @@ func owner(key string) string {
 
 // puts is the word by which a device goes out: it says by which change.
 func puts(ctx context.Context, given *settings) error {
-	word := &leaving{}
+	word := &going{}
 
 	return given.hearing(ctx, word, func(state *state, _ bool) error {
 		files, err := state.lacks(ctx, word.Name, word.Keys, nil)
 		if err != nil {
 			return err
 		}
-		change, err := state.PutsOut(ctx, word.Name, files)
+		found := &left{}
+		found.Change, err = state.PutsOut(ctx, &look.Parting{
+			Anyway: word.Anyway, Files: files, Name: word.Name,
+		})
+		if stays, isStay := errors.AsType[*look.StayError](err); isStay && stays.IsWrong {
+			found.Wrong, err = stays.Why, nil
+		}
 		if err != nil {
 			return err
 		}
 
-		return json.NewEncoder(os.Stdout).Encode(change)
+		return json.NewEncoder(os.Stdout).Encode(found)
 	})
 }
 

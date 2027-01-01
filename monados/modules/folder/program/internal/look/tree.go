@@ -27,10 +27,11 @@ var (
 
 // Ground is what a tree that the owner approves is made from.
 type Ground struct {
-	// Last is the last change that the others are given, or none in a folder with no history yet.
+	// Last is the last change that the others are given, or none in a folder with no history
+	// yet.
 	Last string `json:"last"`
-	// Here is all that the folder holds: what the owner is writing, and what a look leaves out of
-	// it by its name when the others have it.
+	// Here is all that the folder holds: what the owner is writing, and what a look leaves out
+	// of it by its name when the others have it.
 	Here string `json:"here"`
 }
 
@@ -94,9 +95,9 @@ func (look *Look) Refuses(ctx context.Context, state string) (string, error) {
 	return "", err
 }
 
-// Renews gives a state the newest monadOS, on a lock that the owner had before someone else could
-// write one, or on none. What the state says in its own lock counts for nothing. When the newest
-// does not come, or a machine cannot be made with it, the lock is that one as it was.
+// Renews gives a state the newest monadOS, on a lock that the owner had before someone else
+// could write one, or on none. What the state says in its own lock counts for nothing. When the
+// newest does not come, or a machine cannot be made with it, the lock is that one as it was.
 func (look *Look) Renews(ctx context.Context, state string, trusted []byte) (*Renewed, error) {
 	old, _ := history.Released(trusted)
 	if old == nil {
@@ -168,7 +169,12 @@ func (look *Look) becomesAlone(ctx context.Context, yes *Approval, files []strin
 		contents[file] = content
 	}
 
-	return look.clears(ctx, yes.Here, contents)
+	err := look.stand(ctx, yes.Here, contents)
+	if err == nil {
+		err = look.clears(ctx, yes.Here, contents)
+	}
+
+	return explained(err)
 }
 
 // newest is a state with the newest monadOS at the address of its flake.nix, on that lock.
@@ -189,7 +195,9 @@ func (look *Look) newest(
 
 	err = look.History.Export(ctx, state, copied)
 	if err == nil {
-		err = look.Judge.Renews(ctx, copied, history.Monad)
+		err = look.Within(ctx, func(ctx context.Context) error {
+			return look.Judge.Renews(ctx, copied, history.Monad)
+		})
 	}
 	if errors.Is(err, judge.ErrFetch) {
 		err = errLine

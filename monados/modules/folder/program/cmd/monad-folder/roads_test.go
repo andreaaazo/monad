@@ -41,10 +41,9 @@ const (
 )
 
 // TestEachRoadOutOfAPutOut is every way through the command after a theft. Whatever the owner
-// types, the device and its keys are in nothing that another gets, what the servers are made of is
-// what the
-// other devices have, and its lock is one that the thief did not write. Short of a yes nothing is
-// opened and no server is touched.
+// types, the device and its keys are in nothing that another gets, what the servers are made of
+// is what the other devices have, and its lock is one that the thief did not write. Short of a
+// yes nothing is opened and no server is touched.
 //
 //nolint:paralleltest // It sets PATH.
 func TestEachRoadOutOfAPutOut(t *testing.T) {
@@ -67,7 +66,9 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 		holds, lacks []string
 		says         []string
 		offline      bool
-		opened       bool
+		// Strict says that one of the files reads no more, once this machine has it.
+		strict bool
+		opened bool
 		// Stays says that its key is there by another name: short of a yes nobody took it out.
 		stays bool
 	}{
@@ -258,10 +259,47 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 			files: map[string]string{"hosts/vader/door.nix": "{ keys = \"ssh lapA lost\"; }\n"},
 			types: "yes\nnever\nyes\n",
 			ends: "nothing can be made of it: vader would still let lap in, by what its files " +
-				"say. Your " +
-				"key stays closed, and no server is updated. Mend it in FOLDER, then type " +
-				"again: sudo " +
-				"monad-folder put-out lap",
+				"say. Your key stays closed, and no server is updated. Mend it in FOLDER, or " +
+				"say the day if someone else may have had it. Type again: sudo monad-folder " +
+				"put-out lap",
+		},
+		"a flake.nix that needs it": {
+			files: map[string]string{"flake.nix": "WITHLAP\n"}, lock: newest, opened: true,
+			types: "yes\n" + ages + "1\nyes\n" + key + "yes\n",
+			lacks: []string{"WITHLAP"},
+			says: []string{
+				yesNow + "\nWithout lap nothing can be made of your folder: desk does not " +
+					"evaluate: error: lap is needed\nWho has it may have written that.\n" + day +
+					"\nlap is out.\n",
+				"   1  flake.nix: whose code your machines run\n",
+				"\nNothing can be made of it so: desk does not evaluate: error: lap is needed\n",
+			},
+		},
+		"a flake.nix that needs it, never": {
+			files: map[string]string{"flake.nix": "WITHLAP\n"}, types: "yes\nnever\n",
+			stays: true,
+			ends: "nothing can be made of your folder without lap: desk does not evaluate: " +
+				"error: lap is needed. Nothing is changed. Mend it in FOLDER, then type again: " +
+				"sudo monad-folder put-out lap",
+		},
+		"a flake.nix that needs it, no day": {
+			files: map[string]string{"flake.nix": "WITHLAP\n"}, types: "yes\n", stays: true,
+			ends: "nothing is changed",
+		},
+		"a flake.nix that needs it, no": {
+			files: map[string]string{"flake.nix": "WITHLAP\n"},
+			types: "yes\n" + ages + "no\n",
+			ends:  stays,
+		},
+		"a person that does not read": {
+			files: map[string]string{alice: `{"sshKeys":{"lap":"ssh lapA"},"a":"UNREAD"}`},
+			types: "yes\n" + ages + "2\nyes\n" + key + "yes\n", lock: newest, opened: true,
+			strict: true, lacks: []string{"UNREAD", "lapA"}, holds: []string{"secondB"},
+			says: []string{
+				"\nWithout lap nothing can be made of your folder: " + alice + " does not " +
+					"evaluate: error: " + alice + " is no data\n",
+				"\nNothing can be made of it so: " + alice + " does not evaluate: ",
+			},
 		},
 		"its key under another name": {
 			files: map[string]string{
@@ -274,6 +312,9 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 			one := theft(t, story.before, story.files)
 			if story.offline {
 				one.finds("")
+			}
+			if story.strict {
+				trial.Fill(t, filepath.Dir(one.plan), map[string]string{"plan.strict": ""})
 			}
 			one.reads(opens, "{}")
 			before := one.desk.Git("rev-parse", given)
@@ -354,9 +395,8 @@ func TestWhoseAKeyIs(t *testing.T) {
 	}
 }
 
-// TestTypedAgainItIsTheSameTree is an owner who types it twice, with a server that did not answer
-// the
-// first time, then with no network.
+// TestTypedAgainItIsTheSameTree is an owner who types it twice, with a server that did not
+// answer the first time, then with no network.
 //
 //nolint:paralleltest // It sets PATH.
 func TestTypedAgainItIsTheSameTree(t *testing.T) {
@@ -419,9 +459,8 @@ func TestAStopAtEachQuestionOpensNothing(t *testing.T) {
 	}
 }
 
-// TestOneThatAnotherPutOutEndsHere is a put-out typed on another PC, which this one took: what is
-// left
-// is the same.
+// TestOneThatAnotherPutOutEndsHere is a put-out typed on another PC, which this one took: what
+// is left is the same.
 //
 //nolint:paralleltest // It sets PATH.
 func TestOneThatAnotherPutOutEndsHere(t *testing.T) {
@@ -476,8 +515,8 @@ func TestALookThatSignsMeanwhileChangesNothing(t *testing.T) {
 	}
 }
 
-// TestWhatIsClosedStaysClosed is an owner who stops at the key of the second person: the secrets of
-// the first are closed on each device.
+// TestWhatIsClosedStaysClosed is an owner who stops at the key of the second person: the secrets
+// of the first are closed on each device.
 //
 //nolint:paralleltest // It sets PATH.
 func TestWhatIsClosedStaysClosed(t *testing.T) {
@@ -506,8 +545,8 @@ func TestWhatIsClosedStaysClosed(t *testing.T) {
 	}
 }
 
-// TestANewValueStaysNew is a value that its owner writes, as the command asks, while that waits for
-// their key, and that a look gives to the others.
+// TestANewValueStaysNew is a value that its owner writes, as the command asks, while that waits
+// for their key, and that a look gives to the others.
 //
 //nolint:paralleltest // It sets PATH.
 func TestANewValueStaysNew(t *testing.T) {
@@ -626,9 +665,8 @@ func TestANameThatIsNoTextGoes(t *testing.T) {
 	}
 }
 
-// TestSaysWhoseChangeCameMeanwhile is another device that gives one at each reading: it may be of
-// the
-// thief too.
+// TestSaysWhoseChangeCameMeanwhile is another device that gives one at each reading: it may be
+// of the thief too.
 //
 //nolint:paralleltest // It sets PATH.
 func TestSaysWhoseChangeCameMeanwhile(t *testing.T) {
@@ -648,6 +686,76 @@ func TestSaysWhoseChangeCameMeanwhile(t *testing.T) {
 		"\nYour folder changed while you were reading, by sofa: look again. What may be in other "+
 			"hands goes out first: type no, then sudo monad-folder put-out <name>.\n") {
 		t.Fatalf("it says %s: %v", printed.String(), err)
+	}
+}
+
+// TestAThiefWritesNothingMoreOnceItIsOut is one whose flake.nix needs their PC, and who goes on
+// writing while the owner reads: from the day that was typed on none of it comes, so the list
+// that the owner says yes to is the one that they read.
+//
+//nolint:paralleltest // It sets PATH.
+func TestAThiefWritesNothingMoreOnceItIsOut(t *testing.T) {
+	one := theft(t, nil, map[string]string{"flake.nix": "WITHLAP\n"})
+	tries := func() { one.meets(one.stolen, "lap", map[string]string{"notes": one.thieved + "\n"}) }
+	tries()
+	if one.gives()["notes"] == "" {
+		t.Fatal("before the put-out it comes not: the test tries nothing")
+	}
+	one.thieved = "more"
+	var printed bytes.Buffer
+	one.given.names = []string{"lap"}
+	err := one.given.expels(t.Context(), bufio.NewReaderSize(&typist{
+		first: tries, says: "1", lines: []string{yes, "2026-12-30", "", yes, yes},
+	}, 16), &printed)
+	if err != nil || strings.Contains(printed.String(), "look again") ||
+		strings.Contains(strings.Join(slicesOf(one.gives()), "\n"), "more") ||
+		!maps.Equal(one.installed(), one.gives()) {
+		t.Fatalf("it says %s: %v", printed.String(), err)
+	}
+}
+
+// TestNobodyBuildsWhatAThiefWrote is an edit of the owner in a file that the put-out writes: no
+// word of it sends them to a switch, which would build the folder as it is.
+//
+//nolint:paralleltest // It sets PATH.
+func TestNobodyBuildsWhatAThiefWrote(t *testing.T) {
+	for _, flake := range []string{"WITHLAP\n", "{ }\n"} {
+		one := theft(t, nil, map[string]string{"flake.nix": flake})
+		one.desk.Write(alice, strings.Replace(one.desk.Read(alice), "Al", "Alice", 1))
+		_, err := one.puts("lap", "yes\n2026-12-30\n")
+		want := "you are writing in " + alice + " too, and no switch before this may keep it, " +
+			"as it would build what is in your folder now. Copy your words elsewhere, take " +
+			"them back with git restore, and type this again"
+		if err == nil || err.Error() != want || !strings.Contains(one.desk.Read(alice), "Alice") {
+			t.Errorf("with %s it says %v", flake, err)
+		}
+	}
+}
+
+// TestNamesWhoHoldsItsKeyWithNoDay is the key by which it signed, under a name that the thief
+// gave it, for an owner who says that nobody else ever had the PC.
+//
+//nolint:paralleltest // It sets PATH.
+func TestNamesWhoHoldsItsKeyWithNoDay(t *testing.T) {
+	one := theft(t, nil, nil)
+	file, err := (&device.Device{Meets: meets, Person: "alice", Signs: one.stolen.Key}).Content()
+	if err != nil {
+		t.Fatal(err)
+	}
+	one.desk.Write("devices/phone.json", string(file))
+	one.desk.Git("add", "--force", "devices/phone.json")
+	one.desk.Git("commit", "--quiet", "--message", "a phone")
+	for range 2 {
+		if err = run(t.Context(), []string{one.given.file, "look"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	printed, err := one.puts("lap", "yes\nnever\nno\n")
+	if err == nil || err.Error() != stays ||
+		!strings.Contains(printed, "These stay, each with a key "+
+			"of lap: devices/phone.json. If one is none of yours, type no, then put it out as "+
+			"well.\n") {
+		t.Fatalf("it says %s: %v", printed, err)
 	}
 }
 
@@ -721,6 +829,19 @@ func (one *departure) holdsNothingOfIt(t *testing.T, before string) {
 func (one *departure) takes(other *trial.Device, name string, files map[string]string) {
 	one.t.Helper()
 
+	if change := one.meets(other, name, files); one.desk.Git("rev-parse", given) != change {
+		one.t.Fatal("this machine did not take it: the test tries nothing")
+	}
+}
+
+// meets is a look once another device gave a change of its own, and that change.
+func (one *departure) meets(
+	other *trial.Device,
+	name string,
+	files map[string]string,
+) string {
+	one.t.Helper()
+
 	kept := other.History(one.t, name, "git")
 	other.Git("fetch", "--quiet", "--update-head-ok", one.desk.State+"/history", given+":"+given,
 		given+":refs/heads/folder")
@@ -743,13 +864,12 @@ func (one *departure) takes(other *trial.Device, name string, files map[string]s
 	if err = run(one.t.Context(), []string{one.given.file, "look"}); err != nil {
 		one.t.Fatal(err)
 	}
-	if one.desk.Git("rev-parse", given) != change {
-		one.t.Fatal("this machine did not take it: the test tries nothing")
-	}
+
+	return change
 }
 
-// theft is what the thief wrote: a lock with the right name and another commit, a key of their own
-// that enters, and one that opens the secrets.
+// theft is what the thief wrote: a lock with the right name and another commit, a key of their
+// own that enters, and one that opens the secrets.
 func theft(t *testing.T, before, files map[string]string) *departure {
 	t.Helper()
 

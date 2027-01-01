@@ -23,8 +23,8 @@ import (
 
 var errTwice = errors.New("another device has the same key")
 
-// haltError is a fault of this machine while it brings something in: nothing goes on over that. Any
-// other one, over what a device gave, is of that device, and the look goes on to the next.
+// haltError is a fault of this machine while it brings something in: nothing goes on over that.
+// Any other one, over what a device gave, is of that device, and the look goes on to the next.
 type haltError struct{ why error }
 
 // stayError is a change of another device that is not taken, with the reason that the owner
@@ -61,6 +61,8 @@ type gift struct {
 	parents []string
 	// Whole says that the state holds what the owner is writing too, as they approved it.
 	whole bool
+	// Anyway says that the owner wants it whatever the folder makes of it then.
+	anyway bool
 }
 
 // nexts is how a look finds what the folder gets from another device, or nothing.
@@ -114,7 +116,7 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 	if err != nil {
 		return err
 	}
-	if stay := look.passes(ctx, seen, taking.from, gift.state); stay != nil {
+	if stay := look.passes(ctx, seen, taking.from, gift); stay != nil {
 		return wrong(ctx, taking.from, stay)
 	}
 	gets, err := look.under(ctx, taking, gift)
@@ -179,7 +181,7 @@ func (look *Look) fits(ctx context.Context, seen *looked, from, next string) err
 	if err != nil {
 		return stays(notice.Broken, from, err.Error())
 	}
-	made, err := look.judged(ctx, seen, next)
+	made, err := look.soon(ctx, seen, from, next)
 	if judge.IsLater(err) {
 		return stays(notice.Unjudged, from, err.Error())
 	}
@@ -238,10 +240,9 @@ func (look *Look) join(
 	return nil, err
 }
 
-// joined is what the folder gets: the change of the other device when it holds all of ours,
-// and nothing that a thief took out is missing there, or a join of the two. Two devices that made
-// the same of the same agree on one of their
-// changes, by its name.
+// joined is what the folder gets: the change of the other device when it holds all of ours, and
+// nothing that a thief took out is missing there, or a join of the two. Two devices that made
+// the same of the same agree on one of their changes, by its name.
 func (look *Look) joined(
 	ctx context.Context,
 	held *rights.Rights,
@@ -275,9 +276,13 @@ func (look *Look) joined(
 	return look.join(ctx, held, taking, pick)
 }
 
-// passes is fits, of what is not too much, and has no file in the place of one that is too large to
-// leave here: nothing reads that one, to join or to keep it.
-func (look *Look) passes(ctx context.Context, seen *looked, from, next string) error {
+// passes is fits, of what is not too much, and has no file in the place of one that is too large
+// to leave here: nothing reads that one, to join or to keep it.
+func (look *Look) passes(ctx context.Context, seen *looked, from string, gift *gift) error {
+	if gift.anyway {
+		return nil
+	}
+	next := gift.state
 	if err := look.History.Weigh(ctx, next); err != nil {
 		return err
 	}
@@ -483,8 +488,8 @@ func (look *Look) saysNobody(
 }
 
 // step brings in one change, and says whether there may be more. A commit by hand that the
-// machine does not keep yet goes first: nothing comes over it, but who was put out elsewhere gets
-// nothing more from here.
+// machine does not keep yet goes first: nothing comes over it, but who was put out elsewhere
+// gets nothing more from here.
 func (look *Look) step(ctx context.Context, taking *taking, next nexts) (bool, error) {
 	tips, err := look.History.Tips(ctx)
 	if err != nil {

@@ -65,9 +65,27 @@ const (
 		"nothing for none: "
 )
 
-// asNix stands for Nix: the lock that a network gives, a folder that does not evaluate but with the
-// lock of a thief, and a server that lets in each key of its files.
+// asNix stands for Nix: the lock that a network gives, a folder that does not evaluate but with
+// the lock of a thief, and a server that lets in each key of its files.
 const asNix = `case "$*" in
+*'?dir='*)
+	for last; do :; done
+	folder=${last#path:}
+	folder=${folder%%\?dir=*}
+	one=${last##*#data}
+	said='{'
+	number=0
+	for file in "$folder"/hosts/*/host.nix "$folder"/people/*/person.nix; do
+		[ -e "$file" ] || continue
+		name=$(grep -o "\"f[0-9]*\":\"${file#"$folder"/}\"" "$folder"/reads-*/files.json)
+		name=${name%%:*}
+		[ -z "$one" ] || [ ".${name#?}" = "$one\"" ] || continue
+		! grep -q UNREAD "$file" || [ ! -e PLAN.strict ] ||
+			{ echo "error: ${file#"$folder"/} is no data" >&2; exit 1; }
+		[ -z "$one" ] || { cat "$file"; exit; }
+		said="$said$name:$(cat "$file"),"
+	done
+	echo "${said%,}}" ;;
 *attrNames*) echo '["desk"]' ;;
 *lib.secrets.plan) [ ! -e PLAN.slow ] || sleep 1; cat PLAN ;;
 run*) mv PLAN.next PLAN; [ ! -e PLAN.sealed ] || cp PLAN.sealed TREE/SECRET ;;
@@ -87,6 +105,8 @@ run*) mv PLAN.next PLAN; [ ! -e PLAN.sealed ] || cp PLAN.sealed TREE/SECRET ;;
 	folder=${folder%%#*}
 	! grep -q -r BROKEN "$folder" || grep -q eeee "$folder/flake.lock" ||
 		{ echo 'error: why' >&2; exit 1; }
+	! grep -q -s WITHLAP "$folder/flake.nix" || [ -e "$folder/devices/lap.json" ] ||
+		{ echo 'error: lap is needed' >&2; exit 1; }
 	echo KEPT ;;
 esac`
 
@@ -95,6 +115,9 @@ type departure struct {
 	*entry
 
 	plan string
+	// Stolen is the PC that a thief has, and thieved what they write on it last.
+	stolen  *trial.Device
+	thieved string
 }
 
 // ending is a person who stops the program in place of an answer.
@@ -133,10 +156,10 @@ func TestAPCGoesOutOnAYes(t *testing.T) {
 		t.Fatalf("systemd is told %s", units)
 	}
 	for _, asked := range []string{
-		"nix-instantiate --eval --strict --json --option pure-eval true --expr " + workers + "\n",
-		" --argstr lib /the/lib --argstr value {\"sshKeys\":{}}\n",
+		"#data\n", "writes {\"sshKeys\":{}}\n",
 		"nix --extra-experimental-features nix-command flakes eval --read-only " +
-			"--no-update-lock-file --no-eval-cache --json path:" + one.given.tree() +
+			"--no-update-lock-file --no-eval-cache --option allow-import-from-derivation false " +
+			"--json path:" + one.given.tree() +
 			"#lib.secrets.plan\n",
 	} {
 		if !strings.Contains(one.told(""), asked) {
@@ -263,8 +286,8 @@ func TestAKeyThatWasNotNamedIsAskedAgain(t *testing.T) {
 	}
 }
 
-// TestAStopAfterTheYesPutsItOutAllTheSame is one that comes as the folder changes, then one as the
-// secrets are read: each says what is left.
+// TestAStopAfterTheYesPutsItOutAllTheSame is one that comes as the folder changes, then one as
+// the secrets are read: each says what is left.
 //
 //nolint:paralleltest // It sets PATH.
 func TestAStopAfterTheYesPutsItOutAllTheSame(t *testing.T) {
@@ -379,8 +402,9 @@ func (types *typist) Read(into []byte) (int, error) {
 	return copy(into, line+"\n"), nil
 }
 
-// TestEachServerIsUpdatedWhereItWas is what the folder said before the day that was asked, whatever
-// it says now: one that moved since is left to its owner, unless they have its file back.
+// TestEachServerIsUpdatedWhereItWas is what the folder said before the day that was asked,
+// whatever it says now: one that moved since is left to its owner, unless they have its file
+// back.
 //
 //nolint:paralleltest // It sets PATH.
 func TestEachServerIsUpdatedWhereItWas(t *testing.T) {
@@ -536,8 +560,8 @@ func TestServersStartAgainBeforeAPassword(t *testing.T) {
 	}
 }
 
-// TestSaysThatTheClockWasWrong is a machine whose clock went back once: it goes by the state before
-// that, and says why there is more.
+// TestSaysThatTheClockWasWrong is a machine whose clock went back once: it goes by the state
+// before that, and says why there is more.
 //
 //nolint:paralleltest // It sets PATH.
 func TestSaysThatTheClockWasWrong(t *testing.T) {
@@ -846,7 +870,8 @@ func departs(t *testing.T, files map[string]string) *departure {
 			"cp -R " + one.given.tree() + " " + leaves.plan + ".installed; " +
 			"[ ! -e " + leaves.plan + ".left ] || exit 1; exit ;; esac\n" +
 			"while [ \"${1#--}\" != \"$1\" ]; do shift; done\nexec \"$@\"",
-		"nix-instantiate": "for last; do :; done\nprintf '%s' \"$last\"",
+		"nix-instantiate": "for last; do :; done\necho \"writes $(cat \"$last\")\" >>" + one.log +
+			"\ncat \"$last\"",
 		nix: strings.NewReplacer("PLAN", leaves.plan, "TREE", one.given.tree(), "SECRET", secret,
 			"KEPT", one.given.Kept).Replace(asNix),
 	} {
@@ -990,6 +1015,7 @@ func robbed(t *testing.T, before, files map[string]string) (one *departure, then
 	}
 	before[came] = string(file)
 	one = departs(t, before)
+	one.stolen, one.thieved = stolen, "evil"
 	one.desk.Ages()
 	then = one.desk.Git("rev-parse", given)
 	kept := stolen.History(t, "lap", "git")

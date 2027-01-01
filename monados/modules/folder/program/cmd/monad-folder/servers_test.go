@@ -14,6 +14,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/data"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/look"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
@@ -46,8 +47,8 @@ const asStop = `kill -INT $PPID
 	waits=0
 	while [ $waits -lt 3000000 ]; do waits=$((waits + 1)); done`
 
-// asSSH stands for ssh: vader has the version once nh gave it, and does not answer at first, then
-// has something left to type; back never keeps it, though it has nothing left to type.
+// asSSH stands for ssh: vader has the version once nh gave it, and does not answer at first,
+// then has something left to type; back never keeps it, though it has nothing left to type.
 const asSSH = `all=$*
 file=${all#*UserKnownHostsFile=}
 at=$(echo "$all" | grep -o 'alice@[^ ]*')
@@ -156,9 +157,9 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	}
 }
 
-// TestAStopSaysWhichServersAreLeft is one that comes while a server takes its version, and one that
-// comes while a server is asked whether it keeps the one that it has: each says what is true of it,
-// and one that was left before keeps its own reason.
+// TestAStopSaysWhichServersAreLeft is one that comes while a server takes its version, and one
+// that comes while a server is asked whether it keeps the one that it has: each says what is
+// true of it, and one that was left before keeps its own reason.
 func TestAStopSaysWhichServersAreLeft(t *testing.T) {
 	t.Parallel()
 
@@ -251,7 +252,10 @@ func TestReadsWhereEachServerIs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	folder := &state{Look: &look.Look{History: kept}, nix: one.given.nix(), of: here}
+	folder := &state{
+		Look: &look.Look{History: kept}, nix: one.given.nix(), of: here,
+		read: make(map[string]*data.Said),
+	}
 	servers, err := folder.servers(t.Context(), "lap")
 	if err != nil {
 		t.Fatal(err)
@@ -303,7 +307,8 @@ func fleets(t *testing.T) *fleet {
 	return one
 }
 
-// goes is the round, as root starts it: with no more in its environment, and what the person types.
+// goes is the round, as root starts it: with no more in its environment, and what the person
+// types.
 func (one *fleet) goes(types string, servers ...*server) (string, error) {
 	one.t.Helper()
 

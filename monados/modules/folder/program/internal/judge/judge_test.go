@@ -73,6 +73,28 @@ func TestReadsTheFolderAlone(t *testing.T) {
 	}
 }
 
+// TestTakesNoDataThatDoesNotReadByItself is the true Nix on a person whom a machine reads, by
+// what its own flake.nix gives them, and nobody else can.
+func TestTakesNoDataThatDoesNotReadByItself(t *testing.T) {
+	t.Parallel()
+
+	folder, nix := t.TempDir(), &judge.Judge{Home: t.TempDir(), Nix: trial.Nix(t)}
+	trial.Fill(t, folder, map[string]string{
+		"flake.nix":               `{ outputs = _: { nixosConfigurations = { }; }; }`,
+		"people/alice/person.nix": `{ sshKeys = import ./keys.nix; }`,
+		"people/alice/keys.nix":   `{ }`,
+	})
+	if made, err := nix.Makes(t.Context(), folder); err != nil || len(made) > 0 {
+		t.Fatalf("it makes %v: %v", made, err)
+	}
+	trial.Fill(t, folder, map[string]string{"people/alice/keys.nix": `{ lib }: { }`})
+	_, err := nix.Makes(t.Context(), folder)
+	if !errors.Is(err, judge.ErrMachine) ||
+		!strings.HasPrefix(err.Error(), "people/alice/person.nix does not evaluate: error: ") {
+		t.Fatalf("it says %v", err)
+	}
+}
+
 // TestSaysWhatASwitchBuilds is the true Nix on machines that say one thing of themselves and are
 // built as another, or as more than one.
 func TestSaysWhatASwitchBuilds(t *testing.T) {
@@ -140,8 +162,8 @@ func TestTakesASystemByItsPlace(t *testing.T) {
 	}
 }
 
-// TestMovesOneInputToItsNewest is the true Nix on a lock of before: monadOS comes with what its own
-// lock says, and another input stays where it was, though it has a newer one too.
+// TestMovesOneInputToItsNewest is the true Nix on a lock of before: monadOS comes with what its
+// own lock says, and another input stays where it was, though it has a newer one too.
 func TestMovesOneInputToItsNewest(t *testing.T) {
 	t.Parallel()
 
@@ -233,9 +255,8 @@ func TestAsksForTheNewestInAHomeOfItsOwn(t *testing.T) {
 	}
 }
 
-// TestTellsWhoEntersAMachine is the true Nix on the users of a server: each key of each one, also
-// of a
-// file.
+// TestTellsWhoEntersAMachine is the true Nix on the users of a server: each key of each one,
+// also of a file.
 func TestTellsWhoEntersAMachine(t *testing.T) {
 	t.Parallel()
 
@@ -312,8 +333,8 @@ func TestGivesNoVerdictWithoutAnAnswer(t *testing.T) {
 	}
 }
 
-// TestGivesNoVerdictOfANixThatEnds is one that was stopped, that ends by itself otherwise, or that
-// is not there.
+// TestGivesNoVerdictOfANixThatEnds is one that was stopped, that ends by itself otherwise, or
+// that is not there.
 func TestGivesNoVerdictOfANixThatEnds(t *testing.T) {
 	t.Parallel()
 

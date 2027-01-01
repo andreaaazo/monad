@@ -31,19 +31,20 @@ const (
 	comesIn   = ": comes in"
 )
 
-// settles agrees with the owner on one tree, which is then the folder of each device, and what the
-// secrets and the servers are made of. Nothing was done to either before.
+// settles agrees with the owner on one tree, which is then the folder of each device, and what
+// the secrets and the servers are made of. Nothing was done to either before.
 func (one *exit) settles(ctx context.Context) error {
 	word := &asking{}
 	word.Keys, word.Name = one.Went, one.name
-	if one.Wrote || len(one.Went) > 0 {
-		day, err := one.day(ctx)
-		if err != nil {
+	day := one.from
+	if day.IsZero() && (one.Wrote || len(one.Went) > 0) {
+		var err error
+		if day, err = one.day(ctx); err != nil {
 			return one.stays(err)
 		}
-		if !day.IsZero() {
-			one.since, word.Since = day.Format(time.DateOnly), day.Unix()
-		}
+	}
+	if !day.IsZero() {
+		one.since, word.Since = day.Format(time.DateOnly), day.Unix()
 	}
 	isGiven, err := false, error(nil)
 	for err == nil && !isGiven {
@@ -99,11 +100,12 @@ func (one *exit) day(ctx context.Context) (time.Time, error) {
 	return day, nil
 }
 
-// shown is a tree that the owner says yes to, or an error. Each file that they want as it was makes
-// another one.
+// shown is a tree that the owner says yes to, or an error. Each file that they want as it was
+// makes another one.
 func (one *exit) shown(ctx context.Context, word *asking) error {
 	err := one.offers(ctx, word)
-	for err == nil && len(one.seen.Changed)+len(one.seen.Goes)+len(one.seen.Stays) > 0 {
+	for err == nil && len(one.seen.Changed)+len(one.seen.Goes)+len(one.seen.Stays)+
+		len(one.seen.Holders) > 0 {
 		typed, failed := one.asks(ctx, one.lists()...)
 		if failed != nil {
 			return failed
@@ -160,9 +162,14 @@ func (one *exit) broken() error {
 		return nil
 	}
 
+	again := thenAgain
+	if one.since == "" {
+		again = ", or say the day if someone else may have had it. Type again: sudo monad-folder " +
+			"put-out "
+	}
+
 	return stop("nothing can be made of it: ", one.seen.Wrong, ". Your key stays closed, and no ",
-		"server is updated. Mend it in ", one.given.Folder, ", then type again: sudo ",
-		"monad-folder put-out ", notice.Typed(one.name))
+		"server is updated. Mend it in ", one.given.Folder, again, notice.Typed(one.name))
 }
 
 // keyless is a lock that nobody can trust, and no other one.
@@ -246,6 +253,14 @@ func (one *exit) keyed() []string {
 		words = append(words, "These SSH keys were there before ", one.since, ", and are no more: ",
 			strings.Join(missing, ", "), ". To have one back, type the number of the file of its ",
 			"person.\n")
+	}
+	holders := alone(slices.DeleteFunc(slices.Clone(one.seen.Holders), func(file string) bool {
+		return slices.Contains(one.seen.Changed, file)
+	}))
+	if len(holders) > 0 {
+		words = append(words, "These stay, each with a key of ", one.name, ": ",
+			strings.Join(holders, ", "), ". If one is none of yours, type no, then put it out ",
+			"as well.\n")
 	}
 	if stays := one.seen.Stays; len(stays) > 0 {
 		words = append(words, "These stay, each the same SSH key as one that ", one.name, " had: ",

@@ -3,4 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 { lib, value }:
-(import lib).generators.toPretty { } (builtins.fromJSON value) + "\n"
+(import lib).generators.toPretty { } (
+  builtins.fromJSON (builtins.readFile value)
+)
++ "\n"
