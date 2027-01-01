@@ -40,7 +40,7 @@ Measured in CI on simulated disks; speeds against 64 MiB.
 
 - Chosen: 8 MiB, one size for every leg.
 - Why it wins: on eight disks, zram at 16 GiB, the role takes 231 MiB, and 292 with 16. It loses on 3 with a hard disk as
-  partner alone.
+  partner alone, past the 10% set before the run: accepted for 2.
 - Details: `claude_docs/code/modules/disks/server.md`.
 
 ## Rejected
