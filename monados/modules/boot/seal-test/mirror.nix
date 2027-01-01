@@ -61,11 +61,12 @@
   equal "who holds the lock of the mirror" "$(stat --format=%a run/lock)" "600"
 
   left() {
-    mkdir --parents "$1"/{FSCK0001.REC,kernels/folder.tmp,monados}
-    touch "$1"/{FSCK0000.REC{,.sig},FSCK0031.REC,FSCK000.REC,FSCKABCD.REC,monados/FSCK0000.REC,kernels/{a-initrd,b-initrd.tmp,c.tmp.sig}}
+    mkdir --parents "$1"/{FSCK0001.REC,kernels/folder.tmp,monados/new,EFI/{monados,BOOT}}
+    touch "$1"/{FSCK0000.REC{,.sig},FSCK0031.REC,FSCK000.REC,FSCKABCD.REC,monados/{FSCK0000.REC,new/kernel},EFI/{monados/grubx64,BOOT/BOOTX64}.efi.new,kernels/{a-initrd,b-initrd.tmp,c.tmp.sig,d-bzImage.new,d-bzImage.sig.new}}
+    mv "$1/EFI/BOOT/BOOTX64.efi.new" "$1/EFI/BOOT/BOOTX64.EFI.new"
   }
   remains() {
-    (cd "$1" && find . '(' -name 'FSCK*' -o -path './kernels/*' ')' -printf '%P\n' | LC_ALL=C sort | xargs)
+    (cd "$1" && find . '(' -name 'FSCK*' -o -path './kernels/*' -o -name '*.new' -o -path './monados/new*' ')' -printf '%P\n' | LC_ALL=C sort | xargs)
   }
   stays="FSCK000.REC FSCK0001.REC FSCKABCD.REC kernels/a-initrd kernels/c.tmp.sig kernels/folder.tmp monados/FSCK0000.REC"
   disks

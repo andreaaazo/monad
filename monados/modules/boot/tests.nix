@@ -185,12 +185,19 @@ in
       {
         off = clears { settings.monad.boot.enable = lib.mkForce false; };
         server = clears (server { });
-        workstation = lib.hasSuffix "/bin/monad-boot-seal clear" (clears { });
+        workstation = map (
+          line: if lib.hasPrefix "  /nix/store/" line then baseNameOf line else line
+        ) (lib.splitString "\n" (clears { }));
       };
     expected = {
       off = "";
       server = "";
-      workstation = true;
+      workstation = [
+        "if [[ $2 == switch || $2 == boot ]]; then"
+        "monad-boot-seal clear"
+        "fi"
+        ""
+      ];
     };
   };
 
