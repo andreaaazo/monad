@@ -13,8 +13,8 @@ new version on the disks in use, as a switch does, and formats nothing. `cloud m
 
 - It looks at the disks over the layers and opens the chosen ones, as `enroll` does: `opened.md`. The recovery passphrase is
   asked on the screen, as `open` does.
-- The host files are those of the ISO, else those of the disks, and the screen says which. The person's are the ISO's alone: a
-  key from the disks may be the lost one.
+- The host files are those of the ISO, else those of the last version on the disks (`etc/monad`, its secrets too): the screen
+  says which. The person is the ISO's alone: a key from the disks may be the lost one.
 - It asks no question of the interview, and keeps `facter.json`. Each disk in use must have in `host.nix` the number that its
   partitions say (`system-<n>`): the start finds its disks by that order.
 - The keys that enter now come from the plan (`enter`). Those that entered are read in each version of the profile and of the
@@ -62,5 +62,5 @@ new version on the disks in use, as a switch does, and formats nothing. `cloud m
 - A disk that dies during the repair is not named: the cause says the program that failed.
 - With a full store `nixos-install` stops for lack of room, and nothing frees it.
 - The sync of the password is not tested.
-- The server's own copy of its host files (`/persist/monad`) stays as it was: nothing on a server reads it.
+- `/persist/monad` of a server stays as installed: a first version alone needs its `key.pub`.
 - A new blank disk joins later, from the server that runs: `monad-disks replace`.

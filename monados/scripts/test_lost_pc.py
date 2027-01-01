@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-"""Runs the command by which the guide brings the files of a server back."""
+"""Runs the commands by which the guide brings the files of a server back."""
 
 import re
 import shlex
@@ -90,6 +90,35 @@ class BringTest(unittest.TestCase):
         self.bring(sends.replace("/etc/monad", str(self.server)), takes)
         self.holds(
             "flake.lock",
+            "hosts/web/facter.json",
+            "hosts/web/host.nix",
+            "people/alice/wifi.sops.json",
+        )
+
+    def test_a_disk_gives_the_files_that_nixos_links(self) -> None:
+        store = self.server / "store"
+        for name, text in CARRIED.items():
+            stored = store / name.replace("/", "-")
+            place = self.server / "system/etc/monad" / name
+            write(store, {stored.name: text})
+            place.parent.mkdir(exist_ok=True, parents=True)
+            place.symlink_to(stored)
+            stored.chmod(0o444)
+            for note in ("gid", "mode", "uid"):
+                place.with_name(f"{place.name}.{note}").write_text("+0")
+        sends, takes = written(
+            "Give a Server in the Cloud a New SSH Key, or Mend One That Does"
+            " Not Start"
+        )
+        system = "/nix/var/nix/profiles/system"
+        self.assertTrue(sends.startswith(f"chroot /old {system}/sw/bin/tar "))
+        self.bring(
+            sends.replace(f"chroot /old {system}/sw/bin/tar", "tar").replace(
+                f"{system}/etc", f"{self.server}/system/etc"
+            ),
+            takes,
+        )
+        self.holds(
             "hosts/web/facter.json",
             "hosts/web/host.nix",
             "people/alice/wifi.sops.json",
