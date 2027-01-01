@@ -314,7 +314,7 @@ class Copying(unittest.TestCase):
         lists = f"{shlex.join(map(str, opens))} | TAR_OPTIONS= {tar} --list"
         shell = ("bash", "-c", lists)
         _, said = in_terminal(*shell, answers=(passphrase,), cwd=self.work)
-        return set(said.splitlines())
+        return {line for line in said.splitlines() if line.startswith("./")}
 
     def kept(self, number: int) -> Path:
         return self.stick / f"machines-{self.day}-{number:016}.age"
