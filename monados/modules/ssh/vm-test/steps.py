@@ -37,6 +37,7 @@ QUIET = (
     "-F none -o BatchMode=yes -o ConnectTimeout=3 -o IdentitiesOnly=yes"
     " -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
 )
+OTHER_RECORDS = ("/var/log/btmp", "/var/log/wtmp")
 SWITCH = "/run/booted-system{}/bin/switch-to-configuration test 2>&1"
 ROUTER_OFF = "systemctl stop systemd-networkd.service systemd-networkd.socket"
 ROUTER_ON = "systemctl start systemd-networkd.service"
@@ -391,6 +392,17 @@ def expect_the_last_login_with_a_terminal(
         " | wc --lines | grep --line-regexp 2"
     )
     return here
+
+
+def expect_no_other_record(server: QemuMachine) -> None:
+    again = "systemctl restart systemd-tmpfiles-resetup.service"
+    for record in OTHER_RECORDS:
+        server.fail(f"stat {record}")
+        server.succeed(
+            f"echo kept >{record} && {again} && grep kept {record}"
+            f" && rm {record} && {again}"
+        )
+        server.fail(f"stat {record}")
 
 
 def addresses_of(server: QemuMachine, card: str = "eth1") -> tuple[str, str]:
@@ -811,6 +823,7 @@ def main(server: QemuMachine, clients: Clients, readme: str) -> None:
     expect_nothing_back_to_a_liar(server, clients)
     expect_nothing_unused(server, clients.person)
     expect_only_the_person(clients, here[0])
+    expect_no_other_record(server)
     for address in here:
         expect_one_door(server, other, address)
     expect_in_during_the_floods_of_a_house(clients, here[0])
