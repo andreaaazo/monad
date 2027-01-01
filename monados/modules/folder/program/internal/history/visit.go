@@ -121,7 +121,8 @@ func (history *History) clears(ctx context.Context) error {
 	return nil
 }
 
-// weighs is how many bytes the history holds. What goes meanwhile, as a draft of Git, weighs nothing.
+// weighs is how many bytes the history holds. What goes meanwhile, as a draft of Git, weighs
+// nothing.
 func (history *History) weighs() (held int64, err error) {
 	err = filepath.WalkDir(history.place, func(_ string, entry fs.DirEntry, walkErr error) error {
 		if walkErr == nil && entry.Type().IsRegular() {

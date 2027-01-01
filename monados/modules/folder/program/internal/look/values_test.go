@@ -7,7 +7,9 @@ package look_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -112,6 +114,38 @@ func TestOneBadValueStopsNoLook(t *testing.T) {
 				t.Fatalf("bed does not hear desk: %.900v", said)
 			}
 		})
+	}
+}
+
+// TestAFileThatGrowsFillsNoHistory is a download on a PC with no other device: each look keeps what
+// it
+// finds, and once the history is full and an hour went by, the next look that finds it changed
+// clears that. Then the rest leaves as ever.
+func TestAFileThatGrowsFillsNoHistory(t *testing.T) {
+	t.Parallel()
+
+	desk := house(t, "desk")[0]
+	desk.Write("download", "a part of it\n")
+	desk.looks()
+	part := desk.Git("hash-object", "download")
+	file := filepath.Join(desk.State, "history", "objects", part[:2], part[2:])
+	if err := errors.Join(os.Chmod(file, 0o600), os.Truncate(file, 1<<30)); err != nil {
+		t.Fatal(err)
+	}
+	desk.Write("download", "another part of it\n")
+	desk.looks()
+	if _, err := os.Lstat(file); err != nil {
+		t.Fatalf("what is younger than an hour goes: %v", err)
+	}
+	desk.Rests()
+	desk.Delete("download")
+	desk.edits(person, "k1 = 1", "k1 = 10")
+	desk.goes()
+	if _, err := os.Lstat(file); !errors.Is(err, fs.ErrNotExist) {
+		t.Errorf("the part stays in the history: %v", err)
+	}
+	if given := desk.Git("show", shared+":"+person); !strings.Contains(given, "k1 = 10") {
+		t.Errorf("the others are given\n%s", given)
 	}
 }
 

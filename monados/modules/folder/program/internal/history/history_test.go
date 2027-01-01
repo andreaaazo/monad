@@ -855,6 +855,56 @@ func TestTheStateBeforeADay(t *testing.T) {
 	}
 }
 
+// TestWhatNothingNamesFillsNoHistory is a file that grew while the looks went by: each state of it
+// is as an object of Git that no name holds, and together they are more than the history takes. An
+// hour later they go, and what a name, a log or the index of the owner holds stays.
+func TestWhatNothingNamesFillsNoHistory(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	first := sign(t, kept, "one")
+	device.Write(person, "alice 2\n")
+	device.Git("add", "--force", person)
+	chosen := device.Git("rev-parse", ":"+person)
+	device.Write("film", "half of it\n")
+	here(t, kept)
+	passing := device.Git("hash-object", "film")
+	device.Delete("film")
+	swells(t, device, passing)
+	if err := kept.Full(t.Context()); !errors.Is(err, history.ErrFull) {
+		t.Fatalf("what is younger than an hour goes, or the history has room: %v", err)
+	}
+	device.Rests()
+	if err := kept.Full(t.Context()); err != nil {
+		t.Fatalf("an hour later: %v", err)
+	}
+	for object, stays := range map[string]bool{first: true, chosen: true, passing: false} {
+		if has, err := kept.Has(t.Context(), object); err != nil || has != stays {
+			t.Errorf("%s is there: %v, %v", object, has, err)
+		}
+	}
+}
+
+// TestNothingGoesWhileTheOwnerIsAtWork is the lock that Git holds while they write the words of a
+// commit, and a merge that they did not end: what they chose is in no index that Git would spare.
+func TestNothingGoesWhileTheOwnerIsAtWork(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	device.Write("film", "half of it\n")
+	here(t, kept)
+	swells(t, device, device.Git("hash-object", "film"))
+	device.Rests()
+	for _, holds := range []string{"index.lock", "next-index-7.lock", "MERGE_HEAD"} {
+		held := filepath.Join(device.State, "history", holds)
+		err := errors.Join(os.WriteFile(held, nil, 0o600), kept.Full(t.Context()), os.Remove(held))
+		if !errors.Is(err, history.ErrFull) {
+			t.Errorf("with %s: %v", holds, err)
+		}
+	}
+}
+
 // asksHarmed asks once the file of a name is harmed, which must fail, and again once it is mended.
 func asksHarmed(
 	t *testing.T, file, told string, asks func(ctx context.Context) error, harms func() error,
@@ -889,48 +939,6 @@ func cutsAt(place, name, told string) error {
 	return errors.Join(err, os.WriteFile(filepath.Join(place, "logs", name), []byte(told), 0o600))
 }
 
-// TestWhatNothingNamesFillsNoHistory is a file that grew while the looks went by: each state of it is
-// as an object of Git that no name holds, and together they are more than the history takes. An
-// hour later they go, and what a name, a log or the index of the owner holds stays.
-func TestWhatNothingNamesFillsNoHistory(t *testing.T) {
-	t.Parallel()
-
-	device, kept := begin(t)
-	first := sign(t, kept, "one")
-	device.Write(person, "alice 2\n")
-	device.Git("add", "--force", person)
-	chosen := device.Git("rev-parse", ":"+person)
-	device.Write("film", "half of it\n")
-	here(t, kept)
-	passing := device.Git("hash-object", "film")
-	device.Delete("film")
-	grows(t, device, passing)
-	if err := kept.Full(t.Context()); !errors.Is(err, history.ErrFull) {
-		t.Fatalf("what is younger than an hour goes, or the history has room: %v", err)
-	}
-	device.Rests()
-	for _, holds := range []string{"index.lock", "next-index-7.lock", "MERGE_HEAD"} {
-		held := filepath.Join(device.State, "history", holds)
-		if err := os.WriteFile(held, nil, 0o600); err != nil {
-			t.Fatal(err)
-		}
-		if err := kept.Full(t.Context()); !errors.Is(err, history.ErrFull) {
-			t.Fatalf("with %s: %v", holds, err)
-		}
-		if err := os.Remove(held); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if err := kept.Full(t.Context()); err != nil {
-		t.Fatalf("an hour later: %v", err)
-	}
-	for object, stays := range map[string]bool{first: true, chosen: true, passing: false} {
-		if has, err := kept.Has(t.Context(), object); err != nil || has != stays {
-			t.Errorf("%s is there: %v, %v", object, has, err)
-		}
-	}
-}
-
 func begin(t *testing.T) (*trial.Device, *history.History) {
 	t.Helper()
 
@@ -946,8 +954,8 @@ func begin(t *testing.T) (*trial.Device, *history.History) {
 
 func failure[Any any](_ Any, err error) error { return err }
 
-// grows makes an object of the history as large as the history may be.
-func grows(t *testing.T, device *trial.Device, object string) {
+// swells makes an object of the history as large as the history may be.
+func swells(t *testing.T, device *trial.Device, object string) {
 	t.Helper()
 
 	file := filepath.Join(device.State, "history", "objects", object[:2], object[2:])
