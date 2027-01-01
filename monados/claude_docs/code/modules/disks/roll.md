@@ -44,15 +44,14 @@ again with other disks, may stand at one count: only the roll tells them apart.
 ## A spare
 
 It stays out when a copy on it may have been cut (ADR 0129): it lists a free place (`R`: held twice), or its bitmap is not
-all marked, as `mdadm` writes it (`write_bitmap1`) until md writes its own (`md_start_sync`). So does a new disk
-cut before its place.
+all marked, as `mdadm` writes it (`write_bitmap1`) until md writes its own, just before the superblock with the place
+(`md_update_sb`).
 
 - The free place does not count when a whole leg in use vouches (`Vouches`): its number is 0 or 1, never given again, and
   the spare lists it.
-- The bitmap always counts: part of a copy may be the last good one of a block that the disk in use no longer reads
-  (`read.md`).
-- Beside later numbers alone both signs hold, and the journal gives the command. That one update wrote both, by its second and
-  count, proves nothing: two halves whose clocks restart may share both (ADR 0226).
+- Beside such a leg the bitmap, or none yet, only asks for the read first (`read.md`; ADR 0263): a cut copy may hold the
+  last good block. So do blocks that the leg in use could not write.
+- Beside later numbers alone both signs hold, and the journal gives the command (ADR 0226).
 
 ## Tests
 
@@ -65,8 +64,9 @@ cut before its place.
 ## Open points
 
 - `since` guards from the first reduced start on: a disk added by hand, whole and gone in the very run in which the old
-  disk left, is not seen (accepted: no story lost by it).
+  disk left, is not seen (accepted).
 - The roll of `md_fast` is in the system, maybe of another half: a loss wants the adds on both halves of the fast data
   missed there, at one count (accepted, ADR 0204).
 - The first old disk that enters voids a second one, which waits for `keep`.
-- Not tried: a real disk, dm-integrity under these cuts.
+- mdadm erases the old superblock first (`super1.c`): a cut there leaves a disk out, with no command.
+- Not tried: a real disk.

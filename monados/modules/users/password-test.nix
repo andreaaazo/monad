@@ -21,7 +21,7 @@ let
 
   refusal = pkgs.writeText "refusal" ''
     monad-users: error: /build/persist/passwords/bob is missing or holds no password: bob could be locked out of this system, and root is locked.
-    If the name of the person changed, put the old one back, as user of the host and as their folder in people/: only a new install takes a new name. Made with nh os boot or nixos-rebuild, this version still enters the boot menu: if it starts, nobody can log in until you restart into another.
+    If the name of the person changed, put the old one back, as user of the host and as their folder in people/: only a new install takes a new name. Made with nh os boot, this version still enters the boot menu: if it starts, nobody can log in until you restart into another.
     If it did not change, write the file again, with the password this machine has now:
       sudo sh -c 'umask 077 && mkdir -p /build/persist/passwords && getent shadow bob | cut -d: -f2 >/build/persist/passwords/bob'
   '';

@@ -249,17 +249,14 @@ def tears_a_copy(machine: QemuMachine) -> None:
             f" oflag=direct conv=notrunc {QUIET}"
         )
     starts(machine)
-    holds(machine, "system", data["system"], TWO)
+    holds(machine, "system", data["system"], TAKEN)
     unhealthy(machine, "md_fast does not run")
     machine.fail("grep md_fast /proc/mdstat")
     assemble(machine, "fast", 0)
     machine.execute(f"systemctl restart {RETURN}")
+    says(machine, "integrity-fast-2 comes back to md_fast once")
     holds(machine, "fast", data["fast"], {0: "in_sync"})
-    for name in ("system-3", "fast-2"):
-        machine.succeed(
-            f"journalctl --unit={RETURN}"
-            f" | grep 'integrity-{name} .* it had a place, so it may hold'"
-        )
+    machine.succeed(f"systemctl stop {READ}")
     stop(machine, *CHECKS)
     for array in CHECKS:
         reopen(machine, array, 1)
