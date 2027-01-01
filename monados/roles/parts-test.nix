@@ -152,7 +152,11 @@ in
         "intel/"
         "mediatek"
       ];
-      "./modules/firmware/unused.nix" = [ "mellanox" ];
+      "./modules/firmware/unused.nix" = [
+        "mellanox"
+        "microcode-amd"
+        "prev.microcode-amd.override"
+      ];
       "./modules/memory/compression.nix" = [ "memorymax" ];
       "./modules/power/server.nix" = [ "amd_pstate" ];
     };
