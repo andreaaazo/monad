@@ -27,9 +27,6 @@ func TestWaysGiveTheLayoutOfEachShape(t *testing.T) {
 		if told, want := shape[0]+write(plan, disks), strings.Join(shape, " | "); told != want {
 			t.Errorf("Ways() gives\n%s, want\n%s", told, want)
 		}
-		if plan.Alone != (len(disks) == 1) {
-			t.Errorf("%s: Ways() says alone %t", shape[0], plan.Alone)
-		}
 	}
 }
 
@@ -62,7 +59,7 @@ func TestWaysAskOnlyForMoreThanATenthOfTheRoom(t *testing.T) {
 		var partners []string
 		for _, way := range Ways(chosen(t, strings.Split(written, ",")...)) {
 			if way.Partner != nil {
-				partners = append(partners, path.Base(*way.Partner))
+				partners = append(partners, path.Base(way.Partner.Device))
 			}
 		}
 		if found := strings.Join(partners, " "); found != want {
@@ -76,7 +73,7 @@ func TestEachWayKeepsTwoCopiesOfEverything(t *testing.T) {
 
 	for _, shape := range shapes(t) {
 		for _, way := range Ways(chosen(t, shape[2:]...)) {
-			if !way.Alone && (copies(way) < pair || way.count(large) == 1) {
+			if len(way.Disks) > 1 && (copies(way) < pair || way.count(large) == 1) {
 				t.Errorf("%s: a way keeps one copy: %+v", shape[0], way)
 			}
 		}
@@ -87,7 +84,7 @@ func TestALoneDiskWritesThatItHasNoPartner(t *testing.T) {
 	t.Parallel()
 
 	written, encodeErr := json.Marshal(Ways(chosen(t, "ssd 1000204886016"))[0])
-	if want := `{"partner":null,"partnerSize":null,`; !strings.HasPrefix(string(written), want) {
+	if want := `{"partner":null,"fastStack":"md",`; !strings.HasPrefix(string(written), want) {
 		t.Errorf("Ways() is written %s (%v), want %s first", written, encodeErr, want)
 	}
 }
@@ -148,8 +145,8 @@ func write(plan *Layout, disks []machine.Disk) string {
 	for position, held := range plan.Disks {
 		size, room := disks[position].Size, plan.rooms[position]
 		cut := fmt.Sprintf(" | %s %d %s %d", held.Type, size, held.Set, room)
-		if plan.Partner != nil && held.Device == *plan.Partner {
-			cut += fmt.Sprintf(" %d", *plan.PartnerSize)
+		if plan.Partner != nil && held.Device == plan.Partner.Device {
+			cut += fmt.Sprintf(" %d", plan.Partner.Size)
 		}
 		told = append(told, cut)
 	}

@@ -99,7 +99,7 @@ in
         monad = {
           folder.enable = lib.mkForce false;
           nix = {
-            folder = false;
+            folder = lib.mkForce false;
             part.fields = [ "sshKeys" ];
           };
           ssh = {

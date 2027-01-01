@@ -926,10 +926,13 @@ func mendingUntil(ctx context.Context, t *testing.T, change func(server *owned))
 				},
 			}
 			decided.Server = &serverPlan{
-				Layout: &layout.Layout{Partner: &partner, Disks: []layout.Disk{
-					{Device: "/dev/disk/by-id/ata-Slow_1", Set: "fast"},
-					{Device: partner, Set: "none"},
-				}},
+				Layout: &layout.Layout{
+					Partner: &layout.Partner{Device: partner},
+					Disks: []layout.Disk{
+						{Device: "/dev/disk/by-id/ata-Slow_1", Set: "fast"},
+						{Device: partner, Set: "none"},
+					},
+				},
 			}
 		})
 		server.human.types = answering(recovery, "it", "repair")

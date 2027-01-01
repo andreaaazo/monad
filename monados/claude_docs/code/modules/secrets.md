@@ -60,11 +60,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `sync --check` fails unless the plan is empty; `sync <copy>` gives the files of that owner alone a new
   data key. Both show the end of each key to add, to compare with its machine's (the user decided).
 - sops, which reads keys from the home too, starts with no variable but `SOPS_AGE_KEY`.
-- `owner` proves the passphrase, and never overwrites. Its copies go on two disks, none in memory, read there
+- `owner` proves the passphrase, never overwrites. Its copies go on two disks, none in memory, read there
   (`claude_docs/code/scripts/copy.md`): age opens the first, `cmp` compares the second. It publishes with
   `mv --no-clobber`: `ln` fails on a USB stick's FAT (Linux 7.0, `fs/fat/namei_vfat.c`).
 - The pinned `sync` stops on a failed write (trial).
-- It refuses a copy in a Git repo too: a `.git` file, or one with `HEAD` (Git 2.56.1, `setup.c`).
+- It refuses one in a Git repo: a `.git` file, or one with `HEAD` (Git 2.56.1, `setup.c`).
 - `sync` renames a draft: `--in-place` cuts the file first (sops 3.13.3, `cmd/sops/main.go`), and no Git
   brings it back.
 - Each evaluation of a machine warns of a reader that left, from the files alone; no `.drv` changes. A
