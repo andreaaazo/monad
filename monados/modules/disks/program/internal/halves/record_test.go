@@ -93,7 +93,7 @@ func recorded(
 ) (entered, lost int) {
 	looks, kept := rand.New(rand.NewPCG(seed, 1)), &note{}
 	by := guard{ask: consult, tells: both, hears: true}
-	tale := &story{chained: true, dice: rand.New(rand.NewPCG(seed, seed))}
+	tale := &story{chained: true}
 	tale.tellf = kept.hears(tale)
 	tale.ask = func(left *disk, inside []*disk, named []uint64) ([]string, error) {
 		blind := looks.IntN(4) == 0
@@ -115,7 +115,7 @@ func recorded(
 
 		return []string{"--add-spare"}, nil
 	}
-	playOn(tale, shape)
+	playOn(tale, shape, seed)
 
 	return entered, lost
 }

@@ -15,6 +15,7 @@ What the layouts share, and the one of a workstation. Its parts:
 - `claude_docs/code/modules/disks/program.md`: `monad-disks`, which reads, checks and replaces its disks;
 - `claude_docs/code/modules/disks/halves.md`: its disks when they did not all run together;
 - `claude_docs/code/modules/disks/choice.md`: which of them a start uses then;
+- `claude_docs/code/modules/disks/together.md`: what proves that two of them ran together to the end;
 - `claude_docs/code/modules/disks/start.md`: what `monad-disks status` says of that start;
 - `claude_docs/code/modules/disks/keep.md`: the command that erases what is set aside;
 - `claude_docs/code/modules/disks/mute.md`: a disk that opens and gives no answer;
