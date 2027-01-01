@@ -16,6 +16,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -32,12 +33,16 @@ const (
 	exitUsage   = 64
 	files       = 0o600
 	longest     = 9 * time.Minute
+	looks       = "look"
 	nix         = "nix"
+	stops       = "stopped"
 )
 
 var (
-	errKey   = errors.New("the agent holds no key of this device, or more than one")
-	errUsage = errors.New("usage: monad-folder <settings> look")
+	errKey = errors.New("the agent holds no key of this device, or more than one. " +
+		"To see why, type: journalctl --unit monad-folder-key")
+	errStopped = errors.New("it was stopped before its end")
+	errUsage   = errors.New("usage: monad-folder <settings> look|stopped")
 )
 
 type settings struct {
@@ -75,7 +80,7 @@ func main() {
 func run(ctx context.Context, words []string) error {
 	const count = 2
 
-	if len(words) != count || words[1] != "look" {
+	if len(words) != count || words[1] != looks && words[1] != stops {
 		return errUsage
 	}
 	content, err := os.ReadFile(words[0])
@@ -88,16 +93,34 @@ func run(ctx context.Context, words []string) error {
 		return fmt.Errorf("the settings do not read: %w", err)
 	}
 
-	if err = once(ctx, &given); err != nil {
+	if words[1] == stops {
+		err = stopped(os.Getenv("EXIT_CODE"), os.Getenv("EXIT_STATUS"))
+	} else if err = once(ctx, &given); errors.Is(ctx.Err(), context.Canceled) {
+		return err
+	}
+	if err != nil {
 		return look.Fail(given.State, err)
 	}
 
 	return nil
 }
 
+// stopped is what systemd says of a look that could not say it: one that was killed, as
+// past its memory, or that a fault of its own ended.
+func stopped(code, status string) error {
+	if code == "exited" && (status == "0" || status == strconv.Itoa(exitFailure)) {
+		return nil
+	}
+
+	return fmt.Errorf("%w: %s, %s", errStopped, code, status)
+}
+
 func key(ctx context.Context, agent string) (string, error) {
 	adds := command.Command{Environment: []string{"SSH_AUTH_SOCK=" + agent}, Name: "ssh-add"}
 	held, err := adds.Text(ctx, "-L")
+	if ended, failed := errors.AsType[*command.EndError](err); failed && ended.Code == 1 {
+		return "", errKey
+	}
 	if err != nil {
 		return "", err
 	}

@@ -73,6 +73,7 @@ in
           CacheDirectory = run;
           CacheDirectoryMode = "0700";
           ExecStart = "-${lib.getExe' program "monad-folder"} /etc/${settings} look";
+          ExecStopPost = "-${lib.getExe' program "monad-folder"} /etc/${settings} stopped";
           IOSchedulingClass = "idle";
           KillMode = "mixed";
           LockPersonality = true;

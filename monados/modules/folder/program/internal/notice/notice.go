@@ -5,7 +5,7 @@
 // Package notice holds what the folder has to say to its owner: one line for
 // each thing that waits for them. A look writes them all again.
 //
-//nolint:gosec,maintidx,wrapcheck // The names are of this program, and each error says them.
+//nolint:gosec,maintidx // The names are of this program, and each error says them.
 package notice
 
 import (
@@ -14,6 +14,8 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"strings"
+	"unicode"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 )
@@ -74,12 +76,39 @@ func Read(file string) ([]Notice, error) {
 	return notices, nil
 }
 
-// Write keeps what this look has to say, in place of what the last one had.
+// Lines is where the notices of a file are as a terminal prints them.
+func Lines(file string) string {
+	return strings.TrimSuffix(file, ".json") + ".txt"
+}
+
+// Write keeps what this look has to say, in place of what the last one had: once for
+// the programs, once for each new terminal, which starts none to read it.
 func Write(file string, notices []Notice) error {
 	content, err := json.MarshalIndent(notices, "", "  ")
 	if err != nil {
 		return fmt.Errorf(what, err)
 	}
 
-	return place.Write(file, append(content, '\n'), readable)
+	lines := make([]string, len(notices))
+	for position, said := range notices {
+		lines[position] = strings.Map(printed, said.Text) + "\n"
+	}
+
+	return errors.Join(
+		place.Write(file, append(content, '\n'), readable),
+		place.Write(Lines(file), []byte(strings.Join(lines, "")), readable),
+	)
+}
+
+// printed takes away what a terminal would obey: a text names files, and holds what Nix
+// said, that another device may have written.
+func printed(letter rune) rune {
+	switch {
+	case unicode.IsPrint(letter):
+		return letter
+	case unicode.IsSpace(letter):
+		return ' '
+	default:
+		return '?'
+	}
 }
