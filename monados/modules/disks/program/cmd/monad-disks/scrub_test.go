@@ -98,9 +98,7 @@ func TestReplaceTakesBackTheDateOfTheDeadDisk(t *testing.T) {
 	const file = results + "large.json"
 	forgets := func(kept, left string) *trial {
 		test := volume(map[string]string{file: kept})
-		test.effects[left+strings.TrimPrefix(dropDate, "{}")] = map[string]string{
-			file + ".new": left,
-		}
+		test.effects[writes(left, "/"+file)[0]] = map[string]string{file + ".new": left}
 		test.effects[saveDate] = map[string]string{file: left}
 
 		return test
@@ -112,7 +110,7 @@ func TestReplaceTakesBackTheDateOfTheDeadDisk(t *testing.T) {
 	}
 	const lost = `{"lost":true}`
 	code, _, seen := attempt(t, forgets(`{"cut": "2026-12-01T12:00:00Z", "lost": true}`, lost))
-	if code != 1 || !slices.Contains(seen, lost+strings.TrimPrefix(dropDate, "{}")) {
+	if code != 1 || !slices.Contains(seen, writes(lost, "/"+file)[0]) {
 		t.Errorf("run() = %d after %q, want 1 and the loss kept", code, seen)
 	}
 }
@@ -215,9 +213,20 @@ func today() time.Time {
 
 func writes(result, file string) []string {
 	return []string{
-		result + " | tee " + file + ".new", "mv " + file + ".new " + file,
+		versioned(result) + " | tee " + file + ".new", "mv " + file + ".new " + file,
 		"sync --file-system " + file,
 	}
+}
+
+// versioned is a record as the program writes it: the ones here have no version, as those of
+// before.
+func versioned(record string) string {
+	fields, isRecord := strings.CutPrefix(record, "{")
+	if isRecord && !strings.HasPrefix(fields, `"version"`) {
+		return strings.Replace(`{"version":1,`+fields, ",}", "}", 1)
+	}
+
+	return record
 }
 
 func unscrubbed(text string) string {

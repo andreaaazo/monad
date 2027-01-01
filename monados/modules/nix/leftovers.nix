@@ -20,12 +20,14 @@ let
 
   flushed = "${state}/flushed";
 
+  mends = ''"What mends it:" https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole'';
+
   recorded = "stat --format='%s %.Y %.Z' ${state}/db/db.sqlite ${state}/db/db.sqlite-wal";
 in
 {
   config = lib.mkIf (cfg.enable && !cfg.leftovers) {
     systemd.services.nix-leftovers = {
-      description = "Delete what no version of the system uses, when the store may not be on the disk";
+      description = "Clean the store after a power cut: until it ends well, no cleanup runs and the disk fills";
       after = [
         "sysinit.target"
       ]
@@ -55,21 +57,31 @@ in
           exit 0
         fi
         stop() {
-          nix-store --verify || true
-          echo "nothing is deleted: $1" >&2
+          printf '%s\n' "nothing is deleted: $1" "''${@:2}" >&2
           exit 1
         }
+        nix-store --dump-db >/dev/null \
+          || stop "the database of Nix does not read" ${mends}
+        nix-store --verify || true
         for place in ${lib.escapeShellArgs data}; do
           mountpoint --quiet "$place" || {
             rmdir /run/${once}
-            stop "$place is not mounted, and may hold what keeps a path"
+            stop "$place is not mounted, and may keep a path"
           }
         done
-        {
-          echo /run/booted-system /run/current-system
-          find ${state}/gcroots ${state}/profiles -type l -lname '/nix/store/*'
-        } | xargs nix-store --query --requisites | sort --unique | xargs ls --directory >/dev/null \
-          || stop "a version of the system is not whole on the disk, or Nix does not know it. To mend it, run sudo nix-store --verify --check-contents --repair"
+        kept=$(find ${state}/profiles ${state}/gcroots -name auto -prune -o -name per-user -prune -o -type l -lname '/nix/store/*' -print) \
+          || stop "what keeps a version cannot be read"
+        lost=()
+        declare -A seen=()
+        for link in $kept /run/booted-system /run/current-system; do
+          version=$(readlink "$link")
+          [[ -z ''${seen[$version]-} ]] || continue
+          seen[$version]=$link
+          nix-store --query --requisites "$version" | xargs ls --directory >/dev/null \
+            || lost+=("$link")
+        done
+        ((''${#lost[@]} == 0)) \
+          || stop "not whole on the disk, or unknown to Nix" "''${lost[@]}" ${mends}
         nix-store --gc --quiet --option keep-derivations false
         nix-store --verify
       '';

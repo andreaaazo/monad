@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `options.nix` | the schema |
 | `cleanup.nix` | what is deleted, when, and what stays |
 | `flakes.nix` | the flake commands, nh, who may use Nix, and no channels |
-| `leftovers.nix` | what a server deletes after a power cut |
+| `leftovers.nix` | what a server deletes after a power cut: `claude_docs/code/modules/nix/leftovers.md` |
 | `part.nix` | `/etc/monad`, what the machine is built from: `claude_docs/code/modules/nix/part.md` |
 | `repository.nix` | whose the folder is, while the users slice is on |
 | `sources.nix` | where `nixpkgs#…` leads without the whole folder |
@@ -44,17 +44,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   the system.
 - Without it, on servers, `nixpkgs#…` and `<nixpkgs>` are the same commit, `system.nixos.revision`, from GitHub, with
   its hash (ADR 0171). The first use after a start needs network and 1 GiB of memory.
-- `leftovers = false`, on servers (ADR 0208): the first start after a power cut deletes all that
-  has no root, and the paths counted and gone, before Nix answers.
-- A shutdown reads the size and the times of Nix's database, flushes the store, then writes them in
-  `/nix/var/nix/flushed`. A start takes it away, and cleans if they changed.
-- It waits for the data disks: Nix deletes a root whose link leads nowhere (`gc.cc`). It
-  fails until they mount.
-- The weekly cleanup runs only while that unit is well: `requisite`, since `requires` starts it
-  again, and a start that its condition skips counts as good (trial).
-- It deletes only when the version that runs, the one that started and each root are whole, in
-  Nix's database and on the disk: Nix would delete one it does not know. Else it names what
-  mends it. No test on the store of its PC turns it on (`tests/nodes.nix`).
+- `leftovers = false`, on servers: `claude_docs/code/modules/nix/leftovers.md`.
 - `allowed-users = [ "@wheel" ]`: by default every user and service may talk to the
   daemon. Nobody is in `trusted-users`, the same as root.
 - No `nixos-rebuild`, `nixos-option`, `nixos-build-vms`: nh calls none; 11.65 MiB of `vader` (built). `dix` only
@@ -92,8 +82,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - Not tested: the real menu of GRUB.
-- After a clean shutdown that unit looks at no disk: with one out the weekly cleanup drops its roots, as on a
-  workstation.
 - The weekly cleanup of a workstation: a design of its own.
 - The installer still needs the person: without the users slice its plan stops, before the
   erase, on a missing attribute (`installation/nix/plan.nix`).

@@ -13,11 +13,9 @@ let
 
   secretFiles = import ./files.nix { inherit lib; };
 
-  key =
-    if cfg.recipient != null && builtins.pathExists cfg.recipient then
-      secretFiles.readKey cfg.recipient
-    else
-      null;
+  isInstalled = cfg.recipient != null && builtins.pathExists cfg.recipient;
+
+  key = if isInstalled then secretFiles.readKey cfg.recipient else null;
 
   listed = value: key != null && lib.elem key (secretFiles.recipients value.file);
 
@@ -81,6 +79,7 @@ in
         message = "monad.secrets.values.sops: sops names the metadata of a file, not a value: give it another name.";
       }
     ]
+    ++ lib.optional isInstalled (secretFiles.checkKey cfg.recipient)
     ++ lib.mapAttrsToList (name: value: {
       assertion = config.users.users ? ${value.user};
       message = "monad.secrets.values.${name}: ${value.user} is not an account of this machine.";

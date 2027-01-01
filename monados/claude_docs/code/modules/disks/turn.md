@@ -19,7 +19,7 @@ A restart during a copy cuts it, and an update may restart the server: so `join`
 
 - Each takes its own before it looks at the other's: both may stop, never both go on.
 - The turn is a file of its own: the guard counts how long NixOS's lock is held, and would restart
-  the server in the middle of a copy of hours. It never reads the turn (`boot/guard.md`).
+  the server in the middle of a copy of hours. It never reads the turn.
 - `flock`, tried and never waited for: the kernel frees it when the program ends, however it
   ends. No command that the program starts inherits it (`O_CLOEXEC`).
 - A program refused by an update holds nothing, and one that took the turn lets it go at the end of its change. It unlocks,

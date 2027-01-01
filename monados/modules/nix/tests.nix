@@ -25,7 +25,7 @@ let
       );
 
   part = {
-    files."hosts/web/facter.json" = ../../hosts/lando/facter.json;
+    files."hosts/web/facter.json" = builtins.toFile "facter.json" "{ }";
     hosts.web = builtins.toFile "host.nix" "{ user = \"bob\"; } # not of eve";
     people.bob = ../../tests/person.nix;
   };
@@ -209,6 +209,7 @@ in
             after
             before
             conflicts
+            description
             preStop
             requiredBy
             restartIfChanged
@@ -240,6 +241,7 @@ in
             "shutdown.target"
           ];
           conflicts = [ "shutdown.target" ];
+          description = "Clean the store after a power cut: until it ends well, no cleanup runs and the disk fills";
           needed = [ ];
           ofTheServer = true;
           preStop = ''
@@ -258,21 +260,31 @@ in
               exit 0
             fi
             stop() {
-              nix-store --verify || true
-              echo "nothing is deleted: $1" >&2
+              printf '%s\n' "nothing is deleted: $1" "''${@:2}" >&2
               exit 1
             }
+            nix-store --dump-db >/dev/null \
+              || stop "the database of Nix does not read" "What mends it:" https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole
+            nix-store --verify || true
             for place in /persist/fast; do
               mountpoint --quiet "$place" || {
                 rmdir /run/nix-leftovers
-                stop "$place is not mounted, and may hold what keeps a path"
+                stop "$place is not mounted, and may keep a path"
               }
             done
-            {
-              echo /run/booted-system /run/current-system
-              find /nix/var/nix/gcroots /nix/var/nix/profiles -type l -lname '/nix/store/*'
-            } | xargs nix-store --query --requisites | sort --unique | xargs ls --directory >/dev/null \
-              || stop "a version of the system is not whole on the disk, or Nix does not know it. To mend it, run sudo nix-store --verify --check-contents --repair"
+            kept=$(find /nix/var/nix/profiles /nix/var/nix/gcroots -name auto -prune -o -name per-user -prune -o -type l -lname '/nix/store/*' -print) \
+              || stop "what keeps a version cannot be read"
+            lost=()
+            declare -A seen=()
+            for link in $kept /run/booted-system /run/current-system; do
+              version=$(readlink "$link")
+              [[ -z ''${seen[$version]-} ]] || continue
+              seen[$version]=$link
+              nix-store --query --requisites "$version" | xargs ls --directory >/dev/null \
+                || lost+=("$link")
+            done
+            ((''${#lost[@]} == 0)) \
+              || stop "not whole on the disk, or unknown to Nix" "''${lost[@]}" "What mends it:" https://github.com/andreaaazo/monad/blob/stable/monados/README.md#a-version-that-is-not-whole
             nix-store --gc --quiet --option keep-derivations false
             nix-store --verify
           '';
@@ -291,6 +303,25 @@ in
         cloud = server;
         workstation = null;
       };
+  };
+
+  testFindsInTheReadmeWhatMendsAVersionThatIsNotWhole = {
+    expr =
+      let
+        steps = lib.last (
+          lib.splitString "\n### A Version That Is Not Whole\n" (
+            builtins.readFile ../../README.md
+          )
+        );
+      in
+      lib.filter (command: !lib.hasInfix "`${command}`" steps) [
+        "sudo mv /nix/var/nix/db /nix/var/nix/db-broken"
+        "sudo nix-store --verify --check-contents --repair"
+        "sudo rm -r /nix/var/nix/db-broken"
+        "sudo systemctl reboot"
+        "sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations <n>"
+      ];
+    expected = [ ];
   };
 
   testCleansEachWeekOnlyOnceTheLeftoversOfACutAreGone = {
@@ -470,7 +501,7 @@ in
               inherit text;
             })
             {
-              "monad/hosts/web/facter.json" = builtins.readFile ../../hosts/lando/facter.json;
+              "monad/hosts/web/facter.json" = "{ }";
               "monad/hosts/web/host.nix" = "{\n  user = \"bob\";\n}\n";
               "monad/people/bob/person.nix" = person;
             };
