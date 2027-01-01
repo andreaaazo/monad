@@ -143,14 +143,14 @@ func TestEveryRoleCountsThePartsOfASetThatAreNotHere(t *testing.T) {
 
 	for set, held := range map[string]string{
 		`btrfs "FAMILY"`:              ofTheSet,
-		`RAID "nas"`:                  `"fstype": "linux_raid_member", "label": "nas", "uuid": "M1"`,
+		`RAID "n"`:                    `"fstype": "linux_raid_member", "label": "n", "uuid": "M1"`,
 		`LVM "things"`:                `"fstype": "LVM2_member", "uuid": "V1"`,
 		`ZFS "tank"`:                  `"fstype": "zfs_member", "label": "tank", "uuid": "7"`,
 		`RAID "of a firmware"`:        `"fstype": "isw_raid_member", "label": "of a firmware"`,
 		`bcachefs "pool"`:             `"fstype": "bcachefs", "label": "pool", "uuid": "C1"`,
 		`bcache "slow"`:               `"fstype": "bcache", "label": "slow", "uuid": "K1"`,
 		"stratis":                     `"fstype": "stratis", "uuid": "S1"`,
-		`VMFS "store"`:                `"fstype": "VMFS_volume_member", "label": "store", "uuid": "1"`,
+		`VMFS "v"`:                    `"fstype": "VMFS_volume_member", "label": "v", "uuid": "1"`,
 		"Storage Spaces of Windows":   inSpaces,
 		`dynamic disk of Windows "D"`: onDynamic,
 	} {

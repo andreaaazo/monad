@@ -121,7 +121,7 @@ func TestReadKnowsTheDisksThatWindowsJoins(t *testing.T) {
 		holds string
 		sets  []string
 	}{
-		partOf + `"pttype": "dos", "parttype": "0x42", "fstype": "ntfs", "uuid": "1", "label": "D"}]`: {
+		partOf + `"pttype": "dos", "parttype": "0x42", "label": "D", "uuid": "1"}]`: {
 			holds: dynamic + ` "D"`, sets: []string{dynamic + " "},
 		},
 		partOf + `"pttype": "dos", "parttype": "0x42"}]`: {
@@ -161,7 +161,8 @@ func TestReadAsksTheTableForATypeThatLinuxDoesNotGive(t *testing.T) {
 	const (
 		btrfs = `"children": [{"type": "part", "pttype": "dos", "fstype": "btrfs", "uuid": "B1"}]`
 		ntfs  = `"children": [{"type": "part", "pttype": "dos", "fstype": "ntfs"}]`
-		both  = `"children": [{"type": "part", "pttype": "dos"}, {"type": "part", "pttype": "dos"}]`
+		both  = `"children": [{"type": "part", "pttype": "dos"},
+			{"type": "part", "pttype": "dos"}]`
 		typed = `"children": [{"type": "part", "pttype": "dos", "parttype": "0x7"},
 			{"type": "part", "pttype": "dos"}]`
 	)

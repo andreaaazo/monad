@@ -86,9 +86,8 @@ func groupsOf(
 	return groups, nil
 }
 
-// askPVS asks for the volumes of a virtual machine too, which are inside a logical one. Each word
-// is
-// one that a shell leaves as it is: the PC asks a server through one.
+// askPVS asks for the volumes of a virtual machine too, which are inside a logical one. A shell
+// leaves each word as it is: the PC asks a server through one.
 func askPVS(
 	ctx context.Context, programs Reader, asked ...string,
 ) ([]volume, error) {
