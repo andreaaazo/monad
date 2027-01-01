@@ -36,8 +36,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## The last words (`reach`)
 
 - Each ending with a server that starts gives its identity, the MAC of each wired
-  card, and the command that brings the host's files to the owner's folder: `claude_docs/code/modules/folder/carry.md`.
+  card, and names the parts of the guide to do next: a command that takes no link is too long to type.
 - No address: the installed server gets another.
+- The name may be of another machine of the folder, whose hosts the ISO does not hold (ADR 0237). So the guide keeps what it
+  replaces (`claude_docs/code/installer/steps/lost-pc.md`), and `cloud` refuses such a name.
 
 ## The copy between two disks (`copies.go`)
 
