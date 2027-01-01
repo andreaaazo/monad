@@ -214,6 +214,12 @@ in
         };
       };
 
+      test-persistence-mounts = {
+        fault = "systemd no longer reads the name by which a start does not wait for its mounts";
+        file = ../modules/persistence/mounts-test.nix;
+        arguments = { inherit server; };
+      };
+
       test-programs = {
         fault = "a program of ours, or a step of the README of the installer, names a program that its wrapper, the ISO, a server or the system in memory lacks";
         file = ../tests/programs-test.nix;

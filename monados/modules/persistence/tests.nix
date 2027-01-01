@@ -19,6 +19,10 @@ let
       private = lib.mkForce [ ];
     };
   };
+
+  limitsOfMounts = lib.filterAttrs (
+    name: _: lib.hasPrefix "SYSTEMD_DEFAULT_MOUNT_RATE_LIMIT_" name
+  );
 in
 {
   testRefusesADirectoryInEtc = {
@@ -76,6 +80,20 @@ in
       enable = true;
       mutable = false;
     });
+  };
+
+  testHoldsMountsBackInTheRunningSystemAlone = {
+    expr = onEachRole (
+      config:
+      map (systemd: limitsOfMounts systemd.managerEnvironment) [
+        config.boot.initrd.systemd
+        config.systemd
+      ]
+    );
+    expected = lib.genAttrs [ "cloud" "server" "workstation" ] (_: [
+      { SYSTEMD_DEFAULT_MOUNT_RATE_LIMIT_INTERVAL_SEC = "0"; }
+      { }
+    ]);
   };
 
   testKeepsOnlyTheNameOfACrashedProgram = {

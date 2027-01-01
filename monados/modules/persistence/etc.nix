@@ -29,6 +29,7 @@ in
     };
 
     boot.initrd.systemd = {
+      managerEnvironment.SYSTEMD_DEFAULT_MOUNT_RATE_LIMIT_INTERVAL_SEC = "0";
       tmpfiles.settings.machine-id."/sysroot${cfg.root}/etc/machine-id".f.argument =
         "uninitialized";
       mounts = [
