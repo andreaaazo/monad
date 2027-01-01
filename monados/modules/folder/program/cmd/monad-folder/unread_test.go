@@ -34,6 +34,12 @@ const (
 		"again: sudo monad-folder put-out lap\n"
 )
 
+// unreadEnd is one such story: the owner says yes, then that to which day it asks.
+type unreadEnd struct {
+	story, want, then string
+	asks              []string
+}
+
 // TestWhatNobodyReadIsTheLastWord is put-out with its output in a pipe whose reader goes, at each
 // place where it can: it ends by an error, which says on the other output what is left to do.
 //
@@ -44,48 +50,60 @@ func TestWhatNobodyReadIsTheLastWord(t *testing.T) {
 
 		return
 	}
+	for _, test := range unreadEnds() {
+		if said := leavesAfter(t, test.story, test.asks, test.then); said != test.want {
+			t.Errorf("%s: it says\n%s\nand not\n%s", test.story, said, test.want)
+		}
+	}
+}
+
+// unreadEnds are the stories, each with the questions until the one where the reader goes.
+func unreadEnds() []unreadEnd {
 	const (
+		ages     = "2026-12-30"
 		told     = "systemctl start --no-block monad-folder.service\nit is in: false\n"
 		approved = told + "the tree is approved: true\n"
 		unseen   = told + "the tree is approved: false\n"
 		changed  = "changed since 2026-12-30.\n\n" + stays + "\n" + unseen
 	)
-	toNever, toADay := []string{yes, "never"}, []string{yes, "2026-12-30"}
-	for _, test := range []struct {
-		story, want string
-		asks, types []string
-	}{
+
+	return []unreadEnd{
 		{
 			"before the yes", saidToNone + yesNow + "\n\nstopped: nothing is changed\nit is in: " +
-				"true\nthe tree is approved: false\n", []string{""}, toNever,
+				"true\nthe tree is approved: false\n", never, []string{""},
 		},
 		{
 			"at the yes", saidToNone + outNow + "To bring its machine back, type in FOLDER: git " +
 				"restore --source=CHANGE~1 --staged --worktree hosts/lap\n" + day[1:] + "\n\n" +
-				stays + "\n" + unseen, []string{yesNow}, toNever,
+				stays + "\n" + unseen, never, []string{yesNow},
 		},
 		{
 			aStick, saidToNone + "\nstick-1 is out. These take it by themselves as they meet " +
 				"this machine: lap.\n\n" + strings.ReplaceAll(stays, "lap", "stick-1") +
 				"\n" + unseen,
-			[]string{yesNow}, toNever,
+			never,
+			[]string{yesNow},
 		},
 		{
 			"at the day", saidToNone + nowThese + "\n" + updateIt + approved,
-			[]string{yesNow, day}, toNever,
+			never,
+			[]string{yesNow, day},
 		},
 		{
 			longAgo, saidToNone + looking + "\nNothing in your folder " + changed,
-			[]string{yesNow, day}, toADay,
+			ages,
+			[]string{yesNow, day},
 		},
 		{
 			newLock, saidToNone + looking + lockNew + ".\n\nNothing else in your folder " + changed,
-			[]string{yesNow, day}, toADay,
+			ages,
+			[]string{yesNow, day},
 		},
 		{
 			noHistory, saidToNone + "\nIt may still enter vader, until you do \"Update a " +
 				"Server\" of README.md for each.\n\n" + approved,
-			[]string{yesNow, day}, toNever,
+			never,
+			[]string{yesNow, day},
 		},
 		{
 			secrets, saidToNone + "\nA key that is out still opens these secrets. Whoever has it " +
@@ -94,12 +112,8 @@ func TestWhatNobodyReadIsTheLastWord(t *testing.T) {
 				"people/alice/owner.pub is, as /run/media/you/KEYS/owner.age, or nothing to do " +
 				"it later: \n" + nowThese + "\na key that is out still opens the secrets of " +
 				"people/alice/owner.pub. To take it off, type in FOLDER: nix run path:.#secrets " +
-				"-- sync <copy of the key>\n" + updateIt + approved, []string{yesNow, day}, toNever,
+				"-- sync <copy of the key>\n" + updateIt + approved, never, []string{yesNow, day},
 		},
-	} {
-		if said := leavesAfter(t, test.story, test.asks, test.types); said != test.want {
-			t.Errorf("%s: it says\n%s\nand not\n%s", test.story, said, test.want)
-		}
 	}
 }
 
@@ -127,7 +141,6 @@ func leavesUnread(t *testing.T, story string) (one *departure, name string) {
 		}
 	case secrets:
 		one = departs(t, map[string]string{
-			alice: `{ }`, bob: `{ }`,
 			secret: `{"work":"ENC[1]","home":"ENC[2]","sops":{"mac":"ENC[3]"}}`,
 		})
 		one.reads(`{"` + secret + `":{"add":{},"owner":{"file":"people/alice/owner.pub",` +
@@ -166,7 +179,7 @@ func goesUnread(t *testing.T, story string) {
 
 // leavesAfter answers each question, and leaves at the last one: it is what comes on the other
 // output.
-func leavesAfter(t *testing.T, story string, asks, answers []string) string {
+func leavesAfter(t *testing.T, story string, asks []string, then string) string {
 	t.Helper()
 
 	var said bytes.Buffer
@@ -185,7 +198,7 @@ func leavesAfter(t *testing.T, story string, asks, answers []string) string {
 				t.Fatal(err)
 			}
 		}
-		if _, err := io.WriteString(types, answers[place]+"\n"); err != nil {
+		if _, err := io.WriteString(types, []string{yes, then}[place]+"\n"); err != nil {
 			t.Fatal(err)
 		}
 	}

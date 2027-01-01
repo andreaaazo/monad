@@ -100,7 +100,7 @@ func (one *exit) day(ctx context.Context) (time.Time, error) {
 }
 
 // shown is a tree that the owner says yes to, or an error. Each file that they want as it was makes
-// another one. One that nobody saw is a stop.
+// another one.
 func (one *exit) shown(ctx context.Context, word *asking) error {
 	err := one.offers(ctx, word)
 	for err == nil && len(one.seen.Changed)+len(one.seen.Goes)+len(one.seen.Stays) > 0 {
@@ -122,11 +122,17 @@ func (one *exit) shown(ctx context.Context, word *asking) error {
 		return err
 	}
 
-	if err = one.prints(one.same()...); err == nil && len(one.lost) > 0 {
+	return errors.Join(one.sees(), one.broken())
+}
+
+// sees says that there is nothing to look at, and is a stop when nobody read it.
+func (one *exit) sees() error {
+	err := one.prints(one.same()...)
+	if err == nil && len(one.lost) > 0 {
 		return context.Canceled
 	}
 
-	return errors.Join(err, one.broken())
+	return err
 }
 
 // offers is the tree for what the owner said so far.
