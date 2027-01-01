@@ -199,13 +199,16 @@ class MeasuredAgain(unittest.TestCase):
         slow = {**OURS, "large read": 60.0, "random write": 60.0}
 
         def taken(
-            _machine: object, layouts: dict[str, Any], _held: object
+            _machine: object,
+            layouts: dict[str, Any],
+            _held: object,
+            rounds: int = 3,
         ) -> dict[str, list[dict[str, float]]]:
             return {
                 f"{name}.{area}": [
                     slow if (name, area) == ("ours", "large") else OURS
                 ]
-                * 3
+                * rounds
                 for name in layouts
                 for area in areas
             }
@@ -219,32 +222,41 @@ class MeasuredAgain(unittest.TestCase):
                 {"title": a, "columns": ["one.fast", f"plain.{a}", f"ours.{a}"]}
                 for a in areas
             ],
-            "held": {"a": SPEED},
         }
         limits = [("large", "large read", 0.5, "it buys space")]
-        with (
-            mock.patch.object(losses, "LIMITS", limits),
-            mock.patch.object(losses, "SMALLEST_GAINS", {}),
-            mock.patch.object(server, "run_layouts", side_effect=taken) as ran,
-        ):
-            runs = server.measure_layouts(mock.Mock(), data, EPYC)
-        self.assertEqual(
-            {column: len(rounds) for column, rounds in runs.items()},
-            {
-                "one.fast": 3,
-                "one.large": 3,
-                "plain.fast": 9,
-                "plain.large": 9,
-                "ours.fast": 9,
-                "ours.large": 9,
-            },
-        )
-        self.assertEqual(
-            [list(call.args[1]) for call in ran.call_args_list],
-            [["one", "plain", "ours"], ["plain", "ours"], ["plain", "ours"]],
-        )
+        for held, unmeasured in (({"a": SPEED}, []), ({}, [list(LAYOUTS)])):
+            with (
+                self.subTest(held=held),
+                mock.patch.object(losses, "LIMITS", limits),
+                mock.patch.object(losses, "SMALLEST_GAINS", {}),
+                mock.patch.object(
+                    server, "run_layouts", side_effect=taken
+                ) as ran,
+            ):
+                runs = server.measure_layouts(
+                    mock.Mock(), data | {"held": held}, EPYC
+                )
+            self.assertEqual(
+                {column: len(rounds) for column, rounds in runs.items()},
+                {
+                    "one.fast": 3,
+                    "one.large": 3,
+                    "plain.fast": 9,
+                    "plain.large": 9,
+                    "ours.fast": 9,
+                    "ours.large": 9,
+                },
+            )
+            self.assertEqual(
+                [list(call.args[1]) for call in ran.call_args_list],
+                [
+                    *unmeasured,
+                    ["one", "plain", "ours"],
+                    *[["plain", "ours"]] * 2,
+                ],
+            )
 
-    def test_disks_in_memory_are_written_by_each_layout_before_a_measure(
+    def test_a_round_is_thrown_away_first_where_no_disk_is_held(
         self,
     ) -> None:
         layouts = {
