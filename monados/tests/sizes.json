@@ -1,10 +1,9 @@
 {
   "cloud": {
-    "mebibytes": 702,
+    "mebibytes": 689,
     "packages": {
       "aws-lc": 10,
       "boost": 16,
-      "coreutils-full": 13,
       "file": 11,
       "gcc": 11,
       "glibc": 37,
@@ -22,11 +21,10 @@
     }
   },
   "server": {
-    "mebibytes": 878,
+    "mebibytes": 865,
     "packages": {
       "aws-lc": 10,
       "boost": 16,
-      "coreutils-full": 13,
       "file": 11,
       "gcc": 11,
       "glibc": 37,

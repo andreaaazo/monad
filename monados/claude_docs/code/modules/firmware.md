@@ -23,6 +23,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   switches (`mellanox`, `mrvl/prestera`), on every machine and in the ISO: 1761 MiB before compression, 950 after the cut (linux-firmware 20261224).
 - It drops NVIDIA's GSP 535.113.01 too, 37.6 MiB: nouveau asks for 570.144 first, for each chip (`gsp/{tu102,tu116,ga100,ga102,ad102}.c`,
   Linux 6.18.71). Its `bootloader-535.113.01.bin` stays: that of 570.144 is a link to it on `tu102` and `ga100`.
+- **Each change of what it leaves out, here or on a server, makes every machine with it download the whole `linux-firmware` again, 609 MiB**: wait
+  for one worth it, or for a new version of it.
 - It is an overlay: facter and NixOS name `pkgs.linux-firmware` in their lists, so
   without it both the whole package and ours would be on the machine. nixpkgs has no
   option to choose a part.

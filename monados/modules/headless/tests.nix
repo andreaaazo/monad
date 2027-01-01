@@ -58,11 +58,26 @@
     expected = rec {
       cloud = [
         "bind"
+        "coreutils-full"
         "cpio"
         "patch"
         "libressl"
       ];
       server = cloud;
+    };
+  };
+
+  testGivesAServerTheCoreutilsOfItsPrograms = {
+    expr = onEachRole (
+      { environment, ... }:
+      lib.filter (lib.hasPrefix "coreutils") (
+        map lib.getName environment.systemPackages
+      )
+    );
+    expected = {
+      cloud = [ "coreutils" ];
+      server = [ "coreutils" ];
+      workstation = [ "coreutils-full" ];
     };
   };
 
