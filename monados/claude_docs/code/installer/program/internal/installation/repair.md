@@ -13,9 +13,8 @@ new version on the disks in use, and formats nothing. `cloud mend` shares its st
 
 - It looks at the disks over the layers and opens the chosen ones, as `enroll` does (`opened.md`), by the passphrase.
 - The host files are those of the ISO, else those of the last version on the disks (`etc/monad`, its secrets too): the screen
-  says which. The person is the ISO's: a key from the disks may be the lost one.
-- `key.pub` comes from the private key of the server alone (`age-keygen -y`): the ISO may hold an older one. With none that
-  reads, the screen says so and the version names none: else `monad-secrets-key` stops `nixos-install`.
+  says which, and when an earlier command of this start left them. The person is the ISO's: a key from the disks may be the lost one.
+- The public key of its secrets comes from the server: `key.md`.
 - It asks no interview, and keeps `facter.json`. Each disk in use must have in `host.nix` the number its partitions say (`system-<n>`): the start finds its disks by that order.
 - The keys that enter now come from the plan: `enter`, the person's, and `signers`, the devices of the folder, which enter
   `monad-folder` alone. Those that entered are read in each version of the profile and of the boot's roots, by its own
@@ -24,6 +23,7 @@ new version on the disks in use, and formats nothing. `cloud mend` shares its st
   out: both are retired. A stop would leave a server from before those roots unmended.
 - A line with `restrict` is of `monad-folder`, any other of the person: a key that only the former keeps leaves.
 - The mounts are the plan's, with `nodiscard`, and the start partitions of the disks in use alone.
+- The SSH identity is read before the yes: without it `monad-ssh` stops `nixos-install`.
 
 ## After the yes
 
@@ -58,6 +58,7 @@ new version on the disks in use, and formats nothing. `cloud mend` shares its st
 - A disk that is out, with no root: `--delete-generations` frees what it holds, and it may come back `foreign`
   (`compare` of `mirror.sh`), not in line as the screen says.
 - A spare disk here loses the older versions at the next start, by `--align`: its start partition is not mounted.
+- A server with no SSH identity that reads is not repaired: make one on it first, as its refused switch says.
 - A disk that dies during the repair is not named, only the program.
 - With a full store `nixos-install` stops, and nothing frees it.
 - The sync of the password is not tested.

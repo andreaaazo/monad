@@ -18,7 +18,14 @@ let
 
   isKey = key: builtins.match "age1pq1[0-9a-z]+" key != null;
 
-  heldIn = file: lib.trim (builtins.readFile file);
+  mostOfKey = 4096;
+
+  heldIn =
+    file:
+    let
+      text = builtins.readFile file;
+    in
+    if lib.stringLength text > mostOfKey then "" else lib.trim text;
 
   holdsKey = file: builtins.pathExists file && isKey (heldIn file);
 

@@ -496,6 +496,19 @@ in
 
   testRefusesAKeyOfAMachineOfAnotherKind = refusesAsKey "age1trial\n";
 
+  testRefusesAKeyOfAMachineThatIsTooLong = refusesAsKey (
+    "age1pq1" + lib.strings.replicate 4089 "q" + "\n"
+  );
+
+  testTakesTheLongestKeyOfAMachine = {
+    expr = evaluate {
+      settings.monad.host.recipient = lib.mkForce (
+        builtins.toFile "key.pub" ("age1pq1" + lib.strings.replicate 4088 "q" + "\n")
+      );
+    };
+    expected = "derivation";
+  };
+
   testRefusesACapitalInTheKeyOfAMachine = refusesAsKey "age1pq1triaL\n";
 
   testLeavesTheKeyThatDoesNotReadToItsOwnMachine = {

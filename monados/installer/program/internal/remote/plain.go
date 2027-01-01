@@ -36,7 +36,9 @@ func (disks PlainDisks) Read(
 	ctx context.Context, input, name string, arguments ...string,
 ) ([]byte, error) {
 	printed, readErr := disks.Programs.Read(ctx, input, name, arguments...)
-	if readErr != nil || !slices.Contains([]string{listProgram, setsProgram, linksProgram}, name) {
+	if readErr != nil || !slices.Contains(
+		[]string{listProgram, setsProgram, linksProgram, typesProgram}, name,
+	) {
 		return printed, readErr
 	}
 
@@ -44,7 +46,7 @@ func (disks PlainDisks) Read(
 }
 
 func plainWords(name, printed string) ([]byte, error) {
-	if slices.Contains([]string{showProgram, keygen, linksProgram}, name) {
+	if slices.Contains([]string{showProgram, keygen, linksProgram, typesProgram}, name) {
 		return []byte(strings.Map(Plain, printed)), nil
 	}
 
