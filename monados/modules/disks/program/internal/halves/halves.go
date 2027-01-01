@@ -236,11 +236,19 @@ func (leg *Leg) Vouches(spare *Leg) bool {
 func (leg *Leg) apart(other *Leg) bool {
 	return leg.array != other.array || leg.size != other.size || leg.number == other.number ||
 		!leg.lists(other) || !other.lists(leg) ||
-		max(leg.counter, other.counter)-min(leg.counter, other.counter) > margin
+		max(leg.counter, other.counter)-min(leg.counter, other.counter) > margin ||
+		max(leg.number, other.number) >= first && !leg.ended(other)
 }
 
 func (leg *Leg) cut() bool {
 	return leg.place() < leg.size && leg.features&unfinished != 0
+}
+
+// ended says that one update of md was the last of both legs: it writes one counter, one second and
+// the same places in each superblock.
+func (leg *Leg) ended(other *Leg) bool {
+	return leg.counter == other.counter && leg.second == other.second &&
+		slices.Equal(leg.places, other.places)
 }
 
 func (leg *Leg) lists(other *Leg) bool {
