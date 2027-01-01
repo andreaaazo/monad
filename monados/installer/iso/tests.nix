@@ -28,6 +28,32 @@ let
     ];
   };
 
+  contents =
+    (import ./offline.nix {
+      inherit lib reference server;
+      sources = [ ];
+    }).isoImage.storeContents;
+
+  carries = content: lib.elem "${content}" (map toString contents);
+
+  carriedInputs = lib.filter (
+    content:
+    lib.isDerivation content && lib.hasPrefix "inputDerivation" content.name
+  ) contents;
+
+  namedIn =
+    value:
+    lib.concatLists (
+      lib.mapAttrsToList (
+        recipe:
+        {
+          outputs ? [ ],
+          ...
+        }:
+        map (output: "${recipe}^${output}") outputs
+      ) (builtins.getContext (builtins.toJSON value))
+    );
+
   programOf =
     revision: reference:
     import ./program.nix {
@@ -206,9 +232,13 @@ in
             config = {
               boot.initrd.systemd.contents = { };
               environment.systemPackages = [ ];
-              system.build = {
-                diskoScript = null;
-                toplevel = null;
+              system = {
+                build = {
+                  diskoScript = null;
+                  initialRamdisk.overrideAttrs = _: { inputDerivation = null; };
+                  toplevel = null;
+                };
+                path.inputDerivation = null;
               };
             };
           };
@@ -230,27 +260,32 @@ in
 
   testCarriesTheWholeSystemOfEachRoleAndItsFormat = {
     expr =
-      let
-        carried =
-          map toString
-            (import ./offline.nix {
-              inherit lib reference server;
-              sources = [ ];
-            }).isoImage.storeContents;
-        carries = content: lib.elem "${content}" carried;
-      in
       map
-        ({ config, ... }: {
-          role = lib.attrNames config.monad.host.role;
-          format = carries config.system.build.diskoScript;
-          packages = lib.all (
-            package: lib.any (output: carries package.${output}) package.outputs
-          ) config.environment.systemPackages;
-          start = lib.all (content: content.source == null || carries content.source) (
-            lib.attrValues config.boot.initrd.systemd.contents
-          );
-          system = carries config.system.build.toplevel;
-        })
+        (
+          { config, pkgs, ... }:
+          let
+            initrd = config.system.build.initialRamdisk;
+            held = lib.concatMap (input: namedIn input.drvAttrs) (
+              lib.filter (input: input.name == "inputDerivation-${initrd.name}") carriedInputs
+            );
+          in
+          {
+            role = lib.attrNames config.monad.host.role;
+            format = carries config.system.build.diskoScript;
+            initrdLacks = lib.subtractLists held (namedIn {
+              inherit (initrd) compress nativeBuildInputs;
+              inherit (pkgs) stdenvNoCC;
+            });
+            packages = lib.all (
+              package: lib.any (output: carries package.${output}) package.outputs
+            ) config.environment.systemPackages;
+            path = carries config.system.path.inputDerivation;
+            start = lib.all (content: content.source == null || carries content.source) (
+              lib.attrValues config.boot.initrd.systemd.contents
+            );
+            system = carries config.system.build.toplevel;
+          }
+        )
         [
           reference
           server
@@ -260,7 +295,9 @@ in
         (role: {
           role = [ role ];
           format = true;
+          initrdLacks = [ ];
           packages = true;
+          path = true;
           start = true;
           system = true;
         })
@@ -268,6 +305,42 @@ in
           "workstation"
           "server"
         ];
+  };
+
+  testCarriesNoInputsThatForgetWhatTheyName = {
+    expr = map (input: input.name) (
+      lib.filter (input: input.unsafeDiscardReferences.out or false) carriedInputs
+    );
+    expected = [ ];
+  };
+
+  testCarriesTheProgramThatWritesTheTextOfEtc = {
+    expr =
+      map
+        (
+          { config, pkgs, ... }:
+          let
+            etc = import "${inputs.nixpkgs}/nixos/modules/system/etc/etc.nix" {
+              inherit config lib;
+              pkgs = pkgs // {
+                runCommandLocal = _: _: lib.id;
+              };
+            };
+          in
+          map (program: carries (lib.head program)) (
+            lib.filter lib.isList (
+              builtins.split "(${builtins.storeDir}/[^/ ]+)/bin/" etc.config.system.build.etcMetadataImage
+            )
+          )
+        )
+        [
+          reference
+          server
+        ];
+    expected = [
+      [ true ]
+      [ true ]
+    ];
   };
 
   testShowsTheDisksOfEveryCardThatAServerKnows = {
@@ -521,7 +594,6 @@ in
             [
               "/nix"
               "/persist"
-              "/persist/monad"
             ];
       };
     expected = { inherit (written.installed) mounts name; };
@@ -530,6 +602,7 @@ in
   testSaysWhereAnInstalledMachineKeepsItsKeys = {
     expr = written.installed;
     expected = {
+      key = "/persist/keys/age.txt";
       keys = "/persist/keys/sbctl";
       label = "disk-main-system";
       mounts = [
@@ -543,14 +616,8 @@ in
           options = "x-initrd.mount,noatime,compress=zstd:1,nosuid,nodev,noexec,subvol=@persist";
           path = "/persist";
         }
-        {
-          device = "/dev/mapper/system";
-          options = "noatime,compress=zstd:1,nosuid,nodev,subvol=@monad";
-          path = "/persist/monad";
-        }
       ];
       name = "system";
-      repository = "/persist/monad";
     };
   };
 

@@ -240,7 +240,7 @@ unsigned integer, meaning >=0
 
 
 
-How many minutes a version may run with no switch writing it on a disk, as ` nh os test ` leaves it, and how many a switch may last\. Past them a process of the version that started, which no switch touches, takes the server back, as ` wayBack ` says, once what a switch or a ` confirm ` is writing on the disks ends, or after as many minutes more\. It never does for the version that started: when that one is broken too, the server stays as it is\. Started from an older entry of the menu, switch to that version before you test another, or the newest comes back\. A switch writes for good the version that started and one written for good since\. It writes on trial one that runs while that process lives, asked by the ` sudo ` of a connection opened from another machine since it runs: type ` nh os test `, then ` nh os switch ` over a new connection, which ` --target-host ` opens by itself\. A root shell already open is refused\. A version on trial starts once, at the next restart, and the one before starts again after it: so type ` sudo systemctl reboot `, then, over a new connection and within these minutes, the ` sudo monad-boot confirm ` that you read as you enter, and it is written for good\. Not confirmed, or when its start does not end within these minutes, panics or loses its power, the version before is back with nobody there\. Only the start goes back, never the data: a service whose format the new version changed may not read what it finds\. Each step ends with the next command, who enters reads it until none is left, and ` sudo monad-boot status ` says it again\. ` nh os boot `, ` nh os rollback ` and ` nixos-rebuild switch ` are refused until it runs, and ` nh os boot --install-bootloader ` writes for good with no check\. A version that does not declare a disk in use is refused too, the one that started included, and the disk named: ` sudo monad-boot without <disk> ` lets the next one written lack it\. When the disks in use do not read, a switch says so and goes on\. A unit that fails with the new version, and did not before, is refused and named; one that failed before does not count, nor does a mount whose disk is missing\. From another machine ` nh ` still ends in error for both, though the version is written, unless you type ` --continue-on-activation-failure `\. ` journalctl --identifier=monad-guard ` says what it did\.
+How many minutes a version may run with no switch writing it on a disk, as ` nh os test ` leaves it, and how many a switch may last, or up to 30 seconds more\. Past them a process of the version that started, which no switch touches, takes the server back, as ` wayBack ` says, once what a switch or a ` confirm ` is writing on the disks ends, or after as many minutes more\. It never does for the version that started: when that one is broken too, the server stays as it is\. Started from an older entry of the menu, switch to that version before you test another, or the newest comes back\. A switch writes for good the version that started and one written for good since\. It writes on trial one that runs while that process lives, asked by the ` sudo ` of a connection opened from another machine since it runs: type ` nh os test `, then ` nh os switch ` over a new connection, which ` --target-host ` opens by itself\. A root shell already open is refused\. A version on trial starts once, at the next restart, and the one before starts again after it: so type ` sudo systemctl reboot `, then, over a new connection and within these minutes, the ` sudo monad-boot confirm ` that you read as you enter, and it is written for good\. Not confirmed, or when its start does not end within these minutes, panics or loses its power, the version before is back with nobody there\. Only the start goes back, never the data: a service whose format the new version changed may not read what it finds\. Each step ends with the next command, who enters reads it until none is left, and ` sudo monad-boot status ` says it again\. ` nh os boot `, ` nh os rollback ` and ` nixos-rebuild switch ` are refused until it runs, and ` nh os boot --install-bootloader ` writes for good with no check\. A version that does not declare a disk in use is refused too, the one that started included, and the disk named: ` sudo monad-boot without <disk> ` lets the next one written lack it\. When the disks in use do not read, a switch says so and goes on\. A unit that fails with the new version, and did not before, is refused and named; one that failed before does not count, nor does a mount whose disk is missing\. From another machine ` nh ` still ends in error for both, though the version is written, unless you type ` --continue-on-activation-failure `\. ` journalctl --identifier=monad-guard ` says what it did\.
 
 
 
@@ -1070,7 +1070,7 @@ true
 
 
 
-Whether to enable the history of ` monad.nix.repository `, the folder of the owner’s machines and people, for the person of ` monad.users `\. Each minute the machine signs what changed there, with a key of its own, and keeps it in Git, with who, when and what: ` git log ` in the folder shows it, and ` git restore --source=<change> . ` brings a state back\. An edit for this machine enters the history once ` nh os switch ` keeps it, one for another machine after a minute\. The folder gets a ` .git ` file, and ` devices/<machine>.json ` with the public half of that key\. A private key in the folder stops it\. Each new terminal says what waits for the person, as an edit that needs ` nh os switch `\. A FAT or exFAT stick that ` nix run path:.#copy ` once made is copied again when it is plugged in\. ` sudo monad-folder let-in ` lets in another machine, on the same network, that an ISO of this folder installed: for some seconds it opens port 51821, in UDP, to who is on a network card of this machine, and it asks its owner to compare one identity on the two screens\. ` sudo monad-folder put-out <name> ` takes a device out of the folder on every machine, as a PC that is lost, a stick or a server: its file, its ` hosts/<name>/ ` and its key in ` sshKeys ` go, whose ` person.nix ` is written again without comments; it asks since which day someone else may have had it, names each file that changed since then, and waits for a yes; then it takes the device off the readers of the secrets, with a copy of the key of their owner, and names each value to write anew, and last it updates each server that the device could enter, where it was before that day\.
+Whether to enable the history of ` monad.nix.repository `, the folder of the owner’s machines and people, for the person of ` monad.users `\. Each minute the machine signs what changed there, with a key of its own, and keeps it in Git, with who, when and what: ` git log ` in the folder shows it, and ` git restore --source=<change> . ` brings a state back\. An edit for this machine enters the history once ` nh os switch ` keeps it, one for another machine after a minute\. The folder gets a ` .git ` file, and ` devices/<machine>.json ` with the public half of that key\. A private key in the folder stops it\. Each new terminal says what waits for the person, as an edit that needs ` nh os switch `\. A FAT or exFAT stick that ` nix run path:.#copy ` once made is copied again when it is plugged in\. ` sudo monad-folder let-in ` lets in another machine, on the same network, that an ISO of this folder installed: for some seconds it opens port 51821, in UDP, to who is on a network card of this machine, and it asks its owner to compare one identity on the two screens\. ` sudo monad-folder put-out <name> ` takes a device out of the folder on every machine, as a PC that is lost, a stick or a server: its file, its ` hosts/<name>/ ` and its key in ` sshKeys ` go, whose ` person.nix ` is written again without comments; it asks since which day someone else may have had it, makes ` flake.lock ` again with the newest monadOS when it changed since then, names each other file that did, and waits for a yes, or for the numbers of those to have back as they were; what its owner says yes to is then the folder of each device; from a copy of that it takes the device off the readers of the secrets, with a copy of the key of their owner, and names each value to write anew, and last it updates each server that the device could enter, if it is where it was before that day\.
 
 
 
@@ -1312,7 +1312,7 @@ boolean
 
 
 
-Whether to enable a machine with nobody at its screen: a monitor, a Bluetooth adapter, a fingerprint reader or a webcam that its hardware report lists turns nothing on\. Their kernel drivers still load\.
+Whether to enable a machine with nobody at its screen: a monitor, a Bluetooth adapter, a fingerprint reader or a webcam that its hardware report lists turns nothing on\. Their kernel drivers still load\. Who enters from a workstation of monadOS finds its terminal, kitty, known\.
 
 
 
@@ -1344,7 +1344,7 @@ true
 
 
 
-Whether to enable the state of a machine that nobody watches, told to who enters by SSH or on its screen: each failed service and what it is for, a clock that too few time servers have confirmed since the start or for nine hours, each file system with less than a tenth of its room left, and the command that says more\. With no fault it says so in one line\.
+Whether to enable the state of a machine that nobody watches, told to who enters by SSH or on its screen: each failed service and what it is for, a clock that too few time servers have confirmed since the start or for nine hours, each file system with less than a tenth of its room left, and the command that says more; on a machine with no ` monad.disks.server `, whose own status says it, also each btrfs that went read-only or whose disk gave errors, and what mends it\. With no fault it says so in one line\.
 
 
 
@@ -2322,7 +2322,7 @@ true
 
 
 
-How many GiB of idle memory the RAM holds compressed at most, on a machine without a swap file; ` null ` for as many as the RAM\. The table that finds them again takes 4 MiB of RAM for each of these GiB from the start, used or not\.
+How many GiB of idle memory the RAM holds compressed at most, on a machine without a swap file; ` null ` for as many as the RAM\. What finds them again takes 4\.8 MiB of RAM for each of these GiB from the start, used or not\. Data that shrink to a third get about 0\.6 GiB of room for each\.
 
 
 
@@ -2346,7 +2346,7 @@ null
 
 
 
-Whether to enable the network: wired and Wi-Fi, addresses from DHCP, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall that opens no port but those that another slice asks for, and lets no ICMP redirect in or out\.
+Whether to enable the network: wired and Wi-Fi, addresses from DHCP, IPv6 ones for the Internet made without the MAC but in the cloud, and temporary ones too where the Wi-Fi is on, DNS over TLS, a clock that follows two authenticated servers that agree, and a firewall that opens no port but those that another slice asks for, and lets no ICMP redirect in or out\.
 
 
 
@@ -3137,7 +3137,7 @@ absolute path not in the Nix store *(read only)*
 
 
 
-Path of ` key.pub `, the public age key of this machine, which does not exist before its install; ` null ` for a machine that is never installed\.
+Path of ` key.pub `, the public age key of this machine, which does not exist before its install; ` null ` for a machine that is never installed\. A file that is not one line with one post-quantum key, ` age1pq1 `, stops the evaluation\.
 
 
 
@@ -3233,7 +3233,7 @@ string
 
 
 
-Whether to enable the way in from another machine: SSH on port 22, for the person of ` monad.users ` alone and by key alone\. The screen of the machine shows, before any login, what the owner needs to enter the first time: its SSH identity, its addresses and the MAC of each wired card\.
+Whether to enable the way in from another machine: SSH on port 22, for the person of ` monad.users ` alone and by key alone\. The screen of the machine shows, before any login, what the owner needs to enter the first time: its SSH identity, its addresses and the MAC of each wired card\. A login with a terminal says when the last one with a terminal was, and from which address; one with none, as ` ssh HOST COMMAND ` or ` scp `, is in the journal alone\.
 
 
 

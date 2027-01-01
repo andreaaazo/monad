@@ -184,7 +184,7 @@ func (machine *server) listed(layout *Layout, device string) string {
 	if at < 0 || !machine.found(readErr) {
 		return ""
 	}
-	partition, _ := machine.target(layout.Disks[at].Partitions["esp"])
+	partition, _ := machine.target(layout.Disks[at].Partitions.ESP)
 	for _, each := range names {
 		if held, _ := machine.target(path.Join(identities, each.Name())); held == partition {
 			return "; in the menu, Disk " + each.Name()[:min(shown, len(each.Name()))]

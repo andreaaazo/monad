@@ -20,6 +20,26 @@ actions: one that it does not know gets the usage.
 - `main_test.go` holds the lock and each refusal. Only `installer-cut-start` sees the call, since `execute` needs
   `/etc/installer.json`: every page is in memory with the stick out, and each action stops without the right to lock.
 
+## Where a secret may go
+
+`terminal.CheckScreen` (`internal/terminal/`) refuses an output that is no terminal, with 64, before the program reads, asks or
+changes anything: a file or a pipe would keep the secret, and clearing the screen cleans none of them. No option turns it off.
+It speaks on the output that is a terminal, when one is.
+
+| Command | What it shows | On |
+| --- | --- | --- |
+| `installer install` | the recovery passphrase of a server; the recovery key of each disk of a workstation, by `systemd-cryptenroll`, which writes its QR code apart | stdout, and stderr for the QR code |
+| `cloud install` | the passphrase of the disk, through `ssh -t` | stdout |
+| `cloud mend` | the passphrase that the owner types: the terminal of the server gives it back through `ssh -t` (trial) | stdout |
+
+- `installer open` and `repair` ask theirs in sight too, but the screen of the ISO shows it by itself: it goes to no output. They, and
+  `enroll`, `prepare`, `look` and `reach`, show none, and write anywhere.
+- The limit: who records the terminal itself, as `script` does, keeps the secret all the same, and the check cannot see it.
+- It asks the kernel for the settings of a terminal (`TCGETS`): `/dev/null` has none, and a secret there is read by nobody.
+- Not in `cloud-server`: its output is the one of `ssh`, which the PC has judged.
+- The tests in virtual machines type on a console or on a pseudo-terminal, as a person does; what reads the output through a pipe
+  wraps the command in `script` (`refuse_lock`).
+
 ## Open points
 
 - The stick pulled while `closeFrom` (`internal/installation/installed.go`) closes the disks goes unnamed: it never asks

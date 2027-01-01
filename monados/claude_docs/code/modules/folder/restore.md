@@ -38,10 +38,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - A stick last copied with no history has no list, and is refused with the words for `age` and `tar`.
 - The list is of one history, which the key and `devices/stick-<uuid>.json` (`lists`) name by its first change. In a folder with another, as
   after a restore, `copy` by the passphrase writes the list anew, once no edit waits: before, it would disown the one whole copy.
-- A PC that lost its key makes another, which nobody let in: `copy` stops once the key of a device changed since the last change of
-  `devices/stick-<uuid>.json`, names it, and by hand writes the list anew.
+- A PC that lost its key makes another, which nobody let in: `copy` stops once a device had another in any change that
+  brought this one's hash into `devices/stick-<uuid>.json`, names it, and by hand writes the list anew.
 - What nobody signed yet is held short: only the names that `copy` gives, two minutes for each copy, 256 MiB for it and each object inside,
-  a bundle of Git alone. `Own` is no key, or an unsigned change would pass. No text of a copy reaches the terminal as it is.
+  a bundle of Git alone. `Own` is no key, or an unsigned change would pass. No text of a copy reaches the terminal raw.
 - **Not held**: who has the stick can delete copies, or leave an older one, so the day and the device of the last change are said. A device
   stolen with it can leave a change of its own; one put out later still counts in it.
 

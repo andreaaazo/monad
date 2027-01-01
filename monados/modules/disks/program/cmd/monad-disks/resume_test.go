@@ -32,7 +32,7 @@ const (
 	forgetsCut   = "rm --force /" + keptCut
 	identityE    = "sys/class/block/sde1/uevent"
 	keptCut      = results + "replace.json"
-	saysFailed   = `{"failed":`
+	saysFailed   = `{"version":1,"failed":`
 	openFast     = "open e3 integrity-fast-0"
 	openLarge    = "open e3 large-2"
 	openSystem   = "open e2 integrity-system-0"

@@ -32,13 +32,14 @@ type Image struct {
 	Volume       string            `json:"volume"`
 }
 
-// Installed says where an installed machine keeps its system and the keys of its boot.
+// Installed says where an installed machine keeps its system, the key of its secrets and those of
+// its boot.
 type Installed struct {
-	Label      string  `json:"label"`
-	Keys       string  `json:"keys"`
-	Name       string  `json:"name"`
-	Repository string  `json:"repository"`
-	Mounts     []Mount `json:"mounts"`
+	Label  string  `json:"label"`
+	Key    string  `json:"key"`
+	Keys   string  `json:"keys"`
+	Name   string  `json:"name"`
+	Mounts []Mount `json:"mounts"`
 }
 
 // Mount is a part of that disk.
