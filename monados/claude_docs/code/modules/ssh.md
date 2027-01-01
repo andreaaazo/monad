@@ -15,9 +15,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `identity.nix` | the key of the machine, and its check before a switch |
 | `screen.nix` | what its own screen shows: `claude_docs/code/modules/login.md` |
 | `limits.nix` | how many connections still logging in one source may hold, and what a source is |
-| `key.nix`, `key-test.nix` | the check and what it says; its test, with no virtual machine |
-| `tests.nix` | unit tests: what the types and the assertions refuse, and every value |
-| `vm-test/` | a server and a machine that plays every client, in CI; also what only a whole server shows of `network`, `awake`, `journal` |
+| `key.nix`, `key-test.nix` | the check and what it says; its test |
+| `tests.nix` | unit tests: each refusal, and every value |
+| `vm-test/` | a server, and a machine as every client; also what only a whole server shows of `network`, `awake`, `journal`, `users`; `test_steps.py`: each `installer/README.md` command on a seen secret has a test |
 
 ## How it works
 
@@ -82,4 +82,4 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - Many sources hold every login that waits: a limit at home (`claude_docs/code/roles/server.md`) and
   in the cloud: the console stays.
 - `NIXOS_NO_CHECK=1` skips the check, as every one of `system.preSwitchChecks`.
-- Not tested: real hardware, the mask on vsock, a client other than OpenSSH.
+- Not tested: real hardware, the mask on vsock, another client than OpenSSH.

@@ -119,7 +119,7 @@ func (look *Look) settled(ctx context.Context) (*history.Tips, error) {
 	if err != nil {
 		return nil, err
 	}
-	held, err := look.keys()
+	held, err := look.keys(ctx)
 	if err != nil {
 		return nil, err
 	}

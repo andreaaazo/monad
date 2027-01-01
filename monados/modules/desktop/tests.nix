@@ -35,6 +35,11 @@ in
     };
   };
 
+  testNeedsTheLoginOfThePerson = {
+    expr = evaluate { settings.monad.home.enable = lib.mkForce false; };
+    expectedError.msg = "monad.desktop starts with the login of the person, which monad.home sets: enable monad.home";
+  };
+
   testBuildsThePortalWithoutTheWallpapers = {
     expr =
       let

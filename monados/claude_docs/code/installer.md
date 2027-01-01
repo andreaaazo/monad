@@ -210,7 +210,7 @@ Under `claude_docs/code/installer/program/internal/`: `machine.md`, its facts;
 - Unit tests only: a small disk, a damaged stick.
 - `nixos-install` failing once the start is written: the screen says "is not installed".
 - Untested: a real machine. Black screen: "Options", "No modesetting".
-- Guests of VirtualBox, Hyper-V, Parallels build what it lacks, compiler first (dry run).
+- Workstations on VirtualBox, Hyper-V, Parallels build what it lacks, compiler first (dry run).
 - `nixos-install` hides an activation that fails (`nixos-enter.sh`).
 - No test holds "keep the log" before "say what comes next" (the user decided).
 - Ctrl+C at a passphrase kills cryptsetup before it turns the echo on again (trial).
