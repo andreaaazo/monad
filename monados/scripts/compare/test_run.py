@@ -40,6 +40,11 @@ else
   exit 1
 fi
 """
+SYNC = """\
+#!/usr/bin/env bash
+[[ $* == "--file-system -- ${WORK}/"* && -d ${3} ]] || exit 4
+echo sync >>"${WORK}/asked"
+"""
 
 
 def program(name: str) -> str:
@@ -56,6 +61,7 @@ class Pairs(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         self.work = Path(folder.name).resolve()
         self.write("store/bin/nix", NIX)
+        self.write("store/bin/sync", SYNC)
         (self.work / "store/bin/jq").symlink_to(program("jq"))
         (self.work / "tmp").mkdir()
         for name in ("frame.bash", "pinned.bash", "compare/run"):
@@ -132,7 +138,11 @@ class Pairs(unittest.TestCase):
                 self.assertEqual(status, 0, said)
                 self.assertEqual(
                     self.asked(),
-                    ["build old", "build new", *(f"run {it}" for it in order)],
+                    [
+                        *(f"build {it}" for it in order),
+                        "sync",
+                        *(f"run {it}" for it in order),
+                    ],
                 )
                 kept = self.kept(number)
                 self.assertEqual(
@@ -160,7 +170,7 @@ class Pairs(unittest.TestCase):
             "boot", same, same, "1", str(self.work / "1")
         )
         self.assertEqual(status, 0, said)
-        self.assertEqual(self.asked()[2:], ["run same", "run same"])
+        self.assertEqual(self.asked()[3:], ["run same", "run same"])
 
     def test_a_run_out_of_a_limit_is_measured_all_the_same(self) -> None:
         red, new = self.commit("red"), self.commit("new")

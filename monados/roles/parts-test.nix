@@ -6,13 +6,6 @@
 let
   roles = onEachRole (config: config.monad);
 
-  slices = lib.zipAttrs [
-    roles.cloud
-    roles.server
-  ];
-
-  whole = lib.filterAttrs (_: lib.any (slice: slice.enable or false)) slices;
-
   isOn =
     value:
     (builtins.tryEval (
@@ -22,15 +15,13 @@ let
       ]
     )).value;
 
-  switches = lib.filterAttrs (_: on: on != [ ]) (
-    lib.mapAttrs (
-      _: found:
-      lib.unique (
-        lib.concatMap (
-          slice: lib.filter (name: isOn slice.${name}) (lib.attrNames slice)
-        ) found
-      )
-    ) (removeAttrs slices (lib.attrNames whole))
+  slices = lib.attrNames (
+    lib.filterAttrs (_: lib.any (slice: lib.any isOn (lib.attrValues slice))) (
+      lib.zipAttrs [
+        roles.cloud
+        roles.server
+      ]
+    )
   );
 
   read =
@@ -57,46 +48,18 @@ let
       "vm-test"
     ];
 
-  filesOf = slice: lib.filesystem.listFilesRecursive (../modules + "/${slice}");
+  ofTheWorkstation = [
+    ../modules/folder/carry.nix
+    ../modules/folder/look.nix
+    ../modules/folder/meet.nix
+    ../modules/folder/stick.nix
+    ../modules/power/governor.nix
+    ../modules/power/pci.nix
+    ../modules/power/profiles.nix
+    ../modules/power/sata.nix
+  ];
 
-  besideIt =
-    file:
-    lib.concatMap
-      (
-        named:
-        let
-          path = dirOf file + "/${lib.last named}";
-        in
-        if !lib.pathExists path then
-          [ ]
-        else if lib.pathIsDirectory path then
-          lib.filesystem.listFilesRecursive path
-        else
-          [ path ]
-      )
-      (
-        lib.filter lib.isList (
-          lib.split "(^|[^.])[.]/([a-z0-9/._-]*[a-z0-9])" (lib.readFile file)
-        )
-      );
-
-  filesInPart = lib.mapAttrs (
-    slice: on:
-    map (node: node.key) (
-      lib.genericClosure {
-        startSet = map (key: { inherit key; }) (
-          lib.filter (
-            file:
-            read file && lib.any (name: lib.hasInfix ".${name}" (lib.readFile file)) on
-          ) (filesOf slice)
-        );
-        operator =
-          { key }: map (key: { inherit key; }) (lib.filter read (besideIt key));
-      }
-    )
-  ) switches;
-
-  files = lib.remove ../modules/disks/cards.nix (
+  files = lib.subtractLists ([ ../modules/disks/cards.nix ] ++ ofTheWorkstation) (
     lib.filter read (
       [
         ./base.nix
@@ -104,8 +67,9 @@ let
         ./host.nix
         ./server.nix
       ]
-      ++ lib.concatLists (lib.attrValues filesInPart)
-      ++ lib.concatMap filesOf (lib.attrNames whole)
+      ++ lib.concatMap (
+        slice: lib.filesystem.listFilesRecursive (../modules + "/${slice}")
+      ) slices
     )
   );
 
@@ -204,24 +168,29 @@ in
         "intel/"
         "mediatek"
       ];
-      "./modules/firmware/unused.nix" = [ "mellanox" ];
+      "./modules/firmware/unused.nix" = [
+        "mellanox"
+        "microcode-amd"
+        "prev.microcode-amd.override"
+      ];
       "./modules/memory/compression.nix" = [ "memorymax" ];
       "./modules/power/server.nix" = [ "amd_pstate" ];
     };
   };
 
-  testReadsTheFilesOfEachSliceThatAServerTurnsOnInPart = {
-    expr = lib.mapAttrs (
-      _: found: lib.naturalSort (map (lib.path.removePrefix ../modules) found)
-    ) filesInPart;
-    expected = {
-      folder = [
-        "./folder/door.nix"
-        "./folder/options.nix"
-        "./folder/server.nix"
-      ];
-      power = [ "./power/server.nix" ];
-    };
+  testReadsEachSliceThatAServerTurnsOnInPart = {
+    expr = lib.subtractLists slices [
+      "folder"
+      "power"
+    ];
+    expected = [ ];
+  };
+
+  testLeavesOutOnlyTheFilesOfAWorkstationThatNameAPart = {
+    expr = map (lib.path.removePrefix ../modules) (
+      lib.filter (file: named (lib.readFile file) == [ ]) ofTheWorkstation
+    );
+    expected = [ ];
   };
 
   testReadsEachKindOfCodeOfAServer = {

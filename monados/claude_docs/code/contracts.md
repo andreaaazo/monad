@@ -31,7 +31,7 @@ which depends on `lib` only.
   (`claude_docs/code/roles.md`; the user decided for the disks).
 - There is no `system`: the facter module of NixOS sets `nixpkgs.hostPlatform` with
   `mkDefault` from the report.
-- `name` has the form of `networking.hostName`, never empty: the error names the host's.
+- `name` has the form `installation.go` takes (a test, ADR 0268).
 - `name`, `facter` and `recipient` come from the folder, by `flake-modules/hosts.nix`, all
   `lib.types.uniq`, so a host file that sets them fails, even with the
   same value ("is defined multiple times", a test): `str` and `path` alone accept equal

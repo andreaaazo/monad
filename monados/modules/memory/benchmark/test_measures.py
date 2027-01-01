@@ -142,3 +142,26 @@ class ReferenceTest(unittest.TestCase):
                 )
             ],
         )
+
+
+def machine(wait: float | None) -> measures.Result:
+    return measures.Result(
+        kernel=10,
+        runs={measures.SHRINKS: measures.Program(written=None, wait=wait)},
+    )
+
+
+class MeasuresTest(unittest.TestCase):
+    def test_a_wait_is_kept_where_nixos_kills_the_program(self) -> None:
+        label = "Data that shrinks to a third, 99 reads of 100 under"
+        for nixos, monados, kept in (
+            (None, 97, {"monados": [97]}),
+            (289, 102, {"NixOS default": [289], "monados": [102]}),
+            (289, None, {"NixOS default": [289]}),
+        ):
+            with self.subTest(kept=kept):
+                found = measures.measures_of(machine(nixos), machine(monados))
+                self.assertEqual(found[label].samples, kept)
+        self.assertNotIn(
+            label, measures.measures_of(machine(None), machine(None))
+        )

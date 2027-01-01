@@ -15,9 +15,7 @@ in
     type = lib.types.submodule {
       options = {
         name = lib.mkOption {
-          type = lib.types.uniq (
-            lib.types.strMatching "[[:alnum:]]([[:alnum:]_-]{0,61}[[:alnum:]])?"
-          );
+          type = lib.types.uniq (lib.types.strMatching "[a-z]([a-z0-9-]{0,61}[a-z0-9])?");
           description = "Host name: the name of its folder.";
         };
         stateVersion = lib.mkOption {

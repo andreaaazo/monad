@@ -67,22 +67,44 @@ in
 
   testRefusesANameWithASpace = refused "name" "a b";
 
+  testRefusesANameThatStartsWithAHyphen = refused "name" "-a";
+
   testRefusesANameThatEndsWithAHyphen = refused "name" "a-";
+
+  testRefusesANameWithADot = refused "name" "a.b";
+
+  testRefusesANameWithACapital = refused "name" "Vader";
 
   testRefusesANameOfSixtyFourLetters = refused "name" (
     lib.strings.replicate 64 "a"
   );
 
-  testTakesANameOfSixtyThreeLettersAHyphenAndAnUnderscore =
+  testTakesTheShortestNameAndTheLongest =
     let
-      name = "A-1_${lib.strings.replicate 59 "a"}";
+      names = [
+        "a"
+        "r2-${lib.strings.replicate 60 "a"}"
+      ];
     in
     {
-      expr =
+      expr = map (
+        name:
         (machine { settings.monad.host.name = lib.mkForce name; })
-        .config.networking.hostName;
-      expected = name;
+        .config.networking.hostName
+      ) names;
+      expected = names;
     };
+
+  testTakesTheNamesThatTheInstallerTakes = {
+    expr =
+      let
+        inherit ((machine { }).options.monad.host.type.getSubOptions [ ]) name;
+      in
+      lib.hasInfix "`^${name.type.nestedTypes.elemType.functor.payload.pattern}$`" (
+        lib.readFile ../../installer/program/internal/installation/installation.go
+      );
+    expected = true;
+  };
 
   testNeedsEveryHostToSayItsKey = {
     expr =
