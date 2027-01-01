@@ -49,7 +49,7 @@ Seconds at worst once the clock runs, by some 1000 attacks in `clknetsim`, chron
 | --- | --- | --- | --- |
 | Fewer | 1 | the trials | no network were hostile |
 | `maxdelay 0.5` | 2 | a satellite is refused | no PC were on one |
-| `makestep 1 3` at home | 1 | 126 s at a start become 33, but only for a clock that starts right | that were enough: an open point |
+| `makestep 1 3` at home | 2 | a start half a second off: 105 s at worst, not 117, for 6 s of a wrong clock | it lowered the worst |
 
 ## Risks
 
@@ -58,7 +58,7 @@ Seconds at worst once the clock runs, by some 1000 attacks in `clknetsim`, chron
 | On a slower network a lost clock no longer mends, and no name resolves | the time by hand, once | the simulator; `time.md` |
 | A PC does not say it | `timedatectl` does | read |
 | A machine past 500 ppm stays off: 0.5 s at 1000, 10 at 10000 | chrony warns in the journal | the simulator; read |
-| At a start 126 s is the worst found, not 7 (453 before) | none: an open point | the simulator |
+| At a start the worst is 126 s, not 7 (453 before) | an open point | the simulator |
 | A worse attack | none: a search is no bound | none |
 
 ## Confirmation
