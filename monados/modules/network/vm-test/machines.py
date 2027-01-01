@@ -99,13 +99,27 @@ def expect_a_site_to_see(
 def expect_the_wifi_to_hide(server: QemuMachine) -> None:
     server.succeed(
         f"echo 0 >{KERNEL}/default/use_tempaddr",
-        "modprobe mac80211_hwsim radios=1",
+        "modprobe mac80211_hwsim radios=2",
     )
     server.wait_until_succeeds(
-        f"grep --line-regexp 2 {KERNEL}/wlan*/use_tempaddr"
-        f" && grep --line-regexp 3 {KERNEL}/wlan*/addr_gen_mode",
+        f"test $(grep --line-regexp 2 {KERNEL}/wlan*/use_tempaddr | wc --lines)"
+        " -eq 2",
         timeout=WAIT,
     )
+    shown = server.succeed("basename --multiple /sys/class/net/wlan*")
+    near, station = shown.split()
+    server.succeed(
+        f"iwctl device {near} set-property Mode ap",
+        f"iwctl ap {near} start cafe correct-horse",
+    )
+    server.wait_until_succeeds(
+        f"iwctl station {station} scan; sleep 2; iwctl --passphrase"
+        f" correct-horse station {station} connect cafe",
+        timeout=WAIT,
+    )
+    held = f"ip -6 -oneline address show dev {station} scope link"
+    server.wait_until_succeeds(f"{held} | grep fe80", timeout=WAIT)
+    server.fail(f"{held} | grep --invert-match stable-privacy")
 
 
 def main(

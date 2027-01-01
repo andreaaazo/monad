@@ -274,7 +274,10 @@ in
   testShowsSitesAnAddressThatDiesOnAWorkstationAlone = {
     expr = onEachRole (
       config:
-      lib.mapAttrs (_: network: network.networkConfig) config.systemd.network.networks
+      lib.mapAttrs (
+        _: network:
+        network.networkConfig // { Token = network.ipv6AcceptRAConfig.Token or null; }
+      ) config.systemd.network.networks
     );
     expected =
       let
@@ -282,10 +285,12 @@ in
           "99-ethernet-default-dhcp" = {
             DHCP = "yes";
             IPv6PrivacyExtensions = false;
+            Token = "prefixstable";
           };
           "99-wireless-client-dhcp" = {
             DHCP = "yes";
             IPv6PrivacyExtensions = "kernel";
+            Token = null;
           };
         };
       in
@@ -296,11 +301,13 @@ in
           "99-ethernet-default-dhcp" = {
             DHCP = "yes";
             IPv6PrivacyExtensions = true;
+            Token = "prefixstable";
           };
           "99-wireless-client-dhcp" = {
             DHCP = "yes";
             IPv6LinkLocalAddressGenerationMode = "random";
             IPv6PrivacyExtensions = true;
+            Token = "prefixstable";
           };
         };
       };
