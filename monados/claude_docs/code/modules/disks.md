@@ -43,17 +43,17 @@ What the layouts share, and the one of a workstation. Its parts:
 | File | What it holds |
 | --- | --- |
 | `options.nix` | the schema: the disks, `hibernation`, `battery`, the type of a disk, and `reservedSize`, which the layout computes and the installer reads |
-| `layout.nix` | `disko.devices`, and the assertions on the RAM and that the persistence slice is on |
+| `workstation.nix`, `places.nix` | the layout of a workstation; where any layout mounts its data and ESPs |
 | `report.nix` | `aes` and `memoryBytes`, from the facter report |
 | `keys.nix` | where the keys of the data are |
 | `legs.nix` | a server's disks, their partitions and legs, and the names of its units |
 | `shared.nix` | what the layouts share; as the three above and `system.nix`, values, not modules |
-| `virtual.nix` | the layout of the cloud: `claude_docs/code/roles/cloud.md` |
+| `virtual.nix` | `claude_docs/code/roles/cloud.md` |
 | `readable.nix`, `readable-test.nix` | `disks/unread.md` |
 | `answers.nix` | `disks/mute.md` |
 | `script.nix` | `disks/format.md` |
 | `cancel.nix`, `cancel-test.nix` | a scrub's end, in Bash: nixpkgs' brings Python, 138 MiB |
-| `server.nix` | `disks/server.md`: the layout of `monad.disks.server` |
+| `server.nix` | `disks/server.md` |
 | `layout-file.nix` | `layout.json`, what `monad-disks` reads of that layout, each key held to it by `layout_test.go`, and the program itself |
 | `upkeep.nix` | the monthly scrubs, checks and tries, disks added again at a start, the read of those in use, a cut replace, the check before an update |
 | `start.nix`, `arrays.nix` | `disks/server.md`: how it opens: its initrd, `mdadm.conf`, crypttab, the units that unlock |
@@ -166,7 +166,7 @@ What the layouts share, and the one of a workstation. Its parts:
 
 ## Benchmark
 
-- `task bench:disks`, 30 minutes, formats each disk by `layout.nix`, without
+- `task bench:disks`, 30 minutes, formats each disk by `workstation.nix`, without
   `enrollRecovery`. It measures:
   - space, writes and reads of the programs: `compress=zstd:1`;
   - game: no compression on `@gaming`;
