@@ -78,6 +78,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   Names in `.local`, as printers, do not resolve.
 - Time: chrony, by two operators of four that prove who they are: `claude_docs/code/modules/network/time.md`.
 - Firewall: nftables, no port but those of `ssh` and `folder`; `ping` gets an answer; no ICMP redirect passes (ADR 0224).
+- nixpkgs tries the rules of each machine as it is built, on a Linux in user space (LKL): 0.1 s, 53 MiB on the ISO, 17 in its
+  image. Rejected: the rules carried already checked in its place, as a host that opens a port of its own could then be
+  neither installed nor repaired offline.
 - TCP: `bbr`, and 16 MiB as the maximum of `tcp_wmem`, 4 by default; both act only on
   what the machine sends.
 
