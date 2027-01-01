@@ -17,7 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `limits.nix` | how many connections still logging in one source may hold, and what a source is |
 | `key.nix`, `key-test.nix` | the check and what it says; its test |
 | `tests.nix` | unit tests: what the types and the assertions refuse, and every value |
-| `vm-test/` | a server and a machine that plays every client; also what only a whole server shows of `network`, `awake`, `journal` |
+| `vm-test/` | a server and a machine that plays every client; also what only a whole server shows of `network`, `awake`, `journal`, `users` |
 
 ## How it works
 

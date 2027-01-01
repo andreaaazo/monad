@@ -7,6 +7,8 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from typed import written
+
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
@@ -14,7 +16,10 @@ if TYPE_CHECKING:
 
 WAIT = dt.timedelta(seconds=60)
 HOST_KEY = "/persist/keys/ssh_host_ed25519_key"
+PASSWORDS = "/persist/passwords"
 TYPED = "trial"
+NEXT = "renewed"
+MISTYPED = "renewde"
 QUIET = (
     "-F none -o BatchMode=yes -o ConnectTimeout=3 -o IdentitiesOnly=yes"
     " -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null"
@@ -163,9 +168,13 @@ def ssh(
     return "".join(printed_by_ssh(other, source, account, command, key)[-1:])
 
 
-def install(server: QemuMachine, person: str) -> str:
+def start(server: QemuMachine) -> None:
     server.start()
     server.wait_for_unit("multi-user.target", timeout=WAIT)
+
+
+def install(server: QemuMachine, person: str) -> str:
+    start(server)
     server.wait_until_succeeds("systemctl is-failed sshd.service", timeout=WAIT)
     server.succeed(f"test ! -e {HOST_KEY}")
     server.succeed(
@@ -227,6 +236,117 @@ def expect_on_the_screen(
     server.succeed("ip link delete dummy0")
     cards = [f"network-eth{card}.issue" for card in range(4)]
     expect("written for the screen", written, ["identity.issue", *cards])
+
+
+def type_at(server: QemuMachine, screen: str, *lines: tuple[str, str]) -> None:
+    for line, then in lines:
+        server.send_chars(f"{line}\n")
+        server.wait_until_tty_matches(screen, rf"{then}\s*\Z", timeout=WAIT)
+
+
+def log_in(
+    server: QemuMachine, screen: str, person: str, password: str
+) -> None:
+    server.send_key(f"alt-f{screen}")
+    server.wait_until_tty_matches(screen, r"login:\s*\Z", timeout=WAIT)
+    type_at(server, screen, (person, "Password:"), (password, r"\$"))
+
+
+@dataclass(frozen=True)
+class NewPassword:
+    server: QemuMachine
+    clients: Clients
+    commands: Sequence[str]
+
+    @property
+    def kept(self) -> str:
+        return f"{PASSWORDS}/{self.clients.person}"
+
+    def begin(self, old: str, new: str) -> None:
+        become, enter, *_ = self.commands
+        self.server.succeed("dmesg --console-off")
+        log_in(self.server, "1", self.clients.person, old)
+        type_at(
+            self.server,
+            "1",
+            (become, "Password:"),
+            (old, "~]#"),
+            (enter, "passwords]#"),
+        )
+        self.write(new)
+
+    def write(self, new: str) -> None:
+        type_at(self.server, "1", (self.commands[2], "Password:"), (new, "#"))
+
+    def repeat(self, new: str, said: str) -> None:
+        then = rf"{said}\s+\S+#"
+        type_at(self.server, "1", (self.commands[3], "Password:"), (new, then))
+
+    def cut(self) -> None:
+        self.server.crash()
+        start(self.server)
+
+    def expect_taken(self, when: str, password: str) -> None:
+        account = f"{self.clients.person}@{addresses_of(self.server)[0]}"
+        sudo = 'echo {} | sudo --stdin --prompt="" id --user'
+        near = self.clients.near[0]
+        taken = [
+            word
+            for word in (TYPED, NEXT, MISTYPED)
+            if ssh(self.clients.machine, near, account, sudo.format(word))
+            == "0"
+        ]
+        expect(f"the password {when}", taken, [password])
+
+
+def expect_a_cut_to_leave_a_password(new: NewPassword) -> None:
+    new.begin(TYPED, NEXT)
+    new.server.succeed(f"sync && test -s {PASSWORDS}/.new")
+    new.cut()
+    new.expect_taken("cut before it is written", TYPED)
+
+    new.begin(TYPED, NEXT)
+    before = new.server.succeed(f"cat {new.kept}")
+    new.repeat(MISTYPED, "Password:")
+    new.server.succeed(f": >{PASSWORDS}/.new")
+    new.repeat(NEXT, "Password:")
+    after = new.server.succeed(f"cat {new.kept}")
+    expect("after another word, then none", after, before)
+    new.write(NEXT)
+    new.repeat(NEXT, "written")
+    new.cut()
+    new.expect_taken("cut once it is written", NEXT)
+
+
+def expect_a_new_password(new: NewPassword) -> None:
+    server, person = new.server, new.clients.person
+    *_, use, sudo = new.commands
+    new.begin(NEXT, TYPED)
+    new.repeat(TYPED, "written")
+    new.expect_taken("before the machine uses it", NEXT)
+    server.send_chars(f"{use}\n")
+    server.wait_until_succeeds(
+        f"grep -qFf {new.kept} /etc/shadow", timeout=WAIT
+    )
+    server.wait_for_unit("userborn.service", timeout=WAIT)
+    log_in(server, "2", person, TYPED)
+    type_at(server, "2", (sudo, "Password:"), (TYPED, r"\$"))
+    new.expect_taken("at the end", TYPED)
+    left = server.succeed(f"find {PASSWORDS} -type f -printf '%p %m %u\\n'")
+    expect("what is left", left, f"{new.kept} 600 root\n")
+    type_at(server, "2", ("exit", "login:"))
+    server.send_key("alt-f1")
+    type_at(server, "1", ("exit", r"\$"), ("exit", "login:"))
+
+
+def change_the_password(
+    server: QemuMachine, clients: Clients, readme: str
+) -> None:
+    section = "When Somebody Saw a Password or a Passphrase"
+    commands = written(readme, section, {"<person>": clients.person})
+    new = NewPassword(server, clients, commands[:6])
+    expect_a_cut_to_leave_a_password(new)
+    expect_a_new_password(new)
 
 
 def addresses_of(server: QemuMachine, card: str = "eth1") -> tuple[str, str]:
@@ -582,7 +702,7 @@ def expect_a_journal_of_90_days(server: QemuMachine, person: str) -> None:
     server.succeed(f"{read} a-week-later")
 
 
-def main(server: QemuMachine, clients: Clients) -> None:
+def main(server: QemuMachine, clients: Clients, readme: str) -> None:
     other = clients.machine
     other.start()
     identity = install(server, clients.person)
@@ -590,6 +710,8 @@ def main(server: QemuMachine, clients: Clients) -> None:
     here = addresses_of(server)
     expect_the_same_machine(server, other, here[0], identity)
     expect_on_the_screen(server, here, identity)
+    change_the_password(server, clients, readme)
+    here = addresses_of(server)
 
     expect_only_the_cables(server, clients, here)
     expect_nothing_back_to_a_liar(server, clients)
