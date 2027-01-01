@@ -155,6 +155,15 @@ TERMINAL = {
         "256",
     ),
 }
+STILL = {
+    "cursor-that-blinks-after-a-change-of-console": (
+        (
+            f"{ROOT} sh -c 'chvt 2;"
+            " cat /sys/class/graphics/fbcon/cursor_blink; chvt 1'"
+        ),
+        "0",
+    ),
+}
 LIGHT = {
     "left-out": (
         (
@@ -791,7 +800,7 @@ def main(
     }
     always = PROTECTED | RUNNING | home | open_ports(host.ports)
     if host.key:
-        always |= SERVICES | TERMINAL | LIGHT | HEALTH
+        always |= SERVICES | TERMINAL | STILL | LIGHT | HEALTH
     if host.starts:
         always |= DISKS | {
             "start-partitions-not-mounted": (
