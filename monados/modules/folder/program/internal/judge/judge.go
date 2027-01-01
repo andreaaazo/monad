@@ -195,7 +195,7 @@ func (judge *Judge) reads(ctx context.Context, folder string) error {
 		return err
 	}
 	for _, file := range slices.Sorted(maps.Keys(said.Unread)) {
-		return explain(file, said.Unread[file])
+		return Unread(file, said.Unread[file])
 	}
 
 	return nil
@@ -204,6 +204,15 @@ func (judge *Judge) reads(ctx context.Context, folder string) error {
 // IsLater says whether an error is no word on the folder, so that it is asked again. A flake.nix
 // may say the same by itself: then it is not taken, and stops nothing else.
 func IsLater(err error) bool { return errors.Is(err, ErrFetch) || errors.Is(err, ErrLater) }
+
+// Unread is a file of data that does not read by itself, and why.
+func Unread(file string, err error) error {
+	if errors.Is(err, data.ErrForm) {
+		return Wrong(file, err.Error())
+	}
+
+	return explain(file, err)
+}
 
 // Wrong is a machine, or the folder, that does not evaluate, and why.
 func Wrong(what, why string) error {

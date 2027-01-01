@@ -32,6 +32,7 @@ const (
 	ofStick = `{"opens":"age1pq1stick","version":1}`
 	workers = `{"role":{"workstation":{}},"user":"alice"}`
 	served  = `{"role":{"server":{}},"user":"alice"}`
+	ofGhost = `{"role":{"server":{}},"user":"ghost"}`
 
 	shown = "\nlap goes out of your folder, on every machine: a machine that writes the folder. " +
 		"With it go:\n  devices/lap.json\n  hosts/lap\n"
@@ -82,11 +83,17 @@ const asNix = `case "$*" in
 		[ -z "$one" ] || [ ".${name#?}" = "$one\"" ] || continue
 		! grep -q UNREAD "$file" || [ ! -e PLAN.strict ] ||
 			{ echo "error: ${file#"$folder"/} is no data" >&2; exit 1; }
-		[ -z "$one" ] || { cat "$file"; exit; }
-		said="$said$name:$(cat "$file"),"
+		! grep -q SAYS "$file" || [ ! -e PLAN.says ] ||
+			{ printf 'error: old\n\nlap is out.\nNow type: nh os switch\n' >&2; exit 1; }
+		[ ! -e PLAN.strict ] || says=$(sed 's/.*TURNS //' "$file")
+		[ -e PLAN.strict ] || says=$(sed 's/ TURNS .*//' "$file")
+		[ -z "$one" ] || { echo "$says"; exit; }
+		said="$said$name:$says,"
 	done
 	echo "${said%,}}" ;;
-*attrNames*) echo '["desk"]' ;;
+*attrNames*)
+	[ ! -e PLAN.away ] || { echo 'error: unable to download' >&2; exit 1; }
+	echo '["desk"]' ;;
 *lib.secrets.plan) [ ! -e PLAN.slow ] || sleep 1; cat PLAN ;;
 run*) mv PLAN.next PLAN; [ ! -e PLAN.sealed ] || cp PLAN.sealed TREE/SECRET ;;
 *'flake update'*)
@@ -871,8 +878,8 @@ func departs(t *testing.T, files map[string]string) *departure {
 			"cp -R " + one.given.tree() + " " + leaves.plan + ".installed; " +
 			"[ ! -e " + leaves.plan + ".left ] || exit 1; exit ;; esac\n" +
 			"while [ \"${1#--}\" != \"$1\" ]; do shift; done\nexec \"$@\"",
-		"nix-instantiate": "for last; do :; done\necho \"writes $(cat \"$last\")\" >>" + one.log +
-			"\ncat \"$last\"",
+		"nix-instantiate": "value=$(cat)\necho \"writes $value\" >>" + one.log +
+			"\nprintf '%s' \"$value\"",
 		nix: strings.NewReplacer("PLAN", leaves.plan, "TREE", one.given.tree(), "SECRET", secret,
 			"KEPT", one.given.Kept).Replace(asNix),
 	} {

@@ -38,6 +38,11 @@ const (
 		"the " +
 		"newest does not come: "
 	goesBack = ". A machine that has a newer one goes back to that, until you update it.\n"
+
+	makesNone = "without lap nothing can be made of your folder"
+	cannotGo  = "\nIt cannot just go: " + makesNone + ". Who has lap may have done that.\n"
+	neededBy  = "Nix says of it: \"desk does not evaluate: error: lap is needed\""
+	ghost     = "people/ghost/person.nix"
 )
 
 // TestEachRoadOutOfAPutOut is every way through the command after a theft. Whatever the owner
@@ -66,7 +71,8 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 		holds, lacks []string
 		says         []string
 		offline      bool
-		// Strict says that one of the files reads no more, once this machine has it.
+		// Strict says that one of the files reads no more, or says what it TURNS to, once this
+		// machine has it.
 		strict bool
 		opened bool
 		// Stays says that its key is there by another name: short of a yes nobody took it out.
@@ -268,10 +274,8 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 			types: "yes\n" + ages + "1\nyes\n" + key + "yes\n",
 			lacks: []string{"WITHLAP"},
 			says: []string{
-				yesNow + "\nIt cannot just go: without lap nothing can be made of your folder: " +
-					"desk does not evaluate: error: lap is needed.\nWho has lap may have written " +
-					"that.\n" + day +
-					"\nlap is out.\n",
+				yesNow + cannotGo +
+					neededBy + "\n" + day + "\nlap is out.\n",
 				"   1  flake.nix: whose code your machines run\n",
 				"\nNothing can be made of it so: desk does not evaluate: error: lap is needed\n",
 			},
@@ -279,9 +283,8 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 		"a flake.nix that needs it, never": {
 			files: map[string]string{"flake.nix": "WITHLAP\n"}, types: "yes\nnever\n",
 			stays: true,
-			ends: "without lap nothing can be made of your folder: desk does not evaluate: " +
-				"error: lap is needed. Nothing is changed. Mend it in FOLDER, then type again: " +
-				"sudo monad-folder put-out lap",
+			ends: makesNone + ". Nothing is changed. Mend it in FOLDER, then type again: sudo " +
+				"monad-folder put-out lap\n" + neededBy,
 		},
 		"a flake.nix that needs it, no day": {
 			files: map[string]string{"flake.nix": "WITHLAP\n"}, types: "yes\n", stays: true,
@@ -306,13 +309,41 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 				"\nNothing can be made of it so: nobody would enter vader any more\n",
 			},
 		},
+		"a server of somebody else": {
+			files: map[string]string{
+				ghost: `{"sshKeys":{"lap":"ssh ghostG"}}`, "hosts/zed/host.nix": ofGhost,
+			},
+			types: "yes\n" + ages + "2, 3, 4\nyes\n" + key + "yes\n", lock: newest, opened: true,
+			lacks: []string{"ghost"},
+		},
+		"a key that is a number": {
+			files: map[string]string{ghost: `{"a":1} TURNS {"sshKeys":{"a":5}}`}, strict: true,
+			types: "yes\n" + ages + "3\nyes\n" + key + "yes\n", lacks: []string{`"a":5`},
+			lock: newest, opened: true,
+			says: []string{
+				"\nNix says of it: \"" + ghost + " does not evaluate: it is no data of a " +
+					"machine or of a person: json: cannot unmarshal number",
+			},
+		},
+		"a person that is a list": {
+			files: map[string]string{ghost: `{"a":1} TURNS ["thief"]`}, strict: true,
+			types: "yes\n" + ages + "1, 3\nyes\n" + key + "yes\n", lacks: []string{`["thief"]`},
+			lock: newest, opened: true,
+		},
+		"a user that is a number": {
+			files: map[string]string{
+				"hosts/zed/host.nix": served + ` TURNS {"role":{"server":{}},"user":5}`,
+			},
+			types: "yes\n" + ages + "3\nyes\n" + key + "yes\n", lock: newest, opened: true,
+			strict: true, lacks: []string{`"user":5`},
+		},
 		"a person that does not read": {
 			files: map[string]string{alice: `{"sshKeys":{"lap":"ssh lapA"},"a":"UNREAD"}`},
 			types: "yes\n" + ages + "2\nyes\n" + key + "yes\n", lock: newest, opened: true,
 			strict: true, lacks: []string{"UNREAD", "lapA"}, holds: []string{"secondB"},
 			says: []string{
-				"\nIt cannot just go: without lap nothing can be made of your folder: " + alice +
-					" does not evaluate: error: " + alice + " is no data.\n",
+				cannotGo + "Nix says of it: \"" + alice + " does not evaluate: error: " + alice +
+					" is no data\"\n",
 				"\nNothing can be made of it so: " + alice + " does not evaluate: ",
 			},
 		},
@@ -771,6 +802,68 @@ func TestNamesWhoHoldsItsKeyWithNoDay(t *testing.T) {
 			"of lap: devices/phone.json. If one is none of yours, type no, then put it out as "+
 			"well.\n") {
 		t.Fatalf("it says %s: %v", printed, err)
+	}
+}
+
+// TestTheWordsOfAThiefAreAQuote is a file that does not read for a reason which looks like a
+// word of this command.
+//
+//nolint:paralleltest // It sets PATH.
+func TestTheWordsOfAThiefAreAQuote(t *testing.T) {
+	one := theft(t, nil, map[string]string{ghost: `{"a":"SAYS"}`})
+	trial.Fill(t, filepath.Dir(one.plan), map[string]string{"plan.says": ""})
+	printed, err := one.puts("lap", "yes\nnever\n")
+	words := "Nix says of it: \"" + ghost + " does not evaluate: error: old lap is out. Now " +
+		"type: nh os switch\""
+	if err == nil || !strings.HasSuffix(err.Error(), "\n"+words) ||
+		!strings.Contains(printed, "\n"+words+"\n"+day) {
+		t.Fatalf("it says %s: %v", printed, err)
+	}
+}
+
+// TestWhatNixCannotSayIsNobodysFault is a PC that was sold, on a machine with no network.
+//
+//nolint:paralleltest // It sets PATH.
+func TestWhatNixCannotSayIsNobodysFault(t *testing.T) {
+	one := departs(t, nil)
+	trial.Fill(t, filepath.Dir(one.plan), map[string]string{"plan.away": ""})
+	_, err := one.puts("lap", "yes\nnever\n")
+	want := makesNone + ". Nothing is changed. Once Nix can say what the folder makes, then type " +
+		"again: sudo monad-folder put-out lap\nNix says of it: \"the folder cannot be judged " +
+		"without a network\""
+	if err == nil || err.Error() != want || one.desk.Read(came) == "" {
+		t.Fatalf("it says %v", err)
+	}
+}
+
+// TestSaysWhoStillHasItIn is another PC, which takes no folder of which nothing can be made:
+// until the owner says yes to one it knows nothing of the put-out, also once they typed it
+// again.
+//
+//nolint:paralleltest // It sets PATH.
+func TestSaysWhoStillHasItIn(t *testing.T) {
+	file, err := (&device.Device{Meets: meets, Person: "alice", Signs: trial.New(t).Key}).Content()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const still = "Until you say yes to a folder here, sofa keeps lap in, and takes what it " +
+		"writes: type no nh os switch there"
+	one := theft(t, map[string]string{"devices/sofa.json": string(file)},
+		map[string]string{"flake.nix": "WITHLAP\n"})
+	printed, err := one.puts("lap", "yes\n2026-12-30\nno\n")
+	ends := strings.Replace(stays, "Once the", still+". Once the", 1)
+	if err == nil || err.Error() != ends ||
+		!strings.Contains(printed, "\nlap is out here. "+still+".\n") {
+		t.Errorf("at first it says %s: %v", printed, err)
+	}
+	for _, types := range []string{"never\nyes\n", "never\nno\n", "2026-12-30\nno\n"} {
+		if _, err = one.puts("lap", types); err == nil || !strings.Contains(err.Error(), still) {
+			t.Errorf("typed again, with %q it says %v", types, err)
+		}
+	}
+	if printed, err = one.puts("lap", "2026-12-30\n1\nyes\nyes\n"); err != nil ||
+		strings.Contains(printed, still) {
+		t.Errorf("with a folder that stands it says %s: %v", printed, err)
 	}
 }
 

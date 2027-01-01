@@ -197,7 +197,7 @@ func TestOnceItWasOfSomeoneElseADeviceGoesAnyway(t *testing.T) {
 			does(desk.stand)
 			_, err := desk.one.PutsOut(t.Context(), parts(loss(), false))
 			stays, isStay := errors.AsType[*look.StayError](err)
-			if !isStay || !stays.IsWrong || stays.Why != want || !desk.is(lost) {
+			if !isStay || stays.IsWrong == stays.IsLater || stays.Why != want || !desk.is(lost) {
 				t.Errorf("wanted %q, it says %v", want, err)
 			}
 			_, err = desk.one.PutsOut(t.Context(), parts(loss(), true))

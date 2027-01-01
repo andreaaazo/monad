@@ -152,8 +152,8 @@ func (one *exit) stays(err error) error {
 		return err
 	}
 
-	return stop("your key stays closed, and no server is updated. Once the folder is as you want ",
-		"it, type again: sudo monad-folder put-out ", notice.Typed(one.name))
+	return stop("your key stays closed, and no server is updated. ", one.stillThen(), "Once the ",
+		"folder is as you want it, type again: sudo monad-folder put-out ", notice.Typed(one.name))
 }
 
 // broken is a yes to a tree of which nothing can be made, or nothing for one that is whole.
@@ -169,7 +169,8 @@ func (one *exit) broken() error {
 	}
 
 	return stop("nothing can be made of it: ", one.seen.Wrong, ". Your key stays closed, and no ",
-		"server is updated. Mend it in ", one.given.Folder, again, notice.Typed(one.name))
+		"server is updated. ", one.stillThen(), "Mend it in ", one.given.Folder, again,
+		notice.Typed(one.name))
 }
 
 // keyless is a lock that nobody can trust, and no other one.
@@ -177,8 +178,8 @@ func (one *exit) keyless() error {
 	return stop("flake.lock says whose code your machines run, and who had ", one.name,
 		" may have written it. This machine knows none of before ", one.since,
 		", and the newest monadOS does not come: ", one.seen.Renewed.Late,
-		". Your key stays closed, and no server is updated. Once that is mended, type again: ",
-		"sudo monad-folder put-out ", notice.Typed(one.name))
+		". Your key stays closed, and no server is updated. ", one.stillThen(), "Once that is ",
+		"mended, type again: sudo monad-folder put-out ", notice.Typed(one.name))
 }
 
 // same is what the owner reads of a tree with nothing to look at.
@@ -411,7 +412,7 @@ func decides(file string) string {
 		return opensThem
 	case strings.HasSuffix(file, sealed):
 		return holdsThem
-	case strings.HasPrefix(file, device.Folder), isPerson && strings.HasSuffix(file, person):
+	case strings.HasPrefix(file, device.Folder), isPerson && strings.HasSuffix(file, ".nix"):
 		return comesIn
 	default:
 		return isBuilt

@@ -23,22 +23,28 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
 )
 
 const (
 	each        = "f"
+	hosts       = "hosts/"
 	evaluates   = "--eval"
 	expression  = "--expr"
 	instantiate = "nix-instantiate"
 	inJSON      = "--json"
-	named       = "--argstr"
 	ours        = 0o600
 	strictly    = "--strict"
 )
 
 var (
+	// ErrForm says that a file reads, and is not what its place says.
+	ErrForm = errors.New("it is no data of a machine or of a person")
+	// ErrSlow says that Nix did not end in time.
+	ErrSlow = errors.New("Nix did not end with it in time")
+
 	//go:embed read.nix
 	reads string
 	//go:embed write.nix
@@ -53,6 +59,9 @@ type Nix struct {
 	Lib string
 	// Name is the program, or none for the one that is found.
 	Name string
+	// Wait is how long it may read all the files of a folder, then again as long for each by
+	// itself once one of them does not read, or none for as long as it takes.
+	Wait time.Duration
 }
 
 // Owner is whose key opens a file of secrets.
@@ -66,14 +75,6 @@ type Change struct {
 	Owner Owner `json:"owner"`
 	// Remove is each key that still opens it and is of no reader.
 	Remove []string `json:"remove"`
-}
-
-// Said is what the files of data of a folder say, by their places.
-type Said struct {
-	// Says is in JSON, of a machine only who it is for.
-	Says map[string]json.RawMessage
-	// Unread is why the others do not read.
-	Unread map[string]error
 }
 
 // Read is what the files of data of a folder say. Nix reads that folder and nothing else, as it
@@ -111,57 +112,69 @@ func (nix *Nix) Read(ctx context.Context, folder string) (said *Said, err error)
 func (nix *Nix) Unread(ctx context.Context, folder string) (map[string]*Change, error) {
 	unread := make(map[string]*Change)
 	if err := nix.says(ctx, "path:"+folder+"#lib.secrets.plan", &unread); err != nil {
-		return nil, Spoken(err)
+		return nil, spoken(err)
 	}
 
 	return unread, nil
 }
 
-// Write is the file of data that says a value.
-func (nix *Nix) Write(ctx context.Context, value any) (written []byte, err error) {
+// Write is the file of data that says a value. Nix reads the value as its input: a word of a
+// command holds no long one.
+func (nix *Nix) Write(ctx context.Context, value any) ([]byte, error) {
 	content, err := json.Marshal(value)
 	if err != nil {
 		return nil, fmt.Errorf("no file says it: %w", err)
 	}
-	beside, err := os.MkdirTemp("", "writes-")
+	written, err := nix.runs(instantiate).Output(ctx, content, evaluates, strictly, "--raw",
+		expression, writes, "--argstr", "lib", nix.Lib, "--arg-from-stdin", "value")
 	if err != nil {
-		return nil, err
-	}
-	defer func() { err = errors.Join(err, os.RemoveAll(beside)) }()
-
-	file := filepath.Join(beside, "value.json")
-	err = os.WriteFile(file, content, ours)
-	if err != nil {
-		return nil, err
-	}
-	written, err = nix.runs(instantiate).Output(ctx, nil, evaluates, strictly, "--raw",
-		expression, writes, named, "lib", nix.Lib, named, "value", file)
-	if err != nil {
-		return nil, Spoken(err)
+		return nil, spoken(err)
 	}
 
 	return written, nil
 }
 
+// one asks what a single file says.
+func (nix *Nix) one(
+	ctx context.Context,
+	output, name string,
+	all map[string]json.RawMessage,
+) error {
+	const some = 4
+
+	var says json.RawMessage
+	err := nix.soon(ctx, nix.Wait/some, output+"."+name, &says)
+	all[name] = says
+
+	return err
+}
+
 // reads is what each of these files says by its name in an output. Only when one of them does
-// not read they are asked one by one: which one it is, Nix says in many ways.
+// not read they are asked one by one: which one it is, Nix says in many ways, or never.
 func (nix *Nix) reads(
 	ctx context.Context,
 	output string,
 	places map[string]string,
 ) (*Said, error) {
-	said := &Said{Says: make(map[string]json.RawMessage), Unread: make(map[string]error)}
+	said := &Said{
+		Hosts: make(map[string]*Host), People: make(map[string]*Person),
+		Unread: make(map[string]error),
+	}
 	all := make(map[string]json.RawMessage)
-	isWhole := nix.says(ctx, output, &all) == nil
+	asks := func(string) error { return nil }
+	if nix.soon(ctx, nix.Wait, output, &all) != nil {
+		apart, end := nix.within(ctx, nix.Wait)
+		defer end()
+
+		asks = func(name string) error { return nix.one(apart, output, name, all) }
+	}
 	for name, file := range places {
-		one, err := all[name], error(nil)
-		if !isWhole {
-			err = nix.says(ctx, output+"."+name, &one)
+		err := asks(name)
+		if err == nil {
+			err = said.takes(file, all[name])
 		}
 		if err != nil {
 			said.Unread[file] = err
-		} else {
-			said.Says[file] = one
 		}
 	}
 
@@ -187,8 +200,33 @@ func (nix *Nix) says(ctx context.Context, output string, into any) error {
 	return json.Unmarshal(said, into)
 }
 
-// Spoken is an error in the words of Nix alone.
-func Spoken(err error) error {
+// soon is says, or ErrSlow once that took too long.
+func (nix *Nix) soon(ctx context.Context, wait time.Duration, output string, into any) error {
+	limited, end := nix.within(ctx, wait)
+	defer end()
+
+	err := nix.says(limited, output, into)
+	if err != nil && errors.Is(limited.Err(), context.DeadlineExceeded) {
+		return ErrSlow
+	}
+
+	return err
+}
+
+// within is a while that ends, when this Nix has to be quick.
+func (nix *Nix) within(
+	ctx context.Context,
+	wait time.Duration,
+) (limited context.Context, end context.CancelFunc) {
+	if nix.Wait == 0 {
+		return context.WithCancel(ctx)
+	}
+
+	return context.WithTimeout(ctx, wait)
+}
+
+// spoken is an error in the words of Nix alone.
+func spoken(err error) error {
 	if ended, failed := errors.AsType[*command.EndError](err); failed {
 		return errors.New(ended.Said) //nolint:err113 // The words are of Nix.
 	}
@@ -198,8 +236,8 @@ func Spoken(err error) error {
 
 // files are the ones of data of a folder: one for each machine, and one for each person.
 func files(folder fs.FS) ([]string, error) {
-	hosts, failed := fs.Glob(folder, "hosts/*/host.nix")
+	machines, failed := fs.Glob(folder, hosts+"*/host.nix")
 	people, err := fs.Glob(folder, "people/*/person.nix")
 
-	return slices.Concat(hosts, people), errors.Join(failed, err)
+	return slices.Concat(machines, people), errors.Join(failed, err)
 }

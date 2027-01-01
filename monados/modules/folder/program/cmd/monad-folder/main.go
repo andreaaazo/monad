@@ -43,6 +43,7 @@ const (
 	holds       = 300_000
 	letsIn      = "let-in"
 	longest     = 9 * time.Minute
+	reading     = 30 * time.Second
 	slowest     = 3 * time.Minute
 	lookWord    = "look"
 	nix         = "nix"

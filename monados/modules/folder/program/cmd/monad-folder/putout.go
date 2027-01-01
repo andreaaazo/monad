@@ -39,8 +39,9 @@ const (
 	unchanged = "nothing is changed"
 )
 
-// hold is why a device cannot just go, and what its owner does of it.
-type hold struct{ mend, why string }
+// hold is why a device cannot just go, what its owner does of it, and the words of Nix on it, or
+// none: who had the device may have written those.
+type hold struct{ mend, says, why string }
 
 // exit is a device on its way out.
 type exit struct {
@@ -162,11 +163,10 @@ func (one *exit) closes(ctx context.Context) error {
 }
 
 // doubts asks for the day when the device cannot just go: who had it may have written what holds
-// it.
-// With no day nothing is changed, as the owner mends what is their own.
+// it. With no day nothing is changed, as the owner mends what is their own.
 func (one *exit) doubts(ctx context.Context) error {
-	err := one.prints("\nIt cannot just go: ", one.holds.why, ".\nWho has ", one.name,
-		" may have written that.\n")
+	err := one.prints("\nIt cannot just go: ", one.holds.why, ". Who has ", one.name,
+		" may have done that.\n", one.holds.said())
 	if err != nil {
 		return err
 	}
@@ -175,7 +175,8 @@ func (one *exit) doubts(ctx context.Context) error {
 		return errors.New(unchanged)
 	}
 	if err == nil && day.IsZero() {
-		err = stop(one.holds.why, asWas, ". ", one.holds.mend)
+		err = stop(one.holds.why, asWas, ". ", one.holds.mend,
+			strings.TrimRight("\n"+one.holds.said(), "\n"))
 	}
 	one.from = day
 
@@ -299,11 +300,11 @@ func (one *exit) locks(keys []string) *hold {
 	return nil
 }
 
-// makesNone is why a device cannot go, when nothing can be made of the folder without it.
-func (one *exit) makesNone(why string) *hold {
+// makesNone is why a device cannot go, when Nix makes nothing of the folder without it.
+func (one *exit) makesNone(mend, says string) *hold {
 	return &hold{
-		mend: "Mend it in " + one.given.Folder + thenAgain + notice.Typed(one.name),
-		why:  "without " + one.name + " nothing can be made of your folder: " + why,
+		mend: mend + thenAgain + notice.Typed(one.name), says: says,
+		why: "without " + one.name + " nothing can be made of your folder",
 	}
 }
 
@@ -353,7 +354,7 @@ func (one *exit) out(ctx context.Context) error {
 	}
 	one.holds = one.locks(keys)
 	if one.Wrong != "" {
-		one.holds = one.makesNone(one.Wrong)
+		one.holds = one.makesNone("Mend it in "+one.given.Folder, one.Wrong)
 	}
 	if isOut && len(keys) == 0 {
 		return one.prints(one.name, " is out already.\n")
@@ -393,7 +394,11 @@ func (one *exit) puts(ctx context.Context, anyway bool) error {
 		Anyway: anyway, Keys: one.Went, Name: one.name,
 	}, found)
 	if err == nil && found.Wrong != "" {
-		one.holds = one.makesNone(found.Wrong)
+		mend := "Mend it in " + one.given.Folder
+		if found.Later {
+			mend = "Once Nix can say what the folder makes"
+		}
+		one.holds = one.makesNone(mend, found.Wrong)
 	}
 	if err != nil || found.Wrong != "" {
 		return err
@@ -525,6 +530,27 @@ func (one *exit) shows(keys []string) string {
 	return strings.Join(words, "\n") + "\n"
 }
 
+// still is what the others do until they get a folder of which they can make something, or
+// nothing when they took the device out.
+func (one *exit) still() string {
+	others := strings.Join(one.others(), andAlso)
+	if others == "" || one.holds == nil && !one.Alone {
+		return ""
+	}
+
+	return "Until you say yes to a folder here, " + others + " keeps " + one.name + " in, and " +
+		"takes what it writes: type no nh os switch there"
+}
+
+// stillThen is still, before more words.
+func (one *exit) stillThen() string {
+	if still := one.still(); still != "" {
+		return still + ". "
+	}
+
+	return ""
+}
+
 // syncs runs the command of the secrets, as the person and on their terminal: it asks the
 // passphrase of the key that opens the ones of this owner.
 func (one *exit) syncs(ctx context.Context, owner string) error {
@@ -604,8 +630,8 @@ func (one *exit) then() string {
 			". Type this there too, or put that one out here if it is gone as well.\n"
 	case !one.Begun:
 		return gone + ". The history of the folder begins in some minutes.\n"
-	case others != "" && one.holds != nil:
-		gone += " here. These take it with the folder that you choose now: " + others
+	case one.still() != "":
+		gone += " here. " + one.still()
 	case others != "":
 		gone += ". These take it by themselves as they meet this machine: " + others
 	default:
@@ -650,6 +676,18 @@ func (given *settings) starts(ctx context.Context) error {
 	_, err := given.runs(ctx, nil, "systemctl", "start", "--no-block", "monad-folder.service")
 
 	return err
+}
+
+// said is the words of Nix, on one line and as a quote, or nothing.
+func (hold *hold) said() string {
+	const most = 160
+
+	if hold.says == "" {
+		return ""
+	}
+	words := []rune(strings.Join(strings.Fields(hold.says), " "))
+
+	return "Nix says of it: \"" + string(words[:min(most, len(words))]) + "\"\n"
 }
 
 // ownersOf is the public half of each key that takes a reader off some files. They come in

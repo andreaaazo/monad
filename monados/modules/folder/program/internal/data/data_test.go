@@ -6,10 +6,12 @@
 package data_test
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/data"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
@@ -53,17 +55,16 @@ func TestReadsAFileAsAMachineDoes(t *testing.T) {
 	if err != nil || len(said.Unread) > 0 {
 		t.Fatalf("it does not read: %v, %v", said, err)
 	}
-	for file, want := range map[string]string{
-		"people/alice/person.nix": `{"pure":true,"sshKeys":{"lap":"ssh A"}}`,
-		"people/bob/person.nix":   `{"name":"` + long + `"}`,
-		"hosts/bed/host.nix":      `{"role":{"server":{}},"user":"alice"}`,
-	} {
-		if got := string(said.Says[file]); got != want {
-			t.Errorf("%s says %.200s", file, got)
-		}
+	alice, bob, bed := said.People["alice"], said.People["bob"], said.Hosts["bed"]
+	if alice.Whole["pure"] != any(true) || alice.Keys["lap"] != "ssh A" {
+		t.Errorf("alice says %+v", alice)
 	}
-	if len(said.Says) != 3 {
-		t.Errorf("it reads %d files", len(said.Says))
+	if bob.Whole["name"] != long || len(bed.Role) != 1 || bed.Role["server"] == nil ||
+		bed.User != "alice" {
+		t.Errorf("bob says %.200v, and bed %+v", bob, bed)
+	}
+	if len(said.People)+len(said.Hosts) != 3 {
+		t.Errorf("it reads %d and %d files", len(said.People), len(said.Hosts))
 	}
 }
 
@@ -77,17 +78,47 @@ func TestSaysWhichFileDoesNotRead(t *testing.T) {
 			a = import (derivation { name = "a"; system = "a"; builder = "a"; });
 		}`,
 		"people/torn/person.nix": `{`,
+		"people/list/person.nix": `[ ]`,
+		"people/odd/person.nix":  `{ sshKeys.a = 5; }`,
+		"hosts/asks/host.nix":    `{ lib, ... }: { user = "alice"; }`,
+		"hosts/odd/host.nix":     `{ role.server = { }; user = 5; }`,
 	})
-	if err != nil || string(said.Says["people/alice/person.nix"]) != `{"sshKeys":{"lap":"ssh A"}}` {
+	if err != nil || said.People["alice"] == nil || said.People["alice"].Keys["lap"] != "ssh A" {
 		t.Fatalf("alice says %v: %v", said, err)
 	}
 	for name, why := range map[string]string{
 		"away": "forbidden in pure evaluation mode", "built": "", "torn": "syntax error",
+		"list": "it is no set of data", "odd": "cannot unmarshal number",
 	} {
 		failed := said.Unread["people/"+name+"/person.nix"]
 		if failed == nil || !strings.Contains(failed.Error(), why) {
 			t.Errorf("%s: %v", name, failed)
 		}
+	}
+	for _, name := range []string{"asks", "odd"} {
+		if said.Unread["hosts/"+name+"/host.nix"] == nil || said.Hosts[name] != nil {
+			t.Errorf("the machine %s reads: %+v", name, said.Hosts[name])
+		}
+	}
+}
+
+// TestWaitsForNoFileThatNeverEnds is the true Nix on a person that it would read for hours: who
+// reads the others has them all the same.
+func TestWaitsForNoFileThatNeverEnds(t *testing.T) {
+	t.Setenv(programs, filepath.Dir(trial.Nix(t))+":"+os.Getenv(programs))
+
+	folder := t.TempDir()
+	trial.Fill(t, folder, map[string]string{
+		"people/alice/person.nix": `{ sshKeys.lap = "ssh A"; }`,
+		"people/ghost/person.nix": `let
+			all = builtins.genList (x: x) 10000;
+			sum = n: if n == 0 then 0 else builtins.foldl' (a: _: a + sum (n - 1)) 0 all;
+		in { a = sum 6; }`,
+	})
+	said, err := (&data.Nix{Home: t.TempDir(), Wait: 4 * time.Second}).Read(t.Context(), folder)
+	if err != nil || said.People["alice"] == nil ||
+		!errors.Is(said.Unread["people/ghost/person.nix"], data.ErrSlow) {
+		t.Fatalf("it says %+v: %v", said, err)
 	}
 }
 

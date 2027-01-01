@@ -87,11 +87,15 @@ func TestTakesNoDataThatDoesNotReadByItself(t *testing.T) {
 	if made, err := nix.Makes(t.Context(), folder); err != nil || len(made) > 0 {
 		t.Fatalf("it makes %v: %v", made, err)
 	}
-	trial.Fill(t, folder, map[string]string{"people/alice/keys.nix": `{ lib }: { }`})
-	_, err := nix.Makes(t.Context(), folder)
-	if !errors.Is(err, judge.ErrMachine) ||
-		!strings.HasPrefix(err.Error(), "people/alice/person.nix does not evaluate: error: ") {
-		t.Fatalf("it says %v", err)
+	for keys, why := range map[string]string{
+		"{ lib }: { }": "error: ", "{ lap = 5; }": "it is no data of a machine or of a person: ",
+	} {
+		trial.Fill(t, folder, map[string]string{"people/alice/keys.nix": keys})
+		_, err := nix.Makes(t.Context(), folder)
+		if !errors.Is(err, judge.ErrMachine) ||
+			!strings.HasPrefix(err.Error(), "people/alice/person.nix does not evaluate: "+why) {
+			t.Errorf("with %s it says %v", keys, err)
+		}
 	}
 }
 

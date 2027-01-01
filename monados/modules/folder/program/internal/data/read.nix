@@ -6,7 +6,15 @@
   outputs =
     _:
     let
-      says = file: import (../. + "/${file}");
+      says =
+        file:
+        let
+          said = import (../. + "/${file}");
+        in
+        if builtins.isAttrs said then
+          said
+        else
+          throw "it is no set of data: write it with no arguments";
       host = said: {
         role = builtins.mapAttrs (_: _: { }) (said.role or { });
         user = said.user or "";
