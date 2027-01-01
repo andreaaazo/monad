@@ -607,8 +607,8 @@ def change_key(machine: QemuMachine, paths: dict[str, str]) -> str:
 def repair_alone(machine: QemuMachine, passphrase: str) -> None:
     launch(machine, "installer repair pair")
     answer(machine, "connect it, and start again", "y")
-    answer(machine, "The recovery passphrase of this server", passphrase)
-    follow(machine, "those on its disks are used", BUILD)
+    answer(machine, "passphrase of this server, from your paper", passphrase)
+    follow(machine, "those of its last version are used", BUILD)
     answer(machine, "it would be another password", "us", BUILD)
     give_password(machine, "alice")
     follow(machine, "opens the disks in use any more", BUILD)
