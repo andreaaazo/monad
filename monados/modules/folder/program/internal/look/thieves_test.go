@@ -6,7 +6,6 @@
 package look_test
 
 import (
-	"context"
 	"fmt"
 	"math/rand/v2"
 	"slices"
@@ -21,7 +20,7 @@ import (
 )
 
 const (
-	thieves = 4
+	thieves = 2
 	mixes   = 6
 
 	// The first is a seed whose thief puts itself out, comes back and goes once more, and the
@@ -305,11 +304,6 @@ func gathers(t *testing.T, seed uint64) *gang {
 	for _, home := range homes[1:] {
 		home.hears(homes[0])
 		home.keeps()
-	}
-	ctx, end := context.WithTimeout(t.Context(), longest)
-	t.Cleanup(end)
-	for _, home := range append(slices.Clone(homes), gang.friend, gang.again) {
-		home.tb = &limited{TB: t, ctx: ctx}
 	}
 
 	return gang

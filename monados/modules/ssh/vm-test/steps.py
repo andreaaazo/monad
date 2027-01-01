@@ -157,7 +157,7 @@ def ssh(
     return "".join(printed_by_ssh(other, source, account, command, key)[-1:])
 
 
-def install(server: QemuMachine, person: str) -> str:
+def install(server: QemuMachine, person: str) -> tuple[str, str]:
     server.start()
     server.wait_for_unit("multi-user.target", timeout=WAIT)
     server.wait_until_succeeds("systemctl is-failed sshd.service", timeout=WAIT)
@@ -174,18 +174,22 @@ def install(server: QemuMachine, person: str) -> str:
     server.succeed("logger before-the-restart && journalctl --sync")
     server.wait_for_unit("systemd-machine-id-commit.service", timeout=WAIT)
     identity = server.succeed(f"ssh-keygen -l -f {HOST_KEY}").split()[1]
+    _, ipv6 = addresses_of(server)
     server.shutdown()
-    return identity
+    return identity, ipv6
 
 
 def expect_the_same_machine(
-    server: QemuMachine, other: QemuMachine, address: str, identity: str
+    server: QemuMachine,
+    other: QemuMachine,
+    here: Sequence[str],
+    known: tuple[str, str],
 ) -> None:
     server.succeed("journalctl --boot=-1 --quiet --grep before-the-restart")
     shown = other.succeed(
-        f"ssh-keyscan {address} 2>/dev/null | ssh-keygen -l -f -"
+        f"ssh-keyscan {here[0]} 2>/dev/null | ssh-keygen -l -f -"
     )
-    expect("the identity", shown.split()[1], identity)
+    expect("the machine", (shown.split()[1], here[1]), known)
 
 
 def expect_on_the_screen(
@@ -579,11 +583,11 @@ def expect_a_journal_of_90_days(server: QemuMachine, person: str) -> None:
 def main(server: QemuMachine, clients: Clients) -> None:
     other = clients.machine
     other.start()
-    identity = install(server, clients.person)
+    identity, ipv6 = install(server, clients.person)
     server.start()
     server.wait_for_unit("multi-user.target", timeout=WAIT)
     here = addresses_of(server)
-    expect_the_same_machine(server, other, here[0], identity)
+    expect_the_same_machine(server, other, here, (identity, ipv6))
     expect_on_the_screen(server, here, identity)
     here = expect_the_last_login_with_a_terminal(server, clients, here[0])
 
