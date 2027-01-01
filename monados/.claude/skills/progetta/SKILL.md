@@ -142,10 +142,14 @@ choice for each, and its runner-up. Never your options or choices. Then list, yo
   top of the report. Choose one for each choice.
 - For each check the design removes, list each fact it proved, and for each the code that
   proves it now, read for what it lets through.
+- A command that replaces a thing says what it does when it finds it gone, broken, still
+  good, or half done by a cut run.
 - A rule the design writes is read, word by word, on each case it decides: a verdict its
   words do not give changes the rule or the verdict.
 - Then argue against it: write the strongest case for the runner-up, and what would
   prove your choice wrong. Keep the choice only if it holds, and say why.
+- A "Would win if" of a rejected option is searched in the code of today before it is
+  written: when it holds already, the option is weighed again.
 - Write a pre-mortem: it is six months later, and this design stopped a deployment or had
   to be undone. Write the three likeliest reasons, and change the design for each one
   that holds.
