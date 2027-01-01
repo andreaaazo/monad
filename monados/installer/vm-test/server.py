@@ -472,7 +472,8 @@ def refuse_lock(machine: QemuMachine) -> None:
         "prepare pair",
         "repair pair",
     ):
-        said = machine.fail(f"{unlocked} {action} 2>&1 </dev/null")
+        command = f"script --quiet --return --command '{unlocked} {action}'"
+        said = machine.fail(f"{command} /dev/null </dev/null")
         differ(re.findall(refused, said), [refused])
 
 
