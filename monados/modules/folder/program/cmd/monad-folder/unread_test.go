@@ -19,6 +19,7 @@ import (
 )
 
 const (
+	longAgo     = "a day since which nothing changed"
 	noHistory   = "no history"
 	saidToNone  = "nobody read this, which it said:\n"
 	nowThese    = "\nNow the servers that may still let it in: vader.\n"
@@ -61,6 +62,11 @@ func TestWhatNobodyReadIsTheLastWord(t *testing.T) {
 			[]string{yesNow, day}, []string{yes, "never"},
 		},
 		{
+			longAgo, saidToNone + looking + "\nNothing in your folder changed since " +
+				"2026-12-30.\n\n" + stays + "\n" + unseen,
+			[]string{yesNow, day}, []string{yes, "2026-12-30"},
+		},
+		{
 			noHistory, saidToNone + "\nIt may still enter vader, until you do \"Update a " +
 				"Server\" of README.md for each.\n\n" + approved,
 			[]string{yesNow, day}, []string{yes, "never"},
@@ -95,6 +101,9 @@ func goesUnread(t *testing.T, story string) {
 	if story == secrets {
 		one.reads(`{"` + secret + `":{"add":{},"owner":{"file":"people/alice/owner.pub",` +
 			`"key":"age1"},"remove":["age1pq1lap"]}}`)
+	}
+	if story == longAgo {
+		one.desk.Ages()
 	}
 	if story == noHistory {
 		err := errors.Join(os.RemoveAll(filepath.Join(one.desk.State, "history")),

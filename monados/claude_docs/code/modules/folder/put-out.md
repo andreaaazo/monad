@@ -58,7 +58,7 @@ no server is touched, before.
   (`remote.rs`).
 - Left alone is one that both runs and keeps what the tree makes. One that fails, or that a stop leaves, is named at the end.
 - A closed output, as by `| tee`, is a stop: what it lost comes again at the end, with exit 1 (`2>&1 | tee`: by `PIPESTATUS` alone), but a
-  question or what `updates` printed.
+  question or what `updates` printed. A tree that nobody saw is not given.
 - The owner then restarts it, confirms, and deletes the older versions, which let the lost key in.
 
 ## Open points
