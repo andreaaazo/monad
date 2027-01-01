@@ -40,13 +40,14 @@ writeShellApplication {
     }
 
     if hear "$services"; then
-      count=0 units=""
-      while read -r unit _; do
+      count=0 units="" means=""
+      while read -r unit _ _ _ meaning; do
         [[ -n $unit ]] || continue
         count=$((count + 1))
         printf -v units '%s %q' "$units" "$unit"
+        printf -v means '%s\n  %s: %s' "$means" "$unit" "$meaning"
       done <<<"$said"
-      ((count == 0)) || tell "services: $count failed. To read why, run systemctl status --$units"
+      ((count == 0)) || tell "services: $count failed. To read why, run systemctl status --$units$means"
     else
       tell "services: not known, for systemd did not answer. To look, run systemctl --failed"
     fi
