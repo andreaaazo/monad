@@ -37,16 +37,18 @@ type past struct {
 	held    map[string]map[string]string
 	devices map[string]*device.Device
 	next    string
-	// This machine, and its key.
-	host string
-	own  string
-	// They are more than a look reads, or the devices of a person make in a day.
-	isCrowd bool
+	own     string
+	// The keys that signed them, when they are more than the devices of a person make in a day: what
+	// each did is then not read.
+	crowd map[string]bool
 }
 
-// hands is who did something: how each is told, and all those that it may be of, with this machine
-// and without.
-type hands struct{ by, named, others map[string]bool }
+// hands is who did something, as each is told. Sure is the one device that did it, when there can be no
+// other: it signed all of it in its own name, it is still in, and it had its key in the state.
+type hands struct {
+	by   map[string]bool
+	sure map[string]bool
+}
 
 // pastOf reads it, from a state to a change.
 func (look *Look) pastOf(ctx context.Context, from, next string) (*past, error) {
@@ -56,7 +58,6 @@ func (look *Look) pastOf(ctx context.Context, from, next string) (*past, error) 
 		held:    make(map[string]map[string]string),
 		known:   make(map[string][]string),
 		next:    next,
-		host:    look.Host,
 		own:     rights.Fingerprint(look.Own.Signs),
 		parents: make(map[string][]string),
 	}
@@ -64,15 +65,22 @@ func (look *Look) pastOf(ctx context.Context, from, next string) (*past, error) 
 	if err != nil {
 		return nil, err
 	}
-	if past.isCrowd = len(walk) > look.Limits.Told; past.isCrowd {
-		return past, look.starts(ctx, past, from, []string{from, next})
-	}
 	changes := make([]string, len(walk))
 	for at, line := range walk {
 		changes[at], past.parents[line[0]] = line[0], line[1:]
 	}
-	if past.signs, err = look.History.Signs(ctx, changes); err != nil {
+	past.signs, err = look.History.Signs(ctx, changes)
+	if err != nil {
 		return nil, err
+	}
+	if len(changes) > look.Limits.Told {
+		past.crowd = make(map[string]bool)
+		for _, change := range changes {
+			past.crowd[past.signs[change]] = true
+		}
+		past.parents = make(map[string][]string)
+
+		return past, look.starts(ctx, past, from, []string{from, next})
 	}
 	err = look.starts(ctx, past, from, past.before(changes, from))
 	if err != nil {
@@ -146,19 +154,14 @@ func (look *Look) starts(ctx context.Context, past *past, from string, states []
 	return err
 }
 
-// mayBe says whether a device did it itself, as far as anybody knows.
-func (hands *hands) mayBe(name string) bool { return hands.named[name] || hands.named[stranger] }
-
-// adds is one of those who did something. Who is in the folder no more cannot be put out of it, and
-// this machine is no other.
+// adds is one of those who did something, by the names of the devices that had its key in the state, or
+// none.
 func (past *past) adds(who *hands, told string, names []string) {
 	who.by[told] = true
-	for _, name := range names {
-		who.named[name] = true
-		if name != past.host && past.held[past.next][device.Place(name)] != "" {
-			who.others[name] = true
-		}
+	if len(names) != 1 || past.held[past.next][device.Place(names[0])] == "" {
+		names = []string{stranger}
 	}
+	who.sure[names[0]] = true
 }
 
 // before is the states that some changes began from, with one of them.
@@ -175,43 +178,27 @@ func (past *past) before(changes []string, from string) []string {
 	return states
 }
 
-// comesAfter says whether a change has one of others before it, since the state, or is one.
-func (past *past) comesAfter(change string, others []string) bool {
-	seen := map[string]bool{change: true}
-	for back := []string{change}; len(back) > 0; back = back[1:] {
-		if slices.Contains(others, back[0]) {
-			return true
-		}
-		for _, parent := range past.parents[back[0]] {
-			if past.isSince(parent) && !seen[parent] {
-				seen[parent], back = true, append(back, parent)
-			}
-		}
-	}
-
-	return false
-}
-
-// did is who made something of the file of a device what it is: each of the changes that made it
-// so, and each join that went back to that from what came after it.
+// did is who made something of the file of a device what it is: each of the changes that made it so,
+// and each join of another device that took that side of two.
 func (past *past) did(file string, says func(one *device.Device) string) *hands {
-	who := &hands{
-		by: make(map[string]bool), named: make(map[string]bool), others: make(map[string]bool),
+	who := &hands{by: make(map[string]bool), sure: make(map[string]bool)}
+	for key := range past.crowd {
+		told, names := past.who(past.next, key)
+		past.adds(who, told, names)
 	}
-	if past.isCrowd {
-		for _, names := range past.known {
-			past.adds(who, "one of more changes than you make in a day", names)
-		}
-
+	if len(past.crowd) > 0 {
 		return who
 	}
-	has := func(change string) string { return says(past.devices[past.held[change][file]]) }
-	made, joins := past.made(past.next, has)
+	made, joins := past.made(func(change string) string {
+		return says(past.devices[past.held[change][file]])
+	})
+	signers := map[string]bool{past.own: true}
 	for _, change := range made {
 		past.tells(who, change)
+		signers[past.signs[change]] = true
 	}
 	for _, join := range joins {
-		if past.undoes(join, has) {
+		if !signers[past.signs[join]] {
 			past.tells(who, join)
 		}
 	}
@@ -261,15 +248,15 @@ func (past *past) key(change, file string) string {
 	return ""
 }
 
-// made is the changes that made something what a change has: back along those that have it so
-// too, each that none before it since the state has. One that took it from an older state made
-// it as well. With them are the joins on the way, of which one side had it otherwise.
-func (past *past) made(change string, has func(change string) string) (made, joins []string) {
-	seen := map[string]bool{change: true}
-	for back := []string{change}; len(back) > 0; back = back[1:] {
+// made is the changes that made something what the last one has: back along those that have it so too,
+// each that none before it since the state has. One that took it from an older state made it as well.
+// With them are the joins on the way, of which one side had it otherwise.
+func (past *past) made(has func(change string) string) (made, joins []string) {
+	seen := map[string]bool{past.next: true}
+	for back := []string{past.next}; len(back) > 0; back = back[1:] {
 		one := back[0]
 		same := slices.DeleteFunc(slices.Clone(past.parents[one]), func(parent string) bool {
-			return !past.isSince(parent) || has(parent) != has(change)
+			return !past.isSince(parent) || has(parent) != has(past.next)
 		})
 		if len(same) == 0 {
 			made = append(made, one)
@@ -286,42 +273,31 @@ func (past *past) made(change string, has func(change string) string) (made, joi
 	return made, joins
 }
 
-// tells adds who made a change: who signed it, and whom that quotes. Who signed it may have made
-// that up, but this machine, which then did nothing itself.
+// tells adds who made a change: who signed it, and whom that quotes. Who signed it may have made that
+// up, but this machine, which then did nothing itself.
 func (past *past) tells(who *hands, change string) {
 	key, quote := past.signs[change], past.quotes[change]
 	told, names := past.who(change, key)
-	if quote.Key == "" {
-		past.adds(who, told, names)
-
-		return
+	if quote.Key != "" {
+		quoted, _ := past.who(change, quote.Key)
+		if key != past.own {
+			quoted += " (as " + told + " says)"
+		}
+		told, names = quoted, nil
 	}
-	quoted, others := past.who(change, quote.Key)
-	if key != past.own {
-		quoted, others = quoted+" (as "+told+" says)", append(names, others...)
-	}
-	past.adds(who, quoted, others)
+	past.adds(who, told, names)
 }
 
-// undoes says whether a side of a join had something otherwise, after the change that made it what
-// the join has.
-func (past *past) undoes(join string, has func(change string) string) bool {
-	made, _ := past.made(join, has)
-
-	return slices.ContainsFunc(past.parents[join], func(side string) bool {
-		return past.isSince(side) && has(side) != has(join) && past.comesAfter(side, made)
-	})
-}
-
-// who is the devices that stand behind a key when a change was made, and how they are told: those
-// that had it in the state, or else those that gave it to one since.
+// who is how the devices behind a key are told, when a change was made: by the name that it had in the
+// state, or else by the one of then, and by who gave it that since. The names are of those that it can
+// be of alone, in the state: who gives itself another key is still the same.
 func (past *past) who(change, key string) (told string, names []string) {
 	if names = past.known[key]; len(names) > 0 {
 		return strings.Join(names, orElse), names
 	}
 	givers := past.givers(key, make(map[string]bool))
 	if len(givers) == 0 {
-		return stranger, []string{stranger}
+		return stranger, nil
 	}
 	had := make(map[string]bool)
 	for _, one := range append(slices.Clone(past.parents[change]), change) {
@@ -333,11 +309,11 @@ func (past *past) who(change, key string) (told string, names []string) {
 	}
 	maps.DeleteFunc(had, func(name string, _ bool) bool { return slices.Contains(givers, name) })
 	told = strings.Join(givers, orElse)
-	if len(had) > 0 {
-		told = strings.Join(slices.Sorted(maps.Keys(had)), orElse) + letIn + told + ")"
+	if len(had) == 0 {
+		return told, givers
 	}
 
-	return told, slices.Concat(slices.Sorted(maps.Keys(had)), givers)
+	return strings.Join(slices.Sorted(maps.Keys(had)), orElse) + letIn + told + ")", nil
 }
 
 // after is the files of a change after another one: the same ones, when it wrote none.

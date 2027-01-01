@@ -129,9 +129,8 @@ func (look *Look) bring(ctx context.Context, taking *taking, gift *gift) error {
 
 		return halts(stopped)
 	}
-	failed := look.came(ctx, taking.now.tips.Shared, change)
 	here, err := look.History.Here(ctx)
-	if err = errors.Join(failed, err); err != nil {
+	if err != nil {
 		return halts(err)
 	}
 

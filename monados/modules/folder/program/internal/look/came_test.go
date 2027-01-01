@@ -6,6 +6,7 @@
 package look_test
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -240,9 +241,9 @@ func TestWhoDidItIsNamedByTheGraph(t *testing.T) {
 	}
 }
 
-// TestAmongTooManyChangesAnyOneMayBe is a flood of changes, in which a server has another
-// address: each of the other devices may have done it.
-func TestAmongTooManyChangesAnyOneMayBe(t *testing.T) {
+// TestAmongTooManyChangesWhoSignedAnyIsNamed is a flood of changes, in which a server has another
+// address.
+func TestAmongTooManyChangesWhoSignedAnyIsNamed(t *testing.T) {
 	t.Parallel()
 
 	homes := house(t, "desk", "lap", "bed")
@@ -254,13 +255,55 @@ func TestAmongTooManyChangesAnyOneMayBe(t *testing.T) {
 	desk.unsays()
 	desk.one.Limits.Told = 2
 	for at := range 3 {
-		lap.slips(desk, map[string]string{mail: carries("192.0.2."+strconv.Itoa(at), identity)})
+		lap.commits(map[string]string{mail: carries("192.0.2."+strconv.Itoa(at), identity)})
 	}
+	lap.tells(desk, shared)
 	text := desk.device(mail)
-	if !strings.Contains(text, "address, by the word of one of more changes than "+
-		"you make in a day. ") ||
-		!strings.Contains(text, "it, one of bed, lap is in other hands, ") {
+	if !strings.Contains(text, "address, by the word of lap. ") ||
+		!strings.Contains(text, "type: sudo monad-folder put-out lap. Then type in the folder: ") {
 		t.Fatalf("desk says %q", text)
+	}
+}
+
+// TestALookThatEndsBeforeItTellsLosesNothing is one that is cut once the folder moved: the next look
+// says what came by it.
+func TestALookThatEndsBeforeItTellsLosesNothing(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lap", "bed")
+	desk, lap := homes[0], homes[1]
+	lap.slips(desk, map[string]string{cousin: presents(t, trial.New(t).Key)})
+	steps, last := 0, 0
+	for _, isCut := range []bool{false, true} {
+		again := desk.saved(t)
+		steps = 0
+		desk.one.Step = func() error {
+			if steps++; isCut && steps == last {
+				desk.one.Limits.Told = -1
+				entry := filepath.Join(desk.State, entrants)
+
+				return errors.Join(os.Mkdir(entry, 0o700), os.WriteFile(entry+"/x", nil, 0o600))
+			}
+
+			return nil
+		}
+		err := desk.one.Once(t.Context())
+		desk.one.Step = nil
+		if !isCut {
+			last = steps
+			again()
+
+			continue
+		}
+		if err == nil || !desk.is(cousin) {
+			t.Fatalf("the look is not cut: %v", err)
+		}
+	}
+	if err := os.RemoveAll(filepath.Join(desk.State, entrants)); err != nil {
+		t.Fatal(err)
+	}
+	if text := desk.device(cousin); !strings.HasPrefix(text, "cousin came into your folder, let in by ") {
+		t.Fatalf("the next look says %q", text)
 	}
 }
 
