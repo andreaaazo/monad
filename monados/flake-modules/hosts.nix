@@ -8,6 +8,7 @@
   inputs,
   isoOf,
   lib,
+  secretsOf,
   ...
 }:
 let
@@ -45,6 +46,12 @@ let
     in
     lib.genAttrs places (place: folder + "/${place}");
 
+  secretsReadBy =
+    folder: machine:
+    map (value: lib.removePrefix "${toString folder}/" (toString value.file)) (
+      lib.attrValues machine.monad.secrets.values
+    );
+
   mkHost =
     folder: name:
     let
@@ -71,7 +78,9 @@ let
                 recipient = dir + "/key.pub";
               };
               nix.part = {
-                files = filesOf folder name;
+                files =
+                  filesOf folder name
+                  // lib.genAttrs (secretsReadBy folder config) (place: folder + "/${place}");
                 hosts.${name} = dir + "/host.nix";
                 people.${user} = folder + "/people/${user}/person.nix";
               };
@@ -87,17 +96,37 @@ let
     folder:
     let
       hosts = namesIn (folder + "/hosts");
-      people = peopleOf folder;
       imageOf =
         hosts:
-        (isoOf (import ../installer/iso/data.nix { inherit folder hosts lib; }))
-        .config.system.build.image;
+        (isoOf (
+          import ../installer/iso/data.nix {
+            folder = path;
+            inherit hosts lib;
+            secrets = lib.concatMap (
+              host: secretsReadBy folder nixosConfigurations.${host}.config
+            ) hosts;
+          }
+        )).config.system.build.image;
+      nixosConfigurations = lib.genAttrs hosts (mkHost folder);
+      path =
+        (lib.path.splitRoot ./.).root
+        + builtins.unsafeDiscardStringContext (toString folder);
+      people = peopleOf folder;
+      secrets = secretsOf {
+        folder = path;
+        hosts = nixosConfigurations;
+        people = lib.attrNames people;
+      };
     in
     {
-      lib.inMemory = lib.mapAttrs (
-        person: _: (inMemory person people).config.system.build.memory
-      ) people;
-      nixosConfigurations = lib.genAttrs hosts (mkHost folder);
+      apps.x86_64-linux.secrets = secrets.command;
+      lib = {
+        inMemory = lib.mapAttrs (
+          person: _: (inMemory person people).config.system.build.memory
+        ) people;
+        secrets = { inherit (secrets) plan; };
+      };
+      nixosConfigurations = secrets.warnOfStrangers nixosConfigurations;
       packages.x86_64-linux = {
         inherit (config.flake.packages.x86_64-linux) cloud;
         iso = imageOf [ ];

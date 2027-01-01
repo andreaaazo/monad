@@ -101,9 +101,9 @@ const (
 	lastRecovery = "The next run shows another recovery passphrase: only the last one opens them."
 )
 
-const wholeFormat = `%[1]s is installed, and starts from its disks.
+const wholeFormat = `%s is installed, and starts from its disks.
 Remove the USB stick and run: reboot
-` + folderFormat
+%s`
 
 // Installation installs the hosts of one ISO.
 type Installation struct {
@@ -178,6 +178,7 @@ type job struct {
 	shown      []string
 	shut       []error
 	killed     uint64
+	hasSecrets bool
 	isErasing  bool
 	isPartial  bool
 	isReadBack bool
@@ -241,6 +242,7 @@ func (installation *Installation) Install(ctx context.Context, host string) erro
 			append([]step{
 				{name: checkHostStep, run: todo.checkHost},
 				{name: "forget the old key of the host", run: todo.forgetKey},
+				{name: "look for secrets in the folder", run: todo.findSecrets},
 			}, todo.preparation()...),
 			step{name: checkFirmwareStep, run: todo.checkFirmware},
 			step{name: "choose the USB stick of the key", run: todo.onServer(todo.chooseStick)},

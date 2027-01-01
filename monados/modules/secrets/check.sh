@@ -28,7 +28,7 @@ usage() {
   cat <<EOF
 Usage: ${PROGRAM_NAME} [-h | --help] [--switch] [--key FILE]
 
-Compare the age key of this machine with the one its release declares, for the
+Compare the age key of this machine with the one its version declares, for the
 unit that installs the secrets: each message starts with its level, for the
 journal.
 
@@ -80,7 +80,7 @@ done
 readonly switch key
 readonly key_dir=${key%/*}
 
-readonly enroll="send what ${MONAD_AGE_KEYGEN} -y ${key@Q} prints as the key.pub of this host, in a pull request, and on its branch, on the PC of the owner, run task secrets:sync -- COPY, with a copy of the key of the owner"
+readonly enroll="in your folder, on your PC, write what ${MONAD_AGE_KEYGEN} -y ${key@Q} prints here in the key.pub of this host, and run nix run path:.#secrets -- sync COPY, with a copy of the key of the owner"
 
 if ! found=$(age-keygen -y "${key}"); then
   say 3 "error: the key of this machine, ${key}, is missing or damaged. No reinstall is needed. As root, move it away if it is there, and make a new one: mkdir --parents --mode=0700 ${key_dir@Q} && ${MONAD_AGE_KEYGEN} -pq --output ${key@Q} && chmod 0400 ${key@Q}. Then ${enroll}."
@@ -88,7 +88,7 @@ if ! found=$(age-keygen -y "${key}"); then
 fi
 
 if [[ ${found} != "${MONAD_DECLARED}" ]]; then
-  say 4 "warning: the key of this machine is not the one this release declares, so its secrets wait: ${enroll}. The release that declares it reads them again."
+  say 4 "warning: the key of this machine is not the one this version declares, so its secrets wait: ${enroll}. The next update reads them again."
   if [[ ${switch} == false ]]; then
     exit "${EX_ANOTHER}"
   fi
