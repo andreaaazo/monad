@@ -23,14 +23,19 @@ the page changes.
 
 RUN is what task bench:NAME leaves with --run, or a line of a history: so the
 entry of a pull request that cannot merge is put after the ones that came
-meanwhile. A red run, whose name ends in .red, is refused.
+meanwhile.
+
+With no RUN, RUN.red is added, as task bench:NAME leaves it when a measure is out
+of its limit: an entry that says so, when the last one is within the limits or
+when it differs. No run is ever compared with it. The page keeps its tables, of a
+run within the limits, so PAGE is not read.
 
 Options:
   --to DIRECTORY  The folder monados to change [default: the one of this script].
   -h, --help      Show this help and exit.
 
-Exit status is 65 when RUN is refused, or when RUN, PAGE or the history cannot be
-read as such, and 66 when one of them does not exist.
+Exit status is 65 when RUN, PAGE or the history cannot be read as such, or when a
+red run has no entry before it, and 66 when one of them does not exist.
 EOT
 }
 
@@ -79,10 +84,15 @@ parse_arguments() {
 
 main() {
   parse_arguments "$@"
-  readonly name run_file page_file
+  readonly name
 
-  [[ ${run_file} != *.red ]] \
-    || die "${EX_DATAERR}" "a red run never enters the history, the log of its benchmark says why: ${run_file}"
+  if [[ ! -e ${run_file} && -e ${run_file}.red ]]; then
+    run_file+=.red
+  fi
+  if [[ ${run_file} == *.red ]]; then
+    page_file=''
+  fi
+  readonly page_file run_file
 
   [[ -n ${target_dir} ]] || target_dir=${MODULE_DIR}
   readonly target_dir
@@ -91,7 +101,7 @@ main() {
 
   local file
   for file in "${history}" "${run_file}" "${page_file}"; do
-    [[ -f ${file} && -r ${file} ]] \
+    [[ -z ${file} || (-f ${file} && -r ${file}) ]] \
       || die "${EX_NOINPUT}" "readable file not found: ${file}"
   done
 
