@@ -258,6 +258,46 @@ func TestACutLeavesTheRestToTheSameWord(t *testing.T) {
 	}
 }
 
+// TestAFileOfAnotherDeviceHoldsBackNoPutOut is a device that gives a file which would stop each
+// later look, as one with a private key or in a folder whose name is no text, and goes out after.
+func TestAFileOfAnotherDeviceHoldsBackNoPutOut(t *testing.T) {
+	t.Parallel()
+
+	for file, given := range map[string]struct{ content, why string }{
+		"notes/a": {
+			content: "\x00\n-----BEGIN PRIVATE KEY-----\n",
+			why:     "it holds a private key: notes/a",
+		},
+		"notes/\xff/a": {
+			content: "words\n",
+			why:     "the folder does not read whole: readdir notes/\ufffd: invalid argument",
+		},
+	} {
+		homes := house(t, "desk", "bed", "sofa")
+		desk, bed, sofa := homes[0], homes[1], homes[2]
+		tree, err := sofa.one.History.With(t.Context(), shared, map[string][]byte{
+			file: []byte(given.content),
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		sofa.tells(bed, sofa.recorded(tree, shared))
+		said := bed.looks()
+		if len(said) != 1 || bed.is(file) || said[0].Text !=
+			"A change of sofa is not taken yet: "+given.why {
+			t.Fatalf("bed says %+v", said)
+		}
+		kept, err := os.ReadFile(filepath.Join(bed.State, "looked.json"))
+		if err != nil || !strings.Contains(string(kept), given.why[:20]) {
+			t.Errorf("each look works it out again: %v, %s", err, kept)
+		}
+		desk.puts(sofa)
+		if said = bed.hears(desk); bed.is("devices/sofa.json") {
+			t.Fatalf("sofa is still in, and bed says %+v", said)
+		}
+	}
+}
+
 // loss is what the word of the owner takes away: a device, its machine, and a key.
 func loss() map[string][]byte {
 	return map[string][]byte{lost: nil, lostHost: nil, person: []byte("alice, without its key\n")}

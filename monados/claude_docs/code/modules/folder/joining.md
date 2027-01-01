@@ -48,7 +48,7 @@ What a look does with `refs/devices/<name>`, the last change of each device (ADR
 - By lines, but `*.json` and `flake.lock` whole: no key opens two versions of a secret joined by lines (trial).
 - `flake.lock`: the newer release, by `lastModified` of `monad`, when both went forward with the same inputs. Else, as on
   the same lines, each keeps its own.
-- It must fit: no link, no newer `devices/`, no key twice, every machine evaluates.
+- It must fit: no link, no private key, no newer `devices/`, no key twice, every machine evaluates.
 
 ## An arrival
 
