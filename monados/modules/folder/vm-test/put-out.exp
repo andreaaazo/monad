@@ -16,6 +16,7 @@ proc answers {question answer} {
 
 spawn -noecho monad-folder put-out lap
 if {"yes" in $steps} { answers {Type yes: $} yes }
+answers {or never: $} never
 if {"update" in $steps} {
   answers {password for [^\n]*:} $password
   expect -re {Activating configuration}

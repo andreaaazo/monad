@@ -113,7 +113,8 @@ in
           cfg.state
           nix.repository
         ];
-        serviceConfig = {
+        serviceConfig = import ./sight.nix { inherit (config) monad; } // {
+          BindPaths = [ nix.repository ];
           CPUSchedulingPolicy = "idle";
           CapabilityBoundingSet = [ "" ];
           CacheDirectory = run;

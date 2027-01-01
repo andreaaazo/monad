@@ -2,7 +2,12 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{
+  lib,
+  ruler,
+  slices,
+  ...
+}:
 let
   measured = { config, pkgs, ... }: {
     boot.kernel.sysctl."vm.panic_on_oom" = 0;
@@ -17,7 +22,8 @@ let
           NixOS = lib.version;
           Linux = config.boot.kernelPackages.kernel.version;
           fio = pkgs.fio.version;
-        };
+        }
+        // ruler ./machines.nix;
       };
       systemPackages = [ pkgs.fio ];
     };

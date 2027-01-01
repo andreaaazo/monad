@@ -37,8 +37,9 @@ in; `put-out.md`, how one goes out; `builds.md`, why none takes the builds of an
   keep the new system (4.5.2, `nixos.rs`). So `ExecStart=-`, no limit of starts on units and sockets, `OOMPolicy=continue`, and nine minutes
   in the program inside the ten of the unit.
 - A switch stops no look (`restartIfChanged`), and a stop kills Nix but lets Git end (`KillMode=mixed`): its locks would stay.
-- It writes in the folder and in `/var/lib/monad-folder`, `0700`, kept through a reboot. It sees no home: what Nix fetches is in
+- It writes in the folder and in `/var/lib/monad-folder`, `0700`, kept through a reboot. What Nix fetches is in
   `/var/cache/monad-folder`, emptied at each start as the home is. The network is open, for the sources of a new lock.
+- **It sees only its folder, and changes no lock**: `sight.md`.
 - systemd makes its three folders, whose parents are root's; only the person follows a name inside.
 - 2 GiB at most, and only when the processor rests: a machine takes 630 MiB and 2.4 s, once the folder changed.
 - `RuntimeDirectoryPreserve`, or the mark of the first look after a start would go at each end, and with it the locks of a Git of the owner.
