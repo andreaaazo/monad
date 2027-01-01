@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+set timeout 60
+lassign $argv commands old new
+set file [open $commands]
+lassign [split [read $file] "\n"] lists draws adds removes tries renews
+
+proc answers {word} {
+  while {![regexp -- {-echo\M} [exec stty --all --file=$::spawn_out(slave,name)]]} {
+    after 10
+  }
+  send -- "$word\r"
+}
+
+proc types {line words name} {
+  send -- "$line\r"
+  expect {
+    -ex "$line\r\n" {}
+    timeout { exit 1 }
+  }
+  set said ""
+  expect {
+    -re {^(.*)ready> $} { append said $expect_out(1,string) }
+    -re {^.*(: |echo\) )$} {
+      append said $expect_out(buffer)
+      set words [lassign $words word]
+      answers $word
+      exp_continue
+    }
+    timeout { exit 1 }
+    eof { exit 1 }
+  }
+  set kept [open $name w]
+  puts -nonewline $kept [string map {\r ""} $said]
+  close $kept
+}
+
+spawn -noecho env TERM=dumb {PS1=ready> } bash --noediting --norc
+expect -re {ready> $}
+types $lists {} listed
+set disks [exec wc --lines <listed]
+if {$new eq ""} {
+  types $draws {} drawn
+  set file [open drawn]
+  gets $file new
+}
+set file [open new w]
+puts -nonewline $file $new
+close $file
+types $adds [concat {*}[lrepeat $disks [list $old $new $new]]] added
+types $removes [list "$new, misread" {*}[lrepeat $disks $old]] misread
+types $tries [list $old] before
+types $removes [list $new {*}[lrepeat $disks $old]] removed
+types $tries [list $old] by-old
+if {[file exists recovery]} { types $renews [lrepeat $disks $new] renewed }

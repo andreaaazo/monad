@@ -380,3 +380,113 @@ A server in the cloud goes back with no restart. Its button is on the page of th
 | The server restarts by itself                                             | At home, ten minutes passed without your yes, and it goes back: start again from the first step. In the cloud it goes back with no restart: type nothing on its console, and read [this](installer/README.md#a-server-in-the-cloud-restarted-and-not-by-you).                                                                                                 |
 | The server does not answer after step 4                                   | The new version shuts you out. Wait: after ten minutes the server goes back by itself to the one before.                                                                                                                                                                                                                                                      |
 | The server does not answer after the restart                              | In the cloud, look at its console: it may wait for the passphrase. Else wait an hour: a version that does not work gives way to the one before. Still nothing: turn the server off and on by its button, and it starts the one before.                                                                                                                        |
+
+## When Somebody Saw a Password or a Passphrase
+
+A machine has two: the password, for its screen and for `sudo`, and the passphrase of its disks. Change the
+one that they saw, on each machine where you use it. If they may have used it already, a new one does not put them
+out: read [this](installer/README.md#a-server-is-stolen-or-someone-got-into-it) first.
+
+### Somebody Saw My Password
+
+You need the old password. If you forgot it, a server takes a new one
+[at home](installer/README.md#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start) or
+[in the cloud](installer/README.md#give-a-server-in-the-cloud-a-new-ssh-key-or-mend-one-that-does-not-start) in
+another way. In each command put your login name on that machine in place of `<person>`; `passwd` cannot do this.
+
+1. Open a terminal on the machine: for a server, enter it from your PC by `ssh <person>@<address>`. Become `root`,
+   by the old password. Leave this terminal open until the last step: while it is, no mistake shuts you out:
+
+   ```bash
+   sudo -i
+   ```
+
+2. Enter the folder of the passwords. What you write there from now on is for `root` alone:
+
+   ```bash
+   cd /persist/passwords && umask 077
+   ```
+
+3. Write the new password beside the old one. You do not see it as you type. For a server in the cloud take 15
+   characters or more, since its console is a page of the Internet, where nothing stops who guesses:
+
+   ```bash
+   mkpasswd --method=yescrypt > <person>.new
+   ```
+
+4. Type it again. Only the same one takes the place of the old. If the last line is not `written`, go back to step 3:
+
+   ```bash
+   mkpasswd --salt="$(cut -d'$' -f1-4 <person>.new)" | grep -qxFf <person>.new && sync <person>.new && mv <person>.new <person> && sync . && echo written
+   ```
+
+5. Until now the machine takes the old one. Make it take the new, with no restart:
+
+   ```bash
+   systemctl restart userborn
+   ```
+
+6. Open a second terminal on the machine, as in step 1, and try the new password there. It is well when the command
+   takes it and says nothing more. If it does not take it, go back to step 3, in the first terminal:
+
+   ```bash
+   sudo -k true
+   ```
+
+7. Only now close both terminals.
+
+If the machine goes off or the connection falls before the end, one of the two passwords works, never none: begin again
+from step 1 with it.
+
+### Somebody Saw the Passphrase of the Disks
+
+It is the one that a workstation asks at each start, and that a server at home asks when its stick is gone. A copy made
+before of a disk opens with the old one for ever. So for a server in the cloud, whose disk others can copy, do not change
+it: copy your files out, [install another](installer/README.md#install-a-server-in-the-cloud), then delete the old one with
+each copy of its disk.
+
+Each disk holds it by itself: one that you leave out still opens with the old one. Do these steps on the machine, in one
+terminal. You can stop after each: every disk then opens with the old one, the new one or both.
+
+1. List what it opens: on a workstation one line for each disk, on a server one for the system and more for the data.
+   A disk that is out is not there, and keeps the old one: do all this again once it is back:
+
+   ```bash
+   disks=$(sudo blkid --match-token TYPE=crypto_LUKS --output device) && echo "$disks"
+   ```
+
+2. Write the new one on paper. For a server this makes it, since its programs take only 8 groups of 8 of these letters:
+
+   ```bash
+   head -c 4096 /dev/urandom | tr -dc cbdefghijklnrtuv | head -c 64 | fold -w 8 | paste -sd -
+   ```
+
+3. Add it. For each disk type the old one, then the new one twice, on a server with its hyphens:
+
+   ```bash
+   for disk in $disks; do echo "$disk"; sudo cryptsetup luksAddKey "$disk"; done
+   ```
+
+4. Take the old one away. Type the new one from your paper, then the old one for each disk that the new one opens. If a disk
+   of the list is not named, go back to step 3 for it:
+
+   ```bash
+   read -rsp 'New passphrase: ' new; echo; for disk in $disks; do echo "$new" | sudo cryptsetup open --test-passphrase "$disk" && echo "$disk" && sudo cryptsetup luksRemoveKey "$disk"; done
+   ```
+
+5. Try the old one. It is well when it says `No key available with this passphrase` once for each disk of the list. For
+   one that `still opens`, do step 4 again:
+
+   ```bash
+   read -rsp 'Old passphrase: ' old; echo; for disk in $disks; do echo "$old" | sudo cryptsetup open --test-passphrase "$disk" && echo "$disk still opens"; done
+   ```
+
+A workstation has a recovery key too, another one for each disk. If they saw that paper, do step 1, then this: it takes
+the passphrase, and makes new ones, to write on paper, each with its disk. The old ones then open nothing:
+
+```bash
+for disk in $disks; do sudo systemd-cryptenroll --wipe-slot=recovery --recovery-key "$disk"; done
+```
+
+The stick of a server still opens it: for one that they may have copied, see
+[its steps](installer/README.md#the-key-stick-of-a-server-breaks-or-is-lost).

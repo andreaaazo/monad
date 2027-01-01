@@ -23,12 +23,14 @@ from steps import (
     start,
     unhealthy,
 )
+from typed import written
 
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
 BROKEN = "empty1.qcow2"
 BY_HAND = "/run/by-hand"
+EACH_MONTH = f", and {TRY} tries it each month\n"
 SHOP = "/dev/disk/by-id/usb-QEMU_QEMU_HARDDISK_shop-0:0"
 WRONG_KEY = 2
 
@@ -121,12 +123,36 @@ def close_older_keys(machine: QemuMachine, recovery: str) -> None:
 def start_alone(machine: QemuMachine) -> None:
     boot(machine)
     healthy(machine)
-    each_month = f", and {TRY} tries it each month\n"
-    answers(machine, UNSCRUBBED, "stick: whole\n", each_month)
+    answers(machine, UNSCRUBBED, "stick: whole\n", EACH_MONTH)
     left = "nothing was written: this stick opens the system already"
     refused(machine, asked(f"stick {SHOP}", "none"), left, 0)
     machine.succeed("rm /var/lib/monad-disks/stick.json", start(TRY))
-    answers(machine, UNSCRUBBED, "stick: whole\n", each_month)
+    answers(machine, UNSCRUBBED, "stick: whole\n", EACH_MONTH)
+
+
+def change_passphrase(machine: QemuMachine, readme: str, old: str) -> str:
+    section = "When Somebody Saw a Password or a Passphrase"
+    lists, draws, adds, removes, tries, _ = written(
+        readme, section, {"<person>": "alice"}
+    )[6:]
+    new = machine.succeed(draws).strip()
+    machine.succeed(
+        f"{lists} >/run/listed",
+        "test $(wc --lines </run/listed) = 2",
+        f"printf '{old}\\n{new}\\n%.0s' 1 2 >/run/typed",
+        f"{lists}; {adds} </run/typed",
+        f"{lists}; echo {old} | {{ {tries}; }} >/run/before",
+        "sed 's/$/ still opens/' /run/listed | diff - <(sed 1d /run/before)",
+        f"printf '%s\\n' {new} {old} {old} >/run/typed",
+        f"{lists}; {{ {removes}; }} </run/typed",
+        f"{lists}; echo {old} | {{ {tries}; }} >/run/after 2>&1 || true",
+        "test $(grep --count '^No key available' /run/after) = 2",
+        "! grep 'still opens' /run/after",
+        start(TRY),
+    )
+    opens(machine, new, *machine.succeed("cat /run/listed").split())
+    answers(machine, UNSCRUBBED, "stick: whole\n", EACH_MONTH)
+    return new
 
 
 def try_a_dead_stick(machine: QemuMachine, stick: str) -> None:
@@ -140,11 +166,18 @@ def try_a_dead_stick(machine: QemuMachine, stick: str) -> None:
     greets(machine, "stick: not whole\n  on ")
 
 
+def start_by_passphrase(machine: QemuMachine, passphrase: str) -> None:
+    machine.shutdown()
+    boot(machine, typed=passphrase)
+    opens(machine, passphrase, "/dev/md/system", "/dev/md/fast")
+
+
 def made_again(
     installer: QemuMachine,
     machine: QemuMachine,
     scripts: tuple[str, str],
     stick: str,
+    readme: str,
 ) -> None:
     recovery = install(installer, machine, scripts, stick)
     lose_stick(machine)
@@ -153,4 +186,6 @@ def made_again(
     make_stick(machine, recovery)
     close_older_keys(machine, recovery)
     start_alone(machine)
+    passphrase = change_passphrase(machine, readme, recovery)
     try_a_dead_stick(machine, stick)
+    start_by_passphrase(machine, passphrase)
