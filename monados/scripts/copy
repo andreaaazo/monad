@@ -79,11 +79,11 @@ Options:
 
 Exit status: 0 when the copy is whole on the stick, 65 when the folder holds a
 key, does not evaluate, or is not what the copy gives back, or the passphrase
-does not open the key of the stick, 66 when the current folder is not yours or
-cannot be read, or does not know the stick and no terminal can ask, 69 when
-findmnt or lsblk does not tell what STICK is, 73 when STICK is not on a stick, or
-STICK or the folder cannot be written. A copy that is not whole is taken away,
-and the ones from before stay.
+does not open the key of the stick, 66 when the current folder is not yours, or it
+or its history cannot be read, or it does not know the stick and no terminal can
+ask, 69 when findmnt or lsblk does not tell what STICK is, 73 when STICK is not on
+a stick, or STICK or the folder cannot be written. A copy that is not whole is
+taken away, and the ones from before stay.
 EOF
 }
 
@@ -387,7 +387,14 @@ use_history() {
   left_out+=(--exclude=./.git)
   use_pinned 'gitMinimal' "path:${MODULE_DIR}"
   git=${pinned}/bin/git
-  change=$("${git}" rev-parse --verify --quiet refs/monad/folder) || change=''
+
+  local said status=0
+  said=$("${git}" show-ref --exists refs/monad/folder 2>&1) || status=$?
+  case ${status} in
+    0) change=$("${git}" rev-parse --verify refs/monad/folder) ;;
+    2) ;;
+    *) die "${EX_NOINPUT}" "the history of this folder does not read, so the stick stays as it was: ${said#*: }" ;;
+  esac
 }
 
 export_change() {

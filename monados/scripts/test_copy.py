@@ -764,6 +764,54 @@ class HistoryTest(Keeping):
         self.assertIn("./hosts/web/host.nix", listed)
         self.assertNotIn("./.git", listed)
 
+    def test_a_history_that_does_not_read_leaves_the_stick_alone(self) -> None:
+        change = self.begin_history()
+        self.introduce_with_history(change)
+        history = self.work / "state/history"
+        name = history / "refs/monad/folder"
+        held, away = name.read_bytes(), history.with_name("away")
+        lost = history / "objects" / change[:2] / change[2:]
+        why = "the history of this folder does not read"
+        for harm, harms, mends, told in (
+            (
+                "a name cut short",
+                lambda: name.write_bytes(b""),
+                lambda: name.write_bytes(held),
+                f"{why}, so the stick stays as it was: failed to look up",
+            ),
+            (
+                "a name that is closed",
+                lambda: name.chmod(0),
+                lambda: name.chmod(0o600),
+                f"{why}, so the stick stays as it was: failed to look up",
+            ),
+            (
+                "no history where the folder says",
+                lambda: history.rename(away),
+                lambda: away.rename(history),
+                f"{why}, so the stick stays as it was: gitfile does not",
+            ),
+            (
+                "no change where the name says",
+                lambda: lost.rename(away),
+                lambda: away.rename(lost),
+                "does not give back its last change",
+            ),
+        ):
+            with self.subTest(harm):
+                harms()
+                self.stays(66, told)
+                said = self.refuses(66, told, answers=())
+                self.assertNotIn("nter passphrase", said)
+                mends()
+        self.unasked()
+
+    def test_a_history_with_no_change_yet_is_none(self) -> None:
+        self.begin_history()
+        self.git("update-ref", "-d", "refs/monad/folder")
+        said = self.ends(0, f"The copy is whole, in:\r\n  {self.today}\r\n")
+        self.assertNotIn("error:", said)
+
     def test_a_copy_of_the_same_change_takes_its_place(self) -> None:
         change = self.begin_history()
         self.introduce_with_history(change)

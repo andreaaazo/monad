@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The copy of the folder on a stick
 
-`nix run path:.#copy -- <stick>`, in the folder of an owner (ADRs 0195, 0227, 0239): `scripts/copy`, given by `lib.machines`; a
-workstation runs it by itself: `claude_docs/code/modules/folder/stick.md`. The owner's
+`nix run path:.#copy -- <stick>`, in the folder of an owner (ADRs 0195, 0227, 0239): `scripts/copy`, given by `lib.machines`; on a
+workstation by itself: `claude_docs/code/modules/folder/stick.md`. The owner's
 steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back:
 `claude_docs/code/installer/steps/lost-pc.md`.
 
@@ -26,8 +26,9 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    its source, by `findmnt`, starts with `/dev/`, and is neither that of the folder nor that of `/`: by device, two subvolumes of
    one btrfs have two. A place not mounted would take the copy, and silence the warning.
 2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so half
-   an edit, or a machine deleted by mistake, never replaces a good copy; and the file of the stick, which joins the history after. An edit
-   left out is said, but for the links of a build. With none: as it is.
+   an edit, or a machine deleted by mistake, replaces no good copy; and the file of the stick, which joins the history after. An edit
+   left out is said, but for the links of a build. With none: as it is; one that does not
+   read stops it, or the stick's key would lose its devices.
 3. Nix gives its state, before the archive: `tar --compare` sees no later file.
 4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file. Both equal: nothing
    is asked, with no terminal, unless a device has another key since. No key: one is made, closed by the passphrase, and opened by it. A key
@@ -59,9 +60,9 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 
 ## Tests
 
-- `test_copy.py`: the two commands of the guide, then each way they stop, with the stick and the folder as they were.
+- `test_copy.py`: the two commands of the guide, then each way they stop, changing nothing.
 - `test_folder.py`: the state, the warning, the app that starts.
-- A test resets HUP and INT in the child: under `nohup` it hung.
+- Tests reset HUP and INT in the child, for `nohup`.
 
 ## Open points
 

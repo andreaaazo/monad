@@ -409,6 +409,58 @@ func TestASearchThatFailsIsNoAnswer(t *testing.T) {
 	}
 }
 
+// TestANameThatDoesNotReadIsNotMissing is a disk that cut a file short, or took its rights away.
+// Git lists such a name as if it were not there, and who asks would begin again over it: whom
+// this device trusts, what it keeps aside for its owner, what the others gave.
+func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	change := sign(t, kept, "one")
+	_, err := kept.First(t.Context(), change)
+	err = errors.Join(err, kept.Keep(t.Context(), host, []byte("of the owner\n")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	device.Git("update-ref", history.Met+"bed", change)
+
+	asksTips := func(ctx context.Context) error { return failure(kept.Tips(ctx)) }
+	for name, asks := range map[string]func(ctx context.Context) error{
+		"refs/heads/folder": asksTips,
+		history.Aside: func(ctx context.Context) error {
+			return kept.Keep(ctx, person, []byte("of the owner too\n"))
+		},
+		history.Beginning: func(ctx context.Context) error {
+			return failure(kept.First(ctx, change))
+		},
+		history.Met + "bed": func(ctx context.Context) error { return failure(kept.Others(ctx)) },
+		history.Shared:      asksTips,
+	} {
+		file := filepath.Join(device.State, "history", name)
+		asksHarmed(t, file, asks, func() error { return os.Truncate(file, 0) })
+		asksHarmed(t, file, asks, func() error { return os.Chmod(file, 0) })
+	}
+}
+
+// TestASearchOfAFileThatIsGoneIsNoAnswer is an object that the disk lost: what nobody can read
+// may be a private key.
+func TestASearchOfAFileThatIsGoneIsNoAnswer(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	device.Write(host, "a key\n")
+	device.Git("commit", "--quiet", "--all", "--message", "by hand")
+	object := device.Git("rev-parse", "HEAD:"+host)
+	err := os.Remove(filepath.Join(device.State, "history", "objects", object[:2], object[2:]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if found, failed := kept.Holds(t.Context(), tips(t, kept), "^a key"); failed == nil {
+		t.Fatalf("a file that is gone is no key: it finds %v", found)
+	}
+}
+
 // TestGitTellsTheOwnerTheTruth is what git status and git restore read after a change.
 func TestGitTellsTheOwnerTheTruth(t *testing.T) {
 	t.Parallel()
@@ -513,6 +565,27 @@ func TestGivesAStateAgain(t *testing.T) {
 	}
 }
 
+// asksHarmed asks once the file of a name is harmed, which must fail, and again once it is mended.
+func asksHarmed(
+	t *testing.T, file string, asks func(ctx context.Context) error, harms func() error,
+) {
+	t.Helper()
+
+	held, err := os.ReadFile(file)
+	if err = errors.Join(err, harms()); err != nil {
+		t.Fatal(err)
+	}
+	if asks(t.Context()) == nil {
+		t.Errorf("%s does not read, and is taken for a name that is not there", file)
+	}
+	if err = errors.Join(os.Chmod(file, 0o600), os.WriteFile(file, held, 0o600)); err != nil {
+		t.Fatal(err)
+	}
+	if err = asks(t.Context()); err != nil {
+		t.Errorf("%s reads again, and the answer is %v", file, err)
+	}
+}
+
 func begin(t *testing.T) (*trial.Device, *history.History) {
 	t.Helper()
 
@@ -525,6 +598,8 @@ func begin(t *testing.T) (*trial.Device, *history.History) {
 
 	return device, kept
 }
+
+func failure[Any any](_ Any, err error) error { return err }
 
 func here(t *testing.T, kept *history.History) string {
 	t.Helper()

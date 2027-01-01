@@ -212,7 +212,8 @@ func (history *History) rest(ctx context.Context, last, tree, subject string) (s
 func (history *History) search(ctx context.Context, pattern, change string) ([]string, error) {
 	listed, err := history.git.Output(ctx, nil,
 		"grep", "-z", names, "--extended-regexp", "-e", pattern, change)
-	if ended, failed := errors.AsType[*command.EndError](err); failed && ended.Code == 1 {
+	if ended, failed := errors.AsType[*command.EndError](err); failed && ended.Code == 1 &&
+		ended.Said == "" {
 		return nil, nil
 	}
 	if err != nil {
@@ -277,6 +278,30 @@ func (history *History) named(ctx context.Context, names ...string) (map[string]
 		name, change, _ := strings.Cut(strings.TrimSpace(line), " ")
 		named[name] = change
 	}
+	for _, name := range names {
+		if named[name] != "" {
+			continue
+		}
+		if unread := history.lacks(ctx, name); unread != nil {
+			return nil, unread
+		}
+	}
 
 	return named, nil
+}
+
+// lacks fails unless a full name is not there: Git lists none that it cannot read, as after a
+// power cut, and that one would begin again.
+func (history *History) lacks(ctx context.Context, name string) error {
+	const missing = 2
+
+	_, err := history.git.Output(ctx, nil, "show-ref", "--exists", name)
+	if ended, failed := errors.AsType[*command.EndError](err); failed && ended.Code == missing {
+		return nil
+	}
+	if err == nil {
+		err = errTold
+	}
+
+	return fmt.Errorf("%s does not read: %w", name, err)
 }
