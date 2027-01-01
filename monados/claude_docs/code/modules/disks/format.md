@@ -37,15 +37,14 @@ How disko makes the layout of `claude_docs/code/modules/disks/server.md`.
   every role, with other packages:
   - the wrapper of nixpkgs' `writers/scripts.nix` brings gcc, 285 MiB on the ISO (measured), for arguments that
     disko never gives: it takes the shell one;
-  - ZFS brings Python, 155 MiB in the memory of a cloud server (measured): our systems lack its module, so `zpool`
-    fails, and `wipefs` erases its labels (trial: a whole disk, in the cloud).
+  - ZFS brings Python, 155 MiB in the memory of a cloud server (measured): nothing calls it
+    (`claude_docs/code/modules/disks/clear.md`), and `wipefs` erases its labels (trial: a whole disk, in the cloud).
   A unit test is red once disko asks for one of them no more: then take it out.
 
 ## Open points
 
 - Back by another name, as `zfs_2_3`: Python is seen by `test-installer-memory`, a compiler by `test:iso`.
-- No test formats a disk that was in ZFS, since only its `ztest` writes true labels; one on a partition was only read, in
-  `disk-deactivate.jq`.
+- No test formats a disk that was in ZFS, since only its `ztest` writes true labels.
 - A `size` of the partner too small stops the format after the wipe (trial). With a system disk
   dead, `mount` from an ISO stops.
 - After an ISO restart `format` stops, but `mount` puts wrong keys in

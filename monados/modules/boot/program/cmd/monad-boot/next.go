@@ -40,9 +40,8 @@ const (
 	older = "%[1]s runs, but it is not the last version written: the next restart starts %[2]s, " +
 		"if a disk took it. When %[2]s works, restart the server once it can, by sudo systemctl " +
 		"reboot. When it does not, sudo monad-boot confirm %[1]s keeps this one."
-	keeping = prefix + "only %s, which runs, starts from now on.\n"
-	ending  = prefix + "nothing was retired: "
-	starts  = "%[1]s runs on trial, but in minutes the server goes back by itself to the version " +
+	ending = prefix + "nothing was retired: "
+	starts = "%[1]s runs on trial, but in minutes the server goes back by itself to the version " +
 		"before it. For it to stay, over a new connection from another machine, type:\n" +
 		"  sudo monad-boot confirm %[1]s"
 	went = "%s did not stay after its restart, and %s runs again. For what the guard saw, type:\n" +
@@ -149,9 +148,7 @@ func (server server) retire() (text string, code int) {
 		return ending + word + "\n", exitRefused
 	}
 
-	_, err = fmt.Fprintf(server.talk, keeping, version)
-
-	return answer(errors.Join(err, server.write(retiring)))
+	return answer(server.write(retiring))
 }
 
 func (server server) settled(version, booted string) (string, error) {

@@ -27,6 +27,7 @@ const (
 var (
 	errAsked  = errors.New("ssh failed: exit status 1")
 	errBroken = errors.New("ssh failed: exit status 3")
+	errKept   = errors.New("ssh failed: exit status 4")
 	errGone   = errors.New("ssh failed: exit status 255")
 	errPanic  = errors.New("ssh failed: exit status 2")
 	errThere  = errors.New("ssh failed: exit status 255\nno route")
@@ -82,14 +83,23 @@ func TestFollowSaysWhetherTheEraseBegan(t *testing.T) {
 	t.Parallel()
 
 	for fails, want := range map[error][2]bool{
-		nil: {}, errAsked: {}, errBroken: {true, false},
+		nil: {}, errAsked: {}, errBroken: {true, false}, errKept: {},
 		errGone: {false, true}, errPanic: {false, true},
 	} {
 		followErr := within(t, &pc{fails: fails}, address).Follow(t.Context(), "begin")
 		if errors.Is(followErr, installation.ErrBegun) != want[0] ||
-			errors.Is(followErr, installation.ErrLost) != want[1] || !errors.Is(followErr, fails) {
+			errors.Is(followErr, installation.ErrLost) != want[1] ||
+			errors.Is(followErr, installation.ErrHeld) != errors.Is(fails, errKept) ||
+			!errors.Is(followErr, fails) {
 			t.Errorf("of %v, Follow() = %v", fails, followErr)
 		}
+	}
+	if !strings.HasSuffix(toldHeld, " 4") || installation.ExitHeld != 4 {
+		t.Errorf(
+			"the server ends with %d, and the PC waits for %q",
+			installation.ExitHeld,
+			toldHeld,
+		)
 	}
 	if !strings.HasSuffix(toldErased, " 3") || installation.ExitBegun != 3 {
 		t.Errorf(

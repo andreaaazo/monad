@@ -117,17 +117,24 @@ func (one *carries) knows(files map[string]*device.Device) {
 func (one *carries) later(passed time.Duration) {
 	one.tb.Helper()
 
-	const file = "carried.json"
-
-	content, err := os.ReadFile(filepath.Join(one.device.State, file))
-	if err != nil {
-		one.tb.Fatal(err)
+	for _, file := range []string{
+		filepath.Join(one.device.State, "carried.json"), filepath.Join(one.Run, "carried"),
+	} {
+		content, err := os.ReadFile(file)
+		if err != nil {
+			one.tb.Fatal(err)
+		}
+		var last map[string]any
+		if err = json.Unmarshal(content, &last); err == nil {
+			content, err = json.Marshal(ago(last, passed))
+		}
+		if err == nil {
+			err = os.WriteFile(file, content, 0o600)
+		}
+		if err != nil {
+			one.tb.Fatal(err)
+		}
 	}
-	var last map[string]any
-	if err = json.Unmarshal(content, &last); err != nil {
-		one.tb.Fatal(err)
-	}
-	one.keeps(file, ago(last, passed))
 }
 
 // leaves is a disk with that many bytes left.
@@ -250,11 +257,9 @@ func (one *carries) sealsFor(other *carries, what string) string {
 func (one *carries) shuts(names ...string) {
 	one.tb.Helper()
 
-	shuts := make(place.Shut)
+	shuts := place.NewShut()
 	for _, name := range names {
-		shuts[name] = &place.Out{
-			By: map[string]string{r2d2: ""}, Key: one.keyOf(name),
-		}
+		shuts.Outs[name] = &place.Out{By: []string{r2d2}, Key: one.keyOf(name)}
 	}
 	if err := shuts.Keep(one.device.State); err != nil {
 		one.tb.Fatal(err)
@@ -493,6 +498,7 @@ func served(t *testing.T, names ...string) (map[string]*carries, *carrier) {
 				Account: person(t),
 				Port:    int(netip.MustParseAddrPort(there.at).Port()),
 			},
+			Far:     meet.IsFar,
 			Free:    func(string) (int64, error) { return 8 * mebi, nil },
 			Largest: 2 * mebi,
 			Meet:    one.Meet,

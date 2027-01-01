@@ -52,3 +52,6 @@ An older version is given up: its generation by hand, its slot by the next updat
 - The version sent again by `nh` is not tried on a server that lost one: in `test:host` a build of the same recipe stands
   for it. Nor an update that takes the slot of a lost version, nor the repair of the installer with the database moved
   away.
+- A switch does not wait for it, by the source of switch-to-configuration, but Nix answers nobody until it ends, ten minutes at most: after a
+  power cut with a data disk out, or at the first update from a version without it, the guard may take a version just tested for one that
+  nobody confirmed, and go back. Nothing is lost: update again. Five minutes in `TimeoutStartSec` would be enough.

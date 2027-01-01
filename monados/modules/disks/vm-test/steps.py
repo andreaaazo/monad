@@ -250,6 +250,14 @@ def ends_whole(command: str) -> str:
     return f"{command} || test $? -eq {UNSCRUBBED}"
 
 
+def at_rest(machine: QemuMachine) -> None:
+    machine.wait_until_succeeds(
+        f"systemctl show --property=ActiveState {RESUME}"
+        " | grep --line-regexp ActiveState=inactive",
+        timeout=PROMPT,
+    )
+
+
 def healthy(machine: QemuMachine) -> None:
     machine.wait_until_succeeds(ends_whole(STATUS), timeout=WAIT)
 

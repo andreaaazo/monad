@@ -5,6 +5,7 @@
 {
   imports = [
     ./limits.nix
+    ./logins.nix
     ./options.nix
   ];
 }

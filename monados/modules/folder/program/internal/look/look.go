@@ -47,7 +47,7 @@ type Look struct {
 	// Outcome is what came of the answer.
 	outcome *question.Outcome
 	// Shut is who another device put out, while a commit by hand waits.
-	shut place.Shut
+	shut *place.Shut
 	// Unread is why the list of those did not read, and so nobody got anything until this look.
 	unread error
 	// Step is told before each step of an arrival. Only a test sets it.
@@ -73,6 +73,9 @@ type Look struct {
 	// IsThrough says that this look came to what the others gave.
 	isThrough bool
 }
+
+// withPast is what is said of a file that is too large only with what was there before.
+const withPast = ", with what it held before"
 
 func (change *change) subject() string { return few(change.files) }
 
@@ -234,6 +237,22 @@ func (look *Look) heavy(ctx context.Context, tips *history.Tips) ([]notice.Notic
 	}}, nil
 }
 
+// outgrown says that no copy of the folder can be made any more, and what ends that.
+func (look *Look) outgrown(ctx context.Context) ([]notice.Notice, error) {
+	isPast, err := look.History.IsPast(ctx)
+	if err != nil || !isPast {
+		return nil, err
+	}
+
+	return []notice.Notice{{
+		Kind: notice.Refused,
+		Text: "The folder holds more than 256 MiB with what it held before, so no server and no " +
+			"new PC takes it. Your PCs keep alike, and a large file stays where it is. A file " +
+			"that is deleted stays in the history: only one begun again on all of your PCs is " +
+			"small, and no command does that yet",
+	}}, nil
+}
+
 // present writes the file of this device, unless it is there with these keys.
 func (look *Look) present() error {
 	file := filepath.Join(look.Folder, device.Place(look.Host))
@@ -362,9 +381,13 @@ func (look *Look) whole(ctx context.Context, tips *history.Tips) ([]notice.Notic
 	if err != nil {
 		return nil, err
 	}
+	past, err := look.outgrown(ctx)
+	if err != nil {
+		return nil, err
+	}
 	said, err := look.weigh(ctx, tips, here)
 
-	return slices.Concat(said, left(stays.Links), large(stays.Large), beside(stays.Beside)), err
+	return slices.Concat(said, left(stays.Links), large(stays), beside(stays.Beside), past), err
 }
 
 // Fail says, in place of what the last look had to say, that this one failed.
@@ -432,21 +455,27 @@ func kept(aside string, files []string) []notice.Notice {
 }
 
 // large names the files that stay here, as with them no other device would take the folder.
-func large(files []string) []notice.Notice {
+func large(stays *history.Left) []notice.Notice {
+	alone := slices.DeleteFunc(slices.Clone(stays.Large), func(file string) bool {
+		return slices.Contains(stays.Past, file)
+	})
+
+	return slices.Concat(staying(alone, ""), staying(stays.Past, withPast))
+}
+
+// staying is what is said of these files, or nothing.
+func staying(files []string, past string) []notice.Notice {
 	if len(files) == 0 {
 		return nil
 	}
 
-	return []notice.Notice{
-		{
-			Files: files,
-			Kind:  notice.Left,
-			Text: "With " + few(
-				files,
-			) + " the folder would hold more than 256 MiB, and no other device " +
-				"would take it: that stays here, and the rest goes on. Move it out of the folder",
-		},
-	}
+	return []notice.Notice{{
+		Files: files,
+		Kind:  notice.Left,
+		Text: "With " + few(files) + " the folder would hold more than 256 MiB" + past +
+			", and no other device would take it: that stays here, and the rest goes on. Move it " +
+			"out of the folder",
+	}}
 }
 
 // left names the links that a build left in the folder, which stay here.

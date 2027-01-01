@@ -33,7 +33,11 @@ func TestKeepsLittleOfWhatNeverEnds(t *testing.T) {
 			t.Errorf("with the limit %d it keeps %d bytes: %v", limit, len(printed), err)
 		}
 	}
-	_, err := shell.Output(t.Context(), nil, "-c", "yes no | head -c "+many+" >&2; exit 3")
+	size, err := shell.Size(t.Context(), nil, "-c", "head -c "+many+" /dev/zero")
+	if err != nil || size != 1000*most {
+		t.Errorf("it counts %d bytes: %v", size, err)
+	}
+	_, err = shell.Output(t.Context(), nil, "-c", "yes no | head -c "+many+" >&2; exit 3")
 	ended, failed := errors.AsType[*command.EndError](err)
 	if !failed || ended.Code != 3 || !strings.HasPrefix(ended.Said, "no\n") ||
 		len(ended.Said) > 64<<10 {
