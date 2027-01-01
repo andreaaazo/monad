@@ -39,10 +39,15 @@ const (
 	unchanged = "nothing is changed"
 )
 
+// hold is why a device cannot just go, and what its owner does of it.
+type hold struct{ mend, why string }
+
 // exit is a device on its way out.
 type exit struct {
 	*parting
 
+	// Holds is what holds the device, or nothing.
+	holds *hold
 	// Seen is the tree that the owner is shown, then the one that they approved.
 	seen  *offer
 	given *settings
@@ -156,12 +161,12 @@ func (one *exit) closes(ctx context.Context) error {
 		"machines that read them.\n")
 }
 
-// doubts asks for the day when nothing can be made of the folder without the device: who had it
-// may have written just that. With no day nothing is changed, as the owner mends what is their
-// own.
+// doubts asks for the day when the device cannot just go: who had it may have written what holds
+// it.
+// With no day nothing is changed, as the owner mends what is their own.
 func (one *exit) doubts(ctx context.Context) error {
-	err := one.prints("\nWithout ", one.name, " nothing can be made of your folder: ", one.Wrong,
-		"\nWho has it may have written that.\n")
+	err := one.prints("\nIt cannot just go: ", one.holds.why, ".\nWho has ", one.name,
+		" may have written that.\n")
 	if err != nil {
 		return err
 	}
@@ -170,8 +175,7 @@ func (one *exit) doubts(ctx context.Context) error {
 		return errors.New(unchanged)
 	}
 	if err == nil && day.IsZero() {
-		err = stop("nothing can be made of your folder without ", one.name, ": ", one.Wrong, asWas,
-			". Mend it in ", one.given.Folder, thenAgain, notice.Typed(one.name))
+		err = stop(one.holds.why, asWas, ". ", one.holds.mend)
 	}
 	one.from = day
 
@@ -188,13 +192,12 @@ func (one *exit) ends(ctx context.Context) error {
 	return errors.Join(one.closes(ctx), one.updates(ctx))
 }
 
-// goes has the device out after the yes, and asks for the day first when nothing can be made of
-// the folder without it.
+// goes has the device out after the yes, and asks for the day first when something holds it.
 func (one *exit) goes(ctx context.Context) (err error) {
-	if one.Wrong == "" {
+	if one.holds == nil {
 		err = one.puts(context.WithoutCancel(ctx), false)
 	}
-	if err != nil || one.Wrong == "" {
+	if err != nil || one.holds == nil {
 		return err
 	}
 	err = one.doubts(ctx)
@@ -276,21 +279,32 @@ func (one *exit) lets(keys []string) []string {
 	})
 }
 
-// locks refuses to leave a server that nobody enters.
-func (one *exit) locks(keys []string) error {
+// locks is why a device cannot go, when it would leave a server that nobody enters.
+func (one *exit) locks(keys []string) *hold {
 	for _, server := range slices.Sorted(maps.Keys(one.Servers)) {
 		user := one.Servers[server].User
 		mine := func(key string) bool { return owner(key) == user }
 		if slices.ContainsFunc(keys, mine) && !slices.ContainsFunc(one.Keys, func(key string) bool {
 			return mine(key) && !slices.Contains(keys, key)
 		}) {
-			return stop("without ", strings.Join(keys, andAlso), " nobody would enter ", server,
-				", since ", user, " has no other key. Write another one under sshKeys in ",
-				people, user, person, ", then type this again in two minutes", asWas)
+			return &hold{
+				mend: "Write another one under sshKeys in " + people + user + person +
+					", then type this again in two minutes",
+				why: "without " + strings.Join(keys, andAlso) + " nobody would enter " + server +
+					", since " + user + " has no other key",
+			}
 		}
 	}
 
 	return nil
+}
+
+// makesNone is why a device cannot go, when nothing can be made of the folder without it.
+func (one *exit) makesNone(why string) *hold {
+	return &hold{
+		mend: "Mend it in " + one.given.Folder + thenAgain + notice.Typed(one.name),
+		why:  "without " + one.name + " nothing can be made of your folder: " + why,
+	}
 }
 
 // names is each device of the folder, for who types none of them.
@@ -334,11 +348,12 @@ func (one *exit) out(ctx context.Context) error {
 	if len(keys) == 0 && (!isOut || len(one.Went) == 0) {
 		keys, err = one.held(ctx)
 	}
-	if err == nil {
-		err = one.locks(keys)
-	}
 	if err != nil {
 		return err
+	}
+	one.holds = one.locks(keys)
+	if one.Wrong != "" {
+		one.holds = one.makesNone(one.Wrong)
 	}
 	if isOut && len(keys) == 0 {
 		return one.prints(one.name, " is out already.\n")
@@ -377,9 +392,10 @@ func (one *exit) puts(ctx context.Context, anyway bool) error {
 	err := one.tells(ctx, putsWord, &going{
 		Anyway: anyway, Keys: one.Went, Name: one.name,
 	}, found)
+	if err == nil && found.Wrong != "" {
+		one.holds = one.makesNone(found.Wrong)
+	}
 	if err != nil || found.Wrong != "" {
-		one.Wrong = found.Wrong
-
 		return err
 	}
 	one.Change = found.Change
@@ -588,7 +604,7 @@ func (one *exit) then() string {
 			". Type this there too, or put that one out here if it is gone as well.\n"
 	case !one.Begun:
 		return gone + ". The history of the folder begins in some minutes.\n"
-	case others != "" && one.Wrong != "":
+	case others != "" && one.holds != nil:
 		gone += " here. These take it with the folder that you choose now: " + others
 	case others != "":
 		gone += ". These take it by themselves as they meet this machine: " + others

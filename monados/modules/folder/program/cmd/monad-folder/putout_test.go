@@ -195,9 +195,10 @@ func TestNobodyGoesOutWithoutAYes(t *testing.T) {
 			"your folder has no device la?[2Jp. Nothing is changed. It has:" + all,
 		},
 		{"desk", "", "this machine is desk itself: type it on another one. Nothing is changed"},
-		{"lap", "", "without alice/lap nobody would enter vader, since alice has no other key. " +
-			"Write another one under sshKeys in people/alice/person.nix, then type this again in " +
-			"two minutes. Nothing is changed"},
+		{"lap", "yes\nnever\n", "without alice/lap nobody would enter vader, since alice has no " +
+			"other key. Nothing is changed. Write another one under sshKeys in " +
+			"people/alice/person.nix, then type this again in two minutes"},
+		{"lap", "yes\n", "nothing is changed"},
 		{"stick-1", "alice/none\n", "no key is named alice/none. Nothing is changed"},
 		{"stick-1", "\ny\n", "nothing is changed"},
 		{"stick-1", "\n", "nothing is changed"},

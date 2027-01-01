@@ -268,8 +268,9 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 			types: "yes\n" + ages + "1\nyes\n" + key + "yes\n",
 			lacks: []string{"WITHLAP"},
 			says: []string{
-				yesNow + "\nWithout lap nothing can be made of your folder: desk does not " +
-					"evaluate: error: lap is needed\nWho has it may have written that.\n" + day +
+				yesNow + "\nIt cannot just go: without lap nothing can be made of your folder: " +
+					"desk does not evaluate: error: lap is needed.\nWho has lap may have written " +
+					"that.\n" + day +
 					"\nlap is out.\n",
 				"   1  flake.nix: whose code your machines run\n",
 				"\nNothing can be made of it so: desk does not evaluate: error: lap is needed\n",
@@ -278,7 +279,7 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 		"a flake.nix that needs it, never": {
 			files: map[string]string{"flake.nix": "WITHLAP\n"}, types: "yes\nnever\n",
 			stays: true,
-			ends: "nothing can be made of your folder without lap: desk does not evaluate: " +
+			ends: "without lap nothing can be made of your folder: desk does not evaluate: " +
 				"error: lap is needed. Nothing is changed. Mend it in FOLDER, then type again: " +
 				"sudo monad-folder put-out lap",
 		},
@@ -291,13 +292,26 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 			types: "yes\n" + ages + "no\n",
 			ends:  stays,
 		},
+		"no other key of its owner, never": {
+			files: map[string]string{alice: `{"sshKeys":{"lap":"ssh lapA"}}`},
+			types: "yes\nnever\n", stays: true, ends: "without alice/lap and bob/lap nobody would " +
+				"enter vader, since alice has no other key. Nothing is changed. Write another one " +
+				"under sshKeys in people/alice/person.nix, then type this again in two minutes",
+		},
+		"no other key of its owner": {
+			files: map[string]string{alice: `{"sshKeys":{"lap":"ssh lapA"}}`},
+			types: "yes\n" + ages + "2\nyes\n" + key + "yes\n", lock: newest, opened: true,
+			lacks: []string{"lapA"}, holds: []string{"secondB"}, says: []string{
+				"\nNothing can be made of it so: nobody would enter vader any more\n",
+			},
+		},
 		"a person that does not read": {
 			files: map[string]string{alice: `{"sshKeys":{"lap":"ssh lapA"},"a":"UNREAD"}`},
 			types: "yes\n" + ages + "2\nyes\n" + key + "yes\n", lock: newest, opened: true,
 			strict: true, lacks: []string{"UNREAD", "lapA"}, holds: []string{"secondB"},
 			says: []string{
-				"\nWithout lap nothing can be made of your folder: " + alice + " does not " +
-					"evaluate: error: " + alice + " is no data\n",
+				"\nIt cannot just go: without lap nothing can be made of your folder: " + alice +
+					" does not evaluate: error: " + alice + " is no data.\n",
 				"\nNothing can be made of it so: " + alice + " does not evaluate: ",
 			},
 		},
