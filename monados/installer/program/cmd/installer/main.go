@@ -95,7 +95,10 @@ func (stopped *stoppedError) Error() string {
 
 func (stopped *stoppedError) Unwrap() error { return stopped.cause }
 
+func outliveWhoReadsIt() { signal.Notify(make(chan os.Signal, 1), syscall.SIGPIPE) }
+
 func runMain() int {
+	outliveWhoReadsIt()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
