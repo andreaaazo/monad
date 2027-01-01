@@ -5,6 +5,7 @@
 {
   imports = [
     ./devices.nix
+    ./fonts.nix
     ./options.nix
   ];
 }

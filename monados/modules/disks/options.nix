@@ -186,7 +186,7 @@ let
 in
 {
   options.monad.disks = {
-    enable = lib.mkEnableOption "the disk layout, built by disko";
+    enable = lib.mkEnableOption "the disk layout, built by disko. No layout has a bcache, so a disk that says it is part of one is not joined by itself";
     main = lib.mkOption {
       type = disk (types.listOf kind);
       description = "System disk.";

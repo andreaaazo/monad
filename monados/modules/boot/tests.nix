@@ -6,6 +6,7 @@
   evaluate,
   lib,
   machine,
+  onEachRole,
   ...
 }:
 let
@@ -45,6 +46,67 @@ in
       plymouth = false;
       timeout = 30;
     };
+  };
+
+  testStartsAServerWithNoTpmAndNoBus = {
+    expr = onEachRole (
+      { boot, systemd, ... }:
+      let
+        inherit (boot) initrd;
+        named =
+          word: names:
+          lib.naturalSort (lib.unique (lib.filter (lib.hasInfix word) names));
+        before =
+          initrd.availableKernelModules
+          ++ initrd.systemd.additionalUpstreamUnits
+          ++ lib.attrNames initrd.systemd.contents
+          ++ lib.attrNames initrd.systemd.units
+          ++ lib.attrNames initrd.systemd.users;
+      in
+      {
+        bus = named "bus" before;
+        measures = named "pcr" (before ++ systemd.additionalUpstreamSystemUnits);
+        tpm = named "tpm" before;
+        tpmLater = named "tpm" systemd.additionalUpstreamSystemUnits;
+      }
+    );
+    expected =
+      let
+        none = {
+          bus = [ ];
+          measures = [ ];
+          tpm = [ ];
+          tpmLater = [ ];
+        };
+      in
+      {
+        cloud = none;
+        server = none;
+        workstation = {
+          bus = [
+            "/etc/dbus-1"
+            "dbus.service"
+            "dbus.socket"
+            "messagebus"
+          ];
+          measures = [
+            "systemd-pcrextend.socket"
+            "systemd-pcrextend@.service"
+            "systemd-pcrlogin@.service"
+          ];
+          tpm = [
+            "systemd-tpm2-setup-early.service"
+            "tpm2.target"
+            "tpm-crb"
+            "tpm-tis"
+          ];
+          tpmLater = [
+            "systemd-tpm2-setup.service"
+            "systemd-tpm2-setup-early.service"
+            "tpm2.target"
+          ];
+        };
+      };
   };
 
   testTellsWhoEntersWhatIsLeftToType = {

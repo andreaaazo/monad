@@ -2,7 +2,13 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ machine, ... }: {
+{
+  lib,
+  machine,
+  onEachRole,
+  ...
+}:
+{
   testRefusesEveryKindOfSleep = {
     expr =
       let
@@ -21,6 +27,23 @@
         AllowHibernation = false;
         AllowSuspend = false;
       };
+    };
+  };
+
+  testRunsNothingAroundASleepThatNeverComes = {
+    expr = onEachRole (
+      config:
+      lib.intersectLists [ "post-boot" "sleep-actions" ] (
+        lib.attrNames config.systemd.services
+      )
+    );
+    expected = {
+      cloud = [ ];
+      server = [ ];
+      workstation = [
+        "post-boot"
+        "sleep-actions"
+      ];
     };
   };
 }

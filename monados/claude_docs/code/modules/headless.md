@@ -12,6 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | --- | --- |
 | `options.nix` | the schema: the switch |
 | `devices.nix` | what the hardware report turns on for a person, turned off |
+| `fonts.nix` | no `/etc/fonts`: a service that draws text turns `fonts.fontconfig` on again |
 | `tests.nix` | its unit test, with the switch on and off, on `tests/laptop.nix` |
 
 ## How it works

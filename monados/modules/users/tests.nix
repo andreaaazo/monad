@@ -213,6 +213,15 @@ in
       };
   };
 
+  testLooksForNobodyWhoLingers = {
+    expr = onEachRole (config: config.systemd.services ? linger-users);
+    expected = {
+      cloud = false;
+      server = false;
+      workstation = false;
+    };
+  };
+
   testNeedsPersistence = {
     expr = evaluate { settings.monad.persistence.enable = lib.mkForce false; };
     expectedError.msg = "monad.users reads the password hash under monad.persistence.root";

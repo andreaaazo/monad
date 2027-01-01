@@ -8,6 +8,8 @@ let
 in
 {
   config = lib.mkIf cfg.enable {
+    powerManagement.enable = false;
+
     services.logind.settings.Login.HandleLidSwitch = "ignore";
 
     systemd.sleep.settings.Sleep = {

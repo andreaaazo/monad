@@ -19,6 +19,7 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 | `menu.nix` | no menu of NixOS, `monad-boot-align-<n>` for each disk |
 | `mirror.nix`, `mirror.sh` | what the hook runs; with `--align`, the unit |
 | `grub/server.cfg` | the menu |
+| `tpm.nix`, `bus.nix` | `left-out.md` |
 | `vm-test/{server,parts}.nix` | `test:slice`: `boot-each-disk`, `boot-halves`, `boot-server`, `boot-parts` |
 
 ## How it works
@@ -37,7 +38,7 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 
 ## A disk that returns
 
-- `monad-boot-align-<n>` starts with the mount of its partition: at each boot, and at the
+- `monad-boot-align-<n>` starts with the mount of its partition: at each boot, at the
   end of `monad-disks join` or `replace`; a disk plugged in by hand waits for the next.
 - On a version this store did not write, or a partition that does not read, it fails and touches
   nothing. A switch writes over both.
@@ -61,7 +62,7 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 
 - `server.cfg` reads the signed `(*,gpt1)/monados/?/parameters`: the first partition alone.
   What it lists: `turn.md`.
-- Damaged parameters are not listed; damaged, a kernel or initrd does not load (trial).
+- Damaged parameters are not listed; a damaged kernel or initrd does not load (trial).
 
 ## Tests
 
@@ -72,7 +73,7 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 - `boot-parts`: four wrong passphrases; a disk and a service that fail; the person logs in
   on another board, with no screen; a start that fails before the unlock, and after, the
   version or `/nix` missing; a panic at each start: three restarts, then it stops.
-- nix-unit: no part of NixOS's menu, the assertions, the unit, the kernel's line.
+- nix-unit: what it turns off, the assertions, the kernel's line.
 
 ## Open points
 
@@ -81,4 +82,4 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 - Each panic writes up to 10 KiB in the firmware, until 5 are left (`efi-pstore.c`).
 - A damaged `boot.cfg` falls to its slot `a`, maybe the older (accepted, ADR 0048).
 - A `boot.json` lacking a field leaves every disk out. After some errors GRUB waits 10 s (trial).
-- Not tested: hardware (`wide.md`).
+- Not tested: hardware.
