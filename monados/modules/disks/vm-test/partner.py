@@ -41,6 +41,7 @@ from steps import (
     pull_under_writes,
     refused,
     replacing,
+    roomy,
     unhealthy,
     whole,
     written,
@@ -49,6 +50,7 @@ from steps import (
 if TYPE_CHECKING:
     from test_driver.machine import QemuMachine
 
+LARGE_JOURNAL = 60 * 2048
 MIRRORED = {0: "in_sync", 1: "in_sync,write_mostly"}
 
 
@@ -69,6 +71,32 @@ def read_from_fast(machine: QemuMachine) -> None:
         raise AssertionError(message)
     if sectors_read(machine, names[1]) != partner:
         message = "a read of the fast data reached the partner"
+        raise AssertionError(message)
+
+
+def enlarge_journal(machine: QemuMachine) -> None:
+    name, device = "integrity-fast-1", partition("b", 4)
+    leg = f"/dev/mapper/{name}"
+    machine.succeed(
+        f"mdadm /dev/md_fast --fail {leg} --remove {leg}",
+        f"integritysetup close {name}",
+        "integritysetup format --batch-mode --journal-size 64M"
+        f" --sector-size 4096 {device}",
+        f"integritysetup open {device} {name}",
+        f"mdadm /dev/md_fast --add-spare {leg} && echo writemostly"
+        f" > /sys/block/md_fast/md/dev-$(basename $(realpath {leg}))/state",
+    )
+    whole(machine, "fast")
+    machine.succeed(f"systemctl restart {RETURN}")
+    machine.shutdown()
+
+    boot_whole(machine)
+    expect(machine, "fast", MIRRORED)
+    sectors = machine.succeed(
+        f"dmsetup table {name} | grep -o 'journal_sectors:[0-9]*'"
+    )
+    if int(sectors.partition(":")[2]) < LARGE_JOURNAL:
+        message = f"the leg kept its small journal: {sectors}"
         raise AssertionError(message)
 
 
@@ -186,6 +214,8 @@ def partnered(
     opens(machine, recovery, partition("b", 3), partition("c", 3))
     expect(machine, "system", {**MIRRORED, 2: SPARE, 3: SPARE})
     expect(machine, "fast", MIRRORED)
+    roomy(machine)
+    enlarge_journal(machine)
     machine.succeed(f'test -z "$(wipefs {partition("d", 3)})"')
     read_from_fast(machine)
     delay_spare(machine)
