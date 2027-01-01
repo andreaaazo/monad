@@ -51,6 +51,21 @@ func TestTheSecondStopsAndNamesTheFirst(t *testing.T) {
 	}
 }
 
+func TestAProgramBehindItsWrapperKeepsItsName(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range [][2]string{
+		{"/b/.monad-disks-wrapped\x00keep\x00/disk/b\x00", "monad-disks keep /disk/b"},
+		{"/bin/.hidden\x00", ".hidden"},
+		{"/bin/gift-wrapped\x00-wrapped\x00", "gift-wrapped -wrapped"},
+	} {
+		root := t.TempDir()
+		lists(t, root, holds(t, root+changes))
+		writes(t, root+"/proc/812/cmdline", test[0])
+		expects(t, turn.Disks, root, "process 812 ("+test[1]+")", nil)
+	}
+}
+
 func TestTheFirstMayHaveNoName(t *testing.T) {
 	t.Parallel()
 
