@@ -27,8 +27,8 @@ network and the port of the tunnel, `program/internal/tunnel/` who is found, `pr
    takes keys of the right form alone.
 4. `monad-folder-visit.service`, the person, takes `refs/monad/folder` of each that was found into `refs/devices/<name>`, by `git fetch`. It
    talks to the tunnel alone (`IPAddressDeny`), so it can ask no name. 1 GiB of memory, 256 MiB a file and 1 GiB of history hold a device turned bad.
-5. The other hears it at `monad-folder-hear.socket`, bound to the tunnel: one sshd for each visit, as the person, with no network of its
-   own. When the visitor has a change that this one never saw, it is visited back. A visit back asks for none, so no two go on for ever.
+5. The other hears it at `monad-folder-hear.socket`, bound to the tunnel and out of `sockets.target`, or a switch stands 300 s (CI): the
+   call, which makes the tunnel, comes after that. One sshd for each visit, as the person, with no network. When the visitor has a change that this one never saw, it is visited back. A visit back asks for none, so no two go on for ever.
 6. `monad-folder-news.path` starts a look when something came: one after each visit ran without end (VM).
 
 No unit ends `failed` (`claude_docs/code/modules/folder.md`).
@@ -38,7 +38,7 @@ No unit ends `failed` (`claude_docs/code/modules/folder.md`).
 - A packet goes to `ff02::1`, all the machines of the link: the right one answers, in 13 ms (trial).
 - Five packets when a card finds a network, spread among the cards, the cables first; two where it was last heard. The kernel repeats one each
   5.2 to 5.7 s (trial): the call counts them, and only changes their address. So 23 s where nobody is.
-- An answer that lands beside the next address loses its own: the call gives it the link of its packet.
+- The call reads the kernel after each address that it gives: who answered before that gets back the link of its packet.
 - Then its address is `[::1]:9`, so nothing leaves. A peer is never removed and added: the kernel would forget which of its packets are old,
   and answer a stranger who recorded one (trial).
 - `/run/monad-folder-call/called.json`: who is here, and who was looked for, by card and by how many times it found a network

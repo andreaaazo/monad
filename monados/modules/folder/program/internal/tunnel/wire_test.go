@@ -127,7 +127,7 @@ func TestReadsWhoTheKernelHears(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]peer{
-		"bmV3": {}, bed: {link: "eth0", sent: 148},
+		"bmV3": {}, bed: {sent: 148},
 		lap: {
 			at: "fe80::15:1aff:fe70:ab1b", heard: time.Unix(1798748558, 0), link: "eth0",
 			sent: 356,

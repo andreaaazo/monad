@@ -126,8 +126,8 @@ func Call(
 		return err
 	}
 	search := &search{
-		after: &Called{Links: make(map[string]*Asked)}, kernel: kernel,
-		sought: make(map[string]*hunt),
+		after: &Called{Links: make(map[string]*Asked)}, found: make(map[string]bool),
+		kernel: kernel, sought: make(map[string]*hunt),
 	}
 	for _, link := range links {
 		search.begin(link, before.on(link).Whom, known, publics)
@@ -142,7 +142,7 @@ func Call(
 		return err
 	}
 	for _, public := range publics {
-		if known[public].talks() {
+		if known[public].talks() || search.found[public] {
 			search.after.Here = append(search.after.Here, public)
 		}
 	}
@@ -150,8 +150,10 @@ func Call(
 	return search.after.keep(file)
 }
 
-// hunt is the search of one device: the link of the last packet, and of each still to send.
+// hunt is the search of one device: when it was heard before, the link of the last packet, and of
+// each still to send.
 type hunt struct {
+	heard time.Time
 	left  time.Time
 	last  string
 	links []string
@@ -162,12 +164,14 @@ type hunt struct {
 type search struct {
 	kernel Kernel
 	after  *Called
+	found  map[string]bool
 	sought map[string]*hunt
 }
 
 // begin says whom to look for on a link: who was not yet, and who was last heard there.
 // One that talks is left alone, and is looked for later where it was not yet: it may talk
-// from a network that this machine has left.
+// from a network that this machine has left. So is one heard as lately whose address was lost: the
+// kernel sends it no new greeting before its session is over.
 func (search *search) begin(link Link, asked []string, known map[string]peer, publics []string) {
 	after := &Asked{Later: make(map[string]time.Time), Ups: link.Ups}
 	search.after.Links[link.Name] = after
@@ -175,45 +179,65 @@ func (search *search) begin(link Link, asked []string, known map[string]peer, pu
 	for _, public := range publics {
 		before, one := slices.Contains(asked, public), known[public]
 		switch {
-		case one.talks() && !before:
+		case one.fresh() && (!before || !one.talks()):
 			after.Later[public] = one.heard.Add(alive)
 
 			continue
 		case one.talks():
 		case !before:
-			search.seek(public, link.Name, Looks)
+			search.seek(public, link.Name, Looks, one)
 		case one.link == link.Name:
-			search.seek(public, link.Name, again)
+			search.seek(public, link.Name, again, one)
 		default:
 		}
 		after.Whom = append(after.Whom, public)
 	}
 }
 
-// follow goes on with a device, by what the kernel now says of it. One whose answer came between
-// the last look and the next address has lost its own: the link of its packet finds it again.
+// follow goes on with a device, by what the kernel now says of it.
 func (search *search) follow(ctx context.Context, public string, one peer) error {
 	hunt := search.sought[public]
 	switch {
 	case one.talks():
 		delete(search.sought, public)
-		if one.at == "" {
-			return search.kernel.turn(ctx, public, hunt.last)
-		}
 	case one.sent > hunt.sent && len(hunt.links) > 0:
 		hunt.left, hunt.last, hunt.sent = time.Now(), hunt.links[0], one.sent
 		hunt.links = hunt.links[1:]
 		if len(hunt.links) > 0 {
-			return search.kernel.turn(ctx, public, hunt.links[0])
+			return search.move(ctx, public, hunt.links[0])
 		}
 	case len(hunt.links) == 0 && time.Since(hunt.left) >= answer:
-		delete(search.sought, public)
+		defer delete(search.sought, public)
 
-		return search.kernel.turn(ctx, public, "")
+		return search.move(ctx, public, "")
 	default:
 	}
 
 	return nil
+}
+
+// move gives a device its next address, then looks whether it was heard before that: its own
+// address was written over, so it gets back the link of the last packet. The kernel takes its
+// address again from its next word.
+func (search *search) move(ctx context.Context, public, link string) error {
+	if err := search.kernel.turn(ctx, public, link); err != nil {
+		return err
+	}
+	known, err := search.kernel.peers(ctx)
+	if err != nil {
+		return err
+	}
+	one, hunt := known[public], search.sought[public]
+	if !one.fresh() || one.heard.Equal(hunt.heard) {
+		return nil
+	}
+	search.found[public] = true
+	delete(search.sought, public)
+	if one.talks() {
+		return nil
+	}
+
+	return search.kernel.turn(ctx, public, hunt.last)
 }
 
 // run looks for all the devices at once. The kernel repeats a packet by itself, five
@@ -238,10 +262,10 @@ func (search *search) run(ctx context.Context) error {
 }
 
 // seek spreads the packets of a device on a link among those on the others.
-func (search *search) seek(public, link string, looks int) {
+func (search *search) seek(public, link string, looks int, one peer) {
 	sought := search.sought[public]
 	if sought == nil {
-		sought = &hunt{}
+		sought = &hunt{heard: one.heard}
 		search.sought[public] = sought
 	}
 	step := 1 + len(sought.links)/looks
@@ -266,7 +290,7 @@ func (search *search) start(ctx context.Context) (time.Time, error) {
 	end := time.Now()
 	for public, hunt := range search.sought {
 		hunt.last = hunt.links[0]
-		if err := search.kernel.turn(ctx, public, hunt.last); err != nil {
+		if err := search.move(ctx, public, hunt.last); err != nil {
 			return end, err
 		}
 		if last := time.Now().Add(time.Duration(len(hunt.links)) * longest); last.After(end) {
@@ -304,10 +328,13 @@ func (search *search) step(ctx context.Context) error {
 
 // talks says whether the kernel still holds a session with the device: to look for it
 // anew would cut what it is taking.
-func (one peer) talks() bool {
+func (one peer) talks() bool { return one.link != "" && one.fresh() }
+
+// fresh says whether the device was heard as lately as a session lasts.
+func (one peer) fresh() bool {
 	age := time.Since(one.heard)
 
-	return one.link != "" && age >= 0 && age < alive
+	return age >= 0 && age < alive
 }
 
 // settle makes the kernel know the devices of the folder and no other.

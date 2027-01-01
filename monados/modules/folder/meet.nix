@@ -149,7 +149,12 @@ in
 
       sockets.monad-folder-hear = {
         description = "The door for the other devices of the folder, in the tunnel alone";
+        after = [ "sysinit.target" ];
+        before = [ "shutdown.target" ];
+        conflicts = [ "shutdown.target" ];
+        requires = [ "sysinit.target" ];
         startLimitIntervalSec = 0;
+        unitConfig.DefaultDependencies = false;
         socketConfig = {
           Accept = true;
           BindIPv6Only = "ipv6-only";
