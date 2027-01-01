@@ -29,4 +29,3 @@ What a host may weigh: `tests/sizes.{nix,py,json}`.
 
 - `vader` is weighed as a virtual machine, with no firmware and no NVIDIA driver: a real workstation weighs 430 MiB of
   firmware more, and no limit reads either (ADR 0194).
-- `workstation` was measured one nixpkgs before today's.

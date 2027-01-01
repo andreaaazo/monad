@@ -20,9 +20,9 @@ composition root; with them, how every Nix that does work is the pinned one.
   `flake.nix` holds no logic: every output is wired in the composition root
   (`claude_docs/code/flake-modules.md`).
 - `flake.lock` is generated and carries no header: `../REUSE.toml` gives it its license.
-  `task lock` brings it in line with `flake.nix` without moving an input, `task update`
-  moves the inputs (`claude_docs/code/scripts.md`), and Renovate refreshes it
-  (`claude_docs/topics/ci/renovate.md`).
+  `task lock` brings it in line with `flake.nix`, moving no input; `task update`, which
+  Renovate runs, moves each old enough (`claude_docs/topics/ci/renovate.md`) on the branch it
+  names: a default can change.
 - The store path and the version of each pinned input, and how to read them:
   `claude_docs/sources.md`.
 
@@ -35,8 +35,8 @@ composition root; with them, how every Nix that does work is the pinned one.
 - `benchmarks/`, `tests/` and `scripts/` are no layer: they hold what the benchmarks, the
   unit tests and the tasks share (`claude_docs/code/benchmarks.md`,
   `claude_docs/code/tests.md`, `claude_docs/code/scripts.md`).
-- There is no `src/` (the user decided): almost everything here is code, Nix needs no
-  such folder, and none of the six pinned inputs has one (checked on 2026-12-20). What every
+- There is no `src/` (the user decided): almost everything here is code, Nix needs
+  none, and no pinned input has one (2026-12-20). What every
   machine needs is in `core/`.
 - A new top folder is a new layer: it gets its row in the table of
   `claude_docs/overview.md` and in the map of `CLAUDE.md`.

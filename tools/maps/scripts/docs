@@ -80,10 +80,13 @@ else of tools/maps; that each Taskfile has only the keys and the forms of a comm
 that modules.tmpl lists, none of which turns a task green with nothing run or loses its
 failure, and no mise.toml a variable of Task; and that Renovate
 relocks the root and each of config_roots after an update of its tools: the one rule of
-.github/renovate.json with postUpgradeTasks, with no matcher but matchFileNames and no
+.github/renovate.json with postUpgradeTasks, beside that of the flakes, with no matcher but
+matchFileNames and no
 ! in it, matches its mise.toml, commits its mise.lock and its .mise/locks, installs
 mise, and runs its mise lock --bump, after the install of uv where .mise/locks has a
-tool of PyPI, with no other command or setting;
+tool of PyPI, with no other command or setting; that it leaves monados/flake.lock to
+monados/scripts/update alone, which holds the release age, and that no flake.lock that it
+moves itself has an input but nixpkgs, or a newer one than monados/flake.lock;
 and RENOVATE_ALLOWED_COMMANDS, in the step of .github/workflows/renovate.yml that runs
 Renovate, allows each. Then check that the types of the commit messages, those of the
 rule type-enum of the configuration that PROGRAM --print-config prints, each have a
@@ -129,7 +132,8 @@ benchmarks: the one that measures, keeps its run for 90 days, a red one too, and
 to the latest main, or says, with the end of its log, that a benchmark with no entry
 failed, the one that proposes it, with a branch for each commit, which tests the entry
 in each of its steps
-and not in the job, and the job commits of ci.yml, which checks that no entry is lost; the
+and not in the job, and the job commits of ci.yml, which checks that no entry is lost, and
+that no test in a machine waits for a sentence taken away; the
 workflow monados-compare.yml, which runs commits that nobody reviewed: its start, by hand
 alone, its permissions, its line, and its jobs, whole; no
 cache and no tools of a module in a job of monados.yml or of a workflow it calls,

@@ -631,7 +631,10 @@ in
         ) config.networking.firewall.interfaces;
         listens =
           lib.mapAttrs
-            (_: socket: { inherit (socket) socketConfig startLimitIntervalSec; })
+            (_: socket: {
+              inherit (socket) before socketConfig startLimitIntervalSec;
+              waitedByEachService = socket.unitConfig.DefaultDependencies or true;
+            })
             (
               lib.filterAttrs (
                 _: socket:
@@ -660,6 +663,7 @@ in
             ip6 saddr fe80::/10 udp dport 51820 socket wildcard 1 accept
             ip6 saddr fe80::/10 udp dport @monad-folder-door udp length 100 @th,64,32 0x02000000 socket wildcard 1 accept'';
           listens.monad-folder-hear = {
+            before = [ "shutdown.target" ];
             socketConfig = {
               Accept = true;
               BindIPv6Only = "ipv6-only";
@@ -669,6 +673,7 @@ in
               TriggerLimitIntervalSec = 0;
             };
             startLimitIntervalSec = 0;
+            waitedByEachService = false;
           };
         };
       };

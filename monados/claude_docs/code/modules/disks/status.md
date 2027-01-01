@@ -17,12 +17,12 @@ The last set, `stick`, is no disk: `try.md`.
   what to do, or what the server does alone and until when; then the disks, one a line. A fault that has only a disk to name has no first two.
 - *In use*: a disk that works. *Set aside*: one that stays out until a person chooses, never one that comes back alone.
 - **No line says to take out a disk that another set may need**: only one whose every leg is set aside, or, once it
-  gave no answer, one that no set uses now and whose sets miss no other disk.
+  gave no answer, one that no set uses now and whose sets miss none.
 - One disk has one step, the same under each of its sets: the owner reads the first. A leg not open: `names.md`.
-  Unreadable blocks: `halves.md`. One that waits for a read: `progress.md`. While a copy of `look --write` waits, it is
-  the answer (`write.md`), for a leg not open and a missing disk too, and no line offers a new disk or `keep`, which are
-  refused, or the files of the others, which lack the copy. With their array stopped, a silent disk is asked first, then
-  the restart comes: no disk out or missing holds it back, unless a btrfs would close.
+  Unreadable blocks, and what btrfs met: `halves.md`. One that waits for a read: `progress.md`. While a copy of
+  `look --write` waits, it is the answer (`write.md`), for a leg not open and a missing disk too, and no line offers a
+  new disk or `keep`, which are refused, or the files of the others, which lack the copy. With their array stopped, a
+  silent disk is asked first, then the restart comes: no disk out or missing holds it back, unless a btrfs would close.
 
 ## Two halves
 
@@ -54,13 +54,15 @@ The last set, `stick`, is no disk: `try.md`.
 
 ## Tests
 
-- `main_test.go`, `start_test.go`: each branch above, whole. `return_test.go`: the list written, left, emptied, and one that cannot be
-  written. nix-unit: the folder of the unit.
-- `disks-halves`: step 2, at six starts, the warning at each. `boot-halves`: the half that runs, by version and by hand; the command of the
-  clock, run as written, then a restart; the disk whose last start had no clock. `disks-spares`: step 3, on both arrays. `disks-scrubbed`: the btrfs.
+- `main_test.go`, `start_test.go`: each branch, whole. `return_test.go`: the list written, left, emptied, not writable.
+  nix-unit: the folder of the unit.
+- `disks-halves`: step 2, at six starts. `boot-halves`: the half that runs, by version and by hand; the clock's
+  command, as printed; the disk whose last start had no clock. `disks-spares`: step 3, on both arrays. `disks-scrubbed`:
+  the btrfs; a block changed above md, by its steps as printed.
 
 ## Open points
 
 - A `replace` cut before the new leg enters: until the next start, the status calls the new disk set aside.
-- "Written later" trusts both clocks: one that was wrong yet ahead of every number in sight shows nowhere.
+- "Written later" trusts both clocks: one wrong yet ahead of every number in sight shows nowhere.
+- A btrfs gone read-only has no step.
 - With a copy that waits, its array stopped and a disk chosen in the menu, no line says to choose it again.
