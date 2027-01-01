@@ -55,8 +55,7 @@ What the clock does when it loses time while chronyd runs. At a start: `claude_d
 
 ## Open points
 
-- At the first corrections after a start a network that delays may put the clock some two minutes off (126 s, the worst of 960 runs in
-  `clknetsim`): no cipher stops a delay (RFC 8915, 8.6). A clock that starts right goes less far on `cloud`, 42 s, and would with
-  `makestep 1 3`, 33, which slews an error under a second for 12.
+- At the first corrections after a start a network that delays may put the clock some two minutes off, on every role (126 s, the worst
+  seen in `clknetsim`): no cipher stops a delay (RFC 8915, 8.6). `makestep 1 3` at home was weighed and left (ADR 0283).
 - NTS and the names went on an hour behind (trial), with certificates of 80 years: one issued within the lost hour is not tried.
 - A PC that sleeps, whose kernel reads the time of its board when it wakes: not tried.
