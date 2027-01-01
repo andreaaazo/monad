@@ -92,7 +92,7 @@ Matrices in `proposals.csv`. Each is a two-way door, undone by a revert.
 - Nix's `layout.json` read by the test of `monad-disks`, each key by its place; the program goes on ignoring a new one.
 - Before, a key renamed on one side: green; after: red, tried on layouts written by hand. 120 lines, S.
 - Runner-up, a schema: one more file, no proof that both follow it.
-- Written: `test/the-layout-read-by-its-program`; nine keys that nobody read are gone.
+- Written: `test/the-layout-read-by-its-program`; eight keys that nobody read are gone.
 
 ### 5. The tests of a server without the workstation
 
