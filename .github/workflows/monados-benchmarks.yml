@@ -115,7 +115,7 @@ jobs:
             ${{ runner.temp }}/run.json
             ${{ runner.temp }}/run.json.red
           retention-days: 90
-    timeout-minutes: 90
+    timeout-minutes: 110
   propose:
     concurrency:
       cancel-in-progress: false

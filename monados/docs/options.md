@@ -1006,7 +1006,7 @@ path of a whole disk in /dev/disk/by-path, by its place on the PCI bus, which ho
 
 
 
-Whether to enable the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches, and without NVIDIA’s 535\.113\.01, which nouveau reads only when its 570\.144 is missing\.
+Whether to enable the firmware of PCs only, without the one of ARM chips, AI cards for servers and network switches, without NVIDIA’s 535\.113\.01, which nouveau reads only when its 570\.144 is missing, and without what NixOS adds for a laptop camera on an IPU6, part of which is unfree\.
 
 
 
@@ -1312,7 +1312,7 @@ boolean
 
 
 
-Whether to enable a machine with nobody at its screen: a monitor, a Bluetooth adapter, a fingerprint reader or a webcam that its hardware report lists turns nothing on, nor do the tools of Hyper-V, VirtualBox or Parallels\. The drivers of Wi-Fi, TV cards and the sound chips of laptops are not there, the others still load, and ` networkctl ` and ` udevadm ` no longer say the maker and the model of a part\. The kernel loads neither KVM nor vhost, for virtual machines, and ` newuidmap ` and ` newgidmap `, for containers without root, have no privilege\. The commands ` host `, ` nc `, ` cpio ` and ` patch ` are not there, and ` su ` hands on no cookie of X11\. Who enters from a workstation of monadOS finds its terminal, kitty, known\.
+Whether to enable a machine with nobody at its screen: a monitor, a Bluetooth adapter, a fingerprint reader or a webcam that its hardware report lists turns nothing on, nor do the tools of Hyper-V, VirtualBox or Parallels\. The drivers of Wi-Fi, TV cards and the sound chips of laptops are not there, the others still load, and ` networkctl ` and ` udevadm ` no longer say the maker and the model of a part\. The kernel loads neither KVM nor vhost, for virtual machines, and ` newuidmap ` and ` newgidmap `, for containers without root, have no privilege\. The commands ` host `, ` nc `, ` cpio ` and ` patch ` are not there, and ` su ` hands on no cookie of X11\. The cursor of the console is a block that does not blink\. Who enters from a workstation of monadOS finds its terminal, kitty, known\.
 
 
 
@@ -1862,7 +1862,7 @@ integer of 512 or more
 
 
 
-Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` keyboard ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\. Of the files its person keeps in the home, only those in ` ~/.ssh ` survive a reboot\.
+Workstation\. Every setting but ` audio `, ` bluetooth `, ` desktop `, ` keyboard ` and ` wifi ` shapes the disks at install: changing one later needs a reinstall\. Of the files its person keeps in the home, only those in ` ~/.ssh ` survive a reboot\. The built-in camera of a laptop on Intel’s IPU6, as in many from Tiger Lake to Meteor Lake, may not work: monadOS does not set it up\.
 
 
 

@@ -39,6 +39,7 @@ const (
 	boots     = "run/booted-system/sw/bin/monad-boot"
 	broke     = "%s: %w"
 	checkName = "check-array"
+	endName   = "end-check"
 	closeName = "close-disk"
 	joined    = " is in its sets. monad-disks status shows what is still being copied.\n"
 	joinName  = "join"
@@ -93,6 +94,7 @@ const (
        monad-disks keep <disk>
        monad-disks stick <USB stick>
        monad-disks check-array <array>
+       monad-disks end-check <array>
        monad-disks record-scrub <mount point> <exit status>
        monad-disks return-disks
        monad-disks resume-replace
@@ -224,14 +226,14 @@ back once the disk is copied. When it stays out, as it can when another disk ent
 meanwhile, the journal of monad-disks-return says why: leave it as it is, take it out, and replace
 it with a new one.
 
-check-array, record-scrub, try-stick, return-disks, resume-replace and read-disks are for the units
-of the monthly check, scrub and try of the key stick, and of each start, which a person starts
-instead, by the name that status gives; open-disk, write-disk and close-disk are for the unit of
-look. return-disks adds again each disk that the start left out, once a disk in use shows that it
-holds nothing of its own, unless it is a spare on which a copy may have been cut. Any other disk
-that is out stays as it is, and it says why. One that is not open waits for a start of the server:
-it says what to do first. resume-replace goes on with a replace that was cut. It never formats nor
-asks, and while something refuses the replace it waits, and tries again by itself.
+check-array, end-check, record-scrub, try-stick, return-disks, resume-replace and read-disks are
+for the units of the monthly check, scrub and try of the key stick, and of each start, which a
+person starts instead, by the name that status gives; open-disk, write-disk and close-disk are for
+the unit of look. return-disks adds again each disk that the start left out, once a disk in use
+shows that it holds nothing of its own, unless it is a spare on which a copy may have been cut. Any
+other disk that is out stays as it is, and it says why. One that is not open waits for a start of
+the server: it says what to do first. resume-replace goes on with a replace that was cut. It never
+formats nor asks, and while something refuses the replace it waits, and tries again by itself.
 
 A disk that had a place, whose return copies the disk in use over it, waits for read-disks when
 no two disks in use are whole: it reads each block that the system holds, then those of the fast
@@ -300,6 +302,7 @@ func change(ctx context.Context, host *sets.Host, words []string) (text string, 
 	}
 	enter := map[string]func() error{
 		checkName: func() error { return host.CheckArray(ctx, layout, device) },
+		endName:   func() error { return host.EndCheck(ctx, layout, device) },
 		closeName: func() error { return host.CloseDisk(ctx) },
 		joinName: func() error {
 			return enters(ctx, host, func() error { return host.Join(ctx, layout, device) })
@@ -394,7 +397,8 @@ func execute(
 
 func fits(words []string) bool {
 	takes := map[string]int{
-		checkName: joinWords, closeName: 1, joinName: joinWords, keepName: joinWords,
+		checkName: joinWords, endName: joinWords, closeName: 1, joinName: joinWords,
+		keepName: joinWords,
 		lookName: joinWords,
 		openName: replaceWords, readName: 1, recordName: replaceWords, replaceName: replaceWords,
 		resumeName: 1, returnName: 1, stickName: joinWords, tryName: 1, updateName: 1,

@@ -23,6 +23,35 @@ let
   };
 in
 {
+  testWritesTheSplashWithTheFontItsSmallPluginReads = {
+    expr =
+      let
+        inherit (boot.initrd.systemd) contents;
+      in
+      {
+        leavesPangoOut = lib.hasInfix "label-pango.so" boot.plymouth.package.buildCommand;
+        reads = map (kind: contents."/usr/share/fonts/Plymouth${kind}.ttf".source) [
+          ""
+          "-monospace"
+        ];
+        unread = map (name: contents.${name}.enable) [
+          "/etc/fonts/fonts.conf"
+          "/etc/plymouth/fonts"
+        ];
+      };
+    expected = {
+      leavesPangoOut = true;
+      reads = [
+        boot.plymouth.font
+        boot.plymouth.font
+      ];
+      unread = [
+        false
+        false
+      ];
+    };
+  };
+
   testStartsAServerWithNothingOfNixOSsMenu = {
     expr =
       let
@@ -544,6 +573,43 @@ in
       timeout = false;
       versions = false;
     };
+  };
+
+  testGivesNothingOfAServerToAnyOtherMachine = {
+    expr =
+      lib.mapAttrs
+        (
+          _: changes:
+          let
+            inherit ((machine changes).config) security system systemd;
+            ours = lib.filter (lib.hasPrefix "monad-boot");
+          in
+          {
+            aligns = lib.filter (lib.hasPrefix "monad-boot-align") (
+              lib.attrNames systemd.services
+            );
+            greets = lib.concatMap (service: ours (lib.attrNames service.rules.session)) (
+              lib.attrValues security.pam.services
+            );
+            tells = ours (lib.attrNames system.activationScripts);
+          }
+        )
+        {
+          off = server { monad.boot.enable = lib.mkForce false; };
+          workstation = { };
+        };
+    expected =
+      let
+        none = {
+          aligns = [ ];
+          greets = [ ];
+          tells = [ ];
+        };
+      in
+      {
+        off = none;
+        workstation = none;
+      };
   };
 
   testRefusesAServerWhoseStartPartitionIsNotMounted = {

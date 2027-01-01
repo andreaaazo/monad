@@ -130,12 +130,16 @@ func execute(
 	return act(installer, ctx, &order)
 }
 
-// end tells the owner why the run stopped, and the PC, by its code, whether it had begun to write.
+// end tells the owner why the run stopped, and the PC, by its code, whether it had begun to write,
+// or could not begin.
 func end(output io.Writer, failure error) int {
 	if failure == nil {
 		return exitSuccess
 	}
 	code := exitFailure
+	if errors.Is(failure, installation.ErrHeld) {
+		code = installation.ExitHeld
+	}
 	if errors.Is(failure, installation.ErrBegun) {
 		code = installation.ExitBegun
 	}

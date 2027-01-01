@@ -16,8 +16,8 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
 | --- | --- |
 | `server.nix` | the assertions; what a failed start does |
 | `restarts.nix` | `monad-boot-restarts` |
-| `menu.nix` | no menu of NixOS, `monad-boot-align-<n>` for each disk |
-| `mirror.nix`, `mirror.sh` | what the hook runs; with `--align`, the unit |
+| `align.nix` | `monad-boot-align-<n>` for each disk |
+| `mirror-of-host.nix`, `mirror.nix`, `mirror.sh` | what the hook runs; with `--align`, the unit |
 | `grub/server.cfg` | the menu |
 | `unused.nix` | `left-out.md` |
 | `vm-test/{server,parts}.nix` | `test:slice`: `boot-each-disk`, `boot-halves`, `boot-server`, `boot-parts` |

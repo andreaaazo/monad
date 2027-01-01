@@ -24,6 +24,7 @@ const (
 	// and after it began.
 	toldWhy    = " exit status 1"
 	toldErased = " exit status 3"
+	toldHeld   = " exit status 4"
 
 	// The store on the new disk, written by the command that holds the lock of the installation.
 	diskStore = "&remote-program=%s%%20store&remote-store=local%%3Froot%%3D" + installation.Target
@@ -56,6 +57,8 @@ func (inside *Inside) Follow(ctx context.Context, action string) error {
 		return followErr
 	case strings.HasSuffix(followErr.Error(), toldErased):
 		return errors.Join(installation.ErrBegun, followErr)
+	case strings.HasSuffix(followErr.Error(), toldHeld):
+		return errors.Join(installation.ErrHeld, followErr)
 	default:
 		return errors.Join(installation.ErrLost, followErr)
 	}
