@@ -18,22 +18,21 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
 - `modules/disks/cards.nix`, the one list of the drivers of disk cards, is not read: its names are refused elsewhere.
   The words allowed are in the test, by file: the two drivers of a USB disk, two examples in descriptions,
   the firmware taken away, the microcode, a parameter of AMD's driver, the cap of the compressed memory, the same on any machine.
-- A maker, a driver or a processor off its lists passes, and so does a PCI number alone (`0x8086`), which reads as any
-  constant.
+- A maker, a driver or a processor off its lists passes, and so does a PCI number alone (`0x8086`).
 
 ## At rest
 
 - `task bench:server`: `modules/boot/vm-test/wide.nix`, installed and started (`start_whole` of `wide.py`), beside a
   plain NixOS; the only benchmark that runs the whole role.
-- A benchmark and not `test:host`, which has no plain NixOS beside it, and measures nothing at rest.
 - The plain one has no encryption and no copy, where the spec gives it those of disko: stricter for us, and simple.
 - Limits: 1% of one core; plain NixOS's and 10%, once the two are apart and by 0.2% of a core at least; 256 MiB beyond
-  it on any machine, so 136 here: the table of zram takes 8 MiB at 2 GiB, and 128 from 32 GiB up.
+  it on any machine, so 136 here: the table of zram takes 8 MiB at 2 GiB, and 128 from 32 GiB up. They miss 25 more of
+  `swapon`, and the journals ("Open points").
 - Why 0.2, beside the spec (the manager, by delegation): plain NixOS rests at 0.22%, so 10% is 0.02, and the windows of
-  one machine alone differ by 0.07. It still sees 0.2% more, almost what plain NixOS takes whole.
+  one machine alone differ by 0.07.
 - Both read the time from the processor (`tsc`), as a real machine: nixpkgs gives its tests `acpi_pm`, slow to read, and
   the gap was over twice as wide with it (trial). The five processors seen in CI have `tsc`; without it the run stops.
-- It starts once the server is whole, so both rest from the same moment.
+- Both rest from the moment the server is whole.
 - The processor from `/proc/schedstat`: the time each processor ran a task, in nanoseconds. `/proc/stat` counts by the
   tick, and misses what is shorter.
 - The memory in use: `MemTotal` less `MemAvailable` and less the free pages each processor keeps (`count:` of
@@ -48,9 +47,9 @@ The list is in the description of `monad.host.role.server` (`docs/options.md`), 
 | Cost | Yes |
 | --- | --- |
 | names over TLS, 82 ms after a silence and not 35 | the user (`claude_docs/code/modules/network.md`) |
-| slower disks, a small read that waits twice as long among them | the user (ADR 0231), not each number |
+| slower disks | the user (ADR 0231), not each number |
 | the clock right after 5.2 s and not 0.3, by NTS | waits for the user |
-| about 120 MiB more in use at rest | waits for the user |
+| more memory in use at rest | waits for the user |
 
 ## What it does not stop
 
@@ -74,5 +73,7 @@ Left out, as it answers no threat:
 
 - The spec gives the plain NixOS the encryption and the copies of disko: the gap would then be that of the slices alone,
   not also of LUKS, md and seven more disks, and both limits would say more. A work of its own; the noise stays.
+- The journals of dm-integrity stay in RAM: 4 MiB a disk in the test, 64 on a real one (its source). The format fixes
+  their size: chosen before the first server. No clock answers in the test.
 - `monad-guard` looks each second at what runs, most of the gap of the processor in the trial; alone on a real machine,
   under 0.03% of a core (trial): not worth a change of what brings a server back.
