@@ -26,7 +26,10 @@ let
 
   shared = lib.fileset.toSource {
     root = ../../tests;
-    fileset = ../../tests/typed.py;
+    fileset = lib.fileset.unions [
+      ../../tests/keyboard.py
+      ../../tests/typed.py
+    ];
   };
 in
 pkgs.runCommand "test-installer-answers"

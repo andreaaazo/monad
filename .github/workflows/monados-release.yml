@@ -10,6 +10,7 @@ defaults:
   run:
     shell: bash
 env:
+  GH_TELEMETRY: false
   GIT_HTTP_LOW_SPEED_LIMIT: 1000
   GIT_HTTP_LOW_SPEED_TIME: 60
 jobs:
@@ -79,10 +80,11 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.choose.outputs.commit }}
-      - name: Set up the pinned tools of the root and nix
+      - name: Set up the pinned tools of the root
         uses: ./.github/actions/setup
         with:
           modules: false
+          nix: false
       - id: app
         name: Create a token for monad-release
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e  # v3.5.0

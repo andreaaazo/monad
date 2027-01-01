@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
+import sys
 import tempfile
 import unittest
 from collections import UserList
@@ -13,6 +14,8 @@ from queue import Empty
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest import mock
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / "tests"))
 
 import steps
 
@@ -75,12 +78,17 @@ def started(
     )
 
 
+def wait(console: Console) -> None:
+    console.typed.append("once the keyboard is there")
+
+
 class OnTheConsole(unittest.TestCase):
     def setUp(self) -> None:
         clock = SimpleNamespace(
             monotonic=count(1000).__next__, sleep=lambda _: None
         )
-        for name, value in {"ATTEMPTS": 2, "time": clock}.items():
+        values = {"ATTEMPTS": 2, "time": clock, "wait_for_keyboard": wait}
+        for name, value in values.items():
             patch = mock.patch.object(steps, name, value)
             patch.start()
             self.addCleanup(patch.stop)
@@ -111,14 +119,18 @@ class OnTheConsole(unittest.TestCase):
     def test_a_person_logs_in_once_the_host_greets(self) -> None:
         console = Console([], f"<<< Welcome to Ni{USB}", "xOS 26.11 >>>")
         steps.log_in(console, "alice")
-        self.assertEqual(console.typed, ["disko\n"])
+        self.assertEqual(
+            console.typed, ["once the keyboard is there", "disko\n"]
+        )
         self.assertEqual(console.sent, ["alice\n", "disko\n"])
 
     def test_a_host_that_never_greets_does_not_start(self) -> None:
         console = Console([], "Welcome")
         told = refused(lambda: steps.log_in(console, "alice"))
         self.assertEqual(told, "the host does not start")
-        self.assertEqual(console.typed, ["disko\n", "disko\n"])
+        self.assertEqual(
+            console.typed, ["once the keyboard is there", "disko\n"] * 2
+        )
 
 
 class Comparing(unittest.TestCase):
@@ -221,9 +233,10 @@ class Locked(unittest.TestCase):
     def setUp(self) -> None:
         self.now = 1000.0
         clock = SimpleNamespace(monotonic=lambda: self.now, sleep=self.sleep)
-        patch = mock.patch.object(steps, "time", clock)
-        patch.start()
-        self.addCleanup(patch.stop)
+        for name, value in {"time": clock, "wait_for_keyboard": wait}.items():
+            patch = mock.patch.object(steps, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
 
     def sleep(self, seconds: float) -> None:
         self.now += seconds
@@ -233,7 +246,9 @@ class Locked(unittest.TestCase):
         heard = [True, True, *[False] * 37]
         with mock.patch.object(steps, "answers", side_effect=heard) as answers:
             steps.stay_locked(console, "22")
-        self.assertEqual(console.typed, ["wrong\n"] * 36)
+        self.assertEqual(
+            console.typed, ["once the keyboard is there", "wrong\n"] * 36
+        )
         self.assertEqual(answers.call_count, len(heard))
 
     def test_ssh_that_answers_before_the_disk_is_open_ends_the_test(
