@@ -82,6 +82,11 @@ func fetches(way, from, name, into string) []string {
 	}
 }
 
+// Forgets lets go of the last change that a device gave.
+func (history *History) Forgets(ctx context.Context, name string) error {
+	return history.move(ctx, "delete "+Met+name)
+}
+
 // Full is ErrFull once the history may take no more, also without what nothing names. One that
 // cannot be cleared, as with a name that does not read, is full all the same, and says why. Who
 // asks
