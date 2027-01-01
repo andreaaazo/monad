@@ -94,6 +94,7 @@
           cloud-bios = cloud true;
           inherit (pieces tests.cloud-bios) cloud-mended;
           cloud-uefi = cloud false;
+          desktop = slice ../modules/desktop/vm-test/machines.nix;
           disks = slice ../modules/disks/vm-test/machines.nix;
           inherit (pieces tests.disks-read) disks-closed;
           inherit (pieces tests.disks-server) disks-corrupted;
