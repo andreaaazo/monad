@@ -106,18 +106,20 @@ func (round *round) sort(answer *answer, names []string) (come []left, does []st
 
 // stale says whether a file that no other device of the folder left has to go: an older one of
 // this device, once a newer one takes its place or nobody is there to open it, and one that
-// was strange for a day.
+// was strange for a day. Each may be the last copy of what it holds, so neither the last one of
+// this device nor a strange one goes while this device does not know all the others.
 func (round *round) stale(answer *answer, name, owner string) bool {
 	if owner == mark(round.Key) {
-		return !round.among.keeps() && name != round.last.Name &&
-			(round.last.Name != "" || round.last.Tried == "")
+		alone := round.among.knows() && len(round.among.opens) == 0
+
+		return !round.among.keeps() && name != round.last.Name && (round.last.Name != "" || alone)
 	}
 	from, known := answer.Strange[name]
 	if !known {
 		answer.Strange[name] = time.Now()
 	}
 
-	return known && !within(from, day)
+	return known && !within(from, day) && round.among.knows()
 }
 
 // wants says whether a file is still to take: a few times a day from each server that has it,
