@@ -85,5 +85,4 @@ What a machine is for, exactly one per host: each role of `roles/` adds a varian
 
 ## Open points
 
-- No real server at home before the installer installs one: `notYet` of
-  `installer/program/schema.nix` holds its role out.
+- No real server exists yet, at home or in the cloud.

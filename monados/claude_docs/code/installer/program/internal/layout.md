@@ -7,8 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The disks of a server, worked out
 
 What each disk holds follows from the disks its owner chose, by one rule, and the owner reads
-in plain words what that keeps and what it loses (ADR 0130, 0136, 0138). `notYet` of `schema.nix`
-still leaves the role out.
+in plain words what that keeps and what it loses (ADR 0130, 0136, 0138).
 
 ## The rule (`layout.go`)
 

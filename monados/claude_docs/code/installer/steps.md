@@ -15,8 +15,7 @@ the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The
 - What to do, what is seen when it went well, and what nobody can undo.
 - The words of a screen are those of the program that prints them: a unit test holds each to its source and to its
   sentence in the page.
-- The role `server` is still in `notYet`: step 6 of "Before the Day" waits for the first lines of the page to stop
-  saying that a server is refused.
+- The losses to accept come first (ADR 0231).
 
 - By BIOS the page says only what the screens say too late: the disks to choose, no step for Secure Boot, the start
   order, a new disk put in while the server runs
@@ -31,7 +30,7 @@ the Cloud". The update from a PC: `claude_docs/code/modules/boot/remote.md`. The
   second. The first is in `Host <address>`: an `IdentityFile` for every host drops the default keys of the
   others, as GitHub's (trial).
 - The two readings come before the disk is pulled, and all before any file: they may ask to install again, and
-  a disk comes back alone once (ADR 0132).
+  a disk that came back has a later number, with which a cut parts a good pair (`modules/disks/together.md`).
 
 - In the cloud every way back starts from the rescue system of the provider: tried once, before any file.
 

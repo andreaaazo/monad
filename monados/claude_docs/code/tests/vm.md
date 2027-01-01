@@ -15,7 +15,7 @@ All in CI alone (ADR 0001). Other levels: `claude_docs/code/tests.md`.
 - Each has `machines.nix` and `steps.py` (`claude_docs/code/modules.md`); one cut has `pieces`
   (ADR 0140).
 - Many in one folder: the steps of one test are in `<test>.py`, which its script pastes; those
-  two use are in `steps.py`, a module each imports, its types checked by `tests/python.nix`: the driver checks only
+  two use, in `steps.py` or the first's file, modules whose types `tests/python.nix` checks: the driver checks only
   what is pasted. No step is named as another; one that no test runs, or a shared one that one test
   alone uses, is refused (`scripts/test/test_slice.py`).
 - A command that fails in `steps.py` shows the line that called its step: its command is the last.

@@ -110,11 +110,24 @@ in
         };
       };
 
-      withServer = iso.extendModules {
-        modules = [ ../installer/vm-test/with-server.nix ];
-      };
+      fromIso =
+        test:
+        import ../tests/limited.nix { inherit lib pkgs; } (
+          pkgs.testers.runNixOSTest {
+            imports = [ test ];
+            _module.args = {
+              inherit revision;
+              inherit (config.packages) iso;
+            };
+          }
+        );
     in
     {
+      legacyPackages.test-iso = pkgs.linkFarm "test-iso" {
+        least = fromIso ../installer/vm-test/least.nix;
+        workstation = fromIso ../installer/vm-test/machines.nix;
+      };
+
       packages = {
         cloud = pkgs.callPackage ../installer/program/cloud.nix {
           inherit (config.packages) cloud-server installer;
@@ -145,7 +158,6 @@ in
           inherit (config.packages) installer;
           image = iso.config.environment.etc."installer.json".source;
           machineImage = withMachine.config.environment.etc."installer.json".source;
-          serverImage = withServer.config.environment.etc."installer.json".source;
         };
 
         test-installer-letters =
@@ -159,16 +171,6 @@ in
         test-installer-repository =
           pkgs.callPackage ../installer/iso/repository-test.nix
             { };
-
-        test-iso = import ../tests/limited.nix { inherit lib pkgs; } (
-          pkgs.testers.runNixOSTest {
-            imports = [ ../installer/vm-test/machines.nix ];
-            _module.args = {
-              inherit revision;
-              inherit (config.packages) iso;
-            };
-          }
-        );
       };
     };
 }

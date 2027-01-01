@@ -6,9 +6,14 @@
 let
   minutes = lib.importJSON ./jobs.json;
 
-  benchmarks = lib.filterAttrs (_: package: package ? config.globalTimeout) (
-    removeAttrs packages [ "test-iso" ]
-  );
+  benchmarks = lib.filterAttrs (
+    _: package: package ? config.globalTimeout
+  ) packages;
+
+  together = kind: {
+    minutes = minutes.${kind};
+    tests = lib.attrValues packages."test-${kind}".entries;
+  };
 
   alone =
     kind:
@@ -22,12 +27,9 @@ let
   jobs =
     alone "benchmark" benchmarks
     // alone "slice" packages.test-slice.entries
-    // alone "iso" { inherit (packages) test-iso; }
     // {
-      test-host = {
-        minutes = minutes.host;
-        tests = lib.attrValues packages.test-host.entries;
-      };
+      test-host = together "host";
+      test-iso = together "iso";
     };
 
   wrong = fails: lib.attrNames (lib.filterAttrs (_: fails) jobs);
@@ -40,6 +42,21 @@ in
       job:
       lib.any (test: test.limit or null != test.config.globalTimeout - 10) job.tests
     );
+    expected = [ ];
+  };
+
+  testEachTestOfAFolderHasAJob = {
+    expr =
+      let
+        namesOf = map (test: test.config.name);
+        inJobs = lib.concatMap (job: job.tests) (lib.attrValues jobs);
+        inFolders = lib.filter (test: test ? config.globalTimeout) (
+          lib.concatMap (package: lib.attrValues (package.entries or { })) (
+            lib.attrValues packages
+          )
+        );
+      in
+      lib.subtractLists (namesOf inJobs) (namesOf inFolders);
     expected = [ ];
   };
 

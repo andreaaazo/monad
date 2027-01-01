@@ -14,9 +14,9 @@ let
 
   asked = import ./schema.nix { inherit lib; };
 
-  withServer = import ./schema.nix {
+  askedElsewhere = import ./schema.nix {
     inherit lib;
-    notYet = [ ];
+    elsewhere = [ "server" ];
   };
 
   plan = import ./internal/installation/nix/plan.nix;
@@ -60,18 +60,13 @@ in
     ];
   };
 
-  testOffersOnlyTheRolesItCanInstall = {
-    expr = {
-      inherit (host.role) notYet;
-      offered = lib.attrNames host.role.fields;
-    };
-    expected = {
-      notYet = [ "server" ];
-      offered = [
-        "cloud"
-        "workstation"
-      ];
-    };
+  testKnowsEveryRole = {
+    expr = lib.attrNames host.role.fields;
+    expected = [
+      "cloud"
+      "server"
+      "workstation"
+    ];
   };
 
   testAsksOnThePCWhatAHostFileMaySay = {
@@ -114,7 +109,7 @@ in
 
   testLeavesTheKeyboardsAndTheKeysUnasked = {
     expr = {
-      host = find "table" [ ] (withServer options.monad.host.type);
+      host = find "table" [ ] (asked options.monad.host.type);
       person = find "table" [ ] person;
     };
     expected = {
@@ -127,7 +122,7 @@ in
   };
 
   testLeavesToTheProgramOnlyTheDisksOfAServer = {
-    expr = find "worked" [ ] (withServer options.monad.host.type);
+    expr = find "worked" [ ] (asked options.monad.host.type);
     expected = [
       "role.server.disks.disks"
       "role.server.disks.partnerSize"
@@ -175,7 +170,7 @@ in
   };
 
   testWritesWhatTheTestOfTheProgramReads = {
-    expr = asked (
+    expr = askedElsewhere (
       lib.types.submodule {
         options =
           lib.mapAttrs
@@ -210,7 +205,7 @@ in
 
   testWritesNoKindThatTheTestOfTheProgramDoesNotRead = {
     expr = lib.subtractLists (kinds read) (
-      kinds (withServer options.monad.host.type) ++ kinds person
+      kinds (asked options.monad.host.type) ++ kinds person
     );
     expected = [ ];
   };

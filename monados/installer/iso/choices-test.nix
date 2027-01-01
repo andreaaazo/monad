@@ -124,6 +124,13 @@ let
 
   notOffered = [
     "role.cloud.disk"
+    "role.server.disks.alone"
+    "role.server.disks.disks"
+    "role.server.disks.fastStack"
+    "role.server.disks.partner"
+    "role.server.disks.partnerSize"
+    "role.server.disks.stick"
+    "role.server.disks.systemSize"
     "role.workstation.battery"
     "role.workstation.disks.bulk.device"
     "role.workstation.disks.bulk.holds"

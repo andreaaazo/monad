@@ -77,7 +77,8 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 ## The test of the ISO
 
 - `task test:iso`: the real ISO, from a virtual USB stick, with 4 GiB of RAM,
-  no network card, an NVMe and a rotating disk. By BIOS first: `claude_docs/code/installer/vm-test/bios.md`.
+  no network card, an NVMe and a rotating disk. By BIOS first: `claude_docs/code/installer/vm-test/bios.md`; last a
+  server: `claude_docs/code/installer/vm-test/least.md`.
 - It refuses wrong answers, stops before the erase on `no`, builds `hosts.nix`, with cards its
   machine lacks, is interrupted while copying the system, installs again, checks the result.
 - Its firmware, as shipped, lacks PK and KEK 2023. It checks, Secure Boot on, the
@@ -122,7 +123,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
   files are checked; `enroll` adds the keys of an installed one to the firmware; `open` reads a server,
   `repair` writes a new version on it.
   A bad name, or wrong arguments, exit 64; other failures 1.
-- `schema.nix` leaves out of the ISO `server`, by `notYet`, and `cloud`, by `elsewhere`.
+- `schema.nix` leaves the role `cloud` out of the ISO, by `elsewhere`.
 - A new option needs its answer in `steps.py` and `answers.py`; an unknown type stops the ISO's
   evaluation; a new kind goes into `testdata/questions.json`, red until it is asked. `folders` of `questions.nix`
   goes by last name.
@@ -131,7 +132,7 @@ What it does (`internal/installation/installation.go`); for a server, also
 `claude_docs/code/installer/program/internal/installation.md`.
 
 1. It copies the ISO's folder to `/root/monad`, once, and works there; `cloud`, in the current one. It refuses a `host.nix` unreadable, with
-   `placeholder` or a person with it (ADR 0079), or a role that `schema.nix` leaves out. `install` drops the host's
+   `placeholder` or a person with it (ADR 0079), or the role `cloud`. `install` drops the host's
    `key.pub`, never `owner.pub`.
 2. It runs nixos-facter, filters the report with the `redact.nix` in `installer.json`, rewrites `facter.json`, names each field dropped and each change.
 3. It checks `host.nix`, then for a workstation the `person.nix` of its `user`, and
