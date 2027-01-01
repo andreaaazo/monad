@@ -252,6 +252,7 @@ from_store() {
   local -r file=${1}
   local -r name=${file##*/}
   local base=${name} source
+  [[ ${name} == [0-9a-z]* ]] || die "${EX_REFUSED}" "${file} is not named after a path of ${store}"
   while [[ ${base} == *-* ]]; do
     base=${base%-*}
     source=${store}/${base}/${name#"${base}-"}
