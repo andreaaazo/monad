@@ -107,20 +107,20 @@ type carried struct {
 // counts for it alone: one that lies stops no other.
 type answer struct {
 	Reached time.Time `json:"reached"`
+	Counted time.Time `json:"counted"`
+	Lost    time.Time `json:"lost"`
 	// Strange is since when a file is there of a device that this one does not know. It may be
 	// one that came in while this machine was off.
 	Strange map[string]time.Time `json:"strange"`
-	// Tries is how often each file did not open since Counted, for a day: what looks like its
-	// fault may be one of this machine, so none is left for ever.
-	Tries   map[string]int `json:"tries"`
-	Counted time.Time      `json:"counted"`
 	// Spoiled is since when a file is there with another content than its name says.
 	Spoiled map[string]time.Time `json:"spoiled"`
-	// Kept is the file that it last took from this device, Losses how often in a row it had it no
-	// more at the next round, and Lost since when.
-	Kept   string    `json:"kept"`
-	Lost   time.Time `json:"lost"`
-	Losses int       `json:"losses"`
+	// Tries is how often each file did not open since Counted, for a day: what looks like its
+	// fault may be one of this machine, so none is left for ever.
+	Tries map[string]int `json:"tries"`
+	// Kept is the file that it last took from this device, and Losses how often in a row it had
+	// it no more at the next round, since Lost.
+	Kept   string `json:"kept"`
+	Losses int    `json:"losses"`
 	// Closed says that it knows no key of this device.
 	Closed bool `json:"closed"`
 	Missed bool `json:"missed"`
@@ -444,7 +444,7 @@ func (answer *answer) text(name string) string {
 	switch {
 	case answer == nil:
 		return ""
-	case answer.Missed && answer.Refused:
+	case answer.Refused:
 		return name + " lets this machine in and does not write its file, so it has an older one " +
 			"or none. Its disk may be full: enter it, and type: df --human-readable /persist"
 	case answer.Losses > 1:

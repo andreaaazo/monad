@@ -253,8 +253,8 @@ const (
 	letsNotIn = "silent, devices/r2d2.json: r2d2 does not let this machine in yet, so it " +
 		"carries the folder for the others alone. From a machine that it lets in, update it: " +
 		"\"Update a Server\" of monados/README.md says how."
-	keepsNone = "silent, devices/r2d2.json: r2d2 lets this machine in and does not write its file, " +
-		"so it has an older one or none. Its disk may be full: enter it, and type: " +
+	keepsNone = "silent, devices/r2d2.json: r2d2 lets this machine in and does not write its " +
+		"file, so it has an older one or none. Its disk may be full: enter it, and type: " +
 		"df --human-readable /persist"
 	nearlyFull = "failed, : This machine does not take all that the others left on its servers: " +
 		"the disk of this machine is nearly full. Once that is mended, it goes on by itself."

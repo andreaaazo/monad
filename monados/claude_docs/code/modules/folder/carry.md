@@ -39,13 +39,10 @@ Each workstation leaves its history on each server, sealed for the others, and t
 2. The file: a `git bundle` under a note, a change that this device signs over the last one. age seals it for the `opens` of every other
    device and stick. A new one each day says that it is there.
 3. Its name is a hash of the key, then of the file: one listing says what is new, with no name.
-4. It goes up under another name, synced, then renamed; then older ones go. One of a device not in the folder goes after a day: it
-   may be new.
-5. Each new file is taken. One that does not open has three tries a day from each server. When this PC lacks something, the owner reads it, and
-   each file has its tries again once mended. Facts say it, never a program's words, which who left the file may choose: a
-   key, room in the history, 1 GiB on the disk.
-6. What fails is the server's, but a file that `sftp` cannot write: it ends with 1 then, with 255 when one goes (trial). One that
-   stands still has its share of nine minutes; one that floods, 256 names of devices, 256 of nobody, 1 MiB.
+4. It goes up under another name, synced, then renamed; then older ones go. What else goes, and when: `carry-told.md`.
+5. Each new file is taken, also from a server that writes nothing. One that does not open has three tries a day from each server.
+6. What failed, whose fault it is and what the owner reads: `carry-told.md`. A server that stands still has its share of the nine minutes; one
+   that floods has 256 names of devices, 256 of nobody, and 1 MiB.
 
 ## A taking, in order
 
@@ -80,4 +77,3 @@ The key of the stick opens what the servers hold: `Gather` takes each file as ab
 ## Open points
 
 - A device that went out fills the disk of a server, or deletes, until its update.
-- A program killed for memory uses a try: a day at most.

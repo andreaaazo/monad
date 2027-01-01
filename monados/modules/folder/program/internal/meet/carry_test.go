@@ -197,7 +197,8 @@ func TestAClockThatWentBackDeletesNothing(t *testing.T) {
 	}
 }
 
-// TestAServerKeepsTheFileOfALostHistory is a device that has nothing to put in its place.
+// TestAServerKeepsTheFileOfALostHistory is a device that has nothing to put in its place, and
+// one whose folder names no other either.
 func TestAServerKeepsTheFileOfALostHistory(t *testing.T) {
 	t.Parallel()
 
@@ -206,13 +207,16 @@ func TestAServerKeepsTheFileOfALostHistory(t *testing.T) {
 	one.rounds()
 	before := server.names()
 	one.device.Git("update-ref", "-d", shared)
-	for range 3 {
-		one.rounds()
+	for _, when := range []string{"with no history", "with nobody else"} {
+		for range 3 {
+			one.rounds()
+		}
+		if after := server.names(); !slices.Equal(before, after) {
+			t.Errorf("%s the server had %v, and has %v", when, before, after)
+		}
+		one.saysOnly(when)
+		one.device.Delete(device.Place(lap))
 	}
-	if after := server.names(); !slices.Equal(before, after) {
-		t.Errorf("the server had %v, and has %v", before, after)
-	}
-	one.saysOnly("with no history")
 }
 
 // TestSaysWhichServerLosesTheFile is one that takes each file, and has it no more at the next
@@ -264,21 +268,30 @@ func TestALoneDeviceLosesNothing(t *testing.T) {
 }
 
 // TestSaysWhichServerSpoilsAFile is what another device left, with another content than its name
-// says: the server is to blame, once its tries end, until the file is whole or gone.
+// says: the server is to blame, once its tries end, until the file is whole or gone, or its
+// device is out.
 func TestSaysWhichServerSpoilsAFile(t *testing.T) {
 	t.Parallel()
 
-	for mends, mended := range map[string]func(server *carrier, name, whole string){
-		"once it is whole": func(server *carrier, name, whole string) { server.Write(name, whole) },
-		"once it is gone":  func(server *carrier, name, _ string) { server.Delete(name) },
+	for mends, mended := range map[string]func(one *carries, server *carrier, name, whole string){
+		"once it is whole": func(_ *carries, server *carrier, name, whole string) {
+			server.Write(name, whole)
+		},
+		"once it is gone": func(_ *carries, server *carrier, name, _ string) {
+			server.Delete(name)
+		},
+		"once its device is out": func(one *carries, _ *carrier, _, _ string) {
+			one.device.Delete(device.Place(lap))
+			one.signs("lap is out")
+		},
 	} {
 		t.Run(mends, func(t *testing.T) {
 			t.Parallel()
 
-			pcs, server := served(t, desk, lap)
+			pcs, server := served(t, desk, lap, bed)
 			pcs[lap].rounds()
 			one, name := pcs[desk], server.names()[0]
-			whole := server.Read(name)
+			whole, other := server.Read(name), name[:33]+strings.Repeat("a", 64)
 			server.Write(name, "noise")
 			for range 2 {
 				one.rounds()
@@ -286,14 +299,17 @@ func TestSaysWhichServerSpoilsAFile(t *testing.T) {
 			one.saysOnly("while it tries")
 			one.rounds()
 			one.later(25 * time.Hour)
-			since := time.Now().Add(-25 * time.Hour).Format(time.DateOnly)
+			said := "silent, devices/r2d2.json: What lap left on r2d2 is not whole there, since " +
+				time.Now().Add(-25*time.Hour).Format(time.DateOnly) +
+				", so this machine does not take it." + broken
+			one.saysOnly("of a spoiled file", said)
+			server.Write(other, "noise")
 			for range 4 {
-				one.saysOnly("of a spoiled file", "silent, devices/r2d2.json: What lap left on "+
-					"r2d2 is not whole there, since "+since+", so this machine does not take it."+
-					broken)
 				one.rounds()
+				one.saysOnly("of two spoiled files", said)
 			}
-			mended(server, name, whole)
+			server.Delete(other)
+			mended(one, server, name, whole)
 			one.later(25 * time.Hour)
 			one.rounds()
 			one.saysOnly(mends)

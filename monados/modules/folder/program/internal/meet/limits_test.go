@@ -93,7 +93,9 @@ func TestAServerThatWritesNothingStillGives(t *testing.T) {
 	pcs[lap].rounds()
 	one, gives := pcs[desk], server.does
 	server.does = "internal-sftp -R -d " + server.Folder
-	one.rounds()
+	for range 3 {
+		one.rounds()
+	}
 	one.took(pcs[lap], "of a server that writes nothing")
 	one.saysOnly("of a server that writes nothing", keepsNone)
 	server.closes()
@@ -122,7 +124,9 @@ func TestLeavesAFilePastItsLimit(t *testing.T) {
 	one.by.Largest = mebi
 	one.rounds()
 	one.later(8 * 24 * time.Hour)
-	one.rounds()
+	for range 3 {
+		one.rounds()
+	}
 	if tip := one.has(lap); tip != "" {
 		t.Errorf("it takes %q, past its limit", tip)
 	}
@@ -130,6 +134,11 @@ func TestLeavesAFilePastItsLimit(t *testing.T) {
 		t.Errorf("of the server it says %q", said)
 	}
 	one.by.Largest = 2 * mebi
+	one.rounds()
+	if tip := one.has(lap); tip != "" {
+		t.Errorf("it asks a fourth time, and takes %q", tip)
+	}
+	one.later(25 * time.Hour)
 	one.rounds()
 	if tip := one.has(lap); tip != pcs[lap].gives() {
 		t.Errorf("within its limit it takes %q", tip)

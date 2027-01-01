@@ -30,7 +30,6 @@ const tries = 3
 var leaf = regexp.MustCompile(`^([0-9a-f]{32})-([0-9a-f]{64})(\.new)?$`)
 
 var (
-	// errUnkept is a file that did not come whole from a server that still answers.
 	errUnkept = errors.New("the file is not kept")
 	errWide   = errors.New("the file is larger than any that a device leaves")
 )
@@ -56,9 +55,6 @@ func (round *round) serve(ctx context.Context, server *other) error {
 		_, err = round.sftp(ctx, server, does...)
 	}
 	answer.Refused = errors.Is(whose(err), errUnkept)
-	if err != nil && !answer.Refused {
-		return err
-	}
 	if err == nil {
 		answer.Kept = round.last.Name
 	}
@@ -213,9 +209,10 @@ func (round *round) take(ctx context.Context, server *other, file *left) error {
 }
 
 // blames counts a try of a file that did not open, and notes what this machine lacks, which
-// gives it back. With nothing lacking, a server that has another content than it was left is to
-// blame, after the last try: one that does not open as it was left may be for other devices. A machine that is turned off blames nobody; a file that takes all the time of
-// a server is to blame, or none after it would ever come.
+// gives it back. A machine that is turned off blames nobody; a file that takes all the time of
+// a server is to blame, or none after it would ever come. With nothing lacking here, a server
+// that gives another content than it was left is to blame once the tries end: one that does not
+// open as it was left may be for other devices.
 func (round *round) blames(ctx context.Context, server *other, file *left, err error) error {
 	if errors.Is(ctx.Err(), context.Canceled) {
 		return ctx.Err()
