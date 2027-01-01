@@ -49,13 +49,16 @@ func main() {
 	os.Exit(runMain())
 }
 
-func runMain() int {
+func runMain() int { return serve(os.Args[1:], installation.Handover) }
+
+// serve ends its work, and closes the disk, also when the connection of the PC is lost.
+func serve(arguments []string, folder string) int {
 	ctx, stop := signal.NotifyContext(
 		context.Background(), os.Interrupt, syscall.SIGHUP, syscall.SIGTERM,
 	)
 	defer stop()
 
-	return run(ctx, os.Args[1:], installation.Handover, &screen{
+	return run(ctx, arguments, folder, &screen{
 		stdin: os.Stdin, stdout: os.Stdout, stderr: os.Stderr,
 	})
 }
