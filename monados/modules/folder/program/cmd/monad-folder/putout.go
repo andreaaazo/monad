@@ -7,6 +7,7 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -368,22 +369,20 @@ func (one *exit) restarts(ctx context.Context, servers []string) error {
 		" may have entered, and left what ",
 		"reads it. A restart takes that away, so restart each one, and do not enter it for that.\n",
 	}
-	if others := one.unsure(); len(others) > 0 {
-		words = append(
-			words,
-			"  Also these, if they are yours: ",
-			strings.Join(others, ", "),
-			".\n",
-		)
-	}
 	if house := where[false]; len(house) > 0 {
 		words = append(words, "  By its button: ", strings.Join(house, ", "), ".\n")
 	}
-	if cloud := where[true]; len(cloud) > 0 {
-		words = append(words, "  On the page of its provider: ", strings.Join(cloud, ", "),
-			". There first close the other sessions of your account and change its password, and ",
-			"let only your own address in at port 22. Then restart it, and type the passphrase of ",
-			"its disk.\n")
+	others := one.unsure()
+	if cloud := where[true]; len(cloud)+len(others) > 0 {
+		words = append(words, "  On the page of its provider: ",
+			cmp.Or(strings.Join(cloud, ", "), "one in the cloud"),
+			". There first close the other sessions of your account, take out each key and token ",
+			"that is not yours, change its password, and let only your own address in at port 22. ",
+			"Then restart it, and type the passphrase of its disk.\n")
+	}
+	if len(others) > 0 {
+		words = append(words, "  Also these, in one of the two ways, if they are yours: ",
+			strings.Join(others, ", "), ".\n")
 	}
 	word, err := one.asks(ctx, append(words, "Are they on again? Type yes: ")...)
 	if err == nil && word == yes {
