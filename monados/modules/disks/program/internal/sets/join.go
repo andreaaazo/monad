@@ -25,6 +25,7 @@ import (
 const (
 	arrays   = "sys/block"
 	asker    = "systemd-ask-password"
+	because  = "%s:\n  %s"
 	btrfs    = "btrfs"
 	checked  = " is being checked: wait, or run sudo mdadm --action=idle /dev/"
 	creates  = "create"
@@ -746,7 +747,7 @@ func (machine *server) admits(
 		}
 	}
 	if machine.failure == nil && len(faults) > 0 {
-		return taken, refuse("%s:\n  %s", outcome, strings.Join(faults, listed))
+		return taken, refuse(because, outcome, strings.Join(faults, listed))
 	}
 
 	return taken, machine.failure
