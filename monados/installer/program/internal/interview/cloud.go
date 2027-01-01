@@ -49,10 +49,9 @@ func (interview *Interview) place(ctx context.Context, asked *question) (any, er
 
 	options := make([]string, 0, len(disks))
 	for _, disk := range disks {
-		options = append(options, fmt.Sprintf(
-			"%s, %s, %s%s",
-			disk.Model, machine.Amount(disk.Size), path.Base(disk.Link()), disk.Contents(),
-		))
+		options = append(options, disk.Holding(fmt.Sprintf(
+			"%s, %s, %s", disk.Model, machine.Amount(disk.Size), path.Base(disk.Link()),
+		)))
 	}
 	chosen, askErr := interview.person.Choose(
 		ctx, asked.String()+cloudNotice+leftOut+"\n", options,

@@ -132,7 +132,7 @@ func (todo *job) confirmServer(ctx context.Context) error {
 	becoming := make([]string, 0, len(todo.erased))
 	for position, disk := range todo.erased {
 		becoming = append(
-			becoming, tell(fmt.Sprintf("Disk %d: %s", position+1, disk), &disk),
+			becoming, disk.Told(fmt.Sprintf("Disk %d: %s", position+1, disk)),
 			"     becomes: "+plan.Becomes(position)+"\n",
 		)
 	}
@@ -140,7 +140,7 @@ func (todo *job) confirmServer(ctx context.Context) error {
 	return todo.askErase(ctx, fmt.Sprintf(
 		lastFormat,
 		strings.Join(becoming, ""),
-		tell(nameStick(todo.stick), todo.stick),
+		todo.stick.Told(nameStick(todo.stick)),
 		tellDisks(todo.untouched),
 		todo.hidden,
 		plan.Ends(todo.erased)+layout.Starts(todo.facts, todo.erased),
@@ -207,28 +207,4 @@ func (todo *job) readIdentity(ctx context.Context) error {
 	}
 
 	return nil
-}
-
-func number(name string, disk *machine.Disk) string {
-	if disk.Number == "" {
-		return "  " + name
-	}
-
-	return "  " + name + "\n     serial number: " + disk.Number
-}
-
-func tell(name string, disk *machine.Disk) string {
-	told := number(name, disk) + "\n"
-	holds := strings.Join(disk.Holds, ", ")
-	switch {
-	case disk.Monados:
-		holds = "a monadOS: " + holds
-	case holds == "" && disk.Parted:
-		holds = "partitions of an unknown kind"
-	case holds == "":
-		holds = "nothing recognized"
-	default:
-	}
-
-	return told + "     holds now: " + holds + "\n"
 }

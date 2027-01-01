@@ -18,6 +18,7 @@ from meet import (
     alike,
     begin,
     caught,
+    data,
     expect,
 )
 
@@ -188,7 +189,7 @@ def become_alike(desk: Pc, lap: Pc) -> None:
         f"{among}/bin/switch-to-configuration test",
         f"nix-env --profile {SYSTEM} --set {among}",
     )
-    desk.writes("hosts/desk/host.nix", f'"{among}"')
+    desk.writes("hosts/desk/host.nix", data(among))
     desk.looks()
     alike(desk, lap, "hosts/desk/host.nix", among)
     installed = lap.runs(f"cat {FOLDER}/hosts/lap/host.nix")

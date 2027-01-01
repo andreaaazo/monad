@@ -82,9 +82,10 @@ version: read them on the branch
    If it is cut short, start without the stick. If the new monadOS starts, it is whole: for Secure Boot, run
    `installer enroll <name of the host>` from the stick. If the system from before starts, its disks were not erased
    yet; if nothing starts, what they held is lost. In both cases run the same command from the stick again.
-5. Restart without the stick, and run `sudo sbctl status`. If Secure Boot is off, and the installer said that the
-   firmware now holds the keys of this machine, turn it on in the settings of the firmware. Otherwise leave it off, or
-   monadOS does not start: [add the keys](#the-firmware-lacks-the-keys-of-the-machine) first.
+5. Restart without the stick, and run `bootctl status`: near its top it says whether Secure Boot is enabled. If it is
+   not, and the installer said that the firmware now holds the keys of this machine, turn it on in the settings of the
+   firmware. Otherwise leave it off, or monadOS does not start:
+   [add the keys](#the-firmware-lacks-the-keys-of-the-machine) first.
 6. On a server, move the stick of the key to the end of a USB cable, fixed where it stays behind when
    someone takes the server: whoever has both reads every file. Then restart once near its screen: it
    asks nothing.
@@ -307,7 +308,7 @@ These steps replace those of [Install](#install), and call them by number. Read 
    | -------------------- | ---------------------------------------------------------------------------------------------- |
    | `systemctl --failed` | `0 loaded units listed.`                                                                       |
    | `chronyc tracking`   | `Leap status     : Normal`. If not, after some minutes too, your network blocks the time       |
-   | `sudo sbctl status`  | `Secure Boot:` and `Enabled`. If not, see step 5 of [Install](#install). By BIOS, leave it out |
+   | `bootctl status`     | `Secure Boot: enabled`. If not, see step 5 of [Install](#install). By BIOS, leave it out       |
 
 5. Read how fast the disks are. First type `lsblk --output PARTLABEL,ROTA | grep system-`: `0` is an SSD,
    `1` a hard disk. When `system-0` has a `1`, put in its place below one with a `0`; with none, go to
@@ -1356,8 +1357,9 @@ the recovery passphrase, writes nothing on those disks, and says how to copy fil
 
 Have the BitLocker recovery key at hand. monadOS then starts with Secure Boot off only.
 
-1. On monadOS, run `sudo sbctl reset --partial db --cert-files /persist/keys/sbctl/keys/db/db.pem`, then
-   `sudo sbctl reset --partial KEK --cert-files /persist/keys/sbctl/keys/KEK/KEK.pem`. The keys of the maker and of
+1. On monadOS, with the network on, run
+   `sudo nix run nixpkgs#sbctl -- reset --partial db --cert-files /persist/keys/sbctl/keys/db/db.pem`, then
+   `sudo nix run nixpkgs#sbctl -- reset --partial KEK --cert-files /persist/keys/sbctl/keys/KEK/KEK.pem`. The keys of the maker and of
    Microsoft stay, the KEK 2023 that the installer may have added too.
 2. Run `cmp --ignore-initial=4 /sys/firmware/efi/efivars/db{,Default}-*`. If it prints
    nothing, restore the factory keys in the settings of the firmware: the PK of the maker
