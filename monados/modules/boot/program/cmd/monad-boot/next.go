@@ -211,7 +211,7 @@ func (server server) trial(version, booted string, waits []string) (string, erro
 	switch {
 	case errors.Is(err, running.ErrAlone):
 		return fmt.Sprintf(lone, version), nil
-	case err != nil:
+	case err != nil && !errors.Is(err, running.ErrUnseen):
 		return "", err
 	case version == booted:
 		return fmt.Sprintf(starts, version), nil
