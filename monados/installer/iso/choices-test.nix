@@ -10,6 +10,7 @@
   isoOf,
   lib,
   machine,
+  offline,
   serverHost,
   workstation,
   ...
@@ -82,7 +83,7 @@ let
 
   inherit
     (import ../../flake-modules/hosts.nix {
-      inherit inputs lib;
+      inherit inputs lib offline;
       config.flake = inputs.self;
       copyOf = _: null;
       inMemory = null;

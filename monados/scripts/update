@@ -7,22 +7,85 @@
 source "${BASH_SOURCE[0]%/*}/frame.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/pinned.bash" || exit 69
 
-readonly LOCKED_INPUTS_EXPR='{ lock }: builtins.concatStringsSep "\n"
-  (builtins.attrNames (builtins.fromJSON lock).nodes.root.inputs)'
+readonly LOCK_FILE=${MODULE_DIR}/flake.lock
+readonly AGE_FILE=${MODULE_DIR%/*}/.github/renovate.json
+readonly OF_A_CHANNEL=nixpkgs
+
+readonly AGE_EXPR='with builtins; (fromJSON (readFile (getEnv "FILE"))).minimumReleaseAge'
+readonly INPUTS_EXPR='with builtins;
+  let
+    lock = fromJSON (readFile (getEnv "FILE"));
+    say = name: node:
+      let
+        inherit (getAttr node lock.nodes) locked original;
+        kind =
+          if original ? rev then "fixed"
+          else if original.type == "github" && original ? ref then "branch"
+          else "other";
+      in concatStringsSep " " [
+        name kind (locked.rev or "-")
+        (original.owner or "") (original.repo or "") (original.ref or "")
+      ];
+    inherit (lock.nodes.root) inputs;
+    own = filter (name: isString (getAttr name inputs)) (attrNames inputs);
+  in concatStringsSep "\n" (map (name: say name (getAttr name inputs)) own)'
+readonly HEADS_EXPR='with builtins;
+  let
+    pushes = fromJSON (readFile (getEnv "FILE"));
+    aged = filter (push: push.timestamp <= getEnv "BEFORE") pushes;
+  in if aged == [ ] then "" else (head aged).after + " " + (head pushes).after'
+readonly STATUS_EXPR='with builtins; (fromJSON (readFile (getEnv "FILE"))).status'
+readonly SINCE_EXPR='with builtins;
+  let
+    inherit (fromJSON (readFile (getEnv "FILE"))) commits status total_commits;
+    reverts = one: length (split "(^|\n)(Revert \"|This reverts commit )" one.commit.message) > 1;
+  in
+    if total_commits > length commits then "too long to read"
+    else if any reverts commits then "reverted"
+    else status'
 
 inputs=()
+in_path=false
+nix_bin=''
+curl_bin=''
+evaluate=()
+learnt=''
+found=''
+held=''
+why=''
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [INPUT...]
+Usage: ${PROGRAM_NAME} [-h | --help] [--nix-in-path] [INPUT...]
 
-Move every input of flake.lock, or only each INPUT named, to its newest
-revision. flake.nix never changes.
+Move the inputs of flake.lock. flake.nix never changes.
+
+With no INPUT, as Renovate runs it: ${OF_A_CHANNEL} goes to the head of its channel, which
+moves only once Hydra built it, and each other input to what its branch held when
+the release age ended, the minimumReleaseAge of .github/renovate.json. GitHub
+dates each push: the date in a commit is its author's to choose. An input stays
+where it is while its locked commit is newer than that, while its branch no longer
+holds that commit or reverts one since, and when flake.nix fixes its rev.
+
+Nothing moves, and this fails, when the age of one input is not read: GitHub does
+not answer or shows no push that old, the locked commit is not in the branch, or
+flake.nix names no branch of GitHub.
+
+With an INPUT, for a fix that cannot wait: only the inputs named go to the head of
+their branch, whatever its age, and this says so.
 
 Options:
-  -h, --help  Show this help and exit.
+  -h, --help     Show this help and exit.
+  --nix-in-path  Use the Nix in PATH, not the one that flake.lock pins: the
+                 container of Renovate keeps its store elsewhere, where no cache
+                 has the pinned one.
 
-Exit status is nix flake update's own.
+Environment:
+  GITHUB_READ_TOKEN  A token of GitHub that only reads, for more than the 60
+                     requests an hour that it gives without one.
+
+Exit status is nix flake update's own, or 69 when an age was not read, 64 on a
+wrong INPUT and 78 when a file says no age or no inputs.
 EOF
 }
 
@@ -32,6 +95,11 @@ parse_arguments() {
       -h | --help)
         usage
         exit 0
+        ;;
+
+      --nix-in-path)
+        in_path=true
+        shift
         ;;
 
       --)
@@ -52,56 +120,173 @@ parse_arguments() {
   done
 }
 
-validate_inputs() {
-  local -r nix_instantiate_bin=${1}
-  local -r lock_file=${2}
+list_inputs() {
+  FILE=${LOCK_FILE} "${evaluate[@]}" "${INPUTS_EXPR}" \
+    || die "${EX_CONFIG}" "nix cannot read the inputs of: ${LOCK_FILE}"
+}
 
-  local lock
-  lock=$(<"${lock_file}") \
-    || die "${EX_CONFIG}" "cannot read the lock file: ${lock_file}"
-  readonly lock
+learn() {
+  local -r path=${1}
+  local -r expression=${2}
+  local -r before=${3:-}
 
-  local locked_output
-  locked_output=$(
-    "${nix_instantiate_bin}" --option pure-eval true --eval --raw \
-      --expr "${LOCKED_INPUTS_EXPR}" --argstr lock "${lock}"
-  ) || die "${EX_CONFIG}" "nix cannot read the inputs of: ${lock_file}"
+  local -r answer=${work_dir}/answer
+  learnt=''
+  if ! "${curl_bin}" --disable --fail --silent --show-error --location \
+    --proto '=https' --proto-redir '=https' \
+    --connect-timeout 10 --max-time 60 --retry 3 --retry-max-time 120 \
+    --header "@${work_dir}/headers" --output "${answer}" \
+    "https://api.github.com/repos/${path}" \
+    || ! learnt=$(FILE=${answer} BEFORE=${before} "${evaluate[@]}" "${expression}"); then
+    why="GitHub did not answer: ${path%%\?*}"
+  fi
+}
 
-  local -a locked=()
-  mapfile -t locked <<<"${locked_output}"
-  readonly locked
+find_aged() {
+  local -r repository=${1}
+  local -r branch=${2}
+  local -r locked=${3}
+  local -r before=${4}
+
+  found=''
+  held='no newer commit is old enough'
+  why=''
+  learn "${repository}/activity?ref=refs/heads/${branch}&direction=desc&per_page=100" \
+    "${HEADS_EXPR}" "${before}"
+  [[ -z ${why} ]] || return 0
+
+  local aged newest
+  read -r aged newest <<<"${learnt}"
+  if [[ -z ${aged} ]]; then
+    why="GitHub shows no push to ${branch} from before ${before}"
+    return
+  fi
+  [[ ${aged} != "${locked}" ]] || return 0
+
+  learn "${repository}/compare/${locked}...${aged}?per_page=1" "${STATUS_EXPR}"
+  case ${learnt} in
+    behind) return ;;
+    ahead) ;;
+    *)
+      why=${why:-"${branch} does not hold it: ${learnt} from ${aged}"}
+      return
+      ;;
+  esac
+
+  learn "${repository}/compare/${aged}...${newest}" "${SINCE_EXPR}"
+  case ${learnt} in
+    ahead | identical) found=${aged} ;;
+    reverted) held="a commit was reverted since ${aged}" ;;
+    behind | diverged) held="${branch} no longer holds ${aged}" ;;
+    *) why=${why:-"what came after ${aged} is ${learnt}"} ;;
+  esac
+}
+
+move_aged() {
+  local age before
+  age=$(FILE=${AGE_FILE} "${evaluate[@]}" "${AGE_EXPR}") \
+    || die "${EX_CONFIG}" "nix cannot read the minimumReleaseAge of: ${AGE_FILE}"
+  [[ ${age} =~ ^[1-9][0-9]*\ days$ ]] \
+    || die "${EX_CONFIG}" "not a minimumReleaseAge in days: '${age}', of: ${AGE_FILE}"
+  before=$(date --utc --date="${age} ago" +%Y-%m-%dT%H:%M:%SZ)
+  readonly age before
+
+  curl_bin=$(type -P curl) \
+    || die "${EX_UNAVAILABLE}" 'curl executable not found in PATH'
+  readonly curl_bin
+
+  use_work_dir
+  {
+    printf 'Accept: application/vnd.github+json\nX-GitHub-Api-Version: 2022-11-28\n'
+    [[ -z ${GITHUB_READ_TOKEN:-} ]] || printf 'Authorization: Bearer %s\n' "${GITHUB_READ_TOKEN}"
+  } >"${work_dir}/headers"
+
+  local listed
+  listed=$(list_inputs)
+  readonly listed
+
+  local name kind locked owner repo ref
+  local -a moves=() unread=()
+  while read -r name kind locked owner repo ref; do
+    [[ ${name} != "${OF_A_CHANNEL}" && ${kind} != fixed ]] || continue
+    if [[ ${kind} == branch ]]; then
+      find_aged "${owner}/${repo}" "${ref}" "${locked}" "${before}"
+    else
+      why='flake.nix names no branch of GitHub for it'
+    fi
+    if [[ -n ${why} ]]; then
+      printf '%s: %s, at %s: %s\n' "${PROGRAM_NAME}" "${name}" "${locked}" "${why}" >&2
+      unread+=("${name}")
+    elif [[ -n ${found} ]]; then
+      moves+=(--override-input "${name}" "github:${owner}/${repo}/${found}")
+    else
+      printf '%s: %s stays at %s: %s\n' "${PROGRAM_NAME}" "${name}" "${locked}" "${held}"
+    fi
+  done <<<"${listed}"
+
+  ((${#unread[@]} == 0)) \
+    || die "${EX_UNAVAILABLE}" "nothing moved, since the age of these was not read: ${unread[*]}"
+
+  "${nix_bin}" "${NIX_FLAGS[@]}" flake update "${OF_A_CHANNEL}" "${moves[@]}" \
+    --flake "path:${MODULE_DIR}" || exit
+}
+
+move_named() {
+  local listed
+  listed=$(list_inputs)
+  readonly listed
 
   local -A is_locked=()
-  local name
-  for name in "${locked[@]}"; do
-    if [[ -n ${name} ]]; then
-      is_locked[${name}]=1
-    fi
-  done
+  local name _
+  while read -r name _; do
+    is_locked[${name}]=1
+  done <<<"${listed}"
 
   local input
   for input in "${inputs[@]}"; do
     [[ -n ${is_locked[${input}]:-} ]] \
-      || usage_error "unknown input: ${input}; the locked inputs are: ${locked[*]}"
+      || usage_error "unknown input: ${input}; the locked inputs are: ${!is_locked[*]}"
+  done
+
+  "${nix_bin}" "${NIX_FLAGS[@]}" flake update "${inputs[@]}" \
+    --flake "path:${MODULE_DIR}" || exit
+
+  for input in "${inputs[@]}"; do
+    [[ ${input} == "${OF_A_CHANNEL}" ]] \
+      || printf '%s: the release age of %s was not held: name it, and why, in the title of the pull request\n' \
+        "${PROGRAM_NAME}" "${input}" >&2
   done
 }
 
 main() {
   parse_arguments "$@"
-  readonly inputs
+  readonly inputs in_path
 
   [[ -f ${MODULE_DIR}/flake.nix && -r ${MODULE_DIR}/flake.nix ]] \
     || die "${EX_CONFIG}" "readable flake not found: ${MODULE_DIR}/flake.nix"
 
-  use_pinned 'nix^out' "path:${MODULE_DIR}"
-  local -r nix_bin=${pinned}/bin/nix
+  if [[ ${in_path} == true ]]; then
+    nix_bin=$(type -P nix) \
+      || die "${EX_UNAVAILABLE}" 'nix executable not found in PATH'
+  else
+    use_pinned 'nix^out' "path:${MODULE_DIR}"
+    nix_bin=${pinned}/bin/nix
+  fi
+  readonly nix_bin
+  evaluate=(
+    "${nix_bin}" "${NIX_FLAGS[@]}" eval --no-update-lock-file --impure --raw --expr
+  )
+  readonly evaluate
 
-  if ((${#inputs[@]} > 0)); then
-    validate_inputs "${pinned}/bin/nix-instantiate" "${MODULE_DIR}/flake.lock"
+  if [[ -n ${GITHUB_READ_TOKEN:-} ]]; then
+    export NIX_CONFIG="${NIX_CONFIG:+${NIX_CONFIG}$'\n'}extra-access-tokens = github.com=${GITHUB_READ_TOKEN}"
   fi
 
-  exec "${nix_bin}" "${NIX_FLAGS[@]}" flake update "${inputs[@]}" \
-    --flake "path:${MODULE_DIR}"
+  if ((${#inputs[@]} > 0)); then
+    move_named
+  else
+    move_aged
+  fi
 }
 
 main "$@"
