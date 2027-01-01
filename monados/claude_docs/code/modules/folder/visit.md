@@ -38,6 +38,16 @@ a later NixOS adds to all comes here too. The greetings are in `login` and `sshd
 The median of 30 visits in turns, in one machine with the greeting of `health` alone, on a loaded PC: orders of magnitude. The flood: seven
 connections of ten sessions, `sshd.service` held at 30 tasks (trial).
 
+In CI, a server at home with all its greetings, before and after on one runner (EPYC 9V74, run 53150602790, one pair): four visits, each
+followed for 45 seconds to its last trace, less an idle server:
+
+| A visit | Before | After |
+| --- | --- | --- |
+| processor of the programs | 775 ms | 108 ms |
+| processor of the whole server | 989 ms | 160 ms |
+| processes | 92 | 10 to 14 |
+| its time, visits half a second apart | 883 ms | 162 ms |
+
 - A visit lives in `user-<uid>.slice/session-<n>.scope`, apart from the `sshd` that lets the owner in. Killed for memory, it leaves `sshd` as it
   is (trial).
 - This needs logind: `pam_systemd` is `optional`, so with logind down, or past its `SessionsMax` of 8192, a visit enters all the same and stays

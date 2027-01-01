@@ -25,6 +25,7 @@ its output or its errors would kill the program by SIGPIPE, between two steps th
   holds for a passphrase and for `look --write` too.
 - Left is an instant: a reader that goes once the line of the question is written. The warnings were written before it.
 - It ends with the code of what it did: a write that fails for another reason, as a full disk, still gives 70.
+  After `| tee`, `$?` is that of `tee`: `PIPESTATUS` or `set -o pipefail` shows it.
 - `status`, `missing-from`, `lets-update`, `--help` and a wrong word change nothing, and keep the signal:
   `status | head -1` ends at once, with nothing on the screen.
 - The package wraps it in a shell that ends in `exec`, so the program itself gets the signal. Built, with no reader, `status`
