@@ -55,6 +55,7 @@ MAKES = """machine: let inherit (machine.config.environment) etc; in {
     } ]) (builtins.attrNames etc));
 }"""
 KEY = f"ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI{'A' * 43}"
+SIGNS = [KEY.replace("A" * 43, letter * 43) for letter in "CB"]
 KEYED = f'{{ sshKeys.laptop = "{KEY}"; }}'
 OTHERS = "of-the-others"
 READS_MAIL = """{ config, lib, ... }: {
@@ -216,6 +217,18 @@ class Folder(unittest.TestCase):
         self.add_person("alice", f"{KEYED} # {OTHERS}")
         self.write("people/alice/owner.pub", "age1pq1owner")
         self.write("people/alice/wifi.sops.json", f'{{ "wifi": "{OTHERS}" }}')
+        if role != "host":
+            for name, signs in zip((OTHERS, "web-2"), SIGNS, strict=True):
+                device = {
+                    "meets": f"meets-{OTHERS}",
+                    "opens": f"age1pq1-{OTHERS}",
+                    "person": OTHERS,
+                    "signs": signs,
+                    "version": 1,
+                }
+                self.write(f"devices/{name}.json", json.dumps(device))
+            server = {"address": f"at-{OTHERS}", "version": 1}
+            self.write("devices/web.json", json.dumps(server))
         self.add_host(OTHERS, f'{{ user = "{OTHERS}"; }}')
         self.add_person(OTHERS, f'{{ git.author = "{OTHERS}"; }}')
 
@@ -486,6 +499,21 @@ class FolderTest(Folder):
             {name for name in held if name.startswith("devices/")},
         )
 
+    def test_a_server_that_comes_in_devices_changes_no_machine(self) -> None:
+        self.add_host("attic")
+        self.add_host("web", role="server")
+        self.add_person("alice", KEYED)
+        systems = f"builtins.mapAttrs (_: {BUILDS})"
+        before = self.reads(systems)
+        server = {
+            "address": "192.0.2.7",
+            "identity": KEY,
+            "later": {"signs": KEY},
+            "version": 1,
+        }
+        self.write("devices/web.json", json.dumps(server))
+        self.assertEqual(before, self.reads(systems))
+
     def test_a_host_that_reads_a_secret_is_made_from_its_iso_or_part(
         self,
     ) -> None:
@@ -575,8 +603,16 @@ class FolderTest(Folder):
                     place: text for place, (_, text) in made["carries"].items()
                 }
                 host = held["hosts/web/host.nix"]
+                lets_in = {
+                    f"devices/{number}.json": json.dumps(
+                        {"signs": signs, "version": 1}, separators=(",", ":")
+                    )
+                    for number, signs in enumerate(sorted(SIGNS))
+                    if role != "host"
+                }
                 self.assertEqual(
                     files
+                    | lets_in
                     | {
                         "hosts/web/host.nix": host,
                         "people/alice/person.nix": person,

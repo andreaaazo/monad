@@ -105,6 +105,11 @@ nh os switch
 From then on a change goes to the other within two minutes: one for the PC where you write it once its `nh os switch`
 is done.
 
+With a server in the folder, at home or in the cloud, the two need not be on together. Each leaves its folder on the
+server, sealed so that nobody there reads it, and takes that of the other, soon after its start. You type nothing for
+it. A server lets in only the workstations that it knew at its last update: once a new one is in, do
+[Update a Server](../README.md#update-a-server) for each.
+
 A person lives once in `people/<name>/`, for all their machines, and `<name>` is their login
 name. For their next machine build a new ISO: it offers what their other machines chose, as the
 sound, the keyboard and the time zone, to take at once; an older one asks who they are again. To
@@ -738,17 +743,30 @@ the stick is mounted.
    mkdir ~/machines && cd ~/machines
    ```
 
-3. Take your folder back, by the passphrase of the stick. What the new folder already holds stays as it is:
+3. If you have a server, the newest folder may be there, sealed for the stick too. Lend the second key to this PC first.
+   If the second command finds no agent, type `eval "$(ssh-agent)"` before it. Without this key the copy of the stick is
+   taken all the same:
+
+   ```bash
+   install -m 600 <stick>/server-second ~/server-second
+   ```
+
+   ```bash
+   ssh-add ~/server-second
+   ```
+
+   Then take your folder back, by the passphrase of the stick. What the new folder already holds stays as it is:
 
    ```bash
    nix --extra-experimental-features 'nix-command flakes' run 'github:andreaaazo/monad/stable?dir=monados#restore' -- <stick>
    ```
 
-   It takes the newest copy that a device of yours signed, and says which device changed it last, and on which day: keep
-   that day for step 5. If it lacks a change that your machines kept before the stick was last in, someone took the newer
-   copy away. When two copies changed apart it names both: type it again with the one that you want in place of `<stick>`.
-   Do this once, before you change anything here: over a folder in use it brings back each machine and device that you
-   took out.
+   It takes the newest copy that a device of yours signed, of the stick or of a server that answers, and says which
+   device changed it last, and on which day: keep that day for step 5. If it lacks a change that your machines kept
+   before the stick was last in, someone took the newer copy away. When two copies changed apart it names both: type it
+   again with the one that you want in place of `<stick>`, or, for one of a server, with the device that changed it
+   after `<stick>`. Do this once, before you change anything here: over a folder in use it brings back each machine and
+   device that you took out.
 
    A stick last copied on a PC without monadOS says nothing of who made its copies. The command then stops, and you open the
    newest one as it is, where `<date>` is all that follows `machines-` in its name. After a wrong passphrase `tar` says
@@ -770,17 +788,8 @@ the stick is mounted.
    git add --force --all . && git commit --message 'my folder is back'
    ```
 
-4. Lend the second key to this PC, since the servers know no other yet, and make one of its own. If the second command
-   finds no agent, type `eval "$(ssh-agent)"` before it. If the third asks whether to overwrite a file, answer `n`: the
-   key that is there serves:
-
-   ```bash
-   install -m 600 <stick>/server-second ~/server-second
-   ```
-
-   ```bash
-   ssh-add ~/server-second
-   ```
+4. Make an SSH key of this PC. The servers know the second key alone until they get this one. If it asks whether to
+   overwrite a file, answer `n`: the key that is there serves:
 
    ```bash
    ssh-keygen -t ed25519
@@ -1073,9 +1082,9 @@ First, in both cases:
 
 If it was stolen:
 
-1. Move `hosts/<name of the host>` out of the folder of your machines, and there run
-   `nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync <copy>`, with a copy
-   of your key of the secrets: the server is no longer one of their readers.
+1. Move `hosts/<name of the host>` and `devices/<name of the host>.json` out of the folder of your machines, and there
+   run `nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync <copy>`, with a copy of your
+   key of the secrets: the server is no longer one of their readers.
 2. Only then write the new value of each secret in its file, and update each machine that reads it. The
    server still opens the old values, in the files it holds.
 3. Install another server, with a new password. If the old one comes back, do not start it: go on below.
