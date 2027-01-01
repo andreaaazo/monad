@@ -20,14 +20,14 @@ let
 
   flat = lib.filterAttrs (_: isFlat);
 
-  isServer = lib.hasInfix "\"address\"";
+  says = field: text: builtins.match ".*\"${field}\": ?\"[^\"].*" text != null;
 
   signs = builtins.match ".*\"signs\": ?\"(ssh-ed25519 [A-Za-z0-9+/]+)\".*";
 in
 {
   meetsAnother =
     name: devices:
-    lib.any (device: builtins.match ".*\"meets\": \"[^\"].*" device != null) (
+    lib.any (says "meets") (
       lib.attrValues (flat (removeAttrs devices [ "${name}.json" ]))
     );
 
@@ -36,7 +36,7 @@ in
     lib.sort lib.lessThan (
       lib.unique (
         lib.concatMap (device: lib.defaultTo [ ] (signs device)) (
-          lib.filter (device: !isServer device) (lib.attrValues (flat devices))
+          lib.filter (device: !says "address" device) (lib.attrValues (flat devices))
         )
       )
     );

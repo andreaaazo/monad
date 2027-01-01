@@ -88,7 +88,7 @@ func updates(ctx context.Context, given *settings) error {
 	if err != nil {
 		return fmt.Errorf("which servers: %w", err)
 	}
-	makes, err := given.judge().Makes(ctx, given.Folder)
+	makes, err := given.judge().Makes(ctx, given.tree())
 	if err != nil {
 		return fmt.Errorf("no server is updated: %w", err)
 	}
@@ -171,7 +171,7 @@ func (round *round) nh(ctx context.Context, server *server, ssh []string, word s
 	if strings.Contains(server.Address, ":") {
 		at = server.User + "@[" + server.Address + "]"
 	}
-	runs := exec.CommandContext(ctx, "nh", "os", word, "path:"+round.given.Folder,
+	runs := exec.CommandContext(ctx, "nh", "os", word, "path:"+round.given.tree(),
 		"--hostname", server.Name, "--build-host", at, "--target-host", at)
 	runs.Env = append(os.Environ(), "NH_SSHOPTS="+strings.Join(ssh, " "))
 	runs.Stdin, runs.Stdout, runs.Stderr = os.Stdin, os.Stdout, os.Stderr
@@ -205,8 +205,8 @@ func (round *round) updates(ctx context.Context, server *server, makes string) e
 		)
 	}
 	err = tell(
-		"\n" + server.Name + " takes the version that the folder makes now, all that waits " +
-			"there with it. It asks your password there twice: to try it, then to keep it.\n",
+		"\n" + server.Name + " takes the version that your folder makes now. It asks your " +
+			"password there twice: to try it, then to keep it.\n",
 	)
 	for _, word := range []string{"test", "switch"} {
 		if err == nil {

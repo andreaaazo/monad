@@ -6,8 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The room of a start partition
 
-4 GiB for `/boot` of a PC and for each `esp-<n>`, 1 GiB in the cloud (ADR 0254). The least FAT32 on sectors of 4096 bytes is
-257 MiB (`mkfs.vfat` 4.2, trial).
+4 GiB for `/boot` of a PC and for each `esp-<n>`, 1 GiB in the cloud (ADR 0254).
 
 ## What it holds at once
 
@@ -60,8 +59,7 @@ Two paces, a year:
   years left (`tests/sizes.{nix,py}`).
 - It weighs the start that each host has, and adds Intel's microcode when it lacks it, but in the cloud. The drivers of the
   disk cards of another PC, 10 MiB at most, are not added.
-@@COST@@
-- A red means: take out of the start what it does not need.
+- It adds 8 MiB to the evaluation of `vader`, 632 without (measured).
 
 ## When it is full
 
@@ -69,7 +67,7 @@ What starts today still starts (trials, the real programs in a small `/boot`):
 
 | Where the room ends | What the switch says | What is left |
 | --- | --- | --- |
-| a PC, the new kernel | `cannot copy`, `No space left on device` | the signed menu and both slots; the next switch takes its half copy away (`clear`; read) |
+| a PC, the new kernel or initrd | `cannot copy`, `No space left on device` | the signed menu and both slots. The next switch takes the half copy away (`clear`), but a kernel whose initrd did not fit stays whole, one more at each try, and a smaller version may fail too: delete in `/boot/kernels` each file that `/boot/grub/grub.cfg` does not name |
 | a PC, the slot | 70, from the seal | the new version starts from the signed menu; the older slot is gone |
 | a server, on trial | 70 | nothing is lost; the half trial stays, and never starts |
 | a server, for good | 70, each disk `failed`, with `No space left on device` above | the newest slot starts; the older one is gone from each disk, and `monad-boot-align` fails until the next switch |

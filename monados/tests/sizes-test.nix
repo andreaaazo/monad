@@ -56,6 +56,7 @@ let
         };
       };
       hardware.cpu.intel.updateMicrocode = role == "workstation";
+      networking.hostName = "the-${role}";
       monad = {
         boot.versions = 2;
         host.role.${role} = { };
@@ -100,6 +101,8 @@ let
           name = "cloud";
           beside = 7;
           bytes = 1034;
+          host = "the-cloud";
+          microcode = false;
           room = 1024;
           versions = 4;
         }
@@ -107,6 +110,8 @@ let
           name = "server";
           beside = 300;
           bytes = 1234;
+          host = "the-server";
+          microcode = true;
           room = 9;
           versions = 4;
         }
@@ -114,6 +119,8 @@ let
           name = "workstation";
           beside = 300;
           bytes = 1030;
+          host = "the-workstation";
+          microcode = false;
           room = 9;
           versions = 7;
         }

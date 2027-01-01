@@ -29,12 +29,12 @@
           "${kernelPackages.kernel}/${config.system.boot.loader.kernelFile}"
           "${config.system.build.initialRamdisk}/${config.system.boot.loader.initrdFile}"
         ]
-        ++ lib.optional (
-          role != "cloud" && !config.hardware.cpu.intel.updateMicrocode
-        ) "${pkgs.microcode-intel}/intel-ucode.img"
+        ++ lib.optional start.microcode "${pkgs.microcode-intel}/intel-ucode.img"
         ++ lib.optional (
           bootspec.extensions ? "org.monados.boot.v1"
         ) bootspec.extensions."org.monados.boot.v1".guard;
+        host = config.networking.hostName;
+        microcode = role != "cloud" && !config.hardware.cpu.intel.updateMicrocode;
         room =
           lib.toInt (lib.head size)
           * {

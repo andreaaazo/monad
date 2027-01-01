@@ -23,6 +23,8 @@ class Size(TypedDict):
 class Start(TypedDict):
     beside: int
     bytes: int
+    host: str
+    microcode: bool
     room: int
     versions: int
 
@@ -113,8 +115,9 @@ def too_large(weighed: Weighed) -> str:
     held = start["versions"] * start["bytes"] + start["beside"] * MEBIBYTE
     if held * 2 <= start["room"] * MEBIBYTE:
         return ""
+    added = ", with Intel's microcode added," if start["microcode"] else ""
     return (
-        f"the largest start of a {weighed['name']} takes"
+        f"the start of {start['host']}{added} takes"
         f" {start['bytes'] / MEBIBYTE:.1f} MiB. Its start partition holds"
         f" {start['versions']} at once, beside {start['beside']} MiB of other"
         f" files: {held / MEBIBYTE:.0f} of {start['room']} MiB, more than"

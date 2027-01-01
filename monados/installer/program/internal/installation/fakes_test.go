@@ -30,6 +30,8 @@ const (
 	aliceNix = "people/alice/person.nix"
 	readNix  = "nix-instantiate --eval --strict --expr "
 
+	writtenText = "{ written = true; }\n"
+
 	machineFolder = "/persist/monad/"
 
 	theCode = "path:/code?dir=monados&rev=1234"
@@ -40,6 +42,8 @@ const (
 		"disk": [{"model": "Fast", "serial": "` + serial + `"}], "system": {"model": "PC"}}}`
 	serial   = "S7KHNJ0X000000X"
 	uefiFile = "sys/firmware/efi/fw_platform_size"
+
+	mostSecrets = 9
 )
 
 var (
@@ -50,6 +54,7 @@ var (
 type person struct {
 	chooses func(question string, options []string) int
 	types   func(question string) string
+	hides   func(question string) string
 	agrees  *bool
 	picks   *int
 	stop    *fault
@@ -57,6 +62,7 @@ type person struct {
 	secrets []string
 	offered []string
 	said    []string
+	hid     int
 }
 
 func (human *person) Choose(_ context.Context, question string, options []string) (int, error) {
@@ -92,9 +98,13 @@ func (human *person) Say(message string) error {
 
 func (human *person) Secret(_ context.Context, question string) (string, error) {
 	human.said = append(human.said, question)
+	human.hid++
+	if human.hid > mostSecrets {
+		return "", errTyped
+	}
 
 	if human.secrets == nil {
-		return "secret", human.stop.next(question)
+		return human.hide(question), human.stop.next(question)
 	}
 	if len(human.secrets) == 0 {
 		return "", errTyped
@@ -128,6 +138,17 @@ func (human *person) Text(
 	}
 }
 
+func (human *person) hide(question string) string {
+	switch {
+	case !strings.HasPrefix(question, "\nThe passphrase of "):
+		return "secret"
+	case human.hides == nil:
+		return ownPassphrase
+	default:
+		return human.hides(question)
+	}
+}
+
 type programs struct {
 	failure  error
 	once     error
@@ -138,6 +159,8 @@ type programs struct {
 	slots    slots
 	key      string
 	table    string
+	encoded  string
+	rereads  string
 	failing  string
 	hashed   string
 	refusing string
@@ -177,14 +200,16 @@ func (fake *programs) Read(
 	case run == "ssh-keygen -l -f -":
 		return []byte(regexp.MustCompile(`(?m)^(?:restrict )?ssh-ed25519 (\S+)$`).
 			ReplaceAllString(input, "256 SHA256:$1 no comment (ED25519)")), nil
-	case name == "nixfmt":
-		return []byte(input), nil
 	case strings.Contains(run, "--arg-from-stdin report"):
 		public := strings.ReplaceAll(input, serial, "")
 
 		return []byte(`{"public": ` + public + `, "unknown": [` + fake.unknown + `]}`), nil
 	case strings.Contains(run, "--raw"):
-		return []byte("{ written = true; }\n"), nil
+		fake.encoded = arguments[slices.Index(arguments, "host")+1]
+
+		return []byte(writtenText), nil
+	case run == readNix+writtenText+" --json --option pure-eval true":
+		return fake.reread()
 	}
 
 	return fake.tell(run)
@@ -284,6 +309,16 @@ func (fake *programs) record(run string) error {
 	return fake.stop.next(run)
 }
 
+func (fake *programs) reread() ([]byte, error) {
+	var read any
+	decodeErr := json.Unmarshal([]byte(cmp.Or(fake.rereads, fake.encoded)), &read)
+	if decodeErr != nil {
+		return nil, decodeErr
+	}
+
+	return json.Marshal(read)
+}
+
 func (fake *programs) tell(run string) ([]byte, error) {
 	for prefix, answer := range fake.answers {
 		if strings.HasPrefix(run, prefix) {
@@ -302,6 +337,7 @@ type attempt struct {
 	paths     Paths
 	plan      *plan
 	keys      string
+	handed    string
 	wrong     int
 }
 
@@ -363,8 +399,8 @@ func installer(fake *programs, human *person, paths Paths) *Installation {
 		Code:   theCode,
 		Data:   carried(paths),
 		Installed: &Installed{
-			Label: "system", Keys: "/persist/keys/sbctl", Name: "opened",
-			Repository: "/persist/monad",
+			Key: "/persist/keys/age.txt", Keys: "/persist/keys/sbctl", Label: "system",
+			Name: "opened",
 			Mounts: []Mount{
 				{Device: "/dev/opened", Options: "subvol=@nix", Path: "/nix"},
 				{Device: "/dev/opened", Options: "subvol=@persist", Path: "/persist"},
@@ -478,9 +514,9 @@ func trial(t *testing.T) (*programs, *person, Paths) {
 		MainDisk:    "/dev/disk/by-id/nvme-Fast_1",
 		Name:        "alice",
 		Password:    "/persist/passwords/alice",
-		Persistence: "/persist",
-		Repository:  "/persist/monad",
-		Reserved:    1048575, Menu: true, Starts: []string{"/boot"},
+		Persistence: "/persist", Recovery: target + ".recovery",
+		Repository: "/persist/monad",
+		Reserved:   1048575, Menu: true, Starts: []string{"/boot"},
 		System: "/system.drv",
 		User:   os.Getuid(),
 	})

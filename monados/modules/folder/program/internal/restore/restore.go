@@ -145,7 +145,8 @@ func asItIs(why error, stick, name string) error {
 	}
 
 	return fmt.Errorf("%w. To see what one holds, type in an empty folder: "+
-		"nix --extra-experimental-features 'nix-command flakes' run nixpkgs#age -- "+
+		"nix --extra-experimental-features 'nix-command flakes' run --inputs-from "+
+		"'github:andreaaazo/monad/stable?dir=monados' nixpkgs#age -- "+
 		"--decrypt --identity %s %s | tar --extract --skip-old-files --exclude='%s*'",
 		why, quoted(closed), quoted(name), place.Draft)
 }

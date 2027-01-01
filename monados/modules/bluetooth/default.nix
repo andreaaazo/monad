@@ -5,6 +5,7 @@
 {
   imports = [
     ./adapter.nix
+    ./fixes.nix
     ./options.nix
   ];
 }

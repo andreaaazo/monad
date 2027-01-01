@@ -32,6 +32,33 @@ let
 
   inherit (person.fields) git;
 
+  write =
+    value:
+    import ./internal/installation/nix/write.nix {
+      host = builtins.toJSON value;
+      nixpkgs = (machine { }).pkgs.path;
+    };
+
+  answers = {
+    "" = 1;
+    "1x" = true;
+    "a name of two" = null;
+    "in" = "a keyword";
+    a-dash = -3;
+    lines = "first\n\n  second\n";
+    nested = [
+      { none = [ ]; }
+      [ ]
+      { }
+    ];
+    numbers = [
+      1
+      2.5
+    ];
+    one = [ "one" ];
+    signs = "a \"quoted\" \\ \${x} $\${y} ''z ''\${w}\n\ta tab, é, $";
+  };
+
   kinds =
     field:
     [ field.kind ] ++ lib.concatMap kinds (lib.attrValues (field.fields or { }));
@@ -49,8 +76,183 @@ let
     ++ lib.concatLists (
       lib.mapAttrsToList (name: find kind (path ++ [ name ])) (field.fields or { })
     );
+
+  among = values: lib.sort lib.lessThan (lib.unique values);
+
+  together =
+    found: lib.optionals (!lib.elem [ ] found) (among (lib.concatLists found));
+
+  takenFrom =
+    text: pattern:
+    among (lib.concatLists (lib.filter lib.isList (builtins.split pattern text)));
+
+  typedIn =
+    file: takenFrom (builtins.readFile (./internal/installation + "/${file}"));
+
+  ownedBy = file: takenFrom (builtins.readFile (../../modules + "/${file}"));
+
+  sealedBy =
+    name:
+    takenFrom (
+      lib.head (
+        lib.splitString "\n}\n" (
+          lib.last (
+            lib.splitString "\n${name}() {\n" (builtins.readFile ../../modules/boot/seal.sh)
+          )
+        )
+      )
+    );
+
+  typedTwice = {
+    aDiskOutOfDoubt = {
+      holds = [ "65" ];
+      installer = typedIn "opened.go" "leftInDoubt += ([0-9]+)";
+      owner = ownedBy "disks/program/cmd/monad-arrays/main.go" "exitDoubt += ([0-9]+)";
+    };
+    filesOfGrub = {
+      holds = [
+        "EFI/BOOT/BOOTX64.EFI"
+        "EFI/monados/grubx64.efi"
+        "EFI/monados/inputs"
+        "grub/grub.cfg"
+        "monados/boot.cfg"
+      ];
+      installer = together [
+        (typedIn "starts.go" ''"([A-Za-z]+/[^"]+[.][A-Za-z]+)"'')
+        (typedIn "starts.go" ''grubInputs += "([^"]+)"'')
+      ];
+      owner = together [
+        (ownedBy "boot/seal.sh" ''[$][{]esp}/([A-Za-z0-9/]+[.][A-Za-z]+)"'')
+        (ownedBy "boot/seal.sh" "stamp=[$][{]esp}/([^ ]+)")
+      ];
+    };
+    filesOfASlot = {
+      holds = [
+        "grub.cfg"
+        "initrd"
+        "kernel"
+        "parameters"
+      ];
+      installer = typedIn "starts.go" ''slot ?[+] ?"([^"]+)"'';
+      owner = sealedBy "write_slot" ''[$][{]folder}/([a-z][^"]*)"'';
+    };
+    filesOfTheKeys = {
+      holds = [
+        "GUID"
+        "bundles.json"
+        "files.json"
+        "gnupg"
+        "grub.pub"
+        "keys"
+      ];
+      installer = together [
+        (typedIn "enroll.go" ''Join[(]folder, "([A-Z]+|[a-z]+[.]json)"'')
+        (typedIn "enroll.go" ''keysFolder += "([^"]+)"'')
+        (typedIn "install.go" ''Join[(]folder, "([^"]+)"'')
+        (typedIn "install.go" ''grubKey += "([^"]+)"'')
+      ];
+      owner = together [
+        (ownedBy "boot/keys.nix" ''[$][{]cfg[.]keys}/([^"]+)"'')
+        (ownedBy "boot/seal.sh" "gnupg=[$][{]keys}/([^\n]+)")
+        (ownedBy "boot/seal.sh" ''--pubkey="[$][{]keys}/([^"]+)"'')
+      ];
+    };
+    newestDisks = {
+      holds = [ "--newest" ];
+      installer = typedIn "opened.go" ''newestFlag += "([^"]+)"'';
+      owner = ownedBy "disks/program/cmd/monad-arrays/main.go" ''newest += "([^"]+)"'';
+    };
+    numberOfAMapper = {
+      holds = [ "-" ];
+      installer = typedIn "causes.go" ''HasSuffix[(]name, "([^"]+)"[+]strconv[.]Itoa[(]position[)][)]'';
+      owner = ownedBy "disks/legs.nix" ''"integrity-[$][{]set}([^$]*)[$][{]disk[.]n}";'';
+    };
+    numberOfARoot = {
+      holds = [ "-" ];
+      installer = typedIn "repair.go" ''disk, _, _ := strings[.]Cut[(]filepath[.]Base[(]link[)], "([^"]+)"[)]'';
+      owner = ownedBy "boot/mirror.sh" ''"[$][{]toplevel}" "[$][{]roots}/[$][{]n}([^$]*)[$][{]slot}"'';
+    };
+    passphraseKept = {
+      holds = [ "MONAD_RECOVERY_KEPT" ];
+      installer = typedIn "install.go" ''"(MONAD_[A-Z_]+)=1"'';
+      owner = ownedBy "disks/server.nix" "[{](MONAD_[A-Z_]+)[+]x}";
+    };
+    passphrases = {
+      holds = [
+        "([cbdefghijklnrtuv]{8}-){7}[cbdefghijklnrtuv]{8}"
+        "[cbdefghijklnrtuv]{64}"
+      ];
+      installer =
+        let
+          of = name: lib.head (typedIn "passphrase.go" "\t${name} += \"?([a-z0-9]+)");
+          letters = of "letters";
+          size = of "groupSize";
+          groups = lib.toInt (of "groups");
+        in
+        [
+          "([${letters}]{${size}}-){${toString (groups - 1)}}[${letters}]{${size}}"
+          "[${letters}]{${toString (groups * lib.toInt size)}}"
+        ];
+      owner = together [
+        (ownedBy "disks/server.nix" "grep -Eqx '([^']+)'")
+        (ownedBy "disks/virtual.nix" "grep -Eqxz '([^']+)'")
+      ];
+    };
+    roots = {
+      holds = [ "nix/var/nix/gcroots/monad-boot" ];
+      installer = typedIn "repair.go" ''oldRoots += "([^"]+)"'';
+      owner = ownedBy "boot/mirror.sh" "\nroots=/([^\n]+)";
+    };
+    slots = {
+      holds = [ "a b" ];
+      installer = [
+        (lib.concatStringsSep " " (typedIn "starts.go" ''"monados/([a-z]+)/"''))
+      ];
+      owner = sealedBy "renewed_slot" "for slot in ([^;]+);";
+    };
+    stickSize = {
+      holds = [ "4096" ];
+      installer = together [
+        (typedIn "stick.go" "keySize += ([0-9]+)")
+        (typedIn "stick.go" ''"bs=([0-9]+)"'')
+      ];
+      owner = ownedBy "disks/legs.nix" "stickSize = ([0-9]+);";
+    };
+    stickTable = {
+      holds = [ ''label: gpt\nsize=1MiB, uuid=%s, name=monad-key\n'' ];
+      installer = typedIn "stick.go" ''stickTable += "([^"]+)"'';
+      owner = ownedBy "disks/program/internal/sets/stick.go" ''stickTable += "([^"]+)"'';
+    };
+    stickWrites = {
+      holds = [
+        "--wipe-partitions=always"
+        "--wipe=always"
+        "conv=nocreat,fsync"
+        "iflag=direct"
+        "iflag=fullblock"
+      ];
+      installer = together [
+        (typedIn "stick.go" ''"(--wipe[^"]+|conv=[^"]+|iflag=[^"]+)"'')
+        (typedIn "opened.go" ''pastTheCache += "([^"]+)"'')
+      ];
+      owner = ownedBy "disks/program/internal/sets/stick.go" ''"(--wipe[^"]+|conv=[^"]+|iflag=[^"]+)"'';
+    };
+    versionOfASlot = {
+      holds = [ "toplevel=" ];
+      installer = typedIn "starts.go" ''"([a-z]+=)"'';
+      owner = sealedBy "write_slot" ''"([a-z]+=)[$][{]toplevel}"'';
+    };
+  };
 in
 {
+  testTypesWhatTheBootAndTheDisksOwnAsTheyDo = {
+    expr = lib.mapAttrs (_: fact: removeAttrs fact [ "holds" ]) typedTwice;
+    expected = lib.mapAttrs (_: fact: {
+      installer = fact.holds;
+      owner = fact.holds;
+    }) typedTwice;
+  };
+
   testAsksOnlyWhatAHostFileMaySay = {
     expr = lib.attrNames host;
     expected = [
@@ -126,7 +328,7 @@ in
     expr = find "worked" [ ] (asked options.monad.host.type);
     expected = [
       "role.server.disks.disks"
-      "role.server.disks.partnerSize"
+      "role.server.disks.partner.size"
       "role.server.disks.systemSize"
     ];
   };
@@ -168,6 +370,30 @@ in
       inherit (options.monad.disks) hibernation;
       inherit (options.monad.home.git) author email;
     };
+  };
+
+  testWritesAHostAsNix = {
+    expr = write {
+      role.cloud.disk = "/dev/sda";
+      stateVersion = "26.11";
+      user = "alice";
+    };
+    expected = ''
+      {
+        role = {
+          cloud = {
+            disk = "/dev/sda";
+          };
+        };
+        stateVersion = "26.11";
+        user = "alice";
+      }
+    '';
+  };
+
+  testWritesWhatReadsBackTheSame = {
+    expr = import (builtins.toFile "host.nix" (write answers));
+    expected = answers;
   };
 
   testWritesWhatTheTestOfTheProgramReads = {
@@ -263,7 +489,7 @@ in
     expected = {
       cloud = "/tmp/recovery";
       server = "/tmp/recovery";
-      workstation = null;
+      workstation = "/tmp/recovery";
     };
   };
 
@@ -316,7 +542,6 @@ in
       in
       {
         alone = planned {
-          alone = true;
           disks = [ first ];
           fastStack = "md";
         };
@@ -326,8 +551,10 @@ in
             partner
           ];
           fastStack = "md";
-          partner = partner.device;
-          partnerSize = 65536;
+          partner = {
+            inherit (partner) device;
+            size = 65536;
+          };
         };
         twins = planned { };
         workstation = (plan config).server;
@@ -558,5 +785,17 @@ in
         starts = [ "/boot" ];
       };
     };
+  };
+
+  testBuildsTheInstallerWithGoAlone = {
+    expr = import ../../tests/recipe.nix { inherit lib; } packages.installer;
+    expected = [
+      "bash"
+      "default-builder.sh"
+      "go"
+      "source"
+      "source-stdenv.sh"
+      "stdenv-linux-no-cc"
+    ];
   };
 }

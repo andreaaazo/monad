@@ -18,6 +18,8 @@ KEPT: sizes.Size = {
 START: sizes.Start = {
     "beside": 300,
     "bytes": 50 << 20,
+    "host": "r2d2",
+    "microcode": True,
     "room": 4096,
     "versions": 7,
 }
@@ -172,12 +174,11 @@ class Sizes(unittest.TestCase):
             (300, 4096, 4): 458227712,
             (300, 4096, 7): 261844406,
         }.items():
-            start: sizes.Start = {
-                "beside": beside,
-                "bytes": held,
-                "room": room,
-                "versions": versions,
-            }
+            start = START.copy()
+            start["beside"] = beside
+            start["bytes"] = held
+            start["room"] = room
+            start["versions"] = versions
             read = weighed([]) | {"start": start}
             with self.subTest(room=room, versions=versions):
                 self.assertEqual(sizes.too_large(read), "")
@@ -187,17 +188,26 @@ class Sizes(unittest.TestCase):
     def test_a_red_says_what_the_partition_holds_and_why_half(
         self,
     ) -> None:
-        self.assertEqual(
-            sizes.too_large(
-                weighed([]) | {"start": START | {"bytes": 314572800}}
-            ),
-            "the largest start of a server takes 300.0 MiB. Its start"
-            " partition holds 7 at once, beside 300 MiB of other files: 2400"
-            " of 4096 MiB, more than half. Once it is full no update enters,"
-            " and no formatted disk gets a larger one: the other half is there"
-            " to leave years to act. Take out of the start what it does not"
-            " need",
-        )
+        for microcode, start in {
+            True: "the start of r2d2, with Intel's microcode added,",
+            False: "the start of r2d2",
+        }.items():
+            with self.subTest(microcode=microcode):
+                self.assertEqual(
+                    sizes.too_large(
+                        weighed([])
+                        | {
+                            "start": START
+                            | {"bytes": 314572800, "microcode": microcode}
+                        }
+                    ),
+                    f"{start} takes 300.0 MiB. Its start partition holds 7 at"
+                    " once, beside 300 MiB of other files: 2400 of 4096 MiB,"
+                    " more than half. Once it is full no update enters, and no"
+                    " formatted disk gets a larger one: the other half is"
+                    " there to leave years to act. Take out of the start what"
+                    " it does not need",
+                )
 
     def test_a_file_too_heavy_stops_the_test(self) -> None:
         with TemporaryDirectory() as folder:
@@ -205,7 +215,10 @@ class Sizes(unittest.TestCase):
             for (held, started), message in {
                 (210, 50): "",
                 (230, 50): "server weighs 230 MiB, 15%",
-                (210, 300): "the largest start of a server takes 300.0 MiB",
+                (
+                    210,
+                    300,
+                ): "the start of r2d2, with Intel's microcode added, takes",
             }.items():
                 file.write_text(
                     json.dumps(
