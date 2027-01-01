@@ -534,6 +534,21 @@ class Cutting(unittest.TestCase):
                         "systemctl reset-failed nix-leftovers", before
                     )
 
+    def test_what_a_server_says_to_mend_is_read_with_no_line_of_systemd(
+        self,
+    ) -> None:
+        read = mock.Mock(return_value=steps.SILENT)
+        steps.mend_a_version(read)
+        told = [
+            call.args[1]
+            for call in read.call_args_list
+            if "journalctl" in call.args[1]
+        ]
+        self.assertGreater(len(told), 1)
+        for command in told:
+            with self.subTest(command=command):
+                self.assertIn("_SYSTEMD_UNIT=nix-leftovers.service", command)
+
     def test_a_host_with_no_way_in_is_not_cut(self) -> None:
         read = mock.Mock()
         host = SimpleNamespace(key="")

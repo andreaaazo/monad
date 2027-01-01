@@ -30,6 +30,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - No test on the store of its PC turns it on (`tests/nodes.nix`).
 - systemd refuses a sixth start of a unit within 10 seconds (`DEFAULT_START_LIMIT_BURST`, 262.2): `test:host` starts this one
   some fifteen times, so each start comes after `reset-failed`, which counts from zero; else the faster machine is red.
+- It holds under 80 letters what the unit says, and not the line of systemd that names its `Description`, 106 when it fails
+  (`_SYSTEMD_UNIT=`, and not `--unit=`, which adds the lines of systemd on it).
 
 ## What mends a version
 

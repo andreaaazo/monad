@@ -696,8 +696,9 @@ def mend_a_version(read: Read) -> list[str]:
         )
 
     told = (
-        f"{ROOT} journalctl --unit=nix-leftovers.service --lines=20"
-        " --output=cat | tac | sed '/^nothing is deleted/q'"
+        f"{ROOT} journalctl --lines=20 --output=cat"
+        " _SYSTEMD_UNIT=nix-leftovers.service"
+        " | tac | sed '/^nothing is deleted/q'"
     )
 
     def says(line: str) -> str:
