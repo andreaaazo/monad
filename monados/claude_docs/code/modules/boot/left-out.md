@@ -33,8 +33,8 @@ of the initrd, which the closure holds):
 
 | | `lando` | `r2d2` |
 | --- | --- | --- |
-| The initrd | 28.2, then 24.6 | 39.8, then 36.2 |
-| The closure | 759.3, then 752.9 | 983.0, then 976.7 |
+| The initrd | 28.2, then 24.6 | 39.7, then 36.3 |
+| The closure | 689.7, then 683.2 | 864.8, then 858.5 |
 
 Alone, off the initrd of `lando`: the TPM 2.9, D-Bus 0.4, bcache (`modules/disks/unused.nix`) 0.3. The fonts
 (`modules/headless/devices.nix`), off its closure alone: 2.7. Not measured: the time of a start.
