@@ -94,6 +94,11 @@ SERVED = {
     CHECKS["repository"]: "alice 700",
 }
 
+OWN_KEY = (
+    "cmp /etc/monad/hosts/pair/key.pub /persist/monad/hosts/pair/key.pub"
+    " && echo its own"
+)
+
 ALIGNED = (
     f'timeout {COPIED} sh -c \'while systemctl is-active "monad-boot-align-*";'
     " do sleep 1; done' >/dev/null && echo in line"
@@ -706,8 +711,8 @@ def repair_pair(
 
     quick = " -device nvme,drive=quick,serial=quick"
     slow = " -device ide-hd,drive=slow,bus=sata.0,serial=slow,rotation_rate=1"
-    host = {CHECKS["host"]: "pair"}
-    whole = SERVED | {ALIGNED: "in line"}
+    host = {CHECKS["host"]: "pair", OWN_KEY: "its own"}
+    whole = SERVED | host | {ALIGNED: "in line"}
     ask_alone(machine, create_machine, paths, slow, passphrase)
     repaired = start_repaired(machine, create_machine, paths, quick, host)
     for gone, served in (("", whole), (slow, host)):

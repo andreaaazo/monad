@@ -419,6 +419,7 @@ in
   testSaysWhereAnInstalledMachineKeepsItsKeys = {
     expr = written.installed;
     expected = {
+      key = "/persist/keys/age.txt";
       keys = "/persist/keys/sbctl";
       label = "disk-main-system";
       mounts = [
@@ -432,14 +433,8 @@ in
           options = "x-initrd.mount,noatime,compress=zstd:1,nosuid,nodev,noexec,subvol=@persist";
           path = "/persist";
         }
-        {
-          device = "/dev/mapper/system";
-          options = "noatime,compress=zstd:1,nosuid,nodev,subvol=@monad";
-          path = "/persist/monad";
-        }
       ];
       name = "system";
-      repository = "/persist/monad";
     };
   };
 

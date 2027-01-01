@@ -3225,7 +3225,7 @@ absolute path not in the Nix store *(read only)*
 
 
 
-Path of ` key.pub `, the public age key of this machine, which does not exist before its install; ` null ` for a machine that is never installed\.
+Path of ` key.pub `, the public age key of this machine, which does not exist before its install; ` null ` for a machine that is never installed\. A file that is not one line with one post-quantum key, ` age1pq1 `, stops the evaluation\.
 
 
 
