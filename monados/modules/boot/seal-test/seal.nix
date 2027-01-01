@@ -183,6 +183,7 @@
     exit 1
   fi
 
+  mkdir "$store/i1x-initrd.lock"
   restored=$(copy restored)
   printf 'changed' >>"$restored/kernels/i1x-initrd-initrd"
   printf 'changed' | dd of="$restored/kernels/k1x-linux-bzImage" bs=1 seek=4096 conv=notrunc status=none

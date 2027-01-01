@@ -97,6 +97,22 @@ let
     ];
   };
 
+  movingStore = pkgs.symlinkJoin {
+    name = "moving-store";
+    paths = [
+      (pkgs.writeShellScriptBin "find" ''
+        status=0
+        ${lib.getExe' pkgs.findutils "find"} "$@" || status=$?
+        if [[ $1 == */store ]]; then
+          echo "find: '$1/0x-system-units.drv.chroot': No such file or directory" >&2
+          exit 1
+        fi
+        exit "$status"
+      '')
+      pkgs.findutils
+    ];
+  };
+
   twoPartitions = pkgs.symlinkJoin {
     name = "two-partitions";
     paths = [
@@ -188,6 +204,7 @@ in
     firmware
     flip
     largeCore
+    movingStore
     otherGrub
     partitionWithoutUdev
     twoPartitions
