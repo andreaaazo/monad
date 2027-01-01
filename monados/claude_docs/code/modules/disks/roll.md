@@ -20,7 +20,7 @@ What lets a disk back beside one with a number above 1, which md may have given 
   is added, it takes a place), and md merges two at most (`md_update_sb`): 2 is refused.
 - `Events Cleared` of the leg in use lies between the two: past them, that one was whole with another.
 
-One lost within seconds of a start, or of the end of a copy, is further than 1: the moment was not written yet.
+One lost within seconds of a start or a copy is further than 1: its moment was not written yet.
 
 ## The roll
 
@@ -57,16 +57,16 @@ cut before its place.
 ## Tests
 
 - `halves_test.go`: each fact at its edge, 2 past refused, which no story tells from 1; one second and count.
-  `stories_test.go`, `cut_test.go`: a rule without one fact loses a write.
-- `roll_test.go`: when it is written, what voids it, a cut around an add; a spare cut before its place.
-- `disks-spares`: a second return, beside numbers 3 and 4; a number given to another, three times; a cut before the
-  place, beside 0 and 2.
+  `cut_test.go`: without any one fact, the raised moment too, its own story loses a write.
+- `roll_test.go`: when it is written, what voids it, a cut around an add; a cut spare.
+- `disks-spares`: a second return; a cut before the place; a number given to another, where the limit and the raised
+  moment each hold the disk out: a wrong limit alone stays green (VM).
 
 ## Open points
 
 - `since` guards from the first reduced start on: a disk added by hand, whole and gone in the very run in which the old
-  disk left, is not seen: accepted, as no story lost a write by it.
+  disk left, is not seen (accepted: no story lost by it).
 - The roll of `md_fast` is in the system, maybe of another half: a loss wants the adds on both halves of the fast data
   missed there, at one count (accepted, ADR 0204).
-- Of two old disks, the first that enters voids the second, which waits for `keep`.
+- The first old disk that enters voids a second one, which waits for `keep`.
 - Not tried: a real disk, dm-integrity under these cuts.
