@@ -432,6 +432,64 @@ func TestAForgedQuoteComesWithNobody(t *testing.T) {
 	}
 }
 
+// forges is a change of what the folder holds, whose words say that an older one wrote a file of
+// it.
+func (home *home) forges(older, file string) string {
+	home.tb.Helper()
+
+	tree := home.Git("rev-parse", home.signs(shared)+"^{tree}")
+	object := home.Git("rev-parse", tree+":"+file)
+	change, err := home.one.History.Record(
+		home.tb.Context(),
+		tree,
+		"x\n\nQuotes: x\n change "+older+
+			"\n :000000 100644 "+strings.Repeat("0", len(object))+" "+object+" A\t"+file,
+		shared,
+	)
+	if err != nil {
+		home.tb.Fatal(err)
+	}
+
+	return change
+}
+
+// TestAForgedLineIsOfNobody is a thief whose change says, in words that go on over lines as Git
+// prints them, that an older change of desk let a friend in. Once the thief is out, what the friend
+// wrote goes too.
+func TestAForgedLineIsOfNobody(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "thief")
+	desk, bed, stolen := homes[0], homes[1], homes[2]
+	desk.edits(person, "k1 = 1", "k1 = desk")
+	desk.goes()
+	for _, home := range []*home{bed, stolen} {
+		home.hears(desk)
+		home.goes()
+	}
+	one := enter(t, trial.New(t), "friend")
+	stolen.Write(friend, presents(t, one.Key))
+	change := stolen.forges(desk.Git("rev-parse", shared), friend)
+	stolen.Git("update-ref", shared, change)
+	one.copies(stolen)
+	one.Write("hosts/bed/host.nix", "evil\n")
+	one.tells(bed, one.signs(shared))
+	stolen.tells(bed, change)
+	bed.looks()
+	bed.goes()
+	if !bed.is(friend) || !bed.holds("hosts/bed/host.nix", "evil") {
+		t.Fatal("bed does not hear the two: the test tries nothing")
+	}
+	desk.puts(stolen)
+	bed.hears(desk)
+	bed.goes()
+	bed.looks()
+	if bed.is(thief) || bed.is(friend) || bed.holds("hosts/bed/host.nix", "evil") {
+		t.Fatalf("the thief is in %v, the friend %v, its line %v", bed.is(thief), bed.is(friend),
+			bed.holds("hosts/bed/host.nix", "evil"))
+	}
+}
+
 // TestWhoQuotesIsNoWitness is lamp, which took an evil line, and quotes of bed that the thief is
 // out, as the rest clashes. Then it hears desk, which said so first and never saw that line: it
 // does not come back by what lamp had seen.
