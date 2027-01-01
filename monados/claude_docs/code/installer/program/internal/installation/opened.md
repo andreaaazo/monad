@@ -34,7 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   names a stranger, it stops with the cause.
 - A copy last written with a disk that is not here, or does not read, cannot know whether that one went on
   (`Lacks`): the screen asks before a disk is opened.
-- It stops at the disks of two servers, and at a workstation's beside a server's.
+- It stops at the disks of two servers, and at a workstation's beside a server's. A cloud server's is told, and left.
 
 ## `installer open`
 
@@ -52,8 +52,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The fast data are picked as the system is. The large ones are a btrfs over a LUKS for each disk, and all
   of them open, an older one too: a server keeps a checksum of each block, so btrfs reads from the other
   what the older one holds wrong (trial).
-- A workstation's disk beside them is no fault here: a PC that works can hold the disks of a dead server.
-- It asks the passphrase once for every part, and shows it: 64 letters typed blind are typed wrong. It asks
+- A workstation's disk beside them is no fault: a PC that works can hold those of a dead server.
+- It asks the passphrase once, and shows it: 64 letters typed blind are typed wrong. It asks
   again while nothing opens and a part says that it is wrong; the screen is then cleared. `cryptsetup`
   reads it on its input, so no log holds it.
 - What does not open is named, and the rest is shown. A disk that is away cannot be named, as the large set
