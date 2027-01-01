@@ -47,7 +47,6 @@
   "workstation": {
     "mebibytes": 2686,
     "packages": {
-      "age": 23,
       "aws-lc": 10,
       "binutils": 37,
       "boost": 16,
