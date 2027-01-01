@@ -662,6 +662,51 @@ in
     };
   };
 
+  testAsksAProviderForNoKeyUnitOrNetwork = {
+    expr = lib.mapAttrs (
+      _: config:
+      let
+        start = config.boot.initrd.systemd;
+
+        upstream = units: lib.splitString " " units.source.buildCommand;
+      in
+      lib.mapAttrs
+        (
+          _: names:
+          lib.unique (
+            lib.filter (
+              name:
+              lib.hasPrefix "systemd-imds" name
+              || lib.elem name [
+                "systemd-fstab-generator"
+                "systemd-journald.socket"
+              ]
+            ) names
+          )
+        )
+        {
+          startHolds = map (path: baseNameOf "${path.source}") start.storePaths;
+          startUnits =
+            lib.attrNames start.units ++ upstream start.contents."/etc/systemd/system";
+          units =
+            lib.attrNames config.systemd.units
+            ++ upstream config.environment.etc."systemd/system";
+        }
+    ) { inherit cloud server; };
+    expected =
+      let
+        withoutTheProvider = {
+          startHolds = [ "systemd-fstab-generator" ];
+          startUnits = [ "systemd-journald.socket" ];
+          units = [ "systemd-journald.socket" ];
+        };
+      in
+      {
+        cloud = withoutTheProvider;
+        server = withoutTheProvider;
+      };
+  };
+
   testOpensTheseSocketsOnAServer = {
     expr = lib.attrNames server.systemd.sockets;
     expected = [

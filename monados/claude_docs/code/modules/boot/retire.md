@@ -11,7 +11,12 @@ The last version written becomes the only one that starts.
 
 ## How it works
 
-- First it looks: each disk here whose md holds the store whole must hold the last version, or nothing changes. A disk that
+- `monad-boot retire` keeps only the version that runs, and names it. It refuses (65) while an update is open, with its
+  next command (`trial.md`), and after one that did not stay once restarted: the last version written is then the one
+  from before. To give that update up, `confirm` of the one that runs comes first.
+- It refuses too while a version older than the last one written runs: that one may be the only one that works.
+- Where no start runs, as in the chroot of the installer, `/run/booted-system` is missing and nothing is asked.
+- Then `mirror.sh` looks: each disk here whose md holds the store whole must hold the last version, or nothing changes. A disk that
   md still fills is passed over, as at a switch.
 - Then, in this order: the floor, the serial of that version, synced; the turn of each disk; the slots and the trial below
   the floor, their signature first. A partition with no whole slot from the floor on keeps what it has, and the run fails.
@@ -26,11 +31,14 @@ The last version written becomes the only one that starts.
 
 ## What it does not do
 
+- It does not know of an update whose first yes came late: the server went back, and nothing records it.
 - A disk that is out still starts alone, with what it holds, when the key on the stick opens it.
 - The generations of the profile stay: who retires removes them, or `nh os rollback` brings the lost key back.
 
 ## Tests
 
+- `go test`: each state of an update, one that did not stay, an older version started, the chroot, a
+  record that does not read.
 - `test-seal`: both disks here, one out and then back, back after one more version, with a trial of its own; a cut after the
   floor; a turn past the clock; and each refusal, with nothing changed: a disk that lacks the version, one that holds it
   damaged, no version, no disk.
