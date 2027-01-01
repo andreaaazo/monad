@@ -10,8 +10,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/netip"
 	"path"
+	"strings"
 )
+
+const devicesFolder = "devices"
 
 const beginAgain = `
 Leave the server on, and run again:
@@ -120,7 +124,8 @@ func (todo *job) settleCloud(format string) {
 }
 
 // takeKeys keeps on the PC the two public halves that the server made: the one that reads its
-// secrets, in the folder of its owner, and the one that tells it from another machine.
+// secrets, and the one that tells it from another machine, with the address where the devices of
+// its owner find it.
 func (todo *job) takeKeys(ctx context.Context) error {
 	name := path.Join(hostsFolder, todo.host, keyFile)
 	public, readErr := todo.programs.Read(ctx, "", "cat", path.Join(Handover, name))
@@ -131,5 +136,40 @@ func (todo *job) takeKeys(ctx context.Context) error {
 		return identityErr
 	}
 
-	return todo.repository.WriteFile(name, public, publicFile)
+	if writeErr := todo.repository.WriteFile(name, public, publicFile); writeErr != nil {
+		return writeErr
+	}
+
+	return todo.writeCarrier(ctx)
+}
+
+// writeCarrier writes in the folder of the owner where their devices leave it, sealed.
+func (todo *job) writeCarrier(ctx context.Context) error {
+	const version = 1
+
+	place, parseErr := netip.ParseAddr(todo.address[strings.Index(todo.address, "@")+1:])
+	if parseErr != nil {
+		return parseErr
+	}
+	identity, readErr := todo.programs.Read(
+		ctx, "", keyMaker, "-y", "-f", path.Join(todo.paths.Target, todo.plan.Identity),
+	)
+	if readErr != nil {
+		return readErr
+	}
+	content, encodeErr := json.MarshalIndent(struct {
+		Address  string `json:"address"`
+		Identity string `json:"identity"`
+		Version  int    `json:"version"`
+	}{place.String(), strings.TrimSpace(string(identity)), version}, "", "  ")
+	if encodeErr != nil {
+		return encodeErr
+	}
+	if folderErr := todo.repository.MkdirAll(devicesFolder, publicFolder); folderErr != nil {
+		return folderErr
+	}
+
+	return todo.repository.WriteFile(
+		path.Join(devicesFolder, todo.host+".json"), append(content, '\n'), publicFile,
+	)
 }

@@ -345,7 +345,9 @@ in
         server = closed // {
           allowedTCPPorts = [ 22 ];
         };
-        workstation = closed;
+        workstation = closed // {
+          extraInputRules = "ip6 saddr fe80::/10 udp dport @monad-folder-door udp length 100 @th,64,32 0x02000000 socket wildcard 1 accept";
+        };
       };
   };
 }

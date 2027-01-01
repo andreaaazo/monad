@@ -23,6 +23,7 @@ import (
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
+	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/meet"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/notice"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/place"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/rights"
@@ -48,12 +49,15 @@ var (
 	// ErrApart says that two copies changed apart, so only the owner can choose.
 	ErrApart = errors.New("these copies changed apart, and neither holds the other. " +
 		"Each day is by the clock of that device, which a thief sets as they like. Type the " +
-		"command again, with the one that you want in place of the stick")
+		"command again, with the one that you want in place of the stick, or, for one of a " +
+		"server, with the device that changed it after the stick")
 	// ErrList says that the stick names no device.
 	ErrList = errors.New("this stick does not say which devices are yours: it was last copied on " +
 		"a PC that keeps no history. Nobody can check who made its copies")
 	// ErrNone says that there is no copy.
 	ErrNone = errors.New("no copy of a folder is here")
+	// ErrOf says that the device that the owner names changed none of them.
+	ErrOf = errors.New("that device changed none of them last")
 	// ErrStranger says that no copy is signed by who may.
 	ErrStranger = errors.New("no device that this stick knows signed a copy of it: whoever " +
 		"had the stick may have made them")
@@ -69,6 +73,12 @@ type Settings struct {
 	Folder string
 	// From is the folder of the stick, or one copy.
 	From string
+	// Of is the device whose copy is wanted, or nothing for the newest.
+	Of string
+	// Agent is the socket of the agent whose keys enter the servers.
+	Agent string
+	// Door is how they enter.
+	Door meet.Door
 }
 
 // found is each copy of a stick by its name, the newest day last, and the folder that holds
@@ -106,7 +116,7 @@ func Take(ctx context.Context, settings *Settings) (said []string, err error) {
 
 	taking := &taking{
 		Settings: settings, drafts: drafts, known: make(map[string]string),
-		age: &command.Command{Environment: os.Environ(), Name: settings.Age},
+		age: &command.Command{Asks: true, Environment: os.Environ(), Name: settings.Age},
 	}
 	if err = taking.open(ctx, filepath.Join(found.stick, closed)); err != nil {
 		return nil, asItIs(err, found.stick, shown)

@@ -88,37 +88,27 @@ this PC enters it once `nh os switch` keeps it, one for another machine after a 
 in `git log`. To go back, type `git restore --source=<change> .` there, then `nh os switch`.
 
 Two workstations keep that folder alike by themselves, on the same network or by one cable between them, once
-the older lets the newer in. Build the ISO of the newer on the older, in `/persist/monad`. Two minutes after its
-first start:
+the older lets the newer in. Build the ISO of the newer on the older, in `/persist/monad`, and install it. Put both on the
+same network, and two minutes after the first start of the newer type on the older:
 
-1. On the newer, copy its public keys to a USB stick with a file system, not the one of the ISO, then show them:
+```bash
+sudo monad-folder let-in
+```
 
-   ```bash
-   sudo mount --mkdir /dev/disk/by-id/usb-<name>-part1 /mnt && sudo cp /persist/monad/devices/<newer>.json /mnt && sudo umount /mnt
-   ```
+It shows the name of the newer and `SHA256:` with 43 characters. A new terminal of the newer shows them too: type `yes`
+only if they are the same. If the command ends with `nh os switch`, type that on the older:
 
-   ```bash
-   cat /persist/monad/devices/<newer>.json
-   ```
-
-2. On the older, take them, and go on only when they are the ones that the newer shows:
-
-   ```bash
-   sudo mount --mkdir --options ro /dev/disk/by-id/usb-<name>-part1 /mnt && cp /mnt/<newer>.json /persist/monad/devices/ && sudo umount /mnt
-   ```
-
-   ```bash
-   cat /persist/monad/devices/<newer>.json
-   ```
-
-3. There too, let it in:
-
-   ```bash
-   cd /persist/monad && git add --force devices/<newer>.json && git commit --message "<newer> is mine" && nh os switch
-   ```
+```bash
+nh os switch
+```
 
 From then on a change goes to the other within two minutes: one for the PC where you write it once its `nh os switch`
 is done.
+
+With a server in the folder, at home or in the cloud, the two need not be on together. Each leaves its folder on the
+server, sealed so that nobody there reads it, and takes that of the other, soon after its start. You type nothing for
+it. A server lets in only the workstations that it knew at its last update: once a new one is in, do
+[Update a Server](../README.md#update-a-server) for each.
 
 A person lives once in `people/<name>/`, for all their machines, and `<name>` is their login
 name. For their next machine build a new ISO: it offers what their other machines chose, as the
@@ -623,6 +613,9 @@ the files that it is made of, which it keeps in `/etc/monad`. If the new version
 before. With the copy of your folder and a PC with Linux at hand, do
 [Start Again on a New PC](#start-again-on-a-new-pc) in place of these steps.
 
+If another PC of yours with monadOS has the folder, do step 1, then type there `sudo monad-folder put-out <lost PC>`, and do
+what it says: it takes the lost PC out of the folder, of your secrets and of each server. You need nothing else of this.
+
 You need your second key, and a computer with Linux or macOS that you trust: who holds it can read what
 you type, the password of the server too. With no key left, see below, for a server
 [at home](#give-a-server-a-new-ssh-key-or-mend-one-that-does-not-start) or
@@ -744,6 +737,9 @@ For the day the PC with your folder is lost. The new one is a PC with an Intel o
 and the second key. The words in `<>` are those of [Update a Server](../README.md#update-a-server), and `<stick>` is where
 the stick is mounted.
 
+If another PC of yours with monadOS has the folder, do step 1 alone. Then type there `sudo monad-folder put-out <lost PC>`,
+install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
+
 1. If someone may have the PC, and the repository in `flake.nix` is yours, first close the sessions, the keys and the
    tokens of that PC in your settings of GitHub: with them they can change what your servers install. Until step 7 ends
    on a server, the lost key may still enter it.
@@ -753,17 +749,30 @@ the stick is mounted.
    mkdir ~/machines && cd ~/machines
    ```
 
-3. Take your folder back, by the passphrase of the stick. What the new folder already holds stays as it is:
+3. If you have a server, the newest folder may be there, sealed for the stick too. Lend the second key to this PC first.
+   If the second command finds no agent, type `eval "$(ssh-agent)"` before it. Without this key the copy of the stick is
+   taken all the same:
+
+   ```bash
+   install -m 600 <stick>/server-second ~/server-second
+   ```
+
+   ```bash
+   ssh-add ~/server-second
+   ```
+
+   Then take your folder back, by the passphrase of the stick. What the new folder already holds stays as it is:
 
    ```bash
    nix --extra-experimental-features 'nix-command flakes' run 'github:andreaaazo/monad/stable?dir=monados#restore' -- <stick>
    ```
 
-   It takes the newest copy that a device of yours signed, and says which device changed it last, and on which day: keep
-   that day for step 5. If it lacks a change that your machines kept before the stick was last in, someone took the newer
-   copy away. When two copies changed apart it names both: type it again with the one that you want in place of `<stick>`.
-   Do this once, before you change anything here: over a folder in use it brings back each machine and device that you
-   took out.
+   It takes the newest copy that a device of yours signed, of the stick or of a server that answers, and says which
+   device changed it last, and on which day: keep that day for step 5. If it lacks a change that your machines kept
+   before the stick was last in, someone took the newer copy away. When two copies changed apart it names both: type it
+   again with the one that you want in place of `<stick>`, or, for one of a server, with the device that changed it
+   after `<stick>`. Do this once, before you change anything here: over a folder in use it brings back each machine and
+   device that you took out.
 
    A stick last copied on a PC without monadOS says nothing of who made its copies. The command then stops, and you open the
    newest one as it is, where `<date>` is all that follows `machines-` in its name: of those of one day, the newest has the
@@ -786,17 +795,8 @@ the stick is mounted.
    git add --force --all . && git commit --message 'my folder is back'
    ```
 
-4. Lend the second key to this PC, since the servers know no other yet, and make one of its own. If the second command
-   finds no agent, type `eval "$(ssh-agent)"` before it. If the third asks whether to overwrite a file, answer `n`: the
-   key that is there serves:
-
-   ```bash
-   install -m 600 <stick>/server-second ~/server-second
-   ```
-
-   ```bash
-   ssh-add ~/server-second
-   ```
+4. Make an SSH key of this PC. The servers know the second key alone until they get this one. If it asks whether to
+   overwrite a file, answer `n`: the key that is there serves:
 
    ```bash
    ssh-keygen -t ed25519
@@ -839,9 +839,10 @@ the stick is mounted.
    sudo nix shell nixpkgs#age --command age-keygen -y /persist/keys/age.txt
    ```
 
-6. If someone may have the PC, and it ran monadOS, it still reads your secrets: do steps 1 and 2 of "If it was stolen", in
-   [A Server Is Stolen](#a-server-is-stolen-or-someone-got-into-it), with the name of the PC in place of the one of the
-   server. For the key of your secrets take its other copy, the one that was not on the PC.
+6. If someone may have the PC, and it ran monadOS, it still reads your secrets. On a PC with monadOS type
+   `sudo monad-folder put-out <lost PC>`, and do what it says. On another PC do by hand steps 1 and 2 of "If it was
+   stolen", in [A Server Is Stolen](#a-server-is-stolen-or-someone-got-into-it), with the name of the PC in place of the
+   one of the server. For the key of your secrets take its other copy, the one that was not on the PC.
 7. Do [Update a Server](../README.md#update-a-server) for each. If someone may have the PC, then take away the version
    before, by the two commands that follow **No way back** in [the section above](#update-a-server-without-your-pc). For a
    server that no key of yours enters, see below.
@@ -852,6 +853,17 @@ the stick is mounted.
    ```bash
    ssh-add -d ~/server-second; rm ~/server-second
    ```
+
+## If It Was Not Lost
+
+For a PC that went out by mistake, or by the word of someone who had another PC of yours: then put that one out first. Do
+the rest on a PC that is still in:
+
+1. In the folder, `/persist/monad`, type the line that each new terminal says. It brings back the PC and its machine.
+2. Read `git show <state>:people/<person>/person.nix`, where `<state>` is what follows `--source=` in that line. If your
+   `person.nix` lacks the SSH key of the PC, write it there again, under `sshKeys`.
+3. If the PC read secrets, seal them for it again: `nix run path:.#secrets -- sync <copy of the key>`.
+4. Type `nh os switch`, then do [Update a Server](../README.md#update-a-server) for each: from then on it lets the PC in.
 
 ## Give a Server a New SSH Key, or Mend One That Does Not Start
 
@@ -1089,9 +1101,11 @@ First, in both cases:
 
 If it was stolen:
 
-1. Move `hosts/<name of the host>` out of the folder of your machines, and there run
-   `nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync <copy>`, with a copy
-   of your key of the secrets: the server is no longer one of their readers.
+1. On a PC with monadOS type `sudo monad-folder put-out <name of the host>`: the server is no longer in your folder, nor a
+   reader of your secrets. On another PC move `hosts/<name of the host>` and `devices/<name of the host>.json` out of the
+   folder of your machines, and run there
+   `nix --extra-experimental-features 'nix-command flakes' run path:.#secrets -- sync <copy>`, with a copy of your key of
+   the secrets.
 2. Only then write the new value of each secret in its file, and update each machine that reads it. The
    server still opens the old values, in the files it holds.
 3. Install another server, with a new password. If the old one comes back, do not start it: go on below.
