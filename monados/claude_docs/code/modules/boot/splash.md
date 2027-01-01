@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `UseSimpledrm=1`: without it Plymouth waits 8 seconds for the graphics driver, kept out of the initrd; the benchmark
   holds it.
-- It writes with its FreeType plugin, so the initrd holds no Pango nor X11, @@MIB@@ MiB less (measured). `lighter` (ADR 0261)
+- It writes with its FreeType plugin, so the initrd holds no Pango nor X11: 30.1 MiB for 34.9 on vader (measured). `lighter` (ADR 0261)
   takes the Pango one out of the package, and Plymouth tries the other next (`ply-label.c` of 26.134.222). The package is the
   one of the running system too, where the plugin finds its font by `fc-match`.
 - That plugin finds its font by `fc-match`, which the initrd lacks, then only at `/usr/share/fonts/Plymouth.ttf`, and at

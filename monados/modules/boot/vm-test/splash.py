@@ -18,7 +18,7 @@ ATTEMPTS = 20
 
 PROMPT = r"Please enter passphrase"
 OPEN = "zyxz".translate(str.maketrans("yz", "zy"))
-INITRD = "zstd --decompress --stdout /run/booted-system/initrd | grep --text"
+INITRD = "zstd --decompress </run/booted-system/initrd | grep --text"
 
 
 def picture(machine: QemuMachine, name: str) -> bytes:
