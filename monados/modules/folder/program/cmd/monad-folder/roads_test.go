@@ -322,7 +322,8 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 	}
 }
 
-// TestWhoseAKeyIs is a key that the file of a device said once, by who had it before the day and who
+// TestWhoseAKeyIs is a key that the file of a device said once, by who had it before the day and
+// who
 // has it now: a thief writes any key there, also one of a device that came since.
 func TestWhoseAKeyIs(t *testing.T) {
 	t.Parallel()
@@ -333,8 +334,10 @@ func TestWhoseAKeyIs(t *testing.T) {
 		day, then, now, holders string
 		isIts, isFromBefore     bool
 	}{
-		"its own":                {day: "a", then: came, isIts: true, isFromBefore: true},
-		"its own, now elsewhere": {day: "a", then: came, now: tab, holders: tab, isIts: true, isFromBefore: true},
+		"its own": {day: "a", then: came, isIts: true, isFromBefore: true},
+		"its own, now elsewhere": {
+			day: "a", then: came, now: tab, holders: tab, isIts: true, isFromBefore: true,
+		},
 		"of another before":      {day: "a", then: tab, now: tab},
 		"of both before":         {day: "a", then: came + " " + tab, now: tab},
 		"of one that came since": {day: "a", now: tab, holders: tab},
