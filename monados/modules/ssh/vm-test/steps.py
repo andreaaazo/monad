@@ -7,6 +7,8 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from typed import at_login
+
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
@@ -223,6 +225,33 @@ def expect_on_the_screen(
     server.succeed("ip link delete dummy0")
     cards = [f"network-eth{card}.issue" for card in range(4)]
     expect("written for the screen", written, ["identity.issue", *cards])
+
+
+def last_login(clients: Clients, source: str, address: str) -> list[str]:
+    account = f"{clients.person}@{address}"
+    way = f"{QUIET} -i /etc/key -b {source} {account}"
+    said = clients.machine.succeed(at_login("ssh", way, "/run/heard"))
+    return re.findall(r"Last login: .* from (\S+)", said)
+
+
+def expect_the_last_login_with_a_terminal(
+    server: QemuMachine, clients: Clients, address: str
+) -> tuple[str, str]:
+    first, second = clients.near[0], clients.holder
+    last_login(clients, first, address)
+    server.shutdown()
+    server.start()
+    server.wait_for_unit("multi-user.target", timeout=WAIT)
+    here = addresses_of(server)
+    expect_answers(clients, [second], here[:1])
+    expect("the last login", last_login(clients, second, here[0]), [first])
+    expect("the next", last_login(clients, first, here[0]), [second])
+    server.succeed(
+        "journalctl --boot --quiet --identifier=sshd-session"
+        f" --grep='Accepted publickey for {clients.person} from {second}'"
+        " | wc --lines | grep --line-regexp 2"
+    )
+    return here
 
 
 def addresses_of(server: QemuMachine, card: str = "eth1") -> tuple[str, str]:
@@ -560,6 +589,7 @@ def main(server: QemuMachine, clients: Clients) -> None:
     here = addresses_of(server)
     expect_the_same_machine(server, other, here, (identity, ipv6))
     expect_on_the_screen(server, here, identity)
+    here = expect_the_last_login_with_a_terminal(server, clients, here[0])
 
     expect_only_the_cables(server, clients, here)
     expect_nothing_back_to_a_liar(server, clients)
