@@ -1,0 +1,205 @@
+#!/usr/bin/env bash
+
+# SPDX-FileCopyrightText: 2026 Andrea Zorzi
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
+source "${BASH_SOURCE[0]%/*}/../pinned.bash" || exit 69
+
+readonly ROOT_DIR=${MODULE_DIR%/*}
+readonly MODULE=${MODULE_DIR##*/}
+readonly MOST_PAIRS=12
+
+list_only=false
+benchmark=''
+number=''
+to=''
+declare -A commits=() builds=()
+declare -a git=()
+
+usage() {
+  cat <<EOF
+Usage: ${PROGRAM_NAME} [-h | --help] BENCHMARK BASE HEAD PAIR DIRECTORY
+       ${PROGRAM_NAME} [-h | --help] --list BENCHMARK BASE HEAD PAIRS
+
+Run BENCHMARK of the commits BASE and HEAD on this machine, one after the other:
+BASE first when the number PAIR is odd, HEAD first when it is even. Each runs as
+its own commit has it, from a clone, after both are built. BASE and HEAD may be
+the same: their differences are then the noise. It needs KVM, and twice the time
+of the benchmark.
+
+BENCHMARK is the name of a package benchmark-BENCHMARK with a history in
+benchmarks/results/, an empty one too, in both commits. BASE and HEAD are hashes,
+of 7 digits or more, of commits that this clone holds.
+
+It makes DIRECTORY and leaves there, for task compare:table:
+  pair.json            PAIR, which commit went first, the kernel of this machine
+                       and what each commit built.
+  base.json, head.json The run of each, with its samples, processor and versions;
+                       base.json.red or head.json.red when it is out of a limit.
+  base.log, head.log   What each printed.
+
+Options:
+  --list      Run nothing: check the same arguments, and print the numbers of
+              PAIRS pairs, at most ${MOST_PAIRS}, as the line pairs=[1,2] that a step of
+              GitHub Actions takes as output.
+  -h, --help  Show this help and exit.
+
+Exit status is 0 when both were measured, out of a limit too; 1 when one measured
+nothing; and 66 when a commit is not in this clone, or has no such benchmark.
+EOF
+}
+
+parse_arguments() {
+  local -a operands=()
+
+  while (($# > 0)); do
+    case ${1} in
+      -h | --help)
+        usage
+        exit 0
+        ;;
+
+      --list)
+        list_only=true
+        shift
+        ;;
+
+      -*)
+        usage_error "unknown option: ${1}"
+        ;;
+
+      *)
+        operands+=("${1}")
+        shift
+        ;;
+    esac
+  done
+
+  local wanted=5
+  [[ ${list_only} != true ]] || wanted=4
+  ((${#operands[@]} == wanted)) \
+    || usage_error "${wanted} arguments are needed, not ${#operands[@]}"
+
+  benchmark=${operands[0]}
+  commits=([base]=${operands[1]} [head]=${operands[2]})
+  number=${operands[3]}
+  to=${operands[4]-}
+
+  [[ ${benchmark} =~ ^[a-z][a-z-]*$ ]] \
+    || usage_error 'BENCHMARK is not the name of a benchmark'
+  local side
+  for side in base head; do
+    [[ ${commits[${side}]} =~ ^[0-9a-f]{7,40}$ ]] \
+      || usage_error "${side^^} is not the hash of a commit, of 7 to 40 digits"
+  done
+  [[ ${number} =~ ^[1-9][0-9]?$ && ${number} -le ${MOST_PAIRS} ]] \
+    || usage_error "the pairs are numbered from 1 to ${MOST_PAIRS}"
+}
+
+find_commit() {
+  local -r side=${1}
+
+  local commit
+  commit=$("${git[@]}" -C "${ROOT_DIR}" rev-parse --verify --quiet --end-of-options "${commits[${side}]}^{commit}") \
+    || die "${EX_NOINPUT}" "${side^^} is no commit of this clone: push the branch that holds it, or fetch it"
+  readonly commit
+
+  "${git[@]}" -C "${ROOT_DIR}" cat-file -e "${commit}:${MODULE}/benchmarks/results/${benchmark}.jsonl" \
+    || die "${EX_NOINPUT}" "${side^^}, ${commit}, has no history of ${benchmark} in benchmarks/results/: add one, an empty one too"
+
+  commits[${side}]=${commit}
+}
+
+build() {
+  local -r nix_bin=${1}
+  local -r side=${2}
+  local -r tree=${work_dir}/${side}
+
+  { "${git[@]}" clone --quiet --no-checkout --shared -- "${ROOT_DIR}" "${tree}" \
+    && "${git[@]}" -C "${tree}" checkout --quiet --detach "${commits[${side}]}"; } \
+    || die "${EX_UNAVAILABLE}" "git cannot check out ${side^^}, ${commits[${side}]}"
+
+  builds[${side}]=$(
+    "${nix_bin}" "${NIX_FLAGS[@]}" build \
+      --no-link \
+      --no-update-lock-file \
+      --print-out-paths \
+      "path:${tree}/${MODULE}#benchmark-${benchmark}"
+  ) || die "${EX_SOFTWARE}" "nix cannot build the ${benchmark} benchmark of ${side^^}, ${commits[${side}]}"
+}
+
+measure() {
+  local -r side=${1}
+  local -r run=${to}/${side}.json
+
+  printf '%s: pair %d: %s, %s\n' "${PROGRAM_NAME}" "${number}" "${side}" "${commits[${side}]}" >&2
+  "${work_dir}/${side}/${MODULE}/scripts/measure" --run "${run}" "${benchmark}" 2>&1 \
+    | tee -- "${to}/${side}.log" \
+    || printf '%s: %s ended red\n' "${PROGRAM_NAME}" "${side}" >&2
+
+  [[ -s ${run} || -s ${run}.red ]] \
+    || die 1 "pair ${number}: ${side}, ${commits[${side}]}, measured nothing: its log above says why"
+}
+
+main() {
+  parse_arguments "$@"
+  readonly list_only benchmark number to
+
+  local git_bin
+  git_bin=$(type -P git) \
+    || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
+  git=(env GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null "${git_bin}")
+  readonly git_bin git
+
+  find_commit base
+  find_commit head
+  readonly commits
+
+  if [[ ${list_only} == true ]]; then
+    local pairs=1 next
+    for ((next = 2; next <= number; next++)); do
+      pairs+=,${next}
+    done
+    printf 'pairs=[%s]\n' "${pairs}"
+    exit 0
+  fi
+
+  mkdir -- "${to}" \
+    || die "${EX_CANTCREAT}" "cannot make a new directory: ${to}"
+
+  use_pinned 'jq^bin' "path:${MODULE_DIR}"
+  local -r jq_bin=${pinned}/bin/jq
+  use_pinned 'nix^out' "path:${MODULE_DIR}"
+  local -r nix_bin=${pinned}/bin/nix
+
+  use_work_dir
+  build "${nix_bin}" base
+  build "${nix_bin}" head
+  readonly builds
+
+  local -a order=(base head)
+  ((number % 2 == 1)) || order=(head base)
+  readonly order
+
+  local kernel
+  kernel=$(uname --kernel-release)
+  readonly kernel
+
+  # shellcheck disable=SC2016 # The names are those of jq.
+  "${jq_bin}" --null-input \
+    --argjson number "${number}" \
+    --arg first "${order[0]}" \
+    --arg kernel "${kernel}" \
+    --arg base "${builds[base]}" \
+    --arg head "${builds[head]}" \
+    '{$number, $first, $kernel, builds: {$base, $head}}' >"${to}/pair.json"
+
+  local side
+  for side in "${order[@]}"; do
+    measure "${side}"
+  done
+}
+
+main "$@"

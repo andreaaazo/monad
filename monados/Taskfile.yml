@@ -74,6 +74,18 @@ tasks:
     desc: >-
       Check that the DNS still gives each address of the time servers for its
       name. CI asks it each day, never on a pull request
+  compare:run:
+    cmds:
+      - "{{.SCRIPTS}}/compare/run {{.CLI_ARGS}}"
+    desc: >-
+      Measure one pair of runs of a benchmark, at two commits, e.g. task
+      compare:run -- boot BASE HEAD 1 DIRECTORY. Long, so CI runs it
+  compare:table:
+    cmds:
+      - "{{.SCRIPTS}}/compare/table {{.CLI_ARGS}}"
+    desc: >-
+      Print what the pairs of compare:run say, e.g. task compare:table --
+      DIRECTORY 6
   default:
     cmds:
       - task --list --sort alphanumeric
