@@ -159,12 +159,13 @@ let
   paths = map (kept: kept.dirPath or kept.filePath);
 
   acts = config: {
+    homes = lib.mapAttrs (
+      _: user: sorted user.directories
+    ) config.monad.persistence.users;
     kept = lib.mapAttrs (_: kept: {
       directories = sorted (paths kept.directories);
       files = paths kept.files;
-      users = lib.mapAttrs (
-        _: user: sorted (paths (user.directories ++ user.files))
-      ) kept.users;
+      users = lib.attrNames kept.users;
     }) config.environment.persistence;
     lost =
       let
@@ -277,11 +278,12 @@ in
   };
 
   testKeepsThesePathsOnEachRole = {
-    expr = lib.mapAttrs (_: role: role.kept) whole;
+    expr = lib.mapAttrs (_: role: { inherit (role) homes kept; }) whole;
     expected =
       let
         keeps = own: {
-          "/persist" = {
+          homes = { };
+          kept."/persist" = {
             directories = lib.naturalSort (
               [
                 "/var/lib/chrony"
@@ -293,7 +295,7 @@ in
               ++ own
             );
             files = [ ];
-            users = { };
+            users = [ ];
           };
         };
       in
@@ -305,18 +307,16 @@ in
           "/var/lib/monad-disks"
         ];
         workstation =
-          lib.recursiveUpdate
-            (keeps [
-              "/var/lib/bluetooth"
-              "/var/lib/iwd"
-            ])
-            {
-              "/persist".users.alice = [
-                "/home/alice/.local/state/home-manager"
-                "/home/alice/.local/state/wireplumber"
-                "/home/alice/.ssh"
-              ];
-            };
+          keeps [
+            "/var/lib/bluetooth"
+            "/var/lib/iwd"
+          ]
+          // {
+            homes.alice = [
+              ".local/state/home-manager"
+              ".local/state/wireplumber"
+            ];
+          };
       };
   };
 
@@ -417,6 +417,7 @@ in
               "wireplumber.service"
             ];
             forTheSystem = [
+              "bind-kept-folders.service"
               "bluetooth.service"
               "home-manager-alice.service"
               "iwd.service"
@@ -791,5 +792,50 @@ in
         "unlock-large-.service"
       ];
     };
+  };
+
+  testAsksAProviderForNoKeyUnitOrNetwork = {
+    expr = lib.mapAttrs (
+      _: config:
+      let
+        start = config.boot.initrd.systemd;
+
+        upstream = units: lib.splitString " " units.source.buildCommand;
+      in
+      lib.mapAttrs
+        (
+          _: names:
+          lib.unique (
+            lib.filter (
+              name:
+              lib.hasPrefix "systemd-imds" name
+              || lib.elem name [
+                "systemd-fstab-generator"
+                "systemd-journald.socket"
+              ]
+            ) names
+          )
+        )
+        {
+          startHolds = map (path: baseNameOf "${path.source}") start.storePaths;
+          startUnits =
+            lib.attrNames start.units ++ upstream start.contents."/etc/systemd/system";
+          units =
+            lib.attrNames config.systemd.units
+            ++ upstream config.environment.etc."systemd/system";
+        }
+    ) { inherit cloud server; };
+    expected =
+      let
+        withoutTheProvider = {
+          startHolds = [ "systemd-fstab-generator" ];
+          startUnits = [ "systemd-journald.socket" ];
+          units = [ "systemd-journald.socket" ];
+        };
+      in
+      {
+        cloud = withoutTheProvider;
+        server = withoutTheProvider;
+      };
   };
 }
