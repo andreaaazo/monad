@@ -16,13 +16,14 @@ disk of the server and installs the host. The owner's steps: `installer/README.m
 1. It refuses, before it writes there, a folder with no `flake.nix`, and the code of monadOS, which it knows by
    `contracts/host/redact.nix`: files written there would be public (`CheckFolder`, for `reach` too). The ISO refuses
    a cloud host, and sends to the PC (`checkHost`).
-2. It refuses an existing host that is not a cloud, or whose data are invented.
+2. It refuses a host that is not a cloud, or invented, and one installed elsewhere, by `devices/<host>.json` or
+   its `key.pub` (`checkNew`, not in `mend`).
 3. The disks of the server, by their place (`machine.md`), then its hardware report, filtered by `redact.nix` in a
    pipe: never whole on the PC's disk.
 4. `host.nix`: a new one starts from the role `cloud`, so the role is not asked (`interview.md`).
 5. The evaluation, by `path:.`, as on the ISO: in a Git folder Nix hides what is not added (trial). It copies the whole
    folder into the Nix store, which every user of the PC reads: no key goes in it. It changes no `flake.lock`: the
-   guide's `nix flake update` wrote it, so a new server never starts from an old release. Then the system and the format script are built on the PC.
+   guide's `nix flake update` wrote it, so none starts from an old release. Then the system and the format script are built on the PC.
 
 `install` first asks what `look` does. Each failure up to here says that no disk was touched, and what to run
 again. The files of a stopped run stay, and the next asks only what is missing.
@@ -59,15 +60,15 @@ format's script, reads its order in `/run/monados-cloud/order.json`.
 | while the start is written | whole or not: how to see it, by the console and the identity |
 | after it | installed: restart it |
 
-A long step says each minute that it goes on (`still.go`). Every row but the last gives the command that begins again.
+A long step says each minute that it goes on (`still.go`). Each but the last gives the command that begins again.
 The last passphrase shown before the name was typed opens the disk, also if a later run stopped sooner.
 
 What runs there, its words: `remote/inside.md`. Questions and filter: `installer/program/questions.nix`, as the ISO's.
 
 ## Its test
 
-- Go: each refusal, the order, the words of each failure; the command itself, which a signal ends with the disk closed.
-  nix-unit: the roles refused. `test-cloud-server`: the lock.
+- Go: refusals, order, words of failures; the command, which a signal ends with the disk closed. nix-unit: the roles refused.
+  `test-cloud-server`: the lock.
 - `test-installer-letters`: seven layouts have the letters on the same keys.
 - `cloud-uefi`: `claude_docs/code/installer/vm-test/cloud.md`.
 

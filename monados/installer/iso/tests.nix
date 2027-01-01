@@ -166,6 +166,17 @@ in
     expected = [ "zstd -Xcompression-level 6" ];
   };
 
+  testAsksNoCacheForWhatItLacks = {
+    expr = lib.filter (lib.hasInfix "substitute") (
+      lib.splitString "\n" iso.config.environment.etc."nix/nix.conf".source.text
+    );
+    expected = [
+      "substitute = true"
+      "substituters = "
+      "trusted-substituters = "
+    ];
+  };
+
   testCarriesWhatMakesEachFileAndCheckOfTheHome = {
     expr =
       let
@@ -695,6 +706,13 @@ in
               "start the rescue system on the page of the provider, and log in on its console by the password";
             "ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub" =
               "There run `ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub`, which prints the line";
+          };
+          "modules/folder/program/internal/restore/asks.go" = {
+            "= \"no\"" = "Only after a `no` it takes the one of the server;";
+            "flake update " =
+              "if it then gives a command for `flake.lock`, type it before anything else.";
+            "Does someone else have a PC of yours, or may they have had one since" =
+              "whether someone else has a PC of yours, or may have had one since a day that it names.";
           };
           "modules/health/greeting.nix" = {
             "clock, space: no fault" =
