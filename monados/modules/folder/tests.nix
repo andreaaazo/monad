@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 {
+  cloudHost,
   evaluate,
   keyed,
   lib,
@@ -65,8 +66,24 @@ let
           };
       files = config.systemd.tmpfiles.settings.monad-folder or null;
       kept = lib.elem "/var/lib/monad-folder" config.monad.persistence.directories;
+      outOfMemory = config.systemd.services.sshd.serviceConfig.OOMPolicy or null;
       rules = lib.removePrefix (lib.head (lib.splitString "Match User" openssh.extraConfig)) openssh.extraConfig;
     };
+
+  admits =
+    config:
+    map
+      (
+        rule:
+        lib.concatMapStringsSep " " (
+          word: if lib.hasPrefix "/nix/store/" word then baseNameOf word else word
+        ) (lib.splitString " " (lib.head (lib.splitString " # " rule)))
+      )
+      (
+        lib.filter (line: line != "" && !lib.hasPrefix "#" line) (
+          lib.splitString "\n" config.security.pam.services.monad-folder.text or ""
+        )
+      );
 
   off = option: { settings.monad.${option}.enable = lib.mkForce false; };
 
@@ -156,6 +173,7 @@ in
         enters = null;
         files = null;
         kept = false;
+        outOfMemory = null;
         rules = "";
       };
       among = {
@@ -192,15 +210,48 @@ in
           };
         };
         kept = true;
+        outOfMemory = "continue";
         rules = ''
           Match User monad-folder
             ChrootDirectory /var/lib/monad-folder
             DisableForwarding yes
             ForceCommand internal-sftp -d /sealed -p close,fstat,fsync,limits,lstat,open,opendir,posix-rename,read,readdir,realpath,remove,stat,write
+            PAMServiceName monad-folder
             PermitTTY no
           Match all
         '';
       };
+    };
+  };
+
+  testAdmitsADeviceWithNoSessionAndNoGreeting = {
+    expr =
+      lib.mapAttrs
+        (
+          _: host:
+          admits
+            (machine (
+              host
+              // {
+                person = keyed;
+                settings.monad.folder = { inherit signers; };
+              }
+            )).config
+        )
+        {
+          cloud.host = cloudHost { };
+          server.host = serverHost { };
+          workstation = { };
+        };
+    expected = rec {
+      cloud = server;
+      server = [
+        "account required pam_unix.so"
+        "auth required pam_deny.so"
+        "password sufficient pam_unix.so nullok"
+        "session required pam_unix.so"
+      ];
+      workstation = [ ];
     };
   };
 

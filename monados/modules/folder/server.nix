@@ -95,28 +95,38 @@ in
           persistence.directories = [ place ];
         };
 
+        security.pam.services.${account} = {
+          setEnvironment = false;
+          unixAuth = false;
+        };
+
         services.openssh = {
           extraConfig = lib.mkAfter ''
             Match User ${account}
               ChrootDirectory ${place}
               DisableForwarding yes
               ForceCommand internal-sftp -d /sealed -p close,fstat,fsync,limits,lstat,open,opendir,posix-rename,read,readdir,realpath,remove,stat,write
+              PAMServiceName ${account}
               PermitTTY no
             Match all
           '';
           settings.AllowUsers = [ account ];
         };
 
-        systemd.tmpfiles.settings.monad-folder = {
-          ${place}.d = {
-            group = "root";
-            mode = "0755";
-            user = "root";
-          };
-          "${place}/sealed".d = {
-            group = account;
-            mode = "0700";
-            user = account;
+        systemd = {
+          services.sshd.serviceConfig.OOMPolicy = "continue";
+
+          tmpfiles.settings.monad-folder = {
+            ${place}.d = {
+              group = "root";
+              mode = "0755";
+              user = "root";
+            };
+            "${place}/sealed".d = {
+              group = account;
+              mode = "0700";
+              user = account;
+            };
           };
         };
 

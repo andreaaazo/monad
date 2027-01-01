@@ -55,6 +55,7 @@ WAIT = 150
 
 class Places(TypedDict):
     desk: str
+    greeted: str
     lap: str
     r2d2: str
     restore: str
@@ -264,6 +265,20 @@ def leave_files_and_nothing_else(desk: Pc, address: str) -> None:
             raise AssertionError(message)
 
 
+def open_no_session(server: QemuMachine, person: str, greeted: str) -> None:
+    opened = {
+        what: set(server.succeed(command).split())
+        for what, command in {
+            "greeted": f"cat {greeted}",
+            "sessions": "journalctl --field=USER_ID",
+            "managers": "journalctl --field=UNIT | grep '^user@'",
+        }.items()
+    }
+    manager = f"user@{server.succeed(f'id --user {person}').strip()}.service"
+    wanted = {"greeted": {person}, "sessions": {person}, "managers": {manager}}
+    expect("opened on the server", opened, wanted)
+
+
 def packed(bundle: bytes, word: str) -> bytes:
     content = f'"{word}"'.encode()
     for start, byte in enumerate(bundle):
@@ -354,6 +369,7 @@ def main(
     said = desk.says()
     expect("desk says", [line[: len(CAME)] for line in said], [CAME])
     leave_files_and_nothing_else(desk, places["r2d2"])
+    open_no_session(server, person, places["greeted"])
     lose_the_pcs(desk, places["restore"])
     read_nothing(desk, server)
     for machine in (desk.machine, server):

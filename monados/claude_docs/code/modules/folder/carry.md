@@ -19,8 +19,8 @@ Each workstation leaves its history on each server, sealed for the others, and t
 ## On a server
 
 - `monad.folder.carry`, on by `roles/base.nix`. With no device there is no account.
-- The account `monad-folder` has SFTP alone, by the `sshd` that is there, in a chroot: no link, no shell, no forward. It enters by the Ed25519
-  half of each device and the keys of the person, each after `restrict`, by which a repair tells them.
+- The account `monad-folder` has SFTP alone, by the same `sshd`, in a chroot: no link, no shell, no forward, no session (`visit.md`). It
+  enters by the Ed25519 half of each device and the keys of the person, each after `restrict`, by which a repair tells them.
 - `monad.folder.signers`: those halves alone, sorted, which `lib.machines` reads in `devices/`. The part of the server
   holds each in `devices/<number>.json`: no name, no key to seal, none of the tunnel.
 - A new device enters, and one that went out does not, from its next update.
