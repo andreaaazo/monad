@@ -111,7 +111,7 @@ When the run stops on "not ready", the next step is what unblocks it.
 | `/revisiona` | 0 | 5 | 0 | 2026-12-24: a test fills a disk and checks no room (#233); a line of `/implementa` |
 | `/implementa` | 1 | 49 | 0 | 2027-01-01: #704 entered main before its lint had run; cured |
 | `/sre-indaga` | 0 | 1 | 0 | 2026-12-30: its cure broke three tests; tested |
-| `/progetta` | 0 | 2 | 0 | 2026-12-29: #428, a limit of 60 s inside one of 90 (#460); a checklist line |
+| `/progetta` | 0 | 3 | 0 | 2027-01-01: ADR 0226 refused what the read already made safe; a line proposed |
 | `/devops-analizza` | 1 | 1 | 0 | 2026-12-26: Checks measured in minutes, not memory; a limit, no line |
 | `/devops-implementa` | 2 | 1 | 0 | 2026-12-30: the issues of #409 named a skill; a `CLAUDE.md` line |
 
