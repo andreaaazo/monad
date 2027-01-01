@@ -30,7 +30,7 @@ Each workstation leaves its history on each server, sealed for the others, and t
 - `devices/<server>.json`: `address`, a number, and `identity`, its SSH key. It comes with no question, unless it takes the place of a device, or
   holds one thing more, which Nix might read and the program does not.
 - `cloud install` and `cloud mend` write it. At home `monad-files` gives it with the files of the host, by the address of who enters (`SSH_CONNECTION`). The
-  `tar` on the PC names what it takes: a server writes no other file there.
+  `tar` on the PC names what it takes, and keeps what it replaces.
 
 ## A round
 
