@@ -759,8 +759,8 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
 
 1. If someone may have the PC, first close its sessions, keys and tokens in your settings of GitHub, when the repository
    in `flake.nix` is yours, and on the page of the provider of a server in the cloud, with a new password there: with
-   them they can change what your servers install and start. Until step 7 ends on a server, the lost key may still enter
-   it.
+   them they can change what your servers install and start. Change the password of your Wi-Fi too, which the PC knows.
+   Until step 7 ends on a server, the lost key may still enter it.
 2. Make the folder. On a PC with monadOS it is there: enter `/persist/monad` in place of this:
 
    ```bash

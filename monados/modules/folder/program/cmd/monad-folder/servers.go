@@ -6,11 +6,13 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/netip"
 	"os"
 	"os/exec"
@@ -54,11 +56,12 @@ func (server *server) at() string { return server.User + "@" + server.Address }
 // round is an update of some servers, as the person, on their terminal.
 type round struct {
 	given *settings
+	hears io.Reader
 	// Room is a folder of this round alone.
 	room string
 }
 
-// Then says what is left to do on a server that took the version: until it is confirmed, the
+// then says what is left to do on a server that took the version: until it is confirmed, the
 // one before may come back.
 func (server *server) then() string {
 	waits := ""
@@ -70,10 +73,14 @@ func (server *server) then() string {
 	return "\n" + server.Name + " runs it now. A restart may still bring the version before " +
 		"back, which lets in who went out. So, once it can stop for some minutes:\n" +
 		"  ssh " + server.at() + "\n  sudo systemctl reboot\n" + waits +
-		"Within ten minutes of its return enter again, and do what the greeting says. Once all " +
-		"of it works, take the version before away there:\n" +
-		"  sudo monad-boot retire\n" +
-		"  sudo nix-env --profile " + keepsNow + " --delete-generations old\n"
+		"Within ten minutes of its return enter again, and do what the greeting says.\n"
+}
+
+// retires is how the versions of before leave a server, which let in who went out: by hand, as there
+// is no way back.
+func retires() string {
+	return "  sudo monad-boot retire\n  sudo nix-env --profile " + keepsNow +
+		" --delete-generations old\n"
 }
 
 // updates gives each of these servers the version that the folder makes, one at a time, and
@@ -88,24 +95,27 @@ func updates(ctx context.Context, given *settings) error {
 	if err != nil {
 		return fmt.Errorf("which servers: %w", err)
 	}
-	makes, err := given.judge().Makes(ctx, given.tree())
-	if err != nil {
-		return fmt.Errorf("no server is updated: %w", err)
-	}
 	room, err := os.MkdirTemp("", "servers-*")
 	if err != nil {
 		return err
 	}
 	defer os.RemoveAll(room) //nolint:errcheck // It holds public keys alone.
 
-	one, left := &round{given: given, room: room}, make([]string, 0, len(servers))
+	one, left := &round{given: given, hears: bufio.NewReader(os.Stdin), room: room}, make([]string, 0, len(servers))
+	turns := make([]*turn, 0, len(servers))
 	for _, server := range servers {
-		why := one.updates(ctx, server, makes[server.Name])
-		if ctx.Err() != nil {
-			why = errors.New("you stopped it") //nolint:err113 // The words are for the owner.
+		turns = append(turns, one.turn(ctx, server))
+	}
+	slices.SortStableFunc(turns, func(first, second *turn) int { return first.rank() - second.rank() })
+	for _, turn := range turns {
+		if turn.why == nil {
+			turn.why = one.updates(ctx, turn)
 		}
-		if why != nil {
-			left = append(left, "  "+server.Name+": "+why.Error()+"\n")
+		if ctx.Err() != nil {
+			turn.why = errors.New("you stopped it") //nolint:err113 // The words are for the owner.
+		}
+		if turn.why != nil {
+			left = append(left, "  "+turn.server.Name+": "+turn.why.Error()+"\n")
 		}
 	}
 	if len(left) == 0 {
@@ -113,6 +123,45 @@ func updates(ctx context.Context, given *settings) error {
 	}
 
 	return errors.Join(tell("\nNot updated:\n"+strings.Join(left, "")), errLeft)
+}
+
+// turn is a server in the round: how ssh takes it, and whether it has its version already.
+type turn struct {
+	server *server
+	// Why is why it is left as it is, or nothing.
+	why  error
+	ssh  []string
+	kept bool
+}
+
+// rank puts first the ones that have their version: a restart began the only trial of one that waited
+// for it, and the minutes of that pass.
+func (turn *turn) rank() int {
+	if turn.kept {
+		return 0
+	}
+
+	return 1
+}
+
+// turn asks a server what it runs, and says what it has to.
+func (round *round) turn(ctx context.Context, server *server) *turn {
+	turn := &turn{server: server}
+	if server.User == "" {
+		turn.why = errors.New(byHand) //nolint:err113 // The words are for the owner.
+
+		return turn
+	}
+	makes, err := round.given.judge().Builds(ctx, round.given.tree(), server.Name)
+	if err == nil {
+		turn.ssh, err = round.known(server)
+	}
+	if err == nil {
+		turn.kept, err = round.keeps(ctx, server, turn.ssh, makes)
+	}
+	turn.why = err
+
+	return turn
 }
 
 // keeps says whether a server runs a version, and has kept it: one that was only tried goes
@@ -184,40 +233,82 @@ func (round *round) nh(ctx context.Context, server *server, ssh []string, word s
 	return err
 }
 
-// updates gives a server its version, unless it runs that already: it tries it, then keeps it.
-func (round *round) updates(ctx context.Context, server *server, makes string) error {
-	if server.User == "" || makes == "" {
-		return errors.New(byHand) //nolint:err113 // The words are for the owner.
+// stays waits until the version of a server is written for good, and says how the ones of before go.
+// What is left to type there is said by the server itself, to root alone: it asks the password.
+func (round *round) stays(ctx context.Context, turn *turn) error {
+	const open = 65
+
+	for {
+		asks := exec.CommandContext(ctx, "ssh", slices.Concat(turn.ssh,
+			[]string{"-t", turn.server.at(), "sudo", "monad-boot", "stays"})...)
+		asks.Stdin, asks.Stdout, asks.Stderr = os.Stdin, os.Stdout, os.Stderr
+		err := asks.Run()
+		ended, isEnded := errors.AsType[*exec.ExitError](err)
+		switch {
+		case err == nil:
+			return tell("\n" + turn.server.Name + " keeps the version for good. The one before " +
+				"still lets in who went out. Once all of it works, take that away there:\n" +
+				retires())
+		case isEnded && ended.ExitCode() == open:
+		case isEnded:
+			//nolint:err113 // The words are for the owner.
+			return errors.New("it does not say whether the version stays: enter it, and do what " +
+				"its greeting says")
+		default:
+			return err
+		}
+		if err = round.waits(ctx); err != nil {
+			return err
+		}
 	}
-	ssh, err := round.known(server)
+}
+
+// waits is the owner who does on a server what is left, or leaves it.
+func (round *round) waits(ctx context.Context) error {
+	err := tell("\nType yes once its greeting has nothing left to type, or nothing to leave it: ")
 	if err != nil {
 		return err
 	}
-	kept, err := round.keeps(ctx, server, ssh, makes)
-	if err != nil {
-		return err
+	word, err := typed(ctx, round.hears)
+	if err == nil && word != yes {
+		//nolint:err113 // The words are for the owner.
+		err = errors.New("its version is not confirmed: a restart may bring back the one before")
 	}
-	if kept {
-		return tell(
-			"\n" + server.Name + " has the version of the folder already. Enter it: until its " +
-				"greeting has nothing left to type, the version before may come back, " +
-				"which lets in who went out.\n",
-		)
+
+	return err
+}
+
+// updates gives a server its version, unless it has that already: it tries it, then keeps it, and is
+// done once that stays.
+func (round *round) updates(ctx context.Context, turn *turn) error {
+	server := turn.server
+	if turn.kept {
+		err := tell("\n" + server.Name + " has the version of the folder already. It asks your " +
+			"password there, to say whether it stays.\n")
+		if err != nil {
+			return err
+		}
+
+		return round.stays(ctx, turn)
 	}
-	err = tell(
-		"\n" + server.Name + " takes the version that your folder makes now. It asks your " +
-			"password there twice: to try it, then to keep it.\n",
-	)
+	err := tell("\n" + server.Name + " takes the version that your folder makes now. It asks " +
+		"your password there twice: to try it, then to keep it.\n")
 	for _, word := range []string{"test", "switch"} {
 		if err == nil {
-			err = round.nh(ctx, server, ssh, word)
+			err = round.nh(ctx, server, turn.ssh, word)
 		}
+	}
+	if err == nil {
+		err = tell(server.then())
+	}
+	if err == nil {
+		err = round.waits(ctx)
 	}
 	if err != nil {
 		return err
 	}
 
-	return tell(server.then())
+	return round.stays(ctx, turn)
 }
 
 // judge says which system each machine of a folder gets.

@@ -359,6 +359,9 @@ Open a terminal on the PC, and type one command at a time.
 
    It answers that the version is written for good. The update is over.
 
+When a key went out of the folder, as the one of a lost PC, the version before still lets it in: once all of the new one
+works, do step 9 of [Update a Server without Your PC](installer/README.md#update-a-server-without-your-pc) on the server.
+
 A server in the cloud goes back with no restart. Its button is on the page of the provider.
 
 ### When Something Goes Wrong

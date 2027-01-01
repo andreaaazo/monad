@@ -436,7 +436,7 @@ func (state *state) differs(ctx context.Context, found *offer) error {
 		found.Base, err = state.History.With(ctx, found.Base,
 			map[string][]byte{history.Lock: lock})
 		if err == nil {
-			found.Changed, err = state.History.Changed(ctx, found.Base, found.Tree)
+			found.Changed, err = state.knownFirst(ctx, found)
 		}
 	}
 	if err != nil || found.Last == "" {
@@ -609,6 +609,26 @@ func (word *request) takes(
 		found.Stays = append(found.Stays, others(seen)...)
 	default:
 	}
+}
+
+// knownFirst is each file that differs, first the ones that were there before the day: a person knows
+// those, and a thief may add thousands beside them.
+func (state *state) knownFirst(ctx context.Context, found *offer) ([]string, error) {
+	files, err := state.History.Changed(ctx, found.Base, found.Tree)
+	if err != nil {
+		return nil, err
+	}
+	held, err := state.History.Files(ctx, found.Base)
+	rank := func(file string) int {
+		if slices.Contains(held, file) {
+			return 0
+		}
+
+		return 1
+	}
+	slices.SortStableFunc(files, func(one, other string) int { return rank(one) - rank(other) })
+
+	return files, err
 }
 
 // lately is who had each key of SSH just before a device went out, or nobody.

@@ -120,7 +120,7 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 				"is " +
 				"updated, and lap may still enter them. For each of yours, once it started " +
 				"again, do " +
-				"\"Update a Server\" of README.md",
+				"\"Update a Server\" of README.md, to its last line",
 			says: []string{"\n   2  " + vaderPub + ": opens secrets\n   3  " + secret +
 				": holds secrets\n"},
 		},
@@ -162,9 +162,9 @@ func TestEachRoadOutOfAPutOut(t *testing.T) {
 		},
 		"a stick that opens the copies": {
 			files: map[string]string{"devices/stick-9.json": `{"opens":"age1pq1evil","version":1}`},
-			types: "yes\n" + ages + "2\nyes\n" + key + "yes\n", lock: newest, opened: true,
+			types: "yes\n" + ages + "3\nyes\n" + key + "yes\n", lock: newest, opened: true,
 			lacks: []string{"stick-9", "age1pq1evil"},
-			says:  []string{"\n   2  devices/stick-9.json: comes in\n"},
+			says:  []string{"\n   3  devices/stick-9.json: comes in\n"},
 		},
 		"the key of its owner beside its name": {
 			files: map[string]string{
@@ -527,15 +527,16 @@ func TestASecretThatComesMeanwhileStopsNothing(t *testing.T) {
 //
 //nolint:paralleltest // It sets PATH.
 func TestAThiefWhoWroteThousandsHidesNothing(t *testing.T) {
-	wrote := map[string]string{"flake.nix": "{ evil = 1; }\n"}
+	wrote := map[string]string{"flake.nix": "{ evil = 1; }\n", "zeta": "evil\n"}
 	for at := range 300 {
 		wrote[fmt.Sprintf("docs/%03d.md", at)] = "evil\n"
 	}
-	one := theft(t, nil, wrote)
-	printed, err := one.puts("lap", "yes\n2026-12-30\n4-303, 1\nyes\nyes\n")
+	one := theft(t, map[string]string{"zeta": "{ }\n"}, wrote)
+	printed, err := one.puts("lap", "yes\n2026-12-30\n4-304, 1\nyes\nyes\n")
 	for _, words := range []string{
 		":\n   1  flake.nix: whose code your machines run\n   2  " + vaderPub + ": opens",
-		"\n  23  docs/019.md: may be installed\n      and 280 more, up to 303: may be installed\n" +
+		"\n   4  zeta: may be installed\n   5  docs/000.md: may be installed\n",
+		"\n  23  docs/018.md: may be installed\n      and 281 more, up to 304: may be installed\n" +
 			"To see how",
 	} {
 		if !strings.Contains(printed, words) {
@@ -559,10 +560,10 @@ func TestANameThatIsNoTextGoes(t *testing.T) {
 	printed, err := one.puts("lap", "yes\n2026-12-30\nyes\n")
 	if err == nil || !strings.HasPrefix(err.Error(), "nothing can be made of it: "+
 		"devices/phone?.json:"+
-		" its name is no text. ") || !strings.Contains(printed, "\n   2  devices/phone") {
+		" its name is no text. ") || !strings.Contains(printed, "\n   3  devices/phone") {
 		t.Fatalf("it says %s: %v", printed, err)
 	}
-	if _, err = one.puts("lap", "2026-12-30\n2\nyes\nyes\n"); err != nil ||
+	if _, err = one.puts("lap", "2026-12-30\n3\nyes\nyes\n"); err != nil ||
 		one.gives()[odd] != "" || one.installed()[odd] != "" || len(one.installed()) == 0 {
 		t.Fatalf("the servers get %v: %v", one.installed(), err)
 	}

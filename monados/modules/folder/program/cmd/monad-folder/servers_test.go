@@ -26,10 +26,17 @@ const (
 		"systemctl reboot\n"
 	console = "It then waits for the passphrase of its disk, on its console, on the page of the " +
 		"provider. "
-	confirm = "Within ten minutes of its return enter again, and do what the greeting says. Once " +
-		"all of it works, take the version before away there:\n  sudo monad-boot retire\n  sudo " +
-		"nix-env --profile /nix/var/nix/profiles/system --delete-generations old\n"
-	takes = " takes the version that your folder makes now. It asks your password there twice: " +
+	confirm = "Within ten minutes of its return enter again, and do what the greeting says.\n"
+	wait    = "\nType yes once its greeting has nothing left to type, or nothing to leave it: "
+	good    = " keeps the version for good. The one before still lets in who went out. Once all " +
+		"of " +
+		"it works, take that away there:\n  sudo monad-boot retire\n  sudo nix-env --profile " +
+		"/nix/var/nix/profiles/system --delete-generations old\n"
+	has = " has the version of the folder already. It asks your password there, to say whether " +
+		"it " +
+		"stays.\n"
+	notYet = ": its version is not confirmed: a restart may bring back the one before\n"
+	takes  = " takes the version that your folder makes now. It asks your password there twice: " +
 		"to " +
 		"try it, then to keep it.\n"
 )
@@ -66,7 +73,7 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	six := stands("six", "2001:db8::1")
 	key := stands("key", "192.0.2.5")
 	key.Identity = "ssh-ed25519 A\nB"
-	printed, err := one.goes(
+	printed, err := one.goes("yes\nyes\nyes\n\n",
 		stands("off", "192.0.2.3"),
 		cloud,
 		stands("r2d2", "192.0.2.2"),
@@ -84,19 +91,18 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 		six,
 	)
 	twice := "nh on the terminal\nnh on the terminal\n\n"
-	want := "\nvader" + takes + twice + "vader" + restart + console + confirm +
-		"\nr2d2 has the version of the folder already. Enter it: until its greeting has nothing " +
-		"left to type, the version before may come back, which lets in who went out.\n" +
-		"\nfails" + takes +
-		"nh on the terminal\n\ntried" + takes + twice + "tried" +
-		strings.Replace(restart, "192.0.2.1", "192.0.2.8", 1) + confirm +
-		"\nsix" + takes + twice + "six" +
-		strings.Replace(restart, "192.0.2.1", "2001:db8::1", 1) + confirm +
-		"\nNot updated:\n  off: ssh says: no route\n"
-	want += "  " + strings.Join(
-		[]string{"wrong", "zone", "key", "torn", "nobody", "strange"},
-		": "+byHand+"\n  ",
-	) + ": " + byHand + "\n  fails: nh os test did not end well, as it says above\n" +
+	at := func(name, address string) string {
+		return name + strings.Replace(restart, "192.0.2.1", address, 1) + confirm + wait
+	}
+	want := "\nr2d2" + has + "\nr2d2" + good + "\nvader" + takes + twice + "vader" + restart +
+		console + confirm + wait + "monad-boot: type it\n" + wait + "\nvader" + good + "\nfails" +
+		takes + "nh on the terminal\n\ntried" + takes + twice + at("tried", "192.0.2.8") +
+		"\nsix" + takes + twice + at("six", "2001:db8::1") +
+		"\nNot updated:\n  off: ssh says: no route\n" + "  " + strings.Join(
+		[]string{"wrong", "zone", "key", "torn", "nobody"}, ": "+byHand+"\n  ",
+	) + ": " + byHand + "\n  strange: strange does not evaluate: error: none\n  fails: nh os " +
+		"test did not end well, as it says above\n  tried: it does not say whether the version " +
+		"stays: enter it, and do what its greeting says\n  six" + notYet +
 		"monad-folder: some servers are not updated\n"
 	if err == nil || printed != want {
 		t.Fatalf("it says\n%s\nand not\n%s: %v", printed, want, err)
@@ -135,7 +141,7 @@ func TestAStopSaysWhichServersAreLeft(t *testing.T) {
 	stands := func(name, address string) *server {
 		return &server{Address: address, Identity: vaderKey, Name: name, User: "alice"}
 	}
-	printed, err := one.goes(stands("vader", "192.0.2.1"), stands("tried", "192.0.2.9"),
+	printed, err := one.goes("yes\nyes\n", stands("vader", "192.0.2.1"), stands("tried", "192.0.2.9"),
 		stands("off", "192.0.2.1"))
 	if err == nil || !strings.Contains(printed, "\nvader runs it now. ") ||
 		!strings.HasSuffix(printed, "\nNot updated:\n  tried: you stopped it\n  off: you "+
@@ -151,7 +157,7 @@ func TestAStopSaysWhichServersAreLeft(t *testing.T) {
 func TestOneServerThatIsLeftIsAnEndToo(t *testing.T) {
 	t.Parallel()
 
-	printed, err := fleets(t).goes(&server{
+	printed, err := fleets(t).goes("", &server{
 		Address: "192.0.2.3", Identity: vaderKey, Name: "off", User: "alice",
 	})
 	if err == nil || printed != "\nNot updated:\n  off: ssh says: no route\nmonad-folder: some "+
@@ -166,9 +172,12 @@ func TestAFolderThatDoesNotEvaluateUpdatesNoServer(t *testing.T) {
 
 	one := fleets(t)
 	trial.Fill(t, one.folder, map[string]string{"broken": ""})
-	printed, err := one.goes(&server{Name: "vader"})
-	if err == nil || !strings.HasPrefix(printed, "monad-folder: no server is updated: ") ||
-		strings.Contains(one.told(), "nh ") {
+	printed, err := one.goes("", &server{
+		Address: "192.0.2.1", Identity: vaderKey, Name: "vader", User: "alice",
+	})
+	if err == nil || printed != "\nNot updated:\n  vader: vader does not evaluate: error: why\n"+
+		"monad-folder: some servers are not updated\n" || strings.Contains(one.told(), "nh ") ||
+		strings.Contains(one.told(), "ssh ") {
 		t.Fatalf("it says %s: %v", printed, err)
 	}
 }
@@ -222,15 +231,20 @@ func fleets(t *testing.T) *fleet {
 	for name, story := range map[string]string{
 		"ssh": "all=$*\nfile=${all#*UserKnownHostsFile=}\n" +
 			"echo \"knows $(cat \"${file%% *}\")\" >>" + log +
-			"\ncase $all in *192.0.2.2*) echo /new; echo /new ;; " +
+			"\ncase $all in *'192.0.2.2 sudo monad-boot stays') ;; " +
+			"*'192.0.2.1 sudo monad-boot stays') [ ! -e " + one.folder + "/said ] || exit 0; " +
+			": >" + one.folder + "/said; echo 'monad-boot: type it'; exit 65 ;; " +
+			"*'monad-boot stays') exit 1 ;; " +
+			"*192.0.2.2*) echo /new; echo /new ;; " +
 			"*192.0.2.3*) echo first >&2; echo 'no route' >&2; exit 255 ;; " +
 			"*192.0.2.8*) echo /new; echo /old ;; *) echo /old; echo /old ;; esac",
 		"nh": "echo \"opts $NH_SSHOPTS\" >>" + log + "\necho nh on the terminal\n" +
 			"case \"$*\" in *192.0.2.7*) exit 1 ;; *192.0.2.9*) kill -INT $PPID; waits=0; " +
 			"while [ $waits -lt 3000000 ]; do waits=$((waits + 1)); done ;; esac",
 		nix: "[ ! -e " + one.folder + "/broken ] || { echo 'error: why' >&2; exit 1; }\n" +
-			"case \"$*\" in *attrNames*) echo '[\"vader\",\"r2d2\",\"off\",\"wrong\",\"zone\"," +
-			"\"key\",\"torn\",\"nobody\",\"fails\",\"tried\",\"six\"]' ;; *) echo /new ;; esac",
+			"case \"$*\" in *.strange.*) echo 'error: none' >&2; exit 1 ;; *) echo '[\"/new\"]' " +
+			";; " +
+			"esac",
 	} {
 		trial.Fill(t, one.folder, map[string]string{
 			name + "/story": "echo \"${0##*/} $*\" >>" + log + "\n" + story + "\n",
@@ -246,8 +260,8 @@ func fleets(t *testing.T) *fleet {
 	return one
 }
 
-// goes is the round, as root starts it: with no more in its environment.
-func (one *fleet) goes(servers ...*server) (string, error) {
+// goes is the round, as root starts it: with no more in its environment, and what the person types.
+func (one *fleet) goes(types string, servers ...*server) (string, error) {
 	one.t.Helper()
 
 	which, err := json.Marshal(servers)
@@ -263,6 +277,7 @@ func (one *fleet) goes(servers ...*server) (string, error) {
 	runs.Env = []string{
 		"PATH=" + one.folder + "/nh:" + one.folder + "/ssh:" + one.folder + "/nix",
 	}
+	runs.Stdin = strings.NewReader(types)
 	printed, err := runs.CombinedOutput()
 	if _, ended := errors.AsType[*exec.ExitError](err); err != nil && !ended {
 		one.t.Fatal(err)
