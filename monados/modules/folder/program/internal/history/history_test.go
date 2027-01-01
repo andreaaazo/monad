@@ -889,6 +889,48 @@ func cutsAt(place, name, told string) error {
 	return errors.Join(err, os.WriteFile(filepath.Join(place, "logs", name), []byte(told), 0o600))
 }
 
+// TestWhatNothingNamesFillsNoHistory is a file that grew while the looks went by: each state of it is
+// as an object of Git that no name holds, and together they are more than the history takes. An
+// hour later they go, and what a name, a log or the index of the owner holds stays.
+func TestWhatNothingNamesFillsNoHistory(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	first := sign(t, kept, "one")
+	device.Write(person, "alice 2\n")
+	device.Git("add", "--force", person)
+	chosen := device.Git("rev-parse", ":"+person)
+	device.Write("film", "half of it\n")
+	here(t, kept)
+	passing := device.Git("hash-object", "film")
+	device.Delete("film")
+	grows(t, device, passing)
+	if err := kept.Full(t.Context()); !errors.Is(err, history.ErrFull) {
+		t.Fatalf("what is younger than an hour goes, or the history has room: %v", err)
+	}
+	device.Rests()
+	for _, holds := range []string{"index.lock", "next-index-7.lock", "MERGE_HEAD"} {
+		held := filepath.Join(device.State, "history", holds)
+		if err := os.WriteFile(held, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := kept.Full(t.Context()); !errors.Is(err, history.ErrFull) {
+			t.Fatalf("with %s: %v", holds, err)
+		}
+		if err := os.Remove(held); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := kept.Full(t.Context()); err != nil {
+		t.Fatalf("an hour later: %v", err)
+	}
+	for object, stays := range map[string]bool{first: true, chosen: true, passing: false} {
+		if has, err := kept.Has(t.Context(), object); err != nil || has != stays {
+			t.Errorf("%s is there: %v, %v", object, has, err)
+		}
+	}
+}
+
 func begin(t *testing.T) (*trial.Device, *history.History) {
 	t.Helper()
 
@@ -903,6 +945,16 @@ func begin(t *testing.T) (*trial.Device, *history.History) {
 }
 
 func failure[Any any](_ Any, err error) error { return err }
+
+// grows makes an object of the history as large as the history may be.
+func grows(t *testing.T, device *trial.Device, object string) {
+	t.Helper()
+
+	file := filepath.Join(device.State, "history", "objects", object[:2], object[2:])
+	if err := errors.Join(os.Chmod(file, 0o600), os.Truncate(file, 1<<30)); err != nil {
+		t.Fatal(err)
+	}
+}
 
 func here(t *testing.T, kept *history.History) string {
 	t.Helper()

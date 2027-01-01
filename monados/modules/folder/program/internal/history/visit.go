@@ -66,7 +66,7 @@ func (history *History) Take(ctx context.Context, name, address, ssh string) (er
 	if err != nil {
 		return fmt.Errorf("the half of a visit: %w", err)
 	}
-	if fullErr := history.Full(); fullErr != nil {
+	if fullErr := history.Full(ctx); fullErr != nil {
 		return fullErr
 	}
 	_, err = history.git.With("GIT_SSH_COMMAND="+ssh, "GIT_SSH_VARIANT=ssh").
@@ -84,26 +84,58 @@ func fetches(way, from, name, into string) []string {
 	}
 }
 
-// Full is ErrFull once the history may take no more.
-func (history *History) Full() error {
+// Full is ErrFull once the history may take no more, also without what nothing names.
+func (history *History) Full(ctx context.Context) error {
 	const most = 1 << 30
 
-	var held int64
-
-	err := filepath.WalkDir(history.place, func(_ string, entry fs.DirEntry, walkErr error) error {
-		if walkErr != nil || !entry.Type().IsRegular() {
-			return walkErr
+	held, err := history.weighs()
+	if err == nil && held >= most {
+		if err = history.clears(ctx); err == nil {
+			held, err = history.weighs()
 		}
-		state, stateErr := entry.Info()
-		if stateErr == nil {
-			held += state.Size()
-		}
-
-		return stateErr
-	})
+	}
 	if err == nil && held >= most {
 		return ErrFull
 	}
 
 	return err
+}
+
+// clears takes away what no name, log or index holds, as each state of a file that grew while the
+// looks went by. What is younger than an hour stays: a program may be about to name it. So does all
+// of it while the owner types a commit, or is amid a merge: what they chose has no name yet.
+func (history *History) clears(ctx context.Context) error {
+	held, err := filepath.Glob(filepath.Join(history.place, "*"+locked))
+	if err != nil {
+		return err
+	}
+	midway, err := history.Midway()
+	if err != nil || midway || len(held) > 0 {
+		return err
+	}
+	_, err = history.git.Text(ctx, "prune", "--expire=1.hour.ago")
+	if err != nil {
+		return fmt.Errorf("what nothing names in the history: %w", err)
+	}
+
+	return nil
+}
+
+// weighs is how many bytes the history holds. What goes meanwhile, as a draft of Git, weighs nothing.
+func (history *History) weighs() (held int64, err error) {
+	err = filepath.WalkDir(history.place, func(_ string, entry fs.DirEntry, walkErr error) error {
+		if walkErr == nil && entry.Type().IsRegular() {
+			var state fs.FileInfo
+			if state, walkErr = entry.Info(); walkErr == nil {
+				held += state.Size()
+			}
+		}
+		if errors.Is(walkErr, fs.ErrNotExist) {
+			return nil
+		}
+
+		return walkErr
+	})
+
+	return held, err
 }
