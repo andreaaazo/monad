@@ -8,8 +8,10 @@ package look_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -110,7 +112,7 @@ func TestOnlyItsOwnerLocksAnInput(t *testing.T) {
 	desk.looks()
 	const why = "the folder does not evaluate: flake.lock does not match flake.nix"
 	if said := desk.looks(); len(said) != 1 || said[0].Text != "The change of "+lock+
-		" stays here: "+why+". Once it is as you want it, type: nh os switch" {
+		" stays here: "+why+". Type: nh os switch" {
 		t.Errorf("desk says %+v", said)
 	}
 	desk.tells(bed, desk.signs(shared))
@@ -150,7 +152,7 @@ func TestWithoutANetworkItTriesAgain(t *testing.T) {
 	story.look()
 	story.stand.offline = true
 	for range 2 {
-		story.expect(notice.Unjudged, "The change of "+bed+" waits here for the network: "+
+		story.expect(notice.Unjudged, "The change of "+bed+" waits here until it can be judged: "+
 			"cannot be judged without a network", bed)
 	}
 	story.gives(bed, "bed 1\n")
@@ -754,6 +756,8 @@ type machines struct {
 	kept      string
 	asked     int
 	offline   bool
+	// Ill is a Nix that cannot work for now.
+	ill bool
 	// Worse is a Nix for which only a file that says GOOD still evaluates.
 	worse bool
 }
@@ -771,11 +775,27 @@ func (stand *machines) Makes(ctx context.Context, folder string) (map[string]str
 	if stand.offline {
 		return nil, judge.ErrFetch
 	}
+	if stand.ill {
+		return nil, fmt.Errorf("bed %w: why", judge.ErrLater)
+	}
 	hosts, err := os.ReadDir(filepath.Join(folder, "hosts"))
 	if err != nil {
 		return nil, err
 	}
 
+	flake, asks := "", ""
+	if content, flakeErr := os.ReadFile(filepath.Join(folder, "flake.nix")); flakeErr == nil {
+		_, asks, _ = strings.Cut(strings.TrimSpace(string(content)), "ASKS FOR ")
+	}
+	asks, breaks := strings.CutSuffix(asks, " OR BREAKS")
+	if _, statErr := os.Lstat(filepath.Join(folder, asks)); asks != "" && statErr == nil {
+		flake = "another machine"
+	}
+	if breaks && flake != "" {
+		return nil, judge.Wrong("the folder", "why")
+	}
+
+	hosts = slices.DeleteFunc(hosts, func(host os.DirEntry) bool { return !host.IsDir() })
 	made := make(map[string]string, len(hosts))
 	for _, host := range hosts {
 		parts := make([]string, 0, 3)
@@ -794,21 +814,38 @@ func (stand *machines) Makes(ctx context.Context, folder string) (map[string]str
 		if wrong || strings.Contains(system, "BROKEN") {
 			return nil, judge.Wrong(host.Name(), "why")
 		}
-		made[host.Name()] = system
+		made[host.Name()] = system + flake
 	}
 
 	return made, nil
+}
+
+// Builds is what nh would build: another system than the one that a flake.nix which LIES says.
+func (stand *machines) Builds(ctx context.Context, folder, host string) (string, error) {
+	made, err := stand.Makes(ctx, folder)
+	if err != nil {
+		return "", err
+	}
+	if made[host] == "" {
+		return "", judge.Wrong(host, "it is not there")
+	}
+	flake, err := os.ReadFile(filepath.Join(folder, "flake.nix"))
+	if err == nil && strings.Contains(string(flake), "LIES") {
+		made[host] += "another machine"
+	}
+
+	return made[host], nil
 }
 
 // switches is nh os switch: the machine keeps what the folder makes now.
 func (stand *machines) switches() {
 	stand.tb.Helper()
 
-	made, err := stand.Makes(stand.tb.Context(), stand.folder)
+	kept, err := stand.Builds(stand.tb.Context(), stand.folder, name)
 	if err != nil {
 		stand.tb.Fatal(err)
 	}
-	stand.kept = made[name]
+	stand.kept = kept
 }
 
 type story struct {

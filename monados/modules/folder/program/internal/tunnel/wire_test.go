@@ -59,9 +59,10 @@ func TestTellsTheKernel(t *testing.T) {
 	}
 	want := "wg pubkey\n" +
 		"ip link add name monad-folder type wireguard\n" +
-		"wg set monad-folder listen-port 51820 private-key " + key + "\n" +
+		"ip address flush dev monad-folder\n" +
 		"ip address add " + address + "/64 dev monad-folder\n" +
 		"ip link set dev monad-folder up\n" +
+		"wg set monad-folder listen-port 51820 private-key " + key + "\n" +
 		"wg set monad-folder peer " + lap + " allowed-ips " + address + "/128\n" +
 		"wg set monad-folder peer " + lap + " endpoint [ff02::1%eth0]:51820\n" +
 		"wg set monad-folder peer " + lap + " persistent-keepalive 25\n" +
@@ -87,14 +88,13 @@ func TestMakesTheTunnelOnceAndWhole(t *testing.T) {
 	}
 	trial.Fill(t, folder, map[string]string{"sys/class/net/monad-folder/type": ""})
 	const asks = "wg pubkey\nwg show monad-folder public-key\n"
-	for now, want := range map[string]string{
-		lap: asks,
-		bed: asks + "wg set monad-folder private-key " + key +
-			"\nip address flush dev monad-folder\n" +
-			"ip address add " + address + "/64 dev monad-folder\n",
-	} {
-		said = stand(t, "case \"$1\" in pubkey) read -r key; echo \"$key\" ;; show) echo "+now+
-			" ;; esac")
+	whole := asks + "ip address flush dev monad-folder\n" +
+		"ip address add " + address + "/64 dev monad-folder\n" +
+		"ip link set dev monad-folder up\n" +
+		"wg set monad-folder listen-port 51820 private-key " + key + "\n"
+	for now, want := range map[string]string{lap: asks, bed: whole, "(none)": whole} {
+		said = stand(t, "case \"$1\" in pubkey) read -r key; echo \"$key\" ;; show) echo '"+now+
+			"' ;; esac")
 		if err := one.Make(t.Context(), folder, key); err != nil || said() != want {
 			t.Fatalf("with the key %s there it tells\n%s\nand not\n%s: %v", now, said(), want, err)
 		}

@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
+import tempfile
 import unittest
 from collections import UserList
 from contextlib import nullcontext
@@ -131,6 +132,55 @@ class Comparing(unittest.TestCase):
         read.assert_called_once_with("failed-units", "count")
 
 
+class Starting(unittest.TestCase):
+    def setUp(self) -> None:
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.etc = Path(folder.name)
+        for manager, names in steps.SHIPPED.items():
+            for name in names:
+                self.start(f"{manager}/sockets.target.wants/{name}")
+        self.start("system/multi-user.target.wants/sshd.service")
+        self.start("system/multi-user.target.wants/remote-fs.target")
+        self.start("system/sshd.service.d/overrides.conf")
+        self.start("system/by-hand.socket")
+
+    def start(self, unit: str) -> None:
+        path = self.etc / "systemd" / unit
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+
+    def told(self) -> str:
+        try:
+            steps.name_what_starts(
+                str(self.etc), {"system": ["sshd.service"], "user": []}
+            )
+        except AssertionError as refusal:
+            return str(refusal)
+        return "nothing"
+
+    def test_what_systemd_ships_and_the_host_declares_says_nothing(
+        self,
+    ) -> None:
+        self.assertEqual(self.told(), "nothing")
+
+    def test_what_starts_or_goes_with_no_list_that_says_so_is_named(
+        self,
+    ) -> None:
+        self.start("user/timers.target.wants/extra.timer")
+        self.start("system/paths.target.requires/extra.path")
+        gone = "sockets.target.wants/systemd-importd.socket"
+        (self.etc / "systemd/system" / gone).unlink()
+        self.assertEqual(
+            self.told(),
+            (
+                "no list says so: extra.path of the system starts,"
+                " extra.timer of the user starts,"
+                " systemd-importd.socket of the system is gone"
+            ),
+        )
+
+
 class Greeting(unittest.TestCase):
     def test_a_clock_that_waits_for_its_servers_is_no_fault(self) -> None:
         module = Path(__file__).parents[2]
@@ -220,6 +270,34 @@ class Cutting(unittest.TestCase):
             ],
         )
 
+    def test_a_server_mended_by_what_it_says_is_read(self) -> None:
+        read = mock.Mock(return_value=steps.SILENT)
+        self.assertEqual(
+            [
+                difference.split(" is ")[0]
+                for difference in steps.mend_a_version(read)
+            ],
+            [
+                "rooted",
+                "with-no-part",
+                "names-the-part",
+                "repaired",
+                "with-the-part-back",
+                "with-no-whole",
+                "names-the-whole",
+                "with-the-whole-back",
+                "with-a-root-of-nothing",
+                "with-an-older-version-lost",
+                "names-the-older",
+                "wider-than-a-terminal",
+                "with-the-older-given-up",
+                "weekly-cleanup",
+                "with-no-database",
+                "names-the-database",
+                "with-the-database-back",
+            ],
+        )
+
     def test_a_host_with_no_way_in_is_not_cut(self) -> None:
         read = mock.Mock()
         host = SimpleNamespace(key="")
@@ -232,9 +310,10 @@ class Cutting(unittest.TestCase):
             cut_an_update=mock.Mock(return_value=["a path"]),
             break_a_version=mock.Mock(return_value=["a version"]),
             lose_the_data=mock.Mock(return_value=["a root"]),
+            mend_a_version=mock.Mock(return_value=["a repair"]),
         ):
             told = steps.cut_a_server(mock.Mock(), mock.Mock(), self.host)
-        self.assertEqual(told, ["a path", "a root", "a version"])
+        self.assertEqual(told, ["a path", "a root", "a version", "a repair"])
 
     def test_what_the_cut_broke_ends_the_test(self) -> None:
         host = steps.Host(

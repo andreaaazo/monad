@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The command of the installer
 
-`cmd/installer/`: the command line, the paths of the ISO, and what comes before each action.
+`cmd/installer/`: the command line, the paths of the ISO, and what comes before each action. `choose` alone lists the
+actions: one that it does not know gets the usage.
 
 - The program runs from the ISO's stick, and Linux reads a page of it at its first touch: once the stick is gone, a page
   not in memory kills it (`SIGBUS`) before it says what to do. So `hold` locks its whole file in memory, 5 MB, before

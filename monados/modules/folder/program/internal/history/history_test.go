@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -120,6 +121,51 @@ func TestIsLeftNamesWhatHereLeavesOut(t *testing.T) {
 		if slices.Contains(files, name) == history.IsLeft(name) {
 			t.Errorf("%s: a look and IsLeft say otherwise", name)
 		}
+	}
+}
+
+// TestEveryDateIsRead is a change of a year that no clock shows.
+func TestEveryDateIsRead(t *testing.T) {
+	t.Parallel()
+
+	const late = 99_999_999_999_999
+
+	device, kept := begin(t)
+	device.Git("init", "--quiet")
+	device.Git("add", "--force", "--all")
+	device.Git("commit", "--quiet", "--date", "@"+strconv.Itoa(late)+" +0000", "--message", "x")
+	change := device.Git("rev-parse", "HEAD")
+	when, err := kept.When(t.Context(), change)
+	if err != nil || when.Unix() != late {
+		t.Fatalf("it says %v: %v", when, err)
+	}
+}
+
+// TestWrittenNamesEachFileAsItIs is a name that Git would write in another way for a terminal.
+func TestWrittenNamesEachFileAsItIs(t *testing.T) {
+	t.Parallel()
+
+	const odd = "devices/o\"d\n\\d\xff.json"
+
+	device, kept := begin(t)
+	device.Write(odd, "one\n")
+	change, err := kept.Record(t.Context(), here(t, kept), "x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	device.Delete(odd)
+	device.Write("devices/plain.json", "two\n")
+	next, err := kept.Record(t.Context(), here(t, kept), "x", change)
+	if err != nil {
+		t.Fatal(err)
+	}
+	written, _, err := kept.Written(t.Context(), "devices/", next)
+	if err != nil || written[change][odd] == "" || len(written[change]) != 1 ||
+		written[next]["devices/plain.json"] == "" || len(written[next]) != 2 {
+		t.Fatalf("it says %q: %v", written, err)
+	}
+	if object, isGone := written[next][odd]; object != "" || !isGone {
+		t.Fatalf("what went is %q, said %v", object, isGone)
 	}
 }
 
@@ -448,7 +494,9 @@ func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
 	device, kept := begin(t)
 	change := sign(t, kept, "one")
 	_, err := kept.First(t.Context(), change)
-	err = errors.Join(err, kept.Keep(t.Context(), host, []byte("of the owner\n")))
+	err = errors.Join(err, failure(
+		kept.Keep(t.Context(), history.Aside, host, []byte("of the owner\n")),
+	))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -458,7 +506,7 @@ func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
 	for name, asks := range map[string]func(ctx context.Context) error{
 		"refs/heads/folder": asksTips,
 		history.Aside: func(ctx context.Context) error {
-			return kept.Keep(ctx, person, []byte("of the owner too\n"))
+			return failure(kept.Keep(ctx, history.Aside, person, []byte("of the owner too\n")))
 		},
 		history.Beginning: func(ctx context.Context) error {
 			return failure(kept.First(ctx, change))

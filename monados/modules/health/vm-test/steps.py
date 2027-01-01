@@ -33,7 +33,7 @@ def greets(server: QemuMachine, *wanted: str) -> None:
 
 def tells(server: QemuMachine, start: str, *wanted: str) -> None:
     told, said = reads(server)
-    if len(told) != 1 or not told[0].startswith(start):
+    if len(told) != 1 or not re.match(start, told[0]):
         message = f"who enters reads {told}, not {start} alone: {said!r}"
         raise AssertionError(message)
     command = told[0].partition(", run ")[2]
@@ -48,7 +48,7 @@ def loses_its_clock(server: QemuMachine, clock: str) -> None:
     server.start()
     server.wait_for_unit("multi-user.target", timeout=START)
     server.wait_for_unit("chronyd.service", timeout=START)
-    tells(server, "clock: 2001-01-01 00:0", clock)
+    tells(server, "clock: 2001-01-01 00:0[0-9] UTC,", clock)
 
 
 def gets_the_time(server: QemuMachine, other: QemuMachine) -> None:
@@ -75,6 +75,7 @@ def loses_services(server: QemuMachine) -> None:
         timeout=FILLED,
     )
     tells(server, "services: 2 failed.", "port 80 is taken", "status=7")
+    server.succeed(f"{ENTER} | grep --fixed-strings '  web.service: The web'")
     server.succeed(r"systemctl stop 'far\x2daway'", "systemctl reset-failed")
     greets(server, WELL)
 

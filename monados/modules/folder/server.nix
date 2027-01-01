@@ -31,7 +31,7 @@ let
     ];
     text = ''
       if [[ -z ''${SSH_CONNECTION-} ]]; then
-        echo "monad-files: error: type it from the PC with your folder, as: ssh ADDRESS monad-files | tar -x devices/${hostName}.json hosts/${hostName}" >&2
+        echo "monad-files: error: type it from the PC with your folder, by 'Bring the Files of a Server into Your Folder' of installer/README.md" >&2
         exit 1
       fi
       read -r _ _ address _ <<<"$SSH_CONNECTION"

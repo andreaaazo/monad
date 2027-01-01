@@ -44,8 +44,8 @@ pkgs.runCommand "test-health-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     services=$'services: not known, for systemd did not answer. To look, run systemctl --failed\n'
     clock=$'clock: not known, for systemd did not answer. To look, run timedatectl\n'
     space=$'space: not known, for a file system did not answer. To look, run df --human-readable\n'
-    wrong="clock: NOW, which too few time servers confirm. To see them, run chronyc -N sources -a -v"$'\n'
-    export SERVICES CLOCK SPACE
+    wrong="clock: NOW CET, which too few time servers confirm. To see them, run chronyc -N sources -a -v"$'\n'
+    export SERVICES CLOCK SPACE TZ=CET-1
 
     given() {
       SERVICES=$1 CLOCK=$2 SPACE=$3
@@ -61,8 +61,8 @@ pkgs.runCommand "test-health-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
       before=$(date '+%F %R')
       said=$(timeout 7 ${lib.getExe greeting} btrfs,vfat 2>&1 && echo ended) || said+=" and it exits $?"
       after=$(date '+%F %R')
-      said=''${said//clock: $before,/clock: NOW,}
-      said=''${said//clock: $after,/clock: NOW,}
+      said=''${said//clock: $before /clock: NOW }
+      said=''${said//clock: $after /clock: NOW }
       if [[ $said != "$expected"ended ]]; then
         printf 'with %s it says:\n%s\nnot:\n%s\n' "$name" "$said" "$expected" >&2
         exit 1
@@ -85,10 +85,11 @@ pkgs.runCommand "test-health-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     diff wanted <(cat asked-findmnt asked-systemctl asked-timedatectl)
 
     SERVICES=$'0|web.service loaded failed failed The web\n'
-    says "a failed service" "services: 1 failed. $read -- web.service"$'\n'
+    web="services: 1 failed. $read -- web.service"$'\n  web.service: The web\n'
+    says "a failed service" "$web"
     SERVICES=$'0|boot-esp\\x2d1.mount loaded failed failed /boot/esp-1\n-.mount loaded failed failed /\n'
     says "two failed units with the names systemd writes" \
-      "services: 2 failed. $read -- boot-esp\\\\x2d1.mount -.mount"$'\n'
+      "services: 2 failed. $read -- boot-esp\\\\x2d1.mount -.mount"$'\n  boot-esp\\x2d1.mount: /boot/esp-1\n  -.mount: /\n'
 
     sound
     CLOCK="0|no"
@@ -110,7 +111,7 @@ pkgs.runCommand "test-health-greeting" { nativeBuildInputs = [ pkgs.procps ]; }
     says "a disk with no size" "$space"
 
     given $'0|web.service loaded failed failed The web' "0|no" "0|/dev/system 1000 50 /"
-    says "the three at once" "services: 1 failed. $read -- web.service"$'\n'"''${wrong}space: / has 5% left. $fills /"$'\n'
+    says "the three at once" "$web''${wrong}space: / has 5% left. $fills /"$'\n'
 
     for state in "1|" "1|web.service loaded failed failed The web" "127|"; do
       sound

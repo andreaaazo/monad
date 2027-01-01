@@ -18,6 +18,9 @@ TAKEN = re.compile(
     r"^  extraPythonPackages = (.*?);$", re.DOTALL | re.MULTILINE
 )
 MODULES = re.compile(r"^  imports = \[([^]]*)\]", re.MULTILINE)
+SCRIPT = re.compile(
+    r"^  testScript =(.*?)(?=^  \w|^\}|\Z)", re.DOTALL | re.MULTILINE
+)
 PASTED = re.compile(r"\breadFile (\S+\.py)\b")
 
 
@@ -74,7 +77,11 @@ def wrong(ty: str, driver: str, scripts: list[Path], files: set[Path]) -> str:
 
 def drivers(module: Path) -> dict[Path, list[Path]]:
     found = {
-        test: PASTED.findall(test.read_text(encoding="utf-8"))
+        test: [
+            name
+            for script in SCRIPT.findall(test.read_text(encoding="utf-8"))
+            for name in PASTED.findall(script)
+        ]
         for test in sorted(module.glob("**/*.nix"))
     }
     return {

@@ -30,6 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   | `space` | `findmnt` | a file system on a disk with less than a tenth of its room left |
 
 - With none it says one line, `services, clock, space: no fault`; when it dies, `not known` (`login.md`).
+- Under `services`, what each unit is for, its `Description`: that of `nix-leftovers` says that no cleanup runs.
 - Each line ends with the command that says more, quoted as Bash wants it: the name of a unit holds `\x2d`, and the one
   of `/` starts with a dash.
 - A program that fails, or gives no answer in two seconds, is `not known`, with the command to look. One that does not
@@ -40,8 +41,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - The flag of the kernel, not chrony's: `chronyc tracking` still says `Normal` when no server has answered for days
   (`sources.c`, chrony 4.9). The kernel adds 500 µs a second to the error it was told, and past 16 s nobody confirms the
   time (`timedated.c`, systemd 262.2): 8.9 hours after the last answer.
-- Its line shows the time of the machine, so that a wrong one is seen at once. The command shows the four servers and
-  which was reached: `chronyd` and `systemd-resolved` write nothing of the cause (trial).
+- chronyd clears that flag only with `rtcsync` (`sys_timex.c`), a line of free text that `network` gives: the slice asserts
+  it, or each login would call a right clock wrong for ever. It matches the line as chronyd does (`conf.c`, `cmdparse.c`;
+  trial): any case, any white space around it, no comment and no argument; nixpkgs' own match takes spaces before it alone.
+  Two limits: `-x` in `extraFlags` passes, though chronyd then leaves the clock alone, and an `rtcsync` that `include` reaches
+  is refused.
+- Its line shows the time of the machine with its zone, the `timeZone` of the host, so that a wrong one is seen at once, and
+  a right one in UTC is not called wrong. The command shows the four servers and which was reached: `chronyd` and
+  `systemd-resolved` write nothing of the cause (trial).
 - A board that lost the time mends by itself, once two servers answer (`network/time.md`). The owner waits an hour, as long as
   chronyd may take to leave a dead address, then sets the time by hand and restarts it.
 - In the first seconds of a start it is a fault too: the line is true then.
@@ -57,6 +64,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## Open points
 
+- After its host stopped a machine, `clock` says no fault while the clock is behind, until chrony believes the new answers: 6 to
+  30 minutes, an estimate (`network/paused.md`).
 - A unit that starts again within milliseconds is seen only while it waits.
 - After a dead disk it also names the units that failed with it, which `disks` has said.
 - A disk that hangs for real is not tried: the test hangs the program.
