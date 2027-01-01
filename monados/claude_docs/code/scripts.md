@@ -6,15 +6,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # scripts and tasks
 
-The tasks of monados (`Taskfile.yml`), their scripts (`scripts/`), and the tool mise
-pins. The release scripts are in `claude_docs/topics/release.md`.
+Tasks (`Taskfile.yml`), scripts (`scripts/`), the tool mise pins.
 
 ## The names of the tasks
 
 - A name says one thing, the same in the root and in every module, and the root runs the
   task of that name in each module that has it (the user decided).
 - The short name runs all of its parts: `test` each `test:<kind>`, `bench` each
-  `bench:<name>`, so a new part is added there.
+  `bench:<name>`, so a part is added there.
 - A kind is named after what it tests, not after how long it takes (the user decided).
   Rejected: `test:fast` and `test:long`; `iso:test` for every test in a virtual machine.
 - `x:check` checks `x` and changes nothing; `check` runs each `<thing>:check` of the
@@ -28,7 +27,7 @@ pins. The release scripts are in `claude_docs/topics/release.md`.
 | Task | What it does |
 | --- | --- |
 | `bootstrap` | installs the tools of `mise.toml` and of the root one, from their locks |
-| `check`, `fmt`, `fmt:check`, `lint` | the Go checks of the programs |
+| `check`, `fmt`, `fmt:check`, `lint` | the Go checks of each `go.mod` Git tracks, red with none |
 | `clocks:check` | asks the DNS for the time servers (`claude_docs/topics/ci.md`) |
 | `docs`, `docs:check` | write or check `docs/options.md` (`claude_docs/code/docs.md`) |
 | `flake:check` | evaluates every host, package and test (`claude_docs/code/flake.md`) |
@@ -36,7 +35,8 @@ pins. The release scripts are in `claude_docs/topics/release.md`.
 | `update -- [input…]` | moves each input old enough, or those named |
 | `history:add`, `history:check` | add a run to the history of a benchmark, or check that no entry is lost (`claude_docs/code/benchmarks.md`) |
 | `compare:run`, `compare:table` | compare two commits (`claude_docs/topics/ci/compare.md`) |
-| `verify` | `check`, `history:check`, `lock:check` and `test:unit` |
+| `steps:check`, `steps:words` | `claude_docs/code/tests/vm.md` |
+| `verify` | `check`, `history:check`, `steps:words`, `lock:check` and `test:unit` |
 | `test:unit` and its parts, `test:slice -- [<test>]`, `test:host -- [<host>]`, `test:iso` | the unit tests, those in virtual machines (`claude_docs/code/tests.md`); `test` runs the four; `test:changed` and `--list`, none (`claude_docs/topics/ci/slices.md`) |
 | `secrets:check` | refuses a secret that strays in (`claude_docs/code/modules/secrets.md`) |
 | `run -- <host>` | installs a host in a virtual machine and starts it (`claude_docs/code/core.md`) |
@@ -48,6 +48,8 @@ pins. The release scripts are in `claude_docs/topics/release.md`.
   `iso:build`: on the PC, when asked.
 - `fmt` and `lint` are Go's alone, by `../tools/checks/Taskfile.go.yml`; the root
   `task check` checks the rest (`claude_docs/topics/ci/checks.md`).
+- Each Go task holds `PROGRAMS`: the `vars` of a Taskfile are read for every task of the repo,
+  in its folder (trial).
 - The root `verify` adds `lint:commits` to that of each module: what CI runs on a pull
   request, but `task lint:title` and the changed slices and hosts.
 - Only in the root: `claude_docs/topics/ci.md`, `claude_docs/topics/ci/github.md`.
@@ -68,17 +70,16 @@ pins. The release scripts are in `claude_docs/topics/release.md`.
 
 - A script sources `scripts/frame.bash` (ADR 0174): the start, `die`, steps to call. Sourced, it closes the shell. Copy `scripts/docs`. Without it:
   `bootstrap`, `lock`, `bench/`.
-- `scripts/folder.bash` serves an owner's folder (`claude_docs/code/scripts/copy.md`).
+- `scripts/folder.bash` serves an owner's folder (`claude_docs/code/scripts/copy.md`); `since.bash`, where a work began.
 - Nix is the pinned one, by `scripts/pinned.bash` (`claude_docs/code/flake.md`); mise runs with
   `MISE_IGNORED_CONFIG_PATHS`, against the global configuration.
-- A `--check` mode changes nothing, prints a unified diff and exits 1 on a difference.
-- The exit codes are those of `sysexits.h`; 1 means a check or a test failed.
-- A script carries its license after its first line; shfmt and shellcheck check it.
+- A `--check` prints a unified diff, and exits 1 on one.
+- The exit codes: `sysexits.h`; 1, a check or a test failed.
 
 ## mise
 
 - `mise.toml` pins Go for golangci-lint, `go mod tidy` and a test by hand, with `mise.lock` for
-  `linux-x64`; `bootstrap` installs it with `--locked`. What keeps the machine's Go out:
+  `linux-x64`. What keeps the machine's Go out:
   `claude_docs/topics/ci/checks.md`.
 - Nix builds each program with the Go of nixpkgs, so the `go` line of its
   `go.mod` says the language only, `go 1.27`: a newer version would

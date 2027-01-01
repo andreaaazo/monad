@@ -82,7 +82,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 {{-     range $step := $job.steps }}
 {{-       range coll.Slice "continue-on-error" "if" "shell" }}{{ if has $step . }}{{ $hides = $hides | coll.Append . }}{{ end }}{{ end }}
 {{-       if has $step "with" }}{{ range coll.Slice "ref" "repository" }}{{ if has $step.with . }}{{ $hides = $hides | coll.Append . }}{{ end }}{{ end }}{{ end }}
-{{-       if has $step "run" }}{{ if regexp.Match "[;&\n`!]|\\|\\||[$<>]\\(|\\+[eo]|\\bcoproc\\b|\\s-[a-z]*c\\s|--dry" (strings.TrimSpace $step.run) }}{{ $hides = $hides | coll.Append "more than one command in a run" }}{{ end }}{{ end }}
+{{-       if has $step "run" }}{{ if regexp.Match "[;&\n`!]|\\|\\||[$<>]\\(|\\+[eo]|\\bcoproc\\b|\\s-[a-z]*c\\s" (strings.TrimSpace $step.run) }}{{ $hides = $hides | coll.Append "more than one command in a run" }}{{ end }}{{ end }}
+{{-       if has $step "run" }}{{ if and (regexp.Match `\btask\b` $step.run) (not (regexp.Match `(^|-- )task (\w[\w:-]*|"[\w:-]*\$\{[A-Z_]+\}")( -- .*)?$` (strings.TrimSpace $step.run))) }}{{ $hides = $hides | coll.Append "task with more than its name in a run" }}{{ end }}{{ end }}
 {{-     end }}
 {{-   end }}
 {{-   join (coll.Uniq $hides | coll.Sort) ", " }}
@@ -127,7 +128,7 @@ slices of ci.yml:
 ` }}
 {{- $alert := data.YAML `
 main: &main
-  if: ${{ !cancelled() && (success() || failure()) }}
+  if: ${{ !cancelled() && (success() || failure() || contains(needs.*.result, 'cancelled')) }}
   permissions:
     actions: read
     contents: read
@@ -155,8 +156,9 @@ pull_request:
     group: ${{ github.workflow }}-alert-${{ github.ref }}
     queue: max
   if: >-
-    ${{ !cancelled() && (success() || failure()) && (github.event_name ==
-    'push' || github.event.pull_request.user.type == 'Bot') }}
+    ${{ !cancelled() && (success() || failure() || contains(needs.*.result,
+    'cancelled')) && (github.event_name == 'push' ||
+    github.event.pull_request.user.type == 'Bot') }}
   steps:
     - uses: actions/checkout
       with:
@@ -353,6 +355,7 @@ steps:
 {{-   $does = $does | coll.Append $step }}
 {{- end }}
 {{- test.Assert "nobody is asked for the limits of a processor that disks-server does not judge, and its runs hold stable: make the job limits of monados.yml the one of $limits in tools/maps/templates/workflows.tmpl" (eq (coll.Merge (dict "steps" $does) (coll.Omit "runs-on" "timeout-minutes" $asks) | data.ToJSON) (data.ToJSON $limits)) }}
+{{- test.Assert "ci.yml does not run on every pull request into main, on an edit of one and after each push to main, and only then: make its on a pull_request with main alone in branches and opened, reopened, synchronize and edited in types, and a push with main alone in branches, or a change that no job read enters main, or a title changed after a green gate" (eq (index (ds "workflows" "ci.yml") "on" | data.ToJSON) `{"pull_request":{"branches":["main"],"types":["opened","reopened","synchronize","edited"]},"push":{"branches":["main"]}}`) }}
 {{- test.Assert "monados.yml does not run after each push to main but those of armorer/ or of the results of the benchmarks alone, and only then: make its on one push, with main alone in branches, and in paths-ignore armorer/**, monados/benchmarks/results/** and monados/docs/benchmarks/**, or a change that no run tested waits for the next one, or a result measures itself without end" (eq (index $monados "on" | data.ToJSON) `{"push":{"branches":["main"],"paths-ignore":["armorer/**","monados/benchmarks/results/**","monados/docs/benchmarks/**"]}}`) }}
 {{- $release := ds "workflows" "monados-release.yml" }}
 {{- test.Assert "monados-release.yml starts on more than its schedule and a start by hand: drop the rest, since each run can publish a release that nobody can take back" (eq (coll.Sort (coll.Keys (index $release "on")) | data.ToJSON) `["schedule","workflow_dispatch"]`) }}
@@ -560,6 +563,8 @@ steps:
     run: task lint:title
   - run: task history:check -- --since HEAD^
     working-directory: monados
+  - run: task steps:words -- --since HEAD^
+    working-directory: monados
 `) }}
 {{- template "held" (coll.Slice "monados-benchmarks.yml" "measure" $keeps `
 env:
@@ -602,19 +607,25 @@ steps:
       overwrite: true
       path: ${{ runner.temp }}/run.json
       retention-days: 90
-  - if: steps.run.outcome == 'success'
+  - if: >-
+      ${{ !cancelled() && (steps.run.outcome == 'success' ||
+      steps.first.outputs.run != 'true') }}
     uses: actions/checkout
     with:
       path: latest
       persist-credentials: false
       ref: main
-  - if: steps.run.outcome == 'success'
+  - if: >-
+      ${{ !cancelled() && (steps.run.outcome == 'success' ||
+      steps.first.outputs.run != 'true') }}
     run: >-
       task history:add -- --to ../latest/monados "${BENCHMARK}"
       "${RUNNER_TEMP}/run.json" "docs/benchmarks/${BENCHMARK}.md"
     working-directory: monados
   - id: history
-    if: steps.run.outcome == 'success'
+    if: >-
+      ${{ !cancelled() && (steps.run.outcome == 'success' ||
+      steps.first.outputs.run != 'true') }}
     run: >-
       ../scripts/ci/changed "monados/benchmarks/results/${BENCHMARK}.jsonl"
       >>"${GITHUB_OUTPUT}"
@@ -623,11 +634,14 @@ steps:
     run: >-
       cat "latest/monados/docs/benchmarks/${BENCHMARK}.md"
       >>"${GITHUB_STEP_SUMMARY}"
-  - if: steps.run.outcome == 'success'
+  - if: >-
+      ${{ !cancelled() && (steps.run.outcome == 'success' ||
+      steps.first.outputs.run != 'true') }}
     uses: actions/upload-artifact
     with:
       if-no-files-found: error
       name: ${{ inputs.benchmark }}
+      overwrite: true
       path: |
         latest/monados/benchmarks/results/${{ inputs.benchmark }}.jsonl
         latest/monados/docs/benchmarks/${{ inputs.benchmark }}.md
@@ -651,7 +665,7 @@ continue-on-error: true
 environment:
   deployment: false
   name: monad-bench
-if: github.repository == 'andreaaazo/monad'
+if: ${{ !cancelled() && github.repository == 'andreaaazo/monad' }}
 needs: measure
 steps:
   - if: needs.measure.outputs.entry == 'true'

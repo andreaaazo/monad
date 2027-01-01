@@ -38,37 +38,30 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 > **Priority: move monados to the userborn fix of impermanence, then delete
 > this note.**
 >
-> impermanence creates the persistent directories of a home at activation,
+> impermanence creates the directories that survive a reboot at activation,
 > in the initrd, and gives them their owner with `chown` by name. userborn
-> creates the accounts later, so on the first boot every one of them stays
-> `root:root`, and `monados/modules/persistence/home.nix` sets the owner
-> again with a `systemd-tmpfiles` line for each, in the home and in
-> `/persist` (`persistence-users`). An installation activates the system
-> without accounts too, and each `chown` failed on its screen, so
-> `folders.nix` next to it makes the folders first. The fix is
+> creates the accounts later, so each `chown` fails on the first boot and on
+> the screen of an installation, and
+> `monados/modules/persistence/folders.nix` makes the folders first. The fix
+> is
 > [nix-community/impermanence#334](https://github.com/nix-community/impermanence/pull/334),
 > which creates the directories in a service after userborn, with
 > [nix-community/impermanence#333](https://github.com/nix-community/impermanence/pull/333),
-> which sets the owner and the mode of directories that already exist; both
-> come from
-> [nix-community/impermanence#223](https://github.com/nix-community/impermanence/pull/223).
+> which sets the owner and the mode of directories that already exist.
 > Check them until both are merged, then:
 >
 > 1. Wait for the lock file maintenance pull request to bring the merge to
 >    `monados/flake.lock`, or run `task update -- impermanence` in `monados/`.
 >    It is red, for a `createPersistentStorageDirs` with no text, until step
 >    2 is on its branch.
-> 2. Delete `monados/modules/persistence/home.nix` and `folders.nix`, and
->    their imports in `default.nix` next to them.
-> 3. impermanence then sets the mode of every listed directory at every boot,
->    `0755` unless one is given: if a directory needs another mode, such as
->    `.ssh` at `0700`, make `monad.persistence.users.<name>.directories`
->    accept it.
-> 4. List a directory of the home, boot `task run -- vader`, and check that
->    the directory and `/persist/home/<user>` belong to the user from the
->    first boot, and that the home still does after two switches without a
->    reboot.
-> 5. Delete this note.
+> 2. Delete `monados/modules/persistence/folders.nix`, and its import in
+>    `default.nix` next to it. The folders of a home stay as they are:
+>    impermanence does not make them.
+> 3. impermanence then sets the owner and the mode of every listed directory
+>    at every boot, `root` and `0755` unless others are given: if a directory
+>    needs others, such as `/var/lib/chrony`, make
+>    `monad.persistence.directories` accept them.
+> 4. Delete this note.
 
 > [!IMPORTANT]
 > **Priority: move monados to a filter of nixos-facter, then delete this

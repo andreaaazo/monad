@@ -191,8 +191,8 @@ you start. **No way back** marks what nobody can undo.
 
    Each shows the number of its key, `SHA256:` and 43 characters: write both on the paper.
 5. In your folder, which the first two commands of "Install" make, write the first two words of `server.pub`
-   and of `server-second.pub` in `people/<you>/person.nix`. When the file is new, put a `{` before these
-   lines, and a `}` after:
+   and of `server-second.pub` in `people/<you>/person.nix`, with `<you>` in small letters, digits, `-` and
+   `_`, a letter first. When the file is new, put a `{` before these lines, and a `}` after:
 
    ```nix
    sshKeys = {
@@ -401,11 +401,11 @@ them. The page of the provider must have a console and a rescue system: a cut in
 a start that fails are mended from there. A server with a second card that leads to the Internet is
 refused. In each command, put your own words in place of these:
 
-| Word        | What it is                                                              |
-| ----------- | ----------------------------------------------------------------------- |
-| `<person>`  | your name on the server: a folder of `people/`                          |
-| `<host>`    | the name of the server. A new one gets its folder in `hosts/` by itself |
-| `<address>` | the IP address of the server, on the page of the provider               |
+| Word        | What it is                                                                                            |
+| ----------- | ----------------------------------------------------------------------------------------------------- |
+| `<person>`  | your name on the server: a folder of `people/`, in small letters, digits, `-` and `_`, a letter first |
+| `<host>`    | the name of the server. A new one gets its folder in `hosts/` by itself                               |
+| `<address>` | the IP address of the server, on the page of the provider                                             |
 
 1. Ask a second factor for your account at the provider, as an app that shows codes. Find where its page
    lists who entered the account, and what they did.
@@ -883,7 +883,9 @@ key still enters, a lost PC wants only [a new start](#start-again-on-a-new-pc).
    repair, start from the stick of the ISO, and run
    `installer repair <name of the host>`, with the recovery passphrase at hand. Before it writes, it
    lists which keys enter and which no more. A folder taken back from an old copy may still hold a key that you
-   had taken out: if one of those that enter is not yours any more, stop, and begin again from step 1.
+   had taken out: if one of those that enter is not yours any more, stop, and begin again from step 1. A device of your
+   folder is one of `devices/`: if a PC there is not yours any more, stop too, and take it out first, by step 6 of
+   [a new start](#start-again-on-a-new-pc).
 4. Turn Secure Boot on again, and restart. If the new key has a name of its own, write it in `~/.ssh/config`,
    in place of the lost one. Then [copy your folder](#copy-your-folder-to-a-stick) again.
 
@@ -940,8 +942,9 @@ that its console shows. If it shows not even a menu, do
 
 4. Mend it. It asks for the passphrase of the disk and for a new password, and lists which keys enter
    and which no more. If one of those that enter is not yours any more, as after an old copy of your folder, stop, and
-   begin again from step 1. When the static addresses of the server, or what it asks DHCP and the routers for,
-   are not what `cloud reach` found, it asks which to leave. It writes only after you type `repair`:
+   begin again from step 1. A device of your folder is one of `devices/`: if a PC there is not yours any more, stop too,
+   and take it out first, by step 6 of [a new start](#start-again-on-a-new-pc). When the static
+   addresses of the server, or what it asks DHCP and the routers for, are not what `cloud reach` found, it asks which to leave. It writes only after you type `repair`:
 
    ```bash
    cloud mend <host> <address>
