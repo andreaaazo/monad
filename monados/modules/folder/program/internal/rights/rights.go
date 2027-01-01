@@ -291,6 +291,25 @@ func (rights *Rights) Devices(change string) []string {
 	return slices.Collect(maps.Values(rights.states[change]))
 }
 
+// Cleared is a change without all that does not count once we know the pick, and with what its
+// maker took out by a lie: what one still believes of who is in is no word of its own.
+func (rights *Rights) Cleared(ctx context.Context, change, pick string) (string, error) {
+	if len(rights.removals) == 0 {
+		return change, nil
+	}
+	known, err := rights.judge(ctx, rights.Own, rights.Last, pick)
+	if err != nil {
+		return "", err
+	}
+
+	return rights.mended(ctx, change, rights.of(rights.over(change)), known,
+		func(change string) bool {
+			place := rights.place[change]
+
+			return !known.counts.has(place) && !known.yields.has(place)
+		})
+}
+
 // Fallen is our last change without all that would count if nobody were out, and does not once
 // we know the pick. The pick may hold that too: it took it out there, in a change that does not
 // come. A quote that yields to what it quotes has not fallen, or a put-out would come back.
@@ -314,6 +333,19 @@ func (rights *Rights) Fallen(ctx context.Context, pick string) (string, error) {
 
 			return all.counts.has(place) && !known.counts.has(place) && !known.yields.has(place)
 		})
+}
+
+// HasQuoted says whether one of our changes quotes this one, whatever that is worth by now.
+func (rights *Rights) HasQuoted(change string) bool {
+	ours := rights.over(rights.Last)
+	for quoting, quote := range rights.quotes {
+		if quote.Change == change && rights.signed[quoting] == rights.Own &&
+			ours.has(rights.place[quoting]) {
+			return true
+		}
+	}
+
+	return false
 }
 
 // In says whether a key is one of those that our last change lets in.
@@ -359,6 +391,20 @@ func (rights *Rights) Ours(ctx context.Context, pick string) (string, error) {
 
 	return rights.mended(ctx, rights.Last, rights.newest(rights.Last, pick), known,
 		func(change string) bool { return !known.counts.has(rights.place[change]) })
+}
+
+// Outs is each key that is out, once we know some more changes.
+func (rights *Rights) Outs(ctx context.Context, more ...string) ([]string, error) {
+	known, err := rights.judge(ctx, rights.Own, append([]string{rights.Last}, more...)...)
+	if err != nil {
+		return nil, err
+	}
+	keys := make([]string, 0, len(known.holds))
+	for _, out := range known.holds {
+		keys = append(keys, out.key)
+	}
+
+	return keys, nil
 }
 
 // Pick is the newest change of the tip that counts, or none when there is nothing to take. It
@@ -619,6 +665,10 @@ func (rights *Rights) isOver(over set, known *verdict) bool {
 	})
 }
 
+// isOwn says whether a key puts itself out. That holds whatever else its change is worth: it
+// harms nobody else.
+func (rights *Rights) isOwn(out removal) bool { return rights.signed[out.change] == out.key }
+
 // judge is what counts among these changes and all that they come from. It takes each
 // put-out at its worst, then at its best: one that counts whatever the others are worth is
 // good, one that does not count by the good ones alone is none, and so on with what is left.
@@ -644,11 +694,13 @@ func (rights *Rights) judge(
 	})
 	for {
 		worst := rights.counting(held, changes, outs)
-		good := func(out removal) bool { return worst.counts.has(rights.place[out.change]) }
+		good := func(out removal) bool {
+			return rights.isOwn(out) || worst.counts.has(rights.place[out.change])
+		}
 		best := rights.counting(held, changes, slices.DeleteFunc(slices.Clone(outs),
 			func(out removal) bool { return !good(out) }))
 		left := slices.DeleteFunc(slices.Clone(outs), func(out removal) bool {
-			return !best.counts.has(rights.place[out.change])
+			return !rights.isOwn(out) && !best.counts.has(rights.place[out.change])
 		})
 		if len(left) == len(outs) {
 			worst.open = slices.DeleteFunc(slices.Clone(outs), good)
