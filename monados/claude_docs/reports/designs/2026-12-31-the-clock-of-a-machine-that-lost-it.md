@@ -112,8 +112,8 @@ A constraint: every name goes to Quad9 over TLS, always (the user decided).
 1. `feat(monados): let a lost clock find the time by itself`, 450 lines, once the greeting is in `main`. `time.nix`, `clocks.json`, `tests.nix`, `clock`
    in `vm-test/`; the false Internet out of the benchmark (`~/.local/state/monad/false-internet.patch`), with the fixed addresses; `network.md`,
    `health.md`, `boot/turn.md`; in `installer/README.md`, the time by hand after an hour.
-2. `ci(monados): tell when a time server changed its address`, 250 lines, after 1, by `/devops-implementa`. A script of `scripts/release/` compares
-   `clocks.json` with the DNS, in a job of `monados-release.yml` that the alert reads and `publish` does not wait for; `topics/release.md`.
+2. `ci(monados): tell when a time server changed its address`, 250 lines, after 1, by `/devops-implementa`. A script of `scripts/clocks/` compares
+   `clocks.json` with the DNS, in a job of `settings.yml`, not `monados-release.yml`, where to ask again could publish a release; `topics/ci.md`.
 
 ## Rollout
 
