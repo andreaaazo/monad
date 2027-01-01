@@ -1,0 +1,33 @@
+{
+  "hardware": {
+    "cpu": [
+      {
+        "features": [
+          "aes"
+        ]
+      }
+    ],
+    "graphics_card": [
+      {
+        "device": {
+          "value": 29631
+        },
+        "vendor": {
+          "hex": "1002"
+        }
+      }
+    ],
+    "memory": [
+      {
+        "resources": [
+          {
+            "range": 1073741824,
+            "type": "phys_mem"
+          }
+        ]
+      }
+    ]
+  },
+  "system": "x86_64-linux",
+  "version": 1
+}
