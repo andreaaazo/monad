@@ -224,6 +224,7 @@ let
   measured = memory: spinning: layouts: tables: { config, pkgs, ... }: {
     boot = {
       kernelModules = [ "dm_integrity" ];
+      kernelParams = [ "memtest=1" ];
       supportedFilesystems = [ "btrfs" ];
       swraid = {
         enable = true;

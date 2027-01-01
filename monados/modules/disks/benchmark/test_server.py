@@ -290,28 +290,17 @@ def throttled(disk: str, speed: int, operations: int) -> str:
 
 
 class Held(unittest.TestCase):
-    def test_the_memory_is_touched_before_any_layout_writes_on_it(
-        self,
-    ) -> None:
-        steps: list[str] = []
+    def test_a_run_ends_where_the_kernel_wrote_no_memory(self) -> None:
         machine = mock.Mock()
-        machine.succeed.side_effect = lambda *said: (
-            steps.extend(said)
-            or '{"passphrase": "/key", "programs": "/programs", "stick": "a"}'
-        )
-        server.start(machine)
-        self.assertEqual(
-            steps[-3:],
-            [
-                "mount -t tmpfs -o size=100% tmpfs /run/data",
-                (
-                    "dd if=/dev/zero of=/run/data/touched bs=1M"
-                    " count=$(awk '/^MemAvailable/"
-                    "{print int($2 / 1024) - 512}' /proc/meminfo);"
-                    " rm /run/data/touched"
-                ),
-                "cp --archive /programs /run/data/programs",
-            ],
+        machine.succeed.side_effect = RuntimeError("no memory written")
+        said = ""
+        try:
+            server.start(machine)
+        except RuntimeError as error:
+            said = str(error)
+        self.assertEqual(said, "no memory written")
+        machine.succeed.assert_called_once_with(
+            "dmesg | grep 'early_memtest: # of tests: 1'"
         )
 
     def test_each_disk_is_free_while_it_is_prepared_and_held_after(
@@ -409,7 +398,7 @@ class Started(unittest.TestCase):
             ["start", "wait_for_unit", "succeed"],
         )
         self.assertEqual(
-            machine.succeed.call_args_list[0], mock.call(clock.TRUE_CLOCK)
+            machine.succeed.call_args_list[1], mock.call(clock.TRUE_CLOCK)
         )
 
     def test_an_hdd_says_its_blocks_are_larger_than_those_of_an_nvme(
