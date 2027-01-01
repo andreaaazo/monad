@@ -259,7 +259,19 @@ func (one *carries) took(other *carries, when string) {
 	}
 }
 
-// carrier is a server: a folder behind an sshd, with a door that the others know.
+const (
+	neverLeft = "silent, devices/r2d2.json: This machine never left the folder on r2d2. Turn " +
+		"it on. If it has another address, or another SSH key since it was installed again, " +
+		"write it in devices/r2d2.json."
+	letsNotIn = "silent, devices/r2d2.json: r2d2 does not let this machine in yet, so it " +
+		"carries the folder for the others alone. From a machine that it lets in, update it: " +
+		"\"Update a Server\" of monados/README.md says how."
+	nearlyFull = "failed, : This machine does not take all that the others left on its servers: " +
+		"the disk of this machine is nearly full. Once that is mended, it goes on by itself."
+)
+
+// carrier is a server: a folder behind an sshd, with a door that the others know. One that is
+// there once is off as soon as somebody came in.
 type carrier struct {
 	*trial.Device
 
@@ -267,6 +279,7 @@ type carrier struct {
 	tb   testing.TB
 	at   string
 	does string
+	once bool
 }
 
 func (server *carrier) closes() {
@@ -298,6 +311,9 @@ func (server *carrier) files() map[string]string {
 
 // hears is the sshd that answers one that comes.
 func (server *carrier) hears(comes net.Conn) error {
+	if server.once {
+		server.closes()
+	}
 	socket, is := comes.(*net.TCPConn)
 	if !is {
 		return errSocket
@@ -375,6 +391,17 @@ func (server *carrier) opens(keys ...string) {
 			go func() { log.Println("the server heard:", server.hears(comes)) }()
 		}
 	}(server.door)
+}
+
+// refuses is a server that lets others in, for some rounds of one.
+func (server *carrier) refuses(one *carries) {
+	server.tb.Helper()
+
+	server.closes()
+	server.opens(server.Key)
+	for range 4 {
+		one.rounds()
+	}
 }
 
 // ago is a record as it was made some time before.
@@ -522,4 +549,52 @@ func serves() error {
 	}
 
 	return fmt.Errorf("sshd: %w", syscall.Exec(sshd, words, os.Environ()))
+}
+
+// fault is a round that fails, and what the owner then reads.
+type fault struct {
+	round func(one *carries, server *carrier, left string)
+	says  string
+}
+
+// faults is each thing that fails on a machine with no room, by who is to blame.
+func faults() map[string]fault {
+	return map[string]fault{
+		"a server that is off": {func(one *carries, server *carrier, _ string) {
+			server.closes()
+			one.rounds()
+		}, neverLeft},
+		"a server that stands still": {func(one *carries, server *carrier, _ string) {
+			server.does = "sleep 60"
+			still, end := context.WithTimeout(one.tb.Context(), 3*time.Second)
+			defer end()
+			if err := one.by.Round(still); !errors.Is(err, context.DeadlineExceeded) {
+				one.tb.Errorf("the round ends with %v", err)
+			}
+		}, neverLeft},
+		"a server that says no": {func(one *carries, server *carrier, _ string) {
+			server.refuses(one)
+		}, letsNotIn},
+		"a server that keeps nothing": {func(one *carries, server *carrier, _ string) {
+			server.lets(".", 0o500)
+			one.rounds()
+		}, neverLeft},
+		"a file that the server does not give": {
+			func(one *carries, server *carrier, left string) {
+				one.leaves(8 * mebi)
+				server.lets(left, 0)
+				one.rounds()
+				one.leaves(0)
+			}, neverLeft,
+		},
+		"a file that the disk stops, once it is let in": {
+			func(one *carries, server *carrier, left string) {
+				server.refuses(one)
+				server.closes()
+				server.opens(one.device.Key)
+				server.lets(left, 0)
+				one.rounds()
+			}, nearlyFull,
+		},
+	}
 }

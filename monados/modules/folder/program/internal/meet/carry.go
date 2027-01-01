@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log"
 	"maps"
 	"os"
@@ -275,7 +276,7 @@ func (round *round) visit(ctx context.Context, server *other) {
 	if err != nil {
 		log.Printf(failed, server.name, err)
 	}
-	if err != nil && round.low() != nil {
+	if unkept(err) && round.low() != nil {
 		round.last.Stuck = errLow.Error()
 
 		return
@@ -439,4 +440,12 @@ func within(when time.Time, limit time.Duration) bool {
 	since := time.Since(when)
 
 	return since >= 0 && since < limit
+}
+
+// unkept says that this machine could not write, which alone asks for room: to list and to leave
+// files asks for none, so what fails there is the server.
+func unkept(err error) bool {
+	_, unwritten := errors.AsType[*fs.PathError](err)
+
+	return unwritten || errors.Is(err, errUnkept)
 }
