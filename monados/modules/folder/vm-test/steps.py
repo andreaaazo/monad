@@ -19,6 +19,7 @@ FLAKE = """{
 }
 """
 AGENT = "/run/monad-folder-key/agent"
+COPIES = "find /nix/.rw-store/upper -name canary | grep canary"
 FOLDER = "/persist/monad"
 KEY = "/persist/keys/folder_ed25519"
 OTHER = "hosts/other/host.nix"
@@ -135,6 +136,73 @@ def expect_the_key_closed(owner: Owner) -> str:
         message = f"the folder names {signs}, and the machine holds {public}"
         raise AssertionError(message)
     return public
+
+
+def expect_its_folder_alone(owner: Owner) -> None:
+    home = f"/persist/home/{owner.person}"
+    places = {"home": f"{home}/.ssh", "secrets": "/run/secrets.d/1"}
+    owner.machine.succeed(
+        f"mkdir --parents {' '.join(places.values())}",
+        f"chown --recursive {owner.person} {home} {places['secrets']}",
+        f"systemd-run --unit=beside --uid={owner.person} sleep infinity",
+    )
+    for name, place in places.items():
+        owner.run(
+            f"echo {name} >{place}/canary && git init --quiet {place} && "
+            f"git -C {place} add canary && git -C {place} "
+            "-c user.name=x -c user.email=x commit --quiet --message=x"
+        )
+    beside = owner.machine.succeed(
+        "systemctl show --property=MainPID --value beside"
+    ).strip()
+    places["process"] = f"/proc/{beside}/root{places['home']}"
+    settings = json.loads(owner.machine.succeed("cat /etc/monad-folder.json"))
+    held = settings["enter"]["confined"]
+    sees = f"systemd-run --quiet --wait --pipe {shlex.join(held)} {PROGRAMS}"
+    hides = [
+        line.split("=", 2)[2].removeprefix("-")
+        for line in held
+        if line.startswith("--property=InaccessiblePaths=")
+    ]
+    owner.machine.succeed(f"mkdir --parents {' '.join(hides)}")
+    owner.machine.succeed(f"{sees}/test -w {FOLDER}/flake.nix")
+    for place in (*places.values(), *hides, "/persist/passwords"):
+        owner.machine.succeed(f"ls {place}")
+        owner.machine.fail(f"{sees}/ls {place}")
+    for name, place in places.items():
+        change = owner.run(f"git -C {place} rev-parse HEAD")
+        seen = f'inputs.seen = {{ url = "path:{place}"; flake = false; }};'
+        refuse(owner, name, FLAKE.replace("outputs", f"{seen} outputs", 1))
+        seen = f'{{ url = "file://{place}"; rev = "{change}"; }}'
+        refuse(
+            owner,
+            name,
+            FLAKE.replace(
+                "import",
+                f"builtins.seq (builtins.fetchGit {seen}).rev import",
+                1,
+            ),
+        )
+    owner.run(
+        "nix --extra-experimental-features nix-command store add "
+        f"{places['home']}"
+    )
+    owner.machine.succeed(COPIES)
+    owner.machine.succeed("systemctl stop beside")
+    owner.write("flake.nix", FLAKE)
+    owner.look()
+    owner.look()
+
+
+def refuse(owner: Owner, name: str, flake: str) -> None:
+    owner.write("flake.nix", flake)
+    owner.look()
+    owner.look()
+    said = "\n".join(owner.notices())
+    if "The change of flake.nix stays here: " not in said:
+        message = f"a folder that reads what is in {name} says {said}"
+        raise AssertionError(message)
+    owner.machine.fail(COPIES)
 
 
 def steal_the_key(owner: Owner, moment: str) -> None:
@@ -331,6 +399,7 @@ def main(machine: QemuMachine, person: str, system: str) -> None:
     owner = Owner(machine, person)
     begin(owner)
     key = expect_the_key_closed(owner)
+    expect_its_folder_alone(owner)
     machine.succeed("[ $(cat /proc/sys/kernel/yama/ptrace_scope) -ge 1 ]")
     steal_the_key(owner, f"[[ -S {AGENT} && ! {AGENT} -ef {THIEF} ]] &&")
     steal_the_key(owner, "")

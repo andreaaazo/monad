@@ -51,24 +51,23 @@ Each has its doc, `claude_docs/code/modules/<slice>.md`.
 
 ## The layout of a slice
 
-One layout for all, decided by the user.
+One for all (the user decided).
 
 - `default.nix` is the index: its imports and nothing else, as in `core/`, `modules/`
   and `roles/` (the user decided).
 - `options.nix` is the schema: the options and their types, nothing else (the user
   decided), not `default.nix` as in nixpkgs, which would not say where the schema is.
-- Everything the slice sets lives in one file per topic, named after the topic and not
-  the program (`wifi.nix`, not `iwd.nix`), also when it holds one setting (the user
-  decided): removing a topic deletes one file and one import.
+- What it sets is in one file per topic, named after it and not the program
+  (`wifi.nix`, not `iwd.nix`), also for one setting (the user decided): a topic removed
+  is one file and one import.
 - One exception, in the home slice: a topic with a file that is not a module is a folder
-  (the user decided, ADR 0012; `claude_docs/code/modules/home.md`).
-- The slices sit side by side, with no folder that groups them (the
-  user decided).
+  (the user decided, ADR 0012).
+- The slices sit side by side, in no group (the user decided).
 - An assertion lives in the file of the topic that needs it: what a read-only `/etc`
   needs is in `persistence/etc.nix`.
 - A file of functions or values is not a module: the files that use it import it, and
-  `default.nix` does not list it (`report.nix` of `disks/`, `graphics/` and `power/`,
-  `keys.nix` of `disks/`).
+  `default.nix` does not list it (`report.nix` of `disks/`, `graphics/` and `power/`).
+- `lighter.nix`, of no slice, copies packages without what nobody uses (ADR 0261).
 - `tests.nix`, or `tests/` by topic, holds the unit tests of the slice, not a module:
   `tests/default.nix` lists it (`claude_docs/code/tests.md`).
 - `vm-test/` tests what only a whole machine shows: `machines.nix` is a NixOS test,
@@ -89,7 +88,7 @@ One layout for all, decided by the user.
 
 ## How the slices use each other
 
-- Only by another slice's options, never its files (principle 1); tests may use its
+- Only by another slice's options, never its files (`tests/imports.nix`); tests may use its
   `vm-test/`. Removing one changes its users:
 
   | Slice | Used by |

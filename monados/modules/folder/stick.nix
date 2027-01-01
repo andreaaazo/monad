@@ -19,6 +19,8 @@ let
 
   place = "/run/media/${unit}-%i";
 
+  sight = import ./sight.nix { inherit (config) monad; };
+
   steps = pkgs.writeShellApplication {
     name = unit;
     runtimeInputs = [
@@ -95,7 +97,8 @@ in
       environment.HOME = "/var/cache/${cache}";
       restartIfChanged = false;
       startLimitIntervalSec = 0;
-      serviceConfig = {
+      serviceConfig = sight // {
+        BindPaths = [ nix.repository ];
         CacheDirectory = cache;
         CacheDirectoryMode = "0700";
         CapabilityBoundingSet = [ "" ];
@@ -109,6 +112,7 @@ in
         ];
         ExecStartPre = "-+${mounter "mount"} --quiet --collect --fsck=no --owner=${users.name} --options=nosuid,nodev,noexec,umask=0077 /dev/%I ${place}";
         ExecStopPost = "-+${mounter "umount"} ${place}";
+        InaccessiblePaths = lib.remove "-/run/media" sight.InaccessiblePaths;
         LockPersonality = true;
         MemoryMax = "2G";
         NoNewPrivileges = true;

@@ -8,20 +8,24 @@ package history_test
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"syscall"
 	"testing"
+	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/history"
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/trial"
 )
 
 const (
-	host   = "hosts/desk/host.nix"
-	person = "people/alice/person.nix"
+	arriving = "refs/monad/arriving"
+	host     = "hosts/desk/host.nix"
+	person   = "people/alice/person.nix"
 )
 
 // TestBeginsBesideTheFolder is the first time: Git works in the folder, and the folder
@@ -91,6 +95,59 @@ func TestTakesEachFileOfTheFolder(t *testing.T) {
 	}
 	if want := []string{".gitignore", host, "notes/copied", person}; !slices.Equal(files, want) {
 		t.Fatalf("the files are %v, not %v", files, want)
+	}
+}
+
+// TestIsLeftNamesWhatHereLeavesOut is the same name asked of both.
+func TestIsLeftNamesWhatHereLeavesOut(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	names := []string{
+		".monad-folder-1", ".monad-folder-5/inside", "Copied", "copied/deep/inside", "copied2",
+		"deep/.monad-folder-2/in/side",
+		"deep/a.monad-folder-3", "deep/copied/inside", "devices/.monad-folder-4.json",
+		"devices/.monad-folder", ".monad-folders/inside",
+	}
+	for _, name := range names {
+		device.Write(name, "one\n")
+	}
+	files, err := kept.Files(t.Context(), here(t, kept))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range names {
+		if slices.Contains(files, name) == history.IsLeft(name) {
+			t.Errorf("%s: a look and IsLeft say otherwise", name)
+		}
+	}
+}
+
+// TestWrittenNamesEachFileAsItIs is a name that Git would write in another way for a terminal.
+func TestWrittenNamesEachFileAsItIs(t *testing.T) {
+	t.Parallel()
+
+	const odd = "devices/o\"d\n\\d\xff.json"
+
+	device, kept := begin(t)
+	device.Write(odd, "one\n")
+	change, err := kept.Record(t.Context(), here(t, kept), "x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	device.Delete(odd)
+	device.Write("devices/plain.json", "two\n")
+	next, err := kept.Record(t.Context(), here(t, kept), "x", change)
+	if err != nil {
+		t.Fatal(err)
+	}
+	written, _, err := kept.Written(t.Context(), "devices/", next)
+	if err != nil || written[change][odd] == "" || len(written[change]) != 1 ||
+		written[next]["devices/plain.json"] == "" || len(written[next]) != 2 {
+		t.Fatalf("it says %q: %v", written, err)
+	}
+	if object, isGone := written[next][odd]; object != "" || !isGone {
+		t.Fatalf("what went is %q, said %v", object, isGone)
 	}
 }
 
@@ -409,6 +466,159 @@ func TestASearchThatFailsIsNoAnswer(t *testing.T) {
 	}
 }
 
+// TestANameThatDoesNotReadIsNotMissing is a disk that cut a file short, took its rights away, or
+// lost it.
+// Git lists such a name as if it were not there, and who asks would begin again over it: whom
+// this device trusts, what it keeps aside for its owner, what the others gave.
+func TestANameThatDoesNotReadIsNotMissing(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	change := sign(t, kept, "one")
+	_, err := kept.First(t.Context(), change)
+	err = errors.Join(err, kept.Keep(t.Context(), host, []byte("of the owner\n")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	device.Git("update-ref", history.Met+"bed", change)
+
+	asksTips := func(ctx context.Context) error { return failure(kept.Tips(ctx)) }
+	for name, asks := range map[string]func(ctx context.Context) error{
+		"refs/heads/folder": asksTips,
+		history.Aside: func(ctx context.Context) error {
+			return kept.Keep(ctx, person, []byte("of the owner too\n"))
+		},
+		history.Beginning: func(ctx context.Context) error {
+			return failure(kept.First(ctx, change))
+		},
+		history.Met + "bed": func(ctx context.Context) error {
+			return failure(kept.Given(ctx, history.Met+"bed"))
+		},
+		history.Shared: asksTips,
+	} {
+		file := filepath.Join(device.State, "history", name)
+		for told, harms := range map[string]func() error{
+			"Invalid argument":  func() error { return os.Truncate(file, 0) },
+			"Permission denied": func() error { return os.Chmod(file, 0) },
+			"the disk lost it":  func() error { return os.Remove(file) },
+			"or it moves now": func() error {
+				return os.WriteFile(file, []byte(strings.Repeat("0", len(change))+"\n"), 0o600)
+			},
+		} {
+			asksHarmed(t, file, told, asks, harms)
+		}
+	}
+}
+
+// TestANameCutAsItBeganIsMissing is a power cut between the log of a new name and the name, which
+// Git writes in that order: it leaves the log and the lock. The first change that is given, and
+// the note of each arrival, are such names. Beside them one that does not read, and one that the
+// disk lost, whose log tells of more than one change: that one stays lost.
+func TestANameCutAsItBeganIsMissing(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	change := sign(t, kept, "one")
+	device.Git("update-ref", history.Met+"bed", change)
+	device.Git("update-ref", "-d", history.Shared)
+	began := strings.Repeat("0", len(change)) + " " + change + " desk <desk> 1798800000 +0100\n"
+	place := filepath.Join(device.State, "history")
+	err := errors.Join(
+		cutsAt(place, history.Shared, began), cutsAt(place, arriving, began),
+		cutsAt(place, "refs/heads/folder", ""), cutsAt(place, history.Aside, began+began),
+		cutsAt(place, history.Met+"bed", ""),
+		os.Truncate(filepath.Join(place, history.Met+"bed"), 0),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = kept.Tips(t.Context()); err == nil {
+		t.Fatal("before the locks go, the name that began is taken for none")
+	}
+	if err = kept.Unlock(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if now := tips(t, kept); now.Shared != "" {
+		t.Fatalf("the name that began holds %q", now.Shared)
+	}
+	comes, err := kept.Arriving(t.Context())
+	if comes != nil || err != nil {
+		t.Fatalf("an arrival that began is %v: %v", comes, err)
+	}
+	if _, _, err = kept.Kept(t.Context()); err == nil {
+		t.Fatal("what was kept aside, and is lost, is taken for none")
+	}
+	device.Git("reflog", "exists", "refs/heads/folder")
+}
+
+// TestANameWithNoRoomToBeginIsMissing is a disk that was full as an arrival began: Git takes its
+// lock away, and leaves the log that it could not write.
+func TestANameWithNoRoomToBeginIsMissing(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	log := filepath.Join(device.State, "history", "logs", arriving)
+	if err := os.WriteFile(log, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if comes, err := kept.Arriving(t.Context()); comes != nil || err != nil {
+		t.Fatalf("an arrival that had no room is %v: %v", comes, err)
+	}
+	if err := os.WriteFile(log, []byte("a change\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := kept.Arriving(t.Context()); err == nil {
+		t.Fatal("an arrival that the disk lost is taken for none")
+	}
+}
+
+// TestTheLocksGoAfterTheLogs is a second cut, or an error, while the locks go: what is left of
+// them must still say which name began.
+func TestTheLocksGoAfterTheLogs(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	change := sign(t, kept, "one")
+	stuck := filepath.Join(device.State, "stuck")
+	err := errors.Join(
+		os.Mkdir(stuck, 0o700), os.WriteFile(filepath.Join(stuck, "a.lock"), nil, 0o600),
+		os.Chmod(stuck, 0o500),
+		cutsAt(filepath.Join(device.State, "history"), arriving, change+"\n"),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if kept.Unlock(t.Context()) == nil {
+		t.Fatal("a lock that stays is no error")
+	}
+	if err = os.Chmod(stuck, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if comes, failed := kept.Arriving(t.Context()); comes != nil || failed != nil {
+		t.Fatalf("after a cut in the middle an arrival is %v: %v", comes, failed)
+	}
+}
+
+// TestASearchOfAFileThatIsGoneIsNoAnswer is an object that the disk lost: what nobody can read
+// may be a private key.
+func TestASearchOfAFileThatIsGoneIsNoAnswer(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	sign(t, kept, "one")
+	device.Write(host, "a key\n")
+	device.Git("commit", "--quiet", "--all", "--message", "by hand")
+	object := device.Git("rev-parse", "HEAD:"+host)
+	err := os.Remove(filepath.Join(device.State, "history", "objects", object[:2], object[2:]))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if found, failed := kept.Holds(t.Context(), tips(t, kept), "^a key"); failed == nil {
+		t.Fatalf("a file that is gone is no key: it finds %v", found)
+	}
+}
+
 // TestGitTellsTheOwnerTheTruth is what git status and git restore read after a change.
 func TestGitTellsTheOwnerTheTruth(t *testing.T) {
 	t.Parallel()
@@ -513,6 +723,96 @@ func TestGivesAStateAgain(t *testing.T) {
 	}
 }
 
+// TestTheStateBeforeADay is the last that this machine shared before it, and none after an entry by
+// which its clock went back.
+func TestTheStateBeforeADay(t *testing.T) {
+	t.Parallel()
+
+	device, kept := begin(t)
+	changes := make([]string, 0, 4)
+	for _, word := range []string{"one", "two", "three", "four"} {
+		device.Write(person, word+"\n")
+		device.Git("add", "--force", "--all")
+		device.Git(
+			"-c",
+			"user.name=a",
+			"-c",
+			"user.email=a",
+			"commit",
+			"--quiet",
+			"--message",
+			word,
+		)
+		device.Git("update-ref", history.Shared, "HEAD")
+		changes = append(changes, device.Git("rev-parse", "HEAD"))
+	}
+	log := filepath.Join(device.State, "history", "logs", history.Shared)
+	content, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, story := range []struct {
+		stamps, before string
+		isWrong        bool
+	}{
+		{stamps: "1000 1500 4000 5000", before: changes[1]},
+		{stamps: "1000 1000 1999 2000", before: changes[2]},
+		{stamps: "2000 2000 3000 4000"},
+		{stamps: "1000 3000 0500 4000", before: changes[0]},
+		{stamps: "1000 0500 1100 4000", before: changes[0], isWrong: true},
+		{stamps: "9000 1000 1500 5000"},
+	} {
+		lines := slices.Collect(strings.Lines(string(content)))
+		for number, stamp := range strings.Fields(story.stamps) {
+			lines[number] = regexp.MustCompile(`> \d+ `).
+				ReplaceAllString(lines[number], "> "+stamp+" ")
+		}
+		trial.Fill(
+			t,
+			filepath.Dir(log),
+			map[string]string{filepath.Base(log): strings.Join(lines, "")},
+		)
+		found, isWrong, atErr := kept.At(t.Context(), time.Unix(2000, 0))
+		if atErr != nil || found != story.before || isWrong != story.isWrong {
+			t.Errorf("by %s it is %q, %v: %v", story.stamps, found, isWrong, atErr)
+		}
+	}
+}
+
+// asksHarmed asks once the file of a name is harmed, which must fail, and again once it is mended.
+func asksHarmed(
+	t *testing.T, file, told string, asks func(ctx context.Context) error, harms func() error,
+) {
+	t.Helper()
+
+	held, err := os.ReadFile(file)
+	if err = errors.Join(err, harms()); err != nil {
+		t.Fatal(err)
+	}
+	if err = asks(t.Context()); err == nil || !strings.Contains(err.Error(), told) {
+		t.Errorf("%s does not read, and the answer is not %q: %v", file, told, err)
+	}
+	if err = os.Chmod(file, 0o600); errors.Is(err, fs.ErrNotExist) {
+		err = nil
+	}
+	if err = errors.Join(err, os.WriteFile(file, held, 0o600)); err != nil {
+		t.Fatal(err)
+	}
+	if err = asks(t.Context()); err != nil {
+		t.Errorf("%s reads again, and the answer is %v", file, err)
+	}
+}
+
+// cutsAt is what a power cut leaves of a name: its lock, and its log when there was none.
+func cutsAt(place, name, told string) error {
+	err := os.WriteFile(filepath.Join(place, name+".lock"), nil, 0o600)
+	if told == "" {
+		return err
+	}
+
+	return errors.Join(err, os.WriteFile(filepath.Join(place, "logs", name), []byte(told), 0o600))
+}
+
 func begin(t *testing.T) (*trial.Device, *history.History) {
 	t.Helper()
 
@@ -525,6 +825,8 @@ func begin(t *testing.T) (*trial.Device, *history.History) {
 
 	return device, kept
 }
+
+func failure[Any any](_ Any, err error) error { return err }
 
 func here(t *testing.T, kept *history.History) string {
 	t.Helper()

@@ -15,7 +15,11 @@ let
 
   sizes = lib.genAttrs [ "a" "b" ] (_: 6144);
 
-  beside = ''create_machine("${lib.getExe config.nodes.monados.system.build.vm}", name="beside")'';
+  another = import ./another.nix { pkgs = hostPkgs; };
+
+  besideAnother = "-drive if=none,id=another,format=raw,snapshot=on,file=${another} -device virtio-blk-pci,drive=another";
+
+  beside = ''create_machine("QEMU_OPTS='${besideAnother}' ${lib.getExe config.nodes.monados.system.build.vm}", name="beside")'';
 
   byBios = lib.getExe config.nodes.monados.specialisation.bios.configuration.system.build.vm;
 

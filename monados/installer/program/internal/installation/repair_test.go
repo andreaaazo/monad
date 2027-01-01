@@ -163,6 +163,26 @@ func TestRepairLetsNoVersionStartThatLetsALostKeyIn(t *testing.T) {
 	}
 }
 
+func TestRepairCountsADeviceOfTheFolderAsNoLostKey(t *testing.T) {
+	t.Parallel()
+
+	for name, trial := range devices() {
+		server := losing(t, func(server *owned) {
+			server.holdsKeys(oldOne, trial.held)
+			server.decide(t, func(decided *plan) { decided.Signers = trial.signers })
+			server.unplug()
+		})
+		if server.failure != nil {
+			t.Fatal(server.failure)
+		}
+		server.checkSaid(t, trial.said)
+		if server.ranOne(enterMenu) != trial.retires ||
+			server.ranOne(writeKeyRun+"of=") != trial.retires {
+			t.Errorf("%s, and Repair() ran %q", name, server.fake.ran)
+		}
+	}
+}
+
 func TestTheKeysOfAVersionAreReadByItsShell(t *testing.T) {
 	t.Parallel()
 
@@ -259,11 +279,10 @@ func TestRepairStopsBeforeItWrites(t *testing.T) {
 func TestRepairTakesTheFilesThatTheISOLacksFromTheLastVersion(t *testing.T) {
 	t.Parallel()
 
-	const ofTheVersion, ofTheInstallation = partOfTrial + "hosts/trial/key.pub",
-		"/persist/monad/hosts/trial/key.pub"
+	const ofTheVersion, ofTheInstallation = partOfTrial + hostKey, "/persist/monad/" + hostKey
 	for key, change := range map[string]func(t *testing.T, server *owned){
-		"from the last version": lacking(),
-		"from the installation": lacking(ofTheVersion),
+		"from the installation": lacking(),
+		"from the last version": lacking(ofTheInstallation),
 		"":                      lacking(ofTheVersion, ofTheInstallation),
 	} {
 		server := mending(t, func(server *owned) {
@@ -296,6 +315,38 @@ func TestRepairTakesTheFilesThatTheISOLacksFromTheLastVersion(t *testing.T) {
 		server.checkSaid(
 			t, []string{"\nThis ISO has no files of trial: those of its last version are used."},
 		)
+		server.checkKey(t, "the ISO has no host", key)
+	}
+}
+
+func TestRepairTakesTheKeyOfTheInstallationBeforeTheOneOfTheISO(t *testing.T) {
+	t.Parallel()
+
+	const installed, ofTheVersion = "/persist/monad/" + hostKey, "from the last version"
+	for name, trial := range map[string]struct {
+		change func(t *testing.T, server *owned)
+		want   string
+	}{
+		"the ISO has another":  {iso(hostKey), "from the installation"},
+		"the ISO lacks it":     {func(*testing.T, *owned) {}, "from the installation"},
+		"no version reads":     {lackingHere(oldOne), "from the installation"},
+		"an install forgot it": {forgetting, "from the installation"},
+		"neither has it":       {lackingHere(installed), ""},
+		"only the ISO has it": {func(t *testing.T, server *owned) {
+			t.Helper()
+			iso(hostKey)(t, server)
+			lackingHere(installed)(t, server)
+		}, "from the ISO"},
+	} {
+		server := mending(t, func(server *owned) { trial.change(t, server) })
+		if server.failure != nil {
+			t.Fatalf("%s, and Repair() = %v", name, server.failure)
+		}
+		if host := read(t, server.paths.Working+"/hosts/trial/host.nix"); host == ofTheVersion {
+			t.Errorf("%s, and Repair() takes the host of the disks", name)
+		}
+		server.checkSaid(t, []string{"\nThe files of trial are those of this ISO."})
+		server.checkKey(t, name, trial.want)
 	}
 }
 
@@ -416,6 +467,15 @@ func TestRepairClosesTheServerAtEachFault(t *testing.T) {
 
 func keyOf(letter string) string { return "ssh-ed25519 " + strings.Repeat(letter, 43) }
 
+func linesOf(options string, letters ...string) string {
+	lines := make([]string, 0, len(letters))
+	for _, letter := range letters {
+		lines = append(lines, options+keyOf(letter)+"\n")
+	}
+
+	return strings.Join(lines, "")
+}
+
 func shownOf(letter string) string { return "  SHA256:" + strings.Repeat(letter, 43) }
 
 func (machine *owned) hasPassword() bool {
@@ -425,15 +485,15 @@ func (machine *owned) hasPassword() bool {
 }
 
 func (machine *owned) lets(version string, letters ...string) {
-	keys := make([]string, 0, len(letters))
-	for _, letter := range letters {
-		keys = append(keys, keyOf(letter)+"\n")
-	}
+	machine.holdsKeys(version, linesOf("", letters...))
+}
+
+func (machine *owned) holdsKeys(version, keys string) {
 	delete(machine.fake.answers, "chroot")
 	for _, each := range []string{oldOne, otherOne, thirdOne, triedOne} {
 		machine.fake.answers["chroot "+machine.paths.Target+" "+each] = keyOf("K") + "\n"
 	}
-	machine.fake.answers["chroot "+machine.paths.Target+" "+version] = strings.Join(keys, "")
+	machine.fake.answers["chroot "+machine.paths.Target+" "+version] = keys
 }
 
 func (machine *owned) decide(t *testing.T, change func(decided *plan)) {
@@ -523,6 +583,54 @@ func losses() map[string]loss {
 	}
 }
 
+type carrying struct {
+	signers []string
+	held    string
+	said    []string
+	retires bool
+}
+
+func devices() map[string]carrying {
+	const (
+		reaches = ", a device of your folder: it reaches the sealed copies here, and nothing else\n"
+		leaving = "Keys that enter no more:\n"
+		menu    = "\nThe versions from before still let them in"
+	)
+	device := []string{keyOf("D")}
+
+	return map[string]carrying{
+		"nothing changed": {
+			device, linesOf("", "K") + linesOf("restrict ", "D", "K"),
+			[]string{shownOf("D") + reaches + leaving + noneText + "Type repair"},
+			false,
+		},
+		"a device is out of the folder": {
+			nil, linesOf("", "K") + linesOf("restrict ", "D", "K"),
+			[]string{"\n" + leaving + shownOf("D") + menu},
+			true,
+		},
+		"a key is lost, and a device stays": {
+			device, linesOf("", "K", "L") + linesOf("restrict ", "D", "K", "L"),
+			[]string{shownOf("D") + reaches + leaving + shownOf("L") + menu},
+			true,
+		},
+		"a device has a key of the person": {
+			[]string{keyOf("K")},
+			linesOf("", "K") + linesOf("restrict ", "K"),
+			[]string{
+				shownOf("K") + ", desk\n",
+				shownOf("K") + reaches + leaving + noneText + "Type repair",
+			},
+			false,
+		},
+		"a device has no more the key of the person": {
+			device, linesOf("", "D", "K") + linesOf("restrict ", "D", "K"),
+			[]string{shownOf("D") + reaches + leaving + shownOf("D") + menu},
+			true,
+		},
+	}
+}
+
 func linkVersions(t *testing.T, roots string) {
 	t.Helper()
 
@@ -534,6 +642,50 @@ func linkVersions(t *testing.T, roots string) {
 	if linkErr != nil {
 		t.Fatal(linkErr)
 	}
+}
+
+func (machine *owned) checkKey(t *testing.T, name, want string) {
+	t.Helper()
+
+	got := ""
+	if slices.Contains(filesIn(t, machine.paths.Working+"/hosts/trial"), keyFile) {
+		got = read(t, machine.paths.Working+"/"+hostKey)
+	}
+	isTold := slices.Contains(machine.human.said, `
+Neither this ISO nor /persist/monad of the server has hosts/trial/key.pub: the new version opens no
+secret, until your folder has that file and you update the server.`)
+	if got != want || isTold != (want == "") {
+		t.Errorf("%s: Repair() has the key %q, want %q, and said %q", name, got, want,
+			machine.human.said)
+	}
+}
+
+func iso(name string) func(t *testing.T, server *owned) {
+	return func(t *testing.T, server *owned) {
+		t.Helper()
+		write(t, carried(server.paths)+"/"+name, "from the ISO")
+	}
+}
+
+func lackingHere(place string) func(t *testing.T, server *owned) {
+	return func(t *testing.T, server *owned) {
+		t.Helper()
+		drop(t, server.paths.Target+place)
+	}
+}
+
+// forgetting is an installation that stops at its first question, before the erase.
+func forgetting(t *testing.T, server *owned) {
+	t.Helper()
+
+	iso(hostKey)(t, server)
+	human := &person{word: "no"}
+	stopped := installer(server.fake, human, server.paths).Install(t.Context(), "trial")
+	_, statErr := os.Stat(server.paths.Working + "/" + hostKey)
+	if stopped == nil || !errors.Is(statErr, fs.ErrNotExist) || server.ranOne("/format") {
+		t.Fatalf("Install() = %v, and the key of the ISO: %v", stopped, statErr)
+	}
+	server.fake.ran = nil
 }
 
 func lacking(places ...string) func(t *testing.T, server *owned) {

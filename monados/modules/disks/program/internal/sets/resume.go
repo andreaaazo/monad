@@ -6,6 +6,7 @@
 package sets
 
 import (
+	"cmp"
 	"context"
 	"encoding/hex"
 	"encoding/json"
@@ -22,6 +23,7 @@ import (
 
 const (
 	nobody = "/dev/disk/by-id/none"
+	random = "proc/sys/kernel/random/uuid"
 	uevent = "uevent"
 	typing = "sudo monad-disks replace %s %s"
 
@@ -32,6 +34,8 @@ const (
 	going = "the replace that gives %s its place has not ended: each start goes on with it by " +
 		"itself, and sudo journalctl --unit=%s says how it goes. If none runs, " + typing +
 		" goes on with it now"
+	unformatted = "the replace that gives %s its place stopped before the disk was formatted, " +
+		"and no start goes on with it: " + typing + " does"
 	noRoomAlone = "%w: %w: " + typing + " mounts it, and says how to make room"
 	ofReplace   = ": it enters with its replace, as system says"
 	silentPeer  = " gave no answer at the last start"
@@ -45,14 +49,15 @@ var (
 
 // takeover is what a replace writes down of itself, from before a set takes the new disk until it
 // ends well: the disk that it replaces, the new one, and the PARTUUID of its start partition, which
-// each format draws again. Failed says when a start stopped on a failure: no start goes on with it.
-// Beside names the disks that each array used as the new one entered it, by the UUID that mdadm
-// draws at each add. It is void when it is of no disk that is here: one that is gone, not declared,
-// or formatted since.
+// each replace draws: as Drawn until the disk is formatted, then as Start. Failed says when a
+// start stopped on a failure: no start goes on with it. Beside names the disks that each array used
+// as the new one entered it, by the UUID that mdadm draws at each add. It is void when it is of no
+// disk that is here: one that is gone, not declared, or formatted since.
 type takeover struct {
 	Failed time.Time `json:"failed,omitzero"`
 	void   error
 	Beside map[string][]string `json:"beside,omitempty"`
+	Drawn  string              `json:"drawn,omitempty"`
 	New    string              `json:"new"`
 	Old    string              `json:"old"`
 	Start  string              `json:"start"`
@@ -123,13 +128,34 @@ func (host *Host) reopens(
 	return machine.failure
 }
 
-// notes writes the replace down, once the disk is formatted and before a set takes it.
+// begins writes the replace down just before the table of its disk, by the PARTUUID that its start
+// partition will have: a table that was cut keeps the one it had.
+func (run *renewal) begins(ctx context.Context) error {
+	if run.layout.Resume.Result == "" {
+		return nil
+	}
+	if run.held.drawn == "" {
+		drawn, drawErr := fs.ReadFile(run.Files, random)
+		if drawErr != nil {
+			return fmt.Errorf("draw the name of the start partition: %w", drawErr)
+		}
+		run.held.drawn = strings.TrimSpace(string(drawn))
+	}
+
+	return run.keep(ctx, run.layout.Resume, &takeover{
+		Failed: time.Time{}, void: nil, Beside: nil, Drawn: run.held.drawn, New: run.held.Device,
+		Old: run.dead, Start: "",
+	})
+}
+
+// notes writes the replace down once the disk is formatted, before a set takes it.
 func (run *renewal) notes(ctx context.Context) error {
 	if run.layout.Resume.Result == "" {
 		return nil
 	}
 	machine := look(run.Files, run.Namer)
-	kept, start := machine.takeover(run.layout), machine.startOf(run.held)
+	kept := machine.takeover(run.layout)
+	start := cmp.Or(run.held.drawn, machine.startOf(run.held))
 	if machine.failure != nil {
 		return machine.failure
 	}
@@ -137,8 +163,8 @@ func (run *renewal) notes(ctx context.Context) error {
 		return errUnnamed
 	}
 	want := &takeover{
-		Failed: time.Time{}, void: nil, Beside: make(map[string][]string), New: run.held.Device,
-		Old: run.dead, Start: start,
+		Failed: time.Time{}, void: nil, Beside: make(map[string][]string), Drawn: "",
+		New: run.held.Device, Old: run.dead, Start: start,
 	}
 	if kept.goes() && kept.New == want.New {
 		maps.Copy(want.Beside, kept.Beside)
@@ -313,9 +339,14 @@ func (run *returning) asksBack(ctx context.Context, held *part) error {
 	return startErr
 }
 
-// goes says that a replace did not end, and that its disk is here as it had left it.
+// goes says that a replace did not end, and that its disk is here as it had left it, formatted.
 func (kept *takeover) goes() bool {
-	return kept != nil && kept.void == nil
+	return kept != nil && kept.void == nil && !kept.halfway()
+}
+
+// halfway says that a replace stopped once its disk had its table, before the end of its format.
+func (kept *takeover) halfway() bool {
+	return kept.Start == "" && kept.Drawn != ""
 }
 
 // startOf gives the PARTUUID of the start partition of a disk.
@@ -332,7 +363,7 @@ func (machine *server) startOf(held *disk) string {
 
 // replacing gives the disk that a replace which did not end brings in.
 func (machine *server) replacing(layout *Layout) string {
-	if kept := machine.takeover(layout); kept.goes() {
+	if kept := machine.takeover(layout); kept != nil && kept.void == nil {
 		return kept.New
 	}
 
@@ -359,6 +390,9 @@ func (machine *server) resumes(layout *Layout) []string {
 	if kept.void != nil {
 		return []string{fmt.Sprintf(forgotten, kept.void, layout.Resume.Result)}
 	}
+	if kept.halfway() {
+		return []string{fmt.Sprintf(unformatted, kept.New, kept.Old, kept.New)}
+	}
 	line := going
 	if !kept.Failed.IsZero() {
 		line = fallen
@@ -376,7 +410,9 @@ func (machine *server) takeover(layout *Layout) *takeover {
 	if !machine.found(readErr) {
 		return nil
 	}
-	kept := &takeover{Failed: time.Time{}, void: nil, Beside: nil, New: "", Old: "", Start: ""}
+	kept := &takeover{
+		Failed: time.Time{}, void: nil, Beside: nil, Drawn: "", New: "", Old: "", Start: "",
+	}
 	if json.Unmarshal(said, kept) != nil {
 		kept.void = errGarbled
 
@@ -386,9 +422,10 @@ func (machine *server) takeover(layout *Layout) *takeover {
 		kept.Beside = make(map[string][]string)
 	}
 	held, _, unfit := machine.owner(layout, kept.New)
+	name := cmp.Or(kept.Start, kept.Drawn)
 	if unfit != nil {
 		kept.void = unfit
-	} else if kept.Start == "" || machine.startOf(held) != kept.Start {
+	} else if name == "" || machine.startOf(held) != name {
 		kept.void = refuse("%s was formatted since", kept.New)
 	}
 
