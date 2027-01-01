@@ -40,6 +40,11 @@ in
         ];
         fastStack = lib.mkForce "md";
       };
+      larger.configuration.boot.initrd.systemd.contents."/larger".source =
+        pkgs.runCommand "larger" { nativeBuildInputs = [ pkgs.openssl ]; }
+          ''
+            head --bytes=8M /dev/zero | openssl enc -aes-256-ctr -pass pass:larger -nosalt -pbkdf2 >"$out"
+          '';
       third.configuration = {
         boot.loader.grub.enable = false;
         monad.boot.enable = lib.mkForce false;
