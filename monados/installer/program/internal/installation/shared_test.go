@@ -159,6 +159,15 @@ func TestEveryRoleCountsThePartsOfASetThatAreNotHere(t *testing.T) {
 	}
 }
 
+func TestInstallSaysBothWhatIsMissingAndWhatIsLocked(t *testing.T) {
+	t.Parallel()
+
+	install(t, holds(ofTheSet), beside(t, behindLUKS, ""), func(tried *attempt) {
+		tried.partsOf("/dev/nvme0n1", 2)
+	}).checkMissing(t, "workstation", notHere+"  btrfs \"FAMILY\": 1 of its 2 parts is missing\n"+
+		stopHere+lockedAway+"  Twin, ")
+}
+
 func TestInstallNamesTheMissingDisksThatTheSetNames(t *testing.T) {
 	t.Parallel()
 
@@ -166,12 +175,13 @@ func TestInstallNamesTheMissingDisksThatTheSetNames(t *testing.T) {
 		tried.fake.answers[groupsAsked] = `{"report": [{"pv": [{"pv_name": "/dev/nvme0n1",
 			"vg_uuid": "G1", "vg_name": "things", "pv_in_use": "used"}]}]}`
 		tried.fake.answers[groupAsked+"G1"] = `{"report": [{"pv": [
-			{"pv_name": "/dev/nvme0n1", "pv_uuid": "V1", "pv_count": "3", "pv_device_id": "S0"},
+			{"pv_name": "/dev/nvme0n1", "pv_uuid": "V1", "pv_count": "4", "pv_device_id": "S0"},
+			{"pv_name": "[unknown]", "pv_missing": "missing", "pv_device_id": ""},
 			{"pv_name": "[unknown]", "pv_missing": "missing", "pv_device_id": "S1"},
 			{"pv_name": "[unknown]", "pv_missing": "missing", "pv_device_id": "S2"}
 		]}]}`
 	}).checkMissing(t, "workstation", notHere+
-		"  LVM \"things\": 2 of its 3 parts are missing, S1, S2\n"+stopHere)
+		"  LVM \"things\": 3 of its 4 parts are missing, S1, S2\n"+stopHere)
 }
 
 func TestInstallCountsAmongThePartsThoseOfEveryDiskToErase(t *testing.T) {

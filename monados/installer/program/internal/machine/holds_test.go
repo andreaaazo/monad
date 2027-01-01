@@ -94,7 +94,7 @@ func TestReadTakesAVolumeOfNoGroupForASetOnlyInUse(t *testing.T) {
 	t.Parallel()
 
 	const volumes = `{"report": [{"pv": [{"pv_name": "/dev/sda", "vg_uuid": ""},
-		{"pv_name": "/dev/sdb", "vg_uuid": "", "pv_in_use": "used"}]}]}`
+		{"pv_name": "/dev/sdb", "vg_uuid": "", "vg_name": "[unknown]", "pv_in_use": "used"}]}]}`
 	disks := holding(
 		t, volumes, `"path": "/dev/sda", "fstype": "LVM2_member"`,
 		`"path": "/dev/sdb", "fstype": "LVM2_member"`,

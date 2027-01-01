@@ -68,7 +68,11 @@ func groupsOf(
 	}
 
 	for position := range told {
-		groups[path.Base(told[position].Name)] = told[position]
+		listed := told[position]
+		if listed.Group == "" {
+			listed.Title = ""
+		}
+		groups[path.Base(listed.Name)] = listed
 	}
 
 	return groups, nil

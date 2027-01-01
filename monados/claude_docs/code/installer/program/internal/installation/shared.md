@@ -44,6 +44,9 @@ nothing.
 - `cloud-server` brings btrfs-progs and mdadm to a cloud server: nothing more goes into its memory, since the script of
   the format has both already (measured on the closure of `lando`).
 
+- Tried on true sets in a virtual machine, one disk of each taken off before the start: each said the right count, and LVM
+  the serial number of the disk that was off. `pvs` ends with 0 there, so an absent disk stops nothing.
+
 ## Open points
 
 - Locked files hide a set whose other disks are all unplugged too.

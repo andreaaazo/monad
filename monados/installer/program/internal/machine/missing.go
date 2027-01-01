@@ -218,11 +218,7 @@ func fieldsOf(printed, separator string) map[string]string {
 func membersOn(disks []Disk) []Member {
 	var members []Member
 	for _, disk := range disks {
-		for _, member := range disk.Members {
-			if !slices.Contains(members, member) {
-				members = append(members, member)
-			}
-		}
+		members = append(members, disk.Members...)
 	}
 
 	return members
