@@ -884,7 +884,9 @@ key still enters, a lost PC wants only [a new start](#start-again-on-a-new-pc).
    repair, start from the stick of the ISO, and run
    `installer repair <name of the host>`, with the recovery passphrase at hand. Before it writes, it
    lists which keys enter and which no more. A folder taken back from an old copy may still hold a key that you
-   had taken out: if one of those that enter is not yours any more, stop, and begin again from step 1.
+   had taken out: if one of those that enter is not yours any more, stop, and begin again from step 1. A device of your
+   folder is one of `devices/`: if a PC there is not yours any more, stop too, and take it out first, by step 6 of
+   [a new start](#start-again-on-a-new-pc).
 4. Turn Secure Boot on again, and restart. If the new key has a name of its own, write it in `~/.ssh/config`,
    in place of the lost one. Then [copy your folder](#copy-your-folder-to-a-stick) again.
 
@@ -941,8 +943,9 @@ that its console shows. If it shows not even a menu, do
 
 4. Mend it. It asks for the passphrase of the disk and for a new password, and lists which keys enter
    and which no more. If one of those that enter is not yours any more, as after an old copy of your folder, stop, and
-   begin again from step 1. When the static addresses of the server, or what it asks DHCP and the routers for,
-   are not what `cloud reach` found, it asks which to leave. It writes only after you type `repair`:
+   begin again from step 1. A device of your folder is one of `devices/`: if a PC there is not yours any more, stop too,
+   and take it out first, by step 6 of [a new start](#start-again-on-a-new-pc). When the static
+   addresses of the server, or what it asks DHCP and the routers for, are not what `cloud reach` found, it asks which to leave. It writes only after you type `repair`:
 
    ```bash
    cloud mend <host> <address>

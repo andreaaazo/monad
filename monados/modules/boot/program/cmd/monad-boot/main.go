@@ -86,17 +86,20 @@ use cannot be read, a warning says so, and nothing is refused for them.
 
 retire lets only the last version written start from now on: once each disk here holds it, the
 ones before it leave the disks, and leave one that is out when it comes back. It is for a lost
-key, which every version from before still lets in: first write one that does not. No way back:
-nh os rollback fails too, once their generations are gone.
+key, which every version from before still lets in: first write one that does not. It is refused
+while an update is open, after one that did not stay once restarted, and while a version older
+than the last one written runs; else it names the one it keeps, which runs: look that it is the
+one without the key. No way back: nh os rollback fails too, once their generations are gone.
 
 before keeps which units fail, for confirm. Each switch runs it first. While a version is on
 trial it keeps nothing.
 
 stays says whether the version that runs is one of the first two, which the server never
 leaves alone, and no other waits for a restart: if not, it names the next command to type. It
-also names a version that did not stay after its restart, until another one is written. Who
-enters the server reads the same. status, for a person, says it of <version>, or of the one
-that runs, exits 0, and says too when nothing is left to type.
+also names a version that did not stay after its restart, until another one is written, and the
+last one written, which the next restart starts, when an older one runs. Who enters the server
+reads the same. status, for a person, says it of <version>, or of the one that runs, exits 0,
+and says too when nothing is left to type.
 
 restarts is for the unit monad-boot-restarts: a panic of a system that runs restarts the server,
 three times in a row at most. It counts the starts that ended with no shutdown, by a power cut
@@ -141,7 +144,7 @@ func (server server) acts(words []string) (text string, code int) {
 	case slices.Equal(words, []string{"before"}):
 		return answer(server.before())
 	case slices.Equal(words, []string{"retire"}):
-		return answer(server.write("--retire"))
+		return server.retire()
 	case slices.Equal(words, []string{"restarts"}):
 		return answer(server.restarts())
 	case len(words) == confirmWords && words[0] == "confirm":
