@@ -95,11 +95,15 @@ def name_of(recipe: str) -> str:
 
 class Cached(unittest.TestCase):
     def setUp(self) -> None:
-        self.nix = (str(shutil.which("nix")), *FLAGS)
-        self.store = str(shutil.which("nix-store"))
+        nix = shutil.which("nix")
+        if nix is None:
+            self.fail("nix is not in the PATH of this test")
+        self.nix = (nix, *FLAGS)
 
     def recipes(self, *roots: str) -> set[str]:
-        needed = run(self.store, "--query", "--requisites", *roots).split()
+        needed = run(
+            *self.nix, "path-info", "--derivation", "--recursive", *roots
+        ).split()
         return {path for path in needed if path.endswith(".drv")}
 
     def evaluate(self, function: str) -> str:
