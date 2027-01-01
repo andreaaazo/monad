@@ -14,42 +14,12 @@ readonly LARGEST_HEAP=3G
 readonly LARGEST_TEST=2G
 readonly AGAIN_FOR=300
 readonly LARGEST_PIECE=10
+readonly BUDGET=600
 
+readonly BUILDS_EXPR='builds: with builtins; concatStringsSep "\n" (map (build: build.name + ": " + build.fault) builds)'
+readonly NAMES_EXPR='builds: with builtins; concatStringsSep "\n" (map (build: build.name + ": it does not build, and its fault is not known") builds)'
 readonly GROUPS_EXPR='tests: with builtins; concatStringsSep "\n" (attrNames tests)'
 readonly TESTS_EXPR='tests: with builtins; concatStringsSep "\n" (concatLists (map (group: map (test: group + "." + test) (attrNames (getAttr group tests))) (attrNames tests)))'
-
-readonly -a BUILDS=(
-  'test-monad-disks: it does not build, or its tests failed'
-  'test-seal: a cut of the signing of the boot leaves no signed set that starts'
-  'test-installer: it does not build, or its tests failed'
-  'test-monad-guard: it does not build, or its tests failed'
-  'test-monad-folder: it does not build, or its tests failed'
-  'cloud: it does not build'
-  'test-cloud-server: a run on a cloud server does not wait for one that still writes there, or waits for none'
-  'test-installer-shapes: a layout that the installer works out is refused, or its disks are cut otherwise'
-  'test-disks-greeting: who enters a server reads that its disks are well when they are not, or waits for a state that hangs'
-  'test-folder-scripts: the key that opens the folder is read by others or changes, or a server gives its files by an address that no other machine reaches'
-  'test-login-greetings: who enters a server reads nothing when a greeting dies, or waits for one that does not end'
-  'test-health-greeting: who enters a server does not read which service failed, that its clock is wrong or that a disk is nearly full, or waits for one that hangs'
-  'test-installer-answers: the test of the ISO does not answer what its installer asks, or the ISO is past its limit'
-  'test-installer-letters: the passphrase of a cloud server has a letter that moves with the layout of the keyboard'
-  'test-installer-memory: the system that installs a cloud server does not build, is too large for one of 2 GB, or needs the libraries of Nix'
-  'test-installer-repository: the ISO carries a repository of any size, or refuses one within its limit'
-  'test-installer-steps: the steps of a server do not read how its processor rests and works'
-  'test-disk-readable: a disk that does not read passes for a blank one'
-  'test-ssh-key: a switch is let through with no key of the machine, or refused with one'
-  'test-secrets-key: the check of the key of the secrets takes one key for another'
-  'test-disks-arrays: a start waits for a mute disk, or gives mdadm one with no place, which may come back with old blocks'
-  'test-disks-cards: a server does not start from the disks of a card of this kernel'
-  'test-firmware-drivers: a driver of a cable, a disk or a screen asks for a firmware that a server leaves out'
-  'test-scrub-cancel: the end of a scrub fails, or hides why it was not cancelled'
-  'test-limited: a test in a virtual machine that stands still goes on past its limit, hides its last step, or leaves a machine on'
-  'test-python: a test in a virtual machine is built with a step that calls what does not exist'
-  'test-folder-stick: a terminal says that the copy is whole when it is not, or not when to take the stick out'
-  'test-folder-terminal: a new terminal does not say what waits in the folder, or starts a program for it'
-  'test-sizes: the weight of a host is not that of what it ships'
-  'test-users-password: a switch is let through with no password, or refused with one'
-)
 
 readonly -a OFFLINE=(
   {ALL,HTTP,HTTPS}_PROXY=http://127.0.0.1:9
@@ -80,7 +50,7 @@ readonly -a TOOLS=(
   'util-linux^bin'
 )
 
-half=''
+only=''
 declare -a parts=() began=() took=() failed=()
 declare -A running=()
 
@@ -132,8 +102,30 @@ stop() {
     parts[part]="${parts[part]%%:*}: stopped before its end"
     failed=("${part}" "${failed[@]}")
   done
+  if ((${#took[@]} > 0)); then
+    tell_times
+  fi
   show_failed
   exit "${status}"
+}
+
+tell_times() {
+  local part times longest
+  times=$(for part in "${!took[@]}"; do
+    printf '%d s %s\n' "${took[part]}" "${parts[part]%%:*}"
+  done)
+  times=$(sort --numeric-sort --reverse <<<"${times}")
+
+  local -a ordered=()
+  mapfile -t ordered <<<"${times}"
+  longest=$(printf ', %s' "${ordered[@]:0:3}")
+  longest=${longest#, }
+
+  printf '%s: %d parts in %d s, the longest: %s\n' "${PROGRAM_NAME}" "${#took[@]}" "${SECONDS}" "${longest}"
+  if [[ ${GITHUB_ACTIONS:-} == true ]] && ((SECONDS > BUDGET)); then
+    printf '::warning title=The unit tests near the limit of their job::They took %d s, past their budget of %d: shorten or split the longest, %s\n' \
+      "${SECONDS}" "${BUDGET}" "${longest}"
+  fi
 }
 
 trap cleanup EXIT
@@ -143,7 +135,7 @@ trap 'stop 143' TERM
 
 usage() {
   cat <<EOF
-Usage: ${PROGRAM_NAME} [-h | --help] [nix | programs]
+Usage: ${PROGRAM_NAME} [-h | --help] [builds | nix | python]
 
 Run the unit tests: what the types and the assertions accept and refuse, what
 the slices derive from the data of a host, when the history of a benchmark gets
@@ -170,7 +162,9 @@ It finds every test_*.py of the repository, but those of a folder whose
 tools/maps, of the check of TOML and of what the linters refuse, which their own
 tasks run. It downloads the inputs of the flake first, or stops there, then
 shuts the network to these tests: only the daemon of Nix still brings what is
-pinned by its hash. The tests in Python find in PATH the tools that flake.lock pins,
+pinned by its hash. The builds are those of lib.builds of the flake: one that
+flake-modules adds to builds, with what its red means, runs with no list to
+change here. The tests in Python find in PATH the tools that flake.lock pins,
 with mise and the nix of this machine, and no other program. The Go tests of monados run in the builds, in a random order,
 with the Go that compiles its programs.
 
@@ -179,14 +173,16 @@ ${LARGEST_PIECE}, each a process that holds at most ${LARGEST_HEAP} of memory: m
 no more memory. When a piece fails, each of its tests that did not pass runs
 again alone, once, within ${LARGEST_TEST} and ${AGAIN_FOR} s for all of them, and the log says so:
 none is red for its neighbours, and one that is wrong is red again. The builds
-start first, from the longest, and these pieces last, so that no long part is
+start first, the six longest before the others, and these pieces last, so that no long part is
 left to run alone. The log of a part comes whole when it ends, with its seconds;
 those of the parts that failed come last, then their names, the first to fail at
 the very end. A part that fails stops no other. Stopping this script stops every
 part, and shows the logs of those that had failed or still ran.
 
-CI runs it as two halves, each on a machine of its own: nix, the tests in Nix alone, and
-programs, every other part. With neither it runs both, as a PC does.
+CI runs it in three, each on a machine of its own: builds, nix, the tests in Nix,
+and python. With none of them it runs all three, as a PC does. It ends with the
+three longest parts, stopped too; in GitHub Actions, past ${BUDGET} s, a warning on the page
+of the run names them.
 
 Every test is read as CI reads it: only the files that Git tracks. Run git add
 on a new file first.
@@ -224,10 +220,10 @@ parse_arguments() {
         usage_error "unknown option: ${1}"
         ;;
 
-      nix | programs)
-        [[ -z ${half} ]] \
+      builds | nix | python)
+        [[ -z ${only} ]] \
           || usage_error "unexpected argument: ${1}"
-        half=${1}
+        only=${1}
         shift
         ;;
 
@@ -317,7 +313,7 @@ test_in_nix() {
 
 main() {
   parse_arguments "$@"
-  readonly half
+  readonly only
 
   use_pinned 'nix^out' "path:${MODULE_DIR}"
   local -r pinned_nix=${pinned}
@@ -356,12 +352,12 @@ main() {
   readonly work_dir
   export TMPDIR=${work_dir}
 
-  local -ra list=(
+  local -ra evaluate=(
     "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file
-    "${flake}#lib.tests" --apply
   )
+  local -ra list=("${evaluate[@]}" "${flake}#lib.tests" --apply)
   local listed='' size=${LARGEST_PIECE}
-  if [[ ${half} != programs ]]; then
+  if [[ -z ${only} || ${only} == nix ]]; then
     listed=$("${list[@]}" "${TESTS_EXPR}") || {
       size=1
       listed=$("${list[@]}" "${GROUPS_EXPR}") || listed=''
@@ -369,14 +365,27 @@ main() {
   fi
   readonly listed size
 
-  if [[ ${half} != nix ]]; then
-    local build
-    for build in "${BUILDS[@]}"; do
+  if [[ -z ${only} || ${only} == builds ]]; then
+    local listed_builds build is_whole=true
+    listed_builds=$("${evaluate[@]}" "${flake}#lib.builds" --apply "${BUILDS_EXPR}") || {
+      is_whole=false
+      listed_builds=$("${evaluate[@]}" "${flake}#lib.builds" --apply "${NAMES_EXPR}") || listed_builds=''
+    }
+    readonly listed_builds is_whole
+
+    local -a builds=()
+    [[ -z ${listed_builds} ]] || mapfile -t builds <<<"${listed_builds}"
+    if [[ ${is_whole} != true ]] || ((${#builds[@]} == 0)); then
+      start 'lib.builds: the list of the builds is empty, or one of its faults does not evaluate: nix says above which' false
+    fi
+    for build in "${builds[@]}"; do
       start "${build}" \
         "${pinned_nix}/bin/nix" "${NIX_FLAGS[@]}" build --no-link --no-update-lock-file \
         --print-build-logs "${flake}#${build%%:*}"
     done
+  fi
 
+  if [[ -z ${only} || ${only} == python ]]; then
     local tool tools=${work_dir}/machine
     link_the_machine "${tools}" "${pinned_nix}"
     for tool in "${TOOLS[@]}"; do
@@ -402,7 +411,7 @@ main() {
     done <<<"${tests}"
   fi
 
-  if [[ ${half} != programs ]]; then
+  if [[ -z ${only} || ${only} == nix ]]; then
     local -r red="a unit test in Nix failed; std::bad_alloc in one that ran alone means that it needs over ${LARGEST_TEST} of memory"
     local from
     local -a names=()
@@ -417,6 +426,7 @@ main() {
     collect
   done
 
+  tell_times
   show_failed
   if ((${#failed[@]} > 0)); then
     exit 1
