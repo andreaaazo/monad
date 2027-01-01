@@ -77,8 +77,10 @@ def running(
     )
     switch(machine, server.second, "test")
     machine.succeed(
-        f"systemd-run --uid=nobody flock {ROOTS} sleep infinity",
-        f"until ! flock --nonblock {ROOTS} true; do sleep .1; done",
+        f"systemd-run --setenv=PATH --uid=nobody flock {ROOTS} sleep infinity"
+    )
+    machine.wait_until_fails(f"flock --nonblock {ROOTS} true", timeout=10)
+    machine.succeed(
         WRITES.format(server.second),
         "test $(stat --format=%U%a /run/monad-boot-start/lock) = root600",
     )
