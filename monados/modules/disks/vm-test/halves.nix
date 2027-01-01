@@ -6,10 +6,7 @@
 let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
-  sizes = {
-    a = 6272;
-    b = 6144;
-  };
+  sizes = lib.genAttrs [ "a" "b" ] (_: 6144);
 in
 {
   name = "disks-halves";
