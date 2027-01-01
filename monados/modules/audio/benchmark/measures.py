@@ -108,7 +108,7 @@ def wait_when_busy(machine: BaseMachine) -> float:
     waited_before, turns_before = waited_and_turns(machine)
     time.sleep(BUSY_SECONDS)
     waited, turns = waited_and_turns(machine)
-    machine.succeed("systemctl stop busy")
+    machine.succeed("systemctl is-active busy", "systemctl stop busy")
     return (waited - waited_before) / (turns - turns_before) / 1000
 
 
@@ -210,7 +210,14 @@ def page(measures: Mapping[str, Measure], versions: Mapping[str, str]) -> str:
 
 def lost_effects(results: Mapping[str, Result]) -> list[str]:
     saving, fast = results["saving"], results["fast"]
-    lost = [
+    lost = []
+    if (wait := results["nixos"].busy_wait) < BUSY_MICROSECONDS:
+        lost.append(
+            f"the sound of NixOS waits {wait:g} \N{MICRO SIGN}s for a busy"
+            f" processor, at least {BUSY_MICROSECONDS}: nothing kept it busy,"
+            " or NixOS has our priority now"
+        )
+    lost += [
         f"{name} no longer starts the sound server at the login"
         for name in ("saving", "fast")
         if not results[name].ready
