@@ -32,7 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `hardware.facter.detected.dhcp.enable = false`: facter writes one network per card of
   the report (`40-<name>`), which wins over the general, so `wlan0` would skip
   `Anonymize` and the metric that puts the cable first.
-- In the cloud alone, `clients = "anywhere"` with no `wifi`, a static address:
+- In the cloud alone, `clients = "anywhere"` with no `wifi`, the provider's network:
   `/persist/etc/systemd/network/50-provider.network`, which wins over DHCP's `99-`.
 - Wi-Fi: iwd. `wheel` controls it through D-Bus (`iwctl`), without `sudo` or polkit
   (pinned source, `iwd-dbus.conf`); without a Wi-Fi card the service stays idle. It is off
