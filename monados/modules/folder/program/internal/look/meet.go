@@ -71,9 +71,8 @@ func (look *Look) awaited(ctx context.Context, change *change) ([]string, error)
 	if change.tips.Shared != "" {
 		return nil, nil
 	}
-	files, err := look.History.Files(ctx, change.here)
 
-	return look.others(files), err
+	return look.signers(ctx, change.here)
 }
 
 // meets is the first state of a machine that comes to a history: all of it, with what the
@@ -122,6 +121,29 @@ func (look *Look) others(files []string) []string {
 	}
 
 	return names
+}
+
+// signers is the others but the sticks: one only opens copies, so it never comes, and signs
+// nothing.
+func (look *Look) signers(ctx context.Context, state string) ([]string, error) {
+	files, err := look.History.Files(ctx, state)
+	if err != nil {
+		return nil, err
+	}
+
+	var names []string
+	for _, name := range look.others(files) {
+		file := device.Place(name)
+		content, readErr := look.History.Content(ctx, state, file)
+		if readErr != nil {
+			return nil, readErr
+		}
+		if one, unread := device.Read(file, content); unread != nil || one.Signs != "" {
+			names = append(names, name)
+		}
+	}
+
+	return names, nil
 }
 
 // alone waits for the first visit of one of the names, when there is one: a folder that comes

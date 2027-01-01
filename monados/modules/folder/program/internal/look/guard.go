@@ -120,7 +120,7 @@ func (look *Look) full(ctx context.Context, taking *taking) ([]notice.Notice, er
 	if err != nil || tips.Shared == "" {
 		return nil, err
 	}
-	files, err := look.History.Files(ctx, tips.Shared)
+	signers, err := look.signers(ctx, tips.Shared)
 	if err != nil {
 		return nil, err
 	}
@@ -133,7 +133,7 @@ func (look *Look) full(ctx context.Context, taking *taking) ([]notice.Notice, er
 		return nil, err
 	}
 	count, most, name := signed[rights.Fingerprint(look.Key)], 0, ""
-	for at, one := range look.others(files) {
+	for at, one := range signers {
 		made := signed[keys[at]]
 		count += made
 		if made > most {

@@ -8,8 +8,10 @@ source "${BASH_SOURCE[0]%/*}/frame.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/folder.bash" || exit 69
 source "${BASH_SOURCE[0]%/*}/pinned.bash" || exit 69
 
+began=''
 change=''
 device=''
+devices=()
 draft=''
 edit=''
 exported=''
@@ -17,14 +19,18 @@ filesystem=''
 given=.
 git=''
 key=''
-left_out=(--exclude=./copied)
+left_out=(--exclude=./copied '--exclude=./.monad-folder-*')
+listed=()
+lists=''
 mark=''
 older=()
 opens=''
 others=()
 partition=''
+renewed=''
 replaced=()
 stick=''
+secret=()
 sum=''
 
 cleanup() {
@@ -180,11 +186,39 @@ read_sum() {
   sum=${sum%% *}
 }
 
+list_then() {
+  listed=()
+  [[ -n ${change} ]] || return 0
+
+  local since one signs
+  since=$("${git}" log --max-count=1 --format=%H refs/heads/folder -- "${device}") \
+    || die "${EX_NOINPUT}" "the history of this folder does not say when it met this stick: ${device}"
+  [[ -n ${since} ]] || return 0
+  for one in "${devices[@]}"; do
+    signs=$("${git}" show "${since}:devices/${one##* }.json" 2>/dev/null \
+      | "${jq}" --raw-output '.signs // empty') || continue
+    [[ -z ${signs} ]] || listed+=("# device ${signs} ${one##* }")
+  done
+}
+
+find_renewed() {
+  renewed=''
+
+  local one line
+  for line in "${listed[@]}"; do
+    for one in "${devices[@]}"; do
+      [[ ${one##* } != "${line##* }" || ${one} == "${line}" ]] || renewed+=${renewed:+, }${one##* }
+    done
+  done
+  [[ -z ${renewed} ]] \
+    || renewed="These devices have another key since this stick got the list of them: ${renewed}. When you installed one again, or lost its key, that is why. For any other, stop here: git log -- devices says which machine changed it, and to take that key out delete the file of the device in devices/."
+}
+
 find_known() {
   [[ -e ${device} ]] || return 0
 
   local said
-  said=$("${jq}" --raw-output '.version, .opens, .key' "${device}") \
+  said=$("${jq}" --raw-output '.version, .opens, .key, .lists' "${device}") \
     || die "${EX_DATAERR}" "the file of the stick does not read: ${device}"
 
   local -a fields
@@ -194,10 +228,63 @@ find_known() {
 
   if [[ -e ${key} ]]; then
     read_sum
-    if [[ ${sum} == "${fields[2]}" ]]; then
-      opens=${fields[1]}
+    if [[ ${sum} == "${fields[2]}" && $'\n'${began}$'\n' == *$'\n'"${fields[3]-}"$'\n'* ]]; then
+      list_then
+      find_renewed
+      [[ -n ${renewed} ]] || opens=${fields[1]}
     fi
   fi
+}
+
+find_edit() {
+  [[ -n ${change} ]] || return 0
+
+  local listed
+  listed=$(GIT_INDEX_FILE=${exported}/index "${git}" ls-files --modified --others -- . \
+    ':(exclude,top)copied' ':(exclude,glob)**/.monad-folder-*' ":(exclude,top)${device}") \
+    || die "${EX_NOINPUT}" 'this folder cannot be compared with its copy: git says why above'
+  [[ -n ${listed} ]] || return 0
+
+  local -a files
+  mapfile -t files <<<"${listed}"
+  edit=${files[0]}
+  if ((${#files[@]} > 1)); then
+    edit+=" and $((${#files[@]} - 1)) more"
+  fi
+}
+
+list_devices() {
+  [[ -n ${change} ]] || return 0
+
+  local file signs
+  set +o noglob
+  for file in "${given}"/devices/*.json; do
+    signs=$("${jq}" --raw-output '.signs // empty' "${file}") \
+      || die "${EX_DATAERR}" "the file of a device does not read: ${file##*/}"
+    [[ -n ${signs} ]] || continue
+    file=${file##*/}
+    [[ ${file%.json} =~ ^[A-Za-z0-9._-]+$ && ${signs} =~ ^ssh-ed25519\ [A-Za-z0-9+/]+$ ]] \
+      || die "${EX_DATAERR}" "the file of a device does not read: ${file@Q}"
+    devices+=("# device ${signs} ${file%.json}")
+  done
+  set -o noglob
+
+  began=$("${git}" rev-list --max-parents=0 "${change}")
+  devices+=("# history ${began%%$'\n'*}" "# list ${change}")
+}
+
+read_list() {
+  listed=()
+
+  local line
+  while IFS='' read -r line; do
+    case ${line} in
+      '# device '*) listed+=("${line}") ;;
+      '# history '*) lists=${line#'# history '} ;;
+      '# list '*) ;;
+      *) secret+=("${line}") ;;
+    esac
+  done <<<"${1}"
 }
 
 introduce_stick() {
@@ -208,8 +295,9 @@ introduce_stick() {
       || die "${EX_DATAERR}" 'this folder shows a draft or an older state, where the key of a new stick would stay. Go back first: git switch folder'
   fi
 
-  { : </dev/tty; } 2>/dev/null \
-    || die "${EX_NOINPUT}" 'this folder does not know the key of this stick, and no terminal can ask its passphrase here. Copy once in a terminal: nix run path:.#copy -- STICK'
+  if ! { : </dev/tty; } 2>/dev/null; then
+    die "${EX_NOINPUT}" "${renewed:-this folder does not know the key of this stick, and no terminal can ask its passphrase here.} Copy once in a terminal, by the passphrase of the stick: nix run path:.#copy -- STICK"
+  fi
 
   local identity
 
@@ -220,9 +308,29 @@ introduce_stick() {
   else
     identity=$("${age}/age-keygen" -pq 2>/dev/null) \
       || die "${EX_SOFTWARE}" 'age-keygen makes no key'
+  fi
 
-    draft_on_stick
+  read_list "${identity}"
+  local seals=true
+  if [[ -e ${key} ]]; then
+    if [[ $'\n'${began}$'\n' == *$'\n'"${lists}"$'\n'* ]]; then
+      find_renewed
+      [[ -n ${renewed} ]] || seals=false
+    elif [[ -n ${edit} ]]; then
+      die "${EX_DATAERR}" "the devices of this stick are of another folder, or of this one before it was taken back, and it takes yours only once the folder is whole: it holds an edit that waits, ${edit}. Do what a new terminal says of it, or wait two minutes if it says nothing, and copy again"
+    fi
+    if [[ ${seals} == true ]]; then
+      [[ -z ${renewed} ]] || printf '%s\n' "${renewed}" >&2
+      printf 'Its list of your devices is not the one of this folder, and is written anew. Choose the passphrase that guards it from now on.\n' >&2
+    fi
+  else
     printf 'This stick gets a key of its own. Choose the passphrase that guards it.\n' >&2
+  fi
+
+  if [[ ${seals} == true ]]; then
+    lists=${began%%$'\n'*}
+    identity=$(printf '%s\n' "${secret[@]}" "${devices[@]}")
+    draft_on_stick
     printf '%s\n' "${identity}" \
       | "${age}/age" --encrypt --passphrase --output "${draft}" \
       || die "${EX_DATAERR}" 'the stick gets no key: the lines above say why'
@@ -243,8 +351,8 @@ keep_stick() {
   {
     mkdir --parents -- devices \
       && mark=$(mktemp -- devices/.stick.XXXXXXXXXX) \
-      && printf '%s\n' "${opens}" "${sum}" \
-      | "${jq}" --raw-input --slurp 'split("\n") | {version: 1, opens: .[0], key: .[1]}' >"${mark}" \
+      && printf '%s\n' "${opens}" "${sum}" "${lists}" \
+      | "${jq}" --raw-input --slurp 'split("\n") | {version: 1, opens: .[0], key: .[1], lists: .[2]}' >"${mark}" \
       && mv --force --no-target-directory -- "${mark}" "${device}"
   } || die "${EX_CANTCREAT}" "this folder cannot keep the public half of the key: ${device}"
 
@@ -279,6 +387,9 @@ export_change() {
       && GIT_INDEX_FILE=${exported}/index "${git}" checkout-index --all --prefix="${exported}/folder/"
   } || die "${EX_NOINPUT}" "the history of this folder does not give back its last change: ${change}"
   given=${exported}/folder
+  left_out=()
+  "${git}" bundle create --quiet "${given}/.monad-folder-history" refs/monad/folder \
+    || die "${EX_NOINPUT}" 'the history of this folder cannot be packed: git says why above'
 }
 
 hold_history() {
@@ -289,23 +400,6 @@ hold_history() {
   exec {held}<>"${history%/*}/held"
   flock "${held}" \
     || die "${EX_UNAVAILABLE}" 'flock, of util-linux, does not hold the history of this folder'
-}
-
-find_edit() {
-  [[ -n ${change} ]] || return 0
-
-  local listed
-  listed=$(GIT_INDEX_FILE=${exported}/index "${git}" ls-files --modified --others -- . \
-    ':(exclude,top)copied' ':(exclude,glob)**/.monad-folder-*' ":(exclude,top)${device}") \
-    || die "${EX_NOINPUT}" 'this folder cannot be compared with its copy: git says why above'
-  [[ -n ${listed} ]] || return 0
-
-  local -a files
-  mapfile -t files <<<"${listed}"
-  edit=${files[0]}
-  if ((${#files[@]} > 1)); then
-    edit+=" and $((${#files[@]} - 1)) more"
-  fi
 }
 
 find_older() {
@@ -355,9 +449,10 @@ main() {
   readonly jq=${pinned}/bin/jq
 
   use_history
-  readonly change git left_out
+  readonly change git
   export_change
-  readonly exported given
+  list_devices
+  readonly began devices exported given left_out
 
   local copy
   if [[ -n ${change} ]]; then
@@ -374,6 +469,8 @@ main() {
     || die "${EX_DATAERR}" 'this folder does not evaluate: nix says why above'
   readonly state
 
+  find_edit
+  readonly edit
   find_known
   if [[ -z ${opens} ]]; then
     introduce_stick
@@ -425,7 +522,6 @@ main() {
   if [[ -n ${change} && ${filesystem} != @(vfat|exfat) ]]; then
     printf 'This stick has %s, so plugged in it is not copied by itself: only FAT and exFAT are.\n' "${filesystem}"
   fi
-  find_edit
   if [[ -n ${edit} ]]; then
     printf 'This folder holds an edit that is not in the copy: %s. Do what a new terminal says of it, or wait two minutes if it says nothing, and copy again.\n' "${edit}"
   fi

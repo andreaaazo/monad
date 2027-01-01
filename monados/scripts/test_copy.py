@@ -40,9 +40,11 @@ KEY = "-----BEGIN PRIVATE KEY-----"
 PROMPT = re.compile(rb"passphrase[^\r\n:]*:")
 LIMIT = 120
 UUID = "1A2B-3C4D"
+RENEWED = "another key since this stick got the list of them"
 WITHOUT = "this folder does not know the key of this stick"
 STICK = "devices/stick-1a2b-3c4d.json"
 LARGE = "x" * (1 << 20)
+DESK = "ssh-ed25519 AAAAdesk"
 WAITS = "This folder holds an edit that is not in the copy: "
 ATTRIBUTES = "* -text !eol !filter !ident !working-tree-encoding\n"
 ONLY_BUILDS = """#!/usr/bin/env bash
@@ -323,7 +325,7 @@ class CopyTest(Copying):
         device = json.loads((self.folder / STICK).read_text("utf-8"))
         sums = hashlib.sha256(self.key.read_bytes()).hexdigest()
         self.assertRegex(device.pop("opens"), r"^age1pq1[0-9a-z]{1950,}$")
-        self.assertEqual({"key": sums, "version": 1}, device)
+        self.assertEqual({"key": sums, "lists": "", "version": 1}, device)
 
     def test_the_command_of_the_guide_gives_the_stick_a_key_and_a_copy(
         self,
@@ -358,6 +360,7 @@ class CopyTest(Copying):
         self.assertEqual(before | new, after)
 
     def test_an_older_copy_with_no_change_is_named_to_be_deleted(self) -> None:
+        self.write(".monad-folder-history", "of a copy taken back")
         for month in (1, 2):
             (self.stick / f"machines-2026-0{month}-01.age").touch()
         newer = self.stick / "machines-9999-01-01.age"
@@ -368,6 +371,7 @@ class CopyTest(Copying):
         self.assertIn("which may be newer. Delete one only", said)
         removes = re.findall(r"^  (rm .*)\r$", said, re.MULTILINE)
         run("bash", "-c", "\n".join(removes))
+        self.assertNotIn("./.monad-folder-history", self.opened(self.today))
         self.assertEqual(
             {self.today, self.key, newer, named}, set(self.stick.iterdir())
         )
@@ -616,14 +620,20 @@ class StickTest(Copying):
             self.assertEqual(wanted, steps)
 
 
-class HistoryTest(Copying):
+class Keeping(Copying):
     def git(self, *arguments: str | Path) -> str:
         who = ("-c", "user.name=alice", "-c", "user.email=alice@example.org")
         env = ("env", "--unset=GIT_DIR", "GIT_CONFIG_GLOBAL=/dev/null")
         git = (*env, pinned("gitMinimal") / "bin/git")
         return run(*git, *who, *arguments, cwd=self.folder).strip()
 
-    def begin_history(self) -> str:
+    def unlocked(self) -> str:
+        age = str(pinned("age") / "bin/age")
+        opens = (age, "--decrypt", self.key)
+        _, said = in_terminal(*opens, answers=(TYPED,), cwd=self.work)
+        return said.replace("\r\n", "\n")
+
+    def begin_history(self, signs: str = DESK) -> str:
         history = self.work / "state/history"
         history.parent.mkdir()
         begins = ("--quiet", "--object-format=sha256", "--bare")
@@ -632,6 +642,7 @@ class HistoryTest(Copying):
         self.git("--git-dir", history, "config", "core.bare", "false")
         (history / "info/attributes").write_text(ATTRIBUTES)
         self.write(".git", f"gitdir: {history}\n")
+        self.write("devices/desk.json", f'{{ "signs": "{signs}" }}')
         return self.give("the first")
 
     def give(self, subject: str) -> str:
@@ -649,6 +660,35 @@ class HistoryTest(Copying):
         self.copy_of(change).write_text("of this morning")
         self.mark.write_text(STALE, encoding="utf-8")
 
+    def lose_the_folder(self) -> None:
+        for name in ("devices", "hosts", "people"):
+            shutil.rmtree(self.folder / name)
+        (self.folder / ".git").unlink()
+        shutil.rmtree(self.work / "state")
+
+    def take_back(self, old: Path) -> None:
+        age, tar = pinned("age") / "bin/age", pinned("gnutar") / "bin/tar"
+        opens = (age, "--decrypt", "--identity", self.key, old)
+        takes = f"TAR_OPTIONS= {tar} --extract --skip-old-files"
+        shell = f"{shlex.join(map(str, opens))} | {takes}"
+        status, said = in_terminal(
+            *("bash", "-c", shell), answers=(TYPED,), cwd=self.folder
+        )
+        self.assertEqual(0, status, said)
+
+    def say_that_it_is_mine(self) -> None:
+        guide = (MODULE / "installer/README.md").read_text("utf-8")
+        steps = guide.split("\n## Start Again on a New PC\n")[1]
+        [typed] = re.findall(r"^ *(git add .*)$", steps, re.MULTILINE)
+        self.git("config", "user.name", "alice")
+        self.git("config", "user.email", "alice@example.org")
+        git = pinned("gitMinimal") / "bin"
+        shell = f"unset GIT_DIR; export GIT_CONFIG_GLOBAL=/dev/null PATH={git}"
+        run("bash", "-c", f"{shell}; {typed}", cwd=self.folder)
+        self.git("update-ref", "refs/monad/folder", "HEAD")
+
+
+class HistoryTest(Keeping):
     def test_only_the_copies_that_the_history_follows_go(self) -> None:
         first = self.begin_history()
         self.ends(0, "The copy is whole")
@@ -735,13 +775,18 @@ class HistoryTest(Copying):
         self.copy_of(change).rename(old)
         self.lose_the_folder()
         self.write("hosts/new/host.nix")
-        self.begin_history()
+        self.begin_history("ssh-ed25519 AAAAnew")
 
         self.take_back(old)
-        self.assertIn(f"{WAITS}hosts/web/host.nix and ", self.unasked())
         self.mark.write_text(STALE, encoding="utf-8")
+        self.assertIn(WITHOUT, self.unasked(status=66))
+        sealed = self.key.read_bytes()
+        self.ends(65, "only once the folder is whole", answers=(TYPED,))
+        self.assertEqual(sealed, self.key.read_bytes())
         self.say_that_it_is_mine()
-        said = self.unasked()
+        said = self.ends(0, "one of this folder", answers=(TYPED,) * 4)
+        listed = re.findall(r"^# device (.*)$", self.unlocked(), re.MULTILINE)
+        self.assertEqual(["ssh-ed25519 AAAAnew desk"], listed)
         self.assertNotIn(WAITS, said)
         self.assertIn(str(old), said)
         change = self.git("rev-parse", "refs/monad/folder")
@@ -749,33 +794,6 @@ class HistoryTest(Copying):
             {"./hosts/new/host.nix", "./hosts/web/host.nix", f"./{STICK}"},
             self.opened(self.copy_of(change)),
         )
-
-    def lose_the_folder(self) -> None:
-        for name in ("devices", "hosts", "people"):
-            shutil.rmtree(self.folder / name)
-        (self.folder / ".git").unlink()
-        shutil.rmtree(self.work / "state")
-
-    def take_back(self, old: Path) -> None:
-        age, tar = pinned("age") / "bin/age", pinned("gnutar") / "bin/tar"
-        opens = (age, "--decrypt", "--identity", self.key, old)
-        takes = f"TAR_OPTIONS= {tar} --extract --skip-old-files"
-        shell = f"{shlex.join(map(str, opens))} | {takes}"
-        status, said = in_terminal(
-            *("bash", "-c", shell), answers=(TYPED,), cwd=self.folder
-        )
-        self.assertEqual(0, status, said)
-
-    def say_that_it_is_mine(self) -> None:
-        guide = (MODULE / "installer/README.md").read_text("utf-8")
-        steps = guide.split("\n## Start Again on a New PC\n")[1]
-        [typed] = re.findall(r"^ *(git add .*)$", steps, re.MULTILINE)
-        self.git("config", "user.name", "alice")
-        self.git("config", "user.email", "alice@example.org")
-        git = pinned("gitMinimal") / "bin"
-        shell = f"unset GIT_DIR; export GIT_CONFIG_GLOBAL=/dev/null PATH={git}"
-        run("bash", "-c", f"{shell}; {typed}", cwd=self.folder)
-        self.git("update-ref", "refs/monad/folder", "HEAD")
 
     def test_each_edit_that_waits_is_told(self) -> None:
         self.introduce_with_history(self.begin_history())
@@ -799,6 +817,150 @@ class HistoryTest(Copying):
         self.ends(0, "The copy is whole")
         self.assertTrue(self.copy_of(change, "2026-02-03").exists())
         self.assertFalse(self.copy_of(change).exists())
+
+    def test_a_new_stick_waits_for_the_history_too(self) -> None:
+        self.begin_history()
+        held = (self.work / "state/held").open("w")
+        self.addCleanup(held.close)
+        early: list[bool] = []
+
+        def release() -> None:
+            early.append((self.folder / STICK).exists())
+            fcntl.flock(held, fcntl.LOCK_UN)
+
+        later = threading.Timer(5, release)
+
+        def hold() -> None:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            later.start()
+
+        self.ends(0, "The copy is whole", answers=(TYPED, TYPED, hold))
+        later.join()
+        self.assertEqual([False], early)
+
+    def test_a_stick_that_is_not_copied_by_itself_says_so(self) -> None:
+        self.begin_history()
+        with mock.patch.dict(os.environ, {"NAME": f"{UUID} ext4"}):
+            self.ends(0, "This stick has ext4, so plugged in it is not copied")
+        with mock.patch.dict(os.environ, {"NAME": f"{UUID} exfat"}):
+            self.mark.write_text(STALE, encoding="utf-8")
+            said = self.ends(0, "The copy is whole", answers=())
+        self.assertNotIn("This stick has", said)
+
+
+class DevicesTest(Keeping):
+    def test_the_key_says_which_devices_are_in(self) -> None:
+        self.write("devices/bed.json", '{ "signs": "ssh-ed25519 AAAAbed" }')
+        self.write("devices/stick-0.json", '{ "opens": "age1pq1abc" }')
+        change = self.begin_history()
+        self.write("devices/late.json", '{ "signs": "ssh-ed25519 AAAAlate" }')
+        self.ends(0, "The copy is whole")
+        listed = re.findall(r"^# device (.*)$", self.unlocked(), re.MULTILINE)
+        self.assertEqual(["ssh-ed25519 AAAAbed bed", f"{DESK} desk"], listed)
+        self.assertEqual([change], self.written_at())
+
+    def test_a_device_that_does_not_read_is_in_no_list(self) -> None:
+        for name, signs in (
+            ("my pc", DESK),
+            ("bed", f"{DESK} x"),
+            ("bed", f"{DESK}\\n# device {DESK}"),
+            ("bed", "ssh-rsa AAAA"),
+        ):
+            with self.subTest(name, signs=signs):
+                self.write(f"devices/{name}.json", f'{{ "signs": "{signs}" }}')
+                self.begin_history()
+                self.refuses(65, "the file of a device does not read")
+                shutil.rmtree(self.work / "state")
+                (self.folder / f"devices/{name}.json").unlink()
+
+    def test_a_stick_of_before_the_history_learns_the_devices(self) -> None:
+        self.introduce()
+        self.unasked()
+        self.mark.write_text(STALE, encoding="utf-8")
+        opens = json.loads((self.folder / STICK).read_text("utf-8"))["opens"]
+        change = self.begin_history()
+        self.assertIn(WITHOUT, self.unasked(status=66))
+        self.ends(0, "is not the one of this folder", answers=(TYPED,) * 4)
+        self.assertIn(f"# device {DESK} desk\n", self.unlocked())
+        known = json.loads((self.folder / STICK).read_text("utf-8"))
+        self.assertEqual((opens, change), (known["opens"], known["lists"]))
+        for copy in (self.today, self.copy_of(change)):
+            self.assertIn("./flake.nix", self.opened(copy))
+        self.mark.write_text(STALE, encoding="utf-8")
+        self.unasked()
+
+    def test_a_folder_with_no_history_takes_the_devices_out(self) -> None:
+        self.introduce_with_history(self.begin_history())
+        (self.folder / ".git").unlink()
+        self.assertIn(WITHOUT, self.unasked(status=66))
+        self.ends(0, "is not the one of this folder", answers=(TYPED,) * 4)
+        self.assertNotIn("# ", self.unlocked().partition("AGE-SECRET-KEY")[2])
+        self.mark.write_text(STALE, encoding="utf-8")
+        self.unasked()
+
+    def test_another_folder_of_the_same_history_asks_once(self) -> None:
+        self.introduce_with_history(self.begin_history())
+        sealed = self.key.read_bytes()
+        (self.folder / STICK).unlink()
+        self.ends(0, "The copy is whole", answers=(TYPED,))
+        self.assertEqual(sealed, self.key.read_bytes())
+
+    def test_a_pc_with_another_key_asks_once(self) -> None:
+        self.introduce_with_history(self.begin_history())
+        self.write("devices/bed.json", '{ "signs": "ssh-ed25519 AAAAbed" }')
+        opens = f'{{ "signs": "{DESK}", "opens": "age1pq1abc" }}'
+        self.write("devices/desk.json", opens)
+        self.give("another device, and a word more of this one")
+        self.unasked()
+        sealed = self.key.read_bytes()
+
+        self.renews("desk")
+        self.assertIn(f"{RENEWED}: desk. When", self.unasked(status=66))
+        self.assertEqual(sealed, self.key.read_bytes())
+        said = self.ends(0, f"{RENEWED}: desk. When", answers=(TYPED,) * 4)
+        self.assertLess(said.index(RENEWED), said.index("Choose the pass"))
+        self.assertEqual([f"{DESK}new desk"], self.listed("desk"))
+        last = self.git("rev-parse", "refs/monad/folder")
+        self.assertEqual([last], self.written_at())
+        for given in ("not yet", "with the stick"):
+            with self.subTest(given):
+                self.mark.write_text(STALE, encoding="utf-8")
+                self.unasked()
+                self.give(given)
+        self.renews("bed", "desk")
+        self.assertIn(f"{RENEWED}: bed, desk. When", self.unasked(status=66))
+
+    def renews(self, *names: str) -> None:
+        for name in names:
+            file = self.folder / f"devices/{name}.json"
+            one = json.loads(file.read_text("utf-8"))
+            one["signs"] += "new"
+            file.write_text(json.dumps(one), encoding="utf-8")
+        self.give("another key")
+        self.mark.write_text(STALE, encoding="utf-8")
+
+    def written_at(self) -> list[str]:
+        return re.findall(r"^# list (.*)$", self.unlocked(), re.MULTILINE)
+
+    def listed(self, name: str) -> list[str]:
+        lines = re.findall(r"^# device (.*)$", self.unlocked(), re.MULTILINE)
+        return [line for line in lines if line.endswith(f" {name}")]
+
+    def test_a_copy_holds_the_history_of_the_folder(self) -> None:
+        change = self.begin_history()
+        self.write(".monad-folder-history", "of a copy taken back")
+        self.ends(0, "The copy is whole")
+        listed = self.opened(self.copy_of(change))
+        self.assertIn("./.monad-folder-history", listed)
+        age, tar = pinned("age") / "bin/age", pinned("gnutar") / "bin/tar"
+        opens = (age, "--decrypt", "--identity", self.key, self.copy_of(change))
+        takes = f"TAR_OPTIONS= {tar} --extract ./.monad-folder-history"
+        shell = f"{shlex.join(map(str, opens))} | {takes}"
+        in_terminal("bash", "-c", shell, answers=(TYPED,), cwd=self.work)
+        packed = self.work / ".monad-folder-history"
+        heads = self.git("bundle", "list-heads", packed)
+        self.assertEqual(f"{change} refs/monad/folder", heads)
+        self.git("bundle", "verify", "--quiet", packed)
 
     def test_the_history_keeps_the_stick_as_a_change_by_hand(self) -> None:
         change = self.begin_history()
@@ -830,35 +992,6 @@ class HistoryTest(Copying):
         self.git("switch", "--quiet", "-c", "another")
         self.unasked()
         self.assertIn("./flake.nix", self.opened(self.copy_of(change)))
-
-    def test_a_new_stick_waits_for_the_history_too(self) -> None:
-        self.begin_history()
-        held = (self.work / "state/held").open("w")
-        self.addCleanup(held.close)
-        early: list[bool] = []
-
-        def release() -> None:
-            early.append((self.folder / STICK).exists())
-            fcntl.flock(held, fcntl.LOCK_UN)
-
-        later = threading.Timer(5, release)
-
-        def hold() -> None:
-            fcntl.flock(held, fcntl.LOCK_EX)
-            later.start()
-
-        self.ends(0, "The copy is whole", answers=(TYPED, TYPED, hold))
-        later.join()
-        self.assertEqual([False], early)
-
-    def test_a_stick_that_is_not_copied_by_itself_says_so(self) -> None:
-        self.begin_history()
-        with mock.patch.dict(os.environ, {"NAME": f"{UUID} ext4"}):
-            self.ends(0, "This stick has ext4, so plugged in it is not copied")
-        with mock.patch.dict(os.environ, {"NAME": f"{UUID} exfat"}):
-            self.mark.write_text(STALE, encoding="utf-8")
-            said = self.ends(0, "The copy is whole", answers=())
-        self.assertNotIn("This stick has", said)
 
 
 if __name__ == "__main__":
