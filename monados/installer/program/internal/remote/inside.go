@@ -19,6 +19,7 @@ const (
 	linksProgram = "udevadm"
 	listProgram  = "lsblk"
 	setsProgram  = "pvs"
+	typesProgram = "partx"
 	nixProgram   = "nix"
 	showProgram  = "cat"
 )
@@ -64,7 +65,7 @@ func (inside *Inside) Read(
 	ctx context.Context, input, name string, arguments ...string,
 ) ([]byte, error) {
 	switch name {
-	case showProgram, keygen, listProgram, "nixos-facter", setsProgram, linksProgram:
+	case showProgram, keygen, listProgram, "nixos-facter", setsProgram, linksProgram, typesProgram:
 		words := append([]string{name}, arguments...)
 		printed, readErr := inside.memory.read(ctx, input, "exec "+strings.Join(words, " "))
 		if readErr != nil {
