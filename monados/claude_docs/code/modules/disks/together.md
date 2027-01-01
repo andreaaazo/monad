@@ -53,11 +53,11 @@ proves it, or waits for `keep`. The fast data stay closed until the copy begins,
   superblocks. At the end each two disks are judged: never joined when their data differ, never parted when one update wrote
   both. Three seeds pass for one by the numbers and counters alone.
 - No story needs the places: they hold when a clock stands still.
-- `replace_test.go`: a half beside the disk left. `main_test.go`: what `status` says of a disk 1 apart. `disks-spares`: two halves that count alike, of both arrays.
+- `replace_test.go`: a half beside the disk left. `main_test.go`: what `status` says of a disk 1 apart. `disks-places`: two halves that count alike, of both arrays.
 - Real md, with dm-integrity: the trials of `claude_docs/reports/designs/2026-12-31-a-start-that-never-joins-two-halves.md`.
 
 ## Open points
 
 - Two halves with one counter, one second and the same places start as one: only with both clocks dead and no network, on
   disks already replaced. Accepted (ADR 0230).
-- A kernel that numbers or writes otherwise: `disks-spares` sees it only for a clean stop.
+- A kernel that numbers or writes otherwise: `disks-places` sees it only for a clean stop.

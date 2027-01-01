@@ -78,7 +78,12 @@ let
       "2" = "whoever may be there";
       "3" = "never type the passphrase";
     };
-    "After, before Any File of Yours"."4" = "`systemctl --failed`";
+    "After, before Any File of Yours" = {
+      "4" = "`systemctl --failed`";
+      "6" = "how the processor rests";
+      "7" = "first-servers.md#at-home";
+      "9" = "try the loss of one";
+    };
     "Before the Day" = {
       "4" = "~/.ssh/server-second";
       "5" = "`people/<you>/person.nix`";
@@ -121,6 +126,10 @@ let
       "6" = "`sudo monad-folder put-out <lost PC>`";
       "7" = "Do [Update a Server]";
     };
+    "Try It, before Any File of Yours" = {
+      "2" = "first-servers.md#in-the-cloud";
+      "3" = "Make one update";
+    };
   };
 in
 {
@@ -142,6 +151,7 @@ in
           lib.groupBy (call: call.name) (
             lib.concatMap (file: stepsCalledIn (read file)) [
               guide
+              "installer/first-servers.md"
               "installer/program/internal/installation/cloud_install.go"
             ]
           )

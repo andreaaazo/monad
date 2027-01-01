@@ -5,6 +5,7 @@
 {
   alone,
   evaluate,
+  hdd,
   keyed,
   layoutOf,
   lib,
@@ -561,6 +562,24 @@
   testRefusesASwapFileOnAMirror = {
     expr = evaluate {
       host = serverHost { };
+      settings.swapDevices = [ { device = "/var/swap"; } ];
+    };
+    expectedError.msg = "has two disks or more, and swaps to a file";
+  };
+
+  testRefusesASwapFileBesideAPartner = {
+    expr = evaluate {
+      host = serverWith {
+        disks = [
+          (nvme "a")
+          (hdd "none" "b")
+        ];
+        fastStack = "md";
+        partner = {
+          device = "/dev/disk/by-id/ata-b";
+          size = 2600;
+        };
+      };
       settings.swapDevices = [ { device = "/var/swap"; } ];
     };
     expectedError.msg = "has two disks or more, and swaps to a file";

@@ -451,6 +451,15 @@ def has_a_later_number(machine: QemuMachine) -> None:
     stop(machine, "system")
 
 
+def took_its_place(used: str, entered: str) -> str:
+    count = "sed -n 's/^ *Events : //p'"
+    return (
+        f"mdadm --examine {entered} | grep 'Device Role : Active device 1'"
+        f" && test $(mdadm --examine {used} | {count})"
+        f" = $(mdadm --examine {entered} | {count})"
+    )
+
+
 def went_past(machine: QemuMachine, held: str) -> int:
     counted, cleared = (
         int(
@@ -476,6 +485,7 @@ def gives_the_number_of_another_away(machine: QemuMachine) -> None:
             f"mdadm /dev/md/system --add-spare {leg('system', 2)}",
         )
         machine.wait_until_succeeds(f"grep -qx recover {state}/sync_action")
+        machine.wait_until_succeeds(took_its_place(held, leg("system", 2)))
         loses_power(machine, 0, 2)
         if (past := went_past(machine, held)) < TOLD:
             message = f"a number was given again in {past} updates of md"
@@ -794,7 +804,7 @@ def joins_no_halves_that_count_alike(machine: QemuMachine) -> None:
     machine.succeed("rm /run/judge")
 
 
-def returned(machine: QemuMachine) -> None:
+def opened(machine: QemuMachine) -> None:
     machine.start()
     machine.wait_for_unit("multi-user.target")
     machine.succeed("modprobe btrfs")
@@ -802,6 +812,10 @@ def returned(machine: QemuMachine) -> None:
     for array, count in (("system", 4), ("fast", 3)):
         for n in range(count):
             open_leg(machine, array, n)
+
+
+def returned(machine: QemuMachine) -> None:
+    opened(machine)
     waits_for_a_slow_disk(machine)
     gives_a_number_again(machine)
     resumes_a_copy(machine)
@@ -810,6 +824,10 @@ def returned(machine: QemuMachine) -> None:
     grows_from_one_disk(machine)
     keeps_a_cut_copy(machine)
     leaves_the_other_half(machine)
+
+
+def placed(machine: QemuMachine) -> None:
+    opened(machine)
     comes_back_beside_any_number(machine)
     gives_the_number_of_another_away(machine)
     goes_on_from_a_cut_before_a_place(machine)
