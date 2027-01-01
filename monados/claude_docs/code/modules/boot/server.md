@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # The start of a server
 
 What `monad.boot.server` changes in `claude_docs/code/modules/boot.md` (ADR 0095). Its way back:
-`guard.md`; who writes: `confirm.md`; the first restart of a version: `trial.md`; an update from
+`guard.md`; who writes: `confirm.md`; the first restart of a version: `trial.md`; from
 another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not start again: `retire.md`; on any hardware: `wide.md`.
 
 ## Files
@@ -70,8 +70,8 @@ another machine: `remote.md`; by BIOS too: `bios.md`; versions that must not sta
   `boot-halves`: `turn.md`. `boot-server`: an update with one pulled; it back, then alone; a blank one, by
   `monad-disks replace`, alone with no restart between; damaged copies.
 - `boot-parts`: four wrong passphrases; a disk and a service that fail; the person logs in
-  on another board, with no screen; a start that fails before the unlock, and after, the
-  version or `/nix` missing; a panic at each start: three restarts, then it stops.
+  on another board, no screen; a start that fails before the unlock, and after, the
+  version or `/nix` missing; a panic at each start, the first once counted: three restarts, then none.
 - nix-unit: no part of NixOS's menu, the assertions, the unit, the kernel's line.
 
 ## Open points
