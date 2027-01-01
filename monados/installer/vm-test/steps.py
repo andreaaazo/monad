@@ -9,6 +9,8 @@ from contextlib import contextmanager, suppress
 from queue import Empty
 from typing import TYPE_CHECKING
 
+from keyboard import wait_for_keyboard
+
 if TYPE_CHECKING:
     from collections.abc import Generator
 
@@ -269,6 +271,7 @@ def erase(machine: QemuMachine, disks: int) -> None:
 
 def unlock(machine: QemuMachine) -> None:
     for _ in range(60):
+        wait_for_keyboard(machine)
         machine.send_chars(f"{OPENS_THE_DISK}\n")
         with suppress(AssertionError):
             hear(machine, "Welcome to NixOS", dt.timedelta(seconds=5))

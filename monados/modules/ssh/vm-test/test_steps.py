@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+sys.path.append(str(Path(__file__).resolve().parents[2] / "awake/vm-test"))
 sys.path.append(str(Path(__file__).resolve().parents[3] / "tests"))
 
 import steps

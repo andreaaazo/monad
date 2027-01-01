@@ -7,6 +7,7 @@ let
   root = ../.;
 
   judges = [
+    "history.py"
     "limits.py"
     "losses.py"
   ];
@@ -56,7 +57,9 @@ rec {
     file:
     if !lib.hasSuffix ".py" (toString file) then
       if isBelow [ "benchmark" "tests" "vm-test" ] file then "machines" else null
-    else if isBelow [ "benchmark" ] file && !lib.elem (baseNameOf file) judges then
+    else if
+      isBelow [ "benchmark" "benchmarks" ] file && !lib.elem (baseNameOf file) judges
+    then
       "measures"
     else
       null;

@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The time
 
-`modules/network/time.nix`, for every role; its servers are data, `clocks.json` (ADR 0207). Time lost while it runs: `paused.md`.
+`modules/network/time.nix`, for every role; its servers are data, `clocks.json` (ADR 0207). Time lost while it runs, `maxdelay` and `maxdrift`:
+`paused.md`.
 
 ## How it works
 

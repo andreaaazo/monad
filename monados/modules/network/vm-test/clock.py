@@ -22,6 +22,9 @@ HOUR = 3600
 STARTING = 3
 SLEWN = dt.timedelta(seconds=36)
 FORGED = 3
+BELIEVED = dt.timedelta(minutes=1)
+FASTEST_PPM = 500
+TAUGHT_PPM = 10000
 STEPS = (
     "journalctl --boot --unit=chronyd.service --output=cat"
     " | grep --count 'was stepped by' || true"
@@ -31,6 +34,12 @@ NAME = "timeout 20 resolvectl query --legend=no any.example"
 STATES = "chronyc -c -N selectdata"
 ASKS = "chronyc burst 8/8"
 UPDATED = "chronyc -c tracking | cut --delimiter=, --fields=4"
+REFUSED = "chronyc ntpdata | grep --extended-regexp '^NTP tests +: 111 111 0'"
+TOO_FAST = (
+    "journalctl --boot --unit=chronyd.service --output=cat"
+    " | grep --count 'ppm exceeds allowed maximum' || true"
+)
+PACE = "chronyc -c tracking | cut --delimiter=, --fields=8"
 CONFIRMED = "timedatectl show --property=NTPSynchronized --value"
 HELD = (
     "awk '/^Pss_Anon:/ {print int($2 / 1024)}'"
@@ -178,6 +187,27 @@ def slews_what_a_delay_forges(
         raise AssertionError(message)
 
 
+def believes_no_late_answer(
+    machine: QemuMachine, internet: QemuMachine
+) -> None:
+    machine.wait_until_fails(f"{ASKS}; sleep 5; {REFUSED}", timeout=BELIEVED)
+    internet.succeed("tc qdisc add dev eth1 root netem delay 1200ms")
+    machine.wait_until_succeeds(f"{ASKS}; sleep 5; {REFUSED}", timeout=BELIEVED)
+    internet.succeed("tc qdisc delete dev eth1 root")
+
+
+def learns_no_false_pace(machine: QemuMachine, internet: QemuMachine) -> None:
+    before = int(machine.succeed(TOO_FAST))
+    internet.succeed(f"chronyc dfreq {TAUGHT_PPM}")
+    machine.wait_until_succeeds(
+        f"{ASKS}; sleep 5; test $({TOO_FAST}) -gt {before}", timeout=BELIEVED
+    )
+    if abs(pace := float(machine.succeed(PACE))) > FASTEST_PPM:
+        message = f"{machine.name} runs its clock {pace:.0f} ppm faster"
+        raise AssertionError(message)
+    internet.succeed(f"chronyc dfreq -{TAUGHT_PPM}")
+
+
 def loses_an_hour(
     server: QemuMachine,
     cloud: QemuMachine,
@@ -192,6 +222,8 @@ def loses_an_hour(
     slews(server, internet)
     cloud.succeed("date --set '-1 hour'")
     catches_up(cloud, internet)
+    believes_no_late_answer(cloud, internet)
+    learns_no_false_pace(cloud, internet)
 
 
 def main(

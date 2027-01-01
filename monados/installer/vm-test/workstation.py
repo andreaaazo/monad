@@ -4,6 +4,7 @@
 
 from typing import TYPE_CHECKING
 
+from keyboard import TRACED
 from steps import (
     BOOT,
     BUILD,
@@ -74,7 +75,7 @@ def cut_and_install(
         " -device virtio-blk-pci,drive=main,serial=main"
         " -drive if=none,id=main,format=qcow2,"
         f"{read_only}={installer.state_dir}/empty0.qcow2"
-        f" -smbios type=11,value={SERIAL_LOGIN}",
+        f" -smbios type=11,value={SERIAL_LOGIN} {TRACED}",
         name="installed",
     )
     installer.start()
