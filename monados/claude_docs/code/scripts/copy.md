@@ -25,13 +25,15 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 1. It refuses all it can before it writes: another folder, monad's own code, a private key in the folder, and a stick that is none:
    its source, by `findmnt`, starts with `/dev/`, and is neither the one of the folder nor the one of `/`: by device, two subvolumes of
    one btrfs have two. A place not mounted would take the copy, and silence the warning.
-2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so
-   half an edit, or a machine deleted by mistake, never replaces a good copy; and the file of the
-   stick, which joins the history after. An edit left out is said. With none: as it is.
+2. What it copies: with a history (`claude_docs/code/modules/folder/program.md`) the last change given, taken out beside the folder, so half
+   an edit, or a machine deleted by mistake, never replaces a good copy; and the file of the stick, which joins the history after. An edit
+   left out is said. With none: as it is.
 3. Nix gives its state, before the archive: `tar --compare` sees no later file.
-4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file. Both there and
-   equal: nothing is asked, and no terminal is needed. No key: one is made, closed by the passphrase, read back and opened by it. A key
-   not known here: the passphrase gives its public half. With a history that file is a commit by hand, under its hold, `held`.
+4. The key of the stick, `machines.key.age`. `devices/stick-<uuid>.json` holds its public half and the hash of the file. Both equal: nothing
+   is asked, with no terminal, unless a device has another key since. No key: one is made, closed by the passphrase, and opened by it. A key
+   not known here: the passphrase gives its public half. With a history the key lists the devices that are in and the change that says so,
+   and each copy holds that history. There that file is a commit by hand, under its hold,
+   `held`.
 5. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`.
 6. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial, `fincore`): the comparison, by the key of a single
    use, reads the stick, not the memory.
@@ -42,7 +44,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 9. The state goes in `copied`, in the folder.
 
 - A stop takes the draft away, and the copies of before stay. One that a pull left goes at the next.
-- Left out: `copied`, and the `.git` file, which names the history of this PC.
+- Left out: `copied`, the `.git` file, and what a copy taken back left.
 - The programs are the pinned ones, but `findmnt`, `lsblk` and `flock`. `TAR_OPTIONS`, each `GIT_*` and the configuration of Git are not
   read.
 - A key is looked for anywhere in a line, `BEGIN AGE ENCRYPTED FILE` at its start alone: each `*.sops.json` holds it.
@@ -65,8 +67,7 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 ## Open points
 
 - No real stick tried, nor one that corrupts.
-- A copy proves no author: who has the public half and the stick can leave one of their own (ADR 0239).
-- By hand, a second disk passes for a stick.
+- By hand a second disk passes for one.
 - The guide takes the newest copy by its day, which may be of a PC that was behind.
 - On a stick with permissions only its user opens it, or `sudo`.
 - `nix run nixpkgs#age` is the age of that day.

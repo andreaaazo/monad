@@ -44,6 +44,46 @@ func TestAChangeReachesTheOther(t *testing.T) {
 	}
 }
 
+// TestSticksAreNoDevicesToHear is two of them, which open copies and sign nothing, in a
+// folder where a device comes, one goes, and one begins again.
+func TestSticksAreNoDevicesToHear(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "bed", "sofa")
+	desk, bed, sofa := homes[0], homes[1], homes[2]
+	for _, name := range []string{"stick-1", "stick-2"} {
+		desk.Write("devices/"+name+".json", `{ "opens": "age1pq1abc", "version": 1 }`+"\n")
+	}
+	desk.means("two sticks of mine")
+	desk.keeps()
+	sofa.edits(person, "k3 = 3", "k3 = 33")
+	sofa.keeps()
+	desk.Delete("devices/sofa.json")
+	desk.means("sofa is lost")
+	desk.keeps()
+	for _, home := range []*home{bed, desk, bed} {
+		if said := home.hears(desk, bed, sofa); len(said) > 0 {
+			t.Fatalf("%s says %+v", home.name, said)
+		}
+	}
+	if !alike(desk, bed) || bed.is("devices/sofa.json") || !bed.is("devices/stick-2.json") ||
+		bed.holds(person, "k3 = 33") {
+		t.Fatal("a folder with two sticks takes nothing, or takes what is out")
+	}
+
+	again := enter(t, trial.New(t), "again")
+	for _, file := range []string{
+		".gitignore", "flake.nix", lock, person, "hosts/desk/host.nix", "devices/stick-1.json",
+	} {
+		again.Write(file, desk.Read(file))
+	}
+	again.Write("hosts/again/host.nix", "again\n")
+	again.keeps()
+	if made := again.Git("for-each-ref", shared); made == "" {
+		t.Fatal("it waits for the visit of a stick")
+	}
+}
+
 // TestADeviceIsKnownByWhatItsHostSays is one let in by another, heard of from the joins of a
 // third, then from itself.
 func TestADeviceIsKnownByWhatItsHostSays(t *testing.T) {

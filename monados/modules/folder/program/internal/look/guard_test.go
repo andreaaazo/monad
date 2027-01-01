@@ -68,6 +68,9 @@ func TestAFolderThatIsFullEmptiesOnceTheThiefIsOut(t *testing.T) {
 	t.Parallel()
 
 	desk, bed := flooded(t)
+	bed.Write("devices/a-stick.json", `{ "opens": "age1pq1abc", "version": 1 }`+"\n")
+	bed.means("a stick, which signs nothing")
+	bed.keeps()
 	bed.one.Limits.Hold = 30
 	desk.Git("update-ref", "refs/heads/before", "refs/monad/folder^")
 	desk.tells(bed, "refs/heads/before")

@@ -215,12 +215,10 @@ func (look *Look) joined(
 // known is the key of each other device in a state, as a signature names it. Two with one
 // key are one that would stay when the other is put out.
 func (look *Look) known(ctx context.Context, state string) ([]string, error) {
-	files, err := look.History.Files(ctx, state)
+	names, err := look.signers(ctx, state)
 	if err != nil {
 		return nil, err
 	}
-
-	names := look.others(files)
 	keys := make([]string, 0, len(names))
 	for _, name := range names {
 		content, readErr := look.History.Content(ctx, state, device.Place(name))
