@@ -575,6 +575,43 @@ in
     };
   };
 
+  testGivesNothingOfAServerToAnyOtherMachine = {
+    expr =
+      lib.mapAttrs
+        (
+          _: changes:
+          let
+            inherit ((machine changes).config) security system systemd;
+            ours = lib.filter (lib.hasPrefix "monad-boot");
+          in
+          {
+            aligns = lib.filter (lib.hasPrefix "monad-boot-align") (
+              lib.attrNames systemd.services
+            );
+            greets = lib.concatMap (service: ours (lib.attrNames service.rules.session)) (
+              lib.attrValues security.pam.services
+            );
+            tells = ours (lib.attrNames system.activationScripts);
+          }
+        )
+        {
+          off = server { monad.boot.enable = lib.mkForce false; };
+          workstation = { };
+        };
+    expected =
+      let
+        none = {
+          aligns = [ ];
+          greets = [ ];
+          tells = [ ];
+        };
+      in
+      {
+        off = none;
+        workstation = none;
+      };
+  };
+
   testRefusesAServerWhoseStartPartitionIsNotMounted = {
     expr = evaluate (server {
       monad.boot.server.partitions = [
