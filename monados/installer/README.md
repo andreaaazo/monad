@@ -240,7 +240,8 @@ These steps replace those of [Install](#install), and call them by number. Read 
 1. Connect the network cable, the screen, the keyboard, the disks of the server and both sticks. Start
    from the stick of the ISO, and type `loadkeys it`, or `de`, `fr`, `es`, for your keyboard: the
    stick types as a US one. Then run `installer prepare <name of the host>`. You choose the name, in
-   small letters, digits and hyphens. It touches no disk, and says at once what the server lacks:
+   small letters, digits and hyphens: one that no folder in `hosts/` on your PC has, unless you install
+   that server again. It touches no disk, and says at once what the server lacks:
    - it shows the numbers of your two keys: they are those of the paper;
    - it says how the disks work together: another way, later, means to install again.
 
@@ -369,8 +370,8 @@ These steps replace those of [Install](#install), and call them by number. Read 
    say `not whole` and which disk is missing. Turn it off again, put the same disk back, turn it on, and wait for
    `disks: whole`. By BIOS, leave a SATA disk in, and each time look at the start order first: the stick of the key may
    have come before the disks.
-10. Bring the files of the server into your folder, as the numbered steps of the photo say, or, with no photo,
-    [these](#bring-the-files-of-a-server-into-your-folder). Then [copy the folder](#copy-your-folder-to-a-stick) to the
+10. [Bring the files of the server into your folder](#bring-the-files-of-a-server-into-your-folder): every update is
+    made from them. Then [copy the folder](#copy-your-folder-to-a-stick) to the
     stick of the second key.
 11. Make one update, by [Update a Server](../README.md#update-a-server). It is over when you enter, and
     no line ends with `type:`. The server is ready for your files.
@@ -871,7 +872,24 @@ install the new one, and [let it in](#install) by `sudo monad-folder let-in`.
 
 ## Bring the Files of a Server into Your Folder
 
-Every update of a server is made from the files of its host. In your folder, on the PC, with the server on:
+Every update of a server is made from the files of its host. Type these in your folder, on the PC, with the server on.
+Those of its installation come first and those of its last update after, so that the newest end on top.
+
+If you have just installed it, for the first time or again, or your folder has no `devices/<host>.json`, bring those of its
+installation:
+
+```bash
+ssh <person>@<address> monad-files | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' devices/<host>.json 'hosts/<host>/*'
+```
+
+Before you use the folder, let Nix read what `devices/<host>.json` now holds. If it answers anything but
+`[ "address" "identity" "version" ]`, delete the file:
+
+```bash
+nix --extra-experimental-features nix-command eval --impure --expr 'builtins.attrNames (builtins.fromJSON (builtins.readFile ./devices/<host>.json))'
+```
+
+If it was updated since its installation, bring those of its last update:
 
 ```bash
 ssh <person>@<address> tar --create --directory=/etc/monad hosts/<host> | tar --extract --wildcards --to-command='install -D --mode=644 --backup=numbered /dev/stdin "$TAR_FILENAME"' 'hosts/<host>/*'
@@ -880,17 +898,8 @@ ssh <person>@<address> tar --create --directory=/etc/monad hosts/<host> | tar --
 Each file that they replace stays beside, with `.~1~` at the end of its name, then `.~2~`: the lowest is the one that
 you had. When you see in it a change that the server never got, put it back. Then delete them all.
 
-If your folder has no `devices/<host>.json`, this brings it, with what else is missing there:
-
-```bash
-ssh <person>@<address> monad-files | tar --extract --wildcards --to-command='test -e "$TAR_FILENAME" || install -D --mode=644 /dev/stdin "$TAR_FILENAME"' devices/<host>.json 'hosts/<host>/*'
-```
-
-Then let Nix read what that file holds. If it answers anything but `[ "address" "identity" "version" ]`, delete the file:
-
-```bash
-nix --extra-experimental-features nix-command eval --impure --expr 'builtins.attrNames (builtins.fromJSON (builtins.readFile ./devices/<host>.json))'
-```
+If they are of another machine with the same name, delete the new files, put those back, and install the new server
+again with a name that no folder in `hosts/` has.
 
 ## If It Was Not Lost
 
