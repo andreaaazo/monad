@@ -45,6 +45,43 @@ OTHER = """#!/usr/bin/env bash
 [[ " $* " == *' build '* ]] || exit 9
 exec '{nix}' "$@"
 """
+FINDMNT = """#!/usr/bin/env bash
+[[ $* == "--noheadings --nofsroot --output SOURCE,FSTYPE --target "* ]] ||
+  exit 9
+case ${!#} in
+  */stick/ | */folder-of-keys/) found=${STICK} ;;
+  *) found=${PC} ;;
+esac
+[[ -n ${found} ]] && echo "${found}"
+"""
+LSBLK = """#!/usr/bin/env bash
+case $* in
+  "--noheadings --inverse --list --output PATH,TYPE /dev/"*)
+    for part in "${@:6}"; do
+      echo "${part} crypt"
+      case ${part} in
+        /dev/a | /dev/b) printf '/dev/first disk\n/dev/second disk\n' ;;
+        /dev/c) echo "/dev/usb disk" ;;
+        /dev/n) echo "/dev/nameless disk" ;;
+        /dev/loop0) echo "/dev/loop0 loop" ;;
+        /dev/ram0 | /dev/zram1) echo "${part} disk" ;;
+        *) exit 1 ;;
+      esac
+    done
+    ;;
+  "--noheadings --nodeps --list --output PATH,MODEL,SIZE /dev/"*)
+    case ${*:6} in
+      "/dev/first /dev/second")
+        printf '/dev/first   A disk  1T\n/dev/second  A disk  1T\n'
+        ;;
+      /dev/usb) echo "/dev/usb     A stick 8G" ;;
+      *) exit 1 ;;
+    esac
+    ;;
+  *) exit 9 ;;
+esac
+"""
+DISKS = {"PC": "/dev/a btrfs", "STICK": "systemd-1 autofs\n/dev/c vfat"}
 UNPINNED = {
     "version": 2,
     "flakes": [
@@ -321,15 +358,18 @@ class SecretsTest(unittest.TestCase):
         others = self.work / "bin"
         others.mkdir()
         bootstrap = OTHER.format(nix=self.nix)
-        for name in ("age", "age-keygen", "jq", "nix", "sops", "sync"):
+        stands = {"findmnt": FINDMNT, "lsblk": LSBLK, "nix": bootstrap}
+        unused = ("age", "age-keygen", "cmp", "jq", "sops", "sync")
+        for name in (*stands, *unused):
             other = others / name
-            other.write_text(bootstrap if name == "nix" else "#!/bin/false\n")
+            other.write_text(stands.get(name, "#!/bin/false\n"))
             other.chmod(0o755)
         nobody = {
             name: value
             for name, value in os.environ.items()
             if not name.startswith("GIT_")
         } | {
+            **DISKS,
             "GIT_CONFIG_GLOBAL": "/dev/null",
             "GIT_CONFIG_SYSTEM": "/dev/null",
             "NIX_CONFIG_HOME": str(settings),
@@ -340,7 +380,9 @@ class SecretsTest(unittest.TestCase):
         settled.start()
         self.addCleanup(settled.stop)
         self.folder = Folder(self.work / "folder", start)
-        self.copies = (self.work / "pc.age", self.work / "stick.age")
+        self.stick = self.work / "stick"
+        self.stick.mkdir()
+        self.copies = (self.work / "pc.age", self.stick / "owner.age")
 
     def make_owner(self) -> str:
         status, said = self.folder.owner(*self.copies, answers=(TYPED,) * 3)
@@ -348,7 +390,7 @@ class SecretsTest(unittest.TestCase):
         return self.folder.owner_pub.read_text().strip()
 
     def files_beside(self) -> set[str]:
-        folders = (self.work, self.folder.owner_pub.parent)
+        folders = (self.work, self.stick, self.folder.owner_pub.parent)
         return {str(path) for folder in folders for path in folder.iterdir()}
 
 
@@ -388,10 +430,69 @@ class OwnerTest(SecretsTest):
         self.assertEqual(status, 0, said)
         self.assertIn(public, said)
 
+    def test_the_last_words_name_the_disks_of_each_copy(self) -> None:
+        status, said = self.folder.owner(*self.copies, answers=(TYPED,) * 3)
+        self.assertEqual(status, 0, said)
+        first, second = self.copies
+        disks = "/dev/first A disk 1T, /dev/second A disk 1T"
+        self.assertIn(f"  {first}, on {disks}\r\n", said)
+        self.assertIn(f"  {second}, on /dev/usb A stick 8G\r\n", said)
+
+    def test_a_copy_on_what_is_no_disk_has_its_source(self) -> None:
+        with mock.patch.dict(os.environ, {"PC": "rpool/home zfs"}):
+            status, said = self.folder.owner(*self.copies, answers=(TYPED,) * 3)
+        self.assertEqual(status, 0, said)
+        self.assertIn(f"  {self.copies[0]}, on rpool/home\r\n", said)
+
+    def test_two_copies_that_go_together_are_refused(self) -> None:
+        before = self.files_beside()
+        for name, source, status, why in (
+            ("STICK", DISKS["PC"], 73, "both copies are on one disk"),
+            ("STICK", "/dev/b vfat", 73, "both copies are on one disk"),
+            ("PC", "/dev/a:/dev/c bcachefs", 73, "both copies are on one"),
+            ("STICK", "/dev/c:/dev/a bcachefs", 73, "both copies are on one"),
+            ("STICK", "udev devtmpfs", 73, "a copy in the memory of this PC"),
+            ("STICK", "a ramfs", 73, "a copy in the memory of this PC"),
+            ("STICK", "tmpfs tmpfs", 73, "a copy in the memory of this PC"),
+            ("PC", "overlay overlay", 73, "a copy in the memory of this PC"),
+            ("STICK", "/dev/ram0 ext4", 73, "a copy in the memory of this PC"),
+            ("PC", "/dev/zram1 ext4", 73, "a copy in the memory of this PC"),
+            ("STICK", "/dev/loop0 ext4", 69, "no disk is below /dev/loop0"),
+            ("STICK", "/home/me/.keys fuse.gocryptfs", 69, "another name"),
+            ("STICK", "/dev/x vfat", 69, "does not tell which disk holds"),
+            ("STICK", "/dev/n vfat", 69, "lsblk, of util-linux, does not name"),
+            ("STICK", "", 69, "findmnt, of util-linux, does not tell the disk"),
+            ("PC", " tmpfs", 69, "findmnt, of util-linux, does not tell what"),
+        ):
+            with (
+                self.subTest(name, source=source),
+                mock.patch.dict(os.environ, {name: source}),
+            ):
+                ended, said = self.folder.owner(
+                    *self.copies, answers=(TYPED,) * 3
+                )
+                self.assertEqual(ended, status, said)
+                self.assertIn(why, said)
+                self.assertNotIn("nter passphrase", said)
+                self.assertEqual(self.files_beside(), before)
+        for first, second in (
+            ("rpool/home zfs", "rpool/keys zfs"),
+            ("nas:/home nfs4", "nas:/keys nfs4"),
+            ("//nas/home cifs", "//nas/keys cifs"),
+        ):
+            with (
+                self.subTest(first, second=second),
+                mock.patch.dict(os.environ, {"PC": first, "STICK": second}),
+            ):
+                ended, said = self.folder.owner(
+                    *self.copies, answers=(TYPED,) * 3
+                )
+                self.assertEqual(ended, 73, said)
+                self.assertIn("both copies are on one disk", said)
+
     def test_two_copies_named_from_the_folder_land_beside_it(self) -> None:
         elsewhere = self.work / "elsewhere"
-        for folder in (self.work, elsewhere / "folder"):
-            (folder / "stick").mkdir(parents=True)
+        (elsewhere / "folder/stick").mkdir(parents=True)
         copies = ("../pc.age", "../stick/pc.age")
         status, said = self.folder.secrets(
             "owner",
@@ -422,7 +523,7 @@ class OwnerTest(SecretsTest):
                 ("on disk", r"syncfs\(\d+<(.+)>\)\s+= 0$"),
                 ("out of memory", r"fadvise64\(\d+<(.+)>, .*DONTNEED\)\s+= 0$"),
                 ("opened", r'execve\(.*"--decrypt", "--", "([^"]+)"'),
-                ("compared", r'execve\(.*"cmp", "--", "[^"]+", "([^"]+)"'),
+                ("compared", r'execve\(.*/cmp", "--", "[^"]+", "([^"]+)"'),
             )
             for file in map(Path, re.findall(pattern, call))
         ]
@@ -431,7 +532,7 @@ class OwnerTest(SecretsTest):
         )
         first, second, public = drafts
         self.assertEqual(
-            [self.work, self.work, self.folder.owner_pub.parent],
+            [self.work, self.stick, self.folder.owner_pub.parent],
             [draft.parent for draft in drafts],
         )
         self.assertEqual(
@@ -477,7 +578,10 @@ class OwnerTest(SecretsTest):
             while len(full) < len(self.copies) and time.monotonic() < end:
                 full += [
                     file
-                    for file in self.work.glob(".owner.*")
+                    for file in (
+                        *self.work.glob(".owner.*"),
+                        *self.stick.glob(".owner.*"),
+                    )
                     if file not in full and file.stat().st_size
                 ]
                 time.sleep(0.01)
@@ -668,7 +772,7 @@ class SyncTest(SecretsTest):
         self.two = self.two.rename(self.folder.people / "bob/two.sops.json")
         status, said = self.folder.owner(
             copy,
-            self.work / "neighbour-2.age",
+            self.stick / "neighbour.age",
             answers=(TYPED,) * 3,
             person="bob",
         )
@@ -932,7 +1036,7 @@ class SyncTest(SecretsTest):
         other_pub = self.folder.owner_pub.read_bytes()
         self.folder.owner_pub.unlink()
         status, said = self.folder.owner(
-            other, self.work / "other-2.age", answers=(TYPED,) * 3
+            other, self.stick / "other.age", answers=(TYPED,) * 3
         )
         self.assertEqual(status, 0, said)
         self.folder.owner_pub.write_bytes(other_pub)
