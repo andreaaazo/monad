@@ -266,8 +266,7 @@ func (history *History) Files(ctx context.Context, state string) ([]string, erro
 }
 
 // IsLeft says whether Here leaves a file out by its name, or by one above it: what the copy on a
-// stick
-// writes, and a file that is not whole yet.
+// stick writes, and a file that is not whole yet.
 func IsLeft(file string) bool {
 	parts := strings.Split(file, "/")
 

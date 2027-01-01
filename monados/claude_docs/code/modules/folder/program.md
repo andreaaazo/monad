@@ -62,7 +62,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - `notices.json`: a list of `kind`, `text`, one line, and `files`, written whole at each look. A name in what to type goes
   through `notice.Typed`: another device chose it.
 - `devices/<name>.json`, version 1: `signs`, `meets`, `person`, `opens` of a workstation, `opens` of a stick, `address`, `identity` of a
-  server. A new field joins it; an unknown version is refused by name, and the file stays.
+  server. A new field joins it, flat: `meet.md`. An unknown version is refused by name.
 
 ## Open points
 

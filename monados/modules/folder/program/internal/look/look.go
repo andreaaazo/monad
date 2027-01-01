@@ -87,7 +87,7 @@ func (look *Look) Once(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	late, err := look.newcomers()
+	late, err := look.newcomers(ctx)
 	if err != nil {
 		return err
 	}

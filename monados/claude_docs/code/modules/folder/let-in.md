@@ -49,10 +49,12 @@ the port, `guest.nix` their names.
   an arrival: what the owner is writing stays, and waits as before. A commit by hand that waits comes after it.
 - Refused, it changes nothing: a machine that does not evaluate, no network for a new lock, an edit on the same file.
 
-## Who came in
+## Who came in, went, or changed
 
-- `came.json`: each device that a change let in, by a commit by hand too, by whose word: who signed the first change that gave it its keys, or whom that quotes. Each look says it, 1440 times, a day
-  of use: no clock. The device that did it says it too.
+- `came.json`: each file of `devices/`, a server and a stick too, that came, went, or has another key or address, each of those by whose word:
+  who last wrote it so, or whom that quotes. Each look says it, 1440 times, a day of use, until it is as before.
+- It is told against the state before the first change of that day. No line gives a machine back a key that itself changed: who has it may
+  have the old one. Its own file a PC writes again at the next look, untold.
 
 ## Open points
 

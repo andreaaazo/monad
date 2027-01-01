@@ -12,6 +12,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -142,7 +143,7 @@ func TestEachTerminalSaysWhoCameIn(t *testing.T) {
 	says(lap, "lamp bed", "sofa bed")
 	late := filepath.Join(desk.State, "came.json")
 	content, err := os.ReadFile(late)
-	if err != nil || string(content) != `{"sofa":{"by":"desk","in":true,"looks":1439}}` {
+	if err != nil || !strings.Contains(string(content), `"in":true,"looks":1439}}`) {
 		t.Fatalf("desk goes on to say %s: %v", content, err)
 	}
 	content = bytes.Replace(content, []byte("1439"), []byte("1"), 1)
@@ -241,6 +242,142 @@ func TestSaysWhoLetItInThoughOutSince(t *testing.T) {
 	if lap.is("devices/bed.json") || len(said) != 2 ||
 		!strings.HasPrefix(said[1].Text, "lamp came into your folder, let in by bed. ") {
 		t.Fatalf("lap says %+v", said)
+	}
+}
+
+// TestSaysWhatOfADeviceChanged is each thing by which the others meet a device, or seal for it,
+// changed by one that is in: it is said with who did it until it is as it was.
+func TestSaysWhatOfADeviceChanged(t *testing.T) {
+	t.Parallel()
+
+	const stick, server = "devices/stick-1.json", "devices/mail.json"
+
+	homes := house(t, "desk", "lap", "bed")
+	desk, lap, bed := homes[0], homes[1], homes[2]
+	first, later := trial.New(t).Key, trial.New(t).Key
+	desk.fills(map[string]string{
+		server: carries(
+			"192.0.2.7",
+			first,
+		),
+		stick: `{ "opens": "age1pq1abc", "version": 1 }` + "\n",
+	})
+	said := lap.hears(desk)
+	if len(said) != 2 ||
+		!strings.HasPrefix(said[0].Text, "mail, a server, came into your folder, ") ||
+		!strings.HasPrefix(said[1].Text, "stick-1, a stick that opens its copies, came into ") {
+		t.Fatalf("lap says %+v", said)
+	}
+	lap.goes()
+	desk.fills(map[string]string{server: strings.ReplaceAll(desk.Read(server), ", ", ",   ")})
+	if again := lap.hears(desk); !reflect.DeepEqual(again, said) {
+		t.Fatalf("of one that came, in other words, lap says %+v", again)
+	}
+	bed.hears(lap)
+	bed.unsays()
+	lap.goes()
+	lap.unsays()
+	lap.fills(map[string]string{
+		server: carries(
+			"192.0.2.8",
+			later,
+		),
+		stick: `{ "opens": "age1pq1xyz", "version": 1 }` + "\n",
+	})
+	if said = lap.looks(); len(said) != 2 ||
+		!strings.Contains(said[0].Text, "by the word of lap. ") ||
+		!strings.Contains(said[0].Text, "If you do not mean it, a program did it here: type in ") {
+		t.Fatalf("of what it did itself lap says %+v", said)
+	}
+	desk.hears(lap)
+	desk.goes()
+	desk.fills(map[string]string{server: carries("192.0.2.9", later)})
+	said = bed.hears(lap)
+	if len(said) != 2 ||
+		!strings.HasPrefix(said[0].Text, "Of mail, a server, this changed: address, "+
+			"identity, by the word of lap. ") ||
+		!strings.HasPrefix(said[1].Text, "Of stick-1, a stick "+
+			"that opens its copies, this changed: opens, by the word of lap. ") {
+		t.Fatalf("bed says %+v", said)
+	}
+	said = bed.hears(desk)
+	if len(said) != 2 ||
+		!strings.Contains(said[0].Text, "this changed: address, by the word of desk, "+
+			"identity, by the word of lap. ") ||
+		!strings.Contains(said[0].Text, "it, one of them is in other hands, or a program there ") {
+		t.Fatalf("after another change bed says %+v", said)
+	}
+	for _, one := range said {
+		bed.shell(one.Text, "in the folder: ")
+	}
+	if !bed.holds(server, "192.0.2.7") || !bed.holds(server, first) || !bed.holds(stick, "pq1abc") {
+		t.Fatalf("they are not as they were:\n%s%s", bed.Read(server), bed.Read(stick))
+	}
+	if said = bed.looks(); len(said) > 0 {
+		t.Fatalf("what is as it was is still said: %+v", said)
+	}
+	bed.goes()
+	desk.hears(bed)
+	desk.goes()
+	desk.fills(map[string]string{server: strings.ReplaceAll(desk.Read(server), ", ", ",  ")})
+	if said = bed.hears(desk); !alike(desk, bed) || len(said) > 0 {
+		t.Fatalf("of the same in other words bed says %+v", said)
+	}
+}
+
+// TestSaysWhichStickAndServerWent is each of them taken out by another device: nothing is left
+// there any more, and the line brings it back.
+func TestSaysWhichStickAndServerWent(t *testing.T) {
+	t.Parallel()
+
+	const stick, server = "devices/stick-1.json", "devices/mail.json"
+
+	homes := house(t, "desk", "lap")
+	desk, lap := homes[0], homes[1]
+	desk.fills(map[string]string{
+		server: `{ "address": "192.0.2.7", "identity": "` + trial.New(
+			t,
+		).Key + `", "version": 1 }` + "\n",
+		stick: `{ "opens": "age1pq1abc", "version": 1 }` + "\n",
+	})
+	desk.unsays()
+	lap.hears(desk)
+	lap.goes()
+	lap.Delete(stick)
+	lap.Delete(server)
+	lap.means("less")
+	lap.keeps()
+	said := desk.hears(lap)
+	if len(said) != 2 ||
+		!strings.HasPrefix(said[0].Text, "mail, a server, went out of your folder, "+
+			"put out by lap: nothing is left on it any more. ") ||
+		!strings.HasPrefix(said[1].Text,
+			"stick-1, a stick that opens its copies, went out of your folder, put out by lap: ") {
+		t.Fatalf("desk says %+v", said)
+	}
+	for _, one := range said {
+		desk.shell(one.Text, "in the folder: ")
+	}
+	if !desk.is(stick) || !desk.is(server) {
+		t.Fatal("the lines bring nothing back")
+	}
+	if said = desk.looks(); len(said) > 0 {
+		t.Fatalf("what is back is still said: %+v", said)
+	}
+}
+
+// TestTakesNoDeviceThatReadsTwoWays is a file that Go reads as one thing and Nix as another.
+func TestTakesNoDeviceThatReadsTwoWays(t *testing.T) {
+	t.Parallel()
+
+	homes := house(t, "desk", "lap")
+	desk, lap := homes[0], homes[1]
+	lap.Write("devices/stick-1.json", `{ "opens": "age1pq1abc", "more": { "signs": "`+
+		trial.New(t).Key+`" }, "version": 1 }`+"\n")
+	lap.tells(desk, lap.signs(lap.Git("rev-parse", shared)))
+	if said := desk.looks(); desk.is("devices/stick-1.json") || len(said) != 1 ||
+		!strings.Contains(said[0].Text, "it says one thing twice, or not as monadOS writes it") {
+		t.Fatalf("desk says %+v", said)
 	}
 }
 

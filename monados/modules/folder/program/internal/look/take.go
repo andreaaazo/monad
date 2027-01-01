@@ -156,9 +156,8 @@ func (look *Look) comes(taking *taking, says string) {
 	}
 }
 
-// fits refuses a change with which a machine does not evaluate, that has not this machine,
-// that a newer monadOS wrote, with more devices than a person has, or with a link or a name, which
-// no
+// fits refuses a change with which a machine does not evaluate, that has not this machine, that
+// a newer monadOS wrote, with more devices than a person has, or with a link or a name, which no
 // device may give.
 func (look *Look) fits(ctx context.Context, seen *looked, from, next string) error {
 	strange, why, err := look.History.Strange(ctx, next)

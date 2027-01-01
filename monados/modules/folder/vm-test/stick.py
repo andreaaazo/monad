@@ -225,7 +225,7 @@ def say_what_stops_the_copy(owner: Owner, name: str) -> None:
         raise AssertionError(message)
     pull(owner, name)
     owner.run(f"rm {FOLDER}/lost.txt")
-    if "stick" in owner.reads():
+    if "on the stick" in owner.reads():
         message = f"with no stick a terminal says {owner.reads()}"
         raise AssertionError(message)
 
