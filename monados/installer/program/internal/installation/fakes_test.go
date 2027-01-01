@@ -209,7 +209,7 @@ func (fake *programs) Read(
 
 		return []byte(writtenText), nil
 	case run == readNix+writtenText+" --json --option pure-eval true":
-		return []byte(cmp.Or(fake.rereads, fake.encoded)), nil
+		return fake.reread()
 	}
 
 	return fake.tell(run)
@@ -309,6 +309,16 @@ func (fake *programs) record(run string) error {
 	return fake.stop.next(run)
 }
 
+func (fake *programs) reread() ([]byte, error) {
+	var read any
+	decodeErr := json.Unmarshal([]byte(cmp.Or(fake.rereads, fake.encoded)), &read)
+	if decodeErr != nil {
+		return nil, decodeErr
+	}
+
+	return json.Marshal(read)
+}
+
 func (fake *programs) tell(run string) ([]byte, error) {
 	for prefix, answer := range fake.answers {
 		if strings.HasPrefix(run, prefix) {
@@ -389,8 +399,8 @@ func installer(fake *programs, human *person, paths Paths) *Installation {
 		Code:   theCode,
 		Data:   carried(paths),
 		Installed: &Installed{
-			Label: "system", Keys: "/persist/keys/sbctl", Name: "opened",
-			Repository: "/persist/monad",
+			Key: "/persist/keys/age.txt", Keys: "/persist/keys/sbctl", Label: "system",
+			Name: "opened",
 			Mounts: []Mount{
 				{Device: "/dev/opened", Options: "subvol=@nix", Path: "/nix"},
 				{Device: "/dev/opened", Options: "subvol=@persist", Path: "/persist"},

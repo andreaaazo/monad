@@ -127,6 +127,7 @@ let
           read = {
             inherit text;
             drivers = guest.config.boot.initrd.kernelModules;
+            install = toString guest.config.disko.imageBuilder.qemu;
             passwords = map (
               disk: disk.content.partitions.system.content.passwordFile or null
             ) (lib.attrValues guest.config.disko.devices.disk);
@@ -152,7 +153,6 @@ let
     import ./vm-server.nix {
       inherit (machine { host = serverHost { disks = disksOf // changes; }; }) config;
       inherit lib;
-      pkgs = { };
     };
 in
 {
@@ -301,6 +301,33 @@ in
       scsiDisks = [ ];
     };
   };
+
+  testStartsAndInstallsNoVmByEmulation = {
+    expr = lib.mapAttrs (
+      _: vm: found "accel=([^ ]+) " "${vm.install} ${vm.text}"
+    ) vms;
+    expected = lib.mapAttrs (_: _: [
+      "kvm"
+      "kvm"
+    ]) vms;
+  };
+
+  testInstallsTheVmAgainAfterAChangeAndKeepsNothingOfAStart =
+    let
+      steps = [
+        "if [[ ! -f installed || $(<installed) != \"$installer\" ]]; then"
+        "rm --force -- installed efivars.fd ./*.qcow2"
+        "printf 'The install of example failed. Log: %s\\n' \"$state/install.log\" >&2"
+        "printf '%s' \"$installer\" >installed"
+        "-snapshot \\"
+      ];
+    in
+    {
+      expr = lib.filter (line: lib.elem line steps) (
+        map lib.strings.trim (lib.splitString "\n" script)
+      );
+      expected = steps;
+    };
 
   testTriesEachHostWithItsMemoryAndItsLock = {
     expr =

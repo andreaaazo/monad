@@ -223,6 +223,7 @@ let
       systemPackages = [
         pkgs.compsize
         pkgs.cryptsetup
+        pkgs.e2fsprogs
         pkgs.fio
       ];
     };

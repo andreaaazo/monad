@@ -6,6 +6,7 @@
   hostPkgs,
   installer,
   lib,
+  machines ? null,
   reference,
   server,
   sources,
@@ -46,7 +47,17 @@ in
     revision = null;
   };
 
-  isoImage.makeBiosBootable = lib.mkForce false;
+  isoImage = {
+    makeBiosBootable = lib.mkForce false;
+    storeContents = lib.mkIf (machines != null) (
+      lib.mkForce (
+        import ../iso/closure.nix {
+          inherit lib sources;
+          inherit (reference) pkgs;
+        } machines
+      )
+    );
+  };
 
   systemd.services = {
     register-nix-paths.script = lib.mkForce ''
