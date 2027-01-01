@@ -345,7 +345,7 @@ class CopyTest(Copying):
         self.assertEqual(0, status, said)
         self.assertEqual(3, len(PROMPT.findall(said.encode())), said)
         self.assertIn(f"The copy is whole, in:\r\n  {self.today}\r\n", said)
-        self.assertNotIn("older copy", said)
+        self.assertNotIn("older copies", said)
         self.assertNotIn("This stick has", said)
         self.assertNotIn(WAITS, said)
         self.assertEqual({self.today, self.key}, set(self.stick.iterdir()))
@@ -364,20 +364,26 @@ class CopyTest(Copying):
 
     def test_an_older_copy_with_no_change_is_named_to_be_deleted(self) -> None:
         self.write(".monad-folder-history", "of a copy taken back")
-        for month in (1, 2):
-            (self.stick / f"machines-2026-0{month}-01.age").touch()
-        newer = self.stick / "machines-9999-01-01.age"
-        named = self.stick / f"machines-2026-01-01-{'0' * 16}.age"
-        for file in (newer, named):
+        for day in ("01-01", "01-01-0000000000000012", "02-01"):
+            (self.stick / f"machines-2026-{day}.age").touch()
+        others = {
+            self.stick / f"machines-{name}.age"
+            for name in (
+                "9999-01-01",
+                "9999-01-01-0000000000000001",
+                "2026-01-01-1234567890123456",
+                "2026-01-01-00000000000000ff",
+            )
+        }
+        for file in others:
             file.touch()
-        said = self.ends(0, "brings back each key", "--", self.stick)
+        said = self.ends(0, "bring back each key", "--", self.stick)
         self.assertIn("which may be newer. Delete one only", said)
         removes = re.findall(r"^  (rm .*)\r$", said, re.MULTILINE)
         run("bash", "-c", "\n".join(removes))
         self.assertNotIn("./.monad-folder-history", self.opened(self.today))
         self.assertEqual(
-            {self.today, self.key, self.kept(1), newer, named},
-            set(self.stick.iterdir()),
+            {self.today, self.key, *others}, set(self.stick.iterdir())
         )
 
     def test_a_copy_of_the_same_day_stays_and_is_named(self) -> None:
@@ -389,10 +395,12 @@ class CopyTest(Copying):
             self.mark.write_text(STALE, encoding="utf-8")
             said = self.unasked()
             self.assertIn(f"The copy is whole, in:\n  {self.today}\n", said)
-            _, named = said.split("Delete one only once this folder holds all")
-            for one in range(1, number + 1):
-                self.assertIn(f"\n  {shlex.quote(str(self.kept(one)))}\n", named)
-            self.assertNotIn("rm --", said)
+            _, named = said.split("each key that you took out since.")
+            wanted = [
+                f"  rm -- {shlex.quote(str(self.kept(one)))}"
+                for one in range(1, number + 1)
+            ]
+            self.assertEqual(wanted, sorted(named.splitlines()[1:]))
         self.assertEqual("of this morning", self.kept(1).read_text())
         self.assertEqual(both, self.kept(2).read_bytes())
         for copy, holds in (

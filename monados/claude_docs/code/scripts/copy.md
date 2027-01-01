@@ -36,12 +36,12 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
    `held`.
 5. `tar` to `age`, for the key of the stick and one of a single use, in a draft on the stick, then `sync --file-system`.
 6. `dd iflag=nocache count=0` drops its pages, which it does only after a `sync` (trial, `fincore`): the comparison, by the key of a single
-   use, reads the stick, not the memory.
+   use, reads the stick.
 7. The name `machines-<day>-<change>.age`, with the day of the change, which a restore compares with a server's; with no history, the day of
-   the copy alone. `sync` again. One of that day already there, another PC's or with what was deleted since, first gets a number of 16
-   digits after the day, which `restore` reads and sorts before the newest: a time in each name it would not read.
-8. The copies whose change the history follows go. With no history, those of a day before are named, with their `rm`. Any other may be
-   newer, of a PC not heard yet or lost: named, to be kept.
+   the copy alone. `sync` again. One of that day already there first gets 16 digits after the day, a form that `restore` reads, and the
+   newest keeps the day alone, as the guide says. A time would need the same zeros.
+8. The copies whose change the history follows go. With no history, those of the day or before are named, with the `rm` for once the folder
+   holds what they do, as a machine deleted by mistake. Any other may be newer, of a PC not heard yet or lost: named, to be kept.
 9. The state goes in `copied`.
 
 - A stop takes the draft away, and the copies of before stay. One that a pull left goes at the next.
@@ -61,8 +61,8 @@ steps: "Copy Your Folder to a Stick" of `installer/README.md`. How it comes back
 
 - `test_copy.py`: the two commands of the guide, then each way they stop, with the stick and the folder as they were. A restore,
   then the next copy.
-- `test_folder.py`: the state, the warning that comes and goes, the app that starts.
-- A test that sends HUP or INT resets them in the child first: under `nohup` it hung.
+- `test_folder.py`: the state, the warning, the app that starts.
+- A test resets HUP and INT in the child: under `nohup` it hung.
 
 ## Open points
 

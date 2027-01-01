@@ -409,6 +409,7 @@ hold_history() {
 find_older() {
   local -r copy=${1}
   local file
+  local -r numbered='-([0-9]{4}-[0-9]{2}-[0-9]{2})(-0{8}[0-9]{8})?\.age$'
 
   set +o noglob
   rm --force -- "${stick}"/.machines.??????????
@@ -418,7 +419,7 @@ find_older() {
     elif [[ -n ${change} && ${file} =~ -([0-9a-f]{16})\.age$ ]] \
       && "${git}" merge-base --is-ancestor "${BASH_REMATCH[1]}" "${change}" 2>/dev/null; then
       replaced+=("${file}")
-    elif [[ -z ${change} && ${file} =~ -[0-9]{2}\.age$ && ${file} < ${copy} ]]; then
+    elif [[ -z ${change} && ${file} =~ ${numbered} && ! ${BASH_REMATCH[1]} > ${day} ]]; then
       older+=("${file}")
     else
       others+=("${file}")
@@ -441,7 +442,7 @@ keep_same_day() {
     number+=1
   done
   put "${copy}" "${kept}"
-  others+=("${kept}")
+  older+=("${kept}")
 }
 
 main() {
@@ -475,15 +476,15 @@ main() {
   list_devices
   readonly began devices exported given left_out
 
-  local copy
+  local copy day
   if [[ -n ${change} ]]; then
-    local day
     day=$("${git}" show --no-patch --format=%cs "${change}")
     copy=${stick}/machines-${day}-${change:0:16}.age
   else
-    printf -v copy '%s/machines-%(%F)T.age' "${stick}" -1
+    printf -v day '%(%F)T' -1
+    copy=${stick}/machines-${day}.age
   fi
-  readonly copy
+  readonly copy day
 
   local state
   state=$("${nix}" "${NIX_FLAGS[@]}" eval --raw --no-update-lock-file "path:${given}#lib.copy.state") \
@@ -506,7 +507,7 @@ main() {
   fi
 
   find_older "${copy}"
-  readonly older replaced
+  readonly others replaced
 
   local once for_once
   once=$("${age}/age-keygen" -pq 2>/dev/null) || die "${EX_SOFTWARE}" 'age-keygen makes no key'
@@ -525,7 +526,7 @@ main() {
     | "${tar}" --compare --directory="${given}" --file=- \
     || die "${EX_DATAERR}" 'no copy is made: the stick did not keep it, or a file changed meanwhile. The lines above say which'
   keep_same_day "${copy}"
-  readonly others
+  readonly older
   put "${draft}" "${copy}"
 
   if ((${#replaced[@]} > 0)); then
@@ -549,7 +550,7 @@ main() {
     printf 'This folder holds an edit that is not in the copy: %s. Do what a new terminal says of it, or wait two minutes if it says nothing, and copy again.\n' "${edit}"
   fi
   if ((${#older[@]} > 0)); then
-    printf 'An older copy brings back each key that you took out since. Delete them:\n'
+    printf 'These older copies, of this PC or of another, bring back each key that you took out since. Delete one only once this folder holds all else that it does, as a machine deleted by mistake:\n'
     printf '  rm -- %s\n' "${older[@]@Q}"
   fi
   if ((${#others[@]} > 0)); then
