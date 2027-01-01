@@ -72,6 +72,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `keep-outputs` | it keeps build tools too; for offline work |
 | `harmonia-gc` | faster, but it does not choose which versions stay; for a very large store |
 | `beesd` | it deduplicates btrfs all the time, with 1 GiB of memory by default |
+| Builds that give way: `nix-daemon` in a slice of its own, `CPUWeight` `idle` or 20 | who enters gains nothing: a login under a build is 0.30 s, and 0.32 at 20. Beside a service that takes every processor, an update ends 3.5 times later at 20, and not in 15 minutes at `idle`: a security fix that waits (role `cloud`, one pair in CI, run 53146648635). Worth it once there is a service to protect |
 | The machines on `main` | Renovate changes it twice a day, and nothing was installed from it yet (the user decided) |
 | Following the last tag | its name changes each time: it needs a script (the user decided) |
 | Packages one month late, as in Omarchy | fixes are late too; the tests do that work (the user decided) |
