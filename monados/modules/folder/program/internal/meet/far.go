@@ -19,7 +19,7 @@ import (
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/tunnel"
 )
 
-// Rare is how often a server away from home is asked with no other need.
+// Rare is how often a server away from home is asked with no other need, by a machine on the air.
 const rare = 6 * time.Hour
 
 // moment is what there is now to ask the servers for.
@@ -30,6 +30,8 @@ type moment struct {
 	sealed string
 	// Links are the cards on a network.
 	links []tunnel.Link
+	// OnAir says that a radio is on one, which may be a strange one.
+	onAir bool
 }
 
 // visit is when a server was visited, whatever came of it.
@@ -53,7 +55,7 @@ func IsFar(address string) bool {
 // now is what there is to ask for. A machine with no IPv6 has no cards in the list that it reads:
 // it asks for the other reasons.
 func (carrier *Carrier) now(among *among) (*moment, error) {
-	now := &moment{sealed: among.sealed()}
+	now := &moment{onAir: tunnel.OnAir(carrier.Root), sealed: among.sealed()}
 	content, err := os.ReadFile(filepath.Join(carrier.Run, since))
 	if err != nil || json.Unmarshal(content, &now.visits) != nil || now.visits == nil {
 		now.visits = make(map[string]*visit)
@@ -101,9 +103,9 @@ func (carrier *Carrier) dues(
 
 // due says whether a server gets a visit now: at a start, for something new at once, and else not
 // within ten minutes of the last one, whatever happens. Then one that did not get all, and one at
-// home, as it costs nothing and only who is there sees it. One away for a reason alone, as each
-// visit tells a strange network whose machine this is. Each has its own turn: one may be out of
-// reach while another is not.
+// home, as it costs nothing and only who is there sees it. On the air one away for a reason alone,
+// as each visit tells a strange network whose machine this is: a cable is the one of home. Each has
+// its own turn: one may be out of reach while another is not.
 func (carrier *Carrier) due(
 	ctx context.Context,
 	server *other,
@@ -121,8 +123,8 @@ func (carrier *Carrier) due(
 		return false
 	}
 
-	return found == nil || found.Left != now.sealed && found.Early <= tries ||
-		!carrier.Far(server.Address) || now.joined(was.Links) || !within(was.At, rare)
+	return !found.hasAll(now.sealed) || !carrier.Far(server.Address) || !now.onAir ||
+		now.joined(was.Links) || !within(was.At, rare)
 }
 
 // joined says whether a card came to a network since a visit: Ups holds its number too.

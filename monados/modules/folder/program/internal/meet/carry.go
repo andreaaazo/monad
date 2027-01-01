@@ -482,6 +482,12 @@ func (answer *answer) fails(name, astray string, marks map[string]string) []stri
 	return append([]string{text}, spoiled...)
 }
 
+// hasAll says whether a server has what it should, and gave all. One that another device may have
+// kept from that, too often in a day, passes for one.
+func (answer *answer) hasAll(sealed string) bool {
+	return answer != nil && (answer.Left == sealed || answer.Early > tries)
+}
+
 // late is when this machine last left the folder on a server, once that is long ago.
 func (answer *answer) late(name string) string {
 	if answer.Reached.IsZero() {

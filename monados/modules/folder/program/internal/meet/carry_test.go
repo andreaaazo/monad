@@ -255,6 +255,8 @@ func TestWhatDidNotComeFromAServerAwayIsAskedSoon(t *testing.T) {
 		goes.Write(name, content)
 	}
 	one.by.Far = func(string) bool { return true }
+	one.links(wired)
+	one.onAir()
 	goes.closes()
 	goes.most = 2
 	goes.opens(one.device.Key)
@@ -283,6 +285,7 @@ func TestAFaultWhileAFileComesIsAskedSoon(t *testing.T) { //nolint:paralleltest 
 	one, other := pcs[desk], pcs[lap]
 	one.by.Far = func(string) bool { return true }
 	one.links(wired)
+	one.onAir()
 	one.rounds()
 	roundWith := func(fault int) int {
 		other.device.Write("machine", "lap, before fault "+strconv.Itoa(fault)+"\n")
@@ -315,6 +318,7 @@ func TestWhatThisMachineLackedIsAskedSoon(t *testing.T) {
 	one := pcs[desk]
 	one.by.Far = func(string) bool { return true }
 	one.links(wired)
+	one.onAir()
 	pcs[lap].rounds()
 	key := one.by.Opens
 	one.by.Opens = nil
@@ -338,6 +342,7 @@ func TestNoiseOnAServerAwayBringsFewVisits(t *testing.T) {
 	one := pcs[desk]
 	one.by.Far = func(string) bool { return true }
 	one.links(wired)
+	one.onAir()
 	one.rounds()
 	one.later(7 * time.Hour)
 	leaves := func(noise string) {
@@ -364,6 +369,7 @@ func TestAServerAwayThatIsFullGetsFewVisits(t *testing.T) {
 	one := pcs[desk]
 	one.by.Far = func(string) bool { return true }
 	one.links(wired)
+	one.onAir()
 	server.does = "internal-sftp -P write -d " + server.Folder
 	for visit := range 6 {
 		one.asks("of a full server, visit "+strconv.Itoa(visit), visit < 4)
@@ -445,6 +451,51 @@ func TestAServerOutOfReachKeepsItsTurn(t *testing.T) {
 		one.asks(when+", after it", false)
 		one.device.Write("machine", when+"\n")
 		one.signs("a change")
+	}
+}
+
+// TestOnACableAloneAServerAwayIsAskedEachTime is a machine of which only the network at home knows,
+// so it learns as soon as before who was put out. One whose radio is on a network asks less, also
+// beside a cable, and with no IPv6.
+func TestOnACableAloneAServerAwayIsAskedEachTime(t *testing.T) {
+	t.Parallel()
+
+	const radio = "sys/class/net/wlan0/"
+	for name, story := range map[string]struct {
+		files   map[string]string
+		less    string
+		isAsked bool
+	}{
+		"a cable": {isAsked: true},
+		"a radio on no network": {
+			files: map[string]string{radio + "carrier": "0\n"}, isAsked: true,
+		},
+		"a radio beside it": {files: map[string]string{radio + "carrier": "1\n"}},
+		"a radio, with no IPv6": {
+			files: map[string]string{radio + "carrier": "1\n"}, less: "proc/net/if_inet6",
+		},
+	} {
+		pcs, _ := served(t, desk, lap)
+		one := pcs[desk]
+		one.by.Far = func(string) bool { return true }
+		one.links(wired)
+		if story.files != nil {
+			trial.Fill(t, one.Root, map[string]string{
+				radio + "device/vendor": "", radio + "phy80211/name": "phy0\n",
+				radio + "type": "1\n",
+			})
+			trial.Fill(t, one.Root, story.files)
+		}
+		if story.less != "" {
+			if err := os.Remove(filepath.Join(one.Root, story.less)); err != nil {
+				t.Fatal(err)
+			}
+		}
+		one.asks("at first, on "+name, true)
+		one.later(9 * time.Minute)
+		one.asks("nine minutes later, on "+name, false)
+		one.later(2 * time.Minute)
+		one.asks("eleven minutes later, on "+name, story.isAsked)
 	}
 }
 
@@ -1681,9 +1732,16 @@ func away(t *testing.T) *carries {
 	one := pcs[desk]
 	one.by.Far = func(string) bool { return true }
 	one.links(wired)
-	trial.Fill(t, one.Root, map[string]string{"sys/class/net/eth0/phy80211/name": "phy0\n"})
+	one.onAir()
 
 	return one
+}
+
+// onAir makes the card of this machine one of a wireless network.
+func (one *carries) onAir() {
+	one.tb.Helper()
+
+	trial.Fill(one.tb, one.Root, map[string]string{"sys/class/net/eth0/phy80211/name": "phy0\n"})
 }
 
 // asks is a look: whether it has to ask for a round, and the round.

@@ -34,13 +34,7 @@ Each workstation leaves its history on each server, sealed for the others (ADR 0
 
 ## A round
 
-1. The look asks for one, in `/run/monad-folder/carry.json`, when a server is due (`far.go`): at a start and for a change at once, else not
-   within ten minutes of its last visit. Each has its own turn.
-   - **One at home, every ten minutes, from a network that a card of this PC is on**, or a tunnel of its own (`internal/tunnel/route.go`):
-     elsewhere a packet to its private address would tell a stranger whose machine this is. After a week without it a line says so.
-   - **One away, when a card comes to a network, as at a wake, else every six hours**, or ten minutes until a visit ends well, thrice a day at
-     most for what another device may have done, as a file that does not open or a full server: each tells its address, by which a network knows this machine again. So what another PC left there
-     may wait for six hours.
+1. The look asks for one, in `/run/monad-folder/carry.json`, when a server is due: `carry-when.md`.
 2. The file: a `git bundle` under a note, a change that this device signs over the last one. age seals it for the `opens` of every other
    device and stick. A new one each day says that it is there.
 3. Its name is a hash of the key, then of the file: one listing says what is new, with no name.
@@ -82,5 +76,3 @@ The key of the stick opens what the servers hold: `Gather` takes each file as ab
 
 - A device that went out fills the disk of a server, or deletes, until it is shut (`servers.md`).
 - A device whose file does not read opens no newer copy, and the older goes: nothing is lost while this PC or another is there.
-- A strange network with the numbers of the house, or that says so of itself by DHCP, gets a packet all the same. A server at home with a
-  public address counts as one away; one behind a router of the house is not looked for, as any network may say that it leads there.
