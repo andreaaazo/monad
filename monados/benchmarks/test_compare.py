@@ -261,6 +261,20 @@ class Telling(Pairs):
         self.assertIn("Out of a limit: base 0 of 6, head 3 of 6.", above)
         self.assertEqual(below.count("| head out of a limit |"), 3)
 
+    def test_the_limits_that_the_last_red_run_passed_are_named(self) -> None:
+        both = run(copy=speed(1))
+        for number, limits in ((1, "old"), (2, "too slow; too large")):
+            red = replace(both, versions={**both.versions, history.RED: limits})
+            self.pair(number, base=both, head_red=red)
+        page = self.page()
+        self.assertIn(
+            "Limits that the last red head passed:\n\n"
+            "- too slow\n- too large\n\n",
+            page,
+        )
+        for absent in ("red base", "- old", "Versions:"):
+            self.assertNotIn(absent, page)
+
     def test_a_speed_that_was_not_judged_is_not_within_its_limits(
         self,
     ) -> None:

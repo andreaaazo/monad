@@ -22,8 +22,5 @@ in
         "monad.back=${cfg.server.wayBack}"
       ];
     };
-
-    systemd.tmpfiles.settings.monad-guard."/run/nixos/switch-to-configuration.lock".f.mode =
-      "0600";
   };
 }

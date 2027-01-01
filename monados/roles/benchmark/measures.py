@@ -186,6 +186,5 @@ def at_rest(driver: Driver, plain: QemuMachine, ours: QemuMachine) -> None:
             settings={TITLE: described["settings"]},
             results={TITLE: measures},
         ),
+        past_limits(measures),
     )
-    if past := past_limits(measures):
-        raise AssertionError("; ".join(past))

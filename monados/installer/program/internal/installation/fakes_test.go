@@ -173,7 +173,7 @@ func (fake *programs) Read(
 	case strings.HasPrefix(run, writeKeyRun):
 		return fake.copies(run, input)
 	case run == "ssh-keygen -l -f -":
-		return []byte(regexp.MustCompile(`(?m)^ssh-ed25519 (\S+)$`).
+		return []byte(regexp.MustCompile(`(?m)^(?:restrict )?ssh-ed25519 (\S+)$`).
 			ReplaceAllString(input, "256 SHA256:$1 no comment (ED25519)")), nil
 	case name == "nixfmt":
 		return []byte(input), nil
@@ -293,6 +293,7 @@ type attempt struct {
 	human     *person
 	variables firmwaretest.Variables
 	paths     Paths
+	plan      *plan
 	keys      string
 	wrong     int
 }

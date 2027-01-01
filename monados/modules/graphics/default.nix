@@ -9,5 +9,6 @@
     ./initrd.nix
     ./nvidia.nix
     ./options.nix
+    ./unused.nix
   ];
 }

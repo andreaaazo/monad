@@ -26,8 +26,20 @@ let
           hash = "sha256-Auv8JDGOmpf1sojLn6Gpsjm1gdYdktuSMnIVlRMKRfA=";
         }
         {
+          commit = "ae6c543e892f1fc55d16584ce1ef02e1969352af";
+          hash = "sha256-u0mu+y1IlhUPbFNYEffAfXPBnG0ln5bUV0ibpexVJjw=";
+        }
+        {
+          commit = "308e3536688c0011e11b2d9bfdc94cb38e52c060";
+          hash = "sha256-N+tnTJPUbDN8md7kUB7hCPotAkrt1+dgEJ/3XGC/tAo=";
+        }
+        {
           commit = "bd8989620ed6e80755f06cfdb18f5b4a3913493c";
           hash = "sha256-2phn9OVM8/ZnaH/UBJG9FKyANs9zcuKt8gC+9/qZXOE=";
+        }
+        {
+          commit = "97521ab4dd79a38b2c30d8d664b4e11f86680e88";
+          hash = "sha256-+NCEzE8LVQCJ/j11+vnz7BqZE3Zpr0X1232SCOLpqqw=";
         }
         {
           commit = "58088149872d014684a582fdb7ad01a5180c9bc5";
@@ -48,6 +60,10 @@ let
         {
           commit = "f0ddbc7aaaf60f12871eacf05ad132e98e058a83";
           hash = "sha256-JgFPxf0vDUZy1aNpUxyjpeTUEYj/MfzQL+Ahn8nw7Ks=";
+        }
+        {
+          commit = "6475b75e7e0e4f62b032e743df11a6f76836d564";
+          hash = "sha256-h2QUQvj4CEiKX0+KbSpzVfRll4MPdtBGD8j2vopeonc=";
         }
       ];
   });
