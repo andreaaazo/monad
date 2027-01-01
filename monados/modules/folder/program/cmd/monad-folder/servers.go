@@ -32,13 +32,16 @@ const (
 	sshCommand  = "ssh"
 	updatesWord = "updates"
 
-	// Shut lets nobody into the account by which the devices leave their copies on a server, and
-	// ends who is in it: sshd enters no ChrootDirectory that a group may write in. A start of the
-	// server opens it again, to who its version lets in.
+	// Shut lets nobody into the account by which the devices leave their copies on a server, then
+	// ends who is in it, also one that was on the way in: sshd enters no ChrootDirectory that a
+	// group may write in. A start of the server opens it again, to who its version lets in.
 	shut = `place=/var/lib/%[1]s
 [ -d "$place" ] || exit 0
-chmod g+w "$place" || exit
-pkill -KILL -u %[1]s || [ $? = 1 ]`
+chmod g+w "$place"
+shut=$?
+sleep 1
+pkill -KILL -u %[1]s || [ $? = 1 ] || exit 1
+exit $shut`
 
 	wrong  = "\"When Something Goes Wrong\" of README.md says what to do"
 	byHand = "the folder has no address of it: do \"Update a Server\" of README.md"

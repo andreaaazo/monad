@@ -146,9 +146,9 @@ func TestEachServerTakesTheVersionOfTheFolder(t *testing.T) {
 	hand := strings.Join([]string{"wrong", "zone", "key", "torn", "nobody"}, ": "+byHand+"\n  ")
 	want += "\nNot updated:\n  off: ssh says: no route\n  " + hand + ": " + byHand +
 		"\n  strange: strange does not evaluate: error: none\n  held: it may still take " +
-		"files from who went out, as it says above: " + wrong + "\n  fails: nh os test did not end well, as it " +
-		"says above: " + wrong + "\n  tried: it " +
-		"does not say whether the version stays: enter it, and do what its greeting says\n  " +
+		"files from who went out, as it says above: " + wrong + "\n  fails: nh os test did " +
+		"not end well, as it says above: " + wrong + "\n  tried: it does not say whether the " +
+		"version stays: enter it, and do what its greeting says\n  " +
 		"back: it went back to the version before, which lets in who went out\n  six" + notYet +
 		"monad-folder: some servers are not updated\n"
 	if err == nil || printed != want {
@@ -190,31 +190,29 @@ func TestAServerIsShutBeforeItsUpdate(t *testing.T) {
 	for name, tried := range map[string]struct {
 		chmod string
 		pkill string
-		ran   string
 		ends  int
 	}{
-		"with who is in it":        {chmod: "0", ends: 0, pkill: "0", ran: "chmod pkill"},
-		"with nobody in it":        {chmod: "0", ends: 0, pkill: "1", ran: "chmod pkill"},
-		"with who stays in it":     {chmod: "0", ends: 1, pkill: "3", ran: "chmod pkill"},
-		"with a disk that is full": {chmod: "5", ends: 5, pkill: "0", ran: "chmod"},
+		"with who is in it":    {chmod: "0", ends: 0, pkill: "0"},
+		"with nobody in it":    {chmod: "0", ends: 0, pkill: "1"},
+		"with who stays in it": {chmod: "0", ends: 1, pkill: "3"},
+		"with no room":         {chmod: "5", ends: 5, pkill: "0"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
 			home := t.TempDir()
+			account := "../.." + home + "/place"
 			trial.Fill(t, home, map[string]string{"place/sealed/copy": "the last"})
-			ran, ends := runsAt(t, home, "../.."+home+"/place", map[string]string{
-				"chmod": tried.chmod, "pkill": tried.pkill,
+			ran, ends := runsAt(t, home, account, map[string]string{
+				"chmod": tried.chmod, "pkill": tried.pkill, "sleep": "0",
 			})
-			for _, tool := range strings.Fields(tried.ran) {
-				ran = strings.Replace(ran, map[string]string{
-					"chmod": "chmod g+w /var/lib/../.." + home + "/place\n",
-					"pkill": "pkill -KILL -u ../.." + home + "/place\n",
-				}[tool], "", 1)
+			want := "chmod g+w /var/lib/" + account + "\nsleep 1\npkill -KILL -u " + account + "\n"
+			if ran != want || ends != tried.ends {
+				t.Errorf("it ends with %d, and runs\n%s", ends, ran)
 			}
 			held, err := os.ReadFile(home + "/place/sealed/copy")
-			if ran != "" || ends != tried.ends || err != nil || string(held) != "the last" {
-				t.Errorf("it ends with %d, and runs too\n%s: %s, %v", ends, ran, held, err)
+			if err != nil || string(held) != "the last" {
+				t.Errorf("the copy is %s: %v", held, err)
 			}
 		})
 	}
@@ -411,13 +409,18 @@ func (one *fleet) goes(types string, servers ...*server) (string, error) {
 
 // runsAt runs the step for an account whose folder is this one, with programs that end as they are
 // told: what it ran, and how it ended.
-func runsAt(t *testing.T, home, account string, tools map[string]string) (string, int) {
+func runsAt(
+	t *testing.T,
+	home, account string,
+	tools map[string]string,
+) (ran string, ends int) {
 	t.Helper()
 
 	trial.Fill(t, home, map[string]string{"log": ""})
-	for tool, ends := range tools {
+	for tool, code := range tools {
 		trial.Fill(t, home, map[string]string{
-			"bin/" + tool: "#!/bin/sh\necho \"" + tool + " $*\" >>" + home + "/log\nexit " + ends + "\n",
+			"bin/" + tool: "#!/bin/sh\necho \"" + tool + " $*\" >>" + home + "/log\nexit " +
+				code + "\n",
 		})
 		if err := os.Chmod(home+"/bin/"+tool, 0o700); err != nil {
 			t.Fatal(err)
@@ -429,12 +432,12 @@ func runsAt(t *testing.T, home, account string, tools map[string]string) (string
 	if runs.ProcessState == nil || len(said) > 0 {
 		t.Fatalf("it says %s: %v", said, err)
 	}
-	ran, err := os.ReadFile(home + "/log")
+	told, err := os.ReadFile(home + "/log")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	return string(ran), runs.ProcessState.ExitCode()
+	return string(told), runs.ProcessState.ExitCode()
 }
 
 // told is each line that a program was called with.
