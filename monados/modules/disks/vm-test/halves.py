@@ -23,6 +23,7 @@ from steps import (
     member,
     partitions,
     pull_under_writes,
+    roomy,
     run_apart,
     unhealthy,
     whole,
@@ -54,6 +55,7 @@ def runs(machine: QemuMachine, serial: str) -> None:
 
 def brings_an_old_disk_back(machine: QemuMachine) -> None:
     boot(machine)
+    roomy(machine)
     pull_under_writes(machine, "a")
     machine.shutdown()
     boot(machine, fast=False)

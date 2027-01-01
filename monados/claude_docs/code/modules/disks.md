@@ -101,7 +101,8 @@ What the layouts share, and the one of a workstation. Its parts:
   xchacha12,aes-adiantum-plain64`).
 - The dm-crypt queues: an `ssd` with AES bypasses both (`bypassWorkqueues`),
   being slower than the CPU; an `nvme` with AES on a battery only the write queue
-  (`--perf-no_write_workqueue`), to save CPU; an `nvme` without a battery none.
+  (`--perf-no_write_workqueue`), to save CPU; an `nvme` without a battery none. Over a server's mirror:
+  `disks/format.md`.
 - disko formats with `--persistent` (`lib/types/luks.nix`): the header keeps these flags.
 - Adiantum is in every initrd: a disk keeps its cipher, and the report of a new processor,
   with AES, left it closed (trial).

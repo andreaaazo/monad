@@ -102,7 +102,7 @@ let
           exit 1
         }
       else
-        ${integritysetup} ${formatting held} --progress-json --progress-frequency 30 > >(${lib.getExe pkgs.jq} --raw-output --unbuffered '${progress}')
+        ${integritysetup} ${formatting set disk} --progress-json --progress-frequency 30 > >(${lib.getExe pkgs.jq} --raw-output --unbuffered '${progress}')
         ${open set disk}
       fi
     '';
@@ -174,12 +174,14 @@ let
       set,
       disk,
       content,
+      extraOpenArgs ? [ ],
+      prepare ? "",
     }:
     let
       base = luks {
         inherit name disk content;
         battery = false;
-        prepare = ''
+        prepare = prepare + ''
           [ -e ${installKey set} ] || (umask 077 && dd if=/dev/urandom of=${installKey set} bs=64 count=1 status=none)
           ${recoverable}
         '';
@@ -193,7 +195,28 @@ let
       initrdUnlock = false;
       enrollRecovery = false;
       additionalKeyFiles = [ recovery ];
+      inherit extraOpenArgs;
     };
+
+  room = 64 * 1024;
+
+  withRoom = set: ''
+    if ! cryptsetup isLuks /dev/md/${set}; then
+      array=/sys/class/block/$(basename "$(realpath /dev/md/${set})")/md
+      held=$(cat "$array/component_size")
+      size=$held
+      for leg in ${lib.concatMapStringsSep " " (opened set) fast}; do
+        leg=$(basename "$(realpath "$leg")")
+        fits=$((($(cat "/sys/class/block/$leg/size") - $(cat "$array/dev-$leg/offset")) / 2 - ${toString room}))
+        [ "$size" -le "$fits" ] || size=$fits
+      done
+      [ "$size" = "$held" ] || mdadm --grow /dev/md/${set} --size="$size"
+    fi
+  '';
+
+  overMirror = lib.optional (
+    aes && kind.type != "ssd"
+  ) "--perf-no_read_workqueue";
 
   systemdWaits = 90;
 
@@ -241,7 +264,7 @@ let
         name = "system";
         disk = kind;
         battery = false;
-        prepare = recoverable;
+        prepare = withRoom "system" + recoverable;
         content = root // {
           subvolumes = subvolumes kind system;
         };
@@ -258,6 +281,7 @@ let
           "x-systemd.device-timeout=150"
         ];
       };
+      extraOpenArgs = overMirror;
       enrollRecovery = false;
       additionalKeyFiles = [ recovery ];
       postCreateHook = ''
@@ -372,6 +396,8 @@ in
               set = "fast";
               disk = kind;
               content = filesystem "fast" [ ];
+              extraOpenArgs = overMirror;
+              prepare = withRoom "fast";
             });
           };
         };
