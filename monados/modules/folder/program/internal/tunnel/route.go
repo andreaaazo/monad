@@ -24,9 +24,9 @@ const (
 	widest = 8
 )
 
-// Networks are those that a card of this machine is on, a tunnel of its own too. One behind a gateway
-// is none: any network that gives an address may say that it leads there. Nor is a way out that leads
-// anywhere, or to half of it. The root is the one of the system.
+// Networks are those that a card of this machine is on, a tunnel of its own too. One behind a
+// gateway is none: any network that gives an address may say that it leads there. Nor is a way out
+// that leads anywhere, or to half of it. The root is the one of the system.
 func Networks(root string) []netip.Prefix {
 	const fourth, sixth, flags4, flags6 = "proc/net/route", "proc/net/ipv6_route", 3, 8
 

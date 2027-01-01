@@ -11,11 +11,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net/netip"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -270,6 +272,65 @@ func TestWhatDidNotComeFromAServerAwayIsAskedSoon(t *testing.T) {
 	one.asks("once all of it came", false)
 }
 
+// TestAFaultWhileAFileComesIsAskedSoon is a round of a server away in which one call of a program
+// fails, among the last ones, by which the file of another device comes: it is there ten minutes
+// later.
+func TestAFaultWhileAFileComesIsAskedSoon(t *testing.T) { //nolint:paralleltest // It sets PATH.
+	const last, step = 15, 3
+
+	faulty := breaks(t)
+	pcs, _ := served(t, desk, lap)
+	one, other := pcs[desk], pcs[lap]
+	one.by.Far = func(string) bool { return true }
+	one.links(wired)
+	one.rounds()
+	roundWith := func(fault int) int {
+		other.device.Write("machine", "lap, before fault "+strconv.Itoa(fault)+"\n")
+		other.signs("a change")
+		other.rounds()
+		one.later(7 * time.Hour)
+
+		return faulty(fault, func() { t.Logf("fault %d: %v", fault, one.by.Round(t.Context())) })
+	}
+	made := roundWith(0)
+	for fault := made - last; fault <= made; fault += step {
+		roundWith(fault)
+		if one.has(lap) == other.gives() {
+			continue
+		}
+		one.later(11 * time.Minute)
+		one.asks("after a fault in the call "+strconv.Itoa(fault), true)
+		if one.has(lap) != other.gives() {
+			t.Errorf("after a fault in the call %d the file does not come", fault)
+		}
+	}
+}
+
+// TestARoundThatIsKilledIsMadeAgain is one with nothing new to leave, by what its disk holds while
+// it goes on: a kill there leaves that.
+func TestARoundThatIsKilledIsMadeAgain(t *testing.T) {
+	one := away(t)
+	one.asks("at first", true)
+	one.later(7 * time.Hour)
+	kept := filepath.Join(one.device.State, "carried.json")
+	then := filepath.Join(t.TempDir(), "then")
+	stand := trial.Stand(t, "prlimit", "../trial/testdata/stand",
+		"cp '"+kept+"' '"+then+"'\nexit 255\n")
+	programs := os.Getenv("PATH")
+	t.Setenv("PATH", filepath.Dir(stand)+":"+programs)
+	one.rounds()
+	t.Setenv("PATH", programs)
+	content, err := os.ReadFile(then) //nolint:gosec // It is the one of this test.
+	if err == nil {
+		err = os.WriteFile(kept, content, 0o600)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	one.later(11 * time.Minute)
+	one.asks("after ten minutes", true)
+}
+
 // TestADiskThatKeepsNothingStartsNoRoundAtEachLook is what a round found, which is not written.
 func TestADiskThatKeepsNothingStartsNoRoundAtEachLook(t *testing.T) {
 	t.Parallel()
@@ -356,6 +417,15 @@ func TestAStartAsksForARound(t *testing.T) {
 	}
 	if !asks() {
 		t.Fatal("after a start it asks for none")
+	}
+	for _, torn := range []string{"null", "[]", ""} {
+		if err := os.WriteFile(filepath.Join(one.Run, "carried"), []byte(torn), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if !asks() {
+			t.Errorf("with %q in /run it asks for none", torn)
+		}
+		one.rounds()
 	}
 }
 
@@ -1365,8 +1435,10 @@ func TestSaysThatNoWayLeadsToAServer(t *testing.T) {
 
 	pcs, server := served(t, desk, lap)
 	one := pcs[desk]
-	one.links(wired)
 	way := one.by.Way
+	one.by.Way = func(context.Context, string) bool { return false }
+	one.saysOnly("on no network")
+	one.links(wired)
 	address := netip.MustParseAddrPort(server.at).Addr().String()
 	last := time.Now().Add(-8 * 24 * time.Hour).Format(time.DateOnly)
 	for isFar, why := range map[bool]string{
@@ -1387,6 +1459,24 @@ func TestSaysThatNoWayLeadsToAServer(t *testing.T) {
 		if err := os.Remove(filepath.Join(one.device.State, "carried.json")); err != nil {
 			t.Fatal(err)
 		}
+	}
+}
+
+// TestARefusalOfBeforeIsNotSaidAway is a server that did not let this machine in, and that no way
+// leads to since: it may let it in by now.
+func TestARefusalOfBeforeIsNotSaidAway(t *testing.T) {
+	t.Parallel()
+
+	pcs, server := served(t, desk, lap)
+	one := pcs[desk]
+	one.links(wired)
+	server.closes()
+	server.opens(pcs[lap].device.Key)
+	one.rounds()
+	one.by.Way = func(context.Context, string) bool { return false }
+	said := one.says()
+	if len(said) != 1 || !strings.Contains(said[0], "never left the folder on") {
+		t.Errorf("it says %q", said)
 	}
 }
 
@@ -1459,6 +1549,42 @@ func TestADeviceIsHeardByAServer(t *testing.T) {
 	one.later(8 * 24 * time.Hour)
 	if silent() != 1 {
 		t.Fatal("a device that is silent for a week is not named")
+	}
+}
+
+// breaks puts stand-ins before the programs of a round. With it one call fails of those that a
+// round makes, or none, and it says how many they were.
+func breaks(t *testing.T) func(fault int, does func()) int {
+	t.Helper()
+
+	box := t.TempDir()
+	calls, fails := filepath.Join(box, "calls"), filepath.Join(box, "fails")
+	for _, name := range []string{"sftp", "age", "age-keygen", "git"} {
+		program, err := exec.LookPath(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		stand := trial.Stand(t, name, "../trial/testdata/stand", `
+if [ -e '`+fails+`' ]; then
+	echo >>'`+calls+`'
+	[ "$(wc -l <'`+calls+`')" != "$(cat '`+fails+`')" ] || exit 255
+fi
+exec '`+program+`' "$@"
+`)
+		t.Setenv("PATH", filepath.Dir(stand)+":"+os.Getenv("PATH"))
+	}
+
+	return func(fault int, does func()) int {
+		t.Helper()
+
+		trial.Fill(t, box, map[string]string{"calls": "", "fails": strconv.Itoa(fault)})
+		does()
+		content, err := fs.ReadFile(os.DirFS(box), "calls")
+		if err = errors.Join(err, os.Remove(fails)); err != nil {
+			t.Fatal(err)
+		}
+
+		return len(content)
 	}
 }
 
