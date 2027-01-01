@@ -100,21 +100,39 @@ func parted(err error) error {
 
 // letsGo lets go of what a device gave last, when all that it leaves is the question on it and a
 // rival. Else it may hold what others wrote, and nobody else brought here: that still comes in.
-// What does not read stays too, and stops no put-out: a thief may have written it for that.
+// What does not read, or is more than a look reads at once, stays too, and stops no put-out: a
+// thief may have written it for that.
 func (look *Look) letsGo(ctx context.Context, now *change, name string) error {
 	given, err := look.History.Others(ctx)
 	if err != nil || given[name] == "" {
 		return err
 	}
-	held, unread := look.read(ctx, now, given[name])
-	if unread == nil {
-		_, unread = held.Pick(ctx)
-	}
-	if _, isRival := errors.AsType[*rights.RivalError](unread); !isRival {
+	last := &taking{from: name, now: now, some: look.Limits.Read, tip: given[name]}
+	if _, isRival := errors.AsType[*rights.RivalError](look.asksOf(ctx, last)); !isRival {
 		return ctx.Err()
 	}
 
 	return look.History.Forgets(ctx, name)
+}
+
+// asksOf is why the last change of a device is not taken, as the question on it and a rival, or
+// none. It reads no more than a look does.
+func (look *Look) asksOf(ctx context.Context, last *taking) error {
+	left, err := look.History.Reads(ctx, last.tip, last.now.tips.Shared, last.some)
+	if err != nil || left > 0 {
+		return err
+	}
+	count, err := look.History.Count(ctx, holds(last.now.tips, last)...)
+	if err != nil || count > look.Limits.Hold {
+		return err
+	}
+	held, err := look.read(ctx, last.now, last.tip)
+	if err != nil {
+		return err
+	}
+	_, err = held.Pick(ctx)
+
+	return err
 }
 
 // Went is the change that put a device out, or none for one that is in, or never was. One with

@@ -117,19 +117,43 @@ func TestAPutOutEndsTheQuestionOfTwo(t *testing.T) {
 	}
 }
 
-// TestAThiefStopsNoPutOutOfItself is one whose last change holds more than is read: it goes out,
-// and what it gave stays, as nothing of it comes.
+// TestAThiefStopsNoPutOutOfItself is one whose last change holds more than is read, and two that
+// put each other out, of which one gave more than a look reads at once, or may hold: it goes out,
+// and what it gave stays until it can be read.
 func TestAThiefStopsNoPutOutOfItself(t *testing.T) {
 	t.Parallel()
 
-	homes := house(t, "desk", "bed", "sofa")
-	bed, sofa := homes[1], homes[2]
-	sofa.tells(bed, sofa.crowds(0, 1100))
-	bed.looks()
-	for range 2 {
-		bed.expels("sofa")
-		if bed.is(device.Place("sofa")) {
-			t.Error("it is in")
+	homes := house(t, "bed", "sofa")
+	homes[1].tells(homes[0], homes[1].crowds(0, 1100))
+	homes[0].looks()
+	homes[0].expels("sofa")
+	homes[0].expels("sofa")
+	if homes[0].is(device.Place("sofa")) {
+		t.Error("it is in")
+	}
+	for name, limits := range map[string]look.Limits{
+		"more than is read": {Hold: 50_000, Read: 1, Told: 5_000},
+		"more than it may":  {Hold: 1, Read: 10_000, Told: 5_000},
+	} {
+		homes = house(t, "desk", "bed", "sofa")
+		desk, bed, sofa := homes[0], homes[1], homes[2]
+		sofa.puts(desk)
+		for _, word := range []string{"one", "two", "three"} {
+			sofa.Write("notes", word+"\n")
+			sofa.keeps()
+		}
+		desk.puts(sofa)
+		bed.hears(desk)
+		bed.goes()
+		sofa.tells(bed, shared)
+		whole := bed.one.Limits
+		for _, limit := range []look.Limits{limits, whole} {
+			bed.one.Limits = limit
+			bed.expels("sofa")
+			if isThere := bed.Git("for-each-ref", "refs/devices/sofa") != ""; isThere !=
+				(limit == limits) {
+				t.Errorf("%s: with %+v what sofa gave is there, %v", name, limit, isThere)
+			}
 		}
 	}
 }
