@@ -122,6 +122,14 @@
             installer-cut
             installer-cut-start
             installer-repair
+            installer-loop-1
+            installer-loop-2
+            installer-loop-3
+            installer-loop-4
+            installer-loop-5
+            installer-loop-6
+            installer-loop-7
+            installer-loop-8
             ;
           installer-server = server false;
           installer-workstation = driver (

@@ -64,9 +64,12 @@ in
     installer-cut-start = "cut_starts(installer, create_machine, sizes, paths)";
     installer-repair = "repair_pair(installer, create_machine, sizes, paths)";
     installer-server = "install_servers(installer, create_machine, sizes, pair, paths)";
-  };
+  }
+  // lib.genAttrs (map (seed: "installer-loop-${toString seed}") (lib.range 1 8)) (
+    name: "loop_cuts(installer, create_machine, sizes, paths, ${lib.removePrefix "installer-loop-" name})"
+  );
 
-  globalTimeout = 40 * 60;
+  globalTimeout = 48 * 60;
 
   qemu.forceAccel = true;
 

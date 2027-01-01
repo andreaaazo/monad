@@ -6,6 +6,7 @@ import datetime as dt
 import io
 import json
 import math
+import random
 import re
 import shlex
 import subprocess  # ruff: ignore[S404]  # ssh and tar are programs.
@@ -763,3 +764,90 @@ def open_pair(machine: QemuMachine, passphrase: str) -> None:
     differ(machine.succeed(count), writes)
     machine.shutdown()
     differ(digest(machine), before)
+
+
+UNITS = " ".join(
+    f"--unit={unit}"
+    for unit in (
+        "monad-arrays.service",
+        "monad-disks-return.service",
+        "monad-disks-read.service",
+        "systemd-cryptsetup@fast.service",
+        "persist-fast.mount",
+        "systemd-user-sessions.service",
+        "serial-getty@ttyS0.service",
+    )
+)
+SETTLED = (
+    "shut=0; for i in $(seq 150); do"
+    " if findmnt /persist/fast >/dev/null; then echo VERDICT open $i; break; fi;"
+    " if [ $(systemctl is-active monad-disks-return) = active ]"
+    " && [ $(systemctl is-active monad-disks-read) != activating ];"
+    " then shut=$((shut + 1)); else shut=0; fi;"
+    " if [ $shut -ge 15 ]; then echo VERDICT shut $i; break; fi; sleep 1; done;"
+    " cat /proc/mdstat; monad-disks status;"
+    f" journalctl --boot --no-pager --output=short-monotonic {UNITS};"
+    " journalctl --boot --no-pager --output=short-monotonic --dmesg"
+    " --grep='md/raid1|md: |md_|integrity' | tail --lines=40;"
+    " echo BEFORE;"
+    f" journalctl --boot=-1 --no-pager --output=short-monotonic {UNITS}"
+    " | tail --lines=30; true"
+)
+
+
+def loop_cuts(
+    machine: QemuMachine,
+    create_machine: Callable[..., QemuMachine],
+    sizes: dict[str, int],
+    paths: dict[str, str],
+    seed: int,
+) -> None:
+    began, dice = time.monotonic(), random.Random(seed)
+    make_disks(machine, sizes)
+    machine.start()
+    follow(machine, "Welcome to NixOS", BOOT)
+    time.sleep(1)
+    slow_copies(machine)
+    reach_erase(machine, "pair", serve((QUICK, SLOW)))
+    reply(machine, "erase")
+    lose_disk(machine)
+    machine.shutdown()
+
+    installed = make_server(machine, create_machine, paths)
+    for reached, seconds in CUTS[:2]:
+        with running(installed):
+            hear(installed, reached, BOOT)
+            time.sleep(seconds)
+    folder = machine.state_dir
+    kept = (folder / "variables").read_bytes()
+    over = paths["disks"].replace("format=raw,file=", "format=qcow2,file=try-")
+    tried = make_server(machine, create_machine, paths | {"disks": over})
+    image = str(Path(paths["emulator"]).with_name("qemu-img"))
+    reds: list[tuple[int, float, str]] = []
+    turns = 0
+    while time.monotonic() - began < 41 * 60:
+        (folder / "variables").write_bytes(kept)
+        for name in sizes:
+            (folder / f"try-{name}").unlink(missing_ok=True)
+            subprocess.run(
+                (image, "create", "-q", "-f", "qcow2", "-F", "raw", "-b")
+                + (str(folder / name), str(folder / f"try-{name}")),
+                check=True,
+            )
+        wait = 0.0 if turns % 2 else dice.uniform(0, 3)
+        if turns:
+            with running(tried):
+                hear(tried, "Welcome to NixOS", BOOT)
+                time.sleep(wait)
+        with running(tried):
+            hear(tried, "Welcome to NixOS", BOOT)
+            said = enter_pair(paths["ssh"], folder / "key", SETTLED)
+        verdict = re.findall("VERDICT (.*)", said) or ["late"]
+        print(f"TURN {turns} cut {wait:.3f} s after: {verdict[0]}")
+        if turns < 4 or not verdict[0].startswith("open"):
+            print(f"TURN {turns} SAID\n{said}\nTURN {turns} END")
+        if not verdict[0].startswith("open"):
+            reds.append((turns, round(wait, 3), verdict[0]))
+        turns += 1
+    message = f"LOOP {seed}: {len(reds)} red of {turns}: {reds}"
+    raise AssertionError(message)
