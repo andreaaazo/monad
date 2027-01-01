@@ -17,8 +17,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   in 22 places. Two were said already, one is dropped, 11 wait.
 - Two came after the critique, with two cases each: who takes a package away (41) lengthens a line of the checklist, and a day with
   the gate off (42) is one of `/manager-gestisci`, which a second critic read.
-- Nine came in the evening, by the manager's word (44 to 52), each written word for word: two have two cases, seven have one. So
-  36 lines are written, of 52.
+- Nine came in the evening, by the manager's word (44 to 52): one has two cases, eight have one. Eight are written word for word,
+  and 52 joins a line that was there. So 36 lines are written, of 52. A third critic read them.
 - Each line with its cases, and each that waits: `source/2027-01-01-more-lines-whose-fault-came-back/lines.md`.
 
 ## How a line was judged
@@ -66,6 +66,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - The 12 lines with one case, the manager session, on the user's delegation: (7) and (24) go in, (12) is said already, the others wait.
   After its critique, (9) and (36) wait too.
+- The nine of the evening (44 to 52), the manager session too, on the same delegation.
 
 ## Independent critique
 
@@ -157,6 +158,21 @@ Cite `924fdc482` in row 26, since #590's body shows only the guard. With 9 and 3
 
 - The list of CI holds what the two cases needed (trial, by the derivations that `tests/changed.nix` compares): #664 and #713 each
   change `installer-workstation` and `installer-server`, and #713 leaves `home` and `desktop` as they were.
+
+### The third critique, of lines 44 to 52
+
+- Level: normal. Critic: the same agent, started apart.
+- Count: 7 findings: 4 accepted, 1 rejected, 2 to decide. Cost: 104794 tokens, 2 minutes.
+
+| # | Finding, shortened | Gravity | Verdict |
+| --- | --- | --- | --- |
+| 1 | ten runs of a test in a machine cannot be done where only CI runs such tests | important | to decide, the manager session: the words are its own |
+| 2 | "two works joined" reaches who has one work, not `/manager-gestisci`, which has both | important | to decide, the same |
+| 3 | 51 has one case for each of its parts, not two | minor | accepted |
+| 4 | 52 is not word for word | minor | accepted |
+| 5 | who approved the nine is not said | minor | accepted |
+| 6 | 45 and 46 show a guard or a precaution, not a fault | minor | accepted: each row says so |
+| 7 | `flake:check` is no name of "Commands" | minor | rejected: it is a task of `Taskfile.yml`, and the fast checks run it |
 
 ## Sources
 
