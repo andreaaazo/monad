@@ -5,8 +5,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 source "${BASH_SOURCE[0]%/*}/../frame.bash" || exit 69
-
-since=origin/main
+source "${BASH_SOURCE[0]%/*}/../since.bash" || exit 69
 
 usage() {
   cat <<EOT
@@ -24,47 +23,15 @@ Exit status is 1 when an entry is gone, and 69 when git cannot compare.
 EOT
 }
 
-parse_arguments() {
-  while (($# > 0)); do
-    case ${1} in
-      -h | --help)
-        usage
-        exit 0
-        ;;
-
-      --since)
-        (($# > 1)) || usage_error 'missing value for: --since'
-        since=${2}
-        shift 2
-        ;;
-
-      *)
-        usage_error "unexpected argument: ${1}"
-        ;;
-    esac
-  done
-
-  [[ -n ${since} ]] || usage_error 'empty value for: --since'
-}
-
 main() {
-  parse_arguments "$@"
-  readonly since
+  parse_since "$@"
 
   local git_bin
   git_bin=$(type -P git) \
     || die "${EX_UNAVAILABLE}" 'git executable not found in PATH'
   readonly git_bin
 
-  local commit
-  commit=$("${git_bin}" -C "${MODULE_DIR}" rev-parse --verify --quiet --end-of-options "${since}^{commit}") \
-    || die "${EX_UNAVAILABLE}" "no such commit here: ${since}"
-  readonly commit
-
-  local base
-  base=$("${git_bin}" -C "${MODULE_DIR}" merge-base "${commit}" HEAD) \
-    || die "${EX_UNAVAILABLE}" "this work and ${since} have no commit in common here"
-  readonly base
+  find_base "${git_bin}"
 
   local changes
   changes=$("${git_bin}" -C "${MODULE_DIR}" diff --diff-algorithm=minimal --no-ext-diff \

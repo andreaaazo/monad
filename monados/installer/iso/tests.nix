@@ -73,6 +73,20 @@ let
       )
     );
 
+  readBy =
+    struct:
+    let
+      source = builtins.readFile ../program/internal/installation/image.go;
+      after = lib.last (lib.splitString "\ntype ${struct} struct {\n" source);
+    in
+    lib.sort lib.lessThan (
+      lib.concatLists (
+        lib.filter lib.isList (
+          builtins.split "json:\"([^\",]+)" (lib.head (lib.splitString "\n}\n" after))
+        )
+      )
+    );
+
   pathsOf =
     path: field:
     if field ? fields then
@@ -357,6 +371,69 @@ in
     expected = iso.config.isoImage.volumeID;
   };
 
+  testWritesEachNameThatTheProgramReadsAndNoOther = {
+    expr = {
+      image = lib.attrNames written;
+      installed = lib.attrNames written.installed;
+      mounts = lib.unique (map lib.attrNames written.installed.mounts);
+    };
+    expected = {
+      image = readBy "Image";
+      installed = readBy "Installed";
+      mounts = [ (readBy "Mount") ];
+    };
+  };
+
+  testLetsNobodyInByTheNetwork = {
+    expr =
+      let
+        inherit (iso.config)
+          boot
+          networking
+          services
+          systemd
+          ;
+      in
+      {
+        firewall = {
+          inherit (networking.firewall)
+            allowedTCPPortRanges
+            allowedTCPPorts
+            allowedUDPPortRanges
+            allowedUDPPorts
+            enable
+            extraInputRules
+            interfaces
+            trustedInterfaces
+            ;
+        };
+        initrd = boot.initrd.network.enable;
+        sockets = lib.attrNames systemd.sockets;
+        sshd = services.openssh.enable;
+      };
+    expected = {
+      firewall = {
+        allowedTCPPortRanges = [ ];
+        allowedTCPPorts = [ ];
+        allowedUDPPortRanges = [ ];
+        allowedUDPPorts = [ ];
+        enable = true;
+        extraInputRules = "";
+        interfaces = { };
+        trustedInterfaces = [ "lo" ];
+      };
+      initrd = false;
+      sockets = [
+        "nix-daemon"
+        "systemd-journald-audit"
+        "systemd-networkd"
+        "systemd-networkd-varlink-metrics"
+        "systemd-pcrextend"
+      ];
+      sshd = false;
+    };
+  };
+
   testStartsFromAUsbStickByBiosAndByUefi = {
     expr = {
       inherit (iso.config.system.build.image)
@@ -466,12 +543,22 @@ in
     expr =
       let
         inherit (written.installed) keys label name;
-        root = lib.elemAt written.installed.mounts 1;
-        subvolume = lib.last (lib.splitString "," root.options);
+        inherit (reference.config.disko.devices.disk.bulk.content.partitions) bulk;
+        kept = lib.tail written.installed.mounts;
+        lacks = title: lib.filter (words: !lib.hasInfix words (sectionOf title));
       in
-      lib.filter (words: !lib.hasInfix words (builtins.readFile ../README.md)) [
-        "cryptsetup open /dev/disk/by-partlabel/${label} ${name}`"
-        "mount --mkdir --options ${subvolume} ${root.device} /mnt`"
+      lacks "A Machine with Secure Boot On Does Not Start" (
+        [
+          "cryptsetup open /dev/disk/by-partlabel/${label} ${name}`"
+          "mount --mkdir --options ro,subvol=/ ${(lib.head kept).device} /mnt`"
+          "`${bulk.label}`"
+          "`${bulk.content.name}`"
+        ]
+        ++ map (
+          mount: "`/mnt/${lib.last (lib.splitString "subvol=" mount.options)}`"
+        ) kept
+      )
+      ++ lacks "Take the Keys of monadOS Out of the Firmware" [
         "sbctl reset --partial db --cert-files ${keys}/keys/db/db.pem`"
         "sbctl reset --partial KEK --cert-files ${keys}/keys/KEK/KEK.pem`"
       ];
@@ -509,6 +596,13 @@ in
         iso = filtered;
         pc = filtered;
       };
+  };
+
+  testTheFirstScreenSaysHowToTypeOnAnotherKeyboard = {
+    expr = lib.head (
+      lib.splitString "\n" (program null).services.getty.helpLine.content
+    );
+    expected = "This USB stick types as a \"us\" keyboard. For yours: loadkeys it, or de, fr, es";
   };
 
   testAMachineWithoutItsDiskNamesStepsThatTheStickHolds = {
@@ -557,7 +651,7 @@ in
     };
   };
 
-  testTheStepsBuildTheIsoAndEraseADiskOnlyToInstall = {
+  testTheStepsHoldTheCommandsOfTheIso = {
     expr =
       lib.filter (words: !lib.hasInfix words (builtins.readFile ../README.md))
         [

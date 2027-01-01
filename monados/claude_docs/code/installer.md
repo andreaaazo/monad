@@ -25,17 +25,18 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 | `nix.nix` | Nix with flakes and no registry |
 | `offline.nix` | the references, by `closure.nix` |
 | `choices{,-test}.nix` | what the machines of each person chose |
+| `people{,-test}.nix` | stops on a wrong person |
 | `data.nix` | what of the owner's folder is in it; one with no lock is refused |
 | `program.nix` | the installer, `/etc/installer.json`, what it must know, `/etc/installer.md`, the steps |
 | `recovery.nix` | what opens the disks of a machine that does not start |
-| `reference.nix` | the machine whose system is in the ISO; no module of it |
+| `reference.nix` | the machine whose system it holds |
 | `repository.nix`, `repository-test.nix` | its copy of the repo |
-| `server.nix` | the same for a server, with an array of each kind |
+| `server.nix` | the same, a server with every array |
 | `reference.json` | their hardware, read as the `facter.json` of a host |
 | `session.nix` | `root`, logged in |
 | `squashfs.nix` | the workaround for `mksquashfs` |
 | `syslinux.nix` | the start by BIOS, without Perl |
-| `tests.nix` | unit tests |
+| `tests.nix` | unit tests, with `installer.json`'s names |
 
 ## The ISO
 
@@ -59,7 +60,7 @@ The ISO that installs every host offline (`installer/iso/`), its Go program
 - `substitute = true` with no substituter: without it `nixos-install` builds everything
   again (`nixos-install.sh`).
 - No Wi-Fi (the user decided). `root` has an empty password; no service lets the network in.
-- `hardware.enableAllHardware` brings the drivers of every disk. The firmware is all
+- `hardware.enableAllHardware` brings every disk's drivers. The firmware is all
   of a PC's (403 MiB): a disk card that needs one shows its disks.
 - `boot.swraid` brings md's rules, without which a server's format stops at its first array;
   `AUTO -all` starts none it finds: an old one would hold its disks.
@@ -219,7 +220,7 @@ and the boot's keys, `keys/` at 0o700.
 - Unit tests only: a small disk, a damaged stick.
 - `nixos-install` failing once the start is written: the screen says "is not installed".
 - Untested: a real machine. Black screen: "Options", "No modesetting".
-- Without a network two builds stop: a VirtualBox guest's, and a laptop's with the camera
+- Without a network two builds stop: a VirtualBox guest's, a laptop's with the camera
   `8086:9A19:17AA:508B`.
 - `nixos-install` hides an activation that fails (`nixos-enter.sh`).
 - No test holds "keep the log" before "say what comes next" (the user decided).
