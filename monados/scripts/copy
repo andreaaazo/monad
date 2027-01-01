@@ -386,13 +386,14 @@ use_history() {
   use_pinned 'gitMinimal' "path:${MODULE_DIR}"
   git=${pinned}/bin/git
 
-  local said status=0
+  local said log status=0
   said=$("${git}" show-ref --exists refs/monad/folder 2>&1) || status=$?
   if ((status == 0)); then
     change=$("${git}" rev-parse --verify --quiet refs/monad/folder) && return
     said='error: the name of its last change leads nowhere'
   elif ((status == 2)); then
-    "${git}" reflog exists refs/monad/folder || return 0
+    log=$("${git}" rev-parse --git-path logs/refs/monad/folder)
+    [[ -s ${log} ]] || return 0
     said='error: the name of its last change is lost'
   fi
   die "${EX_NOINPUT}" "the history of this folder does not read: ${said#*: }. The stick stays as it was. Keep it so: with it you can make this PC again"

@@ -138,6 +138,7 @@ def main(driver: Driver, machines: Sequence[QemuMachine]) -> None:
     )
     described = description(machines[-1])
     versions = described["versions"]
+    message = lost(waits)
     history.record(
         driver.out_dir,
         "boot",
@@ -147,6 +148,5 @@ def main(driver: Driver, machines: Sequence[QemuMachine]) -> None:
             settings={"monados": described["settings"]},
             results={"Boot": {ASKED: asked}},
         ),
+        [message] * bool(message),
     )
-    if message := lost(waits):
-        raise AssertionError(message)

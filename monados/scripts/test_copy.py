@@ -831,6 +831,9 @@ class HistoryTest(Keeping):
     def test_a_history_with_no_change_yet_is_none(self) -> None:
         self.begin_history()
         self.git("update-ref", "-d", "refs/monad/folder")
+        log = self.work / "state/history/logs/refs/monad/folder"
+        log.parent.mkdir(exist_ok=True)
+        log.touch()
         said = self.ends(0, f"The copy is whole, in:\r\n  {self.today}\r\n")
         self.assertNotIn("error:", said)
 
