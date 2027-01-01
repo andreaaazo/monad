@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/andreaaazo/monad/monados/modules/folder/program/internal/command"
@@ -39,10 +40,13 @@ const (
 type Carrier struct {
 	*Meet
 
+	// Free is how many bytes the disk of a folder has left.
+	Free func(folder string) (int64, error)
 	// Way says whether this machine has a way to an address.
 	Way func(ctx context.Context, address string) bool
 	// Opens is the private key that opens what was sealed for this device. On a workstation it
-	// is an open file, on which this program has no right: it hands it to age alone.
+	// is an open file, on which this program has no right: it hands it to the programs of age
+	// alone.
 	Opens io.ReadSeeker
 	// Door is how every device enters a server.
 	Door Door
@@ -66,7 +70,7 @@ func NewCarrier(one *Meet, door Door) *Carrier {
 	const largest, memory, minutes = 256 << 20, 512 << 20, 2
 
 	return &Carrier{
-		Door: door, Largest: largest, Meet: one, Patience: minutes * time.Minute,
+		Door: door, Free: free, Largest: largest, Meet: one, Patience: minutes * time.Minute,
 		Room: history.Room{Largest: largest, Memory: memory, Time: minutes * time.Minute},
 	}
 }
@@ -88,6 +92,9 @@ type carried struct {
 	What  string `json:"what"`
 	// Tried is what the last round had to leave.
 	Tried string `json:"tried"`
+	// Stuck is why this machine takes nothing, whatever the others left, since a file did not
+	// open.
+	Stuck string `json:"stuck"`
 	// Large says that what it had to leave has no room on a server.
 	Large bool `json:"large"`
 }
@@ -99,9 +106,10 @@ type answer struct {
 	// Strange is since when a file is there of a device that this one does not know. It may be
 	// one that came in while this machine was off.
 	Strange map[string]time.Time `json:"strange"`
-	// Tries is how often each file did not open: a disk that was full for a moment is no reason
-	// to leave it for ever.
-	Tries map[string]int `json:"tries"`
+	// Tries is how often each file did not open since Counted, for a day: what looks like its
+	// fault may be one of this machine, so none is left for ever.
+	Tries   map[string]int `json:"tries"`
+	Counted time.Time      `json:"counted"`
 	// Closed says that it knows no key of this device.
 	Closed bool `json:"closed"`
 	Missed bool `json:"missed"`
@@ -144,12 +152,10 @@ func (carrier *Carrier) Notices(ctx context.Context) ([]notice.Notice, error) {
 			said = append(said, silent(device.Place(server.name), text)...)
 		}
 	}
-	if last.Fails != "" {
-		said = append(said, notice.Notice{
-			Kind: notice.Failed,
-			Text: "The folder cannot be sealed, so your servers keep an older one: " + last.Fails,
-		})
+	if len(among.servers) == 0 {
+		last.Stuck = ""
 	}
+	said = append(said, last.stops()...)
 	if len(among.servers) > 0 && among.tip != "" && len(among.opens) == 0 {
 		said = append(said, notice.Notice{
 			Kind: notice.Silent,
@@ -186,6 +192,7 @@ func (carrier *Carrier) Round(ctx context.Context) error {
 	last.At, last.Tried = time.Now(), among.sealed()
 	last.forget(among)
 	round := &round{Carrier: carrier, among: among, last: last}
+	round.mended(ctx)
 	sealErr := round.seal(ctx)
 	for past, server := range among.servers {
 		part, end := share(ctx, len(among.servers)-past)
@@ -234,6 +241,22 @@ type round struct {
 	last  *carried
 }
 
+// mended gives each file its tries again once this machine lacks nothing more.
+func (round *round) mended(ctx context.Context) {
+	if round.last.Stuck == "" {
+		return
+	}
+	if fault := round.lacks(ctx); fault != nil {
+		round.last.Stuck = fault.Error()
+
+		return
+	}
+	round.last.Stuck = ""
+	for _, server := range round.last.Servers {
+		clear(server.Tries)
+	}
+}
+
 // visit is one server.
 func (round *round) visit(ctx context.Context, server *other) {
 	if !round.Way(ctx, server.Address) {
@@ -246,7 +269,43 @@ func (round *round) visit(ctx context.Context, server *other) {
 	if err != nil {
 		log.Printf(failed, server.name, err)
 	}
+	if err != nil && round.low() != nil {
+		round.last.Stuck = errLow.Error()
+
+		return
+	}
 	round.last.answer(server.name).settle(err)
+}
+
+// lacks is why this machine can take no file, by what it reads itself: who leaves a file may
+// choose what a program says of it.
+func (carrier *Carrier) lacks(ctx context.Context) error {
+	if err := carrier.keyed(ctx); err != nil {
+		return err
+	}
+	if err := carrier.History.Full(); err != nil {
+		return err
+	}
+
+	return carrier.low()
+}
+
+// low is errLow once the disk has less than what the largest file may use: the file, what it
+// holds, and twice as much for Git.
+func (carrier *Carrier) low() error {
+	const parts = 4
+
+	for _, folder := range []string{os.TempDir(), carrier.State} {
+		left, err := carrier.Free(folder)
+		if err != nil {
+			return err
+		}
+		if left < parts*carrier.Largest {
+			return errLow
+		}
+	}
+
+	return nil
 }
 
 // answer is what is known of a server.
@@ -275,6 +334,35 @@ func (last *carried) forget(among *among) {
 			return server.name == name
 		})
 	})
+}
+
+// stops is what keeps this machine from its part.
+func (last *carried) stops() []notice.Notice {
+	var said []notice.Notice
+
+	if last.Fails != "" {
+		said = append(said, notice.Notice{
+			Kind: notice.Failed,
+			Text: "The folder cannot be sealed, so your servers keep an older one: " + last.Fails,
+		})
+	}
+	if last.Stuck != "" {
+		said = append(said, notice.Notice{
+			Kind: notice.Failed,
+			Text: "This machine does not take all that the others left on its servers: " +
+				last.Stuck + ". Once that is mended, it goes on by itself.",
+		})
+	}
+
+	return said
+}
+
+// counts begins to count again the tries of each file, once a day.
+func (answer *answer) counts() {
+	if !within(answer.Counted, day) {
+		answer.Counted = time.Now()
+		clear(answer.Tries)
+	}
 }
 
 // lists drops what is known of the files that a server no longer has.
@@ -328,6 +416,17 @@ func share(ctx context.Context, left int) (part context.Context, end context.Can
 	}
 
 	return context.WithTimeout(ctx, time.Until(last)/time.Duration(left))
+}
+
+// free is how many bytes of a disk are left for who has no privilege.
+func free(folder string) (int64, error) {
+	var left syscall.Statfs_t
+
+	if err := syscall.Statfs(folder, &left); err != nil {
+		return 0, fmt.Errorf("the disk of %s: %w", folder, err)
+	}
+
+	return int64(left.Bavail) * left.Bsize, nil //nolint:gosec // No disk has so many bytes.
 }
 
 func within(when time.Time, limit time.Duration) bool {
