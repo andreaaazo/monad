@@ -14,7 +14,7 @@ running Linux starts another, starts it in RAM: the disk is free (ADR 0163).
 | File | What it holds |
 | --- | --- |
 | `default.nix` | the modules, three of them of the ISO: network, Nix, `mksquashfs` |
-| `image.nix` | nixpkgs' netboot image, and `system.build.memory`, the four files to send, and `keys`, which `cloud reach` shows |
+| `image.nix` | nixpkgs' netboot image; `system.build.memory`: what is sent, and `keys`, for `cloud reach` |
 | `hardware.nix` | nixos-facter; `lsblk`, `udevadm` and `pvs` are NixOS's |
 | `login.nix` | who enters, and with which identity it answers |
 | `network.nix` | the network of the provider, and Quad9 for names |
@@ -26,7 +26,8 @@ running Linux starts another, starts it in RAM: the disk is free (ADR 0163).
   Linux may have none, nor its libraries. `kexec-boot` finds it on the `PATH`.
 - `kexec-boot` goes on after a load that failed: run it by `bash -e`. When it works, the ssh that ran it hangs for ever
   (trial): give it `ServerAliveInterval`.
-- 351 MiB, by `zstd` at level 6. Past 450 MiB `test-installer-memory` fails. On 2 GiB 527 stay free at the least (trial).
+- 342 MiB, by `zstd` 6; no TPM nor disk driver in its initrd. Past 450 MiB `test-installer-memory` fails. On 2 GiB
+  at least 501 stay free (trial).
 - Of the tools of the installation it has those that read the hardware, and `nixos-install`; `cloud install` sends the
   others, 231 MiB. No firmware: virtual cards need none.
 - Both share 643 MiB with the disk's system. They go there unsigned, their hash compared: `nix store verify` wants
@@ -74,4 +75,4 @@ Its tests: `claude_docs/code/installer/vm-test/cloud{,-bios}.md`.
 - systemd takes a credential of that name from the firmware too: that machine and its network are the provider's.
 - A lease that marks neither address nor route, as busybox's, looks static: nothing renews it.
 - A second card still asks, by networkd's `99-`: the role is for one.
-- Not tried: a real provider.
+- No real provider tried.
