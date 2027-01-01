@@ -385,7 +385,7 @@ func TestNoWriteBeginsUntilTheSwitchThatHangsIsEnded(t *testing.T) {
 func TestTheGuardReadsWhatTheDisksTookWithTheirLockInHand(t *testing.T) {
 	t.Parallel()
 
-	server := &machine{proc: t.TempDir(), limit: interval}
+	server := &machine{proc: t.TempDir(), limit: interval, rest: time.Sleep}
 	runs(second)(t, server.proc)
 	write(t, server.proc, writePath, "")
 	write(t, server.proc, waitsPath, "")
@@ -1088,6 +1088,7 @@ func trial(t *testing.T, base string) (server *machine, said *[]string, asked *r
 		base:  base,
 		proc:  t.TempDir(),
 		limit: 10 * time.Minute,
+		rest:  time.Sleep,
 	}, said, asked
 }
 

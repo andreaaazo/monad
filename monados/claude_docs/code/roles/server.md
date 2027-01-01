@@ -75,4 +75,4 @@ Left out, as it answers no threat:
   not also of LUKS, md and seven more disks, and both limits would say more.
 - The journals of dm-integrity stay in RAM: 4 MiB a disk in the test, 64 on a real one (its source). The format fixes
   their size: chosen before the first server.
-- `monad-guard` still looks each second: to wait by inotify costs 85 lines in what brings a server back.
+- `monad-guard` still looks each second, beside what the kernel tells it (ADR 0285).

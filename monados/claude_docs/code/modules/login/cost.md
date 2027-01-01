@@ -20,3 +20,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## Open points
 
 - Not measured under load, nor on a real server.
+- In the cloud the line of the disk (`health/disk.md`) starts two programs, `realpath` and `basename`, at each login: some 6 ms idle and 20
+  under a build, read from two comparisons, not isolated. To try: `-ef` of Bash on each device of `/sys/fs/btrfs`, which starts none.
