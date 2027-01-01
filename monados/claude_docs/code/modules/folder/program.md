@@ -57,3 +57,5 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - The pattern of a private key is written twice, here and in `scripts/folder.bash`.
 - No test holds `--topo-order`, which a clock gone back shows.
+- Two `git ls-tree -r -l` of tests whose folder was gone turned for six hours at a whole processor each, with one small pack open; 150 trials made no other.
+  The cause is not known. In the product it ends with its unit, within ten minutes, and until then that look does nothing.
