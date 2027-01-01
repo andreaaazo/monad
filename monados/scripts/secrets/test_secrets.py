@@ -64,6 +64,7 @@ case $* in
         /dev/c) echo "/dev/usb disk" ;;
         /dev/n) echo "/dev/nameless disk" ;;
         /dev/loop0) echo "/dev/loop0 loop" ;;
+        /dev/nbd0p1) echo "/dev/nbd0 disk" ;;
         /dev/ram0 | /dev/zram1) echo "${part} disk" ;;
         *) exit 1 ;;
       esac
@@ -458,7 +459,10 @@ class OwnerTest(SecretsTest):
             ("STICK", "/dev/ram0 ext4", 73, "a copy in the memory of this PC"),
             ("PC", "/dev/zram1 ext4", 73, "a copy in the memory of this PC"),
             ("STICK", "/dev/loop0 ext4", 69, "no disk is below /dev/loop0"),
-            ("STICK", "/home/me/.keys fuse.gocryptfs", 69, "another name"),
+            ("STICK", "/dev/nbd0p1 ext4", 69, "no disk is below /dev/nbd0p1"),
+            ("STICK", "/home/me/.keys fuse.gocryptfs", 69, "fuse.gocryptfs"),
+            ("STICK", "portal fuse.portal", 69, "of type fuse.portal"),
+            ("PC", "home virtiofs", 69, "of type virtiofs"),
             ("STICK", "/dev/x vfat", 69, "does not tell which disk holds"),
             ("STICK", "/dev/n vfat", 69, "lsblk, of util-linux, does not name"),
             ("STICK", "", 69, "findmnt, of util-linux, does not tell the disk"),
@@ -477,7 +481,8 @@ class OwnerTest(SecretsTest):
                 self.assertEqual(self.files_beside(), before)
         for first, second in (
             ("rpool/home zfs", "rpool/keys zfs"),
-            ("nas:/home nfs4", "nas:/keys nfs4"),
+            ("nas:/home nfs", "me@nas:keys fuse.sshfs"),
+            ("//NAS/home smb3", "nas:/keys nfs4"),
             ("//nas/home cifs", "//nas/keys cifs"),
         ):
             with (

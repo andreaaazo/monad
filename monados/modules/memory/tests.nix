@@ -22,9 +22,9 @@ let
 
   mebibyte = 1024 * 1024;
 
-  page = 4096;
+  tenPages = 10 * 4096;
 
-  tableEntry = 16;
+  bytesForTenPages = 192;
 in
 {
   testCompressesBeforeTheSwapFile = {
@@ -61,7 +61,7 @@ in
       };
   };
 
-  testKeepsTheTableOfTheCompressionSmallOnAnyServer = {
+  testKeepsTheTablesOfTheCompressionSmallOnAnyServer = {
     expr = onEachRole (
       { zramSwap, ... }:
       map
@@ -76,7 +76,7 @@ in
               else
                 lib.min compressed (zramSwap.memoryMax / mebibyte);
           in
-          most * tableEntry / page
+          most * bytesForTenPages / tenPages
         )
         [
           2
@@ -87,18 +87,18 @@ in
     expected =
       let
         server = [
-          8
-          64
-          128
+          9
+          76
+          76
         ];
       in
       {
         inherit server;
         cloud = server;
         workstation = [
-          8
-          64
-          4096
+          9
+          76
+          4915
         ];
       };
   };

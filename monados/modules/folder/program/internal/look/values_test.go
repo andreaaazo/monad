@@ -58,8 +58,7 @@ type odd struct {
 }
 
 // holding is a change with one thing in folders in folders, twenty in each: a little change, and
-// any
-// number of them.
+// any number of them.
 func (home *home) holding(deep int, entry string) string {
 	home.tb.Helper()
 
@@ -75,8 +74,7 @@ func (home *home) holding(deep int, entry string) string {
 }
 
 // TestOneBadValueStopsNoLook is a thief who gives each of them to bed: bed says what it does not
-// take,
-// goes on with its looks, and hears desk, which puts that one out.
+// take, goes on with its looks, and hears desk, which puts that one out.
 func TestOneBadValueStopsNoLook(t *testing.T) {
 	t.Parallel()
 
@@ -157,8 +155,7 @@ func TestACommitOfAnyDateIsSigned(t *testing.T) {
 }
 
 // TestNoFileSaysHowToJoin is a folder whose attributes would put two edits of one line one after
-// the
-// other: each keeps its own.
+// the other: each keeps its own.
 func TestNoFileSaysHowToJoin(t *testing.T) {
 	t.Parallel()
 
@@ -177,9 +174,8 @@ func TestNoFileSaysHowToJoin(t *testing.T) {
 	}
 }
 
-// TestAFolderThatNoOtherTakesSaysSo is one with more than the others would take: it is this machine
-// that
-// says so, whatever they give.
+// TestAFolderThatNoOtherTakesSaysSo is one with more than the others would take: it is this
+// machine that says so, whatever they give.
 func TestAFolderThatNoOtherTakesSaysSo(t *testing.T) {
 	t.Parallel()
 

@@ -7,6 +7,8 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from typed import at_login
+
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
@@ -156,7 +158,7 @@ def ssh(
     return "".join(printed_by_ssh(other, source, account, command, key)[-1:])
 
 
-def install(server: QemuMachine, person: str) -> str:
+def install(server: QemuMachine, person: str) -> tuple[str, str]:
     server.start()
     server.wait_for_unit("multi-user.target", timeout=WAIT)
     server.wait_until_succeeds("systemctl is-failed sshd.service", timeout=WAIT)
@@ -173,18 +175,22 @@ def install(server: QemuMachine, person: str) -> str:
     server.succeed("logger before-the-restart && journalctl --sync")
     server.wait_for_unit("systemd-machine-id-commit.service", timeout=WAIT)
     identity = server.succeed(f"ssh-keygen -l -f {HOST_KEY}").split()[1]
+    _, ipv6 = addresses_of(server)
     server.shutdown()
-    return identity
+    return identity, ipv6
 
 
 def expect_the_same_machine(
-    server: QemuMachine, other: QemuMachine, address: str, identity: str
+    server: QemuMachine,
+    other: QemuMachine,
+    here: Sequence[str],
+    known: tuple[str, str],
 ) -> None:
     server.succeed("journalctl --boot=-1 --quiet --grep before-the-restart")
     shown = other.succeed(
-        f"ssh-keyscan {address} 2>/dev/null | ssh-keygen -l -f -"
+        f"ssh-keyscan {here[0]} 2>/dev/null | ssh-keygen -l -f -"
     )
-    expect("the identity", shown.split()[1], identity)
+    expect("the machine", (shown.split()[1], here[1]), known)
 
 
 def expect_on_the_screen(
@@ -220,6 +226,33 @@ def expect_on_the_screen(
     server.succeed("ip link delete dummy0")
     cards = [f"network-eth{card}.issue" for card in range(4)]
     expect("written for the screen", written, ["identity.issue", *cards])
+
+
+def last_login(clients: Clients, source: str, address: str) -> list[str]:
+    account = f"{clients.person}@{address}"
+    way = f"{QUIET} -i /etc/key -b {source} {account}"
+    said = clients.machine.succeed(at_login("ssh", way, "/run/heard"))
+    return re.findall(r"Last login: .* from (\S+)", said)
+
+
+def expect_the_last_login_with_a_terminal(
+    server: QemuMachine, clients: Clients, address: str
+) -> tuple[str, str]:
+    first, second = clients.near[0], clients.holder
+    last_login(clients, first, address)
+    server.shutdown()
+    server.start()
+    server.wait_for_unit("multi-user.target", timeout=WAIT)
+    here = addresses_of(server)
+    expect_answers(clients, [second], here[:1])
+    expect("the last login", last_login(clients, second, here[0]), [first])
+    expect("the next", last_login(clients, first, here[0]), [second])
+    server.succeed(
+        "journalctl --boot --quiet --identifier=sshd-session"
+        f" --grep='Accepted publickey for {clients.person} from {second}'"
+        " | wc --lines | grep --line-regexp 2"
+    )
+    return here
 
 
 def addresses_of(server: QemuMachine, card: str = "eth1") -> tuple[str, str]:
@@ -588,12 +621,13 @@ def expect_a_journal_of_90_days(server: QemuMachine, person: str) -> None:
 def main(server: QemuMachine, clients: Clients) -> None:
     other = clients.machine
     other.start()
-    identity = install(server, clients.person)
+    identity, ipv6 = install(server, clients.person)
     server.start()
     server.wait_for_unit("multi-user.target", timeout=WAIT)
     here = addresses_of(server)
-    expect_the_same_machine(server, other, here[0], identity)
+    expect_the_same_machine(server, other, here, (identity, ipv6))
     expect_on_the_screen(server, here, identity)
+    here = expect_the_last_login_with_a_terminal(server, clients, here[0])
 
     expect_only_the_cables(server, clients, here)
     expect_nothing_back_to_a_liar(server, clients)
@@ -610,8 +644,11 @@ def main(server: QemuMachine, clients: Clients) -> None:
 
     server.succeed(SWITCH.format("/specialisation/cloud"))
     here = addresses_of(server)
-    expect_answers(clients, clients.far, here)
-    expect_answers(clients, clients.visitor, clients.card)
+    expect_answers(
+        clients,
+        [*clients.far, *clients.visitor],
+        [*here, *clients.card],
+    )
     expect_refusals(clients, here[0])
     for address in here:
         expect_one_door(server, other, address)
