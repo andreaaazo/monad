@@ -398,6 +398,88 @@ func TestReturnAddsASpareCutBeforeItsPlace(t *testing.T) {
 	}
 }
 
+func TestASpareThatACutCaughtAsItTookItsPlaceWaitsForTheRead(t *testing.T) {
+	t.Parallel()
+
+	waits := []string{strings.Replace(comesBack, "system-1", "system-2", 1), startRead}
+	stays := "integrity-system-2 stays out of md_system, as it is: it had a place, so it may " +
+		"hold part of a cut copy" + byHand + slower
+	for name, test := range map[string]struct {
+		change func(test *trial)
+		want   []string
+	}{
+		"alone in use, a disk whose number is given once": {func(*trial) {}, waits},
+		"whatever places it lists": {func(test *trial) {
+			test.prints[backs+"2"] = superblock
+		}, waits},
+		"but not beside two whole disks": {
+			besideTwo, []string{dropRead, enterRest, markRest},
+		},
+		"which goes before it when one of the two has blocks not written": {func(test *trial) {
+			besideTwo(test)
+			test.changed[system+"dev-dm-1/bad_blocks"] = "8 16"
+		}, waits},
+		"beside a disk with blocks not written": {leavesBlocks, waits},
+		"with no sign of a copy, beside such a disk": {func(test *trial) {
+			leavesBlocks(test)
+			test.prints[backs+"2"], test.prints[bits+"2"] = superblock, untouched
+		}, waits},
+		"cut before its place, when such a disk alone proves it": {func(test *trial) {
+			besideTwo(test)
+			leavesBlocks(test)
+			test.prints[bits+"2"] = untouched
+		}, waits},
+		"but not cut before its place, when a whole one does": {func(test *trial) {
+			test.prints[bits+"2"] = untouched
+		}, []string{dropRead, enterRest, markRest}},
+		"never beside a later number alone": {func(test *trial) {
+			besideLater(test)
+		}, []string{stays}},
+		"never beside a later number alone, with blocks not written": {func(test *trial) {
+			besideLater(test)
+			test.changed[system+"dev-dm-0/bad_blocks"] = "8 16"
+		}, []string{strings.Replace(stays, "missing, ", "missing, "+meanwhile, 1)}},
+		"with a bitmap that says nothing clear": {func(test *trial) {
+			test.prints[bits+"2"] = strings.Replace(untouched, "bits (chunks)", "chunks", 1)
+		}, waits},
+		"with no bitmap yet": {func(test *trial) {
+			test.prints[backs+"2"] = strings.Replace(superblock, "Internal Bitmap", "PPL", 1)
+		}, waits},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			caught := caughtAsItEntered("2", system+"dev-dm-1/", "sys/class/block/dm-1/",
+				system+"dev-dm-2/")
+			test.change(caught)
+			does(t, caught, 0, test.want)
+		})
+	}
+}
+
+func TestTheReadGoesBeforeASpareThatACutCaught(t *testing.T) {
+	t.Parallel()
+
+	begins, reads, enters := readings()
+	want := slices.DeleteFunc(slices.Concat(begins, reads, enters), func(line string) bool {
+		return strings.HasPrefix(line, "read ")
+	})
+	var caught *trial
+	for _, change := range []func(test *trial){leavesBlocks, func(*trial) {}} {
+		caught = caughtAsItEntered("1", system+"dev-dm-1/")
+		caught.asked, caught.size = "read-disks", 17<<30
+		caught.effects[enterOld] = map[string]string{system + "dev-dm-1/slot": "1"}
+		change(caught)
+		does(t, caught, 0, want)
+	}
+	caught.prints[part1] = "damaged"
+	code, text, seen := attempt(t, caught)
+	if code != 70 || slices.Contains(seen, enterOld) || !slices.Contains(seen, lostBlocks) {
+		t.Errorf("run() = %d, %q, %q, want it out beside a block that does not read",
+			code, text, seen)
+	}
+}
+
 func TestKeepErasesNoDiskThatTheRollProvesOld(t *testing.T) {
 	t.Parallel()
 
@@ -413,6 +495,31 @@ func TestKeepErasesNoDiskThatTheRollProvesOld(t *testing.T) {
 	}) {
 		t.Errorf("run() = %d, %q, %q, want %q, and nothing written", code, text, seen, want)
 	}
+}
+
+// caughtAsItEntered gives a leg that md was giving a place when the power went: its bitmap is that
+// of md already, and its superblock still that of a spare.
+func caughtAsItEntered(node string, gone ...string) *trial {
+	test := away()
+	test.layout, test.gone = withRead(test.layout), gone
+	test.changed[system+"degraded"] = "1"
+	test.prints[backs+node] = strings.Replace(superblock, fullState, shortState, 1)
+	test.prints[bits+node] = strings.Replace(untouched, fullBits, copiedBits, 1)
+	test.prints[raw+"0"+block] = side{number: 0, places: []uint16{0}}.bytes()
+	test.prints[raw+node+block] = side{number: 2, places: []uint16{0}}.bytes()
+
+	return test
+}
+
+func besideLater(test *trial) {
+	test.prints[backs+"2"] = superblock
+	test.prints[raw+"0"+block] = side{number: 4, places: later45()[:5]}.bytes()
+	test.prints[raw+"2"+block] = side{number: 3, places: later45()[:5]}.bytes()
+}
+
+func leavesBlocks(test *trial) {
+	test.changed[system+"dev-dm-0/bad_blocks"] = "8 16"
+	test.prints[raw+"0"+block] = stamped(0, 0)
 }
 
 // besideLaterNumbers gives the disks in use numbers that prove nothing of a spare.
