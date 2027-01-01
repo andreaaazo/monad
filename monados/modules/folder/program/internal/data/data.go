@@ -66,7 +66,7 @@ func (nix *Nix) Read(ctx context.Context, content []byte, into any) error {
 // Unread is each file of secrets of a folder that is not encrypted for its readers.
 func (nix *Nix) Unread(ctx context.Context, folder string) (map[string]*Change, error) {
 	said, err := nix.runs("nix").Output(ctx, nil, "--extra-experimental-features",
-		"nix-command flakes", "eval", "--read-only", "--no-write-lock-file", "--no-eval-cache",
+		"nix-command flakes", "eval", "--read-only", "--no-update-lock-file", "--no-eval-cache",
 		inJSON, "path:"+folder+"#lib.secrets.plan")
 	if err != nil {
 		return nil, spoken(err)
