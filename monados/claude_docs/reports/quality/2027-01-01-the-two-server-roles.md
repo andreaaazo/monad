@@ -342,9 +342,8 @@ Three minor findings left out.
 
 ### Trials
 
-The five faults of proposal 1, in `trials.csv`: each alone in a copy of the code, with the new tests, on the PC. Left out:
-by reading, `disks-read`, red before this work, and the panics not synced and the old root with subvolumes, red before by
-chance.
+The five faults of proposal 1, in `trials.csv`: each alone in a copy of the code, with the new tests, on the PC. Left out, as
+reading shows them seen before: `disks-read`, always; the panics not synced and the old root with subvolumes, by chance.
 
 ### Rebuttal
 
