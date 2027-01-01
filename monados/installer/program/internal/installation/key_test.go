@@ -50,6 +50,7 @@ func TestRepairNamesTheKeyThatTheServerHolds(t *testing.T) {
 	}{
 		"the ISO has the same":     {func(*testing.T, *owned) {}, false},
 		"the ISO has another":      {keyOfTheISO, true},
+		"BIOS started the PC":      {keyOfTheISOByBIOS, true},
 		"the ISO lacks it":         {noKeyOfTheISO, true},
 		"the ISO lacks the host":   {lacking(), false},
 		"no version reads":         {lackingHere(oldOne), false},
@@ -70,8 +71,9 @@ func TestRepairNamesTheKeyThatTheServerHolds(t *testing.T) {
 		said := server.human.said
 		last := said[len(said)-1]
 		if slices.Contains(said, otherOnTheISO) != trial.isTold ||
-			strings.HasSuffix(last, "installer enroll trial"+bringTheKey) != trial.isTold ||
-			strings.Contains(last, "Your folder") != trial.isTold {
+			strings.HasSuffix(last, bringTheKey) != trial.isTold ||
+			strings.Contains(last, "Your folder") != trial.isTold ||
+			server.says("those of its last version") != (name == "the ISO lacks the host") {
 			t.Errorf("%s, and Repair() says %q", name, said)
 		}
 	}
@@ -160,6 +162,8 @@ func TestUnlockLeavesThePublicKeyThatTheServerHolds(t *testing.T) {
 			t.Fatalf("%s, and Unlock() = %v", name, server.failure)
 		}
 		server.checkOrder(t, []string{
+			"mount --mkdir --options umask=0077 /dev/disk/by-partlabel/monad-part1 " +
+				server.paths.Target + "/boot",
 			"ssh-keygen -l -f " + server.paths.Target + "/persist/keys/ssh_host_ed25519_key",
 			"age-keygen -y " + server.paths.Target + "/persist/keys/age.txt",
 			"mkpasswd --method=yescrypt --stdin",
@@ -235,20 +239,23 @@ func TestMendCloudBuildsTheVersionAgainForTheKeyOfTheServer(t *testing.T) {
 func TestMendCloudTellsTheServerTheKeyOfTheFolder(t *testing.T) {
 	t.Parallel()
 
-	fake, human, paths := onPC(t)
-	write(t, filepath.Join(paths.Working, hostKey), publicKey)
-	server, mendErr := mendingFrom(t, fake, human, paths, nil)
-	builds := slices.DeleteFunc(slices.Clone(fake.ran), func(run string) bool {
-		return !strings.HasPrefix(run, "nix eval")
-	})
-	if mendErr != nil || server.order.Named != strings.TrimSpace(publicKey) || len(builds) != 1 ||
-		strings.Contains(human.said[len(human.said)-1], "sync COPY") {
-		t.Errorf("MendCloud() = %v, tells %q, and evaluates %d times",
-			mendErr, server.order.Named, len(builds))
+	for _, both := range []string{publicKey, ""} {
+		fake, human, paths := onPC(t)
+		if both != "" {
+			write(t, filepath.Join(paths.Working, hostKey), both)
+		}
+		fake.watch = func(string) { fake.answers["cat"] = both }
+		server, mendErr := mendingFrom(t, fake, human, paths, nil)
+		builds := strings.Count(strings.Join(fake.ran, "\n"), "nix eval ")
+		if mendErr != nil || server.order.Named != strings.TrimSpace(both) || builds != 1 ||
+			strings.Contains(human.said[len(human.said)-1], "sync COPY") {
+			t.Errorf("MendCloud() = %v, tells %q, and evaluates %d times",
+				mendErr, server.order.Named, builds)
+		}
 	}
 }
 
-func TestTheFolderTakesNoKeyOfAServerThatIsNotOne(t *testing.T) {
+func TestTheFolderTakesOneKeyAloneOfAServer(t *testing.T) {
 	t.Parallel()
 
 	const old = "age1pq1old\n"
@@ -264,11 +271,6 @@ func TestTheFolderTakesNoKeyOfAServerThatIsNotOne(t *testing.T) {
 			t.Errorf("MendCloud() = %v on %q, and the folder has %q", runErr, left, held)
 		}
 	}
-}
-
-func TestTheFolderTakesTheLongestKeyOfAServer(t *testing.T) {
-	t.Parallel()
-
 	held, mendErr := leaving(t, mendingFrom, longKey(mostBytes))
 	if mendErr != nil || held != longKey(mostBytes) {
 		t.Errorf("MendCloud() = %v, and the folder has %d bytes", mendErr, len(held))
@@ -391,6 +393,14 @@ func keyOfTheISO(t *testing.T, server *owned) {
 	t.Helper()
 
 	write(t, carried(server.paths)+"/"+hostKey, "from the ISO")
+}
+
+func keyOfTheISOByBIOS(t *testing.T, server *owned) {
+	t.Helper()
+
+	keyOfTheISO(t, server)
+	delete(server.system(t), uefiFile)
+	clear(server.variables)
 }
 
 func noKeyOfTheISO(t *testing.T, server *owned) {

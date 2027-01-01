@@ -15,6 +15,8 @@ What reads it: `claude_docs/code/modules/secrets.md`.
   one, or none after a stopped `install`.
 - With none that reads (exit 1, or not one line `age1pq1`) the version names none: `nixos-install` runs the checks before a
   switch, and `monad-secrets-key` would stop it after the yes. Any other end of `age-keygen` stops the repair before it.
+- Secrets sealed for another key wait, with no failed unit: the version declares only those that list its `key.pub`. So both ways
+  say to seal them again, by `sync`, and then to update.
 
 ## At home
 
@@ -34,11 +36,6 @@ What reads it: `claude_docs/code/modules/secrets.md`.
 - With no private key that reads and one in the folder, it stops before the yes: the PC never takes a file out of the folder.
 - The folder takes only one line `age1pq1` from a server, at an installation too, and of 4096 bytes at most: Nix overflows
   its stack on a long one and names no file (trial).
-
-## The secrets
-
-- Sealed for another key, they wait, with no failed unit: the version declares only those that list its `key.pub`. So both ways
-  say to seal them again, by `sync`, and then to update.
 
 ## Tests
 
