@@ -2,7 +2,13 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{ lib, slices, ... }:
+{
+  choose,
+  config,
+  lib,
+  slices,
+  ...
+}:
 let
   servers = import ./server-nodes.nix { inherit lib slices; };
 
@@ -15,6 +21,10 @@ let
 in
 {
   name = "disks-spares";
+  passthru.pieces = {
+    disks-places = "placed(machine)";
+    disks-spares = "returned(machine)";
+  };
 
   globalTimeout = 10 * 60;
 
@@ -99,6 +109,6 @@ in
 
   testScript = ''
     ${builtins.readFile ./spares.py}
-    returned(machine)
+    ${choose config}
   '';
 }
