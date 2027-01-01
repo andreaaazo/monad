@@ -29,10 +29,12 @@ HugePages_Total:       0
 MORE_WORK = (
     "at rest the processor works 0.60% of one core, and 0.40% on plain NixOS"
 )
-MORE_MEMORY = (
-    "at rest 189 MiB more than plain NixOS are in use, and 67 more on a"
-    " machine with 16 GiB: past 256"
+MORE_MEMORY = "at rest 137 MiB more than plain NixOS are in use, past 136"
+MORE_ON_A_LARGER_MACHINE = (
+    "at rest 113 MiB more than plain NixOS are in use, and 144 more on a"
+    " machine with 32 GiB: past 256"
 )
+CAP = 16384
 
 
 def rested(shares: list[float], memory: float) -> list[measures.Reading]:
@@ -94,35 +96,44 @@ class RestTest(unittest.TestCase):
 class PastLimitsTest(unittest.TestCase):
     def test_a_server_that_rests_as_plain_nixos_passes(self) -> None:
         self.assertEqual(
-            measures.past_limits(found([0.4, 0.5], [0.4, 0.6], 188)), []
+            measures.past_limits(found([0.4, 0.5], [0.4, 0.6], 136), CAP), []
         )
 
     def test_a_server_that_rests_more_passes(self) -> None:
         self.assertEqual(
-            measures.past_limits(found([0.8, 0.9], [0.4, 0.5], -9)), []
+            measures.past_limits(found([0.8, 0.9], [0.4, 0.5], -9), CAP), []
         )
 
     def test_a_core_kept_at_work_fails_though_plain_nixos_does_too(
         self,
     ) -> None:
         self.assertEqual(
-            measures.past_limits(found([1.1, 1.2], [1.1, 1.2])),
+            measures.past_limits(found([1.1, 1.2], [1.1, 1.2]), CAP),
             ["at rest the processor works 1.15% of one core, past 1%"],
         )
 
     def test_more_work_than_plain_nixos_fails_once_clear(self) -> None:
         self.assertEqual(
-            measures.past_limits(found([0.4, 0.4], [0.6, 0.6])),
+            measures.past_limits(found([0.4, 0.4], [0.6, 0.6]), CAP),
             [MORE_WORK],
         )
 
     def test_less_than_a_fifth_of_a_percent_more_is_not_clear(self) -> None:
         self.assertEqual(
-            measures.past_limits(found([0.2, 0.2], [0.39, 0.39])), []
+            measures.past_limits(found([0.2, 0.2], [0.39, 0.39]), CAP), []
+        )
+
+    def test_more_memory_than_the_servers_of_today_fails(self) -> None:
+        self.assertEqual(
+            measures.past_limits(found([0.5], [0.5], 137), CAP),
+            [MORE_MEMORY],
         )
 
     def test_the_tables_of_zram_of_a_larger_machine_count(self) -> None:
         self.assertEqual(
-            measures.past_limits(found([0.5], [0.5], 189)),
-            [MORE_MEMORY],
+            [
+                measures.past_limits(found([0.5], [0.5], more), 2 * CAP)
+                for more in (112, 113)
+            ],
+            [[], [MORE_ON_A_LARGER_MACHINE]],
         )

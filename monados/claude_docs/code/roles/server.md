@@ -23,11 +23,11 @@ What the spec asks of the role on every hardware beyond its settings (`claude_do
 ## At rest
 
 - `task bench:server`: `modules/boot/vm-test/wide.nix`, installed and started (`start_whole` of `wide.py`), beside a
-  plain NixOS; the only benchmark of the whole role.
+  plain NixOS; alone for the whole role.
 - The plain one has no encryption and no copy, where the spec gives it those of disko.
 - Limits: 1% of one core; plain NixOS's and 10%, once the two are apart and by 0.2% of a core at least; 256 MiB beyond
-  it on any machine, so 188 here: the tables of zram take 10 MiB at 2 GiB, and 77 from 16 GiB up (`memory.md`). It misses
-  the journals ("Open points").
+  it on any machine, with what zram takes from 16 GiB up (`memory.md`), and 136 here, near the 120 of today, or a fault of 31
+  passes. Both miss the journals ("Open points").
 - Why 0.2, beside the spec (the manager, by delegation): plain NixOS rests at 0.22%, so 10% is 0.02, and the windows of
   one machine alone differ by 0.07.
 - Both read the time from the processor (`tsc`), as a real machine: nixpkgs gives its tests `acpi_pm`, slow to read, and
@@ -49,7 +49,7 @@ The description of `monad.host.role.server` names each with what it pays for, an
 | names over TLS, 82 ms after a silence and not 35 | the user (`claude_docs/code/modules/network.md`) |
 | slower disks, a small read that waits twice as long among them | the user (ADR 0231), not each number |
 | the clock right 5.2 s after a start, not 0.3; an hour lost while it runs, in half a day (ADR 0269) | waits for the user |
-| about 120 MiB more in use at rest | waits for the user |
+| about 120 MiB more in use, 190 from 16 GiB up (computed) | waits for the user |
 
 ## What it does not stop
 

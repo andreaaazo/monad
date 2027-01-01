@@ -31,7 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   compression, and at 50 the program of the benchmark was killed (trial).
 - `compressed`, 16 GiB on the servers, none on a workstation: zram and `swapon` take 19.2 bytes for each 4 KiB from the
   start (`zram_drv.h`, `swapfile.c`, `swap_cgroup.c`), 4.7 MiB a GiB (CI, a cap of 4 to 12 GiB), of the 256
-  that the spec gives the role. Given up at 32 GiB: 9 GiB of room for data that shrink to a third (computed).
+  that the spec gives the role. Given up at 32 GiB: about 10 GiB of room for data that shrink to a third (computed).
 - The gain is in `docs/benchmarks/memory.md`; data that do not shrink, as films or
   encrypted files, gain little from zswap and are not saved by zram.
 - zram, zswap with a swap file on btrfs in LUKS, and a hibernation with pages in zswap
