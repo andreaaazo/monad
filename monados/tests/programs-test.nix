@@ -136,7 +136,7 @@ pkgs.runCommand "test-programs" { } ''
 
   check 'the ISO' ${run} ${iso.system.path}/bin git < <(words ${../installer/program})
   check 'the help of the ISO' ${typed} ${iso.system.path}/bin < <(tr ' ' '\n' <${help})
-  steps 'the ISO' 'A Machine with Secure Boot On Does Not Start' ${iso.system.path}/bin
+  steps 'the ISO' 'A Machine with Secure Boot On Does Not Start' ${iso.system.path}/bin git
   steps 'the ISO' 'The PC Does Not Find Its Disk' ${iso.system.path}/bin nh
 
   check 'the system in the memory of a cloud server' ${run} \

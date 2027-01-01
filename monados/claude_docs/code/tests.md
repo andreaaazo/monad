@@ -25,7 +25,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
 | `imports.nix` | outside `flake-modules/`, four production `.nix` reach another part or their tests |
 | `keys.nix` | what may weaken a key (ADR 0143) |
 | `nodes.nix` | no slice test or benchmark adds documentation, builds its system's image, names a server's disk by letter, card `ethN`; only two make true keys |
-| `programs-test.nix` | each program that ours call, or the installer's README types, is in its wrapper, image or server |
+| `programs-test.nix` | each program that ours call, or `installer/README.md` types, is there |
 | `pieces.nix` | each piece of a test is listed; its steps, each name once: `scripts/test/test_slice.py` |
 | `sizes.*`, `sizes-test.nix` | what a host may weigh, by its role (`claude_docs/code/tests/size.md`) |
 | `typed.py`, `typed.exp` | who types a README's commands (`claude_docs/code/modules/boot/remote.md`), or enters a server |
@@ -65,7 +65,7 @@ Those in virtual machines: `claude_docs/code/tests/vm.md`.
   `GIT_CONFIG_SYSTEM` and `XDG_CONFIG_HOME`, or Git reads `~/.config/git/ignore`.
 - `scripts/secrets/`'s types into its own terminal (ADR 0050).
 - A wait is tried on a clock that counts its looks from past every limit (`count(1000).__next__`): from 0, a deadline
-  that forgets now is green; on a short real limit, a stop is red with the right code.
+  that forgets now is green; on a short real limit, a stop is red too.
 - GitHub is false, on a socket; `unit` fetches the flake's inputs, then gives tests,
   not Nix's daemon, dead proxies.
 - A Go test that runs what it wrote is never parallel (`t.Setenv`,
