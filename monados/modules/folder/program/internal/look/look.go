@@ -387,7 +387,7 @@ func (look *Look) whole(ctx context.Context, tips *history.Tips) ([]notice.Notic
 	}
 	said, err := look.weigh(ctx, tips, here)
 
-	return slices.Concat(said, left(stays.Links), large(stays), past), err
+	return slices.Concat(said, left(stays.Links), large(stays), beside(stays.Beside), past), err
 }
 
 // Fail says, in place of what the last look had to say, that this one failed.
@@ -412,6 +412,25 @@ func aside(branch string, midway bool) []notice.Notice {
 	}
 
 	return []notice.Notice{{Kind: notice.Aside, Text: text + back}}
+}
+
+// beside names each file, or folder, that had one name with a folder, or a file, once the device
+// that chose between them is out.
+func beside(names []string) []notice.Notice {
+	const text = "%s and %s had one name, one as a file and one as a folder, and the device " +
+		"that chose between them is out. Keep what you need, then delete the second or give it " +
+		"another name"
+
+	said := make([]notice.Notice, 0, len(names))
+	for _, name := range names {
+		first := name[:strings.LastIndex(name, "~")]
+		said = append(said, notice.Notice{
+			Files: []string{first, name}, Kind: notice.Kept,
+			Text: fmt.Sprintf(text, named(first), named(name)),
+		})
+	}
+
+	return said
 }
 
 // kept says where the versions are that gave way to others, and that nobody else has.

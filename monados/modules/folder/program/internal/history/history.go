@@ -132,6 +132,8 @@ type Left struct {
 	Large []string
 	// Past are the ones of these with which only a copy of all that it ever held would.
 	Past []string
+	// Beside are the files and folders that stay beside another one, which has their place.
+	Beside []string
 }
 
 // LinkError names a link of the folder, which would lead nowhere on another device.
@@ -348,15 +350,16 @@ func (history *History) Here(ctx context.Context) (string, error) {
 // with each refusal too: nothing else may read it.
 func (history *History) Left(ctx context.Context) (*Left, error) {
 	links, sizes, strange := history.walked()
+	beside := history.besides(sizes)
 	sum, most := total(sizes)
 	if len(links) == 0 && sum <= mostBytes && most < heavyBytes {
-		return &Left{}, strange
+		return &Left{Beside: beside}, strange
 	}
 	given, err := history.held(ctx)
 	if err != nil {
 		return &Left{}, err
 	}
-	left := &Left{Large: larger(sizes, sum, mostBytes, given)}
+	left := &Left{Beside: beside, Large: larger(sizes, sum, mostBytes, given)}
 	isMany := tooMuch(sizes, given, left.Large)
 	for _, file := range left.Large {
 		delete(sizes, file)
