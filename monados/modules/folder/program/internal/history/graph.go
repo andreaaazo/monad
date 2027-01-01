@@ -630,7 +630,7 @@ func (history *History) Written(
 		raw,
 		fullName,
 		alike,
-		"--format=" + mark + "%H %(trailers:key=" + quoted + ",valueonly,separator=%x20)",
+		"--format=" + mark + "%H %(trailers:key=" + quoted + ",valueonly,unfold,separator=%x20)",
 	}, changes, []string{"--", folder})...)
 	if err != nil {
 		return nil, nil, fmt.Errorf("what changed in %s: %w", folder, err)
@@ -639,7 +639,7 @@ func (history *History) Written(
 	written, quotes = make(map[string]map[string]string), make(Quotes)
 	change := ""
 	for line := range strings.Lines(told) {
-		line = strings.TrimSpace(line)
+		line = strings.TrimSuffix(line, "\n")
 		if named, begins := strings.CutPrefix(line, mark); begins {
 			change = quotes.add(named)
 			written[change] = make(map[string]string)
