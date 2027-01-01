@@ -14,7 +14,10 @@ in
   qemu.forceAccel = true;
 
   nodes.monados = { pkgs, ... }: {
-    imports = [ slices ];
+    imports = [
+      slices
+      ../../../tests/without-a-role.nix
+    ];
 
     monad = {
       folder.enable = true;
@@ -27,19 +30,11 @@ in
     };
 
     environment.systemPackages = [ pkgs.gitMinimal ];
-    networking = {
-      nftables.enable = true;
-      resolvconf.enable = false;
-    };
-    services.userborn.enable = true;
+    networking.nftables.enable = true;
     system.switch.enable = true;
-    time.timeZone = "UTC";
-    users.users = {
-      root.hashedPassword = lib.mkForce null;
-      ${person} = {
-        hashedPasswordFile = lib.mkForce null;
-        password = "disko";
-      };
+    users.users.${person} = {
+      hashedPasswordFile = lib.mkForce null;
+      password = "disko";
     };
 
     virtualisation = {

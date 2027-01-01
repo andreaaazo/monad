@@ -69,6 +69,7 @@ in
         imports = [
           machine
           slices
+          ../../../tests/without-a-role.nix
         ];
 
         boot = {
@@ -130,17 +131,8 @@ in
           };
         };
 
-        networking.resolvconf.enable = false;
-        services = {
-          udev.extraRules = labels;
-          userborn.enable = true;
-        };
+        services.udev.extraRules = labels;
         systemd.settings.Manager.DefaultDeviceTimeoutSec = wait;
-        time.timeZone = "UTC";
-        users = {
-          mutableUsers = false;
-          users.root.hashedPassword = lib.mkForce null;
-        };
 
         virtualisation = {
           diskImage = null;

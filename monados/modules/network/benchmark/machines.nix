@@ -46,8 +46,6 @@ let
       "sch_netem"
     ];
 
-    environment.systemPackages = [ pkgs.iperf3 ];
-
     services.iperf3.enable = true;
 
     systemd.services.impostor = {
