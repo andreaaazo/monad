@@ -64,7 +64,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     bytes the slot stays; one that holds it whole takes only the serial;
   - `image`: our GRUB, signed, at `EFI/monados` and the removable path, built each time,
     since equal inputs give equal bytes (trial), and written only when it, `boot.cfg` or
-    a key changed, or a copy differs from the hash that ends `EFI/monados/inputs`;
+    a key changed, or a copy differs from the hash that ends `EFI/monados/inputs`, as the
+    installer checks;
   - `entry`: one entry `monadOS`, on the ESP's partition, when `canTouchEfiVariables`;
     `lsblk` asks blkid, since `nixos-install` hides udev's database.
 - `commit`, `slot` and `image` read back from the disk, the cached pages dropped: kernels before the menu is signed, GRUB before it replaces
@@ -92,7 +93,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - `test-seal` cuts after every step and before every rename, and checks which version
   starts; each file synced before its rename; damaged files, a wrong byte, other seals or keys,
-  the exit codes; `entry`, with stand-ins. In memory, since each step syncs.
+  the exit codes; `entry`, with stand-ins.
 - `test:slice` installs from a second VM beside a clone of the ESP signed by the same
   key; then, Secure Boot on and off: each cut after `sync`, the slot of the higher
   serial, an older version through the submenu (`next_entry`), and on, a stale entry. It

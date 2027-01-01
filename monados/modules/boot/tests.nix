@@ -398,7 +398,10 @@ in
   testLetsOnlyRootHoldASwitch = {
     expr =
       lib.mapAttrs
-        (_: changes: (machine changes).config.systemd.tmpfiles.settings.monad-switch or { })
+        (
+          _: changes:
+          (machine changes).config.systemd.tmpfiles.settings.monad-switch or { }
+        )
         {
           off = {
             settings.monad.boot.enable = lib.mkForce false;
