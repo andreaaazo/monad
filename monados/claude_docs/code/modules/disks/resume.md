@@ -16,10 +16,11 @@ was beside it (below).
 
 - `replace` writes the PARTUUID as `drawn` just before the table, as `start` once the disk is formatted, before any set takes
   it, and removes the record at a good end, never with one copy left of a part. The last `replace` writes over it.
-- Of a disk that is gone, not declared or with another PARTUUID, or when it does not read, it does nothing: `status` names it,
-  with the `rm`.
-- **Cut in the format** (ADR 0248): typed again, it closes the disk, and formats it with no `wipefs`, unless a partition holds
-  what no format of ours makes; no start does. To an older version a record with no `start` is void.
+- Of a disk gone, not declared or with another PARTUUID, or that does not read, it does nothing: `status` names it, with the `rm`.
+- **Cut in the format** (ADRs 0248, 0281): typed again, it formats the disk with no `wipefs`; no start does.
+  - A disk that went out meanwhile keeps this record; the others fill the new one. So each part must read and, when
+    signed, open as its format leaves it: 128 KiB of zeros, or, if of a btrfs, a LUKS with none (`unused.go`).
+  - `return-disks` removes the record once the new disk shows a superblock: the format erases old ones.
 
 ## What the unit does
 
@@ -28,14 +29,13 @@ that the start left closed.
 
 - **A refusal waits inside it**, said once: an update on trial or running, another change of the disks, a leg not open, a copy
   of `look --write`, what does not read. `Restart=` would fail a version on trial: `faults.go` counts `auto-restart`.
-- Each minute it reads what is declared and asks the kernel (`Bars`): while that refuses, as for a missing disk, nothing else. A try
-  that read the disks waits twice as long as the last, an hour at most (ADR 0260).
+- Each minute it asks the kernel (`Bars`), and nothing else while that refuses. A try that read the disks waits twice as long as
+  the last, an hour at most (ADR 0260).
 - It waits with no turn (`turn.md`).
-- A step that fails, no room and one copy left included, ends it: the record says so, `status` gives the command. A stop
-  writes nothing: the next start goes on.
+- A step that fails, no room and one copy left included, ends it: the record says so. A stop writes nothing.
 - **It judges nothing for a person**: with the data at rest, it waits while another disk of theirs is not open, was mute at
   the start or left the array stopped; one copy left of a part leaves them closed.
-- Its `degraded` mount is its own. The data start last.
+- The data start last.
 
 ## A disk with no place yet
 
@@ -48,8 +48,7 @@ numbers above 1 no rule lets it back. The unit, or the command typed again, take
   at each add;
 - it lists each of them as active, and its bitmap is all marked.
 
-md ends a write only once each disk that it lists knows of one that left: so the new one holds nothing that they lack. In
-2000000 stories 119819 enter with no look at the bitmap, none with the only copy of a write.
+md ends a write only once each disk that it lists knows of one that left: so the new one holds nothing that they lack.
 
 ## A place that a spare took
 
@@ -70,7 +69,7 @@ It waits for all the data of the disk to be in use.
 - `resume_test.go`: a cut and a failure at each step, from each state; each refusal and record. `record_test.go`: the
   stories. nix-unit: the unit. `disks-closed`: a cut in the format, a partition held open.
 - `disks-grown`: a power cut in the btrfs copy, the data last. `disks-joined`: a closed leg. `disks-places`: a disk with no
-  place yet. `disks-partner`: a place given back.
+  place yet; a start from a disk that went out. `disks-partner`: a place given back.
 
 ## Open points
 
