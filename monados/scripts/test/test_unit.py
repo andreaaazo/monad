@@ -43,6 +43,7 @@ BUILDS = (
     "test-cloud-server",
     "test-installer-shapes",
     "test-disks-greeting",
+    "test-folder-scripts",
     "test-login-greetings",
     "test-health-greeting",
     "test-installer-answers",

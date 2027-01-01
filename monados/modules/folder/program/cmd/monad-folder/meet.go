@@ -110,12 +110,16 @@ func (given *settings) history(ctx context.Context, signs string) (*history.Hist
 }
 
 func (given *settings) meet(kept *history.History, signs string) *meet.Meet {
-	return &meet.Meet{
-		Address: func(public string) string { return given.Meet.Wire.Address(public).String() },
-		Agent:   given.Agent, Called: given.Meet.Called, History: kept, Host: given.Host,
-		Interface: given.Meet.Wire.Interface, Key: signs, Port: given.Meet.Wire.Port, Root: root,
+	one := &meet.Meet{
+		Agent: given.Agent, History: kept, Host: given.Host, Key: signs, Root: root,
 		Run: given.Run, State: given.State,
 	}
+	if with := given.Meet; with != nil {
+		one.Address = func(public string) string { return with.Wire.Address(public).String() }
+		one.Called, one.Interface, one.Port = with.Called, with.Wire.Interface, with.Wire.Port
+	}
+
+	return one
 }
 
 // open is this device among the others.
@@ -123,6 +127,12 @@ func (given *settings) open(ctx context.Context) (*meet.Meet, error) {
 	if given.Meet == nil {
 		return nil, errAlone
 	}
+
+	return given.device(ctx)
+}
+
+// device is this device, whether it meets others or not.
+func (given *settings) device(ctx context.Context) (*meet.Meet, error) {
 	signs, err := key(ctx, given.Agent)
 	if err != nil {
 		return nil, err

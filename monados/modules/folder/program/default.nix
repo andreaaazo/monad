@@ -13,6 +13,7 @@
   nix,
   openssh,
   systemd,
+  util-linux,
   wireguard-tools,
 }:
 buildGoModule {
@@ -29,16 +30,19 @@ buildGoModule {
     age
     gitMinimal
     openssh
+    util-linux
   ];
   postInstall = ''
     wrapProgram $out/bin/monad-folder --set PATH ${
       lib.makeBinPath [
+        age
         gitMinimal
         iproute2
         nftables
         nix
         openssh
         systemd
+        util-linux
         wireguard-tools
       ]
     }

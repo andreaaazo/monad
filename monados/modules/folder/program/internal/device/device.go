@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/netip"
 	"regexp"
 	"strings"
 )
@@ -25,6 +26,8 @@ const (
 )
 
 var (
+	// ErrAddress says that nobody can reach a server there.
+	ErrAddress = errors.New("it is no address that other machines reach")
 	// ErrKey says that the key of a device is none.
 	ErrKey = errors.New("it is no Ed25519 public key")
 	// ErrMeets says that the key by which a device is met is none.
@@ -33,6 +36,8 @@ var (
 	ErrOpens = errors.New("it is no post-quantum key of age")
 	// ErrPerson says that the person of a device is none.
 	ErrPerson = errors.New("it is no login name")
+	// ErrServer says that a server has a key of who writes or reads the folder.
+	ErrServer = errors.New("a server only carries the folder: it has no key of a device")
 	// ErrVersion says that a newer monadOS wrote the file.
 	ErrVersion = errors.New(
 		"this monadOS does not know its version: update this machine first",
@@ -44,16 +49,22 @@ var (
 	opens  = regexp.MustCompile(`^age1pq1[0-9a-z]+$`)
 )
 
-// Device is one that may write the folder, or a stick, which only opens a copy of it.
+// Device is one that may write the folder, a stick, which only opens a copy of it, or a
+// server, which only carries it sealed.
 type Device struct {
+	// Address is where a server is, and nothing on any other.
+	Address string `json:"address,omitempty"`
+	// Identity is the public half of the key by which a server shows that it is the one.
+	Identity string `json:"identity,omitempty"`
 	// Meets is the public half of the key by which the others meet it, or nothing on one
 	// that none meets.
 	Meets string `json:"meets,omitempty"`
-	// Opens is the public half of the key that opens the copies sealed for it, or none.
+	// Opens is the public half of the key that opens what is sealed for it, or nothing.
 	Opens string `json:"opens,omitempty"`
 	// Person is who uses it, as the others enter it.
 	Person string `json:"person,omitempty"`
-	// Signs is the public half of the key that signs its changes: a stick has none.
+	// Signs is the public half of the key that signs its changes: a stick and a server have
+	// none.
 	Signs   string `json:"signs,omitempty"`
 	Version int    `json:"version"`
 }
@@ -68,7 +79,11 @@ func Read(place string, content []byte) (*Device, error) {
 	if device.Version != version {
 		return nil, fmt.Errorf("%s has version %d: %w", place, device.Version, ErrVersion)
 	}
-	for _, check := range []func() error{device.keys, device.met} {
+	checks := []func() error{device.keys, device.met}
+	if device.Address != "" {
+		checks = []func() error{device.server}
+	}
+	for _, check := range checks {
 		if err := check(); err != nil {
 			return nil, fmt.Errorf("%s, %w", place, err)
 		}
@@ -113,10 +128,10 @@ func (device *Device) Content() ([]byte, error) {
 	return append(content, '\n'), nil
 }
 
-// Same says whether two devices have the same keys and the same person.
+// Same says whether two devices that write have the same keys and the same person.
 func (device *Device) Same(other *Device) bool {
-	return device.Meets == other.Meets && device.Person == other.Person &&
-		device.Signs == other.Signs
+	return device.Meets == other.Meets && device.Opens == other.Opens &&
+		device.Person == other.Person && device.Signs == other.Signs
 }
 
 // keys says what is wrong with the keys that sign and open, or nothing. Who is met signs: it
@@ -142,6 +157,25 @@ func (device *Device) met() error {
 	}
 	if !person.MatchString(device.Person) {
 		return fmt.Errorf("person: %w", ErrPerson)
+	}
+
+	return nil
+}
+
+// server says what is wrong with a server, or nothing.
+func (device *Device) server() error {
+	address, err := netip.ParseAddr(device.Address)
+	if err != nil || address.Zone() != "" || address.IsUnspecified() || address.IsMulticast() ||
+		address.IsLinkLocalUnicast() {
+		err = ErrAddress
+	} else if device.Meets+device.Opens+device.Signs != "" {
+		err = ErrServer
+	}
+	if err != nil {
+		return fmt.Errorf("address: %w", err)
+	}
+	if !key.MatchString(device.Identity) {
+		return fmt.Errorf("identity: %w", ErrKey)
 	}
 
 	return nil

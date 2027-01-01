@@ -29,6 +29,7 @@ import (
 
 const (
 	back    = "back"
+	failed  = "%s: %v"
 	forward = "news"
 	nothing = "none"
 	unborn  = "find remote ref " + history.Shared
@@ -146,6 +147,16 @@ func (meet *Meet) answer(ctx context.Context, change string) error {
 	return write(filepath.Join(meet.Run, asked), &Meeting{Back: true, Peers: among.keys()})
 }
 
+// enters is the words for ssh with which this device enters another one that is known.
+func (meet *Meet) enters(known, own string) []string {
+	return options(
+		"BatchMode=yes", "ConnectTimeout=5", "GlobalKnownHostsFile=none", "HostKeyAlias="+them,
+		"IdentitiesOnly=yes", "IdentityAgent="+meet.Agent, "IdentityFile="+own, "LogLevel=ERROR",
+		"ServerAliveCountMax=3", "ServerAliveInterval=2", "StrictHostKeyChecking=yes",
+		"UpdateHostKeys=no", "UserKnownHostsFile="+known,
+	)
+}
+
 // keep writes in a folder the keys that are known there, and the one of this device.
 func (meet *Meet) keep(folder string, keys ...string) (known, own string, err error) {
 	known, own = filepath.Join(folder, "known"), filepath.Join(folder, "own.pub")
@@ -168,12 +179,7 @@ func (meet *Meet) take(ctx context.Context, one *other, asks string) error {
 	if err != nil {
 		return fmt.Errorf("a visit: %w", err)
 	}
-	ssh := slices.Concat([]string{"ssh", "-F", "none"}, options(
-		"BatchMode=yes", "ConnectTimeout=5", "GlobalKnownHostsFile=none", "HostKeyAlias="+them,
-		"IdentitiesOnly=yes", "IdentityAgent="+meet.Agent, "IdentityFile="+own,
-		"ServerAliveCountMax=3", "ServerAliveInterval=2", "StrictHostKeyChecking=yes",
-		"UpdateHostKeys=no", "UserKnownHostsFile="+known,
-	))
+	ssh := append([]string{"ssh", "-F", nothing}, meet.enters(known, own)...)
 	if meet.Interface != "" {
 		ssh = append(ssh, "-o", "BindInterface="+meet.Interface)
 	}
