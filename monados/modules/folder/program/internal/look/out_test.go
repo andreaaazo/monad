@@ -7,6 +7,7 @@ package look_test
 
 import (
 	"errors"
+	"fmt"
 	"maps"
 	"os"
 	"path/filepath"
@@ -155,6 +156,33 @@ func TestAThiefStopsNoPutOutOfItself(t *testing.T) {
 				t.Errorf("%s: with %+v what sofa gave is there, %v", name, limit, isThere)
 			}
 		}
+	}
+}
+
+// TestAPutOutReadsNoPileOfAThief is a rival whose last change holds more files than a folder may:
+// no look reads it, as it could take all the memory, and no put-out does.
+func TestAPutOutReadsNoPileOfAThief(t *testing.T) {
+	t.Parallel()
+
+	const most = 10_000
+
+	homes := house(t, "desk", "bed", "sofa")
+	desk, bed, sofa := homes[0], homes[1], homes[2]
+	sofa.puts(desk)
+	desk.puts(sofa)
+	bed.hears(desk)
+	bed.goes()
+	blob := sofa.Git("rev-parse", shared+":flake.nix")
+	files := make([]string, 0, most+1)
+	for place := range most + 1 {
+		files = append(files, fmt.Sprintf("100644 blob %s\t%05d", blob, place))
+	}
+	pile := sofa.Git("ls-tree", shared) + "\n040000 tree " +
+		sofa.mktree(strings.Join(files, "\n")) + "\tpile"
+	sofa.tells(bed, sofa.recorded(sofa.mktree(pile), shared))
+	bed.expels("sofa")
+	if bed.is(device.Place("sofa")) || bed.Git("for-each-ref", "refs/devices/sofa") == "" {
+		t.Error("it is in, or the pile was read")
 	}
 }
 

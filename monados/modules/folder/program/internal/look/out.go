@@ -118,6 +118,9 @@ func (look *Look) letsGo(ctx context.Context, now *change, name string) error {
 // asksOf is why the last change of a device is not taken, as the question on it and a rival, or
 // none. It reads no more than a look does.
 func (look *Look) asksOf(ctx context.Context, last *taking) error {
+	if err := look.History.Weigh(ctx, last.tip); err != nil {
+		return err
+	}
 	left, err := look.History.Reads(ctx, last.tip, last.now.tips.Shared, last.some)
 	if err != nil || left > 0 {
 		return err
