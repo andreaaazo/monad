@@ -18,6 +18,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 )
 
 const (
@@ -56,12 +58,16 @@ installer repair %[1]s`
 
 const repairedFormat = `
 Done. %[1]s starts with the new version. The log of this repair is kept at %[2]s.
-Take out the USB stick of this ISO, leave the one of the key in the server, and run: reboot
-If you turned Secure Boot off for this stick, turn it on again in the settings of the firmware.
-Then, from your own computer: ssh %[3]s@ADDRESS, with the address that the screen of %[1]s shows.
-Answer yes only if it shows this identity: %[4]s
+%[5]sTake out the USB stick of this ISO, leave the one of the key in the server, and run: reboot
+%[6]sThen, from your own computer: ssh %[3]s@ADDRESS, with the address that the screen of
+%[1]s shows. Answer yes only if it shows this identity: %[4]s`
+
+const sealedText = "If you turned Secure Boot off for this stick, turn it on again in the" +
+	" settings of the firmware.\n"
+
+const movedFormat = `
 If the disks moved to another PC, its firmware lacks their keys. Before the reboot, run:
-installer enroll %[1]s`
+installer enroll %s`
 
 var (
 	errNoFiles = errors.New("neither this ISO nor the disks have the files of this host: build" +
@@ -78,6 +84,7 @@ func (installation *Installation) Repair(ctx context.Context, host string) error
 
 		return []step{
 			{name: lookStep, run: todo.lookAtDisks},
+			{name: biosStep, run: todo.sayBIOS},
 			{name: openDisksStep, run: todo.openSystem},
 			{name: "open the system", run: todo.unlockSystem},
 			{name: "read the server", run: todo.readServer},
@@ -403,7 +410,17 @@ func (todo *job) sayRepaired(ctx context.Context) error {
 		return readErr
 	}
 
+	disks := make([]machine.Disk, 0, len(todo.used))
+	for _, one := range todo.used {
+		disks = append(disks, *one.disk)
+	}
+	sealed, moved := "", ""
+	if !todo.facts.BIOS {
+		sealed, moved = sealedText, fmt.Sprintf(movedFormat, todo.host)
+	}
+
 	return todo.person.Say(fmt.Sprintf(
 		repairedFormat, todo.host, todo.plan.Log, todo.plan.Name, todo.identity,
-	))
+		todo.order(disks, nil), sealed,
+	) + moved)
 }

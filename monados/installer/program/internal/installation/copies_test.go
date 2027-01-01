@@ -18,6 +18,8 @@ import (
 	"testing/fstest"
 	"testing/synctest"
 	"time"
+
+	"github.com/andreaaazo/monad/monados/installer/program/internal/machine"
 )
 
 const (
@@ -278,7 +280,7 @@ func waits(ctx context.Context, t *testing.T, states [][2]string) (said []string
 	fake.refusing = unreadArray(states)
 	paths.System = copies{since: time.Now(), states: states}
 	todo := &job{
-		Installation: installer(fake, human, paths),
+		Installation: installer(fake, human, paths), facts: &machine.Facts{},
 		plan: &plan{Readable: "/readable", Server: &server{
 			Arrays: []string{"/dev/md/system", "/dev/md/fast"},
 		}},

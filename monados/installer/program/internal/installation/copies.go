@@ -50,21 +50,29 @@ func (todo *job) judgeCopies(ctx context.Context, failure error) {
 	uncut := context.WithoutCancel(ctx)
 	_, copyErr := todo.readCopies(uncut)
 	copyErr = errors.Join(failure, copyErr)
-	starts := todo.countStarts(uncut)
+	todo.starting = todo.findStarts(uncut)
 	isHalf := errors.Is(copyErr, errHalfCopied)
 	switch {
-	case errors.Is(copyErr, errLostCopy), isHalf && starts == 0:
+	case errors.Is(copyErr, errLostCopy), isHalf && len(todo.starting) == 0:
 		todo.kept, todo.state = nil, stateError(fmt.Sprintf(lostServerFormat, todo.host))
-	case starts == 0:
+	case len(todo.starting) == 0:
+	case errors.Is(copyErr, errUnread) && !isHalf:
+		todo.state = stateError(fmt.Sprintf(unreadServerFormat, todo.host))
+	case !todo.startsHere():
+		todo.settle(fmt.Sprintf(barredFormat, todo.host, todo.reach()))
 	case isHalf:
 		todo.settle(fmt.Sprintf(halfServerFormat, todo.host, todo.reach()))
-	case errors.Is(copyErr, errUnread):
-		todo.state = stateError(fmt.Sprintf(unreadServerFormat, todo.host))
-	case starts < len(todo.plan.Starts):
-		todo.settle(fmt.Sprintf(wholeServerFormat, todo.host, someStart, todo.reach()))
 	default:
-		todo.settle(fmt.Sprintf(wholeServerFormat, todo.host, allStart, todo.reach()))
+		todo.settle(fmt.Sprintf(wholeServerFormat, todo.host, todo.fromWhich(), todo.reach()))
 	}
+}
+
+func (todo *job) fromWhich() string {
+	if len(todo.starting) < len(todo.plan.Starts) {
+		return someStart
+	}
+
+	return allStart
 }
 
 func (todo *job) settle(state string) {
@@ -89,7 +97,7 @@ func (todo *job) waitForCopies(ctx context.Context) error {
 		return readErr
 	}
 
-	sayErr := todo.person.Say(copyText + "\n" + progress)
+	sayErr := todo.person.Say(todo.copying() + "\n" + progress)
 	for sayErr == nil {
 		next, waitErr := todo.nextCopies(ctx, progress)
 		switch {
@@ -98,7 +106,7 @@ func (todo *job) waitForCopies(ctx context.Context) error {
 				return lastErr
 			}
 
-			return todo.person.Say(stoppedText)
+			return todo.stopWaiting()
 		case waitErr != nil:
 			return waitErr
 		case next == "":

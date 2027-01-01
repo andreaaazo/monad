@@ -52,6 +52,7 @@ const (
 	repairAction  = "repair"
 
 	lookStep          = "look at the disks"
+	biosStep          = "say that BIOS started it"
 	checkFirmwareStep = "check the keys of the firmware"
 	checkHostStep     = "check that the host is a real one"
 	checkDiskStep     = "check whose disk it is"
@@ -228,6 +229,7 @@ func (installation *Installation) Enroll(ctx context.Context, host string) (err 
 
 	return todo.follow(ctx, []step{
 		{name: lookStep, run: todo.lookAtDisks},
+		{name: biosStep, run: todo.sayBIOS},
 		{name: "find the disk", run: todo.findSystem},
 		{name: openDiskStep, run: todo.openDisk},
 		{name: checkDiskStep, run: todo.checkDisk},
@@ -354,6 +356,7 @@ func checkName(host string) error {
 func (todo *job) preparation() []step {
 	return []step{
 		{name: "read the machine", run: todo.readMachine},
+		{name: biosStep, run: todo.sayBIOS},
 		{name: writeReportStep, run: todo.writeReport},
 		{name: completeHostStep, run: todo.completeHost},
 		{name: "complete the file of the person", run: todo.completePerson},

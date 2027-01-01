@@ -43,6 +43,9 @@ func (facts *Facts) readParts(root fs.FS) error {
 	if undrivenErr := facts.findUndriven(root); undrivenErr != nil {
 		return fmt.Errorf("look for the cards with no driver: %w", undrivenErr)
 	}
+	if startErr := facts.findStart(root); startErr != nil {
+		return fmt.Errorf("tell UEFI from BIOS: %w", startErr)
+	}
 
 	return nil
 }

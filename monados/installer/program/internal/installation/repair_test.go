@@ -80,7 +80,10 @@ func TestRepairWritesANewVersionAndErasesNothing(t *testing.T) {
 			shownOf("P") + ", phone\n" + shownOf("T") + ", tablet\n" + shownOf("W") + ", work\n" +
 			"Keys that enter no more:\n  none\nType repair to go on;",
 		"\nDone. trial starts with the new version. The log of this repair is kept at" +
-			" /persist/installer.log.", "ssh alice@ADDRESS", identity,
+			" /persist/installer.log.\n" + takeOut + "reboot\nIf you turned Secure Boot off for" +
+			" this stick, turn it on again in the settings of the firmware.\nThen, from your own" +
+			" computer: ssh alice@ADDRESS", identity + "\nIf the disks moved to another PC, its" +
+			" firmware lacks their keys. Before the reboot, run:\ninstaller enroll trial",
 	})
 	if server.ranOne(enterMenu) {
 		t.Errorf("no key leaves, and Repair() retired in %q", server.fake.ran)
