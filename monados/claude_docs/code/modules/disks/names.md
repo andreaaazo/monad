@@ -19,12 +19,12 @@ How `monad-disks` reaches a leg, and what it says of one that no command reaches
 ## The rule
 
 - `return-disks`, `join` and `replace` open each leg of md as `/dev/dm-<n>`: `look` reads each `dm/name` in `/sys`
-  once, and once more after a step that opens or closes legs.
+  once, and again after a step that opens or closes legs.
 - The kernel gives a number again. `node` reads `dm/name` just before each command, a read too, and stops the program
   when it changed. In the instant left mdadm could still meet another device: it holds a leg from then on.
 - lvm2 advises against these nodes, maybe not loaded yet: a leg first rests on its partition (`carrier`).
 - LUKS and btrfs keep `/dev/mapper/<name>`, and so does the command given to a person, who types it later. With no such
-  name, `return-disks` says so in its place.
+  name, `return-disks` says so.
 
 ## A leg that is not open
 
@@ -34,18 +34,18 @@ How `monad-disks` reaches a leg, and what it says of one that no command reaches
   1. the kernel sees no such partition: none, it is a new disk for `join` or `replace`;
   2. the disk was silent at the start: `status` says to ask it again, as a restart may not end while it is mute.
      `return-disks` asks it, with no leg to add too, then says the next step; with no leg to ask, it goes on to 3;
-  3. an update is open: `monad-boot status` gives its command; what 4 and 5 wait for comes before a restart. `status`,
-     as nobody, reads the roots (`boot/server.md`), never the profile, which a refused `nh os switch` moves. None is
-     open when every `newest-<serial>` names what runs, held by a slot, `-a` or `-b`, or, with no record, when it
-     started. An older entry of the menu is open; another version that waits on trial is not: 5 starts it;
-  4. a fault elsewhere, on any set: mend it, or copy the data elsewhere, since some have no mend, as a bad block on
-     the only copy. A btrfs that lost a disk in use closes at a restart;
+  3. an update is open: `monad-boot status` gives its command; what 4 and 5 wait for comes before its restart, never a
+     dead disk, as `replace` waits for the update. `status`, as nobody, reads the roots (`boot/server.md`), never the
+     profile, which a refused `nh os switch` moves. None is open when every `newest-<serial>` names what runs, held by a
+     slot, `-a` or `-b`, or, with no record, when it started. An older entry of the menu is open; another version that
+     waits on trial is not: 5 starts it;
+  4. a fault elsewhere, on any set: mend it, or copy the data elsewhere, as a bad block on the only copy has no
+     mend. A btrfs that lost a disk in use closes at a restart;
   5. a restart, once what each one waits for holds, as a silent disk (`start.md`).
 - None for a leg on a disk set aside, which has its own (`status.md`).
-- **One rule for every restart** that the status or the journal names, or two lines contradict each other: 3, then 4,
-  once each missing disk is connected. `excused`, no fault for 4: a leg not open, a disk set aside, whose restart
-  `start.md` guards, a leg out for a silent disk, which the restart names, an array that does not run. Nor is a start
-  partition not mounted.
+- **One rule for every restart**, or two lines contradict each other: 3, then 4, once each missing disk is connected.
+  `excused`, no fault for 4: a leg not open, a disk set aside, whose restart `start.md` guards, a leg out for a silent
+  disk, which the restart names, an array that does not run, a start partition not mounted.
   - Another leg out of its array is one. The journal excuses those that this run judged and leaves out, or each would
     wait for the other, not one that it could not judge. It names their step once every disk was asked.
 
@@ -56,13 +56,13 @@ How `monad-disks` reaches a leg, and what it says of one that no command reaches
 
 ## Open points
 
-- A confirmation cut after its first disk leaves two `newest-` until the next switch: `monad-boot status` has nothing
-  left. The next start should end it.
+- A confirmation cut after its first disk leaves two `newest-`, and `monad-boot status` has nothing left:
+  `sudo monad-boot confirm <the version that runs>` ends it. The next start should.
 - Renamed in `boot`, `newest-*`, `-a` and `-b` turn no test red: next, a word of `monad-boot`.
 - A disk whose every leg is closed is asked by nobody: its restart may not end.
 - A read error of a disk with no leg to add counts as an answer.
 - A btrfs mounted `degraded` counts its missing disk as another fault.
 - A closed btrfs leg may open by `systemctl start unlock-<name>`: to try.
 - A `join` cut before it formats: the restart opens nothing. Run it again.
-- A disk in use, silent at the start, stays marked until a restart, answering or not.
+- A disk in use, silent at the start, stays marked until a restart, answering or pulled out.
 - A disk chosen in the menu, not noted, may be chosen again.

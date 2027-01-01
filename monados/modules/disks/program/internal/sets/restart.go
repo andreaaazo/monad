@@ -69,24 +69,25 @@ func (machine *server) copied(set *declared, held member) bool {
 	return machine.copyFault(entry, held.Name) == ""
 }
 
-func (machine *server) ends(own string, short bool) string {
-	var waits []string
-	if short {
+func (machine *server) ends(own string) string {
+	told, waits := onTrial, []string(nil)
+	if slices.ContainsFunc(slices.Collect(maps.Values(machine.layout.Sets)),
+		func(set declared) bool { return machine.short(slices.Concat(set.Members, set.Spares)) }) {
 		waits = append(waits, "each disk that is missing is connected, unless it is dead")
 	}
-	if !machine.settled(short) {
+	if !machine.settled(true) {
 		waits = append(waits, "each other fault that monad-disks status names is mended or over, "+
 			"or the data are copied elsewhere")
 	}
-	if own != "" {
-		waits = append(waits, own+" gives an answer")
-	}
 	waits = append(waits, machine.waits(own)...)
-	if waits == nil {
-		return onTrial
+	if waits != nil {
+		told += ". Type any restart that it names only once " + strings.Join(waits, also)
+	}
+	if own != "" {
+		told += ". A restart may not end while " + own + " gives no answer"
 	}
 
-	return onTrial + ". Type any restart that it names only once " + strings.Join(waits, also)
+	return told
 }
 
 func (machine *server) excused(name string, held member, missing bool) bool {
@@ -141,7 +142,7 @@ func (machine *server) regroup(short bool) string {
 	case machine.undecided():
 		return firstLook
 	case machine.onTrial():
-		return machine.ends("", short)
+		return machine.ends("")
 	case short && settled:
 		return plug + machine.restart("")
 	case short:
@@ -184,7 +185,7 @@ func (machine *server) rest(name string, missing bool) bool {
 func (machine *server) restarts(own string) string {
 	switch {
 	case machine.onTrial():
-		return machine.ends(own, false)
+		return machine.ends(own)
 	case !machine.settled(false):
 		return unsettle
 	case own == "":

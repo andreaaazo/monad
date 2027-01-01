@@ -434,7 +434,7 @@ func (run *returning) readFirst(array string) error {
 
 func (run *returning) rescue(after string) string {
 	if run.machine.onTrial() {
-		return rescue + ", and " + run.machine.ends("", true)
+		return rescue + ", and " + run.machine.ends("")
 	}
 
 	after = "and restart" + run.machine.until("") + after
